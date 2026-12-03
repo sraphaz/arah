@@ -84,11 +84,14 @@ public static class BffJourneyRegistry
     /// <summary>Jornada de bloqueios (bloquear/desbloquear usuário).</summary>
     public const string Blocks = "blocks";
 
+    /// <summary>Ações de evento da API v1 (participantes, desistir, cancelar).</summary>
+    public const string EventsV1 = "events-v1";
+
     /// <summary>
     /// Jornadas cujos GETs nunca saem do cache do BFF: só mutações, dados de sessão, ou listas
     /// que o próprio usuário muda e precisa ver na hora (notificações lidas).
     /// </summary>
-    public static IReadOnlyList<string> NonCacheableJourneys { get; } = new[] { Auth, Reports, Blocks, Notifications };
+    public static IReadOnlyList<string> NonCacheableJourneys { get; } = new[] { Auth, Reports, Blocks, Notifications, EventsV1 };
 
     /// <summary>Mapeamento jornada → path base na API (sem barra inicial). Jornadas v2: api/v2/journeys/&lt;nome&gt;; v1: api/v1/...</summary>
     public static readonly IReadOnlyDictionary<string, string> JourneyToApiPathBase =
@@ -118,7 +121,8 @@ public static class BffJourneyRegistry
             [Terms] = "api/v1/terms",
             [Privacy] = "api/v1/privacy",
             [Reports] = "api/v1/reports",
-            [Blocks] = "api/v1/blocks"
+            [Blocks] = "api/v1/blocks",
+            [EventsV1] = "api/v1/events"
         };
 
     /// <summary>Retorna o path base na API para a jornada (ex: api/v1/auth). Se a jornada for desconhecida, usa api/v2/journeys/&lt;nome&gt;.</summary>
@@ -363,6 +367,12 @@ public static class BffJourneyRegistry
             {
                 new("users/{userId}", "POST", "Bloqueia um usuário."),
                 new("users/{userId}", "DELETE", "Desbloqueia um usuário.")
+            },
+            [EventsV1] = new List<JourneyEndpoint>
+            {
+                new("{eventId}/participants", "GET", "Quem marcou interesse ou confirmou. Query: status (Interested, Confirmed)."),
+                new("{eventId}/participation", "DELETE", "Desiste do evento (remove interesse/confirmação)."),
+                new("{eventId}/cancel", "POST", "Cancela o evento (criador ou curadoria).")
             }
         };
 
@@ -520,7 +530,8 @@ public static class BffJourneyRegistry
         Terms,
         Privacy,
         Reports,
-        Blocks
+        Blocks,
+        EventsV1
     };
 
     /// <summary>Retorna pathAndQuery esperado para a API (ex: onboarding/suggested-territories).</summary>

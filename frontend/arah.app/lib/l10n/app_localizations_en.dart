@@ -2245,4 +2245,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacySaveError => 'Could not save your privacy settings right now.';
+
+  @override
+  String get eventCancel => 'Cancel event';
+
+  @override
+  String get eventCancelTitle => 'Cancel this event?';
+
+  @override
+  String get eventCancelBody => 'People who are interested or going will see it as cancelled. This cannot be undone.';
+
+  @override
+  String get eventCancelled => 'Event cancelled.';
+
+  @override
+  String get eventIsCancelled => 'This event was cancelled.';
+
+  @override
+  String eventOrganizedBy(String name) {
+    return 'Organized by ${name}';
+  }
+
+  @override
+  String get eventWhoIsGoing => 'Who is going';
+
+  @override
+  String eventCounts(String confirmed, String interested) {
+    return '${confirmed} going · ${interested} interested';
+  }
+
+  @override
+  String get eventWithdraw => 'Withdraw';
+
+  @override
+  String get eventParticipantsError => 'Could not load who is going.';
+
+  @override
+  String get eventNoParticipants => 'No one has joined yet.';
+
+  @override
+  String get eventGoingLabel => 'going';
+
+  @override
+  String get eventInterestedLabel => 'interested';
+
+  @override
+  String get eventCancelledChip => 'Cancelled';
 }

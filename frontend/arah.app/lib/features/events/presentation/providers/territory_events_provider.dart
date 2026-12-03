@@ -109,41 +109,48 @@ class TerritoryEventsNotifier extends StateNotifier<TerritoryEventsState> {
     return created;
   }
 
+  void _replace(EventItem updated) {
+    state = TerritoryEventsState(
+      items: [for (final e in state.items) e.id == updated.id ? updated : e],
+      page: state.page,
+      hasMore: state.hasMore,
+      isLoading: state.isLoading,
+      error: state.error,
+    );
+  }
+
+  EventItem? byId(String id) {
+    for (final e in state.items) {
+      if (e.id == id) return e;
+    }
+    return null;
+  }
+
   /// Marca participação (INTERESTED ou CONFIRMED) e atualiza o item na lista.
   Future<void> participate(EventItem item, String status) async {
     if (territoryId == null || territoryId!.isEmpty) return;
-    try {
-      await _repo.participate(eventId: item.id, status: status);
-      state = TerritoryEventsState(
-        items: state.items
-            .map((e) => e.id == item.id
-                ? EventItem(
-                    id: e.id,
-                    territoryId: e.territoryId,
-                    title: e.title,
-                    description: e.description,
-                    startsAtUtc: e.startsAtUtc,
-                    endsAtUtc: e.endsAtUtc,
-                    latitude: e.latitude,
-                    longitude: e.longitude,
-                    locationLabel: e.locationLabel,
-                    status: e.status,
-                    createdByDisplayName: e.createdByDisplayName,
-                    participants: e.participants,
-                    userParticipationStatus: status,
-                  )
-                : e)
-            .toList(),
-        page: state.page,
-        hasMore: state.hasMore,
-        isLoading: state.isLoading,
-        error: state.error,
-      );
-    } catch (_) {
-      rethrow;
-    }
+    await _repo.participate(eventId: item.id, status: status);
+    if (mounted) _replace((byId(item.id) ?? item).withParticipation(status));
+  }
+
+  /// Desiste do evento (tira interesse ou presença).
+  Future<void> withdraw(EventItem item) async {
+    await _repo.withdraw(item.id);
+    if (mounted) _replace((byId(item.id) ?? item).withParticipation(null));
+  }
+
+  /// Cancela o evento (quem criou ou a curadoria).
+  Future<void> cancel(EventItem item) async {
+    await _repo.cancel(item.id);
+    if (mounted) _replace((byId(item.id) ?? item).copyWith(status: 'CANCELED'));
   }
 }
+
+/// Participantes de um evento (lista viva só enquanto o detalhe está aberto).
+final eventParticipantsProvider = FutureProvider.autoDispose
+    .family<List<EventParticipant>, String>(
+  (ref, eventId) => ref.watch(eventsRepositoryProvider).participants(eventId),
+);
 
 final territoryEventsProvider = StateNotifierProvider.autoDispose
     .family<TerritoryEventsNotifier, TerritoryEventsState, String?>((ref, territoryId) {

@@ -79,6 +79,7 @@ public sealed class JourneyResponseCacheTests
     [InlineData("connections?status=Accepted")]
     [InlineData("connections/pending")]
     [InlineData("connections/privacy")]
+    [InlineData("events-v1/00000000-0000-0000-0000-000000000001/participants")]
     public void ShouldCache_WhenPathIsPerUserConsentOrExport_ReturnsFalse(string pathAndQuery)
     {
         var cache = CreateCache(new BffOptions { EnableCache = true });

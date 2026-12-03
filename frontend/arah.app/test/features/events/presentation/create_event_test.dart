@@ -32,6 +32,15 @@ class _FakeEventsRepository implements EventsRepository {
   Future<void> participate({required String eventId, required String status}) async {}
 
   @override
+  Future<List<EventParticipant>> participants(String eventId) async => const [];
+
+  @override
+  Future<void> withdraw(String eventId) async {}
+
+  @override
+  Future<void> cancel(String eventId) async {}
+
+  @override
   Future<EventItem> createEvent({
     required String territoryId,
     required String title,

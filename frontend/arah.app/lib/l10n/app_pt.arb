@@ -814,5 +814,21 @@
   "privacySeeTerritory": "Quem é do território",
   "privacySeeEveryone": "Todo mundo",
   "privacyShowInProfile": "Mostrar conexões no meu perfil",
-  "privacySaveError": "Não foi possível salvar a privacidade agora."
+  "privacySaveError": "Não foi possível salvar a privacidade agora.",
+  "eventCancel": "Cancelar evento",
+  "eventCancelTitle": "Cancelar este evento?",
+  "eventCancelBody": "Quem marcou interesse ou presença vê o evento como cancelado. Isso não pode ser desfeito.",
+  "eventCancelled": "Evento cancelado.",
+  "eventIsCancelled": "Este evento foi cancelado.",
+  "eventOrganizedBy": "Organizado por {name}",
+  "@eventOrganizedBy": {"placeholders": {"name": {"type": "String"}}},
+  "eventWhoIsGoing": "Quem vai",
+  "eventCounts": "{confirmed} confirmados · {interested} com interesse",
+  "@eventCounts": {"placeholders": {"confirmed": {"type": "String"}, "interested": {"type": "String"}}},
+  "eventWithdraw": "Desistir",
+  "eventParticipantsError": "Não foi possível carregar quem vai.",
+  "eventNoParticipants": "Ninguém confirmou ainda.",
+  "eventGoingLabel": "vai",
+  "eventInterestedLabel": "interesse",
+  "eventCancelledChip": "Cancelado"
 }

@@ -135,6 +135,27 @@ public sealed class EventsController : ControllerBase
     }
 
     /// <summary>
+    /// Desiste do evento: remove o interesse ou a confirmação do usuário autenticado.
+    /// </summary>
+    [HttpDelete("{eventId:guid}/participation")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> RemoveParticipation(
+        [FromRoute] Guid eventId,
+        CancellationToken cancellationToken)
+    {
+        var userContext = await _currentUserAccessor.GetAsync(Request, cancellationToken);
+        if (userContext.Status != TokenStatus.Valid || userContext.User is null)
+        {
+            return Unauthorized();
+        }
+
+        var result = await _eventsService.RemoveParticipationAsync(eventId, userContext.User.Id, cancellationToken);
+        return result.IsSuccess ? NoContent() : NotFound(new { error = result.Error });
+    }
+
+    /// <summary>
     /// Marca interesse em um evento.
     /// </summary>
     [HttpPost("{eventId:guid}/interest")]

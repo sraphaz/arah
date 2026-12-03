@@ -814,5 +814,21 @@
   "privacySeeTerritory": "People in the territory",
   "privacySeeEveryone": "Everyone",
   "privacyShowInProfile": "Show connections on my profile",
-  "privacySaveError": "Could not save your privacy settings right now."
+  "privacySaveError": "Could not save your privacy settings right now.",
+  "eventCancel": "Cancel event",
+  "eventCancelTitle": "Cancel this event?",
+  "eventCancelBody": "People who are interested or going will see it as cancelled. This cannot be undone.",
+  "eventCancelled": "Event cancelled.",
+  "eventIsCancelled": "This event was cancelled.",
+  "eventOrganizedBy": "Organized by {name}",
+  "@eventOrganizedBy": {"placeholders": {"name": {"type": "String"}}},
+  "eventWhoIsGoing": "Who is going",
+  "eventCounts": "{confirmed} going · {interested} interested",
+  "@eventCounts": {"placeholders": {"confirmed": {"type": "String"}, "interested": {"type": "String"}}},
+  "eventWithdraw": "Withdraw",
+  "eventParticipantsError": "Could not load who is going.",
+  "eventNoParticipants": "No one has joined yet.",
+  "eventGoingLabel": "going",
+  "eventInterestedLabel": "interested",
+  "eventCancelledChip": "Cancelled"
 }

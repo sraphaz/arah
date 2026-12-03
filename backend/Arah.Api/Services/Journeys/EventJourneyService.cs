@@ -134,6 +134,7 @@ public sealed class EventJourneyService : IEventJourneyService
             evt.LocationLabel,
             evt.Status,
             evt.CreatedByMembership,
-            evt.CreatedByDisplayName);
+            evt.CreatedByDisplayName,
+            evt.CreatedByUserId == Guid.Empty ? null : evt.CreatedByUserId);
     }
 }

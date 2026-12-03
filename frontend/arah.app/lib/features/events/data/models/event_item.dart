@@ -12,6 +12,7 @@ class EventItem {
     this.locationLabel,
     required this.status,
     this.createdByDisplayName,
+    this.createdByUserId,
     this.participants,
     this.userParticipationStatus,
   });
@@ -27,8 +28,64 @@ class EventItem {
   final String? locationLabel;
   final String status;
   final String? createdByDisplayName;
+
+  /// Quem criou (para mostrar "Cancelar evento"); a API pode não mandar.
+  final String? createdByUserId;
   final EventParticipantsSummary? participants;
   final String? userParticipationStatus; // NONE | INTERESTED | CONFIRMED
+
+  /// A API manda `CANCELED` (EventStatus.Canceled); aceita as duas grafias.
+  bool get isCancelled {
+    final upper = status.toUpperCase();
+    return upper == 'CANCELED' || upper == 'CANCELLED';
+  }
+
+  bool get isConfirmed => userParticipationStatus?.toUpperCase() == 'CONFIRMED';
+
+  bool get isInterested => userParticipationStatus?.toUpperCase() == 'INTERESTED';
+
+  /// O usuário trocou de participação: muda o próprio status e as contagens
+  /// na hora (a lista do BFF fica em cache por alguns segundos).
+  EventItem withParticipation(String? next) {
+    final counts = participants ?? const EventParticipantsSummary();
+    var interested = counts.interestedCount;
+    var confirmed = counts.confirmedCount;
+    if (isInterested) interested--;
+    if (isConfirmed) confirmed--;
+    final upper = next?.toUpperCase();
+    if (upper == 'INTERESTED') interested++;
+    if (upper == 'CONFIRMED') confirmed++;
+    return copyWith(
+      participants: EventParticipantsSummary(
+        interestedCount: interested < 0 ? 0 : interested,
+        confirmedCount: confirmed < 0 ? 0 : confirmed,
+      ),
+      userParticipationStatus: upper ?? 'NONE',
+    );
+  }
+
+  EventItem copyWith({
+    String? status,
+    EventParticipantsSummary? participants,
+    String? userParticipationStatus,
+  }) =>
+      EventItem(
+        id: id,
+        territoryId: territoryId,
+        title: title,
+        description: description,
+        startsAtUtc: startsAtUtc,
+        endsAtUtc: endsAtUtc,
+        latitude: latitude,
+        longitude: longitude,
+        locationLabel: locationLabel,
+        status: status ?? this.status,
+        createdByDisplayName: createdByDisplayName,
+        createdByUserId: createdByUserId,
+        participants: participants ?? this.participants,
+        userParticipationStatus:
+            userParticipationStatus ?? this.userParticipationStatus,
+      );
 
   factory EventItem.fromJson(Map<String, dynamic> json) {
     final event = json['event'] as Map<String, dynamic>? ?? json;
@@ -55,6 +112,7 @@ class EventItem {
       locationLabel: event['locationLabel'] as String?,
       status: event['status'] as String? ?? 'Draft',
       createdByDisplayName: event['createdByDisplayName'] as String?,
+      createdByUserId: event['createdByUserId']?.toString(),
       participants: participantsJson != null
           ? EventParticipantsSummary.fromJson(participantsJson)
           : null,
@@ -76,6 +134,32 @@ class EventParticipantsSummary {
     return EventParticipantsSummary(
       interestedCount: (json['interestedCount'] as num?)?.toInt() ?? 0,
       confirmedCount: (json['confirmedCount'] as num?)?.toInt() ?? 0,
+    );
+  }
+}
+
+/// Pessoa que marcou interesse ou confirmou (GET events-v1/{id}/participants).
+class EventParticipant {
+  const EventParticipant({
+    required this.userId,
+    required this.displayName,
+    required this.status,
+  });
+
+  final String userId;
+  final String displayName;
+  final String status; // INTERESTED | CONFIRMED
+
+  bool get isConfirmed => status.toUpperCase() == 'CONFIRMED';
+
+  static EventParticipant? fromJson(Object? json) {
+    if (json is! Map<String, dynamic>) return null;
+    final id = json['userId']?.toString() ?? '';
+    if (id.isEmpty) return null;
+    return EventParticipant(
+      userId: id,
+      displayName: json['displayName']?.toString() ?? '',
+      status: json['status']?.toString() ?? '',
     );
   }
 }

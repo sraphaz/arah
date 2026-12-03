@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/config/constants.dart';
+import '../../../../core/theme/app_design_tokens.dart';
+import '../../../../core/theme/handoff_paint.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../data/models/onboarding_models.dart';
 import 'onboarding_continue_button.dart';
@@ -12,6 +14,7 @@ import 'onboarding_suggested_list.dart';
 /// Centro padrão do mapa quando ainda não há localização (Camburi).
 const double _defaultCenterLat = -23.76281;
 const double _defaultCenterLng = -45.63691;
+const double _screenHorizontalPadding = 18.0;
 
 /// Corpo rolável do onboarding: localização → mapa → botão Continuar → lista de
 /// territórios próximos. Recebe estado e callbacks do [OnboardingScreen]; não guarda estado.
@@ -52,41 +55,68 @@ class OnboardingBody extends StatelessWidget {
     final hasGeo = latitude != null && longitude != null;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(AppConstants.spacingMd),
+      padding: const EdgeInsets.fromLTRB(
+        _screenHorizontalPadding,
+        0,
+        _screenHorizontalPadding,
+        16,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: AppConstants.spacingSm),
+          // h1: margin 4px 0 6px; Sora 700 25, letter-spacing -0.5.
+          const SizedBox(height: 4),
+          Text(
+            l10n.onboardingTitle,
+            style: hDisplay(25, weight: FontWeight.w700, letterSpacing: -0.5),
+          ),
+          const SizedBox(height: 6),
           Text(
             l10n.onboardingDescription,
-            style: Theme.of(context).textTheme.bodyLarge,
+            style: hSans(14, height: 1.5, color: AppDesignTokens.onSurfaceMuted),
           ),
-          const SizedBox(height: AppConstants.spacingLg),
-          // Fase 1: bloco de localização (sempre na mesma tela)
+          const SizedBox(height: 16),
           OnboardingLocationCard(
             hasGeo: hasGeo,
+            latitude: latitude,
+            longitude: longitude,
             requestingLocation: requestingLocation,
             completing: completing,
             onRequestLocation: onRequestLocation,
           ),
-          const SizedBox(height: AppConstants.spacingLg),
-          // Mapa: contorno do território selecionado na lista (ou o mais próximo se nenhum selecionado)
+          const SizedBox(height: 14),
           OnboardingMap(
             centerLat: hasGeo ? latitude! : _defaultCenterLat,
             centerLng: hasGeo ? longitude! : _defaultCenterLng,
             showUserMarker: hasGeo,
             displayedTerritoryId: selectedTerritoryId ?? nearestSuggestion?.id,
           ),
-          const SizedBox(height: AppConstants.spacingLg),
-          // Botão Continuar: ao tocar, o usuário se torna visitante do território (único momento).
+          const SizedBox(height: 16),
           if (hasGeo) ...[
+            // Eyebrow: Geist 600 11, letter-spacing 1.4, maiúsculas.
+            Text(
+              l10n.onboardingNearbyTitle.toUpperCase(),
+              style: hSans(11,
+                  weight: FontWeight.w600,
+                  letterSpacing: 1.4,
+                  color: AppDesignTokens.primary),
+            ),
+            const SizedBox(height: 10),
+            OnboardingSuggestedList(
+              latitude: latitude!,
+              longitude: longitude!,
+              selectedTerritoryId: selectedTerritoryId,
+              provisionedTerritory: provisionedTerritory,
+              onSelectTerritory: onSelectTerritory,
+              onTerritoryProvisioned: onTerritoryProvisioned,
+              completing: completing,
+            ),
+            const SizedBox(height: 18),
             Text(
               l10n.onboardingVisitorOnContinue,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+              style: hSans(12, height: 1.5, color: AppDesignTokens.onSurfaceSubtle),
             ),
-            const SizedBox(height: AppConstants.spacingSm),
+            const SizedBox(height: 12),
             OnboardingContinueButton(
               suggestedAsync: suggestedAsync,
               nearestSuggestion: nearestSuggestion,
@@ -105,26 +135,6 @@ class OnboardingBody extends StatelessWidget {
                     ),
               ),
             ],
-            const SizedBox(height: AppConstants.spacingLg),
-          ],
-          if (hasGeo) ...[
-            Text(
-              l10n.onboardingNearbyTitle,
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: Theme.of(context).colorScheme.primary,
-                    fontWeight: FontWeight.w600,
-                  ),
-            ),
-            const SizedBox(height: AppConstants.spacingSm),
-            OnboardingSuggestedList(
-              latitude: latitude!,
-              longitude: longitude!,
-              selectedTerritoryId: selectedTerritoryId,
-              provisionedTerritory: provisionedTerritory,
-              onSelectTerritory: onSelectTerritory,
-              onTerritoryProvisioned: onTerritoryProvisioned,
-              completing: completing,
-            ),
             const SizedBox(height: AppConstants.spacingLg),
           ] else
             Padding(

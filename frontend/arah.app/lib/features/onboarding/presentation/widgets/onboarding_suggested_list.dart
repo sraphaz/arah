@@ -58,15 +58,14 @@ class OnboardingSuggestedList extends ConsumerWidget {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: merged.length,
-                separatorBuilder: (_, __) => const SizedBox(height: AppConstants.spacingSm),
+                separatorBuilder: (_, __) => const SizedBox(height: 9),
                 itemBuilder: (context, index) {
                   final t = merged[index];
                   final isSelected = t.id == selectedTerritoryId;
                   return OnboardingTerritoryCard(
                     name: t.name,
-                    subtitle: t.description != null && t.description!.isNotEmpty
-                        ? t.description!
-                        : '${t.distanceKm.toStringAsFixed(1)} km de distância',
+                    subtitle: AppLocalizations.of(context)!
+                        .onboardingDistanceKm(t.distanceKm.toStringAsFixed(1)),
                     isSelected: isSelected,
                     isPending: t.isPending,
                     onTap: completing ? null : () => onSelectTerritory(t),

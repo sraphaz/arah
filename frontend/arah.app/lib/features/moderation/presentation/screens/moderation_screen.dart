@@ -10,9 +10,9 @@ import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/arah_empty_state.dart';
 import '../../../../core/widgets/arah_error_state.dart';
 import '../../../../core/widgets/arah_list_skeleton.dart';
+import '../../../../core/widgets/arah_app_bar.dart';
 import '../../../../core/widgets/arah_scaffold.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../territories/presentation/widgets/territory_indicator_bar.dart';
 import '../../data/models/work_item.dart';
 import '../providers/moderation_provider.dart';
 
@@ -57,7 +57,7 @@ class _ModerationScreenState extends ConsumerState<ModerationScreen>
 
     if (territoryId == null || territoryId.isEmpty) {
       return ArahScaffold(
-        appBar: AppBar(title: Text(l10n.moderation)),
+        appBar: ArahAppBar(title: Text(l10n.moderation)),
         body: ArahEmptyState(
           icon: Icons.map_outlined,
           title: l10n.chooseTerritoryFirst,
@@ -66,7 +66,7 @@ class _ModerationScreenState extends ConsumerState<ModerationScreen>
     }
 
     return ArahScaffold(
-      appBar: AppBar(
+      appBar: ArahAppBar(
         title: Text(l10n.moderation),
         bottom: TabBar(
           controller: _tabController,
@@ -79,7 +79,6 @@ class _ModerationScreenState extends ConsumerState<ModerationScreen>
       ),
       body: Column(
         children: [
-          const TerritoryIndicatorBar(),
           Expanded(
             child: RefreshIndicator(
               onRefresh: () => notifier.refresh(),

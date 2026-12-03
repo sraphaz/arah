@@ -989,7 +989,7 @@ abstract class AppLocalizations {
   /// No description provided for @marketplace.
   ///
   /// In pt, this message translates to:
-  /// **'Marketplace'**
+  /// **'Mercado'**
   String get marketplace;
 
   /// No description provided for @chat.
@@ -3301,6 +3301,30 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Nenhuma conexão ainda'**
   String get connectionsEmptyTitle;
+
+  /// No description provided for @chatKindChannel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Canal do território'**
+  String get chatKindChannel;
+
+  /// No description provided for @chatKindGroup.
+  ///
+  /// In pt, this message translates to:
+  /// **'Grupo'**
+  String get chatKindGroup;
+
+  /// No description provided for @chatKindDirect.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conversa direta'**
+  String get chatKindDirect;
+
+  /// No description provided for @chatStatusArchived.
+  ///
+  /// In pt, this message translates to:
+  /// **'Arquivada'**
+  String get chatStatusArchived;
 }
 
 class _AppLocalizationsDelegate

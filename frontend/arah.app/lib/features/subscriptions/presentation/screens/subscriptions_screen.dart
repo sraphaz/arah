@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/utils/money.dart';
 import '../../../../core/config/constants.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/widgets/app_snackbar.dart';
@@ -102,7 +103,7 @@ class SubscriptionsScreen extends ConsumerWidget {
             margin: const EdgeInsets.only(bottom: AppConstants.spacingSm),
             child: ListTile(
               title: Text(plan.name),
-              subtitle: Text('${plan.description}\n${plan.currency} ${plan.priceAmount.toStringAsFixed(2)}'),
+              subtitle: Text('${plan.description}\n${formatMoney(plan.priceAmount, currency: plan.currency, locale: moneyLocaleOf(context))}'),
               isThreeLine: true,
               trailing: FilledButton(
                 onPressed: () async {

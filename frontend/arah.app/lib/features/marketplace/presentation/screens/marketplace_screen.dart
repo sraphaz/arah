@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/utils/money.dart';
 import '../../../../core/config/constants.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/territory_provider.dart';
@@ -277,7 +278,8 @@ class _ProductCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colors = context.appColors;
-    final price = l10n.priceLabel(item.currency, item.priceAmount.toStringAsFixed(2));
+    final price = formatMoney(item.priceAmount,
+        currency: item.currency, locale: moneyLocaleOf(context));
 
     return Card(
       child: Padding(

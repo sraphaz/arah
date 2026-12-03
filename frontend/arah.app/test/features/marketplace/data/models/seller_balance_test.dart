@@ -1,6 +1,8 @@
 import 'package:arah_app/features/marketplace/data/models/seller_balance.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+String _plain(String s) => s.replaceAll('\u00a0', ' ');
+
 void main() {
   test('SellerBalance.fromJson mapeia centavos e moeda', () {
     final balance = SellerBalance.fromJson({
@@ -12,13 +14,14 @@ void main() {
     expect(balance.pendingAmountInCents, 1500);
     expect(balance.readyForPayoutAmountInCents, 2200);
     expect(balance.paidAmountInCents, 3000);
-    expect(balance.formatCents(1500), 'BRL 15.00');
+    expect(_plain(balance.formatCents(1500, locale: 'pt')), 'R\$ 15,00');
+    expect(balance.formatCents(1500, locale: 'en'), 'R\$15.00');
     expect(balance.isEmpty, isFalse);
   });
 
   test('SellerBalance.zero representa ausência de ledger (404)', () {
     final balance = SellerBalance.zero();
     expect(balance.isEmpty, isTrue);
-    expect(balance.formatCents(0), 'BRL 0.00');
+    expect(_plain(balance.formatCents(0, locale: 'pt')), 'R\$ 0,00');
   });
 }

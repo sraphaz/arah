@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — Valores em reais no formato do idioma (2026-12-03)
+
+- Preços e saldos saem como "R$ 18,00" em português e "R$18.00" em inglês, no lugar de "BRL 18.00".
+- Os valores vêm de `formatMoney` (`lib/core/utils/money.dart`, com `NumberFormat.simpleCurrency`), usado em Mercado, Minha loja, checkout PIX e Assinaturas.
+- `SellerBalance.formatCents` e `StoreProduct.priceLabelFor` recebem o idioma.
+
 ### Alterado — Gestão do território no estilo do handoff (2026-12-03)
 
 - Moderação vira a Gestão do `ManageScreen` do UI kit:

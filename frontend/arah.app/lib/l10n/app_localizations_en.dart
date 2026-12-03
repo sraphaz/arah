@@ -2334,4 +2334,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get residencyDocumentSentHint => 'The territory curators will review it and let you know.';
+
+  @override
+  String get productDetailTitle => 'Product';
+
+  @override
+  String get askSeller => 'Ask the seller';
+
+  @override
+  String get askSellerHint => 'What would you like to know? (delivery, size, pickup…)';
+
+  @override
+  String get askSellerSent => 'Question sent. The store will reply here or through its contact.';
+
+  @override
+  String get askSellerError => 'Could not send the question.';
+
+  @override
+  String get sellerContact => 'Store contact';
+
+  @override
+  String get ratingsTitle => 'Reviews';
+
+  @override
+  String get rateProduct => 'Rate';
+
+  @override
+  String ratingSummary(String average, String count) {
+    return '${average} · ${count} reviews';
+  }
+
+  @override
+  String get ratingsLoadError => 'Could not load the reviews.';
+
+  @override
+  String get noRatingsYet => 'No reviews yet.';
+
+  @override
+  String sellerReply(String text) {
+    return 'Store reply: ${text}';
+  }
+
+  @override
+  String starsLabel(String count) {
+    return '${count} stars';
+  }
+
+  @override
+  String get ratingCommentHint => 'Tell us how it went (optional)';
+
+  @override
+  String get ratingSubmit => 'Submit review';
+
+  @override
+  String get ratingSent => 'Review sent. Thank you!';
+
+  @override
+  String get ratingError => 'Could not send the review.';
 }

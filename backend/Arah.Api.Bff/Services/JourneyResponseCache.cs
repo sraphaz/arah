@@ -77,6 +77,16 @@ public sealed class JourneyResponseCache : IJourneyResponseCache
             if (string.Equals(pathOnly, path, StringComparison.OrdinalIgnoreCase))
                 return false;
         }
+        foreach (var suffix in NeverCachedSuffixes)
+        {
+            if (pathOnly.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
+                return false;
+        }
+        foreach (var prefix in NeverCachedPrefixes)
+        {
+            if (pathOnly.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                return false;
+        }
         return true;
     }
 
@@ -84,6 +94,22 @@ public sealed class JourneyResponseCache : IJourneyResponseCache
     /// GETs que mudam logo após uma ação do próprio usuário (aceite de termos) ou que são
     /// exportações completas de dados pessoais (LGPD): nunca servir do cache.
     /// </summary>
+    /// <summary>
+    /// Avaliações de produto/loja (o próprio usuário avalia e precisa ver na hora), por id:
+    /// marketplace-v1/items/{id}/ratings, …/ratings/average.
+    /// </summary>
+    private static readonly string[] NeverCachedSuffixes =
+    {
+        "/ratings",
+        "/ratings/average"
+    };
+
+    /// <summary>Perguntas enviadas e recebidas no mercado (mudam a cada pergunta).</summary>
+    private static readonly string[] NeverCachedPrefixes =
+    {
+        "marketplace-v1/inquiries"
+    };
+
     private static readonly string[] NeverCachedPaths =
     {
         "terms/pending",

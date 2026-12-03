@@ -1,0 +1,126 @@
+import 'package:arah_app/features/marketplace/data/models/item_feedback.dart';
+import 'package:arah_app/features/marketplace/data/models/marketplace_item.dart';
+import 'package:arah_app/features/marketplace/data/repositories/item_feedback_repository.dart';
+import 'package:arah_app/features/marketplace/presentation/screens/product_detail_screen.dart';
+import 'package:arah_app/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class _FakeFeedbackRepository implements ItemFeedbackRepository {
+  final rated = <String>[];
+  final asked = <String>[];
+
+  @override
+  Future<ItemRatings> ratings(String itemId) async => ItemRatings(items: [
+        ItemRating(
+          id: 'r1',
+          userId: 'u2',
+          rating: 5,
+          comment: 'Peixe fresquinho!',
+          createdAt: DateTime.now().toUtc().subtract(const Duration(hours: 3)),
+          sellerReply: 'Obrigada!',
+        ),
+        ItemRating(
+          id: 'r2',
+          userId: 'u3',
+          rating: 4,
+          createdAt: DateTime.now().toUtc().subtract(const Duration(days: 2)),
+        ),
+      ]);
+
+  @override
+  Future<ItemRating?> rate(String itemId, {required int rating, String? comment}) async {
+    rated.add('$rating:${comment ?? ''}');
+    return null;
+  }
+
+  @override
+  Future<StoreContact?> ask(String itemId, String message) async {
+    asked.add(message);
+    return const StoreContact(whatsapp: '+55 12 99999-0000');
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+const _item = MarketplaceSearchItem(
+  id: 'i1',
+  title: 'Peixe do dia',
+  description: 'Pescado hoje cedo.',
+  priceAmount: 32,
+  currency: 'BRL',
+  storeName: 'Peixaria da Marta',
+);
+
+Future<_FakeFeedbackRepository> _pump(WidgetTester tester) async {
+  final repo = _FakeFeedbackRepository();
+  tester.view.physicalSize = const Size(800, 2400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(ProviderScope(
+    overrides: [itemFeedbackRepositoryProvider.overrideWithValue(repo)],
+    child: const MaterialApp(
+      locale: Locale('pt'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: ProductDetailScreen(item: _item),
+    ),
+  ));
+  await tester.pumpAndSettle();
+  return repo;
+}
+
+void main() {
+  test('média pelas avaliações quando a API não manda', () {
+    final r = ItemRatings(items: [
+      ItemRating(id: 'a', userId: 'u', rating: 5, createdAt: DateTime(2026)),
+      ItemRating(id: 'b', userId: 'u', rating: 4, createdAt: DateTime(2026)),
+    ]);
+    expect(r.effectiveAverage, 4.5);
+    expect(const ItemRatings(average: 3.2).effectiveAverage, 3.2);
+    expect(const ItemRatings().effectiveAverage, isNull);
+  });
+
+  test('contato da loja: whatsapp primeiro; vazio vira null', () {
+    expect(StoreContact.fromJson({'phone': '1', 'whatsapp': '2'})!.best, '2');
+    expect(StoreContact.fromJson({'phone': ' '}), isNull);
+  });
+
+  testWidgets('mostra produto, média e avaliações com resposta da loja', (tester) async {
+    await _pump(tester);
+    expect(find.text('Peixe do dia'), findsOneWidget);
+    expect(find.text('Peixaria da Marta'), findsOneWidget);
+    expect(find.text('4,5 · 2 avaliações'), findsOneWidget);
+    expect(find.text('Peixe fresquinho!'), findsOneWidget);
+    expect(find.text('Resposta da loja: Obrigada!'), findsOneWidget);
+  });
+
+  testWidgets('avaliar só envia depois de escolher as estrelas', (tester) async {
+    final repo = await _pump(tester);
+    await tester.tap(find.text('Avaliar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Enviar avaliação'), warnIfMissed: false);
+    await tester.pump();
+    expect(repo.rated, isEmpty);
+
+    await tester.tap(find.byTooltip('4 estrelas'));
+    await tester.enterText(find.byType(TextField), 'Muito bom');
+    await tester.tap(find.text('Enviar avaliação'));
+    await tester.pumpAndSettle();
+    expect(repo.rated, ['4:Muito bom']);
+  });
+
+  testWidgets('perguntar ao vendedor mostra o contato liberado', (tester) async {
+    final repo = await _pump(tester);
+    await tester.tap(find.text('Perguntar ao vendedor'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Entrega na Barra?');
+    await tester.pump();
+    await tester.tap(find.text('Enviar'));
+    await tester.pumpAndSettle();
+    expect(repo.asked, ['Entrega na Barra?']);
+    expect(find.text('+55 12 99999-0000'), findsOneWidget);
+  });
+}

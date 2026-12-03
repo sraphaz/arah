@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../auth/presentation/providers/auth_state_provider.dart';
+
 /// Post guardado pelo botão "Salvar" do card. Fica no aparelho (ainda não há
 /// endpoint de salvos no BFF); guarda o suficiente para listar e reabrir.
 class SavedPost {
@@ -46,19 +48,28 @@ class SavedPost {
 
 const savedPostsPrefsKey = 'arah_saved_posts';
 
-/// Salvos, do mais recente para o mais antigo.
+/// Chave dos salvos de um usuário: cada conta no aparelho tem a sua lista.
+String savedPostsKeyFor(String ownerId) => '$savedPostsPrefsKey.$ownerId';
+
+/// Salvos do usuário logado, do mais recente para o mais antigo. Trocar de
+/// conta recria a lista; sem usuário identificado, os salvos ficam só na
+/// memória (nada é gravado sem dono).
 final savedPostsProvider =
     StateNotifierProvider<SavedPostsNotifier, List<SavedPost>>(
-  (ref) => SavedPostsNotifier()..load(),
+  (ref) => SavedPostsNotifier(ref.watch(currentUserIdProvider))..load(),
 );
 
 class SavedPostsNotifier extends StateNotifier<List<SavedPost>> {
-  SavedPostsNotifier() : super(const []);
+  SavedPostsNotifier(this.ownerId) : super(const []);
+
+  final String? ownerId;
 
   Future<void> load() async {
+    final owner = ownerId;
+    if (owner == null || owner.isEmpty) return;
     try {
       final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(savedPostsPrefsKey);
+      final raw = prefs.getString(savedPostsKeyFor(owner));
       if (raw == null || !mounted) return;
       final list = jsonDecode(raw) as List;
       state = list.map(SavedPost.fromJson).whereType<SavedPost>().toList();
@@ -73,10 +84,12 @@ class SavedPostsNotifier extends StateNotifier<List<SavedPost>> {
     state = isSaved(post.postId)
         ? state.where((p) => p.postId != post.postId).toList()
         : [post, ...state];
+    final owner = ownerId;
+    if (owner == null || owner.isEmpty) return;
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(
-        savedPostsPrefsKey,
+        savedPostsKeyFor(owner),
         jsonEncode(state.map((p) => p.toJson()).toList()),
       );
     } catch (_) {

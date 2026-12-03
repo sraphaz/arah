@@ -18,7 +18,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Design system: `ArahComposer`, `ArahCommentRow`, `ArahMessageBubble`, `ArahSettingsGroup` e `ArahSettingsRow` (`arah_conversation.dart`), tipos `commentName` e `bubble` nos tokens e seção "Conversa" na galeria
 - Feed: leitura do item num lugar só (`FeedItemView`) e card montado por `FeedItemCard`, usado no feed e no detalhe
 - e2e: o mock do BFF responde comentários do post e mensagens do chat, para as capturas da auditoria terem conteúdo
-- Chat: sem o usuário da sessão (sessão restaurada), o id do perfil identifica as próprias mensagens
+- Chat e Salvos: numa sessão restaurada só pelo token, o usuário vem do `sub` do JWT (`currentUserIdProvider`); os salvos ficam separados por conta no aparelho (revisão do PR)
 - Harness: `tool/check_material_symbols.py` (ícone fora do subconjunto falha o CI antes dos testes), `scripts/agents/design_gate_check.py` (design-gate em Python, com testes, rodando também no Agents Gates) e spec `app-ux-handoff` para as ondas de UX
 
 ### Alterado — Login, onboarding e feed só com tokens do design system (2026-12-03)

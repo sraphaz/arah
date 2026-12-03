@@ -52,19 +52,27 @@ class ItemRatings {
 
 /// Contato da loja que a API libera depois de uma pergunta.
 class StoreContact {
-  const StoreContact({this.phone, this.whatsapp, this.email, this.instagram});
+  const StoreContact({
+    this.phone,
+    this.whatsapp,
+    this.email,
+    this.instagram,
+    this.website,
+  });
 
   final String? phone;
   final String? whatsapp;
   final String? email;
   final String? instagram;
+  final String? website;
 
-  bool get isEmpty =>
-      [phone, whatsapp, email, instagram].every((v) => v == null || v.isEmpty);
+  List<String?> get _all => [whatsapp, phone, email, instagram, website];
+
+  bool get isEmpty => _all.every((v) => v == null || v.isEmpty);
 
   /// Primeiro contato disponível, na ordem de preferência do bairro.
-  String? get best => [whatsapp, phone, email, instagram]
-      .firstWhere((v) => v != null && v.isNotEmpty, orElse: () => null);
+  String? get best =>
+      _all.firstWhere((v) => v != null && v.isNotEmpty, orElse: () => null);
 
   static StoreContact? fromJson(Object? json) {
     if (json is! Map<String, dynamic>) return null;
@@ -78,6 +86,7 @@ class StoreContact {
       whatsapp: read('whatsapp'),
       email: read('email'),
       instagram: read('instagram'),
+      website: read('website'),
     );
     return contact.isEmpty ? null : contact;
   }

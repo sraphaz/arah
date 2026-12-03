@@ -86,6 +86,7 @@ void main() {
   test('contato da loja: whatsapp primeiro; vazio vira null', () {
     expect(StoreContact.fromJson({'phone': '1', 'whatsapp': '2'})!.best, '2');
     expect(StoreContact.fromJson({'phone': ' '}), isNull);
+    expect(StoreContact.fromJson({'website': 'peixaria.com.br'})!.best, 'peixaria.com.br');
   });
 
   testWidgets('mostra produto, média e avaliações com resposta da loja', (tester) async {

@@ -257,11 +257,13 @@ class _RateProductSheetState extends ConsumerState<RateProductSheet> {
   Future<void> _send() async {
     final l10n = AppLocalizations.of(context)!;
     setState(() => _sending = true);
+    // Pegos antes da chamada: se a folha for fechada no meio, a lista do
+    // detalhe (que continua aberto) ainda é atualizada.
+    final repository = ref.read(itemFeedbackRepositoryProvider);
+    final container = ProviderScope.containerOf(context, listen: false);
     try {
-      await ref
-          .read(itemFeedbackRepositoryProvider)
-          .rate(widget.itemId, rating: _stars, comment: _comment.text);
-      ref.invalidate(itemRatingsProvider(widget.itemId));
+      await repository.rate(widget.itemId, rating: _stars, comment: _comment.text);
+      container.invalidate(itemRatingsProvider(widget.itemId));
       if (!mounted) return;
       Navigator.of(context).pop();
       showSuccessSnackBar(context, l10n.ratingSent);

@@ -28,6 +28,14 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Harness Playwright ganha `main-shell-feed.smoke.spec.js` e `main-shell-feed.pixel-parity.spec.js`, com artefatos separados de handoff/implementação/diff/composite para a jornada pós-onboarding
 - Situação local medida nesta continuação: smoke agregado `login + onboarding + MainShell/Feed` verde; pixel parity segue falhando separadamente em `login` (`1,03%`), `onboarding` (`18,22%`) e `MainShell/Feed` (`17,64%`), com melhora regional em `visitorBanner` (`0,5942` -> `0,1286`), `filterBar` (`0,6023` -> `0,1696`) e `firstPost` (`0,2670` -> `0,1846`), enquanto `topBar` e `bottomNav` permanecem como gargalos de maior custo
 
+### Segurança — Processamento de imagens sem ImageSharp (2026-12-02)
+
+- `LocalMediaProcessingService` passa a usar **SkiaSharp** (MIT) no lugar de `SixLabors.ImageSharp` 3.1.12 (GHSA-v76p-62qx-wwq2). As versões corrigidas do ImageSharp exigem licença comercial no build Release, o que derrubava `build-test`, `harness` e CodeQL
+- Mesmo comportamento: redimensiona mantendo proporção, regrava em JPEG/PNG/WebP (outros formatos caem para JPEG, qualidade 85), recusa arquivos que não decodificam e tolera dados finais incompletos
+- `SkiaSharp.NativeAssets.Linux.NoDependencies` evita depender de `libfontconfig` na imagem `aspnet`
+- `System.Security.Cryptography.Pkcs` fixado em 8.0.2 (GHSA-846f-f764-76mx, transitivo)
+- Com isso o `dep-audit-dotnet` do job `gates` volta a passar
+
 ### Alterado — Onboarding Flutter em paridade incremental com handoff + Playwright (2026-11-07)
 
 - `frontend/arah.app/lib/features/onboarding/presentation/screens/onboarding_screen.dart` passa a usar header próprio "Entrar no território" e composição alinhada ao handoff: título, localização, mapa, territórios próximos e CTA de visitante na ordem esperada

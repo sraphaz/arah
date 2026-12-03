@@ -145,7 +145,7 @@ public sealed class MediaInContentIntegrationTests
 
     private static async Task<Guid> UploadTestMediaAsync(HttpClient client, string testId)
     {
-        // Criar um JPEG válido de 1x1 pixel (mínimo válido para ImageSharp)
+        // Criar um JPEG válido de 1x1 pixel (mínimo válido para o decodificador)
         // JPEG header + JFIF segment + image data + EOI marker
         var jpegBytes = new byte[]
         {

@@ -36,6 +36,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Pixel parity no CI (Linux): login `0,70%`, onboarding `0,46%` (limite 1%); feed com limite global de 3% + limites por região, porque o resto é suavização de glifo, emoji e reamostragem da foto
 - e2e: tile de mapa PNG fixo para handoff e app, Chromium sem hinting (`--font-render-hinting=none`), captura do feed só com a tela parada, medidas e imagens do handoff no log com `HANDOFF_METRICS_LOG`
 - `docs/OPERACAO_BASICA.md`: Jaeger via OTLP (o exportador dedicado foi removido)
+- Filtro do feed por interesses volta como chave em "Meus interesses" (recarrega a primeira página); datas antigas do feed na ordem dia/mês do idioma
 
 ### Alterado — MainShell + Feed Flutter alinhados ao handoff com smoke/e2e incremental (2026-11-07)
 
@@ -46,6 +47,14 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Testes Flutter adicionados em `test/features/home/presentation/main_shell_screen_test.dart` e `test/features/feed/presentation/feed_screen_test.dart`, cobrindo shell, filtros e responsividade mobile
 - Harness Playwright ganha `main-shell-feed.smoke.spec.js` e `main-shell-feed.pixel-parity.spec.js`, com artefatos separados de handoff/implementação/diff/composite para a jornada pós-onboarding
 - Situação local medida nesta continuação: smoke agregado `login + onboarding + MainShell/Feed` verde; pixel parity segue falhando separadamente em `login` (`1,03%`), `onboarding` (`18,22%`) e `MainShell/Feed` (`17,64%`), com melhora regional em `visitorBanner` (`0,5942` -> `0,1286`), `filterBar` (`0,6023` -> `0,1696`) e `firstPost` (`0,2670` -> `0,1846`), enquanto `topBar` e `bottomNav` permanecem como gargalos de maior custo
+
+### Segurança — Processamento de imagens sem ImageSharp (2026-12-02)
+
+- `LocalMediaProcessingService` passa a usar **SkiaSharp** (MIT) no lugar de `SixLabors.ImageSharp` 3.1.12 (GHSA-v76p-62qx-wwq2). As versões corrigidas do ImageSharp exigem licença comercial no build Release, o que derrubava `build-test`, `harness` e CodeQL
+- Mesmo comportamento: redimensiona mantendo proporção, regrava em JPEG/PNG/WebP (outros formatos caem para JPEG, qualidade 85), recusa arquivos que não decodificam e tolera dados finais incompletos
+- `SkiaSharp.NativeAssets.Linux.NoDependencies` evita depender de `libfontconfig` na imagem `aspnet`
+- `System.Security.Cryptography.Pkcs` fixado em 8.0.2 (GHSA-846f-f764-76mx, transitivo)
+- Com isso o `dep-audit-dotnet` do job `gates` volta a passar
 
 ### Alterado — Onboarding Flutter em paridade incremental com handoff + Playwright (2026-11-07)
 

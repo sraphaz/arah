@@ -408,7 +408,9 @@ class _FeedListState extends ConsumerState<_FeedList> {
     if (diff.inMinutes < 60) return '${diff.inMinutes.clamp(1, 59)}min';
     if (diff.inHours < 24) return '${diff.inHours}h';
     if (diff.inDays < 7) return '${diff.inDays}d';
-    return DateFormat('d/M').format(createdAt.toLocal());
+    // Dia/mês na ordem do idioma (5/1 em pt, 1/5 em en).
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    return DateFormat.Md(locale).format(createdAt.toLocal());
   }
 
   @override

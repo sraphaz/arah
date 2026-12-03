@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_design_tokens.dart';
 import '../theme/arah_motion.dart';
+import '../theme/handoff_paint.dart';
 import 'arah_material_symbol.dart';
 
 /// Tipos do `Btn` do UI kit.

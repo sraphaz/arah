@@ -1731,6 +1731,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String eventGoing(String count) {
-    return '${coun}t going';
+    return '$count going';
   }
 }

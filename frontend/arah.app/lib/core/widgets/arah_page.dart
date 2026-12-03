@@ -52,7 +52,7 @@ class ArahPage extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(
                       ArahSpace.page, 0, ArahSpace.page, ArahSpace.md),
                   child: DefaultTextStyle(
-                    style: ArahType.bodySm,
+                    style: context.type.bodySm,
                     child: line,
                   ),
                 ),

@@ -368,3 +368,19 @@ extension AppColorsExtension on BuildContext {
   AppColors get appColors =>
       Theme.of(this).extension<AppColors>() ?? AppColors.dark;
 }
+
+final ArahTypeSet _lightType = ArahTypeSet(
+  (role) => switch (role) {
+    ArahTextRole.fg => AppColors.light.onSurface,
+    ArahTextRole.fg2 => AppColors.light.onSurfaceVariant,
+    ArahTextRole.fg3 => AppColors.light.onSurfaceSubtle,
+    ArahTextRole.canopy => AppColors.light.primary,
+  },
+);
+
+/// Escala de tipo com as cores do tema ativo (escuro = paleta do UI kit).
+extension ArahTypeOf on BuildContext {
+  ArahTypeSet get type => Theme.of(this).brightness == Brightness.dark
+      ? ArahTypeSet.dark
+      : _lightType;
+}

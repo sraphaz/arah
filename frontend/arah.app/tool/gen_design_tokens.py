@@ -131,28 +131,50 @@ def render(tokens: dict) -> str:
     w("}")
     w("")
 
-    w("/// Escala de tipo do app. Cada estilo já traz família, peso, tamanho,")
-    w("/// tracking e altura de linha como no CSS; use `.copyWith(color: ...)`")
-    w("/// só para trocar a cor.")
-    w("abstract final class ArahType {")
-    for name, spec in tokens["type"].items():
-        if spec.get("note"):
-            w(f"  /// {spec['note']}")
+    roles = sorted({spec.get("color", "fg") for spec in tokens["type"].values()})
+    w("/// Papel de cor de cada estilo de texto. A cor final depende do tema:")
+    w("/// [ArahTypeSet.dark] usa a paleta do UI kit; o tema claro troca os papéis")
+    w("/// pelas cores claras (ver `context.type` em app_design_tokens.dart).")
+    w("enum ArahTextRole { " + ", ".join(roles) + " }")
+    w("")
+    w("/// Escala de tipo do app: família, peso, tamanho, tracking e altura de linha")
+    w("/// como no CSS, com a cor resolvida por papel ([ArahTextRole]).")
+    w("class ArahTypeSet {")
+    w("  ArahTypeSet(Color Function(ArahTextRole role) color)")
+    names = list(tokens["type"].keys())
+    for i, (name, spec) in enumerate(tokens["type"].items()):
         family = fonts[spec["font"]]
         args = [
             f"family: '{family}'",
             f"size: {num(spec['size'])}",
             f"weight: FontWeight.w{spec['weight']}",
-            f"color: ArahColors.{spec.get('color', 'fg')}",
+            f"color: color(ArahTextRole.{spec.get('color', 'fg')})",
         ]
         if "tracking" in spec:
             args.append(f"letterSpacing: {num(spec['tracking'])}")
         if "lineHeight" in spec:
             args.append(f"height: {num(spec['lineHeight'])}")
-        w(f"  static final TextStyle {name} = handoffText(")
-        for a in args:
-            w(f"    {a},")
-        w("  );")
+        lead = "      : " if i == 0 else "        "
+        end = ";" if i == len(names) - 1 else ","
+        w(f"{lead}{name} = handoffText({', '.join(args)}){end}")
+    w("")
+    for name, spec in tokens["type"].items():
+        if spec.get("note"):
+            w(f"  /// {spec['note']}")
+        w(f"  final TextStyle {name};")
+    w("")
+    w("  /// Paleta escura do UI kit (padrão do app).")
+    w("  static final ArahTypeSet dark = ArahTypeSet((role) => switch (role) {")
+    for r in roles:
+        w(f"        ArahTextRole.{r} => ArahColors.{r},")
+    w("      });")
+    w("}")
+    w("")
+    w("/// Atalho para os estilos na paleta escura. Em widgets, prefira")
+    w("/// `context.type`, que segue o tema claro/escuro.")
+    w("abstract final class ArahType {")
+    for name in names:
+        w(f"  static TextStyle get {name} => ArahTypeSet.dark.{name};")
     w("}")
     w("")
     return "\n".join(out)

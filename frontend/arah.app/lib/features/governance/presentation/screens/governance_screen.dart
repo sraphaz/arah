@@ -238,7 +238,7 @@ class _VotingCardState extends State<_VotingCard> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: Text(voting.title, style: ArahType.title),
+                  child: Text(voting.title, style: context.type.title),
                 ),
                 _StatusBadge(status: voting.status),
                 PopupMenuButton<String>(
@@ -258,11 +258,11 @@ class _VotingCardState extends State<_VotingCard> {
             ),
             Text(
               '${votingTypeLabel(l10n, voting.type)} · ${votingVisibilityLabel(l10n, voting.visibility)}',
-              style: ArahType.caption,
+              style: context.type.caption,
             ),
             if (voting.description.isNotEmpty) ...[
               const SizedBox(height: ArahSpace.sm),
-              Text(voting.description, style: ArahType.bodySm),
+              Text(voting.description, style: context.type.bodySm),
             ],
             const SizedBox(height: AppConstants.spacingSm),
             if (canVote) ...[
@@ -337,7 +337,7 @@ class _StatusBadge extends StatelessWidget {
       ),
       child: Text(
         votingStatusLabel(l10n, status).toUpperCase(),
-        style: ArahType.tag.copyWith(color: tone.color),
+        style: context.type.tag.copyWith(color: tone.color),
       ),
     );
   }

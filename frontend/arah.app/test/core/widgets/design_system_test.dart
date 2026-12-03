@@ -72,6 +72,20 @@ void main() {
     expect(find.text('há 2h'), findsOneWidget);
   });
 
+  testWidgets('tipografia segue o tema claro (texto escuro em card claro)',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.light,
+      home: const Scaffold(
+        body: ArahListItem(title: 'Feira', subtitle: 'Sábado'),
+      ),
+    ));
+    final title = tester.widget<Text>(find.text('Feira'));
+    expect(title.style?.color, AppColors.light.onSurface);
+    final subtitle = tester.widget<Text>(find.text('Sábado'));
+    expect(subtitle.style?.color, AppColors.light.onSurfaceVariant);
+  });
+
   testWidgets('galeria do design system monta sem erro', (tester) async {
     tester.view.physicalSize = const Size(390 * 2, 844 * 2);
     tester.view.devicePixelRatio = 2;

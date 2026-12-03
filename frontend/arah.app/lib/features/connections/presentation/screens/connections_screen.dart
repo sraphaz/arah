@@ -216,7 +216,7 @@ class _ConnectionSearchSheetState extends ConsumerState<_ConnectionSearchSheet> 
             if (_loading) const LinearProgressIndicator(),
             if (_error != null) ...[
               const SizedBox(height: AppConstants.spacingSm),
-              Text(_error!, style: ArahType.bodySm.copyWith(color: Theme.of(context).colorScheme.error)),
+              Text(_error!, style: context.type.bodySm.copyWith(color: Theme.of(context).colorScheme.error)),
             ],
             const SizedBox(height: AppConstants.spacingSm),
             Expanded(

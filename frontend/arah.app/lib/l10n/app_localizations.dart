@@ -3745,6 +3745,84 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Dados da loja'**
   String get storeDetailsTitle;
+
+  /// No description provided for @curatorOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você é curador de {territory}'**
+  String curatorOf(String territory);
+
+  /// No description provided for @curatorLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cuide do feed, do mapa e da comunidade.'**
+  String get curatorLead;
+
+  /// No description provided for @curationQueueTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fila de curadoria'**
+  String get curationQueueTitle;
+
+  /// No description provided for @curationStatResidents.
+  ///
+  /// In pt, this message translates to:
+  /// **'Moradores'**
+  String get curationStatResidents;
+
+  /// No description provided for @curationStatPending.
+  ///
+  /// In pt, this message translates to:
+  /// **'Na curadoria'**
+  String get curationStatPending;
+
+  /// No description provided for @curationStatDecided.
+  ///
+  /// In pt, this message translates to:
+  /// **'Decididos'**
+  String get curationStatDecided;
+
+  /// No description provided for @curationQueueEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fila de curadoria zerada. Bom trabalho!'**
+  String get curationQueueEmpty;
+
+  /// No description provided for @curationVotingsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Votações do território'**
+  String get curationVotingsTitle;
+
+  /// No description provided for @curationOpenVoting.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir nova votação'**
+  String get curationOpenVoting;
+
+  /// No description provided for @curationOpenVotingHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conselho, representantes, consultas'**
+  String get curationOpenVotingHint;
+
+  /// No description provided for @moderationStatusDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Concluído'**
+  String get moderationStatusDone;
+
+  /// No description provided for @moderationStatusCancelled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelado'**
+  String get moderationStatusCancelled;
+
+  /// No description provided for @moderationStatusAuto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Automático'**
+  String get moderationStatusAuto;
 }
 
 class _AppLocalizationsDelegate

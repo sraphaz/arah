@@ -13,9 +13,14 @@ class ModerationState {
     this.isLoading = false,
     this.error,
     this.tab = ModerationTab.queue,
+    this.summaryItems,
   });
 
   final List<WorkItem> items;
+
+  /// Todos os itens do território (sem o filtro da aba), para os números do
+  /// topo não mudarem quando a aba muda. Nulo = ainda não carregado.
+  final List<WorkItem>? summaryItems;
   final bool isLoading;
   final Object? error;
   final ModerationTab tab;
@@ -25,12 +30,14 @@ class ModerationState {
     bool? isLoading,
     Object? error,
     ModerationTab? tab,
+    List<WorkItem>? summaryItems,
   }) {
     return ModerationState(
       items: items ?? this.items,
       isLoading: isLoading ?? this.isLoading,
       error: error,
       tab: tab ?? this.tab,
+      summaryItems: summaryItems ?? this.summaryItems,
     );
   }
 }
@@ -62,12 +69,22 @@ class ModerationNotifier extends StateNotifier<ModerationState> {
         ModerationTab.cases => 'MODERATIONCASE',
         ModerationTab.evidences => 'RESIDENCYVERIFICATION',
       };
-      final items = await _repo.listWorkItems(
-        territoryId,
-        type: type,
-        status: state.tab == ModerationTab.queue ? null : 'PENDING',
-      );
-      state = state.copyWith(items: items, isLoading: false);
+      // Casos e Evidências mostram só o que espera decisão (PENDING ou
+      // REQUIRESHUMANREVIEW): filtra aqui, já que a API filtra um status só.
+      final fetched = await _repo.listWorkItems(territoryId, type: type);
+      final items = state.tab == ModerationTab.queue
+          ? fetched
+          : fetched.where((i) => i.isPending).toList();
+      // Números do topo: sempre sobre todos os itens do território.
+      var summary = state.tab == ModerationTab.queue ? fetched : state.summaryItems;
+      if (summary == null) {
+        try {
+          summary = await _repo.listWorkItems(territoryId);
+        } catch (_) {
+          summary = null;
+        }
+      }
+      state = state.copyWith(items: items, isLoading: false, summaryItems: summary);
     } catch (e) {
       state = state.copyWith(error: e, isLoading: false);
     }

@@ -337,6 +337,13 @@ const SHELL_SELLER_BALANCE = {
   currency: 'BRL',
 };
 
+// Fila de curadoria (BFF moderation/{territoryId}/work-items).
+const SHELL_WORK_ITEMS = [
+  { id: 'w1', type: 'MODERATIONCASE', status: 'PENDING', subjectType: 'Post sinalizado', createdAtUtc: isoAgo({ hours: 3 }) },
+  { id: 'w2', type: 'RESIDENCYVERIFICATION', status: 'PENDING', subjectType: 'Confirmar residência', createdAtUtc: isoAgo({ hours: 6 }), payloadJson: '{"evidenceId":"ev1"}' },
+  { id: 'w3', type: 'MODERATIONCASE', status: 'APPROVED', subjectType: 'Comentário ofensivo', createdAtUtc: isoAgo({ days: 2 }) },
+];
+
 // Tile OSM fixo (PNG rasterizado de um desenho neutro de ruas). Precisa ser
 // raster: o Flutter não decodifica SVG em Image.network. O handoff e o app
 // recebem o mesmo arquivo, então o mapa é comparável pixel a pixel.
@@ -586,6 +593,11 @@ async function mockShellFeedBff(page) {
 
     if (/\/territories\/[^/]+\/chat\/groups$/.test(path)) {
       await route.fulfill(jsonResponse({ groups: [] }));
+      return;
+    }
+
+    if (/\/moderation\/[^/]+\/work-items$/.test(path)) {
+      await route.fulfill(jsonResponse(SHELL_WORK_ITEMS));
       return;
     }
 

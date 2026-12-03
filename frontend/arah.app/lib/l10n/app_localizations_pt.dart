@@ -1954,4 +1954,45 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get storeDetailsTitle => 'Dados da loja';
+
+  @override
+  String curatorOf(String territory) {
+    return 'Você é curador de ${territory}';
+  }
+
+  @override
+  String get curatorLead => 'Cuide do feed, do mapa e da comunidade.';
+
+  @override
+  String get curationQueueTitle => 'Fila de curadoria';
+
+  @override
+  String get curationStatResidents => 'Moradores';
+
+  @override
+  String get curationStatPending => 'Na curadoria';
+
+  @override
+  String get curationStatDecided => 'Decididos';
+
+  @override
+  String get curationQueueEmpty => 'Fila de curadoria zerada. Bom trabalho!';
+
+  @override
+  String get curationVotingsTitle => 'Votações do território';
+
+  @override
+  String get curationOpenVoting => 'Abrir nova votação';
+
+  @override
+  String get curationOpenVotingHint => 'Conselho, representantes, consultas';
+
+  @override
+  String get moderationStatusDone => 'Concluído';
+
+  @override
+  String get moderationStatusCancelled => 'Cancelado';
+
+  @override
+  String get moderationStatusAuto => 'Automático';
 }

@@ -1946,4 +1946,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeDetailsTitle => 'Store details';
+
+  @override
+  String curatorOf(String territory) {
+    return 'You curate ${territory}';
+  }
+
+  @override
+  String get curatorLead => 'Look after the feed, the map and the community.';
+
+  @override
+  String get curationQueueTitle => 'Curation queue';
+
+  @override
+  String get curationStatResidents => 'Residents';
+
+  @override
+  String get curationStatPending => 'In curation';
+
+  @override
+  String get curationStatDecided => 'Decided';
+
+  @override
+  String get curationQueueEmpty => 'Curation queue cleared. Nice work!';
+
+  @override
+  String get curationVotingsTitle => 'Territory votes';
+
+  @override
+  String get curationOpenVoting => 'Start a new vote';
+
+  @override
+  String get curationOpenVotingHint => 'Council, representatives, consultations';
+
+  @override
+  String get moderationStatusDone => 'Done';
+
+  @override
+  String get moderationStatusCancelled => 'Cancelled';
+
+  @override
+  String get moderationStatusAuto => 'Automatic';
 }

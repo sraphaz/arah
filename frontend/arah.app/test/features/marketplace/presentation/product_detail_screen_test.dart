@@ -19,7 +19,6 @@ class _FakeFeedbackRepository implements ItemFeedbackRepository {
           rating: 5,
           comment: 'Peixe fresquinho!',
           createdAt: DateTime.now().toUtc().subtract(const Duration(hours: 3)),
-          sellerReply: 'Obrigada!',
         ),
         ItemRating(
           id: 'r2',
@@ -83,19 +82,28 @@ void main() {
     expect(const ItemRatings().effectiveAverage, isNull);
   });
 
+  test('rótulos no singular quando é um', () async {
+    final l10n = await AppLocalizations.delegate.load(const Locale('pt'));
+    expect(starsLabel(l10n, 1), '1 estrela');
+    expect(starsLabel(l10n, 3), '3 estrelas');
+    expect(ratingSummaryLabel(l10n, '5,0', 1), '5,0 · 1 avaliação');
+  });
+
   test('contato da loja: whatsapp primeiro; vazio vira null', () {
     expect(StoreContact.fromJson({'phone': '1', 'whatsapp': '2'})!.best, '2');
     expect(StoreContact.fromJson({'phone': ' '}), isNull);
     expect(StoreContact.fromJson({'website': 'peixaria.com.br'})!.best, 'peixaria.com.br');
   });
 
-  testWidgets('mostra produto, média e avaliações com resposta da loja', (tester) async {
+  testWidgets('mostra produto, média e avaliações', (tester) async {
     await _pump(tester);
     expect(find.text('Peixe do dia'), findsOneWidget);
     expect(find.text('Peixaria da Marta'), findsOneWidget);
     expect(find.text('4,5 · 2 avaliações'), findsOneWidget);
     expect(find.text('Peixe fresquinho!'), findsOneWidget);
-    expect(find.text('Resposta da loja: Obrigada!'), findsOneWidget);
+    final semantics = tester.ensureSemantics();
+    expect(find.bySemanticsLabel('5 estrelas'), findsOneWidget);
+    semantics.dispose();
   });
 
   testWidgets('avaliar só envia depois de escolher as estrelas', (tester) async {

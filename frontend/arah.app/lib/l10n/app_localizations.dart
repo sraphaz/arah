@@ -4539,11 +4539,6 @@ abstract class AppLocalizations {
   /// **'Ainda sem avaliações.'**
   String get noRatingsYet;
 
-  /// No description provided for @sellerReply.
-  ///
-  /// In pt, this message translates to:
-  /// **'Resposta da loja: {text}'**
-  String sellerReply(String text);
 
   /// No description provided for @starsLabel.
   ///
@@ -4574,6 +4569,18 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Não foi possível enviar a avaliação.'**
   String get ratingError;
+
+  /// No description provided for @starsLabelOne.
+  ///
+  /// In pt, this message translates to:
+  /// **'1 estrela'**
+  String get starsLabelOne;
+
+  /// No description provided for @ratingSummaryOne.
+  ///
+  /// In pt, this message translates to:
+  /// **'{average} · 1 avaliação'**
+  String ratingSummaryOne(String average);
 }
 
 class _AppLocalizationsDelegate

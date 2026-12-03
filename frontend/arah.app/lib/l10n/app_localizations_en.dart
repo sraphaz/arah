@@ -2370,10 +2370,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get noRatingsYet => 'No reviews yet.';
 
-  @override
-  String sellerReply(String text) {
-    return 'Store reply: ${text}';
-  }
 
   @override
   String starsLabel(String count) {
@@ -2391,4 +2387,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ratingError => 'Could not send the review.';
+
+  @override
+  String get starsLabelOne => '1 star';
+
+  @override
+  String ratingSummaryOne(String average) {
+    return '${average} · 1 review';
+  }
 }

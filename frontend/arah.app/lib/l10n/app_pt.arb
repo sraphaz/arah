@@ -858,12 +858,13 @@
   "@ratingSummary": {"placeholders": {"average": {"type": "String"}, "count": {"type": "String"}}},
   "ratingsLoadError": "Não foi possível carregar as avaliações.",
   "noRatingsYet": "Ainda sem avaliações.",
-  "sellerReply": "Resposta da loja: {text}",
-  "@sellerReply": {"placeholders": {"text": {"type": "String"}}},
   "starsLabel": "{count} estrelas",
   "@starsLabel": {"placeholders": {"count": {"type": "String"}}},
   "ratingCommentHint": "Conte como foi (opcional)",
   "ratingSubmit": "Enviar avaliação",
   "ratingSent": "Avaliação enviada. Obrigado!",
-  "ratingError": "Não foi possível enviar a avaliação."
+  "ratingError": "Não foi possível enviar a avaliação.",
+  "starsLabelOne": "1 estrela",
+  "ratingSummaryOne": "{average} · 1 avaliação",
+  "@ratingSummaryOne": {"placeholders": {"average": {"type": "String"}}}
 }

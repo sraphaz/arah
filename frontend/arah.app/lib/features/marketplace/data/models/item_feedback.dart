@@ -6,7 +6,6 @@ class ItemRating {
     required this.rating,
     this.comment,
     required this.createdAt,
-    this.sellerReply,
   });
 
   final String id;
@@ -15,14 +14,10 @@ class ItemRating {
   final String? comment;
   final DateTime createdAt;
 
-  /// Resposta da loja, quando houver.
-  final String? sellerReply;
-
   static ItemRating? fromJson(Object? json) {
     if (json is! Map<String, dynamic>) return null;
     final id = json['id']?.toString() ?? '';
     if (id.isEmpty) return null;
-    final reply = json['response'];
     return ItemRating(
       id: id,
       userId: json['userId']?.toString() ?? '',
@@ -30,7 +25,6 @@ class ItemRating {
       comment: json['comment']?.toString(),
       createdAt: DateTime.tryParse(json['createdAtUtc']?.toString() ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
-      sellerReply: reply is Map ? reply['responseText']?.toString() : null,
     );
   }
 }

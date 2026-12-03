@@ -858,12 +858,13 @@
   "@ratingSummary": {"placeholders": {"average": {"type": "String"}, "count": {"type": "String"}}},
   "ratingsLoadError": "Could not load the reviews.",
   "noRatingsYet": "No reviews yet.",
-  "sellerReply": "Store reply: {text}",
-  "@sellerReply": {"placeholders": {"text": {"type": "String"}}},
   "starsLabel": "{count} stars",
   "@starsLabel": {"placeholders": {"count": {"type": "String"}}},
   "ratingCommentHint": "Tell us how it went (optional)",
   "ratingSubmit": "Submit review",
   "ratingSent": "Review sent. Thank you!",
-  "ratingError": "Could not send the review."
+  "ratingError": "Could not send the review.",
+  "starsLabelOne": "1 star",
+  "ratingSummaryOne": "{average} · 1 review",
+  "@ratingSummaryOne": {"placeholders": {"average": {"type": "String"}}}
 }

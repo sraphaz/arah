@@ -67,21 +67,24 @@ class ProductDetailScreen extends ConsumerWidget {
           const SizedBox(height: ArahSpace.lg),
           Text(item.title, style: context.type.displaySm),
           const SizedBox(height: ArahSpace.sm),
-          Row(
+          // Preço e nota lado a lado quando cabem; senão, a nota desce.
+          Wrap(
+            spacing: ArahSpace.md,
+            runSpacing: ArahSpace.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Expanded(
-                child: Text(price,
-                    style: context.type.pollPercent.copyWith(color: ArahColors.canopy)),
-              ),
+              Text(price,
+                  style: context.type.pollPercent.copyWith(color: ArahColors.canopy)),
               ratings.maybeWhen(
                 data: (r) => r.effectiveAverage == null
                     ? const SizedBox.shrink()
                     : RatingStars(
                         value: r.effectiveAverage!,
-                        label: l10n.ratingSummary(
+                        label: ratingSummaryLabel(
+                          l10n,
                           NumberFormat('0.0', Localizations.localeOf(context).toLanguageTag())
                               .format(r.effectiveAverage!),
-                          '${r.items.length}',
+                          r.items.length,
                         ),
                       ),
                 orElse: () => const SizedBox.shrink(),
@@ -159,6 +162,16 @@ class ProductDetailScreen extends ConsumerWidget {
   }
 }
 
+/// "1 estrela" / "4 estrelas".
+String starsLabel(AppLocalizations l10n, int count) =>
+    count == 1 ? l10n.starsLabelOne : l10n.starsLabel('$count');
+
+/// "4,5 · 1 avaliação" / "4,5 · 12 avaliações".
+String ratingSummaryLabel(AppLocalizations l10n, String average, int count) =>
+    count == 1
+        ? l10n.ratingSummaryOne(average)
+        : l10n.ratingSummary(average, '$count');
+
 /// Estrelas cheias/vazias com um rótulo opcional ("4,5 · 12 avaliações").
 class RatingStars extends StatelessWidget {
   const RatingStars({super.key, required this.value, this.label, this.size = 16});
@@ -170,8 +183,10 @@ class RatingStars extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rounded = value.round();
+    final l10n = AppLocalizations.of(context)!;
     return Semantics(
-      label: label,
+      // Sem rótulo (nota de uma avaliação), o leitor de tela lê as estrelas.
+      label: label ?? starsLabel(l10n, rounded),
       child: ExcludeSemantics(
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -201,7 +216,6 @@ class _RatingRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
     return Padding(
       padding: const EdgeInsets.only(bottom: ArahSpace.md),
       child: ArahCard(
@@ -220,10 +234,6 @@ class _RatingRow extends StatelessWidget {
             if ((rating.comment ?? '').isNotEmpty) ...[
               const SizedBox(height: ArahSpace.sm),
               Text(rating.comment!, style: context.type.body),
-            ],
-            if ((rating.sellerReply ?? '').isNotEmpty) ...[
-              const SizedBox(height: ArahSpace.sm),
-              Text(l10n.sellerReply(rating.sellerReply!), style: context.type.bodySm),
             ],
           ],
         ),
@@ -291,7 +301,7 @@ class _RateProductSheetState extends ConsumerState<RateProductSheet> {
             children: [
               for (var i = 1; i <= 5; i++)
                 IconButton(
-                  tooltip: l10n.starsLabel('$i'),
+                  tooltip: starsLabel(l10n, i),
                   onPressed: _sending ? null : () => setState(() => _stars = i),
                   icon: ArahMaterialSymbol(
                     'star',

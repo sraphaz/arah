@@ -2342,4 +2342,61 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get residencyDocumentSentHint => 'A curadoria do território vai conferir e avisar você.';
+
+  @override
+  String get productDetailTitle => 'Produto';
+
+  @override
+  String get askSeller => 'Perguntar ao vendedor';
+
+  @override
+  String get askSellerHint => 'O que você quer saber? (entrega, tamanho, retirada…)';
+
+  @override
+  String get askSellerSent => 'Pergunta enviada. A loja responde por aqui ou pelo contato dela.';
+
+  @override
+  String get askSellerError => 'Não foi possível enviar a pergunta.';
+
+  @override
+  String get sellerContact => 'Contato da loja';
+
+  @override
+  String get ratingsTitle => 'Avaliações';
+
+  @override
+  String get rateProduct => 'Avaliar';
+
+  @override
+  String ratingSummary(String average, String count) {
+    return '${average} · ${count} avaliações';
+  }
+
+  @override
+  String get ratingsLoadError => 'Não foi possível carregar as avaliações.';
+
+  @override
+  String get noRatingsYet => 'Ainda sem avaliações.';
+
+  @override
+  String sellerReply(String text) {
+    return 'Resposta da loja: ${text}';
+  }
+
+  @override
+  String starsLabel(String count) {
+    return '${count} estrelas';
+  }
+
+  @override
+  String get ratingCommentHint => 'Conte como foi (opcional)';
+
+  @override
+  String get ratingSubmit => 'Enviar avaliação';
+
+  @override
+  String get ratingSent => 'Avaliação enviada. Obrigado!';
+
+  @override
+  String get ratingError => 'Não foi possível enviar a avaliação.';
 }

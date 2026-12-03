@@ -11,6 +11,8 @@ import '../../../../core/widgets/arah_loading_indicator.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../data/models/marketplace_item.dart';
 import '../providers/marketplace_provider.dart';
+import '../widgets/product_cover.dart';
+import 'product_detail_screen.dart';
 import '../widgets/my_store_tab.dart';
 
 enum _MarketTab { search, myStore }
@@ -186,6 +188,9 @@ class _SearchTab extends StatelessWidget {
           for (final item in state.items)
             _ProductCard(
               item: item,
+              onOpen: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => ProductDetailScreen(item: item),
+              )),
               onAddToCart: () async {
                 try {
                   await notifier.addToCart(item.id);
@@ -209,29 +214,30 @@ class _SearchTab extends StatelessWidget {
 /// Produto em grade do UI kit: capa (foto ou gradiente com ícone), título,
 /// loja com avatar, preço em verde e o botão de pôr na sacola.
 class _ProductCard extends StatelessWidget {
-  const _ProductCard({required this.item, required this.onAddToCart});
+  const _ProductCard({
+    required this.item,
+    required this.onAddToCart,
+    required this.onOpen,
+  });
 
   final MarketplaceSearchItem item;
   final VoidCallback onAddToCart;
+  final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final price = formatMoney(item.priceAmount,
         currency: item.currency, locale: moneyLocaleOf(context));
-    final url = item.primaryImageUrl;
-    final cover = url != null && url.isNotEmpty
-        ? Image.network(url, fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => const _CoverPlaceholder())
-        : const _CoverPlaceholder();
 
     return ArahCard(
       glow: true,
       padding: EdgeInsets.zero,
+      onTap: onOpen,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(height: 84, child: cover),
+          SizedBox(height: 84, child: ProductCover(url: item.primaryImageUrl)),
           Padding(
             padding: const EdgeInsets.all(ArahSpace.md),
             child: Column(
@@ -277,29 +283,6 @@ class _ProductCard extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _CoverPlaceholder extends StatelessWidget {
-  const _CoverPlaceholder();
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            ArahColors.canopyDeep.withValues(alpha: 0.4),
-            ArahColors.canopyDeep.withValues(alpha: 0.13),
-          ],
-        ),
-      ),
-      child: const Center(
-        child: ArahMaterialSymbol('storefront', size: 34, color: ArahColors.fg),
       ),
     );
   }

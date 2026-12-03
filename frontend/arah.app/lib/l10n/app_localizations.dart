@@ -3805,6 +3805,24 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Conselho, representantes, consultas'**
   String get curationOpenVotingHint;
+
+  /// No description provided for @moderationStatusDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Concluído'**
+  String get moderationStatusDone;
+
+  /// No description provided for @moderationStatusCancelled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelado'**
+  String get moderationStatusCancelled;
+
+  /// No description provided for @moderationStatusAuto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Automático'**
+  String get moderationStatusAuto;
 }
 
 class _AppLocalizationsDelegate

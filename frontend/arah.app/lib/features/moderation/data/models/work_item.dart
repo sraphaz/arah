@@ -31,7 +31,14 @@ class WorkItem {
   final String? subjectId;
   final String? payloadJson;
 
-  bool get isPending => status.toUpperCase() == 'PENDING';
+  String get _status => status.toUpperCase().replaceAll('_', '');
+
+  /// Aguardando decisão de pessoa: `PENDING` ou `REQUIRESHUMANREVIEW` (denúncias
+  /// e verificações de residência entram assim na fila).
+  bool get isPending => _status == 'PENDING' || _status == 'REQUIRESHUMANREVIEW';
+
+  /// Já resolvido: concluído, cancelado ou processado automaticamente.
+  bool get isDecided => !isPending;
   bool get isModerationCase => type.toUpperCase() == 'MODERATIONCASE';
   bool get isResidencyVerification => type.toUpperCase() == 'RESIDENCYVERIFICATION';
 

@@ -1978,4 +1978,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get curationOpenVotingHint => 'Council, representatives, consultations';
+
+  @override
+  String get moderationStatusDone => 'Done';
+
+  @override
+  String get moderationStatusCancelled => 'Cancelled';
+
+  @override
+  String get moderationStatusAuto => 'Automatic';
 }

@@ -723,5 +723,8 @@
   "curationQueueEmpty": "Curation queue cleared. Nice work!",
   "curationVotingsTitle": "Territory votes",
   "curationOpenVoting": "Start a new vote",
-  "curationOpenVotingHint": "Council, representatives, consultations"
+  "curationOpenVotingHint": "Council, representatives, consultations",
+  "moderationStatusDone": "Done",
+  "moderationStatusCancelled": "Cancelled",
+  "moderationStatusAuto": "Automatic"
 }

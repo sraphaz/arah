@@ -11,7 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// Fila controlada, sem rede.
 class _FakeModerationNotifier extends ModerationNotifier {
   _FakeModerationNotifier(super.ref, List<WorkItem> items) {
-    state = ModerationState(items: items);
+    state = ModerationState(items: items, summaryItems: items);
   }
 
   @override
@@ -52,6 +52,32 @@ void main() {
     expect(find.text('Post sinalizado'), findsOneWidget);
     expect(find.text('Aprovar'), findsOneWidget);
     expect(find.text('Rejeitar'), findsOneWidget);
+  });
+
+  testWidgets('item em revisão humana conta como na curadoria, não decidido',
+      (tester) async {
+    await tester.pumpWidget(_app([
+      WorkItem(
+        id: 'w1',
+        type: 'RESIDENCYVERIFICATION',
+        status: 'REQUIRESHUMANREVIEW',
+        subjectType: 'Confirmar residência',
+        createdAtUtc: DateTime.utc(2026, 12, 1, 10),
+      ),
+      WorkItem(
+        id: 'w2',
+        type: 'MODERATIONCASE',
+        status: 'COMPLETED',
+        subjectType: 'Post antigo',
+        createdAtUtc: DateTime.utc(2026, 11, 20, 10),
+      ),
+    ]));
+    await tester.pumpAndSettle();
+
+    // Na curadoria = 1 (revisão humana), Decididos = 1 (concluído).
+    expect(find.text('1'), findsNWidgets(2));
+    expect(find.text('Aprovar'), findsOneWidget);
+    expect(find.text('Concluído'), findsOneWidget);
   });
 
   testWidgets('fila vazia mostra a mensagem de fila zerada', (tester) async {

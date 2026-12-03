@@ -723,5 +723,8 @@
   "curationQueueEmpty": "Fila de curadoria zerada. Bom trabalho!",
   "curationVotingsTitle": "Votações do território",
   "curationOpenVoting": "Abrir nova votação",
-  "curationOpenVotingHint": "Conselho, representantes, consultas"
+  "curationOpenVotingHint": "Conselho, representantes, consultas",
+  "moderationStatusDone": "Concluído",
+  "moderationStatusCancelled": "Cancelado",
+  "moderationStatusAuto": "Automático"
 }

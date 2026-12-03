@@ -36,8 +36,10 @@ class ModerationScreen extends ConsumerWidget {
 
     final territory = ref.watch(currentTerritoryItemProvider);
     final territoryName = territory?.name ?? ref.watch(currentTerritoryNameProvider) ?? '';
-    final pending = state.items.where((i) => i.isPending).length;
-    final decided = state.items.length - pending;
+    // Números do território inteiro, não da aba selecionada.
+    final summary = state.summaryItems;
+    final pending = summary?.where((i) => i.isPending).length;
+    final decided = summary?.where((i) => i.isDecided).length;
     final numberFormat = NumberFormat.decimalPattern(
         Localizations.localeOf(context).toLanguageTag());
 
@@ -78,14 +80,14 @@ class ModerationScreen extends ConsumerWidget {
           ],
           Expanded(
             child: ArahStatCard(
-              value: state.isLoading && state.items.isEmpty ? '—' : '$pending',
+              value: pending == null ? '—' : '$pending',
               label: l10n.curationStatPending,
             ),
           ),
           const SizedBox(width: ArahSpace.sm),
           Expanded(
             child: ArahStatCard(
-              value: state.isLoading && state.items.isEmpty ? '—' : '$decided',
+              value: decided == null ? '—' : '$decided',
               label: l10n.curationStatDecided,
             ),
           ),
@@ -310,7 +312,8 @@ class _WorkItemCard extends StatelessWidget {
               if (!item.isPending)
                 ArahBadge(
                   _statusLabel(l10n, item.status),
-                  tone: item.status.toUpperCase() == 'APPROVED'
+                  tone: const {'APPROVED', 'COMPLETED'}
+                          .contains(item.status.toUpperCase())
                       ? ArahTone.canopy
                       : ArahTone.neutral,
                 ),
@@ -367,13 +370,20 @@ class _WorkItemCard extends StatelessWidget {
   }
 
   static String _statusLabel(AppLocalizations l10n, String status) {
-    switch (status.toUpperCase()) {
+    switch (status.toUpperCase().replaceAll('_', '')) {
       case 'PENDING':
+      case 'REQUIRESHUMANREVIEW':
         return l10n.moderationStatusPending;
       case 'APPROVED':
         return l10n.moderationStatusApproved;
       case 'REJECTED':
         return l10n.moderationStatusRejected;
+      case 'COMPLETED':
+        return l10n.moderationStatusDone;
+      case 'CANCELLED':
+        return l10n.moderationStatusCancelled;
+      case 'AUTOPROCESSED':
+        return l10n.moderationStatusAuto;
       default:
         return status;
     }

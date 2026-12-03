@@ -1986,4 +1986,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get curationOpenVotingHint => 'Conselho, representantes, consultas';
+
+  @override
+  String get moderationStatusDone => 'Concluído';
+
+  @override
+  String get moderationStatusCancelled => 'Cancelado';
+
+  @override
+  String get moderationStatusAuto => 'Automático';
 }

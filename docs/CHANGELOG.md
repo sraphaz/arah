@@ -18,6 +18,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
   - atalho "Abrir nova votação".
 - Teste de widget da tela; tabela de fidelidade de `ANALISE_DESIGN_VS_APP_FLUTTER.md` atualizada com as ondas de UX.
 - e2e: fila de curadoria no mock do BFF para as capturas.
+- Revisão do PR: item em `REQUIRESHUMANREVIEW` conta como aguardando decisão (e pode ser aprovado/recusado); Casos e Evidências trazem também esses itens; os números do topo vêm de todos os itens do território, não da aba; status concluído/cancelado/automático com rótulo.
 
 ### Alterado — Minha loja no estilo do handoff (2026-12-03)
 

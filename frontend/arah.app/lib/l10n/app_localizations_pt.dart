@@ -69,7 +69,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get onboardingDescription =>
-      'Para ver o feed e participar da comunidade, escolha um território próximo a você.';
+      'Para ver o feed e participar, escolha um território próximo a você.';
 
   @override
   String get useMyLocation => 'Usar minha localização';
@@ -204,8 +204,13 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String onboardingDistanceKm(Object distance) {
+    return '$distance km de distância';
+  }
+
+  @override
   String get onboardingVisitorOnContinue =>
-      'Ao continuar, você entrará como visitante neste território e poderá ver o feed da região.';
+      'Ao continuar, você entrará como visitante deste território.';
 
   @override
   String get onboardingGettingLocation => 'Obtendo localização...';
@@ -333,7 +338,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mapEvent => 'Evento';
 
   @override
-  String get mapAsset => 'Mídia / asset';
+  String get mapAsset => 'Mídia / recurso';
 
   @override
   String get mapAlert => 'Alerta';
@@ -481,7 +486,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get deletePostConfirm => 'Esta ação não pode ser desfeita.';
 
   @override
-  String get marketplace => 'Marketplace';
+  String get marketplace => 'Mercado';
 
   @override
   String get chat => 'Chat';
@@ -493,10 +498,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get moderation => 'Moderação';
 
   @override
-  String get assetsTitle => 'Assets';
+  String get assetsTitle => 'Recursos do território';
 
   @override
-  String get membership => 'Membership';
+  String get membership => 'Sua participação';
 
   @override
   String get subscriptions => 'Assinaturas';
@@ -511,7 +516,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get newGroup => 'Novo grupo';
 
   @override
-  String get newAsset => 'Novo asset';
+  String get newAsset => 'Novo recurso';
 
   @override
   String get newWaterBody => 'Cuidar do rio / da nascente';
@@ -525,7 +530,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Sugira um corpo d\'água para a comunidade cuidar — nunca vendável.';
 
   @override
-  String get assetKindGeneric => 'Asset';
+  String get assetKindGeneric => 'Recurso';
 
   @override
   String get assetKindWaterBody => 'Água';
@@ -575,7 +580,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get noAssetsOrWaterBodies =>
-      'Nenhum asset ainda. Sugira um recurso ou um corpo d\'água para cuidar.';
+      'Sugira uma nascente, uma trilha ou outro bem comum para o território cuidar junto.';
 
   @override
   String get assetStatusSuggested => 'Sugerido';
@@ -613,7 +618,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get rejectCurator => 'Rejeitar (curador)';
 
   @override
-  String get noAssetsRegistered => 'Nenhum asset cadastrado.';
+  String get noAssetsRegistered => 'Nenhum recurso cadastrado.';
 
   @override
   String get noItemsFound => 'Nenhum item encontrado.';
@@ -807,7 +812,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get noConnectionsYet =>
-      'Nenhuma conexão ainda. Toque em Adicionar para buscar pessoas.';
+      'Toque em Adicionar para encontrar pessoas do território.';
 
   @override
   String get errorLoadSuggestions => 'Erro ao carregar sugestões.';
@@ -838,13 +843,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get errorRemove => 'Erro ao remover.';
 
   @override
-  String get assetCreated => 'Asset criado.';
+  String get assetCreated => 'Recurso criado.';
 
   @override
-  String get errorCreateAsset => 'Erro ao criar asset.';
+  String get errorCreateAsset => 'Erro ao criar recurso.';
 
   @override
-  String get errorLoadAssets => 'Erro ao carregar assets.';
+  String get errorLoadAssets => 'Erro ao carregar recursos.';
 
   @override
   String validationRegistered(String percent) {
@@ -852,13 +857,13 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get assetArchived => 'Asset arquivado.';
+  String get assetArchived => 'Recurso arquivado.';
 
   @override
-  String get assetApproved => 'Asset aprovado.';
+  String get assetApproved => 'Recurso aprovado.';
 
   @override
-  String get assetRejected => 'Asset rejeitado.';
+  String get assetRejected => 'Recurso rejeitado.';
 
   @override
   String get errorCompleteAction => 'Não foi possível concluir a ação.';
@@ -882,7 +887,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Alertas do território exigem residência ou curadoria.';
 
   @override
-  String get filterAll => 'Todos';
+  String get filterAll => 'Tudo';
 
   @override
   String get postDefaultTitle => 'Post';
@@ -1270,8 +1275,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String get visitorBannerTitle => 'Você está como visitante';
 
   @override
+  String visitorBannerTitleWithTerritory(String territoryName) {
+    return 'Você é visitante de $territoryName';
+  }
+
+  @override
+  String get visitorBannerSubtitle =>
+      'Confirme residência para ver posts e votar.';
+
+  @override
   String get visitorBannerCta =>
       'Confirme residência para votar e ver conteúdo de moradores';
+
+  @override
+  String get territoryMembershipHint =>
+      'Você participa como morador ou visitante.';
 
   @override
   String get visitor => 'Visitante';
@@ -1650,4 +1668,77 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get comingSoonUnderstood => 'Entendi';
+
+  @override
+  String get topBarTerritoryLabel => 'Território';
+
+  @override
+  String get feedFilterNotices => 'Avisos';
+
+  @override
+  String get feedFilterNeighborhood => 'Vizinhança';
+
+  @override
+  String get feedPinnedByCouncil => 'Fixado pelo conselho';
+
+  @override
+  String feedSeenAll(String name) {
+    return 'Você viu tudo de $name';
+  }
+
+  @override
+  String feedSeenAllWithMembers(String name, String members) {
+    return 'Você viu tudo de $name · $members moradores';
+  }
+
+  @override
+  String territoryResidentsCount(String count) {
+    return '$count moradores';
+  }
+
+  @override
+  String onboardingCoordsPrivate(String coords) {
+    return '$coords · privada';
+  }
+
+  @override
+  String get postActionLike => 'Curtir';
+
+  @override
+  String get postActionComment => 'Comentar';
+
+  @override
+  String get postActionShare => 'Compartilhar';
+
+  @override
+  String get comingSoonFallbackService => 'Este serviço';
+
+  @override
+  String get assetsEmptyTitle => 'Nenhum recurso cadastrado';
+
+  @override
+  String get connectionsEmptyTitle => 'Nenhuma conexão ainda';
+
+  @override
+  String get chatKindChannel => 'Canal do território';
+
+  @override
+  String get chatKindGroup => 'Grupo';
+
+  @override
+  String get chatKindDirect => 'Conversa direta';
+
+  @override
+  String get chatStatusArchived => 'Arquivada';
+
+  @override
+  String get happeningIn => 'Acontecendo em ';
+
+  @override
+  String get eventParticipate => 'Participar';
+
+  @override
+  String eventGoing(String count) {
+    return '$count vão';
+  }
 }

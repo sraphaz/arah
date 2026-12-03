@@ -1,13 +1,38 @@
+const fs = require('fs');
+const path = require('path');
+
+const COVER_RAINFOREST_DATA_URL = `data:image/png;base64,${fs
+  .readFileSync(
+    path.resolve(__dirname, '../../../../../design-system/assets/cover-rainforest.png'),
+  )
+  .toString('base64')}`;
+
 const GEO_POSITION = {
   latitude: -23.76281,
   longitude: -45.63691,
+};
+
+function isoAgo({ days = 0, hours = 0, minutes = 0 }) {
+  return new Date(
+    Date.now() - (((days * 24 + hours) * 60 + minutes) * 60 * 1000),
+  ).toISOString();
+}
+
+// Cores de avatar do UI kit (data.jsx: post.avatar), num lugar só.
+const AVATAR_COLORS = {
+  conselho: '#4F956F',
+  marta: '#C9962B',
+  mare: '#2A6FDB',
+  bruno: '#377B57',
 };
 
 const TERRITORIES = [
   {
     id: 't1',
     name: 'Camburi',
-    description: '0.4 km de distancia',
+    region: 'São Sebastião · SP',
+    members: 1284,
+    description: '0.4 km de distância',
     distanceKm: 0.4,
     latitude: -23.76281,
     longitude: -45.63691,
@@ -16,7 +41,9 @@ const TERRITORIES = [
   {
     id: 't3',
     name: 'Maresias',
-    description: '6.2 km de distancia',
+    region: 'São Sebastião · SP',
+    members: 2106,
+    description: '6.2 km de distância',
     distanceKm: 6.2,
     latitude: -23.7824,
     longitude: -45.5576,
@@ -25,7 +52,9 @@ const TERRITORIES = [
   {
     id: 't2',
     name: 'Boiçucanga',
-    description: '9.1 km de distancia',
+    region: 'São Sebastião · SP',
+    members: 1740,
+    description: '9.1 km de distância',
     distanceKm: 9.1,
     latitude: -23.7772,
     longitude: -45.6438,
@@ -40,6 +69,8 @@ const FEED_ITEMS = [
       title: 'Mutirao da praca',
       content: 'Sabado, 9h. Leve agua e ferramentas leves.',
       type: 'general',
+      visibility: 'Public',
+      createdAtUtc: '2026-11-06T23:00:00Z',
     },
     counts: {
       likes: 4,
@@ -54,20 +85,149 @@ const FEED_ITEMS = [
     metadata: {
       canDelete: false,
     },
+    author: {
+      displayName: 'Conselho de Moradores',
+      avatarColor: AVATAR_COLORS.conselho,
+      handle: 'conselho.camburi',
+      membership: 'MORADOR',
+    },
   },
 ];
 
-const TILE_SVG = `
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-  <rect width="256" height="256" fill="#edf1eb"/>
-  <path d="M0 180 C38 164, 54 166, 86 178 S154 214, 256 182" fill="none" stroke="#b7c0b3" stroke-width="20" stroke-linecap="round"/>
-  <path d="M-10 72 L68 118 L168 76 L266 122" fill="none" stroke="#cdd5ca" stroke-width="18" stroke-linecap="round"/>
-  <path d="M24 0 L72 256 M114 0 L152 256 M200 0 L228 256" stroke="#dbe1d7" stroke-width="4" opacity="0.72"/>
-  <path d="M0 38 L256 38 M0 126 L256 126 M0 212 L256 212" stroke="#dbe1d7" stroke-width="4" opacity="0.65"/>
-  <circle cx="178" cy="92" r="22" fill="#d9dfd4"/>
-  <circle cx="62" cy="188" r="16" fill="#d9dfd4"/>
-</svg>
-`.trim();
+const SHELL_FEED_ITEMS = [
+  {
+    post: {
+      id: 'p1',
+      title: 'Mutirão de limpeza no costão neste sábado',
+      content:
+        'Encontro às 8h na praça da capela. Traga luvas e água. Vamos cuidar do nosso território juntos — café da manhã comunitário ao final.',
+      type: 'alert',
+      visibility: 'Public',
+      createdAtUtc: isoAgo({ hours: 2 }),
+      isHighlighted: true,
+    },
+    counts: {
+      likes: 64,
+      comments: 12,
+      shares: 0,
+    },
+    userInteractions: {
+      liked: false,
+      shared: false,
+    },
+    media: [],
+    metadata: {
+      canDelete: false,
+      isHighlighted: true,
+    },
+    author: {
+      displayName: 'Conselho de Moradores',
+      avatarColor: AVATAR_COLORS.conselho,
+      handle: 'conselho.camburi',
+      membership: 'MORADOR',
+    },
+  },
+  {
+    post: {
+      id: 'p2',
+      title: 'Chegou robalo fresco na peixaria',
+      content:
+        'Pescado da manhã pelo seu Tião. Quem quiser, é só passar até as 18h. Apoiem a pesca artesanal da vila 🐟',
+      type: 'general',
+      visibility: 'Public',
+      createdAtUtc: isoAgo({ hours: 5 }),
+    },
+    counts: {
+      likes: 38,
+      comments: 7,
+      shares: 0,
+    },
+    userInteractions: {
+      liked: false,
+      shared: false,
+    },
+    media: [
+      {
+        url: COVER_RAINFOREST_DATA_URL,
+      },
+    ],
+    metadata: {
+      canDelete: false,
+    },
+    author: {
+      displayName: 'Dona Marta',
+      avatarColor: AVATAR_COLORS.marta,
+      handle: 'marta.peixaria',
+      membership: 'MORADOR',
+    },
+  },
+  {
+    post: {
+      id: 'p3',
+      title: 'Roda de conversa: água e saneamento',
+      content:
+        'Próxima terça, 19h, no centro comunitário. Vamos discutir a captação da nascente e os próximos passos com a associação.',
+      type: 'general',
+      visibility: 'ResidentsOnly',
+      createdAtUtc: isoAgo({ days: 1 }),
+    },
+    counts: {
+      likes: 91,
+      comments: 28,
+      shares: 0,
+    },
+    userInteractions: {
+      liked: false,
+      shared: false,
+    },
+    media: [],
+    metadata: {
+      canDelete: false,
+    },
+    author: {
+      displayName: 'Coletivo Maré',
+      avatarColor: AVATAR_COLORS.mare,
+      handle: 'coletivo.mare',
+      membership: 'MORADOR',
+    },
+  },
+];
+
+const SHELL_NOTIFICATIONS = [
+  {
+    id: 'n1',
+    title: 'Novo alerta no seu território',
+    body: 'Conselho de Moradores publicou um aviso sobre o mutirão de sábado.',
+    kind: 'alert',
+    createdAtUtc: '2026-11-07T00:15:00Z',
+    readAtUtc: null,
+  },
+  {
+    id: 'n2',
+    title: 'Lembrete de evento',
+    body: 'Roda de conversa sobre água começa em 1 dia.',
+    kind: 'event',
+    createdAtUtc: '2026-11-06T22:00:00Z',
+    readAtUtc: null,
+  },
+];
+
+const SHELL_CHAT_CHANNELS = [
+  {
+    id: 'ch1',
+    name: 'Conselho de Moradores',
+    kind: 'CHANNEL',
+    status: 'ACTIVE',
+    unreadCount: 2,
+  },
+];
+
+// Tile OSM fixo (PNG rasterizado de um desenho neutro de ruas). Precisa ser
+// raster: o Flutter não decodifica SVG em Image.network. O handoff e o app
+// recebem o mesmo arquivo, então o mapa é comparável pixel a pixel.
+const TILE_PNG = fs.readFileSync(
+  path.join(__dirname, '..', '..', 'fixtures', 'osm-tile.png'),
+);
 
 function territoryDetailFor(territoryId) {
   const territory = TERRITORIES.find((entry) => entry.id === territoryId);
@@ -104,8 +264,9 @@ async function mockTileServer(target) {
   await target.route('https://tile.openstreetmap.org/**', async (route) => {
     await route.fulfill({
       status: 200,
-      contentType: 'image/svg+xml; charset=utf-8',
-      body: TILE_SVG,
+      contentType: 'image/png',
+      headers: { 'access-control-allow-origin': '*' },
+      body: TILE_PNG,
     });
   });
 }
@@ -159,9 +320,11 @@ async function mockOnboardingBff(page) {
     if (path.endsWith('/territories/paged')) {
       await route.fulfill(
         jsonResponse({
-          items: TERRITORIES.map(({ id, name, description }) => ({
+          items: TERRITORIES.map(({ id, name, description, region, members }) => ({
             id,
             name,
+            region,
+            members,
             description,
           })),
           pageNumber: 1,
@@ -213,16 +376,191 @@ async function mockOnboardingJourney(page) {
   await mockOnboardingBff(page);
 }
 
+async function mockShellFeedBff(page) {
+  await page.route('**/api/v2/journeys/**', async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    const path = url.pathname;
+
+    if (path.endsWith('/onboarding/suggested-territories')) {
+      await route.fulfill(jsonResponse({ territories: TERRITORIES }));
+      return;
+    }
+
+    if (path.endsWith('/onboarding/complete')) {
+      const body = request.postDataJSON();
+      const selected =
+        TERRITORIES.find((entry) => entry.id === body.selectedTerritoryId) ||
+        TERRITORIES[0];
+      await route.fulfill(
+        jsonResponse({
+          territory: {
+            id: selected.id,
+            name: selected.name,
+          },
+        }),
+      );
+      return;
+    }
+
+    if (path.endsWith('/territories/paged')) {
+      await route.fulfill(
+        jsonResponse({
+          items: TERRITORIES.map(({ id, name, description, region, members }) => ({
+            id,
+            name,
+            description,
+            region,
+            members,
+          })),
+          pageNumber: 1,
+          pageSize: 50,
+          totalCount: TERRITORIES.length,
+        }),
+      );
+      return;
+    }
+
+    const membershipMatch = path.match(/\/membership\/([^/]+)\/me$/);
+    if (membershipMatch) {
+      await route.fulfill(
+        jsonResponse({
+          id: `membership-${membershipMatch[1]}`,
+          userId: 'user-1',
+          territoryId: membershipMatch[1],
+          role: 'VISITOR',
+        }),
+      );
+      return;
+    }
+
+    if (path.endsWith('/feed/territory-feed')) {
+      await route.fulfill(
+        jsonResponse({
+          items: SHELL_FEED_ITEMS,
+          pageNumber: 1,
+          pageSize: 20,
+          totalCount: SHELL_FEED_ITEMS.length,
+        }),
+      );
+      return;
+    }
+
+    if (path.endsWith('/notifications/paged')) {
+      await route.fulfill(
+        jsonResponse({
+          items: SHELL_NOTIFICATIONS,
+          pageNumber: 1,
+          pageSize: 20,
+          totalCount: SHELL_NOTIFICATIONS.length,
+          totalPages: 1,
+        }),
+      );
+      return;
+    }
+
+    if (/\/notifications\/[^/]+\/read$/.test(path)) {
+      await route.fulfill({ status: 204, body: '' });
+      return;
+    }
+
+    if (/\/territories\/[^/]+\/chat\/channels$/.test(path)) {
+      await route.fulfill(jsonResponse({ channels: SHELL_CHAT_CHANNELS }));
+      return;
+    }
+
+    if (/\/territories\/[^/]+\/chat\/groups$/.test(path)) {
+      await route.fulfill(jsonResponse({ groups: [] }));
+      return;
+    }
+
+    if (path.endsWith('/me/profile')) {
+      await route.fulfill(
+        jsonResponse({
+          id: 'user-1',
+          displayName: 'Ana Ribeiro',
+          email: 'ana@example.com',
+          bio: 'Caiçara, professora e voluntária.',
+          interests: ['Meio ambiente', 'Cultura caiçara'],
+          avatarUrl: null,
+          createdAtUtc: '2026-01-02T12:00:00Z',
+        }),
+      );
+      return;
+    }
+
+    if (path.endsWith('/me/profile/stats')) {
+      await route.fulfill(
+        jsonResponse({
+          postsCount: 23,
+          connectionsCount: 12,
+          interestsCount: 2,
+        }),
+      );
+      return;
+    }
+
+    if (path.endsWith('/connections')) {
+      await route.fulfill(jsonResponse([]));
+      return;
+    }
+
+    await route.fulfill(jsonResponse({}));
+  });
+}
+
+/**
+ * Toca no botão "Continuar com <território>" do onboarding pela posição real
+ * do rótulo (árvore de semântica), em vez de uma coordenada fixa que quebra
+ * quando o layout muda.
+ */
+async function tapOnboardingContinue(page, territoryName = 'Camburi') {
+  const label = page.getByText(`Continuar com ${territoryName}`).first();
+  await label.waitFor({ state: 'visible', timeout: 60000 });
+  const box = await label.boundingBox();
+  if (!box) {
+    throw new Error('Botão de continuar do onboarding sem posição.');
+  }
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+}
+
+/**
+ * Espera a tela parar de mudar: tira capturas a cada 200ms até duas seguidas
+ * serem idênticas (animações do Flutter, como a entrada dos cards do feed,
+ * não são afetadas pelo `animations: 'disabled'` do Playwright).
+ */
+async function waitForStableFrame(page, { interval = 200, attempts = 50 } = {}) {
+  let previous = await page.screenshot();
+  for (let i = 0; i < attempts; i += 1) {
+    await page.waitForTimeout(interval);
+    const current = await page.screenshot();
+    if (current.equals(previous)) return;
+    previous = current;
+  }
+  throw new Error('A tela não estabilizou: ainda há animação rodando.');
+}
+
 async function activateFlutterSemantics(page) {
   const placeholder = page.locator('flt-semantics-placeholder');
+  await placeholder
+    .first()
+    .waitFor({ state: 'attached', timeout: 5000 })
+    .catch(() => {});
   if ((await placeholder.count()) > 0) {
     await placeholder.first().evaluate((node) => node.click());
   }
 }
 
-async function seedAuthenticatedSession(page) {
+async function seedAuthenticatedSession(page, options = {}) {
+  const territoryId = options.selectedTerritoryId;
+  await page.addInitScript(({ selectedTerritoryId }) => {
+    localStorage.setItem('flutter.arah_theme_mode', 'dark');
+    if (selectedTerritoryId) {
+      localStorage.setItem('flutter.arah_selected_territory_id', selectedTerritoryId);
+    }
+  }, { selectedTerritoryId: territoryId });
   await page.goto('/', { waitUntil: 'networkidle' });
-  await page.evaluate(async () => {
+  await page.evaluate(async ({ selectedTerritoryId }) => {
     const publicKeyKey = 'FlutterSecureStorage';
     const encoder = new TextEncoder();
 
@@ -275,15 +613,23 @@ async function seedAuthenticatedSession(page) {
     await writeSecureValue('arah_access_token', 'access-token-test');
     await writeSecureValue('arah_refresh_token', 'refresh-token-test');
     await writeSecureValue('arah_token_expiry', expiry);
-    localStorage.setItem('flutter.arah_theme_mode', JSON.stringify('dark'));
-  });
+    if (selectedTerritoryId) {
+      localStorage.setItem(
+        'flutter.arah_selected_territory_id',
+        selectedTerritoryId,
+      );
+    }
+  }, { selectedTerritoryId: territoryId });
 
   await page.goto('/', { waitUntil: 'networkidle' });
   await activateFlutterSemantics(page);
 
   await page.waitForFunction(
-    () => document.body.innerText.includes('Escolha seu território'),
-    undefined,
+    (selectedTerritoryId) =>
+      selectedTerritoryId
+        ? window.location.pathname.endsWith('/home')
+        : document.body.innerText.includes('Escolha seu território'),
+    territoryId,
     { timeout: 15000 },
   );
   await page.evaluate(
@@ -295,14 +641,20 @@ async function seedAuthenticatedSession(page) {
 }
 
 module.exports = {
+  waitForStableFrame,
+  tapOnboardingContinue,
   FEED_ITEMS,
   GEO_POSITION,
+  SHELL_CHAT_CHANNELS,
+  SHELL_FEED_ITEMS,
+  SHELL_NOTIFICATIONS,
   TERRITORIES,
-  TILE_SVG,
+  TILE_PNG,
   activateFlutterSemantics,
   grantOnboardingGeolocation,
   mockOnboardingBff,
   mockOnboardingJourney,
+  mockShellFeedBff,
   mockTileServer,
   seedAuthenticatedSession,
 };

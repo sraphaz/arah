@@ -17,7 +17,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Serviços'), findsWidgets);
-    expect(find.text('Marketplace'), findsOneWidget);
+    expect(find.text('Mercado'), findsOneWidget);
 
     // Itens "Em breve" ficam abaixo do fold no ListView lazy — rola até achar.
     await tester.scrollUntilVisible(

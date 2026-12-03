@@ -6,6 +6,7 @@ import '../../../../core/config/constants.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_design_tokens.dart';
 import '../../../../core/widgets/app_snackbar.dart';
+import '../../../../core/widgets/arah_app_bar.dart';
 import '../../../../core/widgets/arah_scaffold.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_state_provider.dart';
@@ -59,7 +60,7 @@ class _ChatConversationScreenState extends ConsumerState<ChatConversationScreen>
     final timeFormat = DateFormat('HH:mm');
 
     return ArahScaffold(
-      appBar: AppBar(title: Text(widget.title ?? l10n.conversation)),
+      appBar: ArahAppBar(title: Text(widget.title ?? l10n.conversation)),
       body: Column(
         children: [
           Expanded(

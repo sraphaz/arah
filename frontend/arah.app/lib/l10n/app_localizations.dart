@@ -215,7 +215,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingDescription.
   ///
   /// In pt, this message translates to:
-  /// **'Para ver o feed e participar da comunidade, escolha um território próximo a você.'**
+  /// **'Para ver o feed e participar, escolha um território próximo a você.'**
   String get onboardingDescription;
 
   /// No description provided for @useMyLocation.
@@ -434,10 +434,16 @@ abstract class AppLocalizations {
   /// **'Continuar com {name}'**
   String onboardingContinueWith(Object name);
 
+  /// No description provided for @onboardingDistanceKm.
+  ///
+  /// In pt, this message translates to:
+  /// **'{distance} km de distância'**
+  String onboardingDistanceKm(Object distance);
+
   /// No description provided for @onboardingVisitorOnContinue.
   ///
   /// In pt, this message translates to:
-  /// **'Ao continuar, você entrará como visitante neste território e poderá ver o feed da região.'**
+  /// **'Ao continuar, você entrará como visitante deste território.'**
   String get onboardingVisitorOnContinue;
 
   /// No description provided for @onboardingGettingLocation.
@@ -689,7 +695,7 @@ abstract class AppLocalizations {
   /// No description provided for @mapAsset.
   ///
   /// In pt, this message translates to:
-  /// **'Mídia / asset'**
+  /// **'Mídia / recurso'**
   String get mapAsset;
 
   /// No description provided for @mapAlert.
@@ -983,7 +989,7 @@ abstract class AppLocalizations {
   /// No description provided for @marketplace.
   ///
   /// In pt, this message translates to:
-  /// **'Marketplace'**
+  /// **'Mercado'**
   String get marketplace;
 
   /// No description provided for @chat.
@@ -1007,13 +1013,13 @@ abstract class AppLocalizations {
   /// No description provided for @assetsTitle.
   ///
   /// In pt, this message translates to:
-  /// **'Assets'**
+  /// **'Recursos do território'**
   String get assetsTitle;
 
   /// No description provided for @membership.
   ///
   /// In pt, this message translates to:
-  /// **'Membership'**
+  /// **'Sua participação'**
   String get membership;
 
   /// No description provided for @subscriptions.
@@ -1043,7 +1049,7 @@ abstract class AppLocalizations {
   /// No description provided for @newAsset.
   ///
   /// In pt, this message translates to:
-  /// **'Novo asset'**
+  /// **'Novo recurso'**
   String get newAsset;
 
   /// No description provided for @newWaterBody.
@@ -1067,7 +1073,7 @@ abstract class AppLocalizations {
   /// No description provided for @assetKindGeneric.
   ///
   /// In pt, this message translates to:
-  /// **'Asset'**
+  /// **'Recurso'**
   String get assetKindGeneric;
 
   /// No description provided for @assetKindWaterBody.
@@ -1163,7 +1169,7 @@ abstract class AppLocalizations {
   /// No description provided for @noAssetsOrWaterBodies.
   ///
   /// In pt, this message translates to:
-  /// **'Nenhum asset ainda. Sugira um recurso ou um corpo d\'água para cuidar.'**
+  /// **'Sugira uma nascente, uma trilha ou outro bem comum para o território cuidar junto.'**
   String get noAssetsOrWaterBodies;
 
   /// No description provided for @assetStatusSuggested.
@@ -1235,7 +1241,7 @@ abstract class AppLocalizations {
   /// No description provided for @noAssetsRegistered.
   ///
   /// In pt, this message translates to:
-  /// **'Nenhum asset cadastrado.'**
+  /// **'Nenhum recurso cadastrado.'**
   String get noAssetsRegistered;
 
   /// No description provided for @noItemsFound.
@@ -1595,7 +1601,7 @@ abstract class AppLocalizations {
   /// No description provided for @noConnectionsYet.
   ///
   /// In pt, this message translates to:
-  /// **'Nenhuma conexão ainda. Toque em Adicionar para buscar pessoas.'**
+  /// **'Toque em Adicionar para encontrar pessoas do território.'**
   String get noConnectionsYet;
 
   /// No description provided for @errorLoadSuggestions.
@@ -1655,19 +1661,19 @@ abstract class AppLocalizations {
   /// No description provided for @assetCreated.
   ///
   /// In pt, this message translates to:
-  /// **'Asset criado.'**
+  /// **'Recurso criado.'**
   String get assetCreated;
 
   /// No description provided for @errorCreateAsset.
   ///
   /// In pt, this message translates to:
-  /// **'Erro ao criar asset.'**
+  /// **'Erro ao criar recurso.'**
   String get errorCreateAsset;
 
   /// No description provided for @errorLoadAssets.
   ///
   /// In pt, this message translates to:
-  /// **'Erro ao carregar assets.'**
+  /// **'Erro ao carregar recursos.'**
   String get errorLoadAssets;
 
   /// No description provided for @validationRegistered.
@@ -1679,19 +1685,19 @@ abstract class AppLocalizations {
   /// No description provided for @assetArchived.
   ///
   /// In pt, this message translates to:
-  /// **'Asset arquivado.'**
+  /// **'Recurso arquivado.'**
   String get assetArchived;
 
   /// No description provided for @assetApproved.
   ///
   /// In pt, this message translates to:
-  /// **'Asset aprovado.'**
+  /// **'Recurso aprovado.'**
   String get assetApproved;
 
   /// No description provided for @assetRejected.
   ///
   /// In pt, this message translates to:
-  /// **'Asset rejeitado.'**
+  /// **'Recurso rejeitado.'**
   String get assetRejected;
 
   /// No description provided for @errorCompleteAction.
@@ -2486,11 +2492,29 @@ abstract class AppLocalizations {
   /// **'Você está como visitante'**
   String get visitorBannerTitle;
 
+  /// No description provided for @visitorBannerTitleWithTerritory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você é visitante de {territoryName}'**
+  String visitorBannerTitleWithTerritory(String territoryName);
+
+  /// No description provided for @visitorBannerSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirme residência para ver posts e votar.'**
+  String get visitorBannerSubtitle;
+
   /// No description provided for @visitorBannerCta.
   ///
   /// In pt, this message translates to:
   /// **'Confirme residência para votar e ver conteúdo de moradores'**
   String get visitorBannerCta;
+
+  /// No description provided for @territoryMembershipHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você participa como morador ou visitante.'**
+  String get territoryMembershipHint;
 
   /// No description provided for @visitor.
   ///
@@ -3193,6 +3217,132 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Entendi'**
   String get comingSoonUnderstood;
+
+  /// No description provided for @topBarTerritoryLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Território'**
+  String get topBarTerritoryLabel;
+
+  /// No description provided for @feedFilterNotices.
+  ///
+  /// In pt, this message translates to:
+  /// **'Avisos'**
+  String get feedFilterNotices;
+
+  /// No description provided for @feedFilterNeighborhood.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vizinhança'**
+  String get feedFilterNeighborhood;
+
+  /// No description provided for @feedPinnedByCouncil.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fixado pelo conselho'**
+  String get feedPinnedByCouncil;
+
+  /// No description provided for @feedSeenAll.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você viu tudo de {name}'**
+  String feedSeenAll(String name);
+
+  /// No description provided for @feedSeenAllWithMembers.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você viu tudo de {name} · {members} moradores'**
+  String feedSeenAllWithMembers(String name, String members);
+
+  /// No description provided for @territoryResidentsCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} moradores'**
+  String territoryResidentsCount(String count);
+
+  /// No description provided for @onboardingCoordsPrivate.
+  ///
+  /// In pt, this message translates to:
+  /// **'{coords} · privada'**
+  String onboardingCoordsPrivate(String coords);
+
+  /// No description provided for @postActionLike.
+  ///
+  /// In pt, this message translates to:
+  /// **'Curtir'**
+  String get postActionLike;
+
+  /// No description provided for @postActionComment.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comentar'**
+  String get postActionComment;
+
+  /// No description provided for @postActionShare.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compartilhar'**
+  String get postActionShare;
+
+  /// No description provided for @comingSoonFallbackService.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este serviço'**
+  String get comingSoonFallbackService;
+
+  /// No description provided for @assetsEmptyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum recurso cadastrado'**
+  String get assetsEmptyTitle;
+
+  /// No description provided for @connectionsEmptyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma conexão ainda'**
+  String get connectionsEmptyTitle;
+
+  /// No description provided for @chatKindChannel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Canal do território'**
+  String get chatKindChannel;
+
+  /// No description provided for @chatKindGroup.
+  ///
+  /// In pt, this message translates to:
+  /// **'Grupo'**
+  String get chatKindGroup;
+
+  /// No description provided for @chatKindDirect.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conversa direta'**
+  String get chatKindDirect;
+
+  /// No description provided for @chatStatusArchived.
+  ///
+  /// In pt, this message translates to:
+  /// **'Arquivada'**
+  String get chatStatusArchived;
+
+  /// No description provided for @happeningIn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Acontecendo em '**
+  String get happeningIn;
+
+  /// No description provided for @eventParticipate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Participar'**
+  String get eventParticipate;
+
+  /// No description provided for @eventGoing.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} vão'**
+  String eventGoing(String count);
 }
 
 class _AppLocalizationsDelegate

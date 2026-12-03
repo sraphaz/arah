@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:arah_app/core/theme/app_theme.dart';
+import 'package:arah_app/core/widgets/arah_button.dart';
 import 'package:arah_app/features/marketplace/data/models/store_item.dart';
 import 'package:arah_app/features/marketplace/data/models/store_product.dart';
 import 'package:arah_app/features/marketplace/presentation/providers/marketplace_provider.dart';
@@ -112,18 +113,18 @@ void main() {
       await tester.pump();
 
       // Detalhes → foto/descrição
-      tester.widget<FilledButton>(find.byType(FilledButton)).onPressed!.call();
+      tester.widget<ArahButton>(find.byType(ArahButton).first).onPressed!.call();
       await tester.pumpAndSettle();
 
       // Foto/descrição → revisão
-      tester.widget<FilledButton>(find.byType(FilledButton)).onPressed!.call();
+      tester.widget<ArahButton>(find.byType(ArahButton).first).onPressed!.call();
       await tester.pumpAndSettle();
 
       expect(find.text('Revisão'), findsOneWidget);
       expect(find.byIcon(Icons.arrow_back), findsOneWidget);
 
       // Publicar (create fica pendente)
-      tester.widget<FilledButton>(find.byType(FilledButton)).onPressed!.call();
+      tester.widget<ArahButton>(find.byType(ArahButton).first).onPressed!.call();
       await tester.pump();
 
       // Com primaryLoading: sem voltar; botão de fechar fica desabilitado.

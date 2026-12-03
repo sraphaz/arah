@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/config/constants.dart';
 import '../../../../core/theme/app_design_tokens.dart';
+import '../../../../core/theme/handoff_paint.dart';
+import '../../../../core/widgets/arah_material_symbol.dart';
 import '../../../../l10n/app_localizations.dart';
 
-/// Bloco de localização do onboarding: mostra o estado habilitado (com aviso de
-/// privacidade) ou o botão para solicitar acesso à localização.
+/// Card de localização do onboarding (handoff: `OnboardingScreen`).
+/// Com localização: ícone + "Localização ativa" + coordenadas privadas.
+/// Sem localização: botão para pedir acesso.
 class OnboardingLocationCard extends StatelessWidget {
   const OnboardingLocationCard({
     super.key,
@@ -27,95 +30,79 @@ class OnboardingLocationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF1C201A),
-            Color(0xFF161814),
+    if (!hasGeo) {
+      return HandoffCard(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            OutlinedButton.icon(
+              onPressed: completing || requestingLocation
+                  ? null
+                  : () async => onRequestLocation(),
+              icon: requestingLocation
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppDesignTokens.primary,
+                      ),
+                    )
+                  : const ArahMaterialSymbol(
+                      'location_on',
+                      size: 20,
+                      color: AppDesignTokens.primary,
+                    ),
+              label: Text(
+                requestingLocation
+                    ? l10n.onboardingGettingLocation
+                    : l10n.useMyLocation,
+              ),
+            ),
+            const SizedBox(height: AppConstants.spacingSm),
+            Text(
+              l10n.onboardingAllowLocationToCenter,
+              style: hSans(12, color: AppDesignTokens.onSurfaceMuted),
+            ),
           ],
         ),
-        borderRadius: BorderRadius.circular(AppDesignTokens.radiusCard),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        child: hasGeo
-            ? Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.my_location,
-                        color: AppDesignTokens.primary,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 11),
-                      Expanded(
-                        child: Text(
-                          l10n.onboardingLocationEnabled,
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleSmall
-                              ?.copyWith(
-                                color: Theme.of(context).colorScheme.primary,
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w600,
-                              ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 1),
-                  Text(
-                    latitude != null && longitude != null
-                        ? '${latitude!.toStringAsFixed(3)}, ${longitude!.toStringAsFixed(3)} · privada'
-                        : l10n.onboardingLocationPrivacy,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          fontSize: 11.5,
-                        ),
-                  ),
-                ],
-              )
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  OutlinedButton.icon(
-                    onPressed: completing || requestingLocation
-                        ? null
-                        : () async {
-                            await onRequestLocation();
-                          },
-                    icon: requestingLocation
-                        ? SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Theme.of(context).colorScheme.primary,
-                            ),
-                          )
-                        : const Icon(Icons.location_on_outlined),
-                    label: Text(
-                      requestingLocation
-                          ? l10n.onboardingGettingLocation
-                          : l10n.useMyLocation,
-                    ),
-                  ),
-                  const SizedBox(height: AppConstants.spacingSm),
-                  Text(
-                    l10n.onboardingAllowLocationToCenter,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                  ),
-                ],
-              ),
+      );
+    }
+
+    final coords = latitude != null && longitude != null
+        ? l10n.onboardingCoordsPrivate(
+            '${latitude!.toStringAsFixed(3)}, ${longitude!.toStringAsFixed(3)}')
+        : l10n.onboardingLocationPrivacy;
+    return HandoffCard(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: Row(
+        children: [
+          const ArahMaterialSymbol(
+            'my_location',
+            size: 20,
+            color: AppDesignTokens.primary,
+            fill: 1,
+          ),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  l10n.onboardingLocationEnabled,
+                  style: hSans(13.5, weight: FontWeight.w600, color: AppDesignTokens.onSurface),
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  coords,
+                  style: hSans(11.5, color: AppDesignTokens.onSurfaceSubtle),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

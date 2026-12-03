@@ -105,6 +105,8 @@ jobs:
           cache: true
       - name: Install dependencies
         run: flutter pub get
+      - name: Design tokens em dia com design-system/tokens
+        run: python3 tool/gen_design_tokens.py --check
       - name: Analyze
         run: flutter analyze --no-fatal-infos
       - name: Test with coverage
@@ -148,7 +150,7 @@ jobs:
       - name: Install Playwright browser
         working-directory: frontend/arah.app/e2e
         run: npx playwright install --with-deps chromium
-      - name: Run login + onboarding smoke
+      - name: Run login + onboarding + main shell feed smoke
         working-directory: frontend/arah.app/e2e
         run: npm run test:smoke
       - name: Upload Playwright artifacts
@@ -191,8 +193,11 @@ jobs:
       - name: Install Playwright browser
         working-directory: frontend/arah.app/e2e
         run: npx playwright install --with-deps chromium
-      - name: Run login + onboarding pixel parity
+      - name: Run login + onboarding + main shell feed pixel parity
         working-directory: frontend/arah.app/e2e
+        # Medidas do handoff no log: os artefatos nem sempre são baixáveis.
+        env:
+          HANDOFF_METRICS_LOG: '1'
         run: npm run test:pixel-parity
       - name: Upload Playwright pixel parity artifacts
         uses: actions/upload-artifact@v4

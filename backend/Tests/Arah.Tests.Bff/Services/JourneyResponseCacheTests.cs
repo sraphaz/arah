@@ -84,6 +84,8 @@ public sealed class JourneyResponseCacheTests
     [InlineData("marketplace-v1/items/00000000-0000-0000-0000-000000000001/ratings/average")]
     [InlineData("marketplace-v1/stores/00000000-0000-0000-0000-000000000001/ratings")]
     [InlineData("marketplace-v1/inquiries/me")]
+    [InlineData("territories/00000000-0000-0000-0000-000000000001/seller-balance/me")]
+    [InlineData("territories/00000000-0000-0000-0000-000000000001/seller-balance/me/transactions")]
     [InlineData("marketplace-v1/inquiries/received/paged?pageNumber=1")]
     public void ShouldCache_WhenPathIsPerUserConsentOrExport_ReturnsFalse(string pathAndQuery)
     {

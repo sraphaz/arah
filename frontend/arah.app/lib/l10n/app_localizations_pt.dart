@@ -2403,4 +2403,43 @@ class AppLocalizationsPt extends AppLocalizations {
   String ratingSummaryOne(String average) {
     return '${average} · 1 avaliação';
   }
+
+  @override
+  String get storeSalesTitle => 'Vendas';
+
+  @override
+  String get storeSalesEmpty => 'Nenhuma venda ainda. Quando alguém pagar, aparece aqui.';
+
+  @override
+  String get storeSalesError => 'Não foi possível carregar as vendas.';
+
+  @override
+  String get saleStatusPending => 'Aguardando liberação';
+
+  @override
+  String get saleStatusReady => 'Pronta para repasse';
+
+  @override
+  String get saleStatusProcessing => 'Repasse em andamento';
+
+  @override
+  String get saleStatusPaid => 'Repassada';
+
+  @override
+  String get saleStatusFailed => 'Falhou';
+
+  @override
+  String get saleStatusCanceled => 'Cancelada';
+
+  @override
+  String get receivedInquiriesTitle => 'Perguntas recebidas';
+
+  @override
+  String get receivedInquiriesEmpty => 'Nenhuma pergunta ainda.';
+
+  @override
+  String get receivedInquiriesError => 'Não foi possível carregar as perguntas.';
+
+  @override
+  String get inquiryNoMessage => 'Quer saber mais sobre este produto.';
 }

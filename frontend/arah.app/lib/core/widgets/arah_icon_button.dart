@@ -33,7 +33,10 @@ class ArahIconButton extends StatelessWidget {
       child: InkWell(
         onTap: onPressed,
         borderRadius: shape,
-        child: Ink(
+        // Desenho de 40px (UI kit) dentro de um alvo de toque de 44px.
+        child: Padding(
+          padding: const EdgeInsets.all((ArahSpace.touch - 40) / 2),
+          child: Ink(
           width: 40,
           height: 40,
           decoration: BoxDecoration(
@@ -66,6 +69,7 @@ class ArahIconButton extends StatelessWidget {
                 ),
             ],
           ),
+        ),
         ),
       ),
     );

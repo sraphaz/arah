@@ -6,6 +6,7 @@ import '../../../../core/providers/main_shell_tab_provider.dart';
 import '../../../../core/theme/app_design_tokens.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/handoff_paint.dart';
+import '../../../../core/widgets/arah_app_bar.dart';
 import '../../../../core/widgets/arah_scaffold.dart';
 import '../../../../core/widgets/arah_material_symbol.dart';
 import '../../../../core/widgets/arah_top_bar.dart';
@@ -64,7 +65,20 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
             ),
             Column(
               children: [
-                const ArahTopBar(),
+                // Como no handoff: a barra do território só no Feed; as
+                // outras abas têm o título da seção.
+                if (currentIndex == 0)
+                  const ArahTopBar()
+                else
+                  ArahAppBar(
+                    showBack: false,
+                    title: Text(switch (currentIndex) {
+                      1 => l10n.explore,
+                      2 => l10n.post,
+                      3 => l10n.servicesHubTitle,
+                      _ => l10n.profile,
+                    }),
+                  ),
                 // Como no handoff, o conteúdo rola por baixo da barra inferior
                 // (extendBody); as listas usam o padding inferior do MediaQuery.
                 Expanded(

@@ -1,54 +1,51 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/config/constants.dart';
-import '../../../../core/theme/app_design_tokens.dart';
-import '../../../../core/widgets/arah_card.dart';
+import '../../../../core/design_system.dart';
+import '../../../../core/providers/current_territory_name_provider.dart';
 import '../../../../l10n/app_localizations.dart';
 
 /// Hub de Serviços: diretório categorizado (live → rota; soon → SnackBar).
-class ServicesHubScreen extends StatelessWidget {
+class ServicesHubScreen extends ConsumerWidget {
   const ServicesHubScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final categories = _buildCategories(l10n);
+    final territoryName = ref.watch(currentTerritoryNameProvider);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(
-        AppConstants.spacingMd,
-        AppConstants.spacingMd,
-        AppConstants.spacingMd,
-        AppConstants.spacingXl,
-      ),
+          ArahSpace.page, 0, ArahSpace.page, 120),
       children: [
-        Text(
-          l10n.services,
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontFamily: AppDesignTokens.fontFamilyDisplay,
-                letterSpacing: AppDesignTokens.letterSpacingTight,
-              ),
-        ),
-        const SizedBox(height: AppConstants.spacingXs),
-        Text(
-          l10n.servicesHubSubtitle,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: context.appColors.onSurfaceVariant,
-              ),
-        ),
-        const SizedBox(height: AppConstants.spacingLg),
+        if (territoryName != null && territoryName.isNotEmpty)
+          ArahContextLine(
+            text: l10n.servicesIntroPrefix,
+            highlight: territoryName,
+            suffix: l10n.servicesIntroSuffix,
+          )
+        else
+          Text(l10n.servicesHubSubtitle, style: context.type.bodySm),
+        const SizedBox(height: 18),
         for (final category in categories) ...[
-          _CategoryHeader(title: category.title, icon: category.icon),
-          const SizedBox(height: AppConstants.spacingSm),
-          for (final item in category.items)
-            _ServiceTile(
-              item: item,
-              statusLiveLabel: l10n.statusLive,
-              statusSoonLabel: l10n.statusSoon,
-              onTap: () => _onItemTap(context, item, l10n),
-            ),
-          const SizedBox(height: AppConstants.spacingLg),
+          _CategoryHeader(title: category.title, symbol: category.symbol),
+          const SizedBox(height: 13),
+          ArahGrid(
+            children: [
+              for (final item in category.items)
+                ArahServiceTile(
+                  symbol: item.symbol,
+                  label: item.title,
+                  live: item.isLive,
+                  statusLabel: item.isLive ? l10n.statusLive : l10n.statusSoon,
+                  phase: item.isLive ? null : item.phase,
+                  onTap: () => _onItemTap(context, item, l10n),
+                ),
+            ],
+          ),
+          const SizedBox(height: ArahSpace.xl),
         ],
       ],
     );
@@ -76,150 +73,150 @@ class ServicesHubScreen extends StatelessWidget {
     return [
       _ServiceCategory(
         title: l10n.servicesCategoryTools,
-        icon: Icons.handyman_outlined,
+        symbol: 'handyman',
         items: [
           _ServiceItem(
             title: l10n.chat,
-            icon: Icons.chat_outlined,
+            symbol: 'forum',
             route: '/chat',
           ),
           _ServiceItem(
             title: l10n.events,
-            icon: Icons.event_outlined,
+            symbol: 'event',
             route: '/events',
           ),
           _ServiceItem(
             title: l10n.map,
-            icon: Icons.map_outlined,
+            symbol: 'map',
             route: '/map',
           ),
           _ServiceItem(
             title: l10n.alertsTitle,
-            icon: Icons.warning_amber_outlined,
+            symbol: 'warning',
             route: '/alerts',
           ),
         ],
       ),
       _ServiceCategory(
         title: l10n.servicesCategoryEconomy,
-        icon: Icons.payments_outlined,
+        symbol: 'payments',
         items: [
           _ServiceItem(
             title: l10n.marketplace,
-            icon: Icons.storefront_outlined,
+            symbol: 'storefront',
             route: '/marketplace',
           ),
           _ServiceItem(
             title: l10n.serviceGroupBuy,
-            icon: Icons.groups_outlined,
+            symbol: 'groups',
             phase: 'F17',
           ),
           _ServiceItem(
             title: l10n.serviceHosting,
-            icon: Icons.cottage_outlined,
+            symbol: 'cottage',
             phase: 'F18',
           ),
           _ServiceItem(
             title: l10n.serviceDemands,
-            icon: Icons.swap_horiz_outlined,
+            symbol: 'swap_horiz',
             phase: 'F19',
           ),
           _ServiceItem(
             title: l10n.serviceTrades,
-            icon: Icons.handshake_outlined,
+            symbol: 'handshake',
             phase: 'F20',
           ),
           _ServiceItem(
             title: l10n.serviceDeliveries,
-            icon: Icons.local_shipping_outlined,
+            symbol: 'local_shipping',
             phase: 'F21',
           ),
           _ServiceItem(
             title: l10n.serviceWallet,
-            icon: Icons.account_balance_wallet_outlined,
+            symbol: 'account_balance_wallet',
             phase: 'F22',
           ),
         ],
       ),
       _ServiceCategory(
         title: l10n.servicesCategoryTerritoryServices,
-        icon: Icons.room_service_outlined,
+        symbol: 'concierge',
         items: [
           _ServiceItem(
             title: l10n.serviceBabysitters,
-            icon: Icons.child_care_outlined,
+            symbol: 'child_care',
             phase: 'E10',
           ),
           _ServiceItem(
             title: l10n.serviceWellness,
-            icon: Icons.self_improvement_outlined,
+            symbol: 'self_improvement',
             phase: 'E10',
           ),
           _ServiceItem(
             title: l10n.serviceRentals,
-            icon: Icons.category_outlined,
+            symbol: 'category',
             phase: 'F46',
           ),
           _ServiceItem(
             title: l10n.serviceDigitalHub,
-            icon: Icons.apps_outlined,
+            symbol: 'apps',
             phase: 'F26',
           ),
         ],
       ),
       _ServiceCategory(
         title: l10n.servicesCategoryGovernance,
-        icon: Icons.how_to_vote_outlined,
+        symbol: 'how_to_vote',
         items: [
           _ServiceItem(
             title: l10n.governance,
-            icon: Icons.how_to_vote_outlined,
+            symbol: 'how_to_vote',
             route: '/governance',
           ),
           _ServiceItem(
             title: l10n.moderation,
-            icon: Icons.gavel_outlined,
+            symbol: 'gavel',
             route: '/moderation',
           ),
           _ServiceItem(
             title: l10n.subscriptions,
-            icon: Icons.card_membership_outlined,
+            symbol: 'card_membership',
             route: '/subscriptions',
           ),
         ],
       ),
       _ServiceCategory(
         title: l10n.servicesCategoryLife,
-        icon: Icons.eco_outlined,
+        symbol: 'eco',
         items: [
           _ServiceItem(
             title: l10n.serviceTerritoryHealth,
-            icon: Icons.water_drop_outlined,
+            symbol: 'water_drop',
             phase: 'F24',
           ),
           _ServiceItem(
             title: l10n.serviceMetrics,
-            icon: Icons.insights_outlined,
+            symbol: 'monitoring',
             phase: 'F25',
           ),
           _ServiceItem(
             title: l10n.serviceSeeds,
-            icon: Icons.yard_outlined,
+            symbol: 'potted_plant',
             phase: 'F48',
           ),
           _ServiceItem(
             title: l10n.serviceLearning,
-            icon: Icons.school_outlined,
+            symbol: 'school',
             phase: 'F45',
           ),
           _ServiceItem(
             title: l10n.serviceAiAssistant,
-            icon: Icons.auto_awesome_outlined,
+            symbol: 'auto_awesome',
             phase: 'F27',
           ),
           _ServiceItem(
             title: l10n.serviceAchievements,
-            icon: Icons.workspace_premium_outlined,
+            symbol: 'workspace_premium',
             phase: 'F42',
           ),
         ],
@@ -231,25 +228,25 @@ class ServicesHubScreen extends StatelessWidget {
 class _ServiceCategory {
   const _ServiceCategory({
     required this.title,
-    required this.icon,
+    required this.symbol,
     required this.items,
   });
 
   final String title;
-  final IconData icon;
+  final String symbol;
   final List<_ServiceItem> items;
 }
 
 class _ServiceItem {
   const _ServiceItem({
     required this.title,
-    required this.icon,
+    required this.symbol,
     this.route,
     this.phase,
   });
 
   final String title;
-  final IconData icon;
+  final String symbol;
   final String? route;
   final String? phase;
 
@@ -257,121 +254,20 @@ class _ServiceItem {
 }
 
 class _CategoryHeader extends StatelessWidget {
-  const _CategoryHeader({required this.title, required this.icon});
+  const _CategoryHeader({required this.title, required this.symbol});
 
   final String title;
-  final IconData icon;
+  final String symbol;
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.appColors;
-    return Row(
-      children: [
-        Icon(icon, size: AppConstants.iconSizeMd, color: colors.primary),
-        const SizedBox(width: AppConstants.spacingSm),
-        Expanded(
-          child: Text(
-            title,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _ServiceTile extends StatelessWidget {
-  const _ServiceTile({
-    required this.item,
-    required this.statusLiveLabel,
-    required this.statusSoonLabel,
-    required this.onTap,
-  });
-
-  final _ServiceItem item;
-  final String statusLiveLabel;
-  final String statusSoonLabel;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final theme = Theme.of(context);
-    final isLive = item.isLive;
-    final chipLabel = isLive ? statusLiveLabel : statusSoonLabel;
-    final iconColor = isLive
-        ? colors.primary
-        : colors.onSurfaceVariant.withValues(alpha: 0.72);
-    final titleColor = isLive ? colors.onSurface : colors.onSurfaceVariant;
-
-    return ArahCard(
-      margin: const EdgeInsets.only(bottom: AppConstants.spacingSm),
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppConstants.spacingMd,
-        vertical: AppConstants.spacingMd,
-      ),
-      onTap: onTap,
+    return Semantics(
+      header: true,
       child: Row(
         children: [
-          Container(
-            width: AppConstants.avatarSizeSm,
-            height: AppConstants.avatarSizeSm,
-            decoration: BoxDecoration(
-              color: isLive
-                  ? colors.primary.withValues(alpha: 0.12)
-                  : colors.surfaceContainer.withValues(alpha: 0.55),
-              borderRadius: BorderRadius.circular(AppConstants.radiusMd),
-            ),
-            child: Icon(item.icon, color: iconColor, size: AppConstants.iconSizeMd),
-          ),
-          const SizedBox(width: AppConstants.spacingMd),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item.title,
-                  style: theme.textTheme.titleSmall?.copyWith(color: titleColor),
-                ),
-                if (!isLive && item.phase != null) ...[
-                  const SizedBox(height: AppConstants.spacingXs),
-                  Text(
-                    item.phase!,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colors.onSurfaceSubtle,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(width: AppConstants.spacingSm),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: isLive
-                  ? colors.accentSubtle
-                  : colors.surfaceContainer.withValues(alpha: 0.7),
-              borderRadius: BorderRadius.circular(AppConstants.radiusSm),
-              border: Border.all(
-                color: isLive
-                    ? colors.accentBorder
-                    : colors.outlineSubtle,
-              ),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppConstants.spacingSm,
-                vertical: AppConstants.spacingXs,
-              ),
-              child: Text(
-                chipLabel,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: isLive ? colors.success : colors.onSurfaceVariant,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ),
+          ArahIconTile(symbol: symbol, size: 34),
+          const SizedBox(width: 10),
+          Expanded(child: Text(title, style: context.type.section)),
         ],
       ),
     );

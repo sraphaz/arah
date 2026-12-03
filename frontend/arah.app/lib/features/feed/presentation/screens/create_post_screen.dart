@@ -1,13 +1,14 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../../../../core/config/constants.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/territory_provider.dart';
-import '../../../../core/theme/app_design_tokens.dart';
+import '../../../../core/design_system.dart';
+import '../../../../core/providers/current_territory_name_provider.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../providers/feed_provider.dart';
@@ -87,179 +88,158 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colors = context.appColors;
     final territoryId = ref.watch(selectedTerritoryIdValueProvider);
+    final territoryName = ref.watch(currentTerritoryNameProvider);
     final hasTerritory = territoryId != null && territoryId.isNotEmpty;
 
-    return Material(
-      color: Theme.of(context).colorScheme.surface,
-      child: Column(
+    if (!hasTerritory) {
+      return ArahEmptyState(
+        symbol: 'landscape',
+        title: l10n.noTerritorySelected,
+        description: l10n.chooseTerritoryInExplore,
+      );
+    }
+
+    final imagePath = _selectedImagePath;
+    // SingleChildScrollView (não ListView): todos os campos ficam montados,
+    // então a validação do formulário alcança também os que saíram da tela.
+    return Form(
+      key: _formKey,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(
+            ArahSpace.page, 0, ArahSpace.page, 120),
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppConstants.spacingMd,
-              vertical: AppConstants.spacingSm,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.createPost,
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                ),
-                TextButton(
-                  onPressed: _submitting || !hasTerritory ? null : _submit,
-                  child: _submitting
-                      ? SizedBox(
-                          width: AppConstants.iconSizeMd,
-                          height: AppConstants.iconSizeMd,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: colors.primary,
-                          ),
-                        )
-                      : Text(l10n.createPost),
-                ),
-              ],
+          ArahNotice(
+            leading: const ArahMaterialSymbol('eco', size: 22, color: ArahColors.canopy, fill: 1),
+            child: territoryName == null || territoryName.isEmpty
+                ? Text(l10n.postingInYourTerritory)
+                : ArahContextLine(text: l10n.postingIn, highlight: territoryName),
+          ),
+          const SizedBox(height: ArahSpace.lg),
+          ArahField(
+            label: l10n.title,
+            child: TextFormField(
+              controller: _titleController,
+              decoration: InputDecoration(hintText: l10n.titleHint, counterText: ''),
+              maxLength: 200,
+              textInputAction: TextInputAction.next,
+              validator: (v) =>
+                  v == null || v.trim().isEmpty ? l10n.informTitle : null,
             ),
           ),
-          Expanded(
-          child: !hasTerritory
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppConstants.spacingXl),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
+          ArahField(
+            label: l10n.content,
+            child: TextFormField(
+              controller: _contentController,
+              decoration: InputDecoration(hintText: l10n.contentHint),
+              minLines: 4,
+              maxLines: 8,
+              validator: (v) =>
+                  v == null || v.trim().isEmpty ? l10n.informContent : null,
+            ),
+          ),
+          ArahField(
+            label: l10n.postMedia,
+            child: imagePath == null
+                ? Row(
+                    children: [
+                      Expanded(
+                        child: ArahMediaButton(
+                          symbol: 'image',
+                          label: l10n.mediaPhoto,
+                          onTap: _submitting
+                              ? null
+                              : () => _pickImage(ImageSource.gallery),
+                        ),
+                      ),
+                      const SizedBox(width: 9),
+                      Expanded(
+                        child: ArahMediaButton(
+                          symbol: 'photo_camera',
+                          label: l10n.mediaCamera,
+                          onTap: _submitting
+                              ? null
+                              : () => _pickImage(ImageSource.camera),
+                        ),
+                      ),
+                    ],
+                  )
+                : ClipRRect(
+                    borderRadius: BorderRadius.circular(ArahRadius.input),
+                    child: Stack(
                       children: [
-                        Icon(
-                          Icons.terrain_outlined,
-                          size: AppConstants.avatarSizeLg,
-                          color: colors.primary.withValues(alpha: 0.6),
-                        ),
-                        const SizedBox(height: AppConstants.spacingLg),
-                        Text(
-                          l10n.noTerritorySelected,
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: AppConstants.spacingSm),
-                        Text(
-                          l10n.chooseTerritoryInExplore,
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: colors.onSurfaceVariant,
-                              ),
+                        kIsWeb
+                            ? Image.network(imagePath,
+                                height: 170, width: double.infinity, fit: BoxFit.cover)
+                            : Image.file(File(imagePath),
+                                height: 170, width: double.infinity, fit: BoxFit.cover),
+                        Positioned(
+                          top: 10,
+                          right: 10,
+                          child: ArahIconButton(
+                            symbol: 'close',
+                            tooltip: l10n.removeImage,
+                            onPressed: _submitting
+                                ? null
+                                : () => setState(() => _selectedImagePath = null),
+                          ),
                         ),
                       ],
                     ),
                   ),
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.all(AppConstants.spacingMd),
-                        child: Form(
-                          key: _formKey,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              TextFormField(
-                                controller: _titleController,
-                                decoration: InputDecoration(
-                                  labelText: l10n.title,
-                                  hintText: l10n.titleHint,
-                                  border: const OutlineInputBorder(),
-                                ),
-                                maxLength: 200,
-                                validator: (v) {
-                                  if (v == null || v.trim().isEmpty) return l10n.informTitle;
-                                  return null;
-                                },
-                              ),
-                              const SizedBox(height: AppConstants.spacingMd),
-                              TextFormField(
-                                controller: _contentController,
-                                decoration: InputDecoration(
-                                  labelText: l10n.content,
-                                  hintText: l10n.contentHint,
-                                  border: const OutlineInputBorder(),
-                                  alignLabelWithHint: true,
-                                ),
-                                maxLines: 5,
-                                validator: (v) {
-                                  if (v == null || v.trim().isEmpty) return l10n.informContent;
-                                  return null;
-                                },
-                              ),
-                              const SizedBox(height: AppConstants.spacingLg),
-                              DropdownButtonFormField<String>(
-                                value: _type,
-                                decoration: InputDecoration(
-                                  labelText: l10n.type,
-                                  border: const OutlineInputBorder(),
-                                ),
-                                items: [
-                                  DropdownMenuItem(value: 'General', child: Text(l10n.general)),
-                                  DropdownMenuItem(value: 'Alert', child: Text(l10n.alert)),
-                                ],
-                                onChanged: (v) => setState(() => _type = v ?? 'General'),
-                              ),
-                              const SizedBox(height: AppConstants.spacingMd),
-                              DropdownButtonFormField<String>(
-                                value: _visibility,
-                                decoration: InputDecoration(
-                                  labelText: l10n.visibility,
-                                  border: const OutlineInputBorder(),
-                                ),
-                                items: [
-                                  DropdownMenuItem(value: 'Public', child: Text(l10n.public)),
-                                  DropdownMenuItem(
-                                    value: 'ResidentsOnly',
-                                    child: Text(l10n.residentsOnly),
-                                  ),
-                                ],
-                                onChanged: (v) => setState(() => _visibility = v ?? 'Public'),
-                              ),
-                              const SizedBox(height: AppConstants.spacingLg),
-                              OutlinedButton.icon(
-                                onPressed: _submitting ? null : _pickImage,
-                                icon: const Icon(Icons.image_outlined),
-                                label: Text(
-                                  _selectedImagePath == null ? l10n.addImage : l10n.changeImage,
-                                ),
-                              ),
-                              if (_selectedImagePath != null) ...[
-                                const SizedBox(height: AppConstants.spacingSm),
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(AppConstants.radiusMd),
-                                  child: Image.file(
-                                    File(_selectedImagePath!),
-                                    height: 160,
-                                    width: double.infinity,
-                                    fit: BoxFit.cover,
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-        ),
+          ),
+          ArahField(
+            label: l10n.type,
+            child: ArahSegmented<String>(
+              value: _type,
+              onChanged: (v) => setState(() => _type = v),
+              options: [
+                ('General', l10n.general, 'chat_bubble', ArahTone.canopy),
+                ('Alert', l10n.alert, 'warning', ArahTone.alert),
+              ],
+            ),
+          ),
+          ArahField(
+            label: l10n.visibility,
+            child: ArahSegmented<String>(
+              value: _visibility,
+              onChanged: (v) => setState(() => _visibility = v),
+              options: [
+                ('Public', l10n.public, 'public', ArahTone.canopy),
+                ('ResidentsOnly', l10n.residentsOnly, 'lock', ArahTone.canopy),
+              ],
+            ),
+          ),
+          const SizedBox(height: ArahSpace.xs),
+          ArahButton(
+            label: l10n.publishInTerritory,
+            symbol: 'send',
+            size: ArahButtonSize.lg,
+            expand: true,
+            loading: _submitting,
+            onPressed: _submitting ? null : _submit,
+          ),
         ],
+      ),
       ),
     );
   }
 
-  Future<void> _pickImage() async {
-    final picked = await _imagePicker.pickImage(source: ImageSource.gallery, imageQuality: 85);
+  Future<void> _pickImage(ImageSource source) async {
+    final XFile? picked;
+    try {
+      picked = await _imagePicker.pickImage(source: source, imageQuality: 85);
+    } catch (_) {
+      // Permissão negada ou câmera indisponível: mantém o rascunho e avisa.
+      if (mounted) {
+        showErrorSnackBar(context, AppLocalizations.of(context)!.errorPickImage);
+      }
+      return;
+    }
     if (picked == null) return;
-    setState(() => _selectedImagePath = picked.path);
+    final path = picked.path;
+    setState(() => _selectedImagePath = path);
   }
 }

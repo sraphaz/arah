@@ -3,11 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/config/constants.dart';
+import '../../../../core/design_system.dart';
 import '../../../../core/network/api_exception.dart';
-import '../../../../core/theme/app_design_tokens.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/arah_brand_header.dart';
-import '../../../../core/widgets/arah_role_badge.dart';
 import '../../../../core/widgets/profile_skeleton.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_state_provider.dart';
@@ -31,239 +30,116 @@ class ProfileScreen extends ConsumerWidget {
     final session = auth.valueOrNull;
 
     if (session == null) {
-      return Material(
-        color: Theme.of(context).colorScheme.surface,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _ProfileTitleRow(
-              title: l10n.profile,
-              onSettings: null,
-            ),
-            Expanded(
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppConstants.spacingLg),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      ArahBrandHeader(
-                        subtitle: l10n.enterToAccess,
-                        size: ArahBrandHeaderSize.medium,
-                      ),
-                      const SizedBox(height: AppConstants.spacingLg),
-                      FilledButton(
-                        onPressed: () => context.push('/login'),
-                        child: Text(l10n.login),
-                      ),
-                    ],
-                  ),
-                ),
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(ArahSpace.xl),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ArahBrandHeader(
+                subtitle: l10n.enterToAccess,
+                size: ArahBrandHeaderSize.medium,
               ),
-            ),
-          ],
+              const SizedBox(height: ArahSpace.xl),
+              ArahButton(
+                label: l10n.login,
+                symbol: 'login',
+                onPressed: () => context.push('/login'),
+              ),
+            ],
+          ),
         ),
       );
     }
 
     final profileAsync = ref.watch(meProfileProvider);
-    final authUser = session.user;
 
-    return Material(
-      color: Theme.of(context).colorScheme.surface,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    // skipError: se um recarregamento falhar, continua mostrando o último
+    // perfil carregado em vez de trocar a aba por uma tela de erro.
+    return profileAsync.when(
+      skipError: true,
+      data: (profile) => _ProfileBody(
+        profile: profile,
+        onEditTap: () => _showEditProfileSheet(context, ref, profile),
+        onSettings: () => _showSettingsSheet(context),
+        onInterests: () => _showInterestsSheet(context),
+        onLogout: () async {
+          await ref.read(authStateProvider.notifier).logout();
+          if (context.mounted) context.go('/login');
+        },
+      ),
+      loading: () => const SingleChildScrollView(child: ProfileSkeleton()),
+      // Sem perfil, as configurações (preferências, interesses, território)
+      // continuam acessíveis.
+      error: (err, _) => Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          _ProfileTitleRow(
-            title: l10n.profile,
-            onSettings: () => _showSettingsSheet(context),
+          ArahErrorState(
+            message: err is ApiException ? err.userMessage : l10n.errorLoad,
+            retryLabel: l10n.tryAgain,
+            onRetry: () => ref.invalidate(meProfileProvider),
           ),
-          Expanded(
-            child: profileAsync.when(
-            data: (profile) => _ProfileBody(
-              profile: profile,
-              onEditTap: () => _showEditProfileSheet(context, ref, profile),
-              onMyTerritory: () => TerritoryIndicatorBar.showTerritorySelectorSheet(context),
-              onNotifications: () => context.push('/notifications'),
-              onLogout: () async {
-                await ref.read(authStateProvider.notifier).logout();
-                if (context.mounted) context.go('/login');
-              },
-            ),
-            loading: () => Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (authUser != null) ...[
-                    Text(
-                      authUser.displayName,
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                    if (authUser.email != null && authUser.email!.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: AppConstants.spacingSm),
-                        child: Text(
-                          authUser.email!,
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                              ),
-                        ),
-                      ),
-                    const SizedBox(height: AppConstants.spacingLg),
-                  ],
-                  const ProfileSkeleton(),
-                ],
-              ),
-            ),
-            error: (err, _) => Center(
-              child: Padding(
-                padding: const EdgeInsets.all(AppConstants.spacingLg),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.error_outline,
-                      size: AppConstants.iconSizeLg,
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                    const SizedBox(height: AppConstants.spacingMd),
-                    Text(
-                      err is ApiException ? err.userMessage : l10n.errorLoad,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyLarge,
-                    ),
-                    const SizedBox(height: AppConstants.spacingMd),
-                    FilledButton.tonal(
-                      onPressed: () => ref.invalidate(meProfileProvider),
-                      child: Text(l10n.tryAgain),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+          ArahButton(
+            label: l10n.settings,
+            symbol: 'settings',
+            kind: ArahButtonKind.ghost,
+            onPressed: () => _showSettingsSheet(context),
           ),
-        ),
         ],
       ),
     );
   }
 
-  void _showSettingsSheet(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+  void _showInterestsSheet(BuildContext context) {
     showModalBottomSheet<void>(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppConstants.radiusLg)),
-      ),
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => const InterestsSheet(),
+    );
+  }
+
+  void _showSettingsSheet(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    void open(BuildContext ctx, VoidCallback action) {
+      Navigator.of(ctx).pop();
+      action();
+    }
+
+    showModalBottomSheet<void>(
+      context: context,
       builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.people_outline),
-              title: Text(l10n.connections),
-              onTap: () {
-                Navigator.of(ctx).pop();
-                context.push('/connections');
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.home_work_outlined),
-              title: Text(l10n.membership),
-              onTap: () {
-                Navigator.of(ctx).pop();
-                context.push('/membership');
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.storefront_outlined),
-              title: Text(l10n.marketplace),
-              onTap: () {
-                Navigator.of(ctx).pop();
-                context.push('/marketplace');
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.chat_outlined),
-              title: Text(l10n.chat),
-              onTap: () {
-                Navigator.of(ctx).pop();
-                context.push('/chat');
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.warning_amber_outlined),
-              title: Text(l10n.alertsTitle),
-              onTap: () {
-                Navigator.of(ctx).pop();
-                context.push('/alerts');
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.how_to_vote_outlined),
-              title: Text(l10n.governance),
-              onTap: () {
-                Navigator.of(ctx).pop();
-                context.push('/governance');
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.gavel_outlined),
-              title: Text(l10n.moderation),
-              onTap: () {
-                Navigator.of(ctx).pop();
-                context.push('/moderation');
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.inventory_2_outlined),
-              title: Text(l10n.assetsTitle),
-              onTap: () {
-                Navigator.of(ctx).pop();
-                context.push('/assets');
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.card_membership_outlined),
-              title: Text(l10n.subscriptions),
-              onTap: () {
-                Navigator.of(ctx).pop();
-                context.push('/subscriptions');
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.interests),
-              title: Text(AppLocalizations.of(ctx)!.myInterests),
-              onTap: () {
-                Navigator.of(ctx).pop();
-                showModalBottomSheet<void>(
-                  context: context,
-                  isScrollControlled: true,
-                  useSafeArea: true,
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: BorderRadius.vertical(top: Radius.circular(AppConstants.radiusLg)),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: ArahSpace.md),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const ArahMaterialSymbol('landscape', size: 22, color: ArahColors.canopy),
+                title: Text(l10n.myTerritory),
+                onTap: () => open(ctx,
+                    () => TerritoryIndicatorBar.showTerritorySelectorSheet(context)),
+              ),
+              ListTile(
+                leading: const ArahMaterialSymbol('interests', size: 22, color: ArahColors.canopy),
+                title: Text(l10n.myInterests),
+                onTap: () => open(ctx, () => _showInterestsSheet(context)),
+              ),
+              ListTile(
+                leading: const ArahMaterialSymbol('notifications', size: 22, color: ArahColors.canopy),
+                title: Text(l10n.notificationPreferences),
+                onTap: () => open(
+                  ctx,
+                  () => showModalBottomSheet<void>(
+                    context: context,
+                    isScrollControlled: true,
+                    useSafeArea: true,
+                    builder: (_) => const PreferencesSheet(),
                   ),
-                  builder: (_) => const InterestsSheet(),
-                );
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.notifications_active_outlined),
-              title: Text(AppLocalizations.of(ctx)!.notificationPreferences),
-              onTap: () {
-                Navigator.of(ctx).pop();
-                showModalBottomSheet<void>(
-                  context: context,
-                  isScrollControlled: true,
-                  useSafeArea: true,
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: BorderRadius.vertical(top: Radius.circular(AppConstants.radiusLg)),
-                  ),
-                  builder: (_) => const PreferencesSheet(),
-                );
-              },
-            ),
-          ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -311,7 +187,6 @@ class ProfileScreen extends ConsumerWidget {
               controller: displayNameController,
               decoration: InputDecoration(
                 labelText: AppLocalizations.of(ctx)!.name,
-                border: const OutlineInputBorder(),
               ),
               textCapitalization: TextCapitalization.words,
             ),
@@ -320,7 +195,6 @@ class ProfileScreen extends ConsumerWidget {
               controller: bioController,
               decoration: InputDecoration(
                 labelText: AppLocalizations.of(ctx)!.bioOptional,
-                border: const OutlineInputBorder(),
                 alignLabelWithHint: true,
               ),
               maxLines: 3,
@@ -364,251 +238,170 @@ class ProfileScreen extends ConsumerWidget {
   }
 }
 
-class _ProfileTitleRow extends StatelessWidget {
-  const _ProfileTitleRow({required this.title, required this.onSettings});
-
-  final String title;
-  final VoidCallback? onSettings;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppConstants.spacingMd,
-        vertical: AppConstants.spacingSm,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              title,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-          ),
-          if (onSettings != null)
-            IconButton(
-              icon: const Icon(Icons.settings),
-              onPressed: onSettings,
-              tooltip: title,
-            ),
-        ],
-      ),
-    );
-  }
-}
-
 class _ProfileBody extends ConsumerWidget {
   const _ProfileBody({
     required this.profile,
     required this.onEditTap,
-    required this.onMyTerritory,
-    required this.onNotifications,
+    required this.onSettings,
+    required this.onInterests,
     required this.onLogout,
   });
 
   final MeProfile profile;
   final VoidCallback onEditTap;
-  final VoidCallback onMyTerritory;
-  final VoidCallback onNotifications;
+  final VoidCallback onSettings;
+  final VoidCallback onInterests;
   final VoidCallback onLogout;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final colors = context.appColors;
     final membership = ref.watch(membershipProvider).membership;
     final role = membership?.role ?? 'VISITOR';
-    final initial = profile.displayName.isNotEmpty
-        ? profile.displayName[0].toUpperCase()
-        : '?';
+    final isVisitor =
+        ArahRoleBadge.kindFrom(role) == ArahRoleKind.visitor;
+    // Lista viva (atualiza ao editar no sheet); o perfil é o valor inicial.
+    final interests =
+        ref.watch(meInterestsProvider).valueOrNull ?? profile.interests;
+    final avatarUrl = profile.avatarUrl;
 
-    final tools = <_ProfileTool>[
-      _ProfileTool(l10n.membership, Icons.home_work_outlined, '/membership'),
-      _ProfileTool(l10n.marketplace, Icons.storefront_outlined, '/marketplace'),
-      _ProfileTool(l10n.connections, Icons.people_outline, '/connections'),
-      _ProfileTool(l10n.governance, Icons.how_to_vote_outlined, '/governance'),
-      _ProfileTool(l10n.moderation, Icons.gavel_outlined, '/moderation'),
-      _ProfileTool(l10n.subscriptions, Icons.card_membership_outlined, '/subscriptions'),
-      _ProfileTool(l10n.assetsTitle, Icons.inventory_2_outlined, '/assets'),
-    ];
-
-    return SingleChildScrollView(
-      padding: const EdgeInsets.only(bottom: AppConstants.spacingXl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const SizedBox(height: AppConstants.spacingLg),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppConstants.spacingLg),
-            child: Column(
-              children: [
-                CircleAvatar(
-                  radius: AppConstants.avatarRadiusProfile,
-                  backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-                  backgroundImage: profile.avatarUrl != null && profile.avatarUrl!.isNotEmpty
-                      ? NetworkImage(profile.avatarUrl!)
-                      : null,
-                  child: profile.avatarUrl == null || profile.avatarUrl!.isEmpty
-                      ? Text(
-                          initial,
-                          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                                color: Theme.of(context).colorScheme.onPrimaryContainer,
-                              ),
-                        )
-                      : null,
-                ),
-                const SizedBox(height: AppConstants.spacingMd),
-                Text(
-                  profile.displayName,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontFamily: AppDesignTokens.fontFamilyDisplay,
-                      ),
-                ),
-                const SizedBox(height: AppConstants.spacingSm),
-                ArahRoleBadge(role: role),
-                const SizedBox(height: AppConstants.spacingMd),
-                ProfileStatsRow(profile: profile),
-                if (profile.email != null && profile.email!.isNotEmpty) ...[
-                  const SizedBox(height: AppConstants.spacingSm),
-                  Text(
-                    profile.email!,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
-                  ),
-                ],
-                if (profile.bio != null && profile.bio!.isNotEmpty) ...[
-                  const SizedBox(height: AppConstants.spacingSm),
-                  Text(
-                    profile.bio!,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
-                  ),
-                ],
-              ],
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(
+          ArahSpace.page, 0, ArahSpace.page, 120),
+      children: [
+        Row(
+          children: [
+            ArahAvatar(
+              name: profile.displayName,
+              imageUrl: avatarUrl,
+              size: 68,
+              resident: !isVisitor,
             ),
-          ),
-          const SizedBox(height: AppConstants.spacingXl),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppConstants.spacingMd),
-            child: Text(
-              l10n.profileTools,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-          ),
-          const SizedBox(height: AppConstants.spacingSm),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppConstants.spacingMd),
-            child: Wrap(
-              spacing: AppConstants.spacingSm,
-              runSpacing: AppConstants.spacingSm,
-              children: [
-                for (final tool in tools)
-                  _ProfileToolTile(
-                    label: tool.label,
-                    icon: tool.icon,
-                    onTap: () => context.push(tool.route),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppConstants.spacingLg),
-          ListTile(
-            leading: const Icon(Icons.person_outline),
-            title: Text(l10n.editProfile),
-            onTap: onEditTap,
-          ),
-          ListTile(
-            leading: const Icon(Icons.terrain_outlined),
-            title: Text(l10n.myTerritory),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: onMyTerritory,
-          ),
-          ListTile(
-            leading: const Icon(Icons.notifications_outlined),
-            title: Text(l10n.notifications),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: onNotifications,
-          ),
-          const Divider(),
-          ListTile(
-            leading: Icon(Icons.logout, color: Theme.of(context).colorScheme.error),
-            title: Text(
-              l10n.logout,
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: Theme.of(context).colorScheme.error,
-                  ),
-            ),
-            onTap: onLogout,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ProfileTool {
-  const _ProfileTool(this.label, this.icon, this.route);
-
-  final String label;
-  final IconData icon;
-  final String route;
-}
-
-class _ProfileToolTile extends StatelessWidget {
-  const _ProfileToolTile({
-    required this.label,
-    required this.icon,
-    required this.onTap,
-  });
-
-  final String label;
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final width =
-        (MediaQuery.sizeOf(context).width - AppConstants.spacingMd * 2 - AppConstants.spacingSm) / 2;
-
-    return SizedBox(
-      width: width,
-      child: Material(
-        color: colors.surfaceContainer,
-        borderRadius: BorderRadius.circular(AppConstants.radiusMd),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppConstants.radiusMd),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: AppConstants.minTouchTargetSize),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppConstants.spacingMd,
-                vertical: AppConstants.spacingMd,
-              ),
-              child: Row(
+            const SizedBox(width: 15),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(icon, size: AppConstants.iconSizeMd, color: colors.primary),
-                  const SizedBox(width: AppConstants.spacingSm),
-                  Expanded(
-                    child: Text(
-                      label,
-                      style: Theme.of(context).textTheme.labelLarge,
+                  Text(profile.displayName,
+                      style: context.type.displayLg,
                       maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
+                      overflow: TextOverflow.ellipsis),
+                  const SizedBox(height: ArahSpace.xs),
+                  ArahRoleBadge(role: role),
                 ],
               ),
             ),
-          ),
+            ArahIconButton(
+              symbol: 'edit',
+              tooltip: l10n.editProfile,
+              onPressed: onEditTap,
+            ),
+          ],
         ),
-      ),
+        if (profile.bio != null && profile.bio!.isNotEmpty) ...[
+          const SizedBox(height: ArahSpace.lg),
+          Text(profile.bio!,
+              style: context.type.body
+                  .copyWith(color: context.appColors.onSurfaceVariant)),
+        ],
+        const SizedBox(height: ArahSpace.lg),
+        if (isVisitor) ...[
+          ArahCard(
+            tone: ArahCardTone.hi,
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(l10n.residencyCta, style: context.type.bodySm),
+                const SizedBox(height: 11),
+                ArahButton(
+                  label: l10n.confirmResidency,
+                  symbol: 'how_to_reg',
+                  size: ArahButtonSize.sm,
+                  expand: true,
+                  onPressed: () => context.push('/residency-journey'),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: ArahSpace.lg),
+        ],
+        ProfileStatsRow(profile: profile, interestsCount: interests.length),
+        const SizedBox(height: 18),
+        ArahSectionLabel(l10n.myAccount, symbol: 'account_circle'),
+        const SizedBox(height: 11),
+        ArahGrid(children: [
+          ArahToolTile(
+            symbol: 'forum',
+            label: l10n.messages,
+            onTap: () => context.push('/chat'),
+          ),
+          ArahToolTile(
+            symbol: 'group',
+            label: l10n.connections,
+            onTap: () => context.push('/connections'),
+          ),
+          ArahToolTile(
+            symbol: 'storefront',
+            label: l10n.myStore,
+            badge: l10n.badgeNew,
+            onTap: () => context.push('/marketplace'),
+          ),
+          ArahToolTile(
+            symbol: 'cottage',
+            label: l10n.membership,
+            tone: ArahTone.event,
+            onTap: () => context.push('/membership'),
+          ),
+          ArahToolTile(
+            symbol: 'card_membership',
+            label: l10n.subscriptions,
+            tone: ArahTone.event,
+            onTap: () => context.push('/subscriptions'),
+          ),
+          ArahToolTile(
+            symbol: 'notifications',
+            label: l10n.notifications,
+            tone: ArahTone.event,
+            onTap: () => context.push('/notifications'),
+          ),
+          if (ArahRoleBadge.kindFrom(role) == ArahRoleKind.curator)
+            ArahToolTile(
+              symbol: 'shield_person',
+              label: l10n.moderation,
+              tone: ArahTone.alert,
+              onTap: () => context.push('/moderation'),
+            ),
+          ArahToolTile(
+            symbol: 'settings',
+            label: l10n.settings,
+            tone: ArahTone.neutral,
+            onTap: onSettings,
+          ),
+        ]),
+        const SizedBox(height: 22),
+        ArahSectionLabel(l10n.myInterests, symbol: 'interests'),
+        const SizedBox(height: ArahSpace.xs),
+        Text(l10n.myInterestsHint, style: context.type.meta),
+        const SizedBox(height: 11),
+        Wrap(
+          spacing: ArahSpace.sm,
+          runSpacing: 0,
+          children: [
+            for (final interest in interests)
+              ArahChip(label: interest, active: true, symbol: 'check', onTap: onInterests),
+            ArahChip(label: l10n.editInterests, symbol: 'add', onTap: onInterests),
+          ],
+        ),
+        const SizedBox(height: 22),
+        ArahButton(
+          label: l10n.logout,
+          symbol: 'logout',
+          kind: ArahButtonKind.dark,
+          expand: true,
+          onPressed: onLogout,
+        ),
+      ],
     );
   }
 }

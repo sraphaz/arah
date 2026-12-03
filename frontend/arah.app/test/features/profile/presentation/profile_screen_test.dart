@@ -20,7 +20,7 @@ class _FakeAuthStateNotifierWithSession extends AuthStateNotifier {
 }
 
 void main() {
-  testWidgets('ProfileScreen when logged in shows profile and title', (WidgetTester tester) async {
+  testWidgets('ProfileScreen when logged in shows profile and account tools', (WidgetTester tester) async {
     final profile = MeProfile(
       id: '1',
       displayName: 'Test User',
@@ -33,19 +33,25 @@ void main() {
         overrides: [
           authStateProvider.overrideWith(() => _FakeAuthStateNotifierWithSession()),
           meProfileProvider.overrideWith((ref) async => profile),
+          meInterestsProvider.overrideWith((ref) async => const ['Pesca artesanal']),
         ],
         child: MaterialApp(
           theme: AppTheme.dark,
           locale: const Locale('pt'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const ProfileScreen(),
+          // Na MainShell o título "Perfil" vem do cabeçalho da aba.
+          home: const Scaffold(body: ProfileScreen()),
         ),
       ),
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Perfil'), findsOneWidget);
     expect(find.text('Test User'), findsOneWidget);
+    expect(find.text('Minha conta'), findsOneWidget);
+    expect(find.text('Mensagens'), findsOneWidget);
+    // Os interesses ficam abaixo da dobra na lista do perfil.
+    await tester.scrollUntilVisible(find.text('Pesca artesanal'), 300);
+    expect(find.text('Pesca artesanal'), findsOneWidget);
   });
 }

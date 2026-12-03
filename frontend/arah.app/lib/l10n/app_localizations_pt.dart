@@ -1741,4 +1741,78 @@ class AppLocalizationsPt extends AppLocalizations {
   String eventGoing(String count) {
     return '$count vão';
   }
+
+  @override
+  String get servicesHubTitle => 'Serviços do território';
+
+  @override
+  String get exploreMapTitle => 'Mapa do território';
+
+  @override
+  String get exploreMapSubtitle => 'Lugares, trilhas, nascentes e mirantes';
+
+  @override
+  String exploreToolsOf(String territory) {
+    return 'Ferramentas de ${territory}';
+  }
+
+  @override
+  String get exploreSwitchTerritory => 'Trocar de território';
+
+  @override
+  String get exploreSwitchHint => 'Toque em um território para ver o feed da região ou trocar de comunidade.';
+
+  @override
+  String get badgeNew => 'Novo';
+
+  @override
+  String get postingIn => 'Publicando em ';
+
+  @override
+  String get postMedia => 'Mídia';
+
+  @override
+  String get mediaPhoto => 'Foto';
+
+  @override
+  String get mediaCamera => 'Câmera';
+
+  @override
+  String get publishInTerritory => 'Publicar no território';
+
+  @override
+  String get removeImage => 'Remover imagem';
+
+  @override
+  String get servicesIntroPrefix => 'Tudo que a vida em ';
+
+  @override
+  String get servicesIntroSuffix => ' precisa: economia, serviços, governança e cuidado com o lugar.';
+
+  @override
+  String get myAccount => 'Minha conta';
+
+  @override
+  String get settings => 'Configurações';
+
+  @override
+  String get messages => 'Mensagens';
+
+  @override
+  String get residencyCta => 'Confirme sua residência para publicar alertas, votar e abrir sua loja.';
+
+  @override
+  String get confirmResidency => 'Confirmar residência';
+
+  @override
+  String get editInterests => 'Editar interesses';
+
+  @override
+  String get exploreTools => 'Ferramentas do território';
+
+  @override
+  String get postingInYourTerritory => 'Publicando no seu território';
+
+  @override
+  String get errorPickImage => 'Não foi possível abrir a câmera ou a galeria. Confira as permissões do app.';
 }

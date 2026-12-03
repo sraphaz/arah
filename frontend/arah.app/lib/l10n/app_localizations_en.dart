@@ -1801,4 +1801,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exploreTools => 'Territory tools';
+
+  @override
+  String get postingInYourTerritory => 'Posting in your territory';
+
+  @override
+  String get errorPickImage => 'Could not open the camera or gallery. Check the app permissions.';
 }

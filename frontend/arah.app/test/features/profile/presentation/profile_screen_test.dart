@@ -50,6 +50,8 @@ void main() {
     expect(find.text('Test User'), findsOneWidget);
     expect(find.text('Minha conta'), findsOneWidget);
     expect(find.text('Mensagens'), findsOneWidget);
+    // Os interesses ficam abaixo da dobra na lista do perfil.
+    await tester.scrollUntilVisible(find.text('Pesca artesanal'), 300);
     expect(find.text('Pesca artesanal'), findsOneWidget);
   });
 }

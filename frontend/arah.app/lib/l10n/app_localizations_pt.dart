@@ -1809,4 +1809,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get exploreTools => 'Ferramentas do território';
+
+  @override
+  String get postingInYourTerritory => 'Publicando no seu território';
+
+  @override
+  String get errorPickImage => 'Não foi possível abrir a câmera ou a galeria. Confira as permissões do app.';
 }

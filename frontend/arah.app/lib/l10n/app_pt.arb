@@ -662,5 +662,7 @@
   "messages": "Mensagens",
   "residencyCta": "Confirme sua residência para publicar alertas, votar e abrir sua loja.",
   "confirmResidency": "Confirmar residência",
-  "editInterests": "Editar interesses"
+  "editInterests": "Editar interesses",
+  "postingInYourTerritory": "Publicando no seu território",
+  "errorPickImage": "Não foi possível abrir a câmera ou a galeria. Confira as permissões do app."
 }

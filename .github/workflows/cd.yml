@@ -168,6 +168,16 @@ jobs:
           cache: true
       - name: Ensure platforms
         run: flutter create . --project-name arah_app --org com.arah --platforms=android,ios,web
+      - name: iOS permission strings (camera and photos for posts)
+        run: |
+          plist=ios/Runner/Info.plist
+          for entry in \
+            "NSCameraUsageDescription|Para fotografar e anexar imagens às publicações do território." \
+            "NSPhotoLibraryUsageDescription|Para escolher imagens da galeria e anexar às publicações do território."; do
+            key="${entry%%|*}"; value="${entry#*|}"
+            /usr/libexec/PlistBuddy -c "Set :$key \"$value\"" "$plist" 2>/dev/null \
+              || /usr/libexec/PlistBuddy -c "Add :$key string \"$value\"" "$plist"
+          done
       - name: Set iOS min 13 for firebase_auth
         run: |
           if [ -f ios/Podfile ]; then

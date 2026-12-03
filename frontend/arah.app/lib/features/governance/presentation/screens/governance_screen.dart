@@ -113,8 +113,13 @@ class GovernanceScreen extends ConsumerWidget {
     final hasResidentsOnly =
         state.votings.any((v) => v.visibility == 'ResidentsOnly' && v.isOpen);
 
+    Future<void> refreshAll() async {
+      ref.invalidate(votingResultsProvider);
+      await notifier.refresh();
+    }
+
     return ArahPageList(
-      onRefresh: notifier.refresh,
+      onRefresh: refreshAll,
       gap: ArahSpace.lg,
       children: [
         if (isVisitor && hasResidentsOnly)
@@ -128,8 +133,10 @@ class GovernanceScreen extends ConsumerWidget {
             territoryId: notifier.territoryId ?? '',
             voting: voting,
             alreadyVoted: state.votedIds.contains(voting.id),
-            canParticipate:
-                !(isVisitor && voting.visibility == 'ResidentsOnly'),
+            // Votação só de moradores fica só para leitura até o vínculo
+            // estar carregado e ser de morador.
+            canParticipate: voting.visibility != 'ResidentsOnly' ||
+                (membership != null && !membership.isVisitor),
             onVote: (option) async {
               try {
                 await notifier.vote(voting, option);
@@ -239,25 +246,31 @@ class _VotingCard extends ConsumerStatefulWidget {
 class _VotingCardState extends ConsumerState<_VotingCard> {
   String? _selectedOption;
 
+  /// "Ver resultados" numa votação aberta: quem já votou em outra sessão
+  /// (o app não guarda isso entre sessões) ainda consegue ver o andamento.
+  bool _revealResults = false;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final voting = widget.voting;
     final isOpen = voting.isOpen;
     final canVote = isOpen && !widget.alreadyVoted && widget.canParticipate;
-    final showResults = !isOpen || widget.alreadyVoted;
+    final showResults = !isOpen || widget.alreadyVoted || _revealResults;
+    final resultsKey = (territoryId: widget.territoryId, votingId: voting.id);
 
-    final results = showResults
-        ? ref.watch(votingResultsProvider(
-                (territoryId: widget.territoryId, votingId: voting.id)))
-            .valueOrNull
-        : null;
+    final resultsAsync =
+        showResults ? ref.watch(votingResultsProvider(resultsKey)) : null;
+    final results = resultsAsync?.valueOrNull;
+    final resultsFailed = resultsAsync?.hasError == true && results == null;
     final total = results?.totalVotes ?? 0;
     String? winner;
-    if (results != null && !isOpen && total > 0) {
-      winner = results.counts.entries
-          .reduce((a, b) => b.value > a.value ? b : a)
-          .key;
+    // Troféu só em votação encerrada (não cancelada) e com um único maior.
+    if (results != null && voting.status.toLowerCase() == 'closed' && total > 0) {
+      final top = results.counts.values.reduce((a, b) => a > b ? a : b);
+      final leaders =
+          results.counts.entries.where((e) => e.value == top).toList();
+      if (leaders.length == 1) winner = leaders.single.key;
     }
 
     final locale = Localizations.localeOf(context).toLanguageTag();
@@ -325,8 +338,24 @@ class _VotingCardState extends ConsumerState<_VotingCard> {
                   ? null
                   : (total == 0 ? 0 : (results.counts[option] ?? 0) / total),
               winner: option == winner,
+              winnerLabel: l10n.votingWinner,
             ),
             const SizedBox(height: ArahSpace.sm),
+          ],
+          if (resultsFailed) ...[
+            const SizedBox(height: ArahSpace.xs),
+            Row(
+              children: [
+                Expanded(child: Text(l10n.errorLoad, style: context.type.small)),
+                ArahButton(
+                  label: l10n.tryAgain,
+                  symbol: 'sync',
+                  kind: ArahButtonKind.ghost,
+                  size: ArahButtonSize.sm,
+                  onPressed: () => ref.invalidate(votingResultsProvider(resultsKey)),
+                ),
+              ],
+            ),
           ],
           if (canVote) ...[
             const SizedBox(height: ArahSpace.xs),
@@ -337,6 +366,27 @@ class _VotingCardState extends ConsumerState<_VotingCard> {
               onPressed: _selectedOption == null
                   ? null
                   : () => widget.onVote(_selectedOption!),
+            ),
+            if (!_revealResults) ...[
+              const SizedBox(height: ArahSpace.xs),
+              ArahButton(
+                label: l10n.viewResults,
+                symbol: 'bar_chart',
+                kind: ArahButtonKind.ghost,
+                size: ArahButtonSize.sm,
+                expand: true,
+                onPressed: () => setState(() => _revealResults = true),
+              ),
+            ],
+          ] else if (isOpen && !widget.alreadyVoted && !_revealResults) ...[
+            const SizedBox(height: ArahSpace.xs),
+            ArahButton(
+              label: l10n.viewResults,
+              symbol: 'bar_chart',
+              kind: ArahButtonKind.ghost,
+              size: ArahButtonSize.sm,
+              expand: true,
+              onPressed: () => setState(() => _revealResults = true),
             ),
           ] else if (widget.alreadyVoted && isOpen) ...[
             const SizedBox(height: ArahSpace.xs),

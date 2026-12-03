@@ -125,14 +125,29 @@ void main() {
     expect(find.text('Confirmar voto'), findsOneWidget);
   });
 
+  testWidgets('quem já votou em outra sessão vê o andamento em Ver resultados',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(buildApp([_voting()]));
+    await tester.pumpAndSettle();
+
+    expect(find.text('75%'), findsNothing);
+    await tester.tap(find.text('Ver resultados'));
+    await tester.pumpAndSettle();
+    expect(find.text('75%'), findsOneWidget);
+    expect(find.text('Ver resultados'), findsNothing);
+  });
+
   testWidgets('votação encerrada mostra porcentagens e vencedora',
       (WidgetTester tester) async {
+    final semantics = tester.ensureSemantics();
     await tester.pumpWidget(buildApp([_voting(status: 'Closed')]));
     await tester.pumpAndSettle();
 
     expect(find.text('75%'), findsOneWidget);
     expect(find.text('25%'), findsOneWidget);
     expect(find.textContaining('4 votos'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('22h, vencedora')), findsOneWidget);
+    semantics.dispose();
     expect(find.text('Escolha uma opção'), findsNothing);
   });
 

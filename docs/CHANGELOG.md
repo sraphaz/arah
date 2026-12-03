@@ -23,6 +23,8 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
   - depois de votar ou ao encerrar, a porcentagem de cada opção aparece na própria opção, com a vencedora marcada;
   - sai a folha de resultados.
 - Visitante vê o aviso de que só moradores votam nas votações de moradores, e as opções ficam só para leitura.
+- Revisão do PR: "Ver resultados" continua disponível na votação aberta (quem votou em outra sessão vê o andamento); falha ao buscar o resultado mostra erro e "Tentar de novo", e puxar para atualizar recarrega os resultados; a opção expõe a ação de toque para leitores de tela.
+- Troféu só em votação encerrada (não cancelada) e sem empate, com "vencedora" para leitores de tela; votação só de moradores fica só para leitura até o vínculo carregar.
 - Design system: `ArahPollOption` (galeria "Votação") e tipos `pollOption` e `pollPercent` nos tokens.
 - e2e: o mock do BFF responde votações e resultados para as capturas
 

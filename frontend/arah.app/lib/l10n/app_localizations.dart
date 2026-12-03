@@ -3674,6 +3674,12 @@ abstract class AppLocalizations {
   /// **'1 voto'**
   String get oneVoteLabel;
 
+  /// No description provided for @votingWinner.
+  ///
+  /// In pt, this message translates to:
+  /// **'vencedora'**
+  String get votingWinner;
+
   /// No description provided for @openStoreTitle.
   ///
   /// In pt, this message translates to:

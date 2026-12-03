@@ -700,6 +700,7 @@
   "votesCountLabel": "{count} votos",
   "@votesCountLabel": {"placeholders": {"count": {"type": "String"}}},
   "oneVoteLabel": "1 voto",
+  "votingWinner": "vencedora",
   "openStoreTitle": "Abra sua loja",
   "openStoreLead": "Venda produtos e serviços direto para a sua comunidade, com pagamento via PIX.",
   "storeBenefitListTitle": "Anuncie produtos e serviços",

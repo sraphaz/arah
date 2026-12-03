@@ -17,6 +17,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Configurações (`/settings`): grupos Conta (território, interesses, salvos) e Preferências (notificações, aparência claro/escuro/sistema) e sair; o atalho do Perfil abre a tela em vez do menu
 - Design system: `ArahComposer`, `ArahCommentRow`, `ArahMessageBubble`, `ArahSettingsGroup` e `ArahSettingsRow` (`arah_conversation.dart`), tipos `commentName` e `bubble` nos tokens e seção "Conversa" na galeria
 - Feed: leitura do item num lugar só (`FeedItemView`) e card montado por `FeedItemCard`, usado no feed e no detalhe
+- e2e: o mock do BFF responde comentários do post e mensagens do chat, para as capturas da auditoria terem conteúdo
 
 ### Alterado — Login, onboarding e feed só com tokens do design system (2026-12-03)
 

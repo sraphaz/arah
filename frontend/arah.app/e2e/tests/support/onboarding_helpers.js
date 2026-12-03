@@ -222,6 +222,48 @@ const SHELL_CHAT_CHANNELS = [
   },
 ];
 
+const SHELL_POST_COMMENTS = [
+  {
+    id: 'c1',
+    content: 'Vou levar mudas de pitanga e luvas extras para quem precisar.',
+    createdAtUtc: isoAgo({ hours: 1 }),
+    author: { id: 'u2', displayName: 'Dona Lúcia' },
+  },
+  {
+    id: 'c2',
+    content: 'Conta comigo! Levo café e pão para o final.',
+    createdAtUtc: isoAgo({ minutes: 40 }),
+    author: { id: 'u3', displayName: 'Bruno Caiçara' },
+  },
+  {
+    id: 'c3',
+    content: 'Alguém de carro passa pela Barra do Una? Posso ajudar a levar os sacos.',
+    createdAtUtc: isoAgo({ minutes: 12 }),
+    author: { id: 'u4', displayName: 'Marina Souza' },
+  },
+];
+
+const SHELL_CHAT_MESSAGES = [
+  {
+    id: 'm1',
+    text: 'Bom dia! Confirmado o mutirão de sábado?',
+    senderUserId: 'u2',
+    createdAtUtc: isoAgo({ hours: 3 }),
+  },
+  {
+    id: 'm2',
+    text: 'Sim, às 8h na praça da capela.',
+    senderUserId: 'user-1',
+    createdAtUtc: isoAgo({ hours: 2 }),
+  },
+  {
+    id: 'm3',
+    text: 'Ótimo, levo luvas para todo mundo.',
+    senderUserId: 'u2',
+    createdAtUtc: isoAgo({ minutes: 30 }),
+  },
+];
+
 // Tile OSM fixo (PNG rasterizado de um desenho neutro de ruas). Precisa ser
 // raster: o Flutter não decodifica SVG em Image.network. O handoff e o app
 // recebem o mesmo arquivo, então o mapa é comparável pixel a pixel.
@@ -471,6 +513,21 @@ async function mockShellFeedBff(page) {
 
     if (/\/territories\/[^/]+\/chat\/groups$/.test(path)) {
       await route.fulfill(jsonResponse({ groups: [] }));
+      return;
+    }
+
+    if (path.endsWith('/feed/post-comments')) {
+      await route.fulfill(
+        jsonResponse({
+          items: SHELL_POST_COMMENTS,
+          pagination: { hasNextPage: false },
+        }),
+      );
+      return;
+    }
+
+    if (/\/chat\/conversations\/[^/]+\/messages$/.test(path)) {
+      await route.fulfill(jsonResponse({ messages: SHELL_CHAT_MESSAGES }));
       return;
     }
 

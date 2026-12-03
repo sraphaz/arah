@@ -1,17 +1,21 @@
 using Arah.Application.Interfaces.Media;
 using Arah.Infrastructure.Media;
 using Microsoft.Extensions.Options;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats;
-using SixLabors.ImageSharp.Processing;
+using SkiaSharp;
 
 namespace Arah.Infrastructure.Media;
 
 /// <summary>
-/// Serviço de processamento de mídias usando ImageSharp para imagens.
+/// Serviço de processamento de mídias usando SkiaSharp (MIT) para imagens.
+/// Substitui o ImageSharp, cujas versões sem vulnerabilidade exigem licença comercial no build.
 /// </summary>
 public sealed class LocalMediaProcessingService : IMediaProcessingService
 {
+    private const int DefaultQuality = 85;
+
+    // Mitchell é o mais próximo do bicúbico que o ImageSharp usava por padrão.
+    private static readonly SKSamplingOptions ResizeSampling = new(SKCubicResampler.Mitchell);
+
     private readonly MediaStorageOptions _options;
 
     public LocalMediaProcessingService(IOptions<MediaStorageOptions> options)
@@ -26,37 +30,13 @@ public sealed class LocalMediaProcessingService : IMediaProcessingService
             throw new ArgumentException("Stream inválido.", nameof(stream));
         }
 
-        var memoryStream = new MemoryStream();
-        
-        try
-        {
-            using var image = await Image.LoadAsync(stream, cancellationToken);
-            
-            // Calcular novas dimensões mantendo aspect ratio
-            var (newWidth, newHeight) = CalculateDimensions(image.Width, image.Height, maxWidth, maxHeight);
+        var decoded = await DecodeAsync(stream, cancellationToken)
+            ?? throw new InvalidOperationException("Não foi possível decodificar a imagem.");
+        using var bitmap = decoded.Bitmap;
 
-            // Redimensionar se necessário
-            if (newWidth < image.Width || newHeight < image.Height)
-            {
-                image.Mutate(x => x.Resize(new ResizeOptions
-                {
-                    Size = new Size(newWidth, newHeight),
-                    Mode = ResizeMode.Max
-                }));
-            }
-
-            // Salvar imagem redimensionada
-            var encoder = GetEncoderForImage(image);
-            await image.SaveAsync(memoryStream, encoder, cancellationToken);
-            
-            memoryStream.Position = 0;
-            return memoryStream;
-        }
-        catch
-        {
-            memoryStream.Dispose();
-            throw;
-        }
+        var (newWidth, newHeight) = CalculateDimensions(bitmap.Width, bitmap.Height, maxWidth, maxHeight);
+        var format = EncodableFormat(decoded.Format) ?? SKEncodedImageFormat.Jpeg;
+        return Encode(bitmap, newWidth, newHeight, format, DefaultQuality);
     }
 
     public async Task<Stream> OptimizeImageAsync(Stream stream, string mimeType, CancellationToken cancellationToken = default)
@@ -66,40 +46,18 @@ public sealed class LocalMediaProcessingService : IMediaProcessingService
             throw new ArgumentException("Stream inválido.", nameof(stream));
         }
 
-        var memoryStream = new MemoryStream();
+        var decoded = await DecodeAsync(stream, cancellationToken)
+            ?? throw new InvalidOperationException("Não foi possível decodificar a imagem.");
+        using var bitmap = decoded.Bitmap;
 
-        try
-        {
-            using var image = await Image.LoadAsync(stream, cancellationToken);
+        var (newWidth, newHeight) = CalculateDimensions(
+            bitmap.Width,
+            bitmap.Height,
+            _options.AutoResizeMaxWidthPx,
+            _options.AutoResizeMaxHeightPx);
 
-            // Redimensionar se exceder limites automáticos
-            if (image.Width > _options.AutoResizeMaxWidthPx || image.Height > _options.AutoResizeMaxHeightPx)
-            {
-                var (newWidth, newHeight) = CalculateDimensions(
-                    image.Width,
-                    image.Height,
-                    _options.AutoResizeMaxWidthPx,
-                    _options.AutoResizeMaxHeightPx);
-
-                image.Mutate(x => x.Resize(new ResizeOptions
-                {
-                    Size = new Size(newWidth, newHeight),
-                    Mode = ResizeMode.Max
-                }));
-            }
-
-            // Salvar com otimização baseada no tipo MIME
-            var encoder = GetEncoderForMimeType(mimeType);
-            await image.SaveAsync(memoryStream, encoder, cancellationToken);
-
-            memoryStream.Position = 0;
-            return memoryStream;
-        }
-        catch
-        {
-            memoryStream.Dispose();
-            throw;
-        }
+        var (format, quality) = FormatForMimeType(mimeType);
+        return Encode(bitmap, newWidth, newHeight, format, quality);
     }
 
     public async Task<(int Width, int Height)?> GetImageDimensionsAsync(Stream stream, CancellationToken cancellationToken = default)
@@ -109,15 +67,14 @@ public sealed class LocalMediaProcessingService : IMediaProcessingService
             return null;
         }
 
-        try
-        {
-            using var image = await Image.LoadAsync(stream, cancellationToken);
-            return (image.Width, image.Height);
-        }
-        catch
+        var decoded = await DecodeAsync(stream, cancellationToken);
+        if (decoded == null)
         {
             return null;
         }
+
+        using var bitmap = decoded.Bitmap;
+        return (bitmap.Width, bitmap.Height);
     }
 
     public async Task<bool> ValidateImageAsync(Stream stream, string mimeType, CancellationToken cancellationToken = default)
@@ -127,22 +84,76 @@ public sealed class LocalMediaProcessingService : IMediaProcessingService
             return false;
         }
 
-        try
-        {
-            // Tentar carregar a imagem
-            using var image = await Image.LoadAsync(stream, cancellationToken);
-
-            // Validar dimensões
-            if (image.Width > _options.MaxImageWidthPx || image.Height > _options.MaxImageHeightPx)
-            {
-                return false;
-            }
-
-            return true;
-        }
-        catch
+        // Decodifica por inteiro (não só o cabeçalho) para recusar arquivos corrompidos.
+        var decoded = await DecodeAsync(stream, cancellationToken);
+        if (decoded == null)
         {
             return false;
+        }
+
+        using var bitmap = decoded.Bitmap;
+        return bitmap.Width <= _options.MaxImageWidthPx && bitmap.Height <= _options.MaxImageHeightPx;
+    }
+
+    private sealed record DecodedImage(SKBitmap Bitmap, SKEncodedImageFormat Format);
+
+    /// <summary>
+    /// Lê o stream inteiro e decodifica. Retorna null quando não é uma imagem suportada.
+    /// Como o ImageSharp, tolera arquivos com dados finais incompletos.
+    /// </summary>
+    private static async Task<DecodedImage?> DecodeAsync(Stream stream, CancellationToken cancellationToken)
+    {
+        using var buffer = new MemoryStream();
+        await stream.CopyToAsync(buffer, cancellationToken);
+        if (buffer.Length == 0)
+        {
+            return null;
+        }
+
+        using var data = SKData.CreateCopy(buffer.ToArray());
+        using var codec = SKCodec.Create(data);
+        if (codec == null || codec.Info.Width <= 0 || codec.Info.Height <= 0)
+        {
+            return null;
+        }
+
+        var info = new SKImageInfo(codec.Info.Width, codec.Info.Height, SKColorType.Rgba8888, SKAlphaType.Premul);
+        var bitmap = new SKBitmap(info);
+        var result = codec.GetPixels(info, bitmap.GetPixels());
+        if (result is not (SKCodecResult.Success or SKCodecResult.IncompleteInput))
+        {
+            bitmap.Dispose();
+            return null;
+        }
+
+        return new DecodedImage(bitmap, codec.EncodedFormat);
+    }
+
+    private static MemoryStream Encode(SKBitmap source, int width, int height, SKEncodedImageFormat format, int quality)
+    {
+        SKBitmap? resized = null;
+        try
+        {
+            var target = source;
+            if (width < source.Width || height < source.Height)
+            {
+                resized = source.Resize(new SKImageInfo(width, height, source.ColorType, source.AlphaType), ResizeSampling)
+                    ?? throw new InvalidOperationException("Falha ao redimensionar a imagem.");
+                target = resized;
+            }
+
+            using var image = SKImage.FromBitmap(target);
+            using var encoded = image.Encode(format, quality)
+                ?? throw new InvalidOperationException($"Falha ao codificar a imagem como {format}.");
+
+            var output = new MemoryStream();
+            encoded.SaveTo(output);
+            output.Position = 0;
+            return output;
+        }
+        finally
+        {
+            resized?.Dispose();
         }
     }
 
@@ -157,46 +168,23 @@ public sealed class LocalMediaProcessingService : IMediaProcessingService
         var ratioY = (double)maxHeight / originalHeight;
         var ratio = Math.Min(ratioX, ratioY);
 
-        return ((int)(originalWidth * ratio), (int)(originalHeight * ratio));
+        return (Math.Max(1, (int)(originalWidth * ratio)), Math.Max(1, (int)(originalHeight * ratio)));
     }
 
-    private static IImageEncoder GetEncoderForImage(Image image)
+    /// <summary>Formatos que o Skia sabe gravar; os demais (GIF, BMP...) caem para JPEG, como antes.</summary>
+    private static SKEncodedImageFormat? EncodableFormat(SKEncodedImageFormat format) => format switch
     {
-        var format = image.Metadata.DecodedImageFormat;
-        if (format != null)
-        {
-            // Tentar obter o encoder do formato
-            var encoder = image.Configuration.ImageFormatsManager.GetEncoder(format);
-            if (encoder != null)
-            {
-                return encoder;
-            }
-        }
-        
-        // Fallback para JPEG
-        return new SixLabors.ImageSharp.Formats.Jpeg.JpegEncoder();
-    }
+        SKEncodedImageFormat.Jpeg or SKEncodedImageFormat.Png or SKEncodedImageFormat.Webp => format,
+        _ => null,
+    };
 
-    private static IImageEncoder GetEncoderForMimeType(string mimeType)
+    private static (SKEncodedImageFormat Format, int Quality) FormatForMimeType(string mimeType)
     {
         return mimeType.ToLowerInvariant() switch
         {
-            "image/jpeg" or "image/jpg" => new SixLabors.ImageSharp.Formats.Jpeg.JpegEncoder
-            {
-                Quality = 85 // Compressão moderada
-            },
-            "image/png" => new SixLabors.ImageSharp.Formats.Png.PngEncoder
-            {
-                CompressionLevel = SixLabors.ImageSharp.Formats.Png.PngCompressionLevel.BestCompression
-            },
-            "image/webp" => new SixLabors.ImageSharp.Formats.Webp.WebpEncoder
-            {
-                Quality = 85
-            },
-            _ => new SixLabors.ImageSharp.Formats.Jpeg.JpegEncoder
-            {
-                Quality = 85
-            }
+            "image/png" => (SKEncodedImageFormat.Png, 100),
+            "image/webp" => (SKEncodedImageFormat.Webp, DefaultQuality),
+            _ => (SKEncodedImageFormat.Jpeg, DefaultQuality),
         };
     }
 }

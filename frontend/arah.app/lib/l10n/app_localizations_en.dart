@@ -1908,4 +1908,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get oneVoteLabel => '1 vote';
+
+  @override
+  String get votingWinner => 'winner';
 }

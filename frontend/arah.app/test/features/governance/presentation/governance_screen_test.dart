@@ -139,12 +139,15 @@ void main() {
 
   testWidgets('votação encerrada mostra porcentagens e vencedora',
       (WidgetTester tester) async {
+    final semantics = tester.ensureSemantics();
+    addTearDown(semantics.dispose);
     await tester.pumpWidget(buildApp([_voting(status: 'Closed')]));
     await tester.pumpAndSettle();
 
     expect(find.text('75%'), findsOneWidget);
     expect(find.text('25%'), findsOneWidget);
     expect(find.textContaining('4 votos'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('22h, vencedora')), findsOneWidget);
     expect(find.text('Escolha uma opção'), findsNothing);
   });
 

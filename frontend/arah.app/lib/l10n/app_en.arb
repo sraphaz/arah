@@ -699,5 +699,6 @@
   "residentsOnlyVoteNotice": "Only residents vote in resident votes. Confirm residency to take part.",
   "votesCountLabel": "{count} votes",
   "@votesCountLabel": {"placeholders": {"count": {"type": "String"}}},
-  "oneVoteLabel": "1 vote"
+  "oneVoteLabel": "1 vote",
+  "votingWinner": "winner"
 }

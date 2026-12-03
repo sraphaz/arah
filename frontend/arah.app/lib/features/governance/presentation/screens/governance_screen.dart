@@ -133,8 +133,10 @@ class GovernanceScreen extends ConsumerWidget {
             territoryId: notifier.territoryId ?? '',
             voting: voting,
             alreadyVoted: state.votedIds.contains(voting.id),
-            canParticipate:
-                !(isVisitor && voting.visibility == 'ResidentsOnly'),
+            // Votação só de moradores fica só para leitura até o vínculo
+            // estar carregado e ser de morador.
+            canParticipate: voting.visibility != 'ResidentsOnly' ||
+                (membership != null && !membership.isVisitor),
             onVote: (option) async {
               try {
                 await notifier.vote(voting, option);
@@ -263,10 +265,12 @@ class _VotingCardState extends ConsumerState<_VotingCard> {
     final resultsFailed = resultsAsync?.hasError == true && results == null;
     final total = results?.totalVotes ?? 0;
     String? winner;
-    if (results != null && !isOpen && total > 0) {
-      winner = results.counts.entries
-          .reduce((a, b) => b.value > a.value ? b : a)
-          .key;
+    // Troféu só em votação encerrada (não cancelada) e com um único maior.
+    if (results != null && voting.status.toLowerCase() == 'closed' && total > 0) {
+      final top = results.counts.values.reduce((a, b) => a > b ? a : b);
+      final leaders =
+          results.counts.entries.where((e) => e.value == top).toList();
+      if (leaders.length == 1) winner = leaders.single.key;
     }
 
     final locale = Localizations.localeOf(context).toLanguageTag();
@@ -334,6 +338,7 @@ class _VotingCardState extends ConsumerState<_VotingCard> {
                   ? null
                   : (total == 0 ? 0 : (results.counts[option] ?? 0) / total),
               winner: option == winner,
+              winnerLabel: l10n.votingWinner,
             ),
             const SizedBox(height: ArahSpace.sm),
           ],

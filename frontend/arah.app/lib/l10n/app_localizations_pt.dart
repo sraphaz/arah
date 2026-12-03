@@ -1916,4 +1916,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get oneVoteLabel => '1 voto';
+
+  @override
+  String get votingWinner => 'vencedora';
 }

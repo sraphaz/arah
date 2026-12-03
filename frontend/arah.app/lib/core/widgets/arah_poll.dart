@@ -16,6 +16,7 @@ class ArahPollOption extends StatelessWidget {
     this.onTap,
     this.fraction,
     this.winner = false,
+    this.winnerLabel,
   });
 
   final String label;
@@ -31,6 +32,9 @@ class ArahPollOption extends StatelessWidget {
 
   /// Opção vencedora de uma votação encerrada.
   final bool winner;
+
+  /// Texto do troféu para leitores de tela (ex.: "vencedora").
+  final String? winnerLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +53,11 @@ class ArahPollOption extends StatelessWidget {
       button: onTap != null,
       selected: selected,
       inMutuallyExclusiveGroup: onTap != null,
-      label: label,
+      label: [
+        label,
+        if (winner && winnerLabel != null) winnerLabel!,
+        if (subtitle != null && subtitle!.isNotEmpty) subtitle!,
+      ].join(', '),
       value: percent,
       // A ação do InkWell fica de fora com excludeSemantics: repassa aqui
       // para TalkBack/VoiceOver conseguirem escolher a opção.

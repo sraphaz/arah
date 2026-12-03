@@ -42,7 +42,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Apoiador'), findsOneWidget);
-    expect(find.textContaining('9,90'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^R\$\s9,90$')), findsOneWidget);
     expect(find.text('Escolha um plano'), findsOneWidget);
     await tester.tap(find.text('Guardião'));
     await tester.pumpAndSettle();

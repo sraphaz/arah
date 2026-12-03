@@ -700,5 +700,17 @@
   "votesCountLabel": "{count} votes",
   "@votesCountLabel": {"placeholders": {"count": {"type": "String"}}},
   "oneVoteLabel": "1 vote",
-  "votingWinner": "winner"
+  "votingWinner": "winner",
+  "openStoreTitle": "Open your store",
+  "openStoreLead": "Sell products and services straight to your community, with PIX payments.",
+  "storeBenefitListTitle": "List products and services",
+  "storeBenefitListBody": "Food, crafts, tours, classes.",
+  "storeBenefitPixTitle": "Get paid via PIX",
+  "storeBenefitPixBody": "Payment happens right in the app.",
+  "storeBenefitLocalTitle": "Local trust",
+  "storeBenefitLocalBody": "Buyers and sellers from the same territory.",
+  "openMyStore": "Open my store",
+  "storeActiveIn": "Store open in {territory}",
+  "@storeActiveIn": {"placeholders": {"territory": {"type": "String"}}},
+  "storeDetailsTitle": "Store details"
 }

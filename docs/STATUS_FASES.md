@@ -12,6 +12,7 @@
 **MainShell + Feed parity mobile**: ✅ visualmente no nível do handoff; gate com limite global de 3% + limites por região (top bar, filtros, banner, primeiro post, barra inferior)  
 **Design system do app**: ✅ tokens gerados de `design-system/tokens`, tema, componentes e `ArahPage`; gate contra estilo à mão ([DESIGN_SYSTEM_APP](./frontend/flutter/DESIGN_SYSTEM_APP.md))  
 **Abas principais (UX onda 2)**: 🔄 Explorar, Publicar, Serviços e Perfil montadas com o design system  
+**Minha loja (UX)**: 🔄 convite para abrir e painel da loja no visual do `StoreScreen`  
 **Governança (UX)**: 🔄 votações no visual do `ElectionsScreen` do handoff, com resultado nas opções  
 **Mapa (UX)**: 🔄 mapa interativo escuro no estilo do `MapCanvas` do handoff  
 **Conversa e conta (UX onda 3)**: 🔄 detalhe do post com comentários na tela, chat em balões, Salvos (no aparelho) e Configurações  

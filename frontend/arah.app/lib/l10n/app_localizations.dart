@@ -3679,6 +3679,72 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'vencedora'**
   String get votingWinner;
+
+  /// No description provided for @openStoreTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abra sua loja'**
+  String get openStoreTitle;
+
+  /// No description provided for @openStoreLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Venda produtos e serviços direto para a sua comunidade, com pagamento via PIX.'**
+  String get openStoreLead;
+
+  /// No description provided for @storeBenefitListTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Anuncie produtos e serviços'**
+  String get storeBenefitListTitle;
+
+  /// No description provided for @storeBenefitListBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comida, artesanato, passeios, aulas.'**
+  String get storeBenefitListBody;
+
+  /// No description provided for @storeBenefitPixTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Receba via PIX'**
+  String get storeBenefitPixTitle;
+
+  /// No description provided for @storeBenefitPixBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'O pagamento acontece no próprio app.'**
+  String get storeBenefitPixBody;
+
+  /// No description provided for @storeBenefitLocalTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confiança local'**
+  String get storeBenefitLocalTitle;
+
+  /// No description provided for @storeBenefitLocalBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compradores e vendedores do mesmo território.'**
+  String get storeBenefitLocalBody;
+
+  /// No description provided for @openMyStore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir minha loja'**
+  String get openMyStore;
+
+  /// No description provided for @storeActiveIn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Loja ativa em {territory}'**
+  String storeActiveIn(String territory);
+
+  /// No description provided for @storeDetailsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dados da loja'**
+  String get storeDetailsTitle;
 }
 
 class _AppLocalizationsDelegate

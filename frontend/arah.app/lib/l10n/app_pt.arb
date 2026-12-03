@@ -700,5 +700,17 @@
   "votesCountLabel": "{count} votos",
   "@votesCountLabel": {"placeholders": {"count": {"type": "String"}}},
   "oneVoteLabel": "1 voto",
-  "votingWinner": "vencedora"
+  "votingWinner": "vencedora",
+  "openStoreTitle": "Abra sua loja",
+  "openStoreLead": "Venda produtos e serviços direto para a sua comunidade, com pagamento via PIX.",
+  "storeBenefitListTitle": "Anuncie produtos e serviços",
+  "storeBenefitListBody": "Comida, artesanato, passeios, aulas.",
+  "storeBenefitPixTitle": "Receba via PIX",
+  "storeBenefitPixBody": "O pagamento acontece no próprio app.",
+  "storeBenefitLocalTitle": "Confiança local",
+  "storeBenefitLocalBody": "Compradores e vendedores do mesmo território.",
+  "openMyStore": "Abrir minha loja",
+  "storeActiveIn": "Loja ativa em {territory}",
+  "@storeActiveIn": {"placeholders": {"territory": {"type": "String"}}},
+  "storeDetailsTitle": "Dados da loja"
 }

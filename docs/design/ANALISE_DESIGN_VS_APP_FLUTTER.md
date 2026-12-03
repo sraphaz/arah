@@ -152,7 +152,7 @@ Legenda de fidelidade visual/UX (não de “API existe”):
 | Perfil | `profile_screen.dart` | ✅ | **C** | ListTiles; sem stats/grade/papel “Ver como” (demo) |
 | Configurações | sheet no perfil | 🟡 | **C** | Hub de rotas, não tela dedicada de conta/privacidade |
 | Mercado | `marketplace_screen.dart` | ✅ | **C** | Busca + ListTile; sem grade, detalhe, sacola visual, PIX journey |
-| Minha loja | tab no marketplace | ✅ | **C** | CRUD mínimo; sem dashboard payout/PIX do kit |
+| Minha loja | tab no marketplace | ✅ | **B+** | Convite e painel do `StoreScreen` (saldo, pagamento, produtos); vendas do mês/pedidos e formas de pagamento dependem do backend |
 | Eleições & votação | `governance_screen.dart` | ✅ | **A−** | Visual do `ElectionsScreen` (opções, resultado nas opções, aviso para visitante); candidatos com avatar e proposta dependem do backend |
 | Gestão / curadoria | `moderation_screen.dart` | ✅ | **C** | 3 tabs API; sem UX de fila do kit |
 | **Serviços (hub)** | — | — | **D** | **Não existe**; peça central da IA do design |

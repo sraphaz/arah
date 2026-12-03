@@ -77,10 +77,10 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
         title: l10n.postDetailTitle,
         actions: [
           if (canDelete)
-            ArahIconButton(
-              symbol: 'delete',
+            // Sem 'delete' no subconjunto de Material Symbols: ícone do Material.
+            IconButton(
+              icon: const Icon(Icons.delete_outline, color: ArahColors.danger),
               tooltip: l10n.deletePost,
-              color: ArahColors.danger,
               onPressed: _confirmDelete,
             ),
         ],

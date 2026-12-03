@@ -16,7 +16,7 @@ class _FakeFeedNotifier extends FeedNotifier {
 
 /// Conversa falsa: não vai à rede; já começa com um comentário.
 class _FakeCommentsNotifier extends PostCommentsNotifier {
-  _FakeCommentsNotifier(Ref ref, PostCommentsKey key) : super(ref, key) {
+  _FakeCommentsNotifier(super.ref, super.key) {
     state = PostCommentsState(
       items: [
         FeedComment(
@@ -60,11 +60,11 @@ void main() {
               .overrideWith((ref) => _FakeCommentsNotifier(
                   ref, (territoryId: 't1', postId: 'p1'))),
         ],
-        child: MaterialApp(
-          locale: const Locale('pt'),
+        child: const MaterialApp(
+          locale: Locale('pt'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const PostDetailScreen(territoryId: 't1', postId: 'p1'),
+          home: PostDetailScreen(territoryId: 't1', postId: 'p1'),
         ),
       ),
     );

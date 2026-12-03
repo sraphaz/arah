@@ -15,11 +15,11 @@ void main() {
         overrides: [
           currentTerritoryNameProvider.overrideWithValue('Camburi'),
         ],
-        child: MaterialApp(
-          locale: const Locale('pt'),
+        child: const MaterialApp(
+          locale: Locale('pt'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const SettingsScreen(),
+          home: SettingsScreen(),
         ),
       ),
     );

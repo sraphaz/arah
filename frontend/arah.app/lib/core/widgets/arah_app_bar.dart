@@ -46,7 +46,7 @@ class ArahAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final titleStyle = ArahType.displayLg.copyWith(color: colors.onSurface);
+    final titleStyle = context.type.displayLg.copyWith(color: colors.onSurface);
 
     return SafeArea(
       bottom: false,

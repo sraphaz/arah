@@ -56,14 +56,14 @@ class ArahEmptyState extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: ArahType.displayMd.copyWith(color: colors.onSurface),
+              style: context.type.displayMd.copyWith(color: colors.onSurface),
             ),
             if (description != null) ...[
               const SizedBox(height: ArahSpace.sm),
               Text(
                 description!,
                 textAlign: TextAlign.center,
-                style: ArahType.bodySm.copyWith(color: colors.onSurfaceVariant),
+                style: context.type.bodySm.copyWith(color: colors.onSurfaceVariant),
               ),
             ],
             if (actionLabel != null && onAction != null) ...[

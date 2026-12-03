@@ -14,7 +14,7 @@ class ArahEyebrow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
         text.toUpperCase(),
-        style: color == null ? ArahType.eyebrow : ArahType.eyebrow.copyWith(color: color),
+        style: color == null ? context.type.eyebrow : context.type.eyebrow.copyWith(color: color),
       );
 }
 
@@ -53,7 +53,7 @@ class ArahSectionHeader extends StatelessWidget {
                   header: true,
                   child: Text(
                     title,
-                    style: ArahType.displayMd.copyWith(color: colors.onSurface),
+                    style: context.type.displayMd.copyWith(color: colors.onSurface),
                   ),
                 ),
               ],
@@ -89,13 +89,13 @@ class ArahField extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (label != null) ...[
-            Text(label!, style: ArahType.label),
+            Text(label!, style: context.type.label),
             const SizedBox(height: 9),
           ],
           child,
           if (hint != null) ...[
             const SizedBox(height: 7),
-            Text(hint!, style: ArahType.caption),
+            Text(hint!, style: context.type.caption),
           ],
         ],
       ),
@@ -119,7 +119,8 @@ class ArahContextLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final base = ArahType.body.copyWith(color: ArahColors.fg2);
+    final base =
+        context.type.body.copyWith(color: context.appColors.onSurfaceVariant);
     return Text.rich(
       TextSpan(
         style: base,
@@ -128,7 +129,9 @@ class ArahContextLine extends StatelessWidget {
           if (highlight != null)
             TextSpan(
               text: highlight,
-              style: base.withWeight(FontWeight.w600).copyWith(color: ArahColors.canopy),
+              style: base
+                  .withWeight(FontWeight.w600)
+                  .copyWith(color: context.appColors.primary),
             ),
           if (suffix != null) TextSpan(text: suffix),
         ],
@@ -155,9 +158,10 @@ class ArahMetaRow extends StatelessWidget {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                ArahMaterialSymbol(symbol, size: 14, color: ArahColors.fg3),
+                ArahMaterialSymbol(symbol,
+                    size: 14, color: context.appColors.onSurfaceSubtle),
                 const SizedBox(width: 4),
-                Flexible(child: Text(text, style: ArahType.meta)),
+                Flexible(child: Text(text, style: context.type.meta)),
               ],
             ),
       ],
@@ -185,11 +189,12 @@ class ArahDateBadge extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(day, style: ArahType.numeral),
+          Text(day, style: context.type.numeral),
           const SizedBox(height: 3),
           Text(
             month.toUpperCase(),
-            style: ArahType.tag.copyWith(color: ArahColors.canopy, letterSpacing: 1),
+            style: context.type.tag
+                .copyWith(color: context.appColors.primary, letterSpacing: 1),
           ),
         ],
       ),

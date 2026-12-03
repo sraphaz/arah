@@ -23,7 +23,7 @@ class ArahChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = active ? tone.color : ArahColors.fg2;
+    final fg = active ? tone.color : context.appColors.onSurfaceVariant;
     final pill = DecoratedBox(
       decoration: BoxDecoration(
         color: active ? tone.dim : Colors.transparent,
@@ -43,7 +43,7 @@ class ArahChip extends StatelessWidget {
                   size: 15, color: fg, fill: active ? 1 : 0),
               const SizedBox(width: 6),
             ],
-            Text(label, style: ArahType.chip.copyWith(color: fg)),
+            Text(label, style: context.type.chip.copyWith(color: fg)),
           ],
         ),
       ),

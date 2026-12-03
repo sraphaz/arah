@@ -98,132 +98,87 @@ abstract final class ArahFonts {
   static const String sans = 'Geist';
 }
 
-/// Escala de tipo do app. Cada estilo já traz família, peso, tamanho,
-/// tracking e altura de linha como no CSS; use `.copyWith(color: ...)`
-/// só para trocar a cor.
-abstract final class ArahType {
+/// Papel de cor de cada estilo de texto. A cor final depende do tema:
+/// [ArahTypeSet.dark] usa a paleta do UI kit; o tema claro troca os papéis
+/// pelas cores claras (ver `context.type` em app_design_tokens.dart).
+enum ArahTextRole { canopy, fg, fg2, fg3 }
+
+/// Escala de tipo do app: família, peso, tamanho, tracking e altura de linha
+/// como no CSS, com a cor resolvida por papel ([ArahTextRole]).
+class ArahTypeSet {
+  ArahTypeSet(Color Function(ArahTextRole role) color)
+      : displayXl = handoffText(family: 'Sora', size: 28, weight: FontWeight.w700, color: color(ArahTextRole.fg), letterSpacing: -0.6),
+        displayLg = handoffText(family: 'Sora', size: 21, weight: FontWeight.w600, color: color(ArahTextRole.fg), letterSpacing: -0.4),
+        displayMd = handoffText(family: 'Sora', size: 17, weight: FontWeight.w600, color: color(ArahTextRole.fg), letterSpacing: -0.3),
+        displaySm = handoffText(family: 'Sora', size: 14.5, weight: FontWeight.w600, color: color(ArahTextRole.fg), letterSpacing: -0.2, height: 1.3),
+        title = handoffText(family: 'Sora', size: 15.5, weight: FontWeight.w600, color: color(ArahTextRole.fg), letterSpacing: -0.2, height: 1.3),
+        bodyLg = handoffText(family: 'Geist', size: 15, weight: FontWeight.w400, color: color(ArahTextRole.fg), height: 1.5),
+        body = handoffText(family: 'Geist', size: 14, weight: FontWeight.w400, color: color(ArahTextRole.fg), height: 1.5),
+        bodySm = handoffText(family: 'Geist', size: 13, weight: FontWeight.w400, color: color(ArahTextRole.fg2), height: 1.45),
+        caption = handoffText(family: 'Geist', size: 11.5, weight: FontWeight.w400, color: color(ArahTextRole.fg3)),
+        meta = handoffText(family: 'Geist', size: 12.5, weight: FontWeight.w400, color: color(ArahTextRole.fg3)),
+        tag = handoffText(family: 'Geist', size: 10.5, weight: FontWeight.w600, color: color(ArahTextRole.fg3), letterSpacing: 0.8),
+        label = handoffText(family: 'Geist', size: 12.5, weight: FontWeight.w600, color: color(ArahTextRole.fg2), letterSpacing: 0.1),
+        button = handoffText(family: 'Geist', size: 15, weight: FontWeight.w600, color: color(ArahTextRole.fg), letterSpacing: -0.1),
+        chip = handoffText(family: 'Geist', size: 13, weight: FontWeight.w500, color: color(ArahTextRole.fg), letterSpacing: -0.1),
+        eyebrow = handoffText(family: 'Geist', size: 11, weight: FontWeight.w600, color: color(ArahTextRole.canopy), letterSpacing: 1.4),
+        numeral = handoffText(family: 'Sora', size: 21, weight: FontWeight.w700, color: color(ArahTextRole.canopy), height: 1);
+
   /// título de jornada / hero
-  static final TextStyle displayXl = handoffText(
-    family: 'Sora',
-    size: 28,
-    weight: FontWeight.w700,
-    color: ArahColors.fg,
-    letterSpacing: -0.6,
-  );
+  final TextStyle displayXl;
   /// cabeçalho de tela
-  static final TextStyle displayLg = handoffText(
-    family: 'Sora',
-    size: 21,
-    weight: FontWeight.w600,
-    color: ArahColors.fg,
-    letterSpacing: -0.4,
-  );
+  final TextStyle displayLg;
   /// título de card destacado
-  static final TextStyle displayMd = handoffText(
-    family: 'Sora',
-    size: 17,
-    weight: FontWeight.w600,
-    color: ArahColors.fg,
-    letterSpacing: -0.3,
-  );
+  final TextStyle displayMd;
   /// título de linha de lista
-  static final TextStyle displaySm = handoffText(
-    family: 'Sora',
-    size: 14.5,
-    weight: FontWeight.w600,
-    color: ArahColors.fg,
-    letterSpacing: -0.2,
-    height: 1.3,
-  );
+  final TextStyle displaySm;
   /// título de card de conteúdo (evento, produto)
-  static final TextStyle title = handoffText(
-    family: 'Sora',
-    size: 15.5,
-    weight: FontWeight.w600,
-    color: ArahColors.fg,
-    letterSpacing: -0.2,
-    height: 1.3,
-  );
+  final TextStyle title;
   /// campos e texto corrido
-  static final TextStyle bodyLg = handoffText(
-    family: 'Geist',
-    size: 15,
-    weight: FontWeight.w400,
-    color: ArahColors.fg,
-    height: 1.5,
-  );
-  static final TextStyle body = handoffText(
-    family: 'Geist',
-    size: 14,
-    weight: FontWeight.w400,
-    color: ArahColors.fg,
-    height: 1.5,
-  );
-  static final TextStyle bodySm = handoffText(
-    family: 'Geist',
-    size: 13,
-    weight: FontWeight.w400,
-    color: ArahColors.fg2,
-    height: 1.45,
-  );
+  final TextStyle bodyLg;
+  final TextStyle body;
+  final TextStyle bodySm;
   /// hora, metadado
-  static final TextStyle caption = handoffText(
-    family: 'Geist',
-    size: 11.5,
-    weight: FontWeight.w400,
-    color: ArahColors.fg3,
-  );
+  final TextStyle caption;
   /// linha de metadados com ícone (hora, lugar)
-  static final TextStyle meta = handoffText(
-    family: 'Geist',
-    size: 12.5,
-    weight: FontWeight.w400,
-    color: ArahColors.fg3,
-  );
+  final TextStyle meta;
   /// categoria em maiúsculas sobre o título
-  static final TextStyle tag = handoffText(
-    family: 'Geist',
-    size: 10.5,
-    weight: FontWeight.w600,
-    color: ArahColors.fg3,
-    letterSpacing: 0.8,
-  );
+  final TextStyle tag;
   /// rótulo de campo
-  static final TextStyle label = handoffText(
-    family: 'Geist',
-    size: 12.5,
-    weight: FontWeight.w600,
-    color: ArahColors.fg2,
-    letterSpacing: 0.1,
-  );
-  static final TextStyle button = handoffText(
-    family: 'Geist',
-    size: 15,
-    weight: FontWeight.w600,
-    color: ArahColors.fg,
-    letterSpacing: -0.1,
-  );
-  static final TextStyle chip = handoffText(
-    family: 'Geist',
-    size: 13,
-    weight: FontWeight.w500,
-    color: ArahColors.fg,
-    letterSpacing: -0.1,
-  );
+  final TextStyle label;
+  final TextStyle button;
+  final TextStyle chip;
   /// maiúsculas
-  static final TextStyle eyebrow = handoffText(
-    family: 'Geist',
-    size: 11,
-    weight: FontWeight.w600,
-    color: ArahColors.canopy,
-    letterSpacing: 1.4,
-  );
+  final TextStyle eyebrow;
   /// número em destaque (dia, contagem)
-  static final TextStyle numeral = handoffText(
-    family: 'Sora',
-    size: 21,
-    weight: FontWeight.w700,
-    color: ArahColors.canopy,
-    height: 1,
-  );
+  final TextStyle numeral;
+
+  /// Paleta escura do UI kit (padrão do app).
+  static final ArahTypeSet dark = ArahTypeSet((role) => switch (role) {
+        ArahTextRole.canopy => ArahColors.canopy,
+        ArahTextRole.fg => ArahColors.fg,
+        ArahTextRole.fg2 => ArahColors.fg2,
+        ArahTextRole.fg3 => ArahColors.fg3,
+      });
+}
+
+/// Atalho para os estilos na paleta escura. Em widgets, prefira
+/// `context.type`, que segue o tema claro/escuro.
+abstract final class ArahType {
+  static TextStyle get displayXl => ArahTypeSet.dark.displayXl;
+  static TextStyle get displayLg => ArahTypeSet.dark.displayLg;
+  static TextStyle get displayMd => ArahTypeSet.dark.displayMd;
+  static TextStyle get displaySm => ArahTypeSet.dark.displaySm;
+  static TextStyle get title => ArahTypeSet.dark.title;
+  static TextStyle get bodyLg => ArahTypeSet.dark.bodyLg;
+  static TextStyle get body => ArahTypeSet.dark.body;
+  static TextStyle get bodySm => ArahTypeSet.dark.bodySm;
+  static TextStyle get caption => ArahTypeSet.dark.caption;
+  static TextStyle get meta => ArahTypeSet.dark.meta;
+  static TextStyle get tag => ArahTypeSet.dark.tag;
+  static TextStyle get label => ArahTypeSet.dark.label;
+  static TextStyle get button => ArahTypeSet.dark.button;
+  static TextStyle get chip => ArahTypeSet.dark.chip;
+  static TextStyle get eyebrow => ArahTypeSet.dark.eyebrow;
+  static TextStyle get numeral => ArahTypeSet.dark.numeral;
 }

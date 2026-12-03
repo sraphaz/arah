@@ -41,15 +41,15 @@ class _DesignSystemGalleryScreenState extends State<DesignSystemGalleryScreen> {
   @override
   Widget build(BuildContext context) {
     final type = <(String, TextStyle)>[
-      ('displayXl', ArahType.displayXl),
-      ('displayLg', ArahType.displayLg),
-      ('displayMd', ArahType.displayMd),
-      ('displaySm', ArahType.displaySm),
-      ('bodyLg', ArahType.bodyLg),
-      ('body', ArahType.body),
-      ('bodySm', ArahType.bodySm),
-      ('label', ArahType.label),
-      ('caption', ArahType.caption),
+      ('displayXl', context.type.displayXl),
+      ('displayLg', context.type.displayLg),
+      ('displayMd', context.type.displayMd),
+      ('displaySm', context.type.displaySm),
+      ('bodyLg', context.type.bodyLg),
+      ('body', context.type.body),
+      ('bodySm', context.type.bodySm),
+      ('label', context.type.label),
+      ('caption', context.type.caption),
     ];
 
     return ArahPage(
@@ -83,7 +83,7 @@ class _DesignSystemGalleryScreenState extends State<DesignSystemGalleryScreen> {
                         ),
                       ),
                       const SizedBox(height: ArahSpace.xs),
-                      Text(name, style: ArahType.caption),
+                      Text(name, style: context.type.caption),
                     ],
                   ),
                 ),
@@ -138,7 +138,7 @@ class _DesignSystemGalleryScreenState extends State<DesignSystemGalleryScreen> {
               padding: const EdgeInsets.only(bottom: ArahSpace.sm),
               child: ArahCard(
                 tone: tone,
-                child: Text('ArahCard · ${tone.name}', style: ArahType.body),
+                child: Text('ArahCard · ${tone.name}', style: context.type.body),
               ),
             ),
           const SizedBox(height: ArahSpace.lg),

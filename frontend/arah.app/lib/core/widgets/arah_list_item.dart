@@ -73,7 +73,7 @@ class ArahListItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final titleStyle = ArahType.displaySm
+    final titleStyle = context.type.displaySm
         .withWeight(unread || tone != ArahCardTone.outline
             ? FontWeight.w600
             : FontWeight.w500)
@@ -96,11 +96,11 @@ class ArahListItem extends StatelessWidget {
                   Text(title, style: titleStyle),
                   if (subtitle != null && subtitle!.isNotEmpty) ...[
                     const SizedBox(height: 3),
-                    Text(subtitle!, style: ArahType.bodySm),
+                    Text(subtitle!, style: context.type.bodySm),
                   ],
                   if (meta != null && meta!.isNotEmpty) ...[
                     const SizedBox(height: 6),
-                    Text(meta!, style: ArahType.caption),
+                    Text(meta!, style: context.type.caption),
                   ],
                 ],
               ),
@@ -132,5 +132,6 @@ class ArahChevron extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      const ArahMaterialSymbol('chevron_right', size: 20, color: ArahColors.fg3);
+      ArahMaterialSymbol('chevron_right',
+          size: 20, color: context.appColors.onSurfaceSubtle);
 }

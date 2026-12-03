@@ -153,13 +153,13 @@ class _EventCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(item.title, style: ArahType.title),
+                Text(item.title, style: context.type.title),
                 if (item.description != null &&
                     item.description!.isNotEmpty) ...[
                   const SizedBox(height: 5),
                   Text(
                     item.description!,
-                    style: ArahType.bodySm,
+                    style: context.type.bodySm,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -187,7 +187,7 @@ class _EventCard extends StatelessWidget {
                       ),
                     const Spacer(),
                     if (going != null)
-                      Text(l10n.eventGoing('$going'), style: ArahType.caption),
+                      Text(l10n.eventGoing('$going'), style: context.type.caption),
                   ],
                 ),
               ],

@@ -2,10 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/config/constants.dart';
 import '../../../../core/design_system.dart';
 import '../../../../core/network/api_exception.dart';
-import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/arah_brand_header.dart';
 import '../../../../core/widgets/profile_skeleton.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -13,10 +11,11 @@ import '../../../auth/presentation/providers/auth_state_provider.dart';
 import '../../../membership/presentation/providers/membership_provider.dart';
 import '../../data/models/me_profile.dart';
 import '../providers/me_profile_provider.dart';
+import '../widgets/edit_profile_sheet.dart';
 import '../widgets/interests_sheet.dart';
 import '../widgets/profile_stats_row.dart';
 
-/// Perfil: dados do usuário via BFF me/profile; edição (nome, bio) em bottom sheet.
+/// Perfil: dados do usuário via BFF me/profile; edição (foto, nome, bio) em bottom sheet.
 /// Usada apenas como conteúdo de aba do MainShell (sem Scaffold próprio).
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -58,7 +57,7 @@ class ProfileScreen extends ConsumerWidget {
       skipError: true,
       data: (profile) => _ProfileBody(
         profile: profile,
-        onEditTap: () => _showEditProfileSheet(context, ref, profile),
+        onEditTap: () => showEditProfileSheet(context, profile),
         onSettings: () => context.push('/settings'),
         onInterests: () => _showInterestsSheet(context),
         onLogout: () async {
@@ -94,98 +93,6 @@ class ProfileScreen extends ConsumerWidget {
       isScrollControlled: true,
       useSafeArea: true,
       builder: (_) => const InterestsSheet(),
-    );
-  }
-
-  void _showEditProfileSheet(BuildContext context, WidgetRef ref, MeProfile profile) {
-    final displayNameController = TextEditingController(text: profile.displayName);
-    final bioController = TextEditingController(text: profile.bio ?? '');
-
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppConstants.radiusLg)),
-      ),
-      builder: (ctx) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(ctx).viewInsets.bottom,
-          left: AppConstants.spacingLg,
-          right: AppConstants.spacingLg,
-          top: AppConstants.spacingMd,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: Container(
-                width: AppConstants.avatarSizeSm,
-                height: AppConstants.spacingXs,
-                margin: const EdgeInsets.only(bottom: AppConstants.spacingMd),
-                decoration: BoxDecoration(
-                  color: Theme.of(ctx).colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            Text(
-              AppLocalizations.of(ctx)!.editProfile,
-              style: Theme.of(ctx).textTheme.titleLarge,
-            ),
-            const SizedBox(height: AppConstants.spacingMd),
-            TextField(
-              controller: displayNameController,
-              decoration: InputDecoration(
-                labelText: AppLocalizations.of(ctx)!.name,
-              ),
-              textCapitalization: TextCapitalization.words,
-            ),
-            const SizedBox(height: AppConstants.spacingMd),
-            TextField(
-              controller: bioController,
-              decoration: InputDecoration(
-                labelText: AppLocalizations.of(ctx)!.bioOptional,
-                alignLabelWithHint: true,
-              ),
-              maxLines: 3,
-            ),
-            const SizedBox(height: AppConstants.spacingLg),
-            FilledButton(
-              onPressed: () async {
-                final repo = ref.read(meProfileRepositoryProvider);
-                final name = displayNameController.text.trim();
-                if (name.isEmpty) {
-                  if (ctx.mounted) showErrorSnackBar(ctx, AppLocalizations.of(ctx)!.nameRequired);
-                  return;
-                }
-                try {
-                  await repo.updateDisplayName(name);
-                  await repo.updateBio(
-                    bioController.text.trim().isEmpty ? null : bioController.text.trim(),
-                  );
-                  if (ctx.mounted) {
-                    ref.invalidate(meProfileProvider);
-                    Navigator.of(ctx).pop();
-                    showSuccessSnackBar(ctx, AppLocalizations.of(ctx)!.profileUpdated);
-                  }
-                } catch (e) {
-                  if (ctx.mounted) {
-                    showErrorSnackBar(
-                      ctx,
-                      e is ApiException
-                          ? e.userMessage
-                          : AppLocalizations.of(ctx)!.errorLoad,
-                    );
-                  }
-                }
-              },
-              child: Text(AppLocalizations.of(ctx)!.save),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

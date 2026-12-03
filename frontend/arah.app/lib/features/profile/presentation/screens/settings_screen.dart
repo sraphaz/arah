@@ -3,13 +3,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/design_system.dart';
+import '../../../../core/providers/app_locale_provider.dart';
 import '../../../../core/providers/current_territory_name_provider.dart';
+import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/providers/theme_mode_provider.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_state_provider.dart';
 import '../../../legal/presentation/widgets/account_data_actions.dart';
 import '../../../safety/presentation/providers/safety_providers.dart';
 import '../../../territories/presentation/widgets/territory_indicator_bar.dart';
+import '../providers/me_profile_provider.dart';
+import '../widgets/edit_profile_sheet.dart';
 import '../widgets/interests_sheet.dart';
 import '../widgets/preferences_sheet.dart';
 
@@ -24,6 +28,7 @@ class SettingsScreen extends ConsumerWidget {
     final themeMode = ref.watch(themeModeProvider);
     final territoryName = ref.watch(currentTerritoryNameProvider);
     final blockedCount = ref.watch(blockedUsersProvider).length;
+    final locale = ref.watch(appLocaleProvider);
     final themeLabel = switch (themeMode) {
       ThemeMode.light => l10n.themeLight,
       ThemeMode.system => l10n.themeSystem,
@@ -39,6 +44,11 @@ class SettingsScreen extends ConsumerWidget {
           ArahSettingsGroup(
             title: l10n.settingsAccount,
             children: [
+              ArahSettingsRow(
+                symbol: 'account_circle',
+                label: l10n.editProfile,
+                onTap: () => _editProfile(context, ref),
+              ),
               ArahSettingsRow(
                 symbol: 'landscape',
                 label: l10n.myTerritory,
@@ -84,6 +94,13 @@ class SettingsScreen extends ConsumerWidget {
                 detail: themeLabel,
                 tone: ArahTone.event,
                 onTap: () => _pickTheme(context, ref, themeMode),
+              ),
+              ArahSettingsRow(
+                symbol: 'language',
+                label: l10n.language,
+                detail: languageName(locale),
+                tone: ArahTone.event,
+                onTap: () => _pickLanguage(context, ref, locale),
               ),
             ],
           ),
@@ -142,6 +159,52 @@ class SettingsScreen extends ConsumerWidget {
             },
           ),
         ],
+      ),
+    );
+  }
+
+  /// Nome do idioma nele mesmo ("Português", "English").
+  static String languageName(Locale locale) => switch (locale.languageCode) {
+        'en' => 'English',
+        _ => 'Português',
+      };
+
+  Future<void> _editProfile(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      final profile = await ref.read(meProfileProvider.future);
+      if (context.mounted) await showEditProfileSheet(context, profile);
+    } catch (_) {
+      if (context.mounted) showErrorSnackBar(context, l10n.errorLoad);
+    }
+  }
+
+  void _pickLanguage(BuildContext context, WidgetRef ref, Locale current) {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+              ArahSpace.page, ArahSpace.lg, ArahSpace.page, ArahSpace.lg),
+          child: ArahSegmented<String>(
+            value: current.languageCode,
+            onChanged: (code) {
+              ref
+                  .read(appLocaleProvider.notifier)
+                  .setLocale(Locale(code));
+              Navigator.of(ctx).pop();
+            },
+            options: [
+              for (final locale in appLocales)
+                (
+                  locale.languageCode,
+                  languageName(locale),
+                  'language',
+                  ArahTone.canopy,
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }

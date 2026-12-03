@@ -219,7 +219,8 @@ public sealed class PolicySecurityControllerTests
     public async Task PendingTerms_ListsUniversalTermsUntilAccepted()
     {
         using var factory = new ApiFactory();
-        var dataStore = factory.GetDataStore();
+        // Termos vivem no store compartilhado (InMemoryTermsOfServiceRepository).
+        var sharedStore = factory.GetSharedStore();
         using var client = factory.CreateClient();
 
         // Termos gerais: sem papéis/capacidades/permissões, valem para todo mundo.
@@ -235,7 +236,7 @@ public sealed class PolicySecurityControllerTests
             null,
             null,
             DateTime.UtcNow);
-        dataStore.TermsOfServices.Add(terms);
+        sharedStore.TermsOfServices.Add(terms);
 
         var token = await LoginForTokenAsync(client, "google", "pending-terms-user");
         AuthTestHelper.SetupAuthenticatedClient(client, token, "pending-terms-session");

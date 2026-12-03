@@ -2008,4 +2008,181 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noPlans => 'No plans available right now.';
+
+  @override
+  String get settingsPrivacySafety => 'Privacy and safety';
+
+  @override
+  String get settingsAbout => 'About and terms';
+
+  @override
+  String get termsOfUse => 'Terms of use';
+
+  @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
+  String policyVersionLabel(String version, String date) {
+    return 'Version ${version} · effective ${date}';
+  }
+
+  @override
+  String get policyUnavailable => 'No document in effect has been published yet.';
+
+  @override
+  String get policyLoadError => 'Could not load the document.';
+
+
+  @override
+  String get policyGateTitle => 'Before you continue';
+
+  @override
+  String get policyGateIntro => 'We updated the documents below. To keep using Arah, please read and accept them.';
+
+  @override
+  String get policyGateRead => 'Read';
+
+  @override
+  String get policyGateAccept => 'I have read and accept';
+
+  @override
+  String get policyGateAcceptError => 'Could not record your acceptance. Please try again.';
+
+  @override
+  String get exportMyData => 'Export my data';
+
+  @override
+  String get exportMyDataHint => 'A copy of everything Arah keeps about you (LGPD).';
+
+  @override
+  String get exportReadyTitle => 'Your data is ready';
+
+  @override
+  String exportReadyBody(String size, String sections) {
+    return '${size} of JSON, including: ${sections}.';
+  }
+
+  @override
+  String get exportCopy => 'Copy JSON';
+
+  @override
+  String get exportCopied => 'Data copied to the clipboard.';
+
+  @override
+  String get exportError => 'Could not export your data right now.';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountBody => 'Your personal data will be anonymized and you will leave every territory. This cannot be undone.';
+
+  @override
+  String get deleteAccountConfirmHint => 'Type DELETE to confirm';
+
+  @override
+  String get deleteAccountConfirmWord => 'DELETE';
+
+  @override
+  String get deleteAccountDone => 'Account deleted. Goodbye.';
+
+  @override
+  String get deleteAccountError => 'Could not delete the account right now.';
+
+  @override
+  String get blockedAccounts => 'Blocked accounts';
+
+  @override
+  String get blockedAccountsEmpty => 'You have not blocked anyone.';
+
+  @override
+  String get unblock => 'Unblock';
+
+  @override
+  String unblockedUser(String name) {
+    return '${name} was unblocked.';
+  }
+
+  @override
+  String get reportPost => 'Report post';
+
+  @override
+  String reportUser(String name) {
+    return 'Report ${name}';
+  }
+
+  @override
+  String blockUser(String name) {
+    return 'Block ${name}';
+  }
+
+  @override
+  String blockUserTitle(String name) {
+    return 'Block ${name}?';
+  }
+
+  @override
+  String get blockUserBody => 'You will stop seeing this person\'s posts and messages, and they won\'t be notified. You can unblock them in Settings.';
+
+  @override
+  String get block => 'Block';
+
+  @override
+  String blockedUser(String name) {
+    return '${name} was blocked.';
+  }
+
+  @override
+  String get blockError => 'Could not block right now.';
+
+  @override
+  String get reportTitle => 'Why are you reporting this?';
+
+  @override
+  String get reportSubtitle => 'Reports are anonymous and go to the territory\'s curators.';
+
+  @override
+  String get reportReasonSpam => 'Spam or scam';
+
+  @override
+  String get reportReasonHarassment => 'Harassment or bullying';
+
+  @override
+  String get reportReasonHate => 'Hate speech';
+
+  @override
+  String get reportReasonMisinformation => 'False information';
+
+  @override
+  String get reportReasonInappropriate => 'Inappropriate content';
+
+  @override
+  String get reportReasonOther => 'Something else';
+
+  @override
+  String get reportDetailsHint => 'Tell us more (optional)';
+
+  @override
+  String get reportSubmit => 'Submit report';
+
+  @override
+  String get reportSent => 'Report sent. Thanks for looking after the territory.';
+
+  @override
+  String get reportAlreadySent => 'You had already reported this; we are on it.';
+
+  @override
+  String get reportError => 'Could not send the report.';
+
+  @override
+  String get someone => 'this person';
+
+  @override
+  String get moreActions => 'More actions';
+
+  @override
+  String get unblockError => 'Could not unblock right now.';
 }

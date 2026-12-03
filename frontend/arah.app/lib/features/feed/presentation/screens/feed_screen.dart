@@ -14,6 +14,8 @@ import '../../../../core/providers/territory_provider.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../territories/presentation/widgets/territory_selector.dart';
 import '../providers/feed_provider.dart';
+import '../../../safety/presentation/providers/safety_providers.dart';
+import '../../../safety/presentation/widgets/safety_sheets.dart';
 import '../widgets/feed_item_card.dart';
 import '../widgets/feed_item_view.dart';
 import '../widgets/visitor_banner.dart';
@@ -265,34 +267,29 @@ class _FeedListState extends ConsumerState<_FeedList> {
         .deletePost(postId);
   }
 
-  void _showPostMenu({required String postId, required bool canDelete}) {
-    final l10n = AppLocalizations.of(context)!;
-    showModalBottomSheet<void>(
-      context: context,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (canDelete)
-              ListTile(
-                leading: Icon(Icons.delete_outline,
-                    color: Theme.of(ctx).colorScheme.error),
-                title: Text(l10n.deletePost),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _confirmDelete(postId);
-                },
-              ),
-          ],
-        ),
-      ),
+  void _showPostMenu(FeedItemView view) {
+    showContentActionsSheet(
+      context,
+      ref,
+      postId: view.postId,
+      authorId: view.authorId,
+      authorName: view.authorName,
+      onDelete: view.canDelete ? () => _confirmDelete(view.postId) : null,
     );
   }
 
   List<dynamic> _filteredItems() {
+    // Quem foi bloqueado some na hora (a API já filtra nas próximas cargas).
+    final blocked = ref.watch(blockedUserIdsProvider);
+    final visible = blocked.isEmpty
+        ? widget.items
+        : widget.items
+            .where((raw) => !blocked.contains(
+                FeedItemView(raw as Map<String, dynamic>?).authorId))
+            .toList();
     final filterType = widget.filterType;
-    if (filterType == null || filterType.isEmpty) return widget.items;
-    return widget.items.where((rawItem) {
+    if (filterType == null || filterType.isEmpty) return visible;
+    return visible.where((rawItem) {
       final item = rawItem as Map<String, dynamic>;
       final post = item['post'] as Map<String, dynamic>?;
       if (filterType == widget.neighborhoodFilterValue) {
@@ -422,8 +419,10 @@ class _FeedListState extends ConsumerState<_FeedList> {
           onTap: postId.isEmpty ? null : () => _openDetail(postId),
           // Comentários abrem no detalhe do post, como no UI kit.
           onCommentPressed: postId.isEmpty ? null : () => _openDetail(postId),
-          onMorePressed: canDelete
-              ? () => _showPostMenu(postId: postId, canDelete: canDelete)
+          onMorePressed: postId.isNotEmpty &&
+                  hasContentActions(ref,
+                      authorId: view.authorId, canDelete: canDelete)
+              ? () => _showPostMenu(view)
               : null,
         ),
       ),

@@ -72,6 +72,21 @@ public static class BffJourneyRegistry
     /// <summary>Jornada admin (seed, config, cache-metrics, etc.).</summary>
     public const string Admin = "admin";
 
+    /// <summary>Jornada de termos de uso (ativos, exigidos, aceitar, revogar).</summary>
+    public const string Terms = "terms";
+
+    /// <summary>Jornada de política de privacidade (ativas, exigidas, aceitar, revogar).</summary>
+    public const string Privacy = "privacy";
+
+    /// <summary>Jornada de denúncias (denunciar post ou usuário).</summary>
+    public const string Reports = "reports";
+
+    /// <summary>Jornada de bloqueios (bloquear/desbloquear usuário).</summary>
+    public const string Blocks = "blocks";
+
+    /// <summary>Jornadas sem GET cacheável (só mutações, ou dados sensíveis/por sessão).</summary>
+    public static IReadOnlyList<string> NonCacheableJourneys { get; } = new[] { Auth, Reports, Blocks };
+
     /// <summary>Mapeamento jornada → path base na API (sem barra inicial). Jornadas v2: api/v2/journeys/&lt;nome&gt;; v1: api/v1/...</summary>
     public static readonly IReadOnlyDictionary<string, string> JourneyToApiPathBase =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -96,7 +111,11 @@ public static class BffJourneyRegistry
             [Governance] = "api/v1/territories",
             [Chat] = "api/v1/chat",
             [Alerts] = "api/v1/alerts",
-            [Admin] = "api/v1/admin"
+            [Admin] = "api/v1/admin",
+            [Terms] = "api/v1/terms",
+            [Privacy] = "api/v1/privacy",
+            [Reports] = "api/v1/reports",
+            [Blocks] = "api/v1/blocks"
         };
 
     /// <summary>Retorna o path base na API para a jornada (ex: api/v1/auth). Se a jornada for desconhecida, usa api/v2/journeys/&lt;nome&gt;.</summary>
@@ -161,7 +180,9 @@ public static class BffJourneyRegistry
                 new("interests", "GET", "Interesses do usuário."),
                 new("interests", "PUT", "Atualiza interesses."),
                 new("devices", "GET", "Dispositivos registrados."),
-                new("devices", "POST", "Registra dispositivo.")
+                new("devices", "POST", "Registra dispositivo."),
+                new("export", "GET", "Exporta todos os dados do usuário em JSON (LGPD). Nunca cacheado."),
+                new("", "DELETE", "Exclui a conta e anonimiza os dados (LGPD).")
             },
             [Connections] = new List<JourneyEndpoint>
             {
@@ -307,6 +328,34 @@ public static class BffJourneyRegistry
                 new("verifications", "GET", "Verificações pendentes (admin)."),
                 new("territories/pending", "GET", "Territórios aguardando validação (Pending)."),
                 new("territories/{territoryId}/review", "POST", "Aprova ou rejeita proposta de território.")
+            },
+            [Terms] = new List<JourneyEndpoint>
+            {
+                new("active", "GET", "Termos de uso ativos."),
+                new("required", "GET", "Termos que o usuário ainda precisa aceitar. Requer Authorization."),
+                new("{id}", "GET", "Termos por Id."),
+                new("{id}/accept", "POST", "Aceita os termos. Body opcional: termsId, ipAddress, userAgent."),
+                new("acceptances", "GET", "Aceites do usuário. Requer Authorization."),
+                new("{id}/accept", "DELETE", "Revoga o aceite.")
+            },
+            [Privacy] = new List<JourneyEndpoint>
+            {
+                new("active", "GET", "Políticas de privacidade ativas."),
+                new("required", "GET", "Políticas que o usuário ainda precisa aceitar. Requer Authorization."),
+                new("{id}", "GET", "Política por Id."),
+                new("{id}/accept", "POST", "Aceita a política. Body opcional: policyId, ipAddress, userAgent."),
+                new("acceptances", "GET", "Aceites do usuário. Requer Authorization."),
+                new("{id}/accept", "DELETE", "Revoga o aceite.")
+            },
+            [Reports] = new List<JourneyEndpoint>
+            {
+                new("posts/{postId}", "POST", "Denuncia um post. Body: reason, details."),
+                new("users/{userId}", "POST", "Denuncia um usuário. Body: reason, details.")
+            },
+            [Blocks] = new List<JourneyEndpoint>
+            {
+                new("users/{userId}", "POST", "Bloqueia um usuário."),
+                new("users/{userId}", "DELETE", "Desbloqueia um usuário.")
             }
         };
 
@@ -433,6 +482,16 @@ public static class BffJourneyRegistry
                 new("subscription-plans", "GET", "Planos (admin)."),
                 new("system-configs", "GET", "System configs."),
                 new("cache-metrics", "GET", "Cache metrics.")
+            },
+            [Terms] = new List<JourneyEndpoint>
+            {
+                new("active", "GET", "Termos ativos."),
+                new("{id}", "GET", "Termos por Id.")
+            },
+            [Privacy] = new List<JourneyEndpoint>
+            {
+                new("active", "GET", "Políticas ativas."),
+                new("{id}", "GET", "Política por Id.")
             }
         };
 
@@ -459,7 +518,11 @@ public static class BffJourneyRegistry
         Governance,
         Chat,
         Alerts,
-        Admin
+        Admin,
+        Terms,
+        Privacy,
+        Reports,
+        Blocks
     };
 
     /// <summary>Retorna pathAndQuery esperado para a API (ex: onboarding/suggested-territories).</summary>

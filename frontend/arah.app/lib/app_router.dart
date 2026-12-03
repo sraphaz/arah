@@ -32,6 +32,10 @@ import 'features/assets/presentation/screens/assets_screen.dart';
 import 'features/subscriptions/presentation/screens/subscriptions_screen.dart';
 import 'features/notifications/presentation/screens/notifications_screen.dart';
 import 'features/onboarding/presentation/screens/onboarding_screen.dart';
+import 'features/legal/data/models/policy_document.dart';
+import 'features/legal/presentation/screens/policy_screen.dart';
+import 'features/legal/presentation/widgets/policy_gate.dart';
+import 'features/safety/presentation/screens/blocked_users_screen.dart';
 
 GoRoute _fadeRoute({
   required String path,
@@ -101,11 +105,11 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/onboarding',
-        builder: (_, __) => const OnboardingScreen(),
+        builder: (_, __) => const PolicyGate(child: OnboardingScreen()),
       ),
       GoRoute(
         path: '/home',
-        builder: (_, __) => const MainShellScreen(),
+        builder: (_, __) => const PolicyGate(child: MainShellScreen()),
       ),
       _fadeRoute(
         path: '/map',
@@ -198,6 +202,18 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       _fadeRoute(
         path: '/settings',
         builder: (_, __) => const SettingsScreen(),
+      ),
+      _fadeRoute(
+        path: '/settings/blocked',
+        builder: (_, __) => const BlockedUsersScreen(),
+      ),
+      _fadeRoute(
+        path: '/legal/terms',
+        builder: (_, __) => const PolicyScreen(kind: PolicyKind.terms),
+      ),
+      _fadeRoute(
+        path: '/legal/privacy',
+        builder: (_, __) => const PolicyScreen(kind: PolicyKind.privacy),
       ),
       _fadeRoute(
         path: '/assets',

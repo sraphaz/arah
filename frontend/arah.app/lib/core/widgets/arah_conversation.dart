@@ -151,6 +151,8 @@ class ArahCommentRow extends StatelessWidget {
     this.time,
     this.avatarUrl,
     this.avatarColor = ArahColors.canopyDeep,
+    this.onMore,
+    this.moreTooltip,
   });
 
   final String name;
@@ -158,6 +160,10 @@ class ArahCommentRow extends StatelessWidget {
   final String? time;
   final String? avatarUrl;
   final Color avatarColor;
+
+  /// Ações do comentário (denunciar, bloquear…): mostra "⋯" ao fim do nome.
+  final VoidCallback? onMore;
+  final String? moreTooltip;
 
   @override
   Widget build(BuildContext context) {
@@ -199,6 +205,14 @@ class ArahCommentRow extends StatelessWidget {
               ],
             ),
           ),
+          if (onMore != null)
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              iconSize: 18,
+              tooltip: moreTooltip,
+              onPressed: onMore,
+              icon: Icon(Icons.more_horiz, color: colors.onSurfaceSubtle),
+            ),
         ],
       ),
     );

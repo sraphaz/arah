@@ -49,6 +49,7 @@ class FeedItemView {
     return null;
   }
 
+  String? get authorId => _authorField(const ['id', 'userId']);
   String? get authorName => _authorField(const ['displayName', 'name']);
   String? get authorHandle => _authorField(const ['handle', 'username']);
   String? get authorRole => _authorField(const ['membership', 'role']);

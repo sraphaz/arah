@@ -7,6 +7,8 @@ import '../../../../core/providers/current_territory_name_provider.dart';
 import '../../../../core/providers/theme_mode_provider.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_state_provider.dart';
+import '../../../legal/presentation/widgets/account_data_actions.dart';
+import '../../../safety/presentation/providers/safety_providers.dart';
 import '../../../territories/presentation/widgets/territory_indicator_bar.dart';
 import '../widgets/interests_sheet.dart';
 import '../widgets/preferences_sheet.dart';
@@ -21,6 +23,7 @@ class SettingsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final themeMode = ref.watch(themeModeProvider);
     final territoryName = ref.watch(currentTerritoryNameProvider);
+    final blockedCount = ref.watch(blockedUsersProvider).length;
     final themeLabel = switch (themeMode) {
       ThemeMode.light => l10n.themeLight,
       ThemeMode.system => l10n.themeSystem,
@@ -81,6 +84,49 @@ class SettingsScreen extends ConsumerWidget {
                 detail: themeLabel,
                 tone: ArahTone.event,
                 onTap: () => _pickTheme(context, ref, themeMode),
+              ),
+            ],
+          ),
+          const SizedBox(height: 22),
+          ArahSettingsGroup(
+            title: l10n.settingsPrivacySafety,
+            children: [
+              ArahSettingsRow(
+                symbol: 'block',
+                label: l10n.blockedAccounts,
+                detail: blockedCount == 0 ? null : '$blockedCount',
+                tone: ArahTone.water,
+                onTap: () => context.push('/settings/blocked'),
+              ),
+              ArahSettingsRow(
+                symbol: 'ios_share',
+                label: l10n.exportMyData,
+                tone: ArahTone.water,
+                onTap: () => exportMyData(context, ref),
+              ),
+              ArahSettingsRow(
+                symbol: 'warning',
+                label: l10n.deleteAccount,
+                tone: ArahTone.danger,
+                onTap: () => deleteMyAccount(context, ref),
+              ),
+            ],
+          ),
+          const SizedBox(height: 22),
+          ArahSettingsGroup(
+            title: l10n.settingsAbout,
+            children: [
+              ArahSettingsRow(
+                symbol: 'article',
+                label: l10n.termsOfUse,
+                tone: ArahTone.neutral,
+                onTap: () => context.push('/legal/terms'),
+              ),
+              ArahSettingsRow(
+                symbol: 'shield',
+                label: l10n.privacyPolicy,
+                tone: ArahTone.neutral,
+                onTap: () => context.push('/legal/privacy'),
               ),
             ],
           ),

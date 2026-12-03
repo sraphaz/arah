@@ -66,8 +66,27 @@ public sealed class JourneyResponseCache : IJourneyResponseCache
         var normalized = pathAndQuery.TrimStart('/');
         if (normalized.StartsWith("auth/", StringComparison.OrdinalIgnoreCase) || normalized.Equals("auth", StringComparison.OrdinalIgnoreCase))
             return false;
+        var pathOnly = normalized.Split('?', 2)[0].TrimEnd('/');
+        foreach (var path in NeverCachedPaths)
+        {
+            if (string.Equals(pathOnly, path, StringComparison.OrdinalIgnoreCase))
+                return false;
+        }
         return true;
     }
+
+    /// <summary>
+    /// GETs que mudam logo após uma ação do próprio usuário (aceite de termos) ou que são
+    /// exportações completas de dados pessoais (LGPD): nunca servir do cache.
+    /// </summary>
+    private static readonly string[] NeverCachedPaths =
+    {
+        "terms/required",
+        "terms/acceptances",
+        "privacy/required",
+        "privacy/acceptances",
+        "me/export"
+    };
 
     public int GetTtlSeconds(string pathAndQuery)
     {

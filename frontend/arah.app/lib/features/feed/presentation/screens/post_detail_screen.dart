@@ -5,6 +5,8 @@ import '../../../../core/design_system.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../safety/presentation/providers/safety_providers.dart';
+import '../../../safety/presentation/widgets/safety_sheets.dart';
 import '../../domain/feed_interaction.dart';
 import '../providers/feed_provider.dart';
 import '../providers/post_comments_provider.dart';
@@ -72,18 +74,10 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
 
     if (feedItem != null) {
       _wasInFeed = true;
-      final canDelete = FeedItemView(feedItem).canDelete;
+      final view = FeedItemView(feedItem);
       return ArahPage(
         title: l10n.postDetailTitle,
-        actions: [
-          if (canDelete)
-            // Sem 'delete' no subconjunto de Material Symbols: ícone do Material.
-            IconButton(
-              icon: const Icon(Icons.delete_outline, color: ArahColors.danger),
-              tooltip: l10n.deletePost,
-              onPressed: _confirmDelete,
-            ),
-        ],
+        actions: _actions(view, canDelete: view.canDelete),
         body: _thread(feedItem, interactive: true),
       );
     }
@@ -98,8 +92,12 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
 
     // Não está no feed (deep-link): busca por id e mostra em leitura.
     final fetchAsync = ref.watch(postDetailFetchProvider(_key));
+    final fetched = fetchAsync.valueOrNull;
     return ArahPage(
       title: l10n.postDetailTitle,
+      actions: fetched == null
+          ? null
+          : _actions(FeedItemView(fetched), canDelete: false),
       body: fetchAsync.when(
         data: (item) => item == null
             ? ArahPageMessage(
@@ -118,9 +116,38 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
     );
   }
 
+  /// "⋯" do post: apagar (se puder), denunciar e bloquear o autor.
+  List<Widget> _actions(FeedItemView view, {required bool canDelete}) {
+    if (!hasContentActions(ref, authorId: view.authorId, canDelete: canDelete)) {
+      return const [];
+    }
+    return [
+      IconButton(
+        icon: const Icon(Icons.more_horiz),
+        tooltip: AppLocalizations.of(context)!.moreActions,
+        onPressed: () => showContentActionsSheet(
+          context,
+          ref,
+          postId: view.postId,
+          authorId: view.authorId,
+          authorName: view.authorName,
+          onDelete: canDelete ? _confirmDelete : null,
+          onBlocked: () {
+            if (mounted && Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            }
+          },
+        ),
+      ),
+    ];
+  }
+
   Widget _thread(Map<String, dynamic> item, {required bool interactive}) {
     final l10n = AppLocalizations.of(context)!;
     final comments = ref.watch(postCommentsProvider(_key));
+    final blocked = ref.watch(blockedUserIdsProvider);
+    final visibleComments =
+        comments.items.where((c) => !blocked.contains(c.authorId)).toList();
     final notifier = ref.read(postCommentsProvider(_key).notifier);
     final counts = FeedPostCounts.fromJson(item['counts'] as Map<String, dynamic>?);
     final total = counts.comments > comments.items.length
@@ -138,7 +165,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
       const SizedBox(height: 14),
     ];
 
-    if (comments.items.isEmpty) {
+    if (visibleComments.isEmpty) {
       if (comments.isLoading) {
         children.add(const Padding(
           padding: EdgeInsets.symmetric(vertical: ArahSpace.xl),
@@ -157,13 +184,22 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
         ));
       }
     } else {
-      for (final comment in comments.items) {
+      for (final comment in visibleComments) {
         children
           ..add(ArahCommentRow(
             name: comment.authorName,
             avatarUrl: comment.authorAvatarUrl,
             time: relativeTimeLabel(context, comment.createdAtUtc),
             body: comment.content,
+            moreTooltip: l10n.moreActions,
+            onMore: hasContentActions(ref, authorId: comment.authorId)
+                ? () => showContentActionsSheet(
+                      context,
+                      ref,
+                      authorId: comment.authorId,
+                      authorName: comment.authorName,
+                    )
+                : null,
           ))
           ..add(const SizedBox(height: 16));
       }

@@ -1,0 +1,40 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/providers/app_providers.dart';
+import '../../../auth/presentation/providers/auth_state_provider.dart';
+import '../../data/models/policy_document.dart';
+import '../../data/repositories/legal_repository.dart';
+
+final legalRepositoryProvider = Provider<LegalRepository>(
+  (ref) => LegalRepository(client: ref.watch(bffClientProvider)),
+);
+
+/// Documento vigente (termos ou privacidade) para leitura em Configurações.
+final activePolicyProvider =
+    FutureProvider.autoDispose.family<PolicyDocument?, PolicyKind>(
+  (ref, kind) => ref.watch(legalRepositoryProvider).getActive(kind),
+);
+
+/// Documentos que o usuário logado ainda precisa aceitar (termos + privacidade).
+///
+/// Falha de rede não prende ninguém fora do app: devolve lista vazia e a
+/// próxima abertura pergunta de novo. O aceite em si é registrado na API.
+final pendingPoliciesProvider =
+    FutureProvider.autoDispose<List<PolicyDocument>>((ref) async {
+  // Refaz a consulta quando a conta muda.
+  ref.watch(currentUserIdProvider);
+  final repo = ref.watch(legalRepositoryProvider);
+  Future<List<PolicyDocument>> safe(PolicyKind kind) async {
+    try {
+      return await repo.getRequired(kind);
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  final results = await Future.wait([
+    safe(PolicyKind.terms),
+    safe(PolicyKind.privacy),
+  ]);
+  return [...results[0], ...results[1]];
+});

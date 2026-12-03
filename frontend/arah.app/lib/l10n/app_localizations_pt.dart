@@ -2016,4 +2016,181 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get noPlans => 'Nenhum plano disponível no momento.';
+
+  @override
+  String get settingsPrivacySafety => 'Privacidade e segurança';
+
+  @override
+  String get settingsAbout => 'Sobre e termos';
+
+  @override
+  String get termsOfUse => 'Termos de uso';
+
+  @override
+  String get privacyPolicy => 'Política de privacidade';
+
+  @override
+  String policyVersionLabel(String version, String date) {
+    return 'Versão ${version} · vigente desde ${date}';
+  }
+
+  @override
+  String get policyUnavailable => 'Nenhum documento vigente publicado por enquanto.';
+
+  @override
+  String get policyLoadError => 'Não foi possível carregar o documento.';
+
+
+  @override
+  String get policyGateTitle => 'Antes de continuar';
+
+  @override
+  String get policyGateIntro => 'Atualizamos os documentos abaixo. Para seguir usando o Arah, leia e aceite.';
+
+  @override
+  String get policyGateRead => 'Ler';
+
+  @override
+  String get policyGateAccept => 'Li e aceito';
+
+  @override
+  String get policyGateAcceptError => 'Não foi possível registrar o aceite. Tente de novo.';
+
+  @override
+  String get exportMyData => 'Exportar meus dados';
+
+  @override
+  String get exportMyDataHint => 'Uma cópia de tudo que o Arah guarda sobre você (LGPD).';
+
+  @override
+  String get exportReadyTitle => 'Seus dados estão prontos';
+
+  @override
+  String exportReadyBody(String size, String sections) {
+    return '${size} em JSON, com: ${sections}.';
+  }
+
+  @override
+  String get exportCopy => 'Copiar JSON';
+
+  @override
+  String get exportCopied => 'Dados copiados para a área de transferência.';
+
+  @override
+  String get exportError => 'Não foi possível exportar seus dados agora.';
+
+  @override
+  String get deleteAccount => 'Excluir conta';
+
+  @override
+  String get deleteAccountTitle => 'Excluir sua conta?';
+
+  @override
+  String get deleteAccountBody => 'Seus dados pessoais serão anonimizados e você sairá de todos os territórios. Isso não pode ser desfeito.';
+
+  @override
+  String get deleteAccountConfirmHint => 'Digite EXCLUIR para confirmar';
+
+  @override
+  String get deleteAccountConfirmWord => 'EXCLUIR';
+
+  @override
+  String get deleteAccountDone => 'Conta excluída. Até logo.';
+
+  @override
+  String get deleteAccountError => 'Não foi possível excluir a conta agora.';
+
+  @override
+  String get blockedAccounts => 'Contas bloqueadas';
+
+  @override
+  String get blockedAccountsEmpty => 'Você não bloqueou ninguém.';
+
+  @override
+  String get unblock => 'Desbloquear';
+
+  @override
+  String unblockedUser(String name) {
+    return '${name} foi desbloqueado.';
+  }
+
+  @override
+  String get reportPost => 'Denunciar post';
+
+  @override
+  String reportUser(String name) {
+    return 'Denunciar ${name}';
+  }
+
+  @override
+  String blockUser(String name) {
+    return 'Bloquear ${name}';
+  }
+
+  @override
+  String blockUserTitle(String name) {
+    return 'Bloquear ${name}?';
+  }
+
+  @override
+  String get blockUserBody => 'Você deixa de ver os posts e mensagens dessa pessoa, e ela não é avisada. Dá para desbloquear em Configurações.';
+
+  @override
+  String get block => 'Bloquear';
+
+  @override
+  String blockedUser(String name) {
+    return '${name} foi bloqueado.';
+  }
+
+  @override
+  String get blockError => 'Não foi possível bloquear agora.';
+
+  @override
+  String get reportTitle => 'Por que você está denunciando?';
+
+  @override
+  String get reportSubtitle => 'A denúncia é anônima e vai para a curadoria do território.';
+
+  @override
+  String get reportReasonSpam => 'Spam ou golpe';
+
+  @override
+  String get reportReasonHarassment => 'Assédio ou ofensa';
+
+  @override
+  String get reportReasonHate => 'Discurso de ódio';
+
+  @override
+  String get reportReasonMisinformation => 'Informação falsa';
+
+  @override
+  String get reportReasonInappropriate => 'Conteúdo impróprio';
+
+  @override
+  String get reportReasonOther => 'Outro motivo';
+
+  @override
+  String get reportDetailsHint => 'Conte mais (opcional)';
+
+  @override
+  String get reportSubmit => 'Enviar denúncia';
+
+  @override
+  String get reportSent => 'Denúncia enviada. Obrigado por cuidar do território.';
+
+  @override
+  String get reportAlreadySent => 'Você já tinha denunciado isso; seguimos acompanhando.';
+
+  @override
+  String get reportError => 'Não foi possível enviar a denúncia.';
+
+  @override
+  String get someone => 'esta pessoa';
+
+  @override
+  String get moreActions => 'Mais ações';
+
+  @override
+  String get unblockError => 'Não foi possível desbloquear agora.';
 }

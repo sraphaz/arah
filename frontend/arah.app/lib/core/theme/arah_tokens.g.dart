@@ -1,0 +1,184 @@
+// GERADO por tool/gen_design_tokens.py a partir de
+// design-system/tokens/app.tokens.json. Não edite à mão: mude o JSON e rode
+// `python3 tool/gen_design_tokens.py`.
+// ignore_for_file: constant_identifier_names
+
+import 'package:flutter/material.dart';
+
+import 'handoff_paint.dart';
+
+/// Cores do UI kit (`T`).
+abstract final class ArahColors {
+  /// base mais profunda
+  static const Color bg = Color(0xFF0B0C0A);
+  static const Color surface = Color(0xFF0E100D);
+  static const Color card = Color(0xFF191B17);
+  static const Color cardHi = Color(0xFF20231E);
+  static const Color line = Color(0x12FFFFFF);
+  static const Color lineHi = Color(0x21FFFFFF);
+  static const Color fg = Color(0xFFF2F4EE);
+  /// texto secundário
+  static const Color fg2 = Color(0xFFA6AC9E);
+  /// texto sutil
+  static const Color fg3 = Color(0xFF6B7164);
+  /// acento verde
+  static const Color canopy = Color(0xFFA6D6B9);
+  static const Color canopySolid = Color(0xFF81C784);
+  static const Color canopyDeep = Color(0xFF2B6246);
+  static const Color canopyDim = Color(0x2181C784);
+  /// borda de item não lido
+  static const Color canopyLine = Color(0x2EA6D6B9);
+  /// texto sobre o verde
+  static const Color onAccent = Color(0xFF0C1B10);
+  static const Color alert = Color(0xFFE8A06A);
+  static const Color alertDim = Color(0x24E8A06A);
+  static const Color event = Color(0xFF86AEEA);
+  static const Color eventDim = Color(0x2486AEEA);
+  static const Color water = Color(0xFF6FC5D6);
+  static const Color waterDim = Color(0x246FC5D6);
+  static const Color danger = Color(0xFFE07A7A);
+  static const Color dangerDim = Color(0x24E07A7A);
+  static const Color neutralDim = Color(0x1FA6AC9E);
+}
+
+/// Degradês do UI kit, com a geometria do `linear-gradient` do CSS.
+abstract final class ArahGradients {
+  static const Gradient card =
+      CssLinearGradient(angle: 160, colors: [Color(0xFF1C201A), Color(0xFF161814)]);
+  static const Gradient cardHi =
+      CssLinearGradient(angle: 160, colors: [Color(0xFF242821), Color(0xFF1C201A)]);
+  /// botão primário
+  static const Gradient green =
+      CssLinearGradient(angle: 150, colors: [Color(0xFF93D29C), Color(0xFF6FB98C)]);
+  static const Gradient glass =
+      CssLinearGradient(angle: 160, colors: [Color(0xEB20241E), Color(0xE0141712)]);
+}
+
+/// Sombras do UI kit (parte externa; a linha clara interna é o `InsetTopHighlight`).
+abstract final class ArahShadows {
+  static final List<BoxShadow> soft = [
+    cssShadow(0, 8, 22, const Color(0x4D000000)),
+  ];
+  static final List<BoxShadow> card = [
+    cssShadow(0, 14, 34, const Color(0x66000000)),
+  ];
+  static final List<BoxShadow> float = [
+    cssShadow(0, 18, 44, const Color(0x80000000)),
+  ];
+  static final List<BoxShadow> greenGlow = [
+    cssShadow(0, 8, 24, const Color(0x4D81C784)),
+  ];
+}
+
+abstract final class ArahRadius {
+  static const double xs = 8;
+  static const double icon = 12;
+  static const double button = 14;
+  static const double input = 14;
+  static const double tile = 16;
+  static const double card = 20;
+  static const double sheet = 24;
+  static const double pill = 999;
+}
+
+abstract final class ArahSpace {
+  static const double xxs = 2;
+  static const double xs = 4;
+  static const double sm = 8;
+  static const double md = 12;
+  static const double lg = 16;
+  static const double xl = 24;
+  static const double xxl = 32;
+  static const double page = 18;
+  static const double touch = 44;
+}
+
+abstract final class ArahFonts {
+  static const String display = 'Sora';
+  static const String sans = 'Geist';
+}
+
+/// Papel de cor de cada estilo de texto. A cor final depende do tema:
+/// [ArahTypeSet.dark] usa a paleta do UI kit; o tema claro troca os papéis
+/// pelas cores claras (ver `context.type` em app_design_tokens.dart).
+enum ArahTextRole { canopy, fg, fg2, fg3 }
+
+/// Escala de tipo do app: família, peso, tamanho, tracking e altura de linha
+/// como no CSS, com a cor resolvida por papel ([ArahTextRole]).
+class ArahTypeSet {
+  ArahTypeSet(Color Function(ArahTextRole role) color)
+      : displayXl = handoffText(family: 'Sora', size: 28, weight: FontWeight.w700, color: color(ArahTextRole.fg), letterSpacing: -0.6),
+        displayLg = handoffText(family: 'Sora', size: 21, weight: FontWeight.w600, color: color(ArahTextRole.fg), letterSpacing: -0.4),
+        displayMd = handoffText(family: 'Sora', size: 17, weight: FontWeight.w600, color: color(ArahTextRole.fg), letterSpacing: -0.3),
+        displaySm = handoffText(family: 'Sora', size: 14.5, weight: FontWeight.w600, color: color(ArahTextRole.fg), letterSpacing: -0.2, height: 1.3),
+        title = handoffText(family: 'Sora', size: 15.5, weight: FontWeight.w600, color: color(ArahTextRole.fg), letterSpacing: -0.2, height: 1.3),
+        bodyLg = handoffText(family: 'Geist', size: 15, weight: FontWeight.w400, color: color(ArahTextRole.fg), height: 1.5),
+        body = handoffText(family: 'Geist', size: 14, weight: FontWeight.w400, color: color(ArahTextRole.fg), height: 1.5),
+        bodySm = handoffText(family: 'Geist', size: 13, weight: FontWeight.w400, color: color(ArahTextRole.fg2), height: 1.45),
+        caption = handoffText(family: 'Geist', size: 11.5, weight: FontWeight.w400, color: color(ArahTextRole.fg3)),
+        meta = handoffText(family: 'Geist', size: 12.5, weight: FontWeight.w400, color: color(ArahTextRole.fg3)),
+        tag = handoffText(family: 'Geist', size: 10.5, weight: FontWeight.w600, color: color(ArahTextRole.fg3), letterSpacing: 0.8),
+        label = handoffText(family: 'Geist', size: 12.5, weight: FontWeight.w600, color: color(ArahTextRole.fg2), letterSpacing: 0.1),
+        button = handoffText(family: 'Geist', size: 15, weight: FontWeight.w600, color: color(ArahTextRole.fg), letterSpacing: -0.1),
+        chip = handoffText(family: 'Geist', size: 13, weight: FontWeight.w500, color: color(ArahTextRole.fg), letterSpacing: -0.1),
+        eyebrow = handoffText(family: 'Geist', size: 11, weight: FontWeight.w600, color: color(ArahTextRole.canopy), letterSpacing: 1.4),
+        numeral = handoffText(family: 'Sora', size: 21, weight: FontWeight.w700, color: color(ArahTextRole.canopy), height: 1);
+
+  /// título de jornada / hero
+  final TextStyle displayXl;
+  /// cabeçalho de tela
+  final TextStyle displayLg;
+  /// título de card destacado
+  final TextStyle displayMd;
+  /// título de linha de lista
+  final TextStyle displaySm;
+  /// título de card de conteúdo (evento, produto)
+  final TextStyle title;
+  /// campos e texto corrido
+  final TextStyle bodyLg;
+  final TextStyle body;
+  final TextStyle bodySm;
+  /// hora, metadado
+  final TextStyle caption;
+  /// linha de metadados com ícone (hora, lugar)
+  final TextStyle meta;
+  /// categoria em maiúsculas sobre o título
+  final TextStyle tag;
+  /// rótulo de campo
+  final TextStyle label;
+  final TextStyle button;
+  final TextStyle chip;
+  /// maiúsculas
+  final TextStyle eyebrow;
+  /// número em destaque (dia, contagem)
+  final TextStyle numeral;
+
+  /// Paleta escura do UI kit (padrão do app).
+  static final ArahTypeSet dark = ArahTypeSet((role) => switch (role) {
+        ArahTextRole.canopy => ArahColors.canopy,
+        ArahTextRole.fg => ArahColors.fg,
+        ArahTextRole.fg2 => ArahColors.fg2,
+        ArahTextRole.fg3 => ArahColors.fg3,
+      });
+}
+
+/// Atalho para os estilos na paleta escura. Em widgets, prefira
+/// `context.type`, que segue o tema claro/escuro.
+abstract final class ArahType {
+  static TextStyle get displayXl => ArahTypeSet.dark.displayXl;
+  static TextStyle get displayLg => ArahTypeSet.dark.displayLg;
+  static TextStyle get displayMd => ArahTypeSet.dark.displayMd;
+  static TextStyle get displaySm => ArahTypeSet.dark.displaySm;
+  static TextStyle get title => ArahTypeSet.dark.title;
+  static TextStyle get bodyLg => ArahTypeSet.dark.bodyLg;
+  static TextStyle get body => ArahTypeSet.dark.body;
+  static TextStyle get bodySm => ArahTypeSet.dark.bodySm;
+  static TextStyle get caption => ArahTypeSet.dark.caption;
+  static TextStyle get meta => ArahTypeSet.dark.meta;
+  static TextStyle get tag => ArahTypeSet.dark.tag;
+  static TextStyle get label => ArahTypeSet.dark.label;
+  static TextStyle get button => ArahTypeSet.dark.button;
+  static TextStyle get chip => ArahTypeSet.dark.chip;
+  static TextStyle get eyebrow => ArahTypeSet.dark.eyebrow;
+  static TextStyle get numeral => ArahTypeSet.dark.numeral;
+}

@@ -5,6 +5,10 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/geo/geo_location_provider.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/territory_provider.dart';
+import '../../../../core/theme/app_design_tokens.dart';
+import '../../../../core/theme/handoff_paint.dart';
+import '../../../../core/widgets/arah_material_symbol.dart';
+import '../../../../core/widgets/arah_scaffold.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_state_provider.dart';
@@ -29,8 +33,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   bool _completing = false;
   bool _locationRequested = false;
   bool _requestingLocation = false;
+
   /// Território escolhido na lista; null = usar o mais próximo. Só altera mapa e botão Continuar; não completa onboarding.
   String? _selectedTerritoryId;
+
   /// Território cadastrado/proposto localmente (IBGE ou desenho Pending) — pode não aparecer em suggested-territories.
   TerritorySuggestion? _provisionedTerritory;
 
@@ -64,7 +70,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       final repo = ref.read(onboardingRepositoryProvider);
       await repo.completeOnboarding(territoryId);
       if (!mounted) return;
-      await ref.read(selectedTerritoryIdProvider.notifier).setTerritoryId(territoryId);
+      await ref
+          .read(selectedTerritoryIdProvider.notifier)
+          .setTerritoryId(territoryId);
       if (!mounted) return;
       context.go('/home');
     } on ApiException catch (e) {
@@ -100,7 +108,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final hasGeo = geo != null;
     final l10n = AppLocalizations.of(context)!;
     final suggestedAsync = hasGeo
-        ? ref.watch(suggestedTerritoriesProvider((lat: geo.latitude, lng: geo.longitude)))
+        ? ref.watch(suggestedTerritoriesProvider(
+            (lat: geo.latitude, lng: geo.longitude)))
         : const AsyncValue<List<TerritorySuggestion>>.data([]);
     final nearestSuggestion = suggestedAsync.valueOrNull?.isNotEmpty == true
         ? suggestedAsync.valueOrNull!.first
@@ -114,33 +123,84 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       });
     }
 
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => _goBackToLogin(context),
-          tooltip: l10n.back,
+    return ArahScaffold(
+      showWatermark: false,
+      body: DecoratedBox(
+        decoration: const BoxDecoration(
+          color: AppDesignTokens.surface,
+          gradient: handoffDeviceBackground,
         ),
-        title: Text(l10n.onboardingTitle),
-        centerTitle: true,
-      ),
-      body: SafeArea(
-        child: OnboardingBody(
-          latitude: geo?.latitude,
-          longitude: geo?.longitude,
-          suggestedAsync: suggestedAsync,
-          nearestSuggestion: nearestSuggestion,
-          selectedTerritoryId: _selectedTerritoryId,
-          provisionedTerritory: _provisionedTerritory,
-          completing: _completing,
-          requestingLocation: _requestingLocation,
-          onRequestLocation: _requestLocationAndRefresh,
-          onCompleteWith: _completeWith,
-          onSelectTerritory: (t) => setState(() => _selectedTerritoryId = t.id),
-          onTerritoryProvisioned: (t) => setState(() {
-            _provisionedTerritory = t;
-            _selectedTerritoryId = t.id;
-          }),
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Header "back" do handoff: padding 6/16/14, gap 12. O botão tem
+              // 44px de alvo (40 visíveis): padding e gap perdem 2px.
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 4, 16, 12),
+                child: Row(
+                  children: [
+                    Tooltip(
+                      message: l10n.back,
+                      child: InkWell(
+                        onTap: () => _goBackToLogin(context),
+                        borderRadius: BorderRadius.circular(14),
+                        child: SizedBox.square(
+                          dimension: 44,
+                          child: Center(
+                            child: Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: HandoffSurface.line),
+                          ),
+                          alignment: Alignment.center,
+                          child: const ArahMaterialSymbol(
+                            'arrow_back',
+                            size: 22,
+                            color: AppDesignTokens.onSurface,
+                          ),
+                        ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        l10n.onboardingHeaderTitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: hDisplay(21, letterSpacing: -0.4),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: OnboardingBody(
+                  latitude: geo?.latitude,
+                  longitude: geo?.longitude,
+                  suggestedAsync: suggestedAsync,
+                  nearestSuggestion: nearestSuggestion,
+                  selectedTerritoryId: _selectedTerritoryId,
+                  provisionedTerritory: _provisionedTerritory,
+                  completing: _completing,
+                  requestingLocation: _requestingLocation,
+                  onRequestLocation: _requestLocationAndRefresh,
+                  onCompleteWith: _completeWith,
+                  onSelectTerritory: (t) =>
+                      setState(() => _selectedTerritoryId = t.id),
+                  onTerritoryProvisioned: (t) => setState(() {
+                    _provisionedTerritory = t;
+                    _selectedTerritoryId = t.id;
+                  }),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

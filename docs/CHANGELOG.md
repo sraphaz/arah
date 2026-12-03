@@ -9,6 +9,84 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Design system do app: tokens gerados, tema, componentes e molde de página (2026-12-03)
+
+- `design-system/tokens/app.tokens.json` passa a ser a fonte dos tokens do app (espelho do `T` do UI kit); `tool/gen_design_tokens.py` gera `lib/core/theme/arah_tokens.g.dart` (`ArahColors`, `ArahGradients`, `ArahShadows`, `ArahRadius`, `ArahSpace`, `ArahType`) e confere as cores com `colors_and_type.css`; o CI falha se o gerado estiver desatualizado
+- `AppTheme` aplica os tokens a botões, campos, chips, abas, FAB, diálogos, folhas e listas do Material; `AppDesignTokens` e `HandoffSurface` passam a ler os tokens gerados
+- Biblioteca única de componentes em `lib/core/design_system.dart`: `ArahCard` e `ArahButton` absorvem `HandoffCard`/`HandoffButton` (que viram apelidos com o mesmo desenho), mais `ArahChip`, `ArahIconButton`, `ArahIconTile`, `ArahListItem`, `ArahField`, `ArahEyebrow`, `ArahSectionHeader`, `ArahContextLine`, `ArahMetaRow`, `ArahDateBadge`; estados vazio/erro redesenhados
+- Molde `ArahPage`/`ArahPageList`/`ArahPageMessage`; Notificações, Eventos, Alertas, Chat, Conexões e Governança migrados (cards, chips e estados do UI kit)
+- Galeria `/design-system` (debug ou `DS_GALLERY=true`)
+- `design-gate` recusa tipografia e superfícies escritas à mão em `lib/features` (exceção: telas do alinhamento pixel a pixel, listadas como dívida)
+- Doc `docs/frontend/flutter/DESIGN_SYSTEM_APP.md`; testes `test/core/widgets/design_system_test.dart`
+
+### Alterado — Telas secundárias no visual da proposta (onda 1 da avaliação de UX) (2026-12-03)
+
+- `ArahScaffold`: a cor de superfície vira uma camada própria (em `BoxDecoration` a `color` era ignorada com `gradient`, e as telas fora das abas ficavam com fundo branco); no tema escuro usa o fundo do `Device` do handoff, o mesmo da MainShell
+- `ArahAppBar` (novo, `lib/core/widgets/arah_app_bar.dart`): cabeçalho do `Header kind="back"` do handoff, com botão de voltar 40×40, título Sora 21/600 e ações; sem pilha de navegação volta para `/home`. Substitui o `AppBar` do Material em 16 telas
+- A barra "Em: território" sai das telas secundárias e de Publicar; o território continua na top bar do Feed, como no handoff
+- Textos: "Assets" vira "Recursos do território", "Membership" vira "Sua participação", "Marketplace" vira "Mercado", o chat mostra "Canal do território" em vez de `CHANNEL · ACTIVE`, o papel aparece como Visitante/Morador/Curador em vez do enum; "Em breve" aberto sem nome usa "Este serviço"
+- Estados vazios com ícone e título em Recursos e Conexões
+- Teste de widget `test/core/widgets/arah_scaffold_and_app_bar_test.dart`
+
+### Alterado — Login, onboarding e MainShell/Feed no nível visual do handoff (2026-12-03)
+
+- Ícones com a mesma fonte do UI kit: subconjunto de Material Symbols Rounded (363 KB, antes 15 MB) gerado por `frontend/arah.app/tool/gen_material_symbols.py`, com eixos FILL/wght/GRAD/opsz
+- `lib/core/theme/handoff_paint.dart`: primitivas que traduzem o CSS do handoff (gradientes angulares/radiais, blur de sombra, linha inset dos cards, `line-height: normal` como o Chrome, letter-spacing 0) e `HandoffColors`; `HandoffCard`, `HandoffButton` e `ArahMapCanvas` (porta do `MapCanvas`) reutilizáveis nas próximas telas
+- Onboarding, feed (cards, selos, chips, banner de visitante), top bar e barra inferior refeitos com as medidas do UI kit; acessibilidade (alvos de 44px sem mudar o desenho, ações com rótulo, chips por teclado) e textos novos no l10n pt/en
+- Pixel parity no CI (Linux): login `0,70%`, onboarding `0,46%` (limite 1%); feed com limite global de 3% + limites por região, porque o resto é suavização de glifo, emoji e reamostragem da foto
+- e2e: tile de mapa PNG fixo para handoff e app, Chromium sem hinting (`--font-render-hinting=none`), captura do feed só com a tela parada, medidas e imagens do handoff no log com `HANDOFF_METRICS_LOG`
+- `docs/OPERACAO_BASICA.md`: Jaeger via OTLP (o exportador dedicado foi removido)
+- Filtro do feed por interesses volta como chave em "Meus interesses" (recarrega a primeira página); datas antigas do feed na ordem dia/mês do idioma
+
+### Alterado — MainShell + Feed Flutter alinhados ao handoff com smoke/e2e incremental (2026-11-07)
+
+- `frontend/arah.app/lib/features/home/presentation/screens/main_shell_screen.dart` ganha top bar territorial premium, bottom-nav canônica e fundo dark opaco dedicado ao shell principal
+- `frontend/arah.app/lib/features/feed/presentation/screens/feed_screen.dart` passa a seguir a ordem e a linguagem do handoff: filtros `Tudo / Avisos / Vizinhança`, banner de visitante com território, cards premium do feed e rodapé territorial
+- `frontend/arah.app/lib/features/feed/presentation/widgets/*` e `lib/features/territories/presentation/widgets/*` alinham banner, cards de post e seletor de território ao UI kit sem trocar o app por DOM de referência
+- Rodada de continuação em `cursor/mainshell-feed-09fa`: smoke Flutter passa a esperar o placeholder de semântica antes da ativação, elimina o seletor ambíguo de `Vizinhança`, corrige contrato local do gate de navegação, remove badge de chat dependente de contrato inexistente e ajusta l10n/layout do shell/feed para aproximar o handoff sem relaxar o comparador
+- Testes Flutter adicionados em `test/features/home/presentation/main_shell_screen_test.dart` e `test/features/feed/presentation/feed_screen_test.dart`, cobrindo shell, filtros e responsividade mobile
+- Harness Playwright ganha `main-shell-feed.smoke.spec.js` e `main-shell-feed.pixel-parity.spec.js`, com artefatos separados de handoff/implementação/diff/composite para a jornada pós-onboarding
+- Situação local medida nesta continuação: smoke agregado `login + onboarding + MainShell/Feed` verde; pixel parity segue falhando separadamente em `login` (`1,03%`), `onboarding` (`18,22%`) e `MainShell/Feed` (`17,64%`), com melhora regional em `visitorBanner` (`0,5942` -> `0,1286`), `filterBar` (`0,6023` -> `0,1696`) e `firstPost` (`0,2670` -> `0,1846`), enquanto `topBar` e `bottomNav` permanecem como gargalos de maior custo
+
+### Segurança — Processamento de imagens sem ImageSharp (2026-12-02)
+
+- `LocalMediaProcessingService` passa a usar **SkiaSharp** (MIT) no lugar de `SixLabors.ImageSharp` 3.1.12 (GHSA-v76p-62qx-wwq2). As versões corrigidas do ImageSharp exigem licença comercial no build Release, o que derrubava `build-test`, `harness` e CodeQL
+- Mesmo comportamento: redimensiona mantendo proporção, regrava em JPEG/PNG/WebP (outros formatos caem para JPEG, qualidade 85), recusa arquivos que não decodificam e tolera dados finais incompletos
+- `SkiaSharp.NativeAssets.Linux.NoDependencies` evita depender de `libfontconfig` na imagem `aspnet`
+- `System.Security.Cryptography.Pkcs` fixado em 8.0.2 (GHSA-846f-f764-76mx, transitivo)
+- Com isso o `dep-audit-dotnet` do job `gates` volta a passar
+
+### Alterado — Onboarding Flutter em paridade incremental com handoff + Playwright (2026-11-07)
+
+- `frontend/arah.app/lib/features/onboarding/presentation/screens/onboarding_screen.dart` passa a usar header próprio "Entrar no território" e composição alinhada ao handoff: título, localização, mapa, territórios próximos e CTA de visitante na ordem esperada
+- `frontend/arah.app/lib/features/onboarding/presentation/widgets/*` ajusta mapa compacto dark-styled, card de localização com coordenadas, cards de território mais próximos do UI kit e CTA de continuar em largura total
+- Testes Flutter adicionados em `test/features/onboarding/presentation/onboarding_screen_test.dart` cobrindo estrutura, estado vazio e responsividade mobile
+- Harness Playwright ganha `onboarding.smoke.spec.js` e `onboarding.pixel-parity.spec.js`, com mocks determinísticos de geolocalização/BFF/tile OSM e artefatos separados de handoff/implementação/diff/composite
+- CI `flutter-playwright` e `flutter-playwright-pixel-parity` passam a executar login + onboarding no mesmo job, preservando o gate bloqueante já existente do login
+
+### Alterado — Login Flutter em paridade com handoff mobile + gate blocking (2026-11-06)
+
+- `frontend/arah.app/lib/features/auth/presentation/screens/login_screen.dart` agora abre com tema dark full-screen, logo PNG oficial, eyebrow `TERRITÓRIO-PRIMEIRO`, headline/copy, CTAs e footer alinhados ao handoff `design-system/ui_kits/app/screens4.jsx`
+- `frontend/arah.app/assets/images/arah-logo.png` passa a bundlar o mesmo asset do UI kit; fontes `Sora` e `Geist` já empacotadas no app continuam idênticas às do design system
+- O gate de pixel parity passou a capturar o build web padrão do Flutter e ganhou checks regionais explícitos para glow, logo e CTAs, tornando falhas de cor/composição mais legíveis
+- Workflow `flutter-playwright-pixel-parity` deixa de usar `continue-on-error` e passa a bloquear regressões visuais do login no CI
+
+### Adicionado — Harness Playwright smoke para login do app Flutter (2026-11-05)
+
+- Projeto `frontend/arah.app/e2e` com Playwright configurado para validar o build web do app
+- Smoke `login.smoke.spec.js` verifica `Arah`, `Entrar com Google` e `Entrar com e-mail` em viewport mobile (`390x844`, `isMobile`, `hasTouch`, DPR 2)
+- Teste `login.pixel-parity.spec.js` renderiza o handoff `design-system/ui_kits/app` como source of truth, compara a implementação Flutter pixel a pixel (`maxDiffPixelRatio <= 0.01`) e publica diff/composite nos artefatos
+- Workflows `flutter-playwright` (smoke verde) e `flutter-playwright-pixel-parity` (non-blocking, falha explícita até a PR2) no CI, com upload de `playwright-report`/`test-results`
+- `LoginScreen` ganhou etapa inicial com CTAs Google/e-mail alinhada ao UI kit, preservando o fluxo email-first por trás
+
+### Adicionado — Spec draft para paridade do app com model UI via e2e (2026-11-05)
+
+- Spec [`playwright-e2e-mock-bff.spec.yaml`](specs/features/playwright-e2e-mock-bff.spec.yaml) (`Spec-Id: playwright-e2e-mock-bff`)
+- Alvo explícito: `frontend/arah.app` em paridade pixel-to-pixel com `design-system/ui_kits/app/`
+- Jornadas e asserts ancorados em `design-system/handoff/Especificacao-Arah.html`
+- Gate futuro de browser e2e com backend documentado (real ou mock opcional) e com artefatos de falha previstos
+- Índice de specs atualizado; PR permanece docs-only (sem Playwright/CI/app code nesta etapa)
+
 ### Adicionado — FASE62.0 packs fiscais + meios de pagamento por território (2026-08-19)
 
 - Spec [`FASE62-fiscal-kyc-br.spec.yaml`](specs/phases/FASE62-fiscal-kyc-br.spec.yaml) — AC-62-0-1…5 cobertos

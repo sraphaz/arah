@@ -40,6 +40,10 @@ class _ComingSoonJourneyScreenState extends State<ComingSoonJourneyScreen> {
     final theme = Theme.of(context);
     final colors = context.appColors;
     final phase = widget.phase;
+    // Link direto sem `title` (ou título vazio) não deixa a frase e o cartão em branco.
+    final service = widget.title.trim().isEmpty
+        ? l10n.comingSoonFallbackService
+        : widget.title.trim();
 
     return ArahJourneyShell(
       title: l10n.comingSoonJourneyTitle,
@@ -71,7 +75,7 @@ class _ComingSoonJourneyScreenState extends State<ComingSoonJourneyScreen> {
           const SizedBox(height: AppConstants.spacingSm),
           Text(
             _step == 0
-                ? l10n.comingSoonVisionMessage(widget.title)
+                ? l10n.comingSoonVisionMessage(service)
                 : l10n.comingSoonNotifyMessage,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: colors.onSurfaceVariant,
@@ -87,7 +91,7 @@ class _ComingSoonJourneyScreenState extends State<ComingSoonJourneyScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(widget.title, style: theme.textTheme.titleSmall),
+                      Text(service, style: theme.textTheme.titleSmall),
                       if (phase != null && phase.isNotEmpty) ...[
                         const SizedBox(height: AppConstants.spacingXs),
                         Text(

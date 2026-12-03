@@ -1,41 +1,50 @@
 import 'package:flutter/material.dart';
 
 import '../config/constants.dart';
+import 'arah_tokens.g.dart';
 
-/// Tokens alinhados ao design system canônico (ADR-021):
-/// `design-system/colors_and_type.css` (`--premium-*`) + handoff/UI kit.
+export 'arah_tokens.g.dart';
+
+/// Nomes semânticos usados pelo tema e telas antigas. Os valores vêm de
+/// [ArahColors]/[ArahFonts] (gerados de design-system/tokens/app.tokens.json);
+/// código novo deve usar os tokens gerados e os componentes do design system.
 class AppDesignTokens {
   AppDesignTokens._();
 
   // ---------------------------------------------------------------------------
   // Paleta premium – dark mode (padrão do app)
   // ---------------------------------------------------------------------------
-  static const Color primary = Color(0xFFA6D6B9); // --premium-canopy
-  static const Color primaryHover = Color(0xFF81C784); // --premium-canopy-solid
-  static const Color link = Color(0xFF86AEEA); // --premium-event
+  static const Color primary = ArahColors.canopy;
+  static const Color primaryHover = ArahColors.canopySolid;
+  static const Color link = ArahColors.event;
   static const Color linkHover = Color(0xFFA8C4F0);
 
-  static const Color surface = Color(0xFF0B0C0A); // --premium-bg
-  static const Color surfaceElevated = Color(0xFF0E100D); // --premium-surface
-  static const Color surfaceCard = Color(0xFF191B17); // --premium-card
-  static const Color onSurface = Color(0xFFF2F4EE); // --premium-fg
-  static const Color onSurfaceMuted = Color(0xFFA6AC9E); // --premium-fg2
-  static const Color onSurfaceSubtle = Color(0xFF6B7164); // --premium-fg3
+  static const Color surface = ArahColors.bg;
+  static const Color surfaceElevated = ArahColors.surface;
+  static const Color surfaceCard = ArahColors.card;
+  static const Color onSurface = ArahColors.fg;
+  static const Color onSurfaceMuted = ArahColors.fg2;
+  static const Color onSurfaceSubtle = ArahColors.fg3;
   static const Color outline = Color(0xFF2A2E28);
-  static const Color outlineSubtle = Color(0x12FFFFFF); // hairline ~0.07
+  static const Color outlineSubtle = ArahColors.line;
 
-  static const Color error = Color(0xFFE07A7A);
-  static const Color warning = Color(0xFFE8A06A); // --premium-alert
-  static const Color success = Color(0xFFA6D6B9);
-  static const Color info = Color(0xFF6FC5D6); // --premium-water
+  static const Color error = ArahColors.danger;
+  static const Color warning = ArahColors.alert;
+  static const Color success = ArahColors.canopy;
+  static const Color info = ArahColors.water;
   static const Color earth = Color(0xFF8B7355);
-  static const Color textOnAccent = Color(0xFF0E1F12);
+  static const Color textOnAccent = ArahColors.onAccent;
 
   static const Color accentSubtle = Color(0x24A6D6B9);
   static const Color accentBorderSoft = Color(0x40A6D6B9);
-  static const Color territoryBoundary = Color(0xFF81C784);
-  static const Color locationPin = Color(0xFFE8A06A);
-  static const Color water = Color(0xFF6FC5D6);
+  static const Color outlineStrong = ArahColors.lineHi;
+  static const Color territoryBoundary = ArahColors.canopySolid;
+  static const Color locationPin = ArahColors.alert;
+  static const Color water = ArahColors.water;
+  static const Color loginHeroGlow = Color(0xFF16201A);
+  static const Color loginButtonGradientStart = Color(0xFF93D29C);
+  static const Color loginButtonGradientEnd = Color(0xFF6FB98C);
+  static const Color loginButtonGlow = Color(0x4D81C784);
 
   // Glass morphism
   static const Color glassBackgroundDark = Color(0xF2191B17);
@@ -68,8 +77,8 @@ class AppDesignTokens {
   static const Color feedTypeGeneral = onSurfaceSubtle;
 
   // Tipografia
-  static const String fontFamilyDisplay = 'Sora';
-  static const String fontFamilyBody = 'Geist';
+  static const String fontFamilyDisplay = ArahFonts.display;
+  static const String fontFamilyBody = ArahFonts.sans;
 
   static const double fontSizeXs = 12;
   static const double fontSizeSm = 14;
@@ -278,9 +287,11 @@ class AppColors extends ThemeExtension<AppColors> {
       link: Color.lerp(link, other.link, t)!,
       surface: Color.lerp(surface, other.surface, t)!,
       surfaceElevated: Color.lerp(surfaceElevated, other.surfaceElevated, t)!,
-      surfaceContainer: Color.lerp(surfaceContainer, other.surfaceContainer, t)!,
+      surfaceContainer:
+          Color.lerp(surfaceContainer, other.surfaceContainer, t)!,
       onSurface: Color.lerp(onSurface, other.onSurface, t)!,
-      onSurfaceVariant: Color.lerp(onSurfaceVariant, other.onSurfaceVariant, t)!,
+      onSurfaceVariant:
+          Color.lerp(onSurfaceVariant, other.onSurfaceVariant, t)!,
       onSurfaceSubtle: Color.lerp(onSurfaceSubtle, other.onSurfaceSubtle, t)!,
       outline: Color.lerp(outline, other.outline, t)!,
       outlineSubtle: Color.lerp(outlineSubtle, other.outlineSubtle, t)!,
@@ -292,10 +303,12 @@ class AppColors extends ThemeExtension<AppColors> {
       accentBorder: Color.lerp(accentBorder, other.accentBorder, t)!,
       glassBackground: Color.lerp(glassBackground, other.glassBackground, t)!,
       glassBorder: Color.lerp(glassBorder, other.glassBorder, t)!,
-      watermarkOpacity: watermarkOpacity + (other.watermarkOpacity - watermarkOpacity) * t,
-      bodyWatermarkOpacity:
-          bodyWatermarkOpacity + (other.bodyWatermarkOpacity - bodyWatermarkOpacity) * t,
-      territoryBoundary: Color.lerp(territoryBoundary, other.territoryBoundary, t)!,
+      watermarkOpacity:
+          watermarkOpacity + (other.watermarkOpacity - watermarkOpacity) * t,
+      bodyWatermarkOpacity: bodyWatermarkOpacity +
+          (other.bodyWatermarkOpacity - bodyWatermarkOpacity) * t,
+      territoryBoundary:
+          Color.lerp(territoryBoundary, other.territoryBoundary, t)!,
       locationPin: Color.lerp(locationPin, other.locationPin, t)!,
     );
   }
@@ -352,5 +365,22 @@ class AppColors extends ThemeExtension<AppColors> {
 }
 
 extension AppColorsExtension on BuildContext {
-  AppColors get appColors => Theme.of(this).extension<AppColors>() ?? AppColors.dark;
+  AppColors get appColors =>
+      Theme.of(this).extension<AppColors>() ?? AppColors.dark;
+}
+
+final ArahTypeSet _lightType = ArahTypeSet(
+  (role) => switch (role) {
+    ArahTextRole.fg => AppColors.light.onSurface,
+    ArahTextRole.fg2 => AppColors.light.onSurfaceVariant,
+    ArahTextRole.fg3 => AppColors.light.onSurfaceSubtle,
+    ArahTextRole.canopy => AppColors.light.primary,
+  },
+);
+
+/// Escala de tipo com as cores do tema ativo (escuro = paleta do UI kit).
+extension ArahTypeOf on BuildContext {
+  ArahTypeSet get type => Theme.of(this).brightness == Brightness.dark
+      ? ArahTypeSet.dark
+      : _lightType;
 }

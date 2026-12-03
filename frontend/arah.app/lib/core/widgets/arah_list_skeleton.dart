@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../config/constants.dart';
+import '../theme/arah_tokens.g.dart';
 import 'arah_card.dart';
 import 'shimmer_skeleton.dart';
 
@@ -22,8 +23,8 @@ class ArahListSkeleton extends StatelessWidget {
       itemCount: itemCount,
       itemBuilder: (_, __) => Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppConstants.spacingMd,
-          vertical: AppConstants.spacingXs,
+          horizontal: ArahSpace.page,
+          vertical: ArahSpace.xs,
         ),
         child: ArahCard(
           padding: const EdgeInsets.all(AppConstants.spacingMd),

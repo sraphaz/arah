@@ -1,0 +1,61 @@
+# Auditoria de UX/UI sob demanda: captura as telas do handoff e do app Flutter.
+# Não faz parte do CI de PR. Roda manualmente ou em push para branches claude/ux-audit*.
+name: UX audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'claude/ux-audit**'
+
+jobs:
+  ux-audit:
+    name: UX audit screenshots
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend/arah.app
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.27.x'
+          channel: 'stable'
+          cache: true
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: frontend/arah.app/e2e/package-lock.json
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
+      - run: python3 tool/gen_design_tokens.py --check
+      - run: python3 tool/check_material_symbols.py
+      - run: flutter build web --dart-define=DS_GALLERY=true
+      - working-directory: frontend/arah.app/e2e
+        run: npm ci
+      - working-directory: frontend/arah.app/e2e
+        run: npx playwright install --with-deps chromium
+      - name: Pixel parity (login, onboarding, feed)
+        id: parity
+        continue-on-error: true
+        working-directory: frontend/arah.app/e2e
+        run: npm run test:pixel-parity
+      - name: Capture screens
+        working-directory: frontend/arah.app/e2e
+        env:
+          UX_AUDIT: '1'
+          HANDOFF_METRICS_LOG: '1'
+        run: npx playwright test tests/ux-audit.spec.js --retries=0 --workers=1 -g "app:"
+      - name: Pixel parity result
+        if: steps.parity.outcome == 'failure'
+        run: exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ux-audit-${{ github.run_id }}
+          path: frontend/arah.app/e2e/test-results/ux-audit
+          if-no-files-found: warn

@@ -2204,7 +2204,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get markAllReadError => 'Não foi possível marcar como lidas agora.';
 
   @override
-  String get language => 'Idioma';
+  String get appLanguage => 'Idioma';
 
   @override
   String get changePhoto => 'Trocar foto';

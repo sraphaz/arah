@@ -798,7 +798,7 @@
   "exportCopyError": "Could not copy. Please try again.",
   "markAllRead": "Mark all as read",
   "markAllReadError": "Could not mark them as read right now.",
-  "language": "Language",
+  "appLanguage": "Language",
   "changePhoto": "Change photo",
   "photoPickError": "Could not open the photo.",
   "profileUpdateError": "Could not save your profile right now."

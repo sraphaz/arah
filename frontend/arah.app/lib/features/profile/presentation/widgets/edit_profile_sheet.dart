@@ -12,6 +12,33 @@ import '../../../feed/presentation/providers/feed_provider.dart';
 import '../../data/models/me_profile.dart';
 import '../providers/me_profile_provider.dart';
 
+/// Tipo da imagem pelos primeiros bytes (a API confere o formato real, e
+/// declarar errado recusa o envio); sem assinatura conhecida, usa o tipo que o
+/// seletor informou ou a extensão.
+String imageMimeType(List<int> bytes, String? reported, String fileName) {
+  bool starts(List<int> sig, [int offset = 0]) {
+    if (bytes.length < offset + sig.length) return false;
+    for (var i = 0; i < sig.length; i++) {
+      if (bytes[offset + i] != sig[i]) return false;
+    }
+    return true;
+  }
+
+  if (starts(const [0x89, 0x50, 0x4E, 0x47])) return 'image/png';
+  if (starts(const [0xFF, 0xD8, 0xFF])) return 'image/jpeg';
+  if (starts(const [0x47, 0x49, 0x46, 0x38])) return 'image/gif';
+  if (starts(const [0x52, 0x49, 0x46, 0x46]) &&
+      starts(const [0x57, 0x45, 0x42, 0x50], 8)) {
+    return 'image/webp';
+  }
+  if (reported != null && reported.startsWith('image/')) return reported;
+  final name = fileName.toLowerCase();
+  if (name.endsWith('.png')) return 'image/png';
+  if (name.endsWith('.webp')) return 'image/webp';
+  if (name.endsWith('.gif')) return 'image/gif';
+  return 'image/jpeg';
+}
+
 /// Abre a edição do perfil (foto, nome, bio). Usada no Perfil e em
 /// Configurações.
 Future<void> showEditProfileSheet(BuildContext context, MeProfile profile) {
@@ -40,6 +67,7 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
   /// Foto escolhida e ainda não salva (bytes servem no Web e no celular).
   Uint8List? _photoBytes;
   String _photoName = 'avatar.jpg';
+  String _photoMime = 'image/jpeg';
   bool _saving = false;
 
   @override
@@ -63,6 +91,7 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
       setState(() {
         _photoBytes = bytes;
         _photoName = file.name.isEmpty ? 'avatar.jpg' : file.name;
+        _photoMime = imageMimeType(bytes, file.mimeType, _photoName);
       });
     } catch (_) {
       if (mounted) {
@@ -85,9 +114,7 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
       if (photo != null) {
         final mediaId = await ref.read(mediaRepositoryProvider).uploadImage(
               fileName: _photoName,
-              mimeType: _photoName.toLowerCase().endsWith('.png')
-                  ? 'image/png'
-                  : 'image/jpeg',
+              mimeType: _photoMime,
               bytes: photo,
             );
         await repo.updateAvatar(mediaId);

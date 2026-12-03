@@ -37,6 +37,16 @@ final _profile = MeProfile(
 );
 
 void main() {
+  test('tipo da imagem vem dos bytes, não do nome', () {
+    final webp = [0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50];
+    expect(imageMimeType(webp, null, 'foto.jpg'), 'image/webp');
+    expect(imageMimeType(const [0x89, 0x50, 0x4E, 0x47], null, 'x'), 'image/png');
+    expect(imageMimeType(const [0xFF, 0xD8, 0xFF, 0xE0], 'image/png', 'x.png'),
+        'image/jpeg');
+    expect(imageMimeType(const [1, 2, 3], 'image/heic', 'x'), 'image/heic');
+    expect(imageMimeType(const [1, 2, 3], null, 'x.gif'), 'image/gif');
+  });
+
   testWidgets('salva só o que mudou', (tester) async {
     final repo = _FakeMeProfileRepository();
     await tester.pumpWidget(ProviderScope(

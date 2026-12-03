@@ -4226,6 +4226,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Não foi possível salvar o perfil agora.'**
   String get profileUpdateError;
+
+  /// No description provided for @appLanguage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Idioma'**
+  String get appLanguage;
 }
 
 class _AppLocalizationsDelegate

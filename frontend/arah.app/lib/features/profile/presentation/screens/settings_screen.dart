@@ -97,7 +97,7 @@ class SettingsScreen extends ConsumerWidget {
               ),
               ArahSettingsRow(
                 symbol: 'language',
-                label: l10n.language,
+                label: l10n.appLanguage,
                 detail: languageName(locale),
                 tone: ArahTone.event,
                 onTap: () => _pickLanguage(context, ref, locale),

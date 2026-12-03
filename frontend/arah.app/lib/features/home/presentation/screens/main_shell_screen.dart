@@ -132,7 +132,7 @@ class _MainShellBottomNav extends StatelessWidget {
           ],
           stops: const [0.0, 0.36],
         ),
-        border: const Border(top: BorderSide(color: HandoffSurface.line)),
+        border: const Border(top: BorderSide(color: HandoffColors.navBorder)),
       ),
       child: SafeArea(
         top: false,

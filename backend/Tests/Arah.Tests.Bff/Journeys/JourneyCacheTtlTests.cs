@@ -86,7 +86,6 @@ public sealed class JourneyCacheTtlTests
     [InlineData("media/00000000-0000-0000-0000-000000000001/info")]
     [InlineData("subscription-plans")]
     [InlineData("subscriptions/me")]
-    [InlineData("notifications")]
     [InlineData("marketplace-v1/cart")]
     [InlineData("alerts/paged")]
     public void ShouldCache_ForEachJourneyGetPath_ReturnsTrue(string pathAndQuery)
@@ -99,6 +98,9 @@ public sealed class JourneyCacheTtlTests
     [InlineData("auth")]
     [InlineData("auth/login")]
     [InlineData("auth/refresh")]
+    [InlineData("notifications")]
+    [InlineData("notifications/paged?pageNumber=1&pageSize=20")]
+    [InlineData("notifications/unread-count")]
     public void ShouldCache_ForAuthPath_ReturnsFalse(string pathAndQuery)
     {
         var cache = CreateCacheWithJourneyTtls();

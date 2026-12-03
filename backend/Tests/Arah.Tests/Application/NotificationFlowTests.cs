@@ -122,6 +122,37 @@ public sealed class NotificationFlowTests
     }
 
     [Fact]
+    public async Task NotificationInbox_MarkAllAsRead_OnlyTouchesOwnUnread()
+    {
+        var dataStore = new InMemoryDataStore();
+        var inboxRepository = new InMemoryNotificationInboxRepository(dataStore);
+        var me = Guid.NewGuid();
+        var other = Guid.NewGuid();
+        var alreadyReadAt = DateTime.UtcNow.AddDays(-1);
+
+        UserNotification Make(Guid userId, DateTime? readAt) => new(
+            Guid.NewGuid(), userId, "Aviso", null, "post.created", null,
+            DateTime.UtcNow, readAt, Guid.NewGuid());
+
+        await inboxRepository.AddAsync(Make(me, null), CancellationToken.None);
+        await inboxRepository.AddAsync(Make(me, null), CancellationToken.None);
+        await inboxRepository.AddAsync(Make(me, alreadyReadAt), CancellationToken.None);
+        await inboxRepository.AddAsync(Make(other, null), CancellationToken.None);
+
+        Assert.Equal(2, await inboxRepository.CountUnreadByUserAsync(me, CancellationToken.None));
+
+        var now = DateTime.UtcNow;
+        var updated = await inboxRepository.MarkAllAsReadAsync(me, now, CancellationToken.None);
+
+        Assert.Equal(2, updated);
+        Assert.Equal(0, await inboxRepository.CountUnreadByUserAsync(me, CancellationToken.None));
+        Assert.Equal(1, await inboxRepository.CountUnreadByUserAsync(other, CancellationToken.None));
+        // Quem já estava lida mantém a data original.
+        Assert.Contains(dataStore.UserNotifications, n => n.UserId == me && n.ReadAtUtc == alreadyReadAt);
+        Assert.Equal(0, await inboxRepository.MarkAllAsReadAsync(me, now, CancellationToken.None));
+    }
+
+    [Fact]
     public async Task NotificationInbox_MarkAsReadIsIdempotent()
     {
         var dataStore = new InMemoryDataStore();

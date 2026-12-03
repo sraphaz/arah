@@ -228,10 +228,14 @@ public sealed class BffJourneyRegistryTests
     }
 
     [Fact]
-    public void CacheableGetEndpoints_Notifications_HasListAndPaged()
+    public void Notifications_AreNeverCached_AndExposeReadAll()
     {
-        var list = BffJourneyRegistry.CacheableGetEndpoints[BffJourneyRegistry.Notifications];
-        Assert.Contains(list, e => e.Path == "paged");
+        // Lida/não lida muda por ação do próprio usuário: o BFF não guarda a lista.
+        Assert.False(BffJourneyRegistry.CacheableGetEndpoints.ContainsKey(BffJourneyRegistry.Notifications));
+        var list = BffJourneyRegistry.AllEndpoints[BffJourneyRegistry.Notifications];
+        Assert.Contains(list, e => e.Path == "paged" && e.Method == "GET");
+        Assert.Contains(list, e => e.Path == "unread-count" && e.Method == "GET");
+        Assert.Contains(list, e => e.Path == "read-all" && e.Method == "POST");
     }
 
     [Fact]

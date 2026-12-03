@@ -68,4 +68,32 @@ public sealed class InMemoryNotificationInboxRepository : INotificationInboxRepo
 
         return Task.FromResult(true);
     }
+
+    public Task<int> MarkAllAsReadAsync(
+        Guid userId,
+        DateTime readAtUtc,
+        CancellationToken cancellationToken)
+    {
+        var updated = 0;
+        for (var index = 0; index < _dataStore.UserNotifications.Count; index++)
+        {
+            var notification = _dataStore.UserNotifications[index];
+            if (notification.UserId != userId || notification.ReadAtUtc is not null)
+            {
+                continue;
+            }
+
+            _dataStore.UserNotifications[index] = notification with { ReadAtUtc = readAtUtc };
+            updated++;
+        }
+
+        return Task.FromResult(updated);
+    }
+
+    public Task<int> CountUnreadByUserAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var count = _dataStore.UserNotifications
+            .Count(notification => notification.UserId == userId && notification.ReadAtUtc is null);
+        return Task.FromResult(count);
+    }
 }

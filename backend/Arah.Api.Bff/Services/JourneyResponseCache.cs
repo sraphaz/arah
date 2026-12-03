@@ -1,3 +1,4 @@
+using Arah.Bff.Journeys;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
 
@@ -64,9 +65,13 @@ public sealed class JourneyResponseCache : IJourneyResponseCache
         if (statusCode < 200 || statusCode >= 300)
             return false;
         var normalized = pathAndQuery.TrimStart('/');
-        if (normalized.StartsWith("auth/", StringComparison.OrdinalIgnoreCase) || normalized.Equals("auth", StringComparison.OrdinalIgnoreCase))
-            return false;
         var pathOnly = normalized.Split('?', 2)[0].TrimEnd('/');
+        var journey = pathOnly.Split('/', 2)[0];
+        foreach (var nonCacheable in BffJourneyRegistry.NonCacheableJourneys)
+        {
+            if (string.Equals(journey, nonCacheable, StringComparison.OrdinalIgnoreCase))
+                return false;
+        }
         foreach (var path in NeverCachedPaths)
         {
             if (string.Equals(pathOnly, path, StringComparison.OrdinalIgnoreCase))

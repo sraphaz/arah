@@ -12,4 +12,10 @@ public interface INotificationInboxRepository
         CancellationToken cancellationToken);
     Task<int> CountByUserAsync(Guid userId, CancellationToken cancellationToken);
     Task<bool> MarkAsReadAsync(Guid notificationId, Guid userId, DateTime readAtUtc, CancellationToken cancellationToken);
+
+    /// <summary>Marca como lidas todas as notificações ainda não lidas do usuário; devolve quantas mudaram.</summary>
+    Task<int> MarkAllAsReadAsync(Guid userId, DateTime readAtUtc, CancellationToken cancellationToken);
+
+    /// <summary>Quantas notificações do usuário ainda não foram lidas.</summary>
+    Task<int> CountUnreadByUserAsync(Guid userId, CancellationToken cancellationToken);
 }

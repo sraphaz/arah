@@ -33,7 +33,14 @@ class NotificationsRepository {
 
   /// POST notifications/{id}/read
   Future<void> markAsRead(String id) async {
-    await _client.post('notifications', '$id/read');
+    await _client.post('notifications', '${Uri.encodeComponent(id)}/read');
+  }
+
+  /// POST notifications/read-all — devolve quantas mudaram.
+  Future<int> markAllAsRead() async {
+    final response = await _client.post('notifications', 'read-all');
+    final data = response.data;
+    return data is Map ? (data['updated'] as num?)?.toInt() ?? 0 : 0;
   }
 }
 

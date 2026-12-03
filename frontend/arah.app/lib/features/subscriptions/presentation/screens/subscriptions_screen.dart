@@ -92,7 +92,9 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
     for (final p in state.plans) {
       if (p.id == currentPlanId) currentPlan = p;
     }
-    final selected = _selectedPlanId ?? currentPlanId;
+    // A escolha só vale se o plano ainda está na lista (um refresh pode tirá-lo).
+    final listed = state.plans.any((p) => p.id == _selectedPlanId);
+    final selected = listed ? _selectedPlanId : currentPlanId;
     // Plano a assinar ao tocar o botão (nulo = botão desligado).
     final String? planToBuy =
         selected == null || selected == currentPlanId || _busy ? null : selected;

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/config/constants.dart';
 import '../../../../core/providers/current_territory_name_provider.dart';
 import '../../../../core/theme/app_design_tokens.dart';
 import '../../../../core/theme/handoff_paint.dart';

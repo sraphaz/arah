@@ -50,4 +50,19 @@ async function dumpHandoffMetrics(page, name) {
   );
 }
 
-module.exports = { dumpHandoffMetrics };
+/**
+ * Com HANDOFF_METRICS_LOG, também joga as imagens no log em base64 (blocos de
+ * 4000 caracteres com o prefixo PIXEL_IMAGE <nome> <i>/<n>), para depurar o CI
+ * quando os artefatos não estão acessíveis.
+ */
+function logImageIfRequested(label, filePath) {
+  if (!process.env.HANDOFF_METRICS_LOG) return;
+  const b64 = fs.readFileSync(filePath).toString('base64');
+  const size = 4000;
+  const total = Math.ceil(b64.length / size);
+  for (let i = 0; i < total; i += 1) {
+    console.log(`PIXEL_IMAGE ${label} ${i + 1}/${total} ${b64.slice(i * size, (i + 1) * size)}`);
+  }
+}
+
+module.exports = { dumpHandoffMetrics, logImageIfRequested };

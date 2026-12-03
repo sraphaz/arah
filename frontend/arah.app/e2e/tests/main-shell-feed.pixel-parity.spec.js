@@ -2,7 +2,10 @@ const fs = require('fs');
 const { test, expect } = require('@playwright/test');
 const pixelmatchModule = require('pixelmatch');
 const { PNG } = require('pngjs');
-const { dumpHandoffMetrics } = require('./support/handoff_metrics');
+const {
+  dumpHandoffMetrics,
+  logImageIfRequested,
+} = require('./support/handoff_metrics');
 const {
   activateFlutterSemantics,
   grantOnboardingGeolocation,
@@ -426,6 +429,8 @@ test('main shell feed stays pixel-perfect against the handoff mobile source of t
       [handoffPath, implementationPath, diffPath],
       comparePath,
     );
+    logImageIfRequested('main_shell_feed_implementation', implementationPath);
+    logImageIfRequested('main_shell_feed_diff', diffPath);
 
     await testInfo.attach('handoff-main-shell-feed-mobile', {
       path: handoffPath,

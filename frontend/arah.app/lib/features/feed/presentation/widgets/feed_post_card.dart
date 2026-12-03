@@ -13,8 +13,8 @@ enum FeedPostType {
   tip,
 }
 
-const double _pinnedLineBox = 17.5;
-const double _pinnedLabelTop = 2.5;
+const double _pinnedLineBox = 15.5;
+const double _pinnedLabelTop = 0.5;
 
 class FeedPostCard extends StatelessWidget {
   const FeedPostCard({
@@ -109,16 +109,21 @@ class FeedPostCard extends StatelessWidget {
     final dot = Opacity(opacity: 0.5, child: Text('·', style: meta));
 
     // Handoff: PostCard (screens1.jsx) — Card glow, padding 16.
+    // O toque no card inteiro abre o post; o InkWell também agrupa o texto do
+    // card num nó de semântica (leitores de tela e testes e2e usam isso).
     return HandoffCard(
       glow: true,
+      onTap: onTap,
       padding: const EdgeInsets.all(16),
       borderColor: isPinned ? const Color(0x47E8A06A) : HandoffSurface.line,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (isPinned) ...[
-            // No handoff o selo é inline-flex dentro de um bloco: ocupa a linha
-            // da fonte do sistema (17.5px) e fica 2.5px abaixo do topo.
+            // No handoff o selo é inline-flex dentro de um bloco: a caixa é a
+            // linha da fonte do sistema. Valores medidos no Chromium do CI
+            // (Linux): 15.5px, rótulo 0.5px abaixo do topo. No Windows são
+            // 17.5px e 2.5px.
             SizedBox(
               height: _pinnedLineBox,
               child: Padding(
@@ -188,6 +193,8 @@ class FeedPostCard extends StatelessWidget {
                   ],
                 ),
               ),
+              // gap: 11 do flex do handoff também separa o selo de alerta.
+              if (isAlert) const SizedBox(width: 11),
               if (isAlert)
                 Container(
                   padding:
@@ -218,27 +225,23 @@ class FeedPostCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 13),
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: onTap,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: hDisplay(17, height: 1.3, letterSpacing: -0.3)),
-                if (content?.isNotEmpty ?? false) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    content!,
-                    style: hSans(14.5,
-                        height: 1.55, color: AppDesignTokens.onSurfaceMuted),
-                  ),
-                ],
-                if (mediaUrls.isNotEmpty) ...[
-                  const SizedBox(height: 13),
-                  _FeedMedia(url: mediaUrls.first),
-                ],
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: hDisplay(17, height: 1.3, letterSpacing: -0.3)),
+              if (content?.isNotEmpty ?? false) ...[
+                const SizedBox(height: 6),
+                Text(
+                  content!,
+                  style: hSans(14.5,
+                      height: 1.55, color: AppDesignTokens.onSurfaceMuted),
+                ),
               ],
-            ),
+              if (mediaUrls.isNotEmpty) ...[
+                const SizedBox(height: 13),
+                _FeedMedia(url: mediaUrls.first),
+              ],
+            ],
           ),
           const SizedBox(height: 14),
           Row(
@@ -455,9 +458,10 @@ class _InteractionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    return InkWell(
       onTap: onPressed,
+      splashFactory: NoSplash.splashFactory,
+      highlightColor: Colors.transparent,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

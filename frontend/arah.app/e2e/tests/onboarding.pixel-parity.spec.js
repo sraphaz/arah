@@ -2,7 +2,10 @@ const fs = require('fs');
 const { test, expect } = require('@playwright/test');
 const pixelmatchModule = require('pixelmatch');
 const { PNG } = require('pngjs');
-const { dumpHandoffMetrics } = require('./support/handoff_metrics');
+const {
+  dumpHandoffMetrics,
+  logImageIfRequested,
+} = require('./support/handoff_metrics');
 const {
   grantOnboardingGeolocation,
   mockOnboardingBff,
@@ -414,6 +417,8 @@ test('onboarding screen stays pixel-perfect against the handoff mobile source of
       [handoffPath, implementationPath, diffPath],
       comparePath,
     );
+    logImageIfRequested('onboarding_implementation', implementationPath);
+    logImageIfRequested('onboarding_diff', diffPath);
 
     await testInfo.attach('handoff-onboarding-mobile', {
       path: handoffPath,

@@ -39,12 +39,14 @@ class FeedPostCard extends StatelessWidget {
     this.shareCount = 0,
     this.isLiked = false,
     this.isShared = false,
+    this.isSaved = false,
     this.mediaUrls = const [],
     this.isPinned = false,
     this.onMorePressed,
     this.onLikePressed,
     this.onCommentPressed,
     this.onSharePressed,
+    this.onSavePressed,
     this.onTap,
   });
 
@@ -67,12 +69,16 @@ class FeedPostCard extends StatelessWidget {
   final int shareCount;
   final bool isLiked;
   final bool isShared;
+
+  /// Post guardado em "Salvos" (marcador preenchido).
+  final bool isSaved;
   final List<String> mediaUrls;
   final bool isPinned;
   final VoidCallback? onMorePressed;
   final VoidCallback? onLikePressed;
   final VoidCallback? onCommentPressed;
   final VoidCallback? onSharePressed;
+  final VoidCallback? onSavePressed;
   final VoidCallback? onTap;
 
   static Color _colorForType(FeedPostType type) {
@@ -280,10 +286,13 @@ class FeedPostCard extends StatelessWidget {
               ),
               const Spacer(),
               _InteractionButton(
-                symbol: 'bookmark_border',
+                symbol: isSaved ? 'bookmark' : 'bookmark_border',
                 label: l10n.save,
                 size: 19,
-                color: fg3,
+                fill: isSaved ? 1 : 0,
+                selected: isSaved,
+                color: isSaved ? accent : fg3,
+                onPressed: onSavePressed,
                 padding: const EdgeInsets.only(left: 25),
               ),
             ],

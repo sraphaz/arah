@@ -9,6 +9,15 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Conversa no detalhe do post, chat, Salvos e Configurações (UX onda 3) (2026-12-03)
+
+- Detalhe do post como no UI kit: card do post, "N comentários" e a conversa na própria tela, com campo de comentar fixo embaixo; o botão de comentar do feed abre o detalhe (sai o `FeedCommentsSheet`)
+- Chat: balões com o gradiente verde (minhas mensagens) e do card (dos outros), hora no balão, estado vazio e o mesmo campo de escrita
+- Salvos (`/saved`): o marcador do card do post guarda o post no aparelho (`shared_preferences`, ainda sem endpoint no BFF); abas Posts e Mercado; atalho no Perfil e nas Configurações
+- Configurações (`/settings`): grupos Conta (território, interesses, salvos) e Preferências (notificações, aparência claro/escuro/sistema) e sair; o atalho do Perfil abre a tela em vez do menu
+- Design system: `ArahComposer`, `ArahCommentRow`, `ArahMessageBubble`, `ArahSettingsGroup` e `ArahSettingsRow` (`arah_conversation.dart`), tipos `commentName` e `bubble` nos tokens e seção "Conversa" na galeria
+- Feed: leitura do item num lugar só (`FeedItemView`) e card montado por `FeedItemCard`, usado no feed e no detalhe
+
 ### Alterado — Login, onboarding e feed só com tokens do design system (2026-12-03)
 
 - Os estilos medidos no alinhamento pixel a pixel viraram tipos nomeados em `design-system/tokens/app.tokens.json` (`itemTitle`, `small`, `pill`, `postTitle`, `postBody`, `action`, `name`, `cardTitle`, `hero`, `navLabel`, `login*`, `buttonLg`), com os mesmos valores; `HandoffColors` passa a ler cores geradas (mapa, avatar, foto, barra inferior)

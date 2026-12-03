@@ -17,6 +17,7 @@ export 'widgets/arah_app_bar.dart';
 export 'widgets/arah_button.dart';
 export 'widgets/arah_card.dart';
 export 'widgets/arah_chip.dart';
+export 'widgets/arah_conversation.dart';
 export 'widgets/arah_empty_state.dart';
 export 'widgets/arah_error_state.dart';
 export 'widgets/arah_icon_button.dart';

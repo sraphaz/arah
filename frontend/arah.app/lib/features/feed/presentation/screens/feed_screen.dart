@@ -13,10 +13,9 @@ import '../../../../core/widgets/shimmer_skeleton.dart';
 import '../../../../core/providers/territory_provider.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../territories/presentation/widgets/territory_selector.dart';
-import '../../domain/feed_interaction.dart';
 import '../providers/feed_provider.dart';
-import '../widgets/feed_post_card.dart';
-import '../widgets/feed_comments_sheet.dart';
+import '../widgets/feed_item_card.dart';
+import '../widgets/feed_item_view.dart';
 import '../widgets/visitor_banner.dart';
 import 'post_detail_screen.dart';
 
@@ -243,15 +242,6 @@ class _FeedListState extends ConsumerState<_FeedList> {
     );
   }
 
-  Future<void> _openComments(String postId, String title) async {
-    await FeedCommentsSheet.show(
-      context,
-      postId: postId,
-      territoryId: widget.territoryId,
-      postTitle: title,
-    );
-  }
-
   Future<void> _confirmDelete(String postId) async {
     final l10n = AppLocalizations.of(context)!;
     final confirmed = await showDialog<bool>(
@@ -307,7 +297,7 @@ class _FeedListState extends ConsumerState<_FeedList> {
       final post = item['post'] as Map<String, dynamic>?;
       if (filterType == widget.neighborhoodFilterValue) {
         final visibility =
-            _normalizedVisibility(post?['visibility']?.toString());
+            FeedItemView.normalizeVisibility(post?['visibility']?.toString());
         return visibility != 'residents_only';
       }
       final type = post?['type']?.toString().toLowerCase();
@@ -315,102 +305,6 @@ class _FeedListState extends ConsumerState<_FeedList> {
     }).toList();
   }
 
-  List<String> _mediaUrls(Map<String, dynamic>? item) {
-    final media = item?['media'] as List?;
-    if (media == null) return const [];
-    return media
-        .whereType<Map<String, dynamic>>()
-        .map((entry) => entry['url']?.toString())
-        .whereType<String>()
-        .where((url) => url.isNotEmpty)
-        .toList();
-  }
-
-  bool _canDelete(Map<String, dynamic>? item) {
-    final metadata = item?['metadata'] as Map<String, dynamic>?;
-    return metadata?['canDelete'] == true;
-  }
-
-  bool _isPinned(Map<String, dynamic>? item) {
-    if (item == null) return false;
-    final metadata = item['metadata'] as Map<String, dynamic>?;
-    final post = item['post'] as Map<String, dynamic>?;
-    return metadata?['isHighlighted'] == true ||
-        metadata?['isPinned'] == true ||
-        item['isHighlighted'] == true ||
-        post?['isHighlighted'] == true;
-  }
-
-  String? _authorName(Map<String, dynamic>? item) {
-    final author = item?['author'] as Map<String, dynamic>?;
-    final raw = author?['displayName'] ?? author?['name'];
-    final value = raw?.toString().trim();
-    return value == null || value.isEmpty ? null : value;
-  }
-
-  String? _authorHandle(Map<String, dynamic>? item) {
-    final author = item?['author'] as Map<String, dynamic>?;
-    final raw = author?['handle'] ?? author?['username'];
-    final value = raw?.toString().trim();
-    return value == null || value.isEmpty ? null : value;
-  }
-
-  String? _authorRole(Map<String, dynamic>? item) {
-    final author = item?['author'] as Map<String, dynamic>?;
-    final raw = author?['membership'] ?? author?['role'];
-    final value = raw?.toString().trim();
-    return value == null || value.isEmpty ? null : value;
-  }
-
-  String? _authorAvatarUrl(Map<String, dynamic>? item) {
-    final author = item?['author'] as Map<String, dynamic>?;
-    final raw = author?['avatarUrl'] ?? author?['avatar'];
-    final value = raw?.toString().trim();
-    return value == null || value.isEmpty ? null : value;
-  }
-
-  /// Cor do avatar de iniciais (`author.avatarColor`, hex `#RRGGBB`).
-  Color? _authorAvatarColor(Map<String, dynamic>? item) {
-    final author = item?['author'] as Map<String, dynamic>?;
-    final raw = author?['avatarColor']?.toString().trim() ?? '';
-    final hex = raw.startsWith('#') ? raw.substring(1) : raw;
-    final value = hex.length == 6 ? int.tryParse(hex, radix: 16) : null;
-    return value == null ? null : Color(0xFF000000 | value);
-  }
-
-  String? _visibilityLabel(Map<String, dynamic>? item) {
-    final post = item?['post'] as Map<String, dynamic>?;
-    final value = _normalizedVisibility(post?['visibility']?.toString());
-    if (value == 'residents_only') {
-      return AppLocalizations.of(context)!.residentsOnly.toLowerCase();
-    }
-    return null;
-  }
-
-  String _normalizedVisibility(String? value) {
-    if (value == null) return '';
-    final normalized = value
-        .replaceAllMapped(
-            RegExp(r'([a-z0-9])([A-Z])'), (match) => '${match[1]}_${match[2]}')
-        .replaceAll('-', '_')
-        .toLowerCase();
-    if (normalized == 'residentsonly') return 'residents_only';
-    return normalized;
-  }
-
-  String _timeLabel(Map<String, dynamic>? item) {
-    final post = item?['post'] as Map<String, dynamic>?;
-    final createdAt =
-        DateTime.tryParse(post?['createdAtUtc']?.toString() ?? '');
-    if (createdAt == null) return '';
-    final diff = DateTime.now().toUtc().difference(createdAt.toUtc());
-    if (diff.inMinutes < 60) return '${diff.inMinutes.clamp(1, 59)}min';
-    if (diff.inHours < 24) return '${diff.inHours}h';
-    if (diff.inDays < 7) return '${diff.inDays}d';
-    // Dia/mês na ordem do idioma (5/1 em pt, 1/5 em en).
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    return DateFormat.Md(locale).format(createdAt.toLocal());
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -504,21 +398,9 @@ class _FeedListState extends ConsumerState<_FeedList> {
     required int index,
     required bool isLast,
   }) {
-    final post = item?['post'] as Map<String, dynamic>?;
-    final postId = post?['id']?.toString() ?? '';
-    final title = post?['title']?.toString() ??
-        AppLocalizations.of(context)!.postDefaultTitle;
-    final content = post?['content']?.toString() ?? '';
-    final postType = post?['type']?.toString();
-    final counts =
-        FeedPostCounts.fromJson(item?['counts'] as Map<String, dynamic>?);
-    final interactions = FeedUserInteractions.fromJson(
-      item?['userInteractions'] as Map<String, dynamic>?,
-    );
-    final mediaUrls = _mediaUrls(item);
-    final canDelete = _canDelete(item);
-    final notifier =
-        ref.read(feedNotifierProvider(widget.territoryId).notifier);
+    final view = FeedItemView(item);
+    final postId = view.postId;
+    final canDelete = view.canDelete;
 
     return Padding(
       padding: EdgeInsets.only(bottom: isLast ? 0 : 12),
@@ -534,39 +416,15 @@ class _FeedListState extends ConsumerState<_FeedList> {
             child: child,
           ),
         ),
-        child: FeedPostCard(
-          title: title,
-          authorName: _authorName(item) ?? title,
-          authorInitial: _authorName(item),
-          authorHandle: _authorHandle(item),
-          authorRole: _authorRole(item),
-          authorAvatarUrl: _authorAvatarUrl(item),
-          authorAvatarColor: _authorAvatarColor(item),
-          timeLabel: _timeLabel(item),
-          content: content,
-          type: FeedPostCard.typeFromString(postType),
-          visibilityLabel: _visibilityLabel(item),
-          likeCount: counts.likes,
-          commentCount: counts.comments,
-          shareCount: counts.shares,
-          isLiked: interactions.liked,
-          isShared: interactions.shared,
-          mediaUrls: mediaUrls,
-          isPinned: _isPinned(item),
+        child: FeedItemCard(
+          item: item,
+          territoryId: widget.territoryId,
           onTap: postId.isEmpty ? null : () => _openDetail(postId),
+          // Comentários abrem no detalhe do post, como no UI kit.
+          onCommentPressed: postId.isEmpty ? null : () => _openDetail(postId),
           onMorePressed: canDelete
               ? () => _showPostMenu(postId: postId, canDelete: canDelete)
               : null,
-          onLikePressed: postId.isEmpty
-              ? null
-              : () => notifier.interact(
-                  postId: postId, action: FeedInteractionAction.like),
-          onCommentPressed:
-              postId.isEmpty ? null : () => _openComments(postId, title),
-          onSharePressed: postId.isEmpty
-              ? null
-              : () => notifier.interact(
-                  postId: postId, action: FeedInteractionAction.share),
         ),
       ),
     );

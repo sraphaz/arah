@@ -664,5 +664,21 @@
   "confirmResidency": "Confirmar residência",
   "editInterests": "Editar interesses",
   "postingInYourTerritory": "Publicando no seu território",
-  "errorPickImage": "Não foi possível abrir a câmera ou a galeria. Confira as permissões do app."
+  "errorPickImage": "Não foi possível abrir a câmera ou a galeria. Confira as permissões do app.",
+  "commentsCount": "{count} comentários",
+  "@commentsCount": {"placeholders": {"count": {"type": "String"}}},
+  "commentsOne": "1 comentário",
+  "saved": "Salvos",
+  "savedTabPosts": "Posts",
+  "savedTabMarket": "Mercado",
+  "savedEmpty": "Nada salvo ainda",
+  "savedEmptyHint": "Toque no marcador de um post para guardá-lo aqui.",
+  "savedMarketEmpty": "Os itens do mercado que você salvar vão aparecer aqui.",
+  "savedRemove": "Remover dos salvos",
+  "settingsAccount": "Conta",
+  "settingsPreferences": "Preferências",
+  "themeDark": "Escuro",
+  "themeLight": "Claro",
+  "themeSystem": "Sistema",
+  "chatEmpty": "Diga olá para começar a conversa."
 }

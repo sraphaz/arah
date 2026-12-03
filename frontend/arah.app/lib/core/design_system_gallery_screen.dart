@@ -22,6 +22,13 @@ class DesignSystemGalleryScreen extends StatefulWidget {
 class _DesignSystemGalleryScreenState extends State<DesignSystemGalleryScreen> {
   int _chip = 0;
   bool _switch = true;
+  final _composer = TextEditingController();
+
+  @override
+  void dispose() {
+    _composer.dispose();
+    super.dispose();
+  }
 
   static const _swatches = <(String, Color)>[
     ('bg', ArahColors.bg),
@@ -241,6 +248,32 @@ class _DesignSystemGalleryScreenState extends State<DesignSystemGalleryScreen> {
             onChanged: (v) => setState(() => _switch = v),
             title: const Text('Avisos do território'),
             subtitle: const Text('Alertas e lembretes de eventos'),
+          ),
+          const SizedBox(height: ArahSpace.xl),
+          const ArahSectionHeader(eyebrow: 'Componentes', title: 'Conversa'),
+          const ArahCommentRow(
+            name: 'Dona Lúcia',
+            time: '2h',
+            body: 'Vou levar mudas de pitanga para o mutirão!',
+            avatarColor: ArahColors.avatar2,
+          ),
+          const SizedBox(height: ArahSpace.lg),
+          const ArahMessageBubble(text: 'Oi! O mutirão é sábado?', mine: false, time: '09:12'),
+          const ArahMessageBubble(text: 'Sim, às 8h na praça.', mine: true, time: '09:14'),
+          const SizedBox(height: ArahSpace.sm),
+          ArahComposer(
+            controller: _composer,
+            hint: 'Escreva um comentário',
+            sendLabel: 'Enviar',
+            onSend: () {},
+          ),
+          const SizedBox(height: ArahSpace.lg),
+          ArahSettingsGroup(
+            title: 'Conta',
+            children: [
+              ArahSettingsRow(symbol: 'landscape', label: 'Meu território', detail: 'Camburi', onTap: () {}),
+              ArahSettingsRow(symbol: 'bookmark', label: 'Salvos', onTap: () {}),
+            ],
           ),
           const SizedBox(height: ArahSpace.xl),
           const ArahSectionHeader(eyebrow: 'Componentes', title: 'Estados'),

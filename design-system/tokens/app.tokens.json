@@ -516,6 +516,20 @@
       "size": 16,
       "tracking": -0.1,
       "note": "rótulo de botão grande"
+    },
+    "commentName": {
+      "font": "display",
+      "weight": 600,
+      "size": 13.5,
+      "tracking": -0.1,
+      "note": "nome do autor num comentário"
+    },
+    "bubble": {
+      "font": "sans",
+      "weight": 400,
+      "size": 14.5,
+      "lineHeight": 1.45,
+      "note": "texto de mensagem no chat"
     }
   }
 }

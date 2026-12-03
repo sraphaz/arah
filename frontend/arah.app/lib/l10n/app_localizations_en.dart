@@ -1807,4 +1807,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorPickImage => 'Could not open the camera or gallery. Check the app permissions.';
+
+  @override
+  String commentsCount(String count) {
+    return '${count} comments';
+  }
+
+  @override
+  String get commentsOne => '1 comment';
+
+  @override
+  String get saved => 'Saved';
+
+  @override
+  String get savedTabPosts => 'Posts';
+
+  @override
+  String get savedTabMarket => 'Market';
+
+  @override
+  String get savedEmpty => 'Nothing saved yet';
+
+  @override
+  String get savedEmptyHint => 'Tap the bookmark on a post to keep it here.';
+
+  @override
+  String get savedMarketEmpty => 'Market items you save will show up here.';
+
+  @override
+  String get savedRemove => 'Remove from saved';
+
+  @override
+  String get settingsAccount => 'Account';
+
+  @override
+  String get settingsPreferences => 'Preferences';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get chatEmpty => 'Say hello to start the conversation.';
 }

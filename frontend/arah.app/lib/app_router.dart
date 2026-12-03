@@ -26,6 +26,8 @@ import 'features/chat/presentation/screens/chat_conversation_screen.dart';
 import 'features/moderation/presentation/screens/moderation_screen.dart';
 import 'features/governance/presentation/screens/governance_screen.dart';
 import 'features/feed/presentation/screens/post_detail_screen.dart';
+import 'features/feed/presentation/screens/saved_screen.dart';
+import 'features/profile/presentation/screens/settings_screen.dart';
 import 'features/assets/presentation/screens/assets_screen.dart';
 import 'features/subscriptions/presentation/screens/subscriptions_screen.dart';
 import 'features/notifications/presentation/screens/notifications_screen.dart';
@@ -188,6 +190,14 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           final postId = state.uri.queryParameters['postId'] ?? '';
           return PostDetailScreen(territoryId: territoryId, postId: postId);
         },
+      ),
+      _fadeRoute(
+        path: '/saved',
+        builder: (_, __) => const SavedScreen(),
+      ),
+      _fadeRoute(
+        path: '/settings',
+        builder: (_, __) => const SettingsScreen(),
       ),
       _fadeRoute(
         path: '/assets',

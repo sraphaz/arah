@@ -23,6 +23,10 @@ O app segue o UI kit do handoff (`design-system/ui_kits/app`), mas por um sistem
 - **Cores de texto:** use `context.type.*` (segue o tema claro/escuro); `ArahType.*` é a paleta escura fixa.
 - **Ícones:** Material Symbols Rounded por nome (`symbol: 'event'`). Depois de usar um nome novo, rode `tool/gen_material_symbols.py` para incluí-lo na fonte.
 
+## Conversa
+
+`ArahComposer` (campo arredondado + enviar com o gradiente verde), `ArahCommentRow` (avatar 34, nome em `commentName`, hora e texto), `ArahMessageBubble` (minhas em verde com o canto de baixo à direita fechado; dos outros no gradiente do card) e `ArahSettingsGroup`/`ArahSettingsRow` (rótulo em maiúsculas, card com linhas de ícone, rótulo, detalhe e seta). Comentários do post, chat e Configurações usam só estes.
+
 ## Galeria
 
 A rota `/design-system` mostra cada token e componente (ativa em debug ou com `--dart-define=DS_GALLERY=true`). Serve para revisar o visual sem navegar pelo app e para as capturas da auditoria de UX.

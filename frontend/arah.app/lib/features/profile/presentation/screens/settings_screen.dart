@@ -1,0 +1,127 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/design_system.dart';
+import '../../../../core/providers/current_territory_name_provider.dart';
+import '../../../../core/providers/theme_mode_provider.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../auth/presentation/providers/auth_state_provider.dart';
+import '../../../territories/presentation/widgets/territory_indicator_bar.dart';
+import '../widgets/interests_sheet.dart';
+import '../widgets/preferences_sheet.dart';
+
+/// Configurações (`SettingsScreen` do UI kit): grupos em card com linhas de
+/// ícone, rótulo, detalhe e seta, e o botão de sair no fim.
+class SettingsScreen extends ConsumerWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final themeMode = ref.watch(themeModeProvider);
+    final territoryName = ref.watch(currentTerritoryNameProvider);
+    final themeLabel = switch (themeMode) {
+      ThemeMode.light => l10n.themeLight,
+      ThemeMode.system => l10n.themeSystem,
+      ThemeMode.dark => l10n.themeDark,
+    };
+
+    return ArahPage(
+      title: l10n.settings,
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(
+            ArahSpace.page, ArahSpace.xs, ArahSpace.page, ArahSpace.xxl),
+        children: [
+          ArahSettingsGroup(
+            title: l10n.settingsAccount,
+            children: [
+              ArahSettingsRow(
+                symbol: 'landscape',
+                label: l10n.myTerritory,
+                detail: territoryName,
+                onTap: () =>
+                    TerritoryIndicatorBar.showTerritorySelectorSheet(context),
+              ),
+              ArahSettingsRow(
+                symbol: 'interests',
+                label: l10n.myInterests,
+                onTap: () => showModalBottomSheet<void>(
+                  context: context,
+                  isScrollControlled: true,
+                  useSafeArea: true,
+                  builder: (_) => const InterestsSheet(),
+                ),
+              ),
+              ArahSettingsRow(
+                symbol: 'bookmark',
+                label: l10n.saved,
+                onTap: () => context.push('/saved'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 22),
+          ArahSettingsGroup(
+            title: l10n.settingsPreferences,
+            children: [
+              ArahSettingsRow(
+                symbol: 'notifications',
+                label: l10n.notificationPreferences,
+                tone: ArahTone.event,
+                onTap: () => showModalBottomSheet<void>(
+                  context: context,
+                  isScrollControlled: true,
+                  useSafeArea: true,
+                  builder: (_) => const PreferencesSheet(),
+                ),
+              ),
+              ArahSettingsRow(
+                symbol: 'contrast',
+                label: l10n.appearance,
+                detail: themeLabel,
+                tone: ArahTone.event,
+                onTap: () => _pickTheme(context, ref, themeMode),
+              ),
+            ],
+          ),
+          const SizedBox(height: 28),
+          ArahButton(
+            label: l10n.logout,
+            symbol: 'logout',
+            kind: ArahButtonKind.dark,
+            expand: true,
+            onPressed: () async {
+              await ref.read(authStateProvider.notifier).logout();
+              if (context.mounted) context.go('/login');
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _pickTheme(BuildContext context, WidgetRef ref, ThemeMode current) {
+    final l10n = AppLocalizations.of(context)!;
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+              ArahSpace.page, ArahSpace.lg, ArahSpace.page, ArahSpace.lg),
+          child: ArahSegmented<ThemeMode>(
+            value: current,
+            onChanged: (mode) {
+              ref.read(themeModeProvider.notifier).setThemeMode(mode);
+              Navigator.of(ctx).pop();
+            },
+            options: [
+              (ThemeMode.dark, l10n.themeDark, 'dark_mode', ArahTone.canopy),
+              (ThemeMode.light, l10n.themeLight, 'light_mode', ArahTone.canopy),
+              (ThemeMode.system, l10n.themeSystem, 'contrast', ArahTone.canopy),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

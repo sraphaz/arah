@@ -27,7 +27,7 @@ class _FakeGeoLocationNotifier extends GeoLocationNotifier {
   }
 
   @override
-  Future<void> fetch() async {}
+  Future<GeoPosition?> fetch() async => state;
 }
 
 class _FakeOnboardingRepository extends OnboardingRepository {

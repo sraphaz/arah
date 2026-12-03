@@ -35,8 +35,7 @@ class _MembershipScreenState extends ConsumerState<MembershipScreen> {
     setState(() => _busy = true);
     try {
       // Posição de agora, não a última guardada.
-      await ref.read(geoLocationStateProvider.notifier).fetch();
-      final geo = ref.read(geoLocationStateProvider);
+      final geo = await ref.read(geoLocationStateProvider.notifier).fetch();
       if (geo == null) {
         if (mounted) showErrorSnackBar(context, l10n.enableLocationFirst);
         return;

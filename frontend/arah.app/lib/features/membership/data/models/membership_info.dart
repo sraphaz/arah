@@ -32,14 +32,14 @@ class MembershipInfo {
   final DateTime? lastGeoVerifiedAt;
   final DateTime? lastDocumentVerifiedAt;
 
-  /// A API manda flags ("GeoVerified, DocumentVerified"); vale qualquer uma.
+  /// As flags da API ("GeoVerified, DocumentVerified") mandam: ao mudar de
+  /// residência a API zera as flags e mantém as datas antigas, que servem só
+  /// para mostrar quando foi.
   bool get isGeoVerified =>
-      (residencyVerification ?? '').toLowerCase().contains('geo') ||
-      lastGeoVerifiedAt != null;
+      (residencyVerification ?? '').toLowerCase().contains('geo');
 
   bool get isDocumentVerified =>
-      (residencyVerification ?? '').toLowerCase().contains('document') ||
-      lastDocumentVerifiedAt != null;
+      (residencyVerification ?? '').toLowerCase().contains('document');
 
   bool get isVerified => isGeoVerified || isDocumentVerified;
 

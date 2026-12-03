@@ -32,7 +32,7 @@ Widget _app(MembershipInfo membership) => ProviderScope(
     );
 
 void main() {
-  test('verificação vem das flags ou das datas', () {
+  test('verificação vem das flags; datas antigas não valem', () {
     final both = MembershipInfo.fromJson({
       'id': 'm1',
       'role': 'RESIDENT',
@@ -46,8 +46,9 @@ void main() {
       'residencyVerification': 'None',
       'lastGeoVerifiedAtUtc': '2026-11-01T10:00:00Z',
     });
-    expect(byDate.isGeoVerified, isTrue);
-    expect(byDate.isDocumentVerified, isFalse);
+    // Voltou a morar depois de mudar: flags zeradas, data antiga guardada.
+    expect(byDate.isGeoVerified, isFalse);
+    expect(byDate.isVerified, isFalse);
   });
 
   testWidgets('visitante vê o pedido de residência, sem verificação', (tester) async {

@@ -361,7 +361,8 @@ class ArahSettingsRow extends StatelessWidget {
                 ),
                 if (detail != null && detail!.isNotEmpty) ...[
                   const SizedBox(width: ArahSpace.sm),
-                  Flexible(
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 140),
                     child: Text(
                       detail!,
                       maxLines: 1,

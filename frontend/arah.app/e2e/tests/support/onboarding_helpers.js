@@ -243,12 +243,13 @@ const SHELL_POST_COMMENTS = [
   },
 ];
 
+// A API devolve da mais nova para a mais antiga (o app inverte).
 const SHELL_CHAT_MESSAGES = [
   {
-    id: 'm1',
-    text: 'Bom dia! Confirmado o mutirão de sábado?',
+    id: 'm3',
+    text: 'Ótimo, levo luvas para todo mundo.',
     senderUserId: 'u2',
-    createdAtUtc: isoAgo({ hours: 3 }),
+    createdAtUtc: isoAgo({ minutes: 30 }),
   },
   {
     id: 'm2',
@@ -257,10 +258,10 @@ const SHELL_CHAT_MESSAGES = [
     createdAtUtc: isoAgo({ hours: 2 }),
   },
   {
-    id: 'm3',
-    text: 'Ótimo, levo luvas para todo mundo.',
+    id: 'm1',
+    text: 'Bom dia! Confirmado o mutirão de sábado?',
     senderUserId: 'u2',
-    createdAtUtc: isoAgo({ minutes: 30 }),
+    createdAtUtc: isoAgo({ hours: 3 }),
   },
 ];
 

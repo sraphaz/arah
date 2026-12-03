@@ -7,6 +7,7 @@ import '../../../../core/network/api_exception.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_state_provider.dart';
+import '../../../profile/presentation/providers/me_profile_provider.dart';
 import '../providers/chat_provider.dart';
 
 class ChatConversationScreen extends ConsumerStatefulWidget {
@@ -52,7 +53,11 @@ class _ChatConversationScreenState extends ConsumerState<ChatConversationScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final state = ref.watch(chatConversationProvider(widget.conversationId));
-    final currentUserId = ref.watch(currentUserProvider)?.id;
+    // Sessão restaurada não traz o usuário: o id do perfil serve de reserva.
+    final authUserId = ref.watch(currentUserProvider)?.id;
+    final currentUserId = authUserId != null && authUserId.isNotEmpty
+        ? authUserId
+        : ref.watch(meProfileProvider).valueOrNull?.id;
     final timeFormat = DateFormat.Hm(Localizations.localeOf(context).toLanguageTag());
 
     final Widget messages;

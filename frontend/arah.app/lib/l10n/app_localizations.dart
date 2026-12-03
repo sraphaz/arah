@@ -3469,6 +3469,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Editar interesses'**
   String get editInterests;
+
+  /// No description provided for @exploreTools.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ferramentas do território'**
+  String get exploreTools;
 }
 
 class _AppLocalizationsDelegate

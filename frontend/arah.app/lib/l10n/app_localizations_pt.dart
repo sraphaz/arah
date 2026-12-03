@@ -1806,4 +1806,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get editInterests => 'Editar interesses';
+
+  @override
+  String get exploreTools => 'Ferramentas do território';
 }

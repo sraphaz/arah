@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — Build Android do CD (2026-12-03)
+
+- `cd.yml`: job Android fixa o Java 17 (`actions/setup-java`); o runner passou a usar JDK 25, que o Gradle 8.3 do template do Flutter 3.27 não suporta
+
 ### Alterado — Abas Explorar, Publicar, Serviços e Perfil no visual da proposta (UX onda 2) (2026-12-03)
 
 - MainShell: a barra do território fica só no Feed; as outras abas têm o título da seção (`ArahAppBar` sem voltar), como no handoff

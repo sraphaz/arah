@@ -315,6 +315,28 @@ const SHELL_VOTING_RESULTS = {
   v2: { 'Coletivo Maré': 237, 'Assoc. de Pescadores': 151 },
 };
 
+// Loja da pessoa logada (Minha loja), produtos e saldo.
+const SHELL_MY_STORE = {
+  id: 'store-1',
+  territoryId: 't1',
+  displayName: 'Doces da Ana',
+  description: 'Doces caseiros de banana e cocada.',
+  status: 'ACTIVE',
+  paymentsEnabled: true,
+};
+
+const SHELL_STORE_ITEMS = [
+  { id: 'i1', territoryId: 't1', storeId: 'store-1', type: 'Product', title: 'Doce de banana caseiro', pricingType: 'Fixed', priceAmount: 18, currency: 'BRL', status: 'Active' },
+  { id: 'i2', territoryId: 't1', storeId: 'store-1', type: 'Product', title: 'Cocada de forno', pricingType: 'Fixed', priceAmount: 12, currency: 'BRL', status: 'Active' },
+];
+
+const SHELL_SELLER_BALANCE = {
+  pendingAmountInCents: 4200,
+  readyForPayoutAmountInCents: 15600,
+  paidAmountInCents: 38000,
+  currency: 'BRL',
+};
+
 // Tile OSM fixo (PNG rasterizado de um desenho neutro de ruas). Precisa ser
 // raster: o Flutter não decodifica SVG em Image.network. O handoff e o app
 // recebem o mesmo arquivo, então o mapa é comparável pixel a pixel.
@@ -564,6 +586,21 @@ async function mockShellFeedBff(page) {
 
     if (/\/territories\/[^/]+\/chat\/groups$/.test(path)) {
       await route.fulfill(jsonResponse({ groups: [] }));
+      return;
+    }
+
+    if (path.endsWith('/marketplace-v1/stores/me')) {
+      await route.fulfill(jsonResponse(SHELL_MY_STORE));
+      return;
+    }
+
+    if (path.endsWith('/marketplace-v1/items')) {
+      await route.fulfill(jsonResponse(SHELL_STORE_ITEMS));
+      return;
+    }
+
+    if (/\/territories\/[^/]+\/seller-balance\/me$/.test(path)) {
+      await route.fulfill(jsonResponse(SHELL_SELLER_BALANCE));
       return;
     }
 

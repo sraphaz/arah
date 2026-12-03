@@ -14,6 +14,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Sem loja: convite do `StoreScreen` do UI kit (ícone, "Abra sua loja", três benefícios) e o formulário com "Abrir minha loja"
 - Com loja: cabeçalho com o selo verde, nome, "Loja ativa em <território>" e saldo (pronto para saque e pendente) em `ArahStatCard`; Pagamentos em grupo (aceitar pagamentos, chave PIX, já pago); produtos em `ArahListItem` com miniatura; dados da loja no fim
 - Aba extraída para `my_store_tab.dart`, com teste de widget
+- e2e: loja, produtos e saldo no mock do BFF para as capturas
 
 ### Alterado — Governança no estilo do handoff (2026-12-03)
 

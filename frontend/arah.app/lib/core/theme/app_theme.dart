@@ -16,13 +16,9 @@ class AppTheme {
     final fg = isDark ? ArahColors.fg : AppDesignTokens.onSurfaceLight;
     final fg2 = isDark ? ArahColors.fg2 : AppDesignTokens.onSurfaceMutedLight;
     final fg3 = isDark ? ArahColors.fg3 : AppDesignTokens.onSurfaceMutedLight;
-    // Sem o eixo `wght` fixo e com a distribuição de entrelinha padrão: telas
-    // fazem `copyWith(fontWeight: ...)` sobre estes estilos, e as telas do
-    // alinhamento pixel a pixel foram medidas com esse comportamento.
-    TextStyle m(TextStyle style) => style.copyWith(
-          fontVariations: const [],
-          leadingDistribution: TextLeadingDistribution.proportional,
-        );
+    // Sem o eixo `wght` fixo: telas fazem `copyWith(fontWeight: ...)` sobre
+    // estes estilos, e com o eixo fixo o peso não mudaria.
+    TextStyle m(TextStyle style) => style.copyWith(fontVariations: const []);
     final t = TextTheme(
       displayLarge: ArahType.displayXl.copyWith(color: fg, fontSize: 40),
       displayMedium: ArahType.displayXl.copyWith(color: fg, fontSize: 34),

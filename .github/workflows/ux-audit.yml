@@ -33,6 +33,7 @@ jobs:
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
       - run: python3 tool/gen_design_tokens.py --check
+      - run: python3 tool/check_material_symbols.py
       - run: flutter build web --dart-define=DS_GALLERY=true
       - working-directory: frontend/arah.app/e2e
         run: npm ci

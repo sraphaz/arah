@@ -1798,4 +1798,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editInterests => 'Edit interests';
+
+  @override
+  String get exploreTools => 'Territory tools';
 }

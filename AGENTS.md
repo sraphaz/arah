@@ -69,6 +69,7 @@ Skills do Cursor (descoberta sob demanda) em [`.cursor/skills/`](.cursor/skills/
 
 ### Flutter
 - BFF only: `--dart-define=BFF_BASE_URL=...`; l10n: `flutter gen-l10n` + cópia para `lib/l10n/`; `flutter_map` 8.x: taps via `MapOptions.onTap`; jornadas via `BffJourneyRegistry`.
+- Sem Flutter/PowerShell na máquina: `python3 tool/gen_design_tokens.py --check`, `python3 tool/check_material_symbols.py` (em `frontend/arah.app`) e `python3 scripts/agents/design_gate_check.py` antes do push. PRs de UX do app: `Spec-Id: app-ux-handoff`.
 
 ### Documentação (obrigatório em todo PR)
 - `docs/CHANGELOG.md`, `docs/STATUS_FASES.md`, fases em `docs/backlog-api/`, specs em `docs/specs/` quando aplicável.

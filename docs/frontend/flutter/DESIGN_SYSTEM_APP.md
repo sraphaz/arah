@@ -21,7 +21,19 @@ O app segue o UI kit do handoff (`design-system/ui_kits/app`), mas por um sistem
 - **Faltou uma peça?** Crie o componente em `lib/core/widgets`, exporte no barrel e mostre na galeria. Não resolva na tela.
 - **Novo valor visual?** Mude `app.tokens.json` e rode `python3 tool/gen_design_tokens.py` (na pasta `frontend/arah.app`).
 - **Cores de texto:** use `context.type.*` (segue o tema claro/escuro); `ArahType.*` é a paleta escura fixa.
-- **Ícones:** Material Symbols Rounded por nome (`symbol: 'event'`). Depois de usar um nome novo, rode `tool/gen_material_symbols.py` para incluí-lo na fonte.
+- **Ícones:** Material Symbols Rounded por nome (`symbol: 'event'`). A fonte é um subconjunto: `python3 tool/check_material_symbols.py` acusa nome fora dele (roda no CI antes dos testes). Para incluir um nome novo, rode `tool/gen_material_symbols.py` com a fonte completa.
+
+## Checks sem Flutter nem PowerShell
+
+Rodam só com Python e pegam a maior parte dos erros antes do CI:
+
+```bash
+python3 frontend/arah.app/tool/gen_design_tokens.py --check   # tokens em dia
+python3 frontend/arah.app/tool/check_material_symbols.py      # ícones no subconjunto
+python3 scripts/agents/design_gate_check.py --base origin/main # design-gate (mesmas regras do .ps1)
+```
+
+Spec: [`app-ux-handoff`](../../specs/features/app-ux-handoff.spec.yaml) (`Spec-Id: app-ux-handoff` nos PRs de UX do app).
 
 ## Conversa
 

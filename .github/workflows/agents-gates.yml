@@ -37,6 +37,18 @@ jobs:
           files=$(git diff --name-only "${{ github.event.pull_request.base.sha }}...HEAD" | tr '\n' ',' | sed 's/,$//')
           echo "files=$files" >> "$GITHUB_OUTPUT"
 
+      - name: Design gate em Python (mesmas regras, para quem roda sem PowerShell)
+        id: pygate
+        continue-on-error: true
+        env:
+          PR_FILES: ${{ steps.files.outputs.files }}
+        run: |
+          python3 -m unittest discover -s scripts/agents/tests -p 'test_*.py'
+          IFS=',' read -ra changed <<< "$PR_FILES"
+          if [ ${#changed[@]} -gt 0 ]; then
+            python3 scripts/agents/design_gate_check.py "${changed[@]}"
+          fi
+
       - name: Run agent gates
         id: gates
         shell: pwsh
@@ -116,5 +128,5 @@ jobs:
             }
 
       - name: Fail if gates failed
-        if: steps.gates.outcome == 'failure'
+        if: steps.gates.outcome == 'failure' || steps.pygate.outcome == 'failure'
         run: exit 1

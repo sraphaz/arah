@@ -1,0 +1,77 @@
+id: app-ux-handoff
+version: "1.0.0"
+title: "App Flutter alinhado ao handoff por um design system gerado (ondas de UX)"
+owner: flutter
+status: active
+phase: null
+
+intent: |
+  Levar as telas de `frontend/arah.app` ao visual e ao comportamento de
+  `design-system/ui_kits/app/` sem desenhar tela por tela: tokens gerados de
+  `design-system/tokens/app.tokens.json`, tema e componentes em
+  `lib/core/design_system.dart`, e telas que só combinam componentes e dados.
+  Vale para as ondas de UX (1: telas secundárias; 2: abas principais;
+  3: conversa no post, chat, Salvos e Configurações) e as seguintes.
+
+acceptance:
+  - id: AC-1
+    then: "o Dart de tokens (`arah_tokens.g.dart`) é sempre o gerado a partir de `app.tokens.json`; diferença falha o CI"
+    status: covered
+    covered_by: "python3 tool/gen_design_tokens.py --check"
+  - id: AC-2
+    when: "Quando um PR altera arquivos de frontend"
+    then: "nenhuma tela em `lib/features` escreve cor literal, `TextStyle(`, `fontSize:` ou estilo do handoff à mão (design-gate, em PowerShell e em Python)"
+    status: covered
+    covered_by: "python3 -m unittest discover -s scripts/agents/tests -p 'test_*.py'"
+  - id: AC-3
+    then: "todo ícone usado no app existe no subconjunto de Material Symbols empacotado; ícone fora dele falha o CI antes dos testes"
+    status: covered
+    covered_by: "python3 tool/check_material_symbols.py"
+  - id: AC-4
+    when: "Quando a pessoa abre um post (pelo card ou pelo botão de comentar)"
+    then: "o detalhe mostra o card do post, 'N comentários', a lista de comentários e o campo de comentar fixo, como o `PostDetailScreen` do UI kit"
+    status: covered
+    covered_by: "flutter test test/features/feed/presentation/post_detail_screen_test.dart"
+  - id: AC-5
+    when: "Quando a pessoa toca no marcador do card de um post"
+    then: "o post entra em Salvos (persistido no aparelho) e sai ao tocar de novo; a tela Salvos lista os posts guardados"
+    status: covered
+    covered_by: "flutter test test/features/feed/presentation/saved_screen_test.dart"
+  - id: AC-6
+    then: "Configurações mostra os grupos Conta e Preferências com linhas de ícone, rótulo, detalhe e seta, como o `SettingsScreen` do UI kit"
+    status: covered
+    covered_by: "flutter test test/features/profile/presentation/settings_screen_test.dart"
+  - id: AC-7
+    when: "Quando a auditoria de UX roda numa branch `claude/ux-audit*`"
+    then: "as telas do app e a galeria do design system são capturadas e o pixel parity de login, onboarding e feed passa"
+    status: manual
+    evidence: ".github/workflows/ux-audit.yml (branch claude/ux-audit*) + npm run test:pixel-parity"
+
+harness:
+  commands:
+    - "python3 frontend/arah.app/tool/gen_design_tokens.py --check"
+    - "python3 frontend/arah.app/tool/check_material_symbols.py"
+    - "python3 scripts/agents/design_gate_check.py --base origin/main"
+    - "cd frontend/arah.app && flutter analyze --no-fatal-infos && flutter test"
+  scripts:
+    - scripts/agents/design-gate-check.ps1
+    - scripts/agents/design_gate_check.py
+    - scripts/agents/design-ia-gate-check.ps1
+  agents:
+    - flutter
+    - qa
+
+links:
+  docs:
+    - docs/frontend/flutter/DESIGN_SYSTEM_APP.md
+  tests:
+    - frontend/arah.app/test/features/feed/presentation/post_detail_screen_test.dart
+    - frontend/arah.app/test/features/feed/presentation/saved_screen_test.dart
+    - frontend/arah.app/test/features/profile/presentation/settings_screen_test.dart
+  handoff:
+    - design-system/ui_kits/app/
+    - design-system/handoff/Especificacao-Arah.html
+
+guardrails:
+  - no-merge-automatic
+  - sync-docs-on-behavior-change

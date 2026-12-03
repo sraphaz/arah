@@ -107,6 +107,8 @@ jobs:
         run: flutter pub get
       - name: Design tokens em dia com design-system/tokens
         run: python3 tool/gen_design_tokens.py --check
+      - name: Ícones dentro do subconjunto de Material Symbols
+        run: python3 tool/check_material_symbols.py
       - name: Analyze
         run: flutter analyze --no-fatal-infos
       - name: Test with coverage

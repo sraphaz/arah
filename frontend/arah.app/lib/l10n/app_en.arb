@@ -680,5 +680,14 @@
   "themeDark": "Dark",
   "themeLight": "Light",
   "themeSystem": "System",
-  "chatEmpty": "Say hello to start the conversation."
+  "chatEmpty": "Say hello to start the conversation.",
+  "mapPointsCount": "{count} places",
+  "@mapPointsCount": {"placeholders": {"count": {"type": "String"}}},
+  "mapPointsOne": "1 place",
+  "mapLegendPlaces": "Places",
+  "mapLegendWater": "Water",
+  "mapLegendEvents": "Events",
+  "mapLegendAlerts": "Alerts",
+  "mapLegendPosts": "Posts",
+  "mapLocate": "My location"
 }

@@ -9,6 +9,13 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Alterado — Mapa escuro no estilo do handoff (2026-12-03)
+
+- Mapa interativo com o mesmo filtro escuro, vinheta e fundo do `MapCanvas` do handoff (no tema escuro), contorno do território em verde, ponto do usuário com halo e pins em gota com ícone
+- Botão de localizar em vidro, filtros em `ArahChip`, legenda do território com contagem de pontos e detalhe do pin com ícone colorido
+- Design system: `ArahMapStyle.darken`, `ArahMapVignette`, `ArahMapUserDot`, `ArahMapPinMarker`, `ArahMapGlass` e `ArahMapControl`, usados também pelo `ArahMapCanvas`
+- `check_material_symbols.py` também lê os `return 'nome'` de funções `...Symbol(...)` (como `mapPinSymbol`)
+
 ### Adicionado — Conversa no detalhe do post, chat, Salvos e Configurações (UX onda 3) (2026-12-03)
 
 - Detalhe do post como no UI kit: card do post, "N comentários" e a conversa na própria tela, com campo de comentar fixo embaixo; o botão de comentar do feed abre o detalhe (sai o `FeedCommentsSheet`)

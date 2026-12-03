@@ -7,13 +7,10 @@ import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../../../core/config/constants.dart';
+import '../../../../core/design_system.dart';
 import '../../../../core/providers/main_shell_tab_provider.dart';
 import '../../../../core/providers/territory_provider.dart';
-import '../../../../core/theme/app_design_tokens.dart';
-import '../../../../core/widgets/arah_glass_card.dart';
-import '../../../../core/widgets/arah_button.dart';
-import '../../../../core/widgets/arah_app_bar.dart';
-import '../../../../core/widgets/arah_scaffold.dart';
+import '../../../../core/widgets/arah_map_canvas.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/geo/geo_location_provider.dart';
 import '../../../territories/data/repositories/territories_repository.dart';
@@ -62,130 +59,121 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final initialCenter = _initialCenter(geo, pinsAsync.valueOrNull, territoryDetail);
     final initialZoom = _initialZoom(geo, pinsAsync.valueOrNull);
 
-    return ArahScaffold(
-      appBar: ArahAppBar(
-        title: Text(l10n.map),
-        actions: [
-          if (geo != null)
-            IconButton(
-              icon: const Icon(Icons.my_location),
-              onPressed: () {
-                _mapController.move(
-                  LatLng(geo.latitude, geo.longitude),
-                  _territoryZoom,
-                );
-              },
-            ),
-        ],
-      ),
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final pins = pinsAsync.valueOrNull ?? const <MapPin>[];
+
+    return ArahPage(
+      title: l10n.map,
       body: !hasTerritory
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(AppConstants.spacingLg),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.map_outlined,
-                      size: AppConstants.iconSizeLg,
-                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
-                    ),
-                    const SizedBox(height: AppConstants.spacingMd),
-                    Text(
-                      l10n.chooseTerritory,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                  ],
-                ),
-              ),
+          ? ArahPageMessage(
+              child: ArahEmptyState(symbol: 'map', title: l10n.chooseTerritory),
             )
           : Stack(
               children: [
                 FlutterMap(
-              mapController: _mapController,
-              options: MapOptions(
-                initialCenter: initialCenter,
-                initialZoom: initialZoom,
-                interactionOptions: const InteractionOptions(
-                  flags: InteractiveFlag.all,
-                ),
-                onTap: (_, point) => _handleMapTap(
-                  context,
-                  point,
-                  pinsAsync.valueOrNull,
-                  territoryId,
-                ),
-              ),
-              children: [
-                TileLayer(
-                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                  userAgentPackageName: AppConstants.mapUserAgentPackage,
-                ),
-                if (geo != null)
-                  MarkerLayer(
-                    markers: [
-                      Marker(
-                        point: LatLng(geo.latitude, geo.longitude),
-                        width: 40,
-                        height: 40,
-                        child: Icon(
-                          Icons.person_pin_circle,
-                          color: context.appColors.locationPin,
-                          size: 40,
-                        ),
-                      ),
-                    ],
+                  mapController: _mapController,
+                  options: MapOptions(
+                    initialCenter: initialCenter,
+                    initialZoom: initialZoom,
+                    backgroundColor: isDark ? ArahColors.mapBase : context.appColors.surface,
+                    interactionOptions: const InteractionOptions(
+                      flags: InteractiveFlag.all,
+                    ),
+                    onTap: (_, point) => _handleMapTap(
+                      context,
+                      point,
+                      pinsAsync.valueOrNull,
+                      territoryId,
+                    ),
                   ),
-                territoryDetailAsync.when(
-                  data: (detail) {
-                    if (detail == null) return const SizedBox.shrink();
-                    // Key garante que apenas o contorno do território atual seja exibido ao alternar.
-                    return KeyedSubtree(
-                      key: ValueKey('boundary-$territoryId'),
-                      child: _buildTerritoryBoundaryLayer(context, detail),
-                    );
-                  },
-                  loading: () => const SizedBox.shrink(),
-                  error: (_, __) => const SizedBox.shrink(),
+                  children: [
+                    TileLayer(
+                      urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                      userAgentPackageName: AppConstants.mapUserAgentPackage,
+                      // Mesmo filtro escuro do MapCanvas do handoff.
+                      tileBuilder: isDark
+                          ? (context, tile, _) => ArahMapStyle.darken(tile)
+                          : null,
+                    ),
+                    if (isDark) const SizedBox.expand(child: ArahMapVignette()),
+                    territoryDetailAsync.when(
+                      data: (detail) {
+                        if (detail == null) return const SizedBox.shrink();
+                        // Key garante que apenas o contorno do território atual seja exibido ao alternar.
+                        return KeyedSubtree(
+                          key: ValueKey('boundary-$territoryId'),
+                          child: _buildTerritoryBoundaryLayer(context, detail),
+                        );
+                      },
+                      loading: () => const SizedBox.shrink(),
+                      error: (_, __) => const SizedBox.shrink(),
+                    ),
+                    if (geo != null)
+                      MarkerLayer(
+                        markers: [
+                          Marker(
+                            point: LatLng(geo.latitude, geo.longitude),
+                            width: 32,
+                            height: 32,
+                            child: const Center(child: ArahMapUserDot()),
+                          ),
+                        ],
+                      ),
+                    _buildPinsLayer(pins),
+                    SimpleAttributionWidget(
+                      source: Text(l10n.openStreetMapAttribution),
+                    ),
+                  ],
                 ),
-                pinsAsync.when(
-                  data: (pins) => _buildPinsLayer(context, pins, territoryId),
-                  loading: () => const SizedBox.shrink(),
-                  error: (_, __) => const SizedBox.shrink(),
-                ),
-                SimpleAttributionWidget(
-                  source: Text(l10n.openStreetMapAttribution),
-                ),
-              ],
-            ),
                 Positioned(
-                  top: AppConstants.spacingSm,
-                  left: AppConstants.spacingMd,
-                  right: AppConstants.spacingMd,
+                  top: 14,
+                  left: ArahSpace.lg,
+                  right: ArahSpace.lg + ArahSpace.touch + ArahSpace.sm,
                   child: SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     child: Row(
                       children: [
-                        FilterChip(
-                          label: Text(l10n.mapFilterAll),
-                          selected: pinsFilter == MapPinsFilter.all,
-                          onSelected: (_) {
-                            ref.read(mapPinsFilterProvider.notifier).state =
-                                MapPinsFilter.all;
-                          },
+                        ArahChip(
+                          label: l10n.mapFilterAll,
+                          active: pinsFilter == MapPinsFilter.all,
+                          onTap: () => ref.read(mapPinsFilterProvider.notifier).state =
+                              MapPinsFilter.all,
                         ),
-                        const SizedBox(width: AppConstants.spacingSm),
-                        FilterChip(
-                          label: Text(l10n.mapFilterWaterBodies),
-                          selected: pinsFilter == MapPinsFilter.waterBodies,
-                          onSelected: (_) {
-                            ref.read(mapPinsFilterProvider.notifier).state =
-                                MapPinsFilter.waterBodies;
-                          },
+                        const SizedBox(width: ArahSpace.sm),
+                        ArahChip(
+                          label: l10n.mapFilterWaterBodies,
+                          symbol: 'water_drop',
+                          tone: ArahTone.water,
+                          active: pinsFilter == MapPinsFilter.waterBodies,
+                          onTap: () => ref.read(mapPinsFilterProvider.notifier).state =
+                              MapPinsFilter.waterBodies,
                         ),
                       ],
                     ),
+                  ),
+                ),
+                Positioned(
+                  top: 14,
+                  right: ArahSpace.lg,
+                  child: ArahMapControl(
+                    symbol: 'my_location',
+                    tooltip: l10n.mapLocate,
+                    active: geo != null,
+                    onPressed: geo == null
+                        ? null
+                        : () => _mapController.move(
+                              LatLng(geo.latitude, geo.longitude),
+                              _territoryZoom,
+                            ),
+                  ),
+                ),
+                Positioned(
+                  left: ArahSpace.lg,
+                  right: ArahSpace.lg,
+                  bottom: ArahSpace.lg + 18,
+                  child: _MapLegend(
+                    territoryName: territoryDetail?.name,
+                    pointCount: pins.length,
                   ),
                 ),
               ],
@@ -205,15 +193,17 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   }
 
   Widget _buildTerritoryBoundaryLayer(BuildContext context, TerritoryDetail detail) {
-    final color = context.appColors.territoryBoundary;
+    // Contorno do território como no MapCanvas do handoff.
+    const color = ArahColors.canopy;
+    const fill = ArahColors.territoryFill;
     if (detail.boundaryPolygon != null && detail.boundaryPolygon!.length >= 3) {
       final points = detail.boundaryPolygon!.map((p) => LatLng(p.lat, p.lng)).toList();
       return PolygonLayer(
         polygons: [
           Polygon(
             points: points,
-            color: color.withValues(alpha: 0.2),
-            borderStrokeWidth: 2.5,
+            color: fill,
+            borderStrokeWidth: 2,
             borderColor: color,
           ),
         ],
@@ -226,8 +216,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             point: LatLng(detail.latitude, detail.longitude),
             radius: detail.radiusKm! * 1000,
             useRadiusInMeter: true,
-            color: color.withValues(alpha: 0.2),
-            borderStrokeWidth: 2.5,
+            color: fill,
+            borderStrokeWidth: 2,
             borderColor: color,
           ),
         ],
@@ -242,60 +232,24 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     return _defaultZoom;
   }
 
-  Widget _buildPinsLayer(BuildContext context, List<MapPin> pins, String? territoryId) {
+  Widget _buildPinsLayer(List<MapPin> pins) {
     return MarkerLayer(
       markers: pins.map((pin) {
         final visualType = pin.visualType;
         return Marker(
           point: LatLng(pin.latitude, pin.longitude),
-          width: AppConstants.minTouchTargetSize,
-          height: AppConstants.minTouchTargetSize,
-          // O toque é tratado no nível do mapa (MapOptions.onTap) por ser mais
-          // confiável na web do que GestureDetector dentro do marcador.
-          child: Container(
-            decoration: BoxDecoration(
-              color: AppDesignTokens.pinColorForType(visualType).withValues(alpha: 0.25),
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: AppDesignTokens.pinColorForType(visualType),
-                width: 2,
-              ),
-            ),
-            child: Icon(
-              _iconForPinType(visualType),
-              size: 20,
-              color: AppDesignTokens.pinColorForType(visualType),
-            ),
+          width: 34,
+          height: 34,
+          // A ponta da gota fica no ponto; o toque é tratado no nível do mapa
+          // (MapOptions.onTap), mais confiável na web.
+          alignment: Alignment.topCenter,
+          child: ArahMapPinMarker(
+            symbol: mapPinSymbol(visualType),
+            color: AppDesignTokens.pinColorForType(visualType),
           ),
         );
       }).toList(),
     );
-  }
-
-  IconData _iconForPinType(String type) {
-    switch (type.toLowerCase()) {
-      case 'entity':
-        return Icons.place;
-      case 'post':
-        return Icons.article;
-      case 'event':
-        return Icons.event;
-      case 'asset':
-        return Icons.photo_library;
-      case 'alert':
-        return Icons.warning_amber;
-      case 'media':
-        return Icons.perm_media;
-      case 'river':
-      case 'stream':
-      case 'spring':
-      case 'waterfall':
-      case 'well':
-      case 'potable_water':
-        return Icons.water_drop;
-      default:
-        return Icons.place;
-    }
   }
 
   /// Distância máxima (px) entre o toque e o pin para considerar um acerto.
@@ -336,30 +290,56 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final l10n = AppLocalizations.of(context)!;
     final target = mapPinDeepLink(pin, territoryId: territoryId);
     final hasTarget = target != null;
+    final color = AppDesignTokens.pinColorForType(pin.visualType);
     showModalBottomSheet(
       context: context,
-      showDragHandle: true,
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.all(AppConstants.spacingMd),
-        child: ArahGlassCard(
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+              ArahSpace.lg, ArahSpace.lg, ArahSpace.lg, ArahSpace.lg),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                pin.title.isNotEmpty ? pin.title : l10n.mapPin,
-                style: Theme.of(ctx).textTheme.titleMedium,
-              ),
-              const SizedBox(height: AppConstants.spacingSm),
-              Text(
-                _subtitleForPinType(ctx, pin),
-                style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(ctx).colorScheme.onSurfaceVariant,
+              Row(
+                children: [
+                  SizedBox.square(
+                    dimension: 44,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: color.withValues(alpha: 0.13),
+                        borderRadius: BorderRadius.circular(13),
+                      ),
+                      child: Center(
+                        child: ArahMaterialSymbol(
+                          mapPinSymbol(pin.visualType),
+                          size: 23,
+                          color: color,
+                          fill: 1,
+                        ),
+                      ),
                     ),
+                  ),
+                  const SizedBox(width: ArahSpace.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          pin.title.isNotEmpty ? pin.title : l10n.mapPin,
+                          style: ctx.type.name,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(_subtitleForPinType(ctx, pin), style: ctx.type.bodySm),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: AppConstants.spacingLg),
+              const SizedBox(height: ArahSpace.lg),
               ArahButton(
                 label: hasTarget ? l10n.viewDetails : l10n.close,
+                kind: hasTarget ? ArahButtonKind.primary : ArahButtonKind.dark,
                 onPressed: () {
                   Navigator.pop(ctx);
                   if (target != null) {
@@ -432,5 +412,99 @@ String _waterKindLabel(AppLocalizations l10n, String kind) {
       return l10n.waterBodyPotableWater;
     default:
       return l10n.mapFilterWaterBodies;
+  }
+}
+
+/// Ícone (Material Symbols) do pin por tipo, no estilo do handoff.
+String mapPinSymbol(String type) {
+  switch (type.toLowerCase()) {
+    case 'post':
+      return 'article';
+    case 'event':
+      return 'event';
+    case 'asset':
+      return 'inventory_2';
+    case 'media':
+      return 'image';
+    case 'alert':
+      return 'warning';
+    case 'viewpoint':
+      return 'landscape';
+    case 'river':
+    case 'stream':
+    case 'spring':
+    case 'waterfall':
+    case 'well':
+    case 'potable_water':
+      return 'water_drop';
+    default:
+      return 'place';
+  }
+}
+
+/// Resumo do território no pé do mapa: nome, quantos pontos e a legenda.
+class _MapLegend extends StatelessWidget {
+  const _MapLegend({required this.territoryName, required this.pointCount});
+
+  final String? territoryName;
+  final int pointCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final items = <(String, String, String)>[
+      ('entity', 'place', l10n.mapLegendPlaces),
+      ('river', 'water_drop', l10n.mapLegendWater),
+      ('event', 'event', l10n.mapLegendEvents),
+      ('alert', 'warning', l10n.mapLegendAlerts),
+      ('post', 'article', l10n.mapLegendPosts),
+    ];
+    return ArahMapGlass(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const ArahMaterialSymbol('eco', size: 18, color: ArahColors.canopy, fill: 1),
+              const SizedBox(width: ArahSpace.sm),
+              Expanded(
+                child: Text(
+                  territoryName ?? l10n.map,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ArahType.name,
+                ),
+              ),
+              Text(
+                pointCount == 1 ? l10n.mapPointsOne : l10n.mapPointsCount('$pointCount'),
+                style: ArahType.small,
+              ),
+            ],
+          ),
+          const SizedBox(height: 11),
+          Wrap(
+            spacing: ArahSpace.md,
+            runSpacing: 6,
+            children: [
+              for (final (type, symbol, label) in items)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ArahMaterialSymbol(
+                      symbol,
+                      size: 16,
+                      color: AppDesignTokens.pinColorForType(type),
+                      fill: 1,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(label, style: ArahType.bodySm),
+                  ],
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 }

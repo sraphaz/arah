@@ -3577,6 +3577,54 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Diga olá para começar a conversa.'**
   String get chatEmpty;
+
+  /// No description provided for @mapPointsCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} pontos'**
+  String mapPointsCount(String count);
+
+  /// No description provided for @mapPointsOne.
+  ///
+  /// In pt, this message translates to:
+  /// **'1 ponto'**
+  String get mapPointsOne;
+
+  /// No description provided for @mapLegendPlaces.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lugares'**
+  String get mapLegendPlaces;
+
+  /// No description provided for @mapLegendWater.
+  ///
+  /// In pt, this message translates to:
+  /// **'Água'**
+  String get mapLegendWater;
+
+  /// No description provided for @mapLegendEvents.
+  ///
+  /// In pt, this message translates to:
+  /// **'Eventos'**
+  String get mapLegendEvents;
+
+  /// No description provided for @mapLegendAlerts.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alertas'**
+  String get mapLegendAlerts;
+
+  /// No description provided for @mapLegendPosts.
+  ///
+  /// In pt, this message translates to:
+  /// **'Posts'**
+  String get mapLegendPosts;
+
+  /// No description provided for @mapLocate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Minha localização'**
+  String get mapLocate;
 }
 
 class _AppLocalizationsDelegate

@@ -10,6 +10,7 @@
 **Login parity mobile**: ✅ CI `0,70%` (limite 1%)
 **Onboarding parity mobile**: ✅ CI `0,46%` (limite 1%); mapa porta o `MapCanvas` do handoff
 **MainShell + Feed parity mobile**: ✅ visualmente no nível do handoff; gate com limite global de 3% + limites por região (top bar, filtros, banner, primeiro post, barra inferior)  
+**Design system do app**: ✅ tokens gerados de `design-system/tokens`, tema, componentes e `ArahPage`; gate contra estilo à mão ([DESIGN_SYSTEM_APP](./frontend/flutter/DESIGN_SYSTEM_APP.md))  
 **Telas secundárias (UX onda 1)**: 🔄 fundo do tema, cabeçalho de voltar do handoff, textos e estados vazios; ondas 2 (telas principais) e 3 (funcionalidades que faltam) pendentes
 **Capacidade hídrica**: 💧 **Corpos d'água curáveis** — [CORPOS_DAGUA_TERRITORIO](./backlog-api/CORPOS_DAGUA_TERRITORIO.md); ponte WA-E1…E4 ✅; **WA-N1** NaturalAsset ponto (FASE24.0a)  
 **Fases em Andamento**: FASE54 (ops), FASE55 (backend), FASE62 (62.0)

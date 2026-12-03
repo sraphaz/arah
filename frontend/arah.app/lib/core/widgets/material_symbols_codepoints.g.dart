@@ -156,6 +156,7 @@ abstract final class MaterialSymbols {
   static const IconData title = IconData(0xe264, fontFamily: kMaterialSymbolsFamily);
   static const IconData travel_explore = IconData(0xe2db, fontFamily: kMaterialSymbolsFamily);
   static const IconData trending_up = IconData(0xe8e5, fontFamily: kMaterialSymbolsFamily);
+  static const IconData tune = IconData(0xe429, fontFamily: kMaterialSymbolsFamily);
   static const IconData two_wheeler = IconData(0xe9f9, fontFamily: kMaterialSymbolsFamily);
   static const IconData unfold_more = IconData(0xe5d7, fontFamily: kMaterialSymbolsFamily);
   static const IconData upload_file = IconData(0xe9fc, fontFamily: kMaterialSymbolsFamily);
@@ -321,6 +322,7 @@ abstract final class MaterialSymbols {
     'title': title,
     'travel_explore': travel_explore,
     'trending_up': trending_up,
+    'tune': tune,
     'two_wheeler': two_wheeler,
     'unfold_more': unfold_more,
     'upload_file': upload_file,

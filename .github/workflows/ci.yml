@@ -105,6 +105,8 @@ jobs:
           cache: true
       - name: Install dependencies
         run: flutter pub get
+      - name: Design tokens em dia com design-system/tokens
+        run: python3 tool/gen_design_tokens.py --check
       - name: Analyze
         run: flutter analyze --no-fatal-infos
       - name: Test with coverage

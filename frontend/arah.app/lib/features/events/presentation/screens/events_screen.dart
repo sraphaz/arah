@@ -2,18 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../core/config/constants.dart';
+import '../../../../core/design_system.dart';
 import '../../../../core/network/api_exception.dart';
-import '../../../../core/widgets/app_snackbar.dart';
-import '../../../../core/widgets/arah_app_bar.dart';
-import '../../../../core/widgets/arah_scaffold.dart';
-import '../../../../l10n/app_localizations.dart';
+import '../../../../core/providers/current_territory_name_provider.dart';
 import '../../../../core/providers/territory_provider.dart';
+import '../../../../core/widgets/app_snackbar.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../data/models/event_item.dart';
 import '../providers/territory_events_provider.dart';
 import 'create_event_screen.dart';
 
-/// Lista de eventos do território (BFF events/territory-events). Pull-to-refresh e carregar mais.
+/// Eventos do território (BFF events/territory-events), como a tela de eventos
+/// do UI kit: bloco de data, categoria, título, hora/lugar e participar.
 class EventsScreen extends ConsumerWidget {
   const EventsScreen({super.key, this.territoryId});
 
@@ -21,50 +21,35 @@ class EventsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final effectiveTerritoryId =
         territoryId ?? ref.watch(selectedTerritoryIdValueProvider);
+    final territoryName = ref.watch(currentTerritoryNameProvider);
+    final hasTerritory =
+        effectiveTerritoryId != null && effectiveTerritoryId.isNotEmpty;
+
+    if (!hasTerritory) {
+      return ArahPage(
+        title: l10n.events,
+        body: ArahEmptyState(symbol: 'event', title: l10n.chooseTerritory),
+      );
+    }
+
     final state = ref.watch(territoryEventsProvider(effectiveTerritoryId));
-    final notifier = ref.read(territoryEventsProvider(effectiveTerritoryId).notifier);
+    final notifier =
+        ref.read(territoryEventsProvider(effectiveTerritoryId).notifier);
 
-    final hasTerritory = effectiveTerritoryId != null && effectiveTerritoryId.isNotEmpty;
-
-    return ArahScaffold(
-      appBar: ArahAppBar(
-        title: Text(AppLocalizations.of(context)!.events),
+    return ArahPage(
+      title: l10n.events,
+      subtitle: territoryName == null || territoryName.isEmpty
+          ? null
+          : ArahContextLine(text: l10n.happeningIn, highlight: territoryName),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _openCreate(context, effectiveTerritoryId),
+        icon: const Icon(Icons.add),
+        label: Text(l10n.createEvent),
       ),
-      floatingActionButton: hasTerritory
-          ? FloatingActionButton.extended(
-              onPressed: () => _openCreate(context, effectiveTerritoryId),
-              icon: const Icon(Icons.add),
-              label: Text(AppLocalizations.of(context)!.createEvent),
-            )
-          : null,
-      body: !hasTerritory
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(AppConstants.spacingLg),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.event_busy,
-                      size: AppConstants.iconSizeLg,
-                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
-                    ),
-                    const SizedBox(height: AppConstants.spacingMd),
-                    Text(
-                      AppLocalizations.of(context)!.chooseTerritory,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                  ],
-                ),
-              ),
-            )
-          : RefreshIndicator(
-              onRefresh: () => notifier.refresh(),
-              child: _buildBody(context, state, notifier),
-            ),
+      body: _body(context, l10n, state, notifier),
     );
   }
 
@@ -79,94 +64,63 @@ class EventsScreen extends ConsumerWidget {
     }
   }
 
-  Widget _buildBody(
+  Widget _body(
     BuildContext context,
+    AppLocalizations l10n,
     TerritoryEventsState state,
     TerritoryEventsNotifier notifier,
   ) {
     if (state.error != null && state.items.isEmpty) {
-      return _ErrorView(
-        error: state.error!,
-        onRetry: () => notifier.refresh(),
-      );
-    }
-    if (state.isLoading && state.items.isEmpty) {
-      return const SingleChildScrollView(
-        physics: AlwaysScrollableScrollPhysics(),
-        child: Padding(
-          padding: EdgeInsets.all(AppConstants.spacingMd),
-          child: Column(
-            children: [
-              _EventCardSkeleton(),
-              _EventCardSkeleton(),
-            ],
-          ),
+      final error = state.error;
+      return ArahPageMessage(
+        onRefresh: notifier.refresh,
+        child: ArahErrorState(
+          message: error is ApiException ? error.userMessage : l10n.errorLoad,
+          retryLabel: l10n.tryAgain,
+          onRetry: notifier.refresh,
         ),
       );
     }
+    if (state.isLoading && state.items.isEmpty) {
+      return const ArahListSkeleton(itemCount: 3, itemHeight: 140);
+    }
     if (state.items.isEmpty) {
-      return ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        children: [
-          SizedBox(
-            height: MediaQuery.of(context).size.height * 0.5,
-            child: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.event_available,
-                    size: AppConstants.iconSizeLg,
-                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
-                  ),
-                  const SizedBox(height: AppConstants.spacingMd),
-                  Text(
-                    AppLocalizations.of(context)!.noEvents,
-                    style: Theme.of(context).textTheme.titleMedium,
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
+      return ArahPageMessage(
+        onRefresh: notifier.refresh,
+        child: ArahEmptyState(symbol: 'event', title: l10n.noEvents),
       );
     }
 
-    return ListView.builder(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: AppConstants.spacingMd, vertical: AppConstants.spacingSm),
-      itemCount: state.items.length + (state.hasMore ? 1 : 0),
-      itemBuilder: (context, index) {
-        if (index >= state.items.length) {
-          if (state.isLoading) {
-            return const Padding(
-              padding: EdgeInsets.all(AppConstants.spacingLg),
-              child: Center(child: CircularProgressIndicator()),
-            );
-          }
-          return Padding(
-            padding: const EdgeInsets.all(AppConstants.spacingLg),
-            child: Center(
-              child: TextButton(
-                onPressed: () => notifier.loadMore(),
-                child: Text(AppLocalizations.of(context)!.loadMore),
-              ),
-            ),
+    void participate(EventItem item, String status) {
+      notifier.participate(item, status).catchError((Object e) {
+        if (context.mounted) {
+          showErrorSnackBar(
+            context,
+            e is ApiException ? e.userMessage : l10n.errorLoad,
           );
         }
-        return _EventCard(
-          item: state.items[index],
-          onParticipate: (item, status) {
-            notifier.participate(item, status).catchError((e) {
-              if (context.mounted) {
-                final msg = e is ApiException ? e.userMessage : AppLocalizations.of(context)!.errorLoad;
-                showErrorSnackBar(context, msg);
-              }
-            });
-          },
-        );
-      },
+      });
+    }
+
+    return ArahPageList(
+      onRefresh: notifier.refresh,
+      gap: 11,
+      children: [
+        for (final item in state.items)
+          _EventCard(item: item, onParticipate: participate),
+        if (state.hasMore)
+          Center(
+            child: state.isLoading
+                ? const Padding(
+                    padding: EdgeInsets.all(ArahSpace.lg),
+                    child: CircularProgressIndicator(),
+                  )
+                : TextButton(
+                    onPressed: notifier.loadMore,
+                    child: Text(l10n.loadMore),
+                  ),
+          ),
+      ],
     );
   }
 }
@@ -179,155 +133,67 @@ class _EventCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dateFormat = DateFormat.yMMMd();
-    final timeFormat = DateFormat.Hm();
-    final startStr = '${dateFormat.format(item.startsAtUtc)} ${timeFormat.format(item.startsAtUtc)}';
-
-    return Card(
-      margin: const EdgeInsets.only(bottom: AppConstants.spacingMd),
-      child: Padding(
-        padding: const EdgeInsets.all(AppConstants.spacingMd),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  Icons.event,
-                  color: Theme.of(context).colorScheme.primary,
-                  size: AppConstants.iconSizeMd,
-                ),
-                const SizedBox(width: AppConstants.spacingSm),
-                Expanded(
-                  child: Text(
-                    item.title,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                  ),
-                ),
-              ],
-            ),
-            if (item.description != null && item.description!.isNotEmpty) ...[
-              const SizedBox(height: AppConstants.spacingSm),
-              Text(
-                item.description!,
-                style: Theme.of(context).textTheme.bodyMedium,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-            const SizedBox(height: AppConstants.spacingSm),
-            Text(
-              startStr,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-            ),
-            if (item.locationLabel != null && item.locationLabel!.isNotEmpty)
-              Text(
-                item.locationLabel!,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-              ),
-            if (item.participants != null) ...[
-              const SizedBox(height: AppConstants.spacingXs),
-              Row(
-                children: [
-                  Icon(Icons.people_outline, size: 14, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                  const SizedBox(width: 4),
-                  Text(
-                    '${item.participants!.interestedCount} interessados · ${item.participants!.confirmedCount} confirmados',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                  ),
-                ],
-              ),
-            ],
-            const SizedBox(height: AppConstants.spacingSm),
-            Wrap(
-              spacing: AppConstants.spacingSm,
-              runSpacing: AppConstants.spacingXs,
-              children: [
-                if (item.userParticipationStatus != 'CONFIRMED') ...[
-                  if (item.userParticipationStatus != 'INTERESTED')
-                    FilledButton.tonal(
-                      onPressed: () => onParticipate(item, 'INTERESTED'),
-                      child: Text(AppLocalizations.of(context)!.eventInterested),
-                    ),
-                  FilledButton(
-                    onPressed: () => onParticipate(item, 'CONFIRMED'),
-                    child: Text(AppLocalizations.of(context)!.eventConfirm),
-                  ),
-                ],
-                if (item.userParticipationStatus == 'INTERESTED')
-                  Icon(Icons.star_border, size: 16, color: Theme.of(context).colorScheme.primary),
-                if (item.userParticipationStatus == 'CONFIRMED')
-                  Icon(Icons.check_circle, size: 16, color: Theme.of(context).colorScheme.primary),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _EventCardSkeleton extends StatelessWidget {
-  const _EventCardSkeleton();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Card(
-      margin: EdgeInsets.only(bottom: AppConstants.spacingMd),
-      child: Padding(
-        padding: EdgeInsets.all(AppConstants.spacingMd),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(height: 20, width: double.infinity),
-            SizedBox(height: 8),
-            SizedBox(height: 12, width: 180),
-            SizedBox(height: 4),
-            SizedBox(height: 10, width: 120),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ErrorView extends StatelessWidget {
-  const _ErrorView({required this.error, required this.onRetry});
-
-  final Object error;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final msg = error is ApiException
-        ? (error as ApiException).userMessage
-        : l10n.errorLoad;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppConstants.spacingLg),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.wifi_off,
-              size: AppConstants.iconSizeLg,
-              color: Theme.of(context).colorScheme.error,
+    final start = item.startsAtUtc.toLocal();
+    final confirmed = item.userParticipationStatus == 'CONFIRMED';
+    final going = item.participants?.confirmedCount;
+
+    return ArahCard(
+      glow: true,
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ArahDateBadge(
+            day: DateFormat('dd').format(start),
+            month: DateFormat.MMM().format(start).replaceAll('.', ''),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(item.title, style: ArahType.title),
+                if (item.description != null &&
+                    item.description!.isNotEmpty) ...[
+                  const SizedBox(height: 5),
+                  Text(
+                    item.description!,
+                    style: ArahType.bodySm,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+                const SizedBox(height: ArahSpace.sm),
+                ArahMetaRow(items: [
+                  ('schedule', DateFormat('EEE · HH:mm').format(start)),
+                  ('place', item.locationLabel ?? ''),
+                ]),
+                const SizedBox(height: 11),
+                Row(
+                  children: [
+                    if (confirmed)
+                      ArahChip(
+                        label: l10n.eventConfirmed,
+                        symbol: 'check_circle',
+                        active: true,
+                      )
+                    else
+                      ArahButton(
+                        label: l10n.eventParticipate,
+                        size: ArahButtonSize.sm,
+                        symbol: 'event_available',
+                        onPressed: () => onParticipate(item, 'CONFIRMED'),
+                      ),
+                    const Spacer(),
+                    if (going != null)
+                      Text(l10n.eventGoing('$going'), style: ArahType.caption),
+                  ],
+                ),
+              ],
             ),
-            const SizedBox(height: AppConstants.spacingMd),
-            Text(msg, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyLarge),
-            const SizedBox(height: AppConstants.spacingMd),
-            FilledButton.tonal(onPressed: onRetry, child: Text(l10n.tryAgain)),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

@@ -635,5 +635,9 @@
   "chatKindChannel": "Territory channel",
   "chatKindGroup": "Group",
   "chatKindDirect": "Direct message",
-  "chatStatusArchived": "Archived"
+  "chatStatusArchived": "Archived",
+  "happeningIn": "Happening in ",
+  "eventParticipate": "Join",
+  "eventGoing": "{count} going",
+  "@eventGoing": {"placeholders": {"count": {"type": "String"}}}
 }

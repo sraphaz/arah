@@ -9,6 +9,16 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Design system do app: tokens gerados, tema, componentes e molde de página (2026-12-03)
+
+- `design-system/tokens/app.tokens.json` passa a ser a fonte dos tokens do app (espelho do `T` do UI kit); `tool/gen_design_tokens.py` gera `lib/core/theme/arah_tokens.g.dart` (`ArahColors`, `ArahGradients`, `ArahShadows`, `ArahRadius`, `ArahSpace`, `ArahType`) e confere as cores com `colors_and_type.css`; o CI falha se o gerado estiver desatualizado
+- `AppTheme` aplica os tokens a botões, campos, chips, abas, FAB, diálogos, folhas e listas do Material; `AppDesignTokens` e `HandoffSurface` passam a ler os tokens gerados
+- Biblioteca única de componentes em `lib/core/design_system.dart`: `ArahCard` e `ArahButton` absorvem `HandoffCard`/`HandoffButton` (que viram apelidos com o mesmo desenho), mais `ArahChip`, `ArahIconButton`, `ArahIconTile`, `ArahListItem`, `ArahField`, `ArahEyebrow`, `ArahSectionHeader`, `ArahContextLine`, `ArahMetaRow`, `ArahDateBadge`; estados vazio/erro redesenhados
+- Molde `ArahPage`/`ArahPageList`/`ArahPageMessage`; Notificações, Eventos, Alertas, Chat, Conexões e Governança migrados (cards, chips e estados do UI kit)
+- Galeria `/design-system` (debug ou `DS_GALLERY=true`)
+- `design-gate` recusa tipografia e superfícies escritas à mão em `lib/features` (exceção: telas do alinhamento pixel a pixel, listadas como dívida)
+- Doc `docs/frontend/flutter/DESIGN_SYSTEM_APP.md`; testes `test/core/widgets/design_system_test.dart`
+
 ### Alterado — Telas secundárias no visual da proposta (onda 1 da avaliação de UX) (2026-12-03)
 
 - `ArahScaffold`: a cor de superfície vira uma camada própria (em `BoxDecoration` a `color` era ignorada com `gradient`, e as telas fora das abas ficavam com fundo branco); no tema escuro usa o fundo do `Device` do handoff, o mesmo da MainShell

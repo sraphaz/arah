@@ -3325,6 +3325,24 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Arquivada'**
   String get chatStatusArchived;
+
+  /// No description provided for @happeningIn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Acontecendo em '**
+  String get happeningIn;
+
+  /// No description provided for @eventParticipate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Participar'**
+  String get eventParticipate;
+
+  /// No description provided for @eventGoing.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} vão'**
+  String eventGoing(String count);
 }
 
 class _AppLocalizationsDelegate

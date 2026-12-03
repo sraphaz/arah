@@ -8,95 +8,29 @@ import '../config/constants.dart';
 class AppTheme {
   AppTheme._();
 
-  static TextStyle _style({
-    required double size,
-    required FontWeight weight,
-    required Color color,
-    required String fontFamily,
-    double? height,
-    double? letterSpacing,
-  }) {
-    return TextStyle(
-      fontFamily: fontFamily,
-      fontSize: size,
-      fontWeight: weight,
-      color: color,
-      height: height,
-      letterSpacing: letterSpacing,
-    );
-  }
-
+  /// Escala do UI kit ([ArahType]) nos papéis do Material. Telas que usam
+  /// `Theme.of(context).textTheme` recebem Sora/Geist com as mesmas medidas.
   static TextTheme _textTheme(Brightness brightness) {
-    final onSurface = brightness == Brightness.dark
-        ? AppDesignTokens.onSurface
-        : AppDesignTokens.onSurfaceLight;
-    final onMuted = brightness == Brightness.dark
-        ? AppDesignTokens.onSurfaceMuted
-        : AppDesignTokens.onSurfaceMutedLight;
-    const display = AppDesignTokens.fontFamilyDisplay;
-    const body = AppDesignTokens.fontFamilyBody;
-
+    final isDark = brightness == Brightness.dark;
+    final fg = isDark ? ArahColors.fg : AppDesignTokens.onSurfaceLight;
+    final fg2 = isDark ? ArahColors.fg2 : AppDesignTokens.onSurfaceMutedLight;
+    final fg3 = isDark ? ArahColors.fg3 : AppDesignTokens.onSurfaceMutedLight;
     return TextTheme(
-      displaySmall: _style(
-        size: AppDesignTokens.fontSize4xl,
-        weight: FontWeight.w700,
-        color: onSurface,
-        fontFamily: display,
-        letterSpacing: AppDesignTokens.letterSpacingTight,
-      ),
-      headlineMedium: _style(
-        size: AppDesignTokens.fontSize2xl,
-        weight: FontWeight.w600,
-        color: onSurface,
-        fontFamily: display,
-        letterSpacing: AppDesignTokens.letterSpacingTight,
-      ),
-      titleLarge: _style(
-        size: AppDesignTokens.fontSizeXl,
-        weight: FontWeight.w600,
-        color: onSurface,
-        fontFamily: display,
-      ),
-      titleMedium: _style(
-        size: AppDesignTokens.fontSizeLg,
-        weight: FontWeight.w600,
-        color: onSurface,
-        fontFamily: display,
-      ),
-      bodyLarge: _style(
-        size: AppDesignTokens.fontSizeBase,
-        weight: FontWeight.w400,
-        color: onSurface,
-        fontFamily: body,
-        height: 1.5,
-      ),
-      bodyMedium: _style(
-        size: AppDesignTokens.fontSizeSm,
-        weight: FontWeight.w400,
-        color: onMuted,
-        fontFamily: body,
-        height: 1.5,
-      ),
-      bodySmall: _style(
-        size: AppDesignTokens.fontSizeXs,
-        weight: FontWeight.w400,
-        color: onMuted,
-        fontFamily: body,
-        height: 1.4,
-      ),
-      labelLarge: _style(
-        size: AppDesignTokens.fontSizeSm,
-        weight: FontWeight.w600,
-        color: onSurface,
-        fontFamily: body,
-        letterSpacing: AppDesignTokens.letterSpacingWide,
-      ),
-      labelSmall: _style(
-        size: AppDesignTokens.fontSizeXs,
-        weight: FontWeight.w500,
-        color: onMuted,
-        fontFamily: body,
-      ),
+      displayLarge: ArahType.displayXl.copyWith(color: fg, fontSize: 40),
+      displayMedium: ArahType.displayXl.copyWith(color: fg, fontSize: 34),
+      displaySmall: ArahType.displayXl.copyWith(color: fg),
+      headlineLarge: ArahType.displayXl.copyWith(color: fg, fontSize: 26),
+      headlineMedium: ArahType.displayLg.copyWith(color: fg, fontSize: 24),
+      headlineSmall: ArahType.displayLg.copyWith(color: fg),
+      titleLarge: ArahType.displayMd.copyWith(color: fg, fontSize: 18),
+      titleMedium: ArahType.displayMd.copyWith(color: fg, fontSize: 15.5),
+      titleSmall: ArahType.displaySm.copyWith(color: fg),
+      bodyLarge: ArahType.bodyLg.copyWith(color: fg),
+      bodyMedium: ArahType.body.copyWith(color: fg2),
+      bodySmall: ArahType.bodySm.copyWith(color: fg2, fontSize: 12.5),
+      labelLarge: ArahType.button.copyWith(color: fg, fontSize: 14),
+      labelMedium: ArahType.label.copyWith(color: fg2),
+      labelSmall: ArahType.caption.copyWith(color: fg3),
     );
   }
 
@@ -104,6 +38,8 @@ class AppTheme {
     final isDark = brightness == Brightness.dark;
     final colors = isDark ? AppColors.dark : AppColors.light;
     final textTheme = _textTheme(brightness);
+    final line = isDark ? ArahColors.line : colors.outline;
+    final lineHi = isDark ? ArahColors.lineHi : colors.outline;
 
     return ThemeData(
       useMaterial3: true,
@@ -136,10 +72,10 @@ class AppTheme {
         centerTitle: false,
         elevation: 0,
         scrolledUnderElevation: 0,
-        backgroundColor: colors.surfaceElevated.withValues(alpha: 0.92),
+        backgroundColor: Colors.transparent,
         foregroundColor: colors.onSurface,
         surfaceTintColor: Colors.transparent,
-        titleTextStyle: textTheme.titleLarge,
+        titleTextStyle: textTheme.headlineSmall,
       ),
       scaffoldBackgroundColor: colors.surface,
       navigationBarTheme: NavigationBarThemeData(
@@ -168,139 +104,271 @@ class AppTheme {
         unselectedItemColor: colors.onSurfaceSubtle,
         backgroundColor: colors.surfaceElevated,
       ),
+      // `Card` do UI kit sem degradê (o Material não pinta degradê): fundo
+      // `T.cardFlat`, borda fina e raio 20. Para o card completo, ArahCard.
       cardTheme: CardThemeData(
-        color: colors.surfaceContainer,
+        color: isDark ? ArahColors.card : colors.surfaceContainer,
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppDesignTokens.radiusCard),
-          side: BorderSide(color: colors.outlineSubtle),
+          borderRadius: BorderRadius.circular(ArahRadius.card),
+          side: BorderSide(color: line),
         ),
       ),
-      dividerTheme: DividerThemeData(
-        color: colors.outlineSubtle,
-        thickness: 1,
-        space: 1,
+      listTileTheme: ListTileThemeData(
+        contentPadding: const EdgeInsets.symmetric(horizontal: ArahSpace.page),
+        iconColor: colors.primary,
+        titleTextStyle: textTheme.titleSmall,
+        subtitleTextStyle: textTheme.bodySmall,
+        leadingAndTrailingTextStyle: textTheme.labelSmall,
+        minVerticalPadding: 10,
       ),
+      dividerTheme: DividerThemeData(color: line, thickness: 1, space: 1),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: colors.surfaceContainer,
+        backgroundColor: isDark ? ArahColors.cardHi : colors.surfaceContainer,
         contentTextStyle: textTheme.bodyMedium?.copyWith(color: colors.onSurface),
         insetPadding: AppDesignTokens.snackBarInsets,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppDesignTokens.radiusSnackBar),
-          side: BorderSide(color: colors.accentBorder),
+          borderRadius: BorderRadius.circular(ArahRadius.tile),
+          side: BorderSide(color: lineHi),
         ),
       ),
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(
-          minimumSize: const Size(AppConstants.minTouchTargetSize, AppConstants.minTouchTargetSize),
+          minimumSize: const Size(ArahSpace.touch, ArahSpace.touch),
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          foregroundColor: colors.onSurface,
         ),
       ),
+      // `Btn kind="primary"`. O Material não pinta degradê: usamos o meio do
+      // `T.greenGrad`. Para o degradê com brilho, ArahButton.
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size(88, AppConstants.minTouchTargetSize),
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppConstants.spacingLg,
-            vertical: AppConstants.spacingSm + 2,
-          ),
-          backgroundColor: colors.primary,
-          foregroundColor: AppDesignTokens.textOnAccent,
-          textStyle: textTheme.labelLarge,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppDesignTokens.radiusButton),
-          ),
+          minimumSize: const Size(64, ArahSpace.touch),
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 18),
+          backgroundColor: isDark ? _greenMid : colors.primary,
+          foregroundColor: ArahColors.onAccent,
+          disabledBackgroundColor: line,
+          disabledForegroundColor: colors.onSurfaceSubtle,
+          textStyle: ArahType.button,
+          elevation: 0,
+          shape: _buttonShape,
         ),
       ),
-      textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(
-          minimumSize: const Size(64, AppConstants.minTouchTargetSize),
-          padding: const EdgeInsets.symmetric(horizontal: AppConstants.spacingMd),
-          foregroundColor: colors.link,
-          textStyle: textTheme.labelLarge?.copyWith(color: colors.link),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          minimumSize: const Size(64, ArahSpace.touch),
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 18),
+          backgroundColor: isDark ? _greenMid : colors.primary,
+          foregroundColor: ArahColors.onAccent,
+          textStyle: ArahType.button,
+          elevation: 0,
+          shape: _buttonShape,
         ),
       ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: colors.surfaceContainer.withValues(alpha: 0.6),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppConstants.radiusMd),
-          borderSide: BorderSide(color: colors.outline),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppConstants.radiusMd),
-          borderSide: BorderSide(color: colors.outline),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppConstants.radiusMd),
-          borderSide: BorderSide(color: colors.primary, width: 1.5),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppConstants.radiusMd),
-          borderSide: BorderSide(color: colors.error),
-        ),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppConstants.spacingMd,
-          vertical: AppConstants.spacingSm + 4,
-        ),
-        labelStyle: textTheme.bodyMedium,
-        hintStyle: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceSubtle),
-      ),
+      // `Btn kind="secondary"`.
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size(88, AppConstants.minTouchTargetSize),
+          minimumSize: const Size(64, ArahSpace.touch),
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 18),
+          foregroundColor: colors.onSurface,
+          side: BorderSide(color: lineHi),
+          textStyle: ArahType.button,
+          shape: _buttonShape,
+        ),
+      ),
+      // `Btn kind="ghost"`.
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          minimumSize: const Size(48, ArahSpace.touch),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
           foregroundColor: colors.primary,
-          side: BorderSide(color: colors.accentBorder),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppDesignTokens.radiusButton),
+          textStyle: ArahType.button.copyWith(fontSize: 14),
+          shape: _buttonShape,
+        ),
+      ),
+      // `jInput`: fundo cardFlat, borda fina, raio 14, Geist 15.
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: isDark ? ArahColors.card : colors.surfaceContainer,
+        border: _inputBorder(line),
+        enabledBorder: _inputBorder(line),
+        focusedBorder: _inputBorder(colors.primary),
+        errorBorder: _inputBorder(colors.error),
+        focusedErrorBorder: _inputBorder(colors.error),
+        disabledBorder: _inputBorder(line),
+        contentPadding:
+            const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+        labelStyle: textTheme.bodyMedium,
+        floatingLabelStyle: ArahType.label.copyWith(color: colors.primary),
+        hintStyle: ArahType.bodyLg.copyWith(color: colors.onSurfaceSubtle),
+        helperStyle: textTheme.labelSmall,
+        errorStyle: ArahType.caption.copyWith(color: colors.error),
+        prefixIconColor: colors.onSurfaceVariant,
+        suffixIconColor: colors.onSurfaceVariant,
+      ),
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: colors.primary,
+        selectionColor: colors.accentSubtle,
+        selectionHandleColor: colors.primary,
+      ),
+      // `Chip`: pílula transparente com borda fina; ativo = fundo "dim".
+      chipTheme: ChipThemeData(
+        backgroundColor: Colors.transparent,
+        selectedColor: isDark ? ArahColors.canopyDim : colors.accentSubtle,
+        disabledColor: Colors.transparent,
+        checkmarkColor: colors.primary,
+        labelStyle: ArahType.chip.copyWith(color: colors.onSurfaceVariant),
+        secondaryLabelStyle: ArahType.chip.copyWith(color: colors.primary),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        side: WidgetStateBorderSide.resolveWith(
+          (states) => BorderSide(
+            color: states.contains(WidgetState.selected)
+                ? Colors.transparent
+                : line,
+          ),
+        ),
+        shape: const StadiumBorder(),
+        showCheckmark: false,
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          textStyle: WidgetStatePropertyAll(ArahType.chip),
+          side: WidgetStatePropertyAll(BorderSide(color: line)),
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? (isDark ? ArahColors.canopyDim : colors.accentSubtle)
+                : Colors.transparent,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? colors.primary
+                : colors.onSurfaceVariant,
           ),
         ),
       ),
-      chipTheme: ChipThemeData(
-        backgroundColor: colors.surfaceContainer,
-        selectedColor: colors.primary,
-        disabledColor: colors.surfaceContainer.withValues(alpha: 0.5),
-        labelStyle: textTheme.labelLarge!,
-        secondaryLabelStyle: textTheme.labelLarge!.copyWith(color: AppDesignTokens.textOnAccent),
-        padding: const EdgeInsets.symmetric(horizontal: AppConstants.spacingSm),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppConstants.radiusXl),
-          side: BorderSide(color: colors.outlineSubtle),
-        ),
+      tabBarTheme: TabBarThemeData(
+        labelColor: colors.primary,
+        unselectedLabelColor: colors.onSurfaceVariant,
+        labelStyle: ArahType.chip.copyWith(fontWeight: FontWeight.w600),
+        unselectedLabelStyle: ArahType.chip,
+        indicatorColor: colors.primary,
+        indicatorSize: TabBarIndicatorSize.label,
+        dividerColor: line,
+        overlayColor: const WidgetStatePropertyAll(Colors.transparent),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: colors.primary,
-        foregroundColor: AppDesignTokens.textOnAccent,
+        backgroundColor: isDark ? _greenMid : colors.primary,
+        foregroundColor: ArahColors.onAccent,
         elevation: 0,
+        highlightElevation: 0,
+        extendedTextStyle: ArahType.button,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppConstants.radiusLg),
+          borderRadius: BorderRadius.circular(ArahRadius.tile),
+        ),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? ArahColors.onAccent
+              : colors.onSurfaceVariant,
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? colors.primary
+              : (isDark ? ArahColors.card : colors.surfaceContainer),
+        ),
+        trackOutlineColor: WidgetStatePropertyAll(line),
+      ),
+      checkboxTheme: CheckboxThemeData(
+        fillColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? colors.primary
+              : Colors.transparent,
+        ),
+        checkColor: const WidgetStatePropertyAll(ArahColors.onAccent),
+        side: BorderSide(color: lineHi, width: 1.5),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+      ),
+      radioTheme: RadioThemeData(
+        fillColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? colors.primary
+              : colors.onSurfaceSubtle,
         ),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: colors.primary,
-        linearTrackColor: colors.outlineSubtle,
-        circularTrackColor: colors.outlineSubtle,
+        linearTrackColor: line,
+        circularTrackColor: line,
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: colors.glassBackground,
+        backgroundColor: isDark ? ArahColors.cardHi : colors.glassBackground,
         surfaceTintColor: Colors.transparent,
+        titleTextStyle: textTheme.titleLarge,
+        contentTextStyle: textTheme.bodyMedium,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppDesignTokens.glassRadius),
-          side: BorderSide(color: colors.glassBorder),
+          borderRadius: BorderRadius.circular(ArahRadius.sheet),
+          side: BorderSide(color: lineHi),
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: colors.glassBackground,
+        backgroundColor: isDark ? ArahColors.surface : colors.glassBackground,
         surfaceTintColor: Colors.transparent,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(AppDesignTokens.glassRadius),
+        showDragHandle: false,
+        shape: RoundedRectangleBorder(
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(ArahRadius.sheet),
+          ),
+          side: BorderSide(color: line),
+        ),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: isDark ? ArahColors.cardHi : colors.surfaceContainer,
+        surfaceTintColor: Colors.transparent,
+        textStyle: textTheme.bodyLarge,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(ArahRadius.button),
+          side: BorderSide(color: line),
+        ),
+      ),
+      dropdownMenuTheme: DropdownMenuThemeData(
+        textStyle: textTheme.bodyLarge,
+        menuStyle: MenuStyle(
+          backgroundColor: WidgetStatePropertyAll(
+              isDark ? ArahColors.cardHi : colors.surfaceContainer),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(ArahRadius.button),
+              side: BorderSide(color: line),
+            ),
           ),
         ),
       ),
+      tooltipTheme: TooltipThemeData(
+        decoration: BoxDecoration(
+          color: isDark ? ArahColors.cardHi : colors.onSurface,
+          borderRadius: BorderRadius.circular(ArahRadius.xs),
+          border: Border.all(color: lineHi),
+        ),
+        textStyle: ArahType.caption.copyWith(color: ArahColors.fg),
+      ),
     );
   }
+
+  /// Meio do `T.greenGrad` (#93D29C → #6FB98C), para widgets do Material que
+  /// não pintam degradê.
+  static const Color _greenMid = Color(0xFF81C594);
+
+  static const OutlinedBorder _buttonShape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.all(Radius.circular(ArahRadius.button)),
+  );
+
+  static OutlineInputBorder _inputBorder(Color color) => OutlineInputBorder(
+        borderRadius: BorderRadius.circular(ArahRadius.input),
+        borderSide: BorderSide(color: color),
+      );
 
   static ThemeData get light => _baseTheme(Brightness.light);
 

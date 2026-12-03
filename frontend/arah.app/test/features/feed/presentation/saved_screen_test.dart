@@ -8,11 +8,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 Widget _app(ProviderContainer container) => UncontrolledProviderScope(
       container: container,
-      child: MaterialApp(
-        locale: const Locale('pt'),
+      child: const MaterialApp(
+        locale: Locale('pt'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const SavedScreen(),
+        home: SavedScreen(),
       ),
     );
 

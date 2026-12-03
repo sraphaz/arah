@@ -76,7 +76,7 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               ),
               ArahSettingsRow(
-                symbol: 'contrast',
+                symbol: 'palette',
                 label: l10n.appearance,
                 detail: themeLabel,
                 tone: ArahTone.event,
@@ -116,8 +116,8 @@ class SettingsScreen extends ConsumerWidget {
             },
             options: [
               (ThemeMode.dark, l10n.themeDark, 'dark_mode', ArahTone.canopy),
-              (ThemeMode.light, l10n.themeLight, 'light_mode', ArahTone.canopy),
-              (ThemeMode.system, l10n.themeSystem, 'contrast', ArahTone.canopy),
+              (ThemeMode.light, l10n.themeLight, 'circle', ArahTone.canopy),
+              (ThemeMode.system, l10n.themeSystem, 'settings', ArahTone.canopy),
             ],
           ),
         ),

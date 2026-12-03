@@ -20,10 +20,14 @@ class GeoLocationNotifier extends StateNotifier<GeoPosition?> {
 
   /// Obtém a posição atual e atualiza o estado. Não faz nada se permissão for negada.
   /// Chamar ao iniciar o app ou ao entrar na área do feed/território.
-  Future<void> fetch() async {
+  ///
+  /// Devolve a posição obtida nesta chamada, ou null se não deu (sem serviço,
+  /// sem permissão, falha): quem precisa de posição *de agora* (verificar
+  /// residência) usa o retorno, nunca o estado, que pode ser antigo.
+  Future<GeoPosition?> fetch() async {
     final serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
-      return;
+      return null;
     }
 
     var permission = await Geolocator.checkPermission();
@@ -36,7 +40,7 @@ class GeoLocationNotifier extends StateNotifier<GeoPosition?> {
     }
     if (permission == LocationPermission.denied ||
         permission == LocationPermission.deniedForever) {
-      return;
+      return null;
     }
 
     // Obter posição; em alguns contextos (ex.: Web) a primeira chamada após aceitar permissão pode falhar — tentar até 2x.
@@ -48,17 +52,19 @@ class GeoLocationNotifier extends StateNotifier<GeoPosition?> {
             timeLimit: Duration(seconds: attempt == 0 ? 8 : 12),
           ),
         );
-        state = GeoPosition(
+        final fresh = GeoPosition(
           latitude: position.latitude,
           longitude: position.longitude,
         );
-        return;
+        state = fresh;
+        return fresh;
       } catch (_) {
         if (attempt == 0) {
           await Future<void>.delayed(const Duration(milliseconds: 400));
         }
       }
     }
+    return null;
   }
 
   /// Limpa a posição (ex.: usuário desativou localização).

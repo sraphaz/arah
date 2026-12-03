@@ -2299,4 +2299,47 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get eventCancelledChip => 'Cancelado';
+
+  @override
+  String get membershipVisitorHint => 'Visitante vê o que é público. Morador participa de tudo que é do território.';
+
+  @override
+  String get residencyNotVerified => 'Residência ainda não verificada.';
+
+  @override
+  String get residencyVerifiedLocation => 'Residência verificada pela localização.';
+
+  @override
+  String residencyVerifiedLocationOn(String date) {
+    return 'Residência verificada pela localização em ${date}.';
+  }
+
+  @override
+  String get residencyVerifiedDocument => 'Residência verificada por comprovante.';
+
+  @override
+  String residencyVerifiedDocumentOn(String date) {
+    return 'Residência verificada por comprovante em ${date}.';
+  }
+
+  @override
+  String get residencyVerifyTitle => 'Verificar residência';
+
+  @override
+  String get residencyVerifyLocationHint => 'Na hora, se você estiver no território agora.';
+
+  @override
+  String get residencySendDocument => 'Enviar comprovante';
+
+  @override
+  String get residencySendDocumentHint => 'Conta de luz, água ou contrato. Fica privado: só a curadoria vê.';
+
+  @override
+  String get residencyDocumentSent => 'Comprovante enviado para a curadoria.';
+
+  @override
+  String get residencyDocumentSentTitle => 'Comprovante em análise';
+
+  @override
+  String get residencyDocumentSentHint => 'A curadoria do território vai conferir e avisar você.';
 }

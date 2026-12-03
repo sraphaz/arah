@@ -4394,6 +4394,84 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Cancelado'**
   String get eventCancelledChip;
+
+  /// No description provided for @membershipVisitorHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Visitante vê o que é público. Morador participa de tudo que é do território.'**
+  String get membershipVisitorHint;
+
+  /// No description provided for @residencyNotVerified.
+  ///
+  /// In pt, this message translates to:
+  /// **'Residência ainda não verificada.'**
+  String get residencyNotVerified;
+
+  /// No description provided for @residencyVerifiedLocation.
+  ///
+  /// In pt, this message translates to:
+  /// **'Residência verificada pela localização.'**
+  String get residencyVerifiedLocation;
+
+  /// No description provided for @residencyVerifiedLocationOn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Residência verificada pela localização em {date}.'**
+  String residencyVerifiedLocationOn(String date);
+
+  /// No description provided for @residencyVerifiedDocument.
+  ///
+  /// In pt, this message translates to:
+  /// **'Residência verificada por comprovante.'**
+  String get residencyVerifiedDocument;
+
+  /// No description provided for @residencyVerifiedDocumentOn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Residência verificada por comprovante em {date}.'**
+  String residencyVerifiedDocumentOn(String date);
+
+  /// No description provided for @residencyVerifyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Verificar residência'**
+  String get residencyVerifyTitle;
+
+  /// No description provided for @residencyVerifyLocationHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Na hora, se você estiver no território agora.'**
+  String get residencyVerifyLocationHint;
+
+  /// No description provided for @residencySendDocument.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar comprovante'**
+  String get residencySendDocument;
+
+  /// No description provided for @residencySendDocumentHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conta de luz, água ou contrato. Fica privado: só a curadoria vê.'**
+  String get residencySendDocumentHint;
+
+  /// No description provided for @residencyDocumentSent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comprovante enviado para a curadoria.'**
+  String get residencyDocumentSent;
+
+  /// No description provided for @residencyDocumentSentTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comprovante em análise'**
+  String get residencyDocumentSentTitle;
+
+  /// No description provided for @residencyDocumentSentHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'A curadoria do território vai conferir e avisar você.'**
+  String get residencyDocumentSentHint;
 }
 
 class _AppLocalizationsDelegate

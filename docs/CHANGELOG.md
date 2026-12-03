@@ -9,6 +9,18 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Verificação de residência por localização e por comprovante (2026-12-03)
+
+- App: "Sua participação" refeita com o design system.
+  - Mostra o papel e o estado da verificação: não verificada, ou verificada pela localização ou por comprovante, com a data.
+  - Morador ainda não verificado vê duas formas de verificar:
+    - **pela localização**: pega a posição de agora e chama `verify-residency/geo`;
+    - **por comprovante**: envia o arquivo para `verify-residency/document/upload`. O arquivo fica privado e abre uma verificação para a curadoria.
+  - Visitante vê só "Solicitar residência". Antes aparecia também "verificar por localização", que sempre falhava porque a API exige ser morador.
+- BFF: o envio do comprovante foi documentado no registry da jornada `membership`.
+- `imageMimeType` foi para `core/utils/image_mime.dart` e é usado pela foto do perfil e pelo comprovante.
+- Testes: flags e datas da verificação; o que visitante, morador e morador verificado veem.
+
 ### Adicionado — Detalhe do evento: participação, quem vai e cancelar (2026-12-03)
 
 - API:

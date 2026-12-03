@@ -2291,4 +2291,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eventCancelledChip => 'Cancelled';
+
+  @override
+  String get membershipVisitorHint => 'Visitors see what is public. Residents take part in everything in the territory.';
+
+  @override
+  String get residencyNotVerified => 'Residency not verified yet.';
+
+  @override
+  String get residencyVerifiedLocation => 'Residency verified by location.';
+
+  @override
+  String residencyVerifiedLocationOn(String date) {
+    return 'Residency verified by location on ${date}.';
+  }
+
+  @override
+  String get residencyVerifiedDocument => 'Residency verified by document.';
+
+  @override
+  String residencyVerifiedDocumentOn(String date) {
+    return 'Residency verified by document on ${date}.';
+  }
+
+  @override
+  String get residencyVerifyTitle => 'Verify residency';
+
+  @override
+  String get residencyVerifyLocationHint => 'Instant, if you are in the territory right now.';
+
+  @override
+  String get residencySendDocument => 'Send proof of address';
+
+  @override
+  String get residencySendDocumentHint => 'Utility bill or lease. Kept private: only curators see it.';
+
+  @override
+  String get residencyDocumentSent => 'Proof sent to the curators.';
+
+  @override
+  String get residencyDocumentSentTitle => 'Proof under review';
+
+  @override
+  String get residencyDocumentSentHint => 'The territory curators will review it and let you know.';
 }

@@ -1,3 +1,6 @@
+import 'package:dio/dio.dart';
+import 'package:http_parser/http_parser.dart';
+
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/network/bff_client.dart';
 import '../models/membership_info.dart';
@@ -56,5 +59,27 @@ class MembershipRepository {
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw ApiException('HTTP ${response.statusCode}', statusCode: response.statusCode);
     }
+  }
+
+  /// Envia o comprovante de residência (fica privado: só a curadoria vê) e
+  /// abre a verificação para a curadoria do território.
+  Future<void> uploadResidencyDocument({
+    required String territoryId,
+    required List<int> bytes,
+    required String fileName,
+    required String mimeType,
+  }) async {
+    final formData = FormData.fromMap({
+      'file': MultipartFile.fromBytes(
+        bytes,
+        filename: fileName,
+        contentType: MediaType.parse(mimeType),
+      ),
+    });
+    await _client.postMultipart(
+      'membership',
+      '$territoryId/verify-residency/document/upload',
+      formData: formData,
+    );
   }
 }

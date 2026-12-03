@@ -830,5 +830,20 @@
   "eventNoParticipants": "Ninguém confirmou ainda.",
   "eventGoingLabel": "vai",
   "eventInterestedLabel": "interesse",
-  "eventCancelledChip": "Cancelado"
+  "eventCancelledChip": "Cancelado",
+  "membershipVisitorHint": "Visitante vê o que é público. Morador participa de tudo que é do território.",
+  "residencyNotVerified": "Residência ainda não verificada.",
+  "residencyVerifiedLocation": "Residência verificada pela localização.",
+  "residencyVerifiedLocationOn": "Residência verificada pela localização em {date}.",
+  "@residencyVerifiedLocationOn": {"placeholders": {"date": {"type": "String"}}},
+  "residencyVerifiedDocument": "Residência verificada por comprovante.",
+  "residencyVerifiedDocumentOn": "Residência verificada por comprovante em {date}.",
+  "@residencyVerifiedDocumentOn": {"placeholders": {"date": {"type": "String"}}},
+  "residencyVerifyTitle": "Verificar residência",
+  "residencyVerifyLocationHint": "Na hora, se você estiver no território agora.",
+  "residencySendDocument": "Enviar comprovante",
+  "residencySendDocumentHint": "Conta de luz, água ou contrato. Fica privado: só a curadoria vê.",
+  "residencyDocumentSent": "Comprovante enviado para a curadoria.",
+  "residencyDocumentSentTitle": "Comprovante em análise",
+  "residencyDocumentSentHint": "A curadoria do território vai conferir e avisar você."
 }

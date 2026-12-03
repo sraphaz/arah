@@ -45,7 +45,6 @@ class ExploreScreen extends ConsumerWidget {
           symbol: 'how_to_vote',
           label: l10n.governance,
           tone: ArahTone.alert,
-          badge: l10n.badgeNew,
           onTap: () => context.push('/governance?territoryId=$territoryId'),
         ),
         ArahToolTile(

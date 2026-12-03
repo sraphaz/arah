@@ -33,6 +33,10 @@ public sealed class LocalMediaProcessingService : IMediaProcessingService
         var decoded = await DecodeAsync(stream, cancellationToken)
             ?? throw new InvalidOperationException("Não foi possível decodificar a imagem.");
         using var bitmap = decoded.Bitmap;
+        if (decoded.IsAnimated)
+        {
+            return new MemoryStream(decoded.Source, writable: false);
+        }
 
         var (newWidth, newHeight) = CalculateDimensions(bitmap.Width, bitmap.Height, maxWidth, maxHeight);
         var format = EncodableFormat(decoded.Format) ?? SKEncodedImageFormat.Jpeg;
@@ -49,6 +53,10 @@ public sealed class LocalMediaProcessingService : IMediaProcessingService
         var decoded = await DecodeAsync(stream, cancellationToken)
             ?? throw new InvalidOperationException("Não foi possível decodificar a imagem.");
         using var bitmap = decoded.Bitmap;
+        if (decoded.IsAnimated)
+        {
+            return new MemoryStream(decoded.Source, writable: false);
+        }
 
         var (newWidth, newHeight) = CalculateDimensions(
             bitmap.Width,
@@ -95,7 +103,10 @@ public sealed class LocalMediaProcessingService : IMediaProcessingService
         return bitmap.Width <= _options.MaxImageWidthPx && bitmap.Height <= _options.MaxImageHeightPx;
     }
 
-    private sealed record DecodedImage(SKBitmap Bitmap, SKEncodedImageFormat Format);
+    /// <param name="Bitmap">Pixels já em sRGB e na orientação de exibição (EXIF aplicado).</param>
+    /// <param name="Source">Bytes originais (devolvidos sem alteração quando a imagem é animada).</param>
+    /// <param name="IsAnimated">GIF/WebP com mais de um quadro.</param>
+    private sealed record DecodedImage(SKBitmap Bitmap, SKEncodedImageFormat Format, byte[] Source, bool IsAnimated);
 
     /// <summary>
     /// Lê o stream inteiro e decodifica. Retorna null quando não é uma imagem suportada.
@@ -110,23 +121,69 @@ public sealed class LocalMediaProcessingService : IMediaProcessingService
             return null;
         }
 
-        using var data = SKData.CreateCopy(buffer.ToArray());
+        var bytes = buffer.ToArray();
+        using var data = SKData.CreateCopy(bytes);
         using var codec = SKCodec.Create(data);
         if (codec == null || codec.Info.Width <= 0 || codec.Info.Height <= 0)
         {
             return null;
         }
 
-        var info = new SKImageInfo(codec.Info.Width, codec.Info.Height, SKColorType.Rgba8888, SKAlphaType.Premul);
-        var bitmap = new SKBitmap(info);
-        var result = codec.GetPixels(info, bitmap.GetPixels());
+        // Converte para sRGB na decodificação (ex.: JPEG Display-P3): o arquivo
+        // regravado não leva o perfil ICC, então os pixels precisam já estar em sRGB.
+        using var srgb = SKColorSpace.CreateSrgb();
+        var info = new SKImageInfo(codec.Info.Width, codec.Info.Height, SKColorType.Rgba8888, SKAlphaType.Premul, srgb);
+        var raw = new SKBitmap(info);
+        var result = codec.GetPixels(info, raw.GetPixels());
         if (result is not (SKCodecResult.Success or SKCodecResult.IncompleteInput))
         {
-            bitmap.Dispose();
+            raw.Dispose();
             return null;
         }
 
-        return new DecodedImage(bitmap, codec.EncodedFormat);
+        var oriented = ApplyOrigin(raw, codec.EncodedOrigin);
+        if (!ReferenceEquals(oriented, raw))
+        {
+            raw.Dispose();
+        }
+
+        return new DecodedImage(oriented, codec.EncodedFormat, bytes, codec.FrameCount > 1);
+    }
+
+    /// <summary>
+    /// Aplica a orientação EXIF aos pixels. O arquivo regravado não leva os metadados
+    /// EXIF, então sem isso fotos de celular ficariam deitadas ou de cabeça para baixo.
+    /// </summary>
+    private static SKBitmap ApplyOrigin(SKBitmap source, SKEncodedOrigin origin)
+    {
+        float w = source.Width;
+        float h = source.Height;
+        // x' = a·x + b·y + c ; y' = d·x + e·y + f
+        (float a, float b, float c, float d, float e, float f, bool swap)? m = origin switch
+        {
+            SKEncodedOrigin.TopRight => (-1, 0, w, 0, 1, 0, false),
+            SKEncodedOrigin.BottomRight => (-1, 0, w, 0, -1, h, false),
+            SKEncodedOrigin.BottomLeft => (1, 0, 0, 0, -1, h, false),
+            SKEncodedOrigin.LeftTop => (0, 1, 0, 1, 0, 0, true),
+            SKEncodedOrigin.RightTop => (0, -1, h, 1, 0, 0, true),
+            SKEncodedOrigin.RightBottom => (0, -1, h, -1, 0, w, true),
+            SKEncodedOrigin.LeftBottom => (0, 1, 0, -1, 0, w, true),
+            _ => null,
+        };
+        if (m is not { } t)
+        {
+            return source;
+        }
+
+        var info = t.swap
+            ? new SKImageInfo(source.Height, source.Width, source.ColorType, source.AlphaType, source.ColorSpace)
+            : source.Info;
+        var target = new SKBitmap(info);
+        using var canvas = new SKCanvas(target);
+        canvas.SetMatrix(new SKMatrix(t.a, t.b, t.c, t.d, t.e, t.f, 0, 0, 1));
+        canvas.DrawBitmap(source, 0, 0);
+        canvas.Flush();
+        return target;
     }
 
     private static MemoryStream Encode(SKBitmap source, int width, int height, SKEncodedImageFormat format, int quality)
@@ -142,9 +199,14 @@ public sealed class LocalMediaProcessingService : IMediaProcessingService
                 target = resized;
             }
 
-            using var image = SKImage.FromBitmap(target);
-            using var encoded = image.Encode(format, quality)
-                ?? throw new InvalidOperationException($"Falha ao codificar a imagem como {format}.");
+            using var pixmap = target.PeekPixels();
+            using var encoded = format switch
+            {
+                // zlib 9: compressão máxima, como o BestCompression do ImageSharp.
+                SKEncodedImageFormat.Png => pixmap.Encode(new SKPngEncoderOptions(SKPngEncoderFilterFlags.AllFilters, 9)),
+                SKEncodedImageFormat.Webp => pixmap.Encode(new SKWebpEncoderOptions(SKWebpEncoderCompression.Lossy, quality)),
+                _ => pixmap.Encode(new SKJpegEncoderOptions(quality, SKJpegEncoderDownsample.Downsample420, SKJpegEncoderAlphaOption.Ignore)),
+            } ?? throw new InvalidOperationException($"Falha ao codificar a imagem como {format}.");
 
             var output = new MemoryStream();
             encoded.SaveTo(output);
@@ -182,7 +244,7 @@ public sealed class LocalMediaProcessingService : IMediaProcessingService
     {
         return mimeType.ToLowerInvariant() switch
         {
-            "image/png" => (SKEncodedImageFormat.Png, 100),
+            "image/png" => (SKEncodedImageFormat.Png, 100), // qualidade ignorada no PNG
             "image/webp" => (SKEncodedImageFormat.Webp, DefaultQuality),
             _ => (SKEncodedImageFormat.Jpeg, DefaultQuality),
         };

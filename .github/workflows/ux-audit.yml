@@ -30,6 +30,8 @@ jobs:
           cache: 'npm'
           cache-dependency-path: frontend/arah.app/e2e/package-lock.json
       - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
       - run: flutter build web
       - working-directory: frontend/arah.app/e2e
         run: npm ci

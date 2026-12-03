@@ -9,6 +9,15 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Alterado — Mercado no estilo do handoff (2026-12-03)
+
+- Mercado como o `MarketScreen` do UI kit:
+  - seletor em blocos (Buscar / Minha loja) no lugar das abas;
+  - busca e um aviso da economia local;
+  - produtos em grade de dois, com capa (foto ou gradiente com ícone), título, loja com avatar, preço em verde e o botão de pôr na sacola;
+  - "Finalizar" fixo embaixo quando há itens na sacola.
+- Teste de widget da tela.
+
 ### Corrigido — Valores em reais no formato do idioma (2026-12-03)
 
 - Preços e saldos saem como "R$ 18,00" em português e "R$18.00" em inglês, no lugar de "BRL 18.00".

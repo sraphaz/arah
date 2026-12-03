@@ -12,6 +12,7 @@
 **MainShell + Feed parity mobile**: ✅ visualmente no nível do handoff; gate com limite global de 3% + limites por região (top bar, filtros, banner, primeiro post, barra inferior)  
 **Design system do app**: ✅ tokens gerados de `design-system/tokens`, tema, componentes e `ArahPage`; gate contra estilo à mão ([DESIGN_SYSTEM_APP](./frontend/flutter/DESIGN_SYSTEM_APP.md))  
 **Abas principais (UX onda 2)**: 🔄 Explorar, Publicar, Serviços e Perfil montadas com o design system  
+**Mercado (UX)**: 🔄 busca em grade e seletor em blocos do `MarketScreen`  
 **Moeda (UX)**: ✅ valores em reais no formato do idioma (R$ 18,00)  
 **Gestão (UX)**: 🔄 curadoria no visual do `ManageScreen` (cabeçalho, números, fila, votação)  
 **Minha loja (UX)**: 🔄 convite para abrir e painel da loja no visual do `StoreScreen`  

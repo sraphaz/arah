@@ -2,21 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/utils/money.dart';
-import '../../../../core/config/constants.dart';
+import '../../../../core/design_system.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/territory_provider.dart';
-import '../../../../core/theme/app_design_tokens.dart';
+import '../../../../core/utils/money.dart';
 import '../../../../core/widgets/app_snackbar.dart';
-import '../../../../core/widgets/arah_empty_state.dart';
 import '../../../../core/widgets/arah_loading_indicator.dart';
-import '../../../../core/widgets/arah_app_bar.dart';
-import '../../../../core/widgets/arah_scaffold.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../data/models/marketplace_item.dart';
 import '../providers/marketplace_provider.dart';
 import '../widgets/my_store_tab.dart';
 
+enum _MarketTab { search, myStore }
+
+/// Mercado (`MarketScreen` do UI kit): seletor em blocos entre o mercado do
+/// território e Minha loja, busca, produtos em grade de dois e a sacola.
 class MarketplaceScreen extends ConsumerStatefulWidget {
   const MarketplaceScreen({super.key});
 
@@ -24,15 +24,13 @@ class MarketplaceScreen extends ConsumerStatefulWidget {
   ConsumerState<MarketplaceScreen> createState() => _MarketplaceScreenState();
 }
 
-class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen>
-    with SingleTickerProviderStateMixin {
+class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen> {
   final _queryController = TextEditingController();
-  late final TabController _tabController;
+  _MarketTab _tab = _MarketTab.search;
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(marketplaceProvider.notifier).search('');
       ref.read(marketplaceProvider.notifier).loadMyStore();
@@ -42,7 +40,6 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen>
   @override
   void dispose() {
     _queryController.dispose();
-    _tabController.dispose();
     super.dispose();
   }
 
@@ -51,125 +48,64 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen>
     return items.length;
   }
 
-  void _openCheckoutJourney() => context.push('/checkout-journey');
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colors = context.appColors;
     final territoryId = ref.watch(selectedTerritoryIdValueProvider);
     final state = ref.watch(marketplaceProvider);
     final notifier = ref.read(marketplaceProvider.notifier);
     final cartCount = _cartItemCount(state.cart);
 
     if (territoryId == null || territoryId.isEmpty) {
-      return ArahScaffold(
-        appBar: ArahAppBar(title: Text(l10n.marketplace)),
-        body: ArahEmptyState(
-          icon: Icons.terrain_outlined,
-          title: l10n.chooseTerritoryFirst,
+      return ArahPage(
+        title: l10n.marketplace,
+        body: ArahPageMessage(
+          child: ArahEmptyState(symbol: 'landscape', title: l10n.chooseTerritoryFirst),
         ),
       );
     }
 
-    return ArahScaffold(
-      appBar: ArahAppBar(
-        title: Text(l10n.marketplace),
-        bottom: TabBar(
-          controller: _tabController,
-          tabs: [
-            Tab(text: l10n.searchTab),
-            Tab(text: l10n.myStore),
-          ],
-        ),
-      ),
+    return ArahPage(
+      title: l10n.marketplace,
       body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (cartCount > 0)
-            _CartBar(
-              count: cartCount,
-              label: l10n.checkoutWithCount(cartCount),
-              onCheckout: _openCheckoutJourney,
-              colors: colors,
-            ),
-          Expanded(
-            child: TabBarView(
-              controller: _tabController,
-              children: [
-                _SearchTab(
-                  queryController: _queryController,
-                  state: state,
-                  notifier: notifier,
-                ),
-                MyStoreTab(state: state, notifier: notifier),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+                ArahSpace.page, 0, ArahSpace.page, ArahSpace.md),
+            child: ArahSegmented<_MarketTab>(
+              value: _tab,
+              onChanged: (tab) => setState(() => _tab = tab),
+              options: [
+                (_MarketTab.search, l10n.searchTab, 'storefront', ArahTone.canopy),
+                (_MarketTab.myStore, l10n.myStore, 'sell', ArahTone.canopy),
               ],
             ),
           ),
+          Expanded(
+            child: _tab == _MarketTab.search
+                ? _SearchTab(
+                    queryController: _queryController,
+                    state: state,
+                    notifier: notifier,
+                  )
+                : MyStoreTab(state: state, notifier: notifier),
+          ),
+          if (cartCount > 0)
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                    ArahSpace.page, ArahSpace.sm, ArahSpace.page, ArahSpace.md),
+                child: ArahButton(
+                  label: l10n.checkoutWithCount(cartCount),
+                  symbol: 'shopping_basket',
+                  expand: true,
+                  onPressed: () => context.push('/checkout-journey'),
+                ),
+              ),
+            ),
         ],
-      ),
-    );
-  }
-}
-
-class _CartBar extends StatelessWidget {
-  const _CartBar({
-    required this.count,
-    required this.label,
-    required this.onCheckout,
-    required this.colors,
-  });
-
-  final int count;
-  final String label;
-  final VoidCallback onCheckout;
-  final AppColors colors;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: colors.accentSubtle,
-      child: InkWell(
-        onTap: onCheckout,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppConstants.spacingMd,
-            vertical: AppConstants.spacingSm,
-          ),
-          child: Row(
-            children: [
-              Icon(Icons.shopping_cart_outlined, color: colors.primary, size: AppConstants.iconSizeMd),
-              const SizedBox(width: AppConstants.spacingSm),
-              Expanded(
-                child: Text(
-                  label,
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: colors.onSurface,
-                      ),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppConstants.spacingSm,
-                  vertical: AppConstants.spacingXs,
-                ),
-                decoration: BoxDecoration(
-                  color: colors.primary.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(AppConstants.radiusSm),
-                  border: Border.all(color: colors.accentBorder),
-                ),
-                child: Text(
-                  '$count',
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color: colors.primary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                ),
-              ),
-              const SizedBox(width: AppConstants.spacingSm),
-              Icon(Icons.shopping_cart_checkout, color: colors.primary, size: AppConstants.iconSizeMd),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -189,87 +125,91 @@ class _SearchTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(AppConstants.spacingMd),
-          child: TextField(
+    return RefreshIndicator(
+      onRefresh: () => notifier.search(queryController.text.trim()),
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(
+            ArahSpace.page, 0, ArahSpace.page, ArahSpace.xxl),
+        children: [
+          TextField(
             controller: queryController,
+            textInputAction: TextInputAction.search,
             decoration: InputDecoration(
               hintText: l10n.searchItemsHint,
+              // 'search' não está no subconjunto de Material Symbols.
               prefixIcon: const Icon(Icons.search),
-              border: const OutlineInputBorder(),
-              suffixIcon: IconButton(
-                icon: const Icon(Icons.search),
-                onPressed: () => notifier.search(queryController.text.trim()),
-              ),
             ),
-            onSubmitted: notifier.search,
+            onSubmitted: (q) => notifier.search(q.trim()),
           ),
-        ),
-        Expanded(child: _buildList(context)),
-      ],
+          const SizedBox(height: ArahSpace.md),
+          ArahNotice(
+            symbol: 'auto_awesome',
+            tone: ArahTone.event,
+            child: Text(l10n.marketNotice, style: context.type.small),
+          ),
+          const SizedBox(height: ArahSpace.md),
+          ..._results(context),
+        ],
+      ),
     );
   }
 
-  Widget _buildList(BuildContext context) {
+  List<Widget> _results(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     if (state.isLoading && state.items.isEmpty) {
-      return const Center(child: ArahLoadingIndicator());
+      return const [
+        Padding(
+          padding: EdgeInsets.all(ArahSpace.xl),
+          child: Center(child: ArahLoadingIndicator()),
+        ),
+      ];
     }
     if (state.error != null && state.items.isEmpty) {
-      return ArahEmptyState(
-        icon: Icons.error_outline,
-        title: state.error is ApiException
-            ? (state.error as ApiException).userMessage
-            : l10n.errorSearchItems,
-        actionLabel: l10n.tryAgain,
-        onAction: () => notifier.search(queryController.text.trim()),
-      );
+      return [
+        ArahErrorState(
+          message: state.error is ApiException
+              ? (state.error as ApiException).userMessage
+              : l10n.errorSearchItems,
+          retryLabel: l10n.tryAgain,
+          onRetry: () => notifier.search(queryController.text.trim()),
+        ),
+      ];
     }
     if (state.items.isEmpty) {
-      return ArahEmptyState(
-        icon: Icons.storefront_outlined,
-        title: l10n.noItemsFound,
-      );
+      return [ArahEmptyState(symbol: 'storefront', title: l10n.noItemsFound)];
     }
-    return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(
-        AppConstants.spacingMd,
-        0,
-        AppConstants.spacingMd,
-        AppConstants.spacingXl,
+    return [
+      ArahGrid(
+        gap: ArahSpace.md,
+        children: [
+          for (final item in state.items)
+            _ProductCard(
+              item: item,
+              onAddToCart: () async {
+                try {
+                  await notifier.addToCart(item.id);
+                  if (context.mounted) showSuccessSnackBar(context, l10n.addedToCart);
+                } catch (e) {
+                  if (context.mounted) {
+                    showErrorSnackBar(
+                      context,
+                      e is ApiException ? e.userMessage : l10n.errorAddToCart,
+                    );
+                  }
+                }
+              },
+            ),
+        ],
       ),
-      itemCount: state.items.length,
-      separatorBuilder: (_, __) => const SizedBox(height: AppConstants.spacingSm),
-      itemBuilder: (context, index) {
-        final item = state.items[index];
-        return _ProductCard(
-          item: item,
-          onAddToCart: () async {
-            try {
-              await notifier.addToCart(item.id);
-              if (context.mounted) showSuccessSnackBar(context, l10n.addedToCart);
-            } catch (e) {
-              if (context.mounted) {
-                showErrorSnackBar(
-                  context,
-                  e is ApiException ? e.userMessage : l10n.errorAddToCart,
-                );
-              }
-            }
-          },
-        );
-      },
-    );
+    ];
   }
 }
 
+/// Produto em grade do UI kit: capa (foto ou gradiente com ícone), título,
+/// loja com avatar, preço em verde e o botão de pôr na sacola.
 class _ProductCard extends StatelessWidget {
-  const _ProductCard({
-    required this.item,
-    required this.onAddToCart,
-  });
+  const _ProductCard({required this.item, required this.onAddToCart});
 
   final MarketplaceSearchItem item;
   final VoidCallback onAddToCart;
@@ -277,82 +217,89 @@ class _ProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colors = context.appColors;
     final price = formatMoney(item.priceAmount,
         currency: item.currency, locale: moneyLocaleOf(context));
+    final url = item.primaryImageUrl;
+    final cover = url != null && url.isNotEmpty
+        ? Image.network(url, fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => const _CoverPlaceholder())
+        : const _CoverPlaceholder();
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppConstants.spacingMd),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: AppConstants.avatarSizeLg,
-              height: AppConstants.avatarSizeLg,
-              decoration: BoxDecoration(
-                color: colors.surfaceElevated,
-                borderRadius: BorderRadius.circular(AppConstants.radiusMd),
-                border: Border.all(color: colors.outlineSubtle),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: item.primaryImageUrl != null && item.primaryImageUrl!.isNotEmpty
-                  ? Image.network(
-                      item.primaryImageUrl!,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Icon(
-                        Icons.inventory_2_outlined,
-                        color: colors.onSurfaceSubtle,
-                      ),
-                    )
-                  : Icon(
-                      Icons.inventory_2_outlined,
-                      color: colors.onSurfaceSubtle,
+    return ArahCard(
+      glow: true,
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(height: 84, child: cover),
+          Padding(
+            padding: const EdgeInsets.all(ArahSpace.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.type.pollOption
+                      .copyWith(color: context.appColors.onSurface),
+                ),
+                const SizedBox(height: ArahSpace.sm),
+                Row(
+                  children: [
+                    ArahAvatar(name: item.storeName, size: 16),
+                    const SizedBox(width: ArahSpace.xs),
+                    Expanded(
+                      child: Text(item.storeName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.type.caption),
                     ),
+                  ],
+                ),
+                const SizedBox(height: ArahSpace.sm),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(price,
+                          style: context.type.pollPercent
+                              .copyWith(color: ArahColors.canopy)),
+                    ),
+                    ArahIconButton(
+                      symbol: 'add_shopping_cart',
+                      tooltip: l10n.addToCartAction,
+                      color: ArahColors.canopy,
+                      onPressed: onAddToCart,
+                    ),
+                  ],
+                ),
+              ],
             ),
-            const SizedBox(width: AppConstants.spacingMd),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item.title,
-                    style: Theme.of(context).textTheme.titleMedium,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: AppConstants.spacingXs),
-                  Text(
-                    item.storeName,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: AppConstants.spacingSm),
-                  Text(
-                    price,
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          color: colors.primary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: AppConstants.spacingSm),
-            IconButton(
-              onPressed: onAddToCart,
-              style: IconButton.styleFrom(
-                backgroundColor: colors.primary.withValues(alpha: 0.12),
-                foregroundColor: colors.primary,
-              ),
-              icon: const Icon(Icons.add_shopping_cart_outlined),
-              tooltip: l10n.addedToCart,
-            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CoverPlaceholder extends StatelessWidget {
+  const _CoverPlaceholder();
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            ArahColors.canopyDeep.withValues(alpha: 0.4),
+            ArahColors.canopyDeep.withValues(alpha: 0.13),
           ],
         ),
+      ),
+      child: const Center(
+        child: ArahMaterialSymbol('storefront', size: 34, color: ArahColors.fg),
       ),
     );
   }

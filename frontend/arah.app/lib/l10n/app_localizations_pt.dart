@@ -1995,4 +1995,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get moderationStatusAuto => 'Automático';
+
+  @override
+  String get addToCartAction => 'Adicionar à sacola';
+
+  @override
+  String get marketNotice => 'Economia local do território: compre de quem mora aqui.';
 }

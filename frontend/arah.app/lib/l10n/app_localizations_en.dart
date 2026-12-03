@@ -1987,4 +1987,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moderationStatusAuto => 'Automatic';
+
+  @override
+  String get addToCartAction => 'Add to bag';
+
+  @override
+  String get marketNotice => 'Local economy: buy from people who live here.';
 }

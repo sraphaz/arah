@@ -3823,6 +3823,18 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Automático'**
   String get moderationStatusAuto;
+
+  /// No description provided for @addToCartAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar à sacola'**
+  String get addToCartAction;
+
+  /// No description provided for @marketNotice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Economia local do território: compre de quem mora aqui.'**
+  String get marketNotice;
 }
 
 class _AppLocalizationsDelegate

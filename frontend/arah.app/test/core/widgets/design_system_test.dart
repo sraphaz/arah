@@ -1,3 +1,6 @@
+// `Color.value` existe no Flutter 3.27 do CI e está depreciado nas versões novas.
+// ignore_for_file: deprecated_member_use
+
 import 'package:arah_app/core/design_system.dart';
 import 'package:arah_app/core/design_system_gallery_screen.dart';
 import 'package:flutter/material.dart';
@@ -10,9 +13,9 @@ Widget _app(Widget child) => MaterialApp(
 
 void main() {
   test('tokens gerados batem com o UI kit', () {
-    expect(ArahColors.bg.toARGB32(), 0xFF0B0C0A);
-    expect(ArahColors.canopy.toARGB32(), 0xFFA6D6B9);
-    expect(ArahColors.line.toARGB32(), 0x12FFFFFF);
+    expect(ArahColors.bg.value, 0xFF0B0C0A);
+    expect(ArahColors.canopy.value, 0xFFA6D6B9);
+    expect(ArahColors.line.value, 0x12FFFFFF);
     expect(ArahRadius.card, 20);
     expect(ArahType.displayLg.fontFamily, 'Sora');
     expect(ArahType.displayLg.fontSize, 21);

@@ -44,6 +44,21 @@ class MembershipNotifier extends StateNotifier<MembershipState> {
     await refresh();
   }
 
+  Future<void> uploadResidencyDocument({
+    required List<int> bytes,
+    required String fileName,
+    required String mimeType,
+  }) async {
+    final territoryId = _ref.read(selectedTerritoryIdValueProvider);
+    if (territoryId == null || territoryId.isEmpty) return;
+    await _repo.uploadResidencyDocument(
+      territoryId: territoryId,
+      bytes: bytes,
+      fileName: fileName,
+      mimeType: mimeType,
+    );
+  }
+
   Future<void> verifyByGeo(double lat, double lng) async {
     final territoryId = _ref.read(selectedTerritoryIdValueProvider);
     if (territoryId == null || territoryId.isEmpty) return;

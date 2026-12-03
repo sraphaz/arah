@@ -35,7 +35,7 @@ public sealed class LocalMediaProcessingService : IMediaProcessingService
         using var bitmap = decoded.Bitmap;
         if (decoded.IsAnimated)
         {
-            return new MemoryStream(decoded.Source, writable: false);
+            return PassthroughAnimation(decoded, maxWidth, maxHeight, expectedMimeType: null);
         }
 
         var (newWidth, newHeight) = CalculateDimensions(bitmap.Width, bitmap.Height, maxWidth, maxHeight);
@@ -55,7 +55,11 @@ public sealed class LocalMediaProcessingService : IMediaProcessingService
         using var bitmap = decoded.Bitmap;
         if (decoded.IsAnimated)
         {
-            return new MemoryStream(decoded.Source, writable: false);
+            return PassthroughAnimation(
+                decoded,
+                _options.AutoResizeMaxWidthPx,
+                _options.AutoResizeMaxHeightPx,
+                mimeType);
         }
 
         var (newWidth, newHeight) = CalculateDimensions(
@@ -147,7 +151,77 @@ public sealed class LocalMediaProcessingService : IMediaProcessingService
             raw.Dispose();
         }
 
-        return new DecodedImage(oriented, codec.EncodedFormat, bytes, codec.FrameCount > 1);
+        var animated = codec.FrameCount > 1 || IsAnimatedPng(bytes);
+        return new DecodedImage(oriented, codec.EncodedFormat, bytes, animated);
+    }
+
+    /// <summary>
+    /// Animações (GIF, WebP, APNG) voltam com os bytes originais, para não perder
+    /// quadros. Só quando já cabem no limite e o formato real bate com o MIME
+    /// declarado; fora disso o upload é recusado em vez de virar imagem parada.
+    /// </summary>
+    private static MemoryStream PassthroughAnimation(
+        DecodedImage decoded,
+        int maxWidth,
+        int maxHeight,
+        string? expectedMimeType)
+    {
+        if (decoded.Bitmap.Width > maxWidth || decoded.Bitmap.Height > maxHeight)
+        {
+            throw new NotSupportedException(
+                $"Animação de {decoded.Bitmap.Width}x{decoded.Bitmap.Height} passa do limite de {maxWidth}x{maxHeight}; redimensionar animações não é suportado.");
+        }
+
+        if (expectedMimeType != null && MimeTypeFor(decoded.Format) is { } actual
+            && !string.Equals(actual, expectedMimeType, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new NotSupportedException(
+                $"Animação {actual} enviada como {expectedMimeType}.");
+        }
+
+        return new MemoryStream(decoded.Source, writable: false);
+    }
+
+    private static string? MimeTypeFor(SKEncodedImageFormat format) => format switch
+    {
+        SKEncodedImageFormat.Gif => "image/gif",
+        SKEncodedImageFormat.Webp => "image/webp",
+        SKEncodedImageFormat.Png => "image/png",
+        SKEncodedImageFormat.Jpeg => "image/jpeg",
+        _ => null,
+    };
+
+    /// <summary>
+    /// APNG: o codec PNG do Skia informa um quadro só, então procura o chunk
+    /// <c>acTL</c>, que vem antes do primeiro <c>IDAT</c>.
+    /// </summary>
+    private static bool IsAnimatedPng(byte[] bytes)
+    {
+        ReadOnlySpan<byte> signature = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+        if (bytes.Length < 8 || !bytes.AsSpan(0, 8).SequenceEqual(signature))
+        {
+            return false;
+        }
+
+        var offset = 8;
+        while (offset + 8 <= bytes.Length)
+        {
+            var length = (bytes[offset] << 24) | (bytes[offset + 1] << 16) | (bytes[offset + 2] << 8) | bytes[offset + 3];
+            var type = System.Text.Encoding.ASCII.GetString(bytes, offset + 4, 4);
+            if (type == "acTL")
+            {
+                return true;
+            }
+
+            if (type == "IDAT" || length < 0 || length > bytes.Length - offset - 12)
+            {
+                return false;
+            }
+
+            offset += 12 + length;
+        }
+
+        return false;
     }
 
     /// <summary>

@@ -77,31 +77,65 @@ class NotificationsNotifier extends StateNotifier<NotificationsState> {
     await loadPage(state.page + 1, append: true);
   }
 
+  int get unreadCount => state.items.where((n) => !n.isRead).length;
+
+  void _setItems(List<NotificationItem> items) {
+    state = NotificationsState(
+      items: items,
+      page: state.page,
+      hasMore: state.hasMore,
+      isLoading: state.isLoading,
+      error: state.error,
+    );
+  }
+
+  /// Volta para não lidas só as notificações que [stamp] marcou, no estado
+  /// atual: o que outras operações mudaram (marcar todas, carregar mais) fica.
+  void _undoRead(DateTime stamp, {String? onlyId}) {
+    _setItems([
+      for (final n in state.items)
+        (n.readAtUtc == stamp && (onlyId == null || n.id == onlyId))
+            ? n.asUnread()
+            : n,
+    ]);
+  }
+
+  /// Lidas na tela que a API ainda não confirmou.
+  final _pendingReads = <String>{};
+
+  /// Marca como lida na hora e confirma na API; se a API falhar, desfaz só ela.
   Future<void> markAsRead(NotificationItem item) async {
     if (item.isRead) return;
+    final stamp = DateTime.now();
+    _pendingReads.add(item.id);
+    _setItems([
+      for (final n in state.items) n.id == item.id ? n.copyWith(readAtUtc: stamp) : n,
+    ]);
     try {
       await _repo.markAsRead(item.id);
-      state = NotificationsState(
-        items: state.items
-            .map((n) => n.id == item.id
-                ? NotificationItem(
-                    id: n.id,
-                    title: n.title,
-                    body: n.body,
-                    kind: n.kind,
-                    dataJson: n.dataJson,
-                    createdAtUtc: n.createdAtUtc,
-                    readAtUtc: DateTime.now(),
-                  )
-                : n)
-            .toList(),
-        page: state.page,
-        hasMore: state.hasMore,
-        isLoading: state.isLoading,
-        error: state.error,
-      );
     } catch (_) {
-      // keep state; optional: show snackbar
+      // Se um "marcar todas" confirmou no meio-tempo, ele trocou a marca e a
+      // notificação continua lida.
+      if (mounted) _undoRead(stamp, onlyId: item.id);
+    } finally {
+      _pendingReads.remove(item.id);
+    }
+  }
+
+  /// Marca todas como lidas (na API, inclusive as das próximas páginas).
+  /// Lança se a API recusar, depois de desfazer só o que esta operação marcou.
+  Future<void> markAllAsRead() async {
+    if (unreadCount == 0) return;
+    final stamp = DateTime.now();
+    _setItems([
+      for (final n in state.items)
+        !n.isRead || _pendingReads.contains(n.id) ? n.copyWith(readAtUtc: stamp) : n,
+    ]);
+    try {
+      await _repo.markAllAsRead();
+    } catch (_) {
+      if (mounted) _undoRead(stamp);
+      rethrow;
     }
   }
 }

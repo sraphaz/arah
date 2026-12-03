@@ -2188,4 +2188,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportCopyError => 'Could not copy. Please try again.';
+
+  @override
+  String get markAllRead => 'Mark all as read';
+
+  @override
+  String get markAllReadError => 'Could not mark them as read right now.';
 }

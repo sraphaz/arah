@@ -795,5 +795,7 @@
   "someone": "esta pessoa",
   "moreActions": "Mais ações",
   "unblockError": "Não foi possível desbloquear agora.",
-  "exportCopyError": "Não foi possível copiar. Tente de novo."
+  "exportCopyError": "Não foi possível copiar. Tente de novo.",
+  "markAllRead": "Marcar todas como lidas",
+  "markAllReadError": "Não foi possível marcar como lidas agora."
 }

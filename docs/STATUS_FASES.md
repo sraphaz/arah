@@ -15,6 +15,7 @@
 **Assinaturas (UX)**: 🔄 planos em cards e "Apoiar o território" do `SubscriptionsScreen`  
 **Mercado (UX)**: 🔄 busca em grade e seletor em blocos do `MarketScreen`  
 **Termos, LGPD e segurança (app)**: ✅ aceite de termos/privacidade antes do app, leitura em Configurações, exportar dados, excluir conta, denunciar post/pessoa e bloquear (jornadas `terms`, `privacy`, `reports`, `blocks` no BFF)  
+**Notificações (app)**: ✅ marcar todas como lidas, hora relativa e toque que abre o assunto; leitura persiste em Postgres  
 **Moeda (UX)**: ✅ valores em reais no formato do idioma (R$ 18,00)  
 **Gestão (UX)**: 🔄 curadoria no visual do `ManageScreen` (cabeçalho, números, fila, votação)  
 **Minha loja (UX)**: 🔄 convite para abrir e painel da loja no visual do `StoreScreen`  

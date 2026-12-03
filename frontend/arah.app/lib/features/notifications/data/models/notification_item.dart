@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 /// Item de notificação in-app. Alinhado à API notifications (NotificationResponse).
 class NotificationItem {
   const NotificationItem({
@@ -19,6 +21,98 @@ class NotificationItem {
   final DateTime? readAtUtc;
 
   bool get isRead => readAtUtc != null;
+
+  /// A mesma notificação como não lida (desfazer uma marcação que falhou).
+  NotificationItem asUnread() => NotificationItem(
+        id: id,
+        title: title,
+        body: body,
+        kind: kind,
+        dataJson: dataJson,
+        createdAtUtc: createdAtUtc,
+      );
+
+  /// Território da notificação, quando a API manda (`territoryId` no dataJson).
+  String? get territoryId {
+    final value = data['territoryId']?.trim();
+    return value == null || value.isEmpty ? null : value;
+  }
+
+  NotificationItem copyWith({DateTime? readAtUtc}) => NotificationItem(
+        id: id,
+        title: title,
+        body: body,
+        kind: kind,
+        dataJson: dataJson,
+        createdAtUtc: createdAtUtc,
+        readAtUtc: readAtUtc ?? this.readAtUtc,
+      );
+
+  /// Dados da notificação (`dataJson` da API: postId, territoryId, eventId…).
+  Map<String, String> get data {
+    final raw = dataJson;
+    if (raw == null || raw.isEmpty) return const {};
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return const {};
+      return {
+        for (final entry in decoded.entries)
+          if (entry.value != null) entry.key.toString(): entry.value.toString(),
+      };
+    } catch (_) {
+      return const {};
+    }
+  }
+
+  /// Família do tipo: "post.created" → "post", "connection.request" → "connection".
+  String get family {
+    final normalized = kind.trim().toLowerCase();
+    final dot = normalized.indexOf('.');
+    return dot < 0 ? normalized : normalized.substring(0, dot);
+  }
+
+  /// Rota do app que a notificação abre, ou null se não houver destino.
+  String? get route {
+    final d = data;
+    String? q(String key) {
+      final value = d[key]?.trim();
+      return value == null || value.isEmpty ? null : Uri.encodeQueryComponent(value);
+    }
+
+    switch (family) {
+      case 'post':
+      case 'comment':
+      case 'feed':
+        final postId = q('postId');
+        final territoryId = q('territoryId');
+        if (postId != null && territoryId != null) {
+          return '/post?territoryId=$territoryId&postId=$postId';
+        }
+        return null;
+      case 'event':
+        return '/events';
+      case 'alert':
+        return '/alerts';
+      case 'connection':
+        return '/connections';
+      case 'report':
+        return '/moderation';
+      case 'asset':
+        return '/assets';
+      case 'subscription':
+      case 'payment':
+        return '/subscriptions';
+      case 'terms':
+        return '/legal/terms';
+      case 'privacy':
+        return '/legal/privacy';
+      case 'map':
+      case 'entity':
+        return '/map';
+      default:
+        return null;
+    }
+  }
 
   factory NotificationItem.fromJson(Map<String, dynamic> json) {
     final id = json['id'];

@@ -90,4 +90,29 @@ public sealed class PostgresNotificationInboxRepository : INotificationInboxRepo
 
         return true;
     }
+
+    public async Task<int> MarkAllAsReadAsync(
+        Guid userId,
+        DateTime readAtUtc,
+        CancellationToken cancellationToken)
+    {
+        // Rastreado: a gravação acontece no CommitAsync da unidade de trabalho.
+        var unread = await _dbContext.UserNotifications
+            .Where(notification => notification.UserId == userId && notification.ReadAtUtc == null)
+            .ToListAsync(cancellationToken);
+
+        foreach (var record in unread)
+        {
+            record.ReadAtUtc = readAtUtc;
+        }
+
+        return unread.Count;
+    }
+
+    public Task<int> CountUnreadByUserAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        return _dbContext.UserNotifications
+            .Where(notification => notification.UserId == userId && notification.ReadAtUtc == null)
+            .CountAsync(cancellationToken);
+    }
 }

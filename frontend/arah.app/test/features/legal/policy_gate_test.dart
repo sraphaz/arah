@@ -16,7 +16,7 @@ class _FakeLegalRepository implements LegalRepository {
   final accepted = <String>[];
 
   @override
-  Future<List<PolicyDocument>> getRequired(PolicyKind kind) async =>
+  Future<List<PolicyDocument>> getPending(PolicyKind kind) async =>
       pending.where((d) => d.kind == kind && !accepted.contains(d.id)).toList();
 
   @override

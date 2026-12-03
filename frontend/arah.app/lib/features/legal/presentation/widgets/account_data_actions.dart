@@ -42,20 +42,30 @@ import '../providers/legal_providers.dart';
 Future<void> exportMyData(BuildContext context, WidgetRef ref) async {
   final l10n = AppLocalizations.of(context)!;
   final navigator = Navigator.of(context, rootNavigator: true);
-  showDialog<void>(
+  // Progresso que nem o toque fora nem o "voltar" fecham; ao fim, sai só esta
+  // rota (nunca a tela por baixo).
+  final progress = DialogRoute<void>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => const Center(child: CircularProgressIndicator()),
+    builder: (_) => const PopScope(
+      canPop: false,
+      child: Center(child: CircularProgressIndicator()),
+    ),
   );
+  navigator.push(progress);
+  void closeProgress() {
+    if (progress.isActive) navigator.removeRoute(progress);
+  }
+
   String json;
   try {
     json = await ref.read(legalRepositoryProvider).exportMyData();
   } catch (_) {
-    navigator.pop();
+    closeProgress();
     if (context.mounted) showErrorSnackBar(context, l10n.exportError);
     return;
   }
-  navigator.pop();
+  closeProgress();
   if (!context.mounted) return;
   final summary = summarizeExport(json);
   await showModalBottomSheet<void>(

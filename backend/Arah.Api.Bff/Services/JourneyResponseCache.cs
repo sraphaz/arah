@@ -86,8 +86,10 @@ public sealed class JourneyResponseCache : IJourneyResponseCache
     /// </summary>
     private static readonly string[] NeverCachedPaths =
     {
+        "terms/pending",
         "terms/required",
         "terms/acceptances",
+        "privacy/pending",
         "privacy/required",
         "privacy/acceptances",
         "me/export"

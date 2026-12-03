@@ -337,7 +337,8 @@ public static class BffJourneyRegistry
             [Terms] = new List<JourneyEndpoint>
             {
                 new("active", "GET", "Termos de uso ativos."),
-                new("required", "GET", "Termos que o usuário ainda precisa aceitar. Requer Authorization."),
+                new("pending", "GET", "Termos que o usuário ainda não aceitou (exigidos pelo papel + vigentes para todos). Requer Authorization."),
+                new("required", "GET", "Termos exigidos pelos papéis do usuário (aceitos ou não). Requer Authorization."),
                 new("{id}", "GET", "Termos por Id."),
                 new("{id}/accept", "POST", "Aceita os termos. Body opcional: termsId, ipAddress, userAgent."),
                 new("acceptances", "GET", "Aceites do usuário. Requer Authorization."),
@@ -346,7 +347,8 @@ public static class BffJourneyRegistry
             [Privacy] = new List<JourneyEndpoint>
             {
                 new("active", "GET", "Políticas de privacidade ativas."),
-                new("required", "GET", "Políticas que o usuário ainda precisa aceitar. Requer Authorization."),
+                new("pending", "GET", "Políticas que o usuário ainda não aceitou (exigidas pelo papel + vigentes para todos). Requer Authorization."),
+                new("required", "GET", "Políticas exigidas pelos papéis do usuário (aceitas ou não). Requer Authorization."),
                 new("{id}", "GET", "Política por Id."),
                 new("{id}/accept", "POST", "Aceita a política. Body opcional: policyId, ipAddress, userAgent."),
                 new("acceptances", "GET", "Aceites do usuário. Requer Authorization."),

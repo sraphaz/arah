@@ -1,4 +1,4 @@
-﻿# Changelog - Arah
+# Changelog - Arah
 
 Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 
@@ -27,8 +27,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ### Adicionado — Termos, LGPD, denúncia e bloqueio no app (2026-12-03)
 
+- API: `GET /api/v1/terms/pending` e `GET /api/v1/privacy/pending`.
+  - Listam o que o usuário ainda não aceitou: o exigido pelo papel dele mais a versão vigente que vale para todos.
+  - O `required` existente lista o exigido mesmo depois de aceito, então não serve para o aceite no app.
 - BFF: jornadas `terms`, `privacy`, `reports` e `blocks` (api/v1); `me/export` e `DELETE me` documentados na jornada `me`.
-  - `terms/required`, `privacy/required`, aceites e `me/export` nunca saem do cache: mudam logo após uma ação do usuário ou trazem dados pessoais completos.
+  - `pending`, `required`, aceites e `me/export` nunca saem do cache: mudam logo após uma ação do usuário ou trazem dados pessoais completos.
+- Gate `register-bff-journey-check`: aceita os testes em `backend/Tests/Arah.Tests.Bff/`, onde eles vivem hoje.
 - App — termos e privacidade:
   - aceite antes de entrar no app quando houver documento pendente; cada documento pode ser lido por inteiro;
   - sem rede, o app segue e pergunta de novo na próxima abertura;

@@ -734,7 +734,7 @@ async function mockShellFeedBff(page) {
 
     // Termos e privacidade: nada pendente (não bloqueia o app) e um documento
     // vigente para a leitura em Configurações.
-    if (path.endsWith('/terms/required') || path.endsWith('/privacy/required')) {
+    if (path.endsWith('/terms/pending') || path.endsWith('/privacy/pending')) {
       await route.fulfill(jsonResponse([]));
       return;
     }

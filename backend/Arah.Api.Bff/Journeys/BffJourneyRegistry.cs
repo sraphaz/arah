@@ -394,9 +394,7 @@ public static class BffJourneyRegistry
             },
             [Connections] = new List<JourneyEndpoint>
             {
-                new("", "GET", "Lista conexões."),
-                new("pending", "GET", "Solicitações pendentes."),
-                new("privacy", "GET", "Configurações de privacidade."),
+                // Lista, pendentes e privacidade mudam por ação do próprio usuário: fora do cache.
                 new("users/search", "GET", "Busca usuários."),
                 new("suggestions", "GET", "Sugestões de conexão.")
             },

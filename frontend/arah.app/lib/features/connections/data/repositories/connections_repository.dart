@@ -1,5 +1,6 @@
 import '../../../../core/network/bff_client.dart';
 import '../models/connection_item.dart';
+import '../models/connection_privacy.dart';
 import '../models/connection_user.dart';
 
 class ConnectionsRepository {
@@ -98,5 +99,24 @@ class ConnectionsRepository {
       query,
       body: {'targetUserId': targetUserId},
     );
+  }
+
+  /// GET connections/privacy (a API cria o padrão na primeira leitura).
+  Future<ConnectionPrivacy> getPrivacy() async {
+    final response = await _client.get('connections', 'privacy');
+    final data = response.data;
+    return data is Map<String, dynamic>
+        ? ConnectionPrivacy.fromJson(data)
+        : const ConnectionPrivacy();
+  }
+
+  /// PUT connections/privacy — devolve o que ficou gravado.
+  Future<ConnectionPrivacy> updatePrivacy(ConnectionPrivacy privacy) async {
+    final response =
+        await _client.put('connections', 'privacy', body: privacy.toJson());
+    final data = response.data;
+    return data is Map<String, dynamic>
+        ? ConnectionPrivacy.fromJson(data)
+        : privacy;
   }
 }

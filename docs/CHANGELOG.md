@@ -9,6 +9,15 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Privacidade das conexões (2026-12-03)
+
+- App: "Privacidade das conexões" em Configurações (`GET/PUT connections/privacy`). Cada escolha grava na hora e volta se a API recusar.
+  - Quem pode me adicionar: qualquer pessoa, só moradores, só quem eu adicionei, ninguém.
+  - Quem vê minhas conexões: só eu, minhas conexões, quem é do território, todo mundo.
+  - Mostrar conexões no perfil.
+- BFF: a lista de conexões, os pendentes e a privacidade saíram do cache, para aceitar ou remover aparecer na hora. Busca e sugestões continuam em cache.
+- Testes: tela (grava na hora, desfaz na recusa), nomes da API, BFF.
+
 ### Adicionado — Configurações: editar perfil com foto e idioma do app (2026-12-03)
 
 - "Editar perfil" em Configurações e no Perfil, numa folha só:

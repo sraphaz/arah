@@ -830,5 +830,20 @@
   "eventNoParticipants": "No one has joined yet.",
   "eventGoingLabel": "going",
   "eventInterestedLabel": "interested",
-  "eventCancelledChip": "Cancelled"
+  "eventCancelledChip": "Cancelled",
+  "membershipVisitorHint": "Visitors see what is public. Residents take part in everything in the territory.",
+  "residencyNotVerified": "Residency not verified yet.",
+  "residencyVerifiedLocation": "Residency verified by location.",
+  "residencyVerifiedLocationOn": "Residency verified by location on {date}.",
+  "@residencyVerifiedLocationOn": {"placeholders": {"date": {"type": "String"}}},
+  "residencyVerifiedDocument": "Residency verified by document.",
+  "residencyVerifiedDocumentOn": "Residency verified by document on {date}.",
+  "@residencyVerifiedDocumentOn": {"placeholders": {"date": {"type": "String"}}},
+  "residencyVerifyTitle": "Verify residency",
+  "residencyVerifyLocationHint": "Instant, if you are in the territory right now.",
+  "residencySendDocument": "Send proof of address",
+  "residencySendDocumentHint": "Utility bill or lease. Kept private: only curators see it.",
+  "residencyDocumentSent": "Proof sent to the curators.",
+  "residencyDocumentSentTitle": "Proof under review",
+  "residencyDocumentSentHint": "The territory curators will review it and let you know."
 }

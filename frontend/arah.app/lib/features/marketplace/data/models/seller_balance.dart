@@ -1,3 +1,5 @@
+import '../../../../core/utils/money.dart';
+
 /// Saldo do vendedor no território — espelha `SellerBalanceResponse` da API.
 class SellerBalance {
   const SellerBalance({
@@ -36,10 +38,9 @@ class SellerBalance {
       readyForPayoutAmountInCents == 0 &&
       paidAmountInCents == 0;
 
-  String formatCents(int cents) {
-    final amount = cents / 100.0;
-    return '$currency ${amount.toStringAsFixed(2)}';
-  }
+  /// Centavos no formato do idioma ([locale], ex.: `pt` → "R$ 15,00").
+  String formatCents(int cents, {String? locale}) =>
+      formatMoney(cents / 100.0, currency: currency, locale: locale);
 
   static int _asCents(Object? value) {
     if (value is int) return value;

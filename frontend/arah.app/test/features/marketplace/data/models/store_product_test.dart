@@ -18,7 +18,7 @@ void main() {
     expect(product.id, 'p1');
     expect(product.storeId, 's1');
     expect(product.isArchived, isFalse);
-    expect(product.priceLabel, 'BRL 12.50');
+    expect(product.priceLabelFor('pt').replaceAll('\u00a0', ' '), 'R\$ 12,50');
   });
 
   test('StoreProduct reconhece archived', () {

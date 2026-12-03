@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/utils/money.dart';
 import '../../../../core/design_system.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/current_territory_name_provider.dart';
@@ -182,7 +183,7 @@ class _MyStoreTabState extends ConsumerState<MyStoreTab> {
     final balanceUnavailable = widget.state.balanceLoadFailed;
     String money(int? cents) => balance == null || cents == null
         ? '—'
-        : balance.formatCents(cents);
+        : balance.formatCents(cents, locale: moneyLocaleOf(context));
 
     return [
       ArahCard(
@@ -418,7 +419,7 @@ class _ProductRow extends StatelessWidget {
     return ArahListItem(
       leading: thumb,
       title: product.title,
-      subtitle: product.priceLabel,
+      subtitle: product.priceLabelFor(moneyLocaleOf(context)),
       onTap: () => context.push('/add-product-journey?itemId=${product.id}'),
       trailing: IconButton(
         tooltip: l10n.archiveProduct,

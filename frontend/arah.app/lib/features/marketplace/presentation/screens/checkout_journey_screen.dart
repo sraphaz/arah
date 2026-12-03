@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/utils/money.dart';
 import '../../../../core/config/constants.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_design_tokens.dart';
@@ -58,11 +59,14 @@ class _CheckoutJourneyScreenState extends ConsumerState<CheckoutJourneyScreen> {
       final currency =
           total['currency']?.toString() ?? total['Currency']?.toString() ?? 'BRL';
       if (amount is num) {
-        return '$currency ${amount.toStringAsFixed(2)}';
+        return formatMoney(amount,
+            currency: currency, locale: moneyLocaleOf(context));
       }
       if (amount != null) return '$currency $amount';
     }
-    if (total is num) return 'BRL ${total.toStringAsFixed(2)}';
+    if (total is num) {
+      return formatMoney(total, locale: moneyLocaleOf(context));
+    }
     return '—';
   }
 

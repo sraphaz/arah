@@ -1,3 +1,5 @@
+import '../../../../core/utils/money.dart';
+
 /// Item (produto/serviço) da loja — espelha `ItemResponse` da API.
 class StoreProduct {
   const StoreProduct({
@@ -51,9 +53,10 @@ class StoreProduct {
   bool get isArchived =>
       status.toLowerCase() == 'archived' || status.toUpperCase() == 'ARCHIVED';
 
-  String get priceLabel {
-    if (priceAmount == null) return '—';
-    final cur = currency ?? 'BRL';
-    return '$cur ${priceAmount!.toStringAsFixed(2)}';
-  }
+  String get priceLabel => priceLabelFor(null);
+
+  /// Preço no formato do idioma ([locale], ex.: `pt` → "R$ 12,50").
+  String priceLabelFor(String? locale) => priceAmount == null
+      ? '—'
+      : formatMoney(priceAmount!, currency: currency, locale: locale);
 }

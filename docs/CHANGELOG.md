@@ -9,6 +9,26 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Alterado — Login, onboarding e MainShell/Feed no nível visual do handoff (2026-12-03)
+
+- Ícones com a mesma fonte do UI kit: subconjunto de Material Symbols Rounded (363 KB, antes 15 MB) gerado por `frontend/arah.app/tool/gen_material_symbols.py`, com eixos FILL/wght/GRAD/opsz
+- `lib/core/theme/handoff_paint.dart`: primitivas que traduzem o CSS do handoff (gradientes angulares/radiais, blur de sombra, linha inset dos cards, `line-height: normal` como o Chrome, letter-spacing 0) e `HandoffColors`; `HandoffCard`, `HandoffButton` e `ArahMapCanvas` (porta do `MapCanvas`) reutilizáveis nas próximas telas
+- Onboarding, feed (cards, selos, chips, banner de visitante), top bar e barra inferior refeitos com as medidas do UI kit; acessibilidade (alvos de 44px sem mudar o desenho, ações com rótulo, chips por teclado) e textos novos no l10n pt/en
+- Pixel parity no CI (Linux): login `0,70%`, onboarding `0,46%` (limite 1%); feed com limite global de 3% + limites por região, porque o resto é suavização de glifo, emoji e reamostragem da foto
+- e2e: tile de mapa PNG fixo para handoff e app, Chromium sem hinting (`--font-render-hinting=none`), captura do feed só com a tela parada, medidas e imagens do handoff no log com `HANDOFF_METRICS_LOG`
+- `docs/OPERACAO_BASICA.md`: Jaeger via OTLP (o exportador dedicado foi removido)
+- Filtro do feed por interesses volta como chave em "Meus interesses" (recarrega a primeira página); datas antigas do feed na ordem dia/mês do idioma
+
+### Alterado — MainShell + Feed Flutter alinhados ao handoff com smoke/e2e incremental (2026-11-07)
+
+- `frontend/arah.app/lib/features/home/presentation/screens/main_shell_screen.dart` ganha top bar territorial premium, bottom-nav canônica e fundo dark opaco dedicado ao shell principal
+- `frontend/arah.app/lib/features/feed/presentation/screens/feed_screen.dart` passa a seguir a ordem e a linguagem do handoff: filtros `Tudo / Avisos / Vizinhança`, banner de visitante com território, cards premium do feed e rodapé territorial
+- `frontend/arah.app/lib/features/feed/presentation/widgets/*` e `lib/features/territories/presentation/widgets/*` alinham banner, cards de post e seletor de território ao UI kit sem trocar o app por DOM de referência
+- Rodada de continuação em `cursor/mainshell-feed-09fa`: smoke Flutter passa a esperar o placeholder de semântica antes da ativação, elimina o seletor ambíguo de `Vizinhança`, corrige contrato local do gate de navegação, remove badge de chat dependente de contrato inexistente e ajusta l10n/layout do shell/feed para aproximar o handoff sem relaxar o comparador
+- Testes Flutter adicionados em `test/features/home/presentation/main_shell_screen_test.dart` e `test/features/feed/presentation/feed_screen_test.dart`, cobrindo shell, filtros e responsividade mobile
+- Harness Playwright ganha `main-shell-feed.smoke.spec.js` e `main-shell-feed.pixel-parity.spec.js`, com artefatos separados de handoff/implementação/diff/composite para a jornada pós-onboarding
+- Situação local medida nesta continuação: smoke agregado `login + onboarding + MainShell/Feed` verde; pixel parity segue falhando separadamente em `login` (`1,03%`), `onboarding` (`18,22%`) e `MainShell/Feed` (`17,64%`), com melhora regional em `visitorBanner` (`0,5942` -> `0,1286`), `filterBar` (`0,6023` -> `0,1696`) e `firstPost` (`0,2670` -> `0,1846`), enquanto `topBar` e `bottomNav` permanecem como gargalos de maior custo
+
 ### Segurança — Processamento de imagens sem ImageSharp (2026-12-02)
 
 - `LocalMediaProcessingService` passa a usar **SkiaSharp** (MIT) no lugar de `SixLabors.ImageSharp` 3.1.12 (GHSA-v76p-62qx-wwq2). As versões corrigidas do ImageSharp exigem licença comercial no build Release, o que derrubava `build-test`, `harness` e CodeQL

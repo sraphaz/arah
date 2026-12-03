@@ -1,14 +1,15 @@
 # Status das Fases - Backlog API
 
-**Última Atualização**: 2026-08-19  
+**Última Atualização**: 2026-12-03  
 **Canvas executivo**: [ops/EXECUTIVE_CANVAS.md](./ops/EXECUTIVE_CANVAS.md)  
 **Fase 16**: ✅ Completa (Finalização Completa Fases 1-15)  
 **Fase 52**: ✅ Completa (CI/CD + pipelines)  
 **Prioridade atual**: 🔴 **FASE54** (config manual humana) + **FASE55** (v0 merchants/wallets/consumption) + **FASE62.0** (packs fiscais API) + **TI-0** (docs/contratos)  
 **Trilha nova**: 🟢 **Inteligência Territorial TI-0…TI-7** — TI-0 docs/contratos neste ciclo; MVP TI-1…TI-3 paralelo a 17–19  
 **Design app**: ✅ Ondas A–I (APP-DS-01..17) — shell, jornadas, checkout PIX, CRUD/foto produtos, saldo vendedor, QR PIX, Em breve  
-**Login parity mobile**: ✅ `frontend/arah.app` alinhado ao handoff `design-system/ui_kits/app/screens4.jsx`; Playwright `flutter-playwright-pixel-parity` agora é gate bloqueante com diff local `0,49%`
-**Onboarding parity mobile**: 🟡 jornada incremental PR3 (localização -> territórios -> visitante) agora coberta por widget test + Playwright smoke/pixel parity, com artefatos separados de handoff/implementação/diff
+**Login parity mobile**: ✅ CI `0,70%` (limite 1%)
+**Onboarding parity mobile**: ✅ CI `0,46%` (limite 1%); mapa porta o `MapCanvas` do handoff
+**MainShell + Feed parity mobile**: ✅ visualmente no nível do handoff; gate com limite global de 3% + limites por região (top bar, filtros, banner, primeiro post, barra inferior)
 **Capacidade hídrica**: 💧 **Corpos d'água curáveis** — [CORPOS_DAGUA_TERRITORIO](./backlog-api/CORPOS_DAGUA_TERRITORIO.md); ponte WA-E1…E4 ✅; **WA-N1** NaturalAsset ponto (FASE24.0a)  
 **Fases em Andamento**: FASE54 (ops), FASE55 (backend), FASE62 (62.0)
 **Fases Complementares**: 1 (Fase 14.5)  

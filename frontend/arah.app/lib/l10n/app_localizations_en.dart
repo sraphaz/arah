@@ -201,6 +201,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String onboardingDistanceKm(Object distance) {
+    return '$distance km away';
+  }
+
+  @override
   String get onboardingVisitorOnContinue =>
       'When you continue, you will enter as a visitor in this territory and will be able to see the feed.';
 
@@ -1263,8 +1268,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get visitorBannerTitle => 'You are visiting as a guest';
 
   @override
+  String visitorBannerTitleWithTerritory(String territoryName) {
+    return 'You are visiting $territoryName';
+  }
+
+  @override
+  String get visitorBannerSubtitle =>
+      'Confirm residency to see posts and vote.';
+
+  @override
   String get visitorBannerCta =>
       'Confirm residency to vote and see resident-only content';
+
+  @override
+  String get territoryMembershipHint =>
+      'You participate as a resident or visitor.';
 
   @override
   String get visitor => 'Visitor';
@@ -1642,4 +1660,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get comingSoonUnderstood => 'Got it';
+
+  @override
+  String get topBarTerritoryLabel => 'Territory';
+
+  @override
+  String get feedFilterNotices => 'Notices';
+
+  @override
+  String get feedFilterNeighborhood => 'Neighborhood';
+
+  @override
+  String get feedPinnedByCouncil => 'Pinned by the council';
+
+  @override
+  String feedSeenAll(String name) {
+    return 'You\'re all caught up in $name';
+  }
+
+  @override
+  String feedSeenAllWithMembers(String name, String members) {
+    return 'You\'re all caught up in $name · $members residents';
+  }
+
+  @override
+  String territoryResidentsCount(String count) {
+    return '$count residents';
+  }
+
+  @override
+  String onboardingCoordsPrivate(String coords) {
+    return '$coords · private';
+  }
+
+  @override
+  String get postActionLike => 'Like';
+
+  @override
+  String get postActionComment => 'Comment';
+
+  @override
+  String get postActionShare => 'Share';
 }

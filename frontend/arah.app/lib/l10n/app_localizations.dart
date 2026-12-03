@@ -215,7 +215,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingDescription.
   ///
   /// In pt, this message translates to:
-  /// **'Para ver o feed e participar da comunidade, escolha um território próximo a você.'**
+  /// **'Para ver o feed e participar, escolha um território próximo a você.'**
   String get onboardingDescription;
 
   /// No description provided for @useMyLocation.
@@ -434,10 +434,16 @@ abstract class AppLocalizations {
   /// **'Continuar com {name}'**
   String onboardingContinueWith(Object name);
 
+  /// No description provided for @onboardingDistanceKm.
+  ///
+  /// In pt, this message translates to:
+  /// **'{distance} km de distância'**
+  String onboardingDistanceKm(Object distance);
+
   /// No description provided for @onboardingVisitorOnContinue.
   ///
   /// In pt, this message translates to:
-  /// **'Ao continuar, você entrará como visitante neste território e poderá ver o feed da região.'**
+  /// **'Ao continuar, você entrará como visitante deste território.'**
   String get onboardingVisitorOnContinue;
 
   /// No description provided for @onboardingGettingLocation.
@@ -2486,11 +2492,29 @@ abstract class AppLocalizations {
   /// **'Você está como visitante'**
   String get visitorBannerTitle;
 
+  /// No description provided for @visitorBannerTitleWithTerritory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você é visitante de {territoryName}'**
+  String visitorBannerTitleWithTerritory(String territoryName);
+
+  /// No description provided for @visitorBannerSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirme residência para ver posts e votar.'**
+  String get visitorBannerSubtitle;
+
   /// No description provided for @visitorBannerCta.
   ///
   /// In pt, this message translates to:
   /// **'Confirme residência para votar e ver conteúdo de moradores'**
   String get visitorBannerCta;
+
+  /// No description provided for @territoryMembershipHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você participa como morador ou visitante.'**
+  String get territoryMembershipHint;
 
   /// No description provided for @visitor.
   ///
@@ -3193,6 +3217,72 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Entendi'**
   String get comingSoonUnderstood;
+
+  /// No description provided for @topBarTerritoryLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Território'**
+  String get topBarTerritoryLabel;
+
+  /// No description provided for @feedFilterNotices.
+  ///
+  /// In pt, this message translates to:
+  /// **'Avisos'**
+  String get feedFilterNotices;
+
+  /// No description provided for @feedFilterNeighborhood.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vizinhança'**
+  String get feedFilterNeighborhood;
+
+  /// No description provided for @feedPinnedByCouncil.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fixado pelo conselho'**
+  String get feedPinnedByCouncil;
+
+  /// No description provided for @feedSeenAll.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você viu tudo de {name}'**
+  String feedSeenAll(String name);
+
+  /// No description provided for @feedSeenAllWithMembers.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você viu tudo de {name} · {members} moradores'**
+  String feedSeenAllWithMembers(String name, String members);
+
+  /// No description provided for @territoryResidentsCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} moradores'**
+  String territoryResidentsCount(String count);
+
+  /// No description provided for @onboardingCoordsPrivate.
+  ///
+  /// In pt, this message translates to:
+  /// **'{coords} · privada'**
+  String onboardingCoordsPrivate(String coords);
+
+  /// No description provided for @postActionLike.
+  ///
+  /// In pt, this message translates to:
+  /// **'Curtir'**
+  String get postActionLike;
+
+  /// No description provided for @postActionComment.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comentar'**
+  String get postActionComment;
+
+  /// No description provided for @postActionShare.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compartilhar'**
+  String get postActionShare;
 }
 
 class _AppLocalizationsDelegate

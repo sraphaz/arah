@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/config/constants.dart';
+import '../../../../core/providers/current_territory_name_provider.dart';
 import '../../../../core/theme/app_design_tokens.dart';
+import '../../../../core/theme/handoff_paint.dart';
+import '../../../../core/widgets/arah_material_symbol.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../membership/data/models/membership_info.dart';
 import '../../../membership/presentation/providers/membership_provider.dart';
@@ -16,49 +18,61 @@ class VisitorBanner extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final state = ref.watch(membershipProvider);
+    final territoryName = ref.watch(currentTerritoryNameProvider);
     final membership = state.membership;
     if (membership == null || membership.isResident || _isCurator(membership)) {
       return const SizedBox.shrink();
     }
 
-    final colors = context.appColors;
-    return Material(
-      color: colors.accentSubtle,
-      child: InkWell(
-        onTap: () => context.push('/residency-journey'),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppConstants.spacingMd,
-            vertical: AppConstants.spacingSm + 2,
+    // Handoff: cartão de visitante do FeedScreen (screens1.jsx) — Card com
+    // cardHiGrad, padding 14, gap 12.
+    return HandoffCard(
+      hi: true,
+      padding: const EdgeInsets.all(14),
+      onTap: () => context.push('/residency-journey'),
+      child: Row(
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(11),
+              color: HandoffColors.greenDim, // T.greenDim
+            ),
+            alignment: Alignment.center,
+            child: const ArahMaterialSymbol(
+              'cottage',
+              size: 20,
+              fill: 1,
+              color: AppDesignTokens.primary,
+            ),
           ),
-          child: Row(
-            children: [
-              Icon(Icons.home_work_outlined, color: colors.primary, size: 22),
-              const SizedBox(width: AppConstants.spacingSm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.visitorBannerTitle,
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            color: colors.onSurface,
-                            fontFamily: AppDesignTokens.fontFamilyDisplay,
-                          ),
-                    ),
-                    Text(
-                      l10n.visitorBannerCta,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
-                    ),
-                  ],
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  territoryName != null && territoryName.isNotEmpty
+                      ? l10n.visitorBannerTitleWithTerritory(territoryName)
+                      : l10n.visitorBannerTitle,
+                  style: hSans(13.5, weight: FontWeight.w600),
                 ),
-              ),
-              Icon(Icons.chevron_right, color: colors.primary),
-            ],
+                const SizedBox(height: 1),
+                Text(
+                  l10n.visitorBannerSubtitle,
+                  style: hSans(12, color: AppDesignTokens.onSurfaceSubtle),
+                ),
+              ],
+            ),
           ),
-        ),
+          const SizedBox(width: 12),
+          const ArahMaterialSymbol(
+            'chevron_right',
+            size: 20,
+            color: AppDesignTokens.onSurfaceSubtle,
+          ),
+        ],
       ),
     );
   }

@@ -69,7 +69,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get onboardingDescription =>
-      'Para ver o feed e participar da comunidade, escolha um território próximo a você.';
+      'Para ver o feed e participar, escolha um território próximo a você.';
 
   @override
   String get useMyLocation => 'Usar minha localização';
@@ -204,8 +204,13 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String onboardingDistanceKm(Object distance) {
+    return '$distance km de distância';
+  }
+
+  @override
   String get onboardingVisitorOnContinue =>
-      'Ao continuar, você entrará como visitante neste território e poderá ver o feed da região.';
+      'Ao continuar, você entrará como visitante deste território.';
 
   @override
   String get onboardingGettingLocation => 'Obtendo localização...';
@@ -882,7 +887,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Alertas do território exigem residência ou curadoria.';
 
   @override
-  String get filterAll => 'Todos';
+  String get filterAll => 'Tudo';
 
   @override
   String get postDefaultTitle => 'Post';
@@ -1270,8 +1275,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String get visitorBannerTitle => 'Você está como visitante';
 
   @override
+  String visitorBannerTitleWithTerritory(String territoryName) {
+    return 'Você é visitante de $territoryName';
+  }
+
+  @override
+  String get visitorBannerSubtitle =>
+      'Confirme residência para ver posts e votar.';
+
+  @override
   String get visitorBannerCta =>
       'Confirme residência para votar e ver conteúdo de moradores';
+
+  @override
+  String get territoryMembershipHint =>
+      'Você participa como morador ou visitante.';
 
   @override
   String get visitor => 'Visitante';
@@ -1650,4 +1668,45 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get comingSoonUnderstood => 'Entendi';
+
+  @override
+  String get topBarTerritoryLabel => 'Território';
+
+  @override
+  String get feedFilterNotices => 'Avisos';
+
+  @override
+  String get feedFilterNeighborhood => 'Vizinhança';
+
+  @override
+  String get feedPinnedByCouncil => 'Fixado pelo conselho';
+
+  @override
+  String feedSeenAll(String name) {
+    return 'Você viu tudo de $name';
+  }
+
+  @override
+  String feedSeenAllWithMembers(String name, String members) {
+    return 'Você viu tudo de $name · $members moradores';
+  }
+
+  @override
+  String territoryResidentsCount(String count) {
+    return '$count moradores';
+  }
+
+  @override
+  String onboardingCoordsPrivate(String coords) {
+    return '$coords · privada';
+  }
+
+  @override
+  String get postActionLike => 'Curtir';
+
+  @override
+  String get postActionComment => 'Comentar';
+
+  @override
+  String get postActionShare => 'Compartilhar';
 }

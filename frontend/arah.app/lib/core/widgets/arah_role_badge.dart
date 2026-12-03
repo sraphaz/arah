@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../config/constants.dart';
 import '../theme/app_design_tokens.dart';
+import '../theme/handoff_paint.dart';
+import 'arah_material_symbol.dart';
 import '../../l10n/app_localizations.dart';
 
 /// Papel territorial normalizado para o badge.
@@ -31,6 +33,33 @@ class ArahRoleBadge extends StatelessWidget {
     return ArahRoleKind.visitor;
   }
 
+  static TextStyle _labelStyle(Color color) =>
+      hSans(10.5, weight: FontWeight.w600, letterSpacing: 0.2, color: color);
+
+  static String _labelFor(BuildContext context, ArahRoleKind kind) {
+    final l10n = AppLocalizations.of(context);
+    return switch (kind) {
+      ArahRoleKind.resident => l10n?.resident ?? 'Morador',
+      ArahRoleKind.curator => l10n?.curator ?? 'Curador',
+      ArahRoleKind.visitor => l10n?.visitor ?? 'Visitante',
+    };
+  }
+
+  /// Largura que o badge vai ocupar (padding 7 + ícone 12.5 + 4 + texto + 7),
+  /// para quem precisa reservar espaço antes do layout.
+  static double estimateWidth(BuildContext context, String role) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: _labelFor(context, kindFrom(role)),
+        style: _labelStyle(AppDesignTokens.onSurface),
+      ),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    return 7 + 12.5 + 4 + painter.width + 7;
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
@@ -40,21 +69,21 @@ class ArahRoleBadge extends StatelessWidget {
     final (label, icon, bg, fg) = switch (kind) {
       ArahRoleKind.resident => (
           l10n?.resident ?? 'Morador',
-          Icons.cottage_outlined,
-          colors.accentSubtle,
+          'cottage',
+          HandoffColors.greenDim, // T.greenDim
           colors.primary,
         ),
       ArahRoleKind.curator => (
           l10n?.curator ?? 'Curador',
-          Icons.verified_outlined,
+          'verified',
           colors.info.withValues(alpha: 0.18),
           colors.info,
         ),
       ArahRoleKind.visitor => (
           l10n?.visitor ?? 'Visitante',
-          Icons.explore_outlined,
-          colors.onSurfaceSubtle.withValues(alpha: 0.14),
-          colors.onSurfaceVariant,
+          'explore',
+          HandoffColors.visitorBadge, // rgba(166,172,158,0.12)
+          AppDesignTokens.onSurfaceMuted,
         ),
     };
 
@@ -62,10 +91,7 @@ class ArahRoleBadge extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppConstants.spacingSm,
-          vertical: AppConstants.spacingXs,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
         decoration: BoxDecoration(
           color: bg,
           borderRadius: BorderRadius.circular(AppConstants.radiusXl),
@@ -73,16 +99,23 @@ class ArahRoleBadge extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: AppConstants.iconSizeSm, color: fg),
-            const SizedBox(width: AppConstants.spacingXs),
-            Text(
-              label,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: fg,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: AppDesignTokens.letterSpacingWide * 0.4,
-                    fontFamily: AppDesignTokens.fontFamilyBody,
-                  ),
+            ArahMaterialSymbol(
+              icon,
+              size: 12.5,
+              fill:
+                  kind == ArahRoleKind.resident || kind == ArahRoleKind.curator
+                      ? 1
+                      : 0,
+              color: fg,
+            ),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: _labelStyle(fg),
+              ),
             ),
           ],
         ),

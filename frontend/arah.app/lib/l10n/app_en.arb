@@ -76,6 +76,7 @@
   "onboardingLocationPrivacy": "Your location is private and not visible to other users.",
   "onboardingAllowLocationToCenter": "Allow location to center the map and see nearby territories.",
   "onboardingContinueWith": "Continue with {name}",
+  "onboardingDistanceKm": "{distance} km away",
   "onboardingVisitorOnContinue": "When you continue, you will enter as a visitor in this territory and will be able to see the feed.",
   "onboardingGettingLocation": "Getting location...",
   "onboardingLoadingTerritories": "Loading territories...",
@@ -477,7 +478,15 @@
   "serviceAiAssistant": "AI assistant",
   "serviceAchievements": "Achievements",
   "visitorBannerTitle": "You are visiting as a guest",
+  "visitorBannerTitleWithTerritory": "You are visiting {territoryName}",
+  "@visitorBannerTitleWithTerritory": {
+    "placeholders": {
+      "territoryName": {}
+    }
+  },
+  "visitorBannerSubtitle": "Confirm residency to see posts and vote.",
   "visitorBannerCta": "Confirm residency to vote and see resident-only content",
+  "territoryMembershipHint": "You participate as a resident or visitor.",
   "visitor": "Visitor",
   "resident": "Resident",
   "curator": "Curator",
@@ -604,5 +613,20 @@
   },
   "comingSoonNotifyTitle": "Follow along",
   "comingSoonNotifyMessage": "When it goes live, you will find it here in the Services hub. No rush — collective care first.",
-  "comingSoonUnderstood": "Got it"
+  "comingSoonUnderstood": "Got it",
+  "topBarTerritoryLabel": "Territory",
+  "feedFilterNotices": "Notices",
+  "feedFilterNeighborhood": "Neighborhood",
+  "feedPinnedByCouncil": "Pinned by the council",
+  "feedSeenAll": "You're all caught up in {name}",
+  "@feedSeenAll": {"placeholders": {"name": {"type": "String"}}},
+  "feedSeenAllWithMembers": "You're all caught up in {name} · {members} residents",
+  "@feedSeenAllWithMembers": {"placeholders": {"name": {"type": "String"}, "members": {"type": "String"}}},
+  "territoryResidentsCount": "{count} residents",
+  "@territoryResidentsCount": {"placeholders": {"count": {"type": "String"}}},
+  "onboardingCoordsPrivate": "{coords} · private",
+  "@onboardingCoordsPrivate": {"placeholders": {"coords": {"type": "String"}}},
+  "postActionLike": "Like",
+  "postActionComment": "Comment",
+  "postActionShare": "Share"
 }

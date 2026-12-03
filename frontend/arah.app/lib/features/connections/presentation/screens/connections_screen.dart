@@ -5,6 +5,8 @@ import '../../../../core/config/constants.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/arah_list_skeleton.dart';
+import '../../../../core/widgets/arah_app_bar.dart';
+import '../../../../core/widgets/arah_empty_state.dart';
 import '../../../../core/widgets/arah_scaffold.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../data/models/connection_item.dart';
@@ -22,7 +24,7 @@ class ConnectionsScreen extends ConsumerWidget {
     final notifier = ref.read(connectionsProvider.notifier);
 
     return ArahScaffold(
-      appBar: AppBar(title: Text(l10n.connections)),
+      appBar: ArahAppBar(title: Text(l10n.connections)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openSearchSheet(context, ref),
         icon: const Icon(Icons.person_add_outlined),
@@ -107,17 +109,16 @@ class ConnectionsScreen extends ConsumerWidget {
           ...state.pending.map((item) => _ConnectionTile(item: item, notifier: notifier, isPending: true)),
           const SizedBox(height: AppConstants.spacingLg),
         ],
-        Text(l10n.connections, style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(height: AppConstants.spacingSm),
+        // Sem nada para listar, o título da seção repetiria o do cabeçalho.
+        if (state.pending.isNotEmpty || state.accepted.isNotEmpty) ...[
+          Text(l10n.connections, style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: AppConstants.spacingSm),
+        ],
         if (state.accepted.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppConstants.spacingLg),
-            child: Text(
-              l10n.noConnectionsYet,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-            ),
+          ArahEmptyState(
+            icon: Icons.group_outlined,
+            title: l10n.connectionsEmptyTitle,
+            description: l10n.noConnectionsYet,
           )
         else
           ...state.accepted.map((item) => _ConnectionTile(item: item, notifier: notifier)),

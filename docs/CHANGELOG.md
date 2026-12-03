@@ -9,6 +9,15 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Alterado — Telas secundárias no visual da proposta (onda 1 da avaliação de UX) (2026-12-03)
+
+- `ArahScaffold`: a cor de superfície vira uma camada própria (em `BoxDecoration` a `color` era ignorada com `gradient`, e as telas fora das abas ficavam com fundo branco); no tema escuro usa o fundo do `Device` do handoff, o mesmo da MainShell
+- `ArahAppBar` (novo, `lib/core/widgets/arah_app_bar.dart`): cabeçalho do `Header kind="back"` do handoff, com botão de voltar 40×40, título Sora 21/600 e ações; sem pilha de navegação volta para `/home`. Substitui o `AppBar` do Material em 16 telas
+- A barra "Em: território" sai das telas secundárias e de Publicar; o território continua na top bar do Feed, como no handoff
+- Textos: "Assets" vira "Recursos do território", "Membership" vira "Sua participação", o papel aparece como Visitante/Morador/Curador em vez do enum; "Em breve" aberto sem nome usa "Este serviço"
+- Estados vazios com ícone e título em Recursos e Conexões
+- Teste de widget `test/core/widgets/arah_scaffold_and_app_bar_test.dart`
+
 ### Alterado — Login, onboarding e MainShell/Feed no nível visual do handoff (2026-12-03)
 
 - Ícones com a mesma fonte do UI kit: subconjunto de Material Symbols Rounded (363 KB, antes 15 MB) gerado por `frontend/arah.app/tool/gen_material_symbols.py`, com eixos FILL/wght/GRAD/opsz

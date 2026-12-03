@@ -5,6 +5,7 @@ import '../../../../core/config/constants.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/arah_list_skeleton.dart';
+import '../../../../core/widgets/arah_app_bar.dart';
 import '../../../../core/widgets/arah_scaffold.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../providers/subscriptions_provider.dart';
@@ -19,7 +20,7 @@ class SubscriptionsScreen extends ConsumerWidget {
     final notifier = ref.read(subscriptionsProvider.notifier);
 
     return ArahScaffold(
-      appBar: AppBar(title: Text(l10n.subscriptions)),
+      appBar: ArahAppBar(title: Text(l10n.subscriptions)),
       body: RefreshIndicator(
         onRefresh: () => notifier.refresh(),
         child: _buildBody(context, state, notifier),

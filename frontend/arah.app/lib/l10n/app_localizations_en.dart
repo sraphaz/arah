@@ -495,10 +495,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moderation => 'Moderation';
 
   @override
-  String get assetsTitle => 'Assets';
+  String get assetsTitle => 'Territory resources';
 
   @override
-  String get membership => 'Membership';
+  String get membership => 'Your membership';
 
   @override
   String get subscriptions => 'Subscriptions';
@@ -576,7 +576,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noAssetsOrWaterBodies =>
-      'No assets yet. Suggest a resource or a water body to care for.';
+      'Suggest a spring, a trail or another shared resource for the territory to care for.';
 
   @override
   String get assetStatusSuggested => 'Suggested';
@@ -614,7 +614,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rejectCurator => 'Reject (curator)';
 
   @override
-  String get noAssetsRegistered => 'No assets registered.';
+  String get noAssetsRegistered => 'No resources registered.';
 
   @override
   String get noItemsFound => 'No items found.';
@@ -806,7 +806,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorLoadConnections => 'Could not load connections.';
 
   @override
-  String get noConnectionsYet => 'No connections yet. Tap Add to find people.';
+  String get noConnectionsYet => 'Tap Add to find people from the territory.';
 
   @override
   String get errorLoadSuggestions => 'Error loading suggestions.';
@@ -1701,4 +1701,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get postActionShare => 'Share';
+
+  @override
+  String get comingSoonFallbackService => 'This service';
+
+  @override
+  String get assetsEmptyTitle => 'No resources yet';
+
+  @override
+  String get connectionsEmptyTitle => 'No connections yet';
 }

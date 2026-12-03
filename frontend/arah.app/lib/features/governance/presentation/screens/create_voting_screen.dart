@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/config/constants.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/widgets/app_snackbar.dart';
+import '../../../../core/widgets/arah_app_bar.dart';
 import '../../../../core/widgets/arah_scaffold.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../providers/governance_provider.dart';
@@ -92,7 +93,7 @@ class _CreateVotingScreenState extends ConsumerState<CreateVotingScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return ArahScaffold(
-      appBar: AppBar(title: Text(l10n.createVoting)),
+      appBar: ArahAppBar(title: Text(l10n.createVoting)),
       body: Form(
         key: _formKey,
         child: ListView(

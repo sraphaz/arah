@@ -36,7 +36,7 @@ class ArahRoleBadge extends StatelessWidget {
   static TextStyle _labelStyle(Color color) =>
       hSans(10.5, weight: FontWeight.w600, letterSpacing: 0.2, color: color);
 
-  static String _labelFor(BuildContext context, ArahRoleKind kind) {
+  static String labelFor(BuildContext context, ArahRoleKind kind) {
     final l10n = AppLocalizations.of(context);
     return switch (kind) {
       ArahRoleKind.resident => l10n?.resident ?? 'Morador',
@@ -50,7 +50,7 @@ class ArahRoleBadge extends StatelessWidget {
   static double estimateWidth(BuildContext context, String role) {
     final painter = TextPainter(
       text: TextSpan(
-        text: _labelFor(context, kindFrom(role)),
+        text: labelFor(context, kindFrom(role)),
         style: _labelStyle(AppDesignTokens.onSurface),
       ),
       textDirection: TextDirection.ltr,

@@ -7,9 +7,9 @@ import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/territory_provider.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/arah_list_skeleton.dart';
+import '../../../../core/widgets/arah_app_bar.dart';
 import '../../../../core/widgets/arah_scaffold.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../territories/presentation/widgets/territory_indicator_bar.dart';
 import '../providers/chat_provider.dart';
 
 class ChatListScreen extends ConsumerStatefulWidget {
@@ -97,13 +97,13 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> with SingleTick
 
     if (territoryId == null || territoryId.isEmpty) {
       return ArahScaffold(
-        appBar: AppBar(title: Text(l10n.chat)),
+        appBar: ArahAppBar(title: Text(l10n.chat)),
         body: Center(child: Text(l10n.chooseTerritoryFirst)),
       );
     }
 
     return ArahScaffold(
-      appBar: AppBar(
+      appBar: ArahAppBar(
         title: Text(l10n.chat),
         bottom: TabBar(
           controller: _tabController,
@@ -121,7 +121,6 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> with SingleTick
           : null,
       body: Column(
         children: [
-          const TerritoryIndicatorBar(),
           Expanded(
             child: RefreshIndicator(
               onRefresh: () => notifier.refresh(),

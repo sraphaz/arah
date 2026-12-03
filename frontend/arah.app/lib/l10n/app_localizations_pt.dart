@@ -338,7 +338,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mapEvent => 'Evento';
 
   @override
-  String get mapAsset => 'Mídia / asset';
+  String get mapAsset => 'Mídia / recurso';
 
   @override
   String get mapAlert => 'Alerta';
@@ -498,10 +498,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get moderation => 'Moderação';
 
   @override
-  String get assetsTitle => 'Assets';
+  String get assetsTitle => 'Recursos do território';
 
   @override
-  String get membership => 'Membership';
+  String get membership => 'Sua participação';
 
   @override
   String get subscriptions => 'Assinaturas';
@@ -516,7 +516,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get newGroup => 'Novo grupo';
 
   @override
-  String get newAsset => 'Novo asset';
+  String get newAsset => 'Novo recurso';
 
   @override
   String get newWaterBody => 'Cuidar do rio / da nascente';
@@ -530,7 +530,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Sugira um corpo d\'água para a comunidade cuidar — nunca vendável.';
 
   @override
-  String get assetKindGeneric => 'Asset';
+  String get assetKindGeneric => 'Recurso';
 
   @override
   String get assetKindWaterBody => 'Água';
@@ -580,7 +580,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get noAssetsOrWaterBodies =>
-      'Nenhum asset ainda. Sugira um recurso ou um corpo d\'água para cuidar.';
+      'Sugira uma nascente, uma trilha ou outro bem comum para o território cuidar junto.';
 
   @override
   String get assetStatusSuggested => 'Sugerido';
@@ -618,7 +618,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get rejectCurator => 'Rejeitar (curador)';
 
   @override
-  String get noAssetsRegistered => 'Nenhum asset cadastrado.';
+  String get noAssetsRegistered => 'Nenhum recurso cadastrado.';
 
   @override
   String get noItemsFound => 'Nenhum item encontrado.';
@@ -812,7 +812,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get noConnectionsYet =>
-      'Nenhuma conexão ainda. Toque em Adicionar para buscar pessoas.';
+      'Toque em Adicionar para encontrar pessoas do território.';
 
   @override
   String get errorLoadSuggestions => 'Erro ao carregar sugestões.';
@@ -843,13 +843,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get errorRemove => 'Erro ao remover.';
 
   @override
-  String get assetCreated => 'Asset criado.';
+  String get assetCreated => 'Recurso criado.';
 
   @override
-  String get errorCreateAsset => 'Erro ao criar asset.';
+  String get errorCreateAsset => 'Erro ao criar recurso.';
 
   @override
-  String get errorLoadAssets => 'Erro ao carregar assets.';
+  String get errorLoadAssets => 'Erro ao carregar recursos.';
 
   @override
   String validationRegistered(String percent) {
@@ -857,13 +857,13 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get assetArchived => 'Asset arquivado.';
+  String get assetArchived => 'Recurso arquivado.';
 
   @override
-  String get assetApproved => 'Asset aprovado.';
+  String get assetApproved => 'Recurso aprovado.';
 
   @override
-  String get assetRejected => 'Asset rejeitado.';
+  String get assetRejected => 'Recurso rejeitado.';
 
   @override
   String get errorCompleteAction => 'Não foi possível concluir a ação.';
@@ -1709,4 +1709,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get postActionShare => 'Compartilhar';
+
+  @override
+  String get comingSoonFallbackService => 'Este serviço';
+
+  @override
+  String get assetsEmptyTitle => 'Nenhum recurso cadastrado';
+
+  @override
+  String get connectionsEmptyTitle => 'Nenhuma conexão ainda';
 }

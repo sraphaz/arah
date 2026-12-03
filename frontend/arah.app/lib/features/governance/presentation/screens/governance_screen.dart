@@ -6,9 +6,9 @@ import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/territory_provider.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/arah_list_skeleton.dart';
+import '../../../../core/widgets/arah_app_bar.dart';
 import '../../../../core/widgets/arah_scaffold.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../territories/presentation/widgets/territory_indicator_bar.dart';
 import '../../data/models/voting.dart';
 import '../providers/governance_provider.dart';
 import 'create_voting_screen.dart';
@@ -30,7 +30,7 @@ class GovernanceScreen extends ConsumerWidget {
 
     if (!hasTerritory) {
       return ArahScaffold(
-        appBar: AppBar(title: Text(l10n.governance)),
+        appBar: ArahAppBar(title: Text(l10n.governance)),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(AppConstants.spacingLg),
@@ -48,7 +48,7 @@ class GovernanceScreen extends ConsumerWidget {
     final notifier = ref.read(governanceProvider(effectiveTerritoryId).notifier);
 
     return ArahScaffold(
-      appBar: AppBar(title: Text(l10n.governance)),
+      appBar: ArahAppBar(title: Text(l10n.governance)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openCreate(context, effectiveTerritoryId),
         icon: const Icon(Icons.how_to_vote_outlined),
@@ -57,7 +57,6 @@ class GovernanceScreen extends ConsumerWidget {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const TerritoryIndicatorBar(),
           _StatusFilterBar(
             selected: state.statusFilter,
             onSelected: notifier.setStatusFilter,

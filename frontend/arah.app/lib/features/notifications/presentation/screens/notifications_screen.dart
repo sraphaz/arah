@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/config/constants.dart';
 import '../../../../core/network/api_exception.dart';
+import '../../../../core/widgets/arah_app_bar.dart';
 import '../../../../core/widgets/arah_scaffold.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../data/models/notification_item.dart';
@@ -19,7 +20,7 @@ class NotificationsScreen extends ConsumerWidget {
     final notifier = ref.read(notificationsProvider.notifier);
 
     return ArahScaffold(
-      appBar: AppBar(
+      appBar: ArahAppBar(
         title: Text(AppLocalizations.of(context)!.notifications),
       ),
       body: RefreshIndicator(

@@ -296,12 +296,15 @@ class _FeedMedia extends StatelessWidget {
             height: 168,
             width: double.infinity,
             fit: BoxFit.cover,
+            // O Chrome reduz imagens com reamostragem de alta qualidade.
+            filterQuality: FilterQuality.high,
           )
         : CachedNetworkImage(
             imageUrl: url,
             height: 168,
             width: double.infinity,
             fit: BoxFit.cover,
+            filterQuality: FilterQuality.high,
             errorWidget: (_, __, ___) => const SizedBox(height: 168),
           );
     return Container(
@@ -509,10 +512,12 @@ class _AuthorLine extends StatelessWidget {
         final room = box.maxWidth - _gap - badgeWidth;
         return Row(
           children: [
+            // Cabe inteiro: largura natural. Não cabe: a caixa do nome fica com
+            // todo o espaço livre (Expanded), como o item flex que encolhe.
             if (natural <= room)
               Text(name, style: nameStyle)
             else
-              SizedBox(width: room, child: Text(name, style: nameStyle)),
+              Expanded(child: Text(name, style: nameStyle)),
             const SizedBox(width: _gap),
             badge,
           ],

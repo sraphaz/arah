@@ -142,7 +142,7 @@ class TerritoryEventsNotifier extends StateNotifier<TerritoryEventsState> {
   /// Cancela o evento (quem criou ou a curadoria).
   Future<void> cancel(EventItem item) async {
     await _repo.cancel(item.id);
-    if (mounted) _replace((byId(item.id) ?? item).copyWith(status: 'CANCELLED'));
+    if (mounted) _replace((byId(item.id) ?? item).copyWith(status: 'CANCELED'));
   }
 }
 

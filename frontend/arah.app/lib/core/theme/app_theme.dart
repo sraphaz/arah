@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_design_tokens.dart';
+import 'handoff_paint.dart';
 import 'arah_motion.dart';
 import '../config/constants.dart';
 
@@ -15,7 +16,14 @@ class AppTheme {
     final fg = isDark ? ArahColors.fg : AppDesignTokens.onSurfaceLight;
     final fg2 = isDark ? ArahColors.fg2 : AppDesignTokens.onSurfaceMutedLight;
     final fg3 = isDark ? ArahColors.fg3 : AppDesignTokens.onSurfaceMutedLight;
-    return TextTheme(
+    // Sem o eixo `wght` fixo e com a distribuição de entrelinha padrão: telas
+    // fazem `copyWith(fontWeight: ...)` sobre estes estilos, e as telas do
+    // alinhamento pixel a pixel foram medidas com esse comportamento.
+    TextStyle m(TextStyle style) => style.copyWith(
+          fontVariations: const [],
+          leadingDistribution: TextLeadingDistribution.proportional,
+        );
+    final t = TextTheme(
       displayLarge: ArahType.displayXl.copyWith(color: fg, fontSize: 40),
       displayMedium: ArahType.displayXl.copyWith(color: fg, fontSize: 34),
       displaySmall: ArahType.displayXl.copyWith(color: fg),
@@ -31,6 +39,23 @@ class AppTheme {
       labelLarge: ArahType.button.copyWith(color: fg, fontSize: 14),
       labelMedium: ArahType.label.copyWith(color: fg2),
       labelSmall: ArahType.caption.copyWith(color: fg3),
+    );
+    return t.copyWith(
+      displayLarge: m(t.displayLarge!),
+      displayMedium: m(t.displayMedium!),
+      displaySmall: m(t.displaySmall!),
+      headlineLarge: m(t.headlineLarge!),
+      headlineMedium: m(t.headlineMedium!),
+      headlineSmall: m(t.headlineSmall!),
+      titleLarge: m(t.titleLarge!),
+      titleMedium: m(t.titleMedium!),
+      titleSmall: m(t.titleSmall!),
+      bodyLarge: m(t.bodyLarge!),
+      bodyMedium: m(t.bodyMedium!),
+      bodySmall: m(t.bodySmall!),
+      labelLarge: m(t.labelLarge!),
+      labelMedium: m(t.labelMedium!),
+      labelSmall: m(t.labelSmall!),
     );
   }
 
@@ -251,7 +276,7 @@ class AppTheme {
       tabBarTheme: TabBarThemeData(
         labelColor: colors.primary,
         unselectedLabelColor: colors.onSurfaceVariant,
-        labelStyle: ArahType.chip.copyWith(fontWeight: FontWeight.w600),
+        labelStyle: ArahType.chip.withWeight(FontWeight.w600),
         unselectedLabelStyle: ArahType.chip,
         indicatorColor: colors.primary,
         indicatorSize: TabBarIndicatorSize.label,

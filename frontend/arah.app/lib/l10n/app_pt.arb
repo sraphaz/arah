@@ -613,5 +613,20 @@
   },
   "comingSoonNotifyTitle": "Acompanhe o progresso",
   "comingSoonNotifyMessage": "Quando estiver no ar, você encontra aqui no hub Serviços. Sem pressa, com cuidado coletivo.",
-  "comingSoonUnderstood": "Entendi"
+  "comingSoonUnderstood": "Entendi",
+  "topBarTerritoryLabel": "Território",
+  "feedFilterNotices": "Avisos",
+  "feedFilterNeighborhood": "Vizinhança",
+  "feedPinnedByCouncil": "Fixado pelo conselho",
+  "feedSeenAll": "Você viu tudo de {name}",
+  "@feedSeenAll": {"placeholders": {"name": {"type": "String"}}},
+  "feedSeenAllWithMembers": "Você viu tudo de {name} · {members} moradores",
+  "@feedSeenAllWithMembers": {"placeholders": {"name": {"type": "String"}, "members": {"type": "String"}}},
+  "territoryResidentsCount": "{count} moradores",
+  "@territoryResidentsCount": {"placeholders": {"count": {"type": "String"}}},
+  "onboardingCoordsPrivate": "{coords} · privada",
+  "@onboardingCoordsPrivate": {"placeholders": {"coords": {"type": "String"}}},
+  "postActionLike": "Curtir",
+  "postActionComment": "Comentar",
+  "postActionShare": "Compartilhar"
 }

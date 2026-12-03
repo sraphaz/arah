@@ -106,19 +106,25 @@ class HandoffButton extends StatelessWidget {
     final hasBorder = kind == HandoffButtonKind.secondary ||
         kind == HandoffButtonKind.dark;
 
+    final visual = DecoratedBox(
+      decoration: decoration,
+      child: Padding(
+        padding: hasBorder ? _padding + const EdgeInsets.all(1) : _padding,
+        child: row,
+      ),
+    );
+
+    // Alvo de toque de no mínimo 44px; o desenho do `sm` (34px) fica centrado.
     return Opacity(
       opacity: onPressed == null ? 0.65 : 1,
-      child: DecoratedBox(
-        decoration: decoration,
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            onTap: onPressed,
-            borderRadius: radius,
-            child: Padding(
-              padding: hasBorder ? _padding + const EdgeInsets.all(1) : _padding,
-              child: row,
-            ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: radius,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Center(heightFactor: 1, widthFactor: full ? null : 1, child: visual),
           ),
         ),
       ),

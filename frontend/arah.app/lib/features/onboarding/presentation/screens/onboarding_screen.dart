@@ -135,17 +135,21 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Header "back" do handoff: padding 6/16/14, gap 12.
+              // Header "back" do handoff: padding 6/16/14, gap 12. O botão tem
+              // 44px de alvo (40 visíveis): padding e gap perdem 2px.
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
+                padding: const EdgeInsets.fromLTRB(14, 4, 16, 12),
                 child: Row(
                   children: [
                     Tooltip(
                       message: l10n.back,
                       child: InkWell(
                         onTap: () => _goBackToLogin(context),
-                        borderRadius: BorderRadius.circular(12),
-                        child: Container(
+                        borderRadius: BorderRadius.circular(14),
+                        child: SizedBox.square(
+                          dimension: 44,
+                          child: Center(
+                            child: Container(
                           width: 40,
                           height: 40,
                           decoration: BoxDecoration(
@@ -159,9 +163,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                             color: AppDesignTokens.onSurface,
                           ),
                         ),
+                          ),
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         l10n.onboardingHeaderTitle,

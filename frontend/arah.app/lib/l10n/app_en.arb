@@ -613,5 +613,20 @@
   },
   "comingSoonNotifyTitle": "Follow along",
   "comingSoonNotifyMessage": "When it goes live, you will find it here in the Services hub. No rush — collective care first.",
-  "comingSoonUnderstood": "Got it"
+  "comingSoonUnderstood": "Got it",
+  "topBarTerritoryLabel": "Territory",
+  "feedFilterNotices": "Notices",
+  "feedFilterNeighborhood": "Neighborhood",
+  "feedPinnedByCouncil": "Pinned by the council",
+  "feedSeenAll": "You're all caught up in {name}",
+  "@feedSeenAll": {"placeholders": {"name": {"type": "String"}}},
+  "feedSeenAllWithMembers": "You're all caught up in {name} · {members} residents",
+  "@feedSeenAllWithMembers": {"placeholders": {"name": {"type": "String"}, "members": {"type": "String"}}},
+  "territoryResidentsCount": "{count} residents",
+  "@territoryResidentsCount": {"placeholders": {"count": {"type": "String"}}},
+  "onboardingCoordsPrivate": "{coords} · private",
+  "@onboardingCoordsPrivate": {"placeholders": {"coords": {"type": "String"}}},
+  "postActionLike": "Like",
+  "postActionComment": "Comment",
+  "postActionShare": "Share"
 }

@@ -524,6 +524,22 @@ async function tapOnboardingContinue(page, territoryName = 'Camburi') {
   await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
 }
 
+/**
+ * Espera a tela parar de mudar: tira capturas a cada 200ms até duas seguidas
+ * serem idênticas (animações do Flutter, como a entrada dos cards do feed,
+ * não são afetadas pelo `animations: 'disabled'` do Playwright).
+ */
+async function waitForStableFrame(page, { interval = 200, attempts = 50 } = {}) {
+  let previous = await page.screenshot();
+  for (let i = 0; i < attempts; i += 1) {
+    await page.waitForTimeout(interval);
+    const current = await page.screenshot();
+    if (current.equals(previous)) return;
+    previous = current;
+  }
+  throw new Error('A tela não estabilizou: ainda há animação rodando.');
+}
+
 async function activateFlutterSemantics(page) {
   const placeholder = page.locator('flt-semantics-placeholder');
   await placeholder
@@ -625,6 +641,7 @@ async function seedAuthenticatedSession(page, options = {}) {
 }
 
 module.exports = {
+  waitForStableFrame,
   tapOnboardingContinue,
   FEED_ITEMS,
   GEO_POSITION,

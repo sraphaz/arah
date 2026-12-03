@@ -71,7 +71,8 @@ class OnboardingLocationCard extends StatelessWidget {
     }
 
     final coords = latitude != null && longitude != null
-        ? '${latitude!.toStringAsFixed(3)}, ${longitude!.toStringAsFixed(3)} · privada'
+        ? l10n.onboardingCoordsPrivate(
+            '${latitude!.toStringAsFixed(3)}, ${longitude!.toStringAsFixed(3)}')
         : l10n.onboardingLocationPrivacy;
     return HandoffCard(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),

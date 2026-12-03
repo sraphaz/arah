@@ -3217,6 +3217,72 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Entendi'**
   String get comingSoonUnderstood;
+
+  /// No description provided for @topBarTerritoryLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Território'**
+  String get topBarTerritoryLabel;
+
+  /// No description provided for @feedFilterNotices.
+  ///
+  /// In pt, this message translates to:
+  /// **'Avisos'**
+  String get feedFilterNotices;
+
+  /// No description provided for @feedFilterNeighborhood.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vizinhança'**
+  String get feedFilterNeighborhood;
+
+  /// No description provided for @feedPinnedByCouncil.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fixado pelo conselho'**
+  String get feedPinnedByCouncil;
+
+  /// No description provided for @feedSeenAll.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você viu tudo de {name}'**
+  String feedSeenAll(String name);
+
+  /// No description provided for @feedSeenAllWithMembers.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você viu tudo de {name} · {members} moradores'**
+  String feedSeenAllWithMembers(String name, String members);
+
+  /// No description provided for @territoryResidentsCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} moradores'**
+  String territoryResidentsCount(String count);
+
+  /// No description provided for @onboardingCoordsPrivate.
+  ///
+  /// In pt, this message translates to:
+  /// **'{coords} · privada'**
+  String onboardingCoordsPrivate(String coords);
+
+  /// No description provided for @postActionLike.
+  ///
+  /// In pt, this message translates to:
+  /// **'Curtir'**
+  String get postActionLike;
+
+  /// No description provided for @postActionComment.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comentar'**
+  String get postActionComment;
+
+  /// No description provided for @postActionShare.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compartilhar'**
+  String get postActionShare;
 }
 
 class _AppLocalizationsDelegate

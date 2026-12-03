@@ -576,10 +576,13 @@ class _FeedListState extends ConsumerState<_FeedList> {
     final name = territory?.name?.toString();
     final members = territory?.memberCount as int?;
     if (name == null || name.isEmpty) return '';
-    if (members == null) {
-      return 'Você viu tudo de $name';
-    }
-    return 'Você viu tudo de $name · ${NumberFormat.decimalPattern('pt_BR').format(members)} moradores';
+    final l10n = AppLocalizations.of(context)!;
+    if (members == null) return l10n.feedSeenAll(name);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    return l10n.feedSeenAllWithMembers(
+      name,
+      NumberFormat.decimalPattern(locale).format(members),
+    );
   }
 }
 
@@ -594,8 +597,8 @@ class _FeedTypeFilterBar extends StatelessWidget {
 
   static Map<String?, String> _options(AppLocalizations l10n) => {
         null: l10n.filterAll,
-        'alert': 'Avisos',
-        '__public_only__': 'Vizinhança',
+        'alert': l10n.feedFilterNotices,
+        '__public_only__': l10n.feedFilterNeighborhood,
       };
 
   @override
@@ -640,9 +643,15 @@ class _FeedFilterChip extends StatelessWidget {
   /// soma a borda ao padding.)
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    // InkWell (sem splash) para o chip receber foco e ser ativado pelo teclado.
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: InkWell(
       onTap: onTap,
+      borderRadius: BorderRadius.circular(999),
+      splashFactory: NoSplash.splashFactory,
+      highlightColor: Colors.transparent,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
         decoration: BoxDecoration(
@@ -662,6 +671,7 @@ class _FeedFilterChip extends StatelessWidget {
                   : AppDesignTokens.onSurfaceMuted),
         ),
       ),
+    ),
     );
   }
 }

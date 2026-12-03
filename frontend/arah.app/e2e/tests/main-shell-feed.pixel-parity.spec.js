@@ -13,6 +13,7 @@ const {
   mockTileServer,
   seedAuthenticatedSession,
   tapOnboardingContinue,
+  waitForStableFrame,
 } = require('./support/onboarding_helpers');
 
 const pixelmatch = pixelmatchModule.default || pixelmatchModule;
@@ -180,12 +181,8 @@ async function captureImplementation(page, context, baseURL, outputPath) {
       document.body.innerText.includes('Roda de conversa: água e saneamento')
     );
   });
-  await page.evaluate(
-    () =>
-      new Promise((resolve) =>
-        requestAnimationFrame(() => requestAnimationFrame(resolve)),
-      ),
-  );
+  // Os cards entram com um tween (opacidade + 8px): só captura quando parar.
+  await waitForStableFrame(page);
   await page.screenshot({
     path: outputPath,
     animations: 'disabled',

@@ -29,11 +29,12 @@ class ArahTopBar extends ConsumerWidget {
         ? territory.name
         : l10n.chooseTerritory;
 
-    // Handoff: TopBar (chrome.jsx) — padding 6/16/14, gap 10.
+    // Handoff: TopBar (chrome.jsx) — padding 6/16/14, gap 10. Os botões têm
+    // 44px de alvo (40 visíveis), então padding e gaps perdem 2px por lado.
     return SafeArea(
       bottom: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
+        padding: const EdgeInsets.fromLTRB(16, 6 - _hitInset, 16 - _hitInset, 14 - _hitInset),
         child: Row(
           children: [
             Expanded(
@@ -73,7 +74,7 @@ class ArahTopBar extends ConsumerWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            'TERRITÓRIO',
+                            l10n.topBarTerritoryLabel.toUpperCase(),
                             style: hSans(10.5,
                                 weight: FontWeight.w600,
                                 letterSpacing: 1.2,
@@ -105,14 +106,14 @@ class ArahTopBar extends ConsumerWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 10 - _hitInset),
             _TopIconButton(
               tooltip: l10n.chat,
               symbol: 'forum',
               showBadge: hasUnreadChat,
               onPressed: () => context.push('/chat'),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 10 - 2 * _hitInset),
             _TopIconButton(
               tooltip: l10n.notifications,
               symbol: 'notifications',
@@ -125,6 +126,10 @@ class ArahTopBar extends ConsumerWidget {
     );
   }
 }
+
+/// Alvo de toque dos botões da top bar e quanto ele passa do desenho (40px).
+const double _hitSize = 44;
+const double _hitInset = (_hitSize - 40) / 2;
 
 class _TopIconButton extends StatelessWidget {
   const _TopIconButton({
@@ -145,10 +150,14 @@ class _TopIconButton extends StatelessWidget {
       message: tooltip,
       child: Material(
         color: Colors.transparent,
+        // Alvo de toque de 44px; o desenho continua com 40px.
         child: InkWell(
           onTap: onPressed,
-          borderRadius: BorderRadius.circular(12),
-          child: Container(
+          borderRadius: BorderRadius.circular(14),
+          child: SizedBox.square(
+            dimension: _hitSize,
+            child: Center(
+              child: Container(
             width: 40,
             height: 40,
             decoration: BoxDecoration(
@@ -180,6 +189,8 @@ class _TopIconButton extends StatelessWidget {
                     ),
                   ),
               ],
+            ),
+          ),
             ),
           ),
         ),

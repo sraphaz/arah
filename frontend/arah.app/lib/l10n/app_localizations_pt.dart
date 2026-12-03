@@ -1668,4 +1668,45 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get comingSoonUnderstood => 'Entendi';
+
+  @override
+  String get topBarTerritoryLabel => 'Território';
+
+  @override
+  String get feedFilterNotices => 'Avisos';
+
+  @override
+  String get feedFilterNeighborhood => 'Vizinhança';
+
+  @override
+  String get feedPinnedByCouncil => 'Fixado pelo conselho';
+
+  @override
+  String feedSeenAll(String name) {
+    return 'Você viu tudo de $name';
+  }
+
+  @override
+  String feedSeenAllWithMembers(String name, String members) {
+    return 'Você viu tudo de $name · $members moradores';
+  }
+
+  @override
+  String territoryResidentsCount(String count) {
+    return '$count moradores';
+  }
+
+  @override
+  String onboardingCoordsPrivate(String coords) {
+    return '$coords · privada';
+  }
+
+  @override
+  String get postActionLike => 'Curtir';
+
+  @override
+  String get postActionComment => 'Comentar';
+
+  @override
+  String get postActionShare => 'Compartilhar';
 }

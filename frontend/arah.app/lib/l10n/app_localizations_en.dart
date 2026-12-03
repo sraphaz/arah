@@ -1660,4 +1660,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get comingSoonUnderstood => 'Got it';
+
+  @override
+  String get topBarTerritoryLabel => 'Territory';
+
+  @override
+  String get feedFilterNotices => 'Notices';
+
+  @override
+  String get feedFilterNeighborhood => 'Neighborhood';
+
+  @override
+  String get feedPinnedByCouncil => 'Pinned by the council';
+
+  @override
+  String feedSeenAll(String name) {
+    return 'You\'re all caught up in $name';
+  }
+
+  @override
+  String feedSeenAllWithMembers(String name, String members) {
+    return 'You\'re all caught up in $name · $members residents';
+  }
+
+  @override
+  String territoryResidentsCount(String count) {
+    return '$count residents';
+  }
+
+  @override
+  String onboardingCoordsPrivate(String coords) {
+    return '$coords · private';
+  }
+
+  @override
+  String get postActionLike => 'Like';
+
+  @override
+  String get postActionComment => 'Comment';
+
+  @override
+  String get postActionShare => 'Share';
 }

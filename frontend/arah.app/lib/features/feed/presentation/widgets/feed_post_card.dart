@@ -5,6 +5,7 @@ import '../../../../core/theme/app_design_tokens.dart';
 import '../../../../core/theme/handoff_paint.dart';
 import '../../../../core/widgets/arah_material_symbol.dart';
 import '../../../../core/widgets/arah_role_badge.dart';
+import '../../../../l10n/app_localizations.dart';
 
 enum FeedPostType {
   general,
@@ -12,6 +13,9 @@ enum FeedPostType {
   event,
   tip,
 }
+
+/// (44 - 19) / 2: o que a linha de ações cresce acima e abaixo do ícone.
+const double _actionSlack = 12.5;
 
 const double _pinnedLineBox = 15.5;
 const double _pinnedLabelTop = 0.5;
@@ -111,10 +115,11 @@ class FeedPostCard extends StatelessWidget {
     // Handoff: PostCard (screens1.jsx) — Card glow, padding 16.
     // O toque no card inteiro abre o post; o InkWell também agrupa o texto do
     // card num nó de semântica (leitores de tela e testes e2e usam isso).
+    final l10n = AppLocalizations.of(context)!;
     return HandoffCard(
       glow: true,
       onTap: onTap,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16 - _actionSlack),
       borderColor: isPinned ? HandoffColors.pinnedBorder : HandoffSurface.line,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -136,7 +141,7 @@ class FeedPostCard extends StatelessWidget {
                         size: 14, fill: 1, color: AppDesignTokens.warning),
                     const SizedBox(width: 5),
                     Text(
-                      'Fixado pelo conselho',
+                      AppLocalizations.of(context)!.feedPinnedByCouncil,
                       style: hSans(11.5,
                           weight: FontWeight.w600,
                           letterSpacing: 0.2,
@@ -209,7 +214,7 @@ class FeedPostCard extends StatelessWidget {
                       const ArahMaterialSymbol('warning',
                           size: 14, fill: 1, color: AppDesignTokens.warning),
                       const SizedBox(width: 5),
-                      Text('Alerta',
+                      Text(AppLocalizations.of(context)!.alert,
                           style: hSans(11.5,
                               weight: FontWeight.w600,
                               color: AppDesignTokens.warning)),
@@ -244,37 +249,49 @@ class FeedPostCard extends StatelessWidget {
               ],
             ],
           ),
-          const SizedBox(height: 14),
+          // Ações: alvo de toque de 44px sem mudar o desenho. A linha tem 44 de
+          // altura (ícones de 19 centralizados), então o espaço acima (14) e o
+          // padding de baixo (16) perdem 12.5 cada; os 22px entre as ações
+          // viram padding de 11 de cada lado.
+          const SizedBox(height: 14 - _actionSlack),
           Row(
             children: [
               _InteractionButton(
                 symbol: 'favorite',
+                label: l10n.postActionLike,
                 size: 19,
                 count: likeCount,
                 fill: isLiked ? 1 : 0,
+                selected: isLiked,
                 color: isLiked ? accent : fg3,
                 onPressed: onLikePressed,
+                padding: const EdgeInsets.only(right: 11),
               ),
-              const SizedBox(width: 22),
               _InteractionButton(
                 symbol: 'mode_comment',
+                label: l10n.postActionComment,
                 size: 18,
                 count: commentCount,
                 color: fg3,
                 onPressed: onCommentPressed,
+                padding: const EdgeInsets.symmetric(horizontal: 11),
               ),
-              const SizedBox(width: 22),
               _InteractionButton(
                 symbol: 'ios_share',
+                label: l10n.postActionShare,
                 size: 18,
+                selected: isShared,
                 color: isShared ? accent : fg3,
                 onPressed: onSharePressed,
+                padding: const EdgeInsets.only(left: 11, right: 15),
               ),
               const Spacer(),
-              const _InteractionButton(
+              _InteractionButton(
                 symbol: 'bookmark_border',
+                label: l10n.save,
                 size: 19,
                 color: fg3,
+                padding: const EdgeInsets.only(left: 25),
               ),
             ],
           ),
@@ -439,36 +456,57 @@ class _FeedAvatar extends StatelessWidget {
 class _InteractionButton extends StatelessWidget {
   const _InteractionButton({
     required this.symbol,
+    required this.label,
     required this.size,
     required this.color,
     this.count,
     this.fill = 0,
+    this.selected = false,
     this.onPressed,
+    this.padding = EdgeInsets.zero,
   });
 
   final String symbol;
+  final String label;
   final double size;
   final int? count;
   final Color color;
   final int fill;
+  final bool selected;
   final VoidCallback? onPressed;
+
+  /// Espaço extra de toque nas laterais (não muda o desenho).
+  final EdgeInsets padding;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onPressed,
-      splashFactory: NoSplash.splashFactory,
-      highlightColor: Colors.transparent,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ArahMaterialSymbol(symbol, size: size, fill: fill, color: color),
-          if (count != null) ...[
-            const SizedBox(width: 6),
-            Text('$count',
-                style: hSans(13.5, weight: FontWeight.w500, color: color)),
-          ],
-        ],
+    return Semantics(
+      button: true,
+      label: label,
+      value: count?.toString(),
+      selected: selected,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onPressed,
+        splashFactory: NoSplash.splashFactory,
+        highlightColor: Colors.transparent,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+          child: Padding(
+            padding: padding,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ArahMaterialSymbol(symbol, size: size, fill: fill, color: color),
+                if (count != null) ...[
+                  const SizedBox(width: 6),
+                  Text('$count',
+                      style: hSans(13.5, weight: FontWeight.w500, color: color)),
+                ],
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

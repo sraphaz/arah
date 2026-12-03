@@ -243,7 +243,11 @@ class _TerritoryCard extends StatelessWidget {
     final metaParts = <String>[
       if (region != null && region.isNotEmpty) region,
       if (territory.memberCount != null)
-        '${NumberFormat.decimalPattern('pt_BR').format(territory.memberCount)} moradores',
+        AppLocalizations.of(context)!.territoryResidentsCount(
+          NumberFormat.decimalPattern(
+            Localizations.localeOf(context).toLanguageTag(),
+          ).format(territory.memberCount),
+        ),
     ];
 
     return Material(

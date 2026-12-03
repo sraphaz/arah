@@ -228,10 +228,11 @@ class FeedPostCard extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: hDisplay(17, height: 1.3, letterSpacing: -0.3)),
+              CssLineHeightText(title,
+                  style: hDisplay(17, height: 1.3, letterSpacing: -0.3)),
               if (content?.isNotEmpty ?? false) ...[
                 const SizedBox(height: 6),
-                Text(
+                CssLineHeightText(
                   content!,
                   style: hSans(14.5,
                       height: 1.55, color: AppDesignTokens.onSurfaceMuted),

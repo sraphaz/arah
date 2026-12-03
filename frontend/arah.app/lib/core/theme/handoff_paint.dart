@@ -368,3 +368,42 @@ abstract final class HandoffColors {
 
   static const List<Color> avatarPalette = [avatar1, avatar2, avatar3, avatar4, avatar5, avatar6];
 }
+
+/// Texto com `line-height` fracionário (ex.: 14.5px × 1.55 = 22.475px).
+///
+/// O motor de texto do Flutter arredonda a altura de cada linha para pixel
+/// inteiro, então um parágrafo de 3 linhas fica ~1.4px mais baixo que no CSS e
+/// tudo abaixo dele sobe. Aqui a caixa tem a altura exata do CSS
+/// (linhas × font-size × line-height).
+class CssLineHeightText extends StatelessWidget {
+  const CssLineHeightText(this.text, {super.key, required this.style});
+
+  final String text;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) {
+        final scaler = MediaQuery.textScalerOf(context);
+        final painter = TextPainter(
+          text: TextSpan(text: text, style: style),
+          textDirection: Directionality.of(context),
+          textScaler: scaler,
+        )..layout(maxWidth: box.maxWidth);
+        final lines = painter.computeLineMetrics().length;
+        final lineHeight =
+            scaler.scale(style.fontSize ?? 14) * (style.height ?? 1.2);
+        return SizedBox(
+          width: box.maxWidth,
+          height: lines * lineHeight,
+          child: OverflowBox(
+            alignment: Alignment.topLeft,
+            maxHeight: double.infinity,
+            child: Text(text, style: style),
+          ),
+        );
+      },
+    );
+  }
+}

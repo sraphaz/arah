@@ -18,6 +18,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
   - sai a folha de resultados.
 - Visitante vê o aviso de que só moradores votam nas votações de moradores, e as opções ficam só para leitura.
 - Design system: `ArahPollOption` (galeria "Votação") e tipos `pollOption` e `pollPercent` nos tokens.
+- e2e: o mock do BFF responde votações e resultados para as capturas
 
 ### Alterado — Mapa escuro no estilo do handoff (2026-12-03)
 

@@ -510,11 +510,22 @@ class _AuthorLine extends StatelessWidget {
             .width;
         final badgeWidth = ArahRoleBadge.estimateWidth(context, role!);
         final room = box.maxWidth - _gap - badgeWidth;
+        // Larguras muito estreitas (sem espaço nem para o selo): os dois cedem.
+        if (room < 48) {
+          return Row(
+            children: [
+              Flexible(child: Text(name, style: nameStyle)),
+              const SizedBox(width: _gap),
+              Flexible(child: badge),
+            ],
+          );
+        }
         return Row(
           children: [
             // Cabe inteiro: largura natural. Não cabe: a caixa do nome fica com
-            // todo o espaço livre (Expanded), como o item flex que encolhe.
-            if (natural <= room)
+            // todo o espaço livre (Expanded), como o item flex que encolhe. A
+            // folga de 1px absorve arredondamentos da medida do selo.
+            if (natural <= room - 1)
               Text(name, style: nameStyle)
             else
               Expanded(child: Text(name, style: nameStyle)),

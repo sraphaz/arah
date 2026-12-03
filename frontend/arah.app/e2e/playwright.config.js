@@ -25,6 +25,11 @@ module.exports = defineConfig({
     ...mobileProfile,
     baseURL,
     headless: true,
+    // O headless do Chromium no Linux usa hinting "full", que prende os glifos
+    // do handoff à grade de pixels (o navegador normal não faz isso, e o
+    // CanvasKit do Flutter também não). Sem hinting, o texto do handoff fica
+    // como num navegador de verdade e a comparação mede o layout, não o hinting.
+    launchOptions: { args: ['--font-render-hinting=none'] },
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',

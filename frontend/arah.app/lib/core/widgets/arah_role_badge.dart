@@ -109,7 +109,14 @@ class ArahRoleBadge extends StatelessWidget {
               color: fg,
             ),
             const SizedBox(width: 4),
-            Text(label, style: _labelStyle(fg)),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: _labelStyle(fg),
+              ),
+            ),
           ],
         ),
       ),

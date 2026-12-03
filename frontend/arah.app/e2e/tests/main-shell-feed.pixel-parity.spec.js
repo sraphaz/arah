@@ -386,13 +386,13 @@ function exportArtifactsIfRequested(files) {
 }
 
 test('main shell feed stays pixel-perfect against the handoff mobile source of truth', async ({
-  // Handoff (Babel no navegador) + build Flutter + login + onboarding.
-  test.setTimeout(120000);
   browser,
   context,
   page,
   baseURL,
 }, testInfo) => {
+  // Handoff (Babel no navegador) + build Flutter + login + onboarding.
+  test.setTimeout(120000);
   const handoffPath = testInfo.outputPath('handoff_main_shell_feed_mobile.png');
   const implementationPath = testInfo.outputPath('impl_main_shell_feed_mobile.png');
   const diffPath = testInfo.outputPath('main_shell_feed_diff_mobile.png');

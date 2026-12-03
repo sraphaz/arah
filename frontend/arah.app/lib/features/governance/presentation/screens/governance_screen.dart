@@ -5,10 +5,8 @@ import '../../../../core/config/constants.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/territory_provider.dart';
 import '../../../../core/widgets/app_snackbar.dart';
-import '../../../../core/widgets/arah_list_skeleton.dart';
-import '../../../../core/widgets/arah_scaffold.dart';
+import '../../../../core/design_system.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../territories/presentation/widgets/territory_indicator_bar.dart';
 import '../../data/models/voting.dart';
 import '../providers/governance_provider.dart';
 import 'create_voting_screen.dart';
@@ -29,17 +27,11 @@ class GovernanceScreen extends ConsumerWidget {
         effectiveTerritoryId != null && effectiveTerritoryId.isNotEmpty;
 
     if (!hasTerritory) {
-      return ArahScaffold(
-        appBar: AppBar(title: Text(l10n.governance)),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(AppConstants.spacingLg),
-            child: Text(
-              l10n.chooseTerritoryForGovernance,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-          ),
+      return ArahPage(
+        title: l10n.governance,
+        body: ArahEmptyState(
+          symbol: 'how_to_vote',
+          title: l10n.chooseTerritoryForGovernance,
         ),
       );
     }
@@ -47,8 +39,8 @@ class GovernanceScreen extends ConsumerWidget {
     final state = ref.watch(governanceProvider(effectiveTerritoryId));
     final notifier = ref.read(governanceProvider(effectiveTerritoryId).notifier);
 
-    return ArahScaffold(
-      appBar: AppBar(title: Text(l10n.governance)),
+    return ArahPage(
+      title: l10n.governance,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openCreate(context, effectiveTerritoryId),
         icon: const Icon(Icons.how_to_vote_outlined),
@@ -57,17 +49,11 @@ class GovernanceScreen extends ConsumerWidget {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const TerritoryIndicatorBar(),
           _StatusFilterBar(
             selected: state.statusFilter,
             onSelected: notifier.setStatusFilter,
           ),
-          Expanded(
-            child: RefreshIndicator(
-              onRefresh: () => notifier.refresh(),
-              child: _buildBody(context, ref, state, notifier),
-            ),
-          ),
+          Expanded(child: _buildBody(context, ref, state, notifier)),
         ],
       ),
     );
@@ -97,82 +83,36 @@ class GovernanceScreen extends ConsumerWidget {
     }
 
     if (state.error != null && state.votings.isEmpty) {
-      final message = state.error is ApiException
-          ? (state.error as ApiException).userMessage
-          : l10n.errorLoadVotings;
-      return ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(AppConstants.spacingLg),
-            child: Column(
-              children: [
-                Icon(Icons.lock_outline,
-                    size: AppConstants.iconSizeLg,
-                    color: Theme.of(context).colorScheme.error),
-                const SizedBox(height: AppConstants.spacingMd),
-                Text(message, textAlign: TextAlign.center),
-                const SizedBox(height: AppConstants.spacingMd),
-                FilledButton.tonal(
-                    onPressed: () => notifier.refresh(),
-                    child: Text(l10n.tryAgain)),
-              ],
-            ),
-          ),
-        ],
+      final error = state.error;
+      return ArahPageMessage(
+        onRefresh: notifier.refresh,
+        child: ArahEmptyState(
+          symbol: 'lock',
+          tone: ArahTone.alert,
+          title: error is ApiException ? error.userMessage : l10n.errorLoadVotings,
+          actionLabel: l10n.tryAgain,
+          onAction: notifier.refresh,
+        ),
       );
     }
 
     if (state.votings.isEmpty) {
-      return ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        children: [
-          SizedBox(
-            height: MediaQuery.of(context).size.height * 0.5,
-            child: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.how_to_vote_outlined,
-                    size: AppConstants.avatarSizeLg,
-                    color: Theme.of(context)
-                        .colorScheme
-                        .primary
-                        .withValues(alpha: 0.5),
-                  ),
-                  const SizedBox(height: AppConstants.spacingMd),
-                  Text(l10n.noVotings,
-                      style: Theme.of(context).textTheme.titleMedium),
-                  const SizedBox(height: AppConstants.spacingXs),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: AppConstants.spacingLg),
-                    child: Text(
-                      l10n.governanceSubtitle,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color:
-                                Theme.of(context).colorScheme.onSurfaceVariant,
-                          ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
+      return ArahPageMessage(
+        onRefresh: notifier.refresh,
+        child: ArahEmptyState(
+          symbol: 'how_to_vote',
+          title: l10n.noVotings,
+          description: l10n.governanceSubtitle,
+        ),
       );
     }
 
-    return ListView.builder(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.symmetric(
-          horizontal: AppConstants.spacingMd, vertical: AppConstants.spacingSm),
-      itemCount: state.votings.length,
-      itemBuilder: (context, index) {
-        final voting = state.votings[index];
-        return _VotingCard(
+    return ArahPageList(
+      onRefresh: notifier.refresh,
+      gap: 11,
+      children: [
+        for (final voting in state.votings)
+          _VotingCard(
           voting: voting,
           alreadyVoted: state.votedIds.contains(voting.id),
           onVote: (option) async {
@@ -203,8 +143,8 @@ class GovernanceScreen extends ConsumerWidget {
               }
             }
           },
-        );
-      },
+        ),
+      ],
     );
   }
 
@@ -235,25 +175,25 @@ class _StatusFilterBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Padding(
-      padding: const EdgeInsets.symmetric(
-          horizontal: AppConstants.spacingMd, vertical: AppConstants.spacingSm),
+      padding: const EdgeInsets.fromLTRB(
+          ArahSpace.page, 0, ArahSpace.page, ArahSpace.xs),
       child: Wrap(
-        spacing: AppConstants.spacingSm,
+        spacing: ArahSpace.sm,
         children: [
-          ChoiceChip(
-            label: Text(l10n.filterAllVotings),
-            selected: selected == null,
-            onSelected: (_) => onSelected(null),
+          ArahChip(
+            label: l10n.filterAllVotings,
+            active: selected == null,
+            onTap: () => onSelected(null),
           ),
-          ChoiceChip(
-            label: Text(l10n.filterOpenVotings),
-            selected: selected == 'Open',
-            onSelected: (_) => onSelected('Open'),
+          ArahChip(
+            label: l10n.filterOpenVotings,
+            active: selected == 'Open',
+            onTap: () => onSelected('Open'),
           ),
-          ChoiceChip(
-            label: Text(l10n.filterClosedVotings),
-            selected: selected == 'Closed',
-            onSelected: (_) => onSelected('Closed'),
+          ArahChip(
+            label: l10n.filterClosedVotings,
+            active: selected == 'Closed',
+            onTap: () => onSelected('Closed'),
           ),
         ],
       ),
@@ -290,22 +230,15 @@ class _VotingCardState extends State<_VotingCard> {
     final theme = Theme.of(context);
     final canVote = voting.isOpen && !widget.alreadyVoted;
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: AppConstants.spacingMd),
-      child: Padding(
-        padding: const EdgeInsets.all(AppConstants.spacingMd),
-        child: Column(
+    return ArahCard(
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: Text(
-                    voting.title,
-                    style: theme.textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w600),
-                  ),
+                  child: Text(voting.title, style: context.type.title),
                 ),
                 _StatusBadge(status: voting.status),
                 PopupMenuButton<String>(
@@ -325,12 +258,11 @@ class _VotingCardState extends State<_VotingCard> {
             ),
             Text(
               '${votingTypeLabel(l10n, voting.type)} · ${votingVisibilityLabel(l10n, voting.visibility)}',
-              style: theme.textTheme.labelSmall
-                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              style: context.type.caption,
             ),
             if (voting.description.isNotEmpty) ...[
-              const SizedBox(height: AppConstants.spacingSm),
-              Text(voting.description, style: theme.textTheme.bodyMedium),
+              const SizedBox(height: ArahSpace.sm),
+              Text(voting.description, style: context.type.bodySm),
             ],
             const SizedBox(height: AppConstants.spacingSm),
             if (canVote) ...[
@@ -348,11 +280,13 @@ class _VotingCardState extends State<_VotingCard> {
               const SizedBox(height: AppConstants.spacingXs),
               Align(
                 alignment: Alignment.centerRight,
-                child: FilledButton(
+                child: ArahButton(
+                  label: l10n.voteAction,
+                  size: ArahButtonSize.sm,
+                  symbol: 'how_to_vote',
                   onPressed: _selectedOption == null
                       ? null
                       : () => widget.onVote(_selectedOption!),
-                  child: Text(l10n.voteAction),
                 ),
               ),
             ] else ...[
@@ -380,7 +314,6 @@ class _VotingCardState extends State<_VotingCard> {
             ],
           ],
         ),
-      ),
     );
   }
 }
@@ -393,20 +326,18 @@ class _StatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final isOpen = status.toLowerCase() == 'open';
-    final color = isOpen ? theme.colorScheme.primary : theme.colorScheme.outline;
+    final tone =
+        status.toLowerCase() == 'open' ? ArahTone.canopy : ArahTone.neutral;
     return Container(
-      margin: const EdgeInsets.only(left: AppConstants.spacingSm),
-      padding: const EdgeInsets.symmetric(
-          horizontal: AppConstants.spacingSm, vertical: 2),
+      margin: const EdgeInsets.only(left: ArahSpace.sm),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(AppConstants.radiusSm),
+        color: tone.dim,
+        borderRadius: BorderRadius.circular(ArahRadius.pill),
       ),
       child: Text(
-        votingStatusLabel(l10n, status),
-        style: theme.textTheme.labelSmall?.copyWith(color: color),
+        votingStatusLabel(l10n, status).toUpperCase(),
+        style: context.type.tag.copyWith(color: tone.color),
       ),
     );
   }

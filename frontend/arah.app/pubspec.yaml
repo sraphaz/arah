@@ -58,3 +58,7 @@ flutter:
     - family: Geist
       fonts:
         - asset: assets/fonts/Geist-Variable.ttf
+    - family: MaterialSymbolsRounded
+      fonts:
+        # Subconjunto gerado por tool/gen_material_symbols.py (a fonte completa tem ~15 MB).
+        - asset: assets/fonts/MaterialSymbolsRounded-Subset.ttf

@@ -48,7 +48,8 @@ class FakeAuthRepository extends AuthRepository {
 }
 
 void main() {
-  testWidgets('LoginScreen shows app title and Continuar on email step', (WidgetTester tester) async {
+  testWidgets('LoginScreen shows app title and primary entry actions',
+      (WidgetTester tester) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -66,11 +67,22 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Arah'), findsOneWidget);
-    expect(find.text('Continuar'), findsOneWidget);
-    expect(find.byType(TextFormField), findsWidgets);
+    expect(find.text('TERRITÓRIO-PRIMEIRO'), findsOneWidget);
+    expect(
+      find.text(
+        'A vida da sua comunidade, organizada pelo território. Conecte-se com quem está perto.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Entrar com Google'), findsOneWidget);
+    expect(find.text('Entrar com e-mail'), findsOneWidget);
+    expect(find.textContaining('Não tem conta?'), findsOneWidget);
+    expect(find.textContaining('Criar conta'), findsOneWidget);
+    expect(find.byType(TextFormField), findsNothing);
   });
 
-  testWidgets('LoginScreen shows "Entrar com Google" on email step', (WidgetTester tester) async {
+  testWidgets('LoginScreen opens email flow from secondary CTA',
+      (WidgetTester tester) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -87,12 +99,15 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Entrar com Google'), findsOneWidget);
-    // O botão fica na etapa de e-mail, ao lado do fluxo e-mail-first ("ou").
-    expect(find.text('ou'), findsOneWidget);
+    await tester.tap(find.text('Entrar com e-mail'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Continuar'), findsOneWidget);
+    expect(find.byType(TextFormField), findsOneWidget);
   });
 
-  testWidgets('LoginScreen shows signup form when email does not exist', (WidgetTester tester) async {
+  testWidgets('LoginScreen shows signup form when email does not exist',
+      (WidgetTester tester) async {
     final fakeRepo = FakeAuthRepository(
       config: const AppConfig(bffBaseUrl: 'http://test'),
       secureStorage: _FakeStorage(),
@@ -114,11 +129,46 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.tap(find.text('Entrar com e-mail'));
+    await tester.pumpAndSettle();
+
     await tester.enterText(find.byType(TextFormField).first, 'new@example.com');
     await tester.tap(find.text('Continuar'));
     await tester.pumpAndSettle();
 
     expect(find.text('Criar conta'), findsOneWidget);
     expect(find.text('Confirmar senha'), findsOneWidget);
+  });
+
+  testWidgets(
+      'LoginScreen keeps entry CTA/footer visible on narrower mobile with larger text',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authStateProvider.overrideWith(() => _FakeAuthStateNotifier()),
+        ],
+        child: MediaQuery(
+          data: const MediaQueryData(
+            size: Size(360, 780),
+            devicePixelRatio: 2,
+            textScaler: TextScaler.linear(1.2),
+          ),
+          child: MaterialApp(
+            theme: AppTheme.dark,
+            locale: const Locale('pt'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const LoginScreen(bffBaseUrl: 'http://test'),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Entrar com Google'), findsOneWidget);
+    expect(find.text('Entrar com e-mail'), findsOneWidget);
+    expect(find.textContaining('Criar conta'), findsOneWidget);
   });
 }

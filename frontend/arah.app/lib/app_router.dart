@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'core/config/app_config.dart';
+import 'core/design_system_gallery_screen.dart';
 import 'core/providers/territory_provider.dart';
 import 'core/theme/arah_motion.dart';
 import 'core/widgets/arah_scaffold.dart';
@@ -60,6 +61,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
     redirect: (BuildContext context, GoRouterState state) {
       final location = state.matchedLocation;
 
+      // Galeria do design system: sem login, só quando habilitada no build.
+      if (location == '/design-system' && DesignSystemGalleryScreen.enabled) {
+        return null;
+      }
       if (auth.isLoading) return null;
       if (!hasToken) {
         if (location == '/login') return null;
@@ -79,6 +84,11 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
+      if (DesignSystemGalleryScreen.enabled)
+        _fadeRoute(
+          path: '/design-system',
+          builder: (_, __) => const DesignSystemGalleryScreen(),
+        ),
       GoRoute(
         path: '/',
         builder: (_, __) => const _SplashOrRedirect(),

@@ -50,8 +50,8 @@ Assert-FileMatches `
 
 Assert-FileMatches `
     -RelPath "$AppRoot/lib/features/home/presentation/screens/main_shell_screen.dart" `
-    -Pattern '(?s)NavigationDestination\([\s\S]*?label:\s*l10n\.services' `
-    -Hint 'label Serviços (l10n.services) na NavigationBar'
+    -Pattern '(?s)bottomNavigationBar:\s*_MainShellBottomNav\([\s\S]*?services:\s*l10n\.services' `
+    -Hint 'bottom-nav canônica com label Serviços (l10n.services)'
 
 Assert-FileMatches `
     -RelPath "$AppRoot/lib/features/home/presentation/screens/main_shell_screen.dart" `
@@ -86,8 +86,13 @@ Assert-FileMatches `
 
 # Primária ativa = canopy (não só menção em comentário)
 Assert-FileMatches `
+    -RelPath "$AppRoot/lib/core/theme/arah_tokens.g.dart" `
+    -Pattern '(?m)^\s*static\s+const\s+Color\s+canopy\s*=\s*Color\(0xFFA6D6B9\)' `
+    -Hint 'token canopy gerado de design-system/tokens/app.tokens.json'
+
+Assert-FileMatches `
     -RelPath "$AppRoot/lib/core/theme/app_design_tokens.dart" `
-    -Pattern '(?m)^\s*static\s+const\s+Color\s+primary\s*=\s*Color\(0xFFA6D6B9\)' `
+    -Pattern '(?m)^\s*static\s+const\s+Color\s+primary\s*=\s*ArahColors\.canopy\s*;' `
     -Hint 'primária premium floresta (canopy) como Color primary ativa'
 
 Assert-FileMatches `

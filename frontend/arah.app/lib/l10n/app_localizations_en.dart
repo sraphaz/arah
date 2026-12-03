@@ -1880,4 +1880,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mapLocate => 'My location';
+
+  @override
+  String get mapPointsUnavailable => 'Places unavailable';
 }

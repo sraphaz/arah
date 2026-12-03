@@ -3625,6 +3625,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Minha localização'**
   String get mapLocate;
+
+  /// No description provided for @mapPointsUnavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pontos indisponíveis'**
+  String get mapPointsUnavailable;
 }
 
 class _AppLocalizationsDelegate

@@ -689,5 +689,6 @@
   "mapLegendEvents": "Eventos",
   "mapLegendAlerts": "Alertas",
   "mapLegendPosts": "Posts",
-  "mapLocate": "Minha localização"
+  "mapLocate": "Minha localização",
+  "mapPointsUnavailable": "Pontos indisponíveis"
 }

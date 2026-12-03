@@ -1888,4 +1888,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get mapLocate => 'Minha localização';
+
+  @override
+  String get mapPointsUnavailable => 'Pontos indisponíveis';
 }

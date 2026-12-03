@@ -127,7 +127,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                   ],
                 ),
                 Positioned(
-                  top: 14,
+                  top: ArahSpace.md,
                   left: ArahSpace.lg,
                   right: ArahSpace.lg + ArahSpace.touch + ArahSpace.sm,
                   child: SingleChildScrollView(
@@ -154,7 +154,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                   ),
                 ),
                 Positioned(
-                  top: 14,
+                  top: ArahSpace.md,
                   right: ArahSpace.lg,
                   child: ArahMapControl(
                     symbol: 'my_location',
@@ -171,12 +171,19 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                 Positioned(
                   left: ArahSpace.lg,
                   right: ArahSpace.lg,
-                  bottom: ArahSpace.lg + 18,
+                  bottom: ArahSpace.lg + ArahSpace.page,
                   child: _MapLegend(
                     territoryName: (territoryDetail?.name.isNotEmpty ?? false)
                         ? territoryDetail!.name
                         : ref.watch(currentTerritoryNameProvider),
-                    pointCount: pins.length,
+                    pointsLabel: pinsAsync.when(
+                      data: (list) => list.length == 1
+                          ? l10n.mapPointsOne
+                          : l10n.mapPointsCount('${list.length}'),
+                      // Falha ao carregar não é "0 pontos".
+                      error: (_, __) => l10n.mapPointsUnavailable,
+                      loading: () => '',
+                    ),
                   ),
                 ),
               ],
@@ -241,8 +248,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         final visualType = pin.visualType;
         return Marker(
           point: LatLng(pin.latitude, pin.longitude),
-          width: 34,
-          height: 34,
+          width: _pinSize,
+          height: _pinSize,
           // A ponta da gota fica no ponto; o toque é tratado no nível do mapa
           // (MapOptions.onTap), mais confiável na web.
           alignment: Alignment.topCenter,
@@ -259,6 +266,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   /// Generosa o suficiente para toques de dedo próximos ao marcador.
   static const double _pinTapTolerancePx = 48;
 
+  /// Lado do pin em gota (`ArahMapPinMarker`).
+  static const double _pinSize = 34;
+
   /// Trata o toque no mapa: localiza o pin mais próximo (em pixels) do ponto
   /// tocado e, se dentro da tolerância, abre a folha de detalhes.
   void _handleMapTap(
@@ -274,7 +284,10 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     MapPin? nearest;
     double nearestDistance = double.infinity;
     for (final pin in pins) {
-      final pinPx = camera.latLngToScreenOffset(LatLng(pin.latitude, pin.longitude));
+      // O pin é desenhado acima do ponto (Alignment.topCenter): mede até o
+      // centro da gota, não até a coordenada.
+      final pinPx = camera.latLngToScreenOffset(LatLng(pin.latitude, pin.longitude)) -
+          const Offset(0, _pinSize / 2);
       final dx = pinPx.dx - tapPx.dx;
       final dy = pinPx.dy - tapPx.dy;
       final distance = math.sqrt(dx * dx + dy * dy);
@@ -307,11 +320,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               Row(
                 children: [
                   SizedBox.square(
-                    dimension: 44,
+                    dimension: ArahSpace.touch,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         color: color.withValues(alpha: 0.13),
-                        borderRadius: BorderRadius.circular(13),
+                        borderRadius: BorderRadius.circular(ArahRadius.icon),
                       ),
                       child: Center(
                         child: ArahMaterialSymbol(
@@ -332,7 +345,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                           pin.title.isNotEmpty ? pin.title : l10n.mapPin,
                           style: ctx.type.name,
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: ArahSpace.xxs),
                         Text(_subtitleForPinType(ctx, pin), style: ctx.type.bodySm),
                       ],
                     ),
@@ -447,10 +460,12 @@ String mapPinSymbol(String type) {
 
 /// Resumo do território no pé do mapa: nome, quantos pontos e a legenda.
 class _MapLegend extends StatelessWidget {
-  const _MapLegend({required this.territoryName, required this.pointCount});
+  const _MapLegend({required this.territoryName, required this.pointsLabel});
 
   final String? territoryName;
-  final int pointCount;
+
+  /// "6 pontos", "Pontos indisponíveis" ou vazio enquanto carrega.
+  final String pointsLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -479,16 +494,13 @@ class _MapLegend extends StatelessWidget {
                   style: ArahType.name,
                 ),
               ),
-              Text(
-                pointCount == 1 ? l10n.mapPointsOne : l10n.mapPointsCount('$pointCount'),
-                style: ArahType.small,
-              ),
+              Text(pointsLabel, style: ArahType.small),
             ],
           ),
-          const SizedBox(height: 11),
+          const SizedBox(height: ArahSpace.md),
           Wrap(
             spacing: ArahSpace.md,
-            runSpacing: 6,
+            runSpacing: ArahSpace.sm,
             children: [
               for (final (type, symbol, label) in items)
                 Row(
@@ -500,7 +512,7 @@ class _MapLegend extends StatelessWidget {
                       color: AppDesignTokens.pinColorForType(type),
                       fill: 1,
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: ArahSpace.xs),
                     Text(label, style: ArahType.bodySm),
                   ],
                 ),

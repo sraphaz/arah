@@ -340,23 +340,29 @@ class ArahMapControl extends StatelessWidget {
   Widget build(BuildContext context) {
     return Tooltip(
       message: tooltip,
-      child: Semantics(
-        button: true,
-        label: tooltip,
-        excludeSemantics: true,
-        child: GestureDetector(
-          onTap: onPressed,
-          child: ArahMapGlass(
-            radius: ArahRadius.button,
-            padding: EdgeInsets.zero,
-            child: SizedBox.square(
-              dimension: ArahSpace.touch,
-              child: Center(
-                child: ArahMaterialSymbol(
-                  symbol,
-                  size: 22,
-                  color: active ? ArahColors.canopy : ArahColors.fg,
-                  fill: active ? 1 : 0,
+      // InkWell: foco, Enter/Espaço e destaque de foco (web e desktop).
+      child: ArahMapGlass(
+        radius: ArahRadius.button,
+        padding: EdgeInsets.zero,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onPressed,
+            borderRadius: BorderRadius.circular(ArahRadius.button),
+            child: Semantics(
+              button: true,
+              enabled: onPressed != null,
+              label: tooltip,
+              excludeSemantics: true,
+              child: SizedBox.square(
+                dimension: ArahSpace.touch,
+                child: Center(
+                  child: ArahMaterialSymbol(
+                    symbol,
+                    size: 22,
+                    color: active ? ArahColors.canopy : ArahColors.fg,
+                    fill: active ? 1 : 0,
+                  ),
                 ),
               ),
             ),

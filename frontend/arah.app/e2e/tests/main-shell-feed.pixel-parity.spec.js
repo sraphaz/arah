@@ -182,7 +182,9 @@ async function captureImplementation(page, context, baseURL, outputPath) {
         !!flutterView &&
         !!fontsReady &&
         document.body.innerText.includes('Você é visitante de Camburi') &&
-        document.body.innerText.includes('Roda de conversa: água e saneamento')
+        // O texto do card vira o nome acessível (aria-label) do grupo do post.
+        (document.body.innerText.includes('Roda de conversa: água e saneamento') ||
+          !!document.querySelector('[aria-label*="Roda de conversa: água e saneamento"]'))
       );
     }, undefined, { timeout: 45000 });
   } catch (error) {

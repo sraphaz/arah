@@ -9,6 +9,14 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Segurança — Processamento de imagens sem ImageSharp (2026-12-02)
+
+- `LocalMediaProcessingService` passa a usar **SkiaSharp** (MIT) no lugar de `SixLabors.ImageSharp` 3.1.12 (GHSA-v76p-62qx-wwq2). As versões corrigidas do ImageSharp exigem licença comercial no build Release, o que derrubava `build-test`, `harness` e CodeQL
+- Mesmo comportamento: redimensiona mantendo proporção, regrava em JPEG/PNG/WebP (outros formatos caem para JPEG, qualidade 85), recusa arquivos que não decodificam e tolera dados finais incompletos
+- `SkiaSharp.NativeAssets.Linux.NoDependencies` evita depender de `libfontconfig` na imagem `aspnet`
+- `System.Security.Cryptography.Pkcs` fixado em 8.0.2 (GHSA-846f-f764-76mx, transitivo)
+- Com isso o `dep-audit-dotnet` do job `gates` volta a passar
+
 ### Alterado — Onboarding Flutter em paridade incremental com handoff + Playwright (2026-11-07)
 
 - `frontend/arah.app/lib/features/onboarding/presentation/screens/onboarding_screen.dart` passa a usar header próprio "Entrar no território" e composição alinhada ao handoff: título, localização, mapa, territórios próximos e CTA de visitante na ordem esperada

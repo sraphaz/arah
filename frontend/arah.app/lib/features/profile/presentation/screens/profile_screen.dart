@@ -244,7 +244,9 @@ class _ProfileBody extends ConsumerWidget {
     final role = membership?.role ?? 'VISITOR';
     final isVisitor =
         ArahRoleBadge.kindFrom(role) == ArahRoleKind.visitor;
-    final interests = profile.interests;
+    // Lista viva (atualiza ao editar no sheet); o perfil é o valor inicial.
+    final interests =
+        ref.watch(meInterestsProvider).valueOrNull ?? profile.interests;
     final avatarUrl = profile.avatarUrl;
 
     return ListView(

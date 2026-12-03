@@ -14,6 +14,7 @@ void main() {
                 TerritoryItem(id: 't1', name: 'Camburi', region: 'São Sebastião · SP'),
               ]),
           selectedTerritoryIdValueProvider.overrideWith((ref) => territoryId),
+          territoryDetailProvider.overrideWith((ref, id) async => null),
         ],
         child: MaterialApp(
           theme: AppTheme.dark,

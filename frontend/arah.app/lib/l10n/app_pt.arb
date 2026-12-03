@@ -794,5 +794,7 @@
   "reportError": "Não foi possível enviar a denúncia.",
   "someone": "esta pessoa",
   "moreActions": "Mais ações",
-  "unblockError": "Não foi possível desbloquear agora."
+  "unblockError": "Não foi possível desbloquear agora.",
+  "markAllRead": "Marcar todas como lidas",
+  "markAllReadError": "Não foi possível marcar como lidas agora."
 }

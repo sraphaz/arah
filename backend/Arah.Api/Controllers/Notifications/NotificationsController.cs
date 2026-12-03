@@ -15,13 +15,16 @@ public sealed class NotificationsController : ControllerBase
 {
     private readonly INotificationInboxRepository _notificationRepository;
     private readonly CurrentUserAccessor _currentUserAccessor;
+    private readonly IUnitOfWork _unitOfWork;
 
     public NotificationsController(
         INotificationInboxRepository notificationRepository,
-        CurrentUserAccessor currentUserAccessor)
+        CurrentUserAccessor currentUserAccessor,
+        IUnitOfWork unitOfWork)
     {
         _notificationRepository = notificationRepository;
         _currentUserAccessor = currentUserAccessor;
+        _unitOfWork = unitOfWork;
     }
 
     /// <summary>
@@ -140,6 +143,58 @@ public sealed class NotificationsController : ControllerBase
             DateTime.UtcNow,
             cancellationToken);
 
-        return updated ? NoContent() : NotFound();
+        if (!updated)
+        {
+            return NotFound();
+        }
+
+        // Em Postgres o repositório só altera a entidade rastreada; sem commit a leitura se perde.
+        await _unitOfWork.CommitAsync(cancellationToken);
+        return NoContent();
+    }
+
+    /// <summary>
+    /// Marca como lidas todas as notificações do usuário autenticado.
+    /// </summary>
+    [HttpPost("read-all")]
+    [ProducesResponseType(typeof(NotificationsReadAllResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<NotificationsReadAllResponse>> MarkAllAsRead(CancellationToken cancellationToken)
+    {
+        var userContext = await _currentUserAccessor.GetAsync(Request, cancellationToken);
+        if (userContext.Status != TokenStatus.Valid || userContext.User is null)
+        {
+            return Unauthorized();
+        }
+
+        var updated = await _notificationRepository.MarkAllAsReadAsync(
+            userContext.User.Id,
+            DateTime.UtcNow,
+            cancellationToken);
+
+        if (updated > 0)
+        {
+            await _unitOfWork.CommitAsync(cancellationToken);
+        }
+
+        return Ok(new NotificationsReadAllResponse(updated));
+    }
+
+    /// <summary>
+    /// Quantas notificações do usuário autenticado ainda não foram lidas (badge do sino).
+    /// </summary>
+    [HttpGet("unread-count")]
+    [ProducesResponseType(typeof(NotificationsUnreadCountResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<NotificationsUnreadCountResponse>> UnreadCount(CancellationToken cancellationToken)
+    {
+        var userContext = await _currentUserAccessor.GetAsync(Request, cancellationToken);
+        if (userContext.Status != TokenStatus.Valid || userContext.User is null)
+        {
+            return Unauthorized();
+        }
+
+        var count = await _notificationRepository.CountUnreadByUserAsync(userContext.User.Id, cancellationToken);
+        return Ok(new NotificationsUnreadCountResponse(count));
     }
 }

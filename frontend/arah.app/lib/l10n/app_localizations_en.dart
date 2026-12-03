@@ -2185,4 +2185,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unblockError => 'Could not unblock right now.';
+
+  @override
+  String get markAllRead => 'Mark all as read';
+
+  @override
+  String get markAllReadError => 'Could not mark them as read right now.';
 }

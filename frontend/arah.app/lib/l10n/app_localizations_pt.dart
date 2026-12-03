@@ -2193,4 +2193,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get unblockError => 'Não foi possível desbloquear agora.';
+
+  @override
+  String get markAllRead => 'Marcar todas como lidas';
+
+  @override
+  String get markAllReadError => 'Não foi possível marcar como lidas agora.';
 }

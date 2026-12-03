@@ -794,5 +794,7 @@
   "reportError": "Could not send the report.",
   "someone": "this person",
   "moreActions": "More actions",
-  "unblockError": "Could not unblock right now."
+  "unblockError": "Could not unblock right now.",
+  "markAllRead": "Mark all as read",
+  "markAllReadError": "Could not mark them as read right now."
 }

@@ -77,31 +77,45 @@ class NotificationsNotifier extends StateNotifier<NotificationsState> {
     await loadPage(state.page + 1, append: true);
   }
 
+  int get unreadCount => state.items.where((n) => !n.isRead).length;
+
+  void _setItems(List<NotificationItem> items) {
+    state = NotificationsState(
+      items: items,
+      page: state.page,
+      hasMore: state.hasMore,
+      isLoading: state.isLoading,
+      error: state.error,
+    );
+  }
+
+  /// Marca como lida na hora e confirma na API; se a API falhar, volta.
   Future<void> markAsRead(NotificationItem item) async {
     if (item.isRead) return;
+    final before = state.items;
+    final now = DateTime.now();
+    _setItems([
+      for (final n in before) n.id == item.id ? n.copyWith(readAtUtc: now) : n,
+    ]);
     try {
       await _repo.markAsRead(item.id);
-      state = NotificationsState(
-        items: state.items
-            .map((n) => n.id == item.id
-                ? NotificationItem(
-                    id: n.id,
-                    title: n.title,
-                    body: n.body,
-                    kind: n.kind,
-                    dataJson: n.dataJson,
-                    createdAtUtc: n.createdAtUtc,
-                    readAtUtc: DateTime.now(),
-                  )
-                : n)
-            .toList(),
-        page: state.page,
-        hasMore: state.hasMore,
-        isLoading: state.isLoading,
-        error: state.error,
-      );
     } catch (_) {
-      // keep state; optional: show snackbar
+      if (mounted) _setItems(before);
+    }
+  }
+
+  /// Marca todas como lidas (na API, inclusive as das próximas páginas).
+  /// Lança se a API recusar, depois de desfazer.
+  Future<void> markAllAsRead() async {
+    if (unreadCount == 0) return;
+    final before = state.items;
+    final now = DateTime.now();
+    _setItems([for (final n in before) n.isRead ? n : n.copyWith(readAtUtc: now)]);
+    try {
+      await _repo.markAllAsRead();
+    } catch (_) {
+      if (mounted) _setItems(before);
+      rethrow;
     }
   }
 }

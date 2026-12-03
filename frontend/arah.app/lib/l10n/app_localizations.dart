@@ -4190,6 +4190,18 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Não foi possível desbloquear agora.'**
   String get unblockError;
+
+  /// No description provided for @markAllRead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marcar todas como lidas'**
+  String get markAllRead;
+
+  /// No description provided for @markAllReadError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível marcar como lidas agora.'**
+  String get markAllReadError;
 }
 
 class _AppLocalizationsDelegate

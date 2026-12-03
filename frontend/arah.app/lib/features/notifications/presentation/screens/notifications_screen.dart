@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/design_system.dart';
 import '../../../../core/network/api_exception.dart';
+import '../../../../core/utils/relative_time.dart';
+import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../data/models/notification_item.dart';
 import '../providers/notifications_provider.dart';
 
 /// Lista de notificações in-app (BFF notifications), como a tela de
-/// notificações do UI kit. Puxar para atualizar; tocar marca como lida.
+/// notificações do UI kit: hora relativa, "marcar todas como lidas" no
+/// cabeçalho e toque que marca como lida e abre o assunto (post, evento…).
 class NotificationsScreen extends ConsumerWidget {
   const NotificationsScreen({super.key});
 
@@ -19,9 +22,34 @@ class NotificationsScreen extends ConsumerWidget {
     final state = ref.watch(notificationsProvider);
     final notifier = ref.read(notificationsProvider.notifier);
 
+    final hasUnread = state.items.any((item) => !item.isRead);
+
+    Future<void> markAll() async {
+      try {
+        await notifier.markAllAsRead();
+      } catch (_) {
+        if (context.mounted) showErrorSnackBar(context, l10n.markAllReadError);
+      }
+    }
+
+    void open(NotificationItem item) {
+      notifier.markAsRead(item);
+      final route = item.route;
+      if (route != null) context.push(route);
+    }
+
     return ArahPage(
       title: l10n.notifications,
-      body: _body(l10n, state, notifier),
+      actions: [
+        if (hasUnread)
+          IconButton(
+            tooltip: l10n.markAllRead,
+            onPressed: markAll,
+            icon: ArahMaterialSymbol('done_all',
+                size: 22, color: context.appColors.primary),
+          ),
+      ],
+      body: _body(l10n, state, notifier, open),
     );
   }
 
@@ -29,6 +57,7 @@ class NotificationsScreen extends ConsumerWidget {
     AppLocalizations l10n,
     NotificationsState state,
     NotificationsNotifier notifier,
+    void Function(NotificationItem) open,
   ) {
     if (state.error != null && state.items.isEmpty) {
       final error = state.error;
@@ -58,7 +87,7 @@ class NotificationsScreen extends ConsumerWidget {
       onRefresh: notifier.refresh,
       children: [
         for (final item in state.items)
-          _NotificationRow(item: item, onTap: () => notifier.markAsRead(item)),
+          _NotificationRow(item: item, onTap: () => open(item)),
         if (state.hasMore)
           Center(
             child: state.isLoading
@@ -84,19 +113,21 @@ class _NotificationRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (symbol, tone) = switch (item.kind.toLowerCase()) {
+    final (symbol, tone) = switch (item.family) {
       'alert' => ('warning', ArahTone.alert),
       'event' => ('event', ArahTone.event),
       'map' || 'entity' => ('map', ArahTone.water),
       'connection' => ('group', ArahTone.canopy),
-      'post' || 'feed' => ('article', ArahTone.canopy),
-      _ => ('notifications', ArahTone.canopy),
+      'report' => ('flag', ArahTone.alert),
+      'terms' || 'privacy' => ('article', ArahTone.neutral),
+      'subscription' || 'payment' => ('verified_user', ArahTone.canopy),
+      _ => ('article', ArahTone.canopy),
     };
     return ArahListItem(
       leading: ArahIconTile(symbol: symbol, tone: tone),
       title: item.title,
       subtitle: item.body,
-      meta: DateFormat.yMMMd().add_Hm().format(item.createdAtUtc.toLocal()),
+      meta: relativeTimeLabel(context, item.createdAtUtc),
       unread: !item.isRead,
       tone: item.isRead ? ArahCardTone.outline : null,
       onTap: onTap,

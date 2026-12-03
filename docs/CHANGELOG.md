@@ -9,6 +9,22 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Notificações: marcar todas, hora relativa e abrir o assunto (2026-12-03)
+
+- API:
+  - `POST /api/v1/notifications/read-all` e `GET /api/v1/notifications/unread-count`.
+  - Marcar uma notificação como lida agora grava de fato em Postgres. Faltava o commit da unidade de trabalho, então a leitura se perdia.
+- BFF:
+  - a jornada `notifications` nunca sai do cache, para lida/não lida aparecer na hora;
+  - `read-all` e `unread-count` documentados.
+- App, como a tela de notificações do UI kit:
+  - "marcar todas como lidas" (`done_all`) no cabeçalho quando há não lidas;
+  - hora relativa ("5min", "3h");
+  - ícone e cor pela família do tipo (`post.created`, `event.created`…);
+  - tocar marca como lida e abre o assunto: post (com território), eventos, conexões, alertas, curadoria, assinaturas, termos.
+- `relativeTimeLabel` foi para `core/utils/relative_time.dart`; o feed reexporta.
+- Testes: repositório em memória (marcar todas, contagem), BFF (sem cache) e tela (hora, marcar todas, abrir post).
+
 ### Adicionado — Termos, LGPD, denúncia e bloqueio no app (2026-12-03)
 
 - BFF: jornadas `terms`, `privacy`, `reports` e `blocks` (api/v1); `me/export` e `DELETE me` documentados na jornada `me`.

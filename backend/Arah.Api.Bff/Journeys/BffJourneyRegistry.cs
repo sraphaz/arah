@@ -84,8 +84,11 @@ public static class BffJourneyRegistry
     /// <summary>Jornada de bloqueios (bloquear/desbloquear usuário).</summary>
     public const string Blocks = "blocks";
 
-    /// <summary>Jornadas sem GET cacheável (só mutações, ou dados sensíveis/por sessão).</summary>
-    public static IReadOnlyList<string> NonCacheableJourneys { get; } = new[] { Auth, Reports, Blocks };
+    /// <summary>
+    /// Jornadas cujos GETs nunca saem do cache do BFF: só mutações, dados de sessão, ou listas
+    /// que o próprio usuário muda e precisa ver na hora (notificações lidas).
+    /// </summary>
+    public static IReadOnlyList<string> NonCacheableJourneys { get; } = new[] { Auth, Reports, Blocks, Notifications };
 
     /// <summary>Mapeamento jornada → path base na API (sem barra inicial). Jornadas v2: api/v2/journeys/&lt;nome&gt;; v1: api/v1/...</summary>
     public static readonly IReadOnlyDictionary<string, string> JourneyToApiPathBase =
@@ -266,7 +269,9 @@ public static class BffJourneyRegistry
             {
                 new("", "GET", "Lista notificações do usuário. Requer Authorization."),
                 new("paged", "GET", "Lista notificações paginada. Query: pageNumber, pageSize."),
-                new("{id}/read", "POST", "Marca notificação como lida.")
+                new("unread-count", "GET", "Quantas notificações não lidas (badge)."),
+                new("{id}/read", "POST", "Marca notificação como lida."),
+                new("read-all", "POST", "Marca todas as notificações como lidas.")
             },
             [MarketplaceV1] = new List<JourneyEndpoint>
             {
@@ -440,11 +445,6 @@ public static class BffJourneyRegistry
                 new("", "POST", "Cria assinatura paga. Body: planId, territoryId, couponCode."),
                 new("{id}/cancel", "POST", "Cancela assinatura. Body: cancelAtPeriodEnd."),
                 new("{id}", "GET", "Detalhe da assinatura.")
-            },
-            [Notifications] = new List<JourneyEndpoint>
-            {
-                new("", "GET", "Lista notificações."),
-                new("paged", "GET", "Notificações paginada.")
             },
             [MarketplaceV1] = new List<JourneyEndpoint>
             {

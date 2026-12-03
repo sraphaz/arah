@@ -32,6 +32,11 @@ class FeedNotifier extends StateNotifier<FeedState> {
     if (territoryId != null && territoryId!.isNotEmpty) {
       _loadPage(1, append: false);
     }
+    // Ligar/desligar o filtro por interesses recarrega a primeira página
+    // (não anexa resultados filtrados a uma lista sem filtro).
+    _ref.listen<bool>(filterFeedByInterestsProvider, (previous, next) {
+      if (previous != next) refresh();
+    });
   }
 
   final Ref _ref;

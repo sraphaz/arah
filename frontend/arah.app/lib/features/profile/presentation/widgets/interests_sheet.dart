@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/config/constants.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../feed/presentation/providers/feed_provider.dart';
 import '../providers/me_profile_provider.dart';
 
 /// Sheet: lista de interesses, adicionar e remover (GET/POST/DELETE me/interests).
@@ -92,7 +93,14 @@ class _InterestsSheetState extends ConsumerState<InterestsSheet> {
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
           ),
-          const SizedBox(height: AppConstants.spacingMd),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(AppLocalizations.of(context)!.filterByInterests),
+            value: ref.watch(filterFeedByInterestsProvider),
+            onChanged: (value) =>
+                ref.read(filterFeedByInterestsProvider.notifier).state = value,
+          ),
+          const SizedBox(height: AppConstants.spacingSm),
           Row(
             children: [
               Expanded(

@@ -12,6 +12,7 @@ import '../../../../core/providers/territory_provider.dart';
 import '../../../../core/theme/app_design_tokens.dart';
 import '../../../../core/widgets/arah_glass_card.dart';
 import '../../../../core/widgets/arah_button.dart';
+import '../../../../core/widgets/arah_app_bar.dart';
 import '../../../../core/widgets/arah_scaffold.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/geo/geo_location_provider.dart';
@@ -62,7 +63,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final initialZoom = _initialZoom(geo, pinsAsync.valueOrNull);
 
     return ArahScaffold(
-      appBar: AppBar(
+      appBar: ArahAppBar(
         title: Text(l10n.map),
         actions: [
           if (geo != null)

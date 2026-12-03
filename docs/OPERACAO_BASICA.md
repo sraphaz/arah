@@ -188,8 +188,7 @@ Cors__AllowedOrigins__1=https://www.Arah.com
 Metrics__Prometheus__Port=9090
 
 # OpenTelemetry (Opcional)
-OpenTelemetry__Otlp__Endpoint=<otlp_endpoint>
-OpenTelemetry__Jaeger__Endpoint=<jaeger_endpoint>
+OpenTelemetry__Otlp__Endpoint=<otlp_endpoint>  # Jaeger: use o receptor OTLP dele (ex.: http://jaeger:4317)
 
 # Seq (Opcional)
 Logging__Seq__ServerUrl=<seq_url>
@@ -349,8 +348,7 @@ grep '"SourceContext":"Arah.Application.Services.EmailQueueService"' logs/Arah-*
 ### Tracing (OpenTelemetry)
 
 **Configuração**:
-- **OTLP Endpoint**: Para exportar traces para coletor OpenTelemetry
-- **Jaeger Endpoint**: Para exportar diretamente para Jaeger
+- **OTLP Endpoint**: Para exportar traces para coletor OpenTelemetry. O exportador Jaeger dedicado foi removido; o Jaeger recebe OTLP direto (porta 4317/4318).
 
 **Spans Capturados**:
 - Requisições HTTP (automático)

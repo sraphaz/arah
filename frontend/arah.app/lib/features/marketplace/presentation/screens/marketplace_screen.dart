@@ -10,9 +10,9 @@ import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/arah_card.dart';
 import '../../../../core/widgets/arah_empty_state.dart';
 import '../../../../core/widgets/arah_loading_indicator.dart';
+import '../../../../core/widgets/arah_app_bar.dart';
 import '../../../../core/widgets/arah_scaffold.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../territories/presentation/widgets/territory_indicator_bar.dart';
 import '../../data/models/marketplace_item.dart';
 import '../../data/models/seller_balance.dart';
 import '../providers/marketplace_provider.dart';
@@ -64,7 +64,7 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen>
 
     if (territoryId == null || territoryId.isEmpty) {
       return ArahScaffold(
-        appBar: AppBar(title: Text(l10n.marketplace)),
+        appBar: ArahAppBar(title: Text(l10n.marketplace)),
         body: ArahEmptyState(
           icon: Icons.terrain_outlined,
           title: l10n.chooseTerritoryFirst,
@@ -73,7 +73,7 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen>
     }
 
     return ArahScaffold(
-      appBar: AppBar(
+      appBar: ArahAppBar(
         title: Text(l10n.marketplace),
         bottom: TabBar(
           controller: _tabController,
@@ -85,7 +85,6 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen>
       ),
       body: Column(
         children: [
-          const TerritoryIndicatorBar(),
           if (cartCount > 0)
             _CartBar(
               count: cartCount,

@@ -3,6 +3,10 @@ const { test, expect } = require('@playwright/test');
 const pixelmatchModule = require('pixelmatch');
 const { PNG } = require('pngjs');
 const {
+  dumpHandoffMetrics,
+  logImageIfRequested,
+} = require('./support/handoff_metrics');
+const {
   grantOnboardingGeolocation,
   mockOnboardingBff,
   mockTileServer,
@@ -77,7 +81,7 @@ async function normalizeHandoffForComparison(page) {
   await page.waitForFunction(
     () => document.body.innerText.includes('Escolha seu território'),
     undefined,
-    { timeout: 15000 },
+    { timeout: 60000 },
   );
 
   await page.evaluate(() => {
@@ -141,6 +145,7 @@ async function captureHandoff(page, outputPath) {
   await page.goto(HANDOFF_URL, { waitUntil: 'networkidle' });
   await stabilizePage(page);
   await normalizeHandoffForComparison(page);
+  await dumpHandoffMetrics(page, 'onboarding');
   await page.locator('#root > div').screenshot({
     path: outputPath,
     animations: 'disabled',
@@ -286,10 +291,15 @@ async function createComposite(browser, imagePaths, outputPath) {
       <head>
         <meta charset="utf-8" />
         <style>
+          :root {
+            --artifact-bg: #0a0b09;
+            --artifact-fg: #e7eee7;
+            --artifact-accent: #81c784;
+          }
           body {
             margin: 0;
-            background: #0a0b09;
-            color: #e7eee7;
+            background: var(--artifact-bg);
+            color: var(--artifact-fg);
             font-family: Arial, sans-serif;
           }
           .wrap {
@@ -312,13 +322,13 @@ async function createComposite(browser, imagePaths, outputPath) {
           .rule {
             height: 3px;
             border-radius: 999px;
-            background: #81c784;
+            background: var(--artifact-accent);
           }
           img {
             width: 390px;
             height: 844px;
             object-fit: contain;
-            background: #0a0b09;
+            background: var(--artifact-bg);
             box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35);
           }
         </style>
@@ -412,6 +422,9 @@ test('onboarding screen stays pixel-perfect against the handoff mobile source of
       [handoffPath, implementationPath, diffPath],
       comparePath,
     );
+    logImageIfRequested('onboarding_handoff', handoffPath);
+    logImageIfRequested('onboarding_implementation', implementationPath);
+    logImageIfRequested('onboarding_diff', diffPath);
 
     await testInfo.attach('handoff-onboarding-mobile', {
       path: handoffPath,

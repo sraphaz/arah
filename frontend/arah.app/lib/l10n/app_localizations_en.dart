@@ -201,6 +201,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String onboardingDistanceKm(Object distance) {
+    return '$distance km away';
+  }
+
+  @override
   String get onboardingVisitorOnContinue =>
       'When you continue, you will enter as a visitor in this territory and will be able to see the feed.';
 
@@ -490,10 +495,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moderation => 'Moderation';
 
   @override
-  String get assetsTitle => 'Assets';
+  String get assetsTitle => 'Territory resources';
 
   @override
-  String get membership => 'Membership';
+  String get membership => 'Your membership';
 
   @override
   String get subscriptions => 'Subscriptions';
@@ -571,7 +576,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noAssetsOrWaterBodies =>
-      'No assets yet. Suggest a resource or a water body to care for.';
+      'Suggest a spring, a trail or another shared resource for the territory to care for.';
 
   @override
   String get assetStatusSuggested => 'Suggested';
@@ -609,7 +614,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rejectCurator => 'Reject (curator)';
 
   @override
-  String get noAssetsRegistered => 'No assets registered.';
+  String get noAssetsRegistered => 'No resources registered.';
 
   @override
   String get noItemsFound => 'No items found.';
@@ -801,7 +806,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorLoadConnections => 'Could not load connections.';
 
   @override
-  String get noConnectionsYet => 'No connections yet. Tap Add to find people.';
+  String get noConnectionsYet => 'Tap Add to find people from the territory.';
 
   @override
   String get errorLoadSuggestions => 'Error loading suggestions.';
@@ -1263,8 +1268,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get visitorBannerTitle => 'You are visiting as a guest';
 
   @override
+  String visitorBannerTitleWithTerritory(String territoryName) {
+    return 'You are visiting $territoryName';
+  }
+
+  @override
+  String get visitorBannerSubtitle =>
+      'Confirm residency to see posts and vote.';
+
+  @override
   String get visitorBannerCta =>
       'Confirm residency to vote and see resident-only content';
+
+  @override
+  String get territoryMembershipHint =>
+      'You participate as a resident or visitor.';
 
   @override
   String get visitor => 'Visitor';
@@ -1642,4 +1660,77 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get comingSoonUnderstood => 'Got it';
+
+  @override
+  String get topBarTerritoryLabel => 'Territory';
+
+  @override
+  String get feedFilterNotices => 'Notices';
+
+  @override
+  String get feedFilterNeighborhood => 'Neighborhood';
+
+  @override
+  String get feedPinnedByCouncil => 'Pinned by the council';
+
+  @override
+  String feedSeenAll(String name) {
+    return 'You\'re all caught up in $name';
+  }
+
+  @override
+  String feedSeenAllWithMembers(String name, String members) {
+    return 'You\'re all caught up in $name · $members residents';
+  }
+
+  @override
+  String territoryResidentsCount(String count) {
+    return '$count residents';
+  }
+
+  @override
+  String onboardingCoordsPrivate(String coords) {
+    return '$coords · private';
+  }
+
+  @override
+  String get postActionLike => 'Like';
+
+  @override
+  String get postActionComment => 'Comment';
+
+  @override
+  String get postActionShare => 'Share';
+
+  @override
+  String get comingSoonFallbackService => 'This service';
+
+  @override
+  String get assetsEmptyTitle => 'No resources yet';
+
+  @override
+  String get connectionsEmptyTitle => 'No connections yet';
+
+  @override
+  String get chatKindChannel => 'Territory channel';
+
+  @override
+  String get chatKindGroup => 'Group';
+
+  @override
+  String get chatKindDirect => 'Direct message';
+
+  @override
+  String get chatStatusArchived => 'Archived';
+
+  @override
+  String get happeningIn => 'Happening in ';
+
+  @override
+  String get eventParticipate => 'Join';
+
+  @override
+  String eventGoing(String count) {
+    return '$count going';
+  }
 }

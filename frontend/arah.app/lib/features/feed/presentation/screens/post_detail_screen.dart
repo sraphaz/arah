@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/config/constants.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/widgets/app_snackbar.dart';
+import '../../../../core/widgets/arah_app_bar.dart';
 import '../../../../core/widgets/arah_scaffold.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/feed_interaction.dart';
@@ -56,7 +57,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
       final notifier = ref.read(feedNotifierProvider(widget.territoryId).notifier);
       final canDelete = (feedItem['metadata'] as Map<String, dynamic>?)?['canDelete'] == true;
       return ArahScaffold(
-        appBar: AppBar(
+        appBar: ArahAppBar(
           title: Text(l10n.postDetailTitle),
           actions: [
             if (canDelete)
@@ -81,7 +82,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && Navigator.of(context).canPop()) Navigator.of(context).pop();
       });
-      return ArahScaffold(appBar: AppBar(title: Text(l10n.postDetailTitle)), body: const SizedBox.shrink());
+      return ArahScaffold(appBar: ArahAppBar(title: Text(l10n.postDetailTitle)), body: const SizedBox.shrink());
     }
 
     // Não está no feed (deep-link): busca por id e exibe em leitura.
@@ -89,7 +90,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
       postDetailFetchProvider((territoryId: widget.territoryId, postId: widget.postId)),
     );
     return ArahScaffold(
-      appBar: AppBar(title: Text(l10n.postDetailTitle)),
+      appBar: ArahAppBar(title: Text(l10n.postDetailTitle)),
       body: fetchAsync.when(
         data: (item) => item == null
             ? Center(

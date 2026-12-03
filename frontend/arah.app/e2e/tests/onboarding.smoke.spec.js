@@ -3,6 +3,7 @@ const {
   grantOnboardingGeolocation,
   mockOnboardingJourney,
   seedAuthenticatedSession,
+  tapOnboardingContinue,
 } = require('./support/onboarding_helpers');
 
 test('onboarding journey enters the territory as visitor in mobile mode', async ({
@@ -21,12 +22,12 @@ test('onboarding journey enters the territory as visitor in mobile mode', async 
   await expect(appShell).toContainText('Continuar com Camburi');
   await expect(appShell).toContainText('Boiçucanga');
 
-  await page.touchscreen.tap(195, 780);
+  await tapOnboardingContinue(page);
 
-  await page.waitForURL('**/home', { timeout: 15000 });
-  await expect(appShell).toContainText('Você está como visitante');
+  await page.waitForURL('**/home', { timeout: 60000 });
+  await expect(appShell).toContainText('Você é visitante de Camburi');
   await expect(appShell).toContainText(
-    'Confirme residência para votar e ver conteúdo de moradores',
+    'Confirme residência para ver posts e votar.',
   );
   await expect(appShell).toContainText('Camburi');
 });

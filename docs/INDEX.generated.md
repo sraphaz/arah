@@ -1,6 +1,6 @@
 # Índice gerado — docs
 
-> Gerado em **2026-10-19** por `scripts/agents/generate-docs-index.ps1`. Não editar manualmente.
+> Gerado em **2026-12-03** por `scripts/agents/generate-docs-index.ps1`. Não editar manualmente.
 > Exclui stubs `status: deprecated` na raiz (ver `_archive/`).
 
 | Documento | Owner | Updated |
@@ -388,6 +388,7 @@
 | [33_FLUTTER_REVIEW_AND_GAPS](docs/frontend/flutter/33_FLUTTER_REVIEW_AND_GAPS.md) | - | - |
 | [34_FLUTTER_API_STRATEGIC_ALIGNMENT](docs/frontend/flutter/34_FLUTTER_API_STRATEGIC_ALIGNMENT.md) | - | - |
 | [38_FLUTTER_CONFIGURACOES_ADMINISTRATIVAS](docs/frontend/flutter/38_FLUTTER_CONFIGURACOES_ADMINISTRATIVAS.md) | - | - |
+| [DESIGN_SYSTEM_APP](docs/frontend/flutter/DESIGN_SYSTEM_APP.md) | - | - |
 | [42_WIKI_DEVPORTAL_ANALISE_UNIFICADA](docs/frontend/web/42_WIKI_DEVPORTAL_ANALISE_UNIFICADA.md) | - | - |
 | [42_WIKI_DEVPORTAL_PROGRESSO_IMPLEMENTACAO](docs/frontend/web/42_WIKI_DEVPORTAL_PROGRESSO_IMPLEMENTACAO.md) | - | - |
 | [00_PLATAFORMA_ARAPONGA](docs/funcional/00_PLATAFORMA_ARAPONGA.md) | - | - |

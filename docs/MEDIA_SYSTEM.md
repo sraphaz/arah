@@ -354,7 +354,7 @@ Para imagens grandes (> 5MB), o sistema pode processar de forma assíncrona:
 
 ### Biblioteca Utilizada
 
-- **SixLabors.ImageSharp** 3.1.6: Processamento de imagens em .NET
+- **SkiaSharp** 3.119: Processamento de imagens em .NET (MIT; substituiu o ImageSharp, que passou a exigir licença comercial)
 
 ---
 
@@ -383,7 +383,7 @@ Para imagens grandes (> 5MB), o sistema pode processar de forma assíncrona:
 ## 📚 Referências
 
 - [Fase 8 - Plano de Ação](./backlog-api/FASE8.md)
-- [SixLabors.ImageSharp Documentation](https://docs.sixlabors.com/articles/imagesharp/)
+- [SkiaSharp Documentation](https://learn.microsoft.com/dotnet/api/skiasharp)
 - [ASP.NET Core File Upload](https://docs.microsoft.com/en-us/aspnet/core/mvc/models/file-uploads)
 
 ---

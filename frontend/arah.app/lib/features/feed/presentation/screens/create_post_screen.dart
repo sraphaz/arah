@@ -10,7 +10,6 @@ import '../../../../core/providers/territory_provider.dart';
 import '../../../../core/theme/app_design_tokens.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../territories/presentation/widgets/territory_indicator_bar.dart';
 import '../providers/feed_provider.dart';
 
 /// Tela "Publicar": título, conteúdo, tipo e visibilidade; POST feed/create-post.
@@ -160,7 +159,6 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const TerritoryIndicatorBar(),
                     Expanded(
                       child: SingleChildScrollView(
                         padding: const EdgeInsets.all(AppConstants.spacingMd),

@@ -2,6 +2,7 @@ const fs = require('fs');
 const { test, expect } = require('@playwright/test');
 const pixelmatchModule = require('pixelmatch');
 const { PNG } = require('pngjs');
+const { dumpHandoffMetrics } = require('./support/handoff_metrics');
 
 const pixelmatch = pixelmatchModule.default || pixelmatchModule;
 
@@ -114,6 +115,7 @@ async function captureHandoff(page, outputPath) {
   await page.goto(HANDOFF_URL, { waitUntil: 'networkidle' });
   await stabilizePage(page);
   await normalizeHandoffForComparison(page);
+  await dumpHandoffMetrics(page, 'login');
   await page.locator('#root > div').screenshot({
     path: outputPath,
     animations: 'disabled',

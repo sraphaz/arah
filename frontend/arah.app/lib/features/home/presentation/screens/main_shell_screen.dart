@@ -5,6 +5,7 @@ import '../../../../core/geo/geo_location_provider.dart';
 import '../../../../core/providers/main_shell_tab_provider.dart';
 import '../../../../core/theme/app_design_tokens.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/handoff_paint.dart';
 import '../../../../core/widgets/arah_scaffold.dart';
 import '../../../../core/widgets/arah_material_symbol.dart';
 import '../../../../core/widgets/arah_top_bar.dart';
@@ -48,10 +49,6 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
   Widget build(BuildContext context) {
     final currentIndex = ref.watch(mainShellTabProvider);
     final l10n = AppLocalizations.of(context)!;
-    final shellGlow = Color.alphaBlend(
-      AppDesignTokens.primary.withValues(alpha: 0.08),
-      AppDesignTokens.surfaceCard,
-    );
 
     return Theme(
       data: AppTheme.dark,
@@ -61,26 +58,19 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
           fit: StackFit.expand,
           children: [
             const ColoredBox(color: AppDesignTokens.surface),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: RadialGradient(
-                  center: const Alignment(0, -1.08),
-                  radius: 1.28,
-                  colors: [shellGlow, AppDesignTokens.surface],
-                  stops: const [0.0, 0.58],
-                ),
-              ),
+            // Fundo do `Device` do handoff.
+            const DecoratedBox(
+              decoration: BoxDecoration(gradient: handoffDeviceBackground),
             ),
             Column(
               children: [
                 const ArahTopBar(),
+                // Como no handoff, o conteúdo rola por baixo da barra inferior
+                // (extendBody); as listas usam o padding inferior do MediaQuery.
                 Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 96),
-                    child: IndexedStack(
-                      index: currentIndex,
-                      children: _buildScreens(),
-                    ),
+                  child: IndexedStack(
+                    index: currentIndex,
+                    children: _buildScreens(),
                   ),
                 ),
               ],
@@ -122,7 +112,6 @@ class _MainShellBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.appColors;
     final items = <_NavItem>[
       _NavItem(index: 0, label: labels.feed, symbol: 'eco'),
       _NavItem(index: 1, label: labels.explore, symbol: 'explore'),
@@ -136,24 +125,27 @@ class _MainShellBottomNav extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
+          // linear-gradient(to top, #0B0C0A 64%, transparente)
           colors: [
             AppDesignTokens.surface.withValues(alpha: 0),
             AppDesignTokens.surface,
           ],
-          stops: const [0.0, 0.64],
+          stops: const [0.0, 0.36],
         ),
-        border: Border(top: BorderSide(color: colors.outline)),
+        border: const Border(top: BorderSide(color: HandoffSurface.line)),
       ),
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 30),
+          // 10 de padding + 1 da borda superior (o DecoratedBox não recua o filho).
+          padding: const EdgeInsets.fromLTRB(12, 11, 12, 30),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: items.map((item) {
               if (item.isCenter) {
                 return SizedBox(
-                  width: 72,
+                  // 54 + padding padrão do <button> (6 de cada lado).
+                  width: 66,
                   child: _CenterNavButton(
                     label: item.label,
                     selected: currentIndex == item.index,
@@ -206,14 +198,14 @@ class _EdgeNavButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.appColors;
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(16),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
+          // <button> sem padding no CSS herda 1px 6px do navegador.
+          padding: const EdgeInsets.symmetric(vertical: 1, horizontal: 6),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -222,19 +214,21 @@ class _EdgeNavButton extends StatelessWidget {
                 size: 25,
                 fill: selected ? 1 : 0,
                 weight: selected ? 500 : 400,
-                color: selected ? colors.primary : colors.onSurfaceSubtle,
+                color: selected
+                    ? AppDesignTokens.primary
+                    : AppDesignTokens.onSurfaceSubtle,
               ),
               const SizedBox(height: 5),
               Text(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      fontSize: 10.5,
-                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                      color: selected ? colors.primary : colors.onSurfaceSubtle,
-                      letterSpacing: 0.1,
-                    ),
+                style: hSans(10.5,
+                    weight: selected ? FontWeight.w600 : FontWeight.w500,
+                    letterSpacing: 0.1,
+                    color: selected
+                        ? AppDesignTokens.primary
+                        : AppDesignTokens.onSurfaceSubtle),
               ),
             ],
           ),
@@ -257,14 +251,13 @@ class _CenterNavButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.appColors;
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(18),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 2),
+          padding: const EdgeInsets.symmetric(vertical: 1, horizontal: 6),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -273,21 +266,8 @@ class _CenterNavButton extends StatelessWidget {
                 height: 40,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(16),
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      AppDesignTokens.loginButtonGradientStart,
-                      AppDesignTokens.loginButtonGradientEnd,
-                    ],
-                  ),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: AppDesignTokens.loginButtonGlow,
-                      blurRadius: 18,
-                      offset: Offset(0, 6),
-                    ),
-                  ],
+                  gradient: HandoffSurface.greenGrad,
+                  boxShadow: HandoffSurface.greenGlow,
                 ),
                 child: const Center(
                   child: ArahMaterialSymbol(
@@ -303,12 +283,10 @@ class _CenterNavButton extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w500,
-                      color: colors.onSurfaceSubtle,
-                      letterSpacing: 0.1,
-                    ),
+                style: hSans(10.5,
+                    weight: FontWeight.w500,
+                    letterSpacing: 0.1,
+                    color: AppDesignTokens.onSurfaceSubtle),
               ),
             ],
           ),

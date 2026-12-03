@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../providers/current_territory_name_provider.dart';
 import '../theme/app_design_tokens.dart';
+import '../theme/handoff_paint.dart';
+import '../../features/chat/presentation/providers/chat_provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../../features/notifications/presentation/providers/notifications_provider.dart';
 import '../../features/territories/presentation/widgets/territory_indicator_bar.dart';
@@ -17,22 +19,17 @@ class ArahTopBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final territory = ref.watch(currentTerritoryItemProvider);
-    final colors = context.appColors;
     final notifications = ref.watch(notificationsProvider);
     final hasUnreadNotifications =
         notifications.items.any((item) => !item.isRead);
-    final logoGlowStart = Color.alphaBlend(
-      AppDesignTokens.primary.withValues(alpha: 0.06),
-      AppDesignTokens.surfaceCard,
-    );
-    final logoGlowEnd = Color.alphaBlend(
-      AppDesignTokens.primary.withValues(alpha: 0.02),
-      AppDesignTokens.surfaceElevated,
-    );
+    final chats = ref.watch(chatListProvider);
+    final hasUnreadChat = [...chats.channels, ...chats.groups]
+        .any((c) => c.unreadCount > 0);
     final territoryName = territory != null && territory.name.isNotEmpty
         ? territory.name
         : l10n.chooseTerritory;
 
+    // Handoff: TopBar (chrome.jsx) — padding 6/16/14, gap 10.
     return SafeArea(
       bottom: false,
       child: Padding(
@@ -40,86 +37,71 @@ class ArahTopBar extends ConsumerWidget {
         child: Row(
           children: [
             Expanded(
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: () =>
-                      TerritoryIndicatorBar.showTerritorySelectorSheet(context),
-                  borderRadius: BorderRadius.circular(18),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(13),
-                          border:
-                              Border.all(color: AppDesignTokens.outlineStrong),
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [logoGlowStart, logoGlowEnd],
-                          ),
-                          boxShadow: AppDesignTokens.elevation(1, isDark: true),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () =>
+                    TerritoryIndicatorBar.showTerritorySelectorSheet(context),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(13),
+                        border: Border.all(color: HandoffSurface.lineHi),
+                        gradient: const CssLinearGradient(
+                          angle: 150,
+                          colors: [Color(0xFF1F2A22), Color(0xFF141A15)],
                         ),
-                        child: Center(
-                          child: Image.asset(
-                            'assets/images/arah-logo.png',
-                            width: 28,
-                            height: 28,
-                            fit: BoxFit.contain,
-                            filterQuality: FilterQuality.high,
-                          ),
-                        ),
+                        boxShadow: HandoffSurface.shadowSoft,
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              'TERRITÓRIO',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .labelSmall
-                                  ?.copyWith(
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w600,
-                                    letterSpacing: 1.2,
-                                    color: colors.onSurfaceSubtle,
-                                  ),
-                            ),
-                            const SizedBox(height: 1),
-                            Row(
-                              children: [
-                                Flexible(
-                                  child: Text(
-                                    territoryName,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleMedium
-                                        ?.copyWith(
-                                          fontSize: 19,
-                                          letterSpacing: -0.3,
-                                        ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                                const SizedBox(width: 5),
-                                ArahMaterialSymbol(
-                                  'unfold_more',
-                                  size: 17,
-                                  color: colors.onSurfaceSubtle,
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
+                      foregroundDecoration: const InsetTopHighlight(
+                        borderRadius: 13,
                       ),
-                    ],
-                  ),
+                      alignment: Alignment.center,
+                      child: Image.asset(
+                        'assets/images/arah-logo.png',
+                        height: 28,
+                        fit: BoxFit.fitHeight,
+                        filterQuality: FilterQuality.high,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'TERRITÓRIO',
+                            style: hSans(10.5,
+                                weight: FontWeight.w600,
+                                letterSpacing: 1.2,
+                                color: AppDesignTokens.onSurfaceSubtle),
+                          ),
+                          const SizedBox(height: 1),
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  territoryName,
+                                  style: hDisplay(19, letterSpacing: -0.3),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const SizedBox(width: 5),
+                              const ArahMaterialSymbol(
+                                'unfold_more',
+                                size: 17,
+                                color: AppDesignTokens.onSurfaceSubtle,
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -127,10 +109,10 @@ class ArahTopBar extends ConsumerWidget {
             _TopIconButton(
               tooltip: l10n.chat,
               symbol: 'forum',
-              showBadge: false,
+              showBadge: hasUnreadChat,
               onPressed: () => context.push('/chat'),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 10),
             _TopIconButton(
               tooltip: l10n.notifications,
               symbol: 'notifications',
@@ -159,7 +141,6 @@ class _TopIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.appColors;
     return Tooltip(
       message: tooltip,
       child: Material(
@@ -172,7 +153,7 @@ class _TopIconButton extends StatelessWidget {
             height: 40,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: colors.outline),
+              border: Border.all(color: HandoffSurface.line),
             ),
             child: Stack(
               children: [
@@ -180,7 +161,7 @@ class _TopIconButton extends StatelessWidget {
                   child: ArahMaterialSymbol(
                     symbol,
                     size: 21,
-                    color: colors.onSurfaceVariant,
+                    color: AppDesignTokens.onSurfaceMuted,
                   ),
                 ),
                 if (showBadge)

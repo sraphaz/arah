@@ -149,7 +149,7 @@ void main() {
 
       expect(find.text('Entrar no território'), findsOneWidget);
       expect(find.text('Escolha seu território'), findsOneWidget);
-      expect(find.text('Próximos a você'), findsOneWidget);
+      expect(find.text('PRÓXIMOS A VOCÊ'), findsOneWidget);
       expect(find.text('Continuar com Camburi'), findsOneWidget);
 
       await tester.ensureVisible(find.text('Boiçucanga'));

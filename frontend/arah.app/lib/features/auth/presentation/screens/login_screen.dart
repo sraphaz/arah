@@ -8,6 +8,7 @@ import '../../../../core/theme/app_design_tokens.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/arah_brand_header.dart';
 import '../../../../core/widgets/arah_glass_card.dart';
+import '../../../../core/widgets/arah_material_symbol.dart';
 import '../../../../core/widgets/arah_button.dart';
 import '../../../../core/widgets/arah_scaffold.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -283,6 +284,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   color: colors.onSurfaceVariant,
                                   fontSize: 16,
                                   height: 1.5,
+                                  // O tema põe 0.5 no bodyLarge; o handoff usa 0.
+                                  letterSpacing: 0,
+                                  leadingDistribution:
+                                      TextLeadingDistribution.even,
                                   fontVariations: const [
                                     FontVariation('wght', 400)
                                   ],
@@ -346,6 +351,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                                 ?.copyWith(
                                                   fontSize: 13,
                                                   height: 17 / 13,
+                                                  letterSpacing: 0,
                                                   color: colors.onSurfaceSubtle,
                                                 ),
                                             children: [
@@ -356,6 +362,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                                 style: TextStyle(
                                                   color: colors.primary,
                                                   fontWeight: FontWeight.w600,
+                                                  fontVariations: const [
+                                                    FontVariation('wght', 600)
+                                                  ],
                                                 ),
                                               ),
                                             ],
@@ -397,6 +406,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                             .bodyMedium
                                             ?.copyWith(
                                               fontSize: 13,
+                                              letterSpacing: 0,
                                               color: colors.onSurfaceSubtle,
                                             ),
                                         children: [
@@ -748,23 +758,8 @@ class _MaterialSymbol extends StatelessWidget {
   final Color color;
   final int fill;
 
+  /// `Btn` do handoff desenha o ícone com peso 500.
   @override
-  Widget build(BuildContext context) {
-    return Text(
-      name,
-      strutStyle: const StrutStyle(forceStrutHeight: true, height: 1),
-      style: TextStyle(
-        fontFamily: 'MaterialSymbolsRounded',
-        fontSize: size,
-        height: 1,
-        color: color,
-        fontVariations: [
-          FontVariation('FILL', fill.toDouble()),
-          const FontVariation('wght', 500),
-          const FontVariation('GRAD', 0),
-          const FontVariation('opsz', 24),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      ArahMaterialSymbol(name, size: size, color: color, fill: fill, weight: 500);
 }

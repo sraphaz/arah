@@ -1,5 +1,6 @@
 const { defineConfig, devices } = require('@playwright/test');
 
+const python = process.platform === 'win32' ? 'python' : 'python3';
 const baseURL = process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:4173';
 const useExternalBaseUrl = Boolean(process.env.PLAYWRIGHT_BASE_URL);
 const mobileProfile = {
@@ -13,6 +14,8 @@ const mobileProfile = {
 module.exports = defineConfig({
   testDir: './tests',
   fullyParallel: false,
+  // Fora do CI (Windows, Babel do handoff compilando no navegador) a primeira carga é bem mais lenta.
+  timeout: process.env.CI ? 30000 : 120000,
   retries: process.env.CI ? 1 : 0,
   reporter: [
     ['list'],
@@ -38,12 +41,12 @@ module.exports = defineConfig({
     ? undefined
     : [
         {
-          command: 'python3 -m http.server 4173 --bind 127.0.0.1 --directory ../build/web',
+          command: `${python} -m http.server 4173 --bind 127.0.0.1 --directory ../build/web`,
           port: 4173,
           reuseExistingServer: !process.env.CI,
         },
         {
-          command: 'python3 -m http.server 4184 --bind 127.0.0.1 --directory ../../..',
+          command: `${python} -m http.server 4184 --bind 127.0.0.1 --directory ../../..`,
           port: 4184,
           reuseExistingServer: !process.env.CI,
         },

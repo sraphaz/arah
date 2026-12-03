@@ -193,6 +193,9 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run login + onboarding + main shell feed pixel parity
         working-directory: frontend/arah.app/e2e
+        # Medidas do handoff no log: os artefatos nem sempre são baixáveis.
+        env:
+          HANDOFF_METRICS_LOG: '1'
         run: npm run test:pixel-parity
       - name: Upload Playwright pixel parity artifacts
         uses: actions/upload-artifact@v4

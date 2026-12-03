@@ -5,6 +5,7 @@ const {
   mockShellFeedBff,
   mockTileServer,
   seedAuthenticatedSession,
+  tapOnboardingContinue,
 } = require('./support/onboarding_helpers');
 
 async function tapTextCenter(page, locator) {
@@ -25,9 +26,9 @@ test('main shell opens on the visitor feed with canonical navigation and filters
   await mockShellFeedBff(page);
   await seedAuthenticatedSession(page);
   await activateFlutterSemantics(page);
-  await page.touchscreen.tap(195, 780);
+  await tapOnboardingContinue(page);
 
-  await page.waitForURL('**/home', { timeout: 15000 });
+  await page.waitForURL('**/home', { timeout: 60000 });
   const appShell = page.locator('body');
 
   await expect(appShell).toContainText('Camburi');

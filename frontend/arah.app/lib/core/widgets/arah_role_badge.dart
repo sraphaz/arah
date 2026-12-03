@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../config/constants.dart';
 import '../theme/app_design_tokens.dart';
+import '../theme/handoff_paint.dart';
 import 'arah_material_symbol.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -32,6 +33,33 @@ class ArahRoleBadge extends StatelessWidget {
     return ArahRoleKind.visitor;
   }
 
+  static TextStyle _labelStyle(Color color) =>
+      hSans(10.5, weight: FontWeight.w600, letterSpacing: 0.2, color: color);
+
+  static String _labelFor(BuildContext context, ArahRoleKind kind) {
+    final l10n = AppLocalizations.of(context);
+    return switch (kind) {
+      ArahRoleKind.resident => l10n?.resident ?? 'Morador',
+      ArahRoleKind.curator => l10n?.curator ?? 'Curador',
+      ArahRoleKind.visitor => l10n?.visitor ?? 'Visitante',
+    };
+  }
+
+  /// Largura que o badge vai ocupar (padding 7 + ícone 12.5 + 4 + texto + 7),
+  /// para quem precisa reservar espaço antes do layout.
+  static double estimateWidth(BuildContext context, String role) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: _labelFor(context, kindFrom(role)),
+        style: _labelStyle(const Color(0xFF000000)),
+      ),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    return 7 + 12.5 + 4 + painter.width + 7;
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
@@ -42,7 +70,7 @@ class ArahRoleBadge extends StatelessWidget {
       ArahRoleKind.resident => (
           l10n?.resident ?? 'Morador',
           'cottage',
-          colors.primary.withValues(alpha: 0.13),
+          const Color(0x2181C784), // T.greenDim
           colors.primary,
         ),
       ArahRoleKind.curator => (
@@ -54,8 +82,8 @@ class ArahRoleBadge extends StatelessWidget {
       ArahRoleKind.visitor => (
           l10n?.visitor ?? 'Visitante',
           'explore',
-          colors.onSurfaceSubtle.withValues(alpha: 0.14),
-          colors.onSurfaceVariant,
+          const Color(0x1FA6AC9E), // rgba(166,172,158,0.12)
+          AppDesignTokens.onSurfaceMuted,
         ),
     };
 
@@ -81,16 +109,7 @@ class ArahRoleBadge extends StatelessWidget {
               color: fg,
             ),
             const SizedBox(width: 4),
-            Text(
-              label,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    fontSize: 10.5,
-                    color: fg,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.2,
-                    fontFamily: AppDesignTokens.fontFamilyBody,
-                  ),
-            ),
+            Text(label, style: _labelStyle(fg)),
           ],
         ),
       ),

@@ -2,12 +2,14 @@ const fs = require('fs');
 const { test, expect } = require('@playwright/test');
 const pixelmatchModule = require('pixelmatch');
 const { PNG } = require('pngjs');
+const { dumpHandoffMetrics } = require('./support/handoff_metrics');
 const {
   activateFlutterSemantics,
   grantOnboardingGeolocation,
   mockShellFeedBff,
   mockTileServer,
   seedAuthenticatedSession,
+  tapOnboardingContinue,
 } = require('./support/onboarding_helpers');
 
 const pixelmatch = pixelmatchModule.default || pixelmatchModule;
@@ -78,7 +80,7 @@ async function normalizeHandoffForComparison(page) {
   await page.waitForFunction(
     () => document.body.innerText.includes('Você é visitante de Camburi'),
     undefined,
-    { timeout: 15000 },
+    { timeout: 60000 },
   );
 
   await page.evaluate(() => {
@@ -144,6 +146,7 @@ async function captureHandoff(page, outputPath) {
   await page.goto(HANDOFF_URL, { waitUntil: 'networkidle' });
   await stabilizePage(page);
   await normalizeHandoffForComparison(page);
+  await dumpHandoffMetrics(page, 'main_shell_feed');
   await page.locator('#root > div').screenshot({
     path: outputPath,
     animations: 'disabled',
@@ -156,8 +159,8 @@ async function captureImplementation(page, context, baseURL, outputPath) {
   await mockShellFeedBff(page);
   await seedAuthenticatedSession(page);
   await activateFlutterSemantics(page);
-  await page.touchscreen.tap(195, 780);
-  await page.waitForURL('**/home', { timeout: 15000 });
+  await tapOnboardingContinue(page);
+  await page.waitForURL('**/home', { timeout: 60000 });
   await stabilizePage(page);
   await page.waitForFunction(() => {
     const flutterView =

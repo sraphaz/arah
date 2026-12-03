@@ -6,6 +6,8 @@ import '../../../../core/geo/geo_location_provider.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/territory_provider.dart';
 import '../../../../core/theme/app_design_tokens.dart';
+import '../../../../core/theme/handoff_paint.dart';
+import '../../../../core/widgets/arah_material_symbol.dart';
 import '../../../../core/widgets/arah_scaffold.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -126,49 +128,46 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       body: DecoratedBox(
         decoration: const BoxDecoration(
           color: AppDesignTokens.surface,
-          gradient: RadialGradient(
-            center: Alignment(0, -1.05),
-            radius: 1.25,
-            colors: [
-              AppDesignTokens.loginHeroGlow,
-              AppDesignTokens.surface,
-            ],
-            stops: [0, 0.65],
-          ),
+          gradient: handoffDeviceBackground,
         ),
         child: SafeArea(
           bottom: false,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              // Header "back" do handoff: padding 6/16/14, gap 12.
               Padding(
-                padding: const EdgeInsets.fromLTRB(12, 6, 16, 14),
+                padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
                 child: Row(
                   children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
+                    Tooltip(
+                      message: l10n.back,
+                      child: InkWell(
+                        onTap: () => _goBackToLogin(context),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.07),
+                        child: Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: HandoffSurface.line),
+                          ),
+                          alignment: Alignment.center,
+                          child: const ArahMaterialSymbol(
+                            'arrow_back',
+                            size: 22,
+                            color: AppDesignTokens.onSurface,
+                          ),
                         ),
-                      ),
-                      child: IconButton(
-                        icon: const Icon(Icons.arrow_back, size: 22),
-                        onPressed: () => _goBackToLogin(context),
-                        tooltip: l10n.back,
                       ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         l10n.onboardingHeaderTitle,
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontSize: 21,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: -0.4,
-                            ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: hDisplay(21, letterSpacing: -0.4),
                       ),
                     ),
                   ],

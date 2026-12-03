@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/config/constants.dart';
+import '../../../../core/theme/app_design_tokens.dart';
+import '../../../../core/theme/handoff_paint.dart';
+import '../../../../core/widgets/arah_material_symbol.dart';
 import '../../../../l10n/app_localizations.dart';
 
-/// Card de um território sugerido na lista do onboarding.
+/// Card de território sugerido no onboarding (handoff: `OnboardingScreen`,
+/// lista "Próximos a você").
 class OnboardingTerritoryCard extends StatelessWidget {
   const OnboardingTerritoryCard({
     super.key,
@@ -22,109 +26,59 @@ class OnboardingTerritoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF1C201A),
-            Color(0xFF161814),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: isSelected
-              ? colorScheme.primary
-              : Colors.white.withValues(alpha: 0.07),
-          width: isSelected ? 1.5 : 1,
-        ),
-        boxShadow: isSelected
-            ? const [
-                BoxShadow(
-                  color: Color(0x18000000),
-                  blurRadius: 22,
-                  offset: Offset(0, 8),
-                ),
-              ]
-            : null,
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(20),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
-            child: Row(
+    final on = isSelected;
+    final accent = on ? AppDesignTokens.primary : AppDesignTokens.onSurfaceSubtle;
+    return HandoffCard(
+      hi: on,
+      borderWidth: 1.5,
+      borderColor: on ? AppDesignTokens.primary : HandoffSurface.line,
+      onTap: onTap,
+      // CSS border-box: padding de 13 por dentro da borda de 1.5.
+      padding: const EdgeInsets.all(13),
+      child: Row(
+        children: [
+          ArahMaterialSymbol('place', size: 22, color: accent, fill: on ? 1 : 0),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  isSelected ? Icons.place : Icons.place_outlined,
-                  color: isSelected
-                      ? colorScheme.primary
-                      : colorScheme.onSurfaceVariant,
-                  size: 22,
+                Text(
+                  name,
+                  style: hDisplay(15, weight: FontWeight.w600, color: AppDesignTokens.onSurface),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        name,
-                        style:
-                            Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                if (isPending)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppConstants.spacingXs),
+                    child: Chip(
+                      label: Text(
+                        AppLocalizations.of(context)!.territoryPendingBadge,
+                        style: Theme.of(context).textTheme.labelSmall,
                       ),
-                      if (isPending)
-                        Padding(
-                          padding: const EdgeInsets.only(
-                              top: AppConstants.spacingXs),
-                          child: Chip(
-                            label: Text(
-                              AppLocalizations.of(context)!
-                                  .territoryPendingBadge,
-                              style: Theme.of(context).textTheme.labelSmall,
-                            ),
-                            visualDensity: VisualDensity.compact,
-                            materialTapTargetSize:
-                                MaterialTapTargetSize.shrinkWrap,
-                          ),
-                        ),
-                      if (subtitle.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 2),
-                          child: Text(
-                            subtitle,
-                            style:
-                                Theme.of(context).textTheme.bodySmall?.copyWith(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurfaceVariant,
-                                    ),
-                          ),
-                        ),
-                    ],
+                      visualDensity: VisualDensity.compact,
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
                   ),
-                ),
-                if (onTap != null)
-                  Icon(
-                    isSelected
-                        ? Icons.check_circle
-                        : Icons.radio_button_unchecked,
-                    size: 21,
-                    color: isSelected
-                        ? colorScheme.primary
-                        : colorScheme.onSurfaceVariant,
+                if (subtitle.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 1),
+                    child: Text(
+                      subtitle,
+                      style: hSans(12, color: AppDesignTokens.onSurfaceSubtle),
+                    ),
                   ),
               ],
             ),
           ),
-        ),
+          if (onTap != null)
+            ArahMaterialSymbol(
+              on ? 'check_circle' : 'radio_button_unchecked',
+              size: 21,
+              color: accent,
+              fill: on ? 1 : 0,
+            ),
+        ],
       ),
     );
   }

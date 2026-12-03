@@ -1,8 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../core/config/constants.dart';
 import '../../../../core/theme/app_design_tokens.dart';
+import '../../../../core/theme/handoff_paint.dart';
 import '../../../../core/widgets/arah_material_symbol.dart';
 import '../../../../core/widgets/arah_role_badge.dart';
 
@@ -12,6 +12,9 @@ enum FeedPostType {
   event,
   tip,
 }
+
+const double _pinnedLineBox = 17.5;
+const double _pinnedLabelTop = 2.5;
 
 class FeedPostCard extends StatelessWidget {
   const FeedPostCard({
@@ -23,6 +26,7 @@ class FeedPostCard extends StatelessWidget {
     this.authorHandle,
     this.authorRole,
     this.authorAvatarUrl,
+    this.authorAvatarColor,
     this.timeLabel,
     this.type = FeedPostType.general,
     this.visibilityLabel,
@@ -47,6 +51,10 @@ class FeedPostCard extends StatelessWidget {
   final String? authorHandle;
   final String? authorRole;
   final String? authorAvatarUrl;
+
+  /// Cor do avatar de iniciais (`post.avatar` no handoff). Sem ela, a cor
+  /// vem do nome, para cada autor manter sempre a mesma.
+  final Color? authorAvatarColor;
   final String? timeLabel;
   final FeedPostType type;
   final String? visibilityLabel;
@@ -92,420 +100,270 @@ class FeedPostCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final typeColor = _colorForType(type);
-    final showAlertPill = type == FeedPostType.alert;
-    final hasMetaLine =
-        (authorHandle?.isNotEmpty ?? false) || (timeLabel?.isNotEmpty ?? false);
+    final isAlert = type == FeedPostType.alert;
+    final accent = isAlert ? AppDesignTokens.warning : _colorForType(type);
     final isResidentAuthor = authorRole != null &&
         ArahRoleBadge.kindFrom(authorRole!) == ArahRoleKind.resident;
+    const fg3 = AppDesignTokens.onSurfaceSubtle;
+    final meta = hSans(12.5, color: fg3);
+    final dot = Opacity(opacity: 0.5, child: Text('·', style: meta));
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppDesignTokens.surfaceCard,
-            AppDesignTokens.surfaceElevated,
+    // Handoff: PostCard (screens1.jsx) — Card glow, padding 16.
+    return HandoffCard(
+      glow: true,
+      padding: const EdgeInsets.all(16),
+      borderColor: isPinned ? const Color(0x47E8A06A) : HandoffSurface.line,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (isPinned) ...[
+            // No handoff o selo é inline-flex dentro de um bloco: ocupa a linha
+            // da fonte do sistema (17.5px) e fica 2.5px abaixo do topo.
+            SizedBox(
+              height: _pinnedLineBox,
+              child: Padding(
+                padding: const EdgeInsets.only(top: _pinnedLabelTop),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const ArahMaterialSymbol('push_pin',
+                        size: 14, fill: 1, color: AppDesignTokens.warning),
+                    const SizedBox(width: 5),
+                    Text(
+                      'Fixado pelo conselho',
+                      style: hSans(11.5,
+                          weight: FontWeight.w600,
+                          letterSpacing: 0.2,
+                          color: AppDesignTokens.warning),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 11),
           ],
-        ),
-        borderRadius: BorderRadius.circular(AppConstants.radiusCard),
-        border: Border.all(
-          color: isPinned
-              ? AppDesignTokens.warning.withValues(alpha: 0.28)
-              : colors.outline,
-        ),
-        boxShadow: AppDesignTokens.elevation(isPinned ? 3 : 2, isDark: true),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppConstants.radiusCard),
-          onTap: onTap,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final compact = constraints.maxWidth < 336;
-              return Padding(
-                padding: const EdgeInsets.all(16),
+          Row(
+            children: [
+              _FeedAvatar(
+                name: authorInitial ?? authorName,
+                avatarUrl: authorAvatarUrl,
+                color: authorAvatarColor ?? _FeedAvatar.colorFor(authorName),
+                resident: isResidentAuthor,
+              ),
+              const SizedBox(width: 11),
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (isPinned) ...[
-                      Row(
-                        children: [
-                          const ArahMaterialSymbol(
-                            'push_pin',
-                            size: 14,
-                            fill: 1,
-                            color: AppDesignTokens.warning,
-                          ),
-                          const SizedBox(width: 5),
-                          Text(
-                            'Fixado pelo conselho',
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelSmall
-                                ?.copyWith(
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppDesignTokens.warning,
-                                ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 11),
-                    ],
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    _AuthorLine(name: authorName, role: authorRole),
+                    const SizedBox(height: 1),
+                    Wrap(
+                      spacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        _FeedAvatar(
-                          name: authorInitial ?? authorName,
-                          avatarUrl: authorAvatarUrl,
-                          resident: isResidentAuthor,
-                        ),
-                        const SizedBox(width: 11),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      authorName,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleMedium
-                                          ?.copyWith(
-                                            fontSize: 15,
-                                            letterSpacing: -0.2,
-                                          ),
-                                    ),
-                                  ),
-                                  if (authorRole != null &&
-                                      authorRole!.isNotEmpty)
-                                    Padding(
-                                      padding: const EdgeInsets.only(left: 7),
-                                      child: ArahRoleBadge(role: authorRole!),
-                                    ),
-                                ],
-                              ),
-                              if (hasMetaLine ||
-                                  (visibilityLabel?.isNotEmpty ?? false)) ...[
-                                const SizedBox(height: 1),
-                                Wrap(
-                                  spacing: 6,
-                                  crossAxisAlignment: WrapCrossAlignment.center,
-                                  children: [
-                                    if (authorHandle != null &&
-                                        authorHandle!.isNotEmpty)
-                                      Text(
-                                        '@$authorHandle',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodySmall
-                                            ?.copyWith(
-                                              fontSize: 12.5,
-                                              color: colors.onSurfaceSubtle,
-                                            ),
-                                      ),
-                                    if (authorHandle != null &&
-                                        authorHandle!.isNotEmpty &&
-                                        timeLabel != null &&
-                                        timeLabel!.isNotEmpty)
-                                      Text(
-                                        '·',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodySmall
-                                            ?.copyWith(
-                                              fontSize: 12.5,
-                                              color: colors.onSurfaceSubtle
-                                                  .withValues(alpha: 0.6),
-                                            ),
-                                      ),
-                                    if (timeLabel != null &&
-                                        timeLabel!.isNotEmpty)
-                                      Text(
-                                        timeLabel!,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodySmall
-                                            ?.copyWith(
-                                              fontSize: 12.5,
-                                              color: colors.onSurfaceSubtle,
-                                            ),
-                                      ),
-                                    if (visibilityLabel != null &&
-                                        visibilityLabel!.isNotEmpty) ...[
-                                      Text(
-                                        '·',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodySmall
-                                            ?.copyWith(
-                                              fontSize: 12.5,
-                                              color: colors.onSurfaceSubtle
-                                                  .withValues(alpha: 0.6),
-                                            ),
-                                      ),
-                                      Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          ArahMaterialSymbol(
-                                            'lock',
-                                            size: 12,
-                                            color: colors.primary,
-                                          ),
-                                          const SizedBox(width: 3),
-                                          Text(
-                                            visibilityLabel!,
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .bodySmall
-                                                ?.copyWith(
-                                                  fontSize: 12,
-                                                  color: colors.primary,
-                                                ),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                        if (showAlertPill && !compact || onMorePressed != null)
+                        if (authorHandle?.isNotEmpty ?? false)
+                          Text('@$authorHandle', style: meta),
+                        if ((authorHandle?.isNotEmpty ?? false) &&
+                            (timeLabel?.isNotEmpty ?? false))
+                          dot,
+                        if (timeLabel?.isNotEmpty ?? false)
+                          Text(timeLabel!, style: meta),
+                        if (visibilityLabel?.isNotEmpty ?? false)
                           Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              if (showAlertPill && !compact)
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 10, vertical: 5),
-                                  decoration: BoxDecoration(
-                                    color: AppDesignTokens.warning.withValues(
-                                      alpha: 0.14,
-                                    ),
-                                    borderRadius: BorderRadius.circular(
-                                        AppConstants.radiusXl),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const ArahMaterialSymbol(
-                                        'warning',
-                                        size: 14,
-                                        fill: 1,
-                                        color: AppDesignTokens.warning,
-                                      ),
-                                      const SizedBox(width: 5),
-                                      Text(
-                                        'Alerta',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .labelSmall
-                                            ?.copyWith(
-                                              fontSize: 11.5,
-                                              fontWeight: FontWeight.w600,
-                                              color: AppDesignTokens.warning,
-                                            ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              if (showAlertPill &&
-                                  !compact &&
-                                  onMorePressed != null)
-                                const SizedBox(width: 6),
-                              if (onMorePressed != null)
-                                IconButton(
-                                  icon: const Icon(Icons.more_horiz),
-                                  onPressed: onMorePressed,
-                                  style: IconButton.styleFrom(
-                                    minimumSize: const Size(36, 36),
-                                    padding: EdgeInsets.zero,
-                                  ),
-                                ),
+                              dot,
+                              const SizedBox(width: 3),
+                              const ArahMaterialSymbol('lock',
+                                  size: 12, color: AppDesignTokens.primary),
+                              const SizedBox(width: 3),
+                              Text(visibilityLabel!,
+                                  style: hSans(12.5,
+                                      color: AppDesignTokens.primary)),
                             ],
                           ),
-                      ],
-                    ),
-                    if (showAlertPill && compact) ...[
-                      const SizedBox(height: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 5),
-                        decoration: BoxDecoration(
-                          color:
-                              AppDesignTokens.warning.withValues(alpha: 0.14),
-                          borderRadius:
-                              BorderRadius.circular(AppConstants.radiusXl),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const ArahMaterialSymbol(
-                              'warning',
-                              size: 14,
-                              fill: 1,
-                              color: AppDesignTokens.warning,
-                            ),
-                            const SizedBox(width: 5),
-                            Text(
-                              'Alerta',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .labelSmall
-                                  ?.copyWith(
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppDesignTokens.warning,
-                                  ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 13),
-                    Text(
-                      title,
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            fontSize: 16.5,
-                            height: 1.3,
-                            letterSpacing: -0.3,
-                          ),
-                    ),
-                    if (content != null && content!.isNotEmpty) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        content!,
-                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                              fontSize: 13.6,
-                              color: colors.onSurfaceVariant,
-                              height: 1.45,
-                            ),
-                      ),
-                    ],
-                    if (mediaUrls.isNotEmpty) ...[
-                      const SizedBox(height: 13),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(14),
-                        child: Stack(
-                          children: [
-                            CachedNetworkImage(
-                              imageUrl: mediaUrls.first,
-                              height: 168,
-                              width: double.infinity,
-                              fit: BoxFit.cover,
-                              placeholder: (_, __) => Container(
-                                height: 168,
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .surfaceContainerHighest,
-                                child: const Center(
-                                    child: CircularProgressIndicator(
-                                        strokeWidth: 2)),
-                              ),
-                              errorWidget: (_, __, ___) => Container(
-                                height: 120,
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .surfaceContainerHighest,
-                                child: const Center(
-                                    child: Icon(Icons.broken_image_outlined)),
-                              ),
-                            ),
-                            Positioned.fill(
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    begin: Alignment.bottomCenter,
-                                    end: Alignment.topCenter,
-                                    colors: [
-                                      AppDesignTokens.surface.withValues(
-                                        alpha: 0.35,
-                                      ),
-                                      Colors.transparent,
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 14),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Wrap(
-                            spacing: 0,
-                            runSpacing: 8,
-                            children: [
-                              _InteractionButton(
-                                symbol: 'favorite',
-                                fill: isLiked ? 1 : 0,
-                                count: likeCount,
-                                color: isLiked
-                                    ? typeColor
-                                    : colors.onSurfaceSubtle,
-                                onPressed: onLikePressed,
-                              ),
-                              _InteractionButton(
-                                symbol: 'mode_comment',
-                                count: commentCount,
-                                color: colors.onSurfaceSubtle,
-                                onPressed: onCommentPressed,
-                              ),
-                              _InteractionButton(
-                                symbol: isShared ? 'send' : 'ios_share',
-                                fill: isShared ? 1 : 0,
-                                count: shareCount,
-                                color: isShared
-                                    ? colors.primary
-                                    : colors.onSurfaceSubtle,
-                                onPressed: onSharePressed,
-                              ),
-                            ],
-                          ),
-                        ),
-                        const ArahMaterialSymbol(
-                          'bookmark_border',
-                          size: 19,
-                          color: AppDesignTokens.onSurfaceSubtle,
-                        ),
                       ],
                     ),
                   ],
                 ),
-              );
-            },
+              ),
+              if (isAlert)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: const Color(0x24E8A06A),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const ArahMaterialSymbol('warning',
+                          size: 14, fill: 1, color: AppDesignTokens.warning),
+                      const SizedBox(width: 5),
+                      Text('Alerta',
+                          style: hSans(11.5,
+                              weight: FontWeight.w600,
+                              color: AppDesignTokens.warning)),
+                    ],
+                  ),
+                ),
+              if (onMorePressed != null)
+                IconButton(
+                  onPressed: onMorePressed,
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Icons.more_horiz, color: fg3, size: 20),
+                ),
+            ],
           ),
+          const SizedBox(height: 13),
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onTap,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: hDisplay(17, height: 1.3, letterSpacing: -0.3)),
+                if (content?.isNotEmpty ?? false) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    content!,
+                    style: hSans(14.5,
+                        height: 1.55, color: AppDesignTokens.onSurfaceMuted),
+                  ),
+                ],
+                if (mediaUrls.isNotEmpty) ...[
+                  const SizedBox(height: 13),
+                  _FeedMedia(url: mediaUrls.first),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              _InteractionButton(
+                symbol: 'favorite',
+                size: 19,
+                count: likeCount,
+                fill: isLiked ? 1 : 0,
+                color: isLiked ? accent : fg3,
+                onPressed: onLikePressed,
+              ),
+              const SizedBox(width: 22),
+              _InteractionButton(
+                symbol: 'mode_comment',
+                size: 18,
+                count: commentCount,
+                color: fg3,
+                onPressed: onCommentPressed,
+              ),
+              const SizedBox(width: 22),
+              _InteractionButton(
+                symbol: 'ios_share',
+                size: 18,
+                color: isShared ? accent : fg3,
+                onPressed: onSharePressed,
+              ),
+              const Spacer(),
+              const _InteractionButton(
+                symbol: 'bookmark_border',
+                size: 19,
+                color: fg3,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Foto do post: altura 168, raio 14, borda e degradê inferior.
+class _FeedMedia extends StatelessWidget {
+  const _FeedMedia({required this.url});
+  final String url;
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget image = url.startsWith('data:')
+        ? Image.memory(
+            UriData.parse(url).contentAsBytes(),
+            height: 168,
+            width: double.infinity,
+            fit: BoxFit.cover,
+          )
+        : CachedNetworkImage(
+            imageUrl: url,
+            height: 168,
+            width: double.infinity,
+            fit: BoxFit.cover,
+            errorWidget: (_, __, ___) => const SizedBox(height: 168),
+          );
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: HandoffSurface.line),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(13),
+        child: Stack(
+          children: [
+            image,
+            const Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                    colors: [Color(0x590B0C0A), Color(0x000B0C0A)],
+                    stops: [0, 0.5],
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
+/// `Avatar` do handoff: círculo com gradiente da cor do autor, iniciais em
+/// Sora e o selo de morador.
 class _FeedAvatar extends StatelessWidget {
   const _FeedAvatar({
     required this.name,
+    required this.color,
     this.avatarUrl,
     this.resident = false,
   });
 
   final String name;
+  final Color color;
   final String? avatarUrl;
   final bool resident;
+
+  static const double _size = 42;
+
+  /// Paleta de `post.avatar` em data.jsx.
+  static const _palette = [
+    Color(0xFF4F956F),
+    Color(0xFFC9962B),
+    Color(0xFF2A6FDB),
+    Color(0xFF377B57),
+    Color(0xFF2B6246),
+    Color(0xFF8A5A9E),
+  ];
+
+  static Color colorFor(String name) {
+    var h = 0;
+    for (final c in name.codeUnits) {
+      h = (h * 31 + c) & 0x7fffffff;
+    }
+    return _palette[h % _palette.length];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -515,65 +373,60 @@ class _FeedAvatar extends StatelessWidget {
         .take(2)
         .map((segment) => segment[0].toUpperCase())
         .join();
+    final hasPhoto = avatarUrl != null && avatarUrl!.isNotEmpty;
 
     return Stack(
       clipBehavior: Clip.none,
       children: [
         Container(
-          width: 42,
-          height: 42,
+          width: _size,
+          height: _size,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                AppDesignTokens.primaryHover,
-                AppDesignTokens.primaryHover.withValues(alpha: 0.73),
-              ],
+            gradient: CssLinearGradient(
+              angle: 150,
+              colors: [color, color.withValues(alpha: 0xBB / 255)],
             ),
-            image: avatarUrl != null && avatarUrl!.isNotEmpty
+            image: hasPhoto
                 ? DecorationImage(
                     image: CachedNetworkImageProvider(avatarUrl!),
                     fit: BoxFit.cover,
                   )
                 : null,
-            boxShadow: AppDesignTokens.elevation(2, isDark: true),
+          ),
+          foregroundDecoration: const InsetTopHighlight(
+            borderRadius: _size / 2,
+            borderWidth: 0,
+            color: Color(0x26FFFFFF),
           ),
           alignment: Alignment.center,
-          child: avatarUrl == null || avatarUrl!.isEmpty
-              ? Text(
+          child: hasPhoto
+              ? null
+              : Text(
                   initials.isNotEmpty ? initials : '?',
-                  style: TextStyle(
-                    color: AppDesignTokens.onSurface,
-                    fontFamily: AppDesignTokens.fontFamilyDisplay,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.2,
-                  ),
-                )
-              : null,
+                  style: hDisplay(_size * 0.36,
+                      color: Colors.white, letterSpacing: 0.2),
+                ),
         ),
         if (resident)
           Positioned(
             right: -1,
             bottom: -1,
             child: Container(
-              width: 16.8,
-              height: 16.8,
+              width: _size * 0.4,
+              height: _size * 0.4,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: AppDesignTokens.primaryHover,
                 border: Border.all(
                     color: AppDesignTokens.surfaceElevated, width: 2),
               ),
-              child: const Center(
-                child: ArahMaterialSymbol(
-                  'verified',
-                  size: 11,
-                  fill: 1,
-                  color: AppDesignTokens.textOnAccent,
-                ),
+              alignment: Alignment.center,
+              child: const ArahMaterialSymbol(
+                'verified',
+                size: _size * 0.26,
+                fill: 1,
+                color: Color(0xFF0E1F12),
               ),
             ),
           ),
@@ -582,51 +435,85 @@ class _FeedAvatar extends StatelessWidget {
   }
 }
 
+/// `postAction` do handoff: ícone + contagem em Geist 500 13.5, gap 6.
 class _InteractionButton extends StatelessWidget {
   const _InteractionButton({
     required this.symbol,
-    required this.count,
+    required this.size,
     required this.color,
+    this.count,
     this.fill = 0,
     this.onPressed,
   });
 
   final String symbol;
-  final int count;
+  final double size;
+  final int? count;
   final Color color;
   final int fill;
   final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onPressed,
-      borderRadius: BorderRadius.circular(AppConstants.radiusSm),
-      child: Padding(
-        padding: const EdgeInsets.only(right: 14),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ArahMaterialSymbol(
-              symbol,
-              size: 19,
-              fill: fill,
-              color: color,
-            ),
-            if (count > 0) ...[
-              const SizedBox(width: 6),
-              Text(
-                count.toString(),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w500,
-                      color: color,
-                    ),
-              ),
-            ],
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ArahMaterialSymbol(symbol, size: size, fill: fill, color: color),
+          if (count != null) ...[
+            const SizedBox(width: 6),
+            Text('$count',
+                style: hSans(13.5, weight: FontWeight.w500, color: color)),
           ],
-        ),
+        ],
       ),
+    );
+  }
+}
+
+/// Nome + selo de papel. No CSS o nome é um item flex que encolhe até caber
+/// ao lado do selo: quando quebra linha, a caixa do nome ocupa todo o espaço
+/// que sobra (o selo fica colado na borda dela), e não só a largura da linha
+/// mais longa, como faria um `Flexible` do Flutter.
+class _AuthorLine extends StatelessWidget {
+  const _AuthorLine({required this.name, this.role});
+
+  final String name;
+  final String? role;
+
+  static const double _gap = 7;
+
+  @override
+  Widget build(BuildContext context) {
+    final nameStyle = hDisplay(15, letterSpacing: -0.2);
+    final hasRole = role != null && role!.isNotEmpty;
+    if (!hasRole) return Text(name, style: nameStyle);
+    final badge = ArahRoleBadge(role: role!);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final scaler = MediaQuery.textScalerOf(context);
+        final natural = (TextPainter(
+          text: TextSpan(text: name, style: nameStyle),
+          textDirection: TextDirection.ltr,
+          textScaler: scaler,
+          maxLines: 1,
+        )..layout())
+            .width;
+        final badgeWidth = ArahRoleBadge.estimateWidth(context, role!);
+        final room = box.maxWidth - _gap - badgeWidth;
+        return Row(
+          children: [
+            if (natural <= room)
+              Text(name, style: nameStyle)
+            else
+              SizedBox(width: room, child: Text(name, style: nameStyle)),
+            const SizedBox(width: _gap),
+            badge,
+          ],
+        );
+      },
     );
   }
 }

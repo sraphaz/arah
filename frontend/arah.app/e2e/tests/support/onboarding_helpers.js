@@ -24,7 +24,7 @@ const TERRITORIES = [
     name: 'Camburi',
     region: 'São Sebastião · SP',
     members: 1284,
-    description: '0.4 km de distancia',
+    description: '0.4 km de distância',
     distanceKm: 0.4,
     latitude: -23.76281,
     longitude: -45.63691,
@@ -35,7 +35,7 @@ const TERRITORIES = [
     name: 'Maresias',
     region: 'São Sebastião · SP',
     members: 2106,
-    description: '6.2 km de distancia',
+    description: '6.2 km de distância',
     distanceKm: 6.2,
     latitude: -23.7824,
     longitude: -45.5576,
@@ -46,7 +46,7 @@ const TERRITORIES = [
     name: 'Boiçucanga',
     region: 'São Sebastião · SP',
     members: 1740,
-    description: '9.1 km de distancia',
+    description: '9.1 km de distância',
     distanceKm: 9.1,
     latitude: -23.7772,
     longitude: -45.6438,
@@ -79,6 +79,7 @@ const FEED_ITEMS = [
     },
     author: {
       displayName: 'Conselho de Moradores',
+      avatarColor: '#4F956F',
       handle: 'conselho.camburi',
       membership: 'MORADOR',
     },
@@ -113,6 +114,7 @@ const SHELL_FEED_ITEMS = [
     },
     author: {
       displayName: 'Conselho de Moradores',
+      avatarColor: '#4F956F',
       handle: 'conselho.camburi',
       membership: 'MORADOR',
     },
@@ -146,6 +148,7 @@ const SHELL_FEED_ITEMS = [
     },
     author: {
       displayName: 'Dona Marta',
+      avatarColor: '#C9962B',
       handle: 'marta.peixaria',
       membership: 'MORADOR',
     },
@@ -175,6 +178,7 @@ const SHELL_FEED_ITEMS = [
     },
     author: {
       displayName: 'Coletivo Maré',
+      avatarColor: '#2A6FDB',
       handle: 'coletivo.mare',
       membership: 'MORADOR',
     },
@@ -210,17 +214,12 @@ const SHELL_CHAT_CHANNELS = [
   },
 ];
 
-const TILE_SVG = `
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-  <rect width="256" height="256" fill="#edf1eb"/>
-  <path d="M0 180 C38 164, 54 166, 86 178 S154 214, 256 182" fill="none" stroke="#b7c0b3" stroke-width="20" stroke-linecap="round"/>
-  <path d="M-10 72 L68 118 L168 76 L266 122" fill="none" stroke="#cdd5ca" stroke-width="18" stroke-linecap="round"/>
-  <path d="M24 0 L72 256 M114 0 L152 256 M200 0 L228 256" stroke="#dbe1d7" stroke-width="4" opacity="0.72"/>
-  <path d="M0 38 L256 38 M0 126 L256 126 M0 212 L256 212" stroke="#dbe1d7" stroke-width="4" opacity="0.65"/>
-  <circle cx="178" cy="92" r="22" fill="#d9dfd4"/>
-  <circle cx="62" cy="188" r="16" fill="#d9dfd4"/>
-</svg>
-`.trim();
+// Tile OSM fixo (PNG rasterizado de um desenho neutro de ruas). Precisa ser
+// raster: o Flutter não decodifica SVG em Image.network. O handoff e o app
+// recebem o mesmo arquivo, então o mapa é comparável pixel a pixel.
+const TILE_PNG = fs.readFileSync(
+  path.join(__dirname, '..', '..', 'fixtures', 'osm-tile.png'),
+);
 
 function territoryDetailFor(territoryId) {
   const territory = TERRITORIES.find((entry) => entry.id === territoryId);
@@ -257,8 +256,9 @@ async function mockTileServer(target) {
   await target.route('https://tile.openstreetmap.org/**', async (route) => {
     await route.fulfill({
       status: 200,
-      contentType: 'image/svg+xml; charset=utf-8',
-      body: TILE_SVG,
+      contentType: 'image/png',
+      headers: { 'access-control-allow-origin': '*' },
+      body: TILE_PNG,
     });
   });
 }
@@ -501,6 +501,21 @@ async function mockShellFeedBff(page) {
   });
 }
 
+/**
+ * Toca no botão "Continuar com <território>" do onboarding pela posição real
+ * do rótulo (árvore de semântica), em vez de uma coordenada fixa que quebra
+ * quando o layout muda.
+ */
+async function tapOnboardingContinue(page, territoryName = 'Camburi') {
+  const label = page.getByText(`Continuar com ${territoryName}`).first();
+  await label.waitFor({ state: 'visible', timeout: 60000 });
+  const box = await label.boundingBox();
+  if (!box) {
+    throw new Error('Botão de continuar do onboarding sem posição.');
+  }
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+}
+
 async function activateFlutterSemantics(page) {
   const placeholder = page.locator('flt-semantics-placeholder');
   await placeholder
@@ -602,13 +617,14 @@ async function seedAuthenticatedSession(page, options = {}) {
 }
 
 module.exports = {
+  tapOnboardingContinue,
   FEED_ITEMS,
   GEO_POSITION,
   SHELL_CHAT_CHANNELS,
   SHELL_FEED_ITEMS,
   SHELL_NOTIFICATIONS,
   TERRITORIES,
-  TILE_SVG,
+  TILE_PNG,
   activateFlutterSemantics,
   grantOnboardingGeolocation,
   mockOnboardingBff,

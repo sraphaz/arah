@@ -76,6 +76,7 @@
   "onboardingLocationPrivacy": "Your location is private and not visible to other users.",
   "onboardingAllowLocationToCenter": "Allow location to center the map and see nearby territories.",
   "onboardingContinueWith": "Continue with {name}",
+  "onboardingDistanceKm": "{distance} km away",
   "onboardingVisitorOnContinue": "When you continue, you will enter as a visitor in this territory and will be able to see the feed.",
   "onboardingGettingLocation": "Getting location...",
   "onboardingLoadingTerritories": "Loading territories...",

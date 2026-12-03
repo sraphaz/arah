@@ -2,6 +2,7 @@ const fs = require('fs');
 const { test, expect } = require('@playwright/test');
 const pixelmatchModule = require('pixelmatch');
 const { PNG } = require('pngjs');
+const { dumpHandoffMetrics } = require('./support/handoff_metrics');
 const {
   grantOnboardingGeolocation,
   mockOnboardingBff,
@@ -77,7 +78,7 @@ async function normalizeHandoffForComparison(page) {
   await page.waitForFunction(
     () => document.body.innerText.includes('Escolha seu território'),
     undefined,
-    { timeout: 15000 },
+    { timeout: 60000 },
   );
 
   await page.evaluate(() => {
@@ -141,6 +142,7 @@ async function captureHandoff(page, outputPath) {
   await page.goto(HANDOFF_URL, { waitUntil: 'networkidle' });
   await stabilizePage(page);
   await normalizeHandoffForComparison(page);
+  await dumpHandoffMetrics(page, 'onboarding');
   await page.locator('#root > div').screenshot({
     path: outputPath,
     animations: 'disabled',

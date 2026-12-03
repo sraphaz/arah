@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/config/constants.dart';
 import '../../../../core/theme/app_design_tokens.dart';
+import '../../../../core/theme/handoff_paint.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../data/models/onboarding_models.dart';
 import 'onboarding_continue_button.dart';
@@ -52,39 +53,29 @@ class OnboardingBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final hasGeo = latitude != null && longitude != null;
-    final colors = context.appColors;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
         _screenHorizontalPadding,
         0,
         _screenHorizontalPadding,
-        AppConstants.spacingMd,
+        16,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // h1: margin 4px 0 6px; Sora 700 25, letter-spacing -0.5.
+          const SizedBox(height: 4),
           Text(
             l10n.onboardingTitle,
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontSize: 25,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.5,
-                ),
+            style: hDisplay(25, weight: FontWeight.w700, letterSpacing: -0.5),
           ),
           const SizedBox(height: 6),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 300),
-            child: Text(
-              l10n.onboardingDescription,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontSize: 14,
-                    height: 1.5,
-                    color: colors.onSurfaceVariant,
-                  ),
-            ),
+          Text(
+            l10n.onboardingDescription,
+            style: hSans(14, height: 1.5, color: AppDesignTokens.onSurfaceMuted),
           ),
-          const SizedBox(height: AppConstants.spacingLg),
+          const SizedBox(height: 16),
           OnboardingLocationCard(
             hasGeo: hasGeo,
             latitude: latitude,
@@ -93,25 +84,24 @@ class OnboardingBody extends StatelessWidget {
             completing: completing,
             onRequestLocation: onRequestLocation,
           ),
-          const SizedBox(height: AppConstants.spacingLg),
+          const SizedBox(height: 14),
           OnboardingMap(
             centerLat: hasGeo ? latitude! : _defaultCenterLat,
             centerLng: hasGeo ? longitude! : _defaultCenterLng,
             showUserMarker: hasGeo,
             displayedTerritoryId: selectedTerritoryId ?? nearestSuggestion?.id,
           ),
-          const SizedBox(height: AppConstants.spacingLg),
+          const SizedBox(height: 16),
           if (hasGeo) ...[
+            // Eyebrow: Geist 600 11, letter-spacing 1.4, maiúsculas.
             Text(
-              l10n.onboardingNearbyTitle,
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: colors.primary,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 1.4,
-                  ),
+              l10n.onboardingNearbyTitle.toUpperCase(),
+              style: hSans(11,
+                  weight: FontWeight.w600,
+                  letterSpacing: 1.4,
+                  color: AppDesignTokens.primary),
             ),
-            const SizedBox(height: AppConstants.spacingSm),
+            const SizedBox(height: 10),
             OnboardingSuggestedList(
               latitude: latitude!,
               longitude: longitude!,
@@ -121,15 +111,12 @@ class OnboardingBody extends StatelessWidget {
               onTerritoryProvisioned: onTerritoryProvisioned,
               completing: completing,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 18),
             Text(
               l10n.onboardingVisitorOnContinue,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceSubtle,
-                    fontSize: 12,
-                  ),
+              style: hSans(12, height: 1.5, color: AppDesignTokens.onSurfaceSubtle),
             ),
-            const SizedBox(height: AppConstants.spacingSm),
+            const SizedBox(height: 12),
             OnboardingContinueButton(
               suggestedAsync: suggestedAsync,
               nearestSuggestion: nearestSuggestion,

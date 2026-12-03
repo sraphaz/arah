@@ -7,6 +7,7 @@ import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/current_territory_name_provider.dart';
 import '../../../../core/theme/arah_motion.dart';
 import '../../../../core/theme/app_design_tokens.dart';
+import '../../../../core/theme/handoff_paint.dart';
 import '../../../../core/widgets/arah_empty_state.dart';
 import '../../../../core/widgets/arah_error_state.dart';
 import '../../../../core/widgets/shimmer_skeleton.dart';
@@ -72,7 +73,8 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(18, 2, 18, 12),
+          // Handoff: padding 2/18/12 + 2px embaixo da linha de chips.
+          padding: const EdgeInsets.fromLTRB(18, 2, 18, 14),
           child: _FeedTypeFilterBar(
             selectedType: filterType,
             onTypeSelected: (type) {
@@ -368,6 +370,15 @@ class _FeedListState extends ConsumerState<_FeedList> {
     return value == null || value.isEmpty ? null : value;
   }
 
+  /// Cor do avatar de iniciais (`author.avatarColor`, hex `#RRGGBB`).
+  Color? _authorAvatarColor(Map<String, dynamic>? item) {
+    final author = item?['author'] as Map<String, dynamic>?;
+    final raw = author?['avatarColor']?.toString().trim() ?? '';
+    final hex = raw.startsWith('#') ? raw.substring(1) : raw;
+    final value = hex.length == 6 ? int.tryParse(hex, radix: 16) : null;
+    return value == null ? null : Color(0xFF000000 | value);
+  }
+
   String? _visibilityLabel(Map<String, dynamic>? item) {
     final post = item?['post'] as Map<String, dynamic>?;
     final value = _normalizedVisibility(post?['visibility']?.toString());
@@ -443,7 +454,9 @@ class _FeedListState extends ConsumerState<_FeedList> {
     return ListView(
       controller: widget.scrollController,
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(18, 0, 18, 8),
+      // A barra inferior fica por cima do conteúdo (extendBody): soma a altura dela.
+      padding: EdgeInsets.fromLTRB(
+          18, 0, 18, 8 + MediaQuery.paddingOf(context).bottom),
       children: [
         for (var index = 0; index < items.length; index += 1)
           _buildAnimatedCard(
@@ -528,6 +541,7 @@ class _FeedListState extends ConsumerState<_FeedList> {
           authorHandle: _authorHandle(item),
           authorRole: _authorRole(item),
           authorAvatarUrl: _authorAvatarUrl(item),
+          authorAvatarColor: _authorAvatarColor(item),
           timeLabel: _timeLabel(item),
           content: content,
           type: FeedPostCard.typeFromString(postType),
@@ -597,7 +611,7 @@ class _FeedTypeFilterBar extends StatelessWidget {
               selectedType?.toLowerCase() == entry.key?.toLowerCase() ||
                   (selectedType == null && entry.key == null);
           return Padding(
-            padding: const EdgeInsets.only(right: AppConstants.spacingSm),
+            padding: const EdgeInsets.only(right: 8),
             child: _FeedFilterChip(
               label: entry.value,
               selected: selected,
@@ -621,32 +635,31 @@ class _FeedFilterChip extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
+  /// `Chip` do handoff (components.jsx): padding 7/13 + borda de 1px,
+  /// Geist 500 13, ativo com fundo greenDim e texto verde. (O Container já
+  /// soma a borda ao padding.)
   @override
   Widget build(BuildContext context) {
-    final colors = context.appColors;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppConstants.radiusXl),
-        child: Ink(
-          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppConstants.radiusXl),
-            color: selected ? colors.accentSubtle : Colors.transparent,
-            border: Border.all(
-              color: selected ? Colors.transparent : colors.outline,
-            ),
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(999),
+          color: selected ? const Color(0x2181C784) : Colors.transparent,
+          border: Border.all(
+            color: selected ? Colors.transparent : HandoffSurface.line,
           ),
-          child: Text(
-            label,
-            style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  color: selected ? colors.primary : colors.onSurfaceVariant,
-                  letterSpacing: -0.1,
-                ),
-          ),
+        ),
+        child: Text(
+          label,
+          style: hSans(13,
+              weight: FontWeight.w500,
+              letterSpacing: -0.1,
+              color: selected
+                  ? AppDesignTokens.primary
+                  : AppDesignTokens.onSurfaceMuted),
         ),
       ),
     );

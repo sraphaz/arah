@@ -69,7 +69,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get onboardingDescription =>
-      'Para ver o feed e participar da comunidade, escolha um território próximo a você.';
+      'Para ver o feed e participar, escolha um território próximo a você.';
 
   @override
   String get useMyLocation => 'Usar minha localização';
@@ -204,8 +204,13 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String onboardingDistanceKm(Object distance) {
+    return '$distance km de distância';
+  }
+
+  @override
   String get onboardingVisitorOnContinue =>
-      'Ao continuar, você entrará como visitante neste território e poderá ver o feed da região.';
+      'Ao continuar, você entrará como visitante deste território.';
 
   @override
   String get onboardingGettingLocation => 'Obtendo localização...';

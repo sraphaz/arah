@@ -201,6 +201,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String onboardingDistanceKm(Object distance) {
+    return '$distance km away';
+  }
+
+  @override
   String get onboardingVisitorOnContinue =>
       'When you continue, you will enter as a visitor in this territory and will be able to see the feed.';
 

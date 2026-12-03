@@ -215,7 +215,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingDescription.
   ///
   /// In pt, this message translates to:
-  /// **'Para ver o feed e participar da comunidade, escolha um território próximo a você.'**
+  /// **'Para ver o feed e participar, escolha um território próximo a você.'**
   String get onboardingDescription;
 
   /// No description provided for @useMyLocation.
@@ -434,10 +434,16 @@ abstract class AppLocalizations {
   /// **'Continuar com {name}'**
   String onboardingContinueWith(Object name);
 
+  /// No description provided for @onboardingDistanceKm.
+  ///
+  /// In pt, this message translates to:
+  /// **'{distance} km de distância'**
+  String onboardingDistanceKm(Object distance);
+
   /// No description provided for @onboardingVisitorOnContinue.
   ///
   /// In pt, this message translates to:
-  /// **'Ao continuar, você entrará como visitante neste território e poderá ver o feed da região.'**
+  /// **'Ao continuar, você entrará como visitante deste território.'**
   String get onboardingVisitorOnContinue;
 
   /// No description provided for @onboardingGettingLocation.

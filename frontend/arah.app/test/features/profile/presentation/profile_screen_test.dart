@@ -33,6 +33,7 @@ void main() {
         overrides: [
           authStateProvider.overrideWith(() => _FakeAuthStateNotifierWithSession()),
           meProfileProvider.overrideWith((ref) async => profile),
+          meInterestsProvider.overrideWith((ref) async => const ['Pesca artesanal']),
         ],
         child: MaterialApp(
           theme: AppTheme.dark,
@@ -49,5 +50,6 @@ void main() {
     expect(find.text('Test User'), findsOneWidget);
     expect(find.text('Minha conta'), findsOneWidget);
     expect(find.text('Mensagens'), findsOneWidget);
+    expect(find.text('Pesca artesanal'), findsOneWidget);
   });
 }

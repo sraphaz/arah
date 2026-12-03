@@ -8,6 +8,7 @@ import '../../../../core/providers/current_territory_name_provider.dart';
 import '../../../../core/providers/territory_provider.dart';
 import '../../../../core/widgets/arah_map_canvas.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../territories/presentation/providers/territories_list_provider.dart';
 import '../../../territories/presentation/widgets/territory_selector.dart';
 
 /// Explorar (aba): mapa do território, ferramentas do território e troca de
@@ -45,7 +46,6 @@ class ExploreScreen extends ConsumerWidget {
           symbol: 'how_to_vote',
           label: l10n.governance,
           tone: ArahTone.alert,
-          badge: l10n.badgeNew,
           onTap: () => context.push('/governance?territoryId=$territoryId'),
         ),
         ArahToolTile(
@@ -68,6 +68,7 @@ class ExploreScreen extends ConsumerWidget {
       children: [
         if (hasTerritory) ...[
           _MapCard(
+            territoryId: territoryId,
             onTap: () => context.push('/map?territoryId=$territoryId'),
           ),
           const SizedBox(height: ArahSpace.lg),
@@ -92,13 +93,17 @@ class ExploreScreen extends ConsumerWidget {
 
 /// Card do mapa no topo de Explorar: miniatura do mapa com título por cima.
 class _MapCard extends ConsumerWidget {
-  const _MapCard({required this.onTap});
+  const _MapCard({required this.territoryId, required this.onTap});
 
+  final String territoryId;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
+    // Centro do território escolhido; a localização do aparelho só entra
+    // quando o detalhe do território ainda não chegou.
+    final detail = ref.watch(territoryDetailProvider(territoryId)).valueOrNull;
     final geo = ref.watch(geoLocationStateProvider);
     return Semantics(
       button: true,
@@ -117,9 +122,9 @@ class _MapCard extends ConsumerWidget {
               children: [
                 ArahMapCanvas(
                   height: 116,
-                  latitude: geo?.latitude,
-                  longitude: geo?.longitude,
-                  showUser: geo != null,
+                  latitude: detail?.latitude ?? geo?.latitude,
+                  longitude: detail?.longitude ?? geo?.longitude,
+                  showUser: detail == null && geo != null,
                 ),
                 const DecoratedBox(
                   decoration: BoxDecoration(

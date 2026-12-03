@@ -21,9 +21,11 @@ final activePolicyProvider =
 /// próxima abertura pergunta de novo. O aceite em si é registrado na API.
 final pendingPoliciesProvider =
     FutureProvider.autoDispose<List<PolicyDocument>>((ref) async {
-  // Refaz a consulta quando a conta muda.
+  // Refaz a consulta só quando a conta muda. O repositório é lido (não
+  // observado): o cliente do BFF muda com localização e território, e isso
+  // não pode recarregar o aceite nem remontar a tela que ele protege.
   ref.watch(currentUserIdProvider);
-  final repo = ref.watch(legalRepositoryProvider);
+  final repo = ref.read(legalRepositoryProvider);
   Future<List<PolicyDocument>> safe(PolicyKind kind) async {
     try {
       return await repo.getRequired(kind);

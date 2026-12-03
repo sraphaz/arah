@@ -19,7 +19,11 @@ class PolicyGate extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final pending = ref.watch(pendingPoliciesProvider);
+    // Ao reconsultar (troca de conta, aceite), mantém o que já está na tela:
+    // trocar por um carregando desmontaria o app e perderia o estado dele.
     return pending.when(
+      skipLoadingOnReload: true,
+      skipLoadingOnRefresh: true,
       loading: () => const ArahScaffold(
         showWatermark: true,
         body: Center(child: ArahLoadingIndicator()),

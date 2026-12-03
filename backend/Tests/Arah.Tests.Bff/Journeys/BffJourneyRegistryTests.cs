@@ -173,13 +173,16 @@ public sealed class BffJourneyRegistryTests
     }
 
     [Fact]
-    public void CacheableGetEndpoints_Connections_HasListAndPending()
+    public void CacheableGetEndpoints_Connections_OnlySearchAndSuggestions()
     {
+        // Lista, pendentes e privacidade mudam por ação do próprio usuário.
         var list = BffJourneyRegistry.CacheableGetEndpoints[BffJourneyRegistry.Connections];
         var paths = list.Select(e => e.Path).ToHashSet();
-        Assert.Contains("", paths);
-        Assert.Contains("pending", paths);
+        Assert.DoesNotContain("", paths);
+        Assert.DoesNotContain("pending", paths);
+        Assert.DoesNotContain("privacy", paths);
         Assert.Contains("suggestions", paths);
+        Assert.Contains("users/search", paths);
     }
 
     [Fact]

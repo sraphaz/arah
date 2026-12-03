@@ -1722,4 +1722,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatStatusArchived => 'Archived';
+
+  @override
+  String get happeningIn => 'Happening in ';
+
+  @override
+  String get eventParticipate => 'Join';
+
+  @override
+  String eventGoing(String count) {
+    return '$count going';
+  }
 }

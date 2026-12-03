@@ -253,6 +253,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                       FontVariation('wght', 600)
                                     ],
                                     letterSpacing: 1.4,
+                                    // Altura medida no alinhamento com o
+                                    // handoff (a do labelLarge do Material
+                                    // 2021); não segue a escala do tema.
+                                    height: 20 / 14,
                                   ),
                             ),
                             const SizedBox(height: 10),

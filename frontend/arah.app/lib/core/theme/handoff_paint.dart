@@ -3,6 +3,9 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../widgets/arah_card.dart';
+import 'arah_tokens.g.dart';
+
 /// Primitivas visuais que reproduzem o CSS do handoff
 /// (design-system/ui_kits/app/components.jsx, objeto `T`).
 ///
@@ -54,51 +57,20 @@ class CssLinearGradient extends LinearGradient {
   }
 }
 
-/// Tokens de superfície do handoff.
+/// Tokens de superfície do handoff, agora vindos de [ArahColors],
+/// [ArahGradients] e [ArahShadows] (gerados de design-system/tokens).
 abstract final class HandoffSurface {
-  static const Color line = Color(0x12FFFFFF); // rgba(255,255,255,0.07)
-  static const Color lineHi = Color(0x21FFFFFF); // rgba(255,255,255,0.13)
-  static const Color cardFlat = Color(0xFF191B17);
-  static const Color cardHi = Color(0xFF20231E);
-
-  /// `T.cardGrad`
-  static const Gradient cardGrad = CssLinearGradient(
-    angle: 160,
-    colors: [Color(0xFF1C201A), Color(0xFF161814)],
-  );
-
-  /// `T.cardHiGrad`
-  static const Gradient cardHiGrad = CssLinearGradient(
-    angle: 160,
-    colors: [Color(0xFF242821), Color(0xFF1C201A)],
-  );
-
-  /// `T.greenGrad` (botão primário)
-  static const Gradient greenGrad = CssLinearGradient(
-    angle: 150,
-    colors: [Color(0xFF93D29C), Color(0xFF6FB98C)],
-  );
-
-  /// `T.glassGrad`
-  static const Gradient glassGrad = CssLinearGradient(
-    angle: 160,
-    colors: [Color(0xEB20241E), Color(0xE0141712)],
-  );
-
-  /// Parte externa de `T.shadowSoft` (a interna é o [InsetTopHighlight]).
-  static final List<BoxShadow> shadowSoft = [
-    cssShadow(0, 8, 22, const Color(0x4D000000)),
-  ];
-
-  /// Parte externa de `T.shadowCard`.
-  static final List<BoxShadow> shadowCard = [
-    cssShadow(0, 14, 34, const Color(0x66000000)),
-  ];
-
-  /// `T.greenGlow`
-  static final List<BoxShadow> greenGlow = [
-    cssShadow(0, 8, 24, const Color(0x4D81C784)),
-  ];
+  static const Color line = ArahColors.line;
+  static const Color lineHi = ArahColors.lineHi;
+  static const Color cardFlat = ArahColors.card;
+  static const Color cardHi = ArahColors.cardHi;
+  static const Gradient cardGrad = ArahGradients.card;
+  static const Gradient cardHiGrad = ArahGradients.cardHi;
+  static const Gradient greenGrad = ArahGradients.green;
+  static const Gradient glassGrad = ArahGradients.glass;
+  static final List<BoxShadow> shadowSoft = ArahShadows.soft;
+  static final List<BoxShadow> shadowCard = ArahShadows.card;
+  static final List<BoxShadow> greenGlow = ArahShadows.greenGlow;
 }
 
 /// `box-shadow: 0 1px 0 rgba(255,255,255,0.05) inset`: a linha clara de 1px no
@@ -146,7 +118,8 @@ class _InsetPainter extends BoxPainter {
   }
 }
 
-/// `Card` do handoff: gradiente, borda de 1px, raio 20 e `shadowSoft`.
+/// Nome antigo do [ArahCard] usado pelas telas do primeiro alinhamento
+/// (feed, onboarding). Mesmo desenho; código novo usa [ArahCard].
 class HandoffCard extends StatelessWidget {
   const HandoffCard({
     super.key,
@@ -170,44 +143,16 @@ class HandoffCard extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final shape = BorderRadius.circular(radius);
-    // CSS border-box: o conteúdo começa depois da borda + padding. O Chrome
-    // usa a borda arredondada para baixo no layout (1.5px ocupa 1px), embora
-    // pinte 1.5px; medido no handoff (cards de território do onboarding).
-    Widget content = Padding(
-      padding: padding.add(EdgeInsets.all(borderWidth.floorToDouble())),
-      child: child,
-    );
-    if (onTap != null) {
-      content = Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: shape,
-          splashFactory: NoSplash.splashFactory,
-          highlightColor: Colors.transparent,
-          child: content,
-        ),
+  Widget build(BuildContext context) => ArahCard(
+        padding: padding,
+        tone: hi ? ArahCardTone.hi : ArahCardTone.base,
+        glow: glow,
+        radius: radius,
+        borderColor: borderColor,
+        borderWidth: borderWidth,
+        onTap: onTap,
+        child: child,
       );
-    }
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: hi ? HandoffSurface.cardHiGrad : HandoffSurface.cardGrad,
-        borderRadius: shape,
-        border: Border.all(color: borderColor, width: borderWidth),
-        boxShadow: glow ? HandoffSurface.shadowCard : HandoffSurface.shadowSoft,
-      ),
-      position: DecorationPosition.background,
-      child: DecoratedBox(
-        decoration: InsetTopHighlight(
-          borderRadius: radius,
-          borderWidth: borderWidth,
-        ),
-        child: content,
-      ),
-    );
-  }
 }
 
 /// `line-height: normal` como o Chrome calcula: ascent e descent da fonte
@@ -410,4 +355,14 @@ class CssLineHeightText extends StatelessWidget {
       },
     );
   }
+}
+
+/// Troca o peso de um estilo de fonte variável (Sora, Geist) junto com o eixo
+/// `wght`. Um `copyWith(fontWeight: ...)` sozinho manteria o eixo do estilo
+/// original e o texto não mudaria de peso.
+extension ArahTextWeight on TextStyle {
+  TextStyle withWeight(FontWeight weight) => copyWith(
+        fontWeight: weight,
+        fontVariations: [FontVariation('wght', weight.value.toDouble())],
+      );
 }

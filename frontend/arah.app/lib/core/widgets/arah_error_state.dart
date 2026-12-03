@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../config/constants.dart';
-import '../theme/app_design_tokens.dart';
-import 'arah_button.dart';
+import 'arah_empty_state.dart';
+import 'arah_tone.dart';
 
-/// Estado de erro padronizado (APP-DS-12): mensagem + CTA "Tentar de novo".
+/// Estado de erro padronizado: o mesmo desenho do vazio, em tom de alerta, com
+/// "Tentar de novo".
 class ArahErrorState extends StatelessWidget {
   const ArahErrorState({
     super.key,
@@ -18,36 +18,11 @@ class ArahErrorState extends StatelessWidget {
   final String? retryLabel;
 
   @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppConstants.spacingXl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.error_outline,
-              size: AppConstants.avatarSizeLg,
-              color: colors.error.withValues(alpha: 0.85),
-            ),
-            const SizedBox(height: AppConstants.spacingMd),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
-            if (onRetry != null) ...[
-              const SizedBox(height: AppConstants.spacingLg),
-              ArahButton(
-                label: retryLabel ?? 'Tentar de novo',
-                onPressed: onRetry,
-                variant: ArahButtonVariant.secondary,
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => ArahEmptyState(
+        symbol: 'warning',
+        tone: ArahTone.alert,
+        title: message,
+        actionLabel: onRetry == null ? null : (retryLabel ?? 'Tentar de novo'),
+        onAction: onRetry,
+      );
 }

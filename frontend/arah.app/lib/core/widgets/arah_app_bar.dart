@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../theme/app_design_tokens.dart';
-import '../theme/handoff_paint.dart';
-import 'arah_material_symbol.dart';
+import 'arah_icon_button.dart';
 
 /// Cabeçalho das telas fora das abas, como o `Header kind="back"` do handoff
 /// (design-system/ui_kits/app/app.jsx): botão de voltar 40×40 com borda fina,
@@ -47,12 +46,7 @@ class ArahAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final titleStyle = hDisplay(
-      21,
-      color: colors.onSurface,
-      letterSpacing: -0.4,
-      height: 1.2,
-    );
+    final titleStyle = context.type.displayLg.copyWith(color: colors.onSurface);
 
     return SafeArea(
       bottom: false,
@@ -66,7 +60,7 @@ class ArahAppBar extends StatelessWidget implements PreferredSizeWidget {
               child: Row(
                 children: [
                   if (showBack) ...[
-                    ArahHeaderIconButton(
+                    ArahIconButton(
                       symbol: 'arrow_back',
                       tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                       onPressed: onBack ?? () => _defaultBack(context),
@@ -94,52 +88,5 @@ class ArahAppBar extends StatelessWidget implements PreferredSizeWidget {
         ],
       ),
     );
-  }
-}
-
-/// Botão quadrado 40×40 dos cabeçalhos do handoff (`topIconBtn`).
-class ArahHeaderIconButton extends StatelessWidget {
-  const ArahHeaderIconButton({
-    super.key,
-    required this.symbol,
-    required this.onPressed,
-    this.tooltip,
-    this.color,
-  });
-
-  final String symbol;
-  final VoidCallback? onPressed;
-  final String? tooltip;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final button = Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        onTap: onPressed,
-        borderRadius: BorderRadius.circular(12),
-        child: Ink(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isDark ? HandoffSurface.line : colors.outline,
-            ),
-          ),
-          child: Center(
-            child: ArahMaterialSymbol(
-              symbol,
-              size: 22,
-              color: color ?? colors.onSurface,
-            ),
-          ),
-        ),
-      ),
-    );
-    return tooltip == null ? button : Tooltip(message: tooltip!, child: button);
   }
 }

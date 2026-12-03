@@ -166,21 +166,28 @@ async function captureImplementation(page, context, baseURL, outputPath) {
   await tapOnboardingContinue(page);
   await page.waitForURL('**/home', { timeout: 60000 });
   await stabilizePage(page);
-  await page.waitForFunction(() => {
-    const flutterView =
-      document.querySelector('flutter-view') ||
-      document.querySelector('flt-glass-pane') ||
-      document.querySelector('flt-scene-host');
-    const fontsReady =
-      document.fonts?.check('19px Sora') &&
-      document.fonts?.check('14px Geist');
-    return (
-      !!flutterView &&
-      !!fontsReady &&
-      document.body.innerText.includes('Você é visitante de Camburi') &&
-      document.body.innerText.includes('Roda de conversa: água e saneamento')
-    );
-  });
+  try {
+    await page.waitForFunction(() => {
+      const flutterView =
+        document.querySelector('flutter-view') ||
+        document.querySelector('flt-glass-pane') ||
+        document.querySelector('flt-scene-host');
+      const fontsReady =
+        document.fonts?.check('19px Sora') &&
+        document.fonts?.check('14px Geist');
+      return (
+        !!flutterView &&
+        !!fontsReady &&
+        document.body.innerText.includes('Você é visitante de Camburi') &&
+        document.body.innerText.includes('Roda de conversa: água e saneamento')
+      );
+    }, undefined, { timeout: 20000 });
+  } catch (error) {
+    // Ajuda a depurar no CI: o que a semântica do Flutter expôs até aqui.
+    const text = await page.evaluate(() => document.body.innerText);
+    console.log(`FEED_INNER_TEXT ${JSON.stringify(text.slice(0, 1500))}`);
+    throw error;
+  }
   // Os cards entram com um tween (opacidade + 8px): só captura quando parar.
   await waitForStableFrame(page);
   await page.screenshot({

@@ -6,9 +6,10 @@ import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/territory_provider.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/arah_list_skeleton.dart';
+import '../../../../core/widgets/arah_app_bar.dart';
+import '../../../../core/widgets/arah_empty_state.dart';
 import '../../../../core/widgets/arah_scaffold.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../territories/presentation/widgets/territory_indicator_bar.dart';
 import '../../data/models/asset_item.dart';
 import '../providers/assets_provider.dart';
 
@@ -24,20 +25,19 @@ class AssetsScreen extends ConsumerWidget {
 
     if (territoryId == null || territoryId.isEmpty) {
       return ArahScaffold(
-        appBar: AppBar(title: Text(l10n.assetsTitle)),
+        appBar: ArahAppBar(title: Text(l10n.assetsTitle)),
         body: Center(child: Text(l10n.chooseTerritoryFirst)),
       );
     }
 
     return ArahScaffold(
-      appBar: AppBar(title: Text(l10n.assetsTitle)),
+      appBar: ArahAppBar(title: Text(l10n.assetsTitle)),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showCreateDialog(context, ref),
         child: const Icon(Icons.add),
       ),
       body: Column(
         children: [
-          const TerritoryIndicatorBar(),
           Expanded(
             child: RefreshIndicator(
               onRefresh: () => notifier.refresh(),
@@ -217,15 +217,11 @@ class AssetsScreen extends ConsumerWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppConstants.spacingLg,
-              vertical: AppConstants.spacing3xl,
-            ),
-            child: Center(
-              child: Text(
-                l10n.noAssetsOrWaterBodies,
-                textAlign: TextAlign.center,
-              ),
+            padding: const EdgeInsets.only(top: AppConstants.spacing3xl),
+            child: ArahEmptyState(
+              icon: Icons.water_drop_outlined,
+              title: l10n.assetsEmptyTitle,
+              description: l10n.noAssetsOrWaterBodies,
             ),
           ),
         ],

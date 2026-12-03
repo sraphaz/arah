@@ -1908,4 +1908,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get oneVoteLabel => '1 vote';
+
+  @override
+  String get openStoreTitle => 'Open your store';
+
+  @override
+  String get openStoreLead => 'Sell products and services straight to your community, with PIX payments.';
+
+  @override
+  String get storeBenefitListTitle => 'List products and services';
+
+  @override
+  String get storeBenefitListBody => 'Food, crafts, tours, classes.';
+
+  @override
+  String get storeBenefitPixTitle => 'Get paid via PIX';
+
+  @override
+  String get storeBenefitPixBody => 'Payment happens right in the app.';
+
+  @override
+  String get storeBenefitLocalTitle => 'Local trust';
+
+  @override
+  String get storeBenefitLocalBody => 'Buyers and sellers from the same territory.';
+
+  @override
+  String get openMyStore => 'Open my store';
+
+  @override
+  String storeActiveIn(String territory) {
+    return 'Store open in ${territory}';
+  }
+
+  @override
+  String get storeDetailsTitle => 'Store details';
 }

@@ -1916,4 +1916,39 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get oneVoteLabel => '1 voto';
+
+  @override
+  String get openStoreTitle => 'Abra sua loja';
+
+  @override
+  String get openStoreLead => 'Venda produtos e serviços direto para a sua comunidade, com pagamento via PIX.';
+
+  @override
+  String get storeBenefitListTitle => 'Anuncie produtos e serviços';
+
+  @override
+  String get storeBenefitListBody => 'Comida, artesanato, passeios, aulas.';
+
+  @override
+  String get storeBenefitPixTitle => 'Receba via PIX';
+
+  @override
+  String get storeBenefitPixBody => 'O pagamento acontece no próprio app.';
+
+  @override
+  String get storeBenefitLocalTitle => 'Confiança local';
+
+  @override
+  String get storeBenefitLocalBody => 'Compradores e vendedores do mesmo território.';
+
+  @override
+  String get openMyStore => 'Abrir minha loja';
+
+  @override
+  String storeActiveIn(String territory) {
+    return 'Loja ativa em ${territory}';
+  }
+
+  @override
+  String get storeDetailsTitle => 'Dados da loja';
 }

@@ -32,17 +32,26 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
-      - run: flutter build web
+      - run: python3 tool/gen_design_tokens.py --check
+      - run: flutter build web --dart-define=DS_GALLERY=true
       - working-directory: frontend/arah.app/e2e
         run: npm ci
       - working-directory: frontend/arah.app/e2e
         run: npx playwright install --with-deps chromium
+      - name: Pixel parity (login, onboarding, feed)
+        id: parity
+        continue-on-error: true
+        working-directory: frontend/arah.app/e2e
+        run: npm run test:pixel-parity
       - name: Capture screens
         working-directory: frontend/arah.app/e2e
         env:
           UX_AUDIT: '1'
           HANDOFF_METRICS_LOG: '1'
-        run: npx playwright test tests/ux-audit.spec.js --retries=0 --workers=1
+        run: npx playwright test tests/ux-audit.spec.js --retries=0 --workers=1 -g "app:"
+      - name: Pixel parity result
+        if: steps.parity.outcome == 'failure'
+        run: exit 1
       - uses: actions/upload-artifact@v4
         if: always()
         with:

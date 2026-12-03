@@ -194,6 +194,21 @@ test('app: todas as telas', async ({ page, context, baseURL }) => {
     }
   }
 
+  // Galeria do design system (build com DS_GALLERY=true), rolando a página.
+  try {
+    await page.evaluate(() => { window.location.hash = '#/design-system'; });
+    await page.waitForTimeout(800);
+    await settle(page);
+    for (let i = 1; i <= 6; i += 1) {
+      await shoot(page, `app_gallery_${i}`);
+      await page.mouse.move(195, 500);
+      await page.mouse.wheel(0, 640);
+      await page.waitForTimeout(500);
+    }
+  } catch (error) {
+    console.log(`UX_AUDIT_MISS gallery: ${error.message.split('\n')[0]}`);
+  }
+
   // Seletor de território e detalhe de post a partir do feed.
   try {
     await page.evaluate(() => { window.location.hash = '#/home'; });

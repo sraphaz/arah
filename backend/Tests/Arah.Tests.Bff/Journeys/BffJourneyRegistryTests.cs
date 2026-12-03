@@ -25,10 +25,10 @@ public sealed class BffJourneyRegistryTests
     public void CacheableGetEndpoints_HasEntryForJourneysWithCacheableGets()
     {
         var cacheable = BffJourneyRegistry.CacheableGetEndpoints;
-        Assert.Equal(BffJourneyRegistry.AllEndpoints.Count - 1, cacheable.Count);
+        Assert.Equal(BffJourneyRegistry.AllEndpoints.Count - BffJourneyRegistry.NonCacheableJourneys.Count, cacheable.Count);
         foreach (var journey in BffJourneyRegistry.AllPathPrefixes)
         {
-            if (journey == BffJourneyRegistry.Auth)
+            if (BffJourneyRegistry.NonCacheableJourneys.Contains(journey))
                 Assert.False(cacheable.ContainsKey(journey));
             else
                 Assert.True(cacheable.ContainsKey(journey));
@@ -67,6 +67,10 @@ public sealed class BffJourneyRegistryTests
     [InlineData("chat", "api/v1/chat")]
     [InlineData("alerts", "api/v1/alerts")]
     [InlineData("admin", "api/v1/admin")]
+    [InlineData("terms", "api/v1/terms")]
+    [InlineData("privacy", "api/v1/privacy")]
+    [InlineData("reports", "api/v1/reports")]
+    [InlineData("blocks", "api/v1/blocks")]
     [InlineData("unknown", "api/v2/journeys/unknown")]
     public void GetApiPathBase_ReturnsExpectedApiPath(string journeyName, string expectedBase)
     {

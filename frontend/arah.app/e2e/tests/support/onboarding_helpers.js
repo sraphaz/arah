@@ -732,6 +732,49 @@ async function mockShellFeedBff(page) {
       return;
     }
 
+    // Termos e privacidade: nada pendente (não bloqueia o app) e um documento
+    // vigente para a leitura em Configurações.
+    if (path.endsWith('/terms/pending') || path.endsWith('/privacy/pending')) {
+      await route.fulfill(jsonResponse([]));
+      return;
+    }
+
+    if (path.endsWith('/terms/active') || path.endsWith('/privacy/active')) {
+      const terms = path.endsWith('/terms/active');
+      await route.fulfill(
+        jsonResponse([
+          {
+            id: terms ? 'terms-1' : 'privacy-1',
+            version: '1.0',
+            title: terms ? 'Termos de uso do Arah' : 'Política de privacidade do Arah',
+            content: terms
+              ? 'O Arah é uma rede do território. Ao usar, você concorda em tratar a vizinhança com respeito e em publicar só o que pode ser visto por ela.'
+              : 'Guardamos só o necessário para o Arah funcionar. Você pode exportar seus dados ou excluir sua conta em Configurações.',
+            effectiveDate: '2026-11-01T00:00:00Z',
+            isActive: true,
+          },
+        ]),
+      );
+      return;
+    }
+
+    if (path.endsWith('/me/export')) {
+      await route.fulfill(
+        jsonResponse({
+          user: { id: 'user-1', displayName: 'Pessoa Teste' },
+          memberships: [{ territoryId: 'territory-camburi' }],
+          posts: [],
+          exportedAtUtc: '2026-12-03T12:00:00Z',
+        }),
+      );
+      return;
+    }
+
+    if (/\/reports\/(posts|users)\/[^/]+$/.test(path)) {
+      await route.fulfill(jsonResponse({ id: 'report-1', isDuplicate: false }));
+      return;
+    }
+
     await route.fulfill(jsonResponse({}));
   });
 }

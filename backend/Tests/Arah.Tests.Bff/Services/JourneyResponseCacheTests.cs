@@ -64,6 +64,29 @@ public sealed class JourneyResponseCacheTests
         Assert.False(cache.ShouldCache("GET", pathAndQuery, 200));
     }
 
+    [Theory]
+    [InlineData("terms/required")]
+    [InlineData("terms/pending")]
+    [InlineData("privacy/required")]
+    [InlineData("privacy/pending")]
+    [InlineData("privacy/acceptances")]
+    [InlineData("me/export")]
+    [InlineData("me/export?format=json")]
+    public void ShouldCache_WhenPathIsPerUserConsentOrExport_ReturnsFalse(string pathAndQuery)
+    {
+        var cache = CreateCache(new BffOptions { EnableCache = true });
+        Assert.False(cache.ShouldCache("GET", pathAndQuery, 200));
+    }
+
+    [Theory]
+    [InlineData("terms/active")]
+    [InlineData("privacy/active")]
+    public void ShouldCache_WhenPathIsPublicPolicy_ReturnsTrue(string pathAndQuery)
+    {
+        var cache = CreateCache(new BffOptions { EnableCache = true });
+        Assert.True(cache.ShouldCache("GET", pathAndQuery, 200));
+    }
+
     [Fact]
     public void GetTtlSeconds_WhenNoPathConfig_ReturnsDefault()
     {

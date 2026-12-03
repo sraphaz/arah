@@ -73,6 +73,51 @@ public sealed class TermsOfServiceController : ControllerBase
     }
 
     /// <summary>
+    /// Termos que o usuário ainda precisa aceitar: as exigidas pelos papéis dele e a versão
+    /// vigente que vale para todos, menos as que ele já aceitou. É o que o app pede antes de entrar.
+    /// </summary>
+    [HttpGet("pending")]
+    [EnableRateLimiting("read")]
+    [ProducesResponseType(typeof(IEnumerable<TermsOfServiceResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public async Task<ActionResult<IEnumerable<TermsOfServiceResponse>>> GetPendingTerms(
+        CancellationToken cancellationToken)
+    {
+        var userContext = await _currentUserAccessor.GetAsync(Request, cancellationToken);
+        if (userContext.Status != TokenStatus.Valid || userContext.User is null)
+        {
+            return Unauthorized();
+        }
+
+        var userId = userContext.User.Id;
+        var now = DateTime.UtcNow;
+        var requirements = await _policyRequirementService.GetRequiredPoliciesForUserAsync(userId, cancellationToken);
+        var active = await _termsService.GetActiveTermsAsync(cancellationToken);
+        var universal = active
+            .Where(doc => PolicyApplicability.IsInEffect(doc.IsActive, doc.EffectiveDate, doc.ExpirationDate, now))
+            .Where(doc => PolicyApplicability.IsUniversal(doc.RequiredRoles, doc.RequiredCapabilities, doc.RequiredSystemPermissions))
+            .OrderByDescending(doc => doc.EffectiveDate)
+            .Take(1);
+
+        var pending = new List<TermsOfService>();
+        foreach (var doc in requirements.RequiredTerms.Concat(universal).DistinctBy(doc => doc.Id))
+        {
+            if (!PolicyApplicability.IsInEffect(doc.IsActive, doc.EffectiveDate, doc.ExpirationDate, now))
+            {
+                continue;
+            }
+
+            if (!await _acceptanceService.HasAcceptedTermsAsync(userId, doc.Id, cancellationToken))
+            {
+                pending.Add(doc);
+            }
+        }
+
+        return Ok(pending.Select(ToResponse));
+    }
+
+    /// <summary>
     /// Obtém termos obrigatórios para o usuário autenticado.
     /// </summary>
     [HttpGet("required")]

@@ -1,4 +1,4 @@
-﻿# Changelog - Arah
+# Changelog - Arah
 
 Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 
@@ -8,6 +8,29 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 ---
 
 ## [Unreleased]
+
+### Adicionado — Termos, LGPD, denúncia e bloqueio no app (2026-12-03)
+
+- API: `GET /api/v1/terms/pending` e `GET /api/v1/privacy/pending`.
+  - Listam o que o usuário ainda não aceitou: o exigido pelo papel dele mais a versão vigente que vale para todos.
+  - O `required` existente lista o exigido mesmo depois de aceito, então não serve para o aceite no app.
+- BFF: jornadas `terms`, `privacy`, `reports` e `blocks` (api/v1); `me/export` e `DELETE me` documentados na jornada `me`.
+  - `pending`, `required`, aceites e `me/export` nunca saem do cache: mudam logo após uma ação do usuário ou trazem dados pessoais completos.
+- Gate `register-bff-journey-check`: aceita os testes em `backend/Tests/Arah.Tests.Bff/`, onde eles vivem hoje.
+- App — termos e privacidade:
+  - aceite antes de entrar no app quando houver documento pendente; cada documento pode ser lido por inteiro;
+  - sem rede, o app segue e pergunta de novo na próxima abertura;
+  - "Termos de uso" e "Política de privacidade" para leitura em Configurações.
+- App — LGPD em Configurações:
+  - "Exportar meus dados" mostra o tamanho e as seções e copia o JSON;
+  - "Excluir conta" pede para digitar a palavra de confirmação e depois sai da conta.
+- App — segurança:
+  - "⋯" nos posts de outras pessoas (feed e detalhe) e nos comentários: denunciar post, denunciar a pessoa (motivo + detalhes) e bloquear;
+  - quem foi bloqueado some na hora do feed e dos comentários;
+  - "Contas bloqueadas" em Configurações, com desbloquear.
+- Testes:
+  - repositórios, aceite, exclusão de conta, denúncia, bloqueio e Configurações;
+  - mock e2e de termos, privacidade, exportação e denúncias.
 
 ### Alterado — Assinaturas no estilo do handoff; datas dos eventos no idioma (2026-12-03)
 

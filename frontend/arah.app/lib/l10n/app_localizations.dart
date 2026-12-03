@@ -3865,6 +3865,337 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Nenhum plano disponível no momento.'**
   String get noPlans;
+
+  /// No description provided for @settingsPrivacySafety.
+  ///
+  /// In pt, this message translates to:
+  /// **'Privacidade e segurança'**
+  String get settingsPrivacySafety;
+
+  /// No description provided for @settingsAbout.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sobre e termos'**
+  String get settingsAbout;
+
+  /// No description provided for @termsOfUse.
+  ///
+  /// In pt, this message translates to:
+  /// **'Termos de uso'**
+  String get termsOfUse;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Política de privacidade'**
+  String get privacyPolicy;
+
+  /// No description provided for @policyVersionLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Versão {version} · vigente desde {date}'**
+  String policyVersionLabel(String version, String date);
+
+  /// No description provided for @policyUnavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum documento vigente publicado por enquanto.'**
+  String get policyUnavailable;
+
+  /// No description provided for @policyLoadError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar o documento.'**
+  String get policyLoadError;
+
+
+  /// No description provided for @policyGateTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Antes de continuar'**
+  String get policyGateTitle;
+
+  /// No description provided for @policyGateIntro.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualizamos os documentos abaixo. Para seguir usando o Arah, leia e aceite.'**
+  String get policyGateIntro;
+
+  /// No description provided for @policyGateRead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ler'**
+  String get policyGateRead;
+
+  /// No description provided for @policyGateAccept.
+  ///
+  /// In pt, this message translates to:
+  /// **'Li e aceito'**
+  String get policyGateAccept;
+
+  /// No description provided for @policyGateAcceptError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível registrar o aceite. Tente de novo.'**
+  String get policyGateAcceptError;
+
+  /// No description provided for @exportMyData.
+  ///
+  /// In pt, this message translates to:
+  /// **'Exportar meus dados'**
+  String get exportMyData;
+
+  /// No description provided for @exportMyDataHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Uma cópia de tudo que o Arah guarda sobre você (LGPD).'**
+  String get exportMyDataHint;
+
+  /// No description provided for @exportReadyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seus dados estão prontos'**
+  String get exportReadyTitle;
+
+  /// No description provided for @exportReadyBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'{size} em JSON, com: {sections}.'**
+  String exportReadyBody(String size, String sections);
+
+  /// No description provided for @exportCopy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Copiar JSON'**
+  String get exportCopy;
+
+  /// No description provided for @exportCopied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dados copiados para a área de transferência.'**
+  String get exportCopied;
+
+  /// No description provided for @exportError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível exportar seus dados agora.'**
+  String get exportError;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Excluir conta'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Excluir sua conta?'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seus dados pessoais serão anonimizados e você sairá de todos os territórios. Isso não pode ser desfeito.'**
+  String get deleteAccountBody;
+
+  /// No description provided for @deleteAccountConfirmHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Digite EXCLUIR para confirmar'**
+  String get deleteAccountConfirmHint;
+
+  /// No description provided for @deleteAccountConfirmWord.
+  ///
+  /// In pt, this message translates to:
+  /// **'EXCLUIR'**
+  String get deleteAccountConfirmWord;
+
+  /// No description provided for @deleteAccountDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conta excluída. Até logo.'**
+  String get deleteAccountDone;
+
+  /// No description provided for @deleteAccountError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível excluir a conta agora.'**
+  String get deleteAccountError;
+
+  /// No description provided for @blockedAccounts.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contas bloqueadas'**
+  String get blockedAccounts;
+
+  /// No description provided for @blockedAccountsEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você não bloqueou ninguém.'**
+  String get blockedAccountsEmpty;
+
+  /// No description provided for @unblock.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desbloquear'**
+  String get unblock;
+
+  /// No description provided for @unblockedUser.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} foi desbloqueado.'**
+  String unblockedUser(String name);
+
+  /// No description provided for @reportPost.
+  ///
+  /// In pt, this message translates to:
+  /// **'Denunciar post'**
+  String get reportPost;
+
+  /// No description provided for @reportUser.
+  ///
+  /// In pt, this message translates to:
+  /// **'Denunciar {name}'**
+  String reportUser(String name);
+
+  /// No description provided for @blockUser.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bloquear {name}'**
+  String blockUser(String name);
+
+  /// No description provided for @blockUserTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bloquear {name}?'**
+  String blockUserTitle(String name);
+
+  /// No description provided for @blockUserBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você deixa de ver os posts e mensagens dessa pessoa, e ela não é avisada. Dá para desbloquear em Configurações.'**
+  String get blockUserBody;
+
+  /// No description provided for @block.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bloquear'**
+  String get block;
+
+  /// No description provided for @blockedUser.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} foi bloqueado.'**
+  String blockedUser(String name);
+
+  /// No description provided for @blockError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível bloquear agora.'**
+  String get blockError;
+
+  /// No description provided for @reportTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Por que você está denunciando?'**
+  String get reportTitle;
+
+  /// No description provided for @reportSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'A denúncia é anônima e vai para a curadoria do território.'**
+  String get reportSubtitle;
+
+  /// No description provided for @reportReasonSpam.
+  ///
+  /// In pt, this message translates to:
+  /// **'Spam ou golpe'**
+  String get reportReasonSpam;
+
+  /// No description provided for @reportReasonHarassment.
+  ///
+  /// In pt, this message translates to:
+  /// **'Assédio ou ofensa'**
+  String get reportReasonHarassment;
+
+  /// No description provided for @reportReasonHate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Discurso de ódio'**
+  String get reportReasonHate;
+
+  /// No description provided for @reportReasonMisinformation.
+  ///
+  /// In pt, this message translates to:
+  /// **'Informação falsa'**
+  String get reportReasonMisinformation;
+
+  /// No description provided for @reportReasonInappropriate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conteúdo impróprio'**
+  String get reportReasonInappropriate;
+
+  /// No description provided for @reportReasonOther.
+  ///
+  /// In pt, this message translates to:
+  /// **'Outro motivo'**
+  String get reportReasonOther;
+
+  /// No description provided for @reportDetailsHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conte mais (opcional)'**
+  String get reportDetailsHint;
+
+  /// No description provided for @reportSubmit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar denúncia'**
+  String get reportSubmit;
+
+  /// No description provided for @reportSent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Denúncia enviada. Obrigado por cuidar do território.'**
+  String get reportSent;
+
+  /// No description provided for @reportAlreadySent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já tinha denunciado isso; seguimos acompanhando.'**
+  String get reportAlreadySent;
+
+  /// No description provided for @reportError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível enviar a denúncia.'**
+  String get reportError;
+
+  /// No description provided for @someone.
+  ///
+  /// In pt, this message translates to:
+  /// **'esta pessoa'**
+  String get someone;
+
+  /// No description provided for @moreActions.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mais ações'**
+  String get moreActions;
+
+  /// No description provided for @unblockError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível desbloquear agora.'**
+  String get unblockError;
+
+  /// No description provided for @exportCopyError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível copiar. Tente de novo.'**
+  String get exportCopyError;
 }
 
 class _AppLocalizationsDelegate

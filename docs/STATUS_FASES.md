@@ -3,7 +3,7 @@
 **Última Atualização**: 2026-12-03  
 **Canvas executivo**: [ops/EXECUTIVE_CANVAS.md](./ops/EXECUTIVE_CANVAS.md)  
 **Fase 16**: ✅ Completa (Finalização Completa Fases 1-15)  
-**Fase 52**: ✅ Completa (CI/CD + pipelines)  
+**Fase 52**: ✅ Completa (CI/CD + pipelines; build Android do CD com Java 17 fixo desde 2026-12-03)  
 **Prioridade atual**: 🔴 **FASE54** (config manual humana) + **FASE55** (v0 merchants/wallets/consumption) + **FASE62.0** (packs fiscais API) + **TI-0** (docs/contratos)  
 **Trilha nova**: 🟢 **Inteligência Territorial TI-0…TI-7** — TI-0 docs/contratos neste ciclo; MVP TI-1…TI-3 paralelo a 17–19  
 **Design app**: ✅ Ondas A–I (APP-DS-01..17) — shell, jornadas, checkout PIX, CRUD/foto produtos, saldo vendedor, QR PIX, Em breve  

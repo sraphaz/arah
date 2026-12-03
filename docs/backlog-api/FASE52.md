@@ -49,6 +49,7 @@ Estabelecer a cadeia de entrega do código ao ambiente executável: pipelines CI
 - [x] Secrets não aparecem em logs nem no repositório — ver [CI_CD_PIPELINE.md](../ops/CI_CD_PIPELINE.md)
 - [x] Health check `/health` respondendo em staging (API + BFF)
 - [x] Observabilidade baseline — `/metrics` (Prometheus) + OpenTelemetry no API; smoke CD em `cd.yml` — ver [OBSERVABILITY_BASELINE.md](../ops/OBSERVABILITY_BASELINE.md)
+- [x] Build Android do CD com Java 17 fixo (`actions/setup-java`): o `ubuntu-latest` passou a trazer JDK 25, que o Gradle 8.3 do template do Flutter 3.27 não suporta (2026-12-03)
 
 ---
 

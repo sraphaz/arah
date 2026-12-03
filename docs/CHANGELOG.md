@@ -15,6 +15,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Botão de localizar em vidro, filtros em `ArahChip`, legenda do território com contagem de pontos e detalhe do pin com ícone colorido
 - Design system: `ArahMapStyle.darken`, `ArahMapVignette`, `ArahMapUserDot`, `ArahMapPinMarker`, `ArahMapGlass` e `ArahMapControl`, usados também pelo `ArahMapCanvas`
 - `check_material_symbols.py` também lê os `return 'nome'` de funções `...Symbol(...)` (como `mapPinSymbol`)
+- e2e: o mock do BFF responde pins do mapa e o detalhe do território, e a sessão de teste usa um token com `sub` (o chat reconhece as próprias mensagens)
 
 ### Adicionado — Conversa no detalhe do post, chat, Salvos e Configurações (UX onda 3) (2026-12-03)
 

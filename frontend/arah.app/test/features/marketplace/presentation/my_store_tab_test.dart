@@ -34,7 +34,8 @@ void main() {
     expect(find.text('Abra sua loja'), findsOneWidget);
     expect(find.text('Receba via PIX'), findsOneWidget);
     // O botão fica abaixo da dobra: a lista é preguiçosa.
-    await tester.scrollUntilVisible(find.text('Abrir minha loja'), 200);
+    await tester.scrollUntilVisible(find.text('Abrir minha loja'), 200,
+        scrollable: find.byType(Scrollable).first);
     expect(find.text('Abrir minha loja'), findsOneWidget);
   });
 
@@ -74,7 +75,8 @@ void main() {
     expect(find.text('Loja ativa em Camburi'), findsOneWidget);
     expect(find.text('Pronto para saque'), findsOneWidget);
     expect(find.text('PAGAMENTOS'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Robalo fresco'), 200);
+    await tester.scrollUntilVisible(find.text('Robalo fresco'), 200,
+        scrollable: find.byType(Scrollable).first);
     expect(find.text('Robalo fresco'), findsOneWidget);
   });
 

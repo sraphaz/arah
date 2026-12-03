@@ -21,7 +21,7 @@
 **Residência (app)**: ✅ verificação pela localização ou por comprovante privado (curadoria)  
 **Moeda (UX)**: ✅ valores em reais no formato do idioma (R$ 18,00)  
 **Gestão (UX)**: 🔄 curadoria no visual do `ManageScreen` (cabeçalho, números, fila, votação)  
-**Minha loja (UX)**: 🔄 convite para abrir e painel da loja no visual do `StoreScreen`  
+**Minha loja (UX)**: 🔄 convite para abrir e painel da loja no visual do `StoreScreen`; vendas e perguntas recebidas  
 **Governança (UX)**: 🔄 votações no visual do `ElectionsScreen` do handoff, com resultado nas opções  
 **Mapa (UX)**: 🔄 mapa interativo escuro no estilo do `MapCanvas` do handoff  
 **Conversa e conta (UX onda 3)**: 🔄 detalhe do post com comentários na tela, chat em balões, Salvos (no aparelho) e Configurações  

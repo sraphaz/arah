@@ -2391,4 +2391,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ratingError => 'Could not send the review.';
+
+  @override
+  String get storeSalesTitle => 'Sales';
+
+  @override
+  String get storeSalesEmpty => 'No sales yet. When someone pays, it shows up here.';
+
+  @override
+  String get storeSalesError => 'Could not load sales.';
+
+  @override
+  String get saleStatusPending => 'Waiting for release';
+
+  @override
+  String get saleStatusReady => 'Ready for payout';
+
+  @override
+  String get saleStatusProcessing => 'Payout in progress';
+
+  @override
+  String get saleStatusPaid => 'Paid out';
+
+  @override
+  String get saleStatusFailed => 'Failed';
+
+  @override
+  String get saleStatusCanceled => 'Canceled';
+
+  @override
+  String get receivedInquiriesTitle => 'Questions received';
+
+  @override
+  String get receivedInquiriesEmpty => 'No questions yet.';
+
+  @override
+  String get receivedInquiriesError => 'Could not load the questions.';
+
+  @override
+  String get inquiryNoMessage => 'Wants to know more about this product.';
 }

@@ -631,5 +631,9 @@
   "postActionShare": "Share",
   "comingSoonFallbackService": "This service",
   "assetsEmptyTitle": "No resources yet",
-  "connectionsEmptyTitle": "No connections yet"
+  "connectionsEmptyTitle": "No connections yet",
+  "chatKindChannel": "Territory channel",
+  "chatKindGroup": "Group",
+  "chatKindDirect": "Direct message",
+  "chatStatusArchived": "Archived"
 }

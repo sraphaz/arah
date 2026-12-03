@@ -486,7 +486,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get deletePostConfirm => 'Esta ação não pode ser desfeita.';
 
   @override
-  String get marketplace => 'Marketplace';
+  String get marketplace => 'Mercado';
 
   @override
   String get chat => 'Chat';
@@ -1718,4 +1718,16 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get connectionsEmptyTitle => 'Nenhuma conexão ainda';
+
+  @override
+  String get chatKindChannel => 'Canal do território';
+
+  @override
+  String get chatKindGroup => 'Grupo';
+
+  @override
+  String get chatKindDirect => 'Conversa direta';
+
+  @override
+  String get chatStatusArchived => 'Arquivada';
 }

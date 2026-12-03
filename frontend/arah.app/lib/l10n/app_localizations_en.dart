@@ -1710,4 +1710,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get connectionsEmptyTitle => 'No connections yet';
+
+  @override
+  String get chatKindChannel => 'Territory channel';
+
+  @override
+  String get chatKindGroup => 'Group';
+
+  @override
+  String get chatKindDirect => 'Direct message';
+
+  @override
+  String get chatStatusArchived => 'Archived';
 }

@@ -168,7 +168,7 @@
   "delete": "Excluir",
   "deletePost": "Excluir post",
   "deletePostConfirm": "Esta ação não pode ser desfeita.",
-  "marketplace": "Marketplace",
+  "marketplace": "Mercado",
   "chat": "Chat",
   "alertsTitle": "Alertas",
   "moderation": "Moderação",
@@ -631,5 +631,9 @@
   "postActionShare": "Compartilhar",
   "comingSoonFallbackService": "Este serviço",
   "assetsEmptyTitle": "Nenhum recurso cadastrado",
-  "connectionsEmptyTitle": "Nenhuma conexão ainda"
+  "connectionsEmptyTitle": "Nenhuma conexão ainda",
+  "chatKindChannel": "Canal do território",
+  "chatKindGroup": "Grupo",
+  "chatKindDirect": "Conversa direta",
+  "chatStatusArchived": "Arquivada"
 }

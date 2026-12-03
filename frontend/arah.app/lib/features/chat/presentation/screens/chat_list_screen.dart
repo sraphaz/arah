@@ -183,10 +183,22 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> with SingleTick
             state.tab == ChatListTab.channels ? Icons.chat_bubble_outline : Icons.group_outlined,
           ),
           title: Text(conversation.name),
-          subtitle: Text(l10n.conversationMeta(conversation.kind, conversation.status)),
+          subtitle: Text(_conversationMeta(l10n, conversation.kind, conversation.status)),
           onTap: () => context.push('/chat/${conversation.id}?title=${Uri.encodeComponent(conversation.name)}'),
         );
       },
     );
   }
+}
+
+/// Tipo e situação da conversa em texto de gente, não o enum da API.
+String _conversationMeta(AppLocalizations l10n, String kind, String status) {
+  final kindLabel = switch (kind.toUpperCase()) {
+    'GROUP' => l10n.chatKindGroup,
+    'DIRECT' || 'DM' => l10n.chatKindDirect,
+    _ => l10n.chatKindChannel,
+  };
+  return status.toUpperCase() == 'ARCHIVED'
+      ? '$kindLabel · ${l10n.chatStatusArchived}'
+      : kindLabel;
 }

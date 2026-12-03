@@ -14,7 +14,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - `ArahScaffold`: a cor de superfície vira uma camada própria (em `BoxDecoration` a `color` era ignorada com `gradient`, e as telas fora das abas ficavam com fundo branco); no tema escuro usa o fundo do `Device` do handoff, o mesmo da MainShell
 - `ArahAppBar` (novo, `lib/core/widgets/arah_app_bar.dart`): cabeçalho do `Header kind="back"` do handoff, com botão de voltar 40×40, título Sora 21/600 e ações; sem pilha de navegação volta para `/home`. Substitui o `AppBar` do Material em 16 telas
 - A barra "Em: território" sai das telas secundárias e de Publicar; o território continua na top bar do Feed, como no handoff
-- Textos: "Assets" vira "Recursos do território", "Membership" vira "Sua participação", o papel aparece como Visitante/Morador/Curador em vez do enum; "Em breve" aberto sem nome usa "Este serviço"
+- Textos: "Assets" vira "Recursos do território", "Membership" vira "Sua participação", "Marketplace" vira "Mercado", o chat mostra "Canal do território" em vez de `CHANNEL · ACTIVE`, o papel aparece como Visitante/Morador/Curador em vez do enum; "Em breve" aberto sem nome usa "Este serviço"
 - Estados vazios com ícone e título em Recursos e Conexões
 - Teste de widget `test/core/widgets/arah_scaffold_and_app_bar_test.dart`
 

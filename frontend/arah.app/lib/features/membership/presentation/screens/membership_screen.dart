@@ -8,9 +8,10 @@ import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/territory_provider.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/arah_list_skeleton.dart';
+import '../../../../core/widgets/arah_role_badge.dart';
+import '../../../../core/widgets/arah_app_bar.dart';
 import '../../../../core/widgets/arah_scaffold.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../territories/presentation/widgets/territory_indicator_bar.dart';
 import '../providers/membership_provider.dart';
 
 class MembershipScreen extends ConsumerWidget {
@@ -25,17 +26,16 @@ class MembershipScreen extends ConsumerWidget {
 
     if (territoryId == null || territoryId.isEmpty) {
       return ArahScaffold(
-        appBar: AppBar(title: Text(l10n.membership)),
+        appBar: ArahAppBar(title: Text(l10n.membership)),
         body: Center(child: Text(l10n.chooseTerritoryFirst)),
       );
     }
 
     return ArahScaffold(
-      appBar: AppBar(title: Text(l10n.membership)),
+      appBar: ArahAppBar(title: Text(l10n.membership)),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const TerritoryIndicatorBar(),
           Expanded(
             child: RefreshIndicator(
               onRefresh: () => notifier.refresh(),
@@ -98,7 +98,10 @@ class MembershipScreen extends ConsumerWidget {
               children: [
                 Text(l10n.yourRole, style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: AppConstants.spacingSm),
-                Text(role, style: Theme.of(context).textTheme.headlineSmall),
+                Text(
+                  ArahRoleBadge.labelFor(context, ArahRoleBadge.kindFrom(role)),
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
                 if (membership?.residencyVerification != null) ...[
                   const SizedBox(height: AppConstants.spacingSm),
                   Text(l10n.verificationLabel(membership!.residencyVerification!)),

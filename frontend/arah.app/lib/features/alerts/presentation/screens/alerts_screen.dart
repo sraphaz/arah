@@ -7,9 +7,9 @@ import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/territory_provider.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/arah_list_skeleton.dart';
+import '../../../../core/widgets/arah_app_bar.dart';
 import '../../../../core/widgets/arah_scaffold.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../territories/presentation/widgets/territory_indicator_bar.dart';
 import '../providers/alerts_provider.dart';
 
 /// Alertas de saúde/comunidade do território (requer morador ou curador na API).
@@ -30,13 +30,13 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
 
     if (territoryId == null || territoryId.isEmpty) {
       return ArahScaffold(
-        appBar: AppBar(title: Text(l10n.alertsTitle)),
+        appBar: ArahAppBar(title: Text(l10n.alertsTitle)),
         body: Center(child: Text(l10n.chooseTerritoryForAlerts)),
       );
     }
 
     return ArahScaffold(
-      appBar: AppBar(title: Text(l10n.alertsTitle)),
+      appBar: ArahAppBar(title: Text(l10n.alertsTitle)),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showCreateDialog(context),
         child: const Icon(Icons.add),
@@ -44,7 +44,6 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const TerritoryIndicatorBar(),
           Expanded(
             child: RefreshIndicator(
               onRefresh: () => notifier.refresh(),

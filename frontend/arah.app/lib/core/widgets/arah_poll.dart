@@ -51,6 +51,9 @@ class ArahPollOption extends StatelessWidget {
       inMutuallyExclusiveGroup: onTap != null,
       label: label,
       value: percent,
+      // A ação do InkWell fica de fora com excludeSemantics: repassa aqui
+      // para TalkBack/VoiceOver conseguirem escolher a opção.
+      onTap: onTap,
       excludeSemantics: true,
       child: Material(
         type: MaterialType.transparency,

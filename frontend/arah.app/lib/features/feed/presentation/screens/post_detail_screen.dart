@@ -203,16 +203,18 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
           ))
           ..add(const SizedBox(height: 16));
       }
-      if (comments.hasMore) {
-        children.add(Center(
-          child: ArahButton(
-            label: l10n.loadMore,
-            kind: ArahButtonKind.ghost,
-            size: ArahButtonSize.sm,
-            onPressed: comments.isLoading ? null : notifier.loadMore,
-          ),
-        ));
-      }
+    }
+    // Fora do vazio/não vazio: se os carregados forem todos de contas
+    // bloqueadas, ainda dá para buscar os próximos.
+    if (comments.hasMore && (visibleComments.isNotEmpty || !comments.isLoading)) {
+      children.add(Center(
+        child: ArahButton(
+          label: l10n.loadMore,
+          kind: ArahButtonKind.ghost,
+          size: ArahButtonSize.sm,
+          onPressed: comments.isLoading ? null : notifier.loadMore,
+        ),
+      ));
     }
 
     return Column(

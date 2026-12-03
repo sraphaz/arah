@@ -794,5 +794,6 @@
   "reportError": "Could not send the report.",
   "someone": "this person",
   "moreActions": "More actions",
-  "unblockError": "Could not unblock right now."
+  "unblockError": "Could not unblock right now.",
+  "exportCopyError": "Could not copy. Please try again."
 }

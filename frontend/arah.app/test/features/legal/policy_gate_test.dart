@@ -1,3 +1,4 @@
+import 'package:arah_app/core/network/api_exception.dart';
 import 'package:arah_app/features/legal/data/models/policy_document.dart';
 import 'package:arah_app/features/legal/data/repositories/legal_repository.dart';
 import 'package:arah_app/features/legal/presentation/providers/legal_providers.dart';
@@ -10,14 +11,18 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Repositório em memória: [pending] some conforme os aceites chegam.
 class _FakeLegalRepository implements LegalRepository {
-  _FakeLegalRepository(this.pending);
+  _FakeLegalRepository(this.pending, {this.failure});
 
   final List<PolicyDocument> pending;
+  final Object? failure;
   final accepted = <String>[];
 
   @override
-  Future<List<PolicyDocument>> getPending(PolicyKind kind) async =>
-      pending.where((d) => d.kind == kind && !accepted.contains(d.id)).toList();
+  Future<List<PolicyDocument>> getPending(PolicyKind kind) async {
+    final error = failure;
+    if (error != null) throw error;
+    return pending.where((d) => d.kind == kind && !accepted.contains(d.id)).toList();
+  }
 
   @override
   Future<void> accept(PolicyDocument doc) async => accepted.add(doc.id);
@@ -60,6 +65,27 @@ void main() {
     ));
     await tester.pumpAndSettle();
     expect(find.text('APP'), findsOneWidget);
+  });
+
+  testWidgets('sem rede segue para o app',
+      (tester) async {
+    await tester.pumpWidget(_app(
+      _FakeLegalRepository(const [], failure: ApiException('offline')),
+      const PolicyGate(child: Text('APP')),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('APP'), findsOneWidget);
+  });
+
+  testWidgets('erro do servidor não deixa entrar sem o aceite', (tester) async {
+    await tester.pumpWidget(_app(
+      _FakeLegalRepository(const [],
+          failure: ApiException('boom', statusCode: 500)),
+      const PolicyGate(child: Text('APP')),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('APP'), findsNothing);
+    expect(find.text('Não foi possível carregar o documento.'), findsOneWidget);
   });
 
   testWidgets('com termos pendentes, pede o aceite e libera depois',

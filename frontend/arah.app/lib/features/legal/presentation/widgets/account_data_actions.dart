@@ -94,7 +94,13 @@ Future<void> exportMyData(BuildContext context, WidgetRef ref) async {
               symbol: 'content_copy',
               expand: true,
               onPressed: () async {
-                await Clipboard.setData(ClipboardData(text: json));
+                try {
+                  await Clipboard.setData(ClipboardData(text: json));
+                } catch (_) {
+                  // A folha fica aberta para tentar de novo.
+                  if (ctx.mounted) showErrorSnackBar(ctx, l10n.exportCopyError);
+                  return;
+                }
                 if (!ctx.mounted) return;
                 Navigator.pop(ctx);
                 if (context.mounted) {
@@ -118,15 +124,19 @@ Future<void> deleteMyAccount(BuildContext context, WidgetRef ref) async {
     builder: (_) => const DeleteAccountDialog(),
   );
   if (confirmed != true || !context.mounted) return;
+  // Pegos antes da chamada: se a tela sair enquanto a exclusão roda, o logout
+  // ainda acontece (o ref da tela já não poderia ser lido).
+  final repository = ref.read(legalRepositoryProvider);
+  final auth = ref.read(authStateProvider.notifier);
   try {
-    await ref.read(legalRepositoryProvider).deleteAccount();
+    await repository.deleteAccount();
   } catch (e) {
     if (!context.mounted) return;
     final server = e is ApiException ? e.serverError : null;
     showErrorSnackBar(context, server ?? l10n.deleteAccountError);
     return;
   }
-  await ref.read(authStateProvider.notifier).logout();
+  await auth.logout();
   if (!context.mounted) return;
   showSuccessSnackBar(context, l10n.deleteAccountDone);
   context.go('/login');

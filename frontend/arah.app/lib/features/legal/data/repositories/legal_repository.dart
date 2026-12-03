@@ -38,7 +38,9 @@ class LegalRepository {
   /// GET me/export — JSON com todos os dados do usuário (LGPD, art. 18).
   Future<String> exportMyData() async {
     final bytes = await client.getBytes('me', 'export');
-    return utf8.decode(bytes, allowMalformed: true);
+    // Estrito: uma exportação corrompida falha (FormatException) em vez de
+    // virar uma cópia "completa" com caracteres trocados.
+    return utf8.decode(bytes);
   }
 
   /// DELETE me — exclui a conta (anonimiza os dados pessoais na API).

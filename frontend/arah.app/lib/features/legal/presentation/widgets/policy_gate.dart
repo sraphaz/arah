@@ -28,8 +28,17 @@ class PolicyGate extends ConsumerWidget {
         showWatermark: true,
         body: Center(child: ArahLoadingIndicator()),
       ),
-      // O provider já trata falhas como "nada pendente"; isto é só defesa.
-      error: (_, __) => child,
+      // Servidor respondeu com erro: não entra sem saber o que falta aceitar.
+      error: (_, __) => ArahScaffold(
+        showWatermark: true,
+        body: Center(
+          child: ArahErrorState(
+            message: AppLocalizations.of(context)!.policyLoadError,
+            retryLabel: AppLocalizations.of(context)!.tryAgain,
+            onRetry: () => ref.invalidate(pendingPoliciesProvider),
+          ),
+        ),
+      ),
       data: (docs) => docs.isEmpty
           ? child
           : PolicyAcceptanceScreen(

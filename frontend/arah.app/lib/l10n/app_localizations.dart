@@ -4190,6 +4190,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Não foi possível desbloquear agora.'**
   String get unblockError;
+
+  /// No description provided for @exportCopyError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível copiar. Tente de novo.'**
+  String get exportCopyError;
 }
 
 class _AppLocalizationsDelegate

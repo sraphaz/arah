@@ -58,46 +58,61 @@ class BlockedUsersNotifier extends StateNotifier<List<BlockedUser>> {
   final String? ownerId;
   final SafetyRepository Function() repository;
 
+  /// Espelho de [state] que continua válido depois do dispose, para gravar o
+  /// resultado de uma operação que terminou com a conta já trocada.
+  List<BlockedUser> _current = const [];
+
+  void _publish(List<BlockedUser> next) {
+    _current = next;
+    if (mounted) state = next;
+  }
+
   Future<void> load() async {
     final owner = ownerId;
     if (owner == null || owner.isEmpty) return;
     try {
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString(blockedUsersKeyFor(owner));
-      if (raw == null || !mounted) return;
-      final list = jsonDecode(raw) as List;
-      state = list.map(BlockedUser.fromJson).whereType<BlockedUser>().toList();
+      if (raw == null) return;
+      final stored = (jsonDecode(raw) as List)
+          .map(BlockedUser.fromJson)
+          .whereType<BlockedUser>();
+      // Junta com o que entrou enquanto lia (um bloqueio feito nesse meio-tempo
+      // não pode sumir).
+      final known = _current.map((u) => u.userId).toSet();
+      _publish([..._current, ...stored.where((u) => !known.contains(u.userId))]);
     } catch (_) {
       // Sem armazenamento ou conteúdo inválido: começa vazio.
     }
   }
 
-  bool isBlocked(String userId) => state.any((u) => u.userId == userId);
+  bool isBlocked(String userId) => _current.any((u) => u.userId == userId);
 
-  /// Bloqueia na API e registra aqui. Lança se a API recusar.
+  /// Bloqueia na API e registra aqui. Lança se a API recusar. Com a API de
+  /// acordo, grava para a conta dona mesmo se o app já trocou de conta.
   Future<void> block(BlockedUser user) async {
     await repository().blockUser(user.userId);
-    if (!mounted) return;
-    state = [user, ...state.where((u) => u.userId != user.userId)];
-    await _persist();
+    final next = [user, ..._current.where((u) => u.userId != user.userId)];
+    _publish(next);
+    await _persist(next);
   }
 
   /// Desbloqueia na API e tira daqui. Lança se a API recusar.
   Future<void> unblock(String userId) async {
     await repository().unblockUser(userId);
-    if (!mounted) return;
-    state = state.where((u) => u.userId != userId).toList();
-    await _persist();
+    final next = _current.where((u) => u.userId != userId).toList();
+    _publish(next);
+    await _persist(next);
   }
 
-  Future<void> _persist() async {
+  Future<void> _persist(List<BlockedUser> list) async {
     final owner = ownerId;
     if (owner == null || owner.isEmpty) return;
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(
         blockedUsersKeyFor(owner),
-        jsonEncode(state.map((u) => u.toJson()).toList()),
+        jsonEncode(list.map((u) => u.toJson()).toList()),
       );
     } catch (_) {
       // Sem armazenamento: o registro vale até fechar o app.

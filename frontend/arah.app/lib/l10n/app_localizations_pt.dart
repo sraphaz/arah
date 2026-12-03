@@ -2193,4 +2193,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get unblockError => 'Não foi possível desbloquear agora.';
+
+  @override
+  String get exportCopyError => 'Não foi possível copiar. Tente de novo.';
 }

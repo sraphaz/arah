@@ -2185,4 +2185,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unblockError => 'Could not unblock right now.';
+
+  @override
+  String get exportCopyError => 'Could not copy. Please try again.';
 }

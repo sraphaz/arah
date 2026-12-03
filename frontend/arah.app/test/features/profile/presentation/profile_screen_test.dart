@@ -20,7 +20,7 @@ class _FakeAuthStateNotifierWithSession extends AuthStateNotifier {
 }
 
 void main() {
-  testWidgets('ProfileScreen when logged in shows profile and title', (WidgetTester tester) async {
+  testWidgets('ProfileScreen when logged in shows profile and account tools', (WidgetTester tester) async {
     final profile = MeProfile(
       id: '1',
       displayName: 'Test User',
@@ -39,13 +39,15 @@ void main() {
           locale: const Locale('pt'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const ProfileScreen(),
+          // Na MainShell o título "Perfil" vem do cabeçalho da aba.
+          home: const Scaffold(body: ProfileScreen()),
         ),
       ),
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Perfil'), findsOneWidget);
     expect(find.text('Test User'), findsOneWidget);
+    expect(find.text('Minha conta'), findsOneWidget);
+    expect(find.text('Mensagens'), findsOneWidget);
   });
 }

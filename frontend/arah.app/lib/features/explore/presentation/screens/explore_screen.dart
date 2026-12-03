@@ -2,132 +2,160 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/config/constants.dart';
-import '../../../../core/providers/main_shell_tab_provider.dart';
+import '../../../../core/design_system.dart';
+import '../../../../core/geo/geo_location_provider.dart';
+import '../../../../core/providers/current_territory_name_provider.dart';
 import '../../../../core/providers/territory_provider.dart';
-import '../../../../core/theme/app_design_tokens.dart';
+import '../../../../core/widgets/arah_map_canvas.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../territories/presentation/widgets/territory_selector.dart';
 
-/// Explorar: troca de território + atalhos das ferramentas do território (ADR-021).
+/// Explorar (aba): mapa do território, ferramentas do território e troca de
+/// território, como a tela Explorar do UI kit.
 class ExploreScreen extends ConsumerWidget {
   const ExploreScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final colors = context.appColors;
     final territoryId = ref.watch(selectedTerritoryIdValueProvider);
+    final territoryName = ref.watch(currentTerritoryNameProvider);
     final hasTerritory = territoryId != null && territoryId.isNotEmpty;
 
-    final tools = <_ExploreTool>[
+    final tools = <Widget>[
       if (hasTerritory) ...[
-        _ExploreTool(
+        ArahToolTile(
+          symbol: 'map',
           label: l10n.map,
-          icon: Icons.map_outlined,
           onTap: () => context.push('/map?territoryId=$territoryId'),
         ),
-        _ExploreTool(
+        ArahToolTile(
+          symbol: 'event',
           label: l10n.events,
-          icon: Icons.event_outlined,
+          tone: ArahTone.event,
           onTap: () => context.push('/events?territoryId=$territoryId'),
         ),
-        _ExploreTool(
+        ArahToolTile(
+          symbol: 'warning',
           label: l10n.alertsTitle,
-          icon: Icons.warning_amber_outlined,
+          tone: ArahTone.alert,
           onTap: () => context.push('/alerts'),
         ),
-        _ExploreTool(
-          label: l10n.marketplace,
-          icon: Icons.storefront_outlined,
-          onTap: () => context.push('/marketplace'),
-        ),
-        _ExploreTool(
+        ArahToolTile(
+          symbol: 'how_to_vote',
           label: l10n.governance,
-          icon: Icons.how_to_vote_outlined,
+          tone: ArahTone.alert,
+          badge: l10n.badgeNew,
           onTap: () => context.push('/governance?territoryId=$territoryId'),
         ),
+        ArahToolTile(
+          symbol: 'storefront',
+          label: l10n.marketplace,
+          onTap: () => context.push('/marketplace'),
+        ),
+        ArahToolTile(
+          symbol: 'water_drop',
+          label: l10n.assetsTitle,
+          tone: ArahTone.water,
+          onTap: () => context.push('/assets'),
+        ),
       ],
-      _ExploreTool(
-        label: l10n.services,
-        icon: Icons.grid_view_outlined,
-        onTap: () => ref.read(mainShellTabProvider.notifier).state = 3,
-      ),
     ];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(
+          ArahSpace.page, 0, ArahSpace.page, 120),
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppConstants.spacingMd,
-            AppConstants.spacingMd,
-            AppConstants.spacingMd,
-            AppConstants.spacingSm,
+        if (hasTerritory) ...[
+          _MapCard(
+            onTap: () => context.push('/map?territoryId=$territoryId'),
           ),
-          child: Text(
-            l10n.explore,
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontFamily: AppDesignTokens.fontFamilyDisplay,
-                ),
+          const SizedBox(height: ArahSpace.lg),
+          ArahSectionLabel(
+            territoryName == null || territoryName.isEmpty
+                ? l10n.exploreTools
+                : l10n.exploreToolsOf(territoryName),
+            symbol: 'apps',
           ),
-        ),
-        if (tools.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppConstants.spacingMd),
-            child: Wrap(
-              spacing: AppConstants.spacingSm,
-              runSpacing: AppConstants.spacingSm,
-              children: [
-                for (final tool in tools)
-                  ActionChip(
-                    avatar: Icon(tool.icon, size: AppConstants.iconSizeSm, color: colors.primary),
-                    label: Text(tool.label),
-                    onPressed: tool.onTap,
-                    side: BorderSide(color: colors.outlineSubtle),
-                    backgroundColor: colors.surfaceContainer,
-                  ),
-              ],
-            ),
-          ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppConstants.spacingMd,
-            AppConstants.spacingLg,
-            AppConstants.spacingMd,
-            AppConstants.spacingSm,
-          ),
-          child: Text(
-            l10n.territories,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppConstants.spacingMd),
-          child: Text(
-            l10n.territoriesSubtitle,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-          ),
-        ),
-        const SizedBox(height: AppConstants.spacingSm),
-        const Expanded(child: TerritorySelector()),
+          const SizedBox(height: 11),
+          ArahGrid(children: tools),
+          const SizedBox(height: 20),
+        ],
+        ArahSectionLabel(l10n.exploreSwitchTerritory, symbol: 'travel_explore'),
+        const SizedBox(height: 11),
+        Text(l10n.exploreSwitchHint, style: context.type.bodySm),
+        const TerritorySelector(embedded: true),
       ],
     );
   }
 }
 
-class _ExploreTool {
-  const _ExploreTool({
-    required this.label,
-    required this.icon,
-    required this.onTap,
-  });
+/// Card do mapa no topo de Explorar: miniatura do mapa com título por cima.
+class _MapCard extends ConsumerWidget {
+  const _MapCard({required this.onTap});
 
-  final String label;
-  final IconData icon;
   final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final geo = ref.watch(geoLocationStateProvider);
+    return Semantics(
+      button: true,
+      label: '${l10n.exploreMapTitle}. ${l10n.exploreMapSubtitle}',
+      excludeSemantics: true,
+      child: ArahCard(
+        tone: ArahCardTone.hi,
+        padding: EdgeInsets.zero,
+        onTap: onTap,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(ArahRadius.card - 1),
+          child: SizedBox(
+            height: 116,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                ArahMapCanvas(
+                  height: 116,
+                  latitude: geo?.latitude,
+                  longitude: geo?.longitude,
+                  showUser: geo != null,
+                ),
+                const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [ArahColors.scrimStrong, ArahColors.scrimSoft],
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(ArahSpace.lg),
+                  child: Row(
+                    children: [
+                      const ArahIconTile(symbol: 'map'),
+                      const SizedBox(width: 11),
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(l10n.exploreMapTitle, style: context.type.section),
+                            Text(l10n.exploreMapSubtitle,
+                                style: context.type.meta
+                                    .copyWith(color: context.appColors.onSurfaceVariant)),
+                          ],
+                        ),
+                      ),
+                      ArahMaterialSymbol('arrow_forward',
+                          size: 20, color: context.appColors.onSurfaceVariant),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

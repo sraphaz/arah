@@ -3343,6 +3343,132 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{count} vão'**
   String eventGoing(String count);
+
+  /// No description provided for @servicesHubTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Serviços do território'**
+  String get servicesHubTitle;
+
+  /// No description provided for @exploreMapTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mapa do território'**
+  String get exploreMapTitle;
+
+  /// No description provided for @exploreMapSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lugares, trilhas, nascentes e mirantes'**
+  String get exploreMapSubtitle;
+
+  /// No description provided for @exploreToolsOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ferramentas de {territory}'**
+  String exploreToolsOf(String territory);
+
+  /// No description provided for @exploreSwitchTerritory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar de território'**
+  String get exploreSwitchTerritory;
+
+  /// No description provided for @exploreSwitchHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque em um território para ver o feed da região ou trocar de comunidade.'**
+  String get exploreSwitchHint;
+
+  /// No description provided for @badgeNew.
+  ///
+  /// In pt, this message translates to:
+  /// **'Novo'**
+  String get badgeNew;
+
+  /// No description provided for @postingIn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Publicando em '**
+  String get postingIn;
+
+  /// No description provided for @postMedia.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mídia'**
+  String get postMedia;
+
+  /// No description provided for @mediaPhoto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foto'**
+  String get mediaPhoto;
+
+  /// No description provided for @mediaCamera.
+  ///
+  /// In pt, this message translates to:
+  /// **'Câmera'**
+  String get mediaCamera;
+
+  /// No description provided for @publishInTerritory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Publicar no território'**
+  String get publishInTerritory;
+
+  /// No description provided for @removeImage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover imagem'**
+  String get removeImage;
+
+  /// No description provided for @servicesIntroPrefix.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tudo que a vida em '**
+  String get servicesIntroPrefix;
+
+  /// No description provided for @servicesIntroSuffix.
+  ///
+  /// In pt, this message translates to:
+  /// **' precisa: economia, serviços, governança e cuidado com o lugar.'**
+  String get servicesIntroSuffix;
+
+  /// No description provided for @myAccount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Minha conta'**
+  String get myAccount;
+
+  /// No description provided for @settings.
+  ///
+  /// In pt, this message translates to:
+  /// **'Configurações'**
+  String get settings;
+
+  /// No description provided for @messages.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mensagens'**
+  String get messages;
+
+  /// No description provided for @residencyCta.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirme sua residência para publicar alertas, votar e abrir sua loja.'**
+  String get residencyCta;
+
+  /// No description provided for @confirmResidency.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmar residência'**
+  String get confirmResidency;
+
+  /// No description provided for @editInterests.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar interesses'**
+  String get editInterests;
 }
 
 class _AppLocalizationsDelegate

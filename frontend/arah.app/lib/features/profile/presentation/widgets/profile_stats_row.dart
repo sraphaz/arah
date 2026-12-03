@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/config/constants.dart';
-import '../../../../core/theme/app_design_tokens.dart';
-import '../../../../core/widgets/arah_card.dart';
 import '../../../../core/widgets/arah_role_badge.dart';
+import '../../../../core/widgets/arah_tiles.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../membership/presentation/providers/membership_provider.dart';
 import '../../data/models/me_profile.dart';
@@ -65,24 +63,16 @@ class ProfileStatsRow extends ConsumerWidget {
       ];
     }
 
-    return ArahCard(
-      padding: const EdgeInsets.symmetric(
-        vertical: AppConstants.spacingMd,
-        horizontal: AppConstants.spacingSm,
-      ),
-      child: Row(
-        children: [
-          for (var i = 0; i < items.length; i++) ...[
-            if (i > 0)
-              Container(
-                width: 1,
-                height: AppConstants.minTouchTargetSize * 0.55,
-                color: context.appColors.outlineSubtle,
-              ),
-            Expanded(child: _StatColumn(item: items[i])),
-          ],
+    // Três cards lado a lado, como as estatísticas do perfil no UI kit.
+    return Row(
+      children: [
+        for (var i = 0; i < items.length; i++) ...[
+          if (i > 0) const SizedBox(width: 10),
+          Expanded(
+            child: ArahStatCard(value: items[i].value, label: items[i].label),
+          ),
         ],
-      ),
+      ],
     );
   }
 }
@@ -92,46 +82,4 @@ class _StatItem {
 
   final String value;
   final String label;
-}
-
-class _StatColumn extends StatelessWidget {
-  const _StatColumn({required this.item});
-
-  final _StatItem item;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final theme = Theme.of(context);
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppConstants.spacingXs),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            item.value,
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: colors.onSurface,
-              fontWeight: FontWeight.w600,
-              fontFamily: AppDesignTokens.fontFamilyDisplay,
-            ),
-          ),
-          const SizedBox(height: AppConstants.spacingXs),
-          Text(
-            item.label,
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: colors.onSurfaceVariant,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }

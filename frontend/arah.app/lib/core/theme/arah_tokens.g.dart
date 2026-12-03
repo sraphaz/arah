@@ -39,6 +39,10 @@ abstract final class ArahColors {
   static const Color danger = Color(0xFFE07A7A);
   static const Color dangerDim = Color(0x24E07A7A);
   static const Color neutralDim = Color(0x1FA6AC9E);
+  /// véu sobre imagem/mapa, lado do texto
+  static const Color scrimStrong = Color(0xD90B0C0A);
+  /// véu sobre imagem/mapa, lado aberto
+  static const Color scrimSoft = Color(0x330B0C0A);
 }
 
 /// Degradês do UI kit, com a geometria do `linear-gradient` do CSS.
@@ -122,7 +126,11 @@ class ArahTypeSet {
         button = handoffText(family: 'Geist', size: 15, weight: FontWeight.w600, color: color(ArahTextRole.fg), letterSpacing: -0.1),
         chip = handoffText(family: 'Geist', size: 13, weight: FontWeight.w500, color: color(ArahTextRole.fg), letterSpacing: -0.1),
         eyebrow = handoffText(family: 'Geist', size: 11, weight: FontWeight.w600, color: color(ArahTextRole.canopy), letterSpacing: 1.4),
-        numeral = handoffText(family: 'Sora', size: 21, weight: FontWeight.w700, color: color(ArahTextRole.canopy), height: 1);
+        numeral = handoffText(family: 'Sora', size: 21, weight: FontWeight.w700, color: color(ArahTextRole.canopy), height: 1),
+        section = handoffText(family: 'Sora', size: 16, weight: FontWeight.w600, color: color(ArahTextRole.fg), letterSpacing: -0.2),
+        tile = handoffText(family: 'Geist', size: 13.5, weight: FontWeight.w500, color: color(ArahTextRole.fg), height: 1.2),
+        badge = handoffText(family: 'Geist', size: 10, weight: FontWeight.w700, color: color(ArahTextRole.canopy), letterSpacing: 0.2),
+        stat = handoffText(family: 'Sora', size: 19, weight: FontWeight.w700, color: color(ArahTextRole.fg));
 
   /// título de jornada / hero
   final TextStyle displayXl;
@@ -152,6 +160,14 @@ class ArahTypeSet {
   final TextStyle eyebrow;
   /// número em destaque (dia, contagem)
   final TextStyle numeral;
+  /// rótulo de seção com ícone (SectionLabel)
+  final TextStyle section;
+  /// rótulo de atalho em grade
+  final TextStyle tile;
+  /// selo curto (Novo, No ar, Em breve)
+  final TextStyle badge;
+  /// número de estatística
+  final TextStyle stat;
 
   /// Paleta escura do UI kit (padrão do app).
   static final ArahTypeSet dark = ArahTypeSet((role) => switch (role) {
@@ -181,4 +197,8 @@ abstract final class ArahType {
   static TextStyle get chip => ArahTypeSet.dark.chip;
   static TextStyle get eyebrow => ArahTypeSet.dark.eyebrow;
   static TextStyle get numeral => ArahTypeSet.dark.numeral;
+  static TextStyle get section => ArahTypeSet.dark.section;
+  static TextStyle get tile => ArahTypeSet.dark.tile;
+  static TextStyle get badge => ArahTypeSet.dark.badge;
+  static TextStyle get stat => ArahTypeSet.dark.stat;
 }

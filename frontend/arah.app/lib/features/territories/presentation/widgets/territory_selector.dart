@@ -15,8 +15,11 @@ import '../../../../l10n/app_localizations.dart';
 import '../providers/territories_list_provider.dart';
 
 class TerritorySelector extends ConsumerStatefulWidget {
-  const TerritorySelector({super.key, this.onSelected});
+  const TerritorySelector({super.key, this.onSelected, this.embedded = false});
   final VoidCallback? onSelected;
+
+  /// Dentro de outra lista (Explorar): sem rolagem própria nem margem lateral.
+  final bool embedded;
 
   @override
   ConsumerState<TerritorySelector> createState() => _TerritorySelectorState();
@@ -56,15 +59,12 @@ class _TerritorySelectorState extends ConsumerState<TerritorySelector> {
         : ref.watch(territoriesListProvider);
     final selectedId = ref.watch(selectedTerritoryIdValueProvider);
 
+    final side = widget.embedded ? 0.0 : AppConstants.spacingMd;
     return Column(
+      mainAxisSize: widget.embedded ? MainAxisSize.min : MainAxisSize.max,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppConstants.spacingMd,
-            AppConstants.spacingSm,
-            AppConstants.spacingMd,
-            0,
-          ),
+          padding: EdgeInsets.fromLTRB(side, AppConstants.spacingSm, side, 0),
           child: TextField(
             controller: _searchController,
             onChanged: _onSearchChanged,
@@ -84,7 +84,10 @@ class _TerritorySelectorState extends ConsumerState<TerritorySelector> {
             ),
           ),
         ),
-        Expanded(child: _buildList(context, async, selectedId, isSearching)),
+        if (widget.embedded)
+          _buildList(context, async, selectedId, isSearching)
+        else
+          Expanded(child: _buildList(context, async, selectedId, isSearching)),
       ],
     );
   }
@@ -120,8 +123,11 @@ class _TerritorySelectorState extends ConsumerState<TerritorySelector> {
           );
         }
         return ListView.builder(
-          padding: const EdgeInsets.symmetric(
-              horizontal: AppConstants.spacingMd,
+          shrinkWrap: widget.embedded,
+          physics:
+              widget.embedded ? const NeverScrollableScrollPhysics() : null,
+          padding: EdgeInsets.symmetric(
+              horizontal: widget.embedded ? 0 : AppConstants.spacingMd,
               vertical: AppConstants.spacingSm),
           itemCount: list.length,
           itemBuilder: (context, index) {
@@ -156,8 +162,10 @@ class _TerritorySelectorState extends ConsumerState<TerritorySelector> {
         );
       },
       loading: () => ListView.builder(
-        padding: const EdgeInsets.symmetric(
-            horizontal: AppConstants.spacingMd,
+        shrinkWrap: widget.embedded,
+        physics: widget.embedded ? const NeverScrollableScrollPhysics() : null,
+        padding: EdgeInsets.symmetric(
+            horizontal: widget.embedded ? 0 : AppConstants.spacingMd,
             vertical: AppConstants.spacingSm),
         itemCount: 4,
         itemBuilder: (_, __) => Padding(

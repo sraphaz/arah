@@ -92,6 +92,14 @@
     },
     "neutralDim": {
       "value": "rgba(166,172,158,0.12)"
+    },
+    "scrimStrong": {
+      "value": "rgba(11,12,10,0.85)",
+      "note": "véu sobre imagem/mapa, lado do texto"
+    },
+    "scrimSoft": {
+      "value": "rgba(11,12,10,0.2)",
+      "note": "véu sobre imagem/mapa, lado aberto"
     }
   },
   "gradient": {
@@ -281,6 +289,34 @@
       "lineHeight": 1,
       "color": "canopy",
       "note": "número em destaque (dia, contagem)"
+    },
+    "section": {
+      "font": "display",
+      "weight": 600,
+      "size": 16,
+      "tracking": -0.2,
+      "note": "rótulo de seção com ícone (SectionLabel)"
+    },
+    "tile": {
+      "font": "sans",
+      "weight": 500,
+      "size": 13.5,
+      "lineHeight": 1.2,
+      "note": "rótulo de atalho em grade"
+    },
+    "badge": {
+      "font": "sans",
+      "weight": 700,
+      "size": 10,
+      "tracking": 0.2,
+      "color": "canopy",
+      "note": "selo curto (Novo, No ar, Em breve)"
+    },
+    "stat": {
+      "font": "display",
+      "weight": 700,
+      "size": 19,
+      "note": "número de estatística"
     }
   }
 }

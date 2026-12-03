@@ -1,6 +1,6 @@
 # Design system do app Flutter
 
-**Status**: ativo · **Atualizado**: 2026-12-03 · **Decisão de origem**: [ADR-021](../../architecture/adrs/ADR-021-design-system-app-canonic.md)
+**Status**: ativo · **Atualizado**: 2026-12-03 (onda 2) · **Decisão de origem**: [ADR-021](../../architecture/adrs/ADR-021-design-system-app-canonic.md)
 
 O app segue o UI kit do handoff (`design-system/ui_kits/app`), mas por um sistema, não tela a tela. Uma tela nova junta peças prontas; uma troca de visual muda tokens, tema e componentes, sem tocar nas telas.
 
@@ -10,7 +10,7 @@ O app segue o UI kit do handoff (`design-system/ui_kits/app`), mas por um sistem
 | --- | --- | --- |
 | Tokens | `design-system/tokens/app.tokens.json` → `lib/core/theme/arah_tokens.g.dart` | Cores, degradês, sombras, raios, espaçamentos e escala de tipo do objeto `T` do UI kit. Gerado por `tool/gen_design_tokens.py`; o CI falha se o arquivo estiver desatualizado ou se uma cor divergir de `colors_and_type.css`. |
 | Tema | `lib/core/theme/app_theme.dart` | Aplica os tokens aos widgets do Material: botões, campos, chips, abas, botão flutuante, diálogos, folhas, snackbars, listas. Um `FilledButton` ou `TextField` comum já sai no visual do kit. |
-| Componentes | `lib/core/widgets/*`, exportados por `lib/core/design_system.dart` | Equivalentes do kit: `ArahCard` (`Card`), `ArahButton` (`Btn`), `ArahChip` (`Chip`), `ArahEyebrow`, `ArahIconButton`, `ArahIconTile`, `ArahListItem`, `ArahField` (`JField`), `ArahDateBadge`, `ArahMetaRow`, `ArahContextLine`, estados vazio/erro. |
+| Componentes | `lib/core/widgets/*`, exportados por `lib/core/design_system.dart` | Equivalentes do kit: `ArahCard` (`Card`), `ArahButton` (`Btn`), `ArahChip` (`Chip`), `ArahEyebrow`, `ArahIconButton`, `ArahIconTile`, `ArahListItem`, `ArahField` (`JField`), `ArahDateBadge`, `ArahMetaRow`, `ArahContextLine`, `ArahSectionLabel`, `ArahBadge`, `ArahToolTile`, `ArahServiceTile`, `ArahGrid`, `ArahStatCard`, `ArahNotice`, `ArahSegmented`, `ArahMediaButton`, `ArahAvatar`, estados vazio/erro. |
 | Moldes | `ArahPage`, `ArahPageList`, `ArahPageMessage` | Estrutura de uma tela fora das abas: fundo, cabeçalho de voltar, linha de contexto, lista com margens e puxar para atualizar. |
 | Telas | `lib/features/**` | Só composição e dados. Não escrevem cor, tamanho de fonte nem estilo do handoff. |
 
@@ -20,6 +20,7 @@ O app segue o UI kit do handoff (`design-system/ui_kits/app`), mas por um sistem
 - **Nada à mão nas telas:** o `design-gate` recusa em `lib/features` `Color(0x…)`, `Colors.*`, `TextStyle(`, `fontSize:`, `hSans/hDisplay/handoffText` e `HandoffSurface/HandoffColors`. Exceção pontual: `// design-gate: ok <motivo>` na linha.
 - **Faltou uma peça?** Crie o componente em `lib/core/widgets`, exporte no barrel e mostre na galeria. Não resolva na tela.
 - **Novo valor visual?** Mude `app.tokens.json` e rode `python3 tool/gen_design_tokens.py` (na pasta `frontend/arah.app`).
+- **Cores de texto:** use `context.type.*` (segue o tema claro/escuro); `ArahType.*` é a paleta escura fixa.
 - **Ícones:** Material Symbols Rounded por nome (`symbol: 'event'`). Depois de usar um nome novo, rode `tool/gen_material_symbols.py` para incluí-lo na fonte.
 
 ## Galeria

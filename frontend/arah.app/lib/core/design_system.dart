@@ -27,4 +27,5 @@ export 'widgets/arah_page.dart';
 export 'widgets/arah_role_badge.dart';
 export 'widgets/arah_scaffold.dart';
 export 'widgets/arah_text_blocks.dart';
+export 'widgets/arah_tiles.dart';
 export 'widgets/arah_tone.dart';

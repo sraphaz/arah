@@ -1733,4 +1733,69 @@ class AppLocalizationsEn extends AppLocalizations {
   String eventGoing(String count) {
     return '$count going';
   }
+
+  @override
+  String get servicesHubTitle => 'Territory services';
+
+  @override
+  String get exploreMapTitle => 'Territory map';
+
+  @override
+  String get exploreMapSubtitle => 'Places, trails, springs and viewpoints';
+
+  @override
+  String exploreToolsOf(String territory) {
+    return '${territory} tools';
+  }
+
+  @override
+  String get exploreSwitchTerritory => 'Switch territory';
+
+  @override
+  String get exploreSwitchHint => 'Tap a territory to see its feed or switch communities.';
+
+  @override
+  String get badgeNew => 'New';
+
+  @override
+  String get postingIn => 'Posting in ';
+
+  @override
+  String get postMedia => 'Media';
+
+  @override
+  String get mediaPhoto => 'Photo';
+
+  @override
+  String get mediaCamera => 'Camera';
+
+  @override
+  String get publishInTerritory => 'Post to the territory';
+
+  @override
+  String get removeImage => 'Remove image';
+
+  @override
+  String get servicesIntroPrefix => 'Everything life in ';
+
+  @override
+  String get servicesIntroSuffix => ' needs: economy, services, governance and care for the place.';
+
+  @override
+  String get myAccount => 'My account';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get messages => 'Messages';
+
+  @override
+  String get residencyCta => 'Confirm your residency to post alerts, vote and open your store.';
+
+  @override
+  String get confirmResidency => 'Confirm residency';
+
+  @override
+  String get editInterests => 'Edit interests';
 }

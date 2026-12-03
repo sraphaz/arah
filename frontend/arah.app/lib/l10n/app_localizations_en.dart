@@ -1854,4 +1854,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatEmpty => 'Say hello to start the conversation.';
+
+  @override
+  String mapPointsCount(String count) {
+    return '${count} places';
+  }
+
+  @override
+  String get mapPointsOne => '1 place';
+
+  @override
+  String get mapLegendPlaces => 'Places';
+
+  @override
+  String get mapLegendWater => 'Water';
+
+  @override
+  String get mapLegendEvents => 'Events';
+
+  @override
+  String get mapLegendAlerts => 'Alerts';
+
+  @override
+  String get mapLegendPosts => 'Posts';
+
+  @override
+  String get mapLocate => 'My location';
+
+  @override
+  String get mapPointsUnavailable => 'Places unavailable';
 }

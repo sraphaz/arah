@@ -680,5 +680,15 @@
   "themeDark": "Escuro",
   "themeLight": "Claro",
   "themeSystem": "Sistema",
-  "chatEmpty": "Diga olá para começar a conversa."
+  "chatEmpty": "Diga olá para começar a conversa.",
+  "mapPointsCount": "{count} pontos",
+  "@mapPointsCount": {"placeholders": {"count": {"type": "String"}}},
+  "mapPointsOne": "1 ponto",
+  "mapLegendPlaces": "Lugares",
+  "mapLegendWater": "Água",
+  "mapLegendEvents": "Eventos",
+  "mapLegendAlerts": "Alertas",
+  "mapLegendPosts": "Posts",
+  "mapLocate": "Minha localização",
+  "mapPointsUnavailable": "Pontos indisponíveis"
 }

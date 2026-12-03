@@ -39,6 +39,10 @@ Spec: [`app-ux-handoff`](../../specs/features/app-ux-handoff.spec.yaml) (`Spec-I
 
 `ArahComposer` (campo arredondado + enviar com o gradiente verde), `ArahCommentRow` (avatar 34, nome em `commentName`, hora e texto), `ArahMessageBubble` (minhas em verde com o canto de baixo à direita fechado; dos outros no gradiente do card) e `ArahSettingsGroup`/`ArahSettingsRow` (rótulo em maiúsculas, card com linhas de ícone, rótulo, detalhe e seta). Comentários do post, chat e Configurações usam só estes.
 
+## Mapa
+
+`ArahMapCanvas` (mapa fixo do onboarding e do Explorar) e o mapa interativo da tela Mapa usam as mesmas peças: `ArahMapStyle.darken` (filtro escuro do CSS do handoff aplicado aos tiles OSM), `ArahMapVignette`, `ArahMapUserDot`, `ArahMapPinMarker` (gota com ícone) e, por cima do mapa, `ArahMapGlass` / `ArahMapControl`.
+
 ## Galeria
 
 A rota `/design-system` mostra cada token e componente (ativa em debug ou com `--dart-define=DS_GALLERY=true`). Serve para revisar o visual sem navegar pelo app e para as capturas da auditoria de UX.

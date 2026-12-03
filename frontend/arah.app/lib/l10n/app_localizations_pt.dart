@@ -1862,4 +1862,33 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get chatEmpty => 'Diga olá para começar a conversa.';
+
+  @override
+  String mapPointsCount(String count) {
+    return '${count} pontos';
+  }
+
+  @override
+  String get mapPointsOne => '1 ponto';
+
+  @override
+  String get mapLegendPlaces => 'Lugares';
+
+  @override
+  String get mapLegendWater => 'Água';
+
+  @override
+  String get mapLegendEvents => 'Eventos';
+
+  @override
+  String get mapLegendAlerts => 'Alertas';
+
+  @override
+  String get mapLegendPosts => 'Posts';
+
+  @override
+  String get mapLocate => 'Minha localização';
+
+  @override
+  String get mapPointsUnavailable => 'Pontos indisponíveis';
 }

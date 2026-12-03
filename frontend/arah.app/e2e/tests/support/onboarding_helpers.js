@@ -265,6 +265,20 @@ const SHELL_CHAT_MESSAGES = [
   },
 ];
 
+// JWT sem assinatura válida, só para o app saber quem é o usuário (sub).
+const TEST_ACCESS_TOKEN =
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLTEifQ.test-signature';
+
+// Pins do mapa em volta de Camburi (tipos do BFF: entity, event, alert, post, asset).
+const SHELL_MAP_PINS = [
+  { pinType: 'entity', latitude: -23.7598, longitude: -45.6402, title: 'Mercearia da Dona Lúcia' },
+  { pinType: 'event', latitude: -23.7655, longitude: -45.6311, title: 'Roda de conversa sobre água' },
+  { pinType: 'alert', latitude: -23.7689, longitude: -45.6420, title: 'Trilha do costão interditada' },
+  { pinType: 'post', latitude: -23.7610, longitude: -45.6290, title: 'Mutirão de limpeza', postId: 'p1' },
+  { pinType: 'asset', assetSubtype: 'spring', latitude: -23.7566, longitude: -45.6350, title: 'Nascente do Camburi' },
+  { pinType: 'entity', latitude: -23.7642, longitude: -45.6455, title: 'Mirante da Prainha' },
+];
+
 // Tile OSM fixo (PNG rasterizado de um desenho neutro de ruas). Precisa ser
 // raster: o Flutter não decodifica SVG em Image.network. O handoff e o app
 // recebem o mesmo arquivo, então o mapa é comparável pixel a pixel.
@@ -517,6 +531,17 @@ async function mockShellFeedBff(page) {
       return;
     }
 
+    if (path.endsWith('/map/pins')) {
+      await route.fulfill(jsonResponse(SHELL_MAP_PINS));
+      return;
+    }
+
+    const shellTerritoryMatch = path.match(/\/territories\/([^/]+)$/);
+    if (shellTerritoryMatch && shellTerritoryMatch[1] !== 'paged') {
+      await route.fulfill(jsonResponse(territoryDetailFor(shellTerritoryMatch[1]) ?? {}));
+      return;
+    }
+
     if (path.endsWith('/feed/post-comments')) {
       await route.fulfill(
         jsonResponse({
@@ -618,7 +643,7 @@ async function seedAuthenticatedSession(page, options = {}) {
     }
   }, { selectedTerritoryId: territoryId });
   await page.goto('/', { waitUntil: 'networkidle' });
-  await page.evaluate(async ({ selectedTerritoryId }) => {
+  await page.evaluate(async ({ selectedTerritoryId, accessToken }) => {
     const publicKeyKey = 'FlutterSecureStorage';
     const encoder = new TextEncoder();
 
@@ -668,7 +693,7 @@ async function seedAuthenticatedSession(page, options = {}) {
     };
 
     const expiry = new Date(Date.now() + 60 * 60 * 1000).toISOString();
-    await writeSecureValue('arah_access_token', 'access-token-test');
+    await writeSecureValue('arah_access_token', accessToken);
     await writeSecureValue('arah_refresh_token', 'refresh-token-test');
     await writeSecureValue('arah_token_expiry', expiry);
     if (selectedTerritoryId) {
@@ -677,7 +702,7 @@ async function seedAuthenticatedSession(page, options = {}) {
         selectedTerritoryId,
       );
     }
-  }, { selectedTerritoryId: territoryId });
+  }, { selectedTerritoryId: territoryId, accessToken: TEST_ACCESS_TOKEN });
 
   await page.goto('/', { waitUntil: 'networkidle' });
   await activateFlutterSemantics(page);

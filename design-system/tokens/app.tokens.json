@@ -1,0 +1,286 @@
+{
+  "$description": "Tokens do app Flutter, espelho do objeto T do UI kit (design-system/ui_kits/app/components.jsx). Fonte de verdade do app: frontend/arah.app/tool/gen_design_tokens.py gera lib/core/theme/arah_tokens.g.dart. Cores com o mesmo nome em colors_and_type.css (--premium-*) precisam bater; o gerador confere.",
+  "color": {
+    "bg": {
+      "value": "#0B0C0A",
+      "css": "--premium-bg",
+      "note": "base mais profunda"
+    },
+    "surface": {
+      "value": "#0E100D",
+      "css": "--premium-surface"
+    },
+    "card": {
+      "value": "#191B17",
+      "css": "--premium-card"
+    },
+    "cardHi": {
+      "value": "#20231E",
+      "css": "--premium-card-hi"
+    },
+    "line": {
+      "value": "rgba(255,255,255,0.07)",
+      "css": "--premium-line"
+    },
+    "lineHi": {
+      "value": "rgba(255,255,255,0.13)",
+      "css": "--premium-line-hi"
+    },
+    "fg": {
+      "value": "#F2F4EE",
+      "css": "--premium-fg"
+    },
+    "fg2": {
+      "value": "#A6AC9E",
+      "css": "--premium-fg2",
+      "note": "texto secundário"
+    },
+    "fg3": {
+      "value": "#6B7164",
+      "css": "--premium-fg3",
+      "note": "texto sutil"
+    },
+    "canopy": {
+      "value": "#A6D6B9",
+      "css": "--premium-canopy",
+      "note": "acento verde"
+    },
+    "canopySolid": {
+      "value": "#81C784",
+      "css": "--premium-canopy-solid"
+    },
+    "canopyDeep": {
+      "value": "#2B6246"
+    },
+    "canopyDim": {
+      "value": "rgba(129,199,132,0.13)"
+    },
+    "canopyLine": {
+      "value": "rgba(166,214,185,0.18)",
+      "note": "borda de item não lido"
+    },
+    "onAccent": {
+      "value": "#0C1B10",
+      "note": "texto sobre o verde"
+    },
+    "alert": {
+      "value": "#E8A06A",
+      "css": "--premium-alert"
+    },
+    "alertDim": {
+      "value": "rgba(232,160,106,0.14)"
+    },
+    "event": {
+      "value": "#86AEEA",
+      "css": "--premium-event"
+    },
+    "eventDim": {
+      "value": "rgba(134,174,234,0.14)"
+    },
+    "water": {
+      "value": "#6FC5D6",
+      "css": "--premium-water"
+    },
+    "waterDim": {
+      "value": "rgba(111,197,214,0.14)"
+    },
+    "danger": {
+      "value": "#E07A7A"
+    },
+    "dangerDim": {
+      "value": "rgba(224,122,122,0.14)"
+    },
+    "neutralDim": {
+      "value": "rgba(166,172,158,0.12)"
+    }
+  },
+  "gradient": {
+    "card": {
+      "angle": 160,
+      "stops": [
+        "#1C201A",
+        "#161814"
+      ]
+    },
+    "cardHi": {
+      "angle": 160,
+      "stops": [
+        "#242821",
+        "#1C201A"
+      ]
+    },
+    "green": {
+      "angle": 150,
+      "stops": [
+        "#93D29C",
+        "#6FB98C"
+      ],
+      "note": "botão primário"
+    },
+    "glass": {
+      "angle": 160,
+      "stops": [
+        "rgba(32,36,30,0.92)",
+        "rgba(20,23,18,0.88)"
+      ]
+    }
+  },
+  "shadow": {
+    "soft": {
+      "value": "0 8px 22px rgba(0,0,0,0.30)",
+      "insetTop": true
+    },
+    "card": {
+      "value": "0 14px 34px rgba(0,0,0,0.40)",
+      "insetTop": true
+    },
+    "float": {
+      "value": "0 18px 44px rgba(0,0,0,0.50)"
+    },
+    "greenGlow": {
+      "value": "0 8px 24px rgba(129,199,132,0.30)"
+    }
+  },
+  "radius": {
+    "xs": 8,
+    "icon": 12,
+    "button": 14,
+    "input": 14,
+    "tile": 16,
+    "card": 20,
+    "sheet": 24,
+    "pill": 999
+  },
+  "space": {
+    "xxs": 2,
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "xxl": 32,
+    "page": 18,
+    "touch": 44
+  },
+  "font": {
+    "display": "Sora",
+    "sans": "Geist"
+  },
+  "type": {
+    "displayXl": {
+      "font": "display",
+      "weight": 700,
+      "size": 28,
+      "tracking": -0.6,
+      "note": "título de jornada / hero"
+    },
+    "displayLg": {
+      "font": "display",
+      "weight": 600,
+      "size": 21,
+      "tracking": -0.4,
+      "note": "cabeçalho de tela"
+    },
+    "displayMd": {
+      "font": "display",
+      "weight": 600,
+      "size": 17,
+      "tracking": -0.3,
+      "note": "título de card destacado"
+    },
+    "displaySm": {
+      "font": "display",
+      "weight": 600,
+      "size": 14.5,
+      "tracking": -0.2,
+      "lineHeight": 1.3,
+      "note": "título de linha de lista"
+    },
+    "title": {
+      "font": "display",
+      "weight": 600,
+      "size": 15.5,
+      "tracking": -0.2,
+      "lineHeight": 1.3,
+      "note": "título de card de conteúdo (evento, produto)"
+    },
+    "bodyLg": {
+      "font": "sans",
+      "weight": 400,
+      "size": 15,
+      "lineHeight": 1.5,
+      "note": "campos e texto corrido"
+    },
+    "body": {
+      "font": "sans",
+      "weight": 400,
+      "size": 14,
+      "lineHeight": 1.5
+    },
+    "bodySm": {
+      "font": "sans",
+      "weight": 400,
+      "size": 13,
+      "lineHeight": 1.45,
+      "color": "fg2"
+    },
+    "caption": {
+      "font": "sans",
+      "weight": 400,
+      "size": 11.5,
+      "color": "fg3",
+      "note": "hora, metadado"
+    },
+    "meta": {
+      "font": "sans",
+      "weight": 400,
+      "size": 12.5,
+      "color": "fg3",
+      "note": "linha de metadados com ícone (hora, lugar)"
+    },
+    "tag": {
+      "font": "sans",
+      "weight": 600,
+      "size": 10.5,
+      "tracking": 0.8,
+      "color": "fg3",
+      "note": "categoria em maiúsculas sobre o título"
+    },
+    "label": {
+      "font": "sans",
+      "weight": 600,
+      "size": 12.5,
+      "tracking": 0.1,
+      "color": "fg2",
+      "note": "rótulo de campo"
+    },
+    "button": {
+      "font": "sans",
+      "weight": 600,
+      "size": 15,
+      "tracking": -0.1
+    },
+    "chip": {
+      "font": "sans",
+      "weight": 500,
+      "size": 13,
+      "tracking": -0.1
+    },
+    "eyebrow": {
+      "font": "sans",
+      "weight": 600,
+      "size": 11,
+      "tracking": 1.4,
+      "color": "canopy",
+      "note": "maiúsculas"
+    },
+    "numeral": {
+      "font": "display",
+      "weight": 700,
+      "size": 21,
+      "lineHeight": 1,
+      "color": "canopy",
+      "note": "número em destaque (dia, contagem)"
+    }
+  }
+}

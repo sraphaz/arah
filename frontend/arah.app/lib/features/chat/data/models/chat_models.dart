@@ -4,6 +4,7 @@ class ChatConversationSummary {
     required this.name,
     required this.kind,
     required this.status,
+    this.unreadCount = 0,
   });
 
   factory ChatConversationSummary.fromJson(Map<String, dynamic> json) {
@@ -12,6 +13,7 @@ class ChatConversationSummary {
       name: json['name']?.toString() ?? 'Conversa',
       kind: json['kind']?.toString() ?? 'CHANNEL',
       status: json['status']?.toString() ?? 'ACTIVE',
+      unreadCount: (json['unreadCount'] as num?)?.toInt() ?? 0,
     );
   }
 
@@ -19,6 +21,9 @@ class ChatConversationSummary {
   final String name;
   final String kind;
   final String status;
+
+  /// Mensagens não lidas (o ponto no ícone de Mensagens da top bar).
+  final int unreadCount;
 }
 
 class ChatMessage {
@@ -34,7 +39,8 @@ class ChatMessage {
       id: json['id']?.toString() ?? '',
       text: json['text']?.toString() ?? '',
       senderUserId: json['senderUserId']?.toString() ?? '',
-      createdAtUtc: DateTime.tryParse(json['createdAtUtc']?.toString() ?? '') ?? DateTime.now().toUtc(),
+      createdAtUtc: DateTime.tryParse(json['createdAtUtc']?.toString() ?? '') ??
+          DateTime.now().toUtc(),
     );
   }
 

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/models/auth_models.dart';
@@ -63,3 +65,26 @@ final currentUserProvider = Provider<AuthUser?>((ref) {
   final auth = ref.watch(authStateProvider);
   return auth.valueOrNull?.user;
 });
+
+/// Id do usuário logado: o do login ou, numa sessão restaurada só pelo token,
+/// o `sub` do JWT (lido localmente, sem validar assinatura — só identifica).
+final currentUserIdProvider = Provider<String?>((ref) {
+  final auth = ref.watch(authStateProvider).valueOrNull;
+  final id = auth?.user?.id;
+  if (id != null && id.isNotEmpty) return id;
+  return jwtSubject(auth?.accessToken);
+});
+
+/// `sub` do payload de um JWT, ou null se o token não for um JWT legível.
+String? jwtSubject(String? token) {
+  final parts = token?.split('.');
+  if (parts == null || parts.length != 3) return null;
+  try {
+    final payload = utf8.decode(base64Url.decode(base64Url.normalize(parts[1])));
+    final data = jsonDecode(payload);
+    final sub = data is Map<String, dynamic> ? data['sub']?.toString() : null;
+    return sub == null || sub.isEmpty ? null : sub;
+  } catch (_) {
+    return null;
+  }
+}

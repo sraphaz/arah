@@ -3487,6 +3487,96 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Não foi possível abrir a câmera ou a galeria. Confira as permissões do app.'**
   String get errorPickImage;
+
+  /// No description provided for @commentsCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} comentários'**
+  String commentsCount(String count);
+
+  /// No description provided for @commentsOne.
+  ///
+  /// In pt, this message translates to:
+  /// **'1 comentário'**
+  String get commentsOne;
+
+  /// No description provided for @saved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvos'**
+  String get saved;
+
+  /// No description provided for @savedTabPosts.
+  ///
+  /// In pt, this message translates to:
+  /// **'Posts'**
+  String get savedTabPosts;
+
+  /// No description provided for @savedTabMarket.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mercado'**
+  String get savedTabMarket;
+
+  /// No description provided for @savedEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada salvo ainda'**
+  String get savedEmpty;
+
+  /// No description provided for @savedEmptyHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque no marcador de um post para guardá-lo aqui.'**
+  String get savedEmptyHint;
+
+  /// No description provided for @savedMarketEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os itens do mercado que você salvar vão aparecer aqui.'**
+  String get savedMarketEmpty;
+
+  /// No description provided for @savedRemove.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover dos salvos'**
+  String get savedRemove;
+
+  /// No description provided for @settingsAccount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conta'**
+  String get settingsAccount;
+
+  /// No description provided for @settingsPreferences.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preferências'**
+  String get settingsPreferences;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escuro'**
+  String get themeDark;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In pt, this message translates to:
+  /// **'Claro'**
+  String get themeLight;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sistema'**
+  String get themeSystem;
+
+  /// No description provided for @chatEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Diga olá para começar a conversa.'**
+  String get chatEmpty;
 }
 
 class _AppLocalizationsDelegate

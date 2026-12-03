@@ -185,7 +185,9 @@ class ArahTypeSet {
         loginTitle = handoffText(family: 'Sora', size: 44, weight: FontWeight.w700, color: color(ArahTextRole.fg), letterSpacing: -1.2, height: 1.02),
         loginLead = handoffText(family: 'Geist', size: 16, weight: FontWeight.w400, color: color(ArahTextRole.fg2), height: 1.5),
         loginFooter = handoffText(family: 'Geist', size: 13, weight: FontWeight.w400, color: color(ArahTextRole.fg3), height: 1.3076923076923077),
-        buttonLg = handoffText(family: 'Geist', size: 16, weight: FontWeight.w600, color: color(ArahTextRole.fg), letterSpacing: -0.1);
+        buttonLg = handoffText(family: 'Geist', size: 16, weight: FontWeight.w600, color: color(ArahTextRole.fg), letterSpacing: -0.1),
+        commentName = handoffText(family: 'Sora', size: 13.5, weight: FontWeight.w600, color: color(ArahTextRole.fg), letterSpacing: -0.1),
+        bubble = handoffText(family: 'Geist', size: 14.5, weight: FontWeight.w400, color: color(ArahTextRole.fg), height: 1.45);
 
   /// título de jornada / hero
   final TextStyle displayXl;
@@ -255,6 +257,10 @@ class ArahTypeSet {
   final TextStyle loginFooter;
   /// rótulo de botão grande
   final TextStyle buttonLg;
+  /// nome do autor num comentário
+  final TextStyle commentName;
+  /// texto de mensagem no chat
+  final TextStyle bubble;
 
   /// Paleta escura do UI kit (padrão do app).
   static final ArahTypeSet dark = ArahTypeSet((role) => switch (role) {
@@ -304,4 +310,6 @@ abstract final class ArahType {
   static TextStyle get loginLead => ArahTypeSet.dark.loginLead;
   static TextStyle get loginFooter => ArahTypeSet.dark.loginFooter;
   static TextStyle get buttonLg => ArahTypeSet.dark.buttonLg;
+  static TextStyle get commentName => ArahTypeSet.dark.commentName;
+  static TextStyle get bubble => ArahTypeSet.dark.bubble;
 }

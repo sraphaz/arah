@@ -1,4 +1,6 @@
+import 'package:arah_app/features/feed/domain/feed_comment.dart';
 import 'package:arah_app/features/feed/presentation/providers/feed_provider.dart';
+import 'package:arah_app/features/feed/presentation/providers/post_comments_provider.dart';
 import 'package:arah_app/features/feed/presentation/screens/post_detail_screen.dart';
 import 'package:arah_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -10,6 +12,26 @@ class _FakeFeedNotifier extends FeedNotifier {
   _FakeFeedNotifier(Ref ref, List<dynamic> items) : super(ref, null) {
     state = FeedState(items: items);
   }
+}
+
+/// Conversa falsa: não vai à rede; já começa com um comentário.
+class _FakeCommentsNotifier extends PostCommentsNotifier {
+  _FakeCommentsNotifier(super.ref, super.key) {
+    state = PostCommentsState(
+      items: [
+        FeedComment(
+          id: 'c1',
+          content: 'Levo luvas e sacos!',
+          createdAtUtc: DateTime.now().toUtc(),
+          authorId: 'u2',
+          authorName: 'João',
+        ),
+      ],
+    );
+  }
+
+  @override
+  Future<void> load() async {}
 }
 
 void main() {
@@ -34,12 +56,15 @@ void main() {
       ProviderScope(
         overrides: [
           feedNotifierProvider('t1').overrideWith((ref) => _FakeFeedNotifier(ref, [item])),
+          postCommentsProvider((territoryId: 't1', postId: 'p1'))
+              .overrideWith((ref) => _FakeCommentsNotifier(
+                  ref, (territoryId: 't1', postId: 'p1'))),
         ],
-        child: MaterialApp(
-          locale: const Locale('pt'),
+        child: const MaterialApp(
+          locale: Locale('pt'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const PostDetailScreen(territoryId: 't1', postId: 'p1'),
+          home: PostDetailScreen(territoryId: 't1', postId: 'p1'),
         ),
       ),
     );
@@ -49,5 +74,10 @@ void main() {
     expect(find.text('Mutirão de limpeza'), findsOneWidget);
     expect(find.text('Encontro da comunidade na praça.'), findsOneWidget);
     expect(find.text('Maria'), findsOneWidget);
+    // Conversa inline com o campo de comentar (UI kit).
+    expect(find.text('1 COMENTÁRIO'), findsOneWidget);
+    expect(find.text('João'), findsOneWidget);
+    expect(find.text('Levo luvas e sacos!'), findsOneWidget);
+    expect(find.text('Escreva um comentário'), findsOneWidget);
   });
 }

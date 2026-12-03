@@ -11,11 +11,9 @@ import '../../../../core/widgets/profile_skeleton.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_state_provider.dart';
 import '../../../membership/presentation/providers/membership_provider.dart';
-import '../../../territories/presentation/widgets/territory_indicator_bar.dart';
 import '../../data/models/me_profile.dart';
 import '../providers/me_profile_provider.dart';
 import '../widgets/interests_sheet.dart';
-import '../widgets/preferences_sheet.dart';
 import '../widgets/profile_stats_row.dart';
 
 /// Perfil: dados do usuário via BFF me/profile; edição (nome, bio) em bottom sheet.
@@ -61,7 +59,7 @@ class ProfileScreen extends ConsumerWidget {
       data: (profile) => _ProfileBody(
         profile: profile,
         onEditTap: () => _showEditProfileSheet(context, ref, profile),
-        onSettings: () => _showSettingsSheet(context),
+        onSettings: () => context.push('/settings'),
         onInterests: () => _showInterestsSheet(context),
         onLogout: () async {
           await ref.read(authStateProvider.notifier).logout();
@@ -83,7 +81,7 @@ class ProfileScreen extends ConsumerWidget {
             label: l10n.settings,
             symbol: 'settings',
             kind: ArahButtonKind.ghost,
-            onPressed: () => _showSettingsSheet(context),
+            onPressed: () => context.push('/settings'),
           ),
         ],
       ),
@@ -96,52 +94,6 @@ class ProfileScreen extends ConsumerWidget {
       isScrollControlled: true,
       useSafeArea: true,
       builder: (_) => const InterestsSheet(),
-    );
-  }
-
-  void _showSettingsSheet(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    void open(BuildContext ctx, VoidCallback action) {
-      Navigator.of(ctx).pop();
-      action();
-    }
-
-    showModalBottomSheet<void>(
-      context: context,
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: ArahSpace.md),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                leading: const ArahMaterialSymbol('landscape', size: 22, color: ArahColors.canopy),
-                title: Text(l10n.myTerritory),
-                onTap: () => open(ctx,
-                    () => TerritoryIndicatorBar.showTerritorySelectorSheet(context)),
-              ),
-              ListTile(
-                leading: const ArahMaterialSymbol('interests', size: 22, color: ArahColors.canopy),
-                title: Text(l10n.myInterests),
-                onTap: () => open(ctx, () => _showInterestsSheet(context)),
-              ),
-              ListTile(
-                leading: const ArahMaterialSymbol('notifications', size: 22, color: ArahColors.canopy),
-                title: Text(l10n.notificationPreferences),
-                onTap: () => open(
-                  ctx,
-                  () => showModalBottomSheet<void>(
-                    context: context,
-                    isScrollControlled: true,
-                    useSafeArea: true,
-                    builder: (_) => const PreferencesSheet(),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 
@@ -372,6 +324,11 @@ class _ProfileBody extends ConsumerWidget {
               tone: ArahTone.alert,
               onTap: () => context.push('/moderation'),
             ),
+          ArahToolTile(
+            symbol: 'bookmark',
+            label: l10n.saved,
+            onTap: () => context.push('/saved'),
+          ),
           ArahToolTile(
             symbol: 'settings',
             label: l10n.settings,

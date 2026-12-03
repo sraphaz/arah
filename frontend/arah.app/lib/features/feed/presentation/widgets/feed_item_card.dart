@@ -1,0 +1,94 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../l10n/app_localizations.dart';
+import '../../domain/feed_interaction.dart';
+import '../providers/feed_provider.dart';
+import '../providers/saved_posts_provider.dart';
+import 'feed_item_view.dart';
+import 'feed_post_card.dart';
+
+/// [FeedPostCard] montado a partir de um item do feed, com curtir,
+/// compartilhar e salvar ligados. O feed e o detalhe do post usam o mesmo.
+class FeedItemCard extends ConsumerWidget {
+  const FeedItemCard({
+    super.key,
+    required this.item,
+    required this.territoryId,
+    this.onTap,
+    this.onCommentPressed,
+    this.onMorePressed,
+    this.interactive = true,
+  });
+
+  final Map<String, dynamic>? item;
+  final String territoryId;
+  final VoidCallback? onTap;
+  final VoidCallback? onCommentPressed;
+  final VoidCallback? onMorePressed;
+
+  /// Sem o item no feed (deep-link), curtir e compartilhar ficam desligados.
+  final bool interactive;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final view = FeedItemView(item);
+    final postId = view.postId;
+    final title =
+        view.title ?? AppLocalizations.of(context)!.postDefaultTitle;
+    final counts =
+        FeedPostCounts.fromJson(item?['counts'] as Map<String, dynamic>?);
+    final interactions = FeedUserInteractions.fromJson(
+      item?['userInteractions'] as Map<String, dynamic>?,
+    );
+    final saved = ref.watch(savedPostsProvider);
+    final isSaved = saved.any((p) => p.postId == postId);
+    final canInteract = interactive && postId.isNotEmpty;
+    FeedNotifier notifier() =>
+        ref.read(feedNotifierProvider(territoryId).notifier);
+
+    return FeedPostCard(
+      title: title,
+      authorName: view.authorName ?? title,
+      authorInitial: view.authorName,
+      authorHandle: view.authorHandle,
+      authorRole: view.authorRole,
+      authorAvatarUrl: view.authorAvatarUrl,
+      authorAvatarColor: view.authorAvatarColor,
+      timeLabel: view.timeLabel(context),
+      content: view.content,
+      type: FeedPostCard.typeFromString(view.type),
+      visibilityLabel: view.visibilityLabel(context),
+      likeCount: counts.likes,
+      commentCount: counts.comments,
+      shareCount: counts.shares,
+      isLiked: interactions.liked,
+      isShared: interactions.shared,
+      isSaved: isSaved,
+      mediaUrls: view.mediaUrls,
+      isPinned: view.isPinned,
+      onTap: onTap,
+      onMorePressed: onMorePressed,
+      onLikePressed: canInteract
+          ? () => notifier()
+              .interact(postId: postId, action: FeedInteractionAction.like)
+          : null,
+      onCommentPressed: onCommentPressed,
+      onSharePressed: canInteract
+          ? () => notifier()
+              .interact(postId: postId, action: FeedInteractionAction.share)
+          : null,
+      onSavePressed: postId.isEmpty
+          ? null
+          : () => ref.read(savedPostsProvider.notifier).toggle(
+                SavedPost(
+                  postId: postId,
+                  territoryId: territoryId,
+                  title: title,
+                  authorName: view.authorName,
+                  savedAt: DateTime.now().toUtc(),
+                ),
+              ),
+    );
+  }
+}

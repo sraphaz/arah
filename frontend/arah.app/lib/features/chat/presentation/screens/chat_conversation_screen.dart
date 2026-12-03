@@ -2,12 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../core/config/constants.dart';
+import '../../../../core/design_system.dart';
 import '../../../../core/network/api_exception.dart';
-import '../../../../core/theme/app_design_tokens.dart';
 import '../../../../core/widgets/app_snackbar.dart';
-import '../../../../core/widgets/arah_app_bar.dart';
-import '../../../../core/widgets/arah_scaffold.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_state_provider.dart';
 import '../providers/chat_provider.dart';
@@ -54,110 +51,48 @@ class _ChatConversationScreenState extends ConsumerState<ChatConversationScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colors = context.appColors;
     final state = ref.watch(chatConversationProvider(widget.conversationId));
-    final currentUserId = ref.watch(currentUserProvider)?.id;
-    final timeFormat = DateFormat('HH:mm');
+    // Sessão restaurada não traz o usuário: o id vem do token.
+    final currentUserId = ref.watch(currentUserIdProvider);
+    final timeFormat = DateFormat.Hm(Localizations.localeOf(context).toLanguageTag());
 
-    return ArahScaffold(
-      appBar: ArahAppBar(title: Text(widget.title ?? l10n.conversation)),
+    final Widget messages;
+    if (state.isLoading && state.messages.isEmpty) {
+      messages = const Center(child: CircularProgressIndicator());
+    } else if (state.messages.isEmpty) {
+      messages = ArahPageMessage(
+        child: ArahEmptyState(symbol: 'forum', title: l10n.chatEmpty),
+      );
+    } else {
+      messages = ListView.builder(
+        padding: const EdgeInsets.fromLTRB(
+            ArahSpace.page, ArahSpace.sm, ArahSpace.page, ArahSpace.md),
+        itemCount: state.messages.length,
+        itemBuilder: (context, index) {
+          final msg = state.messages[index];
+          final isMine = currentUserId != null &&
+              currentUserId.isNotEmpty &&
+              msg.senderUserId == currentUserId;
+          return ArahMessageBubble(
+            text: msg.text,
+            mine: isMine,
+            time: timeFormat.format(msg.createdAtUtc.toLocal()),
+          );
+        },
+      );
+    }
+
+    return ArahPage(
+      title: widget.title ?? l10n.conversation,
       body: Column(
         children: [
-          Expanded(
-            child: state.isLoading && state.messages.isEmpty
-                ? Center(
-                    child: SizedBox(
-                      width: AppConstants.loadingIndicatorSize,
-                      height: AppConstants.loadingIndicatorSize,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: colors.primary,
-                      ),
-                    ),
-                  )
-                : ListView.builder(
-                    padding: const EdgeInsets.all(AppConstants.spacingMd),
-                    itemCount: state.messages.length,
-                    itemBuilder: (context, index) {
-                      final msg = state.messages[index];
-                      final isMine = currentUserId != null &&
-                          currentUserId.isNotEmpty &&
-                          msg.senderUserId == currentUserId;
-                      return Align(
-                        alignment: isMine ? Alignment.centerRight : Alignment.centerLeft,
-                        child: Container(
-                          constraints: BoxConstraints(
-                            maxWidth: MediaQuery.sizeOf(context).width * 0.78,
-                          ),
-                          margin: const EdgeInsets.only(bottom: AppConstants.spacingSm),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppConstants.spacingMd,
-                            vertical: AppConstants.spacingSm,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isMine
-                                ? colors.primary.withValues(alpha: 0.18)
-                                : colors.surfaceContainer,
-                            borderRadius: BorderRadius.circular(AppConstants.radiusMd),
-                            border: Border.all(
-                              color: isMine ? colors.accentBorder : colors.outlineSubtle,
-                            ),
-                          ),
-                          child: Column(
-                            crossAxisAlignment:
-                                isMine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                msg.text,
-                                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                      color: colors.onSurface,
-                                    ),
-                              ),
-                              const SizedBox(height: AppConstants.spacingXs),
-                              Text(
-                                timeFormat.format(msg.createdAtUtc.toLocal()),
-                                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                      color: colors.onSurfaceSubtle,
-                                    ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-          ),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(AppConstants.spacingSm),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _controller,
-                      decoration: InputDecoration(
-                        hintText: l10n.messageHint,
-                        border: const OutlineInputBorder(),
-                      ),
-                      onSubmitted: (_) => _send(),
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: _sending ? null : _send,
-                    icon: _sending
-                        ? SizedBox(
-                            width: AppConstants.loadingIndicatorSize,
-                            height: AppConstants.loadingIndicatorSize,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: colors.primary,
-                            ),
-                          )
-                        : Icon(Icons.send, color: colors.primary),
-                  ),
-                ],
-              ),
-            ),
+          Expanded(child: messages),
+          ArahComposer(
+            controller: _controller,
+            hint: l10n.messageHint,
+            sendLabel: l10n.send,
+            sending: _sending,
+            onSend: _send,
           ),
         ],
       ),

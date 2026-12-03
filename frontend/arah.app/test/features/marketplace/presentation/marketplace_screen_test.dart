@@ -1,0 +1,63 @@
+import 'package:arah_app/core/providers/territory_provider.dart';
+import 'package:arah_app/features/marketplace/data/models/marketplace_item.dart';
+import 'package:arah_app/features/marketplace/presentation/providers/marketplace_provider.dart';
+import 'package:arah_app/features/marketplace/presentation/screens/marketplace_screen.dart';
+import 'package:arah_app/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Mercado com itens fixos, sem rede.
+class _FakeMarketplaceNotifier extends MarketplaceNotifier {
+  _FakeMarketplaceNotifier(super.ref, List<MarketplaceSearchItem> items) {
+    state = MarketplaceState(items: items);
+  }
+
+  @override
+  Future<void> search(String query) async {}
+
+  @override
+  Future<void> loadMyStore() async {}
+}
+
+void main() {
+  testWidgets('Mercado mostra produtos em grade com preço em reais',
+      (tester) async {
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        selectedTerritoryIdValueProvider.overrideWithValue('t1'),
+        marketplaceProvider.overrideWith((ref) => _FakeMarketplaceNotifier(ref, const [
+              MarketplaceSearchItem(
+                id: 'i1',
+                title: 'Doce de banana caseiro',
+                description: '',
+                priceAmount: 18,
+                currency: 'BRL',
+                storeName: 'Doces da Ana',
+              ),
+              MarketplaceSearchItem(
+                id: 'i2',
+                title: 'Cocada de forno',
+                description: '',
+                priceAmount: 12,
+                currency: 'BRL',
+                storeName: 'Doces da Ana',
+              ),
+            ])),
+      ],
+      child: const MaterialApp(
+        locale: Locale('pt'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: MarketplaceScreen(),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Buscar'), findsOneWidget);
+    expect(find.text('Minha loja'), findsOneWidget);
+    expect(find.text('Doce de banana caseiro'), findsOneWidget);
+    expect(find.text('Cocada de forno'), findsOneWidget);
+    expect(find.textContaining('18,00'), findsOneWidget);
+  });
+}

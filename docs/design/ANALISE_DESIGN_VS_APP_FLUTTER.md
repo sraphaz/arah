@@ -151,7 +151,7 @@ Legenda de fidelidade visual/UX (não de “API existe”):
 | Notificações | `notifications_screen.dart` | ✅ | **B+** | Cards do kit com lido/não lido (UX onda 1) |
 | Perfil | `profile_screen.dart` | ✅ | **A−** | Avatar com selo, estatísticas, Minha conta em grade, interesses (UX onda 2) |
 | Configurações | `settings_screen.dart` | ✅ | **A−** | Tela dedicada em grupos (UX onda 3) |
-| Mercado | `marketplace_screen.dart` | ✅ | **C** | Busca + ListTile; sem grade, detalhe, sacola visual, PIX journey |
+| Mercado | `marketplace_screen.dart` | ✅ | **A−** | Grade de produtos, seletor em blocos, sacola fixa e checkout PIX; compra coletiva depende do backend (F17) |
 | Minha loja | tab no marketplace | ✅ | **B+** | Convite e painel do `StoreScreen` (saldo, pagamento, produtos); vendas do mês/pedidos e formas de pagamento dependem do backend |
 | Eleições & votação | `governance_screen.dart` | ✅ | **A−** | Visual do `ElectionsScreen` (opções, resultado nas opções, aviso para visitante); candidatos com avatar e proposta dependem do backend |
 | Gestão / curadoria | `moderation_screen.dart` | ✅ | **B+** | Cabeçalho do curador, números, fila com aprovar/recusar e atalho de votação do `ManageScreen` |

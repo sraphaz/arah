@@ -726,5 +726,7 @@
   "curationOpenVotingHint": "Conselho, representantes, consultas",
   "moderationStatusDone": "Concluído",
   "moderationStatusCancelled": "Cancelado",
-  "moderationStatusAuto": "Automático"
+  "moderationStatusAuto": "Automático",
+  "addToCartAction": "Adicionar à sacola",
+  "marketNotice": "Economia local do território: compre de quem mora aqui."
 }

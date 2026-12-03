@@ -726,5 +726,7 @@
   "curationOpenVotingHint": "Council, representatives, consultations",
   "moderationStatusDone": "Done",
   "moderationStatusCancelled": "Cancelled",
-  "moderationStatusAuto": "Automatic"
+  "moderationStatusAuto": "Automatic",
+  "addToCartAction": "Add to bag",
+  "marketNotice": "Local economy: buy from people who live here."
 }

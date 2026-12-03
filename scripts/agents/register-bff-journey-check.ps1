@@ -11,7 +11,8 @@ param(
 $ErrorActionPreference = 'Stop'
 $Root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $registry = 'backend/Arah.Api.Bff/Journeys/BffJourneyRegistry.cs'
-$testGlob = 'backend/Tests/Arah.Tests/Bff/'
+# Testes do BFF: projeto próprio (Arah.Tests.Bff) ou a pasta antiga dentro de Arah.Tests.
+$testGlobs = @('backend/Tests/Arah.Tests.Bff/', 'backend/Tests/Arah.Tests/Bff/')
 
 Push-Location $Root
 try {
@@ -32,9 +33,9 @@ $errors = @()
 if ($norm -notcontains $registry) {
     $errors += "Alteração em Arah.Api.Bff sem atualizar $registry"
 }
-$hasBffTest = $norm | Where-Object { $_ -like "$testGlob*" }
+$hasBffTest = $norm | Where-Object { $file = $_; $testGlobs | Where-Object { $file -like "$_*" } }
 if (-not $hasBffTest) {
-    $errors += "Alteração BFF sem testes em $testGlob"
+    $errors += "Alteração BFF sem testes em $($testGlobs -join ' ou ')"
 }
 
 foreach ($e in $errors) { Write-Error $e }

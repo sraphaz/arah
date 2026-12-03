@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:arah_app/features/connections/data/models/connection_privacy.dart';
 import 'package:arah_app/features/connections/data/repositories/connections_repository.dart';
 import 'package:arah_app/features/connections/presentation/providers/connection_privacy_provider.dart';
@@ -41,7 +43,51 @@ Widget _app(ConnectionsRepository repo) => ProviderScope(
       ),
     );
 
+/// Responde quando o teste mandar, para simular requisições lentas.
+class _SlowConnectionsRepository extends _FakeConnectionsRepository {
+  final gates = <Completer<void>>[];
+
+  @override
+  Future<ConnectionPrivacy> updatePrivacy(ConnectionPrivacy privacy) async {
+    final gate = Completer<void>();
+    gates.add(gate);
+    await gate.future;
+    saved.add(privacy.toJson());
+    return privacy;
+  }
+}
+
 void main() {
+  test('duas escolhas seguidas gravam em ordem e a última vence', () async {
+    final repo = _SlowConnectionsRepository();
+    final container = ProviderContainer(
+      overrides: [connectionsRepositoryProvider.overrideWithValue(repo)],
+    );
+    addTearDown(container.dispose);
+    final sub = container.listen(connectionPrivacyProvider, (_, __) {});
+    addTearDown(sub.close);
+    final notifier = container.read(connectionPrivacyProvider.notifier);
+    await Future<void>.delayed(Duration.zero);
+    final base = container.read(connectionPrivacyProvider).value!;
+
+    final first = notifier.update(base.copyWith(whoCanAddMe: WhoCanAddMe.residentsOnly));
+    final second = notifier.update(base.copyWith(whoCanAddMe: WhoCanAddMe.disabled));
+    await Future<void>.delayed(Duration.zero);
+    // Só uma requisição por vez.
+    expect(repo.gates, hasLength(1));
+    repo.gates[0].complete();
+    await Future<void>.delayed(Duration.zero);
+    expect(container.read(connectionPrivacyProvider).value!.whoCanAddMe,
+        WhoCanAddMe.disabled);
+    expect(repo.gates, hasLength(2));
+    repo.gates[1].complete();
+    await Future.wait([first, second]);
+
+    expect(repo.saved.map((j) => j['whoCanAddMe']), ['ResidentsOnly', 'Disabled']);
+    expect(container.read(connectionPrivacyProvider).value!.whoCanAddMe,
+        WhoCanAddMe.disabled);
+  });
+
   test('nomes da API em PascalCase, ida e volta', () {
     const privacy = ConnectionPrivacy(
       whoCanAddMe: WhoCanAddMe.residentsOnly,

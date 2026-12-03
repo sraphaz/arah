@@ -22,26 +22,50 @@ class ConnectionPrivacyNotifier
 
   final ConnectionsRepository _repository;
 
+  /// Último valor confirmado pela API (para onde voltar se ela recusar).
+  ConnectionPrivacy? _confirmed;
+
+  /// O que o usuário escolheu por último e ainda falta gravar.
+  ConnectionPrivacy? _wanted;
+
+  /// Gravação em andamento: as escolhas seguintes esperam por ela.
+  Future<void>? _saving;
+
   Future<void> load() async {
     state = const AsyncValue.loading();
     try {
       final privacy = await _repository.getPrivacy();
+      _confirmed = privacy;
       if (mounted) state = AsyncValue.data(privacy);
     } catch (e, st) {
       if (mounted) state = AsyncValue.error(e, st);
     }
   }
 
-  /// Mostra a mudança na hora e grava; se a API recusar, volta e lança.
-  Future<void> update(ConnectionPrivacy next) async {
-    final before = state.valueOrNull;
-    state = AsyncValue.data(next);
-    try {
-      final saved = await _repository.updatePrivacy(next);
-      if (mounted) state = AsyncValue.data(saved);
-    } catch (_) {
-      if (mounted && before != null) state = AsyncValue.data(before);
-      rethrow;
+  /// Mostra a escolha na hora e grava em fila: uma requisição por vez, sempre
+  /// com a escolha mais recente, para uma resposta antiga não sobrescrever a
+  /// nova. Se a API recusar, volta ao último valor confirmado e lança.
+  Future<void> update(ConnectionPrivacy next) {
+    _wanted = next;
+    if (mounted) state = AsyncValue.data(next);
+    return _saving ??= _drain().whenComplete(() => _saving = null);
+  }
+
+  Future<void> _drain() async {
+    while (_wanted != null) {
+      final sending = _wanted!;
+      _wanted = null;
+      try {
+        final saved = await _repository.updatePrivacy(sending);
+        _confirmed = saved;
+        // Só mostra a resposta se nada mais novo foi escolhido enquanto isso.
+        if (_wanted == null && mounted) state = AsyncValue.data(saved);
+      } catch (_) {
+        _wanted = null;
+        final back = _confirmed;
+        if (mounted && back != null) state = AsyncValue.data(back);
+        rethrow;
+      }
     }
   }
 }

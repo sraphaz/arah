@@ -2206,4 +2206,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileUpdateError => 'Could not save your profile right now.';
+
+  @override
+  String get connectionPrivacy => 'Connection privacy';
+
+  @override
+  String get privacyWhoCanAddMe => 'Who can add me';
+
+  @override
+  String get privacyAddAnyone => 'Anyone';
+
+  @override
+  String get privacyAddResidents => 'Residents only';
+
+  @override
+  String get privacyAddConnections => 'Only people I added';
+
+  @override
+  String get privacyAddNobody => 'No one';
+
+  @override
+  String get privacyWhoCanSee => 'Who can see my connections';
+
+  @override
+  String get privacySeeOnlyMe => 'Only me';
+
+  @override
+  String get privacySeeConnections => 'My connections';
+
+  @override
+  String get privacySeeTerritory => 'People in the territory';
+
+  @override
+  String get privacySeeEveryone => 'Everyone';
+
+  @override
+  String get privacyShowInProfile => 'Show connections on my profile';
+
+  @override
+  String get privacySaveError => 'Could not save your privacy settings right now.';
 }

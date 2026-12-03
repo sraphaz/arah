@@ -801,5 +801,18 @@
   "language": "Language",
   "changePhoto": "Change photo",
   "photoPickError": "Could not open the photo.",
-  "profileUpdateError": "Could not save your profile right now."
+  "profileUpdateError": "Could not save your profile right now.",
+  "connectionPrivacy": "Connection privacy",
+  "privacyWhoCanAddMe": "Who can add me",
+  "privacyAddAnyone": "Anyone",
+  "privacyAddResidents": "Residents only",
+  "privacyAddConnections": "Only people I added",
+  "privacyAddNobody": "No one",
+  "privacyWhoCanSee": "Who can see my connections",
+  "privacySeeOnlyMe": "Only me",
+  "privacySeeConnections": "My connections",
+  "privacySeeTerritory": "People in the territory",
+  "privacySeeEveryone": "Everyone",
+  "privacyShowInProfile": "Show connections on my profile",
+  "privacySaveError": "Could not save your privacy settings right now."
 }

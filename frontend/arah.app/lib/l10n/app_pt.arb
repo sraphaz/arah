@@ -801,5 +801,18 @@
   "language": "Idioma",
   "changePhoto": "Trocar foto",
   "photoPickError": "Não foi possível abrir a foto.",
-  "profileUpdateError": "Não foi possível salvar o perfil agora."
+  "profileUpdateError": "Não foi possível salvar o perfil agora.",
+  "connectionPrivacy": "Privacidade das conexões",
+  "privacyWhoCanAddMe": "Quem pode me adicionar",
+  "privacyAddAnyone": "Qualquer pessoa",
+  "privacyAddResidents": "Só moradores",
+  "privacyAddConnections": "Só quem eu já adicionei",
+  "privacyAddNobody": "Ninguém",
+  "privacyWhoCanSee": "Quem vê minhas conexões",
+  "privacySeeOnlyMe": "Só eu",
+  "privacySeeConnections": "Minhas conexões",
+  "privacySeeTerritory": "Quem é do território",
+  "privacySeeEveryone": "Todo mundo",
+  "privacyShowInProfile": "Mostrar conexões no meu perfil",
+  "privacySaveError": "Não foi possível salvar a privacidade agora."
 }

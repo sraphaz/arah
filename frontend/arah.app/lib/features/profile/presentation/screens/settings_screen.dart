@@ -116,6 +116,12 @@ class SettingsScreen extends ConsumerWidget {
                 onTap: () => context.push('/settings/blocked'),
               ),
               ArahSettingsRow(
+                symbol: 'group',
+                label: l10n.connectionPrivacy,
+                tone: ArahTone.water,
+                onTap: () => context.push('/settings/connections-privacy'),
+              ),
+              ArahSettingsRow(
                 symbol: 'ios_share',
                 label: l10n.exportMyData,
                 tone: ArahTone.water,

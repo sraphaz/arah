@@ -13,6 +13,7 @@ import 'features/auth/presentation/providers/auth_state_provider.dart';
 import 'features/home/presentation/screens/main_shell_screen.dart';
 import 'features/map/presentation/screens/map_screen.dart';
 import 'features/events/presentation/screens/events_screen.dart';
+import 'features/connections/presentation/screens/connection_privacy_screen.dart';
 import 'features/connections/presentation/screens/connections_screen.dart';
 import 'features/alerts/presentation/screens/alerts_screen.dart';
 import 'features/membership/presentation/screens/membership_screen.dart';
@@ -202,6 +203,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       _fadeRoute(
         path: '/settings',
         builder: (_, __) => const SettingsScreen(),
+      ),
+      _fadeRoute(
+        path: '/settings/connections-privacy',
+        builder: (_, __) => const ConnectionPrivacyScreen(),
       ),
       _fadeRoute(
         path: '/settings/blocked',

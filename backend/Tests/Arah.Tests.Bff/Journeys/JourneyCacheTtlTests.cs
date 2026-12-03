@@ -77,7 +77,6 @@ public sealed class JourneyCacheTtlTests
     [InlineData("marketplace/search")]
     [InlineData("me")]
     [InlineData("me/devices")]
-    [InlineData("connections")]
     [InlineData("connections/suggestions")]
     [InlineData("territories")]
     [InlineData("membership/me")]

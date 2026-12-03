@@ -4226,6 +4226,84 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Não foi possível salvar o perfil agora.'**
   String get profileUpdateError;
+
+  /// No description provided for @connectionPrivacy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Privacidade das conexões'**
+  String get connectionPrivacy;
+
+  /// No description provided for @privacyWhoCanAddMe.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem pode me adicionar'**
+  String get privacyWhoCanAddMe;
+
+  /// No description provided for @privacyAddAnyone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Qualquer pessoa'**
+  String get privacyAddAnyone;
+
+  /// No description provided for @privacyAddResidents.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só moradores'**
+  String get privacyAddResidents;
+
+  /// No description provided for @privacyAddConnections.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só quem eu já adicionei'**
+  String get privacyAddConnections;
+
+  /// No description provided for @privacyAddNobody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ninguém'**
+  String get privacyAddNobody;
+
+  /// No description provided for @privacyWhoCanSee.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem vê minhas conexões'**
+  String get privacyWhoCanSee;
+
+  /// No description provided for @privacySeeOnlyMe.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só eu'**
+  String get privacySeeOnlyMe;
+
+  /// No description provided for @privacySeeConnections.
+  ///
+  /// In pt, this message translates to:
+  /// **'Minhas conexões'**
+  String get privacySeeConnections;
+
+  /// No description provided for @privacySeeTerritory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem é do território'**
+  String get privacySeeTerritory;
+
+  /// No description provided for @privacySeeEveryone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todo mundo'**
+  String get privacySeeEveryone;
+
+  /// No description provided for @privacyShowInProfile.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mostrar conexões no meu perfil'**
+  String get privacyShowInProfile;
+
+  /// No description provided for @privacySaveError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível salvar a privacidade agora.'**
+  String get privacySaveError;
 }
 
 class _AppLocalizationsDelegate

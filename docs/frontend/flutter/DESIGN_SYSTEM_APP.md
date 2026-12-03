@@ -25,7 +25,7 @@ O app segue o UI kit do handoff (`design-system/ui_kits/app`), mas por um sistem
 
 ## Checks sem Flutter nem PowerShell
 
-Rodam só com Python e pegam a maior parte dos erros antes do CI:
+Rodam só com Python e pegam a maior parte dos erros antes do CI (os dois primeiros e os testes do gate juntos em `scripts/harness/app-ux-checks.sh`, que o Spec Harness roda para a spec `app-ux-handoff`):
 
 ```bash
 python3 frontend/arah.app/tool/gen_design_tokens.py --check   # tokens em dia

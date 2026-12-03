@@ -44,3 +44,7 @@ agent-activity.json
 route.json
 audit.json
 
+
+# Python
+__pycache__/
+*.pyc

@@ -48,14 +48,10 @@ acceptance:
     evidence: ".github/workflows/ux-audit.yml (branch claude/ux-audit*) + npm run test:pixel-parity"
 
 harness:
+  # O Spec Harness (SDD) roda isto; Flutter (analyze/test) fica no CI do app.
   commands:
-    - "python3 frontend/arah.app/tool/gen_design_tokens.py --check"
-    - "python3 frontend/arah.app/tool/check_material_symbols.py"
-    - "python3 scripts/agents/design_gate_check.py --base origin/main"
-    - "cd frontend/arah.app && flutter analyze --no-fatal-infos && flutter test"
+    - "scripts/harness/app-ux-checks.sh"
   scripts:
-    - scripts/agents/design-gate-check.ps1
-    - scripts/agents/design_gate_check.py
     - scripts/agents/design-ia-gate-check.ps1
   agents:
     - flutter

@@ -154,7 +154,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           height: 40,
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: HandoffSurface.line),
+                            border: Border.all(color: ArahColors.line),
                           ),
                           alignment: Alignment.center,
                           child: const ArahMaterialSymbol(
@@ -173,7 +173,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         l10n.onboardingHeaderTitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: hDisplay(21, letterSpacing: -0.4),
+                        style: ArahType.displayLg,
                       ),
                     ),
                   ],

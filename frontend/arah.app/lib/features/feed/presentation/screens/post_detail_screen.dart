@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/design_system.dart';
 import '../../../../core/config/constants.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/widgets/app_snackbar.dart';
@@ -186,9 +187,8 @@ class _PostBody extends StatelessWidget {
                       backgroundColor: theme.colorScheme.primaryContainer,
                       child: Text(
                         ((authorName?.isNotEmpty == true ? authorName! : title)[0]).toUpperCase(),
-                        style: TextStyle(
+                        style: context.type.itemTitle.copyWith(
                           color: theme.colorScheme.onPrimaryContainer,
-                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -331,8 +331,9 @@ class _Action extends StatelessWidget {
     return Expanded(
       child: TextButton.icon(
         onPressed: onPressed,
+        style: TextButton.styleFrom(foregroundColor: color),
         icon: Icon(icon, size: 20, color: color),
-        label: Text(label, style: TextStyle(color: color)),
+        label: Text(label),
       ),
     );
   }

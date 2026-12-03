@@ -7,7 +7,6 @@ import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/current_territory_name_provider.dart';
 import '../../../../core/theme/arah_motion.dart';
 import '../../../../core/theme/app_design_tokens.dart';
-import '../../../../core/theme/handoff_paint.dart';
 import '../../../../core/widgets/arah_empty_state.dart';
 import '../../../../core/widgets/arah_error_state.dart';
 import '../../../../core/widgets/shimmer_skeleton.dart';
@@ -474,11 +473,10 @@ class _FeedListState extends ConsumerState<_FeedList> {
           Center(
             child: Text(
               _footerLabel(context, territory),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    fontSize: 12.5,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    letterSpacing: 0.2,
-                  ),
+              style: ArahType.meta.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                letterSpacing: 0.2,
+              ),
               textAlign: TextAlign.center,
             ),
           ),
@@ -658,19 +656,14 @@ class _FeedFilterChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(999),
-          color: selected ? HandoffColors.greenDim : Colors.transparent,
+          color: selected ? ArahColors.canopyDim : Colors.transparent,
           border: Border.all(
-            color: selected ? Colors.transparent : HandoffSurface.line,
+            color: selected ? Colors.transparent : ArahColors.line,
           ),
         ),
         child: Text(
           label,
-          style: hSans(13,
-              weight: FontWeight.w500,
-              letterSpacing: -0.1,
-              color: selected
-                  ? AppDesignTokens.primary
-                  : AppDesignTokens.onSurfaceMuted),
+          style: ArahType.chip.copyWith(color: selected ? AppDesignTokens.primary : AppDesignTokens.onSurfaceMuted),
         ),
       ),
     ),

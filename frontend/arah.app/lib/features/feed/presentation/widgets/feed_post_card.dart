@@ -109,7 +109,7 @@ class FeedPostCard extends StatelessWidget {
     final isResidentAuthor = authorRole != null &&
         ArahRoleBadge.kindFrom(authorRole!) == ArahRoleKind.resident;
     const fg3 = AppDesignTokens.onSurfaceSubtle;
-    final meta = hSans(12.5, color: fg3);
+    final meta = ArahType.meta;
     final dot = Opacity(opacity: 0.5, child: Text('·', style: meta));
 
     // Handoff: PostCard (screens1.jsx) — Card glow, padding 16.
@@ -120,7 +120,7 @@ class FeedPostCard extends StatelessWidget {
       glow: true,
       onTap: onTap,
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 16 - _actionSlack),
-      borderColor: isPinned ? HandoffColors.pinnedBorder : HandoffSurface.line,
+      borderColor: isPinned ? ArahColors.pinnedBorder : ArahColors.line,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -142,10 +142,7 @@ class FeedPostCard extends StatelessWidget {
                     const SizedBox(width: 5),
                     Text(
                       AppLocalizations.of(context)!.feedPinnedByCouncil,
-                      style: hSans(11.5,
-                          weight: FontWeight.w600,
-                          letterSpacing: 0.2,
-                          color: AppDesignTokens.warning),
+                      style: ArahType.pill.copyWith(color: AppDesignTokens.warning),
                     ),
                   ],
                 ),
@@ -189,8 +186,7 @@ class FeedPostCard extends StatelessWidget {
                                   size: 12, color: AppDesignTokens.primary),
                               const SizedBox(width: 3),
                               Text(visibilityLabel!,
-                                  style: hSans(12.5,
-                                      color: AppDesignTokens.primary)),
+                                  style: ArahType.meta.copyWith(color: AppDesignTokens.primary)),
                             ],
                           ),
                       ],
@@ -205,7 +201,7 @@ class FeedPostCard extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
-                    color: HandoffColors.alertDim,
+                    color: ArahColors.alertDim,
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Row(
@@ -215,9 +211,7 @@ class FeedPostCard extends StatelessWidget {
                           size: 14, fill: 1, color: AppDesignTokens.warning),
                       const SizedBox(width: 5),
                       Text(AppLocalizations.of(context)!.alert,
-                          style: hSans(11.5,
-                              weight: FontWeight.w600,
-                              color: AppDesignTokens.warning)),
+                          style: ArahType.pillTight.copyWith(color: AppDesignTokens.warning)),
                     ],
                   ),
                 ),
@@ -234,13 +228,12 @@ class FeedPostCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               CssLineHeightText(title,
-                  style: hDisplay(17, height: 1.3, letterSpacing: -0.3)),
+                  style: ArahType.postTitle),
               if (content?.isNotEmpty ?? false) ...[
                 const SizedBox(height: 6),
                 CssLineHeightText(
                   content!,
-                  style: hSans(14.5,
-                      height: 1.55, color: AppDesignTokens.onSurfaceMuted),
+                  style: ArahType.postBody,
                 ),
               ],
               if (mediaUrls.isNotEmpty) ...[
@@ -328,7 +321,7 @@ class _FeedMedia extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: HandoffSurface.line),
+        border: Border.all(color: ArahColors.line),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(13),
@@ -341,7 +334,7 @@ class _FeedMedia extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.bottomCenter,
                     end: Alignment.topCenter,
-                    colors: [HandoffColors.photoScrim, HandoffColors.photoScrimClear],
+                    colors: [ArahColors.photoScrim, ArahColors.photoScrimClear],
                     stops: [0, 0.5],
                   ),
                 ),
@@ -372,7 +365,7 @@ class _FeedAvatar extends StatelessWidget {
   static const double _size = 42;
 
   /// Paleta de `post.avatar` em data.jsx.
-  static const _palette = HandoffColors.avatarPalette;
+  static const _palette = AppAvatarPalette.colors;
 
   static Color colorFor(String name) {
     var h = 0;
@@ -414,15 +407,14 @@ class _FeedAvatar extends StatelessWidget {
           foregroundDecoration: const InsetTopHighlight(
             borderRadius: _size / 2,
             borderWidth: 0,
-            color: HandoffColors.avatarHighlight,
+            color: ArahColors.avatarHighlight,
           ),
           alignment: Alignment.center,
           child: hasPhoto
               ? null
               : Text(
                   initials.isNotEmpty ? initials : '?',
-                  style: hDisplay(_size * 0.36,
-                      color: HandoffColors.white, letterSpacing: 0.2),
+                  style: arahInitialsStyle(_size),
                 ),
         ),
         if (resident)
@@ -443,7 +435,7 @@ class _FeedAvatar extends StatelessWidget {
                 'verified',
                 size: _size * 0.26,
                 fill: 1,
-                color: HandoffColors.residentCheck,
+                color: ArahColors.residentCheck,
               ),
             ),
           ),
@@ -501,7 +493,7 @@ class _InteractionButton extends StatelessWidget {
                 if (count != null) ...[
                   const SizedBox(width: 6),
                   Text('$count',
-                      style: hSans(13.5, weight: FontWeight.w500, color: color)),
+                      style: ArahType.action.copyWith(color: color)),
                 ],
               ],
             ),
@@ -526,7 +518,7 @@ class _AuthorLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final nameStyle = hDisplay(15, letterSpacing: -0.2);
+    final nameStyle = ArahType.name;
     final hasRole = role != null && role!.isNotEmpty;
     if (!hasRole) return Text(name, style: nameStyle);
     final badge = ArahRoleBadge(role: role!);

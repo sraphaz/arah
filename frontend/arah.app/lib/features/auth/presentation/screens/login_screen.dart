@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/config/constants.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_design_tokens.dart';
+import '../../../../core/theme/handoff_paint.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/arah_brand_header.dart';
 import '../../../../core/widgets/arah_glass_card.dart';
@@ -242,60 +243,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             const SizedBox(height: 22),
                             Text(
                               l10n.loginEyebrow,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .labelLarge
-                                  ?.copyWith(
-                                    color: colors.primary,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                    fontVariations: const [
-                                      FontVariation('wght', 600)
-                                    ],
-                                    letterSpacing: 1.4,
-                                    // Altura medida no alinhamento com o
-                                    // handoff (a do labelLarge do Material
-                                    // 2021); não segue a escala do tema.
-                                    height: 20 / 14,
-                                  ),
+                              style: ArahType.loginEyebrow
+                                  .copyWith(color: colors.primary),
                             ),
                             const SizedBox(height: 10),
                             Text(
                               l10n.appTitle,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .displaySmall
-                                  ?.copyWith(
-                                    color: colors.onSurface,
-                                    fontSize: 44,
-                                    height: 1.02,
-                                    fontWeight: FontWeight.w700,
-                                    fontVariations: const [
-                                      FontVariation('wght', 700)
-                                    ],
-                                    letterSpacing: -1.2,
-                                  ),
+                              style: ArahType.loginTitle
+                                  .copyWith(color: colors.onSurface),
                             ),
                             const SizedBox(height: 14),
                             ConstrainedBox(
                               constraints: const BoxConstraints(maxWidth: 300),
                               child: Text(
                                 l10n.loginLead,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodyLarge
-                                    ?.copyWith(
-                                  color: colors.onSurfaceVariant,
-                                  fontSize: 16,
-                                  height: 1.5,
-                                  // O tema põe 0.5 no bodyLarge; o handoff usa 0.
-                                  letterSpacing: 0,
-                                  leadingDistribution:
-                                      TextLeadingDistribution.even,
-                                  fontVariations: const [
-                                    FontVariation('wght', 400)
-                                  ],
-                                ),
+                                style: ArahType.loginLead
+                                    .copyWith(color: colors.onSurfaceVariant),
                               ),
                             ),
                           ],
@@ -349,27 +312,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                       child: Center(
                                         child: Text.rich(
                                           TextSpan(
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .bodyMedium
-                                                ?.copyWith(
-                                                  fontSize: 13,
-                                                  height: 17 / 13,
-                                                  letterSpacing: 0,
-                                                  color: colors.onSurfaceSubtle,
-                                                ),
+                                            style: ArahType.loginFooter
+                                                .copyWith(
+                                                    color:
+                                                        colors.onSurfaceSubtle),
                                             children: [
                                               TextSpan(text: l10n.noAccountYet),
                                               const TextSpan(text: ' '),
                                               TextSpan(
                                                 text: l10n.createAccount,
-                                                style: TextStyle(
-                                                  color: colors.primary,
-                                                  fontWeight: FontWeight.w600,
-                                                  fontVariations: const [
-                                                    FontVariation('wght', 600)
-                                                  ],
-                                                ),
+                                                style: ArahType.loginFooter
+                                                    .withWeight(FontWeight.w600)
+                                                    .copyWith(
+                                                        color: colors.primary),
                                               ),
                                             ],
                                           ),
@@ -405,23 +360,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   child: Center(
                                     child: Text.rich(
                                       TextSpan(
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodyMedium
-                                            ?.copyWith(
-                                              fontSize: 13,
-                                              letterSpacing: 0,
-                                              color: colors.onSurfaceSubtle,
-                                            ),
+                                        style: ArahType.loginFooter.copyWith(
+                                            color: colors.onSurfaceSubtle),
                                         children: [
                                           TextSpan(text: l10n.noAccountYet),
                                           const TextSpan(text: ' '),
                                           TextSpan(
                                             text: l10n.createAccount,
-                                            style: TextStyle(
-                                              color: colors.primary,
-                                              fontWeight: FontWeight.w600,
-                                            ),
+                                            style: ArahType.loginFooter
+                                                .withWeight(FontWeight.w600)
+                                                .copyWith(color: colors.primary),
                                           ),
                                         ],
                                       ),
@@ -722,20 +670,12 @@ class _LoginChoiceButton extends StatelessWidget {
                           forceStrutHeight: true,
                           height: labelHeight,
                         ),
-                        style:
-                            Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  fontFamily: AppDesignTokens.fontFamilyBody,
-                                  fontSize: 16,
-                                  height: labelHeight,
-                                  fontWeight: FontWeight.w600,
-                                  fontVariations: const [
-                                    FontVariation('wght', 600)
-                                  ],
-                                  color: primary
-                                      ? AppDesignTokens.textOnAccent
-                                      : colors.onSurface,
-                                  letterSpacing: -0.1,
-                                ),
+                        style: ArahType.buttonLg.copyWith(
+                          height: labelHeight,
+                          color: primary
+                              ? AppDesignTokens.textOnAccent
+                              : colors.onSurface,
+                        ),
                       ),
                     ],
                   ),

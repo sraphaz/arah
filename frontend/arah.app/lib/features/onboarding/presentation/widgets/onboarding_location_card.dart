@@ -63,7 +63,7 @@ class OnboardingLocationCard extends StatelessWidget {
             const SizedBox(height: AppConstants.spacingSm),
             Text(
               l10n.onboardingAllowLocationToCenter,
-              style: hSans(12, color: AppDesignTokens.onSurfaceMuted),
+              style: ArahType.small.copyWith(color: AppDesignTokens.onSurfaceMuted),
             ),
           ],
         ),
@@ -92,12 +92,12 @@ class OnboardingLocationCard extends StatelessWidget {
               children: [
                 Text(
                   l10n.onboardingLocationEnabled,
-                  style: hSans(13.5, weight: FontWeight.w600, color: AppDesignTokens.onSurface),
+                  style: ArahType.itemTitle,
                 ),
                 const SizedBox(height: 1),
                 Text(
                   coords,
-                  style: hSans(11.5, color: AppDesignTokens.onSurfaceSubtle),
+                  style: ArahType.caption,
                 ),
               ],
             ),

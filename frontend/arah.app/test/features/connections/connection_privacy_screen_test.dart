@@ -116,6 +116,29 @@ void main() {
     expect(repo.saved.single['whoCanSeeMyConnections'], 'MyConnections');
   });
 
+  test('tela fechada não envia a escolha que ficou na fila', () async {
+    final repo = _SlowConnectionsRepository();
+    final container = ProviderContainer(
+      overrides: [connectionsRepositoryProvider.overrideWithValue(repo)],
+    );
+    addTearDown(container.dispose);
+    final sub = container.listen(connectionPrivacyProvider, (_, __) {});
+    final notifier = container.read(connectionPrivacyProvider.notifier);
+    await Future<void>.delayed(Duration.zero);
+    final base = container.read(connectionPrivacyProvider).value!;
+
+    final first = notifier.update(base.copyWith(whoCanAddMe: WhoCanAddMe.residentsOnly));
+    notifier.update(base.copyWith(whoCanAddMe: WhoCanAddMe.disabled)).ignore();
+    sub.close();
+    await Future<void>.delayed(Duration.zero);
+    repo.gates[0].complete();
+    await first;
+    await Future<void>.delayed(Duration.zero);
+
+    expect(repo.gates, hasLength(1));
+    expect(repo.saved.map((j) => j['whoCanAddMe']), ['ResidentsOnly']);
+  });
+
   testWidgets('se a API recusar, volta e avisa', (tester) async {
     final repo = _FakeConnectionsRepository(fail: true);
     await tester.pumpWidget(_app(repo));

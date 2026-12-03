@@ -45,14 +45,27 @@ class ConnectionPrivacyNotifier
   /// Mostra a escolha na hora e grava em fila: uma requisição por vez, sempre
   /// com a escolha mais recente, para uma resposta antiga não sobrescrever a
   /// nova. Se a API recusar, volta ao último valor confirmado e lança.
+  ///
+  /// Quem entra numa gravação já em andamento não recebe o erro dela: só quem
+  /// abriu a fila avisa, uma vez por recusa.
   Future<void> update(ConnectionPrivacy next) {
     _wanted = next;
     if (mounted) state = AsyncValue.data(next);
-    return _saving ??= _drain().whenComplete(() => _saving = null);
+    final running = _saving;
+    if (running != null) return running.catchError((Object _) {});
+    return _saving = _drain().whenComplete(() => _saving = null);
+  }
+
+  @override
+  void dispose() {
+    // Tela fechada: escolhas ainda na fila não são mais enviadas, para não
+    // sobrescrever o que uma tela nova gravar depois.
+    _wanted = null;
+    super.dispose();
   }
 
   Future<void> _drain() async {
-    while (_wanted != null) {
+    while (_wanted != null && mounted) {
       final sending = _wanted!;
       _wanted = null;
       try {

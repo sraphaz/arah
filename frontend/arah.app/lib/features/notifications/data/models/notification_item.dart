@@ -22,6 +22,22 @@ class NotificationItem {
 
   bool get isRead => readAtUtc != null;
 
+  /// A mesma notificação como não lida (desfazer uma marcação que falhou).
+  NotificationItem asUnread() => NotificationItem(
+        id: id,
+        title: title,
+        body: body,
+        kind: kind,
+        dataJson: dataJson,
+        createdAtUtc: createdAtUtc,
+      );
+
+  /// Território da notificação, quando a API manda (`territoryId` no dataJson).
+  String? get territoryId {
+    final value = data['territoryId']?.trim();
+    return value == null || value.isEmpty ? null : value;
+  }
+
   NotificationItem copyWith({DateTime? readAtUtc}) => NotificationItem(
         id: id,
         title: title,

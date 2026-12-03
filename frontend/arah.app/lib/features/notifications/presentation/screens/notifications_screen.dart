@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/design_system.dart';
 import '../../../../core/network/api_exception.dart';
+import '../../../../core/providers/territory_provider.dart';
 import '../../../../core/utils/relative_time.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -32,10 +33,24 @@ class NotificationsScreen extends ConsumerWidget {
       }
     }
 
-    void open(NotificationItem item) {
+    Future<void> open(NotificationItem item) async {
       notifier.markAsRead(item);
       final route = item.route;
-      if (route != null) context.push(route);
+      if (route == null) return;
+      // Telas do território (curadoria, eventos, alertas…) leem o território
+      // selecionado: uma notificação de outro território troca para ele antes.
+      final territoryId = item.territoryId;
+      if (territoryId != null &&
+          territoryId != ref.read(selectedTerritoryIdValueProvider)) {
+        try {
+          await ref
+              .read(selectedTerritoryIdProvider.notifier)
+              .setTerritoryId(territoryId);
+        } catch (_) {
+          // Sem gravar a troca, abre assim mesmo (o post leva o território).
+        }
+      }
+      if (context.mounted) context.push(route);
     }
 
     return ArahPage(

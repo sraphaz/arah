@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:arah_app/features/notifications/data/models/notification_item.dart';
@@ -9,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeNotificationsRepository implements NotificationsRepository {
   _FakeNotificationsRepository(this.items);
@@ -34,6 +36,19 @@ class _FakeNotificationsRepository implements NotificationsRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+/// Marcar uma falha (quando [failRead] completa); marcar todas funciona.
+class _FailingReadRepository extends _FakeNotificationsRepository {
+  _FailingReadRepository(super.items);
+
+  final failRead = Completer<void>();
+
+  @override
+  Future<void> markAsRead(String id) async {
+    await failRead.future;
+    throw Exception('falhou');
+  }
+}
+
 NotificationItem _item(String id, String kind, {Map<String, String>? data, bool read = false, Duration age = const Duration(hours: 3)}) =>
     NotificationItem(
       id: id,
@@ -46,6 +61,8 @@ NotificationItem _item(String id, String kind, {Map<String, String>? data, bool 
     );
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   group('NotificationItem.route', () {
     test('post abre o detalhe com território', () {
       final item = _item('n1', 'post.created', data: {'postId': 'p1', 'territoryId': 't1'});
@@ -115,6 +132,56 @@ void main() {
     await tester.tap(find.text('Título n1'));
     await tester.pumpAndSettle();
     expect(find.text('POST p1'), findsOneWidget);
+  });
+
+  test('falha ao marcar uma não desfaz o que o "marcar todas" confirmou', () async {
+    final repo = _FailingReadRepository([
+      _item('n1', 'post.created'),
+      _item('n2', 'event.created'),
+    ]);
+    final container = ProviderContainer(
+      overrides: [notificationsRepositoryProvider.overrideWithValue(repo)],
+    );
+    addTearDown(container.dispose);
+    final sub = container.listen(notificationsProvider, (_, __) {});
+    addTearDown(sub.close);
+    final notifier = container.read(notificationsProvider.notifier);
+    await Future<void>.delayed(Duration.zero);
+
+    final items = container.read(notificationsProvider).items;
+    final pending = notifier.markAsRead(items.first);
+    // n2 já foi lida de outro jeito enquanto a n1 esperava a API.
+    await notifier.markAllAsRead();
+    repo.failRead.complete();
+    await pending;
+
+    final after = container.read(notificationsProvider).items;
+    expect(after.every((n) => n.isRead), isTrue);
+  });
+
+  test('falha ao marcar uma, sozinha, volta só ela para não lida', () async {
+    final repo = _FailingReadRepository([
+      _item('n1', 'post.created'),
+      _item('n2', 'event.created', read: true),
+    ]);
+    final container = ProviderContainer(
+      overrides: [notificationsRepositoryProvider.overrideWithValue(repo)],
+    );
+    addTearDown(container.dispose);
+    final sub = container.listen(notificationsProvider, (_, __) {});
+    addTearDown(sub.close);
+    final notifier = container.read(notificationsProvider.notifier);
+    await Future<void>.delayed(Duration.zero);
+
+    final pending =
+        notifier.markAsRead(container.read(notificationsProvider).items.first);
+    expect(container.read(notificationsProvider).items.first.isRead, isTrue);
+    repo.failRead.complete();
+    await pending;
+
+    final after = container.read(notificationsProvider).items;
+    expect(after.firstWhere((n) => n.id == 'n1').isRead, isFalse);
+    expect(after.firstWhere((n) => n.id == 'n2').isRead, isTrue);
   });
 }
 

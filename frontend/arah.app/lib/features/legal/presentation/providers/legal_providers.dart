@@ -28,7 +28,7 @@ final pendingPoliciesProvider =
   final repo = ref.read(legalRepositoryProvider);
   Future<List<PolicyDocument>> safe(PolicyKind kind) async {
     try {
-      return await repo.getRequired(kind);
+      return await repo.getPending(kind);
     } catch (_) {
       return const [];
     }

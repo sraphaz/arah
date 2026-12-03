@@ -214,4 +214,56 @@ public sealed class PolicySecurityControllerTests
             Assert.NotEqual(HttpStatusCode.Unauthorized, response.StatusCode);
         }
     }
+
+    [Fact]
+    public async Task PendingTerms_ListsUniversalTermsUntilAccepted()
+    {
+        using var factory = new ApiFactory();
+        var dataStore = factory.GetDataStore();
+        using var client = factory.CreateClient();
+
+        // Termos gerais: sem papéis/capacidades/permissões, valem para todo mundo.
+        var terms = new TermsOfService(
+            Guid.NewGuid(),
+            "9.0",
+            "Termos gerais",
+            "Conteúdo",
+            DateTime.UtcNow.AddDays(-1),
+            null,
+            true,
+            null,
+            null,
+            null,
+            DateTime.UtcNow);
+        dataStore.TermsOfServices.Add(terms);
+
+        var token = await LoginForTokenAsync(client, "google", "pending-terms-user");
+        AuthTestHelper.SetupAuthenticatedClient(client, token, "pending-terms-session");
+
+        var before = await client.GetFromJsonAsync<List<TermsOfServiceResponse>>("api/v1/terms/pending");
+        Assert.NotNull(before);
+        Assert.Contains(before!, t => t.Id == terms.Id);
+
+        var accept = await client.PostAsJsonAsync(
+            $"api/v1/terms/{terms.Id}/accept",
+            new AcceptTermsRequest { TermsId = terms.Id });
+        Assert.Equal(HttpStatusCode.OK, accept.StatusCode);
+
+        var after = await client.GetFromJsonAsync<List<TermsOfServiceResponse>>("api/v1/terms/pending");
+        Assert.NotNull(after);
+        Assert.DoesNotContain(after!, t => t.Id == terms.Id);
+    }
+
+    [Fact]
+    public async Task PendingTerms_RequiresAuthentication()
+    {
+        using var factory = new ApiFactory();
+        using var client = factory.CreateClient();
+
+        var terms = await client.GetAsync("api/v1/terms/pending");
+        var privacy = await client.GetAsync("api/v1/privacy/pending");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, terms.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, privacy.StatusCode);
+    }
 }

@@ -239,6 +239,7 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
       return;
     }
     if (picked == null) return;
-    setState(() => _selectedImagePath = picked.path);
+    final path = picked.path;
+    setState(() => _selectedImagePath = path);
   }
 }

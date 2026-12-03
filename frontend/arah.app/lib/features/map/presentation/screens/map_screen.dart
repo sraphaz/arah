@@ -8,6 +8,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../../../../core/config/constants.dart';
 import '../../../../core/design_system.dart';
+import '../../../../core/providers/current_territory_name_provider.dart';
 import '../../../../core/providers/main_shell_tab_provider.dart';
 import '../../../../core/providers/territory_provider.dart';
 import '../../../../core/widgets/arah_map_canvas.dart';
@@ -172,7 +173,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                   right: ArahSpace.lg,
                   bottom: ArahSpace.lg + 18,
                   child: _MapLegend(
-                    territoryName: territoryDetail?.name,
+                    territoryName: (territoryDetail?.name.isNotEmpty ?? false)
+                        ? territoryDetail!.name
+                        : ref.watch(currentTerritoryNameProvider),
                     pointCount: pins.length,
                   ),
                 ),

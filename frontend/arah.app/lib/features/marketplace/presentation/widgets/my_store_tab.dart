@@ -175,6 +175,9 @@ class _MyStoreTabState extends ConsumerState<MyStoreTab> {
     final l10n = AppLocalizations.of(context)!;
     final store = widget.state.myStore!;
     final territory = ref.watch(currentTerritoryNameProvider);
+    // "Loja ativa" só com status ACTIVE: pausada/arquivada não aparece na
+    // busca do território, então o cabeçalho mostra o status real.
+    final isActive = store.status.toUpperCase() == 'ACTIVE';
     final balance = widget.state.sellerBalance;
     final balanceUnavailable = widget.state.balanceLoadFailed;
     String money(int? cents) => balance == null || cents == null
@@ -203,18 +206,18 @@ class _MyStoreTabState extends ConsumerState<MyStoreTab> {
                         children: [
                           ArahMaterialSymbol('circle',
                               size: 9,
-                              color: store.paymentsEnabled
+                              color: isActive
                                   ? ArahColors.canopy
                                   : ArahColors.fg3,
                               fill: 1),
                           const SizedBox(width: ArahSpace.xs),
                           Flexible(
                             child: Text(
-                              territory == null || territory.isEmpty
-                                  ? l10n.statusLabel(store.status)
-                                  : l10n.storeActiveIn(territory),
+                              isActive && territory != null && territory.isNotEmpty
+                                  ? l10n.storeActiveIn(territory)
+                                  : l10n.statusLabel(store.status),
                               style: context.type.small.copyWith(
-                                color: store.paymentsEnabled ? ArahColors.canopy : null,
+                                color: isActive ? ArahColors.canopy : null,
                               ),
                             ),
                           ),

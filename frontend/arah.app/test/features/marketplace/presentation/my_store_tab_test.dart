@@ -77,4 +77,20 @@ void main() {
     await tester.scrollUntilVisible(find.text('Robalo fresco'), 200);
     expect(find.text('Robalo fresco'), findsOneWidget);
   });
+
+  testWidgets('loja pausada mostra o status real', (tester) async {
+    const state = MarketplaceState(
+      myStore: MyStore(
+        id: 's1',
+        territoryId: 't1',
+        displayName: 'Peixaria da Marta',
+        status: 'PAUSED',
+      ),
+    );
+    await tester.pumpWidget(_app(state));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Loja ativa em Camburi'), findsNothing);
+    expect(find.text('Status: PAUSED'), findsOneWidget);
+  });
 }

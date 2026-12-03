@@ -33,8 +33,6 @@ class _InterestsSheetState extends ConsumerState<InterestsSheet> {
       final repo = ref.read(meProfileRepositoryProvider);
       await repo.addInterest(tag);
       ref.invalidate(meInterestsProvider);
-      // O perfil mostra os interesses e a contagem: recarrega também.
-      ref.invalidate(meProfileProvider);
       _tagController.clear();
       if (mounted) showSuccessSnackBar(context, AppLocalizations.of(context)!.interestAdded);
     } catch (e) {
@@ -50,8 +48,6 @@ class _InterestsSheetState extends ConsumerState<InterestsSheet> {
       final repo = ref.read(meProfileRepositoryProvider);
       await repo.removeInterest(tag);
       ref.invalidate(meInterestsProvider);
-      // O perfil mostra os interesses e a contagem: recarrega também.
-      ref.invalidate(meProfileProvider);
       if (mounted) showSuccessSnackBar(context, AppLocalizations.of(context)!.interestRemoved);
     } catch (e) {
       if (mounted) showErrorSnackBar(context, e.toString());

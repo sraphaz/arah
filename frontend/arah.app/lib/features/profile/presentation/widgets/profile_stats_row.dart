@@ -12,9 +12,12 @@ import '../../data/models/me_profile.dart';
 /// Usa contagens do JSON quando presentes; senão placeholders com papel,
 /// presença no território e quantidade de interesses.
 class ProfileStatsRow extends ConsumerWidget {
-  const ProfileStatsRow({super.key, required this.profile});
+  const ProfileStatsRow({super.key, required this.profile, this.interestsCount});
 
   final MeProfile profile;
+
+  /// Contagem viva de interesses (lista de me/interests), quando a tela tem.
+  final int? interestsCount;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -32,7 +35,8 @@ class ProfileStatsRow extends ConsumerWidget {
       ArahRoleKind.visitor => l10n.visitor,
       ArahRoleKind.resident || ArahRoleKind.curator => l10n.resident,
     };
-    final interestsValue = profile.interestsCount ??
+    final interestsValue = interestsCount ??
+        profile.interestsCount ??
         (profile.interests.isEmpty ? null : profile.interests.length);
     final dash = l10n.profileStatUnavailable;
 
@@ -48,7 +52,7 @@ class ProfileStatsRow extends ConsumerWidget {
           label: l10n.profileStatConnections,
         ),
         _StatItem(
-          value: (profile.interestsCount ?? interestsValue)?.toString() ?? dash,
+          value: interestsValue?.toString() ?? dash,
           label: l10n.profileStatInterests,
         ),
       ];

@@ -101,18 +101,21 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
     }
 
     final imagePath = _selectedImagePath;
+    // SingleChildScrollView (não ListView): todos os campos ficam montados,
+    // então a validação do formulário alcança também os que saíram da tela.
     return Form(
       key: _formKey,
-      child: ListView(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
             ArahSpace.page, 0, ArahSpace.page, 120),
+        child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ArahNotice(
             leading: const ArahMaterialSymbol('eco', size: 22, color: ArahColors.canopy, fill: 1),
-            child: ArahContextLine(
-              text: l10n.postingIn,
-              highlight: territoryName ?? '',
-            ),
+            child: territoryName == null || territoryName.isEmpty
+                ? Text(l10n.postingInYourTerritory)
+                : ArahContextLine(text: l10n.postingIn, highlight: territoryName),
           ),
           const SizedBox(height: ArahSpace.lg),
           ArahField(
@@ -220,11 +223,21 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
           ),
         ],
       ),
+      ),
     );
   }
 
   Future<void> _pickImage(ImageSource source) async {
-    final picked = await _imagePicker.pickImage(source: source, imageQuality: 85);
+    final XFile? picked;
+    try {
+      picked = await _imagePicker.pickImage(source: source, imageQuality: 85);
+    } catch (_) {
+      // Permissão negada ou câmera indisponível: mantém o rascunho e avisa.
+      if (mounted) {
+        showErrorSnackBar(context, AppLocalizations.of(context)!.errorPickImage);
+      }
+      return;
+    }
     if (picked == null) return;
     setState(() => _selectedImagePath = picked.path);
   }

@@ -54,7 +54,10 @@ class ProfileScreen extends ConsumerWidget {
 
     final profileAsync = ref.watch(meProfileProvider);
 
+    // skipError: se um recarregamento falhar, continua mostrando o último
+    // perfil carregado em vez de trocar a aba por uma tela de erro.
     return profileAsync.when(
+      skipError: true,
       data: (profile) => _ProfileBody(
         profile: profile,
         onEditTap: () => _showEditProfileSheet(context, ref, profile),
@@ -66,10 +69,23 @@ class ProfileScreen extends ConsumerWidget {
         },
       ),
       loading: () => const SingleChildScrollView(child: ProfileSkeleton()),
-      error: (err, _) => ArahErrorState(
-        message: err is ApiException ? err.userMessage : l10n.errorLoad,
-        retryLabel: l10n.tryAgain,
-        onRetry: () => ref.invalidate(meProfileProvider),
+      // Sem perfil, as configurações (preferências, interesses, território)
+      // continuam acessíveis.
+      error: (err, _) => Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          ArahErrorState(
+            message: err is ApiException ? err.userMessage : l10n.errorLoad,
+            retryLabel: l10n.tryAgain,
+            onRetry: () => ref.invalidate(meProfileProvider),
+          ),
+          ArahButton(
+            label: l10n.settings,
+            symbol: 'settings',
+            kind: ArahButtonKind.ghost,
+            onPressed: () => _showSettingsSheet(context),
+          ),
+        ],
       ),
     );
   }
@@ -255,14 +271,12 @@ class _ProfileBody extends ConsumerWidget {
       children: [
         Row(
           children: [
-            if (avatarUrl != null && avatarUrl.isNotEmpty)
-              CircleAvatar(radius: 34, backgroundImage: NetworkImage(avatarUrl))
-            else
-              ArahAvatar(
-                name: profile.displayName,
-                size: 68,
-                resident: !isVisitor,
-              ),
+            ArahAvatar(
+              name: profile.displayName,
+              imageUrl: avatarUrl,
+              size: 68,
+              resident: !isVisitor,
+            ),
             const SizedBox(width: 15),
             Expanded(
               child: Column(
@@ -272,7 +286,7 @@ class _ProfileBody extends ConsumerWidget {
                       style: context.type.displayLg,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: ArahSpace.xs),
                   ArahRoleBadge(role: role),
                 ],
               ),
@@ -312,7 +326,7 @@ class _ProfileBody extends ConsumerWidget {
           ),
           const SizedBox(height: ArahSpace.lg),
         ],
-        ProfileStatsRow(profile: profile),
+        ProfileStatsRow(profile: profile, interestsCount: interests.length),
         const SizedBox(height: 18),
         ArahSectionLabel(l10n.myAccount, symbol: 'account_circle'),
         const SizedBox(height: 11),
@@ -367,11 +381,11 @@ class _ProfileBody extends ConsumerWidget {
         ]),
         const SizedBox(height: 22),
         ArahSectionLabel(l10n.myInterests, symbol: 'interests'),
-        const SizedBox(height: 4),
+        const SizedBox(height: ArahSpace.xs),
         Text(l10n.myInterestsHint, style: context.type.meta),
         const SizedBox(height: 11),
         Wrap(
-          spacing: 8,
+          spacing: ArahSpace.sm,
           runSpacing: 0,
           children: [
             for (final interest in interests)

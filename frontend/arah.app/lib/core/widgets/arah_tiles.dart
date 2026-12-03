@@ -85,17 +85,8 @@ class ArahToolTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: badge == null ? label : '$label, $badge',
-      excludeSemantics: true,
-      child: ArahCard(
-        padding: const EdgeInsets.all(14),
-        onTap: onTap,
-        child: Row(
-          children: [
-            SizedBox.square(
-              dimension: 38,
+    final icon = SizedBox.square(
+      dimension: 38,
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: tone.dim,
@@ -106,15 +97,41 @@ class ArahToolTile extends StatelessWidget {
                       size: 20, color: tone.color, fill: 1),
                 ),
               ),
-            ),
+            );
+    final text = Text(label,
+        style: context.type.tile, maxLines: 2, overflow: TextOverflow.ellipsis);
+    final badgeWidget =
+        badge == null ? null : ArahBadge(badge!, tone: badgeTone ?? tone);
+    final media = MediaQuery.of(context);
+    final narrow =
+        media.size.width < 360 || media.textScaler.scale(1) > 1.15;
+    return Semantics(
+      button: true,
+      label: badge == null ? label : '$label, $badge',
+      onTap: onTap,
+      excludeSemantics: true,
+      child: ArahCard(
+        padding: const EdgeInsets.all(14),
+        onTap: onTap,
+        // Em colunas estreitas (telefone pequeno, fonte grande) o selo vai
+        // para baixo do rótulo em vez de espremê-lo. Decide pela tela, não
+        // por LayoutBuilder: a ArahGrid mede a altura intrínseca das linhas.
+        child: Row(
+          children: [
+            icon,
             const SizedBox(width: 11),
             Expanded(
-              child: Text(label,
-                  style: context.type.tile, maxLines: 2, overflow: TextOverflow.ellipsis),
+              child: narrow && badgeWidget != null
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [text, const SizedBox(height: 4), badgeWidget],
+                    )
+                  : text,
             ),
-            if (badge != null) ...[
+            if (!narrow && badgeWidget != null) ...[
               const SizedBox(width: 4),
-              ArahBadge(badge!, tone: badgeTone ?? tone),
+              badgeWidget,
             ],
           ],
         ),
@@ -239,6 +256,9 @@ class ArahSegmented<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final idleFill = isDark ? ArahColors.card : colors.surfaceContainer;
+    final idleBorder = isDark ? ArahColors.line : colors.outline;
     return Row(
       children: [
         for (final (i, (v, label, symbol, tone)) in options.indexed) ...[
@@ -255,10 +275,10 @@ class ArahSegmented<T> extends StatelessWidget {
                   child: Ink(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: v == value ? tone.dim : ArahColors.card,
+                      color: v == value ? tone.dim : idleFill,
                       borderRadius: BorderRadius.circular(13),
                       border: Border.all(
-                        color: v == value ? Colors.transparent : ArahColors.line,
+                        color: v == value ? Colors.transparent : idleBorder,
                       ),
                     ),
                     child: Row(
@@ -307,18 +327,22 @@ class ArahMediaButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const radius = 14.0;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Semantics(
       button: true,
       label: label,
+      onTap: onTap,
       excludeSemantics: true,
       child: Material(
-        color: ArahColors.card,
+        color: isDark ? ArahColors.card : context.appColors.surfaceContainer,
         borderRadius: BorderRadius.circular(radius),
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(radius),
           child: CustomPaint(
-            painter: _DashedBorder(color: ArahColors.lineHi, radius: radius),
+            painter: _DashedBorder(
+                color: isDark ? ArahColors.lineHi : context.appColors.outline,
+                radius: radius),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
               child: Column(
@@ -380,9 +404,13 @@ class ArahAvatar extends StatelessWidget {
     this.size = 40,
     this.color = ArahColors.canopyDeep,
     this.resident = false,
+    this.imageUrl,
   });
 
   final String name;
+
+  /// Foto do usuário; sem ela, as iniciais. O selo de morador vale para os dois.
+  final String? imageUrl;
   final double size;
   final Color color;
   final bool resident;
@@ -412,8 +440,17 @@ class ArahAvatar extends StatelessWidget {
                 end: Alignment.bottomRight,
                 colors: [color, color.withValues(alpha: 0.73)],
               ),
+              image: imageUrl == null || imageUrl!.isEmpty
+                  ? null
+                  : DecorationImage(
+                      image: NetworkImage(imageUrl!),
+                      fit: BoxFit.cover,
+                      onError: (_, __) {},
+                    ),
             ),
-            child: Text(
+            child: imageUrl != null && imageUrl!.isNotEmpty
+                ? null
+                : Text(
               _initials,
               style: context.type.displayLg.copyWith(
                 color: ArahColors.fg,
@@ -474,6 +511,7 @@ class ArahServiceTile extends StatelessWidget {
     return Semantics(
       button: true,
       label: [label, statusLabel, if (phase != null) phase!].join(', '),
+      onTap: onTap,
       excludeSemantics: true,
       child: ArahCard(
         padding: const EdgeInsets.all(13),

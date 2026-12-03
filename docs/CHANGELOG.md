@@ -16,6 +16,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Publicar: aviso "Publicando em", campos com rótulo, mídia por foto ou câmera (prévia também no web), tipo e visibilidade em blocos e botão "Publicar no território"
 - Serviços: introdução com o território e serviços em grade com situação (No ar / Em breve) e fase do roadmap
 - Perfil: avatar com iniciais e selo, papel, convite para confirmar residência (visitante), estatísticas em cards, "Minha conta" em grade, interesses em chips e sair; ferramentas do território passam para Explorar
+- Acessibilidade e robustez (revisão do PR): atalhos e cards mantêm a ação de toque para leitores de tela; botões de ícone com alvo de 44px; opções e mídia com contraste no tema claro; formulário de Publicar valida todos os campos; erro da câmera vira aviso; perfil mantém os dados e as configurações quando a atualização falha; strings de permissão de câmera e fotos no build iOS (CD)
 - Componentes novos no design system: `ArahSectionLabel`, `ArahBadge`, `ArahToolTile`, `ArahServiceTile`, `ArahGrid`, `ArahStatCard`, `ArahNotice`, `ArahSegmented`, `ArahMediaButton`, `ArahAvatar`; tipos `section`, `tile`, `badge`, `stat` e cores `scrimStrong/scrimSoft` nos tokens
 
 ### Adicionado — Design system do app: tokens gerados, tema, componentes e molde de página (2026-12-03)

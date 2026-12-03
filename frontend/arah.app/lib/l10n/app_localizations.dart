@@ -3475,6 +3475,18 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Ferramentas do território'**
   String get exploreTools;
+
+  /// No description provided for @postingInYourTerritory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Publicando no seu território'**
+  String get postingInYourTerritory;
+
+  /// No description provided for @errorPickImage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível abrir a câmera ou a galeria. Confira as permissões do app.'**
+  String get errorPickImage;
 }
 
 class _AppLocalizationsDelegate

@@ -108,6 +108,7 @@ class _MapCard extends ConsumerWidget {
     return Semantics(
       button: true,
       label: '${l10n.exploreMapTitle}. ${l10n.exploreMapSubtitle}',
+      onTap: onTap,
       excludeSemantics: true,
       child: ArahCard(
         tone: ArahCardTone.hi,

@@ -66,7 +66,9 @@ public sealed class JourneyResponseCacheTests
 
     [Theory]
     [InlineData("terms/required")]
+    [InlineData("terms/pending")]
     [InlineData("privacy/required")]
+    [InlineData("privacy/pending")]
     [InlineData("privacy/acceptances")]
     [InlineData("me/export")]
     [InlineData("me/export?format=json")]

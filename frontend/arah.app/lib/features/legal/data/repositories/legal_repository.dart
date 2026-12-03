@@ -17,10 +17,11 @@ class LegalRepository {
     return docs.isEmpty ? null : docs.first;
   }
 
-  /// GET {terms|privacy}/required — o que o usuário ainda precisa aceitar.
-  /// O BFF nunca serve esse path do cache.
-  Future<List<PolicyDocument>> getRequired(PolicyKind kind) async {
-    final response = await client.get(kind.journey, 'required');
+  /// GET {terms|privacy}/pending — o que o usuário ainda não aceitou (exigido
+  /// pelo papel dele + a versão vigente que vale para todos). O BFF nunca
+  /// serve esse path do cache.
+  Future<List<PolicyDocument>> getPending(PolicyKind kind) async {
+    final response = await client.get(kind.journey, 'pending');
     return PolicyDocument.listFromJson(kind, response.data);
   }
 

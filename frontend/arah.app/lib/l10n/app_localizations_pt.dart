@@ -1730,4 +1730,15 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get chatStatusArchived => 'Arquivada';
+
+  @override
+  String get happeningIn => 'Acontecendo em ';
+
+  @override
+  String get eventParticipate => 'Participar';
+
+  @override
+  String eventGoing(String count) {
+    return '${coun}t vão';
+  }
 }

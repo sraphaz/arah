@@ -4,10 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/config/constants.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/widgets/app_snackbar.dart';
-import '../../../../core/widgets/arah_list_skeleton.dart';
-import '../../../../core/widgets/arah_app_bar.dart';
-import '../../../../core/widgets/arah_empty_state.dart';
-import '../../../../core/widgets/arah_scaffold.dart';
+import '../../../../core/design_system.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../data/models/connection_item.dart';
 import '../../data/models/connection_user.dart';
@@ -23,8 +20,8 @@ class ConnectionsScreen extends ConsumerWidget {
     final state = ref.watch(connectionsProvider);
     final notifier = ref.read(connectionsProvider.notifier);
 
-    return ArahScaffold(
-      appBar: ArahAppBar(title: Text(l10n.connections)),
+    return ArahPage(
+      title: l10n.connections,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openSearchSheet(context, ref),
         icon: const Icon(Icons.person_add_outlined),
@@ -67,61 +64,43 @@ class ConnectionsScreen extends ConsumerWidget {
   Widget _buildBody(BuildContext context, ConnectionsState state, ConnectionsNotifier notifier) {
     final l10n = AppLocalizations.of(context)!;
     if (state.isLoading && state.accepted.isEmpty && state.pending.isEmpty) {
-      return ListView(
-        physics: AlwaysScrollableScrollPhysics(),
-        children: const [ArahListSkeleton()],
-      );
+      return const ArahListSkeleton();
     }
 
     if (state.error != null && state.accepted.isEmpty && state.pending.isEmpty) {
-      final message = state.error is ApiException
-          ? (state.error as ApiException).userMessage
-          : l10n.errorLoadConnections;
-      return ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(AppConstants.spacingLg),
-            child: Column(
-              children: [
-                Text(message, textAlign: TextAlign.center),
-                const SizedBox(height: AppConstants.spacingMd),
-                FilledButton.tonal(onPressed: () => notifier.refresh(), child: Text(l10n.tryAgain)),
-              ],
-            ),
-          ),
-        ],
+      final error = state.error;
+      return ArahPageMessage(
+        child: ArahErrorState(
+          message: error is ApiException ? error.userMessage : l10n.errorLoadConnections,
+          retryLabel: l10n.tryAgain,
+          onRetry: notifier.refresh,
+        ),
+      );
+    }
+
+    if (state.accepted.isEmpty && state.pending.isEmpty) {
+      return ArahPageMessage(
+        child: ArahEmptyState(
+          symbol: 'group',
+          title: l10n.connectionsEmptyTitle,
+          description: l10n.noConnectionsYet,
+        ),
       );
     }
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(
-        AppConstants.spacingMd,
-        AppConstants.spacingMd,
-        AppConstants.spacingMd,
-        96,
-      ),
+      padding: const EdgeInsets.fromLTRB(ArahSpace.page, ArahSpace.xs, ArahSpace.page, 96),
       children: [
         if (state.pending.isNotEmpty) ...[
-          Text(l10n.pending, style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: AppConstants.spacingSm),
+          ArahSectionHeader(title: l10n.pending),
           ...state.pending.map((item) => _ConnectionTile(item: item, notifier: notifier, isPending: true)),
           const SizedBox(height: AppConstants.spacingLg),
         ],
-        // Sem nada para listar, o título da seção repetiria o do cabeçalho.
-        if (state.pending.isNotEmpty || state.accepted.isNotEmpty) ...[
-          Text(l10n.connections, style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: AppConstants.spacingSm),
-        ],
-        if (state.accepted.isEmpty)
-          ArahEmptyState(
-            icon: Icons.group_outlined,
-            title: l10n.connectionsEmptyTitle,
-            description: l10n.noConnectionsYet,
-          )
-        else
+        if (state.accepted.isNotEmpty) ...[
+          if (state.pending.isNotEmpty) ArahSectionHeader(title: l10n.connections),
           ...state.accepted.map((item) => _ConnectionTile(item: item, notifier: notifier)),
+        ],
       ],
     );
   }
@@ -237,7 +216,7 @@ class _ConnectionSearchSheetState extends ConsumerState<_ConnectionSearchSheet> 
             if (_loading) const LinearProgressIndicator(),
             if (_error != null) ...[
               const SizedBox(height: AppConstants.spacingSm),
-              Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              Text(_error!, style: ArahType.bodySm.copyWith(color: Theme.of(context).colorScheme.error)),
             ],
             const SizedBox(height: AppConstants.spacingSm),
             Expanded(

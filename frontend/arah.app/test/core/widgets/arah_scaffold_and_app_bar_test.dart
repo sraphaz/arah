@@ -1,6 +1,7 @@
 import 'package:arah_app/core/theme/app_design_tokens.dart';
 import 'package:arah_app/core/theme/app_theme.dart';
 import 'package:arah_app/core/widgets/arah_app_bar.dart';
+import 'package:arah_app/core/widgets/arah_icon_button.dart';
 import 'package:arah_app/core/widgets/arah_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -48,7 +49,7 @@ void main() {
 
     expect(find.text('Eventos'), findsOneWidget);
     expect(find.byIcon(Icons.done_all), findsOneWidget);
-    await tester.tap(find.byType(ArahHeaderIconButton));
+    await tester.tap(find.byType(ArahIconButton));
     expect(backs, 1);
   });
 

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../../../../core/utils/relative_time.dart';
 import '../../../../l10n/app_localizations.dart';
 
 export '../../../../core/utils/relative_time.dart';

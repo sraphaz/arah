@@ -17,6 +17,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
   - "Fila de curadoria zerada" quando vazia;
   - atalho "Abrir nova votação".
 - Teste de widget da tela; tabela de fidelidade de `ANALISE_DESIGN_VS_APP_FLUTTER.md` atualizada com as ondas de UX.
+- e2e: fila de curadoria no mock do BFF para as capturas.
 
 ### Alterado — Minha loja no estilo do handoff (2026-12-03)
 

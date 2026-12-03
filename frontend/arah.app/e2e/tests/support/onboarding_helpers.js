@@ -279,6 +279,42 @@ const SHELL_MAP_PINS = [
   { pinType: 'entity', latitude: -23.7642, longitude: -45.6455, title: 'Mirante da Prainha' },
 ];
 
+// Votações do território (BFF governance/{territoryId}/votings).
+const SHELL_VOTINGS = [
+  {
+    id: 'v1',
+    territoryId: 't1',
+    createdByUserId: 'u2',
+    type: 'CommunityPolicy',
+    title: 'Horário da feira de sábado',
+    description: 'Escolha o horário da feira na praça da capela.',
+    options: ['7h às 12h', '8h às 13h', '15h às 20h'],
+    visibility: 'AllMembers',
+    status: 'Open',
+    endsAtUtc: isoAgo({ days: -3 }),
+    createdAtUtc: isoAgo({ days: 2 }),
+    updatedAtUtc: isoAgo({ days: 2 }),
+  },
+  {
+    id: 'v2',
+    territoryId: 't1',
+    createdByUserId: 'u3',
+    type: 'ThemePrioritization',
+    title: 'Representante de águas',
+    description: 'Resultado final da votação.',
+    options: ['Coletivo Maré', 'Assoc. de Pescadores'],
+    visibility: 'ResidentsOnly',
+    status: 'Closed',
+    createdAtUtc: isoAgo({ days: 20 }),
+    updatedAtUtc: isoAgo({ days: 5 }),
+  },
+];
+
+const SHELL_VOTING_RESULTS = {
+  v1: { '7h às 12h': 21, '8h às 13h': 34, '15h às 20h': 9 },
+  v2: { 'Coletivo Maré': 237, 'Assoc. de Pescadores': 151 },
+};
+
 // Tile OSM fixo (PNG rasterizado de um desenho neutro de ruas). Precisa ser
 // raster: o Flutter não decodifica SVG em Image.network. O handoff e o app
 // recebem o mesmo arquivo, então o mapa é comparável pixel a pixel.
@@ -528,6 +564,18 @@ async function mockShellFeedBff(page) {
 
     if (/\/territories\/[^/]+\/chat\/groups$/.test(path)) {
       await route.fulfill(jsonResponse({ groups: [] }));
+      return;
+    }
+
+    const votingResultsMatch = path.match(/\/governance\/[^/]+\/votings\/([^/]+)\/results$/);
+    if (votingResultsMatch) {
+      const id = votingResultsMatch[1];
+      await route.fulfill(jsonResponse({ votingId: id, results: SHELL_VOTING_RESULTS[id] ?? {} }));
+      return;
+    }
+
+    if (/\/governance\/[^/]+\/votings$/.test(path)) {
+      await route.fulfill(jsonResponse(SHELL_VOTINGS));
       return;
     }
 

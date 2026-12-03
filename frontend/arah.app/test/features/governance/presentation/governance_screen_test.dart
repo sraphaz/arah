@@ -3,6 +3,8 @@ import 'package:arah_app/features/governance/data/models/voting.dart';
 import 'package:arah_app/features/governance/data/repositories/governance_repository.dart';
 import 'package:arah_app/features/governance/presentation/providers/governance_provider.dart';
 import 'package:arah_app/features/governance/presentation/screens/governance_screen.dart';
+import 'package:arah_app/features/membership/data/models/membership_info.dart';
+import 'package:arah_app/features/membership/presentation/providers/membership_provider.dart';
 import 'package:arah_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,7 +26,7 @@ class _FakeGovernanceRepository implements GovernanceRepository {
     required String territoryId,
     required String votingId,
   }) async {
-    return const VotingResults(votingId: 'v', counts: {});
+    return VotingResults(votingId: votingId, counts: const {'22h': 3, '23h': 1});
   }
 
   @override
@@ -55,13 +57,41 @@ class _FakeGovernanceRepository implements GovernanceRepository {
   }) async {}
 }
 
+class _FakeMembershipNotifier extends MembershipNotifier {
+  _FakeMembershipNotifier(super.ref, MembershipInfo membership) {
+    state = MembershipState(membership: membership);
+  }
+
+  @override
+  Future<void> refresh() async {}
+}
+
+Voting _voting({String status = 'Open', String visibility = 'AllMembers'}) =>
+    Voting(
+      id: 'v1',
+      territoryId: 't1',
+      createdByUserId: 'u1',
+      type: 'CommunityPolicy',
+      title: 'Horário do silêncio',
+      description: 'Definir horário.',
+      options: const ['22h', '23h'],
+      visibility: visibility,
+      status: status,
+      createdAtUtc: DateTime(2026, 1, 1),
+      updatedAtUtc: DateTime(2026, 1, 1),
+    );
+
 void main() {
-  Widget buildApp(List<Voting> votings) {
+  Widget buildApp(List<Voting> votings, {String role = 'RESIDENT'}) {
     return ProviderScope(
       overrides: [
         governanceRepositoryProvider
             .overrideWithValue(_FakeGovernanceRepository(votings)),
         currentTerritoryNameProvider.overrideWithValue('Camburi'),
+        membershipProvider.overrideWith((ref) => _FakeMembershipNotifier(
+              ref,
+              MembershipInfo(id: 'm1', userId: 'u1', territoryId: 't1', role: role),
+            )),
       ],
       child: MaterialApp(
         locale: const Locale('pt'),
@@ -83,25 +113,51 @@ void main() {
 
   testWidgets('GovernanceScreen lists a voting with vote action',
       (WidgetTester tester) async {
-    final voting = Voting(
-      id: 'v1',
-      territoryId: 't1',
-      createdByUserId: 'u1',
-      type: 'CommunityPolicy',
-      title: 'Horário do silêncio',
-      description: 'Definir horário.',
-      options: const ['22h', '23h'],
-      visibility: 'AllMembers',
-      status: 'Open',
-      createdAtUtc: DateTime(2026, 1, 1),
-      updatedAtUtc: DateTime(2026, 1, 1),
-    );
-
-    await tester.pumpWidget(buildApp([voting]));
+    await tester.pumpWidget(buildApp([_voting()]));
     await tester.pumpAndSettle();
 
     expect(find.text('Horário do silêncio'), findsOneWidget);
     expect(find.text('22h'), findsOneWidget);
-    expect(find.text('Votar'), findsOneWidget);
+    // Opções como no UI kit: escolher antes de confirmar.
+    expect(find.text('Escolha uma opção'), findsOneWidget);
+    await tester.tap(find.text('22h'));
+    await tester.pumpAndSettle();
+    expect(find.text('Confirmar voto'), findsOneWidget);
+  });
+
+  testWidgets('quem já votou em outra sessão vê o andamento em Ver resultados',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(buildApp([_voting()]));
+    await tester.pumpAndSettle();
+
+    expect(find.text('75%'), findsNothing);
+    await tester.tap(find.text('Ver resultados'));
+    await tester.pumpAndSettle();
+    expect(find.text('75%'), findsOneWidget);
+    expect(find.text('Ver resultados'), findsNothing);
+  });
+
+  testWidgets('votação encerrada mostra porcentagens e vencedora',
+      (WidgetTester tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(buildApp([_voting(status: 'Closed')]));
+    await tester.pumpAndSettle();
+
+    expect(find.text('75%'), findsOneWidget);
+    expect(find.text('25%'), findsOneWidget);
+    expect(find.textContaining('4 votos'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('22h, vencedora')), findsOneWidget);
+    semantics.dispose();
+    expect(find.text('Escolha uma opção'), findsNothing);
+  });
+
+  testWidgets('visitante não vota em votação só de moradores',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+        buildApp([_voting(visibility: 'ResidentsOnly')], role: 'VISITOR'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Só moradores votam'), findsOneWidget);
+    expect(find.text('Escolha uma opção'), findsNothing);
   });
 }

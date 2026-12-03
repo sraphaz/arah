@@ -530,6 +530,18 @@
       "size": 14.5,
       "lineHeight": 1.45,
       "note": "texto de mensagem no chat"
+    },
+    "pollOption": {
+      "font": "display",
+      "weight": 600,
+      "size": 14,
+      "note": "opção de votação"
+    },
+    "pollPercent": {
+      "font": "display",
+      "weight": 700,
+      "size": 15,
+      "note": "porcentagem do resultado de uma votação"
     }
   }
 }

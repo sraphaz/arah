@@ -3631,6 +3631,54 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Pontos indisponíveis'**
   String get mapPointsUnavailable;
+
+  /// No description provided for @votingEndsOn.
+  ///
+  /// In pt, this message translates to:
+  /// **'encerra em {date}'**
+  String votingEndsOn(String date);
+
+  /// No description provided for @votingEnded.
+  ///
+  /// In pt, this message translates to:
+  /// **'encerrada'**
+  String get votingEnded;
+
+  /// No description provided for @chooseOption.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha uma opção'**
+  String get chooseOption;
+
+  /// No description provided for @confirmVote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmar voto'**
+  String get confirmVote;
+
+  /// No description provided for @residentsOnlyVoteNotice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só moradores votam nas votações de moradores. Confirme residência para participar.'**
+  String get residentsOnlyVoteNotice;
+
+  /// No description provided for @votesCountLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} votos'**
+  String votesCountLabel(String count);
+
+  /// No description provided for @oneVoteLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'1 voto'**
+  String get oneVoteLabel;
+
+  /// No description provided for @votingWinner.
+  ///
+  /// In pt, this message translates to:
+  /// **'vencedora'**
+  String get votingWinner;
 }
 
 class _AppLocalizationsDelegate

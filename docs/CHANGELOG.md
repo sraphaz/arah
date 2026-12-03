@@ -9,6 +9,16 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Alterado — Governança no estilo do handoff (2026-12-03)
+
+- Votações como o `ElectionsScreen` do UI kit:
+  - card com título, descrição, selo Aberta/Encerrada, prazo e total de votos;
+  - opções para escolher, com o botão "Confirmar voto";
+  - depois de votar ou ao encerrar, a porcentagem de cada opção aparece na própria opção, com a vencedora marcada;
+  - sai a folha de resultados.
+- Visitante vê o aviso de que só moradores votam nas votações de moradores, e as opções ficam só para leitura.
+- Design system: `ArahPollOption` (galeria "Votação") e tipos `pollOption` e `pollPercent` nos tokens.
+
 ### Alterado — Mapa escuro no estilo do handoff (2026-12-03)
 
 - Mapa interativo com o mesmo filtro escuro, vinheta e fundo do `MapCanvas` do handoff (no tema escuro), contorno do território em verde, ponto do usuário com halo e pins em gota com ícone

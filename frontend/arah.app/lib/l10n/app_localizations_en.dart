@@ -1883,4 +1883,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mapPointsUnavailable => 'Places unavailable';
+
+  @override
+  String votingEndsOn(String date) {
+    return 'ends on ${date}';
+  }
+
+  @override
+  String get votingEnded => 'closed';
+
+  @override
+  String get chooseOption => 'Choose an option';
+
+  @override
+  String get confirmVote => 'Confirm vote';
+
+  @override
+  String get residentsOnlyVoteNotice => 'Only residents vote in resident votes. Confirm residency to take part.';
+
+  @override
+  String votesCountLabel(String count) {
+    return '${count} votes';
+  }
+
+  @override
+  String get oneVoteLabel => '1 vote';
 }

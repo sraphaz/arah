@@ -690,5 +690,14 @@
   "mapLegendAlerts": "Alerts",
   "mapLegendPosts": "Posts",
   "mapLocate": "My location",
-  "mapPointsUnavailable": "Places unavailable"
+  "mapPointsUnavailable": "Places unavailable",
+  "votingEndsOn": "ends on {date}",
+  "@votingEndsOn": {"placeholders": {"date": {"type": "String"}}},
+  "votingEnded": "closed",
+  "chooseOption": "Choose an option",
+  "confirmVote": "Confirm vote",
+  "residentsOnlyVoteNotice": "Only residents vote in resident votes. Confirm residency to take part.",
+  "votesCountLabel": "{count} votes",
+  "@votesCountLabel": {"placeholders": {"count": {"type": "String"}}},
+  "oneVoteLabel": "1 vote"
 }

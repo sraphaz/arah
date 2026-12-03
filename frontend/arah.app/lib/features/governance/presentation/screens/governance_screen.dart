@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
-import '../../../../core/config/constants.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/territory_provider.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/design_system.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../data/models/voting.dart';
+import '../../../membership/presentation/providers/membership_provider.dart';
 import '../providers/governance_provider.dart';
 import 'create_voting_screen.dart';
 import 'voting_labels.dart';
@@ -107,60 +108,59 @@ class GovernanceScreen extends ConsumerWidget {
       );
     }
 
+    final membership = ref.watch(membershipProvider).membership;
+    final isVisitor = membership != null && membership.isVisitor;
+    final hasResidentsOnly =
+        state.votings.any((v) => v.visibility == 'ResidentsOnly' && v.isOpen);
+
     return ArahPageList(
       onRefresh: notifier.refresh,
-      gap: 11,
+      gap: ArahSpace.lg,
       children: [
+        if (isVisitor && hasResidentsOnly)
+          ArahNotice(
+            symbol: 'lock',
+            tone: ArahTone.neutral,
+            child: Text(l10n.residentsOnlyVoteNotice, style: context.type.bodySm),
+          ),
         for (final voting in state.votings)
           _VotingCard(
-          voting: voting,
-          alreadyVoted: state.votedIds.contains(voting.id),
-          onVote: (option) async {
-            try {
-              await notifier.vote(voting, option);
-              if (context.mounted) {
-                showSuccessSnackBar(context, l10n.voteRegistered);
+            territoryId: notifier.territoryId ?? '',
+            voting: voting,
+            alreadyVoted: state.votedIds.contains(voting.id),
+            canParticipate:
+                !(isVisitor && voting.visibility == 'ResidentsOnly'),
+            onVote: (option) async {
+              try {
+                await notifier.vote(voting, option);
+                ref.invalidate(votingResultsProvider(
+                    (territoryId: notifier.territoryId ?? '', votingId: voting.id)));
+                if (context.mounted) {
+                  showSuccessSnackBar(context, l10n.voteRegistered);
+                }
+              } catch (e) {
+                if (context.mounted) {
+                  final msg = e is ApiException ? e.userMessage : l10n.errorVote;
+                  showErrorSnackBar(context, msg);
+                }
               }
-            } catch (e) {
-              if (context.mounted) {
-                final msg = e is ApiException ? e.userMessage : l10n.errorVote;
-                showErrorSnackBar(context, msg);
+            },
+            onClose: () async {
+              try {
+                await notifier.closeVoting(voting);
+                if (context.mounted) {
+                  showSuccessSnackBar(context, l10n.votingClosedMsg);
+                }
+              } catch (e) {
+                if (context.mounted) {
+                  final msg =
+                      e is ApiException ? e.userMessage : l10n.errorCloseVoting;
+                  showErrorSnackBar(context, msg);
+                }
               }
-            }
-          },
-          onShowResults: () => _showResults(context, notifier, voting),
-          onClose: () async {
-            try {
-              await notifier.closeVoting(voting);
-              if (context.mounted) {
-                showSuccessSnackBar(context, l10n.votingClosedMsg);
-              }
-            } catch (e) {
-              if (context.mounted) {
-                final msg =
-                    e is ApiException ? e.userMessage : l10n.errorCloseVoting;
-                showErrorSnackBar(context, msg);
-              }
-            }
-          },
-        ),
+            },
+          ),
       ],
-    );
-  }
-
-  Future<void> _showResults(
-    BuildContext context,
-    GovernanceNotifier notifier,
-    Voting voting,
-  ) async {
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (ctx) => _VotingResultsSheet(
-        voting: voting,
-        load: () => notifier.results(voting),
-      ),
     );
   }
 }
@@ -201,232 +201,155 @@ class _StatusFilterBar extends StatelessWidget {
   }
 }
 
-class _VotingCard extends StatefulWidget {
+/// Resultado de uma votação, buscado quando ele deve aparecer no card.
+final votingResultsProvider = FutureProvider.autoDispose
+    .family<VotingResults, ({String territoryId, String votingId})>((ref, key) {
+  return ref.watch(governanceRepositoryProvider).getResults(
+        territoryId: key.territoryId,
+        votingId: key.votingId,
+      );
+});
+
+/// Card de votação do `ElectionsScreen` do UI kit: título, descrição, situação,
+/// prazo e votos, opções para escolher e, depois de votar ou ao encerrar, a
+/// porcentagem de cada opção.
+class _VotingCard extends ConsumerStatefulWidget {
   const _VotingCard({
+    required this.territoryId,
     required this.voting,
     required this.alreadyVoted,
+    required this.canParticipate,
     required this.onVote,
-    required this.onShowResults,
     required this.onClose,
   });
 
+  final String territoryId;
   final Voting voting;
   final bool alreadyVoted;
+
+  /// Falso para visitante em votação só de moradores.
+  final bool canParticipate;
   final void Function(String option) onVote;
-  final VoidCallback onShowResults;
   final VoidCallback onClose;
 
   @override
-  State<_VotingCard> createState() => _VotingCardState();
+  ConsumerState<_VotingCard> createState() => _VotingCardState();
 }
 
-class _VotingCardState extends State<_VotingCard> {
+class _VotingCardState extends ConsumerState<_VotingCard> {
   String? _selectedOption;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final voting = widget.voting;
-    final theme = Theme.of(context);
-    final canVote = voting.isOpen && !widget.alreadyVoted;
+    final isOpen = voting.isOpen;
+    final canVote = isOpen && !widget.alreadyVoted && widget.canParticipate;
+    final showResults = !isOpen || widget.alreadyVoted;
+
+    final results = showResults
+        ? ref.watch(votingResultsProvider(
+                (territoryId: widget.territoryId, votingId: voting.id)))
+            .valueOrNull
+        : null;
+    final total = results?.totalVotes ?? 0;
+    String? winner;
+    if (results != null && !isOpen && total > 0) {
+      winner = results.counts.entries
+          .reduce((a, b) => b.value > a.value ? b : a)
+          .key;
+    }
+
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final ends = voting.endsAtUtc;
+    final meta = [
+      if (!isOpen)
+        l10n.votingEnded
+      else if (ends != null)
+        l10n.votingEndsOn(DateFormat.Md(locale).format(ends.toLocal())),
+      if (results != null)
+        total == 1 ? l10n.oneVoteLabel : l10n.votesCountLabel('$total'),
+      votingTypeLabel(l10n, voting.type),
+    ].join(' · ');
 
     return ArahCard(
+      glow: isOpen,
+      padding: const EdgeInsets.all(ArahSpace.lg),
       child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Text(voting.title, style: context.type.title),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(voting.title, style: context.type.cardTitle),
+                    if (voting.description.isNotEmpty) ...[
+                      const SizedBox(height: ArahSpace.xxs),
+                      Text(voting.description, style: context.type.bodySm),
+                    ],
+                  ],
                 ),
-                _StatusBadge(status: voting.status),
+              ),
+              const SizedBox(width: ArahSpace.sm),
+              ArahBadge(
+                votingStatusLabel(l10n, voting.status),
+                tone: isOpen ? ArahTone.canopy : ArahTone.neutral,
+                symbol: isOpen ? 'how_to_vote' : 'lock',
+              ),
+              if (isOpen)
                 PopupMenuButton<String>(
+                  tooltip: l10n.closeVoting,
                   onSelected: (value) {
-                    if (value == 'results') widget.onShowResults();
                     if (value == 'close') widget.onClose();
                   },
                   itemBuilder: (ctx) => [
-                    PopupMenuItem(
-                        value: 'results', child: Text(l10n.viewResults)),
-                    if (voting.isOpen)
-                      PopupMenuItem(
-                          value: 'close', child: Text(l10n.closeVoting)),
+                    PopupMenuItem(value: 'close', child: Text(l10n.closeVoting)),
                   ],
                 ),
+            ],
+          ),
+          const SizedBox(height: ArahSpace.xs),
+          Text(meta, style: context.type.caption),
+          const SizedBox(height: ArahSpace.md),
+          for (final option in voting.options) ...[
+            ArahPollOption(
+              label: option,
+              selected: _selectedOption == option,
+              onTap: canVote
+                  ? () => setState(() => _selectedOption = option)
+                  : null,
+              fraction: results == null
+                  ? null
+                  : (total == 0 ? 0 : (results.counts[option] ?? 0) / total),
+              winner: option == winner,
+            ),
+            const SizedBox(height: ArahSpace.sm),
+          ],
+          if (canVote) ...[
+            const SizedBox(height: ArahSpace.xs),
+            ArahButton(
+              label: _selectedOption == null ? l10n.chooseOption : l10n.confirmVote,
+              symbol: 'how_to_vote',
+              expand: true,
+              onPressed: _selectedOption == null
+                  ? null
+                  : () => widget.onVote(_selectedOption!),
+            ),
+          ] else if (widget.alreadyVoted && isOpen) ...[
+            const SizedBox(height: ArahSpace.xs),
+            Row(
+              children: [
+                const ArahMaterialSymbol('check_circle',
+                    size: 18, color: ArahColors.canopy, fill: 1),
+                const SizedBox(width: ArahSpace.xs),
+                Text(l10n.alreadyVoted, style: context.type.bodySm),
               ],
             ),
-            Text(
-              '${votingTypeLabel(l10n, voting.type)} · ${votingVisibilityLabel(l10n, voting.visibility)}',
-              style: context.type.caption,
-            ),
-            if (voting.description.isNotEmpty) ...[
-              const SizedBox(height: ArahSpace.sm),
-              Text(voting.description, style: context.type.bodySm),
-            ],
-            const SizedBox(height: AppConstants.spacingSm),
-            if (canVote) ...[
-              ...voting.options.map(
-                (option) => RadioListTile<String>(
-                  value: option,
-                  groupValue: _selectedOption,
-                  onChanged: (value) =>
-                      setState(() => _selectedOption = value),
-                  title: Text(option),
-                  contentPadding: EdgeInsets.zero,
-                  dense: true,
-                ),
-              ),
-              const SizedBox(height: AppConstants.spacingXs),
-              Align(
-                alignment: Alignment.centerRight,
-                child: ArahButton(
-                  label: l10n.voteAction,
-                  size: ArahButtonSize.sm,
-                  symbol: 'how_to_vote',
-                  onPressed: _selectedOption == null
-                      ? null
-                      : () => widget.onVote(_selectedOption!),
-                ),
-              ),
-            ] else ...[
-              if (widget.alreadyVoted)
-                Row(
-                  children: [
-                    Icon(Icons.check_circle,
-                        size: AppConstants.iconSizeSm,
-                        color: theme.colorScheme.primary),
-                    const SizedBox(width: AppConstants.spacingXs),
-                    Text(l10n.alreadyVoted,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant)),
-                  ],
-                ),
-              const SizedBox(height: AppConstants.spacingXs),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton.icon(
-                  onPressed: widget.onShowResults,
-                  icon: const Icon(Icons.bar_chart_outlined),
-                  label: Text(l10n.viewResults),
-                ),
-              ),
-            ],
           ],
-        ),
-    );
-  }
-}
-
-class _StatusBadge extends StatelessWidget {
-  const _StatusBadge({required this.status});
-
-  final String status;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final tone =
-        status.toLowerCase() == 'open' ? ArahTone.canopy : ArahTone.neutral;
-    return Container(
-      margin: const EdgeInsets.only(left: ArahSpace.sm),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: tone.dim,
-        borderRadius: BorderRadius.circular(ArahRadius.pill),
-      ),
-      child: Text(
-        votingStatusLabel(l10n, status).toUpperCase(),
-        style: context.type.tag.copyWith(color: tone.color),
-      ),
-    );
-  }
-}
-
-class _VotingResultsSheet extends StatelessWidget {
-  const _VotingResultsSheet({required this.voting, required this.load});
-
-  final Voting voting;
-  final Future<VotingResults> Function() load;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppConstants.spacingLg,
-        0,
-        AppConstants.spacingLg,
-        AppConstants.spacingLg,
-      ),
-      child: FutureBuilder<VotingResults>(
-        future: load(),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Padding(
-              padding: EdgeInsets.all(AppConstants.spacingXl),
-              child: Center(child: CircularProgressIndicator()),
-            );
-          }
-          if (snapshot.hasError) {
-            final err = snapshot.error;
-            final msg = err is ApiException ? err.userMessage : l10n.errorLoad;
-            return Padding(
-              padding: const EdgeInsets.all(AppConstants.spacingLg),
-              child: Text(msg, textAlign: TextAlign.center),
-            );
-          }
-          final results = snapshot.data ?? VotingResults(votingId: voting.id, counts: const {});
-          final total = results.totalVotes;
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(voting.title,
-                  style: theme.textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w600)),
-              const SizedBox(height: AppConstants.spacingXs),
-              Text(l10n.totalVotesLabel(total),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant)),
-              const SizedBox(height: AppConstants.spacingMd),
-              ...voting.options.map((option) {
-                final count = results.counts[option] ?? 0;
-                final fraction = total == 0 ? 0.0 : count / total;
-                final percent = (fraction * 100).round();
-                return Padding(
-                  padding:
-                      const EdgeInsets.only(bottom: AppConstants.spacingMd),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(child: Text(option)),
-                          Text('$count · $percent%',
-                              style: theme.textTheme.bodySmall),
-                        ],
-                      ),
-                      const SizedBox(height: AppConstants.spacingXs),
-                      ClipRRect(
-                        borderRadius:
-                            BorderRadius.circular(AppConstants.radiusSm),
-                        child: LinearProgressIndicator(
-                          value: fraction,
-                          minHeight: 8,
-                          backgroundColor: theme
-                              .colorScheme.surfaceContainerHighest,
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              }),
-            ],
-          );
-        },
+        ],
       ),
     );
   }

@@ -25,6 +25,7 @@ export 'widgets/arah_list_item.dart';
 export 'widgets/arah_list_skeleton.dart';
 export 'widgets/arah_material_symbol.dart';
 export 'widgets/arah_page.dart';
+export 'widgets/arah_poll.dart';
 export 'widgets/arah_role_badge.dart';
 export 'widgets/arah_scaffold.dart';
 export 'widgets/arah_text_blocks.dart';

@@ -187,7 +187,9 @@ class ArahTypeSet {
         loginFooter = handoffText(family: 'Geist', size: 13, weight: FontWeight.w400, color: color(ArahTextRole.fg3), height: 1.3076923076923077),
         buttonLg = handoffText(family: 'Geist', size: 16, weight: FontWeight.w600, color: color(ArahTextRole.fg), letterSpacing: -0.1),
         commentName = handoffText(family: 'Sora', size: 13.5, weight: FontWeight.w600, color: color(ArahTextRole.fg), letterSpacing: -0.1),
-        bubble = handoffText(family: 'Geist', size: 14.5, weight: FontWeight.w400, color: color(ArahTextRole.fg), height: 1.45);
+        bubble = handoffText(family: 'Geist', size: 14.5, weight: FontWeight.w400, color: color(ArahTextRole.fg), height: 1.45),
+        pollOption = handoffText(family: 'Sora', size: 14, weight: FontWeight.w600, color: color(ArahTextRole.fg)),
+        pollPercent = handoffText(family: 'Sora', size: 15, weight: FontWeight.w700, color: color(ArahTextRole.fg));
 
   /// título de jornada / hero
   final TextStyle displayXl;
@@ -261,6 +263,10 @@ class ArahTypeSet {
   final TextStyle commentName;
   /// texto de mensagem no chat
   final TextStyle bubble;
+  /// opção de votação
+  final TextStyle pollOption;
+  /// porcentagem do resultado de uma votação
+  final TextStyle pollPercent;
 
   /// Paleta escura do UI kit (padrão do app).
   static final ArahTypeSet dark = ArahTypeSet((role) => switch (role) {
@@ -312,4 +318,6 @@ abstract final class ArahType {
   static TextStyle get buttonLg => ArahTypeSet.dark.buttonLg;
   static TextStyle get commentName => ArahTypeSet.dark.commentName;
   static TextStyle get bubble => ArahTypeSet.dark.bubble;
+  static TextStyle get pollOption => ArahTypeSet.dark.pollOption;
+  static TextStyle get pollPercent => ArahTypeSet.dark.pollPercent;
 }

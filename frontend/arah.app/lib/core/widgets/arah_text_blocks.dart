@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_design_tokens.dart';
+import '../theme/handoff_paint.dart';
 import 'arah_material_symbol.dart';
 
 /// Texto pequeno em maiúsculas acima de títulos (`Eyebrow` do UI kit).
@@ -127,11 +128,7 @@ class ArahContextLine extends StatelessWidget {
           if (highlight != null)
             TextSpan(
               text: highlight,
-              style: base.copyWith(
-                color: ArahColors.canopy,
-                fontWeight: FontWeight.w600,
-                fontVariations: const [FontVariation('wght', 600)],
-              ),
+              style: base.withWeight(FontWeight.w600).copyWith(color: ArahColors.canopy),
             ),
           if (suffix != null) TextSpan(text: suffix),
         ],

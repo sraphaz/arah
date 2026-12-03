@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_design_tokens.dart';
+import '../theme/handoff_paint.dart';
 import 'arah_card.dart';
 import 'arah_material_symbol.dart';
 import 'arah_tone.dart';
@@ -72,12 +73,11 @@ class ArahListItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final titleStyle = ArahType.displaySm.copyWith(
-      color: colors.onSurface,
-      fontWeight: unread || tone != ArahCardTone.outline
-          ? FontWeight.w600
-          : FontWeight.w500,
-    );
+    final titleStyle = ArahType.displaySm
+        .withWeight(unread || tone != ArahCardTone.outline
+            ? FontWeight.w600
+            : FontWeight.w500)
+        .copyWith(color: colors.onSurface);
     return Semantics(
       container: true,
       button: onTap != null,

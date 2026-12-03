@@ -356,3 +356,13 @@ class CssLineHeightText extends StatelessWidget {
     );
   }
 }
+
+/// Troca o peso de um estilo de fonte variável (Sora, Geist) junto com o eixo
+/// `wght`. Um `copyWith(fontWeight: ...)` sozinho manteria o eixo do estilo
+/// original e o texto não mudaria de peso.
+extension ArahTextWeight on TextStyle {
+  TextStyle withWeight(FontWeight weight) => copyWith(
+        fontWeight: weight,
+        fontVariations: [FontVariation('wght', weight.value.toDouble())],
+      );
+}

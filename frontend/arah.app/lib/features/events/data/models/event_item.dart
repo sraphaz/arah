@@ -34,7 +34,11 @@ class EventItem {
   final EventParticipantsSummary? participants;
   final String? userParticipationStatus; // NONE | INTERESTED | CONFIRMED
 
-  bool get isCancelled => status.toUpperCase() == 'CANCELLED';
+  /// A API manda `CANCELED` (EventStatus.Canceled); aceita as duas grafias.
+  bool get isCancelled {
+    final upper = status.toUpperCase();
+    return upper == 'CANCELED' || upper == 'CANCELLED';
+  }
 
   bool get isConfirmed => userParticipationStatus?.toUpperCase() == 'CONFIRMED';
 

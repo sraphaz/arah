@@ -83,6 +83,11 @@ Future<_FakeEventsRepository> _pump(WidgetTester tester, EventItem event, {Strin
 }
 
 void main() {
+  test('evento cancelado na grafia da API', () {
+    expect(_event().copyWith(status: 'CANCELED').isCancelled, isTrue);
+    expect(_event().copyWith(status: 'SCHEDULED').isCancelled, isFalse);
+  });
+
   test('trocar de participação acerta as contagens', () {
     final e = _event();
     final interested = e.withParticipation('INTERESTED');

@@ -9,6 +9,15 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Alterado — Assinaturas no estilo do handoff; datas dos eventos no idioma (2026-12-03)
+
+- Assinaturas como o `SubscriptionsScreen` do UI kit:
+  - texto de apoio e a assinatura atual com o nome do plano;
+  - planos em cards para escolher, com preço em reais e destaque no escolhido;
+  - "Apoiar o território" assina o plano escolhido ("Plano atual" quando é o mesmo).
+- Eventos: dia, mês e dia da semana no idioma do app ("DEZ", "qui"), com teste de widget; plano escolhido só vale enquanto estiver na lista (revisão do PR).
+- e2e: busca do Mercado, eventos e assinaturas no mock do BFF, para as capturas terem conteúdo.
+
 ### Alterado — Mercado no estilo do handoff (2026-12-03)
 
 - Mercado como o `MarketScreen` do UI kit:

@@ -728,5 +728,10 @@
   "moderationStatusCancelled": "Cancelled",
   "moderationStatusAuto": "Automatic",
   "addToCartAction": "Add to bag",
-  "marketNotice": "Local economy: buy from people who live here."
+  "marketNotice": "Local economy: buy from people who live here.",
+  "subscriptionsLead": "Recurring support that keeps the community infrastructure alive and independent.",
+  "supportTerritory": "Support the territory",
+  "currentPlan": "Current plan",
+  "choosePlan": "Choose a plan",
+  "noPlans": "No plans available right now."
 }

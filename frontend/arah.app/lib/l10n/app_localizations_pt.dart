@@ -2001,4 +2001,19 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get marketNotice => 'Economia local do território: compre de quem mora aqui.';
+
+  @override
+  String get subscriptionsLead => 'Apoio recorrente que mantém a infraestrutura comunitária viva e independente.';
+
+  @override
+  String get supportTerritory => 'Apoiar o território';
+
+  @override
+  String get currentPlan => 'Plano atual';
+
+  @override
+  String get choosePlan => 'Escolha um plano';
+
+  @override
+  String get noPlans => 'Nenhum plano disponível no momento.';
 }

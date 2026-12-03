@@ -344,6 +344,33 @@ const SHELL_WORK_ITEMS = [
   { id: 'w3', type: 'MODERATIONCASE', status: 'APPROVED', subjectType: 'Comentário ofensivo', createdAtUtc: isoAgo({ days: 2 }) },
 ];
 
+// Busca do mercado, eventos e assinaturas.
+const SHELL_MARKET_ITEMS = [
+  { item: { id: 'm1', title: 'Robalo fresco da manhã', priceAmount: 45, currency: 'BRL' }, store: { name: 'Peixaria da Marta' } },
+  { item: { id: 'm2', title: 'Doce de banana caseiro', priceAmount: 18, currency: 'BRL' }, store: { name: 'Doces da Ana' } },
+  { item: { id: 'm3', title: 'Passeio de canoa caiçara', priceAmount: 80, currency: 'BRL' }, store: { name: 'Seu Tião' } },
+  { item: { id: 'm4', title: 'Cesto de palha trançado', priceAmount: 60, currency: 'BRL' }, store: { name: 'Ateliê da Vila' } },
+];
+
+const SHELL_EVENTS = [
+  {
+    event: { id: 'e1', territoryId: 't1', title: 'Roda de conversa sobre água', description: 'Nascentes, poços e o futuro do abastecimento na vila.', startsAtUtc: isoAgo({ days: -1, hours: -2 }), endsAtUtc: isoAgo({ days: -1 }), locationLabel: 'Capela', status: 'Scheduled' },
+    participants: { interestedCount: 12, confirmedCount: 34 },
+    userParticipation: null,
+  },
+  {
+    event: { id: 'e2', territoryId: 't1', title: 'Mutirão de limpeza no costão', description: 'Traga luvas e água. Café comunitário ao final.', startsAtUtc: isoAgo({ days: -3 }), endsAtUtc: isoAgo({ days: -3, hours: 3 }), locationLabel: 'Praça da capela', status: 'Scheduled' },
+    participants: { interestedCount: 20, confirmedCount: 58 },
+    userParticipation: { status: 'CONFIRMED' },
+  },
+];
+
+const SHELL_SUBSCRIPTION_PLANS = [
+  { id: 'plan-1', name: 'Apoiador', description: 'Mantém o mapa e o feed do território no ar.', pricePerCycle: 9.9 },
+  { id: 'plan-2', name: 'Guardião', description: 'Ajuda a curadoria e as rodas de conversa.', pricePerCycle: 19.9 },
+  { id: 'plan-3', name: 'Raiz', description: 'Sustenta a infraestrutura comunitária do território.', pricePerCycle: 39.9 },
+];
+
 // Tile OSM fixo (PNG rasterizado de um desenho neutro de ruas). Precisa ser
 // raster: o Flutter não decodifica SVG em Image.network. O handoff e o app
 // recebem o mesmo arquivo, então o mapa é comparável pixel a pixel.
@@ -593,6 +620,26 @@ async function mockShellFeedBff(page) {
 
     if (/\/territories\/[^/]+\/chat\/groups$/.test(path)) {
       await route.fulfill(jsonResponse({ groups: [] }));
+      return;
+    }
+
+    if (path.endsWith('/marketplace/search')) {
+      await route.fulfill(jsonResponse({ items: SHELL_MARKET_ITEMS }));
+      return;
+    }
+
+    if (path.endsWith('/events/territory-events')) {
+      await route.fulfill(jsonResponse({ items: SHELL_EVENTS, pagination: { totalPages: 1 } }));
+      return;
+    }
+
+    if (/\/subscription-plans\/?$/.test(path)) {
+      await route.fulfill(jsonResponse(SHELL_SUBSCRIPTION_PLANS));
+      return;
+    }
+
+    if (path.endsWith('/subscriptions/me')) {
+      await route.fulfill(jsonResponse({ id: 'sub-1', planId: 'plan-1', status: 'ACTIVE' }));
       return;
     }
 

@@ -1993,4 +1993,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get marketNotice => 'Local economy: buy from people who live here.';
+
+  @override
+  String get subscriptionsLead => 'Recurring support that keeps the community infrastructure alive and independent.';
+
+  @override
+  String get supportTerritory => 'Support the territory';
+
+  @override
+  String get currentPlan => 'Current plan';
+
+  @override
+  String get choosePlan => 'Choose a plan';
+
+  @override
+  String get noPlans => 'No plans available right now.';
 }

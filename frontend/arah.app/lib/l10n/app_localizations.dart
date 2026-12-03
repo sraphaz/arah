@@ -3835,6 +3835,36 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Economia local do território: compre de quem mora aqui.'**
   String get marketNotice;
+
+  /// No description provided for @subscriptionsLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apoio recorrente que mantém a infraestrutura comunitária viva e independente.'**
+  String get subscriptionsLead;
+
+  /// No description provided for @supportTerritory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apoiar o território'**
+  String get supportTerritory;
+
+  /// No description provided for @currentPlan.
+  ///
+  /// In pt, this message translates to:
+  /// **'Plano atual'**
+  String get currentPlan;
+
+  /// No description provided for @choosePlan.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha um plano'**
+  String get choosePlan;
+
+  /// No description provided for @noPlans.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum plano disponível no momento.'**
+  String get noPlans;
 }
 
 class _AppLocalizationsDelegate

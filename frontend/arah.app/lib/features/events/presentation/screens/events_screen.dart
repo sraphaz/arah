@@ -137,6 +137,8 @@ class _EventCard extends StatelessWidget {
     final start = item.startsAtUtc.toLocal();
     final confirmed = item.userParticipationStatus == 'CONFIRMED';
     final going = item.participants?.confirmedCount;
+    // Datas no idioma do app ("DEZ", "qui"), não no padrão do Intl.
+    final locale = Localizations.localeOf(context).toLanguageTag();
 
     return ArahCard(
       glow: true,
@@ -145,8 +147,8 @@ class _EventCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ArahDateBadge(
-            day: DateFormat('dd').format(start),
-            month: DateFormat.MMM().format(start).replaceAll('.', ''),
+            day: DateFormat('dd', locale).format(start),
+            month: DateFormat.MMM(locale).format(start).replaceAll('.', ''),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -166,7 +168,7 @@ class _EventCard extends StatelessWidget {
                 ],
                 const SizedBox(height: ArahSpace.sm),
                 ArahMetaRow(items: [
-                  ('schedule', DateFormat('EEE · HH:mm').format(start)),
+                  ('schedule', DateFormat('EEE · HH:mm', locale).format(start)),
                   ('place', item.locationLabel ?? ''),
                 ]),
                 const SizedBox(height: 11),

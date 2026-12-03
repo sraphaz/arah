@@ -31,7 +31,7 @@ class OnboardingTerritoryCard extends StatelessWidget {
     return HandoffCard(
       hi: on,
       borderWidth: 1.5,
-      borderColor: on ? AppDesignTokens.primary : HandoffSurface.line,
+      borderColor: on ? AppDesignTokens.primary : ArahColors.line,
       onTap: onTap,
       // CSS border-box: padding de 13 por dentro da borda de 1.5.
       padding: const EdgeInsets.all(13),
@@ -46,7 +46,7 @@ class OnboardingTerritoryCard extends StatelessWidget {
               children: [
                 Text(
                   name,
-                  style: hDisplay(15, weight: FontWeight.w600, color: AppDesignTokens.onSurface),
+                  style: ArahType.cardTitle,
                 ),
                 if (isPending)
                   Padding(
@@ -65,7 +65,7 @@ class OnboardingTerritoryCard extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 1),
                     child: Text(
                       subtitle,
-                      style: hSans(12, color: AppDesignTokens.onSurfaceSubtle),
+                      style: ArahType.small,
                     ),
                   ),
               ],

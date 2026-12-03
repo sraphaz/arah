@@ -452,11 +452,7 @@ class ArahAvatar extends StatelessWidget {
                 ? null
                 : Text(
               _initials,
-              style: context.type.displayLg.copyWith(
-                color: ArahColors.fg,
-                fontSize: size * 0.36, // design-gate: ok proporcional ao avatar
-                letterSpacing: 0.2,
-              ),
+              style: arahInitialsStyle(size),
             ),
           ),
           if (resident)

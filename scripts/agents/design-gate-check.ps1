@@ -33,24 +33,6 @@ $tokenFileGlobs = @(
     'frontend/wiki/lib/mermaid-theme.ts'
 )
 
-# Telas do primeiro alinhamento pixel a pixel com o handoff, ainda com estilos
-# próprios. Dívida conhecida: migrar para ArahType/componentes e tirar daqui.
-$legacyScreenGlobs = @(
-    'frontend/arah.app/lib/features/auth/presentation/screens/login_screen.dart',
-    'frontend/arah.app/lib/features/feed/presentation/*',
-    'frontend/arah.app/lib/features/onboarding/presentation/*',
-    'frontend/arah.app/lib/features/home/presentation/screens/main_shell_screen.dart',
-    'frontend/arah.app/lib/features/territories/presentation/widgets/territory_selector.dart'
-)
-
-function Test-IsLegacyScreen {
-    param([string]$Path)
-    foreach ($glob in $legacyScreenGlobs) {
-        if ($Path -like $glob) { return $true }
-    }
-    return $false
-}
-
 function Test-IsTokenFile {
     param([string]$Path)
     foreach ($glob in $tokenFileGlobs) {
@@ -106,7 +88,6 @@ foreach ($file in $ChangedFiles) {
                 # lib/core/design_system.dart. Exceção pontual: comentário
                 # `// design-gate: ok <motivo>` na linha.
                 if ($normalized -like 'frontend/arah.app/lib/features/*' -and
-                    -not (Test-IsLegacyScreen $normalized) -and
                     $line -notmatch '//\s*design-gate:\s*ok') {
                     if ($line -cmatch '\b(hSans|hDisplay|handoffText)\(') {
                         $violations += "${normalized}:${lineNo}: estilo do handoff à mão — use ArahType.* ou um componente"

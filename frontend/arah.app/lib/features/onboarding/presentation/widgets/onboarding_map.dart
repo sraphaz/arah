@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_design_tokens.dart';
-import '../../../../core/theme/handoff_paint.dart';
 import '../../../../core/widgets/arah_map_canvas.dart';
 
 /// Altura do mapa na tela de onboarding (handoff: `MapCanvas height={180}`).
@@ -38,7 +37,7 @@ class OnboardingMap extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: HandoffSurface.line),
+        border: Border.all(color: ArahColors.line),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(17),

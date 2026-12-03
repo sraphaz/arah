@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Alterado — Login, onboarding e feed só com tokens do design system (2026-12-03)
+
+- Os estilos medidos no alinhamento pixel a pixel viraram tipos nomeados em `design-system/tokens/app.tokens.json` (`itemTitle`, `small`, `pill`, `postTitle`, `postBody`, `action`, `name`, `cardTitle`, `hero`, `navLabel`, `login*`, `buttonLg`), com os mesmos valores; `HandoffColors` passa a ler cores geradas (mapa, avatar, foto, barra inferior)
+- Feed, onboarding, login, MainShell, seletor de território e detalhe do post sem `hSans/hDisplay`, `TextStyle(`, `fontSize:` nem `HandoffSurface/HandoffColors`
+- `design-gate`: sai a lista de exceção; todas as telas seguem a mesma regra
+
 ### Corrigido — Build Android do CD (2026-12-03)
 
 - `cd.yml`: job Android fixa o Java 17 (`actions/setup-java`); o runner passou a usar JDK 25, que o Gradle 8.3 do template do Flutter 3.27 não suporta

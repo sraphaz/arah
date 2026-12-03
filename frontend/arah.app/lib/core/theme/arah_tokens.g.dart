@@ -43,6 +43,45 @@ abstract final class ArahColors {
   static const Color scrimStrong = Color(0xD90B0C0A);
   /// véu sobre imagem/mapa, lado aberto
   static const Color scrimSoft = Color(0x330B0C0A);
+  /// texto sobre foto e avatar
+  static const Color white = Color(0xFFFFFFFF);
+  /// linha superior da barra inferior (sólida, como o Chrome pinta)
+  static const Color navBorder = Color(0xFF1C1D1B);
+  /// borda do post fixado
+  static const Color pinnedBorder = Color(0x47E8A06A);
+  /// degradê sobre foto
+  static const Color photoScrim = Color(0x590B0C0A);
+  /// degradê sobre foto (transparente)
+  static const Color photoScrimClear = Color(0x000B0C0A);
+  /// brilho interno do avatar
+  static const Color avatarHighlight = Color(0x26FFFFFF);
+  /// ícone do selo de morador
+  static const Color residentCheck = Color(0xFF0E1F12);
+  /// tile do logo na top bar (início)
+  static const Color logoTileStart = Color(0xFF1F2A22);
+  /// tile do logo na top bar (fim)
+  static const Color logoTileEnd = Color(0xFF141A15);
+  /// fundo do mapa
+  static const Color mapBase = Color(0xFF0A120D);
+  /// vinheta do mapa
+  static const Color mapVignette = Color(0x8C0B120D);
+  /// vinheta do mapa (transparente)
+  static const Color mapVignetteClear = Color(0x000B120D);
+  /// preenchimento do contorno do território
+  static const Color territoryFill = Color(0x1AA6D6B9);
+  /// halo da posição do usuário
+  static const Color userHalo = Color(0x40E8A06A);
+  /// fundo dos pins do mapa
+  static const Color pinFill = Color(0xD9101410);
+  /// sombra dos pins
+  static const Color pinShadow = Color(0x66000000);
+  /// paleta de avatares (data.jsx)
+  static const Color avatar1 = Color(0xFF4F956F);
+  static const Color avatar2 = Color(0xFFC9962B);
+  static const Color avatar3 = Color(0xFF2A6FDB);
+  static const Color avatar4 = Color(0xFF377B57);
+  static const Color avatar5 = Color(0xFF2B6246);
+  static const Color avatar6 = Color(0xFF8A5A9E);
 }
 
 /// Degradês do UI kit, com a geometria do `linear-gradient` do CSS.
@@ -130,7 +169,23 @@ class ArahTypeSet {
         section = handoffText(family: 'Sora', size: 16, weight: FontWeight.w600, color: color(ArahTextRole.fg), letterSpacing: -0.2),
         tile = handoffText(family: 'Geist', size: 13.5, weight: FontWeight.w500, color: color(ArahTextRole.fg), height: 1.2),
         badge = handoffText(family: 'Geist', size: 10, weight: FontWeight.w700, color: color(ArahTextRole.canopy), letterSpacing: 0.2),
-        stat = handoffText(family: 'Sora', size: 19, weight: FontWeight.w700, color: color(ArahTextRole.fg));
+        stat = handoffText(family: 'Sora', size: 19, weight: FontWeight.w700, color: color(ArahTextRole.fg)),
+        itemTitle = handoffText(family: 'Geist', size: 13.5, weight: FontWeight.w600, color: color(ArahTextRole.fg)),
+        small = handoffText(family: 'Geist', size: 12, weight: FontWeight.w400, color: color(ArahTextRole.fg3)),
+        pill = handoffText(family: 'Geist', size: 11.5, weight: FontWeight.w600, color: color(ArahTextRole.fg), letterSpacing: 0.2),
+        pillTight = handoffText(family: 'Geist', size: 11.5, weight: FontWeight.w600, color: color(ArahTextRole.fg)),
+        postTitle = handoffText(family: 'Sora', size: 17, weight: FontWeight.w600, color: color(ArahTextRole.fg), letterSpacing: -0.3, height: 1.3),
+        postBody = handoffText(family: 'Geist', size: 14.5, weight: FontWeight.w400, color: color(ArahTextRole.fg2), height: 1.55),
+        action = handoffText(family: 'Geist', size: 13.5, weight: FontWeight.w500, color: color(ArahTextRole.fg)),
+        name = handoffText(family: 'Sora', size: 15, weight: FontWeight.w600, color: color(ArahTextRole.fg), letterSpacing: -0.2),
+        cardTitle = handoffText(family: 'Sora', size: 15, weight: FontWeight.w600, color: color(ArahTextRole.fg)),
+        hero = handoffText(family: 'Sora', size: 25, weight: FontWeight.w700, color: color(ArahTextRole.fg), letterSpacing: -0.5),
+        navLabel = handoffText(family: 'Geist', size: 10.5, weight: FontWeight.w500, color: color(ArahTextRole.fg3), letterSpacing: 0.1),
+        loginEyebrow = handoffText(family: 'Geist', size: 11, weight: FontWeight.w600, color: color(ArahTextRole.canopy), letterSpacing: 1.4, height: 1.4285714285714286),
+        loginTitle = handoffText(family: 'Sora', size: 44, weight: FontWeight.w700, color: color(ArahTextRole.fg), letterSpacing: -1.2, height: 1.02),
+        loginLead = handoffText(family: 'Geist', size: 16, weight: FontWeight.w400, color: color(ArahTextRole.fg2), height: 1.5),
+        loginFooter = handoffText(family: 'Geist', size: 13, weight: FontWeight.w400, color: color(ArahTextRole.fg3), height: 1.3076923076923077),
+        buttonLg = handoffText(family: 'Geist', size: 16, weight: FontWeight.w600, color: color(ArahTextRole.fg), letterSpacing: -0.1);
 
   /// título de jornada / hero
   final TextStyle displayXl;
@@ -168,6 +223,38 @@ class ArahTypeSet {
   final TextStyle badge;
   /// número de estatística
   final TextStyle stat;
+  /// título curto em linha (banner, cartão de local)
+  final TextStyle itemTitle;
+  /// texto auxiliar pequeno
+  final TextStyle small;
+  /// selo de tipo do post (Aviso)
+  final TextStyle pill;
+  /// selo compacto (Fixado)
+  final TextStyle pillTight;
+  /// título do post no feed
+  final TextStyle postTitle;
+  /// texto do post no feed
+  final TextStyle postBody;
+  /// ação de texto com ícone (curtir, comentar)
+  final TextStyle action;
+  /// nome de pessoa ou território em card
+  final TextStyle name;
+  /// título de card de seleção
+  final TextStyle cardTitle;
+  /// título de etapa (onboarding)
+  final TextStyle hero;
+  /// rótulo da barra inferior
+  final TextStyle navLabel;
+  /// eyebrow do login (altura medida no alinhamento pixel a pixel)
+  final TextStyle loginEyebrow;
+  /// marca no login
+  final TextStyle loginTitle;
+  /// texto de apoio do login
+  final TextStyle loginLead;
+  /// rodapé do login (criar conta)
+  final TextStyle loginFooter;
+  /// rótulo de botão grande
+  final TextStyle buttonLg;
 
   /// Paleta escura do UI kit (padrão do app).
   static final ArahTypeSet dark = ArahTypeSet((role) => switch (role) {
@@ -201,4 +288,20 @@ abstract final class ArahType {
   static TextStyle get tile => ArahTypeSet.dark.tile;
   static TextStyle get badge => ArahTypeSet.dark.badge;
   static TextStyle get stat => ArahTypeSet.dark.stat;
+  static TextStyle get itemTitle => ArahTypeSet.dark.itemTitle;
+  static TextStyle get small => ArahTypeSet.dark.small;
+  static TextStyle get pill => ArahTypeSet.dark.pill;
+  static TextStyle get pillTight => ArahTypeSet.dark.pillTight;
+  static TextStyle get postTitle => ArahTypeSet.dark.postTitle;
+  static TextStyle get postBody => ArahTypeSet.dark.postBody;
+  static TextStyle get action => ArahTypeSet.dark.action;
+  static TextStyle get name => ArahTypeSet.dark.name;
+  static TextStyle get cardTitle => ArahTypeSet.dark.cardTitle;
+  static TextStyle get hero => ArahTypeSet.dark.hero;
+  static TextStyle get navLabel => ArahTypeSet.dark.navLabel;
+  static TextStyle get loginEyebrow => ArahTypeSet.dark.loginEyebrow;
+  static TextStyle get loginTitle => ArahTypeSet.dark.loginTitle;
+  static TextStyle get loginLead => ArahTypeSet.dark.loginLead;
+  static TextStyle get loginFooter => ArahTypeSet.dark.loginFooter;
+  static TextStyle get buttonLg => ArahTypeSet.dark.buttonLg;
 }

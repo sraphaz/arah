@@ -100,6 +100,89 @@
     "scrimSoft": {
       "value": "rgba(11,12,10,0.2)",
       "note": "véu sobre imagem/mapa, lado aberto"
+    },
+    "white": {
+      "value": "#FFFFFF",
+      "note": "texto sobre foto e avatar"
+    },
+    "navBorder": {
+      "value": "#1C1D1B",
+      "note": "linha superior da barra inferior (sólida, como o Chrome pinta)"
+    },
+    "pinnedBorder": {
+      "value": "rgba(232,160,106,0.28)",
+      "note": "borda do post fixado"
+    },
+    "photoScrim": {
+      "value": "rgba(11,12,10,0.35)",
+      "note": "degradê sobre foto"
+    },
+    "photoScrimClear": {
+      "value": "rgba(11,12,10,0)",
+      "note": "degradê sobre foto (transparente)"
+    },
+    "avatarHighlight": {
+      "value": "rgba(255,255,255,0.15)",
+      "note": "brilho interno do avatar"
+    },
+    "residentCheck": {
+      "value": "#0E1F12",
+      "note": "ícone do selo de morador"
+    },
+    "logoTileStart": {
+      "value": "#1F2A22",
+      "note": "tile do logo na top bar (início)"
+    },
+    "logoTileEnd": {
+      "value": "#141A15",
+      "note": "tile do logo na top bar (fim)"
+    },
+    "mapBase": {
+      "value": "#0A120D",
+      "note": "fundo do mapa"
+    },
+    "mapVignette": {
+      "value": "rgba(11,18,13,0.55)",
+      "note": "vinheta do mapa"
+    },
+    "mapVignetteClear": {
+      "value": "rgba(11,18,13,0)",
+      "note": "vinheta do mapa (transparente)"
+    },
+    "territoryFill": {
+      "value": "rgba(166,214,185,0.10)",
+      "note": "preenchimento do contorno do território"
+    },
+    "userHalo": {
+      "value": "rgba(232,160,106,0.25)",
+      "note": "halo da posição do usuário"
+    },
+    "pinFill": {
+      "value": "rgba(16,20,16,0.85)",
+      "note": "fundo dos pins do mapa"
+    },
+    "pinShadow": {
+      "value": "rgba(0,0,0,0.40)",
+      "note": "sombra dos pins"
+    },
+    "avatar1": {
+      "value": "#4F956F",
+      "note": "paleta de avatares (data.jsx)"
+    },
+    "avatar2": {
+      "value": "#C9962B"
+    },
+    "avatar3": {
+      "value": "#2A6FDB"
+    },
+    "avatar4": {
+      "value": "#377B57"
+    },
+    "avatar5": {
+      "value": "#2B6246"
+    },
+    "avatar6": {
+      "value": "#8A5A9E"
     }
   },
   "gradient": {
@@ -317,6 +400,122 @@
       "weight": 700,
       "size": 19,
       "note": "número de estatística"
+    },
+    "itemTitle": {
+      "font": "sans",
+      "weight": 600,
+      "size": 13.5,
+      "note": "título curto em linha (banner, cartão de local)"
+    },
+    "small": {
+      "font": "sans",
+      "weight": 400,
+      "size": 12,
+      "color": "fg3",
+      "note": "texto auxiliar pequeno"
+    },
+    "pill": {
+      "font": "sans",
+      "weight": 600,
+      "size": 11.5,
+      "tracking": 0.2,
+      "note": "selo de tipo do post (Aviso)"
+    },
+    "pillTight": {
+      "font": "sans",
+      "weight": 600,
+      "size": 11.5,
+      "note": "selo compacto (Fixado)"
+    },
+    "postTitle": {
+      "font": "display",
+      "weight": 600,
+      "size": 17,
+      "tracking": -0.3,
+      "lineHeight": 1.3,
+      "note": "título do post no feed"
+    },
+    "postBody": {
+      "font": "sans",
+      "weight": 400,
+      "size": 14.5,
+      "lineHeight": 1.55,
+      "color": "fg2",
+      "note": "texto do post no feed"
+    },
+    "action": {
+      "font": "sans",
+      "weight": 500,
+      "size": 13.5,
+      "note": "ação de texto com ícone (curtir, comentar)"
+    },
+    "name": {
+      "font": "display",
+      "weight": 600,
+      "size": 15,
+      "tracking": -0.2,
+      "note": "nome de pessoa ou território em card"
+    },
+    "cardTitle": {
+      "font": "display",
+      "weight": 600,
+      "size": 15,
+      "note": "título de card de seleção"
+    },
+    "hero": {
+      "font": "display",
+      "weight": 700,
+      "size": 25,
+      "tracking": -0.5,
+      "note": "título de etapa (onboarding)"
+    },
+    "navLabel": {
+      "font": "sans",
+      "weight": 500,
+      "size": 10.5,
+      "tracking": 0.1,
+      "color": "fg3",
+      "note": "rótulo da barra inferior"
+    },
+    "loginEyebrow": {
+      "font": "sans",
+      "weight": 600,
+      "size": 11,
+      "tracking": 1.4,
+      "lineHeight": 1.4285714285714286,
+      "color": "canopy",
+      "note": "eyebrow do login (altura medida no alinhamento pixel a pixel)"
+    },
+    "loginTitle": {
+      "font": "display",
+      "weight": 700,
+      "size": 44,
+      "tracking": -1.2,
+      "lineHeight": 1.02,
+      "note": "marca no login"
+    },
+    "loginLead": {
+      "font": "sans",
+      "weight": 400,
+      "size": 16,
+      "lineHeight": 1.5,
+      "color": "fg2",
+      "note": "texto de apoio do login"
+    },
+    "loginFooter": {
+      "font": "sans",
+      "weight": 400,
+      "size": 13,
+      "lineHeight": 1.3076923076923077,
+      "color": "fg3",
+      "note": "rodapé do login (criar conta)"
+    },
+    "buttonLg": {
+      "font": "sans",
+      "weight": 600,
+      "size": 16,
+      "tracking": -0.1,
+      "note": "rótulo de botão grande"
     }
   }
 }

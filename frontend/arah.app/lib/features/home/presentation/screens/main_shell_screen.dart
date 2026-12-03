@@ -146,7 +146,7 @@ class _MainShellBottomNav extends StatelessWidget {
           ],
           stops: const [0.0, 0.36],
         ),
-        border: const Border(top: BorderSide(color: HandoffColors.navBorder)),
+        border: const Border(top: BorderSide(color: ArahColors.navBorder)),
       ),
       child: SafeArea(
         top: false,
@@ -237,12 +237,7 @@ class _EdgeNavButton extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: hSans(10.5,
-                    weight: selected ? FontWeight.w600 : FontWeight.w500,
-                    letterSpacing: 0.1,
-                    color: selected
-                        ? AppDesignTokens.primary
-                        : AppDesignTokens.onSurfaceSubtle),
+                style: (selected ? ArahType.navLabel.withWeight(FontWeight.w600) : ArahType.navLabel).copyWith(color: selected ? AppDesignTokens.primary : AppDesignTokens.onSurfaceSubtle),
               ),
             ],
           ),
@@ -280,8 +275,8 @@ class _CenterNavButton extends StatelessWidget {
                 height: 40,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(16),
-                  gradient: HandoffSurface.greenGrad,
-                  boxShadow: HandoffSurface.greenGlow,
+                  gradient: ArahGradients.green,
+                  boxShadow: ArahShadows.greenGlow,
                 ),
                 child: const Center(
                   child: ArahMaterialSymbol(
@@ -297,10 +292,7 @@ class _CenterNavButton extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: hSans(10.5,
-                    weight: FontWeight.w500,
-                    letterSpacing: 0.1,
-                    color: AppDesignTokens.onSurfaceSubtle),
+                style: ArahType.navLabel,
               ),
             ],
           ),

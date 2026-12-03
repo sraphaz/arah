@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/config/constants.dart';
 import '../../../../core/theme/app_design_tokens.dart';
-import '../../../../core/theme/handoff_paint.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../data/models/onboarding_models.dart';
 import 'onboarding_continue_button.dart';
@@ -68,12 +67,12 @@ class OnboardingBody extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             l10n.onboardingTitle,
-            style: hDisplay(25, weight: FontWeight.w700, letterSpacing: -0.5),
+            style: ArahType.hero,
           ),
           const SizedBox(height: 6),
           Text(
             l10n.onboardingDescription,
-            style: hSans(14, height: 1.5, color: AppDesignTokens.onSurfaceMuted),
+            style: ArahType.body.copyWith(color: AppDesignTokens.onSurfaceMuted),
           ),
           const SizedBox(height: 16),
           OnboardingLocationCard(
@@ -96,10 +95,7 @@ class OnboardingBody extends StatelessWidget {
             // Eyebrow: Geist 600 11, letter-spacing 1.4, maiúsculas.
             Text(
               l10n.onboardingNearbyTitle.toUpperCase(),
-              style: hSans(11,
-                  weight: FontWeight.w600,
-                  letterSpacing: 1.4,
-                  color: AppDesignTokens.primary),
+              style: ArahType.eyebrow,
             ),
             const SizedBox(height: 10),
             OnboardingSuggestedList(
@@ -114,7 +110,7 @@ class OnboardingBody extends StatelessWidget {
             const SizedBox(height: 18),
             Text(
               l10n.onboardingVisitorOnContinue,
-              style: hSans(12, height: 1.5, color: AppDesignTokens.onSurfaceSubtle),
+              style: ArahType.small.copyWith(height: 1.5),
             ),
             const SizedBox(height: 12),
             OnboardingContinueButton(

@@ -316,11 +316,7 @@ class _TerritoryCard extends StatelessWidget {
                     children: [
                       Text(
                         territory.name,
-                        style:
-                            Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  fontSize: 15,
-                                  letterSpacing: -0.2,
-                                ),
+                        style: context.type.name,
                       ),
                       if (metaParts.isNotEmpty) ...[
                         const SizedBox(height: 2),

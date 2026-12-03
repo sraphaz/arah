@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../widgets/arah_card.dart';
+import 'app_design_tokens.dart';
 import 'arah_tokens.g.dart';
 
 /// Primitivas visuais que reproduzem o CSS do handoff
@@ -268,54 +269,26 @@ const Gradient handoffDeviceBackground = CssRadialGradient(
 
 /// Cores do UI kit que não são tokens de marca (design-system/ui_kits/app).
 abstract final class HandoffColors {
-  static const Color white = Color(0xFFFFFFFF);
-
-  /// Linha superior da barra inferior como o Chrome a pinta no handoff
-  /// (sólida, não a `T.line` translúcida sobre o conteúdo).
-  static const Color navBorder = Color(0xFF1C1D1B);
-  /// fundo do MapCanvas
-  static const Color mapBase = Color(0xFF0A120D);
-  /// vinheta do mapa (transparente)
-  static const Color mapVignetteClear = Color(0x000B120D);
-  /// vinheta do mapa rgba(11,18,13,0.55)
-  static const Color mapVignette = Color(0x8C0B120D);
-  /// preenchimento do contorno do território
-  static const Color territoryFill = Color(0x1AA6D6B9);
-  /// halo da posição do usuário
-  static const Color userHalo = Color(0x40E8A06A);
-  /// fundo dos pins do mapa
-  static const Color pinFill = Color(0xD9101410);
-  /// sombra dos pins
-  static const Color pinShadow = Color(0x66000000);
-  /// T.greenDim
-  static const Color greenDim = Color(0x2181C784);
-  /// fundo do selo de visitante
-  static const Color visitorBadge = Color(0x1FA6AC9E);
-  /// tile do logo na top bar (fim)
-  static const Color logoTileEnd = Color(0xFF141A15);
-  /// tile do logo na top bar (início)
-  static const Color logoTileStart = Color(0xFF1F2A22);
-  /// borda do post fixado
-  static const Color pinnedBorder = Color(0x47E8A06A);
-  /// T.alertDim
-  static const Color alertDim = Color(0x24E8A06A);
-  /// degradê da foto (transparente)
-  static const Color photoScrimClear = Color(0x000B0C0A);
-  /// degradê da foto rgba(11,12,10,0.35)
-  static const Color photoScrim = Color(0x590B0C0A);
-  /// brilho inset do avatar
-  static const Color avatarHighlight = Color(0x26FFFFFF);
-  /// ícone do selo de morador
-  static const Color residentCheck = Color(0xFF0E1F12);
-  /// paleta de avatares (data.jsx)
-  static const Color avatar1 = Color(0xFF4F956F);
-  static const Color avatar2 = Color(0xFFC9962B);
-  static const Color avatar3 = Color(0xFF2A6FDB);
-  static const Color avatar4 = Color(0xFF377B57);
-  static const Color avatar5 = Color(0xFF2B6246);
-  static const Color avatar6 = Color(0xFF8A5A9E);
-
-  static const List<Color> avatarPalette = [avatar1, avatar2, avatar3, avatar4, avatar5, avatar6];
+  static const Color white = ArahColors.white;
+  static const Color navBorder = ArahColors.navBorder;
+  static const Color mapBase = ArahColors.mapBase;
+  static const Color mapVignetteClear = ArahColors.mapVignetteClear;
+  static const Color mapVignette = ArahColors.mapVignette;
+  static const Color territoryFill = ArahColors.territoryFill;
+  static const Color userHalo = ArahColors.userHalo;
+  static const Color pinFill = ArahColors.pinFill;
+  static const Color pinShadow = ArahColors.pinShadow;
+  static const Color greenDim = ArahColors.canopyDim;
+  static const Color visitorBadge = ArahColors.neutralDim;
+  static const Color logoTileEnd = ArahColors.logoTileEnd;
+  static const Color logoTileStart = ArahColors.logoTileStart;
+  static const Color pinnedBorder = ArahColors.pinnedBorder;
+  static const Color alertDim = ArahColors.alertDim;
+  static const Color photoScrimClear = ArahColors.photoScrimClear;
+  static const Color photoScrim = ArahColors.photoScrim;
+  static const Color avatarHighlight = ArahColors.avatarHighlight;
+  static const Color residentCheck = ArahColors.residentCheck;
+  static const List<Color> avatarPalette = AppAvatarPalette.colors;
 }
 
 /// Texto com `line-height` fracionário (ex.: 14.5px × 1.55 = 22.475px).
@@ -366,3 +339,14 @@ extension ArahTextWeight on TextStyle {
         fontVariations: [FontVariation('wght', weight.value.toDouble())],
       );
 }
+
+/// Iniciais dentro do avatar (`Avatar` do UI kit): Sora 600 em 36% do
+/// diâmetro, branco, tracking 0.2. Proporcional ao avatar, por isso não é um
+/// tamanho fixo da escala de tipo.
+TextStyle arahInitialsStyle(double avatarSize) => handoffText(
+      family: ArahFonts.display,
+      size: avatarSize * 0.36,
+      weight: FontWeight.w600,
+      color: ArahColors.white,
+      letterSpacing: 0.2,
+    );

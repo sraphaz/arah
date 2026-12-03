@@ -27,6 +27,6 @@ O app segue o UI kit do handoff (`design-system/ui_kits/app`), mas por um sistem
 
 A rota `/design-system` mostra cada token e componente (ativa em debug ou com `--dart-define=DS_GALLERY=true`). Serve para revisar o visual sem navegar pelo app e para as capturas da auditoria de UX.
 
-## Dívida conhecida
+## Telas do primeiro alinhamento
 
-Login, onboarding, feed e a MainShell foram alinhados pixel a pixel antes deste sistema e ainda usam estilos próprios (`hSans`, `HandoffCard`, `HandoffButton`). Estão numa lista de exceção do `design-gate` (`scripts/agents/design-gate-check.ps1`) e devem migrar para `ArahType` e componentes, conferindo o pixel parity a cada passo.
+Login, onboarding, feed e a MainShell foram alinhados pixel a pixel antes deste sistema. Desde 2026-12-03 também usam só tokens: os estilos medidos viraram tipos nomeados em `app.tokens.json` (`postTitle`, `postBody`, `hero`, `navLabel`, `loginTitle`…), com os mesmos valores, e o pixel parity continua passando. Nenhuma tela fica fora do `design-gate`.

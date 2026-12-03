@@ -384,3 +384,15 @@ extension ArahTypeOf on BuildContext {
       ? ArahTypeSet.dark
       : _lightType;
 }
+
+/// Paleta de avatares do UI kit (data.jsx), por ordem de uso.
+abstract final class AppAvatarPalette {
+  static const List<Color> colors = [
+    ArahColors.avatar1,
+    ArahColors.avatar2,
+    ArahColors.avatar3,
+    ArahColors.avatar4,
+    ArahColors.avatar5,
+    ArahColors.avatar6,
+  ];
+}

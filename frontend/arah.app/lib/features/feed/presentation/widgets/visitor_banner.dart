@@ -37,7 +37,7 @@ class VisitorBanner extends ConsumerWidget {
             height: 38,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(11),
-              color: HandoffColors.greenDim, // T.greenDim
+              color: ArahColors.canopyDim, // T.greenDim
             ),
             alignment: Alignment.center,
             child: const ArahMaterialSymbol(
@@ -56,12 +56,12 @@ class VisitorBanner extends ConsumerWidget {
                   territoryName != null && territoryName.isNotEmpty
                       ? l10n.visitorBannerTitleWithTerritory(territoryName)
                       : l10n.visitorBannerTitle,
-                  style: hSans(13.5, weight: FontWeight.w600),
+                  style: ArahType.itemTitle,
                 ),
                 const SizedBox(height: 1),
                 Text(
                   l10n.visitorBannerSubtitle,
-                  style: hSans(12, color: AppDesignTokens.onSurfaceSubtle),
+                  style: ArahType.small,
                 ),
               ],
             ),

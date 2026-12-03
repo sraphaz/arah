@@ -161,13 +161,15 @@ public sealed class BffJourneyRegistryTests
     }
 
     [Fact]
-    public void CacheableGetEndpoints_Me_HasProfileAndPreferences()
+    public void CacheableGetEndpoints_Me_LeavesEditableDataOut()
     {
+        // Perfil, preferências e interesses mudam por edição do próprio usuário.
         var list = BffJourneyRegistry.CacheableGetEndpoints[BffJourneyRegistry.Me];
-        Assert.True(list.Count >= 2);
         var paths = list.Select(e => e.Path).ToHashSet();
-        Assert.Contains("profile", paths);
-        Assert.Contains("preferences", paths);
+        Assert.DoesNotContain("profile", paths);
+        Assert.DoesNotContain("preferences", paths);
+        Assert.DoesNotContain("interests", paths);
+        Assert.Contains("devices", paths);
     }
 
     [Fact]

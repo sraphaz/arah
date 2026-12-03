@@ -4208,6 +4208,24 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Não foi possível marcar como lidas agora.'**
   String get markAllReadError;
+
+  /// No description provided for @changePhoto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar foto'**
+  String get changePhoto;
+
+  /// No description provided for @photoPickError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível abrir a foto.'**
+  String get photoPickError;
+
+  /// No description provided for @profileUpdateError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível salvar o perfil agora.'**
+  String get profileUpdateError;
 }
 
 class _AppLocalizationsDelegate

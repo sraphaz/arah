@@ -388,10 +388,8 @@ public static class BffJourneyRegistry
             },
             [Me] = new List<JourneyEndpoint>
             {
+                // profile, preferences e interests não entram: o usuário edita e precisa ver na hora.
                 new("", "GET", "Atividade/resumo do usuário."),
-                new("profile", "GET", "Perfil do usuário."),
-                new("preferences", "GET", "Preferências."),
-                new("interests", "GET", "Interesses."),
                 new("devices", "GET", "Dispositivos.")
             },
             [Connections] = new List<JourneyEndpoint>

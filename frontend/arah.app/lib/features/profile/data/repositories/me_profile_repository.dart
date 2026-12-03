@@ -102,6 +102,18 @@ class MeProfileRepository {
     return MeProfile.fromJson(data);
   }
 
+  /// PUT me/profile/avatar — usa uma mídia já enviada (media/upload).
+  Future<MeProfile> updateAvatar(String mediaAssetId) async {
+    final response = await client.put(
+      'me',
+      'profile/avatar',
+      body: <String, dynamic>{'mediaAssetId': mediaAssetId},
+    );
+    final data = response.data as Map<String, dynamic>?;
+    if (data == null) throw ApiException('Resposta inválida');
+    return MeProfile.fromJson(data);
+  }
+
   // --- Interesses (me/interests) ---
 
   /// GET me/interests

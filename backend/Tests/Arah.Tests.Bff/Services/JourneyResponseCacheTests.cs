@@ -72,6 +72,9 @@ public sealed class JourneyResponseCacheTests
     [InlineData("privacy/acceptances")]
     [InlineData("me/export")]
     [InlineData("me/export?format=json")]
+    [InlineData("me/profile")]
+    [InlineData("me/preferences")]
+    [InlineData("me/interests")]
     public void ShouldCache_WhenPathIsPerUserConsentOrExport_ReturnsFalse(string pathAndQuery)
     {
         var cache = CreateCache(new BffOptions { EnableCache = true });

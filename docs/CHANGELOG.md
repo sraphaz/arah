@@ -1,4 +1,4 @@
-# Changelog - Arah
+﻿# Changelog - Arah
 
 Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 
@@ -8,6 +8,20 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 ---
 
 ## [Unreleased]
+
+### Adicionado — Configurações: editar perfil com foto e idioma do app (2026-12-03)
+
+- "Editar perfil" em Configurações e no Perfil, numa folha só:
+  - trocar a foto (galeria → `media/upload` → `PUT me/profile/avatar`), nome e bio;
+  - salva só o que mudou.
+- "Idioma" em Preferências (Português / English):
+  - guardado no aparelho;
+  - o app inteiro troca na hora (antes o português era fixo).
+- BFF: `me/profile`, `me/preferences` e `me/interests` nunca saem do cache. Antes, depois de editar, o app podia mostrar o perfil antigo por até 90 s.
+- Testes:
+  - troca de idioma e o que fica guardado;
+  - folha de edição (salva só o que mudou);
+  - BFF (dados editáveis fora do cache).
 
 ### Adicionado — Notificações: marcar todas, hora relativa e abrir o assunto (2026-12-03)
 

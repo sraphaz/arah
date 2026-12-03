@@ -2202,4 +2202,16 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get markAllReadError => 'Não foi possível marcar como lidas agora.';
+
+  @override
+  String get language => 'Idioma';
+
+  @override
+  String get changePhoto => 'Trocar foto';
+
+  @override
+  String get photoPickError => 'Não foi possível abrir a foto.';
+
+  @override
+  String get profileUpdateError => 'Não foi possível salvar o perfil agora.';
 }

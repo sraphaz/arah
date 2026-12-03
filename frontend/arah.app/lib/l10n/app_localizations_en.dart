@@ -2194,4 +2194,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get markAllReadError => 'Could not mark them as read right now.';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get changePhoto => 'Change photo';
+
+  @override
+  String get photoPickError => 'Could not open the photo.';
+
+  @override
+  String get profileUpdateError => 'Could not save your profile right now.';
 }

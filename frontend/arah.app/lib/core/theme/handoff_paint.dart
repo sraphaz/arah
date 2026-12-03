@@ -376,10 +376,9 @@ abstract final class HandoffColors {
 /// Texto com `line-height` fracionário (ex.: 14.5px × 1.55 = 22.475px).
 ///
 /// O motor de texto do Flutter arredonda a altura de cada linha para pixel
-/// inteiro: num parágrafo de 3 linhas as linhas 2 e 3 sobem ~0.5px e ~1px e o
-/// bloco fica ~1.4px mais baixo que no CSS, empurrando tudo abaixo. Aqui cada
-/// linha é desenhada em `i × line-height` exato e a caixa tem a altura do CSS.
-/// A semântica continua sendo o texto inteiro.
+/// inteiro, então um parágrafo de 3 linhas fica ~1.4px mais baixo que no CSS e
+/// tudo abaixo dele sobe. Aqui a caixa tem a altura exata do CSS
+/// (linhas × font-size × line-height).
 class CssLineHeightText extends StatelessWidget {
   const CssLineHeightText(this.text, {super.key, required this.style});
 
@@ -391,59 +390,21 @@ class CssLineHeightText extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         final scaler = MediaQuery.textScalerOf(context);
-        final direction = Directionality.of(context);
         final painter = TextPainter(
           text: TextSpan(text: text, style: style),
-          textDirection: direction,
+          textDirection: Directionality.of(context),
           textScaler: scaler,
         )..layout(maxWidth: box.maxWidth);
+        final lines = painter.computeLineMetrics().length;
         final lineHeight =
             scaler.scale(style.fontSize ?? 14) * (style.height ?? 1.2);
-
-        // Recorta o texto nas quebras que o próprio Flutter escolheu.
-        final lines = <String>[];
-        var offset = 0;
-        while (offset < text.length) {
-          final range = painter.getLineBoundary(TextPosition(offset: offset));
-          if (range.end <= offset) break;
-          lines.add(text.substring(offset, range.end).trimRight());
-          offset = range.end;
-          while (offset < text.length && text[offset] == ' ') {
-            offset++;
-          }
-        }
-        painter.dispose();
-
         return SizedBox(
           width: box.maxWidth,
-          height: lines.length * lineHeight,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              // Texto inteiro só para a semântica (leitores de tela e testes).
-              Positioned.fill(
-                child: Opacity(
-                  opacity: 0,
-                  alwaysIncludeSemantics: true,
-                  child: Text(text, style: style),
-                ),
-              ),
-              for (var i = 0; i < lines.length; i++)
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  top: i * lineHeight,
-                  child: ExcludeSemantics(
-                    child: Text(
-                      lines[i],
-                      style: style,
-                      maxLines: 1,
-                      softWrap: false,
-                      overflow: TextOverflow.visible,
-                    ),
-                  ),
-                ),
-            ],
+          height: lines * lineHeight,
+          child: OverflowBox(
+            alignment: Alignment.topLeft,
+            maxHeight: double.infinity,
+            child: Text(text, style: style),
           ),
         );
       },

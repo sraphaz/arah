@@ -9,6 +9,15 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Alterado — Login, onboarding e MainShell/Feed no nível visual do handoff (2026-12-03)
+
+- Ícones com a mesma fonte do UI kit: subconjunto de Material Symbols Rounded (363 KB, antes 15 MB) gerado por `frontend/arah.app/tool/gen_material_symbols.py`, com eixos FILL/wght/GRAD/opsz
+- `lib/core/theme/handoff_paint.dart`: primitivas que traduzem o CSS do handoff (gradientes angulares/radiais, blur de sombra, linha inset dos cards, `line-height: normal` como o Chrome, letter-spacing 0) e `HandoffColors`; `HandoffCard`, `HandoffButton` e `ArahMapCanvas` (porta do `MapCanvas`) reutilizáveis nas próximas telas
+- Onboarding, feed (cards, selos, chips, banner de visitante), top bar e barra inferior refeitos com as medidas do UI kit; acessibilidade (alvos de 44px sem mudar o desenho, ações com rótulo, chips por teclado) e textos novos no l10n pt/en
+- Pixel parity no CI (Linux): login `0,70%`, onboarding `0,46%` (limite 1%); feed com limite global de 3% + limites por região, porque o resto é suavização de glifo, emoji e reamostragem da foto
+- e2e: tile de mapa PNG fixo para handoff e app, Chromium sem hinting (`--font-render-hinting=none`), captura do feed só com a tela parada, medidas e imagens do handoff no log com `HANDOFF_METRICS_LOG`
+- `docs/OPERACAO_BASICA.md`: Jaeger via OTLP (o exportador dedicado foi removido)
+
 ### Alterado — MainShell + Feed Flutter alinhados ao handoff com smoke/e2e incremental (2026-11-07)
 
 - `frontend/arah.app/lib/features/home/presentation/screens/main_shell_screen.dart` ganha top bar territorial premium, bottom-nav canônica e fundo dark opaco dedicado ao shell principal

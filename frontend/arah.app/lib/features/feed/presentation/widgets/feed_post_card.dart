@@ -115,7 +115,7 @@ class FeedPostCard extends StatelessWidget {
       glow: true,
       onTap: onTap,
       padding: const EdgeInsets.all(16),
-      borderColor: isPinned ? const Color(0x47E8A06A) : HandoffSurface.line,
+      borderColor: isPinned ? HandoffColors.pinnedBorder : HandoffSurface.line,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -200,7 +200,7 @@ class FeedPostCard extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
-                    color: const Color(0x24E8A06A),
+                    color: HandoffColors.alertDim,
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Row(
@@ -323,7 +323,7 @@ class _FeedMedia extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.bottomCenter,
                     end: Alignment.topCenter,
-                    colors: [Color(0x590B0C0A), Color(0x000B0C0A)],
+                    colors: [HandoffColors.photoScrim, HandoffColors.photoScrimClear],
                     stops: [0, 0.5],
                   ),
                 ),
@@ -354,14 +354,7 @@ class _FeedAvatar extends StatelessWidget {
   static const double _size = 42;
 
   /// Paleta de `post.avatar` em data.jsx.
-  static const _palette = [
-    Color(0xFF4F956F),
-    Color(0xFFC9962B),
-    Color(0xFF2A6FDB),
-    Color(0xFF377B57),
-    Color(0xFF2B6246),
-    Color(0xFF8A5A9E),
-  ];
+  static const _palette = HandoffColors.avatarPalette;
 
   static Color colorFor(String name) {
     var h = 0;
@@ -403,7 +396,7 @@ class _FeedAvatar extends StatelessWidget {
           foregroundDecoration: const InsetTopHighlight(
             borderRadius: _size / 2,
             borderWidth: 0,
-            color: Color(0x26FFFFFF),
+            color: HandoffColors.avatarHighlight,
           ),
           alignment: Alignment.center,
           child: hasPhoto
@@ -411,7 +404,7 @@ class _FeedAvatar extends StatelessWidget {
               : Text(
                   initials.isNotEmpty ? initials : '?',
                   style: hDisplay(_size * 0.36,
-                      color: Colors.white, letterSpacing: 0.2),
+                      color: HandoffColors.white, letterSpacing: 0.2),
                 ),
         ),
         if (resident)
@@ -432,7 +425,7 @@ class _FeedAvatar extends StatelessWidget {
                 'verified',
                 size: _size * 0.26,
                 fill: 1,
-                color: Color(0xFF0E1F12),
+                color: HandoffColors.residentCheck,
               ),
             ),
           ),

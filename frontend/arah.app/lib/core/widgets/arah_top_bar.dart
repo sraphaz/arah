@@ -51,7 +51,7 @@ class ArahTopBar extends ConsumerWidget {
                         border: Border.all(color: HandoffSurface.lineHi),
                         gradient: const CssLinearGradient(
                           angle: 150,
-                          colors: [Color(0xFF1F2A22), Color(0xFF141A15)],
+                          colors: [HandoffColors.logoTileStart, HandoffColors.logoTileEnd],
                         ),
                         boxShadow: HandoffSurface.shadowSoft,
                       ),

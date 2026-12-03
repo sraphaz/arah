@@ -647,7 +647,7 @@ class _FeedFilterChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(999),
-          color: selected ? const Color(0x2181C784) : Colors.transparent,
+          color: selected ? HandoffColors.greenDim : Colors.transparent,
           border: Border.all(
             color: selected ? Colors.transparent : HandoffSurface.line,
           ),

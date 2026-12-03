@@ -37,7 +37,7 @@ class VisitorBanner extends ConsumerWidget {
             height: 38,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(11),
-              color: const Color(0x2181C784), // T.greenDim
+              color: HandoffColors.greenDim, // T.greenDim
             ),
             alignment: Alignment.center,
             child: const ArahMaterialSymbol(

@@ -429,6 +429,7 @@ test('main shell feed stays pixel-perfect against the handoff mobile source of t
       [handoffPath, implementationPath, diffPath],
       comparePath,
     );
+    logImageIfRequested('main_shell_feed_handoff', handoffPath);
     logImageIfRequested('main_shell_feed_implementation', implementationPath);
     logImageIfRequested('main_shell_feed_diff', diffPath);
 

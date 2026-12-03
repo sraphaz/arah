@@ -143,7 +143,7 @@ class ArahMapCanvas extends StatelessWidget {
               clipBehavior: Clip.hardEdge,
               children: [
                 const Positioned.fill(
-                  child: ColoredBox(color: Color(0xFF0A120D)),
+                  child: ColoredBox(color: HandoffColors.mapBase),
                 ),
                 Positioned(
                   left: (w - _tile * 3) / 2,
@@ -159,7 +159,7 @@ class ArahMapCanvas extends StatelessWidget {
                       gradient: CssRadialGradient(
                         rx: 1.2,
                         ry: 1,
-                        colors: [Color(0x000B120D), Color(0x8C0B120D)],
+                        colors: [HandoffColors.mapVignetteClear, HandoffColors.mapVignette],
                         stops: [0.4, 1],
                       ),
                     ),
@@ -171,7 +171,7 @@ class ArahMapCanvas extends StatelessWidget {
                     height: ring,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: const Color(0x1AA6D6B9),
+                      color: HandoffColors.territoryFill,
                       border: Border.all(color: AppDesignTokens.primary, width: 2),
                     ),
                   ),
@@ -184,10 +184,10 @@ class ArahMapCanvas extends StatelessWidget {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: AppDesignTokens.warning,
-                        border: Border.all(color: Colors.white, width: 3),
+                        border: Border.all(color: HandoffColors.white, width: 3),
                         boxShadow: const [
                           BoxShadow(
-                            color: Color(0x40E8A06A),
+                            color: HandoffColors.userHalo,
                             spreadRadius: 6,
                           ),
                         ],
@@ -223,7 +223,7 @@ class _Pin extends StatelessWidget {
         angle: math.pi / 4,
         child: Container(
           decoration: BoxDecoration(
-            color: const Color(0xD9101410),
+            color: HandoffColors.pinFill,
             borderRadius: const BorderRadius.only(
               topLeft: Radius.circular(17),
               topRight: Radius.circular(17),
@@ -233,7 +233,7 @@ class _Pin extends StatelessWidget {
             border: Border.all(color: pin.color, width: 1.5),
             boxShadow: const [
               BoxShadow(
-                color: Color(0x66000000),
+                color: HandoffColors.pinShadow,
                 offset: Offset(0, 6),
                 blurRadius: 11.256,
               ),

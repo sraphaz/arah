@@ -51,7 +51,7 @@ class ArahRoleBadge extends StatelessWidget {
     final painter = TextPainter(
       text: TextSpan(
         text: _labelFor(context, kindFrom(role)),
-        style: _labelStyle(const Color(0xFF000000)),
+        style: _labelStyle(AppDesignTokens.onSurface),
       ),
       textDirection: TextDirection.ltr,
       textScaler: MediaQuery.textScalerOf(context),
@@ -70,7 +70,7 @@ class ArahRoleBadge extends StatelessWidget {
       ArahRoleKind.resident => (
           l10n?.resident ?? 'Morador',
           'cottage',
-          const Color(0x2181C784), // T.greenDim
+          HandoffColors.greenDim, // T.greenDim
           colors.primary,
         ),
       ArahRoleKind.curator => (
@@ -82,7 +82,7 @@ class ArahRoleBadge extends StatelessWidget {
       ArahRoleKind.visitor => (
           l10n?.visitor ?? 'Visitante',
           'explore',
-          const Color(0x1FA6AC9E), // rgba(166,172,158,0.12)
+          HandoffColors.visitorBadge, // rgba(166,172,158,0.12)
           AppDesignTokens.onSurfaceMuted,
         ),
     };

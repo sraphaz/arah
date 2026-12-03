@@ -18,6 +18,14 @@ function isoAgo({ days = 0, hours = 0, minutes = 0 }) {
   ).toISOString();
 }
 
+// Cores de avatar do UI kit (data.jsx: post.avatar), num lugar só.
+const AVATAR_COLORS = {
+  conselho: '#4F956F',
+  marta: '#C9962B',
+  mare: '#2A6FDB',
+  bruno: '#377B57',
+};
+
 const TERRITORIES = [
   {
     id: 't1',
@@ -79,7 +87,7 @@ const FEED_ITEMS = [
     },
     author: {
       displayName: 'Conselho de Moradores',
-      avatarColor: '#4F956F',
+      avatarColor: AVATAR_COLORS.conselho,
       handle: 'conselho.camburi',
       membership: 'MORADOR',
     },
@@ -114,7 +122,7 @@ const SHELL_FEED_ITEMS = [
     },
     author: {
       displayName: 'Conselho de Moradores',
-      avatarColor: '#4F956F',
+      avatarColor: AVATAR_COLORS.conselho,
       handle: 'conselho.camburi',
       membership: 'MORADOR',
     },
@@ -148,7 +156,7 @@ const SHELL_FEED_ITEMS = [
     },
     author: {
       displayName: 'Dona Marta',
-      avatarColor: '#C9962B',
+      avatarColor: AVATAR_COLORS.marta,
       handle: 'marta.peixaria',
       membership: 'MORADOR',
     },
@@ -178,7 +186,7 @@ const SHELL_FEED_ITEMS = [
     },
     author: {
       displayName: 'Coletivo Maré',
-      avatarColor: '#2A6FDB',
+      avatarColor: AVATAR_COLORS.mare,
       handle: 'coletivo.mare',
       membership: 'MORADOR',
     },

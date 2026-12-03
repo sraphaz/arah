@@ -260,6 +260,29 @@ public sealed class EventsService
         return OperationResult.Success();
     }
 
+    /// <summary>
+    /// Desiste do evento: remove o interesse ou a confirmação do usuário. Idempotente.
+    /// </summary>
+    public async Task<OperationResult> RemoveParticipationAsync(
+        Guid eventId,
+        Guid userId,
+        CancellationToken cancellationToken)
+    {
+        var territoryEvent = await _eventRepository.GetByIdAsync(eventId, cancellationToken);
+        if (territoryEvent is null)
+        {
+            return OperationResult.Failure("Event not found.");
+        }
+
+        var removed = await _participationRepository.DeleteAsync(eventId, userId, cancellationToken);
+        if (removed)
+        {
+            await _unitOfWork.CommitAsync(cancellationToken);
+        }
+
+        return OperationResult.Success();
+    }
+
     public async Task<IReadOnlyList<EventSummary>> ListEventsAsync(
         Guid territoryId,
         DateTime? fromUtc,

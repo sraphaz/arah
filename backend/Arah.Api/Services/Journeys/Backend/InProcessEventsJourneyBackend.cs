@@ -123,6 +123,6 @@ public sealed class InProcessEventsJourneyBackend : IEventsJourneyBackend
             e.Id, e.TerritoryId, e.Title, e.Description, e.StartsAtUtc, e.EndsAtUtc,
             e.Latitude, e.Longitude, e.LocationLabel, e.Status.ToString().ToUpperInvariant(),
             e.CreatedByMembership.ToString().ToUpperInvariant(), s.CreatedByDisplayName,
-            s.InterestedCount, s.ConfirmedCount);
+            s.InterestedCount, s.ConfirmedCount, e.CreatedByUserId);
     }
 }

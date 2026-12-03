@@ -7,6 +7,9 @@ public interface IEventParticipationRepository
 {
     Task<EventParticipation?> GetAsync(Guid eventId, Guid userId, CancellationToken cancellationToken);
     Task UpsertAsync(EventParticipation participation, CancellationToken cancellationToken);
+
+    /// <summary>Remove a participação (desistir do evento). Devolve false se não havia.</summary>
+    Task<bool> DeleteAsync(Guid eventId, Guid userId, CancellationToken cancellationToken);
     Task<IReadOnlyList<EventParticipationCounts>> GetCountsAsync(
         IReadOnlyCollection<Guid> eventIds,
         CancellationToken cancellationToken);

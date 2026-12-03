@@ -75,7 +75,8 @@ public sealed record BackendEventDetail(
     string CreatedByMembership,
     string? CreatedByDisplayName,
     int InterestedCount,
-    int ConfirmedCount);
+    int ConfirmedCount,
+    Guid CreatedByUserId = default);
 
 public sealed record BackendEventParticipationStatus(Guid EventId, string Status);
 

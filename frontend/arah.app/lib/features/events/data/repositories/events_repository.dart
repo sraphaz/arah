@@ -84,6 +84,26 @@ class EventsRepository {
     }
     throw ApiException('Resposta inválida ao criar evento.', statusCode: response.statusCode);
   }
+
+  /// GET events-v1/{id}/participants — confirmados e interessados.
+  Future<List<EventParticipant>> participants(String eventId) async {
+    final response = await _client.get(
+        'events-v1', '${Uri.encodeComponent(eventId)}/participants');
+    final data = response.data;
+    if (data is! List) return const [];
+    return data.map(EventParticipant.fromJson).whereType<EventParticipant>().toList();
+  }
+
+  /// DELETE events-v1/{id}/participation — desiste (tira interesse/presença).
+  Future<void> withdraw(String eventId) async {
+    await _client.delete(
+        'events-v1', '${Uri.encodeComponent(eventId)}/participation');
+  }
+
+  /// POST events-v1/{id}/cancel — quem criou (ou a curadoria) cancela.
+  Future<void> cancel(String eventId) async {
+    await _client.post('events-v1', '${Uri.encodeComponent(eventId)}/cancel');
+  }
 }
 
 class EventsPage {

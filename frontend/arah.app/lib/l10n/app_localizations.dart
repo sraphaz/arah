@@ -4310,6 +4310,90 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Não foi possível salvar a privacidade agora.'**
   String get privacySaveError;
+
+  /// No description provided for @eventCancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar evento'**
+  String get eventCancel;
+
+  /// No description provided for @eventCancelTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar este evento?'**
+  String get eventCancelTitle;
+
+  /// No description provided for @eventCancelBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem marcou interesse ou presença vê o evento como cancelado. Isso não pode ser desfeito.'**
+  String get eventCancelBody;
+
+  /// No description provided for @eventCancelled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Evento cancelado.'**
+  String get eventCancelled;
+
+  /// No description provided for @eventIsCancelled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este evento foi cancelado.'**
+  String get eventIsCancelled;
+
+  /// No description provided for @eventOrganizedBy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Organizado por {name}'**
+  String eventOrganizedBy(String name);
+
+  /// No description provided for @eventWhoIsGoing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem vai'**
+  String get eventWhoIsGoing;
+
+  /// No description provided for @eventCounts.
+  ///
+  /// In pt, this message translates to:
+  /// **'{confirmed} confirmados · {interested} com interesse'**
+  String eventCounts(String confirmed, String interested);
+
+  /// No description provided for @eventWithdraw.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desistir'**
+  String get eventWithdraw;
+
+  /// No description provided for @eventParticipantsError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar quem vai.'**
+  String get eventParticipantsError;
+
+  /// No description provided for @eventNoParticipants.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ninguém confirmou ainda.'**
+  String get eventNoParticipants;
+
+  /// No description provided for @eventGoingLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'vai'**
+  String get eventGoingLabel;
+
+  /// No description provided for @eventInterestedLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'interesse'**
+  String get eventInterestedLabel;
+
+  /// No description provided for @eventCancelledChip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelado'**
+  String get eventCancelledChip;
 }
 
 class _AppLocalizationsDelegate

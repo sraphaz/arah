@@ -50,6 +50,20 @@ public sealed class PostgresEventParticipationRepository : IEventParticipationRe
         _dbContext.EventParticipations.Update(record);
     }
 
+    public async Task<bool> DeleteAsync(Guid eventId, Guid userId, CancellationToken cancellationToken)
+    {
+        var record = await _dbContext.EventParticipations
+            .FirstOrDefaultAsync(p => p.EventId == eventId && p.UserId == userId, cancellationToken);
+        if (record is null)
+        {
+            return false;
+        }
+
+        // Gravado no CommitAsync da unidade de trabalho.
+        _dbContext.EventParticipations.Remove(record);
+        return true;
+    }
+
     public async Task<IReadOnlyList<EventParticipationCounts>> GetCountsAsync(
         IReadOnlyCollection<Guid> eventIds,
         CancellationToken cancellationToken)

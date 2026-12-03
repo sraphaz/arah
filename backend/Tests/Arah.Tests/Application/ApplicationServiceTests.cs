@@ -630,6 +630,69 @@ public sealed class ApplicationServiceTests
     }
 
     [Fact]
+    public async Task EventsService_RemovesParticipation_Idempotently()
+    {
+        var dataStore = new InMemoryDataStore();
+        var eventRepository = new InMemoryTerritoryEventRepository(dataStore);
+        var participationRepository = new InMemoryEventParticipationRepository(dataStore);
+        var feedRepository = new InMemoryFeedRepository(dataStore);
+        var cache = CacheTestHelper.CreateDistributedCacheService();
+        var membershipRepository = new InMemoryTerritoryMembershipRepository(SharedStore);
+        var userRepository = new InMemoryUserRepository(SharedStore);
+        var (_, accessEvaluator) = CreateAccessEvaluator(SharedStore, membershipRepository, userRepository, cache);
+        var mediaAssetRepository = new InMemoryMediaAssetRepository(dataStore);
+        var mediaAttachmentRepository = new InMemoryMediaAttachmentRepository(dataStore);
+        var unitOfWork = new InMemoryUnitOfWork();
+        var mediaConfigService = new Arah.Application.Services.Media.TerritoryMediaConfigService(
+            new InMemoryTerritoryMediaConfigRepository(dataStore),
+            new InMemoryFeatureFlagService(),
+            unitOfWork,
+            new Arah.Infrastructure.InMemory.InMemoryGlobalMediaLimits());
+        var service = new EventsService(
+            eventRepository,
+            participationRepository,
+            feedRepository,
+            mediaAssetRepository,
+            mediaAttachmentRepository,
+            mediaConfigService,
+            accessEvaluator,
+            userRepository,
+            unitOfWork);
+
+        var eventId = Guid.NewGuid();
+        await eventRepository.AddAsync(new TerritoryEvent(
+            eventId,
+            ActiveTerritoryId,
+            "Roda de conversa",
+            null,
+            DateTime.UtcNow.AddDays(3),
+            null,
+            -23.2,
+            -45.2,
+            null,
+            Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"),
+            MembershipRole.Resident,
+            EventStatus.Scheduled,
+            DateTime.UtcNow,
+            DateTime.UtcNow), CancellationToken.None);
+
+        var userId = Guid.NewGuid();
+        var otherId = Guid.NewGuid();
+        await service.SetParticipationAsync(eventId, userId, EventParticipationStatus.Confirmed, CancellationToken.None);
+        await service.SetParticipationAsync(eventId, otherId, EventParticipationStatus.Interested, CancellationToken.None);
+
+        var first = await service.RemoveParticipationAsync(eventId, userId, CancellationToken.None);
+        var again = await service.RemoveParticipationAsync(eventId, userId, CancellationToken.None);
+        var missing = await service.RemoveParticipationAsync(Guid.NewGuid(), userId, CancellationToken.None);
+
+        Assert.True(first.IsSuccess);
+        Assert.True(again.IsSuccess);
+        Assert.False(missing.IsSuccess);
+        Assert.Single(dataStore.EventParticipations);
+        Assert.Equal(otherId, dataStore.EventParticipations[0].UserId);
+    }
+
+    [Fact]
     public async Task EventsService_ListsByTerritoryAndCounts()
     {
         var dataStore = new InMemoryDataStore();

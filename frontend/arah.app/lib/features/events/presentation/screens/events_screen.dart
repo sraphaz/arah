@@ -11,6 +11,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../data/models/event_item.dart';
 import '../providers/territory_events_provider.dart';
 import 'create_event_screen.dart';
+import 'event_detail_screen.dart';
 
 /// Eventos do território (BFF events/territory-events), como a tela de eventos
 /// do UI kit: bloco de data, categoria, título, hora/lugar e participar.
@@ -49,7 +50,7 @@ class EventsScreen extends ConsumerWidget {
         icon: const Icon(Icons.add),
         label: Text(l10n.createEvent),
       ),
-      body: _body(context, l10n, state, notifier),
+      body: _body(context, l10n, state, notifier, effectiveTerritoryId),
     );
   }
 
@@ -69,6 +70,7 @@ class EventsScreen extends ConsumerWidget {
     AppLocalizations l10n,
     TerritoryEventsState state,
     TerritoryEventsNotifier notifier,
+    String territoryId,
   ) {
     if (state.error != null && state.items.isEmpty) {
       final error = state.error;
@@ -107,7 +109,14 @@ class EventsScreen extends ConsumerWidget {
       gap: 11,
       children: [
         for (final item in state.items)
-          _EventCard(item: item, onParticipate: participate),
+          _EventCard(
+            item: item,
+            onParticipate: participate,
+            onOpen: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) =>
+                  EventDetailScreen(territoryId: territoryId, event: item),
+            )),
+          ),
         if (state.hasMore)
           Center(
             child: state.isLoading
@@ -126,10 +135,15 @@ class EventsScreen extends ConsumerWidget {
 }
 
 class _EventCard extends StatelessWidget {
-  const _EventCard({required this.item, required this.onParticipate});
+  const _EventCard({
+    required this.item,
+    required this.onParticipate,
+    required this.onOpen,
+  });
 
   final EventItem item;
   final void Function(EventItem item, String status) onParticipate;
+  final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -142,6 +156,7 @@ class _EventCard extends StatelessWidget {
 
     return ArahCard(
       glow: true,
+      onTap: onOpen,
       padding: const EdgeInsets.all(14),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -174,7 +189,14 @@ class _EventCard extends StatelessWidget {
                 const SizedBox(height: 11),
                 Row(
                   children: [
-                    if (confirmed)
+                    if (item.isCancelled)
+                      ArahChip(
+                        label: l10n.eventCancelledChip,
+                        symbol: 'block',
+                        tone: ArahTone.danger,
+                        active: true,
+                      )
+                    else if (confirmed)
                       ArahChip(
                         label: l10n.eventConfirmed,
                         symbol: 'check_circle',

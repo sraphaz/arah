@@ -9,6 +9,22 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Detalhe do evento: participação, quem vai e cancelar (2026-12-03)
+
+- API:
+  - `DELETE /api/v1/events/{id}/participation` para desistir de um evento (tira o interesse ou a presença). É idempotente;
+  - o evento da jornada passa a trazer `createdByUserId`, para o app saber quem pode cancelar.
+- BFF: jornada `events-v1` (→ `api/v1/events`) com participantes, desistir e cancelar, fora do cache.
+- App:
+  - tocar num evento abre o detalhe: data e hora, lugar, quem organiza e a descrição inteira;
+  - no detalhe: "Tenho interesse", "Confirmar presença", "Desistir" e quem vai (confirmados primeiro);
+  - quem criou pode "Cancelar evento", com confirmação;
+  - as contagens mudam na hora; eventos cancelados aparecem marcados na lista.
+- Testes:
+  - serviço (desistir só tira a própria participação, de forma idempotente);
+  - contagens;
+  - detalhe (confirmar, desistir, quem vai, cancelar só para quem criou).
+
 ### Adicionado — Privacidade das conexões (2026-12-03)
 
 - App: "Privacidade das conexões" em Configurações (`GET/PUT connections/privacy`). Cada escolha grava na hora e volta se a API recusar.

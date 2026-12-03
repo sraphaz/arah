@@ -34,6 +34,19 @@ public sealed class InMemoryEventParticipationRepository : IEventParticipationRe
         return Task.CompletedTask;
     }
 
+    public Task<bool> DeleteAsync(Guid eventId, Guid userId, CancellationToken cancellationToken)
+    {
+        var existing = _dataStore.EventParticipations
+            .FirstOrDefault(p => p.EventId == eventId && p.UserId == userId);
+        if (existing is null)
+        {
+            return Task.FromResult(false);
+        }
+
+        _dataStore.EventParticipations.Remove(existing);
+        return Task.FromResult(true);
+    }
+
     public Task<IReadOnlyList<EventParticipationCounts>> GetCountsAsync(
         IReadOnlyCollection<Guid> eventIds,
         CancellationToken cancellationToken)

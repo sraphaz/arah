@@ -24,7 +24,8 @@ public sealed record EventDetailJourneyDto(
     string? LocationLabel,
     string Status,
     string CreatedByMembership,
-    string? CreatedByDisplayName);
+    string? CreatedByDisplayName,
+    Guid? CreatedByUserId = null);
 
 public sealed record EventParticipantsSummaryDto(int InterestedCount, int ConfirmedCount);
 

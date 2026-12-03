@@ -42,6 +42,7 @@ class AppConstants {
   static const int animationWatermark = 2000;
 
   static const String keyThemeMode = 'arah_theme_mode';
+  static const String keyAppLocale = 'arah_app_locale';
   static const double minTouchTargetSize = 44.0;
   static const int defaultPageSize = 20;
   static const int maxPageSize = 50;

@@ -92,7 +92,11 @@ public sealed class JourneyResponseCache : IJourneyResponseCache
         "privacy/pending",
         "privacy/required",
         "privacy/acceptances",
-        "me/export"
+        "me/export",
+        // Perfil e preferências: o usuário edita e precisa ver na hora.
+        "me/profile",
+        "me/preferences",
+        "me/interests"
     };
 
     public int GetTtlSeconds(string pathAndQuery)

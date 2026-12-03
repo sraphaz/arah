@@ -76,7 +76,7 @@ public sealed class JourneyCacheTtlTests
     [InlineData("events/territory-events")]
     [InlineData("marketplace/search")]
     [InlineData("me")]
-    [InlineData("me/profile")]
+    [InlineData("me/devices")]
     [InlineData("connections")]
     [InlineData("connections/suggestions")]
     [InlineData("territories")]

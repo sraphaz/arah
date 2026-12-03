@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app_router.dart';
+import 'core/providers/app_locale_provider.dart';
 import 'core/providers/theme_mode_provider.dart';
 import 'core/services/device_registration_listener.dart';
 import 'core/config/brand_config.dart';
@@ -14,6 +15,7 @@ class ArahApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(goRouterProvider);
     final themeMode = ref.watch(themeModeProvider);
+    final locale = ref.watch(appLocaleProvider);
     return DeviceRegistrationListener(
       child: MaterialApp.router(
         title: BrandConfig.name,
@@ -22,7 +24,7 @@ class ArahApp extends ConsumerWidget {
         darkTheme: AppTheme.dark,
         themeMode: themeMode,
         routerConfig: router,
-        locale: const Locale('pt'),
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         localeResolutionCallback: (locale, supported) {

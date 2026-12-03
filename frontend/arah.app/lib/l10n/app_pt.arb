@@ -797,5 +797,9 @@
   "unblockError": "Não foi possível desbloquear agora.",
   "exportCopyError": "Não foi possível copiar. Tente de novo.",
   "markAllRead": "Marcar todas como lidas",
-  "markAllReadError": "Não foi possível marcar como lidas agora."
+  "markAllReadError": "Não foi possível marcar como lidas agora.",
+  "appLanguage": "Idioma",
+  "changePhoto": "Trocar foto",
+  "photoPickError": "Não foi possível abrir a foto.",
+  "profileUpdateError": "Não foi possível salvar o perfil agora."
 }

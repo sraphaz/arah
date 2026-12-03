@@ -201,7 +201,10 @@ test('app: todas as telas', async ({ page, context, baseURL }) => {
     await page.evaluate(() => { window.location.hash = '#/marketplace'; });
     await page.waitForTimeout(800);
     await settle(page);
-    await tapText(page, 'Minha loja');
+    const tab = page.getByRole('tab', { name: /Minha loja/ }).last();
+    await tab.waitFor({ state: 'visible', timeout: 20000 });
+    const box = await tab.boundingBox();
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
     await settle(page);
     await shoot(page, 'app_store');
     await page.mouse.move(195, 500);

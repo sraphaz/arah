@@ -712,5 +712,16 @@
   "openMyStore": "Abrir minha loja",
   "storeActiveIn": "Loja ativa em {territory}",
   "@storeActiveIn": {"placeholders": {"territory": {"type": "String"}}},
-  "storeDetailsTitle": "Dados da loja"
+  "storeDetailsTitle": "Dados da loja",
+  "curatorOf": "Você é curador de {territory}",
+  "@curatorOf": {"placeholders": {"territory": {"type": "String"}}},
+  "curatorLead": "Cuide do feed, do mapa e da comunidade.",
+  "curationQueueTitle": "Fila de curadoria",
+  "curationStatResidents": "Moradores",
+  "curationStatPending": "Na curadoria",
+  "curationStatDecided": "Decididos",
+  "curationQueueEmpty": "Fila de curadoria zerada. Bom trabalho!",
+  "curationVotingsTitle": "Votações do território",
+  "curationOpenVoting": "Abrir nova votação",
+  "curationOpenVotingHint": "Conselho, representantes, consultas"
 }

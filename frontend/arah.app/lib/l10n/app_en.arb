@@ -712,5 +712,16 @@
   "openMyStore": "Open my store",
   "storeActiveIn": "Store open in {territory}",
   "@storeActiveIn": {"placeholders": {"territory": {"type": "String"}}},
-  "storeDetailsTitle": "Store details"
+  "storeDetailsTitle": "Store details",
+  "curatorOf": "You curate {territory}",
+  "@curatorOf": {"placeholders": {"territory": {"type": "String"}}},
+  "curatorLead": "Look after the feed, the map and the community.",
+  "curationQueueTitle": "Curation queue",
+  "curationStatResidents": "Residents",
+  "curationStatPending": "In curation",
+  "curationStatDecided": "Decided",
+  "curationQueueEmpty": "Curation queue cleared. Nice work!",
+  "curationVotingsTitle": "Territory votes",
+  "curationOpenVoting": "Start a new vote",
+  "curationOpenVotingHint": "Council, representatives, consultations"
 }

@@ -1,0 +1,66 @@
+import 'package:arah_app/core/providers/current_territory_name_provider.dart';
+import 'package:arah_app/core/providers/territory_provider.dart';
+import 'package:arah_app/features/moderation/data/models/work_item.dart';
+import 'package:arah_app/features/moderation/presentation/providers/moderation_provider.dart';
+import 'package:arah_app/features/moderation/presentation/screens/moderation_screen.dart';
+import 'package:arah_app/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Fila controlada, sem rede.
+class _FakeModerationNotifier extends ModerationNotifier {
+  _FakeModerationNotifier(super.ref, List<WorkItem> items) {
+    state = ModerationState(items: items);
+  }
+
+  @override
+  Future<void> refresh() async {}
+}
+
+Widget _app(List<WorkItem> items) => ProviderScope(
+      overrides: [
+        selectedTerritoryIdValueProvider.overrideWithValue('t1'),
+        currentTerritoryItemProvider.overrideWithValue(null),
+        currentTerritoryNameProvider.overrideWithValue('Camburi'),
+        moderationProvider.overrideWith((ref) => _FakeModerationNotifier(ref, items)),
+      ],
+      child: const MaterialApp(
+        locale: Locale('pt'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: ModerationScreen(),
+      ),
+    );
+
+void main() {
+  testWidgets('Gestão mostra curador, números e a fila com aprovar/recusar',
+      (tester) async {
+    await tester.pumpWidget(_app([
+      WorkItem(
+        id: 'w1',
+        type: 'MODERATIONCASE',
+        status: 'PENDING',
+        subjectType: 'Post sinalizado',
+        createdAtUtc: DateTime.utc(2026, 12, 1, 10),
+      ),
+    ]));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Você é curador de Camburi'), findsOneWidget);
+    expect(find.text('Na curadoria'), findsOneWidget);
+    expect(find.text('Post sinalizado'), findsOneWidget);
+    expect(find.text('Aprovar'), findsOneWidget);
+    expect(find.text('Rejeitar'), findsOneWidget);
+  });
+
+  testWidgets('fila vazia mostra a mensagem de fila zerada', (tester) async {
+    await tester.pumpWidget(_app(const []));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Fila de curadoria zerada. Bom trabalho!'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Abrir nova votação'), 200,
+        scrollable: find.byType(Scrollable).first);
+    expect(find.text('Abrir nova votação'), findsOneWidget);
+  });
+}

@@ -142,20 +142,20 @@ Legenda de fidelidade visual/UX (não de “API existe”):
 | Login | `login_screen.dart` | ✅ | **B+** | Melhor tela “marca” (brand + glass); sem atmosfera premium Sora/Geist |
 | Onboarding | `onboarding_screen.dart` | ✅ | **B** | Fluxo rico (geo, busca, propor território); mapa **inset** em Card; fora de `ArahScaffold` |
 | Feed | `feed_screen.dart` | ✅ | **B** | Cards tipados + skeleton; falta banner visitante, selo papel, fotos hero, chrome top |
-| Detalhe post | `post_detail_screen.dart` | ✅ | **B** | Funcional; visual Material |
+| Detalhe post | `post_detail_screen.dart` | ✅ | **A−** | Card do post, conversa na tela e campo de comentar fixo (UX onda 3) |
 | Publicar | `create_post_screen.dart` | ✅ | **B−** | Form; tipos só General/Alert (spec Tip/Event no card) |
-| Explorar | `explore_screen.dart` | ✅ | **C** | Seletor + CTA Serviços (ferramentas do território no hub) |
-| Mapa | `map_screen.dart` | ✅ | **B+** | Full-bleed OSM + boundary + deep-link — mais próximo do espírito do kit |
+| Explorar | `explore_screen.dart` | ✅ | **A−** | Mapa do território, ferramentas em grade e troca de território (UX onda 2) |
+| Mapa | `map_screen.dart` | ✅ | **A−** | Mapa escuro do `MapCanvas`, pins em gota, legenda, localizar em vidro |
 | Eventos | `events_screen.dart` + create | ✅ | **B−** | Lista/FAB; cards sem composição de calendário do kit |
-| Mensagens | `chat_*_screen.dart` | ✅ | **C** | Bolhas sem alinhamento eu/outro; sem entrada na top bar |
-| Notificações | `notifications_screen.dart` | ✅ | **C** | Lista ok; está na **bottom-nav** (spec: top bar) |
-| Perfil | `profile_screen.dart` | ✅ | **C** | ListTiles; sem stats/grade/papel “Ver como” (demo) |
-| Configurações | sheet no perfil | 🟡 | **C** | Hub de rotas, não tela dedicada de conta/privacidade |
+| Mensagens | `chat_*_screen.dart` | ✅ | **B+** | Balões eu/outro e campo de escrita do kit (UX onda 3) |
+| Notificações | `notifications_screen.dart` | ✅ | **B+** | Cards do kit com lido/não lido (UX onda 1) |
+| Perfil | `profile_screen.dart` | ✅ | **A−** | Avatar com selo, estatísticas, Minha conta em grade, interesses (UX onda 2) |
+| Configurações | `settings_screen.dart` | ✅ | **A−** | Tela dedicada em grupos (UX onda 3) |
 | Mercado | `marketplace_screen.dart` | ✅ | **C** | Busca + ListTile; sem grade, detalhe, sacola visual, PIX journey |
 | Minha loja | tab no marketplace | ✅ | **B+** | Convite e painel do `StoreScreen` (saldo, pagamento, produtos); vendas do mês/pedidos e formas de pagamento dependem do backend |
 | Eleições & votação | `governance_screen.dart` | ✅ | **A−** | Visual do `ElectionsScreen` (opções, resultado nas opções, aviso para visitante); candidatos com avatar e proposta dependem do backend |
-| Gestão / curadoria | `moderation_screen.dart` | ✅ | **C** | 3 tabs API; sem UX de fila do kit |
-| **Serviços (hub)** | — | — | **D** | **Não existe**; peça central da IA do design |
+| Gestão / curadoria | `moderation_screen.dart` | ✅ | **B+** | Cabeçalho do curador, números, fila com aprovar/recusar e atalho de votação do `ManageScreen` |
+| **Serviços (hub)** | `services_hub_screen.dart` | ✅ | **A−** | Serviços em grade com situação e fase (UX onda 2) |
 
 ### 4.1 Telas Flutter extras (fora do catálogo handoff)
 

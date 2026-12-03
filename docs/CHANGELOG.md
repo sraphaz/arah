@@ -9,6 +9,15 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Alterado — Gestão do território no estilo do handoff (2026-12-03)
+
+- Moderação vira a Gestão do `ManageScreen` do UI kit:
+  - "Você é curador de <território>" e números (moradores, na curadoria, decididos);
+  - fila de curadoria com filtros em chips e cards com ícone do tipo, Aprovar e Recusar;
+  - "Fila de curadoria zerada" quando vazia;
+  - atalho "Abrir nova votação".
+- Teste de widget da tela; tabela de fidelidade de `ANALISE_DESIGN_VS_APP_FLUTTER.md` atualizada com as ondas de UX.
+
 ### Alterado — Minha loja no estilo do handoff (2026-12-03)
 
 - Sem loja: convite do `StoreScreen` do UI kit (ícone, "Abra sua loja", três benefícios) e o formulário com "Abrir minha loja"

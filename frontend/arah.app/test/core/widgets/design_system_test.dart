@@ -10,9 +10,9 @@ Widget _app(Widget child) => MaterialApp(
 
 void main() {
   test('tokens gerados batem com o UI kit', () {
-    expect(ArahColors.bg, const Color(0xFF0B0C0A));
-    expect(ArahColors.canopy, const Color(0xFFA6D6B9));
-    expect(ArahColors.line, const Color(0x12FFFFFF));
+    expect(ArahColors.bg.toARGB32(), 0xFF0B0C0A);
+    expect(ArahColors.canopy.toARGB32(), 0xFFA6D6B9);
+    expect(ArahColors.line.toARGB32(), 0x12FFFFFF);
     expect(ArahRadius.card, 20);
     expect(ArahType.displayLg.fontFamily, 'Sora');
     expect(ArahType.displayLg.fontSize, 21);

@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/config/constants.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/widgets/app_snackbar.dart';
+import '../../../../core/widgets/arah_app_bar.dart';
 import '../../../../core/widgets/arah_scaffold.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../providers/territory_events_provider.dart';
@@ -92,7 +93,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
     final dateFormat = DateFormat('dd/MM/yyyy HH:mm');
 
     return ArahScaffold(
-      appBar: AppBar(title: Text(l10n.createEvent)),
+      appBar: ArahAppBar(title: Text(l10n.createEvent)),
       body: Form(
         key: _formKey,
         child: ListView(

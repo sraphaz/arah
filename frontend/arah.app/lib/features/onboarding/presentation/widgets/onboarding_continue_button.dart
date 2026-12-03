@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/config/constants.dart';
+import '../../../../core/widgets/handoff_button.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../data/models/onboarding_models.dart';
 
@@ -39,33 +39,30 @@ class OnboardingContinueButton extends StatelessWidget {
         }
       }
       if (effective == null || effective.id != selectedTerritoryId) {
-        effective = provisionedTerritory?.id == selectedTerritoryId ? provisionedTerritory : effective;
+        effective = provisionedTerritory?.id == selectedTerritoryId
+            ? provisionedTerritory
+            : effective;
       }
     }
-    final canContinue = effective != null && !completing && !isLoading && !suggestedAsync.hasError;
+    final canContinue = effective != null &&
+        !completing &&
+        !isLoading &&
+        !suggestedAsync.hasError;
 
-    return FilledButton.icon(
+    final label = isLoading
+        ? l10n.onboardingLoadingTerritories
+        : (effective != null
+            ? l10n.onboardingContinueWith(effective.name)
+            : l10n.continueButton);
+
+    // Sem onPressed o HandoffButton fica com opacidade 0.65 (desabilitado).
+    return HandoffButton(
+      label: label,
+      icon: isLoading ? null : 'arrow_forward',
+      kind: HandoffButtonKind.primary,
+      size: HandoffButtonSize.lg,
+      full: true,
       onPressed: canContinue ? () => onCompleteWith(effective!) : null,
-      icon: isLoading
-          ? SizedBox(
-              width: 20,
-              height: 20,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: Theme.of(context).colorScheme.onPrimary,
-              ),
-            )
-          : Icon(
-              canContinue ? Icons.check_circle_outline : Icons.hourglass_empty,
-              size: AppConstants.iconSizeMd,
-            ),
-      label: Text(
-        isLoading
-            ? l10n.onboardingLoadingTerritories
-            : (effective != null
-                ? l10n.onboardingContinueWith(effective.name)
-                : l10n.continueButton),
-      ),
     );
   }
 }

@@ -2,14 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/config/constants.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/territory_provider.dart';
 import '../../../../core/widgets/app_snackbar.dart';
-import '../../../../core/widgets/arah_list_skeleton.dart';
-import '../../../../core/widgets/arah_scaffold.dart';
+import '../../../../core/design_system.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../territories/presentation/widgets/territory_indicator_bar.dart';
 import '../providers/chat_provider.dart';
 
 class ChatListScreen extends ConsumerStatefulWidget {
@@ -54,7 +51,6 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> with SingleTick
           controller: nameController,
           decoration: InputDecoration(
             labelText: l10n.groupName,
-            border: OutlineInputBorder(),
           ),
         ),
         actions: [
@@ -96,98 +92,97 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> with SingleTick
     final notifier = ref.read(chatListProvider.notifier);
 
     if (territoryId == null || territoryId.isEmpty) {
-      return ArahScaffold(
-        appBar: AppBar(title: Text(l10n.chat)),
-        body: Center(child: Text(l10n.chooseTerritoryFirst)),
+      return ArahPage(
+        title: l10n.chat,
+        body: ArahEmptyState(symbol: 'forum', title: l10n.chooseTerritoryFirst),
       );
     }
 
-    return ArahScaffold(
-      appBar: AppBar(
-        title: Text(l10n.chat),
-        bottom: TabBar(
-          controller: _tabController,
-          tabs: [
-            Tab(text: l10n.channelsTab),
-            Tab(text: l10n.groupsTab),
-          ],
-        ),
+    return ArahPage(
+      title: l10n.chat,
+      bottom: TabBar(
+        controller: _tabController,
+        tabs: [
+          Tab(text: l10n.channelsTab),
+          Tab(text: l10n.groupsTab),
+        ],
       ),
       floatingActionButton: _tabController.index == 1
           ? FloatingActionButton(
               onPressed: _showCreateGroupDialog,
+              tooltip: l10n.newGroup,
               child: const Icon(Icons.group_add_outlined),
             )
           : null,
-      body: Column(
-        children: [
-          const TerritoryIndicatorBar(),
-          Expanded(
-            child: RefreshIndicator(
-              onRefresh: () => notifier.refresh(),
-              child: _buildBody(context, state),
-            ),
-          ),
-        ],
+      body: Padding(
+        padding: const EdgeInsets.only(top: ArahSpace.md),
+        child: _buildBody(context, state, notifier),
       ),
     );
   }
 
-  Widget _buildBody(BuildContext context, ChatListState state) {
+  Widget _buildBody(
+    BuildContext context,
+    ChatListState state,
+    ChatListNotifier notifier,
+  ) {
     final l10n = AppLocalizations.of(context)!;
+    final channels = state.tab == ChatListTab.channels;
     if (state.isLoading && state.activeItems.isEmpty) {
-      return ListView(
-        physics: AlwaysScrollableScrollPhysics(),
-        children: const [ArahListSkeleton()],
-      );
+      return const ArahListSkeleton();
     }
     if (state.error != null && state.activeItems.isEmpty) {
-      return ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(AppConstants.spacingLg),
-            child: Text(
-              state.error is ApiException
-                  ? (state.error as ApiException).userMessage
-                  : l10n.errorLoadConversations,
-              textAlign: TextAlign.center,
-            ),
-          ),
-        ],
+      final error = state.error;
+      return ArahPageMessage(
+        onRefresh: notifier.refresh,
+        child: ArahErrorState(
+          message: error is ApiException
+              ? error.userMessage
+              : l10n.errorLoadConversations,
+          retryLabel: l10n.tryAgain,
+          onRetry: notifier.refresh,
+        ),
       );
     }
     if (state.activeItems.isEmpty) {
-      return ListView(
-        physics: AlwaysScrollableScrollPhysics(),
-        children: [
-          SizedBox(
-            height: 200,
-            child: Center(
-              child: Text(
-                state.tab == ChatListTab.channels
-                    ? l10n.noChannelsAvailable
-                    : l10n.noGroupsYet,
-              ),
-            ),
-          ),
-        ],
+      return ArahPageMessage(
+        onRefresh: notifier.refresh,
+        child: ArahEmptyState(
+          symbol: channels ? 'forum' : 'groups',
+          title: channels ? l10n.noChannelsAvailable : l10n.noGroupsYet,
+        ),
       );
     }
-    return ListView.builder(
-      physics: const AlwaysScrollableScrollPhysics(),
-      itemCount: state.activeItems.length,
-      itemBuilder: (context, index) {
-        final conversation = state.activeItems[index];
-        return ListTile(
-          leading: Icon(
-            state.tab == ChatListTab.channels ? Icons.chat_bubble_outline : Icons.group_outlined,
+    return ArahPageList(
+      onRefresh: notifier.refresh,
+      children: [
+        for (final conversation in state.activeItems)
+          ArahListItem(
+            leading: ArahIconTile(
+              symbol: channels ? 'forum' : 'groups',
+              tone: channels ? ArahTone.canopy : ArahTone.event,
+            ),
+            title: conversation.name,
+            subtitle: _conversationMeta(
+                l10n, conversation.kind, conversation.status),
+            unread: conversation.unreadCount > 0,
+            trailing: const ArahChevron(),
+            onTap: () => context.push(
+                '/chat/${conversation.id}?title=${Uri.encodeComponent(conversation.name)}'),
           ),
-          title: Text(conversation.name),
-          subtitle: Text(l10n.conversationMeta(conversation.kind, conversation.status)),
-          onTap: () => context.push('/chat/${conversation.id}?title=${Uri.encodeComponent(conversation.name)}'),
-        );
-      },
+      ],
     );
   }
+}
+
+/// Tipo e situação da conversa em texto de gente, não o enum da API.
+String _conversationMeta(AppLocalizations l10n, String kind, String status) {
+  final kindLabel = switch (kind.toUpperCase()) {
+    'GROUP' => l10n.chatKindGroup,
+    'DIRECT' || 'DM' => l10n.chatKindDirect,
+    _ => l10n.chatKindChannel,
+  };
+  return status.toUpperCase() == 'ARCHIVED'
+      ? '$kindLabel · ${l10n.chatStatusArchived}'
+      : kindLabel;
 }

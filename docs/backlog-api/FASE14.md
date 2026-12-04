@@ -4,7 +4,7 @@
 **Prioridade**: 🔴 CRÍTICA (Essencial para soberania territorial)  
 **Depende de**: Nenhuma (pode ser feito em paralelo)  
 **Estimativa Total**: 120 horas  
-**Status**: ✅ Implementado — fundação de territórios novos em 2026-12-04 (spec [`F14-fundacao-territorio`](../specs/features/F14-fundacao-territorio.spec.yaml)): pessoa fundadora com curadoria provisória até o mínimo de moradores ou o prazo, conferência pelo contorno e um território por município. Complemento em 2026-12-04 (spec [`F14-denuncia-conteudo`](../specs/features/F14-denuncia-conteudo.spec.yaml)): denúncia de pedido, oferta, troca, hospedagem, compra coletiva e entrega, com tipo, título e motivo na fila da curadoria
+**Status**: ✅ Implementado — fundação de territórios novos em 2026-12-04 (spec [`F14-fundacao-territorio`](../specs/features/F14-fundacao-territorio.spec.yaml)): pessoa fundadora com curadoria provisória até o mínimo de moradores ou o prazo, conferência pelo contorno e um território por município; eleição de curadoria (spec [`F14-eleicao-curadoria`](../specs/features/F14-eleicao-curadoria.spec.yaml)), em que os mais votados viram curadores e a fundação termina. Complemento em 2026-12-04 (spec [`F14-denuncia-conteudo`](../specs/features/F14-denuncia-conteudo.spec.yaml)): denúncia de pedido, oferta, troca, hospedagem, compra coletiva e entrega, com tipo, título e motivo na fila da curadoria
 
 ---
 

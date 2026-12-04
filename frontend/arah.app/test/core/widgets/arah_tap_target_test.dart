@@ -40,7 +40,14 @@ void main() {
     final handle = tester.ensureSemantics();
     expect(
       tester.getSemantics(find.byType(ArahTapTarget)),
-      matchesSemantics(label: 'Ver perfil de Ana\nAna', isButton: true, hasTapAction: true),
+      matchesSemantics(
+        label: 'Ver perfil de Ana\nAna',
+        isButton: true,
+        hasTapAction: true,
+        hasFocusAction: true,
+        isFocusable: true,
+        isFocused: true,
+      ),
     );
     handle.dispose();
   });

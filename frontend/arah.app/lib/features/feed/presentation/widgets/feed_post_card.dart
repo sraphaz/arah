@@ -5,6 +5,7 @@ import '../../../../core/theme/app_design_tokens.dart';
 import '../../../../core/theme/handoff_paint.dart';
 import '../../../../core/widgets/arah_material_symbol.dart';
 import '../../../../core/widgets/arah_role_badge.dart';
+import '../../../../core/widgets/arah_tap_target.dart';
 import '../../../../l10n/app_localizations.dart';
 
 enum FeedPostType {

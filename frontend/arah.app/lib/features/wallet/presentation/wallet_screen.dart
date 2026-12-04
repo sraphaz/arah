@@ -119,7 +119,7 @@ class _BalanceCard extends ConsumerWidget {
         children: [
           Row(
             children: [
-              ArahIconTile(symbol: 'account_balance_wallet', tone: ArahTone.canopy, size: 32),
+              const ArahIconTile(symbol: 'account_balance_wallet', tone: ArahTone.canopy, size: 32),
               const SizedBox(width: ArahSpace.sm),
               Expanded(
                 child: Text(

@@ -9,6 +9,14 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Carteira territorial (2026-12-04)
+
+- **Carteira**: cada membro tem uma carteira na moeda do território, com saldo e movimentações. A moeda nasce dos créditos comunitários que a curadoria dá por contribuições, sempre com o motivo, dentro de um teto mensal e numa lista pública para os membros. Ela circula entre vizinhos por envios.
+- **Seguro por construção**: o livro de lançamentos só acrescenta, e nada muda o saldo por fora. Um envio repetido com a mesma chave não lança de novo, e envios e créditos rodam com trava no banco.
+- **Nada fixo**: nome, símbolo, teto mensal, máximos por envio e por crédito e os atalhos de valor do app são de cada território. A curadoria ajusta em "Ajustes da moeda"; sem ajuste valem os padrões do deploy (`CommunityWallet__*`). Os padrões são validados na subida da API.
+- **App**: carteira no visual do handoff (Enviar em 3 passos, Receber por QR ou link, Adicionar "em breve"), lista pública de créditos, Dar crédito e Ajustes da moeda; os avisos abrem a carteira.
+- **API**: `api/v1/community-wallet` (resumo, movimentações, créditos, pessoas, envios, ajustes), fora do cache do BFF.
+
 ### Adicionado — Denúncia de conteúdo nas funções da comunidade (2026-12-04)
 
 - **App**: o "⋯" no detalhe de pedido, oferta, troca, hospedagem, compra coletiva e entrega permite denunciar o conteúdo, ver o perfil, mandar mensagem, denunciar ou bloquear quem publicou. Quem publicou não vê o "⋯".

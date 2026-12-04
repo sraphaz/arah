@@ -4,8 +4,19 @@
 **Prioridade**: 🟡 ALTA (Economia circular e autonomia territorial)  
 **Depende de**: Fase 6 (Pagamentos), Fase 7 (Payout), Fase 14 (Governança), Fase 42 (Gamificação), Fase 24 (Saúde Territorial)  
 **Estimativa Total**: 200 horas  
-**Status**: ⏳ Pendente  
+**Status**: 🔄 1ª entrega (carteira, créditos da curadoria, envios e ajustes por território)  
 **Nota**: Renumerada de Fase 20 para Fase 22 (Onda 4: Economia Local Completa)
+
+---
+
+## ✅ 1ª entrega (2026-12-04) — spec `F22-carteira-territorial`
+
+- **Livro de lançamentos** (`community_ledger_entries`): só acrescenta (trigger no Postgres); saldo = soma dos lançamentos; envios e créditos com trava consultiva; chave de idempotência por conta.
+- **Créditos comunitários** (o "mint" desta entrega): a curadoria dá, com motivo, dentro do máximo por crédito e do teto mensal; lista pública para os membros; aviso para quem recebe.
+- **Envios** entre membros do território, com saldo, bloqueios e aviso. **Receber**: QR e link que abrem o Enviar com a pessoa escolhida.
+- **Moeda do território configurável** (`community_wallet_settings`): nome, símbolo, teto mensal, máximos por envio e por crédito e atalhos do app. A curadoria ajusta (`PUT api/v1/community-wallet/settings`); sem ajuste valem os padrões do deploy (`CommunityWallet__CurrencyName`, `__CurrencySymbol`, `__MonthlyCreditCap`, `__MaxTransfer`, `__MaxCredit`, `__TransferPresets__N`, `__CreditPresets__N`, `__HardMaxAmount`).
+- **App**: carteira (saldo, Enviar, Receber, Adicionar "em breve"), lista pública de créditos, Dar crédito e Ajustes da moeda para a curadoria; avisos `wallet.*` abrem a carteira.
+- **Fica para depois**: comprar com reais (modelo regulatório), estornos pela curadoria, fundos territoriais, mint automático por atividade, governança por votação das políticas.
 
 ---
 

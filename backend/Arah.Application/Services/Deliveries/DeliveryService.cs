@@ -47,6 +47,9 @@ public sealed class DeliveryService
     /// <summary>Quantos entregadores, no máximo, são avisados de um pedido novo.</summary>
     public const int MaxNotifiedCouriers = 50;
 
+    private const int ScanBatchSize = 100;
+    private const int MaxOffset = 5_000;
+
     private readonly IDeliveryRepository _deliveries;
     private readonly ITerritoryMembershipRepository _memberships;
     private readonly AccessEvaluator _accessEvaluator;
@@ -133,7 +136,8 @@ public sealed class DeliveryService
         var couriers = await _deliveries.ListAvailableCouriersAsync(input.TerritoryId, MaxNotifiedCouriers, cancellationToken);
         foreach (var courier in couriers.Where(c => c.UserId != userId && !blocked.Contains(c.UserId) && c.CanCarry(request.Size)))
         {
-            await NotifyAsync(courier.UserId, DeliveryNotificationKind.NewRequest, request, cancellationToken);
+            if (await _accessEvaluator.IsResidentAsync(courier.UserId, input.TerritoryId, cancellationToken))
+                await NotifyAsync(courier.UserId, DeliveryNotificationKind.NewRequest, request, cancellationToken);
         }
 
         await _unitOfWork.CommitAsync(cancellationToken);
@@ -153,6 +157,8 @@ public sealed class DeliveryService
 
         var size = Math.Clamp(pageSize, 1, MaxPageSize);
         var skip = (Math.Clamp(pageNumber, 1, 1_000) - 1) * size;
+        if (skip > MaxOffset)
+            return new DeliveryPage(Array.Empty<DeliveryView>(), false);
         var items = scope switch
         {
             DeliveryScope.Mine => await _deliveries.ListByRequesterAsync(territoryId, userId, skip, size + 1, cancellationToken),
@@ -164,18 +170,36 @@ public sealed class DeliveryService
         return new DeliveryPage(await ViewsAsync(userId, page, cancellationToken), items.Count > size);
     }
 
-    /// <summary>Abertos que a pessoa pode pegar: sem os dela e sem os de quem a bloqueou.</summary>
+    /// <summary>
+    /// Abertos que a pessoa pode pegar: sem os dela e sem os de quem a bloqueou. O bloqueio é filtrado
+    /// antes de paginar (lendo em lotes), para que um pedido escondido não ocupe lugar na página nem
+    /// esconda a próxima.
+    /// </summary>
     private async Task<IReadOnlyList<DeliveryRequest>> OpenForAsync(Guid userId, Guid territoryId, int skip, int take, CancellationToken cancellationToken)
     {
-        var open = await _deliveries.ListOpenAsync(territoryId, userId, skip, take, cancellationToken);
-        var visible = new List<DeliveryRequest>(open.Count);
-        foreach (var request in open)
+        var needed = skip + take;
+        var visible = new List<DeliveryRequest>();
+        var hidden = new Dictionary<Guid, bool>();
+        var rawOffset = 0;
+        while (visible.Count < needed && rawOffset <= MaxOffset)
         {
-            if (!await _blocks.ExistsAsync(request.RequesterUserId, userId, cancellationToken))
-                visible.Add(request);
+            var batch = await _deliveries.ListOpenAsync(territoryId, userId, rawOffset, ScanBatchSize, cancellationToken);
+            rawOffset += batch.Count;
+            foreach (var request in batch)
+            {
+                if (!hidden.TryGetValue(request.RequesterUserId, out var blocked))
+                {
+                    blocked = await _blocks.ExistsAsync(request.RequesterUserId, userId, cancellationToken);
+                    hidden[request.RequesterUserId] = blocked;
+                }
+
+                if (!blocked) visible.Add(request);
+            }
+
+            if (batch.Count < ScanBatchSize) break;
         }
 
-        return visible;
+        return visible.Skip(skip).Take(take).ToList();
     }
 
     /// <summary>Quem pediu e o entregador veem sempre; os outros membros, só enquanto está aberto.</summary>
@@ -199,6 +223,9 @@ public sealed class DeliveryService
         var courier = await _deliveries.GetCourierAsync(request.TerritoryId, userId, cancellationToken);
         if (courier is null || !courier.IsAvailable)
             return CommunityResult<DeliveryView>.Fail(CommunityError.Forbidden, "Sign up as an available courier first.");
+        // A residência é conferida agora, não só no cadastro: quem mudou de território deixa de entregar aqui.
+        if (!await _accessEvaluator.IsResidentAsync(userId, request.TerritoryId, cancellationToken))
+            return CommunityResult<DeliveryView>.Fail(CommunityError.Forbidden, "Only residents can deliver.");
         if (!courier.CanCarry(request.Size))
             return CommunityResult<DeliveryView>.Fail(CommunityError.Invalid, "Large deliveries need a car.");
         if (await _blocks.ExistsAsync(request.RequesterUserId, userId, cancellationToken))

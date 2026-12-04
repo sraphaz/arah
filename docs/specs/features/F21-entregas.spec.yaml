@@ -26,6 +26,14 @@ acceptance:
     then: "o entregador pode desistir antes de retirar (volta a ficar aberto e quem pediu é avisado); quem pediu cancela e o entregador é avisado; a lista de abertos esconde os próprios pedidos e os de quem bloqueou"
     status: covered
     covered_by: "FullyQualifiedName~DeliveryServiceTests.ReleaseReopens_CancelWarnsTheCourier_AndOpenListHidesOwnAndBlocked"
+  - id: AC-F21-6
+    then: "a residência é conferida de novo ao avisar e ao aceitar: quem deixou de ser morador não é avisado nem aceita (403)"
+    status: covered
+    covered_by: "FullyQualifiedName~DeliveryServiceTests.CourierWhoIsNoLongerResident_IsNotNotified_NorCanAccept"
+  - id: AC-F21-7
+    then: "na lista de abertos o bloqueio é filtrado antes de paginar: pedidos escondidos não ocupam lugar na página nem escondem a próxima; o app traz as páginas seguintes com Carregar mais"
+    status: covered
+    covered_by: "FullyQualifiedName~DeliveryServiceTests.OpenList_SkipsBlockedRequestsBeforePaging"
   - id: AC-F21-4
     when: "Pela API"
     then: "sem token 401; filtros e veículos inválidos 400; não morador não entrega (403); não membro não pede (403)"

@@ -22,8 +22,9 @@ class _FakeMembershipNotifier extends MembershipNotifier {
 }
 
 class _FakeRepo implements DeliveriesRepository {
-  _FakeRepo({this.mine = const [], this.open = const [], this.detail});
+  _FakeRepo({this.mine = const [], this.open = const [], this.detail, this.pageSize = 50});
 
+  final int pageSize;
   final List<Delivery> mine;
   final List<Delivery> open;
   Delivery? detail;
@@ -32,8 +33,11 @@ class _FakeRepo implements DeliveriesRepository {
 
   @override
   Future<DeliveryPage> list(String territoryId, {required String scope, int page = 1}) async {
-    calls.add('list:$scope');
-    return DeliveryPage(items: scope == 'mine' ? mine : (scope == 'open' ? open : const []));
+    calls.add('list:$scope:$page');
+    final all = scope == 'mine' ? mine : (scope == 'open' ? open : const <Delivery>[]);
+    final start = (page - 1) * pageSize;
+    final items = all.skip(start).take(pageSize).toList();
+    return DeliveryPage(items: items, hasMore: start + pageSize < all.length);
   }
 
   @override
@@ -141,6 +145,26 @@ void main() {
     expect(find.text('detalhe new'), findsOneWidget);
   });
 
+  testWidgets('a lista traz mais pedidos com "Carregar mais"', (tester) async {
+    tester.view.physicalSize = const Size(1080, 4000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repo = _FakeRepo(
+      pageSize: 2,
+      mine: [for (var i = 1; i <= 3; i++) _delivery(id: 'd$i', requester: true)],
+    );
+    await tester.pumpWidget(_app(repo, const DeliveriesScreen()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Padaria da praça → Rua das Flores, 12'), findsNWidgets(2));
+    await tester.tap(find.text('Carregar mais'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Padaria da praça → Rua das Flores, 12'), findsNWidgets(3));
+    expect(find.text('Carregar mais'), findsNothing);
+    expect(repo.calls, containsAllInOrder(['list:mine:1', 'list:mine:2']));
+  });
+
   testWidgets('para entregar: quem ainda não entrega vê "Quero entregar" e se cadastra', (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 1;
@@ -149,7 +173,7 @@ void main() {
     await tester.pumpWidget(_app(repo, const DeliveriesScreen(initialTab: DeliveriesTab.open)));
     await tester.pumpAndSettle();
 
-    expect(repo.calls, contains('list:open'));
+    expect(repo.calls, contains('list:open:1'));
     expect(find.textContaining('Pedido por Dona Marta'), findsOneWidget);
     await tester.tap(find.text('Quero entregar'));
     await tester.pumpAndSettle();

@@ -32,6 +32,7 @@ public sealed class DeliveryServiceTests
         DeliveryService Service,
         InMemoryTerritoryMembershipRepository Memberships,
         InMemoryUserBlockRepository Blocks,
+        InMemoryDeliveryRepository Deliveries,
         CapturingEventBus Bus,
         Guid TerritoryId);
 
@@ -49,9 +50,9 @@ public sealed class DeliveryServiceTests
             CacheTestHelper.CreateDistributedCacheService());
         var blocks = new InMemoryUserBlockRepository(data);
         var bus = new CapturingEventBus();
-        var service = new DeliveryService(
-            new InMemoryDeliveryRepository(shared), memberships, access, users, blocks, new InMemoryUnitOfWork(), bus);
-        return new Fixture(service, memberships, blocks, bus, Guid.NewGuid());
+        var deliveries = new InMemoryDeliveryRepository(shared);
+        var service = new DeliveryService(deliveries, memberships, access, users, blocks, new InMemoryUnitOfWork(), bus);
+        return new Fixture(service, memberships, blocks, deliveries, bus, Guid.NewGuid());
     }
 
     private static async Task<Guid> MemberAsync(Fixture f, MembershipRole role)
@@ -190,6 +191,48 @@ public sealed class DeliveryServiceTests
         var notice = f.Bus.Events.Last();
         Assert.Equal(DeliveryNotificationKind.Cancelled, notice.Kind);
         Assert.Equal(ana, notice.RecipientUserId);
+    }
+
+    [Fact]
+    public async Task CourierWhoIsNoLongerResident_IsNotNotified_NorCanAccept()
+    {
+        var f = Create();
+        var requester = await MemberAsync(f, MembershipRole.Visitor);
+        // Cadastro de entregador antigo de quem hoje é só visitante (mudou de território).
+        var former = await MemberAsync(f, MembershipRole.Visitor);
+        await f.Deliveries.AddCourierAsync(
+            new CourierProfile(Guid.NewGuid(), f.TerritoryId, former, CourierVehicle.Bicycle, true, DateTime.UtcNow, DateTime.UtcNow),
+            CancellationToken.None);
+
+        var request = await RequestAsync(f, requester);
+
+        Assert.DoesNotContain(f.Bus.Events, e => e.RecipientUserId == former);
+        var accept = await f.Service.AcceptAsync(former, request.Id, CancellationToken.None);
+        Assert.Equal(CommunityError.Forbidden, accept.Error);
+    }
+
+    [Fact]
+    public async Task OpenList_SkipsBlockedRequestsBeforePaging()
+    {
+        var f = Create();
+        var courier = await CourierAsync(f);
+        var blocker = await MemberAsync(f, MembershipRole.Resident);
+        var neighbor = await MemberAsync(f, MembershipRole.Resident);
+        await f.Blocks.AddAsync(new UserBlock(blocker, courier, DateTime.UtcNow), CancellationToken.None);
+
+        // Os pedidos de quem bloqueou não ocupam lugar na página nem empurram os outros para fora.
+        for (var i = 0; i < 3; i++) await RequestAsync(f, blocker);
+        for (var i = 0; i < 3; i++) await RequestAsync(f, neighbor);
+
+        var first = await f.Service.ListAsync(courier, f.TerritoryId, DeliveryScope.Open, 1, 2, CancellationToken.None);
+        var second = await f.Service.ListAsync(courier, f.TerritoryId, DeliveryScope.Open, 2, 2, CancellationToken.None);
+
+        Assert.Equal(2, first.Items.Count);
+        Assert.True(first.HasMore);
+        Assert.Single(second.Items);
+        Assert.False(second.HasMore);
+        Assert.All(first.Items.Concat(second.Items), v => Assert.Equal(neighbor, v.Request.RequesterUserId));
+        Assert.Equal(3, first.Items.Concat(second.Items).Select(v => v.Request.Id).Distinct().Count());
     }
 
     [Fact]

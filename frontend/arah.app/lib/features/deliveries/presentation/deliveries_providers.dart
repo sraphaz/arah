@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/design_system.dart';
 import '../../../core/providers/app_providers.dart';
+import '../../../core/providers/paged_list.dart';
 import '../../../core/utils/money.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/delivery.dart';
@@ -13,10 +14,15 @@ final deliveriesRepositoryProvider = Provider<DeliveriesRepository>(
 
 typedef DeliveriesKey = ({String territoryId, String scope});
 
-/// Uma lista (`mine`, `open` ou `courier`) do território.
-final deliveriesListProvider = FutureProvider.autoDispose.family<DeliveryPage, DeliveriesKey>(
-  (ref, key) => ref.watch(deliveriesRepositoryProvider).list(key.territoryId, scope: key.scope),
-);
+/// Uma lista (`mine`, `open` ou `courier`) do território, em páginas ("Carregar mais").
+final deliveriesListProvider = StateNotifierProvider.autoDispose
+    .family<PagedListNotifier<Delivery>, PagedListState<Delivery>, DeliveriesKey>((ref, key) {
+  final repo = ref.watch(deliveriesRepositoryProvider);
+  return PagedListNotifier<Delivery>((page) async {
+    final result = await repo.list(key.territoryId, scope: key.scope, page: page);
+    return (items: result.items, hasMore: result.hasMore);
+  }, (d) => d.id);
+});
 
 final deliveryDetailProvider = FutureProvider.autoDispose.family<Delivery, String>(
   (ref, id) => ref.watch(deliveriesRepositoryProvider).get(id),

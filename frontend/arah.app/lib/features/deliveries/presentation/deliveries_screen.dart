@@ -63,8 +63,9 @@ class _DeliveriesScreenState extends ConsumerState<DeliveriesScreen> {
     final isResident = ref.watch(membershipProvider).membership?.isResident ?? false;
     final courier = ref.watch(courierProvider(territoryId)).valueOrNull;
     final key = (territoryId: territoryId, scope: _scope);
-    final async = ref.watch(deliveriesListProvider(key));
-    Future<void> refresh() => ref.refresh(deliveriesListProvider(key).future);
+    final state = ref.watch(deliveriesListProvider(key));
+    final notifier = ref.read(deliveriesListProvider(key).notifier);
+    Future<void> refresh() => notifier.refresh();
 
     final header = <Widget>[
       Text(l10n.deliveriesLead, style: context.type.bodySm),
@@ -82,22 +83,26 @@ class _DeliveriesScreenState extends ConsumerState<DeliveriesScreen> {
         _CourierCard(territoryId: territoryId, courier: courier, isResident: isResident),
     ];
 
-    final Widget body = async.when(
-      loading: () => ArahPageList(children: [...header, const Center(child: CircularProgressIndicator())]),
-      error: (e, _) => ArahPageList(onRefresh: refresh, children: [
+    final error = state.error;
+    final Widget body;
+    if (state.isLoading && state.items.isEmpty) {
+      body = ArahPageList(children: [...header, const Center(child: CircularProgressIndicator())]);
+    } else if (error != null && state.items.isEmpty) {
+      body = ArahPageList(onRefresh: refresh, children: [
         ...header,
         ArahErrorState(
-          message: e is ApiException ? e.userMessage : l10n.errorLoad,
+          message: error is ApiException ? error.userMessage : l10n.errorLoad,
           retryLabel: l10n.tryAgain,
-          onRetry: () => ref.invalidate(deliveriesListProvider(key)),
+          onRetry: refresh,
         ),
-      ]),
-      data: (page) => ArahPageList(
+      ]);
+    } else {
+      body = ArahPageList(
         onRefresh: refresh,
         gap: ArahSpace.md,
         children: [
           ...header,
-          if (page.items.isEmpty)
+          if (state.items.isEmpty)
             ArahEmptyState(
               symbol: 'local_shipping',
               title: switch (_tab) {
@@ -106,10 +111,21 @@ class _DeliveriesScreenState extends ConsumerState<DeliveriesScreen> {
                 DeliveriesTab.runs => l10n.deliveriesEmptyRuns,
               },
             ),
-          for (final d in page.items) DeliveryCard(delivery: d, onTap: () => context.push('/deliveries/${d.id}')),
+          for (final d in state.items) DeliveryCard(delivery: d, onTap: () => context.push('/deliveries/${d.id}')),
+          if (state.loadMoreFailed)
+            Text(l10n.demandLoadMoreFailed, style: context.type.caption, textAlign: TextAlign.center),
+          if (state.hasMore)
+            Center(
+              child: ArahButton(
+                label: state.loadMoreFailed ? l10n.tryAgain : l10n.loadMore,
+                kind: ArahButtonKind.ghost,
+                size: ArahButtonSize.sm,
+                onPressed: state.isLoadingMore ? null : notifier.loadMore,
+              ),
+            ),
         ],
-      ),
-    );
+      );
+    }
 
     return ArahPage(title: l10n.serviceDeliveries, body: body);
   }

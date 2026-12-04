@@ -1265,5 +1265,7 @@
   "demandInterestMessageLabel": "What you need",
   "demandInterestSend": "Send interest",
   "demandInterestSent": "Interest sent.",
-  "demandPublishOffer": "Publish offer"
+  "demandPublishOffer": "Publish offer",
+  "demandOfferPriceTerms": "For {amount}",
+  "@demandOfferPriceTerms": {"placeholders": {"amount": {"type": "String"}}}
 }

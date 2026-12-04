@@ -3554,4 +3554,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get demandPublishOffer => 'Publicar oferta';
+
+  @override
+  String demandOfferPriceTerms(String amount) {
+    return 'Por ${amount}';
+  }
 }

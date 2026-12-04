@@ -3546,4 +3546,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get demandPublishOffer => 'Publish offer';
+
+  @override
+  String demandOfferPriceTerms(String amount) {
+    return 'For ${amount}';
+  }
 }

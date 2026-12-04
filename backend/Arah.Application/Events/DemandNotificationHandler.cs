@@ -32,9 +32,9 @@ public sealed class DemandNotificationHandler : IEventHandler<DemandNotification
             DemandNotificationKind.OfferAccepted => (
                 "demand.offer.accepted", "Sua oferta foi escolhida", $"Quem pediu \"{appEvent.DemandTitle}\" escolheu a sua oferta."),
             DemandNotificationKind.OfferDeclined when appEvent.IsOfferPost => (
-                "demand.offer.declined", "Não foi desta vez", $"\"{appEvent.DemandTitle}\" seguiu com outra pessoa."),
+                "demand.offer.declined", "Não foi desta vez", $"Seu interesse em \"{appEvent.DemandTitle}\" não foi escolhido."),
             DemandNotificationKind.OfferDeclined => (
-                "demand.offer.declined", "Sua oferta não foi escolhida", $"\"{appEvent.DemandTitle}\" seguiu com outra oferta."),
+                "demand.offer.declined", "Sua oferta não foi escolhida", $"Sua oferta para \"{appEvent.DemandTitle}\" não foi escolhida."),
             DemandNotificationKind.DemandCancelled when appEvent.IsOfferPost => (
                 "demand.cancelled", "Oferta encerrada", $"\"{appEvent.DemandTitle}\" foi encerrada por quem ofereceu."),
             _ => (

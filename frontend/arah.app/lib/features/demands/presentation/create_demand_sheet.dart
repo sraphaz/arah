@@ -107,7 +107,11 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
                 ('Offer', l10n.demandDirectionOffer, 'volunteer_activism', ArahTone.canopy),
               ],
               value: _direction,
-              onChanged: (v) => setState(() => _direction = v),
+              // Enquanto publica, a escolha fica presa ao que foi enviado.
+              onChanged: (v) {
+                if (_saving) return;
+                setState(() => _direction = v);
+              },
             ),
             const SizedBox(height: ArahSpace.sm),
             ArahSegmented<String>(
@@ -116,7 +120,10 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
                 ('Item', l10n.demandKindItem, demandKindSymbol('Item'), ArahTone.event),
               ],
               value: _kind,
-              onChanged: (v) => setState(() => _kind = v),
+              onChanged: (v) {
+                if (_saving) return;
+                setState(() => _kind = v);
+              },
             ),
             const SizedBox(height: ArahSpace.md),
             TextField(

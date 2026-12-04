@@ -49,7 +49,7 @@ acceptance:
     when: "Quando um morador publica uma oferta (\"ofereço\") em vez de um pedido"
     then: "a oferta aparece na lista com o filtro Ofertas (e some no filtro Demandas); responder é dizer que tem interesse, sem preço; quem ofereceu escolhe com quem combinar pelo mesmo fluxo; os avisos usam o texto de oferta"
     status: covered
-    covered_by: "FullyQualifiedName~DemandServiceTests.Offers_AreListedApart_AndInterestNotifiesWithOfferWording"
+    covered_by: "FullyQualifiedName~DemandServiceTests.Offers_AreListedApart_AndInterestNotifiesWithOfferWording|FullyQualifiedName~DemandsApiTests.List_FiltersByDirection_OffersApartFromNeeds"
 
 harness:
   commands:

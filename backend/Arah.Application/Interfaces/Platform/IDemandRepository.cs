@@ -12,13 +12,15 @@ public interface IDemandRepository
     Task AddAsync(Demand demand, CancellationToken cancellationToken);
     Task<Demand?> GetByIdAsync(Guid demandId, CancellationToken cancellationToken);
 
-    /// <summary>Pedidos do território com os status pedidos, mais recentes primeiro.</summary>
+    /// <summary>Pedidos do território com os status pedidos (tipo e direção opcionais, filtrados no banco), mais recentes primeiro.</summary>
     Task<IReadOnlyList<Demand>> ListByTerritoryAsync(
         Guid territoryId,
         IReadOnlyCollection<DemandStatus> statuses,
         int skip,
         int take,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken,
+        DemandKind? kind = null,
+        DemandDirection? direction = null);
 
     /// <summary>Pedidos feitos pela pessoa no território (filtro de tipo opcional), mais recentes primeiro.</summary>
     Task<IReadOnlyList<Demand>> ListByCreatorAsync(

@@ -6699,6 +6699,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Publicar oferta'**
   String get demandPublishOffer;
+
+  /// No description provided for @demandOfferPriceTerms.
+  ///
+  /// In pt, this message translates to:
+  /// **'Por {amount}'**
+  String demandOfferPriceTerms(String amount);
 }
 
 class _AppLocalizationsDelegate

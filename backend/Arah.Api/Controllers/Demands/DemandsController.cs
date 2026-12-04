@@ -1,7 +1,10 @@
 ﻿using Arah.Api.Contracts.Demands;
+using Arah.Api.Contracts.Media;
 using Arah.Api.Security;
 using Arah.Application.Services;
+using Arah.Application.Services.Media;
 using Arah.Domain.Demands;
+using Arah.Domain.Media;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Arah.Api.Controllers;
@@ -18,11 +21,13 @@ public sealed class DemandsController : ControllerBase
 {
     private readonly DemandService _demandService;
     private readonly CurrentUserAccessor _currentUserAccessor;
+    private readonly EntityMediaService _media;
 
-    public DemandsController(DemandService demandService, CurrentUserAccessor currentUserAccessor)
+    public DemandsController(DemandService demandService, CurrentUserAccessor currentUserAccessor, EntityMediaService media)
     {
         _demandService = demandService;
         _currentUserAccessor = currentUserAccessor;
+        _media = media;
     }
 
     /// <summary>
@@ -66,7 +71,8 @@ public sealed class DemandsController : ControllerBase
         var mineOnly = string.Equals(scope, "mine", StringComparison.OrdinalIgnoreCase);
         var page = await _demandService.ListAsync(
             userId.Value, territoryId, mineOnly, kindFilter, pageNumber, pageSize, cancellationToken, directionFilter);
-        return Ok(new ListDemandsResponse(page.Items.Select(ToResponse).ToList(), page.HasMore));
+        var media = await _media.ListAsync(MediaOwnerType.Demand, page.Items.Select(i => i.Demand.Id).ToList(), cancellationToken);
+        return Ok(new ListDemandsResponse(page.Items.Select(i => ToResponse(i, media)).ToList(), page.HasMore));
     }
 
     /// <summary>Abre um pedido (só moradores).</summary>
@@ -99,7 +105,7 @@ public sealed class DemandsController : ControllerBase
         if (!created.IsSuccess) return Failure(created.Error!.Value, created.Message);
 
         var detail = await _demandService.GetAsync(userId.Value, created.Value!.Id, cancellationToken);
-        return CreatedAtAction(nameof(Get), new { demandId = created.Value.Id }, ToResponse(detail.Value!));
+        return CreatedAtAction(nameof(Get), new { demandId = created.Value.Id }, await DetailAsync(detail.Value!, cancellationToken));
     }
 
     /// <summary>Detalhe do pedido: todas as ofertas para quem pediu; a sua para quem ofereceu.</summary>
@@ -112,7 +118,7 @@ public sealed class DemandsController : ControllerBase
         var userId = await UserIdAsync(cancellationToken);
         if (userId is null) return Unauthorized();
         var result = await _demandService.GetAsync(userId.Value, demandId, cancellationToken);
-        return result.IsSuccess ? Ok(ToResponse(result.Value!)) : Failure(result.Error!.Value, result.Message);
+        return result.IsSuccess ? Ok(await DetailAsync(result.Value!, cancellationToken)) : Failure(result.Error!.Value, result.Message);
     }
 
     /// <summary>Cancela o pedido (quem pediu). Ofertas em aberto são recusadas.</summary>
@@ -153,7 +159,7 @@ public sealed class DemandsController : ControllerBase
         if (!offered.IsSuccess) return Failure(offered.Error!.Value, offered.Message);
 
         var detail = await _demandService.GetAsync(userId.Value, demandId, cancellationToken);
-        return CreatedAtAction(nameof(Get), new { demandId }, ToResponse(detail.Value!));
+        return CreatedAtAction(nameof(Get), new { demandId }, await DetailAsync(detail.Value!, cancellationToken));
     }
 
     /// <summary>Escolhe a oferta (quem pediu). As outras ofertas em aberto são recusadas.</summary>
@@ -189,7 +195,7 @@ public sealed class DemandsController : ControllerBase
         var userId = await UserIdAsync(cancellationToken);
         if (userId is null) return Unauthorized();
         var result = await action(userId.Value, cancellationToken);
-        return result.IsSuccess ? Ok(ToResponse(result.Value!)) : Failure(result.Error!.Value, result.Message);
+        return result.IsSuccess ? Ok(await DetailAsync(result.Value!, cancellationToken)) : Failure(result.Error!.Value, result.Message);
     }
 
     private async Task<Guid?> UserIdAsync(CancellationToken cancellationToken)
@@ -207,14 +213,23 @@ public sealed class DemandsController : ControllerBase
         _ => BadRequest(new { error = message })
     };
 
-    private static DemandResponse ToResponse(DemandSummary summary)
+    private async Task<DemandDetailResponse> DetailAsync(DemandDetail detail, CancellationToken cancellationToken)
+    {
+        var media = await _media.ListAsync(MediaOwnerType.Demand, new[] { detail.Summary.Demand.Id }, cancellationToken);
+        return ToResponse(detail, media);
+    }
+
+    private static DemandResponse ToResponse(
+        DemandSummary summary,
+        IReadOnlyDictionary<Guid, IReadOnlyList<EntityMediaItem>> media)
     {
         var d = summary.Demand;
         return new DemandResponse(
             d.Id, d.TerritoryId, d.Kind.ToString(), d.Title, d.Description, d.Category, d.BudgetCents, d.NeededByUtc,
             d.Visibility.ToString(), d.Status.ToString(), d.AcceptedOfferId,
             new DemandPersonResponse(d.CreatedByUserId, summary.CreatorDisplayName),
-            summary.OpenOfferCount, summary.IsMine, summary.MyOfferStatus?.ToString(), d.CreatedAtUtc, d.Direction.ToString());
+            summary.OpenOfferCount, summary.IsMine, summary.MyOfferStatus?.ToString(), d.CreatedAtUtc, d.Direction.ToString(),
+            MediaItemResponse.For(media, d.Id));
     }
 
     /// <summary>Só o nome exato (Need ou Offer), sem números nem combinações.</summary>
@@ -225,8 +240,10 @@ public sealed class DemandsController : ControllerBase
         return name is not null;
     }
 
-    private static DemandDetailResponse ToResponse(DemandDetail detail) => new(
-        ToResponse(detail.Summary),
+    private static DemandDetailResponse ToResponse(
+        DemandDetail detail,
+        IReadOnlyDictionary<Guid, IReadOnlyList<EntityMediaItem>> media) => new(
+        ToResponse(detail.Summary, media),
         detail.Offers.Select(v => new DemandOfferResponse(
             v.Offer.Id, v.Offer.DemandId, new DemandPersonResponse(v.Offer.OfferedByUserId, v.OffererDisplayName),
             v.Offer.Message, v.Offer.PriceCents, v.Offer.Availability, v.Offer.Status.ToString(), v.IsMine, v.Offer.CreatedAtUtc))

@@ -28,5 +28,20 @@ public enum MediaOwnerType
     /// <summary>
     /// Mensagem de chat
     /// </summary>
-    ChatMessage = 5
+    ChatMessage = 5,
+
+    /// <summary>
+    /// Pedido ou oferta de Demandas (FASE19)
+    /// </summary>
+    Demand = 6,
+
+    /// <summary>
+    /// Anúncio de hospedagem (FASE18)
+    /// </summary>
+    StayListing = 7,
+
+    /// <summary>
+    /// Compra coletiva (FASE17)
+    /// </summary>
+    GroupBuy = 8
 }

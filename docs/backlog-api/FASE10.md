@@ -742,3 +742,12 @@ Feature: Upload de Mídia
 - ✅ Contratos de API (`UpdateTerritoryMediaConfigRequest`) com suporte a tipos MIME permitidos
 - ✅ Testes de integração: `MediaConfigIntegrationTests` e `MediaConfigValidationIntegrationTests`
 - ⏳ Interface administrativa no DevPortal (pendente - seção de configuração de limites de mídia)
+
+---
+
+## Extensão (2026-12-04): fotos e vídeos em pedidos, ofertas, hospedagens e compras coletivas
+
+- Spec: [`F10-midia-comunitaria`](../specs/features/F10-midia-comunitaria.spec.yaml).
+- Os donos novos (`MediaOwnerType.Demand`, `StayListing` e `GroupBuy`) usam a mesma tabela de anexos e os limites de `Marketplace` do território.
+- `PUT api/v1/media/owners/{owner}/{id}` troca a lista. Cada funcionalidade registra um `IMediaOwnerResolver` que diz quem é dono e em que território.
+- Pendente de infra: armazenamento em nuvem (S3 ou Azure Blob) e CDN em produção. Hoje o armazenamento local serve `/media/...`.

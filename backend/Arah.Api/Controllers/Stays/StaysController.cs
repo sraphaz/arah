@@ -1,6 +1,9 @@
+using Arah.Api.Contracts.Media;
 using Arah.Api.Contracts.Stays;
 using Arah.Api.Security;
 using Arah.Application.Services;
+using Arah.Application.Services.Media;
+using Arah.Domain.Media;
 using Arah.Domain.Stays;
 using Microsoft.AspNetCore.Mvc;
 
@@ -18,11 +21,13 @@ public sealed class StaysController : ControllerBase
 {
     private readonly StayService _service;
     private readonly CurrentUserAccessor _currentUserAccessor;
+    private readonly EntityMediaService _media;
 
-    public StaysController(StayService service, CurrentUserAccessor currentUserAccessor)
+    public StaysController(StayService service, CurrentUserAccessor currentUserAccessor, EntityMediaService media)
     {
         _service = service;
         _currentUserAccessor = currentUserAccessor;
+        _media = media;
     }
 
     /// <summary>Hospedagens ativas do território ou as minhas (<c>scope=mine</c>). Query: territoryId, scope, pageNumber, pageSize (até 50).</summary>
@@ -42,7 +47,8 @@ public sealed class StaysController : ControllerBase
         if (territoryId == Guid.Empty) return BadRequest(new { error = "territoryId is required." });
         var page = await _service.ListListingsAsync(
             userId.Value, territoryId, string.Equals(scope, "mine", StringComparison.OrdinalIgnoreCase), pageNumber, pageSize, cancellationToken);
-        return Ok(new ListStayListingsResponse(page.Items.Select(ToResponse).ToList(), page.HasMore));
+        var media = await _media.ListAsync(MediaOwnerType.StayListing, page.Items.Select(i => i.Listing.Id).ToList(), cancellationToken);
+        return Ok(new ListStayListingsResponse(page.Items.Select(i => ToResponse(i, media)).ToList(), page.HasMore));
     }
 
     /// <summary>Anuncia uma hospedagem (só moradores verificados).</summary>
@@ -58,7 +64,7 @@ public sealed class StaysController : ControllerBase
         if (!TryInput(request, out var input, out var problem)) return BadRequest(new { error = problem });
         var result = await _service.CreateListingAsync(userId.Value, request.TerritoryId, input!, cancellationToken);
         if (!result.IsSuccess) return Failure(result.Error!.Value, result.Message);
-        return CreatedAtAction(nameof(Get), new { listingId = result.Value!.Listing.Id }, ToResponse(result.Value));
+        return CreatedAtAction(nameof(Get), new { listingId = result.Value!.Listing.Id }, await ListingResponseAsync(result.Value!, cancellationToken));
     }
 
     /// <summary>Detalhe com as datas ocupadas.</summary>
@@ -70,7 +76,7 @@ public sealed class StaysController : ControllerBase
         var userId = await UserIdAsync(cancellationToken);
         if (userId is null) return Unauthorized();
         var result = await _service.GetListingAsync(userId.Value, listingId, cancellationToken);
-        return result.IsSuccess ? Ok(ToResponse(result.Value!)) : Failure(result.Error!.Value, result.Message);
+        return result.IsSuccess ? Ok(await ListingResponseAsync(result.Value!, cancellationToken)) : Failure(result.Error!.Value, result.Message);
     }
 
     /// <summary>Edita, pausa ou reativa (só quem hospeda).</summary>
@@ -85,7 +91,7 @@ public sealed class StaysController : ControllerBase
         if (userId is null) return Unauthorized();
         if (!TryInput(request, out var input, out var problem)) return BadRequest(new { error = problem });
         var result = await _service.UpdateListingAsync(userId.Value, listingId, input!, cancellationToken);
-        return result.IsSuccess ? Ok(ToResponse(result.Value!)) : Failure(result.Error!.Value, result.Message);
+        return result.IsSuccess ? Ok(await ListingResponseAsync(result.Value!, cancellationToken)) : Failure(result.Error!.Value, result.Message);
     }
 
     /// <summary>Pausa ou reativa (só quem hospeda). Muda só o status. Body: <c>{ "status": "Active" | "Paused" }</c>.</summary>
@@ -103,7 +109,7 @@ public sealed class StaysController : ControllerBase
         if (userId is null) return Unauthorized();
         if (!TryName<StayListingStatus>(request.Status, out var status)) return BadRequest(new { error = "status must be Active or Paused." });
         var result = await _service.SetListingStatusAsync(userId.Value, listingId, status, cancellationToken);
-        return result.IsSuccess ? Ok(ToResponse(result.Value!)) : Failure(result.Error!.Value, result.Message);
+        return result.IsSuccess ? Ok(await ListingResponseAsync(result.Value!, cancellationToken)) : Failure(result.Error!.Value, result.Message);
     }
 
     /// <summary>Pede uma estadia. Quem hospeda é avisado; 409 se as datas já estão ocupadas ou já há um pedido seu esperando.</summary>
@@ -123,7 +129,7 @@ public sealed class StaysController : ControllerBase
         var result = await _service.RequestAsync(
             userId.Value, listingId, request.CheckIn, request.CheckOut, request.Guests, request.Message, cancellationToken);
         if (!result.IsSuccess) return Failure(result.Error!.Value, result.Message);
-        return CreatedAtAction(nameof(GetRequest), new { requestId = result.Value!.Request.Id }, ToResponse(result.Value));
+        return CreatedAtAction(nameof(GetRequest), new { requestId = result.Value!.Request.Id }, await RequestResponseAsync(result.Value!, cancellationToken));
     }
 
     /// <summary>Pedidos que fiz (<c>role=guest</c>, padrão) ou que recebi (<c>role=host</c>).</summary>
@@ -142,7 +148,8 @@ public sealed class StaysController : ControllerBase
         if (territoryId == Guid.Empty) return BadRequest(new { error = "territoryId is required." });
         var page = await _service.ListRequestsAsync(
             userId.Value, territoryId, string.Equals(role, "host", StringComparison.OrdinalIgnoreCase), pageNumber, pageSize, cancellationToken);
-        return Ok(new ListStayRequestsResponse(page.Items.Select(ToResponse).ToList(), page.HasMore));
+        var media = await _media.ListAsync(MediaOwnerType.StayListing, page.Items.Select(i => i.Request.ListingId).ToList(), cancellationToken);
+        return Ok(new ListStayRequestsResponse(page.Items.Select(i => ToResponse(i, media)).ToList(), page.HasMore));
     }
 
     /// <summary>Um pedido (só as duas partes veem).</summary>
@@ -202,7 +209,7 @@ public sealed class StaysController : ControllerBase
         var userId = await UserIdAsync(cancellationToken);
         if (userId is null) return Unauthorized();
         var result = await action(userId.Value, cancellationToken);
-        return result.IsSuccess ? Ok(ToResponse(result.Value!)) : Failure(result.Error!.Value, result.Message);
+        return result.IsSuccess ? Ok(await RequestResponseAsync(result.Value!, cancellationToken)) : Failure(result.Error!.Value, result.Message);
     }
 
     private static bool TryInput(StayListingRequest request, out StayListingInput? input, out string? problem)
@@ -254,7 +261,13 @@ public sealed class StaysController : ControllerBase
         _ => BadRequest(new { error = message })
     };
 
-    private static StayListingResponse ToResponse(StayListingView v)
+    private async Task<StayListingResponse> ListingResponseAsync(StayListingView view, CancellationToken cancellationToken) =>
+        ToResponse(view, await _media.ListAsync(MediaOwnerType.StayListing, new[] { view.Listing.Id }, cancellationToken));
+
+    private async Task<StayRequestResponse> RequestResponseAsync(StayRequestView view, CancellationToken cancellationToken) =>
+        ToResponse(view, await _media.ListAsync(MediaOwnerType.StayListing, new[] { view.Request.ListingId }, cancellationToken));
+
+    private static StayListingResponse ToResponse(StayListingView v, IReadOnlyDictionary<Guid, IReadOnlyList<EntityMediaItem>> media)
     {
         var l = v.Listing;
         return new StayListingResponse(
@@ -263,10 +276,11 @@ public sealed class StaysController : ControllerBase
             v.Booked.Select(b => new StayBookedRangeResponse(b.CheckIn, b.CheckOut)).ToList(), l.CreatedAtUtc,
             l.CleaningFeeCents, l.InstantBook,
             // Instruções de chegada são privadas: no anúncio, só quem hospeda vê.
-            v.IsHost ? l.CheckInInstructions : null);
+            v.IsHost ? l.CheckInInstructions : null,
+            MediaItemResponse.For(media, l.Id));
     }
 
-    private static StayRequestResponse ToResponse(StayRequestView v)
+    private static StayRequestResponse ToResponse(StayRequestView v, IReadOnlyDictionary<Guid, IReadOnlyList<EntityMediaItem>> media)
     {
         var r = v.Request;
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
@@ -275,6 +289,8 @@ public sealed class StaysController : ControllerBase
             new StayPersonResponse(r.HostUserId, v.HostDisplayName), new StayPersonResponse(r.GuestUserId, v.GuestDisplayName),
             v.IsHost, r.CheckIn, r.CheckOut, r.Nights, r.Guests, r.Message, r.NightlyPriceCents, r.TotalCents,
             r.Status.ToString(), r.CreatedAtUtc, r.CleaningFeeCents, r.CheckedInAtUtc, r.CheckedOutAtUtc,
-            !v.IsHost && r.CanCheckIn(today), r.CanCheckOut(), v.CheckInInstructions);
+            !v.IsHost && r.CanCheckIn(today), r.CanCheckOut(), v.CheckInInstructions,
+            // A capa do anúncio, para o cartão da viagem.
+            MediaItemResponse.For(media, r.ListingId).FirstOrDefault(m => m.Type == nameof(MediaType.Image))?.Url);
     }
 }

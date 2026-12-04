@@ -8,6 +8,8 @@ import '../../../core/providers/territory_provider.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../membership/presentation/providers/membership_provider.dart';
+import '../../media/data/media_item.dart';
+import '../../media/presentation/media_widgets.dart';
 import '../data/group_buy.dart';
 import 'create_group_buy_sheet.dart';
 import 'group_buy_widgets.dart';
@@ -138,7 +140,10 @@ class GroupBuyCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const ArahIconTile(symbol: 'shopping_basket', tone: ArahTone.canopy),
+              if (mediaCoverUrl(groupBuy.media) case final cover?)
+                MediaCover(url: cover, size: 56)
+              else
+                const ArahIconTile(symbol: 'shopping_basket', tone: ArahTone.canopy),
               const SizedBox(width: ArahSpace.md),
               Expanded(
                 child: Column(

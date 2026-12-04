@@ -3546,4 +3546,69 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get demandPublishOffer => 'Publish offer';
+
+  @override
+  String get mediaSectionTitle => 'Photos and videos';
+
+  @override
+  String get mediaSectionHint => 'The first photo is the cover. Up to 10, with 1 video.';
+
+  @override
+  String get mediaAdd => 'Add';
+
+  @override
+  String get mediaPickPhotos => 'Choose photos';
+
+  @override
+  String get mediaPickVideo => 'Choose a video';
+
+  @override
+  String get mediaTakePhoto => 'Take a photo';
+
+  @override
+  String get mediaRemove => 'Remove';
+
+  @override
+  String get mediaMakeCover => 'Use as cover';
+
+  @override
+  String get mediaCoverBadge => 'Cover';
+
+  @override
+  String get mediaVideo => 'Video';
+
+  @override
+  String get mediaTooMany => 'Up to 10 photos and videos.';
+
+  @override
+  String get mediaOneVideo => 'Only 1 video per post.';
+
+  @override
+  String get mediaVideoTooBig => 'The video is over 50 MB. Choose a shorter one.';
+
+  @override
+  String get mediaSaveFailed => 'Saved, but the photos did not upload. Try again by editing.';
+
+  @override
+  String get mediaVideoFailed => 'Could not play the video.';
+
+  @override
+  String get mediaClose => 'Close';
+
+  @override
+  String get mediaOpen => 'View photos and videos';
+
+  @override
+  String mediaPosition(String current, String total) {
+    return '${current} of ${total}';
+  }
+
+  @override
+  String get mediaEdit => 'Photos and videos';
+
+  @override
+  String get mediaSave => 'Save photos';
+
+  @override
+  String get mediaSaved => 'Photos updated.';
 }

@@ -7,6 +7,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../safety/presentation/widgets/safety_sheets.dart';
+import '../../media/presentation/media_widgets.dart';
 import '../data/stay.dart';
 import 'stay_widgets.dart';
 import 'stays_providers.dart';
@@ -73,7 +74,10 @@ class _StayRequestCardState extends ConsumerState<StayRequestCard> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ArahIconTile(symbol: stayKindSymbol(r.listingKind), tone: stayKindTone(r.listingKind)),
+              if (r.listingCoverUrl case final cover?)
+                MediaCover(url: cover, size: 48)
+              else
+                ArahIconTile(symbol: stayKindSymbol(r.listingKind), tone: stayKindTone(r.listingKind)),
               const SizedBox(width: ArahSpace.md),
               Expanded(
                 child: Column(

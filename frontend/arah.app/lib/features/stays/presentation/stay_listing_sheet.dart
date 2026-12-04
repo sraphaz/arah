@@ -6,6 +6,8 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../demands/presentation/demand_labels.dart' show parseCents;
+import '../../media/presentation/media_draft.dart';
+import '../../media/presentation/media_widgets.dart';
 import '../data/stay.dart';
 import 'stay_widgets.dart';
 import 'stays_providers.dart';
@@ -49,6 +51,7 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
   late StayKind _kind = widget.listing?.kind ?? StayKind.wholeHome;
   late int _guests = widget.listing?.maxGuests ?? 2;
   late int _minNights = widget.listing?.minNights ?? 1;
+  late final _media = MediaDraft(widget.listing?.media ?? const []);
   bool _saving = false;
 
   @override
@@ -56,6 +59,7 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
     for (final c in [_title, _description, _rules, _price, _cleaning, _instructions]) {
       c.dispose();
     }
+    _media.dispose();
     super.dispose();
   }
 
@@ -84,8 +88,19 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
             instantBook: _instant,
             checkInInstructions: _instructions.text,
           );
+      // As fotos sobem depois do anúncio salvo; se falharem, o anúncio fica e a pessoa é avisada.
+      var mediaFailed = false;
+      try {
+        await ref.read(staysActionsProvider).saveMedia(saved, _media);
+      } catch (_) {
+        mediaFailed = true;
+      }
       if (!mounted) return;
-      showSuccessSnackBar(context, widget.listing == null ? l10n.stayCreated : l10n.staySaved);
+      if (mediaFailed) {
+        showErrorSnackBar(context, l10n.mediaSaveFailed);
+      } else {
+        showSuccessSnackBar(context, widget.listing == null ? l10n.stayCreated : l10n.staySaved);
+      }
       Navigator.of(context).pop(saved);
     } catch (e) {
       if (!mounted) return;
@@ -138,6 +153,8 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
                 textCapitalization: TextCapitalization.sentences,
                 decoration: InputDecoration(labelText: l10n.stayDescriptionLabel, alignLabelWithHint: true),
               ),
+              MediaPickerField(draft: _media, enabled: !_saving),
+              const SizedBox(height: ArahSpace.md),
               TextField(
                 controller: _price,
                 enabled: !_saving,

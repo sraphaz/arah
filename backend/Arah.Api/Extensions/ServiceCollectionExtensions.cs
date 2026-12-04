@@ -195,6 +195,11 @@ public static class ServiceCollectionExtensions
         services.AddScoped<DemandService>();
         services.AddScoped<GroupBuyService>();
         services.AddScoped<StayService>();
+        // FASE10: fotos e vídeos de pedidos, ofertas, hospedagens e compras coletivas.
+        services.AddScoped<Arah.Application.Services.Media.IMediaOwnerResolver, Arah.Application.Services.Media.DemandMediaOwnerResolver>();
+        services.AddScoped<Arah.Application.Services.Media.IMediaOwnerResolver, Arah.Application.Services.Media.StayListingMediaOwnerResolver>();
+        services.AddScoped<Arah.Application.Services.Media.IMediaOwnerResolver, Arah.Application.Services.Media.GroupBuyMediaOwnerResolver>();
+        services.AddScoped<Arah.Application.Services.Media.EntityMediaService>();
         services.AddScoped<Arah.Application.Services.Notifications.NotificationConfigService>();
         services.AddScoped<SystemPermissionService>();
         services.AddScoped<MembershipCapabilityService>();

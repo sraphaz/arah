@@ -1,3 +1,5 @@
+import '../../media/data/media_item.dart';
+
 /// Pedido do território (GET demands): "procuro uma coisa ou um serviço".
 class Demand {
   const Demand({
@@ -19,10 +21,14 @@ class Demand {
     this.isMine = false,
     this.myOfferStatus,
     this.createdAt,
+    this.media = const [],
   });
 
   final String id;
   final String territoryId;
+
+  /// Fotos e vídeos (a primeira foto é a capa).
+  final List<MediaItem> media;
 
   /// `Item` ou `Service`.
   final String kind;
@@ -80,6 +86,7 @@ class Demand {
       isMine: json['isMine'] == true,
       myOfferStatus: _text(json['myOfferStatus']),
       createdAt: DateTime.tryParse(json['createdAtUtc']?.toString() ?? ''),
+      media: MediaItem.listFrom(json['media']),
     );
   }
 }

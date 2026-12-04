@@ -3,6 +3,7 @@ import 'package:http_parser/http_parser.dart';
 
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/network/bff_client.dart';
+import '../media_item.dart';
 
 /// Upload de mídia via BFF `media/upload`.
 class MediaRepository {
@@ -52,6 +53,25 @@ class MediaRepository {
       throw ApiException('Resposta de upload inválida');
     }
     return id;
+  }
+
+  /// Envia uma foto ou vídeo (o tipo vem do [mimeType]); devolve o id da mídia.
+  Future<String> uploadFile({
+    required String fileName,
+    required String mimeType,
+    String? filePath,
+    List<int>? bytes,
+  }) =>
+      uploadImage(fileName: fileName, mimeType: mimeType, filePath: filePath, bytes: bytes);
+
+  /// Troca as fotos e vídeos de um dono (`demand`, `stay-listing`, `group-buy`), nesta ordem.
+  Future<List<MediaItem>> replaceOwnerMedia(String owner, String ownerId, List<String> mediaIds) async {
+    final response = await _client.put('media', 'owners/$owner/$ownerId', body: {'mediaIds': mediaIds});
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw ApiException('HTTP ${response.statusCode}', statusCode: response.statusCode, body: response.data?.toString());
+    }
+    final data = response.data;
+    return MediaItem.listFrom(data is Map ? data['items'] : null);
   }
 
   MediaType _parseMediaType(String mimeType) {

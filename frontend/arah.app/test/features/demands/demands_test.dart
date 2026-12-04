@@ -6,6 +6,8 @@ import 'package:arah_app/features/demands/presentation/demand_detail_screen.dart
 import 'package:arah_app/features/demands/presentation/demand_labels.dart';
 import 'package:arah_app/features/demands/presentation/demands_providers.dart';
 import 'package:arah_app/features/demands/presentation/demands_screen.dart';
+import 'package:arah_app/features/media/data/media_item.dart';
+import 'package:arah_app/features/media/presentation/media_widgets.dart';
 import 'package:arah_app/features/membership/data/models/membership_info.dart';
 import 'package:arah_app/features/membership/presentation/providers/membership_provider.dart';
 import 'package:arah_app/features/notifications/data/models/notification_item.dart';
@@ -65,6 +67,7 @@ Demand _demand({
   String? myOffer,
   String direction = 'Need',
   String title = 'Conserto de bicicleta',
+  List<MediaItem> media = const [],
 }) =>
     Demand(
       id: id,
@@ -81,6 +84,7 @@ Demand _demand({
       openOfferCount: mine ? 2 : 0,
       myOfferStatus: myOffer,
       createdAt: DateTime.now().toUtc(),
+      media: media,
     );
 
 Widget _app(_FakeDemands repo, Widget home, {String role = 'RESIDENT'}) => ProviderScope(
@@ -262,6 +266,25 @@ void main() {
     await tester.tap(find.text('Enviar interesse'));
     await tester.pumpAndSettle();
     expect(repo.calls, contains('offer:Aulas para minha filha:null:'));
+  });
+
+  testWidgets('pedido com foto mostra a capa na lista e a galeria no detalhe; quem pediu edita as fotos', (tester) async {
+    const photo = MediaItem(
+      id: 'm1',
+      url: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+    );
+    final repo = _FakeDemands(
+      open: [_demand(media: const [photo])],
+      detail: DemandDetail(demand: _demand(mine: true, media: const [photo])),
+    );
+    await tester.pumpWidget(_app(repo, const DemandsScreen()));
+    await tester.pumpAndSettle();
+    expect(find.byType(MediaCover), findsOneWidget);
+
+    await tester.pumpWidget(_app(repo, const DemandDetailScreen(demandId: 'd1')));
+    await tester.pumpAndSettle();
+    expect(find.byType(MediaGallery), findsOneWidget);
+    expect(find.text('Fotos e vídeos'), findsOneWidget);
   });
 
   testWidgets('ao escolher Ofereço, o formulário vira "Nova oferta" e publica oferta', (tester) async {

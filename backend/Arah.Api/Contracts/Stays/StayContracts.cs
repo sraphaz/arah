@@ -1,3 +1,5 @@
+using Arah.Api.Contracts.Media;
+
 namespace Arah.Api.Contracts.Stays;
 
 /// <summary>
@@ -46,7 +48,8 @@ public sealed record StayListingResponse(
     DateTime CreatedAtUtc,
     long CleaningFeeCents,
     bool InstantBook,
-    string? CheckInInstructions);
+    string? CheckInInstructions,
+    IReadOnlyList<MediaItemResponse>? Media = null);
 
 public sealed record ListStayListingsResponse(IReadOnlyList<StayListingResponse> Items, bool HasMore);
 
@@ -74,6 +77,7 @@ public sealed record StayRequestResponse(
     DateTime? CheckedOutAtUtc,
     bool CanCheckIn,
     bool CanCheckOut,
-    string? CheckInInstructions);
+    string? CheckInInstructions,
+    string? ListingCoverUrl = null);
 
 public sealed record ListStayRequestsResponse(IReadOnlyList<StayRequestResponse> Items, bool HasMore);

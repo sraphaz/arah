@@ -6699,6 +6699,132 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Publicar oferta'**
   String get demandPublishOffer;
+
+  /// No description provided for @mediaSectionTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fotos e vídeos'**
+  String get mediaSectionTitle;
+
+  /// No description provided for @mediaSectionHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'A primeira foto vira a capa. Até 10, com 1 vídeo.'**
+  String get mediaSectionHint;
+
+  /// No description provided for @mediaAdd.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar'**
+  String get mediaAdd;
+
+  /// No description provided for @mediaPickPhotos.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher fotos'**
+  String get mediaPickPhotos;
+
+  /// No description provided for @mediaPickVideo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher vídeo'**
+  String get mediaPickVideo;
+
+  /// No description provided for @mediaTakePhoto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar foto'**
+  String get mediaTakePhoto;
+
+  /// No description provided for @mediaRemove.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover'**
+  String get mediaRemove;
+
+  /// No description provided for @mediaMakeCover.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usar como capa'**
+  String get mediaMakeCover;
+
+  /// No description provided for @mediaCoverBadge.
+  ///
+  /// In pt, this message translates to:
+  /// **'Capa'**
+  String get mediaCoverBadge;
+
+  /// No description provided for @mediaVideo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vídeo'**
+  String get mediaVideo;
+
+  /// No description provided for @mediaTooMany.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cabem até 10 fotos e vídeos.'**
+  String get mediaTooMany;
+
+  /// No description provided for @mediaOneVideo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cabe 1 vídeo por anúncio.'**
+  String get mediaOneVideo;
+
+  /// No description provided for @mediaVideoTooBig.
+  ///
+  /// In pt, this message translates to:
+  /// **'O vídeo passa de 50 MB. Escolha um mais curto.'**
+  String get mediaVideoTooBig;
+
+  /// No description provided for @mediaSaveFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvo, mas as fotos não subiram. Tente de novo editando.'**
+  String get mediaSaveFailed;
+
+  /// No description provided for @mediaVideoFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para tocar o vídeo.'**
+  String get mediaVideoFailed;
+
+  /// No description provided for @mediaClose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechar'**
+  String get mediaClose;
+
+  /// No description provided for @mediaOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver fotos e vídeos'**
+  String get mediaOpen;
+
+  /// No description provided for @mediaPosition.
+  ///
+  /// In pt, this message translates to:
+  /// **'{current} de {total}'**
+  String mediaPosition(String current, String total);
+
+  /// No description provided for @mediaEdit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fotos e vídeos'**
+  String get mediaEdit;
+
+  /// No description provided for @mediaSave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar fotos'**
+  String get mediaSave;
+
+  /// No description provided for @mediaSaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fotos atualizadas.'**
+  String get mediaSaved;
 }
 
 class _AppLocalizationsDelegate

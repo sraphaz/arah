@@ -36,7 +36,7 @@ acceptance:
 
 harness:
   commands:
-    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~AccountDeletionCommunityTests|FullyQualifiedName~RateLimitPartitionTests"
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~AccountDeletionCommunityTests|FullyQualifiedName~RateLimitPartitionTests\""
   agents:
     - backend
 

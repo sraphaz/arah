@@ -63,8 +63,16 @@ Todas as operações de chat devem checar flags antes de qualquer acesso ao banc
 #### DM (Direct)
 
 - **Habilitação**: depende de flag territorial `CHATDMENABLED` (`FeatureFlag.ChatDmEnabled`).
-- **Iniciar**: usuário verificado e permitido pelas preferências do destinatário (`contactVisibility`/chat settings) e por `UserBlock`.
-- **Ler/Escrever**: apenas participantes (ou `SYSTEM_ADMIN`).
+- **Escopo**: a DM pertence a um território (`TerritoryId` obrigatório). A flag e a membership dos dois são conferidas nesse território.
+- **Iniciar** (`POST /api/v1/chat/direct` com `{ territoryId, userId }`):
+  - os dois precisam ser membros do território, e nenhum pode ter bloqueado o outro (`UserBlock`);
+  - a conversa entre os dois no território é única: abrir de novo devolve a mesma;
+  - uma conversa **nova** respeita o `contactVisibility` do destinatário: `Private` não recebe; `ResidentsOnly` (padrão) só de morador validado; `Public` de qualquer membro.
+- **Caixa de entrada** (`GET /api/v1/chat/direct?territoryId=`):
+  - devolve com quem é a conversa, a última mensagem (prévia, hora, se é minha) e se há não lidas;
+  - vem da mais recente para a mais antiga;
+  - com a flag desligada, a lista vem vazia.
+- **Ler/Escrever**: apenas participantes (ou `SYSTEM_ADMIN`). Enviar é recusado se houver bloqueio entre os dois.
 
 ### Privacidade e bloqueios
 

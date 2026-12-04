@@ -71,4 +71,30 @@ class ChatRepository {
     }
     return ChatMessage.fromJson(response.data as Map<String, dynamic>);
   }
+
+  /// GET chat/direct?territoryId= — caixa de entrada de DMs (mais recente primeiro).
+  Future<List<DirectConversation>> listDirect(String territoryId) async {
+    final response = await _client.get('chat', 'direct',
+        queryParameters: {'territoryId': territoryId});
+    final data = response.data;
+    final items = data is Map ? data['items'] : null;
+    if (items is! List) return const [];
+    return items.map(DirectConversation.fromJson).whereType<DirectConversation>().toList();
+  }
+
+  /// POST chat/direct — abre (ou devolve) a conversa direta com [userId];
+  /// devolve o id da conversa.
+  Future<String> openDirect({
+    required String territoryId,
+    required String userId,
+  }) async {
+    final response = await _client.post('chat', 'direct',
+        body: {'territoryId': territoryId, 'userId': userId});
+    final data = response.data;
+    final id = data is Map ? data['id']?.toString() : null;
+    if (id == null || id.isEmpty) {
+      throw ApiException('Resposta inválida', statusCode: response.statusCode);
+    }
+    return id;
+  }
 }

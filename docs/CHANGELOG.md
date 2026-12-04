@@ -9,6 +9,29 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Mensagens diretas (DM) (2026-12-03)
+
+- API:
+  - `POST /api/v1/chat/direct` abre a conversa direta com alguém do território, ou devolve a que já existe;
+  - `GET /api/v1/chat/direct?territoryId=` é a caixa de entrada: com quem, a última mensagem e se há não lidas.
+- Regras da DM:
+  - exige a flag `ChatDmEnabled`;
+  - os dois precisam ser membros do território e sem bloqueio entre eles;
+  - uma conversa nova respeita o `contactVisibility` de quem recebe (padrão: só de morador);
+  - enviar mensagem é recusado se houver bloqueio.
+- Domínio: a DM passou a ser do território. Antes o domínio exigia DM sem território, mas o acesso exigia território, e por isso nenhuma DM podia existir.
+- BFF:
+  - caixa de entrada e mensagens das conversas saíram do cache, para a mensagem nova aparecer na hora;
+  - rotas documentadas na jornada `chat`.
+- App, como o `ChatListScreen` do UI kit:
+  - nova aba **Conversas**, que abre primeiro, com avatar, nome, hora, última mensagem ("Você: …" quando é minha) e o ponto de não lida;
+  - "Mandar mensagem para {nome}" no ⋯ de posts e comentários;
+  - o ponto de Mensagens da top bar conta as DMs.
+- Testes:
+  - serviço: abrir uma vez e reaproveitar, caixa de entrada com não lidas, flag desligada, para si mesmo, bloqueio, quem recebe;
+  - caixa de entrada no app;
+  - cache do BFF.
+
 ### Adicionado — Minha loja: vendas e perguntas recebidas (2026-12-03)
 
 - App, aba "Minha loja":

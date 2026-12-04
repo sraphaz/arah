@@ -49,3 +49,39 @@ class ChatMessage {
   final String senderUserId;
   final DateTime createdAtUtc;
 }
+
+/// Conversa direta (DM) na caixa de entrada (GET chat/direct).
+class DirectConversation {
+  const DirectConversation({
+    required this.conversationId,
+    required this.otherUserId,
+    required this.otherDisplayName,
+    this.lastPreview,
+    this.lastMessageAt,
+    this.lastMessageIsMine = false,
+    this.hasUnread = false,
+  });
+
+  final String conversationId;
+  final String otherUserId;
+  final String otherDisplayName;
+  final String? lastPreview;
+  final DateTime? lastMessageAt;
+  final bool lastMessageIsMine;
+  final bool hasUnread;
+
+  static DirectConversation? fromJson(Object? json) {
+    if (json is! Map<String, dynamic>) return null;
+    final id = json['conversationId']?.toString() ?? '';
+    if (id.isEmpty) return null;
+    return DirectConversation(
+      conversationId: id,
+      otherUserId: json['otherUserId']?.toString() ?? '',
+      otherDisplayName: json['otherDisplayName']?.toString() ?? '',
+      lastPreview: json['lastPreview']?.toString(),
+      lastMessageAt: DateTime.tryParse(json['lastMessageAtUtc']?.toString() ?? ''),
+      lastMessageIsMine: json['lastMessageIsMine'] == true,
+      hasUnread: json['hasUnread'] == true,
+    );
+  }
+}

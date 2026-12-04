@@ -23,8 +23,7 @@ class ArahTopBar extends ConsumerWidget {
     final hasUnreadNotifications =
         notifications.items.any((item) => !item.isRead);
     final chats = ref.watch(chatListProvider);
-    final hasUnreadChat = [...chats.channels, ...chats.groups]
-        .any((c) => c.unreadCount > 0);
+    final hasUnreadChat = chats.hasUnread;
     final territoryName = territory != null && territory.name.isNotEmpty
         ? territory.name
         : l10n.chooseTerritory;

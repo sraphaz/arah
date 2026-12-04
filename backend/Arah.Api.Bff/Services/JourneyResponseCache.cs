@@ -104,7 +104,9 @@ public sealed class JourneyResponseCache : IJourneyResponseCache
         "/ratings/average",
         // Saldo e vendas da minha loja mudam a cada pagamento.
         "/seller-balance/me",
-        "/seller-balance/me/transactions"
+        "/seller-balance/me/transactions",
+        // Conversa: mensagem nova precisa aparecer na hora para os dois lados.
+        "/messages"
     };
 
     /// <summary>Perguntas enviadas e recebidas no mercado (mudam a cada pergunta).</summary>
@@ -129,7 +131,9 @@ public sealed class JourneyResponseCache : IJourneyResponseCache
         // Conexões: aceitar, remover e a privacidade mudam a lista na hora.
         "connections",
         "connections/pending",
-        "connections/privacy"
+        "connections/privacy",
+        // Caixa de entrada de DMs.
+        "chat/direct"
     };
 
     public int GetTtlSeconds(string pathAndQuery)

@@ -879,5 +879,17 @@
   "receivedInquiriesTitle": "Perguntas recebidas",
   "receivedInquiriesEmpty": "Nenhuma pergunta ainda.",
   "receivedInquiriesError": "Não foi possível carregar as perguntas.",
-  "inquiryNoMessage": "Quer saber mais sobre este produto."
+  "inquiryNoMessage": "Quer saber mais sobre este produto.",
+  "directTab": "Conversas",
+  "noDirectMessages": "Nenhuma conversa ainda.",
+  "noDirectMessagesHint": "Toque no ⋯ de um post ou comentário para mandar mensagem a alguém do território.",
+  "directNewConversation": "Conversa nova",
+  "directYouPrefix": "Você: {text}",
+  "@directYouPrefix": {"placeholders": {"text": {"type": "String"}}},
+  "directUnreadLabel": "{name}, mensagem não lida",
+  "@directUnreadLabel": {"placeholders": {"name": {"type": "String"}}},
+  "sendMessageTo": "Mandar mensagem para {name}",
+  "@sendMessageTo": {"placeholders": {"name": {"type": "String"}}},
+  "directDisabled": "Mensagens diretas estão desligadas neste território.",
+  "directOpenError": "Não foi possível abrir a conversa."
 }

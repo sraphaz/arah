@@ -879,5 +879,17 @@
   "receivedInquiriesTitle": "Questions received",
   "receivedInquiriesEmpty": "No questions yet.",
   "receivedInquiriesError": "Could not load the questions.",
-  "inquiryNoMessage": "Wants to know more about this product."
+  "inquiryNoMessage": "Wants to know more about this product.",
+  "directTab": "Messages",
+  "noDirectMessages": "No conversations yet.",
+  "noDirectMessagesHint": "Tap ⋯ on a post or comment to message someone in the territory.",
+  "directNewConversation": "New conversation",
+  "directYouPrefix": "You: {text}",
+  "@directYouPrefix": {"placeholders": {"text": {"type": "String"}}},
+  "directUnreadLabel": "{name}, unread message",
+  "@directUnreadLabel": {"placeholders": {"name": {"type": "String"}}},
+  "sendMessageTo": "Message {name}",
+  "@sendMessageTo": {"placeholders": {"name": {"type": "String"}}},
+  "directDisabled": "Direct messages are turned off in this territory.",
+  "directOpenError": "Could not open the conversation."
 }

@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/design_system.dart';
+import '../../../../core/network/api_exception.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_state_provider.dart';
+import '../../../chat/presentation/providers/chat_provider.dart';
 import '../../data/safety_repository.dart';
 import '../providers/safety_providers.dart';
 
@@ -53,6 +56,11 @@ Future<void> showContentActionsSheet(
               Navigator.pop(ctx);
               onDelete();
             }, danger: true),
+          if (isOther)
+            row('forum', l10n.sendMessageTo(name), () {
+              Navigator.pop(ctx);
+              openDirectMessage(context, ref, userId: author, displayName: name);
+            }),
           if (postId != null && postId.isNotEmpty && isOther)
             row('flag', l10n.reportPost, () {
               Navigator.pop(ctx);
@@ -83,6 +91,29 @@ Future<void> showContentActionsSheet(
       ),
     ),
   );
+}
+
+/// Abre a conversa direta com a pessoa (criando se for a primeira vez).
+Future<void> openDirectMessage(
+  BuildContext context,
+  WidgetRef ref, {
+  required String userId,
+  required String displayName,
+}) async {
+  final l10n = AppLocalizations.of(context)!;
+  try {
+    final conversationId =
+        await ref.read(chatListProvider.notifier).openDirect(userId);
+    if (!context.mounted) return;
+    context.push('/chat/$conversationId?title=${Uri.encodeComponent(displayName)}');
+  } catch (e) {
+    if (!context.mounted) return;
+    final server = e is ApiException ? e.serverError ?? '' : '';
+    showErrorSnackBar(
+      context,
+      server.contains('disabled') ? l10n.directDisabled : l10n.directOpenError,
+    );
+  }
 }
 
 /// Há alguma ação a oferecer para este conteúdo?

@@ -113,7 +113,7 @@ class _BalanceCard extends ConsumerWidget {
     return ArahCard(
       tone: ArahCardTone.highlight,
       glow: true,
-      padding: const EdgeInsets.all(ArahSpace.xl),
+      padding: const EdgeInsets.all(ArahSpace.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -139,38 +139,30 @@ class _BalanceCard extends ConsumerWidget {
           ),
           Text('≈ ${formatArataInReais(context, summary.balance)}', style: context.type.caption),
           const SizedBox(height: ArahSpace.lg),
-          Row(
+          // Botões no tamanho do texto (como no handoff): em telas estreitas descem de linha em vez de cortar.
+          Wrap(
+            spacing: ArahSpace.sm,
+            runSpacing: ArahSpace.sm,
             children: [
-              Expanded(
-                child: ArahButton(
-                  label: l10n.walletSend,
-                  symbol: 'north_east',
-                  size: ArahButtonSize.sm,
-                  expand: true,
-                  onPressed: () => context.push('/wallet/send'),
-                ),
+              ArahButton(
+                label: l10n.walletSend,
+                symbol: 'north_east',
+                size: ArahButtonSize.sm,
+                onPressed: () => context.push('/wallet/send'),
               ),
-              const SizedBox(width: ArahSpace.sm),
-              Expanded(
-                child: ArahButton(
-                  label: l10n.walletReceive,
-                  symbol: 'south_west',
-                  size: ArahButtonSize.sm,
-                  kind: ArahButtonKind.secondary,
-                  expand: true,
-                  onPressed: () => context.push('/wallet/receive'),
-                ),
+              ArahButton(
+                label: l10n.walletReceive,
+                symbol: 'south_west',
+                size: ArahButtonSize.sm,
+                kind: ArahButtonKind.secondary,
+                onPressed: () => context.push('/wallet/receive'),
               ),
-              const SizedBox(width: ArahSpace.sm),
-              Expanded(
-                child: ArahButton(
-                  label: l10n.walletTopUp,
-                  symbol: 'add',
-                  size: ArahButtonSize.sm,
-                  kind: ArahButtonKind.secondary,
-                  expand: true,
-                  onPressed: () => _showTopUpSoon(context),
-                ),
+              ArahButton(
+                label: l10n.walletTopUp,
+                symbol: 'add',
+                size: ArahButtonSize.sm,
+                kind: ArahButtonKind.secondary,
+                onPressed: () => _showTopUpSoon(context),
               ),
             ],
           ),

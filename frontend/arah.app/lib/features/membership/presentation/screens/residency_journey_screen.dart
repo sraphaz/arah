@@ -9,11 +9,12 @@ import '../../../../core/config/constants.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/current_territory_name_provider.dart';
 import '../../../../core/theme/app_design_tokens.dart';
+import '../../../../core/utils/image_mime.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/arah_card.dart';
 import '../../../../core/widgets/arah_journey_shell.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../feed/presentation/providers/feed_provider.dart';
+import '../../data/models/residency_request.dart';
 import '../providers/membership_provider.dart';
 
 /// Jornada "Confirmar residência" (APP-DS-11): presença → mensagem/comprovante → revisão → sucesso.
@@ -34,6 +35,7 @@ class _ResidencyJourneyScreenState extends ConsumerState<ResidencyJourneyScreen>
   final ImagePicker _imagePicker = ImagePicker();
   String? _proofImagePath;
   String? _proofFileName;
+  XFile? _proofFile;
   /// Media id já enviado — evita re-upload em retry após falha de `becomeResident`.
   String? _uploadedProofMediaId;
 
@@ -60,6 +62,7 @@ class _ResidencyJourneyScreenState extends ConsumerState<ResidencyJourneyScreen>
     setState(() {
       _proofImagePath = picked.path;
       _proofFileName = picked.name;
+      _proofFile = picked;
       _uploadedProofMediaId = null;
     });
   }
@@ -68,13 +71,14 @@ class _ResidencyJourneyScreenState extends ConsumerState<ResidencyJourneyScreen>
     setState(() {
       _proofImagePath = null;
       _proofFileName = null;
+      _proofFile = null;
       _uploadedProofMediaId = null;
     });
   }
 
   Future<String?> _buildMessageWithProof() async {
     final base = _messageController.text.trim();
-    if (_proofImagePath == null) {
+    if (_proofImagePath == null || _proofFile == null) {
       return base.isEmpty ? null : base;
     }
 
@@ -82,13 +86,18 @@ class _ResidencyJourneyScreenState extends ConsumerState<ResidencyJourneyScreen>
         ? 'comprovante.jpg'
         : _proofFileName!;
 
-    final mediaId = _uploadedProofMediaId ??
-        await ref.read(mediaRepositoryProvider).uploadImage(
-              filePath: _proofImagePath!,
-              fileName: fileName,
-            );
-    _uploadedProofMediaId = mediaId;
-    final suffix = '[comprovante: media:$mediaId]';
+    // Comprovante privado: só a curadoria baixa (antes ia como mídia pública).
+    var evidenceId = _uploadedProofMediaId;
+    if (evidenceId == null) {
+      final bytes = await _proofFile!.readAsBytes();
+      evidenceId = await ref.read(membershipProvider.notifier).uploadResidencyRequestProof(
+            bytes: bytes,
+            fileName: fileName,
+            mimeType: imageMimeType(bytes, _proofFile!.mimeType, fileName),
+          );
+    }
+    _uploadedProofMediaId = evidenceId;
+    final suffix = residencyProofMarker(evidenceId);
     return base.isEmpty ? suffix : '$base\n$suffix';
   }
 

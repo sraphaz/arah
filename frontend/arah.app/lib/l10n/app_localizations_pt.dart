@@ -2707,4 +2707,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String metricsSales(String count, String amount) {
     return '${count} vendas · ${amount}';
   }
+
+  @override
+  String get residencyRequestViewProof => 'Ver comprovante';
+
+  @override
+  String get residencyRequestProofForbidden => 'Só a curadoria do território vê o comprovante.';
+
+  @override
+  String get residencyRequestProofError => 'Não foi possível abrir o comprovante.';
+
+  @override
+  String get residencyRequestProofUnreadable => 'Esse arquivo não pode ser mostrado aqui.';
 }

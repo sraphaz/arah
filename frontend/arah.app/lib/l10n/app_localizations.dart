@@ -5109,6 +5109,30 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{count} vendas · {amount}'**
   String metricsSales(String count, String amount);
+
+  /// No description provided for @residencyRequestViewProof.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver comprovante'**
+  String get residencyRequestViewProof;
+
+  /// No description provided for @residencyRequestProofForbidden.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só a curadoria do território vê o comprovante.'**
+  String get residencyRequestProofForbidden;
+
+  /// No description provided for @residencyRequestProofError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível abrir o comprovante.'**
+  String get residencyRequestProofError;
+
+  /// No description provided for @residencyRequestProofUnreadable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esse arquivo não pode ser mostrado aqui.'**
+  String get residencyRequestProofUnreadable;
 }
 
 class _AppLocalizationsDelegate

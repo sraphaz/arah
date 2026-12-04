@@ -26,6 +26,16 @@ class ResidencyRequestsRepository {
   /// POST join-requests/{id}/reject.
   Future<void> reject(String id) => _decide(id, 'reject', 'REJECTED');
 
+  /// Baixa o comprovante privado do pedido (só curadoria ou moderação).
+  Future<List<int>> downloadProof({
+    required String territoryId,
+    required String evidenceId,
+  }) =>
+      _client.getBytes(
+        'moderation',
+        '${Uri.encodeComponent(territoryId)}/evidences/${Uri.encodeComponent(evidenceId)}/download',
+      );
+
   /// A API responde 200 também quando o pedido já tinha sido respondido por
   /// outra pessoa (devolve o status de antes): confere o status devolvido.
   Future<void> _decide(String id, String action, String expected) async {

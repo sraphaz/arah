@@ -974,5 +974,9 @@
   "metricsEvents": "Eventos",
   "metricsMarket": "Mercado",
   "metricsSales": "{count} vendas · {amount}",
-  "@metricsSales": {"placeholders": {"count": {"type": "String"}, "amount": {"type": "String"}}}
+  "@metricsSales": {"placeholders": {"count": {"type": "String"}, "amount": {"type": "String"}}},
+  "residencyRequestViewProof": "Ver comprovante",
+  "residencyRequestProofForbidden": "Só a curadoria do território vê o comprovante.",
+  "residencyRequestProofError": "Não foi possível abrir o comprovante.",
+  "residencyRequestProofUnreadable": "Esse arquivo não pode ser mostrado aqui."
 }

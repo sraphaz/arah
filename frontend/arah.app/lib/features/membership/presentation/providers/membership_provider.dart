@@ -59,6 +59,24 @@ class MembershipNotifier extends StateNotifier<MembershipState> {
     );
   }
 
+  /// Envia o comprovante do pedido para morar (privado) e devolve o id.
+  Future<String> uploadResidencyRequestProof({
+    required List<int> bytes,
+    required String fileName,
+    required String mimeType,
+  }) async {
+    final territoryId = _ref.read(selectedTerritoryIdValueProvider);
+    if (territoryId == null || territoryId.isEmpty) {
+      throw StateError('Território não selecionado');
+    }
+    return _repo.uploadResidencyRequestDocument(
+      territoryId: territoryId,
+      bytes: bytes,
+      fileName: fileName,
+      mimeType: mimeType,
+    );
+  }
+
   Future<void> verifyByGeo(double lat, double lng) async {
     final territoryId = _ref.read(selectedTerritoryIdValueProvider);
     if (territoryId == null || territoryId.isEmpty) return;

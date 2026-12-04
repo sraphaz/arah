@@ -974,5 +974,9 @@
   "metricsEvents": "Events",
   "metricsMarket": "Market",
   "metricsSales": "{count} sales · {amount}",
-  "@metricsSales": {"placeholders": {"count": {"type": "String"}, "amount": {"type": "String"}}}
+  "@metricsSales": {"placeholders": {"count": {"type": "String"}, "amount": {"type": "String"}}},
+  "residencyRequestViewProof": "View proof",
+  "residencyRequestProofForbidden": "Only the territory curators can see the proof.",
+  "residencyRequestProofError": "Could not open the proof.",
+  "residencyRequestProofUnreadable": "This file cannot be shown here."
 }

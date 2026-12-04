@@ -144,6 +144,7 @@
 ### Verificações e Evidências
 - `POST /api/v1/verification/identity/document/upload` - Upload de documento de identidade
 - `POST /api/v1/memberships/{territoryId}/verify-residency/document/upload` - Upload de documento de residência
+- `POST /api/v1/memberships/{territoryId}/residency-request/document` - Comprovante privado do pedido para morar (visitante; devolve evidenceId)
 - `POST /api/v1/admin/verifications/identity/{workItemId}/decide` - Decidir verificação de identidade (SystemAdmin)
 - `POST /api/v1/territories/{territoryId}/verification/residency/{workItemId}/decide` - Decidir verificação de residência (Curator)
 - `GET /api/v1/admin/evidences/{evidenceId}/download` - Download de evidência (SystemAdmin)

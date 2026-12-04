@@ -122,6 +122,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<PasswordResetService>();
         services.AddScoped<MembershipService>();
         services.AddScoped<TerritoryFoundingService>();
+        services.AddScoped<CuratorElectionService>();
         services.AddScoped<ResidencyRequestService>();
         services.AddScoped<JoinRequestService>();
         services.AddScoped<EventsService>();

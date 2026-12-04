@@ -4416,4 +4416,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get foundingBannerElectionMember => 'The founding is over. Residents will elect who looks after curation.';
+
+  @override
+  String get votingTypeCuratorElection => 'Curators election';
+
+  @override
+  String get curatorElectionHint => 'When it closes, the most voted people become curators of the territory. In a founding territory, the election ends the founder\'s provisional curation if they are not elected.';
 }

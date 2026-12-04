@@ -1569,5 +1569,7 @@
   "foundingBannerElectionTitle": "Hora de eleger a curadoria de {territory}",
   "@foundingBannerElectionTitle": {"placeholders": {"territory": {"type": "String"}}},
   "foundingBannerElectionFounder": "A fundação terminou. Abra a eleição de curadoria em Governança.",
-  "foundingBannerElectionMember": "A fundação terminou. Os moradores vão eleger quem cuida da curadoria."
+  "foundingBannerElectionMember": "A fundação terminou. Os moradores vão eleger quem cuida da curadoria.",
+  "votingTypeCuratorElection": "Eleição de curadoria",
+  "curatorElectionHint": "Ao fechar, as pessoas mais votadas viram curadoras do território. Num território em fundação, a eleição encerra a curadoria provisória de quem fundou, se ela não for eleita."
 }

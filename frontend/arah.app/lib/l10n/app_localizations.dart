@@ -8282,6 +8282,18 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'A fundação terminou. Os moradores vão eleger quem cuida da curadoria.'**
   String get foundingBannerElectionMember;
+
+  /// No description provided for @votingTypeCuratorElection.
+  ///
+  /// In pt, this message translates to:
+  /// **'Eleição de curadoria'**
+  String get votingTypeCuratorElection;
+
+  /// No description provided for @curatorElectionHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao fechar, as pessoas mais votadas viram curadoras do território. Num território em fundação, a eleição encerra a curadoria provisória de quem fundou, se ela não for eleita.'**
+  String get curatorElectionHint;
 }
 
 class _AppLocalizationsDelegate

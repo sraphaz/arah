@@ -3160,7 +3160,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get staysTabExplore => 'Explore';
 
   @override
-  String get staysTabTrips => 'My stays';
+  String get staysTabTrips => 'Trips';
 
   @override
   String get staysTabHosting => 'Hosting';

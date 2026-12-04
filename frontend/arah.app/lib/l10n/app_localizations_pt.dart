@@ -3168,7 +3168,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get staysTabExplore => 'Explorar';
 
   @override
-  String get staysTabTrips => 'Minhas reservas';
+  String get staysTabTrips => 'Reservas';
 
   @override
   String get staysTabHosting => 'Hospedar';

@@ -223,12 +223,14 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       ),
       _fadeRoute(
         path: '/stays',
-        builder: (_, state) => StaysScreen(
-          initialTab: StaysTab.values.firstWhere(
+        builder: (_, state) {
+          final tab = StaysTab.values.firstWhere(
             (t) => t.name == state.uri.queryParameters['tab'],
             orElse: () => StaysTab.explore,
-          ),
-        ),
+          );
+          // A chave muda com a aba: um link para outra aba troca a tela mesmo já estando em /stays.
+          return StaysScreen(key: ValueKey('stays-${tab.name}'), initialTab: tab);
+        },
       ),
       _fadeRoute(
         path: '/stays/:listingId',

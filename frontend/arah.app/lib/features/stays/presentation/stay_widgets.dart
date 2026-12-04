@@ -36,9 +36,9 @@ String stayKindSymbol(StayKind kind) => switch (kind) {
     };
 
 ArahTone stayKindTone(StayKind kind) => switch (kind) {
-      StayKind.wholeHome => ArahTone.event,
+      StayKind.wholeHome => ArahTone.alert,
       StayKind.privateRoom => ArahTone.canopy,
-      StayKind.sharedRoom => ArahTone.alert,
+      StayKind.sharedRoom => ArahTone.event,
       StayKind.camping => ArahTone.water,
     };
 
@@ -69,7 +69,7 @@ class StayBanner extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [tone.color.withValues(alpha: 0.28), tone.color.withValues(alpha: 0.07)],
+          colors: [tone.color.withValues(alpha: 0.42), tone.color.withValues(alpha: 0.10)],
         ),
       ),
       child: Stack(

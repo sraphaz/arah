@@ -14,6 +14,7 @@ public sealed partial class ArahDbContext
             entity.HasKey(d => d.Id);
             entity.Property(d => d.Kind).HasConversion<int>();
             entity.Property(d => d.Direction).HasConversion<int>();
+            entity.Property(d => d.Wants).HasMaxLength(200);
             entity.Property(d => d.Visibility).HasConversion<int>();
             entity.Property(d => d.Status).HasConversion<int>();
             entity.Property(d => d.Title).HasMaxLength(120).IsRequired();

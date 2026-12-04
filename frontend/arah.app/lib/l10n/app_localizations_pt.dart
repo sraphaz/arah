@@ -3715,4 +3715,81 @@ class AppLocalizationsPt extends AppLocalizations {
   String receivingDocumentCurrent(String masked) {
     return 'Cadastrado: ${masked}. Digite de novo para salvar.';
   }
+
+  @override
+  String get tradesLead => 'Troque o que você tem pelo que precisa, sem dinheiro. Diga o que dá e o que quer em troca; os vizinhos propõem.';
+
+  @override
+  String get tradesTabOpen => 'Abertas';
+
+  @override
+  String get tradesTabMine => 'Minhas trocas';
+
+  @override
+  String get tradeNew => 'Propor uma troca';
+
+  @override
+  String get tradeNewTitle => 'Nova troca';
+
+  @override
+  String get tradeTitleLabel => 'O que você dá?';
+
+  @override
+  String get tradeWantsLabel => 'O que você quer em troca?';
+
+  @override
+  String get tradeWantsHint => 'Ex.: mudas de ervas, ajuda na horta';
+
+  @override
+  String get tradeWantsRequired => 'Diga o que você quer em troca.';
+
+  @override
+  String get tradePublish => 'Publicar troca';
+
+  @override
+  String get tradeCreated => 'Troca publicada.';
+
+  @override
+  String get tradeProposalsTitle => 'Propostas';
+
+  @override
+  String get tradeYourProposal => 'Sua proposta';
+
+  @override
+  String get tradePropose => 'Propor troca';
+
+  @override
+  String get tradeProposeHint => 'Diga o que você dá em troca. Quem publicou escolhe a proposta.';
+
+  @override
+  String get tradeProposalMessageLabel => 'O que você oferece em troca';
+
+  @override
+  String get tradeProposalSend => 'Enviar proposta';
+
+  @override
+  String get tradeProposalSent => 'Proposta enviada.';
+
+  @override
+  String get tradesEmptyOpen => 'Nenhuma troca aberta ainda.';
+
+  @override
+  String get tradesEmptyOpenHint => 'Comece propondo uma: o que você tem sobrando pode ser o que um vizinho procura.';
+
+  @override
+  String get tradesEmptyMine => 'Você ainda não propôs trocas.';
+
+  @override
+  String get tradeOnlyResidents => 'Só moradores publicam trocas. Visitantes podem propor.';
+
+  @override
+  String get tradeProposeShort => 'Propor';
+
+  @override
+  String get tradeBadge => 'Troca';
+
+  @override
+  String tradeWants(String wants) {
+    return 'quer: ${wants}';
+  }
 }

@@ -6,6 +6,7 @@ import 'package:arah_app/features/demands/presentation/demand_detail_screen.dart
 import 'package:arah_app/features/demands/presentation/demand_labels.dart';
 import 'package:arah_app/features/demands/presentation/demands_providers.dart';
 import 'package:arah_app/features/demands/presentation/demands_screen.dart';
+import 'package:arah_app/features/demands/presentation/trades_screen.dart';
 import 'package:arah_app/features/media/data/media_item.dart';
 import 'package:arah_app/features/media/presentation/media_widgets.dart';
 import 'package:arah_app/features/membership/data/models/membership_info.dart';
@@ -68,6 +69,7 @@ Demand _demand({
   String direction = 'Need',
   String title = 'Conserto de bicicleta',
   List<MediaItem> media = const [],
+  String? wants,
 }) =>
     Demand(
       id: id,
@@ -85,6 +87,7 @@ Demand _demand({
       myOfferStatus: myOffer,
       createdAt: DateTime.now().toUtc(),
       media: media,
+      wants: wants,
     );
 
 Widget _app(_FakeDemands repo, Widget home, {String role = 'RESIDENT'}) => ProviderScope(
@@ -288,6 +291,40 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(MediaGallery), findsOneWidget);
     expect(find.text('Fotos e vídeos'), findsOneWidget);
+  });
+
+  testWidgets('trocas: lista com "quer", proposta sem preço', (tester) async {
+    final trade = _demand(id: 't1', direction: 'Trade', title: 'Bicicleta aro 26', wants: 'ferramentas de jardim');
+    final repo = _FakeDemands(open: [trade, _demand()], detail: DemandDetail(demand: trade));
+    await tester.pumpWidget(_app(repo, const TradesScreen()));
+    await tester.pumpAndSettle();
+    expect(repo.calls, contains('list:open:1:Trade'));
+    expect(find.text('Bicicleta aro 26'), findsOneWidget);
+    expect(find.text('Conserto de bicicleta'), findsNothing);
+    expect(find.text('quer: ferramentas de jardim'), findsOneWidget);
+
+    await tester.pumpWidget(_app(repo, const DemandDetailScreen(demandId: 't1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Propor troca'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Preço (em branco: de graça ou a combinar)'), findsNothing);
+    await tester.enterText(find.widgetWithText(TextField, 'O que você oferece em troca'), 'Uma enxada e um ancinho');
+    await tester.scrollUntilVisible(find.text('Enviar proposta'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('Enviar proposta'));
+    await tester.pumpAndSettle();
+    expect(repo.calls, contains('offer:Uma enxada e um ancinho:null:'));
+  });
+
+  testWidgets('nova troca pede o que a pessoa quer em troca e não pede valor', (tester) async {
+    tester.view.physicalSize = const Size(1200, 3600);
+    tester.view.devicePixelRatio = 1.5;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_app(_FakeDemands(), const Scaffold(body: CreateDemandSheet(territoryId: 't1', trade: true))));
+    await tester.pumpAndSettle();
+    expect(find.text('Nova troca'), findsOneWidget);
+    expect(find.text('O que você quer em troca?'), findsOneWidget);
+    expect(find.text('Procuro'), findsNothing);
+    expect(find.text('Quanto pode pagar (opcional)'), findsNothing);
+    expect(find.text('Publicar troca'), findsOneWidget);
   });
 
   testWidgets('ao escolher Ofereço, o formulário vira "Nova oferta" e publica oferta', (tester) async {

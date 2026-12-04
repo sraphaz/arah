@@ -132,6 +132,7 @@ class DemandsActions {
     int? budgetCents,
     String visibility = 'Public',
     String direction = 'Need',
+    String? wants,
   }) =>
       _after(_repo.create(
         territoryId: territoryId,
@@ -142,6 +143,7 @@ class DemandsActions {
         budgetCents: budgetCents,
         visibility: visibility,
         direction: direction,
+        wants: wants,
       ));
 
   Future<DemandDetail> offer(String demandId, {required String message, int? priceCents, String? availability}) =>

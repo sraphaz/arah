@@ -9,6 +9,22 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Trocas comunitárias, 1ª entrega (2026-12-04)
+
+- **Trocas** saiu do "Em breve". Funciona assim:
+  - o morador publica o que dá e o que quer em troca (sem dinheiro);
+  - os vizinhos propõem o que oferecem;
+  - quem publicou escolhe a proposta e combina pela mensagem.
+  - Fotos e vídeos valem como nos pedidos.
+- **App**: Serviços → Trocas abre a lista do `TradesScreen` do handoff, com cartão, "quer: ..." e o botão Propor. Há abas Abertas e Minhas trocas e o botão "Propor uma troca". O formulário pede "O que você dá?" e "O que você quer em troca?", sem valor. No detalhe, a resposta é "Propor troca", sem preço.
+- **API**:
+  - a direção `Trade` entra nas demandas, com o campo `wants` (obrigatório na troca);
+  - o valor em dinheiro é descartado na troca e na proposta;
+  - `direction=Trade` lista as trocas (abertas e as minhas), e a lista sem filtro continua só com pedidos e ofertas;
+  - os avisos falam de proposta de troca.
+- **Banco**: coluna `Wants` em `demands` (migração `AddDemandWants`).
+- Testes: serviço (lista própria, "quer" obrigatório, proposta sem preço); app (lista, proposta e formulário).
+
 ### Adicionado — Receber pelo Arah (2026-12-04)
 
 - Quem vende, hospeda ou organiza compra coletiva cadastra para onde vai o dinheiro: nome do titular, CPF ou CNPJ e uma chave Pix (CPF, CNPJ, e-mail, celular ou aleatória).

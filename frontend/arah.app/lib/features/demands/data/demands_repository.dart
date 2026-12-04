@@ -41,6 +41,7 @@ class DemandsRepository {
     DateTime? neededBy,
     String visibility = 'Public',
     String direction = 'Need',
+    String? wants,
   }) async {
     final response = await _client.post(_journey, '', body: {
       'territoryId': territoryId,
@@ -52,6 +53,7 @@ class DemandsRepository {
       if (neededBy != null) 'neededByUtc': neededBy.toUtc().toIso8601String(),
       'visibility': visibility,
       'direction': direction,
+      if (wants != null && wants.trim().isNotEmpty) 'wants': wants.trim(),
     });
     _ensure(response.statusCode);
     return _detail(response.data, response.statusCode);

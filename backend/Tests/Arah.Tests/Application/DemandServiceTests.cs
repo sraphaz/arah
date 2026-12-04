@@ -349,4 +349,47 @@ public sealed class DemandServiceTests
         Assert.True(notice.IsOfferPost);
         Assert.Equal(creator, notice.RecipientUserId);
     }
+
+    [Fact]
+    public async Task Trades_HaveTheirOwnList_NeedWhatIsWanted_AndProposalsCarryNoMoney()
+    {
+        var f = Create();
+        var creator = await MemberAsync(f, MembershipRole.Resident);
+        var neighbor = await MemberAsync(f, MembershipRole.Visitor);
+        await DemandAsync(f, creator);
+
+        var missingWants = await f.Service.CreateAsync(
+            creator,
+            new CreateDemandInput(f.TerritoryId, DemandKind.Item, "Bicicleta aro 26", null, null, null, null,
+                DemandVisibility.Public, DemandDirection.Trade),
+            CancellationToken.None);
+        Assert.Equal(CommunityError.Invalid, missingWants.Error);
+
+        var trade = await f.Service.CreateAsync(
+            creator,
+            new CreateDemandInput(f.TerritoryId, DemandKind.Item, "Bicicleta aro 26", "Pneus novos", null, 15_000, null,
+                DemandVisibility.Public, DemandDirection.Trade, "  ferramentas de jardim  "),
+            CancellationToken.None);
+        Assert.True(trade.IsSuccess, trade.Message);
+        Assert.Equal("ferramentas de jardim", trade.Value!.Wants);
+        Assert.Null(trade.Value.BudgetCents);
+
+        // Sem direção: pedidos e ofertas; trocas têm a lista delas (abertas e as minhas).
+        var all = await f.Service.ListAsync(neighbor, f.TerritoryId, false, null, 1, 20, CancellationToken.None);
+        var trades = await f.Service.ListAsync(neighbor, f.TerritoryId, false, null, 1, 20, CancellationToken.None, DemandDirection.Trade);
+        var mineAll = await f.Service.ListAsync(creator, f.TerritoryId, true, null, 1, 20, CancellationToken.None);
+        var mineTrades = await f.Service.ListAsync(creator, f.TerritoryId, true, null, 1, 20, CancellationToken.None, DemandDirection.Trade);
+        Assert.Equal("Conserto de bicicleta", Assert.Single(all.Items).Demand.Title);
+        Assert.Equal("Bicicleta aro 26", Assert.Single(trades.Items).Demand.Title);
+        Assert.Equal("Conserto de bicicleta", Assert.Single(mineAll.Items).Demand.Title);
+        Assert.Equal("Bicicleta aro 26", Assert.Single(mineTrades.Items).Demand.Title);
+
+        // A proposta de troca não leva preço, e o aviso fala de troca.
+        var proposal = await OfferAsync(f, neighbor, trade.Value.Id, price: 9_000);
+        Assert.True(proposal.IsSuccess, proposal.Message);
+        Assert.Null(proposal.Value!.PriceCents);
+        var notice = Assert.Single(f.Bus.Events);
+        Assert.True(notice.IsTradePost);
+        Assert.False(notice.IsOfferPost);
+    }
 }

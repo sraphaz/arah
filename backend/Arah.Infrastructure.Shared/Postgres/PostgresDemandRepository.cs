@@ -40,7 +40,7 @@ public sealed class PostgresDemandRepository : IDemandRepository
         var records = await _dbContext.Demands
             .AsNoTracking()
             .Where(d => d.TerritoryId == territoryId && statusList.Contains(d.Status))
-            .Where(d => (kind == null || d.Kind == kind) && (direction == null || d.Direction == direction))
+            .Where(d => (kind == null || d.Kind == kind) && (direction == null ? d.Direction != DemandDirection.Trade : d.Direction == direction))
             .OrderByDescending(d => d.CreatedAtUtc)
             .ThenBy(d => d.Id)
             .Skip(skip)
@@ -55,7 +55,8 @@ public sealed class PostgresDemandRepository : IDemandRepository
         DemandKind? kind,
         int skip,
         int take,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        DemandDirection? direction = null)
     {
         var query = _dbContext.Demands
             .AsNoTracking()
@@ -64,6 +65,10 @@ public sealed class PostgresDemandRepository : IDemandRepository
         {
             query = query.Where(d => d.Kind == kind);
         }
+
+        query = direction is null
+            ? query.Where(d => d.Direction != DemandDirection.Trade)
+            : query.Where(d => d.Direction == direction);
 
         var records = await query
             .OrderByDescending(d => d.CreatedAtUtc)

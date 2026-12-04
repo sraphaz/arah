@@ -16,7 +16,8 @@ public sealed record CreateDemandInput(
     long? BudgetCents,
     DateTime? NeededByUtc,
     DemandVisibility Visibility,
-    DemandDirection Direction = DemandDirection.Need);
+    DemandDirection Direction = DemandDirection.Need,
+    string? Wants = null);
 
 /// <summary>Dados para responder a um pedido.</summary>
 public sealed record CreateOfferInput(string Message, long? PriceCents, string? Availability);
@@ -90,7 +91,7 @@ public sealed class DemandService
             demand = new Demand(
                 Guid.NewGuid(), input.TerritoryId, userId, input.Kind, input.Title, input.Description ?? string.Empty,
                 input.Category, input.BudgetCents, input.NeededByUtc, input.Visibility, DemandStatus.Active, null, now, now,
-                input.Direction);
+                input.Direction, input.Wants);
         }
         catch (ArgumentException ex)
         {
@@ -127,7 +128,7 @@ public sealed class DemandService
         if (mineOnly)
         {
             // Uma a mais diz se há próxima página.
-            var mine = await _demands.ListByCreatorAsync(territoryId, userId, kind, (int)skip, size + 1, cancellationToken);
+            var mine = await _demands.ListByCreatorAsync(territoryId, userId, kind, (int)skip, size + 1, cancellationToken, direction);
             var minePage = mine.Take(size).ToList();
             return new DemandPage(await SummarizeAsync(userId, minePage, cancellationToken), mine.Count > size);
         }
@@ -213,7 +214,9 @@ public sealed class DemandService
         try
         {
             var now = DateTime.UtcNow;
-            offer = new DemandOffer(Guid.NewGuid(), demandId, userId, input.Message, input.PriceCents, input.Availability,
+            // Troca é sem dinheiro: a proposta não leva preço.
+            var price = demand.Direction == DemandDirection.Trade ? null : input.PriceCents;
+            offer = new DemandOffer(Guid.NewGuid(), demandId, userId, input.Message, price, input.Availability,
                 DemandOfferStatus.Pending, now, now);
         }
         catch (ArgumentException ex)
@@ -527,7 +530,7 @@ public sealed class DemandService
     private Task NotifyAsync(Guid recipient, DemandNotificationKind kind, Demand demand, CancellationToken cancellationToken) =>
         _eventBus.PublishAsync(
             new DemandNotificationEvent(recipient, kind, demand.Id, demand.TerritoryId, demand.Title, DateTime.UtcNow,
-                demand.Direction == DemandDirection.Offer),
+                demand.Direction == DemandDirection.Offer, demand.Direction == DemandDirection.Trade),
             cancellationToken);
 
     /// <summary>Quem está olhando: é membro? mora no território? bloqueou quem?</summary>

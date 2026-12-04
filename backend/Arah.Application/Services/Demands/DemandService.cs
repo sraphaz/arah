@@ -235,8 +235,9 @@ public sealed class DemandService
         }
 
         await _demands.AddOfferAsync(offer, cancellationToken);
-        await _unitOfWork.CommitAsync(cancellationToken);
+        // Aviso antes do commit: a entrada do outbox vai na mesma gravação.
         await NotifyAsync(demand.CreatedByUserId, DemandNotificationKind.OfferReceived, demand, cancellationToken);
+        await _unitOfWork.CommitAsync(cancellationToken);
         return DemandResult<DemandOffer>.Ok(offer);
     }
 
@@ -259,10 +260,19 @@ public sealed class DemandService
         }
 
         var now = DateTime.UtcNow;
+        // A troca aberto → combinado é atômica: em dois aceites ao mesmo tempo, o segundo perde.
+        if (!await _demands.TryAcceptAsync(demandId, offer.Id, now, cancellationToken))
+        {
+            return DemandResult<DemandDetail>.Fail(DemandError.Conflict, "This offer can no longer be accepted.");
+        }
+
+        if (demand.Status == DemandStatus.Active)
+        {
+            demand.AcceptOffer(offer.Id, now);
+        }
+
         offer.Accept(now);
-        demand.AcceptOffer(offer.Id, now);
         await _demands.UpdateOfferAsync(offer, cancellationToken);
-        await _demands.UpdateAsync(demand, cancellationToken);
 
         var others = (await _demands.ListOffersAsync(demandId, cancellationToken))
             .Where(o => o.Id != offer.Id && o.Status == DemandOfferStatus.Pending)
@@ -273,13 +283,13 @@ public sealed class DemandService
             await _demands.UpdateOfferAsync(other, cancellationToken);
         }
 
-        await _unitOfWork.CommitAsync(cancellationToken);
         await NotifyAsync(offer.OfferedByUserId, DemandNotificationKind.OfferAccepted, demand, cancellationToken);
         foreach (var other in others)
         {
             await NotifyAsync(other.OfferedByUserId, DemandNotificationKind.OfferDeclined, demand, cancellationToken);
         }
 
+        await _unitOfWork.CommitAsync(cancellationToken);
         return DemandResult<DemandDetail>.Ok(await DetailAsync(userId, demand, cancellationToken));
     }
 
@@ -303,8 +313,8 @@ public sealed class DemandService
 
         offer.Decline(DateTime.UtcNow);
         await _demands.UpdateOfferAsync(offer, cancellationToken);
-        await _unitOfWork.CommitAsync(cancellationToken);
         await NotifyAsync(offer.OfferedByUserId, DemandNotificationKind.OfferDeclined, demand!, cancellationToken);
+        await _unitOfWork.CommitAsync(cancellationToken);
         return DemandResult<DemandDetail>.Ok(await DetailAsync(userId, demand!, cancellationToken));
     }
 
@@ -376,25 +386,26 @@ public sealed class DemandService
         }
 
         await _demands.UpdateAsync(demand, cancellationToken);
-        var declined = new List<DemandOffer>();
         if (cancel)
         {
+            // Avisa quem tinha oferta em aberto (que vira recusada) e quem já tinha sido escolhido.
             foreach (var offer in await _demands.ListOffersAsync(demandId, cancellationToken))
             {
                 if (offer.Status == DemandOfferStatus.Pending)
                 {
                     offer.Decline(now);
                     await _demands.UpdateOfferAsync(offer, cancellationToken);
-                    declined.Add(offer);
                 }
+                else if (offer.Status != DemandOfferStatus.Accepted)
+                {
+                    continue;
+                }
+
+                await NotifyAsync(offer.OfferedByUserId, DemandNotificationKind.DemandCancelled, demand, cancellationToken);
             }
         }
 
         await _unitOfWork.CommitAsync(cancellationToken);
-        foreach (var offer in declined)
-        {
-            await NotifyAsync(offer.OfferedByUserId, DemandNotificationKind.DemandCancelled, demand, cancellationToken);
-        }
 
         return DemandResult<DemandDetail>.Ok(await DetailAsync(userId, demand, cancellationToken));
     }

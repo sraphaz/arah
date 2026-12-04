@@ -7,6 +7,12 @@ public interface IDemandRepository
 {
     Task AddAsync(Demand demand, CancellationToken cancellationToken);
     Task UpdateAsync(Demand demand, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Marca o pedido como combinado com a oferta, só se ele ainda estiver aberto. A troca
+    /// é atômica no banco: de dois pedidos de aceite ao mesmo tempo, só um ganha (true).
+    /// </summary>
+    Task<bool> TryAcceptAsync(Guid demandId, Guid offerId, DateTime nowUtc, CancellationToken cancellationToken);
     Task<Demand?> GetByIdAsync(Guid demandId, CancellationToken cancellationToken);
 
     /// <summary>Pedidos do território com os status pedidos, mais recentes primeiro.</summary>

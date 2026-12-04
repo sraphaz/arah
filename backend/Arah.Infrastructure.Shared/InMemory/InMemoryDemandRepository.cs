@@ -23,6 +23,21 @@ public sealed class InMemoryDemandRepository : IDemandRepository
     // Em memória a instância já é a mesma da lista.
     public Task UpdateAsync(Demand demand, CancellationToken cancellationToken) => Task.CompletedTask;
 
+    public Task<bool> TryAcceptAsync(Guid demandId, Guid offerId, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        lock (_store.Demands)
+        {
+            var demand = _store.Demands.FirstOrDefault(d => d.Id == demandId);
+            if (demand is null || demand.Status != DemandStatus.Active)
+            {
+                return Task.FromResult(false);
+            }
+
+            demand.AcceptOffer(offerId, nowUtc);
+            return Task.FromResult(true);
+        }
+    }
+
     public Task<Demand?> GetByIdAsync(Guid demandId, CancellationToken cancellationToken)
     {
         lock (_store.Demands)

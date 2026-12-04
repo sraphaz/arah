@@ -30,6 +30,20 @@ public sealed class PostgresDemandRepository : IDemandRepository
         record.UpdatedAtUtc = demand.UpdatedAtUtc;
     }
 
+    public async Task<bool> TryAcceptAsync(Guid demandId, Guid offerId, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        // UPDATE ... WHERE Status = Active: o banco decide quem chega primeiro.
+        var changed = await _dbContext.Demands
+            .Where(d => d.Id == demandId && d.Status == DemandStatus.Active)
+            .ExecuteUpdateAsync(
+                set => set
+                    .SetProperty(d => d.Status, DemandStatus.Accepted)
+                    .SetProperty(d => d.AcceptedOfferId, (Guid?)offerId)
+                    .SetProperty(d => d.UpdatedAtUtc, nowUtc),
+                cancellationToken);
+        return changed == 1;
+    }
+
     public async Task<Demand?> GetByIdAsync(Guid demandId, CancellationToken cancellationToken)
     {
         var record = await _dbContext.Demands.AsNoTracking().FirstOrDefaultAsync(d => d.Id == demandId, cancellationToken);

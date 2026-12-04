@@ -236,4 +236,39 @@ public sealed class DemandServiceTests
         Assert.Throws<ArgumentException>(() => new DemandOffer(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(),
             new string('x', DemandOffer.MaxMessageLength + 1), null, null, DemandOfferStatus.Pending, now, now));
     }
+
+    [Fact]
+    public async Task CancelAfterAccept_NotifiesTheChosenOfferer()
+    {
+        var f = Create();
+        var creator = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await MemberAsync(f, MembershipRole.Resident);
+        var demand = await DemandAsync(f, creator);
+        var offer = (await OfferAsync(f, ana, demand.Id)).Value!;
+        await f.Service.AcceptOfferAsync(creator, demand.Id, offer.Id, CancellationToken.None);
+        f.Bus.Events.Clear();
+
+        var cancelled = await f.Service.CancelAsync(creator, demand.Id, CancellationToken.None);
+
+        Assert.True(cancelled.IsSuccess, cancelled.Message);
+        var notice = Assert.Single(f.Bus.Events);
+        Assert.Equal(ana, notice.RecipientUserId);
+        Assert.Equal(DemandNotificationKind.DemandCancelled, notice.Kind);
+    }
+
+    [Fact]
+    public async Task TryAccept_OnlyTheFirstWins()
+    {
+        var shared = new InMemorySharedStore();
+        var repo = new InMemoryDemandRepository(shared);
+        var now = DateTime.UtcNow;
+        var demand = new Demand(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), DemandKind.Item, "Escada", "", null, null, null,
+            DemandVisibility.Public, DemandStatus.Active, null, now, now);
+        await repo.AddAsync(demand, CancellationToken.None);
+        var first = Guid.NewGuid();
+
+        Assert.True(await repo.TryAcceptAsync(demand.Id, first, now, CancellationToken.None));
+        Assert.False(await repo.TryAcceptAsync(demand.Id, Guid.NewGuid(), now, CancellationToken.None));
+        Assert.Equal(first, (await repo.GetByIdAsync(demand.Id, CancellationToken.None))!.AcceptedOfferId);
+    }
 }

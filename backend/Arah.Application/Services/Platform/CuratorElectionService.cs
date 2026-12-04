@@ -72,6 +72,10 @@ public sealed class CuratorElectionService
             }
         }
 
+        // Ninguém elegível (quem teve voto saiu do território): nada muda, e a curadoria provisória
+        // segue para que dê para abrir outra eleição.
+        if (elected.Count == 0) return Array.Empty<Guid>();
+
         var founding = await _foundings.GetAsync(voting.TerritoryId, ct);
         if (founding is not null && founding.EstablishedAtUtc is null)
         {

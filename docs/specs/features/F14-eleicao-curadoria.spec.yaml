@@ -19,9 +19,9 @@ acceptance:
     status: covered
     covered_by: "FullyQualifiedName~CuratorElectionServiceTests.TopVoted_BecomeCurators_UpToTheSeats_AndTheFounderLosesProvisionalCuration_IfNotElected"
   - id: AC-F14E-2
-    then: "a fundadora eleita continua curadora; sem votos nada muda"
+    then: "a fundadora eleita continua curadora; sem votos, ou sem ninguém elegível entre os votados, nada muda (a curadoria provisória segue)"
     status: covered
-    covered_by: "FullyQualifiedName~CuratorElectionServiceTests.ElectedFounder_KeepsCuration_AndNoVotes_ChangesNothing"
+    covered_by: "FullyQualifiedName~CuratorElectionServiceTests"
   - id: AC-F14E-3
     when: "No app"
     then: "Governança oferece a eleição de curadoria e explica o efeito; no fim da fundação, o cartão de quem fundou abre a criação já com esse tipo"

@@ -102,4 +102,20 @@ public sealed class CuratorElectionServiceTests
         Assert.True(VotingType.CuratorElection.IsElection());
         Assert.False(VotingType.CommunityPolicy.IsElection());
     }
+
+    // AC-F14E-2
+    [Fact]
+    public async Task WhenEveryVotedCandidateLeft_TheFounderKeepsProvisionalCuration_AndTheFoundingGoesOn()
+    {
+        var f = Create();
+        var ct = CancellationToken.None;
+        var founder = await ResidentAsync(f);
+        await FoundAsync(f, founder);
+        var moved = await ResidentAsync(f, MembershipRole.Visitor);
+        var voting = Election(f, ("Fundadora", founder.UserId), ("Mudou", moved.UserId));
+
+        Assert.Empty(await f.Service.ApplyAsync(voting, new Dictionary<string, int> { ["Mudou"] = 7 }, ct));
+        Assert.True(await f.Capabilities.HasCapabilityAsync(founder.MembershipId, MembershipCapabilityType.Curator, ct));
+        Assert.Null((await f.Foundings.GetAsync(f.TerritoryId, ct))!.EstablishedAtUtc);
+    }
 }

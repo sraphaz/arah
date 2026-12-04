@@ -390,7 +390,7 @@ async function hospedagemJourney(page) {
     await tapText(page, 'Continuar');
     await settle(page);
     await shoot(page, 'hosp_08_reserva_revisar');
-    await tapText(page, 'Enviar pedido');
+    await tapText(page, 'Reservar');
     await settle(page);
     await shoot(page, 'hosp_09_pedido_enviado');
   } catch (error) {

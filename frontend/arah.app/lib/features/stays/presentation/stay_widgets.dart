@@ -144,7 +144,9 @@ class StayCard extends StatelessWidget {
             StayBanner(
               kind: listing.kind,
               label: stayKindLabel(l10n, listing.kind),
-              trailing: listing.isActive ? null : Text(l10n.stayPaused, style: context.type.caption),
+              trailing: !listing.isActive
+                  ? Text(l10n.stayPaused, style: context.type.caption)
+                  : (listing.instantBook ? Text(l10n.stayInstantBadge, style: context.type.caption) : null),
             ),
             Padding(
               padding: const EdgeInsets.all(ArahSpace.lg),

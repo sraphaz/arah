@@ -42,6 +42,7 @@ public sealed class TerritoryEvidencesController : ControllerBase
     [HttpGet("{evidenceId:guid}/download")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Download(
@@ -60,7 +61,8 @@ public sealed class TerritoryEvidencesController : ControllerBase
             await _accessEvaluator.HasCapabilityAsync(userContext.User.Id, territoryId, MembershipCapabilityType.Moderator, cancellationToken);
         if (!canAccess)
         {
-            return Unauthorized();
+            // Logado mas sem papel: 403. O 401 faz o app achar que a sessão caiu.
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
         var evidence = await _evidenceRepository.GetByIdAsync(evidenceId, cancellationToken);

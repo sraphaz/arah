@@ -82,4 +82,33 @@ class MembershipRepository {
       formData: formData,
     );
   }
+
+  /// Comprovante do pedido para morar: vira evidência privada (só a curadoria
+  /// baixa) e vale para quem ainda é visitante. Devolve o id da evidência,
+  /// que vai na mensagem do pedido.
+  Future<String> uploadResidencyRequestDocument({
+    required String territoryId,
+    required List<int> bytes,
+    required String fileName,
+    required String mimeType,
+  }) async {
+    final formData = FormData.fromMap({
+      'file': MultipartFile.fromBytes(
+        bytes,
+        filename: fileName,
+        contentType: MediaType.parse(mimeType),
+      ),
+    });
+    final response = await _client.postMultipart(
+      'membership',
+      '$territoryId/residency-request/document',
+      formData: formData,
+    );
+    final data = response.data;
+    final id = data is Map ? data['evidenceId']?.toString() : null;
+    if (id == null || id.isEmpty) {
+      throw ApiException('Resposta inválida', statusCode: response.statusCode);
+    }
+    return id;
+  }
 }

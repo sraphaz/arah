@@ -18,6 +18,7 @@ class _FakeRequests implements ResidencyRequestsRepository {
   List<ResidencyRequest> items;
   final Object? decideError;
   final approved = <String>[];
+  final downloaded = <String>[];
   final rejected = <String>[];
 
   @override
@@ -30,11 +31,26 @@ class _FakeRequests implements ResidencyRequestsRepository {
   }
 
   @override
+  Future<List<int>> downloadProof({required String territoryId, required String evidenceId}) async {
+    downloaded.add('$territoryId/$evidenceId');
+    return _png;
+  }
+
+  @override
   Future<void> reject(String id) async {
     if (decideError != null) throw decideError!;
     rejected.add(id);
   }
 }
+
+// PNG 1x1 transparente.
+const _png = <int>[
+  0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52,
+  0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4,
+  0x89, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9C, 0x63, 0x00, 0x01, 0x00, 0x00,
+  0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE,
+  0x42, 0x60, 0x82,
+];
 
 ResidencyRequest _request(String id, String name, {String? message}) => ResidencyRequest.fromJson({
       'joinRequestId': id,
@@ -139,5 +155,33 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Esse pedido já foi respondido por outra pessoa.'), findsOneWidget);
     expect(find.text('Seu Zé'), findsNothing);
+  });
+
+  test('a marca do comprovante sai da mensagem e vira o id da evidência', () {
+    const evidence = '3f2a9c1e-5b7d-4e8a-9c21-7d4e5f6a8b90';
+    final r = _request('j1', 'Seu Zé', message: 'Moro aqui.\n${residencyProofMarker(evidence)}');
+    expect(r.message, 'Moro aqui.');
+    expect(r.proofEvidenceId, evidence);
+
+    final onlyProof = _request('j2', 'Ana', message: residencyProofMarker(evidence));
+    expect(onlyProof.message, isNull);
+    expect(onlyProof.proofEvidenceId, evidence);
+
+    expect(_request('j3', 'Bia', message: 'Sem anexo').proofEvidenceId, isNull);
+  });
+
+  testWidgets('comprovante privado abre baixado na hora', (tester) async {
+    const evidence = '3f2a9c1e-5b7d-4e8a-9c21-7d4e5f6a8b90';
+    final repo = _FakeRequests([
+      _request('j1', 'Seu Zé', message: residencyProofMarker(evidence)),
+    ]);
+    await tester.pumpWidget(_app(repo));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('evidence:'), findsNothing);
+    await tester.tap(find.text('Ver comprovante'));
+    await tester.pumpAndSettle();
+    expect(repo.downloaded, ['t1/$evidence']);
+    expect(find.byType(Image), findsOneWidget);
   });
 }

@@ -345,6 +345,52 @@ public sealed class MembershipsController : ControllerBase
     }
 
     /// <summary>
+    /// Comprovante do pedido para morar: guardado como evidência privada (só a curadoria
+    /// baixa, por <c>territories/{id}/evidences/{evidenceId}/download</c>). Vale para quem
+    /// ainda é visitante, antes de pedir; o id volta para ir na mensagem do pedido.
+    /// </summary>
+    [HttpPost]
+    [Route("/api/v1/memberships/{territoryId:guid}/residency-request/document")]
+    [Consumes("multipart/form-data")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> UploadResidencyRequestDocument(
+        [FromRoute] Guid territoryId,
+        [FromForm] FileUploadRequest request,
+        CancellationToken cancellationToken)
+    {
+        var userContext = await _currentUserAccessor.GetAsync(Request, cancellationToken);
+        if (userContext.Status != TokenStatus.Valid || userContext.User is null)
+        {
+            return Unauthorized();
+        }
+
+        var file = request.File;
+        if (file is null || file.Length <= 0)
+        {
+            return BadRequest(new { error = "file is required." });
+        }
+
+        await using var stream = file.OpenReadStream();
+        var created = await _documentEvidenceService.CreateAsync(
+            userContext.User.Id,
+            territoryId,
+            DocumentEvidenceKind.Residency,
+            file.FileName,
+            file.ContentType,
+            stream,
+            cancellationToken);
+
+        if (!created.IsSuccess || created.Value is null)
+        {
+            return BadRequest(new { error = created.Error ?? "Unable to upload evidence." });
+        }
+
+        return Ok(new { evidenceId = created.Value.Id });
+    }
+
+    /// <summary>
     /// Consulta meu estado de membership no território.
     /// </summary>
     [HttpGet]

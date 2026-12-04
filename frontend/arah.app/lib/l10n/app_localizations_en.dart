@@ -2701,6 +2701,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get residencyRequestViewProof => 'View proof';
+
+  @override
+  String get residencyRequestProofForbidden => 'Only the territory curators can see the proof.';
+
+  @override
+  String get residencyRequestProofError => 'Could not open the proof.';
+
+  @override
+  String get residencyRequestProofUnreadable => 'This file cannot be shown here.';
+
+  @override
   String get inquiryAnswered => 'Answered';
 
   @override

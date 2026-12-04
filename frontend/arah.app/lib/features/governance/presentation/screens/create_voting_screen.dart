@@ -16,9 +16,12 @@ import 'voting_labels.dart';
 
 /// Formulário de criação de votação no território.
 class CreateVotingScreen extends ConsumerStatefulWidget {
-  const CreateVotingScreen({super.key, required this.territoryId});
+  const CreateVotingScreen({super.key, required this.territoryId, this.initialType});
 
   final String territoryId;
+
+  /// Tipo já escolhido (ex.: `CuratorElection`, vindo do fim da fundação).
+  final String? initialType;
 
   @override
   ConsumerState<CreateVotingScreen> createState() => _CreateVotingScreenState();
@@ -36,9 +39,9 @@ class _CreateVotingScreenState extends ConsumerState<CreateVotingScreen> {
   /// Candidatos de uma eleição: a pessoa e a proposta dela.
   final List<({ConnectionUser user, TextEditingController pitch})> _candidates = [];
 
-  String _type = votingTypes.first;
+  late String _type = votingTypes.contains(widget.initialType) ? widget.initialType! : votingTypes.first;
 
-  bool get _isElection => _type == 'Election';
+  bool get _isElection => _type == 'Election' || _type == 'CuratorElection';
   String _visibility = votingVisibilities.first;
   bool _submitting = false;
 
@@ -191,6 +194,10 @@ class _CreateVotingScreenState extends ConsumerState<CreateVotingScreen> {
                   style: Theme.of(context).textTheme.titleSmall),
               const SizedBox(height: AppConstants.spacingSm),
               Text(l10n.electionCandidatesHint, style: context.type.bodySm),
+              if (_type == 'CuratorElection') ...[
+                const SizedBox(height: AppConstants.spacingSm),
+                Text(l10n.curatorElectionHint, style: context.type.bodySm),
+              ],
               const SizedBox(height: AppConstants.spacingSm),
               ..._buildCandidateRows(l10n),
               Align(

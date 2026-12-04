@@ -1467,5 +1467,7 @@
   "foundingBannerElectionTitle": "Time to elect the curators of {territory}",
   "@foundingBannerElectionTitle": {"placeholders": {"territory": {"type": "String"}}},
   "foundingBannerElectionFounder": "The founding is over. Open the curators election in Governance.",
-  "foundingBannerElectionMember": "The founding is over. Residents will elect who looks after curation."
+  "foundingBannerElectionMember": "The founding is over. Residents will elect who looks after curation.",
+  "votingTypeCuratorElection": "Curators election",
+  "curatorElectionHint": "When it closes, the most voted people become curators of the territory. In a founding territory, the election ends the founder's provisional curation if they are not elected."
 }

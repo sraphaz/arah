@@ -85,7 +85,7 @@ public sealed class CreateVotingRequestValidator : AbstractValidator<CreateVotin
     }
 
     private static bool IsElection(string? type) =>
-        Enum.TryParse<VotingType>(type, ignoreCase: true, out var parsed) && parsed == VotingType.Election;
+        Enum.TryParse<VotingType>(type, ignoreCase: true, out var parsed) && parsed.IsElection();
 
     private static bool BeValidVotingType(string type)
     {

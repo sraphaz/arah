@@ -152,7 +152,7 @@ public sealed class GroupBuyServiceTests
         Assert.Null(goal.Value.Summary.NextTier);
         var notice = Assert.Single(f.Bus.Events);
         Assert.Equal(GroupBuyNotificationKind.GoalReached, notice.Kind);
-        Assert.Equal(new[] { organizer }, notice.Recipients);
+        Assert.Equal(new[] { organizer }, notice.RecipientUserIds);
 
         Assert.Equal(CommunityError.Invalid, (await f.Service.JoinAsync(ana, groupBuy.Id, 0, CancellationToken.None)).Error);
     }

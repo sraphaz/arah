@@ -1,0 +1,56 @@
+# Telas das jornadas para avaliação humana: build web do app, BFF simulado e
+# capturas de cada passo (mais a tela do handoff equivalente). Não bloqueia PR.
+# Roda manualmente (com a lista de jornadas) ou em push para branches claude/ux-audit*.
+name: Journey screens
+
+on:
+  workflow_dispatch:
+    inputs:
+      journeys:
+        description: 'Jornadas separadas por vírgula (vazio = todas)'
+        required: false
+        default: ''
+  push:
+    branches:
+      - 'claude/ux-audit**'
+
+jobs:
+  screens:
+    name: Journey screenshots
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend/arah.app
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.27.x'
+          channel: 'stable'
+          cache: true
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: frontend/arah.app/e2e/package-lock.json
+      - run: flutter pub get
+      - run: flutter build web
+      - working-directory: frontend/arah.app/e2e
+        run: npm ci
+      - working-directory: frontend/arah.app/e2e
+        run: npx playwright install --with-deps chromium
+      - name: Capture journeys
+        working-directory: frontend/arah.app/e2e
+        env:
+          JOURNEY_SCREENS: '1'
+          HANDOFF_METRICS_LOG: '1'
+          JOURNEYS: ${{ github.event.inputs.journeys || 'compra' }}
+        run: npx playwright test tests/journeys.screens.spec.js --retries=0 --workers=1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: journey-screens-${{ github.run_id }}
+          path: frontend/arah.app/e2e/test-results/journeys
+          if-no-files-found: warn

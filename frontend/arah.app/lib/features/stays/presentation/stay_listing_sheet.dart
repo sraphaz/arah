@@ -39,6 +39,13 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
   late final _price = TextEditingController(
     text: widget.listing == null ? '' : (widget.listing!.nightlyPriceCents / 100).toStringAsFixed(2).replaceAll('.', ','),
   );
+  late final _cleaning = TextEditingController(
+    text: (widget.listing?.cleaningFeeCents ?? 0) == 0
+        ? ''
+        : (widget.listing!.cleaningFeeCents / 100).toStringAsFixed(2).replaceAll('.', ','),
+  );
+  late final _instructions = TextEditingController(text: widget.listing?.checkInInstructions);
+  late bool _instant = widget.listing?.instantBook ?? false;
   late StayKind _kind = widget.listing?.kind ?? StayKind.wholeHome;
   late int _guests = widget.listing?.maxGuests ?? 2;
   late int _minNights = widget.listing?.minNights ?? 1;
@@ -46,7 +53,7 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
 
   @override
   void dispose() {
-    for (final c in [_title, _description, _rules, _price]) {
+    for (final c in [_title, _description, _rules, _price, _cleaning, _instructions]) {
       c.dispose();
     }
     super.dispose();
@@ -55,7 +62,8 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context)!;
     final price = parseCents(_price.text);
-    if (_title.text.trim().isEmpty || price == null) {
+    final cleaning = _cleaning.text.trim().isEmpty ? 0 : parseCents(_cleaning.text);
+    if (_title.text.trim().isEmpty || price == null || cleaning == null) {
       showErrorSnackBar(context, l10n.stayInvalidForm);
       return;
     }
@@ -72,6 +80,9 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
             minNights: _minNights,
             houseRules: _rules.text,
             active: widget.listing?.isActive ?? true,
+            cleaningFeeCents: cleaning,
+            instantBook: _instant,
+            checkInInstructions: _instructions.text,
           );
       if (!mounted) return;
       showSuccessSnackBar(context, widget.listing == null ? l10n.stayCreated : l10n.staySaved);
@@ -133,6 +144,12 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(labelText: l10n.stayPriceLabel, prefixText: 'R\$ '),
               ),
+              TextField(
+                controller: _cleaning,
+                enabled: !_saving,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(labelText: l10n.stayCleaningLabel, prefixText: 'R\$ ', helperText: l10n.stayCleaningHint),
+              ),
               const SizedBox(height: ArahSpace.md),
               StayCounter(
                 label: l10n.stayMaxGuestsLabel,
@@ -163,6 +180,24 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
                 textCapitalization: TextCapitalization.sentences,
                 decoration: InputDecoration(labelText: l10n.stayRulesLabel, alignLabelWithHint: true),
               ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _instant,
+                onChanged: _saving ? null : (v) => setState(() => _instant = v),
+                title: Text(l10n.stayInstantLabel, style: context.type.body),
+                subtitle: Text(l10n.stayInstantHint, style: context.type.caption),
+              ),
+              TextField(
+                controller: _instructions,
+                enabled: !_saving,
+                minLines: 2,
+                maxLines: 5,
+                maxLength: 2000,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(labelText: l10n.stayInstructionsLabel, alignLabelWithHint: true),
+              ),
+              Text(l10n.stayInstructionsHint, style: context.type.caption),
+              const SizedBox(height: ArahSpace.sm),
               Text(l10n.stayPrivacyNote, style: context.type.caption),
               const SizedBox(height: ArahSpace.lg),
               ArahButton(

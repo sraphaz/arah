@@ -170,6 +170,23 @@ public sealed class StaysController : ControllerBase
     public Task<ActionResult<StayRequestResponse>> Decline(Guid requestId, CancellationToken cancellationToken) =>
         RunAsync((userId, ct) => _service.DeclineAsync(userId, requestId, ct), cancellationToken);
 
+    /// <summary>Check-in pelo app (o hóspede, a partir do dia da entrada). Quem hospeda é avisado.</summary>
+    [HttpPost("requests/{requestId:guid}/check-in")]
+    [ProducesResponseType(typeof(StayRequestResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public Task<ActionResult<StayRequestResponse>> CheckIn(Guid requestId, CancellationToken cancellationToken) =>
+        RunAsync((userId, ct) => _service.CheckInAsync(userId, requestId, ct), cancellationToken);
+
+    /// <summary>Check-out (hóspede ou quem hospeda, depois do check-in). A outra parte é avisada.</summary>
+    [HttpPost("requests/{requestId:guid}/check-out")]
+    [ProducesResponseType(typeof(StayRequestResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public Task<ActionResult<StayRequestResponse>> CheckOut(Guid requestId, CancellationToken cancellationToken) =>
+        RunAsync((userId, ct) => _service.CheckOutAsync(userId, requestId, ct), cancellationToken);
+
     /// <summary>Cancela (qualquer das partes, antes da entrada).</summary>
     [HttpPost("requests/{requestId:guid}/cancel")]
     [ProducesResponseType(typeof(StayRequestResponse), StatusCodes.Status200OK)]
@@ -207,7 +224,7 @@ public sealed class StaysController : ControllerBase
 
         input = new StayListingInput(
             request.Title ?? string.Empty, request.Description, kind, request.MaxGuests, request.NightlyPriceCents,
-            request.MinNights, request.HouseRules, status);
+            request.MinNights, request.HouseRules, status, request.CleaningFeeCents, request.InstantBook, request.CheckInInstructions);
         return true;
     }
 
@@ -243,16 +260,21 @@ public sealed class StaysController : ControllerBase
         return new StayListingResponse(
             l.Id, l.TerritoryId, l.Title, l.Description, l.Kind.ToString(), l.MaxGuests, l.NightlyPriceCents, l.MinNights,
             l.HouseRules, l.Status.ToString(), new StayPersonResponse(l.HostUserId, v.HostDisplayName), v.IsHost,
-            v.Booked.Select(b => new StayBookedRangeResponse(b.CheckIn, b.CheckOut)).ToList(), l.CreatedAtUtc);
+            v.Booked.Select(b => new StayBookedRangeResponse(b.CheckIn, b.CheckOut)).ToList(), l.CreatedAtUtc,
+            l.CleaningFeeCents, l.InstantBook,
+            // Instruções de chegada são privadas: no anúncio, só quem hospeda vê.
+            v.IsHost ? l.CheckInInstructions : null);
     }
 
     private static StayRequestResponse ToResponse(StayRequestView v)
     {
         var r = v.Request;
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
         return new StayRequestResponse(
             r.Id, r.ListingId, r.TerritoryId, v.ListingTitle, v.ListingKind.ToString(),
             new StayPersonResponse(r.HostUserId, v.HostDisplayName), new StayPersonResponse(r.GuestUserId, v.GuestDisplayName),
             v.IsHost, r.CheckIn, r.CheckOut, r.Nights, r.Guests, r.Message, r.NightlyPriceCents, r.TotalCents,
-            r.Status.ToString(), r.CreatedAtUtc);
+            r.Status.ToString(), r.CreatedAtUtc, r.CleaningFeeCents, r.CheckedInAtUtc, r.CheckedOutAtUtc,
+            !v.IsHost && r.CanCheckIn(today), r.CanCheckOut(), v.CheckInInstructions);
     }
 }

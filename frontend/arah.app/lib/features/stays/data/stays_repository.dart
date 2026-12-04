@@ -40,6 +40,9 @@ class StaysRepository {
     required int minNights,
     String? houseRules,
     bool active = true,
+    int cleaningFeeCents = 0,
+    bool instantBook = false,
+    String? checkInInstructions,
   }) async {
     final body = {
       'territoryId': territoryId,
@@ -51,6 +54,9 @@ class StaysRepository {
       'minNights': minNights,
       if (houseRules != null && houseRules.trim().isNotEmpty) 'houseRules': houseRules.trim(),
       'status': active ? 'Active' : 'Paused',
+      'cleaningFeeCents': cleaningFeeCents,
+      'instantBook': instantBook,
+      if (checkInInstructions != null) 'checkInInstructions': checkInInstructions.trim(),
     };
     final response = id == null
         ? await _client.post(_journey, '', body: body)
@@ -96,6 +102,10 @@ class StaysRepository {
   Future<StayRequest> decline(String requestId) => _action(requestId, 'decline');
 
   Future<StayRequest> cancel(String requestId) => _action(requestId, 'cancel');
+
+  Future<StayRequest> checkIn(String requestId) => _action(requestId, 'check-in');
+
+  Future<StayRequest> checkOut(String requestId) => _action(requestId, 'check-out');
 
   Future<StayRequest> _action(String requestId, String action) async {
     final response = await _client.post(_journey, 'requests/${Uri.encodeComponent(requestId)}/$action');

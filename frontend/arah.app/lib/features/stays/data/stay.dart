@@ -61,6 +61,9 @@ class StayListing {
     required this.nightlyPriceCents,
     this.minNights = 1,
     this.houseRules = '',
+    this.cleaningFeeCents = 0,
+    this.instantBook = false,
+    this.checkInInstructions,
     this.status = 'Active',
     required this.hostId,
     required this.hostName,
@@ -77,6 +80,15 @@ class StayListing {
   final int nightlyPriceCents;
   final int minNights;
   final String houseRules;
+
+  /// Taxa de limpeza por estadia (uma vez).
+  final int cleaningFeeCents;
+
+  /// Reserva automática: com datas livres, o pedido já entra aceito.
+  final bool instantBook;
+
+  /// Instruções de chegada — só vêm da API para quem hospeda.
+  final String? checkInInstructions;
   final String status;
   final String hostId;
   final String hostName;
@@ -84,6 +96,9 @@ class StayListing {
   final List<StayBookedRange> booked;
 
   bool get isActive => status == 'Active';
+
+  /// Total de uma estadia de [nights] noites, com a limpeza.
+  int totalFor(int nights) => nightlyPriceCents * nights + cleaningFeeCents;
 
   /// As noites de [from] até [to] (saída) estão livres.
   bool isFree(DateTime from, DateTime to) => !booked.any((b) => b.overlaps(from, to));
@@ -103,6 +118,9 @@ class StayListing {
       nightlyPriceCents: _int(json['nightlyPriceCents']),
       minNights: _int(json['minNights']).clamp(1, 30),
       houseRules: json['houseRules']?.toString() ?? '',
+      cleaningFeeCents: _int(json['cleaningFeeCents']),
+      instantBook: json['instantBook'] == true,
+      checkInInstructions: json['checkInInstructions']?.toString(),
       status: json['status']?.toString() ?? 'Active',
       hostId: host['userId']?.toString() ?? '',
       hostName: host['displayName']?.toString() ?? '',
@@ -135,6 +153,12 @@ class StayRequest {
     required this.nightlyPriceCents,
     required this.totalCents,
     required this.status,
+    this.cleaningFeeCents = 0,
+    this.checkedInAt,
+    this.checkedOutAt,
+    this.canCheckIn = false,
+    this.canCheckOut = false,
+    this.checkInInstructions,
   });
 
   final String id;
@@ -155,13 +179,27 @@ class StayRequest {
   final int nightlyPriceCents;
   final int totalCents;
   final String status;
+  final int cleaningFeeCents;
+  final DateTime? checkedInAt;
+  final DateTime? checkedOutAt;
+
+  /// A API diz se o check-in e o check-out estão liberados agora para esta pessoa.
+  final bool canCheckIn;
+  final bool canCheckOut;
+
+  /// Instruções de chegada, quando liberadas (quem hospeda, ou hóspede perto da data).
+  final String? checkInInstructions;
+
+  /// Hospedado agora: fez check-in e ainda não saiu.
+  bool get isInStay => checkedInAt != null && checkedOutAt == null;
+  bool get isFinished => checkedOutAt != null;
 
   bool get isPending => status == 'Pending';
   bool get isAccepted => status == 'Accepted';
 
   /// Dá para cancelar: esperando resposta, ou aceita e ainda não começou.
   bool canCancel(DateTime today) =>
-      isPending || (isAccepted && checkIn.isAfter(DateTime(today.year, today.month, today.day)));
+      isPending || (isAccepted && checkedInAt == null && checkIn.isAfter(DateTime(today.year, today.month, today.day)));
 
   /// Nome da outra parte (quem hospeda, para quem pediu; quem pediu, para quem hospeda).
   String get otherName => isHost ? guestName : hostName;
@@ -194,6 +232,12 @@ class StayRequest {
       nightlyPriceCents: _int(json['nightlyPriceCents']),
       totalCents: _int(json['totalCents']),
       status: json['status']?.toString() ?? 'Pending',
+      cleaningFeeCents: _int(json['cleaningFeeCents']),
+      checkedInAt: _date(json['checkedInAtUtc']),
+      checkedOutAt: _date(json['checkedOutAtUtc']),
+      canCheckIn: json['canCheckIn'] == true,
+      canCheckOut: json['canCheckOut'] == true,
+      checkInInstructions: json['checkInInstructions']?.toString(),
     );
   }
 }

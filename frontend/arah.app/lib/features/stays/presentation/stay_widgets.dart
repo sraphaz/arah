@@ -55,6 +55,8 @@ ArahTone stayKindTone(StayKind kind) => switch (kind) {
 
 /// Situação do pedido em texto e tom.
 (String, ArahTone) stayRequestStatus(AppLocalizations l10n, StayRequest r) => switch (r.status) {
+      'Accepted' when r.isFinished => (l10n.stayStatusFinished, ArahTone.neutral),
+      'Accepted' when r.isInStay => (l10n.stayStatusInStay, ArahTone.water),
       'Accepted' => (l10n.stayStatusAccepted, ArahTone.canopy),
       'Declined' => (l10n.stayStatusDeclined, ArahTone.neutral),
       'Cancelled' => (l10n.stayStatusCancelled, ArahTone.neutral),
@@ -142,7 +144,9 @@ class StayCard extends StatelessWidget {
             StayBanner(
               kind: listing.kind,
               label: stayKindLabel(l10n, listing.kind),
-              trailing: listing.isActive ? null : Text(l10n.stayPaused, style: context.type.caption),
+              trailing: !listing.isActive
+                  ? Text(l10n.stayPaused, style: context.type.caption)
+                  : (listing.instantBook ? Text(l10n.stayInstantBadge, style: context.type.caption) : null),
             ),
             Padding(
               padding: const EdgeInsets.all(ArahSpace.lg),
@@ -164,6 +168,10 @@ class StayCard extends StatelessWidget {
                       ),
                     ],
                   ),
+                  if (listing.cleaningFeeCents > 0) ...[
+                    const SizedBox(height: ArahSpace.xxs),
+                    Text(l10n.stayCleaningPlus(stayPrice(context, listing.cleaningFeeCents)), style: context.type.caption),
+                  ],
                   const SizedBox(height: ArahSpace.md),
                   Row(
                     children: [

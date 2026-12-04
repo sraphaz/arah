@@ -1,5 +1,5 @@
 id: F18-hospedagem
-version: "1.0.0"
+version: "1.1.0"
 title: "FASE18 — Hospedagem no território (1ª entrega: anunciar, pedir, aprovar)"
 owner: backend
 status: active
@@ -37,6 +37,16 @@ acceptance:
     then: "no Postgres, pedir, aceitar, recusar e cancelar travam a hospedagem (FOR UPDATE), conferem as datas e gravam o pedido e o aviso no outbox na mesma transação"
     status: manual
     evidence: "backend/Arah.Infrastructure.Shared/Postgres/PostgresStayRepository.cs (revisão de código; sem Postgres no harness)"
+  - id: AC-F18-7
+    when: "Quando a hospedagem tem reserva automática e taxa de limpeza"
+    then: "com as datas livres o pedido já entra aceito (as noites ficam ocupadas e quem hospeda recebe o aviso de reserva confirmada); a limpeza é somada uma vez ao total e fica gravada no pedido"
+    status: covered
+    covered_by: "FullyQualifiedName~StayServiceTests.InstantBook_ConfirmsRightAway_WithTheCleaningFee"
+  - id: AC-F18-8
+    when: "Quando a estadia aceita chega"
+    then: "o hóspede vê as instruções de chegada (privadas) a partir de 2 dias antes, faz check-in pelo app a partir do dia da entrada e quem hospeda é avisado; depois do check-in não dá para cancelar; o check-out (hóspede ou quem hospeda) avisa a outra parte e esconde as instruções"
+    status: covered
+    covered_by: "FullyQualifiedName~StayServiceTests.CheckInAndOut_ThroughTheApp_WithPrivateInstructions"
   - id: AC-F18-6
     then: "o app mostra Hospedagem no hub Serviços no visual do HostingScreen do handoff (faixa com o tipo, quem hospeda, preço por noite, Reservar) e a reserva em três passos do ReservaJourney (quando, quantas pessoas, revisar), com o pagamento combinado no lugar do Pix"
     status: manual

@@ -15,6 +15,9 @@ public sealed class StayListingRecord
     public long NightlyPriceCents { get; set; }
     public int MinNights { get; set; }
     public string HouseRules { get; set; } = string.Empty;
+    public long CleaningFeeCents { get; set; }
+    public bool InstantBook { get; set; }
+    public string CheckInInstructions { get; set; } = string.Empty;
     public StayListingStatus Status { get; set; }
     public DateTime CreatedAtUtc { get; set; }
     public DateTime UpdatedAtUtc { get; set; }
@@ -33,6 +36,9 @@ public sealed class StayRequestRecord
     public int Guests { get; set; }
     public string Message { get; set; } = string.Empty;
     public long NightlyPriceCents { get; set; }
+    public long CleaningFeeCents { get; set; }
+    public DateTime? CheckedInAtUtc { get; set; }
+    public DateTime? CheckedOutAtUtc { get; set; }
     public StayRequestStatus Status { get; set; }
     public DateTime CreatedAtUtc { get; set; }
     public DateTime UpdatedAtUtc { get; set; }

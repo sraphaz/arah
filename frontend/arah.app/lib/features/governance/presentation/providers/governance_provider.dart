@@ -115,6 +115,7 @@ class GovernanceNotifier extends StateNotifier<GovernanceState> {
     required String visibility,
     DateTime? startsAtUtc,
     DateTime? endsAtUtc,
+    List<VotingCandidate> candidates = const [],
   }) async {
     final tid = territoryId ?? '';
     final created = await _repo.createVoting(
@@ -126,6 +127,7 @@ class GovernanceNotifier extends StateNotifier<GovernanceState> {
       visibility: visibility,
       startsAtUtc: startsAtUtc,
       endsAtUtc: endsAtUtc,
+      candidates: candidates,
     );
     await load();
     return created;

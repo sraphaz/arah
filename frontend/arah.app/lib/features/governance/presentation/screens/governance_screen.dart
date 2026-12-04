@@ -330,6 +330,11 @@ class _VotingCardState extends ConsumerState<_VotingCard> {
           for (final option in voting.options) ...[
             ArahPollOption(
               label: option,
+              // Eleição: cada opção é uma pessoa, com a proposta embaixo.
+              leading: voting.candidateFor(option) == null
+                  ? null
+                  : ArahAvatar(name: option, size: 34, resident: true),
+              subtitle: voting.candidateFor(option)?.pitch,
               selected: _selectedOption == option,
               onTap: canVote
                   ? () => setState(() => _selectedOption = option)

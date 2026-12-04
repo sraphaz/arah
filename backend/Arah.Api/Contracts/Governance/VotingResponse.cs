@@ -13,4 +13,8 @@ public sealed record VotingResponse(
     DateTime? StartsAtUtc,
     DateTime? EndsAtUtc,
     DateTime CreatedAtUtc,
-    DateTime UpdatedAtUtc);
+    DateTime UpdatedAtUtc,
+    IReadOnlyList<VotingCandidateResponse> Candidates);
+
+/// <summary>Candidato de uma eleição: o nome na cédula (a opção de voto), a pessoa e a proposta.</summary>
+public sealed record VotingCandidateResponse(string Name, Guid UserId, string? Pitch);

@@ -202,7 +202,8 @@ public sealed class ConnectionService
         Guid? territoryId,
         MembershipRole? role,
         int limit,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool excludeConnections = true)
     {
         var effectiveLimit = Math.Clamp(limit, 1, DefaultSearchLimit);
         IReadOnlyCollection<Guid>? restrictToUserIds = null;
@@ -210,10 +211,25 @@ public sealed class ConnectionService
         if (territoryId.HasValue)
         {
             var memberIds = await _membershipRepository.ListUserIdsByTerritoryAsync(territoryId.Value, role, cancellationToken);
-            restrictToUserIds = memberIds.Where(id => id != currentUserId).ToList();
+            restrictToUserIds = excludeConnections
+                ? memberIds.Where(id => id != currentUserId).ToList()
+                : memberIds.ToList();
+
+            // Território sem ninguém que sirva: nada a buscar (lista vazia não é "todo mundo").
+            if (restrictToUserIds.Count == 0)
+            {
+                return Array.Empty<User>();
+            }
         }
 
         var users = await _userRepository.SearchByDisplayNameAsync(query, restrictToUserIds, effectiveLimit * 2, cancellationToken);
+
+        // Busca de diretório (ex.: candidatos de uma eleição): todo membro do
+        // território conta, inclusive a própria pessoa e quem já é conexão.
+        if (!excludeConnections && territoryId.HasValue)
+        {
+            return users.Take(effectiveLimit).ToList();
+        }
 
         var excludeIds = new HashSet<Guid> { currentUserId };
         var existing = await _connectionRepository.GetConnectionsAsync(currentUserId, null, cancellationToken);

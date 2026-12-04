@@ -9,6 +9,24 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Eleições com candidatos (2026-12-04)
+
+- Nova votação do tipo **Eleição**. Cada opção da cédula é um candidato morador, com uma proposta de até 140 caracteres, como no `ElectionsScreen` do handoff.
+- **API** (`POST api/v1/territories/{id}/votings`):
+  - aceita `type: "Election"` com `candidates: [{name, userId, pitch}]`, e as opções passam a ser os nomes dos candidatos;
+  - só curador abre eleição;
+  - cada candidato precisa morar no território, e são de 2 a 10 pessoas diferentes, com nomes diferentes;
+  - em outros tipos de votação, mandar candidatos é recusado;
+  - a resposta traz `candidates` com nome, pessoa e proposta.
+- **Banco**: coluna `CandidatesJson` em `votings` (migração `AddVotingCandidates`, nula fora de eleições).
+- **App**:
+  - ao criar a votação, o tipo Eleição troca a lista de opções por candidatos;
+  - "Adicionar candidato" busca moradores do território pelo nome, e cada candidato tem o campo de proposta;
+  - no card, cada candidato aparece com avatar de morador e a proposta embaixo do nome.
+- Testes:
+  - serviço: curador cria com moradores; visitante, candidato único e nome repetido são recusados; morador sem curadoria não abre eleição; outro tipo com candidatos é recusado; candidato fora das opções;
+  - app: leitura dos candidatos, card com a proposta e criação da eleição com busca só de moradores.
+
 ### Adicionado — Caixa de entrada de DMs em páginas (2026-12-04)
 
 - **API** (`GET api/v1/chat/direct`):
@@ -23,7 +41,6 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Testes:
   - serviço: páginas em ordem, não lida nas páginas seguintes e conversa com bloqueado;
   - app: "Carregar mais", recarga das páginas abertas, ponto de não lida e leitura da página.
-
 ### Adicionado — Salvos no servidor (2026-12-04)
 
 - Os posts salvos pelo marcador do card ficam na conta e aparecem iguais em qualquer aparelho. Antes ficavam só no aparelho.

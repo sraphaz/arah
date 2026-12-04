@@ -11,6 +11,9 @@ public sealed class VotingRecord
     public string Title { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public string OptionsJson { get; set; } = "[]";
+
+    /// <summary>Candidatos da eleição em JSON (null fora de eleições).</summary>
+    public string? CandidatesJson { get; set; }
     public VotingVisibility Visibility { get; set; }
     public VotingStatus Status { get; set; }
     public DateTime? StartsAtUtc { get; set; }

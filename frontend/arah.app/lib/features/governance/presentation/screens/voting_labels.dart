@@ -3,6 +3,7 @@ import '../../../../l10n/app_localizations.dart';
 /// Tipos de votação suportados pela API (Domain.Governance.VotingType).
 const List<String> votingTypes = [
   'CommunityPolicy',
+  'Election',
   'ThemePrioritization',
   'TerritoryCharacterization',
   'ModerationRule',
@@ -28,6 +29,8 @@ String votingTypeLabel(AppLocalizations l10n, String type) {
       return l10n.votingTypeTerritoryCharacterization;
     case 'CommunityPolicy':
       return l10n.votingTypeCommunityPolicy;
+    case 'Election':
+      return l10n.votingTypeElection;
     default:
       return type;
   }

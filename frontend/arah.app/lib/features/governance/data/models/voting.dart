@@ -15,6 +15,7 @@ class Voting {
     this.endsAtUtc,
     required this.createdAtUtc,
     required this.updatedAtUtc,
+    this.candidates = const [],
   });
 
   final String id;
@@ -30,6 +31,19 @@ class Voting {
   final DateTime? endsAtUtc;
   final DateTime createdAtUtc;
   final DateTime updatedAtUtc;
+
+  /// Candidatos (só em eleições): quem concorre em cada opção da cédula.
+  final List<VotingCandidate> candidates;
+
+  bool get isElection => type == 'Election';
+
+  /// Candidato de uma opção, se houver.
+  VotingCandidate? candidateFor(String option) {
+    for (final c in candidates) {
+      if (c.name == option) return c;
+    }
+    return null;
+  }
 
   bool get isOpen => status.toLowerCase() == 'open';
 
@@ -49,12 +63,48 @@ class Voting {
       endsAtUtc: _parseDate(json['endsAtUtc']),
       createdAtUtc: _parseDate(json['createdAtUtc']) ?? DateTime.now(),
       updatedAtUtc: _parseDate(json['updatedAtUtc']) ?? DateTime.now(),
+      candidates: (json['candidates'] as List? ?? const [])
+          .map(VotingCandidate.fromJson)
+          .whereType<VotingCandidate>()
+          .toList(),
     );
   }
 
   static DateTime? _parseDate(dynamic value) {
     if (value == null) return null;
     return DateTime.tryParse(value.toString());
+  }
+}
+
+/// Candidato numa eleição: o nome na cédula (a opção de voto), a pessoa
+/// moradora que concorre e a proposta dela em uma linha.
+class VotingCandidate {
+  const VotingCandidate({required this.name, required this.userId, this.pitch});
+
+  /// Tamanho máximo da proposta (igual à API).
+  static const maxPitchLength = 140;
+
+  final String name;
+  final String userId;
+  final String? pitch;
+
+  Map<String, dynamic> toJson() => {
+        'name': name,
+        'userId': userId,
+        if (pitch != null && pitch!.trim().isNotEmpty) 'pitch': pitch!.trim(),
+      };
+
+  static VotingCandidate? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final name = json['name']?.toString() ?? '';
+    final userId = json['userId']?.toString() ?? '';
+    if (name.isEmpty || userId.isEmpty) return null;
+    final pitch = json['pitch']?.toString();
+    return VotingCandidate(
+      name: name,
+      userId: userId,
+      pitch: pitch == null || pitch.trim().isEmpty ? null : pitch,
+    );
   }
 }
 

@@ -18,7 +18,8 @@ public sealed class Voting
         DateTime? startsAtUtc,
         DateTime? endsAtUtc,
         DateTime createdAtUtc,
-        DateTime updatedAtUtc)
+        DateTime updatedAtUtc,
+        IReadOnlyList<VotingCandidate>? candidates = null)
     {
         if (string.IsNullOrWhiteSpace(title))
         {
@@ -35,8 +36,29 @@ public sealed class Voting
             throw new ArgumentException("At least 2 options are required.", nameof(options));
         }
 
+        candidates ??= Array.Empty<VotingCandidate>();
+        foreach (var candidate in candidates)
+        {
+            if (candidate.UserId == Guid.Empty || !options.Contains(candidate.Option))
+            {
+                throw new ArgumentException("Each candidate must be one of the options.", nameof(candidates));
+            }
+
+            if (candidate.Pitch is { Length: > VotingCandidate.MaxPitchLength })
+            {
+                throw new ArgumentException("Candidate pitch is too long.", nameof(candidates));
+            }
+        }
+
+        if (candidates.Select(c => c.UserId).Distinct().Count() != candidates.Count ||
+            candidates.Select(c => c.Option).Distinct().Count() != candidates.Count)
+        {
+            throw new ArgumentException("Candidates must be distinct.", nameof(candidates));
+        }
+
         Id = id;
         TerritoryId = territoryId;
+        Candidates = candidates;
         CreatedByUserId = createdByUserId;
         Type = type;
         Title = title.Trim();
@@ -84,6 +106,11 @@ public sealed class Voting
     /// Lista de opções de voto.
     /// </summary>
     public IReadOnlyList<string> Options { get; }
+
+    /// <summary>
+    /// Candidatos (só em eleições): quem concorre em cada opção, com a proposta.
+    /// </summary>
+    public IReadOnlyList<VotingCandidate> Candidates { get; }
 
     /// <summary>
     /// Visibilidade da votação (quem pode votar).

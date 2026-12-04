@@ -2743,4 +2743,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get waitingStoreReply => 'Waiting for the store to reply.';
+
+  @override
+  String get votingTypeElection => 'Election';
+
+  @override
+  String get electionCandidatesLabel => 'Candidates';
+
+  @override
+  String get electionCandidatesHint => 'Only residents of the territory can run. The name appears on the ballot.';
+
+  @override
+  String get addCandidate => 'Add candidate';
+
+  @override
+  String get removeCandidate => 'Remove candidate';
+
+  @override
+  String get candidatePitchLabel => 'Proposal (optional)';
+
+  @override
+  String get electionNeedsTwoCandidates => 'An election needs at least 2 candidates.';
+
+  @override
+  String get searchResidentsHint => 'Search residents by name';
+
+  @override
+  String get noResidentsFound => 'No residents found.';
 }

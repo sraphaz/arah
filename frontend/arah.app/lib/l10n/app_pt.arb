@@ -989,5 +989,14 @@
   "myQuestionsTitle": "Suas perguntas",
   "storeReplied": "A loja respondeu: {reply}",
   "@storeReplied": {"placeholders": {"reply": {"type": "String"}}},
-  "waitingStoreReply": "Esperando a resposta da loja."
+  "waitingStoreReply": "Esperando a resposta da loja.",
+  "votingTypeElection": "Eleição",
+  "electionCandidatesLabel": "Candidatos",
+  "electionCandidatesHint": "Só moradores do território podem concorrer. O nome aparece na cédula.",
+  "addCandidate": "Adicionar candidato",
+  "removeCandidate": "Tirar candidato",
+  "candidatePitchLabel": "Proposta (opcional)",
+  "electionNeedsTwoCandidates": "A eleição precisa de pelo menos 2 candidatos.",
+  "searchResidentsHint": "Buscar morador pelo nome",
+  "noResidentsFound": "Nenhum morador encontrado."
 }

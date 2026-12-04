@@ -5193,6 +5193,60 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Esperando a resposta da loja.'**
   String get waitingStoreReply;
+
+  /// No description provided for @votingTypeElection.
+  ///
+  /// In pt, this message translates to:
+  /// **'Eleição'**
+  String get votingTypeElection;
+
+  /// No description provided for @electionCandidatesLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Candidatos'**
+  String get electionCandidatesLabel;
+
+  /// No description provided for @electionCandidatesHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só moradores do território podem concorrer. O nome aparece na cédula.'**
+  String get electionCandidatesHint;
+
+  /// No description provided for @addCandidate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar candidato'**
+  String get addCandidate;
+
+  /// No description provided for @removeCandidate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar candidato'**
+  String get removeCandidate;
+
+  /// No description provided for @candidatePitchLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Proposta (opcional)'**
+  String get candidatePitchLabel;
+
+  /// No description provided for @electionNeedsTwoCandidates.
+  ///
+  /// In pt, this message translates to:
+  /// **'A eleição precisa de pelo menos 2 candidatos.'**
+  String get electionNeedsTwoCandidates;
+
+  /// No description provided for @searchResidentsHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Buscar morador pelo nome'**
+  String get searchResidentsHint;
+
+  /// No description provided for @noResidentsFound.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum morador encontrado.'**
+  String get noResidentsFound;
 }
 
 class _AppLocalizationsDelegate

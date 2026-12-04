@@ -130,4 +130,38 @@ public sealed class ConnectionServiceTests
         var accepted = await service.GetConnectionsAsync(requester, ConnectionStatus.Accepted, CancellationToken.None);
         Assert.Empty(accepted);
     }
+
+    [Fact]
+    public async Task SearchUsersAsync_DirectoryMode_IncludesSelfAndConnections()
+    {
+        var dataStore = new InMemoryDataStore();
+        var sharedStore = new InMemorySharedStore();
+        var service = CreateService(dataStore, sharedStore);
+        var memberships = new InMemoryTerritoryMembershipRepository(sharedStore);
+        var territoryId = Guid.NewGuid();
+        var me = sharedStore.Users[0];
+        var friend = sharedStore.Users[1];
+        foreach (var user in new[] { me, friend })
+        {
+            await memberships.AddAsync(
+                new Arah.Domain.Membership.TerritoryMembership(
+                    Guid.NewGuid(), user.Id, territoryId, Arah.Domain.Membership.MembershipRole.Resident,
+                    Arah.Domain.Membership.ResidencyVerification.None, null, null, DateTime.UtcNow),
+                CancellationToken.None);
+        }
+        await service.RequestConnectionAsync(me.Id, friend.Id, null, CancellationToken.None);
+
+        var asConnection = await service.SearchUsersAsync(
+            me.Id, friend.DisplayName, territoryId, Arah.Domain.Membership.MembershipRole.Resident, 20, CancellationToken.None);
+        var asDirectory = await service.SearchUsersAsync(
+            me.Id, friend.DisplayName, territoryId, Arah.Domain.Membership.MembershipRole.Resident, 20, CancellationToken.None,
+            excludeConnections: false);
+        var self = await service.SearchUsersAsync(
+            me.Id, me.DisplayName, territoryId, Arah.Domain.Membership.MembershipRole.Resident, 20, CancellationToken.None,
+            excludeConnections: false);
+
+        Assert.DoesNotContain(asConnection, u => u.Id == friend.Id);
+        Assert.Contains(asDirectory, u => u.Id == friend.Id);
+        Assert.Contains(self, u => u.Id == me.Id);
+    }
 }

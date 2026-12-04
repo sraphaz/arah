@@ -9,6 +9,7 @@ import '../../../../core/providers/current_territory_name_provider.dart';
 import '../../../../core/providers/territory_provider.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../membership/presentation/providers/residency_requests_provider.dart';
 import '../../data/models/work_item.dart';
 import '../providers/moderation_provider.dart';
 
@@ -24,6 +25,7 @@ class ModerationScreen extends ConsumerWidget {
     final territoryId = ref.watch(selectedTerritoryIdValueProvider);
     final state = ref.watch(moderationProvider);
     final notifier = ref.read(moderationProvider.notifier);
+    final residencyRequests = ref.watch(pendingResidencyRequestsCountProvider);
 
     if (territoryId == null || territoryId.isEmpty) {
       return ArahPage(
@@ -93,6 +95,16 @@ class ModerationScreen extends ConsumerWidget {
           ),
         ],
       ),
+      if (residencyRequests > 0) ...[
+        const SizedBox(height: ArahSpace.lg),
+        ArahListItem(
+          leading: const ArahIconTile(symbol: 'how_to_reg', tone: ArahTone.event, size: 38),
+          title: l10n.residencyRequestsTitle,
+          subtitle: l10n.residencyRequestsWaiting('$residencyRequests'),
+          trailing: const ArahChevron(),
+          onTap: () => context.push('/residency-requests'),
+        ),
+      ],
       const SizedBox(height: ArahSpace.xl),
       ArahSectionLabel(l10n.curationQueueTitle, symbol: 'rule'),
       const SizedBox(height: ArahSpace.md),

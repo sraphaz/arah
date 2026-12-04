@@ -9,6 +9,21 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Pedidos para morar: aprovar e recusar no app (2026-12-04)
+
+- Até aqui, o pedido de residência saía do app para a curadoria (ou para as pessoas indicadas), mas ninguém tinha onde responder.
+- Nova tela "Pedidos para morar" (`/residency-requests`). Cada pedido mostra:
+  - quem pediu, com toque para o perfil;
+  - a mensagem;
+  - há quanto tempo foi feito.
+- Respostas:
+  - **Aprovar** torna a pessoa moradora;
+  - **Recusar** pede confirmação.
+  - Um pedido que já não é seu (403) avisa e continua na lista.
+- O atalho aparece na Gestão e no Perfil quando há pedidos esperando ("N esperando resposta").
+- BFF: jornada `join-requests` → `api/v1/join-requests` (`incoming/paged`, `{id}/approve`, `{id}/reject`), fora do cache.
+- Testes: `residency_requests_screen_test.dart`, o atalho no `profile_screen_test.dart`, e a rota e o cache no BFF.
+
 ### Adicionado — Perfil de outra pessoa no app (2026-12-04)
 
 - Nova tela `/people/:userId`, que mostra:

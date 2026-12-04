@@ -3138,4 +3138,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupBuyActionError => 'Could not complete. Try again.';
+
+  @override
+  String groupBuyTierHeader(String count, String unit) {
+    return '${count}+ ${unit}';
+  }
 }

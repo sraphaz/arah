@@ -9,6 +9,12 @@ import '../data/group_buy.dart';
 /// Centavos em reais no formato do idioma.
 String groupBuyPrice(BuildContext context, int cents) => formatMoney(cents / 100, locale: moneyLocaleOf(context));
 
+/// Preço curto para as faixas: sem centavos quando é valor redondo (R\$ 2.400).
+String groupBuyShortPrice(BuildContext context, int cents) {
+  if (cents % 100 != 0) return groupBuyPrice(context, cents);
+  return NumberFormat.simpleCurrency(locale: moneyLocaleOf(context), name: 'BRL', decimalDigits: 0).format(cents ~/ 100);
+}
+
 /// Prazo no formato do idioma, com ano.
 String groupBuyDate(BuildContext context, DateTime date) =>
     DateFormat.yMd(Localizations.localeOf(context).toLanguageTag()).format(date.toLocal());
@@ -105,13 +111,23 @@ class GroupBuyTiersRow extends StatelessWidget {
                 borderWidth: active ? 1.5 : 1,
                 child: Column(
                   children: [
+                    // Como no handoff: "10+ famílias" em cima, o preço embaixo.
                     Text(
-                      groupBuyPrice(context, tier.priceCents),
-                      style: context.type.cardTitle.copyWith(color: active ? colors.primary : null),
+                      l10n.groupBuyTierHeader('${tier.minQuantity}', groupBuy.unit),
+                      style: context.type.caption,
                       textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: ArahSpace.xxs),
-                    Text(l10n.groupBuyFrom('${tier.minQuantity}'), style: context.type.caption, textAlign: TextAlign.center),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        groupBuyShortPrice(context, tier.priceCents),
+                        style: context.type.cardTitle.copyWith(color: active ? colors.primary : null),
+                        maxLines: 1,
+                      ),
+                    ),
                   ],
                 ),
               );

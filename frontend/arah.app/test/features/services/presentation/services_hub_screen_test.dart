@@ -28,11 +28,11 @@ void main() {
 
     // Itens "Em breve" ficam abaixo do fold no ListView lazy — rola até achar.
     await tester.scrollUntilVisible(
-      find.text('F17'),
+      find.text('F18'),
       200,
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('Em breve'), findsWidgets);
-    expect(find.text('F17'), findsOneWidget);
+    expect(find.text('F18'), findsOneWidget);
   });
 }

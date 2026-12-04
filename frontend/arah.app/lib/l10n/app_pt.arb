@@ -1125,5 +1125,7 @@
   "groupBuyCreated": "Compra coletiva aberta.",
   "groupBuyInvalidForm": "Confira os campos: meta, prazo e pelo menos uma faixa com preço.",
   "groupBuyPricesMustDrop": "O preço não pode subir quando a quantidade aumenta.",
-  "groupBuyActionError": "Não foi possível concluir. Tente de novo."
+  "groupBuyActionError": "Não foi possível concluir. Tente de novo.",
+  "groupBuyTierHeader": "{count}+ {unit}",
+  "@groupBuyTierHeader": {"placeholders": {"count": {"type": "String"}, "unit": {"type": "String"}}}
 }

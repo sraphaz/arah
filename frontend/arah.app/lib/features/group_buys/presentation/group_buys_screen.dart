@@ -167,7 +167,7 @@ class GroupBuyCard extends StatelessWidget {
             spacing: ArahSpace.xs,
             runSpacing: ArahSpace.xs,
             children: [
-              if (price != null) ArahBadge(l10n.groupBuyEach(groupBuyPrice(context, price.priceCents)), tone: ArahTone.event, symbol: 'sell'),
+              if (price != null) ArahBadge(l10n.groupBuyEach(groupBuyShortPrice(context, price.priceCents)), tone: ArahTone.event, symbol: 'sell'),
               if (groupBuy.joined) ArahBadge(l10n.groupBuyMine('${groupBuy.myQuantity}'), tone: ArahTone.canopy, symbol: 'check_circle'),
             ],
           ),

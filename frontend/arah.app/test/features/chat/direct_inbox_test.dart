@@ -13,6 +13,13 @@ class _FakeChatRepository implements ChatRepository {
   _FakeChatRepository(this.direct);
 
   final List<DirectConversation> direct;
+  List<ChatConversationSummary> channels = const [];
+
+  @override
+  Future<List<ChatConversationSummary>> listChannels(String territoryId) async => channels;
+
+  @override
+  Future<List<ChatConversationSummary>> listGroups(String territoryId) async => const [];
   final opened = <String>[];
   final marked = <String>[];
   List<ChatMessage> messages = const [];
@@ -134,5 +141,32 @@ void main() {
     addTearDown(sub.close);
     await pumpEventQueue();
     expect(repo.marked, isEmpty);
+  });
+
+  test('ponto de não lida já conta canais na primeira carga, com a aba de conversas aberta', () async {
+    final repo = _FakeChatRepository(const [])
+      ..channels = const [
+        ChatConversationSummary(id: 'ch1', name: 'Praça', kind: 'TERRITORYPUBLIC', status: 'ACTIVE', unreadCount: 2),
+      ];
+    final container = ProviderContainer(overrides: [
+      chatRepositoryProvider.overrideWithValue(repo),
+      selectedTerritoryIdValueProvider.overrideWithValue('t1'),
+    ]);
+    addTearDown(container.dispose);
+    final sub = container.listen(chatListProvider, (_, __) {});
+    addTearDown(sub.close);
+    await pumpEventQueue();
+
+    expect(sub.read().tab, ChatListTab.direct);
+    expect(sub.read().hasUnread, isTrue);
+  });
+
+  test('DM não lida de quem foi bloqueado não acende o ponto', () {
+    const state = ChatListState(direct: [
+      DirectConversation(conversationId: 'c1', otherUserId: 'u2', otherDisplayName: 'X', hasUnread: true),
+    ]);
+    expect(state.hasUnread, isTrue);
+    expect(state.hasUnreadExcluding({'u2'}), isFalse);
+    expect(state.hasUnreadExcluding({'u3'}), isTrue);
   });
 }

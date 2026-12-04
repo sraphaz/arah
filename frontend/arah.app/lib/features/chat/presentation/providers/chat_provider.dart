@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/app_providers.dart';
 import '../../../../core/providers/territory_provider.dart';
+import '../../../safety/presentation/providers/safety_providers.dart';
 import '../../data/models/chat_models.dart';
 import '../../data/repositories/chat_repository.dart';
 
@@ -37,8 +38,12 @@ class ChatListState {
       tab == ChatListTab.direct ? direct.isEmpty : activeItems.isEmpty;
 
   /// Alguma conversa com mensagem não lida (ponto na top bar).
-  bool get hasUnread =>
-      direct.any((d) => d.hasUnread) ||
+  bool get hasUnread => hasUnreadExcluding(const {});
+
+  /// Como [hasUnread], sem contar DMs de quem foi bloqueado (a caixa de
+  /// entrada também não as mostra).
+  bool hasUnreadExcluding(Set<String> blockedUserIds) =>
+      direct.any((d) => d.hasUnread && !blockedUserIds.contains(d.otherUserId)) ||
       [...channels, ...groups].any((c) => c.unreadCount > 0);
 
   ChatListState copyWith({
@@ -61,7 +66,7 @@ class ChatListState {
 
 class ChatListNotifier extends StateNotifier<ChatListState> {
   ChatListNotifier(this._ref) : super(const ChatListState()) {
-    refresh();
+    refreshAll();
   }
 
   final Ref _ref;
@@ -71,6 +76,45 @@ class ChatListNotifier extends StateNotifier<ChatListState> {
   void setTab(ChatListTab tab) {
     state = state.copyWith(tab: tab);
     refresh();
+  }
+
+  /// Carrega as três listas de uma vez: o ponto de não lida na top bar
+  /// precisa de DMs, canais e grupos, qualquer que seja a aba aberta.
+  Future<void> refreshAll() async {
+    final territoryId = _ref.read(selectedTerritoryIdValueProvider);
+    if (territoryId == null || territoryId.isEmpty) {
+      state = const ChatListState();
+      return;
+    }
+    state = state.copyWith(isLoading: true);
+    Future<T?> safe<T>(Future<T> Function() load) async {
+      try {
+        return await load();
+      } catch (_) {
+        return null;
+      }
+    }
+
+    final results = await Future.wait([
+      safe(() => _repo.listDirect(territoryId)),
+      safe(() => _repo.listChannels(territoryId)),
+      safe(() => _repo.listGroups(territoryId)),
+    ]);
+    if (!mounted) return;
+    final direct = results[0] as List<DirectConversation>?;
+    final channels = results[1] as List<ChatConversationSummary>?;
+    final groups = results[2] as List<ChatConversationSummary>?;
+    final failedActive = switch (state.tab) {
+      ChatListTab.direct => direct == null,
+      ChatListTab.channels => channels == null,
+      ChatListTab.groups => groups == null,
+    };
+    state = state.copyWith(
+      direct: direct,
+      channels: channels,
+      groups: groups,
+      error: failedActive ? StateError('load failed') : null,
+    );
   }
 
   Future<void> refresh() async {
@@ -167,7 +211,11 @@ class ChatConversationNotifier extends StateNotifier<ChatConversationState> {
   Future<void> send(String text) async {
     if (text.trim().isEmpty) return;
     final message = await _repo.sendMessage(conversationId: conversationId, text: text.trim());
-    state = ChatConversationState(messages: [...state.messages, message]);
+    if (mounted) state = ChatConversationState(messages: [...state.messages, message]);
+    // Prévia e ordem da caixa de entrada acompanham a mensagem nova.
+    if (_ref.exists(chatListProvider)) {
+      await _ref.read(chatListProvider.notifier).refresh();
+    }
   }
 }
 
@@ -179,4 +227,12 @@ final chatListProvider =
 final chatConversationProvider = StateNotifierProvider.autoDispose
     .family<ChatConversationNotifier, ChatConversationState, String>((ref, conversationId) {
   return ChatConversationNotifier(ref, conversationId);
+});
+
+/// Ponto de não lida da top bar: ignora DMs de quem foi bloqueado e reage a
+/// bloquear e desbloquear.
+final chatHasUnreadProvider = Provider<bool>((ref) {
+  final state = ref.watch(chatListProvider);
+  final blocked = ref.watch(blockedUserIdsProvider);
+  return state.hasUnreadExcluding(blocked);
 });

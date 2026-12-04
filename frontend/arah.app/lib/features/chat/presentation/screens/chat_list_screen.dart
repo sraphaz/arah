@@ -25,7 +25,12 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> with SingleTick
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    // A aba guardada no provider (que a top bar mantém vivo) decide onde começa.
+    _tabController = TabController(
+      length: 3,
+      vsync: this,
+      initialIndex: ref.read(chatListProvider).tab.index,
+    );
     _tabController.addListener(_onTabChanged);
   }
 
@@ -174,8 +179,12 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> with SingleTick
                 l10n, conversation.kind, conversation.status),
             unread: conversation.unreadCount > 0,
             trailing: const ArahChevron(),
-            onTap: () => context.push(
-                '/chat/${conversation.id}?title=${Uri.encodeComponent(conversation.name)}'),
+            onTap: () async {
+              await context.push(
+                  '/chat/${conversation.id}?title=${Uri.encodeComponent(conversation.name)}');
+              // Na volta, prévia, hora e não lidas já refletem a conversa.
+              await notifier.refresh();
+            },
           ),
       ],
     );
@@ -224,8 +233,11 @@ class _DirectInbox extends ConsumerWidget {
         for (final item in items)
           DirectInboxRow(
             item: item,
-            onTap: () => context.push(
-                '/chat/${item.conversationId}?title=${Uri.encodeComponent(item.otherDisplayName)}'),
+            onTap: () async {
+              await context.push(
+                  '/chat/${item.conversationId}?title=${Uri.encodeComponent(item.otherDisplayName)}');
+              await notifier.refresh();
+            },
           ),
       ],
     );

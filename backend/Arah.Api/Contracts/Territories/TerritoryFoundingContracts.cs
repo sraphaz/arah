@@ -15,7 +15,8 @@ public sealed record TerritoryFoundingResponse(
     Guid? FounderUserId,
     string? FounderName,
     bool IsFounder,
-    bool CanFound);
+    bool CanFound,
+    int FoundingDays);
 
 /// <summary>Localização de quem funda (precisa estar dentro do território).</summary>
 public sealed record FoundTerritoryRequest(double Latitude, double Longitude);

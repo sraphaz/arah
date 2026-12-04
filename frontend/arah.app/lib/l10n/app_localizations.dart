@@ -7563,6 +7563,204 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Motivo: {reason}'**
   String moderationReportReason(String reason);
+
+  /// No description provided for @foundingTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fundar o território'**
+  String get foundingTitle;
+
+  /// No description provided for @foundingUseLocation.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usar minha localização'**
+  String get foundingUseLocation;
+
+  /// No description provided for @foundingGoToTerritory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ir para o território'**
+  String get foundingGoToTerritory;
+
+  /// No description provided for @foundingCopyInvite.
+  ///
+  /// In pt, this message translates to:
+  /// **'Copiar convite para vizinhos'**
+  String get foundingCopyInvite;
+
+  /// No description provided for @foundingInviteText.
+  ///
+  /// In pt, this message translates to:
+  /// **'Acabei de fundar {territory} no Arah, o app do nosso território. Baixe e entre: vamos cuidar daqui juntos.'**
+  String foundingInviteText(String territory);
+
+  /// No description provided for @foundingInviteCopied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Convite copiado. Mande para quem mora aqui.'**
+  String get foundingInviteCopied;
+
+  /// No description provided for @foundingNoLocation.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não conseguimos sua localização. Ative a localização e tente de novo.'**
+  String get foundingNoLocation;
+
+  /// No description provided for @foundingOutside.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua localização está fora de {territory}. Para fundar, você precisa estar no território.'**
+  String foundingOutside(String territory);
+
+  /// No description provided for @foundingTaken.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alguém já fundou {territory}. Peça para morar aqui pela confirmação de residência.'**
+  String foundingTaken(String territory);
+
+  /// No description provided for @foundingDisabled.
+  ///
+  /// In pt, this message translates to:
+  /// **'A fundação de territórios está desligada no momento.'**
+  String get foundingDisabled;
+
+  /// No description provided for @foundingError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível fundar agora. Tente de novo.'**
+  String get foundingError;
+
+  /// No description provided for @foundingIntroTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seja a primeira pessoa de {territory}'**
+  String foundingIntroTitle(String territory);
+
+  /// No description provided for @foundingIntroLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ninguém mora aqui no Arah ainda. Quem funda abre o caminho para os vizinhos.'**
+  String get foundingIntroLead;
+
+  /// No description provided for @foundingPointLocation.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você confirma pela localização que está dentro do território.'**
+  String get foundingPointLocation;
+
+  /// No description provided for @foundingPointCurator.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você vira moradora verificada e cuida da curadoria provisória: aprova os próximos moradores e a moderação.'**
+  String get foundingPointCurator;
+
+  /// No description provided for @foundingPointUntil.
+  ///
+  /// In pt, this message translates to:
+  /// **'A curadoria provisória vale até o território ter {goal} moradores ou por {days} dias.'**
+  String foundingPointUntil(String goal, String days);
+
+  /// No description provided for @foundingPointElection.
+  ///
+  /// In pt, this message translates to:
+  /// **'Depois, os moradores elegem a curadoria. Até lá, você segue cuidando.'**
+  String get foundingPointElection;
+
+  /// No description provided for @foundingNotForYou.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você não pode fundar este território (por exemplo, se já mora em outro).'**
+  String get foundingNotForYou;
+
+  /// No description provided for @foundingConfirmTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirme que você está aqui'**
+  String get foundingConfirmTitle;
+
+  /// No description provided for @foundingConfirmLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vamos usar sua localização uma vez para conferir que você está em {territory}.'**
+  String foundingConfirmLead(String territory);
+
+  /// No description provided for @foundingPrivacy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua localização exata não fica visível para ninguém.'**
+  String get foundingPrivacy;
+
+  /// No description provided for @foundingWelcomeTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você fundou {territory}!'**
+  String foundingWelcomeTitle(String territory);
+
+  /// No description provided for @foundingWelcomeBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agora convide quem mora aqui. Você cuida da curadoria até chegarmos a {goal} moradores ou por {days} dias; depois, a comunidade elege quem cuida.'**
+  String foundingWelcomeBody(String goal, String days);
+
+  /// No description provided for @foundingProgress.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} de {goal} moradores'**
+  String foundingProgress(String count, String goal);
+
+  /// No description provided for @foundingBannerOpenTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ninguém fundou {territory} ainda'**
+  String foundingBannerOpenTitle(String territory);
+
+  /// No description provided for @foundingBannerOpenBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mora aqui? Seja a primeira pessoa.'**
+  String get foundingBannerOpenBody;
+
+  /// No description provided for @foundingBannerFounderTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você fundou {territory}'**
+  String foundingBannerFounderTitle(String territory);
+
+  /// No description provided for @foundingBannerUntil.
+  ///
+  /// In pt, this message translates to:
+  /// **'curadoria provisória até {date}'**
+  String foundingBannerUntil(String date);
+
+  /// No description provided for @foundingBannerFormingTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'{territory} em formação'**
+  String foundingBannerFormingTitle(String territory);
+
+  /// No description provided for @foundingBannerBy.
+  ///
+  /// In pt, this message translates to:
+  /// **'fundado por {name}'**
+  String foundingBannerBy(String name);
+
+  /// No description provided for @foundingBannerElectionTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Hora de eleger a curadoria de {territory}'**
+  String foundingBannerElectionTitle(String territory);
+
+  /// No description provided for @foundingBannerElectionFounder.
+  ///
+  /// In pt, this message translates to:
+  /// **'A fundação terminou. Abra a eleição de curadoria em Governança.'**
+  String get foundingBannerElectionFounder;
+
+  /// No description provided for @foundingBannerElectionMember.
+  ///
+  /// In pt, this message translates to:
+  /// **'A fundação terminou. Os moradores vão eleger quem cuida da curadoria.'**
+  String get foundingBannerElectionMember;
 }
 
 class _AppLocalizationsDelegate

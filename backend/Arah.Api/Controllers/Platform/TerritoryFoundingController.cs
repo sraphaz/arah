@@ -74,5 +74,5 @@ public sealed class TerritoryFoundingController : ControllerBase
 
     private static TerritoryFoundingResponse ToResponse(TerritoryFoundingStatus s) => new(
         s.TerritoryId, s.Phase.ToString(), s.Enabled, s.ResidentCount, s.ResidentGoal, s.StartedAtUtc, s.EndsAtUtc,
-        s.FounderUserId, s.FounderName, s.IsFounder, s.CanFound);
+        s.FounderUserId, s.FounderName, s.IsFounder, s.CanFound, s.FoundingDays);
 }

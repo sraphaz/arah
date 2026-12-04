@@ -3998,4 +3998,133 @@ class AppLocalizationsEn extends AppLocalizations {
   String moderationReportReason(String reason) {
     return 'Reason: ${reason}';
   }
+
+  @override
+  String get foundingTitle => 'Found the territory';
+
+  @override
+  String get foundingUseLocation => 'Use my location';
+
+  @override
+  String get foundingGoToTerritory => 'Go to the territory';
+
+  @override
+  String get foundingCopyInvite => 'Copy invite for neighbors';
+
+  @override
+  String foundingInviteText(String territory) {
+    return 'I just founded ${territory} on Arah, our territory app. Download it and join: let\'s look after this place together.';
+  }
+
+  @override
+  String get foundingInviteCopied => 'Invite copied. Send it to people who live here.';
+
+  @override
+  String get foundingNoLocation => 'We could not get your location. Turn on location and try again.';
+
+  @override
+  String foundingOutside(String territory) {
+    return 'Your location is outside ${territory}. To found it, you need to be in the territory.';
+  }
+
+  @override
+  String foundingTaken(String territory) {
+    return 'Someone already founded ${territory}. Ask to live here through the residency confirmation.';
+  }
+
+  @override
+  String get foundingDisabled => 'Territory founding is turned off right now.';
+
+  @override
+  String get foundingError => 'Could not found the territory now. Try again.';
+
+  @override
+  String foundingIntroTitle(String territory) {
+    return 'Be the first person in ${territory}';
+  }
+
+  @override
+  String get foundingIntroLead => 'Nobody lives here on Arah yet. Whoever founds it opens the way for the neighbors.';
+
+  @override
+  String get foundingPointLocation => 'You confirm by location that you are inside the territory.';
+
+  @override
+  String get foundingPointCurator => 'You become a verified resident and look after provisional curation: you approve the next residents and moderation.';
+
+  @override
+  String foundingPointUntil(String goal, String days) {
+    return 'Provisional curation lasts until the territory has ${goal} residents or for ${days} days.';
+  }
+
+  @override
+  String get foundingPointElection => 'Then residents elect the curators. Until then, you keep looking after it.';
+
+  @override
+  String get foundingNotForYou => 'You cannot found this territory (for example, if you already live in another one).';
+
+  @override
+  String get foundingConfirmTitle => 'Confirm you are here';
+
+  @override
+  String foundingConfirmLead(String territory) {
+    return 'We will use your location once to check that you are in ${territory}.';
+  }
+
+  @override
+  String get foundingPrivacy => 'Your exact location is not visible to anyone.';
+
+  @override
+  String foundingWelcomeTitle(String territory) {
+    return 'You founded ${territory}!';
+  }
+
+  @override
+  String foundingWelcomeBody(String goal, String days) {
+    return 'Now invite the people who live here. You look after curation until we reach ${goal} residents or for ${days} days; then the community elects who looks after it.';
+  }
+
+  @override
+  String foundingProgress(String count, String goal) {
+    return '${count} of ${goal} residents';
+  }
+
+  @override
+  String foundingBannerOpenTitle(String territory) {
+    return 'Nobody has founded ${territory} yet';
+  }
+
+  @override
+  String get foundingBannerOpenBody => 'Live here? Be the first person.';
+
+  @override
+  String foundingBannerFounderTitle(String territory) {
+    return 'You founded ${territory}';
+  }
+
+  @override
+  String foundingBannerUntil(String date) {
+    return 'provisional curation until ${date}';
+  }
+
+  @override
+  String foundingBannerFormingTitle(String territory) {
+    return '${territory} is forming';
+  }
+
+  @override
+  String foundingBannerBy(String name) {
+    return 'founded by ${name}';
+  }
+
+  @override
+  String foundingBannerElectionTitle(String territory) {
+    return 'Time to elect the curators of ${territory}';
+  }
+
+  @override
+  String get foundingBannerElectionFounder => 'The founding is over. Open the curators election in Governance.';
+
+  @override
+  String get foundingBannerElectionMember => 'The founding is over. Residents will elect who looks after curation.';
 }

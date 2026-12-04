@@ -19,7 +19,8 @@ public sealed record TerritoryFoundingStatus(
     Guid? FounderUserId,
     string? FounderName,
     bool IsFounder,
-    bool CanFound);
+    bool CanFound,
+    int FoundingDays);
 
 /// <summary>
 /// Fase de fundação de territórios novos. Num território sem moradores verificados e sem curadoria,
@@ -181,7 +182,8 @@ public sealed class TerritoryFoundingService
                 founding.FounderUserId,
                 founder?.DisplayName,
                 founding.FounderUserId == userId,
-                CanFound: false);
+                CanFound: false,
+                FoundingDays: (int)Math.Round((founding.EndsAtUtc - founding.StartedAtUtc).TotalDays));
         }
 
         // Sem registro de fundação: território já vivo (moradores verificados ou curadoria) ou aberto.
@@ -197,7 +199,7 @@ public sealed class TerritoryFoundingService
 
         return new TerritoryFoundingStatus(
             territory.Id, phase, _options.Enabled, residents.Count, Math.Max(1, _options.ResidentGoal),
-            null, null, null, null, false, canFound);
+            null, null, null, null, false, canFound, Math.Max(1, _options.MaxDays));
     }
 
     /// <summary>A equipe da plataforma acompanha cada fundação (uma notificação para os administradores).</summary>

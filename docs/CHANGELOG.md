@@ -9,6 +9,25 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Fundação de territórios novos (2026-12-04)
+
+- **Pessoa fundadora**: num território sem moradores verificados nem curadoria, a primeira pessoa que confirma pela localização que está dentro do contorno funda o território:
+  - a residência fica verificada e ela recebe a curadoria provisória, para aprovar os próximos moradores e cuidar da moderação;
+  - a fundação dura até o território ter o mínimo de moradores ou até o prazo, os dois configuráveis (`TerritoryFounding__ResidentGoal`, padrão 10; `TerritoryFounding__MaxDays`, padrão 90; `TerritoryFounding__Enabled`);
+  - depois vem a eleição de curadoria, e até ela a fundadora segue cuidando;
+  - só uma pessoa funda, cada fundação é auditada e os administradores são avisados.
+- **App**: o feed convida a fundar ("Ninguém fundou Cunha ainda"). A jornada explica o que é fundar, confirma pela localização e dá as boas-vindas com um convite para copiar. Depois:
+  - quem fundou vê "3 de 10 moradores · curadoria provisória até…";
+  - os outros veem "Cunha em formação";
+  - no fim da fundação aparece "Hora de eleger a curadoria".
+- **API**: `GET/POST api/v1/territories/{id}/founding` (fora do cache do BFF).
+
+### Corrigido — Cadastro do município e conferência de residência (2026-12-04)
+
+- **Conferência pela localização**: agora usa o contorno do território (malha do IBGE ou desenho). Antes media só 5 km até o centro e recusava quem mora longe do centro de um município grande. O raio de quem não tem contorno é configurável (`ResidencyGeo__DefaultRadiusKm`).
+- **Um território por município**: o código do IBGE fica ligado ao território. Se duas pessoas cadastrarem o mesmo município ao mesmo tempo, fica o primeiro território.
+- **Serviços de geolocalização configuráveis**: endereço e contato do Nominatim e endereços do IBGE (`GeoServices__*`).
+
 ### Adicionado — Denúncia de conteúdo nas funções da comunidade (2026-12-04)
 
 - **App**: o "⋯" no detalhe de pedido, oferta, troca, hospedagem, compra coletiva e entrega permite denunciar o conteúdo, ver o perfil, mandar mensagem, denunciar ou bloquear quem publicou. Quem publicou não vê o "⋯".

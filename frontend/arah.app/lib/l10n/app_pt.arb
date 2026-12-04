@@ -903,9 +903,8 @@
   "mapPlaceConfirmed": "Obrigado por confirmar.",
   "mapConfirmResidentsOnly": "Só moradores podem confirmar lugares.",
   "mapConfirmError": "Não foi possível confirmar.",
-  "placeCategoryShop": "Comércio",
-  "placeCategoryService": "Serviço",
-  "placeCategoryNature": "Espaço natural",
-  "placeCategoryMeeting": "Ponto de encontro",
-  "placeCategoryOther": "Outro"
+  "placeCategoryBusiness": "Comércio ou serviço",
+  "placeCategoryGovernment": "Órgão público",
+  "placeCategoryPublic": "Espaço público",
+  "placeCategoryNature": "Espaço natural"
 }

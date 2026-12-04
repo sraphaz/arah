@@ -59,9 +59,8 @@ final suggestedPinsProvider =
 /// Categorias de lugar (valor gravado, no mesmo padrão dos lugares já
 /// cadastrados: minúsculas em português).
 const kPlaceCategories = [
-  'comércio',
-  'serviço',
+  'estabelecimento',
+  'órgão do governo',
+  'espaço público',
   'espaço natural',
-  'ponto de encontro',
-  'outro',
 ];

@@ -66,7 +66,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final initialZoom = _initialZoom(geo, pinsAsync.valueOrNull);
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final suggested = hasTerritoryId(territoryId)
+    // Sugestões feitas agora são entidades: só entram quando o filtro mostra tudo.
+    final suggested = hasTerritoryId(territoryId) && pinsFilter == MapPinsFilter.all
         ? ref.watch(suggestedPinsProvider(territoryId!))
         : const <MapPin>[];
     final pins = [
@@ -614,11 +615,11 @@ bool hasTerritoryId(String? id) => id != null && id.isNotEmpty;
 /// Rótulo da categoria de lugar no idioma do app.
 String placeCategoryLabel(AppLocalizations l10n, String category) =>
     switch (category) {
-      'comércio' => l10n.placeCategoryShop,
-      'serviço' => l10n.placeCategoryService,
+      'estabelecimento' => l10n.placeCategoryBusiness,
+      'órgão do governo' => l10n.placeCategoryGovernment,
+      'espaço público' => l10n.placeCategoryPublic,
       'espaço natural' => l10n.placeCategoryNature,
-      'ponto de encontro' => l10n.placeCategoryMeeting,
-      _ => l10n.placeCategoryOther,
+      _ => category,
     };
 
 /// Sugerir um lugar no ponto tocado: nome e categoria. Devolve o pin criado.

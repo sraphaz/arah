@@ -2502,17 +2502,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mapConfirmError => 'Could not confirm.';
 
   @override
-  String get placeCategoryShop => 'Shop';
+  String get placeCategoryBusiness => 'Shop or service';
 
   @override
-  String get placeCategoryService => 'Service';
+  String get placeCategoryGovernment => 'Public office';
+
+  @override
+  String get placeCategoryPublic => 'Public space';
 
   @override
   String get placeCategoryNature => 'Natural area';
-
-  @override
-  String get placeCategoryMeeting => 'Meeting point';
-
-  @override
-  String get placeCategoryOther => 'Other';
 }

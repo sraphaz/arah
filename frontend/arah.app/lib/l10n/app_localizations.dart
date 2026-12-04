@@ -4780,35 +4780,29 @@ abstract class AppLocalizations {
   /// **'Não foi possível confirmar.'**
   String get mapConfirmError;
 
-  /// No description provided for @placeCategoryShop.
+  /// No description provided for @placeCategoryBusiness.
   ///
   /// In pt, this message translates to:
-  /// **'Comércio'**
-  String get placeCategoryShop;
+  /// **'Comércio ou serviço'**
+  String get placeCategoryBusiness;
 
-  /// No description provided for @placeCategoryService.
+  /// No description provided for @placeCategoryGovernment.
   ///
   /// In pt, this message translates to:
-  /// **'Serviço'**
-  String get placeCategoryService;
+  /// **'Órgão público'**
+  String get placeCategoryGovernment;
+
+  /// No description provided for @placeCategoryPublic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Espaço público'**
+  String get placeCategoryPublic;
 
   /// No description provided for @placeCategoryNature.
   ///
   /// In pt, this message translates to:
   /// **'Espaço natural'**
   String get placeCategoryNature;
-
-  /// No description provided for @placeCategoryMeeting.
-  ///
-  /// In pt, this message translates to:
-  /// **'Ponto de encontro'**
-  String get placeCategoryMeeting;
-
-  /// No description provided for @placeCategoryOther.
-  ///
-  /// In pt, this message translates to:
-  /// **'Outro'**
-  String get placeCategoryOther;
 }
 
 class _AppLocalizationsDelegate

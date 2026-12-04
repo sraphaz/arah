@@ -77,14 +77,14 @@ void main() {
     expect(find.text('Sugerir lugar'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), '  Padaria da Praça ');
-    await tester.tap(find.text('Ponto de encontro'));
+    await tester.tap(find.text('Espaço público'));
     await tester.pump();
     await tester.tap(find.text('Enviar sugestão'));
     await tester.pumpAndSettle();
 
     expect(repo.calls, hasLength(1));
     expect(repo.calls.single['territoryId'], 't1');
-    expect(repo.calls.single['category'], 'ponto de encontro');
+    expect(repo.calls.single['category'], 'espaço público');
     expect(repo.calls.single['latitude'], -23.5);
     expect(result?.entityId, 'e1');
     expect(find.text('Sugerir lugar'), findsNothing);
@@ -115,5 +115,7 @@ void main() {
     final labels = kPlaceCategories.map((c) => placeCategoryLabel(l10n, c)).toSet();
     expect(labels, hasLength(kPlaceCategories.length));
     expect(placeCategoryLabel(l10n, 'espaço natural'), 'Espaço natural');
+    // Os valores são os aceitos pela API (MapEntityCategory.Allowed).
+    expect(kPlaceCategories, ['estabelecimento', 'órgão do governo', 'espaço público', 'espaço natural']);
   });
 }

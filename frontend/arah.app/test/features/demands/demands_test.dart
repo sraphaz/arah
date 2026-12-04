@@ -263,18 +263,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(repo.calls, contains('offer:Aulas para minha filha:null:'));
   });
-}
-
-class _FlakyDemands extends _FakeDemands {
-  _FlakyDemands() : super(open: [_demand()]);
-
-  @override
-  Future<DemandPage> list(String territoryId, {bool mine = false, int page = 1, String? direction}) async {
-    if (page > 1) throw Exception('offline');
-    return DemandPage(items: open, hasMore: true);
-  }
 
   testWidgets('ao escolher Ofereço, o formulário vira "Nova oferta" e publica oferta', (tester) async {
+    // Tela alta: o botão de publicar fica no fim do formulário.
+    tester.view.physicalSize = const Size(1200, 3600);
+    tester.view.devicePixelRatio = 1.5;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(_app(_FakeDemands(), const Scaffold(body: CreateDemandSheet(territoryId: 't1'))));
     await tester.pumpAndSettle();
     expect(find.text('Publicar pedido'), findsOneWidget);
@@ -285,4 +279,14 @@ class _FlakyDemands extends _FakeDemands {
     expect(find.text('Publicar oferta'), findsOneWidget);
     expect(find.text('Publicar pedido'), findsNothing);
   });
+}
+
+class _FlakyDemands extends _FakeDemands {
+  _FlakyDemands() : super(open: [_demand()]);
+
+  @override
+  Future<DemandPage> list(String territoryId, {bool mine = false, int page = 1, String? direction}) async {
+    if (page > 1) throw Exception('offline');
+    return DemandPage(items: open, hasMore: true);
+  }
 }

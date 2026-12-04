@@ -62,4 +62,25 @@ void main() {
       expect(results.totalVotes, 0);
     });
   });
+
+  test('eleição traz candidatos e acha o candidato de cada opção', () {
+    final voting = Voting.fromJson({
+      'id': 'e1',
+      'type': 'Election',
+      'title': 'Conselho',
+      'options': ['Dona Marta', 'Seu Tião'],
+      'candidates': [
+        {'name': 'Dona Marta', 'userId': 'u1', 'pitch': 'Pesca artesanal'},
+        {'name': 'Seu Tião', 'userId': 'u2', 'pitch': '  '},
+        {'name': '', 'userId': 'x'},
+      ],
+    });
+    expect(voting.isElection, isTrue);
+    expect(voting.candidates, hasLength(2));
+    expect(voting.candidateFor('Dona Marta')?.pitch, 'Pesca artesanal');
+    expect(voting.candidateFor('Seu Tião')?.pitch, isNull);
+    expect(voting.candidateFor('Outro'), isNull);
+    expect(const VotingCandidate(name: 'A', userId: 'u', pitch: ' x ').toJson(),
+        {'name': 'A', 'userId': 'u', 'pitch': 'x'});
+  });
 }

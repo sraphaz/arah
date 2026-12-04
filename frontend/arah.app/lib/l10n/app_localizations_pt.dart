@@ -2751,4 +2751,31 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get waitingStoreReply => 'Esperando a resposta da loja.';
+
+  @override
+  String get votingTypeElection => 'Eleição';
+
+  @override
+  String get electionCandidatesLabel => 'Candidatos';
+
+  @override
+  String get electionCandidatesHint => 'Só moradores do território podem concorrer. O nome aparece na cédula.';
+
+  @override
+  String get addCandidate => 'Adicionar candidato';
+
+  @override
+  String get removeCandidate => 'Tirar candidato';
+
+  @override
+  String get candidatePitchLabel => 'Proposta (opcional)';
+
+  @override
+  String get electionNeedsTwoCandidates => 'A eleição precisa de pelo menos 2 candidatos.';
+
+  @override
+  String get searchResidentsHint => 'Buscar morador pelo nome';
+
+  @override
+  String get noResidentsFound => 'Nenhum morador encontrado.';
 }

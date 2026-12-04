@@ -69,6 +69,7 @@ class GovernanceRepository {
     required String visibility,
     DateTime? startsAtUtc,
     DateTime? endsAtUtc,
+    List<VotingCandidate> candidates = const [],
   }) async {
     final response = await _client.post(
       _journey,
@@ -81,6 +82,8 @@ class GovernanceRepository {
         'visibility': visibility,
         if (startsAtUtc != null) 'startsAtUtc': startsAtUtc.toIso8601String(),
         if (endsAtUtc != null) 'endsAtUtc': endsAtUtc.toIso8601String(),
+        if (candidates.isNotEmpty)
+          'candidates': candidates.map((c) => c.toJson()).toList(),
       },
     );
     _ensureSuccess(response.statusCode);

@@ -989,5 +989,14 @@
   "myQuestionsTitle": "Your questions",
   "storeReplied": "The store replied: {reply}",
   "@storeReplied": {"placeholders": {"reply": {"type": "String"}}},
-  "waitingStoreReply": "Waiting for the store to reply."
+  "waitingStoreReply": "Waiting for the store to reply.",
+  "votingTypeElection": "Election",
+  "electionCandidatesLabel": "Candidates",
+  "electionCandidatesHint": "Only residents of the territory can run. The name appears on the ballot.",
+  "addCandidate": "Add candidate",
+  "removeCandidate": "Remove candidate",
+  "candidatePitchLabel": "Proposal (optional)",
+  "electionNeedsTwoCandidates": "An election needs at least 2 candidates.",
+  "searchResidentsHint": "Search residents by name",
+  "noResidentsFound": "No residents found."
 }

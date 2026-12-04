@@ -46,6 +46,7 @@ class _FakeGovernanceRepository implements GovernanceRepository {
     required String visibility,
     DateTime? startsAtUtc,
     DateTime? endsAtUtc,
+    List<VotingCandidate> candidates = const [],
   }) async {
     throw UnimplementedError();
   }
@@ -159,5 +160,30 @@ void main() {
 
     expect(find.textContaining('Só moradores votam'), findsOneWidget);
     expect(find.text('Escolha uma opção'), findsNothing);
+  });
+
+  testWidgets('eleição mostra cada candidato com a proposta', (WidgetTester tester) async {
+    final election = Voting.fromJson({
+      'id': 'e1',
+      'territoryId': 't1',
+      'createdByUserId': 'u1',
+      'type': 'Election',
+      'title': 'Conselho de Moradores',
+      'description': 'Escolha 1 representante.',
+      'options': ['22h', '23h'],
+      'visibility': 'ResidentsOnly',
+      'status': 'Open',
+      'createdAtUtc': '2026-12-01T10:00:00Z',
+      'updatedAtUtc': '2026-12-01T10:00:00Z',
+      'candidates': [
+        {'name': '22h', 'userId': 'c1', 'pitch': 'Pesca artesanal e feira'},
+        {'name': '23h', 'userId': 'c2'},
+      ],
+    });
+    await tester.pumpWidget(buildApp([election]));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pesca artesanal e feira'), findsOneWidget);
+    expect(find.textContaining('Eleição'), findsOneWidget);
   });
 }

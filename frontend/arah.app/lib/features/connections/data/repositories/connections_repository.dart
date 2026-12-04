@@ -51,10 +51,13 @@ class ConnectionsRepository {
     required String query,
     String? territoryId,
     int limit = 20,
+    /// Só quem tem esse papel no território (ex.: `Resident`).
+    String? role,
   }) async {
     final params = <String, dynamic>{
       'query': query,
       'limit': limit,
+      if (role != null) 'role': role,
     };
     if (territoryId != null && territoryId.isNotEmpty) {
       params['territoryId'] = territoryId;

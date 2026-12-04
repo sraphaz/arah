@@ -12,13 +12,13 @@
 **MainShell + Feed parity mobile**: ✅ visualmente no nível do handoff; gate com limite global de 3% + limites por região (top bar, filtros, banner, primeiro post, barra inferior)  
 **Design system do app**: ✅ tokens gerados de `design-system/tokens`, tema, componentes e `ArahPage`; gate contra estilo à mão ([DESIGN_SYSTEM_APP](./frontend/flutter/DESIGN_SYSTEM_APP.md))  
 **Abas principais (UX onda 2)**: 🔄 Explorar, Publicar, Serviços e Perfil montadas com o design system  
-**Assinaturas (UX)**: 🔄 planos em cards e "Apoiar o território" do `SubscriptionsScreen`  
+**Assinaturas (UX)**: 🔄 planos em cards e "Apoiar o território" do `SubscriptionsScreen`; cupom validado antes de assinar  
 **Mercado (UX)**: 🔄 busca em grade e seletor em blocos do `MarketScreen`; detalhe do produto com avaliações e perguntar ao vendedor  
 **Termos, LGPD e segurança (app)**: ✅ aceite de termos/privacidade antes do app, leitura em Configurações, exportar dados, excluir conta, denunciar post/pessoa e bloquear (jornadas `terms`, `privacy`, `reports`, `blocks` no BFF)  
 **Notificações (app)**: ✅ marcar todas como lidas, hora relativa e toque que abre o assunto; leitura persiste em Postgres  
 **Configurações (app)**: ✅ editar perfil com foto, idioma do app (pt/en), privacidade das conexões, LGPD e termos  
 **Eventos (app)**: ✅ detalhe com interesse/presença/desistir, quem vai e cancelar para quem criou  
-**Residência (app)**: ✅ verificação pela localização ou por comprovante privado (curadoria)  
+**Residência (app)**: ✅ verificação pela localização ou por comprovante privado (curadoria); pedidos para morar aprovados ou recusados no app  
 **Mensagens diretas (app + API)**: ✅ caixa de entrada, abrir conversa pelo ⋯ de post/comentário, flag por território, bloqueio e quem pode receber; lido ao abrir e ponto de não lida sem bloqueados  
 **Perfil de outra pessoa (app)**: ✅ perfil público com números e interesses, mensagem, conexão, denunciar e bloquear; aberto pelo feed, comentários, eventos e menu ⋯  
 **Moeda (UX)**: ✅ valores em reais no formato do idioma (R$ 18,00)  

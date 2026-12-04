@@ -9,6 +9,7 @@ import '../../../../core/providers/current_territory_name_provider.dart';
 import '../../../../core/providers/territory_provider.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../membership/presentation/providers/residency_requests_provider.dart';
 import '../../data/models/work_item.dart';
 import '../providers/moderation_provider.dart';
 
@@ -24,6 +25,7 @@ class ModerationScreen extends ConsumerWidget {
     final territoryId = ref.watch(selectedTerritoryIdValueProvider);
     final state = ref.watch(moderationProvider);
     final notifier = ref.read(moderationProvider.notifier);
+    final residencyRequests = ref.watch(pendingResidencyRequestsCountProvider);
 
     if (territoryId == null || territoryId.isEmpty) {
       return ArahPage(
@@ -93,6 +95,18 @@ class ModerationScreen extends ConsumerWidget {
           ),
         ],
       ),
+      // Sempre visível na Gestão (mesmo com zero), para conferir e recarregar.
+      const SizedBox(height: ArahSpace.lg),
+      ArahListItem(
+        leading: const ArahIconTile(symbol: 'how_to_reg', tone: ArahTone.event, size: 38),
+        title: l10n.residencyRequestsTitle,
+        subtitle: residencyRequests > 0
+            ? l10n.residencyRequestsWaiting('$residencyRequests')
+            : l10n.residencyRequestsEmpty,
+        unread: residencyRequests > 0,
+        trailing: const ArahChevron(),
+        onTap: () => context.push('/residency-requests'),
+      ),
       const SizedBox(height: ArahSpace.xl),
       ArahSectionLabel(l10n.curationQueueTitle, symbol: 'rule'),
       const SizedBox(height: ArahSpace.md),
@@ -128,7 +142,12 @@ class ModerationScreen extends ConsumerWidget {
     return ArahPage(
       title: l10n.moderation,
       body: RefreshIndicator(
-        onRefresh: notifier.refresh,
+        onRefresh: () async {
+          await Future.wait([
+            notifier.refresh(),
+            ref.read(residencyRequestsProvider.notifier).refresh(),
+          ]);
+        },
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(

@@ -9,6 +9,33 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Pedidos para morar: aprovar e recusar no app (2026-12-04)
+
+- Até aqui, o pedido de residência saía do app para a curadoria (ou para as pessoas indicadas), mas ninguém tinha onde responder.
+- Nova tela "Pedidos para morar" (`/residency-requests`). Cada pedido mostra:
+  - quem pediu, com toque para o perfil;
+  - a mensagem;
+  - há quanto tempo foi feito.
+- Respostas:
+  - **Aprovar** torna a pessoa moradora;
+  - **Recusar** pede confirmação.
+  - Um pedido que já não é seu (403) avisa e continua na lista.
+- O atalho fica sempre na Gestão, e no Perfil quando há pedidos ("N esperando resposta"). A lista se atualiza a cada 2 minutos e ao puxar a Gestão para baixo.
+- Cada pedido mostra para qual território é ("para morar em…").
+- Pedido que outra pessoa já respondeu: a API devolve 200 com o status antigo, e o app confere o status, avisa e tira o pedido da lista.
+- BFF: jornada `join-requests` → `api/v1/join-requests` (`incoming/paged`, `{id}/approve`, `{id}/reject`), fora do cache.
+- Testes: `residency_requests_screen_test.dart`, o atalho no `profile_screen_test.dart`, e a rota e o cache no BFF.
+### Adicionado — Cupom na assinatura (2026-12-04)
+
+- Em "Apoiar o território", "Tenho um cupom" abre o campo do código.
+- **Aplicar** valida o cupom na API (`coupons/{code}`) e mostra o desconto, percentual ou em reais, e quanto a pessoa paga no plano escolhido.
+- Quando o cupom não existe, ou venceu ou esgotou, o erro aparece no próprio campo.
+- O código vai junto ao assinar (`couponCode` em `POST subscriptions`).
+- O gateway do Mercado Pago ainda não aplica desconto, então recusa a assinatura com cupom. Assim ninguém é cobrado pelo preço cheio depois de ver o desconto.
+- Correção: `SubscriptionGatewayFactory` escolhe o gateway pelo nome. Com os dois registrados, o padrão (Stripe) caía no último registrado, que é o Mercado Pago.
+- BFF: jornada `coupons` → `api/v1/coupons`, fora do cache.
+- App: `subscriptionsRepositoryProvider`, para os testes trocarem o repositório.
+- Testes: cálculo do desconto, cupom válido indo na assinatura e cupom inexistente.
 ### Adicionado — Métricas do território (2026-12-04)
 
 - "Métricas" em Serviços deixou de ser "Em breve". A tela segue o `MetricsScreen` do UI kit e mostra os últimos 30 dias:

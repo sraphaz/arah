@@ -4900,6 +4900,168 @@ abstract class AppLocalizations {
   /// **'Você bloqueou {name}. Desbloqueie em Configurações para conversar de novo.'**
   String personBlockedNotice(String name);
 
+  /// No description provided for @residencyRequestsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedidos para morar'**
+  String get residencyRequestsTitle;
+
+  /// No description provided for @residencyRequestsLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem pediu para ser morador e chegou até você. Aprovar torna a pessoa moradora do território.'**
+  String get residencyRequestsLead;
+
+  /// No description provided for @residencyRequestsEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum pedido esperando.'**
+  String get residencyRequestsEmpty;
+
+  /// No description provided for @residencyRequestsEmptyHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quando alguém pedir para morar e o pedido chegar a você, ele aparece aqui.'**
+  String get residencyRequestsEmptyHint;
+
+  /// No description provided for @residencyRequestAsked.
+  ///
+  /// In pt, this message translates to:
+  /// **'pedido · {time}'**
+  String residencyRequestAsked(String time);
+
+  /// No description provided for @residencyRequestApprove.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aprovar'**
+  String get residencyRequestApprove;
+
+  /// No description provided for @residencyRequestReject.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recusar'**
+  String get residencyRequestReject;
+
+  /// No description provided for @residencyRequestRejectTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recusar o pedido de {name}?'**
+  String residencyRequestRejectTitle(String name);
+
+  /// No description provided for @residencyRequestRejectBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'A pessoa continua como visitante e pode pedir de novo depois.'**
+  String get residencyRequestRejectBody;
+
+  /// No description provided for @residencyRequestApproved.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} agora é morador.'**
+  String residencyRequestApproved(String name);
+
+  /// No description provided for @residencyRequestRejected.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedido de {name} recusado.'**
+  String residencyRequestRejected(String name);
+
+  /// No description provided for @residencyRequestForbidden.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esse pedido não está mais com você.'**
+  String get residencyRequestForbidden;
+
+  /// No description provided for @residencyRequestError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível responder o pedido.'**
+  String get residencyRequestError;
+
+  /// No description provided for @residencyRequestsWaiting.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} esperando resposta'**
+  String residencyRequestsWaiting(String count);
+
+  /// No description provided for @residencyRequestTerritory.
+  ///
+  /// In pt, this message translates to:
+  /// **'para morar em {name}'**
+  String residencyRequestTerritory(String name);
+
+  /// No description provided for @residencyRequestAlreadyDecided.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esse pedido já foi respondido por outra pessoa.'**
+  String get residencyRequestAlreadyDecided;
+
+  /// No description provided for @couponHave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tenho um cupom'**
+  String get couponHave;
+
+  /// No description provided for @couponCode.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código do cupom'**
+  String get couponCode;
+
+  /// No description provided for @couponApply.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aplicar'**
+  String get couponApply;
+
+  /// No description provided for @couponRemove.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover'**
+  String get couponRemove;
+
+  /// No description provided for @couponApplied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cupom {name}: {discount}'**
+  String couponApplied(String name, String discount);
+
+  /// No description provided for @couponPercentOff.
+  ///
+  /// In pt, this message translates to:
+  /// **'{value}% de desconto'**
+  String couponPercentOff(String value);
+
+  /// No description provided for @couponAmountOff.
+  ///
+  /// In pt, this message translates to:
+  /// **'{amount} de desconto'**
+  String couponAmountOff(String amount);
+
+  /// No description provided for @couponYouPay.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você paga {price}'**
+  String couponYouPay(String price);
+
+  /// No description provided for @couponNotFound.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cupom não encontrado.'**
+  String get couponNotFound;
+
+  /// No description provided for @couponInvalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esse cupom venceu ou não vale mais.'**
+  String get couponInvalid;
+
+  /// No description provided for @couponCheckError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível conferir o cupom.'**
+  String get couponCheckError;
+
   /// No description provided for @metricsLead.
   ///
   /// In pt, this message translates to:

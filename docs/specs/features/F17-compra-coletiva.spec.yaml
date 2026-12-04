@@ -43,7 +43,11 @@ acceptance:
   - id: AC-F17-7
     then: "o app mostra Compra coletiva no hub Serviços no visual do GroupBuyScreen do handoff: progresso, faixas, economia, entrar com quantidade, abrir, fechar e cancelar"
     status: manual
-    evidence: "frontend/arah.app/test/features/group_buys"
+    evidence: "frontend/arah.app/test/features/group_buys/group_buys_test.dart (flutter test no job Flutter app; o harness desta spec roda só dotnet): entrar com quantidade, fechar, cancelar, abrir com 5 faixas e prazo até 180 dias; telas no workflow journey-screens"
+  - id: AC-F17-8
+    then: "a lista de abertas some com quem a pessoa bloqueou antes de paginar, e a página seguinte continua certa"
+    status: covered
+    covered_by: "FullyQualifiedName~GroupBuyServiceTests.List_HidesBlockedOrganizers_BeforePaging"
 
 harness:
   commands:

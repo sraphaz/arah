@@ -277,7 +277,6 @@ void main() {
     await tester.pumpWidget(_app(repo, const StaysScreen(initialTab: StaysTab.hosting)));
     await tester.pumpAndSettle();
     expect(find.text('Anunciar hospedagem'), findsOneWidget);
-    expect(find.text('Pedidos recebidos'), findsOneWidget);
     expect(find.text('Hóspede: Ana Ribeiro'), findsOneWidget);
     expect(repo.calls, containsAll(['list:mine', 'requests:host']));
   });

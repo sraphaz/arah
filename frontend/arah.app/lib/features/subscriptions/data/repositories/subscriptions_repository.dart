@@ -37,6 +37,7 @@ class SubscriptionsRepository {
   Future<MySubscription> subscribe({
     required String planId,
     String? territoryId,
+    String? couponCode,
   }) async {
     final response = await _client.post(
       'subscriptions',
@@ -44,6 +45,7 @@ class SubscriptionsRepository {
       body: {
         'planId': planId,
         if (territoryId != null && territoryId.isNotEmpty) 'territoryId': territoryId,
+        if (couponCode != null && couponCode.isNotEmpty) 'couponCode': couponCode,
       },
     );
     if (response.statusCode < 200 || response.statusCode >= 300) {
@@ -64,5 +66,16 @@ class SubscriptionsRepository {
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw ApiException('HTTP ${response.statusCode}', statusCode: response.statusCode);
     }
+  }
+
+  /// GET coupons/{code} — valida o cupom antes de assinar. A API responde 404
+  /// quando não existe e 400 quando venceu ou esgotou.
+  Future<SubscriptionCoupon> validateCoupon(String code) async {
+    final response = await _client.get('coupons', Uri.encodeComponent(code.trim()));
+    final coupon = SubscriptionCoupon.fromJson(response.data);
+    if (coupon == null) {
+      throw ApiException('Cupom inválido', statusCode: 400);
+    }
+    return coupon;
   }
 }

@@ -27,13 +27,12 @@ public sealed class SubscriptionGatewayFactory : ISubscriptionGatewayFactory
     {
         var gatewayName = _configuration["Subscription:Gateway"] ?? "Stripe";
 
+        // Os dois gateways são registrados como ISubscriptionGateway: GetService devolveria o
+        // último registrado (Mercado Pago). A escolha é sempre pelo nome.
         return gatewayName.ToLowerInvariant() switch
         {
-            "stripe" => _serviceProvider.GetService<ISubscriptionGateway>(),
-            "mercadopago" or "mercado-pago" or "mercado_pago" => 
-                _serviceProvider.GetServices<ISubscriptionGateway>()
-                    .FirstOrDefault(g => g.GatewayName == "MercadoPago"),
-            _ => _serviceProvider.GetService<ISubscriptionGateway>() // Default: Stripe
+            "mercadopago" or "mercado-pago" or "mercado_pago" => GetGateway("MercadoPago"),
+            _ => GetGateway("Stripe") // "stripe" e padrão
         };
     }
 

@@ -43,3 +43,40 @@ class MySubscription {
   final String planId;
   final String status;
 }
+
+/// Cupom de assinatura validado pela API (GET coupons/{code}).
+class SubscriptionCoupon {
+  const SubscriptionCoupon({
+    required this.code,
+    required this.name,
+    required this.isPercentage,
+    required this.value,
+  });
+
+  final String code;
+  final String name;
+
+  /// Percentual (0–100) quando verdadeiro; valor fixo na moeda do plano quando falso.
+  final bool isPercentage;
+  final double value;
+
+  static SubscriptionCoupon? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final code = json['code']?.toString().trim() ?? '';
+    if (code.isEmpty) return null;
+    return SubscriptionCoupon(
+      code: code,
+      name: json['name']?.toString().trim() ?? code,
+      isPercentage:
+          (json['discountType']?.toString().toLowerCase() ?? 'percentage') == 'percentage',
+      value: (json['discountValue'] as num?)?.toDouble() ?? 0,
+    );
+  }
+
+  /// Preço com o desconto, sem ficar negativo.
+  double apply(double price) {
+    final discounted = isPercentage ? price * (1 - value / 100) : price - value;
+    if (discounted < 0) return 0;
+    return (discounted * 100).roundToDouble() / 100;
+  }
+}

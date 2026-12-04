@@ -2638,4 +2638,45 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get residencyRequestAlreadyDecided => 'Esse pedido já foi respondido por outra pessoa.';
+
+  @override
+  String get couponHave => 'Tenho um cupom';
+
+  @override
+  String get couponCode => 'Código do cupom';
+
+  @override
+  String get couponApply => 'Aplicar';
+
+  @override
+  String get couponRemove => 'Remover';
+
+  @override
+  String couponApplied(String name, String discount) {
+    return 'Cupom ${name}: ${discount}';
+  }
+
+  @override
+  String couponPercentOff(String value) {
+    return '${value}% de desconto';
+  }
+
+  @override
+  String couponAmountOff(String amount) {
+    return '${amount} de desconto';
+  }
+
+  @override
+  String couponYouPay(String price) {
+    return 'Você paga ${price}';
+  }
+
+  @override
+  String get couponNotFound => 'Cupom não encontrado.';
+
+  @override
+  String get couponInvalid => 'Esse cupom venceu ou não vale mais.';
+
+  @override
+  String get couponCheckError => 'Não foi possível conferir o cupom.';
 }

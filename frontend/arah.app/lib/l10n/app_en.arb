@@ -949,5 +949,20 @@
   "@residencyRequestsWaiting": {"placeholders": {"count": {"type": "String"}}},
   "residencyRequestTerritory": "to live in {name}",
   "@residencyRequestTerritory": {"placeholders": {"name": {"type": "String"}}},
-  "residencyRequestAlreadyDecided": "Someone else already answered this request."
+  "residencyRequestAlreadyDecided": "Someone else already answered this request.",
+  "couponHave": "I have a coupon",
+  "couponCode": "Coupon code",
+  "couponApply": "Apply",
+  "couponRemove": "Remove",
+  "couponApplied": "Coupon {name}: {discount}",
+  "@couponApplied": {"placeholders": {"name": {"type": "String"}, "discount": {"type": "String"}}},
+  "couponPercentOff": "{value}% off",
+  "@couponPercentOff": {"placeholders": {"value": {"type": "String"}}},
+  "couponAmountOff": "{amount} off",
+  "@couponAmountOff": {"placeholders": {"amount": {"type": "String"}}},
+  "couponYouPay": "You pay {price}",
+  "@couponYouPay": {"placeholders": {"price": {"type": "String"}}},
+  "couponNotFound": "Coupon not found.",
+  "couponInvalid": "This coupon expired or is no longer valid.",
+  "couponCheckError": "Could not check the coupon."
 }

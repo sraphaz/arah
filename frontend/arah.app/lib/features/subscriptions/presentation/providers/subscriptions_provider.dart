@@ -5,6 +5,10 @@ import '../../../../core/providers/territory_provider.dart';
 import '../../data/models/subscription_models.dart';
 import '../../data/repositories/subscriptions_repository.dart';
 
+final subscriptionsRepositoryProvider = Provider<SubscriptionsRepository>(
+  (ref) => SubscriptionsRepository(client: ref.watch(bffClientProvider)),
+);
+
 class SubscriptionsState {
   const SubscriptionsState({
     this.plans = const [],
@@ -26,7 +30,7 @@ class SubscriptionsNotifier extends StateNotifier<SubscriptionsState> {
 
   final Ref _ref;
 
-  SubscriptionsRepository get _repo => SubscriptionsRepository(client: _ref.read(bffClientProvider));
+  SubscriptionsRepository get _repo => _ref.read(subscriptionsRepositoryProvider);
 
   Future<void> refresh() async {
     state = SubscriptionsState(isLoading: true);
@@ -43,9 +47,9 @@ class SubscriptionsNotifier extends StateNotifier<SubscriptionsState> {
     }
   }
 
-  Future<void> subscribeToPlan(String planId) async {
+  Future<void> subscribeToPlan(String planId, {String? couponCode}) async {
     final territoryId = _ref.read(selectedTerritoryIdValueProvider);
-    await _repo.subscribe(planId: planId, territoryId: territoryId);
+    await _repo.subscribe(planId: planId, territoryId: territoryId, couponCode: couponCode);
     await refresh();
   }
 

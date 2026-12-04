@@ -68,6 +68,19 @@ O Marketplace lida exclusivamente com produtos e serviços oferecidos por morado
 - **Status**: Inquiry é criado como `OPEN`
 - **Notificação**: Owner da store recebe notificação
 
+### Responder Inquiry (`POST /api/v1/inquiries/{id}/reply`)
+
+**Descrição**: O dono da loja responde (ou corrige a resposta de) uma pergunta sobre um item.
+
+**Como usar**:
+- Exige autenticação
+- Body: `message` (até 1000 caracteres)
+- Resposta: `InquiryResponse` com `replyMessage` e `repliedAtUtc` (os mesmos campos aparecem em `inquiries/me` e `inquiries/received`)
+
+**Regras de negócio**:
+- **Permissão**: só o dono da loja do item (403 para os outros; 404 se a pergunta não existe; 400 para resposta vazia ou longa demais)
+- **Status**: responder não fecha a inquiry
+
 ### Carrinho e Checkout
 
 **Descrição**: Sistema de carrinho e checkout para produtos.

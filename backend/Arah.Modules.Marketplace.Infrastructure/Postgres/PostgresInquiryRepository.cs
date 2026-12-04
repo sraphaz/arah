@@ -19,6 +19,27 @@ public sealed class PostgresInquiryRepository : IInquiryRepository
         return Task.CompletedTask;
     }
 
+    public async Task<ItemInquiry?> GetByIdAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var record = await _dbContext.ItemInquiries
+            .AsNoTracking()
+            .FirstOrDefaultAsync(i => i.Id == id, cancellationToken);
+        return record?.ToDomain();
+    }
+
+    public async Task UpdateReplyAsync(ItemInquiry inquiry, CancellationToken cancellationToken)
+    {
+        var record = await _dbContext.ItemInquiries
+            .FirstOrDefaultAsync(i => i.Id == inquiry.Id, cancellationToken);
+        if (record is null)
+        {
+            return;
+        }
+
+        record.ReplyMessage = inquiry.ReplyMessage;
+        record.RepliedAtUtc = inquiry.RepliedAtUtc;
+    }
+
     public async Task<IReadOnlyList<ItemInquiry>> ListByUserAsync(Guid userId, CancellationToken cancellationToken)
     {
         var records = await _dbContext.ItemInquiries

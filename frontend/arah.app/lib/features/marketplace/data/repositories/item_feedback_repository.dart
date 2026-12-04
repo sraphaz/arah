@@ -58,4 +58,17 @@ class ItemFeedbackRepository {
         ? StoreContact.fromJson(data['storeContact'])
         : null;
   }
+
+  /// GET inquiries/me — minhas perguntas sobre este produto, mais recentes primeiro.
+  Future<List<ItemQuestion>> myQuestions(String itemId) async {
+    final response = await _client.get('marketplace-v1', 'inquiries/me');
+    final data = response.data;
+    if (data is! List) return const [];
+    return data
+        .map(ItemQuestion.fromJson)
+        .whereType<ItemQuestion>()
+        .where((q) => q.listingId == itemId)
+        .toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+  }
 }

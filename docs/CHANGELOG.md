@@ -23,6 +23,19 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
   - HTTP: 401 sem token, 400 para tipo não aceito, e 200 para visitante, com só a curadoria baixando (quem enviou recebe 403);
   - app: a marca na mensagem e abrir o comprovante.
 - O download de evidências da curadoria responde **403** (antes 401) para quem está logado mas não é curador nem moderador. O 401 fazia o app achar que a sessão tinha caído.
+### Adicionado — Loja responde perguntas sobre produtos (2026-12-04)
+
+- **API**: `POST /api/v1/inquiries/{id}/reply` (body `message`, até 1000 caracteres).
+  - Só o dono da loja do item responde: 403 para os outros, 404 para pergunta que não existe, 400 para resposta vazia ou longa demais.
+  - Dá para corrigir a resposta depois, e responder não fecha a pergunta.
+  - `InquiryResponse` ganhou `replyMessage` e `repliedAtUtc`, em `inquiries/me` e `inquiries/received`.
+- **Banco**: colunas `ReplyMessage` e `RepliedAtUtc` em `item_inquiries`. A migração `AddInquiryReply` foi gerada com `dotnet ef`.
+- **App**:
+  - em "Minha loja", cada pergunta recebida abre "Responder pergunta" e as respondidas aparecem como "Respondida";
+  - no produto, "Suas perguntas" mostra o que você perguntou e a resposta da loja, ou "Esperando a resposta da loja".
+- Testes:
+  - `InquiryReplyTests`: dono responde e corrige, outra pessoa é recusada, vazio, longo e inexistente;
+  - app: responder e ver a resposta.
 
 ### Adicionado — Pedidos para morar: aprovar e recusar no app (2026-12-04)
 

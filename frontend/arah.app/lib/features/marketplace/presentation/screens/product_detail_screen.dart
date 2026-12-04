@@ -20,6 +20,12 @@ final itemFeedbackRepositoryProvider = Provider<ItemFeedbackRepository>(
 );
 
 /// Avaliações de um produto (vivas enquanto o detalhe está aberto).
+/// Minhas perguntas sobre o produto, com a resposta da loja.
+final myItemQuestionsProvider =
+    FutureProvider.autoDispose.family<List<ItemQuestion>, String>(
+  (ref, itemId) => ref.watch(itemFeedbackRepositoryProvider).myQuestions(itemId),
+);
+
 final itemRatingsProvider =
     FutureProvider.autoDispose.family<ItemRatings, String>(
   (ref, itemId) => ref.watch(itemFeedbackRepositoryProvider).ratings(itemId),
@@ -42,6 +48,41 @@ class ProductDetailScreen extends ConsumerWidget {
         showErrorSnackBar(context, e is ApiException ? e.userMessage : l10n.errorAddToCart);
       }
     }
+  }
+
+  /// "Suas perguntas": o que perguntei sobre este produto e o que a loja respondeu.
+  List<Widget> _myQuestions(BuildContext context, WidgetRef ref, String itemId) {
+    final l10n = AppLocalizations.of(context)!;
+    final questions = ref.watch(myItemQuestionsProvider(itemId)).valueOrNull ?? const [];
+    if (questions.isEmpty) return const [];
+    return [
+      const SizedBox(height: ArahSpace.xl),
+      ArahEyebrow(l10n.myQuestionsTitle),
+      const SizedBox(height: ArahSpace.sm),
+      for (final q in questions) ...[
+        ArahCard(
+          tone: ArahCardTone.outline,
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(q.message ?? l10n.inquiryNoMessage, style: context.type.body),
+              const SizedBox(height: ArahSpace.xs),
+              Text(relativeTimeLabel(context, q.createdAt), style: context.type.caption),
+              const SizedBox(height: ArahSpace.sm),
+              if (q.isAnswered)
+                ArahNotice(
+                  symbol: 'storefront',
+                  child: Text(l10n.storeReplied(q.replyMessage!), style: context.type.bodySm),
+                )
+              else
+                Text(l10n.waitingStoreReply, style: context.type.caption),
+            ],
+          ),
+        ),
+        const SizedBox(height: ArahSpace.sm),
+      ],
+    ];
   }
 
   @override
@@ -123,6 +164,7 @@ class ProductDetailScreen extends ConsumerWidget {
               builder: (_) => AskSellerSheet(itemId: item.id),
             ),
           ),
+          ..._myQuestions(context, ref, item.id),
           const SizedBox(height: ArahSpace.xl),
           Row(
             children: [
@@ -365,6 +407,8 @@ class _AskSellerSheetState extends ConsumerState<AskSellerSheet> {
       final contact = await ref
           .read(itemFeedbackRepositoryProvider)
           .ask(widget.itemId, _message.text);
+      // A pergunta nova aparece em "Suas perguntas" ao fechar.
+      ref.invalidate(myItemQuestionsProvider(widget.itemId));
       if (!mounted) return;
       setState(() {
         _sending = false;

@@ -30,4 +30,13 @@ class StoreActivityRepository {
         .toList()
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
   }
+
+  /// POST marketplace-v1/inquiries/{id}/reply — responde (ou corrige a resposta).
+  Future<void> reply(String inquiryId, String message) async {
+    await _client.post(
+      'marketplace-v1',
+      'inquiries/${Uri.encodeComponent(inquiryId)}/reply',
+      body: {'message': message.trim()},
+    );
+  }
 }

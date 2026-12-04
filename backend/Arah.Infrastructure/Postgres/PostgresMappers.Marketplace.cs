@@ -107,13 +107,15 @@ public static partial class PostgresMappers
             Message = inquiry.Message,
             Status = inquiry.Status,
             BatchId = inquiry.BatchId,
-            CreatedAtUtc = inquiry.CreatedAtUtc
+            CreatedAtUtc = inquiry.CreatedAtUtc,
+            ReplyMessage = inquiry.ReplyMessage,
+            RepliedAtUtc = inquiry.RepliedAtUtc
         };
     }
 
     public static ItemInquiry ToDomain(this ItemInquiryRecord record)
     {
-        return new ItemInquiry(
+        var inquiry = new ItemInquiry(
             record.Id,
             record.TerritoryId,
             record.ItemId,
@@ -123,6 +125,8 @@ public static partial class PostgresMappers
             record.Status,
             record.BatchId,
             record.CreatedAtUtc);
+        inquiry.RestoreReply(record.ReplyMessage, record.RepliedAtUtc);
+        return inquiry;
     }
 
     public static CartRecord ToRecord(this Cart cart)

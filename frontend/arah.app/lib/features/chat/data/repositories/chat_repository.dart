@@ -84,14 +84,18 @@ class ChatRepository {
     }
   }
 
-  /// GET chat/direct?territoryId= — caixa de entrada de DMs (mais recente primeiro).
-  Future<List<DirectConversation>> listDirect(String territoryId) async {
-    final response = await _client.get('chat', 'direct',
-        queryParameters: {'territoryId': territoryId});
-    final data = response.data;
-    final items = data is Map ? data['items'] : null;
-    if (items is! List) return const [];
-    return items.map(DirectConversation.fromJson).whereType<DirectConversation>().toList();
+  /// Tamanho da página da caixa de entrada de DMs.
+  static const directPageSize = 30;
+
+  /// GET chat/direct?territoryId=&pageNumber=&pageSize= — uma página da caixa
+  /// de entrada de DMs (mais recente primeiro).
+  Future<DirectInboxPage> listDirect(String territoryId, {int page = 1}) async {
+    final response = await _client.get('chat', 'direct', queryParameters: {
+      'territoryId': territoryId,
+      'pageNumber': page,
+      'pageSize': directPageSize,
+    });
+    return DirectInboxPage.fromJson(response.data);
   }
 
   /// POST chat/direct — abre (ou devolve) a conversa direta com [userId];

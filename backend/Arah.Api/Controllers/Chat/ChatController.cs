@@ -57,15 +57,22 @@ public sealed class ChatController : ControllerBase
         return Ok(ToConversationResponse(result.Value));
     }
 
+    /// <summary>Tamanho máximo de uma página da caixa de entrada de DMs.</summary>
+    public const int MaxDirectPageSize = 100;
+
     /// <summary>
-    /// Caixa de entrada de conversas diretas do usuário no território (mais recente primeiro).
+    /// Caixa de entrada de conversas diretas do usuário no território (mais recente primeiro),
+    /// em páginas. <c>hasMore</c>: há página seguinte; <c>hasUnreadLater</c>: há conversa
+    /// não lida nas páginas seguintes. Conversas com quem o usuário bloqueou não aparecem.
     /// </summary>
     [HttpGet("direct")]
     [ProducesResponseType(typeof(ListDirectConversationsResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<ListDirectConversationsResponse>> ListDirect(
         [FromQuery] Guid territoryId,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        [FromQuery] int pageNumber = 1,
+        [FromQuery] int pageSize = 50)
     {
         var userContext = await _currentUserAccessor.GetAsync(Request, cancellationToken);
         if (userContext.Status != TokenStatus.Valid || userContext.User is null)
@@ -74,8 +81,13 @@ public sealed class ChatController : ControllerBase
         }
 
         var me = userContext.User.Id;
-        var items = await _chatService.ListDirectAsync(territoryId, me, cancellationToken);
-        return Ok(new ListDirectConversationsResponse(items
+        var page = await _chatService.ListDirectPageAsync(
+            territoryId,
+            me,
+            pageNumber,
+            Math.Clamp(pageSize, 1, MaxDirectPageSize),
+            cancellationToken);
+        return Ok(new ListDirectConversationsResponse(page.Items
             .Select(i => new DirectConversationResponse(
                 i.ConversationId,
                 i.OtherUserId,
@@ -84,7 +96,9 @@ public sealed class ChatController : ControllerBase
                 i.LastMessageAtUtc,
                 i.LastSenderUserId == me,
                 i.HasUnread))
-            .ToList()));
+            .ToList(),
+            page.HasMore,
+            page.HasUnreadLater));
     }
 
     [HttpGet("conversations/{conversationId:guid}")]

@@ -216,7 +216,7 @@ class _DirectInbox extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final blocked = ref.watch(blockedUserIdsProvider);
     final items = state.direct.where((d) => !blocked.contains(d.otherUserId)).toList();
-    if (items.isEmpty) {
+    if (items.isEmpty && !state.directHasMore) {
       return ArahPageMessage(
         onRefresh: notifier.refresh,
         child: ArahEmptyState(
@@ -238,6 +238,19 @@ class _DirectInbox extends ConsumerWidget {
                   '/chat/${item.conversationId}?title=${Uri.encodeComponent(item.otherDisplayName)}');
               await notifier.refresh();
             },
+          ),
+        // Conversas mais antigas vêm em páginas.
+        if (state.directHasMore)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: ArahSpace.sm),
+            child: Center(
+              child: ArahButton(
+                label: l10n.loadMore,
+                kind: ArahButtonKind.ghost,
+                size: ArahButtonSize.sm,
+                onPressed: state.isLoadingMoreDirect ? null : notifier.loadMoreDirect,
+              ),
+            ),
           ),
       ],
     );

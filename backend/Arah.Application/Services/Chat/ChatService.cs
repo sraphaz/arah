@@ -226,13 +226,35 @@ public sealed class ChatService
         Guid userId,
         CancellationToken cancellationToken)
     {
+        var page = await ListDirectPageAsync(territoryId, userId, 1, int.MaxValue, cancellationToken);
+        return page.Items;
+    }
+
+    /// <summary>
+    /// Uma página da caixa de entrada de DMs, da conversa mais recente para a mais antiga.
+    /// Conversas com quem a pessoa bloqueou não aparecem (nem contam como não lidas).
+    /// <see cref="DirectInboxPage.HasUnreadLater"/> diz se há não lida nas páginas seguintes,
+    /// para o ponto da barra de cima não depender de carregar tudo.
+    /// </summary>
+    public async Task<DirectInboxPage> ListDirectPageAsync(
+        Guid territoryId,
+        Guid userId,
+        int pageNumber,
+        int pageSize,
+        CancellationToken cancellationToken)
+    {
         if (!_featureFlags.IsEnabled(territoryId, FeatureFlag.ChatEnabled) ||
             !_featureFlags.IsEnabled(territoryId, FeatureFlag.ChatDmEnabled))
         {
-            return Array.Empty<DirectConversationSummary>();
+            return new DirectInboxPage(Array.Empty<DirectConversationSummary>(), false, false);
         }
 
-        var result = new List<DirectConversationSummary>();
+        var blocked = _userBlockRepository is null
+            ? (IReadOnlyCollection<Guid>)Array.Empty<Guid>()
+            : await _userBlockRepository.GetBlockedUserIdsAsync(userId, cancellationToken);
+
+        // 1ª passada: só o necessário para ordenar (conversa, participantes e estatísticas).
+        var candidates = new List<(ChatConversation Conversation, ConversationParticipant Me, ConversationParticipant Other, ChatConversationStats? Stats)>();
         var conversationIds = await _participantRepository.ListConversationIdsByUserAsync(userId, cancellationToken);
         foreach (var conversationId in conversationIds)
         {
@@ -247,29 +269,55 @@ public sealed class ChatService
             var participants = await _participantRepository.ListByConversationAsync(conversationId, cancellationToken);
             var me = participants.FirstOrDefault(p => p.UserId == userId);
             var otherParticipant = participants.FirstOrDefault(p => p.UserId != userId);
-            if (me is null || otherParticipant is null)
+            if (me is null || otherParticipant is null || blocked.Contains(otherParticipant.UserId))
             {
                 continue;
             }
 
-            var otherUser = await _userRepository.GetByIdAsync(otherParticipant.UserId, cancellationToken);
             var stats = await _statsRepository.GetAsync(conversationId, cancellationToken);
-            var hasUnread = await HasUnreadIncomingAsync(conversationId, userId, me.LastReadAtUtc, stats, cancellationToken);
-
-            result.Add(new DirectConversationSummary(
-                conversationId,
-                otherParticipant.UserId,
-                otherUser?.DisplayName ?? string.Empty,
-                stats?.LastPreview,
-                stats?.LastMessageAtUtc,
-                stats?.LastSenderUserId,
-                hasUnread,
-                conversation.CreatedAtUtc));
+            candidates.Add((conversation, me, otherParticipant, stats));
         }
 
-        return result
-            .OrderByDescending(s => s.LastMessageAtUtc ?? s.CreatedAtUtc)
+        var ordered = candidates
+            .OrderByDescending(c => c.Stats?.LastMessageAtUtc ?? c.Conversation.CreatedAtUtc)
+            .ThenBy(c => c.Conversation.Id)
             .ToList();
+
+        var size = Math.Max(pageSize, 1);
+        var skip = (long)(Math.Max(pageNumber, 1) - 1) * size;
+        var pageEntries = skip >= ordered.Count
+            ? new List<(ChatConversation Conversation, ConversationParticipant Me, ConversationParticipant Other, ChatConversationStats? Stats)>()
+            : ordered.Skip((int)skip).Take(size).ToList();
+
+        // 2ª passada: nome e não lida só de quem entra na página.
+        var items = new List<DirectConversationSummary>(pageEntries.Count);
+        foreach (var entry in pageEntries)
+        {
+            var otherUser = await _userRepository.GetByIdAsync(entry.Other.UserId, cancellationToken);
+            var hasUnread = await HasUnreadIncomingAsync(entry.Conversation.Id, userId, entry.Me.LastReadAtUtc, entry.Stats, cancellationToken);
+            items.Add(new DirectConversationSummary(
+                entry.Conversation.Id,
+                entry.Other.UserId,
+                otherUser?.DisplayName ?? string.Empty,
+                entry.Stats?.LastPreview,
+                entry.Stats?.LastMessageAtUtc,
+                entry.Stats?.LastSenderUserId,
+                hasUnread,
+                entry.Conversation.CreatedAtUtc));
+        }
+
+        // Só as páginas seguintes: as anteriores o app já tem (e sabe quais bloqueou).
+        var hasUnreadLater = false;
+        foreach (var entry in ordered.Skip((int)Math.Min(skip + pageEntries.Count, ordered.Count)))
+        {
+            if (await HasUnreadIncomingAsync(entry.Conversation.Id, userId, entry.Me.LastReadAtUtc, entry.Stats, cancellationToken))
+            {
+                hasUnreadLater = true;
+                break;
+            }
+        }
+
+        return new DirectInboxPage(items, skip + pageEntries.Count < ordered.Count, hasUnreadLater);
     }
 
     /// <summary>

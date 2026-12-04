@@ -24,7 +24,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
   - marcar e desmarcar vai para o servidor e volta atrás se ele recusar.
 - Testes:
   - HTTP: 401, guardar e listar com título e autor, guardar de novo sem duplicar, tirar e post inexistente (404);
-  - app: sincronização e volta atrás.
+  - app: sincronização, volta atrás e carga cruzada com marcação (nada sobe duas vezes).
 
 ### Segurança — Comprovante do pedido para morar fica privado (2026-12-04)
 

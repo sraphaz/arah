@@ -9,6 +9,13 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — Conversas no app (2026-12-03)
+
+- O ponto de mensagem não lida na barra do topo:
+  - conta canais e grupos desde a primeira carga, mesmo com a aba "Conversas" aberta;
+  - ignora DMs de quem foi bloqueado e se atualiza ao bloquear ou desbloquear.
+- A caixa de entrada atualiza prévia, hora e não lidas quando a pessoa volta de uma conversa ou envia mensagem.
+- Ao voltar para as conversas, a aba marcada é a mesma que estava aberta.
 ### Adicionado — Mapa colaborativo no app (2026-12-03)
 
 - Botão "Sugerir lugar" no mapa:

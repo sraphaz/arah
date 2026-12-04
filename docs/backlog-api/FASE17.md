@@ -625,3 +625,7 @@ Implementar sistema de **compra coletiva de alimentos** que:
 **Status**: ⏳ **FASE 17 PENDENTE**  
 **Depende de**: Fases 6, 14, 21, 22, 42  
 **Crítico para**: Economia Local e Soberania Alimentar
+
+## Débitos da 1ª entrega
+
+- O aviso de meta alcançada é gravado no outbox pelo commit da unidade de trabalho, separado da adesão, que é um comando atômico. Se esse commit falhar, a adesão fica e só esse aviso se perde. Fechar e cancelar já gravam status e aviso na mesma transação.

@@ -5,8 +5,6 @@ import '../../../../core/network/bff_client.dart';
 import '../../../../core/providers/app_providers.dart';
 import '../../data/repositories/feed_repository.dart';
 import '../../domain/feed_interaction.dart';
-import '../../../media/presentation/media_providers.dart';
-
 export '../../../media/presentation/media_providers.dart' show mediaRepositoryProvider;
 
 /// Estado do feed com paginação: itens carregados, página atual, se há mais.

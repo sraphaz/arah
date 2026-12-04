@@ -38,14 +38,12 @@ class MediaImage extends StatelessWidget {
 }
 
 class _MediaPlaceholder extends StatelessWidget {
-  const _MediaPlaceholder({this.symbol = 'image'});
-
-  final String symbol;
+  const _MediaPlaceholder();
 
   @override
   Widget build(BuildContext context) => ColoredBox(
         color: ArahColors.cardHi,
-        child: Center(child: ArahMaterialSymbol(symbol, size: 22, color: ArahColors.fg3)),
+        child: Center(child: ArahMaterialSymbol('image', size: 22, color: ArahColors.fg3)),
       );
 }
 
@@ -115,10 +113,9 @@ class _MediaGalleryState extends State<MediaGallery> {
 }
 
 class _Pill extends StatelessWidget {
-  const _Pill({required this.text, this.symbol});
+  const _Pill({required this.text});
 
   final String text;
-  final String? symbol;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -128,16 +125,7 @@ class _Pill extends StatelessWidget {
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: ArahSpace.sm, vertical: ArahSpace.xxs),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (symbol != null) ...[
-                ArahMaterialSymbol(symbol!, size: 13, color: ArahColors.fg),
-                const SizedBox(width: ArahSpace.xxs),
-              ],
-              Text(text, style: context.type.meta.copyWith(color: ArahColors.fg)),
-            ],
-          ),
+          child: Text(text, style: context.type.meta.copyWith(color: ArahColors.fg)),
         ),
       );
 }

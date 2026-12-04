@@ -121,6 +121,11 @@ class NotificationItem {
           'stay.accepted' || 'stay.declined' => '/stays?tab=trips',
           _ => d['listingId']?.trim().isNotEmpty == true ? '/stays/${Uri.encodeComponent(d['listingId']!.trim())}' : '/stays',
         };
+      case 'delivery':
+        final deliveryId = d['deliveryId']?.trim();
+        return deliveryId == null || deliveryId.isEmpty
+            ? '/deliveries'
+            : '/deliveries/${Uri.encodeComponent(deliveryId)}';
       case 'demand':
         final demandId = d['demandId']?.trim();
         return demandId == null || demandId.isEmpty

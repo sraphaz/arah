@@ -28,6 +28,7 @@
 **Demandas e ofertas (FASE19, app + API)**: 🔄 1ª entrega — pedir ao território (só moradores), ofertas dos vizinhos (só quem pediu e quem ofereceu veem), escolher, recusar, desistir, cancelar, concluir e conversar por mensagem; avisos; ofertas dos vizinhos ("ofereço") com interessados e filtros Tudo/Demandas/Ofertas. Pagamento com escrow e negociação dentro da oferta ficam para depois  
 **Fotos e vídeos (FASE10, app + API)**: ✅ pedidos, ofertas, hospedagens e compras coletivas com até 10 fotos e 1 vídeo (capa, carrossel, tela cheia, editar depois). Em produção, falta configurar o armazenamento em nuvem (S3 ou Azure Blob)  
 **Trocas comunitárias (FASE20, app + API)**: 🔄 1ª entrega — publicar o que dá e o que quer (sem dinheiro), vizinhos propõem, quem publicou escolhe e conversa; usa o fluxo das Demandas. Matching, eventos de troca, moeda territorial e gamificação ficam para depois  
+**Entregas entre vizinhos (FASE21, app + API)**: 🔄 1ª entrega — entregadores do território (veículo e disponibilidade), pedir entrega, aceitar (um só), retirar, entregar, desistir, cancelar e avisos; pagamento combinado entre os dois. Rotas, rastreamento ao vivo e pagamento pelo app ficam para depois  
 **Métricas (app)**: ✅ membros, novos membros, posts, eventos e vendas dos últimos 30 dias (sem o gráfico semanal: a API não tem série por dia)  
 **Gestão (UX)**: 🔄 curadoria no visual do `ManageScreen` (cabeçalho, números, fila, votação)  
 **Minha loja (UX)**: 🔄 convite para abrir e painel da loja no visual do `StoreScreen`; vendas e perguntas recebidas  

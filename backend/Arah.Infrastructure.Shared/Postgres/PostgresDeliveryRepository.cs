@@ -1,0 +1,141 @@
+using Arah.Application.Interfaces;
+using Arah.Domain.Deliveries;
+using Microsoft.EntityFrameworkCore;
+
+namespace Arah.Infrastructure.Shared.Postgres;
+
+/// <summary>
+/// Entregadores e pedidos de entrega no SharedDbContext. As mudanças de andamento são UPDATEs
+/// condicionais (WHERE Status = esperado), atômicos no banco: de dois entregadores aceitando ao
+/// mesmo tempo, só um atualiza a linha.
+/// </summary>
+public sealed class PostgresDeliveryRepository : IDeliveryRepository
+{
+    private readonly SharedDbContext _dbContext;
+
+    public PostgresDeliveryRepository(SharedDbContext dbContext) => _dbContext = dbContext;
+
+    public async Task<CourierProfile?> GetCourierAsync(Guid territoryId, Guid userId, CancellationToken cancellationToken)
+    {
+        var record = await _dbContext.CourierProfiles.AsNoTracking()
+            .FirstOrDefaultAsync(c => c.TerritoryId == territoryId && c.UserId == userId, cancellationToken);
+        return record?.ToDomain();
+    }
+
+    public Task AddCourierAsync(CourierProfile courier, CancellationToken cancellationToken)
+    {
+        _dbContext.CourierProfiles.Add(courier.ToRecord());
+        return Task.CompletedTask;
+    }
+
+    public async Task UpdateCourierAsync(CourierProfile courier, CancellationToken cancellationToken)
+    {
+        var record = await _dbContext.CourierProfiles.FirstOrDefaultAsync(c => c.Id == courier.Id, cancellationToken);
+        if (record is null) return;
+        record.Vehicle = courier.Vehicle;
+        record.IsAvailable = courier.IsAvailable;
+        record.UpdatedAtUtc = courier.UpdatedAtUtc;
+    }
+
+    public async Task<IReadOnlyList<CourierProfile>> ListAvailableCouriersAsync(Guid territoryId, int take, CancellationToken cancellationToken)
+    {
+        var records = await _dbContext.CourierProfiles.AsNoTracking()
+            .Where(c => c.TerritoryId == territoryId && c.IsAvailable)
+            .OrderBy(c => c.CreatedAtUtc)
+            .Take(take)
+            .ToListAsync(cancellationToken);
+        return records.Select(r => r.ToDomain()).ToList();
+    }
+
+    public Task AddRequestAsync(DeliveryRequest request, CancellationToken cancellationToken)
+    {
+        _dbContext.DeliveryRequests.Add(request.ToRecord());
+        return Task.CompletedTask;
+    }
+
+    public async Task<DeliveryRequest?> GetRequestAsync(Guid requestId, CancellationToken cancellationToken)
+    {
+        var record = await _dbContext.DeliveryRequests.AsNoTracking().FirstOrDefaultAsync(r => r.Id == requestId, cancellationToken);
+        return record?.ToDomain();
+    }
+
+    public async Task<IReadOnlyList<DeliveryRequest>> ListOpenAsync(Guid territoryId, Guid excludeRequesterId, int skip, int take, CancellationToken cancellationToken)
+    {
+        var records = await _dbContext.DeliveryRequests.AsNoTracking()
+            .Where(r => r.TerritoryId == territoryId && r.Status == DeliveryStatus.Open && r.RequesterUserId != excludeRequesterId)
+            .OrderBy(r => r.CreatedAtUtc).ThenBy(r => r.Id)
+            .Skip(skip).Take(take)
+            .ToListAsync(cancellationToken);
+        return records.Select(r => r.ToDomain()).ToList();
+    }
+
+    public async Task<IReadOnlyList<DeliveryRequest>> ListByRequesterAsync(Guid territoryId, Guid userId, int skip, int take, CancellationToken cancellationToken)
+    {
+        var records = await _dbContext.DeliveryRequests.AsNoTracking()
+            .Where(r => r.TerritoryId == territoryId && r.RequesterUserId == userId)
+            .OrderByDescending(r => r.CreatedAtUtc).ThenBy(r => r.Id)
+            .Skip(skip).Take(take)
+            .ToListAsync(cancellationToken);
+        return records.Select(r => r.ToDomain()).ToList();
+    }
+
+    public async Task<IReadOnlyList<DeliveryRequest>> ListByCourierAsync(Guid territoryId, Guid userId, int skip, int take, CancellationToken cancellationToken)
+    {
+        var records = await _dbContext.DeliveryRequests.AsNoTracking()
+            .Where(r => r.TerritoryId == territoryId && r.CourierUserId == userId)
+            .OrderBy(r => r.Status == DeliveryStatus.Delivered || r.Status == DeliveryStatus.Cancelled)
+            .ThenByDescending(r => r.UpdatedAtUtc).ThenBy(r => r.Id)
+            .Skip(skip).Take(take)
+            .ToListAsync(cancellationToken);
+        return records.Select(r => r.ToDomain()).ToList();
+    }
+
+    public async Task<bool> TryAcceptAsync(Guid requestId, Guid courierUserId, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        var changed = await _dbContext.DeliveryRequests
+            .Where(r => r.Id == requestId && r.Status == DeliveryStatus.Open)
+            .ExecuteUpdateAsync(set => set
+                .SetProperty(r => r.Status, DeliveryStatus.Accepted)
+                .SetProperty(r => r.CourierUserId, courierUserId)
+                .SetProperty(r => r.AcceptedAtUtc, nowUtc)
+                .SetProperty(r => r.UpdatedAtUtc, nowUtc), cancellationToken);
+        return changed == 1;
+    }
+
+    public async Task<bool> TryMoveAsync(
+        Guid requestId,
+        IReadOnlyCollection<DeliveryStatus> from,
+        DeliveryStatus to,
+        Guid? courierUserId,
+        DateTime nowUtc,
+        CancellationToken cancellationToken)
+    {
+        var fromList = from.ToList();
+        var query = _dbContext.DeliveryRequests.Where(r => r.Id == requestId && fromList.Contains(r.Status));
+        if (courierUserId is not null)
+        {
+            query = query.Where(r => r.CourierUserId == courierUserId);
+        }
+
+        var changed = to switch
+        {
+            DeliveryStatus.Open => await query.ExecuteUpdateAsync(set => set
+                .SetProperty(r => r.Status, to)
+                .SetProperty(r => r.CourierUserId, (Guid?)null)
+                .SetProperty(r => r.AcceptedAtUtc, (DateTime?)null)
+                .SetProperty(r => r.UpdatedAtUtc, nowUtc), cancellationToken),
+            DeliveryStatus.PickedUp => await query.ExecuteUpdateAsync(set => set
+                .SetProperty(r => r.Status, to)
+                .SetProperty(r => r.PickedUpAtUtc, nowUtc)
+                .SetProperty(r => r.UpdatedAtUtc, nowUtc), cancellationToken),
+            DeliveryStatus.Delivered => await query.ExecuteUpdateAsync(set => set
+                .SetProperty(r => r.Status, to)
+                .SetProperty(r => r.DeliveredAtUtc, nowUtc)
+                .SetProperty(r => r.UpdatedAtUtc, nowUtc), cancellationToken),
+            _ => await query.ExecuteUpdateAsync(set => set
+                .SetProperty(r => r.Status, to)
+                .SetProperty(r => r.UpdatedAtUtc, nowUtc), cancellationToken)
+        };
+        return changed == 1;
+    }
+}

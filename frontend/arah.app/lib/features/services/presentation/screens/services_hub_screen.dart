@@ -134,6 +134,7 @@ class ServicesHubScreen extends ConsumerWidget {
             title: l10n.serviceDeliveries,
             symbol: 'local_shipping',
             phase: 'F21',
+            route: '/deliveries',
           ),
           _ServiceItem(
             title: l10n.serviceWallet,

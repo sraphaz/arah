@@ -716,6 +716,43 @@ public static class SharedMappers
             prop.SetValue(target, value);
     }
 
+    public static CourierProfileRecord ToRecord(this Arah.Domain.Deliveries.CourierProfile c) => new()
+    {
+        Id = c.Id,
+        TerritoryId = c.TerritoryId,
+        UserId = c.UserId,
+        Vehicle = c.Vehicle,
+        IsAvailable = c.IsAvailable,
+        CreatedAtUtc = c.CreatedAtUtc,
+        UpdatedAtUtc = c.UpdatedAtUtc
+    };
+
+    public static Arah.Domain.Deliveries.CourierProfile ToDomain(this CourierProfileRecord r) =>
+        new(r.Id, r.TerritoryId, r.UserId, r.Vehicle, r.IsAvailable, r.CreatedAtUtc, r.UpdatedAtUtc);
+
+    public static DeliveryRequestRecord ToRecord(this Arah.Domain.Deliveries.DeliveryRequest d) => new()
+    {
+        Id = d.Id,
+        TerritoryId = d.TerritoryId,
+        RequesterUserId = d.RequesterUserId,
+        CourierUserId = d.CourierUserId,
+        Pickup = d.Pickup,
+        Dropoff = d.Dropoff,
+        Description = d.Description,
+        Size = d.Size,
+        FeeCents = d.FeeCents,
+        Status = d.Status,
+        CreatedAtUtc = d.CreatedAtUtc,
+        UpdatedAtUtc = d.UpdatedAtUtc,
+        AcceptedAtUtc = d.AcceptedAtUtc,
+        PickedUpAtUtc = d.PickedUpAtUtc,
+        DeliveredAtUtc = d.DeliveredAtUtc
+    };
+
+    public static Arah.Domain.Deliveries.DeliveryRequest ToDomain(this DeliveryRequestRecord r) =>
+        new(r.Id, r.TerritoryId, r.RequesterUserId, r.Pickup, r.Dropoff, r.Description, r.Size, r.FeeCents, r.Status,
+            r.CourierUserId, r.CreatedAtUtc, r.UpdatedAtUtc, r.AcceptedAtUtc, r.PickedUpAtUtc, r.DeliveredAtUtc);
+
     public static ReceivingAccountRecord ToRecord(this Arah.Domain.Financial.ReceivingAccount account) => new()
     {
         Id = account.Id,

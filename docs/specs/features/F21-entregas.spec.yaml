@@ -1,0 +1,62 @@
+id: F21-entregas
+version: "1.0.0"
+title: "FASE21 — Entregas entre vizinhos (1ª entrega)"
+owner: backend
+status: active
+phase: FASE21
+
+intent: |
+  Moradores se cadastram como entregadores (veículo e disponibilidade). Qualquer membro pede uma
+  entrega: onde buscar, onde entregar, o que é, o tamanho e quanto paga (ou a combinar). Os
+  entregadores disponíveis que conseguem levar são avisados; um aceita (só um, de forma atômica),
+  retira e entrega, e quem pediu acompanha pelo app e conversa pela mensagem. O pagamento ainda é
+  combinado entre os dois. Rotas otimizadas, rastreamento ao vivo, pagamento pelo app e governança
+  dos entregadores ficam para depois.
+
+acceptance:
+  - id: AC-F21-1
+    then: "só moradores viram entregadores; membros pedem entregas; os entregadores disponíveis que conseguem levar (coisa grande só de carro) são avisados, menos quem pediu e quem foi bloqueado"
+    status: covered
+    covered_by: "FullyQualifiedName~DeliveryServiceTests.OnlyResidentsDeliver_MembersRequest_AndAvailableCouriersAreNotified"
+  - id: AC-F21-2
+    then: "um entregador aceita e os outros não pegam mais; só ele retira e entrega, na ordem; depois da retirada quem pediu não cancela; quem pediu é avisado a cada passo"
+    status: covered
+    covered_by: "FullyQualifiedName~DeliveryServiceTests.OneCourierTakesIt_ThenPicksUp_AndDelivers_WithNotices"
+  - id: AC-F21-3
+    then: "o entregador pode desistir antes de retirar (volta a ficar aberto e quem pediu é avisado); quem pediu cancela e o entregador é avisado; a lista de abertos esconde os próprios pedidos e os de quem bloqueou"
+    status: covered
+    covered_by: "FullyQualifiedName~DeliveryServiceTests.ReleaseReopens_CancelWarnsTheCourier_AndOpenListHidesOwnAndBlocked"
+  - id: AC-F21-6
+    then: "a residência é conferida de novo ao avisar e ao aceitar: quem deixou de ser morador não é avisado nem aceita (403)"
+    status: covered
+    covered_by: "FullyQualifiedName~DeliveryServiceTests.CourierWhoIsNoLongerResident_IsNotNotified_NorCanAccept"
+  - id: AC-F21-7
+    then: "na lista de abertos o bloqueio é filtrado antes de paginar: pedidos escondidos não ocupam lugar na página nem escondem a próxima; o app traz as páginas seguintes com Carregar mais"
+    status: covered
+    covered_by: "FullyQualifiedName~DeliveryServiceTests.OpenList_SkipsBlockedRequestsBeforePaging"
+  - id: AC-F21-4
+    when: "Pela API"
+    then: "sem token 401; filtros e veículos inválidos 400; não morador não entrega (403); não membro não pede (403)"
+    status: covered
+    covered_by: "FullyQualifiedName~DeliveriesApiTests"
+  - id: AC-F21-5
+    when: "No app"
+    then: "Serviços → Entregas abre o DeliveryScreen do handoff com as abas Pedidos, Entregar e Corridas; solicitar entrega; \"Quero entregar\"; o detalhe mostra o trajeto, o andamento e as ações de cada papel; o aviso abre a entrega"
+    status: covered
+    # Roda no job Flutter do CI (o harness da spec só tem .NET).
+    covered_by: "frontend/arah.app/test/features/deliveries/deliveries_test.dart"
+
+harness:
+  commands:
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~Deliver"
+  # App: cd frontend/arah.app && flutter test test/features/deliveries/deliveries_test.dart (job "Flutter app" do CI)
+  agents:
+    - backend
+    - flutter
+
+links:
+  docs:
+    - docs/backlog-api/FASE21.md
+  tests:
+    - "FullyQualifiedName~DeliveryServiceTests"
+    - "FullyQualifiedName~DeliveriesApiTests"

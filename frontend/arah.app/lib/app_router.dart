@@ -15,6 +15,8 @@ import 'features/group_buys/presentation/group_buy_detail_screen.dart';
 import 'features/group_buys/presentation/group_buys_screen.dart';
 import 'features/stays/presentation/stay_detail_screen.dart';
 import 'features/stays/presentation/stays_screen.dart';
+import 'features/deliveries/presentation/deliveries_screen.dart';
+import 'features/deliveries/presentation/delivery_detail_screen.dart';
 import 'features/demands/presentation/demands_screen.dart';
 import 'features/demands/presentation/trades_screen.dart';
 import 'features/metrics/presentation/metrics_screen.dart';
@@ -237,6 +239,20 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       _fadeRoute(
         path: '/stays/:listingId',
         builder: (_, state) => StayDetailScreen(listingId: state.pathParameters['listingId'] ?? ''),
+      ),
+      _fadeRoute(
+        path: '/deliveries',
+        builder: (_, state) => DeliveriesScreen(
+          key: ValueKey('deliveries-${state.uri.queryParameters['tab']}'),
+          initialTab: DeliveriesTab.values.firstWhere(
+            (t) => t.name == state.uri.queryParameters['tab'],
+            orElse: () => DeliveriesTab.mine,
+          ),
+        ),
+      ),
+      _fadeRoute(
+        path: '/deliveries/:deliveryId',
+        builder: (_, state) => DeliveryDetailScreen(deliveryId: state.pathParameters['deliveryId'] ?? ''),
       ),
       _fadeRoute(
         path: '/trades',

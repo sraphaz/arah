@@ -102,12 +102,14 @@ public static class BffJourneyRegistry
     public const string GroupBuys = "group-buys";
     /// <summary>Hospedagem (api/v1/stays): anunciar, pedir estadia, aceitar, recusar e cancelar.</summary>
     public const string Stays = "stays";
+    /// <summary>Entregas entre vizinhos (api/v1/deliveries): entregadores, pedir, aceitar, retirar e entregar.</summary>
+    public const string Deliveries = "deliveries";
 
     /// <summary>
     /// Jornadas cujos GETs nunca saem do cache do BFF: só mutações, dados de sessão, ou listas
     /// que o próprio usuário muda e precisa ver na hora (notificações lidas).
     /// </summary>
-    public static IReadOnlyList<string> NonCacheableJourneys { get; } = new[] { Auth, Reports, Blocks, Notifications, EventsV1, People, JoinRequests, Coupons, Analytics, Demands, GroupBuys, Stays };
+    public static IReadOnlyList<string> NonCacheableJourneys { get; } = new[] { Auth, Reports, Blocks, Notifications, EventsV1, People, JoinRequests, Coupons, Analytics, Demands, GroupBuys, Stays, Deliveries };
 
     /// <summary>Mapeamento jornada → path base na API (sem barra inicial). Jornadas v2: api/v2/journeys/&lt;nome&gt;; v1: api/v1/...</summary>
     public static readonly IReadOnlyDictionary<string, string> JourneyToApiPathBase =
@@ -145,7 +147,8 @@ public static class BffJourneyRegistry
             [Analytics] = "api/v1/analytics",
             [Demands] = "api/v1/demands",
             [GroupBuys] = "api/v1/group-buys",
-            [Stays] = "api/v1/stays"
+            [Stays] = "api/v1/stays",
+            [Deliveries] = "api/v1/deliveries"
         };
 
     /// <summary>Retorna o path base na API para a jornada (ex: api/v1/auth). Se a jornada for desconhecida, usa api/v2/journeys/&lt;nome&gt;.</summary>
@@ -467,6 +470,19 @@ public static class BffJourneyRegistry
                 new("requests/{requestId}/check-in", "POST", "Check-in pelo app (hóspede, a partir do dia da entrada); quem hospeda é avisado."),
                 new("requests/{requestId}/check-out", "POST", "Check-out (hóspede ou quem hospeda, depois do check-in); a outra parte é avisada.")
             },
+            [Deliveries] = new List<JourneyEndpoint>
+            {
+                new("", "GET", "Pedidos de entrega. Query: territoryId, scope (mine|open|courier), pageNumber, pageSize. Resposta com hasMore."),
+                new("", "POST", "Pede uma entrega (membros): territoryId, pickup, dropoff, description, size (Small|Medium|Large), feeCents. Entregadores disponíveis são avisados."),
+                new("courier", "GET", "Minha situação de entregador no território (204 se não sou). Query: territoryId."),
+                new("courier", "PUT", "Cadastra ou muda como entregador (só moradores): territoryId, vehicle (OnFoot|Bicycle|Motorcycle|Car), isAvailable."),
+                new("{deliveryId}", "GET", "Detalhe (quem pediu e o entregador; outros só enquanto aberto)."),
+                new("{deliveryId}/accept", "POST", "Aceita (entregador disponível); 409 se outro aceitou antes."),
+                new("{deliveryId}/pickup", "POST", "Retirei (o entregador); quem pediu é avisado."),
+                new("{deliveryId}/deliver", "POST", "Entreguei (o entregador); quem pediu é avisado."),
+                new("{deliveryId}/release", "POST", "Não vou poder ir (o entregador, antes de retirar): volta a ficar aberto."),
+                new("{deliveryId}/cancel", "POST", "Cancela (quem pediu, antes da retirada); o entregador é avisado.")
+            },
             [Analytics] = new List<JourneyEndpoint>
             {
                 new("territories/{territoryId}/stats", "GET", "Números do território: membros, novos membros em 30 dias, posts, eventos e vendas no período. Query: fromUtc, toUtc.")
@@ -635,7 +651,8 @@ public static class BffJourneyRegistry
         Analytics,
         Demands,
         GroupBuys,
-        Stays
+        Stays,
+        Deliveries
     };
 
     /// <summary>Retorna pathAndQuery esperado para a API (ex: onboarding/suggested-territories).</summary>

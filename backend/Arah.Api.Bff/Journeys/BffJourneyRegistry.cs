@@ -233,6 +233,7 @@ public static class BffJourneyRegistry
                 new("{territoryId}/verify-residency/geo", "POST", "Verifica residência por geo."),
                 new("{territoryId}/verify-residency/document", "POST", "Verifica residência por documento."),
                 new("{territoryId}/verify-residency/document/upload", "POST", "Envia comprovante (multipart, privado) e abre a verificação para a curadoria."),
+                new("{territoryId}/residency-request/document", "POST", "Comprovante do pedido para morar (multipart, privado; vale para visitante). Devolve evidenceId para a mensagem do pedido."),
                 new("transfer-residency", "POST", "Transfere residência. Body conforme API.")
             },
             [Map] = new List<JourneyEndpoint>

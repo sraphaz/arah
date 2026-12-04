@@ -2570,4 +2570,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String personBlockedNotice(String name) {
     return 'You blocked ${name}. Unblock them in Settings to talk again.';
   }
+
+  @override
+  String get residencyRequestsTitle => 'Residency requests';
+
+  @override
+  String get residencyRequestsLead => 'People who asked to become residents and reached you. Approving makes them residents of the territory.';
+
+  @override
+  String get residencyRequestsEmpty => 'No requests waiting.';
+
+  @override
+  String get residencyRequestsEmptyHint => 'When someone asks to become a resident and the request reaches you, it shows up here.';
+
+  @override
+  String residencyRequestAsked(String time) {
+    return 'request · ${time}';
+  }
+
+  @override
+  String get residencyRequestApprove => 'Approve';
+
+  @override
+  String get residencyRequestReject => 'Decline';
+
+  @override
+  String residencyRequestRejectTitle(String name) {
+    return 'Decline ${name}\'s request?';
+  }
+
+  @override
+  String get residencyRequestRejectBody => 'They stay a visitor and can ask again later.';
+
+  @override
+  String residencyRequestApproved(String name) {
+    return '${name} is now a resident.';
+  }
+
+  @override
+  String residencyRequestRejected(String name) {
+    return '${name}\'s request declined.';
+  }
+
+  @override
+  String get residencyRequestForbidden => 'This request is no longer yours to answer.';
+
+  @override
+  String get residencyRequestError => 'Could not answer the request.';
+
+  @override
+  String residencyRequestsWaiting(String count) {
+    return '${count} waiting for an answer';
+  }
 }

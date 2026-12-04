@@ -2578,4 +2578,56 @@ class AppLocalizationsPt extends AppLocalizations {
   String personBlockedNotice(String name) {
     return 'Você bloqueou ${name}. Desbloqueie em Configurações para conversar de novo.';
   }
+
+  @override
+  String get residencyRequestsTitle => 'Pedidos para morar';
+
+  @override
+  String get residencyRequestsLead => 'Quem pediu para ser morador e chegou até você. Aprovar torna a pessoa moradora do território.';
+
+  @override
+  String get residencyRequestsEmpty => 'Nenhum pedido esperando.';
+
+  @override
+  String get residencyRequestsEmptyHint => 'Quando alguém pedir para morar e o pedido chegar a você, ele aparece aqui.';
+
+  @override
+  String residencyRequestAsked(String time) {
+    return 'pedido · ${time}';
+  }
+
+  @override
+  String get residencyRequestApprove => 'Aprovar';
+
+  @override
+  String get residencyRequestReject => 'Recusar';
+
+  @override
+  String residencyRequestRejectTitle(String name) {
+    return 'Recusar o pedido de ${name}?';
+  }
+
+  @override
+  String get residencyRequestRejectBody => 'A pessoa continua como visitante e pode pedir de novo depois.';
+
+  @override
+  String residencyRequestApproved(String name) {
+    return '${name} agora é morador.';
+  }
+
+  @override
+  String residencyRequestRejected(String name) {
+    return 'Pedido de ${name} recusado.';
+  }
+
+  @override
+  String get residencyRequestForbidden => 'Esse pedido não está mais com você.';
+
+  @override
+  String get residencyRequestError => 'Não foi possível responder o pedido.';
+
+  @override
+  String residencyRequestsWaiting(String count) {
+    return '${count} esperando resposta';
+  }
 }

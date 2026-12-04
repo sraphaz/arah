@@ -9,6 +9,7 @@ import '../../../../core/widgets/profile_skeleton.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_state_provider.dart';
 import '../../../membership/presentation/providers/membership_provider.dart';
+import '../../../membership/presentation/providers/residency_requests_provider.dart';
 import '../../data/models/me_profile.dart';
 import '../providers/me_profile_provider.dart';
 import '../widgets/edit_profile_sheet.dart';
@@ -122,6 +123,8 @@ class _ProfileBody extends ConsumerWidget {
     // Lista viva (atualiza ao editar no sheet); o perfil é o valor inicial.
     final interests =
         ref.watch(meInterestsProvider).valueOrNull ?? profile.interests;
+    // Pedidos para morar que chegaram para mim (curadoria ou pessoa indicada).
+    final residencyRequests = ref.watch(pendingResidencyRequestsCountProvider);
     final avatarUrl = profile.avatarUrl;
 
     return ListView(
@@ -189,6 +192,17 @@ class _ProfileBody extends ConsumerWidget {
         const SizedBox(height: 18),
         ArahSectionLabel(l10n.myAccount, symbol: 'account_circle'),
         const SizedBox(height: 11),
+        if (residencyRequests > 0) ...[
+          ArahListItem(
+            leading: const ArahIconTile(
+                symbol: 'how_to_reg', tone: ArahTone.event, size: 38),
+            title: l10n.residencyRequestsTitle,
+            subtitle: l10n.residencyRequestsWaiting('$residencyRequests'),
+            trailing: const ArahChevron(),
+            onTap: () => context.push('/residency-requests'),
+          ),
+          const SizedBox(height: 11),
+        ],
         ArahGrid(children: [
           ArahToolTile(
             symbol: 'forum',

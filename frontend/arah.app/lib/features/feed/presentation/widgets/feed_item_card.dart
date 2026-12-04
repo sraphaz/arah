@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../profile/presentation/person_route.dart';
 import '../../domain/feed_interaction.dart';
 import '../providers/feed_provider.dart';
 import '../providers/saved_posts_provider.dart';
@@ -68,6 +70,7 @@ class FeedItemCard extends ConsumerWidget {
       mediaUrls: view.mediaUrls,
       isPinned: view.isPinned,
       onTap: onTap,
+      onAuthorTap: _authorTap(context, ref, view),
       onMorePressed: onMorePressed,
       onLikePressed: canInteract
           ? () => notifier()
@@ -90,5 +93,12 @@ class FeedItemCard extends ConsumerWidget {
                 ),
               ),
     );
+  }
+
+  /// Abre o perfil de quem postou; sem id do autor, nada a abrir.
+  VoidCallback? _authorTap(BuildContext context, WidgetRef ref, FeedItemView view) {
+    final id = view.authorId?.trim() ?? '';
+    if (id.isEmpty) return null;
+    return () => context.push(personProfileRoute(id, name: view.authorName));
   }
 }

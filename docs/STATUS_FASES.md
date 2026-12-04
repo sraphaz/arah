@@ -20,6 +20,7 @@
 **Eventos (app)**: ✅ detalhe com interesse/presença/desistir, quem vai e cancelar para quem criou  
 **Residência (app)**: ✅ verificação pela localização ou por comprovante privado (curadoria)  
 **Mensagens diretas (app + API)**: ✅ caixa de entrada, abrir conversa pelo ⋯ de post/comentário, flag por território, bloqueio e quem pode receber; lido ao abrir e ponto de não lida sem bloqueados  
+**Perfil de outra pessoa (app)**: ✅ perfil público com números e interesses, mensagem, conexão, denunciar e bloquear; aberto pelo feed, comentários, eventos e menu ⋯  
 **Moeda (UX)**: ✅ valores em reais no formato do idioma (R$ 18,00)  
 **Gestão (UX)**: 🔄 curadoria no visual do `ManageScreen` (cabeçalho, números, fila, votação)  
 **Minha loja (UX)**: 🔄 convite para abrir e painel da loja no visual do `StoreScreen`; vendas e perguntas recebidas  

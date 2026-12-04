@@ -2512,4 +2512,62 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get placeCategoryNature => 'Natural area';
+
+  @override
+  String get personProfileTitle => 'Profile';
+
+  @override
+  String viewProfileOf(String name) {
+    return 'View ${name}\'s profile';
+  }
+
+  @override
+  String personMemberSince(String date) {
+    return 'On Arah since ${date}';
+  }
+
+  @override
+  String get personSendMessage => 'Message';
+
+  @override
+  String get personConnect => 'Connect';
+
+  @override
+  String get personConnected => 'Connected';
+
+  @override
+  String get personRequestSent => 'Request sent';
+
+  @override
+  String get personRequestReceived => 'Answer request';
+
+  @override
+  String personConnectSent(String name) {
+    return 'Connection request sent to ${name}.';
+  }
+
+  @override
+  String get personConnectError => 'Could not send the connection request.';
+
+  @override
+  String get personStatEvents => 'Events';
+
+  @override
+  String get personStatPlaces => 'Places';
+
+  @override
+  String get personProfilePrivate => 'Private profile';
+
+  @override
+  String personProfilePrivateHint(String name) {
+    return '${name} shows their profile only to some people.';
+  }
+
+  @override
+  String get personProfileNotFound => 'Person not found.';
+
+  @override
+  String personBlockedNotice(String name) {
+    return 'You blocked ${name}. Unblock them in Settings to talk again.';
+  }
 }

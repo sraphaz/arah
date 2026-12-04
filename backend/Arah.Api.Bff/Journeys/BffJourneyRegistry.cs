@@ -87,11 +87,14 @@ public static class BffJourneyRegistry
     /// <summary>Ações de evento da API v1 (participantes, desistir, cancelar).</summary>
     public const string EventsV1 = "events-v1";
 
+    /// <summary>Perfil público de outra pessoa (api/v1/users/{id}/profile). O que aparece depende de quem vê.</summary>
+    public const string People = "people";
+
     /// <summary>
     /// Jornadas cujos GETs nunca saem do cache do BFF: só mutações, dados de sessão, ou listas
     /// que o próprio usuário muda e precisa ver na hora (notificações lidas).
     /// </summary>
-    public static IReadOnlyList<string> NonCacheableJourneys { get; } = new[] { Auth, Reports, Blocks, Notifications, EventsV1 };
+    public static IReadOnlyList<string> NonCacheableJourneys { get; } = new[] { Auth, Reports, Blocks, Notifications, EventsV1, People };
 
     /// <summary>Mapeamento jornada → path base na API (sem barra inicial). Jornadas v2: api/v2/journeys/&lt;nome&gt;; v1: api/v1/...</summary>
     public static readonly IReadOnlyDictionary<string, string> JourneyToApiPathBase =
@@ -122,7 +125,8 @@ public static class BffJourneyRegistry
             [Privacy] = "api/v1/privacy",
             [Reports] = "api/v1/reports",
             [Blocks] = "api/v1/blocks",
-            [EventsV1] = "api/v1/events"
+            [EventsV1] = "api/v1/events",
+            [People] = "api/v1/users"
         };
 
     /// <summary>Retorna o path base na API para a jornada (ex: api/v1/auth). Se a jornada for desconhecida, usa api/v2/journeys/&lt;nome&gt;.</summary>
@@ -382,6 +386,11 @@ public static class BffJourneyRegistry
                 new("{eventId}/participants", "GET", "Quem marcou interesse ou confirmou. Query: status (Interested, Confirmed)."),
                 new("{eventId}/participation", "DELETE", "Desiste do evento (remove interesse/confirmação)."),
                 new("{eventId}/cancel", "POST", "Cancela o evento (criador ou curadoria).")
+            },
+            [People] = new List<JourneyEndpoint>
+            {
+                new("{userId}/profile", "GET", "Perfil público: nome, foto, bio, desde quando e interesses. Respeita a privacidade do perfil (403 quando não pode ver)."),
+                new("{userId}/profile/stats", "GET", "Contribuição: posts, eventos criados e frequentados, territórios e lugares confirmados.")
             }
         };
 
@@ -540,7 +549,8 @@ public static class BffJourneyRegistry
         Privacy,
         Reports,
         Blocks,
-        EventsV1
+        EventsV1,
+        People
     };
 
     /// <summary>Retorna pathAndQuery esperado para a API (ex: onboarding/suggested-territories).</summary>

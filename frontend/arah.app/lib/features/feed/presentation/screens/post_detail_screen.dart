@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/design_system.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../profile/presentation/person_route.dart';
 import '../../../safety/presentation/providers/safety_providers.dart';
 import '../../../safety/presentation/widgets/safety_sheets.dart';
 import '../../domain/feed_interaction.dart';
@@ -192,6 +194,11 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
             time: relativeTimeLabel(context, comment.createdAtUtc),
             body: comment.content,
             moreTooltip: l10n.moreActions,
+            onAuthorTap: comment.authorId.isNotEmpty
+                ? () => context.push(
+                    personProfileRoute(comment.authorId, name: comment.authorName))
+                : null,
+            authorTapLabel: l10n.viewProfileOf(comment.authorName),
             onMore: hasContentActions(ref, authorId: comment.authorId)
                 ? () => showContentActionsSheet(
                       context,

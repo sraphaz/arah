@@ -5,6 +5,7 @@ import '../../../../core/theme/app_design_tokens.dart';
 import '../../../../core/theme/handoff_paint.dart';
 import '../../../../core/widgets/arah_material_symbol.dart';
 import '../../../../core/widgets/arah_role_badge.dart';
+import '../../../../core/widgets/arah_tap_target.dart';
 import '../../../../l10n/app_localizations.dart';
 
 enum FeedPostType {
@@ -48,6 +49,7 @@ class FeedPostCard extends StatelessWidget {
     this.onSharePressed,
     this.onSavePressed,
     this.onTap,
+    this.onAuthorTap,
   });
 
   final String title;
@@ -80,6 +82,9 @@ class FeedPostCard extends StatelessWidget {
   final VoidCallback? onSharePressed;
   final VoidCallback? onSavePressed;
   final VoidCallback? onTap;
+
+  /// Toque no avatar ou no nome de quem postou (abre o perfil).
+  final VoidCallback? onAuthorTap;
 
   static Color _colorForType(FeedPostType type) {
     switch (type) {
@@ -158,46 +163,60 @@ class FeedPostCard extends StatelessWidget {
           ],
           Row(
             children: [
-              _FeedAvatar(
-                name: authorInitial ?? authorName,
-                avatarUrl: authorAvatarUrl,
-                color: authorAvatarColor ?? _FeedAvatar.colorFor(authorName),
-                resident: isResidentAuthor,
-              ),
-              const SizedBox(width: 11),
+              // Avatar e nome formam um só alvo (abre o perfil): mesmo desenho,
+              // foco de teclado e área de toque de 44px.
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _AuthorLine(name: authorName, role: authorRole),
-                    const SizedBox(height: 1),
-                    Wrap(
-                      spacing: 6,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        if (authorHandle?.isNotEmpty ?? false)
-                          Text('@$authorHandle', style: meta),
-                        if ((authorHandle?.isNotEmpty ?? false) &&
-                            (timeLabel?.isNotEmpty ?? false))
-                          dot,
-                        if (timeLabel?.isNotEmpty ?? false)
-                          Text(timeLabel!, style: meta),
-                        if (visibilityLabel?.isNotEmpty ?? false)
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              dot,
-                              const SizedBox(width: 3),
-                              const ArahMaterialSymbol('lock',
-                                  size: 12, color: AppDesignTokens.primary),
-                              const SizedBox(width: 3),
-                              Text(visibilityLabel!,
-                                  style: ArahType.meta.copyWith(color: AppDesignTokens.primary)),
-                            ],
-                          ),
-                      ],
-                    ),
-                  ],
+                child: ArahTapTarget(
+                  onTap: onAuthorTap,
+                  semanticLabel: onAuthorTap == null
+                      ? null
+                      : AppLocalizations.of(context)!.viewProfileOf(authorName),
+                  child: Row(
+                    children: [
+                      _FeedAvatar(
+                        name: authorInitial ?? authorName,
+                        avatarUrl: authorAvatarUrl,
+                        color: authorAvatarColor ?? _FeedAvatar.colorFor(authorName),
+                        resident: isResidentAuthor,
+                      ),
+                      const SizedBox(width: 11),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _AuthorLine(name: authorName, role: authorRole),
+                            const SizedBox(height: 1),
+                            Wrap(
+                              spacing: 6,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                if (authorHandle?.isNotEmpty ?? false)
+                                  Text('@$authorHandle', style: meta),
+                                if ((authorHandle?.isNotEmpty ?? false) &&
+                                    (timeLabel?.isNotEmpty ?? false))
+                                  dot,
+                                if (timeLabel?.isNotEmpty ?? false)
+                                  Text(timeLabel!, style: meta),
+                                if (visibilityLabel?.isNotEmpty ?? false)
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      dot,
+                                      const SizedBox(width: 3),
+                                      const ArahMaterialSymbol('lock',
+                                          size: 12, color: AppDesignTokens.primary),
+                                      const SizedBox(width: 3),
+                                      Text(visibilityLabel!,
+                                          style: ArahType.meta.copyWith(color: AppDesignTokens.primary)),
+                                    ],
+                                  ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               // gap: 11 do flex do handoff também separa o selo de alerta.
@@ -229,7 +248,9 @@ class FeedPostCard extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: 13),
+          // O alvo do autor tem 44px de altura (2 a mais que o avatar): o
+          // espaço abaixo encolhe o mesmo tanto e o card mantém a medida.
+          SizedBox(height: onAuthorTap == null ? 13 : 11),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

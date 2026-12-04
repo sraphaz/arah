@@ -5,6 +5,7 @@ import '../theme/handoff_paint.dart';
 import 'arah_card.dart';
 import 'arah_list_item.dart';
 import 'arah_material_symbol.dart';
+import 'arah_tap_target.dart';
 import 'arah_tiles.dart';
 import 'arah_tone.dart';
 
@@ -153,10 +154,18 @@ class ArahCommentRow extends StatelessWidget {
     this.avatarColor = ArahColors.canopyDeep,
     this.onMore,
     this.moreTooltip,
+    this.onAuthorTap,
+    this.authorTapLabel,
   });
 
   final String name;
   final String body;
+
+  /// Toque no avatar ou no nome (abre o perfil de quem comentou).
+  final VoidCallback? onAuthorTap;
+
+  /// Rótulo do avatar tocável para leitores de tela.
+  final String? authorTapLabel;
   final String? time;
   final String? avatarUrl;
   final Color avatarColor;
@@ -173,9 +182,23 @@ class ArahCommentRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ArahAvatar(
-              name: name, size: 34, color: avatarColor, imageUrl: avatarUrl),
-          const SizedBox(width: 11),
+          // O avatar leva a área de toque (44px, o espaço até o texto incluso);
+          // o nome repete a ação para o dedo, sem novo ponto de foco.
+          if (onAuthorTap == null) ...[
+            ArahAvatar(
+                name: name, size: 34, color: avatarColor, imageUrl: avatarUrl),
+            const SizedBox(width: 11),
+          ] else
+            ArahTapTarget(
+              onTap: onAuthorTap,
+              semanticLabel: authorTapLabel,
+              alignment: Alignment.topLeft,
+              child: Padding(
+                padding: const EdgeInsets.only(right: 11),
+                child: ArahAvatar(
+                    name: name, size: 34, color: avatarColor, imageUrl: avatarUrl),
+              ),
+            ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -185,12 +208,18 @@ class ArahCommentRow extends StatelessWidget {
                   textBaseline: TextBaseline.alphabetic,
                   children: [
                     Flexible(
-                      child: Text(
-                        name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: context.type.commentName
-                            .copyWith(color: colors.onSurface),
+                      child: ArahTapTarget(
+                        onTap: onAuthorTap,
+                        focusable: false,
+                        minWidth: 0,
+                        minHeight: 0,
+                        child: Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.type.commentName
+                              .copyWith(color: colors.onSurface),
+                        ),
                       ),
                     ),
                     if (time != null && time!.isNotEmpty) ...[

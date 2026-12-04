@@ -52,17 +52,16 @@ GroupBuy _groupBuy({bool organizer = false, int? mine, int total = 22, String st
     );
 
 class _FakeRepo implements GroupBuysRepository {
-  _FakeRepo({this.open = const [], this.mine = const [], this.detail});
+  _FakeRepo({this.open = const [], this.detail});
 
   final List<GroupBuy> open;
-  final List<GroupBuy> mine;
   GroupBuyDetail? detail;
   final calls = <String>[];
 
   @override
   Future<GroupBuyPage> list(String territoryId, {bool mine = false, int page = 1}) async {
     calls.add('list:${mine ? 'mine' : 'open'}');
-    return GroupBuyPage(items: mine ? this.mine : open);
+    return GroupBuyPage(items: mine ? const [] : open);
   }
 
   @override
@@ -160,7 +159,7 @@ void main() {
     expect(item.route, '/group-buys/g1');
   });
 
-  testWidgets('morador vê as abertas e pode organizar; visitante vê o aviso', (tester) async {
+  testWidgets('morador vê as abertas e pode organizar', (tester) async {
     final repo = _FakeRepo(open: [_groupBuy(mine: 2)]);
     await tester.pumpWidget(_app(repo, const GroupBuysScreen()));
     await tester.pumpAndSettle();
@@ -168,7 +167,9 @@ void main() {
     expect(find.text('22/30 famílias'), findsOneWidget);
     expect(find.text('Você entrou com 2'), findsOneWidget);
     expect(find.text('Organizar compra coletiva'), findsOneWidget);
+  });
 
+  testWidgets('visitante não organiza, mas vê o aviso', (tester) async {
     await tester.pumpWidget(_app(_FakeRepo(), const GroupBuysScreen(), role: 'VISITOR'));
     await tester.pumpAndSettle();
     expect(find.text('Organizar compra coletiva'), findsNothing);

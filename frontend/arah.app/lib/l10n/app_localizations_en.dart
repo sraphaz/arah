@@ -3152,4 +3152,272 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupBuyInvalidDeadline => 'Choose a deadline between tomorrow and 180 days from now.';
+
+  @override
+  String get staysLead => 'Stays with people from the territory. You ask, the host approves, and you arrange payment directly with them.';
+
+  @override
+  String get staysTabExplore => 'Explore';
+
+  @override
+  String get staysTabTrips => 'Trips';
+
+  @override
+  String get staysTabHosting => 'Hosting';
+
+  @override
+  String get staysEmptyExplore => 'No stays here yet';
+
+  @override
+  String get staysEmptyExploreHint => 'When residents open their doors, stays show up here.';
+
+  @override
+  String get staysEmptyTrips => 'You have not requested any stay yet';
+
+  @override
+  String get staysEmptyHosting => 'You are not hosting yet';
+
+  @override
+  String get staysEmptyHostingHint => 'List a home, a room, a bed or a campsite. Only territory members see it.';
+
+  @override
+  String get stayHostCta => 'List a stay';
+
+  @override
+  String get stayOnlyResidents => 'Only verified residents can host. Visitors can request stays.';
+
+  @override
+  String get stayRequestsReceived => 'Requests received';
+
+  @override
+  String get stayNoRequestsReceived => 'No requests yet.';
+
+  @override
+  String get stayMyListings => 'My listings';
+
+  @override
+  String get stayKindWholeHome => 'Entire home';
+
+  @override
+  String get stayKindPrivateRoom => 'Private room';
+
+  @override
+  String get stayKindSharedRoom => 'Bed in shared room';
+
+  @override
+  String get stayKindCamping => 'Camping';
+
+  @override
+  String get stayPaused => 'Paused';
+
+  @override
+  String get stayNight => 'night';
+
+  @override
+  String get stayBook => 'Book';
+
+  @override
+  String stayGuestsUpTo(String count) {
+    return 'up to ${count} guests';
+  }
+
+  @override
+  String get stayStatusPending => 'Awaiting reply';
+
+  @override
+  String get stayStatusAccepted => 'Accepted';
+
+  @override
+  String get stayStatusDeclined => 'Declined';
+
+  @override
+  String get stayStatusCancelled => 'Cancelled';
+
+  @override
+  String stayGuestLabel(String name) {
+    return 'Guest: ${name}';
+  }
+
+  @override
+  String stayHostLabel(String name) {
+    return 'Host: ${name}';
+  }
+
+  @override
+  String stayNights(String count) {
+    return '${count} nights';
+  }
+
+  @override
+  String get stayGuests => 'Guests';
+
+  @override
+  String get stayTotal => 'Total';
+
+  @override
+  String get stayAccept => 'Accept';
+
+  @override
+  String get stayDecline => 'Decline';
+
+  @override
+  String get stayDeclineAsk => 'Decline this request? The guest will be notified.';
+
+  @override
+  String get stayCancel => 'Cancel stay';
+
+  @override
+  String get stayCancelAsk => 'Cancel this stay? The other person is notified and the dates become free.';
+
+  @override
+  String get stayAcceptedMsg => 'Stay accepted. The dates are now booked.';
+
+  @override
+  String get stayDeclinedMsg => 'Request declined.';
+
+  @override
+  String get stayCancelledMsg => 'Stay cancelled.';
+
+  @override
+  String get stayDatesTaken => 'Those nights are already booked. Pick other dates.';
+
+  @override
+  String get stayActionError => 'Could not finish. Try again.';
+
+  @override
+  String stayRequestSent(String name) {
+    return 'Request sent. ${name} will reply.';
+  }
+
+  @override
+  String get stayRequestConflict => 'The dates were taken or you already have a pending request here.';
+
+  @override
+  String get stayJourneyTitle => 'Book a stay';
+
+  @override
+  String get stayJourneySend => 'Send request';
+
+  @override
+  String get stayJourneyWhen => 'When are you coming?';
+
+  @override
+  String get stayJourneyWho => 'How many people?';
+
+  @override
+  String get stayJourneyReview => 'Review the request';
+
+  @override
+  String get stayCheckIn => 'Check-in';
+
+  @override
+  String get stayChangeDate => 'Change';
+
+  @override
+  String get stayNightsLabel => 'Nights';
+
+  @override
+  String get stayFewerNights => 'Fewer nights';
+
+  @override
+  String get stayMoreNights => 'More nights';
+
+  @override
+  String get stayFewerGuests => 'Fewer people';
+
+  @override
+  String get stayMoreGuests => 'More people';
+
+  @override
+  String stayCheckOutOn(String date) {
+    return 'Check-out: ${date}';
+  }
+
+  @override
+  String stayMinNights(String count) {
+    return 'At least ${count} nights';
+  }
+
+  @override
+  String get stayVerifiedResident => 'Verified resident';
+
+  @override
+  String get stayMessageLabel => 'Message to the host (optional)';
+
+  @override
+  String stayPaymentNotice(String name) {
+    return 'Payment is arranged directly with ${name} (Pix or cash). The app does not charge for the stay yet.';
+  }
+
+  @override
+  String get stayNewTitle => 'List a stay';
+
+  @override
+  String get stayEditTitle => 'Edit stay';
+
+  @override
+  String get stayTitleLabel => 'Stay name';
+
+  @override
+  String get stayDescriptionLabel => 'What the place is like';
+
+  @override
+  String get stayPriceLabel => 'Price per night';
+
+  @override
+  String get stayMaxGuestsLabel => 'How many people fit';
+
+  @override
+  String get stayMinNightsLabel => 'Minimum nights';
+
+  @override
+  String get stayRulesLabel => 'House rules (optional)';
+
+  @override
+  String get stayPrivacyNote => 'The address is not shown: you arrange arrival with the guest.';
+
+  @override
+  String get stayPublish => 'Publish stay';
+
+  @override
+  String get stayInvalidForm => 'Fill in the name and a valid nightly price.';
+
+  @override
+  String get stayCreated => 'Stay published.';
+
+  @override
+  String get staySaved => 'Changes saved.';
+
+  @override
+  String get stayRules => 'House rules';
+
+  @override
+  String get stayBooked => 'Booked dates';
+
+  @override
+  String get stayNoBooked => 'No booked dates.';
+
+  @override
+  String get stayEdit => 'Edit stay';
+
+  @override
+  String get stayPause => 'Pause stay';
+
+  @override
+  String get stayResume => 'Resume stay';
+
+  @override
+  String get stayPausedMsg => 'Stay paused. It no longer shows in the list.';
+
+  @override
+  String get stayResumedMsg => 'Stay resumed.';
+
+  @override
+  String get stayGuestsUpToOne => 'up to 1 guest';
+
+  @override
+  String get stayOneNight => '1 night';
+
+  @override
+  String get stayNoDates => 'No free dates in the next 12 months. Talk to the host.';
 }

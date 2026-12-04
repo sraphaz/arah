@@ -1,4 +1,4 @@
-using Arah.Application.Interfaces;
+﻿using Arah.Application.Interfaces;
 using Arah.Infrastructure.Shared.InMemory;
 using Arah.Infrastructure.Shared.Postgres;
 using Microsoft.EntityFrameworkCore;
@@ -44,6 +44,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ISavedPostRepository, PostgresSavedPostRepository>();
         services.AddScoped<IDemandRepository, PostgresDemandRepository>();
         services.AddScoped<IGroupBuyRepository, PostgresGroupBuyRepository>();
+        services.AddScoped<IStayRepository, PostgresStayRepository>();
         services.AddScoped<IVotingRepository, PostgresVotingRepository>();
         services.AddScoped<IVoteRepository, PostgresVoteRepository>();
         services.AddScoped<ITerritoryCharacterizationRepository, PostgresTerritoryCharacterizationRepository>();
@@ -76,6 +77,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ISavedPostRepository, InMemorySavedPostRepository>();
         services.AddSingleton<IDemandRepository, InMemoryDemandRepository>();
         services.AddSingleton<IGroupBuyRepository, InMemoryGroupBuyRepository>();
+        services.AddSingleton<IStayRepository, InMemoryStayRepository>();
         services.AddSingleton<IVotingRepository, InMemoryVotingRepository>();
         services.AddSingleton<IVoteRepository, InMemoryVoteRepository>();
         services.AddSingleton<ITerritoryCharacterizationRepository, InMemoryTerritoryCharacterizationRepository>();

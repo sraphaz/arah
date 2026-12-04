@@ -12,6 +12,8 @@ import 'features/membership/presentation/screens/residency_requests_screen.dart'
 import 'features/demands/presentation/demand_detail_screen.dart';
 import 'features/group_buys/presentation/group_buy_detail_screen.dart';
 import 'features/group_buys/presentation/group_buys_screen.dart';
+import 'features/stays/presentation/stay_detail_screen.dart';
+import 'features/stays/presentation/stays_screen.dart';
 import 'features/demands/presentation/demands_screen.dart';
 import 'features/metrics/presentation/metrics_screen.dart';
 import 'features/profile/presentation/screens/person_profile_screen.dart';
@@ -218,6 +220,21 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       _fadeRoute(
         path: '/group-buys/:groupBuyId',
         builder: (_, state) => GroupBuyDetailScreen(groupBuyId: state.pathParameters['groupBuyId'] ?? ''),
+      ),
+      _fadeRoute(
+        path: '/stays',
+        builder: (_, state) {
+          final tab = StaysTab.values.firstWhere(
+            (t) => t.name == state.uri.queryParameters['tab'],
+            orElse: () => StaysTab.explore,
+          );
+          // A chave muda com a aba: um link para outra aba troca a tela mesmo já estando em /stays.
+          return StaysScreen(key: ValueKey('stays-${tab.name}'), initialTab: tab);
+        },
+      ),
+      _fadeRoute(
+        path: '/stays/:listingId',
+        builder: (_, state) => StayDetailScreen(listingId: state.pathParameters['listingId'] ?? ''),
       ),
       _fadeRoute(
         path: '/demands',

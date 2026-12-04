@@ -1,0 +1,244 @@
+namespace Arah.Domain.Stays;
+
+/// <summary>Tipo de acomodação.</summary>
+public enum StayKind
+{
+    /// <summary>Casa inteira só para quem se hospeda.</summary>
+    WholeHome = 1,
+
+    /// <summary>Quarto privativo na casa de quem hospeda.</summary>
+    PrivateRoom = 2,
+
+    /// <summary>Cama em quarto compartilhado.</summary>
+    SharedRoom = 3,
+
+    /// <summary>Área de camping.</summary>
+    Camping = 4
+}
+
+/// <summary>Se a hospedagem aparece para o território e recebe pedidos.</summary>
+public enum StayListingStatus
+{
+    Active = 1,
+
+    /// <summary>Pausada por quem hospeda: some da lista e não recebe pedidos.</summary>
+    Paused = 2
+}
+
+/// <summary>
+/// Hospedagem no território (FASE18): um morador verificado oferece uma acomodação por noite.
+/// Quem é membro do território vê e pede uma estadia; quem hospeda aprova ou recusa. Nesta
+/// entrega o pagamento é combinado direto com quem hospeda; a cobrança pela plataforma entra
+/// quando o gateway de pagamento estiver ligado.
+/// </summary>
+public sealed class StayListing
+{
+    public const int MaxTitleLength = 120;
+    public const int MaxDescriptionLength = 2000;
+    public const int MaxHouseRulesLength = 2000;
+    public const int MaxGuestsLimit = 30;
+    public const int MaxMinNights = 30;
+
+    /// <summary>Teto do preço por noite: R$ 100.000,00.</summary>
+    public const long MaxNightlyPriceCents = 10_000_000;
+
+    public StayListing(
+        Guid id,
+        Guid territoryId,
+        Guid hostUserId,
+        string title,
+        string description,
+        StayKind kind,
+        int maxGuests,
+        long nightlyPriceCents,
+        int minNights,
+        string houseRules,
+        StayListingStatus status,
+        DateTime createdAtUtc,
+        DateTime updatedAtUtc)
+    {
+        if (id == Guid.Empty) throw new ArgumentException("Id is required.", nameof(id));
+        if (territoryId == Guid.Empty) throw new ArgumentException("Territory is required.", nameof(territoryId));
+        if (hostUserId == Guid.Empty) throw new ArgumentException("Host is required.", nameof(hostUserId));
+
+        Id = id;
+        TerritoryId = territoryId;
+        HostUserId = hostUserId;
+        CreatedAtUtc = createdAtUtc;
+        Update(title, description, kind, maxGuests, nightlyPriceCents, minNights, houseRules, status, updatedAtUtc);
+    }
+
+    public Guid Id { get; }
+    public Guid TerritoryId { get; }
+    public Guid HostUserId { get; }
+    public string Title { get; private set; } = string.Empty;
+    public string Description { get; private set; } = string.Empty;
+    public StayKind Kind { get; private set; }
+
+    /// <summary>Quantas pessoas cabem.</summary>
+    public int MaxGuests { get; private set; }
+
+    /// <summary>Preço por noite em centavos de real.</summary>
+    public long NightlyPriceCents { get; private set; }
+
+    /// <summary>Mínimo de noites por estadia.</summary>
+    public int MinNights { get; private set; }
+
+    public string HouseRules { get; private set; } = string.Empty;
+    public StayListingStatus Status { get; private set; }
+    public DateTime CreatedAtUtc { get; }
+    public DateTime UpdatedAtUtc { get; private set; }
+
+    /// <summary>Pausa ou reativa sem mexer no resto.</summary>
+    public void SetStatus(StayListingStatus status, DateTime updatedAtUtc)
+    {
+        if (!Enum.IsDefined(status))
+            throw new ArgumentException("Unknown status.", nameof(status));
+        Status = status;
+        UpdatedAtUtc = updatedAtUtc;
+    }
+
+    /// <summary>Troca os dados da hospedagem (validando tudo de novo).</summary>
+    public void Update(
+        string title,
+        string description,
+        StayKind kind,
+        int maxGuests,
+        long nightlyPriceCents,
+        int minNights,
+        string houseRules,
+        StayListingStatus status,
+        DateTime updatedAtUtc)
+    {
+        title = title?.Trim() ?? string.Empty;
+        description = description?.Trim() ?? string.Empty;
+        houseRules = houseRules?.Trim() ?? string.Empty;
+        if (title.Length == 0 || title.Length > MaxTitleLength)
+            throw new ArgumentException($"Title must have 1 to {MaxTitleLength} characters.", nameof(title));
+        if (description.Length > MaxDescriptionLength)
+            throw new ArgumentException($"Description must have at most {MaxDescriptionLength} characters.", nameof(description));
+        if (houseRules.Length > MaxHouseRulesLength)
+            throw new ArgumentException($"House rules must have at most {MaxHouseRulesLength} characters.", nameof(houseRules));
+        if (!Enum.IsDefined(kind))
+            throw new ArgumentException("Unknown kind.", nameof(kind));
+        if (!Enum.IsDefined(status))
+            throw new ArgumentException("Unknown status.", nameof(status));
+        if (maxGuests < 1 || maxGuests > MaxGuestsLimit)
+            throw new ArgumentException($"Guests must be between 1 and {MaxGuestsLimit}.", nameof(maxGuests));
+        if (nightlyPriceCents < 0 || nightlyPriceCents > MaxNightlyPriceCents)
+            throw new ArgumentException("Nightly price is out of range.", nameof(nightlyPriceCents));
+        if (minNights < 1 || minNights > MaxMinNights)
+            throw new ArgumentException($"Minimum nights must be between 1 and {MaxMinNights}.", nameof(minNights));
+
+        Title = title;
+        Description = description;
+        Kind = kind;
+        MaxGuests = maxGuests;
+        NightlyPriceCents = nightlyPriceCents;
+        MinNights = minNights;
+        HouseRules = houseRules;
+        Status = status;
+        UpdatedAtUtc = updatedAtUtc;
+    }
+}
+
+/// <summary>Andamento de um pedido de estadia.</summary>
+public enum StayRequestStatus
+{
+    /// <summary>Esperando quem hospeda responder.</summary>
+    Pending = 1,
+
+    /// <summary>Quem hospeda aceitou: as datas ficam ocupadas.</summary>
+    Accepted = 2,
+
+    /// <summary>Quem hospeda recusou.</summary>
+    Declined = 3,
+
+    /// <summary>Uma das partes cancelou.</summary>
+    Cancelled = 4
+}
+
+/// <summary>
+/// Pedido de estadia: de <see cref="CheckIn"/> (inclusive) a <see cref="CheckOut"/> (dia da saída).
+/// O preço por noite fica gravado no pedido, para que uma mudança de preço depois não altere o combinado.
+/// </summary>
+public sealed class StayRequest
+{
+    public const int MaxMessageLength = 500;
+    public const int MaxNights = 60;
+
+    public StayRequest(
+        Guid id,
+        Guid listingId,
+        Guid territoryId,
+        Guid hostUserId,
+        Guid guestUserId,
+        DateOnly checkIn,
+        DateOnly checkOut,
+        int guests,
+        string message,
+        long nightlyPriceCents,
+        StayRequestStatus status,
+        DateTime createdAtUtc,
+        DateTime updatedAtUtc)
+    {
+        if (id == Guid.Empty) throw new ArgumentException("Id is required.", nameof(id));
+        if (listingId == Guid.Empty) throw new ArgumentException("Listing is required.", nameof(listingId));
+        if (guestUserId == Guid.Empty) throw new ArgumentException("Guest is required.", nameof(guestUserId));
+        if (guestUserId == hostUserId) throw new ArgumentException("The host cannot request their own stay.", nameof(guestUserId));
+        var nights = checkOut.DayNumber - checkIn.DayNumber;
+        if (nights < 1 || nights > MaxNights)
+            throw new ArgumentException($"A stay must have 1 to {MaxNights} nights.", nameof(checkOut));
+        if (guests < 1 || guests > StayListing.MaxGuestsLimit)
+            throw new ArgumentException("Guests out of range.", nameof(guests));
+        message = message?.Trim() ?? string.Empty;
+        if (message.Length > MaxMessageLength)
+            throw new ArgumentException($"Message must have at most {MaxMessageLength} characters.", nameof(message));
+
+        Id = id;
+        ListingId = listingId;
+        TerritoryId = territoryId;
+        HostUserId = hostUserId;
+        GuestUserId = guestUserId;
+        CheckIn = checkIn;
+        CheckOut = checkOut;
+        Guests = guests;
+        Message = message;
+        NightlyPriceCents = nightlyPriceCents;
+        Status = status;
+        CreatedAtUtc = createdAtUtc;
+        UpdatedAtUtc = updatedAtUtc;
+    }
+
+    public Guid Id { get; }
+    public Guid ListingId { get; }
+    public Guid TerritoryId { get; }
+    public Guid HostUserId { get; }
+    public Guid GuestUserId { get; }
+    public DateOnly CheckIn { get; }
+    public DateOnly CheckOut { get; }
+    public int Guests { get; }
+    public string Message { get; }
+    public long NightlyPriceCents { get; }
+    public StayRequestStatus Status { get; private set; }
+    public DateTime CreatedAtUtc { get; }
+    public DateTime UpdatedAtUtc { get; private set; }
+
+    public int Nights => CheckOut.DayNumber - CheckIn.DayNumber;
+    public long TotalCents => Nights * NightlyPriceCents;
+
+    /// <summary>As datas se cruzam com [<paramref name="checkIn"/>, <paramref name="checkOut"/>).</summary>
+    public bool Overlaps(DateOnly checkIn, DateOnly checkOut) => CheckIn < checkOut && checkIn < CheckOut;
+
+    public bool TryMove(StayRequestStatus from, StayRequestStatus to, DateTime nowUtc)
+    {
+        if (Status != from)
+        {
+            return false;
+        }
+
+        Status = to;
+        UpdatedAtUtc = nowUtc;
+        return true;
+    }
+}

@@ -9,6 +9,29 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Hospedagem, 1ª entrega da FASE18 (2026-12-04)
+
+- Estadias com quem é do território, como no `HostingScreen` e no `ReservaJourney` do handoff. Morador verificado anuncia uma casa inteira, um quarto privativo, uma cama em quarto compartilhado ou um camping, com preço por noite, capacidade, mínimo de noites e regras. Membros pedem a estadia, quem hospeda aprova, e o pagamento é combinado direto com essa pessoa (Pix ou dinheiro), porque a cobrança pela plataforma ainda não está ligada em produção. A spec é a `F18-hospedagem`.
+- **API** (`api/v1/stays`, jornada `stays` no BFF):
+  - listar as hospedagens ativas do território ou as minhas; anunciar; ver o detalhe com as datas ocupadas; editar, pausar e reativar;
+  - pedir estadia (`POST {id}/requests`, com entrada, saída, pessoas e recado);
+  - pedidos que fiz ou recebi (`GET requests?role=guest|host`); aceitar, recusar e cancelar.
+- **Regras**:
+  - quem não é membro não vê nada; pausada some da lista; quem foi bloqueado por quem hospeda não pede; quem a pessoa bloqueou some da lista dela antes de paginar;
+  - o pedido respeita o mínimo de noites e a capacidade, e guarda o preço da noite; cada pessoa tem um pedido esperando por hospedagem (índice único parcial);
+  - aceitar confere as datas com a hospedagem travada: duas estadias aceitas nunca ocupam a mesma noite;
+  - cancelar vale para as duas partes, antes da entrada, e libera as noites.
+- **Avisos**: pedido novo (para quem hospeda), aceito e recusado (para quem pediu), cancelado (para a outra parte). O pedido e o aviso são gravados na mesma transação. No app, o aviso abre a aba certa.
+- **Banco**: tabelas `stay_listings` e `stay_requests`, na migração `AddStays` (gerada pelo `dotnet ef`).
+- **App**: Hospedagem saiu do "Em breve" e ganhou:
+  - abas Explorar, Minhas reservas e Hospedar;
+  - cards com a faixa do tipo de acomodação, quem hospeda, capacidade, preço por noite e o botão Reservar;
+  - reserva em três passos (quando, quantas pessoas, revisar), que começa na primeira data livre e trava datas ocupadas;
+  - detalhe com regras e datas ocupadas; para quem hospeda, editar, pausar e reativar;
+  - pedidos com aceitar, recusar, cancelar e conversar.
+- **Fica para depois**: pagamento pela plataforma (escrow, split com limpeza e plataforma, liberação no check-in), check-in e check-out, auto-aprovação condicional, modalidades semanal e mensal, bloqueio manual de datas e avaliações.
+- Testes: serviço (anunciar e validar; pedir, aceitar e datas ocupadas; cancelar; pausada e bloqueios), HTTP (401, lista vazia, 403, tipo inválido, 404) e app (leitura da API, primeira data livre, avisos, lista, visitante, reserva em três passos, aceitar e anunciar).
+
 ### Adicionado — Compra coletiva, 1ª entrega da FASE17 (2026-12-04)
 
 - Quanto mais gente entra, menor o preço, como no `GroupBuyScreen` do handoff. Quem organiza abre a compra com meta, faixas de preço por quantidade e prazo. Os membros do território entram com a quantidade que querem. O pagamento é combinado em reais com quem organiza, então a fase não depende da moeda territorial (F22), que entra depois como opção. A spec é a `F17-compra-coletiva`.

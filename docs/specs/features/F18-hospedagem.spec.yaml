@@ -1,0 +1,57 @@
+id: F18-hospedagem
+version: "1.0.0"
+title: "FASE18 — Hospedagem no território (1ª entrega: anunciar, pedir, aprovar)"
+owner: backend
+status: active
+phase: FASE18
+
+intent: |
+  Um morador verificado anuncia uma acomodação (casa inteira, quarto privativo, cama em quarto
+  compartilhado ou camping) com preço por noite, capacidade, mínimo de noites e regras. Membros
+  do território pedem uma estadia com datas e número de pessoas; quem hospeda aceita ou recusa;
+  qualquer das partes cancela antes da entrada. Estadias aceitas ocupam as noites na agenda e
+  nunca se cruzam. O pagamento é combinado direto com quem hospeda (Pix ou dinheiro): a cobrança
+  pela plataforma (escrow, split com limpeza e plataforma, liberação no check-in) entra quando o
+  gateway de pagamento estiver ligado em produção. Endereço não aparece.
+
+acceptance:
+  - id: AC-F18-1
+    when: "Quando alguém anuncia uma hospedagem"
+    then: "só morador verificado consegue; capacidade 1–30, preço por noite até R$ 100.000, mínimo de noites 1–30; quem não é membro não vê nada"
+    status: covered
+    covered_by: "FullyQualifiedName~StayServiceTests.OnlyResidents_Host_AndInputIsValidated|FullyQualifiedName~StaysApiTests"
+  - id: AC-F18-2
+    when: "Quando um membro pede e quem hospeda aceita"
+    then: "o pedido respeita mínimo de noites e capacidade, guarda o preço da noite, avisa quem hospeda; um pedido esperando por pessoa e hospedagem; ao aceitar as noites ficam ocupadas, outro aceite que cruze dá 409, e quem pediu é avisado"
+    status: covered
+    covered_by: "FullyQualifiedName~StayServiceTests.Request_Accept_BooksTheNights_AndNotifiesBothSides"
+  - id: AC-F18-3
+    then: "cancelar (qualquer das partes, antes da entrada) libera as noites e avisa a outra parte; cancelar de novo ou aceitar depois dá 409"
+    status: covered
+    covered_by: "FullyQualifiedName~StayServiceTests.Cancel_FreesTheNights_AndTellsTheOtherSide"
+  - id: AC-F18-4
+    then: "hospedagem pausada some da lista e não recebe pedidos; quem foi bloqueado por quem hospeda não pede; quem a pessoa bloqueou some da lista dela antes de paginar; só quem hospeda edita"
+    status: covered
+    covered_by: "FullyQualifiedName~StayServiceTests.Paused_And_Blocked_HideTheStay"
+  - id: AC-F18-5
+    then: "no Postgres, pedir, aceitar, recusar e cancelar travam a hospedagem (FOR UPDATE), conferem as datas e gravam o pedido e o aviso no outbox na mesma transação"
+    status: manual
+    evidence: "backend/Arah.Infrastructure.Shared/Postgres/PostgresStayRepository.cs (revisão de código; sem Postgres no harness)"
+  - id: AC-F18-6
+    then: "o app mostra Hospedagem no hub Serviços no visual do HostingScreen do handoff (faixa com o tipo, quem hospeda, preço por noite, Reservar) e a reserva em três passos do ReservaJourney (quando, quantas pessoas, revisar), com o pagamento combinado no lugar do Pix"
+    status: manual
+    evidence: "frontend/arah.app/test/features/stays/stays_test.dart (flutter test no job Flutter app; o harness desta spec roda só dotnet); telas no workflow journey-screens"
+
+harness:
+  commands:
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~Stay"
+  agents:
+    - backend
+    - flutter
+
+links:
+  docs:
+    - docs/backlog-api/FASE18.md
+  tests:
+    - "FullyQualifiedName~StayServiceTests"
+    - "FullyQualifiedName~StaysApiTests"

@@ -5955,6 +5955,510 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Escolha um prazo entre amanhã e 180 dias.'**
   String get groupBuyInvalidDeadline;
+
+  /// No description provided for @staysLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Estadias com quem é do território. Você pede, quem hospeda aprova, e o pagamento é combinado direto com essa pessoa.'**
+  String get staysLead;
+
+  /// No description provided for @staysTabExplore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Explorar'**
+  String get staysTabExplore;
+
+  /// No description provided for @staysTabTrips.
+  ///
+  /// In pt, this message translates to:
+  /// **'Reservas'**
+  String get staysTabTrips;
+
+  /// No description provided for @staysTabHosting.
+  ///
+  /// In pt, this message translates to:
+  /// **'Hospedar'**
+  String get staysTabHosting;
+
+  /// No description provided for @staysEmptyExplore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma hospedagem por aqui ainda'**
+  String get staysEmptyExplore;
+
+  /// No description provided for @staysEmptyExploreHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quando moradores abrirem as portas, elas aparecem aqui.'**
+  String get staysEmptyExploreHint;
+
+  /// No description provided for @staysEmptyTrips.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você ainda não pediu nenhuma estadia'**
+  String get staysEmptyTrips;
+
+  /// No description provided for @staysEmptyHosting.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você ainda não hospeda'**
+  String get staysEmptyHosting;
+
+  /// No description provided for @staysEmptyHostingHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Anuncie uma casa, um quarto, uma cama ou um camping. A hospedagem só aparece para membros do território.'**
+  String get staysEmptyHostingHint;
+
+  /// No description provided for @stayHostCta.
+  ///
+  /// In pt, this message translates to:
+  /// **'Anunciar hospedagem'**
+  String get stayHostCta;
+
+  /// No description provided for @stayOnlyResidents.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só moradores verificados hospedam. Visitantes podem pedir estadias.'**
+  String get stayOnlyResidents;
+
+  /// No description provided for @stayRequestsReceived.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedidos recebidos'**
+  String get stayRequestsReceived;
+
+  /// No description provided for @stayNoRequestsReceived.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum pedido por enquanto.'**
+  String get stayNoRequestsReceived;
+
+  /// No description provided for @stayMyListings.
+  ///
+  /// In pt, this message translates to:
+  /// **'Minhas hospedagens'**
+  String get stayMyListings;
+
+  /// No description provided for @stayKindWholeHome.
+  ///
+  /// In pt, this message translates to:
+  /// **'Casa inteira'**
+  String get stayKindWholeHome;
+
+  /// No description provided for @stayKindPrivateRoom.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quarto privativo'**
+  String get stayKindPrivateRoom;
+
+  /// No description provided for @stayKindSharedRoom.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cama em quarto compartilhado'**
+  String get stayKindSharedRoom;
+
+  /// No description provided for @stayKindCamping.
+  ///
+  /// In pt, this message translates to:
+  /// **'Camping'**
+  String get stayKindCamping;
+
+  /// No description provided for @stayPaused.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pausada'**
+  String get stayPaused;
+
+  /// No description provided for @stayNight.
+  ///
+  /// In pt, this message translates to:
+  /// **'noite'**
+  String get stayNight;
+
+  /// No description provided for @stayBook.
+  ///
+  /// In pt, this message translates to:
+  /// **'Reservar'**
+  String get stayBook;
+
+  /// No description provided for @stayGuestsUpTo.
+  ///
+  /// In pt, this message translates to:
+  /// **'até {count} hóspedes'**
+  String stayGuestsUpTo(String count);
+
+  /// No description provided for @stayStatusPending.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esperando resposta'**
+  String get stayStatusPending;
+
+  /// No description provided for @stayStatusAccepted.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aceita'**
+  String get stayStatusAccepted;
+
+  /// No description provided for @stayStatusDeclined.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recusada'**
+  String get stayStatusDeclined;
+
+  /// No description provided for @stayStatusCancelled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelada'**
+  String get stayStatusCancelled;
+
+  /// No description provided for @stayGuestLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Hóspede: {name}'**
+  String stayGuestLabel(String name);
+
+  /// No description provided for @stayHostLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Anfitrião: {name}'**
+  String stayHostLabel(String name);
+
+  /// No description provided for @stayNights.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} noites'**
+  String stayNights(String count);
+
+  /// No description provided for @stayGuests.
+  ///
+  /// In pt, this message translates to:
+  /// **'Hóspedes'**
+  String get stayGuests;
+
+  /// No description provided for @stayTotal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Total'**
+  String get stayTotal;
+
+  /// No description provided for @stayAccept.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aceitar'**
+  String get stayAccept;
+
+  /// No description provided for @stayDecline.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recusar'**
+  String get stayDecline;
+
+  /// No description provided for @stayDeclineAsk.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recusar este pedido? A pessoa é avisada.'**
+  String get stayDeclineAsk;
+
+  /// No description provided for @stayCancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar estadia'**
+  String get stayCancel;
+
+  /// No description provided for @stayCancelAsk.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar esta estadia? A outra pessoa é avisada e as datas ficam livres.'**
+  String get stayCancelAsk;
+
+  /// No description provided for @stayAcceptedMsg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Estadia aceita. As datas ficaram ocupadas.'**
+  String get stayAcceptedMsg;
+
+  /// No description provided for @stayDeclinedMsg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedido recusado.'**
+  String get stayDeclinedMsg;
+
+  /// No description provided for @stayCancelledMsg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Estadia cancelada.'**
+  String get stayCancelledMsg;
+
+  /// No description provided for @stayDatesTaken.
+  ///
+  /// In pt, this message translates to:
+  /// **'Essas noites já estão ocupadas. Escolha outras datas.'**
+  String get stayDatesTaken;
+
+  /// No description provided for @stayActionError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível concluir. Tente de novo.'**
+  String get stayActionError;
+
+  /// No description provided for @stayRequestSent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedido enviado. {name} vai responder.'**
+  String stayRequestSent(String name);
+
+  /// No description provided for @stayRequestConflict.
+  ///
+  /// In pt, this message translates to:
+  /// **'As datas foram ocupadas ou você já tem um pedido esperando resposta aqui.'**
+  String get stayRequestConflict;
+
+  /// No description provided for @stayJourneyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Reservar estadia'**
+  String get stayJourneyTitle;
+
+  /// No description provided for @stayJourneySend.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar pedido'**
+  String get stayJourneySend;
+
+  /// No description provided for @stayJourneyWhen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quando você vem?'**
+  String get stayJourneyWhen;
+
+  /// No description provided for @stayJourneyWho.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quantas pessoas?'**
+  String get stayJourneyWho;
+
+  /// No description provided for @stayJourneyReview.
+  ///
+  /// In pt, this message translates to:
+  /// **'Revise o pedido'**
+  String get stayJourneyReview;
+
+  /// No description provided for @stayCheckIn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrada'**
+  String get stayCheckIn;
+
+  /// No description provided for @stayChangeDate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar'**
+  String get stayChangeDate;
+
+  /// No description provided for @stayNightsLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Noites'**
+  String get stayNightsLabel;
+
+  /// No description provided for @stayFewerNights.
+  ///
+  /// In pt, this message translates to:
+  /// **'Menos noites'**
+  String get stayFewerNights;
+
+  /// No description provided for @stayMoreNights.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mais noites'**
+  String get stayMoreNights;
+
+  /// No description provided for @stayFewerGuests.
+  ///
+  /// In pt, this message translates to:
+  /// **'Menos pessoas'**
+  String get stayFewerGuests;
+
+  /// No description provided for @stayMoreGuests.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mais pessoas'**
+  String get stayMoreGuests;
+
+  /// No description provided for @stayCheckOutOn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Saída: {date}'**
+  String stayCheckOutOn(String date);
+
+  /// No description provided for @stayMinNights.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mínimo de {count} noites'**
+  String stayMinNights(String count);
+
+  /// No description provided for @stayVerifiedResident.
+  ///
+  /// In pt, this message translates to:
+  /// **'Morador verificado'**
+  String get stayVerifiedResident;
+
+  /// No description provided for @stayMessageLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recado para quem hospeda (opcional)'**
+  String get stayMessageLabel;
+
+  /// No description provided for @stayPaymentNotice.
+  ///
+  /// In pt, this message translates to:
+  /// **'O pagamento é combinado direto com {name} (Pix ou dinheiro). O app ainda não cobra pela estadia.'**
+  String stayPaymentNotice(String name);
+
+  /// No description provided for @stayNewTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Anunciar hospedagem'**
+  String get stayNewTitle;
+
+  /// No description provided for @stayEditTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar hospedagem'**
+  String get stayEditTitle;
+
+  /// No description provided for @stayTitleLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome da hospedagem'**
+  String get stayTitleLabel;
+
+  /// No description provided for @stayDescriptionLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como é o lugar'**
+  String get stayDescriptionLabel;
+
+  /// No description provided for @stayPriceLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preço por noite'**
+  String get stayPriceLabel;
+
+  /// No description provided for @stayMaxGuestsLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cabem quantas pessoas'**
+  String get stayMaxGuestsLabel;
+
+  /// No description provided for @stayMinNightsLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mínimo de noites'**
+  String get stayMinNightsLabel;
+
+  /// No description provided for @stayRulesLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Regras da casa (opcional)'**
+  String get stayRulesLabel;
+
+  /// No description provided for @stayPrivacyNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'O endereço não aparece: você combina a chegada com quem pediu.'**
+  String get stayPrivacyNote;
+
+  /// No description provided for @stayPublish.
+  ///
+  /// In pt, this message translates to:
+  /// **'Publicar hospedagem'**
+  String get stayPublish;
+
+  /// No description provided for @stayInvalidForm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preencha o nome e um preço por noite válido.'**
+  String get stayInvalidForm;
+
+  /// No description provided for @stayCreated.
+  ///
+  /// In pt, this message translates to:
+  /// **'Hospedagem publicada.'**
+  String get stayCreated;
+
+  /// No description provided for @staySaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alterações salvas.'**
+  String get staySaved;
+
+  /// No description provided for @stayRules.
+  ///
+  /// In pt, this message translates to:
+  /// **'Regras da casa'**
+  String get stayRules;
+
+  /// No description provided for @stayBooked.
+  ///
+  /// In pt, this message translates to:
+  /// **'Datas ocupadas'**
+  String get stayBooked;
+
+  /// No description provided for @stayNoBooked.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma data ocupada.'**
+  String get stayNoBooked;
+
+  /// No description provided for @stayEdit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar hospedagem'**
+  String get stayEdit;
+
+  /// No description provided for @stayPause.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pausar hospedagem'**
+  String get stayPause;
+
+  /// No description provided for @stayResume.
+  ///
+  /// In pt, this message translates to:
+  /// **'Reativar hospedagem'**
+  String get stayResume;
+
+  /// No description provided for @stayPausedMsg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Hospedagem pausada. Ela some da lista.'**
+  String get stayPausedMsg;
+
+  /// No description provided for @stayResumedMsg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Hospedagem reativada.'**
+  String get stayResumedMsg;
+
+  /// No description provided for @stayGuestsUpToOne.
+  ///
+  /// In pt, this message translates to:
+  /// **'até 1 hóspede'**
+  String get stayGuestsUpToOne;
+
+  /// No description provided for @stayOneNight.
+  ///
+  /// In pt, this message translates to:
+  /// **'1 noite'**
+  String get stayOneNight;
+
+  /// No description provided for @stayNoDates.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não há datas livres nos próximos 12 meses. Converse com quem hospeda.'**
+  String get stayNoDates;
 }
 
 class _AppLocalizationsDelegate

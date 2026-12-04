@@ -1,0 +1,67 @@
+namespace Arah.Api.Contracts.Stays;
+
+/// <summary>
+/// Anunciar ou editar uma hospedagem. <c>Kind</c>: WholeHome, PrivateRoom, SharedRoom ou Camping.
+/// <c>Status</c>: Active ou Paused (padrão Active).
+/// </summary>
+public sealed record StayListingRequest(
+    Guid TerritoryId,
+    string? Title,
+    string? Description,
+    string? Kind,
+    int MaxGuests,
+    long NightlyPriceCents,
+    int MinNights,
+    string? HouseRules,
+    string? Status);
+
+/// <summary>Pausar ou reativar: <c>Active</c> ou <c>Paused</c>.</summary>
+public sealed record StayListingStatusRequest(string? Status);
+
+/// <summary>Pedir uma estadia: entrada e saída (datas, AAAA-MM-DD), pessoas e um recado.</summary>
+public sealed record CreateStayRequestRequest(DateOnly CheckIn, DateOnly CheckOut, int Guests, string? Message);
+
+public sealed record StayPersonResponse(Guid UserId, string DisplayName);
+
+public sealed record StayBookedRangeResponse(DateOnly CheckIn, DateOnly CheckOut);
+
+/// <summary>Uma hospedagem como a pessoa vê. <c>Booked</c> traz só as datas ocupadas (vazio na lista).</summary>
+public sealed record StayListingResponse(
+    Guid Id,
+    Guid TerritoryId,
+    string Title,
+    string Description,
+    string Kind,
+    int MaxGuests,
+    long NightlyPriceCents,
+    int MinNights,
+    string HouseRules,
+    string Status,
+    StayPersonResponse Host,
+    bool IsHost,
+    IReadOnlyList<StayBookedRangeResponse> Booked,
+    DateTime CreatedAtUtc);
+
+public sealed record ListStayListingsResponse(IReadOnlyList<StayListingResponse> Items, bool HasMore);
+
+/// <summary>Um pedido de estadia; <c>TotalCents</c> = noites × preço da noite combinado no pedido.</summary>
+public sealed record StayRequestResponse(
+    Guid Id,
+    Guid ListingId,
+    Guid TerritoryId,
+    string ListingTitle,
+    string ListingKind,
+    StayPersonResponse Host,
+    StayPersonResponse Guest,
+    bool IsHost,
+    DateOnly CheckIn,
+    DateOnly CheckOut,
+    int Nights,
+    int Guests,
+    string Message,
+    long NightlyPriceCents,
+    long TotalCents,
+    string Status,
+    DateTime CreatedAtUtc);
+
+public sealed record ListStayRequestsResponse(IReadOnlyList<StayRequestResponse> Items, bool HasMore);

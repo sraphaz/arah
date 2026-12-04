@@ -1,4 +1,4 @@
-namespace Arah.Bff.Journeys;
+﻿namespace Arah.Bff.Journeys;
 
 /// <summary>
 /// Registro de todas as jornadas expostas pelo BFF (proxy para a API principal).
@@ -100,12 +100,14 @@ public static class BffJourneyRegistry
     public const string Demands = "demands";
     /// <summary>Compra coletiva (api/v1/group-buys): entrar, sair, fechar e cancelar.</summary>
     public const string GroupBuys = "group-buys";
+    /// <summary>Hospedagem (api/v1/stays): anunciar, pedir estadia, aceitar, recusar e cancelar.</summary>
+    public const string Stays = "stays";
 
     /// <summary>
     /// Jornadas cujos GETs nunca saem do cache do BFF: só mutações, dados de sessão, ou listas
     /// que o próprio usuário muda e precisa ver na hora (notificações lidas).
     /// </summary>
-    public static IReadOnlyList<string> NonCacheableJourneys { get; } = new[] { Auth, Reports, Blocks, Notifications, EventsV1, People, JoinRequests, Coupons, Analytics, Demands, GroupBuys };
+    public static IReadOnlyList<string> NonCacheableJourneys { get; } = new[] { Auth, Reports, Blocks, Notifications, EventsV1, People, JoinRequests, Coupons, Analytics, Demands, GroupBuys, Stays };
 
     /// <summary>Mapeamento jornada → path base na API (sem barra inicial). Jornadas v2: api/v2/journeys/&lt;nome&gt;; v1: api/v1/...</summary>
     public static readonly IReadOnlyDictionary<string, string> JourneyToApiPathBase =
@@ -142,7 +144,8 @@ public static class BffJourneyRegistry
             [Coupons] = "api/v1/coupons",
             [Analytics] = "api/v1/analytics",
             [Demands] = "api/v1/demands",
-            [GroupBuys] = "api/v1/group-buys"
+            [GroupBuys] = "api/v1/group-buys",
+            [Stays] = "api/v1/stays"
         };
 
     /// <summary>Retorna o path base na API para a jornada (ex: api/v1/auth). Se a jornada for desconhecida, usa api/v2/journeys/&lt;nome&gt;.</summary>
@@ -445,6 +448,20 @@ public static class BffJourneyRegistry
                 new("{groupBuyId}/confirm", "POST", "Fecha a compra (quem organizou); quem entrou é avisado com o preço."),
                 new("{groupBuyId}/cancel", "POST", "Cancela a compra (quem organizou); quem entrou é avisado.")
             },
+            [Stays] = new List<JourneyEndpoint>
+            {
+                new("", "GET", "Hospedagens ativas do território ou as minhas. Query: territoryId, scope (all|mine), pageNumber, pageSize. Resposta com hasMore."),
+                new("", "POST", "Anuncia uma hospedagem (só moradores): territoryId, title, description, kind, maxGuests, nightlyPriceCents, minNights, houseRules, status."),
+                new("{listingId}", "GET", "Detalhe com as datas ocupadas (booked)."),
+                new("{listingId}", "PUT", "Edita os dados (quem hospeda)."),
+                new("{listingId}/status", "PUT", "Pausa ou reativa, mudando só o status: status (Active|Paused)."),
+                new("{listingId}/requests", "POST", "Pede uma estadia: checkIn, checkOut (AAAA-MM-DD), guests, message. 409 se as datas estão ocupadas."),
+                new("requests", "GET", "Pedidos que fiz (role=guest) ou recebi (role=host). Query: territoryId, role, pageNumber, pageSize."),
+                new("requests/{requestId}", "GET", "Um pedido (só as duas partes)."),
+                new("requests/{requestId}/accept", "POST", "Aceita (quem hospeda); quem pediu é avisado."),
+                new("requests/{requestId}/decline", "POST", "Recusa (quem hospeda); quem pediu é avisado."),
+                new("requests/{requestId}/cancel", "POST", "Cancela (qualquer das partes, antes da entrada); a outra parte é avisada.")
+            },
             [Analytics] = new List<JourneyEndpoint>
             {
                 new("territories/{territoryId}/stats", "GET", "Números do território: membros, novos membros em 30 dias, posts, eventos e vendas no período. Query: fromUtc, toUtc.")
@@ -612,7 +629,8 @@ public static class BffJourneyRegistry
         Coupons,
         Analytics,
         Demands,
-        GroupBuys
+        GroupBuys,
+        Stays
     };
 
     /// <summary>Retorna pathAndQuery esperado para a API (ex: onboarding/suggested-territories).</summary>

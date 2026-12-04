@@ -1,4 +1,4 @@
-using Arah.Bff.Journeys;
+﻿using Arah.Bff.Journeys;
 using Xunit;
 
 namespace Arah.Tests.Bff.Journeys;
@@ -78,6 +78,7 @@ public sealed class BffJourneyRegistryTests
     [InlineData("analytics", "api/v1/analytics")]
     [InlineData("demands", "api/v1/demands")]
     [InlineData("group-buys", "api/v1/group-buys")]
+    [InlineData("stays", "api/v1/stays")]
     [InlineData("unknown", "api/v2/journeys/unknown")]
     public void GetApiPathBase_ReturnsExpectedApiPath(string journeyName, string expectedBase)
     {

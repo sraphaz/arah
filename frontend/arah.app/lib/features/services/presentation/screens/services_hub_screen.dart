@@ -120,6 +120,7 @@ class ServicesHubScreen extends ConsumerWidget {
             title: l10n.serviceDemands,
             symbol: 'swap_horiz',
             phase: 'F19',
+            route: '/demands',
           ),
           _ServiceItem(
             title: l10n.serviceTrades,

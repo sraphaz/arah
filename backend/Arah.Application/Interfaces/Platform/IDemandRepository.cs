@@ -1,0 +1,65 @@
+using Arah.Domain.Demands;
+
+namespace Arah.Application.Interfaces;
+
+/// <summary>
+/// Pedidos do território e as ofertas que eles recebem. Toda mudança de estado é
+/// condicional e atômica (só acontece se o estado ainda for o esperado), para que
+/// duas ações ao mesmo tempo não deixem pedido e ofertas incoerentes.
+/// </summary>
+public interface IDemandRepository
+{
+    Task AddAsync(Demand demand, CancellationToken cancellationToken);
+    Task<Demand?> GetByIdAsync(Guid demandId, CancellationToken cancellationToken);
+
+    /// <summary>Pedidos do território com os status pedidos, mais recentes primeiro.</summary>
+    Task<IReadOnlyList<Demand>> ListByTerritoryAsync(
+        Guid territoryId,
+        IReadOnlyCollection<DemandStatus> statuses,
+        int skip,
+        int take,
+        CancellationToken cancellationToken);
+
+    /// <summary>Pedidos feitos pela pessoa no território (filtro de tipo opcional), mais recentes primeiro.</summary>
+    Task<IReadOnlyList<Demand>> ListByCreatorAsync(
+        Guid territoryId,
+        Guid userId,
+        DemandKind? kind,
+        int skip,
+        int take,
+        CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Muda o status do pedido só se ele estiver num dos status de origem. Ao ir para
+    /// <see cref="DemandStatus.Accepted"/>, grava a oferta escolhida. Devolve se mudou.
+    /// </summary>
+    Task<bool> TryChangeStatusAsync(
+        Guid demandId,
+        IReadOnlyCollection<DemandStatus> from,
+        DemandStatus to,
+        Guid? acceptedOfferId,
+        DateTime nowUtc,
+        CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Grava a oferta se a pessoa não tiver outra em aberto (pendente ou escolhida) no
+    /// mesmo pedido. No banco, um índice único parcial garante isso. Devolve se gravou.
+    /// </summary>
+    Task<bool> TryAddOfferAsync(DemandOffer offer, CancellationToken cancellationToken);
+
+    /// <summary>Muda o status da oferta só se ela ainda estiver em <paramref name="from"/>. Devolve se mudou.</summary>
+    Task<bool> TryChangeOfferStatusAsync(
+        Guid offerId,
+        DemandOfferStatus from,
+        DemandOfferStatus to,
+        DateTime nowUtc,
+        CancellationToken cancellationToken);
+
+    Task<DemandOffer?> GetOfferAsync(Guid offerId, CancellationToken cancellationToken);
+
+    /// <summary>Ofertas de um pedido, da mais antiga para a mais nova.</summary>
+    Task<IReadOnlyList<DemandOffer>> ListOffersAsync(Guid demandId, CancellationToken cancellationToken);
+
+    /// <summary>Quantas ofertas pendentes ou escolhidas cada pedido tem.</summary>
+    Task<IReadOnlyDictionary<Guid, int>> CountOpenOffersAsync(IReadOnlyCollection<Guid> demandIds, CancellationToken cancellationToken);
+}

@@ -2778,4 +2778,195 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get noResidentsFound => 'Nenhum morador encontrado.';
+
+  @override
+  String get demandsLead => 'Peça ao território o que você precisa. Os vizinhos oferecem.';
+
+  @override
+  String get demandsTabOpen => 'Abertos';
+
+  @override
+  String get demandsTabMine => 'Meus pedidos';
+
+  @override
+  String get demandsEmptyOpen => 'Nenhum pedido aberto por aqui.';
+
+  @override
+  String get demandsEmptyOpenHint => 'Precisa de algo? Peça ao território.';
+
+  @override
+  String get demandsEmptyMine => 'Você ainda não pediu nada.';
+
+  @override
+  String get demandAsk => 'Pedir';
+
+  @override
+  String get demandNewTitle => 'Novo pedido';
+
+  @override
+  String get demandKindItem => 'Coisa';
+
+  @override
+  String get demandKindService => 'Serviço';
+
+  @override
+  String get demandTitleLabel => 'O que você procura?';
+
+  @override
+  String get demandDescriptionLabel => 'Detalhes (opcional)';
+
+  @override
+  String get demandCategoryLabel => 'Categoria (opcional)';
+
+  @override
+  String get demandBudgetLabel => 'Quanto pode pagar (opcional)';
+
+  @override
+  String get demandResidentsOnly => 'Só moradores veem';
+
+  @override
+  String get demandPublish => 'Publicar pedido';
+
+  @override
+  String get demandCreated => 'Pedido publicado.';
+
+  @override
+  String get demandOnlyResidents => 'Só moradores podem pedir. Confirme sua residência para pedir.';
+
+  @override
+  String get demandNoOffers => 'Sem ofertas ainda';
+
+  @override
+  String get demandOneOffer => '1 oferta';
+
+  @override
+  String demandOffersCount(String count) {
+    return '${count} ofertas';
+  }
+
+  @override
+  String demandBy(String name) {
+    return 'Pedido por ${name}';
+  }
+
+  @override
+  String demandBudget(String amount) {
+    return 'Até ${amount}';
+  }
+
+  @override
+  String demandNeededBy(String date) {
+    return 'Precisa até ${date}';
+  }
+
+  @override
+  String get demandStatusActive => 'Aberto';
+
+  @override
+  String get demandStatusAccepted => 'Combinado';
+
+  @override
+  String get demandStatusFulfilled => 'Atendido';
+
+  @override
+  String get demandStatusCancelled => 'Cancelado';
+
+  @override
+  String get offerStatusPending => 'Aguardando';
+
+  @override
+  String get offerStatusAccepted => 'Escolhida';
+
+  @override
+  String get offerStatusDeclined => 'Não escolhida';
+
+  @override
+  String get offerStatusWithdrawn => 'Você desistiu';
+
+  @override
+  String get demandOffersTitle => 'Ofertas';
+
+  @override
+  String get demandYourOffer => 'Sua oferta';
+
+  @override
+  String get demandMakeOffer => 'Oferecer';
+
+  @override
+  String get demandOfferMessageLabel => 'O que você oferece';
+
+  @override
+  String get demandOfferPriceLabel => 'Preço (em branco: de graça ou a combinar)';
+
+  @override
+  String get demandOfferAvailabilityLabel => 'Quando consegue (opcional)';
+
+  @override
+  String get demandOfferSend => 'Enviar oferta';
+
+  @override
+  String get demandOfferSent => 'Oferta enviada.';
+
+  @override
+  String get demandOfferFree => 'De graça ou a combinar';
+
+  @override
+  String get demandAccept => 'Escolher';
+
+  @override
+  String get demandDecline => 'Recusar';
+
+  @override
+  String get demandWithdraw => 'Desistir';
+
+  @override
+  String get demandCancel => 'Cancelar pedido';
+
+  @override
+  String get demandFulfill => 'Foi atendido';
+
+  @override
+  String get demandCancelConfirm => 'Cancelar este pedido? As ofertas em aberto serão recusadas.';
+
+  @override
+  String get demandTalk => 'Conversar';
+
+  @override
+  String get demandClosedForOffers => 'Este pedido não recebe mais ofertas.';
+
+  @override
+  String get demandOfferHint => 'Só quem pediu vê a sua oferta.';
+
+  @override
+  String get demandActionError => 'Não foi possível concluir. Tente de novo.';
+
+  @override
+  String get demandAcceptedMsg => 'Oferta escolhida. Combinem os detalhes por mensagem.';
+
+  @override
+  String get demandFulfilledMsg => 'Pedido marcado como atendido.';
+
+  @override
+  String get demandCancelledMsg => 'Pedido cancelado.';
+
+  @override
+  String get demandNoOffersForYou => 'Ninguém ofereceu ainda. Avisamos quando chegar uma oferta.';
+
+  @override
+  String get demandDeclinedMsg => 'Oferta recusada.';
+
+  @override
+  String get demandWithdrawnMsg => 'Você desistiu da oferta.';
+
+  @override
+  String get offerStatusWithdrawnOther => 'Retirada';
+
+  @override
+  String get demandInvalidAmount => 'Valor inválido. Use só números, como 50 ou 50,90.';
+
+  @override
+  String get demandLoadMoreFailed => 'Não foi possível carregar mais.';
+
+  @override
+  String get demandRefreshFailed => 'Não foi possível atualizar. Mostrando o que já estava aqui.';
 }

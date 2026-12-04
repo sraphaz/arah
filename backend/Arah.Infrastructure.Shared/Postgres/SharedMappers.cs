@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Text.Json;
 using Arah.Domain.Configuration;
+using Arah.Domain.Demands;
 using Arah.Domain.Governance;
 using Arah.Domain.Membership;
 using Arah.Domain.Policies;
@@ -249,6 +250,46 @@ public static class SharedMappers
             record.CreatedAtUtc,
             record.UpdatedAtUtc);
     }
+
+    public static DemandRecord ToRecord(this Demand demand) => new()
+    {
+        Id = demand.Id,
+        TerritoryId = demand.TerritoryId,
+        CreatedByUserId = demand.CreatedByUserId,
+        Kind = demand.Kind,
+        Title = demand.Title,
+        Description = demand.Description,
+        Category = demand.Category,
+        BudgetCents = demand.BudgetCents,
+        NeededByUtc = demand.NeededByUtc,
+        Visibility = demand.Visibility,
+        Status = demand.Status,
+        AcceptedOfferId = demand.AcceptedOfferId,
+        CreatedAtUtc = demand.CreatedAtUtc,
+        UpdatedAtUtc = demand.UpdatedAtUtc
+    };
+
+    public static Demand ToDomain(this DemandRecord record) =>
+        new(record.Id, record.TerritoryId, record.CreatedByUserId, record.Kind, record.Title, record.Description,
+            record.Category, record.BudgetCents, record.NeededByUtc, record.Visibility, record.Status,
+            record.AcceptedOfferId, record.CreatedAtUtc, record.UpdatedAtUtc);
+
+    public static DemandOfferRecord ToRecord(this DemandOffer offer) => new()
+    {
+        Id = offer.Id,
+        DemandId = offer.DemandId,
+        OfferedByUserId = offer.OfferedByUserId,
+        Message = offer.Message,
+        PriceCents = offer.PriceCents,
+        Availability = offer.Availability,
+        Status = offer.Status,
+        CreatedAtUtc = offer.CreatedAtUtc,
+        UpdatedAtUtc = offer.UpdatedAtUtc
+    };
+
+    public static DemandOffer ToDomain(this DemandOfferRecord record) =>
+        new(record.Id, record.DemandId, record.OfferedByUserId, record.Message, record.PriceCents,
+            record.Availability, record.Status, record.CreatedAtUtc, record.UpdatedAtUtc);
 
     public static SavedPostRecord ToRecord(this SavedPost savedPost) => new()
     {

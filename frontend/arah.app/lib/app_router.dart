@@ -9,6 +9,8 @@ import 'core/theme/arah_motion.dart';
 import 'core/widgets/arah_scaffold.dart';
 import 'core/widgets/arah_loading_indicator.dart';
 import 'features/membership/presentation/screens/residency_requests_screen.dart';
+import 'features/demands/presentation/demand_detail_screen.dart';
+import 'features/demands/presentation/demands_screen.dart';
 import 'features/metrics/presentation/metrics_screen.dart';
 import 'features/profile/presentation/screens/person_profile_screen.dart';
 import 'features/auth/presentation/screens/login_screen.dart';
@@ -206,6 +208,14 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       _fadeRoute(
         path: '/metrics',
         builder: (_, __) => const MetricsScreen(),
+      ),
+      _fadeRoute(
+        path: '/demands',
+        builder: (_, __) => const DemandsScreen(),
+      ),
+      _fadeRoute(
+        path: '/demands/:demandId',
+        builder: (_, state) => DemandDetailScreen(demandId: state.pathParameters['demandId'] ?? ''),
       ),
       _fadeRoute(
         path: '/people/:userId',

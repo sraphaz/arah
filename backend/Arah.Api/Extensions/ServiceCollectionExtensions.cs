@@ -192,6 +192,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<AnalyticsService>();
         services.AddScoped<PushNotificationService>();
         services.AddScoped<SavedPostService>();
+        services.AddScoped<DemandService>();
         services.AddScoped<Arah.Application.Services.Notifications.NotificationConfigService>();
         services.AddScoped<SystemPermissionService>();
         services.AddScoped<MembershipCapabilityService>();
@@ -290,6 +291,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IEventHandler<TermsOfServicePublishedEvent>, TermsOfServicePublishedNotificationHandler>();
         services.AddScoped<IEventHandler<PrivacyPolicyPublishedEvent>, PrivacyPolicyPublishedNotificationHandler>();
         services.AddScoped<IEventHandler<ConnectionRequestedEvent>, ConnectionRequestedNotificationHandler>();
+        services.AddScoped<IEventHandler<DemandNotificationEvent>, DemandNotificationHandler>();
         services.AddScoped<IEventHandler<ConnectionAcceptedEvent>, ConnectionAcceptedNotificationHandler>();
 
         return services;

@@ -9,6 +9,37 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Demandas e ofertas, 1ª entrega da FASE19 (2026-12-04)
+
+- O morador pede ao território o que precisa, uma coisa ou um serviço. Os vizinhos respondem com ofertas, quem pediu escolhe uma e as duas pessoas combinam os detalhes por mensagem direta. A spec é a `F19-demandas-ofertas`.
+- **API** (`api/v1/demands`):
+  - listar os pedidos abertos do território ou os meus, em páginas com `hasMore`;
+  - abrir um pedido, o que só morador verificado pode fazer;
+  - ver o detalhe;
+  - oferecer: quem oferece precisa ser membro do território, não pode ser quem pediu e só pode ter uma oferta em aberto por pedido;
+  - escolher, recusar e desistir de ofertas, e cancelar ou concluir o pedido.
+- **Regras**:
+  - pedidos são do território: quem não é membro não vê nenhum, nem os públicos;
+  - pedido "só para moradores" não aparece para quem não mora no território;
+  - quem pediu e bloqueou alguém não recebe oferta dessa pessoa, e as ofertas antigas dela somem;
+  - toda troca de estado é atômica no banco, com UPDATE condicional e um índice único parcial que garante uma oferta em aberto por pessoa. Em duas ações ao mesmo tempo, uma perde com 409;
+  - pedido de quem a pessoa bloqueou não aparece;
+  - cada oferta só é vista por quem pediu e por quem ofereceu;
+  - escolher uma oferta recusa as outras que estavam em aberto;
+  - cancelar o pedido recusa as ofertas em aberto.
+- **Avisos**: chegou oferta; a oferta foi escolhida; a oferta não foi escolhida; o pedido foi cancelado. No app, tocar no aviso abre o pedido.
+- **Banco**: tabelas `demands` e `demand_offers`, criadas pela migração `AddDemands`.
+- **BFF**: jornada `demands`, fora do cache.
+- **App**: Demandas saiu do "Em breve" no hub Serviços e ganhou:
+  - lista com as abas Abertos e Meus pedidos;
+  - formulário de pedido, com tipo, título, detalhes, categoria, orçamento e a opção "só moradores";
+  - detalhe com as ofertas, o formulário de oferta e o botão Conversar.
+- **Fica para depois**: pagamento com escrow e repasse, negociação dentro da oferta, imagens e filtros por categoria, preço e prazo.
+- Testes:
+  - serviço: quem pode pedir; quem vê; regras da oferta; quem vê cada oferta; escolher, concluir, desistir, recusar e cancelar; validação do domínio;
+  - HTTP: 401, lista vazia, 403 para quem não mora, tipo inválido e 404;
+  - app: leitura da API, valor em centavos, aviso que abre o pedido, lista para morador e para visitante, escolha da oferta e envio de oferta.
+
 ### Adicionado — Eleições com candidatos (2026-12-04)
 
 - Nova votação do tipo **Eleição**. Cada opção da cédula é um candidato morador, com uma proposta de até 140 caracteres, como no `ElectionsScreen` do handoff.

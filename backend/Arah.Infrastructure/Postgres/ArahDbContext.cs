@@ -19,6 +19,8 @@ public sealed partial class ArahDbContext : DbContext
     public DbSet<UserDeviceRecord> UserDevices => Set<UserDeviceRecord>();
     public DbSet<UserInterestRecord> UserInterests => Set<UserInterestRecord>();
     public DbSet<SavedPostRecord> SavedPosts => Set<SavedPostRecord>();
+    public DbSet<DemandRecord> Demands => Set<DemandRecord>();
+    public DbSet<DemandOfferRecord> DemandOffers => Set<DemandOfferRecord>();
     public DbSet<VotingRecord> Votings => Set<VotingRecord>();
     public DbSet<VoteRecord> Votes => Set<VoteRecord>();
     public DbSet<TerritoryModerationRuleRecord> TerritoryModerationRules => Set<TerritoryModerationRuleRecord>();
@@ -195,5 +197,6 @@ public sealed partial class ArahDbContext : DbContext
         ConfigurePolicies(modelBuilder);
         ConfigureOutbox(modelBuilder);
         ConfigureSubscriptions(modelBuilder);
+        ConfigureDemands(modelBuilder);
     }
 }

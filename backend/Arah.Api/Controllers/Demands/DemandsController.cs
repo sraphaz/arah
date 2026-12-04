@@ -1,0 +1,212 @@
+using Arah.Api.Contracts.Demands;
+using Arah.Api.Security;
+using Arah.Application.Services;
+using Arah.Domain.Demands;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Arah.Api.Controllers;
+
+/// <summary>
+/// Demandas e ofertas (FASE19): o morador pede o que precisa e os vizinhos oferecem.
+/// Só quem pediu e quem ofereceu veem cada oferta.
+/// </summary>
+[ApiController]
+[Route("api/v1/demands")]
+[Produces("application/json")]
+[Tags("Demands")]
+public sealed class DemandsController : ControllerBase
+{
+    private readonly DemandService _demandService;
+    private readonly CurrentUserAccessor _currentUserAccessor;
+
+    public DemandsController(DemandService demandService, CurrentUserAccessor currentUserAccessor)
+    {
+        _demandService = demandService;
+        _currentUserAccessor = currentUserAccessor;
+    }
+
+    /// <summary>
+    /// Pedidos abertos do território, mais recentes primeiro (<c>scope=mine</c>: os meus, de todo status).
+    /// Query: territoryId, scope (open|mine), kind (Item|Service), pageNumber, pageSize (até 50).
+    /// </summary>
+    [HttpGet]
+    [ProducesResponseType(typeof(ListDemandsResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<ListDemandsResponse>> List(
+        [FromQuery] Guid territoryId,
+        CancellationToken cancellationToken,
+        [FromQuery] string? scope = null,
+        [FromQuery] string? kind = null,
+        [FromQuery] int pageNumber = 1,
+        [FromQuery] int pageSize = 20)
+    {
+        var userId = await UserIdAsync(cancellationToken);
+        if (userId is null) return Unauthorized();
+        if (territoryId == Guid.Empty) return BadRequest(new { error = "territoryId is required." });
+
+        DemandKind? kindFilter = null;
+        if (!string.IsNullOrWhiteSpace(kind))
+        {
+            if (!Enum.TryParse<DemandKind>(kind, ignoreCase: true, out var parsed) || !Enum.IsDefined(parsed))
+                return BadRequest(new { error = "Invalid kind." });
+            kindFilter = parsed;
+        }
+
+        var mineOnly = string.Equals(scope, "mine", StringComparison.OrdinalIgnoreCase);
+        var page = await _demandService.ListAsync(userId.Value, territoryId, mineOnly, kindFilter, pageNumber, pageSize, cancellationToken);
+        return Ok(new ListDemandsResponse(page.Items.Select(ToResponse).ToList(), page.HasMore));
+    }
+
+    /// <summary>Abre um pedido (só moradores).</summary>
+    [HttpPost]
+    [ProducesResponseType(typeof(DemandDetailResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<ActionResult<DemandDetailResponse>> Create(
+        [FromBody] CreateDemandRequest request,
+        CancellationToken cancellationToken)
+    {
+        var userId = await UserIdAsync(cancellationToken);
+        if (userId is null) return Unauthorized();
+        if (!Enum.TryParse<DemandKind>(request.Kind, ignoreCase: true, out var kind) || !Enum.IsDefined(kind))
+            return BadRequest(new { error = "Invalid kind." });
+        var visibility = DemandVisibility.Public;
+        if (!string.IsNullOrWhiteSpace(request.Visibility) &&
+            (!Enum.TryParse(request.Visibility, ignoreCase: true, out visibility) || !Enum.IsDefined(visibility)))
+            return BadRequest(new { error = "Invalid visibility." });
+
+        var created = await _demandService.CreateAsync(
+            userId.Value,
+            new CreateDemandInput(request.TerritoryId, kind, request.Title ?? string.Empty, request.Description,
+                request.Category, request.BudgetCents, request.NeededByUtc, visibility),
+            cancellationToken);
+        if (!created.IsSuccess) return Failure(created.Error!.Value, created.Message);
+
+        var detail = await _demandService.GetAsync(userId.Value, created.Value!.Id, cancellationToken);
+        return CreatedAtAction(nameof(Get), new { demandId = created.Value.Id }, ToResponse(detail.Value!));
+    }
+
+    /// <summary>Detalhe do pedido: todas as ofertas para quem pediu; a sua para quem ofereceu.</summary>
+    [HttpGet("{demandId:guid}")]
+    [ProducesResponseType(typeof(DemandDetailResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<DemandDetailResponse>> Get(Guid demandId, CancellationToken cancellationToken)
+    {
+        var userId = await UserIdAsync(cancellationToken);
+        if (userId is null) return Unauthorized();
+        var result = await _demandService.GetAsync(userId.Value, demandId, cancellationToken);
+        return result.IsSuccess ? Ok(ToResponse(result.Value!)) : Failure(result.Error!.Value, result.Message);
+    }
+
+    /// <summary>Cancela o pedido (quem pediu). Ofertas em aberto são recusadas.</summary>
+    [HttpPost("{demandId:guid}/cancel")]
+    [ProducesResponseType(typeof(DemandDetailResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public Task<ActionResult<DemandDetailResponse>> Cancel(Guid demandId, CancellationToken cancellationToken) =>
+        RunAsync((userId, ct) => _demandService.CancelAsync(userId, demandId, ct), cancellationToken);
+
+    /// <summary>Confirma que o pedido foi atendido (quem pediu, depois de aceitar uma oferta).</summary>
+    [HttpPost("{demandId:guid}/fulfill")]
+    [ProducesResponseType(typeof(DemandDetailResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public Task<ActionResult<DemandDetailResponse>> Fulfill(Guid demandId, CancellationToken cancellationToken) =>
+        RunAsync((userId, ct) => _demandService.FulfillAsync(userId, demandId, ct), cancellationToken);
+
+    /// <summary>Faz uma oferta (membros do território, menos quem pediu; uma em aberto por pessoa).</summary>
+    [HttpPost("{demandId:guid}/offers")]
+    [ProducesResponseType(typeof(DemandDetailResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<DemandDetailResponse>> Offer(
+        Guid demandId,
+        [FromBody] CreateDemandOfferRequest request,
+        CancellationToken cancellationToken)
+    {
+        var userId = await UserIdAsync(cancellationToken);
+        if (userId is null) return Unauthorized();
+        var offered = await _demandService.OfferAsync(
+            userId.Value, demandId, new CreateOfferInput(request.Message ?? string.Empty, request.PriceCents, request.Availability),
+            cancellationToken);
+        if (!offered.IsSuccess) return Failure(offered.Error!.Value, offered.Message);
+
+        var detail = await _demandService.GetAsync(userId.Value, demandId, cancellationToken);
+        return CreatedAtAction(nameof(Get), new { demandId }, ToResponse(detail.Value!));
+    }
+
+    /// <summary>Escolhe a oferta (quem pediu). As outras ofertas em aberto são recusadas.</summary>
+    [HttpPost("{demandId:guid}/offers/{offerId:guid}/accept")]
+    [ProducesResponseType(typeof(DemandDetailResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public Task<ActionResult<DemandDetailResponse>> Accept(Guid demandId, Guid offerId, CancellationToken cancellationToken) =>
+        RunAsync((userId, ct) => _demandService.AcceptOfferAsync(userId, demandId, offerId, ct), cancellationToken);
+
+    /// <summary>Recusa uma oferta em aberto (quem pediu).</summary>
+    [HttpPost("{demandId:guid}/offers/{offerId:guid}/decline")]
+    [ProducesResponseType(typeof(DemandDetailResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public Task<ActionResult<DemandDetailResponse>> Decline(Guid demandId, Guid offerId, CancellationToken cancellationToken) =>
+        RunAsync((userId, ct) => _demandService.DeclineOfferAsync(userId, demandId, offerId, ct), cancellationToken);
+
+    /// <summary>Desiste da própria oferta em aberto.</summary>
+    [HttpPost("{demandId:guid}/offers/{offerId:guid}/withdraw")]
+    [ProducesResponseType(typeof(DemandDetailResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public Task<ActionResult<DemandDetailResponse>> Withdraw(Guid demandId, Guid offerId, CancellationToken cancellationToken) =>
+        RunAsync((userId, ct) => _demandService.WithdrawOfferAsync(userId, demandId, offerId, ct), cancellationToken);
+
+    private async Task<ActionResult<DemandDetailResponse>> RunAsync(
+        Func<Guid, CancellationToken, Task<DemandResult<DemandDetail>>> action,
+        CancellationToken cancellationToken)
+    {
+        var userId = await UserIdAsync(cancellationToken);
+        if (userId is null) return Unauthorized();
+        var result = await action(userId.Value, cancellationToken);
+        return result.IsSuccess ? Ok(ToResponse(result.Value!)) : Failure(result.Error!.Value, result.Message);
+    }
+
+    private async Task<Guid?> UserIdAsync(CancellationToken cancellationToken)
+    {
+        var userContext = await _currentUserAccessor.GetAsync(Request, cancellationToken);
+        return userContext.Status == TokenStatus.Valid && userContext.User is not null ? userContext.User.Id : null;
+    }
+
+    private ActionResult Failure(DemandError error, string? message) => error switch
+    {
+        DemandError.NotFound => NotFound(new { error = message }),
+        // 403 e não 401: o app trata 401 como sessão expirada.
+        DemandError.Forbidden => StatusCode(StatusCodes.Status403Forbidden, new { error = message }),
+        DemandError.Conflict => Conflict(new { error = message }),
+        _ => BadRequest(new { error = message })
+    };
+
+    private static DemandResponse ToResponse(DemandSummary summary)
+    {
+        var d = summary.Demand;
+        return new DemandResponse(
+            d.Id, d.TerritoryId, d.Kind.ToString(), d.Title, d.Description, d.Category, d.BudgetCents, d.NeededByUtc,
+            d.Visibility.ToString(), d.Status.ToString(), d.AcceptedOfferId,
+            new DemandPersonResponse(d.CreatedByUserId, summary.CreatorDisplayName),
+            summary.OpenOfferCount, summary.IsMine, summary.MyOfferStatus?.ToString(), d.CreatedAtUtc);
+    }
+
+    private static DemandDetailResponse ToResponse(DemandDetail detail) => new(
+        ToResponse(detail.Summary),
+        detail.Offers.Select(v => new DemandOfferResponse(
+            v.Offer.Id, v.Offer.DemandId, new DemandPersonResponse(v.Offer.OfferedByUserId, v.OffererDisplayName),
+            v.Offer.Message, v.Offer.PriceCents, v.Offer.Availability, v.Offer.Status.ToString(), v.IsMine, v.Offer.CreatedAtUtc))
+            .ToList());
+}

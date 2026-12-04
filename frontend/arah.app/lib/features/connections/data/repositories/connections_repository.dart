@@ -53,11 +53,15 @@ class ConnectionsRepository {
     int limit = 20,
     /// Só quem tem esse papel no território (ex.: `Resident`).
     String? role,
+    /// `false` busca no diretório do território: inclui a própria pessoa e
+    /// quem já é conexão (ex.: candidatos de uma eleição).
+    bool excludeConnections = true,
   }) async {
     final params = <String, dynamic>{
       'query': query,
       'limit': limit,
       if (role != null) 'role': role,
+      if (!excludeConnections) 'excludeConnections': false,
     };
     if (territoryId != null && territoryId.isNotEmpty) {
       params['territoryId'] = territoryId;

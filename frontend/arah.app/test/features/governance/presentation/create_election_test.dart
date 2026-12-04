@@ -50,7 +50,7 @@ class _FakeGovernance implements GovernanceRepository {
 }
 
 class _FakeConnections implements ConnectionsRepository {
-  final queries = <({String query, String? territoryId, String? role})>[];
+  final queries = <({String query, String? territoryId, String? role, bool excludeConnections})>[];
 
   @override
   Future<List<ConnectionUser>> searchUsers({
@@ -58,8 +58,9 @@ class _FakeConnections implements ConnectionsRepository {
     String? territoryId,
     int limit = 20,
     String? role,
+    bool excludeConnections = true,
   }) async {
-    queries.add((query: query, territoryId: territoryId, role: role));
+    queries.add((query: query, territoryId: territoryId, role: role, excludeConnections: excludeConnections));
     return const [
       ConnectionUser(id: 'u1', displayName: 'Dona Marta'),
       ConnectionUser(id: 'u2', displayName: 'Seu Tião'),
@@ -117,6 +118,7 @@ void main() {
 
     expect(connections.queries.first.role, 'Resident');
     expect(connections.queries.first.territoryId, 't1');
+    expect(connections.queries.first.excludeConnections, isFalse);
     final sent = governance.created.single;
     expect(sent.type, 'Election');
     expect(sent.options, ['Dona Marta', 'Seu Tião']);

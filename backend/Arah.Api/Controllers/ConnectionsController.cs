@@ -295,6 +295,8 @@ public sealed class ConnectionsController : ControllerBase
     /// <summary>
     /// Busca usuários por nome de exibição para adicionar como conexão.
     /// Opcional: filtrar por território e papel (Resident/Visitor).
+    /// Com <c>excludeConnections=false</c> e um território, vira busca de diretório:
+    /// inclui a própria pessoa e quem já é conexão (ex.: escolher candidatos de uma eleição).
     /// </summary>
     [HttpGet("users/search")]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -304,6 +306,7 @@ public sealed class ConnectionsController : ControllerBase
         [FromQuery] Guid? territoryId,
         [FromQuery] string? role,
         [FromQuery] int limit = 20,
+        [FromQuery] bool excludeConnections = true,
         CancellationToken cancellationToken = default)
     {
         var userContext = await _currentUserAccessor.GetAsync(Request, cancellationToken);
@@ -320,7 +323,8 @@ public sealed class ConnectionsController : ControllerBase
             territoryId,
             roleFilter,
             limit,
-            cancellationToken);
+            cancellationToken,
+            excludeConnections);
 
         var items = users.Select(u => new ConnectionUserSearchResponse(u.Id, u.DisplayName));
         return Ok(items);

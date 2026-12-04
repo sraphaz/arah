@@ -53,7 +53,7 @@ public sealed class CreateVotingRequestValidator : AbstractValidator<CreateVotin
             RuleFor(x => x.Candidates)
                 .NotEmpty()
                 .WithMessage("An election needs candidates.")
-                .Must(c => c!.Count is >= 2 and <= 10)
+                .Must(c => c is not null && c.Count is >= 2 and <= 10)
                 .WithMessage("An election needs between 2 and 10 candidates.");
 
             RuleForEach(x => x.Candidates).ChildRules(candidate =>

@@ -340,6 +340,8 @@ class _ResidentPickerSheetState extends ConsumerState<ResidentPickerSheet> {
             query: query,
             territoryId: widget.territoryId,
             role: 'Resident',
+            // Qualquer morador pode concorrer, inclusive quem cria e suas conexões.
+            excludeConnections: false,
           );
       if (!mounted || id != _searchId) return;
       setState(() {

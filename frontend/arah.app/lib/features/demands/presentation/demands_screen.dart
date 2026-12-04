@@ -174,7 +174,7 @@ class DemandCard extends StatelessWidget {
                 const SizedBox(height: ArahSpace.xxs),
                 Text(
                   [
-                    if (!demand.isMine) l10n.demandBy(demand.creatorName),
+                    if (!demand.isMine) (demand.direction == 'Need' ? l10n.demandBy(demand.creatorName) : l10n.demandPostedBy(demand.creatorName)),
                     relativeTimeLabel(context, demand.createdAt),
                   ].where((s) => s.isNotEmpty).join(' · '),
                   style: context.type.caption,

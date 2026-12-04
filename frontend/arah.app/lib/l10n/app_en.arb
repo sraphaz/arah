@@ -1346,5 +1346,9 @@
   "tradeProposeShort": "Propose",
   "tradeBadge": "Trade",
   "tradeWants": "wants: {wants}",
-  "@tradeWants": {"placeholders": {"wants": {"type": "String"}}}
+  "@tradeWants": {"placeholders": {"wants": {"type": "String"}}},
+  "demandPostedBy": "Posted by {name}",
+  "@demandPostedBy": {"placeholders": {"name": {"type": "String"}}},
+  "tradeCancel": "Cancel trade",
+  "demandCancelOffer": "Close offer"
 }

@@ -183,10 +183,6 @@ class StayCard extends StatelessWidget {
                           ]),
                         ),
                       ),
-                      if (listing.instantBook) ...[
-                        ArahBadge(l10n.stayInstantBadge, tone: ArahTone.canopy, symbol: 'event_available'),
-                        const SizedBox(width: ArahSpace.xs),
-                      ],
                       if (onBook != null)
                         ArahButton(label: l10n.stayBook, symbol: 'calendar_month', size: ArahButtonSize.sm, onPressed: onBook),
                     ],

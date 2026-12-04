@@ -1,4 +1,4 @@
-using Arah.Api.HealthChecks;
+﻿using Arah.Api.HealthChecks;
 using FluentValidation;
 using FluentValidation.AspNetCore;
 using Microsoft.Extensions.Configuration;
@@ -112,11 +112,38 @@ public static class ApiServiceCollectionExtensions
         return services;
     }
 
-    public static IServiceCollection AddArahPaymentGateway(this IServiceCollection services, IWebHostEnvironment environment)
+    public static IServiceCollection AddArahPaymentGateway(
+        this IServiceCollection services,
+        IWebHostEnvironment environment,
+        IConfiguration configuration)
     {
-        // Payment gateway (entrada de cobrança): o mock só é aceitável fora de produção.
-        // Em produção, sem PSP real integrado, usa-se um gateway que falha explicitamente em vez
-        // de criar intenções de pagamento falsas (pi_mock_*) que nenhum provedor real aprovaria.
+        // Provedor real escolhido pela configuração (Payments:Provider). Trocar de provedor é
+        // registrar outra implementação de IPaymentProvider aqui; o resto do Arah não muda.
+        var provider = configuration["Payments:Provider"]?.Trim().ToLowerInvariant();
+        if (provider == "asaas")
+        {
+            services.Configure<Arah.Infrastructure.Payments.Asaas.AsaasOptions>(
+                configuration.GetSection(Arah.Infrastructure.Payments.Asaas.AsaasOptions.SectionName));
+            var asaas = configuration.GetSection(Arah.Infrastructure.Payments.Asaas.AsaasOptions.SectionName)
+                .Get<Arah.Infrastructure.Payments.Asaas.AsaasOptions>() ?? new Arah.Infrastructure.Payments.Asaas.AsaasOptions();
+            if (!asaas.IsConfigured)
+            {
+                throw new InvalidOperationException(
+                    "Payments:Provider=asaas exige Payments:Asaas:ApiKey e Payments:Asaas:WebhookToken (variáveis de ambiente do deploy).");
+            }
+
+            services.AddHttpClient<Arah.Application.Interfaces.IPaymentProvider, Arah.Infrastructure.Payments.Asaas.AsaasPaymentProvider>(client =>
+            {
+                client.BaseAddress = new Uri(asaas.BaseUrl.EndsWith('/') ? asaas.BaseUrl : asaas.BaseUrl + "/");
+                client.Timeout = TimeSpan.FromSeconds(asaas.TimeoutSeconds);
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("Arah/1.0");
+            });
+            services.AddScoped<Arah.Application.Interfaces.IPaymentGateway, Arah.Application.Services.ProviderPaymentGateway>();
+            return services;
+        }
+
+        // Sem provedor real: o mock só é aceitável fora de produção. Em produção usa-se um gateway
+        // que falha explicitamente em vez de criar intenções de pagamento falsas.
         if (environment.IsProduction())
         {
             services.AddSingleton<Arah.Application.Interfaces.IPaymentGateway, Arah.Infrastructure.Payments.UnavailablePaymentGateway>();

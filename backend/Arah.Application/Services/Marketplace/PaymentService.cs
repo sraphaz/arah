@@ -1,4 +1,4 @@
-using Arah.Application.Common;
+﻿using Arah.Application.Common;
 using Arah.Application.Interfaces;
 using Arah.Modules.Marketplace.Application.Interfaces;
 using Arah.Modules.Marketplace.Domain;
@@ -11,7 +11,9 @@ public sealed record PaymentInitiateResult(
     string GatewayPaymentId,
     PaymentMethod Method,
     string? PixCopyPasteCode,
-    DateTimeOffset InitiatedAtUtc);
+    DateTimeOffset InitiatedAtUtc,
+    string? PaymentUrl = null,
+    string? PixQrCodePngBase64 = null);
 
 public sealed record PaymentConfirmResult(
     Guid TransactionId,
@@ -82,7 +84,13 @@ public sealed class PaymentService
             amountInCents,
             checkout.Currency,
             method,
-            new Dictionary<string, string> { { "checkoutId", checkout.Id.ToString() } },
+            new Dictionary<string, string>
+            {
+                { "checkoutId", checkout.Id.ToString() },
+                // Quem paga: provedores reais pedem nome e CPF/CNPJ.
+                { PaymentMetadata.PayerUserId, checkout.BuyerUserId.ToString() },
+                { PaymentMetadata.Description, $"Pedido {checkout.Id.ToString()[..8]} no Arah" }
+            },
             cancellationToken);
 
         if (gatewayResult.IsFailure)
@@ -101,7 +109,9 @@ public sealed class PaymentService
             intent.GatewayPaymentId,
             intent.Method,
             intent.PixCopyPasteCode,
-            atUtc));
+            atUtc,
+            intent.PaymentUrl,
+            intent.PixQrCodePngBase64));
     }
 
     public async Task<Result<PaymentConfirmResult>> ConfirmPaymentAsync(

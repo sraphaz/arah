@@ -1,0 +1,39 @@
+using Arah.Domain.Stays;
+
+namespace Arah.Infrastructure.Shared.Postgres.Entities;
+
+/// <summary>Hospedagem (tabela stay_listings, FASE18).</summary>
+public sealed class StayListingRecord
+{
+    public Guid Id { get; set; }
+    public Guid TerritoryId { get; set; }
+    public Guid HostUserId { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public StayKind Kind { get; set; }
+    public int MaxGuests { get; set; }
+    public long NightlyPriceCents { get; set; }
+    public int MinNights { get; set; }
+    public string HouseRules { get; set; } = string.Empty;
+    public StayListingStatus Status { get; set; }
+    public DateTime CreatedAtUtc { get; set; }
+    public DateTime UpdatedAtUtc { get; set; }
+}
+
+/// <summary>Pedido de estadia (tabela stay_requests, FASE18).</summary>
+public sealed class StayRequestRecord
+{
+    public Guid Id { get; set; }
+    public Guid ListingId { get; set; }
+    public Guid TerritoryId { get; set; }
+    public Guid HostUserId { get; set; }
+    public Guid GuestUserId { get; set; }
+    public DateOnly CheckIn { get; set; }
+    public DateOnly CheckOut { get; set; }
+    public int Guests { get; set; }
+    public string Message { get; set; } = string.Empty;
+    public long NightlyPriceCents { get; set; }
+    public StayRequestStatus Status { get; set; }
+    public DateTime CreatedAtUtc { get; set; }
+    public DateTime UpdatedAtUtc { get; set; }
+}

@@ -1,0 +1,231 @@
+using Arah.Api.Contracts.Stays;
+using Arah.Api.Security;
+using Arah.Application.Services;
+using Arah.Domain.Stays;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Arah.Api.Controllers;
+
+/// <summary>
+/// Hospedagem no território (FASE18): moradores anunciam acomodações; membros pedem estadias;
+/// quem hospeda aceita ou recusa. O pagamento é combinado direto com quem hospeda.
+/// </summary>
+[ApiController]
+[Route("api/v1/stays")]
+[Produces("application/json")]
+[Tags("Stays")]
+public sealed class StaysController : ControllerBase
+{
+    private readonly StayService _service;
+    private readonly CurrentUserAccessor _currentUserAccessor;
+
+    public StaysController(StayService service, CurrentUserAccessor currentUserAccessor)
+    {
+        _service = service;
+        _currentUserAccessor = currentUserAccessor;
+    }
+
+    /// <summary>Hospedagens ativas do território ou as minhas (<c>scope=mine</c>). Query: territoryId, scope, pageNumber, pageSize (até 50).</summary>
+    [HttpGet]
+    [ProducesResponseType(typeof(ListStayListingsResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<ListStayListingsResponse>> List(
+        [FromQuery] Guid territoryId,
+        CancellationToken cancellationToken,
+        [FromQuery] string? scope = null,
+        [FromQuery] int pageNumber = 1,
+        [FromQuery] int pageSize = 20)
+    {
+        var userId = await UserIdAsync(cancellationToken);
+        if (userId is null) return Unauthorized();
+        if (territoryId == Guid.Empty) return BadRequest(new { error = "territoryId is required." });
+        var page = await _service.ListListingsAsync(
+            userId.Value, territoryId, string.Equals(scope, "mine", StringComparison.OrdinalIgnoreCase), pageNumber, pageSize, cancellationToken);
+        return Ok(new ListStayListingsResponse(page.Items.Select(ToResponse).ToList(), page.HasMore));
+    }
+
+    /// <summary>Anuncia uma hospedagem (só moradores verificados).</summary>
+    [HttpPost]
+    [ProducesResponseType(typeof(StayListingResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<ActionResult<StayListingResponse>> Create([FromBody] StayListingRequest request, CancellationToken cancellationToken)
+    {
+        var userId = await UserIdAsync(cancellationToken);
+        if (userId is null) return Unauthorized();
+        if (!TryInput(request, out var input, out var problem)) return BadRequest(new { error = problem });
+        var result = await _service.CreateListingAsync(userId.Value, request.TerritoryId, input!, cancellationToken);
+        if (!result.IsSuccess) return Failure(result.Error!.Value, result.Message);
+        return CreatedAtAction(nameof(Get), new { listingId = result.Value!.Listing.Id }, ToResponse(result.Value));
+    }
+
+    /// <summary>Detalhe com as datas ocupadas.</summary>
+    [HttpGet("{listingId:guid}")]
+    [ProducesResponseType(typeof(StayListingResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<StayListingResponse>> Get(Guid listingId, CancellationToken cancellationToken)
+    {
+        var userId = await UserIdAsync(cancellationToken);
+        if (userId is null) return Unauthorized();
+        var result = await _service.GetListingAsync(userId.Value, listingId, cancellationToken);
+        return result.IsSuccess ? Ok(ToResponse(result.Value!)) : Failure(result.Error!.Value, result.Message);
+    }
+
+    /// <summary>Edita, pausa ou reativa (só quem hospeda).</summary>
+    [HttpPut("{listingId:guid}")]
+    [ProducesResponseType(typeof(StayListingResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<StayListingResponse>> Update(Guid listingId, [FromBody] StayListingRequest request, CancellationToken cancellationToken)
+    {
+        var userId = await UserIdAsync(cancellationToken);
+        if (userId is null) return Unauthorized();
+        if (!TryInput(request, out var input, out var problem)) return BadRequest(new { error = problem });
+        var result = await _service.UpdateListingAsync(userId.Value, listingId, input!, cancellationToken);
+        return result.IsSuccess ? Ok(ToResponse(result.Value!)) : Failure(result.Error!.Value, result.Message);
+    }
+
+    /// <summary>Pede uma estadia. Quem hospeda é avisado; 409 se as datas já estão ocupadas ou já há um pedido seu esperando.</summary>
+    [HttpPost("{listingId:guid}/requests")]
+    [ProducesResponseType(typeof(StayRequestResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<StayRequestResponse>> RequestStay(
+        Guid listingId,
+        [FromBody] CreateStayRequestRequest request,
+        CancellationToken cancellationToken)
+    {
+        var userId = await UserIdAsync(cancellationToken);
+        if (userId is null) return Unauthorized();
+        var result = await _service.RequestAsync(
+            userId.Value, listingId, request.CheckIn, request.CheckOut, request.Guests, request.Message, cancellationToken);
+        if (!result.IsSuccess) return Failure(result.Error!.Value, result.Message);
+        return CreatedAtAction(nameof(GetRequest), new { requestId = result.Value!.Request.Id }, ToResponse(result.Value));
+    }
+
+    /// <summary>Pedidos que fiz (<c>role=guest</c>, padrão) ou que recebi (<c>role=host</c>).</summary>
+    [HttpGet("requests")]
+    [ProducesResponseType(typeof(ListStayRequestsResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<ListStayRequestsResponse>> ListRequests(
+        [FromQuery] Guid territoryId,
+        CancellationToken cancellationToken,
+        [FromQuery] string? role = null,
+        [FromQuery] int pageNumber = 1,
+        [FromQuery] int pageSize = 20)
+    {
+        var userId = await UserIdAsync(cancellationToken);
+        if (userId is null) return Unauthorized();
+        if (territoryId == Guid.Empty) return BadRequest(new { error = "territoryId is required." });
+        var page = await _service.ListRequestsAsync(
+            userId.Value, territoryId, string.Equals(role, "host", StringComparison.OrdinalIgnoreCase), pageNumber, pageSize, cancellationToken);
+        return Ok(new ListStayRequestsResponse(page.Items.Select(ToResponse).ToList(), page.HasMore));
+    }
+
+    /// <summary>Um pedido (só as duas partes veem).</summary>
+    [HttpGet("requests/{requestId:guid}")]
+    [ProducesResponseType(typeof(StayRequestResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public Task<ActionResult<StayRequestResponse>> GetRequest(Guid requestId, CancellationToken cancellationToken) =>
+        RunAsync((userId, ct) => _service.GetRequestAsync(userId, requestId, ct), cancellationToken);
+
+    /// <summary>Aceita (quem hospeda). 409 se as datas foram ocupadas por outra estadia.</summary>
+    [HttpPost("requests/{requestId:guid}/accept")]
+    [ProducesResponseType(typeof(StayRequestResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public Task<ActionResult<StayRequestResponse>> Accept(Guid requestId, CancellationToken cancellationToken) =>
+        RunAsync((userId, ct) => _service.AcceptAsync(userId, requestId, ct), cancellationToken);
+
+    /// <summary>Recusa (quem hospeda).</summary>
+    [HttpPost("requests/{requestId:guid}/decline")]
+    [ProducesResponseType(typeof(StayRequestResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public Task<ActionResult<StayRequestResponse>> Decline(Guid requestId, CancellationToken cancellationToken) =>
+        RunAsync((userId, ct) => _service.DeclineAsync(userId, requestId, ct), cancellationToken);
+
+    /// <summary>Cancela (qualquer das partes, antes da entrada).</summary>
+    [HttpPost("requests/{requestId:guid}/cancel")]
+    [ProducesResponseType(typeof(StayRequestResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public Task<ActionResult<StayRequestResponse>> Cancel(Guid requestId, CancellationToken cancellationToken) =>
+        RunAsync((userId, ct) => _service.CancelAsync(userId, requestId, ct), cancellationToken);
+
+    private async Task<ActionResult<StayRequestResponse>> RunAsync(
+        Func<Guid, CancellationToken, Task<CommunityResult<StayRequestView>>> action,
+        CancellationToken cancellationToken)
+    {
+        var userId = await UserIdAsync(cancellationToken);
+        if (userId is null) return Unauthorized();
+        var result = await action(userId.Value, cancellationToken);
+        return result.IsSuccess ? Ok(ToResponse(result.Value!)) : Failure(result.Error!.Value, result.Message);
+    }
+
+    private static bool TryInput(StayListingRequest request, out StayListingInput? input, out string? problem)
+    {
+        input = null;
+        problem = null;
+        if (!Enum.TryParse<StayKind>(request.Kind, ignoreCase: true, out var kind) || !Enum.IsDefined(kind) ||
+            int.TryParse(request.Kind, out _))
+        {
+            problem = "kind must be WholeHome, PrivateRoom, SharedRoom or Camping.";
+            return false;
+        }
+
+        var status = StayListingStatus.Active;
+        if (request.Status is not null &&
+            (!Enum.TryParse(request.Status, ignoreCase: true, out status) || !Enum.IsDefined(status) || int.TryParse(request.Status, out _)))
+        {
+            problem = "status must be Active or Paused.";
+            return false;
+        }
+
+        input = new StayListingInput(
+            request.Title ?? string.Empty, request.Description, kind, request.MaxGuests, request.NightlyPriceCents,
+            request.MinNights, request.HouseRules, status);
+        return true;
+    }
+
+    private async Task<Guid?> UserIdAsync(CancellationToken cancellationToken)
+    {
+        var userContext = await _currentUserAccessor.GetAsync(Request, cancellationToken);
+        return userContext.Status == TokenStatus.Valid && userContext.User is not null ? userContext.User.Id : null;
+    }
+
+    private ActionResult Failure(CommunityError error, string? message) => error switch
+    {
+        CommunityError.NotFound => NotFound(new { error = message }),
+        // 403 e não 401: o app trata 401 como sessão expirada.
+        CommunityError.Forbidden => StatusCode(StatusCodes.Status403Forbidden, new { error = message }),
+        CommunityError.Conflict => Conflict(new { error = message }),
+        _ => BadRequest(new { error = message })
+    };
+
+    private static StayListingResponse ToResponse(StayListingView v)
+    {
+        var l = v.Listing;
+        return new StayListingResponse(
+            l.Id, l.TerritoryId, l.Title, l.Description, l.Kind.ToString(), l.MaxGuests, l.NightlyPriceCents, l.MinNights,
+            l.HouseRules, l.Status.ToString(), new StayPersonResponse(l.HostUserId, v.HostDisplayName), v.IsHost,
+            v.Booked.Select(b => new StayBookedRangeResponse(b.CheckIn, b.CheckOut)).ToList(), l.CreatedAtUtc);
+    }
+
+    private static StayRequestResponse ToResponse(StayRequestView v)
+    {
+        var r = v.Request;
+        return new StayRequestResponse(
+            r.Id, r.ListingId, r.TerritoryId, v.ListingTitle, v.ListingKind.ToString(),
+            new StayPersonResponse(r.HostUserId, v.HostDisplayName), new StayPersonResponse(r.GuestUserId, v.GuestDisplayName),
+            v.IsHost, r.CheckIn, r.CheckOut, r.Nights, r.Guests, r.Message, r.NightlyPriceCents, r.TotalCents,
+            r.Status.ToString(), r.CreatedAtUtc);
+    }
+}

@@ -1,4 +1,4 @@
-using Arah.Infrastructure.Postgres.Entities;
+﻿using Arah.Infrastructure.Postgres.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 
@@ -23,6 +23,8 @@ public sealed partial class ArahDbContext : DbContext
     public DbSet<DemandOfferRecord> DemandOffers => Set<DemandOfferRecord>();
     public DbSet<GroupBuyRecord> GroupBuys => Set<GroupBuyRecord>();
     public DbSet<GroupBuyParticipantRecord> GroupBuyParticipants => Set<GroupBuyParticipantRecord>();
+    public DbSet<StayListingRecord> StayListings => Set<StayListingRecord>();
+    public DbSet<StayRequestRecord> StayRequests => Set<StayRequestRecord>();
     public DbSet<VotingRecord> Votings => Set<VotingRecord>();
     public DbSet<VoteRecord> Votes => Set<VoteRecord>();
     public DbSet<TerritoryModerationRuleRecord> TerritoryModerationRules => Set<TerritoryModerationRuleRecord>();
@@ -201,5 +203,6 @@ public sealed partial class ArahDbContext : DbContext
         ConfigureSubscriptions(modelBuilder);
         ConfigureDemands(modelBuilder);
         ConfigureGroupBuys(modelBuilder);
+        ConfigureStays(modelBuilder);
     }
 }

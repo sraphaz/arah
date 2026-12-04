@@ -1,0 +1,92 @@
+using Arah.Application.Models;
+using Arah.Domain.Stays;
+
+namespace Arah.Application.Interfaces;
+
+/// <summary>Resultado de uma mudança num pedido de estadia.</summary>
+public enum StayChangeOutcome
+{
+    /// <summary>Mudou (e gravou o aviso junto, quando havia).</summary>
+    Done,
+
+    /// <summary>O pedido ou a hospedagem não estava mais no estado esperado.</summary>
+    NotAllowed,
+
+    /// <summary>As datas cruzam com uma estadia já aceita.</summary>
+    DatesTaken,
+
+    /// <summary>A pessoa já tem um pedido esperando resposta nesta hospedagem.</summary>
+    AlreadyPending
+}
+
+/// <summary>
+/// Resultado de uma mudança: o desfecho e o aviso que o repositório não gravou junto (o chamador
+/// enfileira; null quando foi gravado na mesma transação ou quando não há aviso).
+/// </summary>
+public sealed record StayChange(StayChangeOutcome Outcome, OutboxMessage? MessageToEnqueue);
+
+/// <summary>Uma estadia aceita, só com as datas (para mostrar a agenda sem expor quem vem).</summary>
+public sealed record StayBookedRange(DateOnly CheckIn, DateOnly CheckOut);
+
+/// <summary>
+/// Hospedagens do território e os pedidos de estadia (FASE18). Pedir, aceitar, recusar e cancelar
+/// travam a hospedagem, conferem as datas e gravam o aviso na mesma transação: dois pedidos
+/// aceitos nunca ocupam as mesmas noites, e o aviso não se perde se o pedido cair no meio.
+/// </summary>
+public interface IStayRepository
+{
+    Task AddListingAsync(StayListing listing, CancellationToken cancellationToken);
+    Task<StayListing?> GetListingAsync(Guid listingId, CancellationToken cancellationToken);
+
+    /// <summary>Grava os dados editáveis da hospedagem (título, preço, regras, status...).</summary>
+    Task UpdateListingAsync(StayListing listing, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Hospedagens ativas do território, mais recentes primeiro, sem as de
+    /// <paramref name="excludedHostIds"/> (filtradas antes de paginar).
+    /// </summary>
+    Task<IReadOnlyList<StayListing>> ListActiveAsync(
+        Guid territoryId,
+        IReadOnlyCollection<Guid> excludedHostIds,
+        int skip,
+        int take,
+        CancellationToken cancellationToken);
+
+    /// <summary>Hospedagens de quem hospeda no território (qualquer status).</summary>
+    Task<IReadOnlyList<StayListing>> ListByHostAsync(Guid territoryId, Guid hostUserId, int skip, int take, CancellationToken cancellationToken);
+
+    /// <summary>Estadias aceitas da hospedagem que ainda não terminaram em <paramref name="fromDate"/>.</summary>
+    Task<IReadOnlyList<StayBookedRange>> ListBookedAsync(Guid listingId, DateOnly fromDate, CancellationToken cancellationToken);
+
+    Task<StayRequest?> GetRequestAsync(Guid requestId, CancellationToken cancellationToken);
+
+    /// <summary>Pedidos que a pessoa fez (como hóspede) ou recebeu (como quem hospeda), mais recentes primeiro.</summary>
+    Task<IReadOnlyList<StayRequest>> ListRequestsAsync(
+        Guid territoryId,
+        Guid userId,
+        bool asHost,
+        int skip,
+        int take,
+        CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Cria o pedido se a hospedagem estiver ativa, as datas não cruzarem com uma estadia aceita e a
+    /// pessoa não tiver outro pedido esperando resposta nela.
+    /// </summary>
+    Task<StayChange> TryCreateRequestAsync(
+        StayRequest request,
+        Func<StayRequest, OutboxMessage?> buildNotification,
+        CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Muda o pedido de <paramref name="from"/> para <paramref name="to"/>. Para aceitar, confere de
+    /// novo, com a hospedagem travada, que as datas continuam livres.
+    /// </summary>
+    Task<StayChange> TryMoveRequestAsync(
+        Guid requestId,
+        StayRequestStatus from,
+        StayRequestStatus to,
+        DateTime nowUtc,
+        Func<StayRequest, OutboxMessage?> buildNotification,
+        CancellationToken cancellationToken);
+}

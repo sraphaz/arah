@@ -1,8 +1,9 @@
-using System.Reflection;
+﻿using System.Reflection;
 using System.Text.Json;
 using Arah.Domain.Configuration;
 using Arah.Domain.Demands;
 using Arah.Domain.GroupBuys;
+using Arah.Domain.Stays;
 using Arah.Domain.Governance;
 using Arah.Domain.Membership;
 using Arah.Domain.Policies;
@@ -712,4 +713,46 @@ public static class SharedMappers
         if (prop?.SetMethod != null)
             prop.SetValue(target, value);
     }
+
+    public static StayListingRecord ToRecord(this StayListing listing) => new()
+    {
+        Id = listing.Id,
+        TerritoryId = listing.TerritoryId,
+        HostUserId = listing.HostUserId,
+        Title = listing.Title,
+        Description = listing.Description,
+        Kind = listing.Kind,
+        MaxGuests = listing.MaxGuests,
+        NightlyPriceCents = listing.NightlyPriceCents,
+        MinNights = listing.MinNights,
+        HouseRules = listing.HouseRules,
+        Status = listing.Status,
+        CreatedAtUtc = listing.CreatedAtUtc,
+        UpdatedAtUtc = listing.UpdatedAtUtc
+    };
+
+    public static StayListing ToDomain(this StayListingRecord record) =>
+        new(record.Id, record.TerritoryId, record.HostUserId, record.Title, record.Description, record.Kind, record.MaxGuests,
+            record.NightlyPriceCents, record.MinNights, record.HouseRules, record.Status, record.CreatedAtUtc, record.UpdatedAtUtc);
+
+    public static StayRequestRecord ToRecord(this StayRequest request) => new()
+    {
+        Id = request.Id,
+        ListingId = request.ListingId,
+        TerritoryId = request.TerritoryId,
+        HostUserId = request.HostUserId,
+        GuestUserId = request.GuestUserId,
+        CheckIn = request.CheckIn,
+        CheckOut = request.CheckOut,
+        Guests = request.Guests,
+        Message = request.Message,
+        NightlyPriceCents = request.NightlyPriceCents,
+        Status = request.Status,
+        CreatedAtUtc = request.CreatedAtUtc,
+        UpdatedAtUtc = request.UpdatedAtUtc
+    };
+
+    public static StayRequest ToDomain(this StayRequestRecord record) =>
+        new(record.Id, record.ListingId, record.TerritoryId, record.HostUserId, record.GuestUserId, record.CheckIn, record.CheckOut,
+            record.Guests, record.Message, record.NightlyPriceCents, record.Status, record.CreatedAtUtc, record.UpdatedAtUtc);
 }

@@ -1,0 +1,181 @@
+using Arah.Application.Interfaces;
+using Arah.Application.Models;
+using Arah.Domain.Stays;
+
+namespace Arah.Infrastructure.Shared.InMemory;
+
+/// <summary>Implementação InMemory de IStayRepository usando InMemorySharedStore (um lock para hospedagens e pedidos).</summary>
+public sealed class InMemoryStayRepository : IStayRepository
+{
+    private readonly InMemorySharedStore _store;
+
+    public InMemoryStayRepository(InMemorySharedStore store) => _store = store;
+
+    private object Gate => _store.StayListings;
+
+    public Task AddListingAsync(StayListing listing, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            _store.StayListings.Add(listing);
+        }
+
+        return Task.CompletedTask;
+    }
+
+    public Task<StayListing?> GetListingAsync(Guid listingId, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            return Task.FromResult(_store.StayListings.FirstOrDefault(l => l.Id == listingId));
+        }
+    }
+
+    public Task UpdateListingAsync(StayListing listing, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            _store.StayListings.RemoveAll(l => l.Id == listing.Id);
+            _store.StayListings.Add(listing);
+        }
+
+        return Task.CompletedTask;
+    }
+
+    public Task<IReadOnlyList<StayListing>> ListActiveAsync(
+        Guid territoryId,
+        IReadOnlyCollection<Guid> excludedHostIds,
+        int skip,
+        int take,
+        CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            IReadOnlyList<StayListing> list = _store.StayListings
+                .Where(l => l.TerritoryId == territoryId && l.Status == StayListingStatus.Active && !excludedHostIds.Contains(l.HostUserId))
+                .OrderByDescending(l => l.CreatedAtUtc)
+                .ThenBy(l => l.Id)
+                .Skip(skip)
+                .Take(take)
+                .ToList();
+            return Task.FromResult(list);
+        }
+    }
+
+    public Task<IReadOnlyList<StayListing>> ListByHostAsync(Guid territoryId, Guid hostUserId, int skip, int take, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            IReadOnlyList<StayListing> list = _store.StayListings
+                .Where(l => l.TerritoryId == territoryId && l.HostUserId == hostUserId)
+                .OrderByDescending(l => l.CreatedAtUtc)
+                .ThenBy(l => l.Id)
+                .Skip(skip)
+                .Take(take)
+                .ToList();
+            return Task.FromResult(list);
+        }
+    }
+
+    public Task<IReadOnlyList<StayBookedRange>> ListBookedAsync(Guid listingId, DateOnly fromDate, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            IReadOnlyList<StayBookedRange> list = _store.StayRequests
+                .Where(r => r.ListingId == listingId && r.Status == StayRequestStatus.Accepted && r.CheckOut > fromDate)
+                .OrderBy(r => r.CheckIn)
+                .Select(r => new StayBookedRange(r.CheckIn, r.CheckOut))
+                .ToList();
+            return Task.FromResult(list);
+        }
+    }
+
+    public Task<StayRequest?> GetRequestAsync(Guid requestId, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            return Task.FromResult(_store.StayRequests.FirstOrDefault(r => r.Id == requestId));
+        }
+    }
+
+    public Task<IReadOnlyList<StayRequest>> ListRequestsAsync(
+        Guid territoryId,
+        Guid userId,
+        bool asHost,
+        int skip,
+        int take,
+        CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            IReadOnlyList<StayRequest> list = _store.StayRequests
+                .Where(r => r.TerritoryId == territoryId && (asHost ? r.HostUserId == userId : r.GuestUserId == userId))
+                .OrderByDescending(r => r.CreatedAtUtc)
+                .ThenBy(r => r.Id)
+                .Skip(skip)
+                .Take(take)
+                .ToList();
+            return Task.FromResult(list);
+        }
+    }
+
+    public Task<StayChange> TryCreateRequestAsync(
+        StayRequest request,
+        Func<StayRequest, OutboxMessage?> buildNotification,
+        CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            var listing = _store.StayListings.FirstOrDefault(l => l.Id == request.ListingId);
+            if (listing is null || listing.Status != StayListingStatus.Active)
+            {
+                return Task.FromResult(new StayChange(StayChangeOutcome.NotAllowed, null));
+            }
+
+            if (Taken(request.ListingId, request.CheckIn, request.CheckOut, exceptId: null))
+            {
+                return Task.FromResult(new StayChange(StayChangeOutcome.DatesTaken, null));
+            }
+
+            if (_store.StayRequests.Any(r => r.ListingId == request.ListingId && r.GuestUserId == request.GuestUserId &&
+                                              r.Status == StayRequestStatus.Pending))
+            {
+                return Task.FromResult(new StayChange(StayChangeOutcome.AlreadyPending, null));
+            }
+
+            _store.StayRequests.Add(request);
+            // Sem outbox neste repositório: o serviço enfileira o aviso.
+            return Task.FromResult(new StayChange(StayChangeOutcome.Done, buildNotification(request)));
+        }
+    }
+
+    public Task<StayChange> TryMoveRequestAsync(
+        Guid requestId,
+        StayRequestStatus from,
+        StayRequestStatus to,
+        DateTime nowUtc,
+        Func<StayRequest, OutboxMessage?> buildNotification,
+        CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            var request = _store.StayRequests.FirstOrDefault(r => r.Id == requestId);
+            if (request is null || request.Status != from)
+            {
+                return Task.FromResult(new StayChange(StayChangeOutcome.NotAllowed, null));
+            }
+
+            if (to == StayRequestStatus.Accepted && Taken(request.ListingId, request.CheckIn, request.CheckOut, request.Id))
+            {
+                return Task.FromResult(new StayChange(StayChangeOutcome.DatesTaken, null));
+            }
+
+            request.TryMove(from, to, nowUtc);
+            return Task.FromResult(new StayChange(StayChangeOutcome.Done, buildNotification(request)));
+        }
+    }
+
+    private bool Taken(Guid listingId, DateOnly checkIn, DateOnly checkOut, Guid? exceptId) =>
+        _store.StayRequests.Any(r => r.ListingId == listingId && r.Id != exceptId &&
+                                     r.Status == StayRequestStatus.Accepted && r.Overlaps(checkIn, checkOut));
+}

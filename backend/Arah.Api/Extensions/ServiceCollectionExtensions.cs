@@ -194,6 +194,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<SavedPostService>();
         services.AddScoped<DemandService>();
         services.AddScoped<GroupBuyService>();
+        services.AddScoped<StayService>();
         services.AddScoped<Arah.Application.Services.Notifications.NotificationConfigService>();
         services.AddScoped<SystemPermissionService>();
         services.AddScoped<MembershipCapabilityService>();

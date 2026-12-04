@@ -95,16 +95,18 @@ class ModerationScreen extends ConsumerWidget {
           ),
         ],
       ),
-      if (residencyRequests > 0) ...[
-        const SizedBox(height: ArahSpace.lg),
-        ArahListItem(
-          leading: const ArahIconTile(symbol: 'how_to_reg', tone: ArahTone.event, size: 38),
-          title: l10n.residencyRequestsTitle,
-          subtitle: l10n.residencyRequestsWaiting('$residencyRequests'),
-          trailing: const ArahChevron(),
-          onTap: () => context.push('/residency-requests'),
-        ),
-      ],
+      // Sempre visível na Gestão (mesmo com zero), para conferir e recarregar.
+      const SizedBox(height: ArahSpace.lg),
+      ArahListItem(
+        leading: const ArahIconTile(symbol: 'how_to_reg', tone: ArahTone.event, size: 38),
+        title: l10n.residencyRequestsTitle,
+        subtitle: residencyRequests > 0
+            ? l10n.residencyRequestsWaiting('$residencyRequests')
+            : l10n.residencyRequestsEmpty,
+        unread: residencyRequests > 0,
+        trailing: const ArahChevron(),
+        onTap: () => context.push('/residency-requests'),
+      ),
       const SizedBox(height: ArahSpace.xl),
       ArahSectionLabel(l10n.curationQueueTitle, symbol: 'rule'),
       const SizedBox(height: ArahSpace.md),
@@ -140,7 +142,12 @@ class ModerationScreen extends ConsumerWidget {
     return ArahPage(
       title: l10n.moderation,
       body: RefreshIndicator(
-        onRefresh: notifier.refresh,
+        onRefresh: () async {
+          await Future.wait([
+            notifier.refresh(),
+            ref.read(residencyRequestsProvider.notifier).refresh(),
+          ]);
+        },
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(

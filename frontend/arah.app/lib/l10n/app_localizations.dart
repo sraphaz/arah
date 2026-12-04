@@ -4983,6 +4983,18 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{count} esperando resposta'**
   String residencyRequestsWaiting(String count);
+
+  /// No description provided for @residencyRequestTerritory.
+  ///
+  /// In pt, this message translates to:
+  /// **'para morar em {name}'**
+  String residencyRequestTerritory(String name);
+
+  /// No description provided for @residencyRequestAlreadyDecided.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esse pedido já foi respondido por outra pessoa.'**
+  String get residencyRequestAlreadyDecided;
 }
 
 class _AppLocalizationsDelegate

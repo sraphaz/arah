@@ -8,6 +8,8 @@ import '../../../../core/utils/relative_time.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../profile/presentation/person_route.dart';
+import '../../../territories/presentation/providers/territories_list_provider.dart';
+import '../../data/repositories/residency_requests_repository.dart';
 import '../../data/models/residency_request.dart';
 import '../providers/residency_requests_provider.dart';
 
@@ -95,6 +97,8 @@ class _RequestCard extends ConsumerWidget {
           approve ? l10n.residencyRequestApproved(name) : l10n.residencyRequestRejected(name),
         );
       }
+    } on AlreadyDecidedException {
+      if (context.mounted) showErrorSnackBar(context, l10n.residencyRequestAlreadyDecided);
     } catch (e) {
       if (context.mounted) {
         showErrorSnackBar(
@@ -112,6 +116,10 @@ class _RequestCard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final name = request.requesterName.isEmpty ? l10n.someone : request.requesterName;
     final when = relativeTimeLabel(context, request.createdAtUtc);
+    // Quem recebe pedidos de mais de um território precisa ver para qual é.
+    final territoryName = request.territoryId.isEmpty
+        ? null
+        : ref.watch(territoryDetailProvider(request.territoryId)).valueOrNull?.name;
 
     return ArahCard(
       padding: const EdgeInsets.all(14),
@@ -132,6 +140,9 @@ class _RequestCard extends ConsumerWidget {
                       Text(name, style: context.type.cardTitle, overflow: TextOverflow.ellipsis),
                       if (when.isNotEmpty)
                         Text(l10n.residencyRequestAsked(when), style: context.type.caption),
+                      if (territoryName != null && territoryName.isNotEmpty)
+                        Text(l10n.residencyRequestTerritory(territoryName),
+                            style: context.type.caption),
                     ],
                   ),
                 ),

@@ -946,5 +946,8 @@
   "residencyRequestForbidden": "Esse pedido não está mais com você.",
   "residencyRequestError": "Não foi possível responder o pedido.",
   "residencyRequestsWaiting": "{count} esperando resposta",
-  "@residencyRequestsWaiting": {"placeholders": {"count": {"type": "String"}}}
+  "@residencyRequestsWaiting": {"placeholders": {"count": {"type": "String"}}},
+  "residencyRequestTerritory": "para morar em {name}",
+  "@residencyRequestTerritory": {"placeholders": {"name": {"type": "String"}}},
+  "residencyRequestAlreadyDecided": "Esse pedido já foi respondido por outra pessoa."
 }

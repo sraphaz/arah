@@ -2622,4 +2622,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String residencyRequestsWaiting(String count) {
     return '${count} waiting for an answer';
   }
+
+  @override
+  String residencyRequestTerritory(String name) {
+    return 'to live in ${name}';
+  }
+
+  @override
+  String get residencyRequestAlreadyDecided => 'Someone else already answered this request.';
 }

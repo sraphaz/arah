@@ -4,6 +4,8 @@ import 'package:arah_app/features/membership/data/models/residency_request.dart'
 import 'package:arah_app/features/membership/data/repositories/residency_requests_repository.dart';
 import 'package:arah_app/features/membership/presentation/providers/residency_requests_provider.dart';
 import 'package:arah_app/features/membership/presentation/screens/residency_requests_screen.dart';
+import 'package:arah_app/features/territories/data/repositories/territories_repository.dart';
+import 'package:arah_app/features/territories/presentation/providers/territories_list_provider.dart';
 import 'package:arah_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 class _FakeRequests implements ResidencyRequestsRepository {
   _FakeRequests(this.items, {this.decideError});
+
 
   List<ResidencyRequest> items;
   final Object? decideError;
@@ -46,6 +49,9 @@ Widget _app(ResidencyRequestsRepository repo) => ProviderScope(
       overrides: [
         residencyRequestsRepositoryProvider.overrideWithValue(repo),
         currentUserIdProvider.overrideWithValue('me'),
+        territoryDetailProvider.overrideWith(
+          (ref, id) async => TerritoryDetail(id: id, name: 'Camburi', latitude: 0, longitude: 0),
+        ),
       ],
       child: const MaterialApp(
         locale: Locale('pt'),
@@ -74,6 +80,7 @@ void main() {
     expect(find.text('Seu Zé'), findsOneWidget);
     expect(find.text('“Moro na rua da praia há 10 anos.”'), findsOneWidget);
     expect(find.text('pedido · 2h'), findsWidgets);
+    expect(find.text('para morar em Camburi'), findsWidgets);
 
     await tester.tap(find.text('Aprovar').first);
     await tester.pumpAndSettle();
@@ -119,5 +126,18 @@ void main() {
     await tester.pumpWidget(_app(_FakeRequests(const [])));
     await tester.pumpAndSettle();
     expect(find.text('Nenhum pedido esperando.'), findsOneWidget);
+  });
+
+  testWidgets('pedido já respondido por outra pessoa sai da lista e avisa', (tester) async {
+    final repo = _FakeRequests(
+      [_request('j1', 'Seu Zé')],
+      decideError: const AlreadyDecidedException('REJECTED'),
+    );
+    await tester.pumpWidget(_app(repo));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Aprovar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Esse pedido já foi respondido por outra pessoa.'), findsOneWidget);
+    expect(find.text('Seu Zé'), findsNothing);
   });
 }

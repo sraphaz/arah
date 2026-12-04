@@ -946,5 +946,8 @@
   "residencyRequestForbidden": "This request is no longer yours to answer.",
   "residencyRequestError": "Could not answer the request.",
   "residencyRequestsWaiting": "{count} waiting for an answer",
-  "@residencyRequestsWaiting": {"placeholders": {"count": {"type": "String"}}}
+  "@residencyRequestsWaiting": {"placeholders": {"count": {"type": "String"}}},
+  "residencyRequestTerritory": "to live in {name}",
+  "@residencyRequestTerritory": {"placeholders": {"name": {"type": "String"}}},
+  "residencyRequestAlreadyDecided": "Someone else already answered this request."
 }

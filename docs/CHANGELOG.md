@@ -20,7 +20,9 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
   - **Aprovar** torna a pessoa moradora;
   - **Recusar** pede confirmação.
   - Um pedido que já não é seu (403) avisa e continua na lista.
-- O atalho aparece na Gestão e no Perfil quando há pedidos esperando ("N esperando resposta").
+- O atalho fica sempre na Gestão, e no Perfil quando há pedidos ("N esperando resposta"). A lista se atualiza a cada 2 minutos e ao puxar a Gestão para baixo.
+- Cada pedido mostra para qual território é ("para morar em…").
+- Pedido que outra pessoa já respondeu: a API devolve 200 com o status antigo, e o app confere o status, avisa e tira o pedido da lista.
 - BFF: jornada `join-requests` → `api/v1/join-requests` (`incoming/paged`, `{id}/approve`, `{id}/reject`), fora do cache.
 - Testes: `residency_requests_screen_test.dart`, o atalho no `profile_screen_test.dart`, e a rota e o cache no BFF.
 

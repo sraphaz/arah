@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/app_providers.dart';
@@ -39,11 +41,22 @@ class ResidencyRequestsState {
 }
 
 class ResidencyRequestsNotifier extends StateNotifier<ResidencyRequestsState> {
-  ResidencyRequestsNotifier(this._ref) : super(const ResidencyRequestsState()) {
+  ResidencyRequestsNotifier(this._ref, {Duration poll = const Duration(minutes: 2)})
+      : super(const ResidencyRequestsState()) {
     refresh();
+    // O Perfil fica vivo na MainShell: sem isto, um pedido que chegasse depois
+    // da primeira carga só apareceria ao reabrir o app.
+    _poll = Timer.periodic(poll, (_) => refresh());
   }
 
   final Ref _ref;
+  Timer? _poll;
+
+  @override
+  void dispose() {
+    _poll?.cancel();
+    super.dispose();
+  }
 
   ResidencyRequestsRepository get _repo => _ref.read(residencyRequestsRepositoryProvider);
 
@@ -76,6 +89,15 @@ class ResidencyRequestsNotifier extends StateNotifier<ResidencyRequestsState> {
         items: state.items.where((r) => r.id != request.id).toList(),
         busyIds: {...state.busyIds}..remove(request.id),
       );
+    } on AlreadyDecidedException {
+      // Outra pessoa respondeu antes: o pedido sai da lista.
+      if (mounted) {
+        state = state.copyWith(
+          items: state.items.where((r) => r.id != request.id).toList(),
+          busyIds: {...state.busyIds}..remove(request.id),
+        );
+      }
+      rethrow;
     } catch (_) {
       if (mounted) {
         state = state.copyWith(busyIds: {...state.busyIds}..remove(request.id));

@@ -13,4 +13,11 @@ public sealed record DirectConversationResponse(
     bool LastMessageIsMine,
     bool HasUnread);
 
-public sealed record ListDirectConversationsResponse(IReadOnlyList<DirectConversationResponse> Items);
+/// <summary>
+/// Uma página da caixa de entrada. <c>HasMore</c>: há página seguinte;
+/// <c>HasUnreadLater</c>: há conversa não lida nas páginas seguintes.
+/// </summary>
+public sealed record ListDirectConversationsResponse(
+    IReadOnlyList<DirectConversationResponse> Items,
+    bool HasMore,
+    bool HasUnreadLater);

@@ -43,7 +43,7 @@ class GovernanceScreen extends ConsumerWidget {
     return ArahPage(
       title: l10n.governance,
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _openCreate(context, effectiveTerritoryId),
+        onPressed: () => _openCreate(context, effectiveTerritoryId, null),
         icon: const Icon(Icons.how_to_vote_outlined),
         label: Text(l10n.createVoting),
       ),
@@ -60,10 +60,10 @@ class GovernanceScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _openCreate(BuildContext context, String territoryId) async {
+  Future<void> _openCreate(BuildContext context, String territoryId, String? type) async {
     final created = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) => CreateVotingScreen(territoryId: territoryId),
+        builder: (_) => CreateVotingScreen(territoryId: territoryId, initialType: type),
       ),
     );
     if (created == true && context.mounted) {

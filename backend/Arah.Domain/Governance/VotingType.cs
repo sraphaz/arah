@@ -33,5 +33,17 @@ public enum VotingType
     /// <summary>
     /// Eleição de representantes: cada opção é um candidato morador.
     /// </summary>
-    Election = 5
+    Election = 5,
+
+    /// <summary>
+    /// Eleição de curadoria: cada opção é um candidato morador; ao fechar, os mais votados viram
+    /// curadores (e, num território em fundação, confirma ou encerra a curadoria provisória).
+    /// </summary>
+    CuratorElection = 6
+}
+
+public static class VotingTypeExtensions
+{
+    /// <summary>Votação com candidatos moradores (eleição comum ou de curadoria).</summary>
+    public static bool IsElection(this VotingType type) => type is VotingType.Election or VotingType.CuratorElection;
 }

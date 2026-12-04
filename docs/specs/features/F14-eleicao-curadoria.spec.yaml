@@ -1,0 +1,43 @@
+id: F14-eleicao-curadoria
+version: "1.0.0"
+title: "FASE14 — Eleição de curadoria (confirma quem cuida depois da fundação)"
+owner: backend
+status: active
+phase: FASE14
+
+intent: |
+  As eleições existentes escolhiam representantes, mas o resultado não dava nenhum papel. Na fundação
+  de um território, a curadoria provisória de quem fundou precisava de uma eleição que confirmasse
+  quem fica. Novo tipo de votação, a eleição de curadoria: candidatos moradores; ao fechar, as pessoas
+  mais votadas (até o número de vagas configurado, só quem teve voto e ainda mora no território)
+  viram curadoras. Num território em fundação, a eleição encerra a fundação e revoga a curadoria
+  provisória de quem fundou, se ela não for eleita. Sem nenhum voto, nada muda.
+
+acceptance:
+  - id: AC-F14E-1
+    then: "os mais votados viram curadores até as vagas; sem voto ou quem não mora mais fica de fora; a fundadora não eleita perde a curadoria provisória e a fundação termina"
+    status: covered
+    covered_by: "FullyQualifiedName~CuratorElectionServiceTests.TopVoted_BecomeCurators_UpToTheSeats_AndTheFounderLosesProvisionalCuration_IfNotElected"
+  - id: AC-F14E-2
+    then: "a fundadora eleita continua curadora; sem votos, ou sem ninguém elegível entre os votados, nada muda (a curadoria provisória segue)"
+    status: covered
+    covered_by: "FullyQualifiedName~CuratorElectionServiceTests"
+  - id: AC-F14E-3
+    when: "No app"
+    then: "Governança oferece a eleição de curadoria e explica o efeito; no fim da fundação, o cartão de quem fundou abre a criação já com esse tipo"
+    status: covered
+    # Roda no job Flutter do CI (o harness da spec só tem .NET).
+    covered_by: "frontend/arah.app/test/features/governance/presentation/create_election_test.dart"
+
+harness:
+  commands:
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~CuratorElectionServiceTests|FullyQualifiedName~VotingService\""
+  agents:
+    - backend
+    - flutter
+
+links:
+  docs:
+    - docs/backlog-api/FASE14.md
+  tests:
+    - "FullyQualifiedName~CuratorElectionServiceTests"

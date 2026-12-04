@@ -13,6 +13,9 @@ public sealed class TerritoryFoundingOptions
 
     /// <summary>Dias de curadoria provisória da pessoa fundadora.</summary>
     public int MaxDays { get; set; } = 90;
+
+    /// <summary>Quantas pessoas a eleição de curadoria elege (as mais votadas).</summary>
+    public int CuratorSeats { get; set; } = 3;
 }
 
 /// <summary>Conferência de residência pela localização (seção <c>ResidencyGeo</c>).</summary>

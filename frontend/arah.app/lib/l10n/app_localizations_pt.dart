@@ -4424,4 +4424,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get foundingBannerElectionMember => 'A fundação terminou. Os moradores vão eleger quem cuida da curadoria.';
+
+  @override
+  String get votingTypeCuratorElection => 'Eleição de curadoria';
+
+  @override
+  String get curatorElectionHint => 'Ao fechar, as pessoas mais votadas viram curadoras do território. Num território em fundação, a eleição encerra a curadoria provisória de quem fundou, se ela não for eleita.';
 }

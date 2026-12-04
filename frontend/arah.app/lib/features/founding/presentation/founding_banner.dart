@@ -57,7 +57,7 @@ class FoundingBanner extends ConsumerWidget {
           ArahTone.water,
           l10n.foundingBannerElectionTitle(name),
           f.isFounder ? l10n.foundingBannerElectionFounder : l10n.foundingBannerElectionMember,
-          '/governance',
+          f.isFounder ? '/governance/new?type=CuratorElection' : '/governance',
         ),
     };
 

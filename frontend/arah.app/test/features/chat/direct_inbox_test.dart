@@ -32,8 +32,17 @@ class _FakeChatRepository implements ChatRepository {
     marked.add('$conversationId:$messageId');
   }
 
+  /// Páginas extras (a 1ª é [direct]); a última página não tem `hasMore`.
+  List<DirectInboxPage>? pages;
+  final requestedPages = <int>[];
+
   @override
-  Future<List<DirectConversation>> listDirect(String territoryId) async => direct;
+  Future<DirectInboxPage> listDirect(String territoryId, {int page = 1}) async {
+    requestedPages.add(page);
+    final all = pages;
+    if (all != null) return all[page - 1];
+    return DirectInboxPage(items: direct);
+  }
 
   @override
   Future<String> openDirect({required String territoryId, required String userId}) async {
@@ -168,5 +177,72 @@ void main() {
     expect(state.hasUnread, isTrue);
     expect(state.hasUnreadExcluding({'u2'}), isFalse);
     expect(state.hasUnreadExcluding({'u3'}), isTrue);
+  });
+
+  DirectConversation inboxItem(String id, {bool unread = false}) =>
+      DirectConversation(conversationId: id, otherUserId: 'u-$id', otherDisplayName: 'Pessoa $id', hasUnread: unread);
+
+  testWidgets('caixa de entrada carrega mais conversas em páginas', (tester) async {
+    final repo = _FakeChatRepository(const [])
+      ..pages = [
+        DirectInboxPage(items: [inboxItem('c1'), inboxItem('c2')], hasMore: true),
+        DirectInboxPage(items: [inboxItem('c3')]),
+      ];
+    await tester.pumpWidget(_app(repo));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pessoa c2'), findsOneWidget);
+    expect(find.text('Pessoa c3'), findsNothing);
+
+    await tester.ensureVisible(find.text('Carregar mais'));
+    await tester.tap(find.text('Carregar mais'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pessoa c3'), findsOneWidget);
+    expect(find.text('Carregar mais'), findsNothing);
+    expect(repo.requestedPages, [1, 2]);
+  });
+
+  test('atualizar recarrega as páginas já abertas e o ponto conta não lida fora delas', () async {
+    final repo = _FakeChatRepository(const [])
+      ..pages = [
+        DirectInboxPage(items: [inboxItem('c1'), inboxItem('c2')], hasMore: true, hasUnreadElsewhere: true),
+        DirectInboxPage(items: [inboxItem('c3', unread: true)]),
+      ];
+    final container = ProviderContainer(overrides: [
+      chatRepositoryProvider.overrideWithValue(repo),
+      selectedTerritoryIdValueProvider.overrideWithValue('t1'),
+    ]);
+    addTearDown(container.dispose);
+    final sub = container.listen(chatListProvider, (_, __) {});
+    addTearDown(sub.close);
+    await pumpEventQueue();
+
+    // Só a 1ª página na tela, mas há não lida mais abaixo: o ponto acende.
+    expect(sub.read().direct.map((d) => d.conversationId), ['c1', 'c2']);
+    expect(sub.read().hasUnread, isTrue);
+
+    await container.read(chatListProvider.notifier).loadMoreDirect();
+    expect(sub.read().direct.map((d) => d.conversationId), ['c1', 'c2', 'c3']);
+    expect(sub.read().directHasMore, isFalse);
+
+    repo.requestedPages.clear();
+    await container.read(chatListProvider.notifier).refresh();
+    expect(repo.requestedPages, [1, 2]);
+    expect(sub.read().direct.length, 3);
+  });
+
+  test('página da caixa de entrada vem da API', () {
+    final page = DirectInboxPage.fromJson({
+      'items': [
+        {'conversationId': 'c1', 'otherUserId': 'u2', 'otherDisplayName': 'Ana'},
+      ],
+      'hasMore': true,
+      'hasUnreadElsewhere': true,
+    });
+    expect(page.items.single.otherDisplayName, 'Ana');
+    expect(page.hasMore, isTrue);
+    expect(page.hasUnreadElsewhere, isTrue);
+    expect(DirectInboxPage.fromJson(null).items, isEmpty);
   });
 }

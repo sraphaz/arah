@@ -9,6 +9,21 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Caixa de entrada de DMs em páginas (2026-12-04)
+
+- **API** (`GET api/v1/chat/direct`):
+  - aceita `pageNumber` e `pageSize` (padrão 50, máximo 100), da conversa mais recente para a mais antiga;
+  - a resposta diz em `hasMore` se há próxima página e em `hasUnreadElsewhere` se há conversa não lida fora da página, para o ponto da barra de cima não depender de carregar tudo;
+  - conversas com quem a pessoa bloqueou não aparecem nem contam como não lidas;
+  - nome e "não lida" só são calculados para as conversas da página.
+- **App**:
+  - a caixa de entrada vem em páginas de 30, com "Carregar mais" no fim;
+  - atualizar (ou voltar de uma conversa) recarrega as páginas já abertas, então a lista não encolhe;
+  - o ponto de não lida também acende com DM não lida mais abaixo.
+- Testes:
+  - serviço: páginas em ordem, não lida fora da página e conversa com bloqueado;
+  - app: "Carregar mais", recarga das páginas abertas, ponto de não lida e leitura da página.
+
 ### Adicionado — Salvos no servidor (2026-12-04)
 
 - Os posts salvos pelo marcador do card ficam na conta e aparecem iguais em qualquer aparelho. Antes ficavam só no aparelho.

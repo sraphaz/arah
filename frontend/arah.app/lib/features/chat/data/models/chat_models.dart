@@ -85,3 +85,32 @@ class DirectConversation {
     );
   }
 }
+
+/// Uma página da caixa de entrada de DMs (GET chat/direct).
+class DirectInboxPage {
+  const DirectInboxPage({
+    this.items = const [],
+    this.hasMore = false,
+    this.hasUnreadElsewhere = false,
+  });
+
+  final List<DirectConversation> items;
+
+  /// Há página seguinte.
+  final bool hasMore;
+
+  /// Há conversa não lida fora desta página (o ponto da barra de cima conta).
+  final bool hasUnreadElsewhere;
+
+  static DirectInboxPage fromJson(Object? json) {
+    if (json is! Map) return const DirectInboxPage();
+    final items = json['items'];
+    return DirectInboxPage(
+      items: items is List
+          ? items.map(DirectConversation.fromJson).whereType<DirectConversation>().toList()
+          : const [],
+      hasMore: json['hasMore'] == true,
+      hasUnreadElsewhere: json['hasUnreadElsewhere'] == true,
+    );
+  }
+}

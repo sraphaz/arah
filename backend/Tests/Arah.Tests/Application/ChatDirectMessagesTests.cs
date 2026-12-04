@@ -215,4 +215,60 @@ public sealed class ChatDirectMessagesTests
         var unknown = await s.Chat.MarkReadAsync(conversation.Id, Curator, Guid.NewGuid(), CancellationToken.None);
         Assert.False(unknown.IsSuccess);
     }
+
+    private static async Task<Guid> SeedDirectAsync(Setup s, Guid me, Guid other, DateTime lastMessageAtUtc, bool unreadForMe)
+    {
+        var id = Guid.NewGuid();
+        var created = lastMessageAtUtc.AddHours(-1);
+        await new InMemoryChatConversationRepository(s.Data).AddAsync(
+            new ChatConversation(id, ConversationKind.Direct, ConversationStatus.Active, TerritoryId, null, other, created,
+                null, null, null, null, null, null),
+            CancellationToken.None);
+        var participants = new InMemoryChatConversationParticipantRepository(s.Data);
+        await participants.AddAsync(new ConversationParticipant(id, other, ConversationParticipantRole.Member, created, null, null, null, null), CancellationToken.None);
+        await participants.AddAsync(new ConversationParticipant(id, me, ConversationParticipantRole.Member, created, null, null, null,
+            unreadForMe ? null : lastMessageAtUtc), CancellationToken.None);
+        await new InMemoryChatConversationStatsRepository(s.Data).UpsertAsync(
+            new ChatConversationStats(id, Guid.NewGuid(), lastMessageAtUtc, other, "oi", 1),
+            CancellationToken.None);
+        return id;
+    }
+
+    [Fact]
+    public async Task ListDirectPage_PagesNewestFirst_AndFlagsUnreadOutsideThePage()
+    {
+        var s = Create();
+        var now = DateTime.UtcNow;
+        var newest = await SeedDirectAsync(s, Curator, Guid.NewGuid(), now, unreadForMe: false);
+        var middle = await SeedDirectAsync(s, Curator, Guid.NewGuid(), now.AddMinutes(-10), unreadForMe: false);
+        var oldestUnread = await SeedDirectAsync(s, Curator, Guid.NewGuid(), now.AddMinutes(-20), unreadForMe: true);
+
+        var first = await s.Chat.ListDirectPageAsync(TerritoryId, Curator, 1, 2, CancellationToken.None);
+        var second = await s.Chat.ListDirectPageAsync(TerritoryId, Curator, 2, 2, CancellationToken.None);
+
+        Assert.Equal(new[] { newest, middle }, first.Items.Select(i => i.ConversationId));
+        Assert.True(first.HasMore);
+        Assert.True(first.HasUnreadElsewhere);
+        Assert.Equal(oldestUnread, Assert.Single(second.Items).ConversationId);
+        Assert.True(Assert.Single(second.Items).HasUnread);
+        Assert.False(second.HasMore);
+        Assert.False(second.HasUnreadElsewhere);
+    }
+
+    [Fact]
+    public async Task ListDirectPage_HidesConversationsWithBlockedPeople()
+    {
+        var s = Create();
+        var blockedPerson = Guid.NewGuid();
+        var now = DateTime.UtcNow;
+        await SeedDirectAsync(s, Curator, blockedPerson, now, unreadForMe: true);
+        var kept = await SeedDirectAsync(s, Curator, Guid.NewGuid(), now.AddMinutes(-5), unreadForMe: false);
+        await s.Blocks.AddAsync(new UserBlock(Curator, blockedPerson, now), CancellationToken.None);
+
+        var page = await s.Chat.ListDirectPageAsync(TerritoryId, Curator, 1, 1, CancellationToken.None);
+
+        Assert.Equal(kept, Assert.Single(page.Items).ConversationId);
+        Assert.False(page.HasMore);
+        Assert.False(page.HasUnreadElsewhere);
+    }
 }

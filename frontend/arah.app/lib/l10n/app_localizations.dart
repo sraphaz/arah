@@ -4713,6 +4713,102 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Não foi possível abrir a conversa.'**
   String get directOpenError;
+
+  /// No description provided for @mapSuggestPlace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sugerir lugar'**
+  String get mapSuggestPlace;
+
+  /// No description provided for @mapPickHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque no mapa onde fica o lugar.'**
+  String get mapPickHint;
+
+  /// No description provided for @mapSuggestHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Moradores confirmam antes de virar lugar oficial do território.'**
+  String get mapSuggestHint;
+
+  /// No description provided for @mapPlaceName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome do lugar'**
+  String get mapPlaceName;
+
+  /// No description provided for @mapSendSuggestion.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar sugestão'**
+  String get mapSendSuggestion;
+
+  /// No description provided for @mapPlaceSuggested.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sugestão enviada. Agora é com os moradores.'**
+  String get mapPlaceSuggested;
+
+  /// No description provided for @mapSuggestError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível enviar a sugestão.'**
+  String get mapSuggestError;
+
+  /// No description provided for @mapConfirmPlace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmar que existe'**
+  String get mapConfirmPlace;
+
+  /// No description provided for @mapPlaceConfirmed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Obrigado por confirmar.'**
+  String get mapPlaceConfirmed;
+
+  /// No description provided for @mapConfirmResidentsOnly.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só moradores podem confirmar lugares.'**
+  String get mapConfirmResidentsOnly;
+
+  /// No description provided for @mapConfirmError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível confirmar.'**
+  String get mapConfirmError;
+
+  /// No description provided for @placeCategoryShop.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comércio'**
+  String get placeCategoryShop;
+
+  /// No description provided for @placeCategoryService.
+  ///
+  /// In pt, this message translates to:
+  /// **'Serviço'**
+  String get placeCategoryService;
+
+  /// No description provided for @placeCategoryNature.
+  ///
+  /// In pt, this message translates to:
+  /// **'Espaço natural'**
+  String get placeCategoryNature;
+
+  /// No description provided for @placeCategoryMeeting.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ponto de encontro'**
+  String get placeCategoryMeeting;
+
+  /// No description provided for @placeCategoryOther.
+  ///
+  /// In pt, this message translates to:
+  /// **'Outro'**
+  String get placeCategoryOther;
 }
 
 class _AppLocalizationsDelegate

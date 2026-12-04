@@ -7,6 +7,8 @@ import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../../../core/config/constants.dart';
+import '../../../../core/network/api_exception.dart';
+import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/design_system.dart';
 import '../../../../core/providers/current_territory_name_provider.dart';
 import '../../../../core/providers/main_shell_tab_provider.dart';
@@ -41,6 +43,9 @@ class MapScreen extends ConsumerStatefulWidget {
 class _MapScreenState extends ConsumerState<MapScreen> {
   final MapController _mapController = MapController();
 
+  /// Esperando o toque que marca onde fica o lugar sugerido.
+  bool _picking = false;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -61,7 +66,14 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final initialZoom = _initialZoom(geo, pinsAsync.valueOrNull);
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final pins = pinsAsync.valueOrNull ?? const <MapPin>[];
+    final suggested = hasTerritoryId(territoryId)
+        ? ref.watch(suggestedPinsProvider(territoryId!))
+        : const <MapPin>[];
+    final pins = [
+      ...pinsAsync.valueOrNull ?? const <MapPin>[],
+      ...suggested.where((p) => !(pinsAsync.valueOrNull ?? const <MapPin>[])
+          .any((q) => q.entityId != null && q.entityId == p.entityId)),
+    ];
 
     return ArahPage(
       title: l10n.map,
@@ -80,12 +92,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                     interactionOptions: const InteractionOptions(
                       flags: InteractiveFlag.all,
                     ),
-                    onTap: (_, point) => _handleMapTap(
-                      context,
-                      point,
-                      pinsAsync.valueOrNull,
-                      territoryId,
-                    ),
+                    onTap: (_, point) => _picking
+                        ? _onPickedPoint(context, point, territoryId!)
+                        : _handleMapTap(context, point, pins, territoryId),
                   ),
                   children: [
                     TileLayer(
@@ -168,6 +177,29 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                             ),
                   ),
                 ),
+                Positioned(
+                  top: ArahSpace.md + ArahSpace.touch + ArahSpace.sm,
+                  right: ArahSpace.lg,
+                  child: ArahMapControl(
+                    symbol: _picking ? 'close' : 'add',
+                    tooltip: _picking ? l10n.cancel : l10n.mapSuggestPlace,
+                    active: _picking,
+                    onPressed: hasTerritoryId(territoryId)
+                        ? () => setState(() => _picking = !_picking)
+                        : null,
+                  ),
+                ),
+                if (_picking)
+                  Positioned(
+                    left: ArahSpace.lg,
+                    right: ArahSpace.lg,
+                    bottom: ArahSpace.lg + ArahSpace.page,
+                    child: ArahNotice(
+                      symbol: 'place',
+                      child: Text(l10n.mapPickHint),
+                    ),
+                  )
+                else
                 Positioned(
                   left: ArahSpace.lg,
                   right: ArahSpace.lg,
@@ -352,6 +384,19 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                   ),
                 ],
               ),
+              if (_canConfirm(pin) && territoryId != null) ...[
+                const SizedBox(height: ArahSpace.lg),
+                ArahButton(
+                  label: l10n.mapConfirmPlace,
+                  symbol: 'check',
+                  kind: ArahButtonKind.secondary,
+                  expand: true,
+                  onPressed: () async {
+                    Navigator.pop(ctx);
+                    await _confirmPlace(context, pin, territoryId);
+                  },
+                ),
+              ],
               const SizedBox(height: ArahSpace.lg),
               ArahButton(
                 label: hasTarget ? l10n.viewDetails : l10n.close,
@@ -369,6 +414,45 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         ),
       ),
     );
+  }
+
+  /// Lugar sugerido (ainda não validado) pode ser confirmado por moradores.
+  static bool _canConfirm(MapPin pin) =>
+      pin.pinType.toLowerCase() == 'entity' &&
+      pin.entityId != null &&
+      (pin.status ?? '').toUpperCase() == 'SUGGESTED';
+
+  Future<void> _confirmPlace(BuildContext context, MapPin pin, String territoryId) async {
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      await ref
+          .read(mapRepositoryProvider)
+          .confirmPlace(territoryId: territoryId, entityId: pin.entityId!);
+      if (context.mounted) showSuccessSnackBar(context, l10n.mapPlaceConfirmed);
+    } catch (e) {
+      if (!context.mounted) return;
+      final server = e is ApiException ? e.serverError ?? '' : '';
+      showErrorSnackBar(
+        context,
+        server.contains('residents') ? l10n.mapConfirmResidentsOnly : l10n.mapConfirmError,
+      );
+    }
+  }
+
+  Future<void> _onPickedPoint(BuildContext context, LatLng point, String territoryId) async {
+    setState(() => _picking = false);
+    final created = await showModalBottomSheet<MapPin>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => SuggestPlaceSheet(territoryId: territoryId, point: point),
+    );
+    if (created == null || !mounted) return;
+    final notifier = ref.read(suggestedPinsProvider(territoryId).notifier);
+    notifier.state = [...notifier.state, created];
+    if (context.mounted) {
+      showSuccessSnackBar(context, AppLocalizations.of(context)!.mapPlaceSuggested);
+    }
   }
 
   /// Navega para a rota de detalhe correspondente ao pin (deep-link).
@@ -517,6 +601,109 @@ class _MapLegend extends StatelessWidget {
                   ],
                 ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+
+bool hasTerritoryId(String? id) => id != null && id.isNotEmpty;
+
+/// Rótulo da categoria de lugar no idioma do app.
+String placeCategoryLabel(AppLocalizations l10n, String category) =>
+    switch (category) {
+      'comércio' => l10n.placeCategoryShop,
+      'serviço' => l10n.placeCategoryService,
+      'espaço natural' => l10n.placeCategoryNature,
+      'ponto de encontro' => l10n.placeCategoryMeeting,
+      _ => l10n.placeCategoryOther,
+    };
+
+/// Sugerir um lugar no ponto tocado: nome e categoria. Devolve o pin criado.
+class SuggestPlaceSheet extends ConsumerStatefulWidget {
+  const SuggestPlaceSheet({super.key, required this.territoryId, required this.point});
+
+  final String territoryId;
+  final LatLng point;
+
+  @override
+  ConsumerState<SuggestPlaceSheet> createState() => _SuggestPlaceSheetState();
+}
+
+class _SuggestPlaceSheetState extends ConsumerState<SuggestPlaceSheet> {
+  final _name = TextEditingController();
+  String _category = kPlaceCategories.first;
+  bool _sending = false;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    final l10n = AppLocalizations.of(context)!;
+    setState(() => _sending = true);
+    try {
+      final pin = await ref.read(mapRepositoryProvider).suggestPlace(
+            territoryId: widget.territoryId,
+            name: _name.text,
+            category: _category,
+            latitude: widget.point.latitude,
+            longitude: widget.point.longitude,
+          );
+      if (mounted) Navigator.of(context).pop(pin);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _sending = false);
+      showErrorSnackBar(context, e is ApiException ? e.userMessage : l10n.mapSuggestError);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: ListView(
+        shrinkWrap: true,
+        padding: const EdgeInsets.fromLTRB(
+            ArahSpace.page, ArahSpace.lg, ArahSpace.page, ArahSpace.xl),
+        children: [
+          Text(l10n.mapSuggestPlace, style: context.type.displaySm),
+          const SizedBox(height: ArahSpace.xs),
+          Text(l10n.mapSuggestHint, style: context.type.bodySm),
+          const SizedBox(height: ArahSpace.lg),
+          TextField(
+            controller: _name,
+            enabled: !_sending,
+            maxLength: 120,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(labelText: l10n.mapPlaceName, counterText: ''),
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: ArahSpace.md),
+          Wrap(
+            spacing: ArahSpace.sm,
+            runSpacing: ArahSpace.sm,
+            children: [
+              for (final category in kPlaceCategories)
+                ArahChip(
+                  label: placeCategoryLabel(l10n, category),
+                  active: _category == category,
+                  onTap: _sending ? null : () => setState(() => _category = category),
+                ),
+            ],
+          ),
+          const SizedBox(height: ArahSpace.lg),
+          ArahButton(
+            label: l10n.mapSendSuggestion,
+            symbol: 'place',
+            expand: true,
+            loading: _sending,
+            onPressed: _name.text.trim().isEmpty || _sending ? null : _send,
           ),
         ],
       ),

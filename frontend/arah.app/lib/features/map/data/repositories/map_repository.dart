@@ -35,4 +35,48 @@ class MapRepository {
         .map((e) => MapPin.fromJson(e as Map<String, dynamic>))
         .toList();
   }
+
+  /// POST map/entities?territoryId= — sugere um lugar. Entra como sugerido
+  /// (a curadoria valida) e devolve o pin para mostrar na hora.
+  Future<MapPin> suggestPlace({
+    required String territoryId,
+    required String name,
+    required String category,
+    required double latitude,
+    required double longitude,
+  }) async {
+    final response = await _client.post(
+      'map',
+      'entities',
+      queryParameters: {'territoryId': territoryId},
+      body: {
+        'name': name.trim(),
+        'category': category,
+        'latitude': latitude,
+        'longitude': longitude,
+      },
+    );
+    final data = response.data;
+    final json = data is Map<String, dynamic> ? data : const <String, dynamic>{};
+    return MapPin(
+      pinType: 'entity',
+      latitude: (json['latitude'] as num?)?.toDouble() ?? latitude,
+      longitude: (json['longitude'] as num?)?.toDouble() ?? longitude,
+      title: json['name']?.toString() ?? name.trim(),
+      entityId: json['id']?.toString(),
+      status: json['status']?.toString() ?? 'SUGGESTED',
+    );
+  }
+
+  /// POST map/entities/{id}/confirmations?territoryId= — "esse lugar existe".
+  Future<void> confirmPlace({
+    required String territoryId,
+    required String entityId,
+  }) async {
+    await _client.post(
+      'map',
+      'entities/${Uri.encodeComponent(entityId)}/confirmations',
+      queryParameters: {'territoryId': territoryId},
+    );
+  }
 }

@@ -50,3 +50,18 @@ final mapPinsProvider =
   }
   return repo.getPins(territoryId: territoryId);
 });
+
+/// Lugares sugeridos nesta sessão, por território: aparecem na hora, mesmo
+/// antes da lista de pins do servidor (que tem cache) trazer.
+final suggestedPinsProvider =
+    StateProvider.family<List<MapPin>, String>((ref, territoryId) => const []);
+
+/// Categorias de lugar (valor gravado, no mesmo padrão dos lugares já
+/// cadastrados: minúsculas em português).
+const kPlaceCategories = [
+  'comércio',
+  'serviço',
+  'espaço natural',
+  'ponto de encontro',
+  'outro',
+];

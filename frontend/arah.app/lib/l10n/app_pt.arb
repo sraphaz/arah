@@ -891,5 +891,21 @@
   "sendMessageTo": "Mandar mensagem para {name}",
   "@sendMessageTo": {"placeholders": {"name": {"type": "String"}}},
   "directDisabled": "Mensagens diretas estão desligadas neste território.",
-  "directOpenError": "Não foi possível abrir a conversa."
+  "directOpenError": "Não foi possível abrir a conversa.",
+  "mapSuggestPlace": "Sugerir lugar",
+  "mapPickHint": "Toque no mapa onde fica o lugar.",
+  "mapSuggestHint": "Moradores confirmam antes de virar lugar oficial do território.",
+  "mapPlaceName": "Nome do lugar",
+  "mapSendSuggestion": "Enviar sugestão",
+  "mapPlaceSuggested": "Sugestão enviada. Agora é com os moradores.",
+  "mapSuggestError": "Não foi possível enviar a sugestão.",
+  "mapConfirmPlace": "Confirmar que existe",
+  "mapPlaceConfirmed": "Obrigado por confirmar.",
+  "mapConfirmResidentsOnly": "Só moradores podem confirmar lugares.",
+  "mapConfirmError": "Não foi possível confirmar.",
+  "placeCategoryShop": "Comércio",
+  "placeCategoryService": "Serviço",
+  "placeCategoryNature": "Espaço natural",
+  "placeCategoryMeeting": "Ponto de encontro",
+  "placeCategoryOther": "Outro"
 }

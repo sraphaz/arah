@@ -9,6 +9,16 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Mapa colaborativo no app (2026-12-03)
+
+- Botão "Sugerir lugar" no mapa:
+  - entra em modo de escolha, com um aviso para tocar onde fica o lugar;
+  - abre uma folha com nome e categoria (comércio, serviço, espaço natural, ponto de encontro, outro);
+  - envia para `POST map/entities`.
+- O lugar sugerido aparece no mapa na hora, como sugerido, sem esperar a próxima carga dos pins.
+- Lugar sugerido ganha "Confirmar que existe" na folha do pin (`POST map/entities/{id}/confirmations`). Quem não é morador recebe a mensagem de que só moradores confirmam.
+- Testes: `test/features/map/presentation/suggest_place_test.dart`.
+
 ### Adicionado — Mensagens diretas (DM) (2026-12-03)
 
 - API:

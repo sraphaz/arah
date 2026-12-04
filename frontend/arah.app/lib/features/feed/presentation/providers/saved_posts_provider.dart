@@ -53,6 +53,10 @@ const savedPostsPrefsKey = 'arah_saved_posts';
 /// Chave dos salvos de um usuário: cada conta no aparelho tem a sua lista.
 String savedPostsKeyFor(String ownerId) => '$savedPostsPrefsKey.$ownerId';
 
+/// Marca que os salvos antigos (só do aparelho) já subiram para a conta.
+/// Depois disso, o servidor manda: o que sumiu dele foi tirado em outro aparelho.
+String savedPostsMigratedKeyFor(String ownerId) => '$savedPostsPrefsKey.migrated.$ownerId';
+
 final savedPostsRepositoryProvider = Provider<SavedPostsRepository>(
   (ref) => SavedPostsRepository(client: ref.watch(bffClientProvider)),
 );
@@ -102,21 +106,30 @@ class SavedPostsNotifier extends StateNotifier<List<SavedPost>> {
     try {
       final remote = await repo.list();
       final remoteIds = remote.map((p) => p.postId).toSet();
-      final onlyLocal = local
-          .where((p) => !remoteIds.contains(p.postId) && !_touched.containsKey(p.postId))
-          .toList();
-      final migrated = <SavedPost>[];
-      for (final post in onlyLocal) {
-        try {
-          await repo.save(post.postId);
-          migrated.add(post);
-        } catch (_) {
-          // Post que saiu do ar (404) fica de fora.
+      final kept = <SavedPost>[];
+      if (!await _isMigrated()) {
+        // Primeira sincronização da conta neste aparelho: o que só estava aqui sobe.
+        final onlyLocal = local
+            .where((p) => !remoteIds.contains(p.postId) && !_touched.containsKey(p.postId))
+            .toList();
+        var allUp = true;
+        for (final post in onlyLocal) {
+          try {
+            await repo.save(post.postId);
+            kept.add(post);
+          } on SavedPostUnavailableException {
+            // Saiu do ar: não há o que guardar.
+          } catch (_) {
+            // Falha passageira: fica no aparelho e tenta de novo na próxima carga.
+            kept.add(post);
+            allUp = false;
+          }
         }
+        if (allUp) await _setMigrated();
       }
       if (!mounted) return;
       final merged = <String, SavedPost>{
-        for (final p in [...remote, ...migrated]) p.postId: p,
+        for (final p in [...remote, ...kept]) p.postId: p,
       };
       _touched.forEach((id, post) {
         if (post == null) {
@@ -132,16 +145,37 @@ class SavedPostsNotifier extends StateNotifier<List<SavedPost>> {
     }
   }
 
+  Future<bool> _isMigrated() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getBool(savedPostsMigratedKeyFor(ownerId!)) ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> _setMigrated() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(savedPostsMigratedKeyFor(ownerId!), true);
+    } catch (_) {
+      // Sem armazenamento: tenta marcar de novo na próxima carga.
+    }
+  }
+
   bool isSaved(String postId) => state.any((p) => p.postId == postId);
 
-  /// Marca ou desmarca na hora; se o servidor recusar, volta como estava.
+  /// Contador por post: só a última marcação de um post pode desfazer a si mesma.
+  final Map<String, int> _ops = {};
+
+  /// Marca ou desmarca na hora; se o servidor recusar, desfaz só essa marcação
+  /// (as outras feitas no meio do caminho ficam como estão).
   Future<void> toggle(SavedPost post) async {
-    final before = state;
     final saving = !isSaved(post.postId);
+    final op = (_ops[post.postId] ?? 0) + 1;
+    _ops[post.postId] = op;
     if (_loading != null) _touched[post.postId] = saving ? post : null;
-    state = saving
-        ? [post, ...state]
-        : state.where((p) => p.postId != post.postId).toList();
+    _apply(post, saving: saving);
     if (!_hasOwner) return;
     await _writeLocal();
 
@@ -154,11 +188,18 @@ class SavedPostsNotifier extends StateNotifier<List<SavedPost>> {
         await repo.remove(post.postId);
       }
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || _ops[post.postId] != op) return;
       if (_loading != null) _touched[post.postId] = saving ? null : post;
-      state = before;
+      _apply(post, saving: !saving);
       await _writeLocal();
     }
+  }
+
+  void _apply(SavedPost post, {required bool saving}) {
+    final without = state.where((p) => p.postId != post.postId);
+    state = saving
+        ? ([post, ...without]..sort((a, b) => b.savedAt.compareTo(a.savedAt)))
+        : without.toList();
   }
 
   Future<List<SavedPost>> _readLocal() async {

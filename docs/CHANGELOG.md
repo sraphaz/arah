@@ -13,18 +13,24 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 - Os posts salvos pelo marcador do card ficam na conta e aparecem iguais em qualquer aparelho. Antes ficavam só no aparelho.
 - **API** (`api/v1/users/me/saved-posts`):
-  - `GET` lista os salvos, mais recentes primeiro, com título e autor. Posts apagados ou ocultos não aparecem.
+  - `GET` lista os salvos, mais recentes primeiro, com título e autor, e diz em `hasMore` se há próxima página.
+  - Vale a regra do feed: só entra e só aparece o post publicado que a pessoa pode ver. Isso deixa de fora post só para moradores de território onde ela não mora (ou deixou de morar) e post de autor que ela bloqueou. O que fica de fora não ocupa lugar na página.
+  - Guardar post que a pessoa não pode ver responde 404, como post inexistente.
   - `PUT {postId}` guarda sem duplicar; responde 404 se o post não existe.
   - `DELETE {postId}` tira dos salvos.
+- **Postgres**: guardar usa `INSERT … ON CONFLICT DO NOTHING` e tirar apaga direto. Assim, dois pedidos iguais ao mesmo tempo não dão erro.
 - **Banco**: tabela `saved_posts`, com chave `(UserId, PostId)`, índice por `(UserId, SavedAtUtc)` e FK para `users` em cascata. A migração `AddSavedPosts` foi gerada com `dotnet ef`.
 - **BFF**: `me/saved-posts` fica fora do cache.
 - **App**:
   - Salvos abre com a cópia local e depois acerta com o servidor;
-  - o que estava salvo só no aparelho sobe uma vez;
-  - marcar e desmarcar vai para o servidor e volta atrás se ele recusar.
+  - busca todas as páginas;
+  - o que estava salvo só no aparelho sobe uma vez por conta. Depois disso o servidor manda, e o que foi tirado em outro aparelho não volta;
+  - se a subida falhar sem rede, o post fica no aparelho e sobe na próxima vez;
+  - marcar e desmarcar vai para o servidor; se ele recusar, só aquela marcação é desfeita.
 - Testes:
   - HTTP: 401, guardar e listar com título e autor, guardar de novo sem duplicar, tirar e post inexistente (404);
-  - app: sincronização, volta atrás e carga cruzada com marcação (nada sobe duas vezes).
+  - serviço: post só para moradores, autor bloqueado, oculto que não ocupa a página e página enorme;
+  - app: sincronização, migração única, falha de rede na migração, volta atrás só da marcação que falhou e carga cruzada com marcação (nada sobe duas vezes).
 
 ### Segurança — Comprovante do pedido para morar fica privado (2026-12-04)
 

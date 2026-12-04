@@ -8,4 +8,5 @@ public sealed record SavedPostResponse(
     string? AuthorName,
     DateTime SavedAtUtc);
 
-public sealed record ListSavedPostsResponse(IReadOnlyList<SavedPostResponse> Items);
+/// <summary>Uma página de Salvos; <c>HasMore</c> é true quando há próxima página.</summary>
+public sealed record ListSavedPostsResponse(IReadOnlyList<SavedPostResponse> Items, bool HasMore);

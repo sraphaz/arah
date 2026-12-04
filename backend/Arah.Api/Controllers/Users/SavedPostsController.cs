@@ -23,7 +23,7 @@ public sealed class SavedPostsController : ControllerBase
         _currentUserAccessor = currentUserAccessor;
     }
 
-    /// <summary>Meus salvos, mais recentes primeiro (posts que saíram do ar não aparecem).</summary>
+    /// <summary>Meus salvos, mais recentes primeiro. Só o que eu posso ver no feed; <c>hasMore</c> diz se há próxima página.</summary>
     [HttpGet]
     [ProducesResponseType(typeof(ListSavedPostsResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -38,10 +38,12 @@ public sealed class SavedPostsController : ControllerBase
             return Unauthorized();
         }
 
-        var items = await _savedPostService.ListAsync(userContext.User.Id, pageNumber, pageSize, cancellationToken);
-        return Ok(new ListSavedPostsResponse(items
-            .Select(i => new SavedPostResponse(i.PostId, i.TerritoryId, i.Title, i.AuthorDisplayName, i.SavedAtUtc))
-            .ToList()));
+        var page = await _savedPostService.ListAsync(userContext.User.Id, pageNumber, pageSize, cancellationToken);
+        return Ok(new ListSavedPostsResponse(
+            page.Items
+                .Select(i => new SavedPostResponse(i.PostId, i.TerritoryId, i.Title, i.AuthorDisplayName, i.SavedAtUtc))
+                .ToList(),
+            page.HasMore));
     }
 
     /// <summary>Guarda o post (guardar de novo não duplica).</summary>

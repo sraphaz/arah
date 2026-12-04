@@ -11,24 +11,30 @@ public sealed class PostgresSavedPostRepository : ISavedPostRepository
 
     public PostgresSavedPostRepository(SharedDbContext dbContext) => _dbContext = dbContext;
 
+    /// <summary>
+    /// Guarda direto no banco, sem ler antes: dois PUT ao mesmo tempo não
+    /// colidem na chave (o segundo não faz nada).
+    /// </summary>
     public async Task AddAsync(SavedPost savedPost, CancellationToken cancellationToken)
     {
-        var exists = await _dbContext.SavedPosts
-            .AnyAsync(s => s.UserId == savedPost.UserId && s.PostId == savedPost.PostId, cancellationToken);
-        if (!exists)
-        {
-            _dbContext.SavedPosts.Add(savedPost.ToRecord());
-        }
+        await _dbContext.Database.ExecuteSqlInterpolatedAsync(
+            $"""
+            INSERT INTO saved_posts ("UserId", "PostId", "TerritoryId", "SavedAtUtc")
+            VALUES ({savedPost.UserId}, {savedPost.PostId}, {savedPost.TerritoryId}, {savedPost.SavedAtUtc})
+            ON CONFLICT ("UserId", "PostId") DO NOTHING
+            """,
+            cancellationToken);
     }
 
+    /// <summary>
+    /// Apaga direto no banco: tirar o que já não está lá (ou que outro DELETE
+    /// acabou de tirar) não é erro.
+    /// </summary>
     public async Task RemoveAsync(Guid userId, Guid postId, CancellationToken cancellationToken)
     {
-        var record = await _dbContext.SavedPosts
-            .FirstOrDefaultAsync(s => s.UserId == userId && s.PostId == postId, cancellationToken);
-        if (record is not null)
-        {
-            _dbContext.SavedPosts.Remove(record);
-        }
+        await _dbContext.SavedPosts
+            .Where(s => s.UserId == userId && s.PostId == postId)
+            .ExecuteDeleteAsync(cancellationToken);
     }
 
     public Task<bool> ExistsAsync(Guid userId, Guid postId, CancellationToken cancellationToken) =>

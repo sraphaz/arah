@@ -9,10 +9,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeSavedRepo implements SavedPostsRepository {
-  _FakeSavedRepo({List<SavedPost>? remote, this.fail = false}) : remote = [...?remote];
+  _FakeSavedRepo({List<SavedPost>? remote, this.fail = false, Set<String>? failIds, Set<String>? goneIds})
+      : remote = [...?remote],
+        failIds = {...?failIds},
+        goneIds = {...?goneIds};
 
   final List<SavedPost> remote;
   final bool fail;
+  final Set<String> failIds;
+  final Set<String> goneIds;
   final saved = <String>[];
   final removed = <String>[];
 
@@ -21,7 +26,9 @@ class _FakeSavedRepo implements SavedPostsRepository {
 
   @override
   Future<void> save(String postId) async {
-    if (fail) throw Exception('offline');
+    await Future<void>.delayed(Duration.zero);
+    if (goneIds.contains(postId)) throw const SavedPostUnavailableException();
+    if (fail || failIds.contains(postId)) throw Exception('offline');
     saved.add(postId);
   }
 
@@ -181,5 +188,58 @@ void main() {
 
     expect(repo.saved..sort(), ['local', 'novo']);
     expect(container.read(savedPostsProvider).map((p) => p.postId), ['novo', 'local']);
+  });
+
+  SavedPost sp(String id, int day) =>
+      SavedPost(postId: id, territoryId: 't1', title: id, savedAt: DateTime.utc(2026, 12, day));
+
+  test('depois da migração, o que sumiu do servidor não volta', () async {
+    SharedPreferences.setMockInitialValues({
+      savedPostsKeyFor('u1'):
+          '[{"postId":"tirado-em-outro","territoryId":"t1","title":"x","savedAt":"2026-12-01T10:00:00Z"}]',
+      savedPostsMigratedKeyFor('u1'): true,
+    });
+    final repo = _FakeSavedRepo(remote: [sp('remoto', 3)]);
+    final container = containerFor('u1', repo: repo);
+    addTearDown(container.dispose);
+
+    await container.read(savedPostsProvider.notifier).load();
+
+    expect(repo.saved, isEmpty);
+    expect(container.read(savedPostsProvider).map((p) => p.postId), ['remoto']);
+  });
+
+  test('migração que falha guarda no aparelho e tenta de novo; post fora do ar sai', () async {
+    SharedPreferences.setMockInitialValues({
+      savedPostsKeyFor('u1'): '[{"postId":"a","territoryId":"t1","title":"a","savedAt":"2026-12-02T10:00:00Z"},'
+          '{"postId":"fora","territoryId":"t1","title":"f","savedAt":"2026-12-01T10:00:00Z"}]',
+    });
+    final repo = _FakeSavedRepo(failIds: {'a'}, goneIds: {'fora'});
+    final container = containerFor('u1', repo: repo);
+    addTearDown(container.dispose);
+    final notifier = container.read(savedPostsProvider.notifier);
+    await notifier.load();
+
+    expect(container.read(savedPostsProvider).map((p) => p.postId), ['a']);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool(savedPostsMigratedKeyFor('u1')), isNull);
+
+    repo.failIds.clear();
+    await notifier.load();
+    expect(repo.saved, ['a']);
+    expect(prefs.getBool(savedPostsMigratedKeyFor('u1')), isTrue);
+  });
+
+  test('falha ao marcar um post não desfaz outro marcado no meio do caminho', () async {
+    final repo = _FakeSavedRepo(failIds: {'a'});
+    final container = containerFor('u1', repo: repo);
+    addTearDown(container.dispose);
+    final notifier = container.read(savedPostsProvider.notifier);
+    await notifier.load();
+
+    await Future.wait([notifier.toggle(sp('a', 1)), notifier.toggle(sp('b', 2))]);
+
+    expect(container.read(savedPostsProvider).map((p) => p.postId), ['b']);
+    expect(repo.saved, ['b']);
   });
 }

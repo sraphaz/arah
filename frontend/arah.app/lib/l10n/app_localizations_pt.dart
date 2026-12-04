@@ -2707,4 +2707,36 @@ class AppLocalizationsPt extends AppLocalizations {
   String metricsSales(String count, String amount) {
     return '${count} vendas · ${amount}';
   }
+
+  @override
+  String get inquiryAnswered => 'Respondida';
+
+  @override
+  String get inquiryReplyTitle => 'Responder pergunta';
+
+  @override
+  String get inquiryReplyHint => 'Sua resposta (quem perguntou vê no produto)';
+
+  @override
+  String get inquiryReplySend => 'Enviar resposta';
+
+  @override
+  String get inquiryReplyUpdate => 'Atualizar resposta';
+
+  @override
+  String get inquiryReplySent => 'Resposta enviada.';
+
+  @override
+  String get inquiryReplyError => 'Não foi possível enviar a resposta.';
+
+  @override
+  String get myQuestionsTitle => 'Suas perguntas';
+
+  @override
+  String storeReplied(String reply) {
+    return 'A loja respondeu: ${reply}';
+  }
+
+  @override
+  String get waitingStoreReply => 'Esperando a resposta da loja.';
 }

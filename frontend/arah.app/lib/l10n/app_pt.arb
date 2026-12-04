@@ -974,5 +974,16 @@
   "metricsEvents": "Eventos",
   "metricsMarket": "Mercado",
   "metricsSales": "{count} vendas · {amount}",
-  "@metricsSales": {"placeholders": {"count": {"type": "String"}, "amount": {"type": "String"}}}
+  "@metricsSales": {"placeholders": {"count": {"type": "String"}, "amount": {"type": "String"}}},
+  "inquiryAnswered": "Respondida",
+  "inquiryReplyTitle": "Responder pergunta",
+  "inquiryReplyHint": "Sua resposta (quem perguntou vê no produto)",
+  "inquiryReplySend": "Enviar resposta",
+  "inquiryReplyUpdate": "Atualizar resposta",
+  "inquiryReplySent": "Resposta enviada.",
+  "inquiryReplyError": "Não foi possível enviar a resposta.",
+  "myQuestionsTitle": "Suas perguntas",
+  "storeReplied": "A loja respondeu: {reply}",
+  "@storeReplied": {"placeholders": {"reply": {"type": "String"}}},
+  "waitingStoreReply": "Esperando a resposta da loja."
 }

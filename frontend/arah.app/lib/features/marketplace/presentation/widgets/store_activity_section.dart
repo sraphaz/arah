@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/design_system.dart';
+import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/app_providers.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../core/utils/relative_time.dart';
+import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../data/models/store_activity.dart';
 import '../../data/models/store_product.dart';
@@ -103,13 +105,30 @@ class StoreActivitySection extends ConsumerWidget {
                   children: [
                     for (final inquiry in list.take(limit)) ...[
                       ArahListItem(
-                        leading: const ArahIconTile(symbol: 'forum', tone: ArahTone.water),
+                        leading: ArahIconTile(
+                          symbol: inquiry.isAnswered ? 'check' : 'forum',
+                          tone: inquiry.isAnswered ? ArahTone.canopy : ArahTone.water,
+                        ),
                         title: titles[inquiry.listingId] ?? l10n.productDetailTitle,
                         subtitle: (inquiry.message ?? '').isEmpty
                             ? l10n.inquiryNoMessage
                             : inquiry.message,
-                        meta: relativeTimeLabel(context, inquiry.createdAt),
+                        meta: inquiry.isAnswered
+                            ? l10n.inquiryAnswered
+                            : relativeTimeLabel(context, inquiry.createdAt),
+                        unread: !inquiry.isAnswered,
                         tone: ArahCardTone.outline,
+                        trailing: const ArahChevron(),
+                        onTap: () => showModalBottomSheet<void>(
+                          context: context,
+                          isScrollControlled: true,
+                          useSafeArea: true,
+                          builder: (_) => ReplyInquirySheet(
+                            inquiry: inquiry,
+                            territoryId: territoryId,
+                            productTitle: titles[inquiry.listingId],
+                          ),
+                        ),
                       ),
                       const SizedBox(height: ArahSpace.sm),
                     ],
@@ -117,6 +136,99 @@ class StoreActivitySection extends ConsumerWidget {
                 ),
         ),
       ],
+    );
+  }
+}
+
+/// Responder (ou corrigir a resposta de) uma pergunta sobre um produto.
+class ReplyInquirySheet extends ConsumerStatefulWidget {
+  const ReplyInquirySheet({
+    super.key,
+    required this.inquiry,
+    required this.territoryId,
+    this.productTitle,
+  });
+
+  final ReceivedInquiry inquiry;
+  final String territoryId;
+  final String? productTitle;
+
+  @override
+  ConsumerState<ReplyInquirySheet> createState() => _ReplyInquirySheetState();
+}
+
+class _ReplyInquirySheetState extends ConsumerState<ReplyInquirySheet> {
+  late final TextEditingController _controller =
+      TextEditingController(text: widget.inquiry.replyMessage ?? '');
+  bool _sending = false;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    final l10n = AppLocalizations.of(context)!;
+    setState(() => _sending = true);
+    try {
+      await ref.read(storeActivityRepositoryProvider).reply(widget.inquiry.id, _controller.text);
+      ref.invalidate(receivedInquiriesProvider(widget.territoryId));
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      showSuccessSnackBar(context, l10n.inquiryReplySent);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _sending = false);
+      showErrorSnackBar(context, e is ApiException ? e.userMessage : l10n.inquiryReplyError);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final question = (widget.inquiry.message ?? '').isEmpty
+        ? l10n.inquiryNoMessage
+        : widget.inquiry.message!;
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: ListView(
+        shrinkWrap: true,
+        padding: const EdgeInsets.fromLTRB(
+            ArahSpace.page, ArahSpace.lg, ArahSpace.page, ArahSpace.xl),
+        children: [
+          Text(l10n.inquiryReplyTitle, style: context.type.cardTitle),
+          if (widget.productTitle != null) ...[
+            const SizedBox(height: ArahSpace.xs),
+            Text(widget.productTitle!, style: context.type.bodySm),
+          ],
+          const SizedBox(height: ArahSpace.md),
+          ArahCard(
+            tone: ArahCardTone.outline,
+            child: Text('“$question”', style: context.type.body),
+          ),
+          const SizedBox(height: ArahSpace.md),
+          TextField(
+            controller: _controller,
+            enabled: !_sending,
+            autofocus: true,
+            maxLines: 4,
+            minLines: 2,
+            maxLength: 1000,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(hintText: l10n.inquiryReplyHint),
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: ArahSpace.md),
+          ArahButton(
+            label: widget.inquiry.isAnswered ? l10n.inquiryReplyUpdate : l10n.inquiryReplySend,
+            symbol: 'send',
+            expand: true,
+            loading: _sending,
+            onPressed: _controller.text.trim().isEmpty || _sending ? null : _send,
+          ),
+        ],
+      ),
     );
   }
 }

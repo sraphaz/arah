@@ -45,10 +45,16 @@ class ReceivedInquiry {
     this.territoryId = '',
     this.message,
     required this.createdAt,
+    this.replyMessage,
   });
 
   final String id;
   final String listingId;
+
+  /// Minha resposta, quando já respondi.
+  final String? replyMessage;
+
+  bool get isAnswered => (replyMessage ?? '').trim().isNotEmpty;
 
   /// Território da loja que recebeu (a API junta todas as lojas do dono).
   final String territoryId;
@@ -66,6 +72,7 @@ class ReceivedInquiry {
       message: json['message']?.toString(),
       createdAt: DateTime.tryParse(json['createdAtUtc']?.toString() ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+      replyMessage: json['replyMessage']?.toString(),
     );
   }
 }

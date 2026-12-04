@@ -2699,4 +2699,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String metricsSales(String count, String amount) {
     return '${count} sales · ${amount}';
   }
+
+  @override
+  String get inquiryAnswered => 'Answered';
+
+  @override
+  String get inquiryReplyTitle => 'Reply to question';
+
+  @override
+  String get inquiryReplyHint => 'Your reply (the person sees it on the product)';
+
+  @override
+  String get inquiryReplySend => 'Send reply';
+
+  @override
+  String get inquiryReplyUpdate => 'Update reply';
+
+  @override
+  String get inquiryReplySent => 'Reply sent.';
+
+  @override
+  String get inquiryReplyError => 'Could not send the reply.';
+
+  @override
+  String get myQuestionsTitle => 'Your questions';
+
+  @override
+  String storeReplied(String reply) {
+    return 'The store replied: ${reply}';
+  }
+
+  @override
+  String get waitingStoreReply => 'Waiting for the store to reply.';
 }

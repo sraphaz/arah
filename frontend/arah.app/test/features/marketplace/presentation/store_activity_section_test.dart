@@ -11,6 +11,12 @@ class _FakeActivityRepository implements StoreActivityRepository {
   _FakeActivityRepository({this.empty = false});
 
   final bool empty;
+  final replies = <String>[];
+
+  @override
+  Future<void> reply(String inquiryId, String message) async {
+    replies.add('$inquiryId:$message');
+  }
 
   @override
   Future<List<SellerSale>> sales(String territoryId) async => empty
@@ -35,6 +41,13 @@ class _FakeActivityRepository implements StoreActivityRepository {
             listingId: 'i1',
             message: 'Entrega na Barra?',
             createdAt: DateTime.now().toUtc().subtract(const Duration(minutes: 10)),
+          ),
+          ReceivedInquiry(
+            id: 'q2',
+            listingId: 'i1',
+            message: 'Aceita Pix?',
+            createdAt: DateTime.now().toUtc().subtract(const Duration(hours: 3)),
+            replyMessage: 'Aceito sim.',
           ),
         ];
 
@@ -82,7 +95,7 @@ void main() {
 
     expect(find.textContaining('28,80'), findsOneWidget);
     expect(find.text('Pronta para repasse'), findsOneWidget);
-    expect(find.text('Peixe do dia'), findsOneWidget);
+    expect(find.text('Peixe do dia'), findsWidgets);
     expect(find.text('Entrega na Barra?'), findsOneWidget);
   });
 
@@ -92,5 +105,22 @@ void main() {
 
     expect(find.text('Nenhuma venda ainda. Quando alguém pagar, aparece aqui.'), findsOneWidget);
     expect(find.text('Nenhuma pergunta ainda.'), findsOneWidget);
+  });
+
+  testWidgets('responder uma pergunta recebida', (tester) async {
+    final repo = _FakeActivityRepository();
+    final product = StoreProduct.fromJson({'id': 'i1', 'storeId': 'st1', 'title': 'Peixe do dia', 'status': 'Active'});
+    await tester.pumpWidget(_app(repo, [product]));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Respondida'), findsOneWidget);
+    await tester.tap(find.text('Entrega na Barra?'));
+    await tester.pumpAndSettle();
+    expect(find.text('Responder pergunta'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'Entrego sim, às sextas.');
+    await tester.tap(find.text('Enviar resposta'));
+    await tester.pumpAndSettle();
+    expect(repo.replies, ['q1:Entrego sim, às sextas.']);
+    expect(find.text('Resposta enviada.'), findsOneWidget);
   });
 }

@@ -85,3 +85,44 @@ class StoreContact {
     return contact.isEmpty ? null : contact;
   }
 }
+
+/// Pergunta que eu fiz sobre um produto e a resposta da loja (InquiryResponse).
+class ItemQuestion {
+  const ItemQuestion({
+    required this.id,
+    required this.listingId,
+    this.message,
+    this.replyMessage,
+    this.repliedAt,
+    required this.createdAt,
+  });
+
+  final String id;
+  final String listingId;
+  final String? message;
+  final String? replyMessage;
+  final DateTime? repliedAt;
+  final DateTime createdAt;
+
+  bool get isAnswered => (replyMessage ?? '').trim().isNotEmpty;
+
+  static ItemQuestion? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final id = json['id']?.toString() ?? '';
+    if (id.isEmpty) return null;
+    String? text(Object? v) {
+      final s = v?.toString().trim();
+      return s == null || s.isEmpty ? null : s;
+    }
+
+    return ItemQuestion(
+      id: id,
+      listingId: json['listingId']?.toString() ?? '',
+      message: text(json['message']),
+      replyMessage: text(json['replyMessage']),
+      repliedAt: DateTime.tryParse(json['repliedAtUtc']?.toString() ?? ''),
+      createdAt: DateTime.tryParse(json['createdAtUtc']?.toString() ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+    );
+  }
+}

@@ -31,6 +31,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - **Aplicar** valida o cupom na API (`coupons/{code}`) e mostra o desconto, percentual ou em reais, e quanto a pessoa paga no plano escolhido.
 - Quando o cupom não existe, ou venceu ou esgotou, o erro aparece no próprio campo.
 - O código vai junto ao assinar (`couponCode` em `POST subscriptions`).
+- O gateway do Mercado Pago ainda não aplica desconto, então recusa a assinatura com cupom. Assim ninguém é cobrado pelo preço cheio depois de ver o desconto.
 - BFF: jornada `coupons` → `api/v1/coupons`, fora do cache.
 - App: `subscriptionsRepositoryProvider`, para os testes trocarem o repositório.
 - Testes: cálculo do desconto, cupom válido indo na assinatura e cupom inexistente.

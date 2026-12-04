@@ -305,10 +305,16 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
           loading: _busy,
           onPressed: planToBuy == null
               ? null
-              : () => _run(
-                  () => notifier.subscribeToPlan(planToBuy, couponCode: _coupon?.code),
-                  l10n.subscriptionActivated,
-                  l10n.errorSubscribe),
+              : () {
+                  // O botão desliga no próximo quadro; um toque antes disso
+                  // ainda passa por aqui e não pode assinar sem o cupom.
+                  if (_checkingCoupon || _busy) return;
+                  _run(
+                    () => notifier.subscribeToPlan(planToBuy, couponCode: _coupon?.code),
+                    l10n.subscriptionActivated,
+                    l10n.errorSubscribe,
+                  );
+                },
         ),
       ],
     ];

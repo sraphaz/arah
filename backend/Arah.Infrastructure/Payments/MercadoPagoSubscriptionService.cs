@@ -38,6 +38,14 @@ public sealed class MercadoPagoSubscriptionService : ISubscriptionGateway
         string? couponCode,
         CancellationToken cancellationToken)
     {
+        // O gateway ainda não aplica desconto (cobraria o preço cheio de um cupom aceito):
+        // recusa em vez de registrar uma assinatura que discorda do que o app mostrou.
+        if (!string.IsNullOrWhiteSpace(couponCode))
+        {
+            return OperationResult<SubscriptionGatewayResult>.Failure(
+                "Coupons are not supported with Mercado Pago yet.");
+        }
+
         // Buscar plano
         var plan = await _planRepository.GetByIdAsync(planId, cancellationToken);
         if (plan == null)

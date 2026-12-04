@@ -93,7 +93,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                       flags: InteractiveFlag.all,
                     ),
                     onTap: (_, point) => _picking
-                        ? _onPickedPoint(context, point, territoryId!)
+                        ? _onPickedPoint(context, point, territoryId)
                         : _handleMapTap(context, point, pins, territoryId),
                   ),
                   children: [

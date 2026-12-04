@@ -103,9 +103,10 @@ class StayBanner extends StatelessWidget {
             Positioned(
               top: ArahSpace.sm,
               left: ArahSpace.sm,
-              child: _Pill(child: Text(label, style: context.type.caption.copyWith(color: colors.onSurface))),
+              child: _Pill(onPhoto: true, child: Text(label, style: context.type.caption.copyWith(color: colors.onSurface))),
             ),
-            if (trailing != null) Positioned(top: ArahSpace.sm, right: ArahSpace.sm, child: _Pill(child: trailing!)),
+            if (trailing != null)
+              Positioned(top: ArahSpace.sm, right: ArahSpace.sm, child: _Pill(onPhoto: true, child: trailing!)),
           ],
         ),
       );
@@ -135,15 +136,18 @@ class StayBanner extends StatelessWidget {
 }
 
 class _Pill extends StatelessWidget {
-  const _Pill({required this.child});
+  const _Pill({required this.child, this.onPhoto = false});
 
   final Widget child;
+
+  /// Sobre foto clara o fundo fica mais opaco, para o texto não sumir.
+  final bool onPhoto;
 
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: context.appColors.surface.withValues(alpha: 0.62),
+        color: context.appColors.surface.withValues(alpha: onPhoto ? 0.88 : 0.62),
         borderRadius: BorderRadius.circular(ArahRadius.pill),
       ),
       child: Padding(

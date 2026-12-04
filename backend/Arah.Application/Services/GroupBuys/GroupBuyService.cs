@@ -1,6 +1,7 @@
-using System.Globalization;
+﻿using System.Globalization;
 using Arah.Application.Events;
 using Arah.Application.Interfaces;
+using Arah.Application.Models;
 using Arah.Domain.GroupBuys;
 using Arah.Modules.Moderation.Application.Interfaces;
 
@@ -59,6 +60,7 @@ public sealed class GroupBuyService
     private readonly IUserBlockRepository _blocks;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IEventBus _eventBus;
+    private readonly IOutbox _outbox;
 
     public GroupBuyService(
         IGroupBuyRepository groupBuys,
@@ -67,7 +69,8 @@ public sealed class GroupBuyService
         IUserRepository users,
         IUserBlockRepository blocks,
         IUnitOfWork unitOfWork,
-        IEventBus eventBus)
+        IEventBus eventBus,
+        IOutbox outbox)
     {
         _groupBuys = groupBuys;
         _memberships = memberships;
@@ -76,6 +79,7 @@ public sealed class GroupBuyService
         _blocks = blocks;
         _unitOfWork = unitOfWork;
         _eventBus = eventBus;
+        _outbox = outbox;
     }
 
     /// <summary>Abre uma compra coletiva. Só morador verificado organiza; o prazo fica entre 1 hora e 180 dias.</summary>
@@ -137,10 +141,9 @@ public sealed class GroupBuyService
                 return new GroupBuyPage(Array.Empty<GroupBuySummary>(), false);
             }
 
-            rows = await _groupBuys.ListOpenByTerritoryAsync(territoryId, (int)skip, size + 1, cancellationToken);
-            // Quem a pessoa bloqueou não aparece como organizador para ela.
+            // Quem a pessoa bloqueou não aparece como organizador para ela (filtrado antes de paginar).
             var blocked = await _blocks.GetBlockedUserIdsAsync(userId, cancellationToken);
-            rows = rows.Where(g => !blocked.Contains(g.OrganizerUserId)).ToList();
+            rows = await _groupBuys.ListOpenByTerritoryAsync(territoryId, blocked.ToList(), (int)skip, size + 1, cancellationToken);
         }
 
         var page = rows.Take(size).ToList();
@@ -239,28 +242,19 @@ public sealed class GroupBuyService
             return CommunityResult<GroupBuyDetail>.Fail(error.Value.Error, error.Value.Message);
         }
 
-        var participants = await _groupBuys.ListParticipantsAsync(groupBuyId, cancellationToken);
-        if (participants.Count == 0)
-        {
-            return CommunityResult<GroupBuyDetail>.Fail(CommunityError.Conflict, "Nobody has joined yet.");
-        }
-
-        if (!await _groupBuys.TryChangeStatusAsync(groupBuyId, GroupBuyStatus.Open, GroupBuyStatus.Confirmed, DateTime.UtcNow, cancellationToken))
-        {
-            return CommunityResult<GroupBuyDetail>.Fail(CommunityError.Conflict, "Only an open group buy can be confirmed.");
-        }
-
-        // Relê depois da troca: adesões que chegaram até o fechamento contam no preço.
-        participants = await _groupBuys.ListParticipantsAsync(groupBuyId, cancellationToken);
-        var tier = groupBuy!.ReachedTier(participants.Sum(p => p.Quantity));
-        await NotifyAsync(
-            participants.Select(p => p.UserId).Where(id => id != userId).ToList(),
-            GroupBuyNotificationKind.Confirmed,
-            groupBuy,
-            tier is null ? null : PriceLabel(tier.PriceCents),
+        // Trava a compra, lê quem entrou, fecha e grava o aviso com o preço de uma vez só.
+        var closing = await _groupBuys.TryCloseAsync(
+            groupBuyId,
+            GroupBuyStatus.Confirmed,
+            requireParticipants: true,
+            DateTime.UtcNow,
+            participants =>
+            {
+                var tier = groupBuy!.ReachedTier(participants.Sum(p => p.Quantity));
+                return Notification(participants, userId, GroupBuyNotificationKind.Confirmed, groupBuy, tier is null ? null : PriceLabel(tier.PriceCents));
+            },
             cancellationToken);
-        await _unitOfWork.CommitAsync(cancellationToken);
-        return await FreshDetailAsync(userId, groupBuyId, cancellationToken);
+        return await FinishCloseAsync(userId, groupBuyId, closing, "Only an open group buy can be confirmed.", cancellationToken);
     }
 
     /// <summary>Quem organizou cancela a compra aberta; todos que entraram são avisados.</summary>
@@ -272,21 +266,55 @@ public sealed class GroupBuyService
             return CommunityResult<GroupBuyDetail>.Fail(error.Value.Error, error.Value.Message);
         }
 
-        if (!await _groupBuys.TryChangeStatusAsync(groupBuyId, GroupBuyStatus.Open, GroupBuyStatus.Cancelled, DateTime.UtcNow, cancellationToken))
+        var closing = await _groupBuys.TryCloseAsync(
+            groupBuyId,
+            GroupBuyStatus.Cancelled,
+            requireParticipants: false,
+            DateTime.UtcNow,
+            participants => Notification(participants, userId, GroupBuyNotificationKind.Cancelled, groupBuy!, null),
+            cancellationToken);
+        return await FinishCloseAsync(userId, groupBuyId, closing, "Only an open group buy can be cancelled.", cancellationToken);
+    }
+
+    private async Task<CommunityResult<GroupBuyDetail>> FinishCloseAsync(
+        Guid userId,
+        Guid groupBuyId,
+        GroupBuyClosing closing,
+        string notOpenMessage,
+        CancellationToken cancellationToken)
+    {
+        switch (closing.Outcome)
         {
-            return CommunityResult<GroupBuyDetail>.Fail(CommunityError.Conflict, "Only an open group buy can be cancelled.");
+            case GroupBuyCloseOutcome.NoParticipants:
+                return CommunityResult<GroupBuyDetail>.Fail(CommunityError.Conflict, "Nobody has joined yet.");
+            case GroupBuyCloseOutcome.NotOpen:
+                return CommunityResult<GroupBuyDetail>.Fail(CommunityError.Conflict, notOpenMessage);
         }
 
-        var participants = await _groupBuys.ListParticipantsAsync(groupBuyId, cancellationToken);
-        await NotifyAsync(
-            participants.Select(p => p.UserId).Where(id => id != userId).ToList(),
-            GroupBuyNotificationKind.Cancelled,
-            groupBuy!,
-            null,
-            cancellationToken);
-        await _unitOfWork.CommitAsync(cancellationToken);
+        // Só quando o repositório não grava o aviso junto com o status (InMemory).
+        if (closing.MessageToEnqueue is not null)
+        {
+            await _outbox.EnqueueAsync(closing.MessageToEnqueue, cancellationToken);
+            await _unitOfWork.CommitAsync(cancellationToken);
+        }
+
         return await FreshDetailAsync(userId, groupBuyId, cancellationToken);
     }
+
+    private static OutboxMessage? Notification(
+        IReadOnlyList<GroupBuyParticipant> participants,
+        Guid organizerId,
+        GroupBuyNotificationKind kind,
+        GroupBuy groupBuy,
+        string? priceLabel) =>
+        GroupBuyNotificationHandler.BuildMessage(new GroupBuyNotificationEvent(
+            participants.Select(p => p.UserId).Where(id => id != organizerId).ToList(),
+            kind,
+            groupBuy.Id,
+            groupBuy.TerritoryId,
+            groupBuy.Title,
+            priceLabel,
+            DateTime.UtcNow));
 
     private async Task<(GroupBuy? GroupBuy, (CommunityError Error, string Message)? Error)> LoadOwnAsync(
         Guid userId,

@@ -1,4 +1,5 @@
-using Arah.Application.Interfaces;
+﻿using Arah.Application.Interfaces;
+using Arah.Application.Models;
 using Arah.Domain.GroupBuys;
 
 namespace Arah.Infrastructure.Shared.InMemory;
@@ -30,12 +31,18 @@ public sealed class InMemoryGroupBuyRepository : IGroupBuyRepository
         }
     }
 
-    public Task<IReadOnlyList<GroupBuy>> ListOpenByTerritoryAsync(Guid territoryId, int skip, int take, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<GroupBuy>> ListOpenByTerritoryAsync(
+        Guid territoryId,
+        IReadOnlyCollection<Guid> excludedOrganizerIds,
+        int skip,
+        int take,
+        CancellationToken cancellationToken)
     {
         lock (Gate)
         {
             IReadOnlyList<GroupBuy> list = _store.GroupBuys
-                .Where(g => g.TerritoryId == territoryId && g.Status == GroupBuyStatus.Open)
+                .Where(g => g.TerritoryId == territoryId && g.Status == GroupBuyStatus.Open &&
+                            !excludedOrganizerIds.Contains(g.OrganizerUserId))
                 .OrderBy(g => g.DeadlineUtc)
                 .ThenBy(g => g.Id)
                 .Skip(skip)
@@ -61,12 +68,34 @@ public sealed class InMemoryGroupBuyRepository : IGroupBuyRepository
         }
     }
 
-    public Task<bool> TryChangeStatusAsync(Guid groupBuyId, GroupBuyStatus from, GroupBuyStatus to, DateTime nowUtc, CancellationToken cancellationToken)
+    public Task<GroupBuyClosing> TryCloseAsync(
+        Guid groupBuyId,
+        GroupBuyStatus to,
+        bool requireParticipants,
+        DateTime nowUtc,
+        Func<IReadOnlyList<GroupBuyParticipant>, OutboxMessage?> buildNotification,
+        CancellationToken cancellationToken)
     {
         lock (Gate)
         {
             var groupBuy = _store.GroupBuys.FirstOrDefault(g => g.Id == groupBuyId);
-            return Task.FromResult(groupBuy is not null && groupBuy.TryMove(from, to, nowUtc));
+            if (groupBuy is null || groupBuy.Status != GroupBuyStatus.Open)
+            {
+                return Task.FromResult(new GroupBuyClosing(GroupBuyCloseOutcome.NotOpen, Array.Empty<GroupBuyParticipant>(), null));
+            }
+
+            IReadOnlyList<GroupBuyParticipant> participants = _store.GroupBuyParticipants
+                .Where(p => p.GroupBuyId == groupBuyId)
+                .OrderBy(p => p.JoinedAtUtc)
+                .ToList();
+            if (requireParticipants && participants.Count == 0)
+            {
+                return Task.FromResult(new GroupBuyClosing(GroupBuyCloseOutcome.NoParticipants, participants, null));
+            }
+
+            groupBuy.TryMove(GroupBuyStatus.Open, to, nowUtc);
+            // Sem outbox neste repositório: o serviço enfileira o aviso.
+            return Task.FromResult(new GroupBuyClosing(GroupBuyCloseOutcome.Closed, participants, buildNotification(participants)));
         }
     }
 

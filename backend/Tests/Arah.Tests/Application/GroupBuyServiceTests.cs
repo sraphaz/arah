@@ -1,4 +1,6 @@
+﻿using System.Text.Json;
 using Arah.Application.Events;
+using Arah.Application.Models;
 using Arah.Application.Services;
 using Arah.Domain.GroupBuys;
 using Arah.Domain.Membership;
@@ -34,7 +36,16 @@ public sealed class GroupBuyServiceTests
         InMemoryTerritoryMembershipRepository Memberships,
         InMemoryUserBlockRepository Blocks,
         CapturingEventBus Bus,
-        Guid TerritoryId);
+        InMemoryDataStore Data,
+        Guid TerritoryId)
+    {
+        /// <summary>Avisos de fechar/cancelar gravados no outbox junto com a troca de status.</summary>
+        public IReadOnlyList<NotificationDispatchPayload> Dispatched =>
+            Data.OutboxMessages
+                .Where(m => m.Type == "notification.dispatch")
+                .Select(m => JsonSerializer.Deserialize<NotificationDispatchPayload>(m.PayloadJson, new JsonSerializerOptions(JsonSerializerDefaults.Web))!)
+                .ToList();
+    }
 
     private static readonly GroupBuyTier[] Tiers =
     {
@@ -58,8 +69,8 @@ public sealed class GroupBuyServiceTests
         var repo = new InMemoryGroupBuyRepository(shared);
         var blocks = new InMemoryUserBlockRepository(data);
         var bus = new CapturingEventBus();
-        var service = new GroupBuyService(repo, memberships, access, users, blocks, new InMemoryUnitOfWork(), bus);
-        return new Fixture(service, repo, memberships, blocks, bus, Guid.NewGuid());
+        var service = new GroupBuyService(repo, memberships, access, users, blocks, new InMemoryUnitOfWork(), bus, new InMemoryOutbox(data));
+        return new Fixture(service, repo, memberships, blocks, bus, data, Guid.NewGuid());
     }
 
     private static async Task<Guid> MemberAsync(Fixture f, MembershipRole role)
@@ -141,7 +152,7 @@ public sealed class GroupBuyServiceTests
         Assert.Null(goal.Value.Summary.NextTier);
         var notice = Assert.Single(f.Bus.Events);
         Assert.Equal(GroupBuyNotificationKind.GoalReached, notice.Kind);
-        Assert.Equal(new[] { organizer }, notice.RecipientUserIds);
+        Assert.Equal(new[] { organizer }, notice.Recipients);
 
         Assert.Equal(CommunityError.Invalid, (await f.Service.JoinAsync(ana, groupBuy.Id, 0, CancellationToken.None)).Error);
     }
@@ -176,9 +187,10 @@ public sealed class GroupBuyServiceTests
 
         Assert.Equal(GroupBuyStatus.Confirmed, confirmed.Value!.Summary.GroupBuy.Status);
         Assert.False(confirmed.Value.Summary.IsJoinable);
-        var notice = f.Bus.Events.Single(e => e.Kind == GroupBuyNotificationKind.Confirmed);
-        Assert.Equal(new[] { ana }, notice.RecipientUserIds);
-        Assert.Contains("2.400,00", notice.PriceLabel);
+        var notice = f.Dispatched.Single(d => d.Kind == "groupbuy.confirmed");
+        Assert.Equal(new[] { ana }, notice.Recipients);
+        Assert.Contains("2.400,00", notice.Body);
+        Assert.Equal(groupBuy.Id.ToString(), notice.Data!["groupBuyId"]);
         Assert.Equal(CommunityError.Conflict, (await f.Service.JoinAsync(bia, groupBuy.Id, 1, CancellationToken.None)).Error);
         Assert.Equal(CommunityError.Conflict, (await f.Service.LeaveAsync(ana, groupBuy.Id, CancellationToken.None)).Error);
     }
@@ -201,10 +213,10 @@ public sealed class GroupBuyServiceTests
         Assert.Equal(CommunityError.Forbidden, (await f.Service.JoinAsync(blocked, groupBuy.Id, 1, CancellationToken.None)).Error);
 
         await f.Service.JoinAsync(ana, groupBuy.Id, 1, CancellationToken.None);
-        f.Bus.Events.Clear();
         var cancelled = await f.Service.CancelAsync(organizer, groupBuy.Id, CancellationToken.None);
         Assert.Equal(GroupBuyStatus.Cancelled, cancelled.Value!.Summary.GroupBuy.Status);
-        Assert.Equal(new[] { ana }, Assert.Single(f.Bus.Events).RecipientUserIds);
+        Assert.Equal(new[] { ana }, Assert.Single(f.Dispatched, d => d.Kind == "groupbuy.cancelled").Recipients);
+        Assert.Equal(CommunityError.Conflict, (await f.Service.CancelAsync(organizer, groupBuy.Id, CancellationToken.None)).Error);
         Assert.Empty((await f.Service.ListAsync(ana, f.TerritoryId, false, 1, 20, CancellationToken.None)).Items);
         Assert.Single((await f.Service.ListAsync(ana, f.TerritoryId, true, 1, 20, CancellationToken.None)).Items);
 
@@ -214,5 +226,35 @@ public sealed class GroupBuyServiceTests
             now.AddMinutes(-1), GroupBuyStatus.Open, now.AddDays(-2), now.AddDays(-2));
         await f.Repo.AddAsync(late, CancellationToken.None);
         Assert.Equal(CommunityError.Conflict, (await f.Service.JoinAsync(ana, late.Id, 1, CancellationToken.None)).Error);
+    }
+
+    [Fact]
+    public async Task List_HidesBlockedOrganizers_BeforePaging()
+    {
+        var f = Create();
+        var viewer = await MemberAsync(f, MembershipRole.Resident);
+        var blocked = await MemberAsync(f, MembershipRole.Resident);
+        var other = await MemberAsync(f, MembershipRole.Resident);
+        await f.Blocks.AddAsync(new UserBlock(viewer, blocked, DateTime.UtcNow), CancellationToken.None);
+
+        // As do bloqueado fecham antes e viriam primeiro na ordem.
+        for (var i = 0; i < 2; i++)
+        {
+            await f.Service.CreateAsync(blocked, Input(f, deadline: DateTime.UtcNow.AddDays(2 + i)), CancellationToken.None);
+        }
+
+        for (var i = 0; i < 3; i++)
+        {
+            await f.Service.CreateAsync(other, Input(f, deadline: DateTime.UtcNow.AddDays(10 + i)), CancellationToken.None);
+        }
+
+        var first = await f.Service.ListAsync(viewer, f.TerritoryId, false, 1, 2, CancellationToken.None);
+        Assert.Equal(2, first.Items.Count);
+        Assert.True(first.HasMore);
+        Assert.All(first.Items, i => Assert.Equal(other, i.GroupBuy.OrganizerUserId));
+
+        var second = await f.Service.ListAsync(viewer, f.TerritoryId, false, 2, 2, CancellationToken.None);
+        Assert.Equal(other, Assert.Single(second.Items).GroupBuy.OrganizerUserId);
+        Assert.False(second.HasMore);
     }
 }

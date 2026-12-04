@@ -1,9 +1,33 @@
+﻿using Arah.Application.Models;
 using Arah.Domain.GroupBuys;
 
 namespace Arah.Application.Interfaces;
 
 /// <summary>Totais de uma compra coletiva: soma das quantidades e quantas pessoas entraram.</summary>
 public sealed record GroupBuyTotals(int TotalQuantity, int ParticipantCount);
+
+/// <summary>Resultado de fechar ou cancelar uma compra.</summary>
+public enum GroupBuyCloseOutcome
+{
+    /// <summary>Mudou o status (e gravou o aviso, quando havia).</summary>
+    Closed,
+
+    /// <summary>A compra não estava mais aberta.</summary>
+    NotOpen,
+
+    /// <summary>Pediu ao menos uma adesão e ninguém tinha entrado.</summary>
+    NoParticipants
+}
+
+/// <summary>
+/// Fechamento de uma compra: o resultado, quem tinha entrado no instante do fechamento e o aviso
+/// que o repositório não conseguiu gravar junto (o chamador enfileira; null quando já foi gravado
+/// na mesma transação ou quando não há aviso).
+/// </summary>
+public sealed record GroupBuyClosing(
+    GroupBuyCloseOutcome Outcome,
+    IReadOnlyList<GroupBuyParticipant> Participants,
+    OutboxMessage? MessageToEnqueue);
 
 /// <summary>
 /// Compras coletivas do território e as adesões. Entrar, sair e mudar o status são
@@ -15,14 +39,32 @@ public interface IGroupBuyRepository
     Task AddAsync(GroupBuy groupBuy, CancellationToken cancellationToken);
     Task<GroupBuy?> GetByIdAsync(Guid groupBuyId, CancellationToken cancellationToken);
 
-    /// <summary>Compras abertas do território, as que fecham antes primeiro.</summary>
-    Task<IReadOnlyList<GroupBuy>> ListOpenByTerritoryAsync(Guid territoryId, int skip, int take, CancellationToken cancellationToken);
+    /// <summary>
+    /// Compras abertas do território, as que fecham antes primeiro, sem as organizadas por
+    /// <paramref name="excludedOrganizerIds"/> (filtradas antes de paginar).
+    /// </summary>
+    Task<IReadOnlyList<GroupBuy>> ListOpenByTerritoryAsync(
+        Guid territoryId,
+        IReadOnlyCollection<Guid> excludedOrganizerIds,
+        int skip,
+        int take,
+        CancellationToken cancellationToken);
 
     /// <summary>Compras que a pessoa organizou ou em que entrou (qualquer status), mais recentes primeiro.</summary>
     Task<IReadOnlyList<GroupBuy>> ListMineAsync(Guid territoryId, Guid userId, int skip, int take, CancellationToken cancellationToken);
 
-    /// <summary>Muda o status só se ele ainda for <paramref name="from"/>. Devolve se mudou.</summary>
-    Task<bool> TryChangeStatusAsync(Guid groupBuyId, GroupBuyStatus from, GroupBuyStatus to, DateTime nowUtc, CancellationToken cancellationToken);
+    /// <summary>
+    /// Fecha (<see cref="GroupBuyStatus.Confirmed"/>) ou cancela a compra aberta. Trava a compra, lê
+    /// quem entrou, muda o status e grava o aviso montado por <paramref name="buildNotification"/>
+    /// tudo de uma vez: ninguém entra nem sai no meio, e o aviso não se perde se o pedido cair depois.
+    /// </summary>
+    Task<GroupBuyClosing> TryCloseAsync(
+        Guid groupBuyId,
+        GroupBuyStatus to,
+        bool requireParticipants,
+        DateTime nowUtc,
+        Func<IReadOnlyList<GroupBuyParticipant>, OutboxMessage?> buildNotification,
+        CancellationToken cancellationToken);
 
     /// <summary>Entra ou muda a quantidade, só se a compra estiver aberta e no prazo. Devolve se gravou.</summary>
     Task<bool> TryUpsertParticipantAsync(GroupBuyParticipant participant, DateTime nowUtc, CancellationToken cancellationToken);

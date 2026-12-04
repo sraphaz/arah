@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using System.Text.Json.Serialization;
 using Arah.Application.Interfaces;
 using Arah.Application.Models;
@@ -21,9 +21,19 @@ public sealed class GroupBuyNotificationHandler : IEventHandler<GroupBuyNotifica
 
     public async Task HandleAsync(GroupBuyNotificationEvent appEvent, CancellationToken cancellationToken)
     {
+        var message = BuildMessage(appEvent);
+        if (message is not null)
+        {
+            await _outbox.EnqueueAsync(message, cancellationToken);
+        }
+    }
+
+    /// <summary>Monta a mensagem do outbox do aviso (null quando não há para quem avisar).</summary>
+    public static OutboxMessage? BuildMessage(GroupBuyNotificationEvent appEvent)
+    {
         if (appEvent.RecipientUserIds.Count == 0)
         {
-            return;
+            return null;
         }
 
         var (kind, title, body) = appEvent.Kind switch
@@ -50,8 +60,6 @@ public sealed class GroupBuyNotificationHandler : IEventHandler<GroupBuyNotifica
                 ["territoryId"] = appEvent.TerritoryId.ToString()
             });
 
-        await _outbox.EnqueueAsync(
-            new OutboxMessage(Guid.NewGuid(), "notification.dispatch", JsonSerializer.Serialize(payload, JsonOptions), appEvent.OccurredAtUtc),
-            cancellationToken);
+        return new OutboxMessage(Guid.NewGuid(), "notification.dispatch", JsonSerializer.Serialize(payload, JsonOptions), appEvent.OccurredAtUtc);
     }
 }

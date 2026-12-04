@@ -1,4 +1,5 @@
-using Arah.Application.Interfaces;
+﻿using Arah.Application.Interfaces;
+using Arah.Application.Models;
 using Arah.Domain.GroupBuys;
 using Microsoft.EntityFrameworkCore;
 
@@ -27,11 +28,17 @@ public sealed class PostgresGroupBuyRepository : IGroupBuyRepository
         return record?.ToDomain();
     }
 
-    public async Task<IReadOnlyList<GroupBuy>> ListOpenByTerritoryAsync(Guid territoryId, int skip, int take, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<GroupBuy>> ListOpenByTerritoryAsync(
+        Guid territoryId,
+        IReadOnlyCollection<Guid> excludedOrganizerIds,
+        int skip,
+        int take,
+        CancellationToken cancellationToken)
     {
+        var excluded = excludedOrganizerIds.ToList();
         var records = await _dbContext.GroupBuys
             .AsNoTracking()
-            .Where(g => g.TerritoryId == territoryId && g.Status == GroupBuyStatus.Open)
+            .Where(g => g.TerritoryId == territoryId && g.Status == GroupBuyStatus.Open && !excluded.Contains(g.OrganizerUserId))
             .OrderBy(g => g.DeadlineUtc)
             .ThenBy(g => g.Id)
             .Skip(skip)
@@ -55,26 +62,95 @@ public sealed class PostgresGroupBuyRepository : IGroupBuyRepository
         return records.Select(r => r.ToDomain()).ToList();
     }
 
-    public async Task<bool> TryChangeStatusAsync(Guid groupBuyId, GroupBuyStatus from, GroupBuyStatus to, DateTime nowUtc, CancellationToken cancellationToken)
+    public async Task<GroupBuyClosing> TryCloseAsync(
+        Guid groupBuyId,
+        GroupBuyStatus to,
+        bool requireParticipants,
+        DateTime nowUtc,
+        Func<IReadOnlyList<GroupBuyParticipant>, OutboxMessage?> buildNotification,
+        CancellationToken cancellationToken)
     {
-        var changed = await _dbContext.GroupBuys
-            .Where(g => g.Id == groupBuyId && g.Status == from)
+        if (_dbContext.Database.CurrentTransaction is not null)
+        {
+            return await CloseInTransactionAsync(groupBuyId, to, requireParticipants, nowUtc, buildNotification, cancellationToken);
+        }
+
+        // Transação própria (com a estratégia de nova tentativa do Npgsql): trava a linha da compra,
+        // lê quem entrou, muda o status e grava o aviso no outbox; tudo ou nada.
+        var strategy = _dbContext.Database.CreateExecutionStrategy();
+        return await strategy.ExecuteAsync(async () =>
+        {
+            await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
+            var closing = await CloseInTransactionAsync(groupBuyId, to, requireParticipants, nowUtc, buildNotification, cancellationToken);
+            if (closing.Outcome == GroupBuyCloseOutcome.Closed)
+            {
+                await transaction.CommitAsync(cancellationToken);
+            }
+            else
+            {
+                await transaction.RollbackAsync(cancellationToken);
+            }
+
+            return closing;
+        });
+    }
+
+    private async Task<GroupBuyClosing> CloseInTransactionAsync(
+        Guid groupBuyId,
+        GroupBuyStatus to,
+        bool requireParticipants,
+        DateTime nowUtc,
+        Func<IReadOnlyList<GroupBuyParticipant>, OutboxMessage?> buildNotification,
+        CancellationToken cancellationToken)
+    {
+        // FOR UPDATE: quem entra ou sai espera o fechamento terminar e então vê a compra fechada.
+        var locked = await _dbContext.Database
+            .SqlQuery<int>($"""SELECT g."Status" AS "Value" FROM group_buys g WHERE g."Id" = {groupBuyId} FOR UPDATE""")
+            .ToListAsync(cancellationToken);
+        if (locked.Count == 0 || locked[0] != (int)GroupBuyStatus.Open)
+        {
+            return new GroupBuyClosing(GroupBuyCloseOutcome.NotOpen, Array.Empty<GroupBuyParticipant>(), null);
+        }
+
+        var participants = await ListParticipantsAsync(groupBuyId, cancellationToken);
+        if (requireParticipants && participants.Count == 0)
+        {
+            return new GroupBuyClosing(GroupBuyCloseOutcome.NoParticipants, participants, null);
+        }
+
+        await _dbContext.GroupBuys
+            .Where(g => g.Id == groupBuyId)
             .ExecuteUpdateAsync(
                 set => set.SetProperty(g => g.Status, to).SetProperty(g => g.UpdatedAtUtc, nowUtc),
                 cancellationToken);
-        return changed == 1;
+
+        var message = buildNotification(participants);
+        if (message is not null)
+        {
+            await _dbContext.Database.ExecuteSqlInterpolatedAsync(
+                $"""
+                INSERT INTO outbox_messages ("Id", "Type", "PayloadJson", "OccurredAtUtc", "Attempts")
+                VALUES ({message.Id}, {message.Type}, CAST({message.PayloadJson} AS jsonb), {message.OccurredAtUtc}, 0)
+                """,
+                cancellationToken);
+        }
+
+        return new GroupBuyClosing(GroupBuyCloseOutcome.Closed, participants, null);
     }
 
     public async Task<bool> TryUpsertParticipantAsync(GroupBuyParticipant participant, DateTime nowUtc, CancellationToken cancellationToken)
     {
-        // Só grava se a compra estiver aberta e no prazo, no mesmo comando.
+        // Só grava se a compra estiver aberta e no prazo, no mesmo comando. A linha da compra fica
+        // travada (FOR UPDATE) até o fim do comando, então entrar e fechar nunca se cruzam.
         var written = await _dbContext.Database.ExecuteSqlInterpolatedAsync(
             $"""
+            WITH open_buy AS (
+                SELECT g."Id" FROM group_buys g
+                WHERE g."Id" = {participant.GroupBuyId} AND g."Status" = {(int)GroupBuyStatus.Open} AND g."DeadlineUtc" > {nowUtc}
+                FOR UPDATE)
             INSERT INTO group_buy_participants ("GroupBuyId", "UserId", "Quantity", "JoinedAtUtc", "UpdatedAtUtc")
-            SELECT {participant.GroupBuyId}, {participant.UserId}, {participant.Quantity}, {participant.JoinedAtUtc}, {participant.UpdatedAtUtc}
-            WHERE EXISTS (
-                SELECT 1 FROM group_buys g
-                WHERE g."Id" = {participant.GroupBuyId} AND g."Status" = {(int)GroupBuyStatus.Open} AND g."DeadlineUtc" > {nowUtc})
+            SELECT open_buy."Id", {participant.UserId}, {participant.Quantity}, {participant.JoinedAtUtc}, {participant.UpdatedAtUtc}
+            FROM open_buy
             ON CONFLICT ("GroupBuyId", "UserId") DO UPDATE
             SET "Quantity" = EXCLUDED."Quantity", "UpdatedAtUtc" = EXCLUDED."UpdatedAtUtc"
             """,
@@ -84,10 +160,18 @@ public sealed class PostgresGroupBuyRepository : IGroupBuyRepository
 
     public async Task<bool> TryRemoveParticipantAsync(Guid groupBuyId, Guid userId, DateTime nowUtc, CancellationToken cancellationToken)
     {
-        var removed = await _dbContext.GroupBuyParticipants
-            .Where(p => p.GroupBuyId == groupBuyId && p.UserId == userId &&
-                        _dbContext.GroupBuys.Any(g => g.Id == groupBuyId && g.Status == GroupBuyStatus.Open && g.DeadlineUtc > nowUtc))
-            .ExecuteDeleteAsync(cancellationToken);
+        // Mesma trava da compra: sair e fechar nunca se cruzam.
+        var removed = await _dbContext.Database.ExecuteSqlInterpolatedAsync(
+            $"""
+            WITH open_buy AS (
+                SELECT g."Id" FROM group_buys g
+                WHERE g."Id" = {groupBuyId} AND g."Status" = {(int)GroupBuyStatus.Open} AND g."DeadlineUtc" > {nowUtc}
+                FOR UPDATE)
+            DELETE FROM group_buy_participants p
+            USING open_buy
+            WHERE p."GroupBuyId" = open_buy."Id" AND p."UserId" = {userId}
+            """,
+            cancellationToken);
         return removed == 1;
     }
 

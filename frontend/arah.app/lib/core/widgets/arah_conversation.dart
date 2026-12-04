@@ -153,10 +153,18 @@ class ArahCommentRow extends StatelessWidget {
     this.avatarColor = ArahColors.canopyDeep,
     this.onMore,
     this.moreTooltip,
+    this.onAuthorTap,
+    this.authorTapLabel,
   });
 
   final String name;
   final String body;
+
+  /// Toque no avatar ou no nome (abre o perfil de quem comentou).
+  final VoidCallback? onAuthorTap;
+
+  /// Rótulo do avatar tocável para leitores de tela.
+  final String? authorTapLabel;
   final String? time;
   final String? avatarUrl;
   final Color avatarColor;
@@ -164,6 +172,18 @@ class ArahCommentRow extends StatelessWidget {
   /// Ações do comentário (denunciar, bloquear…): mostra "⋯" ao fim do nome.
   final VoidCallback? onMore;
   final String? moreTooltip;
+
+  Widget _tappable(Widget child, {String? label}) {
+    if (onAuthorTap == null) return child;
+    final tappable = GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onAuthorTap,
+      child: child,
+    );
+    return label == null
+        ? tappable
+        : Semantics(button: true, label: label, child: tappable);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -173,8 +193,11 @@ class ArahCommentRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ArahAvatar(
-              name: name, size: 34, color: avatarColor, imageUrl: avatarUrl),
+          _tappable(
+            ArahAvatar(
+                name: name, size: 34, color: avatarColor, imageUrl: avatarUrl),
+            label: authorTapLabel,
+          ),
           const SizedBox(width: 11),
           Expanded(
             child: Column(
@@ -185,13 +208,13 @@ class ArahCommentRow extends StatelessWidget {
                   textBaseline: TextBaseline.alphabetic,
                   children: [
                     Flexible(
-                      child: Text(
+                      child: _tappable(Text(
                         name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: context.type.commentName
                             .copyWith(color: colors.onSurface),
-                      ),
+                      )),
                     ),
                     if (time != null && time!.isNotEmpty) ...[
                       const SizedBox(width: 7),

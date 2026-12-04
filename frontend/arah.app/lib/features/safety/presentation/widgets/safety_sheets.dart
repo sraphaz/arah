@@ -8,6 +8,7 @@ import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_state_provider.dart';
 import '../../../chat/presentation/providers/chat_provider.dart';
+import '../../../profile/presentation/person_route.dart';
 import '../../data/safety_repository.dart';
 import '../providers/safety_providers.dart';
 
@@ -22,6 +23,7 @@ Future<void> showContentActionsSheet(
   String? authorName,
   VoidCallback? onDelete,
   VoidCallback? onBlocked,
+  bool showProfile = true,
 }) {
   final l10n = AppLocalizations.of(context)!;
   final me = ref.read(currentUserIdProvider);
@@ -56,6 +58,11 @@ Future<void> showContentActionsSheet(
               Navigator.pop(ctx);
               onDelete();
             }, danger: true),
+          if (isOther && showProfile)
+            row('person', l10n.viewProfileOf(name), () {
+              Navigator.pop(ctx);
+              context.push(personProfileRoute(author, name: name));
+            }),
           if (isOther)
             row('forum', l10n.sendMessageTo(name), () {
               Navigator.pop(ctx);

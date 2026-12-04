@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/design_system.dart';
@@ -7,6 +8,7 @@ import '../../../../core/network/api_exception.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_state_provider.dart';
+import '../../../profile/presentation/person_route.dart';
 import '../../data/models/event_item.dart';
 import '../providers/territory_events_provider.dart';
 
@@ -264,7 +266,13 @@ class _Participants extends ConsumerWidget {
             return Column(
               children: [
                 for (final person in sorted)
-                  Padding(
+                  InkWell(
+                    borderRadius: BorderRadius.circular(ArahRadius.xs),
+                    onTap: person.userId.isEmpty
+                        ? null
+                        : () => context.push(personProfileRoute(person.userId,
+                            name: person.displayName)),
+                    child: Padding(
                     padding: const EdgeInsets.only(bottom: ArahSpace.sm),
                     child: Row(
                       children: [
@@ -286,6 +294,7 @@ class _Participants extends ConsumerWidget {
                         ),
                       ],
                     ),
+                  ),
                   ),
               ],
             );

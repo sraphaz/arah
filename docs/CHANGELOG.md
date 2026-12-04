@@ -9,6 +9,26 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Perfil de outra pessoa no app (2026-12-04)
+
+- Nova tela `/people/:userId`, que mostra:
+  - foto, nome, bio e "No Arah desde";
+  - posts, eventos (criados e frequentados) e lugares confirmados;
+  - interesses.
+- Ações na tela:
+  - "Mensagem" abre a conversa direta;
+  - "Conectar" pede conexão; quando já existe ligação, o botão mostra "Pedido enviado", "Responder pedido" ou "Conectados";
+  - ⋯ abre denunciar e bloquear.
+- Quem foi bloqueado aparece sem botões de contato.
+- Perfil privado para quem vê (403) mostra uma explicação em vez de erro.
+- Como chegar ao perfil:
+  - pelo avatar ou nome de quem postou, no feed e no detalhe do post;
+  - por quem comentou;
+  - pela lista de quem vai a um evento;
+  - por "Ver perfil de…" no menu ⋯ de post e comentário.
+- BFF: jornada `people` → `api/v1/users` (`{userId}/profile` e `{userId}/profile/stats`), fora do cache, porque o que aparece depende de quem vê.
+- Testes: `person_profile_screen_test.dart`, além da rota e do cache no BFF.
+
 ### Corrigido — Conversas no app (2026-12-03)
 
 - O ponto de mensagem não lida na barra do topo:

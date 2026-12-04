@@ -4803,6 +4803,102 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Espaço natural'**
   String get placeCategoryNature;
+
+  /// No description provided for @personProfileTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Perfil'**
+  String get personProfileTitle;
+
+  /// No description provided for @viewProfileOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver perfil de {name}'**
+  String viewProfileOf(String name);
+
+  /// No description provided for @personMemberSince.
+  ///
+  /// In pt, this message translates to:
+  /// **'No Arah desde {date}'**
+  String personMemberSince(String date);
+
+  /// No description provided for @personSendMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mensagem'**
+  String get personSendMessage;
+
+  /// No description provided for @personConnect.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conectar'**
+  String get personConnect;
+
+  /// No description provided for @personConnected.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conectados'**
+  String get personConnected;
+
+  /// No description provided for @personRequestSent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedido enviado'**
+  String get personRequestSent;
+
+  /// No description provided for @personRequestReceived.
+  ///
+  /// In pt, this message translates to:
+  /// **'Responder pedido'**
+  String get personRequestReceived;
+
+  /// No description provided for @personConnectSent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedido de conexão enviado para {name}.'**
+  String personConnectSent(String name);
+
+  /// No description provided for @personConnectError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível enviar o pedido de conexão.'**
+  String get personConnectError;
+
+  /// No description provided for @personStatEvents.
+  ///
+  /// In pt, this message translates to:
+  /// **'Eventos'**
+  String get personStatEvents;
+
+  /// No description provided for @personStatPlaces.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lugares'**
+  String get personStatPlaces;
+
+  /// No description provided for @personProfilePrivate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Perfil privado'**
+  String get personProfilePrivate;
+
+  /// No description provided for @personProfilePrivateHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} mostra o perfil só para algumas pessoas.'**
+  String personProfilePrivateHint(String name);
+
+  /// No description provided for @personProfileNotFound.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pessoa não encontrada.'**
+  String get personProfileNotFound;
+
+  /// No description provided for @personBlockedNotice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você bloqueou {name}. Desbloqueie em Configurações para conversar de novo.'**
+  String personBlockedNotice(String name);
 }
 
 class _AppLocalizationsDelegate

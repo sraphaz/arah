@@ -8,6 +8,7 @@ import 'core/providers/territory_provider.dart';
 import 'core/theme/arah_motion.dart';
 import 'core/widgets/arah_scaffold.dart';
 import 'core/widgets/arah_loading_indicator.dart';
+import 'features/profile/presentation/screens/person_profile_screen.dart';
 import 'features/auth/presentation/screens/login_screen.dart';
 import 'features/auth/presentation/providers/auth_state_provider.dart';
 import 'features/home/presentation/screens/main_shell_screen.dart';
@@ -195,6 +196,13 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           final postId = state.uri.queryParameters['postId'] ?? '';
           return PostDetailScreen(territoryId: territoryId, postId: postId);
         },
+      ),
+      _fadeRoute(
+        path: '/people/:userId',
+        builder: (_, state) => PersonProfileScreen(
+          userId: state.pathParameters['userId'] ?? '',
+          initialName: state.uri.queryParameters['name'],
+        ),
       ),
       _fadeRoute(
         path: '/saved',

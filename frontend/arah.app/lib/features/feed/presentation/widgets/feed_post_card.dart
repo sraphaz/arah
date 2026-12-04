@@ -48,6 +48,7 @@ class FeedPostCard extends StatelessWidget {
     this.onSharePressed,
     this.onSavePressed,
     this.onTap,
+    this.onAuthorTap,
   });
 
   final String title;
@@ -80,6 +81,9 @@ class FeedPostCard extends StatelessWidget {
   final VoidCallback? onSharePressed;
   final VoidCallback? onSavePressed;
   final VoidCallback? onTap;
+
+  /// Toque no avatar ou no nome de quem postou (abre o perfil).
+  final VoidCallback? onAuthorTap;
 
   static Color _colorForType(FeedPostType type) {
     switch (type) {
@@ -158,18 +162,25 @@ class FeedPostCard extends StatelessWidget {
           ],
           Row(
             children: [
-              _FeedAvatar(
-                name: authorInitial ?? authorName,
-                avatarUrl: authorAvatarUrl,
-                color: authorAvatarColor ?? _FeedAvatar.colorFor(authorName),
-                resident: isResidentAuthor,
+              _AuthorTap(
+                onTap: onAuthorTap,
+                label: AppLocalizations.of(context)!.viewProfileOf(authorName),
+                child: _FeedAvatar(
+                  name: authorInitial ?? authorName,
+                  avatarUrl: authorAvatarUrl,
+                  color: authorAvatarColor ?? _FeedAvatar.colorFor(authorName),
+                  resident: isResidentAuthor,
+                ),
               ),
               const SizedBox(width: 11),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _AuthorLine(name: authorName, role: authorRole),
+                    _AuthorTap(
+                      onTap: onAuthorTap,
+                      child: _AuthorLine(name: authorName, role: authorRole),
+                    ),
                     const SizedBox(height: 1),
                     Wrap(
                       spacing: 6,
@@ -568,5 +579,28 @@ class _AuthorLine extends StatelessWidget {
         );
       },
     );
+  }
+}
+
+/// Deixa avatar e nome tocáveis sem mudar o desenho; sem [onTap], só o filho.
+class _AuthorTap extends StatelessWidget {
+  const _AuthorTap({required this.child, this.onTap, this.label});
+
+  final Widget child;
+  final VoidCallback? onTap;
+
+  /// Rótulo do botão para leitores de tela (só num dos dois alvos).
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) {
+    if (onTap == null) return child;
+    final tappable = GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: child,
+    );
+    if (label == null) return tappable;
+    return Semantics(button: true, label: label, child: tappable);
   }
 }

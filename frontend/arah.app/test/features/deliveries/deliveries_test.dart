@@ -10,6 +10,7 @@ import 'package:arah_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 class _FakeMembershipNotifier extends MembershipNotifier {
   _FakeMembershipNotifier(super.ref, MembershipInfo membership) {
@@ -103,11 +104,14 @@ Widget _app(_FakeRepo repo, Widget home) => ProviderScope(
               MembershipInfo(id: 'm1', userId: 'me', territoryId: 't1', role: 'RESIDENT'),
             )),
       ],
-      child: MaterialApp(
+      child: MaterialApp.router(
         locale: const Locale('pt'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: home,
+        routerConfig: GoRouter(routes: [
+          GoRoute(path: '/', builder: (_, __) => home),
+          GoRoute(path: '/deliveries/:id', builder: (_, state) => Text('detalhe ${state.pathParameters['id']}')),
+        ]),
       ),
     );
 
@@ -134,6 +138,7 @@ void main() {
     await tester.tap(find.text('Solicitar entrega').last);
     await tester.pumpAndSettle();
     expect(repo.calls, contains('create:Mercadinho:Casa 4:Botijão de gás:Large:1500'));
+    expect(find.text('detalhe new'), findsOneWidget);
   });
 
   testWidgets('para entregar: quem ainda não entrega vê "Quero entregar" e se cadastra', (tester) async {

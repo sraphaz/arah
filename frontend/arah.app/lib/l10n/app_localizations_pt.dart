@@ -2578,4 +2578,32 @@ class AppLocalizationsPt extends AppLocalizations {
   String personBlockedNotice(String name) {
     return 'Você bloqueou ${name}. Desbloqueie em Configurações para conversar de novo.';
   }
+
+  @override
+  String get metricsLead => 'Últimos 30 dias no território. Membros é o total de moradores.';
+
+  @override
+  String metricsLeadNamed(String name) {
+    return 'Últimos 30 dias em ${name}. Membros é o total de moradores.';
+  }
+
+  @override
+  String get metricsMembers => 'Membros';
+
+  @override
+  String get metricsNewMembers => 'Novos membros';
+
+  @override
+  String get metricsPosts => 'Posts';
+
+  @override
+  String get metricsEvents => 'Eventos';
+
+  @override
+  String get metricsMarket => 'Mercado';
+
+  @override
+  String metricsSales(String count, String amount) {
+    return '${count} vendas · ${amount}';
+  }
 }

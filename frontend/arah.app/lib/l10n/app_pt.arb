@@ -927,5 +927,15 @@
   "@personProfilePrivateHint": {"placeholders": {"name": {"type": "String"}}},
   "personProfileNotFound": "Pessoa não encontrada.",
   "personBlockedNotice": "Você bloqueou {name}. Desbloqueie em Configurações para conversar de novo.",
-  "@personBlockedNotice": {"placeholders": {"name": {"type": "String"}}}
+  "@personBlockedNotice": {"placeholders": {"name": {"type": "String"}}},
+  "metricsLead": "Últimos 30 dias no território. Membros é o total de moradores.",
+  "metricsLeadNamed": "Últimos 30 dias em {name}. Membros é o total de moradores.",
+  "@metricsLeadNamed": {"placeholders": {"name": {"type": "String"}}},
+  "metricsMembers": "Membros",
+  "metricsNewMembers": "Novos membros",
+  "metricsPosts": "Posts",
+  "metricsEvents": "Eventos",
+  "metricsMarket": "Mercado",
+  "metricsSales": "{count} vendas · {amount}",
+  "@metricsSales": {"placeholders": {"count": {"type": "String"}, "amount": {"type": "String"}}}
 }

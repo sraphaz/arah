@@ -4899,6 +4899,54 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Você bloqueou {name}. Desbloqueie em Configurações para conversar de novo.'**
   String personBlockedNotice(String name);
+
+  /// No description provided for @metricsLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Últimos 30 dias no território. Membros é o total de moradores.'**
+  String get metricsLead;
+
+  /// No description provided for @metricsLeadNamed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Últimos 30 dias em {name}. Membros é o total de moradores.'**
+  String metricsLeadNamed(String name);
+
+  /// No description provided for @metricsMembers.
+  ///
+  /// In pt, this message translates to:
+  /// **'Membros'**
+  String get metricsMembers;
+
+  /// No description provided for @metricsNewMembers.
+  ///
+  /// In pt, this message translates to:
+  /// **'Novos membros'**
+  String get metricsNewMembers;
+
+  /// No description provided for @metricsPosts.
+  ///
+  /// In pt, this message translates to:
+  /// **'Posts'**
+  String get metricsPosts;
+
+  /// No description provided for @metricsEvents.
+  ///
+  /// In pt, this message translates to:
+  /// **'Eventos'**
+  String get metricsEvents;
+
+  /// No description provided for @metricsMarket.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mercado'**
+  String get metricsMarket;
+
+  /// No description provided for @metricsSales.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} vendas · {amount}'**
+  String metricsSales(String count, String amount);
 }
 
 class _AppLocalizationsDelegate

@@ -2570,4 +2570,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String personBlockedNotice(String name) {
     return 'You blocked ${name}. Unblock them in Settings to talk again.';
   }
+
+  @override
+  String get metricsLead => 'Last 30 days in the territory. Members is the total of residents.';
+
+  @override
+  String metricsLeadNamed(String name) {
+    return 'Last 30 days in ${name}. Members is the total of residents.';
+  }
+
+  @override
+  String get metricsMembers => 'Members';
+
+  @override
+  String get metricsNewMembers => 'New members';
+
+  @override
+  String get metricsPosts => 'Posts';
+
+  @override
+  String get metricsEvents => 'Events';
+
+  @override
+  String get metricsMarket => 'Market';
+
+  @override
+  String metricsSales(String count, String amount) {
+    return '${count} sales · ${amount}';
+  }
 }

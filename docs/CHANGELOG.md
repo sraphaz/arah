@@ -9,6 +9,18 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Métricas do território (2026-12-04)
+
+- "Métricas" em Serviços deixou de ser "Em breve". A tela segue o `MetricsScreen` do UI kit e mostra os últimos 30 dias:
+  - membros (total de moradores);
+  - novos membros;
+  - posts;
+  - eventos;
+  - vendas do mercado, em quantidade e valor.
+- A API ainda não tem atividade por dia, então o gráfico semanal do handoff fica para quando ela tiver.
+- BFF: jornada `analytics` → `api/v1/analytics` (`territories/{id}/stats?fromUtc=`), fora do cache.
+- Testes: `metrics_screen_test.dart`, além da rota e do cache no BFF.
+
 ### Adicionado — Perfil de outra pessoa no app (2026-12-04)
 
 - Nova tela `/people/:userId`, que mostra:

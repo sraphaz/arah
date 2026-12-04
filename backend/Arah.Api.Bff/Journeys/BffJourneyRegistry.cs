@@ -90,11 +90,14 @@ public static class BffJourneyRegistry
     /// <summary>Perfil público de outra pessoa (api/v1/users/{id}/profile). O que aparece depende de quem vê.</summary>
     public const string People = "people";
 
+    /// <summary>Números do território (api/v1/analytics/territories/{id}/stats).</summary>
+    public const string Analytics = "analytics";
+
     /// <summary>
     /// Jornadas cujos GETs nunca saem do cache do BFF: só mutações, dados de sessão, ou listas
     /// que o próprio usuário muda e precisa ver na hora (notificações lidas).
     /// </summary>
-    public static IReadOnlyList<string> NonCacheableJourneys { get; } = new[] { Auth, Reports, Blocks, Notifications, EventsV1, People };
+    public static IReadOnlyList<string> NonCacheableJourneys { get; } = new[] { Auth, Reports, Blocks, Notifications, EventsV1, People, Analytics };
 
     /// <summary>Mapeamento jornada → path base na API (sem barra inicial). Jornadas v2: api/v2/journeys/&lt;nome&gt;; v1: api/v1/...</summary>
     public static readonly IReadOnlyDictionary<string, string> JourneyToApiPathBase =
@@ -126,7 +129,8 @@ public static class BffJourneyRegistry
             [Reports] = "api/v1/reports",
             [Blocks] = "api/v1/blocks",
             [EventsV1] = "api/v1/events",
-            [People] = "api/v1/users"
+            [People] = "api/v1/users",
+            [Analytics] = "api/v1/analytics"
         };
 
     /// <summary>Retorna o path base na API para a jornada (ex: api/v1/auth). Se a jornada for desconhecida, usa api/v2/journeys/&lt;nome&gt;.</summary>
@@ -391,6 +395,10 @@ public static class BffJourneyRegistry
             {
                 new("{userId}/profile", "GET", "Perfil público: nome, foto, bio, desde quando e interesses. Respeita a privacidade do perfil (403 quando não pode ver)."),
                 new("{userId}/profile/stats", "GET", "Contribuição: posts, eventos criados e frequentados, territórios e lugares confirmados.")
+            },
+            [Analytics] = new List<JourneyEndpoint>
+            {
+                new("territories/{territoryId}/stats", "GET", "Números do território: membros, novos membros em 30 dias, posts, eventos e vendas no período. Query: fromUtc, toUtc.")
             }
         };
 
@@ -550,7 +558,8 @@ public static class BffJourneyRegistry
         Reports,
         Blocks,
         EventsV1,
-        People
+        People,
+        Analytics
     };
 
     /// <summary>Retorna pathAndQuery esperado para a API (ex: onboarding/suggested-territories).</summary>

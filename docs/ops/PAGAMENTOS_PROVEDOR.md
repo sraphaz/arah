@@ -41,9 +41,23 @@ Nada mais muda: checkout, serviços, tabelas e app só conhecem os tipos neutros
 provedor fica guardado como texto opaco; a referência do Arah (checkout, reserva) vai e volta em
 cada cobrança.
 
+## Receber pelo Arah (contas de quem recebe)
+
+Quem vende, hospeda ou organiza compra coletiva cadastra nome do titular, CPF ou CNPJ e a chave Pix
+em **Configurações → Receber pelo Arah** (API `GET/PUT api/v1/users/me/receiving-account`). O Arah
+pede a conta ao provedor pela interface neutra `IReceivingAccountProvider`, e os repasses só saem
+para conta ativa.
+
+- Fora de produção, sem provedor: conta simulada e ativa na hora (`MockReceivingAccountProvider`).
+- Em produção sem provedor, ou com `Payments__Provider=asaas`: os dados ficam guardados e a conta
+  fica **em análise** (`PendingReceivingAccountProvider`) até a subconta do Asaas ser ligada.
+- **Pendente**: implementar `AsaasReceivingAccountProvider` (POST `/accounts`). O Asaas pede ainda
+  e-mail, celular, data de nascimento (pessoa física), renda ou faturamento mensal e endereço. O
+  formulário do app precisa desses campos antes de ligar. Guarde a `apiKey` de cada subconta de
+  forma cifrada: ela movimenta a conta da pessoa.
+
 ## Próximas entregas
 
-- Cadastro de recebedores ("Receber pelo Arah"): subconta no provedor para quem vende ou hospeda.
 - Split na cobrança com as regras por território (vendedor, fundo do território, plataforma).
 - Hospedagem com pagamento (reserva automática, escrow até o check-in, taxa de limpeza) e
   compra coletiva (cobrança por participante ao fechar).

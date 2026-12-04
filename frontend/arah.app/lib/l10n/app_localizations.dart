@@ -6831,6 +6831,180 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{current} de {total}'**
   String mediaPosition(String current, String total);
+
+  /// No description provided for @receivingTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Receber pelo Arah'**
+  String get receivingTitle;
+
+  /// No description provided for @receivingLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Diga para onde vai o dinheiro do que você vende, hospeda ou organiza. O Arah repassa o valor, já sem a taxa do território, para a sua chave Pix.'**
+  String get receivingLead;
+
+  /// No description provided for @receivingSettingsDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para onde vai o dinheiro das suas vendas'**
+  String get receivingSettingsDetail;
+
+  /// No description provided for @receivingStatusActive.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pronto para receber'**
+  String get receivingStatusActive;
+
+  /// No description provided for @receivingStatusPending.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em análise'**
+  String get receivingStatusPending;
+
+  /// No description provided for @receivingStatusPendingBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seus dados estão guardados. Avisamos quando você puder receber pelo app.'**
+  String get receivingStatusPendingBody;
+
+  /// No description provided for @receivingStatusRejected.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não aprovado'**
+  String get receivingStatusRejected;
+
+  /// No description provided for @receivingStatusRejectedBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira os dados e envie de novo.'**
+  String get receivingStatusRejectedBody;
+
+  /// No description provided for @receivingHolderLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome do titular'**
+  String get receivingHolderLabel;
+
+  /// No description provided for @receivingPerson.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pessoa física'**
+  String get receivingPerson;
+
+  /// No description provided for @receivingCompany.
+  ///
+  /// In pt, this message translates to:
+  /// **'Empresa'**
+  String get receivingCompany;
+
+  /// No description provided for @receivingCpfLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'CPF'**
+  String get receivingCpfLabel;
+
+  /// No description provided for @receivingCnpjLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'CNPJ'**
+  String get receivingCnpjLabel;
+
+  /// No description provided for @receivingDocumentHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Digite de novo para salvar'**
+  String get receivingDocumentHint;
+
+  /// No description provided for @receivingPixTypeLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tipo da chave Pix'**
+  String get receivingPixTypeLabel;
+
+  /// No description provided for @receivingPixKeyLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Chave Pix'**
+  String get receivingPixKeyLabel;
+
+  /// No description provided for @receivingPixEmail.
+  ///
+  /// In pt, this message translates to:
+  /// **'E-mail'**
+  String get receivingPixEmail;
+
+  /// No description provided for @receivingPixPhone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Celular'**
+  String get receivingPixPhone;
+
+  /// No description provided for @receivingPixRandom.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aleatória'**
+  String get receivingPixRandom;
+
+  /// No description provided for @receivingSave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar'**
+  String get receivingSave;
+
+  /// No description provided for @receivingSaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dados de recebimento salvos.'**
+  String get receivingSaved;
+
+  /// No description provided for @receivingInvalidName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Digite o nome do titular.'**
+  String get receivingInvalidName;
+
+  /// No description provided for @receivingInvalidCpf.
+  ///
+  /// In pt, this message translates to:
+  /// **'CPF inválido.'**
+  String get receivingInvalidCpf;
+
+  /// No description provided for @receivingInvalidCnpj.
+  ///
+  /// In pt, this message translates to:
+  /// **'CNPJ inválido.'**
+  String get receivingInvalidCnpj;
+
+  /// No description provided for @receivingInvalidPix.
+  ///
+  /// In pt, this message translates to:
+  /// **'Chave Pix inválida para esse tipo.'**
+  String get receivingInvalidPix;
+
+  /// No description provided for @receivingPrivacy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu documento fica guardado com segurança e só aparece mascarado.'**
+  String get receivingPrivacy;
+
+  /// No description provided for @receivingSetupCta.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cadastrar para receber'**
+  String get receivingSetupCta;
+
+  /// No description provided for @receivingPixFromDocument.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em branco: usamos o {document} acima'**
+  String receivingPixFromDocument(String document);
+
+  /// No description provided for @receivingDocumentCurrent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cadastrado: {masked}. Digite de novo para salvar.'**
+  String receivingDocumentCurrent(String masked);
 }
 
 class _AppLocalizationsDelegate

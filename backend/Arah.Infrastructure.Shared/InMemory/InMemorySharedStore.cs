@@ -218,6 +218,7 @@ public sealed class InMemorySharedStore
         GroupBuyParticipants = new List<GroupBuyParticipant>();
         StayListings = new List<StayListing>();
         StayRequests = new List<StayRequest>();
+        ReceivingAccounts = new List<Arah.Domain.Financial.ReceivingAccount>();
         Votings = new List<Voting>();
         Votes = new List<Vote>();
         TerritoryCharacterizations = new List<TerritoryCharacterization>();
@@ -246,6 +247,7 @@ public sealed class InMemorySharedStore
     public List<GroupBuyParticipant> GroupBuyParticipants { get; }
     public List<StayListing> StayListings { get; }
     public List<StayRequest> StayRequests { get; }
+    public List<Arah.Domain.Financial.ReceivingAccount> ReceivingAccounts { get; }
     public List<Voting> Votings { get; }
     public List<Vote> Votes { get; }
     public List<TerritoryCharacterization> TerritoryCharacterizations { get; }

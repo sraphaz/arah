@@ -9,6 +9,22 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Receber pelo Arah (2026-12-04)
+
+- Quem vende, hospeda ou organiza compra coletiva cadastra para onde vai o dinheiro: nome do titular, CPF ou CNPJ e uma chave Pix (CPF, CNPJ, e-mail, celular ou aleatória).
+- O app e a API conferem os dígitos verificadores e o formato da chave. Com a chave em branco, o app usa o próprio documento.
+- **App**: tela "Receber pelo Arah" em Configurações e em Minha loja (que antes só explicava a chave Pix). Ela mostra a situação da conta: pronta para receber, em análise ou não aprovada.
+- **API**:
+  - `GET/PUT api/v1/users/me/receiving-account` mostra o documento mascarado e fica fora do cache do BFF;
+  - o provedor é neutro (`IReceivingAccountProvider`): conta simulada fora de produção e, em produção ou com o Asaas, os dados ficam em análise até a subconta ser ligada;
+  - provedor fora do ar não perde os dados.
+- **Repasses**: o repasse automático vai para o id da conta no provedor. Sem conta ativa, o saldo espera, sem usar mais o id da pessoa como conta.
+- **Banco**: tabela `receiving_accounts`, uma por pessoa (migração `AddReceivingAccounts`).
+- Testes:
+  - serviço: CPF, CNPJ e chave Pix, provedor e conta, provedor fora do ar, repasse só com conta ativa;
+  - API: ida e volta;
+  - app: validação e cadastro.
+
 ### Adicionado — Fotos e vídeos em pedidos, ofertas, hospedagens e compras coletivas (2026-12-04)
 
 - Quem pede, oferece, hospeda ou organiza uma compra coletiva agora mostra fotos e um vídeo: até 10 itens, 1 vídeo de até 50 MB (limites de mídia do território). A primeira foto é a capa.

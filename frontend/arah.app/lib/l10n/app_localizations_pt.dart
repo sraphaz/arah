@@ -3624,4 +3624,95 @@ class AppLocalizationsPt extends AppLocalizations {
   String mediaPosition(String current, String total) {
     return '${current} de ${total}';
   }
+
+  @override
+  String get receivingTitle => 'Receber pelo Arah';
+
+  @override
+  String get receivingLead => 'Diga para onde vai o dinheiro do que você vende, hospeda ou organiza. O Arah repassa o valor, já sem a taxa do território, para a sua chave Pix.';
+
+  @override
+  String get receivingSettingsDetail => 'Para onde vai o dinheiro das suas vendas';
+
+  @override
+  String get receivingStatusActive => 'Pronto para receber';
+
+  @override
+  String get receivingStatusPending => 'Em análise';
+
+  @override
+  String get receivingStatusPendingBody => 'Seus dados estão guardados. Avisamos quando você puder receber pelo app.';
+
+  @override
+  String get receivingStatusRejected => 'Não aprovado';
+
+  @override
+  String get receivingStatusRejectedBody => 'Confira os dados e envie de novo.';
+
+  @override
+  String get receivingHolderLabel => 'Nome do titular';
+
+  @override
+  String get receivingPerson => 'Pessoa física';
+
+  @override
+  String get receivingCompany => 'Empresa';
+
+  @override
+  String get receivingCpfLabel => 'CPF';
+
+  @override
+  String get receivingCnpjLabel => 'CNPJ';
+
+  @override
+  String get receivingDocumentHint => 'Digite de novo para salvar';
+
+  @override
+  String get receivingPixTypeLabel => 'Tipo da chave Pix';
+
+  @override
+  String get receivingPixKeyLabel => 'Chave Pix';
+
+  @override
+  String get receivingPixEmail => 'E-mail';
+
+  @override
+  String get receivingPixPhone => 'Celular';
+
+  @override
+  String get receivingPixRandom => 'Aleatória';
+
+  @override
+  String get receivingSave => 'Salvar';
+
+  @override
+  String get receivingSaved => 'Dados de recebimento salvos.';
+
+  @override
+  String get receivingInvalidName => 'Digite o nome do titular.';
+
+  @override
+  String get receivingInvalidCpf => 'CPF inválido.';
+
+  @override
+  String get receivingInvalidCnpj => 'CNPJ inválido.';
+
+  @override
+  String get receivingInvalidPix => 'Chave Pix inválida para esse tipo.';
+
+  @override
+  String get receivingPrivacy => 'Seu documento fica guardado com segurança e só aparece mascarado.';
+
+  @override
+  String get receivingSetupCta => 'Cadastrar para receber';
+
+  @override
+  String receivingPixFromDocument(String document) {
+    return 'Em branco: usamos o ${document} acima';
+  }
+
+  @override
+  String receivingDocumentCurrent(String masked) {
+    return 'Cadastrado: ${masked}. Digite de novo para salvar.';
+  }
 }

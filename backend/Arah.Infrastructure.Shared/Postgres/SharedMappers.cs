@@ -715,6 +715,26 @@ public static class SharedMappers
             prop.SetValue(target, value);
     }
 
+    public static ReceivingAccountRecord ToRecord(this Arah.Domain.Financial.ReceivingAccount account) => new()
+    {
+        Id = account.Id,
+        UserId = account.UserId,
+        HolderName = account.HolderName,
+        DocumentType = account.DocumentType,
+        Document = account.Document,
+        PixKeyType = account.PixKeyType,
+        PixKey = account.PixKey,
+        Status = account.Status,
+        ProviderAccountId = account.ProviderAccountId,
+        StatusReason = account.StatusReason,
+        CreatedAtUtc = account.CreatedAtUtc,
+        UpdatedAtUtc = account.UpdatedAtUtc
+    };
+
+    public static Arah.Domain.Financial.ReceivingAccount ToDomain(this ReceivingAccountRecord record) =>
+        new(record.Id, record.UserId, record.HolderName, record.DocumentType, record.Document, record.PixKeyType, record.PixKey,
+            record.Status, record.ProviderAccountId, record.StatusReason, record.CreatedAtUtc, record.UpdatedAtUtc);
+
     public static StayListingRecord ToRecord(this StayListing listing) => new()
     {
         Id = listing.Id,

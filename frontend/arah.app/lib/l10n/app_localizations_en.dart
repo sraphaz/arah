@@ -3616,4 +3616,95 @@ class AppLocalizationsEn extends AppLocalizations {
   String mediaPosition(String current, String total) {
     return '${current} of ${total}';
   }
+
+  @override
+  String get receivingTitle => 'Get paid through Arah';
+
+  @override
+  String get receivingLead => 'Tell us where the money from what you sell, host or organize goes. Arah pays it out, minus the territory fee, to your Pix key.';
+
+  @override
+  String get receivingSettingsDetail => 'Where the money from your sales goes';
+
+  @override
+  String get receivingStatusActive => 'Ready to get paid';
+
+  @override
+  String get receivingStatusPending => 'Under review';
+
+  @override
+  String get receivingStatusPendingBody => 'Your details are saved. We will let you know when you can get paid through the app.';
+
+  @override
+  String get receivingStatusRejected => 'Not approved';
+
+  @override
+  String get receivingStatusRejectedBody => 'Check your details and send them again.';
+
+  @override
+  String get receivingHolderLabel => 'Account holder name';
+
+  @override
+  String get receivingPerson => 'Individual';
+
+  @override
+  String get receivingCompany => 'Business';
+
+  @override
+  String get receivingCpfLabel => 'CPF';
+
+  @override
+  String get receivingCnpjLabel => 'CNPJ';
+
+  @override
+  String get receivingDocumentHint => 'Type it again to save';
+
+  @override
+  String get receivingPixTypeLabel => 'Pix key type';
+
+  @override
+  String get receivingPixKeyLabel => 'Pix key';
+
+  @override
+  String get receivingPixEmail => 'Email';
+
+  @override
+  String get receivingPixPhone => 'Mobile';
+
+  @override
+  String get receivingPixRandom => 'Random';
+
+  @override
+  String get receivingSave => 'Save';
+
+  @override
+  String get receivingSaved => 'Payout details saved.';
+
+  @override
+  String get receivingInvalidName => 'Enter the account holder name.';
+
+  @override
+  String get receivingInvalidCpf => 'Invalid CPF.';
+
+  @override
+  String get receivingInvalidCnpj => 'Invalid CNPJ.';
+
+  @override
+  String get receivingInvalidPix => 'Invalid Pix key for this type.';
+
+  @override
+  String get receivingPrivacy => 'Your document is stored securely and only shown masked.';
+
+  @override
+  String get receivingSetupCta => 'Set up payouts';
+
+  @override
+  String receivingPixFromDocument(String document) {
+    return 'Leave blank to use the ${document} above';
+  }
+
+  @override
+  String receivingDocumentCurrent(String masked) {
+    return 'On file: ${masked}. Type it again to save.';
+  }
 }

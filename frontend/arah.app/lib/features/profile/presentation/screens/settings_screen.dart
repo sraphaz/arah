@@ -71,6 +71,12 @@ class SettingsScreen extends ConsumerWidget {
                 label: l10n.saved,
                 onTap: () => context.push('/saved'),
               ),
+              ArahSettingsRow(
+                symbol: 'account_balance_wallet',
+                tone: ArahTone.water,
+                label: l10n.receivingTitle,
+                onTap: () => context.push('/receiving-account'),
+              ),
             ],
           ),
           const SizedBox(height: 22),

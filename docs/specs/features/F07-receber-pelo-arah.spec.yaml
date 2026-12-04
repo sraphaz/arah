@@ -1,0 +1,50 @@
+id: F07-receber-pelo-arah
+version: "1.0.0"
+title: "FASE7 — Receber pelo Arah: conta de recebimento de quem vende, hospeda ou organiza"
+owner: backend
+status: active
+phase: FASE7
+
+intent: |
+  Quem vende, hospeda ou organiza compra coletiva diz para onde vai o dinheiro: nome do titular,
+  CPF ou CNPJ e uma chave Pix. O Arah valida os dígitos verificadores e o formato da chave, guarda
+  os dados e pede ao provedor (interface neutra IReceivingAccountProvider) a conta que recebe os
+  repasses. Os repasses só saem para conta ativa; sem conta, o saldo espera. Nesta entrega o
+  provedor é simulado fora de produção; com o Asaas, a subconta fica pendente até ser ligada.
+
+acceptance:
+  - id: AC-F07R-1
+    then: "CPF e CNPJ com dígitos verificadores errados ou repetidos são recusados; a chave Pix é normalizada (e-mail em minúsculas, celular +55, aleatória como UUID) e recusada quando não vale para o tipo"
+    status: covered
+    covered_by: "FullyQualifiedName~ReceivingAccountTests.Cpf_CheckDigits|FullyQualifiedName~ReceivingAccountTests.Cnpj_CheckDigits|FullyQualifiedName~ReceivingAccountTests.PixKey_IsNormalized_OrRejected"
+  - id: AC-F07R-2
+    when: "Quando a pessoa salva os dados"
+    then: "a conta é aberta no provedor; salvar os mesmos dados não chama o provedor de novo; trocar a chave mantém a conta; trocar o documento abre outra; com o provedor fora do ar, os dados ficam salvos em análise e a próxima tentativa abre a conta"
+    status: covered
+    covered_by: "FullyQualifiedName~ReceivingAccountTests.Save_ValidatesThenOpensTheAccount_AndOnlyCallsTheProviderWhenSomethingChanges|FullyQualifiedName~ReceivingAccountTests.ProviderDown_KeepsTheData_InReview_AndTheNextSaveRetries|FullyQualifiedName~ReceivingAccountTests.PendingProvider_NeverPretendsTheAccountReceives"
+  - id: AC-F07R-3
+    then: "o repasse ao vendedor só sai para a conta ativa (id do provedor); sem conta ativa, as transações seguem prontas e o saldo fica guardado"
+    status: covered
+    covered_by: "FullyQualifiedName~ReceivingAccountTests.Payout_WaitsWithoutAnActiveAccount_AndGoesToTheProviderAccountWhenThereIsOne"
+  - id: AC-F07R-4
+    when: "Pela API (GET/PUT api/v1/users/me/receiving-account)"
+    then: "sem token 401; sem conta 204; dados inválidos 400; a resposta mostra o documento mascarado e a situação; a rota fica fora do cache do BFF"
+    status: covered
+    covered_by: "FullyQualifiedName~ReceivingAccountApiTests"
+
+harness:
+  commands:
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~ReceivingAccount"
+  agents:
+    - backend
+    - flutter
+
+links:
+  docs:
+    - docs/ops/PAGAMENTOS_PROVEDOR.md
+    - docs/backlog-api/FASE7.md
+  tests:
+    - "FullyQualifiedName~ReceivingAccountTests"
+    - "FullyQualifiedName~ReceivingAccountApiTests"
+    # App (fora do harness; roda no job Flutter do CI)
+    - "frontend/arah.app/test/features/payments/receiving_account_test.dart"

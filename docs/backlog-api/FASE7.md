@@ -416,3 +416,7 @@ Quando um checkout é marcado como `Paid`, o dinheiro fica no gateway mas **não
 ## Provedor real (2026-12-04)
 
 O repasse e a cobrança passam a usar um provedor desacoplado (`IPaymentProvider`), com o Asaas como primeira implementação. Veja [`F07-pagamentos-asaas`](../specs/features/F07-pagamentos-asaas.spec.yaml) e o [guia](../ops/PAGAMENTOS_PROVEDOR.md). Esta entrega liga a cobrança do checkout e o webhook; subcontas de recebedores e split na cobrança vêm a seguir, substituindo o `MockPayoutGateway`.
+
+## Receber pelo Arah (2026-12-04)
+
+Conta de recebimento por pessoa (CPF/CNPJ e chave Pix) com provedor neutro (`IReceivingAccountProvider`); o repasse automático (`SellerPayoutService`) passa a usar o id da conta no provedor e espera quando não há conta ativa. Spec [`F07-receber-pelo-arah`](../specs/features/F07-receber-pelo-arah.spec.yaml). Falta a subconta real do Asaas (ver o guia).

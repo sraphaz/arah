@@ -212,6 +212,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ChatService>();
         services.AddScoped<InputSanitizationService>();
         services.AddScoped<SellerPayoutService>();
+        services.AddScoped<Arah.Application.Services.Payments.ReceivingAccountService>();
         services.AddScoped<TerritoryPayoutConfigService>();
         services.AddScoped<MediaService>();
         services.AddScoped<RatingService>();

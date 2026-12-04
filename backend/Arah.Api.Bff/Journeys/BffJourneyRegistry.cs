@@ -202,6 +202,8 @@ public static class BffJourneyRegistry
             },
             [Me] = new List<JourneyEndpoint>
             {
+                new("receiving-account", "GET", "Receber pelo Arah: minha conta de recebimento (204 se não há). Fora do cache."),
+                new("receiving-account", "PUT", "Cadastra ou troca a conta de recebimento (CPF/CNPJ e chave Pix)."),
                 new("saved-posts", "GET", "Meus salvos (mais recentes primeiro). Query: pageNumber, pageSize. Fora do cache."),
                 new("saved-posts/{postId}", "PUT", "Guarda o post (não duplica). 404 se o post não existe."),
                 new("saved-posts/{postId}", "DELETE", "Tira dos salvos."),

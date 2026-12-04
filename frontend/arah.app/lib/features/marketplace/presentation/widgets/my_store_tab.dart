@@ -272,19 +272,11 @@ class _MyStoreTabState extends ConsumerState<MyStoreTab> {
             ),
           ),
           ArahSettingsRow(
-            symbol: 'qr_code_2',
-            tone: ArahTone.neutral,
-            label: l10n.storePixKeyLabel,
-            detail: l10n.storePixKeyHint,
-            onTap: () => showModalBottomSheet<void>(
-              context: context,
-              builder: (ctx) => SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.all(ArahSpace.xl),
-                  child: Text(l10n.storePixKeyHint, style: ctx.type.body),
-                ),
-              ),
-            ),
+            symbol: 'account_balance_wallet',
+            tone: ArahTone.water,
+            label: l10n.receivingTitle,
+            detail: l10n.receivingSettingsDetail,
+            onTap: () => context.push('/receiving-account'),
           ),
           ArahSettingsRow(
             symbol: 'account_balance',

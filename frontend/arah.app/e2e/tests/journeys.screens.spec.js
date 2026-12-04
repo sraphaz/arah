@@ -784,6 +784,152 @@ async function entregasJourney(page) {
   await shoot(page, 'entregas_08_detalhe_quem_pediu');
 }
 
+// ---------------------------------------------------------------- fundação e eleição
+
+let FOUNDING = { territoryId: 't1', phase: 'Open', enabled: true, residentCount: 0, residentGoal: 10, startedAtUtc: null,
+  endsAtUtc: null, founderUserId: null, founderName: null, isFounder: false, canFound: true, foundingDays: 90 };
+let ROLE = 'VISITOR';
+
+async function mockFounding(page) {
+  await page.route('**/api/v2/journeys/membership/**', (route) => {
+    const m = new URL(route.request().url()).pathname.match(/\/membership\/([^/]+)\/me$/);
+    if (!m) return route.fallback();
+    return route.fulfill(json({ id: 'm1', userId: 'user-1', territoryId: m[1], role: ROLE }));
+  });
+  await page.route('**/api/v2/journeys/territories/*/founding', (route) => {
+    if (route.request().method() === 'POST') {
+      ROLE = 'RESIDENT';
+      FOUNDING = { ...FOUNDING, phase: 'Founding', residentCount: 1, startedAtUtc: isoAgo(1),
+        endsAtUtc: new Date(Date.now() + 90 * 864e5).toISOString(), founderUserId: 'user-1', founderName: 'Você', isFounder: true, canFound: false };
+      return route.fulfill(json(FOUNDING, 201));
+    }
+    return route.fulfill(json(FOUNDING));
+  });
+}
+
+async function fundacaoJourney(page) {
+  await go(page, 'home');
+  await shoot(page, 'fundacao_01_feed_convite');
+  await go(page, 'founding');
+  await shoot(page, 'fundacao_02_o_que_e');
+  try {
+    await tapText(page, 'Continuar');
+    await settle(page);
+    await shoot(page, 'fundacao_03_confirmar_local');
+    await tapText(page, 'Usar minha localização');
+    await page.waitForTimeout(1200);
+    await settle(page);
+    await shoot(page, 'fundacao_04_boas_vindas');
+  } catch (error) {
+    console.log(`JOURNEY_MISS fundar: ${error.message.split('\n')[0]}`);
+  }
+  FOUNDING = { ...FOUNDING, residentCount: 4 };
+  await go(page, 'home');
+  await shoot(page, 'fundacao_05_feed_fundadora');
+  FOUNDING = { ...FOUNDING, phase: 'Founding', isFounder: false, founderName: 'Ana Ribeiro' };
+  ROLE = 'VISITOR';
+  await go(page, 'home');
+  await shoot(page, 'fundacao_06_feed_em_formacao');
+  FOUNDING = { ...FOUNDING, phase: 'ElectionDue', residentCount: 10, isFounder: true, founderName: 'Você' };
+  ROLE = 'RESIDENT';
+  await go(page, 'home');
+  await shoot(page, 'fundacao_07_feed_hora_da_eleicao');
+  await go(page, 'governance/new?type=CuratorElection');
+  await shoot(page, 'fundacao_08_eleicao_curadoria');
+}
+
+// ---------------------------------------------------------------- carteira
+
+let WALLET_SETTINGS = { name: 'Aratá', symbol: 'A̧', cap: 5000, maxTransfer: 10000, maxCredit: 500,
+  transferPresets: [20, 50, 80, 120], creditPresets: [10, 30, 50, 100], customized: false };
+
+function walletSummary() {
+  return {
+    territoryId: 't1', currency: { name: WALLET_SETTINGS.name, symbol: WALLET_SETTINGS.symbol }, balance: 1250,
+    inCirculation: 18400, creditedThisMonth: 1200, monthlyCreditCap: WALLET_SETTINGS.cap, canCredit: true, topUpAvailable: false,
+    limits: { maxTransfer: WALLET_SETTINGS.maxTransfer, maxCredit: WALLET_SETTINGS.maxCredit,
+      transferPresets: WALLET_SETTINGS.transferPresets, creditPresets: WALLET_SETTINGS.creditPresets },
+  };
+}
+const WALLET_ENTRIES = [
+  { id: 'w1', kind: 'Transfer', amount: 80, counterpartyUserId: 'u2', counterpartyName: 'Dona Marta', note: 'Pelo bolo de fubá', createdAtUtc: isoAgo(30) },
+  { id: 'w2', kind: 'Transfer', amount: -50, counterpartyUserId: 'u4', counterpartyName: 'Bruno Caiçara', note: 'Entrega do gás', createdAtUtc: isoAgo(60 * 5) },
+  { id: 'w3', kind: 'Credit', amount: 200, counterpartyUserId: 'u7', counterpartyName: 'Ana Ribeiro', note: 'Mutirão de limpeza do costão', createdAtUtc: isoAgo(60 * 26) },
+];
+const WALLET_CREDITS = [
+  { id: 'c1', amount: 200, recipientUserId: 'user-1', recipientName: 'Você', curatorUserId: 'u7', curatorName: 'Ana Ribeiro', reason: 'Mutirão de limpeza do costão', createdAtUtc: isoAgo(60 * 26) },
+  { id: 'c2', amount: 100, recipientUserId: 'u2', recipientName: 'Dona Marta', curatorUserId: 'u7', curatorName: 'Ana Ribeiro', reason: 'Horta da escola', createdAtUtc: isoAgo(60 * 50) },
+];
+const WALLET_PEOPLE = [
+  { userId: 'u2', displayName: 'Dona Marta', isResident: true },
+  { userId: 'u4', displayName: 'Bruno Caiçara', isResident: true },
+  { userId: 'u6', displayName: 'Coletivo Maré', isResident: false },
+];
+
+async function mockWallet(page) {
+  await page.route('**/api/v2/journeys/community-wallet**', (route) => {
+    const url = new URL(route.request().url());
+    const p = url.pathname.replace(/.*\/journeys\/community-wallet\/?/, '');
+    const method = route.request().method();
+    if (p === '') return route.fulfill(json(walletSummary()));
+    if (p === 'entries') return route.fulfill(json({ items: WALLET_ENTRIES, hasMore: false }));
+    if (p === 'credits' && method === 'GET') return route.fulfill(json({ items: WALLET_CREDITS, hasMore: false }));
+    if (p === 'credits') return route.fulfill(json(WALLET_CREDITS[1], 201));
+    if (p === 'recipients') return route.fulfill(json(WALLET_PEOPLE));
+    if (p === 'transfers') return route.fulfill(json(WALLET_ENTRIES[1], 201));
+    if (p === 'settings') {
+      if (method === 'PUT') {
+        const b = JSON.parse(route.request().postData() || '{}');
+        WALLET_SETTINGS = { name: b.currencyName, symbol: b.currencySymbol, cap: b.monthlyCreditCap, maxTransfer: b.maxTransfer,
+          maxCredit: b.maxCredit, transferPresets: b.transferPresets, creditPresets: b.creditPresets, customized: true };
+      }
+      const s = walletSummary();
+      return route.fulfill(json({ territoryId: 't1', currency: s.currency, monthlyCreditCap: s.monthlyCreditCap, limits: s.limits,
+        customized: WALLET_SETTINGS.customized, updatedAtUtc: WALLET_SETTINGS.customized ? new Date().toISOString() : null }));
+    }
+    return route.fulfill(json({}));
+  });
+}
+
+async function carteiraJourney(page) {
+  await go(page, 'wallet');
+  await shoot(page, 'carteira_02_saldo');
+  await go(page, 'wallet/send');
+  await shoot(page, 'carteira_03_enviar_quanto');
+  try {
+    await tapText(page, 'Continuar');
+    await settle(page);
+    await tapText(page, 'Dona Marta');
+    await settle(page);
+    await shoot(page, 'carteira_04_enviar_para_quem');
+    await tapText(page, 'Continuar');
+    await settle(page);
+    await shoot(page, 'carteira_05_enviar_confirmar');
+  } catch (error) {
+    console.log(`JOURNEY_MISS enviar: ${error.message.split('\n')[0]}`);
+  }
+  await go(page, 'wallet/receive');
+  await shoot(page, 'carteira_06_receber');
+  await go(page, 'wallet/credits');
+  await shoot(page, 'carteira_07_creditos_publicos');
+  await go(page, 'wallet/credits/give');
+  try {
+    await tapText(page, 'Dona Marta');
+    await settle(page);
+    await tapText(page, 'Continuar');
+    await settle(page);
+    await shoot(page, 'carteira_08_dar_credito');
+  } catch (error) {
+    console.log(`JOURNEY_MISS credito: ${error.message.split('\n')[0]}`);
+  }
+  await go(page, 'wallet/settings');
+  await shoot(page, 'carteira_09_ajustes_moeda');
+  // A curadoria troca o nome e o símbolo: a carteira passa a usar os do território.
+  WALLET_SETTINGS = { ...WALLET_SETTINGS, name: 'Concha', symbol: 'Ç', transferPresets: [10, 25, 40], customized: true };
+  await go(page, 'wallet');
+  await shoot(page, 'carteira_10_moeda_do_territorio');
+}
+
 // ---------------------------------------------------------------- execução
 
 const JOURNEYS = [
@@ -794,6 +940,8 @@ const JOURNEYS = [
   { name: 'receber', handoff: [], mock: mockReceiving, run: receberJourney },
   { name: 'trocas', handoff: ['trades'], mock: mockTrades, run: trocasJourney },
   { name: 'entregas', handoff: ['delivery'], mock: mockDeliveries, run: entregasJourney },
+  { name: 'fundacao', handoff: [], mock: mockFounding, run: fundacaoJourney },
+  { name: 'carteira', handoff: ['wallet'], mock: mockWallet, run: carteiraJourney },
 ];
 
 test('jornadas: app', async ({ page, context, baseURL }) => {

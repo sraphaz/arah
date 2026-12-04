@@ -46,7 +46,7 @@ jobs:
         env:
           JOURNEY_SCREENS: '1'
           HANDOFF_METRICS_LOG: '1'
-          JOURNEYS: ${{ github.event.inputs.journeys || 'entregas' }}
+          JOURNEYS: ${{ github.event.inputs.journeys || 'fundacao,carteira' }}
         run: npx playwright test tests/journeys.screens.spec.js --retries=0 --workers=1
       - uses: actions/upload-artifact@v4
         if: always()

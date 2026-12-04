@@ -127,7 +127,7 @@ void main() {
     expect(sent.candidates.last.pitch, isNull);
   });
 
-  testWidgets('eleição de curadoria já vem escolhida e explica o que acontece ao fechar', (tester) async {
+  testWidgets('AC-F14E-3: eleição de curadoria já vem escolhida e explica o que acontece ao fechar', (tester) async {
     final governance = _FakeGovernance();
     await tester.pumpWidget(ProviderScope(
       overrides: [

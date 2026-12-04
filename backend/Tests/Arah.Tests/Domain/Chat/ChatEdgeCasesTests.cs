@@ -94,13 +94,14 @@ public class ChatEdgeCasesTests
     }
 
     [Fact]
-    public void ChatConversation_Constructor_WithDirectKindButNotNullTerritoryId_ThrowsArgumentException()
+    public void ChatConversation_Constructor_WithDirectKindWithoutTerritory_ThrowsArgumentException()
     {
+        // DM é escopada no território (flag ChatDmEnabled e membership por território).
         Assert.Throws<ArgumentException>(() => new ChatConversation(
             Guid.NewGuid(),
             ConversationKind.Direct,
             ConversationStatus.Active,
-            TestTerritoryId,
+            null,
             null,
             TestUserId,
             TestDate,

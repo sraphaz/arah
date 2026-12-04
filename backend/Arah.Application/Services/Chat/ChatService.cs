@@ -7,6 +7,7 @@ using Arah.Domain.Chat;
 using Arah.Domain.Media;
 using Arah.Domain.Membership;
 using Arah.Domain.Users;
+using Arah.Modules.Moderation.Application.Interfaces;
 
 namespace Arah.Application.Services;
 
@@ -23,6 +24,8 @@ public sealed class ChatService
     private readonly FeatureFlagCacheService _featureFlags;
     private readonly AccessEvaluator _accessEvaluator;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IUserBlockRepository? _userBlockRepository;
+    private readonly IUserPreferencesRepository? _userPreferencesRepository;
 
     public ChatService(
         IChatConversationRepository conversationRepository,
@@ -35,7 +38,9 @@ public sealed class ChatService
         TerritoryMediaConfigService mediaConfigService,
         FeatureFlagCacheService featureFlags,
         AccessEvaluator accessEvaluator,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        IUserBlockRepository? userBlockRepository = null,
+        IUserPreferencesRepository? userPreferencesRepository = null)
     {
         _conversationRepository = conversationRepository;
         _participantRepository = participantRepository;
@@ -48,6 +53,300 @@ public sealed class ChatService
         _featureFlags = featureFlags;
         _accessEvaluator = accessEvaluator;
         _unitOfWork = unitOfWork;
+        _userBlockRepository = userBlockRepository;
+        _userPreferencesRepository = userPreferencesRepository;
+    }
+
+    /// <summary>
+    /// Abre (ou devolve a existente) a conversa direta entre dois membros do território.
+    /// Exige as flags ChatEnabled e ChatDmEnabled, os dois como membros e nenhum bloqueio entre eles.
+    /// </summary>
+    public async Task<OperationResult<ChatConversation>> OpenDirectAsync(
+        Guid territoryId,
+        Guid userId,
+        Guid otherUserId,
+        CancellationToken cancellationToken)
+    {
+        if (!_featureFlags.IsEnabled(territoryId, FeatureFlag.ChatEnabled) ||
+            !_featureFlags.IsEnabled(territoryId, FeatureFlag.ChatDmEnabled))
+        {
+            return OperationResult<ChatConversation>.Failure("Direct messages are disabled for this territory.");
+        }
+
+        if (otherUserId == Guid.Empty || otherUserId == userId)
+        {
+            return OperationResult<ChatConversation>.Failure("Invalid recipient.");
+        }
+
+        var other = await _userRepository.GetByIdAsync(otherUserId, cancellationToken);
+        if (other is null)
+        {
+            return OperationResult<ChatConversation>.Failure("User not found.");
+        }
+
+        var myRole = await _accessEvaluator.GetRoleAsync(userId, territoryId, cancellationToken);
+        var otherRole = await _accessEvaluator.GetRoleAsync(otherUserId, territoryId, cancellationToken);
+        if (myRole is null || otherRole is null)
+        {
+            return OperationResult<ChatConversation>.Failure("Both users must be members of the territory.");
+        }
+
+        if (await IsBlockedEitherWayAsync(userId, otherUserId, cancellationToken))
+        {
+            return OperationResult<ChatConversation>.Failure("Direct messages are not allowed between these users.");
+        }
+
+        // Um par de pessoas tem uma conversa só por território: o Id é derivado do par, então duas
+        // aberturas ao mesmo tempo disputam a mesma chave primária. No processo, um lock por par evita a
+        // disputa; entre instâncias, quem perde o insert devolve a conversa de quem ganhou.
+        var directId = DirectConversationId(territoryId, userId, otherUserId);
+        var pairLock = DirectOpenLocks.GetOrAdd(directId, _ => new SemaphoreSlim(1, 1));
+        await pairLock.WaitAsync(cancellationToken);
+        try
+        {
+            return await OpenDirectLockedAsync(directId, territoryId, userId, otherUserId, cancellationToken);
+        }
+        finally
+        {
+            pairLock.Release();
+        }
+    }
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<Guid, SemaphoreSlim> DirectOpenLocks = new();
+
+    /// <summary>
+    /// Id estável da conversa direta de um par no território (a ordem das pessoas não importa).
+    /// </summary>
+    public static Guid DirectConversationId(Guid territoryId, Guid userA, Guid userB)
+    {
+        var (low, high) = userA.CompareTo(userB) <= 0 ? (userA, userB) : (userB, userA);
+        var input = new byte[48];
+        territoryId.ToByteArray().CopyTo(input, 0);
+        low.ToByteArray().CopyTo(input, 16);
+        high.ToByteArray().CopyTo(input, 32);
+        var hash = System.Security.Cryptography.SHA256.HashData(input);
+        var bytes = hash[..16];
+        bytes[7] = (byte)((bytes[7] & 0x0F) | 0x50); // versão 5 (nome derivado)
+        bytes[8] = (byte)((bytes[8] & 0x3F) | 0x80); // variante RFC 4122
+        return new Guid(bytes);
+    }
+
+    private async Task<OperationResult<ChatConversation>> OpenDirectLockedAsync(
+        Guid directId,
+        Guid territoryId,
+        Guid userId,
+        Guid otherUserId,
+        CancellationToken cancellationToken)
+    {
+        var existing = await _conversationRepository.GetByIdAsync(directId, cancellationToken)
+                       ?? await FindDirectAsync(territoryId, userId, otherUserId, cancellationToken);
+        if (existing is not null)
+        {
+            return OperationResult<ChatConversation>.Success(existing);
+        }
+
+        // Começar uma conversa respeita quem o destinatário aceita (contactVisibility):
+        // Private não recebe DM nova; ResidentsOnly (padrão) só de morador validado; Public de qualquer membro.
+        if (_userPreferencesRepository is not null)
+        {
+            var preferences = await _userPreferencesRepository.GetByUserIdAsync(otherUserId, cancellationToken);
+            var visibility = preferences?.ContactVisibility ?? ContactVisibility.ResidentsOnly;
+            if (visibility == ContactVisibility.Private)
+            {
+                return OperationResult<ChatConversation>.Failure("Recipient does not accept direct messages.");
+            }
+
+            if (visibility == ContactVisibility.ResidentsOnly &&
+                !await _accessEvaluator.IsResidentAsync(userId, territoryId, cancellationToken))
+            {
+                return OperationResult<ChatConversation>.Failure("Recipient only accepts direct messages from residents.");
+            }
+        }
+
+        var now = DateTime.UtcNow;
+        var conversation = new ChatConversation(
+            directId,
+            ConversationKind.Direct,
+            ConversationStatus.Active,
+            territoryId,
+            name: null,
+            userId,
+            now,
+            approvedByUserId: userId,
+            approvedAtUtc: now,
+            lockedAtUtc: null,
+            lockedByUserId: null,
+            disabledAtUtc: null,
+            disabledByUserId: null);
+
+        await _conversationRepository.AddAsync(conversation, cancellationToken);
+        foreach (var participantId in new[] { userId, otherUserId })
+        {
+            await _participantRepository.AddAsync(
+                new ConversationParticipant(
+                    conversation.Id,
+                    participantId,
+                    ConversationParticipantRole.Member,
+                    now,
+                    leftAtUtc: null,
+                    mutedUntilUtc: null,
+                    lastReadMessageId: null,
+                    lastReadAtUtc: null),
+                cancellationToken);
+        }
+
+        await _statsRepository.UpsertAsync(
+            new ChatConversationStats(conversation.Id, null, null, null, null, 0),
+            cancellationToken);
+        try
+        {
+            await _unitOfWork.CommitAsync(cancellationToken);
+        }
+        catch (Exception) when (!cancellationToken.IsCancellationRequested)
+        {
+            // Outra instância criou a mesma conversa (mesmo Id) entre a busca e o insert.
+            var winner = await _conversationRepository.GetByIdAsync(directId, cancellationToken);
+            if (winner is null)
+            {
+                throw;
+            }
+
+            return OperationResult<ChatConversation>.Success(winner);
+        }
+
+        return OperationResult<ChatConversation>.Success(conversation);
+    }
+
+    /// <summary>
+    /// Caixa de entrada de DMs do usuário no território, da conversa mais recente para a mais antiga.
+    /// Com DM desligada no território, devolve lista vazia.
+    /// </summary>
+    public async Task<IReadOnlyList<DirectConversationSummary>> ListDirectAsync(
+        Guid territoryId,
+        Guid userId,
+        CancellationToken cancellationToken)
+    {
+        if (!_featureFlags.IsEnabled(territoryId, FeatureFlag.ChatEnabled) ||
+            !_featureFlags.IsEnabled(territoryId, FeatureFlag.ChatDmEnabled))
+        {
+            return Array.Empty<DirectConversationSummary>();
+        }
+
+        var result = new List<DirectConversationSummary>();
+        var conversationIds = await _participantRepository.ListConversationIdsByUserAsync(userId, cancellationToken);
+        foreach (var conversationId in conversationIds)
+        {
+            var conversation = await _conversationRepository.GetByIdAsync(conversationId, cancellationToken);
+            if (conversation is null ||
+                conversation.Kind != ConversationKind.Direct ||
+                conversation.TerritoryId != territoryId)
+            {
+                continue;
+            }
+
+            var participants = await _participantRepository.ListByConversationAsync(conversationId, cancellationToken);
+            var me = participants.FirstOrDefault(p => p.UserId == userId);
+            var otherParticipant = participants.FirstOrDefault(p => p.UserId != userId);
+            if (me is null || otherParticipant is null)
+            {
+                continue;
+            }
+
+            var otherUser = await _userRepository.GetByIdAsync(otherParticipant.UserId, cancellationToken);
+            var stats = await _statsRepository.GetAsync(conversationId, cancellationToken);
+            var hasUnread = await HasUnreadIncomingAsync(conversationId, userId, me.LastReadAtUtc, stats, cancellationToken);
+
+            result.Add(new DirectConversationSummary(
+                conversationId,
+                otherParticipant.UserId,
+                otherUser?.DisplayName ?? string.Empty,
+                stats?.LastPreview,
+                stats?.LastMessageAtUtc,
+                stats?.LastSenderUserId,
+                hasUnread,
+                conversation.CreatedAtUtc));
+        }
+
+        return result
+            .OrderByDescending(s => s.LastMessageAtUtc ?? s.CreatedAtUtc)
+            .ToList();
+    }
+
+    /// <summary>
+    /// Há mensagem de outra pessoa depois do que o usuário marcou como lido? Responder sem ter
+    /// buscado a mensagem nova não a marca como lida (o remetente da última não decide isso).
+    /// </summary>
+    private async Task<bool> HasUnreadIncomingAsync(
+        Guid conversationId,
+        Guid userId,
+        DateTime? lastReadAtUtc,
+        ChatConversationStats? stats,
+        CancellationToken cancellationToken)
+    {
+        if (stats?.LastMessageAtUtc is null ||
+            (lastReadAtUtc is not null && stats.LastMessageAtUtc <= lastReadAtUtc))
+        {
+            return false;
+        }
+
+        if (stats.LastSenderUserId is not null && stats.LastSenderUserId != userId)
+        {
+            return true;
+        }
+
+        // A última é minha: olhar as recentes, que vêm da mais nova para a mais antiga.
+        var recent = await _messageRepository.ListByConversationAsync(conversationId, null, null, 50, cancellationToken);
+        foreach (var message in recent)
+        {
+            if (lastReadAtUtc is not null && message.CreatedAtUtc <= lastReadAtUtc)
+            {
+                break;
+            }
+
+            if (message.SenderUserId != userId)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private async Task<ChatConversation?> FindDirectAsync(
+        Guid territoryId,
+        Guid userId,
+        Guid otherUserId,
+        CancellationToken cancellationToken)
+    {
+        var conversationIds = await _participantRepository.ListConversationIdsByUserAsync(userId, cancellationToken);
+        foreach (var conversationId in conversationIds)
+        {
+            var conversation = await _conversationRepository.GetByIdAsync(conversationId, cancellationToken);
+            if (conversation is null ||
+                conversation.Kind != ConversationKind.Direct ||
+                conversation.TerritoryId != territoryId)
+            {
+                continue;
+            }
+
+            if (await _participantRepository.GetAsync(conversationId, otherUserId, cancellationToken) is not null)
+            {
+                return conversation;
+            }
+        }
+
+        return null;
+    }
+
+    private async Task<bool> IsBlockedEitherWayAsync(Guid userId, Guid otherUserId, CancellationToken cancellationToken)
+    {
+        if (_userBlockRepository is null)
+        {
+            return false;
+        }
+
+        return await _userBlockRepository.ExistsAsync(userId, otherUserId, cancellationToken) ||
+               await _userBlockRepository.ExistsAsync(otherUserId, userId, cancellationToken);
     }
 
     public async Task<OperationResult<IReadOnlyList<ChatConversation>>> ListOrCreateTerritoryChannelsAsync(
@@ -704,7 +1003,20 @@ public sealed class ChatService
             return OperationResult.Failure("Participant not found.");
         }
 
-        participant.MarkRead(messageId, DateTime.UtcNow);
+        // O limite do lido é a mensagem confirmada, não a hora do pedido: marcar M1 deixa M2
+        // (que chegou depois) como não lida. Nunca anda para trás.
+        var message = await _messageRepository.GetByIdAsync(messageId, cancellationToken);
+        if (message is null || message.ConversationId != conversationId)
+        {
+            return OperationResult.Failure("Message not found.");
+        }
+
+        if (participant.LastReadAtUtc is not null && participant.LastReadAtUtc >= message.CreatedAtUtc)
+        {
+            return OperationResult.Success();
+        }
+
+        participant.MarkRead(messageId, message.CreatedAtUtc);
         await _participantRepository.UpdateAsync(participant, cancellationToken);
         await _unitOfWork.CommitAsync(cancellationToken);
         return OperationResult.Success();
@@ -903,7 +1215,19 @@ public sealed class ChatService
             return true;
         }
 
-        // DM (fase 2): aqui ainda seria gateado por flag e preferências/bloqueios
+        // DM: flag e participação já validadas em CanAccessConversationAsync; aqui, o bloqueio.
+        if (conversation.Kind == ConversationKind.Direct)
+        {
+            var participants = await _participantRepository.ListByConversationAsync(conversation.Id, cancellationToken);
+            foreach (var other in participants.Where(p => p.UserId != userId))
+            {
+                if (await IsBlockedEitherWayAsync(userId, other.UserId, cancellationToken))
+                {
+                    return false;
+                }
+            }
+        }
+
         return true;
     }
 }

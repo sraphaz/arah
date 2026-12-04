@@ -29,17 +29,14 @@ public sealed class ChatConversation
             throw new ArgumentException("CreatedByUserId is required.", nameof(createdByUserId));
         }
 
-        if (kind is ConversationKind.TerritoryPublic or ConversationKind.TerritoryResidents or ConversationKind.Group)
+        // DM também é do território: a flag ChatDmEnabled e a membership de quem conversa
+        // são validadas por território (ver ChatService).
+        if (kind is ConversationKind.TerritoryPublic or ConversationKind.TerritoryResidents or ConversationKind.Group or ConversationKind.Direct)
         {
             if (territoryId is null || territoryId.Value == Guid.Empty)
             {
                 throw new ArgumentException("TerritoryId is required for territory-scoped conversations.", nameof(territoryId));
             }
-        }
-
-        if (kind == ConversationKind.Direct && territoryId is not null)
-        {
-            throw new ArgumentException("TerritoryId must be null for Direct conversations.", nameof(territoryId));
         }
 
         var normalizedName = string.IsNullOrWhiteSpace(name) ? null : name.Trim();

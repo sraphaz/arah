@@ -7,6 +7,9 @@ import '../../../../core/providers/territory_provider.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/design_system.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/utils/relative_time.dart';
+import '../../../safety/presentation/providers/safety_providers.dart';
+import '../../data/models/chat_models.dart';
 import '../providers/chat_provider.dart';
 
 class ChatListScreen extends ConsumerStatefulWidget {
@@ -22,13 +25,13 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> with SingleTick
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
+    _tabController = TabController(length: 3, vsync: this);
     _tabController.addListener(_onTabChanged);
   }
 
   void _onTabChanged() {
     if (_tabController.indexIsChanging) return;
-    final tab = _tabController.index == 0 ? ChatListTab.channels : ChatListTab.groups;
+    final tab = ChatListTab.values[_tabController.index];
     ref.read(chatListProvider.notifier).setTab(tab);
     setState(() {});
   }
@@ -103,11 +106,12 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> with SingleTick
       bottom: TabBar(
         controller: _tabController,
         tabs: [
+          Tab(text: l10n.directTab),
           Tab(text: l10n.channelsTab),
           Tab(text: l10n.groupsTab),
         ],
       ),
-      floatingActionButton: _tabController.index == 1
+      floatingActionButton: _tabController.index == 2
           ? FloatingActionButton(
               onPressed: _showCreateGroupDialog,
               tooltip: l10n.newGroup,
@@ -128,10 +132,10 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> with SingleTick
   ) {
     final l10n = AppLocalizations.of(context)!;
     final channels = state.tab == ChatListTab.channels;
-    if (state.isLoading && state.activeItems.isEmpty) {
+    if (state.isLoading && state.activeIsEmpty) {
       return const ArahListSkeleton();
     }
-    if (state.error != null && state.activeItems.isEmpty) {
+    if (state.error != null && state.activeIsEmpty) {
       final error = state.error;
       return ArahPageMessage(
         onRefresh: notifier.refresh,
@@ -143,6 +147,9 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> with SingleTick
           onRetry: notifier.refresh,
         ),
       );
+    }
+    if (state.tab == ChatListTab.direct) {
+      return _DirectInbox(state: state, notifier: notifier);
     }
     if (state.activeItems.isEmpty) {
       return ArahPageMessage(
@@ -185,4 +192,128 @@ String _conversationMeta(AppLocalizations l10n, String kind, String status) {
   return status.toUpperCase() == 'ARCHIVED'
       ? '$kindLabel · ${l10n.chatStatusArchived}'
       : kindLabel;
+}
+
+/// Conversas diretas no estilo do `ChatListScreen` do UI kit: avatar, nome,
+/// hora, última mensagem e o ponto de não lida.
+class _DirectInbox extends ConsumerWidget {
+  const _DirectInbox({required this.state, required this.notifier});
+
+  final ChatListState state;
+  final ChatListNotifier notifier;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final blocked = ref.watch(blockedUserIdsProvider);
+    final items = state.direct.where((d) => !blocked.contains(d.otherUserId)).toList();
+    if (items.isEmpty) {
+      return ArahPageMessage(
+        onRefresh: notifier.refresh,
+        child: ArahEmptyState(
+          symbol: 'forum',
+          title: l10n.noDirectMessages,
+          description: l10n.noDirectMessagesHint,
+        ),
+      );
+    }
+    return ArahPageList(
+      onRefresh: notifier.refresh,
+      gap: 0,
+      children: [
+        for (final item in items)
+          DirectInboxRow(
+            item: item,
+            onTap: () => context.push(
+                '/chat/${item.conversationId}?title=${Uri.encodeComponent(item.otherDisplayName)}'),
+          ),
+      ],
+    );
+  }
+}
+
+/// Linha da caixa de entrada de DMs.
+class DirectInboxRow extends StatelessWidget {
+  const DirectInboxRow({super.key, required this.item, required this.onTap});
+
+  final DirectConversation item;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final colors = context.appColors;
+    final name = item.otherDisplayName.isEmpty ? l10n.someone : item.otherDisplayName;
+    final preview = item.lastPreview == null || item.lastPreview!.isEmpty
+        ? l10n.directNewConversation
+        : (item.lastMessageIsMine ? l10n.directYouPrefix(item.lastPreview!) : item.lastPreview!);
+    final time = item.lastMessageAt == null ? '' : relativeTimeLabel(context, item.lastMessageAt);
+    return Semantics(
+      button: true,
+      label: item.hasUnread ? l10n.directUnreadLabel(name) : name,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: ArahSpace.md, horizontal: ArahSpace.xs),
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: colors.outlineSubtle)),
+          ),
+          child: Row(
+            children: [
+              ArahAvatar(name: name, size: 48),
+              const SizedBox(width: 13),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: context.type.name.copyWith(color: colors.onSurface)),
+                        ),
+                        if (time.isNotEmpty)
+                          Text(time,
+                              style: context.type.caption.copyWith(
+                                  color: item.hasUnread ? colors.primary : null)),
+                      ],
+                    ),
+                    const SizedBox(height: ArahSpace.xxs),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            preview,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: item.hasUnread
+                                ? context.type.bodySm.copyWith(
+                                    color: colors.onSurface, fontWeight: FontWeight.w500)
+                                : context.type.bodySm,
+                          ),
+                        ),
+                        if (item.hasUnread) ...[
+                          const SizedBox(width: ArahSpace.sm),
+                          Container(
+                            width: 10,
+                            height: 10,
+                            decoration: BoxDecoration(
+                              color: colors.primary,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

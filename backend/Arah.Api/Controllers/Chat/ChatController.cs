@@ -27,6 +27,66 @@ public sealed class ChatController : ControllerBase
         _mediaService = mediaService;
     }
 
+    /// <summary>
+    /// Abre a conversa direta (DM) com outra pessoa do território, ou devolve a que já existe.
+    /// </summary>
+    [HttpPost("direct")]
+    [ProducesResponseType(typeof(ConversationResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<ConversationResponse>> OpenDirect(
+        [FromBody] OpenDirectConversationRequest request,
+        CancellationToken cancellationToken)
+    {
+        var userContext = await _currentUserAccessor.GetAsync(Request, cancellationToken);
+        if (userContext.Status != TokenStatus.Valid || userContext.User is null)
+        {
+            return Unauthorized();
+        }
+
+        var result = await _chatService.OpenDirectAsync(
+            request.TerritoryId,
+            userContext.User.Id,
+            request.UserId,
+            cancellationToken);
+        if (result.IsFailure || result.Value is null)
+        {
+            return BadRequest(new { error = result.Error });
+        }
+
+        return Ok(ToConversationResponse(result.Value));
+    }
+
+    /// <summary>
+    /// Caixa de entrada de conversas diretas do usuário no território (mais recente primeiro).
+    /// </summary>
+    [HttpGet("direct")]
+    [ProducesResponseType(typeof(ListDirectConversationsResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<ListDirectConversationsResponse>> ListDirect(
+        [FromQuery] Guid territoryId,
+        CancellationToken cancellationToken)
+    {
+        var userContext = await _currentUserAccessor.GetAsync(Request, cancellationToken);
+        if (userContext.Status != TokenStatus.Valid || userContext.User is null)
+        {
+            return Unauthorized();
+        }
+
+        var me = userContext.User.Id;
+        var items = await _chatService.ListDirectAsync(territoryId, me, cancellationToken);
+        return Ok(new ListDirectConversationsResponse(items
+            .Select(i => new DirectConversationResponse(
+                i.ConversationId,
+                i.OtherUserId,
+                i.OtherDisplayName,
+                i.LastPreview,
+                i.LastMessageAtUtc,
+                i.LastSenderUserId == me,
+                i.HasUnread))
+            .ToList()));
+    }
+
     [HttpGet("conversations/{conversationId:guid}")]
     [ProducesResponseType(typeof(ConversationResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]

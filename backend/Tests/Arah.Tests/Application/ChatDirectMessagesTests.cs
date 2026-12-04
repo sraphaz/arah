@@ -1,0 +1,218 @@
+using Arah.Application.Models;
+using Arah.Application.Services;
+using Arah.Application.Services.Media;
+using Arah.Domain.Chat;
+using Arah.Infrastructure.InMemory;
+using Arah.Infrastructure.Shared.InMemory;
+using Arah.Modules.Moderation.Domain.Moderation;
+using Arah.Tests.TestHelpers;
+using Xunit;
+
+namespace Arah.Tests.Application;
+
+/// <summary>
+/// Conversas diretas (DM): abrir, reaproveitar, caixa de entrada, flag do território e bloqueios.
+/// </summary>
+public sealed class ChatDirectMessagesTests
+{
+    // Território B do store compartilhado: morador e curador são membros.
+    private static readonly Guid TerritoryId = Guid.Parse("22222222-2222-2222-2222-222222222222");
+    private static readonly Guid Resident = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
+    private static readonly Guid Curator = Guid.Parse("cccccccc-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
+
+    private sealed record Setup(ChatService Chat, InMemoryDataStore Data, InMemoryUserBlockRepository Blocks);
+
+    private static Setup Create(bool dmEnabled = true, bool withPreferences = false)
+    {
+        var data = new InMemoryDataStore();
+        var shared = new InMemorySharedStore();
+        var flagsService = new InMemoryFeatureFlagService();
+        var flags = new List<FeatureFlag> { FeatureFlag.ChatEnabled };
+        if (dmEnabled) flags.Add(FeatureFlag.ChatDmEnabled);
+        flagsService.SetEnabledFlags(TerritoryId, flags);
+
+        var unitOfWork = new InMemoryUnitOfWork();
+        var cache = CacheTestHelper.CreateDistributedCacheService();
+        var userRepository = new InMemoryUserRepository(shared);
+        var membershipRepository = new InMemoryTerritoryMembershipRepository(shared);
+        var rules = new MembershipAccessRules(
+            membershipRepository,
+            new InMemoryMembershipSettingsRepository(shared),
+            userRepository,
+            flagsService);
+        var access = new AccessEvaluator(
+            membershipRepository,
+            new InMemoryMembershipCapabilityRepository(shared),
+            new InMemorySystemPermissionRepository(shared),
+            rules,
+            cache);
+        var blocks = new InMemoryUserBlockRepository(data);
+
+        var chat = new ChatService(
+            new InMemoryChatConversationRepository(data),
+            new InMemoryChatConversationParticipantRepository(data),
+            new InMemoryChatMessageRepository(data),
+            new InMemoryChatConversationStatsRepository(data),
+            userRepository,
+            new InMemoryMediaAssetRepository(data),
+            new InMemoryMediaAttachmentRepository(data),
+            new TerritoryMediaConfigService(
+                new InMemoryTerritoryMediaConfigRepository(data),
+                flagsService,
+                unitOfWork,
+                new InMemoryGlobalMediaLimits()),
+            new FeatureFlagCacheService(flagsService, cache),
+            access,
+            unitOfWork,
+            blocks,
+            withPreferences ? new InMemoryUserPreferencesRepository(shared) : null);
+        return new Setup(chat, data, blocks);
+    }
+
+    [Fact]
+    public async Task OpenDirect_CreatesOnce_AndReusesForBothSides()
+    {
+        var s = Create();
+
+        var first = await s.Chat.OpenDirectAsync(TerritoryId, Resident, Curator, CancellationToken.None);
+        var again = await s.Chat.OpenDirectAsync(TerritoryId, Curator, Resident, CancellationToken.None);
+
+        Assert.True(first.IsSuccess);
+        Assert.True(again.IsSuccess);
+        Assert.Equal(first.Value!.Id, again.Value!.Id);
+        Assert.Equal(ConversationKind.Direct, first.Value.Kind);
+        Assert.Equal(TerritoryId, first.Value.TerritoryId);
+    }
+
+    [Fact]
+    public async Task ListDirect_ShowsOtherPersonAndUnread()
+    {
+        var s = Create();
+        var conversation = (await s.Chat.OpenDirectAsync(TerritoryId, Resident, Curator, CancellationToken.None)).Value!;
+
+        var sent = await s.Chat.SendTextMessageAsync(conversation.Id, Resident, "Oi! Tudo certo para o mutirão?", null, CancellationToken.None);
+        Assert.True(sent.IsSuccess, sent.Error);
+
+        var curatorInbox = await s.Chat.ListDirectAsync(TerritoryId, Curator, CancellationToken.None);
+        var residentInbox = await s.Chat.ListDirectAsync(TerritoryId, Resident, CancellationToken.None);
+
+        var item = Assert.Single(curatorInbox);
+        Assert.Equal(Resident, item.OtherUserId);
+        Assert.Equal("Morador Teste", item.OtherDisplayName);
+        Assert.True(item.HasUnread);
+        Assert.False(Assert.Single(residentInbox).HasUnread);
+    }
+
+    [Fact]
+    public async Task OpenDirect_RespectsTerritoryFlag_SelfAndBlocks()
+    {
+        var disabled = Create(dmEnabled: false);
+        Assert.True((await disabled.Chat.OpenDirectAsync(TerritoryId, Resident, Curator, CancellationToken.None)).IsFailure);
+        Assert.Empty(await disabled.Chat.ListDirectAsync(TerritoryId, Resident, CancellationToken.None));
+
+        var s = Create();
+        Assert.True((await s.Chat.OpenDirectAsync(TerritoryId, Resident, Resident, CancellationToken.None)).IsFailure);
+
+        var conversation = (await s.Chat.OpenDirectAsync(TerritoryId, Resident, Curator, CancellationToken.None)).Value!;
+        await s.Blocks.AddAsync(new UserBlock(Curator, Resident, DateTime.UtcNow), CancellationToken.None);
+
+        Assert.True((await s.Chat.OpenDirectAsync(TerritoryId, Resident, Curator, CancellationToken.None)).IsFailure);
+        var blockedSend = await s.Chat.SendTextMessageAsync(conversation.Id, Resident, "Oi?", null, CancellationToken.None);
+        Assert.True(blockedSend.IsFailure);
+    }
+
+    [Fact]
+    public async Task OpenDirect_NewConversation_RespectsRecipientContactVisibility()
+    {
+        // Sem preferências salvas vale o padrão ResidentsOnly: o curador (visitante no
+        // território B) não começa conversa com o morador; o morador começa com o curador.
+        var s = Create(withPreferences: true);
+
+        var fromVisitor = await s.Chat.OpenDirectAsync(TerritoryId, Curator, Resident, CancellationToken.None);
+        Assert.True(fromVisitor.IsFailure);
+
+        var fromResident = await s.Chat.OpenDirectAsync(TerritoryId, Resident, Curator, CancellationToken.None);
+        Assert.True(fromResident.IsSuccess, fromResident.Error);
+
+        // Conversa já existe: o outro lado reabre sem a regra de quem pode começar.
+        var reopened = await s.Chat.OpenDirectAsync(TerritoryId, Curator, Resident, CancellationToken.None);
+        Assert.True(reopened.IsSuccess, reopened.Error);
+        Assert.Equal(fromResident.Value!.Id, reopened.Value!.Id);
+    }
+
+    [Fact]
+    public async Task DirectConversationId_IsStableForThePair_AndPerTerritory()
+    {
+        var a = ChatService.DirectConversationId(TerritoryId, Resident, Curator);
+        var b = ChatService.DirectConversationId(TerritoryId, Curator, Resident);
+        var otherTerritory = ChatService.DirectConversationId(Guid.NewGuid(), Resident, Curator);
+
+        Assert.Equal(a, b);
+        Assert.NotEqual(a, otherTerritory);
+
+        var s = Create();
+        var opened = await s.Chat.OpenDirectAsync(TerritoryId, Resident, Curator, CancellationToken.None);
+        Assert.Equal(a, opened.Value!.Id);
+    }
+
+    [Fact]
+    public async Task OpenDirect_ConcurrentOpens_ResultInOneConversation()
+    {
+        var s = Create();
+
+        var opens = await Task.WhenAll(
+            Enumerable.Range(0, 8).Select(i => i % 2 == 0
+                ? s.Chat.OpenDirectAsync(TerritoryId, Resident, Curator, CancellationToken.None)
+                : s.Chat.OpenDirectAsync(TerritoryId, Curator, Resident, CancellationToken.None)));
+
+        Assert.All(opens, r => Assert.True(r.IsSuccess, r.Error));
+        Assert.Single(opens.Select(r => r.Value!.Id).Distinct());
+        Assert.Single(s.Data.ChatConversations, c => c.Kind == ConversationKind.Direct);
+    }
+
+    [Fact]
+    public async Task ReplyingWithoutReading_KeepsIncomingUnread()
+    {
+        var s = Create();
+        var conversation = (await s.Chat.OpenDirectAsync(TerritoryId, Resident, Curator, CancellationToken.None)).Value!;
+
+        var incoming = await s.Chat.SendTextMessageAsync(conversation.Id, Resident, "Chegou o peixe", null, CancellationToken.None);
+        Assert.True(incoming.IsSuccess, incoming.Error);
+        await Task.Delay(5);
+        var reply = await s.Chat.SendTextMessageAsync(conversation.Id, Curator, "Já vou aí", null, CancellationToken.None);
+        Assert.True(reply.IsSuccess, reply.Error);
+
+        Assert.True(Assert.Single(await s.Chat.ListDirectAsync(TerritoryId, Curator, CancellationToken.None)).HasUnread);
+
+        var read = await s.Chat.MarkReadAsync(conversation.Id, Curator, reply.Value!.Id, CancellationToken.None);
+        Assert.True(read.IsSuccess, read.Error);
+        Assert.False(Assert.Single(await s.Chat.ListDirectAsync(TerritoryId, Curator, CancellationToken.None)).HasUnread);
+    }
+
+    [Fact]
+    public async Task MarkRead_UsesAcknowledgedMessage_AsBoundary()
+    {
+        var s = Create();
+        var conversation = (await s.Chat.OpenDirectAsync(TerritoryId, Resident, Curator, CancellationToken.None)).Value!;
+
+        var first = await s.Chat.SendTextMessageAsync(conversation.Id, Resident, "Primeira", null, CancellationToken.None);
+        await Task.Delay(5);
+        var second = await s.Chat.SendTextMessageAsync(conversation.Id, Resident, "Segunda", null, CancellationToken.None);
+        Assert.True(first.IsSuccess && second.IsSuccess);
+
+        // O app só tinha buscado a primeira: a segunda continua não lida.
+        var markFirst = await s.Chat.MarkReadAsync(conversation.Id, Curator, first.Value!.Id, CancellationToken.None);
+        Assert.True(markFirst.IsSuccess, markFirst.Error);
+        Assert.True(Assert.Single(await s.Chat.ListDirectAsync(TerritoryId, Curator, CancellationToken.None)).HasUnread);
+
+        await s.Chat.MarkReadAsync(conversation.Id, Curator, second.Value!.Id, CancellationToken.None);
+        Assert.False(Assert.Single(await s.Chat.ListDirectAsync(TerritoryId, Curator, CancellationToken.None)).HasUnread);
+
+        // Confirmar de novo a mais antiga não volta o lido para trás.
+        await s.Chat.MarkReadAsync(conversation.Id, Curator, first.Value.Id, CancellationToken.None);
+        Assert.False(Assert.Single(await s.Chat.ListDirectAsync(TerritoryId, Curator, CancellationToken.None)).HasUnread);
+
+        var unknown = await s.Chat.MarkReadAsync(conversation.Id, Curator, Guid.NewGuid(), CancellationToken.None);
+        Assert.False(unknown.IsSuccess);
+    }
+}

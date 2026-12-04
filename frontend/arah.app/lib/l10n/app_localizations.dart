@@ -4659,6 +4659,60 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Quer saber mais sobre este produto.'**
   String get inquiryNoMessage;
+
+  /// No description provided for @directTab.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conversas'**
+  String get directTab;
+
+  /// No description provided for @noDirectMessages.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma conversa ainda.'**
+  String get noDirectMessages;
+
+  /// No description provided for @noDirectMessagesHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque no ⋯ de um post ou comentário para mandar mensagem a alguém do território.'**
+  String get noDirectMessagesHint;
+
+  /// No description provided for @directNewConversation.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conversa nova'**
+  String get directNewConversation;
+
+  /// No description provided for @directYouPrefix.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você: {text}'**
+  String directYouPrefix(String text);
+
+  /// No description provided for @directUnreadLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name}, mensagem não lida'**
+  String directUnreadLabel(String name);
+
+  /// No description provided for @sendMessageTo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mandar mensagem para {name}'**
+  String sendMessageTo(String name);
+
+  /// No description provided for @directDisabled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mensagens diretas estão desligadas neste território.'**
+  String get directDisabled;
+
+  /// No description provided for @directOpenError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível abrir a conversa.'**
+  String get directOpenError;
 }
 
 class _AppLocalizationsDelegate

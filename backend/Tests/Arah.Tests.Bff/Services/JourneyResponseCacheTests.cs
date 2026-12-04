@@ -79,6 +79,8 @@ public sealed class JourneyResponseCacheTests
     [InlineData("connections?status=Accepted")]
     [InlineData("connections/pending")]
     [InlineData("connections/privacy")]
+    [InlineData("chat/direct?territoryId=00000000-0000-0000-0000-000000000001")]
+    [InlineData("chat/conversations/00000000-0000-0000-0000-000000000001/messages")]
     [InlineData("events-v1/00000000-0000-0000-0000-000000000001/participants")]
     [InlineData("marketplace-v1/items/00000000-0000-0000-0000-000000000001/ratings")]
     [InlineData("marketplace-v1/items/00000000-0000-0000-0000-000000000001/ratings/average")]

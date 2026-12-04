@@ -321,6 +321,8 @@ public static class BffJourneyRegistry
             },
             [Chat] = new List<JourneyEndpoint>
             {
+                new("direct", "GET", "Caixa de entrada de conversas diretas (DM). Query: territoryId. Fora do cache."),
+                new("direct", "POST", "Abre (ou devolve) a conversa direta. Body: territoryId, userId."),
                 new("conversations/{conversationId}", "GET", "Detalhe da conversa."),
                 new("conversations/{conversationId}/messages", "GET", "Mensagens da conversa. Query: pageNumber, pageSize."),
                 new("conversations/{conversationId}/messages", "POST", "Envia mensagem. Body: content."),

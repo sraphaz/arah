@@ -2442,4 +2442,37 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get inquiryNoMessage => 'Quer saber mais sobre este produto.';
+
+  @override
+  String get directTab => 'Conversas';
+
+  @override
+  String get noDirectMessages => 'Nenhuma conversa ainda.';
+
+  @override
+  String get noDirectMessagesHint => 'Toque no ⋯ de um post ou comentário para mandar mensagem a alguém do território.';
+
+  @override
+  String get directNewConversation => 'Conversa nova';
+
+  @override
+  String directYouPrefix(String text) {
+    return 'Você: ${text}';
+  }
+
+  @override
+  String directUnreadLabel(String name) {
+    return '${name}, mensagem não lida';
+  }
+
+  @override
+  String sendMessageTo(String name) {
+    return 'Mandar mensagem para ${name}';
+  }
+
+  @override
+  String get directDisabled => 'Mensagens diretas estão desligadas neste território.';
+
+  @override
+  String get directOpenError => 'Não foi possível abrir a conversa.';
 }

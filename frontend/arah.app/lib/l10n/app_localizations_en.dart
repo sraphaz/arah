@@ -2434,4 +2434,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inquiryNoMessage => 'Wants to know more about this product.';
+
+  @override
+  String get directTab => 'Messages';
+
+  @override
+  String get noDirectMessages => 'No conversations yet.';
+
+  @override
+  String get noDirectMessagesHint => 'Tap ⋯ on a post or comment to message someone in the territory.';
+
+  @override
+  String get directNewConversation => 'New conversation';
+
+  @override
+  String directYouPrefix(String text) {
+    return 'You: ${text}';
+  }
+
+  @override
+  String directUnreadLabel(String name) {
+    return '${name}, unread message';
+  }
+
+  @override
+  String sendMessageTo(String name) {
+    return 'Message ${name}';
+  }
+
+  @override
+  String get directDisabled => 'Direct messages are turned off in this territory.';
+
+  @override
+  String get directOpenError => 'Could not open the conversation.';
 }

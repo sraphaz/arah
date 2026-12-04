@@ -5,17 +5,24 @@ import '../../../../core/providers/territory_provider.dart';
 import '../../data/models/chat_models.dart';
 import '../../data/repositories/chat_repository.dart';
 
-enum ChatListTab { channels, groups }
+final chatRepositoryProvider = Provider<ChatRepository>(
+  (ref) => ChatRepository(client: ref.watch(bffClientProvider)),
+);
+
+enum ChatListTab { direct, channels, groups }
 
 class ChatListState {
   const ChatListState({
+    this.direct = const [],
     this.channels = const [],
     this.groups = const [],
     this.isLoading = false,
     this.error,
-    this.tab = ChatListTab.channels,
+    this.tab = ChatListTab.direct,
   });
 
+  /// Conversas diretas (DM).
+  final List<DirectConversation> direct;
   final List<ChatConversationSummary> channels;
   final List<ChatConversationSummary> groups;
   final bool isLoading;
@@ -24,6 +31,32 @@ class ChatListState {
 
   List<ChatConversationSummary> get activeItems =>
       tab == ChatListTab.channels ? channels : groups;
+
+  /// Há algo a mostrar na aba atual?
+  bool get activeIsEmpty =>
+      tab == ChatListTab.direct ? direct.isEmpty : activeItems.isEmpty;
+
+  /// Alguma conversa com mensagem não lida (ponto na top bar).
+  bool get hasUnread =>
+      direct.any((d) => d.hasUnread) ||
+      [...channels, ...groups].any((c) => c.unreadCount > 0);
+
+  ChatListState copyWith({
+    List<DirectConversation>? direct,
+    List<ChatConversationSummary>? channels,
+    List<ChatConversationSummary>? groups,
+    bool? isLoading,
+    Object? error,
+    ChatListTab? tab,
+  }) =>
+      ChatListState(
+        direct: direct ?? this.direct,
+        channels: channels ?? this.channels,
+        groups: groups ?? this.groups,
+        isLoading: isLoading ?? false,
+        error: error,
+        tab: tab ?? this.tab,
+      );
 }
 
 class ChatListNotifier extends StateNotifier<ChatListState> {
@@ -33,14 +66,10 @@ class ChatListNotifier extends StateNotifier<ChatListState> {
 
   final Ref _ref;
 
-  ChatRepository get _repo => ChatRepository(client: _ref.read(bffClientProvider));
+  ChatRepository get _repo => _ref.read(chatRepositoryProvider);
 
   void setTab(ChatListTab tab) {
-    state = ChatListState(
-      channels: state.channels,
-      groups: state.groups,
-      tab: tab,
-    );
+    state = state.copyWith(tab: tab);
     refresh();
   }
 
@@ -50,23 +79,31 @@ class ChatListNotifier extends StateNotifier<ChatListState> {
       state = const ChatListState();
       return;
     }
-    state = ChatListState(
-      channels: state.channels,
-      groups: state.groups,
-      isLoading: true,
-      tab: state.tab,
-    );
+    state = state.copyWith(isLoading: true);
     try {
-      if (state.tab == ChatListTab.channels) {
-        final channels = await _repo.listChannels(territoryId);
-        state = ChatListState(channels: channels, groups: state.groups, tab: state.tab);
-      } else {
-        final groups = await _repo.listGroups(territoryId);
-        state = ChatListState(channels: state.channels, groups: groups, tab: state.tab);
+      switch (state.tab) {
+        case ChatListTab.direct:
+          final direct = await _repo.listDirect(territoryId);
+          if (mounted) state = state.copyWith(direct: direct);
+        case ChatListTab.channels:
+          final channels = await _repo.listChannels(territoryId);
+          if (mounted) state = state.copyWith(channels: channels);
+        case ChatListTab.groups:
+          final groups = await _repo.listGroups(territoryId);
+          if (mounted) state = state.copyWith(groups: groups);
       }
     } catch (e) {
-      state = ChatListState(error: e, tab: state.tab);
+      if (mounted) state = state.copyWith(error: e);
     }
+  }
+
+  /// Abre (ou reaproveita) a conversa direta com [userId]; devolve o id.
+  Future<String> openDirect(String userId) async {
+    final territoryId = _ref.read(selectedTerritoryIdValueProvider);
+    if (territoryId == null || territoryId.isEmpty) {
+      throw StateError('Território não selecionado');
+    }
+    return _repo.openDirect(territoryId: territoryId, userId: userId);
   }
 
   Future<ChatConversationSummary> createGroup(String name) async {
@@ -100,15 +137,30 @@ class ChatConversationNotifier extends StateNotifier<ChatConversationState> {
   final Ref _ref;
   final String conversationId;
 
-  ChatRepository get _repo => ChatRepository(client: _ref.read(bffClientProvider));
+  ChatRepository get _repo => _ref.read(chatRepositoryProvider);
 
   Future<void> refresh() async {
     state = ChatConversationState(messages: state.messages, isLoading: true);
     try {
       final messages = await _repo.getMessages(conversationId);
+      if (!mounted) return;
       state = ChatConversationState(messages: messages.reversed.toList());
+      if (messages.isNotEmpty) await _markRead(messages.first.id);
     } catch (e) {
-      state = ChatConversationState(error: e);
+      if (mounted) state = ChatConversationState(error: e);
+    }
+  }
+
+  /// Marca até a mensagem mais nova mostrada como lida e atualiza a caixa de
+  /// entrada (selo de não lida). Falhar aqui não atrapalha a conversa.
+  Future<void> _markRead(String messageId) async {
+    try {
+      await _repo.markRead(conversationId: conversationId, messageId: messageId);
+    } catch (_) {
+      return;
+    }
+    if (_ref.exists(chatListProvider)) {
+      await _ref.read(chatListProvider.notifier).refresh();
     }
   }
 

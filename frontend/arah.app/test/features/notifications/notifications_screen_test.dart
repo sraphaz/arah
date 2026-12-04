@@ -146,7 +146,8 @@ void main() {
     final sub = container.listen(notificationsProvider, (_, __) {});
     addTearDown(sub.close);
     final notifier = container.read(notificationsProvider.notifier);
-    await Future<void>.delayed(Duration.zero);
+    // Espera a carga inicial terminar (um único giro do loop não basta em máquina lenta).
+    await pumpEventQueue();
 
     final items = container.read(notificationsProvider).items;
     final pending = notifier.markAsRead(items.first);

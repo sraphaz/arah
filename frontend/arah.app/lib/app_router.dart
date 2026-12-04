@@ -8,6 +8,7 @@ import 'core/providers/territory_provider.dart';
 import 'core/theme/arah_motion.dart';
 import 'core/widgets/arah_scaffold.dart';
 import 'core/widgets/arah_loading_indicator.dart';
+import 'features/payments/presentation/receiving_account_screen.dart';
 import 'features/membership/presentation/screens/residency_requests_screen.dart';
 import 'features/demands/presentation/demand_detail_screen.dart';
 import 'features/group_buys/presentation/group_buy_detail_screen.dart';
@@ -250,6 +251,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           userId: state.pathParameters['userId'] ?? '',
           initialName: state.uri.queryParameters['name'],
         ),
+      ),
+      _fadeRoute(
+        path: '/receiving-account',
+        builder: (_, __) => const ReceivingAccountScreen(),
       ),
       _fadeRoute(
         path: '/saved',

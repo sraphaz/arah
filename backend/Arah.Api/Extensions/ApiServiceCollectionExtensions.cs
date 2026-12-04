@@ -139,6 +139,8 @@ public static class ApiServiceCollectionExtensions
                 client.DefaultRequestHeaders.UserAgent.ParseAdd("Arah/1.0");
             });
             services.AddScoped<Arah.Application.Interfaces.IPaymentGateway, Arah.Application.Services.ProviderPaymentGateway>();
+            // Subcontas do Asaas ainda não ligadas: "Receber pelo Arah" guarda os dados e fica em análise.
+            services.AddSingleton<Arah.Application.Interfaces.IReceivingAccountProvider, Arah.Infrastructure.Payments.PendingReceivingAccountProvider>();
             return services;
         }
 
@@ -147,11 +149,13 @@ public static class ApiServiceCollectionExtensions
         if (environment.IsProduction())
         {
             services.AddSingleton<Arah.Application.Interfaces.IPaymentGateway, Arah.Infrastructure.Payments.UnavailablePaymentGateway>();
+            services.AddSingleton<Arah.Application.Interfaces.IReceivingAccountProvider, Arah.Infrastructure.Payments.PendingReceivingAccountProvider>();
         }
         else
         {
             // Singleton: o estado das intenções precisa sobreviver entre requisições (criar vs. confirmar).
             services.AddSingleton<Arah.Application.Interfaces.IPaymentGateway, Arah.Infrastructure.Payments.MockPaymentGateway>();
+            services.AddSingleton<Arah.Application.Interfaces.IReceivingAccountProvider, Arah.Infrastructure.Payments.MockReceivingAccountProvider>();
         }
 
         return services;

@@ -24,6 +24,7 @@ public sealed class SellerPayoutService
     private readonly IPayoutGateway _payoutGateway;
     private readonly IAuditLogger _auditLogger;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IReceivingAccountRepository? _receivingAccounts;
 
     public SellerPayoutService(
         ICheckoutRepository checkoutRepository,
@@ -38,7 +39,8 @@ public sealed class SellerPayoutService
         ITerritoryPayoutConfigRepository payoutConfigRepository,
         IPayoutGateway payoutGateway,
         IAuditLogger auditLogger,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        IReceivingAccountRepository? receivingAccounts = null)
     {
         _checkoutRepository = checkoutRepository;
         _storeRepository = storeRepository;
@@ -53,6 +55,7 @@ public sealed class SellerPayoutService
         _payoutGateway = payoutGateway;
         _auditLogger = auditLogger;
         _unitOfWork = unitOfWork;
+        _receivingAccounts = receivingAccounts;
     }
 
     /// <summary>
@@ -658,9 +661,24 @@ public sealed class SellerPayoutService
         Guid userId,
         CancellationToken cancellationToken)
     {
-        // Buscar sellerAccountId (por enquanto, usar sellerUserId como accountId)
-        // TODO: Adicionar campo SellerAccountId na Store ou SellerProfile
-        var sellerAccountId = sellerUserId.ToString();
+        // Para onde vai o dinheiro: a conta do "Receber pelo Arah". Sem conta ativa, o repasse espera
+        // (as transações seguem prontas e o saldo fica guardado até a pessoa cadastrar).
+        // Sem o repositório (testes antigos), mantém o id da pessoa como antes.
+        string sellerAccountId;
+        if (_receivingAccounts is null)
+        {
+            sellerAccountId = sellerUserId.ToString();
+        }
+        else
+        {
+            var account = await _receivingAccounts.GetByUserAsync(sellerUserId, cancellationToken);
+            if (account is null || !account.IsActive)
+            {
+                return OperationResult.Failure("Seller has no active receiving account.");
+            }
+
+            sellerAccountId = account.ProviderAccountId!;
+        }
 
         // Criar payout no gateway
         var payoutResult = await _payoutGateway.CreatePayoutAsync(

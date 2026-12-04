@@ -126,6 +126,11 @@ class NotificationItem {
         return deliveryId == null || deliveryId.isEmpty
             ? '/deliveries'
             : '/deliveries/${Uri.encodeComponent(deliveryId)}';
+      case 'merchant':
+        final storeId = d['storeId']?.trim();
+        return storeId == null || storeId.isEmpty
+            ? '/marketplace'
+            : '/store-fiscal?storeId=${Uri.encodeQueryComponent(storeId)}';
       case 'wallet':
         return kind == 'wallet.credited' ? '/wallet/credits' : '/wallet';
       case 'demand':

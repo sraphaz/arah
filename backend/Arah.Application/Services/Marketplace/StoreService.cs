@@ -16,6 +16,7 @@ public sealed class StoreService
     private readonly IUnitOfWork _unitOfWork;
     private readonly CacheInvalidationService? _cacheInvalidation;
     private readonly CommercialStoreGateService? _commercialGate;
+    private readonly Arah.Application.Services.Fiscal.MerchantFiscalGate? _fiscalGate;
 
     public StoreService(
         IStoreRepository storeRepository,
@@ -24,7 +25,8 @@ public sealed class StoreService
         MembershipAccessRules accessRules,
         IUnitOfWork unitOfWork,
         CacheInvalidationService? cacheInvalidation = null,
-        CommercialStoreGateService? commercialGate = null)
+        CommercialStoreGateService? commercialGate = null,
+        Arah.Application.Services.Fiscal.MerchantFiscalGate? fiscalGate = null)
     {
         _storeRepository = storeRepository;
         _userRepository = userRepository;
@@ -33,6 +35,7 @@ public sealed class StoreService
         _unitOfWork = unitOfWork;
         _cacheInvalidation = cacheInvalidation;
         _commercialGate = commercialGate;
+        _fiscalGate = fiscalGate;
     }
 
     public async Task<Result<Store>> UpsertMyStoreAsync(
@@ -236,6 +239,12 @@ public sealed class StoreService
         if (!await CanManageStoreAsync(store, userId, cancellationToken))
         {
             return Result<Store>.Failure("Not authorized.");
+        }
+
+        if (enabled && _fiscalGate is not null &&
+            await _fiscalGate.GetBlockReasonAsync(store.Id, store.TerritoryId, cancellationToken) is { } fiscalBlock)
+        {
+            return Result<Store>.Failure(fiscalBlock);
         }
 
         if (enabled && _commercialGate is not null)

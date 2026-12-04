@@ -101,6 +101,8 @@ public sealed class JourneyResponseCacheTests
     [InlineData("territories/00000000-0000-0000-0000-000000000001/seller-balance/me")]
     [InlineData("territories/00000000-0000-0000-0000-000000000001/seller-balance/me/transactions")]
     [InlineData("territories/00000000-0000-0000-0000-000000000001/founding")]
+    [InlineData("marketplace-v1/stores/00000000-0000-0000-0000-000000000001/fiscal-profile")]
+    [InlineData("admin/merchant-fiscal-profiles?status=Pending")]
     [InlineData("marketplace-v1/inquiries/received/paged?pageNumber=1")]
     public void ShouldCache_WhenPathIsPerUserConsentOrExport_ReturnsFalse(string pathAndQuery)
     {

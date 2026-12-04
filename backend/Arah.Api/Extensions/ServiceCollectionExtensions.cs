@@ -145,6 +145,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<WalletQueryService>();
         services.AddScoped<MerchantCommercialService>();
         services.AddScoped<TerritoryFiscalPackService>();
+        services.AddScoped<MerchantFiscalGate>();
+        services.AddScoped<MerchantFiscalProfileService>();
         services.AddScoped<TerritoryPaymentMethodsService>();
         services.AddSingleton<IFiscalPackCatalog, InMemoryFiscalPackCatalog>();
         services.AddScoped<StoreItemService>();
@@ -436,6 +438,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IFeeSplitRuleRepository, PostgresFeeSplitRuleRepository>();
         services.AddScoped<ITerritoryFiscalPackBindingRepository, PostgresTerritoryFiscalPackBindingRepository>();
         services.AddScoped<ITerritoryPaymentMethodsConfigRepository, PostgresTerritoryPaymentMethodsConfigRepository>();
+        services.AddScoped<IMerchantFiscalProfileRepository, PostgresMerchantFiscalProfileRepository>();
         services.AddHostedService<Arah.Infrastructure.Hosting.FeeSplitRuleBootstrapHostedService>();
 
         return services;
@@ -675,6 +678,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IFeeSplitRuleRepository, InMemoryFeeSplitRuleRepository>();
         services.AddSingleton<ITerritoryFiscalPackBindingRepository, InMemoryTerritoryFiscalPackBindingRepository>();
         services.AddSingleton<ITerritoryPaymentMethodsConfigRepository, InMemoryTerritoryPaymentMethodsConfigRepository>();
+        services.AddSingleton<IMerchantFiscalProfileRepository, InMemoryMerchantFiscalProfileRepository>();
         services.AddSingleton<IWalletRepository, InMemoryWalletRepository>();
         services.AddSingleton<IConsumptionMeterRepository, InMemoryConsumptionMeterRepository>();
 

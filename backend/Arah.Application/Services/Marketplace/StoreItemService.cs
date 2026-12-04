@@ -24,6 +24,7 @@ public sealed class StoreItemService
     private readonly IUnitOfWork _unitOfWork;
     private readonly CacheInvalidationService? _cacheInvalidation;
     private readonly TerritoryModerationService? _moderationService;
+    private readonly Arah.Application.Services.Fiscal.MerchantFiscalGate? _fiscalGate;
 
     public StoreItemService(
         IStoreItemRepository itemRepository,
@@ -37,7 +38,8 @@ public sealed class StoreItemService
         TerritoryFeatureFlagGuard featureGuard,
         IUnitOfWork unitOfWork,
         CacheInvalidationService? cacheInvalidation = null,
-        TerritoryModerationService? moderationService = null)
+        TerritoryModerationService? moderationService = null,
+        Arah.Application.Services.Fiscal.MerchantFiscalGate? fiscalGate = null)
     {
         _itemRepository = itemRepository;
         _storeRepository = storeRepository;
@@ -51,6 +53,7 @@ public sealed class StoreItemService
         _unitOfWork = unitOfWork;
         _cacheInvalidation = cacheInvalidation;
         _moderationService = moderationService;
+        _fiscalGate = fiscalGate;
     }
 
     public async Task<Result<StoreItem>> CreateItemAsync(
@@ -109,6 +112,13 @@ public sealed class StoreItemService
             {
                 return Result<StoreItem>.Failure("Not authorized. Marketplace rules not met or not store owner/curator.");
             }
+        }
+
+        // FASE62.a: com o pacote fiscal ativo, item à venda só depois do cadastro fiscal aprovado.
+        if (status == ItemStatus.Active && _fiscalGate is not null &&
+            await _fiscalGate.GetBlockReasonAsync(store.Id, store.TerritoryId, cancellationToken) is { } fiscalBlock)
+        {
+            return Result<StoreItem>.Failure(fiscalBlock);
         }
 
         var mediaValidation = await NormalizeAndValidateMediaAsync(
@@ -238,6 +248,12 @@ public sealed class StoreItemService
         if (!await CanManageStoreAsync(store, userId, cancellationToken))
         {
             return Result<StoreItem>.Failure("Not authorized.");
+        }
+
+        if (status == ItemStatus.Active && item.Status != ItemStatus.Active && _fiscalGate is not null &&
+            await _fiscalGate.GetBlockReasonAsync(store.Id, store.TerritoryId, cancellationToken) is { } fiscalBlock)
+        {
+            return Result<StoreItem>.Failure(fiscalBlock);
         }
 
         List<Guid>? normalizedMediaIds = null;

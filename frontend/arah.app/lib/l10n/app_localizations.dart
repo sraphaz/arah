@@ -8294,6 +8294,216 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Ao fechar, as pessoas mais votadas viram curadoras do território. Num território em fundação, a eleição encerra a curadoria provisória de quem fundou, se ela não for eleita.'**
   String get curatorElectionHint;
+
+  /// No description provided for @fiscalTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cadastro fiscal'**
+  String get fiscalTitle;
+
+  /// No description provided for @fiscalStatusMissing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Falta enviar'**
+  String get fiscalStatusMissing;
+
+  /// No description provided for @fiscalStatusPending.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em conferência'**
+  String get fiscalStatusPending;
+
+  /// No description provided for @fiscalStatusApproved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aprovado'**
+  String get fiscalStatusApproved;
+
+  /// No description provided for @fiscalStatusRejected.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recusado: corrija e envie de novo'**
+  String get fiscalStatusRejected;
+
+  /// No description provided for @fiscalLeadRequired.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este território pede o cadastro fiscal das lojas. Envie seu CPF ou CNPJ: depois da conferência, sua loja pode publicar produtos e receber pelo app.'**
+  String get fiscalLeadRequired;
+
+  /// No description provided for @fiscalLeadOptional.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seus dados fiscais ficam guardados para quando o território passar a pedir.'**
+  String get fiscalLeadOptional;
+
+  /// No description provided for @fiscalPendingBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recebemos seu cadastro. Avisamos quando a conferência terminar.'**
+  String get fiscalPendingBody;
+
+  /// No description provided for @fiscalApprovedBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cadastro aprovado: sua loja pode vender neste território.'**
+  String get fiscalApprovedBody;
+
+  /// No description provided for @fiscalRejectedBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cadastro recusado: {reason}. Corrija e envie de novo.'**
+  String fiscalRejectedBody(String reason);
+
+  /// No description provided for @fiscalDocument.
+  ///
+  /// In pt, this message translates to:
+  /// **'Documento'**
+  String get fiscalDocument;
+
+  /// No description provided for @fiscalCpf.
+  ///
+  /// In pt, this message translates to:
+  /// **'CPF'**
+  String get fiscalCpf;
+
+  /// No description provided for @fiscalCnpj.
+  ///
+  /// In pt, this message translates to:
+  /// **'CNPJ'**
+  String get fiscalCnpj;
+
+  /// No description provided for @fiscalFullName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome completo'**
+  String get fiscalFullName;
+
+  /// No description provided for @fiscalLegalName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Razão social'**
+  String get fiscalLegalName;
+
+  /// No description provided for @fiscalRegime.
+  ///
+  /// In pt, this message translates to:
+  /// **'Regime'**
+  String get fiscalRegime;
+
+  /// No description provided for @fiscalRegimePessoaFisica.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pessoa física'**
+  String get fiscalRegimePessoaFisica;
+
+  /// No description provided for @fiscalRegimeMei.
+  ///
+  /// In pt, this message translates to:
+  /// **'MEI'**
+  String get fiscalRegimeMei;
+
+  /// No description provided for @fiscalRegimeSimples.
+  ///
+  /// In pt, this message translates to:
+  /// **'Simples Nacional'**
+  String get fiscalRegimeSimples;
+
+  /// No description provided for @fiscalRegimePresumido.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lucro presumido'**
+  String get fiscalRegimePresumido;
+
+  /// No description provided for @fiscalRegimeReal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lucro real'**
+  String get fiscalRegimeReal;
+
+  /// No description provided for @fiscalWhere.
+  ///
+  /// In pt, this message translates to:
+  /// **'Onde a loja recolhe o ISS'**
+  String get fiscalWhere;
+
+  /// No description provided for @fiscalIbge.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código IBGE do município'**
+  String get fiscalIbge;
+
+  /// No description provided for @fiscalIbgeHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'7 dígitos. Já vem com o município do território.'**
+  String get fiscalIbgeHint;
+
+  /// No description provided for @fiscalCnae.
+  ///
+  /// In pt, this message translates to:
+  /// **'CNAE principal (opcional)'**
+  String get fiscalCnae;
+
+  /// No description provided for @fiscalCnaeHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'7 dígitos, como no cartão do CNPJ.'**
+  String get fiscalCnaeHint;
+
+  /// No description provided for @fiscalPrivacy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só você e a equipe que confere veem esses dados. Eles não aparecem na loja.'**
+  String get fiscalPrivacy;
+
+  /// No description provided for @fiscalSend.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar para conferência'**
+  String get fiscalSend;
+
+  /// No description provided for @fiscalResend.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualizar e enviar de novo'**
+  String get fiscalResend;
+
+  /// No description provided for @fiscalSent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cadastro enviado para conferência'**
+  String get fiscalSent;
+
+  /// No description provided for @fiscalInvalidCpf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira o CPF: os dígitos não batem.'**
+  String get fiscalInvalidCpf;
+
+  /// No description provided for @fiscalInvalidCnpj.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira o CNPJ: os dígitos não batem.'**
+  String get fiscalInvalidCnpj;
+
+  /// No description provided for @fiscalInvalidName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Informe o nome ou a razão social.'**
+  String get fiscalInvalidName;
+
+  /// No description provided for @fiscalInvalidIbge.
+  ///
+  /// In pt, this message translates to:
+  /// **'O código do município tem 7 dígitos.'**
+  String get fiscalInvalidIbge;
+
+  /// No description provided for @fiscalInvalidCnae.
+  ///
+  /// In pt, this message translates to:
+  /// **'O CNAE tem 7 dígitos.'**
+  String get fiscalInvalidCnae;
 }
 
 class _AppLocalizationsDelegate

@@ -59,6 +59,7 @@ import 'features/wallet/presentation/wallet_receive_screen.dart';
 import 'features/wallet/presentation/wallet_screen.dart';
 import 'features/wallet/presentation/wallet_send_journey.dart';
 import 'features/wallet/presentation/wallet_settings_screen.dart';
+import 'features/fiscal/presentation/merchant_fiscal_screen.dart';
 
 GoRoute _fadeRoute({
   required String path,
@@ -275,6 +276,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       _fadeRoute(
         path: '/deliveries/:deliveryId',
         builder: (_, state) => DeliveryDetailScreen(deliveryId: state.pathParameters['deliveryId'] ?? ''),
+      ),
+      _fadeRoute(
+        path: '/store-fiscal',
+        builder: (_, state) => MerchantFiscalScreen(storeId: state.uri.queryParameters['storeId'] ?? ''),
       ),
       _fadeRoute(
         path: '/wallet',

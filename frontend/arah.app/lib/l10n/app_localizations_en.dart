@@ -4422,4 +4422,111 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get curatorElectionHint => 'When it closes, the most voted people become curators of the territory. In a founding territory, the election ends the founder\'s provisional curation if they are not elected.';
+
+  @override
+  String get fiscalTitle => 'Tax registration';
+
+  @override
+  String get fiscalStatusMissing => 'Not sent yet';
+
+  @override
+  String get fiscalStatusPending => 'Under review';
+
+  @override
+  String get fiscalStatusApproved => 'Approved';
+
+  @override
+  String get fiscalStatusRejected => 'Rejected: fix and resend';
+
+  @override
+  String get fiscalLeadRequired => 'This territory requires stores to register for tax purposes. Send your CPF or CNPJ: after review, your store can list products and get paid through the app.';
+
+  @override
+  String get fiscalLeadOptional => 'Your tax details are kept for when the territory starts requiring them.';
+
+  @override
+  String get fiscalPendingBody => 'We got your registration. We will let you know when the review is done.';
+
+  @override
+  String get fiscalApprovedBody => 'Registration approved: your store can sell in this territory.';
+
+  @override
+  String fiscalRejectedBody(String reason) {
+    return 'Registration rejected: ${reason}. Fix it and send again.';
+  }
+
+  @override
+  String get fiscalDocument => 'Document';
+
+  @override
+  String get fiscalCpf => 'CPF';
+
+  @override
+  String get fiscalCnpj => 'CNPJ';
+
+  @override
+  String get fiscalFullName => 'Full name';
+
+  @override
+  String get fiscalLegalName => 'Legal name';
+
+  @override
+  String get fiscalRegime => 'Tax regime';
+
+  @override
+  String get fiscalRegimePessoaFisica => 'Individual';
+
+  @override
+  String get fiscalRegimeMei => 'MEI (micro-entrepreneur)';
+
+  @override
+  String get fiscalRegimeSimples => 'Simples Nacional';
+
+  @override
+  String get fiscalRegimePresumido => 'Presumed profit';
+
+  @override
+  String get fiscalRegimeReal => 'Actual profit';
+
+  @override
+  String get fiscalWhere => 'Where the store pays service tax';
+
+  @override
+  String get fiscalIbge => 'Municipality IBGE code';
+
+  @override
+  String get fiscalIbgeHint => '7 digits. Prefilled with the territory municipality.';
+
+  @override
+  String get fiscalCnae => 'Main CNAE (optional)';
+
+  @override
+  String get fiscalCnaeHint => '7 digits, as on the CNPJ card.';
+
+  @override
+  String get fiscalPrivacy => 'Only you and the review team see these details. They are not shown on the store.';
+
+  @override
+  String get fiscalSend => 'Send for review';
+
+  @override
+  String get fiscalResend => 'Update and send again';
+
+  @override
+  String get fiscalSent => 'Registration sent for review';
+
+  @override
+  String get fiscalInvalidCpf => 'Check the CPF: the digits do not match.';
+
+  @override
+  String get fiscalInvalidCnpj => 'Check the CNPJ: the digits do not match.';
+
+  @override
+  String get fiscalInvalidName => 'Enter the name or legal name.';
+
+  @override
+  String get fiscalInvalidIbge => 'The municipality code has 7 digits.';
+
+  @override
+  String get fiscalInvalidCnae => 'The CNAE has 7 digits.';
 }

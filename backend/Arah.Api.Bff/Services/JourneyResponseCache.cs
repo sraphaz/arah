@@ -108,13 +108,17 @@ public sealed class JourneyResponseCache : IJourneyResponseCache
         // Conversa: mensagem nova precisa aparecer na hora para os dois lados.
         "/messages",
         // Fundação do território: muda quando alguém funda ou um morador entra.
-        "/founding"
+        "/founding",
+        // Cadastro fiscal da loja: a dona precisa ver na hora o que enviou e a conferência.
+        "/fiscal-profile"
     };
 
     /// <summary>Perguntas enviadas e recebidas no mercado (mudam a cada pergunta).</summary>
     private static readonly string[] NeverCachedPrefixes =
     {
-        "marketplace-v1/inquiries"
+        "marketplace-v1/inquiries",
+        // Fila da conferência fiscal: muda a cada aprovação.
+        "admin/merchant-fiscal-profiles"
     };
 
     private static readonly string[] NeverCachedPaths =

@@ -4,7 +4,7 @@
 **Canvas executivo**: [ops/EXECUTIVE_CANVAS.md](./ops/EXECUTIVE_CANVAS.md)  
 **Fase 16**: ✅ Completa (Finalização Completa Fases 1-15)  
 **Fase 52**: ✅ Completa (CI/CD + pipelines; build Android do CD com Java 17 fixo desde 2026-12-03)  
-**Prioridade atual**: 🔴 **FASE54** (config manual humana) + **FASE55** (v0 merchants/wallets/consumption) + **FASE62.0** (packs fiscais API) + **TI-0** (docs/contratos)  
+**Prioridade atual**: 🔴 **FASE54** (config manual humana) + **FASE55** (v0 merchants/wallets/consumption) + **FASE62.0/62.a** (packs fiscais e KYC comercial ✅) + **TI-0** (docs/contratos)  
 **Trilha nova**: 🟢 **Inteligência Territorial TI-0…TI-7** — TI-0 docs/contratos neste ciclo; MVP TI-1…TI-3 paralelo a 17–19  
 **Design app**: ✅ Ondas A–I (APP-DS-01..17) — shell, jornadas, checkout PIX, CRUD/foto produtos, saldo vendedor, QR PIX, Em breve  
 **Login parity mobile**: ✅ CI `0,70%` (limite 1%)
@@ -30,6 +30,7 @@
 **Fotos e vídeos (FASE10, app + API)**: ✅ pedidos, ofertas, hospedagens e compras coletivas com até 10 fotos e 1 vídeo (capa, carrossel, tela cheia, editar depois). Em produção, falta configurar o armazenamento em nuvem (S3 ou Azure Blob)  
 **Trocas comunitárias (FASE20, app + API)**: 🔄 1ª entrega — publicar o que dá e o que quer (sem dinheiro), vizinhos propõem, quem publicou escolhe e conversa; usa o fluxo das Demandas. Matching, eventos de troca, moeda territorial e gamificação ficam para depois  
 **Entregas entre vizinhos (FASE21, app + API)**: 🔄 1ª entrega — entregadores do território (veículo e disponibilidade), pedir entrega, aceitar (um só), retirar, entregar, desistir, cancelar e avisos; pagamento combinado entre os dois. Rotas, rastreamento ao vivo e pagamento pelo app ficam para depois  
+**KYC comercial (FASE62.a, app + API)**: ✅ cadastro fiscal da loja (CPF ou CNPJ com dígitos, razão social, município IBGE, regime e CNAE) em Minha loja; com o pacote fiscal ativo no território, a loja só publica, liga pagamentos e recebe pedido pago depois da conferência da administração (aprova ou recusa com motivo). Dados só da dona; entram na exportação LGPD e saem com a exclusão da conta. NFS-e (62.b) e guarda fiscal (62.c) pendentes  
 **Carteira territorial (FASE22, app + API)**: 🔄 1ª entrega — carteira de cada membro na moeda do território, créditos comunitários da curadoria (motivo, teto mensal, lista pública), envios entre vizinhos (saldo, chave repetida não envia de novo), Receber por QR/link e avisos. Nome, símbolo, teto, máximos e atalhos ajustáveis pela curadoria (padrões no deploy, `CommunityWallet__*`). Comprar com reais, estornos, fundos e mint automático ficam para depois  
 **Métricas (app)**: ✅ membros, novos membros, posts, eventos e vendas dos últimos 30 dias (sem o gráfico semanal: a API não tem série por dia)  
 **Gestão (UX)**: 🔄 curadoria no visual do `ManageScreen` (cabeçalho, números, fila, votação)  
@@ -102,7 +103,7 @@ Capacidade de domínio (não é trilha `kind: track` nem nova FASE*): rios, cór
 | 59 | Federação | 🟡 P2→P1 | S3 | ⏳ Pendente | [FASE59.md](./backlog-api/FASE59.md) |
 | 60 | App Implementador | 🟡 P1 | S3 | ⏳ Pendente | [FASE60.md](./backlog-api/FASE60.md) |
 | 61 | Capital Territorial | 🟢 P2 | S3–S4 | ⏳ Pendente | [FASE61.md](./backlog-api/FASE61.md) |
-| 62 | Conformidade fiscal & KYC comercial (BR) | 🔴 P0 (62.0+a) | S1 | 🟡 62.0 API ✅ · 62.a–c pendente | [FASE62.md](./backlog-api/FASE62.md) · [spec](./specs/phases/FASE62-fiscal-kyc-br.spec.yaml) · [análise](./compliance/ANALISE_FISCAL_BR.md) · [packs/jornadas](./compliance/PACOTES_FISCAIS_POR_TERRITORIO.md) |
+| 62 | Conformidade fiscal & KYC comercial (BR) | 🔴 P0 (62.0+a) | S1 | 🟡 62.0 API ✅ · 62.a ✅ (KYC comercial) · 62.b–c pendente | [FASE62.md](./backlog-api/FASE62.md) · [spec](./specs/phases/FASE62-fiscal-kyc-br.spec.yaml) · [análise](./compliance/ANALISE_FISCAL_BR.md) · [packs/jornadas](./compliance/PACOTES_FISCAIS_POR_TERRITORIO.md) |
 
 **Handoff**: [docs/handoff/](./handoff/README.md)  
 **Análise fiscal BR**: [docs/compliance/ANALISE_FISCAL_BR.md](./compliance/ANALISE_FISCAL_BR.md)

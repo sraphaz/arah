@@ -55,4 +55,39 @@ public static partial class PostgresMappers
             record.PspProvider,
             record.UpdatedAtUtc);
     }
+
+    public static void CopyTo(this MerchantFiscalProfile profile, MerchantFiscalProfileRecord record)
+    {
+        record.StoreId = profile.StoreId;
+        record.TerritoryId = profile.TerritoryId;
+        record.OwnerUserId = profile.OwnerUserId;
+        record.TaxIdType = (int)profile.TaxIdType;
+        record.TaxId = profile.TaxId;
+        record.LegalName = profile.LegalName;
+        record.MunicipalityIbge = profile.MunicipalityIbge;
+        record.TaxRegime = (int)profile.TaxRegime;
+        record.Cnae = profile.Cnae;
+        record.KycStatus = (int)profile.KycStatus;
+        record.ReviewNote = profile.ReviewNote;
+        record.SubmittedAtUtc = profile.SubmittedAtUtc;
+        record.ReviewedAtUtc = profile.ReviewedAtUtc;
+        record.ReviewedByUserId = profile.ReviewedByUserId;
+    }
+
+    public static MerchantFiscalProfile ToDomain(this MerchantFiscalProfileRecord record) =>
+        new(
+            record.StoreId,
+            record.TerritoryId,
+            record.OwnerUserId,
+            (MerchantTaxIdType)record.TaxIdType,
+            record.TaxId,
+            record.LegalName,
+            record.MunicipalityIbge,
+            (MerchantTaxRegime)record.TaxRegime,
+            record.Cnae,
+            (MerchantKycStatus)record.KycStatus,
+            record.ReviewNote,
+            DateTime.SpecifyKind(record.SubmittedAtUtc, DateTimeKind.Utc),
+            record.ReviewedAtUtc is { } reviewed ? DateTime.SpecifyKind(reviewed, DateTimeKind.Utc) : null,
+            record.ReviewedByUserId);
 }

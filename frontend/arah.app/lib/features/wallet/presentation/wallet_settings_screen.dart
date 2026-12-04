@@ -113,7 +113,11 @@ class _WalletSettingsFormState extends ConsumerState<_WalletSettingsForm> {
           );
       if (!mounted) return;
       showSuccessSnackBar(context, l10n.walletSettingsSaved);
-      if (context.canPop()) context.pop();
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        setState(() => _saving = false);
+      }
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);

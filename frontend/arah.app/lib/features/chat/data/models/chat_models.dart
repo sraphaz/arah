@@ -91,7 +91,7 @@ class DirectInboxPage {
   const DirectInboxPage({
     this.items = const [],
     this.hasMore = false,
-    this.hasUnreadElsewhere = false,
+    this.hasUnreadLater = false,
   });
 
   final List<DirectConversation> items;
@@ -99,8 +99,8 @@ class DirectInboxPage {
   /// Há página seguinte.
   final bool hasMore;
 
-  /// Há conversa não lida fora desta página (o ponto da barra de cima conta).
-  final bool hasUnreadElsewhere;
+  /// Há conversa não lida nas páginas seguintes (o ponto da barra de cima conta).
+  final bool hasUnreadLater;
 
   static DirectInboxPage fromJson(Object? json) {
     if (json is! Map) return const DirectInboxPage();
@@ -110,7 +110,7 @@ class DirectInboxPage {
           ? items.map(DirectConversation.fromJson).whereType<DirectConversation>().toList()
           : const [],
       hasMore: json['hasMore'] == true,
-      hasUnreadElsewhere: json['hasUnreadElsewhere'] == true,
+      hasUnreadLater: json['hasUnreadLater'] == true,
     );
   }
 }

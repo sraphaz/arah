@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:arah_app/core/providers/territory_provider.dart';
 import 'package:arah_app/features/chat/data/models/chat_models.dart';
 import 'package:arah_app/features/chat/data/repositories/chat_repository.dart';
@@ -36,9 +38,13 @@ class _FakeChatRepository implements ChatRepository {
   List<DirectInboxPage>? pages;
   final requestedPages = <int>[];
 
+  /// Se definido, a página 2 espera por ele (simula rede lenta).
+  Completer<void>? holdPage2;
+
   @override
   Future<DirectInboxPage> listDirect(String territoryId, {int page = 1}) async {
     requestedPages.add(page);
+    if (page == 2 && holdPage2 != null) await holdPage2!.future;
     final all = pages;
     if (all != null) return all[page - 1];
     return DirectInboxPage(items: direct);
@@ -206,7 +212,7 @@ void main() {
   test('atualizar recarrega as páginas já abertas e o ponto conta não lida fora delas', () async {
     final repo = _FakeChatRepository(const [])
       ..pages = [
-        DirectInboxPage(items: [inboxItem('c1'), inboxItem('c2')], hasMore: true, hasUnreadElsewhere: true),
+        DirectInboxPage(items: [inboxItem('c1'), inboxItem('c2')], hasMore: true, hasUnreadLater: true),
         DirectInboxPage(items: [inboxItem('c3', unread: true)]),
       ];
     final container = ProviderContainer(overrides: [
@@ -238,11 +244,42 @@ void main() {
         {'conversationId': 'c1', 'otherUserId': 'u2', 'otherDisplayName': 'Ana'},
       ],
       'hasMore': true,
-      'hasUnreadElsewhere': true,
+      'hasUnreadLater': true,
     });
     expect(page.items.single.otherDisplayName, 'Ana');
     expect(page.hasMore, isTrue);
-    expect(page.hasUnreadElsewhere, isTrue);
+    expect(page.hasUnreadLater, isTrue);
     expect(DirectInboxPage.fromJson(null).items, isEmpty);
+  });
+
+  test('trocar de aba com a próxima página a caminho não pede a mesma página de novo', () async {
+    final repo = _FakeChatRepository(const [])
+      ..pages = [
+        DirectInboxPage(items: [inboxItem('c1')], hasMore: true),
+        DirectInboxPage(items: [inboxItem('c2')], hasMore: true),
+        DirectInboxPage(items: [inboxItem('c3')]),
+      ]
+      ..holdPage2 = Completer<void>();
+    final container = ProviderContainer(overrides: [
+      chatRepositoryProvider.overrideWithValue(repo),
+      selectedTerritoryIdValueProvider.overrideWithValue('t1'),
+    ]);
+    addTearDown(container.dispose);
+    final sub = container.listen(chatListProvider, (_, __) {});
+    addTearDown(sub.close);
+    await pumpEventQueue();
+    final notifier = container.read(chatListProvider.notifier);
+
+    final pending = notifier.loadMoreDirect();
+    notifier.setTab(ChatListTab.channels);
+    notifier.setTab(ChatListTab.direct);
+    await notifier.loadMoreDirect();
+    repo.holdPage2!.complete();
+    await pending;
+    await pumpEventQueue();
+
+    expect(repo.requestedPages.where((p) => p == 2), hasLength(1));
+    expect(sub.read().directPagesLoaded, 2);
+    expect(sub.read().direct.map((d) => d.conversationId), ['c1', 'c2']);
   });
 }

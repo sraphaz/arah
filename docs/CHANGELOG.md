@@ -13,7 +13,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 - **API** (`GET api/v1/chat/direct`):
   - aceita `pageNumber` e `pageSize` (padrão 50, máximo 100), da conversa mais recente para a mais antiga;
-  - a resposta diz em `hasMore` se há próxima página e em `hasUnreadElsewhere` se há conversa não lida fora da página, para o ponto da barra de cima não depender de carregar tudo;
+  - a resposta diz em `hasMore` se há próxima página e em `hasUnreadLater` se há conversa não lida nas páginas seguintes, para o ponto da barra de cima não depender de carregar tudo;
   - conversas com quem a pessoa bloqueou não aparecem nem contam como não lidas;
   - nome e "não lida" só são calculados para as conversas da página.
 - **App**:
@@ -21,7 +21,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
   - atualizar (ou voltar de uma conversa) recarrega as páginas já abertas, então a lista não encolhe;
   - o ponto de não lida também acende com DM não lida mais abaixo.
 - Testes:
-  - serviço: páginas em ordem, não lida fora da página e conversa com bloqueado;
+  - serviço: páginas em ordem, não lida nas páginas seguintes e conversa com bloqueado;
   - app: "Carregar mais", recarga das páginas abertas, ponto de não lida e leitura da página.
 
 ### Adicionado — Salvos no servidor (2026-12-04)

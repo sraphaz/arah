@@ -233,7 +233,7 @@ public sealed class ChatService
     /// <summary>
     /// Uma página da caixa de entrada de DMs, da conversa mais recente para a mais antiga.
     /// Conversas com quem a pessoa bloqueou não aparecem (nem contam como não lidas).
-    /// <see cref="DirectInboxPage.HasUnreadElsewhere"/> diz se há não lida fora desta página,
+    /// <see cref="DirectInboxPage.HasUnreadLater"/> diz se há não lida nas páginas seguintes,
     /// para o ponto da barra de cima não depender de carregar tudo.
     /// </summary>
     public async Task<DirectInboxPage> ListDirectPageAsync(
@@ -306,23 +306,18 @@ public sealed class ChatService
                 entry.Conversation.CreatedAtUtc));
         }
 
-        var hasUnreadElsewhere = false;
-        var pageIds = pageEntries.Select(e => e.Conversation.Id).ToHashSet();
-        foreach (var entry in ordered)
+        // Só as páginas seguintes: as anteriores o app já tem (e sabe quais bloqueou).
+        var hasUnreadLater = false;
+        foreach (var entry in ordered.Skip((int)Math.Min(skip + pageEntries.Count, ordered.Count)))
         {
-            if (pageIds.Contains(entry.Conversation.Id))
-            {
-                continue;
-            }
-
             if (await HasUnreadIncomingAsync(entry.Conversation.Id, userId, entry.Me.LastReadAtUtc, entry.Stats, cancellationToken))
             {
-                hasUnreadElsewhere = true;
+                hasUnreadLater = true;
                 break;
             }
         }
 
-        return new DirectInboxPage(items, skip + pageEntries.Count < ordered.Count, hasUnreadElsewhere);
+        return new DirectInboxPage(items, skip + pageEntries.Count < ordered.Count, hasUnreadLater);
     }
 
     /// <summary>

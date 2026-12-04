@@ -15,9 +15,9 @@ public sealed record DirectConversationResponse(
 
 /// <summary>
 /// Uma página da caixa de entrada. <c>HasMore</c>: há página seguinte;
-/// <c>HasUnreadElsewhere</c>: há conversa não lida fora desta página.
+/// <c>HasUnreadLater</c>: há conversa não lida nas páginas seguintes.
 /// </summary>
 public sealed record ListDirectConversationsResponse(
     IReadOnlyList<DirectConversationResponse> Items,
     bool HasMore,
-    bool HasUnreadElsewhere);
+    bool HasUnreadLater);

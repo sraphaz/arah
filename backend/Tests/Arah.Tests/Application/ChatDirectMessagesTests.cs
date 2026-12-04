@@ -248,11 +248,11 @@ public sealed class ChatDirectMessagesTests
 
         Assert.Equal(new[] { newest, middle }, first.Items.Select(i => i.ConversationId));
         Assert.True(first.HasMore);
-        Assert.True(first.HasUnreadElsewhere);
+        Assert.True(first.HasUnreadLater);
         Assert.Equal(oldestUnread, Assert.Single(second.Items).ConversationId);
         Assert.True(Assert.Single(second.Items).HasUnread);
         Assert.False(second.HasMore);
-        Assert.False(second.HasUnreadElsewhere);
+        Assert.False(second.HasUnreadLater);
     }
 
     [Fact]
@@ -269,6 +269,20 @@ public sealed class ChatDirectMessagesTests
 
         Assert.Equal(kept, Assert.Single(page.Items).ConversationId);
         Assert.False(page.HasMore);
-        Assert.False(page.HasUnreadElsewhere);
+        Assert.False(page.HasUnreadLater);
+    }
+
+    [Fact]
+    public async Task ListDirectPage_UnreadOnEarlierPage_IsNotReportedAsLater()
+    {
+        var s = Create();
+        var now = DateTime.UtcNow;
+        await SeedDirectAsync(s, Curator, Guid.NewGuid(), now, unreadForMe: true);
+        await SeedDirectAsync(s, Curator, Guid.NewGuid(), now.AddMinutes(-10), unreadForMe: false);
+
+        var second = await s.Chat.ListDirectPageAsync(TerritoryId, Curator, 2, 1, CancellationToken.None);
+
+        Assert.False(Assert.Single(second.Items).HasUnread);
+        Assert.False(second.HasUnreadLater);
     }
 }

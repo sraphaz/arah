@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/app_providers.dart';
@@ -22,7 +23,7 @@ class ChatListState {
     this.tab = ChatListTab.direct,
     this.directPagesLoaded = 0,
     this.directHasMore = false,
-    this.directUnreadElsewhere = false,
+    this.directUnreadLater = false,
     this.isLoadingMoreDirect = false,
   });
 
@@ -40,8 +41,8 @@ class ChatListState {
   /// Há mais conversas diretas para carregar.
   final bool directHasMore;
 
-  /// O servidor avisou que há DM não lida fora das páginas carregadas.
-  final bool directUnreadElsewhere;
+  /// O servidor avisou que há DM não lida depois das páginas carregadas.
+  final bool directUnreadLater;
 
   /// Carregando a próxima página de DMs.
   final bool isLoadingMoreDirect;
@@ -59,7 +60,7 @@ class ChatListState {
   /// Como [hasUnread], sem contar DMs de quem foi bloqueado (a caixa de
   /// entrada também não as mostra).
   bool hasUnreadExcluding(Set<String> blockedUserIds) =>
-      directUnreadElsewhere ||
+      directUnreadLater ||
       direct.any((d) => d.hasUnread && !blockedUserIds.contains(d.otherUserId)) ||
       [...channels, ...groups].any((c) => c.unreadCount > 0);
 
@@ -72,7 +73,7 @@ class ChatListState {
     ChatListTab? tab,
     int? directPagesLoaded,
     bool? directHasMore,
-    bool? directUnreadElsewhere,
+    bool? directUnreadLater,
     bool? isLoadingMoreDirect,
   }) =>
       ChatListState(
@@ -84,8 +85,9 @@ class ChatListState {
         tab: tab ?? this.tab,
         directPagesLoaded: directPagesLoaded ?? this.directPagesLoaded,
         directHasMore: directHasMore ?? this.directHasMore,
-        directUnreadElsewhere: directUnreadElsewhere ?? this.directUnreadElsewhere,
-        isLoadingMoreDirect: isLoadingMoreDirect ?? false,
+        directUnreadLater: directUnreadLater ?? this.directUnreadLater,
+        // Só quem pediu a próxima página solta a trava (trocar de aba não solta).
+        isLoadingMoreDirect: isLoadingMoreDirect ?? this.isLoadingMoreDirect,
       );
 
   /// Troca a caixa de entrada pelas [pages] carregadas, sem repetir conversa.
@@ -102,7 +104,7 @@ class ChatListState {
       directPagesLoaded: pages.length,
       directHasMore: last.hasMore,
       // Fora das páginas carregadas: só a última resposta sabe.
-      directUnreadElsewhere: last.hasUnreadElsewhere,
+      directUnreadLater: last.hasUnreadLater,
     );
   }
 }
@@ -110,6 +112,11 @@ class ChatListState {
 class ChatListNotifier extends StateNotifier<ChatListState> {
   ChatListNotifier(this._ref) : super(const ChatListState()) {
     refreshAll();
+    // Bloquear ou desbloquear muda a caixa de entrada (o servidor tira as
+    // conversas com bloqueados) e o aviso de não lida mais abaixo.
+    _ref.listen<Set<String>>(blockedUserIdsProvider, (previous, next) {
+      if (previous != null && !setEquals(previous, next)) _reloadDirect();
+    });
   }
 
   final Ref _ref;
@@ -197,25 +204,44 @@ class ChatListNotifier extends StateNotifier<ChatListState> {
     return pages;
   }
 
+  /// Recarrega só a caixa de entrada de DMs, com as páginas já abertas.
+  Future<void> _reloadDirect() async {
+    final territoryId = _ref.read(selectedTerritoryIdValueProvider);
+    if (territoryId == null || territoryId.isEmpty) return;
+    try {
+      final pages = await _loadDirectPages(territoryId);
+      if (mounted) state = state.withDirectPages(pages);
+    } catch (_) {
+      // Fica a caixa de entrada que já estava na tela.
+    }
+  }
+
   /// Próxima página da caixa de entrada de DMs.
   Future<void> loadMoreDirect() async {
     final territoryId = _ref.read(selectedTerritoryIdValueProvider);
     if (territoryId == null || territoryId.isEmpty) return;
     if (!state.directHasMore || state.isLoadingMoreDirect) return;
+    final loadedBefore = state.directPagesLoaded;
     state = state.copyWith(isLoadingMoreDirect: true);
     try {
-      final next = await _repo.listDirect(territoryId, page: state.directPagesLoaded + 1);
+      final next = await _repo.listDirect(territoryId, page: loadedBefore + 1);
       if (!mounted) return;
+      // A lista foi recarregada no meio do caminho: esta página já não se encaixa.
+      if (state.directPagesLoaded != loadedBefore) {
+        state = state.copyWith(isLoadingMoreDirect: false);
+        return;
+      }
       final seen = state.direct.map((d) => d.conversationId).toSet();
       state = state.copyWith(
         direct: [...state.direct, ...next.items.where((d) => !seen.contains(d.conversationId))],
-        directPagesLoaded: state.directPagesLoaded + 1,
+        directPagesLoaded: loadedBefore + 1,
         directHasMore: next.hasMore,
-        directUnreadElsewhere: next.hasUnreadElsewhere,
+        directUnreadLater: next.hasUnreadLater,
+        isLoadingMoreDirect: false,
       );
     } catch (_) {
       // Falhou a próxima página: o que já está na tela fica; dá para tentar de novo.
-      if (mounted) state = state.copyWith();
+      if (mounted) state = state.copyWith(isLoadingMoreDirect: false);
     }
   }
 

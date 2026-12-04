@@ -15,9 +15,9 @@ public sealed record DirectConversationSummary(
 
 /// <summary>
 /// Uma página da caixa de entrada de DMs. <see cref="HasMore"/>: há página seguinte;
-/// <see cref="HasUnreadElsewhere"/>: há conversa não lida fora desta página.
+/// <see cref="HasUnreadLater"/>: há conversa não lida nas páginas seguintes.
 /// </summary>
 public sealed record DirectInboxPage(
     IReadOnlyList<DirectConversationSummary> Items,
     bool HasMore,
-    bool HasUnreadElsewhere);
+    bool HasUnreadLater);

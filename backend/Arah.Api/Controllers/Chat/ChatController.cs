@@ -62,8 +62,8 @@ public sealed class ChatController : ControllerBase
 
     /// <summary>
     /// Caixa de entrada de conversas diretas do usuário no território (mais recente primeiro),
-    /// em páginas. <c>hasMore</c>: há página seguinte; <c>hasUnreadElsewhere</c>: há conversa
-    /// não lida fora desta página. Conversas com quem o usuário bloqueou não aparecem.
+    /// em páginas. <c>hasMore</c>: há página seguinte; <c>hasUnreadLater</c>: há conversa
+    /// não lida nas páginas seguintes. Conversas com quem o usuário bloqueou não aparecem.
     /// </summary>
     [HttpGet("direct")]
     [ProducesResponseType(typeof(ListDirectConversationsResponse), StatusCodes.Status200OK)]
@@ -98,7 +98,7 @@ public sealed class ChatController : ControllerBase
                 i.HasUnread))
             .ToList(),
             page.HasMore,
-            page.HasUnreadElsewhere));
+            page.HasUnreadLater));
     }
 
     [HttpGet("conversations/{conversationId:guid}")]

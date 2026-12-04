@@ -1266,6 +1266,8 @@
   "demandInterestSend": "Enviar interesse",
   "demandInterestSent": "Interesse enviado.",
   "demandPublishOffer": "Publicar oferta",
+  "demandOfferPriceTerms": "Por {amount}",
+  "@demandOfferPriceTerms": {"placeholders": {"amount": {"type": "String"}}},
   "mediaSectionTitle": "Fotos e vídeos",
   "mediaSectionHint": "A primeira foto vira a capa. Até 10, com 1 vídeo.",
   "mediaAdd": "Adicionar",
@@ -1283,9 +1285,9 @@
   "mediaVideoFailed": "Não deu para tocar o vídeo.",
   "mediaClose": "Fechar",
   "mediaOpen": "Ver fotos e vídeos",
-  "mediaPosition": "{current} de {total}",
-  "@mediaPosition": {"placeholders": {"current": {"type": "String"}, "total": {"type": "String"}}},
   "mediaEdit": "Fotos e vídeos",
   "mediaSave": "Salvar fotos",
-  "mediaSaved": "Fotos atualizadas."
+  "mediaSaved": "Fotos atualizadas.",
+  "mediaPosition": "{current} de {total}",
+  "@mediaPosition": {"placeholders": {"current": {"type": "String"}, "total": {"type": "String"}}}
 }

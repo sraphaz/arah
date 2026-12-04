@@ -246,6 +246,9 @@ void main() {
     expect(find.text('Conserto de bicicleta'), findsOneWidget);
     expect(find.text('Ofereço aulas de violão'), findsOneWidget);
     expect(find.text('Oferta'), findsOneWidget);
+    // Na oferta o valor é preço ("Por"); no pedido, teto ("Até").
+    expect(find.textContaining(RegExp(r'^Por ')), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^Até ')), findsOneWidget);
 
     await tester.tap(find.widgetWithText(ChoiceChip, 'Ofertas'));
     await tester.pumpAndSettle();

@@ -6700,6 +6700,12 @@ abstract class AppLocalizations {
   /// **'Publicar oferta'**
   String get demandPublishOffer;
 
+  /// No description provided for @demandOfferPriceTerms.
+  ///
+  /// In pt, this message translates to:
+  /// **'Por {amount}'**
+  String demandOfferPriceTerms(String amount);
+
   /// No description provided for @mediaSectionTitle.
   ///
   /// In pt, this message translates to:
@@ -6802,12 +6808,6 @@ abstract class AppLocalizations {
   /// **'Ver fotos e vídeos'**
   String get mediaOpen;
 
-  /// No description provided for @mediaPosition.
-  ///
-  /// In pt, this message translates to:
-  /// **'{current} de {total}'**
-  String mediaPosition(String current, String total);
-
   /// No description provided for @mediaEdit.
   ///
   /// In pt, this message translates to:
@@ -6825,6 +6825,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Fotos atualizadas.'**
   String get mediaSaved;
+
+  /// No description provided for @mediaPosition.
+  ///
+  /// In pt, this message translates to:
+  /// **'{current} de {total}'**
+  String mediaPosition(String current, String total);
 }
 
 class _AppLocalizationsDelegate

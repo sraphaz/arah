@@ -48,7 +48,11 @@ String centsLabel(BuildContext context, int cents) =>
 String demandTermsLine(BuildContext context, Demand demand) {
   final l10n = AppLocalizations.of(context)!;
   final parts = <String>[
-    if (demand.budgetCents != null) l10n.demandBudget(centsLabel(context, demand.budgetCents!)),
+    // Em oferta o valor é o preço; em pedido, quanto a pessoa topa pagar ("Até").
+    if (demand.budgetCents != null)
+      demand.isOffer
+          ? l10n.demandOfferPriceTerms(centsLabel(context, demand.budgetCents!))
+          : l10n.demandBudget(centsLabel(context, demand.budgetCents!)),
     if (demand.neededBy != null)
       l10n.demandNeededBy(DateFormat.yMd(Localizations.localeOf(context).toLanguageTag()).format(demand.neededBy!.toLocal())),
     if (demand.category != null) demand.category!,

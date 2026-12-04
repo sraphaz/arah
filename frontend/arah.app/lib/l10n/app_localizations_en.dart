@@ -3548,6 +3548,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get demandPublishOffer => 'Publish offer';
 
   @override
+  String demandOfferPriceTerms(String amount) {
+    return 'For ${amount}';
+  }
+
+  @override
   String get mediaSectionTitle => 'Photos and videos';
 
   @override
@@ -3599,11 +3604,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mediaOpen => 'View photos and videos';
 
   @override
-  String mediaPosition(String current, String total) {
-    return '${current} of ${total}';
-  }
-
-  @override
   String get mediaEdit => 'Photos and videos';
 
   @override
@@ -3611,4 +3611,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mediaSaved => 'Photos updated.';
+
+  @override
+  String mediaPosition(String current, String total) {
+    return '${current} of ${total}';
+  }
 }

@@ -1266,6 +1266,8 @@
   "demandInterestSend": "Send interest",
   "demandInterestSent": "Interest sent.",
   "demandPublishOffer": "Publish offer",
+  "demandOfferPriceTerms": "For {amount}",
+  "@demandOfferPriceTerms": {"placeholders": {"amount": {"type": "String"}}},
   "mediaSectionTitle": "Photos and videos",
   "mediaSectionHint": "The first photo is the cover. Up to 10, with 1 video.",
   "mediaAdd": "Add",
@@ -1283,9 +1285,9 @@
   "mediaVideoFailed": "Could not play the video.",
   "mediaClose": "Close",
   "mediaOpen": "View photos and videos",
-  "mediaPosition": "{current} of {total}",
-  "@mediaPosition": {"placeholders": {"current": {"type": "String"}, "total": {"type": "String"}}},
   "mediaEdit": "Photos and videos",
   "mediaSave": "Save photos",
-  "mediaSaved": "Photos updated."
+  "mediaSaved": "Photos updated.",
+  "mediaPosition": "{current} of {total}",
+  "@mediaPosition": {"placeholders": {"current": {"type": "String"}, "total": {"type": "String"}}}
 }

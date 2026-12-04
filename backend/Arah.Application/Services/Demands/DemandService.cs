@@ -144,10 +144,11 @@ public sealed class DemandService
         var rawOffset = 0;
         while (visible.Count < needed)
         {
-            var batch = await _demands.ListByTerritoryAsync(territoryId, statuses, rawOffset, ScanBatchSize, cancellationToken);
+            // Tipo e direção filtram no banco; só a visibilidade (moradores, bloqueios) fica aqui.
+            var batch = await _demands.ListByTerritoryAsync(
+                territoryId, statuses, rawOffset, ScanBatchSize, cancellationToken, kind, direction);
             rawOffset += batch.Count;
-            visible.AddRange(batch.Where(d =>
-                (kind is null || d.Kind == kind) && (direction is null || d.Direction == direction) && viewer.CanSee(d)));
+            visible.AddRange(batch.Where(viewer.CanSee));
             if (batch.Count < ScanBatchSize)
             {
                 break;

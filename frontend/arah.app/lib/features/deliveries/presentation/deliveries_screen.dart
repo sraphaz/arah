@@ -138,12 +138,20 @@ class _CourierCard extends ConsumerWidget {
     if (c == null) {
       return ArahCard(
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const ArahIconTile(symbol: 'two_wheeler', tone: ArahTone.water),
             const SizedBox(width: ArahSpace.md),
-            Expanded(child: Text(l10n.deliveryCourierLead, style: context.type.bodySm)),
-            const SizedBox(width: ArahSpace.sm),
-            ArahButton(label: l10n.deliveryBecomeCourier, size: ArahButtonSize.sm, onPressed: open),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.deliveryCourierLead, style: context.type.bodySm),
+                  const SizedBox(height: ArahSpace.sm),
+                  ArahButton(label: l10n.deliveryBecomeCourier, symbol: 'two_wheeler', size: ArahButtonSize.sm, onPressed: open),
+                ],
+              ),
+            ),
           ],
         ),
       );
@@ -208,11 +216,12 @@ class DeliveryCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
+                const SizedBox(height: ArahSpace.xs),
+                // Selo embaixo: o trajeto fica com a largura toda.
+                ArahBadge(statusText, tone: tone),
               ],
             ),
           ),
-          const SizedBox(width: ArahSpace.sm),
-          ArahBadge(statusText, tone: tone),
         ],
       ),
     );

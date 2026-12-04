@@ -1127,5 +1127,8 @@
   "groupBuyPricesMustDrop": "O preço não pode subir quando a quantidade aumenta.",
   "groupBuyActionError": "Não foi possível concluir. Tente de novo.",
   "groupBuyTierHeader": "{count}+ {unit}",
-  "@groupBuyTierHeader": {"placeholders": {"count": {"type": "String"}, "unit": {"type": "String"}}}
+  "@groupBuyTierHeader": {"placeholders": {"count": {"type": "String"}, "unit": {"type": "String"}}},
+  "groupBuyDecrease": "Diminuir quantidade",
+  "groupBuyIncrease": "Aumentar quantidade",
+  "groupBuyInvalidDeadline": "Escolha um prazo entre amanhã e 180 dias."
 }

@@ -1094,7 +1094,7 @@
   "@groupBuyMine": {"placeholders": {"count": {"type": "String"}}},
   "groupBuyLeave": "Leave the group buy",
   "groupBuyQuantity": "Quantity",
-  "groupBuyClosedNotice": "This group buy is no longer taking part.",
+  "groupBuyClosedNotice": "This group buy is no longer accepting participants.",
   "groupBuyParticipants": "Who joined",
   "groupBuyNoParticipants": "Nobody has joined yet.",
   "groupBuyConfirm": "Close the deal",
@@ -1127,5 +1127,8 @@
   "groupBuyPricesMustDrop": "The price cannot go up as the quantity grows.",
   "groupBuyActionError": "Could not complete. Try again.",
   "groupBuyTierHeader": "{count}+ {unit}",
-  "@groupBuyTierHeader": {"placeholders": {"count": {"type": "String"}, "unit": {"type": "String"}}}
+  "@groupBuyTierHeader": {"placeholders": {"count": {"type": "String"}, "unit": {"type": "String"}}},
+  "groupBuyDecrease": "Decrease quantity",
+  "groupBuyIncrease": "Increase quantity",
+  "groupBuyInvalidDeadline": "Choose a deadline between tomorrow and 180 days from now."
 }

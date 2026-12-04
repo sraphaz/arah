@@ -189,9 +189,10 @@ public sealed class GroupBuyService
             return CommunityResult<GroupBuyDetail>.Fail(CommunityError.Forbidden, "You cannot take part in this group buy.");
         }
 
-        var now = DateTime.UtcNow;
         var before = await TotalAsync(groupBuyId, cancellationToken);
         var existing = await _groupBuys.GetParticipantAsync(groupBuyId, userId, cancellationToken);
+        // Hora lida logo antes da gravação condicional, que confere o prazo.
+        var now = DateTime.UtcNow;
         var participant = new GroupBuyParticipant(groupBuyId, userId, quantity, existing?.JoinedAtUtc ?? now, now);
         if (!await _groupBuys.TryUpsertParticipantAsync(participant, now, cancellationToken))
         {

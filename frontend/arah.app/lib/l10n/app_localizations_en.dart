@@ -3044,7 +3044,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupBuyQuantity => 'Quantity';
 
   @override
-  String get groupBuyClosedNotice => 'This group buy is no longer taking part.';
+  String get groupBuyClosedNotice => 'This group buy is no longer accepting participants.';
 
   @override
   String get groupBuyParticipants => 'Who joined';
@@ -3143,4 +3143,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String groupBuyTierHeader(String count, String unit) {
     return '${count}+ ${unit}';
   }
+
+  @override
+  String get groupBuyDecrease => 'Decrease quantity';
+
+  @override
+  String get groupBuyIncrease => 'Increase quantity';
+
+  @override
+  String get groupBuyInvalidDeadline => 'Choose a deadline between tomorrow and 180 days from now.';
 }

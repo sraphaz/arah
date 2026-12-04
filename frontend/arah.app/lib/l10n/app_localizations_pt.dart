@@ -3151,4 +3151,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String groupBuyTierHeader(String count, String unit) {
     return '${count}+ ${unit}';
   }
+
+  @override
+  String get groupBuyDecrease => 'Diminuir quantidade';
+
+  @override
+  String get groupBuyIncrease => 'Aumentar quantidade';
+
+  @override
+  String get groupBuyInvalidDeadline => 'Escolha um prazo entre amanhã e 180 dias.';
 }

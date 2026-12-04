@@ -74,6 +74,31 @@ class _FakeRepo implements GroupBuysRepository {
   }
 
   @override
+  Future<GroupBuyDetail> cancel(String id) async {
+    calls.add('cancel');
+    return detail!;
+  }
+
+  List<GroupBuyTier>? createdTiers;
+  DateTime? createdDeadline;
+
+  @override
+  Future<GroupBuyDetail> create({
+    required String territoryId,
+    required String title,
+    String? description,
+    required String unit,
+    required int goalQuantity,
+    required List<GroupBuyTier> tiers,
+    required DateTime deadline,
+  }) async {
+    calls.add('create:$title:$unit:$goalQuantity');
+    createdTiers = tiers;
+    createdDeadline = deadline;
+    return GroupBuyDetail(groupBuy: _groupBuy(organizer: true));
+  }
+
+  @override
   Future<GroupBuyDetail> confirm(String id) async {
     calls.add('confirm');
     return detail!;
@@ -183,7 +208,7 @@ void main() {
 
     expect(find.textContaining('Economia de'), findsOneWidget);
     expect(find.textContaining('Faltam 8'), findsOneWidget);
-    await tester.tap(find.byTooltip('+'));
+    await tester.tap(find.byTooltip('Aumentar quantidade'));
     await tester.pump();
     expect(find.text('2 famílias'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Entrar na compra coletiva'), 200, scrollable: find.byType(Scrollable).first);
@@ -209,5 +234,64 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Fechar a compra'));
     await tester.pumpAndSettle();
     expect(repo.calls, contains('confirm'));
+  });
+
+  test('prazo escolhido fica dentro dos 180 dias', () {
+    final now = DateTime(2026, 12, 4, 10);
+    final last = clampGroupBuyDeadline(now.add(const Duration(days: 180)), now);
+    expect(last.isAfter(now.add(const Duration(days: 180))), isFalse);
+    expect(isValidGroupBuyDeadline(last, now), isTrue);
+    expect(clampGroupBuyDeadline(DateTime(2026, 12, 20), now), DateTime(2026, 12, 20, 23, 59));
+    expect(isValidGroupBuyDeadline(now.add(const Duration(minutes: 30)), now), isFalse);
+  });
+
+  testWidgets('quem organizou cancela a compra', (tester) async {
+    final repo = _FakeRepo(detail: GroupBuyDetail(groupBuy: _groupBuy(organizer: true)));
+    await tester.pumpWidget(_app(repo, const GroupBuyDetailScreen(groupBuyId: 'g1')));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('Cancelar compra'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('Cancelar compra'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Cancelar compra'));
+    await tester.pumpAndSettle();
+    expect(repo.calls, contains('cancel'));
+  });
+
+  testWidgets('abrir compra com cinco faixas', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repo = _FakeRepo();
+    await tester.pumpWidget(_app(repo, const Scaffold(body: CreateGroupBuySheet(territoryId: 't1'))));
+    await tester.pumpAndSettle();
+
+    Finder field(String label) => find.widgetWithText(TextField, label);
+    await tester.enterText(field('O que vamos comprar juntos?'), 'Placas solares');
+    await tester.enterText(field('Meta (quantidade)'), '30');
+    await tester.enterText(field('Unidade (ex.: famílias, kg, caixas)'), 'famílias');
+
+    for (var i = 1; i < 5; i++) {
+      final add = find.text('Adicionar faixa');
+      await tester.scrollUntilVisible(add, 200, scrollable: find.byType(Scrollable).first);
+      await tester.tap(add);
+      await tester.pump();
+    }
+    expect(find.text('Adicionar faixa'), findsNothing);
+
+    final mins = find.widgetWithText(TextField, 'A partir de');
+    final prices = find.widgetWithText(TextField, 'Preço de cada');
+    expect(mins, findsNWidgets(5));
+    for (var i = 0; i < 5; i++) {
+      await tester.enterText(mins.at(i), '${(i + 1) * 10}');
+      await tester.enterText(prices.at(i), '${3500 - i * 400}');
+    }
+
+    final publish = find.text('Abrir compra coletiva');
+    await tester.scrollUntilVisible(publish, 200, scrollable: find.byType(Scrollable).first);
+    await tester.tap(publish);
+    await tester.pumpAndSettle();
+    expect(repo.calls, contains('create:Placas solares:famílias:30'));
+    expect(repo.createdTiers!.map((t) => t.minQuantity), [10, 20, 30, 40, 50]);
   });
 }

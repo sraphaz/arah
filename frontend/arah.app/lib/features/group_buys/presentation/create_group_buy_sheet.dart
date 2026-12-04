@@ -54,6 +54,20 @@ List<GroupBuyTier>? parseTiers(List<(String, String)> rows, {required void Funct
   return tiers;
 }
 
+/// Prazos que a API aceita: de 1 hora a 180 dias (com folga de alguns minutos para o envio).
+const groupBuyMinDeadlineAhead = Duration(hours: 1, minutes: 5);
+const groupBuyMaxDeadlineAhead = Duration(days: 180, minutes: -5);
+
+/// Fim do dia escolhido, limitado ao máximo de 180 dias a partir de [now].
+DateTime clampGroupBuyDeadline(DateTime picked, DateTime now) {
+  final endOfDay = DateTime(picked.year, picked.month, picked.day, 23, 59);
+  final latest = now.add(groupBuyMaxDeadlineAhead);
+  return endOfDay.isAfter(latest) ? latest : endOfDay;
+}
+
+bool isValidGroupBuyDeadline(DateTime deadline, DateTime now) =>
+    !deadline.isBefore(now.add(groupBuyMinDeadlineAhead)) && !deadline.isAfter(now.add(groupBuyMaxDeadlineAhead));
+
 class CreateGroupBuySheet extends ConsumerStatefulWidget {
   const CreateGroupBuySheet({super.key, required this.territoryId});
 
@@ -64,7 +78,7 @@ class CreateGroupBuySheet extends ConsumerStatefulWidget {
 }
 
 class _CreateGroupBuySheetState extends ConsumerState<CreateGroupBuySheet> {
-  static const _maxTiers = 3;
+  static const _maxTiers = 5;
 
   final _title = TextEditingController();
   final _description = TextEditingController();
@@ -97,8 +111,8 @@ class _CreateGroupBuySheetState extends ConsumerState<CreateGroupBuySheet> {
       lastDate: now.add(const Duration(days: 180)),
     );
     if (picked != null && mounted) {
-      // Até o fim do dia escolhido.
-      setState(() => _deadline = DateTime(picked.year, picked.month, picked.day, 23, 59));
+      // Até o fim do dia escolhido, sem passar dos 180 dias que a API aceita.
+      setState(() => _deadline = clampGroupBuyDeadline(picked, DateTime.now()));
     }
   }
 
@@ -107,6 +121,10 @@ class _CreateGroupBuySheetState extends ConsumerState<CreateGroupBuySheet> {
     final goal = int.tryParse(_goal.text.trim());
     if (_title.text.trim().isEmpty || _unit.text.trim().isEmpty || goal == null || goal < 1) {
       showErrorSnackBar(context, l10n.groupBuyInvalidForm);
+      return;
+    }
+    if (!isValidGroupBuyDeadline(_deadline, DateTime.now())) {
+      showErrorSnackBar(context, l10n.groupBuyInvalidDeadline);
       return;
     }
     String? problem;

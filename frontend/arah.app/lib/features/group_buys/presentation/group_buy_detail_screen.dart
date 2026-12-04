@@ -273,7 +273,7 @@ class _QuantityStepper extends StatelessWidget {
         children: [
           Expanded(child: Text(label, style: context.type.body)),
           IconButton(
-            tooltip: '−',
+            tooltip: AppLocalizations.of(context)!.groupBuyDecrease,
             onPressed: enabled && value > 1 ? () => onChanged(value - 1) : null,
             icon: ArahMaterialSymbol('remove', size: 20, color: Theme.of(context).colorScheme.onSurface),
           ),
@@ -282,7 +282,7 @@ class _QuantityStepper extends StatelessWidget {
             child: Text('$value $unit', style: context.type.cardTitle),
           ),
           IconButton(
-            tooltip: '+',
+            tooltip: AppLocalizations.of(context)!.groupBuyIncrease,
             onPressed: enabled && value < _max ? () => onChanged(value + 1) : null,
             icon: ArahMaterialSymbol('add', size: 20, color: Theme.of(context).colorScheme.onSurface),
           ),

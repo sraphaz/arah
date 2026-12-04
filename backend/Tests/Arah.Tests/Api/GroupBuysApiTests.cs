@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Net.Http.Json;
 using Arah.Api.Contracts.GroupBuys;
 using Arah.Tests.TestHelpers;
@@ -37,5 +37,19 @@ public sealed class GroupBuysApiTests
         Assert.Empty(list!.Items);
         Assert.Equal(HttpStatusCode.Forbidden, create.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
+    }
+
+    [Fact]
+    public async Task Create_WithNullTier_Returns400()
+    {
+        using var factory = new ApiFactory();
+        using var client = factory.CreateClient();
+        var token = await AuthTestHelper.LoginForTokenAsync(client, "google", "group-buy-null-tier");
+        AuthTestHelper.SetupAuthenticatedClient(client, token);
+
+        var create = await client.PostAsJsonAsync("api/v1/group-buys", new CreateGroupBuyRequest(
+            Guid.NewGuid(), "Placas solares", null, "famílias", 30, new GroupBuyTierDto[] { null! }, DateTime.UtcNow.AddDays(10)));
+
+        Assert.Equal(HttpStatusCode.BadRequest, create.StatusCode);
     }
 }

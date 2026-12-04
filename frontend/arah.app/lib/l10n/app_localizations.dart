@@ -5937,6 +5937,24 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{count}+ {unit}'**
   String groupBuyTierHeader(String count, String unit);
+
+  /// No description provided for @groupBuyDecrease.
+  ///
+  /// In pt, this message translates to:
+  /// **'Diminuir quantidade'**
+  String get groupBuyDecrease;
+
+  /// No description provided for @groupBuyIncrease.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aumentar quantidade'**
+  String get groupBuyIncrease;
+
+  /// No description provided for @groupBuyInvalidDeadline.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha um prazo entre amanhã e 180 dias.'**
+  String get groupBuyInvalidDeadline;
 }
 
 class _AppLocalizationsDelegate

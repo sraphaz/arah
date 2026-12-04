@@ -199,6 +199,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<GroupBuyService>();
         services.AddScoped<StayService>();
         services.AddScoped<DeliveryService>();
+        services.AddScoped<CommunityWalletService>();
         // FASE10: fotos e vídeos de pedidos, ofertas, hospedagens e compras coletivas.
         services.AddScoped<Arah.Application.Services.Media.IMediaOwnerResolver, Arah.Application.Services.Media.DemandMediaOwnerResolver>();
         services.AddScoped<Arah.Application.Services.Media.IMediaOwnerResolver, Arah.Application.Services.Media.StayListingMediaOwnerResolver>();
@@ -305,6 +306,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IEventHandler<ConnectionRequestedEvent>, ConnectionRequestedNotificationHandler>();
         services.AddScoped<IEventHandler<DemandNotificationEvent>, DemandNotificationHandler>();
         services.AddScoped<IEventHandler<DeliveryNotificationEvent>, DeliveryNotificationHandler>();
+        services.AddScoped<IEventHandler<WalletNotificationEvent>, WalletNotificationHandler>();
         services.AddScoped<IEventHandler<GroupBuyNotificationEvent>, GroupBuyNotificationHandler>();
         services.AddScoped<IEventHandler<ConnectionAcceptedEvent>, ConnectionAcceptedNotificationHandler>();
 
@@ -492,6 +494,7 @@ public static class ServiceCollectionExtensions
 
         // Media Storage Configuration
         services.Configure<MediaStorageOptions>(configuration.GetSection("MediaStorage"));
+        services.AddSingleton(configuration.GetSection(CommunityWalletOptions.SectionName).Get<CommunityWalletOptions>() ?? new CommunityWalletOptions());
 
         // Media Storage Factory
         services.AddSingleton<MediaStorageFactory>();

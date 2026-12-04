@@ -109,11 +109,14 @@ public static class BffJourneyRegistry
     /// <summary>Entregas entre vizinhos (api/v1/deliveries): entregadores, pedir, aceitar, retirar e entregar.</summary>
     public const string Deliveries = "deliveries";
 
+    /// <summary>Carteira territorial em Aratá (FASE22).</summary>
+    public const string CommunityWallet = "community-wallet";
+
     /// <summary>
     /// Jornadas cujos GETs nunca saem do cache do BFF: só mutações, dados de sessão, ou listas
     /// que o próprio usuário muda e precisa ver na hora (notificações lidas).
     /// </summary>
-    public static IReadOnlyList<string> NonCacheableJourneys { get; } = new[] { Auth, Reports, Blocks, Notifications, EventsV1, People, JoinRequests, Coupons, Analytics, Demands, GroupBuys, Stays, Deliveries };
+    public static IReadOnlyList<string> NonCacheableJourneys { get; } = new[] { Auth, Reports, Blocks, Notifications, EventsV1, People, JoinRequests, Coupons, Analytics, Demands, GroupBuys, Stays, Deliveries, CommunityWallet };
 
     /// <summary>Mapeamento jornada → path base na API (sem barra inicial). Jornadas v2: api/v2/journeys/&lt;nome&gt;; v1: api/v1/...</summary>
     public static readonly IReadOnlyDictionary<string, string> JourneyToApiPathBase =
@@ -152,7 +155,8 @@ public static class BffJourneyRegistry
             [Demands] = "api/v1/demands",
             [GroupBuys] = "api/v1/group-buys",
             [Stays] = "api/v1/stays",
-            [Deliveries] = "api/v1/deliveries"
+            [Deliveries] = "api/v1/deliveries",
+            [CommunityWallet] = "api/v1/community-wallet"
         };
 
     /// <summary>Retorna o path base na API para a jornada (ex: api/v1/auth). Se a jornada for desconhecida, usa api/v2/journeys/&lt;nome&gt;.</summary>
@@ -487,6 +491,15 @@ public static class BffJourneyRegistry
                 new("{deliveryId}/release", "POST", "Não vou poder ir (o entregador, antes de retirar): volta a ficar aberto."),
                 new("{deliveryId}/cancel", "POST", "Cancela (quem pediu, antes da retirada); o entregador é avisado.")
             },
+            [CommunityWallet] = new List<JourneyEndpoint>
+            {
+                new("", "GET", "Minha carteira no território: saldo em Aratá, quanto existe, créditos do mês e teto. Query: territoryId."),
+                new("entries", "GET", "Movimentações da minha carteira. Query: territoryId, pageNumber, pageSize. Resposta com hasMore."),
+                new("credits", "GET", "Créditos comunitários do território (lista pública). Query: territoryId, pageNumber, pageSize."),
+                new("credits", "POST", "Dá um crédito comunitário (curadoria): territoryId, toUserId, amount, reason, idempotencyKey. 409 no teto do mês."),
+                new("recipients", "GET", "Membros do território pelo nome, para enviar. Query: territoryId, q."),
+                new("transfers", "POST", "Envia Aratá: territoryId, toUserId, amount, note, idempotencyKey. 409 sem saldo; a mesma chave não envia de novo.")
+            },
             [Analytics] = new List<JourneyEndpoint>
             {
                 new("territories/{territoryId}/stats", "GET", "Números do território: membros, novos membros em 30 dias, posts, eventos e vendas no período. Query: fromUtc, toUtc.")
@@ -656,7 +669,8 @@ public static class BffJourneyRegistry
         Demands,
         GroupBuys,
         Stays,
-        Deliveries
+        Deliveries,
+        CommunityWallet
     };
 
     /// <summary>Retorna pathAndQuery esperado para a API (ex: onboarding/suggested-territories).</summary>

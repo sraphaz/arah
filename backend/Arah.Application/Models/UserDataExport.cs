@@ -30,7 +30,13 @@ public sealed record CommunityExportData
     public IReadOnlyList<StayRequestExportData> StayRequests { get; init; } = Array.Empty<StayRequestExportData>();
     public IReadOnlyList<CourierExportData> CourierProfiles { get; init; } = Array.Empty<CourierExportData>();
     public IReadOnlyList<DeliveryExportData> Deliveries { get; init; } = Array.Empty<DeliveryExportData>();
+
+    /// <summary>Lançamentos da carteira territorial (Aratá), em todos os territórios.</summary>
+    public IReadOnlyList<WalletEntryExportData> WalletEntries { get; init; } = Array.Empty<WalletEntryExportData>();
 }
+
+public sealed record WalletEntryExportData(
+    Guid Id, Guid TerritoryId, string Kind, long Amount, Guid? CounterpartyUserId, string? Note, DateTime CreatedAtUtc);
 
 public sealed record ReceivingAccountExportData(
     string HolderName, string DocumentType, string Document, string PixKeyType, string PixKey, string Status, DateTime CreatedAtUtc);

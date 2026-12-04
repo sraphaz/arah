@@ -18,6 +18,7 @@ public sealed class CommunityDataExporter
     private readonly IGroupBuyRepository _groupBuys;
     private readonly IStayRepository _stays;
     private readonly IDeliveryRepository _deliveries;
+    private readonly ICommunityWalletRepository? _wallets;
 
     public CommunityDataExporter(
         ITerritoryMembershipRepository memberships,
@@ -25,8 +26,10 @@ public sealed class CommunityDataExporter
         IDemandRepository demands,
         IGroupBuyRepository groupBuys,
         IStayRepository stays,
-        IDeliveryRepository deliveries)
+        IDeliveryRepository deliveries,
+        ICommunityWalletRepository? wallets = null)
     {
+        _wallets = wallets;
         _memberships = memberships;
         _receivingAccounts = receivingAccounts;
         _demands = demands;
@@ -98,6 +101,9 @@ public sealed class CommunityDataExporter
         }
 
         var offers = await AllAsync((skip, take) => _demands.ListOffersByUserAsync(userId, skip, take, ct));
+        var walletEntries = _wallets is null
+            ? new List<Arah.Domain.Wallets.CommunityLedgerEntry>()
+            : await AllAsync((skip, take) => _wallets.ListEntriesByUserAsync(userId, skip, take, ct));
 
         return new CommunityExportData
         {
@@ -112,7 +118,9 @@ public sealed class CommunityDataExporter
             StayListings = listings,
             StayRequests = stayRequests,
             CourierProfiles = couriers,
-            Deliveries = deliveries
+            Deliveries = deliveries,
+            WalletEntries = walletEntries.Select(e => new WalletEntryExportData(
+                e.Id, e.TerritoryId, e.Kind.ToString(), e.Amount, e.CounterpartyUserId, e.Note, e.CreatedAtUtc)).ToList()
         };
     }
 

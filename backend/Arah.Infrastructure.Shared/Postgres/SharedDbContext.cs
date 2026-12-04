@@ -28,6 +28,7 @@ public sealed class SharedDbContext : DbContext
     public DbSet<ReceivingAccountRecord> ReceivingAccounts => Set<ReceivingAccountRecord>();
     public DbSet<CourierProfileRecord> CourierProfiles => Set<CourierProfileRecord>();
     public DbSet<DeliveryRequestRecord> DeliveryRequests => Set<DeliveryRequestRecord>();
+    public DbSet<CommunityLedgerEntryRecord> CommunityLedgerEntries => Set<CommunityLedgerEntryRecord>();
     public DbSet<StayRequestRecord> StayRequests => Set<StayRequestRecord>();
     public DbSet<TerritoryMembershipRecord> TerritoryMemberships => Set<TerritoryMembershipRecord>();
     public DbSet<MembershipSettingsRecord> MembershipSettings => Set<MembershipSettingsRecord>();
@@ -121,6 +122,7 @@ public sealed class SharedDbContext : DbContext
         ConfigureStays(modelBuilder);
         ConfigureReceivingAccounts(modelBuilder);
         ConfigureDeliveries(modelBuilder);
+        ConfigureCommunityWallets(modelBuilder);
         ConfigureVoting(modelBuilder);
         ConfigureTerritoryModerationRule(modelBuilder);
         ConfigureTerritoryCharacterization(modelBuilder);
@@ -212,6 +214,20 @@ public sealed class SharedDbContext : DbContext
     }
 
     /// <summary>Hospedagem (FASE18).</summary>
+    /// <summary>Carteira territorial (FASE22): livro de lançamentos, só acrescenta.</summary>
+    private static void ConfigureCommunityWallets(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<CommunityLedgerEntryRecord>(entity =>
+        {
+            entity.ToTable("community_ledger_entries");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Kind).HasConversion<int>();
+            entity.Property(e => e.Note).HasMaxLength(140);
+            entity.Property(e => e.IdempotencyKey).HasMaxLength(120);
+            entity.Property(e => e.CreatedAtUtc).HasColumnType("timestamp with time zone");
+        });
+    }
+
     /// <summary>Entregas entre vizinhos (FASE21).</summary>
     private static void ConfigureDeliveries(ModelBuilder modelBuilder)
     {

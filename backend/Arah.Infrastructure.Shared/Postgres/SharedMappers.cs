@@ -822,4 +822,22 @@ public static class SharedMappers
         new(record.Id, record.ListingId, record.TerritoryId, record.HostUserId, record.GuestUserId, record.CheckIn, record.CheckOut,
             record.Guests, record.Message, record.NightlyPriceCents, record.Status, record.CreatedAtUtc, record.UpdatedAtUtc,
             record.CleaningFeeCents, record.CheckedInAtUtc, record.CheckedOutAtUtc);
+
+    public static CommunityLedgerEntryRecord ToRecord(this Arah.Domain.Wallets.CommunityLedgerEntry e) => new()
+    {
+        Id = e.Id,
+        TerritoryId = e.TerritoryId,
+        AccountUserId = e.AccountUserId,
+        Amount = e.Amount,
+        Kind = e.Kind,
+        OperationId = e.OperationId,
+        CounterpartyUserId = e.CounterpartyUserId,
+        Note = e.Note,
+        IdempotencyKey = e.IdempotencyKey,
+        CreatedAtUtc = e.CreatedAtUtc
+    };
+
+    public static Arah.Domain.Wallets.CommunityLedgerEntry ToDomain(this CommunityLedgerEntryRecord r) =>
+        new(r.Id, r.TerritoryId, r.AccountUserId, r.Amount, r.Kind, r.OperationId, r.CounterpartyUserId, r.Note,
+            r.IdempotencyKey, DateTime.SpecifyKind(r.CreatedAtUtc, DateTimeKind.Utc));
 }

@@ -126,7 +126,8 @@ public sealed class DemandServiceTests
         var demand = await DemandAsync(f, creator);
 
         Assert.Equal(DemandError.Forbidden, (await OfferAsync(f, creator, demand.Id)).Error);
-        Assert.Equal(DemandError.Forbidden, (await OfferAsync(f, stranger, demand.Id)).Error);
+        // Quem não é membro nem vê o pedido.
+        Assert.Equal(DemandError.NotFound, (await OfferAsync(f, stranger, demand.Id)).Error);
         Assert.True((await OfferAsync(f, visitor, demand.Id)).IsSuccess);
         Assert.Equal(DemandError.Conflict, (await OfferAsync(f, visitor, demand.Id)).Error);
 

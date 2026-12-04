@@ -3,10 +3,12 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../core/providers/app_providers.dart';
 import '../../../auth/presentation/providers/auth_state_provider.dart';
+import '../../data/saved_posts_repository.dart';
 
-/// Post guardado pelo botão "Salvar" do card. Fica no aparelho (ainda não há
-/// endpoint de salvos no BFF); guarda o suficiente para listar e reabrir.
+/// Post guardado pelo botão "Salvar" do card. Fica no servidor (o mesmo em
+/// qualquer aparelho) e numa cópia local, para abrir rápido e sem rede.
 class SavedPost {
   const SavedPost({
     required this.postId,
@@ -51,45 +53,106 @@ const savedPostsPrefsKey = 'arah_saved_posts';
 /// Chave dos salvos de um usuário: cada conta no aparelho tem a sua lista.
 String savedPostsKeyFor(String ownerId) => '$savedPostsPrefsKey.$ownerId';
 
+final savedPostsRepositoryProvider = Provider<SavedPostsRepository>(
+  (ref) => SavedPostsRepository(client: ref.watch(bffClientProvider)),
+);
+
 /// Salvos do usuário logado, do mais recente para o mais antigo. Trocar de
 /// conta recria a lista; sem usuário identificado, os salvos ficam só na
 /// memória (nada é gravado sem dono).
 final savedPostsProvider =
     StateNotifierProvider<SavedPostsNotifier, List<SavedPost>>(
-  (ref) => SavedPostsNotifier(ref.watch(currentUserIdProvider))..load(),
+  (ref) => SavedPostsNotifier(
+    ref.watch(currentUserIdProvider),
+    repository: () => ref.read(savedPostsRepositoryProvider),
+  )..load(),
 );
 
 class SavedPostsNotifier extends StateNotifier<List<SavedPost>> {
-  SavedPostsNotifier(this.ownerId) : super(const []);
+  SavedPostsNotifier(this.ownerId, {this.repository}) : super(const []);
 
   final String? ownerId;
 
+  /// Servidor; sem ele (ou sem rede), vale a cópia local.
+  final SavedPostsRepository Function()? repository;
+
+  bool get _hasOwner => ownerId != null && ownerId!.isNotEmpty;
+
+  /// Mostra a cópia local na hora e depois acerta com o servidor. O que só
+  /// existia no aparelho (de antes dos salvos no servidor) sobe uma vez.
   Future<void> load() async {
-    final owner = ownerId;
-    if (owner == null || owner.isEmpty) return;
+    if (!_hasOwner) return;
+    final local = await _readLocal();
+    if (local.isNotEmpty && mounted) state = local;
+
+    final repo = repository?.call();
+    if (repo == null) return;
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(savedPostsKeyFor(owner));
-      if (raw == null || !mounted) return;
-      final list = jsonDecode(raw) as List;
-      state = list.map(SavedPost.fromJson).whereType<SavedPost>().toList();
+      final remote = await repo.list();
+      final remoteIds = remote.map((p) => p.postId).toSet();
+      final onlyLocal = local.where((p) => !remoteIds.contains(p.postId)).toList();
+      final migrated = <SavedPost>[];
+      for (final post in onlyLocal) {
+        try {
+          await repo.save(post.postId);
+          migrated.add(post);
+        } catch (_) {
+          // Post que saiu do ar (404) fica de fora.
+        }
+      }
+      if (!mounted) return;
+      state = [...remote, ...migrated]..sort((a, b) => b.savedAt.compareTo(a.savedAt));
+      await _writeLocal();
     } catch (_) {
-      // Sem armazenamento ou conteúdo inválido: começa vazio.
+      // Sem rede: fica a cópia local.
     }
   }
 
   bool isSaved(String postId) => state.any((p) => p.postId == postId);
 
+  /// Marca ou desmarca na hora; se o servidor recusar, volta como estava.
   Future<void> toggle(SavedPost post) async {
-    state = isSaved(post.postId)
-        ? state.where((p) => p.postId != post.postId).toList()
-        : [post, ...state];
-    final owner = ownerId;
-    if (owner == null || owner.isEmpty) return;
+    final before = state;
+    final saving = !isSaved(post.postId);
+    state = saving
+        ? [post, ...state]
+        : state.where((p) => p.postId != post.postId).toList();
+    if (!_hasOwner) return;
+    await _writeLocal();
+
+    final repo = repository?.call();
+    if (repo == null) return;
+    try {
+      if (saving) {
+        await repo.save(post.postId);
+      } else {
+        await repo.remove(post.postId);
+      }
+    } catch (_) {
+      if (!mounted) return;
+      state = before;
+      await _writeLocal();
+    }
+  }
+
+  Future<List<SavedPost>> _readLocal() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(savedPostsKeyFor(ownerId!));
+      if (raw == null) return const [];
+      final list = jsonDecode(raw) as List;
+      return list.map(SavedPost.fromJson).whereType<SavedPost>().toList();
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  Future<void> _writeLocal() async {
+    if (!_hasOwner) return;
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(
-        savedPostsKeyFor(owner),
+        savedPostsKeyFor(ownerId!),
         jsonEncode(state.map((p) => p.toJson()).toList()),
       );
     } catch (_) {

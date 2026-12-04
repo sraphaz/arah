@@ -9,6 +9,23 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Salvos no servidor (2026-12-04)
+
+- Os posts salvos pelo marcador do card ficam na conta e aparecem iguais em qualquer aparelho. Antes ficavam só no aparelho.
+- **API** (`api/v1/users/me/saved-posts`):
+  - `GET` lista os salvos, mais recentes primeiro, com título e autor. Posts apagados ou ocultos não aparecem.
+  - `PUT {postId}` guarda sem duplicar; responde 404 se o post não existe.
+  - `DELETE {postId}` tira dos salvos.
+- **Banco**: tabela `saved_posts`, com chave `(UserId, PostId)`, índice por `(UserId, SavedAtUtc)` e FK para `users` em cascata. A migração `AddSavedPosts` foi gerada com `dotnet ef`.
+- **BFF**: `me/saved-posts` fica fora do cache.
+- **App**:
+  - Salvos abre com a cópia local e depois acerta com o servidor;
+  - o que estava salvo só no aparelho sobe uma vez;
+  - marcar e desmarcar vai para o servidor e volta atrás se ele recusar.
+- Testes:
+  - HTTP: 401, guardar e listar com título e autor, guardar de novo sem duplicar, tirar e post inexistente (404);
+  - app: sincronização e volta atrás.
+
 ### Segurança — Comprovante do pedido para morar fica privado (2026-12-04)
 
 - Antes, a foto opcional do pedido de residência subia como mídia pública: quem tivesse o link via o comprovante de endereço.

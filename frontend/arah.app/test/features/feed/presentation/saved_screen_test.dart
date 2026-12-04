@@ -1,4 +1,5 @@
 import 'package:arah_app/features/auth/presentation/providers/auth_state_provider.dart';
+import 'package:arah_app/features/feed/data/saved_posts_repository.dart';
 import 'package:arah_app/features/feed/presentation/providers/saved_posts_provider.dart';
 import 'package:arah_app/features/feed/presentation/screens/saved_screen.dart';
 import 'package:arah_app/l10n/app_localizations.dart';
@@ -6,6 +7,33 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+class _FakeSavedRepo implements SavedPostsRepository {
+  _FakeSavedRepo({List<SavedPost>? remote, this.fail = false}) : remote = [...?remote];
+
+  final List<SavedPost> remote;
+  final bool fail;
+  final saved = <String>[];
+  final removed = <String>[];
+
+  @override
+  Future<List<SavedPost>> list() async => remote;
+
+  @override
+  Future<void> save(String postId) async {
+    if (fail) throw Exception('offline');
+    saved.add(postId);
+  }
+
+  @override
+  Future<void> remove(String postId) async {
+    if (fail) throw Exception('offline');
+    removed.add(postId);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 Widget _app(ProviderContainer container) => UncontrolledProviderScope(
       container: container,
@@ -20,8 +48,11 @@ Widget _app(ProviderContainer container) => UncontrolledProviderScope(
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  ProviderContainer containerFor(String? userId) => ProviderContainer(
-        overrides: [currentUserIdProvider.overrideWithValue(userId)],
+  ProviderContainer containerFor(String? userId, {SavedPostsRepository? repo}) => ProviderContainer(
+        overrides: [
+          currentUserIdProvider.overrideWithValue(userId),
+          savedPostsRepositoryProvider.overrideWithValue(repo ?? _FakeSavedRepo()),
+        ],
       );
 
   test('SavedPostsNotifier guarda, persiste e remove', () async {
@@ -100,5 +131,38 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Mutirão de limpeza'), findsOneWidget);
     expect(find.textContaining('Maria'), findsWidgets);
+  });
+
+  test('salvos vêm do servidor e o que só estava no aparelho sobe uma vez', () async {
+    SharedPreferences.setMockInitialValues({
+      savedPostsKeyFor('u1'):
+          '[{"postId":"local","territoryId":"t1","title":"Só no aparelho","savedAt":"2026-12-01T10:00:00Z"}]',
+    });
+    final repo = _FakeSavedRepo(remote: [
+      SavedPost(postId: 'remoto', territoryId: 't1', title: 'Do servidor', savedAt: DateTime.utc(2026, 12, 3)),
+    ]);
+    final container = containerFor('u1', repo: repo);
+    addTearDown(container.dispose);
+
+    await container.read(savedPostsProvider.notifier).load();
+
+    expect(repo.saved, ['local']);
+    expect(container.read(savedPostsProvider).map((p) => p.postId), ['remoto', 'local']);
+  });
+
+  test('marcar vai para o servidor e volta atrás se ele recusar', () async {
+    final ok = _FakeSavedRepo();
+    final container = containerFor('u1', repo: ok);
+    addTearDown(container.dispose);
+    final post = SavedPost(postId: 'p1', territoryId: 't1', title: 'Mutirão', savedAt: DateTime.utc(2026, 12, 1));
+    await container.read(savedPostsProvider.notifier).toggle(post);
+    expect(ok.saved, ['p1']);
+    await container.read(savedPostsProvider.notifier).toggle(post);
+    expect(ok.removed, ['p1']);
+
+    final failing = containerFor('u2', repo: _FakeSavedRepo(fail: true));
+    addTearDown(failing.dispose);
+    await failing.read(savedPostsProvider.notifier).toggle(post);
+    expect(failing.read(savedPostsProvider), isEmpty);
   });
 }

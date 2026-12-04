@@ -19,6 +19,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
   - os dois precisam ser membros do território e sem bloqueio entre eles;
   - uma conversa nova respeita o `contactVisibility` de quem recebe (padrão: só de morador);
   - enviar mensagem é recusado se houver bloqueio.
+  - a conversa de um par é única por território: o Id é derivado do par, e duas aberturas simultâneas não criam duas conversas;
+  - "não lida" é ter mensagem da outra pessoa depois do lido; responder sem ler não esconde a mensagem nova;
+  - marcar como lida usa a mensagem confirmada como limite, então o que chegou depois continua não lido.
+- App: abrir a conversa marca a mensagem mais nova como lida e atualiza a caixa de entrada e o selo do topo.
 - Domínio: a DM passou a ser do território. Antes o domínio exigia DM sem território, mas o acesso exigia território, e por isso nenhuma DM podia existir.
 - BFF:
   - caixa de entrada e mensagens das conversas saíram do cache, para a mensagem nova aparecer na hora;

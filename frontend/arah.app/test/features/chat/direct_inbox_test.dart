@@ -14,6 +14,16 @@ class _FakeChatRepository implements ChatRepository {
 
   final List<DirectConversation> direct;
   final opened = <String>[];
+  final marked = <String>[];
+  List<ChatMessage> messages = const [];
+
+  @override
+  Future<List<ChatMessage>> getMessages(String conversationId, {int limit = 50}) async => messages;
+
+  @override
+  Future<void> markRead({required String conversationId, required String messageId}) async {
+    marked.add('$conversationId:$messageId');
+  }
 
   @override
   Future<List<DirectConversation>> listDirect(String territoryId) async => direct;
@@ -91,5 +101,38 @@ void main() {
     await tester.pumpWidget(_app(_FakeChatRepository(const [])));
     await tester.pumpAndSettle();
     expect(find.text('Nenhuma conversa ainda.'), findsOneWidget);
+  });
+
+  test('abrir a conversa marca a mensagem mais nova como lida', () async {
+    final repo = _FakeChatRepository(const [])
+      ..messages = [
+        ChatMessage.fromJson({'id': 'm2', 'text': 'nova', 'senderUserId': 'u2', 'createdAtUtc': '2026-12-03T12:01:00Z'}),
+        ChatMessage.fromJson({'id': 'm1', 'text': 'antiga', 'senderUserId': 'u2', 'createdAtUtc': '2026-12-03T12:00:00Z'}),
+      ];
+    final container = ProviderContainer(overrides: [
+      chatRepositoryProvider.overrideWithValue(repo),
+      selectedTerritoryIdValueProvider.overrideWithValue('t1'),
+    ]);
+    addTearDown(container.dispose);
+
+    final sub = container.listen(chatConversationProvider('c1'), (_, __) {});
+    addTearDown(sub.close);
+    await pumpEventQueue();
+
+    expect(repo.marked, ['c1:m2']);
+    expect(sub.read().messages.last.id, 'm2');
+  });
+
+  test('conversa vazia não marca nada', () async {
+    final repo = _FakeChatRepository(const []);
+    final container = ProviderContainer(overrides: [
+      chatRepositoryProvider.overrideWithValue(repo),
+      selectedTerritoryIdValueProvider.overrideWithValue('t1'),
+    ]);
+    addTearDown(container.dispose);
+    final sub = container.listen(chatConversationProvider('c1'), (_, __) {});
+    addTearDown(sub.close);
+    await pumpEventQueue();
+    expect(repo.marked, isEmpty);
   });
 }

@@ -66,10 +66,11 @@ Todas as operações de chat devem checar flags antes de qualquer acesso ao banc
 - **Escopo**: a DM pertence a um território (`TerritoryId` obrigatório). A flag e a membership dos dois são conferidas nesse território.
 - **Iniciar** (`POST /api/v1/chat/direct` com `{ territoryId, userId }`):
   - os dois precisam ser membros do território, e nenhum pode ter bloqueado o outro (`UserBlock`);
-  - a conversa entre os dois no território é única: abrir de novo devolve a mesma;
+  - a conversa entre os dois no território é única: abrir de novo devolve a mesma. O Id é derivado do território e do par (a ordem não importa), então duas aberturas ao mesmo tempo disputam a mesma chave e quem perde recebe a conversa de quem ganhou;
   - uma conversa **nova** respeita o `contactVisibility` do destinatário: `Private` não recebe; `ResidentsOnly` (padrão) só de morador validado; `Public` de qualquer membro.
 - **Caixa de entrada** (`GET /api/v1/chat/direct?territoryId=`):
   - devolve com quem é a conversa, a última mensagem (prévia, hora, se é minha) e se há não lidas;
+  - "não lida" é haver mensagem da outra pessoa depois do que eu marquei como lido; responder sem ter lido não marca nada;
   - vem da mais recente para a mais antiga;
   - com a flag desligada, a lista vem vazia.
 - **Ler/Escrever**: apenas participantes (ou `SYSTEM_ADMIN`). Enviar é recusado se houver bloqueio entre os dois.
@@ -106,7 +107,7 @@ Todas as operações de chat devem checar flags antes de qualquer acesso ao banc
 - `GET /api/v1/chat/conversations/{conversationId}` - Detalhes da conversa
 - `GET /api/v1/chat/conversations/{conversationId}/messages` - Listar mensagens (cursor-based)
 - `POST /api/v1/chat/conversations/{conversationId}/messages` - Enviar mensagem
-- `POST /api/v1/chat/conversations/{conversationId}/read` - Marcar como lida
+- `POST /api/v1/chat/conversations/{conversationId}/read` - Marcar como lida até `{ messageId }`. O limite do lido é a hora dessa mensagem (o que chegou depois continua não lido) e nunca anda para trás; mensagem de outra conversa → 400
 
 ---
 

@@ -143,9 +143,24 @@ class ChatConversationNotifier extends StateNotifier<ChatConversationState> {
     state = ChatConversationState(messages: state.messages, isLoading: true);
     try {
       final messages = await _repo.getMessages(conversationId);
+      if (!mounted) return;
       state = ChatConversationState(messages: messages.reversed.toList());
+      if (messages.isNotEmpty) await _markRead(messages.first.id);
     } catch (e) {
-      state = ChatConversationState(error: e);
+      if (mounted) state = ChatConversationState(error: e);
+    }
+  }
+
+  /// Marca até a mensagem mais nova mostrada como lida e atualiza a caixa de
+  /// entrada (selo de não lida). Falhar aqui não atrapalha a conversa.
+  Future<void> _markRead(String messageId) async {
+    try {
+      await _repo.markRead(conversationId: conversationId, messageId: messageId);
+    } catch (_) {
+      return;
+    }
+    if (_ref.exists(chatListProvider)) {
+      await _ref.read(chatListProvider.notifier).refresh();
     }
   }
 

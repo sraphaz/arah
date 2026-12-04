@@ -72,6 +72,18 @@ class ChatRepository {
     return ChatMessage.fromJson(response.data as Map<String, dynamic>);
   }
 
+  /// POST chat/conversations/{id}/read — marca como lido até [messageId].
+  Future<void> markRead({required String conversationId, required String messageId}) async {
+    final response = await _client.post(
+      'chat',
+      'conversations/$conversationId/read',
+      body: {'messageId': messageId},
+    );
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw ApiException('HTTP ${response.statusCode}', statusCode: response.statusCode);
+    }
+  }
+
   /// GET chat/direct?territoryId= — caixa de entrada de DMs (mais recente primeiro).
   Future<List<DirectConversation>> listDirect(String territoryId) async {
     final response = await _client.get('chat', 'direct',

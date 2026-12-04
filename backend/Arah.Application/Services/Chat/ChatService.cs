@@ -96,7 +96,50 @@ public sealed class ChatService
             return OperationResult<ChatConversation>.Failure("Direct messages are not allowed between these users.");
         }
 
-        var existing = await FindDirectAsync(territoryId, userId, otherUserId, cancellationToken);
+        // Um par de pessoas tem uma conversa só por território: o Id é derivado do par, então duas
+        // aberturas ao mesmo tempo disputam a mesma chave primária. No processo, um lock por par evita a
+        // disputa; entre instâncias, quem perde o insert devolve a conversa de quem ganhou.
+        var directId = DirectConversationId(territoryId, userId, otherUserId);
+        var pairLock = DirectOpenLocks.GetOrAdd(directId, _ => new SemaphoreSlim(1, 1));
+        await pairLock.WaitAsync(cancellationToken);
+        try
+        {
+            return await OpenDirectLockedAsync(directId, territoryId, userId, otherUserId, cancellationToken);
+        }
+        finally
+        {
+            pairLock.Release();
+        }
+    }
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<Guid, SemaphoreSlim> DirectOpenLocks = new();
+
+    /// <summary>
+    /// Id estável da conversa direta de um par no território (a ordem das pessoas não importa).
+    /// </summary>
+    public static Guid DirectConversationId(Guid territoryId, Guid userA, Guid userB)
+    {
+        var (low, high) = userA.CompareTo(userB) <= 0 ? (userA, userB) : (userB, userA);
+        var input = new byte[48];
+        territoryId.ToByteArray().CopyTo(input, 0);
+        low.ToByteArray().CopyTo(input, 16);
+        high.ToByteArray().CopyTo(input, 32);
+        var hash = System.Security.Cryptography.SHA256.HashData(input);
+        var bytes = hash[..16];
+        bytes[7] = (byte)((bytes[7] & 0x0F) | 0x50); // versão 5 (nome derivado)
+        bytes[8] = (byte)((bytes[8] & 0x3F) | 0x80); // variante RFC 4122
+        return new Guid(bytes);
+    }
+
+    private async Task<OperationResult<ChatConversation>> OpenDirectLockedAsync(
+        Guid directId,
+        Guid territoryId,
+        Guid userId,
+        Guid otherUserId,
+        CancellationToken cancellationToken)
+    {
+        var existing = await _conversationRepository.GetByIdAsync(directId, cancellationToken)
+                       ?? await FindDirectAsync(territoryId, userId, otherUserId, cancellationToken);
         if (existing is not null)
         {
             return OperationResult<ChatConversation>.Success(existing);
@@ -122,7 +165,7 @@ public sealed class ChatService
 
         var now = DateTime.UtcNow;
         var conversation = new ChatConversation(
-            Guid.NewGuid(),
+            directId,
             ConversationKind.Direct,
             ConversationStatus.Active,
             territoryId,
@@ -155,7 +198,22 @@ public sealed class ChatService
         await _statsRepository.UpsertAsync(
             new ChatConversationStats(conversation.Id, null, null, null, null, 0),
             cancellationToken);
-        await _unitOfWork.CommitAsync(cancellationToken);
+        try
+        {
+            await _unitOfWork.CommitAsync(cancellationToken);
+        }
+        catch (Exception) when (!cancellationToken.IsCancellationRequested)
+        {
+            // Outra instância criou a mesma conversa (mesmo Id) entre a busca e o insert.
+            var winner = await _conversationRepository.GetByIdAsync(directId, cancellationToken);
+            if (winner is null)
+            {
+                throw;
+            }
+
+            return OperationResult<ChatConversation>.Success(winner);
+        }
+
         return OperationResult<ChatConversation>.Success(conversation);
     }
 
@@ -196,9 +254,7 @@ public sealed class ChatService
 
             var otherUser = await _userRepository.GetByIdAsync(otherParticipant.UserId, cancellationToken);
             var stats = await _statsRepository.GetAsync(conversationId, cancellationToken);
-            var hasUnread = stats?.LastMessageAtUtc is not null &&
-                            stats.LastSenderUserId != userId &&
-                            (me.LastReadAtUtc is null || me.LastReadAtUtc < stats.LastMessageAtUtc);
+            var hasUnread = await HasUnreadIncomingAsync(conversationId, userId, me.LastReadAtUtc, stats, cancellationToken);
 
             result.Add(new DirectConversationSummary(
                 conversationId,
@@ -214,6 +270,46 @@ public sealed class ChatService
         return result
             .OrderByDescending(s => s.LastMessageAtUtc ?? s.CreatedAtUtc)
             .ToList();
+    }
+
+    /// <summary>
+    /// Há mensagem de outra pessoa depois do que o usuário marcou como lido? Responder sem ter
+    /// buscado a mensagem nova não a marca como lida (o remetente da última não decide isso).
+    /// </summary>
+    private async Task<bool> HasUnreadIncomingAsync(
+        Guid conversationId,
+        Guid userId,
+        DateTime? lastReadAtUtc,
+        ChatConversationStats? stats,
+        CancellationToken cancellationToken)
+    {
+        if (stats?.LastMessageAtUtc is null ||
+            (lastReadAtUtc is not null && stats.LastMessageAtUtc <= lastReadAtUtc))
+        {
+            return false;
+        }
+
+        if (stats.LastSenderUserId is not null && stats.LastSenderUserId != userId)
+        {
+            return true;
+        }
+
+        // A última é minha: olhar as recentes, que vêm da mais nova para a mais antiga.
+        var recent = await _messageRepository.ListByConversationAsync(conversationId, null, null, 50, cancellationToken);
+        foreach (var message in recent)
+        {
+            if (lastReadAtUtc is not null && message.CreatedAtUtc <= lastReadAtUtc)
+            {
+                break;
+            }
+
+            if (message.SenderUserId != userId)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private async Task<ChatConversation?> FindDirectAsync(
@@ -907,7 +1003,20 @@ public sealed class ChatService
             return OperationResult.Failure("Participant not found.");
         }
 
-        participant.MarkRead(messageId, DateTime.UtcNow);
+        // O limite do lido é a mensagem confirmada, não a hora do pedido: marcar M1 deixa M2
+        // (que chegou depois) como não lida. Nunca anda para trás.
+        var message = await _messageRepository.GetByIdAsync(messageId, cancellationToken);
+        if (message is null || message.ConversationId != conversationId)
+        {
+            return OperationResult.Failure("Message not found.");
+        }
+
+        if (participant.LastReadAtUtc is not null && participant.LastReadAtUtc >= message.CreatedAtUtc)
+        {
+            return OperationResult.Success();
+        }
+
+        participant.MarkRead(messageId, message.CreatedAtUtc);
         await _participantRepository.UpdateAsync(participant, cancellationToken);
         await _unitOfWork.CommitAsync(cancellationToken);
         return OperationResult.Success();

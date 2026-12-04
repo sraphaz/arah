@@ -139,4 +139,80 @@ public sealed class ChatDirectMessagesTests
         Assert.True(reopened.IsSuccess, reopened.Error);
         Assert.Equal(fromResident.Value!.Id, reopened.Value!.Id);
     }
+
+    [Fact]
+    public async Task DirectConversationId_IsStableForThePair_AndPerTerritory()
+    {
+        var a = ChatService.DirectConversationId(TerritoryId, Resident, Curator);
+        var b = ChatService.DirectConversationId(TerritoryId, Curator, Resident);
+        var otherTerritory = ChatService.DirectConversationId(Guid.NewGuid(), Resident, Curator);
+
+        Assert.Equal(a, b);
+        Assert.NotEqual(a, otherTerritory);
+
+        var s = Create();
+        var opened = await s.Chat.OpenDirectAsync(TerritoryId, Resident, Curator, CancellationToken.None);
+        Assert.Equal(a, opened.Value!.Id);
+    }
+
+    [Fact]
+    public async Task OpenDirect_ConcurrentOpens_ResultInOneConversation()
+    {
+        var s = Create();
+
+        var opens = await Task.WhenAll(
+            Enumerable.Range(0, 8).Select(i => i % 2 == 0
+                ? s.Chat.OpenDirectAsync(TerritoryId, Resident, Curator, CancellationToken.None)
+                : s.Chat.OpenDirectAsync(TerritoryId, Curator, Resident, CancellationToken.None)));
+
+        Assert.All(opens, r => Assert.True(r.IsSuccess, r.Error));
+        Assert.Single(opens.Select(r => r.Value!.Id).Distinct());
+        Assert.Single(s.Data.ChatConversations, c => c.Kind == ConversationKind.Direct);
+    }
+
+    [Fact]
+    public async Task ReplyingWithoutReading_KeepsIncomingUnread()
+    {
+        var s = Create();
+        var conversation = (await s.Chat.OpenDirectAsync(TerritoryId, Resident, Curator, CancellationToken.None)).Value!;
+
+        var incoming = await s.Chat.SendTextMessageAsync(conversation.Id, Resident, "Chegou o peixe", null, CancellationToken.None);
+        Assert.True(incoming.IsSuccess, incoming.Error);
+        await Task.Delay(5);
+        var reply = await s.Chat.SendTextMessageAsync(conversation.Id, Curator, "Já vou aí", null, CancellationToken.None);
+        Assert.True(reply.IsSuccess, reply.Error);
+
+        Assert.True(Assert.Single(await s.Chat.ListDirectAsync(TerritoryId, Curator, CancellationToken.None)).HasUnread);
+
+        var read = await s.Chat.MarkReadAsync(conversation.Id, Curator, reply.Value!.Id, CancellationToken.None);
+        Assert.True(read.IsSuccess, read.Error);
+        Assert.False(Assert.Single(await s.Chat.ListDirectAsync(TerritoryId, Curator, CancellationToken.None)).HasUnread);
+    }
+
+    [Fact]
+    public async Task MarkRead_UsesAcknowledgedMessage_AsBoundary()
+    {
+        var s = Create();
+        var conversation = (await s.Chat.OpenDirectAsync(TerritoryId, Resident, Curator, CancellationToken.None)).Value!;
+
+        var first = await s.Chat.SendTextMessageAsync(conversation.Id, Resident, "Primeira", null, CancellationToken.None);
+        await Task.Delay(5);
+        var second = await s.Chat.SendTextMessageAsync(conversation.Id, Resident, "Segunda", null, CancellationToken.None);
+        Assert.True(first.IsSuccess && second.IsSuccess);
+
+        // O app só tinha buscado a primeira: a segunda continua não lida.
+        var markFirst = await s.Chat.MarkReadAsync(conversation.Id, Curator, first.Value!.Id, CancellationToken.None);
+        Assert.True(markFirst.IsSuccess, markFirst.Error);
+        Assert.True(Assert.Single(await s.Chat.ListDirectAsync(TerritoryId, Curator, CancellationToken.None)).HasUnread);
+
+        await s.Chat.MarkReadAsync(conversation.Id, Curator, second.Value!.Id, CancellationToken.None);
+        Assert.False(Assert.Single(await s.Chat.ListDirectAsync(TerritoryId, Curator, CancellationToken.None)).HasUnread);
+
+        // Confirmar de novo a mais antiga não volta o lido para trás.
+        await s.Chat.MarkReadAsync(conversation.Id, Curator, first.Value.Id, CancellationToken.None);
+        Assert.False(Assert.Single(await s.Chat.ListDirectAsync(TerritoryId, Curator, CancellationToken.None)).HasUnread);
+
+        var unknown = await s.Chat.MarkReadAsync(conversation.Id, Curator, Guid.NewGuid(), CancellationToken.None);
+        Assert.False(unknown.IsSuccess);
+    }
 }

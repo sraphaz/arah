@@ -33,6 +33,15 @@ public sealed class InMemoryTerritoryMembershipRepository : ITerritoryMembership
         return Task.FromResult<IReadOnlyList<Guid>>(userIds);
     }
 
+    public Task<int> CountJoinedAsync(Guid territoryId, DateTime fromUtc, DateTime toUtc, CancellationToken cancellationToken)
+    {
+        var count = _store.Memberships.Count(m =>
+            m.TerritoryId == territoryId &&
+            m.CreatedAtUtc >= fromUtc &&
+            m.CreatedAtUtc <= toUtc);
+        return Task.FromResult(count);
+    }
+
     public Task AddAsync(TerritoryMembership membership, CancellationToken cancellationToken)
     {
         _store.Memberships.Add(membership);

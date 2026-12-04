@@ -141,6 +141,17 @@ public sealed class PostgresTerritoryMembershipRepository : ITerritoryMembership
         return userIds;
     }
 
+    public Task<int> CountJoinedAsync(Guid territoryId, DateTime fromUtc, DateTime toUtc, CancellationToken cancellationToken)
+    {
+        return _dbContext.TerritoryMemberships
+            .AsNoTracking()
+            .CountAsync(m =>
+                m.TerritoryId == territoryId &&
+                m.CreatedAtUtc >= fromUtc &&
+                m.CreatedAtUtc <= toUtc,
+                cancellationToken);
+    }
+
     public async Task UpdateResidencyVerificationAsync(Guid membershipId, ResidencyVerification verification, CancellationToken cancellationToken)
     {
         var membership = await _dbContext.TerritoryMemberships

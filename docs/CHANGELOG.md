@@ -51,6 +51,19 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - BFF: jornada `coupons` → `api/v1/coupons`, fora do cache.
 - App: `subscriptionsRepositoryProvider`, para os testes trocarem o repositório.
 - Testes: cálculo do desconto, cupom válido indo na assinatura e cupom inexistente.
+### Adicionado — Métricas do território (2026-12-04)
+
+- "Métricas" em Serviços deixou de ser "Em breve". A tela segue o `MetricsScreen` do UI kit e mostra os últimos 30 dias:
+  - membros (total de moradores);
+  - novos membros;
+  - posts;
+  - eventos;
+  - vendas do mercado, em quantidade e valor.
+- A API ainda não tem atividade por dia, então o gráfico semanal do handoff fica para quando ela tiver.
+- API: "novos membros" deixou de ser um 0 fixo (TODO). Agora conta quem entrou no território nos últimos 30 dias, via `ITerritoryMembershipRepository.CountJoinedAsync` (InMemory e Postgres).
+- O app manda `toUtc` (agora), para eventos marcados no futuro não entrarem na conta.
+- BFF: jornada `analytics` → `api/v1/analytics` (`territories/{id}/stats?fromUtc=`), fora do cache.
+- Testes: `metrics_screen_test.dart`, além da rota e do cache no BFF.
 
 ### Adicionado — Perfil de outra pessoa no app (2026-12-04)
 

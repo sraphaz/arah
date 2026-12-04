@@ -104,6 +104,36 @@ public sealed class AnalyticsServiceTests
     }
 
     [Fact]
+    public async Task GetTerritoryStatsAsync_CountsPeopleWhoJoinedInTheLast30Days()
+    {
+        var territoryId = Guid.NewGuid();
+        var territory = new Territory(
+            territoryId, null, "Camburi", null, TerritoryStatus.Active, "City", "State", 0.0, 0.0, DateTime.UtcNow);
+        _territoryRepositoryMock.Setup(r => r.GetByIdAsync(territoryId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(territory);
+        _feedRepositoryMock.Setup(r => r.ListByTerritoryAsync(territoryId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<CommunityPost>());
+        _membershipRepositoryMock.Setup(r => r.ListResidentUserIdsAsync(territoryId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<Guid>());
+        _sellerTransactionRepositoryMock.Setup(r => r.GetByTerritoryIdAsync(territoryId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new List<SellerTransaction>());
+        DateTime? from = null;
+        DateTime? to = null;
+        _membershipRepositoryMock
+            .Setup(r => r.CountJoinedAsync(territoryId, It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
+            .Callback<Guid, DateTime, DateTime, CancellationToken>((_, f, t, _) => { from = f; to = t; })
+            .ReturnsAsync(7);
+
+        var result = await _service.GetTerritoryStatsAsync(territoryId, null, null, CancellationToken.None);
+
+        Assert.NotNull(result);
+        Assert.Equal(7, result.NewMembersLast30Days);
+        Assert.NotNull(from);
+        Assert.Equal(30, Math.Round((to!.Value - from!.Value).TotalDays));
+        Assert.True(DateTime.UtcNow - to.Value < TimeSpan.FromMinutes(1));
+    }
+
+    [Fact]
     public async Task GetPlatformStatsAsync_ReturnsStats()
     {
         // Arrange

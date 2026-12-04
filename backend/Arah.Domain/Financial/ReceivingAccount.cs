@@ -128,7 +128,7 @@ public sealed class ReceivingAccount
         UpdatedAtUtc = nowUtc;
     }
 
-    private static (string, ReceivingDocumentType, string, PixKeyType, string) Validate(
+    private static (string Name, ReceivingDocumentType DocumentType, string Document, PixKeyType PixKeyType, string PixKey) Validate(
         string holderName,
         ReceivingDocumentType documentType,
         string document,

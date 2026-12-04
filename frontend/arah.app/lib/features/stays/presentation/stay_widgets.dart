@@ -55,6 +55,8 @@ ArahTone stayKindTone(StayKind kind) => switch (kind) {
 
 /// Situação do pedido em texto e tom.
 (String, ArahTone) stayRequestStatus(AppLocalizations l10n, StayRequest r) => switch (r.status) {
+      'Accepted' when r.isFinished => (l10n.stayStatusFinished, ArahTone.neutral),
+      'Accepted' when r.isInStay => (l10n.stayStatusInStay, ArahTone.water),
       'Accepted' => (l10n.stayStatusAccepted, ArahTone.canopy),
       'Declined' => (l10n.stayStatusDeclined, ArahTone.neutral),
       'Cancelled' => (l10n.stayStatusCancelled, ArahTone.neutral),
@@ -164,6 +166,10 @@ class StayCard extends StatelessWidget {
                       ),
                     ],
                   ),
+                  if (listing.cleaningFeeCents > 0) ...[
+                    const SizedBox(height: ArahSpace.xxs),
+                    Text(l10n.stayCleaningPlus(stayPrice(context, listing.cleaningFeeCents)), style: context.type.caption),
+                  ],
                   const SizedBox(height: ArahSpace.md),
                   Row(
                     children: [
@@ -175,6 +181,10 @@ class StayCard extends StatelessWidget {
                           ]),
                         ),
                       ),
+                      if (listing.instantBook) ...[
+                        ArahBadge(l10n.stayInstantBadge, tone: ArahTone.canopy, symbol: 'event_available'),
+                        const SizedBox(width: ArahSpace.xs),
+                      ],
                       if (onBook != null)
                         ArahButton(label: l10n.stayBook, symbol: 'calendar_month', size: ArahButtonSize.sm, onPressed: onBook),
                     ],

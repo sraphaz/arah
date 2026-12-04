@@ -17,9 +17,7 @@ public sealed partial class ArahDbContext
             entity.Property(l => l.Title).HasMaxLength(120).IsRequired();
             entity.Property(l => l.Description).HasMaxLength(2000).IsRequired();
             entity.Property(l => l.HouseRules).HasMaxLength(2000).IsRequired();
-            entity.Property(l => l.CheckInInstructions).HasMaxLength(2000).IsRequired().HasDefaultValue(string.Empty);
-            entity.Property(l => l.CleaningFeeCents).HasDefaultValue(0L);
-            entity.Property(l => l.InstantBook).HasDefaultValue(false);
+            entity.Property(l => l.CheckInInstructions).HasMaxLength(2000).IsRequired();
             entity.Property(l => l.CreatedAtUtc).HasColumnType("timestamp with time zone");
             entity.Property(l => l.UpdatedAtUtc).HasColumnType("timestamp with time zone");
             entity.HasIndex(l => new { l.TerritoryId, l.Status, l.CreatedAtUtc });
@@ -42,7 +40,6 @@ public sealed partial class ArahDbContext
             entity.Property(r => r.UpdatedAtUtc).HasColumnType("timestamp with time zone");
             entity.Property(r => r.CheckedInAtUtc).HasColumnType("timestamp with time zone");
             entity.Property(r => r.CheckedOutAtUtc).HasColumnType("timestamp with time zone");
-            entity.Property(r => r.CleaningFeeCents).HasDefaultValue(0L);
             entity.HasIndex(r => new { r.ListingId, r.Status, r.CheckIn });
             entity.HasIndex(r => new { r.TerritoryId, r.GuestUserId, r.CreatedAtUtc });
             entity.HasIndex(r => new { r.TerritoryId, r.HostUserId, r.CreatedAtUtc });

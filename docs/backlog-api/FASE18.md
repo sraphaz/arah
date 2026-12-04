@@ -5,7 +5,7 @@
 **Depende de**: Fase 6-7 (Marketplace/Pagamentos) — o modelo de pagamento existe, mas o gateway real (cobrança Pix/cartão e repasse) ainda não está ligado em produção; por isso a 1ª entrega combina o pagamento direto com quem hospeda  
 **Integra com**: Fase 14 (Governança/Votação) - opcional para aprovação comunitária  
 **Estimativa Total**: 360 horas  
-**Status**: 🔄 Em andamento — 1ª entrega em 2026-12-04 (spec [`F18-hospedagem`](../specs/features/F18-hospedagem.spec.yaml)): anunciar, pedir estadia, aceitar, recusar, cancelar e agenda de noites ocupadas, com pagamento combinado direto com quem hospeda. Faltam pagamento pela plataforma (escrow e split), check-in/check-out, limpeza, auto-aprovação condicional, modalidades semanal/mensal e bloqueio manual de datas  
+**Status**: 🔄 Em andamento — 1ª entrega em 2026-12-04 (spec [`F18-hospedagem`](../specs/features/F18-hospedagem.spec.yaml)): anunciar, pedir estadia, aceitar, recusar, cancelar e agenda de noites ocupadas, com pagamento combinado direto com quem hospeda. 2ª entrega (2026-12-04): taxa de limpeza, reserva automática, instruções de chegada privadas e check-in/check-out pelo app. Faltam pagamento pela plataforma (escrow e split, com a limpeza para quem limpa), auto-aprovação por regras, modalidades semanal/mensal e bloqueio manual de datas  
 **Nota**: Renumerada de Fase 30 para Fase 18, priorizada de P1 para P0 (Onda 3: Economia Local)  
 **Referência**: [Proposta de Implementação](../PROPOSTA_IMPLEMENTACAO_HOSPEDAGEM.md) | [Análise de Inserção](../ANALISE_INSERCAO_HOSPEDAGEM_ROADMAP.md)
 

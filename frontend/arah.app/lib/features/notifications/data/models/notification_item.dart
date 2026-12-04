@@ -117,7 +117,7 @@ class NotificationItem {
       case 'stay':
         // Pedido novo vai para quem hospeda; aceite e recusa, para quem pediu.
         return switch (kind) {
-          'stay.requested' => '/stays?tab=hosting',
+          'stay.requested' || 'stay.booked' || 'stay.checkedin' => '/stays?tab=hosting',
           'stay.accepted' || 'stay.declined' => '/stays?tab=trips',
           _ => d['listingId']?.trim().isNotEmpty == true ? '/stays/${Uri.encodeComponent(d['listingId']!.trim())}' : '/stays',
         };

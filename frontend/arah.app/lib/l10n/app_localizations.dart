@@ -6459,6 +6459,126 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Não há datas livres nos próximos 12 meses. Converse com quem hospeda.'**
   String get stayNoDates;
+
+  /// No description provided for @stayCleaningLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Taxa de limpeza (opcional)'**
+  String get stayCleaningLabel;
+
+  /// No description provided for @stayCleaningHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cobrada uma vez por estadia, somada ao total.'**
+  String get stayCleaningHint;
+
+  /// No description provided for @stayCleaning.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpeza'**
+  String get stayCleaning;
+
+  /// No description provided for @stayCleaningPlus.
+  ///
+  /// In pt, this message translates to:
+  /// **'+ {price} de limpeza'**
+  String stayCleaningPlus(String price);
+
+  /// No description provided for @stayInstantLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Reserva automática'**
+  String get stayInstantLabel;
+
+  /// No description provided for @stayInstantHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Com as datas livres, o pedido já entra aceito, sem você precisar responder.'**
+  String get stayInstantHint;
+
+  /// No description provided for @stayInstantBadge.
+  ///
+  /// In pt, this message translates to:
+  /// **'Reserva automática'**
+  String get stayInstantBadge;
+
+  /// No description provided for @stayInstantNotice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta hospedagem tem reserva automática: com as datas livres, a estadia já fica confirmada.'**
+  String get stayInstantNotice;
+
+  /// No description provided for @stayJourneyBook.
+  ///
+  /// In pt, this message translates to:
+  /// **'Reservar'**
+  String get stayJourneyBook;
+
+  /// No description provided for @stayBookedMsg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Reserva confirmada. {name} foi avisado.'**
+  String stayBookedMsg(String name);
+
+  /// No description provided for @stayInstructionsLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Instruções de chegada (privadas)'**
+  String get stayInstructionsLabel;
+
+  /// No description provided for @stayInstructionsHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código da fechadura, Wi-Fi, onde pegar a chave. Só o hóspede confirmado vê, a partir de 2 dias antes da entrada.'**
+  String get stayInstructionsHint;
+
+  /// No description provided for @stayInstructionsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como chegar'**
+  String get stayInstructionsTitle;
+
+  /// No description provided for @stayCheckInAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fazer check-in'**
+  String get stayCheckInAction;
+
+  /// No description provided for @stayCheckOutAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fazer check-out'**
+  String get stayCheckOutAction;
+
+  /// No description provided for @stayCheckOutAsk.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marcar a saída desta estadia? A outra pessoa é avisada.'**
+  String get stayCheckOutAsk;
+
+  /// No description provided for @stayCheckedInMsg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Check-in feito. Boa estadia!'**
+  String get stayCheckedInMsg;
+
+  /// No description provided for @stayCheckedOutMsg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Check-out feito.'**
+  String get stayCheckedOutMsg;
+
+  /// No description provided for @stayStatusInStay.
+  ///
+  /// In pt, this message translates to:
+  /// **'Hospedado agora'**
+  String get stayStatusInStay;
+
+  /// No description provided for @stayStatusFinished.
+  ///
+  /// In pt, this message translates to:
+  /// **'Concluída'**
+  String get stayStatusFinished;
 }
 
 class _AppLocalizationsDelegate

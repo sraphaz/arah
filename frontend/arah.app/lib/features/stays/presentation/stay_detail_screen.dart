@@ -98,6 +98,9 @@ class _StayDetailScreenState extends ConsumerState<StayDetailScreen> {
                           runSpacing: ArahSpace.xs,
                           children: [
                             ArahBadge(stayGuestsUpToText(l10n, l.maxGuests), tone: ArahTone.water, symbol: 'group'),
+                            if (l.instantBook) ArahBadge(l10n.stayInstantBadge, tone: ArahTone.canopy, symbol: 'event_available'),
+                            if (l.cleaningFeeCents > 0)
+                              ArahBadge(l10n.stayCleaningPlus(stayPrice(context, l.cleaningFeeCents)), tone: ArahTone.alert, symbol: 'auto_awesome'),
                             if (l.minNights > 1) ArahBadge(l10n.stayMinNights('${l.minNights}'), tone: ArahTone.event, symbol: 'bedtime'),
                           ],
                         ),
@@ -127,6 +130,11 @@ class _StayDetailScreenState extends ConsumerState<StayDetailScreen> {
                 value: stayNightsText(l10n, stayNightsBetween(b.checkIn, b.checkOut)),
               ),
           if (l.isHost) ...[
+            if (l.checkInInstructions != null && l.checkInInstructions!.isNotEmpty) ...[
+              ArahEyebrow(l10n.stayInstructionsTitle),
+              Text(l.checkInInstructions!, style: context.type.body),
+              Text(l10n.stayInstructionsHint, style: context.type.caption),
+            ],
             ArahButton(
               label: l10n.stayEdit,
               symbol: 'edit',

@@ -91,7 +91,10 @@ class _StayRequestJourneyState extends ConsumerState<StayRequestJourney> {
             message: _message.text,
           );
       if (!mounted) return;
-      showSuccessSnackBar(context, l10n.stayRequestSent(widget.listing.hostName));
+      showSuccessSnackBar(
+        context,
+        request.isAccepted ? l10n.stayBookedMsg(widget.listing.hostName) : l10n.stayRequestSent(widget.listing.hostName),
+      );
       Navigator.of(context).pop(request);
     } catch (e) {
       if (!mounted) return;
@@ -105,7 +108,7 @@ class _StayRequestJourneyState extends ConsumerState<StayRequestJourney> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final listing = widget.listing;
-    final total = listing.nightlyPriceCents * _nights;
+    final total = listing.totalFor(_nights);
     return PopScope(
       canPop: !_sending,
       child: ArahJourneyShell(
@@ -116,7 +119,9 @@ class _StayRequestJourneyState extends ConsumerState<StayRequestJourney> {
           if (!_sending) Navigator.of(context).pop();
         },
         onBack: _step > 0 && !_sending ? () => setState(() => _step -= 1) : null,
-        primaryActionLabel: _step < 2 ? l10n.continueButton : l10n.stayJourneySend,
+        primaryActionLabel: _step < 2
+            ? l10n.continueButton
+            : (listing.instantBook ? l10n.stayJourneyBook : l10n.stayJourneySend),
         primaryEnabled: !_sending && (_step != 0 || _free),
         primaryLoading: _sending,
         onPrimaryAction: _sending || (_step == 0 && !_free)
@@ -243,6 +248,8 @@ class _StayRequestJourneyState extends ConsumerState<StayRequestJourney> {
                         label: l10n.stayNightsLabel,
                         value: '$_nights × ${stayPrice(context, listing.nightlyPriceCents)}',
                       ),
+                      if (listing.cleaningFeeCents > 0)
+                        StayReviewRow(symbol: 'auto_awesome', label: l10n.stayCleaning, value: stayPrice(context, listing.cleaningFeeCents)),
                       StayReviewRow(symbol: 'group', label: l10n.stayGuests, value: '$_guests'),
                       Padding(
                         padding: const EdgeInsets.only(top: ArahSpace.sm, bottom: ArahSpace.xs),
@@ -257,6 +264,14 @@ class _StayRequestJourneyState extends ConsumerState<StayRequestJourney> {
                   ),
                 ),
                 const SizedBox(height: ArahSpace.md),
+                if (listing.instantBook)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: ArahSpace.md),
+                    child: ArahNotice(
+                      symbol: 'event_available',
+                      child: Text(l10n.stayInstantNotice, style: context.type.bodySm),
+                    ),
+                  ),
                 ArahNotice(
                   symbol: 'payments',
                   tone: ArahTone.water,

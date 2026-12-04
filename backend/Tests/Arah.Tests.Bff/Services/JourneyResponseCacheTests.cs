@@ -75,6 +75,7 @@ public sealed class JourneyResponseCacheTests
     [InlineData("me/profile")]
     [InlineData("me/preferences")]
     [InlineData("me/interests")]
+    [InlineData("me/saved-posts")]
     [InlineData("connections")]
     [InlineData("connections?status=Accepted")]
     [InlineData("connections/pending")]

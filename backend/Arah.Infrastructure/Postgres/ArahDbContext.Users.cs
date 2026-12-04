@@ -46,6 +46,18 @@ public sealed partial class ArahDbContext
             entity.HasIndex(p => p.UserId).IsUnique();
         });
 
+        modelBuilder.Entity<SavedPostRecord>(entity =>
+        {
+            entity.ToTable("saved_posts");
+            entity.HasKey(s => new { s.UserId, s.PostId });
+            entity.Property(s => s.SavedAtUtc).HasColumnType("timestamp with time zone");
+            entity.HasIndex(s => new { s.UserId, s.SavedAtUtc });
+            entity.HasOne<UserRecord>()
+                .WithMany()
+                .HasForeignKey(s => s.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
         modelBuilder.Entity<UserInterestRecord>(entity =>
         {
             entity.ToTable("user_interests");

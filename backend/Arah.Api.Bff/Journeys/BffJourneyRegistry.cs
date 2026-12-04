@@ -193,6 +193,9 @@ public static class BffJourneyRegistry
             },
             [Me] = new List<JourneyEndpoint>
             {
+                new("saved-posts", "GET", "Meus salvos (mais recentes primeiro). Query: pageNumber, pageSize. Fora do cache."),
+                new("saved-posts/{postId}", "PUT", "Guarda o post (não duplica). 404 se o post não existe."),
+                new("saved-posts/{postId}", "DELETE", "Tira dos salvos."),
                 new("", "GET", "Atividade/resumo do usuário logado. Requer Authorization."),
                 new("profile", "GET", "Perfil do usuário. Requer Authorization."),
                 new("profile", "PUT", "Atualiza perfil. Body: nome, avatar, etc."),

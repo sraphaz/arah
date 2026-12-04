@@ -19,6 +19,7 @@ public sealed class SharedDbContext : DbContext
     public DbSet<UserPreferencesRecord> UserPreferences => Set<UserPreferencesRecord>();
     public DbSet<UserDeviceRecord> UserDevices => Set<UserDeviceRecord>();
     public DbSet<UserInterestRecord> UserInterests => Set<UserInterestRecord>();
+    public DbSet<SavedPostRecord> SavedPosts => Set<SavedPostRecord>();
     public DbSet<TerritoryMembershipRecord> TerritoryMemberships => Set<TerritoryMembershipRecord>();
     public DbSet<MembershipSettingsRecord> MembershipSettings => Set<MembershipSettingsRecord>();
     public DbSet<MembershipCapabilityRecord> MembershipCapabilities => Set<MembershipCapabilityRecord>();
@@ -105,6 +106,7 @@ public sealed class SharedDbContext : DbContext
         ConfigureUser(modelBuilder);
         ConfigureUserPreferences(modelBuilder);
         ConfigureUserInterest(modelBuilder);
+        ConfigureSavedPost(modelBuilder);
         ConfigureVoting(modelBuilder);
         ConfigureTerritoryModerationRule(modelBuilder);
         ConfigureTerritoryCharacterization(modelBuilder);
@@ -192,6 +194,21 @@ public sealed class SharedDbContext : DbContext
                 .HasForeignKey<UserPreferencesRecord>(p => p.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
             entity.HasIndex(p => p.UserId).IsUnique();
+        });
+    }
+
+    private static void ConfigureSavedPost(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<SavedPostRecord>(entity =>
+        {
+            entity.ToTable("saved_posts");
+            entity.HasKey(s => new { s.UserId, s.PostId });
+            entity.Property(s => s.SavedAtUtc).HasColumnType("timestamp with time zone");
+            entity.HasIndex(s => new { s.UserId, s.SavedAtUtc });
+            entity.HasOne<UserRecord>()
+                .WithMany()
+                .HasForeignKey(s => s.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 

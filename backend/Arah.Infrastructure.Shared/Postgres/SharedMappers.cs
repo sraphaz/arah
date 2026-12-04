@@ -250,6 +250,17 @@ public static class SharedMappers
             record.UpdatedAtUtc);
     }
 
+    public static SavedPostRecord ToRecord(this SavedPost savedPost) => new()
+    {
+        UserId = savedPost.UserId,
+        PostId = savedPost.PostId,
+        TerritoryId = savedPost.TerritoryId,
+        SavedAtUtc = savedPost.SavedAtUtc
+    };
+
+    public static SavedPost ToDomain(this SavedPostRecord record) =>
+        new(record.UserId, record.PostId, record.TerritoryId, record.SavedAtUtc);
+
     public static UserInterestRecord ToRecord(this UserInterest interest)
     {
         return new UserInterestRecord

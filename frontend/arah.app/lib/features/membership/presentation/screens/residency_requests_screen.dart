@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -111,6 +113,45 @@ class _RequestCard extends ConsumerWidget {
     }
   }
 
+  /// Mostra o comprovante privado (baixado na hora, não fica salvo).
+  Future<void> _showProof(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context)!;
+    List<int> bytes;
+    try {
+      bytes = await ref.read(residencyRequestsRepositoryProvider).downloadProof(
+            territoryId: request.territoryId,
+            evidenceId: request.proofEvidenceId!,
+          );
+    } catch (e) {
+      if (context.mounted) {
+        showErrorSnackBar(
+          context,
+          e is ApiException && e.statusCode == 403
+              ? l10n.residencyRequestProofForbidden
+              : l10n.residencyRequestProofError,
+        );
+      }
+      return;
+    }
+    if (!context.mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.residencyRequestViewProof),
+        content: InteractiveViewer(
+          child: Image.memory(
+            Uint8List.fromList(bytes),
+            fit: BoxFit.contain,
+            errorBuilder: (_, __, ___) => Text(l10n.residencyRequestProofUnreadable),
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.close)),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
@@ -152,6 +193,19 @@ class _RequestCard extends ConsumerWidget {
           if (request.message != null) ...[
             const SizedBox(height: ArahSpace.md),
             Text('“${request.message!}”', style: context.type.body),
+          ],
+          if (request.proofEvidenceId != null) ...[
+            const SizedBox(height: ArahSpace.sm),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: ArahButton(
+                label: l10n.residencyRequestViewProof,
+                symbol: 'description',
+                kind: ArahButtonKind.ghost,
+                size: ArahButtonSize.sm,
+                onPressed: () => _showProof(context, ref),
+              ),
+            ),
           ],
           const SizedBox(height: ArahSpace.md),
           Row(

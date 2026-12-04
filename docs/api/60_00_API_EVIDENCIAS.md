@@ -13,7 +13,8 @@
 - **Identidade (global)**:
   - `POST /api/v1/verification/identity/document/upload`
 - **Residência (territorial)**:
-  - `POST /api/v1/memberships/{territoryId}/verify-residency/document/upload`
+  - `POST /api/v1/memberships/{territoryId}/verify-residency/document/upload` (morador: abre a verificação para a curadoria)
+  - `POST /api/v1/memberships/{territoryId}/residency-request/document` (pedido para morar, vale para visitante: guarda o comprovante privado e devolve `evidenceId`, que vai na mensagem do pedido como `[comprovante: evidence:<id>]`; não abre item na fila)
 
 ### Decisão de verificação (fila humana)
 

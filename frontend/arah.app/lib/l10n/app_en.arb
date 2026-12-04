@@ -949,5 +949,9 @@
   "@residencyRequestsWaiting": {"placeholders": {"count": {"type": "String"}}},
   "residencyRequestTerritory": "to live in {name}",
   "@residencyRequestTerritory": {"placeholders": {"name": {"type": "String"}}},
-  "residencyRequestAlreadyDecided": "Someone else already answered this request."
+  "residencyRequestAlreadyDecided": "Someone else already answered this request.",
+  "residencyRequestViewProof": "View proof",
+  "residencyRequestProofForbidden": "Only the territory curators can see the proof.",
+  "residencyRequestProofError": "Could not open the proof.",
+  "residencyRequestProofUnreadable": "This file cannot be shown here."
 }

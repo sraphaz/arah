@@ -9,6 +9,20 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Segurança — Comprovante do pedido para morar fica privado (2026-12-04)
+
+- Antes, a foto opcional do pedido de residência subia como mídia pública: quem tivesse o link via o comprovante de endereço.
+- Agora vai para `POST /api/v1/memberships/{territoryId}/residency-request/document`:
+  - o arquivo é guardado como evidência privada (`DocumentEvidence`, tipo Residency) e só a curadoria do território baixa;
+  - vale para quem ainda é visitante, porque o envio privado que já existia exigia ser morador;
+  - o id volta e vai na mensagem do pedido como `[comprovante: evidence:<id>]`.
+- Em "Pedidos para morar", a marca sai do texto e aparece **Ver comprovante**:
+  - o arquivo é baixado na hora pelo download de evidências da curadoria e não fica salvo no aparelho;
+  - quem não é da curadoria recebe 403 e um aviso.
+- Testes:
+  - HTTP: 401 sem token, 400 para tipo não aceito, e 200 para visitante, com só a curadoria baixando (quem enviou recebe 403);
+  - app: a marca na mensagem e abrir o comprovante.
+
 ### Adicionado — Pedidos para morar: aprovar e recusar no app (2026-12-04)
 
 - Até aqui, o pedido de residência saía do app para a curadoria (ou para as pessoas indicadas), mas ninguém tinha onde responder.

@@ -2630,4 +2630,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get residencyRequestAlreadyDecided => 'Someone else already answered this request.';
+
+  @override
+  String get residencyRequestViewProof => 'View proof';
+
+  @override
+  String get residencyRequestProofForbidden => 'Only the territory curators can see the proof.';
+
+  @override
+  String get residencyRequestProofError => 'Could not open the proof.';
+
+  @override
+  String get residencyRequestProofUnreadable => 'This file cannot be shown here.';
 }

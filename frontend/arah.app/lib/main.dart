@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app.dart';
 import 'core/storage/storage_migration.dart';
+import 'core/config/firebase_config.dart';
 
 void main() async {
   // Em debug: mesma zone para ensureInitialized e runApp (evita "Zone mismatch").
@@ -30,7 +31,8 @@ void main() async {
 
 Future<void> _runApp() async {
   try {
-    await Firebase.initializeApp();
+    // Configuração do build (--dart-define) quando houver; senão, os arquivos da plataforma.
+    await Firebase.initializeApp(options: FirebaseConfig.currentPlatform());
   } catch (_) {
     // Firebase não configurado (ex.: Web sem options, ou google-services.json ausente).
   }

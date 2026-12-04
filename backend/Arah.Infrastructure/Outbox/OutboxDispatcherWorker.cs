@@ -76,14 +76,17 @@ public sealed class OutboxDispatcherWorker : BackgroundService
         var userRepository = scope.ServiceProvider.GetService<IUserRepository>();
         var notificationConfigService = scope.ServiceProvider.GetService<Arah.Application.Services.Notifications.NotificationConfigService>();
         var configuration = scope.ServiceProvider.GetService<Microsoft.Extensions.Configuration.IConfiguration>();
+        var pushService = scope.ServiceProvider.GetService<PushNotificationService>();
         var baseUrl = configuration?["BaseUrl"] ?? "https://Arah.com";
 
         foreach (var message in messages)
         {
+            var pushes = new List<PendingPush>();
             try
             {
                 await HandleMessageAsync(
                     message,
+                    pushes,
                     inboxRepository,
                     preferencesRepository,
                     emailQueueService,
@@ -95,6 +98,8 @@ public sealed class OutboxDispatcherWorker : BackgroundService
                 message.LastError = null;
                 message.ProcessAfterUtc = null;
                 await dbContext.SaveChangesAsync(stoppingToken);
+                // Push só depois de gravar o aviso: uma nova tentativa da mensagem não manda push repetido.
+                await SendPushesAsync(pushService, pushes, stoppingToken);
             }
             catch (DbUpdateException ex) when (IsUniqueViolation(ex))
             {
@@ -114,8 +119,46 @@ public sealed class OutboxDispatcherWorker : BackgroundService
         }
     }
 
+    /// <summary>Push a mandar depois que o aviso foi gravado.</summary>
+    private sealed record PendingPush(Guid UserId, string Title, string Body, IReadOnlyDictionary<string, string> Data);
+
+    private async Task SendPushesAsync(PushNotificationService? pushService, List<PendingPush> pushes, CancellationToken ct)
+    {
+        if (pushService is null || pushes.Count == 0) return;
+        foreach (var push in pushes)
+        {
+            try
+            {
+                await pushService.SendToUserAsync(push.UserId, push.Title, push.Body, push.Data, ct);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                // Push é melhor esforço: o aviso já está na caixa de entrada do app.
+                _logger.LogWarning(ex, "Push failed for user {UserId}", push.UserId);
+            }
+        }
+    }
+
+    /// <summary>Dados do push: o tipo, o aviso e os dados do assunto (o app abre a tela certa).</summary>
+    public static IReadOnlyDictionary<string, string> PushData(string kind, Guid notificationId, IReadOnlyDictionary<string, string>? data)
+    {
+        var result = new Dictionary<string, string>(StringComparer.Ordinal);
+        if (data is not null)
+        {
+            foreach (var (key, value) in data)
+            {
+                if (!string.IsNullOrEmpty(key) && value is not null) result[key] = value;
+            }
+        }
+
+        result["kind"] = kind;
+        result["notificationId"] = notificationId.ToString();
+        return result;
+    }
+
     private static async Task HandleMessageAsync(
         Infrastructure.Postgres.Entities.OutboxMessageRecord message,
+        List<PendingPush> pushes,
         INotificationInboxRepository inboxRepository,
         IUserPreferencesRepository preferencesRepository,
         EmailQueueService? emailQueueService,
@@ -199,6 +242,8 @@ public sealed class OutboxDispatcherWorker : BackgroundService
                 message.Id);
 
             await inboxRepository.AddAsync(notification, cancellationToken);
+            pushes.Add(new PendingPush(recipient, payload.Title, payload.Body ?? string.Empty,
+                PushData(payload.Kind, notification.Id, payload.Data)));
 
             // Enfileirar email se apropriado
             // Verificar configuração avançada para canais permitidos

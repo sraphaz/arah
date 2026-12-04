@@ -10,6 +10,7 @@ using Arah.Domain.Financial;
 using Arah.Domain.GroupBuys;
 using Arah.Domain.Membership;
 using Arah.Domain.Stays;
+using Arah.Infrastructure.Shared.InMemory;
 using Arah.Tests.TestHelpers;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -87,6 +88,17 @@ public sealed class AccountDeletionCommunityTests
             joinedGroupBuyId = Ok(await groupBuys.CreateAsync(s.Neighbor,
                 new CreateGroupBuyInput(s.TerritoryId, "Mel", null, "pote", 10, tiers, DateTime.UtcNow.AddDays(5)), ct)).Summary.GroupBuy.Id;
             Ok(await groupBuys.JoinAsync(s.Leaving, joinedGroupBuyId, 2, ct));
+
+            // A rodada em que entrou passa do prazo e continua aberta: sair pelo app já não dá,
+            // mas a exclusão tem de tirar a adesão mesmo assim.
+            var store = sp.GetRequiredService<InMemorySharedStore>();
+            lock (store.GroupBuys)
+            {
+                var i = store.GroupBuys.FindIndex(g => g.Id == joinedGroupBuyId);
+                var g = store.GroupBuys[i];
+                store.GroupBuys[i] = new GroupBuy(g.Id, g.TerritoryId, g.OrganizerUserId, g.Title, g.Description, g.Unit,
+                    g.GoalQuantity, g.Tiers, DateTime.UtcNow.AddHours(-1), GroupBuyStatus.Open, g.CreatedAtUtc, DateTime.UtcNow);
+            }
 
             listingId = Ok(await stays.CreateListingAsync(s.Leaving, s.TerritoryId,
                 new StayListingInput("Quarto", "Com janela", StayKind.PrivateRoom, 2, 10000, 1, null, StayListingStatus.Active), ct)).Listing.Id;

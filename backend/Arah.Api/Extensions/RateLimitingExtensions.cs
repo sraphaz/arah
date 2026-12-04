@@ -85,21 +85,34 @@ public static class RateLimitingExtensions
 
     /// <summary>
     /// Quem está pedindo: a pessoa logada ou, sem login, o IP. Atrás do BFF todos chegam com o IP do
-    /// BFF; com <c>RateLimiting:TrustForwardedFor</c> ligado, usa o último X-Forwarded-For (o que o BFF
-    /// acrescentou). Ligue só quando a API não fica exposta direto, senão o cabeçalho pode ser forjado.
+    /// BFF; o último X-Forwarded-For (o que o BFF acrescentou) só vale com
+    /// <c>RateLimiting:TrustForwardedFor</c> ligado e quando o pedido vem de um IP listado em
+    /// <c>RateLimiting:TrustedProxies</c> (separados por vírgula). Sem a lista, o cabeçalho é ignorado:
+    /// quem chama a API direto não consegue escolher o próprio balde.
     /// </summary>
     public static string PartitionKey(HttpContext context, IConfiguration configuration)
     {
         var userId = context.User?.FindFirst("sub")?.Value;
         if (!string.IsNullOrEmpty(userId)) return $"user:{userId}";
 
-        if (configuration.GetValue<bool>("RateLimiting:TrustForwardedFor"))
+        var remote = context.Connection.RemoteIpAddress;
+        if (configuration.GetValue<bool>("RateLimiting:TrustForwardedFor") && IsTrustedProxy(remote, configuration))
         {
             var forwarded = context.Request.Headers["X-Forwarded-For"].ToString();
             var last = forwarded.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).LastOrDefault();
             if (!string.IsNullOrEmpty(last)) return $"ip:{last}";
         }
 
-        return $"ip:{context.Connection.RemoteIpAddress?.ToString() ?? "unknown"}";
+        return $"ip:{remote?.ToString() ?? "unknown"}";
+    }
+
+    private static bool IsTrustedProxy(System.Net.IPAddress? remote, IConfiguration configuration)
+    {
+        if (remote is null) return false;
+        var list = configuration.GetValue<string>("RateLimiting:TrustedProxies") ?? string.Empty;
+        var address = remote.IsIPv4MappedToIPv6 ? remote.MapToIPv4() : remote;
+        return list
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Any(entry => System.Net.IPAddress.TryParse(entry, out var proxy) && proxy.Equals(address));
     }
 }

@@ -28,12 +28,13 @@ public sealed record AccountContentRetirementSummary(
 /// </summary>
 public sealed class AccountContentRetirement
 {
-    private const int PageSize = 50;
-    private const int MaxPages = 40;
+    private const int Batch = 200;
 
     private readonly ITerritoryMembershipRepository _memberships;
     private readonly IReceivingAccountRepository _receivingAccounts;
     private readonly IDemandRepository _demandRepository;
+    private readonly IGroupBuyRepository _groupBuyRepository;
+    private readonly IStayRepository _stayRepository;
     private readonly IDeliveryRepository _deliveryRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly DemandService _demands;
@@ -45,6 +46,8 @@ public sealed class AccountContentRetirement
         ITerritoryMembershipRepository memberships,
         IReceivingAccountRepository receivingAccounts,
         IDemandRepository demandRepository,
+        IGroupBuyRepository groupBuyRepository,
+        IStayRepository stayRepository,
         IDeliveryRepository deliveryRepository,
         IUnitOfWork unitOfWork,
         DemandService demands,
@@ -55,6 +58,8 @@ public sealed class AccountContentRetirement
         _memberships = memberships;
         _receivingAccounts = receivingAccounts;
         _demandRepository = demandRepository;
+        _groupBuyRepository = groupBuyRepository;
+        _stayRepository = stayRepository;
         _deliveryRepository = deliveryRepository;
         _unitOfWork = unitOfWork;
         _demands = demands;
@@ -65,106 +70,93 @@ public sealed class AccountContentRetirement
 
     public async Task<AccountContentRetirementSummary> RetireAsync(Guid userId, CancellationToken cancellationToken)
     {
+        var ct = cancellationToken;
+
         // Primeiro o dado mais sensível: documento e chave Pix não podem sobrar se algo depois falhar.
-        var hadAccount = await _receivingAccounts.GetByUserAsync(userId, cancellationToken) is not null;
-        await _receivingAccounts.DeleteByUserAsync(userId, cancellationToken);
+        var hadAccount = await _receivingAccounts.GetByUserAsync(userId, ct) is not null;
+        await _receivingAccounts.DeleteByUserAsync(userId, ct);
 
         int demandsCancelled = 0, offersWithdrawn = 0, groupBuysCancelled = 0, groupBuysLeft = 0;
         int listingsPaused = 0, stayRequestsCancelled = 0, deliveriesCancelled = 0, deliveriesReleased = 0, couriersPaused = 0;
 
-        var territories = (await _memberships.ListByUserAsync(userId, cancellationToken))
+        var territories = (await _memberships.ListByUserAsync(userId, ct))
             .Select(m => m.TerritoryId)
             .Distinct()
             .ToList();
 
+        // A lista de cada coisa vem direto dos repositórios, lida até o fim (sem o teto de páginas das
+        // telas): um item antigo ainda aberto não pode escapar. A mudança usa a regra de cada função.
         foreach (var territoryId in territories)
         {
             // Pedidos, ofertas ("ofereço") e trocas que a pessoa publicou e ainda estão abertos.
             foreach (var direction in new[] { DemandDirection.Need, DemandDirection.Offer, DemandDirection.Trade })
             {
-                var mine = await CollectAsync(
-                    page => _demands.ListAsync(userId, territoryId, true, null, page, PageSize, cancellationToken, direction),
-                    p => (p.Items, p.HasMore));
-                foreach (var item in mine.Where(d => d.Demand.Status is DemandStatus.Active or DemandStatus.Accepted))
+                var mine = await AllAsync((skip, take) => _demandRepository.ListByCreatorAsync(territoryId, userId, null, skip, take, ct, direction));
+                foreach (var demand in mine.Where(d => d.Status is DemandStatus.Active or DemandStatus.Accepted))
                 {
-                    if ((await _demands.CancelAsync(userId, item.Demand.Id, cancellationToken)).IsSuccess) demandsCancelled++;
+                    if ((await _demands.CancelAsync(userId, demand.Id, ct)).IsSuccess) demandsCancelled++;
                 }
             }
 
-            // Compras coletivas: quem organizou cancela (todos avisados); quem entrou sai.
-            var groupBuys = await CollectAsync(
-                page => _groupBuys.ListAsync(userId, territoryId, true, page, PageSize, cancellationToken),
-                p => (p.Items, p.HasMore));
-            foreach (var item in groupBuys.Where(g => g.GroupBuy.Status == GroupBuyStatus.Open))
+            // Compras coletivas: quem organizou cancela (todos avisados); de quem entrou, a adesão sai
+            // mesmo com o prazo vencido, para não entrar no total de uma conta que não existe mais.
+            var groupBuys = await AllAsync((skip, take) => _groupBuyRepository.ListMineAsync(territoryId, userId, skip, take, ct));
+            foreach (var groupBuy in groupBuys.Where(g => g.Status == GroupBuyStatus.Open))
             {
-                if (item.IsOrganizer)
+                if (groupBuy.OrganizerUserId == userId)
                 {
-                    if ((await _groupBuys.CancelAsync(userId, item.GroupBuy.Id, cancellationToken)).IsSuccess) groupBuysCancelled++;
+                    if ((await _groupBuys.CancelAsync(userId, groupBuy.Id, ct)).IsSuccess) groupBuysCancelled++;
                 }
-                else if (item.MyQuantity is not null)
+                else if (await _groupBuyRepository.TryRemoveParticipantAsync(groupBuy.Id, userId, DateTime.UtcNow, ct, ignoreDeadline: true))
                 {
-                    if ((await _groupBuys.LeaveAsync(userId, item.GroupBuy.Id, cancellationToken)).IsSuccess) groupBuysLeft++;
+                    groupBuysLeft++;
                 }
             }
 
             // Hospedagem: anúncios saem do ar; pedidos esperando resposta ou estadias futuras são canceladas.
-            var listings = await CollectAsync(
-                page => _stays.ListListingsAsync(userId, territoryId, true, page, PageSize, cancellationToken),
-                p => (p.Items, p.HasMore));
-            foreach (var view in listings.Where(l => l.Listing.Status == StayListingStatus.Active))
+            var listings = await AllAsync((skip, take) => _stayRepository.ListByHostAsync(territoryId, userId, skip, take, ct));
+            foreach (var listing in listings.Where(l => l.Status == StayListingStatus.Active))
             {
-                if ((await _stays.SetListingStatusAsync(userId, view.Listing.Id, StayListingStatus.Paused, cancellationToken)).IsSuccess) listingsPaused++;
+                if ((await _stays.SetListingStatusAsync(userId, listing.Id, StayListingStatus.Paused, ct)).IsSuccess) listingsPaused++;
             }
 
             foreach (var asHost in new[] { false, true })
             {
-                var requests = await CollectAsync(
-                    page => _stays.ListRequestsAsync(userId, territoryId, asHost, page, PageSize, cancellationToken),
-                    p => (p.Items, p.HasMore));
-                foreach (var view in requests.Where(r => r.Request.Status is StayRequestStatus.Pending or StayRequestStatus.Accepted))
+                var requests = await AllAsync((skip, take) => _stayRepository.ListRequestsAsync(territoryId, userId, asHost, skip, take, ct));
+                foreach (var request in requests.Where(r => r.Status is StayRequestStatus.Pending or StayRequestStatus.Accepted))
                 {
-                    if ((await _stays.CancelAsync(userId, view.Request.Id, cancellationToken)).IsSuccess) stayRequestsCancelled++;
+                    if ((await _stays.CancelAsync(userId, request.Id, ct)).IsSuccess) stayRequestsCancelled++;
                 }
             }
 
             // Entregas: pedidos ainda não retirados são cancelados; corridas aceitas voltam a ficar abertas.
-            var requested = await CollectAsync(
-                page => _deliveries.ListAsync(userId, territoryId, DeliveryScope.Mine, page, PageSize, cancellationToken),
-                p => (p.Items, p.HasMore));
-            foreach (var view in requested.Where(d => d.Request.Status is DeliveryStatus.Open or DeliveryStatus.Accepted))
+            var requested = await AllAsync((skip, take) => _deliveryRepository.ListByRequesterAsync(territoryId, userId, skip, take, ct));
+            foreach (var delivery in requested.Where(d => d.Status is DeliveryStatus.Open or DeliveryStatus.Accepted))
             {
-                if ((await _deliveries.CancelAsync(userId, view.Request.Id, cancellationToken)).IsSuccess) deliveriesCancelled++;
+                if ((await _deliveries.CancelAsync(userId, delivery.Id, ct)).IsSuccess) deliveriesCancelled++;
             }
 
-            var runs = await CollectAsync(
-                page => _deliveries.ListAsync(userId, territoryId, DeliveryScope.Courier, page, PageSize, cancellationToken),
-                p => (p.Items, p.HasMore));
-            foreach (var view in runs.Where(d => d.Request.Status == DeliveryStatus.Accepted))
+            var runs = await AllAsync((skip, take) => _deliveryRepository.ListByCourierAsync(territoryId, userId, skip, take, ct));
+            foreach (var run in runs.Where(d => d.Status == DeliveryStatus.Accepted))
             {
-                if ((await _deliveries.ReleaseAsync(userId, view.Request.Id, cancellationToken)).IsSuccess) deliveriesReleased++;
+                if ((await _deliveries.ReleaseAsync(userId, run.Id, ct)).IsSuccess) deliveriesReleased++;
             }
 
-            var courier = await _deliveryRepository.GetCourierAsync(territoryId, userId, cancellationToken);
+            var courier = await _deliveryRepository.GetCourierAsync(territoryId, userId, ct);
             if (courier is { IsAvailable: true })
             {
                 courier.Update(courier.Vehicle, false, DateTime.UtcNow);
-                await _deliveryRepository.UpdateCourierAsync(courier, cancellationToken);
-                await _unitOfWork.CommitAsync(cancellationToken);
+                await _deliveryRepository.UpdateCourierAsync(courier, ct);
+                await _unitOfWork.CommitAsync(ct);
                 couriersPaused++;
             }
         }
 
         // Ofertas que a pessoa fez nos pedidos dos outros e ainda esperam resposta.
-        var offers = await CollectAsync(
-            async page =>
-            {
-                var list = await _demandRepository.ListOffersByUserAsync(userId, (page - 1) * PageSize, PageSize + 1, cancellationToken);
-                return (list.Take(PageSize).ToList(), list.Count > PageSize);
-            },
-            p => ((IReadOnlyList<DemandOffer>)p.Item1, p.Item2));
+        var offers = await AllAsync((skip, take) => _demandRepository.ListOffersByUserAsync(userId, skip, take, ct));
         foreach (var offer in offers.Where(o => o.Status == DemandOfferStatus.Pending))
         {
-            if ((await _demands.WithdrawOfferAsync(userId, offer.DemandId, offer.Id, cancellationToken)).IsSuccess) offersWithdrawn++;
+            if ((await _demands.WithdrawOfferAsync(userId, offer.DemandId, offer.Id, ct)).IsSuccess) offersWithdrawn++;
         }
 
         return new AccountContentRetirementSummary(
@@ -172,19 +164,15 @@ public sealed class AccountContentRetirement
             listingsPaused, stayRequestsCancelled, deliveriesCancelled, deliveriesReleased, couriersPaused);
     }
 
-    /// <summary>Lê todas as páginas antes de mudar algo, para a paginação não pular itens.</summary>
-    private static async Task<List<T>> CollectAsync<TPage, T>(
-        Func<int, Task<TPage>> load,
-        Func<TPage, (IReadOnlyList<T> Items, bool HasMore)> unpack)
+    /// <summary>Lê tudo, em lotes, antes de mudar algo (a mudança não desloca a paginação).</summary>
+    private static async Task<List<T>> AllAsync<T>(Func<int, int, Task<IReadOnlyList<T>>> load)
     {
         var all = new List<T>();
-        for (var page = 1; page <= MaxPages; page++)
+        while (true)
         {
-            var (items, hasMore) = unpack(await load(page));
-            all.AddRange(items);
-            if (!hasMore) break;
+            var batch = await load(all.Count, Batch);
+            all.AddRange(batch);
+            if (batch.Count < Batch) return all;
         }
-
-        return all;
     }
 }

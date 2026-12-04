@@ -30,13 +30,13 @@ acceptance:
     status: covered
     covered_by: "FullyQualifiedName~AccountDeletionCommunityTests"
   - id: AC-F16L-3
-    then: "os limites são por pessoa logada; sem login, por IP; o último X-Forwarded-For (acrescentado pelo BFF) só vale com RateLimiting:TrustForwardedFor"
+    then: "os limites são por pessoa logada; sem login, por IP; o último X-Forwarded-For (acrescentado pelo BFF) só vale com RateLimiting:TrustForwardedFor e pedido vindo de um IP em RateLimiting:TrustedProxies; passar do limite de escrita em POST demands dá 429 só para quem passou"
     status: covered
-    covered_by: "FullyQualifiedName~RateLimitPartitionTests|FullyQualifiedName~JourneyApiProxyPathRewriteTests.ForwardedFor_AppendsTheCallerIpAtTheEnd"
+    covered_by: "FullyQualifiedName~RateLimitPartitionTests|FullyQualifiedName~WriteRateLimitApiTests|FullyQualifiedName~JourneyApiProxyPathRewriteTests.ForwardedFor_AppendsTheCallerIpAtTheEnd"
 
 harness:
   commands:
-    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~AccountDeletionCommunityTests|FullyQualifiedName~RateLimitPartitionTests\""
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~AccountDeletionCommunityTests|FullyQualifiedName~RateLimitPartitionTests|FullyQualifiedName~WriteRateLimitApiTests\""
   agents:
     - backend
 

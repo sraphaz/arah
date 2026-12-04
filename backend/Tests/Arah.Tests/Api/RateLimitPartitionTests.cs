@@ -13,11 +13,12 @@ namespace Arah.Tests.Api;
 /// </summary>
 public sealed class RateLimitPartitionTests
 {
-    private static IConfiguration Config(bool trustForwardedFor) =>
+    private static IConfiguration Config(bool trustForwardedFor, string? trustedProxies = "10.0.0.5") =>
         new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
-                ["RateLimiting:TrustForwardedFor"] = trustForwardedFor ? "true" : "false"
+                ["RateLimiting:TrustForwardedFor"] = trustForwardedFor ? "true" : "false",
+                ["RateLimiting:TrustedProxies"] = trustedProxies
             })
             .Build();
 
@@ -43,10 +44,15 @@ public sealed class RateLimitPartitionTests
     }
 
     [Fact]
-    public void Anonymous_BehindTheBff_UsesTheLastForwardedIp_OnlyWhenTrusted()
+    public void Anonymous_BehindTheBff_UsesTheLastForwardedIp_OnlyFromATrustedProxy()
     {
-        var spoofed = Context(forwardedFor: "1.2.3.4, 203.0.113.7");
-        Assert.Equal("ip:203.0.113.7", RateLimitingExtensions.PartitionKey(spoofed, Config(true)));
-        Assert.Equal("ip:10.0.0.5", RateLimitingExtensions.PartitionKey(spoofed, Config(false)));
+        var viaBff = Context(forwardedFor: "1.2.3.4, 203.0.113.7", remoteIp: "10.0.0.5");
+        Assert.Equal("ip:203.0.113.7", RateLimitingExtensions.PartitionKey(viaBff, Config(true)));
+        Assert.Equal("ip:10.0.0.5", RateLimitingExtensions.PartitionKey(viaBff, Config(false)));
+        Assert.Equal("ip:10.0.0.5", RateLimitingExtensions.PartitionKey(viaBff, Config(true, trustedProxies: null)));
+
+        // Chamando a API direto, o cabeçalho forjado não muda o balde.
+        var direct = Context(forwardedFor: "198.51.100.9", remoteIp: "192.0.2.44");
+        Assert.Equal("ip:192.0.2.44", RateLimitingExtensions.PartitionKey(direct, Config(true)));
     }
 }

@@ -11,7 +11,6 @@ namespace Arah.Application.Services;
 public sealed class CommunityDataExporter
 {
     private const int Batch = 200;
-    private const int MaxItems = 5_000;
 
     private readonly ITerritoryMembershipRepository _memberships;
     private readonly IReceivingAccountRepository _receivingAccounts;
@@ -117,16 +116,15 @@ public sealed class CommunityDataExporter
         };
     }
 
+    /// <summary>Lê até o fim: a exportação nunca sai cortada.</summary>
     private static async Task<List<T>> AllAsync<T>(Func<int, int, Task<IReadOnlyList<T>>> load)
     {
         var all = new List<T>();
-        while (all.Count < MaxItems)
+        while (true)
         {
             var batch = await load(all.Count, Batch);
             all.AddRange(batch);
-            if (batch.Count < Batch) break;
+            if (batch.Count < Batch) return all;
         }
-
-        return all;
     }
 }

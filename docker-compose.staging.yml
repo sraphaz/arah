@@ -28,7 +28,6 @@ services:
       ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=arah;Username=arah;Password=arah
       Persistence__Provider: Postgres
       Persistence__ApplyMigrations: "true"
-      RateLimiting__TrustForwardedFor: "true"
       Pilot__BootstrapAdminEnabled: "true"
       Stripe__SecretKey: ${STRIPE__SECRETKEY:-}
     ports:

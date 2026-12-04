@@ -19,6 +19,18 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
   - quando a curadoria aprova, o conteúdo sai do ar (pedido cancelado, anúncio pausado, rodada cancelada, entrega ainda não retirada cancelada);
   - não há retirada automática por número de denúncias;
   - o tipo é gravado como número, então não precisa de migração.
+### Corrigido — Auditoria de integridade: LGPD nas funções novas e limites por pessoa (2026-12-04)
+
+- **Excluir conta** agora apaga a conta de recebimento (CPF/CNPJ, nome e chave Pix) e encerra o que a pessoa deixou em andamento, com as regras de cada função:
+  - pedidos, ofertas e trocas abertos são cancelados, e as ofertas pendentes nos pedidos dos outros são retiradas;
+  - rodadas de compra coletiva que ela organizou são canceladas, e ela sai das que entrou;
+  - anúncios de hospedagem saem do ar, e pedidos de estadia pendentes ou futuros são cancelados;
+  - entregas não retiradas são canceladas, corridas aceitas voltam a ficar abertas e o cadastro de entregador fica indisponível.
+  Quem estava do outro lado recebe o mesmo aviso de um cancelamento normal. Estadias já começadas e entregas já retiradas ficam como estão.
+- **Exportar dados** passa a incluir conta de recebimento, pedidos, ofertas, compras coletivas, hospedagens, estadias, cadastro de entregador e entregas.
+- **Limites de uso** (`auth`, `read`, `write`, `feed`): eram um balde único para o app inteiro (por exemplo, 5 logins por minuto somando todo mundo). Agora são por pessoa logada ou, sem login, por IP. A API autentica antes de limitar. O BFF acrescenta o IP de quem chamou no `X-Forwarded-For`, e a API só usa esse valor com `RateLimiting:TrustForwardedFor` ligado e quando o pedido vem de um IP listado em `RateLimiting:TrustedProxies` (o BFF). Sem essa lista, o cabeçalho é ignorado, e quem chama a API direto não consegue escolher o próprio limite. Em produção, configurar com o IP do BFF.
+- As rotas novas que criam ou mudam conteúdo (demandas, compras coletivas, hospedagem, entregas, mídia, Receber pelo Arah, salvos) usam o limite de escrita.
+- STATUS_FASES: as tabelas antigas agora avisam que usam a numeração de 2025, e o BFF e as funções já entregues aparecem com o estado certo.
 
 ### Adicionado — Entregas entre vizinhos, 1ª entrega (2026-12-04)
 

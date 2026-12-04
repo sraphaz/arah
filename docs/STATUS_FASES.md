@@ -14,7 +14,7 @@
 **Abas principais (UX onda 2)**: 🔄 Explorar, Publicar, Serviços e Perfil montadas com o design system  
 **Assinaturas (UX)**: 🔄 planos em cards e "Apoiar o território" do `SubscriptionsScreen`; cupom validado antes de assinar  
 **Mercado (UX)**: 🔄 busca em grade e seletor em blocos do `MarketScreen`; detalhe do produto com avaliações e perguntar ao vendedor (com a resposta da loja)  
-**Termos, LGPD e segurança (app)**: ✅ aceite de termos/privacidade antes do app, leitura em Configurações, exportar dados, excluir conta, denunciar post/pessoa/conteúdo das funções da comunidade (com o que e o porquê na fila da curadoria) e bloquear (jornadas `terms`, `privacy`, `reports`, `blocks` no BFF)  
+**Termos, LGPD e segurança (app)**: ✅ aceite de termos/privacidade antes do app, leitura em Configurações, exportar dados, excluir conta, denunciar post/pessoa/conteúdo das funções da comunidade (com o que e o porquê na fila da curadoria) e bloquear (jornadas `terms`, `privacy`, `reports`, `blocks` no BFF). Excluir conta apaga a conta de recebimento e encerra o que estava em andamento nas funções da comunidade; a exportação inclui essas funções; limites de uso por pessoa  
 **Notificações (app)**: ✅ marcar todas como lidas, hora relativa e toque que abre o assunto; leitura persiste em Postgres  
 **Configurações (app)**: ✅ editar perfil com foto, idioma do app (pt/en), privacidade das conexões, LGPD e termos  
 **Eventos (app)**: ✅ detalhe com interesse/presença/desistir, quem vai e cancelar para quem criou  
@@ -107,7 +107,7 @@ Capacidade de domínio (não é trilha `kind: track` nem nova FASE*): rios, cór
 
 | Fase | Nome | Prioridade | Status | Documentação |
 |------|------|------------|--------|--------------|
-| 17 | Backend for Frontend (BFF) - Aplicação Externa com OAuth2 | 🟡 ALTA | ⏳ Pendente | [FASE17_BFF.md](./backlog-api/FASE17_BFF.md) |
+| 17 | Backend for Frontend (BFF) - Aplicação Externa com OAuth2 | 🟡 ALTA | 🔄 BFF de jornadas em uso pelo app (todas as telas passam por ele); OAuth2 para apps externos pendente | [FASE17_BFF.md](./backlog-api/FASE17_BFF.md) |
 
 ---
 
@@ -131,7 +131,9 @@ Capacidade de domínio (não é trilha `kind: track` nem nova FASE*): rios, cór
 | 14 | Governança Comunitária | ✅ Completo | 2025-01 | [FASE14.md](./backlog-api/FASE14.md) |
 | 15 | Subscriptions & Recurring Payments | ✅ Completo | 2026-01-26 | [FASE15.md](./backlog-api/FASE15.md) |
 | 16 | Finalização Completa Fases 1-15 | ✅ Completo | 2026-01-26 | [FASE16.md](./backlog-api/FASE16.md) |
-| 17 | Backend for Frontend (BFF) - Aplicação Externa com OAuth2 | ⏳ Pendente | - | [FASE17_BFF.md](./backlog-api/FASE17_BFF.md) |
+| 17 | Backend for Frontend (BFF) - Aplicação Externa com OAuth2 | 🔄 BFF de jornadas em uso pelo app (todas as telas passam por ele); OAuth2 para apps externos pendente | - | [FASE17_BFF.md](./backlog-api/FASE17_BFF.md) |
+
+> **Numeração antiga.** As tabelas abaixo seguem o roadmap de 2025, com números de fase diferentes dos atuais (por exemplo, Compra coletiva hoje é a FASE17 e Entregas a FASE21). O estado atual de cada função está no topo deste arquivo e em `docs/backlog-api/FASE*.md`.
 
 ## 🔄 Fases Complementares (Itens Faltantes)
 
@@ -165,7 +167,7 @@ Capacidade de domínio (não é trilha `kind: track` nem nova FASE*): rios, cór
 
 | Fase | Nome | Prioridade | Status | Dependências |
 |------|------|------------|--------|--------------|
-| 16 | Entregas Territoriais | 🟢 MÉDIA | ⏳ Pendente | Fase 12 |
+| 16 | Entregas Territoriais | 🟢 MÉDIA | 🔄 1ª entrega (hoje FASE21) | Fase 12 |
 | 17 | Gamificação Harmoniosa | 🟢 MÉDIA | ⏳ Pendente | Fase 15 |
 | 18 | Saúde Territorial | 🟢 MÉDIA | ⏳ Pendente | Fase 17 |
 
@@ -179,8 +181,8 @@ Capacidade de domínio (não é trilha `kind: track` nem nova FASE*): rios, cór
 | 20 | Moeda Territorial | 🟢 MÉDIA | ⏳ Pendente | Fase 19 |
 | 21 | Criptomoedas | 🟢 MÉDIA | ⏳ Pendente | Fase 20 |
 | 22 | Integrações Externas | 🟢 MÉDIA | ⏳ Pendente | Fase 21 |
-| 23 | Compra Coletiva | 🟢 MÉDIA | ⏳ Pendente | Fase 22 |
-| 24 | Sistema de Trocas | 🟢 MÉDIA | ⏳ Pendente | Fase 23 |
+| 23 | Compra Coletiva | 🟢 MÉDIA | 🔄 1ª entrega (hoje FASE17) | Fase 22 |
+| 24 | Sistema de Trocas | 🟢 MÉDIA | 🔄 1ª entrega (hoje FASE20) | Fase 23 |
 
 ---
 
@@ -199,7 +201,7 @@ Capacidade de domínio (não é trilha `kind: track` nem nova FASE*): rios, cór
 
 | Fase | Nome | Prioridade | Status | Dependências |
 |------|------|------------|--------|--------------|
-| 17 | Backend for Frontend (BFF) - Aplicação Externa com OAuth2 | 🟡 ALTA | ⏳ Pendente | Fase 1, 4, 6, 8 |
+| 17 | Backend for Frontend (BFF) - Aplicação Externa com OAuth2 | 🟡 ALTA | 🔄 BFF de jornadas em uso pelo app (todas as telas passam por ele); OAuth2 para apps externos pendente | Fase 1, 4, 6, 8 |
 
 ---
 

@@ -115,12 +115,19 @@ public sealed class InMemoryGroupBuyRepository : IGroupBuyRepository
         }
     }
 
-    public Task<bool> TryRemoveParticipantAsync(Guid groupBuyId, Guid userId, DateTime nowUtc, CancellationToken cancellationToken)
+    public Task<bool> TryRemoveParticipantAsync(
+        Guid groupBuyId,
+        Guid userId,
+        DateTime nowUtc,
+        CancellationToken cancellationToken,
+        bool ignoreDeadline = false)
     {
         lock (Gate)
         {
             var groupBuy = _store.GroupBuys.FirstOrDefault(g => g.Id == groupBuyId);
-            if (groupBuy is null || !groupBuy.IsJoinable(nowUtc))
+            var canLeave = groupBuy is not null &&
+                           (ignoreDeadline ? groupBuy.Status == GroupBuyStatus.Open : groupBuy.IsJoinable(nowUtc));
+            if (!canLeave)
             {
                 return Task.FromResult(false);
             }

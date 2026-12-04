@@ -1,0 +1,130 @@
+using Arah.Application.Interfaces;
+using Arah.Application.Models;
+using Arah.Domain.Demands;
+
+namespace Arah.Application.Services;
+
+/// <summary>
+/// Exportação de dados (LGPD) das funções da comunidade: o que a pessoa publicou, ofereceu,
+/// pediu e a conta de recebimento completa (é dado dela, então vai sem máscara).
+/// </summary>
+public sealed class CommunityDataExporter
+{
+    private const int Batch = 200;
+
+    private readonly ITerritoryMembershipRepository _memberships;
+    private readonly IReceivingAccountRepository _receivingAccounts;
+    private readonly IDemandRepository _demands;
+    private readonly IGroupBuyRepository _groupBuys;
+    private readonly IStayRepository _stays;
+    private readonly IDeliveryRepository _deliveries;
+
+    public CommunityDataExporter(
+        ITerritoryMembershipRepository memberships,
+        IReceivingAccountRepository receivingAccounts,
+        IDemandRepository demands,
+        IGroupBuyRepository groupBuys,
+        IStayRepository stays,
+        IDeliveryRepository deliveries)
+    {
+        _memberships = memberships;
+        _receivingAccounts = receivingAccounts;
+        _demands = demands;
+        _groupBuys = groupBuys;
+        _stays = stays;
+        _deliveries = deliveries;
+    }
+
+    public async Task<CommunityExportData> ExportAsync(Guid userId, CancellationToken ct)
+    {
+        var account = await _receivingAccounts.GetByUserAsync(userId, ct);
+        var territories = (await _memberships.ListByUserAsync(userId, ct)).Select(m => m.TerritoryId).Distinct().ToList();
+
+        var demands = new List<DemandExportData>();
+        var groupBuys = new List<GroupBuyExportData>();
+        var listings = new List<StayListingExportData>();
+        var stayRequests = new List<StayRequestExportData>();
+        var couriers = new List<CourierExportData>();
+        var deliveries = new List<DeliveryExportData>();
+
+        foreach (var territoryId in territories)
+        {
+            foreach (var direction in new[] { DemandDirection.Need, DemandDirection.Offer, DemandDirection.Trade })
+            {
+                foreach (var d in await AllAsync((skip, take) => _demands.ListByCreatorAsync(territoryId, userId, null, skip, take, ct, direction)))
+                {
+                    demands.Add(new DemandExportData(d.Id, d.TerritoryId, d.Direction.ToString(), d.Kind.ToString(), d.Title,
+                        d.Description, d.Wants, d.BudgetCents, d.Status.ToString(), d.CreatedAtUtc));
+                }
+            }
+
+            foreach (var g in await AllAsync((skip, take) => _groupBuys.ListMineAsync(territoryId, userId, skip, take, ct)))
+            {
+                var me = await _groupBuys.GetParticipantAsync(g.Id, userId, ct);
+                groupBuys.Add(new GroupBuyExportData(g.Id, g.TerritoryId, g.OrganizerUserId == userId ? "Organizer" : "Participant",
+                    g.Title, g.Description, g.Unit, g.GoalQuantity, me?.Quantity, g.Status.ToString(), g.DeadlineUtc, g.CreatedAtUtc));
+            }
+
+            foreach (var l in await AllAsync((skip, take) => _stays.ListByHostAsync(territoryId, userId, skip, take, ct)))
+            {
+                listings.Add(new StayListingExportData(l.Id, l.TerritoryId, l.Title, l.Description, l.Kind.ToString(),
+                    l.NightlyPriceCents, l.HouseRules, l.CheckInInstructions, l.Status.ToString(), l.CreatedAtUtc));
+            }
+
+            foreach (var asHost in new[] { false, true })
+            {
+                foreach (var r in await AllAsync((skip, take) => _stays.ListRequestsAsync(territoryId, userId, asHost, skip, take, ct)))
+                {
+                    stayRequests.Add(new StayRequestExportData(r.Id, r.ListingId, asHost ? "Host" : "Guest", r.CheckIn, r.CheckOut,
+                        r.Guests, r.Message, r.NightlyPriceCents, r.CleaningFeeCents, r.Status.ToString(), r.CreatedAtUtc));
+                }
+            }
+
+            var courier = await _deliveries.GetCourierAsync(territoryId, userId, ct);
+            if (courier is not null)
+            {
+                couriers.Add(new CourierExportData(territoryId, courier.Vehicle.ToString(), courier.IsAvailable, courier.CreatedAtUtc));
+            }
+
+            foreach (var (role, list) in new[]
+                     {
+                         ("Requester", await AllAsync((skip, take) => _deliveries.ListByRequesterAsync(territoryId, userId, skip, take, ct))),
+                         ("Courier", await AllAsync((skip, take) => _deliveries.ListByCourierAsync(territoryId, userId, skip, take, ct)))
+                     })
+            {
+                deliveries.AddRange(list.Select(d => new DeliveryExportData(d.Id, d.TerritoryId, role, d.Pickup, d.Dropoff,
+                    d.Description, d.Size.ToString(), d.FeeCents, d.Status.ToString(), d.CreatedAtUtc)));
+            }
+        }
+
+        var offers = await AllAsync((skip, take) => _demands.ListOffersByUserAsync(userId, skip, take, ct));
+
+        return new CommunityExportData
+        {
+            ReceivingAccount = account is null
+                ? null
+                : new ReceivingAccountExportData(account.HolderName, account.DocumentType.ToString(), account.Document,
+                    account.PixKeyType.ToString(), account.PixKey, account.Status.ToString(), account.CreatedAtUtc),
+            Demands = demands,
+            DemandOffers = offers.Select(o => new DemandOfferExportData(o.Id, o.DemandId, o.Message, o.PriceCents,
+                o.Availability, o.Status.ToString(), o.CreatedAtUtc)).ToList(),
+            GroupBuys = groupBuys,
+            StayListings = listings,
+            StayRequests = stayRequests,
+            CourierProfiles = couriers,
+            Deliveries = deliveries
+        };
+    }
+
+    /// <summary>Lê até o fim: a exportação nunca sai cortada.</summary>
+    private static async Task<List<T>> AllAsync<T>(Func<int, int, Task<IReadOnlyList<T>>> load)
+    {
+        var all = new List<T>();
+        while (true)
+        {
+            var batch = await load(all.Count, Batch);
+            all.AddRange(batch);
+            if (batch.Count < Batch) return all;
+        }
+    }
+}

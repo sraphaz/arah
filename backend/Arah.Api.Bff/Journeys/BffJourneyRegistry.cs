@@ -3,6 +3,10 @@
 /// <summary>
 /// Registro de todas as jornadas expostas pelo BFF (proxy para a API principal).
 /// Base path: /api/v2/journeys/
+/// Toda jornada é repassada com o IP de quem chamou no fim do X-Forwarded-For
+/// (<see cref="Arah.Bff.Services.JourneyApiProxy.ForwardedFor"/>): a API usa esse IP para os
+/// limites de uso de quem não está logado (com RateLimiting:TrustForwardedFor e o BFF em
+/// RateLimiting:TrustedProxies).
 /// </summary>
 public static class BffJourneyRegistry
 {

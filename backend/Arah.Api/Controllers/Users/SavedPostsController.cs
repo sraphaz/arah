@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.RateLimiting;
 using Arah.Api.Contracts.Users;
 using Arah.Api.Security;
 using Arah.Application.Services;
@@ -48,6 +49,7 @@ public sealed class SavedPostsController : ControllerBase
 
     /// <summary>Guarda o post (guardar de novo não duplica).</summary>
     [HttpPut("{postId:guid}")]
+    [EnableRateLimiting("write")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -65,6 +67,7 @@ public sealed class SavedPostsController : ControllerBase
 
     /// <summary>Tira dos salvos.</summary>
     [HttpDelete("{postId:guid}")]
+    [EnableRateLimiting("write")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Remove([FromRoute] Guid postId, CancellationToken cancellationToken)

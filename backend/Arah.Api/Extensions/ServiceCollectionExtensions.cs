@@ -188,7 +188,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<TerritoryModerationService>();
         services.AddScoped<InterestFilterService>();
         services.AddScoped<TerritoryCharacterizationService>();
+        services.AddScoped<CommunityDataExporter>();
         services.AddScoped<DataExportService>();
+        services.AddScoped<AccountContentRetirement>();
         services.AddScoped<AccountDeletionService>();
         services.AddScoped<AnalyticsService>();
         services.AddScoped<PushNotificationService>();

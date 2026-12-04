@@ -12,4 +12,7 @@ public interface IReceivingAccountRepository
 
     Task AddAsync(ReceivingAccount account, CancellationToken cancellationToken);
     Task UpdateAsync(ReceivingAccount account, CancellationToken cancellationToken);
+
+    /// <summary>Apaga a conta de recebimento da pessoa (exclusão de conta, LGPD). Grava na hora.</summary>
+    Task DeleteByUserAsync(Guid userId, CancellationToken cancellationToken);
 }

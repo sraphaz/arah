@@ -158,11 +158,12 @@ public static class WebApplicationPipelineExtensions
         // Request logging middleware - registrado depois, executa DEPOIS do CorrelationIdMiddleware
         app.UseMiddleware<RequestLoggingMiddleware>();
 
+        // Authentication antes do rate limiting: o limite é por pessoa (claim "sub"), não por IP do BFF.
+        app.UseAuthentication();
+
         // Rate Limiting
         app.UseRateLimiter();
 
-        // Authentication & Authorization
-        app.UseAuthentication();
         app.UseAuthorization();
 
         // Health Checks

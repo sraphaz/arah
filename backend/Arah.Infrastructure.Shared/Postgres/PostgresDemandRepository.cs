@@ -141,6 +141,19 @@ public sealed class PostgresDemandRepository : IDemandRepository
         return record?.ToDomain();
     }
 
+    public async Task<IReadOnlyList<DemandOffer>> ListOffersByUserAsync(Guid userId, int skip, int take, CancellationToken cancellationToken)
+    {
+        var records = await _dbContext.DemandOffers
+            .AsNoTracking()
+            .Where(o => o.OfferedByUserId == userId)
+            .OrderByDescending(o => o.CreatedAtUtc)
+            .ThenBy(o => o.Id)
+            .Skip(skip)
+            .Take(take)
+            .ToListAsync(cancellationToken);
+        return records.Select(r => r.ToDomain()).ToList();
+    }
+
     public async Task<IReadOnlyList<DemandOffer>> ListOffersAsync(Guid demandId, CancellationToken cancellationToken)
     {
         var records = await _dbContext.DemandOffers

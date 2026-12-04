@@ -16,6 +16,7 @@ public sealed class AccountDeletionService
     private readonly INotificationInboxRepository _notificationRepository;
     private readonly IUserPreferencesRepository _preferencesRepository;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly AccountContentRetirement? _contentRetirement;
 
     public AccountDeletionService(
         IUserRepository userRepository,
@@ -24,8 +25,10 @@ public sealed class AccountDeletionService
         ITerritoryEventRepository eventRepository,
         INotificationInboxRepository notificationRepository,
         IUserPreferencesRepository preferencesRepository,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        AccountContentRetirement? contentRetirement = null)
     {
+        _contentRetirement = contentRetirement;
         _userRepository = userRepository;
         _membershipRepository = membershipRepository;
         _feedRepository = feedRepository;
@@ -48,6 +51,14 @@ public sealed class AccountDeletionService
         if (user is null)
         {
             return Result<bool>.Failure("User not found.");
+        }
+
+        // Antes de anonimizar: apaga a conta de recebimento (documento e Pix) e encerra o que a pessoa
+        // deixou em andamento (hospedagens, rodadas, pedidos, trocas, entregas), avisando quem estava
+        // do outro lado. Feito enquanto ela ainda é membro, com as regras de cada função.
+        if (_contentRetirement is not null)
+        {
+            await _contentRetirement.RetireAsync(userId, cancellationToken);
         }
 
         // Anonimizar dados pessoais do usuário

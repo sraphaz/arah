@@ -69,8 +69,17 @@ public interface IGroupBuyRepository
     /// <summary>Entra ou muda a quantidade, só se a compra estiver aberta e no prazo. Devolve se gravou.</summary>
     Task<bool> TryUpsertParticipantAsync(GroupBuyParticipant participant, DateTime nowUtc, CancellationToken cancellationToken);
 
-    /// <summary>Sai da compra, só se ela estiver aberta e no prazo. Devolve se saiu.</summary>
-    Task<bool> TryRemoveParticipantAsync(Guid groupBuyId, Guid userId, DateTime nowUtc, CancellationToken cancellationToken);
+    /// <summary>
+    /// Sai da compra, só se ela estiver aberta e no prazo. Com <paramref name="ignoreDeadline"/>
+    /// (exclusão de conta), sai de qualquer compra ainda aberta, mesmo com o prazo vencido.
+    /// Devolve se saiu.
+    /// </summary>
+    Task<bool> TryRemoveParticipantAsync(
+        Guid groupBuyId,
+        Guid userId,
+        DateTime nowUtc,
+        CancellationToken cancellationToken,
+        bool ignoreDeadline = false);
 
     Task<GroupBuyParticipant?> GetParticipantAsync(Guid groupBuyId, Guid userId, CancellationToken cancellationToken);
 

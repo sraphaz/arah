@@ -158,14 +158,20 @@ public sealed class PostgresGroupBuyRepository : IGroupBuyRepository
         return written == 1;
     }
 
-    public async Task<bool> TryRemoveParticipantAsync(Guid groupBuyId, Guid userId, DateTime nowUtc, CancellationToken cancellationToken)
+    public async Task<bool> TryRemoveParticipantAsync(
+        Guid groupBuyId,
+        Guid userId,
+        DateTime nowUtc,
+        CancellationToken cancellationToken,
+        bool ignoreDeadline = false)
     {
         // Mesma trava da compra: sair e fechar nunca se cruzam.
         var removed = await _dbContext.Database.ExecuteSqlInterpolatedAsync(
             $"""
             WITH open_buy AS (
                 SELECT g."Id" FROM group_buys g
-                WHERE g."Id" = {groupBuyId} AND g."Status" = {(int)GroupBuyStatus.Open} AND g."DeadlineUtc" > {nowUtc}
+                WHERE g."Id" = {groupBuyId} AND g."Status" = {(int)GroupBuyStatus.Open}
+                  AND ({ignoreDeadline} OR g."DeadlineUtc" > {nowUtc})
                 FOR UPDATE)
             DELETE FROM group_buy_participants p
             USING open_buy

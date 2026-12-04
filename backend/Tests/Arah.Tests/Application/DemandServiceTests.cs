@@ -77,7 +77,7 @@ public sealed class DemandServiceTests
         return result.Value!;
     }
 
-    private static Task<DemandResult<DemandOffer>> OfferAsync(Fixture f, Guid userId, Guid demandId, long? price = 4_000) =>
+    private static Task<CommunityResult<DemandOffer>> OfferAsync(Fixture f, Guid userId, Guid demandId, long? price = 4_000) =>
         f.Service.OfferAsync(userId, demandId, new CreateOfferInput("Conserto hoje à tarde", price, "hoje"), CancellationToken.None);
 
     [Fact]
@@ -91,7 +91,7 @@ public sealed class DemandServiceTests
             new CreateDemandInput(f.TerritoryId, DemandKind.Item, "Escada", null, null, null, null, DemandVisibility.Public),
             CancellationToken.None);
 
-        Assert.Equal(DemandError.Forbidden, result.Error);
+        Assert.Equal(CommunityError.Forbidden, result.Error);
     }
 
     [Fact]
@@ -113,7 +113,7 @@ public sealed class DemandServiceTests
         Assert.Equal(3, residentView.Items.Count);
         Assert.Contains(residentView.Items, i => i.Demand.Id == residentsOnly.Id);
         Assert.True(residentView.Items.Single(i => i.Demand.Id == fromOther.Id).IsMine);
-        Assert.Equal(DemandError.NotFound, (await f.Service.GetAsync(visitor, residentsOnly.Id, CancellationToken.None)).Error);
+        Assert.Equal(CommunityError.NotFound, (await f.Service.GetAsync(visitor, residentsOnly.Id, CancellationToken.None)).Error);
     }
 
     [Fact]
@@ -125,11 +125,11 @@ public sealed class DemandServiceTests
         var stranger = Guid.NewGuid();
         var demand = await DemandAsync(f, creator);
 
-        Assert.Equal(DemandError.Forbidden, (await OfferAsync(f, creator, demand.Id)).Error);
+        Assert.Equal(CommunityError.Forbidden, (await OfferAsync(f, creator, demand.Id)).Error);
         // Quem não é membro nem vê o pedido.
-        Assert.Equal(DemandError.NotFound, (await OfferAsync(f, stranger, demand.Id)).Error);
+        Assert.Equal(CommunityError.NotFound, (await OfferAsync(f, stranger, demand.Id)).Error);
         Assert.True((await OfferAsync(f, visitor, demand.Id)).IsSuccess);
-        Assert.Equal(DemandError.Conflict, (await OfferAsync(f, visitor, demand.Id)).Error);
+        Assert.Equal(CommunityError.Conflict, (await OfferAsync(f, visitor, demand.Id)).Error);
 
         var received = Assert.Single(f.Bus.Events);
         Assert.Equal(creator, received.RecipientUserId);
@@ -170,7 +170,7 @@ public sealed class DemandServiceTests
         var biaOffer = (await OfferAsync(f, bia, demand.Id)).Value!;
         f.Bus.Events.Clear();
 
-        Assert.Equal(DemandError.Forbidden,
+        Assert.Equal(CommunityError.Forbidden,
             (await f.Service.AcceptOfferAsync(ana, demand.Id, anaOffer.Id, CancellationToken.None)).Error);
         var accepted = await f.Service.AcceptOfferAsync(creator, demand.Id, anaOffer.Id, CancellationToken.None);
 
@@ -184,11 +184,11 @@ public sealed class DemandServiceTests
         // Aceito sai da lista de abertos e não recebe mais ofertas.
         var open = await f.Service.ListAsync(bia, f.TerritoryId, false, null, 1, 20, CancellationToken.None);
         Assert.Empty(open.Items);
-        Assert.Equal(DemandError.Conflict, (await OfferAsync(f, await MemberAsync(f, MembershipRole.Resident), demand.Id)).Error);
+        Assert.Equal(CommunityError.Conflict, (await OfferAsync(f, await MemberAsync(f, MembershipRole.Resident), demand.Id)).Error);
 
         var done = await f.Service.FulfillAsync(creator, demand.Id, CancellationToken.None);
         Assert.Equal(DemandStatus.Fulfilled, done.Value!.Summary.Demand.Status);
-        Assert.Equal(DemandError.Conflict, (await f.Service.FulfillAsync(creator, demand.Id, CancellationToken.None)).Error);
+        Assert.Equal(CommunityError.Conflict, (await f.Service.FulfillAsync(creator, demand.Id, CancellationToken.None)).Error);
     }
 
     [Fact]
@@ -204,7 +204,7 @@ public sealed class DemandServiceTests
         var biaOffer = (await OfferAsync(f, bia, demand.Id)).Value!;
         var crisOffer = (await OfferAsync(f, cris, demand.Id)).Value!;
 
-        Assert.Equal(DemandError.NotFound,
+        Assert.Equal(CommunityError.NotFound,
             (await f.Service.WithdrawOfferAsync(bia, demand.Id, anaOffer.Id, CancellationToken.None)).Error);
         var withdrawn = await f.Service.WithdrawOfferAsync(ana, demand.Id, anaOffer.Id, CancellationToken.None);
         Assert.Equal(DemandOfferStatus.Withdrawn, Assert.Single(withdrawn.Value!.Offers).Offer.Status);
@@ -219,7 +219,7 @@ public sealed class DemandServiceTests
         Assert.Equal(DemandStatus.Cancelled, cancelled.Value!.Summary.Demand.Status);
         Assert.Equal(DemandOfferStatus.Declined, cancelled.Value.Offers.Single(o => o.Offer.Id == crisOffer.Id).Offer.Status);
         Assert.Contains(f.Bus.Events, e => e.RecipientUserId == cris && e.Kind == DemandNotificationKind.DemandCancelled);
-        Assert.Equal(DemandError.Forbidden, (await f.Service.CancelAsync(ana, demand.Id, CancellationToken.None)).Error);
+        Assert.Equal(CommunityError.Forbidden, (await f.Service.CancelAsync(ana, demand.Id, CancellationToken.None)).Error);
 
         // Cancelado some para os outros, mas continua nos meus pedidos.
         var mine = await f.Service.ListAsync(creator, f.TerritoryId, true, null, 1, 20, CancellationToken.None);
@@ -296,10 +296,10 @@ public sealed class DemandServiceTests
 
         var outsiderList = await f.Service.ListAsync(outsider, f.TerritoryId, false, null, 1, 20, CancellationToken.None);
         Assert.Empty(outsiderList.Items);
-        Assert.Equal(DemandError.NotFound, (await f.Service.GetAsync(outsider, demand.Id, CancellationToken.None)).Error);
+        Assert.Equal(CommunityError.NotFound, (await f.Service.GetAsync(outsider, demand.Id, CancellationToken.None)).Error);
 
         await f.Blocks.AddAsync(new UserBlock(creator, blockedNeighbor, DateTime.UtcNow), CancellationToken.None);
-        Assert.Equal(DemandError.Forbidden, (await OfferAsync(f, blockedNeighbor, demand.Id)).Error);
+        Assert.Equal(CommunityError.Forbidden, (await OfferAsync(f, blockedNeighbor, demand.Id)).Error);
         Assert.Empty(f.Bus.Events);
     }
 

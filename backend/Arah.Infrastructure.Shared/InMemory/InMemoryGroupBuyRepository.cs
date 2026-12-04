@@ -1,0 +1,134 @@
+using Arah.Application.Interfaces;
+using Arah.Domain.GroupBuys;
+
+namespace Arah.Infrastructure.Shared.InMemory;
+
+/// <summary>Implementação InMemory de IGroupBuyRepository usando InMemorySharedStore (um lock para compras e adesões).</summary>
+public sealed class InMemoryGroupBuyRepository : IGroupBuyRepository
+{
+    private readonly InMemorySharedStore _store;
+
+    public InMemoryGroupBuyRepository(InMemorySharedStore store) => _store = store;
+
+    private object Gate => _store.GroupBuys;
+
+    public Task AddAsync(GroupBuy groupBuy, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            _store.GroupBuys.Add(groupBuy);
+        }
+
+        return Task.CompletedTask;
+    }
+
+    public Task<GroupBuy?> GetByIdAsync(Guid groupBuyId, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            return Task.FromResult(_store.GroupBuys.FirstOrDefault(g => g.Id == groupBuyId));
+        }
+    }
+
+    public Task<IReadOnlyList<GroupBuy>> ListOpenByTerritoryAsync(Guid territoryId, int skip, int take, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            IReadOnlyList<GroupBuy> list = _store.GroupBuys
+                .Where(g => g.TerritoryId == territoryId && g.Status == GroupBuyStatus.Open)
+                .OrderBy(g => g.DeadlineUtc)
+                .ThenBy(g => g.Id)
+                .Skip(skip)
+                .Take(take)
+                .ToList();
+            return Task.FromResult(list);
+        }
+    }
+
+    public Task<IReadOnlyList<GroupBuy>> ListMineAsync(Guid territoryId, Guid userId, int skip, int take, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            var joined = _store.GroupBuyParticipants.Where(p => p.UserId == userId).Select(p => p.GroupBuyId).ToHashSet();
+            IReadOnlyList<GroupBuy> list = _store.GroupBuys
+                .Where(g => g.TerritoryId == territoryId && (g.OrganizerUserId == userId || joined.Contains(g.Id)))
+                .OrderByDescending(g => g.CreatedAtUtc)
+                .ThenBy(g => g.Id)
+                .Skip(skip)
+                .Take(take)
+                .ToList();
+            return Task.FromResult(list);
+        }
+    }
+
+    public Task<bool> TryChangeStatusAsync(Guid groupBuyId, GroupBuyStatus from, GroupBuyStatus to, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            var groupBuy = _store.GroupBuys.FirstOrDefault(g => g.Id == groupBuyId);
+            return Task.FromResult(groupBuy is not null && groupBuy.TryMove(from, to, nowUtc));
+        }
+    }
+
+    public Task<bool> TryUpsertParticipantAsync(GroupBuyParticipant participant, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            var groupBuy = _store.GroupBuys.FirstOrDefault(g => g.Id == participant.GroupBuyId);
+            if (groupBuy is null || !groupBuy.IsJoinable(nowUtc))
+            {
+                return Task.FromResult(false);
+            }
+
+            _store.GroupBuyParticipants.RemoveAll(p => p.GroupBuyId == participant.GroupBuyId && p.UserId == participant.UserId);
+            _store.GroupBuyParticipants.Add(participant);
+            return Task.FromResult(true);
+        }
+    }
+
+    public Task<bool> TryRemoveParticipantAsync(Guid groupBuyId, Guid userId, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            var groupBuy = _store.GroupBuys.FirstOrDefault(g => g.Id == groupBuyId);
+            if (groupBuy is null || !groupBuy.IsJoinable(nowUtc))
+            {
+                return Task.FromResult(false);
+            }
+
+            return Task.FromResult(_store.GroupBuyParticipants.RemoveAll(p => p.GroupBuyId == groupBuyId && p.UserId == userId) > 0);
+        }
+    }
+
+    public Task<GroupBuyParticipant?> GetParticipantAsync(Guid groupBuyId, Guid userId, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            return Task.FromResult(_store.GroupBuyParticipants.FirstOrDefault(p => p.GroupBuyId == groupBuyId && p.UserId == userId));
+        }
+    }
+
+    public Task<IReadOnlyList<GroupBuyParticipant>> ListParticipantsAsync(Guid groupBuyId, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            IReadOnlyList<GroupBuyParticipant> list = _store.GroupBuyParticipants
+                .Where(p => p.GroupBuyId == groupBuyId)
+                .OrderBy(p => p.JoinedAtUtc)
+                .ToList();
+            return Task.FromResult(list);
+        }
+    }
+
+    public Task<IReadOnlyDictionary<Guid, GroupBuyTotals>> GetTotalsAsync(IReadOnlyCollection<Guid> groupBuyIds, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            IReadOnlyDictionary<Guid, GroupBuyTotals> totals = _store.GroupBuyParticipants
+                .Where(p => groupBuyIds.Contains(p.GroupBuyId))
+                .GroupBy(p => p.GroupBuyId)
+                .ToDictionary(g => g.Key, g => new GroupBuyTotals(g.Sum(p => p.Quantity), g.Count()));
+            return Task.FromResult(totals);
+        }
+    }
+}

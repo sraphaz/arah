@@ -169,7 +169,7 @@ public sealed class DemandsController : ControllerBase
         RunAsync((userId, ct) => _demandService.WithdrawOfferAsync(userId, demandId, offerId, ct), cancellationToken);
 
     private async Task<ActionResult<DemandDetailResponse>> RunAsync(
-        Func<Guid, CancellationToken, Task<DemandResult<DemandDetail>>> action,
+        Func<Guid, CancellationToken, Task<CommunityResult<DemandDetail>>> action,
         CancellationToken cancellationToken)
     {
         var userId = await UserIdAsync(cancellationToken);
@@ -184,12 +184,12 @@ public sealed class DemandsController : ControllerBase
         return userContext.Status == TokenStatus.Valid && userContext.User is not null ? userContext.User.Id : null;
     }
 
-    private ActionResult Failure(DemandError error, string? message) => error switch
+    private ActionResult Failure(CommunityError error, string? message) => error switch
     {
-        DemandError.NotFound => NotFound(new { error = message }),
+        CommunityError.NotFound => NotFound(new { error = message }),
         // 403 e não 401: o app trata 401 como sessão expirada.
-        DemandError.Forbidden => StatusCode(StatusCodes.Status403Forbidden, new { error = message }),
-        DemandError.Conflict => Conflict(new { error = message }),
+        CommunityError.Forbidden => StatusCode(StatusCodes.Status403Forbidden, new { error = message }),
+        CommunityError.Conflict => Conflict(new { error = message }),
         _ => BadRequest(new { error = message })
     };
 

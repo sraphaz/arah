@@ -98,12 +98,14 @@ public static class BffJourneyRegistry
     public const string Analytics = "analytics";
     /// <summary>Demandas e ofertas (api/v1/demands): pedir o que precisa e responder aos vizinhos.</summary>
     public const string Demands = "demands";
+    /// <summary>Compra coletiva (api/v1/group-buys): entrar, sair, fechar e cancelar.</summary>
+    public const string GroupBuys = "group-buys";
 
     /// <summary>
     /// Jornadas cujos GETs nunca saem do cache do BFF: só mutações, dados de sessão, ou listas
     /// que o próprio usuário muda e precisa ver na hora (notificações lidas).
     /// </summary>
-    public static IReadOnlyList<string> NonCacheableJourneys { get; } = new[] { Auth, Reports, Blocks, Notifications, EventsV1, People, JoinRequests, Coupons, Analytics, Demands };
+    public static IReadOnlyList<string> NonCacheableJourneys { get; } = new[] { Auth, Reports, Blocks, Notifications, EventsV1, People, JoinRequests, Coupons, Analytics, Demands, GroupBuys };
 
     /// <summary>Mapeamento jornada → path base na API (sem barra inicial). Jornadas v2: api/v2/journeys/&lt;nome&gt;; v1: api/v1/...</summary>
     public static readonly IReadOnlyDictionary<string, string> JourneyToApiPathBase =
@@ -139,7 +141,8 @@ public static class BffJourneyRegistry
             [JoinRequests] = "api/v1/join-requests",
             [Coupons] = "api/v1/coupons",
             [Analytics] = "api/v1/analytics",
-            [Demands] = "api/v1/demands"
+            [Demands] = "api/v1/demands",
+            [GroupBuys] = "api/v1/group-buys"
         };
 
     /// <summary>Retorna o path base na API para a jornada (ex: api/v1/auth). Se a jornada for desconhecida, usa api/v2/journeys/&lt;nome&gt;.</summary>
@@ -432,6 +435,16 @@ public static class BffJourneyRegistry
                 new("{demandId}/offers/{offerId}/decline", "POST", "Recusa a oferta."),
                 new("{demandId}/offers/{offerId}/withdraw", "POST", "Quem ofereceu desiste.")
             },
+            [GroupBuys] = new List<JourneyEndpoint>
+            {
+                new("", "GET", "Compras coletivas abertas do território ou as minhas. Query: territoryId, scope (open|mine), pageNumber, pageSize. Resposta com hasMore."),
+                new("", "POST", "Abre uma compra coletiva (só moradores): territoryId, title, description, unit, goalQuantity, tiers [{minQuantity, priceCents}], deadlineUtc."),
+                new("{groupBuyId}", "GET", "Detalhe com totais, faixa alcançada e próxima, e a minha quantidade; quem organizou vê quem entrou."),
+                new("{groupBuyId}/participation", "PUT", "Entra ou muda a quantidade: quantity. 409 se fechou ou passou do prazo."),
+                new("{groupBuyId}/participation", "DELETE", "Sai da compra (aberta e no prazo)."),
+                new("{groupBuyId}/confirm", "POST", "Fecha a compra (quem organizou); quem entrou é avisado com o preço."),
+                new("{groupBuyId}/cancel", "POST", "Cancela a compra (quem organizou); quem entrou é avisado.")
+            },
             [Analytics] = new List<JourneyEndpoint>
             {
                 new("territories/{territoryId}/stats", "GET", "Números do território: membros, novos membros em 30 dias, posts, eventos e vendas no período. Query: fromUtc, toUtc.")
@@ -598,7 +611,8 @@ public static class BffJourneyRegistry
         JoinRequests,
         Coupons,
         Analytics,
-        Demands
+        Demands,
+        GroupBuys
     };
 
     /// <summary>Retorna pathAndQuery esperado para a API (ex: onboarding/suggested-territories).</summary>

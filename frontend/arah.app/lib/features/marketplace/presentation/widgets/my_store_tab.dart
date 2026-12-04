@@ -6,11 +6,13 @@ import '../../../../core/utils/money.dart';
 import '../../../../core/design_system.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/current_territory_name_provider.dart';
+import '../../../../core/providers/territory_provider.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/arah_loading_indicator.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../data/models/store_product.dart';
 import '../providers/marketplace_provider.dart';
+import 'store_activity_section.dart';
 
 /// Minha loja (`StoreScreen` do UI kit): sem loja, o convite para abrir; com
 /// loja, o cabeçalho com o saldo, pagamento, produtos e os dados da loja.
@@ -176,6 +178,7 @@ class _MyStoreTabState extends ConsumerState<MyStoreTab> {
     final l10n = AppLocalizations.of(context)!;
     final store = widget.state.myStore!;
     final territory = ref.watch(currentTerritoryNameProvider);
+    final territoryId = ref.watch(selectedTerritoryIdValueProvider);
     // "Loja ativa" só com status ACTIVE: pausada/arquivada não aparece na
     // busca do território, então o cabeçalho mostra o status real.
     final isActive = store.status.toUpperCase() == 'ACTIVE';
@@ -320,6 +323,13 @@ class _MyStoreTabState extends ConsumerState<MyStoreTab> {
           _ProductRow(product: product, onArchive: () => _archive(product)),
           const SizedBox(height: ArahSpace.sm),
         ],
+      if (territoryId != null && territoryId.isNotEmpty) ...[
+        const SizedBox(height: ArahSpace.xl),
+        StoreActivitySection(
+          territoryId: territoryId,
+          products: widget.state.myProducts,
+        ),
+      ],
       const SizedBox(height: ArahSpace.xl),
       ArahSectionLabel(l10n.storeDetailsTitle, symbol: 'edit'),
       const SizedBox(height: ArahSpace.md),

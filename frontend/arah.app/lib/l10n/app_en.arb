@@ -866,5 +866,18 @@
   "ratingError": "Could not send the review.",
   "starsLabelOne": "1 star",
   "ratingSummaryOne": "{average} · 1 review",
-  "@ratingSummaryOne": {"placeholders": {"average": {"type": "String"}}}
+  "@ratingSummaryOne": {"placeholders": {"average": {"type": "String"}}},
+  "storeSalesTitle": "Sales",
+  "storeSalesEmpty": "No sales yet. When someone pays, it shows up here.",
+  "storeSalesError": "Could not load sales.",
+  "saleStatusPending": "Waiting for release",
+  "saleStatusReady": "Ready for payout",
+  "saleStatusProcessing": "Payout in progress",
+  "saleStatusPaid": "Paid out",
+  "saleStatusFailed": "Failed",
+  "saleStatusCanceled": "Canceled",
+  "receivedInquiriesTitle": "Questions received",
+  "receivedInquiriesEmpty": "No questions yet.",
+  "receivedInquiriesError": "Could not load the questions.",
+  "inquiryNoMessage": "Wants to know more about this product."
 }

@@ -866,5 +866,18 @@
   "ratingError": "Não foi possível enviar a avaliação.",
   "starsLabelOne": "1 estrela",
   "ratingSummaryOne": "{average} · 1 avaliação",
-  "@ratingSummaryOne": {"placeholders": {"average": {"type": "String"}}}
+  "@ratingSummaryOne": {"placeholders": {"average": {"type": "String"}}},
+  "storeSalesTitle": "Vendas",
+  "storeSalesEmpty": "Nenhuma venda ainda. Quando alguém pagar, aparece aqui.",
+  "storeSalesError": "Não foi possível carregar as vendas.",
+  "saleStatusPending": "Aguardando liberação",
+  "saleStatusReady": "Pronta para repasse",
+  "saleStatusProcessing": "Repasse em andamento",
+  "saleStatusPaid": "Repassada",
+  "saleStatusFailed": "Falhou",
+  "saleStatusCanceled": "Cancelada",
+  "receivedInquiriesTitle": "Perguntas recebidas",
+  "receivedInquiriesEmpty": "Nenhuma pergunta ainda.",
+  "receivedInquiriesError": "Não foi possível carregar as perguntas.",
+  "inquiryNoMessage": "Quer saber mais sobre este produto."
 }

@@ -101,7 +101,10 @@ public sealed class JourneyResponseCache : IJourneyResponseCache
     private static readonly string[] NeverCachedSuffixes =
     {
         "/ratings",
-        "/ratings/average"
+        "/ratings/average",
+        // Saldo e vendas da minha loja mudam a cada pagamento.
+        "/seller-balance/me",
+        "/seller-balance/me/transactions"
     };
 
     /// <summary>Perguntas enviadas e recebidas no mercado (mudam a cada pergunta).</summary>

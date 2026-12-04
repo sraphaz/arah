@@ -9,6 +9,14 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Minha loja: vendas e perguntas recebidas (2026-12-03)
+
+- App, aba "Minha loja":
+  - **Vendas**: as mais recentes, com valor líquido e situação (aguardando liberação, pronta para repasse, repassada…). Vêm de `seller-balance/me/transactions`.
+  - **Perguntas recebidas**: com o nome do produto e a mensagem. Vêm de `inquiries/received`.
+- BFF: o saldo e as vendas da minha loja saíram do cache.
+- Testes: leitura dos dados da API; listas com valores e nomes; estados vazios; cache do BFF.
+
 ### Adicionado — Detalhe do produto: avaliações e perguntar ao vendedor (2026-12-03)
 
 - App: tocar num produto do Mercado abre o detalhe.

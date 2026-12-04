@@ -4581,6 +4581,84 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{average} · 1 avaliação'**
   String ratingSummaryOne(String average);
+
+  /// No description provided for @storeSalesTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vendas'**
+  String get storeSalesTitle;
+
+  /// No description provided for @storeSalesEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma venda ainda. Quando alguém pagar, aparece aqui.'**
+  String get storeSalesEmpty;
+
+  /// No description provided for @storeSalesError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar as vendas.'**
+  String get storeSalesError;
+
+  /// No description provided for @saleStatusPending.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aguardando liberação'**
+  String get saleStatusPending;
+
+  /// No description provided for @saleStatusReady.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pronta para repasse'**
+  String get saleStatusReady;
+
+  /// No description provided for @saleStatusProcessing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Repasse em andamento'**
+  String get saleStatusProcessing;
+
+  /// No description provided for @saleStatusPaid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Repassada'**
+  String get saleStatusPaid;
+
+  /// No description provided for @saleStatusFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Falhou'**
+  String get saleStatusFailed;
+
+  /// No description provided for @saleStatusCanceled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelada'**
+  String get saleStatusCanceled;
+
+  /// No description provided for @receivedInquiriesTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Perguntas recebidas'**
+  String get receivedInquiriesTitle;
+
+  /// No description provided for @receivedInquiriesEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma pergunta ainda.'**
+  String get receivedInquiriesEmpty;
+
+  /// No description provided for @receivedInquiriesError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar as perguntas.'**
+  String get receivedInquiriesError;
+
+  /// No description provided for @inquiryNoMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quer saber mais sobre este produto.'**
+  String get inquiryNoMessage;
 }
 
 class _AppLocalizationsDelegate

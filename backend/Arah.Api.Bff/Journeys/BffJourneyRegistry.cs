@@ -214,8 +214,8 @@ public static class BffJourneyRegistry
                 new("{id}/chat/channels", "GET", "Canais de chat do território."),
                 new("{id}/chat/groups", "GET", "Grupos de chat do território."),
                 new("{id}/chat/groups", "POST", "Cria grupo de chat. Body: name."),
-                new("{id}/seller-balance/me", "GET", "Saldo do vendedor no território (pendente / pronto / pago)."),
-                new("{id}/seller-balance/me/transactions", "GET", "Transações do vendedor no território.")
+                new("{id}/seller-balance/me", "GET", "Saldo do vendedor no território (pendente / pronto / pago). Fora do cache."),
+                new("{id}/seller-balance/me/transactions", "GET", "Vendas do vendedor no território, mais recentes primeiro. Fora do cache.")
             },
             [Membership] = new List<JourneyEndpoint>
             {

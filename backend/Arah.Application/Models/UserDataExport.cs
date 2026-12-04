@@ -14,8 +14,51 @@ public sealed record UserDataExport
     public PreferencesExportData? Preferences { get; init; }
     public IReadOnlyList<TermsAcceptanceExportData> TermsAcceptances { get; init; } = Array.Empty<TermsAcceptanceExportData>();
     public IReadOnlyList<PrivacyPolicyAcceptanceExportData> PrivacyPolicyAcceptances { get; init; } = Array.Empty<PrivacyPolicyAcceptanceExportData>();
+
+    /// <summary>Demandas, ofertas, trocas, compras coletivas, hospedagem, entregas e conta de recebimento.</summary>
+    public CommunityExportData? Community { get; init; }
     public DateTime ExportedAtUtc { get; init; }
 }
+
+public sealed record CommunityExportData
+{
+    public ReceivingAccountExportData? ReceivingAccount { get; init; }
+    public IReadOnlyList<DemandExportData> Demands { get; init; } = Array.Empty<DemandExportData>();
+    public IReadOnlyList<DemandOfferExportData> DemandOffers { get; init; } = Array.Empty<DemandOfferExportData>();
+    public IReadOnlyList<GroupBuyExportData> GroupBuys { get; init; } = Array.Empty<GroupBuyExportData>();
+    public IReadOnlyList<StayListingExportData> StayListings { get; init; } = Array.Empty<StayListingExportData>();
+    public IReadOnlyList<StayRequestExportData> StayRequests { get; init; } = Array.Empty<StayRequestExportData>();
+    public IReadOnlyList<CourierExportData> CourierProfiles { get; init; } = Array.Empty<CourierExportData>();
+    public IReadOnlyList<DeliveryExportData> Deliveries { get; init; } = Array.Empty<DeliveryExportData>();
+}
+
+public sealed record ReceivingAccountExportData(
+    string HolderName, string DocumentType, string Document, string PixKeyType, string PixKey, string Status, DateTime CreatedAtUtc);
+
+public sealed record DemandExportData(
+    Guid Id, Guid TerritoryId, string Direction, string Kind, string Title, string Description, string? Wants,
+    long? BudgetCents, string Status, DateTime CreatedAtUtc);
+
+public sealed record DemandOfferExportData(
+    Guid Id, Guid DemandId, string Message, long? PriceCents, string? Availability, string Status, DateTime CreatedAtUtc);
+
+public sealed record GroupBuyExportData(
+    Guid Id, Guid TerritoryId, string Role, string Title, string Description, string Unit, int GoalQuantity,
+    int? MyQuantity, string Status, DateTime DeadlineUtc, DateTime CreatedAtUtc);
+
+public sealed record StayListingExportData(
+    Guid Id, Guid TerritoryId, string Title, string Description, string Kind, long NightlyPriceCents,
+    string HouseRules, string CheckInInstructions, string Status, DateTime CreatedAtUtc);
+
+public sealed record StayRequestExportData(
+    Guid Id, Guid ListingId, string Role, DateOnly CheckIn, DateOnly CheckOut, int Guests, string Message,
+    long NightlyPriceCents, long CleaningFeeCents, string Status, DateTime CreatedAtUtc);
+
+public sealed record CourierExportData(Guid TerritoryId, string Vehicle, bool IsAvailable, DateTime CreatedAtUtc);
+
+public sealed record DeliveryExportData(
+    Guid Id, Guid TerritoryId, string Role, string Pickup, string Dropoff, string Description, string Size,
+    long? FeeCents, string Status, DateTime CreatedAtUtc);
 
 public sealed record UserExportData
 {

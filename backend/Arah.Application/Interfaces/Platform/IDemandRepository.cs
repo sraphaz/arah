@@ -63,6 +63,9 @@ public interface IDemandRepository
 
     Task<DemandOffer?> GetOfferAsync(Guid offerId, CancellationToken cancellationToken);
 
+    /// <summary>Ofertas que a pessoa fez, em qualquer pedido e território, mais recentes primeiro.</summary>
+    Task<IReadOnlyList<DemandOffer>> ListOffersByUserAsync(Guid userId, int skip, int take, CancellationToken cancellationToken);
+
     /// <summary>Ofertas de um pedido, da mais antiga para a mais nova.</summary>
     Task<IReadOnlyList<DemandOffer>> ListOffersAsync(Guid demandId, CancellationToken cancellationToken);
 

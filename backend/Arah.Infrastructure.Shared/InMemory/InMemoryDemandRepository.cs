@@ -129,6 +129,21 @@ public sealed class InMemoryDemandRepository : IDemandRepository
         }
     }
 
+    public Task<IReadOnlyList<DemandOffer>> ListOffersByUserAsync(Guid userId, int skip, int take, CancellationToken cancellationToken)
+    {
+        lock (_store.DemandOffers)
+        {
+            IReadOnlyList<DemandOffer> list = _store.DemandOffers
+                .Where(o => o.OfferedByUserId == userId)
+                .OrderByDescending(o => o.CreatedAtUtc)
+                .ThenBy(o => o.Id)
+                .Skip(skip)
+                .Take(take)
+                .ToList();
+            return Task.FromResult(list);
+        }
+    }
+
     public Task<IReadOnlyList<DemandOffer>> ListOffersAsync(Guid demandId, CancellationToken cancellationToken)
     {
         lock (_store.DemandOffers)

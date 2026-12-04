@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.RateLimiting;
 using Arah.Api.Contracts.Media;
 using Arah.Api.Contracts.Stays;
 using Arah.Api.Security;
@@ -53,6 +54,7 @@ public sealed class StaysController : ControllerBase
 
     /// <summary>Anuncia uma hospedagem (só moradores verificados).</summary>
     [HttpPost]
+    [EnableRateLimiting("write")]
     [ProducesResponseType(typeof(StayListingResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -81,6 +83,7 @@ public sealed class StaysController : ControllerBase
 
     /// <summary>Edita, pausa ou reativa (só quem hospeda).</summary>
     [HttpPut("{listingId:guid}")]
+    [EnableRateLimiting("write")]
     [ProducesResponseType(typeof(StayListingResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -96,6 +99,7 @@ public sealed class StaysController : ControllerBase
 
     /// <summary>Pausa ou reativa (só quem hospeda). Muda só o status. Body: <c>{ "status": "Active" | "Paused" }</c>.</summary>
     [HttpPut("{listingId:guid}/status")]
+    [EnableRateLimiting("write")]
     [ProducesResponseType(typeof(StayListingResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -114,6 +118,7 @@ public sealed class StaysController : ControllerBase
 
     /// <summary>Pede uma estadia. Quem hospeda é avisado; 409 se as datas já estão ocupadas ou já há um pedido seu esperando.</summary>
     [HttpPost("{listingId:guid}/requests")]
+    [EnableRateLimiting("write")]
     [ProducesResponseType(typeof(StayRequestResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -161,6 +166,7 @@ public sealed class StaysController : ControllerBase
 
     /// <summary>Aceita (quem hospeda). 409 se as datas foram ocupadas por outra estadia.</summary>
     [HttpPost("requests/{requestId:guid}/accept")]
+    [EnableRateLimiting("write")]
     [ProducesResponseType(typeof(StayRequestResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -170,6 +176,7 @@ public sealed class StaysController : ControllerBase
 
     /// <summary>Recusa (quem hospeda).</summary>
     [HttpPost("requests/{requestId:guid}/decline")]
+    [EnableRateLimiting("write")]
     [ProducesResponseType(typeof(StayRequestResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -179,6 +186,7 @@ public sealed class StaysController : ControllerBase
 
     /// <summary>Check-in pelo app (o hóspede, a partir do dia da entrada). Quem hospeda é avisado.</summary>
     [HttpPost("requests/{requestId:guid}/check-in")]
+    [EnableRateLimiting("write")]
     [ProducesResponseType(typeof(StayRequestResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -188,6 +196,7 @@ public sealed class StaysController : ControllerBase
 
     /// <summary>Check-out (hóspede ou quem hospeda, depois do check-in). A outra parte é avisada.</summary>
     [HttpPost("requests/{requestId:guid}/check-out")]
+    [EnableRateLimiting("write")]
     [ProducesResponseType(typeof(StayRequestResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
@@ -196,6 +205,7 @@ public sealed class StaysController : ControllerBase
 
     /// <summary>Cancela (qualquer das partes, antes da entrada).</summary>
     [HttpPost("requests/{requestId:guid}/cancel")]
+    [EnableRateLimiting("write")]
     [ProducesResponseType(typeof(StayRequestResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]

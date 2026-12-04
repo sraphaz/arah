@@ -4,7 +4,7 @@
 **Prioridade**: 🔴 ALTA (Compliance e custos)  
 **Depende de**: Fase 10 (Mídias), Fase 11 (Moderação)  
 **Estimativa Total**: 168 horas  
-**Status**: ⏳ Pendente
+**Status**: ⏳ Pendente — parcial em 2026-12-04 (spec [`F16-lgpd-comunidade`](../specs/features/F16-lgpd-comunidade.spec.yaml)): excluir conta apaga a conta de recebimento e encerra o que estava em andamento nas funções da comunidade; a exportação inclui essas funções
 
 ---
 

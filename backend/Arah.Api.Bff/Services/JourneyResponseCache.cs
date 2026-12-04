@@ -128,6 +128,8 @@ public sealed class JourneyResponseCache : IJourneyResponseCache
         "me/profile",
         "me/preferences",
         "me/interests",
+        // Salvos: o marcador muda a lista na hora.
+        "me/saved-posts",
         // Conexões: aceitar, remover e a privacidade mudam a lista na hora.
         "connections",
         "connections/pending",

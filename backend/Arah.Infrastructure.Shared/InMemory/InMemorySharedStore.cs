@@ -208,6 +208,7 @@ public sealed class InMemorySharedStore
         TerritoryJoinRequestRecipients = new List<TerritoryJoinRequestRecipient>();
         UserPreferences = new List<UserPreferences>();
         UserInterests = new List<UserInterest>();
+        SavedPosts = new List<SavedPost>();
         Votings = new List<Voting>();
         Votes = new List<Vote>();
         TerritoryCharacterizations = new List<TerritoryCharacterization>();
@@ -229,6 +230,7 @@ public sealed class InMemorySharedStore
     public List<TerritoryJoinRequestRecipient> TerritoryJoinRequestRecipients { get; }
     public List<UserPreferences> UserPreferences { get; }
     public List<UserInterest> UserInterests { get; }
+    public List<SavedPost> SavedPosts { get; }
     public List<Voting> Votings { get; }
     public List<Vote> Votes { get; }
     public List<TerritoryCharacterization> TerritoryCharacterizations { get; }

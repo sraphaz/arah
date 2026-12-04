@@ -336,6 +336,10 @@ void main() {
   });
 
   testWidgets('Serviços → Trocas abre a lista e "Propor uma troca" abre o formulário', (tester) async {
+    // Tela alta: o hub inteiro cabe sem rolar.
+    tester.view.physicalSize = const Size(1200, 3600);
+    tester.view.devicePixelRatio = 1.5;
+    addTearDown(tester.view.reset);
     final repo = _FakeDemands();
     final router = GoRouter(routes: [
       GoRoute(path: '/', builder: (_, __) => const Scaffold(body: ServicesHubScreen())),
@@ -359,7 +363,6 @@ void main() {
       ),
     ));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Trocas'), 200, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('Trocas'));
     await tester.pumpAndSettle();
     expect(repo.calls, contains('list:open:1:Trade'));

@@ -158,7 +158,7 @@ public sealed class TerritoryFoundingService
         catch
         {
             // Sem o token do pedido: se ele foi cancelado, a limpeza ainda precisa rodar.
-            await _foundings.RemoveAsync(territoryId, CancellationToken.None);
+            await _foundings.RemoveAsync(territoryId, capabilityId, CancellationToken.None);
             throw;
         }
 
@@ -178,7 +178,7 @@ public sealed class TerritoryFoundingService
             founding.StartedAtUtc < now - StaleClaimAfter &&
             await _capabilities.GetByIdAsync(founding.FounderCapabilityId, ct) is null)
         {
-            await _foundings.RemoveAsync(territory.Id, CancellationToken.None);
+            await _foundings.RemoveAsync(territory.Id, founding.FounderCapabilityId, CancellationToken.None);
             founding = null;
         }
 

@@ -25,11 +25,12 @@ public sealed class InMemoryTerritoryFoundingRepository : ITerritoryFoundingRepo
         }
     }
 
-    public Task RemoveAsync(Guid territoryId, CancellationToken cancellationToken)
+    public Task RemoveAsync(Guid territoryId, Guid founderCapabilityId, CancellationToken cancellationToken)
     {
         lock (_store.TerritoryFoundings)
         {
-            _store.TerritoryFoundings.Remove(territoryId);
+            if (_store.TerritoryFoundings.TryGetValue(territoryId, out var current) && current.FounderCapabilityId == founderCapabilityId)
+                _store.TerritoryFoundings.Remove(territoryId);
         }
 
         return Task.CompletedTask;

@@ -116,10 +116,24 @@ public sealed class MunicipalityTerritoryProvisioningService : IMunicipalityTerr
         {
             // Duas pessoas cadastrando o mesmo município ao mesmo tempo: fica o primeiro território,
             // e o segundo, recém-criado, sai de circulação.
-            var owner = await _municipalities.ClaimAsync(boundary.IbgeCode, territory.Id, DateTime.UtcNow, cancellationToken);
-            if (owner != territory.Id && await _territoryService.GetByIdAsync(owner, cancellationToken) is { } winner)
+            Guid owner;
+            try
             {
-                await _territoryService.UpdateStatusAsync(territory.Id, TerritoryStatus.Inactive, cancellationToken);
+                owner = await _municipalities.ClaimAsync(boundary.IbgeCode, territory.Id, DateTime.UtcNow, cancellationToken);
+            }
+            catch
+            {
+                // Sem o vínculo do município, o território recém-criado não pode ficar ativo (viraria duplicado).
+                await _territoryService.UpdateStatusAsync(territory.Id, TerritoryStatus.Inactive, CancellationToken.None);
+                throw;
+            }
+
+            if (owner != territory.Id)
+            {
+                await _territoryService.UpdateStatusAsync(territory.Id, TerritoryStatus.Inactive, CancellationToken.None);
+                var winner = await _territoryService.GetByIdAsync(owner, cancellationToken);
+                // O vencedor pode ter sido desativado pela administração: não sugere território indisponível.
+                if (winner is null || winner.Status != TerritoryStatus.Active) return null;
                 territory = winner;
                 created = false;
             }

@@ -44,7 +44,8 @@ class _FoundingJourneyScreenState extends ConsumerState<FoundingJourneyScreen> {
       _problem = null;
     });
     // Posição de agora (não a guardada, que pode ser antiga).
-    final position = await ref.read(geoLocationStateProvider.notifier).fetch();
+    // Falha ao pedir a permissão (ex.: outro pedido em andamento) conta como "sem localização".
+    final position = await ref.read(geoLocationStateProvider.notifier).fetch().catchError((Object _) => null);
     if (!mounted) return;
     if (position == null) {
       setState(() {
@@ -87,7 +88,23 @@ class _FoundingJourneyScreenState extends ConsumerState<FoundingJourneyScreen> {
     final l10n = AppLocalizations.of(context)!;
     final territoryId = ref.watch(selectedTerritoryIdValueProvider) ?? '';
     final territoryName = ref.watch(currentTerritoryNameProvider) ?? l10n.residencyJourneyReviewTerritory;
-    final founding = ref.watch(territoryFoundingProvider(territoryId)).valueOrNull ?? TerritoryFounding(territoryId: territoryId);
+    final foundingAsync = ref.watch(territoryFoundingProvider(territoryId));
+    // Sem a situação ainda (carregando ou com erro): mostra isso, não uma recusa.
+    if (_step == 0 && !foundingAsync.hasValue) {
+      return ArahPage(
+        title: l10n.foundingTitle,
+        body: foundingAsync.hasError
+            ? ArahPageMessage(
+                child: ArahErrorState(
+                  message: l10n.errorLoad,
+                  retryLabel: l10n.tryAgain,
+                  onRetry: () => ref.invalidate(territoryFoundingProvider(territoryId)),
+                ),
+              )
+            : const Center(child: CircularProgressIndicator()),
+      );
+    }
+    final founding = foundingAsync.valueOrNull ?? TerritoryFounding(territoryId: territoryId);
 
     return PopScope(
       canPop: !_sending,

@@ -39,8 +39,10 @@ public sealed class PostgresTerritoryFoundingRepository : ITerritoryFoundingRepo
         return inserted == 1;
     }
 
-    public async Task RemoveAsync(Guid territoryId, CancellationToken cancellationToken) =>
-        await _dbContext.TerritoryFoundings.Where(f => f.TerritoryId == territoryId).ExecuteDeleteAsync(cancellationToken);
+    public async Task RemoveAsync(Guid territoryId, Guid founderCapabilityId, CancellationToken cancellationToken) =>
+        await _dbContext.TerritoryFoundings
+            .Where(f => f.TerritoryId == territoryId && f.FounderCapabilityId == founderCapabilityId)
+            .ExecuteDeleteAsync(cancellationToken);
 
     public async Task MarkEstablishedAsync(Guid territoryId, DateTime nowUtc, CancellationToken cancellationToken) =>
         await _dbContext.TerritoryFoundings

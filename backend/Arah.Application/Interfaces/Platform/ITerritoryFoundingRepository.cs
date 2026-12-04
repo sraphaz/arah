@@ -10,8 +10,11 @@ public interface ITerritoryFoundingRepository
     /// <summary>Grava a fundação se o território ainda não tiver uma. Devolve se gravou (quem chegou primeiro funda).</summary>
     Task<bool> TryAddAsync(TerritoryFounding founding, CancellationToken cancellationToken);
 
-    /// <summary>Desfaz a fundação gravada quando o resto do passo falhou.</summary>
-    Task RemoveAsync(Guid territoryId, CancellationToken cancellationToken);
+    /// <summary>
+    /// Desfaz a fundação gravada quando o resto do passo falhou. Só apaga a fundação daquela
+    /// curadoria (<paramref name="founderCapabilityId"/>): nunca a de quem fundou depois.
+    /// </summary>
+    Task RemoveAsync(Guid territoryId, Guid founderCapabilityId, CancellationToken cancellationToken);
 
     /// <summary>Marca a curadoria como confirmada (fundação encerrada).</summary>
     Task MarkEstablishedAsync(Guid territoryId, DateTime nowUtc, CancellationToken cancellationToken);

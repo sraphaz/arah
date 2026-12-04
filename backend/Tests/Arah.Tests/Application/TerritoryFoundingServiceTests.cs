@@ -1,3 +1,4 @@
+using Arah.Application.Interfaces;
 using Arah.Application.Interfaces.Geo;
 using Arah.Application.Services;
 using Arah.Domain.Membership;
@@ -241,5 +242,71 @@ public sealed class TerritoryFoundingServiceTests
         var status = (await f.Service.GetStatusAsync(Guid.NewGuid(), f.Territory.Id, ct)).Value!;
         Assert.Equal(TerritoryFoundingPhase.Open, status.Phase);
         Assert.True((await f.Service.FoundAsync(Guid.NewGuid(), f.Territory.Id, InsideFarFromCenterLat, InsideFarFromCenterLng, ct)).IsSuccess);
+    }
+
+    /// <summary>Simula a corrida do cadastro: o código do IBGE é ligado por outro no meio do caminho.</summary>
+    private sealed class RacingMunicipalities : IMunicipalityTerritoryRepository
+    {
+        public Guid? Winner { get; init; }
+        public bool Throw { get; init; }
+
+        public Task<Guid?> GetTerritoryIdAsync(int ibgeCode, CancellationToken cancellationToken) => Task.FromResult<Guid?>(null);
+
+        public Task<Guid> ClaimAsync(int ibgeCode, Guid territoryId, DateTime nowUtc, CancellationToken cancellationToken) =>
+            Throw ? throw new OperationCanceledException() : Task.FromResult(Winner ?? territoryId);
+    }
+
+    private static MunicipalityTerritoryProvisioningService Provisioning(InMemoryTerritoryRepository territories, IMunicipalityTerritoryRepository municipalities) =>
+        new(new TerritoryService(territories, new InMemoryUnitOfWork()), new FixedIbge(), new FixedReverse(),
+            NullLogger<MunicipalityTerritoryProvisioningService>.Instance, municipalities);
+
+    // AC-F14F-5
+    [Fact]
+    public async Task LosingTheMunicipalityRace_ToAnInactiveTerritory_SuggestsNothing_AndLeavesNoActiveDuplicate()
+    {
+        var shared = new InMemorySharedStore();
+        var territories = new InMemoryTerritoryRepository(shared);
+        var ct = CancellationToken.None;
+        var inactive = new Territory(Guid.NewGuid(), null, "Ubatuba antigo", "Desativado", TerritoryStatus.Inactive, "Ubatuba", "SP",
+            -23.1, -44.9, DateTime.UtcNow, null, Square);
+        await territories.AddAsync(inactive, ct);
+        var before = shared.Territories.Select(t => t.Id).ToHashSet();
+
+        Assert.Null(await Provisioning(territories, new RacingMunicipalities { Winner = inactive.Id }).SuggestOrCreateAsync(-23.05, -44.85, null, null, ct));
+        var created = Assert.Single(shared.Territories, t => !before.Contains(t.Id));
+        Assert.NotEqual(TerritoryStatus.Active, created.Status);
+    }
+
+    // AC-F14F-5
+    [Fact]
+    public async Task AFailedMunicipalityClaim_DeactivatesTheNewTerritory()
+    {
+        var shared = new InMemorySharedStore();
+        var territories = new InMemoryTerritoryRepository(shared);
+        var before = shared.Territories.Select(t => t.Id).ToHashSet();
+
+        await Assert.ThrowsAsync<OperationCanceledException>(() =>
+            Provisioning(territories, new RacingMunicipalities { Throw = true }).SuggestOrCreateAsync(-23.05, -44.85, null, null, CancellationToken.None));
+        var created = Assert.Single(shared.Territories, t => !before.Contains(t.Id));
+        Assert.NotEqual(TerritoryStatus.Active, created.Status);
+    }
+
+    // AC-F14F-2
+    [Fact]
+    public async Task UndoingAFounding_NeverRemovesTheFoundingOfSomeoneElse()
+    {
+        var shared = new InMemorySharedStore();
+        var repo = new InMemoryTerritoryFoundingRepository(shared);
+        var territoryId = Guid.NewGuid();
+        var successorCapability = Guid.NewGuid();
+        var ct = CancellationToken.None;
+        await repo.TryAddAsync(new TerritoryFounding(territoryId, Guid.NewGuid(), successorCapability, 10, DateTime.UtcNow, DateTime.UtcNow.AddDays(90), null), ct);
+
+        // Quem viu uma fundação velha (outra curadoria) não apaga a atual.
+        await repo.RemoveAsync(territoryId, Guid.NewGuid(), ct);
+        Assert.NotNull(await repo.GetAsync(territoryId, ct));
+
+        await repo.RemoveAsync(territoryId, successorCapability, ct);
+        Assert.Null(await repo.GetAsync(territoryId, ct));
     }
 }

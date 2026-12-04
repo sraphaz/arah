@@ -7,6 +7,7 @@ import '../../../core/design_system.dart';
 import '../../../core/providers/current_territory_name_provider.dart';
 import '../../../core/utils/money.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../membership/presentation/providers/membership_provider.dart';
 import '../data/territory_founding.dart';
 
 /// Cartão do feed durante a fundação: convite para fundar, progresso "em formação" e a hora de
@@ -24,6 +25,8 @@ class FoundingBanner extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final name = ref.watch(currentTerritoryNameProvider) ?? '';
     final f = founding;
+    // Quem já mora aqui não tem pedido de residência a fazer: o cartão só mostra o progresso.
+    final isResident = ref.watch(membershipProvider).membership?.isResident ?? false;
     final progress = l10n.foundingProgress('${f.residentCount}', '${f.residentGoal}');
     final until = f.endsAt == null ? '' : DateFormat.yMMMd(moneyLocaleOf(context)).format(f.endsAt!.toLocal());
 
@@ -47,7 +50,7 @@ class FoundingBanner extends ConsumerWidget {
           ArahTone.canopy,
           l10n.foundingBannerFormingTitle(name),
           f.founderName == null ? progress : '$progress · ${l10n.foundingBannerBy(f.founderName!)}',
-          '/residency-journey',
+          isResident ? null : '/residency-journey',
         ),
       _ => (
           'how_to_vote',
@@ -61,7 +64,7 @@ class FoundingBanner extends ConsumerWidget {
     return ArahCard(
       tone: ArahCardTone.hi,
       padding: const EdgeInsets.all(14),
-      onTap: () => context.push(route),
+      onTap: route == null ? null : () => context.push(route),
       child: Row(
         children: [
           ArahIconTile(symbol: symbol, tone: tone, size: 38),
@@ -76,8 +79,10 @@ class FoundingBanner extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(width: ArahSpace.md),
-          ArahMaterialSymbol('chevron_right', size: 20, color: context.appColors.onSurfaceSubtle),
+          if (route != null) ...[
+            const SizedBox(width: ArahSpace.md),
+            ArahMaterialSymbol('chevron_right', size: 20, color: context.appColors.onSurfaceSubtle),
+          ],
         ],
       ),
     );

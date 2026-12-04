@@ -51,7 +51,7 @@ public sealed class TerritoryFoundingController : ControllerBase
     {
         var userId = await UserIdAsync(cancellationToken);
         if (userId is null) return Unauthorized();
-        var result = await _service.FoundAsync(userId.Value, territoryId, request.Latitude, request.Longitude, cancellationToken);
+        var result = await _service.FoundAsync(userId.Value, territoryId, request.Latitude!.Value, request.Longitude!.Value, cancellationToken);
         return result.IsSuccess
             ? StatusCode(StatusCodes.Status201Created, ToResponse(result.Value!))
             : Failure(result.Error!.Value, result.Message);

@@ -20,7 +20,8 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
   - quem fundou vê "3 de 10 moradores · curadoria provisória até…";
   - os outros veem "Cunha em formação";
   - no fim da fundação aparece "Hora de eleger a curadoria".
-- **API**: `GET/POST api/v1/territories/{id}/founding` (fora do cache do BFF).
+- **API**: `GET/POST api/v1/territories/{id}/founding` (fora do cache do BFF). Latitude e longitude são obrigatórias: um campo ausente dá 400, em vez de virar 0.
+- **Robustez**: desfazer uma fundação só apaga a daquela curadoria (nunca a de quem fundou depois). Um cadastro de município que falha ao ligar o código do IBGE desativa o território recém-criado. O app mostra "carregando" ou "tentar de novo" enquanto não sabe a situação, em vez de uma recusa, e quem já mora no território não é levado ao pedido de residência pelo cartão "em formação".
 
 ### Corrigido — Cadastro do município e conferência de residência (2026-12-04)
 

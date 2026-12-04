@@ -41,6 +41,9 @@ public sealed class TerritoryFoundingApiTests
         Assert.Equal("Open", open!.Phase);
         Assert.True(open.CanFound);
         Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync(url, new FoundTerritoryRequest(-23.5, -44.9))).StatusCode);
+        // Campo ausente não vira 0: 400.
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync(url, new { longitude = -44.81 })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync(url, new FoundTerritoryRequest(91, -44.81))).StatusCode);
 
         var founded = await client.PostAsJsonAsync(url, new FoundTerritoryRequest(-23.01, -44.81));
         Assert.Equal(HttpStatusCode.Created, founded.StatusCode);

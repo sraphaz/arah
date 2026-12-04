@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Arah.Application.Interfaces;
 using Arah.Application.Models;
 using Arah.Application.Services;
 using Arah.Domain.Membership;

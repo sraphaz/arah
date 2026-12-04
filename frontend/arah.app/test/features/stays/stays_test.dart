@@ -60,10 +60,10 @@ StayRequest _request({bool host = false, String status = 'Pending'}) => StayRequ
     );
 
 class _FakeRepo implements StaysRepository {
-  _FakeRepo({this.listings = const [], this.requests = const []});
+  _FakeRepo({this.listings = const [], this.received = const []});
 
   final List<StayListing> listings;
-  final List<StayRequest> requests;
+  final List<StayRequest> received;
   final calls = <String>[];
 
   @override
@@ -75,7 +75,7 @@ class _FakeRepo implements StaysRepository {
   @override
   Future<StayPage<StayRequest>> requests(String territoryId, {bool asHost = false, int page = 1}) async {
     calls.add('requests:${asHost ? 'host' : 'guest'}');
-    return StayPage(items: requests.where((r) => r.isHost == asHost).toList());
+    return StayPage(items: received.where((r) => r.isHost == asHost).toList());
   }
 
   @override

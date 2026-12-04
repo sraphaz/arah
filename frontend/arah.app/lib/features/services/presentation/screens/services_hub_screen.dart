@@ -116,6 +116,7 @@ class ServicesHubScreen extends ConsumerWidget {
             title: l10n.serviceHosting,
             symbol: 'cottage',
             phase: 'F18',
+            route: '/stays',
           ),
           _ServiceItem(
             title: l10n.serviceDemands,

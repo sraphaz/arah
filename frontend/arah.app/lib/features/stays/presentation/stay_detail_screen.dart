@@ -1,0 +1,194 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/design_system.dart';
+import '../../../core/network/api_exception.dart';
+import '../../../core/widgets/app_snackbar.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../safety/presentation/widgets/safety_sheets.dart';
+import '../data/stay.dart';
+import 'stay_listing_sheet.dart';
+import 'stay_request_journey.dart';
+import 'stay_widgets.dart';
+import 'stays_providers.dart';
+
+/// Detalhe da hospedagem: tipo, quem hospeda, preço, regras e as datas já ocupadas.
+class StayDetailScreen extends ConsumerStatefulWidget {
+  const StayDetailScreen({super.key, required this.listingId});
+
+  final String listingId;
+
+  @override
+  ConsumerState<StayDetailScreen> createState() => _StayDetailScreenState();
+}
+
+class _StayDetailScreenState extends ConsumerState<StayDetailScreen> {
+  bool _busy = false;
+
+  Future<void> _toggle(StayListing l) async {
+    final l10n = AppLocalizations.of(context)!;
+    setState(() => _busy = true);
+    try {
+      await ref.read(staysActionsProvider).save(
+            id: l.id,
+            territoryId: l.territoryId,
+            title: l.title,
+            description: l.description,
+            kind: l.kind,
+            maxGuests: l.maxGuests,
+            nightlyPriceCents: l.nightlyPriceCents,
+            minNights: l.minNights,
+            houseRules: l.houseRules,
+            active: !l.isActive,
+          );
+      if (mounted) showSuccessSnackBar(context, l.isActive ? l10n.stayPausedMsg : l10n.stayResumedMsg);
+    } catch (e) {
+      if (mounted) showErrorSnackBar(context, e is ApiException ? e.userMessage : l10n.stayActionError);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final async = ref.watch(stayDetailProvider(widget.listingId));
+    final body = async.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (e, _) => ArahPageMessage(
+        child: ArahErrorState(
+          message: e is ApiException ? e.userMessage : l10n.errorLoad,
+          retryLabel: l10n.tryAgain,
+          onRetry: () => ref.invalidate(stayDetailProvider(widget.listingId)),
+        ),
+      ),
+      data: (l) => ArahPageList(
+        onRefresh: () => ref.refresh(stayDetailProvider(widget.listingId).future),
+        gap: ArahSpace.md,
+        children: [
+          ArahCard(
+            glow: l.isActive,
+            padding: EdgeInsets.zero,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(ArahRadius.card),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  StayBanner(
+                    kind: l.kind,
+                    label: stayKindLabel(l10n, l.kind),
+                    height: 150,
+                    trailing: l.isActive ? null : Text(l10n.stayPaused, style: context.type.caption),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(ArahSpace.lg),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(l.title, style: context.type.title),
+                        const SizedBox(height: ArahSpace.sm),
+                        Row(
+                          children: [
+                            ArahAvatar(name: l.hostName.isEmpty ? '?' : l.hostName, size: 28),
+                            const SizedBox(width: ArahSpace.sm),
+                            Expanded(
+                              child: Text('${l10n.stayHostLabel(l.hostName)} · ${l10n.stayVerifiedResident}', style: context.type.caption),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: ArahSpace.md),
+                        Text.rich(TextSpan(children: [
+                          TextSpan(text: stayPrice(context, l.nightlyPriceCents), style: context.type.title),
+                          TextSpan(text: ' / ${l10n.stayNight}', style: context.type.caption),
+                        ])),
+                        const SizedBox(height: ArahSpace.sm),
+                        Wrap(
+                          spacing: ArahSpace.xs,
+                          runSpacing: ArahSpace.xs,
+                          children: [
+                            ArahBadge(l10n.stayGuestsUpTo('${l.maxGuests}'), tone: ArahTone.water, symbol: 'group'),
+                            if (l.minNights > 1) ArahBadge(l10n.stayMinNights('${l.minNights}'), tone: ArahTone.event, symbol: 'bedtime'),
+                          ],
+                        ),
+                        if (l.description.isNotEmpty) ...[
+                          const SizedBox(height: ArahSpace.md),
+                          Text(l.description, style: context.type.body),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (l.houseRules.isNotEmpty) ...[
+            ArahEyebrow(l10n.stayRules),
+            Text(l.houseRules, style: context.type.body),
+          ],
+          ArahEyebrow(l10n.stayBooked),
+          if (l.booked.isEmpty)
+            Text(l10n.stayNoBooked, style: context.type.bodySm)
+          else
+            for (final b in l.booked)
+              StayReviewRow(
+                symbol: 'calendar_month',
+                label: stayRange(context, b.checkIn, b.checkOut),
+                value: l10n.stayNights('${b.checkOut.difference(b.checkIn).inDays}'),
+              ),
+          if (l.isHost) ...[
+            ArahButton(
+              label: l10n.stayEdit,
+              symbol: 'edit',
+              kind: ArahButtonKind.secondary,
+              expand: true,
+              onPressed: _busy ? null : () => showStayListingSheet(context, territoryId: l.territoryId, listing: l),
+            ),
+            ArahButton(
+              label: l.isActive ? l10n.stayPause : l10n.stayResume,
+              kind: ArahButtonKind.ghost,
+              size: ArahButtonSize.sm,
+              expand: true,
+              loading: _busy,
+              onPressed: _busy ? null : () => _toggle(l),
+            ),
+            ArahButton(
+              label: l10n.stayRequestsReceived,
+              symbol: 'calendar_month',
+              kind: ArahButtonKind.ghost,
+              size: ArahButtonSize.sm,
+              expand: true,
+              onPressed: () => context.push('/stays?tab=hosting'),
+            ),
+          ] else ...[
+            ArahNotice(
+              symbol: 'payments',
+              tone: ArahTone.water,
+              child: Text(l10n.stayPaymentNotice(l.hostName), style: context.type.bodySm),
+            ),
+            ArahButton(
+              label: l10n.stayBook,
+              symbol: 'calendar_month',
+              expand: true,
+              onPressed: l.isActive
+                  ? () async {
+                      final request = await openStayRequestJourney(context, l);
+                      if (request != null && context.mounted) context.push('/stays?tab=trips');
+                    }
+                  : null,
+            ),
+            ArahButton(
+              label: l10n.demandTalk,
+              symbol: 'forum',
+              kind: ArahButtonKind.secondary,
+              size: ArahButtonSize.sm,
+              expand: true,
+              onPressed: () => openDirectMessage(context, ref, userId: l.hostId, displayName: l.hostName),
+            ),
+          ],
+        ],
+      ),
+    );
+    return ArahPage(title: l10n.serviceHosting, body: body);
+  }
+}

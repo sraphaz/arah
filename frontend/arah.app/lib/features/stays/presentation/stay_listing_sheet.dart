@@ -1,0 +1,181 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/design_system.dart';
+import '../../../core/network/api_exception.dart';
+import '../../../core/widgets/app_snackbar.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../demands/presentation/demand_labels.dart' show parseCents;
+import '../data/stay.dart';
+import 'stay_widgets.dart';
+import 'stays_providers.dart';
+
+/// Anunciar (ou editar, com [listing]) uma hospedagem.
+Future<StayListing?> showStayListingSheet(BuildContext context, {required String territoryId, StayListing? listing}) {
+  return showModalBottomSheet<StayListing>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    // Sem arrastar para fechar: enquanto salva, fechar não pode parecer que cancelou.
+    enableDrag: false,
+    builder: (_) => StayListingSheet(territoryId: territoryId, listing: listing),
+  );
+}
+
+class StayListingSheet extends ConsumerStatefulWidget {
+  const StayListingSheet({super.key, required this.territoryId, this.listing});
+
+  final String territoryId;
+  final StayListing? listing;
+
+  @override
+  ConsumerState<StayListingSheet> createState() => _StayListingSheetState();
+}
+
+class _StayListingSheetState extends ConsumerState<StayListingSheet> {
+  late final _title = TextEditingController(text: widget.listing?.title);
+  late final _description = TextEditingController(text: widget.listing?.description);
+  late final _rules = TextEditingController(text: widget.listing?.houseRules);
+  late final _price = TextEditingController(
+    text: widget.listing == null ? '' : (widget.listing!.nightlyPriceCents / 100).toStringAsFixed(2).replaceAll('.', ','),
+  );
+  late StayKind _kind = widget.listing?.kind ?? StayKind.wholeHome;
+  late int _guests = widget.listing?.maxGuests ?? 2;
+  late int _minNights = widget.listing?.minNights ?? 1;
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    for (final c in [_title, _description, _rules, _price]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final l10n = AppLocalizations.of(context)!;
+    final price = parseCents(_price.text);
+    if (_title.text.trim().isEmpty || price == null) {
+      showErrorSnackBar(context, l10n.stayInvalidForm);
+      return;
+    }
+    setState(() => _saving = true);
+    try {
+      final saved = await ref.read(staysActionsProvider).save(
+            id: widget.listing?.id,
+            territoryId: widget.territoryId,
+            title: _title.text.trim(),
+            description: _description.text,
+            kind: _kind,
+            maxGuests: _guests,
+            nightlyPriceCents: price,
+            minNights: _minNights,
+            houseRules: _rules.text,
+            active: widget.listing?.isActive ?? true,
+          );
+      if (!mounted) return;
+      showSuccessSnackBar(context, widget.listing == null ? l10n.stayCreated : l10n.staySaved);
+      Navigator.of(context).pop(saved);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      final forbidden = e is ApiException && e.statusCode == 403;
+      showErrorSnackBar(context, forbidden ? l10n.stayOnlyResidents : (e is ApiException ? e.userMessage : l10n.stayActionError));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return PopScope(
+      canPop: !_saving,
+      child: Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(ArahSpace.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(widget.listing == null ? l10n.stayNewTitle : l10n.stayEditTitle, style: context.type.title),
+              const SizedBox(height: ArahSpace.md),
+              Wrap(
+                spacing: ArahSpace.xs,
+                runSpacing: ArahSpace.xs,
+                children: [
+                  for (final kind in StayKind.values)
+                    ChoiceChip(
+                      label: Text(stayKindLabel(l10n, kind)),
+                      selected: _kind == kind,
+                      onSelected: _saving ? null : (_) => setState(() => _kind = kind),
+                    ),
+                ],
+              ),
+              const SizedBox(height: ArahSpace.md),
+              TextField(
+                controller: _title,
+                enabled: !_saving,
+                maxLength: 120,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(labelText: l10n.stayTitleLabel),
+              ),
+              TextField(
+                controller: _description,
+                enabled: !_saving,
+                minLines: 2,
+                maxLines: 5,
+                maxLength: 2000,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(labelText: l10n.stayDescriptionLabel, alignLabelWithHint: true),
+              ),
+              TextField(
+                controller: _price,
+                enabled: !_saving,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(labelText: l10n.stayPriceLabel, prefixText: 'R\$ '),
+              ),
+              const SizedBox(height: ArahSpace.md),
+              StayCounter(
+                label: l10n.stayMaxGuestsLabel,
+                value: _guests,
+                min: 1,
+                max: 30,
+                onChanged: (v) => setState(() => _guests = v),
+                decreaseLabel: l10n.stayFewerGuests,
+                increaseLabel: l10n.stayMoreGuests,
+              ),
+              const SizedBox(height: ArahSpace.sm),
+              StayCounter(
+                label: l10n.stayMinNightsLabel,
+                value: _minNights,
+                min: 1,
+                max: 30,
+                onChanged: (v) => setState(() => _minNights = v),
+                decreaseLabel: l10n.stayFewerNights,
+                increaseLabel: l10n.stayMoreNights,
+              ),
+              const SizedBox(height: ArahSpace.md),
+              TextField(
+                controller: _rules,
+                enabled: !_saving,
+                minLines: 2,
+                maxLines: 5,
+                maxLength: 2000,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(labelText: l10n.stayRulesLabel, alignLabelWithHint: true),
+              ),
+              Text(l10n.stayPrivacyNote, style: context.type.caption),
+              const SizedBox(height: ArahSpace.lg),
+              ArahButton(
+                label: widget.listing == null ? l10n.stayPublish : l10n.saveChanges,
+                symbol: widget.listing == null ? 'cottage' : 'check',
+                expand: true,
+                loading: _saving,
+                onPressed: _saving ? null : _save,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

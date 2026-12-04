@@ -1,0 +1,273 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/design_system.dart';
+import '../../../core/network/api_exception.dart';
+import '../../../core/providers/territory_provider.dart';
+import '../../../core/widgets/app_snackbar.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../membership/presentation/providers/membership_provider.dart';
+import '../data/stay.dart';
+import 'stay_listing_sheet.dart';
+import 'stay_request_card.dart';
+import 'stay_request_journey.dart';
+import 'stay_widgets.dart';
+import 'stays_providers.dart';
+
+enum StaysTab { explore, trips, hosting }
+
+/// Hospedagem (FASE18): explorar as hospedagens do território, minhas reservas e, para
+/// moradores, o que eu hospedo e os pedidos recebidos.
+class StaysScreen extends ConsumerStatefulWidget {
+  const StaysScreen({super.key, this.initialTab = StaysTab.explore});
+
+  final StaysTab initialTab;
+
+  @override
+  ConsumerState<StaysScreen> createState() => _StaysScreenState();
+}
+
+class _StaysScreenState extends ConsumerState<StaysScreen> {
+  late StaysTab _tab = widget.initialTab;
+
+  Future<void> _book(StayListing listing) async {
+    final request = await openStayRequestJourney(context, listing);
+    if (request == null || !mounted) return;
+    setState(() => _tab = StaysTab.trips);
+  }
+
+  Future<void> _host(String territoryId) async {
+    final created = await showStayListingSheet(context, territoryId: territoryId);
+    if (created == null || !mounted) return;
+    context.push('/stays/${created.id}');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final territoryId = ref.watch(selectedTerritoryIdValueProvider);
+    if (territoryId == null || territoryId.isEmpty) {
+      return ArahPage(
+        title: l10n.serviceHosting,
+        body: ArahPageMessage(child: ArahEmptyState(symbol: 'map', title: l10n.chooseTerritory)),
+      );
+    }
+
+    final isResident = ref.watch(membershipProvider).membership?.isResident ?? false;
+    final header = <Widget>[
+      Text(l10n.staysLead, style: context.type.bodySm),
+      ArahSegmented<StaysTab>(
+        options: [
+          (StaysTab.explore, l10n.staysTabExplore, 'cottage', ArahTone.event),
+          (StaysTab.trips, l10n.staysTabTrips, 'calendar_month', ArahTone.canopy),
+          (StaysTab.hosting, l10n.staysTabHosting, 'person', ArahTone.water),
+        ],
+        value: _tab,
+        onChanged: (v) => setState(() => _tab = v),
+      ),
+    ];
+
+    final body = switch (_tab) {
+      StaysTab.explore => _ListingsList(
+          key: const ValueKey('explore'),
+          listKey: (territoryId: territoryId, mine: false),
+          header: header,
+          emptyTitle: l10n.staysEmptyExplore,
+          emptyHint: l10n.staysEmptyExploreHint,
+          onBook: _book,
+        ),
+      StaysTab.trips => _RequestsList(
+          key: const ValueKey('trips'),
+          listKey: (territoryId: territoryId, mine: false),
+          header: header,
+          emptyTitle: l10n.staysEmptyTrips,
+        ),
+      StaysTab.hosting => _HostingTab(
+          key: const ValueKey('hosting'),
+          territoryId: territoryId,
+          header: header,
+          isResident: isResident,
+          onHost: () => _host(territoryId),
+        ),
+    };
+
+    return ArahPage(title: l10n.serviceHosting, body: body);
+  }
+}
+
+/// Avisa quando a recarga falha com itens na tela.
+void _listenRefresh<T>(WidgetRef ref, BuildContext context, ProviderListenable<StayListState<T>> provider) {
+  final l10n = AppLocalizations.of(context)!;
+  ref.listen(provider, (previous, next) {
+    if (next.error != null && next.items.isNotEmpty && previous?.error == null && !next.isLoading) {
+      showErrorSnackBar(context, l10n.demandRefreshFailed);
+    }
+  });
+}
+
+List<Widget> _footer<T>(BuildContext context, StayListState<T> state, VoidCallback loadMore) {
+  final l10n = AppLocalizations.of(context)!;
+  return [
+    if (state.loadMoreFailed) Text(l10n.demandLoadMoreFailed, style: context.type.caption, textAlign: TextAlign.center),
+    if (state.hasMore)
+      Center(
+        child: ArahButton(
+          label: state.loadMoreFailed ? l10n.tryAgain : l10n.loadMore,
+          kind: ArahButtonKind.ghost,
+          size: ArahButtonSize.sm,
+          onPressed: state.isLoadingMore ? null : loadMore,
+        ),
+      ),
+  ];
+}
+
+Widget? _loadingOrError<T>(BuildContext context, StayListState<T> state, List<Widget> header, Future<void> Function() retry) {
+  final l10n = AppLocalizations.of(context)!;
+  if (state.isLoading && state.items.isEmpty) {
+    return ArahPageList(children: [...header, const Center(child: CircularProgressIndicator())]);
+  }
+  if (state.error != null && state.items.isEmpty) {
+    return ArahPageList(onRefresh: retry, children: [
+      ...header,
+      ArahErrorState(
+        message: state.error is ApiException ? (state.error as ApiException).userMessage : l10n.errorLoad,
+        retryLabel: l10n.tryAgain,
+        onRetry: retry,
+      ),
+    ]);
+  }
+  return null;
+}
+
+class _ListingsList extends ConsumerWidget {
+  const _ListingsList({
+    super.key,
+    required this.listKey,
+    required this.header,
+    required this.emptyTitle,
+    this.emptyHint,
+    this.onBook,
+  });
+
+  final StayListKey listKey;
+  final List<Widget> header;
+  final String emptyTitle;
+  final String? emptyHint;
+  final void Function(StayListing)? onBook;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(stayListingsProvider(listKey));
+    final notifier = ref.read(stayListingsProvider(listKey).notifier);
+    _listenRefresh(ref, context, stayListingsProvider(listKey));
+    final early = _loadingOrError(context, state, header, notifier.refresh);
+    if (early != null) return early;
+    return ArahPageList(
+      onRefresh: notifier.refresh,
+      gap: ArahSpace.md,
+      children: [
+        ...header,
+        if (state.items.isEmpty) ArahEmptyState(symbol: 'cottage', title: emptyTitle, description: emptyHint),
+        for (final listing in state.items)
+          StayCard(
+            listing: listing,
+            onTap: () => context.push('/stays/${listing.id}'),
+            onBook: onBook == null || listing.isHost ? null : () => onBook!(listing),
+          ),
+        ..._footer(context, state, notifier.loadMore),
+      ],
+    );
+  }
+}
+
+class _RequestsList extends ConsumerWidget {
+  const _RequestsList({super.key, required this.listKey, required this.header, required this.emptyTitle});
+
+  final StayListKey listKey;
+  final List<Widget> header;
+  final String emptyTitle;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(stayRequestsProvider(listKey));
+    final notifier = ref.read(stayRequestsProvider(listKey).notifier);
+    _listenRefresh(ref, context, stayRequestsProvider(listKey));
+    final early = _loadingOrError(context, state, header, notifier.refresh);
+    if (early != null) return early;
+    return ArahPageList(
+      onRefresh: notifier.refresh,
+      gap: ArahSpace.md,
+      children: [
+        ...header,
+        if (state.items.isEmpty) ArahEmptyState(symbol: 'calendar_month', title: emptyTitle),
+        for (final request in state.items) StayRequestCard(request: request),
+        ..._footer(context, state, notifier.loadMore),
+      ],
+    );
+  }
+}
+
+/// Para quem hospeda: pedidos recebidos primeiro (é o que pede ação), depois as hospedagens.
+class _HostingTab extends ConsumerWidget {
+  const _HostingTab({
+    super.key,
+    required this.territoryId,
+    required this.header,
+    required this.isResident,
+    required this.onHost,
+  });
+
+  final String territoryId;
+  final List<Widget> header;
+  final bool isResident;
+  final VoidCallback onHost;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final key = (territoryId: territoryId, mine: true);
+    final listings = ref.watch(stayListingsProvider(key));
+    final requests = ref.watch(stayRequestsProvider(key));
+    final listingsNotifier = ref.read(stayListingsProvider(key).notifier);
+    final requestsNotifier = ref.read(stayRequestsProvider(key).notifier);
+    _listenRefresh(ref, context, stayListingsProvider(key));
+    _listenRefresh(ref, context, stayRequestsProvider(key));
+
+    Future<void> refresh() => Future.wait([listingsNotifier.refresh(), requestsNotifier.refresh()]);
+
+    final top = [
+      ...header,
+      if (isResident)
+        ArahButton(label: l10n.stayHostCta, symbol: 'add', expand: true, onPressed: onHost)
+      else
+        ArahNotice(symbol: 'lock', tone: ArahTone.neutral, child: Text(l10n.stayOnlyResidents, style: context.type.bodySm)),
+    ];
+    final early = _loadingOrError(context, listings, top, refresh);
+    if (early != null) return early;
+
+    return ArahPageList(
+      onRefresh: refresh,
+      gap: ArahSpace.md,
+      children: [
+        ...top,
+        if (listings.items.isNotEmpty || requests.items.isNotEmpty) ...[
+          ArahEyebrow(l10n.stayRequestsReceived),
+          if (requests.isLoading && requests.items.isEmpty)
+            const Center(child: CircularProgressIndicator())
+          else if (requests.items.isEmpty)
+            Text(l10n.stayNoRequestsReceived, style: context.type.bodySm)
+          else
+            for (final request in requests.items) StayRequestCard(request: request),
+          ..._footer(context, requests, requestsNotifier.loadMore),
+          ArahEyebrow(l10n.stayMyListings),
+        ],
+        if (listings.items.isEmpty && isResident)
+          ArahEmptyState(symbol: 'cottage', title: l10n.staysEmptyHosting, description: l10n.staysEmptyHostingHint),
+        for (final listing in listings.items)
+          StayCard(listing: listing, onTap: () => context.push('/stays/${listing.id}')),
+        ..._footer(context, listings, listingsNotifier.loadMore),
+      ],
+    );
+  }
+}

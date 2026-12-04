@@ -1,0 +1,115 @@
+import '../../../core/network/api_exception.dart';
+import '../../../core/network/bff_client.dart';
+import 'stay.dart';
+
+/// Hospedagem (jornada `stays` do BFF → api/v1/stays).
+class StaysRepository {
+  StaysRepository({required BffClient client}) : _client = client;
+
+  final BffClient _client;
+  static const _journey = 'stays';
+  static const pageSize = 20;
+
+  /// GET stays — ativas do território ou as minhas (`mine: true`).
+  Future<StayPage<StayListing>> list(String territoryId, {bool mine = false, int page = 1}) async {
+    final response = await _client.get(_journey, '', queryParameters: {
+      'territoryId': territoryId,
+      'scope': mine ? 'mine' : 'all',
+      'pageNumber': page,
+      'pageSize': pageSize,
+    });
+    _ensure(response.statusCode);
+    return StayPage.fromJson(response.data, StayListing.fromJson);
+  }
+
+  Future<StayListing> get(String id) async {
+    final response = await _client.get(_journey, Uri.encodeComponent(id));
+    _ensure(response.statusCode);
+    return _listing(response.data, response.statusCode);
+  }
+
+  /// POST stays (novo) ou PUT stays/{id} (editar, pausar, reativar).
+  Future<StayListing> save({
+    String? id,
+    required String territoryId,
+    required String title,
+    String? description,
+    required StayKind kind,
+    required int maxGuests,
+    required int nightlyPriceCents,
+    required int minNights,
+    String? houseRules,
+    bool active = true,
+  }) async {
+    final body = {
+      'territoryId': territoryId,
+      'title': title,
+      if (description != null && description.trim().isNotEmpty) 'description': description.trim(),
+      'kind': kind.api,
+      'maxGuests': maxGuests,
+      'nightlyPriceCents': nightlyPriceCents,
+      'minNights': minNights,
+      if (houseRules != null && houseRules.trim().isNotEmpty) 'houseRules': houseRules.trim(),
+      'status': active ? 'Active' : 'Paused',
+    };
+    final response = id == null
+        ? await _client.post(_journey, '', body: body)
+        : await _client.put(_journey, Uri.encodeComponent(id), body: body);
+    _ensure(response.statusCode);
+    return _listing(response.data, response.statusCode);
+  }
+
+  /// POST stays/{id}/requests — pede uma estadia.
+  Future<StayRequest> request(String listingId,
+      {required DateTime checkIn, required DateTime checkOut, required int guests, String? message}) async {
+    final response = await _client.post(_journey, '${Uri.encodeComponent(listingId)}/requests', body: {
+      'checkIn': stayApiDate(checkIn),
+      'checkOut': stayApiDate(checkOut),
+      'guests': guests,
+      if (message != null && message.trim().isNotEmpty) 'message': message.trim(),
+    });
+    _ensure(response.statusCode);
+    return _request(response.data, response.statusCode);
+  }
+
+  /// GET stays/requests — pedidos que fiz ou que recebi (`asHost: true`).
+  Future<StayPage<StayRequest>> requests(String territoryId, {bool asHost = false, int page = 1}) async {
+    final response = await _client.get(_journey, 'requests', queryParameters: {
+      'territoryId': territoryId,
+      'role': asHost ? 'host' : 'guest',
+      'pageNumber': page,
+      'pageSize': pageSize,
+    });
+    _ensure(response.statusCode);
+    return StayPage.fromJson(response.data, StayRequest.fromJson);
+  }
+
+  Future<StayRequest> accept(String requestId) => _action(requestId, 'accept');
+
+  Future<StayRequest> decline(String requestId) => _action(requestId, 'decline');
+
+  Future<StayRequest> cancel(String requestId) => _action(requestId, 'cancel');
+
+  Future<StayRequest> _action(String requestId, String action) async {
+    final response = await _client.post(_journey, 'requests/${Uri.encodeComponent(requestId)}/$action');
+    _ensure(response.statusCode);
+    return _request(response.data, response.statusCode);
+  }
+
+  StayListing _listing(Object? data, int? statusCode) {
+    final listing = StayListing.fromJson(data);
+    if (listing == null) throw ApiException('Resposta inválida.', statusCode: statusCode);
+    return listing;
+  }
+
+  StayRequest _request(Object? data, int? statusCode) {
+    final request = StayRequest.fromJson(data);
+    if (request == null) throw ApiException('Resposta inválida.', statusCode: statusCode);
+    return request;
+  }
+
+  void _ensure(int? statusCode) {
+    final code = statusCode ?? 0;
+    if (code < 200 || code >= 300) throw ApiException('HTTP $code', statusCode: code);
+  }
+}

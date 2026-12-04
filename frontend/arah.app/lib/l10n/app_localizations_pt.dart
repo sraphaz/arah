@@ -3160,4 +3160,263 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get groupBuyInvalidDeadline => 'Escolha um prazo entre amanhã e 180 dias.';
+
+  @override
+  String get staysLead => 'Estadias com quem é do território. Você pede, quem hospeda aprova, e o pagamento é combinado direto com essa pessoa.';
+
+  @override
+  String get staysTabExplore => 'Explorar';
+
+  @override
+  String get staysTabTrips => 'Minhas reservas';
+
+  @override
+  String get staysTabHosting => 'Hospedar';
+
+  @override
+  String get staysEmptyExplore => 'Nenhuma hospedagem por aqui ainda';
+
+  @override
+  String get staysEmptyExploreHint => 'Quando moradores abrirem as portas, elas aparecem aqui.';
+
+  @override
+  String get staysEmptyTrips => 'Você ainda não pediu nenhuma estadia';
+
+  @override
+  String get staysEmptyHosting => 'Você ainda não hospeda';
+
+  @override
+  String get staysEmptyHostingHint => 'Anuncie uma casa, um quarto, uma cama ou um camping. A hospedagem só aparece para membros do território.';
+
+  @override
+  String get stayHostCta => 'Anunciar hospedagem';
+
+  @override
+  String get stayOnlyResidents => 'Só moradores verificados hospedam. Visitantes podem pedir estadias.';
+
+  @override
+  String get stayRequestsReceived => 'Pedidos recebidos';
+
+  @override
+  String get stayNoRequestsReceived => 'Nenhum pedido por enquanto.';
+
+  @override
+  String get stayMyListings => 'Minhas hospedagens';
+
+  @override
+  String get stayKindWholeHome => 'Casa inteira';
+
+  @override
+  String get stayKindPrivateRoom => 'Quarto privativo';
+
+  @override
+  String get stayKindSharedRoom => 'Cama em quarto compartilhado';
+
+  @override
+  String get stayKindCamping => 'Camping';
+
+  @override
+  String get stayPaused => 'Pausada';
+
+  @override
+  String get stayNight => 'noite';
+
+  @override
+  String get stayBook => 'Reservar';
+
+  @override
+  String stayGuestsUpTo(String count) {
+    return 'até ${count} hóspedes';
+  }
+
+  @override
+  String get stayStatusPending => 'Esperando resposta';
+
+  @override
+  String get stayStatusAccepted => 'Aceita';
+
+  @override
+  String get stayStatusDeclined => 'Recusada';
+
+  @override
+  String get stayStatusCancelled => 'Cancelada';
+
+  @override
+  String stayGuestLabel(String name) {
+    return 'Hóspede: ${name}';
+  }
+
+  @override
+  String stayHostLabel(String name) {
+    return 'Anfitrião: ${name}';
+  }
+
+  @override
+  String stayNights(String count) {
+    return '${count} noites';
+  }
+
+  @override
+  String get stayGuests => 'Hóspedes';
+
+  @override
+  String get stayTotal => 'Total';
+
+  @override
+  String get stayAccept => 'Aceitar';
+
+  @override
+  String get stayDecline => 'Recusar';
+
+  @override
+  String get stayDeclineAsk => 'Recusar este pedido? A pessoa é avisada.';
+
+  @override
+  String get stayCancel => 'Cancelar estadia';
+
+  @override
+  String get stayCancelAsk => 'Cancelar esta estadia? A outra pessoa é avisada e as datas ficam livres.';
+
+  @override
+  String get stayAcceptedMsg => 'Estadia aceita. As datas ficaram ocupadas.';
+
+  @override
+  String get stayDeclinedMsg => 'Pedido recusado.';
+
+  @override
+  String get stayCancelledMsg => 'Estadia cancelada.';
+
+  @override
+  String get stayDatesTaken => 'Essas noites já estão ocupadas. Escolha outras datas.';
+
+  @override
+  String get stayActionError => 'Não foi possível concluir. Tente de novo.';
+
+  @override
+  String stayRequestSent(String name) {
+    return 'Pedido enviado. ${name} vai responder.';
+  }
+
+  @override
+  String get stayRequestConflict => 'As datas foram ocupadas ou você já tem um pedido esperando resposta aqui.';
+
+  @override
+  String get stayJourneyTitle => 'Reservar estadia';
+
+  @override
+  String get stayJourneySend => 'Enviar pedido';
+
+  @override
+  String get stayJourneyWhen => 'Quando você vem?';
+
+  @override
+  String get stayJourneyWho => 'Quantas pessoas?';
+
+  @override
+  String get stayJourneyReview => 'Revise o pedido';
+
+  @override
+  String get stayCheckIn => 'Entrada';
+
+  @override
+  String get stayChangeDate => 'Trocar';
+
+  @override
+  String get stayNightsLabel => 'Noites';
+
+  @override
+  String get stayFewerNights => 'Menos noites';
+
+  @override
+  String get stayMoreNights => 'Mais noites';
+
+  @override
+  String get stayFewerGuests => 'Menos pessoas';
+
+  @override
+  String get stayMoreGuests => 'Mais pessoas';
+
+  @override
+  String stayCheckOutOn(String date) {
+    return 'Saída: ${date}';
+  }
+
+  @override
+  String stayMinNights(String count) {
+    return 'Mínimo de ${count} noites';
+  }
+
+  @override
+  String get stayVerifiedResident => 'Morador verificado';
+
+  @override
+  String get stayMessageLabel => 'Recado para quem hospeda (opcional)';
+
+  @override
+  String stayPaymentNotice(String name) {
+    return 'O pagamento é combinado direto com ${name} (Pix ou dinheiro). O app ainda não cobra pela estadia.';
+  }
+
+  @override
+  String get stayNewTitle => 'Anunciar hospedagem';
+
+  @override
+  String get stayEditTitle => 'Editar hospedagem';
+
+  @override
+  String get stayTitleLabel => 'Nome da hospedagem';
+
+  @override
+  String get stayDescriptionLabel => 'Como é o lugar';
+
+  @override
+  String get stayPriceLabel => 'Preço por noite';
+
+  @override
+  String get stayMaxGuestsLabel => 'Cabem quantas pessoas';
+
+  @override
+  String get stayMinNightsLabel => 'Mínimo de noites';
+
+  @override
+  String get stayRulesLabel => 'Regras da casa (opcional)';
+
+  @override
+  String get stayPrivacyNote => 'O endereço não aparece: você combina a chegada com quem pediu.';
+
+  @override
+  String get stayPublish => 'Publicar hospedagem';
+
+  @override
+  String get stayInvalidForm => 'Preencha o nome e um preço por noite válido.';
+
+  @override
+  String get stayCreated => 'Hospedagem publicada.';
+
+  @override
+  String get staySaved => 'Alterações salvas.';
+
+  @override
+  String get stayRules => 'Regras da casa';
+
+  @override
+  String get stayBooked => 'Datas ocupadas';
+
+  @override
+  String get stayNoBooked => 'Nenhuma data ocupada.';
+
+  @override
+  String get stayEdit => 'Editar hospedagem';
+
+  @override
+  String get stayPause => 'Pausar hospedagem';
+
+  @override
+  String get stayResume => 'Reativar hospedagem';
+
+  @override
+  String get stayPausedMsg => 'Hospedagem pausada. Ela some da lista.';
+
+  @override
+  String get stayResumedMsg => 'Hospedagem reativada.';
 }

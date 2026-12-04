@@ -1,0 +1,219 @@
+/// Hospedagem no território (FASE18) — modelos da jornada `stays`.
+library;
+
+/// Tipos de acomodação, como a API manda (`WholeHome`, `PrivateRoom`, `SharedRoom`, `Camping`).
+enum StayKind {
+  wholeHome('WholeHome'),
+  privateRoom('PrivateRoom'),
+  sharedRoom('SharedRoom'),
+  camping('Camping');
+
+  const StayKind(this.api);
+
+  final String api;
+
+  static StayKind parse(Object? value) =>
+      StayKind.values.firstWhere((k) => k.api.toLowerCase() == value?.toString().toLowerCase(), orElse: () => StayKind.wholeHome);
+}
+
+DateTime? _date(Object? value) => value is String ? DateTime.tryParse(value) : null;
+
+String _apiDate(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+/// Datas como a API recebe (AAAA-MM-DD), sem fuso.
+String stayApiDate(DateTime d) => _apiDate(d);
+
+int _int(Object? v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
+
+/// Noites ocupadas por uma estadia aceita: [checkIn, checkOut).
+class StayBookedRange {
+  const StayBookedRange({required this.checkIn, required this.checkOut});
+
+  final DateTime checkIn;
+  final DateTime checkOut;
+
+  /// A noite que começa em [day] está ocupada.
+  bool coversNight(DateTime day) {
+    final d = DateTime(day.year, day.month, day.day);
+    return !d.isBefore(checkIn) && d.isBefore(checkOut);
+  }
+
+  bool overlaps(DateTime from, DateTime to) => checkIn.isBefore(to) && from.isBefore(checkOut);
+
+  static StayBookedRange? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final checkIn = _date(json['checkIn']);
+    final checkOut = _date(json['checkOut']);
+    if (checkIn == null || checkOut == null) return null;
+    return StayBookedRange(checkIn: checkIn, checkOut: checkOut);
+  }
+}
+
+class StayListing {
+  const StayListing({
+    required this.id,
+    required this.territoryId,
+    required this.title,
+    this.description = '',
+    required this.kind,
+    required this.maxGuests,
+    required this.nightlyPriceCents,
+    this.minNights = 1,
+    this.houseRules = '',
+    this.status = 'Active',
+    required this.hostId,
+    required this.hostName,
+    this.isHost = false,
+    this.booked = const [],
+  });
+
+  final String id;
+  final String territoryId;
+  final String title;
+  final String description;
+  final StayKind kind;
+  final int maxGuests;
+  final int nightlyPriceCents;
+  final int minNights;
+  final String houseRules;
+  final String status;
+  final String hostId;
+  final String hostName;
+  final bool isHost;
+  final List<StayBookedRange> booked;
+
+  bool get isActive => status == 'Active';
+
+  /// As noites de [from] até [to] (saída) estão livres.
+  bool isFree(DateTime from, DateTime to) => !booked.any((b) => b.overlaps(from, to));
+
+  static StayListing? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final id = json['id']?.toString();
+    if (id == null || id.isEmpty) return null;
+    final host = json['host'] is Map ? json['host'] as Map : const {};
+    return StayListing(
+      id: id,
+      territoryId: json['territoryId']?.toString() ?? '',
+      title: json['title']?.toString() ?? '',
+      description: json['description']?.toString() ?? '',
+      kind: StayKind.parse(json['kind']),
+      maxGuests: _int(json['maxGuests']),
+      nightlyPriceCents: _int(json['nightlyPriceCents']),
+      minNights: _int(json['minNights']).clamp(1, 30),
+      houseRules: json['houseRules']?.toString() ?? '',
+      status: json['status']?.toString() ?? 'Active',
+      hostId: host['userId']?.toString() ?? '',
+      hostName: host['displayName']?.toString() ?? '',
+      isHost: json['isHost'] == true,
+      booked: [
+        for (final b in (json['booked'] is List ? json['booked'] as List : const []))
+          if (StayBookedRange.fromJson(b) case final range?) range,
+      ],
+    );
+  }
+}
+
+class StayRequest {
+  const StayRequest({
+    required this.id,
+    required this.listingId,
+    required this.territoryId,
+    required this.listingTitle,
+    required this.listingKind,
+    required this.hostId,
+    required this.hostName,
+    required this.guestId,
+    required this.guestName,
+    required this.isHost,
+    required this.checkIn,
+    required this.checkOut,
+    required this.nights,
+    required this.guests,
+    this.message = '',
+    required this.nightlyPriceCents,
+    required this.totalCents,
+    required this.status,
+  });
+
+  final String id;
+  final String listingId;
+  final String territoryId;
+  final String listingTitle;
+  final StayKind listingKind;
+  final String hostId;
+  final String hostName;
+  final String guestId;
+  final String guestName;
+  final bool isHost;
+  final DateTime checkIn;
+  final DateTime checkOut;
+  final int nights;
+  final int guests;
+  final String message;
+  final int nightlyPriceCents;
+  final int totalCents;
+  final String status;
+
+  bool get isPending => status == 'Pending';
+  bool get isAccepted => status == 'Accepted';
+
+  /// Dá para cancelar: esperando resposta, ou aceita e ainda não começou.
+  bool canCancel(DateTime today) =>
+      isPending || (isAccepted && checkIn.isAfter(DateTime(today.year, today.month, today.day)));
+
+  /// Nome da outra parte (quem hospeda, para quem pediu; quem pediu, para quem hospeda).
+  String get otherName => isHost ? guestName : hostName;
+  String get otherId => isHost ? guestId : hostId;
+
+  static StayRequest? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final id = json['id']?.toString();
+    final checkIn = _date(json['checkIn']);
+    final checkOut = _date(json['checkOut']);
+    if (id == null || id.isEmpty || checkIn == null || checkOut == null) return null;
+    final host = json['host'] is Map ? json['host'] as Map : const {};
+    final guest = json['guest'] is Map ? json['guest'] as Map : const {};
+    return StayRequest(
+      id: id,
+      listingId: json['listingId']?.toString() ?? '',
+      territoryId: json['territoryId']?.toString() ?? '',
+      listingTitle: json['listingTitle']?.toString() ?? '',
+      listingKind: StayKind.parse(json['listingKind']),
+      hostId: host['userId']?.toString() ?? '',
+      hostName: host['displayName']?.toString() ?? '',
+      guestId: guest['userId']?.toString() ?? '',
+      guestName: guest['displayName']?.toString() ?? '',
+      isHost: json['isHost'] == true,
+      checkIn: checkIn,
+      checkOut: checkOut,
+      nights: _int(json['nights']),
+      guests: _int(json['guests']),
+      message: json['message']?.toString() ?? '',
+      nightlyPriceCents: _int(json['nightlyPriceCents']),
+      totalCents: _int(json['totalCents']),
+      status: json['status']?.toString() ?? 'Pending',
+    );
+  }
+}
+
+/// Uma página de itens e se há mais.
+class StayPage<T> {
+  const StayPage({required this.items, this.hasMore = false});
+
+  final List<T> items;
+  final bool hasMore;
+
+  static StayPage<T> fromJson<T>(Object? json, T? Function(Object?) parse) {
+    if (json is! Map) return StayPage<T>(items: const []);
+    final raw = json['items'] is List ? json['items'] as List : const [];
+    return StayPage<T>(
+      items: [
+        for (final item in raw)
+          if (parse(item) case final T value) value,
+      ],
+      hasMore: json['hasMore'] == true,
+    );
+  }
+}

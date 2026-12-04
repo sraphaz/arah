@@ -1,0 +1,250 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import '../../../core/design_system.dart';
+import '../../../core/utils/money.dart';
+import '../../../l10n/app_localizations.dart';
+import '../data/stay.dart';
+
+/// Centavos em reais, sem centavos quando o valor é redondo (R\$ 180).
+String stayPrice(BuildContext context, int cents) {
+  if (cents % 100 != 0) return formatMoney(cents / 100, locale: moneyLocaleOf(context));
+  return NumberFormat.simpleCurrency(locale: moneyLocaleOf(context), name: 'BRL', decimalDigits: 0).format(cents ~/ 100);
+}
+
+/// Data curta com dia da semana (sex., 13/06).
+String stayDay(BuildContext context, DateTime date) {
+  final locale = Localizations.localeOf(context).toLanguageTag();
+  return '${DateFormat.E(locale).format(date)}, ${DateFormat.Md(locale).format(date)}';
+}
+
+String stayRange(BuildContext context, DateTime checkIn, DateTime checkOut) =>
+    '${stayDay(context, checkIn)} → ${stayDay(context, checkOut)}';
+
+String stayKindLabel(AppLocalizations l10n, StayKind kind) => switch (kind) {
+      StayKind.wholeHome => l10n.stayKindWholeHome,
+      StayKind.privateRoom => l10n.stayKindPrivateRoom,
+      StayKind.sharedRoom => l10n.stayKindSharedRoom,
+      StayKind.camping => l10n.stayKindCamping,
+    };
+
+String stayKindSymbol(StayKind kind) => switch (kind) {
+      StayKind.wholeHome => 'cottage',
+      StayKind.privateRoom => 'bedroom_parent',
+      StayKind.sharedRoom => 'group',
+      StayKind.camping => 'camping',
+    };
+
+ArahTone stayKindTone(StayKind kind) => switch (kind) {
+      StayKind.wholeHome => ArahTone.event,
+      StayKind.privateRoom => ArahTone.canopy,
+      StayKind.sharedRoom => ArahTone.alert,
+      StayKind.camping => ArahTone.water,
+    };
+
+/// Situação do pedido em texto e tom.
+(String, ArahTone) stayRequestStatus(AppLocalizations l10n, StayRequest r) => switch (r.status) {
+      'Accepted' => (l10n.stayStatusAccepted, ArahTone.canopy),
+      'Declined' => (l10n.stayStatusDeclined, ArahTone.neutral),
+      'Cancelled' => (l10n.stayStatusCancelled, ArahTone.neutral),
+      _ => (l10n.stayStatusPending, ArahTone.alert),
+    };
+
+/// Faixa colorida com o ícone do tipo de acomodação (o "banner" dos cards do `HostingScreen`).
+class StayBanner extends StatelessWidget {
+  const StayBanner({super.key, required this.kind, required this.label, this.height = 128, this.trailing});
+
+  final StayKind kind;
+  final String label;
+  final double height;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final tone = stayKindTone(kind);
+    final colors = context.appColors;
+    return Container(
+      height: height,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [tone.color.withValues(alpha: 0.28), tone.color.withValues(alpha: 0.07)],
+        ),
+      ),
+      child: Stack(
+        children: [
+          Center(child: ArahMaterialSymbol(stayKindSymbol(kind), size: 48, color: colors.onSurface)),
+          Positioned(
+            top: ArahSpace.sm,
+            left: ArahSpace.sm,
+            child: _Pill(child: Text(label, style: context.type.caption.copyWith(color: colors.onSurface))),
+          ),
+          if (trailing != null) Positioned(top: ArahSpace.sm, right: ArahSpace.sm, child: _Pill(child: trailing!)),
+        ],
+      ),
+    );
+  }
+}
+
+class _Pill extends StatelessWidget {
+  const _Pill({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: context.appColors.surface.withValues(alpha: 0.62),
+        borderRadius: BorderRadius.circular(ArahRadius.pill),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: ArahSpace.sm, vertical: ArahSpace.xxs),
+        child: child,
+      ),
+    );
+  }
+}
+
+/// Uma hospedagem na lista, como no `HostingScreen` do handoff: faixa com o tipo, título,
+/// quem hospeda, capacidade e preço por noite.
+class StayCard extends StatelessWidget {
+  const StayCard({super.key, required this.listing, this.onTap, this.onBook});
+
+  final StayListing listing;
+  final VoidCallback? onTap;
+  final VoidCallback? onBook;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return ArahCard(
+      onTap: onTap,
+      glow: listing.isActive,
+      padding: EdgeInsets.zero,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(ArahRadius.card),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            StayBanner(
+              kind: listing.kind,
+              label: stayKindLabel(l10n, listing.kind),
+              trailing: listing.isActive ? null : Text(l10n.stayPaused, style: context.type.caption),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(ArahSpace.lg),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(listing.title, style: context.type.cardTitle),
+                  const SizedBox(height: ArahSpace.xs),
+                  Row(
+                    children: [
+                      ArahAvatar(name: listing.hostName.isEmpty ? '?' : listing.hostName, size: 22),
+                      const SizedBox(width: ArahSpace.xs),
+                      Expanded(
+                        child: Text(
+                          '${listing.hostName} · ${l10n.stayGuestsUpTo('${listing.maxGuests}')}',
+                          style: context.type.caption,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: ArahSpace.md),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text.rich(
+                          TextSpan(children: [
+                            TextSpan(text: stayPrice(context, listing.nightlyPriceCents), style: context.type.title),
+                            TextSpan(text: ' / ${l10n.stayNight}', style: context.type.caption),
+                          ]),
+                        ),
+                      ),
+                      if (onBook != null)
+                        ArahButton(label: l10n.stayBook, symbol: 'calendar_month', size: ArahButtonSize.sm, onPressed: onBook),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Contador com − e + (noites, hóspedes), com nomes acessíveis.
+class StayCounter extends StatelessWidget {
+  const StayCounter({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.min,
+    required this.max,
+    required this.onChanged,
+    required this.decreaseLabel,
+    required this.increaseLabel,
+  });
+
+  final String label;
+  final int value;
+  final int min;
+  final int max;
+  final ValueChanged<int> onChanged;
+  final String decreaseLabel;
+  final String increaseLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final onSurface = Theme.of(context).colorScheme.onSurface;
+    return ArahCard(
+      padding: const EdgeInsets.symmetric(horizontal: ArahSpace.lg, vertical: ArahSpace.sm),
+      child: Row(
+        children: [
+          Expanded(child: Text(label, style: context.type.body)),
+          IconButton(
+            tooltip: decreaseLabel,
+            onPressed: value > min ? () => onChanged(value - 1) : null,
+            icon: ArahMaterialSymbol('remove', size: 20, color: onSurface),
+          ),
+          Semantics(liveRegion: true, child: Text('$value', style: context.type.cardTitle)),
+          IconButton(
+            tooltip: increaseLabel,
+            onPressed: value < max ? () => onChanged(value + 1) : null,
+            icon: ArahMaterialSymbol('add', size: 20, color: onSurface),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Linha de revisão: ícone, rótulo e valor.
+class StayReviewRow extends StatelessWidget {
+  const StayReviewRow({super.key, required this.symbol, required this.label, required this.value});
+
+  final String symbol;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: ArahSpace.sm),
+      child: Row(
+        children: [
+          ArahMaterialSymbol(symbol, size: 20, color: context.appColors.onSurfaceVariant),
+          const SizedBox(width: ArahSpace.md),
+          Expanded(child: Text(label, style: context.type.body)),
+          const SizedBox(width: ArahSpace.sm),
+          Text(value, style: context.type.bodySm),
+        ],
+      ),
+    );
+  }
+}

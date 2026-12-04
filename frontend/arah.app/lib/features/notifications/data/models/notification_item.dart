@@ -114,6 +114,13 @@ class NotificationItem {
         return groupBuyId == null || groupBuyId.isEmpty
             ? '/group-buys'
             : '/group-buys/${Uri.encodeComponent(groupBuyId)}';
+      case 'stay':
+        // Pedido novo vai para quem hospeda; aceite e recusa, para quem pediu.
+        return switch (kind) {
+          'stay.requested' => '/stays?tab=hosting',
+          'stay.accepted' || 'stay.declined' => '/stays?tab=trips',
+          _ => d['listingId']?.trim().isNotEmpty == true ? '/stays/${Uri.encodeComponent(d['listingId']!.trim())}' : '/stays',
+        };
       case 'demand':
         final demandId = d['demandId']?.trim();
         return demandId == null || demandId.isEmpty

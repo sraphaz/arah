@@ -47,6 +47,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IStayRepository, PostgresStayRepository>();
         services.AddScoped<IReceivingAccountRepository, PostgresReceivingAccountRepository>();
         services.AddScoped<IDeliveryRepository, PostgresDeliveryRepository>();
+        services.AddScoped<PostgresCommunityWalletRepository>();
+        services.AddScoped<ICommunityWalletRepository>(sp => sp.GetRequiredService<PostgresCommunityWalletRepository>());
+        services.AddScoped<ICommunityWalletSettingsRepository>(sp => sp.GetRequiredService<PostgresCommunityWalletRepository>());
         services.AddScoped<PostgresTerritoryFoundingRepository>();
         services.AddScoped<ITerritoryFoundingRepository>(sp => sp.GetRequiredService<PostgresTerritoryFoundingRepository>());
         services.AddScoped<IMunicipalityTerritoryRepository>(sp => sp.GetRequiredService<PostgresTerritoryFoundingRepository>());
@@ -85,6 +88,9 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IStayRepository, InMemoryStayRepository>();
         services.AddSingleton<IReceivingAccountRepository, InMemoryReceivingAccountRepository>();
         services.AddSingleton<IDeliveryRepository, InMemoryDeliveryRepository>();
+        services.AddSingleton<InMemoryCommunityWalletRepository>();
+        services.AddSingleton<ICommunityWalletRepository>(sp => sp.GetRequiredService<InMemoryCommunityWalletRepository>());
+        services.AddSingleton<ICommunityWalletSettingsRepository>(sp => sp.GetRequiredService<InMemoryCommunityWalletRepository>());
         services.AddSingleton<InMemoryTerritoryFoundingRepository>();
         services.AddSingleton<ITerritoryFoundingRepository>(sp => sp.GetRequiredService<InMemoryTerritoryFoundingRepository>());
         services.AddSingleton<IMunicipalityTerritoryRepository>(sp => sp.GetRequiredService<InMemoryTerritoryFoundingRepository>());

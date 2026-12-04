@@ -140,6 +140,7 @@ class ServicesHubScreen extends ConsumerWidget {
             title: l10n.serviceWallet,
             symbol: 'account_balance_wallet',
             phase: 'F22',
+            route: '/wallet',
           ),
         ],
       ),

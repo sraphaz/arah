@@ -1,0 +1,56 @@
+id: F22-carteira-territorial
+version: "1.0.0"
+title: "FASE22 — Carteira territorial (1ª entrega)"
+owner: backend
+status: active
+phase: FASE22
+
+intent: |
+  Cada membro tem uma carteira na moeda do território. A moeda nasce pelos créditos comunitários
+  que a curadoria dá por contribuições (com motivo, dentro de um teto mensal, numa lista pública
+  para os membros) e circula entre vizinhos por envios. O livro de lançamentos só acrescenta:
+  nada muda saldo por fora, envios repetidos com a mesma chave não lançam de novo e envios e
+  créditos rodam com trava no banco. Nome, símbolo, teto mensal, máximos por envio e por crédito
+  e atalhos de valor são do território: a curadoria ajusta, e sem ajuste valem os padrões do
+  deploy (seção CommunityWallet). Comprar a moeda com reais, estornos pela curadoria, fundos
+  territoriais e mint automático por atividade ficam para depois.
+
+acceptance:
+  - id: AC-F22-1
+    then: "só a curadoria dá crédito, com motivo, dentro do máximo por crédito e do teto do mês; não dá crédito a si mesma; o crédito entra na lista pública e quem recebe é avisado"
+    status: covered
+    covered_by: "FullyQualifiedName~CommunityWalletServiceTests.OnlyCuratorsCredit_WithAReason_WithinTheMonthlyCap_AndCreditsArePublic"
+  - id: AC-F22-2
+    then: "envios entre membros respeitam o saldo; repetir a mesma chave não envia de novo; bloqueios e quem não é membro ficam de fora; quem recebe é avisado"
+    status: covered
+    covered_by: "FullyQualifiedName~CommunityWalletServiceTests"
+  - id: AC-F22-3
+    then: "sem ajuste valem os padrões do deploy; só a curadoria ajusta nome, símbolo, teto, máximos e atalhos (validados e com teto absoluto do deploy); os novos limites valem nos envios, créditos e avisos"
+    status: covered
+    covered_by: "FullyQualifiedName~CommunityWalletServiceTests.Settings_DefaultToTheDeploy_AndOnlyCuratorsAdjustThem_WhichChangesTheRules"
+  - id: AC-F22-4
+    when: "Pela API (api/v1/community-wallet)"
+    then: "sem token 401; sem territoryId 400; não membro 403; sem saldo 409; quem não é curador não dá crédito nem ajusta (403); o resumo traz moeda, limites e atalhos; fora do cache do BFF"
+    status: covered
+    covered_by: "FullyQualifiedName~CommunityWalletApiTests"
+  - id: AC-F22-5
+    when: "No app"
+    then: "a carteira mostra o saldo com o nome e o símbolo do território; o envio usa os atalhos e o máximo do território; a lista pública mostra os créditos; a curadoria dá crédito e ajusta a moeda; avisos abrem a carteira ou a lista"
+    status: covered
+    # Roda no job Flutter do CI (o harness da spec só tem .NET).
+    covered_by: "frontend/arah.app/test/features/wallet/wallet_test.dart"
+
+harness:
+  commands:
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~CommunityWalletServiceTests|FullyQualifiedName~CommunityWalletApiTests\""
+  agents:
+    - backend
+    - flutter
+
+links:
+  docs:
+    - docs/backlog-api/FASE22.md
+  tests:
+    - "FullyQualifiedName~CommunityWalletServiceTests"
+    - "FullyQualifiedName~CommunityWalletApiTests"
+    - "frontend/arah.app/test/features/wallet/wallet_test.dart"

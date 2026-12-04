@@ -28,6 +28,8 @@ public sealed class SharedDbContext : DbContext
     public DbSet<ReceivingAccountRecord> ReceivingAccounts => Set<ReceivingAccountRecord>();
     public DbSet<CourierProfileRecord> CourierProfiles => Set<CourierProfileRecord>();
     public DbSet<DeliveryRequestRecord> DeliveryRequests => Set<DeliveryRequestRecord>();
+    public DbSet<CommunityLedgerEntryRecord> CommunityLedgerEntries => Set<CommunityLedgerEntryRecord>();
+    public DbSet<CommunityWalletSettingsRecord> CommunityWalletSettings => Set<CommunityWalletSettingsRecord>();
     public DbSet<TerritoryFoundingRecord> TerritoryFoundings => Set<TerritoryFoundingRecord>();
     public DbSet<MunicipalityTerritoryRecord> MunicipalityTerritories => Set<MunicipalityTerritoryRecord>();
     public DbSet<StayRequestRecord> StayRequests => Set<StayRequestRecord>();
@@ -123,6 +125,7 @@ public sealed class SharedDbContext : DbContext
         ConfigureStays(modelBuilder);
         ConfigureReceivingAccounts(modelBuilder);
         ConfigureDeliveries(modelBuilder);
+        ConfigureCommunityWallets(modelBuilder);
         ConfigureTerritoryFounding(modelBuilder);
         ConfigureVoting(modelBuilder);
         ConfigureTerritoryModerationRule(modelBuilder);
@@ -215,6 +218,30 @@ public sealed class SharedDbContext : DbContext
     }
 
     /// <summary>Hospedagem (FASE18).</summary>
+    /// <summary>Carteira territorial (FASE22): livro de lançamentos, só acrescenta.</summary>
+    private static void ConfigureCommunityWallets(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<CommunityLedgerEntryRecord>(entity =>
+        {
+            entity.ToTable("community_ledger_entries");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Kind).HasConversion<int>();
+            entity.Property(e => e.Note).HasMaxLength(140);
+            entity.Property(e => e.IdempotencyKey).HasMaxLength(120);
+            entity.Property(e => e.CreatedAtUtc).HasColumnType("timestamp with time zone");
+        });
+        modelBuilder.Entity<CommunityWalletSettingsRecord>(entity =>
+        {
+            entity.ToTable("community_wallet_settings");
+            entity.HasKey(e => e.TerritoryId);
+            entity.Property(e => e.CurrencyName).HasMaxLength(40);
+            entity.Property(e => e.CurrencySymbol).HasMaxLength(6);
+            entity.Property(e => e.TransferPresets).HasMaxLength(200);
+            entity.Property(e => e.CreditPresets).HasMaxLength(200);
+            entity.Property(e => e.UpdatedAtUtc).HasColumnType("timestamp with time zone");
+        });
+    }
+
     /// <summary>Fundação de territórios novos e município do IBGE ↔ território.</summary>
     private static void ConfigureTerritoryFounding(ModelBuilder modelBuilder)
     {

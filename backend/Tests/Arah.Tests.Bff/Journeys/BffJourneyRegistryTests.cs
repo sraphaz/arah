@@ -80,6 +80,7 @@ public sealed class BffJourneyRegistryTests
     [InlineData("group-buys", "api/v1/group-buys")]
     [InlineData("stays", "api/v1/stays")]
     [InlineData("deliveries", "api/v1/deliveries")]
+    [InlineData("community-wallet", "api/v1/community-wallet")]
     [InlineData("unknown", "api/v2/journeys/unknown")]
     public void GetApiPathBase_ReturnsExpectedApiPath(string journeyName, string expectedBase)
     {
@@ -281,5 +282,14 @@ public sealed class BffJourneyRegistryTests
         Assert.Contains("{territoryId}/votings", paths);
         Assert.Contains("{territoryId}/votings/{votingId}/results", paths);
         Assert.All(list, e => Assert.Equal("GET", e.Method));
+    }
+
+    [Fact]
+    public void AllEndpoints_CommunityWallet_DocumentsTheTerritorySettings()
+    {
+        var list = BffJourneyRegistry.AllEndpoints[BffJourneyRegistry.CommunityWallet];
+        Assert.Contains(list, e => e.Path == "settings" && e.Method == "GET");
+        Assert.Contains(list, e => e.Path == "settings" && e.Method == "PUT");
+        Assert.Contains(BffJourneyRegistry.CommunityWallet, BffJourneyRegistry.NonCacheableJourneys);
     }
 }

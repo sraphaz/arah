@@ -1,0 +1,61 @@
+using Arah.Domain.Wallets;
+
+namespace Arah.Application.Interfaces;
+
+public enum WalletWriteOutcome
+{
+    Done,
+
+    /// <summary>Saldo insuficiente para o envio.</summary>
+    InsufficientBalance,
+
+    /// <summary>Teto mensal de créditos do território atingido.</summary>
+    CapReached,
+
+    /// <summary>A mesma chave já foi usada: devolve o lançamento que já existe.</summary>
+    Duplicate
+}
+
+/// <summary>Resultado de uma escrita na carteira. <see cref="Entry"/> é a perna de quem pediu.</summary>
+public sealed record WalletWrite(WalletWriteOutcome Outcome, CommunityLedgerEntry? Entry);
+
+/// <summary>Quanto existe no território e quanto de crédito já foi dado no mês.</summary>
+public sealed record CurrencySupply(long InCirculation, long CreditedThisMonth);
+
+/// <summary>
+/// Livro de lançamentos da carteira territorial. Só acrescenta; saldos são somas. Envios e créditos
+/// conferem o saldo (ou o teto) e gravam sob trava, então dois pedidos ao mesmo tempo não passam juntos.
+/// </summary>
+public interface ICommunityWalletRepository
+{
+    Task<long> GetBalanceAsync(Guid territoryId, Guid userId, CancellationToken cancellationToken);
+
+    /// <summary>Lançamentos da pessoa no território, mais recentes primeiro.</summary>
+    Task<IReadOnlyList<CommunityLedgerEntry>> ListEntriesAsync(Guid territoryId, Guid userId, int skip, int take, CancellationToken cancellationToken);
+
+    /// <summary>Todos os lançamentos da pessoa, em qualquer território (exportação de dados).</summary>
+    Task<IReadOnlyList<CommunityLedgerEntry>> ListEntriesByUserAsync(Guid userId, int skip, int take, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Grava as duas pernas do envio se quem envia tiver saldo. Com a mesma chave de quem envia,
+    /// não grava de novo e devolve <see cref="WalletWriteOutcome.Duplicate"/>.
+    /// </summary>
+    Task<WalletWrite> TryTransferAsync(CommunityLedgerEntry debit, CommunityLedgerEntry credit, CancellationToken cancellationToken);
+
+    /// <summary>Grava o crédito comunitário se o território não passar do teto no mês.</summary>
+    Task<WalletWrite> TryCreditAsync(CommunityLedgerEntry credit, long monthlyCap, DateTime monthStartUtc, CancellationToken cancellationToken);
+
+    /// <summary>Créditos comunitários do território (lista pública), mais recentes primeiro.</summary>
+    Task<IReadOnlyList<CommunityLedgerEntry>> ListCreditsAsync(Guid territoryId, int skip, int take, CancellationToken cancellationToken);
+
+    Task<CurrencySupply> GetSupplyAsync(Guid territoryId, DateTime monthStartUtc, CancellationToken cancellationToken);
+}
+
+/// <summary>Ajustes da moeda por território (sem registro: valem os padrões do deploy).</summary>
+public interface ICommunityWalletSettingsRepository
+{
+    Task<CommunityWalletSettings?> GetAsync(Guid territoryId, CancellationToken cancellationToken);
+
+    /// <summary>Grava os ajustes do território (cria ou substitui). Grava na hora.</summary>
+    Task SaveAsync(CommunityWalletSettings settings, CancellationToken cancellationToken);
+}

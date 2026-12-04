@@ -52,6 +52,13 @@ import 'features/legal/data/models/policy_document.dart';
 import 'features/legal/presentation/screens/policy_screen.dart';
 import 'features/legal/presentation/widgets/policy_gate.dart';
 import 'features/safety/presentation/screens/blocked_users_screen.dart';
+import 'features/wallet/data/wallet.dart';
+import 'features/wallet/presentation/wallet_credits_screen.dart';
+import 'features/wallet/presentation/wallet_give_credit_journey.dart';
+import 'features/wallet/presentation/wallet_receive_screen.dart';
+import 'features/wallet/presentation/wallet_screen.dart';
+import 'features/wallet/presentation/wallet_send_journey.dart';
+import 'features/wallet/presentation/wallet_settings_screen.dart';
 
 GoRoute _fadeRoute({
   required String path,
@@ -268,6 +275,38 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       _fadeRoute(
         path: '/deliveries/:deliveryId',
         builder: (_, state) => DeliveryDetailScreen(deliveryId: state.pathParameters['deliveryId'] ?? ''),
+      ),
+      _fadeRoute(
+        path: '/wallet',
+        builder: (_, __) => const WalletScreen(),
+      ),
+      _fadeRoute(
+        path: '/wallet/send',
+        builder: (_, state) {
+          final to = state.uri.queryParameters['to']?.trim() ?? '';
+          return WalletSendJourney(
+            territoryId: state.uri.queryParameters['territory'],
+            initialRecipient: to.isEmpty
+                ? null
+                : WalletRecipient(userId: to, displayName: state.uri.queryParameters['name']?.trim() ?? ''),
+          );
+        },
+      ),
+      _fadeRoute(
+        path: '/wallet/receive',
+        builder: (_, __) => const WalletReceiveScreen(),
+      ),
+      _fadeRoute(
+        path: '/wallet/credits',
+        builder: (_, __) => const WalletCreditsScreen(),
+      ),
+      _fadeRoute(
+        path: '/wallet/credits/give',
+        builder: (_, __) => const WalletGiveCreditJourney(),
+      ),
+      _fadeRoute(
+        path: '/wallet/settings',
+        builder: (_, __) => const WalletSettingsScreen(),
       ),
       _fadeRoute(
         path: '/trades',

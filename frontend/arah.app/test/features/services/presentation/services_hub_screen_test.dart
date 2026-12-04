@@ -27,12 +27,13 @@ void main() {
     expect(find.text('Mercado'), findsOneWidget);
 
     // Itens "Em breve" ficam abaixo do fold no ListView lazy — rola até achar.
+    // A Carteira (F22) saiu do "Em breve"; Saúde do território (F24) ainda não.
     await tester.scrollUntilVisible(
-      find.text('F22'),
+      find.text('F24'),
       200,
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('Em breve'), findsWidgets);
-    expect(find.text('F22'), findsOneWidget);
+    expect(find.text('F24'), findsOneWidget);
   });
 }

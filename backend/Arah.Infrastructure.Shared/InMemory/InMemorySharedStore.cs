@@ -221,6 +221,8 @@ public sealed class InMemorySharedStore
         ReceivingAccounts = new List<Arah.Domain.Financial.ReceivingAccount>();
         CourierProfiles = new List<Arah.Domain.Deliveries.CourierProfile>();
         DeliveryRequests = new List<Arah.Domain.Deliveries.DeliveryRequest>();
+        CommunityLedger = new List<Arah.Domain.Wallets.CommunityLedgerEntry>();
+        CommunityWalletSettings = new Dictionary<Guid, Arah.Domain.Wallets.CommunityWalletSettings>();
         TerritoryFoundings = new Dictionary<Guid, Arah.Domain.Territories.TerritoryFounding>();
         MunicipalityTerritories = new Dictionary<int, Guid>();
         Votings = new List<Voting>();
@@ -254,6 +256,8 @@ public sealed class InMemorySharedStore
     public List<Arah.Domain.Financial.ReceivingAccount> ReceivingAccounts { get; }
     public List<Arah.Domain.Deliveries.CourierProfile> CourierProfiles { get; }
     public List<Arah.Domain.Deliveries.DeliveryRequest> DeliveryRequests { get; }
+    public List<Arah.Domain.Wallets.CommunityLedgerEntry> CommunityLedger { get; }
+    public Dictionary<Guid, Arah.Domain.Wallets.CommunityWalletSettings> CommunityWalletSettings { get; }
     public Dictionary<Guid, Arah.Domain.Territories.TerritoryFounding> TerritoryFoundings { get; }
     public Dictionary<int, Guid> MunicipalityTerritories { get; }
     public List<Voting> Votings { get; }

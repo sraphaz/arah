@@ -229,7 +229,7 @@ class ModerationScreen extends ConsumerWidget {
   }
 
   bool _canDecide(WorkItem item) =>
-      item.isModerationCase || item.isResidencyVerification;
+      item.isModerationCase || item.isResidencyVerification || item.isTerritoryProposal;
 
   Future<void> _decide(
     BuildContext context,
@@ -291,20 +291,27 @@ class _WorkItemCard extends StatelessWidget {
         ? ArahTone.alert
         : item.isResidencyVerification
             ? ArahTone.event
-            : ArahTone.canopy;
+            : item.isTerritoryProposal
+                ? ArahTone.water
+                : ArahTone.canopy;
     final symbol = item.isModerationCase
         ? 'flag'
         : item.isResidencyVerification
             ? 'how_to_reg'
-            : 'rule';
+            : item.isTerritoryProposal
+                ? 'map'
+                : 'rule';
     final kind = _typeLabel(l10n, item);
     final target = _reportTargetLabel(l10n, item.reportTargetType);
     final label = item.reportTargetLabel;
-    final title = target != null && label != null
-        ? l10n.moderationReportTitle(target, label)
-        : target ?? (item.subjectType.isNotEmpty ? item.subjectType : kind);
+    final title = item.isTerritoryProposal
+        ? l10n.territoryProposalTitle(label ?? '')
+        : target != null && label != null
+            ? l10n.moderationReportTitle(target, label)
+            : target ?? (item.subjectType.isNotEmpty ? item.subjectType : kind);
     final reason = item.reportReason;
     final sub = [
+      if (item.isTerritoryProposal && item.proposalPlace != null) l10n.territoryProposalPlace(item.proposalPlace!),
       if (reason != null) l10n.moderationReportReason(_reasonLabel(l10n, reason)),
       if (item.evidenceId != null) l10n.moderationEvidenceSuffix,
       dateLabel,
@@ -414,6 +421,7 @@ class _WorkItemCard extends StatelessWidget {
   static String _typeLabel(AppLocalizations l10n, WorkItem item) {
     if (item.isModerationCase) return l10n.moderationCaseTypeLabel;
     if (item.isResidencyVerification) return l10n.residencyVerificationTypeLabel;
+    if (item.isTerritoryProposal) return l10n.territoryProposalTypeLabel;
     return item.type;
   }
 

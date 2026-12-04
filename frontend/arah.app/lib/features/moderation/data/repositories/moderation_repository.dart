@@ -57,6 +57,21 @@ class ModerationRepository {
     );
   }
 
+  /// A curadoria aprova ou recusa uma proposta de território desenhada no mapa.
+  Future<void> decideTerritoryProposal({
+    required String territoryId,
+    required String workItemId,
+    required String outcome,
+    String? notes,
+  }) async {
+    await _decide(
+      territoryId: territoryId,
+      path: '$territoryId/territory-proposals/$workItemId/decide',
+      outcome: outcome,
+      notes: notes,
+    );
+  }
+
   Future<List<int>> downloadEvidence({
     required String territoryId,
     required String evidenceId,

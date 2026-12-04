@@ -9,5 +9,8 @@ public enum WorkItemType
     ResidencyVerification = 2,
     AssetCuration = 3,
     ModerationCase = 4,
+
+    /// <summary>Proposta de território desenhada no mapa, conferida pela curadoria do território-mãe.</summary>
+    TerritoryProposal = 5,
     Other = 99
 }

@@ -9,6 +9,13 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Proposta de território conferida pela curadoria local (2026-12-04)
+
+- **Quem conhece o lugar decide**: uma proposta de território desenhada no mapa dentro de um município que já é território ativo entra na fila de Gestão da curadoria desse município, com nome e lugar.
+- **Decisão**: aprovar deixa o território ativo, e a primeira pessoa pode fundá-lo. Recusar deixa a proposta inativa, com o motivo. Quem propôs recebe o aviso nos dois casos.
+- **Sem território-mãe ativo**: a administração da plataforma continua decidindo. Se ela decidir antes, a proposta sai da fila da curadoria e quem propôs também é avisado.
+- **API**: `POST api/v1/territories/{id}/territory-proposals/{workItemId}/decide` (curadoria do território-mãe).
+
 ### Adicionado — KYC comercial: cadastro fiscal da loja (2026-12-04)
 
 - **Cadastro fiscal em Minha loja**: CPF (pessoa física) ou CNPJ (MEI ou empresa) com os dígitos conferidos, nome ou razão social, município do ISS (código IBGE, já preenchido com o do território), regime e CNAE opcional. Só a dona da loja vê esses dados; eles não aparecem na loja.

@@ -8510,6 +8510,24 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Não deu para carregar. Toque para tentar de novo.'**
   String get fiscalLoadError;
+
+  /// No description provided for @territoryProposalTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Proposta de território: {name}'**
+  String territoryProposalTitle(String name);
+
+  /// No description provided for @territoryProposalPlace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desenhado no mapa em {place}'**
+  String territoryProposalPlace(String place);
+
+  /// No description provided for @territoryProposalTypeLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Proposta de território'**
+  String get territoryProposalTypeLabel;
 }
 
 class _AppLocalizationsDelegate

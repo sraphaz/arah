@@ -42,6 +42,17 @@ class WorkItem {
   bool get isModerationCase => type.toUpperCase() == 'MODERATIONCASE';
   bool get isResidencyVerification => type.toUpperCase() == 'RESIDENCYVERIFICATION';
 
+  /// Proposta de território desenhada no mapa dentro deste território (a curadoria aprova ou recusa).
+  bool get isTerritoryProposal => type.toUpperCase() == 'TERRITORYPROPOSAL';
+
+  /// Cidade e UF da proposta de território.
+  String? get proposalPlace {
+    final city = _payloadText('city');
+    final state = _payloadText('state');
+    if (city == null) return null;
+    return state == null ? city : '$city/$state';
+  }
+
   Map<String, dynamic>? get _payload {
     final raw = payloadJson;
     if (raw == null || raw.isEmpty) return null;

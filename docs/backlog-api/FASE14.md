@@ -623,3 +623,12 @@ Implementar sistema de **governança comunitária** que permite:
 **Depende de**: Nenhuma  
 **Crítico para**: Soberania Territorial e Governança Comunitária  
 **Itens faltantes**: Ver [Fase 14.5](FASE14_5.md)
+
+---
+
+## Proposta de território pela curadoria local (2026-12-04) — spec `F14-proposta-territorio-curadoria`
+
+- Proposta desenhada no mapa com território-mãe ativo → item de trabalho `TerritoryProposal` na fila da curadoria do território-mãe (Gestão), com nome, cidade/UF e quem propôs.
+- A curadoria aprova (ativa) ou recusa com motivo (inativa) em `POST api/v1/territories/{id}/territory-proposals/{workItemId}/decide`; quem propôs é avisado (`territory.proposal.approved|rejected`).
+- Sem território-mãe ativo, segue a revisão da administração (`api/v1/admin/territories/{id}/review`), que também fecha o item da curadoria quando existe e avisa quem propôs.
+

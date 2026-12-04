@@ -1608,5 +1608,10 @@
   "fiscalInvalidName": "Informe o nome ou a razão social.",
   "fiscalInvalidIbge": "O código do município tem 7 dígitos.",
   "fiscalInvalidCnae": "O CNAE tem 7 dígitos.",
-  "fiscalLoadError": "Não deu para carregar. Toque para tentar de novo."
+  "fiscalLoadError": "Não deu para carregar. Toque para tentar de novo.",
+  "territoryProposalTitle": "Proposta de território: {name}",
+  "@territoryProposalTitle": {"placeholders": {"name": {"type": "String"}}},
+  "territoryProposalPlace": "Desenhado no mapa em {place}",
+  "@territoryProposalPlace": {"placeholders": {"place": {"type": "String"}}},
+  "territoryProposalTypeLabel": "Proposta de território"
 }

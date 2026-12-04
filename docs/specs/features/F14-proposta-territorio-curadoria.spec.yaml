@@ -1,0 +1,48 @@
+id: F14-proposta-territorio-curadoria
+version: "1.0.0"
+title: "FASE14 — Proposta de território desenhada no mapa conferida pela curadoria do território-mãe"
+owner: backend
+status: active
+phase: FASE14
+
+intent: |
+  Quem desenha um território no mapa (bairro, praia, célula) dentro de um território-mãe ativo (o
+  município) cria uma proposta que entra na fila da curadoria do território-mãe, que conhece o lugar.
+  A curadoria aprova (o território fica ativo e a primeira pessoa pode fundá-lo) ou recusa com motivo
+  (fica inativo). Quem propôs é avisado nos dois casos. Sem território-mãe ativo, a administração da
+  plataforma decide, como antes; se a administração decidir primeiro, a proposta sai da fila da
+  curadoria e quem propôs também é avisado.
+
+acceptance:
+  - id: AC-F14P-1
+    then: "com território-mãe ativo, a proposta vai para a fila da curadoria dele; só quem é da curadoria daquele território decide; aprovar ativa o território, fecha o item e avisa quem propôs; decidir de novo é recusado"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryProposalCurationTests.AProposalInsideAnActiveParent_GoesToItsCuration_WhichApprovesIt_AndThePersonIsTold"
+  - id: AC-F14P-2
+    then: "recusar desativa a proposta e o motivo vai no aviso para quem propôs"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryProposalCurationTests.ARejection_DeactivatesTheProposal_WithTheReasonForThePerson"
+  - id: AC-F14P-3
+    then: "sem território-mãe ativo só a administração decide; a decisão da administração fecha o item da curadoria e avisa quem propôs"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryProposalCurationTests.WithoutAnActiveParent_OnlyAdminsDecide_AndTheirDecisionClosesTheCurationItem"
+  - id: AC-F14P-4
+    when: "No app (Gestão)"
+    then: "a proposta aparece na fila da curadoria com nome, lugar, aprovar e recusar"
+    status: covered
+    # Roda no job Flutter do CI (o harness da spec só tem .NET).
+    covered_by: "frontend/arah.app/test/features/moderation/presentation/moderation_screen_test.dart"
+
+harness:
+  commands:
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~TerritoryProposalCurationTests\""
+  agents:
+    - backend
+    - flutter
+
+links:
+  docs:
+    - docs/backlog-api/FASE14.md
+  tests:
+    - "FullyQualifiedName~TerritoryProposalCurationTests"
+    - "frontend/arah.app/test/features/moderation/presentation/moderation_screen_test.dart"

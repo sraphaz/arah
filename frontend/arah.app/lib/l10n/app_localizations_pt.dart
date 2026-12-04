@@ -4540,4 +4540,17 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get fiscalLoadError => 'Não deu para carregar. Toque para tentar de novo.';
+
+  @override
+  String territoryProposalTitle(String name) {
+    return 'Proposta de território: ${name}';
+  }
+
+  @override
+  String territoryProposalPlace(String place) {
+    return 'Desenhado no mapa em ${place}';
+  }
+
+  @override
+  String get territoryProposalTypeLabel => 'Proposta de território';
 }

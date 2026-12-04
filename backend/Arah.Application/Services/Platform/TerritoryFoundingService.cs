@@ -34,6 +34,8 @@ public sealed class TerritoryFoundingService
 {
     public const string FounderCapabilityReason = "Fundação do território (curadoria provisória)";
 
+    private static readonly TimeSpan StaleClaimAfter = TimeSpan.FromMinutes(5);
+
     private readonly ITerritoryFoundingRepository _foundings;
     private readonly ITerritoryRepository _territories;
     private readonly ITerritoryMembershipRepository _memberships;
@@ -155,7 +157,8 @@ public sealed class TerritoryFoundingService
         }
         catch
         {
-            await _foundings.RemoveAsync(territoryId, ct);
+            // Sem o token do pedido: se ele foi cancelado, a limpeza ainda precisa rodar.
+            await _foundings.RemoveAsync(territoryId, CancellationToken.None);
             throw;
         }
 
@@ -168,6 +171,17 @@ public sealed class TerritoryFoundingService
         var now = DateTime.UtcNow;
         var residents = await _memberships.ListResidentUserIdsAsync(territory.Id, ct);
         var founding = await _foundings.GetAsync(territory.Id, ct);
+        // Fundação gravada sem a curadoria há mais que alguns minutos: o passo caiu no meio (ex.:
+        // processo reiniciado) e não vale; o território volta a ficar aberto. A folga evita apagar
+        // uma fundação que está sendo gravada agora.
+        if (founding is not null &&
+            founding.StartedAtUtc < now - StaleClaimAfter &&
+            await _capabilities.GetByIdAsync(founding.FounderCapabilityId, ct) is null)
+        {
+            await _foundings.RemoveAsync(territory.Id, CancellationToken.None);
+            founding = null;
+        }
+
         if (founding is not null)
         {
             var founder = await _users.GetByIdAsync(founding.FounderUserId, ct);

@@ -77,6 +77,14 @@ public sealed class MunicipalityTerritoryProvisioningService : IMunicipalityTerr
             await _municipalities.GetTerritoryIdAsync(boundary.IbgeCode, cancellationToken) is { } knownId &&
             await _territoryService.GetByIdAsync(knownId, cancellationToken) is { } known)
         {
+            // Desativado pela administração: não sugere um território indisponível nem cria outro
+            // para o mesmo município (a decisão de reativar é da administração).
+            if (known.Status != TerritoryStatus.Active)
+            {
+                _logger.LogWarning("Município {IbgeCode} ligado ao território {TerritoryId}, que está {Status}", boundary.IbgeCode, known.Id, known.Status);
+                return null;
+            }
+
             var knownDistance = HaversineKm(latitude, longitude, known.Latitude, known.Longitude);
             return MunicipalityTerritoryProvisioningResult.FromTerritory(known, knownDistance, created: false, ibgeCode: boundary.IbgeCode);
         }

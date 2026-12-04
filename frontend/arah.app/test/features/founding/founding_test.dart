@@ -111,25 +111,32 @@ void main() {
     expect(find.text('Copiar convite para vizinhos'), findsOneWidget);
   });
 
-  testWidgets('fora do território ou sem localização, explica o motivo', (tester) async {
+  Future<void> tryToFound(WidgetTester tester) async {
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continuar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Usar minha localização'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('fora do território, explica o motivo', (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(_app(_FakeRepo(_open, failWith: 400), const FoundingJourneyScreen()));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Continuar'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Usar minha localização'));
-    await tester.pumpAndSettle();
+    await tryToFound(tester);
     expect(find.textContaining('Sua localização está fora de Cunha'), findsOneWidget);
+  });
 
-    await tester.pumpWidget(_app(_FakeRepo(_open), const FoundingJourneyScreen(), position: null));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Continuar'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Usar minha localização'));
-    await tester.pumpAndSettle();
+  testWidgets('sem localização, pede para ativar', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repo = _FakeRepo(_open);
+    await tester.pumpWidget(_app(repo, const FoundingJourneyScreen(), position: null));
+    await tryToFound(tester);
     expect(find.textContaining('Não conseguimos sua localização'), findsOneWidget);
+    expect(repo.calls, isEmpty);
   });
 
   testWidgets('quem fundou vê o progresso e o prazo; os outros, "em formação"', (tester) async {

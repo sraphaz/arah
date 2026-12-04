@@ -205,4 +205,41 @@ public sealed class TerritoryFoundingServiceTests
         Assert.Equal(winner.Id, result!.TerritoryId);
         Assert.False(result.Created);
     }
+
+    [Fact]
+    public async Task InactiveMappedTerritory_IsNotSuggested_NorDuplicated()
+    {
+        var shared = new InMemorySharedStore();
+        var territories = new InMemoryTerritoryRepository(shared);
+        var municipalities = new InMemoryTerritoryFoundingRepository(shared);
+        var service = new MunicipalityTerritoryProvisioningService(
+            new TerritoryService(territories, new InMemoryUnitOfWork()),
+            new FixedIbge(),
+            new FixedReverse(),
+            NullLogger<MunicipalityTerritoryProvisioningService>.Instance,
+            municipalities);
+        var ct = CancellationToken.None;
+        var inactive = new Territory(Guid.NewGuid(), null, "Ubatuba antigo", "Desativado", TerritoryStatus.Inactive, "Ubatuba", "SP",
+            -23.1, -44.9, DateTime.UtcNow, null, Square);
+        await territories.AddAsync(inactive, ct);
+        await municipalities.ClaimAsync(3555406, inactive.Id, DateTime.UtcNow, ct);
+        var before = shared.Territories.Count;
+
+        Assert.Null(await service.SuggestOrCreateAsync(-23.05, -44.85, null, null, ct));
+        Assert.Equal(before, shared.Territories.Count);
+    }
+
+    [Fact]
+    public async Task HalfDoneFounding_WithoutTheCuration_DoesNotBlockTheTerritory()
+    {
+        var f = Create();
+        var ct = CancellationToken.None;
+        // Registro de fundação sem a curadoria (o passo caiu no meio).
+        await new InMemoryTerritoryFoundingRepository(f.Shared).TryAddAsync(
+            new TerritoryFounding(f.Territory.Id, Guid.NewGuid(), Guid.NewGuid(), 10, DateTime.UtcNow.AddHours(-1), DateTime.UtcNow.AddDays(90), null), ct);
+
+        var status = (await f.Service.GetStatusAsync(Guid.NewGuid(), f.Territory.Id, ct)).Value!;
+        Assert.Equal(TerritoryFoundingPhase.Open, status.Phase);
+        Assert.True((await f.Service.FoundAsync(Guid.NewGuid(), f.Territory.Id, InsideFarFromCenterLat, InsideFarFromCenterLng, ct)).IsSuccess);
+    }
 }

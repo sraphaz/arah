@@ -32,7 +32,21 @@ class _StaysScreenState extends ConsumerState<StaysScreen> {
   late StaysTab _tab = widget.initialTab;
 
   Future<void> _book(StayListing listing) async {
+<<<<<<< HEAD
     final request = await openStayRequestJourney(context, listing);
+=======
+    final l10n = AppLocalizations.of(context)!;
+    // A lista não traz as datas ocupadas: busca o detalhe antes de abrir a reserva.
+    final StayListing full;
+    try {
+      full = await ref.read(stayDetailProvider(listing.id).future);
+    } catch (e) {
+      if (mounted) showErrorSnackBar(context, e is ApiException ? e.userMessage : l10n.errorLoad);
+      return;
+    }
+    if (!mounted) return;
+    final request = await openStayRequestJourney(context, full);
+>>>>>>> origin/main
     if (request == null || !mounted) return;
     setState(() => _tab = StaysTab.trips);
   }
@@ -251,10 +265,23 @@ class _HostingTab extends ConsumerWidget {
       gap: ArahSpace.md,
       children: [
         ...top,
+<<<<<<< HEAD
         if (listings.items.isNotEmpty || requests.items.isNotEmpty) ...[
           ArahEyebrow(l10n.stayRequestsReceived),
           if (requests.isLoading && requests.items.isEmpty)
             const Center(child: CircularProgressIndicator())
+=======
+        if (listings.items.isNotEmpty || requests.items.isNotEmpty || requests.error != null) ...[
+          ArahEyebrow(l10n.stayRequestsReceived),
+          if (requests.isLoading && requests.items.isEmpty)
+            const Center(child: CircularProgressIndicator())
+          else if (requests.error != null && requests.items.isEmpty)
+            ArahErrorState(
+              message: requests.error is ApiException ? (requests.error as ApiException).userMessage : l10n.errorLoad,
+              retryLabel: l10n.tryAgain,
+              onRetry: requestsNotifier.refresh,
+            )
+>>>>>>> origin/main
           else if (requests.items.isEmpty)
             Text(l10n.stayNoRequestsReceived, style: context.type.bodySm)
           else

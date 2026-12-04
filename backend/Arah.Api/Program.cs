@@ -1,4 +1,4 @@
-using Arah.Api.Extensions;
+﻿using Arah.Api.Extensions;
 using Arah.Core;
 using Serilog;
 
@@ -18,7 +18,7 @@ builder.Services
     .AddArahControllers()
     .AddArahCaching(builder.Configuration)
     .AddApplicationServices()
-    .AddArahPaymentGateway(builder.Environment)
+    .AddArahPaymentGateway(builder.Environment, builder.Configuration)
     .AddArahCore()
     .AddArahCoreSeedReleases()
     .AddEventHandlers()

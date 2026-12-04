@@ -21,6 +21,20 @@ String stayDay(BuildContext context, DateTime date) {
 String stayRange(BuildContext context, DateTime checkIn, DateTime checkOut) =>
     '${stayDay(context, checkIn)} → ${stayDay(context, checkOut)}';
 
+<<<<<<< HEAD
+=======
+/// "até N hóspedes", no singular quando é 1.
+String stayGuestsUpToText(AppLocalizations l10n, int count) =>
+    count == 1 ? l10n.stayGuestsUpToOne : l10n.stayGuestsUpTo('$count');
+
+/// Noites entre duas datas, contando dias de calendário (imune ao horário de verão).
+int stayNightsBetween(DateTime checkIn, DateTime checkOut) =>
+    DateTime.utc(checkOut.year, checkOut.month, checkOut.day).difference(DateTime.utc(checkIn.year, checkIn.month, checkIn.day)).inDays;
+
+/// "N noites", no singular quando é 1.
+String stayNightsText(AppLocalizations l10n, int count) => count == 1 ? l10n.stayOneNight : l10n.stayNights('$count');
+
+>>>>>>> origin/main
 String stayKindLabel(AppLocalizations l10n, StayKind kind) => switch (kind) {
       StayKind.wholeHome => l10n.stayKindWholeHome,
       StayKind.privateRoom => l10n.stayKindPrivateRoom,
@@ -146,7 +160,11 @@ class StayCard extends StatelessWidget {
                       const SizedBox(width: ArahSpace.xs),
                       Expanded(
                         child: Text(
+<<<<<<< HEAD
                           '${listing.hostName} · ${l10n.stayGuestsUpTo('${listing.maxGuests}')}',
+=======
+                          '${listing.hostName} · ${stayGuestsUpToText(l10n, listing.maxGuests)}',
+>>>>>>> origin/main
                           style: context.type.caption,
                           overflow: TextOverflow.ellipsis,
                         ),

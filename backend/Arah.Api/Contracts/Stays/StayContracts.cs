@@ -15,6 +15,12 @@ public sealed record StayListingRequest(
     string? HouseRules,
     string? Status);
 
+<<<<<<< HEAD
+=======
+/// <summary>Pausar ou reativar: <c>Active</c> ou <c>Paused</c>.</summary>
+public sealed record StayListingStatusRequest(string? Status);
+
+>>>>>>> origin/main
 /// <summary>Pedir uma estadia: entrada e saída (datas, AAAA-MM-DD), pessoas e um recado.</summary>
 public sealed record CreateStayRequestRequest(DateOnly CheckIn, DateOnly CheckOut, int Guests, string? Message);
 

@@ -30,6 +30,7 @@ class _StayDetailScreenState extends ConsumerState<StayDetailScreen> {
     final l10n = AppLocalizations.of(context)!;
     setState(() => _busy = true);
     try {
+<<<<<<< HEAD
       await ref.read(staysActionsProvider).save(
             id: l.id,
             territoryId: l.territoryId,
@@ -42,6 +43,10 @@ class _StayDetailScreenState extends ConsumerState<StayDetailScreen> {
             houseRules: l.houseRules,
             active: !l.isActive,
           );
+=======
+      // Só o status: não reenvia título, preço etc. de uma cópia que pode estar velha.
+      await ref.read(staysActionsProvider).setStatus(l.id, active: !l.isActive);
+>>>>>>> origin/main
       if (mounted) showSuccessSnackBar(context, l.isActive ? l10n.stayPausedMsg : l10n.stayResumedMsg);
     } catch (e) {
       if (mounted) showErrorSnackBar(context, e is ApiException ? e.userMessage : l10n.stayActionError);
@@ -107,7 +112,11 @@ class _StayDetailScreenState extends ConsumerState<StayDetailScreen> {
                           spacing: ArahSpace.xs,
                           runSpacing: ArahSpace.xs,
                           children: [
+<<<<<<< HEAD
                             ArahBadge(l10n.stayGuestsUpTo('${l.maxGuests}'), tone: ArahTone.water, symbol: 'group'),
+=======
+                            ArahBadge(stayGuestsUpToText(l10n, l.maxGuests), tone: ArahTone.water, symbol: 'group'),
+>>>>>>> origin/main
                             if (l.minNights > 1) ArahBadge(l10n.stayMinNights('${l.minNights}'), tone: ArahTone.event, symbol: 'bedtime'),
                           ],
                         ),
@@ -134,7 +143,11 @@ class _StayDetailScreenState extends ConsumerState<StayDetailScreen> {
               StayReviewRow(
                 symbol: 'calendar_month',
                 label: stayRange(context, b.checkIn, b.checkOut),
+<<<<<<< HEAD
                 value: l10n.stayNights('${b.checkOut.difference(b.checkIn).inDays}'),
+=======
+                value: stayNightsText(l10n, stayNightsBetween(b.checkIn, b.checkOut)),
+>>>>>>> origin/main
               ),
           if (l.isHost) ...[
             ArahButton(

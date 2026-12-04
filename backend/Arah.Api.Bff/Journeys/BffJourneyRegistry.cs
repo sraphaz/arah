@@ -453,7 +453,12 @@ public static class BffJourneyRegistry
                 new("", "GET", "Hospedagens ativas do território ou as minhas. Query: territoryId, scope (all|mine), pageNumber, pageSize. Resposta com hasMore."),
                 new("", "POST", "Anuncia uma hospedagem (só moradores): territoryId, title, description, kind, maxGuests, nightlyPriceCents, minNights, houseRules, status."),
                 new("{listingId}", "GET", "Detalhe com as datas ocupadas (booked)."),
+<<<<<<< HEAD
                 new("{listingId}", "PUT", "Edita, pausa ou reativa (quem hospeda)."),
+=======
+                new("{listingId}", "PUT", "Edita os dados (quem hospeda)."),
+                new("{listingId}/status", "PUT", "Pausa ou reativa, mudando só o status: status (Active|Paused)."),
+>>>>>>> origin/main
                 new("{listingId}/requests", "POST", "Pede uma estadia: checkIn, checkOut (AAAA-MM-DD), guests, message. 409 se as datas estão ocupadas."),
                 new("requests", "GET", "Pedidos que fiz (role=guest) ou recebi (role=host). Query: territoryId, role, pageNumber, pageSize."),
                 new("requests/{requestId}", "GET", "Um pedido (só as duas partes)."),

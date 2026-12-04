@@ -1219,5 +1219,12 @@
   "stayPause": "Pausar hospedagem",
   "stayResume": "Reativar hospedagem",
   "stayPausedMsg": "Hospedagem pausada. Ela some da lista.",
+<<<<<<< HEAD
   "stayResumedMsg": "Hospedagem reativada."
+=======
+  "stayResumedMsg": "Hospedagem reativada.",
+  "stayGuestsUpToOne": "até 1 hóspede",
+  "stayOneNight": "1 noite",
+  "stayNoDates": "Não há datas livres nos próximos 12 meses. Converse com quem hospeda."
+>>>>>>> origin/main
 }

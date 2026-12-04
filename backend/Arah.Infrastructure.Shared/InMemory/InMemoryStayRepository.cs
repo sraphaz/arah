@@ -31,6 +31,28 @@ public sealed class InMemoryStayRepository : IStayRepository
         }
     }
 
+<<<<<<< HEAD
+=======
+    public Task<IReadOnlyList<StayListing>> ListListingsByIdsAsync(IReadOnlyCollection<Guid> listingIds, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            IReadOnlyList<StayListing> list = _store.StayListings.Where(l => listingIds.Contains(l.Id)).ToList();
+            return Task.FromResult(list);
+        }
+    }
+
+    public Task<bool> SetListingStatusAsync(Guid listingId, StayListingStatus status, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            var listing = _store.StayListings.FirstOrDefault(l => l.Id == listingId);
+            listing?.SetStatus(status, nowUtc);
+            return Task.FromResult(listing is not null);
+        }
+    }
+
+>>>>>>> origin/main
     public Task UpdateListingAsync(StayListing listing, CancellationToken cancellationToken)
     {
         lock (Gate)

@@ -142,6 +142,40 @@ public sealed class StayService
         return CommunityResult<StayListingView>.Ok(await ViewAsync(userId, listing, cancellationToken));
     }
 
+<<<<<<< HEAD
+=======
+    /// <summary>
+    /// Pausa ou reativa (só quem hospeda). Muda apenas o status, para não sobrescrever uma edição
+    /// feita em outro aparelho com dados antigos.
+    /// </summary>
+    public async Task<CommunityResult<StayListingView>> SetListingStatusAsync(
+        Guid userId,
+        Guid listingId,
+        StayListingStatus status,
+        CancellationToken cancellationToken)
+    {
+        var listing = await _stays.GetListingAsync(listingId, cancellationToken);
+        if (listing is null || !await CanSeeAsync(userId, listing, cancellationToken))
+        {
+            return CommunityResult<StayListingView>.Fail(CommunityError.NotFound, "Stay not found.");
+        }
+
+        if (listing.HostUserId != userId)
+        {
+            return CommunityResult<StayListingView>.Fail(CommunityError.Forbidden, "Only the host can change the status.");
+        }
+
+        if (!Enum.IsDefined(status))
+        {
+            return CommunityResult<StayListingView>.Fail(CommunityError.Invalid, "Unknown status.");
+        }
+
+        await _stays.SetListingStatusAsync(listingId, status, DateTime.UtcNow, cancellationToken);
+        var fresh = await _stays.GetListingAsync(listingId, cancellationToken);
+        return CommunityResult<StayListingView>.Ok(await ViewAsync(userId, fresh!, cancellationToken));
+    }
+
+>>>>>>> origin/main
     /// <summary>Hospedagens ativas do território (só membros) ou as minhas (as que hospedo).</summary>
     public async Task<StayListingPage> ListListingsAsync(
         Guid userId,
@@ -174,12 +208,20 @@ public sealed class StayService
             rows = await _stays.ListActiveAsync(territoryId, blocked.ToList(), skip.Value, size + 1, cancellationToken);
         }
 
+<<<<<<< HEAD
         var views = new List<StayListingView>();
         foreach (var listing in rows.Take(size))
         {
             views.Add(await ViewAsync(userId, listing, cancellationToken, withBooked: false));
         }
 
+=======
+        var page = rows.Take(size).ToList();
+        var hosts = await NamesAsync(page.Select(l => l.HostUserId), cancellationToken);
+        var views = page
+            .Select(l => new StayListingView(l, hosts.GetValueOrDefault(l.HostUserId) ?? string.Empty, l.HostUserId == userId, Array.Empty<StayBookedRange>()))
+            .ToList();
+>>>>>>> origin/main
         return new StayListingPage(views, rows.Count > size);
     }
 
@@ -283,12 +325,17 @@ public sealed class StayService
         }
 
         var rows = await _stays.ListRequestsAsync(territoryId, userId, asHost, skip.Value, size + 1, cancellationToken);
+<<<<<<< HEAD
         var views = new List<StayRequestView>();
         foreach (var request in rows.Take(size))
         {
             views.Add(await RequestViewAsync(userId, request, cancellationToken));
         }
 
+=======
+        var page = rows.Take(size).ToList();
+        var views = await RequestViewsAsync(userId, page, cancellationToken);
+>>>>>>> origin/main
         return new StayRequestPage(views, rows.Count > size);
     }
 
@@ -324,12 +371,22 @@ public sealed class StayService
             return CommunityResult<StayRequestView>.Fail(CommunityError.NotFound, "Stay request not found.");
         }
 
+<<<<<<< HEAD
         if (request.Status == StayRequestStatus.Accepted && request.CheckIn <= DateOnly.FromDateTime(DateTime.UtcNow))
+=======
+        // Lê o status uma vez: se ele mudar no meio, a troca condicional no repositório recusa.
+        var status = request.Status;
+        if (status == StayRequestStatus.Accepted && request.CheckIn <= DateOnly.FromDateTime(DateTime.UtcNow))
+>>>>>>> origin/main
         {
             return CommunityResult<StayRequestView>.Fail(CommunityError.Conflict, "The stay has already started; talk to the other person.");
         }
 
+<<<<<<< HEAD
         if (request.Status is not (StayRequestStatus.Pending or StayRequestStatus.Accepted))
+=======
+        if (status is not (StayRequestStatus.Pending or StayRequestStatus.Accepted))
+>>>>>>> origin/main
         {
             return CommunityResult<StayRequestView>.Fail(CommunityError.Conflict, "This request can no longer be cancelled.");
         }
@@ -339,7 +396,11 @@ public sealed class StayService
         var now = DateTime.UtcNow;
         var change = await _stays.TryMoveRequestAsync(
             requestId,
+<<<<<<< HEAD
             request.Status,
+=======
+            status,
+>>>>>>> origin/main
             StayRequestStatus.Cancelled,
             now,
             moved => StayNotifications.Build(StayNotificationKind.Cancelled, other, moved, listing?.Title ?? string.Empty, now),
@@ -365,6 +426,15 @@ public sealed class StayService
             return CommunityResult<StayRequestView>.Fail(CommunityError.Forbidden, "Only the host can answer.");
         }
 
+<<<<<<< HEAD
+=======
+        // Estadia que já terminou não pode mais ser aceita (entrar hoje ainda vale).
+        if (to == StayRequestStatus.Accepted && request.CheckOut <= DateOnly.FromDateTime(DateTime.UtcNow))
+        {
+            return CommunityResult<StayRequestView>.Fail(CommunityError.Conflict, "This stay has already ended.");
+        }
+
+>>>>>>> origin/main
         var listing = await _stays.GetListingAsync(request.ListingId, cancellationToken);
         var now = DateTime.UtcNow;
         var change = await _stays.TryMoveRequestAsync(
@@ -412,6 +482,7 @@ public sealed class StayService
         return new StayListingView(listing, host?.DisplayName ?? string.Empty, listing.HostUserId == userId, booked);
     }
 
+<<<<<<< HEAD
     private async Task<StayRequestView> RequestViewAsync(Guid userId, StayRequest request, CancellationToken cancellationToken)
     {
         var listing = await _stays.GetListingAsync(request.ListingId, cancellationToken);
@@ -424,6 +495,48 @@ public sealed class StayService
             host?.DisplayName ?? string.Empty,
             guest?.DisplayName ?? string.Empty,
             request.HostUserId == userId);
+=======
+    private async Task<StayRequestView> RequestViewAsync(Guid userId, StayRequest request, CancellationToken cancellationToken) =>
+        (await RequestViewsAsync(userId, new[] { request }, cancellationToken))[0];
+
+    /// <summary>Monta as views com uma consulta de hospedagens e uma de pessoas para a página toda.</summary>
+    private async Task<IReadOnlyList<StayRequestView>> RequestViewsAsync(
+        Guid userId,
+        IReadOnlyList<StayRequest> requests,
+        CancellationToken cancellationToken)
+    {
+        if (requests.Count == 0)
+        {
+            return Array.Empty<StayRequestView>();
+        }
+
+        var listings = (await _stays.ListListingsByIdsAsync(requests.Select(r => r.ListingId).Distinct().ToList(), cancellationToken))
+            .ToDictionary(l => l.Id);
+        var names = await NamesAsync(requests.SelectMany(r => new[] { r.HostUserId, r.GuestUserId }), cancellationToken);
+        return requests.Select(r =>
+        {
+            var listing = listings.GetValueOrDefault(r.ListingId);
+            return new StayRequestView(
+                r,
+                listing?.Title ?? string.Empty,
+                listing?.Kind ?? StayKind.WholeHome,
+                names.GetValueOrDefault(r.HostUserId) ?? string.Empty,
+                names.GetValueOrDefault(r.GuestUserId) ?? string.Empty,
+                r.HostUserId == userId);
+        }).ToList();
+    }
+
+    private async Task<IReadOnlyDictionary<Guid, string>> NamesAsync(IEnumerable<Guid> userIds, CancellationToken cancellationToken)
+    {
+        var ids = userIds.Distinct().ToList();
+        if (ids.Count == 0)
+        {
+            return new Dictionary<Guid, string>();
+        }
+
+        var users = await _users.ListByIdsAsync(ids, cancellationToken);
+        return users.ToDictionary(u => u.Id, u => u.DisplayName);
+>>>>>>> origin/main
     }
 
     /// <summary>Membros veem as ativas; quem hospeda sempre vê as suas; bloqueados somem.</summary>

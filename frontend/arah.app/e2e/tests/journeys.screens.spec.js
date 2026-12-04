@@ -284,13 +284,13 @@ function dayIso(days) {
 const ST_HOUSE = {
   id: 's1', territoryId: 't1', title: 'Casa caiçara à beira-mar',
   description: 'Varanda de frente para o mar, rede e cozinha completa. A dois minutos da praia.',
-  kind: 'WholeHome', maxGuests: 4, nightlyPriceCents: 18000, minNights: 2,
+  kind: 'WholeHome', maxGuests: 4, nightlyPriceCents: 18000, minNights: 2, cleaningFeeCents: 6000, instantBook: true,
   houseRules: 'Sem festas. Silêncio depois das 22h. Animais bem-vindos.',
   status: 'Active', host: { userId: 'u2', displayName: 'Dona Marta' }, isHost: false,
   booked: [{ checkIn: dayIso(3), checkOut: dayIso(6) }, { checkIn: dayIso(12), checkOut: dayIso(14) }], createdAtUtc: isoAgo(600),
 };
 const ST_ROOM = {
-  ...ST_HOUSE, id: 's2', title: 'Quarto na vila, perto da trilha', kind: 'PrivateRoom', maxGuests: 2, nightlyPriceCents: 9000,
+  ...ST_HOUSE, cleaningFeeCents: 0, instantBook: false, id: 's2', title: 'Quarto na vila, perto da trilha', kind: 'PrivateRoom', maxGuests: 2, nightlyPriceCents: 9000,
   minNights: 1, host: { userId: 'u4', displayName: 'Bruno Caiçara' }, booked: [],
 };
 const ST_CAMP = {
@@ -311,6 +311,9 @@ function stayRequest(over) {
 }
 const ST_TRIPS = [
   stayRequest({}),
+  stayRequest({ id: 'r5', checkIn: dayIso(0), checkOut: dayIso(3), nights: 3, status: 'Accepted', cleaningFeeCents: 6000,
+    totalCents: 60000, canCheckIn: true, message: '',
+    checkInInstructions: 'A chave fica no vaso azul ao lado do portão. Wi-Fi: maresia2026. Qualquer coisa, me chame no app.' }),
   stayRequest({ id: 'r2', listingId: 's3', listingTitle: 'Camping ecológico do rio', listingKind: 'Camping',
     host: { userId: 'u6', displayName: 'Coletivo Maré' }, checkIn: dayIso(-20), checkOut: dayIso(-18), nights: 2,
     nightlyPriceCents: 4500, totalCents: 9000, status: 'Accepted', message: '' }),
@@ -320,6 +323,10 @@ const ST_RECEIVED = [
     host: { userId: 'user-1', displayName: 'Você' }, guest: { userId: 'u7', displayName: 'Ana Ribeiro' }, isHost: true,
     checkIn: dayIso(15), checkOut: dayIso(17), nights: 2, guests: 1, nightlyPriceCents: 9000, totalCents: 18000,
     message: 'Vou fazer a trilha da cachoeira, chego de manhã.' }),
+  stayRequest({ id: 'r6', listingId: 's4', listingTitle: 'Quarto dos fundos com quintal', listingKind: 'PrivateRoom',
+    host: { userId: 'user-1', displayName: 'Você' }, guest: { userId: 'u8', displayName: 'Marina Souza' }, isHost: true,
+    checkIn: dayIso(-1), checkOut: dayIso(1), nights: 2, guests: 1, nightlyPriceCents: 9000, totalCents: 18000,
+    status: 'Accepted', checkedInAtUtc: isoAgo(600), canCheckOut: true, message: '' }),
   stayRequest({ id: 'r4', listingId: 's4', listingTitle: 'Quarto dos fundos com quintal', listingKind: 'PrivateRoom',
     host: { userId: 'user-1', displayName: 'Você' }, guest: { userId: 'u3', displayName: 'Seu Tião' }, isHost: true,
     checkIn: dayIso(8), checkOut: dayIso(10), nights: 2, guests: 2, nightlyPriceCents: 9000, totalCents: 18000,

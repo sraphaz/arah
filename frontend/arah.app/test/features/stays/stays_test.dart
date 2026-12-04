@@ -7,6 +7,10 @@ import 'package:arah_app/features/stays/data/stays_repository.dart';
 import 'package:arah_app/features/stays/presentation/stay_listing_sheet.dart';
 import 'package:arah_app/features/stays/presentation/stay_request_card.dart';
 import 'package:arah_app/features/stays/presentation/stay_request_journey.dart';
+<<<<<<< HEAD
+=======
+import 'package:arah_app/features/stays/presentation/stay_widgets.dart';
+>>>>>>> origin/main
 import 'package:arah_app/features/stays/presentation/stays_providers.dart';
 import 'package:arah_app/features/stays/presentation/stays_screen.dart';
 import 'package:arah_app/l10n/app_localizations.dart';
@@ -178,6 +182,13 @@ void main() {
     expect(firstFreeCheckIn(listing, DateTime(2027, 6, 1), 2), DateTime(2027, 6, 5));
     expect(firstFreeCheckIn(listing, DateTime(2027, 6, 1), 1), DateTime(2027, 6, 5));
     expect(firstFreeCheckIn(_listing(), DateTime(2027, 6, 1), 2), DateTime(2027, 6, 2));
+<<<<<<< HEAD
+=======
+    // Tudo ocupado no horizonte do calendário: não há data para sugerir.
+    final full = _listing(booked: [StayBookedRange(checkIn: DateTime(2027, 6, 1), checkOut: DateTime(2028, 7, 1))]);
+    expect(firstFreeCheckIn(full, DateTime(2027, 6, 1), 1), isNull);
+    expect(stayAddDays(DateTime(2027, 10, 31), 1), DateTime(2027, 11, 1));
+>>>>>>> origin/main
   });
 
   test('avisos da hospedagem abrem a aba certa', () {
@@ -277,8 +288,30 @@ void main() {
     await tester.pumpWidget(_app(repo, const StaysScreen(initialTab: StaysTab.hosting)));
     await tester.pumpAndSettle();
     expect(find.text('Anunciar hospedagem'), findsOneWidget);
+<<<<<<< HEAD
     expect(find.text('Pedidos recebidos'), findsOneWidget);
     expect(find.text('Hóspede: Ana Ribeiro'), findsOneWidget);
     expect(repo.calls, containsAll(['list:mine', 'requests:host']));
   });
+=======
+    expect(find.text('Hóspede: Ana Ribeiro'), findsOneWidget);
+    expect(repo.calls, containsAll(['list:mine', 'requests:host']));
+  });
+
+  testWidgets('sem datas livres a reserva avisa e não deixa seguir', (tester) async {
+    final full = _listing(minNights: 1, booked: [StayBookedRange(checkIn: DateTime(2027, 6, 1), checkOut: DateTime(2028, 7, 1))]);
+    await tester.pumpWidget(_app(_FakeRepo(), StayRequestJourney(listing: full, today: DateTime(2027, 6, 1))));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Não há datas livres'), findsOneWidget);
+    expect(find.text('Trocar'), findsNothing);
+  });
+
+  test('singular quando é um', () async {
+    final l10n = await AppLocalizations.delegate.load(const Locale('pt'));
+    expect(stayNightsText(l10n, 1), '1 noite');
+    expect(stayNightsText(l10n, 3), '3 noites');
+    expect(stayGuestsUpToText(l10n, 1), 'até 1 hóspede');
+    expect(stayNightsBetween(DateTime(2027, 6, 13), DateTime(2027, 6, 16)), 3);
+  });
+>>>>>>> origin/main
 }

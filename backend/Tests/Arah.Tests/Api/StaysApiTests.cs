@@ -32,12 +32,21 @@ public sealed class StaysApiTests
             territoryId, "Casa caiçara", null, "WholeHome", 4, 18_000, 2, null, null));
         var badKind = await client.PostAsJsonAsync("api/v1/stays", new StayListingRequest(
             territoryId, "Casa caiçara", null, "1", 4, 18_000, 2, null, null));
+<<<<<<< HEAD
+=======
+        var combined = await client.PostAsJsonAsync("api/v1/stays", new StayListingRequest(
+            territoryId, "Casa caiçara", null, "WholeHome, PrivateRoom", 4, 18_000, 2, null, null));
+>>>>>>> origin/main
         var missing = await client.GetAsync($"api/v1/stays/{Guid.NewGuid()}");
         var requests = await client.GetFromJsonAsync<ListStayRequestsResponse>($"api/v1/stays/requests?territoryId={territoryId}&role=host");
 
         Assert.Empty(list!.Items);
         Assert.Equal(HttpStatusCode.Forbidden, create.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, badKind.StatusCode);
+<<<<<<< HEAD
+=======
+        Assert.Equal(HttpStatusCode.BadRequest, combined.StatusCode);
+>>>>>>> origin/main
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
         Assert.Empty(requests!.Items);
     }

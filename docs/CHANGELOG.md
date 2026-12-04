@@ -9,6 +9,35 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Compra coletiva, 1ª entrega da FASE17 (2026-12-04)
+
+- Quanto mais gente entra, menor o preço, como no `GroupBuyScreen` do handoff. Quem organiza abre a compra com meta, faixas de preço por quantidade e prazo. Os membros do território entram com a quantidade que querem. O pagamento é combinado em reais com quem organiza, então a fase não depende da moeda territorial (F22), que entra depois como opção. A spec é a `F17-compra-coletiva`.
+- **API** (`api/v1/group-buys`):
+  - listar as compras abertas do território (as que fecham antes vêm primeiro) ou as minhas, ou seja, as que organizei ou em que entrei;
+  - abrir uma compra, o que só morador verificado pode fazer: prazo entre 1 hora e 180 dias e de 1 a 5 faixas cujo preço não sobe;
+  - ver o detalhe, com total, faixa alcançada, próxima faixa e a minha quantidade;
+  - entrar ou mudar a quantidade (`PUT .../participation`) e sair (`DELETE`);
+  - fechar e cancelar, o que só quem organizou pode fazer.
+- **Regras**:
+  - quem não é membro do território não vê as compras dele;
+  - só quem organizou vê quem entrou e com quanto;
+  - quem foi bloqueado por quem organiza não entra;
+  - entrar e sair só valem com a compra aberta e dentro do prazo, e o banco confere isso no mesmo comando;
+  - fechar e cancelar são atômicos.
+- **Avisos**: a meta foi alcançada (para quem organizou); a compra foi fechada, com o preço da faixa (para quem entrou); a compra foi cancelada. No app, tocar no aviso abre a compra.
+- **Banco**: tabelas `group_buys` e `group_buy_participants`, na migração `AddGroupBuys`. Ela foi escrita à mão no padrão do EF, porque o `dotnet ef` do PC foi bloqueado pelo Smart App Control.
+- **App**: Compra coletiva saiu do "Em breve" e ganhou:
+  - lista com as abas Abertas e Minhas;
+  - detalhe com progresso, avatares de quem entrou, faixas lado a lado com a alcançada em destaque, economia por unidade e quanto falta para a próxima faixa;
+  - seletor de quantidade com os botões entrar, mudar e sair;
+  - para quem organizou: lista de quem entrou com o botão de mensagem, e as ações fechar e cancelar, ambas com confirmação;
+  - formulário de abertura, com meta, unidade, prazo e até 3 faixas validadas.
+- **Fica para depois**: catálogo de produtores, agenda recorrente, votação de produtos, entregas e moeda territorial (opcional).
+- Testes:
+  - serviço: quem organiza e validação; quem não é membro; soma, faixas e aviso da meta; lista de quem entrou; fechar; sair, cancelar, prazo e bloqueio;
+  - HTTP: 401, lista vazia, 403 e 404;
+  - app: leitura da API e economia, faixas digitadas, aviso que abre a compra, lista para morador e para visitante, entrar com quantidade e fechar a compra.
+
 ### Adicionado — Demandas e ofertas, 1ª entrega da FASE19 (2026-12-04)
 
 - O morador pede ao território o que precisa, uma coisa ou um serviço. Os vizinhos respondem com ofertas, quem pediu escolhe uma e as duas pessoas combinam os detalhes por mensagem direta. A spec é a `F19-demandas-ofertas`.

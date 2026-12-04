@@ -19,7 +19,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
   - oferecer: quem oferece precisa ser membro do território, não pode ser quem pediu e só pode ter uma oferta em aberto por pedido;
   - escolher, recusar e desistir de ofertas, e cancelar ou concluir o pedido.
 - **Regras**:
+  - pedidos são do território: quem não é membro não vê nenhum, nem os públicos;
   - pedido "só para moradores" não aparece para quem não mora no território;
+  - quem pediu e bloqueou alguém não recebe oferta dessa pessoa, e as ofertas antigas dela somem;
+  - toda troca de estado é atômica no banco, com UPDATE condicional e um índice único parcial que garante uma oferta em aberto por pessoa. Em duas ações ao mesmo tempo, uma perde com 409;
   - pedido de quem a pessoa bloqueou não aparece;
   - cada oferta só é vista por quem pediu e por quem ofereceu;
   - escolher uma oferta recusa as outras que estavam em aberto;

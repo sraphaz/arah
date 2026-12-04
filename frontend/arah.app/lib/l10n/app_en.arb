@@ -891,5 +891,20 @@
   "sendMessageTo": "Message {name}",
   "@sendMessageTo": {"placeholders": {"name": {"type": "String"}}},
   "directDisabled": "Direct messages are turned off in this territory.",
-  "directOpenError": "Could not open the conversation."
+  "directOpenError": "Could not open the conversation.",
+  "mapSuggestPlace": "Suggest a place",
+  "mapPickHint": "Tap the map where the place is.",
+  "mapSuggestHint": "Residents confirm it before it becomes an official place in the territory.",
+  "mapPlaceName": "Place name",
+  "mapSendSuggestion": "Send suggestion",
+  "mapPlaceSuggested": "Suggestion sent. It is up to residents now.",
+  "mapSuggestError": "Could not send the suggestion.",
+  "mapConfirmPlace": "Confirm it exists",
+  "mapPlaceConfirmed": "Thanks for confirming.",
+  "mapConfirmResidentsOnly": "Only residents can confirm places.",
+  "mapConfirmError": "Could not confirm.",
+  "placeCategoryBusiness": "Shop or service",
+  "placeCategoryGovernment": "Public office",
+  "placeCategoryPublic": "Public space",
+  "placeCategoryNature": "Natural area"
 }

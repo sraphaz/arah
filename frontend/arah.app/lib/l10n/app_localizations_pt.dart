@@ -2475,4 +2475,49 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get directOpenError => 'Não foi possível abrir a conversa.';
+
+  @override
+  String get mapSuggestPlace => 'Sugerir lugar';
+
+  @override
+  String get mapPickHint => 'Toque no mapa onde fica o lugar.';
+
+  @override
+  String get mapSuggestHint => 'Moradores confirmam antes de virar lugar oficial do território.';
+
+  @override
+  String get mapPlaceName => 'Nome do lugar';
+
+  @override
+  String get mapSendSuggestion => 'Enviar sugestão';
+
+  @override
+  String get mapPlaceSuggested => 'Sugestão enviada. Agora é com os moradores.';
+
+  @override
+  String get mapSuggestError => 'Não foi possível enviar a sugestão.';
+
+  @override
+  String get mapConfirmPlace => 'Confirmar que existe';
+
+  @override
+  String get mapPlaceConfirmed => 'Obrigado por confirmar.';
+
+  @override
+  String get mapConfirmResidentsOnly => 'Só moradores podem confirmar lugares.';
+
+  @override
+  String get mapConfirmError => 'Não foi possível confirmar.';
+
+  @override
+  String get placeCategoryBusiness => 'Comércio ou serviço';
+
+  @override
+  String get placeCategoryGovernment => 'Órgão público';
+
+  @override
+  String get placeCategoryPublic => 'Espaço público';
+
+  @override
+  String get placeCategoryNature => 'Espaço natural';
 }

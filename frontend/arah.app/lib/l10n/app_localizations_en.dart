@@ -2467,4 +2467,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get directOpenError => 'Could not open the conversation.';
+
+  @override
+  String get mapSuggestPlace => 'Suggest a place';
+
+  @override
+  String get mapPickHint => 'Tap the map where the place is.';
+
+  @override
+  String get mapSuggestHint => 'Residents confirm it before it becomes an official place in the territory.';
+
+  @override
+  String get mapPlaceName => 'Place name';
+
+  @override
+  String get mapSendSuggestion => 'Send suggestion';
+
+  @override
+  String get mapPlaceSuggested => 'Suggestion sent. It is up to residents now.';
+
+  @override
+  String get mapSuggestError => 'Could not send the suggestion.';
+
+  @override
+  String get mapConfirmPlace => 'Confirm it exists';
+
+  @override
+  String get mapPlaceConfirmed => 'Thanks for confirming.';
+
+  @override
+  String get mapConfirmResidentsOnly => 'Only residents can confirm places.';
+
+  @override
+  String get mapConfirmError => 'Could not confirm.';
+
+  @override
+  String get placeCategoryBusiness => 'Shop or service';
+
+  @override
+  String get placeCategoryGovernment => 'Public office';
+
+  @override
+  String get placeCategoryPublic => 'Public space';
+
+  @override
+  String get placeCategoryNature => 'Natural area';
 }

@@ -1,3 +1,5 @@
+import '../../media/data/media_item.dart';
+
 /// Faixa de preço: a partir de [minQuantity] unidades, cada unidade sai por [priceCents].
 class GroupBuyTier {
   const GroupBuyTier({required this.minQuantity, required this.priceCents});
@@ -38,7 +40,11 @@ class GroupBuy {
     this.myQuantity,
     this.isJoinable = false,
     this.participantNames = const [],
+    this.media = const [],
   });
+
+  /// Fotos e vídeos do que vai ser comprado (a primeira foto é a capa).
+  final List<MediaItem> media;
 
   final String id;
   final String territoryId;
@@ -108,6 +114,7 @@ class GroupBuy {
       myQuantity: (json['myQuantity'] as num?)?.toInt(),
       isJoinable: json['isJoinable'] == true,
       participantNames: names is List ? names.map((e) => e.toString()).toList() : const [],
+      media: MediaItem.listFrom(json['media']),
     );
   }
 }

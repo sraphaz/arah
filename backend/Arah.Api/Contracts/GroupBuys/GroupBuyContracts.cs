@@ -1,3 +1,5 @@
+using Arah.Api.Contracts.Media;
+
 namespace Arah.Api.Contracts.GroupBuys;
 
 /// <summary>Faixa de preço: a partir de minQuantity unidades, cada unidade sai por priceCents.</summary>
@@ -39,7 +41,8 @@ public sealed record GroupBuyResponse(
     int? MyQuantity,
     bool IsJoinable,
     IReadOnlyList<string> ParticipantNames,
-    DateTime CreatedAtUtc);
+    DateTime CreatedAtUtc,
+    IReadOnlyList<MediaItemResponse>? Media = null);
 
 /// <summary>Uma adesão (só quem organizou vê).</summary>
 public sealed record GroupBuyParticipantResponse(Guid UserId, string DisplayName, int Quantity, DateTime JoinedAtUtc);

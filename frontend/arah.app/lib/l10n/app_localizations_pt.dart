@@ -3559,4 +3559,69 @@ class AppLocalizationsPt extends AppLocalizations {
   String demandOfferPriceTerms(String amount) {
     return 'Por ${amount}';
   }
+
+  @override
+  String get mediaSectionTitle => 'Fotos e vídeos';
+
+  @override
+  String get mediaSectionHint => 'A primeira foto vira a capa. Até 10, com 1 vídeo.';
+
+  @override
+  String get mediaAdd => 'Adicionar';
+
+  @override
+  String get mediaPickPhotos => 'Escolher fotos';
+
+  @override
+  String get mediaPickVideo => 'Escolher vídeo';
+
+  @override
+  String get mediaTakePhoto => 'Tirar foto';
+
+  @override
+  String get mediaRemove => 'Remover';
+
+  @override
+  String get mediaMakeCover => 'Usar como capa';
+
+  @override
+  String get mediaCoverBadge => 'Capa';
+
+  @override
+  String get mediaVideo => 'Vídeo';
+
+  @override
+  String get mediaTooMany => 'Cabem até 10 fotos e vídeos.';
+
+  @override
+  String get mediaOneVideo => 'Cabe 1 vídeo por anúncio.';
+
+  @override
+  String get mediaVideoTooBig => 'O vídeo passa de 50 MB. Escolha um mais curto.';
+
+  @override
+  String get mediaSaveFailed => 'Salvo, mas as fotos não subiram. Tente de novo editando.';
+
+  @override
+  String get mediaVideoFailed => 'Não deu para tocar o vídeo.';
+
+  @override
+  String get mediaClose => 'Fechar';
+
+  @override
+  String get mediaOpen => 'Ver fotos e vídeos';
+
+  @override
+  String get mediaEdit => 'Fotos e vídeos';
+
+  @override
+  String get mediaSave => 'Salvar fotos';
+
+  @override
+  String get mediaSaved => 'Fotos atualizadas.';
+
+  @override
+  String mediaPosition(String current, String total) {
+    return '${current} de ${total}';
+  }
 }

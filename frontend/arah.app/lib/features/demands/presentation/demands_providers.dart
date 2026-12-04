@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers/app_providers.dart';
 import '../data/demand.dart';
 import '../data/demands_repository.dart';
+import '../../media/presentation/media_draft.dart';
+import '../../media/presentation/media_providers.dart';
 
 final demandsRepositoryProvider = Provider<DemandsRepository>(
   (ref) => DemandsRepository(client: ref.watch(bffClientProvider)),
@@ -154,6 +156,15 @@ class DemandsActions {
   Future<DemandDetail> cancel(String demandId) => _after(_repo.cancel(demandId));
 
   Future<DemandDetail> fulfill(String demandId) => _after(_repo.fulfill(demandId));
+
+  /// Envia as fotos e vídeos novos do pedido e atualiza detalhe e listas.
+  Future<void> saveMedia(String demandId, MediaDraft draft) async {
+    if (!draft.changed) return;
+    final saved = await draft.save(_ref.read(mediaRepositoryProvider), 'demand', demandId);
+    if (saved == null) return;
+    _ref.invalidate(demandDetailProvider(demandId));
+    _ref.invalidate(demandsListProvider);
+  }
 
   Future<DemandDetail> _after(Future<DemandDetail> action) async {
     final detail = await action;

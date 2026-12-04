@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers/app_providers.dart';
 import '../data/group_buy.dart';
 import '../data/group_buys_repository.dart';
+import '../../media/presentation/media_draft.dart';
+import '../../media/presentation/media_providers.dart';
 
 final groupBuysRepositoryProvider = Provider<GroupBuysRepository>(
   (ref) => GroupBuysRepository(client: ref.watch(bffClientProvider)),
@@ -142,6 +144,15 @@ class GroupBuysActions {
   Future<GroupBuyDetail> confirm(String id) => _after(_repo.confirm(id));
 
   Future<GroupBuyDetail> cancel(String id) => _after(_repo.cancel(id));
+
+  /// Envia as fotos e vídeos novos da compra e atualiza detalhe e listas.
+  Future<void> saveMedia(String groupBuyId, MediaDraft draft) async {
+    if (!draft.changed) return;
+    final saved = await draft.save(_ref.read(mediaRepositoryProvider), 'group-buy', groupBuyId);
+    if (saved == null) return;
+    _ref.invalidate(groupBuyDetailProvider(groupBuyId));
+    _ref.invalidate(groupBuysListProvider);
+  }
 
   Future<GroupBuyDetail> _after(Future<GroupBuyDetail> action) async {
     final detail = await action;

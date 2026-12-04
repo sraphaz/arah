@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers/app_providers.dart';
 import '../data/stay.dart';
 import '../data/stays_repository.dart';
+import '../../media/presentation/media_draft.dart';
+import '../../media/presentation/media_providers.dart';
 
 final staysRepositoryProvider = Provider<StaysRepository>(
   (ref) => StaysRepository(client: ref.watch(bffClientProvider)),
@@ -157,6 +159,16 @@ class StaysActions {
     _ref.invalidate(stayDetailProvider(listing.id));
     _invalidateListings(listing.territoryId);
     return listing;
+  }
+
+  /// Envia as fotos e vídeos novos do anúncio e atualiza detalhe, listas e viagens (capa).
+  Future<void> saveMedia(StayListing listing, MediaDraft draft) async {
+    if (!draft.changed) return;
+    final saved = await draft.save(_ref.read(mediaRepositoryProvider), 'stay-listing', listing.id);
+    if (saved == null) return;
+    _ref.invalidate(stayDetailProvider(listing.id));
+    _invalidateListings(listing.territoryId);
+    _ref.invalidate(stayRequestsProvider);
   }
 
   Future<StayListing> setStatus(String id, {required bool active}) async {

@@ -23,7 +23,9 @@ public sealed class InMemoryGlobalMediaLimits : IGlobalMediaLimits
     {
         "video/mp4",
         "video/webm",
-        "video/ogg"
+        "video/ogg",
+        // Vídeos do iPhone (.mov).
+        "video/quicktime"
     };
 
     public IReadOnlySet<string> AllowedAudioMimeTypes => new HashSet<string>

@@ -1,7 +1,10 @@
 using Arah.Api.Contracts.GroupBuys;
+using Arah.Api.Contracts.Media;
 using Arah.Api.Security;
 using Arah.Application.Services;
+using Arah.Application.Services.Media;
 using Arah.Domain.GroupBuys;
+using Arah.Domain.Media;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Arah.Api.Controllers;
@@ -18,11 +21,13 @@ public sealed class GroupBuysController : ControllerBase
 {
     private readonly GroupBuyService _service;
     private readonly CurrentUserAccessor _currentUserAccessor;
+    private readonly EntityMediaService _media;
 
-    public GroupBuysController(GroupBuyService service, CurrentUserAccessor currentUserAccessor)
+    public GroupBuysController(GroupBuyService service, CurrentUserAccessor currentUserAccessor, EntityMediaService media)
     {
         _service = service;
         _currentUserAccessor = currentUserAccessor;
+        _media = media;
     }
 
     /// <summary>Compras abertas do território (as que fecham antes primeiro) ou as minhas (<c>scope=mine</c>). Query: territoryId, scope, pageNumber, pageSize (até 50).</summary>
@@ -42,7 +47,8 @@ public sealed class GroupBuysController : ControllerBase
         if (territoryId == Guid.Empty) return BadRequest(new { error = "territoryId is required." });
         var page = await _service.ListAsync(
             userId.Value, territoryId, string.Equals(scope, "mine", StringComparison.OrdinalIgnoreCase), pageNumber, pageSize, cancellationToken);
-        return Ok(new ListGroupBuysResponse(page.Items.Select(ToResponse).ToList(), page.HasMore));
+        var media = await _media.ListAsync(MediaOwnerType.GroupBuy, page.Items.Select(i => i.GroupBuy.Id).ToList(), cancellationToken);
+        return Ok(new ListGroupBuysResponse(page.Items.Select(i => ToResponse(i, media)).ToList(), page.HasMore));
     }
 
     /// <summary>Abre uma compra coletiva (só moradores). Prazo entre 1 hora e 180 dias; de 1 a 5 faixas de preço que não sobem.</summary>
@@ -67,7 +73,7 @@ public sealed class GroupBuysController : ControllerBase
                 request.DeadlineUtc),
             cancellationToken);
         if (!result.IsSuccess) return Failure(result.Error!.Value, result.Message);
-        return CreatedAtAction(nameof(Get), new { groupBuyId = result.Value!.Summary.GroupBuy.Id }, ToResponse(result.Value));
+        return CreatedAtAction(nameof(Get), new { groupBuyId = result.Value!.Summary.GroupBuy.Id }, await DetailAsync(result.Value!, cancellationToken));
     }
 
     /// <summary>Detalhe. Quem organizou vê também quem entrou e com quanto.</summary>
@@ -121,7 +127,7 @@ public sealed class GroupBuysController : ControllerBase
         var userId = await UserIdAsync(cancellationToken);
         if (userId is null) return Unauthorized();
         var result = await action(userId.Value, cancellationToken);
-        return result.IsSuccess ? Ok(ToResponse(result.Value!)) : Failure(result.Error!.Value, result.Message);
+        return result.IsSuccess ? Ok(await DetailAsync(result.Value!, cancellationToken)) : Failure(result.Error!.Value, result.Message);
     }
 
     private async Task<Guid?> UserIdAsync(CancellationToken cancellationToken)
@@ -141,7 +147,10 @@ public sealed class GroupBuysController : ControllerBase
 
     private static GroupBuyTierDto? Tier(GroupBuyTier? tier) => tier is null ? null : new GroupBuyTierDto(tier.MinQuantity, tier.PriceCents);
 
-    private static GroupBuyResponse ToResponse(GroupBuySummary s)
+    private async Task<GroupBuyDetailResponse> DetailAsync(GroupBuyDetail detail, CancellationToken cancellationToken) =>
+        ToResponse(detail, await _media.ListAsync(MediaOwnerType.GroupBuy, new[] { detail.Summary.GroupBuy.Id }, cancellationToken));
+
+    private static GroupBuyResponse ToResponse(GroupBuySummary s, IReadOnlyDictionary<Guid, IReadOnlyList<EntityMediaItem>> media)
     {
         var g = s.GroupBuy;
         return new GroupBuyResponse(
@@ -149,10 +158,10 @@ public sealed class GroupBuysController : ControllerBase
             g.Tiers.Select(t => new GroupBuyTierDto(t.MinQuantity, t.PriceCents)).ToList(),
             g.DeadlineUtc, g.Status.ToString(), new GroupBuyPersonResponse(g.OrganizerUserId, s.OrganizerDisplayName),
             s.TotalQuantity, s.ParticipantCount, Tier(s.ReachedTier), Tier(s.NextTier), s.IsOrganizer, s.MyQuantity,
-            s.IsJoinable, s.ParticipantNames, g.CreatedAtUtc);
+            s.IsJoinable, s.ParticipantNames, g.CreatedAtUtc, MediaItemResponse.For(media, g.Id));
     }
 
-    private static GroupBuyDetailResponse ToResponse(GroupBuyDetail d) => new(
-        ToResponse(d.Summary),
+    private static GroupBuyDetailResponse ToResponse(GroupBuyDetail d, IReadOnlyDictionary<Guid, IReadOnlyList<EntityMediaItem>> media) => new(
+        ToResponse(d.Summary, media),
         d.Participants.Select(p => new GroupBuyParticipantResponse(p.Participant.UserId, p.DisplayName, p.Participant.Quantity, p.Participant.JoinedAtUtc)).ToList());
 }

@@ -65,7 +65,9 @@ public sealed class MediaStorageOptions
     /// </summary>
     public IReadOnlySet<string> AllowedVideoMimeTypes { get; set; } = new HashSet<string>
     {
-        "video/mp4"
+        "video/mp4",
+        // Vídeos do iPhone (.mov).
+        "video/quicktime"
     };
 
     /// <summary>

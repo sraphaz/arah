@@ -9,6 +9,23 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Fotos e vídeos em pedidos, ofertas, hospedagens e compras coletivas (2026-12-04)
+
+- Quem pede, oferece, hospeda ou organiza uma compra coletiva agora mostra fotos e um vídeo: até 10 itens, 1 vídeo de até 50 MB (limites de mídia do território). A primeira foto é a capa.
+- **App**:
+  - os formulários têm o campo "Fotos e vídeos": escolher fotos, um vídeo ou tirar foto, remover e tocar a estrela para usar como capa;
+  - as listas mostram a capa no lugar do ícone (no cartão da hospedagem, a capa ocupa a faixa; no cartão da viagem, a capa do anúncio);
+  - o detalhe mostra um carrossel, e tocar abre em tela cheia com zoom nas fotos e o vídeo tocando;
+  - quem é dono troca as fotos depois pelo botão "Fotos e vídeos";
+  - se as fotos não subirem, o pedido, anúncio ou compra fica salvo e a pessoa é avisada.
+- **API**:
+  - `PUT api/v1/media/owners/{demand|stay-listing|group-buy}/{id}` troca a lista de uma vez, e só o dono pode;
+  - pedidos, hospedagens e compras trazem `media`; os pedidos de estadia trazem `listingCoverUrl`;
+  - cada funcionalidade diz quem é dono das suas fotos (`IMediaOwnerResolver`), e o serviço de mídia (`EntityMediaService`) não conhece nenhuma delas;
+  - vídeos `.mov` do iPhone (`video/quicktime`) passam a ser aceitos no upload.
+- Sem migração: os anexos usam a tabela de mídia que já existe, com três novos tipos de dono.
+- Testes: ordem e capa, só o dono troca, limites (serviço); no app, limites, envio só do que é novo, o campo, a galeria e a capa na lista de pedidos.
+
 ### Adicionado — Ofertas dos vizinhos em Demandas (2026-12-04)
 
 - Além de pedir ("procuro"), um morador agora pode oferecer ("ofereço"): aulas, consertos, coisas para dar ou vender. Na lista, as abas Tudo, Demandas e Ofertas seguem o `DemandsScreen` do handoff, e cada oferta leva o selo "Oferta".

@@ -240,7 +240,8 @@ class BffClient {
       final response = await _dio.post<dynamic>(
         path,
         data: formData,
-        options: Options(headers: headers),
+        // Vídeos podem levar minutos para subir em conexão lenta.
+        options: Options(headers: headers, sendTimeout: const Duration(minutes: 5)),
       );
       return _fromResponse(response);
     } on DioException catch (e, stackTrace) {

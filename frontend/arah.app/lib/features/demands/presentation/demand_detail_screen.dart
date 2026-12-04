@@ -7,6 +7,7 @@ import '../../../core/utils/relative_time.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../safety/presentation/widgets/safety_sheets.dart';
+import '../../media/presentation/media_widgets.dart';
 import '../data/demand.dart';
 import 'demand_labels.dart';
 import 'demands_providers.dart';
@@ -88,6 +89,21 @@ class _DemandDetailScreenState extends ConsumerState<DemandDetailScreen> {
                   symbol: 'check_circle',
                   expand: true,
                   onPressed: _busy ? null : () => _run(() => repo.fulfill(demand.id), l10n.demandFulfilledMsg),
+                ),
+              if (demand.isOpen)
+                ArahButton(
+                  label: l10n.mediaEdit,
+                  symbol: 'add_a_photo',
+                  kind: ArahButtonKind.secondary,
+                  size: ArahButtonSize.sm,
+                  expand: true,
+                  onPressed: _busy
+                      ? null
+                      : () => showEditMediaSheet(
+                            context,
+                            initial: demand.media,
+                            onSave: (draft) => repo.saveMedia(demand.id, draft),
+                          ),
                 ),
               if (demand.status == 'Active' || demand.status == 'Accepted')
                 ArahButton(
@@ -202,6 +218,10 @@ class _DemandHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (demand.media.isNotEmpty) ...[
+            MediaGallery(media: demand.media),
+            const SizedBox(height: ArahSpace.lg),
+          ],
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

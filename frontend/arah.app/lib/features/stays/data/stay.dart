@@ -1,6 +1,8 @@
 /// Hospedagem no território (FASE18) — modelos da jornada `stays`.
 library;
 
+import '../../media/data/media_item.dart';
+
 /// Tipos de acomodação, como a API manda (`WholeHome`, `PrivateRoom`, `SharedRoom`, `Camping`).
 enum StayKind {
   wholeHome('WholeHome'),
@@ -69,7 +71,11 @@ class StayListing {
     required this.hostName,
     this.isHost = false,
     this.booked = const [],
+    this.media = const [],
   });
+
+  /// Fotos e vídeos do lugar (a primeira foto é a capa).
+  final List<MediaItem> media;
 
   final String id;
   final String territoryId;
@@ -129,6 +135,7 @@ class StayListing {
         for (final b in (json['booked'] is List ? json['booked'] as List : const []))
           if (StayBookedRange.fromJson(b) case final range?) range,
       ],
+      media: MediaItem.listFrom(json['media']),
     );
   }
 }
@@ -159,7 +166,11 @@ class StayRequest {
     this.canCheckIn = false,
     this.canCheckOut = false,
     this.checkInInstructions,
+    this.listingCoverUrl,
   });
+
+  /// A capa do anúncio, para o cartão da viagem.
+  final String? listingCoverUrl;
 
   final String id;
   final String listingId;
@@ -238,6 +249,7 @@ class StayRequest {
       canCheckIn: json['canCheckIn'] == true,
       canCheckOut: json['canCheckOut'] == true,
       checkInInstructions: json['checkInInstructions']?.toString(),
+      listingCoverUrl: json['listingCoverUrl']?.toString(),
     );
   }
 }

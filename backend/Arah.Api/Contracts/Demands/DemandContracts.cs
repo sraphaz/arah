@@ -1,4 +1,6 @@
-﻿namespace Arah.Api.Contracts.Demands;
+﻿using Arah.Api.Contracts.Media;
+
+namespace Arah.Api.Contracts.Demands;
 
 /// <summary>Abrir um pedido. Kind: Item | Service. Visibility: Public | ResidentsOnly.</summary>
 public sealed record CreateDemandRequest(
@@ -36,7 +38,8 @@ public sealed record DemandResponse(
     bool IsMine,
     string? MyOfferStatus,
     DateTime CreatedAtUtc,
-    string Direction = "Need");
+    string Direction = "Need",
+    IReadOnlyList<MediaItemResponse>? Media = null);
 
 /// <summary>Uma oferta (só quem pediu e quem ofereceu veem).</summary>
 public sealed record DemandOfferResponse(

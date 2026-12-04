@@ -68,7 +68,9 @@ class _StayDetailScreenState extends ConsumerState<StayDetailScreen> {
                   StayBanner(
                     kind: l.kind,
                     label: stayKindLabel(l10n, l.kind),
-                    height: 150,
+                    height: l.media.isEmpty ? 150 : 240,
+                    media: l.media,
+                    gallery: true,
                     trailing: l.isActive ? null : Text(l10n.stayPaused, style: context.type.caption),
                   ),
                   Padding(

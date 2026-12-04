@@ -1,0 +1,47 @@
+id: F10-midia-comunitaria
+version: "1.0.0"
+title: "FASE10 — Fotos e vídeos em pedidos, ofertas, hospedagens e compras coletivas"
+owner: backend
+status: active
+phase: FASE10
+
+intent: |
+  Quem pede, oferece, hospeda ou organiza uma compra coletiva mostra o que está falando com
+  fotos e um vídeo. Reaproveita o upload que já existe (api/v1/media/upload) e os limites de mídia
+  do território; cada funcionalidade só diz quem é dono das suas fotos (IMediaOwnerResolver), sem
+  o serviço de mídia conhecer Demandas, Hospedagem ou Compra coletiva. O app envia cada arquivo,
+  troca a lista de uma vez (a primeira foto é a capa) e mostra capa nas listas, carrossel no
+  detalhe e tela cheia com zoom e vídeo.
+
+acceptance:
+  - id: AC-F10M-1
+    when: "Quando o dono troca as fotos (PUT api/v1/media/owners/{demand|stay-listing|group-buy}/{id})"
+    then: "a lista fica na ordem enviada, sem repetidos; lista vazia tira todas; as respostas de pedidos, hospedagens e compras trazem media, e os pedidos de estadia trazem a capa do anúncio"
+    status: covered
+    covered_by: "FullyQualifiedName~EntityMediaServiceTests.Owner_ReplacesPhotos_InOrder_AndListsComeBackInBatch"
+  - id: AC-F10M-2
+    then: "só quem pediu (pedido aberto), quem hospeda ou quem organiza (compra aberta) troca as fotos (403 para os outros, 404 se não existe); fotos novas precisam ser da própria pessoa"
+    status: covered
+    covered_by: "FullyQualifiedName~EntityMediaServiceTests.OnlyTheOwner_Changes_AndOnlyWithOwnUploads|FullyQualifiedName~EntityMediaServiceTests.StayListing_OnlyTheHost_ChangesPhotos"
+  - id: AC-F10M-3
+    then: "valem os limites de mídia do território (padrão: 10 itens, 1 vídeo de até 50 MB); áudio não entra; vídeo do iPhone (.mov) é aceito"
+    status: covered
+    covered_by: "FullyQualifiedName~EntityMediaServiceTests.Limits_TwoVideos_TooMany_AndAudioAreRefused"
+  - id: AC-F10M-4
+    when: "No app"
+    then: "formulários de pedido/oferta, hospedagem e compra coletiva têm o campo de fotos e vídeos (galeria, vídeo, câmera; remover; escolher a capa); se as fotos falharem, o resto fica salvo e a pessoa é avisada; detalhe mostra o carrossel e o dono edita as fotos depois"
+    status: covered
+    covered_by: "test/features/media/media_test.dart; test/features/demands/demands_test.dart"
+
+harness:
+  commands:
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~EntityMediaServiceTests"
+  agents:
+    - backend
+    - flutter
+
+links:
+  docs:
+    - docs/backlog-api/FASE10.md
+  tests:
+    - "FullyQualifiedName~EntityMediaServiceTests"

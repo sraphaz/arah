@@ -6,6 +6,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../safety/presentation/widgets/safety_sheets.dart';
+import '../../media/presentation/media_widgets.dart';
 import '../data/group_buy.dart';
 import 'group_buy_widgets.dart';
 import 'group_buys_providers.dart';
@@ -141,6 +142,20 @@ class _GroupBuyDetailScreenState extends ConsumerState<GroupBuyDetailScreen> {
             if (g.isOrganizer) ...[
               if (g.isOpen) ...[
                 ArahButton(
+                  label: l10n.mediaEdit,
+                  symbol: 'add_a_photo',
+                  kind: ArahButtonKind.secondary,
+                  size: ArahButtonSize.sm,
+                  expand: true,
+                  onPressed: _busy
+                      ? null
+                      : () => showEditMediaSheet(
+                            context,
+                            initial: g.media,
+                            onSave: (draft) => actions.saveMedia(g.id, draft),
+                          ),
+                ),
+                ArahButton(
                   label: l10n.groupBuyConfirm,
                   symbol: 'event_available',
                   kind: ArahButtonKind.secondary,
@@ -207,6 +222,10 @@ class _Hero extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (g.media.isNotEmpty) ...[
+            MediaGallery(media: g.media),
+            const SizedBox(height: ArahSpace.lg),
+          ],
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

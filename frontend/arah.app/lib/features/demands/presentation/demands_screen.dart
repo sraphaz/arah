@@ -9,6 +9,8 @@ import '../../../core/utils/relative_time.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../membership/presentation/providers/membership_provider.dart';
+import '../../media/data/media_item.dart';
+import '../../media/presentation/media_widgets.dart';
 import '../data/demand.dart';
 import 'create_demand_sheet.dart';
 import 'demand_labels.dart';
@@ -155,10 +157,14 @@ class DemandCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ArahIconTile(
-            symbol: demandKindSymbol(demand.kind),
-            tone: demand.isService ? ArahTone.water : ArahTone.event,
-          ),
+          // Com foto, a capa ocupa o lugar do ícone.
+          if (mediaCoverUrl(demand.media) case final cover?)
+            MediaCover(url: cover, size: 56)
+          else
+            ArahIconTile(
+              symbol: demandKindSymbol(demand.kind),
+              tone: demand.isService ? ArahTone.water : ArahTone.event,
+            ),
           const SizedBox(width: ArahSpace.md),
           Expanded(
             child: Column(

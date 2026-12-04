@@ -6,6 +6,8 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/demand.dart';
+import '../../media/presentation/media_draft.dart';
+import '../../media/presentation/media_widgets.dart';
 import 'demand_labels.dart';
 import 'demands_providers.dart';
 
@@ -35,6 +37,7 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
   final _description = TextEditingController();
   final _category = TextEditingController();
   final _budget = TextEditingController();
+  final _media = MediaDraft();
   String _kind = 'Service';
 
   /// `Need` (procuro) ou `Offer` (ofereço).
@@ -48,6 +51,7 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
     _description.dispose();
     _category.dispose();
     _budget.dispose();
+    _media.dispose();
     super.dispose();
   }
 
@@ -74,8 +78,19 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
             visibility: _residentsOnly ? 'ResidentsOnly' : 'Public',
             direction: _direction,
           );
+      // As fotos sobem depois do pedido criado; se falharem, o pedido fica e a pessoa é avisada.
+      var mediaFailed = false;
+      try {
+        await ref.read(demandsActionsProvider).saveMedia(created.demand.id, _media);
+      } catch (_) {
+        mediaFailed = true;
+      }
       if (!mounted) return;
-      showSuccessSnackBar(context, l10n.demandCreated);
+      if (mediaFailed) {
+        showErrorSnackBar(context, l10n.mediaSaveFailed);
+      } else {
+        showSuccessSnackBar(context, l10n.demandCreated);
+      }
       Navigator.of(context).pop(created);
     } catch (e) {
       if (!mounted) return;
@@ -142,6 +157,8 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(labelText: l10n.demandDescriptionLabel, alignLabelWithHint: true),
             ),
+            MediaPickerField(draft: _media, enabled: !_saving),
+            const SizedBox(height: ArahSpace.md),
             TextField(
               controller: _category,
               enabled: !_saving,

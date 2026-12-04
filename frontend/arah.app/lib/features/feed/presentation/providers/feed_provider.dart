@@ -5,7 +5,7 @@ import '../../../../core/network/bff_client.dart';
 import '../../../../core/providers/app_providers.dart';
 import '../../data/repositories/feed_repository.dart';
 import '../../domain/feed_interaction.dart';
-import '../../../media/data/repositories/media_repository.dart';
+export '../../../media/presentation/media_providers.dart' show mediaRepositoryProvider;
 
 /// Estado do feed com paginação: itens carregados, página atual, se há mais.
 class FeedState {
@@ -159,10 +159,6 @@ final filterFeedByInterestsProvider = StateProvider<bool>((ref) => false);
 
 /// Filtro opcional por tipo de post (General, Alert, etc.). Null = todos.
 final filterFeedTypeProvider = StateProvider<String?>((ref) => null);
-
-final mediaRepositoryProvider = Provider<MediaRepository>((ref) {
-  return MediaRepository(client: ref.watch(bffClientProvider));
-});
 
 final feedNotifierProvider =
     StateNotifierProvider.autoDispose.family<FeedNotifier, FeedState, String?>((ref, territoryId) {

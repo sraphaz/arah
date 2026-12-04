@@ -6,6 +6,8 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../demands/presentation/demand_labels.dart' show parseCents;
+import '../../media/presentation/media_draft.dart';
+import '../../media/presentation/media_widgets.dart';
 import '../data/group_buy.dart';
 import 'group_buy_widgets.dart';
 import 'group_buys_providers.dart';
@@ -89,9 +91,11 @@ class _CreateGroupBuySheetState extends ConsumerState<CreateGroupBuySheet> {
   ];
   DateTime _deadline = DateTime.now().add(const Duration(days: 14));
   bool _saving = false;
+  final _media = MediaDraft();
 
   @override
   void dispose() {
+    _media.dispose();
     for (final c in [_title, _description, _unit, _goal]) {
       c.dispose();
     }
@@ -150,8 +154,19 @@ class _CreateGroupBuySheetState extends ConsumerState<CreateGroupBuySheet> {
             tiers: tiers,
             deadline: _deadline,
           );
+      // As fotos sobem depois da compra criada; se falharem, a compra fica e a pessoa é avisada.
+      var mediaFailed = false;
+      try {
+        await ref.read(groupBuysActionsProvider).saveMedia(created.groupBuy.id, _media);
+      } catch (_) {
+        mediaFailed = true;
+      }
       if (!mounted) return;
-      showSuccessSnackBar(context, l10n.groupBuyCreated);
+      if (mediaFailed) {
+        showErrorSnackBar(context, l10n.mediaSaveFailed);
+      } else {
+        showSuccessSnackBar(context, l10n.groupBuyCreated);
+      }
       Navigator.of(context).pop(created);
     } catch (e) {
       if (!mounted) return;
@@ -192,6 +207,8 @@ class _CreateGroupBuySheetState extends ConsumerState<CreateGroupBuySheet> {
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(labelText: l10n.groupBuyDescriptionLabel, alignLabelWithHint: true),
             ),
+            MediaPickerField(draft: _media, enabled: !_saving),
+            const SizedBox(height: ArahSpace.md),
             Row(
               children: [
                 Expanded(

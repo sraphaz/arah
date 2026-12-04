@@ -4,6 +4,8 @@ import 'package:intl/intl.dart';
 import '../../../core/design_system.dart';
 import '../../../core/utils/money.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../media/data/media_item.dart';
+import '../../media/presentation/media_widgets.dart';
 import '../data/stay.dart';
 
 /// Centavos em reais, sem centavos quando o valor é redondo (R\$ 180).
@@ -64,18 +66,51 @@ ArahTone stayKindTone(StayKind kind) => switch (kind) {
     };
 
 /// Faixa colorida com o ícone do tipo de acomodação (o "banner" dos cards do `HostingScreen`).
+/// Com fotos, a faixa mostra a capa ([media] na lista) ou o carrossel ([gallery] no detalhe).
 class StayBanner extends StatelessWidget {
-  const StayBanner({super.key, required this.kind, required this.label, this.height = 128, this.trailing});
+  const StayBanner({
+    super.key,
+    required this.kind,
+    required this.label,
+    this.height = 128,
+    this.trailing,
+    this.media = const [],
+    this.gallery = false,
+  });
 
   final StayKind kind;
   final String label;
   final double height;
   final Widget? trailing;
+  final List<MediaItem> media;
+  final bool gallery;
 
   @override
   Widget build(BuildContext context) {
     final tone = stayKindTone(kind);
     final colors = context.appColors;
+    final cover = mediaCoverUrl(media);
+    final Widget? photo = gallery && media.isNotEmpty
+        ? MediaGallery(media: media, height: height, radius: 0)
+        : (cover != null ? MediaImage(url: cover) : null);
+    if (photo != null) {
+      return SizedBox(
+        height: height,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            photo,
+            Positioned(
+              top: ArahSpace.sm,
+              left: ArahSpace.sm,
+              child: _Pill(onPhoto: true, child: Text(label, style: context.type.caption.copyWith(color: colors.onSurface))),
+            ),
+            if (trailing != null)
+              Positioned(top: ArahSpace.sm, right: ArahSpace.sm, child: _Pill(onPhoto: true, child: trailing!)),
+          ],
+        ),
+      );
+    }
     return Container(
       height: height,
       decoration: BoxDecoration(
@@ -101,15 +136,18 @@ class StayBanner extends StatelessWidget {
 }
 
 class _Pill extends StatelessWidget {
-  const _Pill({required this.child});
+  const _Pill({required this.child, this.onPhoto = false});
 
   final Widget child;
+
+  /// Sobre foto clara o fundo fica mais opaco, para o texto não sumir.
+  final bool onPhoto;
 
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: context.appColors.surface.withValues(alpha: 0.62),
+        color: context.appColors.surface.withValues(alpha: onPhoto ? 0.88 : 0.62),
         borderRadius: BorderRadius.circular(ArahRadius.pill),
       ),
       child: Padding(
@@ -144,6 +182,7 @@ class StayCard extends StatelessWidget {
             StayBanner(
               kind: listing.kind,
               label: stayKindLabel(l10n, listing.kind),
+              media: listing.media,
               trailing: !listing.isActive
                   ? Text(l10n.stayPaused, style: context.type.caption)
                   : (listing.instantBook ? Text(l10n.stayInstantBadge, style: context.type.caption) : null),

@@ -44,14 +44,15 @@ class _DemandDetailScreenState extends ConsumerState<DemandDetailScreen> {
 
   Future<void> _cancel(Demand demand) async {
     final l10n = AppLocalizations.of(context)!;
+    final label = demand.isTrade ? l10n.tradeCancel : (demand.isOffer ? l10n.demandCancelOffer : l10n.demandCancel);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(l10n.demandCancel),
+        title: Text(label),
         content: Text(l10n.demandCancelConfirm),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.demandCancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(label)),
         ],
       ),
     );
@@ -107,7 +108,9 @@ class _DemandDetailScreenState extends ConsumerState<DemandDetailScreen> {
                 ),
               if (demand.status == 'Active' || demand.status == 'Accepted')
                 ArahButton(
-                  label: l10n.demandCancel,
+                  label: demand.isTrade
+                      ? l10n.tradeCancel
+                      : (demand.isOffer ? l10n.demandCancelOffer : l10n.demandCancel),
                   kind: ArahButtonKind.ghost,
                   size: ArahButtonSize.sm,
                   expand: true,
@@ -249,7 +252,7 @@ class _DemandHeader extends StatelessWidget {
           Text(
             [
               demandKindLabel(l10n, demand.kind),
-              if (!demand.isMine) l10n.demandBy(demand.creatorName),
+              if (!demand.isMine) (demand.direction == 'Need' ? l10n.demandBy(demand.creatorName) : l10n.demandPostedBy(demand.creatorName)),
               relativeTimeLabel(context, demand.createdAt),
               if (demand.visibility == 'ResidentsOnly') l10n.demandResidentsOnly,
             ].where((s) => s.isNotEmpty).join(' · '),

@@ -7155,6 +7155,24 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'quer: {wants}'**
   String tradeWants(String wants);
+
+  /// No description provided for @demandPostedBy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Publicado por {name}'**
+  String demandPostedBy(String name);
+
+  /// No description provided for @tradeCancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar troca'**
+  String get tradeCancel;
+
+  /// No description provided for @demandCancelOffer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encerrar oferta'**
+  String get demandCancelOffer;
 }
 
 class _AppLocalizationsDelegate

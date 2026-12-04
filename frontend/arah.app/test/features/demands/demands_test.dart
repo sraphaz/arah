@@ -299,13 +299,18 @@ void main() {
     await tester.pumpWidget(_app(repo, const TradesScreen()));
     await tester.pumpAndSettle();
     expect(repo.calls, contains('list:open:1:Trade'));
+    expect(find.text('Publicado por Dona Marta'), findsNothing); // o cartão mostra só o nome
     expect(find.text('Bicicleta aro 26'), findsOneWidget);
     expect(find.text('Conserto de bicicleta'), findsNothing);
     expect(find.text('quer: ferramentas de jardim'), findsOneWidget);
+    await tester.tap(find.text('Minhas trocas'));
+    await tester.pumpAndSettle();
+    expect(repo.calls, contains('list:mine:1:Trade'));
 
     await tester.pumpWidget(_app(repo, const DemandDetailScreen(demandId: 't1')));
     await tester.pumpAndSettle();
     expect(find.text('Propor troca'), findsOneWidget);
+    expect(find.textContaining('Publicado por Dona Marta'), findsOneWidget);
     expect(find.widgetWithText(TextField, 'Preço (em branco: de graça ou a combinar)'), findsNothing);
     await tester.enterText(find.widgetWithText(TextField, 'O que você oferece em troca'), 'Uma enxada e um ancinho');
     await tester.scrollUntilVisible(find.text('Enviar proposta'), 200, scrollable: find.byType(Scrollable).first);

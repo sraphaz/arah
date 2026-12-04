@@ -3784,4 +3784,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String tradeWants(String wants) {
     return 'wants: ${wants}';
   }
+
+  @override
+  String demandPostedBy(String name) {
+    return 'Posted by ${name}';
+  }
+
+  @override
+  String get tradeCancel => 'Cancel trade';
+
+  @override
+  String get demandCancelOffer => 'Close offer';
 }

@@ -1346,5 +1346,9 @@
   "tradeProposeShort": "Propor",
   "tradeBadge": "Troca",
   "tradeWants": "quer: {wants}",
-  "@tradeWants": {"placeholders": {"wants": {"type": "String"}}}
+  "@tradeWants": {"placeholders": {"wants": {"type": "String"}}},
+  "demandPostedBy": "Publicado por {name}",
+  "@demandPostedBy": {"placeholders": {"name": {"type": "String"}}},
+  "tradeCancel": "Cancelar troca",
+  "demandCancelOffer": "Encerrar oferta"
 }

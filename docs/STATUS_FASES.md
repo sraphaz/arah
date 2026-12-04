@@ -1,4 +1,4 @@
-# Status das Fases - Backlog API
+﻿# Status das Fases - Backlog API
 
 **Última Atualização**: 2026-12-03  
 **Canvas executivo**: [ops/EXECUTIVE_CANVAS.md](./ops/EXECUTIVE_CANVAS.md)  
@@ -25,7 +25,7 @@
 **Métricas (app)**: ✅ membros, novos membros, posts, eventos e vendas dos últimos 30 dias (sem o gráfico semanal: a API não tem série por dia)  
 **Gestão (UX)**: 🔄 curadoria no visual do `ManageScreen` (cabeçalho, números, fila, votação)  
 **Minha loja (UX)**: 🔄 convite para abrir e painel da loja no visual do `StoreScreen`; vendas e perguntas recebidas  
-**Governança (UX)**: 🔄 votações no visual do `ElectionsScreen` do handoff, com resultado nas opções  
+**Governança (UX)**: 🔄 votações no visual do `ElectionsScreen` do handoff, com resultado nas opções e eleições com candidatos moradores  
 **Mapa (UX)**: 🔄 mapa interativo escuro no estilo do `MapCanvas` do handoff; mapa colaborativo (sugerir lugar e confirmar que existe)  
 **Conversa e conta (UX onda 3)**: 🔄 detalhe do post com comentários na tela, chat em balões, Salvos (no servidor, iguais em qualquer aparelho) e Configurações  
 **Telas secundárias (UX onda 1)**: 🔄 fundo do tema, cabeçalho de voltar do handoff, textos e estados vazios; ondas 2 (telas principais) e 3 (funcionalidades que faltam) pendentes

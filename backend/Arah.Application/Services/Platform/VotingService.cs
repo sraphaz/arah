@@ -17,6 +17,7 @@ public sealed class VotingService
     private readonly IUnitOfWork _unitOfWork;
     private readonly TerritoryCharacterizationService? _characterizationService;
     private readonly TerritoryModerationService? _moderationService;
+    private readonly CuratorElectionService? _curatorElection;
 
     public VotingService(
         IVotingRepository votingRepository,
@@ -25,8 +26,10 @@ public sealed class VotingService
         AccessEvaluator accessEvaluator,
         IUnitOfWork unitOfWork,
         TerritoryCharacterizationService? characterizationService = null,
-        TerritoryModerationService? moderationService = null)
+        TerritoryModerationService? moderationService = null,
+        CuratorElectionService? curatorElection = null)
     {
+        _curatorElection = curatorElection;
         _votingRepository = votingRepository;
         _voteRepository = voteRepository;
         _membershipRepository = membershipRepository;
@@ -53,7 +56,7 @@ public sealed class VotingService
         IReadOnlyList<VotingCandidate>? candidates = null)
     {
         candidates ??= Array.Empty<VotingCandidate>();
-        if (type == VotingType.Election)
+        if (type.IsElection())
         {
             // Na eleição, as opções são os candidatos (o nome na cédula).
             if (candidates.Count < 2)
@@ -277,6 +280,17 @@ public sealed class VotingService
         }
 
         var results = await _voteRepository.CountByOptionAsync(voting.Id, cancellationToken);
+        if (voting.Type == VotingType.CuratorElection)
+        {
+            // Os mais votados viram curadores; trata a fundação, se houver.
+            if (_curatorElection is not null)
+            {
+                await _curatorElection.ApplyAsync(voting, results, cancellationToken);
+            }
+
+            return;
+        }
+
         if (results.Count == 0)
         {
             return;
@@ -356,7 +370,7 @@ public sealed class VotingService
                 VotingType.FeatureFlag => _accessEvaluator is not null && await _accessEvaluator.HasCapabilityAsync(
                     userId, territoryId, MembershipCapabilityType.Curator, cancellationToken),
                 VotingType.CommunityPolicy => membership.Role == MembershipRole.Resident,
-                VotingType.Election => _accessEvaluator is not null && await _accessEvaluator.HasCapabilityAsync(
+                VotingType.Election or VotingType.CuratorElection => _accessEvaluator is not null && await _accessEvaluator.HasCapabilityAsync(
                     userId, territoryId, MembershipCapabilityType.Curator, cancellationToken),
                 _ => false
             };

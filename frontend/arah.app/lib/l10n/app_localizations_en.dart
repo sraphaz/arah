@@ -3795,4 +3795,161 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get demandCancelOffer => 'Close offer';
+
+  @override
+  String get deliveriesLead => 'Ask a neighbor to carry something within the territory, or make deliveries yourself. The fee is agreed with the courier.';
+
+  @override
+  String get deliveriesTabMine => 'My requests';
+
+  @override
+  String get deliveriesTabOpen => 'To deliver';
+
+  @override
+  String get deliveriesTabRuns => 'My runs';
+
+  @override
+  String get deliveryRequest => 'Request a delivery';
+
+  @override
+  String get deliveryNewTitle => 'New delivery';
+
+  @override
+  String get deliveryPickupLabel => 'Pick up at';
+
+  @override
+  String get deliveryDropoffLabel => 'Deliver to';
+
+  @override
+  String get deliveryDescriptionLabel => 'What is being carried';
+
+  @override
+  String get deliverySizeSmall => 'Small';
+
+  @override
+  String get deliverySizeMedium => 'Medium';
+
+  @override
+  String get deliverySizeLarge => 'Large (car)';
+
+  @override
+  String get deliveryFeeLabel => 'How much you pay the courier (optional)';
+
+  @override
+  String get deliveryFeeToAgree => 'To be agreed';
+
+  @override
+  String get deliveryInvalidForm => 'Fill in pickup, drop-off and what is being carried.';
+
+  @override
+  String get deliveryCreated => 'Request sent to couriers.';
+
+  @override
+  String get deliveryStatusOpen => 'Waiting for a courier';
+
+  @override
+  String get deliveryStatusAccepted => 'Courier on the way';
+
+  @override
+  String get deliveryStatusPickedUp => 'Picked up';
+
+  @override
+  String get deliveryStatusDelivered => 'Delivered';
+
+  @override
+  String get deliveryStatusCancelled => 'Cancelled';
+
+  @override
+  String get deliveryAccept => 'Accept delivery';
+
+  @override
+  String get deliveryPickUp => 'Picked up';
+
+  @override
+  String get deliveryDeliver => 'Delivered';
+
+  @override
+  String get deliveryRelease => 'I cannot go';
+
+  @override
+  String get deliveryCancel => 'Cancel delivery';
+
+  @override
+  String get deliveryCancelConfirm => 'The courier, if any, will be notified.';
+
+  @override
+  String get deliveryDone => 'Done.';
+
+  @override
+  String get deliveryTalk => 'Message';
+
+  @override
+  String get deliveryBecomeCourier => 'I want to deliver';
+
+  @override
+  String get deliveryCourierLead => 'Couriers receive the territory requests and choose which to take.';
+
+  @override
+  String get deliveryCourierTitle => 'How do you deliver?';
+
+  @override
+  String get deliveryVehicleOnFoot => 'On foot';
+
+  @override
+  String get deliveryVehicleBicycle => 'Bicycle';
+
+  @override
+  String get deliveryVehicleMotorcycle => 'Motorcycle';
+
+  @override
+  String get deliveryVehicleCar => 'Car';
+
+  @override
+  String get deliveryAvailable => 'Available for deliveries';
+
+  @override
+  String get deliveryCourierSaved => 'Done: you will receive requests.';
+
+  @override
+  String get deliveryCourierOff => 'You are unavailable. Turn it on to see and take requests.';
+
+  @override
+  String get deliveryOnlyResidentsDeliver => 'Only residents can deliver.';
+
+  @override
+  String get deliveriesEmptyMine => 'You have not requested deliveries yet.';
+
+  @override
+  String get deliveriesEmptyOpen => 'No requests waiting for a courier.';
+
+  @override
+  String get deliveriesEmptyRuns => 'You have not made deliveries yet.';
+
+  @override
+  String get deliveryAsCourierSettings => 'Adjust';
+
+  @override
+  String get deliveryTimeline => 'Progress';
+
+  @override
+  String get deliveryRequestedAt => 'Requested';
+
+  @override
+  String get deliverySize => 'Size';
+
+  @override
+  String get deliveryFee => 'Fee';
+
+  @override
+  String get deliveryWaitingCourier => 'The territory couriers were notified.';
+
+  @override
+  String deliveryCourierLine(String name) {
+    return 'Courier: ${name}';
+  }
+
+  @override
+  String deliveryRequesterLine(String name) {
+    return 'Requested by ${name}';
+  }
 }

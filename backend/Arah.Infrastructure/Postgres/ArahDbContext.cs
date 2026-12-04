@@ -26,6 +26,8 @@ public sealed partial class ArahDbContext : DbContext
     public DbSet<StayListingRecord> StayListings => Set<StayListingRecord>();
     public DbSet<StayRequestRecord> StayRequests => Set<StayRequestRecord>();
     public DbSet<ReceivingAccountRecord> ReceivingAccounts => Set<ReceivingAccountRecord>();
+    public DbSet<CourierProfileRecord> CourierProfiles => Set<CourierProfileRecord>();
+    public DbSet<DeliveryRequestRecord> DeliveryRequests => Set<DeliveryRequestRecord>();
     public DbSet<VotingRecord> Votings => Set<VotingRecord>();
     public DbSet<VoteRecord> Votes => Set<VoteRecord>();
     public DbSet<TerritoryModerationRuleRecord> TerritoryModerationRules => Set<TerritoryModerationRuleRecord>();
@@ -206,5 +208,6 @@ public sealed partial class ArahDbContext : DbContext
         ConfigureGroupBuys(modelBuilder);
         ConfigureStays(modelBuilder);
         ConfigureReceivingAccounts(modelBuilder);
+        ConfigureDeliveries(modelBuilder);
     }
 }

@@ -9,6 +9,22 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Entregas entre vizinhos, 1ª entrega (2026-12-04)
+
+- **Entregas** saiu do "Em breve".
+- Quem entrega:
+  - moradores se cadastram como entregadores ("Quero entregar": a pé, bicicleta, moto ou carro) e ligam ou desligam a disponibilidade;
+  - quem está disponível e consegue levar recebe aviso de pedido novo (coisa grande, só de carro);
+  - um entregador aceita, e só um; ele retira e entrega, e pode desistir antes de retirar.
+- Quem pede:
+  - qualquer membro pede uma entrega dizendo onde buscar, onde entregar, o que é, o tamanho e quanto paga (ou a combinar);
+  - acompanha o andamento, conversa pela mensagem e pode cancelar até a retirada.
+- O pagamento ainda é combinado entre os dois.
+- **App**: tela do `DeliveryScreen` do handoff com as abas Meus pedidos, Para entregar e Minhas corridas, os botões "Solicitar entrega" e "Quero entregar", e o detalhe com trajeto, andamento e ações de cada papel. Os avisos de entrega abrem a entrega.
+- **API**: `api/v1/deliveries` (lista por `scope`, pedir, aceitar, retirar, entregar, desistir, cancelar) e `api/v1/deliveries/courier`; jornada `deliveries` no BFF, fora do cache. As mudanças de andamento são UPDATEs condicionais, então dois entregadores não pegam a mesma entrega.
+- **Banco**: tabelas `courier_profiles` e `delivery_requests` (migração `AddDeliveries`).
+- Testes: serviço (cadastro, aviso, aceite único, ordem, desistência, cancelamento, bloqueio); API; app (lista, pedido, cadastro de entregador, retirada, aviso).
+
 ### Adicionado — Trocas comunitárias, 1ª entrega (2026-12-04)
 
 - **Trocas** saiu do "Em breve". Funciona assim:

@@ -83,3 +83,9 @@ Implementar sistema de **entregas territoriais** que permite:
 **Status**: ⏳ **FASE 21 PENDENTE**  
 **Depende de**: Fases 6, 7 (Marketplace, Payout)  
 **Crítico para**: Autonomia Comunitária e Otimização de Recursos
+
+---
+
+## 1ª entrega (2026-12-04)
+
+Entregadores do território, pedidos de entrega com aceite atômico, retirada, entrega, desistência, cancelamento e avisos; app com as três abas do `DeliveryScreen`. Spec [`F21-entregas`](../specs/features/F21-entregas.spec.yaml). Ficam para depois: otimização de rotas, rastreamento ao vivo, pagamento pelo app (com o provedor e o "Receber pelo Arah") e verificação comunitária dos entregadores.

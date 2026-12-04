@@ -195,6 +195,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<DemandService>();
         services.AddScoped<GroupBuyService>();
         services.AddScoped<StayService>();
+        services.AddScoped<DeliveryService>();
         // FASE10: fotos e vídeos de pedidos, ofertas, hospedagens e compras coletivas.
         services.AddScoped<Arah.Application.Services.Media.IMediaOwnerResolver, Arah.Application.Services.Media.DemandMediaOwnerResolver>();
         services.AddScoped<Arah.Application.Services.Media.IMediaOwnerResolver, Arah.Application.Services.Media.StayListingMediaOwnerResolver>();
@@ -300,6 +301,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IEventHandler<PrivacyPolicyPublishedEvent>, PrivacyPolicyPublishedNotificationHandler>();
         services.AddScoped<IEventHandler<ConnectionRequestedEvent>, ConnectionRequestedNotificationHandler>();
         services.AddScoped<IEventHandler<DemandNotificationEvent>, DemandNotificationHandler>();
+        services.AddScoped<IEventHandler<DeliveryNotificationEvent>, DeliveryNotificationHandler>();
         services.AddScoped<IEventHandler<GroupBuyNotificationEvent>, GroupBuyNotificationHandler>();
         services.AddScoped<IEventHandler<ConnectionAcceptedEvent>, ConnectionAcceptedNotificationHandler>();
 

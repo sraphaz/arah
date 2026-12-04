@@ -1,0 +1,204 @@
+using Arah.Application.Events;
+using Arah.Application.Services;
+using Arah.Domain.Deliveries;
+using Arah.Domain.Membership;
+using Arah.Infrastructure.InMemory;
+using Arah.Infrastructure.Shared.InMemory;
+using Arah.Modules.Moderation.Domain.Moderation;
+using Arah.Tests.TestHelpers;
+using Xunit;
+
+namespace Arah.Tests.Application;
+
+/// <summary>
+/// Entregas entre vizinhos (FASE21): quem entrega, quem pede, quem vê, aceitar (um só), retirar,
+/// entregar, desistir, cancelar e os avisos.
+/// </summary>
+public sealed class DeliveryServiceTests
+{
+    private sealed class CapturingEventBus : IEventBus
+    {
+        public List<DeliveryNotificationEvent> Events { get; } = new();
+
+        public Task PublishAsync<TEvent>(TEvent appEvent, CancellationToken cancellationToken)
+            where TEvent : IAppEvent
+        {
+            if (appEvent is DeliveryNotificationEvent e) Events.Add(e);
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed record Fixture(
+        DeliveryService Service,
+        InMemoryTerritoryMembershipRepository Memberships,
+        InMemoryUserBlockRepository Blocks,
+        CapturingEventBus Bus,
+        Guid TerritoryId);
+
+    private static Fixture Create()
+    {
+        var shared = new InMemorySharedStore();
+        var data = new InMemoryDataStore();
+        var memberships = new InMemoryTerritoryMembershipRepository(shared);
+        var users = new InMemoryUserRepository(shared);
+        var access = new AccessEvaluator(
+            memberships,
+            new InMemoryMembershipCapabilityRepository(shared),
+            new InMemorySystemPermissionRepository(shared),
+            new MembershipAccessRules(memberships, new InMemoryMembershipSettingsRepository(shared), users, new InMemoryFeatureFlagService()),
+            CacheTestHelper.CreateDistributedCacheService());
+        var blocks = new InMemoryUserBlockRepository(data);
+        var bus = new CapturingEventBus();
+        var service = new DeliveryService(
+            new InMemoryDeliveryRepository(shared), memberships, access, users, blocks, new InMemoryUnitOfWork(), bus);
+        return new Fixture(service, memberships, blocks, bus, Guid.NewGuid());
+    }
+
+    private static async Task<Guid> MemberAsync(Fixture f, MembershipRole role)
+    {
+        var userId = Guid.NewGuid();
+        await f.Memberships.AddAsync(
+            new TerritoryMembership(
+                Guid.NewGuid(), userId, f.TerritoryId, role,
+                role == MembershipRole.Resident ? ResidencyVerification.GeoVerified : ResidencyVerification.None,
+                null, null, DateTime.UtcNow),
+            CancellationToken.None);
+        return userId;
+    }
+
+    private static async Task<Guid> CourierAsync(Fixture f, CourierVehicle vehicle = CourierVehicle.Bicycle, bool available = true)
+    {
+        var userId = await MemberAsync(f, MembershipRole.Resident);
+        var result = await f.Service.SetCourierAsync(userId, f.TerritoryId, vehicle, available, CancellationToken.None);
+        Assert.True(result.IsSuccess, result.Message);
+        return userId;
+    }
+
+    private static async Task<DeliveryRequest> RequestAsync(Fixture f, Guid requester, DeliverySize size = DeliverySize.Small)
+    {
+        var result = await f.Service.CreateAsync(
+            requester,
+            new CreateDeliveryInput(f.TerritoryId, "Padaria da praça", "Rua das Flores, 12", "Duas sacolas de pão", size, 800),
+            CancellationToken.None);
+        Assert.True(result.IsSuccess, result.Message);
+        return result.Value!.Request;
+    }
+
+    [Fact]
+    public async Task OnlyResidentsDeliver_MembersRequest_AndAvailableCouriersAreNotified()
+    {
+        var f = Create();
+        var visitor = await MemberAsync(f, MembershipRole.Visitor);
+        var bike = await CourierAsync(f);
+        var car = await CourierAsync(f, CourierVehicle.Car);
+        var resting = await CourierAsync(f, available: false);
+
+        var visitorCourier = await f.Service.SetCourierAsync(visitor, f.TerritoryId, CourierVehicle.OnFoot, true, CancellationToken.None);
+        Assert.Equal(CommunityError.Forbidden, visitorCourier.Error);
+
+        var outsider = await f.Service.CreateAsync(Guid.NewGuid(),
+            new CreateDeliveryInput(f.TerritoryId, "A", "B", "C", DeliverySize.Small, null), CancellationToken.None);
+        Assert.Equal(CommunityError.Forbidden, outsider.Error);
+
+        var invalid = await f.Service.CreateAsync(visitor,
+            new CreateDeliveryInput(f.TerritoryId, " ", "B", "C", DeliverySize.Small, null), CancellationToken.None);
+        Assert.Equal(CommunityError.Invalid, invalid.Error);
+
+        await RequestAsync(f, visitor);
+        Assert.Equal(new[] { bike, car }.OrderBy(x => x), f.Bus.Events.Select(e => e.RecipientUserId).OrderBy(x => x));
+        Assert.All(f.Bus.Events, e => Assert.Equal(DeliveryNotificationKind.NewRequest, e.Kind));
+        Assert.DoesNotContain(f.Bus.Events, e => e.RecipientUserId == resting);
+
+        // Coisa grande: só quem tem carro é avisado e pode aceitar.
+        f.Bus.Events.Clear();
+        var large = await RequestAsync(f, visitor, DeliverySize.Large);
+        Assert.Equal(car, Assert.Single(f.Bus.Events).RecipientUserId);
+        var bikeOnLarge = await f.Service.AcceptAsync(bike, large.Id, CancellationToken.None);
+        Assert.Equal(CommunityError.Invalid, bikeOnLarge.Error);
+    }
+
+    [Fact]
+    public async Task OneCourierTakesIt_ThenPicksUp_AndDelivers_WithNotices()
+    {
+        var f = Create();
+        var requester = await MemberAsync(f, MembershipRole.Visitor);
+        var ana = await CourierAsync(f);
+        var bruno = await CourierAsync(f);
+        var request = await RequestAsync(f, requester);
+        f.Bus.Events.Clear();
+
+        Assert.Equal(CommunityError.Forbidden, (await f.Service.AcceptAsync(requester, request.Id, CancellationToken.None)).Error);
+
+        var accepted = await f.Service.AcceptAsync(ana, request.Id, CancellationToken.None);
+        Assert.True(accepted.IsSuccess, accepted.Message);
+        Assert.Equal(DeliveryStatus.Accepted, accepted.Value!.Request.Status);
+        Assert.True(accepted.Value.IsCourier);
+        Assert.Equal(CourierVehicle.Bicycle, accepted.Value.CourierVehicle);
+
+        var late = await f.Service.AcceptAsync(bruno, request.Id, CancellationToken.None);
+        Assert.Equal(CommunityError.NotFound, late.Error); // já não está aberto para ele ver
+
+        // Só o entregador anda com a entrega, e na ordem.
+        Assert.Equal(CommunityError.Forbidden, (await f.Service.PickUpAsync(requester, request.Id, CancellationToken.None)).Error);
+        Assert.Equal(CommunityError.Conflict, (await f.Service.DeliverAsync(ana, request.Id, CancellationToken.None)).Error);
+        Assert.True((await f.Service.PickUpAsync(ana, request.Id, CancellationToken.None)).IsSuccess);
+
+        // Depois da retirada, quem pediu não cancela mais.
+        Assert.Equal(CommunityError.Conflict, (await f.Service.CancelAsync(requester, request.Id, CancellationToken.None)).Error);
+
+        var delivered = await f.Service.DeliverAsync(ana, request.Id, CancellationToken.None);
+        Assert.Equal(DeliveryStatus.Delivered, delivered.Value!.Request.Status);
+        Assert.NotNull(delivered.Value.Request.DeliveredAtUtc);
+
+        Assert.Equal(
+            new[] { DeliveryNotificationKind.Accepted, DeliveryNotificationKind.PickedUp, DeliveryNotificationKind.Delivered },
+            f.Bus.Events.Select(e => e.Kind));
+        Assert.All(f.Bus.Events, e => Assert.Equal(requester, e.RecipientUserId));
+
+        var mine = await f.Service.ListAsync(requester, f.TerritoryId, DeliveryScope.Mine, 1, 20, CancellationToken.None);
+        var anaRuns = await f.Service.ListAsync(ana, f.TerritoryId, DeliveryScope.Courier, 1, 20, CancellationToken.None);
+        Assert.Single(mine.Items);
+        Assert.Equal("Duas sacolas de pão", Assert.Single(anaRuns.Items).Request.Description);
+    }
+
+    [Fact]
+    public async Task ReleaseReopens_CancelWarnsTheCourier_AndOpenListHidesOwnAndBlocked()
+    {
+        var f = Create();
+        var requester = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await CourierAsync(f);
+        var blocked = await CourierAsync(f);
+        await f.Blocks.AddAsync(new UserBlock(requester, blocked, DateTime.UtcNow), CancellationToken.None);
+        var request = await RequestAsync(f, requester);
+
+        // Quem pediu bloqueou: não vê nem é avisado.
+        Assert.DoesNotContain(f.Bus.Events, e => e.RecipientUserId == blocked);
+        Assert.Empty((await f.Service.ListAsync(blocked, f.TerritoryId, DeliveryScope.Open, 1, 20, CancellationToken.None)).Items);
+        Assert.Empty((await f.Service.ListAsync(requester, f.TerritoryId, DeliveryScope.Open, 1, 20, CancellationToken.None)).Items);
+        Assert.Single((await f.Service.ListAsync(ana, f.TerritoryId, DeliveryScope.Open, 1, 20, CancellationToken.None)).Items);
+
+        await f.Service.AcceptAsync(ana, request.Id, CancellationToken.None);
+        var released = await f.Service.ReleaseAsync(ana, request.Id, CancellationToken.None);
+        Assert.Equal(DeliveryStatus.Open, released.Value!.Request.Status);
+        Assert.Null(released.Value.Request.CourierUserId);
+        Assert.Equal(DeliveryNotificationKind.Released, f.Bus.Events.Last().Kind);
+
+        await f.Service.AcceptAsync(ana, request.Id, CancellationToken.None);
+        Assert.Equal(CommunityError.Forbidden, (await f.Service.CancelAsync(ana, request.Id, CancellationToken.None)).Error);
+        var cancelled = await f.Service.CancelAsync(requester, request.Id, CancellationToken.None);
+        Assert.Equal(DeliveryStatus.Cancelled, cancelled.Value!.Request.Status);
+        var notice = f.Bus.Events.Last();
+        Assert.Equal(DeliveryNotificationKind.Cancelled, notice.Kind);
+        Assert.Equal(ana, notice.RecipientUserId);
+    }
+
+    [Fact]
+    public void Notices_HaveTheRouteInTheText()
+    {
+        var (kind, title, body) = DeliveryNotificationHandler.BuildMessage(new DeliveryNotificationEvent(
+            Guid.NewGuid(), DeliveryNotificationKind.PickedUp, Guid.NewGuid(), Guid.NewGuid(), "Padaria", "Rua 12", DateTime.UtcNow));
+        Assert.Equal("delivery.pickedup", kind);
+        Assert.Equal("A caminho", title);
+        Assert.Contains("Padaria → Rua 12", body);
+    }
+}

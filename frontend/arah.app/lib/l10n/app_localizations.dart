@@ -7173,6 +7173,312 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Encerrar oferta'**
   String get demandCancelOffer;
+
+  /// No description provided for @deliveriesLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Peça a um vizinho para levar algo dentro do território, ou faça entregas você mesmo. O valor é combinado com quem entrega.'**
+  String get deliveriesLead;
+
+  /// No description provided for @deliveriesTabMine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Meus pedidos'**
+  String get deliveriesTabMine;
+
+  /// No description provided for @deliveriesTabOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para entregar'**
+  String get deliveriesTabOpen;
+
+  /// No description provided for @deliveriesTabRuns.
+  ///
+  /// In pt, this message translates to:
+  /// **'Minhas corridas'**
+  String get deliveriesTabRuns;
+
+  /// No description provided for @deliveryRequest.
+  ///
+  /// In pt, this message translates to:
+  /// **'Solicitar entrega'**
+  String get deliveryRequest;
+
+  /// No description provided for @deliveryNewTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova entrega'**
+  String get deliveryNewTitle;
+
+  /// No description provided for @deliveryPickupLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Onde buscar'**
+  String get deliveryPickupLabel;
+
+  /// No description provided for @deliveryDropoffLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Onde entregar'**
+  String get deliveryDropoffLabel;
+
+  /// No description provided for @deliveryDescriptionLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que vai ser levado'**
+  String get deliveryDescriptionLabel;
+
+  /// No description provided for @deliverySizeSmall.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pequeno'**
+  String get deliverySizeSmall;
+
+  /// No description provided for @deliverySizeMedium.
+  ///
+  /// In pt, this message translates to:
+  /// **'Médio'**
+  String get deliverySizeMedium;
+
+  /// No description provided for @deliverySizeLarge.
+  ///
+  /// In pt, this message translates to:
+  /// **'Grande (carro)'**
+  String get deliverySizeLarge;
+
+  /// No description provided for @deliveryFeeLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quanto paga ao entregador (opcional)'**
+  String get deliveryFeeLabel;
+
+  /// No description provided for @deliveryFeeToAgree.
+  ///
+  /// In pt, this message translates to:
+  /// **'A combinar'**
+  String get deliveryFeeToAgree;
+
+  /// No description provided for @deliveryInvalidForm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preencha onde buscar, onde entregar e o que vai ser levado.'**
+  String get deliveryInvalidForm;
+
+  /// No description provided for @deliveryCreated.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedido enviado aos entregadores.'**
+  String get deliveryCreated;
+
+  /// No description provided for @deliveryStatusOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esperando entregador'**
+  String get deliveryStatusOpen;
+
+  /// No description provided for @deliveryStatusAccepted.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entregador a caminho'**
+  String get deliveryStatusAccepted;
+
+  /// No description provided for @deliveryStatusPickedUp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Retirado'**
+  String get deliveryStatusPickedUp;
+
+  /// No description provided for @deliveryStatusDelivered.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entregue'**
+  String get deliveryStatusDelivered;
+
+  /// No description provided for @deliveryStatusCancelled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelada'**
+  String get deliveryStatusCancelled;
+
+  /// No description provided for @deliveryAccept.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aceitar entrega'**
+  String get deliveryAccept;
+
+  /// No description provided for @deliveryPickUp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Retirei'**
+  String get deliveryPickUp;
+
+  /// No description provided for @deliveryDeliver.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entreguei'**
+  String get deliveryDeliver;
+
+  /// No description provided for @deliveryRelease.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não vou poder ir'**
+  String get deliveryRelease;
+
+  /// No description provided for @deliveryCancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar entrega'**
+  String get deliveryCancel;
+
+  /// No description provided for @deliveryCancelConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'O entregador, se houver, será avisado.'**
+  String get deliveryCancelConfirm;
+
+  /// No description provided for @deliveryDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Feito.'**
+  String get deliveryDone;
+
+  /// No description provided for @deliveryTalk.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conversar'**
+  String get deliveryTalk;
+
+  /// No description provided for @deliveryBecomeCourier.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quero entregar'**
+  String get deliveryBecomeCourier;
+
+  /// No description provided for @deliveryCourierLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entregadores recebem os pedidos do território e escolhem quais pegar.'**
+  String get deliveryCourierLead;
+
+  /// No description provided for @deliveryCourierTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como você entrega?'**
+  String get deliveryCourierTitle;
+
+  /// No description provided for @deliveryVehicleOnFoot.
+  ///
+  /// In pt, this message translates to:
+  /// **'A pé'**
+  String get deliveryVehicleOnFoot;
+
+  /// No description provided for @deliveryVehicleBicycle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bicicleta'**
+  String get deliveryVehicleBicycle;
+
+  /// No description provided for @deliveryVehicleMotorcycle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Moto'**
+  String get deliveryVehicleMotorcycle;
+
+  /// No description provided for @deliveryVehicleCar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carro'**
+  String get deliveryVehicleCar;
+
+  /// No description provided for @deliveryAvailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Disponível para entregas'**
+  String get deliveryAvailable;
+
+  /// No description provided for @deliveryCourierSaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pronto: você recebe os pedidos.'**
+  String get deliveryCourierSaved;
+
+  /// No description provided for @deliveryCourierOff.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você está indisponível. Ligue para ver e pegar pedidos.'**
+  String get deliveryCourierOff;
+
+  /// No description provided for @deliveryOnlyResidentsDeliver.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só moradores fazem entregas.'**
+  String get deliveryOnlyResidentsDeliver;
+
+  /// No description provided for @deliveriesEmptyMine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você ainda não pediu entregas.'**
+  String get deliveriesEmptyMine;
+
+  /// No description provided for @deliveriesEmptyOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum pedido esperando entregador.'**
+  String get deliveriesEmptyOpen;
+
+  /// No description provided for @deliveriesEmptyRuns.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você ainda não fez entregas.'**
+  String get deliveriesEmptyRuns;
+
+  /// No description provided for @deliveryAsCourierSettings.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ajustar'**
+  String get deliveryAsCourierSettings;
+
+  /// No description provided for @deliveryTimeline.
+  ///
+  /// In pt, this message translates to:
+  /// **'Andamento'**
+  String get deliveryTimeline;
+
+  /// No description provided for @deliveryRequestedAt.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedido'**
+  String get deliveryRequestedAt;
+
+  /// No description provided for @deliverySize.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tamanho'**
+  String get deliverySize;
+
+  /// No description provided for @deliveryFee.
+  ///
+  /// In pt, this message translates to:
+  /// **'Valor'**
+  String get deliveryFee;
+
+  /// No description provided for @deliveryWaitingCourier.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os entregadores do território foram avisados.'**
+  String get deliveryWaitingCourier;
+
+  /// No description provided for @deliveryCourierLine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entregador: {name}'**
+  String deliveryCourierLine(String name);
+
+  /// No description provided for @deliveryRequesterLine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedido por {name}'**
+  String deliveryRequesterLine(String name);
 }
 
 class _AppLocalizationsDelegate

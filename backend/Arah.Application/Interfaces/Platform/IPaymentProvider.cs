@@ -14,7 +14,11 @@ public interface IPaymentProvider
     /// <summary>Nome curto do provedor (ex.: "asaas"), usado na rota do webhook e nos logs.</summary>
     string Name { get; }
 
-    /// <summary>Cria uma cobrança. Para Pix devolve o copia e cola; para cartão, a página de pagamento do provedor.</summary>
+    /// <summary>
+    /// Cria uma cobrança. Para Pix devolve o copia e cola; para cartão, a página de pagamento do provedor.
+    /// Idempotente pela <see cref="ChargeRequest.Reference"/>: se já houver uma cobrança em aberto com o
+    /// mesmo valor e forma para essa referência, ela é devolvida em vez de criar outra.
+    /// </summary>
     Task<OperationResult<ProviderCharge>> CreateChargeAsync(ChargeRequest request, CancellationToken cancellationToken);
 
     /// <summary>Consulta a cobrança no provedor (fonte de verdade do status).</summary>
@@ -29,6 +33,13 @@ public interface IPaymentProvider
     /// <see cref="GetChargeAsync"/> antes de mudar qualquer estado.
     /// </summary>
     PaymentWebhookEvent ParseWebhook(IReadOnlyDictionary<string, string> headers, string body);
+}
+
+/// <summary>Mensagens de erro que os provedores usam e que o resto do Arah reconhece.</summary>
+public static class PaymentProviderErrors
+{
+    /// <summary>Falha passageira (fora do ar, 5xx, limite de requisições, tempo esgotado): vale tentar de novo.</summary>
+    public const string Unavailable = "Payment provider unavailable. Try again.";
 }
 
 /// <summary>Forma de pagamento pedida a quem paga.</summary>

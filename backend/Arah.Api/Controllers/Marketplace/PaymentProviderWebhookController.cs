@@ -80,8 +80,15 @@ public sealed class PaymentProviderWebhookController : ControllerBase
         return Ok(new { received = true });
     }
 
+    /// <summary>
+    /// Só não vale tentar de novo quando o aviso nunca vai poder ser aplicado (referência que não é um
+    /// checkout, checkout em estado que não aceita pagamento, cobrança de outro checkout, ainda não
+    /// aprovada). Qualquer outra falha — inclusive desconhecida — responde 503 e o provedor reenvia.
+    /// </summary>
     private static bool IsTransient(string? error) =>
-        error is not null &&
-        (error.Contains("unavailable", StringComparison.OrdinalIgnoreCase) ||
-         error.Contains("provider failed", StringComparison.OrdinalIgnoreCase));
+        error is null ||
+        !(error.Contains("not found", StringComparison.OrdinalIgnoreCase) ||
+          error.StartsWith("Cannot confirm payment", StringComparison.OrdinalIgnoreCase) ||
+          error.StartsWith("Payment does not belong", StringComparison.OrdinalIgnoreCase) ||
+          error.StartsWith("Payment not approved", StringComparison.OrdinalIgnoreCase));
 }

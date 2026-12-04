@@ -52,6 +52,7 @@ public sealed class AsaasPaymentProviderTests
         {
             "/v3/customers" when req.Method == HttpMethod.Get => (HttpStatusCode.OK, """{"data":[]}"""),
             "/v3/customers" => (HttpStatusCode.OK, """{"id":"cus_1"}"""),
+            "/v3/payments" when req.Method == HttpMethod.Get => (HttpStatusCode.OK, """{"data":[]}"""),
             "/v3/payments" => (HttpStatusCode.OK, $$"""{"id":"pay_1","status":"PENDING","value":540.00,"externalReference":"{{Reference}}","invoiceUrl":"https://sandbox.asaas.com/i/1"}"""),
             "/v3/payments/pay_1/pixQrCode" => (HttpStatusCode.OK, """{"encodedImage":"iVBOR","payload":"00020126pix","expirationDate":"2026-12-05 23:59:59"}"""),
             _ => (HttpStatusCode.NotFound, "{}")
@@ -74,7 +75,8 @@ public sealed class AsaasPaymentProviderTests
         Assert.Equal("12345678909", customer.GetProperty("cpfCnpj").GetString());
         Assert.Equal(PayerId.ToString(), customer.GetProperty("externalReference").GetString());
 
-        var payment = JsonDocument.Parse(handler.Calls[2].Body!).RootElement;
+        Assert.StartsWith($"/v3/payments?externalReference={Reference}", handler.Calls[2].Path);
+        var payment = JsonDocument.Parse(handler.Calls[3].Body!).RootElement;
         Assert.Equal("cus_1", payment.GetProperty("customer").GetString());
         Assert.Equal("PIX", payment.GetProperty("billingType").GetString());
         Assert.Equal(540.00m, payment.GetProperty("value").GetDecimal());
@@ -92,6 +94,7 @@ public sealed class AsaasPaymentProviderTests
         var (provider, handler) = Create((req, _) => req.RequestUri!.AbsolutePath switch
         {
             "/v3/customers" => (HttpStatusCode.OK, """{"data":[{"id":"cus_9"}]}"""),
+            "/v3/payments" when req.Method == HttpMethod.Get => (HttpStatusCode.OK, """{"data":[]}"""),
             "/v3/payments" => (HttpStatusCode.OK, """{"id":"pay_2","status":"PENDING","value":10,"invoiceUrl":"https://sandbox.asaas.com/i/2"}"""),
             _ => (HttpStatusCode.NotFound, "{}")
         });
@@ -102,8 +105,8 @@ public sealed class AsaasPaymentProviderTests
         Assert.True(result.IsSuccess, result.Error);
         Assert.Equal("https://sandbox.asaas.com/i/2", result.Value!.PaymentUrl);
         Assert.Null(result.Value.PixCopyPaste);
-        Assert.Equal(2, handler.Calls.Count);
-        Assert.Equal("CREDIT_CARD", JsonDocument.Parse(handler.Calls[1].Body!).RootElement.GetProperty("billingType").GetString());
+        Assert.Equal(3, handler.Calls.Count);
+        Assert.Equal("CREDIT_CARD", JsonDocument.Parse(handler.Calls[2].Body!).RootElement.GetProperty("billingType").GetString());
     }
 
     [Fact]
@@ -159,5 +162,34 @@ public sealed class AsaasPaymentProviderTests
         var other = provider.ParseWebhook(new Dictionary<string, string> { ["asaas-access-token"] = "hook-secret" }, """{"id":"evt_2","event":"TRANSFER_DONE"}""");
         Assert.True(other.Authentic);
         Assert.Null(other.ProviderChargeId);
+    }
+
+    [Fact]
+    public async Task RetryingReusesTheOpenCharge_InsteadOfCreatingAnother()
+    {
+        var (provider, handler) = Create((req, _) => req.RequestUri!.AbsolutePath switch
+        {
+            "/v3/customers" => (HttpStatusCode.OK, """{"data":[{"id":"cus_9"}]}"""),
+            "/v3/payments" when req.Method == HttpMethod.Get => (HttpStatusCode.OK,
+                $$"""{"data":[{"id":"pay_7","status":"PENDING","value":540.00,"billingType":"PIX","externalReference":"{{Reference}}"}]}"""),
+            "/v3/payments/pay_7/pixQrCode" => (HttpStatusCode.OK, """{"payload":"pix-7"}"""),
+            _ => (HttpStatusCode.InternalServerError, "{}")
+        });
+
+        var result = await provider.CreateChargeAsync(Pix(), CancellationToken.None);
+
+        Assert.True(result.IsSuccess, result.Error);
+        Assert.Equal("pay_7", result.Value!.ProviderChargeId);
+        Assert.Equal("pix-7", result.Value.PixCopyPaste);
+        Assert.DoesNotContain(handler.Calls, c => c.Method == HttpMethod.Post);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.InternalServerError)]
+    [InlineData(HttpStatusCode.TooManyRequests)]
+    public async Task ServerErrors_AreReportedAsTemporary(HttpStatusCode status)
+    {
+        var (provider, _) = Create((_, _) => (status, """{"errors":[{"description":"Erro interno"}]}"""));
+        Assert.Equal(PaymentProviderErrors.Unavailable, (await provider.GetChargeAsync("pay_1", CancellationToken.None)).Error);
     }
 }

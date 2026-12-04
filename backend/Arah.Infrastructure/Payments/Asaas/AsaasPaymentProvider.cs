@@ -49,9 +49,26 @@ public sealed class AsaasPaymentProvider : IPaymentProvider
             return OperationResult<ProviderCharge>.Failure(customer.Error!);
         }
 
+        // Repetir o pagamento (ex.: o QR falhou depois de a cobrança ser criada) reaproveita a cobrança
+        // em aberto da mesma referência em vez de criar outra.
+        var billingType = request.Method == ChargeMethod.Pix ? "PIX" : "CREDIT_CARD";
+        var open = await SendAsync<AsaasList<AsaasPayment>>(
+            HttpMethod.Get, $"payments?externalReference={Uri.EscapeDataString(request.Reference.ToString())}&status=PENDING&limit=10", null, cancellationToken);
+        if (open.IsFailure)
+        {
+            return OperationResult<ProviderCharge>.Failure(open.Error!);
+        }
+
+        var reusable = open.Value!.Data?.FirstOrDefault(p =>
+            !p.Deleted && p.BillingType == billingType && p.Value == Reais(request.AmountCents));
+        if (reusable is not null)
+        {
+            return await WithPixAsync(reusable, request.Method, cancellationToken);
+        }
+
         var body = new AsaasPaymentRequest(
             customer.Value!,
-            request.Method == ChargeMethod.Pix ? "PIX" : "CREDIT_CARD",
+            billingType,
             Reais(request.AmountCents),
             request.DueDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             Truncate(request.Description, 500),
@@ -68,22 +85,20 @@ public sealed class AsaasPaymentProvider : IPaymentProvider
             return OperationResult<ProviderCharge>.Failure(created.Error!);
         }
 
-        var payment = created.Value!;
-        string? payload = null;
-        string? image = null;
-        if (request.Method == ChargeMethod.Pix)
-        {
-            var qr = await SendAsync<AsaasPixQrCode>(HttpMethod.Get, $"payments/{Uri.EscapeDataString(payment.Id)}/pixQrCode", null, cancellationToken);
-            if (qr.IsFailure)
-            {
-                return OperationResult<ProviderCharge>.Failure(qr.Error!);
-            }
+        return await WithPixAsync(created.Value!, request.Method, cancellationToken);
+    }
 
-            payload = qr.Value!.Payload;
-            image = qr.Value.EncodedImage;
+    private async Task<OperationResult<ProviderCharge>> WithPixAsync(AsaasPayment payment, ChargeMethod method, CancellationToken cancellationToken)
+    {
+        if (method != ChargeMethod.Pix)
+        {
+            return OperationResult<ProviderCharge>.Success(ToCharge(payment, null, null));
         }
 
-        return OperationResult<ProviderCharge>.Success(ToCharge(payment, payload, image));
+        var qr = await SendAsync<AsaasPixQrCode>(HttpMethod.Get, $"payments/{Uri.EscapeDataString(payment.Id)}/pixQrCode", null, cancellationToken);
+        return qr.IsFailure
+            ? OperationResult<ProviderCharge>.Failure(qr.Error!)
+            : OperationResult<ProviderCharge>.Success(ToCharge(payment, qr.Value!.Payload, qr.Value.EncodedImage));
     }
 
     public async Task<OperationResult<ProviderCharge>> GetChargeAsync(string providerChargeId, CancellationToken cancellationToken)
@@ -204,7 +219,7 @@ public sealed class AsaasPaymentProvider : IPaymentProvider
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
         {
             _logger.LogWarning(ex, "Asaas {Method} {Path} failed", method, path.Split('?')[0]);
-            return OperationResult<T>.Failure("Payment provider unavailable. Try again.");
+            return OperationResult<T>.Failure(PaymentProviderErrors.Unavailable);
         }
 
         using (response)
@@ -216,6 +231,12 @@ public sealed class AsaasPaymentProvider : IPaymentProvider
             }
 
             var error = await ReadErrorAsync(response, cancellationToken);
+            if ((int)response.StatusCode >= 500 || response.StatusCode == HttpStatusCode.TooManyRequests)
+            {
+                _logger.LogWarning("Asaas {Method} {Path} returned {Status}: {Error}", method, path.Split('?')[0], (int)response.StatusCode, error);
+                return OperationResult<T>.Failure(PaymentProviderErrors.Unavailable);
+            }
+
             _logger.LogWarning("Asaas {Method} {Path} returned {Status}: {Error}", method, path.Split('?')[0], (int)response.StatusCode, error);
             return OperationResult<T>.Failure(response.StatusCode switch
             {
@@ -298,6 +319,7 @@ internal sealed record AsaasPayment(
     decimal Value,
     string? ExternalReference,
     string? InvoiceUrl,
+    string? BillingType,
     string? PaymentDate,
     string? ClientPaymentDate,
     string? ConfirmedDate,

@@ -1,0 +1,71 @@
+id: F17-compra-coletiva
+version: "1.0.0"
+title: "FASE17 — Compra coletiva (quanto mais gente entra, menor o preço)"
+owner: backend
+status: active
+phase: FASE17
+
+intent: |
+  Um morador organiza uma compra coletiva com meta, faixas de preço por quantidade e prazo;
+  os membros do território entram com a quantidade que querem e acompanham a faixa alcançada.
+  Quem organizou fecha ou cancela e todos que entraram são avisados. O pagamento é combinado
+  em reais com quem organizou — não depende da moeda territorial (FASE22), que entra depois
+  como opção. Catálogo de produtores, agenda recorrente, votação e entregas ficam para depois.
+
+acceptance:
+  - id: AC-F17-1
+    when: "Quando alguém abre uma compra coletiva"
+    then: "só morador verificado consegue; prazo entre 1 hora e 180 dias; de 1 a 5 faixas cujo preço não sobe com a quantidade"
+    status: covered
+    covered_by: "FullyQualifiedName~GroupBuyServiceTests.OnlyResidents_Organize_AndInputIsValidated|FullyQualifiedName~GroupBuysApiTests"
+  - id: AC-F17-2
+    then: "quem não é membro do território não vê compras dele (lista vazia, detalhe 404)"
+    status: covered
+    covered_by: "FullyQualifiedName~GroupBuyServiceTests.NonMembers_SeeNothing"
+  - id: AC-F17-3
+    when: "Quando membros entram ou mudam a quantidade"
+    then: "o total soma as quantidades, a faixa alcançada e a próxima são calculadas, mudar a quantidade não duplica a adesão e quem organizou é avisado quando a meta é alcançada"
+    status: covered
+    covered_by: "FullyQualifiedName~GroupBuyServiceTests.Joining_SumsQuantities_ReachesTiers_AndTellsTheOrganizerAtTheGoal"
+  - id: AC-F17-4
+    then: "só quem organizou vê quem entrou e com quanto"
+    status: covered
+    covered_by: "FullyQualifiedName~GroupBuyServiceTests.OnlyTheOrganizer_SeesWhoJoined"
+  - id: AC-F17-5
+    when: "Quando quem organizou fecha a compra"
+    then: "precisa de ao menos uma adesão; entrar e sair passam a dar 409; quem entrou é avisado com o preço da faixa alcançada"
+    status: covered
+    covered_by: "FullyQualifiedName~GroupBuyServiceTests.Confirm_ClosesJoining_AndTellsParticipantsThePrice"
+  - id: AC-F17-6
+    then: "sair, cancelar (avisa quem entrou), prazo vencido barra a entrada, e quem foi bloqueado por quem organizou não entra"
+    status: covered
+    covered_by: "FullyQualifiedName~GroupBuyServiceTests.Leave_Cancel_Deadline_AndBlocks"
+  - id: AC-F17-7
+    then: "o app mostra Compra coletiva no hub Serviços no visual do GroupBuyScreen do handoff: progresso, faixas, economia, entrar com quantidade, abrir, fechar e cancelar"
+    status: manual
+    evidence: "frontend/arah.app/test/features/group_buys/group_buys_test.dart (flutter test no job Flutter app; o harness desta spec roda só dotnet): entrar com quantidade, fechar, cancelar, abrir com 5 faixas e prazo até 180 dias; telas no workflow journey-screens"
+  - id: AC-F17-8
+    then: "a lista de abertas some com quem a pessoa bloqueou antes de paginar, e a página seguinte continua certa"
+    status: covered
+    covered_by: "FullyQualifiedName~GroupBuyServiceTests.List_HidesBlockedOrganizers_BeforePaging"
+
+harness:
+  commands:
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~GroupBuy"
+  agents:
+    - backend
+    - flutter
+
+links:
+  docs:
+    - docs/backlog-api/FASE17.md
+  tests:
+    - "FullyQualifiedName~GroupBuyServiceTests"
+    - "FullyQualifiedName~GroupBuysApiTests"
+    # App (fora do harness, que não tem Flutter; roda no job Flutter do CI)
+    - "frontend/arah.app/test/features/group_buys/group_buys_test.dart"
+
+guardrails:
+  - territory-first
+  - no-merge-automatic
+  - sync-docs-on-behavior-change

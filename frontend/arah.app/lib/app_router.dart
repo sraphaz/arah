@@ -10,6 +10,8 @@ import 'core/widgets/arah_scaffold.dart';
 import 'core/widgets/arah_loading_indicator.dart';
 import 'features/membership/presentation/screens/residency_requests_screen.dart';
 import 'features/demands/presentation/demand_detail_screen.dart';
+import 'features/group_buys/presentation/group_buy_detail_screen.dart';
+import 'features/group_buys/presentation/group_buys_screen.dart';
 import 'features/demands/presentation/demands_screen.dart';
 import 'features/metrics/presentation/metrics_screen.dart';
 import 'features/profile/presentation/screens/person_profile_screen.dart';
@@ -208,6 +210,14 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       _fadeRoute(
         path: '/metrics',
         builder: (_, __) => const MetricsScreen(),
+      ),
+      _fadeRoute(
+        path: '/group-buys',
+        builder: (_, __) => const GroupBuysScreen(),
+      ),
+      _fadeRoute(
+        path: '/group-buys/:groupBuyId',
+        builder: (_, state) => GroupBuyDetailScreen(groupBuyId: state.pathParameters['groupBuyId'] ?? ''),
       ),
       _fadeRoute(
         path: '/demands',

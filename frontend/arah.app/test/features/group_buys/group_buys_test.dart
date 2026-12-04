@@ -1,0 +1,297 @@
+import 'package:arah_app/core/providers/territory_provider.dart';
+import 'package:arah_app/features/group_buys/data/group_buy.dart';
+import 'package:arah_app/features/group_buys/data/group_buys_repository.dart';
+import 'package:arah_app/features/group_buys/presentation/create_group_buy_sheet.dart';
+import 'package:arah_app/features/group_buys/presentation/group_buy_detail_screen.dart';
+import 'package:arah_app/features/group_buys/presentation/group_buys_providers.dart';
+import 'package:arah_app/features/group_buys/presentation/group_buys_screen.dart';
+import 'package:arah_app/features/membership/data/models/membership_info.dart';
+import 'package:arah_app/features/membership/presentation/providers/membership_provider.dart';
+import 'package:arah_app/features/notifications/data/models/notification_item.dart';
+import 'package:arah_app/l10n/app_localizations.dart';
+import 'package:arah_app/l10n/app_localizations_pt.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class _FakeMembershipNotifier extends MembershipNotifier {
+  _FakeMembershipNotifier(super.ref, MembershipInfo membership) {
+    state = MembershipState(membership: membership);
+  }
+
+  @override
+  Future<void> refresh() async {}
+}
+
+const _tiers = [
+  GroupBuyTier(minQuantity: 10, priceCents: 350000),
+  GroupBuyTier(minQuantity: 20, priceCents: 240000),
+  GroupBuyTier(minQuantity: 30, priceCents: 190000),
+];
+
+GroupBuy _groupBuy({bool organizer = false, int? mine, int total = 22, String status = 'Open', bool joinable = true}) => GroupBuy(
+      id: 'g1',
+      territoryId: 't1',
+      title: 'Placas solares',
+      description: 'Negociação com o fornecedor regional.',
+      unit: 'famílias',
+      goalQuantity: 30,
+      tiers: _tiers,
+      deadline: DateTime.utc(2027, 6, 20),
+      status: status,
+      organizerId: organizer ? 'me' : 'u2',
+      organizerName: organizer ? 'Eu' : 'Conselho de Moradores',
+      totalQuantity: total,
+      participantCount: 3,
+      reachedTier: total >= 20 ? _tiers[1] : (total >= 10 ? _tiers[0] : null),
+      nextTier: total < 30 ? _tiers[2] : null,
+      isOrganizer: organizer,
+      myQuantity: mine,
+      isJoinable: joinable,
+      participantNames: const ['Ana', 'Bia', 'Cris'],
+    );
+
+class _FakeRepo implements GroupBuysRepository {
+  _FakeRepo({this.open = const [], this.detail});
+
+  final List<GroupBuy> open;
+  GroupBuyDetail? detail;
+  final calls = <String>[];
+
+  @override
+  Future<GroupBuyPage> list(String territoryId, {bool mine = false, int page = 1}) async {
+    calls.add('list:${mine ? 'mine' : 'open'}');
+    return GroupBuyPage(items: mine ? const [] : open);
+  }
+
+  @override
+  Future<GroupBuyDetail> get(String id) async => detail!;
+
+  @override
+  Future<GroupBuyDetail> join(String id, int quantity) async {
+    calls.add('join:$quantity');
+    return detail!;
+  }
+
+  @override
+  Future<GroupBuyDetail> cancel(String id) async {
+    calls.add('cancel');
+    return detail!;
+  }
+
+  List<GroupBuyTier>? createdTiers;
+  DateTime? createdDeadline;
+
+  @override
+  Future<GroupBuyDetail> create({
+    required String territoryId,
+    required String title,
+    String? description,
+    required String unit,
+    required int goalQuantity,
+    required List<GroupBuyTier> tiers,
+    required DateTime deadline,
+  }) async {
+    calls.add('create:$title:$unit:$goalQuantity');
+    createdTiers = tiers;
+    createdDeadline = deadline;
+    return GroupBuyDetail(groupBuy: _groupBuy(organizer: true));
+  }
+
+  @override
+  Future<GroupBuyDetail> confirm(String id) async {
+    calls.add('confirm');
+    return detail!;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+Widget _app(_FakeRepo repo, Widget home, {String role = 'RESIDENT'}) => ProviderScope(
+      overrides: [
+        groupBuysRepositoryProvider.overrideWithValue(repo),
+        selectedTerritoryIdValueProvider.overrideWithValue('t1'),
+        membershipProvider.overrideWith((ref) => _FakeMembershipNotifier(
+              ref,
+              MembershipInfo(id: 'm1', userId: 'me', territoryId: 't1', role: role),
+            )),
+      ],
+      child: MaterialApp(
+        locale: const Locale('pt'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: home,
+      ),
+    );
+
+void main() {
+  test('compra coletiva vem da API, com progresso e economia', () {
+    final detail = GroupBuyDetail.fromJson({
+      'groupBuy': {
+        'id': 'g1',
+        'territoryId': 't1',
+        'title': 'Placas solares',
+        'unit': 'famílias',
+        'goalQuantity': 30,
+        'tiers': [
+          {'minQuantity': 10, 'priceCents': 350000},
+          {'minQuantity': 20, 'priceCents': 240000},
+        ],
+        'deadlineUtc': '2027-06-20T23:59:00Z',
+        'status': 'Open',
+        'organizer': {'userId': 'u2', 'displayName': 'Conselho'},
+        'totalQuantity': 22,
+        'participantCount': 5,
+        'reachedTier': {'minQuantity': 20, 'priceCents': 240000},
+        'nextTier': null,
+        'isOrganizer': false,
+        'myQuantity': 2,
+        'isJoinable': true,
+        'participantNames': ['Ana', 'Bia'],
+      },
+      'participants': [],
+    })!;
+    final g = detail.groupBuy;
+    expect(g.organizerName, 'Conselho');
+    expect(g.progress, closeTo(22 / 30, 0.001));
+    expect(g.savingPerUnitCents, 110000);
+    expect(g.joined, isTrue);
+    expect(g.nextTier, isNull);
+    expect(GroupBuy.fromJson({'title': 'sem id'}), isNull);
+  });
+
+  test('faixas digitadas são validadas', () {
+    final l10n = AppLocalizationsPt();
+    String? error;
+    final ok = parseTiers([('20', '2.400'), ('10', '3.500'), ('', '')], error: (m) => error = m, l10n: l10n);
+    expect(ok!.map((t) => t.minQuantity), [10, 20]);
+    expect(ok.first.priceCents, 350000);
+    expect(parseTiers([('10', '100'), ('20', '200')], error: (m) => error = m, l10n: l10n), isNull);
+    expect(error, l10n.groupBuyPricesMustDrop);
+    expect(parseTiers([('0', '100')], error: (m) => error = m, l10n: l10n), isNull);
+    expect(parseTiers([('', '')], error: (m) => error = m, l10n: l10n), isNull);
+  });
+
+  test('aviso da compra coletiva abre a compra', () {
+    final item = NotificationItem.fromJson({
+      'id': 'n1',
+      'kind': 'groupbuy.confirmed',
+      'title': 'Compra coletiva fechada',
+      'dataJson': '{"groupBuyId":"g1","territoryId":"t1"}',
+      'createdAtUtc': '2026-12-04T10:00:00Z',
+    });
+    expect(item.route, '/group-buys/g1');
+  });
+
+  testWidgets('morador vê as abertas e pode organizar', (tester) async {
+    final repo = _FakeRepo(open: [_groupBuy(mine: 2)]);
+    await tester.pumpWidget(_app(repo, const GroupBuysScreen()));
+    await tester.pumpAndSettle();
+    expect(find.text('Placas solares'), findsOneWidget);
+    expect(find.text('22/30 famílias'), findsOneWidget);
+    expect(find.text('Você entrou com 2'), findsOneWidget);
+    expect(find.text('Organizar compra coletiva'), findsOneWidget);
+  });
+
+  testWidgets('visitante não organiza, mas vê o aviso', (tester) async {
+    await tester.pumpWidget(_app(_FakeRepo(), const GroupBuysScreen(), role: 'VISITOR'));
+    await tester.pumpAndSettle();
+    expect(find.text('Organizar compra coletiva'), findsNothing);
+    expect(find.textContaining('Só moradores organizam'), findsOneWidget);
+  });
+
+  testWidgets('entrar com a quantidade escolhida', (tester) async {
+    final repo = _FakeRepo(detail: GroupBuyDetail(groupBuy: _groupBuy()));
+    await tester.pumpWidget(_app(repo, const GroupBuyDetailScreen(groupBuyId: 'g1')));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Economia de'), findsOneWidget);
+    expect(find.textContaining('Faltam 8'), findsOneWidget);
+    await tester.tap(find.byTooltip('Aumentar quantidade'));
+    await tester.pump();
+    expect(find.text('2 famílias'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Entrar na compra coletiva'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('Entrar na compra coletiva'));
+    await tester.pumpAndSettle();
+    expect(repo.calls, contains('join:2'));
+  });
+
+  testWidgets('quem organizou vê quem entrou e fecha a compra', (tester) async {
+    final repo = _FakeRepo(
+      detail: GroupBuyDetail(groupBuy: _groupBuy(organizer: true), participants: const [
+        GroupBuyParticipant(userId: 'u3', displayName: 'Ana Ribeiro', quantity: 2),
+      ]),
+    );
+    await tester.pumpWidget(_app(repo, const GroupBuyDetailScreen(groupBuyId: 'g1')));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('Ana Ribeiro'), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.text('2 famílias'), findsWidgets);
+    await tester.scrollUntilVisible(find.text('Fechar a compra'), -200, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('Fechar a compra'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Fechar a compra'));
+    await tester.pumpAndSettle();
+    expect(repo.calls, contains('confirm'));
+  });
+
+  test('prazo escolhido fica dentro dos 180 dias', () {
+    final now = DateTime(2026, 12, 4, 10);
+    final last = clampGroupBuyDeadline(now.add(const Duration(days: 180)), now);
+    expect(last.isAfter(now.add(const Duration(days: 180))), isFalse);
+    expect(isValidGroupBuyDeadline(last, now), isTrue);
+    expect(clampGroupBuyDeadline(DateTime(2026, 12, 20), now), DateTime(2026, 12, 20, 23, 59));
+    expect(isValidGroupBuyDeadline(now.add(const Duration(minutes: 30)), now), isFalse);
+  });
+
+  testWidgets('quem organizou cancela a compra', (tester) async {
+    final repo = _FakeRepo(detail: GroupBuyDetail(groupBuy: _groupBuy(organizer: true)));
+    await tester.pumpWidget(_app(repo, const GroupBuyDetailScreen(groupBuyId: 'g1')));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('Cancelar compra'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('Cancelar compra'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Cancelar compra'));
+    await tester.pumpAndSettle();
+    expect(repo.calls, contains('cancel'));
+  });
+
+  testWidgets('abrir compra com cinco faixas', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repo = _FakeRepo();
+    await tester.pumpWidget(_app(repo, const Scaffold(body: CreateGroupBuySheet(territoryId: 't1'))));
+    await tester.pumpAndSettle();
+
+    Finder field(String label) => find.widgetWithText(TextField, label);
+    await tester.enterText(field('O que vamos comprar juntos?'), 'Placas solares');
+    await tester.enterText(field('Meta (quantidade)'), '30');
+    await tester.enterText(field('Unidade (ex.: famílias, kg, caixas)'), 'famílias');
+
+    for (var i = 1; i < 5; i++) {
+      final add = find.text('Adicionar faixa');
+      await tester.scrollUntilVisible(add, 200, scrollable: find.byType(Scrollable).first);
+      await tester.tap(add);
+      await tester.pump();
+    }
+    expect(find.text('Adicionar faixa'), findsNothing);
+
+    final mins = find.widgetWithText(TextField, 'A partir de');
+    final prices = find.widgetWithText(TextField, 'Preço de cada');
+    expect(mins, findsNWidgets(5));
+    for (var i = 0; i < 5; i++) {
+      await tester.enterText(mins.at(i), '${(i + 1) * 10}');
+      await tester.enterText(prices.at(i), '${3500 - i * 400}');
+    }
+
+    final publish = find.text('Abrir compra coletiva');
+    await tester.scrollUntilVisible(publish, 200, scrollable: find.byType(Scrollable).first);
+    await tester.tap(publish);
+    await tester.pumpAndSettle();
+    expect(repo.calls, contains('create:Placas solares:famílias:30'));
+    expect(repo.createdTiers!.map((t) => t.minQuantity), [10, 20, 30, 40, 50]);
+  });
+}

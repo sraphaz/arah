@@ -1,11 +1,11 @@
-# Fase 17: Sistema de Compra Coletiva e Organização Comunitária de Alimentos
+﻿# Fase 17: Sistema de Compra Coletiva e Organização Comunitária de Alimentos
 
 **Duração**: 4 semanas (28 dias úteis)  
 **Prioridade**: 🔴 CRÍTICA (Economia local e soberania alimentar)  
-**Depende de**: Fase 6 (Marketplace), Fase 14 (Governança/Votação), Fase 22 (Moeda Territorial)  
+**Depende de**: Fase 6 (Marketplace). A Fase 14 (Votação) e a Fase 22 (Moeda Territorial) são integrações opcionais: a compra coletiva funciona com pagamento em reais combinado com quem organiza  
 **Integra com**: Fase 21 (Entregas) - opcional, pode ser feito depois  
 **Estimativa Total**: 160 horas  
-**Status**: ⏳ Pendente  
+**Status**: 🔄 Em andamento — 1ª entrega em 2026-12-04 (spec [`F17-compra-coletiva`](../specs/features/F17-compra-coletiva.spec.yaml)): rodada com meta, faixas de preço e prazo; entrar com quantidade; fechar e cancelar; avisos. Faltam catálogo de produtores, agenda recorrente, votação, entregas e moeda territorial (opcional)  
 **Nota**: Renumerada de Fase 23 para Fase 17, priorizada de P1 para P0 (Onda 3: Economia Local)
 
 ---
@@ -19,7 +19,7 @@ Implementar sistema de **compra coletiva de alimentos** que:
 - Sistema de opt-in/opt-out para participantes
 - Integração com sistema de votação (Fase 14) para decisões coletivas
 - Integração com sistema de entregas (Fase 21) para distribuição
-- Integração com moeda territorial (Fase 22) para pagamentos
+- Integração com moeda territorial (Fase 22) para pagamentos — **opcional**: sem ela, o pagamento é em reais combinado com quem organiza
 - Gamificação de participação (Fase 42)
 
 **Princípios**:
@@ -37,7 +37,7 @@ Implementar sistema de **compra coletiva de alimentos** que:
 - ✅ Sistema de marketplace (Fase 6)
 - ✅ Sistema de votação (Fase 14)
 - ✅ Sistema de entregas (Fase 21)
-- ✅ Sistema de moeda territorial (Fase 22)
+- ⏳ Sistema de moeda territorial (Fase 22) — opcional, não bloqueia esta fase
 - ✅ Sistema de gamificação (Fase 42)
 - ❌ Não existe sistema de compra coletiva
 - ❌ Não existe sistema de organização comunitária de alimentos
@@ -625,3 +625,7 @@ Implementar sistema de **compra coletiva de alimentos** que:
 **Status**: ⏳ **FASE 17 PENDENTE**  
 **Depende de**: Fases 6, 14, 21, 22, 42  
 **Crítico para**: Economia Local e Soberania Alimentar
+
+## Débitos da 1ª entrega
+
+- O aviso de meta alcançada é gravado no outbox pelo commit da unidade de trabalho, separado da adesão, que é um comando atômico. Se esse commit falhar, a adesão fica e só esse aviso se perde. Fechar e cancelar já gravam status e aviso na mesma transação.

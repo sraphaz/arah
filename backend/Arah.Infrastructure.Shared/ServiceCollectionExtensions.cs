@@ -43,6 +43,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IUserInterestRepository, PostgresUserInterestRepository>();
         services.AddScoped<ISavedPostRepository, PostgresSavedPostRepository>();
         services.AddScoped<IDemandRepository, PostgresDemandRepository>();
+        services.AddScoped<IGroupBuyRepository, PostgresGroupBuyRepository>();
         services.AddScoped<IVotingRepository, PostgresVotingRepository>();
         services.AddScoped<IVoteRepository, PostgresVoteRepository>();
         services.AddScoped<ITerritoryCharacterizationRepository, PostgresTerritoryCharacterizationRepository>();
@@ -74,6 +75,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IUserInterestRepository, InMemoryUserInterestRepository>();
         services.AddSingleton<ISavedPostRepository, InMemorySavedPostRepository>();
         services.AddSingleton<IDemandRepository, InMemoryDemandRepository>();
+        services.AddSingleton<IGroupBuyRepository, InMemoryGroupBuyRepository>();
         services.AddSingleton<IVotingRepository, InMemoryVotingRepository>();
         services.AddSingleton<IVoteRepository, InMemoryVoteRepository>();
         services.AddSingleton<ITerritoryCharacterizationRepository, InMemoryTerritoryCharacterizationRepository>();

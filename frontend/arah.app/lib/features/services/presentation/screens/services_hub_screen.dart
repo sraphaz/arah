@@ -110,6 +110,7 @@ class ServicesHubScreen extends ConsumerWidget {
             title: l10n.serviceGroupBuy,
             symbol: 'groups',
             phase: 'F17',
+            route: '/group-buys',
           ),
           _ServiceItem(
             title: l10n.serviceHosting,

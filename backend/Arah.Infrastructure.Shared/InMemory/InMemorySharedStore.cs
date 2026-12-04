@@ -1,5 +1,6 @@
 using Arah.Domain.Configuration;
 using Arah.Domain.Demands;
+using Arah.Domain.GroupBuys;
 using Arah.Domain.Governance;
 using Arah.Domain.Membership;
 using Arah.Domain.Policies;
@@ -212,6 +213,8 @@ public sealed class InMemorySharedStore
         SavedPosts = new List<SavedPost>();
         Demands = new List<Demand>();
         DemandOffers = new List<DemandOffer>();
+        GroupBuys = new List<GroupBuy>();
+        GroupBuyParticipants = new List<GroupBuyParticipant>();
         Votings = new List<Voting>();
         Votes = new List<Vote>();
         TerritoryCharacterizations = new List<TerritoryCharacterization>();
@@ -236,6 +239,8 @@ public sealed class InMemorySharedStore
     public List<SavedPost> SavedPosts { get; }
     public List<Demand> Demands { get; }
     public List<DemandOffer> DemandOffers { get; }
+    public List<GroupBuy> GroupBuys { get; }
+    public List<GroupBuyParticipant> GroupBuyParticipants { get; }
     public List<Voting> Votings { get; }
     public List<Vote> Votes { get; }
     public List<TerritoryCharacterization> TerritoryCharacterizations { get; }

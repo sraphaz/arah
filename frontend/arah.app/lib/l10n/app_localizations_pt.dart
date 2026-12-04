@@ -2969,4 +2969,195 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get demandRefreshFailed => 'Não foi possível atualizar. Mostrando o que já estava aqui.';
+
+  @override
+  String get groupBuysLead => 'Quanto mais gente entra, menor o preço. Combine o pagamento com quem organiza.';
+
+  @override
+  String get groupBuysTabOpen => 'Abertas';
+
+  @override
+  String get groupBuysTabMine => 'Minhas';
+
+  @override
+  String get groupBuysEmptyOpen => 'Nenhuma compra coletiva aberta por aqui.';
+
+  @override
+  String get groupBuysEmptyOpenHint => 'Junte vizinhos para comprar melhor: abra uma compra coletiva.';
+
+  @override
+  String get groupBuysEmptyMine => 'Você ainda não entrou nem organizou nenhuma.';
+
+  @override
+  String get groupBuyOrganize => 'Organizar compra coletiva';
+
+  @override
+  String get groupBuyOnlyResidents => 'Só moradores organizam. Você pode entrar nas compras abertas.';
+
+  @override
+  String groupBuyOrganizedBy(String name) {
+    return 'Organizado por ${name}';
+  }
+
+  @override
+  String groupBuyUntil(String date) {
+    return 'até ${date}';
+  }
+
+  @override
+  String groupBuyProgress(String count, String goal, String unit) {
+    return '${count}/${goal} ${unit}';
+  }
+
+  @override
+  String groupBuyEach(String price) {
+    return '${price} cada';
+  }
+
+  @override
+  String groupBuyFrom(String count) {
+    return 'a partir de ${count}';
+  }
+
+  @override
+  String groupBuySaving(String amount) {
+    return 'Economia de ${amount} por unidade com a faixa atual.';
+  }
+
+  @override
+  String groupBuyNextTier(String count, String price) {
+    return 'Faltam ${count} para cair para ${price}.';
+  }
+
+  @override
+  String get groupBuyJoin => 'Entrar na compra coletiva';
+
+  @override
+  String groupBuyUpdate(String count) {
+    return 'Mudar para ${count}';
+  }
+
+  @override
+  String get groupBuyJoined => 'Você está participando';
+
+  @override
+  String groupBuyMine(String count) {
+    return 'Você entrou com ${count}';
+  }
+
+  @override
+  String get groupBuyLeave => 'Sair da compra';
+
+  @override
+  String get groupBuyQuantity => 'Quantidade';
+
+  @override
+  String get groupBuyClosedNotice => 'Esta compra não recebe mais adesões.';
+
+  @override
+  String get groupBuyParticipants => 'Quem entrou';
+
+  @override
+  String get groupBuyNoParticipants => 'Ninguém entrou ainda.';
+
+  @override
+  String get groupBuyConfirm => 'Fechar a compra';
+
+  @override
+  String get groupBuyConfirmAsk => 'Fechar a compra agora? Ninguém mais entra e todos são avisados com o preço da faixa alcançada.';
+
+  @override
+  String get groupBuyCancel => 'Cancelar compra';
+
+  @override
+  String get groupBuyCancelAsk => 'Cancelar esta compra coletiva? Todos que entraram são avisados.';
+
+  @override
+  String get groupBuyStatusOpen => 'Aberta';
+
+  @override
+  String get groupBuyStatusConfirmed => 'Fechada';
+
+  @override
+  String get groupBuyStatusCancelled => 'Cancelada';
+
+  @override
+  String get groupBuyStatusEnded => 'Prazo encerrado';
+
+  @override
+  String get groupBuyJoinedMsg => 'Pronto, você está na compra.';
+
+  @override
+  String get groupBuyLeftMsg => 'Você saiu da compra.';
+
+  @override
+  String get groupBuyConfirmedMsg => 'Compra fechada. Todos foram avisados.';
+
+  @override
+  String get groupBuyCancelledMsg => 'Compra cancelada.';
+
+  @override
+  String get groupBuyNewTitle => 'Nova compra coletiva';
+
+  @override
+  String get groupBuyTitleLabel => 'O que vamos comprar juntos?';
+
+  @override
+  String get groupBuyDescriptionLabel => 'Detalhes (fornecedor, entrega, pagamento)';
+
+  @override
+  String get groupBuyUnitLabel => 'Unidade (ex.: famílias, kg, caixas)';
+
+  @override
+  String get groupBuyGoalLabel => 'Meta (quantidade)';
+
+  @override
+  String get groupBuyDeadlineLabel => 'Prazo para entrar';
+
+  @override
+  String get groupBuyPickDate => 'Escolher data';
+
+  @override
+  String get groupBuyTiersLabel => 'Faixas de preço';
+
+  @override
+  String get groupBuyTiersHint => 'A partir de quantas unidades, e o preço de cada. Quanto mais gente, menor o preço.';
+
+  @override
+  String get groupBuyTierMin => 'A partir de';
+
+  @override
+  String get groupBuyTierPrice => 'Preço de cada';
+
+  @override
+  String get groupBuyAddTier => 'Adicionar faixa';
+
+  @override
+  String get groupBuyPublish => 'Abrir compra coletiva';
+
+  @override
+  String get groupBuyCreated => 'Compra coletiva aberta.';
+
+  @override
+  String get groupBuyInvalidForm => 'Confira os campos: meta, prazo e pelo menos uma faixa com preço.';
+
+  @override
+  String get groupBuyPricesMustDrop => 'O preço não pode subir quando a quantidade aumenta.';
+
+  @override
+  String get groupBuyActionError => 'Não foi possível concluir. Tente de novo.';
+
+  @override
+  String groupBuyTierHeader(String count, String unit) {
+    return '${count}+ ${unit}';
+  }
+
+  @override
+  String get groupBuyDecrease => 'Diminuir quantidade';
+
+  @override
+  String get groupBuyIncrease => 'Aumentar quantidade';
+
+  @override
+  String get groupBuyInvalidDeadline => 'Escolha um prazo entre amanhã e 180 dias.';
 }

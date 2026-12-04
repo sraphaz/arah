@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Text.Json;
 using Arah.Domain.Configuration;
 using Arah.Domain.Demands;
+using Arah.Domain.GroupBuys;
 using Arah.Domain.Governance;
 using Arah.Domain.Membership;
 using Arah.Domain.Policies;
@@ -250,6 +251,33 @@ public static class SharedMappers
             record.CreatedAtUtc,
             record.UpdatedAtUtc);
     }
+
+    private static readonly JsonSerializerOptions GroupBuyTierJson = new(JsonSerializerDefaults.Web);
+
+    public static GroupBuyRecord ToRecord(this GroupBuy groupBuy) => new()
+    {
+        Id = groupBuy.Id,
+        TerritoryId = groupBuy.TerritoryId,
+        OrganizerUserId = groupBuy.OrganizerUserId,
+        Title = groupBuy.Title,
+        Description = groupBuy.Description,
+        Unit = groupBuy.Unit,
+        GoalQuantity = groupBuy.GoalQuantity,
+        TiersJson = JsonSerializer.Serialize(groupBuy.Tiers, GroupBuyTierJson),
+        DeadlineUtc = groupBuy.DeadlineUtc,
+        Status = groupBuy.Status,
+        CreatedAtUtc = groupBuy.CreatedAtUtc,
+        UpdatedAtUtc = groupBuy.UpdatedAtUtc
+    };
+
+    public static GroupBuy ToDomain(this GroupBuyRecord record) =>
+        new(record.Id, record.TerritoryId, record.OrganizerUserId, record.Title, record.Description, record.Unit,
+            record.GoalQuantity,
+            JsonSerializer.Deserialize<List<GroupBuyTier>>(record.TiersJson, GroupBuyTierJson) ?? new List<GroupBuyTier>(),
+            DateTime.SpecifyKind(record.DeadlineUtc, DateTimeKind.Utc), record.Status, record.CreatedAtUtc, record.UpdatedAtUtc);
+
+    public static GroupBuyParticipant ToDomain(this GroupBuyParticipantRecord record) =>
+        new(record.GroupBuyId, record.UserId, record.Quantity, record.JoinedAtUtc, record.UpdatedAtUtc);
 
     public static DemandRecord ToRecord(this Demand demand) => new()
     {

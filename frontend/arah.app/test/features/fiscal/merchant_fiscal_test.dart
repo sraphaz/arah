@@ -15,8 +15,13 @@ class _FakeRepo implements MerchantFiscalRepository {
   MerchantFiscalStatus current;
   final calls = <String>[];
 
+  int statusCalls = 0;
+
   @override
-  Future<MerchantFiscalStatus> status(String storeId) async => current;
+  Future<MerchantFiscalStatus> status(String storeId) async {
+    statusCalls++;
+    return current;
+  }
 
   @override
   Future<MerchantFiscalStatus> submit(
@@ -112,6 +117,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Nome diferente do CPF'), findsOneWidget);
+    // Ao abrir, a tela busca a situação de novo (o cache de Minha loja pode estar antigo).
+    expect(repo.statusCalls, greaterThanOrEqualTo(2));
     await tester.tap(find.text('CNPJ'));
     await tester.pumpAndSettle();
     expect(find.text('MEI'), findsOneWidget);

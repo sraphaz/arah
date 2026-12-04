@@ -87,15 +87,16 @@ public sealed class MerchantFiscalProfileController : ControllerBase
             : Failure(result.Error!.Value, result.Message);
     }
 
-    /// <summary>Aprova o cadastro (administração): a loja passa a poder vender.</summary>
+    /// <summary>Aprova a versão conferida do cadastro (administração): a loja passa a poder vender. Corpo: revision.</summary>
     [HttpPost("api/v1/admin/merchant-fiscal-profiles/{storeId:guid}/approve")]
     [EnableRateLimiting("write")]
     [ProducesResponseType(typeof(MerchantFiscalProfileResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
-    public Task<ActionResult<MerchantFiscalProfileResponse>> Approve(Guid storeId, CancellationToken cancellationToken) =>
-        ReviewAsync(storeId, approve: true, null, cancellationToken);
+    public Task<ActionResult<MerchantFiscalProfileResponse>> Approve(
+        Guid storeId, [FromBody] ApproveMerchantFiscalProfileRequest request, CancellationToken cancellationToken) =>
+        ReviewAsync(storeId, request.Revision, approve: true, null, cancellationToken);
 
     /// <summary>Recusa o cadastro com motivo (administração); a loja corrige e envia de novo.</summary>
     [HttpPost("api/v1/admin/merchant-fiscal-profiles/{storeId:guid}/reject")]
@@ -106,14 +107,14 @@ public sealed class MerchantFiscalProfileController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public Task<ActionResult<MerchantFiscalProfileResponse>> Reject(
         Guid storeId, [FromBody] RejectMerchantFiscalProfileRequest request, CancellationToken cancellationToken) =>
-        ReviewAsync(storeId, approve: false, request.Reason, cancellationToken);
+        ReviewAsync(storeId, request.Revision, approve: false, request.Reason, cancellationToken);
 
     private async Task<ActionResult<MerchantFiscalProfileResponse>> ReviewAsync(
-        Guid storeId, bool approve, string? reason, CancellationToken cancellationToken)
+        Guid storeId, int revision, bool approve, string? reason, CancellationToken cancellationToken)
     {
         var userId = await UserIdAsync(cancellationToken);
         if (userId is null) return Unauthorized();
-        var result = await _service.ReviewAsync(userId.Value, storeId, approve, reason, cancellationToken);
+        var result = await _service.ReviewAsync(userId.Value, storeId, revision, approve, reason, cancellationToken);
         return result.IsSuccess ? Ok(ToResponse(result.Value!)) : Failure(result.Error!.Value, result.Message);
     }
 
@@ -140,5 +141,5 @@ public sealed class MerchantFiscalProfileController : ControllerBase
 
     private static MerchantFiscalProfileResponse ToResponse(MerchantFiscalProfile p) => new(
         p.TaxIdType.ToString(), p.TaxId, p.LegalName, p.MunicipalityIbge, p.TaxRegime.ToString(), p.Cnae,
-        p.KycStatus.ToString(), p.ReviewNote, p.SubmittedAtUtc, p.ReviewedAtUtc);
+        p.KycStatus.ToString(), p.ReviewNote, p.SubmittedAtUtc, p.ReviewedAtUtc, p.Revision);
 }

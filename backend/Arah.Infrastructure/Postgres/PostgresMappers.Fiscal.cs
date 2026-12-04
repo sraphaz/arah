@@ -72,6 +72,7 @@ public static partial class PostgresMappers
         record.SubmittedAtUtc = profile.SubmittedAtUtc;
         record.ReviewedAtUtc = profile.ReviewedAtUtc;
         record.ReviewedByUserId = profile.ReviewedByUserId;
+        record.Revision = profile.Revision;
     }
 
     public static MerchantFiscalProfile ToDomain(this MerchantFiscalProfileRecord record) =>
@@ -89,5 +90,6 @@ public static partial class PostgresMappers
             record.ReviewNote,
             DateTime.SpecifyKind(record.SubmittedAtUtc, DateTimeKind.Utc),
             record.ReviewedAtUtc is { } reviewed ? DateTime.SpecifyKind(reviewed, DateTimeKind.Utc) : null,
-            record.ReviewedByUserId);
+            record.ReviewedByUserId,
+            record.Revision);
 }

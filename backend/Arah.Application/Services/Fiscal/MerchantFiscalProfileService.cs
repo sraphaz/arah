@@ -144,7 +144,7 @@ public sealed class MerchantFiscalProfileService
 
     /// <summary>A administração aprova ou recusa (com motivo) um cadastro na conferência.</summary>
     public async Task<CommunityResult<MerchantFiscalProfile>> ReviewAsync(
-        Guid adminId, Guid storeId, bool approve, string? reason, CancellationToken ct)
+        Guid adminId, Guid storeId, int revision, bool approve, string? reason, CancellationToken ct)
     {
         if (!await IsAdminAsync(adminId, ct))
             return CommunityResult<MerchantFiscalProfile>.Fail(CommunityError.Forbidden, "Only platform admins review fiscal data.");
@@ -152,6 +152,8 @@ public sealed class MerchantFiscalProfileService
         if (profile is null) return CommunityResult<MerchantFiscalProfile>.Fail(CommunityError.NotFound, "Fiscal profile not found.");
         if (profile.KycStatus != MerchantKycStatus.Pending)
             return CommunityResult<MerchantFiscalProfile>.Fail(CommunityError.Conflict, "Only pending fiscal profiles can be reviewed.");
+        if (profile.Revision != revision)
+            return CommunityResult<MerchantFiscalProfile>.Fail(CommunityError.Conflict, "The store sent new data; review the current version.");
 
         var now = DateTime.UtcNow;
         try
@@ -164,7 +166,9 @@ public sealed class MerchantFiscalProfileService
             return CommunityResult<MerchantFiscalProfile>.Fail(CommunityError.Invalid, ex.Message);
         }
 
-        await _profiles.UpdateAsync(profile, ct);
+        // A loja pode ter reenviado entre a leitura e a decisão: grava só na versão conferida.
+        if (!await _profiles.TrySaveReviewAsync(profile, revision, ct))
+            return CommunityResult<MerchantFiscalProfile>.Fail(CommunityError.Conflict, "The store sent new data; review the current version.");
         await _auditLogger.LogAsync(new AuditEntry(approve ? "merchant.kyc.approved" : "merchant.kyc.rejected", adminId, profile.TerritoryId, storeId, now), ct);
         await NotifyOwnerAsync(profile, now, ct);
         await _unitOfWork.CommitAsync(ct);

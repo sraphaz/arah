@@ -17,4 +17,5 @@ public sealed class MerchantFiscalProfileRecord
     public DateTime SubmittedAtUtc { get; set; }
     public DateTime? ReviewedAtUtc { get; set; }
     public Guid? ReviewedByUserId { get; set; }
+    public int Revision { get; set; }
 }

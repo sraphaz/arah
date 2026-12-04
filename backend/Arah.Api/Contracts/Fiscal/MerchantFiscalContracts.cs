@@ -14,7 +14,8 @@ public sealed record MerchantFiscalProfileResponse(
     string KycStatus,
     string? ReviewNote,
     DateTime SubmittedAtUtc,
-    DateTime? ReviewedAtUtc);
+    DateTime? ReviewedAtUtc,
+    int Revision);
 
 /// <summary>
 /// Situação fiscal da loja: <c>required</c> quando o território tem pacote fiscal com KYC ativo;
@@ -45,4 +46,7 @@ public sealed record MerchantFiscalReviewItemResponse(
     string StoreName,
     MerchantFiscalProfileResponse Profile);
 
-public sealed record RejectMerchantFiscalProfileRequest(string? Reason);
+/// <summary>A versão conferida (<c>profile.revision</c> da fila): se a loja reenviou, a decisão dá 409.</summary>
+public sealed record ApproveMerchantFiscalProfileRequest(int Revision);
+
+public sealed record RejectMerchantFiscalProfileRequest(string? Reason, int Revision);

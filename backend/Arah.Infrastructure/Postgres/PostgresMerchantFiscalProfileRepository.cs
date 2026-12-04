@@ -62,6 +62,20 @@ public sealed class PostgresMerchantFiscalProfileRepository : IMerchantFiscalPro
         profile.CopyTo(record);
     }
 
+    public async Task<bool> TrySaveReviewAsync(MerchantFiscalProfile reviewed, int expectedRevision, CancellationToken cancellationToken)
+    {
+        // Um UPDATE condicional: a versão e a situação conferidas e a decisão na mesma instrução.
+        var pending = (int)MerchantKycStatus.Pending;
+        var updated = await _dbContext.MerchantFiscalProfiles
+            .Where(p => p.StoreId == reviewed.StoreId && p.Revision == expectedRevision && p.KycStatus == pending)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(p => p.KycStatus, (int)reviewed.KycStatus)
+                .SetProperty(p => p.ReviewNote, reviewed.ReviewNote)
+                .SetProperty(p => p.ReviewedAtUtc, reviewed.ReviewedAtUtc)
+                .SetProperty(p => p.ReviewedByUserId, reviewed.ReviewedByUserId), cancellationToken);
+        return updated == 1;
+    }
+
     public async Task DeleteByOwnerAsync(Guid ownerUserId, CancellationToken cancellationToken) =>
         await _dbContext.MerchantFiscalProfiles.Where(p => p.OwnerUserId == ownerUserId).ExecuteDeleteAsync(cancellationToken);
 }

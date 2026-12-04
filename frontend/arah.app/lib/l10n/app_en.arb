@@ -1607,5 +1607,6 @@
   "fiscalInvalidCnpj": "Check the CNPJ: the digits do not match.",
   "fiscalInvalidName": "Enter the name or legal name.",
   "fiscalInvalidIbge": "The municipality code has 7 digits.",
-  "fiscalInvalidCnae": "The CNAE has 7 digits."
+  "fiscalInvalidCnae": "The CNAE has 7 digits.",
+  "fiscalLoadError": "Could not load. Tap to try again."
 }

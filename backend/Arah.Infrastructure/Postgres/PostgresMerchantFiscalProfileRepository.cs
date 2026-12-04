@@ -41,6 +41,7 @@ public sealed class PostgresMerchantFiscalProfileRepository : IMerchantFiscalPro
         var records = await _dbContext.MerchantFiscalProfiles.AsNoTracking()
             .Where(p => p.KycStatus == (int)status)
             .OrderBy(p => p.SubmittedAtUtc)
+            .ThenBy(p => p.StoreId)
             .Skip(skip)
             .Take(take)
             .ToListAsync(cancellationToken);

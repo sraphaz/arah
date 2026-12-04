@@ -4537,4 +4537,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get fiscalInvalidCnae => 'O CNAE tem 7 dígitos.';
+
+  @override
+  String get fiscalLoadError => 'Não deu para carregar. Toque para tentar de novo.';
 }

@@ -1607,5 +1607,6 @@
   "fiscalInvalidCnpj": "Confira o CNPJ: os dígitos não batem.",
   "fiscalInvalidName": "Informe o nome ou a razão social.",
   "fiscalInvalidIbge": "O código do município tem 7 dígitos.",
-  "fiscalInvalidCnae": "O CNAE tem 7 dígitos."
+  "fiscalInvalidCnae": "O CNAE tem 7 dígitos.",
+  "fiscalLoadError": "Não deu para carregar. Toque para tentar de novo."
 }

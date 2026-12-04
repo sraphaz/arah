@@ -140,9 +140,12 @@ class _FiscalFormState extends ConsumerState<_FiscalForm> {
       return;
     }
     setState(() => _sending = true);
+    // Pega o container antes de esperar: se a pessoa sair da tela no meio, ainda dá para atualizar a situação.
+    final container = ProviderScope.containerOf(context, listen: false);
+    final storeId = widget.storeId;
     try {
-      await ref.read(merchantFiscalRepositoryProvider).submit(
-            widget.storeId,
+      await container.read(merchantFiscalRepositoryProvider).submit(
+            storeId,
             taxIdType: _type,
             taxId: _taxId.text,
             legalName: _name.text,
@@ -150,7 +153,7 @@ class _FiscalFormState extends ConsumerState<_FiscalForm> {
             taxRegime: _regime,
             cnae: _cnae.text,
           );
-      ref.invalidate(merchantFiscalProvider(widget.storeId));
+      container.invalidate(merchantFiscalProvider(storeId));
       if (!mounted) return;
       showSuccessSnackBar(context, l10n.fiscalSent);
       if (context.canPop()) {

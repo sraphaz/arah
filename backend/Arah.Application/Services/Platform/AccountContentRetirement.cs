@@ -165,6 +165,9 @@ public sealed class AccountContentRetirement
             if ((await _demands.WithdrawOfferAsync(userId, offer.DemandId, offer.Id, ct)).IsSuccess) offersWithdrawn++;
         }
 
+        // De novo no fim: um cadastro fiscal enviado enquanto a exclusão rodava também não pode sobrar.
+        if (_fiscalProfiles is not null) await _fiscalProfiles.DeleteByOwnerAsync(userId, ct);
+
         return new AccountContentRetirementSummary(
             hadAccount, demandsCancelled, offersWithdrawn, groupBuysCancelled, groupBuysLeft,
             listingsPaused, stayRequestsCancelled, deliveriesCancelled, deliveriesReleased, couriersPaused);

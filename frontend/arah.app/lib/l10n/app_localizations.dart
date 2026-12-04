@@ -8504,6 +8504,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'O CNAE tem 7 dígitos.'**
   String get fiscalInvalidCnae;
+
+  /// No description provided for @fiscalLoadError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para carregar. Toque para tentar de novo.'**
+  String get fiscalLoadError;
 }
 
 class _AppLocalizationsDelegate

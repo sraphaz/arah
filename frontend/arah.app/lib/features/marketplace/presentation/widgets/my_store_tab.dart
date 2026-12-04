@@ -444,7 +444,19 @@ class _FiscalRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final status = ref.watch(merchantFiscalProvider(storeId)).valueOrNull;
+    final async = ref.watch(merchantFiscalProvider(storeId));
+    final status = async.valueOrNull;
+    // Sem resposta (erro ao carregar): a linha fica, com "tentar de novo", para quem precisa se cadastrar
+    // não perder o caminho. Some só quando o servidor confirma que não é exigido e não há cadastro.
+    if (status == null && async.hasError) {
+      return ArahSettingsRow(
+        symbol: 'receipt_long',
+        tone: ArahTone.alert,
+        label: l10n.fiscalTitle,
+        detail: l10n.fiscalLoadError,
+        onTap: () => ref.invalidate(merchantFiscalProvider(storeId)),
+      );
+    }
     if (status == null || (!status.required && status.profile == null)) return const SizedBox.shrink();
     final needsAction = status.required && !status.canSell && !(status.profile?.isPending ?? false);
     return ArahSettingsRow(

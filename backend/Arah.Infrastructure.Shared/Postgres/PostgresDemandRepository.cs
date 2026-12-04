@@ -32,12 +32,15 @@ public sealed class PostgresDemandRepository : IDemandRepository
         IReadOnlyCollection<DemandStatus> statuses,
         int skip,
         int take,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        DemandKind? kind = null,
+        DemandDirection? direction = null)
     {
         var statusList = statuses.ToList();
         var records = await _dbContext.Demands
             .AsNoTracking()
             .Where(d => d.TerritoryId == territoryId && statusList.Contains(d.Status))
+            .Where(d => (kind == null || d.Kind == kind) && (direction == null || d.Direction == direction))
             .OrderByDescending(d => d.CreatedAtUtc)
             .ThenBy(d => d.Id)
             .Skip(skip)

@@ -9,6 +9,17 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Ofertas dos vizinhos em Demandas (2026-12-04)
+
+- Além de pedir ("procuro"), um morador agora pode oferecer ("ofereço"): aulas, consertos, coisas para dar ou vender. Na lista, as abas Tudo, Demandas e Ofertas seguem o `DemandsScreen` do handoff, e cada oferta leva o selo "Oferta".
+- Responder a uma oferta é dizer "Tenho interesse": só o recado e quando pode, sem preço. Quem ofereceu vê os interessados e escolhe com quem combinar pelo mesmo fluxo dos pedidos (escolher, recusar, concluir, conversar). Os avisos usam o texto de oferta ("Alguém tem interesse", "Você foi escolhido").
+- **API**: `direction` (`Need` ou `Offer`) ao criar e como filtro da lista de abertos; a resposta traz `direction`. Só o nome exato é aceito.
+- **Banco**: coluna `Direction` em `demands` (migração `AddDemandDirection`); tudo que já existe fica como pedido.
+- **App**:
+  - o formulário escolhe entre "Procuro" e "Ofereço", e os textos mudam conforme a escolha;
+  - o botão principal virou "Pedir ou oferecer".
+- Testes: lista separada e aviso de oferta (serviço); no app, os filtros e o interesse sem preço.
+
 ### Adicionado — Hospedagem: limpeza, reserva automática e check-in pelo app (2026-12-04)
 
 - **Taxa de limpeza**: valor por estadia, somado uma vez ao total. Fica gravada no pedido, então mudar a taxa depois não altera o que já foi combinado.

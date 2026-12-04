@@ -1,4 +1,4 @@
-using Arah.Application.Events;
+﻿using Arah.Application.Events;
 using Arah.Application.Interfaces;
 using Arah.Domain.Demands;
 using Arah.Domain.Membership;
@@ -15,7 +15,8 @@ public sealed record CreateDemandInput(
     string? Category,
     long? BudgetCents,
     DateTime? NeededByUtc,
-    DemandVisibility Visibility);
+    DemandVisibility Visibility,
+    DemandDirection Direction = DemandDirection.Need);
 
 /// <summary>Dados para responder a um pedido.</summary>
 public sealed record CreateOfferInput(string Message, long? PriceCents, string? Availability);
@@ -88,7 +89,8 @@ public sealed class DemandService
             var now = DateTime.UtcNow;
             demand = new Demand(
                 Guid.NewGuid(), input.TerritoryId, userId, input.Kind, input.Title, input.Description ?? string.Empty,
-                input.Category, input.BudgetCents, input.NeededByUtc, input.Visibility, DemandStatus.Active, null, now, now);
+                input.Category, input.BudgetCents, input.NeededByUtc, input.Visibility, DemandStatus.Active, null, now, now,
+                input.Direction);
         }
         catch (ArgumentException ex)
         {
@@ -112,7 +114,8 @@ public sealed class DemandService
         DemandKind? kind,
         int pageNumber,
         int pageSize,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        DemandDirection? direction = null)
     {
         var size = Math.Clamp(pageSize, 1, MaxPageSize);
         var skip = ((long)Math.Max(pageNumber, 1) - 1) * size;
@@ -141,9 +144,11 @@ public sealed class DemandService
         var rawOffset = 0;
         while (visible.Count < needed)
         {
-            var batch = await _demands.ListByTerritoryAsync(territoryId, statuses, rawOffset, ScanBatchSize, cancellationToken);
+            // Tipo e direção filtram no banco; só a visibilidade (moradores, bloqueios) fica aqui.
+            var batch = await _demands.ListByTerritoryAsync(
+                territoryId, statuses, rawOffset, ScanBatchSize, cancellationToken, kind, direction);
             rawOffset += batch.Count;
-            visible.AddRange(batch.Where(d => (kind is null || d.Kind == kind) && viewer.CanSee(d)));
+            visible.AddRange(batch.Where(viewer.CanSee));
             if (batch.Count < ScanBatchSize)
             {
                 break;
@@ -521,7 +526,8 @@ public sealed class DemandService
 
     private Task NotifyAsync(Guid recipient, DemandNotificationKind kind, Demand demand, CancellationToken cancellationToken) =>
         _eventBus.PublishAsync(
-            new DemandNotificationEvent(recipient, kind, demand.Id, demand.TerritoryId, demand.Title, DateTime.UtcNow),
+            new DemandNotificationEvent(recipient, kind, demand.Id, demand.TerritoryId, demand.Title, DateTime.UtcNow,
+                demand.Direction == DemandDirection.Offer),
             cancellationToken);
 
     /// <summary>Quem está olhando: é membro? mora no território? bloqueou quem?</summary>

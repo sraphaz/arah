@@ -1,4 +1,4 @@
-using Arah.Application.Events;
+﻿using Arah.Application.Events;
 using Arah.Application.Services;
 using Arah.Domain.Demands;
 using Arah.Domain.Membership;
@@ -320,5 +320,33 @@ public sealed class DemandServiceTests
         Assert.True(first.HasMore);
         Assert.Single(second.Items);
         Assert.False(second.HasMore);
+    }
+
+    [Fact]
+    public async Task Offers_AreListedApart_AndInterestNotifiesWithOfferWording()
+    {
+        var f = Create();
+        var creator = await MemberAsync(f, MembershipRole.Resident);
+        var visitor = await MemberAsync(f, MembershipRole.Visitor);
+        await DemandAsync(f, creator);
+        var offer = await f.Service.CreateAsync(
+            creator,
+            new CreateDemandInput(f.TerritoryId, DemandKind.Service, "Ofereço aulas de violão", "Sábados de manhã", "Educação",
+                null, null, DemandVisibility.Public, DemandDirection.Offer),
+            CancellationToken.None);
+        Assert.Equal(DemandDirection.Offer, offer.Value!.Direction);
+
+        var all = await f.Service.ListAsync(visitor, f.TerritoryId, false, null, 1, 20, CancellationToken.None);
+        var onlyOffers = await f.Service.ListAsync(visitor, f.TerritoryId, false, null, 1, 20, CancellationToken.None, DemandDirection.Offer);
+        var onlyNeeds = await f.Service.ListAsync(visitor, f.TerritoryId, false, null, 1, 20, CancellationToken.None, DemandDirection.Need);
+        Assert.Equal(2, all.Items.Count);
+        Assert.Equal("Ofereço aulas de violão", Assert.Single(onlyOffers.Items).Demand.Title);
+        Assert.Equal("Conserto de bicicleta", Assert.Single(onlyNeeds.Items).Demand.Title);
+
+        // Responder a uma oferta é dizer que tem interesse; o aviso fala de oferta.
+        Assert.True((await OfferAsync(f, visitor, offer.Value.Id, price: null)).IsSuccess);
+        var notice = Assert.Single(f.Bus.Events);
+        Assert.True(notice.IsOfferPost);
+        Assert.Equal(creator, notice.RecipientUserId);
     }
 }

@@ -1,4 +1,4 @@
-namespace Arah.Domain.Demands;
+﻿namespace Arah.Domain.Demands;
 
 /// <summary>
 /// Pedido de um morador ao território: "procuro uma coisa ou um serviço".
@@ -24,8 +24,10 @@ public sealed class Demand
         DemandStatus status,
         Guid? acceptedOfferId,
         DateTime createdAtUtc,
-        DateTime updatedAtUtc)
+        DateTime updatedAtUtc,
+        DemandDirection direction = DemandDirection.Need)
     {
+        if (!Enum.IsDefined(direction)) throw new ArgumentException("Invalid direction.", nameof(direction));
         if (id == Guid.Empty) throw new ArgumentException("Id is required.", nameof(id));
         if (territoryId == Guid.Empty) throw new ArgumentException("Territory is required.", nameof(territoryId));
         if (createdByUserId == Guid.Empty) throw new ArgumentException("Creator is required.", nameof(createdByUserId));
@@ -48,6 +50,7 @@ public sealed class Demand
         TerritoryId = territoryId;
         CreatedByUserId = createdByUserId;
         Kind = kind;
+        Direction = direction;
         Title = title;
         Description = description;
         Category = category;
@@ -64,6 +67,9 @@ public sealed class Demand
     public Guid TerritoryId { get; }
     public Guid CreatedByUserId { get; }
     public DemandKind Kind { get; }
+
+    /// <summary>Procuro (pedido) ou ofereço (oferta).</summary>
+    public DemandDirection Direction { get; }
     public string Title { get; }
     public string Description { get; }
     public string? Category { get; }

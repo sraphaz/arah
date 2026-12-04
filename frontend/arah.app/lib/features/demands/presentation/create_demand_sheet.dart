@@ -36,6 +36,9 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
   final _category = TextEditingController();
   final _budget = TextEditingController();
   String _kind = 'Service';
+
+  /// `Need` (procuro) ou `Offer` (ofereço).
+  String _direction = 'Need';
   bool _residentsOnly = false;
   bool _saving = false;
 
@@ -69,6 +72,7 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
             category: _category.text,
             budgetCents: parseCents(_budget.text),
             visibility: _residentsOnly ? 'ResidentsOnly' : 'Public',
+            direction: _direction,
           );
       if (!mounted) return;
       showSuccessSnackBar(context, l10n.demandCreated);
@@ -95,15 +99,31 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
           shrinkWrap: true,
           padding: const EdgeInsets.fromLTRB(ArahSpace.page, ArahSpace.lg, ArahSpace.page, ArahSpace.xl),
           children: [
-            Text(l10n.demandNewTitle, style: context.type.cardTitle),
+            Text(_direction == 'Offer' ? l10n.demandNewOfferTitle : l10n.demandNewTitle, style: context.type.cardTitle),
             const SizedBox(height: ArahSpace.lg),
+            ArahSegmented<String>(
+              options: [
+                ('Need', l10n.demandDirectionNeed, 'campaign', ArahTone.alert),
+                ('Offer', l10n.demandDirectionOffer, 'volunteer_activism', ArahTone.canopy),
+              ],
+              value: _direction,
+              // Enquanto publica, a escolha fica presa ao que foi enviado.
+              onChanged: (v) {
+                if (_saving) return;
+                setState(() => _direction = v);
+              },
+            ),
+            const SizedBox(height: ArahSpace.sm),
             ArahSegmented<String>(
               options: [
                 ('Service', l10n.demandKindService, demandKindSymbol('Service'), ArahTone.water),
                 ('Item', l10n.demandKindItem, demandKindSymbol('Item'), ArahTone.event),
               ],
               value: _kind,
-              onChanged: (v) => setState(() => _kind = v),
+              onChanged: (v) {
+                if (_saving) return;
+                setState(() => _kind = v);
+              },
             ),
             const SizedBox(height: ArahSpace.md),
             TextField(
@@ -111,7 +131,7 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
               enabled: !_saving,
               maxLength: 120,
               textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(labelText: l10n.demandTitleLabel),
+              decoration: InputDecoration(labelText: _direction == 'Offer' ? l10n.demandOfferTitleLabel : l10n.demandTitleLabel),
             ),
             TextField(
               controller: _description,
@@ -132,7 +152,10 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
               controller: _budget,
               enabled: !_saving,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: InputDecoration(labelText: l10n.demandBudgetLabel, prefixText: 'R\$ '),
+              decoration: InputDecoration(
+                labelText: _direction == 'Offer' ? l10n.demandPriceLabel : l10n.demandBudgetLabel,
+                prefixText: 'R\$ ',
+              ),
             ),
             const SizedBox(height: ArahSpace.sm),
             SwitchListTile(
@@ -143,8 +166,8 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
             ),
             const SizedBox(height: ArahSpace.md),
             ArahButton(
-              label: l10n.demandPublish,
-              symbol: 'campaign',
+              label: _direction == 'Offer' ? l10n.demandPublishOffer : l10n.demandPublish,
+              symbol: _direction == 'Offer' ? 'volunteer_activism' : 'campaign',
               expand: true,
               loading: _saving,
               onPressed: _saving ? null : _publish,

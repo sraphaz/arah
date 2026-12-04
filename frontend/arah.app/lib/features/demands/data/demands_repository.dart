@@ -11,10 +11,11 @@ class DemandsRepository {
   static const pageSize = 20;
 
   /// GET demands — abertos do território ou os meus (`mine: true`).
-  Future<DemandPage> list(String territoryId, {bool mine = false, int page = 1}) async {
+  Future<DemandPage> list(String territoryId, {bool mine = false, int page = 1, String? direction}) async {
     final response = await _client.get(_journey, '', queryParameters: {
       'territoryId': territoryId,
       'scope': mine ? 'mine' : 'open',
+      if (direction != null) 'direction': direction,
       'pageNumber': page,
       'pageSize': pageSize,
     });
@@ -39,6 +40,7 @@ class DemandsRepository {
     int? budgetCents,
     DateTime? neededBy,
     String visibility = 'Public',
+    String direction = 'Need',
   }) async {
     final response = await _client.post(_journey, '', body: {
       'territoryId': territoryId,
@@ -49,6 +51,7 @@ class DemandsRepository {
       if (budgetCents != null) 'budgetCents': budgetCents,
       if (neededBy != null) 'neededByUtc': neededBy.toUtc().toIso8601String(),
       'visibility': visibility,
+      'direction': direction,
     });
     _ensure(response.statusCode);
     return _detail(response.data, response.statusCode);

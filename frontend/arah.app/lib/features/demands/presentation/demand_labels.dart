@@ -33,6 +33,13 @@ String demandOffersLabel(AppLocalizations l10n, int count) => switch (count) {
       _ => l10n.demandOffersCount('$count'),
     };
 
+/// Quantos têm interesse numa oferta.
+String demandInterestedLabel(AppLocalizations l10n, int count) => switch (count) {
+      0 => l10n.demandNoInterested,
+      1 => l10n.demandOneInterested,
+      _ => l10n.demandInterestedCount('$count'),
+    };
+
 /// Centavos em dinheiro na moeda do app (BRL).
 String centsLabel(BuildContext context, int cents) =>
     formatMoney(cents / 100, locale: moneyLocaleOf(context));
@@ -41,7 +48,11 @@ String centsLabel(BuildContext context, int cents) =>
 String demandTermsLine(BuildContext context, Demand demand) {
   final l10n = AppLocalizations.of(context)!;
   final parts = <String>[
-    if (demand.budgetCents != null) l10n.demandBudget(centsLabel(context, demand.budgetCents!)),
+    // Em oferta o valor é o preço; em pedido, quanto a pessoa topa pagar ("Até").
+    if (demand.budgetCents != null)
+      demand.isOffer
+          ? l10n.demandOfferPriceTerms(centsLabel(context, demand.budgetCents!))
+          : l10n.demandBudget(centsLabel(context, demand.budgetCents!)),
     if (demand.neededBy != null)
       l10n.demandNeededBy(DateFormat.yMd(Localizations.localeOf(context).toLanguageTag()).format(demand.neededBy!.toLocal())),
     if (demand.category != null) demand.category!,

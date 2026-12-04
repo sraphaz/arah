@@ -25,11 +25,13 @@ class DemandsScreen extends ConsumerStatefulWidget {
 class _DemandsScreenState extends ConsumerState<DemandsScreen> {
   bool _mine = false;
 
+  /// Filtro dos abertos: null = tudo, `Need` = pedidos, `Offer` = ofertas (as abas do handoff).
+  String? _direction;
+
   Future<void> _ask(String territoryId) async {
     final created = await showCreateDemandSheet(context, territoryId: territoryId);
     if (created == null || !mounted) return;
-    ref.invalidate(demandsListProvider((territoryId: territoryId, mine: true)));
-    ref.invalidate(demandsListProvider((territoryId: territoryId, mine: false)));
+    ref.invalidate(demandsListProvider);
     setState(() => _mine = true);
     context.push('/demands/${created.demand.id}');
   }
@@ -46,7 +48,7 @@ class _DemandsScreenState extends ConsumerState<DemandsScreen> {
     }
 
     final isResident = ref.watch(membershipProvider).membership?.isResident ?? false;
-    final key = (territoryId: territoryId, mine: _mine);
+    final key = (territoryId: territoryId, mine: _mine, direction: _mine ? null : _direction);
     final state = ref.watch(demandsListProvider(key));
     final notifier = ref.read(demandsListProvider(key).notifier);
     // Atualizar falhou com a lista já na tela: avisa e mantém o que estava.
@@ -66,6 +68,18 @@ class _DemandsScreenState extends ConsumerState<DemandsScreen> {
         value: _mine,
         onChanged: (v) => setState(() => _mine = v),
       ),
+      if (!_mine)
+        Wrap(
+          spacing: ArahSpace.xs,
+          children: [
+            for (final (value, label) in [(null, l10n.demandFilterAll), ('Need', l10n.demandFilterNeeds), ('Offer', l10n.demandFilterOffers)])
+              ChoiceChip(
+                label: Text(label),
+                selected: _direction == value,
+                onSelected: (_) => setState(() => _direction = value),
+              ),
+          ],
+        ),
       if (isResident)
         ArahButton(
           label: l10n.demandAsk,
@@ -168,9 +182,13 @@ class DemandCard extends StatelessWidget {
                   spacing: ArahSpace.xs,
                   runSpacing: ArahSpace.xs,
                   children: [
+                    if (demand.isOffer) ArahBadge(l10n.demandOfferBadge, tone: ArahTone.canopy, symbol: 'volunteer_activism'),
                     if (demand.isMine || !demand.isOpen) ArahBadge(statusText, tone: statusTone),
                     if (demand.isMine)
-                      ArahBadge(demandOffersLabel(l10n, demand.openOfferCount), tone: ArahTone.neutral, symbol: 'sell')
+                      ArahBadge(
+                          demand.isOffer ? demandInterestedLabel(l10n, demand.openOfferCount) : demandOffersLabel(l10n, demand.openOfferCount),
+                          tone: ArahTone.neutral,
+                          symbol: 'sell')
                     else if (myOffer != null)
                       ArahBadge(offerStatusLabel(l10n, myOffer).$1,
                           tone: offerStatusLabel(l10n, myOffer).$2, symbol: 'sell'),

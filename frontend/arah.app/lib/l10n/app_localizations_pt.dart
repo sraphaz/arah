@@ -2780,7 +2780,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get noResidentsFound => 'Nenhum morador encontrado.';
 
   @override
-  String get demandsLead => 'Peça ao território o que você precisa. Os vizinhos oferecem.';
+  String get demandsLead => 'Peça ao território o que você precisa ou ofereça o que sabe fazer. Os vizinhos respondem.';
 
   @override
   String get demandsTabOpen => 'Abertos';
@@ -2798,7 +2798,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get demandsEmptyMine => 'Você ainda não pediu nada.';
 
   @override
-  String get demandAsk => 'Pedir';
+  String get demandAsk => 'Pedir ou oferecer';
 
   @override
   String get demandNewTitle => 'Novo pedido';
@@ -3492,4 +3492,71 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get stayStatusFinished => 'Concluída';
+
+  @override
+  String get demandFilterAll => 'Tudo';
+
+  @override
+  String get demandFilterNeeds => 'Demandas';
+
+  @override
+  String get demandFilterOffers => 'Ofertas';
+
+  @override
+  String get demandOfferBadge => 'Oferta';
+
+  @override
+  String get demandDirectionNeed => 'Procuro';
+
+  @override
+  String get demandDirectionOffer => 'Ofereço';
+
+  @override
+  String get demandNewOfferTitle => 'Nova oferta';
+
+  @override
+  String get demandOfferTitleLabel => 'O que você oferece?';
+
+  @override
+  String get demandPriceLabel => 'Valor (opcional)';
+
+  @override
+  String get demandNoInterested => 'Ninguém ainda';
+
+  @override
+  String get demandOneInterested => '1 interessado';
+
+  @override
+  String demandInterestedCount(String count) {
+    return '${count} interessados';
+  }
+
+  @override
+  String get demandInterestedTitle => 'Interessados';
+
+  @override
+  String get demandYourInterest => 'Seu interesse';
+
+  @override
+  String get demandInterest => 'Tenho interesse';
+
+  @override
+  String get demandInterestHint => 'Conte o que você precisa; quem ofereceu escolhe com quem combinar.';
+
+  @override
+  String get demandInterestMessageLabel => 'O que você precisa';
+
+  @override
+  String get demandInterestSend => 'Enviar interesse';
+
+  @override
+  String get demandInterestSent => 'Interesse enviado.';
+
+  @override
+  String get demandPublishOffer => 'Publicar oferta';
+
+  @override
+  String demandOfferPriceTerms(String amount) {
+    return 'Por ${amount}';
+  }
 }

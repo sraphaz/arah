@@ -1059,5 +1059,9 @@
   "demandCancelledMsg": "Request cancelled.",
   "demandNoOffersForYou": "No offers yet. We will let you know when one arrives.",
   "demandDeclinedMsg": "Offer declined.",
-  "demandWithdrawnMsg": "You withdrew your offer."
+  "demandWithdrawnMsg": "You withdrew your offer.",
+  "offerStatusWithdrawnOther": "Withdrawn",
+  "demandInvalidAmount": "Invalid amount. Use numbers only, like 50 or 50.90.",
+  "demandLoadMoreFailed": "Could not load more.",
+  "demandRefreshFailed": "Could not refresh. Showing what was already here."
 }

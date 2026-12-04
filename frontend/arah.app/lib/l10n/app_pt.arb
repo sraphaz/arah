@@ -1059,5 +1059,9 @@
   "demandCancelledMsg": "Pedido cancelado.",
   "demandNoOffersForYou": "Ninguém ofereceu ainda. Avisamos quando chegar uma oferta.",
   "demandDeclinedMsg": "Oferta recusada.",
-  "demandWithdrawnMsg": "Você desistiu da oferta."
+  "demandWithdrawnMsg": "Você desistiu da oferta.",
+  "offerStatusWithdrawnOther": "Retirada",
+  "demandInvalidAmount": "Valor inválido. Use só números, como 50 ou 50,90.",
+  "demandLoadMoreFailed": "Não foi possível carregar mais.",
+  "demandRefreshFailed": "Não foi possível atualizar. Mostrando o que já estava aqui."
 }

@@ -2957,4 +2957,16 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get demandWithdrawnMsg => 'Você desistiu da oferta.';
+
+  @override
+  String get offerStatusWithdrawnOther => 'Retirada';
+
+  @override
+  String get demandInvalidAmount => 'Valor inválido. Use só números, como 50 ou 50,90.';
+
+  @override
+  String get demandLoadMoreFailed => 'Não foi possível carregar mais.';
+
+  @override
+  String get demandRefreshFailed => 'Não foi possível atualizar. Mostrando o que já estava aqui.';
 }

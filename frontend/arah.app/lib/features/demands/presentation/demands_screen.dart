@@ -6,6 +6,7 @@ import '../../../core/design_system.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/providers/territory_provider.dart';
 import '../../../core/utils/relative_time.dart';
+import '../../../core/widgets/app_snackbar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../membership/presentation/providers/membership_provider.dart';
 import '../data/demand.dart';
@@ -48,6 +49,12 @@ class _DemandsScreenState extends ConsumerState<DemandsScreen> {
     final key = (territoryId: territoryId, mine: _mine);
     final state = ref.watch(demandsListProvider(key));
     final notifier = ref.read(demandsListProvider(key).notifier);
+    // Atualizar falhou com a lista já na tela: avisa e mantém o que estava.
+    ref.listen(demandsListProvider(key), (previous, next) {
+      if (next.error != null && next.items.isNotEmpty && previous?.error == null && !next.isLoading) {
+        showErrorSnackBar(context, l10n.demandRefreshFailed);
+      }
+    });
 
     final header = <Widget>[
       Text(l10n.demandsLead, style: context.type.bodySm),
@@ -96,10 +103,12 @@ class _DemandsScreenState extends ConsumerState<DemandsScreen> {
             ),
           for (final demand in state.items)
             DemandCard(demand: demand, onTap: () => context.push('/demands/${demand.id}')),
+          if (state.loadMoreFailed)
+            Text(l10n.demandLoadMoreFailed, style: context.type.caption, textAlign: TextAlign.center),
           if (state.hasMore)
             Center(
               child: ArahButton(
-                label: l10n.loadMore,
+                label: state.loadMoreFailed ? l10n.tryAgain : l10n.loadMore,
                 kind: ArahButtonKind.ghost,
                 size: ArahButtonSize.sm,
                 onPressed: state.isLoadingMore ? null : notifier.loadMore,

@@ -5589,6 +5589,30 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Você desistiu da oferta.'**
   String get demandWithdrawnMsg;
+
+  /// No description provided for @offerStatusWithdrawnOther.
+  ///
+  /// In pt, this message translates to:
+  /// **'Retirada'**
+  String get offerStatusWithdrawnOther;
+
+  /// No description provided for @demandInvalidAmount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Valor inválido. Use só números, como 50 ou 50,90.'**
+  String get demandInvalidAmount;
+
+  /// No description provided for @demandLoadMoreFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar mais.'**
+  String get demandLoadMoreFailed;
+
+  /// No description provided for @demandRefreshFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível atualizar. Mostrando o que já estava aqui.'**
+  String get demandRefreshFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -15,6 +15,8 @@ Future<DemandDetail?> showCreateDemandSheet(BuildContext context, {required Stri
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
+    // Sem arrastar para fechar: enquanto publica, fechar não pode parecer que cancelou.
+    enableDrag: false,
     builder: (_) => CreateDemandSheet(territoryId: territoryId),
   );
 }
@@ -52,9 +54,14 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
       showErrorSnackBar(context, l10n.requiredField);
       return;
     }
+    if (!isValidOptionalAmount(_budget.text)) {
+      showErrorSnackBar(context, l10n.demandInvalidAmount);
+      return;
+    }
     setState(() => _saving = true);
     try {
-      final created = await ref.read(demandsRepositoryProvider).create(
+      // As listas se atualizam mesmo que o formulário feche antes da resposta.
+      final created = await ref.read(demandsActionsProvider).create(
             territoryId: widget.territoryId,
             kind: _kind,
             title: _title.text.trim(),
@@ -79,67 +86,71 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: ListView(
-        shrinkWrap: true,
-        padding: const EdgeInsets.fromLTRB(ArahSpace.page, ArahSpace.lg, ArahSpace.page, ArahSpace.xl),
-        children: [
-          Text(l10n.demandNewTitle, style: context.type.cardTitle),
-          const SizedBox(height: ArahSpace.lg),
-          ArahSegmented<String>(
-            options: [
-              ('Service', l10n.demandKindService, demandKindSymbol('Service'), ArahTone.water),
-              ('Item', l10n.demandKindItem, demandKindSymbol('Item'), ArahTone.event),
-            ],
-            value: _kind,
-            onChanged: (v) => setState(() => _kind = v),
-          ),
-          const SizedBox(height: ArahSpace.md),
-          TextField(
-            controller: _title,
-            enabled: !_saving,
-            maxLength: 120,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(labelText: l10n.demandTitleLabel),
-          ),
-          TextField(
-            controller: _description,
-            enabled: !_saving,
-            minLines: 2,
-            maxLines: 5,
-            maxLength: 2000,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(labelText: l10n.demandDescriptionLabel, alignLabelWithHint: true),
-          ),
-          TextField(
-            controller: _category,
-            enabled: !_saving,
-            maxLength: 60,
-            decoration: InputDecoration(labelText: l10n.demandCategoryLabel),
-          ),
-          TextField(
-            controller: _budget,
-            enabled: !_saving,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(labelText: l10n.demandBudgetLabel, prefixText: 'R\$ '),
-          ),
-          const SizedBox(height: ArahSpace.sm),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            value: _residentsOnly,
-            onChanged: _saving ? null : (v) => setState(() => _residentsOnly = v),
-            title: Text(l10n.demandResidentsOnly, style: context.type.body),
-          ),
-          const SizedBox(height: ArahSpace.md),
-          ArahButton(
-            label: l10n.demandPublish,
-            symbol: 'campaign',
-            expand: true,
-            loading: _saving,
-            onPressed: _saving ? null : _publish,
-          ),
-        ],
+    // Enquanto publica, o formulário não fecha pelo voltar.
+    return PopScope(
+      canPop: !_saving,
+      child: Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(ArahSpace.page, ArahSpace.lg, ArahSpace.page, ArahSpace.xl),
+          children: [
+            Text(l10n.demandNewTitle, style: context.type.cardTitle),
+            const SizedBox(height: ArahSpace.lg),
+            ArahSegmented<String>(
+              options: [
+                ('Service', l10n.demandKindService, demandKindSymbol('Service'), ArahTone.water),
+                ('Item', l10n.demandKindItem, demandKindSymbol('Item'), ArahTone.event),
+              ],
+              value: _kind,
+              onChanged: (v) => setState(() => _kind = v),
+            ),
+            const SizedBox(height: ArahSpace.md),
+            TextField(
+              controller: _title,
+              enabled: !_saving,
+              maxLength: 120,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(labelText: l10n.demandTitleLabel),
+            ),
+            TextField(
+              controller: _description,
+              enabled: !_saving,
+              minLines: 2,
+              maxLines: 5,
+              maxLength: 2000,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(labelText: l10n.demandDescriptionLabel, alignLabelWithHint: true),
+            ),
+            TextField(
+              controller: _category,
+              enabled: !_saving,
+              maxLength: 60,
+              decoration: InputDecoration(labelText: l10n.demandCategoryLabel),
+            ),
+            TextField(
+              controller: _budget,
+              enabled: !_saving,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(labelText: l10n.demandBudgetLabel, prefixText: 'R\$ '),
+            ),
+            const SizedBox(height: ArahSpace.sm),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              value: _residentsOnly,
+              onChanged: _saving ? null : (v) => setState(() => _residentsOnly = v),
+              title: Text(l10n.demandResidentsOnly, style: context.type.body),
+            ),
+            const SizedBox(height: ArahSpace.md),
+            ArahButton(
+              label: l10n.demandPublish,
+              symbol: 'campaign',
+              expand: true,
+              loading: _saving,
+              onPressed: _saving ? null : _publish,
+            ),
+          ],
+        ),
       ),
     );
   }

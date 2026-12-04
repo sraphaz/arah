@@ -2949,4 +2949,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get demandWithdrawnMsg => 'You withdrew your offer.';
+
+  @override
+  String get offerStatusWithdrawnOther => 'Withdrawn';
+
+  @override
+  String get demandInvalidAmount => 'Invalid amount. Use numbers only, like 50 or 50.90.';
+
+  @override
+  String get demandLoadMoreFailed => 'Could not load more.';
+
+  @override
+  String get demandRefreshFailed => 'Could not refresh. Showing what was already here.';
 }

@@ -30,11 +30,9 @@ class _DemandDetailScreenState extends ConsumerState<DemandDetailScreen> {
     final l10n = AppLocalizations.of(context)!;
     setState(() => _busy = true);
     try {
-      final detail = await action();
+      // As ações atualizam detalhe e listas mesmo que a tela feche antes da resposta.
+      await action();
       if (!mounted) return;
-      ref.invalidate(demandDetailProvider(widget.demandId));
-      ref.invalidate(demandsListProvider((territoryId: detail.demand.territoryId, mine: true)));
-      ref.invalidate(demandsListProvider((territoryId: detail.demand.territoryId, mine: false)));
       showSuccessSnackBar(context, successMessage);
     } catch (e) {
       if (mounted) showErrorSnackBar(context, e is ApiException ? e.userMessage : l10n.demandActionError);
@@ -57,14 +55,14 @@ class _DemandDetailScreenState extends ConsumerState<DemandDetailScreen> {
       ),
     );
     if (ok != true || !mounted) return;
-    await _run(() => ref.read(demandsRepositoryProvider).cancel(demand.id), l10n.demandCancelledMsg);
+    await _run(() => ref.read(demandsActionsProvider).cancel(demand.id), l10n.demandCancelledMsg);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final async = ref.watch(demandDetailProvider(widget.demandId));
-    final repo = ref.read(demandsRepositoryProvider);
+    final repo = ref.read(demandsActionsProvider);
 
     final body = async.when(
       loading: () => const Center(child: CircularProgressIndicator()),
@@ -249,7 +247,7 @@ class _OfferCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final (statusText, statusTone) = offerStatusLabel(l10n, offer.status);
+    final (statusText, statusTone) = offerStatusLabel(l10n, offer.status, mine: offer.isMine);
     final price = offer.priceCents == null ? l10n.demandOfferFree : centsLabel(context, offer.priceCents!);
     return ArahCard(
       padding: const EdgeInsets.all(ArahSpace.lg),
@@ -353,6 +351,10 @@ class _OfferFormState extends State<_OfferForm> {
                 : () {
                     if (_message.text.trim().isEmpty) {
                       showErrorSnackBar(context, l10n.requiredField);
+                      return;
+                    }
+                    if (!isValidOptionalAmount(_price.text)) {
+                      showErrorSnackBar(context, l10n.demandInvalidAmount);
                       return;
                     }
                     widget.onSend(_message.text.trim(), parseCents(_price.text), _availability.text);

@@ -9,6 +9,7 @@ import 'package:arah_app/features/membership/data/models/membership_info.dart';
 import 'package:arah_app/features/membership/presentation/providers/membership_provider.dart';
 import 'package:arah_app/features/notifications/data/models/notification_item.dart';
 import 'package:arah_app/l10n/app_localizations.dart';
+import 'package:arah_app/l10n/app_localizations_pt.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -131,6 +132,11 @@ void main() {
     expect(parseCents('1,234.5'), 123450);
     expect(parseCents('2.000'), 200000);
     expect(parseCents(''), isNull);
+    expect(parseCents('-50'), isNull);
+    expect(parseCents('abc'), isNull);
+    expect(parseCents(',5'), 50);
+    expect(isValidOptionalAmount(''), isTrue);
+    expect(isValidOptionalAmount('12a'), isFalse);
   });
 
   test('aviso de pedido abre o pedido', () {
@@ -197,4 +203,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(repo.calls.last, 'offer:Conserto amanhã:3500:');
   });
+
+  test('oferta retirada por outra pessoa não diz "você desistiu"', () {
+    final l10n = AppLocalizationsPt();
+    expect(offerStatusLabel(l10n, 'Withdrawn').$1, 'Você desistiu');
+    expect(offerStatusLabel(l10n, 'Withdrawn', mine: false).$1, 'Retirada');
+  });
+
+  testWidgets('falha ao carregar mais avisa e deixa tentar de novo', (tester) async {
+    final repo = _FlakyDemands();
+    await tester.pumpWidget(_app(repo, const DemandsScreen()));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Carregar mais'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('Carregar mais'));
+    await tester.pumpAndSettle();
+    expect(find.text('Não foi possível carregar mais.'), findsOneWidget);
+    expect(find.text('Tentar de novo'), findsOneWidget);
+  });
+}
+
+class _FlakyDemands extends _FakeDemands {
+  _FlakyDemands() : super(open: [_demand()]);
+
+  @override
+  Future<DemandPage> list(String territoryId, {bool mine = false, int page = 1}) async {
+    if (page > 1) throw Exception('offline');
+    return DemandPage(items: open, hasMore: true);
+  }
 }

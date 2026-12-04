@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart';
 
 import '../../../core/design_system.dart';
 import '../../../core/utils/money.dart';
@@ -18,10 +19,11 @@ String demandKindLabel(AppLocalizations l10n, String kind) =>
       _ => (l10n.demandStatusActive, ArahTone.canopy),
     };
 
-(String, ArahTone) offerStatusLabel(AppLocalizations l10n, String status) => switch (status) {
+/// [mine]: a oferta é de quem está vendo ("Você desistiu"); senão, "Retirada".
+(String, ArahTone) offerStatusLabel(AppLocalizations l10n, String status, {bool mine = true}) => switch (status) {
       'Accepted' => (l10n.offerStatusAccepted, ArahTone.canopy),
       'Declined' => (l10n.offerStatusDeclined, ArahTone.neutral),
-      'Withdrawn' => (l10n.offerStatusWithdrawn, ArahTone.neutral),
+      'Withdrawn' => (mine ? l10n.offerStatusWithdrawn : l10n.offerStatusWithdrawnOther, ArahTone.neutral),
       _ => (l10n.offerStatusPending, ArahTone.alert),
     };
 
@@ -41,17 +43,17 @@ String demandTermsLine(BuildContext context, Demand demand) {
   final parts = <String>[
     if (demand.budgetCents != null) l10n.demandBudget(centsLabel(context, demand.budgetCents!)),
     if (demand.neededBy != null)
-      l10n.demandNeededBy(
-          '${demand.neededBy!.toLocal().day.toString().padLeft(2, '0')}/${demand.neededBy!.toLocal().month.toString().padLeft(2, '0')}'),
+      l10n.demandNeededBy(DateFormat.yMd(Localizations.localeOf(context).toLanguageTag()).format(demand.neededBy!.toLocal())),
     if (demand.category != null) demand.category!,
   ];
   return parts.join(' · ');
 }
 
-/// Valor digitado ("50", "50,90", "1.234,50", "R$ 20") em centavos; null se vazio ou inválido.
+/// Valor digitado ("50", "50,90", "1.234,50", "R\$ 20") em centavos; null se vazio
+/// ou inválido (letras, sinal de menos, mais de um separador decimal...).
 int? parseCents(String text) {
-  var s = text.replaceAll(RegExp(r'[^0-9,.]'), '');
-  if (s.isEmpty) return null;
+  var s = text.trim().replaceFirst(RegExp(r'^R\$\s*'), '').replaceAll(' ', '');
+  if (s.isEmpty || !RegExp(r'^[0-9.,]+$').hasMatch(s) || !RegExp(r'[0-9]').hasMatch(s)) return null;
   final lastComma = s.lastIndexOf(',');
   final lastDot = s.lastIndexOf('.');
   final decimalAt = lastComma > lastDot ? lastComma : lastDot;
@@ -59,7 +61,7 @@ int? parseCents(String text) {
   if (decimalAt >= 0 && s.length - decimalAt - 1 <= 2) {
     final whole = s.substring(0, decimalAt).replaceAll(RegExp(r'[,.]'), '');
     final frac = s.substring(decimalAt + 1).padRight(2, '0');
-    s = '$whole.$frac';
+    s = '${whole.isEmpty ? '0' : whole}.$frac';
   } else {
     s = s.replaceAll(RegExp(r'[,.]'), '');
   }
@@ -67,3 +69,6 @@ int? parseCents(String text) {
   if (value == null) return null;
   return (value * 100).round();
 }
+
+/// Campo de valor opcional: vazio vale; preenchido precisa ser um valor de verdade.
+bool isValidOptionalAmount(String text) => text.trim().isEmpty || parseCents(text) != null;

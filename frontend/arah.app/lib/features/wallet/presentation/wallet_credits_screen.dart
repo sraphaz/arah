@@ -31,7 +31,7 @@ class WalletCreditsScreen extends ConsumerWidget {
         if (summary.canCredit)
           IconButton(
             tooltip: l10n.walletSettingsTitle,
-            icon: const ArahMaterialSymbol('tune', size: 22),
+            icon: ArahMaterialSymbol('tune', size: 22, color: context.appColors.onSurfaceVariant),
             onPressed: () => context.push('/wallet/settings'),
           ),
       ],

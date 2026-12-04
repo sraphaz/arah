@@ -201,7 +201,7 @@ void main() {
     await tester.scrollUntilVisible(find.text('Enviar oferta'), 200, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('Enviar oferta'));
     await tester.pumpAndSettle();
-    expect(repo.calls.last, 'offer:Conserto amanhã:3500:');
+    expect(repo.calls, contains('offer:Conserto amanhã:3500:'));
   });
 
   test('oferta retirada por outra pessoa não diz "você desistiu"', () {

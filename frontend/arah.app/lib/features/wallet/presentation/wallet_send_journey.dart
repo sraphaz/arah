@@ -24,11 +24,8 @@ class WalletSendJourney extends ConsumerStatefulWidget {
 }
 
 class _WalletSendJourneyState extends ConsumerState<WalletSendJourney> {
-  static const _presets = [20, 50, 80, 120];
-  static const _maxTransfer = 10000;
-
   int _step = 0;
-  int _amount = 50;
+  int? _amountChosen;
   late WalletRecipient? _to = widget.initialRecipient;
   final _note = TextEditingController();
   bool _sending = false;
@@ -51,7 +48,7 @@ class _WalletSendJourneyState extends ConsumerState<WalletSendJourney> {
     }
   }
 
-  Future<void> _send(String territoryId, WalletSummary summary) async {
+  Future<void> _send(String territoryId, WalletSummary summary, int amount) async {
     final l10n = AppLocalizations.of(context)!;
     final to = _to;
     if (to == null) return;
@@ -60,12 +57,12 @@ class _WalletSendJourneyState extends ConsumerState<WalletSendJourney> {
       await ref.read(walletActionsProvider).transfer(
             territoryId: territoryId,
             toUserId: to.userId,
-            amount: _amount,
+            amount: amount,
             note: _note.text,
             idempotencyKey: _key,
           );
       if (!mounted) return;
-      showSuccessSnackBar(context, l10n.walletSent(formatArata(context, _amount, symbol: summary.currencySymbol), to.displayName));
+      showSuccessSnackBar(context, l10n.walletSent(formatArata(context, amount, symbol: summary.currencySymbol), to.displayName));
       _sending = false;
       _close();
     } catch (e) {
@@ -86,9 +83,12 @@ class _WalletSendJourneyState extends ConsumerState<WalletSendJourney> {
     final territoryId = ref.watch(selectedTerritoryIdValueProvider) ?? '';
     final summary = ref.watch(walletSummaryProvider(territoryId)).valueOrNull ?? WalletSummary(territoryId: territoryId);
     final symbol = summary.currencySymbol;
-    final overBalance = _amount > summary.balance;
+    final limits = summary.limits;
+    final presets = limits.transferPresets;
+    final amount = _amountChosen ?? (presets.isNotEmpty ? presets[presets.length > 1 ? 1 : 0] : 0).clamp(0, limits.maxTransfer);
+    final overBalance = amount > summary.balance;
     final canContinue = switch (_step) {
-      0 => _amount > 0 && !overBalance,
+      0 => amount > 0 && amount <= limits.maxTransfer && !overBalance,
       1 => _to != null,
       _ => true,
     };
@@ -106,7 +106,7 @@ class _WalletSendJourneyState extends ConsumerState<WalletSendJourney> {
         primaryLoading: _sending,
         onPrimaryAction: !canContinue || _sending
             ? null
-            : () => _step < 2 ? setState(() => _step += 1) : _send(territoryId, summary),
+            : () => _step < 2 ? setState(() => _step += 1) : _send(territoryId, summary, amount),
         child: switch (_step) {
           0 => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -115,16 +115,16 @@ class _WalletSendJourneyState extends ConsumerState<WalletSendJourney> {
                 const SizedBox(height: ArahSpace.xxs),
                 Text(l10n.walletAvailable(formatArata(context, summary.balance, symbol: symbol)), style: context.type.caption),
                 WalletAmountPicker(
-                  value: _amount,
-                  onChanged: (v) => setState(() => _amount = v),
-                  presets: _presets,
-                  max: _maxTransfer,
+                  value: amount,
+                  onChanged: (v) => setState(() => _amountChosen = v),
+                  presets: presets,
+                  max: limits.maxTransfer,
                   symbol: symbol,
                 ),
                 if (overBalance) ...[
                   const SizedBox(height: ArahSpace.md),
                   ArahNotice(
-                    symbol: 'info',
+                    symbol: 'warning',
                     tone: ArahTone.alert,
                     child: Text(l10n.walletOverBalance, style: context.type.bodySm),
                   ),
@@ -162,11 +162,11 @@ class _WalletSendJourneyState extends ConsumerState<WalletSendJourney> {
                       FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(
-                          formatArata(context, _amount, symbol: symbol),
+                          formatArata(context, amount, symbol: symbol),
                           style: context.type.hero.copyWith(color: context.appColors.primary),
                         ),
                       ),
-                      Text('≈ ${formatArataInReais(context, _amount)}', style: context.type.caption),
+                      Text('≈ ${formatArataInReais(context, amount)}', style: context.type.caption),
                       const SizedBox(height: ArahSpace.lg),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,

@@ -35,6 +35,11 @@ final walletCreditsProvider = StateNotifierProvider.autoDispose
   }, (c) => c.id);
 });
 
+/// Ajustes da moeda do território (a tela da curadoria).
+final walletSettingsProvider = FutureProvider.autoDispose.family<WalletSettings, String>(
+  (ref, territoryId) => ref.watch(walletRepositoryProvider).settings(territoryId),
+);
+
 typedef RecipientQuery = ({String territoryId, String query});
 
 /// Membros do território pelo nome, para escolher para quem enviar.
@@ -91,6 +96,31 @@ class WalletActions {
     _refresh(territoryId);
     _ref.invalidate(walletCreditsProvider(territoryId));
     return credit;
+  }
+
+  Future<WalletSettings> updateSettings({
+    required String territoryId,
+    required String currencyName,
+    required String currencySymbol,
+    required int monthlyCreditCap,
+    required int maxTransfer,
+    required int maxCredit,
+    required List<int> transferPresets,
+    required List<int> creditPresets,
+  }) async {
+    final settings = await _repo.updateSettings(
+      territoryId: territoryId,
+      currencyName: currencyName,
+      currencySymbol: currencySymbol,
+      monthlyCreditCap: monthlyCreditCap,
+      maxTransfer: maxTransfer,
+      maxCredit: maxCredit,
+      transferPresets: transferPresets,
+      creditPresets: creditPresets,
+    );
+    _ref.invalidate(walletSettingsProvider(territoryId));
+    _ref.invalidate(walletSummaryProvider(territoryId));
+    return settings;
   }
 
   void _refresh(String territoryId) {

@@ -31,7 +31,7 @@ class WalletEntryTile extends StatelessWidget {
     final who = entry.counterpartyName?.trim().isNotEmpty == true ? entry.counterpartyName!.trim() : l10n.someone;
     final (title, icon, tone) = switch (entry) {
       WalletEntry(isCredit: true) => (l10n.walletEntryCredit, 'volunteer_activism', ArahTone.canopy),
-      WalletEntry(kind: 'Reversal') => (l10n.walletEntryReversal, 'undo', ArahTone.neutral),
+      WalletEntry(kind: 'Reversal') => (l10n.walletEntryReversal, 'swap_horiz', ArahTone.neutral),
       WalletEntry(isIncoming: true) => (l10n.walletEntryReceivedFrom(who), 'south_west', ArahTone.canopy),
       _ => (l10n.walletEntrySentTo(who), 'north_east', ArahTone.neutral),
     };

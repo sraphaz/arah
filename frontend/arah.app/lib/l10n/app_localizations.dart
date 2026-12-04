@@ -7563,6 +7563,528 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Motivo: {reason}'**
   String moderationReportReason(String reason);
+
+  /// No description provided for @errorSave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para salvar. Tente de novo.'**
+  String get errorSave;
+
+  /// No description provided for @understood.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entendi'**
+  String get understood;
+
+  /// No description provided for @walletTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carteira'**
+  String get walletTitle;
+
+  /// No description provided for @walletMembersOnly.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carteira só para membros'**
+  String get walletMembersOnly;
+
+  /// No description provided for @walletMembersOnlyHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entre no território como morador ou visitante para ter uma carteira aqui.'**
+  String get walletMembersOnlyHint;
+
+  /// No description provided for @walletCurrencyOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'{currency} de {territory}'**
+  String walletCurrencyOf(String currency, String territory);
+
+  /// No description provided for @walletSend.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar'**
+  String get walletSend;
+
+  /// No description provided for @walletReceive.
+  ///
+  /// In pt, this message translates to:
+  /// **'Receber'**
+  String get walletReceive;
+
+  /// No description provided for @walletTopUp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar'**
+  String get walletTopUp;
+
+  /// No description provided for @walletTopUpSoonTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar com reais: em breve'**
+  String get walletTopUpSoonTitle;
+
+  /// No description provided for @walletTopUpSoonBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Por enquanto a moeda nasce dos créditos comunitários que a curadoria dá por contribuições e circula entre vizinhos. Comprar com reais chega quando o modelo estiver definido.'**
+  String get walletTopUpSoonBody;
+
+  /// No description provided for @walletGiveCredits.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dar créditos comunitários'**
+  String get walletGiveCredits;
+
+  /// No description provided for @walletCreditLeft.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda dá para dar {amount} este mês'**
+  String walletCreditLeft(String amount);
+
+  /// No description provided for @walletInCirculation.
+  ///
+  /// In pt, this message translates to:
+  /// **'{amount} no território'**
+  String walletInCirculation(String amount);
+
+  /// No description provided for @walletCreditedThisMonth.
+  ///
+  /// In pt, this message translates to:
+  /// **'Créditos do mês: {credited} de {cap}'**
+  String walletCreditedThisMonth(String credited, String cap);
+
+  /// No description provided for @walletSeeCredits.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver a lista pública de créditos'**
+  String get walletSeeCredits;
+
+  /// No description provided for @walletMovements.
+  ///
+  /// In pt, this message translates to:
+  /// **'Movimentações'**
+  String get walletMovements;
+
+  /// No description provided for @walletNoMovements.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada por aqui ainda'**
+  String get walletNoMovements;
+
+  /// No description provided for @walletNoMovementsHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quando você enviar, receber ou ganhar créditos, aparece aqui.'**
+  String get walletNoMovementsHint;
+
+  /// No description provided for @walletEntryCredit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Crédito comunitário'**
+  String get walletEntryCredit;
+
+  /// No description provided for @walletEntryCreditBy.
+  ///
+  /// In pt, this message translates to:
+  /// **'dado por {name}'**
+  String walletEntryCreditBy(String name);
+
+  /// No description provided for @walletEntryReversal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Estorno'**
+  String get walletEntryReversal;
+
+  /// No description provided for @walletEntryReceivedFrom.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recebido de {name}'**
+  String walletEntryReceivedFrom(String name);
+
+  /// No description provided for @walletEntrySentTo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviado para {name}'**
+  String walletEntrySentTo(String name);
+
+  /// No description provided for @walletSendTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar {currency}'**
+  String walletSendTitle(String currency);
+
+  /// No description provided for @walletHowMuch.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quanto você quer enviar?'**
+  String get walletHowMuch;
+
+  /// No description provided for @walletAvailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Disponível: {amount}'**
+  String walletAvailable(String amount);
+
+  /// No description provided for @walletOverBalance.
+  ///
+  /// In pt, this message translates to:
+  /// **'O valor passa do seu saldo.'**
+  String get walletOverBalance;
+
+  /// No description provided for @walletOtherAmount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Outro valor (até {max})'**
+  String walletOtherAmount(String max);
+
+  /// No description provided for @walletToWhom.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para quem?'**
+  String get walletToWhom;
+
+  /// No description provided for @walletSearchPerson.
+  ///
+  /// In pt, this message translates to:
+  /// **'Buscar pelo nome'**
+  String get walletSearchPerson;
+
+  /// No description provided for @walletNoPeople.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ninguém encontrado no território.'**
+  String get walletNoPeople;
+
+  /// No description provided for @walletResident.
+  ///
+  /// In pt, this message translates to:
+  /// **'Morador'**
+  String get walletResident;
+
+  /// No description provided for @walletVisitor.
+  ///
+  /// In pt, this message translates to:
+  /// **'Visitante'**
+  String get walletVisitor;
+
+  /// No description provided for @walletNoteLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recado (opcional)'**
+  String get walletNoteLabel;
+
+  /// No description provided for @walletNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recado'**
+  String get walletNote;
+
+  /// No description provided for @walletConfirmTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira antes de confirmar'**
+  String get walletConfirmTitle;
+
+  /// No description provided for @walletToName.
+  ///
+  /// In pt, this message translates to:
+  /// **'para {name}'**
+  String walletToName(String name);
+
+  /// No description provided for @walletStaysInTerritory.
+  ///
+  /// In pt, this message translates to:
+  /// **'A moeda circula só dentro deste território.'**
+  String get walletStaysInTerritory;
+
+  /// No description provided for @walletConfirmSend.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmar envio'**
+  String get walletConfirmSend;
+
+  /// No description provided for @walletSent.
+  ///
+  /// In pt, this message translates to:
+  /// **'{amount} enviados para {name}'**
+  String walletSent(String amount, String name);
+
+  /// No description provided for @walletInsufficient.
+  ///
+  /// In pt, this message translates to:
+  /// **'Saldo insuficiente.'**
+  String get walletInsufficient;
+
+  /// No description provided for @walletRecipientGone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Essa pessoa não está mais no território.'**
+  String get walletRecipientGone;
+
+  /// No description provided for @walletSendError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para concluir. Tente de novo.'**
+  String get walletSendError;
+
+  /// No description provided for @walletReceiveTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Receber {currency}'**
+  String walletReceiveTitle(String currency);
+
+  /// No description provided for @walletReceiveLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mostre o QR ou mande o link: quem abrir já começa o envio para você.'**
+  String get walletReceiveLead;
+
+  /// No description provided for @walletQrLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'QR para receber'**
+  String get walletQrLabel;
+
+  /// No description provided for @walletReceiver.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem recebe'**
+  String get walletReceiver;
+
+  /// No description provided for @walletLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carteira'**
+  String get walletLabel;
+
+  /// No description provided for @walletCurrentBalance.
+  ///
+  /// In pt, this message translates to:
+  /// **'Saldo atual'**
+  String get walletCurrentBalance;
+
+  /// No description provided for @walletCopyLink.
+  ///
+  /// In pt, this message translates to:
+  /// **'Copiar link'**
+  String get walletCopyLink;
+
+  /// No description provided for @walletLinkCopied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Link copiado'**
+  String get walletLinkCopied;
+
+  /// No description provided for @walletCreditsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Créditos comunitários'**
+  String get walletCreditsTitle;
+
+  /// No description provided for @walletCreditsLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todo {currency} nasce aqui: créditos que a curadoria dá por contribuições ao território, com o motivo, à vista de todos os membros.'**
+  String walletCreditsLead(String currency);
+
+  /// No description provided for @walletGiveCredit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dar crédito'**
+  String get walletGiveCredit;
+
+  /// No description provided for @walletCapReached.
+  ///
+  /// In pt, this message translates to:
+  /// **'O teto de créditos deste mês já foi atingido.'**
+  String get walletCapReached;
+
+  /// No description provided for @walletNoCredits.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum crédito ainda'**
+  String get walletNoCredits;
+
+  /// No description provided for @walletNoCreditsHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quando a curadoria reconhecer uma contribuição, ela aparece aqui.'**
+  String get walletNoCreditsHint;
+
+  /// No description provided for @walletCreditToWhom.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem contribuiu?'**
+  String get walletCreditToWhom;
+
+  /// No description provided for @walletCreditHowMuch.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quanto e por quê?'**
+  String get walletCreditHowMuch;
+
+  /// No description provided for @walletCreditReason.
+  ///
+  /// In pt, this message translates to:
+  /// **'Motivo'**
+  String get walletCreditReason;
+
+  /// No description provided for @walletCreditReasonHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ex.: mutirão de limpeza do costão'**
+  String get walletCreditReasonHint;
+
+  /// No description provided for @walletAmount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Valor'**
+  String get walletAmount;
+
+  /// No description provided for @walletCreditIsPublic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este crédito entra na lista pública, com o motivo e o seu nome.'**
+  String get walletCreditIsPublic;
+
+  /// No description provided for @walletConfirmCredit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dar crédito'**
+  String get walletConfirmCredit;
+
+  /// No description provided for @walletCreditGiven.
+  ///
+  /// In pt, this message translates to:
+  /// **'{amount} para {name}'**
+  String walletCreditGiven(String amount, String name);
+
+  /// No description provided for @walletCuratorsOnly.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só a curadoria pode fazer isso.'**
+  String get walletCuratorsOnly;
+
+  /// No description provided for @walletSettingsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ajustes da moeda'**
+  String get walletSettingsTitle;
+
+  /// No description provided for @walletSettingsDefaults.
+  ///
+  /// In pt, this message translates to:
+  /// **'O território usa os valores padrão. Ajuste o que fizer sentido para a comunidade.'**
+  String get walletSettingsDefaults;
+
+  /// No description provided for @walletSettingsCustomized.
+  ///
+  /// In pt, this message translates to:
+  /// **'A curadoria já ajustou a moeda deste território.'**
+  String get walletSettingsCustomized;
+
+  /// No description provided for @walletSettingsCurrency.
+  ///
+  /// In pt, this message translates to:
+  /// **'Moeda'**
+  String get walletSettingsCurrency;
+
+  /// No description provided for @walletSettingsName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome'**
+  String get walletSettingsName;
+
+  /// No description provided for @walletSettingsSymbol.
+  ///
+  /// In pt, this message translates to:
+  /// **'Símbolo'**
+  String get walletSettingsSymbol;
+
+  /// No description provided for @walletSettingsLimits.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limites'**
+  String get walletSettingsLimits;
+
+  /// No description provided for @walletSettingsMonthlyCap.
+  ///
+  /// In pt, this message translates to:
+  /// **'Teto de créditos por mês'**
+  String get walletSettingsMonthlyCap;
+
+  /// No description provided for @walletSettingsMonthlyCapHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'0 = a curadoria não cria moeda neste mês.'**
+  String get walletSettingsMonthlyCapHint;
+
+  /// No description provided for @walletSettingsMaxTransfer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Máximo por envio'**
+  String get walletSettingsMaxTransfer;
+
+  /// No description provided for @walletSettingsMaxCredit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Máximo por crédito'**
+  String get walletSettingsMaxCredit;
+
+  /// No description provided for @walletSettingsShortcuts.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atalhos de valor'**
+  String get walletSettingsShortcuts;
+
+  /// No description provided for @walletSettingsTransferPresets.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atalhos do Enviar'**
+  String get walletSettingsTransferPresets;
+
+  /// No description provided for @walletSettingsCreditPresets.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atalhos do Dar crédito'**
+  String get walletSettingsCreditPresets;
+
+  /// No description provided for @walletSettingsPresetsHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Até 6 valores separados por vírgula, dentro do máximo.'**
+  String get walletSettingsPresetsHint;
+
+  /// No description provided for @walletSettingsNameInvalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'O nome precisa ter de 1 a 40 caracteres.'**
+  String get walletSettingsNameInvalid;
+
+  /// No description provided for @walletSettingsSymbolInvalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'O símbolo precisa ter de 1 a 6 caracteres.'**
+  String get walletSettingsSymbolInvalid;
+
+  /// No description provided for @walletSettingsAmountsInvalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os máximos precisam ser pelo menos 1 (o teto pode ser 0).'**
+  String get walletSettingsAmountsInvalid;
+
+  /// No description provided for @walletSettingsPresetsInvalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Use até 6 atalhos, cada um dentro do máximo.'**
+  String get walletSettingsPresetsInvalid;
+
+  /// No description provided for @walletSettingsSaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ajustes salvos'**
+  String get walletSettingsSaved;
 }
 
 class _AppLocalizationsDelegate

@@ -1,7 +1,74 @@
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/bff_client.dart';
 
-/// A carteira da pessoa no território, em Aratá (FASE22).
+/// Limites e atalhos de valor do território (a curadoria ajusta; sem ajuste, padrões do deploy).
+class WalletLimits {
+  const WalletLimits({
+    this.maxTransfer = 10000,
+    this.maxCredit = 500,
+    this.transferPresets = const [20, 50, 80, 120],
+    this.creditPresets = const [10, 30, 50, 100],
+  });
+
+  final int maxTransfer;
+  final int maxCredit;
+  final List<int> transferPresets;
+  final List<int> creditPresets;
+
+  static List<int> _ints(Object? v) =>
+      v is List ? v.map(WalletSummary._int).where((n) => n > 0).toList() : const [];
+
+  static WalletLimits fromJson(Object? json) {
+    if (json is! Map) return const WalletLimits();
+    final maxTransfer = WalletSummary._int(json['maxTransfer']);
+    final maxCredit = WalletSummary._int(json['maxCredit']);
+    return WalletLimits(
+      maxTransfer: maxTransfer > 0 ? maxTransfer : 10000,
+      maxCredit: maxCredit > 0 ? maxCredit : 500,
+      transferPresets: _ints(json['transferPresets']),
+      creditPresets: _ints(json['creditPresets']),
+    );
+  }
+}
+
+/// Os ajustes da moeda do território.
+class WalletSettings {
+  const WalletSettings({
+    required this.territoryId,
+    required this.currencyName,
+    required this.currencySymbol,
+    required this.monthlyCreditCap,
+    required this.limits,
+    this.customized = false,
+    this.updatedAt,
+  });
+
+  final String territoryId;
+  final String currencyName;
+  final String currencySymbol;
+  final int monthlyCreditCap;
+  final WalletLimits limits;
+
+  /// Falso: valem os padrões do deploy.
+  final bool customized;
+  final DateTime? updatedAt;
+
+  static WalletSettings? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final currency = json['currency'];
+    return WalletSettings(
+      territoryId: json['territoryId']?.toString() ?? '',
+      currencyName: currency is Map ? currency['name']?.toString() ?? '' : '',
+      currencySymbol: currency is Map ? currency['symbol']?.toString() ?? '' : '',
+      monthlyCreditCap: WalletSummary._int(json['monthlyCreditCap']),
+      limits: WalletLimits.fromJson(json['limits']),
+      customized: json['customized'] == true,
+      updatedAt: DateTime.tryParse(json['updatedAtUtc']?.toString() ?? ''),
+    );
+  }
+}
+
+/// A carteira da pessoa no território (FASE22).
 class WalletSummary {
   const WalletSummary({
     required this.territoryId,
@@ -13,6 +80,7 @@ class WalletSummary {
     this.monthlyCreditCap = 0,
     this.canCredit = false,
     this.topUpAvailable = false,
+    this.limits = const WalletLimits(),
   });
 
   final String territoryId;
@@ -24,6 +92,7 @@ class WalletSummary {
   final int monthlyCreditCap;
   final bool canCredit;
   final bool topUpAvailable;
+  final WalletLimits limits;
 
   int get creditLeftThisMonth => (monthlyCreditCap - creditedThisMonth).clamp(0, monthlyCreditCap);
 
@@ -42,6 +111,7 @@ class WalletSummary {
       monthlyCreditCap: _int(json['monthlyCreditCap']),
       canCredit: json['canCredit'] == true,
       topUpAvailable: json['topUpAvailable'] == true,
+      limits: WalletLimits.fromJson(json['limits']),
     );
   }
 }
@@ -218,6 +288,44 @@ class WalletRepository {
     final credit = WalletCredit.fromJson(response.data);
     if (credit == null) throw ApiException('Resposta inválida', statusCode: response.statusCode);
     return credit;
+  }
+
+  Future<WalletSettings> settings(String territoryId) async {
+    final response = await _client.get(_journey, 'settings', queryParameters: {'territoryId': territoryId});
+    _ensure(response.statusCode);
+    final settings = WalletSettings.fromJson(response.data);
+    if (settings == null) throw ApiException('Resposta inválida', statusCode: response.statusCode);
+    return settings;
+  }
+
+  /// Só a curadoria (403 para os demais).
+  Future<WalletSettings> updateSettings({
+    required String territoryId,
+    required String currencyName,
+    required String currencySymbol,
+    required int monthlyCreditCap,
+    required int maxTransfer,
+    required int maxCredit,
+    required List<int> transferPresets,
+    required List<int> creditPresets,
+  }) async {
+    final response = await _client.put(
+      _journey,
+      'settings?territoryId=${Uri.encodeQueryComponent(territoryId)}',
+      body: {
+        'currencyName': currencyName.trim(),
+        'currencySymbol': currencySymbol.trim(),
+        'monthlyCreditCap': monthlyCreditCap,
+        'maxTransfer': maxTransfer,
+        'maxCredit': maxCredit,
+        'transferPresets': transferPresets,
+        'creditPresets': creditPresets,
+      },
+    );
+    _ensure(response.statusCode);
+    final settings = WalletSettings.fromJson(response.data);
+    if (settings == null) throw ApiException('Resposta inválida', statusCode: response.statusCode);
+    return settings;
   }
 
   Future<WalletPage<T>> _page<T>(String path, String territoryId, int page, T? Function(Object?) parse) async {

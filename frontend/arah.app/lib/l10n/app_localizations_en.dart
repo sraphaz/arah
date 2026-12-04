@@ -3998,4 +3998,295 @@ class AppLocalizationsEn extends AppLocalizations {
   String moderationReportReason(String reason) {
     return 'Reason: ${reason}';
   }
+
+  @override
+  String get errorSave => 'Couldn\'t save. Please try again.';
+
+  @override
+  String get understood => 'Got it';
+
+  @override
+  String get walletTitle => 'Wallet';
+
+  @override
+  String get walletMembersOnly => 'Wallet is for members only';
+
+  @override
+  String get walletMembersOnlyHint => 'Join the territory as a resident or visitor to have a wallet here.';
+
+  @override
+  String walletCurrencyOf(String currency, String territory) {
+    return '${currency} of ${territory}';
+  }
+
+  @override
+  String get walletSend => 'Send';
+
+  @override
+  String get walletReceive => 'Receive';
+
+  @override
+  String get walletTopUp => 'Add';
+
+  @override
+  String get walletTopUpSoonTitle => 'Add with reais: coming soon';
+
+  @override
+  String get walletTopUpSoonBody => 'For now the currency comes from community credits that curators give for contributions, and it circulates between neighbors. Buying with reais will come once the model is settled.';
+
+  @override
+  String get walletGiveCredits => 'Give community credits';
+
+  @override
+  String walletCreditLeft(String amount) {
+    return '${amount} left to give this month';
+  }
+
+  @override
+  String walletInCirculation(String amount) {
+    return '${amount} in the territory';
+  }
+
+  @override
+  String walletCreditedThisMonth(String credited, String cap) {
+    return 'This month\'s credits: ${credited} of ${cap}';
+  }
+
+  @override
+  String get walletSeeCredits => 'See the public list of credits';
+
+  @override
+  String get walletMovements => 'Activity';
+
+  @override
+  String get walletNoMovements => 'Nothing here yet';
+
+  @override
+  String get walletNoMovementsHint => 'When you send, receive or earn credits, it shows up here.';
+
+  @override
+  String get walletEntryCredit => 'Community credit';
+
+  @override
+  String walletEntryCreditBy(String name) {
+    return 'given by ${name}';
+  }
+
+  @override
+  String get walletEntryReversal => 'Reversal';
+
+  @override
+  String walletEntryReceivedFrom(String name) {
+    return 'Received from ${name}';
+  }
+
+  @override
+  String walletEntrySentTo(String name) {
+    return 'Sent to ${name}';
+  }
+
+  @override
+  String walletSendTitle(String currency) {
+    return 'Send ${currency}';
+  }
+
+  @override
+  String get walletHowMuch => 'How much do you want to send?';
+
+  @override
+  String walletAvailable(String amount) {
+    return 'Available: ${amount}';
+  }
+
+  @override
+  String get walletOverBalance => 'The amount is more than your balance.';
+
+  @override
+  String walletOtherAmount(String max) {
+    return 'Other amount (up to ${max})';
+  }
+
+  @override
+  String get walletToWhom => 'To whom?';
+
+  @override
+  String get walletSearchPerson => 'Search by name';
+
+  @override
+  String get walletNoPeople => 'No one found in the territory.';
+
+  @override
+  String get walletResident => 'Resident';
+
+  @override
+  String get walletVisitor => 'Visitor';
+
+  @override
+  String get walletNoteLabel => 'Note (optional)';
+
+  @override
+  String get walletNote => 'Note';
+
+  @override
+  String get walletConfirmTitle => 'Check before confirming';
+
+  @override
+  String walletToName(String name) {
+    return 'to ${name}';
+  }
+
+  @override
+  String get walletStaysInTerritory => 'The currency only circulates within this territory.';
+
+  @override
+  String get walletConfirmSend => 'Confirm send';
+
+  @override
+  String walletSent(String amount, String name) {
+    return '${amount} sent to ${name}';
+  }
+
+  @override
+  String get walletInsufficient => 'Insufficient balance.';
+
+  @override
+  String get walletRecipientGone => 'This person is no longer in the territory.';
+
+  @override
+  String get walletSendError => 'Couldn\'t complete it. Please try again.';
+
+  @override
+  String walletReceiveTitle(String currency) {
+    return 'Receive ${currency}';
+  }
+
+  @override
+  String get walletReceiveLead => 'Show the QR or share the link: whoever opens it starts a transfer to you.';
+
+  @override
+  String get walletQrLabel => 'QR to receive';
+
+  @override
+  String get walletReceiver => 'Receiver';
+
+  @override
+  String get walletLabel => 'Wallet';
+
+  @override
+  String get walletCurrentBalance => 'Current balance';
+
+  @override
+  String get walletCopyLink => 'Copy link';
+
+  @override
+  String get walletLinkCopied => 'Link copied';
+
+  @override
+  String get walletCreditsTitle => 'Community credits';
+
+  @override
+  String walletCreditsLead(String currency) {
+    return 'Every ${currency} starts here: credits curators give for contributions to the territory, with the reason, visible to all members.';
+  }
+
+  @override
+  String get walletGiveCredit => 'Give credit';
+
+  @override
+  String get walletCapReached => 'This month\'s credit limit has been reached.';
+
+  @override
+  String get walletNoCredits => 'No credits yet';
+
+  @override
+  String get walletNoCreditsHint => 'When curators recognize a contribution, it shows up here.';
+
+  @override
+  String get walletCreditToWhom => 'Who contributed?';
+
+  @override
+  String get walletCreditHowMuch => 'How much and why?';
+
+  @override
+  String get walletCreditReason => 'Reason';
+
+  @override
+  String get walletCreditReasonHint => 'E.g.: beach clean-up effort';
+
+  @override
+  String get walletAmount => 'Amount';
+
+  @override
+  String get walletCreditIsPublic => 'This credit goes on the public list, with the reason and your name.';
+
+  @override
+  String get walletConfirmCredit => 'Give credit';
+
+  @override
+  String walletCreditGiven(String amount, String name) {
+    return '${amount} to ${name}';
+  }
+
+  @override
+  String get walletCuratorsOnly => 'Only curators can do this.';
+
+  @override
+  String get walletSettingsTitle => 'Currency settings';
+
+  @override
+  String get walletSettingsDefaults => 'The territory uses the default values. Adjust what makes sense for the community.';
+
+  @override
+  String get walletSettingsCustomized => 'Curators have already adjusted this territory’s currency.';
+
+  @override
+  String get walletSettingsCurrency => 'Currency';
+
+  @override
+  String get walletSettingsName => 'Name';
+
+  @override
+  String get walletSettingsSymbol => 'Symbol';
+
+  @override
+  String get walletSettingsLimits => 'Limits';
+
+  @override
+  String get walletSettingsMonthlyCap => 'Monthly credit limit';
+
+  @override
+  String get walletSettingsMonthlyCapHint => '0 = curators create no currency.';
+
+  @override
+  String get walletSettingsMaxTransfer => 'Maximum per transfer';
+
+  @override
+  String get walletSettingsMaxCredit => 'Maximum per credit';
+
+  @override
+  String get walletSettingsShortcuts => 'Amount shortcuts';
+
+  @override
+  String get walletSettingsTransferPresets => 'Send shortcuts';
+
+  @override
+  String get walletSettingsCreditPresets => 'Give credit shortcuts';
+
+  @override
+  String get walletSettingsPresetsHint => 'Up to 6 values separated by commas, within the maximum.';
+
+  @override
+  String get walletSettingsNameInvalid => 'The name must have 1 to 40 characters.';
+
+  @override
+  String get walletSettingsSymbolInvalid => 'The symbol must have 1 to 6 characters.';
+
+  @override
+  String get walletSettingsAmountsInvalid => 'Maximums must be at least 1 (the limit can be 0).';
+
+  @override
+  String get walletSettingsPresetsInvalid => 'Use up to 6 shortcuts, each within the maximum.';
+
+  @override
+  String get walletSettingsSaved => 'Settings saved';
 }

@@ -92,6 +92,7 @@ public sealed class CommunityWalletService
     private readonly IEventBus _eventBus;
     private readonly CommunityWalletOptions _options;
     private readonly ICommunityWalletSettingsRepository? _settings;
+    private readonly IUnitOfWork? _unitOfWork;
 
     public CommunityWalletService(
         ICommunityWalletRepository wallets,
@@ -101,7 +102,8 @@ public sealed class CommunityWalletService
         IUserBlockRepository blocks,
         IEventBus eventBus,
         CommunityWalletOptions? options = null,
-        ICommunityWalletSettingsRepository? settings = null)
+        ICommunityWalletSettingsRepository? settings = null,
+        IUnitOfWork? unitOfWork = null)
     {
         _wallets = wallets;
         _memberships = memberships;
@@ -111,6 +113,7 @@ public sealed class CommunityWalletService
         _eventBus = eventBus;
         _options = options ?? new CommunityWalletOptions();
         _settings = settings;
+        _unitOfWork = unitOfWork;
     }
 
     /// <summary>Os ajustes que valem no território: os da curadoria ou, sem eles, os do deploy.</summary>
@@ -255,6 +258,7 @@ public sealed class CommunityWalletService
         await _eventBus.PublishAsync(new WalletNotificationEvent(
             input.ToUserId, WalletNotificationKind.Received, input.TerritoryId, input.Amount, me?.DisplayName ?? "Um vizinho", debit.Note, now,
             settings.CurrencyName, settings.CurrencySymbol), ct);
+        await CommitNoticesAsync(ct);
         return CommunityResult<WalletEntryView>.Ok(await ViewAsync(write.Entry ?? debit, ct));
     }
 
@@ -292,11 +296,19 @@ public sealed class CommunityWalletService
                 saved.AccountUserId, WalletNotificationKind.Credited, input.TerritoryId, saved.Amount,
                 names.GetValueOrDefault(curatorId) ?? "a curadoria", saved.Note, now,
                 settings.CurrencyName, settings.CurrencySymbol), ct);
+            await CommitNoticesAsync(ct);
         }
 
         return CommunityResult<WalletCreditView>.Ok(new WalletCreditView(
             saved, names.GetValueOrDefault(saved.AccountUserId) ?? string.Empty, names.GetValueOrDefault(curatorId) ?? string.Empty));
     }
+
+    /// <summary>
+    /// O livro grava na hora (no próprio repositório); o aviso entra no outbox da unidade de trabalho,
+    /// que precisa ser confirmada para o aviso não se perder.
+    /// </summary>
+    private Task CommitNoticesAsync(CancellationToken ct) =>
+        _unitOfWork is null ? Task.CompletedTask : _unitOfWork.CommitAsync(ct);
 
     private async Task<WalletEntryView> ViewAsync(CommunityLedgerEntry entry, CancellationToken ct)
     {

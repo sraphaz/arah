@@ -275,6 +275,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, state) {
           final to = state.uri.queryParameters['to']?.trim() ?? '';
           return WalletSendJourney(
+            territoryId: state.uri.queryParameters['territory'],
             initialRecipient: to.isEmpty
                 ? null
                 : WalletRecipient(userId: to, displayName: state.uri.queryParameters['name']?.trim() ?? ''),

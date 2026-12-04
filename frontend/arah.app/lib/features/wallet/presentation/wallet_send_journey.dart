@@ -13,11 +13,13 @@ import 'wallet_providers.dart';
 import 'wallet_widgets.dart';
 
 /// Enviar Aratá em três passos, como o `WalletSendJourney` do handoff: quanto, para quem e confirmar.
-/// [initialRecipient] vem do QR de "Receber" (já escolhido).
+/// [initialRecipient] e [territoryId] vêm do QR de "Receber": o envio é na moeda do território do
+/// link, mesmo que outro território esteja escolhido no app.
 class WalletSendJourney extends ConsumerStatefulWidget {
-  const WalletSendJourney({super.key, this.initialRecipient});
+  const WalletSendJourney({super.key, this.initialRecipient, this.territoryId});
 
   final WalletRecipient? initialRecipient;
+  final String? territoryId;
 
   @override
   ConsumerState<WalletSendJourney> createState() => _WalletSendJourneyState();
@@ -80,7 +82,8 @@ class _WalletSendJourneyState extends ConsumerState<WalletSendJourney> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final territoryId = ref.watch(selectedTerritoryIdValueProvider) ?? '';
+    final linked = widget.territoryId?.trim();
+    final territoryId = linked != null && linked.isNotEmpty ? linked : ref.watch(selectedTerritoryIdValueProvider) ?? '';
     final summary = ref.watch(walletSummaryProvider(territoryId)).valueOrNull ?? WalletSummary(territoryId: territoryId);
     final symbol = summary.currencySymbol;
     final limits = summary.limits;

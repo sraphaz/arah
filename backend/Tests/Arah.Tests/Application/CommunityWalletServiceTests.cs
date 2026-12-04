@@ -30,6 +30,15 @@ public sealed class CommunityWalletServiceTests
         }
     }
 
+    private sealed class CountingUnitOfWork : IUnitOfWork
+    {
+        public int Commits { get; private set; }
+        public Task CommitAsync(CancellationToken cancellationToken) { Commits++; return Task.CompletedTask; }
+        public Task BeginTransactionAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+        public Task RollbackAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+        public Task<bool> HasActiveTransactionAsync(CancellationToken cancellationToken) => Task.FromResult(false);
+    }
+
     private sealed record Fixture(
         CommunityWalletService Service,
         InMemoryTerritoryMembershipRepository Memberships,
@@ -38,6 +47,7 @@ public sealed class CommunityWalletServiceTests
         InMemoryUserBlockRepository Blocks,
         InMemoryCommunityWalletRepository Wallets,
         CapturingEventBus Bus,
+        CountingUnitOfWork UnitOfWork,
         Guid TerritoryId);
 
     private static Fixture Create(long monthlyCap = 1_000)
@@ -56,9 +66,10 @@ public sealed class CommunityWalletServiceTests
         var blocks = new InMemoryUserBlockRepository(data);
         var wallets = new InMemoryCommunityWalletRepository(shared);
         var bus = new CapturingEventBus();
+        var unitOfWork = new CountingUnitOfWork();
         var service = new CommunityWalletService(wallets, memberships, access, users, blocks, bus,
-            new CommunityWalletOptions { MonthlyCreditCap = monthlyCap }, wallets);
-        return new Fixture(service, memberships, capabilities, users, blocks, wallets, bus, Guid.NewGuid());
+            new CommunityWalletOptions { MonthlyCreditCap = monthlyCap }, wallets, unitOfWork);
+        return new Fixture(service, memberships, capabilities, users, blocks, wallets, bus, unitOfWork, Guid.NewGuid());
     }
 
     private static async Task<Guid> MemberAsync(Fixture f, string name, MembershipRole role = MembershipRole.Resident, bool curator = false)
@@ -261,5 +272,23 @@ public sealed class CommunityWalletServiceTests
         var custom = new CommunityWalletOptions { CurrencyName = "Concha", TransferPresets = new long[] { 5 } }.Defaults(Guid.NewGuid());
         Assert.Equal("Concha", custom.CurrencyName);
         Assert.Equal(new long[] { 5 }, custom.TransferPresets);
+    }
+
+    [Fact]
+    public async Task Notices_AreCommitted_AfterEachTransferAndCredit_SoTheyAreNotLost()
+    {
+        var f = Create();
+        var curator = await MemberAsync(f, "Curadora Ana", curator: true);
+        var marta = await MemberAsync(f, "Dona Marta");
+        var ct = CancellationToken.None;
+
+        Ok(await f.Service.CreditAsync(curator, new CreditInput(f.TerritoryId, marta, 50, "Mutirão", "k1"), ct));
+        Assert.Equal(1, f.UnitOfWork.Commits);
+        Ok(await f.Service.TransferAsync(marta, new TransferInput(f.TerritoryId, curator, 20, null, "t1"), ct));
+        Assert.Equal(2, f.UnitOfWork.Commits);
+        // Repetir a mesma chave não lança nem avisa de novo.
+        Ok(await f.Service.TransferAsync(marta, new TransferInput(f.TerritoryId, curator, 20, null, "t1"), ct));
+        Assert.Equal(2, f.UnitOfWork.Commits);
+        Assert.Equal(2, f.Bus.Events.Count);
     }
 }

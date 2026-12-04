@@ -21,7 +21,10 @@ class _FakeRepo implements WalletRepository {
   final calls = <String>[];
 
   @override
-  Future<WalletSummary> summary(String territoryId) async => summaryValue;
+  Future<WalletSummary> summary(String territoryId) async {
+    calls.add('summary:$territoryId');
+    return summaryValue;
+  }
 
   @override
   Future<WalletPage<WalletEntry>> entries(String territoryId, {int page = 1}) async => const WalletPage(items: [
@@ -43,7 +46,7 @@ class _FakeRepo implements WalletRepository {
     String? note,
     required String idempotencyKey,
   }) async {
-    calls.add('transfer:$toUserId:$amount');
+    calls.add('transfer:$territoryId:$toUserId:$amount');
     return WalletEntry(id: 'x', kind: 'Transfer', amount: -amount);
   }
 
@@ -162,7 +165,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Confirmar envio'));
     await tester.pumpAndSettle();
-    expect(repo.calls, contains('transfer:u2:10'));
+    expect(repo.calls, contains('transfer:t1:u2:10'));
   });
 
   testWidgets('créditos: lista pública e, para a curadoria, dar crédito e ajustes', (tester) async {
@@ -195,5 +198,24 @@ void main() {
     await tester.tap(find.text('Salvar'));
     await tester.pumpAndSettle();
     expect(repo.calls, contains('settings:Concha:Ç:5000:40:500:10/40'));
+  });
+
+  testWidgets('o link de Receber envia no território do link, com a pessoa já escolhida', (tester) async {
+    _tall(tester);
+    final repo = _FakeRepo(summaryValue: const WalletSummary(territoryId: 't2', balance: 500));
+    await tester.pumpWidget(_app(
+      repo,
+      const WalletSendJourney(territoryId: 't2', initialRecipient: WalletRecipient(userId: 'u9', displayName: 'Seu Tião')),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continuar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Seu Tião'), findsOneWidget);
+    await tester.tap(find.text('Continuar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirmar envio'));
+    await tester.pumpAndSettle();
+    expect(repo.calls, contains('summary:t2'));
+    expect(repo.calls, contains('transfer:t2:u9:50'));
   });
 }

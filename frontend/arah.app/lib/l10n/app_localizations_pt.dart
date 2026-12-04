@@ -3808,13 +3808,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get deliveriesLead => 'Peça a um vizinho para levar algo dentro do território, ou faça entregas você mesmo. O valor é combinado com quem entrega.';
 
   @override
-  String get deliveriesTabMine => 'Meus pedidos';
+  String get deliveriesTabMine => 'Pedidos';
 
   @override
-  String get deliveriesTabOpen => 'Para entregar';
+  String get deliveriesTabOpen => 'Entregar';
 
   @override
-  String get deliveriesTabRuns => 'Minhas corridas';
+  String get deliveriesTabRuns => 'Corridas';
 
   @override
   String get deliveryRequest => 'Solicitar entrega';

@@ -759,6 +759,8 @@ async function entregasJourney(page) {
     await tapText(page, 'Solicitar entrega');
     await settle(page);
     await shoot(page, 'entregas_02_solicitar');
+    await page.keyboard.press('Escape');
+    await settle(page);
   } catch (error) {
     console.log(`JOURNEY_MISS solicitar: ${error.message.split('\n')[0]}`);
   }

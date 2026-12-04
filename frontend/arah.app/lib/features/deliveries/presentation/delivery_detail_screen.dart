@@ -7,7 +7,6 @@ import '../../../core/utils/relative_time.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../safety/presentation/widgets/safety_sheets.dart';
-import '../data/delivery.dart';
 import 'deliveries_providers.dart';
 
 /// Detalhe da entrega: o trajeto, o andamento e o que cada um pode fazer.
@@ -80,7 +79,8 @@ class _DeliveryDetailScreenState extends ConsumerState<DeliveryDetailScreen> {
                     children: [
                       ArahIconTile(symbol: deliveryVehicleSymbol(d.courierVehicle), tone: tone),
                       const SizedBox(width: ArahSpace.md),
-                      Expanded(child: ArahBadge(statusText, tone: tone)),
+                      ArahBadge(statusText, tone: tone),
+                      const Spacer(),
                     ],
                   ),
                   const SizedBox(height: ArahSpace.md),

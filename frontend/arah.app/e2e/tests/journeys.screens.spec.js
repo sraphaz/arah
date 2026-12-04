@@ -16,6 +16,7 @@ const {
   mockShellFeedBff,
   mockTileServer,
   seedAuthenticatedSession,
+  tapOnboardingContinue,
 } = require('./support/onboarding_helpers');
 
 test.skip(!process.env.JOURNEY_SCREENS, 'Telas das jornadas só rodam com JOURNEY_SCREENS=1.');
@@ -187,7 +188,15 @@ test('jornadas: app', async ({ page, context, baseURL }) => {
   for (const journey of JOURNEYS.filter((j) => wants(j.name))) {
     await journey.mock(page);
   }
-  await seedAuthenticatedSession(page, { selectedTerritoryId: 't1' });
+  // Mesmo caminho da auditoria de UX: sessão, escolha do território no onboarding e shell.
+  await seedAuthenticatedSession(page);
+  await page.waitForURL(/onboarding|home/, { timeout: 60000 });
+  await activateFlutterSemantics(page);
+  await settle(page);
+  if (page.url().includes('onboarding')) {
+    await tapOnboardingContinue(page);
+    await page.waitForURL('**/home', { timeout: 60000 });
+  }
   await activateFlutterSemantics(page);
   await settle(page);
   for (const journey of JOURNEYS.filter((j) => wants(j.name))) {

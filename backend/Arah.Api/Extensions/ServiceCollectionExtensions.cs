@@ -121,6 +121,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<AuthService>();
         services.AddScoped<PasswordResetService>();
         services.AddScoped<MembershipService>();
+        services.AddScoped<TerritoryFoundingService>();
         services.AddScoped<ResidencyRequestService>();
         services.AddScoped<JoinRequestService>();
         services.AddScoped<EventsService>();
@@ -468,7 +469,7 @@ public static class ServiceCollectionExtensions
         }
 
         services.AddSingleton<Arah.Application.Interfaces.IObservabilityLogger, InMemoryObservabilityLogger>();
-        services.AddGeoIntegrationServices();
+        services.AddGeoIntegrationServices(configuration);
         services.AddSingleton<ITokenService, JwtTokenService>();
         services.Configure<Arah.Infrastructure.InMemory.RefreshTokenOptions>(configuration.GetSection("RefreshToken"));
         services.AddSingleton<Arah.Application.Interfaces.IRefreshTokenStore, Arah.Infrastructure.InMemory.InMemoryRefreshTokenStore>();
@@ -492,6 +493,8 @@ public static class ServiceCollectionExtensions
 
         // Media Storage Configuration
         services.Configure<MediaStorageOptions>(configuration.GetSection("MediaStorage"));
+        services.AddSingleton(configuration.GetSection(TerritoryFoundingOptions.SectionName).Get<TerritoryFoundingOptions>() ?? new TerritoryFoundingOptions());
+        services.AddSingleton(configuration.GetSection(ResidencyGeoOptions.SectionName).Get<ResidencyGeoOptions>() ?? new ResidencyGeoOptions());
 
         // Media Storage Factory
         services.AddSingleton<MediaStorageFactory>();

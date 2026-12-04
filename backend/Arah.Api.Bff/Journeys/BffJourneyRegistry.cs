@@ -250,7 +250,9 @@ public static class BffJourneyRegistry
                 new("{id}/chat/groups", "GET", "Grupos de chat do território."),
                 new("{id}/chat/groups", "POST", "Cria grupo de chat. Body: name."),
                 new("{id}/seller-balance/me", "GET", "Saldo do vendedor no território (pendente / pronto / pago). Fora do cache."),
-                new("{id}/seller-balance/me/transactions", "GET", "Vendas do vendedor no território, mais recentes primeiro. Fora do cache.")
+                new("{id}/seller-balance/me/transactions", "GET", "Vendas do vendedor no território, mais recentes primeiro. Fora do cache."),
+                new("{id}/founding", "GET", "Fundação do território: fase (Open|Founding|ElectionDue|Established), moradores, meta, prazo, fundadora e se eu posso fundar. Fora do cache."),
+                new("{id}/founding", "POST", "Funda o território com a localização (latitude, longitude dentro do contorno): moradora verificada e curadoria provisória. 409 se já há fundadora ou curadoria.")
             },
             [Membership] = new List<JourneyEndpoint>
             {

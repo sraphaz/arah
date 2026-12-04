@@ -209,5 +209,6 @@ public sealed partial class ArahDbContext : DbContext
         ConfigureStays(modelBuilder);
         ConfigureReceivingAccounts(modelBuilder);
         ConfigureDeliveries(modelBuilder);
+        ConfigureTerritoryFounding(modelBuilder);
     }
 }

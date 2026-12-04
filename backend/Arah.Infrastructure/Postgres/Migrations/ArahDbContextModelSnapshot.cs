@@ -1599,6 +1599,24 @@ namespace Arah.Infrastructure.Postgres.Migrations
                     b.ToTable("moderation_reports", (string)null);
                 });
 
+            modelBuilder.Entity("Arah.Infrastructure.Postgres.Entities.MunicipalityTerritoryRecord", b =>
+                {
+                    b.Property<int>("IbgeCode")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("TerritoryId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("IbgeCode");
+
+                    b.HasIndex("TerritoryId");
+
+                    b.ToTable("municipality_territories", (string)null);
+                });
+
             modelBuilder.Entity("Arah.Infrastructure.Postgres.Entities.NaturalAssetRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3322,6 +3340,37 @@ namespace Arah.Infrastructure.Postgres.Migrations
                     b.ToTable("territory_fiscal_pack_bindings", (string)null);
                 });
 
+            modelBuilder.Entity("Arah.Infrastructure.Postgres.Entities.TerritoryFoundingRecord", b =>
+                {
+                    b.Property<Guid>("TerritoryId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("EndsAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("EstablishedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("FounderCapabilityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("FounderUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ResidentGoal")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("StartedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("TerritoryId");
+
+                    b.HasIndex("FounderUserId");
+
+                    b.ToTable("territory_foundings", (string)null);
+                });
+
             modelBuilder.Entity("Arah.Infrastructure.Postgres.Entities.TerritoryJoinRequestRecipientRecord", b =>
                 {
                     b.Property<Guid>("JoinRequestId")
@@ -4379,6 +4428,15 @@ namespace Arah.Infrastructure.Postgres.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Arah.Infrastructure.Postgres.Entities.MunicipalityTerritoryRecord", b =>
+                {
+                    b.HasOne("Arah.Infrastructure.Postgres.Entities.TerritoryRecord", null)
+                        .WithMany()
+                        .HasForeignKey("TerritoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Arah.Infrastructure.Postgres.Entities.ReceivingAccountRecord", b =>
                 {
                     b.HasOne("Arah.Infrastructure.Postgres.Entities.UserRecord", null)
@@ -4426,6 +4484,15 @@ namespace Arah.Infrastructure.Postgres.Migrations
                     b.HasOne("Arah.Infrastructure.Postgres.Entities.UserRecord", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arah.Infrastructure.Postgres.Entities.TerritoryFoundingRecord", b =>
+                {
+                    b.HasOne("Arah.Infrastructure.Postgres.Entities.TerritoryRecord", null)
+                        .WithMany()
+                        .HasForeignKey("TerritoryId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

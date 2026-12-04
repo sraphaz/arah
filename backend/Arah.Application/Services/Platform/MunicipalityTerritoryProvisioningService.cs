@@ -1,3 +1,4 @@
+using Arah.Application.Interfaces;
 using Arah.Application.Interfaces.Geo;
 using Arah.Domain.Territories;
 using Microsoft.Extensions.Logging;
@@ -13,13 +14,16 @@ public sealed class MunicipalityTerritoryProvisioningService : IMunicipalityTerr
     private readonly IIbgeBoundaryResolver _ibgeBoundaryResolver;
     private readonly IReverseGeocodingService _reverseGeocodingService;
     private readonly ILogger<MunicipalityTerritoryProvisioningService> _logger;
+    private readonly IMunicipalityTerritoryRepository? _municipalities;
 
     public MunicipalityTerritoryProvisioningService(
         TerritoryService territoryService,
         IIbgeBoundaryResolver ibgeBoundaryResolver,
         IReverseGeocodingService reverseGeocodingService,
-        ILogger<MunicipalityTerritoryProvisioningService> logger)
+        ILogger<MunicipalityTerritoryProvisioningService> logger,
+        IMunicipalityTerritoryRepository? municipalities = null)
     {
+        _municipalities = municipalities;
         _territoryService = territoryService;
         _ibgeBoundaryResolver = ibgeBoundaryResolver;
         _reverseGeocodingService = reverseGeocodingService;
@@ -68,6 +72,15 @@ public sealed class MunicipalityTerritoryProvisioningService : IMunicipalityTerr
             return null;
         }
 
+        // Município já ligado a um território (por código do IBGE): reaproveita.
+        if (_municipalities is not null &&
+            await _municipalities.GetTerritoryIdAsync(boundary.IbgeCode, cancellationToken) is { } knownId &&
+            await _territoryService.GetByIdAsync(knownId, cancellationToken) is { } known)
+        {
+            var knownDistance = HaversineKm(latitude, longitude, known.Latitude, known.Longitude);
+            return MunicipalityTerritoryProvisioningResult.FromTerritory(known, knownDistance, created: false, ibgeCode: boundary.IbgeCode);
+        }
+
         var description =
             $"Perímetro oficial do município (malha IBGE {boundary.IbgeCode}). SIRGAS 2000.";
 
@@ -89,11 +102,26 @@ public sealed class MunicipalityTerritoryProvisioningService : IMunicipalityTerr
             return null;
         }
 
-        var distance = HaversineKm(latitude, longitude, createResult.Territory.Latitude, createResult.Territory.Longitude);
+        var territory = createResult.Territory;
+        var created = true;
+        if (_municipalities is not null)
+        {
+            // Duas pessoas cadastrando o mesmo município ao mesmo tempo: fica o primeiro território,
+            // e o segundo, recém-criado, sai de circulação.
+            var owner = await _municipalities.ClaimAsync(boundary.IbgeCode, territory.Id, DateTime.UtcNow, cancellationToken);
+            if (owner != territory.Id && await _territoryService.GetByIdAsync(owner, cancellationToken) is { } winner)
+            {
+                await _territoryService.UpdateStatusAsync(territory.Id, TerritoryStatus.Inactive, cancellationToken);
+                territory = winner;
+                created = false;
+            }
+        }
+
+        var distance = HaversineKm(latitude, longitude, territory.Latitude, territory.Longitude);
         return MunicipalityTerritoryProvisioningResult.FromTerritory(
-            createResult.Territory,
+            territory,
             distance,
-            created: true,
+            created: created,
             ibgeCode: boundary.IbgeCode);
     }
 

@@ -1,0 +1,64 @@
+using Arah.Application.Interfaces;
+using Arah.Domain.Territories;
+
+namespace Arah.Infrastructure.Shared.InMemory;
+
+public sealed class InMemoryTerritoryFoundingRepository : ITerritoryFoundingRepository, IMunicipalityTerritoryRepository
+{
+    private readonly InMemorySharedStore _store;
+
+    public InMemoryTerritoryFoundingRepository(InMemorySharedStore store) => _store = store;
+
+    public Task<TerritoryFounding?> GetAsync(Guid territoryId, CancellationToken cancellationToken)
+    {
+        lock (_store.TerritoryFoundings)
+        {
+            return Task.FromResult(_store.TerritoryFoundings.GetValueOrDefault(territoryId));
+        }
+    }
+
+    public Task<bool> TryAddAsync(TerritoryFounding founding, CancellationToken cancellationToken)
+    {
+        lock (_store.TerritoryFoundings)
+        {
+            return Task.FromResult(_store.TerritoryFoundings.TryAdd(founding.TerritoryId, founding));
+        }
+    }
+
+    public Task RemoveAsync(Guid territoryId, CancellationToken cancellationToken)
+    {
+        lock (_store.TerritoryFoundings)
+        {
+            _store.TerritoryFoundings.Remove(territoryId);
+        }
+
+        return Task.CompletedTask;
+    }
+
+    public Task MarkEstablishedAsync(Guid territoryId, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        lock (_store.TerritoryFoundings)
+        {
+            if (_store.TerritoryFoundings.TryGetValue(territoryId, out var founding)) founding.MarkEstablished(nowUtc);
+        }
+
+        return Task.CompletedTask;
+    }
+
+    public Task<Guid?> GetTerritoryIdAsync(int ibgeCode, CancellationToken cancellationToken)
+    {
+        lock (_store.MunicipalityTerritories)
+        {
+            return Task.FromResult(_store.MunicipalityTerritories.TryGetValue(ibgeCode, out var id) ? id : (Guid?)null);
+        }
+    }
+
+    public Task<Guid> ClaimAsync(int ibgeCode, Guid territoryId, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        lock (_store.MunicipalityTerritories)
+        {
+            _store.MunicipalityTerritories.TryAdd(ibgeCode, territoryId);
+            return Task.FromResult(_store.MunicipalityTerritories[ibgeCode]);
+        }
+    }
+}

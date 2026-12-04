@@ -47,6 +47,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IStayRepository, PostgresStayRepository>();
         services.AddScoped<IReceivingAccountRepository, PostgresReceivingAccountRepository>();
         services.AddScoped<IDeliveryRepository, PostgresDeliveryRepository>();
+        services.AddScoped<PostgresTerritoryFoundingRepository>();
+        services.AddScoped<ITerritoryFoundingRepository>(sp => sp.GetRequiredService<PostgresTerritoryFoundingRepository>());
+        services.AddScoped<IMunicipalityTerritoryRepository>(sp => sp.GetRequiredService<PostgresTerritoryFoundingRepository>());
         services.AddScoped<IVotingRepository, PostgresVotingRepository>();
         services.AddScoped<IVoteRepository, PostgresVoteRepository>();
         services.AddScoped<ITerritoryCharacterizationRepository, PostgresTerritoryCharacterizationRepository>();
@@ -82,6 +85,9 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IStayRepository, InMemoryStayRepository>();
         services.AddSingleton<IReceivingAccountRepository, InMemoryReceivingAccountRepository>();
         services.AddSingleton<IDeliveryRepository, InMemoryDeliveryRepository>();
+        services.AddSingleton<InMemoryTerritoryFoundingRepository>();
+        services.AddSingleton<ITerritoryFoundingRepository>(sp => sp.GetRequiredService<InMemoryTerritoryFoundingRepository>());
+        services.AddSingleton<IMunicipalityTerritoryRepository>(sp => sp.GetRequiredService<InMemoryTerritoryFoundingRepository>());
         services.AddSingleton<IVotingRepository, InMemoryVotingRepository>();
         services.AddSingleton<IVoteRepository, InMemoryVoteRepository>();
         services.AddSingleton<ITerritoryCharacterizationRepository, InMemoryTerritoryCharacterizationRepository>();

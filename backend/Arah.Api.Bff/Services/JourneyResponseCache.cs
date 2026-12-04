@@ -106,7 +106,9 @@ public sealed class JourneyResponseCache : IJourneyResponseCache
         "/seller-balance/me",
         "/seller-balance/me/transactions",
         // Conversa: mensagem nova precisa aparecer na hora para os dois lados.
-        "/messages"
+        "/messages",
+        // Fundação do território: muda quando alguém funda ou um morador entra.
+        "/founding"
     };
 
     /// <summary>Perguntas enviadas e recebidas no mercado (mudam a cada pergunta).</summary>

@@ -1403,5 +1403,21 @@
   "deliveryCourierLine": "Entregador: {name}",
   "@deliveryCourierLine": {"placeholders": {"name": {"type": "String"}}},
   "deliveryRequesterLine": "Pedido por {name}",
-  "@deliveryRequesterLine": {"placeholders": {"name": {"type": "String"}}}
+  "@deliveryRequesterLine": {"placeholders": {"name": {"type": "String"}}},
+  "reportDemand": "Denunciar pedido",
+  "reportOffer": "Denunciar oferta",
+  "reportTrade": "Denunciar troca",
+  "reportStay": "Denunciar hospedagem",
+  "reportGroupBuy": "Denunciar compra coletiva",
+  "reportDelivery": "Denunciar entrega",
+  "reportTargetPost": "Post",
+  "reportTargetUser": "Pessoa",
+  "reportTargetDemand": "Pedido ou oferta",
+  "reportTargetStay": "Hospedagem",
+  "reportTargetGroupBuy": "Compra coletiva",
+  "reportTargetDelivery": "Entrega",
+  "moderationReportTitle": "{target}: {label}",
+  "@moderationReportTitle": {"placeholders": {"target": {"type": "String"}, "label": {"type": "String"}}},
+  "moderationReportReason": "Motivo: {reason}",
+  "@moderationReportReason": {"placeholders": {"reason": {"type": "String"}}}
 }

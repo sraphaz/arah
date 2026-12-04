@@ -189,6 +189,19 @@ class _StayDetailScreenState extends ConsumerState<StayDetailScreen> {
         ],
       ),
     );
-    return ArahPage(title: l10n.serviceHosting, body: body);
+    final loaded = async.valueOrNull;
+    return ArahPage(
+      title: l10n.serviceHosting,
+      actions: [
+        if (loaded != null)
+          ContentMoreButton(
+            report: ContentReportTarget(kind: 'stay-listing', id: loaded.id, label: l10n.reportStay),
+            authorId: loaded.hostId,
+            authorName: loaded.hostName,
+            onBlocked: () => Navigator.of(context).maybePop(),
+          ),
+      ],
+      body: body,
+    );
   }
 }

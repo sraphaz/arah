@@ -3952,4 +3952,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String deliveryRequesterLine(String name) {
     return 'Requested by ${name}';
   }
+
+  @override
+  String get reportDemand => 'Report request';
+
+  @override
+  String get reportOffer => 'Report offer';
+
+  @override
+  String get reportTrade => 'Report trade';
+
+  @override
+  String get reportStay => 'Report stay';
+
+  @override
+  String get reportGroupBuy => 'Report group buy';
+
+  @override
+  String get reportDelivery => 'Report delivery';
+
+  @override
+  String get reportTargetPost => 'Post';
+
+  @override
+  String get reportTargetUser => 'Person';
+
+  @override
+  String get reportTargetDemand => 'Request or offer';
+
+  @override
+  String get reportTargetStay => 'Stay';
+
+  @override
+  String get reportTargetGroupBuy => 'Group buy';
+
+  @override
+  String get reportTargetDelivery => 'Delivery';
+
+  @override
+  String moderationReportTitle(String target, String label) {
+    return '${target}: ${label}';
+  }
+
+  @override
+  String moderationReportReason(String reason) {
+    return 'Reason: ${reason}';
+  }
 }

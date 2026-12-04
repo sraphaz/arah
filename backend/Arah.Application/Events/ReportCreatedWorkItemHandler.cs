@@ -37,7 +37,15 @@ public sealed class ReportCreatedWorkItemHandler : IEventHandler<ReportCreatedEv
             requiredCapability: MembershipCapabilityType.Curator,
             subjectType: "REPORT",
             subjectId: appEvent.ReportId,
-            payloadJson: $$"""{"reportId":"{{appEvent.ReportId}}","territoryId":"{{appEvent.TerritoryId}}"}""",
+            payloadJson: System.Text.Json.JsonSerializer.Serialize(new
+            {
+                reportId = appEvent.ReportId,
+                territoryId = appEvent.TerritoryId,
+                targetType = appEvent.TargetType,
+                targetId = appEvent.TargetId,
+                reason = appEvent.Reason,
+                targetLabel = Truncate(appEvent.TargetLabel, 120)
+            }),
             outcome: WorkItemOutcome.None,
             completedAtUtc: null,
             completedByUserId: null,
@@ -46,5 +54,7 @@ public sealed class ReportCreatedWorkItemHandler : IEventHandler<ReportCreatedEv
         await _workItemRepository.AddAsync(item, cancellationToken);
         await _auditLogger.LogAsync(new AuditEntry("work_item.created", appEvent.ReporterUserId, appEvent.TerritoryId, item.Id, now), cancellationToken);
     }
-}
 
+    private static string? Truncate(string? text, int max) =>
+        text is null ? null : text.Length <= max ? text : text[..max].TrimEnd() + "…";
+}

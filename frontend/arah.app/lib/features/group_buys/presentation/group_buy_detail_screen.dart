@@ -203,7 +203,20 @@ class _GroupBuyDetailScreenState extends ConsumerState<GroupBuyDetailScreen> {
       },
     );
 
-    return ArahPage(title: l10n.serviceGroupBuy, body: body);
+    final loaded = async.valueOrNull?.groupBuy;
+    return ArahPage(
+      title: l10n.serviceGroupBuy,
+      actions: [
+        if (loaded != null)
+          ContentMoreButton(
+            report: ContentReportTarget(kind: 'group-buy', id: loaded.id, label: l10n.reportGroupBuy),
+            authorId: loaded.organizerId,
+            authorName: loaded.organizerName,
+            onBlocked: () => Navigator.of(context).maybePop(),
+          ),
+      ],
+      body: body,
+    );
   }
 }
 

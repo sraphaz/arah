@@ -1,0 +1,48 @@
+id: F14-denuncia-conteudo
+version: "1.0.0"
+title: "FASE14 — Denúncia de conteúdo nas funções da comunidade e fila da curadoria com o que e o porquê"
+owner: backend
+status: active
+phase: FASE14
+
+intent: |
+  Antes, só se denunciava post ou pessoa: uma hospedagem, um pedido, uma troca, uma compra coletiva
+  ou uma entrega só podia ser denunciada denunciando quem publicou. Além disso, a fila da curadoria
+  mostrava toda denúncia só como "REPORT", sem dizer o que foi denunciado nem o motivo.
+  Agora o "⋯" do detalhe de cada uma dessas funções denuncia o conteúdo (POST
+  reports/content/{demand|stay-listing|group-buy|delivery}/{id}); a denúncia vai para a curadoria
+  com o tipo, um título curto e o motivo; aprovada, o conteúdo sai do ar (pedido cancelado, anúncio
+  pausado, rodada cancelada, entrega ainda não retirada cancelada). Não há retirada automática por
+  número de denúncias nessas funções: quem decide é a curadoria.
+
+acceptance:
+  - id: AC-F14C-1
+    when: "Pela API"
+    then: "sem token 401; tipo desconhecido 404; quem não é membro do território recebe 404; denunciar o próprio conteúdo 400; a primeira denúncia cria (201) e a repetida volta como duplicada"
+    status: covered
+    covered_by: "FullyQualifiedName~ContentReportsApiTests"
+  - id: AC-F14C-2
+    then: "a fila da curadoria recebe tipo, título e motivo; aprovada, o anúncio de hospedagem fica pausado"
+    status: covered
+    covered_by: "FullyQualifiedName~ContentReportsApiTests"
+  - id: AC-F14C-3
+    when: "No app"
+    then: "o \"⋯\" do detalhe (pedido, oferta, troca, hospedagem, compra coletiva, entrega) denuncia o conteúdo e não aparece para quem publicou; a fila da curadoria mostra \"Hospedagem: título\" e \"Motivo: ...\""
+    status: covered
+    # Roda no job Flutter do CI (o harness da spec só tem .NET).
+    covered_by: "frontend/arah.app/test/features/safety/safety_sheets_test.dart"
+
+harness:
+  commands:
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~ContentReportsApiTests"
+  agents:
+    - backend
+    - flutter
+
+links:
+  docs:
+    - docs/backlog-api/FASE14.md
+  tests:
+    - "FullyQualifiedName~ContentReportsApiTests"
+    - "frontend/arah.app/test/features/safety/safety_sheets_test.dart"
+    - "frontend/arah.app/test/features/moderation/presentation/moderation_screen_test.dart"

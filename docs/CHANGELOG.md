@@ -9,6 +9,17 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Denúncia de conteúdo nas funções da comunidade (2026-12-04)
+
+- **App**: o "⋯" no detalhe de pedido, oferta, troca, hospedagem, compra coletiva e entrega permite denunciar o conteúdo, ver o perfil, mandar mensagem, denunciar ou bloquear quem publicou. Quem publicou não vê o "⋯".
+- **Curadoria**: a fila mostra o que foi denunciado e o motivo (por exemplo, "Hospedagem: Quarto com janela · Motivo: Spam ou golpe"). Antes, toda denúncia aparecia só como "REPORT".
+- **API**: `POST api/v1/reports/content/{demand|stay-listing|group-buy|delivery}/{id}`:
+  - só membros do território podem denunciar, e nunca o próprio conteúdo;
+  - a mesma pessoa não duplica a denúncia;
+  - quando a curadoria aprova, o conteúdo sai do ar (pedido cancelado, anúncio pausado, rodada cancelada, entrega ainda não retirada cancelada);
+  - não há retirada automática por número de denúncias;
+  - o tipo é gravado como número, então não precisa de migração.
+
 ### Adicionado — Entregas entre vizinhos, 1ª entrega (2026-12-04)
 
 - **Entregas** saiu do "Em breve".

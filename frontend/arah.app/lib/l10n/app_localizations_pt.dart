@@ -3960,4 +3960,50 @@ class AppLocalizationsPt extends AppLocalizations {
   String deliveryRequesterLine(String name) {
     return 'Pedido por ${name}';
   }
+
+  @override
+  String get reportDemand => 'Denunciar pedido';
+
+  @override
+  String get reportOffer => 'Denunciar oferta';
+
+  @override
+  String get reportTrade => 'Denunciar troca';
+
+  @override
+  String get reportStay => 'Denunciar hospedagem';
+
+  @override
+  String get reportGroupBuy => 'Denunciar compra coletiva';
+
+  @override
+  String get reportDelivery => 'Denunciar entrega';
+
+  @override
+  String get reportTargetPost => 'Post';
+
+  @override
+  String get reportTargetUser => 'Pessoa';
+
+  @override
+  String get reportTargetDemand => 'Pedido ou oferta';
+
+  @override
+  String get reportTargetStay => 'Hospedagem';
+
+  @override
+  String get reportTargetGroupBuy => 'Compra coletiva';
+
+  @override
+  String get reportTargetDelivery => 'Entrega';
+
+  @override
+  String moderationReportTitle(String target, String label) {
+    return '${target}: ${label}';
+  }
+
+  @override
+  String moderationReportReason(String reason) {
+    return 'Motivo: ${reason}';
+  }
 }

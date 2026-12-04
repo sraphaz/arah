@@ -40,4 +40,14 @@ public sealed class InMemoryReceivingAccountRepository : IReceivingAccountReposi
 
     // O objeto da lista é o mesmo que o serviço alterou.
     public Task UpdateAsync(ReceivingAccount account, CancellationToken cancellationToken) => Task.CompletedTask;
+
+    public Task DeleteByUserAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        lock (_store.ReceivingAccounts)
+        {
+            _store.ReceivingAccounts.RemoveAll(a => a.UserId == userId);
+        }
+
+        return Task.CompletedTask;
+    }
 }

@@ -96,11 +96,20 @@ public sealed class JourneyApiProxy : IJourneyApiProxy
             if (header.Key.Equals("Content-Length", StringComparison.OrdinalIgnoreCase) ||
                 header.Key.Equals("Content-Type", StringComparison.OrdinalIgnoreCase))
                 continue;
+            // X-Forwarded-For é montado abaixo, com o IP de quem chamou o BFF no fim.
+            if (header.Key.Equals("X-Forwarded-For", StringComparison.OrdinalIgnoreCase))
+                continue;
             if (requestMessage.Headers.TryAddWithoutValidation(header.Key, header.Value.ToArray()))
                 continue;
             requestMessage.Content ??= new StreamContent(Stream.Null);
             requestMessage.Content.Headers.TryAddWithoutValidation(header.Key, header.Value.ToArray());
         }
+
+        // A API limita por IP quem não está logado; atrás do BFF todos teriam o IP do BFF. O IP real vai
+        // no fim da cadeia (o que vem antes pode ter sido enviado pelo cliente e não é confiável).
+        var forwardedFor = ForwardedFor(request.Headers["X-Forwarded-For"].ToString(), request.HttpContext.Connection.RemoteIpAddress?.ToString());
+        if (forwardedFor is not null)
+            requestMessage.Headers.TryAddWithoutValidation("X-Forwarded-For", forwardedFor);
 
         // Só não sobrescrever Content quando já definimos o stream do body (chunked/large). Caso contrário,
         // mesmo que o loop de headers tenha feito Content = StreamContent(Stream.Null), usamos o body bufferizado.
@@ -139,6 +148,13 @@ public sealed class JourneyApiProxy : IJourneyApiProxy
             "PATCH" => HttpMethod.Patch,
             _ => new HttpMethod(method)
         };
+    }
+
+    /// <summary>Cadeia X-Forwarded-For com o IP de quem chamou o BFF no fim (o que a API usa).</summary>
+    public static string? ForwardedFor(string? existingChain, string? clientIp)
+    {
+        if (string.IsNullOrWhiteSpace(clientIp)) return string.IsNullOrWhiteSpace(existingChain) ? null : existingChain;
+        return string.IsNullOrWhiteSpace(existingChain) ? clientIp : $"{existingChain}, {clientIp}";
     }
 }
 

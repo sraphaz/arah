@@ -48,4 +48,7 @@ public sealed class PostgresReceivingAccountRepository : IReceivingAccountReposi
         record.StatusReason = account.StatusReason;
         record.UpdatedAtUtc = account.UpdatedAtUtc;
     }
+
+    public async Task DeleteByUserAsync(Guid userId, CancellationToken cancellationToken) =>
+        await _dbContext.ReceivingAccounts.Where(a => a.UserId == userId).ExecuteDeleteAsync(cancellationToken);
 }

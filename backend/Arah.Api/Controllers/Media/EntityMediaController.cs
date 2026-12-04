@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.RateLimiting;
 using Arah.Api.Contracts.Media;
 using Arah.Api.Security;
 using Arah.Application.Services;
@@ -41,6 +42,7 @@ public sealed class EntityMediaController : ControllerBase
     /// Até 10 itens e 1 vídeo por padrão (limites de mídia do território).
     /// </summary>
     [HttpPut("{owner}/{ownerId:guid}")]
+    [EnableRateLimiting("write")]
     [ProducesResponseType(typeof(EntityMediaResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]

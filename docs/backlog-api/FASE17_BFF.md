@@ -5,7 +5,7 @@
 **Depende de**: Fase 1 (Segurança), Fase 4 (Observabilidade), Fase 6 (Marketplace), Fase 8 (Mídia)  
 **Integra com**: Todas as fases anteriores (Feed, Events, Marketplace, etc.)  
 **Estimativa Total**: 240 horas  
-**Status**: ⏳ Pendente  
+**Status**: 🔄 BFF de jornadas em uso pelo app (todas as telas do app passam por ele, com cache e jornadas registradas em `BffJourneyRegistry`). OAuth2 para aplicações externas ainda pendente  
 
 ---
 

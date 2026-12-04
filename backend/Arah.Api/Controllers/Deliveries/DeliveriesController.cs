@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.RateLimiting;
 using Arah.Api.Contracts.Deliveries;
 using Arah.Api.Security;
 using Arah.Application.Services;
@@ -53,6 +54,7 @@ public sealed class DeliveriesController : ControllerBase
 
     /// <summary>Pede uma entrega (membros do território). Os entregadores disponíveis são avisados.</summary>
     [HttpPost]
+    [EnableRateLimiting("write")]
     [ProducesResponseType(typeof(DeliveryResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -87,6 +89,7 @@ public sealed class DeliveriesController : ControllerBase
 
     /// <summary>Cadastra ou muda como entregador: veículo e se está disponível (só moradores).</summary>
     [HttpPut("courier")]
+    [EnableRateLimiting("write")]
     [ProducesResponseType(typeof(CourierResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -111,26 +114,31 @@ public sealed class DeliveriesController : ControllerBase
 
     /// <summary>Aceita (entregador disponível; 409 se outro aceitou antes).</summary>
     [HttpPost("{deliveryId:guid}/accept")]
+    [EnableRateLimiting("write")]
     public Task<ActionResult<DeliveryResponse>> Accept(Guid deliveryId, CancellationToken cancellationToken) =>
         RunAsync((u, ct) => _service.AcceptAsync(u, deliveryId, ct), cancellationToken);
 
     /// <summary>Retirei (o entregador).</summary>
     [HttpPost("{deliveryId:guid}/pickup")]
+    [EnableRateLimiting("write")]
     public Task<ActionResult<DeliveryResponse>> PickUp(Guid deliveryId, CancellationToken cancellationToken) =>
         RunAsync((u, ct) => _service.PickUpAsync(u, deliveryId, ct), cancellationToken);
 
     /// <summary>Entreguei (o entregador).</summary>
     [HttpPost("{deliveryId:guid}/deliver")]
+    [EnableRateLimiting("write")]
     public Task<ActionResult<DeliveryResponse>> Deliver(Guid deliveryId, CancellationToken cancellationToken) =>
         RunAsync((u, ct) => _service.DeliverAsync(u, deliveryId, ct), cancellationToken);
 
     /// <summary>Não vou poder ir (o entregador, antes de retirar): volta a ficar aberto.</summary>
     [HttpPost("{deliveryId:guid}/release")]
+    [EnableRateLimiting("write")]
     public Task<ActionResult<DeliveryResponse>> Release(Guid deliveryId, CancellationToken cancellationToken) =>
         RunAsync((u, ct) => _service.ReleaseAsync(u, deliveryId, ct), cancellationToken);
 
     /// <summary>Cancela (quem pediu, antes da retirada).</summary>
     [HttpPost("{deliveryId:guid}/cancel")]
+    [EnableRateLimiting("write")]
     public Task<ActionResult<DeliveryResponse>> Cancel(Guid deliveryId, CancellationToken cancellationToken) =>
         RunAsync((u, ct) => _service.CancelAsync(u, deliveryId, ct), cancellationToken);
 

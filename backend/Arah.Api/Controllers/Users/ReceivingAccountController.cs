@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.RateLimiting;
 using Arah.Api.Contracts.Payments;
 using Arah.Api.Security;
 using Arah.Application.Services;
@@ -41,6 +42,7 @@ public sealed class ReceivingAccountController : ControllerBase
 
     /// <summary>Cadastra ou troca os dados. 400 com CPF/CNPJ ou chave Pix inválidos.</summary>
     [HttpPut]
+    [EnableRateLimiting("write")]
     [ProducesResponseType(typeof(ReceivingAccountResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.RateLimiting;
 using Arah.Api.Contracts.GroupBuys;
 using Arah.Api.Contracts.Media;
 using Arah.Api.Security;
@@ -53,6 +54,7 @@ public sealed class GroupBuysController : ControllerBase
 
     /// <summary>Abre uma compra coletiva (só moradores). Prazo entre 1 hora e 180 dias; de 1 a 5 faixas de preço que não sobem.</summary>
     [HttpPost]
+    [EnableRateLimiting("write")]
     [ProducesResponseType(typeof(GroupBuyDetailResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -86,6 +88,7 @@ public sealed class GroupBuysController : ControllerBase
 
     /// <summary>Entra (ou muda a quantidade). 409 se a compra fechou ou passou do prazo.</summary>
     [HttpPut("{groupBuyId:guid}/participation")]
+    [EnableRateLimiting("write")]
     [ProducesResponseType(typeof(GroupBuyDetailResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -96,6 +99,7 @@ public sealed class GroupBuysController : ControllerBase
 
     /// <summary>Sai da compra (aberta e no prazo).</summary>
     [HttpDelete("{groupBuyId:guid}/participation")]
+    [EnableRateLimiting("write")]
     [ProducesResponseType(typeof(GroupBuyDetailResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
@@ -104,6 +108,7 @@ public sealed class GroupBuysController : ControllerBase
 
     /// <summary>Fecha a compra (quem organizou); quem entrou é avisado com o preço da faixa alcançada.</summary>
     [HttpPost("{groupBuyId:guid}/confirm")]
+    [EnableRateLimiting("write")]
     [ProducesResponseType(typeof(GroupBuyDetailResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -113,6 +118,7 @@ public sealed class GroupBuysController : ControllerBase
 
     /// <summary>Cancela a compra (quem organizou); quem entrou é avisado.</summary>
     [HttpPost("{groupBuyId:guid}/cancel")]
+    [EnableRateLimiting("write")]
     [ProducesResponseType(typeof(GroupBuyDetailResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

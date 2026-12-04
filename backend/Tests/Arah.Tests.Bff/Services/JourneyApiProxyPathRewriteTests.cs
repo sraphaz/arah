@@ -142,4 +142,13 @@ public sealed class JourneyApiProxyPathRewriteTests
         var uri = JourneyApiProxy.BuildForwardUri(BaseUrl, "admin/seed");
         Assert.Equal("https://api.example.com/api/v1/admin/seed", uri);
     }
+
+    [Theory]
+    [InlineData(null, "203.0.113.7", "203.0.113.7")]
+    [InlineData("10.0.0.1", "203.0.113.7", "10.0.0.1, 203.0.113.7")]
+    [InlineData(null, null, null)]
+    public void ForwardedFor_AppendsTheCallerIpAtTheEnd(string? chain, string? clientIp, string? expected)
+    {
+        Assert.Equal(expected, JourneyApiProxy.ForwardedFor(chain, clientIp));
+    }
 }

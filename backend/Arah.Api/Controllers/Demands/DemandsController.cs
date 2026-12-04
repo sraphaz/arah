@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.RateLimiting;
 ﻿using Arah.Api.Contracts.Demands;
 using Arah.Api.Contracts.Media;
 using Arah.Api.Security;
@@ -77,6 +78,7 @@ public sealed class DemandsController : ControllerBase
 
     /// <summary>Abre um pedido (só moradores).</summary>
     [HttpPost]
+    [EnableRateLimiting("write")]
     [ProducesResponseType(typeof(DemandDetailResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -123,6 +125,7 @@ public sealed class DemandsController : ControllerBase
 
     /// <summary>Cancela o pedido (quem pediu). Ofertas em aberto são recusadas.</summary>
     [HttpPost("{demandId:guid}/cancel")]
+    [EnableRateLimiting("write")]
     [ProducesResponseType(typeof(DemandDetailResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -132,6 +135,7 @@ public sealed class DemandsController : ControllerBase
 
     /// <summary>Confirma que o pedido foi atendido (quem pediu, depois de aceitar uma oferta).</summary>
     [HttpPost("{demandId:guid}/fulfill")]
+    [EnableRateLimiting("write")]
     [ProducesResponseType(typeof(DemandDetailResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -141,6 +145,7 @@ public sealed class DemandsController : ControllerBase
 
     /// <summary>Faz uma oferta (membros do território, menos quem pediu; uma em aberto por pessoa).</summary>
     [HttpPost("{demandId:guid}/offers")]
+    [EnableRateLimiting("write")]
     [ProducesResponseType(typeof(DemandDetailResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -164,6 +169,7 @@ public sealed class DemandsController : ControllerBase
 
     /// <summary>Escolhe a oferta (quem pediu). As outras ofertas em aberto são recusadas.</summary>
     [HttpPost("{demandId:guid}/offers/{offerId:guid}/accept")]
+    [EnableRateLimiting("write")]
     [ProducesResponseType(typeof(DemandDetailResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -173,6 +179,7 @@ public sealed class DemandsController : ControllerBase
 
     /// <summary>Recusa uma oferta em aberto (quem pediu).</summary>
     [HttpPost("{demandId:guid}/offers/{offerId:guid}/decline")]
+    [EnableRateLimiting("write")]
     [ProducesResponseType(typeof(DemandDetailResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -182,6 +189,7 @@ public sealed class DemandsController : ControllerBase
 
     /// <summary>Desiste da própria oferta em aberto.</summary>
     [HttpPost("{demandId:guid}/offers/{offerId:guid}/withdraw")]
+    [EnableRateLimiting("write")]
     [ProducesResponseType(typeof(DemandDetailResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]

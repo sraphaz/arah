@@ -42,12 +42,16 @@ class ReceivedInquiry {
   const ReceivedInquiry({
     required this.id,
     required this.listingId,
+    this.territoryId = '',
     this.message,
     required this.createdAt,
   });
 
   final String id;
   final String listingId;
+
+  /// Território da loja que recebeu (a API junta todas as lojas do dono).
+  final String territoryId;
   final String? message;
   final DateTime createdAt;
 
@@ -58,6 +62,7 @@ class ReceivedInquiry {
     return ReceivedInquiry(
       id: id,
       listingId: json['listingId']?.toString() ?? '',
+      territoryId: json['territoryId']?.toString() ?? '',
       message: json['message']?.toString(),
       createdAt: DateTime.tryParse(json['createdAtUtc']?.toString() ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),

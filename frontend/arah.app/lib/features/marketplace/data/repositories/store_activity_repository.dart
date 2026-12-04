@@ -17,12 +17,17 @@ class StoreActivityRepository {
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
   }
 
-  /// GET marketplace-v1/inquiries/received — mais recentes primeiro.
-  Future<List<ReceivedInquiry>> receivedInquiries() async {
+  /// GET marketplace-v1/inquiries/received — só as da loja deste território,
+  /// mais recentes primeiro (a API devolve as de todas as lojas do dono).
+  Future<List<ReceivedInquiry>> receivedInquiries(String territoryId) async {
     final response = await _client.get('marketplace-v1', 'inquiries/received');
     final data = response.data;
     if (data is! List) return const [];
-    return data.map(ReceivedInquiry.fromJson).whereType<ReceivedInquiry>().toList()
+    return data
+        .map(ReceivedInquiry.fromJson)
+        .whereType<ReceivedInquiry>()
+        .where((q) => q.territoryId.isEmpty || q.territoryId == territoryId)
+        .toList()
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
   }
 }

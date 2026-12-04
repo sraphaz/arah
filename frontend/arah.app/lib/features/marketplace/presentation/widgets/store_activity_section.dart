@@ -18,8 +18,10 @@ final storeSalesProvider = FutureProvider.autoDispose.family<List<SellerSale>, S
   (ref, territoryId) => ref.watch(storeActivityRepositoryProvider).sales(territoryId),
 );
 
-final receivedInquiriesProvider = FutureProvider.autoDispose<List<ReceivedInquiry>>(
-  (ref) => ref.watch(storeActivityRepositoryProvider).receivedInquiries(),
+final receivedInquiriesProvider =
+    FutureProvider.autoDispose.family<List<ReceivedInquiry>, String>(
+  (ref, territoryId) =>
+      ref.watch(storeActivityRepositoryProvider).receivedInquiries(territoryId),
 );
 
 /// Vendas recentes e perguntas recebidas, na aba Minha loja.
@@ -51,7 +53,7 @@ class StoreActivitySection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final sales = ref.watch(storeSalesProvider(territoryId));
-    final inquiries = ref.watch(receivedInquiriesProvider);
+    final inquiries = ref.watch(receivedInquiriesProvider(territoryId));
     final titles = {for (final p in products) p.id: p.title};
     final locale = moneyLocaleOf(context);
 

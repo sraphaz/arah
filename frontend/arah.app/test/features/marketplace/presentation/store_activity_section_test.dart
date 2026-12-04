@@ -27,7 +27,7 @@ class _FakeActivityRepository implements StoreActivityRepository {
         ];
 
   @override
-  Future<List<ReceivedInquiry>> receivedInquiries() async => empty
+  Future<List<ReceivedInquiry>> receivedInquiries(String territoryId) async => empty
       ? const []
       : [
           ReceivedInquiry(

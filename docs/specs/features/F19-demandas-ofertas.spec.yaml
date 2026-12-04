@@ -49,7 +49,6 @@ acceptance:
 harness:
   commands:
     - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~Demand"
-    - "flutter test test/features/demands"
   agents:
     - backend
     - flutter
@@ -60,6 +59,8 @@ links:
   tests:
     - "FullyQualifiedName~DemandServiceTests"
     - "FullyQualifiedName~DemandsApiTests"
+    # App (fora do harness, que não tem Flutter; roda no job Flutter do CI)
+    - "frontend/arah.app/test/features/demands/demands_test.dart"
 
 guardrails:
   - territory-first

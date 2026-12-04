@@ -100,6 +100,65 @@ public sealed class ModerationController : ControllerBase
     /// <summary>
     /// Reporta um usuário.
     /// </summary>
+    /// <summary>
+    /// Denuncia um conteúdo das funções da comunidade: <c>demand</c> (pedido, oferta ou troca),
+    /// <c>stay-listing</c>, <c>group-buy</c> ou <c>delivery</c>. Vai para a fila da curadoria.
+    /// </summary>
+    [HttpPost("reports/content/{kind}/{targetId:guid}")]
+    [ProducesResponseType(typeof(ReportResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ReportResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ReportResponse>> ReportContent(
+        [FromRoute] string kind,
+        [FromRoute] Guid targetId,
+        [FromBody] ReportRequest request,
+        CancellationToken cancellationToken)
+    {
+        var userContext = await _currentUserAccessor.GetAsync(Request, cancellationToken);
+        if (userContext.Status != TokenStatus.Valid || userContext.User is null)
+        {
+            return Unauthorized();
+        }
+
+        ReportTargetType? type = kind switch
+        {
+            "demand" => ReportTargetType.Demand,
+            "stay-listing" => ReportTargetType.StayListing,
+            "group-buy" => ReportTargetType.GroupBuy,
+            "delivery" => ReportTargetType.Delivery,
+            _ => null
+        };
+        if (type is null)
+        {
+            return NotFound();
+        }
+
+        var result = await _reportService.ReportContentAsync(
+            userContext.User.Id, type.Value, targetId, request.Reason, request.Details, cancellationToken);
+
+        if (result.error == "Content not found.")
+        {
+            return NotFound();
+        }
+
+        if (result.error is not null)
+        {
+            return BadRequest(new { error = result.error });
+        }
+
+        var typeName = type.Value.ToString().ToUpperInvariant();
+        if (!result.created || result.report is null)
+        {
+            return Ok(new ReportResponse(Guid.Empty, typeName, targetId, request.Reason, request.Details, true, DateTime.UtcNow));
+        }
+
+        var r = result.report;
+        return StatusCode(StatusCodes.Status201Created,
+            new ReportResponse(r.Id, typeName, r.TargetId, r.Reason, r.Details, false, r.CreatedAtUtc));
+    }
+
     [HttpPost("reports/users/{userId:guid}")]
     [ProducesResponseType(typeof(ReportResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ReportResponse), StatusCodes.Status201Created)]

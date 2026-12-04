@@ -156,7 +156,20 @@ class _DeliveryDetailScreenState extends ConsumerState<DeliveryDetailScreen> {
         );
       },
     );
-    return ArahPage(title: l10n.serviceDeliveries, body: body);
+    final loaded = async.valueOrNull;
+    return ArahPage(
+      title: l10n.serviceDeliveries,
+      actions: [
+        if (loaded != null)
+          ContentMoreButton(
+            report: ContentReportTarget(kind: 'delivery', id: loaded.id, label: l10n.reportDelivery),
+            authorId: loaded.requesterId,
+            authorName: loaded.requesterName,
+            onBlocked: () => Navigator.of(context).maybePop(),
+          ),
+      ],
+      body: body,
+    );
   }
 }
 

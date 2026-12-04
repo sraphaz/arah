@@ -12,6 +12,17 @@ import '../../../profile/presentation/person_route.dart';
 import '../../data/safety_repository.dart';
 import '../providers/safety_providers.dart';
 
+/// Conteúdo das funções da comunidade que pode ser denunciado pelo "⋯":
+/// [kind] é o tipo na API (`demand`, `stay-listing`, `group-buy`, `delivery`)
+/// e [label] o texto da opção ("Denunciar hospedagem").
+class ContentReportTarget {
+  const ContentReportTarget({required this.kind, required this.id, required this.label});
+
+  final String kind;
+  final String id;
+  final String label;
+}
+
 /// Ações sobre um conteúdo de outra pessoa (post ou comentário): denunciar o
 /// conteúdo, denunciar a pessoa, bloquear. [onDelete] aparece quando o
 /// conteúdo pode ser apagado por quem está vendo.
@@ -25,6 +36,7 @@ Future<void> showContentActionsSheet(
   VoidCallback? onBlocked,
   bool showProfile = true,
   bool allowMessage = true,
+  ContentReportTarget? contentReport,
 }) {
   final l10n = AppLocalizations.of(context)!;
   final me = ref.read(currentUserIdProvider);
@@ -77,6 +89,19 @@ Future<void> showContentActionsSheet(
                 submit: (reason, details) => ref
                     .read(safetyRepositoryProvider)
                     .reportPost(postId, reason: reason, details: details),
+              );
+            }),
+          if (contentReport != null && isOther)
+            row('flag', contentReport.label, () {
+              Navigator.pop(ctx);
+              showReportSheet(
+                context,
+                submit: (reason, details) => ref.read(safetyRepositoryProvider).reportContent(
+                      contentReport.kind,
+                      contentReport.id,
+                      reason: reason,
+                      details: details,
+                    ),
               );
             }),
           if (isOther)
@@ -282,6 +307,43 @@ class _ReportSheetState extends State<ReportSheet> {
             onPressed: _reason == null || _sending ? null : _send,
           ),
         ],
+      ),
+    );
+  }
+}
+
+
+/// "⋯" no topo do detalhe de um conteúdo das funções da comunidade: denunciar
+/// o conteúdo, ver o perfil, mandar mensagem, denunciar e bloquear quem publicou.
+/// Não aparece para quem publicou.
+class ContentMoreButton extends ConsumerWidget {
+  const ContentMoreButton({
+    super.key,
+    required this.report,
+    required this.authorId,
+    required this.authorName,
+    this.onBlocked,
+  });
+
+  final ContentReportTarget report;
+  final String authorId;
+  final String authorName;
+  final VoidCallback? onBlocked;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final me = ref.watch(currentUserIdProvider);
+    if (authorId.isEmpty || authorId == me) return const SizedBox.shrink();
+    return IconButton(
+      icon: Icon(Icons.more_horiz, color: context.appColors.onSurfaceVariant),
+      tooltip: AppLocalizations.of(context)!.moreActions,
+      onPressed: () => showContentActionsSheet(
+        context,
+        ref,
+        authorId: authorId,
+        authorName: authorName,
+        contentReport: report,
+        onBlocked: onBlocked,
       ),
     );
   }

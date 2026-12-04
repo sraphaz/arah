@@ -42,14 +42,27 @@ class WorkItem {
   bool get isModerationCase => type.toUpperCase() == 'MODERATIONCASE';
   bool get isResidencyVerification => type.toUpperCase() == 'RESIDENCYVERIFICATION';
 
-  String? get evidenceId {
+  Map<String, dynamic>? get _payload {
     final raw = payloadJson;
     if (raw == null || raw.isEmpty) return null;
     try {
-      final map = jsonDecode(raw) as Map<String, dynamic>;
-      return map['evidenceId']?.toString();
+      final decoded = jsonDecode(raw);
+      return decoded is Map<String, dynamic> ? decoded : null;
     } catch (_) {
       return null;
     }
   }
+
+  String? _payloadText(String key) {
+    final value = _payload?[key]?.toString().trim();
+    return value == null || value.isEmpty ? null : value;
+  }
+
+  String? get evidenceId => _payloadText('evidenceId');
+
+  /// Denúncia: o que foi denunciado (`POST`, `USER`, `DEMAND`, `STAYLISTING`,
+  /// `GROUPBUY`, `DELIVERY`), um título curto e o código do motivo.
+  String? get reportTargetType => _payloadText('targetType');
+  String? get reportTargetLabel => _payloadText('targetLabel');
+  String? get reportReason => _payloadText('reason');
 }

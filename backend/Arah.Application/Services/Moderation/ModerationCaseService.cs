@@ -24,6 +24,7 @@ public sealed class ModerationCaseService
     private readonly IMediaAttachmentRepository _mediaAttachmentRepository;
     private readonly IAuditLogger _auditLogger;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly ReportableContentService? _content;
 
     public ModerationCaseService(
         IWorkItemRepository workItemRepository,
@@ -32,8 +33,10 @@ public sealed class ModerationCaseService
         ISanctionRepository sanctionRepository,
         IMediaAttachmentRepository mediaAttachmentRepository,
         IAuditLogger auditLogger,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        ReportableContentService? content = null)
     {
+        _content = content;
         _workItemRepository = workItemRepository;
         _reportRepository = reportRepository;
         _feedRepository = feedRepository;
@@ -106,6 +109,14 @@ public sealed class ModerationCaseService
 
                 await _auditLogger.LogAsync(
                     new AuditEntry("moderation.manual.post_hidden", actorUserId, report.TerritoryId, report.TargetId, now),
+                    cancellationToken);
+            }
+            else if (_content is not null && ReportableContentService.IsContent(report.TargetType))
+            {
+                // Pedido cancelado, anúncio pausado, rodada cancelada ou entrega cancelada.
+                await _content.TakeDownAsync(report.TargetType, report.TargetId, cancellationToken);
+                await _auditLogger.LogAsync(
+                    new AuditEntry($"moderation.manual.{report.TargetType.ToString().ToLowerInvariant()}_taken_down", actorUserId, report.TerritoryId, report.TargetId, now),
                     cancellationToken);
             }
             else if (report.TargetType == ReportTargetType.User)

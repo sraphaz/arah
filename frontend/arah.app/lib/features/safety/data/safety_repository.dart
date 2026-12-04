@@ -70,6 +70,22 @@ class SafetyRepository {
     return _outcome(response.data);
   }
 
+  /// POST reports/content/{kind}/{id}: `demand` (pedido, oferta ou troca),
+  /// `stay-listing`, `group-buy` ou `delivery`.
+  Future<ReportOutcome> reportContent(
+    String kind,
+    String id, {
+    required ReportReason reason,
+    String? details,
+  }) async {
+    final response = await client.post(
+      'reports',
+      'content/${Uri.encodeComponent(kind)}/${Uri.encodeComponent(id)}',
+      body: _body(reason, details),
+    );
+    return _outcome(response.data);
+  }
+
   /// POST blocks/users/{userId}.
   Future<void> blockUser(String userId) async {
     await client.post('blocks', 'users/${Uri.encodeComponent(userId)}');

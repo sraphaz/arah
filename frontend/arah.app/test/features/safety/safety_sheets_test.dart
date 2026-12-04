@@ -1,3 +1,4 @@
+import 'package:arah_app/features/auth/presentation/providers/auth_state_provider.dart';
 import 'package:arah_app/features/safety/data/safety_repository.dart';
 import 'package:arah_app/features/safety/presentation/providers/safety_providers.dart';
 import 'package:arah_app/features/safety/presentation/screens/blocked_users_screen.dart';
@@ -11,6 +12,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 class _FakeSafetyRepository implements SafetyRepository {
   final blocked = <String>[];
   final unblocked = <String>[];
+  final contentReports = <String>[];
+
+  @override
+  Future<ReportOutcome> reportContent(String kind, String id, {required ReportReason reason, String? details}) async {
+    contentReports.add('$kind:$id:${reason.code}');
+    return ReportOutcome.created;
+  }
 
   @override
   Future<void> blockUser(String userId) async => blocked.add(userId);
@@ -74,6 +82,39 @@ void main() {
     expect(sentDetails, 'xingou no grupo');
     expect(find.text('Denúncia enviada. Obrigado por cuidar do território.'),
         findsOneWidget);
+  });
+
+  testWidgets('"⋯" de um conteúdo denuncia o conteúdo; quem publicou não vê', (tester) async {
+    final repo = _FakeSafetyRepository();
+    const target = ContentReportTarget(kind: 'stay-listing', id: 's1', label: 'Denunciar hospedagem');
+    Widget page(String me) => _app(
+          const Scaffold(
+            body: Center(
+              child: ContentMoreButton(report: target, authorId: 'host', authorName: 'Dona Marta'),
+            ),
+          ),
+          overrides: [
+            safetyRepositoryProvider.overrideWithValue(repo),
+            currentUserIdProvider.overrideWithValue(me),
+          ],
+        );
+
+    await tester.pumpWidget(page('host'));
+    expect(find.byIcon(Icons.more_horiz), findsNothing);
+
+    await tester.pumpWidget(page('me'));
+    await tester.tap(find.byIcon(Icons.more_horiz));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Denunciar hospedagem'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Spam ou golpe'));
+    await tester.pump();
+    await tester.scrollUntilVisible(find.text('Enviar denúncia'), 100,
+        scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('Enviar denúncia'));
+    await tester.pumpAndSettle();
+
+    expect(repo.contentReports, ['stay-listing:s1:SPAM']);
   });
 
   testWidgets('bloquear pede confirmação e registra a conta', (tester) async {

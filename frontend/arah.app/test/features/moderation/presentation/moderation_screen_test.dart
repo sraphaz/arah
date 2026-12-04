@@ -80,6 +80,25 @@ void main() {
     expect(find.text('Concluído'), findsOneWidget);
   });
 
+  testWidgets('denúncia mostra o que foi denunciado e o motivo', (tester) async {
+    await tester.pumpWidget(_app([
+      WorkItem(
+        id: 'w1',
+        type: 'MODERATIONCASE',
+        status: 'REQUIRESHUMANREVIEW',
+        subjectType: 'REPORT',
+        createdAtUtc: DateTime.utc(2026, 12, 1, 10),
+        payloadJson: '{"reportId":"r1","targetType":"STAYLISTING","targetId":"s1",'
+            '"reason":"SPAM","targetLabel":"Quarto com janela"}',
+      ),
+    ]));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hospedagem: Quarto com janela'), findsOneWidget);
+    expect(find.textContaining('Motivo: Spam ou golpe'), findsOneWidget);
+    expect(find.text('REPORT'), findsNothing);
+  });
+
   testWidgets('fila vazia mostra a mensagem de fila zerada', (tester) async {
     await tester.pumpWidget(_app(const []));
     await tester.pumpAndSettle();

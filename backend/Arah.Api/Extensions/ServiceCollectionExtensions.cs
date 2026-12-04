@@ -130,6 +130,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<HealthService>();
         services.AddScoped<TerritoryAssetService>();
         services.AddScoped<NaturalAssetService>();
+        services.AddScoped<ReportableContentService>();
         services.AddScoped<ReportService>();
         services.AddScoped<UserBlockService>();
         services.AddScoped<FeatureFlagService>();

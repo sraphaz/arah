@@ -298,8 +298,14 @@ class _WorkItemCard extends StatelessWidget {
             ? 'how_to_reg'
             : 'rule';
     final kind = _typeLabel(l10n, item);
-    final title = item.subjectType.isNotEmpty ? item.subjectType : kind;
+    final target = _reportTargetLabel(l10n, item.reportTargetType);
+    final label = item.reportTargetLabel;
+    final title = target != null && label != null
+        ? l10n.moderationReportTitle(target, label)
+        : target ?? (item.subjectType.isNotEmpty ? item.subjectType : kind);
+    final reason = item.reportReason;
     final sub = [
+      if (reason != null) l10n.moderationReportReason(_reasonLabel(l10n, reason)),
       if (item.evidenceId != null) l10n.moderationEvidenceSuffix,
       dateLabel,
     ].join(' · ');
@@ -383,6 +389,27 @@ class _WorkItemCard extends StatelessWidget {
       ),
     );
   }
+
+  static String? _reportTargetLabel(AppLocalizations l10n, String? type) => switch (type) {
+        'POST' => l10n.reportTargetPost,
+        'USER' => l10n.reportTargetUser,
+        'DEMAND' => l10n.reportTargetDemand,
+        'STAYLISTING' => l10n.reportTargetStay,
+        'GROUPBUY' => l10n.reportTargetGroupBuy,
+        'DELIVERY' => l10n.reportTargetDelivery,
+        _ => null,
+      };
+
+  /// Código do motivo (o mesmo que o app manda) no idioma de quem lê; outro texto passa como veio.
+  static String _reasonLabel(AppLocalizations l10n, String code) => switch (code) {
+        'SPAM' => l10n.reportReasonSpam,
+        'HARASSMENT' => l10n.reportReasonHarassment,
+        'HATE_SPEECH' => l10n.reportReasonHate,
+        'MISINFORMATION' => l10n.reportReasonMisinformation,
+        'INAPPROPRIATE' => l10n.reportReasonInappropriate,
+        'OTHER' => l10n.reportReasonOther,
+        _ => code,
+      };
 
   static String _typeLabel(AppLocalizations l10n, WorkItem item) {
     if (item.isModerationCase) return l10n.moderationCaseTypeLabel;

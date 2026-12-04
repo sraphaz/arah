@@ -1403,5 +1403,21 @@
   "deliveryCourierLine": "Courier: {name}",
   "@deliveryCourierLine": {"placeholders": {"name": {"type": "String"}}},
   "deliveryRequesterLine": "Requested by {name}",
-  "@deliveryRequesterLine": {"placeholders": {"name": {"type": "String"}}}
+  "@deliveryRequesterLine": {"placeholders": {"name": {"type": "String"}}},
+  "reportDemand": "Report request",
+  "reportOffer": "Report offer",
+  "reportTrade": "Report trade",
+  "reportStay": "Report stay",
+  "reportGroupBuy": "Report group buy",
+  "reportDelivery": "Report delivery",
+  "reportTargetPost": "Post",
+  "reportTargetUser": "Person",
+  "reportTargetDemand": "Request or offer",
+  "reportTargetStay": "Stay",
+  "reportTargetGroupBuy": "Group buy",
+  "reportTargetDelivery": "Delivery",
+  "moderationReportTitle": "{target}: {label}",
+  "@moderationReportTitle": {"placeholders": {"target": {"type": "String"}, "label": {"type": "String"}}},
+  "moderationReportReason": "Reason: {reason}",
+  "@moderationReportReason": {"placeholders": {"reason": {"type": "String"}}}
 }

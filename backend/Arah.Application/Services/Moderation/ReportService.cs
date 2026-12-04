@@ -20,6 +20,8 @@ public sealed class ReportService
     private readonly IEventBus _eventBus;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IObservabilityLogger? _observabilityLogger;
+    private readonly ReportableContentService? _content;
+    private readonly ITerritoryMembershipRepository? _memberships;
 
     public ReportService(
         IReportRepository reportRepository,
@@ -30,8 +32,12 @@ public sealed class ReportService
         IAuditLogger auditLogger,
         IEventBus eventBus,
         IUnitOfWork unitOfWork,
-        IObservabilityLogger? observabilityLogger = null)
+        IObservabilityLogger? observabilityLogger = null,
+        ReportableContentService? content = null,
+        ITerritoryMembershipRepository? memberships = null)
     {
+        _content = content;
+        _memberships = memberships;
         _reportRepository = reportRepository;
         _feedRepository = feedRepository;
         _userRepository = userRepository;
@@ -96,7 +102,8 @@ public sealed class ReportService
         await EvaluatePostThresholdAsync(report, post, cancellationToken);
 
         await _eventBus.PublishAsync(
-            new ReportCreatedEvent(report.Id, report.TerritoryId, report.ReporterUserId, DateTime.UtcNow),
+            new ReportCreatedEvent(report.Id, report.TerritoryId, report.ReporterUserId, DateTime.UtcNow,
+                "POST", postId, reason, string.IsNullOrWhiteSpace(post.Title) ? post.Content : post.Title),
             cancellationToken);
 
         await _unitOfWork.CommitAsync(cancellationToken);
@@ -163,11 +170,73 @@ public sealed class ReportService
         await EvaluateUserThresholdAsync(report, cancellationToken);
 
         await _eventBus.PublishAsync(
-            new ReportCreatedEvent(report.Id, report.TerritoryId, report.ReporterUserId, DateTime.UtcNow),
+            new ReportCreatedEvent(report.Id, report.TerritoryId, report.ReporterUserId, DateTime.UtcNow,
+                "USER", reportedUserId, reason, user.DisplayName),
             cancellationToken);
 
         await _unitOfWork.CommitAsync(cancellationToken);
 
+        return (true, null, report);
+    }
+
+    /// <summary>
+    /// Denuncia um conteúdo das funções da comunidade (pedido, hospedagem, compra coletiva, entrega).
+    /// Só quem é membro do território denuncia, e não o próprio conteúdo. Vai para a fila da curadoria,
+    /// sem tirar do ar sozinho: quem decide é a curadoria.
+    /// </summary>
+    public async Task<(bool created, string? error, ModerationReport? report)> ReportContentAsync(
+        Guid reporterUserId,
+        ReportTargetType targetType,
+        Guid targetId,
+        string reason,
+        string? details,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(reason))
+        {
+            return (false, "Reason is required.", null);
+        }
+
+        if (_content is null || !ReportableContentService.IsContent(targetType))
+        {
+            return (false, "Content not found.", null);
+        }
+
+        var content = await _content.FindAsync(targetType, targetId, cancellationToken);
+        var isMember = content is not null && _memberships is not null &&
+                       await _memberships.GetByUserAndTerritoryAsync(reporterUserId, content.TerritoryId, cancellationToken) is not null;
+        if (content is null || !isMember)
+        {
+            return (false, "Content not found.", null);
+        }
+
+        if (content.OwnerUserId == reporterUserId)
+        {
+            return (false, "You cannot report your own content.", null);
+        }
+
+        var sinceUtc = DateTime.UtcNow.Subtract(Constants.Moderation.DuplicateWindow);
+        if (await _reportRepository.HasRecentReportAsync(reporterUserId, targetType, targetId, sinceUtc, cancellationToken))
+        {
+            return (false, null, null);
+        }
+
+        var now = DateTime.UtcNow;
+        var report = new ModerationReport(
+            Guid.NewGuid(), reporterUserId, content.TerritoryId, targetType, targetId, reason, details, ReportStatus.Open, now);
+        await _reportRepository.AddAsync(report, cancellationToken);
+
+        var kind = targetType.ToString().ToUpperInvariant();
+        await _auditLogger.LogAsync(
+            new Models.AuditEntry($"report.{kind.ToLowerInvariant()}", reporterUserId, content.TerritoryId, targetId, now),
+            cancellationToken);
+        _observabilityLogger?.LogReportCreated(kind, content.TerritoryId);
+
+        await _eventBus.PublishAsync(
+            new ReportCreatedEvent(report.Id, report.TerritoryId, reporterUserId, now, kind, targetId, reason, content.Label),
+            cancellationToken);
+
+        await _unitOfWork.CommitAsync(cancellationToken);
         return (true, null, report);
     }
 

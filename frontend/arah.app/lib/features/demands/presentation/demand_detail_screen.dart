@@ -213,7 +213,28 @@ class _DemandDetailScreenState extends ConsumerState<DemandDetailScreen> {
     );
 
     final isTrade = async.valueOrNull?.demand.isTrade ?? false;
-    return ArahPage(title: isTrade ? l10n.serviceTrades : l10n.serviceDemands, body: body);
+    final loaded = async.valueOrNull?.demand;
+    return ArahPage(
+      title: isTrade ? l10n.serviceTrades : l10n.serviceDemands,
+      actions: [
+        if (loaded != null)
+          ContentMoreButton(
+            report: ContentReportTarget(
+              kind: 'demand',
+              id: loaded.id,
+              label: loaded.isTrade
+                  ? l10n.reportTrade
+                  : loaded.direction == 'Offer'
+                      ? l10n.reportOffer
+                      : l10n.reportDemand,
+            ),
+            authorId: loaded.creatorId,
+            authorName: loaded.creatorName,
+            onBlocked: () => Navigator.of(context).maybePop(),
+          ),
+      ],
+      body: body,
+    );
   }
 }
 

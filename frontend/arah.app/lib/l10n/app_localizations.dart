@@ -7479,6 +7479,90 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Pedido por {name}'**
   String deliveryRequesterLine(String name);
+
+  /// No description provided for @reportDemand.
+  ///
+  /// In pt, this message translates to:
+  /// **'Denunciar pedido'**
+  String get reportDemand;
+
+  /// No description provided for @reportOffer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Denunciar oferta'**
+  String get reportOffer;
+
+  /// No description provided for @reportTrade.
+  ///
+  /// In pt, this message translates to:
+  /// **'Denunciar troca'**
+  String get reportTrade;
+
+  /// No description provided for @reportStay.
+  ///
+  /// In pt, this message translates to:
+  /// **'Denunciar hospedagem'**
+  String get reportStay;
+
+  /// No description provided for @reportGroupBuy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Denunciar compra coletiva'**
+  String get reportGroupBuy;
+
+  /// No description provided for @reportDelivery.
+  ///
+  /// In pt, this message translates to:
+  /// **'Denunciar entrega'**
+  String get reportDelivery;
+
+  /// No description provided for @reportTargetPost.
+  ///
+  /// In pt, this message translates to:
+  /// **'Post'**
+  String get reportTargetPost;
+
+  /// No description provided for @reportTargetUser.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pessoa'**
+  String get reportTargetUser;
+
+  /// No description provided for @reportTargetDemand.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedido ou oferta'**
+  String get reportTargetDemand;
+
+  /// No description provided for @reportTargetStay.
+  ///
+  /// In pt, this message translates to:
+  /// **'Hospedagem'**
+  String get reportTargetStay;
+
+  /// No description provided for @reportTargetGroupBuy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compra coletiva'**
+  String get reportTargetGroupBuy;
+
+  /// No description provided for @reportTargetDelivery.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrega'**
+  String get reportTargetDelivery;
+
+  /// No description provided for @moderationReportTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'{target}: {label}'**
+  String moderationReportTitle(String target, String label);
+
+  /// No description provided for @moderationReportReason.
+  ///
+  /// In pt, this message translates to:
+  /// **'Motivo: {reason}'**
+  String moderationReportReason(String reason);
 }
 
 class _AppLocalizationsDelegate

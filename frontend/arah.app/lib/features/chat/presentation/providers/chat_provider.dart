@@ -151,11 +151,13 @@ class ChatListNotifier extends StateNotifier<ChatListState> {
       safe(() => _repo.listGroups(territoryId)),
     ]);
     if (!mounted) return;
-    final direct = results[0] as List<DirectInboxPage>?;
+    final directLoad = results[0] as _DirectLoad?;
+    // Uma recarga mais nova da caixa de entrada vale sobre esta.
+    final direct = directLoad != null && _isCurrent(directLoad.generation) ? directLoad.pages : null;
     final channels = results[1] as List<ChatConversationSummary>?;
     final groups = results[2] as List<ChatConversationSummary>?;
     final failedActive = switch (state.tab) {
-      ChatListTab.direct => direct == null,
+      ChatListTab.direct => directLoad == null,
       ChatListTab.channels => channels == null,
       ChatListTab.groups => groups == null,
     };
@@ -177,8 +179,8 @@ class ChatListNotifier extends StateNotifier<ChatListState> {
     try {
       switch (state.tab) {
         case ChatListTab.direct:
-          final pages = await _loadDirectPages(territoryId);
-          if (mounted) state = state.withDirectPages(pages);
+          final load = await _loadDirectPages(territoryId);
+          if (mounted && _isCurrent(load.generation)) state = state.withDirectPages(load.pages);
         case ChatListTab.channels:
           final channels = await _repo.listChannels(territoryId);
           if (mounted) state = state.copyWith(channels: channels);
@@ -191,9 +193,18 @@ class ChatListNotifier extends StateNotifier<ChatListState> {
     }
   }
 
+  /// Geração da caixa de entrada: cada recarga começa uma nova. Resposta de
+  /// geração velha (recarga ou próxima página) é descartada.
+  int _directGeneration = 0;
+
+  bool _isCurrent(int generation) => generation == _directGeneration;
+
   /// Recarrega as páginas de DMs já abertas (ao menos a primeira), para a
   /// lista não encolher quando a pessoa volta de uma conversa.
-  Future<List<DirectInboxPage>> _loadDirectPages(String territoryId) async {
+  Future<_DirectLoad> _loadDirectPages(String territoryId) async {
+    final generation = ++_directGeneration;
+    // A recarga invalida a próxima página que estiver a caminho.
+    if (state.isLoadingMoreDirect) state = state.copyWith(isLoadingMoreDirect: false);
     final wanted = state.directPagesLoaded < 1 ? 1 : state.directPagesLoaded;
     final pages = <DirectInboxPage>[];
     for (var page = 1; page <= wanted; page++) {
@@ -201,7 +212,7 @@ class ChatListNotifier extends StateNotifier<ChatListState> {
       pages.add(result);
       if (!result.hasMore) break;
     }
-    return pages;
+    return (generation: generation, pages: pages);
   }
 
   /// Recarrega só a caixa de entrada de DMs, com as páginas já abertas.
@@ -209,8 +220,8 @@ class ChatListNotifier extends StateNotifier<ChatListState> {
     final territoryId = _ref.read(selectedTerritoryIdValueProvider);
     if (territoryId == null || territoryId.isEmpty) return;
     try {
-      final pages = await _loadDirectPages(territoryId);
-      if (mounted) state = state.withDirectPages(pages);
+      final load = await _loadDirectPages(territoryId);
+      if (mounted && _isCurrent(load.generation)) state = state.withDirectPages(load.pages);
     } catch (_) {
       // Fica a caixa de entrada que já estava na tela.
     }
@@ -222,15 +233,14 @@ class ChatListNotifier extends StateNotifier<ChatListState> {
     if (territoryId == null || territoryId.isEmpty) return;
     if (!state.directHasMore || state.isLoadingMoreDirect) return;
     final loadedBefore = state.directPagesLoaded;
+    final generation = _directGeneration;
     state = state.copyWith(isLoadingMoreDirect: true);
     try {
       final next = await _repo.listDirect(territoryId, page: loadedBefore + 1);
       if (!mounted) return;
-      // A lista foi recarregada no meio do caminho: esta página já não se encaixa.
-      if (state.directPagesLoaded != loadedBefore) {
-        state = state.copyWith(isLoadingMoreDirect: false);
-        return;
-      }
+      // A lista foi recarregada no meio do caminho: esta página já não se
+      // encaixa (e a trava já foi solta pela recarga).
+      if (!_isCurrent(generation) || state.directPagesLoaded != loadedBefore) return;
       final seen = state.direct.map((d) => d.conversationId).toSet();
       state = state.copyWith(
         direct: [...state.direct, ...next.items.where((d) => !seen.contains(d.conversationId))],
@@ -241,7 +251,7 @@ class ChatListNotifier extends StateNotifier<ChatListState> {
       );
     } catch (_) {
       // Falhou a próxima página: o que já está na tela fica; dá para tentar de novo.
-      if (mounted) state = state.copyWith(isLoadingMoreDirect: false);
+      if (mounted && _isCurrent(generation)) state = state.copyWith(isLoadingMoreDirect: false);
     }
   }
 
@@ -322,6 +332,9 @@ class ChatConversationNotifier extends StateNotifier<ChatConversationState> {
     }
   }
 }
+
+/// Páginas da caixa de entrada e a geração da recarga que as trouxe.
+typedef _DirectLoad = ({int generation, List<DirectInboxPage> pages});
 
 final chatListProvider =
     StateNotifierProvider.autoDispose<ChatListNotifier, ChatListState>((ref) {

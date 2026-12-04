@@ -252,7 +252,7 @@ void main() {
     expect(DirectInboxPage.fromJson(null).items, isEmpty);
   });
 
-  test('trocar de aba com a próxima página a caminho não pede a mesma página de novo', () async {
+  test('recarga com a próxima página a caminho descarta a página velha sem pular nenhuma', () async {
     final repo = _FakeChatRepository(const [])
       ..pages = [
         DirectInboxPage(items: [inboxItem('c1')], hasMore: true),
@@ -271,15 +271,22 @@ void main() {
     final notifier = container.read(chatListProvider.notifier);
 
     final pending = notifier.loadMoreDirect();
+    // Trocar de aba não solta a trava; voltar para Conversas recarrega.
     notifier.setTab(ChatListTab.channels);
+    expect(sub.read().isLoadingMoreDirect, isTrue);
+    await notifier.refresh();
     notifier.setTab(ChatListTab.direct);
-    await notifier.loadMoreDirect();
+    await pumpEventQueue();
     repo.holdPage2!.complete();
     await pending;
-    await pumpEventQueue();
 
-    expect(repo.requestedPages.where((p) => p == 2), hasLength(1));
-    expect(sub.read().directPagesLoaded, 2);
-    expect(sub.read().direct.map((d) => d.conversationId), ['c1', 'c2']);
+    // A página que chegou depois da recarga não entra.
+    expect(sub.read().directPagesLoaded, 1);
+    expect(sub.read().isLoadingMoreDirect, isFalse);
+
+    await notifier.loadMoreDirect();
+    await notifier.loadMoreDirect();
+    expect(sub.read().direct.map((d) => d.conversationId), ['c1', 'c2', 'c3']);
+    expect(sub.read().directHasMore, isFalse);
   });
 }

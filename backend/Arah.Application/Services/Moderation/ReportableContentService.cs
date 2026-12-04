@@ -1,7 +1,4 @@
 using Arah.Application.Interfaces;
-using Arah.Domain.Deliveries;
-using Arah.Domain.Demands;
-using Arah.Domain.GroupBuys;
 using Arah.Domain.Stays;
 using Arah.Modules.Moderation.Domain.Moderation;
 
@@ -13,7 +10,9 @@ public sealed record ReportableContent(Guid TerritoryId, Guid OwnerUserId, strin
 /// <summary>
 /// Liga as denúncias às funções da comunidade (demandas, hospedagem, compra coletiva e entregas):
 /// acha o conteúdo denunciado e, quando a curadoria aprova a denúncia, tira o conteúdo do ar
-/// (pedido cancelado, anúncio pausado, rodada cancelada, entrega cancelada).
+/// (pedido cancelado, anúncio pausado, rodada cancelada, entrega cancelada). Tirar do ar usa a regra
+/// de cada função agindo como quem publicou, então quem estava do outro lado (ofertas, participantes,
+/// entregador) recebe o mesmo aviso de um cancelamento normal.
 /// </summary>
 public sealed class ReportableContentService
 {
@@ -21,17 +20,29 @@ public sealed class ReportableContentService
     private readonly IStayRepository _stays;
     private readonly IGroupBuyRepository _groupBuys;
     private readonly IDeliveryRepository _deliveries;
+    private readonly DemandService _demandService;
+    private readonly StayService _stayService;
+    private readonly GroupBuyService _groupBuyService;
+    private readonly DeliveryService _deliveryService;
 
     public ReportableContentService(
         IDemandRepository demands,
         IStayRepository stays,
         IGroupBuyRepository groupBuys,
-        IDeliveryRepository deliveries)
+        IDeliveryRepository deliveries,
+        DemandService demandService,
+        StayService stayService,
+        GroupBuyService groupBuyService,
+        DeliveryService deliveryService)
     {
         _demands = demands;
         _stays = stays;
         _groupBuys = groupBuys;
         _deliveries = deliveries;
+        _demandService = demandService;
+        _stayService = stayService;
+        _groupBuyService = groupBuyService;
+        _deliveryService = deliveryService;
     }
 
     public static bool IsContent(ReportTargetType type) =>
@@ -60,27 +71,27 @@ public sealed class ReportableContentService
         }
     }
 
-    /// <summary>Tira do ar. Devolve se mudou algo (já encerrado ou retirado não muda).</summary>
-    public async Task<bool> TakeDownAsync(ReportTargetType type, Guid id, DateTime nowUtc, CancellationToken ct)
+    /// <summary>Tira do ar. Devolve se mudou algo (já encerrado, retirado ou começado não muda).</summary>
+    public async Task<bool> TakeDownAsync(ReportTargetType type, Guid id, CancellationToken ct)
     {
-        switch (type)
+        var content = await FindAsync(type, id, ct);
+        if (content is null) return false;
+        var owner = content.OwnerUserId;
+        return type switch
         {
-            case ReportTargetType.Demand:
-                return await _demands.TryChangeStatusAsync(
-                    id, new[] { DemandStatus.Active, DemandStatus.Accepted }, DemandStatus.Cancelled, null, nowUtc, ct);
-            case ReportTargetType.StayListing:
-                var listing = await _stays.GetListingAsync(id, ct);
-                return listing is { Status: StayListingStatus.Active } &&
-                       await _stays.SetListingStatusAsync(id, StayListingStatus.Paused, nowUtc, ct);
-            case ReportTargetType.GroupBuy:
-                var closing = await _groupBuys.TryCloseAsync(id, GroupBuyStatus.Cancelled, false, nowUtc, _ => null, ct);
-                return closing.Outcome == GroupBuyCloseOutcome.Closed;
-            case ReportTargetType.Delivery:
-                // Já retirada, fica com quem está levando: a curadoria resolve com as pessoas.
-                return await _deliveries.TryMoveAsync(
-                    id, new[] { DeliveryStatus.Open, DeliveryStatus.Accepted }, DeliveryStatus.Cancelled, null, nowUtc, ct);
-            default:
-                return false;
-        }
+            ReportTargetType.Demand => (await _demandService.CancelAsync(owner, id, ct)).IsSuccess,
+            ReportTargetType.StayListing => await PauseListingAsync(owner, id, ct),
+            ReportTargetType.GroupBuy => (await _groupBuyService.CancelAsync(owner, id, ct)).IsSuccess,
+            // Já retirada, fica com quem está levando: a curadoria resolve com as pessoas.
+            ReportTargetType.Delivery => (await _deliveryService.CancelAsync(owner, id, ct)).IsSuccess,
+            _ => false
+        };
+    }
+
+    private async Task<bool> PauseListingAsync(Guid hostId, Guid listingId, CancellationToken ct)
+    {
+        var listing = await _stays.GetListingAsync(listingId, ct);
+        return listing is { Status: StayListingStatus.Active } &&
+               (await _stayService.SetListingStatusAsync(hostId, listingId, StayListingStatus.Paused, ct)).IsSuccess;
     }
 }

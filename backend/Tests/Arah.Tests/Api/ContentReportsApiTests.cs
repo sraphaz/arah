@@ -86,4 +86,53 @@ public sealed class ContentReportsApiTests
             Assert.Equal(StayListingStatus.Paused, (await sp.GetRequiredService<IStayRepository>().GetListingAsync(listingId, ct))!.Status);
         }
     }
+
+    [Fact]
+    public async Task ApprovedReportOnAGroupBuy_CancelsItThroughTheNormalPath()
+    {
+        using var factory = new ApiFactory();
+        using var client = factory.CreateClient();
+        var ct = CancellationToken.None;
+        var organizer = await AuthTestHelper.LoginAndGetResponseAsync(client, "google", $"org-{Guid.NewGuid()}");
+        var neighbor = await AuthTestHelper.LoginAndGetResponseAsync(client, "google", $"nb-{Guid.NewGuid()}");
+        var territoryId = Guid.NewGuid();
+
+        Guid groupBuyId;
+        using (var scope = factory.Services.CreateScope())
+        {
+            var sp = scope.ServiceProvider;
+            var memberships = sp.GetRequiredService<ITerritoryMembershipRepository>();
+            foreach (var userId in new[] { organizer.User.Id, neighbor.User.Id })
+            {
+                await memberships.AddAsync(
+                    new TerritoryMembership(Guid.NewGuid(), userId, territoryId, MembershipRole.Resident,
+                        ResidencyVerification.GeoVerified, null, null, DateTime.UtcNow),
+                    ct);
+            }
+
+            var groupBuys = sp.GetRequiredService<GroupBuyService>();
+            var created = await groupBuys.CreateAsync(organizer.User.Id,
+                new CreateGroupBuyInput(territoryId, "Café duvidoso", null, "kg", 10,
+                    new[] { new Arah.Domain.GroupBuys.GroupBuyTier(1, 1000) }, DateTime.UtcNow.AddDays(3)), ct);
+            Assert.True(created.IsSuccess, created.Message);
+            groupBuyId = created.Value!.Summary.GroupBuy.Id;
+            Assert.True((await groupBuys.JoinAsync(neighbor.User.Id, groupBuyId, 1, ct)).IsSuccess);
+        }
+
+        AuthTestHelper.SetupAuthenticatedClient(client, neighbor.Token);
+        var report = await client.PostAsJsonAsync($"api/v1/reports/content/group-buy/{groupBuyId}", new ReportRequest("OTHER", null));
+        Assert.Equal(HttpStatusCode.Created, report.StatusCode);
+
+        using (var scope = factory.Services.CreateScope())
+        {
+            var sp = scope.ServiceProvider;
+            var item = Assert.Single(await sp.GetRequiredService<IWorkItemRepository>()
+                .ListAsync(WorkItemType.ModerationCase, null, territoryId, ct));
+            var decided = await sp.GetRequiredService<ModerationCaseService>()
+                .DecideAsync(item.Id, neighbor.User.Id, WorkItemOutcome.Approved, null, ct);
+            Assert.True(decided.IsSuccess, decided.Error);
+            var groupBuy = await sp.GetRequiredService<IGroupBuyRepository>().GetByIdAsync(groupBuyId, ct);
+            Assert.Equal(Arah.Domain.GroupBuys.GroupBuyStatus.Cancelled, groupBuy!.Status);
+        }
+    }
 }

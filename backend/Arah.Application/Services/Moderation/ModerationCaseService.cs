@@ -114,7 +114,7 @@ public sealed class ModerationCaseService
             else if (_content is not null && ReportableContentService.IsContent(report.TargetType))
             {
                 // Pedido cancelado, anúncio pausado, rodada cancelada ou entrega cancelada.
-                await _content.TakeDownAsync(report.TargetType, report.TargetId, now, cancellationToken);
+                await _content.TakeDownAsync(report.TargetType, report.TargetId, cancellationToken);
                 await _auditLogger.LogAsync(
                     new AuditEntry($"moderation.manual.{report.TargetType.ToString().ToLowerInvariant()}_taken_down", actorUserId, report.TerritoryId, report.TargetId, now),
                     cancellationToken);

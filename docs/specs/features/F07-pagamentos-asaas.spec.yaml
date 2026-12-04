@@ -40,7 +40,7 @@ acceptance:
 
 harness:
   commands:
-    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~Asaas|FullyQualifiedName~ProviderPaymentGateway|FullyQualifiedName~PaymentWebhook"
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~Payment"
   agents:
     - backend
 

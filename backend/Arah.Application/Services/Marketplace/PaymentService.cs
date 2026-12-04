@@ -155,8 +155,8 @@ public sealed class PaymentService
             return Result<PaymentConfirmResult>.Failure(statusResult.Error ?? "Payment status unavailable.");
         }
 
-        // Impede que um pagamento aprovado de outra transação confirme este checkout.
-        if (statusResult.Value!.CheckoutId is { } paymentCheckoutId && paymentCheckoutId != transactionId)
+        // Impede que um pagamento aprovado de outra transação (ou sem referência) confirme este checkout.
+        if (statusResult.Value!.CheckoutId != transactionId)
         {
             return Result<PaymentConfirmResult>.Failure(
                 "Payment does not belong to this transaction.");

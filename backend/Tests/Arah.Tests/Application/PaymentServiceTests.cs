@@ -1,3 +1,4 @@
+using Arah.Application.Common;
 using Arah.Application.Interfaces;
 using Arah.Application.Models;
 using Arah.Application.Services;
@@ -191,5 +192,22 @@ public sealed class PaymentServiceTests
 
         Assert.True(confirm.IsFailure);
         Assert.Contains("not approved", confirm.Error ?? "", StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task ConfirmPaymentAsync_WhenProviderChargeHasNoReference_ReturnsFailure()
+    {
+        var (_, checkout) = await SeedStoreAndCheckoutAsync(CheckoutStatus.AwaitingPayment);
+        var gateway = new Mock<IPaymentGateway>();
+        gateway.Setup(g => g.GetPaymentStatusAsync("ch_x", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(OperationResult<PaymentStatusResult>.Success(
+                new PaymentStatusResult("ch_x", PaymentIntentStatus.Approved, null, DateTime.UtcNow, CheckoutId: null)));
+        var service = new PaymentService(_checkoutRepository, gateway.Object, _sellerPayoutService, new InMemoryUnitOfWork());
+
+        var confirm = await service.ConfirmPaymentAsync(checkout.Id, "ch_x", CancellationToken.None);
+
+        Assert.True(confirm.IsFailure);
+        Assert.Contains("does not belong", confirm.Error ?? "", StringComparison.OrdinalIgnoreCase);
+        Assert.NotEqual(CheckoutStatus.Paid, (await _checkoutRepository.GetByIdAsync(checkout.Id, CancellationToken.None))!.Status);
     }
 }

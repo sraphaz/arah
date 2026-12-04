@@ -62,7 +62,7 @@ public sealed class PaymentProviderWebhookController : ControllerBase
 
         var payments = _services.GetRequiredService<PaymentService>();
         var result = await payments.ConfirmPaymentAsync(hook.Reference.Value, hook.ProviderChargeId, cancellationToken);
-        if (result.IsFailure && IsTransient(result.Error))
+        if (result.IsFailure && ShouldRetry(result.Error))
         {
             // Provedor fora do ar na consulta: 503 faz o provedor reenviar o aviso depois.
             return StatusCode(StatusCodes.Status503ServiceUnavailable);
@@ -85,7 +85,7 @@ public sealed class PaymentProviderWebhookController : ControllerBase
     /// checkout, checkout em estado que não aceita pagamento, cobrança de outro checkout, ainda não
     /// aprovada). Qualquer outra falha — inclusive desconhecida — responde 503 e o provedor reenvia.
     /// </summary>
-    private static bool IsTransient(string? error) =>
+    public static bool ShouldRetry(string? error) =>
         error is null ||
         !(error.Contains("not found", StringComparison.OrdinalIgnoreCase) ||
           error.StartsWith("Cannot confirm payment", StringComparison.OrdinalIgnoreCase) ||

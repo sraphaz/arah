@@ -85,7 +85,43 @@ public sealed class AsaasPaymentProvider : IPaymentProvider
             return OperationResult<ProviderCharge>.Failure(created.Error!);
         }
 
-        return await WithPixAsync(created.Value!, request.Method, cancellationToken);
+        // Dois pedidos ao mesmo tempo podem ter criado uma cobrança cada. Sem trava entre instâncias,
+        // todos convergem: relistam as cobranças em aberto da referência, escolhem a mais antiga (mesma
+        // ordem em qualquer instância) e cada um apaga só a que ele mesmo criou, se não for a escolhida.
+        var chosen = await ConvergeAsync(request.Reference, billingType, request.AmountCents, created.Value!, cancellationToken);
+        return await WithPixAsync(chosen, request.Method, cancellationToken);
+    }
+
+    private async Task<AsaasPayment> ConvergeAsync(
+        Guid reference,
+        string billingType,
+        long amountCents,
+        AsaasPayment created,
+        CancellationToken cancellationToken)
+    {
+        var open = await SendAsync<AsaasList<AsaasPayment>>(
+            HttpMethod.Get, $"payments?externalReference={Uri.EscapeDataString(reference.ToString())}&status=PENDING&limit=10", null, cancellationToken);
+        var chosen = open.IsSuccess
+            ? open.Value!.Data?
+                .Where(p => !p.Deleted && p.BillingType == billingType && p.Value == Reais(amountCents))
+                .OrderBy(p => p.DateCreated, StringComparer.Ordinal)
+                .ThenBy(p => p.Id, StringComparer.Ordinal)
+                .FirstOrDefault()
+            : null;
+        if (chosen is null || chosen.Id == created.Id)
+        {
+            return created;
+        }
+
+        var deleted = await SendAsync<AsaasDeleted>(HttpMethod.Delete, $"payments/{Uri.EscapeDataString(created.Id)}", null, cancellationToken);
+        if (deleted.IsFailure)
+        {
+            // Não conseguiu apagar a duplicada: fica a que criou, para não deixar quem paga sem cobrança.
+            _logger.LogWarning("Asaas duplicate charge {ChargeId} for {Reference} not deleted: {Error}", created.Id, reference, deleted.Error);
+            return created;
+        }
+
+        return chosen;
     }
 
     private async Task<OperationResult<ProviderCharge>> WithPixAsync(AsaasPayment payment, ChargeMethod method, CancellationToken cancellationToken)
@@ -320,10 +356,13 @@ internal sealed record AsaasPayment(
     string? ExternalReference,
     string? InvoiceUrl,
     string? BillingType,
+    string? DateCreated,
     string? PaymentDate,
     string? ClientPaymentDate,
     string? ConfirmedDate,
     bool Deleted = false);
+
+internal sealed record AsaasDeleted(bool Deleted, string? Id);
 
 internal sealed record AsaasPixQrCode(string? EncodedImage, string? Payload, string? ExpirationDate);
 

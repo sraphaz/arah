@@ -105,7 +105,7 @@ public sealed class AsaasPaymentProviderTests
         Assert.True(result.IsSuccess, result.Error);
         Assert.Equal("https://sandbox.asaas.com/i/2", result.Value!.PaymentUrl);
         Assert.Null(result.Value.PixCopyPaste);
-        Assert.Equal(3, handler.Calls.Count);
+        Assert.Equal(4, handler.Calls.Count);
         Assert.Equal("CREDIT_CARD", JsonDocument.Parse(handler.Calls[2].Body!).RootElement.GetProperty("billingType").GetString());
     }
 
@@ -191,5 +191,30 @@ public sealed class AsaasPaymentProviderTests
     {
         var (provider, _) = Create((_, _) => (status, """{"errors":[{"description":"Erro interno"}]}"""));
         Assert.Equal(PaymentProviderErrors.Unavailable, (await provider.GetChargeAsync("pay_1", CancellationToken.None)).Error);
+    }
+
+    [Fact]
+    public async Task ConcurrentDuplicates_ConvergeToTheOldestCharge()
+    {
+        var listed = 0;
+        var (provider, handler) = Create((req, _) => req.RequestUri!.AbsolutePath switch
+        {
+            "/v3/customers" => (HttpStatusCode.OK, """{"data":[{"id":"cus_9"}]}"""),
+            // 1ª listagem: nada em aberto; depois do POST, outra instância já tinha criado pay_0.
+            "/v3/payments" when req.Method == HttpMethod.Get => (HttpStatusCode.OK, listed++ == 0
+                ? """{"data":[]}"""
+                : """{"data":[{"id":"pay_1","status":"PENDING","value":540.00,"billingType":"PIX","dateCreated":"2026-12-04 10:00:01"},{"id":"pay_0","status":"PENDING","value":540.00,"billingType":"PIX","dateCreated":"2026-12-04 10:00:00"}]}"""),
+            "/v3/payments" => (HttpStatusCode.OK, """{"id":"pay_1","status":"PENDING","value":540.00,"billingType":"PIX"}"""),
+            "/v3/payments/pay_1" => (HttpStatusCode.OK, """{"deleted":true,"id":"pay_1"}"""),
+            "/v3/payments/pay_0/pixQrCode" => (HttpStatusCode.OK, """{"payload":"pix-0"}"""),
+            _ => (HttpStatusCode.NotFound, "{}")
+        });
+
+        var result = await provider.CreateChargeAsync(Pix(), CancellationToken.None);
+
+        Assert.True(result.IsSuccess, result.Error);
+        Assert.Equal("pay_0", result.Value!.ProviderChargeId);
+        Assert.Equal("pix-0", result.Value.PixCopyPaste);
+        Assert.Contains(handler.Calls, c => c.Method == HttpMethod.Delete && c.Path == "/v3/payments/pay_1");
     }
 }

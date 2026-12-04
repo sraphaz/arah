@@ -17,8 +17,8 @@ intent: |
 acceptance:
   - id: AC-F07-1
     then: "o Arah só conhece tipos neutros (ChargeRequest, ProviderCharge, ChargeStatus, PaymentWebhookEvent); nada fora de Infrastructure/Payments/Asaas sabe formato, status ou cabeçalho do Asaas"
-    status: manual
-    evidence: "backend/Arah.Application/Interfaces/Platform/IPaymentProvider.cs; backend/Arah.Infrastructure/Payments/Asaas/"
+    status: covered
+    covered_by: "FullyQualifiedName~PaymentProviderWiringTests.ApplicationLayer_KnowsNothingAboutAsaas"
   - id: AC-F07-2
     when: "Quando o checkout pede um Pix ou cartão"
     then: "o adaptador usa nome, e-mail e CPF do perfil de quem paga (sem CPF: pede para completar o cadastro), só aceita BRL, e devolve copia e cola, QR e a página de pagamento"
@@ -30,13 +30,17 @@ acceptance:
     covered_by: "FullyQualifiedName~AsaasPaymentProviderTests"
   - id: AC-F07-4
     when: "Quando o provedor manda um aviso"
-    then: "token errado responde 401; provedor que não é o configurado responde 404; cobrança paga confirma o checkout consultando o provedor (idempotente); referência desconhecida é confirmada e registrada; provedor fora do ar responde 503 para o aviso ser reenviado"
+    then: "token errado responde 401; provedor que não é o configurado responde 404; cobrança paga confirma o checkout consultando o provedor (idempotente, e só se a cobrança for desse checkout); referência desconhecida é confirmada e registrada; qualquer falha que não seja permanente responde 503 para o aviso ser reenviado"
     status: covered
-    covered_by: "FullyQualifiedName~PaymentWebhookApiTests|FullyQualifiedName~AsaasPaymentProviderTests.Webhook_ChecksTheToken_AndTranslatesThePayment"
+    covered_by: "FullyQualifiedName~PaymentWebhookApiTests|FullyQualifiedName~AsaasPaymentProviderTests.Webhook_ChecksTheToken_AndTranslatesThePayment|FullyQualifiedName~PaymentProviderWiringTests.Webhook_RetriesEverythingThatIsNotPermanent|FullyQualifiedName~PaymentServiceTests.ConfirmPaymentAsync"
   - id: AC-F07-5
     then: "sem Payments:Provider o comportamento continua o de antes (mock fora de produção, indisponível em produção); com asaas e sem chave ou token, a API não sobe"
-    status: manual
-    evidence: "backend/Arah.Api/Extensions/ApiServiceCollectionExtensions.cs (AddArahPaymentGateway)"
+    status: covered
+    covered_by: "FullyQualifiedName~PaymentProviderWiringTests"
+  - id: AC-F07-6
+    then: "repetir o pagamento reaproveita a cobrança em aberto; dois pedidos ao mesmo tempo convergem para a cobrança mais antiga e apagam a duplicada; 5xx e 429 do provedor são tratados como falha passageira"
+    status: covered
+    covered_by: "FullyQualifiedName~AsaasPaymentProviderTests.RetryingReusesTheOpenCharge_InsteadOfCreatingAnother|FullyQualifiedName~AsaasPaymentProviderTests.ConcurrentDuplicates_ConvergeToTheOldestCharge|FullyQualifiedName~AsaasPaymentProviderTests.ServerErrors_AreReportedAsTemporary"
 
 harness:
   commands:

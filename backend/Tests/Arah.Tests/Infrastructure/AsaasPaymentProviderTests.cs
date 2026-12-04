@@ -144,7 +144,7 @@ public sealed class AsaasPaymentProviderTests
     public void Webhook_ChecksTheToken_AndTranslatesThePayment()
     {
         var (provider, _) = Create((_, _) => (HttpStatusCode.OK, "{}"));
-        var body = $$"""{"id":"evt_1","event":"PAYMENT_RECEIVED","payment":{"id":"pay_1","status":"RECEIVED","value":540,"externalReference":"{{Reference}}"}}""";
+        var body = $$$"""{"id":"evt_1","event":"PAYMENT_RECEIVED","payment":{"id":"pay_1","status":"RECEIVED","value":540,"externalReference":"{{{Reference}}}"}}""";
 
         Assert.False(provider.ParseWebhook(new Dictionary<string, string>(), body).Authentic);
         Assert.False(provider.ParseWebhook(new Dictionary<string, string> { ["asaas-access-token"] = "wrong" }, body).Authentic);

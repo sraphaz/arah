@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:arah_app/core/network/api_exception.dart';
 import 'package:arah_app/features/subscriptions/data/models/subscription_models.dart';
 import 'package:arah_app/features/subscriptions/data/repositories/subscriptions_repository.dart';
@@ -19,9 +21,11 @@ class _FakeSubscriptionsNotifier extends SubscriptionsNotifier {
 
 class _FakeRepo implements SubscriptionsRepository {
   final subscribed = <String>[];
+  Completer<void>? hold;
 
   @override
   Future<SubscriptionCoupon> validateCoupon(String code) async {
+    if (hold != null) await hold!.future;
     if (code.trim().toUpperCase() != 'BEMVINDO10') {
       throw ApiException('Coupon not found.', statusCode: 404);
     }
@@ -139,5 +143,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Cupom não encontrado.'), findsOneWidget);
     expect(find.text('Tenho um cupom'), findsNothing);
+  });
+
+  testWidgets('assinar fica desligado enquanto o cupom é conferido', (tester) async {
+    final repo = _FakeRepo()..hold = Completer<void>();
+    await tester.pumpWidget(_app(const SubscriptionsState(plans: _plans), repo: repo));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Guardião'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tenho um cupom'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'BEMVINDO10');
+    await tester.tap(find.text('Aplicar'));
+    await tester.pump();
+
+    await tester.tap(find.text('Apoiar o território'));
+    await tester.pump();
+    expect(repo.subscribed, isEmpty);
+
+    repo.hold!.complete();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Apoiar o território'));
+    await tester.pumpAndSettle();
+    expect(repo.subscribed, ['p2:BEMVINDO10']);
   });
 }

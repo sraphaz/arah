@@ -241,8 +241,11 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
     final listed = state.plans.any((p) => p.id == _selectedPlanId);
     final selected = listed ? _selectedPlanId : currentPlanId;
     // Plano a assinar ao tocar o botão (nulo = botão desligado).
+    // Enquanto o cupom é conferido, assinar esperaria sem ele: fica desligado.
     final String? planToBuy =
-        selected == null || selected == currentPlanId || _busy ? null : selected;
+        selected == null || selected == currentPlanId || _busy || _checkingCoupon
+            ? null
+            : selected;
     final locale = moneyLocaleOf(context);
 
     return [

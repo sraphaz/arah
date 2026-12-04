@@ -16,6 +16,7 @@ import 'features/group_buys/presentation/group_buys_screen.dart';
 import 'features/stays/presentation/stay_detail_screen.dart';
 import 'features/stays/presentation/stays_screen.dart';
 import 'features/deliveries/presentation/deliveries_screen.dart';
+import 'features/founding/presentation/founding_journey_screen.dart';
 import 'features/deliveries/presentation/delivery_detail_screen.dart';
 import 'features/demands/presentation/demands_screen.dart';
 import 'features/demands/presentation/trades_screen.dart';
@@ -246,6 +247,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       _fadeRoute(
         path: '/stays/:listingId',
         builder: (_, state) => StayDetailScreen(listingId: state.pathParameters['listingId'] ?? ''),
+      ),
+      _fadeRoute(
+        path: '/founding',
+        builder: (_, __) => const FoundingJourneyScreen(),
       ),
       _fadeRoute(
         path: '/deliveries',

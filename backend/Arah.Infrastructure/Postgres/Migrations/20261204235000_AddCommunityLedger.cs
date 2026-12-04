@@ -49,6 +49,27 @@ namespace Arah.Infrastructure.Postgres.Migrations
             migrationBuilder.CreateIndex(name: "IX_community_ledger_entries_TerritoryId_AccountUserId_CreatedAtUtc", table: "community_ledger_entries", columns: new[] { "TerritoryId", "AccountUserId", "CreatedAtUtc" });
             migrationBuilder.CreateIndex(name: "IX_community_ledger_entries_TerritoryId_Kind_CreatedAtUtc", table: "community_ledger_entries", columns: new[] { "TerritoryId", "Kind", "CreatedAtUtc" });
 
+            // Moeda de cada território (nome, símbolo, tetos e atalhos); sem linha, valem os padrões do deploy.
+            migrationBuilder.CreateTable(
+                name: "community_wallet_settings",
+                columns: table => new
+                {
+                    TerritoryId = table.Column<Guid>(type: "uuid", nullable: false),
+                    CurrencyName = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false),
+                    CurrencySymbol = table.Column<string>(type: "character varying(6)", maxLength: 6, nullable: false),
+                    MonthlyCreditCap = table.Column<long>(type: "bigint", nullable: false),
+                    MaxTransfer = table.Column<long>(type: "bigint", nullable: false),
+                    MaxCredit = table.Column<long>(type: "bigint", nullable: false),
+                    TransferPresets = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    CreditPresets = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    UpdatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    UpdatedByUserId = table.Column<Guid>(type: "uuid", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_community_wallet_settings", x => x.TerritoryId);
+                });
+
             // Saldos vêm da soma dos lançamentos: o banco recusa editar ou apagar.
             migrationBuilder.Sql("""
                 CREATE OR REPLACE FUNCTION community_ledger_append_only() RETURNS trigger AS $$
@@ -69,6 +90,7 @@ namespace Arah.Infrastructure.Postgres.Migrations
                 DROP TRIGGER IF EXISTS community_ledger_entries_append_only ON community_ledger_entries;
                 DROP FUNCTION IF EXISTS community_ledger_append_only();
                 """);
+            migrationBuilder.DropTable(name: "community_wallet_settings");
             migrationBuilder.DropTable(name: "community_ledger_entries");
         }
     }

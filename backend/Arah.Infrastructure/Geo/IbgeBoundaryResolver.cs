@@ -8,17 +8,22 @@ namespace Arah.Infrastructure.Geo;
 
 public sealed class IbgeBoundaryResolver : IIbgeBoundaryResolver
 {
-    private const string LocalidadesBase = "https://servicodados.ibge.gov.br/api/v1/localidades/";
-    private const string MalhasBase = "https://servicodados.ibge.gov.br/api/v3/malhas/municipios/";
+    private readonly string LocalidadesBase;
+    private readonly string MalhasBase;
 
     private readonly HttpClient _httpClient;
     private readonly ILogger<IbgeBoundaryResolver> _logger;
 
-    public IbgeBoundaryResolver(HttpClient httpClient, ILogger<IbgeBoundaryResolver> logger)
+    public IbgeBoundaryResolver(HttpClient httpClient, ILogger<IbgeBoundaryResolver> logger, GeoServicesOptions? options = null)
     {
         _httpClient = httpClient;
         _logger = logger;
+        var o = options ?? new GeoServicesOptions();
+        LocalidadesBase = WithSlash(o.IbgeLocalidadesBaseUrl);
+        MalhasBase = WithSlash(o.IbgeMalhasBaseUrl);
     }
+
+    private static string WithSlash(string url) => url.EndsWith('/') ? url : url + "/";
 
     public async Task<IbgeMunicipalityBoundary?> ResolveByCityAsync(
         string city,

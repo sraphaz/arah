@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Arah.Infrastructure.Postgres.Migrations
 {
     [DbContext(typeof(ArahDbContext))]
-    [Migration("20261204220000_AddCommunityLedger")]
+    [Migration("20261204235000_AddCommunityLedger")]
     partial class AddCommunityLedger
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -669,6 +669,52 @@ namespace Arah.Infrastructure.Postgres.Migrations
                         .HasFilter("\"StripeCouponId\" IS NOT NULL");
 
                     b.ToTable("coupons", (string)null);
+                });
+
+            modelBuilder.Entity("Arah.Infrastructure.Postgres.Entities.CommunityWalletSettingsRecord", b =>
+                {
+                    b.Property<Guid>("TerritoryId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CreditPresets")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("CurrencyName")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<string>("CurrencySymbol")
+                        .IsRequired()
+                        .HasMaxLength(6)
+                        .HasColumnType("character varying(6)");
+
+                    b.Property<long>("MaxCredit")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("MaxTransfer")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("MonthlyCreditCap")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("TransferPresets")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("TerritoryId");
+
+                    b.ToTable("community_wallet_settings", (string)null);
                 });
 
             modelBuilder.Entity("Arah.Infrastructure.Postgres.Entities.CourierProfileRecord", b =>
@@ -1651,6 +1697,24 @@ namespace Arah.Infrastructure.Postgres.Migrations
                     b.HasIndex("TargetType", "TargetId", "CreatedAtUtc");
 
                     b.ToTable("moderation_reports", (string)null);
+                });
+
+            modelBuilder.Entity("Arah.Infrastructure.Postgres.Entities.MunicipalityTerritoryRecord", b =>
+                {
+                    b.Property<int>("IbgeCode")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("TerritoryId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("IbgeCode");
+
+                    b.HasIndex("TerritoryId");
+
+                    b.ToTable("municipality_territories", (string)null);
                 });
 
             modelBuilder.Entity("Arah.Infrastructure.Postgres.Entities.NaturalAssetRecord", b =>
@@ -3376,6 +3440,37 @@ namespace Arah.Infrastructure.Postgres.Migrations
                     b.ToTable("territory_fiscal_pack_bindings", (string)null);
                 });
 
+            modelBuilder.Entity("Arah.Infrastructure.Postgres.Entities.TerritoryFoundingRecord", b =>
+                {
+                    b.Property<Guid>("TerritoryId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("EndsAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("EstablishedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("FounderCapabilityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("FounderUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ResidentGoal")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("StartedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("TerritoryId");
+
+                    b.HasIndex("FounderUserId");
+
+                    b.ToTable("territory_foundings", (string)null);
+                });
+
             modelBuilder.Entity("Arah.Infrastructure.Postgres.Entities.TerritoryJoinRequestRecipientRecord", b =>
                 {
                     b.Property<Guid>("JoinRequestId")
@@ -4442,6 +4537,15 @@ namespace Arah.Infrastructure.Postgres.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Arah.Infrastructure.Postgres.Entities.MunicipalityTerritoryRecord", b =>
+                {
+                    b.HasOne("Arah.Infrastructure.Postgres.Entities.TerritoryRecord", null)
+                        .WithMany()
+                        .HasForeignKey("TerritoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Arah.Infrastructure.Postgres.Entities.ReceivingAccountRecord", b =>
                 {
                     b.HasOne("Arah.Infrastructure.Postgres.Entities.UserRecord", null)
@@ -4489,6 +4593,15 @@ namespace Arah.Infrastructure.Postgres.Migrations
                     b.HasOne("Arah.Infrastructure.Postgres.Entities.UserRecord", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arah.Infrastructure.Postgres.Entities.TerritoryFoundingRecord", b =>
+                {
+                    b.HasOne("Arah.Infrastructure.Postgres.Entities.TerritoryRecord", null)
+                        .WithMany()
+                        .HasForeignKey("TerritoryId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

@@ -30,6 +30,8 @@ public sealed class SharedDbContext : DbContext
     public DbSet<DeliveryRequestRecord> DeliveryRequests => Set<DeliveryRequestRecord>();
     public DbSet<CommunityLedgerEntryRecord> CommunityLedgerEntries => Set<CommunityLedgerEntryRecord>();
     public DbSet<CommunityWalletSettingsRecord> CommunityWalletSettings => Set<CommunityWalletSettingsRecord>();
+    public DbSet<TerritoryFoundingRecord> TerritoryFoundings => Set<TerritoryFoundingRecord>();
+    public DbSet<MunicipalityTerritoryRecord> MunicipalityTerritories => Set<MunicipalityTerritoryRecord>();
     public DbSet<StayRequestRecord> StayRequests => Set<StayRequestRecord>();
     public DbSet<TerritoryMembershipRecord> TerritoryMemberships => Set<TerritoryMembershipRecord>();
     public DbSet<MembershipSettingsRecord> MembershipSettings => Set<MembershipSettingsRecord>();
@@ -124,6 +126,7 @@ public sealed class SharedDbContext : DbContext
         ConfigureReceivingAccounts(modelBuilder);
         ConfigureDeliveries(modelBuilder);
         ConfigureCommunityWallets(modelBuilder);
+        ConfigureTerritoryFounding(modelBuilder);
         ConfigureVoting(modelBuilder);
         ConfigureTerritoryModerationRule(modelBuilder);
         ConfigureTerritoryCharacterization(modelBuilder);
@@ -236,6 +239,27 @@ public sealed class SharedDbContext : DbContext
             entity.Property(e => e.TransferPresets).HasMaxLength(200);
             entity.Property(e => e.CreditPresets).HasMaxLength(200);
             entity.Property(e => e.UpdatedAtUtc).HasColumnType("timestamp with time zone");
+        });
+    }
+
+    /// <summary>Fundação de territórios novos e município do IBGE ↔ território.</summary>
+    private static void ConfigureTerritoryFounding(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<TerritoryFoundingRecord>(entity =>
+        {
+            entity.ToTable("territory_foundings");
+            entity.HasKey(f => f.TerritoryId);
+            entity.Property(f => f.StartedAtUtc).HasColumnType("timestamp with time zone");
+            entity.Property(f => f.EndsAtUtc).HasColumnType("timestamp with time zone");
+            entity.Property(f => f.EstablishedAtUtc).HasColumnType("timestamp with time zone");
+        });
+
+        modelBuilder.Entity<MunicipalityTerritoryRecord>(entity =>
+        {
+            entity.ToTable("municipality_territories");
+            entity.HasKey(m => m.IbgeCode);
+            entity.Property(m => m.IbgeCode).ValueGeneratedNever();
+            entity.Property(m => m.CreatedAtUtc).HasColumnType("timestamp with time zone");
         });
     }
 

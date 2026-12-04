@@ -4297,4 +4297,131 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get walletSettingsSaved => 'Ajustes salvos';
+  String get foundingTitle => 'Fundar o território';
+
+  @override
+  String get foundingUseLocation => 'Usar minha localização';
+
+  @override
+  String get foundingGoToTerritory => 'Ir para o território';
+
+  @override
+  String get foundingCopyInvite => 'Copiar convite para vizinhos';
+
+  @override
+  String foundingInviteText(String territory) {
+    return 'Acabei de fundar ${territory} no Arah, o app do nosso território. Baixe e entre: vamos cuidar daqui juntos.';
+  }
+
+  @override
+  String get foundingInviteCopied => 'Convite copiado. Mande para quem mora aqui.';
+
+  @override
+  String get foundingNoLocation => 'Não conseguimos sua localização. Ative a localização e tente de novo.';
+
+  @override
+  String foundingOutside(String territory) {
+    return 'Sua localização está fora de ${territory}. Para fundar, você precisa estar no território.';
+  }
+
+  @override
+  String foundingTaken(String territory) {
+    return 'Alguém já fundou ${territory}. Peça para morar aqui pela confirmação de residência.';
+  }
+
+  @override
+  String get foundingDisabled => 'A fundação de territórios está desligada no momento.';
+
+  @override
+  String get foundingError => 'Não foi possível fundar agora. Tente de novo.';
+
+  @override
+  String foundingIntroTitle(String territory) {
+    return 'Seja a primeira pessoa de ${territory}';
+  }
+
+  @override
+  String get foundingIntroLead => 'Ninguém mora aqui no Arah ainda. Quem funda abre o caminho para os vizinhos.';
+
+  @override
+  String get foundingPointLocation => 'Você confirma pela localização que está dentro do território.';
+
+  @override
+  String get foundingPointCurator => 'Sua residência fica verificada e você cuida da curadoria provisória: aprova os próximos moradores e a moderação.';
+
+  @override
+  String foundingPointUntil(String goal, String days) {
+    return 'A curadoria provisória vale até o território ter ${goal} moradores ou por ${days} dias.';
+  }
+
+  @override
+  String get foundingPointElection => 'Depois, os moradores elegem a curadoria. Até lá, você segue cuidando.';
+
+  @override
+  String get foundingNotForYou => 'Você não pode fundar este território (por exemplo, se já mora em outro).';
+
+  @override
+  String get foundingConfirmTitle => 'Confirme que você está aqui';
+
+  @override
+  String foundingConfirmLead(String territory) {
+    return 'Vamos usar sua localização uma vez para conferir que você está em ${territory}.';
+  }
+
+  @override
+  String get foundingPrivacy => 'Sua localização exata não fica visível para ninguém.';
+
+  @override
+  String foundingWelcomeTitle(String territory) {
+    return 'Você fundou ${territory}!';
+  }
+
+  @override
+  String foundingWelcomeBody(String goal, String days) {
+    return 'Agora convide quem mora aqui. Você cuida da curadoria até chegarmos a ${goal} moradores ou por ${days} dias; depois, a comunidade elege quem cuida.';
+  }
+
+  @override
+  String foundingProgress(String count, String goal) {
+    return '${count} de ${goal} moradores';
+  }
+
+  @override
+  String foundingBannerOpenTitle(String territory) {
+    return 'Ninguém fundou ${territory} ainda';
+  }
+
+  @override
+  String get foundingBannerOpenBody => 'Mora aqui? Seja a primeira pessoa.';
+
+  @override
+  String foundingBannerFounderTitle(String territory) {
+    return 'Você fundou ${territory}';
+  }
+
+  @override
+  String foundingBannerUntil(String date) {
+    return 'curadoria provisória até ${date}';
+  }
+
+  @override
+  String foundingBannerFormingTitle(String territory) {
+    return '${territory} em formação';
+  }
+
+  @override
+  String foundingBannerBy(String name) {
+    return 'fundado por ${name}';
+  }
+
+  @override
+  String foundingBannerElectionTitle(String territory) {
+    return 'Hora de eleger a curadoria de ${territory}';
+  }
+
+  @override
+  String get foundingBannerElectionFounder => 'A fundação terminou. Abra a eleição de curadoria em Governança.';
+
+  @override
+  String get foundingBannerElectionMember => 'A fundação terminou. Os moradores vão eleger quem cuida da curadoria.';
 }

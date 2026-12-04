@@ -7,6 +7,8 @@ import '../../../../core/theme/app_design_tokens.dart';
 import '../../../../core/theme/handoff_paint.dart';
 import '../../../../core/widgets/arah_material_symbol.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../founding/presentation/founding_banner.dart';
+import '../../../founding/presentation/founding_providers.dart';
 import '../../../membership/data/models/membership_info.dart';
 import '../../../membership/presentation/providers/membership_provider.dart';
 
@@ -20,6 +22,11 @@ class VisitorBanner extends ConsumerWidget {
     final state = ref.watch(membershipProvider);
     final territoryName = ref.watch(currentTerritoryNameProvider);
     final membership = state.membership;
+    // Território em fundação: o cartão da fundação (convite para fundar, progresso, eleição).
+    final founding = ref.watch(currentTerritoryFoundingProvider);
+    if (FoundingBanner.shows(founding)) {
+      return FoundingBanner(founding: founding!);
+    }
     if (membership == null || membership.isResident || _isCurator(membership)) {
       return const SizedBox.shrink();
     }

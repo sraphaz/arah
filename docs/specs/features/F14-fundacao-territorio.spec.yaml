@@ -1,0 +1,66 @@
+id: F14-fundacao-territorio
+version: "1.0.0"
+title: "FASE14 — Fundação de territórios novos (pessoa fundadora e curadoria provisória)"
+owner: backend
+status: active
+phase: FASE14
+
+intent: |
+  Cadastrar o município no onboarding já criava o território (contorno do IBGE), mas ele ficava sem
+  ninguém: a conferência pela localização media só 5 km até o centro (ignorava o contorno), pedidos
+  para morar iam para administradores da plataforma e ninguém virava curador.
+  Agora, num território sem moradores verificados nem curadoria, a primeira pessoa que confirma pela
+  localização que está dentro do contorno funda: vira moradora verificada e curadora provisória, para
+  aprovar os próximos moradores e cuidar da moderação. A fundação vale até o mínimo de moradores ou o
+  prazo (configuráveis); depois, a eleição de curadoria confirma quem fica (próxima entrega), e até lá
+  a fundadora segue cuidando. Cada fundação é auditada e avisada aos administradores.
+  Também: conferência de residência pelo contorno, um território por município do IBGE (mesmo com dois
+  cadastros ao mesmo tempo) e serviços de geolocalização configuráveis.
+
+acceptance:
+  - id: AC-F14F-1
+    then: "dentro do contorno vale, mesmo longe do centro; sem contorno, vale o raio do território ou o padrão configurado"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryFoundingServiceTests.Geometry_UsesTheBoundary_WhenThereIsOne_AndTheRadiusOtherwise"
+  - id: AC-F14F-2
+    then: "num território aberto, a primeira pessoa dentro do contorno funda (moradora verificada e curadora provisória); fora do contorno é recusado; só uma pessoa funda; os administradores são avisados"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryFoundingServiceTests.FirstPersonInside_Founds_AsVerifiedResidentAndProvisionalCurator_AndOnlyOneCanFound"
+  - id: AC-F14F-3
+    then: "a fundação passa para a eleição ao chegar ao mínimo de moradores ou ao prazo"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryFoundingServiceTests.Founding_EndsAtTheResidentGoal_OrTheDeadline"
+  - id: AC-F14F-4
+    then: "não funda com a fundação desligada, em território que já tem moradores ou curadoria, nem quem mora em outro território"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryFoundingServiceTests.NoFounding_WhenDisabled_AlreadyAlive_OrLivingElsewhere"
+  - id: AC-F14F-5
+    then: "o mesmo município do IBGE nunca vira dois territórios"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryFoundingServiceTests.SameMunicipality_NeverBecomesTwoTerritories"
+  - id: AC-F14F-6
+    when: "Pela API (GET/POST api/v1/territories/{id}/founding)"
+    then: "sem token 401; fase aberta; fundar fora 400 e dentro 201; a segunda pessoa 409; território inexistente 404; fora do cache do BFF"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryFoundingApiTests"
+  - id: AC-F14F-7
+    when: "No app"
+    then: "o feed convida a fundar; a jornada explica, confirma pela localização e dá as boas-vindas com convite; fora do território ou sem localização explica o motivo; quem fundou vê progresso e prazo, os outros \"em formação\""
+    status: covered
+    # Roda no job Flutter do CI (o harness da spec só tem .NET).
+    covered_by: "frontend/arah.app/test/features/founding/founding_test.dart"
+
+harness:
+  commands:
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~TerritoryFoundingServiceTests|FullyQualifiedName~TerritoryFoundingApiTests\""
+  agents:
+    - backend
+    - flutter
+
+links:
+  docs:
+    - docs/backlog-api/FASE14.md
+  tests:
+    - "FullyQualifiedName~TerritoryFoundingServiceTests"
+    - "FullyQualifiedName~TerritoryFoundingApiTests"
+    - "frontend/arah.app/test/features/founding/founding_test.dart"

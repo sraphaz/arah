@@ -1,3 +1,4 @@
+using Arah.Application.Interfaces;
 using Arah.Application.Interfaces.Geo;
 using Arah.Domain.Territories;
 using Microsoft.Extensions.Logging;
@@ -13,13 +14,16 @@ public sealed class MunicipalityTerritoryProvisioningService : IMunicipalityTerr
     private readonly IIbgeBoundaryResolver _ibgeBoundaryResolver;
     private readonly IReverseGeocodingService _reverseGeocodingService;
     private readonly ILogger<MunicipalityTerritoryProvisioningService> _logger;
+    private readonly IMunicipalityTerritoryRepository? _municipalities;
 
     public MunicipalityTerritoryProvisioningService(
         TerritoryService territoryService,
         IIbgeBoundaryResolver ibgeBoundaryResolver,
         IReverseGeocodingService reverseGeocodingService,
-        ILogger<MunicipalityTerritoryProvisioningService> logger)
+        ILogger<MunicipalityTerritoryProvisioningService> logger,
+        IMunicipalityTerritoryRepository? municipalities = null)
     {
+        _municipalities = municipalities;
         _territoryService = territoryService;
         _ibgeBoundaryResolver = ibgeBoundaryResolver;
         _reverseGeocodingService = reverseGeocodingService;
@@ -68,6 +72,23 @@ public sealed class MunicipalityTerritoryProvisioningService : IMunicipalityTerr
             return null;
         }
 
+        // Município já ligado a um território (por código do IBGE): reaproveita.
+        if (_municipalities is not null &&
+            await _municipalities.GetTerritoryIdAsync(boundary.IbgeCode, cancellationToken) is { } knownId &&
+            await _territoryService.GetByIdAsync(knownId, cancellationToken) is { } known)
+        {
+            // Desativado pela administração: não sugere um território indisponível nem cria outro
+            // para o mesmo município (a decisão de reativar é da administração).
+            if (known.Status != TerritoryStatus.Active)
+            {
+                _logger.LogWarning("Município {IbgeCode} ligado ao território {TerritoryId}, que está {Status}", boundary.IbgeCode, known.Id, known.Status);
+                return null;
+            }
+
+            var knownDistance = HaversineKm(latitude, longitude, known.Latitude, known.Longitude);
+            return MunicipalityTerritoryProvisioningResult.FromTerritory(known, knownDistance, created: false, ibgeCode: boundary.IbgeCode);
+        }
+
         var description =
             $"Perímetro oficial do município (malha IBGE {boundary.IbgeCode}). SIRGAS 2000.";
 
@@ -89,11 +110,40 @@ public sealed class MunicipalityTerritoryProvisioningService : IMunicipalityTerr
             return null;
         }
 
-        var distance = HaversineKm(latitude, longitude, createResult.Territory.Latitude, createResult.Territory.Longitude);
+        var territory = createResult.Territory;
+        var created = true;
+        if (_municipalities is not null)
+        {
+            // Duas pessoas cadastrando o mesmo município ao mesmo tempo: fica o primeiro território,
+            // e o segundo, recém-criado, sai de circulação.
+            Guid owner;
+            try
+            {
+                owner = await _municipalities.ClaimAsync(boundary.IbgeCode, territory.Id, DateTime.UtcNow, cancellationToken);
+            }
+            catch
+            {
+                // Sem o vínculo do município, o território recém-criado não pode ficar ativo (viraria duplicado).
+                await _territoryService.UpdateStatusAsync(territory.Id, TerritoryStatus.Inactive, CancellationToken.None);
+                throw;
+            }
+
+            if (owner != territory.Id)
+            {
+                await _territoryService.UpdateStatusAsync(territory.Id, TerritoryStatus.Inactive, CancellationToken.None);
+                var winner = await _territoryService.GetByIdAsync(owner, cancellationToken);
+                // O vencedor pode ter sido desativado pela administração: não sugere território indisponível.
+                if (winner is null || winner.Status != TerritoryStatus.Active) return null;
+                territory = winner;
+                created = false;
+            }
+        }
+
+        var distance = HaversineKm(latitude, longitude, territory.Latitude, territory.Longitude);
         return MunicipalityTerritoryProvisioningResult.FromTerritory(
-            createResult.Territory,
+            territory,
             distance,
-            created: true,
+            created: created,
             ibgeCode: boundary.IbgeCode);
     }
 

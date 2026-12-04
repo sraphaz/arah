@@ -217,7 +217,7 @@ public sealed class MembershipServiceTests
             DateTime.UtcNow, 
             CancellationToken.None);
         Assert.True(verifyResult.IsFailure);
-        Assert.Contains("too far", verifyResult.Error!, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("outside the territory", verifyResult.Error!, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]

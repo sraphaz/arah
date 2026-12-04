@@ -3,6 +3,7 @@ using Arah.Application.Interfaces;
 using Arah.Application.Metrics;
 using Arah.Domain.Geo;
 using Arah.Domain.Membership;
+using Arah.Domain.Territories;
 
 namespace Arah.Application.Services;
 
@@ -15,14 +16,18 @@ public sealed class MembershipService
     private readonly IUnitOfWork _unitOfWork;
     private readonly CacheInvalidationService? _cacheInvalidation;
 
+    private readonly ResidencyGeoOptions _geoOptions;
+
     public MembershipService(
         ITerritoryMembershipRepository membershipRepository,
         IMembershipSettingsRepository settingsRepository,
         ITerritoryRepository territoryRepository,
         IAuditLogger auditLogger,
         IUnitOfWork unitOfWork,
-        CacheInvalidationService? cacheInvalidation = null)
+        CacheInvalidationService? cacheInvalidation = null,
+        ResidencyGeoOptions? geoOptions = null)
     {
+        _geoOptions = geoOptions ?? new ResidencyGeoOptions();
         _membershipRepository = membershipRepository;
         _settingsRepository = settingsRepository;
         _territoryRepository = territoryRepository;
@@ -273,8 +278,8 @@ public sealed class MembershipService
     }
 
     /// <summary>
-    /// Verifica residência por geolocalização.
-    /// Valida que as coordenadas fornecidas estão dentro do raio permitido do território.
+    /// Verifica residência por geolocalização: dentro do contorno do território (malha do IBGE ou
+    /// desenho) quando existe; senão, dentro do raio do território ou do raio padrão configurado.
     /// </summary>
     public async Task<OperationResult> VerifyResidencyByGeoAsync(
         Guid userId,
@@ -297,13 +302,11 @@ public sealed class MembershipService
             return OperationResult.Failure("Territory not found.");
         }
 
-        // Validar que as coordenadas estão dentro do raio do território (específico ou padrão)
-        var maxRadiusKm = territory.RadiusKm ?? Constants.Geo.VerificationRadiusKm;
-        var distance = CalculateDistance(latitude, longitude, territory.Latitude, territory.Longitude);
-        if (distance > maxRadiusKm)
+        // Antes valia só a distância até o centro (5 km fixos), e quem mora longe do centro de um
+        // município grande ficava de fora mesmo dentro dele.
+        if (!TerritoryGeometry.Contains(territory, latitude, longitude, _geoOptions.DefaultRadiusKm))
         {
-            return OperationResult.Failure(
-                $"Coordinates are too far from territory center. Distance: {distance:F2}km, Maximum allowed: {maxRadiusKm:F2}km.");
+            return OperationResult.Failure("Coordinates are outside the territory.");
         }
 
         var membership = await _membershipRepository.GetByUserAndTerritoryAsync(
@@ -382,32 +385,5 @@ public sealed class MembershipService
         return _membershipRepository.ListByUserAsync(userId, cancellationToken);
     }
 
-    /// <summary>
-    /// Calcula a distância entre duas coordenadas usando a fórmula de Haversine.
-    /// Retorna a distância em quilômetros.
-    /// </summary>
-    private static double CalculateDistance(
-        double latitude1,
-        double longitude1,
-        double latitude2,
-        double longitude2)
-    {
-        const double EarthRadiusKm = Constants.Geography.EarthRadiusKm;
-        var lat1 = DegreesToRadians(latitude1);
-        var lat2 = DegreesToRadians(latitude2);
-        var deltaLat = DegreesToRadians(latitude2 - latitude1);
-        var deltaLon = DegreesToRadians(longitude2 - longitude1);
-
-        var a = Math.Sin(deltaLat / 2) * Math.Sin(deltaLat / 2) +
-                Math.Cos(lat1) * Math.Cos(lat2) *
-                Math.Sin(deltaLon / 2) * Math.Sin(deltaLon / 2);
-        var c = 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
-        return EarthRadiusKm * c;
-    }
-
-    private static double DegreesToRadians(double degrees)
-    {
-        return degrees * Math.PI / 180.0;
-    }
 
 }

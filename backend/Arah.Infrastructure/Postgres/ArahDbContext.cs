@@ -210,5 +210,6 @@ public sealed partial class ArahDbContext : DbContext
         ConfigureReceivingAccounts(modelBuilder);
         ConfigureDeliveries(modelBuilder);
         ConfigureCommunityWallets(modelBuilder);
+        ConfigureTerritoryFounding(modelBuilder);
     }
 }

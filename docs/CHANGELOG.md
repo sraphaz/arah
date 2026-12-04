@@ -32,6 +32,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Quando o cupom não existe, ou venceu ou esgotou, o erro aparece no próprio campo.
 - O código vai junto ao assinar (`couponCode` em `POST subscriptions`).
 - O gateway do Mercado Pago ainda não aplica desconto, então recusa a assinatura com cupom. Assim ninguém é cobrado pelo preço cheio depois de ver o desconto.
+- Correção: `SubscriptionGatewayFactory` escolhe o gateway pelo nome. Com os dois registrados, o padrão (Stripe) caía no último registrado, que é o Mercado Pago.
 - BFF: jornada `coupons` → `api/v1/coupons`, fora do cache.
 - App: `subscriptionsRepositoryProvider`, para os testes trocarem o repositório.
 - Testes: cálculo do desconto, cupom válido indo na assinatura e cupom inexistente.

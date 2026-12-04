@@ -271,4 +271,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(repo.calls, contains('save:Quarto na vila:PrivateRoom:2:9000:2'));
   });
+
+  testWidgets('hospedar mostra os pedidos recebidos e minhas hospedagens', (tester) async {
+    final repo = _FakeRepo(listings: [_listing(host: true)], received: [_request(host: true)]);
+    await tester.pumpWidget(_app(repo, const StaysScreen(initialTab: StaysTab.hosting)));
+    await tester.pumpAndSettle();
+    expect(find.text('Anunciar hospedagem'), findsOneWidget);
+    expect(find.text('Pedidos recebidos'), findsOneWidget);
+    expect(find.text('Hóspede: Ana Ribeiro'), findsOneWidget);
+    expect(repo.calls, containsAll(['list:mine', 'requests:host']));
+  });
 }

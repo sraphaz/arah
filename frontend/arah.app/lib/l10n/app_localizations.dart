@@ -5971,7 +5971,7 @@ abstract class AppLocalizations {
   /// No description provided for @staysTabTrips.
   ///
   /// In pt, this message translates to:
-  /// **'Minhas reservas'**
+  /// **'Reservas'**
   String get staysTabTrips;
 
   /// No description provided for @staysTabHosting.

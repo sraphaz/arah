@@ -20,7 +20,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
   - qualquer membro pede uma entrega dizendo onde buscar, onde entregar, o que é, o tamanho e quanto paga (ou a combinar);
   - acompanha o andamento, conversa pela mensagem e pode cancelar até a retirada.
 - O pagamento ainda é combinado entre os dois.
-- **App**: tela do `DeliveryScreen` do handoff com as abas Meus pedidos, Para entregar e Minhas corridas, os botões "Solicitar entrega" e "Quero entregar", e o detalhe com trajeto, andamento e ações de cada papel. Os avisos de entrega abrem a entrega.
+- **App**: tela do `DeliveryScreen` do handoff com as abas Pedidos, Entregar e Corridas, os botões "Solicitar entrega" e "Quero entregar", e o detalhe com trajeto, andamento e ações de cada papel. Os avisos de entrega abrem a entrega.
 - **API**: `api/v1/deliveries` (lista por `scope`, pedir, aceitar, retirar, entregar, desistir, cancelar) e `api/v1/deliveries/courier`; jornada `deliveries` no BFF, fora do cache. As mudanças de andamento são UPDATEs condicionais, então dois entregadores não pegam a mesma entrega.
 - **Banco**: tabelas `courier_profiles` e `delivery_requests` (migração `AddDeliveries`).
 - Testes: serviço (cadastro, aviso, aceite único, ordem, desistência, cancelamento, bloqueio); API; app (lista, pedido, cadastro de entregador, retirada, aviso).

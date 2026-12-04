@@ -7183,19 +7183,19 @@ abstract class AppLocalizations {
   /// No description provided for @deliveriesTabMine.
   ///
   /// In pt, this message translates to:
-  /// **'Meus pedidos'**
+  /// **'Pedidos'**
   String get deliveriesTabMine;
 
   /// No description provided for @deliveriesTabOpen.
   ///
   /// In pt, this message translates to:
-  /// **'Para entregar'**
+  /// **'Entregar'**
   String get deliveriesTabOpen;
 
   /// No description provided for @deliveriesTabRuns.
   ///
   /// In pt, this message translates to:
-  /// **'Minhas corridas'**
+  /// **'Corridas'**
   String get deliveriesTabRuns;
 
   /// No description provided for @deliveryRequest.

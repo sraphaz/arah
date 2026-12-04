@@ -79,7 +79,8 @@ class _DeliveryDetailScreenState extends ConsumerState<DeliveryDetailScreen> {
                     children: [
                       ArahIconTile(symbol: deliveryVehicleSymbol(d.courierVehicle), tone: tone),
                       const SizedBox(width: ArahSpace.md),
-                      Expanded(child: ArahBadge(statusText, tone: tone)),
+                      ArahBadge(statusText, tone: tone),
+                      const Spacer(),
                     ],
                   ),
                   const SizedBox(height: ArahSpace.md),

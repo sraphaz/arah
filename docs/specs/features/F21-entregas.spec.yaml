@@ -33,7 +33,7 @@ acceptance:
     covered_by: "FullyQualifiedName~DeliveriesApiTests"
   - id: AC-F21-5
     when: "No app"
-    then: "Serviços → Entregas abre o DeliveryScreen do handoff com Meus pedidos, Para entregar e Minhas corridas; solicitar entrega; \"Quero entregar\"; o detalhe mostra o trajeto, o andamento e as ações de cada papel; o aviso abre a entrega"
+    then: "Serviços → Entregas abre o DeliveryScreen do handoff com as abas Pedidos, Entregar e Corridas; solicitar entrega; \"Quero entregar\"; o detalhe mostra o trajeto, o andamento e as ações de cada papel; o aviso abre a entrega"
     status: covered
     # Roda no job Flutter do CI (o harness da spec só tem .NET).
     covered_by: "frontend/arah.app/test/features/deliveries/deliveries_test.dart"

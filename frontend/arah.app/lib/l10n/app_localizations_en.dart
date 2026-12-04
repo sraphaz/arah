@@ -3800,13 +3800,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deliveriesLead => 'Ask a neighbor to carry something within the territory, or make deliveries yourself. The fee is agreed with the courier.';
 
   @override
-  String get deliveriesTabMine => 'My requests';
+  String get deliveriesTabMine => 'Requests';
 
   @override
-  String get deliveriesTabOpen => 'To deliver';
+  String get deliveriesTabOpen => 'Deliver';
 
   @override
-  String get deliveriesTabRuns => 'My runs';
+  String get deliveriesTabRuns => 'Runs';
 
   @override
   String get deliveryRequest => 'Request a delivery';

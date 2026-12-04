@@ -55,7 +55,8 @@ public sealed class MerchantFiscalProfile
         string? reviewNote,
         DateTime submittedAtUtc,
         DateTime? reviewedAtUtc,
-        Guid? reviewedByUserId)
+        Guid? reviewedByUserId,
+        int revision = 1)
     {
         if (storeId == Guid.Empty) throw new ArgumentException("Store is required.", nameof(storeId));
         if (territoryId == Guid.Empty) throw new ArgumentException("Territory is required.", nameof(territoryId));
@@ -72,9 +73,16 @@ public sealed class MerchantFiscalProfile
         SubmittedAtUtc = submittedAtUtc;
         ReviewedAtUtc = reviewedAtUtc;
         ReviewedByUserId = reviewedByUserId;
+        Revision = Math.Max(1, revision);
     }
 
     public Guid StoreId { get; }
+
+    /// <summary>
+    /// Versão dos dados enviados: sobe a cada reenvio. A conferência decide sobre uma versão; se a loja
+    /// reenviou no meio, a decisão é recusada (não se aprova o que ninguém conferiu).
+    /// </summary>
+    public int Revision { get; private set; }
     public Guid TerritoryId { get; }
     public Guid OwnerUserId { get; }
     public MerchantTaxIdType TaxIdType { get; private set; }
@@ -111,6 +119,7 @@ public sealed class MerchantFiscalProfile
             Validate(taxIdType, taxId, legalName, municipalityIbge, taxRegime, cnae);
         KycStatus = MerchantKycStatus.Pending;
         ReviewNote = null;
+        Revision++;
         SubmittedAtUtc = nowUtc;
         ReviewedAtUtc = null;
         ReviewedByUserId = null;

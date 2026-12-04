@@ -19,5 +19,11 @@ public interface IMerchantFiscalProfileRepository
 
     Task UpdateAsync(MerchantFiscalProfile profile, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Grava a decisão da conferência só se o cadastro ainda está pendente e na versão conferida
+    /// (<paramref name="expectedRevision"/>), numa operação só. Devolve se gravou.
+    /// </summary>
+    Task<bool> TrySaveReviewAsync(MerchantFiscalProfile reviewed, int expectedRevision, CancellationToken cancellationToken);
+
     Task DeleteByOwnerAsync(Guid ownerUserId, CancellationToken cancellationToken);
 }

@@ -63,6 +63,21 @@ public sealed class InMemoryMerchantFiscalProfileRepository : IMerchantFiscalPro
         return Task.CompletedTask;
     }
 
+    public Task<bool> TrySaveReviewAsync(MerchantFiscalProfile reviewed, int expectedRevision, CancellationToken cancellationToken)
+    {
+        lock (Profiles)
+        {
+            var index = Profiles.FindIndex(p => p.StoreId == reviewed.StoreId);
+            if (index < 0) return Task.FromResult(false);
+            var current = Profiles[index];
+            if (current.Revision != expectedRevision) return Task.FromResult(false);
+            // Em memória a leitura devolve o próprio objeto guardado (a decisão já está nele).
+            if (!ReferenceEquals(current, reviewed) && current.KycStatus != MerchantKycStatus.Pending) return Task.FromResult(false);
+            Profiles[index] = reviewed;
+            return Task.FromResult(true);
+        }
+    }
+
     public Task DeleteByOwnerAsync(Guid ownerUserId, CancellationToken cancellationToken)
     {
         lock (Profiles) Profiles.RemoveAll(p => p.OwnerUserId == ownerUserId);

@@ -62,15 +62,23 @@ public sealed class MerchantFiscalProfileApiTests
         AuthTestHelper.SetAuthHeader(client, stranger);
         Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync(url)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("api/v1/admin/merchant-fiscal-profiles")).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsync($"api/v1/admin/merchant-fiscal-profiles/{store.Id}/approve", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsJsonAsync($"api/v1/admin/merchant-fiscal-profiles/{store.Id}/approve",
+            new ApproveMerchantFiscalProfileRequest(1))).StatusCode);
 
         AuthTestHelper.SetAuthHeader(client, admin);
         var queue = await client.GetFromJsonAsync<List<MerchantFiscalReviewItemResponse>>("api/v1/admin/merchant-fiscal-profiles?status=Pending");
-        Assert.Contains(queue!, i => i.StoreId == store.Id && i.StoreName == "Peixaria da Marta");
+        var item = Assert.Single(queue!, i => i.StoreId == store.Id);
+        Assert.Equal("Peixaria da Marta", item.StoreName);
+        var revision = item.Profile.Revision;
         Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync(
-            $"api/v1/admin/merchant-fiscal-profiles/{store.Id}/reject", new RejectMerchantFiscalProfileRequest(""))).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await client.PostAsync($"api/v1/admin/merchant-fiscal-profiles/{store.Id}/approve", null)).StatusCode);
-        Assert.Equal(HttpStatusCode.Conflict, (await client.PostAsync($"api/v1/admin/merchant-fiscal-profiles/{store.Id}/approve", null)).StatusCode);
+            $"api/v1/admin/merchant-fiscal-profiles/{store.Id}/reject", new RejectMerchantFiscalProfileRequest("", revision))).StatusCode);
+        // Versão que não é a enviada: 409.
+        Assert.Equal(HttpStatusCode.Conflict, (await client.PostAsJsonAsync(
+            $"api/v1/admin/merchant-fiscal-profiles/{store.Id}/approve", new ApproveMerchantFiscalProfileRequest(revision + 1))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.PostAsJsonAsync(
+            $"api/v1/admin/merchant-fiscal-profiles/{store.Id}/approve", new ApproveMerchantFiscalProfileRequest(revision))).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await client.PostAsJsonAsync(
+            $"api/v1/admin/merchant-fiscal-profiles/{store.Id}/approve", new ApproveMerchantFiscalProfileRequest(revision))).StatusCode);
 
         AuthTestHelper.SetAuthHeader(client, owner.Token);
         var approved = await client.GetFromJsonAsync<MerchantFiscalStatusResponse>(url);

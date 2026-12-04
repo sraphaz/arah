@@ -29,7 +29,8 @@ namespace Arah.Infrastructure.Postgres.Migrations
                     ReviewNote = table.Column<string>(type: "character varying(300)", maxLength: 300, nullable: true),
                     SubmittedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     ReviewedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    ReviewedByUserId = table.Column<Guid>(type: "uuid", nullable: true)
+                    ReviewedByUserId = table.Column<Guid>(type: "uuid", nullable: true),
+                    Revision = table.Column<int>(type: "integer", nullable: false)
                 },
                 constraints: table =>
                 {

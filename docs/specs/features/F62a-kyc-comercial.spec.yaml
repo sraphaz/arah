@@ -26,9 +26,9 @@ acceptance:
     status: covered
     covered_by: "FullyQualifiedName~MerchantFiscalProfileServiceTests"
   - id: AC-62a-3
-    then: "só a dona vê e envia; a administração aprova ou recusa com motivo e a loja é avisada; dados novos voltam para a conferência, os mesmos não"
+    then: "só a dona vê e envia; a administração aprova ou recusa com motivo, sempre sobre a versão conferida (reenvio no meio dá conflito), e a loja é avisada; dados novos voltam para a conferência, os mesmos não"
     status: covered
-    covered_by: "FullyQualifiedName~MerchantFiscalProfileServiceTests.WithThePackActive_TheStoreSellsOnlyAfterApproval_AndOnlyTheOwnerSeesItsData"
+    covered_by: "FullyQualifiedName~MerchantFiscalProfileServiceTests"
   - id: AC-62a-4
     when: "Pela API (api/v1/stores/{id}/fiscal-profile e api/v1/admin/merchant-fiscal-profiles)"
     then: "dona vê e envia; documento inválido 400; outra pessoa 403; só admin confere (403 para os demais); conferir de novo 409; pagamentos não ligam sem aprovação; fora do cache do BFF"

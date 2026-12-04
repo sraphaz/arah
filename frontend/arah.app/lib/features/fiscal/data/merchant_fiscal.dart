@@ -46,6 +46,7 @@ class MerchantFiscalProfile {
     this.cnae,
     required this.kycStatus,
     this.reviewNote,
+    this.revision = 1,
   });
 
   /// `Cpf` ou `Cnpj`.
@@ -62,6 +63,9 @@ class MerchantFiscalProfile {
   final String kycStatus;
   final String? reviewNote;
 
+  /// Versão dos dados enviados (sobe a cada reenvio).
+  final int revision;
+
   bool get isApproved => kycStatus == 'Approved';
   bool get isRejected => kycStatus == 'Rejected';
   bool get isPending => kycStatus == 'Pending';
@@ -77,6 +81,7 @@ class MerchantFiscalProfile {
       cnae: json['cnae']?.toString(),
       kycStatus: json['kycStatus']?.toString() ?? 'Pending',
       reviewNote: json['reviewNote']?.toString(),
+      revision: json['revision'] is num ? (json['revision'] as num).toInt() : 1,
     );
   }
 }

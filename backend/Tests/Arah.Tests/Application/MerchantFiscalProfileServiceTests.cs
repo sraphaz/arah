@@ -134,13 +134,14 @@ public sealed class MerchantFiscalProfileServiceTests
         Assert.Contains(f.Data.OutboxMessages, m => m.PayloadJson.Contains("merchant.kyc.submitted"));
 
         // A administração confere: quem não é admin não aprova.
-        Assert.Equal(CommunityError.Forbidden, (await f.Service.ReviewAsync(f.Owner, f.Store.Id, true, null, ct)).Error);
+        Assert.Equal(CommunityError.Forbidden, (await f.Service.ReviewAsync(f.Owner, f.Store.Id, 1, true, null, ct)).Error);
         var queue = Ok(await f.Service.ListForReviewAsync(f.Admin, MerchantKycStatus.Pending, 1, 20, ct));
-        Assert.Equal("Peixaria da Marta", Assert.Single(queue).StoreName);
-        Assert.True(Ok(await f.Service.ReviewAsync(f.Admin, f.Store.Id, true, null, ct)).IsApproved);
+        var item = Assert.Single(queue);
+        Assert.Equal("Peixaria da Marta", item.StoreName);
+        Assert.True(Ok(await f.Service.ReviewAsync(f.Admin, f.Store.Id, item.Profile.Revision, true, null, ct)).IsApproved);
         Assert.Contains(f.Data.OutboxMessages, m => m.PayloadJson.Contains("merchant.kyc.approved"));
         Assert.Null(await f.Gate.GetBlockReasonAsync(f.Store.Id, f.Store.TerritoryId, ct));
-        Assert.Equal(CommunityError.Conflict, (await f.Service.ReviewAsync(f.Admin, f.Store.Id, true, null, ct)).Error);
+        Assert.Equal(CommunityError.Conflict, (await f.Service.ReviewAsync(f.Admin, f.Store.Id, item.Profile.Revision, true, null, ct)).Error);
 
         // Os mesmos dados não tiram a aprovação; dados novos voltam para a conferência.
         Assert.True(Ok(await f.Service.SubmitAsync(f.Owner, f.Store.Id, input, ct)).CanSell);
@@ -160,8 +161,8 @@ public sealed class MerchantFiscalProfileServiceTests
         var input = new MerchantFiscalInput(MerchantTaxIdType.Cpf, ValidCpf, "Marta Souza", "3550308", MerchantTaxRegime.PessoaFisica, null);
         Ok(await f.Service.SubmitAsync(f.Owner, f.Store.Id, input, ct));
 
-        Assert.Equal(CommunityError.Invalid, (await f.Service.ReviewAsync(f.Admin, f.Store.Id, false, " ", ct)).Error);
-        var rejected = Ok(await f.Service.ReviewAsync(f.Admin, f.Store.Id, false, "Nome diferente do CPF", ct));
+        Assert.Equal(CommunityError.Invalid, (await f.Service.ReviewAsync(f.Admin, f.Store.Id, 1, false, " ", ct)).Error);
+        var rejected = Ok(await f.Service.ReviewAsync(f.Admin, f.Store.Id, 1, false, "Nome diferente do CPF", ct));
         Assert.Equal(MerchantKycStatus.Rejected, rejected.KycStatus);
         Assert.Contains(f.Data.OutboxMessages, m => m.PayloadJson.Contains("merchant.kyc.rejected") && m.PayloadJson.Contains("Nome diferente do CPF"));
 
@@ -181,5 +182,24 @@ public sealed class MerchantFiscalProfileServiceTests
 
         await ActivatePackAsync(f);
         Assert.Equal(new[] { f.Store.Id }, await f.Gate.BlockedStoresAsync(new[] { (f.Store.Id, f.Store.TerritoryId), elsewhere }, ct));
+    }
+
+    // AC-62a-3
+    [Fact]
+    public async Task ADecision_OnAVersionTheStoreAlreadyReplaced_IsRefused()
+    {
+        var f = await CreateAsync();
+        var ct = CancellationToken.None;
+        await ActivatePackAsync(f);
+        var input = new MerchantFiscalInput(MerchantTaxIdType.Cpf, ValidCpf, "Marta Souza", null, MerchantTaxRegime.PessoaFisica, null);
+        var first = Ok(await f.Service.SubmitAsync(f.Owner, f.Store.Id, input, ct)).Profile!.Revision;
+
+        // A administração leu a versão 1; a loja reenviou outros dados antes da decisão.
+        var second = Ok(await f.Service.SubmitAsync(f.Owner, f.Store.Id, input with { LegalName = "Outra Pessoa" }, ct)).Profile!.Revision;
+        Assert.Equal(first + 1, second);
+        Assert.Equal(CommunityError.Conflict, (await f.Service.ReviewAsync(f.Admin, f.Store.Id, first, true, null, ct)).Error);
+        Assert.NotNull(await f.Gate.GetBlockReasonAsync(f.Store.Id, f.Store.TerritoryId, ct));
+
+        Assert.True(Ok(await f.Service.ReviewAsync(f.Admin, f.Store.Id, second, true, null, ct)).IsApproved);
     }
 }

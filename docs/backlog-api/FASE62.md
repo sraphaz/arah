@@ -102,7 +102,7 @@ UI cockpit (FASE57) consome estes endpoints — fora do slice 62.0.
 - [x] Dados fiscais e PixKey só acessíveis ao dono da store (a chave Pix fica na conta de recebimento, só `/me`); a administração confere (aprova/recusa com motivo) e a loja é avisada  
 - [x] Spec + testes HTTP; sync-docs; exportação LGPD e exclusão da conta  
 
-**Endpoints 62.a**: `GET/PUT /api/v1/stores/{id}/fiscal-profile` (dona) · `GET /api/v1/admin/merchant-fiscal-profiles?status=` · `POST /api/v1/admin/merchant-fiscal-profiles/{storeId}/approve|reject` (SystemAdmin). Conferência pela administração da plataforma até o cockpit (FASE57).
+**Endpoints 62.a**: `GET/PUT /api/v1/stores/{id}/fiscal-profile` (dona) · `GET /api/v1/admin/merchant-fiscal-profiles?status=` · `POST /api/v1/admin/merchant-fiscal-profiles/{storeId}/approve|reject` (SystemAdmin, com a `revision` conferida: reenvio no meio dá 409). Conferência pela administração da plataforma até o cockpit (FASE57).
 
 ---
 

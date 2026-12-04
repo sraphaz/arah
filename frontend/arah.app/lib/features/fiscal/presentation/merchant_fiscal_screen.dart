@@ -34,13 +34,30 @@ String merchantFiscalStatusLabel(AppLocalizations l10n, MerchantFiscalStatus sta
 
 /// Cadastro fiscal da loja (FASE62.a): CPF ou CNPJ, nome ou razão social, regime e município. Com o
 /// pacote fiscal ativo no território, a loja só vende depois da conferência.
-class MerchantFiscalScreen extends ConsumerWidget {
+class MerchantFiscalScreen extends ConsumerStatefulWidget {
   const MerchantFiscalScreen({super.key, required this.storeId});
 
   final String storeId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MerchantFiscalScreen> createState() => _MerchantFiscalScreenState();
+}
+
+class _MerchantFiscalScreenState extends ConsumerState<MerchantFiscalScreen> {
+  String get storeId => widget.storeId;
+
+  @override
+  void initState() {
+    super.initState();
+    // Minha loja pode estar com a situação antiga em cache (ex.: a conferência terminou depois):
+    // ao abrir a tela, sempre busca de novo, para o motivo de uma recusa aparecer.
+    Future.microtask(() {
+      if (mounted) ref.invalidate(merchantFiscalProvider(storeId));
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final async = ref.watch(merchantFiscalProvider(storeId));
     return async.when(
@@ -55,16 +72,22 @@ class MerchantFiscalScreen extends ConsumerWidget {
           ),
         ),
       ),
-      data: (status) => _FiscalForm(key: ValueKey(status.profile?.kycStatus), storeId: storeId, status: status),
+      data: (status) => _FiscalForm(
+        key: ValueKey('${status.profile?.kycStatus}-${status.profile?.revision}'),
+        storeId: storeId,
+        status: status,
+        onRefresh: () => ref.refresh(merchantFiscalProvider(storeId).future),
+      ),
     );
   }
 }
 
 class _FiscalForm extends ConsumerStatefulWidget {
-  const _FiscalForm({super.key, required this.storeId, required this.status});
+  const _FiscalForm({super.key, required this.storeId, required this.status, required this.onRefresh});
 
   final String storeId;
   final MerchantFiscalStatus status;
+  final Future<void> Function() onRefresh;
 
   @override
   ConsumerState<_FiscalForm> createState() => _FiscalFormState();
@@ -151,7 +174,7 @@ class _FiscalFormState extends ConsumerState<_FiscalForm> {
     final (noticeSymbol, noticeTone, noticeText) = switch (profile) {
       null => ('storefront', ArahTone.event, status.required ? l10n.fiscalLeadRequired : l10n.fiscalLeadOptional),
       MerchantFiscalProfile(isApproved: true) => ('verified', ArahTone.canopy, l10n.fiscalApprovedBody),
-      MerchantFiscalProfile(isRejected: true) => ('warning', ArahTone.alert, l10n.fiscalRejectedBody(profile?.reviewNote ?? '')),
+      MerchantFiscalProfile(isRejected: true) => ('warning', ArahTone.alert, l10n.fiscalRejectedBody(profile.reviewNote ?? '')),
       _ => ('schedule', ArahTone.water, l10n.fiscalPendingBody),
     };
 
@@ -159,6 +182,7 @@ class _FiscalFormState extends ConsumerState<_FiscalForm> {
       title: l10n.fiscalTitle,
       body: ArahPageList(
         gap: ArahSpace.md,
+        onRefresh: widget.onRefresh,
         children: [
           ArahNotice(symbol: noticeSymbol, tone: noticeTone, child: Text(noticeText, style: context.type.bodySm)),
           ArahEyebrow(l10n.fiscalDocument),

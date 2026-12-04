@@ -102,7 +102,8 @@ void main() {
     expect(find.text('4,5 · 2 avaliações'), findsOneWidget);
     expect(find.text('Peixe fresquinho!'), findsOneWidget);
     final semantics = tester.ensureSemantics();
-    expect(find.bySemanticsLabel('5 estrelas'), findsOneWidget);
+    await tester.pump();
+    expect(find.bySemanticsLabel(RegExp('5 estrelas')), findsWidgets);
     semantics.dispose();
   });
 

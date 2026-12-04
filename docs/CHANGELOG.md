@@ -40,6 +40,17 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Pedido que outra pessoa já respondeu: a API devolve 200 com o status antigo, e o app confere o status, avisa e tira o pedido da lista.
 - BFF: jornada `join-requests` → `api/v1/join-requests` (`incoming/paged`, `{id}/approve`, `{id}/reject`), fora do cache.
 - Testes: `residency_requests_screen_test.dart`, o atalho no `profile_screen_test.dart`, e a rota e o cache no BFF.
+### Adicionado — Cupom na assinatura (2026-12-04)
+
+- Em "Apoiar o território", "Tenho um cupom" abre o campo do código.
+- **Aplicar** valida o cupom na API (`coupons/{code}`) e mostra o desconto, percentual ou em reais, e quanto a pessoa paga no plano escolhido.
+- Quando o cupom não existe, ou venceu ou esgotou, o erro aparece no próprio campo.
+- O código vai junto ao assinar (`couponCode` em `POST subscriptions`).
+- O gateway do Mercado Pago ainda não aplica desconto, então recusa a assinatura com cupom. Assim ninguém é cobrado pelo preço cheio depois de ver o desconto.
+- Correção: `SubscriptionGatewayFactory` escolhe o gateway pelo nome. Com os dois registrados, o padrão (Stripe) caía no último registrado, que é o Mercado Pago.
+- BFF: jornada `coupons` → `api/v1/coupons`, fora do cache.
+- App: `subscriptionsRepositoryProvider`, para os testes trocarem o repositório.
+- Testes: cálculo do desconto, cupom válido indo na assinatura e cupom inexistente.
 
 ### Adicionado — Perfil de outra pessoa no app (2026-12-04)
 

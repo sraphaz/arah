@@ -1,0 +1,30 @@
+using Arah.Domain.Territories;
+
+namespace Arah.Application.Interfaces;
+
+/// <summary>Fundações de territórios: no máximo uma por território (a chave garante).</summary>
+public interface ITerritoryFoundingRepository
+{
+    Task<TerritoryFounding?> GetAsync(Guid territoryId, CancellationToken cancellationToken);
+
+    /// <summary>Grava a fundação se o território ainda não tiver uma. Devolve se gravou (quem chegou primeiro funda).</summary>
+    Task<bool> TryAddAsync(TerritoryFounding founding, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Desfaz a fundação gravada quando o resto do passo falhou. Só apaga a fundação daquela
+    /// curadoria (<paramref name="founderCapabilityId"/>): nunca a de quem fundou depois.
+    /// </summary>
+    Task RemoveAsync(Guid territoryId, Guid founderCapabilityId, CancellationToken cancellationToken);
+
+    /// <summary>Marca a curadoria como confirmada (fundação encerrada).</summary>
+    Task MarkEstablishedAsync(Guid territoryId, DateTime nowUtc, CancellationToken cancellationToken);
+}
+
+/// <summary>Município do IBGE ↔ território: um território por código, mesmo com dois cadastros ao mesmo tempo.</summary>
+public interface IMunicipalityTerritoryRepository
+{
+    Task<Guid?> GetTerritoryIdAsync(int ibgeCode, CancellationToken cancellationToken);
+
+    /// <summary>Liga o código ao território se ninguém ligou antes. Devolve o território que ficou com o código.</summary>
+    Task<Guid> ClaimAsync(int ibgeCode, Guid territoryId, DateTime nowUtc, CancellationToken cancellationToken);
+}

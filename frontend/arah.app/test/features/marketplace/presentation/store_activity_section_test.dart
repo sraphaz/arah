@@ -118,8 +118,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Responder pergunta'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'Entrego sim, às sextas.');
+    await tester.pump();
+    await tester.ensureVisible(find.text('Enviar resposta'));
+    await tester.pumpAndSettle();
+    expect(find.text('Não foi possível enviar a resposta.'), findsNothing);
     await tester.tap(find.text('Enviar resposta'));
     await tester.pumpAndSettle();
+    expect(find.text('Não foi possível enviar a resposta.'), findsNothing);
     expect(repo.replies, ['q1:Entrego sim, às sextas.']);
     expect(find.text('Resposta enviada.'), findsOneWidget);
   });

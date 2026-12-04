@@ -153,7 +153,7 @@ void main() {
 
   testWidgets('minhas perguntas mostram a resposta da loja ou que falta responder', (tester) async {
     await _pump(tester);
-    expect(find.text('Suas perguntas'), findsOneWidget);
+    expect(find.text('SUAS PERGUNTAS'), findsOneWidget);
     expect(find.text('Tem entrega na Barra?'), findsOneWidget);
     expect(find.text('A loja respondeu: Tem sim, às sextas.'), findsOneWidget);
     expect(find.text('Esperando a resposta da loja.'), findsOneWidget);

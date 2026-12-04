@@ -446,12 +446,20 @@ class _MediaPickerFieldState extends State<MediaPickerField> {
             separatorBuilder: (_, __) => const SizedBox(width: ArahSpace.sm),
             itemBuilder: (context, i) {
               if (i == items.length) {
+                // FittedBox: com fonte grande (acessibilidade) o botão encolhe em vez de estourar.
                 return SizedBox(
                   width: 84,
-                  child: ArahMediaButton(
-                    symbol: 'add_a_photo',
-                    label: l10n.mediaAdd,
-                    onTap: widget.enabled ? _choose : null,
+                  height: 84,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: SizedBox(
+                      width: 84,
+                      child: ArahMediaButton(
+                        symbol: 'add_a_photo',
+                        label: l10n.mediaAdd,
+                        onTap: widget.enabled ? _choose : null,
+                      ),
+                    ),
                   ),
                 );
               }

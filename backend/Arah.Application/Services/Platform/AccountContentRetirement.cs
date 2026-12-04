@@ -41,6 +41,7 @@ public sealed class AccountContentRetirement
     private readonly GroupBuyService _groupBuys;
     private readonly StayService _stays;
     private readonly DeliveryService _deliveries;
+    private readonly IMerchantFiscalProfileRepository? _fiscalProfiles;
 
     public AccountContentRetirement(
         ITerritoryMembershipRepository memberships,
@@ -53,8 +54,10 @@ public sealed class AccountContentRetirement
         DemandService demands,
         GroupBuyService groupBuys,
         StayService stays,
-        DeliveryService deliveries)
+        DeliveryService deliveries,
+        IMerchantFiscalProfileRepository? fiscalProfiles = null)
     {
+        _fiscalProfiles = fiscalProfiles;
         _memberships = memberships;
         _receivingAccounts = receivingAccounts;
         _demandRepository = demandRepository;
@@ -75,6 +78,9 @@ public sealed class AccountContentRetirement
         // Primeiro o dado mais sensível: documento e chave Pix não podem sobrar se algo depois falhar.
         var hadAccount = await _receivingAccounts.GetByUserAsync(userId, ct) is not null;
         await _receivingAccounts.DeleteByUserAsync(userId, ct);
+        // Cadastro fiscal das lojas (CPF/CNPJ e razão social) sai junto. A guarda fiscal de
+        // documentos de venda é a FASE62.c.
+        if (_fiscalProfiles is not null) await _fiscalProfiles.DeleteByOwnerAsync(userId, ct);
 
         int demandsCancelled = 0, offersWithdrawn = 0, groupBuysCancelled = 0, groupBuysLeft = 0;
         int listingsPaused = 0, stayRequestsCancelled = 0, deliveriesCancelled = 0, deliveriesReleased = 0, couriersPaused = 0;
@@ -158,6 +164,9 @@ public sealed class AccountContentRetirement
         {
             if ((await _demands.WithdrawOfferAsync(userId, offer.DemandId, offer.Id, ct)).IsSuccess) offersWithdrawn++;
         }
+
+        // De novo no fim: um cadastro fiscal enviado enquanto a exclusão rodava também não pode sobrar.
+        if (_fiscalProfiles is not null) await _fiscalProfiles.DeleteByOwnerAsync(userId, ct);
 
         return new AccountContentRetirementSummary(
             hadAccount, demandsCancelled, offersWithdrawn, groupBuysCancelled, groupBuysLeft,

@@ -19,6 +19,7 @@ public sealed class CommunityDataExporter
     private readonly IStayRepository _stays;
     private readonly IDeliveryRepository _deliveries;
     private readonly ICommunityWalletRepository? _wallets;
+    private readonly IMerchantFiscalProfileRepository? _fiscalProfiles;
 
     public CommunityDataExporter(
         ITerritoryMembershipRepository memberships,
@@ -27,8 +28,10 @@ public sealed class CommunityDataExporter
         IGroupBuyRepository groupBuys,
         IStayRepository stays,
         IDeliveryRepository deliveries,
-        ICommunityWalletRepository? wallets = null)
+        ICommunityWalletRepository? wallets = null,
+        IMerchantFiscalProfileRepository? fiscalProfiles = null)
     {
+        _fiscalProfiles = fiscalProfiles;
         _wallets = wallets;
         _memberships = memberships;
         _receivingAccounts = receivingAccounts;
@@ -105,8 +108,15 @@ public sealed class CommunityDataExporter
             ? new List<Arah.Domain.Wallets.CommunityLedgerEntry>()
             : await AllAsync((skip, take) => _wallets.ListEntriesByUserAsync(userId, skip, take, ct));
 
+        var fiscalProfiles = _fiscalProfiles is null
+            ? Array.Empty<Arah.Domain.Fiscal.MerchantFiscalProfile>()
+            : await _fiscalProfiles.ListByOwnerAsync(userId, ct);
+
         return new CommunityExportData
         {
+            MerchantFiscalProfiles = fiscalProfiles.Select(p => new MerchantFiscalProfileExportData(
+                p.StoreId, p.TerritoryId, p.TaxIdType.ToString(), p.TaxId, p.LegalName, p.MunicipalityIbge,
+                p.TaxRegime.ToString(), p.Cnae, p.KycStatus.ToString(), p.SubmittedAtUtc)).ToList(),
             ReceivingAccount = account is null
                 ? null
                 : new ReceivingAccountExportData(account.HolderName, account.DocumentType.ToString(), account.Document,

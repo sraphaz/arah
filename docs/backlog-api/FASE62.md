@@ -4,7 +4,7 @@
 **Prioridade**: 🔴 P0 (62.0 + 62.a) / 🟡 P1 (62.b–c)  
 **Onda**: S1 — Fundação de receita (paralela a FASE55–57)  
 **Depende de**: FASE55 (billing/split), FASE54 (piloto/PSP), parecer regulatório (gate go-live)  
-**Status**: 🟡 Em progresso (62.0 API ✅ · 62.a–c pendente)  
+**Status**: 🟡 Em progresso (62.0 API ✅ · 62.a ✅ · 62.b–c pendente)  
 **Análise**: [ANALISE_FISCAL_BR.md](../compliance/ANALISE_FISCAL_BR.md)  
 **Produto / jornadas**: [PACOTES_FISCAIS_POR_TERRITORIO.md](../compliance/PACOTES_FISCAIS_POR_TERRITORIO.md)  
 **Spec SDD**: [FASE62-fiscal-kyc-br.spec.yaml](../specs/phases/FASE62-fiscal-kyc-br.spec.yaml)  
@@ -96,11 +96,13 @@ Detalhe: [PACOTES_FISCAIS_POR_TERRITORIO.md](../compliance/PACOTES_FISCAIS_POR_T
 | `PUT` | `/api/v1/territories/{id}/payment-methods` | SystemAdmin |
 
 UI cockpit (FASE57) consome estes endpoints — fora do slice 62.0.
-### 62.a
-- [ ] Com pack ativo: comerciante completa CPF-MEI/CNPJ + município; validação de dígitos  
-- [ ] KYC pendente → não vende / não publica items  
-- [ ] PixKey só acessível ao dono da store  
-- [ ] Spec + testes HTTP; sync-docs  
+### 62.a — ✅ 2026-12-04 (spec `F62a-kyc-comercial`)
+- [x] Com pack ativo: comerciante completa CPF (pessoa física) ou CNPJ (MEI/empresa) + município (IBGE, sugerido pelo pack) + regime; validação de dígitos  
+- [x] KYC pendente → não publica item à venda, não liga pagamentos e o checkout vira pergunta (sem pedido pago)  
+- [x] Dados fiscais e PixKey só acessíveis ao dono da store (a chave Pix fica na conta de recebimento, só `/me`); a administração confere (aprova/recusa com motivo) e a loja é avisada  
+- [x] Spec + testes HTTP; sync-docs; exportação LGPD e exclusão da conta  
+
+**Endpoints 62.a**: `GET/PUT /api/v1/stores/{id}/fiscal-profile` (dona) · `GET /api/v1/admin/merchant-fiscal-profiles?status=` · `POST /api/v1/admin/merchant-fiscal-profiles/{storeId}/approve|reject` (SystemAdmin, com a `revision` conferida: reenvio no meio dá 409). Conferência pela administração da plataforma até o cockpit (FASE57).
 
 ---
 

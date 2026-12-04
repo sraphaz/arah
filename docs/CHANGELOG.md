@@ -9,6 +9,14 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — KYC comercial: cadastro fiscal da loja (2026-12-04)
+
+- **Cadastro fiscal em Minha loja**: CPF (pessoa física) ou CNPJ (MEI ou empresa) com os dígitos conferidos, nome ou razão social, município do ISS (código IBGE, já preenchido com o do território), regime e CNAE opcional. Só a dona da loja vê esses dados; eles não aparecem na loja.
+- **Gate de venda**: num território com o pacote fiscal do Brasil ativo, a loja só publica produtos à venda, liga pagamentos e recebe pedidos pagos depois que o cadastro é aprovado. Antes disso, um item no carrinho vira pergunta para a loja. Sem pacote ativo, nada muda.
+- **Conferência**: a administração da plataforma vê a fila, aprova ou recusa com motivo, e a loja é avisada. Enviar dados novos volta para a conferência; reenviar os mesmos dados não tira a aprovação.
+- **LGPD**: o cadastro entra na exportação de dados e é apagado na exclusão da conta.
+- **API**: `GET/PUT api/v1/stores/{id}/fiscal-profile` e `api/v1/admin/merchant-fiscal-profiles` (lista, aprovar, recusar), fora do cache do BFF.
+
 ### Adicionado — Carteira territorial (2026-12-04)
 
 - **Carteira**: cada membro tem uma carteira na moeda do território, com saldo e movimentações. A moeda nasce dos créditos comunitários que a curadoria dá por contribuições, sempre com o motivo, dentro de um teto mensal e numa lista pública para os membros. Ela circula entre vizinhos por envios.

@@ -28,5 +28,21 @@ public sealed partial class ArahDbContext
             entity.Property(c => c.UpdatedAtUtc).HasColumnType("timestamp with time zone");
             entity.HasIndex(c => c.TerritoryId).IsUnique();
         });
+
+        // Cadastro fiscal da loja (FASE62.a): um por loja; a fila da conferência lê por situação.
+        modelBuilder.Entity<MerchantFiscalProfileRecord>(entity =>
+        {
+            entity.ToTable("merchant_fiscal_profiles");
+            entity.HasKey(p => p.StoreId);
+            entity.Property(p => p.TaxId).HasMaxLength(14).IsRequired();
+            entity.Property(p => p.LegalName).HasMaxLength(150).IsRequired();
+            entity.Property(p => p.MunicipalityIbge).HasMaxLength(7).IsRequired();
+            entity.Property(p => p.Cnae).HasMaxLength(7);
+            entity.Property(p => p.ReviewNote).HasMaxLength(300);
+            entity.Property(p => p.SubmittedAtUtc).HasColumnType("timestamp with time zone");
+            entity.Property(p => p.ReviewedAtUtc).HasColumnType("timestamp with time zone");
+            entity.HasIndex(p => p.OwnerUserId);
+            entity.HasIndex(p => new { p.KycStatus, p.SubmittedAtUtc });
+        });
     }
 }

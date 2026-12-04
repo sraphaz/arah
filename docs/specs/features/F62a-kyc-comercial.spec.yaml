@@ -1,0 +1,58 @@
+id: F62a-kyc-comercial
+version: "1.0.0"
+title: "FASE62.a — KYC comercial (cadastro fiscal da loja e gate de venda)"
+owner: backend
+status: active
+phase: FASE62
+
+intent: |
+  Num território com pacote fiscal ativo que exige KYC (brazil.v1), a loja só publica itens à venda,
+  liga pagamentos e recebe pedidos pagos com o cadastro fiscal aprovado: CPF (pessoa física) ou CNPJ
+  (MEI ou empresa) com os dígitos verificadores conferidos, nome ou razão social, município do ISS
+  (código IBGE, sugerido pelo pacote do território), regime e CNAE opcional. Só a dona da loja vê e
+  envia os dados; a administração da plataforma confere (aprova ou recusa com motivo) e a loja é
+  avisada. Enviar dados novos volta para a conferência; os mesmos dados não tiram a aprovação. Itens
+  de loja não aprovada viram pergunta no checkout, em vez de pedido pago. Sem pacote ativo, nada muda.
+  Os dados entram na exportação LGPD e saem com a exclusão da conta. NFS-e (62.b) e guarda fiscal (62.c)
+  ficam para depois.
+
+acceptance:
+  - id: AC-62a-1
+    then: "CPF e CNPJ com dígitos verificadores; CPF só como pessoa física, CNPJ com regime de empresa; município com 7 dígitos; recusa exige motivo"
+    status: covered
+    covered_by: "FullyQualifiedName~MerchantFiscalProfileServiceTests.Profile_ChecksDocumentDigits_RegimeAndMunicipality"
+  - id: AC-62a-2
+    then: "sem pacote ativo nada é exigido; com o pacote ativo a loja não vende (publicar, pagamentos, checkout) até a aprovação"
+    status: covered
+    covered_by: "FullyQualifiedName~MerchantFiscalProfileServiceTests"
+  - id: AC-62a-3
+    then: "só a dona vê e envia; a administração aprova ou recusa com motivo, sempre sobre a versão conferida (reenvio no meio dá conflito), e a loja é avisada; dados novos voltam para a conferência, os mesmos não"
+    status: covered
+    covered_by: "FullyQualifiedName~MerchantFiscalProfileServiceTests"
+  - id: AC-62a-4
+    when: "Pela API (api/v1/stores/{id}/fiscal-profile e api/v1/admin/merchant-fiscal-profiles)"
+    then: "dona vê e envia; documento inválido 400; outra pessoa 403; só admin confere (403 para os demais); conferir de novo 409; pagamentos não ligam sem aprovação; fora do cache do BFF"
+    status: covered
+    covered_by: "FullyQualifiedName~MerchantFiscalProfileApiTests"
+  - id: AC-62a-5
+    when: "No app (Minha loja → Cadastro fiscal)"
+    then: "o território que exige mostra o pedido; CPF/CNPJ inválido não é enviado; o município vem do território; regime acompanha o documento; recusa mostra o motivo; avisos abrem o cadastro"
+    status: covered
+    # Roda no job Flutter do CI (o harness da spec só tem .NET).
+    covered_by: "frontend/arah.app/test/features/fiscal/merchant_fiscal_test.dart"
+
+harness:
+  commands:
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~MerchantFiscalProfileServiceTests|FullyQualifiedName~MerchantFiscalProfileApiTests\""
+  agents:
+    - backend
+    - flutter
+
+links:
+  docs:
+    - docs/backlog-api/FASE62.md
+    - docs/compliance/PACOTES_FISCAIS_POR_TERRITORIO.md
+  tests:
+    - "FullyQualifiedName~MerchantFiscalProfileServiceTests"
+    - "FullyQualifiedName~MerchantFiscalProfileApiTests"
+    - "frontend/arah.app/test/features/fiscal/merchant_fiscal_test.dart"

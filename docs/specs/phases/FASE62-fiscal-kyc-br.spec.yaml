@@ -8,7 +8,8 @@ phase: FASE62
 intent: |
   Pacotes fiscais pluggáveis por território (MVP Brazil.v1) e meios de pagamento
   escopados por territoryId — Territory permanece geográfico e neutro.
-  Slice 62.0: catálogo + binding + payment methods (API). KYC comerciante = 62.a.
+  Slice 62.0: catálogo + binding + payment methods (API). KYC comerciante = 62.a
+  (spec docs/specs/features/F62a-kyc-comercial.spec.yaml).
 
 acceptance:
   - id: AC-62-0-1

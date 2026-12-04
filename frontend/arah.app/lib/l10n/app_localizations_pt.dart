@@ -4430,4 +4430,114 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get curatorElectionHint => 'Ao fechar, as pessoas mais votadas viram curadoras do território. Num território em fundação, a eleição encerra a curadoria provisória de quem fundou, se ela não for eleita.';
+
+  @override
+  String get fiscalTitle => 'Cadastro fiscal';
+
+  @override
+  String get fiscalStatusMissing => 'Falta enviar';
+
+  @override
+  String get fiscalStatusPending => 'Em conferência';
+
+  @override
+  String get fiscalStatusApproved => 'Aprovado';
+
+  @override
+  String get fiscalStatusRejected => 'Recusado: corrija e envie de novo';
+
+  @override
+  String get fiscalLeadRequired => 'Este território pede o cadastro fiscal das lojas. Envie seu CPF ou CNPJ: depois da conferência, sua loja pode publicar produtos e receber pelo app.';
+
+  @override
+  String get fiscalLeadOptional => 'Seus dados fiscais ficam guardados para quando o território passar a pedir.';
+
+  @override
+  String get fiscalPendingBody => 'Recebemos seu cadastro. Avisamos quando a conferência terminar.';
+
+  @override
+  String get fiscalApprovedBody => 'Cadastro aprovado: sua loja pode vender neste território.';
+
+  @override
+  String fiscalRejectedBody(String reason) {
+    return 'Cadastro recusado: ${reason}. Corrija e envie de novo.';
+  }
+
+  @override
+  String get fiscalDocument => 'Documento';
+
+  @override
+  String get fiscalCpf => 'CPF';
+
+  @override
+  String get fiscalCnpj => 'CNPJ';
+
+  @override
+  String get fiscalFullName => 'Nome completo';
+
+  @override
+  String get fiscalLegalName => 'Razão social';
+
+  @override
+  String get fiscalRegime => 'Regime';
+
+  @override
+  String get fiscalRegimePessoaFisica => 'Pessoa física';
+
+  @override
+  String get fiscalRegimeMei => 'MEI';
+
+  @override
+  String get fiscalRegimeSimples => 'Simples Nacional';
+
+  @override
+  String get fiscalRegimePresumido => 'Lucro presumido';
+
+  @override
+  String get fiscalRegimeReal => 'Lucro real';
+
+  @override
+  String get fiscalWhere => 'Onde a loja recolhe o ISS';
+
+  @override
+  String get fiscalIbge => 'Código IBGE do município';
+
+  @override
+  String get fiscalIbgeHint => '7 dígitos. Já vem com o município do território.';
+
+  @override
+  String get fiscalCnae => 'CNAE principal (opcional)';
+
+  @override
+  String get fiscalCnaeHint => '7 dígitos, como no cartão do CNPJ.';
+
+  @override
+  String get fiscalPrivacy => 'Só você e a equipe que confere veem esses dados. Eles não aparecem na loja.';
+
+  @override
+  String get fiscalSend => 'Enviar para conferência';
+
+  @override
+  String get fiscalResend => 'Atualizar e enviar de novo';
+
+  @override
+  String get fiscalSent => 'Cadastro enviado para conferência';
+
+  @override
+  String get fiscalInvalidCpf => 'Confira o CPF: os dígitos não batem.';
+
+  @override
+  String get fiscalInvalidCnpj => 'Confira o CNPJ: os dígitos não batem.';
+
+  @override
+  String get fiscalInvalidName => 'Informe o nome ou a razão social.';
+
+  @override
+  String get fiscalInvalidIbge => 'O código do município tem 7 dígitos.';
+
+  @override
+  String get fiscalInvalidCnae => 'O CNAE tem 7 dígitos.';
+
+  @override
+  String get fiscalLoadError => 'Não deu para carregar. Toque para tentar de novo.';
 }

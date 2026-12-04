@@ -88,6 +88,7 @@ public sealed partial class ArahDbContext : DbContext
     public DbSet<FeeSplitRuleRecord> FeeSplitRules => Set<FeeSplitRuleRecord>();
     public DbSet<TerritoryFiscalPackBindingRecord> TerritoryFiscalPackBindings => Set<TerritoryFiscalPackBindingRecord>();
     public DbSet<TerritoryPaymentMethodsConfigRecord> TerritoryPaymentMethodsConfigs => Set<TerritoryPaymentMethodsConfigRecord>();
+    public DbSet<MerchantFiscalProfileRecord> MerchantFiscalProfiles => Set<MerchantFiscalProfileRecord>();
 
     // Chat
     public DbSet<ChatConversationRecord> ChatConversations => Set<ChatConversationRecord>();

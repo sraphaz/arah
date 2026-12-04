@@ -21,6 +21,7 @@ public sealed class CartService
     private readonly TerritoryFeatureFlagGuard _featureGuard;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IServiceProvider? _serviceProvider;
+    private readonly Arah.Application.Services.Fiscal.MerchantFiscalGate? _fiscalGate;
 
     public CartService(
         ICartRepository cartRepository,
@@ -33,7 +34,8 @@ public sealed class CartService
         IPlatformFeeConfigRepository platformFeeConfigRepository,
         TerritoryFeatureFlagGuard featureGuard,
         IUnitOfWork unitOfWork,
-        IServiceProvider? serviceProvider = null)
+        IServiceProvider? serviceProvider = null,
+        Arah.Application.Services.Fiscal.MerchantFiscalGate? fiscalGate = null)
     {
         _cartRepository = cartRepository;
         _cartItemRepository = cartItemRepository;
@@ -46,6 +48,7 @@ public sealed class CartService
         _featureGuard = featureGuard;
         _unitOfWork = unitOfWork;
         _serviceProvider = serviceProvider;
+        _fiscalGate = fiscalGate;
     }
 
     public async Task<Result<CartDetails>> GetCartAsync(Guid territoryId, Guid userId, CancellationToken cancellationToken)
@@ -95,6 +98,7 @@ public sealed class CartService
         var storeIds = storeItems.Select(l => l.StoreId).Distinct().ToList();
         var stores = await _storeRepository.ListByIdsAsync(storeIds, cancellationToken);
         var storeMap = stores.ToDictionary(s => s.Id, s => s);
+        var fiscalBlocked = await FiscalBlockedStoresAsync(stores, cancellationToken);
 
         var itemDetails = new List<CartItemDetails>();
 
@@ -110,7 +114,7 @@ public sealed class CartService
                 continue;
             }
 
-            var isPurchasable = IsPurchasable(storeItem, store);
+            var isPurchasable = IsPurchasable(storeItem, store) && !fiscalBlocked.Contains(store.Id);
             itemDetails.Add(new CartItemDetails(item, storeItem, store, isPurchasable));
         }
 
@@ -249,6 +253,9 @@ public sealed class CartService
         var storeIds = storeItems.Select(l => l.StoreId).Distinct().ToList();
         var stores = await _storeRepository.ListByIdsAsync(storeIds, cancellationToken);
         var storeMap = stores.ToDictionary(s => s.Id, s => s);
+        // FASE62.a: loja sem cadastro fiscal aprovado (num território que exige) não recebe pedido pago;
+        // o item vira pergunta para a loja, como os que não são vendidos pelo app.
+        var fiscalBlocked = await FiscalBlockedStoresAsync(stores, cancellationToken);
 
         var groupedItems = cartItems
             .Where(item => itemMap.ContainsKey(item.ItemId))
@@ -272,7 +279,7 @@ public sealed class CartService
             foreach (var item in group)
             {
                 var storeItem = itemMap[item.ItemId];
-                if (IsPurchasable(storeItem, store))
+                if (IsPurchasable(storeItem, store) && !fiscalBlocked.Contains(store.Id))
                 {
                     purchasable.Add((item, storeItem));
                 }
@@ -438,6 +445,11 @@ public sealed class CartService
         var result = new CheckoutResult(checkoutBundles, inquiries, summaries);
         return Result<CheckoutResult>.Success(result);
     }
+
+    private async Task<IReadOnlySet<Guid>> FiscalBlockedStoresAsync(IReadOnlyList<Store> stores, CancellationToken cancellationToken) =>
+        _fiscalGate is null || stores.Count == 0
+            ? new HashSet<Guid>()
+            : await _fiscalGate.BlockedStoresAsync(stores.Select(s => (s.Id, s.TerritoryId)).ToList(), cancellationToken);
 
     private static bool IsPurchasable(StoreItem storeItem, Store store)
     {

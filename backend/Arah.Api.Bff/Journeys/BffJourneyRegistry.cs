@@ -331,7 +331,9 @@ public static class BffJourneyRegistry
                 new("stores", "GET", "Lista lojas. Query: territoryId."),
                 new("stores/me", "GET", "Minhas lojas."),
                 new("stores", "POST", "Cria loja. Body conforme API."),
-                new("stores/{id}/payments/enable", "POST", "Liga/desliga pagamentos da loja."),
+                new("stores/{id}/payments/enable", "POST", "Liga/desliga pagamentos da loja (com pacote fiscal ativo, exige cadastro fiscal aprovado)."),
+                new("stores/{id}/fiscal-profile", "GET", "Cadastro fiscal da loja (só a dona): required, canSell, município sugerido e situação (Pending/Approved/Rejected)."),
+                new("stores/{id}/fiscal-profile", "PUT", "Envia ou corrige o cadastro fiscal: taxIdType (Cpf|Cnpj), taxId, legalName, municipalityIbge, taxRegime, cnae. Vai para a conferência."),
                 new("items", "GET", "Lista itens. Query: territoryId."),
                 new("items", "POST", "Cria item (produto/serviço)."),
                 new("items/paged", "GET", "Lista itens paginada."),
@@ -389,7 +391,10 @@ public static class BffJourneyRegistry
                 new("work-items", "GET", "Work items globais (admin)."),
                 new("verifications", "GET", "Verificações pendentes (admin)."),
                 new("territories/pending", "GET", "Territórios aguardando validação (Pending)."),
-                new("territories/{territoryId}/review", "POST", "Aprova ou rejeita proposta de território.")
+                new("territories/{territoryId}/review", "POST", "Aprova ou rejeita proposta de território."),
+                new("merchant-fiscal-profiles", "GET", "Cadastros fiscais de lojas para conferir. Query: status (Pending|Approved|Rejected), pageNumber, pageSize."),
+                new("merchant-fiscal-profiles/{storeId}/approve", "POST", "Aprova o cadastro fiscal: a loja pode vender."),
+                new("merchant-fiscal-profiles/{storeId}/reject", "POST", "Recusa o cadastro fiscal com motivo (reason).")
             },
             [Terms] = new List<JourneyEndpoint>
             {

@@ -13,6 +13,8 @@ import '../../../../l10n/app_localizations.dart';
 import '../../data/models/store_product.dart';
 import '../providers/marketplace_provider.dart';
 import 'store_activity_section.dart';
+import '../../../fiscal/presentation/merchant_fiscal_providers.dart';
+import '../../../fiscal/presentation/merchant_fiscal_screen.dart';
 
 /// Minha loja (`StoreScreen` do UI kit): sem loja, o convite para abrir; com
 /// loja, o cabeçalho com o saldo, pagamento, produtos e os dados da loja.
@@ -271,6 +273,7 @@ class _MyStoreTabState extends ConsumerState<MyStoreTab> {
               onChanged: (value) => _setPayments(value),
             ),
           ),
+          _FiscalRow(storeId: store.id),
           ArahSettingsRow(
             symbol: 'account_balance_wallet',
             tone: ArahTone.water,
@@ -428,6 +431,40 @@ class _ProductRow extends StatelessWidget {
         onPressed: onArchive,
         icon: Icon(Icons.archive_outlined, color: context.appColors.onSurfaceVariant),
       ),
+    );
+  }
+}
+
+/// Cadastro fiscal da loja em Minha loja: aparece quando o território exige ou quando já foi enviado.
+class _FiscalRow extends ConsumerWidget {
+  const _FiscalRow({required this.storeId});
+
+  final String storeId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final async = ref.watch(merchantFiscalProvider(storeId));
+    final status = async.valueOrNull;
+    // Sem resposta (erro ao carregar): a linha fica, com "tentar de novo", para quem precisa se cadastrar
+    // não perder o caminho. Some só quando o servidor confirma que não é exigido e não há cadastro.
+    if (status == null && async.hasError) {
+      return ArahSettingsRow(
+        symbol: 'receipt_long',
+        tone: ArahTone.alert,
+        label: l10n.fiscalTitle,
+        detail: l10n.fiscalLoadError,
+        onTap: () => ref.invalidate(merchantFiscalProvider(storeId)),
+      );
+    }
+    if (status == null || (!status.required && status.profile == null)) return const SizedBox.shrink();
+    final needsAction = status.required && !status.canSell && !(status.profile?.isPending ?? false);
+    return ArahSettingsRow(
+      symbol: 'receipt_long',
+      tone: needsAction ? ArahTone.alert : ArahTone.water,
+      label: l10n.fiscalTitle,
+      detail: merchantFiscalStatusLabel(l10n, status),
+      onTap: () => context.push('/store-fiscal?storeId=${Uri.encodeQueryComponent(storeId)}'),
     );
   }
 }

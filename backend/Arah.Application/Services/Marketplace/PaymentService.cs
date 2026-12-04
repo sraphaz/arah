@@ -32,13 +32,16 @@ public sealed class PaymentService
     private readonly IPaymentGateway _paymentGateway;
     private readonly SellerPayoutService _sellerPayoutService;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly Arah.Application.Services.Fiscal.MerchantFiscalGate? _fiscalGate;
 
     public PaymentService(
         ICheckoutRepository checkoutRepository,
         IPaymentGateway paymentGateway,
         SellerPayoutService sellerPayoutService,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        Arah.Application.Services.Fiscal.MerchantFiscalGate? fiscalGate = null)
     {
+        _fiscalGate = fiscalGate;
         _checkoutRepository = checkoutRepository;
         _paymentGateway = paymentGateway;
         _sellerPayoutService = sellerPayoutService;
@@ -69,6 +72,14 @@ public sealed class PaymentService
         if (checkout.TotalAmount is null)
         {
             return Result<PaymentInitiateResult>.Failure("Checkout amounts are not finalized.");
+        }
+
+        // FASE62.a: pedido criado antes (do pacote fiscal, ou de a loja voltar para a conferência)
+        // não é cobrado enquanto a loja não tiver o cadastro fiscal aprovado.
+        if (_fiscalGate is not null &&
+            await _fiscalGate.GetBlockReasonAsync(checkout.StoreId, checkout.TerritoryId, cancellationToken) is { } fiscalBlock)
+        {
+            return Result<PaymentInitiateResult>.Failure(fiscalBlock);
         }
 
         var atUtc = DateTimeOffset.UtcNow;

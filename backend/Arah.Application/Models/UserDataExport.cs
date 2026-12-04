@@ -33,6 +33,9 @@ public sealed record CommunityExportData
 
     /// <summary>Lançamentos da carteira territorial (Aratá), em todos os territórios.</summary>
     public IReadOnlyList<WalletEntryExportData> WalletEntries { get; init; } = Array.Empty<WalletEntryExportData>();
+
+    /// <summary>Cadastro fiscal das lojas da pessoa (documento completo: é dado dela).</summary>
+    public IReadOnlyList<MerchantFiscalProfileExportData> MerchantFiscalProfiles { get; init; } = Array.Empty<MerchantFiscalProfileExportData>();
 }
 
 public sealed record WalletEntryExportData(
@@ -172,3 +175,15 @@ public sealed record PrivacyPolicyAcceptanceExportData
     public bool IsRevoked { get; init; }
     public DateTime? RevokedAtUtc { get; init; }
 }
+
+public sealed record MerchantFiscalProfileExportData(
+    Guid StoreId,
+    Guid TerritoryId,
+    string TaxIdType,
+    string TaxId,
+    string LegalName,
+    string MunicipalityIbge,
+    string TaxRegime,
+    string? Cnae,
+    string KycStatus,
+    DateTime SubmittedAtUtc);

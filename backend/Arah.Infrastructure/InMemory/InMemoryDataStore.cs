@@ -78,6 +78,7 @@ public sealed partial class InMemoryDataStore
     public List<FeeSplitRule> FeeSplitRules { get; } = new();
     public List<TerritoryFiscalPackBinding> TerritoryFiscalPackBindings { get; } = new();
     public List<TerritoryPaymentMethodsConfig> TerritoryPaymentMethodsConfigs { get; } = new();
+    public List<MerchantFiscalProfile> MerchantFiscalProfiles { get; } = new();
 
     public ConcurrentDictionary<string, Guid> ActiveTerritories { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<Guid, HashSet<string>> PostLikes { get; } = new();

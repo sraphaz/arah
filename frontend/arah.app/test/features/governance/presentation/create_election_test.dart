@@ -126,4 +126,25 @@ void main() {
     expect(sent.candidates.first.pitch, 'Pesca artesanal');
     expect(sent.candidates.last.pitch, isNull);
   });
+
+  testWidgets('AC-F14E-3: eleição de curadoria já vem escolhida e explica o que acontece ao fechar', (tester) async {
+    final governance = _FakeGovernance();
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        governanceRepositoryProvider.overrideWithValue(governance),
+        connectionsRepositoryProvider.overrideWithValue(_FakeConnections()),
+      ],
+      child: const MaterialApp(
+        locale: Locale('pt'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: CreateVotingScreen(territoryId: 't1', initialType: 'CuratorElection'),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Eleição de curadoria'), findsOneWidget);
+    expect(find.text('Candidatos'), findsOneWidget);
+    expect(find.textContaining('as pessoas mais votadas viram curadoras'), findsOneWidget);
+  });
 }

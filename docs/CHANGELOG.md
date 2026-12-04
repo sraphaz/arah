@@ -9,6 +9,15 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Eleição de curadoria (2026-12-04)
+
+- **Novo tipo de votação, "Eleição de curadoria"**: os candidatos são moradores. Ao fechar a votação:
+  - as pessoas mais votadas viram curadoras, até o número de vagas (`TerritoryFounding__CuratorSeats`, padrão 3);
+  - só entra quem teve voto e ainda mora no território;
+  - sem nenhum voto, nada muda.
+- **Fundação**: num território em fundação, a eleição encerra a fundação e revoga a curadoria provisória de quem fundou, se ela não for eleita.
+- **App**: Governança oferece o novo tipo e explica o efeito. No fim da fundação, o cartão de quem fundou abre a criação já com esse tipo.
+
 ### Adicionado — Fundação de territórios novos (2026-12-04)
 
 - **Pessoa fundadora**: num território sem moradores verificados nem curadoria, a primeira pessoa que confirma pela localização que está dentro do contorno funda o território:

@@ -35,7 +35,11 @@ class Voting {
   /// Candidatos (só em eleições): quem concorre em cada opção da cédula.
   final List<VotingCandidate> candidates;
 
-  bool get isElection => type == 'Election';
+  /// Votação com candidatos moradores (eleição comum ou de curadoria).
+  bool get isElection => type == 'Election' || type == 'CuratorElection';
+
+  /// Os mais votados viram curadores.
+  bool get isCuratorElection => type == 'CuratorElection';
 
   /// Candidato de uma opção, se houver.
   VotingCandidate? candidateFor(String option) {

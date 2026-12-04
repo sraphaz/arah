@@ -4,6 +4,7 @@ import '../../../../l10n/app_localizations.dart';
 const List<String> votingTypes = [
   'CommunityPolicy',
   'Election',
+  'CuratorElection',
   'ThemePrioritization',
   'TerritoryCharacterization',
   'ModerationRule',
@@ -31,6 +32,8 @@ String votingTypeLabel(AppLocalizations l10n, String type) {
       return l10n.votingTypeCommunityPolicy;
     case 'Election':
       return l10n.votingTypeElection;
+    case 'CuratorElection':
+      return l10n.votingTypeCuratorElection;
     default:
       return type;
   }

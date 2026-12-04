@@ -39,6 +39,7 @@ import 'features/chat/presentation/screens/chat_list_screen.dart';
 import 'features/services/presentation/screens/coming_soon_journey_screen.dart';
 import 'features/chat/presentation/screens/chat_conversation_screen.dart';
 import 'features/moderation/presentation/screens/moderation_screen.dart';
+import 'features/governance/presentation/screens/create_voting_screen.dart';
 import 'features/governance/presentation/screens/governance_screen.dart';
 import 'features/feed/presentation/screens/post_detail_screen.dart';
 import 'features/feed/presentation/screens/saved_screen.dart';
@@ -194,6 +195,15 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       _fadeRoute(
         path: '/moderation',
         builder: (_, __) => const ModerationScreen(),
+      ),
+      _fadeRoute(
+        path: '/governance/new',
+        builder: (_, state) => Consumer(
+          builder: (context, ref, _) => CreateVotingScreen(
+            territoryId: ref.watch(selectedTerritoryIdValueProvider) ?? '',
+            initialType: state.uri.queryParameters['type'],
+          ),
+        ),
       ),
       _fadeRoute(
         path: '/governance',

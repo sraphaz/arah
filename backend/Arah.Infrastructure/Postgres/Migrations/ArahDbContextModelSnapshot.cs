@@ -1006,6 +1006,87 @@ namespace Arah.Infrastructure.Postgres.Migrations
                     b.ToTable("financial_transactions", (string)null);
                 });
 
+            modelBuilder.Entity("Arah.Infrastructure.Postgres.Entities.GroupBuyParticipantRecord", b =>
+                {
+                    b.Property<Guid>("GroupBuyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("JoinedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("GroupBuyId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("group_buy_participants", (string)null);
+                });
+
+            modelBuilder.Entity("Arah.Infrastructure.Postgres.Entities.GroupBuyRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("DeadlineUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<int>("GoalQuantity")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("OrganizerUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("TerritoryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TiersJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<string>("Unit")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganizerUserId");
+
+                    b.HasIndex("TerritoryId", "OrganizerUserId");
+
+                    b.HasIndex("TerritoryId", "Status", "DeadlineUtc");
+
+                    b.ToTable("group_buys", (string)null);
+                });
+
             modelBuilder.Entity("Arah.Infrastructure.Postgres.Entities.HealthAlertRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3929,6 +4010,30 @@ namespace Arah.Infrastructure.Postgres.Migrations
                     b.HasOne("Arah.Infrastructure.Postgres.Entities.UserRecord", null)
                         .WithMany()
                         .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arah.Infrastructure.Postgres.Entities.GroupBuyParticipantRecord", b =>
+                {
+                    b.HasOne("Arah.Infrastructure.Postgres.Entities.GroupBuyRecord", null)
+                        .WithMany()
+                        .HasForeignKey("GroupBuyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Arah.Infrastructure.Postgres.Entities.UserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arah.Infrastructure.Postgres.Entities.GroupBuyRecord", b =>
+                {
+                    b.HasOne("Arah.Infrastructure.Postgres.Entities.UserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizerUserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

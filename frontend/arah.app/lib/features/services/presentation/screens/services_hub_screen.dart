@@ -198,6 +198,7 @@ class ServicesHubScreen extends ConsumerWidget {
             title: l10n.serviceMetrics,
             symbol: 'monitoring',
             phase: 'F25',
+            route: '/metrics',
           ),
           _ServiceItem(
             title: l10n.serviceSeeds,

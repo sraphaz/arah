@@ -2671,4 +2671,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get couponCheckError => 'Could not check the coupon.';
+
+  @override
+  String get metricsLead => 'Last 30 days in the territory. Members is the total of residents; new are those who joined in the period.';
+
+  @override
+  String metricsLeadNamed(String name) {
+    return 'Last 30 days in ${name}. Members is the total of residents; new are those who joined in the period.';
+  }
+
+  @override
+  String get metricsMembers => 'Members';
+
+  @override
+  String get metricsNewMembers => 'New members';
+
+  @override
+  String get metricsPosts => 'Posts';
+
+  @override
+  String get metricsEvents => 'Events';
+
+  @override
+  String get metricsMarket => 'Market';
+
+  @override
+  String metricsSales(String count, String amount) {
+    return '${count} sales · ${amount}';
+  }
 }

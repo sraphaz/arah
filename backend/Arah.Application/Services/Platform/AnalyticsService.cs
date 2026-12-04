@@ -77,9 +77,13 @@ public sealed class AnalyticsService
         var residentIds = await _membershipRepository.ListResidentUserIdsAsync(territoryId, cancellationToken);
         var totalMembers = residentIds.Count; // Aproximação - apenas residents verificados
 
-        // Membros novos nos últimos 30 dias (simplificado)
-        var thirtyDaysAgo = DateTime.UtcNow.AddDays(-30);
-        var newMembers = 0; // TODO: Implementar quando tivermos método para listar todos os memberships por território
+        // Quem entrou no território (membership criado) nos últimos 30 dias até agora.
+        var now = DateTime.UtcNow;
+        var newMembers = await _membershipRepository.CountJoinedAsync(
+            territoryId,
+            now.AddDays(-30),
+            now,
+            cancellationToken);
 
         // Vendas do marketplace (simplificado - assumindo que temos método para buscar por território)
         var sales = await GetTerritorySalesAsync(territoryId, fromUtc, toUtc, cancellationToken);

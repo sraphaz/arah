@@ -964,5 +964,15 @@
   "@couponYouPay": {"placeholders": {"price": {"type": "String"}}},
   "couponNotFound": "Coupon not found.",
   "couponInvalid": "This coupon expired or is no longer valid.",
-  "couponCheckError": "Could not check the coupon."
+  "couponCheckError": "Could not check the coupon.",
+  "metricsLead": "Last 30 days in the territory. Members is the total of residents; new are those who joined in the period.",
+  "metricsLeadNamed": "Last 30 days in {name}. Members is the total of residents; new are those who joined in the period.",
+  "@metricsLeadNamed": {"placeholders": {"name": {"type": "String"}}},
+  "metricsMembers": "Members",
+  "metricsNewMembers": "New members",
+  "metricsPosts": "Posts",
+  "metricsEvents": "Events",
+  "metricsMarket": "Market",
+  "metricsSales": "{count} sales · {amount}",
+  "@metricsSales": {"placeholders": {"count": {"type": "String"}, "amount": {"type": "String"}}}
 }

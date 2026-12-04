@@ -41,6 +41,11 @@ public interface ITerritoryMembershipRepository
     /// Lista IDs de usuários que são membros do território, opcionalmente filtrados por papel.
     /// </summary>
     Task<IReadOnlyList<Guid>> ListUserIdsByTerritoryAsync(Guid territoryId, MembershipRole? role, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Quantas pessoas entraram no território (memberships criados) entre <paramref name="fromUtc"/> e <paramref name="toUtc"/>.
+    /// </summary>
+    Task<int> CountJoinedAsync(Guid territoryId, DateTime fromUtc, DateTime toUtc, CancellationToken cancellationToken);
     
     /// <summary>
     /// Atualiza o ResidencyVerification do membership.

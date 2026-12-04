@@ -3543,4 +3543,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get demandInterestSent => 'Interest sent.';
+
+  @override
+  String get demandPublishOffer => 'Publish offer';
 }

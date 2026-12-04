@@ -1,6 +1,7 @@
 import 'package:arah_app/core/providers/territory_provider.dart';
 import 'package:arah_app/features/demands/data/demand.dart';
 import 'package:arah_app/features/demands/data/demands_repository.dart';
+import 'package:arah_app/features/demands/presentation/create_demand_sheet.dart';
 import 'package:arah_app/features/demands/presentation/demand_detail_screen.dart';
 import 'package:arah_app/features/demands/presentation/demand_labels.dart';
 import 'package:arah_app/features/demands/presentation/demands_providers.dart';
@@ -272,4 +273,16 @@ class _FlakyDemands extends _FakeDemands {
     if (page > 1) throw Exception('offline');
     return DemandPage(items: open, hasMore: true);
   }
+
+  testWidgets('ao escolher Ofereço, o formulário vira "Nova oferta" e publica oferta', (tester) async {
+    await tester.pumpWidget(_app(_FakeDemands(), const Scaffold(body: CreateDemandSheet(territoryId: 't1'))));
+    await tester.pumpAndSettle();
+    expect(find.text('Publicar pedido'), findsOneWidget);
+
+    await tester.tap(find.text('Ofereço'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nova oferta'), findsOneWidget);
+    expect(find.text('Publicar oferta'), findsOneWidget);
+    expect(find.text('Publicar pedido'), findsNothing);
+  });
 }

@@ -6693,6 +6693,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Interesse enviado.'**
   String get demandInterestSent;
+
+  /// No description provided for @demandPublishOffer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Publicar oferta'**
+  String get demandPublishOffer;
 }
 
 class _AppLocalizationsDelegate

@@ -159,8 +159,8 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
             ),
             const SizedBox(height: ArahSpace.md),
             ArahButton(
-              label: l10n.demandPublish,
-              symbol: 'campaign',
+              label: _direction == 'Offer' ? l10n.demandPublishOffer : l10n.demandPublish,
+              symbol: _direction == 'Offer' ? 'volunteer_activism' : 'campaign',
               expand: true,
               loading: _saving,
               onPressed: _saving ? null : _publish,

@@ -1264,5 +1264,6 @@
   "demandInterestHint": "Conte o que você precisa; quem ofereceu escolhe com quem combinar.",
   "demandInterestMessageLabel": "O que você precisa",
   "demandInterestSend": "Enviar interesse",
-  "demandInterestSent": "Interesse enviado."
+  "demandInterestSent": "Interesse enviado.",
+  "demandPublishOffer": "Publicar oferta"
 }

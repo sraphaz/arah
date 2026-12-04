@@ -143,6 +143,10 @@ class TradeCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(trade.title, style: context.type.cardTitle, maxLines: 2, overflow: TextOverflow.ellipsis),
+                if (trade.wants case final wants?) ...[
+                  const SizedBox(height: ArahSpace.xxs),
+                  TradeWantsLine(wants: wants, maxLines: 2),
+                ],
                 const SizedBox(height: ArahSpace.xs),
                 Wrap(
                   spacing: ArahSpace.xs,
@@ -153,7 +157,6 @@ class TradeCard extends StatelessWidget {
                       ArahAvatar(name: trade.creatorName.isEmpty ? '?' : trade.creatorName, size: 18),
                       Text(trade.creatorName, style: context.type.caption),
                     ],
-                    if (trade.wants case final wants?) ArahBadge(l10n.tradeWants(wants), tone: ArahTone.canopy),
                     if (trade.isMine || !trade.isOpen) ArahBadge(statusText, tone: statusTone),
                     if (trade.isMine && trade.openOfferCount > 0)
                       ArahBadge('${trade.openOfferCount} · ${l10n.tradeProposalsTitle}', tone: ArahTone.neutral, symbol: 'swap_horiz'),
@@ -174,6 +177,40 @@ class TradeCard extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// "quer: ..." numa linha que quebra (o valor pode ter até 200 caracteres).
+class TradeWantsLine extends StatelessWidget {
+  const TradeWantsLine({super.key, required this.wants, this.maxLines});
+
+  final String wants;
+
+  /// null: mostra tudo (detalhe); na lista, corta com reticências.
+  final int? maxLines;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final color = ArahTone.canopy.color;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 1),
+          child: ArahMaterialSymbol('swap_horiz', size: 14, color: color),
+        ),
+        const SizedBox(width: ArahSpace.xs),
+        Expanded(
+          child: Text(
+            l10n.tradeWants(wants),
+            style: context.type.caption.copyWith(color: color),
+            maxLines: maxLines,
+            overflow: maxLines == null ? null : TextOverflow.ellipsis,
+          ),
+        ),
+      ],
     );
   }
 }

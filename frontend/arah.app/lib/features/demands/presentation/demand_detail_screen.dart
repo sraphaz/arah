@@ -11,6 +11,7 @@ import '../../media/presentation/media_widgets.dart';
 import '../data/demand.dart';
 import 'demand_labels.dart';
 import 'demands_providers.dart';
+import 'trades_screen.dart' show TradeWantsLine;
 
 /// Detalhe de um pedido. Quem pediu vê todas as ofertas e escolhe uma;
 /// quem não pediu oferece ou acompanha a própria oferta.
@@ -264,7 +265,7 @@ class _DemandHeader extends StatelessWidget {
           ],
           if (demand.wants case final wants?) ...[
             const SizedBox(height: ArahSpace.sm),
-            ArahBadge(l10n.tradeWants(wants), tone: ArahTone.canopy, symbol: 'swap_horiz'),
+            TradeWantsLine(wants: wants),
           ],
           if (demand.description.isNotEmpty) ...[
             const SizedBox(height: ArahSpace.md),

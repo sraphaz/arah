@@ -30,11 +30,14 @@ acceptance:
     when: "No app"
     then: "Serviços → Trocas abre a lista do handoff (cartão com \"quer: ...\" e Propor), \"Propor uma troca\" abre o formulário sem valor e com o campo do que quer, e o detalhe pede a proposta sem preço"
     status: covered
-    covered_by: "test/features/demands/demands_test.dart"
+    # Teste de app: roda no job Flutter do CI (o harness da spec só tem .NET), como na F19.
+    covered_by: "frontend/arah.app/test/features/demands/demands_test.dart (Serviços → Trocas abre a lista e \"Propor uma troca\" abre o formulário; trocas: lista com \"quer\", proposta sem preço; nova troca pede o que a pessoa quer)"
 
 harness:
   commands:
     - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~Demand"
+  # App (fora do harness, que não tem Flutter; roda no job "Flutter app" do CI):
+  #   cd frontend/arah.app && flutter test test/features/demands/demands_test.dart
   agents:
     - backend
     - flutter

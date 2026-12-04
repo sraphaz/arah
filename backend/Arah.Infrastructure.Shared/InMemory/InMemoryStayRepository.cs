@@ -194,6 +194,28 @@ public sealed class InMemoryStayRepository : IStayRepository
         }
     }
 
+    public Task<StayChange> TryCheckInAsync(Guid requestId, DateTime nowUtc, Func<StayRequest, OutboxMessage?> buildNotification, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            var request = _store.StayRequests.FirstOrDefault(r => r.Id == requestId);
+            return Task.FromResult(request is not null && request.TryCheckIn(nowUtc)
+                ? new StayChange(StayChangeOutcome.Done, buildNotification(request))
+                : new StayChange(StayChangeOutcome.NotAllowed, null));
+        }
+    }
+
+    public Task<StayChange> TryCheckOutAsync(Guid requestId, DateTime nowUtc, Func<StayRequest, OutboxMessage?> buildNotification, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            var request = _store.StayRequests.FirstOrDefault(r => r.Id == requestId);
+            return Task.FromResult(request is not null && request.TryCheckOut(nowUtc)
+                ? new StayChange(StayChangeOutcome.Done, buildNotification(request))
+                : new StayChange(StayChangeOutcome.NotAllowed, null));
+        }
+    }
+
     private bool Taken(Guid listingId, DateOnly checkIn, DateOnly checkOut, Guid? exceptId) =>
         _store.StayRequests.Any(r => r.ListingId == listingId && r.Id != exceptId &&
                                      r.Status == StayRequestStatus.Accepted && r.Overlaps(checkIn, checkOut));

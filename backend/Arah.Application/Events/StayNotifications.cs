@@ -19,7 +19,16 @@ public enum StayNotificationKind
     Declined,
 
     /// <summary>Para a outra parte: a estadia foi cancelada.</summary>
-    Cancelled
+    Cancelled,
+
+    /// <summary>Para quem hospeda: reserva automática confirmada (sem precisar aceitar).</summary>
+    Booked,
+
+    /// <summary>Para quem hospeda: o hóspede chegou.</summary>
+    CheckedIn,
+
+    /// <summary>Para a outra parte: a saída foi marcada.</summary>
+    CheckedOut
 }
 
 /// <summary>
@@ -49,6 +58,15 @@ public static class StayNotifications
             StayNotificationKind.Declined => (
                 "stay.declined", "Pedido de estadia recusado",
                 $"Quem hospeda \"{listingTitle}\" não pode receber você de {dates}."),
+            StayNotificationKind.Booked => (
+                "stay.booked", "Nova reserva confirmada",
+                $"Reserva automática em \"{listingTitle}\", de {dates}, {request.Guests} {(request.Guests == 1 ? "pessoa" : "pessoas")}. As datas já estão ocupadas."),
+            StayNotificationKind.CheckedIn => (
+                "stay.checkedin", "Hóspede chegou",
+                $"O check-in em \"{listingTitle}\" foi feito pelo app."),
+            StayNotificationKind.CheckedOut => (
+                "stay.checkedout", "Estadia encerrada",
+                $"O check-out em \"{listingTitle}\" foi marcado. Obrigado por usar o Arah."),
             _ => (
                 "stay.cancelled", "Estadia cancelada",
                 $"A estadia em \"{listingTitle}\", de {dates}, foi cancelada.")

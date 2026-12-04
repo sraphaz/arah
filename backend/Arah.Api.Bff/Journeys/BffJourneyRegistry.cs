@@ -451,7 +451,7 @@ public static class BffJourneyRegistry
             [Stays] = new List<JourneyEndpoint>
             {
                 new("", "GET", "Hospedagens ativas do território ou as minhas. Query: territoryId, scope (all|mine), pageNumber, pageSize. Resposta com hasMore."),
-                new("", "POST", "Anuncia uma hospedagem (só moradores): territoryId, title, description, kind, maxGuests, nightlyPriceCents, minNights, houseRules, status."),
+                new("", "POST", "Anuncia uma hospedagem (só moradores): territoryId, title, description, kind, maxGuests, nightlyPriceCents, minNights, houseRules, status, cleaningFeeCents, instantBook, checkInInstructions (privadas)."),
                 new("{listingId}", "GET", "Detalhe com as datas ocupadas (booked)."),
                 new("{listingId}", "PUT", "Edita os dados (quem hospeda)."),
                 new("{listingId}/status", "PUT", "Pausa ou reativa, mudando só o status: status (Active|Paused)."),
@@ -460,7 +460,9 @@ public static class BffJourneyRegistry
                 new("requests/{requestId}", "GET", "Um pedido (só as duas partes)."),
                 new("requests/{requestId}/accept", "POST", "Aceita (quem hospeda); quem pediu é avisado."),
                 new("requests/{requestId}/decline", "POST", "Recusa (quem hospeda); quem pediu é avisado."),
-                new("requests/{requestId}/cancel", "POST", "Cancela (qualquer das partes, antes da entrada); a outra parte é avisada.")
+                new("requests/{requestId}/cancel", "POST", "Cancela (qualquer das partes, antes da entrada); a outra parte é avisada."),
+                new("requests/{requestId}/check-in", "POST", "Check-in pelo app (hóspede, a partir do dia da entrada); quem hospeda é avisado."),
+                new("requests/{requestId}/check-out", "POST", "Check-out (hóspede ou quem hospeda, depois do check-in); a outra parte é avisada.")
             },
             [Analytics] = new List<JourneyEndpoint>
             {

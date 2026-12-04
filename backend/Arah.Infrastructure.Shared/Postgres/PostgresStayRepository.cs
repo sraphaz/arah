@@ -58,6 +58,9 @@ public sealed class PostgresStayRepository : IStayRepository
         record.NightlyPriceCents = listing.NightlyPriceCents;
         record.MinNights = listing.MinNights;
         record.HouseRules = listing.HouseRules;
+        record.CleaningFeeCents = listing.CleaningFeeCents;
+        record.InstantBook = listing.InstantBook;
+        record.CheckInInstructions = listing.CheckInInstructions;
         record.Status = listing.Status;
         record.UpdatedAtUtc = listing.UpdatedAtUtc;
     }
@@ -151,10 +154,10 @@ public sealed class PostgresStayRepository : IStayRepository
             var inserted = await _dbContext.Database.ExecuteSqlInterpolatedAsync(
                 $"""
                 INSERT INTO stay_requests ("Id", "ListingId", "TerritoryId", "HostUserId", "GuestUserId", "CheckIn", "CheckOut",
-                    "Guests", "Message", "NightlyPriceCents", "Status", "CreatedAtUtc", "UpdatedAtUtc")
+                    "Guests", "Message", "NightlyPriceCents", "CleaningFeeCents", "Status", "CreatedAtUtc", "UpdatedAtUtc")
                 VALUES ({request.Id}, {request.ListingId}, {request.TerritoryId}, {request.HostUserId}, {request.GuestUserId},
                     {request.CheckIn}, {request.CheckOut}, {request.Guests}, {request.Message}, {request.NightlyPriceCents},
-                    {(int)request.Status}, {request.CreatedAtUtc}, {request.UpdatedAtUtc})
+                    {request.CleaningFeeCents}, {(int)request.Status}, {request.CreatedAtUtc}, {request.UpdatedAtUtc})
                 ON CONFLICT DO NOTHING
                 """,
                 cancellationToken);
@@ -204,6 +207,36 @@ public sealed class PostgresStayRepository : IStayRepository
             await EnqueueAsync(buildNotification(current), cancellationToken);
             return new StayChange(StayChangeOutcome.Done, null);
         }, cancellationToken);
+
+    public Task<StayChange> TryCheckInAsync(Guid requestId, DateTime nowUtc, Func<StayRequest, OutboxMessage?> buildNotification, CancellationToken cancellationToken) =>
+        InTransactionAsync(async () =>
+        {
+            var changed = await _dbContext.StayRequests
+                .Where(r => r.Id == requestId && r.Status == StayRequestStatus.Accepted && r.CheckedInAtUtc == null)
+                .ExecuteUpdateAsync(set => set.SetProperty(r => r.CheckedInAtUtc, nowUtc).SetProperty(r => r.UpdatedAtUtc, nowUtc), cancellationToken);
+            return await AfterStampAsync(changed, requestId, buildNotification, cancellationToken);
+        }, cancellationToken);
+
+    public Task<StayChange> TryCheckOutAsync(Guid requestId, DateTime nowUtc, Func<StayRequest, OutboxMessage?> buildNotification, CancellationToken cancellationToken) =>
+        InTransactionAsync(async () =>
+        {
+            var changed = await _dbContext.StayRequests
+                .Where(r => r.Id == requestId && r.Status == StayRequestStatus.Accepted && r.CheckedInAtUtc != null && r.CheckedOutAtUtc == null)
+                .ExecuteUpdateAsync(set => set.SetProperty(r => r.CheckedOutAtUtc, nowUtc).SetProperty(r => r.UpdatedAtUtc, nowUtc), cancellationToken);
+            return await AfterStampAsync(changed, requestId, buildNotification, cancellationToken);
+        }, cancellationToken);
+
+    private async Task<StayChange> AfterStampAsync(int changed, Guid requestId, Func<StayRequest, OutboxMessage?> buildNotification, CancellationToken cancellationToken)
+    {
+        if (changed == 0)
+        {
+            return new StayChange(StayChangeOutcome.NotAllowed, null);
+        }
+
+        var request = await GetRequestAsync(requestId, cancellationToken);
+        await EnqueueAsync(buildNotification(request!), cancellationToken);
+        return new StayChange(StayChangeOutcome.Done, null);
+    }
 
     /// <summary>Roda numa transação própria (ou na já aberta) e só confirma quando o desfecho é Done.</summary>
     private async Task<StayChange> InTransactionAsync(Func<Task<StayChange>> work, CancellationToken cancellationToken)

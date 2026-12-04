@@ -726,6 +726,9 @@ public static class SharedMappers
         NightlyPriceCents = listing.NightlyPriceCents,
         MinNights = listing.MinNights,
         HouseRules = listing.HouseRules,
+        CleaningFeeCents = listing.CleaningFeeCents,
+        InstantBook = listing.InstantBook,
+        CheckInInstructions = listing.CheckInInstructions,
         Status = listing.Status,
         CreatedAtUtc = listing.CreatedAtUtc,
         UpdatedAtUtc = listing.UpdatedAtUtc
@@ -733,7 +736,8 @@ public static class SharedMappers
 
     public static StayListing ToDomain(this StayListingRecord record) =>
         new(record.Id, record.TerritoryId, record.HostUserId, record.Title, record.Description, record.Kind, record.MaxGuests,
-            record.NightlyPriceCents, record.MinNights, record.HouseRules, record.Status, record.CreatedAtUtc, record.UpdatedAtUtc);
+            record.NightlyPriceCents, record.MinNights, record.HouseRules, record.Status, record.CreatedAtUtc, record.UpdatedAtUtc,
+            record.CleaningFeeCents, record.InstantBook, record.CheckInInstructions);
 
     public static StayRequestRecord ToRecord(this StayRequest request) => new()
     {
@@ -747,6 +751,9 @@ public static class SharedMappers
         Guests = request.Guests,
         Message = request.Message,
         NightlyPriceCents = request.NightlyPriceCents,
+        CleaningFeeCents = request.CleaningFeeCents,
+        CheckedInAtUtc = request.CheckedInAtUtc,
+        CheckedOutAtUtc = request.CheckedOutAtUtc,
         Status = request.Status,
         CreatedAtUtc = request.CreatedAtUtc,
         UpdatedAtUtc = request.UpdatedAtUtc
@@ -754,5 +761,6 @@ public static class SharedMappers
 
     public static StayRequest ToDomain(this StayRequestRecord record) =>
         new(record.Id, record.ListingId, record.TerritoryId, record.HostUserId, record.GuestUserId, record.CheckIn, record.CheckOut,
-            record.Guests, record.Message, record.NightlyPriceCents, record.Status, record.CreatedAtUtc, record.UpdatedAtUtc);
+            record.Guests, record.Message, record.NightlyPriceCents, record.Status, record.CreatedAtUtc, record.UpdatedAtUtc,
+            record.CleaningFeeCents, record.CheckedInAtUtc, record.CheckedOutAtUtc);
 }

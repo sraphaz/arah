@@ -95,4 +95,10 @@ public interface IStayRepository
         DateTime nowUtc,
         Func<StayRequest, OutboxMessage?> buildNotification,
         CancellationToken cancellationToken);
+
+    /// <summary>Marca a chegada (estadia aceita, ainda sem check-in) e grava o aviso junto.</summary>
+    Task<StayChange> TryCheckInAsync(Guid requestId, DateTime nowUtc, Func<StayRequest, OutboxMessage?> buildNotification, CancellationToken cancellationToken);
+
+    /// <summary>Marca a saída (depois do check-in) e grava o aviso junto.</summary>
+    Task<StayChange> TryCheckOutAsync(Guid requestId, DateTime nowUtc, Func<StayRequest, OutboxMessage?> buildNotification, CancellationToken cancellationToken);
 }

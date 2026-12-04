@@ -40,6 +40,10 @@ public sealed partial class ArahDbContext
             entity.Property(o => o.UpdatedAtUtc).HasColumnType("timestamp with time zone");
             entity.HasIndex(o => new { o.DemandId, o.CreatedAtUtc });
             entity.HasIndex(o => o.OfferedByUserId);
+            // Uma oferta em aberto (pendente ou escolhida) por pessoa e pedido.
+            entity.HasIndex(o => new { o.DemandId, o.OfferedByUserId })
+                .IsUnique()
+                .HasFilter("\"Status\" IN (1, 2)");
             entity.HasOne<DemandRecord>()
                 .WithMany()
                 .HasForeignKey(o => o.DemandId)

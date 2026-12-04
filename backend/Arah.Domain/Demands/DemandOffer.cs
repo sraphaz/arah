@@ -59,6 +59,22 @@ public sealed class DemandOffer
     public DateTime CreatedAtUtc { get; }
     public DateTime UpdatedAtUtc { get; private set; }
 
+    /// <summary>
+    /// Vai para <paramref name="to"/> se o status atual for <paramref name="from"/>
+    /// (usado pelos repositórios na troca atômica). Devolve se mudou.
+    /// </summary>
+    public bool TryMove(DemandOfferStatus from, DemandOfferStatus to, DateTime nowUtc)
+    {
+        if (Status != from)
+        {
+            return false;
+        }
+
+        Status = to;
+        UpdatedAtUtc = nowUtc;
+        return true;
+    }
+
     public void Accept(DateTime nowUtc) => Move(DemandOfferStatus.Accepted, nowUtc);
 
     public void Decline(DateTime nowUtc) => Move(DemandOfferStatus.Declined, nowUtc);

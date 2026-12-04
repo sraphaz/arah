@@ -4,7 +4,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Arah.Infrastructure.Shared.Postgres;
 
-/// <summary>Implementação Postgres de IDemandRepository usando SharedDbContext.</summary>
+/// <summary>
+/// Implementação Postgres de IDemandRepository usando SharedDbContext. As mudanças
+/// de estado são UPDATE/INSERT condicionais executados na hora: o banco decide quem
+/// chega primeiro quando duas ações acontecem juntas.
+/// </summary>
 public sealed class PostgresDemandRepository : IDemandRepository
 {
     private readonly SharedDbContext _dbContext;
@@ -15,33 +19,6 @@ public sealed class PostgresDemandRepository : IDemandRepository
     {
         _dbContext.Demands.Add(demand.ToRecord());
         return Task.CompletedTask;
-    }
-
-    public async Task UpdateAsync(Demand demand, CancellationToken cancellationToken)
-    {
-        var record = await _dbContext.Demands.FirstOrDefaultAsync(d => d.Id == demand.Id, cancellationToken);
-        if (record is null)
-        {
-            return;
-        }
-
-        record.Status = demand.Status;
-        record.AcceptedOfferId = demand.AcceptedOfferId;
-        record.UpdatedAtUtc = demand.UpdatedAtUtc;
-    }
-
-    public async Task<bool> TryAcceptAsync(Guid demandId, Guid offerId, DateTime nowUtc, CancellationToken cancellationToken)
-    {
-        // UPDATE ... WHERE Status = Active: o banco decide quem chega primeiro.
-        var changed = await _dbContext.Demands
-            .Where(d => d.Id == demandId && d.Status == DemandStatus.Active)
-            .ExecuteUpdateAsync(
-                set => set
-                    .SetProperty(d => d.Status, DemandStatus.Accepted)
-                    .SetProperty(d => d.AcceptedOfferId, (Guid?)offerId)
-                    .SetProperty(d => d.UpdatedAtUtc, nowUtc),
-                cancellationToken);
-        return changed == 1;
     }
 
     public async Task<Demand?> GetByIdAsync(Guid demandId, CancellationToken cancellationToken)
@@ -69,32 +46,85 @@ public sealed class PostgresDemandRepository : IDemandRepository
         return records.Select(r => r.ToDomain()).ToList();
     }
 
-    public async Task<IReadOnlyList<Demand>> ListByCreatorAsync(Guid territoryId, Guid userId, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<Demand>> ListByCreatorAsync(
+        Guid territoryId,
+        Guid userId,
+        DemandKind? kind,
+        int skip,
+        int take,
+        CancellationToken cancellationToken)
     {
-        var records = await _dbContext.Demands
+        var query = _dbContext.Demands
             .AsNoTracking()
-            .Where(d => d.TerritoryId == territoryId && d.CreatedByUserId == userId)
+            .Where(d => d.TerritoryId == territoryId && d.CreatedByUserId == userId);
+        if (kind is not null)
+        {
+            query = query.Where(d => d.Kind == kind);
+        }
+
+        var records = await query
             .OrderByDescending(d => d.CreatedAtUtc)
+            .ThenBy(d => d.Id)
+            .Skip(skip)
+            .Take(take)
             .ToListAsync(cancellationToken);
         return records.Select(r => r.ToDomain()).ToList();
     }
 
-    public Task AddOfferAsync(DemandOffer offer, CancellationToken cancellationToken)
+    public async Task<bool> TryChangeStatusAsync(
+        Guid demandId,
+        IReadOnlyCollection<DemandStatus> from,
+        DemandStatus to,
+        Guid? acceptedOfferId,
+        DateTime nowUtc,
+        CancellationToken cancellationToken)
     {
-        _dbContext.DemandOffers.Add(offer.ToRecord());
-        return Task.CompletedTask;
+        var fromList = from.ToList();
+        var query = _dbContext.Demands.Where(d => d.Id == demandId && fromList.Contains(d.Status));
+        var changed = to == DemandStatus.Accepted
+            ? await query.ExecuteUpdateAsync(
+                set => set
+                    .SetProperty(d => d.Status, to)
+                    .SetProperty(d => d.AcceptedOfferId, acceptedOfferId)
+                    .SetProperty(d => d.UpdatedAtUtc, nowUtc),
+                cancellationToken)
+            : await query.ExecuteUpdateAsync(
+                set => set
+                    .SetProperty(d => d.Status, to)
+                    .SetProperty(d => d.UpdatedAtUtc, nowUtc),
+                cancellationToken);
+        return changed == 1;
     }
 
-    public async Task UpdateOfferAsync(DemandOffer offer, CancellationToken cancellationToken)
+    public async Task<bool> TryAddOfferAsync(DemandOffer offer, CancellationToken cancellationToken)
     {
-        var record = await _dbContext.DemandOffers.FirstOrDefaultAsync(o => o.Id == offer.Id, cancellationToken);
-        if (record is null)
-        {
-            return;
-        }
+        // O índice único parcial (DemandId, OfferedByUserId) WHERE Status IN (Pending, Accepted)
+        // barra a segunda oferta em aberto da mesma pessoa, mesmo em pedidos simultâneos.
+        var inserted = await _dbContext.Database.ExecuteSqlInterpolatedAsync(
+            $"""
+            INSERT INTO demand_offers ("Id", "DemandId", "OfferedByUserId", "Message", "PriceCents", "Availability", "Status", "CreatedAtUtc", "UpdatedAtUtc")
+            VALUES ({offer.Id}, {offer.DemandId}, {offer.OfferedByUserId}, {offer.Message}, {offer.PriceCents}, {offer.Availability}, {(int)offer.Status}, {offer.CreatedAtUtc}, {offer.UpdatedAtUtc})
+            ON CONFLICT ("DemandId", "OfferedByUserId") WHERE "Status" IN (1, 2) DO NOTHING
+            """,
+            cancellationToken);
+        return inserted == 1;
+    }
 
-        record.Status = offer.Status;
-        record.UpdatedAtUtc = offer.UpdatedAtUtc;
+    public async Task<bool> TryChangeOfferStatusAsync(
+        Guid offerId,
+        DemandOfferStatus from,
+        DemandOfferStatus to,
+        DateTime nowUtc,
+        CancellationToken cancellationToken)
+    {
+        var changed = await _dbContext.DemandOffers
+            .Where(o => o.Id == offerId && o.Status == from)
+            .ExecuteUpdateAsync(
+                set => set
+                    .SetProperty(o => o.Status, to)
+                    .SetProperty(o => o.UpdatedAtUtc, nowUtc),
+                cancellationToken);
+        return changed == 1;
     }
 
     public async Task<DemandOffer?> GetOfferAsync(Guid offerId, CancellationToken cancellationToken)

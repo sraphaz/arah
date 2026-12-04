@@ -257,7 +257,7 @@ public sealed class DemandServiceTests
     }
 
     [Fact]
-    public async Task TryAccept_OnlyTheFirstWins()
+    public async Task AtomicTransitions_OnlyTheFirstWins()
     {
         var shared = new InMemorySharedStore();
         var repo = new InMemoryDemandRepository(shared);
@@ -266,9 +266,58 @@ public sealed class DemandServiceTests
             DemandVisibility.Public, DemandStatus.Active, null, now, now);
         await repo.AddAsync(demand, CancellationToken.None);
         var first = Guid.NewGuid();
+        var active = new[] { DemandStatus.Active };
 
-        Assert.True(await repo.TryAcceptAsync(demand.Id, first, now, CancellationToken.None));
-        Assert.False(await repo.TryAcceptAsync(demand.Id, Guid.NewGuid(), now, CancellationToken.None));
+        Assert.True(await repo.TryChangeStatusAsync(demand.Id, active, DemandStatus.Accepted, first, now, CancellationToken.None));
+        Assert.False(await repo.TryChangeStatusAsync(demand.Id, active, DemandStatus.Accepted, Guid.NewGuid(), now, CancellationToken.None));
         Assert.Equal(first, (await repo.GetByIdAsync(demand.Id, CancellationToken.None))!.AcceptedOfferId);
+
+        var offerer = Guid.NewGuid();
+        var offer = new DemandOffer(Guid.NewGuid(), demand.Id, offerer, "Empresto", null, null, DemandOfferStatus.Pending, now, now);
+        Assert.True(await repo.TryAddOfferAsync(offer, CancellationToken.None));
+        // Segunda oferta em aberto da mesma pessoa não entra.
+        Assert.False(await repo.TryAddOfferAsync(
+            new DemandOffer(Guid.NewGuid(), demand.Id, offerer, "De novo", null, null, DemandOfferStatus.Pending, now, now),
+            CancellationToken.None));
+        // Desistência e aceite ao mesmo tempo: só um muda a oferta pendente.
+        Assert.True(await repo.TryChangeOfferStatusAsync(offer.Id, DemandOfferStatus.Pending, DemandOfferStatus.Withdrawn, now, CancellationToken.None));
+        Assert.False(await repo.TryChangeOfferStatusAsync(offer.Id, DemandOfferStatus.Pending, DemandOfferStatus.Accepted, now, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task NonMembers_SeeNothing_AndBlockedPeople_CannotOffer()
+    {
+        var f = Create();
+        var creator = await MemberAsync(f, MembershipRole.Resident);
+        var blockedNeighbor = await MemberAsync(f, MembershipRole.Resident);
+        var outsider = Guid.NewGuid();
+        var demand = await DemandAsync(f, creator);
+
+        var outsiderList = await f.Service.ListAsync(outsider, f.TerritoryId, false, null, 1, 20, CancellationToken.None);
+        Assert.Empty(outsiderList.Items);
+        Assert.Equal(DemandError.NotFound, (await f.Service.GetAsync(outsider, demand.Id, CancellationToken.None)).Error);
+
+        await f.Blocks.AddAsync(new UserBlock(creator, blockedNeighbor, DateTime.UtcNow), CancellationToken.None);
+        Assert.Equal(DemandError.Forbidden, (await OfferAsync(f, blockedNeighbor, demand.Id)).Error);
+        Assert.Empty(f.Bus.Events);
+    }
+
+    [Fact]
+    public async Task MyDemands_ArePaged()
+    {
+        var f = Create();
+        var creator = await MemberAsync(f, MembershipRole.Resident);
+        for (var i = 0; i < 3; i++)
+        {
+            await DemandAsync(f, creator);
+        }
+
+        var first = await f.Service.ListAsync(creator, f.TerritoryId, true, null, 1, 2, CancellationToken.None);
+        var second = await f.Service.ListAsync(creator, f.TerritoryId, true, null, 2, 2, CancellationToken.None);
+
+        Assert.Equal(2, first.Items.Count);
+        Assert.True(first.HasMore);
+        Assert.Single(second.Items);
+        Assert.False(second.HasMore);
     }
 }

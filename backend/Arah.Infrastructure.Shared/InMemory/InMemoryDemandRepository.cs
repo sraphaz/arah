@@ -20,24 +20,6 @@ public sealed class InMemoryDemandRepository : IDemandRepository
         return Task.CompletedTask;
     }
 
-    // Em memória a instância já é a mesma da lista.
-    public Task UpdateAsync(Demand demand, CancellationToken cancellationToken) => Task.CompletedTask;
-
-    public Task<bool> TryAcceptAsync(Guid demandId, Guid offerId, DateTime nowUtc, CancellationToken cancellationToken)
-    {
-        lock (_store.Demands)
-        {
-            var demand = _store.Demands.FirstOrDefault(d => d.Id == demandId);
-            if (demand is null || demand.Status != DemandStatus.Active)
-            {
-                return Task.FromResult(false);
-            }
-
-            demand.AcceptOffer(offerId, nowUtc);
-            return Task.FromResult(true);
-        }
-    }
-
     public Task<Demand?> GetByIdAsync(Guid demandId, CancellationToken cancellationToken)
     {
         lock (_store.Demands)
@@ -66,29 +48,73 @@ public sealed class InMemoryDemandRepository : IDemandRepository
         }
     }
 
-    public Task<IReadOnlyList<Demand>> ListByCreatorAsync(Guid territoryId, Guid userId, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<Demand>> ListByCreatorAsync(
+        Guid territoryId,
+        Guid userId,
+        DemandKind? kind,
+        int skip,
+        int take,
+        CancellationToken cancellationToken)
     {
         lock (_store.Demands)
         {
             IReadOnlyList<Demand> list = _store.Demands
-                .Where(d => d.TerritoryId == territoryId && d.CreatedByUserId == userId)
+                .Where(d => d.TerritoryId == territoryId && d.CreatedByUserId == userId && (kind == null || d.Kind == kind))
                 .OrderByDescending(d => d.CreatedAtUtc)
+                .ThenBy(d => d.Id)
+                .Skip(skip)
+                .Take(take)
                 .ToList();
             return Task.FromResult(list);
         }
     }
 
-    public Task AddOfferAsync(DemandOffer offer, CancellationToken cancellationToken)
+    public Task<bool> TryChangeStatusAsync(
+        Guid demandId,
+        IReadOnlyCollection<DemandStatus> from,
+        DemandStatus to,
+        Guid? acceptedOfferId,
+        DateTime nowUtc,
+        CancellationToken cancellationToken)
+    {
+        lock (_store.Demands)
+        {
+            var demand = _store.Demands.FirstOrDefault(d => d.Id == demandId);
+            return Task.FromResult(demand is not null && demand.TryMove(from, to, acceptedOfferId, nowUtc));
+        }
+    }
+
+    public Task<bool> TryAddOfferAsync(DemandOffer offer, CancellationToken cancellationToken)
     {
         lock (_store.DemandOffers)
         {
-            _store.DemandOffers.Add(offer);
-        }
+            var hasOpen = _store.DemandOffers.Any(o =>
+                o.DemandId == offer.DemandId &&
+                o.OfferedByUserId == offer.OfferedByUserId &&
+                o.Status is DemandOfferStatus.Pending or DemandOfferStatus.Accepted);
+            if (hasOpen)
+            {
+                return Task.FromResult(false);
+            }
 
-        return Task.CompletedTask;
+            _store.DemandOffers.Add(offer);
+            return Task.FromResult(true);
+        }
     }
 
-    public Task UpdateOfferAsync(DemandOffer offer, CancellationToken cancellationToken) => Task.CompletedTask;
+    public Task<bool> TryChangeOfferStatusAsync(
+        Guid offerId,
+        DemandOfferStatus from,
+        DemandOfferStatus to,
+        DateTime nowUtc,
+        CancellationToken cancellationToken)
+    {
+        lock (_store.DemandOffers)
+        {
+            var offer = _store.DemandOffers.FirstOrDefault(o => o.Id == offerId);
+            return Task.FromResult(offer is not null && offer.TryMove(from, to, nowUtc));
+        }
+    }
 
     public Task<DemandOffer?> GetOfferAsync(Guid offerId, CancellationToken cancellationToken)
     {

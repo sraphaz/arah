@@ -128,8 +128,8 @@ public sealed class DemandService
 
     /// <summary>
     /// Pedidos abertos do território (ou os meus, com <paramref name="mineOnly"/>), mais recentes primeiro.
-    /// Pedido só para moradores, de quem a pessoa bloqueou ou cancelado (de outra pessoa) não aparece
-    /// e não ocupa lugar na página.
+    /// Só membros do território veem pedidos dele. Pedido só para moradores, de quem a pessoa bloqueou
+    /// ou cancelado (de outra pessoa) não aparece e não ocupa lugar na página.
     /// </summary>
     public async Task<DemandPage> ListAsync(
         Guid userId,
@@ -147,27 +147,32 @@ public sealed class DemandService
             return new DemandPage(Array.Empty<DemandSummary>(), false);
         }
 
-        var viewer = await ViewerAsync(userId, territoryId, cancellationToken);
-        var needed = (int)skip + size + 1;
-        var visible = new List<Demand>();
         if (mineOnly)
         {
-            var mine = await _demands.ListByCreatorAsync(territoryId, userId, cancellationToken);
-            visible.AddRange(mine.Where(d => kind is null || d.Kind == kind));
+            // Uma a mais diz se há próxima página.
+            var mine = await _demands.ListByCreatorAsync(territoryId, userId, kind, (int)skip, size + 1, cancellationToken);
+            var minePage = mine.Take(size).ToList();
+            return new DemandPage(await SummarizeAsync(userId, minePage, cancellationToken), mine.Count > size);
         }
-        else
+
+        var viewer = await ViewerAsync(userId, territoryId, cancellationToken);
+        if (!viewer.IsMember)
         {
-            var statuses = new[] { DemandStatus.Active };
-            var rawOffset = 0;
-            while (visible.Count < needed)
+            return new DemandPage(Array.Empty<DemandSummary>(), false);
+        }
+
+        var needed = (int)skip + size + 1;
+        var visible = new List<Demand>();
+        var statuses = new[] { DemandStatus.Active };
+        var rawOffset = 0;
+        while (visible.Count < needed)
+        {
+            var batch = await _demands.ListByTerritoryAsync(territoryId, statuses, rawOffset, ScanBatchSize, cancellationToken);
+            rawOffset += batch.Count;
+            visible.AddRange(batch.Where(d => (kind is null || d.Kind == kind) && viewer.CanSee(d)));
+            if (batch.Count < ScanBatchSize)
             {
-                var batch = await _demands.ListByTerritoryAsync(territoryId, statuses, rawOffset, ScanBatchSize, cancellationToken);
-                rawOffset += batch.Count;
-                visible.AddRange(batch.Where(d => (kind is null || d.Kind == kind) && viewer.CanSee(d)));
-                if (batch.Count < ScanBatchSize)
-                {
-                    break;
-                }
+                break;
             }
         }
 
@@ -188,7 +193,10 @@ public sealed class DemandService
         return DemandResult<DemandDetail>.Ok(await DetailAsync(userId, demand, cancellationToken));
     }
 
-    /// <summary>Responde a um pedido aberto. Quem pediu não oferece; uma oferta em aberto por pessoa.</summary>
+    /// <summary>
+    /// Responde a um pedido aberto. Precisa ser membro do território, não pode ser quem pediu nem
+    /// alguém que quem pediu bloqueou; uma oferta em aberto por pessoa (garantido no banco).
+    /// </summary>
     public async Task<DemandResult<DemandOffer>> OfferAsync(
         Guid userId,
         Guid demandId,
@@ -211,15 +219,15 @@ public sealed class DemandService
             return DemandResult<DemandOffer>.Fail(DemandError.Forbidden, "Join the territory to make an offer.");
         }
 
+        // Quem pediu bloqueou esta pessoa: a oferta não chega (como em conexões e mensagens).
+        if (await _blocks.ExistsAsync(demand.CreatedByUserId, userId, cancellationToken))
+        {
+            return DemandResult<DemandOffer>.Fail(DemandError.Forbidden, "You cannot make an offer on this demand.");
+        }
+
         if (demand.Status != DemandStatus.Active)
         {
             return DemandResult<DemandOffer>.Fail(DemandError.Conflict, "This demand is no longer open.");
-        }
-
-        var existing = await _demands.ListOffersAsync(demandId, cancellationToken);
-        if (existing.Any(o => o.OfferedByUserId == userId && o.Status is DemandOfferStatus.Pending or DemandOfferStatus.Accepted))
-        {
-            return DemandResult<DemandOffer>.Fail(DemandError.Conflict, "You already have an open offer on this demand.");
         }
 
         DemandOffer offer;
@@ -234,14 +242,22 @@ public sealed class DemandService
             return DemandResult<DemandOffer>.Fail(DemandError.Invalid, ex.Message);
         }
 
-        await _demands.AddOfferAsync(offer, cancellationToken);
+        if (!await _demands.TryAddOfferAsync(offer, cancellationToken))
+        {
+            return DemandResult<DemandOffer>.Fail(DemandError.Conflict, "You already have an open offer on this demand.");
+        }
+
         // Aviso antes do commit: a entrada do outbox vai na mesma gravação.
         await NotifyAsync(demand.CreatedByUserId, DemandNotificationKind.OfferReceived, demand, cancellationToken);
         await _unitOfWork.CommitAsync(cancellationToken);
         return DemandResult<DemandOffer>.Ok(offer);
     }
 
-    /// <summary>Quem pediu escolhe a oferta; as outras ofertas em aberto são recusadas na hora.</summary>
+    /// <summary>
+    /// Quem pediu escolhe a oferta; as outras ofertas em aberto são recusadas. A oferta só vira
+    /// escolhida se ainda estiver pendente, e o pedido só vira combinado se ainda estiver aberto:
+    /// de duas ações simultâneas (dois aceites, aceite e desistência, aceite e cancelamento), uma perde com 409.
+    /// </summary>
     public async Task<DemandResult<DemandDetail>> AcceptOfferAsync(
         Guid userId,
         Guid demandId,
@@ -254,43 +270,43 @@ public sealed class DemandService
             return DemandResult<DemandDetail>.Fail(error.Value.Error, error.Value.Message);
         }
 
+        var conflict = DemandResult<DemandDetail>.Fail(DemandError.Conflict, "This offer can no longer be accepted.");
         if (demand!.Status != DemandStatus.Active || offer!.Status != DemandOfferStatus.Pending)
         {
-            return DemandResult<DemandDetail>.Fail(DemandError.Conflict, "This offer can no longer be accepted.");
+            return conflict;
         }
 
         var now = DateTime.UtcNow;
-        // A troca aberto → combinado é atômica: em dois aceites ao mesmo tempo, o segundo perde.
-        if (!await _demands.TryAcceptAsync(demandId, offer.Id, now, cancellationToken))
+        if (!await _demands.TryChangeOfferStatusAsync(offer.Id, DemandOfferStatus.Pending, DemandOfferStatus.Accepted, now, cancellationToken))
         {
-            return DemandResult<DemandDetail>.Fail(DemandError.Conflict, "This offer can no longer be accepted.");
+            return conflict;
         }
 
-        if (demand.Status == DemandStatus.Active)
+        if (!await _demands.TryChangeStatusAsync(demandId, new[] { DemandStatus.Active }, DemandStatus.Accepted, offer.Id, now, cancellationToken))
         {
-            demand.AcceptOffer(offer.Id, now);
+            // Outro aceite (ou o cancelamento) chegou antes: a oferta volta a ficar pendente.
+            await _demands.TryChangeOfferStatusAsync(offer.Id, DemandOfferStatus.Accepted, DemandOfferStatus.Pending, now, cancellationToken);
+            return conflict;
         }
 
-        offer.Accept(now);
-        await _demands.UpdateOfferAsync(offer, cancellationToken);
-
-        var others = (await _demands.ListOffersAsync(demandId, cancellationToken))
-            .Where(o => o.Id != offer.Id && o.Status == DemandOfferStatus.Pending)
-            .ToList();
-        foreach (var other in others)
+        var declined = new List<DemandOffer>();
+        foreach (var other in await _demands.ListOffersAsync(demandId, cancellationToken))
         {
-            other.Decline(now);
-            await _demands.UpdateOfferAsync(other, cancellationToken);
+            if (other.Id != offer.Id &&
+                await _demands.TryChangeOfferStatusAsync(other.Id, DemandOfferStatus.Pending, DemandOfferStatus.Declined, now, cancellationToken))
+            {
+                declined.Add(other);
+            }
         }
 
         await NotifyAsync(offer.OfferedByUserId, DemandNotificationKind.OfferAccepted, demand, cancellationToken);
-        foreach (var other in others)
+        foreach (var other in declined)
         {
             await NotifyAsync(other.OfferedByUserId, DemandNotificationKind.OfferDeclined, demand, cancellationToken);
         }
 
         await _unitOfWork.CommitAsync(cancellationToken);
-        return DemandResult<DemandDetail>.Ok(await DetailAsync(userId, demand, cancellationToken));
+        return await FreshDetailAsync(userId, demandId, cancellationToken);
     }
 
     /// <summary>Quem pediu recusa uma oferta em aberto.</summary>
@@ -306,16 +322,14 @@ public sealed class DemandService
             return DemandResult<DemandDetail>.Fail(error.Value.Error, error.Value.Message);
         }
 
-        if (offer!.Status != DemandOfferStatus.Pending)
+        if (!await _demands.TryChangeOfferStatusAsync(offer!.Id, DemandOfferStatus.Pending, DemandOfferStatus.Declined, DateTime.UtcNow, cancellationToken))
         {
             return DemandResult<DemandDetail>.Fail(DemandError.Conflict, "This offer is no longer pending.");
         }
 
-        offer.Decline(DateTime.UtcNow);
-        await _demands.UpdateOfferAsync(offer, cancellationToken);
         await NotifyAsync(offer.OfferedByUserId, DemandNotificationKind.OfferDeclined, demand!, cancellationToken);
         await _unitOfWork.CommitAsync(cancellationToken);
-        return DemandResult<DemandDetail>.Ok(await DetailAsync(userId, demand!, cancellationToken));
+        return await FreshDetailAsync(userId, demandId, cancellationToken);
     }
 
     /// <summary>Quem ofereceu desiste de uma oferta em aberto.</summary>
@@ -332,82 +346,88 @@ public sealed class DemandService
             return DemandResult<DemandDetail>.Fail(DemandError.NotFound, "Offer not found.");
         }
 
-        if (offer.Status != DemandOfferStatus.Pending)
+        if (!await _demands.TryChangeOfferStatusAsync(offer.Id, DemandOfferStatus.Pending, DemandOfferStatus.Withdrawn, DateTime.UtcNow, cancellationToken))
         {
             return DemandResult<DemandDetail>.Fail(DemandError.Conflict, "This offer is no longer pending.");
         }
 
-        offer.Withdraw(DateTime.UtcNow);
-        await _demands.UpdateOfferAsync(offer, cancellationToken);
-        await _unitOfWork.CommitAsync(cancellationToken);
-        return DemandResult<DemandDetail>.Ok(await DetailAsync(userId, demand, cancellationToken));
+        return await FreshDetailAsync(userId, demandId, cancellationToken);
     }
 
-    /// <summary>Quem pediu cancela; ofertas em aberto são recusadas.</summary>
-    public Task<DemandResult<DemandDetail>> CancelAsync(Guid userId, Guid demandId, CancellationToken cancellationToken) =>
-        ChangeStatusAsync(userId, demandId, cancel: true, cancellationToken);
+    /// <summary>
+    /// Quem pediu cancela (aberto ou combinado). Ofertas em aberto são recusadas; quem tinha oferta
+    /// em aberto e quem tinha sido escolhido são avisados.
+    /// </summary>
+    public async Task<DemandResult<DemandDetail>> CancelAsync(Guid userId, Guid demandId, CancellationToken cancellationToken)
+    {
+        var (demand, error) = await LoadOwnDemandAsync(userId, demandId, cancellationToken);
+        if (error is not null)
+        {
+            return DemandResult<DemandDetail>.Fail(error.Value.Error, error.Value.Message);
+        }
+
+        var now = DateTime.UtcNow;
+        if (!await _demands.TryChangeStatusAsync(
+                demandId, new[] { DemandStatus.Active, DemandStatus.Accepted }, DemandStatus.Cancelled, null, now, cancellationToken))
+        {
+            return DemandResult<DemandDetail>.Fail(DemandError.Conflict, "Only an open or accepted demand can be cancelled.");
+        }
+
+        foreach (var offer in await _demands.ListOffersAsync(demandId, cancellationToken))
+        {
+            var notify = offer.Status == DemandOfferStatus.Accepted ||
+                         await _demands.TryChangeOfferStatusAsync(offer.Id, DemandOfferStatus.Pending, DemandOfferStatus.Declined, now, cancellationToken);
+            if (notify)
+            {
+                await NotifyAsync(offer.OfferedByUserId, DemandNotificationKind.DemandCancelled, demand!, cancellationToken);
+            }
+        }
+
+        await _unitOfWork.CommitAsync(cancellationToken);
+        return await FreshDetailAsync(userId, demandId, cancellationToken);
+    }
 
     /// <summary>Quem pediu confirma que foi atendido (depois de aceitar uma oferta).</summary>
-    public Task<DemandResult<DemandDetail>> FulfillAsync(Guid userId, Guid demandId, CancellationToken cancellationToken) =>
-        ChangeStatusAsync(userId, demandId, cancel: false, cancellationToken);
+    public async Task<DemandResult<DemandDetail>> FulfillAsync(Guid userId, Guid demandId, CancellationToken cancellationToken)
+    {
+        var (_, error) = await LoadOwnDemandAsync(userId, demandId, cancellationToken);
+        if (error is not null)
+        {
+            return DemandResult<DemandDetail>.Fail(error.Value.Error, error.Value.Message);
+        }
 
-    private async Task<DemandResult<DemandDetail>> ChangeStatusAsync(
+        if (!await _demands.TryChangeStatusAsync(
+                demandId, new[] { DemandStatus.Accepted }, DemandStatus.Fulfilled, null, DateTime.UtcNow, cancellationToken))
+        {
+            return DemandResult<DemandDetail>.Fail(DemandError.Conflict, "Only an accepted demand can be fulfilled.");
+        }
+
+        return await FreshDetailAsync(userId, demandId, cancellationToken);
+    }
+
+    private async Task<(Demand? Demand, (DemandError Error, string Message)? Error)> LoadOwnDemandAsync(
         Guid userId,
         Guid demandId,
-        bool cancel,
         CancellationToken cancellationToken)
     {
         var demand = await _demands.GetByIdAsync(demandId, cancellationToken);
         if (demand is null || !await CanSeeAsync(userId, demand, cancellationToken))
         {
-            return DemandResult<DemandDetail>.Fail(DemandError.NotFound, "Demand not found.");
+            return (null, (DemandError.NotFound, "Demand not found."));
         }
 
-        if (demand.CreatedByUserId != userId)
-        {
-            return DemandResult<DemandDetail>.Fail(DemandError.Forbidden, "Only who asked can change this demand.");
-        }
+        return demand.CreatedByUserId != userId
+            ? (null, (DemandError.Forbidden, "Only who asked can change this demand."))
+            : (demand, null);
+    }
 
-        var now = DateTime.UtcNow;
-        try
-        {
-            if (cancel)
-            {
-                demand.Cancel(now);
-            }
-            else
-            {
-                demand.Fulfill(now);
-            }
-        }
-        catch (InvalidOperationException ex)
-        {
-            return DemandResult<DemandDetail>.Fail(DemandError.Conflict, ex.Message);
-        }
-
-        await _demands.UpdateAsync(demand, cancellationToken);
-        if (cancel)
-        {
-            // Avisa quem tinha oferta em aberto (que vira recusada) e quem já tinha sido escolhido.
-            foreach (var offer in await _demands.ListOffersAsync(demandId, cancellationToken))
-            {
-                if (offer.Status == DemandOfferStatus.Pending)
-                {
-                    offer.Decline(now);
-                    await _demands.UpdateOfferAsync(offer, cancellationToken);
-                }
-                else if (offer.Status != DemandOfferStatus.Accepted)
-                {
-                    continue;
-                }
-
-                await NotifyAsync(offer.OfferedByUserId, DemandNotificationKind.DemandCancelled, demand, cancellationToken);
-            }
-        }
-
-        await _unitOfWork.CommitAsync(cancellationToken);
-
-        return DemandResult<DemandDetail>.Ok(await DetailAsync(userId, demand, cancellationToken));
+    /// <summary>Lê de novo depois de uma mudança (as trocas atômicas gravam direto no banco).</summary>
+    private async Task<DemandResult<DemandDetail>> FreshDetailAsync(Guid userId, Guid demandId, CancellationToken cancellationToken)
+    {
+        var demand = await _demands.GetByIdAsync(demandId, cancellationToken);
+        return demand is null
+            ? DemandResult<DemandDetail>.Fail(DemandError.NotFound, "Demand not found.")
+            : DemandResult<DemandDetail>.Ok(await DetailAsync(userId, demand, cancellationToken));
     }
 
     private async Task<(Demand? Demand, DemandOffer? Offer, (DemandError Error, string Message)? Error)> LoadForCreatorAsync(
@@ -440,8 +460,12 @@ public sealed class DemandService
     {
         var summary = (await SummarizeAsync(userId, new[] { demand }, cancellationToken))[0];
         var isCreator = demand.CreatedByUserId == userId;
+        var blocked = isCreator
+            ? await _blocks.GetBlockedUserIdsAsync(userId, cancellationToken)
+            : (IReadOnlyCollection<Guid>)Array.Empty<Guid>();
+        // Quem pediu não vê ofertas de quem bloqueou (inclusive as feitas antes do bloqueio).
         var offers = (await _demands.ListOffersAsync(demand.Id, cancellationToken))
-            .Where(o => isCreator || o.OfferedByUserId == userId)
+            .Where(o => isCreator ? !blocked.Contains(o.OfferedByUserId) : o.OfferedByUserId == userId)
             .ToList();
         var names = await NamesAsync(offers.Select(o => o.OfferedByUserId), cancellationToken);
         return new DemandDetail(
@@ -516,8 +540,9 @@ public sealed class DemandService
     private async Task<Viewer> ViewerAsync(Guid userId, Guid territoryId, CancellationToken cancellationToken)
     {
         var blocked = await _blocks.GetBlockedUserIdsAsync(userId, cancellationToken);
-        var isResident = await _accessEvaluator.IsResidentAsync(userId, territoryId, cancellationToken);
-        return new Viewer(userId, isResident, blocked);
+        var isMember = await _memberships.GetByUserAndTerritoryAsync(userId, territoryId, cancellationToken) is not null;
+        var isResident = isMember && await _accessEvaluator.IsResidentAsync(userId, territoryId, cancellationToken);
+        return new Viewer(userId, isMember, isResident, blocked);
     }
 
     private Task NotifyAsync(Guid recipient, DemandNotificationKind kind, Demand demand, CancellationToken cancellationToken) =>
@@ -525,8 +550,8 @@ public sealed class DemandService
             new DemandNotificationEvent(recipient, kind, demand.Id, demand.TerritoryId, demand.Title, DateTime.UtcNow),
             cancellationToken);
 
-    /// <summary>Quem está olhando: mora no território? bloqueou quem?</summary>
-    private sealed record Viewer(Guid UserId, bool IsResident, IReadOnlyCollection<Guid> Blocked)
+    /// <summary>Quem está olhando: é membro? mora no território? bloqueou quem?</summary>
+    private sealed record Viewer(Guid UserId, bool IsMember, bool IsResident, IReadOnlyCollection<Guid> Blocked)
     {
         public bool CanSee(Demand demand)
         {
@@ -535,7 +560,8 @@ public sealed class DemandService
                 return true;
             }
 
-            if (demand.Status == DemandStatus.Cancelled || Blocked.Contains(demand.CreatedByUserId))
+            // Pedido é do território: quem não é membro não vê, nem os públicos.
+            if (!IsMember || demand.Status == DemandStatus.Cancelled || Blocked.Contains(demand.CreatedByUserId))
             {
                 return false;
             }

@@ -83,6 +83,27 @@ public sealed class Demand
     public DateTime CreatedAtUtc { get; }
     public DateTime UpdatedAtUtc { get; private set; }
 
+    /// <summary>
+    /// Vai para <paramref name="to"/> se o status atual estiver em <paramref name="from"/>
+    /// (usado pelos repositórios na troca atômica). Devolve se mudou.
+    /// </summary>
+    public bool TryMove(IReadOnlyCollection<DemandStatus> from, DemandStatus to, Guid? acceptedOfferId, DateTime nowUtc)
+    {
+        if (!from.Contains(Status))
+        {
+            return false;
+        }
+
+        Status = to;
+        if (to == DemandStatus.Accepted)
+        {
+            AcceptedOfferId = acceptedOfferId;
+        }
+
+        UpdatedAtUtc = nowUtc;
+        return true;
+    }
+
     /// <summary>Escolhe a oferta. Só um pedido aberto aceita oferta.</summary>
     public void AcceptOffer(Guid offerId, DateTime nowUtc)
     {

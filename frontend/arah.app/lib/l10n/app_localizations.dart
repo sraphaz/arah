@@ -6999,6 +6999,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Em branco: usamos o {document} acima'**
   String receivingPixFromDocument(String document);
+
+  /// No description provided for @receivingDocumentCurrent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cadastrado: {masked}. Digite de novo para salvar.'**
+  String receivingDocumentCurrent(String masked);
 }
 
 class _AppLocalizationsDelegate

@@ -3702,4 +3702,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String receivingPixFromDocument(String document) {
     return 'Leave blank to use the ${document} above';
   }
+
+  @override
+  String receivingDocumentCurrent(String masked) {
+    return 'On file: ${masked}. Type it again to save.';
+  }
 }

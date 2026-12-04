@@ -1318,5 +1318,7 @@
   "receivingPrivacy": "Seu documento fica guardado com segurança e só aparece mascarado.",
   "receivingSetupCta": "Cadastrar para receber",
   "receivingPixFromDocument": "Em branco: usamos o {document} acima",
-  "@receivingPixFromDocument": {"placeholders": {"document": {"type": "String"}}}
+  "@receivingPixFromDocument": {"placeholders": {"document": {"type": "String"}}},
+  "receivingDocumentCurrent": "Cadastrado: {masked}. Digite de novo para salvar.",
+  "@receivingDocumentCurrent": {"placeholders": {"masked": {"type": "String"}}}
 }

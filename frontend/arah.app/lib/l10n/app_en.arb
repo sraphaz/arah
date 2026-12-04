@@ -1318,5 +1318,7 @@
   "receivingPrivacy": "Your document is stored securely and only shown masked.",
   "receivingSetupCta": "Set up payouts",
   "receivingPixFromDocument": "Leave blank to use the {document} above",
-  "@receivingPixFromDocument": {"placeholders": {"document": {"type": "String"}}}
+  "@receivingPixFromDocument": {"placeholders": {"document": {"type": "String"}}},
+  "receivingDocumentCurrent": "On file: {masked}. Type it again to save.",
+  "@receivingDocumentCurrent": {"placeholders": {"masked": {"type": "String"}}}
 }

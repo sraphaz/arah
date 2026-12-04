@@ -75,7 +75,6 @@ class SettingsScreen extends ConsumerWidget {
                 symbol: 'account_balance_wallet',
                 tone: ArahTone.water,
                 label: l10n.receivingTitle,
-                detail: l10n.receivingSettingsDetail,
                 onTap: () => context.push('/receiving-account'),
               ),
             ],

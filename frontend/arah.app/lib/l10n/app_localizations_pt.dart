@@ -3710,4 +3710,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String receivingPixFromDocument(String document) {
     return 'Em branco: usamos o ${document} acima';
   }
+
+  @override
+  String receivingDocumentCurrent(String masked) {
+    return 'Cadastrado: ${masked}. Digite de novo para salvar.';
+  }
 }

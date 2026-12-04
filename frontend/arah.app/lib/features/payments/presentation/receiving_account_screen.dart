@@ -153,8 +153,7 @@ class _ReceivingFormState extends ConsumerState<_ReceivingForm> {
           keyboardType: TextInputType.number,
           decoration: InputDecoration(
             labelText: cpf ? l10n.receivingCpfLabel : l10n.receivingCnpjLabel,
-            hintText: account?.documentMasked,
-            helperText: account == null ? null : l10n.receivingDocumentHint,
+            helperText: account == null ? null : l10n.receivingDocumentCurrent(account.documentMasked),
           ),
         ),
         Text(l10n.receivingPixTypeLabel, style: context.type.label),

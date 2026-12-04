@@ -38,15 +38,12 @@ public interface IStayRepository
     Task AddListingAsync(StayListing listing, CancellationToken cancellationToken);
     Task<StayListing?> GetListingAsync(Guid listingId, CancellationToken cancellationToken);
 
-<<<<<<< HEAD
-=======
     /// <summary>Várias hospedagens de uma vez (para montar listas sem uma consulta por item).</summary>
     Task<IReadOnlyList<StayListing>> ListListingsByIdsAsync(IReadOnlyCollection<Guid> listingIds, CancellationToken cancellationToken);
 
     /// <summary>Muda só o status (pausar e reativar não sobrescrevem edições feitas em outro aparelho).</summary>
     Task<bool> SetListingStatusAsync(Guid listingId, StayListingStatus status, DateTime nowUtc, CancellationToken cancellationToken);
 
->>>>>>> origin/main
     /// <summary>Grava os dados editáveis da hospedagem (título, preço, regras, status...).</summary>
     Task UpdateListingAsync(StayListing listing, CancellationToken cancellationToken);
 
@@ -98,4 +95,10 @@ public interface IStayRepository
         DateTime nowUtc,
         Func<StayRequest, OutboxMessage?> buildNotification,
         CancellationToken cancellationToken);
+
+    /// <summary>Marca a chegada (estadia aceita, ainda sem check-in) e grava o aviso junto.</summary>
+    Task<StayChange> TryCheckInAsync(Guid requestId, DateTime nowUtc, Func<StayRequest, OutboxMessage?> buildNotification, CancellationToken cancellationToken);
+
+    /// <summary>Marca a saída (depois do check-in) e grava o aviso junto.</summary>
+    Task<StayChange> TryCheckOutAsync(Guid requestId, DateTime nowUtc, Func<StayRequest, OutboxMessage?> buildNotification, CancellationToken cancellationToken);
 }

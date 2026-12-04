@@ -9,8 +9,21 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
-<<<<<<< HEAD
-=======
+### Adicionado — Hospedagem: limpeza, reserva automática e check-in pelo app (2026-12-04)
+
+- **Taxa de limpeza**: valor por estadia, somado uma vez ao total. Fica gravada no pedido, então mudar a taxa depois não altera o que já foi combinado.
+- **Reserva automática** (opção da hospedagem): com as datas livres, o pedido já entra aceito e as noites ficam ocupadas. As datas são conferidas com a hospedagem travada. Quem hospeda recebe o aviso "Nova reserva confirmada", e no app o botão final vira "Reservar".
+- **Instruções de chegada** (código da fechadura, Wi-Fi, chave): são privadas. Quem hospeda vê no anúncio; o hóspede vê com a estadia aceita, de 2 dias antes da entrada até a saída.
+- **Check-in e check-out pelo app**:
+  - o hóspede faz check-in a partir do dia da entrada, e quem hospeda é avisado;
+  - depois do check-in não dá mais para cancelar;
+  - o check-out pode ser marcado pelo hóspede ou por quem hospeda, e avisa a outra parte;
+  - o pedido mostra "Hospedado agora" e "Concluída".
+- **API**: `POST stays/requests/{id}/check-in` e `/check-out`. Os campos `cleaningFeeCents`, `instantBook` e `checkInInstructions` entram no anúncio; `cleaningFeeCents`, `checkedInAtUtc`, `checkedOutAtUtc`, `canCheckIn`, `canCheckOut` e `checkInInstructions` entram no pedido.
+- **Banco**: migração `AddStayCheckIn`, com colunas novas em `stay_listings` e `stay_requests`.
+- **Pagamento**: continua combinado entre as pessoas (simulado no app) até o provedor ser configurado. Com o provedor, a reserva automática vai esperar o Pix, e a limpeza vai para quem limpa.
+- Testes: reserva automática com limpeza, check-in e check-out com instruções (serviço), e no app a leitura da API, o total com limpeza, o botão Reservar, as instruções e o check-in.
+
 ### Adicionado — Pagamentos reais com provedor desacoplado, Asaas primeiro (2026-12-04)
 
 - A cobrança agora passa por uma interface neutra (`IPaymentProvider`: cobrar, consultar, estornar, ler o aviso do provedor). Trocar de provedor é escrever outra implementação e mudar `Payments:Provider`; checkout, serviços, tabelas e app não mudam. A spec é a `F07-pagamentos-asaas`, e o guia está em `docs/ops/PAGAMENTOS_PROVEDOR.md`.
@@ -28,7 +41,6 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - **Fica para depois**: cadastro de recebedores (subcontas), split por território, hospedagem com pagamento e compra coletiva com pagamento.
 - Testes: conector com HTTP simulado, adaptador e webhook pela API.
 
->>>>>>> origin/main
 ### Adicionado — Hospedagem, 1ª entrega da FASE18 (2026-12-04)
 
 - Estadias com quem é do território, como no `HostingScreen` e no `ReservaJourney` do handoff. Morador verificado anuncia uma casa inteira, um quarto privativo, uma cama em quarto compartilhado ou um camping, com preço por noite, capacidade, mínimo de noites e regras. Membros pedem a estadia, quem hospeda aprova, e o pagamento é combinado direto com essa pessoa (Pix ou dinheiro), porque a cobrança pela plataforma ainda não está ligada em produção. A spec é a `F18-hospedagem`.

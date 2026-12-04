@@ -31,8 +31,6 @@ public sealed class InMemoryStayRepository : IStayRepository
         }
     }
 
-<<<<<<< HEAD
-=======
     public Task<IReadOnlyList<StayListing>> ListListingsByIdsAsync(IReadOnlyCollection<Guid> listingIds, CancellationToken cancellationToken)
     {
         lock (Gate)
@@ -52,7 +50,6 @@ public sealed class InMemoryStayRepository : IStayRepository
         }
     }
 
->>>>>>> origin/main
     public Task UpdateListingAsync(StayListing listing, CancellationToken cancellationToken)
     {
         lock (Gate)
@@ -194,6 +191,28 @@ public sealed class InMemoryStayRepository : IStayRepository
 
             request.TryMove(from, to, nowUtc);
             return Task.FromResult(new StayChange(StayChangeOutcome.Done, buildNotification(request)));
+        }
+    }
+
+    public Task<StayChange> TryCheckInAsync(Guid requestId, DateTime nowUtc, Func<StayRequest, OutboxMessage?> buildNotification, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            var request = _store.StayRequests.FirstOrDefault(r => r.Id == requestId);
+            return Task.FromResult(request is not null && request.TryCheckIn(nowUtc)
+                ? new StayChange(StayChangeOutcome.Done, buildNotification(request))
+                : new StayChange(StayChangeOutcome.NotAllowed, null));
+        }
+    }
+
+    public Task<StayChange> TryCheckOutAsync(Guid requestId, DateTime nowUtc, Func<StayRequest, OutboxMessage?> buildNotification, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            var request = _store.StayRequests.FirstOrDefault(r => r.Id == requestId);
+            return Task.FromResult(request is not null && request.TryCheckOut(nowUtc)
+                ? new StayChange(StayChangeOutcome.Done, buildNotification(request))
+                : new StayChange(StayChangeOutcome.NotAllowed, null));
         }
     }
 

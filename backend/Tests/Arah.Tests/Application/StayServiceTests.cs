@@ -20,10 +20,7 @@ public sealed class StayServiceTests
 {
     private sealed record Fixture(
         StayService Service,
-<<<<<<< HEAD
-=======
         InMemoryStayRepository Repo,
->>>>>>> origin/main
         InMemoryTerritoryMembershipRepository Memberships,
         InMemoryUserBlockRepository Blocks,
         InMemoryDataStore Data,
@@ -51,15 +48,9 @@ public sealed class StayServiceTests
             new MembershipAccessRules(memberships, new InMemoryMembershipSettingsRepository(shared), users, new InMemoryFeatureFlagService()),
             CacheTestHelper.CreateDistributedCacheService());
         var blocks = new InMemoryUserBlockRepository(data);
-<<<<<<< HEAD
-        var service = new StayService(new InMemoryStayRepository(shared), memberships, access, users, blocks,
-            new InMemoryUnitOfWork(), new InMemoryOutbox(data));
-        return new Fixture(service, memberships, blocks, data, Guid.NewGuid());
-=======
         var repo = new InMemoryStayRepository(shared);
         var service = new StayService(repo, memberships, access, users, blocks, new InMemoryUnitOfWork(), new InMemoryOutbox(data));
         return new Fixture(service, repo, memberships, blocks, data, Guid.NewGuid());
->>>>>>> origin/main
     }
 
     private static async Task<Guid> MemberAsync(Fixture f, MembershipRole role)
@@ -75,9 +66,9 @@ public sealed class StayServiceTests
     }
 
     private static StayListingInput Input(long price = 18_000, int maxGuests = 4, int minNights = 2,
-        StayListingStatus status = StayListingStatus.Active) =>
+        StayListingStatus status = StayListingStatus.Active, long cleaning = 0, bool instant = false, string? instructions = null) =>
         new("Casa caiçara à beira-mar", "Varanda de frente para o mar.", StayKind.WholeHome, maxGuests, price, minNights,
-            "Sem festas.", status);
+            "Sem festas.", status, cleaning, instant, instructions);
 
     private static async Task<StayListing> HostAsync(Fixture f, Guid host, StayListingInput? input = null)
     {
@@ -208,8 +199,6 @@ public sealed class StayServiceTests
         Assert.Equal(CommunityError.NotFound,
             (await f.Service.RequestAsync(other, listing.Id, Today.AddDays(3), Today.AddDays(6), 1, null, CancellationToken.None)).Error);
     }
-<<<<<<< HEAD
-=======
 
     [Fact]
     public async Task EndedStay_CannotBeAccepted_AndStatusChangeKeepsTheContent()
@@ -237,5 +226,59 @@ public sealed class StayServiceTests
         var resumed = await f.Service.SetListingStatusAsync(host, listing.Id, StayListingStatus.Active, CancellationToken.None);
         Assert.Equal(StayListingStatus.Active, resumed.Value!.Listing.Status);
     }
->>>>>>> origin/main
+
+    [Fact]
+    public async Task InstantBook_ConfirmsRightAway_WithTheCleaningFee()
+    {
+        var f = Create();
+        var host = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await MemberAsync(f, MembershipRole.Visitor);
+        var bia = await MemberAsync(f, MembershipRole.Visitor);
+        var listing = await HostAsync(f, host, Input(cleaning: 6_000, instant: true));
+        var checkIn = Today.AddDays(7);
+
+        var booked = await f.Service.RequestAsync(ana, listing.Id, checkIn, checkIn.AddDays(2), 2, null, CancellationToken.None);
+
+        Assert.Equal(StayRequestStatus.Accepted, booked.Value!.Request.Status);
+        Assert.Equal(6_000, booked.Value.Request.CleaningFeeCents);
+        Assert.Equal(2 * 18_000 + 6_000, booked.Value.Request.TotalCents);
+        Assert.Equal(new[] { host }, f.Dispatched.Single(d => d.Kind == "stay.booked").Recipients);
+        Assert.Equal(CommunityError.Conflict,
+            (await f.Service.RequestAsync(bia, listing.Id, checkIn.AddDays(1), checkIn.AddDays(3), 1, null, CancellationToken.None)).Error);
+
+        // Mudar a taxa depois não muda o que já foi combinado.
+        await f.Service.UpdateListingAsync(host, listing.Id, Input(cleaning: 9_000, instant: true), CancellationToken.None);
+        Assert.Equal(6_000, (await f.Service.GetRequestAsync(ana, booked.Value.Request.Id, CancellationToken.None)).Value!.Request.CleaningFeeCents);
+    }
+
+    [Fact]
+    public async Task CheckInAndOut_ThroughTheApp_WithPrivateInstructions()
+    {
+        var f = Create();
+        var host = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await MemberAsync(f, MembershipRole.Visitor);
+        var listing = await HostAsync(f, host, Input(instructions: "Chave no vaso azul. Wi-Fi: maresia2026"));
+
+        // Estadia que começa hoje; antes de aceitar, o hóspede não vê as instruções nem faz check-in.
+        var asked = await f.Service.RequestAsync(ana, listing.Id, Today, Today.AddDays(2), 2, null, CancellationToken.None);
+        Assert.Null(asked.Value!.CheckInInstructions);
+        Assert.Equal(CommunityError.Conflict, (await f.Service.CheckInAsync(ana, asked.Value.Request.Id, CancellationToken.None)).Error);
+
+        var accepted = await f.Service.AcceptAsync(host, asked.Value.Request.Id, CancellationToken.None);
+        Assert.Equal("Chave no vaso azul. Wi-Fi: maresia2026", (await f.Service.GetRequestAsync(ana, accepted.Value!.Request.Id, CancellationToken.None)).Value!.CheckInInstructions);
+        Assert.Equal(CommunityError.Conflict, (await f.Service.CheckOutAsync(ana, asked.Value.Request.Id, CancellationToken.None)).Error);
+        Assert.Equal(CommunityError.Forbidden, (await f.Service.CheckInAsync(host, asked.Value.Request.Id, CancellationToken.None)).Error);
+
+        var inStay = await f.Service.CheckInAsync(ana, asked.Value.Request.Id, CancellationToken.None);
+        Assert.NotNull(inStay.Value!.Request.CheckedInAtUtc);
+        Assert.Equal(new[] { host }, f.Dispatched.Single(d => d.Kind == "stay.checkedin").Recipients);
+        Assert.Equal(CommunityError.Conflict, (await f.Service.CheckInAsync(ana, asked.Value.Request.Id, CancellationToken.None)).Error);
+        Assert.Equal(CommunityError.Conflict, (await f.Service.CancelAsync(ana, asked.Value.Request.Id, CancellationToken.None)).Error);
+
+        var done = await f.Service.CheckOutAsync(host, asked.Value.Request.Id, CancellationToken.None);
+        Assert.NotNull(done.Value!.Request.CheckedOutAtUtc);
+        Assert.Equal(new[] { ana }, f.Dispatched.Single(d => d.Kind == "stay.checkedout").Recipients);
+        Assert.Null(done.Value.Request.CanSeeCheckInInstructions(Today) ? "visible" : null);
+        Assert.Equal(CommunityError.Conflict, (await f.Service.CheckOutAsync(ana, asked.Value.Request.Id, CancellationToken.None)).Error);
+    }
 }

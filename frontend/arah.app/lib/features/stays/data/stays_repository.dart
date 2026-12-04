@@ -40,6 +40,9 @@ class StaysRepository {
     required int minNights,
     String? houseRules,
     bool active = true,
+    int cleaningFeeCents = 0,
+    bool instantBook = false,
+    String? checkInInstructions,
   }) async {
     final body = {
       'territoryId': territoryId,
@@ -51,6 +54,9 @@ class StaysRepository {
       'minNights': minNights,
       if (houseRules != null && houseRules.trim().isNotEmpty) 'houseRules': houseRules.trim(),
       'status': active ? 'Active' : 'Paused',
+      'cleaningFeeCents': cleaningFeeCents,
+      'instantBook': instantBook,
+      if (checkInInstructions != null) 'checkInInstructions': checkInInstructions.trim(),
     };
     final response = id == null
         ? await _client.post(_journey, '', body: body)
@@ -59,8 +65,6 @@ class StaysRepository {
     return _listing(response.data, response.statusCode);
   }
 
-<<<<<<< HEAD
-=======
   /// PUT stays/{id}/status — pausa ou reativa, sem mandar o resto dos dados.
   Future<StayListing> setStatus(String id, {required bool active}) async {
     final response = await _client.put(_journey, '${Uri.encodeComponent(id)}/status', body: {'status': active ? 'Active' : 'Paused'});
@@ -68,7 +72,6 @@ class StaysRepository {
     return _listing(response.data, response.statusCode);
   }
 
->>>>>>> origin/main
   /// POST stays/{id}/requests — pede uma estadia.
   Future<StayRequest> request(String listingId,
       {required DateTime checkIn, required DateTime checkOut, required int guests, String? message}) async {
@@ -99,6 +102,10 @@ class StaysRepository {
   Future<StayRequest> decline(String requestId) => _action(requestId, 'decline');
 
   Future<StayRequest> cancel(String requestId) => _action(requestId, 'cancel');
+
+  Future<StayRequest> checkIn(String requestId) => _action(requestId, 'check-in');
+
+  Future<StayRequest> checkOut(String requestId) => _action(requestId, 'check-out');
 
   Future<StayRequest> _action(String requestId, String action) async {
     final response = await _client.post(_journey, 'requests/${Uri.encodeComponent(requestId)}/$action');

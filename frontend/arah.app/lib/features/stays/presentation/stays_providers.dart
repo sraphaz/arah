@@ -135,6 +135,9 @@ class StaysActions {
     required int minNights,
     String? houseRules,
     bool active = true,
+    int cleaningFeeCents = 0,
+    bool instantBook = false,
+    String? checkInInstructions,
   }) async {
     final listing = await _repo.save(
       id: id,
@@ -147,14 +150,15 @@ class StaysActions {
       minNights: minNights,
       houseRules: houseRules,
       active: active,
+      cleaningFeeCents: cleaningFeeCents,
+      instantBook: instantBook,
+      checkInInstructions: checkInInstructions,
     );
     _ref.invalidate(stayDetailProvider(listing.id));
     _invalidateListings(listing.territoryId);
     return listing;
   }
 
-<<<<<<< HEAD
-=======
   Future<StayListing> setStatus(String id, {required bool active}) async {
     final listing = await _repo.setStatus(id, active: active);
     _ref.invalidate(stayDetailProvider(listing.id));
@@ -162,7 +166,6 @@ class StaysActions {
     return listing;
   }
 
->>>>>>> origin/main
   Future<StayRequest> request(String listingId,
           {required DateTime checkIn, required DateTime checkOut, required int guests, String? message}) =>
       _after(_repo.request(listingId, checkIn: checkIn, checkOut: checkOut, guests: guests, message: message));
@@ -172,6 +175,10 @@ class StaysActions {
   Future<StayRequest> decline(String requestId) => _after(_repo.decline(requestId));
 
   Future<StayRequest> cancel(String requestId) => _after(_repo.cancel(requestId));
+
+  Future<StayRequest> checkIn(String requestId) => _after(_repo.checkIn(requestId));
+
+  Future<StayRequest> checkOut(String requestId) => _after(_repo.checkOut(requestId));
 
   Future<StayRequest> _after(Future<StayRequest> action) async {
     final request = await action;

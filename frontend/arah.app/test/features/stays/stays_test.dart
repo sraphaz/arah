@@ -7,10 +7,7 @@ import 'package:arah_app/features/stays/data/stays_repository.dart';
 import 'package:arah_app/features/stays/presentation/stay_listing_sheet.dart';
 import 'package:arah_app/features/stays/presentation/stay_request_card.dart';
 import 'package:arah_app/features/stays/presentation/stay_request_journey.dart';
-<<<<<<< HEAD
-=======
 import 'package:arah_app/features/stays/presentation/stay_widgets.dart';
->>>>>>> origin/main
 import 'package:arah_app/features/stays/presentation/stays_providers.dart';
 import 'package:arah_app/features/stays/presentation/stays_screen.dart';
 import 'package:arah_app/l10n/app_localizations.dart';
@@ -27,7 +24,14 @@ class _FakeMembershipNotifier extends MembershipNotifier {
   Future<void> refresh() async {}
 }
 
-StayListing _listing({bool host = false, List<StayBookedRange> booked = const [], int minNights = 2}) => StayListing(
+StayListing _listing({
+  bool host = false,
+  List<StayBookedRange> booked = const [],
+  int minNights = 2,
+  int cleaning = 0,
+  bool instant = false,
+}) =>
+    StayListing(
       id: 'l1',
       territoryId: 't1',
       title: 'Casa caiçara à beira-mar',
@@ -40,9 +44,11 @@ StayListing _listing({bool host = false, List<StayBookedRange> booked = const []
       hostName: host ? 'Eu' : 'Dona Marta',
       isHost: host,
       booked: booked,
+      cleaningFeeCents: cleaning,
+      instantBook: instant,
     );
 
-StayRequest _request({bool host = false, String status = 'Pending'}) => StayRequest(
+StayRequest _request({bool host = false, String status = 'Pending', bool canCheckIn = false, String? instructions}) => StayRequest(
       id: 'r1',
       listingId: 'l1',
       territoryId: 't1',
@@ -61,6 +67,8 @@ StayRequest _request({bool host = false, String status = 'Pending'}) => StayRequ
       nightlyPriceCents: 18000,
       totalCents: 54000,
       status: status,
+      canCheckIn: canCheckIn,
+      checkInInstructions: instructions,
     );
 
 class _FakeRepo implements StaysRepository {
@@ -99,6 +107,12 @@ class _FakeRepo implements StaysRepository {
   }
 
   @override
+  Future<StayRequest> checkIn(String requestId) async {
+    calls.add('checkin:$requestId');
+    return _request(status: 'Accepted');
+  }
+
+  @override
   Future<StayListing> save({
     String? id,
     required String territoryId,
@@ -110,8 +124,11 @@ class _FakeRepo implements StaysRepository {
     required int minNights,
     String? houseRules,
     bool active = true,
+    int cleaningFeeCents = 0,
+    bool instantBook = false,
+    String? checkInInstructions,
   }) async {
-    calls.add('save:$title:${kind.api}:$maxGuests:$nightlyPriceCents:$minNights');
+    calls.add('save:$title:${kind.api}:$maxGuests:$nightlyPriceCents:$minNights:$cleaningFeeCents:$instantBook');
     return _listing(host: true);
   }
 
@@ -182,13 +199,10 @@ void main() {
     expect(firstFreeCheckIn(listing, DateTime(2027, 6, 1), 2), DateTime(2027, 6, 5));
     expect(firstFreeCheckIn(listing, DateTime(2027, 6, 1), 1), DateTime(2027, 6, 5));
     expect(firstFreeCheckIn(_listing(), DateTime(2027, 6, 1), 2), DateTime(2027, 6, 2));
-<<<<<<< HEAD
-=======
     // Tudo ocupado no horizonte do calendário: não há data para sugerir.
     final full = _listing(booked: [StayBookedRange(checkIn: DateTime(2027, 6, 1), checkOut: DateTime(2028, 7, 1))]);
     expect(firstFreeCheckIn(full, DateTime(2027, 6, 1), 1), isNull);
     expect(stayAddDays(DateTime(2027, 10, 31), 1), DateTime(2027, 11, 1));
->>>>>>> origin/main
   });
 
   test('avisos da hospedagem abrem a aba certa', () {
@@ -280,7 +294,7 @@ void main() {
     await tester.scrollUntilVisible(publish, 200, scrollable: find.byType(Scrollable).first);
     await tester.tap(publish);
     await tester.pumpAndSettle();
-    expect(repo.calls, contains('save:Quarto na vila:PrivateRoom:2:9000:2'));
+    expect(repo.calls, contains('save:Quarto na vila:PrivateRoom:2:9000:2:0:false'));
   });
 
   testWidgets('hospedar mostra os pedidos recebidos e minhas hospedagens', (tester) async {
@@ -288,12 +302,6 @@ void main() {
     await tester.pumpWidget(_app(repo, const StaysScreen(initialTab: StaysTab.hosting)));
     await tester.pumpAndSettle();
     expect(find.text('Anunciar hospedagem'), findsOneWidget);
-<<<<<<< HEAD
-    expect(find.text('Pedidos recebidos'), findsOneWidget);
-    expect(find.text('Hóspede: Ana Ribeiro'), findsOneWidget);
-    expect(repo.calls, containsAll(['list:mine', 'requests:host']));
-  });
-=======
     expect(find.text('Hóspede: Ana Ribeiro'), findsOneWidget);
     expect(repo.calls, containsAll(['list:mine', 'requests:host']));
   });
@@ -313,5 +321,63 @@ void main() {
     expect(stayGuestsUpToText(l10n, 1), 'até 1 hóspede');
     expect(stayNightsBetween(DateTime(2027, 6, 13), DateTime(2027, 6, 16)), 3);
   });
->>>>>>> origin/main
+
+  test('limpeza, reserva automática e check-in vêm da API', () {
+    final listing = StayListing.fromJson({
+      'id': 'l1',
+      'title': 'Casa',
+      'kind': 'WholeHome',
+      'maxGuests': 4,
+      'nightlyPriceCents': 18000,
+      'cleaningFeeCents': 6000,
+      'instantBook': true,
+      'host': {'userId': 'u2', 'displayName': 'Marta'},
+    })!;
+    expect(listing.instantBook, isTrue);
+    expect(listing.totalFor(2), 42000);
+
+    final request = StayRequest.fromJson({
+      'id': 'r1',
+      'checkIn': '2027-06-13',
+      'checkOut': '2027-06-15',
+      'status': 'Accepted',
+      'cleaningFeeCents': 6000,
+      'checkedInAtUtc': '2027-06-13T15:00:00Z',
+      'canCheckOut': true,
+      'checkInInstructions': 'Chave no vaso azul',
+    })!;
+    expect(request.isInStay, isTrue);
+    expect(request.canCheckOut, isTrue);
+    expect(request.canCancel(DateTime(2027, 6, 1)), isFalse);
+    expect(request.checkInInstructions, 'Chave no vaso azul');
+  });
+
+  testWidgets('reserva automática mostra a limpeza no total e reserva direto', (tester) async {
+    final repo = _FakeRepo();
+    await tester.pumpWidget(_app(repo, StayRequestJourney(listing: _listing(cleaning: 6000, instant: true), today: DateTime(2027, 6, 1))));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continuar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continuar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Limpeza'), findsOneWidget);
+    expect(find.textContaining('420'), findsOneWidget);
+    expect(find.textContaining('reserva automática'), findsOneWidget);
+    await tester.tap(find.text('Reservar'));
+    await tester.pumpAndSettle();
+    expect(repo.calls.where((c) => c.startsWith('request:')), hasLength(1));
+  });
+
+  testWidgets('hóspede vê as instruções e faz check-in', (tester) async {
+    final repo = _FakeRepo();
+    final request = _request(status: 'Accepted', canCheckIn: true, instructions: 'Chave no vaso azul');
+    await tester.pumpWidget(_app(repo, Scaffold(body: SingleChildScrollView(child: StayRequestCard(request: request)))));
+    await tester.pumpAndSettle();
+    expect(find.text('Como chegar'), findsOneWidget);
+    expect(find.text('Chave no vaso azul'), findsOneWidget);
+    await tester.tap(find.text('Fazer check-in'));
+    await tester.pumpAndSettle();
+    expect(repo.calls, contains('checkin:r1'));
+  });
 }

@@ -17,16 +17,6 @@ Future<StayRequest?> openStayRequestJourney(BuildContext context, StayListing li
   );
 }
 
-<<<<<<< HEAD
-/// Primeira data livre a partir de amanhã que comporta [nights] noites.
-DateTime firstFreeCheckIn(StayListing listing, DateTime today, int nights) {
-  var day = DateTime(today.year, today.month, today.day).add(const Duration(days: 1));
-  for (var i = 0; i < 365; i++) {
-    if (listing.isFree(day, day.add(Duration(days: nights)))) return day;
-    day = day.add(const Duration(days: 1));
-  }
-  return day;
-=======
 /// Até quantos dias à frente dá para escolher a entrada (o mesmo limite do calendário).
 const stayBookingHorizonDays = 364;
 
@@ -41,7 +31,6 @@ DateTime? firstFreeCheckIn(StayListing listing, DateTime today, int nights) {
     if (listing.isFree(day, stayAddDays(day, nights))) return day;
   }
   return null;
->>>>>>> origin/main
 }
 
 /// Reserva em três passos, como o `ReservaJourney` do handoff: quando, quantas pessoas e revisão.
@@ -61,23 +50,14 @@ class StayRequestJourney extends ConsumerStatefulWidget {
 class _StayRequestJourneyState extends ConsumerState<StayRequestJourney> {
   int _step = 0;
   late int _nights = widget.listing.minNights;
-<<<<<<< HEAD
-  late DateTime _checkIn = firstFreeCheckIn(widget.listing, widget.today ?? DateTime.now(), _nights);
-=======
   late final DateTime? _firstFree = firstFreeCheckIn(widget.listing, widget.today ?? DateTime.now(), _nights);
   late DateTime _checkIn = _firstFree ?? stayAddDays(widget.today ?? DateTime.now(), 1);
->>>>>>> origin/main
   int _guests = 1;
   final _message = TextEditingController();
   bool _sending = false;
 
-<<<<<<< HEAD
-  DateTime get _checkOut => _checkIn.add(Duration(days: _nights));
-  bool get _free => widget.listing.isFree(_checkIn, _checkOut);
-=======
   DateTime get _checkOut => stayAddDays(_checkIn, _nights);
   bool get _free => _firstFree != null && widget.listing.isFree(_checkIn, _checkOut);
->>>>>>> origin/main
 
   @override
   void dispose() {
@@ -92,11 +72,7 @@ class _StayRequestJourneyState extends ConsumerState<StayRequestJourney> {
       context: context,
       initialDate: _checkIn,
       firstDate: first,
-<<<<<<< HEAD
-      lastDate: first.add(const Duration(days: 364)),
-=======
       lastDate: stayAddDays(first, stayBookingHorizonDays),
->>>>>>> origin/main
       // Noites já ocupadas não podem ser o dia de entrada.
       selectableDayPredicate: (day) => !widget.listing.booked.any((b) => b.coversNight(day)),
     );
@@ -115,7 +91,10 @@ class _StayRequestJourneyState extends ConsumerState<StayRequestJourney> {
             message: _message.text,
           );
       if (!mounted) return;
-      showSuccessSnackBar(context, l10n.stayRequestSent(widget.listing.hostName));
+      showSuccessSnackBar(
+        context,
+        request.isAccepted ? l10n.stayBookedMsg(widget.listing.hostName) : l10n.stayRequestSent(widget.listing.hostName),
+      );
       Navigator.of(context).pop(request);
     } catch (e) {
       if (!mounted) return;
@@ -129,7 +108,7 @@ class _StayRequestJourneyState extends ConsumerState<StayRequestJourney> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final listing = widget.listing;
-    final total = listing.nightlyPriceCents * _nights;
+    final total = listing.totalFor(_nights);
     return PopScope(
       canPop: !_sending,
       child: ArahJourneyShell(
@@ -140,7 +119,9 @@ class _StayRequestJourneyState extends ConsumerState<StayRequestJourney> {
           if (!_sending) Navigator.of(context).pop();
         },
         onBack: _step > 0 && !_sending ? () => setState(() => _step -= 1) : null,
-        primaryActionLabel: _step < 2 ? l10n.continueButton : l10n.stayJourneySend,
+        primaryActionLabel: _step < 2
+            ? l10n.continueButton
+            : (listing.instantBook ? l10n.stayJourneyBook : l10n.stayJourneySend),
         primaryEnabled: !_sending && (_step != 0 || _free),
         primaryLoading: _sending,
         onPrimaryAction: _sending || (_step == 0 && !_free)
@@ -154,8 +135,6 @@ class _StayRequestJourneyState extends ConsumerState<StayRequestJourney> {
                 const SizedBox(height: ArahSpace.xxs),
                 Text('${listing.title} · ${listing.hostName}', style: context.type.caption),
                 const SizedBox(height: ArahSpace.lg),
-<<<<<<< HEAD
-=======
                 if (_firstFree == null)
                   ArahNotice(
                     symbol: 'calendar_month',
@@ -163,7 +142,6 @@ class _StayRequestJourneyState extends ConsumerState<StayRequestJourney> {
                     child: Text(l10n.stayNoDates, style: context.type.bodySm),
                   )
                 else
->>>>>>> origin/main
                 ArahCard(
                   onTap: _pickDate,
                   padding: const EdgeInsets.all(ArahSpace.lg),
@@ -197,11 +175,7 @@ class _StayRequestJourneyState extends ConsumerState<StayRequestJourney> {
                 const SizedBox(height: ArahSpace.sm),
                 Text(l10n.stayCheckOutOn(stayDay(context, _checkOut)), style: context.type.caption),
                 if (listing.minNights > 1) Text(l10n.stayMinNights('${listing.minNights}'), style: context.type.caption),
-<<<<<<< HEAD
-                if (!_free) ...[
-=======
                 if (!_free && _firstFree != null) ...[
->>>>>>> origin/main
                   const SizedBox(height: ArahSpace.md),
                   ArahNotice(
                     symbol: 'calendar_month',
@@ -216,11 +190,7 @@ class _StayRequestJourneyState extends ConsumerState<StayRequestJourney> {
               children: [
                 Text(l10n.stayJourneyWho, style: context.type.title),
                 const SizedBox(height: ArahSpace.xxs),
-<<<<<<< HEAD
-                Text(l10n.stayGuestsUpTo('${listing.maxGuests}'), style: context.type.caption),
-=======
                 Text(stayGuestsUpToText(l10n, listing.maxGuests), style: context.type.caption),
->>>>>>> origin/main
                 const SizedBox(height: ArahSpace.lg),
                 StayCounter(
                   label: l10n.stayGuests,
@@ -278,6 +248,8 @@ class _StayRequestJourneyState extends ConsumerState<StayRequestJourney> {
                         label: l10n.stayNightsLabel,
                         value: '$_nights × ${stayPrice(context, listing.nightlyPriceCents)}',
                       ),
+                      if (listing.cleaningFeeCents > 0)
+                        StayReviewRow(symbol: 'auto_awesome', label: l10n.stayCleaning, value: stayPrice(context, listing.cleaningFeeCents)),
                       StayReviewRow(symbol: 'group', label: l10n.stayGuests, value: '$_guests'),
                       Padding(
                         padding: const EdgeInsets.only(top: ArahSpace.sm, bottom: ArahSpace.xs),
@@ -292,6 +264,14 @@ class _StayRequestJourneyState extends ConsumerState<StayRequestJourney> {
                   ),
                 ),
                 const SizedBox(height: ArahSpace.md),
+                if (listing.instantBook)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: ArahSpace.md),
+                    child: ArahNotice(
+                      symbol: 'event_available',
+                      child: Text(l10n.stayInstantNotice, style: context.type.bodySm),
+                    ),
+                  ),
                 ArahNotice(
                   symbol: 'payments',
                   tone: ArahTone.water,

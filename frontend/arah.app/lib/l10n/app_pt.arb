@@ -1219,12 +1219,30 @@
   "stayPause": "Pausar hospedagem",
   "stayResume": "Reativar hospedagem",
   "stayPausedMsg": "Hospedagem pausada. Ela some da lista.",
-<<<<<<< HEAD
-  "stayResumedMsg": "Hospedagem reativada."
-=======
   "stayResumedMsg": "Hospedagem reativada.",
   "stayGuestsUpToOne": "até 1 hóspede",
   "stayOneNight": "1 noite",
-  "stayNoDates": "Não há datas livres nos próximos 12 meses. Converse com quem hospeda."
->>>>>>> origin/main
+  "stayNoDates": "Não há datas livres nos próximos 12 meses. Converse com quem hospeda.",
+  "stayCleaningLabel": "Taxa de limpeza (opcional)",
+  "stayCleaningHint": "Cobrada uma vez por estadia, somada ao total.",
+  "stayCleaning": "Limpeza",
+  "stayCleaningPlus": "+ {price} de limpeza",
+  "@stayCleaningPlus": {"placeholders": {"price": {"type": "String"}}},
+  "stayInstantLabel": "Reserva automática",
+  "stayInstantHint": "Com as datas livres, o pedido já entra aceito, sem você precisar responder.",
+  "stayInstantBadge": "Reserva automática",
+  "stayInstantNotice": "Esta hospedagem tem reserva automática: com as datas livres, a estadia já fica confirmada.",
+  "stayJourneyBook": "Reservar",
+  "stayBookedMsg": "Reserva confirmada. {name} foi avisado.",
+  "@stayBookedMsg": {"placeholders": {"name": {"type": "String"}}},
+  "stayInstructionsLabel": "Instruções de chegada (privadas)",
+  "stayInstructionsHint": "Código da fechadura, Wi-Fi, onde pegar a chave. Só o hóspede confirmado vê, a partir de 2 dias antes da entrada.",
+  "stayInstructionsTitle": "Como chegar",
+  "stayCheckInAction": "Fazer check-in",
+  "stayCheckOutAction": "Fazer check-out",
+  "stayCheckOutAsk": "Marcar a saída desta estadia? A outra pessoa é avisada.",
+  "stayCheckedInMsg": "Check-in feito. Boa estadia!",
+  "stayCheckedOutMsg": "Check-out feito.",
+  "stayStatusInStay": "Hospedado agora",
+  "stayStatusFinished": "Concluída"
 }

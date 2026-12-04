@@ -55,7 +55,10 @@ public sealed class StayListing
         string houseRules,
         StayListingStatus status,
         DateTime createdAtUtc,
-        DateTime updatedAtUtc)
+        DateTime updatedAtUtc,
+        long cleaningFeeCents = 0,
+        bool instantBook = false,
+        string? checkInInstructions = null)
     {
         if (id == Guid.Empty) throw new ArgumentException("Id is required.", nameof(id));
         if (territoryId == Guid.Empty) throw new ArgumentException("Territory is required.", nameof(territoryId));
@@ -65,7 +68,8 @@ public sealed class StayListing
         TerritoryId = territoryId;
         HostUserId = hostUserId;
         CreatedAtUtc = createdAtUtc;
-        Update(title, description, kind, maxGuests, nightlyPriceCents, minNights, houseRules, status, updatedAtUtc);
+        Update(title, description, kind, maxGuests, nightlyPriceCents, minNights, houseRules, status, updatedAtUtc,
+            cleaningFeeCents, instantBook, checkInInstructions);
     }
 
     public Guid Id { get; }
@@ -85,12 +89,23 @@ public sealed class StayListing
     public int MinNights { get; private set; }
 
     public string HouseRules { get; private set; } = string.Empty;
+
+    /// <summary>Taxa de limpeza por estadia (uma vez, não por noite), em centavos.</summary>
+    public long CleaningFeeCents { get; private set; }
+
+    /// <summary>Reserva automática: com as datas livres, o pedido já entra aceito, sem esperar quem hospeda.</summary>
+    public bool InstantBook { get; private set; }
+
+    /// <summary>
+    /// Instruções de chegada (código da fechadura, Wi-Fi, onde pegar a chave). Privadas: só quem hospeda
+    /// e o hóspede com estadia aceita, perto da data, veem.
+    /// </summary>
+    public string CheckInInstructions { get; private set; } = string.Empty;
+
     public StayListingStatus Status { get; private set; }
     public DateTime CreatedAtUtc { get; }
     public DateTime UpdatedAtUtc { get; private set; }
 
-<<<<<<< HEAD
-=======
     /// <summary>Pausa ou reativa sem mexer no resto.</summary>
     public void SetStatus(StayListingStatus status, DateTime updatedAtUtc)
     {
@@ -100,7 +115,6 @@ public sealed class StayListing
         UpdatedAtUtc = updatedAtUtc;
     }
 
->>>>>>> origin/main
     /// <summary>Troca os dados da hospedagem (validando tudo de novo).</summary>
     public void Update(
         string title,
@@ -111,9 +125,17 @@ public sealed class StayListing
         int minNights,
         string houseRules,
         StayListingStatus status,
-        DateTime updatedAtUtc)
+        DateTime updatedAtUtc,
+        long cleaningFeeCents = 0,
+        bool instantBook = false,
+        string? checkInInstructions = null)
     {
         title = title?.Trim() ?? string.Empty;
+        checkInInstructions = checkInInstructions?.Trim() ?? string.Empty;
+        if (cleaningFeeCents < 0 || cleaningFeeCents > MaxNightlyPriceCents)
+            throw new ArgumentException("Cleaning fee is out of range.", nameof(cleaningFeeCents));
+        if (checkInInstructions.Length > MaxHouseRulesLength)
+            throw new ArgumentException($"Check-in instructions must have at most {MaxHouseRulesLength} characters.", nameof(checkInInstructions));
         description = description?.Trim() ?? string.Empty;
         houseRules = houseRules?.Trim() ?? string.Empty;
         if (title.Length == 0 || title.Length > MaxTitleLength)
@@ -140,6 +162,9 @@ public sealed class StayListing
         NightlyPriceCents = nightlyPriceCents;
         MinNights = minNights;
         HouseRules = houseRules;
+        CleaningFeeCents = cleaningFeeCents;
+        InstantBook = instantBook;
+        CheckInInstructions = checkInInstructions;
         Status = status;
         UpdatedAtUtc = updatedAtUtc;
     }
@@ -183,9 +208,13 @@ public sealed class StayRequest
         long nightlyPriceCents,
         StayRequestStatus status,
         DateTime createdAtUtc,
-        DateTime updatedAtUtc)
+        DateTime updatedAtUtc,
+        long cleaningFeeCents = 0,
+        DateTime? checkedInAtUtc = null,
+        DateTime? checkedOutAtUtc = null)
     {
         if (id == Guid.Empty) throw new ArgumentException("Id is required.", nameof(id));
+        if (cleaningFeeCents < 0) throw new ArgumentException("Cleaning fee is out of range.", nameof(cleaningFeeCents));
         if (listingId == Guid.Empty) throw new ArgumentException("Listing is required.", nameof(listingId));
         if (guestUserId == Guid.Empty) throw new ArgumentException("Guest is required.", nameof(guestUserId));
         if (guestUserId == hostUserId) throw new ArgumentException("The host cannot request their own stay.", nameof(guestUserId));
@@ -208,6 +237,9 @@ public sealed class StayRequest
         Guests = guests;
         Message = message;
         NightlyPriceCents = nightlyPriceCents;
+        CleaningFeeCents = cleaningFeeCents;
+        CheckedInAtUtc = checkedInAtUtc;
+        CheckedOutAtUtc = checkedOutAtUtc;
         Status = status;
         CreatedAtUtc = createdAtUtc;
         UpdatedAtUtc = updatedAtUtc;
@@ -223,12 +255,52 @@ public sealed class StayRequest
     public int Guests { get; }
     public string Message { get; }
     public long NightlyPriceCents { get; }
+
+    /// <summary>Taxa de limpeza combinada no pedido (gravada como estava na hora do pedido).</summary>
+    public long CleaningFeeCents { get; }
+
+    /// <summary>Quando o hóspede marcou a chegada pelo app.</summary>
+    public DateTime? CheckedInAtUtc { get; private set; }
+
+    /// <summary>Quando a saída foi marcada (pelo hóspede ou por quem hospeda).</summary>
+    public DateTime? CheckedOutAtUtc { get; private set; }
+
     public StayRequestStatus Status { get; private set; }
     public DateTime CreatedAtUtc { get; }
     public DateTime UpdatedAtUtc { get; private set; }
 
     public int Nights => CheckOut.DayNumber - CheckIn.DayNumber;
-    public long TotalCents => Nights * NightlyPriceCents;
+    public long TotalCents => Nights * NightlyPriceCents + CleaningFeeCents;
+
+    /// <summary>
+    /// Instruções de chegada liberadas para o hóspede: estadia aceita, a partir de 2 dias antes da
+    /// entrada e até a saída.
+    /// </summary>
+    public bool CanSeeCheckInInstructions(DateOnly today) =>
+        Status == StayRequestStatus.Accepted && CheckedOutAtUtc is null && today >= CheckIn.AddDays(-2) && today <= CheckOut;
+
+    /// <summary>Check-in pelo app: aceita, a partir do dia da entrada (com um dia de folga de fuso), antes da saída.</summary>
+    public bool CanCheckIn(DateOnly today) =>
+        Status == StayRequestStatus.Accepted && CheckedInAtUtc is null && today >= CheckIn.AddDays(-1) && today <= CheckOut;
+
+    /// <summary>Check-out: depois do check-in.</summary>
+    public bool CanCheckOut() => Status == StayRequestStatus.Accepted && CheckedInAtUtc is not null && CheckedOutAtUtc is null;
+
+    public bool TryCheckIn(DateTime nowUtc)
+    {
+        if (CheckedInAtUtc is not null || Status != StayRequestStatus.Accepted) return false;
+        CheckedInAtUtc = nowUtc;
+        UpdatedAtUtc = nowUtc;
+        return true;
+    }
+
+    public bool TryCheckOut(DateTime nowUtc)
+    {
+        if (!CanCheckOut()) return false;
+        CheckedOutAtUtc = nowUtc;
+        UpdatedAtUtc = nowUtc;
+        return true;
+    }
 
     /// <summary>As datas se cruzam com [<paramref name="checkIn"/>, <paramref name="checkOut"/>).</summary>
     public bool Overlaps(DateOnly checkIn, DateOnly checkOut) => CheckIn < checkOut && checkIn < CheckOut;

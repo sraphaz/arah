@@ -15,7 +15,10 @@ public sealed record StayListingInput(
     long NightlyPriceCents,
     int MinNights,
     string? HouseRules,
-    StayListingStatus Status);
+    StayListingStatus Status,
+    long CleaningFeeCents = 0,
+    bool InstantBook = false,
+    string? CheckInInstructions = null);
 
 /// <summary>Uma hospedagem como a pessoa vê: com o nome de quem hospeda e as datas já ocupadas.</summary>
 public sealed record StayListingView(
@@ -31,7 +34,8 @@ public sealed record StayRequestView(
     StayKind ListingKind,
     string HostDisplayName,
     string GuestDisplayName,
-    bool IsHost);
+    bool IsHost,
+    string? CheckInInstructions = null);
 
 public sealed record StayListingPage(IReadOnlyList<StayListingView> Items, bool HasMore);
 
@@ -97,7 +101,7 @@ public sealed class StayService
             var now = DateTime.UtcNow;
             listing = new StayListing(Guid.NewGuid(), territoryId, userId, input.Title, input.Description ?? string.Empty,
                 input.Kind, input.MaxGuests, input.NightlyPriceCents, input.MinNights, input.HouseRules ?? string.Empty,
-                input.Status, now, now);
+                input.Status, now, now, input.CleaningFeeCents, input.InstantBook, input.CheckInInstructions);
         }
         catch (ArgumentException ex)
         {
@@ -130,7 +134,8 @@ public sealed class StayService
         try
         {
             listing.Update(input.Title, input.Description ?? string.Empty, input.Kind, input.MaxGuests,
-                input.NightlyPriceCents, input.MinNights, input.HouseRules ?? string.Empty, input.Status, DateTime.UtcNow);
+                input.NightlyPriceCents, input.MinNights, input.HouseRules ?? string.Empty, input.Status, DateTime.UtcNow,
+                input.CleaningFeeCents, input.InstantBook, input.CheckInInstructions);
         }
         catch (ArgumentException ex)
         {
@@ -142,8 +147,6 @@ public sealed class StayService
         return CommunityResult<StayListingView>.Ok(await ViewAsync(userId, listing, cancellationToken));
     }
 
-<<<<<<< HEAD
-=======
     /// <summary>
     /// Pausa ou reativa (só quem hospeda). Muda apenas o status, para não sobrescrever uma edição
     /// feita em outro aparelho com dados antigos.
@@ -175,7 +178,6 @@ public sealed class StayService
         return CommunityResult<StayListingView>.Ok(await ViewAsync(userId, fresh!, cancellationToken));
     }
 
->>>>>>> origin/main
     /// <summary>Hospedagens ativas do território (só membros) ou as minhas (as que hospedo).</summary>
     public async Task<StayListingPage> ListListingsAsync(
         Guid userId,
@@ -208,20 +210,11 @@ public sealed class StayService
             rows = await _stays.ListActiveAsync(territoryId, blocked.ToList(), skip.Value, size + 1, cancellationToken);
         }
 
-<<<<<<< HEAD
-        var views = new List<StayListingView>();
-        foreach (var listing in rows.Take(size))
-        {
-            views.Add(await ViewAsync(userId, listing, cancellationToken, withBooked: false));
-        }
-
-=======
         var page = rows.Take(size).ToList();
         var hosts = await NamesAsync(page.Select(l => l.HostUserId), cancellationToken);
         var views = page
             .Select(l => new StayListingView(l, hosts.GetValueOrDefault(l.HostUserId) ?? string.Empty, l.HostUserId == userId, Array.Empty<StayBookedRange>()))
             .ToList();
->>>>>>> origin/main
         return new StayListingPage(views, rows.Count > size);
     }
 
@@ -295,7 +288,9 @@ public sealed class StayService
         try
         {
             request = new StayRequest(Guid.NewGuid(), listing.Id, listing.TerritoryId, listing.HostUserId, userId,
-                checkIn, checkOut, guests, message ?? string.Empty, listing.NightlyPriceCents, StayRequestStatus.Pending, now, now);
+                checkIn, checkOut, guests, message ?? string.Empty, listing.NightlyPriceCents,
+                // Reserva automática: com as datas livres (conferidas pelo repositório com a hospedagem travada), já entra aceita.
+                listing.InstantBook ? StayRequestStatus.Accepted : StayRequestStatus.Pending, now, now, listing.CleaningFeeCents);
         }
         catch (ArgumentException ex)
         {
@@ -304,7 +299,8 @@ public sealed class StayService
 
         var change = await _stays.TryCreateRequestAsync(
             request,
-            created => StayNotifications.Build(StayNotificationKind.Requested, listing.HostUserId, created, listing.Title, now),
+            created => StayNotifications.Build(
+                listing.InstantBook ? StayNotificationKind.Booked : StayNotificationKind.Requested, listing.HostUserId, created, listing.Title, now),
             cancellationToken);
         return await FinishAsync(userId, request.Id, change, cancellationToken);
     }
@@ -325,17 +321,8 @@ public sealed class StayService
         }
 
         var rows = await _stays.ListRequestsAsync(territoryId, userId, asHost, skip.Value, size + 1, cancellationToken);
-<<<<<<< HEAD
-        var views = new List<StayRequestView>();
-        foreach (var request in rows.Take(size))
-        {
-            views.Add(await RequestViewAsync(userId, request, cancellationToken));
-        }
-
-=======
         var page = rows.Take(size).ToList();
         var views = await RequestViewsAsync(userId, page, cancellationToken);
->>>>>>> origin/main
         return new StayRequestPage(views, rows.Count > size);
     }
 
@@ -371,22 +358,15 @@ public sealed class StayService
             return CommunityResult<StayRequestView>.Fail(CommunityError.NotFound, "Stay request not found.");
         }
 
-<<<<<<< HEAD
-        if (request.Status == StayRequestStatus.Accepted && request.CheckIn <= DateOnly.FromDateTime(DateTime.UtcNow))
-=======
         // Lê o status uma vez: se ele mudar no meio, a troca condicional no repositório recusa.
         var status = request.Status;
-        if (status == StayRequestStatus.Accepted && request.CheckIn <= DateOnly.FromDateTime(DateTime.UtcNow))
->>>>>>> origin/main
+        if (status == StayRequestStatus.Accepted &&
+            (request.CheckIn <= DateOnly.FromDateTime(DateTime.UtcNow) || request.CheckedInAtUtc is not null))
         {
             return CommunityResult<StayRequestView>.Fail(CommunityError.Conflict, "The stay has already started; talk to the other person.");
         }
 
-<<<<<<< HEAD
-        if (request.Status is not (StayRequestStatus.Pending or StayRequestStatus.Accepted))
-=======
         if (status is not (StayRequestStatus.Pending or StayRequestStatus.Accepted))
->>>>>>> origin/main
         {
             return CommunityResult<StayRequestView>.Fail(CommunityError.Conflict, "This request can no longer be cancelled.");
         }
@@ -396,14 +376,64 @@ public sealed class StayService
         var now = DateTime.UtcNow;
         var change = await _stays.TryMoveRequestAsync(
             requestId,
-<<<<<<< HEAD
-            request.Status,
-=======
             status,
->>>>>>> origin/main
             StayRequestStatus.Cancelled,
             now,
             moved => StayNotifications.Build(StayNotificationKind.Cancelled, other, moved, listing?.Title ?? string.Empty, now),
+            cancellationToken);
+        return await FinishAsync(userId, requestId, change, cancellationToken);
+    }
+
+    /// <summary>
+    /// O hóspede marca a chegada pelo app: estadia aceita, a partir do dia da entrada. Quem hospeda é avisado.
+    /// </summary>
+    public async Task<CommunityResult<StayRequestView>> CheckInAsync(Guid userId, Guid requestId, CancellationToken cancellationToken)
+    {
+        var request = await _stays.GetRequestAsync(requestId, cancellationToken);
+        if (request is null || (request.GuestUserId != userId && request.HostUserId != userId))
+        {
+            return CommunityResult<StayRequestView>.Fail(CommunityError.NotFound, "Stay request not found.");
+        }
+
+        if (request.GuestUserId != userId)
+        {
+            return CommunityResult<StayRequestView>.Fail(CommunityError.Forbidden, "Only the guest checks in.");
+        }
+
+        if (!request.CanCheckIn(DateOnly.FromDateTime(DateTime.UtcNow)))
+        {
+            return CommunityResult<StayRequestView>.Fail(CommunityError.Conflict, "Check-in is not available for this stay now.");
+        }
+
+        var listing = await _stays.GetListingAsync(request.ListingId, cancellationToken);
+        var now = DateTime.UtcNow;
+        var change = await _stays.TryCheckInAsync(
+            requestId, now,
+            r => StayNotifications.Build(StayNotificationKind.CheckedIn, r.HostUserId, r, listing?.Title ?? string.Empty, now),
+            cancellationToken);
+        return await FinishAsync(userId, requestId, change, cancellationToken);
+    }
+
+    /// <summary>Marca a saída (hóspede ou quem hospeda), depois do check-in. A outra parte é avisada.</summary>
+    public async Task<CommunityResult<StayRequestView>> CheckOutAsync(Guid userId, Guid requestId, CancellationToken cancellationToken)
+    {
+        var request = await _stays.GetRequestAsync(requestId, cancellationToken);
+        if (request is null || (request.GuestUserId != userId && request.HostUserId != userId))
+        {
+            return CommunityResult<StayRequestView>.Fail(CommunityError.NotFound, "Stay request not found.");
+        }
+
+        if (!request.CanCheckOut())
+        {
+            return CommunityResult<StayRequestView>.Fail(CommunityError.Conflict, "Check-out needs a check-in first.");
+        }
+
+        var listing = await _stays.GetListingAsync(request.ListingId, cancellationToken);
+        var other = request.GuestUserId == userId ? request.HostUserId : request.GuestUserId;
+        var now = DateTime.UtcNow;
+        var change = await _stays.TryCheckOutAsync(
+            requestId, now,
+            r => StayNotifications.Build(StayNotificationKind.CheckedOut, other, r, listing?.Title ?? string.Empty, now),
             cancellationToken);
         return await FinishAsync(userId, requestId, change, cancellationToken);
     }
@@ -426,15 +456,12 @@ public sealed class StayService
             return CommunityResult<StayRequestView>.Fail(CommunityError.Forbidden, "Only the host can answer.");
         }
 
-<<<<<<< HEAD
-=======
         // Estadia que já terminou não pode mais ser aceita (entrar hoje ainda vale).
         if (to == StayRequestStatus.Accepted && request.CheckOut <= DateOnly.FromDateTime(DateTime.UtcNow))
         {
             return CommunityResult<StayRequestView>.Fail(CommunityError.Conflict, "This stay has already ended.");
         }
 
->>>>>>> origin/main
         var listing = await _stays.GetListingAsync(request.ListingId, cancellationToken);
         var now = DateTime.UtcNow;
         var change = await _stays.TryMoveRequestAsync(
@@ -482,20 +509,6 @@ public sealed class StayService
         return new StayListingView(listing, host?.DisplayName ?? string.Empty, listing.HostUserId == userId, booked);
     }
 
-<<<<<<< HEAD
-    private async Task<StayRequestView> RequestViewAsync(Guid userId, StayRequest request, CancellationToken cancellationToken)
-    {
-        var listing = await _stays.GetListingAsync(request.ListingId, cancellationToken);
-        var host = await _users.GetByIdAsync(request.HostUserId, cancellationToken);
-        var guest = await _users.GetByIdAsync(request.GuestUserId, cancellationToken);
-        return new StayRequestView(
-            request,
-            listing?.Title ?? string.Empty,
-            listing?.Kind ?? StayKind.WholeHome,
-            host?.DisplayName ?? string.Empty,
-            guest?.DisplayName ?? string.Empty,
-            request.HostUserId == userId);
-=======
     private async Task<StayRequestView> RequestViewAsync(Guid userId, StayRequest request, CancellationToken cancellationToken) =>
         (await RequestViewsAsync(userId, new[] { request }, cancellationToken))[0];
 
@@ -513,6 +526,7 @@ public sealed class StayService
         var listings = (await _stays.ListListingsByIdsAsync(requests.Select(r => r.ListingId).Distinct().ToList(), cancellationToken))
             .ToDictionary(l => l.Id);
         var names = await NamesAsync(requests.SelectMany(r => new[] { r.HostUserId, r.GuestUserId }), cancellationToken);
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
         return requests.Select(r =>
         {
             var listing = listings.GetValueOrDefault(r.ListingId);
@@ -522,7 +536,12 @@ public sealed class StayService
                 listing?.Kind ?? StayKind.WholeHome,
                 names.GetValueOrDefault(r.HostUserId) ?? string.Empty,
                 names.GetValueOrDefault(r.GuestUserId) ?? string.Empty,
-                r.HostUserId == userId);
+                r.HostUserId == userId,
+                // Instruções de chegada: quem hospeda sempre; o hóspede só com a estadia aceita, perto da data.
+                listing is not null && listing.CheckInInstructions.Length > 0 &&
+                (r.HostUserId == userId || r.CanSeeCheckInInstructions(today))
+                    ? listing.CheckInInstructions
+                    : null);
         }).ToList();
     }
 
@@ -536,7 +555,6 @@ public sealed class StayService
 
         var users = await _users.ListByIdsAsync(ids, cancellationToken);
         return users.ToDictionary(u => u.Id, u => u.DisplayName);
->>>>>>> origin/main
     }
 
     /// <summary>Membros veem as ativas; quem hospeda sempre vê as suas; bloqueados somem.</summary>

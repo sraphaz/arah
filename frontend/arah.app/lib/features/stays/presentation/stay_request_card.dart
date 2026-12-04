@@ -90,16 +90,29 @@ class _StayRequestCardState extends ConsumerState<StayRequestCard> {
             ],
           ),
           const SizedBox(height: ArahSpace.sm),
-<<<<<<< HEAD
-          StayReviewRow(symbol: 'calendar_month', label: stayRange(context, r.checkIn, r.checkOut), value: l10n.stayNights('${r.nights}')),
-=======
           StayReviewRow(symbol: 'calendar_month', label: stayRange(context, r.checkIn, r.checkOut), value: stayNightsText(l10n, r.nights)),
->>>>>>> origin/main
           StayReviewRow(symbol: 'group', label: l10n.stayGuests, value: '${r.guests}'),
+          if (r.cleaningFeeCents > 0)
+            StayReviewRow(symbol: 'auto_awesome', label: l10n.stayCleaning, value: stayPrice(context, r.cleaningFeeCents)),
           StayReviewRow(symbol: 'payments', label: l10n.stayTotal, value: stayPrice(context, r.totalCents)),
           if (r.message.isNotEmpty) ...[
             const SizedBox(height: ArahSpace.xs),
             Text('“${r.message}”', style: context.type.bodySm),
+          ],
+          if (r.checkInInstructions != null && r.checkInInstructions!.isNotEmpty) ...[
+            const SizedBox(height: ArahSpace.sm),
+            ArahNotice(
+              symbol: 'concierge',
+              tone: ArahTone.water,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.stayInstructionsTitle, style: context.type.cardTitle),
+                  const SizedBox(height: ArahSpace.xxs),
+                  Text(r.checkInInstructions!, style: context.type.bodySm),
+                ],
+              ),
+            ),
           ],
           const SizedBox(height: ArahSpace.md),
           Wrap(
@@ -127,6 +140,28 @@ class _StayRequestCardState extends ConsumerState<StayRequestCard> {
                         },
                 ),
               ],
+              if (r.canCheckIn)
+                ArahButton(
+                  label: l10n.stayCheckInAction,
+                  symbol: 'login',
+                  size: ArahButtonSize.sm,
+                  loading: _busy,
+                  onPressed: _busy ? null : () => _run(() => actions.checkIn(r.id), l10n.stayCheckedInMsg),
+                ),
+              if (r.canCheckOut)
+                ArahButton(
+                  label: l10n.stayCheckOutAction,
+                  symbol: 'logout',
+                  kind: ArahButtonKind.secondary,
+                  size: ArahButtonSize.sm,
+                  onPressed: _busy
+                      ? null
+                      : () async {
+                          if (await _ask(l10n.stayCheckOutAction, l10n.stayCheckOutAsk, l10n.stayCheckOutAction)) {
+                            await _run(() => actions.checkOut(r.id), l10n.stayCheckedOutMsg);
+                          }
+                        },
+                ),
               ArahButton(
                 label: l10n.demandTalk,
                 symbol: 'forum',

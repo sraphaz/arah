@@ -3419,8 +3419,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get stayResumedMsg => 'Hospedagem reativada.';
-<<<<<<< HEAD
-=======
 
   @override
   String get stayGuestsUpToOne => 'até 1 hóspede';
@@ -3430,5 +3428,68 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get stayNoDates => 'Não há datas livres nos próximos 12 meses. Converse com quem hospeda.';
->>>>>>> origin/main
+
+  @override
+  String get stayCleaningLabel => 'Taxa de limpeza (opcional)';
+
+  @override
+  String get stayCleaningHint => 'Cobrada uma vez por estadia, somada ao total.';
+
+  @override
+  String get stayCleaning => 'Limpeza';
+
+  @override
+  String stayCleaningPlus(String price) {
+    return '+ ${price} de limpeza';
+  }
+
+  @override
+  String get stayInstantLabel => 'Reserva automática';
+
+  @override
+  String get stayInstantHint => 'Com as datas livres, o pedido já entra aceito, sem você precisar responder.';
+
+  @override
+  String get stayInstantBadge => 'Reserva automática';
+
+  @override
+  String get stayInstantNotice => 'Esta hospedagem tem reserva automática: com as datas livres, a estadia já fica confirmada.';
+
+  @override
+  String get stayJourneyBook => 'Reservar';
+
+  @override
+  String stayBookedMsg(String name) {
+    return 'Reserva confirmada. ${name} foi avisado.';
+  }
+
+  @override
+  String get stayInstructionsLabel => 'Instruções de chegada (privadas)';
+
+  @override
+  String get stayInstructionsHint => 'Código da fechadura, Wi-Fi, onde pegar a chave. Só o hóspede confirmado vê, a partir de 2 dias antes da entrada.';
+
+  @override
+  String get stayInstructionsTitle => 'Como chegar';
+
+  @override
+  String get stayCheckInAction => 'Fazer check-in';
+
+  @override
+  String get stayCheckOutAction => 'Fazer check-out';
+
+  @override
+  String get stayCheckOutAsk => 'Marcar a saída desta estadia? A outra pessoa é avisada.';
+
+  @override
+  String get stayCheckedInMsg => 'Check-in feito. Boa estadia!';
+
+  @override
+  String get stayCheckedOutMsg => 'Check-out feito.';
+
+  @override
+  String get stayStatusInStay => 'Hospedado agora';
+
+  @override
+  String get stayStatusFinished => 'Concluída';
 }

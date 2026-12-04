@@ -13,14 +13,14 @@ public sealed record StayListingRequest(
     long NightlyPriceCents,
     int MinNights,
     string? HouseRules,
-    string? Status);
+    string? Status,
+    long CleaningFeeCents = 0,
+    bool InstantBook = false,
+    string? CheckInInstructions = null);
 
-<<<<<<< HEAD
-=======
 /// <summary>Pausar ou reativar: <c>Active</c> ou <c>Paused</c>.</summary>
 public sealed record StayListingStatusRequest(string? Status);
 
->>>>>>> origin/main
 /// <summary>Pedir uma estadia: entrada e saída (datas, AAAA-MM-DD), pessoas e um recado.</summary>
 public sealed record CreateStayRequestRequest(DateOnly CheckIn, DateOnly CheckOut, int Guests, string? Message);
 
@@ -43,11 +43,14 @@ public sealed record StayListingResponse(
     StayPersonResponse Host,
     bool IsHost,
     IReadOnlyList<StayBookedRangeResponse> Booked,
-    DateTime CreatedAtUtc);
+    DateTime CreatedAtUtc,
+    long CleaningFeeCents,
+    bool InstantBook,
+    string? CheckInInstructions);
 
 public sealed record ListStayListingsResponse(IReadOnlyList<StayListingResponse> Items, bool HasMore);
 
-/// <summary>Um pedido de estadia; <c>TotalCents</c> = noites × preço da noite combinado no pedido.</summary>
+/// <summary>Um pedido de estadia; <c>TotalCents</c> = noites × preço da noite + taxa de limpeza, como combinados no pedido. <c>CheckInInstructions</c> só aparece para quem hospeda e para o hóspede com a estadia aceita, perto da data.</summary>
 public sealed record StayRequestResponse(
     Guid Id,
     Guid ListingId,
@@ -65,6 +68,12 @@ public sealed record StayRequestResponse(
     long NightlyPriceCents,
     long TotalCents,
     string Status,
-    DateTime CreatedAtUtc);
+    DateTime CreatedAtUtc,
+    long CleaningFeeCents,
+    DateTime? CheckedInAtUtc,
+    DateTime? CheckedOutAtUtc,
+    bool CanCheckIn,
+    bool CanCheckOut,
+    string? CheckInInstructions);
 
 public sealed record ListStayRequestsResponse(IReadOnlyList<StayRequestResponse> Items, bool HasMore);

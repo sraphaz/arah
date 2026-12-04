@@ -3411,8 +3411,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stayResumedMsg => 'Stay resumed.';
-<<<<<<< HEAD
-=======
 
   @override
   String get stayGuestsUpToOne => 'up to 1 guest';
@@ -3422,5 +3420,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stayNoDates => 'No free dates in the next 12 months. Talk to the host.';
->>>>>>> origin/main
+
+  @override
+  String get stayCleaningLabel => 'Cleaning fee (optional)';
+
+  @override
+  String get stayCleaningHint => 'Charged once per stay, added to the total.';
+
+  @override
+  String get stayCleaning => 'Cleaning';
+
+  @override
+  String stayCleaningPlus(String price) {
+    return '+ ${price} cleaning';
+  }
+
+  @override
+  String get stayInstantLabel => 'Instant booking';
+
+  @override
+  String get stayInstantHint => 'With free dates, requests are accepted right away, without you replying.';
+
+  @override
+  String get stayInstantBadge => 'Instant booking';
+
+  @override
+  String get stayInstantNotice => 'This stay has instant booking: with free dates, your stay is confirmed right away.';
+
+  @override
+  String get stayJourneyBook => 'Book';
+
+  @override
+  String stayBookedMsg(String name) {
+    return 'Booking confirmed. ${name} was notified.';
+  }
+
+  @override
+  String get stayInstructionsLabel => 'Arrival instructions (private)';
+
+  @override
+  String get stayInstructionsHint => 'Lock code, Wi-Fi, where to get the key. Only the confirmed guest sees it, from 2 days before check-in.';
+
+  @override
+  String get stayInstructionsTitle => 'Arrival instructions';
+
+  @override
+  String get stayCheckInAction => 'Check in';
+
+  @override
+  String get stayCheckOutAction => 'Check out';
+
+  @override
+  String get stayCheckOutAsk => 'Mark this stay as checked out? The other person is notified.';
+
+  @override
+  String get stayCheckedInMsg => 'Checked in. Enjoy your stay!';
+
+  @override
+  String get stayCheckedOutMsg => 'Checked out.';
+
+  @override
+  String get stayStatusInStay => 'Staying now';
+
+  @override
+  String get stayStatusFinished => 'Completed';
 }

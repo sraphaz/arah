@@ -28,5 +28,10 @@ public enum VotingType
     /// <summary>
     /// Política comunitária (regras de convivência).
     /// </summary>
-    CommunityPolicy = 4
+    CommunityPolicy = 4,
+
+    /// <summary>
+    /// Eleição de representantes: cada opção é um candidato morador.
+    /// </summary>
+    Election = 5
 }

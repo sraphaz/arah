@@ -351,6 +351,7 @@ public static class SharedMappers
             Title = voting.Title,
             Description = voting.Description,
             OptionsJson = JsonSerializer.Serialize(voting.Options),
+            CandidatesJson = voting.Candidates.Count == 0 ? null : JsonSerializer.Serialize(voting.Candidates),
             Visibility = voting.Visibility,
             Status = voting.Status,
             StartsAtUtc = voting.StartsAtUtc,
@@ -363,6 +364,9 @@ public static class SharedMappers
     public static Voting ToDomain(this VotingRecord record)
     {
         var options = JsonSerializer.Deserialize<List<string>>(record.OptionsJson) ?? new List<string>();
+        var candidates = string.IsNullOrEmpty(record.CandidatesJson)
+            ? null
+            : JsonSerializer.Deserialize<List<Arah.Domain.Governance.VotingCandidate>>(record.CandidatesJson);
         return new Voting(
             record.Id,
             record.TerritoryId,
@@ -376,7 +380,8 @@ public static class SharedMappers
             record.StartsAtUtc,
             record.EndsAtUtc,
             record.CreatedAtUtc,
-            record.UpdatedAtUtc);
+            record.UpdatedAtUtc,
+            candidates);
     }
 
     public static VoteRecord ToRecord(this Vote vote)

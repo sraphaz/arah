@@ -16,6 +16,7 @@ public static partial class PostgresMappers
             Title = voting.Title,
             Description = voting.Description,
             OptionsJson = JsonSerializer.Serialize(voting.Options),
+            CandidatesJson = voting.Candidates.Count == 0 ? null : JsonSerializer.Serialize(voting.Candidates),
             Visibility = voting.Visibility,
             Status = voting.Status,
             StartsAtUtc = voting.StartsAtUtc,
@@ -28,6 +29,9 @@ public static partial class PostgresMappers
     public static Domain.Governance.Voting ToDomain(this VotingRecord record)
     {
         var options = JsonSerializer.Deserialize<List<string>>(record.OptionsJson) ?? new List<string>();
+        var candidates = string.IsNullOrEmpty(record.CandidatesJson)
+            ? null
+            : JsonSerializer.Deserialize<List<Arah.Domain.Governance.VotingCandidate>>(record.CandidatesJson);
         return new Domain.Governance.Voting(
             record.Id,
             record.TerritoryId,
@@ -41,7 +45,8 @@ public static partial class PostgresMappers
             record.StartsAtUtc,
             record.EndsAtUtc,
             record.CreatedAtUtc,
-            record.UpdatedAtUtc);
+            record.UpdatedAtUtc,
+            candidates);
     }
 
     public static VoteRecord ToRecord(this Domain.Governance.Vote vote)

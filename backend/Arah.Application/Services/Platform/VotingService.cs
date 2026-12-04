@@ -49,8 +49,43 @@ public sealed class VotingService
         VotingVisibility visibility,
         DateTime? startsAtUtc,
         DateTime? endsAtUtc,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        IReadOnlyList<VotingCandidate>? candidates = null)
     {
+        candidates ??= Array.Empty<VotingCandidate>();
+        if (type == VotingType.Election)
+        {
+            // Na eleição, as opções são os candidatos (o nome na cédula).
+            if (candidates.Count < 2)
+            {
+                return Result<Voting>.Failure("An election needs at least 2 candidates.");
+            }
+
+            options = candidates.Select(c => c.Option?.Trim() ?? string.Empty).ToList();
+            candidates = candidates
+                .Select(c => c with { Option = c.Option?.Trim() ?? string.Empty, Pitch = string.IsNullOrWhiteSpace(c.Pitch) ? null : c.Pitch.Trim() })
+                .ToList();
+            if (candidates.Any(c => c.Option.Length == 0))
+            {
+                return Result<Voting>.Failure("Candidate name is required.");
+            }
+
+            if (candidates.Any(c => c.Pitch is { Length: > VotingCandidate.MaxPitchLength }))
+            {
+                return Result<Voting>.Failure($"Candidate pitch must have at most {VotingCandidate.MaxPitchLength} characters.");
+            }
+
+            if (candidates.Select(c => c.UserId).Distinct().Count() != candidates.Count ||
+                candidates.Select(c => c.Option).Distinct(StringComparer.OrdinalIgnoreCase).Count() != candidates.Count)
+            {
+                return Result<Voting>.Failure("Candidates must be different people with different names.");
+            }
+        }
+        else if (candidates.Count > 0)
+        {
+            return Result<Voting>.Failure("Only elections have candidates.");
+        }
+
         if (string.IsNullOrWhiteSpace(title))
         {
             return Result<Voting>.Failure("Title is required.");
@@ -73,6 +108,16 @@ public sealed class VotingService
             return Result<Voting>.Failure("User does not have permission to create this type of voting.");
         }
 
+        // Só concorre quem mora no território.
+        foreach (var candidate in candidates)
+        {
+            var membership = await _membershipRepository.GetByUserAndTerritoryAsync(candidate.UserId, territoryId, cancellationToken);
+            if (membership is null || membership.Role != MembershipRole.Resident)
+            {
+                return Result<Voting>.Failure("Candidates must be residents of the territory.");
+            }
+        }
+
         var voting = new Voting(
             Guid.NewGuid(),
             territoryId,
@@ -86,7 +131,8 @@ public sealed class VotingService
             startsAtUtc,
             endsAtUtc,
             DateTime.UtcNow,
-            DateTime.UtcNow);
+            DateTime.UtcNow,
+            candidates);
 
         await _votingRepository.AddAsync(voting, cancellationToken);
         await _unitOfWork.CommitAsync(cancellationToken);
@@ -310,6 +356,8 @@ public sealed class VotingService
                 VotingType.FeatureFlag => _accessEvaluator is not null && await _accessEvaluator.HasCapabilityAsync(
                     userId, territoryId, MembershipCapabilityType.Curator, cancellationToken),
                 VotingType.CommunityPolicy => membership.Role == MembershipRole.Resident,
+                VotingType.Election => _accessEvaluator is not null && await _accessEvaluator.HasCapabilityAsync(
+                    userId, territoryId, MembershipCapabilityType.Curator, cancellationToken),
                 _ => false
             };
         }

@@ -78,11 +78,14 @@ public sealed class VotingsController : ControllerBase
             votingType,
             request.Title,
             request.Description,
-            request.Options,
+            request.Options ?? Array.Empty<string>(),
             visibility,
             request.StartsAtUtc,
             request.EndsAtUtc,
-            cancellationToken);
+            cancellationToken,
+            request.Candidates?
+                .Select(c => new VotingCandidate(c.Name ?? string.Empty, c.UserId, c.Pitch))
+                .ToList());
 
         if (result.IsFailure)
         {
@@ -320,6 +323,9 @@ public sealed class VotingsController : ControllerBase
             voting.StartsAtUtc,
             voting.EndsAtUtc,
             voting.CreatedAtUtc,
-            voting.UpdatedAtUtc);
+            voting.UpdatedAtUtc,
+            voting.Candidates
+                .Select(c => new VotingCandidateResponse(c.Option, c.UserId, c.Pitch))
+                .ToList());
     }
 }

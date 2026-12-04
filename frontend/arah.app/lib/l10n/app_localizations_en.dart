@@ -3707,4 +3707,92 @@ class AppLocalizationsEn extends AppLocalizations {
   String receivingDocumentCurrent(String masked) {
     return 'On file: ${masked}. Type it again to save.';
   }
+
+  @override
+  String get tradesLead => 'Trade what you have for what you need, without money. Say what you give and what you want; neighbors propose.';
+
+  @override
+  String get tradesTabOpen => 'Open';
+
+  @override
+  String get tradesTabMine => 'My trades';
+
+  @override
+  String get tradeNew => 'Propose a trade';
+
+  @override
+  String get tradeNewTitle => 'New trade';
+
+  @override
+  String get tradeTitleLabel => 'What do you give?';
+
+  @override
+  String get tradeWantsLabel => 'What do you want in return?';
+
+  @override
+  String get tradeWantsHint => 'E.g. herb seedlings, help in the garden';
+
+  @override
+  String get tradeWantsRequired => 'Say what you want in return.';
+
+  @override
+  String get tradePublish => 'Publish trade';
+
+  @override
+  String get tradeCreated => 'Trade published.';
+
+  @override
+  String get tradeProposalsTitle => 'Proposals';
+
+  @override
+  String get tradeYourProposal => 'Your proposal';
+
+  @override
+  String get tradePropose => 'Propose a trade';
+
+  @override
+  String get tradeProposeHint => 'Say what you give in return. The author picks a proposal.';
+
+  @override
+  String get tradeProposalMessageLabel => 'What you offer in return';
+
+  @override
+  String get tradeProposalSend => 'Send proposal';
+
+  @override
+  String get tradeProposalSent => 'Proposal sent.';
+
+  @override
+  String get tradesEmptyOpen => 'No open trades yet.';
+
+  @override
+  String get tradesEmptyOpenHint => 'Start by proposing one: what you have spare may be what a neighbor needs.';
+
+  @override
+  String get tradesEmptyMine => 'You have not proposed trades yet.';
+
+  @override
+  String get tradeOnlyResidents => 'Only residents publish trades. Visitors can propose.';
+
+  @override
+  String get tradeProposeShort => 'Propose';
+
+  @override
+  String get tradeBadge => 'Trade';
+
+  @override
+  String tradeWants(String wants) {
+    return 'wants: ${wants}';
+  }
+
+  @override
+  String demandPostedBy(String name) {
+    return 'Posted by ${name}';
+  }
+
+  @override
+  String get tradeCancel => 'Cancel trade';
+
+  @override
+  String get demandCancelOffer => 'Close offer';
 }

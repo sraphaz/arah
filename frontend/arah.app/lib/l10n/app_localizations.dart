@@ -7005,6 +7005,174 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Cadastrado: {masked}. Digite de novo para salvar.'**
   String receivingDocumentCurrent(String masked);
+
+  /// No description provided for @tradesLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Troque o que você tem pelo que precisa, sem dinheiro. Diga o que dá e o que quer em troca; os vizinhos propõem.'**
+  String get tradesLead;
+
+  /// No description provided for @tradesTabOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abertas'**
+  String get tradesTabOpen;
+
+  /// No description provided for @tradesTabMine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Minhas trocas'**
+  String get tradesTabMine;
+
+  /// No description provided for @tradeNew.
+  ///
+  /// In pt, this message translates to:
+  /// **'Propor uma troca'**
+  String get tradeNew;
+
+  /// No description provided for @tradeNewTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova troca'**
+  String get tradeNewTitle;
+
+  /// No description provided for @tradeTitleLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que você dá?'**
+  String get tradeTitleLabel;
+
+  /// No description provided for @tradeWantsLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que você quer em troca?'**
+  String get tradeWantsLabel;
+
+  /// No description provided for @tradeWantsHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ex.: mudas de ervas, ajuda na horta'**
+  String get tradeWantsHint;
+
+  /// No description provided for @tradeWantsRequired.
+  ///
+  /// In pt, this message translates to:
+  /// **'Diga o que você quer em troca.'**
+  String get tradeWantsRequired;
+
+  /// No description provided for @tradePublish.
+  ///
+  /// In pt, this message translates to:
+  /// **'Publicar troca'**
+  String get tradePublish;
+
+  /// No description provided for @tradeCreated.
+  ///
+  /// In pt, this message translates to:
+  /// **'Troca publicada.'**
+  String get tradeCreated;
+
+  /// No description provided for @tradeProposalsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Propostas'**
+  String get tradeProposalsTitle;
+
+  /// No description provided for @tradeYourProposal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua proposta'**
+  String get tradeYourProposal;
+
+  /// No description provided for @tradePropose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Propor troca'**
+  String get tradePropose;
+
+  /// No description provided for @tradeProposeHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Diga o que você dá em troca. Quem publicou escolhe a proposta.'**
+  String get tradeProposeHint;
+
+  /// No description provided for @tradeProposalMessageLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que você oferece em troca'**
+  String get tradeProposalMessageLabel;
+
+  /// No description provided for @tradeProposalSend.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar proposta'**
+  String get tradeProposalSend;
+
+  /// No description provided for @tradeProposalSent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Proposta enviada.'**
+  String get tradeProposalSent;
+
+  /// No description provided for @tradesEmptyOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma troca aberta ainda.'**
+  String get tradesEmptyOpen;
+
+  /// No description provided for @tradesEmptyOpenHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comece propondo uma: o que você tem sobrando pode ser o que um vizinho procura.'**
+  String get tradesEmptyOpenHint;
+
+  /// No description provided for @tradesEmptyMine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você ainda não propôs trocas.'**
+  String get tradesEmptyMine;
+
+  /// No description provided for @tradeOnlyResidents.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só moradores publicam trocas. Visitantes podem propor.'**
+  String get tradeOnlyResidents;
+
+  /// No description provided for @tradeProposeShort.
+  ///
+  /// In pt, this message translates to:
+  /// **'Propor'**
+  String get tradeProposeShort;
+
+  /// No description provided for @tradeBadge.
+  ///
+  /// In pt, this message translates to:
+  /// **'Troca'**
+  String get tradeBadge;
+
+  /// No description provided for @tradeWants.
+  ///
+  /// In pt, this message translates to:
+  /// **'quer: {wants}'**
+  String tradeWants(String wants);
+
+  /// No description provided for @demandPostedBy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Publicado por {name}'**
+  String demandPostedBy(String name);
+
+  /// No description provided for @tradeCancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar troca'**
+  String get tradeCancel;
+
+  /// No description provided for @demandCancelOffer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encerrar oferta'**
+  String get demandCancelOffer;
 }
 
 class _AppLocalizationsDelegate

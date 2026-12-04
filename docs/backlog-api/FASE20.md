@@ -475,3 +475,9 @@ Implementar sistema de **trocas comunitárias** que:
 **Status**: ⏳ **FASE 20 PENDENTE**  
 **Depende de**: Fases 6, 42, 22  
 **Crítico para**: Economia Circular e Autonomia Comunitária
+
+---
+
+## 1ª entrega (2026-12-04)
+
+Trocas diretas no app sobre o fluxo das Demandas (FASE19): direção `Trade`, campo `wants`, proposta sem preço e lista própria. Spec [`F20-trocas`](../specs/features/F20-trocas.spec.yaml). Ficam para depois: matching, eventos de troca, complemento em moeda territorial (FASE22) e gamificação (FASE42).

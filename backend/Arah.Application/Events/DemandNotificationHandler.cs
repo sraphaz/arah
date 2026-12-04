@@ -23,6 +23,14 @@ public sealed class DemandNotificationHandler : IEventHandler<DemandNotification
     {
         var (kind, title, body) = appEvent.Kind switch
         {
+            DemandNotificationKind.OfferReceived when appEvent.IsTradePost => (
+                "demand.offer.received", "Nova proposta de troca", $"Um vizinho propôs uma troca por \"{appEvent.DemandTitle}\"."),
+            DemandNotificationKind.OfferAccepted when appEvent.IsTradePost => (
+                "demand.offer.accepted", "Troca aceita", $"Quem publicou \"{appEvent.DemandTitle}\" aceitou a sua proposta."),
+            DemandNotificationKind.OfferDeclined when appEvent.IsTradePost => (
+                "demand.offer.declined", "Não foi desta vez", $"Sua proposta para \"{appEvent.DemandTitle}\" não foi escolhida."),
+            DemandNotificationKind.DemandCancelled when appEvent.IsTradePost => (
+                "demand.cancelled", "Troca encerrada", $"\"{appEvent.DemandTitle}\" foi encerrada por quem publicou."),
             DemandNotificationKind.OfferReceived when appEvent.IsOfferPost => (
                 "demand.offer.received", "Alguém tem interesse", $"Um vizinho tem interesse na sua oferta \"{appEvent.DemandTitle}\"."),
             DemandNotificationKind.OfferReceived => (

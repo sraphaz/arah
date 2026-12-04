@@ -9,6 +9,7 @@ public sealed class Demand
     public const int MaxTitleLength = 120;
     public const int MaxDescriptionLength = 2000;
     public const int MaxCategoryLength = 60;
+    public const int MaxWantsLength = 200;
 
     public Demand(
         Guid id,
@@ -25,7 +26,8 @@ public sealed class Demand
         Guid? acceptedOfferId,
         DateTime createdAtUtc,
         DateTime updatedAtUtc,
-        DemandDirection direction = DemandDirection.Need)
+        DemandDirection direction = DemandDirection.Need,
+        string? wants = null)
     {
         if (!Enum.IsDefined(direction)) throw new ArgumentException("Invalid direction.", nameof(direction));
         if (id == Guid.Empty) throw new ArgumentException("Id is required.", nameof(id));
@@ -45,12 +47,23 @@ public sealed class Demand
             throw new ArgumentException($"Category must have at most {MaxCategoryLength} characters.", nameof(category));
         if (budgetCents is < 0)
             throw new ArgumentException("Budget cannot be negative.", nameof(budgetCents));
+        wants = string.IsNullOrWhiteSpace(wants) ? null : wants.Trim();
+        if (direction == DemandDirection.Trade && wants is null)
+            throw new ArgumentException("A trade must say what is wanted in return.", nameof(wants));
+        if (direction != DemandDirection.Trade)
+            wants = null;
+        if (wants is { Length: > MaxWantsLength })
+            throw new ArgumentException($"Wants must have at most {MaxWantsLength} characters.", nameof(wants));
+        // Troca é sem dinheiro.
+        if (direction == DemandDirection.Trade)
+            budgetCents = null;
 
         Id = id;
         TerritoryId = territoryId;
         CreatedByUserId = createdByUserId;
         Kind = kind;
         Direction = direction;
+        Wants = wants;
         Title = title;
         Description = description;
         Category = category;
@@ -70,6 +83,9 @@ public sealed class Demand
 
     /// <summary>Procuro (pedido) ou ofereço (oferta).</summary>
     public DemandDirection Direction { get; }
+
+    /// <summary>Em trocas: o que a pessoa quer em troca (ex.: "mudas de ervas").</summary>
+    public string? Wants { get; }
     public string Title { get; }
     public string Description { get; }
     public string? Category { get; }

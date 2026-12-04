@@ -8,13 +8,17 @@ public enum DemandKind
 }
 
 /// <summary>
-/// Sentido da publicação: "procuro" (pedido, os vizinhos oferecem) ou "ofereço" (oferta, os vizinhos
-/// dizem que têm interesse). O fluxo é o mesmo: quem publicou escolhe com quem combinar.
+/// Sentido da publicação: "procuro" (pedido, os vizinhos oferecem), "ofereço" (oferta, os vizinhos
+/// dizem que têm interesse) ou "troco" (troca sem dinheiro: diz o que dá e o que quer em troca; os
+/// vizinhos propõem). O fluxo é o mesmo: quem publicou escolhe com quem combinar.
 /// </summary>
 public enum DemandDirection
 {
     Need = 1,
-    Offer = 2
+    Offer = 2,
+
+    /// <summary>Trocas comunitárias (FASE20): escambo, sem dinheiro.</summary>
+    Trade = 3
 }
 
 /// <summary>Quem vê o pedido.</summary>

@@ -1,0 +1,50 @@
+id: F20-trocas
+version: "1.0.0"
+title: "FASE20 — Trocas comunitárias (1ª entrega): escambo sem dinheiro"
+owner: backend
+status: active
+phase: FASE20
+
+intent: |
+  Moradores publicam o que dão e o que querem em troca; os vizinhos propõem o que oferecem; quem
+  publicou escolhe a proposta e combina pela mensagem. Reaproveita o fluxo das Demandas (FASE19):
+  uma troca é uma publicação com direção Trade, campo "quer" obrigatório e sem valor em dinheiro.
+  Fotos e vídeos valem como nos pedidos. Matching automático, eventos de troca, complemento em
+  moeda territorial e gamificação ficam para depois.
+
+acceptance:
+  - id: AC-F20-1
+    when: "Quando um morador publica uma troca"
+    then: "o que quer em troca é obrigatório; valor em dinheiro é descartado; só moradores publicam"
+    status: covered
+    covered_by: "FullyQualifiedName~DemandServiceTests.Trades_HaveTheirOwnList_NeedWhatIsWanted_AndProposalsCarryNoMoney"
+  - id: AC-F20-2
+    then: "trocas têm lista própria (abertas e as minhas, com direction=Trade); a lista de Demandas sem filtro mostra só pedidos e ofertas"
+    status: covered
+    covered_by: "FullyQualifiedName~DemandServiceTests.Trades_HaveTheirOwnList_NeedWhatIsWanted_AndProposalsCarryNoMoney"
+  - id: AC-F20-3
+    then: "a proposta de troca não leva preço; o aviso fala de proposta de troca"
+    status: covered
+    covered_by: "FullyQualifiedName~DemandServiceTests.Trades_HaveTheirOwnList_NeedWhatIsWanted_AndProposalsCarryNoMoney"
+  - id: AC-F20-4
+    when: "No app"
+    then: "Serviços → Trocas abre a lista do handoff (cartão com \"quer: ...\" e Propor), \"Propor uma troca\" abre o formulário sem valor e com o campo do que quer, e o detalhe pede a proposta sem preço"
+    status: covered
+    # Teste de app: roda no job Flutter do CI (o harness da spec só tem .NET), como na F19.
+    covered_by: "frontend/arah.app/test/features/demands/demands_test.dart (Serviços → Trocas abre a lista e \"Propor uma troca\" abre o formulário; trocas: lista com \"quer\", proposta sem preço; nova troca pede o que a pessoa quer)"
+
+harness:
+  commands:
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~Demand"
+  # App (fora do harness, que não tem Flutter; roda no job "Flutter app" do CI):
+  #   cd frontend/arah.app && flutter test test/features/demands/demands_test.dart
+  agents:
+    - backend
+    - flutter
+
+links:
+  docs:
+    - docs/backlog-api/FASE20.md
+  tests:
+    - "FullyQualifiedName~DemandServiceTests"
+    - "frontend/arah.app/test/features/demands/demands_test.dart"

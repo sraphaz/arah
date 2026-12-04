@@ -22,7 +22,11 @@ class Demand {
     this.myOfferStatus,
     this.createdAt,
     this.media = const [],
+    this.wants,
   });
+
+  /// Em trocas: o que a pessoa quer em troca.
+  final String? wants;
 
   final String id;
   final String territoryId;
@@ -33,7 +37,8 @@ class Demand {
   /// `Item` ou `Service`.
   final String kind;
 
-  /// `Need` (procuro) ou `Offer` (ofereço). Em ofertas, responder é dizer que tem interesse.
+  /// `Need` (procuro), `Offer` (ofereço) ou `Trade` (troco). Em ofertas, responder é dizer que tem
+  /// interesse; em trocas, propor o que dá em troca (sem dinheiro).
   final String direction;
   final String title;
   final String description;
@@ -60,6 +65,7 @@ class Demand {
 
   bool get isService => kind == 'Service';
   bool get isOffer => direction == 'Offer';
+  bool get isTrade => direction == 'Trade';
   bool get isOpen => status == 'Active';
 
   static Demand? fromJson(Object? json) {
@@ -71,7 +77,7 @@ class Demand {
       id: id,
       territoryId: json['territoryId']?.toString() ?? '',
       kind: json['kind']?.toString() ?? 'Item',
-      direction: json['direction']?.toString() == 'Offer' ? 'Offer' : 'Need',
+      direction: switch (json['direction']?.toString()) { 'Offer' => 'Offer', 'Trade' => 'Trade', _ => 'Need' },
       title: json['title']?.toString() ?? '',
       description: json['description']?.toString() ?? '',
       category: _text(json['category']),
@@ -87,6 +93,7 @@ class Demand {
       myOfferStatus: _text(json['myOfferStatus']),
       createdAt: DateTime.tryParse(json['createdAtUtc']?.toString() ?? ''),
       media: MediaItem.listFrom(json['media']),
+      wants: _text(json['wants']),
     );
   }
 }

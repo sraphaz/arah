@@ -32,7 +32,7 @@ public sealed class DemandsController : ControllerBase
 
     /// <summary>
     /// Pedidos abertos do território, mais recentes primeiro (<c>scope=mine</c>: os meus, de todo status).
-    /// Query: territoryId, scope (open|mine), kind (Item|Service), direction (Need|Offer: procuro|ofereço; vale para os abertos),
+    /// Query: territoryId, scope (open|mine), kind (Item|Service), direction (Need|Offer|Trade: procuro|ofereço|troco; sem direção, pedidos e ofertas),
     /// pageNumber, pageSize (até 50).
     /// </summary>
     [HttpGet]
@@ -100,7 +100,7 @@ public sealed class DemandsController : ControllerBase
         var created = await _demandService.CreateAsync(
             userId.Value,
             new CreateDemandInput(request.TerritoryId, kind, request.Title ?? string.Empty, request.Description,
-                request.Category, request.BudgetCents, request.NeededByUtc, visibility, postDirection),
+                request.Category, request.BudgetCents, request.NeededByUtc, visibility, postDirection, request.Wants),
             cancellationToken);
         if (!created.IsSuccess) return Failure(created.Error!.Value, created.Message);
 
@@ -229,7 +229,7 @@ public sealed class DemandsController : ControllerBase
             d.Visibility.ToString(), d.Status.ToString(), d.AcceptedOfferId,
             new DemandPersonResponse(d.CreatedByUserId, summary.CreatorDisplayName),
             summary.OpenOfferCount, summary.IsMine, summary.MyOfferStatus?.ToString(), d.CreatedAtUtc, d.Direction.ToString(),
-            MediaItemResponse.For(media, d.Id));
+            MediaItemResponse.For(media, d.Id), d.Wants);
     }
 
     /// <summary>Só o nome exato (Need ou Offer), sem números nem combinações.</summary>

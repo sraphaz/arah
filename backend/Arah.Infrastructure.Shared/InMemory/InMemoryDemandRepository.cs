@@ -41,7 +41,7 @@ public sealed class InMemoryDemandRepository : IDemandRepository
         {
             IReadOnlyList<Demand> list = _store.Demands
                 .Where(d => d.TerritoryId == territoryId && statuses.Contains(d.Status))
-                .Where(d => (kind == null || d.Kind == kind) && (direction == null || d.Direction == direction))
+                .Where(d => (kind == null || d.Kind == kind) && (direction == null ? d.Direction != DemandDirection.Trade : d.Direction == direction))
                 .OrderByDescending(d => d.CreatedAtUtc)
                 .ThenBy(d => d.Id)
                 .Skip(skip)
@@ -57,12 +57,14 @@ public sealed class InMemoryDemandRepository : IDemandRepository
         DemandKind? kind,
         int skip,
         int take,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        DemandDirection? direction = null)
     {
         lock (_store.Demands)
         {
             IReadOnlyList<Demand> list = _store.Demands
                 .Where(d => d.TerritoryId == territoryId && d.CreatedByUserId == userId && (kind == null || d.Kind == kind))
+                .Where(d => direction == null ? d.Direction != DemandDirection.Trade : d.Direction == direction)
                 .OrderByDescending(d => d.CreatedAtUtc)
                 .ThenBy(d => d.Id)
                 .Skip(skip)

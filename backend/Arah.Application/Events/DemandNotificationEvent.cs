@@ -24,4 +24,5 @@ public sealed record DemandNotificationEvent(
     Guid TerritoryId,
     string DemandTitle,
     DateTime OccurredAtUtc,
-    bool IsOfferPost = false) : IAppEvent;
+    bool IsOfferPost = false,
+    bool IsTradePost = false) : IAppEvent;

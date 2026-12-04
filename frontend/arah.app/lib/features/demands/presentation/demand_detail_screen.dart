@@ -11,6 +11,7 @@ import '../../media/presentation/media_widgets.dart';
 import '../data/demand.dart';
 import 'demand_labels.dart';
 import 'demands_providers.dart';
+import 'trades_screen.dart' show TradeWantsLine;
 
 /// Detalhe de um pedido. Quem pediu vê todas as ofertas e escolhe uma;
 /// quem não pediu oferece ou acompanha a própria oferta.
@@ -44,14 +45,15 @@ class _DemandDetailScreenState extends ConsumerState<DemandDetailScreen> {
 
   Future<void> _cancel(Demand demand) async {
     final l10n = AppLocalizations.of(context)!;
+    final label = demand.isTrade ? l10n.tradeCancel : (demand.isOffer ? l10n.demandCancelOffer : l10n.demandCancel);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(l10n.demandCancel),
+        title: Text(label),
         content: Text(l10n.demandCancelConfirm),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.demandCancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(label)),
         ],
       ),
     );
@@ -107,19 +109,24 @@ class _DemandDetailScreenState extends ConsumerState<DemandDetailScreen> {
                 ),
               if (demand.status == 'Active' || demand.status == 'Accepted')
                 ArahButton(
-                  label: l10n.demandCancel,
+                  label: demand.isTrade
+                      ? l10n.tradeCancel
+                      : (demand.isOffer ? l10n.demandCancelOffer : l10n.demandCancel),
                   kind: ArahButtonKind.ghost,
                   size: ArahButtonSize.sm,
                   expand: true,
                   onPressed: _busy ? null : () => _cancel(demand),
                 ),
-              ArahEyebrow(demand.isOffer ? l10n.demandInterestedTitle : l10n.demandOffersTitle),
+              ArahEyebrow(demand.isTrade
+                  ? l10n.tradeProposalsTitle
+                  : (demand.isOffer ? l10n.demandInterestedTitle : l10n.demandOffersTitle)),
               if (detail.offers.isEmpty)
                 Text(l10n.demandNoOffersForYou, style: context.type.bodySm)
               else
                 for (final offer in detail.offers)
                   _OfferCard(
                     offer: offer,
+                    showPrice: !demand.isTrade,
                     actions: [
                       if (demand.isOpen && offer.isPending) ...[
                         ArahButton(
@@ -152,9 +159,12 @@ class _DemandDetailScreenState extends ConsumerState<DemandDetailScreen> {
                   ),
             ] else ...[
               if (myOffer != null) ...[
-                ArahEyebrow(demand.isOffer ? l10n.demandYourInterest : l10n.demandYourOffer),
+                ArahEyebrow(demand.isTrade
+                    ? l10n.tradeYourProposal
+                    : (demand.isOffer ? l10n.demandYourInterest : l10n.demandYourOffer)),
                 _OfferCard(
                   offer: myOffer,
+                  showPrice: !demand.isTrade,
                   actions: [
                     if (myOffer.isPending)
                       ArahButton(
@@ -179,9 +189,12 @@ class _DemandDetailScreenState extends ConsumerState<DemandDetailScreen> {
                 _OfferForm(
                   busy: _busy,
                   interest: demand.isOffer,
+                  trade: demand.isTrade,
                   onSend: (message, priceCents, availability) => _run(
                     () => repo.offer(demand.id, message: message, priceCents: priceCents, availability: availability),
-                    demand.isOffer ? l10n.demandInterestSent : l10n.demandOfferSent,
+                    demand.isTrade
+                        ? l10n.tradeProposalSent
+                        : (demand.isOffer ? l10n.demandInterestSent : l10n.demandOfferSent),
                   ),
                 )
               else
@@ -192,14 +205,15 @@ class _DemandDetailScreenState extends ConsumerState<DemandDetailScreen> {
                 ),
               // Ofertas anteriores (recusadas ou desistidas) ficam como histórico.
               for (final old in detail.offers.where((o) => o.id != myOffer?.id))
-                _OfferCard(offer: old, actions: const []),
+                _OfferCard(offer: old, showPrice: !demand.isTrade, actions: const []),
             ],
           ],
         );
       },
     );
 
-    return ArahPage(title: l10n.serviceDemands, body: body);
+    final isTrade = async.valueOrNull?.demand.isTrade ?? false;
+    return ArahPage(title: isTrade ? l10n.serviceTrades : l10n.serviceDemands, body: body);
   }
 }
 
@@ -239,7 +253,7 @@ class _DemandHeader extends StatelessWidget {
           Text(
             [
               demandKindLabel(l10n, demand.kind),
-              if (!demand.isMine) l10n.demandBy(demand.creatorName),
+              if (!demand.isMine) (demand.direction == 'Need' ? l10n.demandBy(demand.creatorName) : l10n.demandPostedBy(demand.creatorName)),
               relativeTimeLabel(context, demand.createdAt),
               if (demand.visibility == 'ResidentsOnly') l10n.demandResidentsOnly,
             ].where((s) => s.isNotEmpty).join(' · '),
@@ -248,6 +262,10 @@ class _DemandHeader extends StatelessWidget {
           if (terms.isNotEmpty) ...[
             const SizedBox(height: ArahSpace.xs),
             Text(terms, style: context.type.bodySm),
+          ],
+          if (demand.wants case final wants?) ...[
+            const SizedBox(height: ArahSpace.sm),
+            TradeWantsLine(wants: wants),
           ],
           if (demand.description.isNotEmpty) ...[
             const SizedBox(height: ArahSpace.md),
@@ -260,9 +278,12 @@ class _DemandHeader extends StatelessWidget {
 }
 
 class _OfferCard extends StatelessWidget {
-  const _OfferCard({required this.offer, required this.actions});
+  const _OfferCard({required this.offer, required this.actions, this.showPrice = true});
 
   final DemandOffer offer;
+
+  /// Em trocas não há preço.
+  final bool showPrice;
   final List<Widget> actions;
 
   @override
@@ -285,7 +306,7 @@ class _OfferCard extends StatelessWidget {
                   children: [
                     Text(offer.offererName, style: context.type.cardTitle),
                     Text(
-                      [price, if (offer.availability != null) offer.availability!].join(' · '),
+                      [if (showPrice) price, if (offer.availability != null) offer.availability!].join(' · '),
                       style: context.type.caption,
                     ),
                   ],
@@ -308,12 +329,15 @@ class _OfferCard extends StatelessWidget {
 
 /// Formulário de oferta: o que oferece, preço (opcional) e quando consegue.
 class _OfferForm extends StatefulWidget {
-  const _OfferForm({required this.busy, required this.onSend, this.interest = false});
+  const _OfferForm({required this.busy, required this.onSend, this.interest = false, this.trade = false});
 
   final bool busy;
 
   /// Resposta a uma oferta ("tenho interesse"): sem preço, só o recado e quando pode.
   final bool interest;
+
+  /// Proposta de troca: o que a pessoa dá em troca, sem preço.
+  final bool trade;
   final Future<void> Function(String message, int? priceCents, String? availability) onSend;
 
   @override
@@ -340,8 +364,10 @@ class _OfferFormState extends State<_OfferForm> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(widget.interest ? l10n.demandInterest : l10n.demandMakeOffer, style: context.type.cardTitle),
-          Text(widget.interest ? l10n.demandInterestHint : l10n.demandOfferHint, style: context.type.caption),
+          Text(widget.trade ? l10n.tradePropose : (widget.interest ? l10n.demandInterest : l10n.demandMakeOffer),
+              style: context.type.cardTitle),
+          Text(widget.trade ? l10n.tradeProposeHint : (widget.interest ? l10n.demandInterestHint : l10n.demandOfferHint),
+              style: context.type.caption),
           const SizedBox(height: ArahSpace.sm),
           TextField(
             controller: _message,
@@ -351,11 +377,13 @@ class _OfferFormState extends State<_OfferForm> {
             maxLength: 1000,
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
-              labelText: widget.interest ? l10n.demandInterestMessageLabel : l10n.demandOfferMessageLabel,
+              labelText: widget.trade
+                  ? l10n.tradeProposalMessageLabel
+                  : (widget.interest ? l10n.demandInterestMessageLabel : l10n.demandOfferMessageLabel),
               alignLabelWithHint: true,
             ),
           ),
-          if (!widget.interest)
+          if (!widget.interest && !widget.trade)
             TextField(
               controller: _price,
               enabled: !widget.busy,
@@ -370,8 +398,8 @@ class _OfferFormState extends State<_OfferForm> {
           ),
           const SizedBox(height: ArahSpace.sm),
           ArahButton(
-            label: widget.interest ? l10n.demandInterestSend : l10n.demandOfferSend,
-            symbol: widget.interest ? 'volunteer_activism' : 'sell',
+            label: widget.trade ? l10n.tradeProposalSend : (widget.interest ? l10n.demandInterestSend : l10n.demandOfferSend),
+            symbol: widget.trade ? 'swap_horiz' : (widget.interest ? 'volunteer_activism' : 'sell'),
             expand: true,
             loading: widget.busy,
             onPressed: widget.busy

@@ -716,6 +716,10 @@ namespace Arah.Infrastructure.Postgres.Migrations
                     b.Property<int>("Visibility")
                         .HasColumnType("integer");
 
+                    b.Property<string>("Wants")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedByUserId");

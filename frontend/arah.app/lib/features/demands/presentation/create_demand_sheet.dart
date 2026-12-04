@@ -12,21 +12,24 @@ import 'demand_labels.dart';
 import 'demands_providers.dart';
 
 /// Abre o formulário de novo pedido; devolve o pedido criado (ou null).
-Future<DemandDetail?> showCreateDemandSheet(BuildContext context, {required String territoryId}) {
+Future<DemandDetail?> showCreateDemandSheet(BuildContext context, {required String territoryId, bool trade = false}) {
   return showModalBottomSheet<DemandDetail>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     // Sem arrastar para fechar: enquanto publica, fechar não pode parecer que cancelou.
     enableDrag: false,
-    builder: (_) => CreateDemandSheet(territoryId: territoryId),
+    builder: (_) => CreateDemandSheet(territoryId: territoryId, trade: trade),
   );
 }
 
 class CreateDemandSheet extends ConsumerStatefulWidget {
-  const CreateDemandSheet({super.key, required this.territoryId});
+  const CreateDemandSheet({super.key, required this.territoryId, this.trade = false});
 
   final String territoryId;
+
+  /// Trocas (FASE20): o que dá e o que quer em troca, sem dinheiro.
+  final bool trade;
 
   @override
   ConsumerState<CreateDemandSheet> createState() => _CreateDemandSheetState();
@@ -37,11 +40,12 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
   final _description = TextEditingController();
   final _category = TextEditingController();
   final _budget = TextEditingController();
+  final _wants = TextEditingController();
   final _media = MediaDraft();
   String _kind = 'Service';
 
-  /// `Need` (procuro) ou `Offer` (ofereço).
-  String _direction = 'Need';
+  /// `Need` (procuro), `Offer` (ofereço) ou `Trade` (troco, quando aberto pelas Trocas).
+  late String _direction = widget.trade ? 'Trade' : 'Need';
   bool _residentsOnly = false;
   bool _saving = false;
 
@@ -51,6 +55,7 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
     _description.dispose();
     _category.dispose();
     _budget.dispose();
+    _wants.dispose();
     _media.dispose();
     super.dispose();
   }
@@ -61,7 +66,11 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
       showErrorSnackBar(context, l10n.requiredField);
       return;
     }
-    if (!isValidOptionalAmount(_budget.text)) {
+    if (widget.trade && _wants.text.trim().isEmpty) {
+      showErrorSnackBar(context, l10n.tradeWantsRequired);
+      return;
+    }
+    if (!widget.trade && !isValidOptionalAmount(_budget.text)) {
       showErrorSnackBar(context, l10n.demandInvalidAmount);
       return;
     }
@@ -74,9 +83,10 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
             title: _title.text.trim(),
             description: _description.text,
             category: _category.text,
-            budgetCents: parseCents(_budget.text),
+            budgetCents: widget.trade ? null : parseCents(_budget.text),
             visibility: _residentsOnly ? 'ResidentsOnly' : 'Public',
             direction: _direction,
+            wants: widget.trade ? _wants.text.trim() : null,
           );
       // As fotos sobem depois do pedido criado; se falharem, o pedido fica e a pessoa é avisada.
       var mediaFailed = false;
@@ -89,7 +99,7 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
       if (mediaFailed) {
         showErrorSnackBar(context, l10n.mediaSaveFailed);
       } else {
-        showSuccessSnackBar(context, l10n.demandCreated);
+        showSuccessSnackBar(context, widget.trade ? l10n.tradeCreated : l10n.demandCreated);
       }
       Navigator.of(context).pop(created);
     } catch (e) {
@@ -114,9 +124,13 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
           shrinkWrap: true,
           padding: const EdgeInsets.fromLTRB(ArahSpace.page, ArahSpace.lg, ArahSpace.page, ArahSpace.xl),
           children: [
-            Text(_direction == 'Offer' ? l10n.demandNewOfferTitle : l10n.demandNewTitle, style: context.type.cardTitle),
+            Text(
+                widget.trade
+                    ? l10n.tradeNewTitle
+                    : (_direction == 'Offer' ? l10n.demandNewOfferTitle : l10n.demandNewTitle),
+                style: context.type.cardTitle),
             const SizedBox(height: ArahSpace.lg),
-            ArahSegmented<String>(
+            if (!widget.trade) ArahSegmented<String>(
               options: [
                 ('Need', l10n.demandDirectionNeed, 'campaign', ArahTone.alert),
                 ('Offer', l10n.demandDirectionOffer, 'volunteer_activism', ArahTone.canopy),
@@ -128,7 +142,7 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
                 setState(() => _direction = v);
               },
             ),
-            const SizedBox(height: ArahSpace.sm),
+            if (!widget.trade) const SizedBox(height: ArahSpace.sm),
             ArahSegmented<String>(
               options: [
                 ('Service', l10n.demandKindService, demandKindSymbol('Service'), ArahTone.water),
@@ -146,8 +160,20 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
               enabled: !_saving,
               maxLength: 120,
               textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(labelText: _direction == 'Offer' ? l10n.demandOfferTitleLabel : l10n.demandTitleLabel),
+              decoration: InputDecoration(
+                labelText: widget.trade
+                    ? l10n.tradeTitleLabel
+                    : (_direction == 'Offer' ? l10n.demandOfferTitleLabel : l10n.demandTitleLabel),
+              ),
             ),
+            if (widget.trade)
+              TextField(
+                controller: _wants,
+                enabled: !_saving,
+                maxLength: 200,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(labelText: l10n.tradeWantsLabel, hintText: l10n.tradeWantsHint),
+              ),
             TextField(
               controller: _description,
               enabled: !_saving,
@@ -165,15 +191,16 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
               maxLength: 60,
               decoration: InputDecoration(labelText: l10n.demandCategoryLabel),
             ),
-            TextField(
-              controller: _budget,
-              enabled: !_saving,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: InputDecoration(
-                labelText: _direction == 'Offer' ? l10n.demandPriceLabel : l10n.demandBudgetLabel,
-                prefixText: 'R\$ ',
+            if (!widget.trade)
+              TextField(
+                controller: _budget,
+                enabled: !_saving,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(
+                  labelText: _direction == 'Offer' ? l10n.demandPriceLabel : l10n.demandBudgetLabel,
+                  prefixText: 'R\$ ',
+                ),
               ),
-            ),
             const SizedBox(height: ArahSpace.sm),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
@@ -183,8 +210,10 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
             ),
             const SizedBox(height: ArahSpace.md),
             ArahButton(
-              label: _direction == 'Offer' ? l10n.demandPublishOffer : l10n.demandPublish,
-              symbol: _direction == 'Offer' ? 'volunteer_activism' : 'campaign',
+              label: widget.trade
+                  ? l10n.tradePublish
+                  : (_direction == 'Offer' ? l10n.demandPublishOffer : l10n.demandPublish),
+              symbol: widget.trade ? 'swap_horiz' : (_direction == 'Offer' ? 'volunteer_activism' : 'campaign'),
               expand: true,
               loading: _saving,
               onPressed: _saving ? null : _publish,

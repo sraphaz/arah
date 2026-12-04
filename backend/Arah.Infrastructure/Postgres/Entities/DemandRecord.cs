@@ -12,6 +12,7 @@ public sealed class DemandRecord
 
     /// <summary>Procuro (1) ou ofereço (2).</summary>
     public DemandDirection Direction { get; set; } = DemandDirection.Need;
+    public string? Wants { get; set; }
     public string Title { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public string? Category { get; set; }

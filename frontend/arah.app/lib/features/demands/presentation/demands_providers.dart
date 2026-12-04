@@ -52,7 +52,7 @@ class DemandsListState {
       );
 }
 
-/// `direction`: null = tudo; `Need` = só pedidos; `Offer` = só ofertas (vale para os abertos).
+/// `direction`: null = pedidos e ofertas; `Need` = só pedidos; `Offer` = só ofertas; `Trade` = trocas (abertas ou minhas).
 typedef DemandsListKey = ({String territoryId, bool mine, String? direction});
 
 class DemandsListNotifier extends StateNotifier<DemandsListState> {
@@ -70,7 +70,7 @@ class DemandsListNotifier extends StateNotifier<DemandsListState> {
     final generation = ++_generation;
     state = state.copyWith(isLoading: true, isLoadingMore: false, loadMoreFailed: false, error: null);
     try {
-      final page = await _repo.list(key.territoryId, mine: key.mine, direction: key.mine ? null : key.direction);
+      final page = await _repo.list(key.territoryId, mine: key.mine, direction: key.direction);
       if (!mounted || generation != _generation) return;
       state = DemandsListState(items: page.items, hasMore: page.hasMore, pagesLoaded: 1);
     } catch (e) {
@@ -85,7 +85,7 @@ class DemandsListNotifier extends StateNotifier<DemandsListState> {
     final next = state.pagesLoaded + 1;
     state = state.copyWith(isLoadingMore: true, loadMoreFailed: false, error: state.error);
     try {
-      final page = await _repo.list(key.territoryId, mine: key.mine, page: next, direction: key.mine ? null : key.direction);
+      final page = await _repo.list(key.territoryId, mine: key.mine, page: next, direction: key.direction);
       if (!mounted || generation != _generation) return;
       final seen = state.items.map((d) => d.id).toSet();
       state = state.copyWith(
@@ -132,6 +132,7 @@ class DemandsActions {
     int? budgetCents,
     String visibility = 'Public',
     String direction = 'Need',
+    String? wants,
   }) =>
       _after(_repo.create(
         territoryId: territoryId,
@@ -142,6 +143,7 @@ class DemandsActions {
         budgetCents: budgetCents,
         visibility: visibility,
         direction: direction,
+        wants: wants,
       ));
 
   Future<DemandDetail> offer(String demandId, {required String message, int? priceCents, String? availability}) =>

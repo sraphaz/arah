@@ -128,6 +128,7 @@ class ServicesHubScreen extends ConsumerWidget {
             title: l10n.serviceTrades,
             symbol: 'handshake',
             phase: 'F20',
+            route: '/trades',
           ),
           _ServiceItem(
             title: l10n.serviceDeliveries,

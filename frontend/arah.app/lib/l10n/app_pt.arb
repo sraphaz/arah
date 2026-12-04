@@ -927,5 +927,20 @@
   "@personProfilePrivateHint": {"placeholders": {"name": {"type": "String"}}},
   "personProfileNotFound": "Pessoa não encontrada.",
   "personBlockedNotice": "Você bloqueou {name}. Desbloqueie em Configurações para conversar de novo.",
-  "@personBlockedNotice": {"placeholders": {"name": {"type": "String"}}}
+  "@personBlockedNotice": {"placeholders": {"name": {"type": "String"}}},
+  "couponHave": "Tenho um cupom",
+  "couponCode": "Código do cupom",
+  "couponApply": "Aplicar",
+  "couponRemove": "Remover",
+  "couponApplied": "Cupom {name}: {discount}",
+  "@couponApplied": {"placeholders": {"name": {"type": "String"}, "discount": {"type": "String"}}},
+  "couponPercentOff": "{value}% de desconto",
+  "@couponPercentOff": {"placeholders": {"value": {"type": "String"}}},
+  "couponAmountOff": "{amount} de desconto",
+  "@couponAmountOff": {"placeholders": {"amount": {"type": "String"}}},
+  "couponYouPay": "Você paga {price}",
+  "@couponYouPay": {"placeholders": {"price": {"type": "String"}}},
+  "couponNotFound": "Cupom não encontrado.",
+  "couponInvalid": "Esse cupom venceu ou não vale mais.",
+  "couponCheckError": "Não foi possível conferir o cupom."
 }

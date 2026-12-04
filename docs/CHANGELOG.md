@@ -9,6 +9,16 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Cupom na assinatura (2026-12-04)
+
+- Em "Apoiar o território", "Tenho um cupom" abre o campo do código.
+- **Aplicar** valida o cupom na API (`coupons/{code}`) e mostra o desconto, percentual ou em reais, e quanto a pessoa paga no plano escolhido.
+- Quando o cupom não existe, ou venceu ou esgotou, o erro aparece no próprio campo.
+- O código vai junto ao assinar (`couponCode` em `POST subscriptions`).
+- BFF: jornada `coupons` → `api/v1/coupons`, fora do cache.
+- App: `subscriptionsRepositoryProvider`, para os testes trocarem o repositório.
+- Testes: cálculo do desconto, cupom válido indo na assinatura e cupom inexistente.
+
 ### Adicionado — Perfil de outra pessoa no app (2026-12-04)
 
 - Nova tela `/people/:userId`, que mostra:

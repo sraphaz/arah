@@ -2570,4 +2570,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String personBlockedNotice(String name) {
     return 'You blocked ${name}. Unblock them in Settings to talk again.';
   }
+
+  @override
+  String get couponHave => 'I have a coupon';
+
+  @override
+  String get couponCode => 'Coupon code';
+
+  @override
+  String get couponApply => 'Apply';
+
+  @override
+  String get couponRemove => 'Remove';
+
+  @override
+  String couponApplied(String name, String discount) {
+    return 'Coupon ${name}: ${discount}';
+  }
+
+  @override
+  String couponPercentOff(String value) {
+    return '${value}% off';
+  }
+
+  @override
+  String couponAmountOff(String amount) {
+    return '${amount} off';
+  }
+
+  @override
+  String couponYouPay(String price) {
+    return 'You pay ${price}';
+  }
+
+  @override
+  String get couponNotFound => 'Coupon not found.';
+
+  @override
+  String get couponInvalid => 'This coupon expired or is no longer valid.';
+
+  @override
+  String get couponCheckError => 'Could not check the coupon.';
 }

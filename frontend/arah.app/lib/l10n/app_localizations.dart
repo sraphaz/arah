@@ -4899,6 +4899,72 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Você bloqueou {name}. Desbloqueie em Configurações para conversar de novo.'**
   String personBlockedNotice(String name);
+
+  /// No description provided for @couponHave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tenho um cupom'**
+  String get couponHave;
+
+  /// No description provided for @couponCode.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código do cupom'**
+  String get couponCode;
+
+  /// No description provided for @couponApply.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aplicar'**
+  String get couponApply;
+
+  /// No description provided for @couponRemove.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover'**
+  String get couponRemove;
+
+  /// No description provided for @couponApplied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cupom {name}: {discount}'**
+  String couponApplied(String name, String discount);
+
+  /// No description provided for @couponPercentOff.
+  ///
+  /// In pt, this message translates to:
+  /// **'{value}% de desconto'**
+  String couponPercentOff(String value);
+
+  /// No description provided for @couponAmountOff.
+  ///
+  /// In pt, this message translates to:
+  /// **'{amount} de desconto'**
+  String couponAmountOff(String amount);
+
+  /// No description provided for @couponYouPay.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você paga {price}'**
+  String couponYouPay(String price);
+
+  /// No description provided for @couponNotFound.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cupom não encontrado.'**
+  String get couponNotFound;
+
+  /// No description provided for @couponInvalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esse cupom venceu ou não vale mais.'**
+  String get couponInvalid;
+
+  /// No description provided for @couponCheckError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível conferir o cupom.'**
+  String get couponCheckError;
 }
 
 class _AppLocalizationsDelegate

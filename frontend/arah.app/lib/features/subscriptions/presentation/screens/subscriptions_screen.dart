@@ -22,6 +22,151 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
   String? _selectedPlanId;
   bool _busy = false;
 
+  // Cupom: fechado → campo aberto → aplicado (validado pela API).
+  final _couponController = TextEditingController();
+  bool _couponOpen = false;
+  bool _checkingCoupon = false;
+  String? _couponError;
+  SubscriptionCoupon? _coupon;
+
+  @override
+  void dispose() {
+    _couponController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _applyCoupon() async {
+    final l10n = AppLocalizations.of(context)!;
+    final code = _couponController.text.trim();
+    if (code.isEmpty) return;
+    setState(() {
+      _checkingCoupon = true;
+      _couponError = null;
+    });
+    try {
+      final coupon =
+          await ref.read(subscriptionsRepositoryProvider).validateCoupon(code);
+      if (!mounted) return;
+      setState(() {
+        _coupon = coupon;
+        _couponOpen = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      final status = e is ApiException ? e.statusCode : null;
+      setState(() => _couponError = status == 404
+          ? l10n.couponNotFound
+          : status == 400
+              ? l10n.couponInvalid
+              : l10n.couponCheckError);
+    } finally {
+      if (mounted) setState(() => _checkingCoupon = false);
+    }
+  }
+
+  String _discountLabel(SubscriptionCoupon coupon, String currency, String locale) {
+    final l10n = AppLocalizations.of(context)!;
+    if (coupon.isPercentage) {
+      final v = coupon.value == coupon.value.roundToDouble()
+          ? coupon.value.toStringAsFixed(0)
+          : coupon.value.toString();
+      return l10n.couponPercentOff(v);
+    }
+    return l10n.couponAmountOff(formatMoney(coupon.value, currency: currency, locale: locale));
+  }
+
+  List<Widget> _couponSection(SubscriptionPlan? plan, bool canBuy, String locale) {
+    final l10n = AppLocalizations.of(context)!;
+    final coupon = _coupon;
+    if (coupon != null) {
+      final currency = plan?.currency ?? 'BRL';
+      return [
+        ArahNotice(
+          symbol: 'sell',
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.couponApplied(coupon.name, _discountLabel(coupon, currency, locale)),
+                        style: context.type.bodySm),
+                    if (plan != null && canBuy)
+                      Text(
+                        l10n.couponYouPay(formatMoney(coupon.apply(plan.priceAmount),
+                            currency: plan.currency, locale: locale)),
+                        style: context.type.cardTitle,
+                      ),
+                  ],
+                ),
+              ),
+              ArahButton(
+                label: l10n.couponRemove,
+                kind: ArahButtonKind.ghost,
+                size: ArahButtonSize.sm,
+                onPressed: _busy
+                    ? null
+                    : () => setState(() {
+                          _coupon = null;
+                          _couponController.clear();
+                        }),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: ArahSpace.md),
+      ];
+    }
+    if (!_couponOpen) {
+      return [
+        Align(
+          alignment: Alignment.centerLeft,
+          child: ArahButton(
+            label: l10n.couponHave,
+            symbol: 'sell',
+            kind: ArahButtonKind.ghost,
+            size: ArahButtonSize.sm,
+            onPressed: () => setState(() => _couponOpen = true),
+          ),
+        ),
+        const SizedBox(height: ArahSpace.sm),
+      ];
+    }
+    return [
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: TextField(
+              controller: _couponController,
+              autofocus: true,
+              enabled: !_checkingCoupon,
+              textCapitalization: TextCapitalization.characters,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _applyCoupon(),
+              onChanged: (_) => setState(() => _couponError = null),
+              decoration: InputDecoration(
+                labelText: l10n.couponCode,
+                errorText: _couponError,
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Padding(
+            padding: const EdgeInsets.only(top: ArahSpace.xs),
+            child: ArahButton(
+              label: l10n.couponApply,
+              kind: ArahButtonKind.secondary,
+              loading: _checkingCoupon,
+              onPressed: _checkingCoupon ? null : _applyCoupon,
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: ArahSpace.md),
+    ];
+  }
+
   bool _isActive(MySubscription? sub) {
     if (sub == null || sub.id.isEmpty) return false;
     final status = sub.status.toUpperCase();
@@ -140,6 +285,11 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
       ],
       if (state.plans.isNotEmpty) ...[
         const SizedBox(height: ArahSpace.sm),
+        ..._couponSection(
+          state.plans.where((p) => p.id == selected).firstOrNull,
+          planToBuy != null,
+          locale,
+        ),
         ArahButton(
           label: selected == null
               ? l10n.choosePlan
@@ -152,8 +302,10 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
           loading: _busy,
           onPressed: planToBuy == null
               ? null
-              : () => _run(() => notifier.subscribeToPlan(planToBuy),
-                  l10n.subscriptionActivated, l10n.errorSubscribe),
+              : () => _run(
+                  () => notifier.subscribeToPlan(planToBuy, couponCode: _coupon?.code),
+                  l10n.subscriptionActivated,
+                  l10n.errorSubscribe),
         ),
       ],
     ];

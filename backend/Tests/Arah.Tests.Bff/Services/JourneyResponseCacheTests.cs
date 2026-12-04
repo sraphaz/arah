@@ -84,6 +84,7 @@ public sealed class JourneyResponseCacheTests
     [InlineData("events-v1/00000000-0000-0000-0000-000000000001/participants")]
     [InlineData("people/00000000-0000-0000-0000-000000000001/profile")]
     [InlineData("people/00000000-0000-0000-0000-000000000001/profile/stats")]
+    [InlineData("coupons/BEMVINDO10")]
     [InlineData("marketplace-v1/items/00000000-0000-0000-0000-000000000001/ratings")]
     [InlineData("marketplace-v1/items/00000000-0000-0000-0000-000000000001/ratings/average")]
     [InlineData("marketplace-v1/stores/00000000-0000-0000-0000-000000000001/ratings")]

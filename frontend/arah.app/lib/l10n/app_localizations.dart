@@ -4903,13 +4903,13 @@ abstract class AppLocalizations {
   /// No description provided for @metricsLead.
   ///
   /// In pt, this message translates to:
-  /// **'Últimos 30 dias no território. Membros é o total de moradores.'**
+  /// **'Últimos 30 dias no território. Membros é o total de moradores; novos são quem entrou no período.'**
   String get metricsLead;
 
   /// No description provided for @metricsLeadNamed.
   ///
   /// In pt, this message translates to:
-  /// **'Últimos 30 dias em {name}. Membros é o total de moradores.'**
+  /// **'Últimos 30 dias em {name}. Membros é o total de moradores; novos são quem entrou no período.'**
   String metricsLeadNamed(String name);
 
   /// No description provided for @metricsMembers.

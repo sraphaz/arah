@@ -18,6 +18,8 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
   - eventos;
   - vendas do mercado, em quantidade e valor.
 - A API ainda não tem atividade por dia, então o gráfico semanal do handoff fica para quando ela tiver.
+- API: "novos membros" deixou de ser um 0 fixo (TODO). Agora conta quem entrou no território nos últimos 30 dias, via `ITerritoryMembershipRepository.CountJoinedAsync` (InMemory e Postgres).
+- O app manda `toUtc` (agora), para eventos marcados no futuro não entrarem na conta.
 - BFF: jornada `analytics` → `api/v1/analytics` (`territories/{id}/stats?fromUtc=`), fora do cache.
 - Testes: `metrics_screen_test.dart`, além da rota e do cache no BFF.
 

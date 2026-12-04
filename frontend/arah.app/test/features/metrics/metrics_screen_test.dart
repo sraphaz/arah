@@ -15,7 +15,7 @@ class _FakeRepo implements TerritoryMetricsRepository {
   DateTime? since;
 
   @override
-  Future<TerritoryMetrics> load(String territoryId, {required DateTime since}) async {
+  Future<TerritoryMetrics> load(String territoryId, {required DateTime since, DateTime? until}) async {
     this.since = since;
     if (error != null) throw error!;
     return TerritoryMetrics.fromJson({
@@ -52,7 +52,7 @@ void main() {
     await tester.pumpWidget(_app(repo));
     await tester.pumpAndSettle();
 
-    expect(find.text('Últimos 30 dias em Camburi. Membros é o total de moradores.'), findsOneWidget);
+    expect(find.text('Últimos 30 dias em Camburi. Membros é o total de moradores; novos são quem entrou no período.'), findsOneWidget);
     expect(find.text('128'), findsOneWidget);
     expect(find.text('+9'), findsOneWidget);
     expect(find.text('42'), findsOneWidget);

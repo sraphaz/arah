@@ -38,13 +38,15 @@ class TerritoryMetricsRepository {
 
   final BffClient _client;
 
-  /// Período: de [since] até agora (a API filtra posts, eventos e vendas).
-  Future<TerritoryMetrics> load(String territoryId, {required DateTime since}) async {
+  /// Período: de [since] até agora. Sem o fim explícito, a API contaria também
+  /// os eventos marcados para o futuro.
+  Future<TerritoryMetrics> load(String territoryId, {required DateTime since, DateTime? until}) async {
     final day = DateTime.utc(since.year, since.month, since.day);
+    final end = (until ?? DateTime.now()).toUtc();
     final response = await _client.get(
       'analytics',
       'territories/${Uri.encodeComponent(territoryId)}/stats',
-      queryParameters: {'fromUtc': day.toIso8601String()},
+      queryParameters: {'fromUtc': day.toIso8601String(), 'toUtc': end.toIso8601String()},
     );
     return TerritoryMetrics.fromJson(response.data);
   }

@@ -2572,11 +2572,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get metricsLead => 'Last 30 days in the territory. Members is the total of residents.';
+  String get metricsLead => 'Last 30 days in the territory. Members is the total of residents; new are those who joined in the period.';
 
   @override
   String metricsLeadNamed(String name) {
-    return 'Last 30 days in ${name}. Members is the total of residents.';
+    return 'Last 30 days in ${name}. Members is the total of residents; new are those who joined in the period.';
   }
 
   @override

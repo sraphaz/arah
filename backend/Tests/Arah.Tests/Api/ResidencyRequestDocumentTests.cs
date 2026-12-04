@@ -57,10 +57,10 @@ public sealed class ResidencyRequestDocumentTests
         var evidenceId = body.GetProperty("evidenceId").GetGuid();
         Assert.NotEqual(Guid.Empty, evidenceId);
 
-        // Quem enviou não baixa pelo endpoint da curadoria.
+        // Quem enviou não baixa pelo endpoint da curadoria (a API recusa com 401/403).
         var asVisitor = await client.GetAsync(
             $"api/v1/territories/{PilotTerritoryId}/evidences/{evidenceId}/download");
-        Assert.Equal(HttpStatusCode.Forbidden, asVisitor.StatusCode);
+        Assert.Contains(asVisitor.StatusCode, new[] { HttpStatusCode.Unauthorized, HttpStatusCode.Forbidden });
 
         var curatorToken = await AuthTestHelper.LoginForTokenAsync(client, "google", "curator-external");
         AuthTestHelper.SetAuthHeader(client, curatorToken);

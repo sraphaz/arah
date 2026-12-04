@@ -126,7 +126,7 @@ class _RequestCard extends ConsumerWidget {
       if (context.mounted) {
         showErrorSnackBar(
           context,
-          e is ApiException && e.statusCode == 403
+          e is ApiException && (e.statusCode == 403 || e.statusCode == 401)
               ? l10n.residencyRequestProofForbidden
               : l10n.residencyRequestProofError,
         );

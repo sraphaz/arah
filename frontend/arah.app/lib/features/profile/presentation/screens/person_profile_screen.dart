@@ -49,6 +49,9 @@ class PersonProfileScreen extends ConsumerWidget {
               authorId: userId,
               authorName: name,
               showProfile: false,
+              // Bloqueada: o menu também não oferece mensagem (denunciar e
+              // bloquear continuam).
+              allowMessage: !ref.read(blockedUserIdsProvider).contains(userId),
             ),
           ),
       ],
@@ -252,7 +255,12 @@ class _PersonActionsState extends ConsumerState<_PersonActions> {
           symbol: 'group_add',
           kind: ArahButtonKind.secondary,
           expand: true,
-          onPressed: () => context.push('/connections'),
+          onPressed: () async {
+            await context.push('/connections');
+            if (!mounted) return;
+            // Na volta, o pedido pode ter sido aceito ou recusado.
+            ref.invalidate(personConnectionProvider(widget.userId));
+          },
         ),
       _ => ArahButton(
           label: l10n.personConnect,

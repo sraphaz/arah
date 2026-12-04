@@ -24,6 +24,7 @@ Future<void> showContentActionsSheet(
   VoidCallback? onDelete,
   VoidCallback? onBlocked,
   bool showProfile = true,
+  bool allowMessage = true,
 }) {
   final l10n = AppLocalizations.of(context)!;
   final me = ref.read(currentUserIdProvider);
@@ -63,7 +64,7 @@ Future<void> showContentActionsSheet(
               Navigator.pop(ctx);
               context.push(personProfileRoute(author, name: name));
             }),
-          if (isOther)
+          if (isOther && allowMessage)
             row('forum', l10n.sendMessageTo(name), () {
               Navigator.pop(ctx);
               openDirectMessage(context, ref, userId: author, displayName: name);

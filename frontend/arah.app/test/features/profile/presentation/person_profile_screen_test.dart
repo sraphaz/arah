@@ -13,15 +13,18 @@ import 'package:arah_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeProfiles implements PersonProfileRepository {
   _FakeProfiles({this.error});
 
-  final Object? error;
+  Object? error;
+  int calls = 0;
 
   @override
   Future<PersonProfile> getProfile(String userId) async {
+    calls++;
     if (error != null) throw error!;
     return PersonProfile.fromJson({
       'id': userId,
@@ -47,7 +50,7 @@ class _FakeProfiles implements PersonProfileRepository {
 class _FakeConnections implements ConnectionsRepository {
   _FakeConnections([this.items = const []]);
 
-  final List<ConnectionItem> items;
+  List<ConnectionItem> items;
   final requests = <String>[];
 
   @override
@@ -169,5 +172,118 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Mensagem'), findsNothing);
     expect(find.byIcon(Icons.more_horiz), findsNothing);
+  });
+
+  testWidgets('pessoa que não existe', (tester) async {
+    await tester.pumpWidget(_app(
+      profiles: _FakeProfiles(error: ApiException('Not found', statusCode: 404)),
+      connections: _FakeConnections(),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Pessoa não encontrada.'), findsOneWidget);
+  });
+
+  testWidgets('erro de rede oferece tentar de novo', (tester) async {
+    final profiles = _FakeProfiles(error: ApiException('Falha', statusCode: 500));
+    await tester.pumpWidget(_app(profiles: profiles, connections: _FakeConnections()));
+    await tester.pumpAndSettle();
+    expect(find.text('Dona Marta'), findsNothing);
+
+    profiles.error = null;
+    await tester.tap(find.text('Tentar de novo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Dona Marta'), findsOneWidget);
+    expect(profiles.calls, 2);
+  });
+
+  testWidgets('pedido que eu enviei aparece como enviado', (tester) async {
+    await tester.pumpWidget(_app(
+      profiles: _FakeProfiles(),
+      connections: _FakeConnections([
+        ConnectionItem.fromJson({
+          'id': 'c1',
+          'requesterUserId': 'me',
+          'targetUserId': 'u2',
+          'status': 'Pending',
+        }),
+      ]),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Pedido enviado'), findsOneWidget);
+  });
+
+  testWidgets('pedido recebido leva às conexões e atualiza na volta', (tester) async {
+    final connections = _FakeConnections([
+      ConnectionItem.fromJson({
+        'id': 'c1',
+        'requesterUserId': 'u2',
+        'targetUserId': 'me',
+        'status': 'Pending',
+      }),
+    ]);
+    final router = GoRouter(
+      initialLocation: '/people/u2',
+      routes: [
+        GoRoute(
+          path: '/people/:id',
+          builder: (_, s) => PersonProfileScreen(userId: s.pathParameters['id']!),
+        ),
+        GoRoute(
+          path: '/connections',
+          builder: (context, _) => Scaffold(
+            body: TextButton(
+              onPressed: () => context.pop(),
+              child: const Text('voltar'),
+            ),
+          ),
+        ),
+      ],
+    );
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        personProfileRepositoryProvider.overrideWithValue(_FakeProfiles()),
+        connectionsRepositoryProvider.overrideWithValue(connections),
+        currentUserIdProvider.overrideWithValue('me'),
+        blockedUserIdsProvider.overrideWithValue(const {}),
+        selectedTerritoryIdValueProvider.overrideWithValue('t1'),
+      ],
+      child: MaterialApp.router(
+        locale: const Locale('pt'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Responder pedido'));
+    await tester.pumpAndSettle();
+    expect(find.text('voltar'), findsOneWidget);
+
+    // Aceitou lá: na volta, o perfil mostra "Conectados".
+    connections.items = [
+      ConnectionItem.fromJson({
+        'id': 'c1',
+        'requesterUserId': 'u2',
+        'targetUserId': 'me',
+        'status': 'Accepted',
+      }),
+    ];
+    await tester.tap(find.text('voltar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Conectados'), findsOneWidget);
+  });
+
+  testWidgets('o menu de quem foi bloqueado não oferece mensagem', (tester) async {
+    await tester.pumpWidget(_app(
+      profiles: _FakeProfiles(),
+      connections: _FakeConnections(),
+      blocked: {'u2'},
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.more_horiz));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Mandar mensagem'), findsNothing);
+    expect(find.textContaining('Denunciar'), findsWidgets);
   });
 }

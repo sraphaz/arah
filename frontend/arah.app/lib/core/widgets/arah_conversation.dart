@@ -5,6 +5,7 @@ import '../theme/handoff_paint.dart';
 import 'arah_card.dart';
 import 'arah_list_item.dart';
 import 'arah_material_symbol.dart';
+import 'arah_tap_target.dart';
 import 'arah_tiles.dart';
 import 'arah_tone.dart';
 
@@ -173,18 +174,6 @@ class ArahCommentRow extends StatelessWidget {
   final VoidCallback? onMore;
   final String? moreTooltip;
 
-  Widget _tappable(Widget child, {String? label}) {
-    if (onAuthorTap == null) return child;
-    final tappable = GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onAuthorTap,
-      child: child,
-    );
-    return label == null
-        ? tappable
-        : Semantics(button: true, label: label, child: tappable);
-  }
-
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
@@ -193,12 +182,23 @@ class ArahCommentRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _tappable(
+          // O avatar leva a área de toque (44px, o espaço até o texto incluso);
+          // o nome repete a ação para o dedo, sem novo ponto de foco.
+          if (onAuthorTap == null) ...[
             ArahAvatar(
                 name: name, size: 34, color: avatarColor, imageUrl: avatarUrl),
-            label: authorTapLabel,
-          ),
-          const SizedBox(width: 11),
+            const SizedBox(width: 11),
+          ] else
+            ArahTapTarget(
+              onTap: onAuthorTap,
+              semanticLabel: authorTapLabel,
+              alignment: Alignment.topLeft,
+              child: Padding(
+                padding: const EdgeInsets.only(right: 11),
+                child: ArahAvatar(
+                    name: name, size: 34, color: avatarColor, imageUrl: avatarUrl),
+              ),
+            ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -208,13 +208,19 @@ class ArahCommentRow extends StatelessWidget {
                   textBaseline: TextBaseline.alphabetic,
                   children: [
                     Flexible(
-                      child: _tappable(Text(
-                        name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: context.type.commentName
-                            .copyWith(color: colors.onSurface),
-                      )),
+                      child: ArahTapTarget(
+                        onTap: onAuthorTap,
+                        focusable: false,
+                        minWidth: 0,
+                        minHeight: 0,
+                        child: Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.type.commentName
+                              .copyWith(color: colors.onSurface),
+                        ),
+                      ),
                     ),
                     if (time != null && time!.isNotEmpty) ...[
                       const SizedBox(width: 7),

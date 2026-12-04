@@ -4472,6 +4472,115 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'A curadoria do território vai conferir e avisar você.'**
   String get residencyDocumentSentHint;
+
+  /// No description provided for @productDetailTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Produto'**
+  String get productDetailTitle;
+
+  /// No description provided for @askSeller.
+  ///
+  /// In pt, this message translates to:
+  /// **'Perguntar ao vendedor'**
+  String get askSeller;
+
+  /// No description provided for @askSellerHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que você quer saber? (entrega, tamanho, retirada…)'**
+  String get askSellerHint;
+
+  /// No description provided for @askSellerSent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pergunta enviada. A loja responde por aqui ou pelo contato dela.'**
+  String get askSellerSent;
+
+  /// No description provided for @askSellerError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível enviar a pergunta.'**
+  String get askSellerError;
+
+  /// No description provided for @sellerContact.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contato da loja'**
+  String get sellerContact;
+
+  /// No description provided for @ratingsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Avaliações'**
+  String get ratingsTitle;
+
+  /// No description provided for @rateProduct.
+  ///
+  /// In pt, this message translates to:
+  /// **'Avaliar'**
+  String get rateProduct;
+
+  /// No description provided for @ratingSummary.
+  ///
+  /// In pt, this message translates to:
+  /// **'{average} · {count} avaliações'**
+  String ratingSummary(String average, String count);
+
+  /// No description provided for @ratingsLoadError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar as avaliações.'**
+  String get ratingsLoadError;
+
+  /// No description provided for @noRatingsYet.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda sem avaliações.'**
+  String get noRatingsYet;
+
+
+  /// No description provided for @starsLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} estrelas'**
+  String starsLabel(String count);
+
+  /// No description provided for @ratingCommentHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conte como foi (opcional)'**
+  String get ratingCommentHint;
+
+  /// No description provided for @ratingSubmit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar avaliação'**
+  String get ratingSubmit;
+
+  /// No description provided for @ratingSent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Avaliação enviada. Obrigado!'**
+  String get ratingSent;
+
+  /// No description provided for @ratingError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível enviar a avaliação.'**
+  String get ratingError;
+
+  /// No description provided for @starsLabelOne.
+  ///
+  /// In pt, this message translates to:
+  /// **'1 estrela'**
+  String get starsLabelOne;
+
+  /// No description provided for @ratingSummaryOne.
+  ///
+  /// In pt, this message translates to:
+  /// **'{average} · 1 avaliação'**
+  String ratingSummaryOne(String average);
 }
 
 class _AppLocalizationsDelegate

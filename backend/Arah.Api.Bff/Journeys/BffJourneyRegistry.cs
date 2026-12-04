@@ -296,7 +296,13 @@ public static class BffJourneyRegistry
                 new("items/{id}", "PATCH", "Atualiza item."),
                 new("items/{id}/archive", "POST", "Arquiva item."),
                 new("transactions/{id}/pay", "POST", "Inicia pagamento PIX do pedido."),
-                new("transactions/{id}/confirm-payment", "POST", "Confirma pagamento PIX.")
+                new("transactions/{id}/confirm-payment", "POST", "Confirma pagamento PIX."),
+                new("items/{id}/ratings", "GET", "Avaliações do item (fora do cache)."),
+                new("items/{id}/ratings/average", "GET", "Média das avaliações do item (fora do cache)."),
+                new("items/{id}/ratings", "POST", "Avalia o item. Body: rating (1-5), comment."),
+                new("items/{id}/inquiries", "POST", "Pergunta ao vendedor. Body: message. Devolve o contato da loja quando liberado."),
+                new("inquiries/me", "GET", "Perguntas que enviei (fora do cache)."),
+                new("inquiries/received", "GET", "Perguntas recebidas pela minha loja (fora do cache).")
             },
             [Moderation] = new List<JourneyEndpoint>
             {

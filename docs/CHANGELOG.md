@@ -9,6 +9,22 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Detalhe do produto: avaliações e perguntar ao vendedor (2026-12-03)
+
+- App: tocar num produto do Mercado abre o detalhe.
+  - Mostra capa, preço, loja, descrição e o botão de pôr na sacola.
+  - Mostra a média e as avaliações, com a resposta da loja quando houver.
+  - "Avaliar": 1 a 5 estrelas e comentário. Avaliar de novo troca a avaliação anterior.
+  - "Perguntar ao vendedor": a pergunta vai para a loja. Se a loja libera o contato, ele aparece na hora.
+- BFF: avaliações (`…/ratings`, `…/ratings/average`) e perguntas (`inquiries/*`) saíram do cache, para a avaliação aparecer logo depois de enviada. As rotas foram documentadas na jornada `marketplace-v1`.
+- A capa do produto virou componente (`ProductCover`), usado na grade e no detalhe.
+- Testes:
+  - média e contato da loja;
+  - detalhe com avaliações e resposta;
+  - avaliar só com estrelas escolhidas;
+  - pergunta com o contato liberado;
+  - cache do BFF.
+
 ### Adicionado — Verificação de residência por localização e por comprovante (2026-12-03)
 
 - App: "Sua participação" refeita com o design system.

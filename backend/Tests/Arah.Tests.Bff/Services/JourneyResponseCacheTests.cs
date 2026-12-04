@@ -80,6 +80,11 @@ public sealed class JourneyResponseCacheTests
     [InlineData("connections/pending")]
     [InlineData("connections/privacy")]
     [InlineData("events-v1/00000000-0000-0000-0000-000000000001/participants")]
+    [InlineData("marketplace-v1/items/00000000-0000-0000-0000-000000000001/ratings")]
+    [InlineData("marketplace-v1/items/00000000-0000-0000-0000-000000000001/ratings/average")]
+    [InlineData("marketplace-v1/stores/00000000-0000-0000-0000-000000000001/ratings")]
+    [InlineData("marketplace-v1/inquiries/me")]
+    [InlineData("marketplace-v1/inquiries/received/paged?pageNumber=1")]
     public void ShouldCache_WhenPathIsPerUserConsentOrExport_ReturnsFalse(string pathAndQuery)
     {
         var cache = CreateCache(new BffOptions { EnableCache = true });

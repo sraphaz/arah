@@ -219,7 +219,11 @@ class MarketplaceNotifier extends StateNotifier<MarketplaceState> {
 
   Future<void> addToCart(String itemId) async {
     final territoryId = _ref.read(selectedTerritoryIdValueProvider);
-    if (territoryId == null || territoryId.isEmpty) return;
+    // Sem território não há sacola: falha (a tela mostra o erro) em vez de
+    // fingir que adicionou.
+    if (territoryId == null || territoryId.isEmpty) {
+      throw StateError('Território ativo não definido.');
+    }
     await _repo.addToCart(territoryId: territoryId, itemId: itemId);
     final cart = await _repo.getCart(territoryId);
     state = state.copyWith(cart: cart);

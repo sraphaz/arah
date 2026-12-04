@@ -159,6 +159,45 @@ public sealed class InquiriesController : ControllerBase
         return Ok(response);
     }
 
+    /// <summary>
+    /// Dono da loja responde (ou corrige a resposta de) uma pergunta recebida.
+    /// </summary>
+    [HttpPost("inquiries/{id:guid}/reply")]
+    [ProducesResponseType(typeof(InquiryResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<InquiryResponse>> Reply(
+        [FromRoute] Guid id,
+        [FromBody] ReplyInquiryRequest request,
+        CancellationToken cancellationToken)
+    {
+        var userContext = await _currentUserAccessor.GetAsync(Request, cancellationToken);
+        if (userContext.Status != TokenStatus.Valid || userContext.User is null)
+        {
+            return Unauthorized();
+        }
+
+        var result = await _inquiryService.ReplyAsync(id, userContext.User.Id, request.Message, cancellationToken);
+        if (result.NotFound)
+        {
+            return NotFound();
+        }
+
+        if (result.Forbidden)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden);
+        }
+
+        if (result.Error is not null || result.Inquiry is null)
+        {
+            return BadRequest(new { error = result.Error });
+        }
+
+        return Ok(ToResponse(result.Inquiry, null));
+    }
+
     private static InquiryResponse ToResponse(ItemInquiry inquiry, Arah.Application.Models.StoreContactInfo? contact)
     {
         StoreContactResponse? contactResponse = null;
@@ -184,6 +223,8 @@ public sealed class InquiriesController : ControllerBase
             inquiry.Status.ToString().ToUpperInvariant(),
             inquiry.BatchId,
             inquiry.CreatedAtUtc,
-            contactResponse);
+            contactResponse,
+            inquiry.ReplyMessage,
+            inquiry.RepliedAtUtc);
     }
 }

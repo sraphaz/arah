@@ -5133,6 +5133,66 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Esse arquivo não pode ser mostrado aqui.'**
   String get residencyRequestProofUnreadable;
+
+  /// No description provided for @inquiryAnswered.
+  ///
+  /// In pt, this message translates to:
+  /// **'Respondida'**
+  String get inquiryAnswered;
+
+  /// No description provided for @inquiryReplyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Responder pergunta'**
+  String get inquiryReplyTitle;
+
+  /// No description provided for @inquiryReplyHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua resposta (quem perguntou vê no produto)'**
+  String get inquiryReplyHint;
+
+  /// No description provided for @inquiryReplySend.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar resposta'**
+  String get inquiryReplySend;
+
+  /// No description provided for @inquiryReplyUpdate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualizar resposta'**
+  String get inquiryReplyUpdate;
+
+  /// No description provided for @inquiryReplySent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Resposta enviada.'**
+  String get inquiryReplySent;
+
+  /// No description provided for @inquiryReplyError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível enviar a resposta.'**
+  String get inquiryReplyError;
+
+  /// No description provided for @myQuestionsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Suas perguntas'**
+  String get myQuestionsTitle;
+
+  /// No description provided for @storeReplied.
+  ///
+  /// In pt, this message translates to:
+  /// **'A loja respondeu: {reply}'**
+  String storeReplied(String reply);
+
+  /// No description provided for @waitingStoreReply.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esperando a resposta da loja.'**
+  String get waitingStoreReply;
 }
 
 class _AppLocalizationsDelegate

@@ -84,6 +84,44 @@ public sealed class InquiryService
         return _inquiryRepository.ListByUserAsync(userId, cancellationToken);
     }
 
+    /// <summary>
+    /// Dono da loja responde a pergunta. Só quem é dono da loja do item pode responder.
+    /// </summary>
+    public async Task<InquiryReplyResult> ReplyAsync(
+        Guid inquiryId,
+        Guid userId,
+        string? message,
+        CancellationToken cancellationToken)
+    {
+        var inquiry = await _inquiryRepository.GetByIdAsync(inquiryId, cancellationToken);
+        if (inquiry is null)
+        {
+            return InquiryReplyResult.NotFoundResult;
+        }
+
+        var store = await _storeRepository.GetByIdAsync(inquiry.StoreId, cancellationToken);
+        if (store is null || store.OwnerUserId != userId)
+        {
+            return InquiryReplyResult.ForbiddenResult;
+        }
+
+        var text = message?.Trim() ?? string.Empty;
+        if (text.Length == 0)
+        {
+            return InquiryReplyResult.Invalid("Reply message is required.");
+        }
+
+        if (text.Length > ItemInquiry.MaxReplyLength)
+        {
+            return InquiryReplyResult.Invalid($"Reply message must have at most {ItemInquiry.MaxReplyLength} characters.");
+        }
+
+        inquiry.Reply(text, DateTime.UtcNow);
+        await _inquiryRepository.UpdateReplyAsync(inquiry, cancellationToken);
+        await _unitOfWork.CommitAsync(cancellationToken);
+        return InquiryReplyResult.Success(inquiry);
+    }
+
     public async Task<IReadOnlyList<ItemInquiry>> ListReceivedInquiriesAsync(Guid ownerUserId, CancellationToken cancellationToken)
     {
         var stores = await _storeRepository.ListByOwnerAsync(ownerUserId, cancellationToken);
@@ -122,4 +160,13 @@ public sealed class InquiryService
         var ordered = inquiries.OrderByDescending(i => i.CreatedAtUtc).ToList();
         return ordered.ToPagedResult(pagination);
     }
+}
+
+/// <summary>Resultado de responder uma pergunta.</summary>
+public sealed record InquiryReplyResult(ItemInquiry? Inquiry, bool NotFound, bool Forbidden, string? Error)
+{
+    public static readonly InquiryReplyResult NotFoundResult = new(null, true, false, null);
+    public static readonly InquiryReplyResult ForbiddenResult = new(null, false, true, null);
+    public static InquiryReplyResult Invalid(string error) => new(null, false, false, error);
+    public static InquiryReplyResult Success(ItemInquiry inquiry) => new(inquiry, false, false, null);
 }

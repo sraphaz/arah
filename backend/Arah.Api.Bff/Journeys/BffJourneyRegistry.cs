@@ -320,7 +320,8 @@ public static class BffJourneyRegistry
                 new("items/{id}/ratings", "POST", "Avalia o item. Body: rating (1-5), comment."),
                 new("items/{id}/inquiries", "POST", "Pergunta ao vendedor. Body: message. Devolve o contato da loja quando liberado."),
                 new("inquiries/me", "GET", "Perguntas que enviei (fora do cache)."),
-                new("inquiries/received", "GET", "Perguntas recebidas pela minha loja (fora do cache).")
+                new("inquiries/received", "GET", "Perguntas recebidas pela minha loja (fora do cache)."),
+                new("inquiries/{id}/reply", "POST", "Dono da loja responde a pergunta. Body: message (até 1000). 403 para quem não é dono.")
             },
             [Moderation] = new List<JourneyEndpoint>
             {

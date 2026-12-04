@@ -978,5 +978,16 @@
   "residencyRequestViewProof": "Ver comprovante",
   "residencyRequestProofForbidden": "Só a curadoria do território vê o comprovante.",
   "residencyRequestProofError": "Não foi possível abrir o comprovante.",
-  "residencyRequestProofUnreadable": "Esse arquivo não pode ser mostrado aqui."
+  "residencyRequestProofUnreadable": "Esse arquivo não pode ser mostrado aqui.",
+  "inquiryAnswered": "Respondida",
+  "inquiryReplyTitle": "Responder pergunta",
+  "inquiryReplyHint": "Sua resposta (quem perguntou vê no produto)",
+  "inquiryReplySend": "Enviar resposta",
+  "inquiryReplyUpdate": "Atualizar resposta",
+  "inquiryReplySent": "Resposta enviada.",
+  "inquiryReplyError": "Não foi possível enviar a resposta.",
+  "myQuestionsTitle": "Suas perguntas",
+  "storeReplied": "A loja respondeu: {reply}",
+  "@storeReplied": {"placeholders": {"reply": {"type": "String"}}},
+  "waitingStoreReply": "Esperando a resposta da loja."
 }

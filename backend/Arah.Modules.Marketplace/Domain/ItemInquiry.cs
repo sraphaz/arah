@@ -106,10 +106,52 @@ public sealed class ItemInquiry
     public DateTime CreatedAtUtc { get; }
 
     /// <summary>
+    /// Resposta de quem vende (nula enquanto não respondeu).
+    /// </summary>
+    public string? ReplyMessage { get; private set; }
+
+    /// <summary>
+    /// Quando foi respondida.
+    /// </summary>
+    public DateTime? RepliedAtUtc { get; private set; }
+
+    /// <summary>
     /// Fecha a inquiry.
     /// </summary>
     public void Close()
     {
         Status = InquiryStatus.Closed;
     }
+
+    /// <summary>
+    /// Responde a pergunta (pode corrigir a resposta depois). Responder não fecha a conversa.
+    /// </summary>
+    public void Reply(string message, DateTime repliedAtUtc)
+    {
+        var text = message?.Trim() ?? string.Empty;
+        if (text.Length == 0)
+        {
+            throw new ArgumentException("Reply message is required.", nameof(message));
+        }
+
+        if (text.Length > MaxReplyLength)
+        {
+            throw new ArgumentException($"Reply message must have at most {MaxReplyLength} characters.", nameof(message));
+        }
+
+        ReplyMessage = text;
+        RepliedAtUtc = repliedAtUtc;
+    }
+
+    /// <summary>
+    /// Recria o estado de resposta vindo da persistência.
+    /// </summary>
+    public void RestoreReply(string? replyMessage, DateTime? repliedAtUtc)
+    {
+        ReplyMessage = replyMessage;
+        RepliedAtUtc = repliedAtUtc;
+    }
+
+    /// <summary>Tamanho máximo da resposta.</summary>
+    public const int MaxReplyLength = 1000;
 }

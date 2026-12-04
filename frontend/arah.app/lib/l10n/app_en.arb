@@ -978,5 +978,16 @@
   "residencyRequestViewProof": "View proof",
   "residencyRequestProofForbidden": "Only the territory curators can see the proof.",
   "residencyRequestProofError": "Could not open the proof.",
-  "residencyRequestProofUnreadable": "This file cannot be shown here."
+  "residencyRequestProofUnreadable": "This file cannot be shown here.",
+  "inquiryAnswered": "Answered",
+  "inquiryReplyTitle": "Reply to question",
+  "inquiryReplyHint": "Your reply (the person sees it on the product)",
+  "inquiryReplySend": "Send reply",
+  "inquiryReplyUpdate": "Update reply",
+  "inquiryReplySent": "Reply sent.",
+  "inquiryReplyError": "Could not send the reply.",
+  "myQuestionsTitle": "Your questions",
+  "storeReplied": "The store replied: {reply}",
+  "@storeReplied": {"placeholders": {"reply": {"type": "String"}}},
+  "waitingStoreReply": "Waiting for the store to reply."
 }

@@ -19,6 +19,17 @@ public sealed class InMemoryInquiryRepository : IInquiryRepository
         return Task.CompletedTask;
     }
 
+    public Task<ItemInquiry?> GetByIdAsync(Guid id, CancellationToken cancellationToken)
+    {
+        return Task.FromResult(_dataStore.ItemInquiries.FirstOrDefault(i => i.Id == id));
+    }
+
+    public Task UpdateReplyAsync(ItemInquiry inquiry, CancellationToken cancellationToken)
+    {
+        // In-memory: a instância guardada é a mesma.
+        return Task.CompletedTask;
+    }
+
     public Task<IReadOnlyList<ItemInquiry>> ListByUserAsync(Guid userId, CancellationToken cancellationToken)
     {
         var inquiries = _dataStore.ItemInquiries

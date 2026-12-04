@@ -1,0 +1,51 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Arah.Application.Interfaces;
+using Arah.Application.Models;
+
+namespace Arah.Application.Events;
+
+/// <summary>Transforma avisos de pedidos e ofertas em notificações (via outbox).</summary>
+public sealed class DemandNotificationHandler : IEventHandler<DemandNotificationEvent>
+{
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+        WriteIndented = false
+    };
+
+    private readonly IOutbox _outbox;
+
+    public DemandNotificationHandler(IOutbox outbox) => _outbox = outbox;
+
+    public async Task HandleAsync(DemandNotificationEvent appEvent, CancellationToken cancellationToken)
+    {
+        var (kind, title, body) = appEvent.Kind switch
+        {
+            DemandNotificationKind.OfferReceived => (
+                "demand.offer.received", "Nova oferta no seu pedido", $"Alguém respondeu a \"{appEvent.DemandTitle}\"."),
+            DemandNotificationKind.OfferAccepted => (
+                "demand.offer.accepted", "Sua oferta foi escolhida", $"Quem pediu \"{appEvent.DemandTitle}\" escolheu a sua oferta."),
+            DemandNotificationKind.OfferDeclined => (
+                "demand.offer.declined", "Sua oferta não foi escolhida", $"\"{appEvent.DemandTitle}\" seguiu com outra oferta."),
+            _ => (
+                "demand.cancelled", "Pedido cancelado", $"\"{appEvent.DemandTitle}\" foi cancelado por quem pediu.")
+        };
+
+        var payload = new NotificationDispatchPayload(
+            kind,
+            new[] { appEvent.RecipientUserId },
+            title,
+            body,
+            new Dictionary<string, string>
+            {
+                ["demandId"] = appEvent.DemandId.ToString(),
+                ["territoryId"] = appEvent.TerritoryId.ToString()
+            });
+
+        await _outbox.EnqueueAsync(
+            new OutboxMessage(Guid.NewGuid(), "notification.dispatch", JsonSerializer.Serialize(payload, JsonOptions), appEvent.OccurredAtUtc),
+            cancellationToken);
+    }
+}

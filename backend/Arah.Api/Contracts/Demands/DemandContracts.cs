@@ -1,0 +1,55 @@
+namespace Arah.Api.Contracts.Demands;
+
+/// <summary>Abrir um pedido. Kind: Item | Service. Visibility: Public | ResidentsOnly.</summary>
+public sealed record CreateDemandRequest(
+    Guid TerritoryId,
+    string Kind,
+    string Title,
+    string? Description,
+    string? Category,
+    long? BudgetCents,
+    DateTime? NeededByUtc,
+    string? Visibility);
+
+/// <summary>Responder a um pedido. Sem preço = de graça ou a combinar.</summary>
+public sealed record CreateDemandOfferRequest(string Message, long? PriceCents, string? Availability);
+
+/// <summary>Quem pediu.</summary>
+public sealed record DemandPersonResponse(Guid UserId, string DisplayName);
+
+/// <summary>Um pedido na lista (e no detalhe).</summary>
+public sealed record DemandResponse(
+    Guid Id,
+    Guid TerritoryId,
+    string Kind,
+    string Title,
+    string Description,
+    string? Category,
+    long? BudgetCents,
+    DateTime? NeededByUtc,
+    string Visibility,
+    string Status,
+    Guid? AcceptedOfferId,
+    DemandPersonResponse CreatedBy,
+    int OpenOfferCount,
+    bool IsMine,
+    string? MyOfferStatus,
+    DateTime CreatedAtUtc);
+
+/// <summary>Uma oferta (só quem pediu e quem ofereceu veem).</summary>
+public sealed record DemandOfferResponse(
+    Guid Id,
+    Guid DemandId,
+    DemandPersonResponse OfferedBy,
+    string Message,
+    long? PriceCents,
+    string? Availability,
+    string Status,
+    bool IsMine,
+    DateTime CreatedAtUtc);
+
+/// <summary>Detalhe do pedido com as ofertas que a pessoa pode ver.</summary>
+public sealed record DemandDetailResponse(DemandResponse Demand, IReadOnlyList<DemandOfferResponse> Offers);
+
+/// <summary>Uma página de pedidos; <c>HasMore</c> diz se há próxima.</summary>
+public sealed record ListDemandsResponse(IReadOnlyList<DemandResponse> Items, bool HasMore);

@@ -1,0 +1,67 @@
+id: F19-demandas-ofertas
+version: "1.0.0"
+title: "FASE19 — Demandas e ofertas (pedir ao território e responder aos vizinhos)"
+owner: backend
+status: active
+phase: FASE19
+
+intent: |
+  O morador pede ao território o que precisa (uma coisa ou um serviço) e os vizinhos
+  respondem com ofertas. Quem pediu escolhe uma; a conversa acontece nas mensagens
+  diretas. Primeira entrega: pedido, ofertas, escolha, cancelamento e conclusão, com
+  avisos. Pagamento com escrow e negociação dentro da oferta ficam para depois.
+
+acceptance:
+  - id: AC-F19-1
+    when: "Quando alguém tenta abrir um pedido"
+    then: "só morador verificado do território consegue; outros recebem 403"
+    status: covered
+    covered_by: "FullyQualifiedName~DemandServiceTests.OnlyVerifiedResidents_CreateDemands|FullyQualifiedName~DemandsApiTests"
+  - id: AC-F19-2
+    when: "Quando a lista de pedidos abertos é pedida"
+    then: "pedido só para moradores não aparece para quem não mora; pedido de quem a pessoa bloqueou não aparece; o que fica de fora não ocupa lugar na página (hasMore)"
+    status: covered
+    covered_by: "FullyQualifiedName~DemandServiceTests.ResidentsOnly_AndBlockedCreators_AreHiddenFromTheList"
+  - id: AC-F19-3
+    when: "Quando alguém oferece"
+    then: "precisa ser membro do território, não pode ser quem pediu, e tem no máximo uma oferta em aberto por pedido (409); quem pediu é avisado"
+    status: covered
+    covered_by: "FullyQualifiedName~DemandServiceTests.Offers_NeedMembership_NotOwnDemand_AndOneOpenPerPerson"
+  - id: AC-F19-4
+    then: "cada oferta só é vista por quem pediu e por quem ofereceu"
+    status: covered
+    covered_by: "FullyQualifiedName~DemandServiceTests.OnlyCreatorAndOfferer_SeeEachOffer"
+  - id: AC-F19-5
+    when: "Quando quem pediu aceita uma oferta"
+    then: "o pedido sai dos abertos, as outras ofertas em aberto são recusadas e todos são avisados; depois, quem pediu confirma que foi atendido"
+    status: covered
+    covered_by: "FullyQualifiedName~DemandServiceTests.Accept_DeclinesTheOthers_AndThenFulfill"
+  - id: AC-F19-6
+    when: "Quando quem ofereceu desiste, quem pediu recusa ou cancela o pedido"
+    then: "a oferta muda de estado; cancelar recusa as ofertas em aberto e avisa quem ofereceu; só quem pediu cancela"
+    status: covered
+    covered_by: "FullyQualifiedName~DemandServiceTests.Withdraw_Decline_AndCancel"
+  - id: AC-F19-7
+    then: "o app mostra Demandas no hub Serviços: lista (abertos e meus), pedir, detalhe, oferecer, aceitar, recusar, desistir, cancelar, concluir e conversar por mensagem direta"
+    status: manual
+    evidence: "frontend/arah.app/test/features/demands"
+
+harness:
+  commands:
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~Demand"
+    - "flutter test test/features/demands"
+  agents:
+    - backend
+    - flutter
+
+links:
+  docs:
+    - docs/backlog-api/FASE19.md
+  tests:
+    - "FullyQualifiedName~DemandServiceTests"
+    - "FullyQualifiedName~DemandsApiTests"
+
+guardrails:
+  - territory-first
+  - no-merge-automatic
+  - sync-docs-on-behavior-change

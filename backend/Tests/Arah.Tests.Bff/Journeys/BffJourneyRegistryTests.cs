@@ -76,6 +76,7 @@ public sealed class BffJourneyRegistryTests
     [InlineData("join-requests", "api/v1/join-requests")]
     [InlineData("coupons", "api/v1/coupons")]
     [InlineData("analytics", "api/v1/analytics")]
+    [InlineData("demands", "api/v1/demands")]
     [InlineData("unknown", "api/v2/journeys/unknown")]
     public void GetApiPathBase_ReturnsExpectedApiPath(string journeyName, string expectedBase)
     {

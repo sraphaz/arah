@@ -109,6 +109,11 @@ class NotificationItem {
       case 'map':
       case 'entity':
         return '/map';
+      case 'groupbuy':
+        final groupBuyId = d['groupBuyId']?.trim();
+        return groupBuyId == null || groupBuyId.isEmpty
+            ? '/group-buys'
+            : '/group-buys/${Uri.encodeComponent(groupBuyId)}';
       case 'demand':
         final demandId = d['demandId']?.trim();
         return demandId == null || demandId.isEmpty

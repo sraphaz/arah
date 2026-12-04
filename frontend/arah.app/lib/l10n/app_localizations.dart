@@ -5613,6 +5613,324 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Não foi possível atualizar. Mostrando o que já estava aqui.'**
   String get demandRefreshFailed;
+
+  /// No description provided for @groupBuysLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quanto mais gente entra, menor o preço. Combine o pagamento com quem organiza.'**
+  String get groupBuysLead;
+
+  /// No description provided for @groupBuysTabOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abertas'**
+  String get groupBuysTabOpen;
+
+  /// No description provided for @groupBuysTabMine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Minhas'**
+  String get groupBuysTabMine;
+
+  /// No description provided for @groupBuysEmptyOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma compra coletiva aberta por aqui.'**
+  String get groupBuysEmptyOpen;
+
+  /// No description provided for @groupBuysEmptyOpenHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Junte vizinhos para comprar melhor: abra uma compra coletiva.'**
+  String get groupBuysEmptyOpenHint;
+
+  /// No description provided for @groupBuysEmptyMine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você ainda não entrou nem organizou nenhuma.'**
+  String get groupBuysEmptyMine;
+
+  /// No description provided for @groupBuyOrganize.
+  ///
+  /// In pt, this message translates to:
+  /// **'Organizar compra coletiva'**
+  String get groupBuyOrganize;
+
+  /// No description provided for @groupBuyOnlyResidents.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só moradores organizam. Você pode entrar nas compras abertas.'**
+  String get groupBuyOnlyResidents;
+
+  /// No description provided for @groupBuyOrganizedBy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Organizado por {name}'**
+  String groupBuyOrganizedBy(String name);
+
+  /// No description provided for @groupBuyUntil.
+  ///
+  /// In pt, this message translates to:
+  /// **'até {date}'**
+  String groupBuyUntil(String date);
+
+  /// No description provided for @groupBuyProgress.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count}/{goal} {unit}'**
+  String groupBuyProgress(String count, String goal, String unit);
+
+  /// No description provided for @groupBuyEach.
+  ///
+  /// In pt, this message translates to:
+  /// **'{price} cada'**
+  String groupBuyEach(String price);
+
+  /// No description provided for @groupBuyFrom.
+  ///
+  /// In pt, this message translates to:
+  /// **'a partir de {count}'**
+  String groupBuyFrom(String count);
+
+  /// No description provided for @groupBuySaving.
+  ///
+  /// In pt, this message translates to:
+  /// **'Economia de {amount} por unidade com a faixa atual.'**
+  String groupBuySaving(String amount);
+
+  /// No description provided for @groupBuyNextTier.
+  ///
+  /// In pt, this message translates to:
+  /// **'Faltam {count} para cair para {price}.'**
+  String groupBuyNextTier(String count, String price);
+
+  /// No description provided for @groupBuyJoin.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrar na compra coletiva'**
+  String get groupBuyJoin;
+
+  /// No description provided for @groupBuyUpdate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mudar para {count}'**
+  String groupBuyUpdate(String count);
+
+  /// No description provided for @groupBuyJoined.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você está participando'**
+  String get groupBuyJoined;
+
+  /// No description provided for @groupBuyMine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você entrou com {count}'**
+  String groupBuyMine(String count);
+
+  /// No description provided for @groupBuyLeave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair da compra'**
+  String get groupBuyLeave;
+
+  /// No description provided for @groupBuyQuantity.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quantidade'**
+  String get groupBuyQuantity;
+
+  /// No description provided for @groupBuyClosedNotice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta compra não recebe mais adesões.'**
+  String get groupBuyClosedNotice;
+
+  /// No description provided for @groupBuyParticipants.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem entrou'**
+  String get groupBuyParticipants;
+
+  /// No description provided for @groupBuyNoParticipants.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ninguém entrou ainda.'**
+  String get groupBuyNoParticipants;
+
+  /// No description provided for @groupBuyConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechar a compra'**
+  String get groupBuyConfirm;
+
+  /// No description provided for @groupBuyConfirmAsk.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechar a compra agora? Ninguém mais entra e todos são avisados com o preço da faixa alcançada.'**
+  String get groupBuyConfirmAsk;
+
+  /// No description provided for @groupBuyCancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar compra'**
+  String get groupBuyCancel;
+
+  /// No description provided for @groupBuyCancelAsk.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar esta compra coletiva? Todos que entraram são avisados.'**
+  String get groupBuyCancelAsk;
+
+  /// No description provided for @groupBuyStatusOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aberta'**
+  String get groupBuyStatusOpen;
+
+  /// No description provided for @groupBuyStatusConfirmed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechada'**
+  String get groupBuyStatusConfirmed;
+
+  /// No description provided for @groupBuyStatusCancelled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelada'**
+  String get groupBuyStatusCancelled;
+
+  /// No description provided for @groupBuyStatusEnded.
+  ///
+  /// In pt, this message translates to:
+  /// **'Prazo encerrado'**
+  String get groupBuyStatusEnded;
+
+  /// No description provided for @groupBuyJoinedMsg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pronto, você está na compra.'**
+  String get groupBuyJoinedMsg;
+
+  /// No description provided for @groupBuyLeftMsg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você saiu da compra.'**
+  String get groupBuyLeftMsg;
+
+  /// No description provided for @groupBuyConfirmedMsg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compra fechada. Todos foram avisados.'**
+  String get groupBuyConfirmedMsg;
+
+  /// No description provided for @groupBuyCancelledMsg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compra cancelada.'**
+  String get groupBuyCancelledMsg;
+
+  /// No description provided for @groupBuyNewTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova compra coletiva'**
+  String get groupBuyNewTitle;
+
+  /// No description provided for @groupBuyTitleLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que vamos comprar juntos?'**
+  String get groupBuyTitleLabel;
+
+  /// No description provided for @groupBuyDescriptionLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Detalhes (fornecedor, entrega, pagamento)'**
+  String get groupBuyDescriptionLabel;
+
+  /// No description provided for @groupBuyUnitLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Unidade (ex.: famílias, kg, caixas)'**
+  String get groupBuyUnitLabel;
+
+  /// No description provided for @groupBuyGoalLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Meta (quantidade)'**
+  String get groupBuyGoalLabel;
+
+  /// No description provided for @groupBuyDeadlineLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Prazo para entrar'**
+  String get groupBuyDeadlineLabel;
+
+  /// No description provided for @groupBuyPickDate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher data'**
+  String get groupBuyPickDate;
+
+  /// No description provided for @groupBuyTiersLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Faixas de preço'**
+  String get groupBuyTiersLabel;
+
+  /// No description provided for @groupBuyTiersHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'A partir de quantas unidades, e o preço de cada. Quanto mais gente, menor o preço.'**
+  String get groupBuyTiersHint;
+
+  /// No description provided for @groupBuyTierMin.
+  ///
+  /// In pt, this message translates to:
+  /// **'A partir de'**
+  String get groupBuyTierMin;
+
+  /// No description provided for @groupBuyTierPrice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preço de cada'**
+  String get groupBuyTierPrice;
+
+  /// No description provided for @groupBuyAddTier.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar faixa'**
+  String get groupBuyAddTier;
+
+  /// No description provided for @groupBuyPublish.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir compra coletiva'**
+  String get groupBuyPublish;
+
+  /// No description provided for @groupBuyCreated.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compra coletiva aberta.'**
+  String get groupBuyCreated;
+
+  /// No description provided for @groupBuyInvalidForm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira os campos: meta, prazo e pelo menos uma faixa com preço.'**
+  String get groupBuyInvalidForm;
+
+  /// No description provided for @groupBuyPricesMustDrop.
+  ///
+  /// In pt, this message translates to:
+  /// **'O preço não pode subir quando a quantidade aumenta.'**
+  String get groupBuyPricesMustDrop;
+
+  /// No description provided for @groupBuyActionError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível concluir. Tente de novo.'**
+  String get groupBuyActionError;
 }
 
 class _AppLocalizationsDelegate

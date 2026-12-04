@@ -2961,4 +2961,181 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get demandRefreshFailed => 'Could not refresh. Showing what was already here.';
+
+  @override
+  String get groupBuysLead => 'The more people join, the lower the price. Arrange payment with the organizer.';
+
+  @override
+  String get groupBuysTabOpen => 'Open';
+
+  @override
+  String get groupBuysTabMine => 'Mine';
+
+  @override
+  String get groupBuysEmptyOpen => 'No open group buys here.';
+
+  @override
+  String get groupBuysEmptyOpenHint => 'Gather neighbors to buy better: start a group buy.';
+
+  @override
+  String get groupBuysEmptyMine => 'You have not joined or organized any yet.';
+
+  @override
+  String get groupBuyOrganize => 'Organize a group buy';
+
+  @override
+  String get groupBuyOnlyResidents => 'Only residents organize. You can join open group buys.';
+
+  @override
+  String groupBuyOrganizedBy(String name) {
+    return 'Organized by ${name}';
+  }
+
+  @override
+  String groupBuyUntil(String date) {
+    return 'until ${date}';
+  }
+
+  @override
+  String groupBuyProgress(String count, String goal, String unit) {
+    return '${count}/${goal} ${unit}';
+  }
+
+  @override
+  String groupBuyEach(String price) {
+    return '${price} each';
+  }
+
+  @override
+  String groupBuyFrom(String count) {
+    return 'from ${count}';
+  }
+
+  @override
+  String groupBuySaving(String amount) {
+    return 'Saving ${amount} per unit at the current tier.';
+  }
+
+  @override
+  String groupBuyNextTier(String count, String price) {
+    return '${count} more to drop to ${price}.';
+  }
+
+  @override
+  String get groupBuyJoin => 'Join the group buy';
+
+  @override
+  String groupBuyUpdate(String count) {
+    return 'Change to ${count}';
+  }
+
+  @override
+  String get groupBuyJoined => 'You are taking part';
+
+  @override
+  String groupBuyMine(String count) {
+    return 'You joined with ${count}';
+  }
+
+  @override
+  String get groupBuyLeave => 'Leave the group buy';
+
+  @override
+  String get groupBuyQuantity => 'Quantity';
+
+  @override
+  String get groupBuyClosedNotice => 'This group buy is no longer taking part.';
+
+  @override
+  String get groupBuyParticipants => 'Who joined';
+
+  @override
+  String get groupBuyNoParticipants => 'Nobody has joined yet.';
+
+  @override
+  String get groupBuyConfirm => 'Close the deal';
+
+  @override
+  String get groupBuyConfirmAsk => 'Close the deal now? Nobody else can join and everyone is told the price reached.';
+
+  @override
+  String get groupBuyCancel => 'Cancel group buy';
+
+  @override
+  String get groupBuyCancelAsk => 'Cancel this group buy? Everyone who joined is told.';
+
+  @override
+  String get groupBuyStatusOpen => 'Open';
+
+  @override
+  String get groupBuyStatusConfirmed => 'Closed';
+
+  @override
+  String get groupBuyStatusCancelled => 'Cancelled';
+
+  @override
+  String get groupBuyStatusEnded => 'Deadline passed';
+
+  @override
+  String get groupBuyJoinedMsg => 'Done, you are in.';
+
+  @override
+  String get groupBuyLeftMsg => 'You left the group buy.';
+
+  @override
+  String get groupBuyConfirmedMsg => 'Deal closed. Everyone was told.';
+
+  @override
+  String get groupBuyCancelledMsg => 'Group buy cancelled.';
+
+  @override
+  String get groupBuyNewTitle => 'New group buy';
+
+  @override
+  String get groupBuyTitleLabel => 'What are we buying together?';
+
+  @override
+  String get groupBuyDescriptionLabel => 'Details (supplier, delivery, payment)';
+
+  @override
+  String get groupBuyUnitLabel => 'Unit (e.g. families, kg, boxes)';
+
+  @override
+  String get groupBuyGoalLabel => 'Goal (quantity)';
+
+  @override
+  String get groupBuyDeadlineLabel => 'Deadline to join';
+
+  @override
+  String get groupBuyPickDate => 'Pick a date';
+
+  @override
+  String get groupBuyTiersLabel => 'Price tiers';
+
+  @override
+  String get groupBuyTiersHint => 'From how many units, and the price of each. The more people, the lower the price.';
+
+  @override
+  String get groupBuyTierMin => 'From';
+
+  @override
+  String get groupBuyTierPrice => 'Price each';
+
+  @override
+  String get groupBuyAddTier => 'Add tier';
+
+  @override
+  String get groupBuyPublish => 'Start the group buy';
+
+  @override
+  String get groupBuyCreated => 'Group buy started.';
+
+  @override
+  String get groupBuyInvalidForm => 'Check the fields: goal, deadline and at least one priced tier.';
+
+  @override
+  String get groupBuyPricesMustDrop => 'The price cannot go up as the quantity grows.';
+
+  @override
+  String get groupBuyActionError => 'Could not complete. Try again.';
 }

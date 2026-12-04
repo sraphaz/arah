@@ -96,7 +96,8 @@ void main() {
     expect(find.text('Candidatos'), findsOneWidget);
 
     Future<void> pick(String name) async {
-      await tester.ensureVisible(find.text('Adicionar candidato'));
+      await tester.scrollUntilVisible(find.text('Adicionar candidato'), 200,
+          scrollable: find.byType(Scrollable).first);
       await tester.tap(find.text('Adicionar candidato'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).last, 'ma');
@@ -109,7 +110,8 @@ void main() {
     await tester.enterText(find.widgetWithText(TextFormField, 'Proposta (opcional)').first, 'Pesca artesanal');
     await pick('Seu Tião');
 
-    await tester.ensureVisible(find.text('Criar'));
+    // O botão fica no fim da lista, que só monta o que está na tela.
+    await tester.scrollUntilVisible(find.text('Criar'), 200, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('Criar'));
     await tester.pumpAndSettle();
 

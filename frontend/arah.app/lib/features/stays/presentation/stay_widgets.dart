@@ -144,7 +144,9 @@ class StayCard extends StatelessWidget {
             StayBanner(
               kind: listing.kind,
               label: stayKindLabel(l10n, listing.kind),
-              trailing: listing.isActive ? null : Text(l10n.stayPaused, style: context.type.caption),
+              trailing: !listing.isActive
+                  ? Text(l10n.stayPaused, style: context.type.caption)
+                  : (listing.instantBook ? Text(l10n.stayInstantBadge, style: context.type.caption) : null),
             ),
             Padding(
               padding: const EdgeInsets.all(ArahSpace.lg),
@@ -181,10 +183,6 @@ class StayCard extends StatelessWidget {
                           ]),
                         ),
                       ),
-                      if (listing.instantBook) ...[
-                        ArahBadge(l10n.stayInstantBadge, tone: ArahTone.canopy, symbol: 'event_available'),
-                        const SizedBox(width: ArahSpace.xs),
-                      ],
                       if (onBook != null)
                         ArahButton(label: l10n.stayBook, symbol: 'calendar_month', size: ArahButtonSize.sm, onPressed: onBook),
                     ],

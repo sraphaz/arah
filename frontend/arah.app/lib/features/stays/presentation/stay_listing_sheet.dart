@@ -194,13 +194,10 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
                 maxLines: 5,
                 maxLength: 2000,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(
-                  labelText: l10n.stayInstructionsLabel,
-                  helperText: l10n.stayInstructionsHint,
-                  helperMaxLines: 3,
-                  alignLabelWithHint: true,
-                ),
+                decoration: InputDecoration(labelText: l10n.stayInstructionsLabel, alignLabelWithHint: true),
               ),
+              Text(l10n.stayInstructionsHint, style: context.type.caption),
+              const SizedBox(height: ArahSpace.sm),
               Text(l10n.stayPrivacyNote, style: context.type.caption),
               const SizedBox(height: ArahSpace.lg),
               ArahButton(

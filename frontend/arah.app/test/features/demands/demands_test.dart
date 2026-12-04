@@ -1,0 +1,200 @@
+import 'package:arah_app/core/providers/territory_provider.dart';
+import 'package:arah_app/features/demands/data/demand.dart';
+import 'package:arah_app/features/demands/data/demands_repository.dart';
+import 'package:arah_app/features/demands/presentation/demand_detail_screen.dart';
+import 'package:arah_app/features/demands/presentation/demand_labels.dart';
+import 'package:arah_app/features/demands/presentation/demands_providers.dart';
+import 'package:arah_app/features/demands/presentation/demands_screen.dart';
+import 'package:arah_app/features/membership/data/models/membership_info.dart';
+import 'package:arah_app/features/membership/presentation/providers/membership_provider.dart';
+import 'package:arah_app/features/notifications/data/models/notification_item.dart';
+import 'package:arah_app/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class _FakeMembershipNotifier extends MembershipNotifier {
+  _FakeMembershipNotifier(super.ref, MembershipInfo membership) {
+    state = MembershipState(membership: membership);
+  }
+
+  @override
+  Future<void> refresh() async {}
+}
+
+class _FakeDemands implements DemandsRepository {
+  _FakeDemands({this.open = const [], this.mine = const [], this.detail});
+
+  final List<Demand> open;
+  final List<Demand> mine;
+  DemandDetail? detail;
+  final calls = <String>[];
+
+  @override
+  Future<DemandPage> list(String territoryId, {bool mine = false, int page = 1}) async {
+    calls.add('list:${mine ? 'mine' : 'open'}:$page');
+    return DemandPage(items: mine ? this.mine : open);
+  }
+
+  @override
+  Future<DemandDetail> get(String demandId) async => detail!;
+
+  @override
+  Future<DemandDetail> accept(String demandId, String offerId) async {
+    calls.add('accept:$offerId');
+    return detail!;
+  }
+
+  @override
+  Future<DemandDetail> offer(String demandId, {required String message, int? priceCents, String? availability}) async {
+    calls.add('offer:$message:$priceCents:$availability');
+    return detail!;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+Demand _demand({String id = 'd1', bool mine = false, String status = 'Active', String? myOffer}) => Demand(
+      id: id,
+      territoryId: 't1',
+      kind: 'Service',
+      title: 'Conserto de bicicleta',
+      description: 'Pneu furado',
+      budgetCents: 5000,
+      creatorId: mine ? 'me' : 'u2',
+      creatorName: mine ? 'Eu' : 'Dona Marta',
+      status: status,
+      isMine: mine,
+      openOfferCount: mine ? 2 : 0,
+      myOfferStatus: myOffer,
+      createdAt: DateTime.now().toUtc(),
+    );
+
+Widget _app(_FakeDemands repo, Widget home, {String role = 'RESIDENT'}) => ProviderScope(
+      overrides: [
+        demandsRepositoryProvider.overrideWithValue(repo),
+        selectedTerritoryIdValueProvider.overrideWithValue('t1'),
+        membershipProvider.overrideWith((ref) => _FakeMembershipNotifier(
+              ref,
+              MembershipInfo(id: 'm1', userId: 'me', territoryId: 't1', role: role),
+            )),
+      ],
+      child: MaterialApp(
+        locale: const Locale('pt'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: home,
+      ),
+    );
+
+void main() {
+  test('pedido, oferta e página vêm da API', () {
+    final detail = DemandDetail.fromJson({
+      'demand': {
+        'id': 'd1',
+        'territoryId': 't1',
+        'kind': 'Item',
+        'title': 'Escada',
+        'description': '',
+        'budgetCents': 3000,
+        'visibility': 'ResidentsOnly',
+        'status': 'Active',
+        'createdBy': {'userId': 'u1', 'displayName': 'Ana'},
+        'openOfferCount': 1,
+        'isMine': false,
+        'myOfferStatus': 'Pending',
+      },
+      'offers': [
+        {
+          'id': 'o1',
+          'demandId': 'd1',
+          'offeredBy': {'userId': 'me', 'displayName': 'Eu'},
+          'message': 'Empresto a minha',
+          'status': 'Pending',
+          'isMine': true,
+        },
+      ],
+    })!;
+    expect(detail.demand.creatorName, 'Ana');
+    expect(detail.demand.budgetCents, 3000);
+    expect(detail.myOpenOffer?.id, 'o1');
+    expect(detail.myOpenOffer?.priceCents, isNull);
+    expect(DemandPage.fromJson({'items': [], 'hasMore': true}).hasMore, isTrue);
+    expect(Demand.fromJson({'title': 'sem id'}), isNull);
+  });
+
+  test('valor digitado vira centavos', () {
+    expect(parseCents('50'), 5000);
+    expect(parseCents('50,9'), 5090);
+    expect(parseCents('R\$ 1.234,50'), 123450);
+    expect(parseCents('1,234.5'), 123450);
+    expect(parseCents('2.000'), 200000);
+    expect(parseCents(''), isNull);
+  });
+
+  test('aviso de pedido abre o pedido', () {
+    final item = NotificationItem.fromJson({
+      'id': 'n1',
+      'kind': 'demand.offer.received',
+      'title': 'Nova oferta',
+      'dataJson': '{"demandId":"d1","territoryId":"t1"}',
+      'createdAtUtc': '2026-12-04T10:00:00Z',
+    });
+    expect(item.route, '/demands/d1');
+  });
+
+  testWidgets('morador vê os pedidos abertos e os seus', (tester) async {
+    final repo = _FakeDemands(open: [_demand(myOffer: 'Pending')], mine: [_demand(id: 'd2', mine: true)]);
+    await tester.pumpWidget(_app(repo, const DemandsScreen()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Conserto de bicicleta'), findsOneWidget);
+    expect(find.textContaining('Dona Marta'), findsOneWidget);
+    expect(find.text('Aguardando'), findsOneWidget);
+    expect(find.text('Pedir'), findsOneWidget);
+
+    await tester.tap(find.text('Meus pedidos'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 ofertas'), findsOneWidget);
+    expect(repo.calls, containsAll(['list:open:1', 'list:mine:1']));
+  });
+
+  testWidgets('visitante não pede, mas vê o aviso', (tester) async {
+    await tester.pumpWidget(_app(_FakeDemands(), const DemandsScreen(), role: 'VISITOR'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pedir'), findsNothing);
+    expect(find.textContaining('Só moradores podem pedir'), findsOneWidget);
+    expect(find.text('Nenhum pedido aberto por aqui.'), findsOneWidget);
+  });
+
+  testWidgets('quem pediu escolhe uma oferta', (tester) async {
+    final repo = _FakeDemands(
+      detail: DemandDetail(demand: _demand(mine: true), offers: const [
+        DemandOffer(id: 'o1', demandId: 'd1', offererId: 'u3', offererName: 'Seu Tião', message: 'Conserto hoje', priceCents: 4000),
+      ]),
+    );
+    await tester.pumpWidget(_app(repo, const DemandDetailScreen(demandId: 'd1')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Seu Tião'), findsOneWidget);
+    expect(find.text('Cancelar pedido'), findsOneWidget);
+    await tester.tap(find.text('Escolher'));
+    await tester.pumpAndSettle();
+    expect(repo.calls, contains('accept:o1'));
+  });
+
+  testWidgets('vizinho oferece num pedido aberto', (tester) async {
+    final repo = _FakeDemands(detail: DemandDetail(demand: _demand()));
+    await tester.pumpWidget(_app(repo, const DemandDetailScreen(demandId: 'd1')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Só quem pediu vê a sua oferta.'), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextField, 'O que você oferece'), 'Conserto amanhã');
+    await tester.enterText(find.widgetWithText(TextField, 'Preço (em branco: de graça ou a combinar)'), '35');
+    await tester.scrollUntilVisible(find.text('Enviar oferta'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('Enviar oferta'));
+    await tester.pumpAndSettle();
+    expect(repo.calls.last, 'offer:Conserto amanhã:3500:');
+  });
+}

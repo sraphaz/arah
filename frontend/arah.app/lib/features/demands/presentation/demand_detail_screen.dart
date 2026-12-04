@@ -1,0 +1,365 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/design_system.dart';
+import '../../../core/network/api_exception.dart';
+import '../../../core/utils/relative_time.dart';
+import '../../../core/widgets/app_snackbar.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../safety/presentation/widgets/safety_sheets.dart';
+import '../data/demand.dart';
+import 'demand_labels.dart';
+import 'demands_providers.dart';
+
+/// Detalhe de um pedido. Quem pediu vê todas as ofertas e escolhe uma;
+/// quem não pediu oferece ou acompanha a própria oferta.
+class DemandDetailScreen extends ConsumerStatefulWidget {
+  const DemandDetailScreen({super.key, required this.demandId});
+
+  final String demandId;
+
+  @override
+  ConsumerState<DemandDetailScreen> createState() => _DemandDetailScreenState();
+}
+
+class _DemandDetailScreenState extends ConsumerState<DemandDetailScreen> {
+  bool _busy = false;
+
+  /// Roda uma ação e atualiza o detalhe e as listas.
+  Future<void> _run(Future<DemandDetail> Function() action, String successMessage) async {
+    final l10n = AppLocalizations.of(context)!;
+    setState(() => _busy = true);
+    try {
+      final detail = await action();
+      if (!mounted) return;
+      ref.invalidate(demandDetailProvider(widget.demandId));
+      ref.invalidate(demandsListProvider((territoryId: detail.demand.territoryId, mine: true)));
+      ref.invalidate(demandsListProvider((territoryId: detail.demand.territoryId, mine: false)));
+      showSuccessSnackBar(context, successMessage);
+    } catch (e) {
+      if (mounted) showErrorSnackBar(context, e is ApiException ? e.userMessage : l10n.demandActionError);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _cancel(Demand demand) async {
+    final l10n = AppLocalizations.of(context)!;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.demandCancel),
+        content: Text(l10n.demandCancelConfirm),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.demandCancel)),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    await _run(() => ref.read(demandsRepositoryProvider).cancel(demand.id), l10n.demandCancelledMsg);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final async = ref.watch(demandDetailProvider(widget.demandId));
+    final repo = ref.read(demandsRepositoryProvider);
+
+    final body = async.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (e, _) => ArahPageMessage(
+        child: ArahErrorState(
+          message: e is ApiException ? e.userMessage : l10n.errorLoad,
+          retryLabel: l10n.tryAgain,
+          onRetry: () => ref.invalidate(demandDetailProvider(widget.demandId)),
+        ),
+      ),
+      data: (detail) {
+        final demand = detail.demand;
+        final myOffer = detail.myOpenOffer;
+        return ArahPageList(
+          onRefresh: () => ref.refresh(demandDetailProvider(widget.demandId).future),
+          gap: ArahSpace.md,
+          children: [
+            _DemandHeader(demand: demand),
+            if (demand.isMine) ...[
+              if (demand.status == 'Accepted')
+                ArahButton(
+                  label: l10n.demandFulfill,
+                  symbol: 'check_circle',
+                  expand: true,
+                  onPressed: _busy ? null : () => _run(() => repo.fulfill(demand.id), l10n.demandFulfilledMsg),
+                ),
+              if (demand.status == 'Active' || demand.status == 'Accepted')
+                ArahButton(
+                  label: l10n.demandCancel,
+                  kind: ArahButtonKind.ghost,
+                  size: ArahButtonSize.sm,
+                  expand: true,
+                  onPressed: _busy ? null : () => _cancel(demand),
+                ),
+              ArahEyebrow(l10n.demandOffersTitle),
+              if (detail.offers.isEmpty)
+                Text(l10n.demandNoOffersForYou, style: context.type.bodySm)
+              else
+                for (final offer in detail.offers)
+                  _OfferCard(
+                    offer: offer,
+                    actions: [
+                      if (demand.isOpen && offer.isPending) ...[
+                        ArahButton(
+                          label: l10n.demandAccept,
+                          symbol: 'handshake',
+                          size: ArahButtonSize.sm,
+                          onPressed: _busy
+                              ? null
+                              : () => _run(() => repo.accept(demand.id, offer.id), l10n.demandAcceptedMsg),
+                        ),
+                        ArahButton(
+                          label: l10n.demandDecline,
+                          kind: ArahButtonKind.ghost,
+                          size: ArahButtonSize.sm,
+                          onPressed: _busy
+                              ? null
+                              : () => _run(() => repo.decline(demand.id, offer.id), l10n.demandDeclinedMsg),
+                        ),
+                      ],
+                      if (offer.isPending || offer.status == 'Accepted')
+                        ArahButton(
+                          label: l10n.demandTalk,
+                          symbol: 'forum',
+                          kind: ArahButtonKind.secondary,
+                          size: ArahButtonSize.sm,
+                          onPressed: () => openDirectMessage(context, ref,
+                              userId: offer.offererId, displayName: offer.offererName),
+                        ),
+                    ],
+                  ),
+            ] else ...[
+              if (myOffer != null) ...[
+                ArahEyebrow(l10n.demandYourOffer),
+                _OfferCard(
+                  offer: myOffer,
+                  actions: [
+                    if (myOffer.isPending)
+                      ArahButton(
+                        label: l10n.demandWithdraw,
+                        kind: ArahButtonKind.ghost,
+                        size: ArahButtonSize.sm,
+                        onPressed: _busy
+                            ? null
+                            : () => _run(() => repo.withdraw(demand.id, myOffer.id), l10n.demandWithdrawnMsg),
+                      ),
+                    ArahButton(
+                      label: l10n.demandTalk,
+                      symbol: 'forum',
+                      kind: ArahButtonKind.secondary,
+                      size: ArahButtonSize.sm,
+                      onPressed: () => openDirectMessage(context, ref,
+                          userId: demand.creatorId, displayName: demand.creatorName),
+                    ),
+                  ],
+                ),
+              ] else if (demand.isOpen)
+                _OfferForm(
+                  busy: _busy,
+                  onSend: (message, priceCents, availability) => _run(
+                    () => repo.offer(demand.id, message: message, priceCents: priceCents, availability: availability),
+                    l10n.demandOfferSent,
+                  ),
+                )
+              else
+                ArahNotice(
+                  symbol: 'lock',
+                  tone: ArahTone.neutral,
+                  child: Text(l10n.demandClosedForOffers, style: context.type.bodySm),
+                ),
+              // Ofertas anteriores (recusadas ou desistidas) ficam como histórico.
+              for (final old in detail.offers.where((o) => o.id != myOffer?.id))
+                _OfferCard(offer: old, actions: const []),
+            ],
+          ],
+        );
+      },
+    );
+
+    return ArahPage(title: l10n.serviceDemands, body: body);
+  }
+}
+
+class _DemandHeader extends StatelessWidget {
+  const _DemandHeader({required this.demand});
+
+  final Demand demand;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final (statusText, statusTone) = demandStatusLabel(l10n, demand.status);
+    final terms = demandTermsLine(context, demand);
+    return ArahCard(
+      glow: demand.isOpen,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ArahIconTile(
+                symbol: demandKindSymbol(demand.kind),
+                tone: demand.isService ? ArahTone.water : ArahTone.event,
+              ),
+              const SizedBox(width: ArahSpace.md),
+              Expanded(child: Text(demand.title, style: context.type.cardTitle)),
+              const SizedBox(width: ArahSpace.sm),
+              ArahBadge(statusText, tone: statusTone),
+            ],
+          ),
+          const SizedBox(height: ArahSpace.sm),
+          Text(
+            [
+              demandKindLabel(l10n, demand.kind),
+              if (!demand.isMine) l10n.demandBy(demand.creatorName),
+              relativeTimeLabel(context, demand.createdAt),
+              if (demand.visibility == 'ResidentsOnly') l10n.demandResidentsOnly,
+            ].where((s) => s.isNotEmpty).join(' · '),
+            style: context.type.caption,
+          ),
+          if (terms.isNotEmpty) ...[
+            const SizedBox(height: ArahSpace.xs),
+            Text(terms, style: context.type.bodySm),
+          ],
+          if (demand.description.isNotEmpty) ...[
+            const SizedBox(height: ArahSpace.md),
+            Text(demand.description, style: context.type.body),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _OfferCard extends StatelessWidget {
+  const _OfferCard({required this.offer, required this.actions});
+
+  final DemandOffer offer;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final (statusText, statusTone) = offerStatusLabel(l10n, offer.status);
+    final price = offer.priceCents == null ? l10n.demandOfferFree : centsLabel(context, offer.priceCents!);
+    return ArahCard(
+      padding: const EdgeInsets.all(ArahSpace.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              ArahAvatar(name: offer.offererName, size: 34),
+              const SizedBox(width: ArahSpace.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(offer.offererName, style: context.type.cardTitle),
+                    Text(
+                      [price, if (offer.availability != null) offer.availability!].join(' · '),
+                      style: context.type.caption,
+                    ),
+                  ],
+                ),
+              ),
+              ArahBadge(statusText, tone: statusTone),
+            ],
+          ),
+          const SizedBox(height: ArahSpace.sm),
+          Text(offer.message, style: context.type.bodySm),
+          if (actions.isNotEmpty) ...[
+            const SizedBox(height: ArahSpace.md),
+            Wrap(spacing: ArahSpace.sm, runSpacing: ArahSpace.sm, children: actions),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Formulário de oferta: o que oferece, preço (opcional) e quando consegue.
+class _OfferForm extends StatefulWidget {
+  const _OfferForm({required this.busy, required this.onSend});
+
+  final bool busy;
+  final Future<void> Function(String message, int? priceCents, String? availability) onSend;
+
+  @override
+  State<_OfferForm> createState() => _OfferFormState();
+}
+
+class _OfferFormState extends State<_OfferForm> {
+  final _message = TextEditingController();
+  final _price = TextEditingController();
+  final _availability = TextEditingController();
+
+  @override
+  void dispose() {
+    _message.dispose();
+    _price.dispose();
+    _availability.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return ArahCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l10n.demandMakeOffer, style: context.type.cardTitle),
+          Text(l10n.demandOfferHint, style: context.type.caption),
+          const SizedBox(height: ArahSpace.sm),
+          TextField(
+            controller: _message,
+            enabled: !widget.busy,
+            minLines: 2,
+            maxLines: 5,
+            maxLength: 1000,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(labelText: l10n.demandOfferMessageLabel, alignLabelWithHint: true),
+          ),
+          TextField(
+            controller: _price,
+            enabled: !widget.busy,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(labelText: l10n.demandOfferPriceLabel, prefixText: 'R\$ '),
+          ),
+          TextField(
+            controller: _availability,
+            enabled: !widget.busy,
+            maxLength: 120,
+            decoration: InputDecoration(labelText: l10n.demandOfferAvailabilityLabel),
+          ),
+          const SizedBox(height: ArahSpace.sm),
+          ArahButton(
+            label: l10n.demandOfferSend,
+            symbol: 'sell',
+            expand: true,
+            loading: widget.busy,
+            onPressed: widget.busy
+                ? null
+                : () {
+                    if (_message.text.trim().isEmpty) {
+                      showErrorSnackBar(context, l10n.requiredField);
+                      return;
+                    }
+                    widget.onSend(_message.text.trim(), parseCents(_price.text), _availability.text);
+                  },
+          ),
+        ],
+      ),
+    );
+  }
+}

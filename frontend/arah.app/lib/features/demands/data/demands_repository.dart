@@ -1,0 +1,106 @@
+import '../../../core/network/api_exception.dart';
+import '../../../core/network/bff_client.dart';
+import 'demand.dart';
+
+/// Demandas e ofertas (jornada `demands` do BFF → api/v1/demands).
+class DemandsRepository {
+  DemandsRepository({required BffClient client}) : _client = client;
+
+  final BffClient _client;
+  static const _journey = 'demands';
+  static const pageSize = 20;
+
+  /// GET demands — abertos do território ou os meus (`mine: true`).
+  Future<DemandPage> list(String territoryId, {bool mine = false, int page = 1}) async {
+    final response = await _client.get(_journey, '', queryParameters: {
+      'territoryId': territoryId,
+      'scope': mine ? 'mine' : 'open',
+      'pageNumber': page,
+      'pageSize': pageSize,
+    });
+    _ensure(response.statusCode);
+    return DemandPage.fromJson(response.data);
+  }
+
+  /// GET demands/{id}.
+  Future<DemandDetail> get(String demandId) async {
+    final response = await _client.get(_journey, Uri.encodeComponent(demandId));
+    _ensure(response.statusCode);
+    return _detail(response.data, response.statusCode);
+  }
+
+  /// POST demands — abre um pedido.
+  Future<DemandDetail> create({
+    required String territoryId,
+    required String kind,
+    required String title,
+    String? description,
+    String? category,
+    int? budgetCents,
+    DateTime? neededBy,
+    String visibility = 'Public',
+  }) async {
+    final response = await _client.post(_journey, '', body: {
+      'territoryId': territoryId,
+      'kind': kind,
+      'title': title,
+      if (description != null && description.trim().isNotEmpty) 'description': description.trim(),
+      if (category != null && category.trim().isNotEmpty) 'category': category.trim(),
+      if (budgetCents != null) 'budgetCents': budgetCents,
+      if (neededBy != null) 'neededByUtc': neededBy.toUtc().toIso8601String(),
+      'visibility': visibility,
+    });
+    _ensure(response.statusCode);
+    return _detail(response.data, response.statusCode);
+  }
+
+  /// POST demands/{id}/offers — faz uma oferta.
+  Future<DemandDetail> offer(
+    String demandId, {
+    required String message,
+    int? priceCents,
+    String? availability,
+  }) async {
+    final response = await _client.post(_journey, '${Uri.encodeComponent(demandId)}/offers', body: {
+      'message': message,
+      if (priceCents != null) 'priceCents': priceCents,
+      if (availability != null && availability.trim().isNotEmpty) 'availability': availability.trim(),
+    });
+    _ensure(response.statusCode);
+    return _detail(response.data, response.statusCode);
+  }
+
+  Future<DemandDetail> accept(String demandId, String offerId) => _offerAction(demandId, offerId, 'accept');
+
+  Future<DemandDetail> decline(String demandId, String offerId) => _offerAction(demandId, offerId, 'decline');
+
+  Future<DemandDetail> withdraw(String demandId, String offerId) => _offerAction(demandId, offerId, 'withdraw');
+
+  Future<DemandDetail> cancel(String demandId) => _action(demandId, 'cancel');
+
+  Future<DemandDetail> fulfill(String demandId) => _action(demandId, 'fulfill');
+
+  Future<DemandDetail> _offerAction(String demandId, String offerId, String action) => _action(
+      demandId, 'offers/${Uri.encodeComponent(offerId)}/$action');
+
+  Future<DemandDetail> _action(String demandId, String path) async {
+    final response = await _client.post(_journey, '${Uri.encodeComponent(demandId)}/$path');
+    _ensure(response.statusCode);
+    return _detail(response.data, response.statusCode);
+  }
+
+  DemandDetail _detail(Object? data, int? statusCode) {
+    final detail = DemandDetail.fromJson(data);
+    if (detail == null) {
+      throw ApiException('Resposta inválida.', statusCode: statusCode);
+    }
+    return detail;
+  }
+
+  void _ensure(int? statusCode) {
+    final code = statusCode ?? 0;
+    if (code < 200 || code >= 300) {
+      throw ApiException('HTTP $code', statusCode: code);
+    }
+  }
+}

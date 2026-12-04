@@ -5247,6 +5247,348 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Nenhum morador encontrado.'**
   String get noResidentsFound;
+
+  /// No description provided for @demandsLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Peça ao território o que você precisa. Os vizinhos oferecem.'**
+  String get demandsLead;
+
+  /// No description provided for @demandsTabOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abertos'**
+  String get demandsTabOpen;
+
+  /// No description provided for @demandsTabMine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Meus pedidos'**
+  String get demandsTabMine;
+
+  /// No description provided for @demandsEmptyOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum pedido aberto por aqui.'**
+  String get demandsEmptyOpen;
+
+  /// No description provided for @demandsEmptyOpenHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Precisa de algo? Peça ao território.'**
+  String get demandsEmptyOpenHint;
+
+  /// No description provided for @demandsEmptyMine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você ainda não pediu nada.'**
+  String get demandsEmptyMine;
+
+  /// No description provided for @demandAsk.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedir'**
+  String get demandAsk;
+
+  /// No description provided for @demandNewTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Novo pedido'**
+  String get demandNewTitle;
+
+  /// No description provided for @demandKindItem.
+  ///
+  /// In pt, this message translates to:
+  /// **'Coisa'**
+  String get demandKindItem;
+
+  /// No description provided for @demandKindService.
+  ///
+  /// In pt, this message translates to:
+  /// **'Serviço'**
+  String get demandKindService;
+
+  /// No description provided for @demandTitleLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que você procura?'**
+  String get demandTitleLabel;
+
+  /// No description provided for @demandDescriptionLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Detalhes (opcional)'**
+  String get demandDescriptionLabel;
+
+  /// No description provided for @demandCategoryLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Categoria (opcional)'**
+  String get demandCategoryLabel;
+
+  /// No description provided for @demandBudgetLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quanto pode pagar (opcional)'**
+  String get demandBudgetLabel;
+
+  /// No description provided for @demandResidentsOnly.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só moradores veem'**
+  String get demandResidentsOnly;
+
+  /// No description provided for @demandPublish.
+  ///
+  /// In pt, this message translates to:
+  /// **'Publicar pedido'**
+  String get demandPublish;
+
+  /// No description provided for @demandCreated.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedido publicado.'**
+  String get demandCreated;
+
+  /// No description provided for @demandOnlyResidents.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só moradores podem pedir. Confirme sua residência para pedir.'**
+  String get demandOnlyResidents;
+
+  /// No description provided for @demandNoOffers.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem ofertas ainda'**
+  String get demandNoOffers;
+
+  /// No description provided for @demandOneOffer.
+  ///
+  /// In pt, this message translates to:
+  /// **'1 oferta'**
+  String get demandOneOffer;
+
+  /// No description provided for @demandOffersCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} ofertas'**
+  String demandOffersCount(String count);
+
+  /// No description provided for @demandBy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedido por {name}'**
+  String demandBy(String name);
+
+  /// No description provided for @demandBudget.
+  ///
+  /// In pt, this message translates to:
+  /// **'Até {amount}'**
+  String demandBudget(String amount);
+
+  /// No description provided for @demandNeededBy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Precisa até {date}'**
+  String demandNeededBy(String date);
+
+  /// No description provided for @demandStatusActive.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aberto'**
+  String get demandStatusActive;
+
+  /// No description provided for @demandStatusAccepted.
+  ///
+  /// In pt, this message translates to:
+  /// **'Combinado'**
+  String get demandStatusAccepted;
+
+  /// No description provided for @demandStatusFulfilled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atendido'**
+  String get demandStatusFulfilled;
+
+  /// No description provided for @demandStatusCancelled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelado'**
+  String get demandStatusCancelled;
+
+  /// No description provided for @offerStatusPending.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aguardando'**
+  String get offerStatusPending;
+
+  /// No description provided for @offerStatusAccepted.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolhida'**
+  String get offerStatusAccepted;
+
+  /// No description provided for @offerStatusDeclined.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não escolhida'**
+  String get offerStatusDeclined;
+
+  /// No description provided for @offerStatusWithdrawn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você desistiu'**
+  String get offerStatusWithdrawn;
+
+  /// No description provided for @demandOffersTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ofertas'**
+  String get demandOffersTitle;
+
+  /// No description provided for @demandYourOffer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua oferta'**
+  String get demandYourOffer;
+
+  /// No description provided for @demandMakeOffer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Oferecer'**
+  String get demandMakeOffer;
+
+  /// No description provided for @demandOfferMessageLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que você oferece'**
+  String get demandOfferMessageLabel;
+
+  /// No description provided for @demandOfferPriceLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preço (em branco: de graça ou a combinar)'**
+  String get demandOfferPriceLabel;
+
+  /// No description provided for @demandOfferAvailabilityLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quando consegue (opcional)'**
+  String get demandOfferAvailabilityLabel;
+
+  /// No description provided for @demandOfferSend.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar oferta'**
+  String get demandOfferSend;
+
+  /// No description provided for @demandOfferSent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Oferta enviada.'**
+  String get demandOfferSent;
+
+  /// No description provided for @demandOfferFree.
+  ///
+  /// In pt, this message translates to:
+  /// **'De graça ou a combinar'**
+  String get demandOfferFree;
+
+  /// No description provided for @demandAccept.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher'**
+  String get demandAccept;
+
+  /// No description provided for @demandDecline.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recusar'**
+  String get demandDecline;
+
+  /// No description provided for @demandWithdraw.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desistir'**
+  String get demandWithdraw;
+
+  /// No description provided for @demandCancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar pedido'**
+  String get demandCancel;
+
+  /// No description provided for @demandFulfill.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foi atendido'**
+  String get demandFulfill;
+
+  /// No description provided for @demandCancelConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar este pedido? As ofertas em aberto serão recusadas.'**
+  String get demandCancelConfirm;
+
+  /// No description provided for @demandTalk.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conversar'**
+  String get demandTalk;
+
+  /// No description provided for @demandClosedForOffers.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este pedido não recebe mais ofertas.'**
+  String get demandClosedForOffers;
+
+  /// No description provided for @demandOfferHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só quem pediu vê a sua oferta.'**
+  String get demandOfferHint;
+
+  /// No description provided for @demandActionError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível concluir. Tente de novo.'**
+  String get demandActionError;
+
+  /// No description provided for @demandAcceptedMsg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Oferta escolhida. Combinem os detalhes por mensagem.'**
+  String get demandAcceptedMsg;
+
+  /// No description provided for @demandFulfilledMsg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedido marcado como atendido.'**
+  String get demandFulfilledMsg;
+
+  /// No description provided for @demandCancelledMsg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedido cancelado.'**
+  String get demandCancelledMsg;
+
+  /// No description provided for @demandNoOffersForYou.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ninguém ofereceu ainda. Avisamos quando chegar uma oferta.'**
+  String get demandNoOffersForYou;
+
+  /// No description provided for @demandDeclinedMsg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Oferta recusada.'**
+  String get demandDeclinedMsg;
+
+  /// No description provided for @demandWithdrawnMsg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você desistiu da oferta.'**
+  String get demandWithdrawnMsg;
 }
 
 class _AppLocalizationsDelegate

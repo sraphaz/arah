@@ -109,6 +109,11 @@ class NotificationItem {
       case 'map':
       case 'entity':
         return '/map';
+      case 'demand':
+        final demandId = d['demandId']?.trim();
+        return demandId == null || demandId.isEmpty
+            ? '/demands'
+            : '/demands/${Uri.encodeComponent(demandId)}';
       default:
         return null;
     }

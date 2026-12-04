@@ -103,7 +103,6 @@ void main() {
       const MediaItem(id: 'v1', url: 'https://x/v.mp4', isVideo: true),
     ]);
     final semantics = tester.ensureSemantics();
-    addTearDown(semantics.dispose);
     await tester.pumpWidget(_app(MediaPickerField(draft: draft)));
     await tester.pump();
 
@@ -121,6 +120,7 @@ void main() {
     expect(find.text('Escolher fotos'), findsOneWidget);
     expect(find.text('Escolher vídeo'), findsOneWidget);
     expect(find.text('Tirar foto'), findsOneWidget);
+    semantics.dispose();
   });
 
   testWidgets('a galeria mostra a posição e abre em tela cheia', (tester) async {

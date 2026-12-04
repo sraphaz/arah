@@ -21,7 +21,7 @@ class _FakeMembershipNotifier extends MembershipNotifier {
 }
 
 class _FakeRepo implements DeliveriesRepository {
-  _FakeRepo({this.mine = const [], this.open = const [], this.detail, this.currentCourier});
+  _FakeRepo({this.mine = const [], this.open = const [], this.detail});
 
   final List<Delivery> mine;
   final List<Delivery> open;

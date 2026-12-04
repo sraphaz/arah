@@ -5,6 +5,10 @@ namespace Arah.Modules.Marketplace.Application.Interfaces;
 public interface IInquiryRepository
 {
     Task AddAsync(ItemInquiry inquiry, CancellationToken cancellationToken);
+    Task<ItemInquiry?> GetByIdAsync(Guid id, CancellationToken cancellationToken);
+
+    /// <summary>Grava a resposta de quem vende.</summary>
+    Task UpdateReplyAsync(ItemInquiry inquiry, CancellationToken cancellationToken);
     Task<IReadOnlyList<ItemInquiry>> ListByUserAsync(Guid userId, CancellationToken cancellationToken);
     Task<IReadOnlyList<ItemInquiry>> ListByStoreIdsAsync(IReadOnlyCollection<Guid> storeIds, CancellationToken cancellationToken);
     

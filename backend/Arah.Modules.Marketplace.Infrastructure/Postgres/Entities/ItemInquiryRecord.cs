@@ -13,4 +13,6 @@ public sealed class ItemInquiryRecord
     public InquiryStatus Status { get; set; }
     public Guid? BatchId { get; set; }
     public DateTime CreatedAtUtc { get; set; }
+    public string? ReplyMessage { get; set; }
+    public DateTime? RepliedAtUtc { get; set; }
 }

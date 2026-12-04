@@ -58,6 +58,8 @@ public sealed partial class ArahDbContext
             entity.Property(i => i.Status).HasConversion<int>();
             entity.Property(i => i.Message).HasMaxLength(2000);
             entity.Property(i => i.CreatedAtUtc).HasColumnType("timestamp with time zone");
+            entity.Property(i => i.ReplyMessage).HasMaxLength(1000);
+            entity.Property(i => i.RepliedAtUtc).HasColumnType("timestamp with time zone");
             entity.HasIndex(i => i.TerritoryId);
             entity.HasIndex(i => i.ItemId);
             entity.HasIndex(i => i.StoreId);

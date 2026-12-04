@@ -153,6 +153,13 @@ class StaysActions {
     return listing;
   }
 
+  Future<StayListing> setStatus(String id, {required bool active}) async {
+    final listing = await _repo.setStatus(id, active: active);
+    _ref.invalidate(stayDetailProvider(listing.id));
+    _invalidateListings(listing.territoryId);
+    return listing;
+  }
+
   Future<StayRequest> request(String listingId,
           {required DateTime checkIn, required DateTime checkOut, required int guests, String? message}) =>
       _after(_repo.request(listingId, checkIn: checkIn, checkOut: checkOut, guests: guests, message: message));

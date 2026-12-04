@@ -3411,4 +3411,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stayResumedMsg => 'Stay resumed.';
+
+  @override
+  String get stayGuestsUpToOne => 'up to 1 guest';
+
+  @override
+  String get stayOneNight => '1 night';
+
+  @override
+  String get stayNoDates => 'No free dates in the next 12 months. Talk to the host.';
 }

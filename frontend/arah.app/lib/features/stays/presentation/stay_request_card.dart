@@ -90,7 +90,7 @@ class _StayRequestCardState extends ConsumerState<StayRequestCard> {
             ],
           ),
           const SizedBox(height: ArahSpace.sm),
-          StayReviewRow(symbol: 'calendar_month', label: stayRange(context, r.checkIn, r.checkOut), value: l10n.stayNights('${r.nights}')),
+          StayReviewRow(symbol: 'calendar_month', label: stayRange(context, r.checkIn, r.checkOut), value: stayNightsText(l10n, r.nights)),
           StayReviewRow(symbol: 'group', label: l10n.stayGuests, value: '${r.guests}'),
           StayReviewRow(symbol: 'payments', label: l10n.stayTotal, value: stayPrice(context, r.totalCents)),
           if (r.message.isNotEmpty) ...[

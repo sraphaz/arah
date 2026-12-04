@@ -38,6 +38,12 @@ public interface IStayRepository
     Task AddListingAsync(StayListing listing, CancellationToken cancellationToken);
     Task<StayListing?> GetListingAsync(Guid listingId, CancellationToken cancellationToken);
 
+    /// <summary>Várias hospedagens de uma vez (para montar listas sem uma consulta por item).</summary>
+    Task<IReadOnlyList<StayListing>> ListListingsByIdsAsync(IReadOnlyCollection<Guid> listingIds, CancellationToken cancellationToken);
+
+    /// <summary>Muda só o status (pausar e reativar não sobrescrevem edições feitas em outro aparelho).</summary>
+    Task<bool> SetListingStatusAsync(Guid listingId, StayListingStatus status, DateTime nowUtc, CancellationToken cancellationToken);
+
     /// <summary>Grava os dados editáveis da hospedagem (título, preço, regras, status...).</summary>
     Task UpdateListingAsync(StayListing listing, CancellationToken cancellationToken);
 

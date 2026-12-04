@@ -28,6 +28,21 @@ public sealed class PostgresStayRepository : IStayRepository
         return record?.ToDomain();
     }
 
+    public async Task<IReadOnlyList<StayListing>> ListListingsByIdsAsync(IReadOnlyCollection<Guid> listingIds, CancellationToken cancellationToken)
+    {
+        var ids = listingIds.ToList();
+        var records = await _dbContext.StayListings.AsNoTracking().Where(l => ids.Contains(l.Id)).ToListAsync(cancellationToken);
+        return records.Select(r => r.ToDomain()).ToList();
+    }
+
+    public async Task<bool> SetListingStatusAsync(Guid listingId, StayListingStatus status, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        var changed = await _dbContext.StayListings
+            .Where(l => l.Id == listingId)
+            .ExecuteUpdateAsync(set => set.SetProperty(l => l.Status, status).SetProperty(l => l.UpdatedAtUtc, nowUtc), cancellationToken);
+        return changed == 1;
+    }
+
     public async Task UpdateListingAsync(StayListing listing, CancellationToken cancellationToken)
     {
         var record = await _dbContext.StayListings.FirstOrDefaultAsync(l => l.Id == listing.Id, cancellationToken);

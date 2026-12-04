@@ -89,6 +89,15 @@ public sealed class StayListing
     public DateTime CreatedAtUtc { get; }
     public DateTime UpdatedAtUtc { get; private set; }
 
+    /// <summary>Pausa ou reativa sem mexer no resto.</summary>
+    public void SetStatus(StayListingStatus status, DateTime updatedAtUtc)
+    {
+        if (!Enum.IsDefined(status))
+            throw new ArgumentException("Unknown status.", nameof(status));
+        Status = status;
+        UpdatedAtUtc = updatedAtUtc;
+    }
+
     /// <summary>Troca os dados da hospedagem (validando tudo de novo).</summary>
     public void Update(
         string title,

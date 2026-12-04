@@ -6441,6 +6441,24 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Hospedagem reativada.'**
   String get stayResumedMsg;
+
+  /// No description provided for @stayGuestsUpToOne.
+  ///
+  /// In pt, this message translates to:
+  /// **'até 1 hóspede'**
+  String get stayGuestsUpToOne;
+
+  /// No description provided for @stayOneNight.
+  ///
+  /// In pt, this message translates to:
+  /// **'1 noite'**
+  String get stayOneNight;
+
+  /// No description provided for @stayNoDates.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não há datas livres nos próximos 12 meses. Converse com quem hospeda.'**
+  String get stayNoDates;
 }
 
 class _AppLocalizationsDelegate

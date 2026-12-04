@@ -59,6 +59,13 @@ class StaysRepository {
     return _listing(response.data, response.statusCode);
   }
 
+  /// PUT stays/{id}/status — pausa ou reativa, sem mandar o resto dos dados.
+  Future<StayListing> setStatus(String id, {required bool active}) async {
+    final response = await _client.put(_journey, '${Uri.encodeComponent(id)}/status', body: {'status': active ? 'Active' : 'Paused'});
+    _ensure(response.statusCode);
+    return _listing(response.data, response.statusCode);
+  }
+
   /// POST stays/{id}/requests — pede uma estadia.
   Future<StayRequest> request(String listingId,
       {required DateTime checkIn, required DateTime checkOut, required int guests, String? message}) async {

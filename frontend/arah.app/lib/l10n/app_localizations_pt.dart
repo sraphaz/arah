@@ -3419,4 +3419,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get stayResumedMsg => 'Hospedagem reativada.';
+
+  @override
+  String get stayGuestsUpToOne => 'até 1 hóspede';
+
+  @override
+  String get stayOneNight => '1 noite';
+
+  @override
+  String get stayNoDates => 'Não há datas livres nos próximos 12 meses. Converse com quem hospeda.';
 }

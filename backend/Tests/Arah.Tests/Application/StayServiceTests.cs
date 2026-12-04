@@ -20,6 +20,7 @@ public sealed class StayServiceTests
 {
     private sealed record Fixture(
         StayService Service,
+        InMemoryStayRepository Repo,
         InMemoryTerritoryMembershipRepository Memberships,
         InMemoryUserBlockRepository Blocks,
         InMemoryDataStore Data,
@@ -47,9 +48,9 @@ public sealed class StayServiceTests
             new MembershipAccessRules(memberships, new InMemoryMembershipSettingsRepository(shared), users, new InMemoryFeatureFlagService()),
             CacheTestHelper.CreateDistributedCacheService());
         var blocks = new InMemoryUserBlockRepository(data);
-        var service = new StayService(new InMemoryStayRepository(shared), memberships, access, users, blocks,
-            new InMemoryUnitOfWork(), new InMemoryOutbox(data));
-        return new Fixture(service, memberships, blocks, data, Guid.NewGuid());
+        var repo = new InMemoryStayRepository(shared);
+        var service = new StayService(repo, memberships, access, users, blocks, new InMemoryUnitOfWork(), new InMemoryOutbox(data));
+        return new Fixture(service, repo, memberships, blocks, data, Guid.NewGuid());
     }
 
     private static async Task<Guid> MemberAsync(Fixture f, MembershipRole role)
@@ -197,5 +198,32 @@ public sealed class StayServiceTests
         Assert.Single((await f.Service.ListListingsAsync(host, f.TerritoryId, true, 1, 20, CancellationToken.None)).Items);
         Assert.Equal(CommunityError.NotFound,
             (await f.Service.RequestAsync(other, listing.Id, Today.AddDays(3), Today.AddDays(6), 1, null, CancellationToken.None)).Error);
+    }
+
+    [Fact]
+    public async Task EndedStay_CannotBeAccepted_AndStatusChangeKeepsTheContent()
+    {
+        var f = Create();
+        var host = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await MemberAsync(f, MembershipRole.Visitor);
+        var listing = await HostAsync(f, host);
+
+        // Pedido que ficou esperando até depois da saída.
+        var now = DateTime.UtcNow;
+        var old = new StayRequest(Guid.NewGuid(), listing.Id, f.TerritoryId, host, ana, Today.AddDays(-5), Today.AddDays(-2), 2,
+            "", listing.NightlyPriceCents, StayRequestStatus.Pending, now, now);
+        await f.Repo.TryCreateRequestAsync(old, _ => null, CancellationToken.None);
+        Assert.Equal(CommunityError.Conflict, (await f.Service.AcceptAsync(host, old.Id, CancellationToken.None)).Error);
+        Assert.Equal(StayRequestStatus.Declined, (await f.Service.DeclineAsync(host, old.Id, CancellationToken.None)).Value!.Request.Status);
+
+        // Edição feita em outro aparelho continua depois de pausar e reativar.
+        await f.Service.UpdateListingAsync(host, listing.Id, Input(price: 25_000), CancellationToken.None);
+        Assert.Equal(CommunityError.Forbidden,
+            (await f.Service.SetListingStatusAsync(ana, listing.Id, StayListingStatus.Paused, CancellationToken.None)).Error);
+        var paused = await f.Service.SetListingStatusAsync(host, listing.Id, StayListingStatus.Paused, CancellationToken.None);
+        Assert.Equal(StayListingStatus.Paused, paused.Value!.Listing.Status);
+        Assert.Equal(25_000, paused.Value.Listing.NightlyPriceCents);
+        var resumed = await f.Service.SetListingStatusAsync(host, listing.Id, StayListingStatus.Active, CancellationToken.None);
+        Assert.Equal(StayListingStatus.Active, resumed.Value!.Listing.Status);
     }
 }

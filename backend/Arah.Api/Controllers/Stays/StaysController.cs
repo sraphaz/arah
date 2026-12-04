@@ -88,6 +88,24 @@ public sealed class StaysController : ControllerBase
         return result.IsSuccess ? Ok(ToResponse(result.Value!)) : Failure(result.Error!.Value, result.Message);
     }
 
+    /// <summary>Pausa ou reativa (só quem hospeda). Muda só o status. Body: <c>{ "status": "Active" | "Paused" }</c>.</summary>
+    [HttpPut("{listingId:guid}/status")]
+    [ProducesResponseType(typeof(StayListingResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<StayListingResponse>> SetStatus(
+        Guid listingId,
+        [FromBody] StayListingStatusRequest request,
+        CancellationToken cancellationToken)
+    {
+        var userId = await UserIdAsync(cancellationToken);
+        if (userId is null) return Unauthorized();
+        if (!TryName<StayListingStatus>(request.Status, out var status)) return BadRequest(new { error = "status must be Active or Paused." });
+        var result = await _service.SetListingStatusAsync(userId.Value, listingId, status, cancellationToken);
+        return result.IsSuccess ? Ok(ToResponse(result.Value!)) : Failure(result.Error!.Value, result.Message);
+    }
+
     /// <summary>Pede uma estadia. Quem hospeda é avisado; 409 se as datas já estão ocupadas ou já há um pedido seu esperando.</summary>
     [HttpPost("{listingId:guid}/requests")]
     [ProducesResponseType(typeof(StayRequestResponse), StatusCodes.Status201Created)]
@@ -174,16 +192,14 @@ public sealed class StaysController : ControllerBase
     {
         input = null;
         problem = null;
-        if (!Enum.TryParse<StayKind>(request.Kind, ignoreCase: true, out var kind) || !Enum.IsDefined(kind) ||
-            int.TryParse(request.Kind, out _))
+        if (!TryName<StayKind>(request.Kind, out var kind))
         {
             problem = "kind must be WholeHome, PrivateRoom, SharedRoom or Camping.";
             return false;
         }
 
         var status = StayListingStatus.Active;
-        if (request.Status is not null &&
-            (!Enum.TryParse(request.Status, ignoreCase: true, out status) || !Enum.IsDefined(status) || int.TryParse(request.Status, out _)))
+        if (request.Status is not null && !TryName(request.Status, out status))
         {
             problem = "status must be Active or Paused.";
             return false;
@@ -193,6 +209,17 @@ public sealed class StaysController : ControllerBase
             request.Title ?? string.Empty, request.Description, kind, request.MaxGuests, request.NightlyPriceCents,
             request.MinNights, request.HouseRules, status);
         return true;
+    }
+
+    /// <summary>
+    /// Aceita só o nome exato de um membro (sem diferenciar maiúsculas): recusa números e combinações
+    /// como "WholeHome, PrivateRoom", que o Enum.TryParse juntaria num terceiro valor.
+    /// </summary>
+    private static bool TryName<TEnum>(string? text, out TEnum value) where TEnum : struct, Enum
+    {
+        var name = Enum.GetNames<TEnum>().FirstOrDefault(n => string.Equals(n, text?.Trim(), StringComparison.OrdinalIgnoreCase));
+        value = name is null ? default : Enum.Parse<TEnum>(name);
+        return name is not null;
     }
 
     private async Task<Guid?> UserIdAsync(CancellationToken cancellationToken)

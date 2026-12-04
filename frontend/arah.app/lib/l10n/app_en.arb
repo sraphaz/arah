@@ -1219,5 +1219,8 @@
   "stayPause": "Pause stay",
   "stayResume": "Resume stay",
   "stayPausedMsg": "Stay paused. It no longer shows in the list.",
-  "stayResumedMsg": "Stay resumed."
+  "stayResumedMsg": "Stay resumed.",
+  "stayGuestsUpToOne": "up to 1 guest",
+  "stayOneNight": "1 night",
+  "stayNoDates": "No free dates in the next 12 months. Talk to the host."
 }

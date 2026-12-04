@@ -78,19 +78,33 @@ class SavedPostsNotifier extends StateNotifier<List<SavedPost>> {
 
   bool get _hasOwner => ownerId != null && ownerId!.isNotEmpty;
 
+  Future<void>? _loading;
+
+  /// O que foi marcado (post) ou desmarcado (null) enquanto a carga corria:
+  /// vale sobre o que veio do servidor e não sobe de novo na migração.
+  final Map<String, SavedPost?> _touched = {};
+
   /// Mostra a cópia local na hora e depois acerta com o servidor. O que só
   /// existia no aparelho (de antes dos salvos no servidor) sobe uma vez.
-  Future<void> load() async {
+  /// Chamadas simultâneas compartilham a mesma carga.
+  Future<void> load() => _loading ??= _load().whenComplete(() {
+        _loading = null;
+        _touched.clear();
+      });
+
+  Future<void> _load() async {
     if (!_hasOwner) return;
     final local = await _readLocal();
-    if (local.isNotEmpty && mounted) state = local;
+    if (local.isNotEmpty && mounted && _touched.isEmpty) state = local;
 
     final repo = repository?.call();
     if (repo == null) return;
     try {
       final remote = await repo.list();
       final remoteIds = remote.map((p) => p.postId).toSet();
-      final onlyLocal = local.where((p) => !remoteIds.contains(p.postId)).toList();
+      final onlyLocal = local
+          .where((p) => !remoteIds.contains(p.postId) && !_touched.containsKey(p.postId))
+          .toList();
       final migrated = <SavedPost>[];
       for (final post in onlyLocal) {
         try {
@@ -101,7 +115,17 @@ class SavedPostsNotifier extends StateNotifier<List<SavedPost>> {
         }
       }
       if (!mounted) return;
-      state = [...remote, ...migrated]..sort((a, b) => b.savedAt.compareTo(a.savedAt));
+      final merged = <String, SavedPost>{
+        for (final p in [...remote, ...migrated]) p.postId: p,
+      };
+      _touched.forEach((id, post) {
+        if (post == null) {
+          merged.remove(id);
+        } else {
+          merged[id] = post;
+        }
+      });
+      state = merged.values.toList()..sort((a, b) => b.savedAt.compareTo(a.savedAt));
       await _writeLocal();
     } catch (_) {
       // Sem rede: fica a cópia local.
@@ -114,6 +138,7 @@ class SavedPostsNotifier extends StateNotifier<List<SavedPost>> {
   Future<void> toggle(SavedPost post) async {
     final before = state;
     final saving = !isSaved(post.postId);
+    if (_loading != null) _touched[post.postId] = saving ? post : null;
     state = saving
         ? [post, ...state]
         : state.where((p) => p.postId != post.postId).toList();
@@ -130,6 +155,7 @@ class SavedPostsNotifier extends StateNotifier<List<SavedPost>> {
       }
     } catch (_) {
       if (!mounted) return;
+      if (_loading != null) _touched[post.postId] = saving ? null : post;
       state = before;
       await _writeLocal();
     }

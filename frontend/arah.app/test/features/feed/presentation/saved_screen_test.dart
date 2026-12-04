@@ -165,4 +165,21 @@ void main() {
     await failing.read(savedPostsProvider.notifier).toggle(post);
     expect(failing.read(savedPostsProvider), isEmpty);
   });
+
+  test('carga e marcação ao mesmo tempo não sobem o mesmo post duas vezes', () async {
+    SharedPreferences.setMockInitialValues({
+      savedPostsKeyFor('u1'):
+          '[{"postId":"local","territoryId":"t1","title":"Só no aparelho","savedAt":"2026-12-01T10:00:00Z"}]',
+    });
+    final repo = _FakeSavedRepo();
+    final container = containerFor('u1', repo: repo);
+    addTearDown(container.dispose);
+    final notifier = container.read(savedPostsProvider.notifier);
+    final post = SavedPost(postId: 'novo', territoryId: 't1', title: 'Novo', savedAt: DateTime.utc(2026, 12, 4));
+
+    await Future.wait([notifier.load(), notifier.load(), notifier.toggle(post)]);
+
+    expect(repo.saved..sort(), ['local', 'novo']);
+    expect(container.read(savedPostsProvider).map((p) => p.postId), ['novo', 'local']);
+  });
 }

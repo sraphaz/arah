@@ -2580,6 +2580,66 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get residencyRequestsTitle => 'Pedidos para morar';
+
+  @override
+  String get residencyRequestsLead => 'Quem pediu para ser morador e chegou até você. Aprovar torna a pessoa moradora do território.';
+
+  @override
+  String get residencyRequestsEmpty => 'Nenhum pedido esperando.';
+
+  @override
+  String get residencyRequestsEmptyHint => 'Quando alguém pedir para morar e o pedido chegar a você, ele aparece aqui.';
+
+  @override
+  String residencyRequestAsked(String time) {
+    return 'pedido · ${time}';
+  }
+
+  @override
+  String get residencyRequestApprove => 'Aprovar';
+
+  @override
+  String get residencyRequestReject => 'Recusar';
+
+  @override
+  String residencyRequestRejectTitle(String name) {
+    return 'Recusar o pedido de ${name}?';
+  }
+
+  @override
+  String get residencyRequestRejectBody => 'A pessoa continua como visitante e pode pedir de novo depois.';
+
+  @override
+  String residencyRequestApproved(String name) {
+    return '${name} agora é morador.';
+  }
+
+  @override
+  String residencyRequestRejected(String name) {
+    return 'Pedido de ${name} recusado.';
+  }
+
+  @override
+  String get residencyRequestForbidden => 'Esse pedido não está mais com você.';
+
+  @override
+  String get residencyRequestError => 'Não foi possível responder o pedido.';
+
+  @override
+  String residencyRequestsWaiting(String count) {
+    return '${count} esperando resposta';
+  }
+
+  @override
+  String residencyRequestTerritory(String name) {
+    return 'para morar em ${name}';
+  }
+
+  @override
+  String get residencyRequestAlreadyDecided => 'Esse pedido já foi respondido por outra pessoa.';
+
+  @override
   String get couponHave => 'Tenho um cupom';
 
   @override

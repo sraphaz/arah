@@ -90,6 +90,8 @@ public static class BffJourneyRegistry
     /// <summary>Perfil público de outra pessoa (api/v1/users/{id}/profile). O que aparece depende de quem vê.</summary>
     public const string People = "people";
 
+    /// <summary>Pedidos para morar recebidos (api/v1/join-requests): listar, aprovar e recusar.</summary>
+    public const string JoinRequests = "join-requests";
     /// <summary>Validar cupom de assinatura antes de assinar (api/v1/coupons/{code}).</summary>
     public const string Coupons = "coupons";
 
@@ -97,7 +99,7 @@ public static class BffJourneyRegistry
     /// Jornadas cujos GETs nunca saem do cache do BFF: só mutações, dados de sessão, ou listas
     /// que o próprio usuário muda e precisa ver na hora (notificações lidas).
     /// </summary>
-    public static IReadOnlyList<string> NonCacheableJourneys { get; } = new[] { Auth, Reports, Blocks, Notifications, EventsV1, People, Coupons };
+    public static IReadOnlyList<string> NonCacheableJourneys { get; } = new[] { Auth, Reports, Blocks, Notifications, EventsV1, People, JoinRequests, Coupons };
 
     /// <summary>Mapeamento jornada → path base na API (sem barra inicial). Jornadas v2: api/v2/journeys/&lt;nome&gt;; v1: api/v1/...</summary>
     public static readonly IReadOnlyDictionary<string, string> JourneyToApiPathBase =
@@ -130,6 +132,7 @@ public static class BffJourneyRegistry
             [Blocks] = "api/v1/blocks",
             [EventsV1] = "api/v1/events",
             [People] = "api/v1/users",
+            [JoinRequests] = "api/v1/join-requests",
             [Coupons] = "api/v1/coupons"
         };
 
@@ -396,6 +399,12 @@ public static class BffJourneyRegistry
                 new("{userId}/profile", "GET", "Perfil público: nome, foto, bio, desde quando e interesses. Respeita a privacidade do perfil (403 quando não pode ver)."),
                 new("{userId}/profile/stats", "GET", "Contribuição: posts, eventos criados e frequentados, territórios e lugares confirmados.")
             },
+            [JoinRequests] = new List<JourneyEndpoint>
+            {
+                new("incoming/paged", "GET", "Pedidos para morar que chegaram para mim (curadoria ou pessoa indicada). Query: pageNumber, pageSize."),
+                new("{id}/approve", "POST", "Aprova: a pessoa vira moradora do território."),
+                new("{id}/reject", "POST", "Recusa o pedido.")
+            },
             [Coupons] = new List<JourneyEndpoint>
             {
                 new("{code}", "GET", "Valida o cupom: nome, tipo (Percentage ou FixedAmount) e valor do desconto. 404 quando não existe, 400 quando venceu ou esgotou.")
@@ -559,6 +568,7 @@ public static class BffJourneyRegistry
         Blocks,
         EventsV1,
         People,
+        JoinRequests,
         Coupons
     };
 

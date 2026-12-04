@@ -26,7 +26,6 @@ class _FakeSavedRepo implements SavedPostsRepository {
 
   @override
   Future<void> save(String postId) async {
-    await Future<void>.delayed(Duration.zero);
     if (goneIds.contains(postId)) throw const SavedPostUnavailableException();
     if (fail || failIds.contains(postId)) throw Exception('offline');
     saved.add(postId);

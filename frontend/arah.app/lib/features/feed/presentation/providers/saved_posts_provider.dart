@@ -98,8 +98,9 @@ class SavedPostsNotifier extends StateNotifier<List<SavedPost>> {
 
   Future<void> _load() async {
     if (!_hasOwner) return;
-    final local = await _readLocal();
-    if (local.isNotEmpty && mounted && _touched.isEmpty) state = local;
+    final local = await (_localRead = _readLocal());
+    // O que foi marcado enquanto a cópia local carregava vale sobre ela.
+    if (mounted) state = _withTouched(local);
 
     final repo = repository?.call();
     if (repo == null) return;
@@ -128,21 +129,27 @@ class SavedPostsNotifier extends StateNotifier<List<SavedPost>> {
         if (allUp) await _setMigrated();
       }
       if (!mounted) return;
-      final merged = <String, SavedPost>{
-        for (final p in [...remote, ...kept]) p.postId: p,
-      };
-      _touched.forEach((id, post) {
-        if (post == null) {
-          merged.remove(id);
-        } else {
-          merged[id] = post;
-        }
-      });
-      state = merged.values.toList()..sort((a, b) => b.savedAt.compareTo(a.savedAt));
+      state = _withTouched([...remote, ...kept]);
       await _writeLocal();
     } catch (_) {
       // Sem rede: fica a cópia local.
     }
+  }
+
+  /// Leitura da cópia local da carga em curso; marcar espera por ela antes de
+  /// gravar, para não sobrescrever o aparelho com uma lista ainda vazia.
+  Future<List<SavedPost>>? _localRead;
+
+  List<SavedPost> _withTouched(List<SavedPost> base) {
+    final merged = <String, SavedPost>{for (final p in base) p.postId: p};
+    _touched.forEach((id, post) {
+      if (post == null) {
+        merged.remove(id);
+      } else {
+        merged[id] = post;
+      }
+    });
+    return merged.values.toList()..sort((a, b) => b.savedAt.compareTo(a.savedAt));
   }
 
   Future<bool> _isMigrated() async {
@@ -177,6 +184,8 @@ class SavedPostsNotifier extends StateNotifier<List<SavedPost>> {
     if (_loading != null) _touched[post.postId] = saving ? post : null;
     _apply(post, saving: saving);
     if (!_hasOwner) return;
+    final localRead = _localRead;
+    if (localRead != null) await localRead;
     await _writeLocal();
 
     final repo = repository?.call();

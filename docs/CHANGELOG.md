@@ -9,6 +9,23 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Pagamentos reais com provedor desacoplado, Asaas primeiro (2026-12-04)
+
+- A cobrança agora passa por uma interface neutra (`IPaymentProvider`: cobrar, consultar, estornar, ler o aviso do provedor). Trocar de provedor é escrever outra implementação e mudar `Payments:Provider`; checkout, serviços, tabelas e app não mudam. A spec é a `F07-pagamentos-asaas`, e o guia está em `docs/ops/PAGAMENTOS_PROVEDOR.md`.
+- **Asaas** (`Infrastructure/Payments/Asaas`):
+  - acha ou cria o cliente pelo id do usuário;
+  - cria a cobrança Pix (copia e cola e QR) ou cartão (página do Asaas, sem dados de cartão no Arah), já com o split para vários recebedores;
+  - consulta, estorna e traduz os status (pago, pendente, estornado, contestado).
+- **Checkout do mercado**: o pagador vem do perfil (nome, e-mail, CPF); sem CPF, a resposta pede para completar o cadastro. A resposta do pagamento ganhou `paymentUrl` e `pixQrCodePngBase64`.
+- **Webhook** `POST api/v1/webhooks/payments/{provider}`:
+  - token errado responde 401;
+  - cobrança paga confirma o checkout consultando o provedor, sem pagar duas vezes;
+  - referência desconhecida é confirmada e registrada no log;
+  - provedor fora do ar responde 503, para o aviso ser reenviado.
+- **Configuração**: `Payments__Provider=asaas`, `Payments__Asaas__ApiKey` e `Payments__Asaas__WebhookToken` como segredos do deploy. Com `asaas` e sem as chaves, a API não sobe. Sem `Payments:Provider`, nada muda.
+- **Fica para depois**: cadastro de recebedores (subcontas), split por território, hospedagem com pagamento e compra coletiva com pagamento.
+- Testes: conector com HTTP simulado, adaptador e webhook pela API.
+
 ### Adicionado — Hospedagem, 1ª entrega da FASE18 (2026-12-04)
 
 - Estadias com quem é do território, como no `HostingScreen` e no `ReservaJourney` do handoff. Morador verificado anuncia uma casa inteira, um quarto privativo, uma cama em quarto compartilhado ou um camping, com preço por noite, capacidade, mínimo de noites e regras. Membros pedem a estadia, quem hospeda aprova, e o pagamento é combinado direto com essa pessoa (Pix ou dinheiro), porque a cobrança pela plataforma ainda não está ligada em produção. A spec é a `F18-hospedagem`.

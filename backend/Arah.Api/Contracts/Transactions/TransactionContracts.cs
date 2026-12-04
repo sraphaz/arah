@@ -1,4 +1,4 @@
-namespace Arah.Api.Contracts.Transactions;
+﻿namespace Arah.Api.Contracts.Transactions;
 
 public sealed record FeeSplitLineResponse(string Recipient, decimal Amount);
 
@@ -45,7 +45,9 @@ public sealed record TransactionPayResponse(
     string GatewayPaymentId,
     string Method,
     string? PixCopyPasteCode,
-    DateTimeOffset InitiatedAtUtc);
+    DateTimeOffset InitiatedAtUtc,
+    string? PaymentUrl = null,
+    string? PixQrCodePngBase64 = null);
 
 public sealed record TransactionConfirmPaymentRequest(string GatewayPaymentId);
 

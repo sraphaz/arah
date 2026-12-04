@@ -1,4 +1,4 @@
-using Arah.Api.Contracts.Transactions;
+﻿using Arah.Api.Contracts.Transactions;
 using Arah.Application.Interfaces;
 using Arah.Application.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -138,7 +138,9 @@ public sealed class TransactionsController : ControllerBase
             payment.GatewayPaymentId,
             payment.Method.ToString().ToLowerInvariant(),
             payment.PixCopyPasteCode,
-            payment.InitiatedAtUtc));
+            payment.InitiatedAtUtc,
+            payment.PaymentUrl,
+            payment.PixQrCodePngBase64));
     }
 
     [HttpPost("{transactionId:guid}/confirm-payment")]

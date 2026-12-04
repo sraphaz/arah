@@ -1,4 +1,4 @@
-using Arah.Application.Common;
+﻿using Arah.Application.Common;
 
 namespace Arah.Application.Interfaces;
 
@@ -28,12 +28,16 @@ public enum PaymentMethod
 }
 
 /// <summary>Resultado da criação de intenção de pagamento.</summary>
+/// <param name="PaymentUrl">Página do provedor para pagar (cartão), quando houver.</param>
+/// <param name="PixQrCodePngBase64">Imagem do QR Pix em PNG (base64), quando o provedor manda.</param>
 public record PaymentIntentResult(
     string GatewayPaymentId,
     PaymentIntentStatus Status,
     PaymentMethod Method,
     string? PixCopyPasteCode,
-    DateTime CreatedAtUtc);
+    DateTime CreatedAtUtc,
+    string? PaymentUrl = null,
+    string? PixQrCodePngBase64 = null);
 
 /// <summary>Status da intenção de pagamento no gateway.</summary>
 public enum PaymentIntentStatus

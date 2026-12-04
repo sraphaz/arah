@@ -1,4 +1,4 @@
-# Fase 7: Sistema de Payout e Gestão Financeira
+﻿# Fase 7: Sistema de Payout e Gestão Financeira
 
 **Duração**: 4 semanas (28 dias úteis)  
 **Prioridade**: 🟡 ALTA  
@@ -412,3 +412,7 @@ Quando um checkout é marcado como `Paid`, o dinheiro fica no gateway mas **não
 **Data de Conclusão**: 2026-01-19  
 **Branch**: `feature/fase7-payout-gestao-financeira`  
 **Build**: ✅ Passando sem erros
+
+## Provedor real (2026-12-04)
+
+O repasse e a cobrança passam a usar um provedor desacoplado (`IPaymentProvider`), com o Asaas como primeira implementação. Veja [`F07-pagamentos-asaas`](../specs/features/F07-pagamentos-asaas.spec.yaml) e o [guia](../ops/PAGAMENTOS_PROVEDOR.md). Esta entrega liga a cobrança do checkout e o webhook; subcontas de recebedores e split na cobrança vêm a seguir, substituindo o `MockPayoutGateway`.

@@ -16,3 +16,20 @@ public sealed class CommunityLedgerEntryRecord
     public string? IdempotencyKey { get; set; }
     public DateTime CreatedAtUtc { get; set; }
 }
+
+/// <summary>Ajustes da moeda por território (tabela community_wallet_settings).</summary>
+public sealed class CommunityWalletSettingsRecord
+{
+    public Guid TerritoryId { get; set; }
+    public string CurrencyName { get; set; } = string.Empty;
+    public string CurrencySymbol { get; set; } = string.Empty;
+    public long MonthlyCreditCap { get; set; }
+    public long MaxTransfer { get; set; }
+    public long MaxCredit { get; set; }
+
+    /// <summary>Atalhos separados por vírgula ("20,50,80").</summary>
+    public string TransferPresets { get; set; } = string.Empty;
+    public string CreditPresets { get; set; } = string.Empty;
+    public DateTime UpdatedAtUtc { get; set; }
+    public Guid? UpdatedByUserId { get; set; }
+}

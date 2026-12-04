@@ -494,7 +494,9 @@ public static class ServiceCollectionExtensions
 
         // Media Storage Configuration
         services.Configure<MediaStorageOptions>(configuration.GetSection("MediaStorage"));
-        services.AddSingleton(configuration.GetSection(CommunityWalletOptions.SectionName).Get<CommunityWalletOptions>() ?? new CommunityWalletOptions());
+        var walletOptions = configuration.GetSection(CommunityWalletOptions.SectionName).Get<CommunityWalletOptions>() ?? new CommunityWalletOptions();
+        _ = walletOptions.Defaults(Guid.Empty); // padrões inválidos no deploy falham na subida, não a cada pedido
+        services.AddSingleton(walletOptions);
 
         // Media Storage Factory
         services.AddSingleton<MediaStorageFactory>();

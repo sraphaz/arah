@@ -10,7 +10,7 @@ namespace Arah.Infrastructure.Shared.Postgres;
 /// consultiva (pg_advisory_xact_lock): da carteira de quem envia, ou dos créditos do território.
 /// O índice único (AccountUserId, IdempotencyKey) é a garantia final contra lançamento repetido.
 /// </summary>
-public sealed class PostgresCommunityWalletRepository : ICommunityWalletRepository
+public sealed class PostgresCommunityWalletRepository : ICommunityWalletRepository, ICommunityWalletSettingsRepository
 {
     private readonly SharedDbContext _dbContext;
 
@@ -135,4 +135,44 @@ public sealed class PostgresCommunityWalletRepository : ICommunityWalletReposito
             .ToListAsync(cancellationToken);
         return records.Select(r => r.ToDomain()).ToList();
     }
+
+    public async Task<CommunityWalletSettings?> GetAsync(Guid territoryId, CancellationToken cancellationToken)
+    {
+        var record = await _dbContext.CommunityWalletSettings.AsNoTracking()
+            .FirstOrDefaultAsync(s => s.TerritoryId == territoryId, cancellationToken);
+        return record is null ? null : new CommunityWalletSettings(
+            record.TerritoryId, record.CurrencyName, record.CurrencySymbol, record.MonthlyCreditCap,
+            record.MaxTransfer, record.MaxCredit, ParsePresets(record.TransferPresets), ParsePresets(record.CreditPresets),
+            DateTime.SpecifyKind(record.UpdatedAtUtc, DateTimeKind.Utc), record.UpdatedByUserId);
+    }
+
+    public async Task SaveAsync(CommunityWalletSettings settings, CancellationToken cancellationToken)
+    {
+        var record = await _dbContext.CommunityWalletSettings
+            .FirstOrDefaultAsync(s => s.TerritoryId == settings.TerritoryId, cancellationToken);
+        if (record is null)
+        {
+            record = new CommunityWalletSettingsRecord { TerritoryId = settings.TerritoryId };
+            _dbContext.CommunityWalletSettings.Add(record);
+        }
+
+        record.CurrencyName = settings.CurrencyName;
+        record.CurrencySymbol = settings.CurrencySymbol;
+        record.MonthlyCreditCap = settings.MonthlyCreditCap;
+        record.MaxTransfer = settings.MaxTransfer;
+        record.MaxCredit = settings.MaxCredit;
+        record.TransferPresets = string.Join(',', settings.TransferPresets);
+        record.CreditPresets = string.Join(',', settings.CreditPresets);
+        record.UpdatedAtUtc = settings.UpdatedAtUtc;
+        record.UpdatedByUserId = settings.UpdatedByUserId;
+        await _dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    private static IReadOnlyList<long> ParsePresets(string? value) =>
+        string.IsNullOrWhiteSpace(value)
+            ? Array.Empty<long>()
+            : value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Select(v => long.TryParse(v, out var n) ? n : 0)
+                .Where(n => n > 0)
+                .ToList();
 }

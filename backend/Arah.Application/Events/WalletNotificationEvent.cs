@@ -17,4 +17,6 @@ public sealed record WalletNotificationEvent(
     long Amount,
     string FromName,
     string? Note,
-    DateTime OccurredAtUtc) : IAppEvent;
+    DateTime OccurredAtUtc,
+    string CurrencyName,
+    string CurrencySymbol) : IAppEvent;

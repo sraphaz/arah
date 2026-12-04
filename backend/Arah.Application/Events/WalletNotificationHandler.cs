@@ -2,7 +2,6 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Arah.Application.Interfaces;
 using Arah.Application.Models;
-using Arah.Domain.Wallets;
 
 namespace Arah.Application.Events;
 
@@ -23,12 +22,12 @@ public sealed class WalletNotificationHandler : IEventHandler<WalletNotification
     /// <summary>Tipo, título e texto do aviso.</summary>
     public static (string Kind, string Title, string Body) BuildMessage(WalletNotificationEvent e)
     {
-        var value = $"{CommunityCurrency.Symbol} {e.Amount}";
+        var value = $"{e.CurrencySymbol} {e.Amount}";
         var note = string.IsNullOrWhiteSpace(e.Note) ? string.Empty : $": \"{e.Note}\"";
         return e.Kind switch
         {
             WalletNotificationKind.Credited => ("wallet.credited", $"Você ganhou {value}", $"Crédito comunitário dado por {e.FromName}{note}."),
-            _ => ("wallet.received", $"Você recebeu {value}", $"{e.FromName} enviou {CommunityCurrency.Name}{note}.")
+            _ => ("wallet.received", $"Você recebeu {value}", $"{e.FromName} enviou {e.CurrencyName}{note}.")
         };
     }
 

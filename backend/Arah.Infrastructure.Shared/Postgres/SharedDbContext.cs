@@ -29,6 +29,7 @@ public sealed class SharedDbContext : DbContext
     public DbSet<CourierProfileRecord> CourierProfiles => Set<CourierProfileRecord>();
     public DbSet<DeliveryRequestRecord> DeliveryRequests => Set<DeliveryRequestRecord>();
     public DbSet<CommunityLedgerEntryRecord> CommunityLedgerEntries => Set<CommunityLedgerEntryRecord>();
+    public DbSet<CommunityWalletSettingsRecord> CommunityWalletSettings => Set<CommunityWalletSettingsRecord>();
     public DbSet<StayRequestRecord> StayRequests => Set<StayRequestRecord>();
     public DbSet<TerritoryMembershipRecord> TerritoryMemberships => Set<TerritoryMembershipRecord>();
     public DbSet<MembershipSettingsRecord> MembershipSettings => Set<MembershipSettingsRecord>();
@@ -225,6 +226,16 @@ public sealed class SharedDbContext : DbContext
             entity.Property(e => e.Note).HasMaxLength(140);
             entity.Property(e => e.IdempotencyKey).HasMaxLength(120);
             entity.Property(e => e.CreatedAtUtc).HasColumnType("timestamp with time zone");
+        });
+        modelBuilder.Entity<CommunityWalletSettingsRecord>(entity =>
+        {
+            entity.ToTable("community_wallet_settings");
+            entity.HasKey(e => e.TerritoryId);
+            entity.Property(e => e.CurrencyName).HasMaxLength(40);
+            entity.Property(e => e.CurrencySymbol).HasMaxLength(6);
+            entity.Property(e => e.TransferPresets).HasMaxLength(200);
+            entity.Property(e => e.CreditPresets).HasMaxLength(200);
+            entity.Property(e => e.UpdatedAtUtc).HasColumnType("timestamp with time zone");
         });
     }
 

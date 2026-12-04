@@ -12,7 +12,34 @@ public sealed record CommunityWalletResponse(
     long CreditedThisMonth,
     long MonthlyCreditCap,
     bool CanCredit,
-    bool TopUpAvailable);
+    bool TopUpAvailable,
+    WalletLimitsResponse Limits);
+
+/// <summary>Limites e atalhos de valor que valem no território (ajustáveis pela curadoria).</summary>
+public sealed record WalletLimitsResponse(
+    long MaxTransfer,
+    long MaxCredit,
+    IReadOnlyList<long> TransferPresets,
+    IReadOnlyList<long> CreditPresets);
+
+/// <summary>Os ajustes da moeda do território; <c>customized</c> falso quando valem os padrões do deploy.</summary>
+public sealed record WalletSettingsResponse(
+    Guid TerritoryId,
+    CurrencyResponse Currency,
+    long MonthlyCreditCap,
+    WalletLimitsResponse Limits,
+    bool Customized,
+    DateTime? UpdatedAtUtc);
+
+/// <summary>O que a curadoria muda na moeda do território.</summary>
+public sealed record UpdateWalletSettingsRequest(
+    string? CurrencyName,
+    string? CurrencySymbol,
+    long MonthlyCreditCap,
+    long MaxTransfer,
+    long MaxCredit,
+    IReadOnlyList<long>? TransferPresets,
+    IReadOnlyList<long>? CreditPresets);
 
 /// <summary>
 /// Um lançamento: <c>kind</c> Transfer, Credit ou Reversal; <c>amount</c> positivo entra, negativo sai;

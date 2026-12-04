@@ -4,7 +4,7 @@ using Arah.Domain.Wallets;
 namespace Arah.Infrastructure.Shared.InMemory;
 
 /// <summary>Livro da carteira territorial em memória. Uma trava só: saldo, teto e chave conferidos juntos.</summary>
-public sealed class InMemoryCommunityWalletRepository : ICommunityWalletRepository
+public sealed class InMemoryCommunityWalletRepository : ICommunityWalletRepository, ICommunityWalletSettingsRepository
 {
     private readonly InMemorySharedStore _store;
 
@@ -89,5 +89,23 @@ public sealed class InMemoryCommunityWalletRepository : ICommunityWalletReposito
                 .ToList();
             return Task.FromResult(list);
         }
+    }
+
+    public Task<CommunityWalletSettings?> GetAsync(Guid territoryId, CancellationToken cancellationToken)
+    {
+        lock (_store.CommunityWalletSettings)
+        {
+            return Task.FromResult(_store.CommunityWalletSettings.GetValueOrDefault(territoryId));
+        }
+    }
+
+    public Task SaveAsync(CommunityWalletSettings settings, CancellationToken cancellationToken)
+    {
+        lock (_store.CommunityWalletSettings)
+        {
+            _store.CommunityWalletSettings[settings.TerritoryId] = settings;
+        }
+
+        return Task.CompletedTask;
     }
 }

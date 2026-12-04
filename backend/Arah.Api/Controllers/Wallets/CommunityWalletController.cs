@@ -40,14 +40,60 @@ public sealed class CommunityWalletController : ControllerBase
         var s = result.Value!;
         return Ok(new CommunityWalletResponse(
             s.TerritoryId,
-            new CurrencyResponse(CommunityCurrency.Name, CommunityCurrency.Symbol),
+            new CurrencyResponse(s.Settings.CurrencyName, s.Settings.CurrencySymbol),
             s.Balance,
             s.InCirculation,
             s.CreditedThisMonth,
-            s.MonthlyCreditCap,
+            s.Settings.MonthlyCreditCap,
             s.CanCredit,
-            TopUpAvailable: false));
+            TopUpAvailable: false,
+            Limits(s.Settings)));
     }
+
+    /// <summary>Ajustes da moeda do território (nome, símbolo, tetos e atalhos). Membros podem ver.</summary>
+    [HttpGet("settings")]
+    [ProducesResponseType(typeof(WalletSettingsResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<ActionResult<WalletSettingsResponse>> GetSettings([FromQuery] Guid territoryId, CancellationToken cancellationToken)
+    {
+        var userId = await UserIdAsync(cancellationToken);
+        if (userId is null) return Unauthorized();
+        if (territoryId == Guid.Empty) return BadRequest(new { error = "territoryId is required." });
+        var summary = await _service.GetSummaryAsync(userId.Value, territoryId, cancellationToken);
+        if (!summary.IsSuccess) return Failure(summary.Error!.Value, summary.Message);
+        return Ok(ToResponse(summary.Value!.Settings));
+    }
+
+    /// <summary>A curadoria ajusta a moeda do território.</summary>
+    [HttpPut("settings")]
+    [EnableRateLimiting("write")]
+    [ProducesResponseType(typeof(WalletSettingsResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<ActionResult<WalletSettingsResponse>> UpdateSettings(
+        [FromQuery] Guid territoryId,
+        [FromBody] UpdateWalletSettingsRequest request,
+        CancellationToken cancellationToken)
+    {
+        var userId = await UserIdAsync(cancellationToken);
+        if (userId is null) return Unauthorized();
+        if (territoryId == Guid.Empty) return BadRequest(new { error = "territoryId is required." });
+        var result = await _service.UpdateSettingsAsync(userId.Value, territoryId, new WalletSettingsInput(
+            request.CurrencyName ?? string.Empty, request.CurrencySymbol ?? string.Empty, request.MonthlyCreditCap,
+            request.MaxTransfer, request.MaxCredit, request.TransferPresets, request.CreditPresets), cancellationToken);
+        return result.IsSuccess ? Ok(ToResponse(result.Value!)) : Failure(result.Error!.Value, result.Message);
+    }
+
+    private static WalletLimitsResponse Limits(CommunityWalletSettings s) =>
+        new(s.MaxTransfer, s.MaxCredit, s.TransferPresets, s.CreditPresets);
+
+    private static WalletSettingsResponse ToResponse(CommunityWalletSettings s) => new(
+        s.TerritoryId,
+        new CurrencyResponse(s.CurrencyName, s.CurrencySymbol),
+        s.MonthlyCreditCap,
+        Limits(s),
+        Customized: s.UpdatedByUserId is not null,
+        s.UpdatedByUserId is null ? null : s.UpdatedAtUtc);
 
     /// <summary>Movimentações da minha carteira, mais recentes primeiro.</summary>
     [HttpGet("entries")]

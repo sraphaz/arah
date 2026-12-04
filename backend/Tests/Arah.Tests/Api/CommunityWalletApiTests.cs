@@ -45,6 +45,15 @@ public sealed class CommunityWalletApiTests
         Assert.Equal("Aratá", wallet.Currency.Name);
         Assert.False(wallet.CanCredit);
         Assert.False(wallet.TopUpAvailable);
+        Assert.Equal(10_000, wallet.Limits.MaxTransfer);
+        Assert.NotEmpty(wallet.Limits.TransferPresets);
+
+        var settings = await client.GetFromJsonAsync<WalletSettingsResponse>($"api/v1/community-wallet/settings?territoryId={territoryId}");
+        Assert.False(settings!.Customized);
+        Assert.Equal(wallet.Currency.Symbol, settings.Currency.Symbol);
+        var notCuratorSettings = await client.PutAsJsonAsync($"api/v1/community-wallet/settings?territoryId={territoryId}",
+            new UpdateWalletSettingsRequest("Concha", "Ç", 100, 50, 20, new long[] { 10 }, new long[] { 5 }));
+        Assert.Equal(HttpStatusCode.Forbidden, notCuratorSettings.StatusCode);
 
         var noBalance = await client.PostAsJsonAsync("api/v1/community-wallet/transfers",
             new TransferRequest(territoryId, neighbor.User.Id, 10, "teste", Guid.NewGuid().ToString("N")));

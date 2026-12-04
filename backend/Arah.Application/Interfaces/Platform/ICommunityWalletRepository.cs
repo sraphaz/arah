@@ -50,3 +50,12 @@ public interface ICommunityWalletRepository
 
     Task<CurrencySupply> GetSupplyAsync(Guid territoryId, DateTime monthStartUtc, CancellationToken cancellationToken);
 }
+
+/// <summary>Ajustes da moeda por território (sem registro: valem os padrões do deploy).</summary>
+public interface ICommunityWalletSettingsRepository
+{
+    Task<CommunityWalletSettings?> GetAsync(Guid territoryId, CancellationToken cancellationToken);
+
+    /// <summary>Grava os ajustes do território (cria ou substitui). Grava na hora.</summary>
+    Task SaveAsync(CommunityWalletSettings settings, CancellationToken cancellationToken);
+}

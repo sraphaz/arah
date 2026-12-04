@@ -493,7 +493,9 @@ public static class BffJourneyRegistry
             },
             [CommunityWallet] = new List<JourneyEndpoint>
             {
-                new("", "GET", "Minha carteira no território: saldo em Aratá, quanto existe, créditos do mês e teto. Query: territoryId."),
+                new("", "GET", "Minha carteira no território: saldo, quanto existe, créditos do mês, teto, nome/símbolo da moeda e limites/atalhos. Query: territoryId."),
+                new("settings", "GET", "Ajustes da moeda do território (nome, símbolo, teto mensal, máximos e atalhos); customized=false usa os padrões do deploy. Query: territoryId."),
+                new("settings", "PUT", "A curadoria ajusta a moeda do território. Query: territoryId. Corpo: currencyName, currencySymbol, monthlyCreditCap, maxTransfer, maxCredit, transferPresets, creditPresets."),
                 new("entries", "GET", "Movimentações da minha carteira. Query: territoryId, pageNumber, pageSize. Resposta com hasMore."),
                 new("credits", "GET", "Créditos comunitários do território (lista pública). Query: territoryId, pageNumber, pageSize."),
                 new("credits", "POST", "Dá um crédito comunitário (curadoria): territoryId, toUserId, amount, reason, idempotencyKey. 409 no teto do mês."),

@@ -6,14 +6,46 @@ using Arah.Modules.Moderation.Application.Interfaces;
 
 namespace Arah.Application.Services;
 
-/// <summary>Configuração da moeda territorial (valores do deploy).</summary>
+/// <summary>
+/// Padrões da moeda territorial vindos do deploy (seção "CommunityWallet"). Cada território pode
+/// ajustar os seus pela curadoria; sem ajuste, valem estes.
+/// </summary>
 public sealed class CommunityWalletOptions
 {
     public const string SectionName = "CommunityWallet";
 
+    public string CurrencyName { get; set; } = "Aratá";
+    public string CurrencySymbol { get; set; } = "A̧";
+
     /// <summary>Teto de créditos comunitários por território e mês.</summary>
-    public long MonthlyCreditCap { get; set; } = CommunityCurrency.DefaultMonthlyCreditCap;
+    public long MonthlyCreditCap { get; set; } = 5_000;
+    public long MaxTransfer { get; set; } = 10_000;
+    public long MaxCredit { get; set; } = 500;
+    // Sem valor inicial de propósito: o binder de configuração somaria a lista do deploy à padrão.
+    public long[]? TransferPresets { get; set; }
+    public long[]? CreditPresets { get; set; }
+
+    public static readonly long[] DefaultTransferPresets = { 20, 50, 80, 120 };
+    public static readonly long[] DefaultCreditPresets = { 10, 30, 50, 100 };
+
+    /// <summary>Teto absoluto que nenhum território passa ao se ajustar (proteção do deploy).</summary>
+    public long HardMaxAmount { get; set; } = 1_000_000;
+
+    /// <summary>Os padrões como ajustes do território (sem quem ajustou).</summary>
+    public CommunityWalletSettings Defaults(Guid territoryId) => new(
+        territoryId, CurrencyName, CurrencySymbol, MonthlyCreditCap, MaxTransfer, MaxCredit,
+        TransferPresets ?? DefaultTransferPresets, CreditPresets ?? DefaultCreditPresets, DateTime.MinValue, null);
 }
+
+/// <summary>O que a curadoria muda na moeda do território.</summary>
+public sealed record WalletSettingsInput(
+    string CurrencyName,
+    string CurrencySymbol,
+    long MonthlyCreditCap,
+    long MaxTransfer,
+    long MaxCredit,
+    IReadOnlyList<long>? TransferPresets,
+    IReadOnlyList<long>? CreditPresets);
 
 /// <summary>Um lançamento como a pessoa vê: com o nome de quem estava do outro lado.</summary>
 public sealed record WalletEntryView(CommunityLedgerEntry Entry, string? CounterpartyName);
@@ -31,8 +63,8 @@ public sealed record WalletSummary(
     long Balance,
     long InCirculation,
     long CreditedThisMonth,
-    long MonthlyCreditCap,
-    bool CanCredit);
+    bool CanCredit,
+    CommunityWalletSettings Settings);
 
 /// <summary>Alguém do território para quem dá para enviar.</summary>
 public sealed record WalletRecipient(Guid UserId, string DisplayName, bool IsResident);
@@ -59,6 +91,7 @@ public sealed class CommunityWalletService
     private readonly IUserBlockRepository _blocks;
     private readonly IEventBus _eventBus;
     private readonly CommunityWalletOptions _options;
+    private readonly ICommunityWalletSettingsRepository? _settings;
 
     public CommunityWalletService(
         ICommunityWalletRepository wallets,
@@ -67,7 +100,8 @@ public sealed class CommunityWalletService
         IUserRepository users,
         IUserBlockRepository blocks,
         IEventBus eventBus,
-        CommunityWalletOptions? options = null)
+        CommunityWalletOptions? options = null,
+        ICommunityWalletSettingsRepository? settings = null)
     {
         _wallets = wallets;
         _memberships = memberships;
@@ -76,6 +110,40 @@ public sealed class CommunityWalletService
         _blocks = blocks;
         _eventBus = eventBus;
         _options = options ?? new CommunityWalletOptions();
+        _settings = settings;
+    }
+
+    /// <summary>Os ajustes que valem no território: os da curadoria ou, sem eles, os do deploy.</summary>
+    public async Task<CommunityWalletSettings> GetSettingsAsync(Guid territoryId, CancellationToken ct) =>
+        (_settings is null ? null : await _settings.GetAsync(territoryId, ct)) ?? _options.Defaults(territoryId);
+
+    /// <summary>A curadoria ajusta nome, símbolo, tetos e atalhos da moeda do território.</summary>
+    public async Task<CommunityResult<CommunityWalletSettings>> UpdateSettingsAsync(
+        Guid curatorId, Guid territoryId, WalletSettingsInput input, CancellationToken ct)
+    {
+        if (_settings is null)
+            return CommunityResult<CommunityWalletSettings>.Fail(CommunityError.Invalid, "Wallet settings are not available.");
+        if (!await _accessEvaluator.HasCapabilityAsync(curatorId, territoryId, MembershipCapabilityType.Curator, ct))
+            return CommunityResult<CommunityWalletSettings>.Fail(CommunityError.Forbidden, "Only curators adjust the territory currency.");
+        var hardMax = Math.Max(1, _options.HardMaxAmount);
+        if (input.MonthlyCreditCap > hardMax || input.MaxTransfer > hardMax || input.MaxCredit > hardMax)
+            return CommunityResult<CommunityWalletSettings>.Fail(CommunityError.Invalid, $"Amounts must be at most {hardMax}.");
+
+        CommunityWalletSettings settings;
+        try
+        {
+            settings = new CommunityWalletSettings(territoryId, input.CurrencyName, input.CurrencySymbol,
+                input.MonthlyCreditCap, input.MaxTransfer, input.MaxCredit,
+                input.TransferPresets ?? Array.Empty<long>(), input.CreditPresets ?? Array.Empty<long>(),
+                DateTime.UtcNow, curatorId);
+        }
+        catch (ArgumentException ex)
+        {
+            return CommunityResult<CommunityWalletSettings>.Fail(CommunityError.Invalid, ex.Message);
+        }
+
+        await _settings.SaveAsync(settings, ct);
+        return CommunityResult<CommunityWalletSettings>.Ok(settings);
     }
 
     public async Task<CommunityResult<WalletSummary>> GetSummaryAsync(Guid userId, Guid territoryId, CancellationToken ct)
@@ -87,8 +155,9 @@ public sealed class CommunityWalletService
         var balance = await _wallets.GetBalanceAsync(territoryId, userId, ct);
         var supply = await _wallets.GetSupplyAsync(territoryId, CommunityCurrency.MonthStartUtc(now), ct);
         var canCredit = await _accessEvaluator.HasCapabilityAsync(userId, territoryId, MembershipCapabilityType.Curator, ct);
+        var settings = await GetSettingsAsync(territoryId, ct);
         return CommunityResult<WalletSummary>.Ok(new WalletSummary(
-            territoryId, balance, supply.InCirculation, supply.CreditedThisMonth, _options.MonthlyCreditCap, canCredit));
+            territoryId, balance, supply.InCirculation, supply.CreditedThisMonth, canCredit, settings));
     }
 
     public async Task<WalletEntryPage> ListEntriesAsync(Guid userId, Guid territoryId, int pageNumber, int pageSize, CancellationToken ct)
@@ -152,8 +221,9 @@ public sealed class CommunityWalletService
     /// <summary>Envia Aratá para outro membro do território. Sem saldo, 409; repetir a mesma chave não envia de novo.</summary>
     public async Task<CommunityResult<WalletEntryView>> TransferAsync(Guid userId, TransferInput input, CancellationToken ct)
     {
-        if (input.Amount is < 1 or > CommunityCurrency.MaxTransfer)
-            return CommunityResult<WalletEntryView>.Fail(CommunityError.Invalid, $"Amount must be between 1 and {CommunityCurrency.MaxTransfer}.");
+        var settings = await GetSettingsAsync(input.TerritoryId, ct);
+        if (input.Amount < 1 || input.Amount > settings.MaxTransfer)
+            return CommunityResult<WalletEntryView>.Fail(CommunityError.Invalid, $"Amount must be between 1 and {settings.MaxTransfer}.");
         if (input.Note is { Length: > CommunityCurrency.MaxNoteLength } || input.IdempotencyKey is { Length: > CommunityCurrency.MaxIdempotencyKeyLength })
             return CommunityResult<WalletEntryView>.Fail(CommunityError.Invalid, "Note or key is too long.");
         if (input.ToUserId == userId)
@@ -183,7 +253,8 @@ public sealed class CommunityWalletService
 
         var me = await _users.GetByIdAsync(userId, ct);
         await _eventBus.PublishAsync(new WalletNotificationEvent(
-            input.ToUserId, WalletNotificationKind.Received, input.TerritoryId, input.Amount, me?.DisplayName ?? "Um vizinho", debit.Note, now), ct);
+            input.ToUserId, WalletNotificationKind.Received, input.TerritoryId, input.Amount, me?.DisplayName ?? "Um vizinho", debit.Note, now,
+            settings.CurrencyName, settings.CurrencySymbol), ct);
         return CommunityResult<WalletEntryView>.Ok(await ViewAsync(write.Entry ?? debit, ct));
     }
 
@@ -194,8 +265,9 @@ public sealed class CommunityWalletService
     public async Task<CommunityResult<WalletCreditView>> CreditAsync(Guid curatorId, CreditInput input, CancellationToken ct)
     {
         var reason = input.Reason?.Trim() ?? string.Empty;
-        if (input.Amount is < 1 or > CommunityCurrency.MaxCredit)
-            return CommunityResult<WalletCreditView>.Fail(CommunityError.Invalid, $"Amount must be between 1 and {CommunityCurrency.MaxCredit}.");
+        var settings = await GetSettingsAsync(input.TerritoryId, ct);
+        if (input.Amount < 1 || input.Amount > settings.MaxCredit)
+            return CommunityResult<WalletCreditView>.Fail(CommunityError.Invalid, $"Amount must be between 1 and {settings.MaxCredit}.");
         if (reason.Length is < 3 or > CommunityCurrency.MaxNoteLength || input.IdempotencyKey is { Length: > CommunityCurrency.MaxIdempotencyKeyLength })
             return CommunityResult<WalletCreditView>.Fail(CommunityError.Invalid, "A reason (3 to 140 characters) is required.");
         if (!await _accessEvaluator.HasCapabilityAsync(curatorId, input.TerritoryId, MembershipCapabilityType.Curator, ct))
@@ -208,7 +280,7 @@ public sealed class CommunityWalletService
         var now = DateTime.UtcNow;
         var entry = new CommunityLedgerEntry(Guid.NewGuid(), input.TerritoryId, input.ToUserId, input.Amount, LedgerEntryKind.Credit,
             Guid.NewGuid(), curatorId, reason, input.IdempotencyKey is null ? null : $"credit:{curatorId:N}:{input.IdempotencyKey}", now);
-        var write = await _wallets.TryCreditAsync(entry, _options.MonthlyCreditCap, CommunityCurrency.MonthStartUtc(now), ct);
+        var write = await _wallets.TryCreditAsync(entry, settings.MonthlyCreditCap, CommunityCurrency.MonthStartUtc(now), ct);
         if (write.Outcome == WalletWriteOutcome.CapReached)
             return CommunityResult<WalletCreditView>.Fail(CommunityError.Conflict, "This month's community credit limit has been reached.");
 
@@ -218,7 +290,8 @@ public sealed class CommunityWalletService
         {
             await _eventBus.PublishAsync(new WalletNotificationEvent(
                 saved.AccountUserId, WalletNotificationKind.Credited, input.TerritoryId, saved.Amount,
-                names.GetValueOrDefault(curatorId) ?? "a curadoria", saved.Note, now), ct);
+                names.GetValueOrDefault(curatorId) ?? "a curadoria", saved.Note, now,
+                settings.CurrencyName, settings.CurrencySymbol), ct);
         }
 
         return CommunityResult<WalletCreditView>.Ok(new WalletCreditView(

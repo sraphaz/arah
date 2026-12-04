@@ -13,22 +13,11 @@ public enum LedgerEntryKind
     Reversal = 3
 }
 
-/// <summary>A moeda territorial (FASE22). Nesta entrega, a mesma em todos os territórios.</summary>
+/// <summary>Limites técnicos da carteira (formato dos dados, não regra de negócio).</summary>
 public static class CommunityCurrency
 {
-    public const string Name = "Aratá";
-    public const string Symbol = "A̧";
-
-    /// <summary>Maior envio de uma vez.</summary>
-    public const long MaxTransfer = 10_000;
-
-    /// <summary>Maior crédito comunitário de uma vez.</summary>
-    public const long MaxCredit = 500;
-
-    /// <summary>Teto padrão de créditos comunitários por território e mês.</summary>
-    public const long DefaultMonthlyCreditCap = 5_000;
-
     public const int MaxNoteLength = 140;
+
     /// <summary>Tamanho máximo da chave que o app manda.</summary>
     public const int MaxIdempotencyKeyLength = 64;
 
@@ -37,6 +26,79 @@ public static class CommunityCurrency
 
     /// <summary>Início do mês (UTC) usado no teto de créditos.</summary>
     public static DateTime MonthStartUtc(DateTime nowUtc) => new(nowUtc.Year, nowUtc.Month, 1, 0, 0, 0, DateTimeKind.Utc);
+}
+
+/// <summary>
+/// Como a moeda funciona num território: nome, símbolo, teto mensal de créditos, máximos por envio e
+/// por crédito e os atalhos de valor do app. Cada território ajusta os seus; sem ajuste, valem os
+/// padrões do deploy.
+/// </summary>
+public sealed class CommunityWalletSettings
+{
+    public const int MaxNameLength = 40;
+    public const int MaxSymbolLength = 6;
+    public const int MaxPresets = 6;
+
+    public CommunityWalletSettings(
+        Guid territoryId,
+        string currencyName,
+        string currencySymbol,
+        long monthlyCreditCap,
+        long maxTransfer,
+        long maxCredit,
+        IReadOnlyList<long> transferPresets,
+        IReadOnlyList<long> creditPresets,
+        DateTime updatedAtUtc,
+        Guid? updatedByUserId)
+    {
+        currencyName = currencyName?.Trim() ?? string.Empty;
+        currencySymbol = currencySymbol?.Trim() ?? string.Empty;
+        if (currencyName.Length is 0 or > MaxNameLength)
+            throw new ArgumentException($"Currency name must have 1 to {MaxNameLength} characters.", nameof(currencyName));
+        if (currencySymbol.Length is 0 or > MaxSymbolLength)
+            throw new ArgumentException($"Currency symbol must have 1 to {MaxSymbolLength} characters.", nameof(currencySymbol));
+        if (monthlyCreditCap < 0) throw new ArgumentException("Monthly credit cap cannot be negative.", nameof(monthlyCreditCap));
+        if (maxTransfer < 1) throw new ArgumentException("Max transfer must be at least 1.", nameof(maxTransfer));
+        if (maxCredit < 1) throw new ArgumentException("Max credit must be at least 1.", nameof(maxCredit));
+
+        TerritoryId = territoryId;
+        CurrencyName = currencyName;
+        CurrencySymbol = currencySymbol;
+        MonthlyCreditCap = monthlyCreditCap;
+        MaxTransfer = maxTransfer;
+        MaxCredit = maxCredit;
+        TransferPresets = Clean(transferPresets, maxTransfer, nameof(transferPresets));
+        CreditPresets = Clean(creditPresets, maxCredit, nameof(creditPresets));
+        UpdatedAtUtc = updatedAtUtc;
+        UpdatedByUserId = updatedByUserId;
+    }
+
+    public Guid TerritoryId { get; }
+    public string CurrencyName { get; }
+    public string CurrencySymbol { get; }
+
+    /// <summary>Teto de créditos comunitários por mês (0 = a curadoria não cria moeda).</summary>
+    public long MonthlyCreditCap { get; }
+    public long MaxTransfer { get; }
+    public long MaxCredit { get; }
+
+    /// <summary>Atalhos de valor no "Enviar" (em ordem, sem repetidos, até o máximo do envio).</summary>
+    public IReadOnlyList<long> TransferPresets { get; }
+
+    /// <summary>Atalhos de valor no "Dar créditos".</summary>
+    public IReadOnlyList<long> CreditPresets { get; }
+    public DateTime UpdatedAtUtc { get; }
+
+    /// <summary>Quem ajustou por último (null: padrão do deploy).</summary>
+    public Guid? UpdatedByUserId { get; }
+
+    private static IReadOnlyList<long> Clean(IReadOnlyList<long>? presets, long max, string paramName)
+    {
+        var list = (presets ?? Array.Empty<long>()).Distinct().OrderBy(v => v).ToList();
+        if (list.Count > MaxPresets) throw new ArgumentException($"At most {MaxPresets} shortcuts.", paramName);
+        if (list.Any(v => v < 1 || v > max)) throw new ArgumentException("Shortcuts must be between 1 and the maximum.", paramName);
+        return list;
+    }
 }
 
 /// <summary>

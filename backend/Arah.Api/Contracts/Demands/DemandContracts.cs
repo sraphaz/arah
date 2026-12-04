@@ -1,4 +1,4 @@
-namespace Arah.Api.Contracts.Demands;
+﻿namespace Arah.Api.Contracts.Demands;
 
 /// <summary>Abrir um pedido. Kind: Item | Service. Visibility: Public | ResidentsOnly.</summary>
 public sealed record CreateDemandRequest(
@@ -9,7 +9,8 @@ public sealed record CreateDemandRequest(
     string? Category,
     long? BudgetCents,
     DateTime? NeededByUtc,
-    string? Visibility);
+    string? Visibility,
+    string? Direction = null);
 
 /// <summary>Responder a um pedido. Sem preço = de graça ou a combinar.</summary>
 public sealed record CreateDemandOfferRequest(string Message, long? PriceCents, string? Availability);
@@ -34,7 +35,8 @@ public sealed record DemandResponse(
     int OpenOfferCount,
     bool IsMine,
     string? MyOfferStatus,
-    DateTime CreatedAtUtc);
+    DateTime CreatedAtUtc,
+    string Direction = "Need");
 
 /// <summary>Uma oferta (só quem pediu e quem ofereceu veem).</summary>
 public sealed record DemandOfferResponse(

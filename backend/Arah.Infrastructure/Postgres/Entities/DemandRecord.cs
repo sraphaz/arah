@@ -1,4 +1,4 @@
-using Arah.Domain.Demands;
+﻿using Arah.Domain.Demands;
 
 namespace Arah.Infrastructure.Postgres.Entities;
 
@@ -9,6 +9,9 @@ public sealed class DemandRecord
     public Guid TerritoryId { get; set; }
     public Guid CreatedByUserId { get; set; }
     public DemandKind Kind { get; set; }
+
+    /// <summary>Procuro (1) ou ofereço (2).</summary>
+    public DemandDirection Direction { get; set; } = DemandDirection.Need;
     public string Title { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public string? Category { get; set; }

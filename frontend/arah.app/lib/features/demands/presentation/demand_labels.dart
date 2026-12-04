@@ -33,6 +33,13 @@ String demandOffersLabel(AppLocalizations l10n, int count) => switch (count) {
       _ => l10n.demandOffersCount('$count'),
     };
 
+/// Quantos têm interesse numa oferta.
+String demandInterestedLabel(AppLocalizations l10n, int count) => switch (count) {
+      0 => l10n.demandNoInterested,
+      1 => l10n.demandOneInterested,
+      _ => l10n.demandInterestedCount('$count'),
+    };
+
 /// Centavos em dinheiro na moeda do app (BRL).
 String centsLabel(BuildContext context, int cents) =>
     formatMoney(cents / 100, locale: moneyLocaleOf(context));

@@ -1,4 +1,4 @@
-namespace Arah.Application.Events;
+﻿namespace Arah.Application.Events;
 
 /// <summary>Tipos de aviso de pedidos e ofertas.</summary>
 public enum DemandNotificationKind
@@ -23,4 +23,5 @@ public sealed record DemandNotificationEvent(
     Guid DemandId,
     Guid TerritoryId,
     string DemandTitle,
-    DateTime OccurredAtUtc) : IAppEvent;
+    DateTime OccurredAtUtc,
+    bool IsOfferPost = false) : IAppEvent;

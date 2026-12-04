@@ -1,10 +1,20 @@
-namespace Arah.Domain.Demands;
+﻿namespace Arah.Domain.Demands;
 
 /// <summary>O que a pessoa procura: uma coisa ou um serviço.</summary>
 public enum DemandKind
 {
     Item = 1,
     Service = 2
+}
+
+/// <summary>
+/// Sentido da publicação: "procuro" (pedido, os vizinhos oferecem) ou "ofereço" (oferta, os vizinhos
+/// dizem que têm interesse). O fluxo é o mesmo: quem publicou escolhe com quem combinar.
+/// </summary>
+public enum DemandDirection
+{
+    Need = 1,
+    Offer = 2
 }
 
 /// <summary>Quem vê o pedido.</summary>

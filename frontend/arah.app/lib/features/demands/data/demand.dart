@@ -4,6 +4,7 @@ class Demand {
     required this.id,
     required this.territoryId,
     required this.kind,
+    this.direction = 'Need',
     required this.title,
     this.description = '',
     this.category,
@@ -25,6 +26,9 @@ class Demand {
 
   /// `Item` ou `Service`.
   final String kind;
+
+  /// `Need` (procuro) ou `Offer` (ofereço). Em ofertas, responder é dizer que tem interesse.
+  final String direction;
   final String title;
   final String description;
   final String? category;
@@ -49,6 +53,7 @@ class Demand {
   final DateTime? createdAt;
 
   bool get isService => kind == 'Service';
+  bool get isOffer => direction == 'Offer';
   bool get isOpen => status == 'Active';
 
   static Demand? fromJson(Object? json) {
@@ -60,6 +65,7 @@ class Demand {
       id: id,
       territoryId: json['territoryId']?.toString() ?? '',
       kind: json['kind']?.toString() ?? 'Item',
+      direction: json['direction']?.toString() == 'Offer' ? 'Offer' : 'Need',
       title: json['title']?.toString() ?? '',
       description: json['description']?.toString() ?? '',
       category: _text(json['category']),

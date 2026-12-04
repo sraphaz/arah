@@ -32,9 +32,10 @@ class _FakeDemands implements DemandsRepository {
   final calls = <String>[];
 
   @override
-  Future<DemandPage> list(String territoryId, {bool mine = false, int page = 1}) async {
-    calls.add('list:${mine ? 'mine' : 'open'}:$page');
-    return DemandPage(items: mine ? this.mine : open);
+  Future<DemandPage> list(String territoryId, {bool mine = false, int page = 1, String? direction}) async {
+    calls.add('list:${mine ? 'mine' : 'open'}:$page${direction == null ? '' : ':$direction'}');
+    final items = mine ? this.mine : open;
+    return DemandPage(items: direction == null ? items : items.where((d) => d.direction == direction).toList());
   }
 
   @override
@@ -56,11 +57,20 @@ class _FakeDemands implements DemandsRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-Demand _demand({String id = 'd1', bool mine = false, String status = 'Active', String? myOffer}) => Demand(
+Demand _demand({
+  String id = 'd1',
+  bool mine = false,
+  String status = 'Active',
+  String? myOffer,
+  String direction = 'Need',
+  String title = 'Conserto de bicicleta',
+}) =>
+    Demand(
       id: id,
       territoryId: 't1',
       kind: 'Service',
-      title: 'Conserto de bicicleta',
+      direction: direction,
+      title: title,
       description: 'Pneu furado',
       budgetCents: 5000,
       creatorId: mine ? 'me' : 'u2',
@@ -158,7 +168,7 @@ void main() {
     expect(find.text('Conserto de bicicleta'), findsOneWidget);
     expect(find.textContaining('Dona Marta'), findsOneWidget);
     expect(find.text('Aguardando'), findsOneWidget);
-    expect(find.text('Pedir'), findsOneWidget);
+    expect(find.text('Pedir ou oferecer'), findsOneWidget);
 
     await tester.tap(find.text('Meus pedidos'));
     await tester.pumpAndSettle();
@@ -169,7 +179,7 @@ void main() {
   testWidgets('visitante não pede, mas vê o aviso', (tester) async {
     await tester.pumpWidget(_app(_FakeDemands(), const DemandsScreen(), role: 'VISITOR'));
     await tester.pumpAndSettle();
-    expect(find.text('Pedir'), findsNothing);
+    expect(find.text('Pedir ou oferecer'), findsNothing);
     expect(find.textContaining('Só moradores podem pedir'), findsOneWidget);
     expect(find.text('Nenhum pedido aberto por aqui.'), findsOneWidget);
   });
@@ -220,13 +230,45 @@ void main() {
     expect(find.text('Não foi possível carregar mais.'), findsOneWidget);
     expect(find.text('Tentar de novo'), findsOneWidget);
   });
+
+  testWidgets('abas Tudo, Demandas e Ofertas filtram os abertos', (tester) async {
+    final repo = _FakeDemands(open: [
+      _demand(),
+      _demand(id: 'o1', direction: 'Offer', title: 'Ofereço aulas de violão'),
+    ]);
+    await tester.pumpWidget(_app(repo, const DemandsScreen()));
+    await tester.pumpAndSettle();
+    expect(find.text('Conserto de bicicleta'), findsOneWidget);
+    expect(find.text('Ofereço aulas de violão'), findsOneWidget);
+    expect(find.text('Oferta'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Ofertas'));
+    await tester.pumpAndSettle();
+    expect(repo.calls, contains('list:open:1:Offer'));
+    expect(find.text('Conserto de bicicleta'), findsNothing);
+    expect(find.text('Ofereço aulas de violão'), findsOneWidget);
+  });
+
+  testWidgets('em uma oferta, o vizinho diz que tem interesse (sem preço)', (tester) async {
+    final repo = _FakeDemands(detail: DemandDetail(demand: _demand(direction: 'Offer', title: 'Ofereço aulas de violão')));
+    await tester.pumpWidget(_app(repo, const DemandDetailScreen(demandId: 'o1')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tenho interesse'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Preço (em branco: de graça ou a combinar)'), findsNothing);
+    await tester.enterText(find.widgetWithText(TextField, 'O que você precisa'), 'Aulas para minha filha');
+    await tester.scrollUntilVisible(find.text('Enviar interesse'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('Enviar interesse'));
+    await tester.pumpAndSettle();
+    expect(repo.calls, contains('offer:Aulas para minha filha:null:'));
+  });
 }
 
 class _FlakyDemands extends _FakeDemands {
   _FlakyDemands() : super(open: [_demand()]);
 
   @override
-  Future<DemandPage> list(String territoryId, {bool mine = false, int page = 1}) async {
+  Future<DemandPage> list(String territoryId, {bool mine = false, int page = 1, String? direction}) async {
     if (page > 1) throw Exception('offline');
     return DemandPage(items: open, hasMore: true);
   }

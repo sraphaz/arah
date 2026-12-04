@@ -1,5 +1,5 @@
 id: F19-demandas-ofertas
-version: "1.0.0"
+version: "1.1.0"
 title: "FASE19 — Demandas e ofertas (pedir ao território e responder aos vizinhos)"
 owner: backend
 status: active
@@ -45,6 +45,11 @@ acceptance:
     then: "o app mostra Demandas no hub Serviços: lista (abertos e meus), pedir, detalhe, oferecer, aceitar, recusar, desistir, cancelar, concluir e conversar por mensagem direta"
     status: manual
     evidence: "frontend/arah.app/test/features/demands"
+  - id: AC-F19-8
+    when: "Quando um morador publica uma oferta (\"ofereço\") em vez de um pedido"
+    then: "a oferta aparece na lista com o filtro Ofertas (e some no filtro Demandas); responder é dizer que tem interesse, sem preço; quem ofereceu escolhe com quem combinar pelo mesmo fluxo; os avisos usam o texto de oferta"
+    status: covered
+    covered_by: "FullyQualifiedName~DemandServiceTests.Offers_AreListedApart_AndInterestNotifiesWithOfferWording"
 
 harness:
   commands:

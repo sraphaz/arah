@@ -1,4 +1,4 @@
-using Arah.Api.Contracts.Demands;
+﻿using Arah.Api.Contracts.Demands;
 using Arah.Api.Security;
 using Arah.Application.Services;
 using Arah.Domain.Demands;
@@ -27,7 +27,8 @@ public sealed class DemandsController : ControllerBase
 
     /// <summary>
     /// Pedidos abertos do território, mais recentes primeiro (<c>scope=mine</c>: os meus, de todo status).
-    /// Query: territoryId, scope (open|mine), kind (Item|Service), pageNumber, pageSize (até 50).
+    /// Query: territoryId, scope (open|mine), kind (Item|Service), direction (Need|Offer: procuro|ofereço; vale para os abertos),
+    /// pageNumber, pageSize (até 50).
     /// </summary>
     [HttpGet]
     [ProducesResponseType(typeof(ListDemandsResponse), StatusCodes.Status200OK)]
@@ -38,6 +39,7 @@ public sealed class DemandsController : ControllerBase
         CancellationToken cancellationToken,
         [FromQuery] string? scope = null,
         [FromQuery] string? kind = null,
+        [FromQuery] string? direction = null,
         [FromQuery] int pageNumber = 1,
         [FromQuery] int pageSize = 20)
     {
@@ -53,8 +55,17 @@ public sealed class DemandsController : ControllerBase
             kindFilter = parsed;
         }
 
+        DemandDirection? directionFilter = null;
+        if (!string.IsNullOrWhiteSpace(direction))
+        {
+            if (!TryDirection(direction, out var parsedDirection))
+                return BadRequest(new { error = "Invalid direction." });
+            directionFilter = parsedDirection;
+        }
+
         var mineOnly = string.Equals(scope, "mine", StringComparison.OrdinalIgnoreCase);
-        var page = await _demandService.ListAsync(userId.Value, territoryId, mineOnly, kindFilter, pageNumber, pageSize, cancellationToken);
+        var page = await _demandService.ListAsync(
+            userId.Value, territoryId, mineOnly, kindFilter, pageNumber, pageSize, cancellationToken, directionFilter);
         return Ok(new ListDemandsResponse(page.Items.Select(ToResponse).ToList(), page.HasMore));
     }
 
@@ -72,6 +83,9 @@ public sealed class DemandsController : ControllerBase
         if (userId is null) return Unauthorized();
         if (!Enum.TryParse<DemandKind>(request.Kind, ignoreCase: true, out var kind) || !Enum.IsDefined(kind))
             return BadRequest(new { error = "Invalid kind." });
+        var postDirection = DemandDirection.Need;
+        if (!string.IsNullOrWhiteSpace(request.Direction) && !TryDirection(request.Direction, out postDirection))
+            return BadRequest(new { error = "Invalid direction." });
         var visibility = DemandVisibility.Public;
         if (!string.IsNullOrWhiteSpace(request.Visibility) &&
             (!Enum.TryParse(request.Visibility, ignoreCase: true, out visibility) || !Enum.IsDefined(visibility)))
@@ -80,7 +94,7 @@ public sealed class DemandsController : ControllerBase
         var created = await _demandService.CreateAsync(
             userId.Value,
             new CreateDemandInput(request.TerritoryId, kind, request.Title ?? string.Empty, request.Description,
-                request.Category, request.BudgetCents, request.NeededByUtc, visibility),
+                request.Category, request.BudgetCents, request.NeededByUtc, visibility, postDirection),
             cancellationToken);
         if (!created.IsSuccess) return Failure(created.Error!.Value, created.Message);
 
@@ -200,7 +214,15 @@ public sealed class DemandsController : ControllerBase
             d.Id, d.TerritoryId, d.Kind.ToString(), d.Title, d.Description, d.Category, d.BudgetCents, d.NeededByUtc,
             d.Visibility.ToString(), d.Status.ToString(), d.AcceptedOfferId,
             new DemandPersonResponse(d.CreatedByUserId, summary.CreatorDisplayName),
-            summary.OpenOfferCount, summary.IsMine, summary.MyOfferStatus?.ToString(), d.CreatedAtUtc);
+            summary.OpenOfferCount, summary.IsMine, summary.MyOfferStatus?.ToString(), d.CreatedAtUtc, d.Direction.ToString());
+    }
+
+    /// <summary>Só o nome exato (Need ou Offer), sem números nem combinações.</summary>
+    private static bool TryDirection(string text, out DemandDirection direction)
+    {
+        var name = Enum.GetNames<DemandDirection>().FirstOrDefault(n => string.Equals(n, text.Trim(), StringComparison.OrdinalIgnoreCase));
+        direction = name is null ? DemandDirection.Need : Enum.Parse<DemandDirection>(name);
+        return name is not null;
     }
 
     private static DemandDetailResponse ToResponse(DemandDetail detail) => new(

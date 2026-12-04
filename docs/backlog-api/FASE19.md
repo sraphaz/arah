@@ -5,7 +5,7 @@
 **Depende de**: Fase 6 (Marketplace), Fase 7 (Pagamentos)  
 **Integra com**: Fase 20 (Trocas) - pode ser desenvolvido em paralelo  
 **Estimativa Total**: 120 horas  
-**Status**: 🔄 Em andamento — 1ª entrega em 2026-12-04 (spec [`F19-demandas-ofertas`](../specs/features/F19-demandas-ofertas.spec.yaml)): pedidos, ofertas, escolha, cancelamento, conclusão e avisos; conversa pelas mensagens diretas. Faltam pagamento (escrow/payout), negociação dentro da oferta, imagens e filtros de busca  
+**Status**: 🔄 Em andamento — 1ª entrega em 2026-12-04 (spec [`F19-demandas-ofertas`](../specs/features/F19-demandas-ofertas.spec.yaml)): pedidos, ofertas, escolha, cancelamento, conclusão e avisos; conversa pelas mensagens diretas. 2ª entrega: ofertas ("ofereço") com interessados e os filtros Tudo/Demandas/Ofertas do handoff. Faltam pagamento (escrow/payout), negociação dentro da oferta, imagens e filtros de busca  
 **Nota**: Renumerada de Fase 31 para Fase 19, priorizada de P1 para P0 (Onda 3: Economia Local)
 
 ---

@@ -6579,6 +6579,120 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Concluída'**
   String get stayStatusFinished;
+
+  /// No description provided for @demandFilterAll.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tudo'**
+  String get demandFilterAll;
+
+  /// No description provided for @demandFilterNeeds.
+  ///
+  /// In pt, this message translates to:
+  /// **'Demandas'**
+  String get demandFilterNeeds;
+
+  /// No description provided for @demandFilterOffers.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ofertas'**
+  String get demandFilterOffers;
+
+  /// No description provided for @demandOfferBadge.
+  ///
+  /// In pt, this message translates to:
+  /// **'Oferta'**
+  String get demandOfferBadge;
+
+  /// No description provided for @demandDirectionNeed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Procuro'**
+  String get demandDirectionNeed;
+
+  /// No description provided for @demandDirectionOffer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ofereço'**
+  String get demandDirectionOffer;
+
+  /// No description provided for @demandNewOfferTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova oferta'**
+  String get demandNewOfferTitle;
+
+  /// No description provided for @demandOfferTitleLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que você oferece?'**
+  String get demandOfferTitleLabel;
+
+  /// No description provided for @demandPriceLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Valor (opcional)'**
+  String get demandPriceLabel;
+
+  /// No description provided for @demandNoInterested.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ninguém ainda'**
+  String get demandNoInterested;
+
+  /// No description provided for @demandOneInterested.
+  ///
+  /// In pt, this message translates to:
+  /// **'1 interessado'**
+  String get demandOneInterested;
+
+  /// No description provided for @demandInterestedCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} interessados'**
+  String demandInterestedCount(String count);
+
+  /// No description provided for @demandInterestedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Interessados'**
+  String get demandInterestedTitle;
+
+  /// No description provided for @demandYourInterest.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu interesse'**
+  String get demandYourInterest;
+
+  /// No description provided for @demandInterest.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tenho interesse'**
+  String get demandInterest;
+
+  /// No description provided for @demandInterestHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conte o que você precisa; quem ofereceu escolhe com quem combinar.'**
+  String get demandInterestHint;
+
+  /// No description provided for @demandInterestMessageLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que você precisa'**
+  String get demandInterestMessageLabel;
+
+  /// No description provided for @demandInterestSend.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar interesse'**
+  String get demandInterestSend;
+
+  /// No description provided for @demandInterestSent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Interesse enviado.'**
+  String get demandInterestSent;
 }
 
 class _AppLocalizationsDelegate

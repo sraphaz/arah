@@ -50,7 +50,8 @@ class DemandsListState {
       );
 }
 
-typedef DemandsListKey = ({String territoryId, bool mine});
+/// `direction`: null = tudo; `Need` = só pedidos; `Offer` = só ofertas (vale para os abertos).
+typedef DemandsListKey = ({String territoryId, bool mine, String? direction});
 
 class DemandsListNotifier extends StateNotifier<DemandsListState> {
   DemandsListNotifier(this._repo, this.key) : super(const DemandsListState(isLoading: true)) {
@@ -67,7 +68,7 @@ class DemandsListNotifier extends StateNotifier<DemandsListState> {
     final generation = ++_generation;
     state = state.copyWith(isLoading: true, isLoadingMore: false, loadMoreFailed: false, error: null);
     try {
-      final page = await _repo.list(key.territoryId, mine: key.mine);
+      final page = await _repo.list(key.territoryId, mine: key.mine, direction: key.mine ? null : key.direction);
       if (!mounted || generation != _generation) return;
       state = DemandsListState(items: page.items, hasMore: page.hasMore, pagesLoaded: 1);
     } catch (e) {
@@ -82,7 +83,7 @@ class DemandsListNotifier extends StateNotifier<DemandsListState> {
     final next = state.pagesLoaded + 1;
     state = state.copyWith(isLoadingMore: true, loadMoreFailed: false, error: state.error);
     try {
-      final page = await _repo.list(key.territoryId, mine: key.mine, page: next);
+      final page = await _repo.list(key.territoryId, mine: key.mine, page: next, direction: key.mine ? null : key.direction);
       if (!mounted || generation != _generation) return;
       final seen = state.items.map((d) => d.id).toSet();
       state = state.copyWith(
@@ -128,6 +129,7 @@ class DemandsActions {
     String? category,
     int? budgetCents,
     String visibility = 'Public',
+    String direction = 'Need',
   }) =>
       _after(_repo.create(
         territoryId: territoryId,
@@ -137,6 +139,7 @@ class DemandsActions {
         category: category,
         budgetCents: budgetCents,
         visibility: visibility,
+        direction: direction,
       ));
 
   Future<DemandDetail> offer(String demandId, {required String message, int? priceCents, String? availability}) =>
@@ -154,10 +157,9 @@ class DemandsActions {
 
   Future<DemandDetail> _after(Future<DemandDetail> action) async {
     final detail = await action;
-    final territoryId = detail.demand.territoryId;
     _ref.invalidate(demandDetailProvider(detail.demand.id));
-    _ref.invalidate(demandsListProvider((territoryId: territoryId, mine: true)));
-    _ref.invalidate(demandsListProvider((territoryId: territoryId, mine: false)));
+    // Todas as listas (abertas, minhas e cada filtro) se atualizam.
+    _ref.invalidate(demandsListProvider);
     return detail;
   }
 }

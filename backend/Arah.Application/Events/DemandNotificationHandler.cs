@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using System.Text.Json.Serialization;
 using Arah.Application.Interfaces;
 using Arah.Application.Models;
@@ -23,12 +23,20 @@ public sealed class DemandNotificationHandler : IEventHandler<DemandNotification
     {
         var (kind, title, body) = appEvent.Kind switch
         {
+            DemandNotificationKind.OfferReceived when appEvent.IsOfferPost => (
+                "demand.offer.received", "Alguém tem interesse", $"Um vizinho tem interesse na sua oferta \"{appEvent.DemandTitle}\"."),
             DemandNotificationKind.OfferReceived => (
                 "demand.offer.received", "Nova oferta no seu pedido", $"Alguém respondeu a \"{appEvent.DemandTitle}\"."),
+            DemandNotificationKind.OfferAccepted when appEvent.IsOfferPost => (
+                "demand.offer.accepted", "Você foi escolhido", $"Quem ofereceu \"{appEvent.DemandTitle}\" quer combinar com você."),
             DemandNotificationKind.OfferAccepted => (
                 "demand.offer.accepted", "Sua oferta foi escolhida", $"Quem pediu \"{appEvent.DemandTitle}\" escolheu a sua oferta."),
+            DemandNotificationKind.OfferDeclined when appEvent.IsOfferPost => (
+                "demand.offer.declined", "Não foi desta vez", $"\"{appEvent.DemandTitle}\" seguiu com outra pessoa."),
             DemandNotificationKind.OfferDeclined => (
                 "demand.offer.declined", "Sua oferta não foi escolhida", $"\"{appEvent.DemandTitle}\" seguiu com outra oferta."),
+            DemandNotificationKind.DemandCancelled when appEvent.IsOfferPost => (
+                "demand.cancelled", "Oferta encerrada", $"\"{appEvent.DemandTitle}\" foi encerrada por quem ofereceu."),
             _ => (
                 "demand.cancelled", "Pedido cancelado", $"\"{appEvent.DemandTitle}\" foi cancelado por quem pediu.")
         };

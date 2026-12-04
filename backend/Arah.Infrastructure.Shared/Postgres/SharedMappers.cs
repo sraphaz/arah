@@ -286,6 +286,7 @@ public static class SharedMappers
         TerritoryId = demand.TerritoryId,
         CreatedByUserId = demand.CreatedByUserId,
         Kind = demand.Kind,
+        Direction = demand.Direction,
         Title = demand.Title,
         Description = demand.Description,
         Category = demand.Category,
@@ -301,7 +302,7 @@ public static class SharedMappers
     public static Demand ToDomain(this DemandRecord record) =>
         new(record.Id, record.TerritoryId, record.CreatedByUserId, record.Kind, record.Title, record.Description,
             record.Category, record.BudgetCents, record.NeededByUtc, record.Visibility, record.Status,
-            record.AcceptedOfferId, record.CreatedAtUtc, record.UpdatedAtUtc);
+            record.AcceptedOfferId, record.CreatedAtUtc, record.UpdatedAtUtc, record.Direction);
 
     public static DemandOfferRecord ToRecord(this DemandOffer offer) => new()
     {

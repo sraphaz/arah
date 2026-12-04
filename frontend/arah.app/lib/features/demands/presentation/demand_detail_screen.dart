@@ -97,7 +97,7 @@ class _DemandDetailScreenState extends ConsumerState<DemandDetailScreen> {
                   expand: true,
                   onPressed: _busy ? null : () => _cancel(demand),
                 ),
-              ArahEyebrow(l10n.demandOffersTitle),
+              ArahEyebrow(demand.isOffer ? l10n.demandInterestedTitle : l10n.demandOffersTitle),
               if (detail.offers.isEmpty)
                 Text(l10n.demandNoOffersForYou, style: context.type.bodySm)
               else
@@ -136,7 +136,7 @@ class _DemandDetailScreenState extends ConsumerState<DemandDetailScreen> {
                   ),
             ] else ...[
               if (myOffer != null) ...[
-                ArahEyebrow(l10n.demandYourOffer),
+                ArahEyebrow(demand.isOffer ? l10n.demandYourInterest : l10n.demandYourOffer),
                 _OfferCard(
                   offer: myOffer,
                   actions: [
@@ -162,9 +162,10 @@ class _DemandDetailScreenState extends ConsumerState<DemandDetailScreen> {
               ] else if (demand.isOpen)
                 _OfferForm(
                   busy: _busy,
+                  interest: demand.isOffer,
                   onSend: (message, priceCents, availability) => _run(
                     () => repo.offer(demand.id, message: message, priceCents: priceCents, availability: availability),
-                    l10n.demandOfferSent,
+                    demand.isOffer ? l10n.demandInterestSent : l10n.demandOfferSent,
                   ),
                 )
               else
@@ -287,9 +288,12 @@ class _OfferCard extends StatelessWidget {
 
 /// Formulário de oferta: o que oferece, preço (opcional) e quando consegue.
 class _OfferForm extends StatefulWidget {
-  const _OfferForm({required this.busy, required this.onSend});
+  const _OfferForm({required this.busy, required this.onSend, this.interest = false});
 
   final bool busy;
+
+  /// Resposta a uma oferta ("tenho interesse"): sem preço, só o recado e quando pode.
+  final bool interest;
   final Future<void> Function(String message, int? priceCents, String? availability) onSend;
 
   @override
@@ -316,8 +320,8 @@ class _OfferFormState extends State<_OfferForm> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l10n.demandMakeOffer, style: context.type.cardTitle),
-          Text(l10n.demandOfferHint, style: context.type.caption),
+          Text(widget.interest ? l10n.demandInterest : l10n.demandMakeOffer, style: context.type.cardTitle),
+          Text(widget.interest ? l10n.demandInterestHint : l10n.demandOfferHint, style: context.type.caption),
           const SizedBox(height: ArahSpace.sm),
           TextField(
             controller: _message,
@@ -326,14 +330,18 @@ class _OfferFormState extends State<_OfferForm> {
             maxLines: 5,
             maxLength: 1000,
             textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(labelText: l10n.demandOfferMessageLabel, alignLabelWithHint: true),
+            decoration: InputDecoration(
+              labelText: widget.interest ? l10n.demandInterestMessageLabel : l10n.demandOfferMessageLabel,
+              alignLabelWithHint: true,
+            ),
           ),
-          TextField(
-            controller: _price,
-            enabled: !widget.busy,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(labelText: l10n.demandOfferPriceLabel, prefixText: 'R\$ '),
-          ),
+          if (!widget.interest)
+            TextField(
+              controller: _price,
+              enabled: !widget.busy,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(labelText: l10n.demandOfferPriceLabel, prefixText: 'R\$ '),
+            ),
           TextField(
             controller: _availability,
             enabled: !widget.busy,
@@ -342,8 +350,8 @@ class _OfferFormState extends State<_OfferForm> {
           ),
           const SizedBox(height: ArahSpace.sm),
           ArahButton(
-            label: l10n.demandOfferSend,
-            symbol: 'sell',
+            label: widget.interest ? l10n.demandInterestSend : l10n.demandOfferSend,
+            symbol: widget.interest ? 'volunteer_activism' : 'sell',
             expand: true,
             loading: widget.busy,
             onPressed: widget.busy

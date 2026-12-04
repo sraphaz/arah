@@ -2772,7 +2772,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noResidentsFound => 'No residents found.';
 
   @override
-  String get demandsLead => 'Ask the territory for what you need. Neighbors make offers.';
+  String get demandsLead => 'Ask the territory for what you need or offer what you can do. Neighbors reply.';
 
   @override
   String get demandsTabOpen => 'Open';
@@ -2790,7 +2790,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get demandsEmptyMine => 'You have not asked for anything yet.';
 
   @override
-  String get demandAsk => 'Ask';
+  String get demandAsk => 'Ask or offer';
 
   @override
   String get demandNewTitle => 'New request';
@@ -3484,4 +3484,63 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stayStatusFinished => 'Completed';
+
+  @override
+  String get demandFilterAll => 'All';
+
+  @override
+  String get demandFilterNeeds => 'Needs';
+
+  @override
+  String get demandFilterOffers => 'Offers';
+
+  @override
+  String get demandOfferBadge => 'Offer';
+
+  @override
+  String get demandDirectionNeed => 'I need';
+
+  @override
+  String get demandDirectionOffer => 'I offer';
+
+  @override
+  String get demandNewOfferTitle => 'New offer';
+
+  @override
+  String get demandOfferTitleLabel => 'What do you offer?';
+
+  @override
+  String get demandPriceLabel => 'Price (optional)';
+
+  @override
+  String get demandNoInterested => 'No one yet';
+
+  @override
+  String get demandOneInterested => '1 interested';
+
+  @override
+  String demandInterestedCount(String count) {
+    return '${count} interested';
+  }
+
+  @override
+  String get demandInterestedTitle => 'Interested';
+
+  @override
+  String get demandYourInterest => 'Your interest';
+
+  @override
+  String get demandInterest => 'I\'m interested';
+
+  @override
+  String get demandInterestHint => 'Say what you need; the person who offered chooses who to arrange with.';
+
+  @override
+  String get demandInterestMessageLabel => 'What you need';
+
+  @override
+  String get demandInterestSend => 'Send interest';
+
+  @override
+  String get demandInterestSent => 'Interest sent.';
 }

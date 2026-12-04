@@ -1125,5 +1125,7 @@
   "groupBuyCreated": "Group buy started.",
   "groupBuyInvalidForm": "Check the fields: goal, deadline and at least one priced tier.",
   "groupBuyPricesMustDrop": "The price cannot go up as the quantity grows.",
-  "groupBuyActionError": "Could not complete. Try again."
+  "groupBuyActionError": "Could not complete. Try again.",
+  "groupBuyTierHeader": "{count}+ {unit}",
+  "@groupBuyTierHeader": {"placeholders": {"count": {"type": "String"}, "unit": {"type": "String"}}}
 }

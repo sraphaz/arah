@@ -5931,6 +5931,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Não foi possível concluir. Tente de novo.'**
   String get groupBuyActionError;
+
+  /// No description provided for @groupBuyTierHeader.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count}+ {unit}'**
+  String groupBuyTierHeader(String count, String unit);
 }
 
 class _AppLocalizationsDelegate

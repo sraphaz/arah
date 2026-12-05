@@ -337,7 +337,7 @@ public sealed class TerritoryCharacterization
 
 ## 🔗 Referências
 
-- [FASE14.md](../backlog-api/FASE14.md): Especificação completa da fase
+- [FASE14.md](./backlog-api/FASE14.md): Especificação completa da fase
 - [VOTING_SYSTEM.md](./VOTING_SYSTEM.md): Documentação detalhada do sistema de votação
 - [COMMUNITY_MODERATION.md](./COMMUNITY_MODERATION.md): Documentação de moderação comunitária
 

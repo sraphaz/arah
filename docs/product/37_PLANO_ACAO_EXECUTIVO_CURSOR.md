@@ -52,11 +52,11 @@ Este plano está dividido em **3 Fases Críticas** que devem ser executadas sequ
 ### Documentação de Referência
 
 **Documentos Obrigatórios (ler primeiro)**:
-1. **[34_FLUTTER_API_STRATEGIC_ALIGNMENT.md](./34_FLUTTER_API_STRATEGIC_ALIGNMENT.md)** - Gaps identificados e ajustes necessários
+1. **[34_FLUTTER_API_STRATEGIC_ALIGNMENT.md](../frontend/flutter/34_FLUTTER_API_STRATEGIC_ALIGNMENT.md)** - Gaps identificados e ajustes necessários
 2. **[35_PRIORIZACAO_ESTRATEGICA_API_FRONTEND.md](./35_PRIORIZACAO_ESTRATEGICA_API_FRONTEND.md)** - Priorização otimizada
-3. **[backlog-api/FASE9.md](./backlog-api/FASE9.md)** - Detalhes da Fase 9 expandida
-4. **[backlog-api/FASE10.md](./backlog-api/FASE10.md)** - Detalhes da Fase 10 expandida
-5. **[60_API_LÓGICA_NEGÓCIO.md](./60_API_LÓGICA_NEGÓCIO.md)** - Lógica de negócio completa
+3. **[backlog-api/FASE9.md](../backlog-api/FASE9.md)** - Detalhes da Fase 9 expandida
+4. **[backlog-api/FASE10.md](../backlog-api/FASE10.md)** - Detalhes da Fase 10 expandida
+5. **[60_API_LÓGICA_NEGÓCIO.md](../backend/60_API_LÓGICA_NEGÓCIO.md)** - Lógica de negócio completa
 
 ### Estado Atual do Projeto
 

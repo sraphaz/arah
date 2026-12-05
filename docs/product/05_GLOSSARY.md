@@ -155,6 +155,6 @@
 
 ## Referências
 
-- [Modelo de Domínio](./12_DOMAIN_MODEL.md) - Estrutura completa de entidades e relacionamentos
-- [Design System - Identidade Visual](./DESIGN_SYSTEM_IDENTIDADE_VISUAL.md) - Conjunto semântico preferencial
+- [Modelo de Domínio](../backend/12_DOMAIN_MODEL.md) - Estrutura completa de entidades e relacionamentos
+- [Design System - Identidade Visual](../DESIGN_SYSTEM_IDENTIDADE_VISUAL.md) - Conjunto semântico preferencial
 - [Visão do Produto](./01_PRODUCT_VISION.md) - Princípios e valores fundamentais

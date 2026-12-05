@@ -1,17 +1,23 @@
-# Moeda Territorial - Documentação Funcional (Planejada)
+# Moeda Territorial - Documentação Funcional
 
 **Versão**: 1.0  
-**Data**: 2026-01-28  
-**Status**: ⏳ **PLANEJADA - NÃO IMPLEMENTADA**  
+**Data**: 2026-12-05  
+**Status**: 🔄 **1ª entrega no app** (2026-12-04) — spec [`F22-carteira-territorial`](../specs/features/F22-carteira-territorial.spec.yaml), fase [FASE22](../backlog-api/FASE22.md)  
 **Fase**: 22  
 **Prioridade**: 🟡 Alta (Economia Local)  
-**Parte de**: [Documentação Funcional da Plataforma](funcional/00_PLATAFORMA_Arah.md)
+**Parte de**: [Documentação Funcional da Plataforma](./00_PLATAFORMA_ARAPONGA.md)
 
 ---
 
-## ⚠️ Status
+## ✅ O que está no app hoje
 
-Esta funcionalidade está **planejada** mas **ainda não implementada**. Detalhes podem mudar durante o desenvolvimento.
+- Cada membro tem uma carteira na moeda do território (nome e símbolo definidos pela curadoria; padrão Aratá).
+- A moeda nasce pelos créditos comunitários que a curadoria dá por contribuições: com motivo, dentro do máximo por crédito e do teto mensal, numa lista pública para os membros. Ninguém dá crédito a si mesmo.
+- Os membros enviam entre si respeitando o saldo; repetir um envio com a mesma chave não envia de novo. O QR de "Receber" abre o envio já preenchido.
+- O livro de lançamentos só acrescenta: nada muda saldo por fora, e cada lançamento trava a carteira no banco.
+- **Próximas entregas**: comprar a moeda com reais, estornos pela curadoria, fundos territoriais e emissão automática por atividade.
+
+O restante deste documento descreve a visão completa da funcionalidade; o que ainda não está no app aparece em **Próximas entregas** acima.
 
 ---
 
@@ -86,9 +92,9 @@ Transação Processada → Saldo Atualizado
 
 ## 📚 Documentação Relacionada
 
-- **[Plataforma Arah](funcional/00_PLATAFORMA_Arah.md)** - Visão geral
-- **[Web3 e Blockchain](funcional/20_WEB3_BLOCKCHAIN.md)** - Integração futura
-- **[DAO e Tokenização](funcional/21_DAO_TOKENIZACAO.md)** - Tokens on-chain
+- **[Plataforma Arah](./00_PLATAFORMA_ARAPONGA.md)** - Visão geral
+- **[Web3 e Blockchain](./20_WEB3_BLOCKCHAIN.md)** - Integração futura
+- **[DAO e Tokenização](./21_DAO_TOKENIZACAO.md)** - Tokens on-chain
 
 ---
 

@@ -4,7 +4,7 @@
 **Prioridade**: 🟡 ALTA (Autonomia comunitária e otimização de recursos)  
 **Depende de**: Fase 6 (Marketplace), Fase 7 (Payout)  
 **Estimativa Total**: 160 horas  
-**Status**: ⏳ Pendente  
+**Status**: 🔄 Em andamento — 1ª entrega em 2026-12-04 (spec [`F21-entregas`](../specs/features/F21-entregas.spec.yaml)): entregadores do território, pedir, aceitar (um só, atômico), retirar, entregar, desistir, cancelar e avisos; pagamento combinado entre as partes. Rotas, rastreio e pagamento pelo app ficam para as próximas entregas. Os itens abaixo são o plano original.  
 **Nota**: Renumerada de Fase 16 para Fase 21 (Onda 4: Economia Local Completa)
 
 ---

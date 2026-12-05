@@ -2,10 +2,11 @@
 ## Planejamento Estratégico de Desenvolvimento
 
 **Data de Criação**: 2025-01-13  
-**Última Revisão**: 2026-07-23  
+**Última Revisão**: 2026-12-05  
 **Objetivo**: Backlog completo da API - Elevar a aplicação de 7.4-8.0/10 para 10/10 em todas as categorias e convergir com padrões de mercado  
 **Estimativa Total**: ~535 dias sequenciais / ~260 dias com paralelização (incl. camada sustentação F52–61) + trilha TI (~25 sem MVP)  
-**Status Atual**: 9.3/10 (após implementação das fases 1-16)  
+**Status Atual (2026-12)**: fases 1–16, 51, 52 e 53 completas; 17–22 com 1ª entrega no app; 54, 55 e 62 em andamento. Nada foi testado ao vivo ainda.  
+**Fonte da verdade do status**: [STATUS_FASES.md](../STATUS_FASES.md) — se esta página divergir, vale o STATUS_FASES.  
 **Total de Fases Documentadas**: 61 fases (1-16 completas + 17-51 comunitárias + **52-61 sustentação operacional**) + **trilha TI-0…TI-7**  
 **⭐ Realinhamento 2026-06**: [Sustentação Operacional](./REALINHAMENTO_SUSTENTACAO_OPERACIONAL.md) · [Handoff C4](../handoff/README.md)  
 **⭐ Realinhamento 2026-07**: [Inteligência Territorial / World Monitor](./REALINHAMENTO_INTELIGENCIA_TERRITORIAL.md) · [Handoff TI](../handoff/inteligencia-territorial/)
@@ -111,16 +112,16 @@ backlog-api/
 
 ---
 
-### 🔴 Onda 2: Governança e Sustentabilidade (Fases 13-16) - P0 Crítico
+### ✅ Onda 2: Governança e Sustentabilidade (Fases 13-16) - COMPLETA
 
 **Objetivo**: Implementar base de governança participativa e sustentabilidade financeira.
 
 | Fase | Título | Duração | Prioridade | Status | Descrição |
 |------|--------|---------|------------|--------|-----------|
-| **[13](./FASE13.md)** | Conector de Envio de Emails | 14d | 🔴 P0 | ⏳ Pendente | SMTP, templates, fila de emails, notificações por email |
-| **[14](./FASE14.md)** | Governança/Votação | 21d | 🔴 P0 | ⏳ Pendente | Sistema de votação, propostas, decisões comunitárias |
-| **[15](./FASE15.md)** | Subscriptions & Recurring Payments | 45d | 🔴 P0 | ⏳ Pendente | Planos de assinatura, pagamentos recorrentes, gestão de planos (FREE, BASIC, PREMIUM, ENTERPRISE), configuração por território |
-| **[16](./FASE14_8.md)** | Finalização Completa Fases 1-15 | 20d | 🔴 P0 | ⏳ Pendente | Sistema de Políticas de Termos (LGPD), validações finais, testes |
+| **[13](./FASE13.md)** | Conector de Envio de Emails | 14d | 🔴 P0 | ✅ Completo | SMTP, templates, fila de emails, notificações por email |
+| **[14](./FASE14.md)** | Governança/Votação | 21d | 🔴 P0 | ✅ Completo | Sistema de votação, propostas, decisões comunitárias |
+| **[15](./FASE15.md)** | Subscriptions & Recurring Payments | 45d | 🔴 P0 | ✅ Completo (pagamento simulado) | Planos de assinatura, pagamentos recorrentes, gestão de planos (FREE, BASIC, PREMIUM, ENTERPRISE), configuração por território |
+| **[16](./FASE14_8.md)** | Finalização Completa Fases 1-15 | 20d | 🔴 P0 | ✅ Completo | Sistema de Políticas de Termos (LGPD), validações finais, testes |
 
 **Total**: 100 dias | **Resultado**: Governança participativa funcional e sustentabilidade financeira
 
@@ -128,15 +129,15 @@ backlog-api/
 
 ---
 
-### 🔴 Onda 3: Economia Local (Fases 17-19) - P0 Crítico
+### 🔄 Onda 3: Economia Local (Fases 17-19) - 1ª entrega no app
 
 **Objetivo**: Implementar funcionalidades de economia local que geram valor imediato.
 
 | Fase | Título | Duração | Prioridade | Status | Descrição |
 |------|--------|---------|------------|--------|-----------|
-| **[17](./FASE17.md)** | Compra Coletiva | 28d | 🔴 P0 | ⏳ Pendente | Organização de compras coletivas, agrupamento de pedidos, negociação com fornecedores |
-| **[18](./FASE18.md)** | Hospedagem Territorial | 56d | 🔴 P0 | ⏳ Pendente | Sistema de hospedagem, agenda, aprovação, gestão de limpeza, ofertas para moradores |
-| **[19](./FASE19.md)** | Demandas e Ofertas | 21d | 🔴 P0 | ⏳ Pendente | Moradores cadastram demandas, outros fazem ofertas, negociação e aceite |
+| **[17](./FASE17.md)** | Compra Coletiva | 28d | 🔴 P0 | 🔄 1ª entrega | Organização de compras coletivas, agrupamento de pedidos, negociação com fornecedores |
+| **[18](./FASE18.md)** | Hospedagem Territorial | 56d | 🔴 P0 | 🔄 1ª entrega | Sistema de hospedagem, agenda, aprovação, gestão de limpeza, ofertas para moradores |
+| **[19](./FASE19.md)** | Demandas e Ofertas | 21d | 🔴 P0 | 🔄 1ª entrega | Moradores cadastram demandas, outros fazem ofertas, negociação e aceite |
 
 **Total**: 105 dias | **Resultado**: Economia local funcional com pagamentos convencionais (PIX, cartão)
 
@@ -144,15 +145,15 @@ backlog-api/
 
 ---
 
-### 🟡 Onda 4: Economia Local Completa (Fases 20-22) - P1 Alta
+### 🔄 Onda 4: Economia Local Completa (Fases 20-22) - 1ª entrega no app
 
 **Objetivo**: Completar funcionalidades de economia local e circular.
 
 | Fase | Título | Duração | Prioridade | Status | Descrição |
 |------|--------|---------|------------|--------|-----------|
-| **[20](./FASE20.md)** | Trocas Comunitárias | 21d | 🟡 P1 | ⏳ Pendente | Sistema de trocas de bens e serviços, matching, avaliações |
-| **[21](./FASE21.md)** | Entregas Territoriais | 28d | 🟡 P1 | ⏳ Pendente | Sistema de entregas locais, rastreamento, gestão de entregadores |
-| **[22](./FASE22.md)** | Moeda Territorial | 35d | 🟡 P1 | ⏳ Pendente | Moeda virtual territorial, transações, conversão, gestão de saldo |
+| **[20](./FASE20.md)** | Trocas Comunitárias | 21d | 🟡 P1 | 🔄 1ª entrega | Sistema de trocas de bens e serviços, matching, avaliações |
+| **[21](./FASE21.md)** | Entregas Territoriais | 28d | 🟡 P1 | 🔄 1ª entrega | Sistema de entregas locais, rastreamento, gestão de entregadores |
+| **[22](./FASE22.md)** | Moeda Territorial | 35d | 🟡 P1 | 🔄 1ª entrega (carteira) | Moeda virtual territorial, transações, conversão, gestão de saldo |
 
 **Total**: 84 dias | **Resultado**: Economia local completa com trocas, entregas e moeda territorial
 
@@ -166,7 +167,7 @@ backlog-api/
 |------|--------|---------|------------|--------|-----------|
 | **[23](./FASE23.md)** | Inteligência Artificial | 28d | 🟡 P1 | ⏳ Pendente | Integração com IA, recomendações, análise de conteúdo, moderação assistida |
 | **[24](./FASE24.md)** | Saúde Territorial | 35d | 🟡 P1 | ⏳ Pendente | Monitoramento de saúde territorial, **corpos d'água curáveis**, indicadores, alertas · [água](./CORPOS_DAGUA_TERRITORIO.md) |
-| **[25](./FASE25.md)** | Dashboard Métricas | 14d | 🟡 P1 | ⏳ Pendente | Dashboard com métricas comunitárias, analytics, visualizações |
+| **[25](./FASE25.md)** | Dashboard Métricas | 14d | 🟡 P1 | 🔄 Métricas de 30 dias no app | Dashboard com métricas comunitárias, analytics, visualizações |
 
 **Total**: 77 dias | **Resultado**: Conformidade, saúde territorial e métricas implementadas
 
@@ -265,8 +266,8 @@ backlog-api/
 |------|--------|---------|------------|------|--------|
 | **[52](./FASE52.md)** | Fundação Técnica e CI/CD | 28d | 🔴 P0 | S0 | ✅ Completo |
 | **[53](./FASE53.md)** | Arah Core (registro, identidade, releases) | 35d | 🔴 P0 | S0 | ✅ Completo |
-| **[54](./FASE54.md)** | IaC e 1ª Instância Gerenciada | 28d | 🔴 P0 | S0 | 🟡 Código OK — [config ops](../ops/PILOT_STAGING_CONFIG_TODO.md) |
-| **[55](./FASE55.md)** | Monetização Open-Core (billing, split, payouts) | 45d | 🔴 P0 | S1 | 🟡 Em progresso (quote/gate v0) |
+| **[54](./FASE54.md)** | IaC e 1ª Instância Gerenciada | 28d | 🔴 P0 | S0 | 🟡 Código e CD prontos; falta configurar o deploy — [config ops](../ops/PILOT_STAGING_CONFIG_TODO.md) |
+| **[55](./FASE55.md)** | Monetização Open-Core (billing, split, payouts) | 45d | 🔴 P0 | S1 | 🟡 Em progresso: mercado, estorno, estoque e repasses prontos; provedor real pendente |
 | **[56](./FASE56.md)** | Transparência e Governança de Taxas | 21d | 🔴 P0 | S2 | ⏳ Pendente |
 | **[57](./FASE57.md)** | Cockpit do Implementador (Web) | 35d | 🔴 P0 | S1–S2 | ⏳ Pendente |
 | **[58](./FASE58.md)** | Operação Multi-Instância (deploy, health) | 28d | 🟡 P1 | S1–S2 | ⏳ Pendente |
@@ -324,7 +325,7 @@ backlog-api/
 
 | Categoria | Quantidade | Total de Dias |
 |-----------|------------|---------------|
-| **Fases Completas** | 16 | ~332 dias |
+| **Fases Completas** | 19 (1–16, 51, 52, 53) | — |
 | **Fases Pendentes (comunitárias)** | 35 | ~900 dias |
 | **Fases Sustentação (52-61)** | 10 | 290 dias |
 | **Total de Fases** | 61 | ~1,522 dias |
@@ -344,11 +345,11 @@ backlog-api/
 |------|-------|---------|------------|--------|
 | **Fundação** | 1-8 | 127d | ✅ Completo | ✅ 100% |
 | **Onda 1: MVP** | 9-12 | 89d | ✅ Completo | ✅ 100% (Fase 12 encerrada) |
-| **Onda S: Sustentação** | 52-61 | 290d | 🔴 P0 | ⏳ 0% |
+| **Onda S: Sustentação** | 52-61 | 290d | 🔴 P0 | 🟡 52–53 ✅ · 54–55 em andamento |
 | **Onda 2: Governança** | 13-16 | 100d | ✅ Completo | ✅ 100% |
-| **Onda 3: Economia Local** | 17-19 | 105d | 🟡 P1 | ⏳ 0% |
-| **Onda 4: Economia Completa** | 20-22 | 84d | 🟡 P1 | ⏳ 0% |
-| **Onda 5: Conformidade** | 23-25 | 77d | 🟡 P1 | ⏳ 0% |
+| **Onda 3: Economia Local** | 17-19 | 105d | 🟡 P1 | 🔄 1ª entrega |
+| **Onda 4: Economia Completa** | 20-22 | 84d | 🟡 P1 | 🔄 1ª entrega |
+| **Onda 5: Conformidade** | 23-25 | 77d | 🟡 P1 | 🔄 25 parcial (métricas) |
 | **Onda 6: Autonomia Digital** | 26-30 | 77d | 🟡 P1 | ⏳ 0% |
 | **Onda 7: Web3** | 31-35 | 147d | 🟡 P1 | ⏳ 0% |
 | **Onda 8: DAO** | 36-40 | 231d | 🟡 P1 | ⏳ 0% |
@@ -378,7 +379,9 @@ backlog-api/
 
 ---
 
-## 📅 Cronograma Estratégico Atualizado
+## 📅 Cronograma Estratégico (histórico)
+
+> ⚠️ **Numeração antiga.** As tabelas abaixo são do planejamento de 2025 e usam números de fase que mudaram depois (ex.: "Fase 16: Avaliação Blockchain" hoje é a FASE31). Para status atual veja [STATUS_FASES.md](../STATUS_FASES.md).
 
 ### Onda 0: Fundação de Governança (Mês 0-3) 🔴 CRÍTICO
 
@@ -388,7 +391,7 @@ backlog-api/
 |------|---------|------------|--------|
 | **Fase 14: Governança/Votação** | 21 dias | 🔴 P0 | ✅ Implementado |
 | **Fase 14.5: Itens Faltantes** | 8–10 dias | 🟡 P1 | ⏳ Pendente |
-| **Fase 15: Subscriptions** | 45 dias | 🔴 P0 | ⏳ Novo |
+| **Fase 15: Subscriptions** | 45 dias | 🔴 P0 | ✅ Implementado |
 | **Fase 37: Dashboard Métricas** | 14 dias | 🟡 P1 | ⏳ Novo |
 
 **Resultado**: Governança participativa funcional, aumento de engajamento sem complexidade de blockchain.
@@ -403,9 +406,9 @@ backlog-api/
 
 | Fase | Duração | Prioridade | Status |
 |------|---------|------------|--------|
-| **Fase 15: Subscriptions** | 45 dias | 🔴 P0 | ⏳ Novo |
+| **Fase 15: Subscriptions** | 45 dias | 🔴 P0 | ✅ Implementado |
 | **Fase 38: Ticketing** | 21 dias | 🟡 P1 | ⏳ Novo |
-| **Fase 13: Emails** | 14 dias | 🔴 P0 | 🚧 Em andamento |
+| **Fase 13: Emails** | 14 dias | 🔴 P0 | ✅ Implementado |
 
 **Resultado**: Sustentabilidade financeira melhorada através de receitas recorrentes.
 
@@ -508,7 +511,7 @@ backlog-api/
 | **Fase 42: Learning Hub** | 60 dias | 🟢 P2 | ⏳ Novo |
 | **Fase 43: Rental System** | 45 dias | 🟢 P2 | ⏳ Novo |
 | **[Fase 50](./FASE50.md): Busca de Babás** | 28 dias | 🟡 P1 | ⏳ Novo | Busca e contratação de babás no território, integrado com Marketplace, Chat e Pagamentos |
-| **[Fase 51](./FASE51.md): Espaços e Prestadores de Wellness** | 35 dias | 🟡 P1 | ⏳ Novo | Espaços de bem-estar com agendas compartilhadas, prestadores que reservam horários, integração com Map Entities |
+| **[Fase 51](./FASE51.md): Espaços e Prestadores de Wellness** | 35 dias | 🟡 P1 | ✅ Entregue | Espaços de bem-estar com agendas compartilhadas, prestadores que reservam horários, integração com Map Entities |
 
 **Referência**: [Estratégia de Convergência - Fase 5](../39_ESTRATEGIA_CONVERGENCIA_MERCADO.md#fase-5-diferenciação-mês-12-18)
 

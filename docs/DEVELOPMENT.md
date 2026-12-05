@@ -9,7 +9,7 @@ Para subir API, BFF, seeds e app Flutter em poucos passos:
 - **Stack**: na raiz do repositório, execute `.\scripts\run-local-stack.ps1` (PowerShell). O script sobe API (Docker), BFF e aplica os seeds Camburi e Boiçucanga. Use `-ResetDatabase` para recriar o banco.
 - **App**: em outro terminal, `cd frontend/Arah.app` e `flutter run`.
 
-Documentação completa (getting started, release estável, o que falta no app): **[STABLE_RELEASE_APP_ONBOARDING.md](./STABLE_RELEASE_APP_ONBOARDING.md)**.
+O que está no app hoje: **[STATUS_FASES.md](./STATUS_FASES.md)**; funcionalidades por camada: **[FEATURE_MATRIX_API_BFF_APP.md](./FEATURE_MATRIX_API_BFF_APP.md)**.
 
 ### Configuração Inicial
 

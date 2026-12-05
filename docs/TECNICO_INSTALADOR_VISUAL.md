@@ -627,7 +627,7 @@ O instalador permite configurar feature flags padrão que serão aplicadas a nov
 
 ## 📚 Referências
 
-- [Plano Completo do Instalador](../.cursor/plans/instalador_visual_araponga_4ad83ba7.plan.md)
+- Plano Completo do Instalador (rascunho local, fora do repositório)
 - [docker-compose.dev.yml](../docker-compose.dev.yml) - Configuração Docker existente
 - [.env.example](../.env.example) - Exemplo de variáveis de ambiente
 - [docs/SECURITY_CONFIGURATION.md](./SECURITY_CONFIGURATION.md) - Configurações de segurança

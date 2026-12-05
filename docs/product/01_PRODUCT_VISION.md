@@ -120,7 +120,7 @@ O Arah incorpora padrões de mercado estabelecidos (DAO, tokenização, Web3) ma
 - [⏳ Fase 22] **Integrações Externas** - APIs de terceiros, webhooks
 - [⏳ Fase 29] **Suporte Mobile Avançado** - Push notifications, background tasks, deep linking
 
-**Referências**: [Roadmap Estratégico](./02_ROADMAP.md) | [Backlog API Completo](./backlog-api/README.md)
+**Referências**: [Roadmap Estratégico](./02_ROADMAP.md) | [Backlog API Completo](../backlog-api/README.md)
 
 ## 🎯 Público e Impacto Esperado
 
@@ -174,7 +174,7 @@ O Arah incorpora padrões de mercado estabelecidos (DAO, tokenização, Web3) ma
 - **[Roadmap Estratégico](./02_ROADMAP.md)** - Planejamento completo de desenvolvimento
 - **[Estratégia de Convergência de Mercado](./39_ESTRATEGIA_CONVERGENCIA_MERCADO.md)** - Plano estratégico de convergência
 - **[Mapa de Funcionalidades](./38_MAPA_FUNCIONALIDADES_MERCADO.md)** - Mapeamento completo vs. mercado
-- **[Backlog API Completo](./backlog-api/README.md)** - Detalhes de todas as fases
+- **[Backlog API Completo](../backlog-api/README.md)** - Detalhes de todas as fases
 
 ---
 

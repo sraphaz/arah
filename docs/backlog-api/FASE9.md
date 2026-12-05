@@ -4,7 +4,7 @@
 **Prioridade**: 🔴 CRÍTICA (Bloqueante para transição)  
 **Depende de**: Fase 8 (Infraestrutura de Mídia)  
 **Estimativa Total**: 120 horas  
-**Status**: ⏳ Pendente
+**Status**: ✅ Completo (2025-01) — perfil com foto, bio, preferências, privacidade das conexões e exportação de dados no app. **Nota (2026-12-05)**: os itens abaixo são o plano original; o que está no ar está em [STATUS_FASES](../STATUS_FASES.md).  
 
 ---
 

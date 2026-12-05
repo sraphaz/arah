@@ -3,7 +3,7 @@
 **Versão**: 1.1  
 **Data**: 2026-08-08  
 **Status**: Ponte TerritoryAsset implementada · NaturalAsset hídrico planejado (FASE24.0)  
-**Parte de**: [Documentação Funcional da Plataforma](funcional/00_PLATAFORMA_Arah.md)
+**Parte de**: [Documentação Funcional da Plataforma](./00_PLATAFORMA_ARAPONGA.md)
 
 ---
 
@@ -84,9 +84,9 @@ Permitir que usuários:
 
 ## 📚 Documentação Relacionada
 
-- **[Plataforma Arah](funcional/00_PLATAFORMA_Arah.md)** - Visão geral
+- **[Plataforma Arah](./00_PLATAFORMA_ARAPONGA.md)** - Visão geral
 - **[Corpos d'água — backlog](../backlog-api/CORPOS_DAGUA_TERRITORIO.md)** - Rios e fontes como entidade de domínio
 - **[FASE24](../backlog-api/FASE24.md)** - Saúde territorial (tarefa 24.0)
-- **[Marketplace](funcional/06_MARKETPLACE.md)** - Diferenciação: Assets não são vendáveis
-- **[Mapa Territorial](funcional/05_MAPA_TERRITORIAL.md)** - Assets aparecem no mapa
-- **[API - Assets](api/60_08_API_ASSETS.md)** - Documentação técnica
+- **[Marketplace](./06_MARKETPLACE.md)** - Diferenciação: Assets não são vendáveis
+- **[Mapa Territorial](./05_MAPA_TERRITORIAL.md)** - Assets aparecem no mapa
+- **[API - Assets](../api/60_08_API_ASSETS.md)** - Documentação técnica

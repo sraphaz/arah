@@ -38,7 +38,7 @@ Este índice organiza a documentação técnica das **fases técnicas** do Arah,
 
 ### Referências Relacionadas
 
-- [Plano Completo do Instalador](../.cursor/plans/instalador_visual_araponga_4ad83ba7.plan.md) - Plano detalhado de implementação
+- Plano Completo do Instalador (rascunho local, fora do repositório) - Plano detalhado de implementação
 - [docker-compose.dev.yml](../docker-compose.dev.yml) - Configuração Docker
 - [.env.example](../.env.example) - Exemplo de variáveis de ambiente
 - [SECURITY_CONFIGURATION.md](./SECURITY_CONFIGURATION.md) - Configurações de segurança
@@ -67,7 +67,7 @@ Este índice organiza a documentação técnica das **fases técnicas** do Arah,
 - [Domain Model](./12_DOMAIN_MODEL.md) - Modelo de domínio
 - [Feature Flags](./api/60_16_API_FEATURE_FLAGS.md) - Sistema de feature flags
 - [Architecture Services](./11_ARCHITECTURE_SERVICES.md) - Organização de services
-- [Plataforma Arah](./funcional/00_PLATAFORMA_Arah.md) - Visão geral dos domínios
+- [Plataforma Arah](./funcional/00_PLATAFORMA_ARAPONGA.md) - Visão geral dos domínios
 
 ---
 

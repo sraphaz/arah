@@ -98,3 +98,8 @@ Toda configuração externa (secrets GitHub, Stripe, backup agendado, fechar iss
 ## Referências
 
 - [FASE58](./FASE58.md) · [scripts/run-local-stack.ps1](../../scripts/run-local-stack.ps1)
+
+
+## Adendo — produção exige banco durável (2026-12-05)
+
+- `PersistenceGuard`: em `Production`, a API não sobe com InMemory ou sem connection string (testes em `PersistenceGuardTests`). Primeiro item do piloto gratuito (TE-25.1, PR #576).

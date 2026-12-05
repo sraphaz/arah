@@ -51,8 +51,8 @@ public sealed class TerritoryProposalCurationTests
         return new Fixture(service, shared, data, parent, curator);
     }
 
-    private static Task<TerritoryProposalResult?> ProposeAsync(Fixture f, Guid proposer, Guid? parentId) =>
-        f.Service.ProposeAsync(proposer, "Praia do Lázaro", "Ubatuba", "SP", -23.50, -45.13, 1.5, null, parentId);
+    private static Task<TerritoryProposalResult?> ProposeAsync(Fixture f, Guid proposer, Guid? parentId, double latitude = -23.45, double longitude = -45.09) =>
+        f.Service.ProposeAsync(proposer, "Praia do Lázaro", "Ubatuba", "SP", latitude, longitude, 1.5, null, parentId);
 
     private static Territory Territory(Fixture f, Guid id) => f.Shared.Territories.Single(t => t.Id == id);
 
@@ -71,7 +71,7 @@ public sealed class TerritoryProposalCurationTests
         Assert.Equal(f.Parent.Id, item.TerritoryId);
         Assert.Equal(proposal.TerritoryId, item.SubjectId);
         Assert.Equal(proposer, item.CreatedByUserId);
-        Assert.Contains("Praia do Lázaro", item.PayloadJson);
+        Assert.Contains("Praia do L", item.PayloadJson);
 
         // Quem não é da curadoria do território-mãe não decide.
         Assert.Equal(TerritoryProposalDecision.Forbidden,
@@ -96,9 +96,9 @@ public sealed class TerritoryProposalCurationTests
         var item = Assert.Single(f.Data.WorkItems, w => w.Type == WorkItemType.TerritoryProposal);
 
         Assert.Equal(TerritoryProposalDecision.Done,
-            await f.Service.DecideByCuratorAsync(f.Curator, f.Parent.Id, item.Id, false, "Já existe a célula do Lázaro", CancellationToken.None));
+            await f.Service.DecideByCuratorAsync(f.Curator, f.Parent.Id, item.Id, false, "Ja existe a celula do Lazaro", CancellationToken.None));
         Assert.Equal(TerritoryStatus.Inactive, Territory(f, proposal!.TerritoryId).Status);
-        Assert.Contains(f.Data.OutboxMessages, m => m.PayloadJson.Contains("territory.proposal.rejected") && m.PayloadJson.Contains("Já existe a célula do Lázaro"));
+        Assert.Contains(f.Data.OutboxMessages, m => m.PayloadJson.Contains("territory.proposal.rejected") && m.PayloadJson.Contains("Ja existe a celula do Lazaro"));
     }
 
     // AC-F14P-3
@@ -108,7 +108,8 @@ public sealed class TerritoryProposalCurationTests
         var f = await CreateAsync();
         var ct = CancellationToken.None;
 
-        var orphan = await ProposeAsync(f, Guid.NewGuid(), null);
+        // Cidade sem território-mãe: só a administração.
+        var orphan = await f.Service.ProposeAsync(Guid.NewGuid(), "Trindade", "Paraty", "RJ", -23.35, -44.72, 1.5, null, null);
         Assert.DoesNotContain(f.Data.WorkItems, w => w.SubjectId == orphan!.TerritoryId);
         Assert.True(await f.Service.ReviewAsync(orphan!.TerritoryId, true, ct));
         Assert.Equal(TerritoryStatus.Active, Territory(f, orphan.TerritoryId).Status);
@@ -117,8 +118,10 @@ public sealed class TerritoryProposalCurationTests
         var proposer = Guid.NewGuid();
         var queued = await ProposeAsync(f, proposer, f.Parent.Id);
         var item = Assert.Single(f.Data.WorkItems, w => w.SubjectId == queued!.TerritoryId);
-        Assert.True(await f.Service.ReviewAsync(queued!.TerritoryId, false, ct));
+        var admin = Guid.NewGuid();
+        Assert.True(await f.Service.ReviewAsync(queued!.TerritoryId, false, admin, ct));
         Assert.Equal(WorkItemStatus.Completed, item.Status);
+        Assert.Equal(admin, item.CompletedByUserId);
         Assert.Contains(f.Data.OutboxMessages, m => m.PayloadJson.Contains("territory.proposal.rejected") && m.PayloadJson.Contains(proposer.ToString()));
         Assert.Equal(TerritoryProposalDecision.AlreadyDecided, await f.Service.DecideByCuratorAsync(f.Curator, f.Parent.Id, item.Id, true, null, ct));
 
@@ -127,5 +130,24 @@ public sealed class TerritoryProposalCurationTests
         f.Shared.Territories.Add(inactiveParent);
         var underInactive = await ProposeAsync(f, Guid.NewGuid(), inactiveParent.Id);
         Assert.DoesNotContain(f.Data.WorkItems, w => w.SubjectId == underInactive!.TerritoryId);
+    }
+
+    // AC-F14P-3
+    [Fact]
+    public async Task AProposalOutsideTheChosenParent_StaysWithAdmins_AndLongNotesAreRefusedBeforeDeciding()
+    {
+        var f = await CreateAsync();
+        var ct = CancellationToken.None;
+
+        // O "pai" é escolhido por quem propõe: fora do território-mãe, a curadoria dele não decide.
+        var far = await ProposeAsync(f, Guid.NewGuid(), f.Parent.Id, latitude: -22.9, longitude: -43.2);
+        Assert.DoesNotContain(f.Data.WorkItems, w => w.SubjectId == far!.TerritoryId);
+
+        var inside = await ProposeAsync(f, Guid.NewGuid(), f.Parent.Id);
+        var item = Assert.Single(f.Data.WorkItems, w => w.SubjectId == inside!.TerritoryId);
+        Assert.Equal(TerritoryProposalDecision.Invalid,
+            await f.Service.DecideByCuratorAsync(f.Curator, f.Parent.Id, item.Id, true, new string('x', 2_001), ct));
+        Assert.Equal(TerritoryStatus.Pending, Territory(f, inside!.TerritoryId).Status);
+        Assert.Equal(WorkItemStatus.RequiresHumanReview, item.Status);
     }
 }

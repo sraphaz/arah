@@ -23,6 +23,14 @@ public interface ITerritoryProposalService
         bool approve,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Revisão da administração, registrando quem decidiu.</summary>
+    Task<bool> ReviewAsync(
+        Guid territoryId,
+        bool approve,
+        Guid reviewerUserId,
+        CancellationToken cancellationToken = default) =>
+        ReviewAsync(territoryId, approve, cancellationToken);
+
     /// <summary>
     /// A curadoria do território-mãe aprova ou recusa uma proposta que está na fila dela (item de
     /// trabalho <c>TerritoryProposal</c>). Quem propôs é avisado.
@@ -43,6 +51,9 @@ public enum TerritoryProposalDecision
     Done,
     NotFound,
     Forbidden,
+
+    /// <summary>Dados inválidos (ex.: motivo longo demais).</summary>
+    Invalid,
 
     /// <summary>A proposta já foi decidida (pela administração ou por outra pessoa da curadoria).</summary>
     AlreadyDecided

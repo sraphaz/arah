@@ -1,4 +1,5 @@
 using Arah.Api.Contracts.Journeys.Onboarding;
+using Arah.Api.Security;
 using Arah.Application.Interfaces.Geo;
 using Arah.Application.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -18,13 +19,16 @@ public sealed class AdminTerritoryProposalsController : ControllerBase
 {
     private readonly ITerritoryProposalService _proposalService;
     private readonly TerritoryService _territoryService;
+    private readonly CurrentUserAccessor? _currentUserAccessor;
 
     public AdminTerritoryProposalsController(
         ITerritoryProposalService proposalService,
-        TerritoryService territoryService)
+        TerritoryService territoryService,
+        CurrentUserAccessor? currentUserAccessor = null)
     {
         _proposalService = proposalService;
         _territoryService = territoryService;
+        _currentUserAccessor = currentUserAccessor;
     }
 
     /// <summary>
@@ -59,7 +63,17 @@ public sealed class AdminTerritoryProposalsController : ControllerBase
         [FromBody] ReviewTerritoryProposalRequest request,
         CancellationToken cancellationToken)
     {
-        var reviewed = await _proposalService.ReviewAsync(territoryId, request.Approve, cancellationToken);
+        // Quem decidiu fica registrado no item da curadoria (quando havia um).
+        Guid? reviewerId = null;
+        if (_currentUserAccessor is not null)
+        {
+            var userContext = await _currentUserAccessor.GetAsync(Request, cancellationToken);
+            if (userContext.Status == TokenStatus.Valid && userContext.User is not null) reviewerId = userContext.User.Id;
+        }
+
+        var reviewed = reviewerId is { } reviewer
+            ? await _proposalService.ReviewAsync(territoryId, request.Approve, reviewer, cancellationToken)
+            : await _proposalService.ReviewAsync(territoryId, request.Approve, cancellationToken);
         if (!reviewed)
         {
             return NotFound(new { error = "Territory proposal not found or not pending." });

@@ -24,6 +24,9 @@ public sealed class TerritoryProposalService : ITerritoryProposalService
     private readonly ITerritoryRepository _territoryRepository;
     public const string SubjectType = "TERRITORY_PROPOSAL";
 
+    /// <summary>Raio usado para território-mãe sem contorno nem raio próprio.</summary>
+    private const double ParentFallbackRadiusKm = 5.0;
+
     private readonly ILogger<TerritoryProposalService> _logger;
     private readonly IWorkItemRepository? _workItems;
     private readonly AccessEvaluator? _accessEvaluator;
@@ -134,6 +137,15 @@ public sealed class TerritoryProposalService : ITerritoryProposalService
         if (_workItems is null || proposal.ParentTerritoryId is not { } parentId) return;
         var parent = await _territoryRepository.GetByIdAsync(parentId, ct);
         if (parent is null || parent.Status != TerritoryStatus.Active) return;
+        // Só a curadoria do lugar decide: a proposta precisa estar dentro do território-mãe (o
+        // proponente escolhe o "pai", então isso é conferido). Fora dele, fica com a administração.
+        if (!TerritoryGeometry.Contains(parent, proposal.Latitude, proposal.Longitude, ParentFallbackRadiusKm) ||
+            proposal.BoundaryPolygon is { Count: >= 3 } polygon &&
+            polygon.Any(p => !TerritoryGeometry.Contains(parent, p.Latitude, p.Longitude, ParentFallbackRadiusKm)))
+        {
+            _logger.LogInformation("Proposta {ProposalId} fora do território-mãe {ParentId}: fica com a administração", proposal.Id, parentId);
+            return;
+        }
 
         var now = DateTime.UtcNow;
         var payload = JsonSerializer.Serialize(new Dictionary<string, object?>
@@ -174,6 +186,9 @@ public sealed class TerritoryProposalService : ITerritoryProposalService
             return TerritoryProposalDecision.Forbidden;
         if (item.Status is WorkItemStatus.Completed or WorkItemStatus.Cancelled)
             return TerritoryProposalDecision.AlreadyDecided;
+        notes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim();
+        if (notes is { Length: > WorkItem.MaxNotesLength })
+            return TerritoryProposalDecision.Invalid;
 
         var now = DateTime.UtcNow;
         var proposal = await _territoryRepository.GetByIdAsync(item.SubjectId, ct);
@@ -186,9 +201,10 @@ public sealed class TerritoryProposalService : ITerritoryProposalService
             return TerritoryProposalDecision.AlreadyDecided;
         }
 
-        await _territoryService.UpdateStatusAsync(proposal.Id, approve ? TerritoryStatus.Active : TerritoryStatus.Inactive, ct);
+        // Fecha o item antes de mudar o território: se algo do item falhar, nada foi gravado ainda.
         item.Complete(approve ? WorkItemOutcome.Approved : WorkItemOutcome.Rejected, curatorUserId, notes, now);
         await _workItems.UpdateAsync(item, ct);
+        await _territoryService.UpdateStatusAsync(proposal.Id, approve ? TerritoryStatus.Active : TerritoryStatus.Inactive, ct);
         if (_auditLogger is not null)
             await _auditLogger.LogAsync(new AuditEntry(approve ? "territory.proposal.approved" : "territory.proposal.rejected",
                 curatorUserId, parentTerritoryId, proposal.Id, now), ct);
@@ -222,7 +238,13 @@ public sealed class TerritoryProposalService : ITerritoryProposalService
         return _territoryRepository.ListByStatusAsync(TerritoryStatus.Pending, cancellationToken);
     }
 
-    public async Task<bool> ReviewAsync(Guid territoryId, bool approve, CancellationToken cancellationToken = default)
+    public Task<bool> ReviewAsync(Guid territoryId, bool approve, CancellationToken cancellationToken = default) =>
+        ReviewCoreAsync(territoryId, approve, null, cancellationToken);
+
+    public Task<bool> ReviewAsync(Guid territoryId, bool approve, Guid reviewerUserId, CancellationToken cancellationToken = default) =>
+        ReviewCoreAsync(territoryId, approve, reviewerUserId, cancellationToken);
+
+    private async Task<bool> ReviewCoreAsync(Guid territoryId, bool approve, Guid? reviewerUserId, CancellationToken cancellationToken)
     {
         var territory = await _territoryRepository.GetByIdAsync(territoryId, cancellationToken);
         if (territory is null || territory.Status != TerritoryStatus.Pending)
@@ -240,7 +262,10 @@ public sealed class TerritoryProposalService : ITerritoryProposalService
             var item = await _workItems.GetLatestOpenBySubjectAsync(WorkItemType.TerritoryProposal, SubjectType, territoryId, cancellationToken);
             if (item is not null)
             {
-                item.Complete(approve ? WorkItemOutcome.Approved : WorkItemOutcome.Rejected, item.CreatedByUserId, "Decided by platform admins.", DateTime.UtcNow);
+                // Quem decidiu foi a administração (registrada quando a chamada informa quem).
+                item.Complete(approve ? WorkItemOutcome.Approved : WorkItemOutcome.Rejected,
+                    reviewerUserId is { } reviewer && reviewer != Guid.Empty ? reviewer : item.CreatedByUserId,
+                    "Decided by platform admins.", DateTime.UtcNow);
                 await _workItems.UpdateAsync(item, cancellationToken);
                 await NotifyProposerAsync(item.CreatedByUserId, territory, approve, null, DateTime.UtcNow, cancellationToken);
                 if (_unitOfWork is not null) await _unitOfWork.CommitAsync(cancellationToken);

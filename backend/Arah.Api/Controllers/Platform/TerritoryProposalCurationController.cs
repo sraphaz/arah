@@ -54,6 +54,7 @@ public sealed class TerritoryProposalCurationController : ControllerBase
             // 403 e não 401: o app trata 401 como sessão expirada.
             TerritoryProposalDecision.Forbidden => StatusCode(StatusCodes.Status403Forbidden, new { error = "Only curators of this territory decide." }),
             TerritoryProposalDecision.AlreadyDecided => Conflict(new { error = "This proposal was already decided." }),
+            TerritoryProposalDecision.Invalid => BadRequest(new { error = "Notes are too long." }),
             _ => NotFound()
         };
     }

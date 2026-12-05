@@ -140,6 +140,7 @@ class _NotificationRow extends StatelessWidget {
       'delivery' => ('local_shipping', ArahTone.water),
       'groupbuy' => ('groups', ArahTone.canopy),
       'stay' => ('cottage', ArahTone.event),
+      'wellness' => ('self_improvement', ArahTone.water),
       _ => ('article', ArahTone.canopy),
     };
     return ArahListItem(

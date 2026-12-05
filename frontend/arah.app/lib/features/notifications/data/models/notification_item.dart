@@ -131,6 +131,12 @@ class NotificationItem {
         return storeId == null || storeId.isEmpty
             ? '/marketplace'
             : '/store-fiscal?storeId=${Uri.encodeQueryComponent(storeId)}';
+      case 'wellness':
+        // Agendamento novo ou cancelado por quem agendou vai para quem atende; o resto, para quem agendou.
+        return switch (kind) {
+          'wellness.booked' || 'wellness.booking_cancelled' => '/wellness/provider',
+          _ => '/wellness?tab=agenda',
+        };
       case 'wallet':
         return kind == 'wallet.credited' ? '/wallet/credits' : '/wallet';
       case 'demand':

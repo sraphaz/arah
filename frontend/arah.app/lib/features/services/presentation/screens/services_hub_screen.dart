@@ -156,7 +156,8 @@ class ServicesHubScreen extends ConsumerWidget {
           _ServiceItem(
             title: l10n.serviceWellness,
             symbol: 'self_improvement',
-            phase: 'E10',
+            phase: 'F51',
+            route: '/wellness',
           ),
           _ServiceItem(
             title: l10n.serviceRentals,

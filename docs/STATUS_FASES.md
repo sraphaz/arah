@@ -28,6 +28,8 @@
 **Login social seguro (API + app)**: ✅ código — `auth/social` confere o ID token do Firebase; sem projeto configurado, desligado em produção  
 
 **Mídia em S3 compatível (FASE54)**: ✅ código — GCS/R2/MinIO sem upload em blocos nem ACL por objeto  
+
+**APK do piloto (CD)**: ✅ `ARAH_BFF_BASE_URL` no build Android/iOS  
 **Moeda (UX)**: ✅ valores em reais no formato do idioma (R$ 18,00)  
 **Mercado: estoque e e-mails (FASE55)**: ✅ estoque opcional por produto (segura unidades de pedidos não pagos por `Marketplace__CheckoutHoldMinutes`), e-mail de pedido só após o pagamento, links pelo `BaseUrl` do deploy  
 **Sessões persistentes (FASE5)**: ✅ com Postgres, as sessões ficam no banco (deploy e várias instâncias não derrubam o login); trocar a senha ou excluir a conta encerra todas  

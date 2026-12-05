@@ -14,6 +14,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - `POST /api/v1/auth/social` emitia sessão para qualquer `authProvider` + `externalId` informados, sem conferir nada: quem soubesse o identificador de outra pessoa entrava na conta dela. Agora, com `Auth:Firebase:ProjectId` configurado, o pedido precisa trazer o `idToken` do Firebase Authentication; a API confere assinatura (chaves públicas do Google), projeto, emissor e validade, e usa a identidade do token (o e-mail só se estiver verificado). Em produção sem projeto configurado o login social responde 503; login por e-mail e senha não muda.
 - App: o login com Google envia o `idToken`.
 
+### Operação — APK aponta para o ambiente publicado (2026-12-05)
+
+- O CD passa `BFF_BASE_URL` (variável do repositório `ARAH_BFF_BASE_URL`) ao build Android/iOS. Antes o APK publicado nas releases apontava para `localhost` e não funcionava num celular. Variáveis vazias deixam de ser enviadas como define vazio.
+
 ### Testes — Entregas e hospedagem sob concorrência (2026-12-05)
 
 - **Entregas**: seis entregadores aceitando o mesmo pedido ao mesmo tempo, só um leva e quem pediu recebe um aviso; só quem aceitou retira e entrega, sem pular etapa; pedido cancelado não é aceito.

@@ -21,6 +21,14 @@ public sealed class EventReminderWorker : BackgroundService, IRecurringJob
     private readonly ILogger<EventReminderWorker> _logger;
     private readonly TimeSpan _processingInterval = TimeSpan.FromHours(1); // Verifica a cada hora
 
+    // Fim (exclusivo) da janela já tratada nesta execução do processo: a próxima janela começa
+    // exatamente aí, sem sobrepor (lembrete duplicado) nem deixar buraco.
+    private DateTime? _lastWindowEndUtc;
+
+    // Quem já recebeu o lembrete de cada evento (até o evento começar). Quando uma falha faz a janela
+    // ser reprocessada, só quem ficou sem lembrete recebe de novo.
+    private readonly Dictionary<(Guid EventId, Guid UserId), DateTime> _remindersSent = new();
+
     public EventReminderWorker(
         IServiceScopeFactory scopeFactory,
         ILogger<EventReminderWorker> logger)
@@ -75,10 +83,9 @@ public sealed class EventReminderWorker : BackgroundService, IRecurringJob
         var baseUrl = scope.ServiceProvider.GetService<Arah.Application.Common.PublicLinks>()?.BaseUrl
             ?? configuration?[Arah.Application.Common.PublicLinks.ConfigurationKey] ?? string.Empty;
 
-        // Calcular janela de 24 horas: agora + 24h ± 1 hora (para pegar eventos que começam entre 23h e 25h)
+        // Eventos que começam por volta de 24 h a partir de agora; janelas consecutivas não se sobrepõem.
         var now = DateTime.UtcNow;
-        var reminderWindowStart = now.AddHours(23);
-        var reminderWindowEnd = now.AddHours(25);
+        var (reminderWindowStart, reminderWindowEnd) = ReminderWindow(now, _lastWindowEndUtc);
 
         // Buscar eventos agendados que começam na janela de 24 horas usando bounding box global
         // (latitude -90 a 90, longitude -180 a 180 cobre todo o globo)
@@ -89,17 +96,30 @@ public sealed class EventReminderWorker : BackgroundService, IRecurringJob
             null, // Todos os territórios
             cancellationToken);
 
-        // Filtrar apenas eventos agendados
-        events = events.Where(e => e.Status == EventStatus.Scheduled).ToList();
+        // Filtrar apenas eventos agendados; o fim da janela é exclusivo (o repositório inclui o limite)
+        events = events
+            .Where(e => e.Status == EventStatus.Scheduled)
+            .Where(e => e.StartsAtUtc >= reminderWindowStart && e.StartsAtUtc < reminderWindowEnd)
+            .ToList();
 
         if (events.Count == 0)
         {
+            _lastWindowEndUtc = reminderWindowEnd;
             return;
         }
 
         _logger.LogInformation("Found {Count} events starting in 24 hours", events.Count);
 
         var emailsSent = 0;
+        DateTime? earliestFailedStartUtc = null;
+        void MarkFailed(DateTime startsAtUtc)
+        {
+            if (earliestFailedStartUtc is null || startsAtUtc < earliestFailedStartUtc)
+            {
+                earliestFailedStartUtc = startsAtUtc;
+            }
+        }
+
         foreach (var evt in events)
         {
             try
@@ -141,7 +161,7 @@ public sealed class EventReminderWorker : BackgroundService, IRecurringJob
 
                 foreach (var user in users)
                 {
-                    if (string.IsNullOrWhiteSpace(user.Email))
+                    if (string.IsNullOrWhiteSpace(user.Email) || _remindersSent.ContainsKey((evt.Id, user.Id)))
                     {
                         continue;
                     }
@@ -183,18 +203,60 @@ public sealed class EventReminderWorker : BackgroundService, IRecurringJob
                         Body = string.Empty
                     };
 
-                    await emailQueueService.EnqueueEmailAsync(
+                    var enqueued = await emailQueueService.EnqueueEmailAsync(
                         emailMessage,
                         EmailQueuePriority.Normal,
                         cancellationToken: cancellationToken);
 
+                    if (enqueued.IsFailure)
+                    {
+                        _logger.LogWarning("Reminder for event {EventId} not enqueued; will retry", evt.Id);
+                        MarkFailed(evt.StartsAtUtc);
+                        continue;
+                    }
+
+                    _remindersSent[(evt.Id, user.Id)] = evt.StartsAtUtc;
                     emailsSent++;
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 _logger.LogError(ex, "Error processing reminder for event {EventId}", evt.Id);
+                MarkFailed(evt.StartsAtUtc);
             }
         }
+
+        // Com falha, a próxima janela recomeça no primeiro evento que falhou (quem já recebeu é pulado).
+        _lastWindowEndUtc = NextWindowStart(reminderWindowEnd, earliestFailedStartUtc);
+        foreach (var key in _remindersSent.Where(entry => entry.Value < now).Select(entry => entry.Key).ToList())
+        {
+            _remindersSent.Remove(key);
+        }
+    }
+
+    /// <summary>Onde a próxima janela começa: no fim da atual, ou no primeiro evento cujo lembrete falhou.</summary>
+    public static DateTime NextWindowStart(DateTime windowEndUtc, DateTime? earliestFailedStartUtc) =>
+        earliestFailedStartUtc is { } failed && failed < windowEndUtc ? failed : windowEndUtc;
+
+    /// <summary>
+    /// Janela de eventos a lembrar: <c>[início, fim)</c> com fim = agora + 24 h. Na primeira execução o
+    /// início é agora + 23 h; depois, o fim da janela anterior (nunca antes de agora). Antes a janela tinha
+    /// 2 h e rodava a cada 1 h, então cada evento recebia o lembrete duas vezes.
+    /// </summary>
+    public static (DateTime StartUtc, DateTime EndUtc) ReminderWindow(DateTime nowUtc, DateTime? previousEndUtc)
+    {
+        var end = nowUtc.AddHours(24);
+        var start = previousEndUtc ?? nowUtc.AddHours(23);
+        if (start < nowUtc)
+        {
+            start = nowUtc;
+        }
+
+        if (start > end)
+        {
+            start = end;
+        }
+
+        return (start, end);
     }
 }

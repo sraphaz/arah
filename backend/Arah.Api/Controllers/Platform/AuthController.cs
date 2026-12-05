@@ -475,6 +475,7 @@ public sealed class AuthController : ControllerBase
     [EnableRateLimiting("auth")]
     [ProducesResponseType(typeof(SocialLoginResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
     public async Task<ActionResult<SocialLoginResponse>> Refresh(
         [FromBody] RefreshTokenRequest request,
@@ -488,7 +489,8 @@ public sealed class AuthController : ControllerBase
         var userId = await _refreshTokenStore.ConsumeAsync(request.RefreshToken, cancellationToken);
         if (userId is null)
         {
-            return BadRequest(new { error = "Invalid or expired refresh token." });
+            // Token vencido, já usado ou encerrado (troca de senha, exclusão da conta): a sessão acabou.
+            return Unauthorized(new { error = "Invalid or expired refresh token." });
         }
 
         var user = await _userRepository.GetByIdAsync(userId.Value, cancellationToken);

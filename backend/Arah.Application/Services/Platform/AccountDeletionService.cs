@@ -20,6 +20,7 @@ public sealed class AccountDeletionService
     private readonly AccountContentRetirement? _contentRetirement;
     private readonly ISellerBalanceRepository? _sellerBalances;
     private readonly MediaService? _media;
+    private readonly IRefreshTokenStore? _refreshTokens;
 
     public AccountDeletionService(
         IUserRepository userRepository,
@@ -31,8 +32,10 @@ public sealed class AccountDeletionService
         IUnitOfWork unitOfWork,
         AccountContentRetirement? contentRetirement = null,
         ISellerBalanceRepository? sellerBalances = null,
-        MediaService? media = null)
+        MediaService? media = null,
+        IRefreshTokenStore? refreshTokens = null)
     {
+        _refreshTokens = refreshTokens;
         _sellerBalances = sellerBalances;
         _media = media;
         _contentRetirement = contentRetirement;
@@ -125,6 +128,9 @@ public sealed class AccountDeletionService
         // Se necessário, podemos adicionar lógica adicional para anonimizar conteúdo de posts/eventos.
 
         await _unitOfWork.CommitAsync(cancellationToken);
+
+        // Nenhuma sessão aberta renova depois da exclusão (em qualquer aparelho ou instância).
+        _refreshTokens?.RevokeAll(userId);
 
         return Result<bool>.Success(true);
     }

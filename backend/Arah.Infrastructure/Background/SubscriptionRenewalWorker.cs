@@ -8,7 +8,7 @@ namespace Arah.Infrastructure.Background;
 /// <summary>
 /// Background worker que processa renovações automáticas de assinaturas.
 /// </summary>
-public sealed class SubscriptionRenewalWorker : BackgroundService
+public sealed class SubscriptionRenewalWorker : BackgroundService, IRecurringJob
 {
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<SubscriptionRenewalWorker> _logger;
@@ -21,6 +21,15 @@ public sealed class SubscriptionRenewalWorker : BackgroundService
         _scopeFactory = scopeFactory;
         _logger = logger;
     }
+
+    /// <inheritdoc />
+    public string Name => "subscription-renewals";
+
+    /// <inheritdoc />
+    public TimeSpan Interval => _pollInterval;
+
+    /// <inheritdoc />
+    public Task RunOnceAsync(CancellationToken cancellationToken) => ProcessRenewalsAsync(cancellationToken);
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {

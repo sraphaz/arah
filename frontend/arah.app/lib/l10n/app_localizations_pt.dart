@@ -5105,4 +5105,37 @@ class AppLocalizationsPt extends AppLocalizations {
   String productStockLeft(String count) {
     return 'Restam ${count}';
   }
+
+  @override
+  String get forgotPassword => 'Esqueci minha senha';
+
+  @override
+  String get forgotPasswordSent => 'Se houver conta com senha neste e-mail, enviamos um link para criar uma nova senha.';
+
+  @override
+  String get resetPasswordTitle => 'Nova senha';
+
+  @override
+  String get resetPasswordSubtitle => 'Abra o link do e-mail neste aparelho ou cole o código dele aqui.';
+
+  @override
+  String get resetPasswordCode => 'Código do e-mail';
+
+  @override
+  String get resetPasswordCodeHint => 'Cole o código que veio no link';
+
+  @override
+  String get resetPasswordNew => 'Nova senha';
+
+  @override
+  String get resetPasswordSave => 'Salvar nova senha';
+
+  @override
+  String get resetPasswordDone => 'Senha trocada. Entre com a nova senha.';
+
+  @override
+  String get resetPasswordInvalid => 'Este link venceu ou já foi usado. Peça outro.';
+
+  @override
+  String get resetPasswordResend => 'Enviar outro link';
 }

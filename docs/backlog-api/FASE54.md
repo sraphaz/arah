@@ -102,3 +102,12 @@ Toda configuração externa (secrets GitHub, Stripe, backup agendado, fechar iss
 ## Adendo — lembrete de evento sem duplicidade (2026-12-05)
 
 - TE-25.8: `EventReminderWorker.ReminderWindow` faz janelas consecutivas sem sobreposição; antes cada evento recebia o lembrete duas vezes. Testes em `EventReminderWorkerTests`. Um reinício dentro da mesma hora ainda pode repetir lembretes (marcador persistido fica para depois, se necessário).
+
+
+## Adendo — tarefas periódicas por agendador (2026-12-05)
+
+- TE-25.4: `IRecurringJob` + `RecurringJobRunner`; `BackgroundJobs:Mode=Scheduled` desliga os laços e expõe `POST /api/v1/internal/jobs/run` (token em `BackgroundJobs:TriggerToken`, 404 quando desligado). Testes em `RecurringJobRunnerTests`. Limitação conhecida: o horário da última execução fica em memória (processo novo roda tudo na primeira chamada); com Cloud Run usar `max-instances=1` no piloto.
+
+## Adendo — produção exige banco durável (2026-12-05)
+
+- `PersistenceGuard`: em `Production`, a API não sobe com InMemory ou sem connection string (testes em `PersistenceGuardTests`). Primeiro item do piloto gratuito (TE-25.1, PR #576).

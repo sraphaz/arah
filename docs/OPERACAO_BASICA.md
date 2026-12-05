@@ -92,10 +92,24 @@ Persistence__Provider=Postgres
 Persistence__ApplyMigrations=true
 ```
 
+**Obrigatório em produção**: com `ASPNETCORE_ENVIRONMENT=Production` (padrão quando a variável não é definida), a API não sobe se `Persistence__Provider` não for `Postgres` ou se `ConnectionStrings__Postgres` estiver vazia.
+
 **Recomendações**:
-- Connection pooling: Min 5, Max 100 conexões
+- Connection pooling: Min 5, Max 100 conexões (em bancos gratuitos, reduzir `Maximum Pool Size` ao limite do plano)
 - Timeout: 30 segundos
 - SSL obrigatório em produção
+
+#### Tarefas periódicas
+
+```bash
+# Padrão: tarefas rodam em laço dentro da API
+BackgroundJobs__Mode=InProcess
+# Plataformas que escalam a zero (Cloud Run): agendador chama POST /api/v1/internal/jobs/run
+BackgroundJobs__Mode=Scheduled
+BackgroundJobs__TriggerToken=<segredo longo, via Secret Manager>
+```
+
+O agendador envia o segredo no header `X-Arah-Jobs-Token`. Sem token configurado o endpoint responde 404.
 
 #### JWT (Segurança)
 

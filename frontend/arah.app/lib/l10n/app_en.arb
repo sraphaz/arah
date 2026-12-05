@@ -1803,5 +1803,16 @@
   "productStockHint": "Leave blank if you do not track quantity.",
   "productSoldOut": "Sold out",
   "productStockLeft": "{count} left",
-  "@productStockLeft": {"placeholders": {"count": {"type": "String"}}}
+  "@productStockLeft": {"placeholders": {"count": {"type": "String"}}},
+  "forgotPassword": "Forgot my password",
+  "forgotPasswordSent": "If there is a password account with this email, we sent a link to create a new password.",
+  "resetPasswordTitle": "New password",
+  "resetPasswordSubtitle": "Open the email link on this device or paste its code here.",
+  "resetPasswordCode": "Code from the email",
+  "resetPasswordCodeHint": "Paste the code from the link",
+  "resetPasswordNew": "New password",
+  "resetPasswordSave": "Save new password",
+  "resetPasswordDone": "Password changed. Sign in with the new password.",
+  "resetPasswordInvalid": "This link expired or was already used. Request a new one.",
+  "resetPasswordResend": "Send another link"
 }

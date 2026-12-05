@@ -9,7 +9,7 @@ namespace Arah.Infrastructure.Background;
 /// Bem-estar (FASE51): tenta de novo os estornos que o provedor de pagamento recusou na hora (fora do
 /// ar, limite de requisições). Roda a cada <see cref="WellnessOptions.RefundRetryMinutes"/>.
 /// </summary>
-public sealed class WellnessRefundWorker : BackgroundService
+public sealed class WellnessRefundWorker : BackgroundService, IRecurringJob
 {
     private const int BatchSize = 50;
 
@@ -24,6 +24,24 @@ public sealed class WellnessRefundWorker : BackgroundService
         _logger = logger;
     }
 
+    /// <inheritdoc />
+    public string Name => "wellness-refunds";
+
+    /// <inheritdoc />
+    public TimeSpan Interval => TimeSpan.FromMinutes(_options.RefundRetryMinutes);
+
+    /// <inheritdoc />
+    public async Task RunOnceAsync(CancellationToken cancellationToken)
+    {
+        using var scope = _scopeFactory.CreateScope();
+        var service = scope.ServiceProvider.GetRequiredService<WellnessService>();
+        var done = await service.RetryPendingRefundsAsync(BatchSize, cancellationToken);
+        if (done > 0)
+        {
+            _logger.LogInformation("Wellness refunds completed on retry: {Count}", done);
+        }
+    }
+
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         var interval = TimeSpan.FromMinutes(_options.RefundRetryMinutes);
@@ -31,13 +49,7 @@ public sealed class WellnessRefundWorker : BackgroundService
         {
             try
             {
-                using var scope = _scopeFactory.CreateScope();
-                var service = scope.ServiceProvider.GetRequiredService<WellnessService>();
-                var done = await service.RetryPendingRefundsAsync(BatchSize, stoppingToken);
-                if (done > 0)
-                {
-                    _logger.LogInformation("Wellness refunds completed on retry: {Count}", done);
-                }
+                await RunOnceAsync(stoppingToken);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {

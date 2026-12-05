@@ -1,143 +1,117 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.Json;
 using Arah.Application.Common;
 using Arah.Application.Configuration;
 using Arah.Application.Interfaces;
-using Arah.Application.Models;
-using Microsoft.Extensions.Caching.Distributed;
-using Microsoft.Extensions.Logging;
+using Arah.Domain.Users;
 using Microsoft.Extensions.Options;
+using BCryptNet = BCrypt.Net;
 
 namespace Arah.Application.Services;
 
+/// <summary>
+/// Recuperação de senha sem guardar nada: o link carrega a conta, a validade e uma assinatura (HMAC) que inclui
+/// a senha atual. Trocada a senha, o link deixa de valer (uso único) e funciona em qualquer instância da API.
+/// Só contas com senha recebem link (quem entra com Google recupera o acesso pelo Google).
+/// </summary>
 public sealed class PasswordResetService
 {
-    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
-    private readonly IUserRepository _userRepository;
-    private readonly ITokenService _tokenService;
-    private readonly IEmailSender _emailSender;
-    private readonly IDistributedCache _cache;
-    private readonly ILogger<PasswordResetService> _logger;
+    public const string InvalidOrExpired = "Invalid or expired link.";
+
+    private readonly IUserRepository _users;
+    private readonly IUnitOfWork _unitOfWork;
+    private readonly IRefreshTokenStore? _refreshTokens;
     private readonly PasswordResetOptions _options;
+    private readonly Func<DateTime> _clock;
+    private readonly IResourceLock _locks;
 
     public PasswordResetService(
-        IUserRepository userRepository,
-        ITokenService tokenService,
-        IEmailSender emailSender,
-        IDistributedCache cache,
-        ILogger<PasswordResetService> logger,
-        IOptions<PasswordResetOptions> options)
+        IUserRepository users,
+        IUnitOfWork unitOfWork,
+        IOptions<PasswordResetOptions> options,
+        IRefreshTokenStore? refreshTokens = null,
+        Func<DateTime>? clock = null,
+        IResourceLock? locks = null)
     {
-        _userRepository = userRepository;
-        _tokenService = tokenService;
-        _emailSender = emailSender;
-        _cache = cache;
-        _logger = logger;
+        _locks = locks ?? NoResourceLock.Instance;
+        _users = users;
+        _unitOfWork = unitOfWork;
+        _refreshTokens = refreshTokens;
         _options = options.Value;
+        _clock = clock ?? (() => DateTime.UtcNow);
     }
 
-    public async Task<OperationResult> RequestAsync(string email, CancellationToken cancellationToken)
+    public int TokenTtlMinutes => _options.TokenTtlMinutes;
+
+    public string? ResetUrlBase => _options.ResetUrlBase;
+
+    /// <summary>Gera o link para a conta do e-mail, ou nada se não há conta com senha (a resposta a quem pediu é a mesma).</summary>
+    public async Task<(User User, string Token)?> IssueAsync(string email, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(email))
+        if (string.IsNullOrWhiteSpace(email)) return null;
+        var user = await _users.GetByEmailAsync(email.Trim(), cancellationToken);
+        if (user is null || user.IsDeleted || string.IsNullOrWhiteSpace(user.Email) || string.IsNullOrEmpty(user.PasswordHash))
         {
-            return OperationResult.Failure("Email é obrigatório.");
+            return null;
         }
 
-        var normalizedEmail = email.Trim();
-        var user = await _userRepository.GetByEmailAsync(normalizedEmail, cancellationToken);
-        if (user is null)
+        var expires = new DateTimeOffset(_clock()).AddMinutes(_options.TokenTtlMinutes).ToUnixTimeSeconds();
+        var body = $"{user.Id:N}.{expires.ToString(CultureInfo.InvariantCulture)}";
+        return (user, $"{body}.{Sign(body, user)}");
+    }
+
+    /// <summary>Troca a senha com o link recebido. Qualquer problema no link dá a mesma resposta.</summary>
+    public async Task<OperationResult> ResetAsync(string email, string token, string newPassword, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(newPassword) || newPassword.Length < _options.MinPasswordLength)
         {
-            _logger.LogInformation("Password reset requested for unknown email.");
-            return OperationResult.Success();
+            return OperationResult.Failure($"Password must be at least {_options.MinPasswordLength} characters.");
         }
 
-        var token = GenerateToken();
-        var tokenHash = HashToken(token);
-        var expiresAtUtc = DateTime.UtcNow.AddMinutes(_options.TokenTtlMinutes);
+        var parts = (token ?? string.Empty).Trim().Split('.');
+        if (parts.Length != 3
+            || !Guid.TryParseExact(parts[0], "N", out var userId)
+            || !long.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out var expires)
+            || DateTimeOffset.FromUnixTimeSeconds(Math.Min(expires, 253402300799)).UtcDateTime <= _clock())
+        {
+            return OperationResult.Failure(InvalidOrExpired);
+        }
 
-        var payload = new PasswordResetTokenPayload(user.Id, expiresAtUtc);
-        var cacheKey = BuildCacheKey(tokenHash);
+        // Uma troca por pessoa de cada vez, lida dentro da trava: dois envios do mesmo link não trocam duas vezes
+        // (o segundo vê a senha já trocada e a assinatura deixa de bater).
+        await using var held = await _locks.AcquireAsync(new[] { ResourceLockKeys.PasswordReset(userId) }, cancellationToken);
+        var user = string.IsNullOrWhiteSpace(email) ? null : await _users.GetByEmailAsync(email.Trim(), cancellationToken);
+        if (user is null || user.Id != userId || user.IsDeleted || string.IsNullOrEmpty(user.PasswordHash))
+        {
+            return OperationResult.Failure(InvalidOrExpired);
+        }
 
-        await _cache.SetStringAsync(
-            cacheKey,
-            JsonSerializer.Serialize(payload, JsonOptions),
-            new DistributedCacheEntryOptions
-            {
-                AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(_options.TokenTtlMinutes)
-            },
-            cancellationToken);
+        var expected = Encoding.ASCII.GetBytes(Sign($"{parts[0]}.{parts[1]}", user));
+        if (!CryptographicOperations.FixedTimeEquals(expected, Encoding.ASCII.GetBytes(parts[2])))
+        {
+            return OperationResult.Failure(InvalidOrExpired);
+        }
 
-        var resetLink = BuildResetLink(token);
-        var body = string.IsNullOrWhiteSpace(resetLink)
-            ? $"Use este token para recuperar o acesso: {token}"
-            : $"Clique para recuperar o acesso: {resetLink}";
+        user.SetPasswordHash(BCryptNet.BCrypt.HashPassword(newPassword, BCryptNet.BCrypt.GenerateSalt(12)));
+        await _users.UpdateAsync(user, cancellationToken);
+        await _unitOfWork.CommitAsync(cancellationToken);
 
-        await _emailSender.SendEmailAsync(
-            user.Email ?? normalizedEmail,
-            "Recuperação de acesso",
-            body,
-            isHtml: false,
-            cancellationToken);
-
+        // Sessões abertas (talvez de quem descobriu a senha antiga) não renovam mais.
+        _refreshTokens?.RevokeAll(user.Id);
         return OperationResult.Success();
     }
 
-    public async Task<Result<string>> ConfirmAsync(string token, CancellationToken cancellationToken)
+    private string Sign(string body, User user)
     {
-        if (string.IsNullOrWhiteSpace(token))
+        var key = _options.SigningKey;
+        if (string.IsNullOrWhiteSpace(key))
         {
-            return Result<string>.Failure("Token inválido.");
+            throw new InvalidOperationException("Auth:PasswordReset:SigningKey (or Jwt:SigningKey) must be configured.");
         }
 
-        var tokenHash = HashToken(token.Trim());
-        var cacheKey = BuildCacheKey(tokenHash);
-        var payloadJson = await _cache.GetStringAsync(cacheKey, cancellationToken);
-        if (string.IsNullOrWhiteSpace(payloadJson))
-        {
-            return Result<string>.Failure("Token inválido ou expirado.");
-        }
-
-        var payload = JsonSerializer.Deserialize<PasswordResetTokenPayload>(payloadJson, JsonOptions);
-        if (payload is null || payload.ExpiresAtUtc <= DateTime.UtcNow)
-        {
-            await _cache.RemoveAsync(cacheKey, cancellationToken);
-            return Result<string>.Failure("Token inválido ou expirado.");
-        }
-
-        await _cache.RemoveAsync(cacheKey, cancellationToken);
-        var jwt = _tokenService.IssueToken(payload.UserId);
-
-        return Result<string>.Success(jwt);
+        // A senha atual entra na assinatura: o link vale uma vez só.
+        var mac = HMACSHA256.HashData(Encoding.UTF8.GetBytes(key), Encoding.UTF8.GetBytes($"{body}.{user.PasswordHash}"));
+        return Convert.ToBase64String(mac).Replace('+', '-').Replace('/', '_').TrimEnd('=');
     }
-
-    private string BuildResetLink(string token)
-    {
-        if (string.IsNullOrWhiteSpace(_options.ResetUrlBase))
-        {
-            return string.Empty;
-        }
-
-        var separator = _options.ResetUrlBase.Contains('?') ? "&" : "?";
-        return $"{_options.ResetUrlBase}{separator}token={Uri.EscapeDataString(token)}";
-    }
-
-    private static string GenerateToken()
-    {
-        var bytes = new byte[32];
-        RandomNumberGenerator.Fill(bytes);
-        return Convert.ToBase64String(bytes)
-            .Replace("+", "-")
-            .Replace("/", "_")
-            .Replace("=", "");
-    }
-
-    private static string HashToken(string token)
-    {
-        using var sha256 = SHA256.Create();
-        var hashBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(token));
-        return Convert.ToBase64String(hashBytes);
-    }
-
-    private static string BuildCacheKey(string tokenHash) => $"password_reset:{tokenHash}";
 }

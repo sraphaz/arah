@@ -30,4 +30,5 @@ public static class ResourceLockKeys
 {
     public static string Charge(string providerChargeId) => $"charge:{providerChargeId}";
     public static string Checkout(Guid checkoutId) => $"checkout:{checkoutId}";
+    public static string PasswordReset(Guid userId) => $"password-reset:{userId}";
 }

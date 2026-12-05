@@ -7,6 +7,9 @@ var builder = WebApplication.CreateBuilder(args);
 // Logging estruturado (Serilog) — configurado no host.
 builder.AddArahSerilog();
 
+// Produção nunca sobe com persistência em memória (perda silenciosa de dados).
+PersistenceGuard.EnsureDurableInProduction(builder.Environment, builder.Configuration);
+
 // Composition root: cada bloco de responsabilidade vive em uma extensão dedicada.
 builder.Services
     .AddArahSecurity(builder.Configuration, builder.Environment)

@@ -328,6 +328,35 @@ public sealed class StoreItemService
         return Result<StoreItem>.Success(item);
     }
 
+    /// <summary>
+    /// Define o estoque do item (só quem cuida da loja). <c>null</c> desliga o controle; zero deixa o item
+    /// esgotado; voltar a ter unidades põe o item à venda de novo.
+    /// </summary>
+    public async Task<Result<StoreItem>> SetStockAsync(Guid itemId, Guid userId, int? quantity, CancellationToken cancellationToken)
+    {
+        if (quantity is < 0 or > 1_000_000)
+        {
+            return Result<StoreItem>.Failure("Stock must be between 0 and 1000000.");
+        }
+
+        var item = await _itemRepository.GetByIdAsync(itemId, cancellationToken);
+        if (item is null)
+        {
+            return Result<StoreItem>.Failure("Item not found.");
+        }
+
+        var store = await _storeRepository.GetByIdAsync(item.StoreId, cancellationToken);
+        if (store is null || !await CanManageStoreAsync(store, userId, cancellationToken))
+        {
+            return Result<StoreItem>.Failure(store is null ? "Item not found." : "Not authorized.");
+        }
+
+        item.SetStock(quantity, DateTime.UtcNow);
+        await _itemRepository.UpdateAsync(item, cancellationToken);
+        await _unitOfWork.CommitAsync(cancellationToken);
+        return Result<StoreItem>.Success(item);
+    }
+
     public async Task<Result<StoreItem>> ArchiveItemAsync(
         Guid itemId,
         Guid userId,

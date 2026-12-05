@@ -105,4 +105,8 @@ public sealed class InMemoryMapRepository : IMapRepository
         var count = _dataStore.MapEntities.Count(entity => entity.TerritoryId == territoryId);
         return Task.FromResult(count > maxInt32 ? maxInt32 : count);
     }
+
+    public Task<IReadOnlyList<MapEntity>> ListByCreatorAsync(Guid userId, int skip, int take, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<MapEntity>>(_dataStore.MapEntities.Where(e => e.CreatedByUserId == userId)
+            .OrderBy(e => e.CreatedAtUtc).ThenBy(e => e.Id).Skip(skip).Take(take).ToList());
 }

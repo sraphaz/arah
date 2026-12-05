@@ -5083,4 +5083,134 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get productStockLabel => 'Stock (optional)';
+
+  @override
+  String get productStockHint => 'Leave blank if you do not track quantity.';
+
+  @override
+  String get productSoldOut => 'Sold out';
+
+  @override
+  String productStockLeft(String count) {
+    return '${count} left';
+  }
+
+  @override
+  String get forgotPassword => 'Forgot my password';
+
+  @override
+  String get forgotPasswordSent => 'If there is a password account with this email, we sent a link to create a new password.';
+
+  @override
+  String get resetPasswordTitle => 'New password';
+
+  @override
+  String get resetPasswordSubtitle => 'Open the email link on this device or paste its code here.';
+
+  @override
+  String get resetPasswordCode => 'Code from the email';
+
+  @override
+  String get resetPasswordCodeHint => 'Paste the code from the link';
+
+  @override
+  String get resetPasswordNew => 'New password';
+
+  @override
+  String get resetPasswordSave => 'Save new password';
+
+  @override
+  String get resetPasswordDone => 'Password changed. Sign in with the new password.';
+
+  @override
+  String get resetPasswordInvalid => 'This link expired or was already used. Request a new one.';
+
+  @override
+  String get resetPasswordResend => 'Send another link';
+
+  @override
+  String get territoryFinance => 'Territory finances';
+
+  @override
+  String territoryFinanceLead(String days) {
+    return 'Paid sales, fee and split in the territory over the last ${days} days.';
+  }
+
+  @override
+  String get territoryFinanceSales => 'Paid sales';
+
+  @override
+  String get territoryFinanceGross => 'Sold';
+
+  @override
+  String get territoryFinanceFee => 'Fee';
+
+  @override
+  String get territoryFinanceSplit => 'Fee split';
+
+  @override
+  String get territoryFinanceImplementer => 'Implementer';
+
+  @override
+  String get territoryFinanceFund => 'Territory fund';
+
+  @override
+  String get territoryFinancePlatform => 'Platform';
+
+  @override
+  String get territoryFinanceNet => 'Platform balance in the territory';
+
+  @override
+  String get territoryFinanceNoSales => 'No paid sales in this period.';
+
+  @override
+  String get territoryFinanceTeam => 'Finance team';
+
+  @override
+  String territoryFinanceTeamLead(String max) {
+    return 'Residents appointed by the curators to look after the territory finances. Up to ${max} people.';
+  }
+
+  @override
+  String get territoryFinanceTeamEmpty => 'No one on the finance team yet.';
+
+  @override
+  String territoryFinanceSince(String date) {
+    return 'Since ${date}';
+  }
+
+  @override
+  String get territoryFinanceAppoint => 'Appoint a resident';
+
+  @override
+  String get territoryFinanceAppointSearch => 'Search residents by name';
+
+  @override
+  String get territoryFinanceAppointNone => 'No residents found.';
+
+  @override
+  String territoryFinanceAppointed(String name) {
+    return '${name} is now on the finance team.';
+  }
+
+  @override
+  String get territoryFinanceRemove => 'Remove from the team';
+
+  @override
+  String get territoryFinanceLeave => 'Leave the team';
+
+  @override
+  String get territoryFinanceRemoved => 'Finance team updated.';
+
+  @override
+  String get territoryFinanceFull => 'The team is full.';
+
+  @override
+  String get territoryFinanceOnlyCurators => 'Only curators see the team; the numbers stay with the people they appoint.';
+
+  @override
+  String get territoryFinanceYou => 'You';
 }

@@ -90,4 +90,14 @@ public sealed class PostgresMapRepository : IMapRepository
             .CountAsync(cancellationToken);
         return count > maxInt32 ? maxInt32 : (int)count;
     }
+
+    public async Task<IReadOnlyList<MapEntity>> ListByCreatorAsync(Guid userId, int skip, int take, CancellationToken cancellationToken)
+    {
+        var records = await _dbContext.MapEntities.AsNoTracking()
+            .Where(e => e.CreatedByUserId == userId)
+            .OrderBy(e => e.CreatedAtUtc).ThenBy(e => e.Id)
+            .Skip(skip).Take(take)
+            .ToListAsync(cancellationToken);
+        return records.Select(r => r.ToDomain()).ToList();
+    }
 }

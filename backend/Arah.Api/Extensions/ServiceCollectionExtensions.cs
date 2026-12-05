@@ -142,6 +142,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<RefundService>();
         services.AddScoped<PaymentService>();
         services.AddScoped<PayoutConsolidationService>();
+        services.AddScoped<TerritoryFinanceService>();
         services.AddScoped<WalletQueryService>();
         services.AddScoped<MerchantCommercialService>();
         services.AddScoped<TerritoryFiscalPackService>();
@@ -193,6 +194,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<InterestFilterService>();
         services.AddScoped<TerritoryCharacterizationService>();
         services.AddScoped<CommunityDataExporter>();
+        services.AddScoped<PlatformDataExporter>();
         services.AddScoped<DataExportService>();
         services.AddScoped<AccountContentRetirement>();
         services.AddScoped<AccountDeletionService>();
@@ -353,8 +355,29 @@ public static class ServiceCollectionExtensions
         }
 
         services.AddCrossCuttingInfrastructure(configuration);
+        // Executor das tarefas periódicas (sem tarefas em InMemory; o endpoint responde lista vazia).
+        services.AddSingleton<Arah.Infrastructure.Background.RecurringJobRunner>();
         services.AddStorageInfrastructure(configuration);
         services.AddDistributedCacheInfrastructure(configuration);
+
+        return services;
+    }
+
+    /// <summary>
+    /// Registra uma tarefa periódica: sempre como <see cref="Arah.Infrastructure.Background.IRecurringJob"/>
+    /// (executável pelo agendador) e, no modo InProcess, também como hosted service.
+    /// </summary>
+    public static IServiceCollection AddRecurringJob<TJob>(
+        this IServiceCollection services,
+        Arah.Infrastructure.Background.BackgroundJobsOptions options)
+        where TJob : class, IHostedService, Arah.Infrastructure.Background.IRecurringJob
+    {
+        services.AddSingleton<TJob>();
+        services.AddSingleton<Arah.Infrastructure.Background.IRecurringJob>(sp => sp.GetRequiredService<TJob>());
+        if (!options.IsScheduled)
+        {
+            services.AddHostedService(sp => sp.GetRequiredService<TJob>());
+        }
 
         return services;
     }
@@ -402,13 +425,16 @@ public static class ServiceCollectionExtensions
             return new ConnectionPoolMetricsService(scopeFactory, logger);
         });
 
-        // Workers e serviços de background
-        services.AddHostedService<OutboxDispatcherWorker>();
-        services.AddHostedService<Arah.Infrastructure.Background.PayoutProcessingWorker>();
-        services.AddHostedService<Arah.Infrastructure.Background.WellnessRefundWorker>();
-        services.AddHostedService<Arah.Infrastructure.Background.SubscriptionRenewalWorker>();
-        services.AddHostedService<Arah.Infrastructure.Email.EmailQueueWorker>();
-        services.AddHostedService<Arah.Infrastructure.Email.EventReminderWorker>();
+        // Workers e serviços de background (TE-25.4). Cada um é uma tarefa periódica:
+        // BackgroundJobs:Mode=InProcess (padrão) roda em laço na API; Scheduled deixa o agendador
+        // externo chamar POST /api/v1/internal/jobs/run (plataformas que escalam a zero).
+        var backgroundJobs = Arah.Infrastructure.Background.BackgroundJobsOptions.From(configuration);
+        services.AddRecurringJob<OutboxDispatcherWorker>(backgroundJobs);
+        services.AddRecurringJob<Arah.Infrastructure.Background.PayoutProcessingWorker>(backgroundJobs);
+        services.AddRecurringJob<Arah.Infrastructure.Background.WellnessRefundWorker>(backgroundJobs);
+        services.AddRecurringJob<Arah.Infrastructure.Background.SubscriptionRenewalWorker>(backgroundJobs);
+        services.AddRecurringJob<Arah.Infrastructure.Email.EmailQueueWorker>(backgroundJobs);
+        services.AddRecurringJob<Arah.Infrastructure.Email.EventReminderWorker>(backgroundJobs);
 
         // Manter ArahDbContext temporariamente para compatibilidade (será removido na Fase 6)
         services.AddDbContext<ArahDbContext>(options =>
@@ -444,6 +470,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ITerritoryPaymentMethodsConfigRepository, PostgresTerritoryPaymentMethodsConfigRepository>();
         services.AddScoped<IMerchantFiscalProfileRepository, PostgresMerchantFiscalProfileRepository>();
         services.AddScoped<IWellnessRepository, PostgresWellnessRepository>();
+        // Trava por cobrança/pedido entre instâncias (estornos e repasses).
+        services.AddSingleton<IResourceLock>(new Arah.Infrastructure.Locks.PostgresResourceLock(configuration.GetConnectionString("Postgres")!));
         services.AddHostedService<Arah.Infrastructure.Hosting.FeeSplitRuleBootstrapHostedService>();
 
         return services;
@@ -455,6 +483,7 @@ public static class ServiceCollectionExtensions
         services.AddSharedInMemoryRepositories();
         services.AddSingleton<InMemoryDataStore>();
         services.AddSingleton<IUnitOfWork, InMemoryUnitOfWork>();
+        services.AddSingleton<IResourceLock, Arah.Infrastructure.Locks.InMemoryResourceLock>();
         services.AddInMemoryRepositories();
         services.AddHostedService<Arah.Infrastructure.Hosting.FeeSplitRuleBootstrapHostedService>();
         services.AddSingleton<IEmailQueueRepository>(sp =>
@@ -467,6 +496,11 @@ public static class ServiceCollectionExtensions
     {
         // Email Configuration (aplicável a ambos InMemory e Postgres)
         services.Configure<EmailConfiguration>(configuration.GetSection("Email"));
+
+        // Endereço público do app nos links de e-mail e avisos (BaseUrl no deploy) e regras do mercado.
+        services.AddSingleton(new Arah.Application.Common.PublicLinks(configuration[Arah.Application.Common.PublicLinks.ConfigurationKey]));
+        services.AddSingleton((configuration.GetSection(Arah.Application.Services.MarketplaceOptions.SectionName)
+            .Get<Arah.Application.Services.MarketplaceOptions>() ?? new Arah.Application.Services.MarketplaceOptions()).Validate());
 
         // Push: Firebase Cloud Messaging (API HTTP v1) quando a conta de serviço está no deploy
         // (Firebase__ServiceAccountJson ou Firebase__ServiceAccountJsonBase64); sem ela, no-op.
@@ -486,8 +520,22 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<Arah.Application.Interfaces.IObservabilityLogger, InMemoryObservabilityLogger>();
         services.AddGeoIntegrationServices(configuration);
         services.AddSingleton<ITokenService, JwtTokenService>();
+        // Login social: confere o ID token do Firebase Authentication (Auth:Firebase:ProjectId).
+        services.Configure<FirebaseAuthOptions>(configuration.GetSection(FirebaseAuthOptions.SectionName));
+        services.AddHttpClient<FirebaseIdTokenVerifier>(client => client.Timeout = TimeSpan.FromSeconds(10));
+        services.AddSingleton<IExternalIdentityVerifier>(sp => sp.GetRequiredService<FirebaseIdTokenVerifier>());
         services.Configure<Arah.Infrastructure.InMemory.RefreshTokenOptions>(configuration.GetSection("RefreshToken"));
-        services.AddSingleton<Arah.Application.Interfaces.IRefreshTokenStore, Arah.Infrastructure.InMemory.InMemoryRefreshTokenStore>();
+        // Com Postgres, as sessões ficam no banco (sobrevivem a reinícios e valem entre instâncias).
+        if (string.Equals(configuration.GetValue<string>("Persistence:Provider"), "Postgres", StringComparison.OrdinalIgnoreCase))
+        {
+            services.AddSingleton<Arah.Application.Interfaces.IRefreshTokenStore>(sp => new Arah.Infrastructure.Postgres.PostgresRefreshTokenStore(
+                configuration.GetConnectionString("Postgres")!,
+                sp.GetService<Microsoft.Extensions.Options.IOptions<Arah.Infrastructure.InMemory.RefreshTokenOptions>>()));
+        }
+        else
+        {
+            services.AddSingleton<Arah.Application.Interfaces.IRefreshTokenStore, Arah.Infrastructure.InMemory.InMemoryRefreshTokenStore>();
+        }
         services.AddSingleton<Arah.Infrastructure.Security.ISecretsService, Arah.Infrastructure.Security.EnvironmentSecretsService>();
 
         return services;
@@ -514,6 +562,9 @@ public static class ServiceCollectionExtensions
         // Bem-estar (FASE51): padrões inválidos no deploy falham na subida.
         services.AddSingleton((configuration.GetSection(Arah.Application.Services.Wellness.WellnessOptions.SectionName).Get<Arah.Application.Services.Wellness.WellnessOptions>() ?? new Arah.Application.Services.Wellness.WellnessOptions()).Validate());
         services.AddSingleton(configuration.GetSection(TerritoryFoundingOptions.SectionName).Get<TerritoryFoundingOptions>() ?? new TerritoryFoundingOptions());
+        var territoryFinance = configuration.GetSection(TerritoryFinanceOptions.SectionName).Get<TerritoryFinanceOptions>() ?? new TerritoryFinanceOptions();
+        territoryFinance.Validate();
+        services.AddSingleton(territoryFinance);
         services.AddSingleton(configuration.GetSection(ResidencyGeoOptions.SectionName).Get<ResidencyGeoOptions>() ?? new ResidencyGeoOptions());
 
         // Media Storage Factory

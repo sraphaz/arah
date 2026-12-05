@@ -69,7 +69,8 @@ public static partial class PostgresMappers
             Longitude = item.Longitude,
             Status = item.Status,
             CreatedAtUtc = item.CreatedAtUtc,
-            UpdatedAtUtc = item.UpdatedAtUtc
+            UpdatedAtUtc = item.UpdatedAtUtc,
+            StockQuantity = item.StockQuantity
         };
     }
 
@@ -92,7 +93,8 @@ public static partial class PostgresMappers
             record.Longitude,
             record.Status,
             record.CreatedAtUtc,
-            record.UpdatedAtUtc);
+            record.UpdatedAtUtc,
+            record.StockQuantity);
     }
 
     public static ItemInquiryRecord ToRecord(this ItemInquiry inquiry)

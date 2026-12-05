@@ -17,4 +17,7 @@ public interface IMapRepository
         CancellationToken cancellationToken);
     
     Task<int> CountByTerritoryAsync(Guid territoryId, CancellationToken cancellationToken);
+
+    /// <summary>Pontos que a pessoa sugeriu no mapa, em qualquer território (exportação LGPD).</summary>
+    Task<IReadOnlyList<MapEntity>> ListByCreatorAsync(Guid userId, int skip, int take, CancellationToken cancellationToken);
 }

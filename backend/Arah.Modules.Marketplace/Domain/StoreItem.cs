@@ -45,7 +45,8 @@ public sealed class StoreItem
         double? longitude,
         ItemStatus status,
         DateTime createdAtUtc,
-        DateTime updatedAtUtc)
+        DateTime updatedAtUtc,
+        int? stockQuantity = null)
     {
         if (territoryId == Guid.Empty)
         {
@@ -79,6 +80,7 @@ public sealed class StoreItem
         Status = status;
         CreatedAtUtc = createdAtUtc;
         UpdatedAtUtc = updatedAtUtc;
+        StockQuantity = stockQuantity is < 0 ? 0 : stockQuantity;
     }
 
     /// <summary>
@@ -219,6 +221,49 @@ public sealed class StoreItem
     public void Archive(DateTime updatedAtUtc)
     {
         Status = ItemStatus.Archived;
+        UpdatedAtUtc = updatedAtUtc;
+    }
+
+    /// <summary>
+    /// Unidades disponíveis. <c>null</c> = a loja não controla estoque deste item (serviço, sob encomenda).
+    /// </summary>
+    public int? StockQuantity { get; private set; }
+
+    /// <summary>
+    /// Define o estoque (ou desliga o controle com <c>null</c>). Zerado, o item fica "esgotado"; voltando a ter
+    /// unidades, volta a ficar à venda. Item arquivado continua arquivado.
+    /// </summary>
+    public void SetStock(int? quantity, DateTime updatedAtUtc)
+    {
+        if (quantity is < 0)
+        {
+            throw new ArgumentException("Stock cannot be negative.", nameof(quantity));
+        }
+
+        StockQuantity = quantity;
+        SyncAvailability(updatedAtUtc);
+    }
+
+    /// <summary>Baixa as unidades vendidas (pagamento confirmado). Sem controle de estoque, não faz nada.</summary>
+    public void TakeStock(int quantity, DateTime updatedAtUtc)
+    {
+        if (StockQuantity is not { } stock || quantity <= 0) return;
+        StockQuantity = Math.Max(0, stock - quantity);
+        SyncAvailability(updatedAtUtc);
+    }
+
+    /// <summary>Devolve unidades (pedido estornado). Sem controle de estoque, não faz nada.</summary>
+    public void ReturnStock(int quantity, DateTime updatedAtUtc)
+    {
+        if (StockQuantity is not { } stock || quantity <= 0) return;
+        StockQuantity = stock + quantity;
+        SyncAvailability(updatedAtUtc);
+    }
+
+    private void SyncAvailability(DateTime updatedAtUtc)
+    {
+        if (StockQuantity == 0 && Status == ItemStatus.Active) Status = ItemStatus.OutOfStock;
+        else if (StockQuantity is null or > 0 && Status == ItemStatus.OutOfStock) Status = ItemStatus.Active;
         UpdatedAtUtc = updatedAtUtc;
     }
 }

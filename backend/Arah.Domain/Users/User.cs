@@ -167,6 +167,14 @@ public sealed class User
     /// </summary>
     public string ExternalId { get; }
 
+    /// <summary>Prefixo do <see cref="ExternalId"/> de uma conta excluída (dados anonimizados pela LGPD).</summary>
+    public const string DeletedExternalIdPrefix = "anon_";
+
+    /// <summary>
+    /// Conta excluída: os dados foram anonimizados e nenhum login, token ou renovação vale mais para ela.
+    /// </summary>
+    public bool IsDeleted => ExternalId.StartsWith(DeletedExternalIdPrefix, StringComparison.Ordinal);
+
     /// <summary>
     /// Indica se autenticação de dois fatores está habilitada para este usuário.
     /// </summary>
@@ -211,12 +219,25 @@ public sealed class User
     /// <summary>
     /// Hash da senha (opcional; presente para contas criadas com e-mail/senha).
     /// </summary>
-    public string? PasswordHash { get; }
+    public string? PasswordHash { get; private set; }
 
     /// <summary>
     /// Data/hora UTC de criação do usuário no sistema.
     /// </summary>
     public DateTime CreatedAtUtc { get; }
+
+    /// <summary>
+    /// Troca a senha (recuperação de acesso). O hash já vem pronto (BCrypt); o link usado deixa de valer.
+    /// </summary>
+    public void SetPasswordHash(string passwordHash)
+    {
+        if (string.IsNullOrWhiteSpace(passwordHash))
+        {
+            throw new ArgumentException("Password hash is required.", nameof(passwordHash));
+        }
+
+        PasswordHash = passwordHash;
+    }
 
     /// <summary>
     /// Habilita autenticação de dois fatores para o usuário.

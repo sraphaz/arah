@@ -116,6 +116,11 @@ class ProductDetailScreen extends ConsumerWidget {
             children: [
               Text(price,
                   style: context.type.pollPercent.copyWith(color: ArahColors.canopy)),
+              if (item.stockQuantity != null)
+                Text(
+                  item.isSoldOut ? l10n.productSoldOut : l10n.productStockLeft('${item.stockQuantity}'),
+                  style: context.type.caption,
+                ),
               ratings.maybeWhen(
                 data: (r) => r.effectiveAverage == null
                     ? const SizedBox.shrink()
@@ -146,10 +151,10 @@ class ProductDetailScreen extends ConsumerWidget {
           ],
           const SizedBox(height: ArahSpace.xl),
           ArahButton(
-            label: l10n.addToCartAction,
+            label: item.isSoldOut ? l10n.productSoldOut : l10n.addToCartAction,
             symbol: 'add_shopping_cart',
             expand: true,
-            onPressed: () => _addToCart(context, ref),
+            onPressed: item.isSoldOut ? null : () => _addToCart(context, ref),
           ),
           const SizedBox(height: ArahSpace.sm),
           ArahButton(

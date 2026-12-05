@@ -281,4 +281,65 @@ public sealed class StayServiceTests
         Assert.Null(done.Value.Request.CanSeeCheckInInstructions(Today) ? "visible" : null);
         Assert.Equal(CommunityError.Conflict, (await f.Service.CheckOutAsync(ana, asked.Value.Request.Id, CancellationToken.None)).Error);
     }
+
+    [Fact]
+    public async Task InstantBookingsForTheSameNightsAtOnce_OnlyOneIsConfirmed()
+    {
+        var f = Create();
+        var host = await MemberAsync(f, MembershipRole.Resident);
+        var guests = new List<Guid>();
+        for (var i = 0; i < 6; i++) guests.Add(await MemberAsync(f, MembershipRole.Visitor));
+        var listing = await HostAsync(f, host, Input(instant: true));
+        var checkIn = Today.AddDays(14);
+
+        var results = await Task.WhenAll(guests.Select(g =>
+            Task.Run(() => f.Service.RequestAsync(g, listing.Id, checkIn, checkIn.AddDays(2), 1, null, CancellationToken.None))));
+
+        Assert.Single(results, r => r.IsSuccess && r.Value!.Request.Status == StayRequestStatus.Accepted);
+        Assert.All(results.Where(r => !r.IsSuccess), r => Assert.Equal(CommunityError.Conflict, r.Error));
+        var booked = (await f.Service.GetListingAsync(host, listing.Id, CancellationToken.None)).Value!.Booked;
+        Assert.Single(booked);
+    }
+
+    [Fact]
+    public async Task HostAcceptsOverlappingRequestsAtOnce_OnlyOneHoldsTheNights()
+    {
+        var f = Create();
+        var host = await MemberAsync(f, MembershipRole.Resident);
+        var listing = await HostAsync(f, host);
+        var checkIn = Today.AddDays(20);
+        var requests = new List<Guid>();
+        for (var i = 0; i < 5; i++)
+        {
+            var guest = await MemberAsync(f, MembershipRole.Visitor);
+            var asked = await f.Service.RequestAsync(guest, listing.Id, checkIn.AddDays(i % 2), checkIn.AddDays(3 + i % 2), 1, null, CancellationToken.None);
+            Assert.True(asked.IsSuccess, asked.Message);
+            requests.Add(asked.Value!.Request.Id);
+        }
+
+        var results = await Task.WhenAll(requests.Select(id =>
+            Task.Run(() => f.Service.AcceptAsync(host, id, CancellationToken.None))));
+
+        Assert.Single(results, r => r.IsSuccess);
+        Assert.All(results.Where(r => !r.IsSuccess), r => Assert.Equal(CommunityError.Conflict, r.Error));
+    }
+
+    [Fact]
+    public async Task Requests_AreRefusedForThePastTooFarAheadOrAPausedStay()
+    {
+        var f = Create();
+        var host = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await MemberAsync(f, MembershipRole.Visitor);
+        var listing = await HostAsync(f, host);
+
+        Assert.Equal(CommunityError.Invalid,
+            (await f.Service.RequestAsync(ana, listing.Id, Today.AddDays(-5), Today.AddDays(-2), 1, null, CancellationToken.None)).Error);
+        Assert.Equal(CommunityError.Invalid,
+            (await f.Service.RequestAsync(ana, listing.Id, Today.AddDays(3000), Today.AddDays(3003), 1, null, CancellationToken.None)).Error);
+        Assert.Equal(CommunityError.Invalid,
+            (await f.Service.RequestAsync(ana, listing.Id, Today.AddDays(5), Today.AddDays(5), 1, null, CancellationToken.None)).Error);
+
+        await f.Service.SetListingStatusAsync(host, listing.Id, StayListingStatus.Paused, CancellationToken.None);
+        Assert.False((await f.Service.RequestAsync(ana, listing.Id, Today.AddDays(5), Today.AddDays(8), 1, null, CancellationToken.None)).IsSuccess);
+    }
 }

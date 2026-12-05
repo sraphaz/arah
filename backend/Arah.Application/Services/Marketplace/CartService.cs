@@ -4,7 +4,6 @@ using Arah.Application.Models;
 using Arah.Domain.Email;
 using Arah.Modules.Marketplace.Application.Interfaces;
 using Arah.Modules.Marketplace.Domain;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Arah.Application.Services;
 
@@ -20,8 +19,8 @@ public sealed class CartService
     private readonly IPlatformFeeConfigRepository _platformFeeConfigRepository;
     private readonly TerritoryFeatureFlagGuard _featureGuard;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IServiceProvider? _serviceProvider;
     private readonly Arah.Application.Services.Fiscal.MerchantFiscalGate? _fiscalGate;
+    private readonly MarketplaceOptions _options;
 
     public CartService(
         ICartRepository cartRepository,
@@ -35,8 +34,10 @@ public sealed class CartService
         TerritoryFeatureFlagGuard featureGuard,
         IUnitOfWork unitOfWork,
         IServiceProvider? serviceProvider = null,
-        Arah.Application.Services.Fiscal.MerchantFiscalGate? fiscalGate = null)
+        Arah.Application.Services.Fiscal.MerchantFiscalGate? fiscalGate = null,
+        MarketplaceOptions? options = null)
     {
+        _options = options ?? new MarketplaceOptions();
         _cartRepository = cartRepository;
         _cartItemRepository = cartItemRepository;
         _itemRepository = itemRepository;
@@ -47,7 +48,6 @@ public sealed class CartService
         _platformFeeConfigRepository = platformFeeConfigRepository;
         _featureGuard = featureGuard;
         _unitOfWork = unitOfWork;
-        _serviceProvider = serviceProvider;
         _fiscalGate = fiscalGate;
     }
 
@@ -146,6 +146,11 @@ public sealed class CartService
             return Result<CartItem>.Failure("Item not found for territory.");
         }
 
+        if (await StockProblemAsync(storeItem, quantity, cancellationToken) is { } stockProblem)
+        {
+            return Result<CartItem>.Failure(stockProblem);
+        }
+
         var cart = await GetOrCreateCartAsync(territoryId, userId, cancellationToken);
         var existing = await _cartItemRepository.GetByCartAndListingAsync(cart.Id, itemId, cancellationToken);
         var now = DateTime.UtcNow;
@@ -190,6 +195,12 @@ public sealed class CartService
         if (cart is null || cart.UserId != userId)
         {
             return Result<CartItem>.Failure("Cart item not found.");
+        }
+
+        if (await _itemRepository.GetByIdAsync(item.ItemId, cancellationToken) is { } storeItem &&
+            await StockProblemAsync(storeItem, quantity, cancellationToken) is { } stockProblem)
+        {
+            return Result<CartItem>.Failure(stockProblem);
         }
 
         var now = DateTime.UtcNow;
@@ -261,6 +272,20 @@ public sealed class CartService
             .Where(item => itemMap.ContainsKey(item.ItemId))
             .GroupBy(item => itemMap[item.ItemId].StoreId)
             .ToList();
+
+        // Estoque antes de criar qualquer coisa: faltando unidade, nada é criado e o carrinho fica como está
+        // para a pessoa ajustar a quantidade.
+        foreach (var group in groupedItems)
+        {
+            if (!storeMap.TryGetValue(group.Key, out var groupStore) || fiscalBlocked.Contains(groupStore.Id)) continue;
+            foreach (var item in group.Where(i => IsPurchasable(itemMap[i.ItemId], groupStore)))
+            {
+                if (await StockProblemAsync(itemMap[item.ItemId], item.Quantity, cancellationToken) is { } stockProblem)
+                {
+                    return Result<CheckoutResult>.Failure(stockProblem);
+                }
+            }
+        }
 
         var checkoutBundles = new List<CheckoutBundle>();
         var inquiries = new List<InquiryBundle>();
@@ -378,72 +403,27 @@ public sealed class CartService
         await _cartRepository.UpdateAsync(cart, cancellationToken);
         await _unitOfWork.CommitAsync(cancellationToken);
 
-        // Enfileirar emails de confirmação de pedido (opcional - não bloqueia checkout)
-        _ = Task.Run(async () =>
-        {
-            try
-            {
-                var emailQueueService = _serviceProvider?.GetService<EmailQueueService>();
-                var userRepository = _serviceProvider?.GetService<IUserRepository>();
-                var storeRepository = _serviceProvider?.GetService<IStoreRepository>();
-                var baseUrl = "https://Arah.com";
-
-                if (emailQueueService != null && userRepository != null && storeRepository != null)
-                {
-                    var user = await userRepository.GetByIdAsync(userId, CancellationToken.None);
-                    if (user != null && !string.IsNullOrWhiteSpace(user.Email))
-                    {
-                        foreach (var bundle in checkoutBundles)
-                        {
-                            var store = await storeRepository.GetByIdAsync(bundle.Checkout.StoreId, CancellationToken.None);
-                            if (store != null)
-                            {
-                                var items = bundle.Items.Select(i => new OrderItem
-                                {
-                                    Name = i.TitleSnapshot,
-                                    Quantity = i.Quantity,
-                                    UnitPrice = i.UnitPrice ?? 0
-                                }).ToList();
-
-                                var templateData = new MarketplaceOrderEmailTemplateData
-                                {
-                                    UserName = user.DisplayName,
-                                    BaseUrl = baseUrl,
-                                    OrderId = bundle.Checkout.Id,
-                                    Items = items,
-                                    Total = bundle.Checkout.TotalAmount ?? 0,
-                                    SellerName = store.DisplayName,
-                                    OrderLink = $"{baseUrl}/orders/{bundle.Checkout.Id}"
-                                };
-
-                                var emailMessage = new EmailMessage
-                                {
-                                    To = user.Email,
-                                    Subject = "Pedido Confirmado - Arah",
-                                    Body = string.Empty,
-                                    TemplateName = "marketplace-order",
-                                    TemplateData = templateData,
-                                    IsHtml = true
-                                };
-
-                                await emailQueueService.EnqueueEmailAsync(
-                                    emailMessage,
-                                    EmailQueuePriority.High,
-                                    null,
-                                    CancellationToken.None);
-                            }
-                        }
-                    }
-                }
-            }
-            catch
-            {
-                // Silenciar erros de email - não deve bloquear o checkout
-            }
-        }, cancellationToken);
+        // O e-mail de pedido confirmado sai quando o pagamento é confirmado (PaymentService), não aqui:
+        // o pedido recém-criado ainda espera o Pix.
 
         var result = new CheckoutResult(checkoutBundles, inquiries, summaries);
         return Result<CheckoutResult>.Success(result);
+    }
+
+    /// <summary>
+    /// Estoque controlado: a quantidade cabe no que sobra depois dos pedidos ainda não pagos dos últimos
+    /// <see cref="MarketplaceOptions.CheckoutHoldMinutes"/> minutos. Sem controle (<c>null</c>), sempre cabe.
+    /// </summary>
+    private async Task<string?> StockProblemAsync(StoreItem storeItem, int quantity, CancellationToken cancellationToken)
+    {
+        if (storeItem.StockQuantity is not { } stock) return null;
+        var held = (await _checkoutItemRepository.HeldQuantitiesAsync(new[] { storeItem.Id },
+            DateTime.UtcNow.AddMinutes(-_options.CheckoutHoldMinutes), cancellationToken)).GetValueOrDefault(storeItem.Id);
+        var available = Math.Max(0, stock - held);
+        if (quantity <= available) return null;
+        return available == 0
+            ? $"\"{storeItem.Title}\" is out of stock."
+            : $"Only {available} of \"{storeItem.Title}\" left.";
     }
 
     private async Task<IReadOnlySet<Guid>> FiscalBlockedStoresAsync(IReadOnlyList<Store> stores, CancellationToken cancellationToken) =>

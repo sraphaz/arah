@@ -16,6 +16,7 @@ class StoreProduct {
     this.currency,
     this.unit,
     this.primaryImageUrl,
+    this.stockQuantity,
   });
 
   factory StoreProduct.fromJson(Map<String, dynamic> json) {
@@ -33,6 +34,7 @@ class StoreProduct {
       unit: json['unit']?.toString(),
       status: json['status']?.toString() ?? 'Active',
       primaryImageUrl: json['primaryImageUrl']?.toString(),
+      stockQuantity: (json['stockQuantity'] as num?)?.toInt(),
     );
   }
 
@@ -49,6 +51,11 @@ class StoreProduct {
   final String? unit;
   final String status;
   final String? primaryImageUrl;
+
+  /// Unidades à venda; `null` quando a loja não controla estoque.
+  final int? stockQuantity;
+
+  bool get isSoldOut => stockQuantity == 0 || status.toUpperCase() == 'OUTOFSTOCK';
 
   bool get isArchived =>
       status.toLowerCase() == 'archived' || status.toUpperCase() == 'ARCHIVED';

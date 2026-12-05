@@ -54,4 +54,14 @@ public sealed class PostgresChatMessageRepository : IChatMessageRepository
         _dbContext.ChatMessages.Add(message.ToRecord());
         return Task.CompletedTask;
     }
+
+    public async Task<IReadOnlyList<ChatMessage>> ListBySenderAsync(Guid senderUserId, int skip, int take, CancellationToken cancellationToken)
+    {
+        var records = await _dbContext.ChatMessages.AsNoTracking()
+            .Where(m => m.SenderUserId == senderUserId)
+            .OrderBy(m => m.CreatedAtUtc).ThenBy(m => m.Id)
+            .Skip(skip).Take(take)
+            .ToListAsync(cancellationToken);
+        return records.Select(r => r.ToDomain()).ToList();
+    }
 }

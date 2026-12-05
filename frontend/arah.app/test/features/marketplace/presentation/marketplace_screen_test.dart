@@ -42,6 +42,7 @@ void main() {
                 priceAmount: 12,
                 currency: 'BRL',
                 storeName: 'Doces da Ana',
+                stockQuantity: 0,
               ),
             ])),
       ],
@@ -59,5 +60,8 @@ void main() {
     expect(find.text('Doce de banana caseiro'), findsOneWidget);
     expect(find.text('Cocada de forno'), findsOneWidget);
     expect(find.textContaining('18,00'), findsOneWidget);
+    // Esgotado: o aviso fica no lugar do botão de pôr na sacola.
+    expect(find.text('Esgotado'), findsOneWidget);
+    expect(find.byTooltip('Adicionar à sacola'), findsOneWidget);
   });
 }

@@ -28,6 +28,9 @@ public sealed class RefundService
     private readonly IFeeSplitRuleRepository _feeSplitRules;
     private readonly SellerPayoutService _sellerPayoutService;
     private readonly IPaymentProvider? _paymentProvider;
+    private readonly IResourceLock _locks;
+    private readonly ICheckoutItemRepository? _checkoutItems;
+    private readonly IStoreItemRepository? _storeItems;
 
     /// <summary>Mensagem quando o provedor não devolveu o dinheiro: nada mudou, dá para tentar de novo.</summary>
     public const string ProviderRefundFailed = "The payment provider did not refund the buyer. Nothing changed; try again.";
@@ -36,8 +39,15 @@ public sealed class RefundService
         ICheckoutRepository checkoutRepository,
         IFeeSplitRuleRepository feeSplitRules,
         SellerPayoutService sellerPayoutService,
-        IPaymentProvider? paymentProvider = null)
+        IPaymentProvider? paymentProvider = null,
+        ICheckoutItemRepository? checkoutItems = null,
+        IStoreItemRepository? storeItems = null,
+        IResourceLock? locks = null)
     {
+        _locks = locks ?? NoResourceLock.Instance;
+        _checkoutItems = checkoutItems;
+        _storeItems = storeItems;
+
         _checkoutRepository = checkoutRepository;
         _feeSplitRules = feeSplitRules;
         _sellerPayoutService = sellerPayoutService;
@@ -47,6 +57,20 @@ public sealed class RefundService
     public async Task<Result<TransactionRefundResult>> RefundAsync(
         Guid transactionId,
         CancellationToken cancellationToken)
+    {
+        // Um estorno por pedido e por cobrança de cada vez, e nunca junto com o repasse desse pedido (o repasse
+        // trava o mesmo pedido): tudo abaixo é relido dentro da trava.
+        var keys = new List<string> { ResourceLockKeys.Checkout(transactionId) };
+        if ((await _checkoutRepository.GetByIdAsync(transactionId, cancellationToken))?.GatewayPaymentId is { } chargeKey)
+        {
+            keys.Add(ResourceLockKeys.Charge(chargeKey));
+        }
+
+        await using var held = await _locks.AcquireAsync(keys, cancellationToken);
+        return await RefundLockedAsync(transactionId, cancellationToken);
+    }
+
+    private async Task<Result<TransactionRefundResult>> RefundLockedAsync(Guid transactionId, CancellationToken cancellationToken)
     {
         var checkout = await _checkoutRepository.GetByIdAsync(transactionId, cancellationToken);
         if (checkout is null)
@@ -116,6 +140,9 @@ public sealed class RefundService
             return Result<TransactionRefundResult>.Failure(ledgerResult.Error ?? "Ledger reversal failed.");
         }
 
+        // As unidades vendidas voltam ao estoque dos itens que controlam quantidade.
+        await ReturnStockAsync(transactionId, cancellationToken);
+
         var gross = checkout.ItemsSubtotalAmount.Value;
         var fee = checkout.PlatformFeeAmount.Value;
         var net = FeeSplitCalculator.RoundBankers(gross - fee);
@@ -131,5 +158,20 @@ public sealed class RefundService
             reversedSplit,
             rule.Id,
             atUtc));
+    }
+
+    /// <summary>
+    /// Devolve as unidades com incremento atômico, depois de o estorno estar gravado. Se o processo cair entre
+    /// os dois, o estoque fica abaixo do real (nunca acima): a loja não vende o que não tem e corrige a
+    /// quantidade pelo app.
+    /// </summary>
+    private async Task ReturnStockAsync(Guid checkoutId, CancellationToken cancellationToken)
+    {
+        if (_checkoutItems is null || _storeItems is null) return;
+        var now = DateTime.UtcNow;
+        foreach (var line in await _checkoutItems.ListByCheckoutIdAsync(checkoutId, cancellationToken))
+        {
+            await _storeItems.ReturnStockAsync(line.ItemId, line.Quantity, now, cancellationToken);
+        }
     }
 }

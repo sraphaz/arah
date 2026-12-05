@@ -17,6 +17,95 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 - Handoff proposto: células gerenciadas, Core durável, ativação sem terminal, isolamento, roteamento, cockpits, operação, negócio e federação progressiva. Backlog TE-00…24 e spec draft vinculados às fases existentes, sem marcar código ou go-live como concluídos. [Handoff](./handoff/territorial-expansion/README.md).
 
+### Segurança — login social exige identidade conferida no Firebase (2026-12-05)
+
+- `POST /api/v1/auth/social` emitia sessão para qualquer `authProvider` + `externalId` informados, sem conferir nada: quem soubesse o identificador de outra pessoa entrava na conta dela. Agora, com `Auth:Firebase:ProjectId` configurado, o pedido precisa trazer o `idToken` do Firebase Authentication; a API confere assinatura (chaves públicas do Google), projeto, emissor e validade, e usa a identidade do token (o e-mail só se estiver verificado). Em produção sem projeto configurado o login social responde 503; login por e-mail e senha não muda.
+- App: o login com Google envia o `idToken`.
+
+### Operação — APK aponta para o ambiente publicado (2026-12-05)
+
+- O CD passa `BFF_BASE_URL` (variável do repositório `ARAH_BFF_BASE_URL`) ao build Android/iOS. Antes o APK publicado nas releases apontava para `localhost` e não funcionava num celular. Variáveis vazias deixam de ser enviadas como define vazio.
+
+### Testes — Entregas e hospedagem sob concorrência (2026-12-05)
+
+- **Entregas**: seis entregadores aceitando o mesmo pedido ao mesmo tempo, só um leva e quem pediu recebe um aviso; só quem aceitou retira e entrega, sem pular etapa; pedido cancelado não é aceito.
+- **Hospedagem**: seis reservas automáticas das mesmas noites ao mesmo tempo, só uma confirma; quem hospeda aceitando pedidos que se cruzam ao mesmo tempo, só um segura as noites; pedido no passado, longe demais, sem noites ou em hospedagem pausada é recusado.
+### Território — Gestão financeira nomeada pela curadoria (2026-12-05)
+
+- **Antes**: saldo, receitas, despesas, repasses consolidados e configuração de repasses do território só abriam para o administrador do sistema.
+- **Agora**: a curadoria nomeia moradores verificados para a gestão financeira do território (nova capacidade `FinancialManager`). Quem está na gestão vê esses números e ajusta os repasses; a curadoria nomeia e tira, mas não vê os números; a própria pessoa pode sair. O administrador do sistema continua vendo tudo.
+- **API**: `GET territories/{id}/finance` (resumo do período: vendas pagas, valor, taxa, divisão e saldo da plataforma; `days` opcional), `GET|POST territories/{id}/finance/managers`, `GET …/managers/candidates?q=` e `DELETE …/managers/{userId}`. As rotas antigas (`platform-financial`, `payout-config`, `payouts/consolidated`) passam a aceitar a gestão financeira.
+- **Limite**: até `TerritoryFinance__MaxManagers` pessoas (padrão 3), garantido mesmo com nomeações ao mesmo tempo. Período padrão `TerritoryFinance__OverviewDays` (30) e máximo `TerritoryFinance__MaxOverviewDays` (366); valores inválidos impedem a API de subir.
+- **App**: "Finanças do território" em Serviços → Governança, só para a curadoria e a gestão: números do período (7, 30 ou 90 dias), divisão da taxa, saldo e a lista da gestão, com "Nomear morador" para a curadoria e "Sair da gestão" para quem está nela.
+### App — Links abrem o app instalado (2026-12-05)
+
+- **App Links (Android) e Universal Links (iOS)**: os links dos e-mails (pedido, evento, alerta, nova senha) e o QR de "Receber" da carteira abrem o app instalado; sem o app, abrem o site.
+- **Configurável**: domínio e dados públicos de assinatura vêm das variáveis do repositório `APP_LINK_HOST`, `APP_LINK_ANDROID_SHA256` e `APP_LINK_IOS_TEAM_ID`. O CD aplica no Android e no iOS com `tool/configure_app_links.py` e, no novo job App Web, gera o site com `.well-known/assetlinks.json` e `apple-app-site-association` (artefato `arah-app-web`, também na release); publicar esse site no domínio é o passo manual. Sem `APP_LINK_HOST`, nada muda. Passo a passo em `docs/ops/APP_LINKS.md`.
+- **Rotas**: no app, caminhos de link sem tela própria vão para a seção mais próxima (`/events/{id}` → Eventos, `/orders/{id}` → Mercado, `/alerts/{id}` → Alertas), também quando o app já está aberto.
+
+### Corrigido — fotos e anexos em armazenamento S3 compatível fora da AWS (2026-12-05)
+
+- Com `ServiceUrl` configurado (Google Cloud Storage, Cloudflare R2, MinIO), o envio deixa de usar upload em blocos com checksum e cabeçalhos de ACL/criptografia por objeto, que esses provedores recusam. Na AWS nada muda. Necessário para o piloto gratuito.
+
+### Operação — roteiro do piloto gratuito no Google Cloud (2026-12-05)
+
+- `infrastructure/gcp-free/`: passo a passo (rede privada, segredos, VM e2-micro com Postgres e backup horário no Cloud Storage, Artifact Registry com limpeza, Workload Identity Federation, agendador e restore) e workflow manual `deploy-gcp-free.yml` (confirmação `DEPLOY`, ambiente com aprovação, imagens por digest, sem chave estática). Nada é criado na nuvem pelo CI.
+- Exige armazenamento S3 compatível (Cloudflare R2 recomendado) para fotos e anexos, porque o disco do Cloud Run é temporário; o backup só é publicado depois de validado. TE-25.3.
+
+### Corrigido — lembrete de evento enviado em dobro (2026-12-05)
+
+- O lembrete de 24 h buscava eventos numa janela de 2 h e rodava a cada 1 h, então cada participante recebia o mesmo e-mail duas vezes. Agora cada execução trata só o trecho seguinte ao anterior (`[início, agora + 24 h)`). Se a fila de e-mail recusar ou der erro, a próxima execução recomeça no evento que falhou e só manda para quem ficou sem lembrete. Num reinício do processo, a primeira janela volta a ser de 1 h. TE-25.8.
+
+### Operação — tarefas periódicas acionáveis por agendador (2026-12-05)
+
+- As seis tarefas periódicas da API (outbox de avisos, fila de e-mails, repasses, renovação de assinaturas, lembretes de evento e novas tentativas de estorno do bem-estar) passam a ter um modo `BackgroundJobs:Mode=Scheduled`: em vez de rodarem em laço, executam quando um agendador chama `POST /api/v1/internal/jobs/run` com o header `X-Arah-Jobs-Token`. Cada tarefa respeita seu intervalo, uma execução por vez. Serve para hospedar a API em plataformas que escalam a zero (Cloud Run + Cloud Scheduler). O padrão (`InProcess`) não muda.
+- O laço do outbox deixa de derrubar o processo quando o banco falha: registra o erro e tenta no ciclo seguinte. TE-25.4.
+
+### Segurança operacional — produção exige banco durável (2026-12-05)
+
+- A API recusa subir em `Production` com `Persistence:Provider` diferente de `Postgres` ou sem `ConnectionStrings:Postgres`. Antes, a falta da variável caía em InMemory e os dados sumiam no reinício. Staging, Development e Testing não mudam. Primeiro passo do piloto gratuito (TE-25.1, proposto no PR #576).
+### Conta — Sessões que sobrevivem ao deploy (2026-12-05)
+
+- **Antes**: as sessões (refresh tokens) ficavam na memória da API. Cada deploy ou reinício deslogava todo mundo, e com duas instâncias a renovação falhava quando caía na outra.
+- **Agora**: com `Persistence__Provider=Postgres`, ficam na tabela `refresh_tokens` (só o hash do token, a pessoa e a validade). Usar o token o apaga na mesma instrução, então dois pedidos de renovação ao mesmo tempo não renovam duas vezes. A validade segue `RefreshToken__RefreshTokenValidity` (padrão 7 dias).
+- **Encerrar sessões**: trocar a senha e excluir a conta encerram todas as sessões da pessoa, em qualquer aparelho e instância. Renovar com uma sessão encerrada, vencida ou já usada responde 401 (antes 400).
+
+### Mercado — Dinheiro sem corrida (2026-12-05)
+
+- **Um estorno por vez**: dois pedidos de estorno ao mesmo tempo (dois cliques, ou o aviso do provedor repetido) não devolvem o dinheiro duas vezes. A cobrança fica travada enquanto o estorno corre, e quem chega depois relê a cobrança já estornada. Vale para o mercado, para Pix pago em pedido cancelado e para o bem-estar.
+- **Confirmação e estorno do mesmo pedido nunca juntos**: a confirmação do pagamento segura o pedido até registrar a venda da loja, então um estorno não cai entre o "pago" e a venda (o que deixaria a venda estornada pronta para repasse).
+- **Repasse e estorno do mesmo pedido nunca juntos**: o repasse trava os pedidos do lote e relê a lista; um pedido estornado nesse meio-tempo não entra.
+- **Pagar e cancelar ao mesmo tempo**: o pedido só vira "pago" se ainda estiver esperando pagamento, e só é cancelado se ainda não foi pago. Se a exclusão de conta cancelar o pedido enquanto o Pix é conferido, o dinheiro volta para quem pagou.
+- A trava usa o próprio Postgres (`pg_advisory_lock`), então vale entre várias instâncias da API sem configuração nova.
+
+### Conta — Recuperação de senha que funciona (2026-12-05)
+
+- **Antes**: o e-mail de "esqueci minha senha" trazia um link com um código que não era guardado em lugar nenhum, e não havia como trocar a senha com ele.
+- **Agora**: o link é assinado pelo servidor (chave do deploy) e carrega a conta e a validade. Vale uma vez só: a assinatura inclui a senha atual, então depois da troca ele para de funcionar. Funciona em qualquer instância da API, sem guardar nada.
+- **API**: `POST /api/v1/auth/reset-password` com e-mail, código e senha nova. Link vencido, alterado, de outra conta ou já usado: 400 com a mesma mensagem. Trocar a senha encerra as sessões abertas (os refresh tokens deixam de valer).
+- **App**: "Esqueci minha senha" no passo da senha e a tela "Nova senha", que abre pelo link do e-mail (já preenchida) ou aceita o código colado. Link vencido oferece "Enviar outro link".
+- **Sem corrida**: a troca é feita sob trava por pessoa, então dois envios do mesmo link ao mesmo tempo trocam a senha uma vez. Senha nova só de espaços é recusada.
+- Só contas com senha recebem o link; quem entra com Google recupera o acesso pelo Google. A resposta a quem pede é sempre a mesma.
+- **Links de e-mail abrem no app**: no app web, os links chegavam como caminho (`/events/…`, `/orders/…`, `/reset-password?…`) e caíam no início. Agora abrem a tela certa (ou a seção mais próxima). O servidor web precisa devolver o app para esses caminhos.
+- Configurável: `Auth__PasswordReset__TokenTtlMinutes`, `Auth__PasswordReset__MinPasswordLength`, `Auth__PasswordReset__ResetUrlBase` (padrão `{BaseUrl}/reset-password`) e `Auth__PasswordReset__SigningKey` (padrão: a chave do JWT).
+
+### Mercado — Estoque, e-mail de pedido no momento certo e endereço configurável (2026-12-05)
+
+- **Estoque opcional por produto**: a loja informa quantas unidades tem (em branco = não controla).
+  - O carrinho e o pedido não aceitam mais do que sobra, descontando os pedidos ainda não pagos feitos nos últimos `Marketplace__CheckoutHoldMinutes` minutos (padrão 30).
+  - O pagamento confirmado baixa as unidades de forma atômica (duas confirmações ao mesmo tempo não vendem a mesma unidade). Se a unidade acabou enquanto o Pix esperava, o pedido é cancelado e o pagamento devolvido. Zerado, o produto fica "Esgotado" e volta a ficar à venda quando há reposição ou estorno.
+  - No app: campo "Estoque" no cadastro do produto e "Restam N" ou "Esgotado" no detalhe, na lista da loja e na grade do Mercado. Na grade, o produto esgotado não mostra o botão de pôr na sacola. API: `PUT items/{id}/stock`.
+- **E-mail de pedido confirmado só depois do pagamento**: antes ele saía na criação do pedido, ainda esperando o Pix, e numa tarefa solta que podia se perder. Agora sai na confirmação, pela fila, dentro da requisição. O e-mail de boas-vindas e o de recuperação de senha também deixaram de rodar soltos.
+- **Endereço do app configurável**: os links de e-mail e avisos vêm de `BaseUrl` no deploy. Não há mais `https://Arah.com` escrito no código, e um valor inválido impede a API de subir.
+- **Chaves por território**: `PostEditingDisabled` trava a edição de posts no território. Imagem e áudio no chat seguem `ChatMediaImagesEnabled` e `ChatMediaAudioEnabled`, além da configuração de mídia.
+
+### LGPD — Exclusão e exportação cobrem o app inteiro (2026-12-05)
+
+- **Excluir a conta fecha o mercado e os eventos**: as lojas saem do ar e param de receber pagamento, os produtos são arquivados, os pedidos ainda não pagos (feitos pela pessoa ou para as lojas dela) são cancelados e os eventos futuros que ela organiza são cancelados. A foto de perfil sai do armazenamento. Se o armazenamento falhar, a exclusão para e pode ser repetida.
+- **Vendas pagas primeiro**: com vendas pagas esperando repasse, a exclusão é recusada com aviso, para o dinheiro não ficar sem destino. A pessoa conclui ou estorna as vendas e tenta de novo.
+- **Login revogado**: depois da exclusão, o token e a renovação emitidos antes deixam de valer (401), então nenhum pedido feito depois da exclusão é aceito. O prefixo das contas excluídas fica reservado e nenhum login novo pode usá-lo.
+- **Pagamento depois do cancelamento**: se um Pix de pedido cancelado for pago depois, o dinheiro volta a quem pagou. Se o provedor falhar, o aviso é reenviado.
+- **Exportação completa**: além das funções da comunidade, a exportação traz mensagens enviadas, lojas, produtos, pedidos (como compradora e como vendedora), pontos sugeridos no mapa, arquivos enviados e assinaturas (`platform` no JSON).
 ### Segurança — Transações do mercado, estorno real e verificação em duas etapas (2026-12-05)
 
 - **Transações exigem login e dono**: cotação, recibo, pagar, confirmar e estornar (`api/v1/transactions/*`) só respondem a quem comprou, à loja que vendeu (conforme a rota) ou ao administrador do sistema. Para os demais o pedido não existe (404). Antes, qualquer pessoa sem login podia estornar uma venda paga.

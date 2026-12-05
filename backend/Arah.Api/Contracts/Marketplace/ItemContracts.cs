@@ -107,4 +107,8 @@ public sealed record ItemResponse(
     DateTime CreatedAtUtc,
     DateTime UpdatedAtUtc,
     string? PrimaryImageUrl = null,
-    IReadOnlyCollection<string>? ImageUrls = null);
+    IReadOnlyCollection<string>? ImageUrls = null,
+    int? StockQuantity = null);
+
+/// <summary>Estoque do item: <c>quantity</c> null desliga o controle; 0 deixa esgotado.</summary>
+public sealed record SetItemStockRequest(int? Quantity);

@@ -35,4 +35,5 @@ public sealed record ItemSearchResultResponse(
     double? Longitude,
     string Status,
     double AverageRating,
-    DateTime CreatedAtUtc);
+    DateTime CreatedAtUtc,
+    int? StockQuantity = null);

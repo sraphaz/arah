@@ -24,6 +24,8 @@ public sealed class AuthController : ControllerBase
     private readonly IUserRepository _userRepository;
     private readonly CurrentUserAccessor _currentUserAccessor;
     private readonly ClientCredentialsOptions _clientCredentialsOptions;
+    private readonly IExternalIdentityVerifier _identityVerifier;
+    private readonly IWebHostEnvironment _environment;
 
     public AuthController(
         AuthService authService,
@@ -31,8 +33,12 @@ public sealed class AuthController : ControllerBase
         IRefreshTokenStore refreshTokenStore,
         IUserRepository userRepository,
         CurrentUserAccessor currentUserAccessor,
-        IOptions<ClientCredentialsOptions> clientCredentialsOptions)
+        IOptions<ClientCredentialsOptions> clientCredentialsOptions,
+        IExternalIdentityVerifier identityVerifier,
+        IWebHostEnvironment environment)
     {
+        _identityVerifier = identityVerifier;
+        _environment = environment;
         _authService = authService;
         _tokenService = tokenService;
         _refreshTokenStore = refreshTokenStore;
@@ -72,11 +78,33 @@ public sealed class AuthController : ControllerBase
             return BadRequest(new { error = "Provide either CPF or foreign document, not both." });
         }
 
+        // A identidade precisa ser conferida no provedor: sem isso, quem soubesse o ExternalId de outra
+        // pessoa entraria na conta dela. Em produção, sem projeto configurado, o login social fica desligado.
+        var externalId = request.ExternalId;
+        var email = request.Email;
+        if (_identityVerifier.IsConfigured)
+        {
+            var identity = string.IsNullOrWhiteSpace(request.IdToken)
+                ? null
+                : await _identityVerifier.VerifyAsync(request.IdToken, cancellationToken);
+            if (identity is null || !string.Equals(identity.Subject, request.ExternalId, StringComparison.Ordinal))
+            {
+                return Unauthorized(new { error = "Invalid identity token." });
+            }
+
+            externalId = identity.Subject;
+            email = identity.EmailVerified ? identity.Email : null;
+        }
+        else if (_environment.IsProduction())
+        {
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new { error = "Social login is not configured." });
+        }
+
         var result = await _authService.LoginSocialAsync(
             request.AuthProvider,
-            request.ExternalId,
+            externalId,
             request.DisplayName,
-            request.Email,
+            email,
             request.Cpf,
             request.ForeignDocument,
             request.PhoneNumber,
@@ -353,70 +381,82 @@ public sealed class AuthController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
-    public Task<ActionResult> ForgotPassword(
+    public async Task<ActionResult> ForgotPassword(
         [FromBody] ForgotPasswordRequest request,
         CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(request.Email))
         {
-            return Task.FromResult<ActionResult>(BadRequest(new { error = "Email is required." }));
+            return BadRequest(new { error = "Email is required." });
         }
 
-        // Sempre retornar sucesso (security best practice - não revelar se email existe)
-        _ = Task.Run(async () =>
+        // A resposta é sempre a mesma (não revela se o e-mail existe). O e-mail vai para a fila dentro da
+        // própria requisição, com os serviços dela (nada roda solto depois que a resposta sai).
+        try
         {
-            try
+            var passwordReset = HttpContext.RequestServices.GetRequiredService<PasswordResetService>();
+            var emailQueueService = HttpContext.RequestServices.GetRequiredService<EmailQueueService>();
+            var links = HttpContext.RequestServices.GetRequiredService<Arah.Application.Common.PublicLinks>();
+
+            // Só contas com senha recebem o link (o link é assinado e vale uma vez, até expirar).
+            var issued = await passwordReset.IssueAsync(request.Email, cancellationToken);
+            if (issued is { } reset)
             {
-                using var scope = HttpContext.RequestServices.CreateScope();
-                var userRepository = scope.ServiceProvider.GetRequiredService<IUserRepository>();
-                var emailQueueService = scope.ServiceProvider.GetRequiredService<EmailQueueService>();
-                var configuration = scope.ServiceProvider.GetService<Microsoft.Extensions.Configuration.IConfiguration>();
-                var baseUrl = configuration?["BaseUrl"] ?? "https://Arah.com";
-
-                var user = await userRepository.GetByEmailAsync(request.Email, cancellationToken);
-                if (user is null || string.IsNullOrWhiteSpace(user.Email))
-                {
-                    // Não revelar se email existe ou não
-                    return;
-                }
-
-                // Gerar token de reset (simplificado - em produção, usar um sistema mais robusto)
-                var resetToken = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32))
-                    .Replace("+", "-")
-                    .Replace("/", "_")
-                    .Replace("=", "");
-                var resetLink = $"{baseUrl}/reset-password?token={resetToken}&email={Uri.EscapeDataString(user.Email)}";
-                var expirationMinutes = 60;
-
-                var templateData = new PasswordResetEmailTemplateData
-                {
-                    UserName = user.DisplayName,
-                    BaseUrl = baseUrl,
-                    ResetLink = resetLink,
-                    ExpirationMinutes = expirationMinutes
-                };
-
-                var emailMessage = new EmailMessage
-                {
-                    To = user.Email,
-                    Subject = "Recuperação de Senha - Arah",
-                    TemplateName = "password-reset",
-                    TemplateData = templateData,
-                    Body = string.Empty
-                };
+                var user = reset.User;
+                var query = $"token={Uri.EscapeDataString(reset.Token)}&email={Uri.EscapeDataString(user.Email!)}";
+                var resetLink = string.IsNullOrWhiteSpace(passwordReset.ResetUrlBase)
+                    ? links.For($"/reset-password?{query}")
+                    : $"{passwordReset.ResetUrlBase}{(passwordReset.ResetUrlBase!.Contains('?') ? "&" : "?")}{query}";
+                var expirationMinutes = passwordReset.TokenTtlMinutes;
 
                 await emailQueueService.EnqueueEmailAsync(
-                    emailMessage,
+                    new EmailMessage
+                    {
+                        To = user.Email!,
+                        Subject = "Recuperação de Senha - Arah",
+                        TemplateName = "password-reset",
+                        TemplateData = new PasswordResetEmailTemplateData
+                        {
+                            UserName = user.DisplayName,
+                            BaseUrl = links.BaseUrl,
+                            ResetLink = resetLink,
+                            ExpirationMinutes = expirationMinutes
+                        },
+                        Body = string.Empty
+                    },
                     EmailQueuePriority.High,
                     cancellationToken: cancellationToken);
             }
-            catch (Exception)
-            {
-                // Logar erro silenciosamente - não revelar falha ao usuário
-            }
-        }, cancellationToken);
+        }
+        catch (Exception)
+        {
+            // Falha no envio não muda a resposta (não revelar nada a quem pediu).
+        }
 
-        return Task.FromResult<ActionResult>(Ok(new { message = "If the email exists, a password reset link has been sent." }));
+        return Ok(new { message = "If the email exists, a password reset link has been sent." });
+    }
+
+    /// <summary>
+    /// Troca a senha com o link recebido por e-mail (uso único). Link inválido, vencido ou já usado: 400.
+    /// </summary>
+    [HttpPost("reset-password")]
+    [EnableRateLimiting("auth")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public async Task<ActionResult> ResetPassword(
+        [FromBody] ResetPasswordRequest request,
+        CancellationToken cancellationToken)
+    {
+        var passwordReset = HttpContext.RequestServices.GetRequiredService<PasswordResetService>();
+        var result = await passwordReset.ResetAsync(request.Email ?? string.Empty, request.Token ?? string.Empty,
+            request.NewPassword ?? string.Empty, cancellationToken);
+        if (result.IsFailure)
+        {
+            return BadRequest(new { error = result.Error });
+        }
+
+        return Ok(new { message = "Password changed." });
     }
 
     /// <summary>
@@ -463,6 +503,7 @@ public sealed class AuthController : ControllerBase
     [EnableRateLimiting("auth")]
     [ProducesResponseType(typeof(SocialLoginResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
     public async Task<ActionResult<SocialLoginResponse>> Refresh(
         [FromBody] RefreshTokenRequest request,
@@ -476,13 +517,20 @@ public sealed class AuthController : ControllerBase
         var userId = await _refreshTokenStore.ConsumeAsync(request.RefreshToken, cancellationToken);
         if (userId is null)
         {
-            return BadRequest(new { error = "Invalid or expired refresh token." });
+            // Token vencido, já usado ou encerrado (troca de senha, exclusão da conta): a sessão acabou.
+            return Unauthorized(new { error = "Invalid or expired refresh token." });
         }
 
         var user = await _userRepository.GetByIdAsync(userId.Value, cancellationToken);
         if (user is null)
         {
             return BadRequest(new { error = "User not found." });
+        }
+
+        if (user.IsDeleted)
+        {
+            // Conta excluída: a renovação emitida antes da exclusão não vale mais.
+            return Unauthorized();
         }
 
         var (newRefreshToken, _) = _refreshTokenStore.Issue(user.Id);

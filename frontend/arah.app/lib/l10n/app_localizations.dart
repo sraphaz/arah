@@ -9500,6 +9500,246 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{count, plural, =1{1 estrela} other{{count} estrelas}}'**
   String wellnessStars(int count);
+
+  /// No description provided for @productStockLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Estoque (opcional)'**
+  String get productStockLabel;
+
+  /// No description provided for @productStockHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Deixe em branco se não controla quantidade.'**
+  String get productStockHint;
+
+  /// No description provided for @productSoldOut.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esgotado'**
+  String get productSoldOut;
+
+  /// No description provided for @productStockLeft.
+  ///
+  /// In pt, this message translates to:
+  /// **'Restam {count}'**
+  String productStockLeft(String count);
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esqueci minha senha'**
+  String get forgotPassword;
+
+  /// No description provided for @forgotPasswordSent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Se houver conta com senha neste e-mail, enviamos um link para criar uma nova senha.'**
+  String get forgotPasswordSent;
+
+  /// No description provided for @resetPasswordTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova senha'**
+  String get resetPasswordTitle;
+
+  /// No description provided for @resetPasswordSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abra o link do e-mail neste aparelho ou cole o código dele aqui.'**
+  String get resetPasswordSubtitle;
+
+  /// No description provided for @resetPasswordCode.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código do e-mail'**
+  String get resetPasswordCode;
+
+  /// No description provided for @resetPasswordCodeHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cole o código que veio no link'**
+  String get resetPasswordCodeHint;
+
+  /// No description provided for @resetPasswordNew.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova senha'**
+  String get resetPasswordNew;
+
+  /// No description provided for @resetPasswordSave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar nova senha'**
+  String get resetPasswordSave;
+
+  /// No description provided for @resetPasswordDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Senha trocada. Entre com a nova senha.'**
+  String get resetPasswordDone;
+
+  /// No description provided for @resetPasswordInvalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este link venceu ou já foi usado. Peça outro.'**
+  String get resetPasswordInvalid;
+
+  /// No description provided for @resetPasswordResend.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar outro link'**
+  String get resetPasswordResend;
+
+  /// No description provided for @territoryFinance.
+  ///
+  /// In pt, this message translates to:
+  /// **'Finanças do território'**
+  String get territoryFinance;
+
+  /// No description provided for @territoryFinanceLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vendas pagas, taxa e divisão no território nos últimos {days} dias.'**
+  String territoryFinanceLead(String days);
+
+  /// No description provided for @territoryFinanceSales.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vendas pagas'**
+  String get territoryFinanceSales;
+
+  /// No description provided for @territoryFinanceGross.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vendido'**
+  String get territoryFinanceGross;
+
+  /// No description provided for @territoryFinanceFee.
+  ///
+  /// In pt, this message translates to:
+  /// **'Taxa'**
+  String get territoryFinanceFee;
+
+  /// No description provided for @territoryFinanceSplit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Divisão da taxa'**
+  String get territoryFinanceSplit;
+
+  /// No description provided for @territoryFinanceImplementer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem implanta'**
+  String get territoryFinanceImplementer;
+
+  /// No description provided for @territoryFinanceFund.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fundo do território'**
+  String get territoryFinanceFund;
+
+  /// No description provided for @territoryFinancePlatform.
+  ///
+  /// In pt, this message translates to:
+  /// **'Plataforma'**
+  String get territoryFinancePlatform;
+
+  /// No description provided for @territoryFinanceNet.
+  ///
+  /// In pt, this message translates to:
+  /// **'Saldo da plataforma no território'**
+  String get territoryFinanceNet;
+
+  /// No description provided for @territoryFinanceNoSales.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma venda paga no período.'**
+  String get territoryFinanceNoSales;
+
+  /// No description provided for @territoryFinanceTeam.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gestão financeira'**
+  String get territoryFinanceTeam;
+
+  /// No description provided for @territoryFinanceTeamLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Moradores nomeados pela curadoria para cuidar das finanças do território. Até {max} pessoas.'**
+  String territoryFinanceTeamLead(String max);
+
+  /// No description provided for @territoryFinanceTeamEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ninguém na gestão financeira ainda.'**
+  String get territoryFinanceTeamEmpty;
+
+  /// No description provided for @territoryFinanceSince.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desde {date}'**
+  String territoryFinanceSince(String date);
+
+  /// No description provided for @territoryFinanceAppoint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nomear morador'**
+  String get territoryFinanceAppoint;
+
+  /// No description provided for @territoryFinanceAppointSearch.
+  ///
+  /// In pt, this message translates to:
+  /// **'Buscar morador pelo nome'**
+  String get territoryFinanceAppointSearch;
+
+  /// No description provided for @territoryFinanceAppointNone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum morador encontrado.'**
+  String get territoryFinanceAppointNone;
+
+  /// No description provided for @territoryFinanceAppointed.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} agora faz parte da gestão financeira.'**
+  String territoryFinanceAppointed(String name);
+
+  /// No description provided for @territoryFinanceRemove.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar da gestão'**
+  String get territoryFinanceRemove;
+
+  /// No description provided for @territoryFinanceLeave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair da gestão'**
+  String get territoryFinanceLeave;
+
+  /// No description provided for @territoryFinanceRemoved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gestão financeira atualizada.'**
+  String get territoryFinanceRemoved;
+
+  /// No description provided for @territoryFinanceFull.
+  ///
+  /// In pt, this message translates to:
+  /// **'A gestão está completa.'**
+  String get territoryFinanceFull;
+
+  /// No description provided for @territoryFinanceOnlyCurators.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só a curadoria vê a gestão; os números ficam com quem ela nomear.'**
+  String get territoryFinanceOnlyCurators;
+
+  /// No description provided for @territoryFinanceYou.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você'**
+  String get territoryFinanceYou;
 }
 
 class _AppLocalizationsDelegate

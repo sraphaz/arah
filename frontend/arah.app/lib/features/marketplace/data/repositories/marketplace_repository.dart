@@ -275,6 +275,19 @@ class MarketplaceRepository {
     return StoreProduct.fromJson(response.data as Map<String, dynamic>);
   }
 
+  /// Estoque do item: `null` desliga o controle; 0 deixa esgotado.
+  Future<StoreProduct> setStock(String itemId, int? quantity) async {
+    final response = await _client.put(
+      'marketplace-v1',
+      'items/$itemId/stock',
+      body: {'quantity': quantity},
+    );
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw ApiException('HTTP ${response.statusCode}', statusCode: response.statusCode);
+    }
+    return StoreProduct.fromJson(response.data as Map<String, dynamic>);
+  }
+
   Future<void> archiveProduct(String itemId) async {
     final response = await _client.post(
       'marketplace-v1',

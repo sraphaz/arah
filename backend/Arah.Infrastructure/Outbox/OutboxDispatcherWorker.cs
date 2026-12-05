@@ -8,13 +8,14 @@ using Arah.Infrastructure.Postgres;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Arah.Infrastructure.Background;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 
 namespace Arah.Infrastructure.Outbox;
 
-public sealed class OutboxDispatcherWorker : BackgroundService
+public sealed class OutboxDispatcherWorker : BackgroundService, IRecurringJob
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -43,11 +44,29 @@ public sealed class OutboxDispatcherWorker : BackgroundService
         _logger = logger;
     }
 
+    /// <inheritdoc />
+    public string Name => "outbox";
+
+    /// <inheritdoc />
+    public TimeSpan Interval => _pollInterval;
+
+    /// <inheritdoc />
+    public Task RunOnceAsync(CancellationToken cancellationToken) => ProcessBatchAsync(cancellationToken);
+
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         while (!stoppingToken.IsCancellationRequested)
         {
-            await ProcessBatchAsync(stoppingToken);
+            try
+            {
+                await ProcessBatchAsync(stoppingToken);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                // Banco fora do ar não pode derrubar o processo inteiro: registra e tenta no próximo ciclo.
+                _logger.LogError(ex, "Outbox batch failed");
+            }
+
             await Task.Delay(_pollInterval, stoppingToken);
         }
     }
@@ -77,7 +96,8 @@ public sealed class OutboxDispatcherWorker : BackgroundService
         var notificationConfigService = scope.ServiceProvider.GetService<Arah.Application.Services.Notifications.NotificationConfigService>();
         var configuration = scope.ServiceProvider.GetService<Microsoft.Extensions.Configuration.IConfiguration>();
         var pushService = scope.ServiceProvider.GetService<PushNotificationService>();
-        var baseUrl = configuration?["BaseUrl"] ?? "https://Arah.com";
+        var baseUrl = scope.ServiceProvider.GetService<Arah.Application.Common.PublicLinks>()?.BaseUrl
+            ?? configuration?[Arah.Application.Common.PublicLinks.ConfigurationKey] ?? string.Empty;
 
         foreach (var message in messages)
         {

@@ -43,4 +43,13 @@ public interface IStoreItemRepository
         string? tags,
         ItemStatus? status,
         CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Baixa unidades de forma atômica (grava na hora): só baixa se houver o bastante e devolve se baixou.
+    /// Item sem controle de estoque conta como baixado. Zerado, o item fica esgotado.
+    /// </summary>
+    Task<bool> TryTakeStockAsync(Guid itemId, int quantity, DateTime nowUtc, CancellationToken cancellationToken);
+
+    /// <summary>Devolve unidades de forma atômica (grava na hora). Esgotado volta a ficar à venda.</summary>
+    Task ReturnStockAsync(Guid itemId, int quantity, DateTime nowUtc, CancellationToken cancellationToken);
 }

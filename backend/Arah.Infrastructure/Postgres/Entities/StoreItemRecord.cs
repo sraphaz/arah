@@ -21,4 +21,5 @@ public sealed class StoreItemRecord
     public ItemStatus Status { get; set; }
     public DateTime CreatedAtUtc { get; set; }
     public DateTime UpdatedAtUtc { get; set; }
+    public int? StockQuantity { get; set; }
 }

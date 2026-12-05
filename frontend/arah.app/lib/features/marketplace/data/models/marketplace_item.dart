@@ -7,6 +7,7 @@ class MarketplaceSearchItem {
     required this.currency,
     required this.storeName,
     this.primaryImageUrl,
+    this.stockQuantity,
   });
 
   factory MarketplaceSearchItem.fromJson(Map<String, dynamic> json) {
@@ -21,6 +22,7 @@ class MarketplaceSearchItem {
       currency: item['currency']?.toString() ?? 'BRL',
       storeName: store['name']?.toString() ?? store['ownerDisplayName']?.toString() ?? 'Loja',
       primaryImageUrl: media['primaryImageUrl']?.toString(),
+      stockQuantity: (item['stockQuantity'] as num?)?.toInt(),
     );
   }
 
@@ -31,4 +33,9 @@ class MarketplaceSearchItem {
   final String currency;
   final String storeName;
   final String? primaryImageUrl;
+
+  /// Unidades à venda; `null` quando a loja não controla estoque.
+  final int? stockQuantity;
+
+  bool get isSoldOut => stockQuantity == 0;
 }

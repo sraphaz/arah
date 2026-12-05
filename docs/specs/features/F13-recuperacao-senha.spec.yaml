@@ -1,0 +1,55 @@
+id: F13-recuperacao-senha
+version: "1.0.0"
+title: "FASE13 — Recuperação de senha com link assinado de uso único"
+owner: backend
+status: active
+phase: FASE13
+
+intent: |
+  O e-mail de recuperação trazia um código que nunca era guardado, e não existia rota nem tela para trocar
+  a senha. Esta entrega gera um link assinado (HMAC com a chave do deploy) com conta, validade e a senha atual
+  na assinatura (uso único, sem estado, vale entre instâncias), expõe POST auth/reset-password e põe no app o
+  "Esqueci minha senha" e a tela "Nova senha".
+
+acceptance:
+  - id: AC-F13R-1
+    when: "Quando a pessoa usa o link dentro da validade"
+    then: "a senha muda, a antiga deixa de entrar, as sessões abertas não renovam e o mesmo link não troca de novo"
+    status: covered
+    covered_by: "FullyQualifiedName~PasswordResetServiceTests.ResetAsync_WithTheLink_ChangesThePasswordOnceAndEndsSessions"
+  - id: AC-F13R-2
+    then: "link vencido, com validade alterada, de outro e-mail, assinado com outra chave ou malformado é recusado com a mesma mensagem"
+    status: covered
+    covered_by: "FullyQualifiedName~PasswordResetServiceTests"
+  - id: AC-F13R-3
+    then: "conta inexistente ou só com Google não recebe link; a resposta de forgot-password é a mesma"
+    status: covered
+    covered_by: "FullyQualifiedName~PasswordResetServiceTests.IssueAsync_GivesNoLinkForUnknownSocialOrDeletedAccounts"
+  - id: AC-F13R-6
+    then: "dois envios do mesmo link ao mesmo tempo trocam a senha uma vez; senha só de espaços é recusada"
+    status: covered
+    covered_by: "FullyQualifiedName~PasswordResetServiceTests.ResetAsync_TwoSubmissionsOfTheSameLinkAtOnce_ChangeThePasswordOnce"
+  - id: AC-F13R-4
+    when: "Pela API"
+    then: "cadastro, link, troca, login com a senha nova (a antiga falha) e reuso recusado"
+    status: covered
+    covered_by: "FullyQualifiedName~AuthControllerForgotPasswordTests"
+  - id: AC-F13R-5
+    when: "No app"
+    then: "a tela abre preenchida pelo link (também como caminho /reset-password), não envia senhas diferentes e oferece outro link quando o código venceu"
+    status: covered
+    covered_by: "frontend/arah.app/test/features/auth/presentation/reset_password_screen_test.dart"
+
+harness:
+  commands:
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~PasswordResetServiceTests|FullyQualifiedName~AuthControllerForgotPasswordTests\""
+  agents:
+    - backend
+    - flutter
+
+links:
+  docs:
+    - docs/backlog-api/FASE13.md
+  tests:
+    - "FullyQualifiedName~PasswordResetServiceTests"
+    - "FullyQualifiedName~AuthControllerForgotPasswordTests"

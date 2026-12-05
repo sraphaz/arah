@@ -48,5 +48,8 @@ public sealed class InMemoryChatMessageRepository : IChatMessageRepository
         _dataStore.ChatMessages.Add(message);
         return Task.CompletedTask;
     }
-}
 
+    public Task<IReadOnlyList<ChatMessage>> ListBySenderAsync(Guid senderUserId, int skip, int take, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<ChatMessage>>(_dataStore.ChatMessages.Where(m => m.SenderUserId == senderUserId)
+            .OrderBy(m => m.CreatedAtUtc).ThenBy(m => m.Id).Skip(skip).Take(take).ToList());
+}

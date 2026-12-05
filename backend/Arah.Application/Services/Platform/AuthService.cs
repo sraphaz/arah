@@ -60,6 +60,13 @@ public sealed class AuthService
         string? address,
         CancellationToken cancellationToken)
     {
+        // O prefixo de conta excluída é reservado: nenhuma identidade de provedor pode usá-lo (senão a conta
+        // nasceria "excluída" e todo pedido seria recusado).
+        if (externalId.StartsWith(User.DeletedExternalIdPrefix, StringComparison.Ordinal))
+        {
+            return Result<(User user, string accessToken, string refreshToken)>.Failure("Invalid external identity.");
+        }
+
         var existing = await _userRepository.GetByAuthProviderAsync(authProvider, externalId, cancellationToken);
         if (existing is not null)
         {
@@ -100,45 +107,38 @@ public sealed class AuthService
         var (newUserRefresh, _) = _refreshTokenStore.Issue(user.Id);
         var accessToken = _tokenService.IssueToken(user.Id);
 
-        // Enfileirar email de boas-vindas (opcional - não bloqueia o login)
-        _ = Task.Run(async () =>
+        // E-mail de boas-vindas na fila, dentro da própria requisição (a fila grava na hora). Falha no e-mail
+        // não impede o login.
+        var emailQueueService = _serviceProvider?.GetService<EmailQueueService>();
+        if (emailQueueService is not null && !string.IsNullOrWhiteSpace(user.Email))
         {
             try
             {
-                var emailQueueService = _serviceProvider?.GetService<EmailQueueService>();
-                var baseUrl = "https://Arah.com"; // Pode ser configurado via ambiente
-
-                if (emailQueueService != null && !string.IsNullOrWhiteSpace(user.Email))
-                {
-                    var templateData = new WelcomeEmailTemplateData
-                    {
-                        UserName = user.DisplayName,
-                        BaseUrl = baseUrl,
-                        ActivationLink = null // Opcional - pode ser implementado depois
-                    };
-
-                    var emailMessage = new EmailMessage
+                var links = _serviceProvider?.GetService<PublicLinks>();
+                await emailQueueService.EnqueueEmailAsync(
+                    new EmailMessage
                     {
                         To = user.Email,
                         Subject = "Bem-vindo ao Arah!",
                         Body = string.Empty,
                         TemplateName = "welcome",
-                        TemplateData = templateData,
+                        TemplateData = new WelcomeEmailTemplateData
+                        {
+                            UserName = user.DisplayName,
+                            BaseUrl = links?.BaseUrl ?? string.Empty,
+                            ActivationLink = null
+                        },
                         IsHtml = true
-                    };
-
-                    await emailQueueService.EnqueueEmailAsync(
-                        emailMessage,
-                        EmailQueuePriority.Normal,
-                        null,
-                        CancellationToken.None);
-                }
+                    },
+                    EmailQueuePriority.Normal,
+                    null,
+                    cancellationToken);
             }
-            catch
+            catch (Exception)
             {
-                // Silenciar erros de email - não deve bloquear o login
+                // E-mail é acessório: o cadastro já foi gravado.
             }
-        }, cancellationToken);
+        }
 
         return Result<(User user, string accessToken, string refreshToken)>.Success((user, accessToken, newUserRefresh));
     }

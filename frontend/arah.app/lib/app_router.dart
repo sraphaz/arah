@@ -21,8 +21,10 @@ import 'features/deliveries/presentation/delivery_detail_screen.dart';
 import 'features/demands/presentation/demands_screen.dart';
 import 'features/demands/presentation/trades_screen.dart';
 import 'features/metrics/presentation/metrics_screen.dart';
+import 'features/territory_finance/presentation/territory_finance_screen.dart';
 import 'features/profile/presentation/screens/person_profile_screen.dart';
 import 'features/auth/presentation/screens/login_screen.dart';
+import 'features/auth/presentation/screens/reset_password_screen.dart';
 import 'features/auth/presentation/providers/auth_state_provider.dart';
 import 'features/home/presentation/screens/main_shell_screen.dart';
 import 'features/map/presentation/screens/map_screen.dart';
@@ -79,6 +81,42 @@ GoRoute _fadeRoute({
   );
 }
 
+/// Links de e-mail chegam como caminho (`/reset-password?token=…`, `/events/{id}`, `/orders/{id}`), não como
+/// `#/…`: o app abre a tela certa (o servidor web precisa devolver o app para esses caminhos). Caminho sem tela
+/// própria cai na seção mais próxima; desconhecido vai para o início.
+String initialLocationFor(Uri base) {
+  if (base.fragment.isNotEmpty) return '/';
+  final segments = base.pathSegments.where((s) => s.isNotEmpty && s != 'index.html').toList();
+  if (segments.isEmpty) return '/';
+  final first = segments.first;
+  final query = base.hasQuery ? '?${base.query}' : '';
+  final mapped = deepLinkRedirect(Uri(path: '/${segments.join('/')}', query: base.hasQuery ? base.query : null));
+  if (mapped != null) return mapped;
+  switch (first) {
+    case 'orders':
+      return '/marketplace';
+    case 'events' || 'alerts' || 'marketplace' || 'reset-password' || 'wallet':
+      return '/${segments.join('/')}$query';
+    case 'chat' || 'group-buys' || 'stays' || 'deliveries' || 'demands' || 'people':
+      return segments.length > 1 ? '/$first/${segments[1]}' : '/$first';
+    default:
+      return '/';
+  }
+}
+
+/// Caminhos dos links (e-mail, App Links e Universal Links) que não são telas do app: a seção mais próxima.
+/// `null` quando o caminho já é uma tela.
+String? deepLinkRedirect(Uri uri) {
+  final segments = uri.pathSegments.where((s) => s.isNotEmpty).toList();
+  if (segments.length < 2) return null;
+  return switch (segments.first) {
+    'events' => '/events',
+    'alerts' => '/alerts',
+    'orders' => '/marketplace',
+    _ => null,
+  };
+}
+
 /// Rotas com guard de auth e onboarding: sem token → /login; com token sem território → /onboarding; com território → /home.
 final goRouterProvider = Provider<GoRouter>((ref) {
   final config = ref.watch(appConfigProvider);
@@ -91,14 +129,19 @@ final goRouterProvider = Provider<GoRouter>((ref) {
   final hasTerritory = territory.valueOrNull != null && territory.valueOrNull!.isNotEmpty;
 
   return GoRouter(
-    initialLocation: '/',
+    initialLocation: initialLocationFor(Uri.base),
     redirect: (BuildContext context, GoRouterState state) {
+      // Link aberto no app instalado (App Links / Universal Links) para um caminho sem tela própria.
+      final linked = deepLinkRedirect(state.uri);
+      if (linked != null) return linked;
       final location = state.matchedLocation;
 
       // Galeria do design system: sem login, só quando habilitada no build.
       if (location == '/design-system' && DesignSystemGalleryScreen.enabled) {
         return null;
       }
+      // Nova senha pelo link do e-mail: abre com ou sem sessão.
+      if (location == '/reset-password') return null;
       if (auth.isLoading) return null;
       if (!hasToken) {
         if (location == '/login') return null;
@@ -130,6 +173,13 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/login',
         builder: (_, __) => LoginScreen(bffBaseUrl: config.bffBaseUrl),
+      ),
+      GoRoute(
+        path: '/reset-password',
+        builder: (_, state) => ResetPasswordScreen(
+          email: state.uri.queryParameters['email'],
+          token: state.uri.queryParameters['token'],
+        ),
       ),
       GoRoute(
         path: '/onboarding',
@@ -235,6 +285,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       _fadeRoute(
         path: '/residency-requests',
         builder: (_, __) => const ResidencyRequestsScreen(),
+      ),
+      _fadeRoute(
+        path: '/territory-finance',
+        builder: (_, __) => const TerritoryFinanceScreen(),
       ),
       _fadeRoute(
         path: '/metrics',

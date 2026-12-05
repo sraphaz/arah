@@ -31,6 +31,24 @@ class AuthRepository {
     return data['exists'] == true;
   }
 
+  /// Pede o link de nova senha (a resposta é a mesma exista ou não a conta).
+  Future<void> forgotPassword(String email) async {
+    await _client().post('auth', 'forgot-password', body: {'email': email.trim()});
+  }
+
+  /// Troca a senha com o código do link (uso único). Código inválido ou vencido: ApiException 400.
+  Future<void> resetPassword({
+    required String email,
+    required String token,
+    required String newPassword,
+  }) async {
+    await _client().post('auth', 'reset-password', body: {
+      'email': email.trim(),
+      'token': token.trim(),
+      'newPassword': newPassword,
+    });
+  }
+
   /// Login com Google: Google Sign-In → Firebase Auth → BFF auth/social (externalId = Firebase UID).
   Future<AuthSession?> loginWithGoogle() async {
     final googleSignIn = GoogleSignIn(
@@ -50,7 +68,10 @@ class AuthRepository {
     if (firebaseUser == null) throw ApiException('Firebase não retornou usuário');
 
     final displayName = firebaseUser.displayName ?? firebaseUser.email ?? 'User';
+    // O backend confere este token no Firebase; sem ele o login social é recusado.
+    final idToken = await firebaseUser.getIdToken();
     final body = <String, dynamic>{
+      'idToken': idToken,
       'authProvider': 'google',
       'externalId': firebaseUser.uid,
       'displayName': displayName,

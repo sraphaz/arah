@@ -15,6 +15,9 @@ Um produto, um código, um app Flutter, múltiplas governanças e instalações.
 | [Backlog](BACKLOG.md) | TE-00…24, dependências, aceites e marcos |
 | [Spec SDD](../../specs/platform/territorial-expansion.spec.yaml) | Critérios de aceite pendentes |
 | [ADR-025](../../architecture/adrs/ADR-025-territorial-expansion-managed-cells.md) | Decisão proposta e alternativas |
+| [Matriz TE-00](EVIDENCE_MATRIX.md) | Evidência código × proposta, dedup de issues |
+| [Revisão TE-01](REVIEW.md) | Lacunas, ACs refinados, nova ordem do backlog |
+| [Piloto custo zero](FREE_TIER_PILOT.md) | TE-25: 1–3 territórios em infraestrutura gratuita |
 
 ## Baseline: não reimplementar
 - [README](../../../README.md): Clean Architecture, API .NET, BFF, Flutter, território geográfico neutro.

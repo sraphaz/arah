@@ -98,3 +98,7 @@ Toda configuração externa (secrets GitHub, Stripe, backup agendado, fechar iss
 ## Referências
 
 - [FASE58](./FASE58.md) · [scripts/run-local-stack.ps1](../../scripts/run-local-stack.ps1)
+
+## Adendo — ativação territorial (2026-12-05)
+
+[TE-01/04–08/12/16/17](../handoff/territorial-expansion/BACKLOG.md): validar provedor, IaC core/célula, isolamento, provisionamento idempotente e teste do segundo território, rollout/restore mínimos. Reconciliar PSP legado Stripe com [IPaymentProvider/Asaas](../ops/PAGAMENTOS_PROVEDOR.md); não fechar #389 sem evidência real. [Plano operacional](../handoff/territorial-expansion/OPERATIONS.md).

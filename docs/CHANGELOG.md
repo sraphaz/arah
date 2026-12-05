@@ -13,7 +13,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 - **Antes**: as sessões (refresh tokens) ficavam na memória da API. Cada deploy ou reinício deslogava todo mundo, e com duas instâncias a renovação falhava quando caía na outra.
 - **Agora**: com `Persistence__Provider=Postgres`, ficam na tabela `refresh_tokens` (só o hash do token, a pessoa e a validade). Usar o token o apaga na mesma instrução, então dois pedidos de renovação ao mesmo tempo não renovam duas vezes. A validade segue `RefreshToken__RefreshTokenValidity` (padrão 7 dias).
-- **Encerrar sessões**: trocar a senha e excluir a conta encerram todas as sessões da pessoa, em qualquer aparelho e instância.
+- **Encerrar sessões**: trocar a senha e excluir a conta encerram todas as sessões da pessoa, em qualquer aparelho e instância. Renovar com uma sessão encerrada, vencida ou já usada responde 401 (antes 400).
 
 ### Mercado — Dinheiro sem corrida (2026-12-05)
 

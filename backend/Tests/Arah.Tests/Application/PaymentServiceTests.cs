@@ -236,4 +236,22 @@ public sealed class PaymentServiceTests
         Assert.Equal(CheckoutStatus.Canceled, (await _checkoutRepository.GetByIdAsync(checkout.Id, CancellationToken.None))!.Status);
         provider.Verify(p => p.RefundAsync("ch_late", null, It.IsAny<string?>(), It.IsAny<CancellationToken>()), Times.Exactly(2));
     }
+
+    [Fact]
+    public async Task ConfirmPaymentAsync_WhenTheOrderWasCanceledAndTheChargeIsNotPaid_SaysSoWithoutRefunding()
+    {
+        var (_, checkout) = await SeedStoreAndCheckoutAsync(CheckoutStatus.Canceled);
+        var provider = new Mock<IPaymentProvider>();
+        provider.Setup(p => p.GetChargeAsync("ch_open", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(OperationResult<ProviderCharge>.Success(
+                new ProviderCharge("ch_open", checkout.Id, ChargeStatus.Pending, 11000, null, null, null, null, null)));
+        var service = new PaymentService(_checkoutRepository, _paymentGateway, _sellerPayoutService, new InMemoryUnitOfWork(),
+            paymentProvider: provider.Object);
+
+        var result = await service.ConfirmPaymentAsync(checkout.Id, "ch_open", CancellationToken.None);
+
+        Assert.Equal(PaymentService.CanceledOrderNotPaid, result.Error);
+        Assert.False(Arah.Api.Controllers.PaymentProviderWebhookController.ShouldRetry(result.Error));
+        provider.Verify(p => p.RefundAsync(It.IsAny<string>(), It.IsAny<long?>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
 }

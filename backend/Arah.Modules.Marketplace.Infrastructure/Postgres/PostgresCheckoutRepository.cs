@@ -15,7 +15,10 @@ public sealed class PostgresCheckoutRepository : ICheckoutRepository
 
     public async Task<Checkout?> GetByIdAsync(Guid checkoutId, CancellationToken cancellationToken)
     {
+        // Sem rastreamento, como as outras leituras: UpdateAsync anexa um registro novo, e um registro já
+        // rastreado com o mesmo Id faria o EF recusar a atualização.
         var record = await _dbContext.Checkouts
+            .AsNoTracking()
             .FirstOrDefaultAsync(c => c.Id == checkoutId, cancellationToken);
         return record?.ToDomain();
     }

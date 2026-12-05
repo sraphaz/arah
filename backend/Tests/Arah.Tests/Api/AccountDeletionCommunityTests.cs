@@ -29,7 +29,7 @@ public sealed class AccountDeletionCommunityTests
 {
     private static readonly DateOnly Today = DateOnly.FromDateTime(DateTime.UtcNow);
 
-    private sealed record Setup(ApiFactory Factory, HttpClient Client, Guid TerritoryId, Guid Leaving, Guid Neighbor);
+    private sealed record Setup(ApiFactory Factory, HttpClient Client, Guid TerritoryId, Guid Leaving, Guid Neighbor, string LeavingRefreshToken = "");
 
     private static async Task<Setup> CreateAsync()
     {
@@ -50,7 +50,7 @@ public sealed class AccountDeletionCommunityTests
                 CancellationToken.None);
         }
 
-        return new Setup(factory, client, territoryId, leaving.User.Id, neighbor.User.Id);
+        return new Setup(factory, client, territoryId, leaving.User.Id, neighbor.User.Id, leaving.RefreshToken);
     }
 
     private static T Ok<T>(CommunityResult<T> result)
@@ -72,6 +72,7 @@ public sealed class AccountDeletionCommunityTests
         var sold = Guid.NewGuid();
         var bought = Guid.NewGuid();
         var eventId = Guid.NewGuid();
+        Guid avatarId;
         using (var scope = s.Factory.Services.CreateScope())
         {
             var sp = scope.ServiceProvider;
@@ -86,6 +87,14 @@ public sealed class AccountDeletionCommunityTests
                 20m, 2m, 22m, now, now), ct);
             await sp.GetRequiredService<ITerritoryEventRepository>().AddAsync(new TerritoryEvent(eventId, s.TerritoryId, "Mutirão da praia",
                 null, now.AddDays(5), null, -23.5, -45.1, null, s.Leaving, MembershipRole.Resident, EventStatus.Scheduled, now, now), ct);
+            var avatar = new Arah.Domain.Media.MediaAsset(Guid.NewGuid(), s.Leaving, Arah.Domain.Media.MediaType.Image, "image/jpeg",
+                $"avatars/{s.Leaving}.jpg", 1024, 64, 64, "checksum", now, null, null);
+            await sp.GetRequiredService<Arah.Application.Interfaces.Media.IMediaAssetRepository>().AddAsync(avatar, ct);
+            var users = sp.GetRequiredService<IUserRepository>();
+            var me = (await users.GetByIdAsync(s.Leaving, ct))!;
+            me.UpdateAvatar(avatar.Id);
+            await users.UpdateAsync(me, ct);
+            avatarId = avatar.Id;
             await sp.GetRequiredService<IUnitOfWork>().CommitAsync(ct);
         }
 
@@ -116,10 +125,15 @@ public sealed class AccountDeletionCommunityTests
             Assert.Equal(CheckoutStatus.Canceled, (await checkouts.GetByIdAsync(sold, ct))!.Status);
             Assert.Equal(CheckoutStatus.Canceled, (await checkouts.GetByIdAsync(bought, ct))!.Status);
             Assert.Equal(EventStatus.Canceled, (await sp.GetRequiredService<ITerritoryEventRepository>().GetByIdAsync(eventId, ct))!.Status);
+            var photo = await sp.GetRequiredService<Arah.Application.Interfaces.Media.IMediaAssetRepository>().GetByIdAsync(avatarId, ct);
+            Assert.True(photo!.IsDeleted);
         }
 
-        // O login de antes da exclusão não vale mais.
+        // O login de antes da exclusão não vale mais: nem o token, nem a renovação.
         Assert.Equal(HttpStatusCode.Unauthorized, (await s.Client.GetAsync("api/v1/users/me/export")).StatusCode);
+        using var anonymous = s.Factory.CreateClient();
+        var refresh = await anonymous.PostAsJsonAsync("api/v1/auth/refresh", new { refreshToken = s.LeavingRefreshToken });
+        Assert.Equal(HttpStatusCode.Unauthorized, refresh.StatusCode);
     }
 
     [Fact]

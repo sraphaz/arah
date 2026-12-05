@@ -267,10 +267,14 @@ public sealed class AccountContentRetirement
     private async Task<int> CancelUnpaidAsync(IReadOnlyList<Checkout> orders, DateTime now, CancellationToken ct)
     {
         var canceled = 0;
-        foreach (var order in orders.Where(o => o.Status is CheckoutStatus.Created or CheckoutStatus.AwaitingPayment))
+        foreach (var listed in orders.Where(o => o.Status is CheckoutStatus.Created or CheckoutStatus.AwaitingPayment))
         {
+            // Relido logo antes de cancelar: um pagamento confirmado nesse meio-tempo não é sobrescrito. Se ele
+            // ainda chegar depois do cancelamento, o PaymentService devolve o dinheiro.
+            var order = await _checkouts!.GetByIdAsync(listed.Id, ct);
+            if (order is null || order.Status is not (CheckoutStatus.Created or CheckoutStatus.AwaitingPayment)) continue;
             order.SetStatus(CheckoutStatus.Canceled, now);
-            await _checkouts!.UpdateAsync(order, ct);
+            await _checkouts.UpdateAsync(order, ct);
             canceled++;
         }
 

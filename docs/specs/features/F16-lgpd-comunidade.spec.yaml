@@ -35,9 +35,9 @@ acceptance:
     status: covered
     covered_by: "FullyQualifiedName~AccountDeletionCommunityTests.DeletingTheAccount_ClosesShopAndEvents_ExportsEverything_AndRevokesTheLogin|FullyQualifiedName~AccountDeletionCommunityTests.DeletingTheAccount_WaitsForPaidSalesToBePaidOut"
   - id: AC-F16L-5
-    then: "depois da exclusão, o token e a renovação emitidos antes não valem mais (401)"
+    then: "depois da exclusão, o token e a renovação emitidos antes não valem mais (401); o prefixo de conta excluída é reservado no login"
     status: covered
-    covered_by: "FullyQualifiedName~AccountDeletionCommunityTests.DeletingTheAccount_ClosesShopAndEvents_ExportsEverything_AndRevokesTheLogin"
+    covered_by: "FullyQualifiedName~AccountDeletionCommunityTests.DeletingTheAccount_ClosesShopAndEvents_ExportsEverything_AndRevokesTheLogin|FullyQualifiedName~AuthService2FATests.LoginSocialAsync_RefusesTheReservedDeletedAccountPrefix"
   - id: AC-F16L-6
     when: "Quando a pessoa exporta os dados"
     then: "a exportação traz também mensagens enviadas, lojas, produtos, pedidos (como compradora e como vendedora), pontos sugeridos no mapa, arquivos enviados e assinaturas"

@@ -248,6 +248,40 @@ public sealed class MediaService
     }
 
     /// <summary>
+    /// Exclusão da conta (LGPD): apaga o arquivo do armazenamento primeiro e só então marca a mídia como
+    /// apagada. Se o armazenamento falhar, nada é marcado e a falha volta para quem chamou (a exclusão da
+    /// conta para e pode ser repetida), para o arquivo não ficar esquecido.
+    /// </summary>
+    public async Task<OperationResult> PurgeForAccountRemovalAsync(Guid mediaAssetId, Guid userId, CancellationToken cancellationToken = default)
+    {
+        var mediaAsset = await _mediaAssetRepository.GetByIdAsync(mediaAssetId, cancellationToken);
+        if (mediaAsset is null || mediaAsset.UploadedByUserId != userId)
+        {
+            return OperationResult.Success();
+        }
+
+        try
+        {
+            await _storageService.DeleteAsync(mediaAsset.StorageKey, cancellationToken);
+        }
+        catch (Exception)
+        {
+            return OperationResult.Failure("Could not remove the profile photo from storage. Try again in a few minutes.");
+        }
+
+        if (!mediaAsset.IsDeleted)
+        {
+            var now = DateTime.UtcNow;
+            mediaAsset.Delete(userId, now);
+            await _mediaAssetRepository.UpdateAsync(mediaAsset, cancellationToken);
+            await _mediaAttachmentRepository.DeleteByMediaAssetIdAsync(mediaAssetId, cancellationToken);
+            await _unitOfWork.CommitAsync(cancellationToken);
+        }
+
+        return OperationResult.Success();
+    }
+
+    /// <summary>
     /// Deleta uma mídia (soft delete).
     /// </summary>
     public async Task<OperationResult> DeleteMediaAsync(

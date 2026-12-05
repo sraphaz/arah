@@ -98,10 +98,15 @@ public sealed class AccountDeletionService
             null, // PasswordHash removido
             user.CreatedAtUtc); // Manter data de criação para estatísticas
 
-        // A foto de perfil sai do armazenamento (não só do perfil).
+        // A foto de perfil sai do armazenamento (não só do perfil). Se o armazenamento falhar, a exclusão para
+        // aqui e pode ser repetida: o que já foi encerrado continua encerrado.
         if (_media is not null && user.AvatarMediaAssetId is { } avatarId)
         {
-            await _media.DeleteMediaAsync(avatarId, user.Id, cancellationToken);
+            var purged = await _media.PurgeForAccountRemovalAsync(avatarId, user.Id, cancellationToken);
+            if (purged.IsFailure)
+            {
+                return Result<bool>.Failure(purged.Error ?? "Could not remove the profile photo.");
+            }
         }
 
         await _userRepository.UpdateAsync(anonymizedUser, cancellationToken);

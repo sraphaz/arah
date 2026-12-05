@@ -38,6 +38,9 @@ public sealed class PaymentService
     /// <summary>Pagamento que chegou para um pedido já cancelado e foi devolvido a quem pagou.</summary>
     public const string CanceledOrderRefunded = "The order was canceled; the payment was refunded.";
 
+    /// <summary>Pedido cancelado cuja cobrança não está paga: nada a devolver (se for paga depois, o aviso volta).</summary>
+    public const string CanceledOrderNotPaid = "The order was canceled; its charge is not paid, so there is nothing to refund.";
+
     public PaymentService(
         ICheckoutRepository checkoutRepository,
         IPaymentGateway paymentGateway,
@@ -230,15 +233,17 @@ public sealed class PaymentService
             return Result<PaymentConfirmResult>.Failure("Payment does not belong to this transaction.");
         }
 
-        if (charge.Value.Status == ChargeStatus.Paid)
+        switch (charge.Value.Status)
         {
-            var refund = await _paymentProvider.RefundAsync(gatewayPaymentId, null, $"Pedido {checkout.Id.ToString()[..8]} cancelado", cancellationToken);
-            if (refund.IsFailure)
-            {
-                return Result<PaymentConfirmResult>.Failure(PaymentProviderErrors.Unavailable);
-            }
+            case ChargeStatus.Refunded:
+                return Result<PaymentConfirmResult>.Failure(CanceledOrderRefunded);
+            case ChargeStatus.Paid:
+                // A cobrança é relida antes: um aviso repetido depois do estorno cai em Refunded acima e não
+                // estorna de novo.
+                var refund = await _paymentProvider.RefundAsync(gatewayPaymentId, null, $"Pedido {checkout.Id.ToString()[..8]} cancelado", cancellationToken);
+                return Result<PaymentConfirmResult>.Failure(refund.IsFailure ? PaymentProviderErrors.Unavailable : CanceledOrderRefunded);
+            default:
+                return Result<PaymentConfirmResult>.Failure(CanceledOrderNotPaid);
         }
-
-        return Result<PaymentConfirmResult>.Failure(CanceledOrderRefunded);
     }
 }

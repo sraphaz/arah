@@ -26,7 +26,7 @@ acceptance:
 
 harness:
   commands:
-    - "python3 frontend/arah.app/tool/test_configure_app_links.py"
+    - "scripts/harness/app-ux-checks.sh"
   agents:
     - flutter
 

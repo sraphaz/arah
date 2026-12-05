@@ -20,6 +20,10 @@ public sealed class EventReminderWorker : BackgroundService
     private readonly ILogger<EventReminderWorker> _logger;
     private readonly TimeSpan _processingInterval = TimeSpan.FromHours(1); // Verifica a cada hora
 
+    // Fim (exclusivo) da janela já tratada nesta execução do processo: a próxima janela começa
+    // exatamente aí, sem sobrepor (lembrete duplicado) nem deixar buraco.
+    private DateTime? _lastWindowEndUtc;
+
     public EventReminderWorker(
         IServiceScopeFactory scopeFactory,
         ILogger<EventReminderWorker> logger)
@@ -65,10 +69,9 @@ public sealed class EventReminderWorker : BackgroundService
         var baseUrl = scope.ServiceProvider.GetService<Arah.Application.Common.PublicLinks>()?.BaseUrl
             ?? configuration?[Arah.Application.Common.PublicLinks.ConfigurationKey] ?? string.Empty;
 
-        // Calcular janela de 24 horas: agora + 24h ± 1 hora (para pegar eventos que começam entre 23h e 25h)
+        // Eventos que começam por volta de 24 h a partir de agora; janelas consecutivas não se sobrepõem.
         var now = DateTime.UtcNow;
-        var reminderWindowStart = now.AddHours(23);
-        var reminderWindowEnd = now.AddHours(25);
+        var (reminderWindowStart, reminderWindowEnd) = ReminderWindow(now, _lastWindowEndUtc);
 
         // Buscar eventos agendados que começam na janela de 24 horas usando bounding box global
         // (latitude -90 a 90, longitude -180 a 180 cobre todo o globo)
@@ -79,11 +82,15 @@ public sealed class EventReminderWorker : BackgroundService
             null, // Todos os territórios
             cancellationToken);
 
-        // Filtrar apenas eventos agendados
-        events = events.Where(e => e.Status == EventStatus.Scheduled).ToList();
+        // Filtrar apenas eventos agendados; o fim da janela é exclusivo (o repositório inclui o limite)
+        events = events
+            .Where(e => e.Status == EventStatus.Scheduled)
+            .Where(e => e.StartsAtUtc >= reminderWindowStart && e.StartsAtUtc < reminderWindowEnd)
+            .ToList();
 
         if (events.Count == 0)
         {
+            _lastWindowEndUtc = reminderWindowEnd;
             return;
         }
 
@@ -186,5 +193,29 @@ public sealed class EventReminderWorker : BackgroundService
                 _logger.LogError(ex, "Error processing reminder for event {EventId}", evt.Id);
             }
         }
+
+        _lastWindowEndUtc = reminderWindowEnd;
+    }
+
+    /// <summary>
+    /// Janela de eventos a lembrar: <c>[início, fim)</c> com fim = agora + 24 h. Na primeira execução o
+    /// início é agora + 23 h; depois, o fim da janela anterior (nunca antes de agora). Antes a janela tinha
+    /// 2 h e rodava a cada 1 h, então cada evento recebia o lembrete duas vezes.
+    /// </summary>
+    public static (DateTime StartUtc, DateTime EndUtc) ReminderWindow(DateTime nowUtc, DateTime? previousEndUtc)
+    {
+        var end = nowUtc.AddHours(24);
+        var start = previousEndUtc ?? nowUtc.AddHours(23);
+        if (start < nowUtc)
+        {
+            start = nowUtc;
+        }
+
+        if (start > end)
+        {
+            start = end;
+        }
+
+        return (start, end);
     }
 }

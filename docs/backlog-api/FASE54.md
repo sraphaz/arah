@@ -98,3 +98,7 @@ Toda configuração externa (secrets GitHub, Stripe, backup agendado, fechar iss
 ## Referências
 
 - [FASE58](./FASE58.md) · [scripts/run-local-stack.ps1](../../scripts/run-local-stack.ps1)
+
+## Adendo — lembrete de evento sem duplicidade (2026-12-05)
+
+- TE-25.8: `EventReminderWorker.ReminderWindow` faz janelas consecutivas sem sobreposição; antes cada evento recebia o lembrete duas vezes. Testes em `EventReminderWorkerTests`. Um reinício dentro da mesma hora ainda pode repetir lembretes (marcador persistido fica para depois, se necessário).

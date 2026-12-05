@@ -20,6 +20,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - **API**: `GET territories/{id}/finance` (resumo do período: vendas pagas, valor, taxa, divisão e saldo da plataforma; `days` opcional), `GET|POST territories/{id}/finance/managers`, `GET …/managers/candidates?q=` e `DELETE …/managers/{userId}`. As rotas antigas (`platform-financial`, `payout-config`, `payouts/consolidated`) passam a aceitar a gestão financeira.
 - **Limite**: até `TerritoryFinance__MaxManagers` pessoas (padrão 3), garantido mesmo com nomeações ao mesmo tempo. Período padrão `TerritoryFinance__OverviewDays` (30) e máximo `TerritoryFinance__MaxOverviewDays` (366); valores inválidos impedem a API de subir.
 - **App**: "Finanças do território" em Serviços → Governança, só para a curadoria e a gestão: números do período (7, 30 ou 90 dias), divisão da taxa, saldo e a lista da gestão, com "Nomear morador" para a curadoria e "Sair da gestão" para quem está nela.
+### App — Links abrem o app instalado (2026-12-05)
+
+- **App Links (Android) e Universal Links (iOS)**: os links dos e-mails (pedido, evento, alerta, nova senha) e o QR de "Receber" da carteira abrem o app instalado; sem o app, abrem o site.
+- **Configurável**: domínio e dados públicos de assinatura vêm das variáveis do repositório `APP_LINK_HOST`, `APP_LINK_ANDROID_SHA256` e `APP_LINK_IOS_TEAM_ID`. O CD aplica no Android e no iOS com `tool/configure_app_links.py` e, no novo job App Web, gera o site com `.well-known/assetlinks.json` e `apple-app-site-association` (artefato `arah-app-web`, também na release); publicar esse site no domínio é o passo manual. Sem `APP_LINK_HOST`, nada muda. Passo a passo em `docs/ops/APP_LINKS.md`.
+- **Rotas**: no app, caminhos de link sem tela própria vão para a seção mais próxima (`/events/{id}` → Eventos, `/orders/{id}` → Mercado, `/alerts/{id}` → Alertas), também quando o app já está aberto.
 
 ### Corrigido — lembrete de evento enviado em dobro (2026-12-05)
 

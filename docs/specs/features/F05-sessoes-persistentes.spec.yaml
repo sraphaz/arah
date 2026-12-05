@@ -1,0 +1,41 @@
+id: F05-sessoes-persistentes
+version: "1.0.0"
+title: "FASE5 — Sessões (refresh tokens) persistentes e encerráveis"
+owner: backend
+status: active
+phase: FASE5
+
+intent: |
+  Os refresh tokens ficavam na memória da API: deploy e reinício deslogavam todos, e com mais de uma instância a
+  renovação falhava. Com Postgres, passam para a tabela refresh_tokens (só o hash), com uso único atômico
+  (DELETE ... RETURNING). Trocar a senha e excluir a conta encerram todas as sessões da pessoa.
+
+acceptance:
+  - id: AC-F05S-1
+    then: "um refresh token renova uma vez só; token desconhecido, vazio ou vencido é recusado"
+    status: covered
+    covered_by: "FullyQualifiedName~RefreshTokenStoreTests"
+  - id: AC-F05S-2
+    then: "encerrar as sessões de uma pessoa invalida todos os tokens dela e nenhum de outra pessoa"
+    status: covered
+    covered_by: "FullyQualifiedName~RefreshTokenStoreTests.RevokeAll_EndsEverySessionOfThatPersonOnly"
+  - id: AC-F05S-3
+    then: "excluir a conta encerra as sessões abertas"
+    status: covered
+    covered_by: "FullyQualifiedName~AccountDeletionServiceTests.AnonymizeUserDataAsync_EndsEveryOpenSession"
+  - id: AC-F05S-4
+    then: "com Postgres, as sessões sobrevivem a reinícios e valem em qualquer instância"
+    status: manual
+    evidence: "PostgresRefreshTokenStore + migração AddRefreshTokens; RefreshTokenStoreTests roda o mesmo contrato no Postgres com ARAH_TEST_POSTGRES."
+
+harness:
+  commands:
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~RefreshTokenStoreTests|FullyQualifiedName~AccountDeletionServiceTests\""
+  agents:
+    - backend
+
+links:
+  docs:
+    - docs/backlog-api/FASE5.md
+  tests:
+    - "FullyQualifiedName~RefreshTokenStoreTests"

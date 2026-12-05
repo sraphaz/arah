@@ -17,6 +17,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 ### Segurança operacional — produção exige banco durável (2026-12-05)
 
 - A API recusa subir em `Production` com `Persistence:Provider` diferente de `Postgres` ou sem `ConnectionStrings:Postgres`. Antes, a falta da variável caía em InMemory e os dados sumiam no reinício. Staging, Development e Testing não mudam. Primeiro passo do piloto gratuito (TE-25.1, proposto no PR #576).
+### Conta — Sessões que sobrevivem ao deploy (2026-12-05)
+
+- **Antes**: as sessões (refresh tokens) ficavam na memória da API. Cada deploy ou reinício deslogava todo mundo, e com duas instâncias a renovação falhava quando caía na outra.
+- **Agora**: com `Persistence__Provider=Postgres`, ficam na tabela `refresh_tokens` (só o hash do token, a pessoa e a validade). Usar o token o apaga na mesma instrução, então dois pedidos de renovação ao mesmo tempo não renovam duas vezes. A validade segue `RefreshToken__RefreshTokenValidity` (padrão 7 dias).
+- **Encerrar sessões**: trocar a senha e excluir a conta encerram todas as sessões da pessoa, em qualquer aparelho e instância. Renovar com uma sessão encerrada, vencida ou já usada responde 401 (antes 400).
 
 ### Mercado — Dinheiro sem corrida (2026-12-05)
 
@@ -25,6 +30,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - **Repasse e estorno do mesmo pedido nunca juntos**: o repasse trava os pedidos do lote e relê a lista; um pedido estornado nesse meio-tempo não entra.
 - **Pagar e cancelar ao mesmo tempo**: o pedido só vira "pago" se ainda estiver esperando pagamento, e só é cancelado se ainda não foi pago. Se a exclusão de conta cancelar o pedido enquanto o Pix é conferido, o dinheiro volta para quem pagou.
 - A trava usa o próprio Postgres (`pg_advisory_lock`), então vale entre várias instâncias da API sem configuração nova.
+
 ### Conta — Recuperação de senha que funciona (2026-12-05)
 
 - **Antes**: o e-mail de "esqueci minha senha" trazia um link com um código que não era guardado em lugar nenhum, e não havia como trocar a senha com ele.

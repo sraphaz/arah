@@ -520,7 +520,17 @@ public static class ServiceCollectionExtensions
         services.AddGeoIntegrationServices(configuration);
         services.AddSingleton<ITokenService, JwtTokenService>();
         services.Configure<Arah.Infrastructure.InMemory.RefreshTokenOptions>(configuration.GetSection("RefreshToken"));
-        services.AddSingleton<Arah.Application.Interfaces.IRefreshTokenStore, Arah.Infrastructure.InMemory.InMemoryRefreshTokenStore>();
+        // Com Postgres, as sessões ficam no banco (sobrevivem a reinícios e valem entre instâncias).
+        if (string.Equals(configuration.GetValue<string>("Persistence:Provider"), "Postgres", StringComparison.OrdinalIgnoreCase))
+        {
+            services.AddSingleton<Arah.Application.Interfaces.IRefreshTokenStore>(sp => new Arah.Infrastructure.Postgres.PostgresRefreshTokenStore(
+                configuration.GetConnectionString("Postgres")!,
+                sp.GetService<Microsoft.Extensions.Options.IOptions<Arah.Infrastructure.InMemory.RefreshTokenOptions>>()));
+        }
+        else
+        {
+            services.AddSingleton<Arah.Application.Interfaces.IRefreshTokenStore, Arah.Infrastructure.InMemory.InMemoryRefreshTokenStore>();
+        }
         services.AddSingleton<Arah.Infrastructure.Security.ISecretsService, Arah.Infrastructure.Security.EnvironmentSecretsService>();
 
         return services;

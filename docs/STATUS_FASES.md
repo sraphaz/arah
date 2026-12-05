@@ -36,6 +36,7 @@
 **Teste de fumaça do piloto**: ✅ health, login social protegido, cadastro, foto e exclusão de conta OK em `arah-piloto`  
 
 **Como testar o piloto (README)**: ✅ APK mais recente, instalação no Android, conta e feedback  
+**Primeiro acesso no app (piloto)**: ✅ permissões de localização/notificação declaradas, lista de territórios sem GPS, voltar funcionando  
 **Moeda (UX)**: ✅ valores em reais no formato do idioma (R$ 18,00)  
 **Mercado: estoque e e-mails (FASE55)**: ✅ estoque opcional por produto (segura unidades de pedidos não pagos por `Marketplace__CheckoutHoldMinutes`), e-mail de pedido só após o pagamento, links pelo `BaseUrl` do deploy  
 **Sessões persistentes (FASE5)**: ✅ com Postgres, as sessões ficam no banco (deploy e várias instâncias não derrubam o login); trocar a senha ou excluir a conta encerra todas  

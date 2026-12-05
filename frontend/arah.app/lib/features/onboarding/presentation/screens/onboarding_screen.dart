@@ -56,9 +56,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Future<void> _requestLocationAndRefresh() async {
     if (_requestingLocation) return;
     setState(() => _requestingLocation = true);
-    await ref.read(geoLocationStateProvider.notifier).fetch();
+    try {
+      await ref.read(geoLocationStateProvider.notifier).fetch();
+    } finally {
+      if (mounted) setState(() => _requestingLocation = false);
+    }
     if (!mounted) return;
-    setState(() => _requestingLocation = false);
     // Forçar rebuild para o ícone/estado de localização atualizar logo após a permissão (evita ter de clicar de novo).
     setState(() {});
   }
@@ -92,8 +95,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   /// ao ficar sem token, o redirect envia para /login. Não chamar context.go para não
   /// disputar com o redirect (que poderia ainda ver token antigo).
   Future<void> _goBackToLogin(BuildContext context) async {
-    await ref.read(selectedTerritoryIdProvider.notifier).setTerritoryId(null);
-    await ref.read(authStateProvider.notifier).logout();
+    try {
+      await ref.read(selectedTerritoryIdProvider.notifier).setTerritoryId(null);
+      await ref.read(authStateProvider.notifier).logout();
+    } catch (_) {
+      // Mesmo com falha ao limpar algo, voltar para o login: o botão não pode ficar sem efeito.
+      ref.read(authStateProvider.notifier).setSession(null);
+    }
     // Navega na próxima frame para o estado de auth já estar atualizado no router.
     if (!context.mounted) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {

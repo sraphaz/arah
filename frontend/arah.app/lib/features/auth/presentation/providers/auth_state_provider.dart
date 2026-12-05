@@ -52,8 +52,12 @@ class AuthStateNotifier extends AsyncNotifier<AuthSession?> {
     } catch (_) {
       // Melhor esforço: sair da conta não pode falhar por causa do push.
     }
-    await ref.read(authRepositoryProvider).logout();
-    state = const AsyncData(null);
+    try {
+      await ref.read(authRepositoryProvider).logout();
+    } finally {
+      // A sessão local sempre termina, mesmo que limpar algo do aparelho falhe.
+      state = const AsyncData(null);
+    }
   }
 
   void setSession(AuthSession? session) {

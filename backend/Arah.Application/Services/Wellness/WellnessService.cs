@@ -157,6 +157,8 @@ public sealed class WellnessService
     private readonly TimeZoneInfo _timeZone;
     private readonly IOutbox? _outbox;
 
+    private readonly IResourceLock _locks;
+
     public WellnessService(
         IWellnessRepository repo,
         ITerritoryMembershipRepository memberships,
@@ -168,8 +170,10 @@ public sealed class WellnessService
         IReceivingAccountRepository? receivingAccounts = null,
         IPaymentProvider? paymentProvider = null,
         WellnessOptions? options = null,
-        IOutbox? outbox = null)
+        IOutbox? outbox = null,
+        IResourceLock? locks = null)
     {
+        _locks = locks ?? NoResourceLock.Instance;
         _outbox = outbox;
         _repo = repo;
         _memberships = memberships;
@@ -1005,10 +1009,18 @@ public sealed class WellnessService
     private async Task RefundAsync(WellnessBooking booking, CancellationToken ct)
     {
         if (booking.RefundStatus != WellnessRefundStatus.Pending) return;
-        if (_paymentProvider is not null && booking.GatewayPaymentId is { } chargeId)
+        var chargeId = _paymentProvider is null ? null : booking.GatewayPaymentId;
+
+        // Uma cobrança por vez (worker e cancelamento ao mesmo tempo, por exemplo), até a anotação: relida dentro
+        // da trava, a vaga já estornada não é estornada de novo.
+        await using var held = chargeId is null
+            ? await NoResourceLock.Instance.AcquireAsync(Array.Empty<string>(), ct)
+            : await _locks.AcquireAsync(new[] { ResourceLockKeys.Charge(chargeId) }, ct);
+        if (chargeId is not null)
         {
+            if ((await _repo.GetBookingAsync(booking.Id, ct))?.RefundStatus != WellnessRefundStatus.Pending) return;
             // Já estornado no provedor (tentativa anterior que caiu antes de anotar): só anota.
-            var charge = await _paymentProvider.GetChargeAsync(chargeId, ct);
+            var charge = await _paymentProvider!.GetChargeAsync(chargeId, ct);
             if (charge.IsFailure) return;
             if (charge.Value!.Status != ChargeStatus.Refunded)
             {
@@ -1027,6 +1039,7 @@ public sealed class WellnessService
     private async Task RefundDuplicateAsync(WellnessBooking booking, string duplicateChargeId, CancellationToken ct)
     {
         if (_paymentProvider is null) return;
+        await using var held = await _locks.AcquireAsync(new[] { ResourceLockKeys.Charge(duplicateChargeId) }, ct);
         var charge = await _paymentProvider.GetChargeAsync(duplicateChargeId, ct);
         if (charge.IsFailure || charge.Value!.Reference != booking.Id || charge.Value.Status != ChargeStatus.Paid) return;
         await _paymentProvider.RefundAsync(duplicateChargeId, null, "Cobrança repetida (bem-estar)", ct);

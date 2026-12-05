@@ -48,6 +48,7 @@ public sealed class PaymentService
     private readonly IUserRepository? _users;
     private readonly EmailQueueService? _emails;
     private readonly PublicLinks? _links;
+    private readonly IResourceLock _locks;
 
     public PaymentService(
         ICheckoutRepository checkoutRepository,
@@ -61,8 +62,10 @@ public sealed class PaymentService
         IStoreRepository? stores = null,
         IUserRepository? users = null,
         EmailQueueService? emails = null,
-        PublicLinks? links = null)
+        PublicLinks? links = null,
+        IResourceLock? locks = null)
     {
+        _locks = locks ?? NoResourceLock.Instance;
         _paymentProvider = paymentProvider;
         _checkoutItems = checkoutItems;
         _storeItems = storeItems;
@@ -138,11 +141,16 @@ public sealed class PaymentService
             return Result<PaymentInitiateResult>.Failure(gatewayResult.Error ?? "Payment initiation failed.");
         }
 
-        // A cobrança fica anotada no pedido: o estorno devolve o dinheiro nela.
+        // A cobrança fica anotada no pedido (o estorno devolve o dinheiro nela), com transição condicional: um
+        // pedido cancelado nesse meio-tempo não volta a esperar pagamento. Se essa cobrança ainda for paga, o
+        // caminho de pedido cancelado devolve o dinheiro.
+        if (!await _checkoutRepository.TryTransitionAsync(checkout.Id, new[] { CheckoutStatus.Created, CheckoutStatus.AwaitingPayment },
+                CheckoutStatus.AwaitingPayment, gatewayResult.Value!.GatewayPaymentId, atUtc.UtcDateTime, cancellationToken))
+        {
+            return Result<PaymentInitiateResult>.Failure("This order was canceled.");
+        }
+
         checkout.AttachGatewayPayment(gatewayResult.Value!.GatewayPaymentId, atUtc.UtcDateTime);
-        await _checkoutRepository.UpdateAsync(checkout, cancellationToken);
-        // Persiste a transição para AwaitingPayment (necessário no Postgres, que só grava no commit).
-        await _unitOfWork.CommitAsync(cancellationToken);
 
         var intent = gatewayResult.Value!;
         return Result<PaymentInitiateResult>.Success(new PaymentInitiateResult(
@@ -235,10 +243,30 @@ public sealed class PaymentService
             taken.Add(line);
         }
 
+        // Transição condicional: só vira pago se ninguém cancelou o pedido nesse meio-tempo. A cobrança
+        // conferida é a que foi paga (também cobre pedidos pagos antes de a cobrança ser anotada).
+        if (!await _checkoutRepository.TryTransitionAsync(checkout.Id, new[] { CheckoutStatus.Created, CheckoutStatus.AwaitingPayment },
+                CheckoutStatus.Paid, gatewayPaymentId, paidAt, cancellationToken))
+        {
+            await ReturnStockAsync(taken, cancellationToken);
+            var current = await _checkoutRepository.GetByIdAsync(checkout.Id, cancellationToken);
+            if (current?.Status == CheckoutStatus.Canceled && _paymentProvider is not null)
+            {
+                // Cancelado enquanto o Pix era conferido: o dinheiro volta.
+                return await RefundLatePaymentAsync(current, gatewayPaymentId, cancellationToken);
+            }
+
+            if (current?.Status == CheckoutStatus.Paid)
+            {
+                // Outra confirmação chegou primeiro: segue pelo caminho idempotente.
+                return await ConfirmPaymentAsync(checkout.Id, gatewayPaymentId, cancellationToken);
+            }
+
+            return Result<PaymentConfirmResult>.Failure($"Cannot confirm payment for transaction in status {current?.Status}.");
+        }
+
         checkout.MarkAsPaid(paidAt);
-        // A cobrança conferida é a que foi paga (também cobre pedidos pagos antes de a cobrança ser anotada).
         checkout.AttachGatewayPayment(gatewayPaymentId, paidAt);
-        await _checkoutRepository.UpdateAsync(checkout, cancellationToken);
 
         var payoutResult = await _sellerPayoutService.ProcessPaidCheckoutAsync(checkout.Id, cancellationToken);
         if (payoutResult.IsFailure)
@@ -278,10 +306,14 @@ public sealed class PaymentService
     /// </summary>
     private async Task<Result<PaymentConfirmResult>> CancelForMissingStockAsync(Checkout checkout, string gatewayPaymentId, CancellationToken cancellationToken)
     {
-        checkout.SetStatus(CheckoutStatus.Canceled, DateTime.UtcNow);
-        checkout.AttachGatewayPayment(gatewayPaymentId, DateTime.UtcNow);
-        await _checkoutRepository.UpdateAsync(checkout, cancellationToken);
-        await _unitOfWork.CommitAsync(cancellationToken);
+        var now = DateTime.UtcNow;
+        if (await _checkoutRepository.TryTransitionAsync(checkout.Id, new[] { CheckoutStatus.Created, CheckoutStatus.AwaitingPayment },
+                CheckoutStatus.Canceled, gatewayPaymentId, now, cancellationToken))
+        {
+            checkout.SetStatus(CheckoutStatus.Canceled, now);
+            checkout.AttachGatewayPayment(gatewayPaymentId, now);
+        }
+
         if (_paymentProvider is null)
         {
             return Result<PaymentConfirmResult>.Failure(OutOfStockRefunded);
@@ -336,6 +368,9 @@ public sealed class PaymentService
     /// </summary>
     private async Task<Result<PaymentConfirmResult>> RefundLatePaymentAsync(Checkout checkout, string gatewayPaymentId, CancellationToken cancellationToken)
     {
+        // Uma cobrança por vez: dois avisos ao mesmo tempo não estornam duas vezes (o segundo espera e relê
+        // a cobrança já estornada).
+        await using var held = await _locks.AcquireAsync(new[] { ResourceLockKeys.Charge(gatewayPaymentId) }, cancellationToken);
         var charge = await _paymentProvider!.GetChargeAsync(gatewayPaymentId, cancellationToken);
         if (charge.IsFailure)
         {

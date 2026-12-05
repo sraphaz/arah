@@ -109,9 +109,11 @@ public sealed class PasswordResetServiceTests
         var issued = await service.IssueAsync(Email, CancellationToken.None);
 
         var reset = await service.ResetAsync(Email, issued!.Value.Token, "123", CancellationToken.None);
+        var blank = await service.ResetAsync(Email, issued.Value.Token, "        ", CancellationToken.None);
 
         Assert.True(reset.IsFailure);
         Assert.NotEqual(PasswordResetService.InvalidOrExpired, reset.Error);
+        Assert.True(blank.IsFailure);
     }
 
     [Fact]

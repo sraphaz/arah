@@ -61,7 +61,7 @@ public sealed class PasswordResetService
     /// <summary>Troca a senha com o link recebido. Qualquer problema no link dá a mesma resposta.</summary>
     public async Task<OperationResult> ResetAsync(string email, string token, string newPassword, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrEmpty(newPassword) || newPassword.Length < _options.MinPasswordLength)
+        if (string.IsNullOrWhiteSpace(newPassword) || newPassword.Length < _options.MinPasswordLength)
         {
             return OperationResult.Failure($"Password must be at least {_options.MinPasswordLength} characters.");
         }

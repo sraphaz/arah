@@ -150,7 +150,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                               border: const OutlineInputBorder(),
                             ),
                             validator: (v) {
-                              if (v == null || v.isEmpty) return l10n.passwordHint;
+                              if (v == null || v.trim().isEmpty) return l10n.passwordHint;
                               if (v.length < 6) return l10n.passwordMinLength;
                               return null;
                             },

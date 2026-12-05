@@ -89,20 +89,29 @@ String initialLocationFor(Uri base) {
   if (segments.isEmpty) return '/';
   final first = segments.first;
   final query = base.hasQuery ? '?${base.query}' : '';
+  final mapped = deepLinkRedirect(Uri(path: '/${segments.join('/')}', query: base.hasQuery ? base.query : null));
+  if (mapped != null) return mapped;
   switch (first) {
-    case 'reset-password':
-      return '/reset-password$query';
-    case 'events':
-      return '/events';
-    case 'alerts':
-      return '/alerts';
-    case 'orders':
-      return '/marketplace';
+    case 'reset-password' || 'wallet':
+      return '/${segments.join('/')}$query';
     case 'chat' || 'group-buys' || 'stays' || 'deliveries' || 'demands' || 'people':
       return segments.length > 1 ? '/$first/${segments[1]}' : '/$first';
     default:
       return '/';
   }
+}
+
+/// Caminhos dos links (e-mail, App Links e Universal Links) que não são telas do app: a seção mais próxima.
+/// `null` quando o caminho já é uma tela.
+String? deepLinkRedirect(Uri uri) {
+  final segments = uri.pathSegments.where((s) => s.isNotEmpty).toList();
+  if (segments.length < 2) return null;
+  return switch (segments.first) {
+    'events' => '/events',
+    'alerts' => '/alerts',
+    'orders' => '/marketplace',
+    _ => null,
+  };
 }
 
 /// Rotas com guard de auth e onboarding: sem token → /login; com token sem território → /onboarding; com território → /home.
@@ -119,6 +128,9 @@ final goRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: initialLocationFor(Uri.base),
     redirect: (BuildContext context, GoRouterState state) {
+      // Link aberto no app instalado (App Links / Universal Links) para um caminho sem tela própria.
+      final linked = deepLinkRedirect(state.uri);
+      if (linked != null) return linked;
       final location = state.matchedLocation;
 
       // Galeria do design system: sem login, só quando habilitada no build.

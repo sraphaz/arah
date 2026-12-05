@@ -134,6 +134,14 @@ jobs:
           java-version: '17'
       - name: Ensure platforms
         run: flutter create . --project-name arah_app --org com.arah --platforms=android,ios,web
+      - name: App Links / Universal Links (variáveis do repositório)
+        # Domínio público do app e dados públicos de assinatura (não são segredos). Sem APP_LINK_HOST, o app sobe
+        # sem App Links. Ver docs/ops/APP_LINKS.md.
+        env:
+          APP_LINK_HOST: ${{ vars.APP_LINK_HOST }}
+          APP_LINK_ANDROID_SHA256: ${{ vars.APP_LINK_ANDROID_SHA256 }}
+          APP_LINK_IOS_TEAM_ID: ${{ vars.APP_LINK_IOS_TEAM_ID }}
+        run: python3 tool/configure_app_links.py --host "$APP_LINK_HOST" --android-sha256 "$APP_LINK_ANDROID_SHA256" --ios-team-id "$APP_LINK_IOS_TEAM_ID"
       - name: Set Android minSdk 23 for Firebase Auth
         run: |
           # firebase-auth 23.x exige minSdkVersion >= 23 (template Flutter usa 21)
@@ -190,6 +198,14 @@ jobs:
           cache: true
       - name: Ensure platforms
         run: flutter create . --project-name arah_app --org com.arah --platforms=android,ios,web
+      - name: App Links / Universal Links (variáveis do repositório)
+        # Domínio público do app e dados públicos de assinatura (não são segredos). Sem APP_LINK_HOST, o app sobe
+        # sem App Links. Ver docs/ops/APP_LINKS.md.
+        env:
+          APP_LINK_HOST: ${{ vars.APP_LINK_HOST }}
+          APP_LINK_ANDROID_SHA256: ${{ vars.APP_LINK_ANDROID_SHA256 }}
+          APP_LINK_IOS_TEAM_ID: ${{ vars.APP_LINK_IOS_TEAM_ID }}
+        run: python3 tool/configure_app_links.py --host "$APP_LINK_HOST" --android-sha256 "$APP_LINK_ANDROID_SHA256" --ios-team-id "$APP_LINK_IOS_TEAM_ID"
       - name: iOS permission strings (camera and photos for posts)
         run: |
           plist=ios/Runner/Info.plist

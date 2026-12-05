@@ -1,0 +1,36 @@
+id: F13-app-links
+version: "1.0.0"
+title: "FASE13 — Links dos e-mails abrem o app instalado (App Links e Universal Links)"
+owner: flutter
+status: active
+phase: FASE13
+
+intent: |
+  Os links dos e-mails e o QR da carteira abriam só o site. Com o domínio do app nas variáveis do repositório, o CD
+  liga App Links (Android) e Universal Links (iOS) e o build do site gera os arquivos .well-known. No app, caminhos
+  de link sem tela própria vão para a seção mais próxima, também com o app aberto.
+
+acceptance:
+  - id: AC-F13L-1
+    then: "o script configura Android, iOS e os arquivos do site para o domínio, é idempotente, não faz nada sem domínio e recusa valores inválidos"
+    status: covered
+    covered_by: "frontend/arah.app/tool/test_configure_app_links.py"
+  - id: AC-F13L-2
+    then: "/events/{id}, /alerts/{id} e /orders/{id} levam à seção; /wallet/send mantém quem recebe; telas existentes não são desviadas"
+    status: covered
+    covered_by: "frontend/arah.app/test/core/deep_links_test.dart"
+  - id: AC-F13L-3
+    then: "com APP_LINK_HOST e os dados de assinatura, o link abre o app instalado no Android e no iOS"
+    status: manual
+    evidence: "docs/ops/APP_LINKS.md, seção Conferir (adb pm get-app-links; diagnóstico de Universal Links no iOS)."
+
+harness:
+  commands:
+    - "python3 frontend/arah.app/tool/test_configure_app_links.py"
+  agents:
+    - flutter
+
+links:
+  docs:
+    - docs/ops/APP_LINKS.md
+    - docs/backlog-api/FASE13.md

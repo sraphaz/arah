@@ -266,6 +266,8 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       _fadeRoute(
         path: '/wellness',
         builder: (_, state) {
+          // Links antigos para a aba da agenda abrem a Minha agenda.
+          if (state.uri.queryParameters['tab'] == 'agenda') return const WellnessAgendaScreen();
           final tab = WellnessTab.values.firstWhere(
             (t) => t.name == state.uri.queryParameters['tab'],
             orElse: () => WellnessTab.spaces,
@@ -273,6 +275,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           // A chave muda com a aba: um link para outra aba troca a tela mesmo já estando em /wellness.
           return WellnessScreen(key: ValueKey('wellness-${tab.name}'), initialTab: tab);
         },
+      ),
+      _fadeRoute(
+        path: '/wellness/agenda',
+        builder: (_, __) => const WellnessAgendaScreen(),
       ),
       _fadeRoute(
         path: '/wellness/provider',

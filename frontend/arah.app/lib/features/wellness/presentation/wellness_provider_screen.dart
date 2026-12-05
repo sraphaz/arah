@@ -49,33 +49,27 @@ class WellnessProviderScreen extends ConsumerWidget {
         gap: ArahSpace.md,
         children: [
           Text(l10n.wellnessProviderLead, style: context.type.bodySm),
-          if (isResident)
-            Row(
-              children: [
-                Expanded(
-                  child: ArahButton(
-                    label: l10n.wellnessNewService,
-                    symbol: 'add',
-                    onPressed: () async {
-                      final created = await showWellnessOfferingSheet(context, territoryId: territoryId);
-                      if (created != null && context.mounted) context.push('/wellness/offerings/${created.id}');
-                    },
-                  ),
-                ),
-                const SizedBox(width: ArahSpace.sm),
-                Expanded(
-                  child: ArahButton(
-                    label: l10n.wellnessNewSpace,
-                    symbol: 'spa',
-                    kind: ArahButtonKind.secondary,
-                    onPressed: () async {
-                      final created = await showWellnessSpaceSheet(context, territoryId: territoryId);
-                      if (created != null && context.mounted) context.push('/wellness/spaces/${created.id}');
-                    },
-                  ),
-                ),
-              ],
-            )
+          if (isResident) ...[
+            ArahButton(
+              label: l10n.wellnessNewService,
+              symbol: 'add',
+              expand: true,
+              onPressed: () async {
+                final created = await showWellnessOfferingSheet(context, territoryId: territoryId);
+                if (created != null && context.mounted) context.push('/wellness/offerings/${created.id}');
+              },
+            ),
+            ArahButton(
+              label: l10n.wellnessNewSpace,
+              symbol: 'spa',
+              kind: ArahButtonKind.secondary,
+              expand: true,
+              onPressed: () async {
+                final created = await showWellnessSpaceSheet(context, territoryId: territoryId);
+                if (created != null && context.mounted) context.push('/wellness/spaces/${created.id}');
+              },
+            ),
+          ]
           else
             ArahNotice(symbol: 'lock', tone: ArahTone.neutral, child: Text(l10n.wellnessOnlyResidents, style: context.type.bodySm)),
           receivables.when(

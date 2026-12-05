@@ -13,6 +13,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 - O BFF só aceitava chamadas do navegador vindas de localhost. Agora aceita também as origens HTTPS exatas de `Bff:AllowedOrigins` (ex.: o site onde a versão web do app for publicada). Apps Android/iOS não são afetados.
 
+### Corrigido — lembrete de evento enviado em dobro (2026-12-05)
+
+- O lembrete de 24 h buscava eventos numa janela de 2 h e rodava a cada 1 h, então cada participante recebia o mesmo e-mail duas vezes. Agora cada execução trata só o trecho seguinte ao anterior (`[início, agora + 24 h)`). Se a fila de e-mail recusar ou der erro, a próxima execução recomeça no evento que falhou e só manda para quem ficou sem lembrete. Num reinício do processo, a primeira janela volta a ser de 1 h. TE-25.8.
+
 ### Operação — tarefas periódicas acionáveis por agendador (2026-12-05)
 
 - As seis tarefas periódicas da API (outbox de avisos, fila de e-mails, repasses, renovação de assinaturas, lembretes de evento e novas tentativas de estorno do bem-estar) passam a ter um modo `BackgroundJobs:Mode=Scheduled`: em vez de rodarem em laço, executam quando um agendador chama `POST /api/v1/internal/jobs/run` com o header `X-Arah-Jobs-Token`. Cada tarefa respeita seu intervalo, uma execução por vez. Serve para hospedar a API em plataformas que escalam a zero (Cloud Run + Cloud Scheduler). O padrão (`InProcess`) não muda.
@@ -21,6 +25,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 ### Segurança operacional — produção exige banco durável (2026-12-05)
 
 - A API recusa subir em `Production` com `Persistence:Provider` diferente de `Postgres` ou sem `ConnectionStrings:Postgres`. Antes, a falta da variável caía em InMemory e os dados sumiam no reinício. Staging, Development e Testing não mudam. Primeiro passo do piloto gratuito (TE-25.1, proposto no PR #576).
+### Conta — Sessões que sobrevivem ao deploy (2026-12-05)
+
+- **Antes**: as sessões (refresh tokens) ficavam na memória da API. Cada deploy ou reinício deslogava todo mundo, e com duas instâncias a renovação falhava quando caía na outra.
+- **Agora**: com `Persistence__Provider=Postgres`, ficam na tabela `refresh_tokens` (só o hash do token, a pessoa e a validade). Usar o token o apaga na mesma instrução, então dois pedidos de renovação ao mesmo tempo não renovam duas vezes. A validade segue `RefreshToken__RefreshTokenValidity` (padrão 7 dias).
+- **Encerrar sessões**: trocar a senha e excluir a conta encerram todas as sessões da pessoa, em qualquer aparelho e instância. Renovar com uma sessão encerrada, vencida ou já usada responde 401 (antes 400).
 
 ### Mercado — Dinheiro sem corrida (2026-12-05)
 
@@ -29,6 +38,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - **Repasse e estorno do mesmo pedido nunca juntos**: o repasse trava os pedidos do lote e relê a lista; um pedido estornado nesse meio-tempo não entra.
 - **Pagar e cancelar ao mesmo tempo**: o pedido só vira "pago" se ainda estiver esperando pagamento, e só é cancelado se ainda não foi pago. Se a exclusão de conta cancelar o pedido enquanto o Pix é conferido, o dinheiro volta para quem pagou.
 - A trava usa o próprio Postgres (`pg_advisory_lock`), então vale entre várias instâncias da API sem configuração nova.
+
 ### Conta — Recuperação de senha que funciona (2026-12-05)
 
 - **Antes**: o e-mail de "esqueci minha senha" trazia um link com um código que não era guardado em lugar nenhum, e não havia como trocar a senha com ele.

@@ -28,6 +28,7 @@
 **BFF na web publicada (FASE54)**: ✅ código — CORS aceita origens HTTPS de `Bff:AllowedOrigins`  
 **Moeda (UX)**: ✅ valores em reais no formato do idioma (R$ 18,00)  
 **Mercado: estoque e e-mails (FASE55)**: ✅ estoque opcional por produto (segura unidades de pedidos não pagos por `Marketplace__CheckoutHoldMinutes`), e-mail de pedido só após o pagamento, links pelo `BaseUrl` do deploy  
+**Sessões persistentes (FASE5)**: ✅ com Postgres, as sessões ficam no banco (deploy e várias instâncias não derrubam o login); trocar a senha ou excluir a conta encerra todas  
 **Recuperação de senha (FASE13, app + API)**: ✅ "Esqueci minha senha" no login envia um link assinado, que vale uma vez e vence em `Auth__PasswordReset__TokenTtlMinutes` (padrão 60); a tela "Nova senha" troca a senha e encerra as sessões abertas  
 **Segurança do mercado (FASE55)**: ✅ transações só para comprador, loja ou administrador; estorno devolve o dinheiro no provedor antes do ledger; desligar 2FA exige código; consolidado de repasses só para administrador  
 **Dinheiro sem corrida (FASE55)**: ✅ um estorno por cobrança de cada vez (mercado e bem-estar), repasse e estorno do mesmo pedido nunca juntos, pagamento que chega com o pedido já cancelado é devolvido em vez de sobrescrever o cancelamento  
@@ -48,6 +49,7 @@
 **Mapa (UX)**: 🔄 mapa interativo escuro no estilo do `MapCanvas` do handoff; mapa colaborativo (sugerir lugar e confirmar que existe)  
 **Conversa e conta (UX onda 3)**: 🔄 detalhe do post com comentários na tela, chat em balões, caixa de entrada de DMs em páginas, Salvos (no servidor, iguais em qualquer aparelho) e Configurações  
 **Telas secundárias (UX onda 1)**: 🔄 fundo do tema, cabeçalho de voltar do handoff, textos e estados vazios; ondas 2 (telas principais) e 3 (funcionalidades que faltam) pendentes
+**Lembrete de evento (API)**: ✅ código — lembrete de 24 h enviado uma vez só; falha de envio é tentada de novo sem repetir para quem já recebeu (TE-25.8)  
 **Capacidade hídrica**: 💧 **Corpos d'água curáveis** — [CORPOS_DAGUA_TERRITORIO](./backlog-api/CORPOS_DAGUA_TERRITORIO.md); ponte WA-E1…E4 ✅; **WA-N1** NaturalAsset ponto (FASE24.0a)  
 **Tarefas periódicas por agendador (FASE54, API)**: ✅ código — `BackgroundJobs:Mode=Scheduled` + `POST /api/v1/internal/jobs/run` para hospedar a API escalando a zero (TE-25.4)  
 **Fases em Andamento**: FASE54 (ops), FASE55 (backend), FASE62 (62.0)

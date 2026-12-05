@@ -175,6 +175,7 @@ Segurança de nível enterprise.
 **Critérios de Sucesso**:
 - ✅ Penetration testing realizado
 - ✅ Vulnerabilidades corrigidas
+- ✅ Sessões (refresh tokens) no Postgres: sobrevivem a reinícios, valem entre instâncias, uso único atômico; trocar a senha ou excluir a conta encerra todas (2026-12-05)
 - ✅ Relatório de segurança criado
 - ✅ Documentação completa
 

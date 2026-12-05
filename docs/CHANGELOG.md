@@ -9,6 +9,16 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Bem-estar: espaços, profissionais, agenda e pagamento (2026-12-05)
+
+- **Espaços com agenda**: moradores verificados cadastram estúdios, salas e casas holísticas. Um espaço aberto a outros profissionais recebe os serviços deles, e os horários aparecem na agenda do espaço.
+- **Profissionais e serviços**: aula, sessão ou vivência, individual ou em grupo. Cada serviço define duração, vagas, preço por pessoa e quem pode agendar (só moradores, ou também visitantes). Também define a forma de pagamento (gratuito, Pix pelo app ou no local) e até quando dá para cancelar com reembolso.
+- **Agendar**: o profissional abre horários. Moradores, e visitantes quando o serviço permite, agendam em dois passos: serviço e horário, depois a confirmação. Pago pelo app, a vaga fica guardada enquanto o Pix não cai, e "Já paguei" confirma. Duas pessoas nunca ficam com a última vaga.
+- **Cancelar e reembolso**: dentro do prazo do serviço, o valor volta. Fora do prazo, a pessoa cancela sem reembolso. Quando o profissional cancela uma vaga ou o horário, todos recebem o valor de volta e são avisados.
+- **Recebimentos**: o profissional vê o que entrou, já sem a taxa da plataforma, o que está a liberar e o que já foi liberado depois do atendimento. Para cobrar pelo app, ele precisa da conta de recebimento.
+- **Configurável no deploy** (`Wellness__*`): taxa da plataforma, prazos de cancelamento, tempo da vaga guardada, antecedência, tetos de vagas, duração e preço, liberação do repasse, visitantes e categorias sugeridas.
+- **API**: `api/v1/wellness` (espaços, serviços, horários, agendamentos, recebimentos). O aviso do provedor de pagamento também confirma agendamentos. O pagamento continua simulado até o Asaas ser configurado.
+
 ### Adicionado — Proposta de território conferida pela curadoria local (2026-12-04)
 
 - **Quem conhece o lugar decide**: uma proposta de território desenhada no mapa dentro de um município que já é território ativo entra na fila de Gestão da curadoria desse município, com nome e lugar.

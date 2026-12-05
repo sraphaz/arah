@@ -1,0 +1,74 @@
+id: F51-bem-estar
+version: "1.0.0"
+title: "FASE51 — Bem-estar no território (1ª entrega: espaços com agenda, serviços, agendar e pagar)"
+owner: backend
+status: active
+phase: FASE51
+
+intent: |
+  Espaços de bem-estar (estúdio, sala, casa holística) publicam a agenda; profissionais oferecem
+  serviços (aula, sessão, vivência) com preço, vagas, público e forma de pagamento; moradores — e
+  visitantes, quando o serviço é aberto a eles — agendam. Pago pelo app, a vaga fica guardada até o
+  Pix cair e o profissional recebe o valor menos a taxa da plataforma depois do atendimento.
+  Cancelamento com reembolso dentro do prazo de cada serviço; o profissional cancelando sempre devolve.
+  Nada fixo no código: taxa, prazos, tetos, visitantes e categorias vêm da configuração `Wellness`.
+
+acceptance:
+  - id: AC-F51-1
+    when: "Quando alguém cadastra espaço ou oferece serviço"
+    then: "só morador verificado consegue; tetos de vagas, duração e preço vêm da configuração; gratuito não tem preço e pago precisa de preço; individual tem uma vaga; sem prazo informado vale o padrão da configuração"
+    status: covered
+    covered_by: "FullyQualifiedName~WellnessServiceTests.OnlyResidents_Publish_AndConfiguredLimitsApply|FullyQualifiedName~WellnessApiTests"
+  - id: AC-F51-2
+    then: "cobrar pelo app exige conta de recebimento; serviço aberto a visitantes pode ser desligado pela configuração"
+    status: covered
+    covered_by: "FullyQualifiedName~WellnessServiceTests.ChargingInApp_NeedsReceivingAccount|FullyQualifiedName~WellnessServiceTests.VisitorAudience_CanBeTurnedOff_ByConfiguration"
+  - id: AC-F51-3
+    then: "espaço fechado só aceita os serviços de quem cadastrou; aberto aceita outros profissionais e mostra os horários deles na agenda"
+    status: covered
+    covered_by: "FullyQualifiedName~WellnessServiceTests.Space_TakesOtherProviders_OnlyWhenOpen_AndShowsTheirTimesInItsAgenda"
+  - id: AC-F51-4
+    when: "Quando alguém agenda"
+    then: "serviço só de moradores recusa visitantes; quem não é membro não acha o horário; o profissional não agenda o próprio serviço; bloqueado não agenda; gratuito confirma na hora e avisa o profissional; uma vaga por pessoa e horário; sem vaga dá 409"
+    status: covered
+    covered_by: "FullyQualifiedName~WellnessServiceTests.Audience_ResidentsOnly_BlocksVisitors_AndBlockedPeopleCannotBook|FullyQualifiedName~WellnessServiceTests.FreeBooking_ConfirmsAtOnce_RespectsCapacity_AndOneSpotPerPerson"
+  - id: AC-F51-5
+    when: "Quando o serviço é pago pelo app"
+    then: "a vaga fica guardada esperando o Pix (ninguém é avisado antes); a taxa segue a configuração; 'Já paguei' antes do Pix dá 409; depois confirma uma vez só, avisa o profissional e o valor líquido aparece em recebimentos como a liberar"
+    status: covered
+    covered_by: "FullyQualifiedName~WellnessServiceTests.InAppPayment_HoldsSpot_ConfirmsWhenPixArrives_AndProviderSeesNetReceivable"
+  - id: AC-F51-6
+    then: "vaga com Pix vencido volta a ficar livre; Pix que cai depois que as vagas acabaram cancela a vaga, estorna e avisa"
+    status: covered
+    covered_by: "FullyQualifiedName~WellnessServiceTests.ExpiredHold_FreesTheSpot_AndLatePixAfterSoldOut_IsRefunded"
+  - id: AC-F51-7
+    when: "Quando alguém cancela"
+    then: "dentro do prazo do serviço o valor volta e o profissional é avisado; fora do prazo cancela sem reembolso e o profissional recebe; o profissional cancelando o horário cancela todas as vagas, devolve a quem pagou e avisa"
+    status: covered
+    covered_by: "FullyQualifiedName~WellnessServiceTests.ParticipantCancel_RefundsInsideTheWindow_ButNotAfterIt|FullyQualifiedName~WellnessServiceTests.ProviderCancelsSession_EveryoneIsRefundedAndNotified"
+  - id: AC-F51-8
+    then: "horários respeitam antecedência mínima e o máximo de dias à frente da configuração e não cruzam com outros do mesmo profissional; configuração fora de faixa falha na subida"
+    status: covered
+    covered_by: "FullyQualifiedName~WellnessServiceTests.Sessions_MustBeInTheWindow_AndNotOverlap|FullyQualifiedName~WellnessServiceTests.Options_RejectOutOfRangeValues_AtStartup"
+  - id: AC-F51-9
+    then: "no Postgres, guardar vaga, confirmar pagamento e cancelar travam o horário (FOR UPDATE), conferem as vagas e gravam o aviso no outbox na mesma transação; índice único parcial garante uma vaga ativa por pessoa e horário; o aviso do provedor de pagamento confirma agendamentos e só pede reenvio quando ainda pode valer"
+    status: manual
+    evidence: "backend/Arah.Infrastructure/Postgres/PostgresWellnessRepository.cs e PaymentProviderWebhookController (revisão de código; WellnessApiTests cobre a regra de reenvio)"
+  - id: AC-F51-10
+    then: "o app mostra Bem-estar no hub Serviços no visual do WellnessScreen (Espaços com Ver agenda, Profissionais com Agendar), a jornada do WellnessJourney (serviço e horário, confirmar, Pix com Já paguei), Minha agenda, Para quem atende (recebimentos) e os formulários; avisos wellness.* abrem a tela certa"
+    status: manual
+    evidence: "frontend/arah.app/test/features/wellness/wellness_test.dart (flutter test no job Flutter app); telas no workflow journey-screens"
+
+harness:
+  commands:
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~Wellness"
+  agents:
+    - backend
+    - flutter
+
+links:
+  docs:
+    - docs/backlog-api/FASE51.md
+  tests:
+    - "FullyQualifiedName~WellnessServiceTests"
+    - "FullyQualifiedName~WellnessApiTests"

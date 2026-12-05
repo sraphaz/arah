@@ -39,7 +39,7 @@ acceptance:
   - id: AC-F55R-6
     then: "o repasse trava os pedidos do lote e relê a lista; o estorno trava o mesmo pedido, então um pedido estornado no meio não é repassado"
     status: manual
-    notes: "Garantido pela trava compartilhada (SellerPayoutService.ProcessPendingPayoutsAsync e RefundService.RefundAsync)."
+    evidence: "Garantido pela trava compartilhada (SellerPayoutService.ProcessPendingPayoutsAsync e RefundService.RefundAsync)."
 
 harness:
   commands:

@@ -16,6 +16,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - **API**: `POST /api/v1/auth/reset-password` com e-mail, código e senha nova. Link vencido, alterado, de outra conta ou já usado: 400 com a mesma mensagem. Trocar a senha encerra as sessões abertas (os refresh tokens deixam de valer).
 - **App**: "Esqueci minha senha" no passo da senha e a tela "Nova senha", que abre pelo link do e-mail (já preenchida) ou aceita o código colado. Link vencido oferece "Enviar outro link".
 - Só contas com senha recebem o link; quem entra com Google recupera o acesso pelo Google. A resposta a quem pede é sempre a mesma.
+- **Links de e-mail abrem no app**: no app web, os links chegavam como caminho (`/events/…`, `/orders/…`, `/reset-password?…`) e caíam no início. Agora abrem a tela certa (ou a seção mais próxima). O servidor web precisa devolver o app para esses caminhos.
 - Configurável: `Auth__PasswordReset__TokenTtlMinutes`, `Auth__PasswordReset__MinPasswordLength`, `Auth__PasswordReset__ResetUrlBase` (padrão `{BaseUrl}/reset-password`) e `Auth__PasswordReset__SigningKey` (padrão: a chave do JWT).
 
 ### Mercado — Estoque, e-mail de pedido no momento certo e endereço configurável (2026-12-05)

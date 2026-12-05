@@ -80,13 +80,29 @@ GoRoute _fadeRoute({
   );
 }
 
-/// O link de nova senha do e-mail chega como caminho (`/reset-password?token=…`), não como `#/…`: abre direto
-/// a tela certa (o servidor web precisa devolver o app para esse caminho).
+/// Links de e-mail chegam como caminho (`/reset-password?token=…`, `/events/{id}`, `/orders/{id}`), não como
+/// `#/…`: o app abre a tela certa (o servidor web precisa devolver o app para esses caminhos). Caminho sem tela
+/// própria cai na seção mais próxima; desconhecido vai para o início.
 String initialLocationFor(Uri base) {
-  if (base.path.endsWith('/reset-password') && base.fragment.isEmpty) {
-    return base.hasQuery ? '/reset-password?${base.query}' : '/reset-password';
+  if (base.fragment.isNotEmpty) return '/';
+  final segments = base.pathSegments.where((s) => s.isNotEmpty && s != 'index.html').toList();
+  if (segments.isEmpty) return '/';
+  final first = segments.first;
+  final query = base.hasQuery ? '?${base.query}' : '';
+  switch (first) {
+    case 'reset-password':
+      return '/reset-password$query';
+    case 'events':
+      return '/events';
+    case 'alerts':
+      return '/alerts';
+    case 'orders':
+      return '/marketplace';
+    case 'chat' || 'group-buys' || 'stays' || 'deliveries' || 'demands' || 'people':
+      return segments.length > 1 ? '/$first/${segments[1]}' : '/$first';
+    default:
+      return '/';
   }
-  return '/';
 }
 
 /// Rotas com guard de auth e onboarding: sem token → /login; com token sem território → /onboarding; com território → /home.

@@ -97,10 +97,14 @@ void main() {
     expect(find.text('Enviar outro link'), findsOneWidget);
   });
 
-  test('the email link opened as a path lands on the new password screen', () {
+  test('email links opened as a path land on the right screen', () {
     expect(initialLocationFor(Uri.parse('https://app.arah.example/reset-password?token=a.b.c&email=x%40y.z')),
         '/reset-password?token=a.b.c&email=x%40y.z');
     expect(initialLocationFor(Uri.parse('https://app.arah.example/')), '/');
     expect(initialLocationFor(Uri.parse('https://app.arah.example/#/home')), '/');
+    expect(initialLocationFor(Uri.parse('https://app.arah.example/events/e1')), '/events');
+    expect(initialLocationFor(Uri.parse('https://app.arah.example/orders/o1')), '/marketplace');
+    expect(initialLocationFor(Uri.parse('https://app.arah.example/stays/s1')), '/stays/s1');
+    expect(initialLocationFor(Uri.parse('https://app.arah.example/whatever')), '/');
   });
 }

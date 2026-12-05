@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — lembrete de evento enviado em dobro (2026-12-05)
+
+- O lembrete de 24 h buscava eventos numa janela de 2 h e rodava a cada 1 h, então cada participante recebia o mesmo e-mail duas vezes. Agora cada execução trata só o trecho seguinte ao anterior (`[início, agora + 24 h)`). Se a fila de e-mail recusar ou der erro, a próxima execução recomeça no evento que falhou e só manda para quem ficou sem lembrete. Num reinício do processo, a primeira janela volta a ser de 1 h. TE-25.8.
+
 ### Operação — tarefas periódicas acionáveis por agendador (2026-12-05)
 
 - As seis tarefas periódicas da API (outbox de avisos, fila de e-mails, repasses, renovação de assinaturas, lembretes de evento e novas tentativas de estorno do bem-estar) passam a ter um modo `BackgroundJobs:Mode=Scheduled`: em vez de rodarem em laço, executam quando um agendador chama `POST /api/v1/internal/jobs/run` com o header `X-Arah-Jobs-Token`. Cada tarefa respeita seu intervalo, uma execução por vez. Serve para hospedar a API em plataformas que escalam a zero (Cloud Run + Cloud Scheduler). O padrão (`InProcess`) não muda.

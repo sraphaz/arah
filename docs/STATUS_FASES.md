@@ -48,6 +48,7 @@
 **Mapa (UX)**: 🔄 mapa interativo escuro no estilo do `MapCanvas` do handoff; mapa colaborativo (sugerir lugar e confirmar que existe)  
 **Conversa e conta (UX onda 3)**: 🔄 detalhe do post com comentários na tela, chat em balões, caixa de entrada de DMs em páginas, Salvos (no servidor, iguais em qualquer aparelho) e Configurações  
 **Telas secundárias (UX onda 1)**: 🔄 fundo do tema, cabeçalho de voltar do handoff, textos e estados vazios; ondas 2 (telas principais) e 3 (funcionalidades que faltam) pendentes
+**Lembrete de evento (API)**: ✅ código — lembrete de 24 h enviado uma vez só; falha de envio é tentada de novo sem repetir para quem já recebeu (TE-25.8)  
 **Capacidade hídrica**: 💧 **Corpos d'água curáveis** — [CORPOS_DAGUA_TERRITORIO](./backlog-api/CORPOS_DAGUA_TERRITORIO.md); ponte WA-E1…E4 ✅; **WA-N1** NaturalAsset ponto (FASE24.0a)  
 **Tarefas periódicas por agendador (FASE54, API)**: ✅ código — `BackgroundJobs:Mode=Scheduled` + `POST /api/v1/internal/jobs/run` para hospedar a API escalando a zero (TE-25.4)  
 **Fases em Andamento**: FASE54 (ops), FASE55 (backend), FASE62 (62.0)

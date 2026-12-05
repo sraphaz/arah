@@ -1803,5 +1803,16 @@
   "productStockHint": "Deixe em branco se não controla quantidade.",
   "productSoldOut": "Esgotado",
   "productStockLeft": "Restam {count}",
-  "@productStockLeft": {"placeholders": {"count": {"type": "String"}}}
+  "@productStockLeft": {"placeholders": {"count": {"type": "String"}}},
+  "forgotPassword": "Esqueci minha senha",
+  "forgotPasswordSent": "Se houver conta com senha neste e-mail, enviamos um link para criar uma nova senha.",
+  "resetPasswordTitle": "Nova senha",
+  "resetPasswordSubtitle": "Abra o link do e-mail neste aparelho ou cole o código dele aqui.",
+  "resetPasswordCode": "Código do e-mail",
+  "resetPasswordCodeHint": "Cole o código que veio no link",
+  "resetPasswordNew": "Nova senha",
+  "resetPasswordSave": "Salvar nova senha",
+  "resetPasswordDone": "Senha trocada. Entre com a nova senha.",
+  "resetPasswordInvalid": "Este link venceu ou já foi usado. Peça outro.",
+  "resetPasswordResend": "Enviar outro link"
 }

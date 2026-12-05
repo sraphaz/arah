@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using Arah.Api;
 using Arah.Api.Contracts.Auth;
 using Arah.Application.Interfaces;
+using Arah.Application.Services;
 using Arah.Domain.Users;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -74,5 +75,40 @@ public sealed class AuthControllerForgotPasswordTests
 
         // Assert - Security best practice: sempre retornar sucesso
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task ResetPassword_WithTheEmailedLink_LetsThePersonLogInWithTheNewPassword()
+    {
+        using var factory = new ApiFactory();
+        using var client = factory.CreateClient();
+        var signup = await client.PostAsJsonAsync("api/v1/auth/signup",
+            new { email = "reset@example.com", displayName = "Reset", password = "senha-antiga" });
+        Assert.Equal(HttpStatusCode.OK, signup.StatusCode);
+
+        string token;
+        using (var scope = factory.Services.CreateScope())
+        {
+            var issued = await scope.ServiceProvider.GetRequiredService<PasswordResetService>()
+                .IssueAsync("reset@example.com", CancellationToken.None);
+            token = issued!.Value.Token;
+        }
+
+        var wrong = await client.PostAsJsonAsync("api/v1/auth/reset-password",
+            new ResetPasswordRequest("reset@example.com", token + "x", "senha-nova"));
+        Assert.Equal(HttpStatusCode.BadRequest, wrong.StatusCode);
+
+        var reset = await client.PostAsJsonAsync("api/v1/auth/reset-password",
+            new ResetPasswordRequest("reset@example.com", token, "senha-nova"));
+        Assert.Equal(HttpStatusCode.OK, reset.StatusCode);
+
+        var oldLogin = await client.PostAsJsonAsync("api/v1/auth/login", new { email = "reset@example.com", password = "senha-antiga" });
+        Assert.Equal(HttpStatusCode.BadRequest, oldLogin.StatusCode);
+        var newLogin = await client.PostAsJsonAsync("api/v1/auth/login", new { email = "reset@example.com", password = "senha-nova" });
+        Assert.Equal(HttpStatusCode.OK, newLogin.StatusCode);
+
+        var reused = await client.PostAsJsonAsync("api/v1/auth/reset-password",
+            new ResetPasswordRequest("reset@example.com", token, "terceira-senha"));
+        Assert.Equal(HttpStatusCode.BadRequest, reused.StatusCode);
     }
 }

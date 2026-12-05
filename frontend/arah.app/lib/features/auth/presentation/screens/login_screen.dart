@@ -13,6 +13,7 @@ import '../../../../core/widgets/arah_material_symbol.dart';
 import '../../../../core/widgets/arah_button.dart';
 import '../../../../core/widgets/arah_scaffold.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../data/repositories/auth_repository.dart';
 import '../providers/auth_state_provider.dart';
 
 /// Passos do fluxo de login/cadastro (email-first).
@@ -54,6 +55,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   LoginStep _step = LoginStep.choice;
   String _email = '';
   bool _checkEmailLoading = false;
+  bool _forgotLoading = false;
 
   @override
   void dispose() {
@@ -133,6 +135,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     } else if (auth.valueOrNull != null) {
       context.go('/onboarding');
     }
+  }
+
+  /// Envia o link de nova senha e abre a tela onde dá para colar o código.
+  Future<void> _forgotPassword() async {
+    setState(() => _forgotLoading = true);
+    try {
+      await ref.read(authRepositoryProvider).forgotPassword(_email);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _forgotLoading = false);
+      showErrorSnackBar(context, e is ApiException ? e.userMessage : e.toString());
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _forgotLoading = false);
+    showSuccessSnackBar(context, AppLocalizations.of(context)!.forgotPasswordSent);
+    context.push('/reset-password?email=${Uri.encodeQueryComponent(_email)}');
   }
 
   Future<void> _loginWithGoogle() async {
@@ -500,6 +519,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
             : Text(l10n.login),
+      ),
+      const SizedBox(height: AppConstants.spacingSm),
+      TextButton(
+        onPressed: authLoading || _forgotLoading ? null : _forgotPassword,
+        child: Text(l10n.forgotPassword),
       ),
     ];
   }

@@ -5097,4 +5097,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String productStockLeft(String count) {
     return '${count} left';
   }
+
+  @override
+  String get forgotPassword => 'Forgot my password';
+
+  @override
+  String get forgotPasswordSent => 'If there is a password account with this email, we sent a link to create a new password.';
+
+  @override
+  String get resetPasswordTitle => 'New password';
+
+  @override
+  String get resetPasswordSubtitle => 'Open the email link on this device or paste its code here.';
+
+  @override
+  String get resetPasswordCode => 'Code from the email';
+
+  @override
+  String get resetPasswordCodeHint => 'Paste the code from the link';
+
+  @override
+  String get resetPasswordNew => 'New password';
+
+  @override
+  String get resetPasswordSave => 'Save new password';
+
+  @override
+  String get resetPasswordDone => 'Password changed. Sign in with the new password.';
+
+  @override
+  String get resetPasswordInvalid => 'This link expired or was already used. Request a new one.';
+
+  @override
+  String get resetPasswordResend => 'Send another link';
 }

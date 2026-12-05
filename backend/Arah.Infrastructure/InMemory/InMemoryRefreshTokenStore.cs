@@ -49,6 +49,14 @@ public sealed class InMemoryRefreshTokenStore : IRefreshTokenStore
         return Task.FromResult<Guid?>(entry.UserId);
     }
 
+    public void RevokeAll(Guid userId)
+    {
+        foreach (var entry in _store.Where(e => e.Value.UserId == userId).ToList())
+        {
+            _store.TryRemove(entry.Key, out _);
+        }
+    }
+
     private static string Hash(string value)
     {
         var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(value));

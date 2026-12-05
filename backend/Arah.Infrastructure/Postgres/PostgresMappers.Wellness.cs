@@ -42,6 +42,7 @@ public static partial class PostgresMappers
         record.PaymentMode = (int)o.PaymentMode;
         record.Audience = (int)o.Audience;
         record.CancellationHours = o.CancellationHours;
+        record.SpaceApproval = (int)o.SpaceApproval;
         record.Status = (int)o.Status;
         record.CreatedAtUtc = o.CreatedAtUtc;
         record.UpdatedAtUtc = o.UpdatedAtUtc;
@@ -50,7 +51,7 @@ public static partial class PostgresMappers
     public static WellnessOffering ToDomain(this WellnessOfferingRecord r) => new(
         r.Id, r.TerritoryId, r.ProviderUserId, r.SpaceId, r.Title, r.Category, r.Description, (WellnessFormat)r.Format,
         r.DurationMinutes, r.Capacity, r.PriceCents, (WellnessPaymentMode)r.PaymentMode, (WellnessAudience)r.Audience,
-        r.CancellationHours, (WellnessListingStatus)r.Status, r.CreatedAtUtc, r.UpdatedAtUtc);
+        r.CancellationHours, (WellnessListingStatus)r.Status, r.CreatedAtUtc, r.UpdatedAtUtc, (WellnessSpaceApproval)r.SpaceApproval);
 
     public static WellnessSessionRecord ToRecord(this WellnessSession s) => new()
     {
@@ -101,4 +102,20 @@ public static partial class PostgresMappers
         (WellnessPaymentMode)r.PaymentMode, (WellnessBookingStatus)r.Status, r.CancellationDeadlineUtc, r.HoldExpiresAtUtc,
         r.CreatedAtUtc, r.UpdatedAtUtc, r.GatewayPaymentId, r.PaidAtUtc, (WellnessRefundStatus)r.RefundStatus, r.RefundCents,
         r.CancelledAtUtc, r.CancelledByUserId);
+
+    public static WellnessReviewRecord ToRecord(this WellnessReview r) => new()
+    {
+        Id = r.Id,
+        BookingId = r.BookingId,
+        OfferingId = r.OfferingId,
+        TerritoryId = r.TerritoryId,
+        ProviderUserId = r.ProviderUserId,
+        UserId = r.UserId,
+        Rating = r.Rating,
+        Comment = r.Comment,
+        CreatedAtUtc = r.CreatedAtUtc
+    };
+
+    public static WellnessReview ToDomain(this WellnessReviewRecord r) => new(
+        r.Id, r.BookingId, r.OfferingId, r.TerritoryId, r.ProviderUserId, r.UserId, r.Rating, r.Comment, r.CreatedAtUtc);
 }

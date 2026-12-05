@@ -90,7 +90,15 @@ public sealed class PostgresWellnessRepository : IWellnessRepository
         query = providerUserId is null
             ? query.Where(o => o.Status == active && !excludedProviderIds.Contains(o.ProviderUserId))
             : query.Where(o => o.ProviderUserId == providerUserId);
-        if (spaceId is not null) query = query.Where(o => o.SpaceId == spaceId);
+        if (spaceId is not null)
+        {
+            // Para quem não é o profissional, só os serviços que o espaço recebe (aprovados ou do próprio espaço).
+            var notNeeded = (int)WellnessSpaceApproval.NotNeeded;
+            var approved = (int)WellnessSpaceApproval.Approved;
+            query = providerUserId is null
+                ? query.Where(o => o.SpaceId == spaceId && (o.SpaceApproval == notNeeded || o.SpaceApproval == approved))
+                : query.Where(o => o.SpaceId == spaceId);
+        }
         if (category is not null)
         {
             var lowered = category.ToLower();
@@ -385,4 +393,70 @@ public sealed class PostgresWellnessRepository : IWellnessRepository
             """,
             cancellationToken);
     }
+
+    public async Task<IReadOnlyList<WellnessOffering>> ListPendingForSpaceAsync(Guid spaceId, CancellationToken cancellationToken)
+    {
+        var pending = (int)WellnessSpaceApproval.Pending;
+        var active = (int)WellnessListingStatus.Active;
+        var rows = await _db.WellnessOfferings.AsNoTracking()
+            .Where(o => o.SpaceId == spaceId && o.SpaceApproval == pending && o.Status == active)
+            .OrderBy(o => o.UpdatedAtUtc).ThenBy(o => o.Id).ToListAsync(cancellationToken);
+        return rows.Select(r => r.ToDomain()).ToList();
+    }
+
+    public async Task<bool> TryAddReviewAsync(WellnessReview review, CancellationToken cancellationToken)
+    {
+        // Índice único em BookingId: a segunda avaliação do mesmo agendamento não entra.
+        var changed = await _db.Database.ExecuteSqlInterpolatedAsync(
+            $"""
+            INSERT INTO wellness_reviews ("Id", "BookingId", "OfferingId", "TerritoryId", "ProviderUserId", "UserId", "Rating", "Comment", "CreatedAtUtc")
+            VALUES ({review.Id}, {review.BookingId}, {review.OfferingId}, {review.TerritoryId}, {review.ProviderUserId}, {review.UserId}, {review.Rating}, {review.Comment}, {review.CreatedAtUtc})
+            ON CONFLICT ("BookingId") DO NOTHING
+            """,
+            cancellationToken);
+        return changed == 1;
+    }
+
+    public async Task<IReadOnlyList<WellnessReview>> ListReviewsAsync(Guid offeringId, IReadOnlyCollection<Guid> excludedUserIds, int skip, int take, CancellationToken cancellationToken)
+    {
+        var rows = await _db.WellnessReviews.AsNoTracking()
+            .Where(r => r.OfferingId == offeringId && !excludedUserIds.Contains(r.UserId))
+            .OrderByDescending(r => r.CreatedAtUtc).ThenBy(r => r.Id)
+            .Skip(skip).Take(take).ToListAsync(cancellationToken);
+        return rows.Select(r => r.ToDomain()).ToList();
+    }
+
+    public async Task<IReadOnlyDictionary<Guid, (double Average, int Count)>> RatingsAsync(IReadOnlyCollection<Guid> offeringIds, CancellationToken cancellationToken)
+    {
+        if (offeringIds.Count == 0) return new Dictionary<Guid, (double, int)>();
+        var rows = await _db.WellnessReviews.AsNoTracking()
+            .Where(r => offeringIds.Contains(r.OfferingId))
+            .GroupBy(r => r.OfferingId)
+            .Select(g => new { g.Key, Average = g.Average(r => (double)r.Rating), Count = g.Count() })
+            .ToListAsync(cancellationToken);
+        return rows.ToDictionary(r => r.Key, r => (r.Average, r.Count));
+    }
+
+    public async Task<IReadOnlySet<Guid>> ReviewedBookingIdsAsync(IReadOnlyCollection<Guid> bookingIds, CancellationToken cancellationToken)
+    {
+        if (bookingIds.Count == 0) return new HashSet<Guid>();
+        var ids = await _db.WellnessReviews.AsNoTracking().Where(r => bookingIds.Contains(r.BookingId)).Select(r => r.BookingId).ToListAsync(cancellationToken);
+        return ids.ToHashSet();
+    }
+
+    public async Task<IReadOnlyList<WellnessBooking>> ListAllBookingsByUserAsync(Guid userId, int skip, int take, CancellationToken cancellationToken)
+    {
+        var rows = await _db.WellnessBookings.AsNoTracking().Where(b => b.UserId == userId)
+            .OrderBy(b => b.CreatedAtUtc).ThenBy(b => b.Id).Skip(skip).Take(take).ToListAsync(cancellationToken);
+        return rows.Select(r => r.ToDomain()).ToList();
+    }
+
+    public async Task<IReadOnlyList<WellnessReview>> ListReviewsByUserAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var rows = await _db.WellnessReviews.AsNoTracking().Where(r => r.UserId == userId).OrderBy(r => r.CreatedAtUtc).ToListAsync(cancellationToken);
+        return rows.Select(r => r.ToDomain()).ToList();
+    }
+
+    public Task<int> DeleteReviewsByUserAsync(Guid userId, CancellationToken cancellationToken) =>
+        _db.WellnessReviews.Where(r => r.UserId == userId).ExecuteDeleteAsync(cancellationToken);
 }

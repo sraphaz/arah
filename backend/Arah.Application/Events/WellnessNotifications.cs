@@ -80,6 +80,38 @@ public static class WellnessNotifications
         return new OutboxMessage(Guid.NewGuid(), "notification.dispatch", JsonSerializer.Serialize(payload, JsonOptions), nowUtc);
     }
 
+    /// <summary>Para quem cuida do espaço: um profissional quer atender ali.</summary>
+    public static OutboxMessage BuildSpaceRequest(Guid ownerUserId, WellnessOffering offering, WellnessSpace space, string providerName, DateTime nowUtc) =>
+        Message("wellness.space_request", ownerUserId, "Pedido para atender no seu espaço",
+            $"{(string.IsNullOrWhiteSpace(providerName) ? "Um profissional" : providerName)} quer oferecer \"{offering.Title}\" em {space.Name}.",
+            new Dictionary<string, string>
+            {
+                ["offeringId"] = offering.Id.ToString(),
+                ["spaceId"] = space.Id.ToString(),
+                ["territoryId"] = offering.TerritoryId.ToString()
+            },
+            nowUtc);
+
+    /// <summary>Para o profissional: o espaço aceitou (ou recusou) o serviço.</summary>
+    public static OutboxMessage BuildSpaceDecision(Guid providerUserId, WellnessOffering offering, string spaceName, bool approved, DateTime nowUtc) =>
+        Message(approved ? "wellness.space_approved" : "wellness.space_rejected", providerUserId,
+            approved ? "Espaço aceitou seu serviço" : "Espaço recusou seu serviço",
+            approved
+                ? $"{spaceName} aceitou \"{offering.Title}\". Você já pode abrir horários lá."
+                : $"{spaceName} não vai receber \"{offering.Title}\". Escolha outro lugar para o serviço.",
+            new Dictionary<string, string>
+            {
+                ["offeringId"] = offering.Id.ToString(),
+                ["territoryId"] = offering.TerritoryId.ToString()
+            },
+            nowUtc);
+
+    private static OutboxMessage Message(string kind, Guid recipient, string title, string body, Dictionary<string, string> data, DateTime nowUtc)
+    {
+        var payload = new NotificationDispatchPayload(kind, new[] { recipient }, title, body, data);
+        return new OutboxMessage(Guid.NewGuid(), "notification.dispatch", JsonSerializer.Serialize(payload, JsonOptions), nowUtc);
+    }
+
     // O texto do push usa o fuso configurado (Wellness:NotificationTimeZone); o app mostra no fuso do aparelho.
     private static string When(DateTime startsAtUtc, TimeZoneInfo timeZone)
     {

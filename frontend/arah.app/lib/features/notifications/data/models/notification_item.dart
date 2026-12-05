@@ -133,7 +133,12 @@ class NotificationItem {
             : '/store-fiscal?storeId=${Uri.encodeQueryComponent(storeId)}';
       case 'wellness':
         // Agendamento novo ou cancelado por quem agendou vai para quem atende; o resto, para quem agendou.
+        // Pedido ao espaço abre o espaço (para responder); a resposta abre o serviço.
+        final spaceId = q('spaceId');
+        final offeringId = q('offeringId');
         return switch (kind) {
+          'wellness.space_request' when spaceId != null => '/wellness/spaces/$spaceId',
+          'wellness.space_approved' || 'wellness.space_rejected' when offeringId != null => '/wellness/offerings/$offeringId',
           'wellness.booked' || 'wellness.booking_cancelled' => '/wellness/provider',
           _ => '/wellness/agenda',
         };

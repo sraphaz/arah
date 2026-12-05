@@ -4999,4 +4999,82 @@ class AppLocalizationsEn extends AppLocalizations {
   String wellnessCancelledRefund(String amount) {
     return 'Booking cancelled. ${amount} is coming back to you.';
   }
+
+  @override
+  String get wellnessReviews => 'Reviews';
+
+  @override
+  String get wellnessSpaceRequests => 'Requests to work here';
+
+  @override
+  String get wellnessAccept => 'Accept';
+
+  @override
+  String get wellnessReject => 'Decline';
+
+  @override
+  String get wellnessRequestApproved => 'Service accepted. The professional was notified.';
+
+  @override
+  String get wellnessRequestRejected => 'Request declined. The professional was notified.';
+
+  @override
+  String get wellnessPhotos => 'Photos and video';
+
+  @override
+  String get wellnessSavedAwaitingSpace => 'Saved. The space needs to accept before you open times there.';
+
+  @override
+  String get wellnessSpaceApprovalHint => 'The space keeper gets a request and must accept before you open times there.';
+
+  @override
+  String get wellnessRepeatWeekly => 'Repeat weekly';
+
+  @override
+  String get wellnessOnlyOnce => 'Just once';
+
+  @override
+  String get wellnessReview => 'Review';
+
+  @override
+  String get wellnessReviewTitle => 'How was it?';
+
+  @override
+  String get wellnessReviewComment => 'Comment (optional)';
+
+  @override
+  String get wellnessReviewThanks => 'Thanks for the review!';
+
+  @override
+  String get wellnessSend => 'Send';
+
+  @override
+  String wellnessAwaitingSpace(String space) {
+    return 'Waiting for ${space} to accept the service. You can open times there after that.';
+  }
+
+  @override
+  String wellnessRejectedBySpace(String space) {
+    return '${space} will not host this service. Choose another place to open times.';
+  }
+
+  @override
+  String wellnessSlotsOpened(String count) {
+    return '${count} times opened.';
+  }
+
+  @override
+  String wellnessSlotsOpenedSkipped(String count, String skipped) {
+    return '${count} times opened; ${skipped} weeks left out (overlap or beyond the limit).';
+  }
+
+  @override
+  String wellnessWeeksCount(String count) {
+    return '${count} weeks';
+  }
+
+  @override
+  String wellnessStars(String count) {
+    return '${count} stars';
+  }
 }

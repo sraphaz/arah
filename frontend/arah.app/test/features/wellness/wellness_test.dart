@@ -196,6 +196,43 @@ void main() {
     expect(item('wellness.confirmed').route, '/wellness/agenda');
     expect(item('wellness.cancelled').route, '/wellness/agenda');
     expect(item('wellness.full').route, '/wellness/agenda');
+    NotificationItem withData(String kind, String data) => NotificationItem.fromJson({
+          'id': 'n2',
+          'kind': kind,
+          'title': 'x',
+          'dataJson': data,
+          'createdAtUtc': '2026-12-05T10:00:00Z',
+        });
+    expect(withData('wellness.space_request', '{"spaceId":"sp1","offeringId":"o1"}').route, '/wellness/spaces/sp1');
+    expect(withData('wellness.space_approved', '{"offeringId":"o1"}').route, '/wellness/offerings/o1');
+    expect(withData('wellness.space_rejected', '{"offeringId":"o1"}').route, '/wellness/offerings/o1');
+  });
+
+  test('pedido ao espaço, nota, fotos e repetição vêm da API', () {
+    final offering = WellnessOffering.fromJson({
+      'id': 'o1',
+      'title': 'Yoga',
+      'spaceApproval': 'Pending',
+      'ratingAverage': 4.5,
+      'ratingCount': 12,
+      'media': [
+        {'id': 'm1', 'url': 'https://cdn/x.jpg', 'type': 'Image'},
+      ],
+    })!;
+    expect(offering.spaceApproval, WellnessSpaceApproval.pending);
+    expect(offering.ratingCount, 12);
+    expect(offering.media.single.url, 'https://cdn/x.jpg');
+    final batch = WellnessSessionBatch.fromJson({
+      'created': [_sessionJson(id: 'a'), _sessionJson(id: 'b')],
+      'skipped': 1,
+    });
+    expect(batch.created.length, 2);
+    expect(batch.skipped, 1);
+    final review = WellnessReview.fromJson({'id': 'r1', 'authorName': 'Ana', 'rating': 9, 'comment': ' '})!;
+    expect(review.rating, 5);
+    expect(review.comment, isNull);
+    expect(WellnessSettings.fromJson({'maxRecurringWeeks': 12}).maxRecurringWeeks, 12);
+    expect(WellnessBooking.fromJson({..._bookingJson('Confirmed'), 'canReview': true})!.canReview, isTrue);
   });
 
   testWidgets('espaços mostram a agenda e a minha agenda os agendamentos', (tester) async {

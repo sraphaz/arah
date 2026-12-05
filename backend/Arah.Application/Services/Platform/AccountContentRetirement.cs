@@ -17,7 +17,8 @@ public sealed record AccountContentRetirementSummary(
     int StayRequestsCancelled,
     int DeliveriesCancelled,
     int DeliveriesReleased,
-    int CourierProfilesPaused);
+    int CourierProfilesPaused,
+    Arah.Application.Services.Wellness.WellnessRetirementSummary? Wellness = null);
 
 /// <summary>
 /// Exclusão de conta (LGPD): apaga a conta de recebimento (CPF/CNPJ, nome e chave Pix) e encerra o
@@ -25,6 +26,7 @@ public sealed record AccountContentRetirementSummary(
 /// esperando por uma conta que não existe mais. Cada passo usa a regra da própria função, agindo
 /// como a pessoa: quem estava do outro lado recebe o mesmo aviso de um cancelamento normal.
 /// Estadias que já começaram e entregas já retiradas ficam como estão (há alguém no meio delas).
+/// No bem-estar, espaços e serviços saem do ar, horários e vagas futuras são cancelados e as avaliações apagadas.
 /// </summary>
 public sealed class AccountContentRetirement
 {
@@ -42,6 +44,7 @@ public sealed class AccountContentRetirement
     private readonly StayService _stays;
     private readonly DeliveryService _deliveries;
     private readonly IMerchantFiscalProfileRepository? _fiscalProfiles;
+    private readonly Arah.Application.Services.Wellness.WellnessService? _wellness;
 
     public AccountContentRetirement(
         ITerritoryMembershipRepository memberships,
@@ -55,8 +58,10 @@ public sealed class AccountContentRetirement
         GroupBuyService groupBuys,
         StayService stays,
         DeliveryService deliveries,
-        IMerchantFiscalProfileRepository? fiscalProfiles = null)
+        IMerchantFiscalProfileRepository? fiscalProfiles = null,
+        Arah.Application.Services.Wellness.WellnessService? wellness = null)
     {
+        _wellness = wellness;
         _fiscalProfiles = fiscalProfiles;
         _memberships = memberships;
         _receivingAccounts = receivingAccounts;
@@ -165,12 +170,16 @@ public sealed class AccountContentRetirement
             if ((await _demands.WithdrawOfferAsync(userId, offer.DemandId, offer.Id, ct)).IsSuccess) offersWithdrawn++;
         }
 
+        // Bem-estar: espaços e serviços saem do ar, horários futuros e vagas futuras são cancelados pelas regras
+        // normais (com reembolso e aviso), e as avaliações que a pessoa escreveu são apagadas.
+        var wellness = _wellness is null ? null : await _wellness.RetireUserAsync(userId, territories, ct);
+
         // De novo no fim: um cadastro fiscal enviado enquanto a exclusão rodava também não pode sobrar.
         if (_fiscalProfiles is not null) await _fiscalProfiles.DeleteByOwnerAsync(userId, ct);
 
         return new AccountContentRetirementSummary(
             hadAccount, demandsCancelled, offersWithdrawn, groupBuysCancelled, groupBuysLeft,
-            listingsPaused, stayRequestsCancelled, deliveriesCancelled, deliveriesReleased, couriersPaused);
+            listingsPaused, stayRequestsCancelled, deliveriesCancelled, deliveriesReleased, couriersPaused, wellness);
     }
 
     /// <summary>Lê tudo, em lotes, antes de mudar algo (a mudança não desloca a paginação).</summary>

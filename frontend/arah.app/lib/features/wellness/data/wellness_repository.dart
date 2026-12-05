@@ -132,6 +132,43 @@ class WellnessRepository {
     return _parse(response.data, response.statusCode, WellnessSession.fromJson);
   }
 
+  /// POST offerings/{id}/sessions/batch — abre e repete toda semana ([weeks] vezes ao todo).
+  Future<WellnessSessionBatch> addSessions(String offeringId, DateTime startsAt, int weeks) async {
+    final response = await _client.post(_journey, 'offerings/${Uri.encodeComponent(offeringId)}/sessions/batch',
+        body: {'startsAtUtc': startsAt.toUtc().toIso8601String(), 'repeatWeeks': weeks});
+    _ensure(response.statusCode);
+    return WellnessSessionBatch.fromJson(response.data);
+  }
+
+  /// Pedidos de outros profissionais para atender no espaço (quem cuida dele).
+  Future<List<WellnessOffering>> spaceRequests(String spaceId) async {
+    final response = await _client.get(_journey, 'spaces/${Uri.encodeComponent(spaceId)}/requests');
+    _ensure(response.statusCode);
+    final data = response.data;
+    return data is List ? data.map(WellnessOffering.fromJson).whereType<WellnessOffering>().toList() : const [];
+  }
+
+  Future<WellnessOffering> decideSpaceRequest(String offeringId, {required bool approve}) async {
+    final response = await _client.post(_journey, 'offerings/${Uri.encodeComponent(offeringId)}/space-decision',
+        body: {'approve': approve});
+    _ensure(response.statusCode);
+    return _parse(response.data, response.statusCode, WellnessOffering.fromJson);
+  }
+
+  Future<WellnessPage<WellnessReview>> reviews(String offeringId, {int page = 1}) async {
+    final response = await _client.get(_journey, 'offerings/${Uri.encodeComponent(offeringId)}/reviews',
+        queryParameters: {'pageNumber': page, 'pageSize': pageSize});
+    _ensure(response.statusCode);
+    return WellnessPage.fromJson(response.data, WellnessReview.fromJson);
+  }
+
+  Future<WellnessReview> review(String bookingId, {required int rating, String? comment}) async {
+    final response = await _client.post(_journey, 'bookings/${Uri.encodeComponent(bookingId)}/review',
+        body: {'rating': rating, 'comment': comment?.trim()});
+    _ensure(response.statusCode);
+    return _parse(response.data, response.statusCode, WellnessReview.fromJson);
+  }
+
   Future<List<WellnessSession>> mySessions(String territoryId) async {
     final response = await _client.get(_journey, 'sessions/mine', queryParameters: {'territoryId': territoryId});
     _ensure(response.statusCode);

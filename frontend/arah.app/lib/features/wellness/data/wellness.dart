@@ -1,6 +1,8 @@
 /// Bem-estar (FASE51): espaços com agenda, serviços de profissionais, horários e agendamentos.
 library;
 
+import '../../media/data/media_item.dart';
+
 /// Atendimento individual (uma vaga) ou em grupo.
 enum WellnessFormat {
   individual('Individual'),
@@ -24,6 +26,20 @@ enum WellnessPaymentMode {
 
   static WellnessPaymentMode parse(Object? v) =>
       values.firstWhere((e) => e.api.toLowerCase() == v?.toString().toLowerCase(), orElse: () => WellnessPaymentMode.free);
+}
+
+/// Resposta do espaço a um serviço de outro profissional.
+enum WellnessSpaceApproval {
+  notNeeded('NotNeeded'),
+  pending('Pending'),
+  approved('Approved'),
+  rejected('Rejected');
+
+  const WellnessSpaceApproval(this.api);
+  final String api;
+
+  static WellnessSpaceApproval parse(Object? v) => values.firstWhere((e) => e.api.toLowerCase() == v?.toString().toLowerCase(),
+      orElse: () => WellnessSpaceApproval.notNeeded);
 }
 
 /// Quem pode agendar.
@@ -65,8 +81,14 @@ class WellnessSettings {
     required this.allowVisitorAudience,
     required this.requireReceivingAccountForInApp,
     required this.categories,
+    this.requireSpaceApproval = true,
+    this.maxRecurringWeeks = 1,
+    this.reviewWindowDays = 30,
   });
 
+  final bool requireSpaceApproval;
+  final int maxRecurringWeeks;
+  final int reviewWindowDays;
   final double platformFeePercent;
   final int defaultCancellationHours;
   final int maxCancellationHours;
@@ -95,6 +117,9 @@ class WellnessSettings {
         allowVisitorAudience: _b(j['allowVisitorAudience']),
         requireReceivingAccountForInApp: _b(j['requireReceivingAccountForInApp']),
         categories: (j['categories'] as List?)?.map(_s).where((c) => c.isNotEmpty).toList() ?? const [],
+        requireSpaceApproval: j['requireSpaceApproval'] != false,
+        maxRecurringWeeks: _i(j['maxRecurringWeeks']).clamp(1, 52).toInt(),
+        reviewWindowDays: _i(j['reviewWindowDays']),
       );
 
   /// Taxa da plataforma de um valor (arredondada para baixo, como na API).
@@ -198,8 +223,12 @@ class WellnessSpace {
     required this.isOwner,
     required this.offeringCount,
     required this.agenda,
+    this.pendingRequests = 0,
+    this.media = const [],
   });
 
+  final int pendingRequests;
+  final List<MediaItem> media;
   final String id;
   final String ownerUserId;
   final String ownerName;
@@ -232,6 +261,8 @@ class WellnessSpace {
       isOwner: _b(data['isOwner']),
       offeringCount: _i(data['offeringCount']),
       agenda: _sessions(data['agenda']),
+      pendingRequests: _i(data['pendingRequests']),
+      media: MediaItem.listFrom(data['media']),
     );
   }
 }
@@ -257,8 +288,16 @@ class WellnessOffering {
     required this.status,
     required this.isProvider,
     required this.sessions,
+    this.spaceApproval = WellnessSpaceApproval.notNeeded,
+    this.ratingAverage = 0,
+    this.ratingCount = 0,
+    this.media = const [],
   });
 
+  final WellnessSpaceApproval spaceApproval;
+  final double ratingAverage;
+  final int ratingCount;
+  final List<MediaItem> media;
   final String id;
   final String providerUserId;
   final String providerName;
@@ -303,6 +342,10 @@ class WellnessOffering {
       status: _s(data['status']),
       isProvider: _b(data['isProvider']),
       sessions: _sessions(data['sessions']),
+      spaceApproval: WellnessSpaceApproval.parse(data['spaceApproval']),
+      ratingAverage: (data['ratingAverage'] as num?)?.toDouble() ?? 0,
+      ratingCount: _i(data['ratingCount']),
+      media: MediaItem.listFrom(data['media']),
     );
   }
 }
@@ -333,8 +376,10 @@ class WellnessBooking {
     required this.canCancel,
     required this.cancelRefunds,
     required this.pixCode,
+    this.canReview = false,
   });
 
+  final bool canReview;
   final String id;
   final String sessionId;
   final String offeringId;
@@ -391,7 +436,45 @@ class WellnessBooking {
       canCancel: _b(data['canCancel']),
       cancelRefunds: _b(data['cancelRefunds']),
       pixCode: _opt(data['pixCopyPasteCode']),
+      canReview: _b(data['canReview']),
     );
+  }
+}
+
+/// Uma avaliação de quem participou.
+class WellnessReview {
+  const WellnessReview({required this.id, required this.authorName, required this.rating, required this.comment, required this.createdAt});
+
+  final String id;
+  final String authorName;
+  final int rating;
+  final String? comment;
+  final DateTime createdAt;
+
+  static WellnessReview? fromJson(Object? data) {
+    if (data is! Map<String, dynamic>) return null;
+    final id = _s(data['id']);
+    if (id.isEmpty) return null;
+    return WellnessReview(
+      id: id,
+      authorName: _s(data['authorName']),
+      rating: _i(data['rating']).clamp(1, 5).toInt(),
+      comment: _opt(data['comment']),
+      createdAt: _date(data['createdAtUtc']) ?? DateTime.now(),
+    );
+  }
+}
+
+/// Horários abertos de uma vez e quantas semanas ficaram de fora.
+class WellnessSessionBatch {
+  const WellnessSessionBatch(this.created, this.skipped);
+
+  final List<WellnessSession> created;
+  final int skipped;
+
+  factory WellnessSessionBatch.fromJson(Object? data) {
+    final j = data is Map<String, dynamic> ? data : const <String, dynamic>{};
+    return WellnessSessionBatch(_sessions(j['created']), _i(j['skipped']));
   }
 }
 

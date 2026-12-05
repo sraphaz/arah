@@ -11,4 +11,5 @@ public sealed partial class InMemoryDataStore
     public List<WellnessOffering> WellnessOfferings { get; } = new();
     public List<WellnessSession> WellnessSessions { get; } = new();
     public List<WellnessBooking> WellnessBookings { get; } = new();
+    public List<WellnessReview> WellnessReviews { get; } = new();
 }

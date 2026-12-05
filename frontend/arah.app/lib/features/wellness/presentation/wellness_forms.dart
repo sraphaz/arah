@@ -6,6 +6,8 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../demands/presentation/demand_labels.dart' show parseCents;
+import '../../media/presentation/media_draft.dart';
+import '../../media/presentation/media_widgets.dart';
 import '../data/wellness.dart';
 import 'wellness_providers.dart';
 import 'wellness_widgets.dart';
@@ -79,6 +81,7 @@ class _WellnessSpaceSheetState extends ConsumerState<WellnessSpaceSheet> {
   late final Set<String> _categories = {...?widget.space?.categories};
   late bool _open = widget.space?.openToProviders ?? false;
   late bool _active = widget.space?.isActive ?? true;
+  late final _media = MediaDraft(widget.space?.media ?? const []);
   bool _saving = false;
 
   @override
@@ -86,6 +89,7 @@ class _WellnessSpaceSheetState extends ConsumerState<WellnessSpaceSheet> {
     for (final c in [_name, _description, _address]) {
       c.dispose();
     }
+    _media.dispose();
     super.dispose();
   }
 
@@ -107,13 +111,25 @@ class _WellnessSpaceSheetState extends ConsumerState<WellnessSpaceSheet> {
             openToProviders: _open,
             active: _active,
           );
+      // As fotos sobem depois do espaço salvo; se falharem, o espaço fica e a pessoa é avisada.
+      final mediaOk = await _saveMedia(() => ref.read(wellnessActionsProvider).saveMedia(spaceId: saved.id, draft: _media));
       if (!mounted) return;
-      showSuccessSnackBar(context, l10n.wellnessSaved);
+      if (mediaOk) showSuccessSnackBar(context, l10n.wellnessSaved);
       Navigator.of(context).pop(saved);
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
       showErrorSnackBar(context, _apiError(l10n, e));
+    }
+  }
+
+  Future<bool> _saveMedia(Future<void> Function() save) async {
+    try {
+      await save();
+      return true;
+    } catch (_) {
+      if (mounted) showErrorSnackBar(context, AppLocalizations.of(context)!.mediaSaveFailed);
+      return false;
     }
   }
 
@@ -164,6 +180,10 @@ class _WellnessSpaceSheetState extends ConsumerState<WellnessSpaceSheet> {
         ],
       ),
       const SizedBox(height: ArahSpace.sm),
+      Text(l10n.wellnessPhotos, style: context.type.caption),
+      const SizedBox(height: ArahSpace.xs),
+      MediaPickerField(draft: _media, enabled: !_saving),
+      const SizedBox(height: ArahSpace.sm),
       SwitchListTile(
         contentPadding: EdgeInsets.zero,
         value: _open,
@@ -210,6 +230,7 @@ class _WellnessOfferingSheetState extends ConsumerState<WellnessOfferingSheet> {
   late int? _cancellationHours = widget.offering?.cancellationHours;
   late String? _spaceId = widget.offering?.spaceId ?? widget.spaceId;
   late bool _active = widget.offering?.isActive ?? true;
+  late final _media = MediaDraft(widget.offering?.media ?? const []);
   bool _saving = false;
 
   @override
@@ -217,6 +238,7 @@ class _WellnessOfferingSheetState extends ConsumerState<WellnessOfferingSheet> {
     for (final c in [_title, _description, _price]) {
       c.dispose();
     }
+    _media.dispose();
     super.dispose();
   }
 
@@ -250,8 +272,15 @@ class _WellnessOfferingSheetState extends ConsumerState<WellnessOfferingSheet> {
             cancellationHours: _cancellationHours ?? settings.defaultCancellationHours,
             active: _active,
           );
+      var mediaOk = true;
+      try {
+        await ref.read(wellnessActionsProvider).saveMedia(offeringId: saved.id, draft: _media);
+      } catch (_) {
+        mediaOk = false;
+      }
       if (!mounted) return;
-      showSuccessSnackBar(context, l10n.wellnessSaved);
+      showSuccessSnackBar(context, saved.spaceApproval == WellnessSpaceApproval.pending ? l10n.wellnessSavedAwaitingSpace : l10n.wellnessSaved);
+      if (!mediaOk) showErrorSnackBar(context, l10n.mediaSaveFailed);
       Navigator.of(context).pop(saved);
     } catch (e) {
       if (!mounted) return;
@@ -327,6 +356,11 @@ class _WellnessOfferingSheetState extends ConsumerState<WellnessOfferingSheet> {
             ],
             onChanged: _saving ? null : (v) => setState(() => _spaceId = v),
           ),
+          if (_spaceId != null && settings.requireSpaceApproval && !mySpaces.any((s) => s.id == _spaceId))
+            Padding(
+              padding: const EdgeInsets.only(top: ArahSpace.xs),
+              child: Text(l10n.wellnessSpaceApprovalHint, style: context.type.caption),
+            ),
           const SizedBox(height: ArahSpace.md),
           SegmentedButton<WellnessFormat>(
             segments: [
@@ -414,6 +448,10 @@ class _WellnessOfferingSheetState extends ConsumerState<WellnessOfferingSheet> {
                   ),
             ],
           ),
+          const SizedBox(height: ArahSpace.md),
+          Text(l10n.wellnessPhotos, style: context.type.caption),
+          const SizedBox(height: ArahSpace.xs),
+          MediaPickerField(draft: _media, enabled: !_saving),
           if (widget.offering != null)
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
@@ -442,6 +480,7 @@ class WellnessSessionSheet extends ConsumerStatefulWidget {
 class _WellnessSessionSheetState extends ConsumerState<WellnessSessionSheet> {
   late DateTime _day = DateTime.now().add(const Duration(days: 1));
   TimeOfDay _time = const TimeOfDay(hour: 7, minute: 0);
+  int _weeks = 1;
   bool _saving = false;
 
   DateTime get _startsAt => DateTime(_day.year, _day.month, _day.day, _time.hour, _time.minute);
@@ -466,10 +505,20 @@ class _WellnessSessionSheetState extends ConsumerState<WellnessSessionSheet> {
     final l10n = AppLocalizations.of(context)!;
     setState(() => _saving = true);
     try {
-      final session = await ref.read(wellnessActionsProvider).addSession(widget.territoryId, widget.offering.id, _startsAt);
+      final batch = await ref.read(wellnessActionsProvider).addSessions(widget.territoryId, widget.offering, _startsAt, _weeks);
       if (!mounted) return;
-      showSuccessSnackBar(context, l10n.wellnessSlotOpened);
-      Navigator.of(context).pop(session);
+      if (batch.created.isEmpty) {
+        setState(() => _saving = false);
+        showErrorSnackBar(context, l10n.wellnessSlotOverlap);
+        return;
+      }
+      showSuccessSnackBar(
+        context,
+        batch.skipped == 0
+            ? (batch.created.length == 1 ? l10n.wellnessSlotOpened : l10n.wellnessSlotsOpened('${batch.created.length}'))
+            : l10n.wellnessSlotsOpenedSkipped('${batch.created.length}', '${batch.skipped}'),
+      );
+      Navigator.of(context).pop(batch.created.first);
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
@@ -509,6 +558,17 @@ class _WellnessSessionSheetState extends ConsumerState<WellnessSessionSheet> {
           ],
         ),
       ),
+      if ((settings?.maxRecurringWeeks ?? 1) > 1) ...[
+        const SizedBox(height: ArahSpace.sm),
+        _Stepper(
+          label: l10n.wellnessRepeatWeekly,
+          value: _weeks,
+          display: _weeks == 1 ? l10n.wellnessOnlyOnce : l10n.wellnessWeeksCount('$_weeks'),
+          min: 1,
+          max: settings!.maxRecurringWeeks,
+          onChanged: _saving ? null : (v) => setState(() => _weeks = v),
+        ),
+      ],
       const SizedBox(height: ArahSpace.lg),
       ArahButton(label: l10n.wellnessOpenSlot, symbol: 'event_available', expand: true, loading: _saving, onPressed: _saving ? null : _save),
     ]);

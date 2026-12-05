@@ -22,7 +22,7 @@ public sealed class InMemoryWellnessRepository : IWellnessRepository
 
     private static WellnessOffering Copy(WellnessOffering o) => new(
         o.Id, o.TerritoryId, o.ProviderUserId, o.SpaceId, o.Title, o.Category, o.Description, o.Format, o.DurationMinutes, o.Capacity,
-        o.PriceCents, o.PaymentMode, o.Audience, o.CancellationHours, o.Status, o.CreatedAtUtc, o.UpdatedAtUtc);
+        o.PriceCents, o.PaymentMode, o.Audience, o.CancellationHours, o.Status, o.CreatedAtUtc, o.UpdatedAtUtc, o.SpaceApproval);
 
     private static WellnessSession Copy(WellnessSession s) => new(
         s.Id, s.OfferingId, s.TerritoryId, s.ProviderUserId, s.SpaceId, s.StartsAtUtc, s.DurationMinutes, s.Capacity, s.Status,
@@ -118,7 +118,7 @@ public sealed class InMemoryWellnessRepository : IWellnessRepository
                             (providerUserId is null
                                 ? o.Status == WellnessListingStatus.Active && !excludedProviderIds.Contains(o.ProviderUserId)
                                 : o.ProviderUserId == providerUserId) &&
-                            (spaceId is null || o.SpaceId == spaceId) &&
+                            (spaceId is null || (o.SpaceId == spaceId && (providerUserId is not null || o.IsHostedBySpace))) &&
                             (category is null || string.Equals(o.Category, category, StringComparison.OrdinalIgnoreCase)))
                 .OrderByDescending(o => o.CreatedAtUtc)
                 .ThenBy(o => o.Id)
@@ -386,5 +386,66 @@ public sealed class InMemoryWellnessRepository : IWellnessRepository
         }
 
         return Task.CompletedTask;
+    }
+
+    public Task<IReadOnlyList<WellnessOffering>> ListPendingForSpaceAsync(Guid spaceId, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+            return Task.FromResult<IReadOnlyList<WellnessOffering>>(_store.WellnessOfferings
+                .Where(o => o.SpaceId == spaceId && o.SpaceApproval == WellnessSpaceApproval.Pending && o.Status == WellnessListingStatus.Active)
+                .OrderBy(o => o.UpdatedAtUtc).ThenBy(o => o.Id).Select(Copy).ToList());
+    }
+
+    public Task<bool> TryAddReviewAsync(WellnessReview review, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            if (_store.WellnessReviews.Any(r => r.BookingId == review.BookingId)) return Task.FromResult(false);
+            _store.WellnessReviews.Add(review);
+            return Task.FromResult(true);
+        }
+    }
+
+    public Task<IReadOnlyList<WellnessReview>> ListReviewsAsync(Guid offeringId, IReadOnlyCollection<Guid> excludedUserIds, int skip, int take, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+            return Task.FromResult<IReadOnlyList<WellnessReview>>(_store.WellnessReviews
+                .Where(r => r.OfferingId == offeringId && !excludedUserIds.Contains(r.UserId))
+                .OrderByDescending(r => r.CreatedAtUtc).ThenBy(r => r.Id)
+                .Skip(skip).Take(take).ToList());
+    }
+
+    public Task<IReadOnlyDictionary<Guid, (double Average, int Count)>> RatingsAsync(IReadOnlyCollection<Guid> offeringIds, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+            return Task.FromResult<IReadOnlyDictionary<Guid, (double Average, int Count)>>(_store.WellnessReviews
+                .Where(r => offeringIds.Contains(r.OfferingId))
+                .GroupBy(r => r.OfferingId)
+                .ToDictionary(g => g.Key, g => (g.Average(r => (double)r.Rating), g.Count())));
+    }
+
+    public Task<IReadOnlySet<Guid>> ReviewedBookingIdsAsync(IReadOnlyCollection<Guid> bookingIds, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+            return Task.FromResult<IReadOnlySet<Guid>>(_store.WellnessReviews.Where(r => bookingIds.Contains(r.BookingId)).Select(r => r.BookingId).ToHashSet());
+    }
+
+    public Task<IReadOnlyList<WellnessBooking>> ListAllBookingsByUserAsync(Guid userId, int skip, int take, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+            return Task.FromResult<IReadOnlyList<WellnessBooking>>(_store.WellnessBookings
+                .Where(b => b.UserId == userId).OrderBy(b => b.CreatedAtUtc).ThenBy(b => b.Id)
+                .Skip(skip).Take(take).Select(Copy).ToList());
+    }
+
+    public Task<IReadOnlyList<WellnessReview>> ListReviewsByUserAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+            return Task.FromResult<IReadOnlyList<WellnessReview>>(_store.WellnessReviews.Where(r => r.UserId == userId).OrderBy(r => r.CreatedAtUtc).ToList());
+    }
+
+    public Task<int> DeleteReviewsByUserAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        lock (Gate) return Task.FromResult(_store.WellnessReviews.RemoveAll(r => r.UserId == userId));
     }
 }

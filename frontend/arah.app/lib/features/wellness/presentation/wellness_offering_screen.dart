@@ -7,6 +7,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/providers/territory_provider.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../media/presentation/media_widgets.dart';
 import '../data/wellness.dart';
 import 'wellness_forms.dart';
 import 'wellness_providers.dart';
@@ -51,7 +52,20 @@ class WellnessOfferingScreen extends ConsumerWidget {
           onRefresh: () async => ref.invalidate(wellnessOfferingProvider(offeringId)),
           gap: ArahSpace.md,
           children: [
+            if (o.media.isNotEmpty) MediaGallery(media: o.media),
             WellnessOfferingCard(offering: o),
+            if (o.isProvider && o.spaceApproval == WellnessSpaceApproval.pending)
+              ArahNotice(
+                symbol: 'schedule',
+                tone: ArahTone.alert,
+                child: Text(l10n.wellnessAwaitingSpace(o.spaceName ?? ''), style: context.type.bodySm),
+              ),
+            if (o.isProvider && o.spaceApproval == WellnessSpaceApproval.rejected)
+              ArahNotice(
+                symbol: 'block',
+                tone: ArahTone.neutral,
+                child: Text(l10n.wellnessRejectedBySpace(o.spaceName ?? ''), style: context.type.bodySm),
+              ),
             if (o.description.isNotEmpty) Text(o.description, style: context.type.body),
             ArahCard(
               padding: const EdgeInsets.symmetric(horizontal: ArahSpace.lg, vertical: ArahSpace.xs),
@@ -80,7 +94,9 @@ class WellnessOfferingScreen extends ConsumerWidget {
                 label: l10n.wellnessOpenSlot,
                 symbol: 'add',
                 expand: true,
-                onPressed: o.isActive ? () => showWellnessSessionSheet(context, territoryId: territoryId, offering: o) : null,
+                onPressed: o.isActive && o.spaceApproval != WellnessSpaceApproval.pending && o.spaceApproval != WellnessSpaceApproval.rejected
+                    ? () => showWellnessSessionSheet(context, territoryId: territoryId, offering: o)
+                    : null,
               ),
             ArahEyebrow(l10n.wellnessNextSlots),
             if (o.sessions.isEmpty)
@@ -97,6 +113,7 @@ class WellnessOfferingScreen extends ConsumerWidget {
                 onBook: () => bookFromSessions(context, ref,
                     territoryId: territoryId, placeName: o.spaceName ?? o.providerName, sessions: o.sessions, sessionId: s.id),
               ),
+            _Reviews(offering: o),
             if (o.isProvider)
               ArahButton(
                 label: l10n.wellnessReceivables,
@@ -202,6 +219,66 @@ class _SessionPeopleSheet extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Avaliações de quem já participou (média no cabeçalho).
+class _Reviews extends ConsumerWidget {
+  const _Reviews({required this.offering});
+
+  final WellnessOffering offering;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    if (offering.ratingCount == 0) return const SizedBox.shrink();
+    final async = ref.watch(wellnessReviewsProvider(offering.id));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(child: ArahEyebrow(l10n.wellnessReviews)),
+            WellnessRating(average: offering.ratingAverage, count: offering.ratingCount),
+          ],
+        ),
+        const SizedBox(height: ArahSpace.sm),
+        async.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) => Text(e is ApiException ? e.userMessage : l10n.errorLoad, style: context.type.bodySm),
+          data: (page) => Column(
+            children: [
+              for (final r in page.items)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: ArahSpace.sm),
+                  child: ArahCard(
+                    padding: const EdgeInsets.all(ArahSpace.md),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            ArahAvatar(name: r.authorName.isEmpty ? '?' : r.authorName, size: 28),
+                            const SizedBox(width: ArahSpace.sm),
+                            Expanded(child: Text(r.authorName, style: context.type.cardTitle)),
+                            for (var i = 1; i <= 5; i++)
+                              ArahMaterialSymbol('star', size: 14,
+                                  color: i <= r.rating ? ArahTone.alert.color : context.appColors.onSurfaceVariant, fill: i <= r.rating ? 1 : 0),
+                          ],
+                        ),
+                        if (r.comment != null) ...[
+                          const SizedBox(height: ArahSpace.xs),
+                          Text(r.comment!, style: context.type.bodySm),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers/app_providers.dart';
 import '../../../core/providers/paged_list.dart';
+import '../../media/presentation/media_draft.dart';
+import '../../media/presentation/media_providers.dart';
 import '../data/wellness.dart';
 import '../data/wellness_repository.dart';
 
@@ -64,6 +66,14 @@ final wellnessReceivablesProvider = FutureProvider.autoDispose.family<WellnessRe
 
 final wellnessSessionBookingsProvider = FutureProvider.autoDispose.family<List<WellnessBooking>, String>(
   (ref, sessionId) => ref.watch(wellnessRepositoryProvider).sessionBookings(sessionId),
+);
+
+final wellnessSpaceRequestsProvider = FutureProvider.autoDispose.family<List<WellnessOffering>, String>(
+  (ref, spaceId) => ref.watch(wellnessRepositoryProvider).spaceRequests(spaceId),
+);
+
+final wellnessReviewsProvider = FutureProvider.autoDispose.family<WellnessPage<WellnessReview>, String>(
+  (ref, offeringId) => ref.watch(wellnessRepositoryProvider).reviews(offeringId),
 );
 
 /// Ações que sobrevivem à tela: listas e detalhes se atualizam mesmo se a pessoa já saiu.
@@ -141,6 +151,46 @@ class WellnessActions {
     final session = await _repo.addSession(offeringId, startsAt);
     _afterSession(territoryId, session);
     return session;
+  }
+
+  /// Abre o horário e repete por [weeks] semanas.
+  Future<WellnessSessionBatch> addSessions(String territoryId, WellnessOffering offering, DateTime startsAt, int weeks) async {
+    final batch = await _repo.addSessions(offering.id, startsAt, weeks);
+    _ref.invalidate(wellnessOfferingProvider(offering.id));
+    _ref.invalidate(wellnessMySessionsProvider(territoryId));
+    if (offering.spaceId != null) _ref.invalidate(wellnessSpaceProvider(offering.spaceId!));
+    return batch;
+  }
+
+  Future<WellnessOffering> decideSpaceRequest(String spaceId, WellnessOffering offering, {required bool approve}) async {
+    final decided = await _repo.decideSpaceRequest(offering.id, approve: approve);
+    _ref.invalidate(wellnessSpaceRequestsProvider(spaceId));
+    _ref.invalidate(wellnessSpaceProvider(spaceId));
+    _ref.invalidate(wellnessOfferingsProvider);
+    return decided;
+  }
+
+  Future<WellnessReview> review(String territoryId, WellnessBooking booking, {required int rating, String? comment}) async {
+    final review = await _repo.review(booking.id, rating: rating, comment: comment);
+    _ref.invalidate(wellnessReviewsProvider(booking.offeringId));
+    _ref.invalidate(wellnessOfferingProvider(booking.offeringId));
+    _ref.invalidate(wellnessBookingsProvider((territoryId: territoryId, mine: true)));
+    return review;
+  }
+
+  /// Troca as fotos do espaço ou do serviço (só quando mudaram).
+  Future<void> saveMedia({String? spaceId, String? offeringId, required MediaDraft draft}) async {
+    if (!draft.changed) return;
+    final owner = spaceId != null ? 'wellness-space' : 'wellness-offering';
+    final saved = await draft.save(_ref.read(mediaRepositoryProvider), owner, spaceId ?? offeringId!);
+    if (saved == null) return;
+    if (spaceId != null) {
+      _ref.invalidate(wellnessSpaceProvider(spaceId));
+      _ref.invalidate(wellnessSpacesProvider);
+    } else {
+      _ref.invalidate(wellnessOfferingProvider(offeringId!));
+      _ref.invalidate(wellnessOfferingsProvider);
+    }
   }
 
   Future<WellnessSession> cancelSession(String territoryId, WellnessSession session) async {

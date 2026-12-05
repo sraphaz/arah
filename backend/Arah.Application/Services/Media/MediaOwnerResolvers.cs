@@ -56,3 +56,35 @@ public sealed class GroupBuyMediaOwnerResolver : IMediaOwnerResolver
             : new MediaOwnerAccess(groupBuy.TerritoryId, groupBuy.OrganizerUserId == userId && groupBuy.Status == GroupBuyStatus.Open);
     }
 }
+
+/// <summary>Quem cuida do espaço de bem-estar troca as fotos dele (ativo ou pausado).</summary>
+public sealed class WellnessSpaceMediaOwnerResolver : IMediaOwnerResolver
+{
+    private readonly IWellnessRepository _wellness;
+
+    public WellnessSpaceMediaOwnerResolver(IWellnessRepository wellness) => _wellness = wellness;
+
+    public MediaOwnerType OwnerType => MediaOwnerType.WellnessSpace;
+
+    public async Task<MediaOwnerAccess?> ResolveAsync(Guid ownerId, Guid userId, CancellationToken cancellationToken)
+    {
+        var space = await _wellness.GetSpaceAsync(ownerId, cancellationToken);
+        return space is null ? null : new MediaOwnerAccess(space.TerritoryId, space.OwnerUserId == userId);
+    }
+}
+
+/// <summary>O profissional troca as fotos do serviço de bem-estar (ativo ou pausado).</summary>
+public sealed class WellnessOfferingMediaOwnerResolver : IMediaOwnerResolver
+{
+    private readonly IWellnessRepository _wellness;
+
+    public WellnessOfferingMediaOwnerResolver(IWellnessRepository wellness) => _wellness = wellness;
+
+    public MediaOwnerType OwnerType => MediaOwnerType.WellnessOffering;
+
+    public async Task<MediaOwnerAccess?> ResolveAsync(Guid ownerId, Guid userId, CancellationToken cancellationToken)
+    {
+        var offering = await _wellness.GetOfferingAsync(ownerId, cancellationToken);
+        return offering is null ? null : new MediaOwnerAccess(offering.TerritoryId, offering.ProviderUserId == userId);
+    }
+}

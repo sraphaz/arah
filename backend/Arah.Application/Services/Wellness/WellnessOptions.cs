@@ -39,6 +39,15 @@ public sealed class WellnessOptions
     /// <summary>Estorno que falhou no provedor é tentado de novo depois de tantos minutos (worker).</summary>
     public int RefundRetryMinutes { get; set; } = 10;
 
+    /// <summary>Serviço de outro profissional num espaço precisa do "aceito" de quem cuida do espaço.</summary>
+    public bool RequireSpaceApproval { get; set; } = true;
+
+    /// <summary>Até quantas semanas um horário pode ser repetido de uma vez.</summary>
+    public int MaxRecurringWeeks { get; set; } = 12;
+
+    /// <summary>Até quantos dias depois do atendimento dá para avaliar.</summary>
+    public int ReviewWindowDays { get; set; } = 30;
+
     /// <summary>Se serviços podem ser abertos a visitantes (além de moradores).</summary>
     public bool AllowVisitorAudience { get; set; } = true;
 
@@ -93,6 +102,8 @@ public sealed class WellnessOptions
         Check(MaxDaysAhead is >= 1 and <= 730, "MaxDaysAhead out of range");
         Check(PayoutReleaseHours is >= 0 and <= 24 * 60, "PayoutReleaseHours out of range");
         Check(RefundRetryMinutes is >= 1 and <= 24 * 60, "RefundRetryMinutes out of range");
+        Check(MaxRecurringWeeks is >= 1 and <= 52, "MaxRecurringWeeks out of range");
+        Check(ReviewWindowDays is >= 1 and <= 365, "ReviewWindowDays out of range");
         Check(EffectiveCategories.Count <= 30 && EffectiveCategories.All(c => !string.IsNullOrWhiteSpace(c) && c.Trim().Length <= Arah.Domain.Wellness.WellnessLimits.MaxCategoryLength),
             "Categories must be non-empty and short");
         return this;

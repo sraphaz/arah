@@ -1,5 +1,5 @@
 id: F51-bem-estar
-version: "1.0.0"
+version: "1.1.0"
 title: "FASE51 — Bem-estar no território (1ª entrega: espaços com agenda, serviços, agendar e pagar)"
 owner: backend
 status: active
@@ -51,6 +51,23 @@ acceptance:
     then: "Pix que cai num agendamento cancelado é registrado e estornado (fora dos recebimentos); estorno que falha no provedor fica pendente e é tentado de novo depois da espera configurada; com provedor real, cobrar exige a conta do profissional ligada ao provedor e a cobrança leva a divisão com o valor líquido para ela"
     status: covered
     covered_by: "FullyQualifiedName~WellnessServiceTests.PixArrivingAfterCancellation_IsRefunded|FullyQualifiedName~WellnessServiceTests.RefundThatFailsAtTheProvider_IsRetriedLater|FullyQualifiedName~WellnessServiceTests.WithARealProvider_TheProfessionalNeedsAnAccountLinkedToIt|FullyQualifiedName~WellnessServiceTests.ChargeSplit_SendsTheNetToTheProfessionalAccount"
+  - id: AC-F51-12
+    when: "Quando um profissional quer atender no espaço de outra pessoa"
+    then: "o serviço fica pendente e quem cuida do espaço é avisado; só ela vê e responde os pedidos; antes do aceite (ou recusado) não abre horários ali e não aparece na lista do espaço; aceite e recusa avisam o profissional; trocar de espaço refaz o pedido; a configuração pode aceitar na hora"
+    status: covered
+    covered_by: "FullyQualifiedName~WellnessServiceTests.SpaceOwner_ApprovesOrRejects_AndTheProviderIsNotified|FullyQualifiedName~WellnessServiceTests.SpaceApproval_CanBeTurnedOff_ByConfiguration|FullyQualifiedName~WellnessServiceTests.Space_TakesOtherProviders_OnlyWhenOpen_AndShowsTheirTimesInItsAgenda"
+  - id: AC-F51-13
+    then: "o horário se repete toda semana até o teto configurado; semanas que cruzam com outro horário ou passam dos dias à frente ficam de fora e são contadas"
+    status: covered
+    covered_by: "FullyQualifiedName~WellnessServiceTests.WeeklyRepeat_OpensEveryWeek_SkippingOverlapsAndTheLimit"
+  - id: AC-F51-14
+    then: "só quem participou avalia, depois do atendimento e dentro do prazo, uma vez; nota fora de 1 a 5 é recusada; média e quantidade aparecem no serviço; avaliação de quem a pessoa bloqueou some"
+    status: covered
+    covered_by: "FullyQualifiedName~WellnessServiceTests.Reviews_OnlyAfterTheSession_OncePerBooking_AndFeedTheRating"
+  - id: AC-F51-15
+    then: "excluir a conta pausa espaços e serviços, cancela horários futuros como profissional (reembolsando quem pagou) e vagas futuras como participante, e apaga as avaliações; a exportação inclui espaços, serviços, agendamentos e avaliações"
+    status: covered
+    covered_by: "FullyQualifiedName~WellnessServiceTests.DeletingTheAccount_ClosesWellness_ForBothSides"
   - id: AC-F51-8
     then: "horários respeitam antecedência mínima e o máximo de dias à frente da configuração e não cruzam com outros do mesmo profissional; configuração fora de faixa falha na subida"
     status: covered

@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Arah.Api.Controllers;
 
 /// <summary>
-/// Fotos e vídeos de pedidos e ofertas, hospedagens e compras coletivas (FASE10).
+/// Fotos e vídeos de pedidos e ofertas, hospedagens, compras coletivas e bem-estar (FASE10).
 /// O app envia cada arquivo em <c>api/v1/media/upload</c> e depois troca a lista aqui.
 /// As respostas de cada funcionalidade já trazem as fotos (campo <c>media</c>).
 /// </summary>
@@ -26,6 +26,8 @@ public sealed class EntityMediaController : ControllerBase
             ["demand"] = MediaOwnerType.Demand,
             ["stay-listing"] = MediaOwnerType.StayListing,
             ["group-buy"] = MediaOwnerType.GroupBuy,
+            ["wellness-space"] = MediaOwnerType.WellnessSpace,
+            ["wellness-offering"] = MediaOwnerType.WellnessOffering,
         };
 
     private readonly EntityMediaService _media;
@@ -38,7 +40,7 @@ public sealed class EntityMediaController : ControllerBase
     }
 
     /// <summary>
-    /// Troca as fotos e vídeos do dono (owner: demand, stay-listing ou group-buy). Só quem é dono.
+    /// Troca as fotos e vídeos do dono (owner: demand, stay-listing, group-buy, wellness-space ou wellness-offering). Só quem é dono.
     /// Até 10 itens e 1 vídeo por padrão (limites de mídia do território).
     /// </summary>
     [HttpPut("{owner}/{ownerId:guid}")]

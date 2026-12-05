@@ -191,7 +191,8 @@ public static partial class PostgresMappers
             PlatformFeeAmount = checkout.PlatformFeeAmount,
             TotalAmount = checkout.TotalAmount,
             CreatedAtUtc = checkout.CreatedAtUtc,
-            UpdatedAtUtc = checkout.UpdatedAtUtc
+            UpdatedAtUtc = checkout.UpdatedAtUtc,
+            GatewayPaymentId = checkout.GatewayPaymentId
         };
     }
 
@@ -208,7 +209,8 @@ public static partial class PostgresMappers
             record.PlatformFeeAmount,
             record.TotalAmount,
             record.CreatedAtUtc,
-            record.UpdatedAtUtc);
+            record.UpdatedAtUtc,
+            record.GatewayPaymentId);
     }
 
     public static CheckoutItemRecord ToRecord(this CheckoutItem item)

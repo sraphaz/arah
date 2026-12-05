@@ -324,6 +324,21 @@ public sealed class SellerPayoutService
     /// <see cref="FinancialTransaction"/>; cancela <see cref="SellerTransaction"/> pendente.
     /// Idempotente se já revertido.
     /// </summary>
+    /// <summary>
+    /// Diz se o pedido pago ainda pode ser estornado: o repasse para quem vendeu não pode ter sido feito nem
+    /// estar em andamento. Usado antes de devolver o dinheiro no provedor, para nada se mover em vão.
+    /// </summary>
+    public async Task<OperationResult> CheckRefundableAsync(Guid checkoutId, CancellationToken cancellationToken)
+    {
+        var sellerTransaction = await _sellerTransactionRepository.GetByCheckoutIdAsync(checkoutId, cancellationToken);
+        return sellerTransaction?.Status switch
+        {
+            SellerTransactionStatus.Paid => OperationResult.Failure("Cannot refund: seller payout already completed."),
+            SellerTransactionStatus.ProcessingPayout => OperationResult.Failure("Cannot refund while payout is processing."),
+            _ => OperationResult.Success()
+        };
+    }
+
     public async Task<OperationResult> ReversePaidCheckoutAsync(
         Guid checkoutId,
         CancellationToken cancellationToken)

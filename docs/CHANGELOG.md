@@ -15,6 +15,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - **Vendas pagas primeiro**: com vendas pagas esperando repasse, a exclusão é recusada com aviso, para o dinheiro não ficar sem destino. A pessoa conclui ou estorna as vendas e tenta de novo.
 - **Login revogado**: depois da exclusão, o token e a renovação emitidos antes deixam de valer (401). Nenhuma escrita atrasada chega depois da limpeza.
 - **Exportação completa**: além das funções da comunidade, a exportação traz mensagens enviadas, lojas, produtos, pedidos (como compradora e como vendedora), pontos sugeridos no mapa, arquivos enviados e assinaturas (`platform` no JSON).
+### Segurança — Transações do mercado, estorno real e verificação em duas etapas (2026-12-05)
+
+- **Transações exigem login e dono**: cotação, recibo, pagar, confirmar e estornar (`api/v1/transactions/*`) só respondem a quem comprou, à loja que vendeu (conforme a rota) ou ao administrador do sistema. Para os demais o pedido não existe (404). Antes, qualquer pessoa sem login podia estornar uma venda paga.
+- **Estorno devolve o dinheiro**: o estorno do mercado agora pede a devolução ao provedor de pagamento, na cobrança do pedido, antes de reverter o livro-caixa. Se o provedor recusa, nada muda e a loja tenta de novo (502). Se a devolução já aconteceu numa tentativa anterior, só o livro-caixa é revertido. Só a loja (ou o administrador) estorna. A cobrança do gateway passa a ficar guardada no pedido (`checkouts.GatewayPaymentId`).
+- **2FA**: desligar a verificação em duas etapas exige um código do app autenticador ou de recuperação.
+- **Repasses do território**: o consolidado (`territories/{id}/payouts/consolidated`) exige login de administrador do sistema.
 
 ### Adicionado — Bem-estar completo: pedidos ao espaço, horários recorrentes, avaliações, fotos e LGPD (2026-12-05)
 

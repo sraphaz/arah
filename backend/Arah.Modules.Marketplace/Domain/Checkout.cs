@@ -20,6 +20,7 @@ public sealed class Checkout
     /// <param name="totalAmount">Valor total (subtotal + taxa da plataforma)</param>
     /// <param name="createdAtUtc">Data de criação</param>
     /// <param name="updatedAtUtc">Data da última atualização</param>
+    /// <param name="gatewayPaymentId">Cobrança no gateway (para conferir e estornar), quando já houver</param>
     public Checkout(
         Guid id,
         Guid territoryId,
@@ -31,7 +32,8 @@ public sealed class Checkout
         decimal? platformFeeAmount,
         decimal? totalAmount,
         DateTime createdAtUtc,
-        DateTime updatedAtUtc)
+        DateTime updatedAtUtc,
+        string? gatewayPaymentId = null)
     {
         if (territoryId == Guid.Empty)
         {
@@ -58,6 +60,7 @@ public sealed class Checkout
         PlatformFeeAmount = platformFeeAmount;
         TotalAmount = totalAmount;
         CreatedAtUtc = createdAtUtc;
+        GatewayPaymentId = string.IsNullOrWhiteSpace(gatewayPaymentId) ? null : gatewayPaymentId;
         UpdatedAtUtc = updatedAtUtc;
     }
 
@@ -115,6 +118,24 @@ public sealed class Checkout
     /// Data da última atualização do checkout.
     /// </summary>
     public DateTime UpdatedAtUtc { get; private set; }
+
+    /// <summary>
+    /// Cobrança aberta no gateway para este pedido. Guardada ao iniciar o pagamento, para o estorno
+    /// devolver o dinheiro na mesma cobrança.
+    /// </summary>
+    public string? GatewayPaymentId { get; private set; }
+
+    /// <summary>Anota a cobrança do gateway (a mais recente vale: um novo Pix substitui o anterior não pago).</summary>
+    public void AttachGatewayPayment(string gatewayPaymentId, DateTime atUtc)
+    {
+        if (string.IsNullOrWhiteSpace(gatewayPaymentId))
+        {
+            throw new ArgumentException("Gateway payment ID is required.", nameof(gatewayPaymentId));
+        }
+
+        GatewayPaymentId = gatewayPaymentId.Trim();
+        UpdatedAtUtc = atUtc;
+    }
 
     /// <summary>
     /// Define os valores totais do checkout.

@@ -165,6 +165,7 @@ public sealed class MarketplaceDbContext : DbContext
             entity.Property(c => c.TotalAmount).HasColumnType("numeric(18,2)");
             entity.Property(c => c.CreatedAtUtc).HasColumnType("timestamp with time zone");
             entity.Property(c => c.UpdatedAtUtc).HasColumnType("timestamp with time zone");
+            entity.Property(c => c.GatewayPaymentId).HasMaxLength(200);
             entity.HasIndex(c => c.TerritoryId);
             entity.HasIndex(c => c.BuyerUserId);
             entity.HasIndex(c => c.StoreId);

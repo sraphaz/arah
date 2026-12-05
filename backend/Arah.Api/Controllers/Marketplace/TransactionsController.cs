@@ -1,6 +1,9 @@
 ﻿using Arah.Api.Contracts.Transactions;
+using Arah.Api.Security;
 using Arah.Application.Interfaces;
 using Arah.Application.Services;
+using Arah.Domain.Users;
+using Arah.Modules.Marketplace.Application.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Arah.Api.Controllers;
@@ -14,15 +17,71 @@ public sealed class TransactionsController : ControllerBase
     private readonly TransactionQuoteService _quotes;
     private readonly RefundService _refunds;
     private readonly PaymentService _payments;
+    private readonly CurrentUserAccessor _currentUserAccessor;
+    private readonly ICheckoutRepository _checkouts;
+    private readonly IStoreRepository _stores;
+    private readonly AccessEvaluator _access;
 
     public TransactionsController(
         TransactionQuoteService quotes,
         RefundService refunds,
-        PaymentService payments)
+        PaymentService payments,
+        CurrentUserAccessor currentUserAccessor,
+        ICheckoutRepository checkouts,
+        IStoreRepository stores,
+        AccessEvaluator access)
     {
         _quotes = quotes;
         _refunds = refunds;
         _payments = payments;
+        _currentUserAccessor = currentUserAccessor;
+        _checkouts = checkouts;
+        _stores = stores;
+        _access = access;
+    }
+
+    /// <summary>Quem pode agir sobre o pedido.</summary>
+    [Flags]
+    private enum Party
+    {
+        Buyer = 1,
+        Seller = 2
+    }
+
+    /// <summary>
+    /// Toda rota exige login. O pedido só aparece para quem comprou, para a loja que vendeu (conforme a
+    /// rota) ou para o administrador do sistema; para os demais ele "não existe" (404, sem revelar nada).
+    /// </summary>
+    private async Task<ActionResult?> GuardAsync(Guid transactionId, Party allowed, CancellationToken cancellationToken)
+    {
+        var user = await _currentUserAccessor.GetAsync(Request, cancellationToken);
+        if (user.Status != TokenStatus.Valid || user.User is null)
+        {
+            return Unauthorized();
+        }
+
+        var userId = user.User.Id;
+        var checkout = await _checkouts.GetByIdAsync(transactionId, cancellationToken);
+        if (checkout is not null)
+        {
+            if (allowed.HasFlag(Party.Buyer) && checkout.BuyerUserId == userId)
+            {
+                return null;
+            }
+
+            if (allowed.HasFlag(Party.Seller) &&
+                (await _stores.GetByIdAsync(checkout.StoreId, cancellationToken))?.OwnerUserId == userId)
+            {
+                return null;
+            }
+        }
+
+        if (await _access.HasSystemPermissionAsync(userId, SystemPermissionType.SystemAdmin, cancellationToken))
+        {
+            return null;
+        }
+
+        return NotFound(new { error = "Transaction not found." });
     }
 
     [HttpPost("{transactionId:guid}/quote")]
@@ -33,6 +92,11 @@ public sealed class TransactionsController : ControllerBase
         Guid transactionId,
         CancellationToken cancellationToken)
     {
+        if (await GuardAsync(transactionId, Party.Buyer | Party.Seller, cancellationToken) is { } denied)
+        {
+            return denied;
+        }
+
         var result = await _quotes.QuoteAsync(transactionId, cancellationToken);
         if (result.IsFailure)
         {
@@ -53,6 +117,11 @@ public sealed class TransactionsController : ControllerBase
         Guid transactionId,
         CancellationToken cancellationToken)
     {
+        if (await GuardAsync(transactionId, Party.Buyer | Party.Seller, cancellationToken) is { } denied)
+        {
+            return denied;
+        }
+
         var result = await _quotes.GetReceiptAsync(transactionId, cancellationToken);
         if (result.IsFailure)
         {
@@ -85,6 +154,11 @@ public sealed class TransactionsController : ControllerBase
         Guid transactionId,
         CancellationToken cancellationToken)
     {
+        if (await GuardAsync(transactionId, Party.Seller, cancellationToken) is { } denied)
+        {
+            return denied;
+        }
+
         var result = await _refunds.RefundAsync(transactionId, cancellationToken);
         if (result.IsFailure)
         {
@@ -92,6 +166,11 @@ public sealed class TransactionsController : ControllerBase
             if (message.Contains("not found", StringComparison.OrdinalIgnoreCase))
             {
                 return NotFound(new { error = message });
+            }
+
+            if (message == RefundService.ProviderRefundFailed)
+            {
+                return StatusCode(StatusCodes.Status502BadGateway, new { error = message });
             }
 
             return message.Contains("already refunded", StringComparison.OrdinalIgnoreCase)
@@ -121,6 +200,11 @@ public sealed class TransactionsController : ControllerBase
         [FromBody] TransactionPayRequest? request,
         CancellationToken cancellationToken)
     {
+        if (await GuardAsync(transactionId, Party.Buyer, cancellationToken) is { } denied)
+        {
+            return denied;
+        }
+
         var method = ParsePaymentMethod(request?.Method);
         var result = await _payments.InitiatePaymentAsync(transactionId, method, cancellationToken);
         if (result.IsFailure)
@@ -152,6 +236,11 @@ public sealed class TransactionsController : ControllerBase
         [FromBody] TransactionConfirmPaymentRequest request,
         CancellationToken cancellationToken)
     {
+        if (await GuardAsync(transactionId, Party.Buyer, cancellationToken) is { } denied)
+        {
+            return denied;
+        }
+
         if (string.IsNullOrWhiteSpace(request.GatewayPaymentId))
         {
             return BadRequest(new { error = "GatewayPaymentId is required." });

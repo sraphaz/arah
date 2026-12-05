@@ -114,6 +114,9 @@ Implementar o modelo de receita **open-core**: morador nunca paga; comerciantes 
 - [x] Payout consolidado por período — `GET /territories/{id}/payouts/consolidated?from=&to=` (v0, read-model sobre checkouts pagos)
 - [x] Estorno reverte fee e splits proporcionalmente — `POST /transactions/{id}/refund` (ledger append-only via `ReversePaidCheckoutAsync`; idempotente)
 - [x] Morador usa feed/mapa/eventos sem cobrança — plano FREE inalterado
+- [x] Rotas de transação exigem login; só comprador, loja ou administrador veem o pedido; só a loja (ou o administrador) estorna — 2026-12-05
+- [x] Estorno devolve o dinheiro no provedor (cobrança guardada no pedido) antes de reverter o ledger; provedor recusou = nada muda — 2026-12-05
+- [x] Consolidado de repasses só para administrador do sistema — 2026-12-05
 
 ---
 

@@ -322,7 +322,7 @@ Implementar um **conector de envio de emails** para que a plataforma possa envia
   - [ ] Preferências respeitadas
 - [ ] Testes E2E:
   - [ ] Fluxo completo de boas-vindas
-  - [ ] Fluxo completo de recuperação de senha
+  - [x] Fluxo completo de recuperação de senha — link assinado de uso único, `POST /api/v1/auth/reset-password` e tela "Nova senha" no app (2026-12-05)
 - [ ] Documentação técnica:
   - [ ] `docs/EMAIL_SYSTEM.md`
   - [ ] Configuração de SMTP/SendGrid

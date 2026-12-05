@@ -55,6 +55,11 @@ public static class SecurityExtensions
         services.Configure<PresencePolicyOptions>(configuration.GetSection("PresencePolicy"));
         services.Configure<Arah.Api.Configuration.ClientCredentialsOptions>(configuration.GetSection("ClientCredentials"));
         services.Configure<PasswordResetOptions>(configuration.GetSection("Auth:PasswordReset"));
+        // Sem chave própria, o link de nova senha é assinado com a chave do JWT (mesma variável de ambiente do deploy).
+        services.PostConfigure<PasswordResetOptions>(o =>
+        {
+            if (string.IsNullOrWhiteSpace(o.SigningKey)) o.SigningKey = jwtSigningKey;
+        });
 
         // CORS Configuration
         var allowedOrigins = configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ??

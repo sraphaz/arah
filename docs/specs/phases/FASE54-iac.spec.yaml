@@ -38,6 +38,18 @@ acceptance:
     then: "scripts/provision/verify-stripe-sandbox.ps1 quando STRIPE__SECRETKEY definido"
     status: manual
     evidence: "script condicional; requer secret (ver PILOT_STAGING_CONFIG_TODO.md)"
+  - id: AC-54-8
+    then: "Em Production a API não sobe com persistência InMemory ou sem ConnectionStrings:Postgres"
+    status: covered
+    covered_by: "FullyQualifiedName~PersistenceGuardTests"
+  - id: AC-54-9
+    then: "Tarefas periódicas rodam em laço (InProcess) ou por agendador externo (Scheduled) respeitando o intervalo de cada uma"
+    status: covered
+    covered_by: "FullyQualifiedName~RecurringJobRunnerTests"
+  - id: AC-54-10
+    then: "Piloto gratuito no GCP (Cloud Run + Postgres em e2-micro + Cloud Scheduler) sobe pelo runbook e restaura backup com tempo medido"
+    status: manual
+    evidence: "infrastructure/gcp-free/README.md + .github/workflows/deploy-gcp-free.yml — sem execução real ainda"
 
 harness:
   commands:
@@ -52,6 +64,7 @@ links:
   docs:
     - docs/backlog-api/FASE54.md
     - infrastructure/pilot/README.md
+    - infrastructure/gcp-free/README.md
     - docs/ops/PILOT_STAGING_CONFIG_TODO.md
     - docs/ops/CI_CD_PIPELINE.md
 

@@ -12,7 +12,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 ### Operação — roteiro do piloto gratuito no Google Cloud (2026-12-05)
 
 - `infrastructure/gcp-free/`: passo a passo (rede privada, segredos, VM e2-micro com Postgres e backup horário no Cloud Storage, Artifact Registry com limpeza, Workload Identity Federation, agendador e restore) e workflow manual `deploy-gcp-free.yml` (confirmação `DEPLOY`, ambiente com aprovação, imagens por digest, sem chave estática). Nada é criado na nuvem pelo CI.
-- BFF: a versão web do app pode ser servida de um site HTTPS configurado em `Bff:AllowedOrigins` (antes só aceitava localhost). TE-25.3.
+- Exige armazenamento S3 compatível (Cloudflare R2 recomendado) para fotos e anexos, porque o disco do Cloud Run é temporário; o backup só é publicado depois de validado. TE-25.3.
 
 ### Operação — tarefas periódicas acionáveis por agendador (2026-12-05)
 

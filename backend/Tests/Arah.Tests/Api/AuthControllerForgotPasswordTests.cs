@@ -83,7 +83,7 @@ public sealed class AuthControllerForgotPasswordTests
         using var factory = new ApiFactory();
         using var client = factory.CreateClient();
         var signup = await client.PostAsJsonAsync("api/v1/auth/signup",
-            new { email = "reset@example.com", displayName = "Reset", password = "senha-antiga" });
+            new SignUpRequest("reset@example.com", "Reset", "senha-antiga"));
         Assert.Equal(HttpStatusCode.OK, signup.StatusCode);
 
         string token;
@@ -103,7 +103,7 @@ public sealed class AuthControllerForgotPasswordTests
         Assert.Equal(HttpStatusCode.OK, reset.StatusCode);
 
         // Cinco chamadas de auth no total (limite por minuto da política "auth"); a senha antiga é coberta no serviço.
-        var newLogin = await client.PostAsJsonAsync("api/v1/auth/login", new { email = "reset@example.com", password = "senha-nova" });
+        var newLogin = await client.PostAsJsonAsync("api/v1/auth/login", new LoginRequest("reset@example.com", "senha-nova"));
         Assert.Equal(HttpStatusCode.OK, newLogin.StatusCode);
 
         var reused = await client.PostAsJsonAsync("api/v1/auth/reset-password",

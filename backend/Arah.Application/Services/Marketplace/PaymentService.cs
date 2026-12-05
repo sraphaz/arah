@@ -326,6 +326,8 @@ public sealed class PaymentService
         catch (Exception)
         {
             // E-mail é acessório: o pagamento já está confirmado.
+        }
+    }
 
     /// <summary>
     /// Pix pago depois de o pedido ser cancelado (ex.: a conta de quem vendia ou comprava foi excluída com a

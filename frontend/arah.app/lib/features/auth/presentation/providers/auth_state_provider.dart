@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/models/auth_models.dart';
 import '../../data/repositories/auth_repository.dart';
+import '../../../../core/push/push_device_registry.dart';
 
 /// Estado global de autenticação. Inicializa com restoreSession.
 final authStateProvider = AsyncNotifierProvider<AuthStateNotifier, AuthSession?>(AuthStateNotifier.new);
@@ -45,6 +46,12 @@ class AuthStateNotifier extends AsyncNotifier<AuthSession?> {
   }
 
   Future<void> logout() async {
+    // Antes de limpar a sessão: tira este aparelho do push da conta (a chamada precisa do login).
+    try {
+      await ref.read(pushDeviceRegistryProvider).unregister();
+    } catch (_) {
+      // Melhor esforço: sair da conta não pode falhar por causa do push.
+    }
     await ref.read(authRepositoryProvider).logout();
     state = const AsyncData(null);
   }

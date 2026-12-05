@@ -13,16 +13,22 @@ public sealed class PushNotificationService
     private readonly IUserDeviceRepository _deviceRepository;
     private readonly IPushNotificationProvider? _pushProvider;
     private readonly ILogger<PushNotificationService> _logger;
+    private readonly IUnitOfWork? _unitOfWork;
 
     public PushNotificationService(
         IUserDeviceRepository deviceRepository,
         IPushNotificationProvider? pushProvider,
-        ILogger<PushNotificationService> logger)
+        ILogger<PushNotificationService> logger,
+        IUnitOfWork? unitOfWork = null)
     {
         _deviceRepository = deviceRepository;
         _pushProvider = pushProvider;
         _logger = logger;
+        _unitOfWork = unitOfWork;
     }
+
+    /// <summary>Os repositórios de aparelhos só registram a mudança; aqui ela é gravada.</summary>
+    private Task CommitAsync(CancellationToken ct) => _unitOfWork is null ? Task.CompletedTask : _unitOfWork.CommitAsync(ct);
 
     /// <summary>
     /// Registra um dispositivo para receber notificações push.
@@ -46,6 +52,14 @@ public sealed class PushNotificationService
 
         // Verificar se dispositivo já existe
         var existing = await _deviceRepository.GetByTokenAsync(deviceToken, cancellationToken);
+        // O mesmo aparelho com outra conta (saiu e entrou com outra pessoa): o token passa para quem
+        // está logado agora, para os avisos de uma conta não chegarem no aparelho da outra.
+        if (existing is not null && existing.UserId != userId)
+        {
+            await _deviceRepository.DeleteAsync(existing.Id, cancellationToken);
+            existing = null;
+        }
+
         if (existing is not null)
         {
             // Atualizar dispositivo existente
@@ -57,6 +71,7 @@ public sealed class PushNotificationService
             existing.MarkAsActive();
 
             await _deviceRepository.UpdateAsync(existing, cancellationToken);
+            await CommitAsync(cancellationToken);
             return Result<UserDevice>.Success(existing);
         }
 
@@ -70,6 +85,7 @@ public sealed class PushNotificationService
             DateTime.UtcNow);
 
         await _deviceRepository.AddAsync(device, cancellationToken);
+        await CommitAsync(cancellationToken);
         return Result<UserDevice>.Success(device);
     }
 
@@ -126,6 +142,7 @@ public sealed class PushNotificationService
         }
 
         await _deviceRepository.DeleteAsync(deviceId, cancellationToken);
+        await CommitAsync(cancellationToken);
         return Result<bool>.Success(true);
     }
 
@@ -152,16 +169,25 @@ public sealed class PushNotificationService
         }
 
         var deviceList = devices.Select(d => (d.DeviceToken, d.Platform)).ToList();
-        var sentCount = await _pushProvider.SendBatchAsync(deviceList, title, body, data, cancellationToken);
+        var result = await _pushProvider.SendBatchDetailedAsync(deviceList, title, body, data, cancellationToken)
+            ?? PushBatchResult.None;
 
-        // Atualizar LastUsedAtUtc para dispositivos que receberam notificação
-        foreach (var device in devices)
+        // Token que o provedor diz não existir mais (app desinstalado, token trocado): o aparelho
+        // para de receber até o app registrar um token novo.
+        var invalid = result.InvalidTokens.ToHashSet(StringComparer.Ordinal);
+        foreach (var device in devices.Where(d => invalid.Contains(d.DeviceToken)))
         {
-            device.MarkAsActive();
+            device.MarkAsInactive();
             await _deviceRepository.UpdateAsync(device, cancellationToken);
         }
 
-        return Result<int>.Success(sentCount);
+        if (invalid.Count > 0)
+        {
+            await CommitAsync(cancellationToken);
+            _logger.LogInformation("Deactivated {Count} push device(s) with invalid tokens for user {UserId}", invalid.Count, userId);
+        }
+
+        return Result<int>.Success(result.Sent);
     }
 
     /// <summary>

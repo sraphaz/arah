@@ -271,12 +271,16 @@ class _ProductCard extends StatelessWidget {
                           style: context.type.pollPercent
                               .copyWith(color: ArahColors.canopy)),
                     ),
-                    ArahIconButton(
-                      symbol: 'add_shopping_cart',
-                      tooltip: l10n.addToCartAction,
-                      color: ArahColors.canopy,
-                      onPressed: onAddToCart,
-                    ),
+                    // Esgotado não vai para a sacola: o aviso fica no lugar do botão.
+                    if (item.isSoldOut)
+                      Text(l10n.productSoldOut, style: context.type.caption)
+                    else
+                      ArahIconButton(
+                        symbol: 'add_shopping_cart',
+                        tooltip: l10n.addToCartAction,
+                        color: ArahColors.canopy,
+                        onPressed: onAddToCart,
+                      ),
                   ],
                 ),
               ],

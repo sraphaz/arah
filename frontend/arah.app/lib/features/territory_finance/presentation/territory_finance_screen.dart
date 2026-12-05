@@ -83,7 +83,8 @@ class _TerritoryFinanceScreenState extends ConsumerState<TerritoryFinanceScreen>
     final teamAsync = ref.watch(territoryFinanceTeamProvider(territoryId));
     Future<void> refresh() async {
       ref.invalidate(territoryFinanceOverviewProvider);
-      await ref.refresh(territoryFinanceTeamProvider(territoryId).future);
+      ref.invalidate(territoryFinanceTeamProvider(territoryId));
+      await ref.read(territoryFinanceTeamProvider(territoryId).future);
     }
 
     final body = teamAsync.when(

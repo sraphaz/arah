@@ -143,15 +143,8 @@ class _TerritoryFinanceScreenState extends ConsumerState<TerritoryFinanceScreen>
         data: (o) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Expanded(child: ArahStatCard(value: '${o.salesCount}', label: l10n.territoryFinanceSales)),
-                const SizedBox(width: 10),
-                Expanded(child: ArahStatCard(value: _compactMoney(o.grossAmount, o.currency, locale), label: l10n.territoryFinanceGross)),
-                const SizedBox(width: 10),
-                Expanded(child: ArahStatCard(value: _compactMoney(o.feeAmount, o.currency, locale), label: l10n.territoryFinanceFee)),
-              ],
-            ),
+            // Só a contagem no cartão: valores em reais cabem inteiros no detalhe logo abaixo.
+            ArahStatCard(value: '${o.salesCount}', label: l10n.territoryFinanceSales),
             const SizedBox(height: ArahSpace.md),
             ArahCard(
               padding: const EdgeInsets.all(15),
@@ -241,10 +234,6 @@ class _TerritoryFinanceScreenState extends ConsumerState<TerritoryFinanceScreen>
               ),
     ];
   }
-
-  /// Valor curto para o cartão (R$ 1,8 mil); o valor inteiro aparece na divisão da taxa.
-  String _compactMoney(double amount, String currency, String locale) =>
-      NumberFormat.compactSimpleCurrency(locale: locale, name: currency).format(amount);
 
   String _recipient(AppLocalizations l10n, String recipient) => switch (recipient) {
         'implementer' => l10n.territoryFinanceImplementer,

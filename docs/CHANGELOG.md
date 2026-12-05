@@ -9,6 +9,13 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Segurança — Transações do mercado, estorno real e verificação em duas etapas (2026-12-05)
+
+- **Transações exigem login e dono**: cotação, recibo, pagar, confirmar e estornar (`api/v1/transactions/*`) só respondem a quem comprou, à loja que vendeu (conforme a rota) ou ao administrador do sistema. Para os demais o pedido não existe (404). Antes, qualquer pessoa sem login podia estornar uma venda paga.
+- **Estorno devolve o dinheiro**: o estorno do mercado agora pede a devolução ao provedor de pagamento, na cobrança do pedido, antes de reverter o livro-caixa. Se o provedor recusa, nada muda e a loja tenta de novo (502). Se a devolução já aconteceu numa tentativa anterior, só o livro-caixa é revertido. Só a loja (ou o administrador) estorna. A cobrança do gateway passa a ficar guardada no pedido (`checkouts.GatewayPaymentId`).
+- **2FA**: desligar a verificação em duas etapas exige um código do app autenticador ou de recuperação.
+- **Repasses do território**: o consolidado (`territories/{id}/payouts/consolidated`) exige login de administrador do sistema.
+
 ### Adicionado — Bem-estar completo: pedidos ao espaço, horários recorrentes, avaliações, fotos e LGPD (2026-12-05)
 
 - **Pedido ao espaço**: quando um profissional marca o serviço num espaço aberto a outros, quem cuida do espaço recebe um pedido. Ele aceita ou recusa, e o profissional é avisado. Antes do aceite, não dá para abrir horários ali, e trocar de espaço refaz o pedido. Esse passo pode ser desligado com `Wellness__RequireSpaceApproval=false`.

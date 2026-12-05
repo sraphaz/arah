@@ -17,23 +17,31 @@ public sealed record TransactionRefundResult(
     DateTimeOffset RefundedAtUtc);
 
 /// <summary>
-/// Estorno FASE55 (AC-55-6) — reverte fee e splits proporcionalmente no ledger (DOD-06).
-/// Idempotente: um checkout só pode ser estornado uma vez.
+/// Estorno FASE55 (AC-55-6): devolve o dinheiro ao comprador no provedor de pagamento e reverte fee e
+/// splits proporcionalmente no ledger (DOD-06). Idempotente: um checkout só pode ser estornado uma vez.
+/// O dinheiro volta primeiro; se o provedor recusar, nada muda e a loja pode tentar de novo. Se o
+/// estorno no provedor já aconteceu (tentativa anterior que caiu antes do ledger), só o ledger é feito.
 /// </summary>
 public sealed class RefundService
 {
     private readonly ICheckoutRepository _checkoutRepository;
     private readonly IFeeSplitRuleRepository _feeSplitRules;
     private readonly SellerPayoutService _sellerPayoutService;
+    private readonly IPaymentProvider? _paymentProvider;
+
+    /// <summary>Mensagem quando o provedor não devolveu o dinheiro: nada mudou, dá para tentar de novo.</summary>
+    public const string ProviderRefundFailed = "The payment provider did not refund the buyer. Nothing changed; try again.";
 
     public RefundService(
         ICheckoutRepository checkoutRepository,
         IFeeSplitRuleRepository feeSplitRules,
-        SellerPayoutService sellerPayoutService)
+        SellerPayoutService sellerPayoutService,
+        IPaymentProvider? paymentProvider = null)
     {
         _checkoutRepository = checkoutRepository;
         _feeSplitRules = feeSplitRules;
         _sellerPayoutService = sellerPayoutService;
+        _paymentProvider = paymentProvider;
     }
 
     public async Task<Result<TransactionRefundResult>> RefundAsync(
@@ -71,6 +79,26 @@ public sealed class RefundService
         if (rule is null)
         {
             return Result<TransactionRefundResult>.Failure("No active fee split rule for territory.");
+        }
+
+        // Primeiro o dinheiro volta para quem comprou. Sem provedor configurado (pagamento simulado) não há
+        // cobrança real a estornar.
+        if (_paymentProvider is not null && checkout.GatewayPaymentId is { } chargeId)
+        {
+            var charge = await _paymentProvider.GetChargeAsync(chargeId, cancellationToken);
+            if (charge.IsFailure)
+            {
+                return Result<TransactionRefundResult>.Failure(ProviderRefundFailed);
+            }
+
+            if (charge.Value!.Status != ChargeStatus.Refunded)
+            {
+                var refund = await _paymentProvider.RefundAsync(chargeId, null, $"Estorno do pedido {checkout.Id.ToString()[..8]}", cancellationToken);
+                if (refund.IsFailure)
+                {
+                    return Result<TransactionRefundResult>.Failure(ProviderRefundFailed);
+                }
+            }
         }
 
         // ReversePaidCheckoutAsync reverte o ledger E marca o checkout como Refunded no

@@ -15,4 +15,5 @@ public sealed class CheckoutRecord
     public decimal? TotalAmount { get; set; }
     public DateTime CreatedAtUtc { get; set; }
     public DateTime UpdatedAtUtc { get; set; }
+    public string? GatewayPaymentId { get; set; }
 }

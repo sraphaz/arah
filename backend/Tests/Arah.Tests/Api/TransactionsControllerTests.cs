@@ -2,15 +2,18 @@ using System.Linq;
 using System.Net;
 using System.Net.Http.Json;
 using Arah.Api.Contracts.Transactions;
+using Arah.Api.Contracts.Users;
 using Arah.Infrastructure.InMemory;
 using Arah.Modules.Marketplace.Domain;
 using Arah.Tests.Shared;
+using Arah.Tests.TestHelpers;
 using Xunit;
 
 namespace Arah.Tests.Api;
 
 /// <summary>
-/// Integração HTTP FASE55 — AC-55-2 (quote) e AC-55-3 (receipt).
+/// Integração HTTP FASE55 — AC-55-2 (quote) e AC-55-3 (receipt). Toda rota exige login: os casos de
+/// regra de negócio usam o administrador do sistema; quem pode ver e estornar está no teste de acesso.
 /// Territory1 é Active => FeeSplitRule 40/30/30 já semeada pelo InMemoryDataStore.
 /// </summary>
 public sealed class TransactionsControllerTests
@@ -76,6 +79,49 @@ public sealed class TransactionsControllerTests
             updatedAtUtc: DateTime.UtcNow));
     }
 
+    private static async Task<HttpClient> AdminClientAsync(ApiFactory factory) =>
+        await ClientAsAsync(factory, "admin-external");
+
+    private static async Task<HttpClient> ClientAsAsync(ApiFactory factory, string externalId)
+    {
+        var client = factory.CreateClient();
+        var token = await AuthTestHelper.LoginForTokenAsync(client, "google", externalId);
+        AuthTestHelper.SetupAuthenticatedClient(client, token);
+        return client;
+    }
+
+    [Fact] // AC-55-6, AC-55-9
+    public async Task Transactions_NeedLogin_OnlyBuyerSellerOrAdminSeeThem_AndOnlyTheSellerRefunds()
+    {
+        using var factory = new ApiFactory();
+        using var anonymous = factory.CreateClient();
+        using var buyer = await ClientAsAsync(factory, "transactions-buyer");
+        using var stranger = await ClientAsAsync(factory, "transactions-stranger");
+        using var seller = await ClientAsAsync(factory, "resident-external"); // dono da loja semeada
+        var buyerId = (await buyer.GetFromJsonAsync<UserProfileResponse>("api/v1/users/me/profile"))!.Id;
+        var (storeId, _) = SeedCheckoutWithStore(factory.GetDataStore(), CheckoutStatus.Paid);
+        var checkoutId = Guid.NewGuid();
+        factory.GetDataStore().Checkouts.Add(new Checkout(checkoutId, TestIds.Territory1, buyerId, storeId, CheckoutStatus.Paid, "BRL",
+            100m, 10m, 110m, DateTime.UtcNow, DateTime.UtcNow));
+        var receipt = $"api/v1/transactions/{checkoutId}/receipt";
+        var refund = $"api/v1/transactions/{checkoutId}/refund";
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.GetAsync(receipt)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.PostAsync(refund, null)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.PostAsync($"api/v1/transactions/{checkoutId}/quote", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await stranger.GetAsync(receipt)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await stranger.PostAsync(refund, null)).StatusCode);
+
+        Assert.Equal(HttpStatusCode.OK, (await buyer.GetAsync(receipt)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await seller.GetAsync(receipt)).StatusCode);
+        // Quem comprou não estorna o próprio pedido; quem vendeu, sim.
+        Assert.Equal(HttpStatusCode.NotFound, (await buyer.PostAsync(refund, null)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await seller.PostAsync(refund, null)).StatusCode);
+        // Pagar é de quem comprou.
+        Assert.Equal(HttpStatusCode.NotFound,
+            (await seller.PostAsJsonAsync($"api/v1/transactions/{checkoutId}/pay", new TransactionPayRequest("pix"))).StatusCode);
+    }
+
     [Fact] // AC-55-2
     public async Task Quote_WhenCheckoutFinalized_Returns200WithSplitByActiveRule()
     {
@@ -83,7 +129,7 @@ public sealed class TransactionsControllerTests
         var checkoutId = Guid.NewGuid();
         SeedCheckout(factory.GetDataStore(), checkoutId, CheckoutStatus.Created);
 
-        using var client = factory.CreateClient();
+        using var client = await AdminClientAsync(factory);
         var response = await client.PostAsync($"api/v1/transactions/{checkoutId}/quote", content: null);
 
         response.EnsureSuccessStatusCode();
@@ -107,7 +153,7 @@ public sealed class TransactionsControllerTests
     public async Task Quote_WhenTransactionMissing_Returns404()
     {
         using var factory = new ApiFactory();
-        using var client = factory.CreateClient();
+        using var client = await AdminClientAsync(factory);
 
         var response = await client.PostAsync($"api/v1/transactions/{Guid.NewGuid()}/quote", content: null);
 
@@ -121,7 +167,7 @@ public sealed class TransactionsControllerTests
         var checkoutId = Guid.NewGuid();
         SeedCheckout(factory.GetDataStore(), checkoutId, CheckoutStatus.Paid);
 
-        using var client = factory.CreateClient();
+        using var client = await AdminClientAsync(factory);
         var response = await client.GetAsync($"api/v1/transactions/{checkoutId}/receipt");
 
         response.EnsureSuccessStatusCode();
@@ -141,7 +187,7 @@ public sealed class TransactionsControllerTests
         var checkoutId = Guid.NewGuid();
         SeedCheckout(factory.GetDataStore(), checkoutId, CheckoutStatus.Created);
 
-        using var client = factory.CreateClient();
+        using var client = await AdminClientAsync(factory);
         var response = await client.GetAsync($"api/v1/transactions/{checkoutId}/receipt");
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -151,7 +197,7 @@ public sealed class TransactionsControllerTests
     public async Task Receipt_WhenTransactionMissing_Returns404()
     {
         using var factory = new ApiFactory();
-        using var client = factory.CreateClient();
+        using var client = await AdminClientAsync(factory);
 
         var response = await client.GetAsync($"api/v1/transactions/{Guid.NewGuid()}/receipt");
 
@@ -165,7 +211,7 @@ public sealed class TransactionsControllerTests
         var checkoutId = Guid.NewGuid();
         SeedCheckout(factory.GetDataStore(), checkoutId, CheckoutStatus.Paid);
 
-        using var client = factory.CreateClient();
+        using var client = await AdminClientAsync(factory);
         var response = await client.PostAsync($"api/v1/transactions/{checkoutId}/refund", content: null);
 
         response.EnsureSuccessStatusCode();
@@ -190,7 +236,7 @@ public sealed class TransactionsControllerTests
         var checkoutId = Guid.NewGuid();
         SeedCheckout(factory.GetDataStore(), checkoutId, CheckoutStatus.Paid);
 
-        using var client = factory.CreateClient();
+        using var client = await AdminClientAsync(factory);
         var first = await client.PostAsync($"api/v1/transactions/{checkoutId}/refund", content: null);
         first.EnsureSuccessStatusCode();
 
@@ -206,7 +252,7 @@ public sealed class TransactionsControllerTests
         var checkoutId = Guid.NewGuid();
         SeedCheckout(factory.GetDataStore(), checkoutId, CheckoutStatus.Created);
 
-        using var client = factory.CreateClient();
+        using var client = await AdminClientAsync(factory);
         var response = await client.PostAsync($"api/v1/transactions/{checkoutId}/refund", content: null);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -216,7 +262,7 @@ public sealed class TransactionsControllerTests
     public async Task Refund_WhenTransactionMissing_Returns404()
     {
         using var factory = new ApiFactory();
-        using var client = factory.CreateClient();
+        using var client = await AdminClientAsync(factory);
 
         var response = await client.PostAsync($"api/v1/transactions/{Guid.NewGuid()}/refund", content: null);
 
@@ -229,7 +275,7 @@ public sealed class TransactionsControllerTests
         using var factory = new ApiFactory();
         var (_, checkoutId) = SeedCheckoutWithStore(factory.GetDataStore(), CheckoutStatus.Created);
 
-        using var client = factory.CreateClient();
+        using var client = await AdminClientAsync(factory);
         var response = await client.PostAsJsonAsync(
             $"api/v1/transactions/{checkoutId}/pay",
             new TransactionPayRequest("pix"));
@@ -249,7 +295,7 @@ public sealed class TransactionsControllerTests
         using var factory = new ApiFactory();
         var (_, checkoutId) = SeedCheckoutWithStore(factory.GetDataStore(), CheckoutStatus.Created);
 
-        using var client = factory.CreateClient();
+        using var client = await AdminClientAsync(factory);
         var payResponse = await client.PostAsJsonAsync(
             $"api/v1/transactions/{checkoutId}/pay",
             new TransactionPayRequest("pix"));
@@ -276,7 +322,7 @@ public sealed class TransactionsControllerTests
         using var factory = new ApiFactory();
         var (_, checkoutId) = SeedCheckoutWithStore(factory.GetDataStore(), CheckoutStatus.Created);
 
-        using var client = factory.CreateClient();
+        using var client = await AdminClientAsync(factory);
         var payResponse = await client.PostAsJsonAsync(
             $"api/v1/transactions/{checkoutId}/pay",
             new TransactionPayRequest("pix"));
@@ -301,7 +347,7 @@ public sealed class TransactionsControllerTests
     public async Task Pay_WhenTransactionMissing_Returns404()
     {
         using var factory = new ApiFactory();
-        using var client = factory.CreateClient();
+        using var client = await AdminClientAsync(factory);
 
         var response = await client.PostAsJsonAsync(
             $"api/v1/transactions/{Guid.NewGuid()}/pay",

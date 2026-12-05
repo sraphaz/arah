@@ -1,3 +1,4 @@
+using Arah.Application.Common;
 using Arah.Application.Interfaces;
 using Arah.Application.Models;
 using Arah.Application.Services;
@@ -16,6 +17,79 @@ namespace Arah.Tests.Application;
 /// </summary>
 public sealed class RefundLedgerIntegrationTests
 {
+    [Fact]
+    public async Task RefundAsync_ReturnsTheMoneyThroughTheProvider_AndChangesNothingWhenItRefuses()
+    {
+        var provider = new Mock<IPaymentProvider>();
+        ProviderCharge Charge(string id, ChargeStatus status) => new(id, null, status, 11000, null, null, null, DateTime.UtcNow, null);
+        var (refundService, checkout, gatewayPaymentId, ledgerRepo) = await PaidCheckoutAsync(provider.Object);
+        Assert.Equal(gatewayPaymentId, checkout.GatewayPaymentId);
+
+        provider.Setup(p => p.GetChargeAsync(gatewayPaymentId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(OperationResult<ProviderCharge>.Success(Charge(gatewayPaymentId, ChargeStatus.Paid)));
+        provider.Setup(p => p.RefundAsync(gatewayPaymentId, null, It.IsAny<string?>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(OperationResult<ProviderCharge>.Failure(PaymentProviderErrors.Unavailable));
+
+        // O provedor recusou: nada muda (pedido pago, sem reversão no ledger), dá para tentar de novo.
+        var refused = await refundService.RefundAsync(checkout.Id, CancellationToken.None);
+        Assert.True(refused.IsFailure);
+        Assert.Equal(RefundService.ProviderRefundFailed, refused.Error);
+        Assert.DoesNotContain(await ledgerRepo.GetByRelatedEntityIdAsync(checkout.Id, "Checkout", CancellationToken.None),
+            t => t.Type == TransactionType.Refund);
+
+        provider.Setup(p => p.RefundAsync(gatewayPaymentId, null, It.IsAny<string?>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(OperationResult<ProviderCharge>.Success(Charge(gatewayPaymentId, ChargeStatus.Refunded)));
+        var refunded = await refundService.RefundAsync(checkout.Id, CancellationToken.None);
+        Assert.True(refunded.IsSuccess, refunded.Error);
+        Assert.Equal(CheckoutStatus.Refunded, refunded.Value!.Status);
+        provider.Verify(p => p.RefundAsync(gatewayPaymentId, null, It.IsAny<string?>(), It.IsAny<CancellationToken>()), Times.Exactly(2));
+    }
+
+    [Fact]
+    public async Task RefundAsync_WhenTheProviderAlreadyRefunded_OnlyReversesTheLedger()
+    {
+        var provider = new Mock<IPaymentProvider>();
+        var (refundService, checkout, gatewayPaymentId, _) = await PaidCheckoutAsync(provider.Object);
+        provider.Setup(p => p.GetChargeAsync(gatewayPaymentId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(OperationResult<ProviderCharge>.Success(
+                new ProviderCharge(gatewayPaymentId, null, ChargeStatus.Refunded, 11000, null, null, null, DateTime.UtcNow, null)));
+
+        var refunded = await refundService.RefundAsync(checkout.Id, CancellationToken.None);
+
+        Assert.True(refunded.IsSuccess, refunded.Error);
+        provider.Verify(p => p.RefundAsync(It.IsAny<string>(), It.IsAny<long?>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    /// <summary>Pedido pago pelo gateway simulado; o estorno usa o provedor dado.</summary>
+    private static async Task<(RefundService Refunds, Checkout Checkout, string GatewayPaymentId, InMemoryFinancialTransactionRepository Ledger)>
+        PaidCheckoutAsync(IPaymentProvider provider)
+    {
+        var dataStore = new InMemoryDataStore();
+        var checkoutRepository = new InMemoryCheckoutRepository(dataStore);
+        var storeRepository = new InMemoryStoreRepository(dataStore);
+        var ledger = new InMemoryFinancialTransactionRepository(dataStore);
+        var unitOfWork = new InMemoryUnitOfWork();
+        var paymentGateway = new MockPaymentGateway();
+        var sellerPayoutService = new SellerPayoutService(
+            checkoutRepository, storeRepository, new InMemorySellerTransactionRepository(dataStore), new InMemorySellerBalanceRepository(dataStore),
+            ledger, new InMemoryTransactionStatusHistoryRepository(dataStore), new InMemoryPlatformRevenueTransactionRepository(dataStore),
+            new InMemoryPlatformFinancialBalanceRepository(dataStore), new InMemoryPlatformExpenseTransactionRepository(dataStore),
+            new InMemoryTerritoryPayoutConfigRepository(dataStore), new Mock<IPayoutGateway>().Object, new InMemoryAuditLogger(dataStore), unitOfWork);
+        var paymentService = new PaymentService(checkoutRepository, paymentGateway, sellerPayoutService, unitOfWork);
+        var refundService = new RefundService(checkoutRepository, new InMemoryFeeSplitRuleRepository(dataStore), sellerPayoutService, provider);
+        var store = new Store(Guid.NewGuid(), TestIds.Territory1, TestIds.ResidentUser, "Refund Provider Store", null, StoreStatus.Active, true,
+            StoreContactVisibility.Public, null, null, null, null, null, null, DateTime.UtcNow, DateTime.UtcNow);
+        await storeRepository.AddAsync(store, CancellationToken.None);
+        var checkout = new Checkout(Guid.NewGuid(), TestIds.Territory1, Guid.NewGuid(), store.Id, CheckoutStatus.Created, "BRL",
+            100m, 10m, 110m, DateTime.UtcNow, DateTime.UtcNow);
+        await checkoutRepository.AddAsync(checkout, CancellationToken.None);
+        var initiate = await paymentService.InitiatePaymentAsync(checkout.Id, PaymentMethod.Pix, CancellationToken.None);
+        paymentGateway.SimulatePaymentApproved(initiate.Value!.GatewayPaymentId);
+        await paymentService.ConfirmPaymentAsync(checkout.Id, initiate.Value.GatewayPaymentId, CancellationToken.None);
+        var stored = (await checkoutRepository.GetByIdAsync(checkout.Id, CancellationToken.None))!;
+        return (refundService, stored, initiate.Value.GatewayPaymentId, ledger);
+    }
+
     [Fact]
     public async Task RefundAsync_AfterPaidCheckout_CreatesRefundFinancialTransactions()
     {

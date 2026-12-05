@@ -9,8 +9,9 @@ import '../../data/models/onboarding_models.dart';
 import 'onboarding_territory_card.dart';
 
 /// Lista de todos os territórios ativos, para quem não deu (ou não pode dar) a localização.
-/// Sem ela, o onboarding sem GPS não tinha como escolher território.
-class OnboardingAllTerritoriesList extends ConsumerWidget {
+/// Sem ela, o onboarding sem GPS não tinha como escolher território. A busca por nome, cidade ou
+/// estado alcança territórios além da primeira página da lista.
+class OnboardingAllTerritoriesList extends ConsumerStatefulWidget {
   const OnboardingAllTerritoriesList({
     super.key,
     required this.selectedTerritoryId,
@@ -34,11 +35,28 @@ class OnboardingAllTerritoriesList extends ConsumerWidget {
       );
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<OnboardingAllTerritoriesList> createState() => _OnboardingAllTerritoriesListState();
+}
+
+class _OnboardingAllTerritoriesListState extends ConsumerState<OnboardingAllTerritoriesList> {
+  String _query = '';
+  // Guarda o escolhido: ao mudar a busca ele pode sair da lista, mas o botão continua valendo.
+  TerritoryItem? _chosen;
+
+  String? get selectedTerritoryId => widget.selectedTerritoryId;
+  bool get completing => widget.completing;
+  void Function(TerritorySuggestion) get onSelectTerritory => widget.onSelectTerritory;
+  void Function(TerritorySuggestion) get onCompleteWith => widget.onCompleteWith;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final territoriesAsync = ref.watch(territoriesListProvider);
+    final searching = _query.trim().isNotEmpty;
+    final territoriesAsync = searching
+        ? ref.watch(territoriesSearchProvider(_query.trim()))
+        : ref.watch(territoriesListProvider);
     final territories = territoriesAsync.valueOrNull ?? const <TerritoryItem>[];
-    TerritoryItem? selected;
+    TerritoryItem? selected = _chosen?.id == selectedTerritoryId ? _chosen : null;
     for (final t in territories) {
       if (t.id == selectedTerritoryId) selected = t;
     }
@@ -48,6 +66,14 @@ class OnboardingAllTerritoriesList extends ConsumerWidget {
       children: [
         Text(l10n.onboardingAllTerritoriesTitle.toUpperCase(), style: ArahType.eyebrow),
         const SizedBox(height: 10),
+        TextField(
+          decoration: InputDecoration(
+            hintText: l10n.onboardingSearchTitle,
+          ),
+          textInputAction: TextInputAction.search,
+          onChanged: (value) => setState(() => _query = value),
+        ),
+        const SizedBox(height: 10),
         if (territoriesAsync.isLoading)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),
@@ -55,7 +81,9 @@ class OnboardingAllTerritoriesList extends ConsumerWidget {
           )
         else if (territoriesAsync.hasError)
           TextButton(
-            onPressed: () => ref.invalidate(territoriesListProvider),
+            onPressed: () => searching
+                ? ref.invalidate(territoriesSearchProvider(_query.trim()))
+                : ref.invalidate(territoriesListProvider),
             child: Text(l10n.tryAgain),
           )
         else
@@ -66,7 +94,12 @@ class OnboardingAllTerritoriesList extends ConsumerWidget {
                 name: t.name,
                 subtitle: t.region ?? t.description ?? '',
                 isSelected: t.id == selectedTerritoryId,
-                onTap: completing ? null : () => onSelectTerritory(_asSuggestion(t)),
+                onTap: completing
+                    ? null
+                    : () {
+                        setState(() => _chosen = t);
+                        onSelectTerritory(OnboardingAllTerritoriesList._asSuggestion(t));
+                      },
               ),
             ),
         const SizedBox(height: 12),
@@ -76,7 +109,9 @@ class OnboardingAllTerritoriesList extends ConsumerWidget {
           kind: HandoffButtonKind.primary,
           size: HandoffButtonSize.lg,
           full: true,
-          onPressed: selected != null && !completing ? () => onCompleteWith(_asSuggestion(selected!)) : null,
+          onPressed: selected != null && !completing
+              ? () => onCompleteWith(OnboardingAllTerritoriesList._asSuggestion(selected!))
+              : null,
         ),
       ],
     );

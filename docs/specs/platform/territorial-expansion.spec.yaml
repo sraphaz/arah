@@ -1,0 +1,117 @@
+id: territorial-expansion
+version: "0.1.0"
+title: "Expansão territorial — células gerenciadas e federação progressiva"
+owner: ops
+status: draft
+intent: |
+  Complementar FASE53–60 com ativação sem terminal, Core durável, isolamento,
+  operação gerenciada e portabilidade. Federação é incremento posterior.
+acceptance:
+  - id: AC-TE-00
+    then: "Auditoria HEAD e issues documenta caminhos, testes e gaps sem duplicar"
+    status: pending
+  - id: AC-TE-01
+    then: "ADR, threat model, fronteira tenant, custo e modalidade piloto aprovados"
+    status: pending
+  - id: AC-TE-02
+    then: "Core persiste registro, diretório, releases e operações após reinício e múltiplas réplicas Postgres"
+    status: pending
+  - id: AC-TE-03
+    then: "Registro com chave local, autenticação rotacionável, revogação, rejeição de replay e sem segredo exposto"
+    status: pending
+  - id: AC-TE-04
+    then: "Inventário por módulo classifica dados, funções, mídia, filas, identidade e PSP"
+    status: pending
+  - id: AC-TE-05
+    then: "Em Postgres, usuários e jobs de dois tenants não leem/escrevem dados alheios; cache/mídia/IDs indiretos isolados"
+    status: pending
+  - id: AC-TE-06
+    then: "IaC e plan reproduzíveis em sandbox, credenciais delegadas, digest fixo e sem secrets"
+    status: pending
+  - id: AC-TE-07
+    then: "Piloto API+BFF verifica health, auth, backup/restore e PSP sandbox ou desativado"
+    status: pending
+  - id: AC-TE-08
+    then: "Solicitação idempotente com aprovação F14 sobrevive retry/crash e publica só após verificação"
+    status: pending
+  - id: AC-TE-09
+    then: "App BFF-only muda território via rota validada, token scoped, TTL; Core down sem bypass"
+    status: pending
+  - id: AC-TE-10
+    then: "Operador vê frota e operações reais, stale e auditoria; ator sem permissão rejeitado"
+    status: pending
+  - id: AC-TE-11
+    then: "Implementador ativa território por wizard sem terminal, acompanha progresso e convida; não vira curador"
+    status: pending
+  - id: AC-TE-12
+    then: "E2E segundo território mesma célula/digest, sem shell, isolamento, revogação e restart com evidência tempo/custo"
+    status: pending
+  - id: AC-TE-13
+    then: "PSP sandbox concilia quote, cobrança, refund, splits e KYC por tipo sem duplicidade"
+    status: pending
+  - id: AC-TE-14
+    then: "Consumo e custo deduplicados por célula/tenant distinguem real e estimado"
+    status: pending
+  - id: AC-TE-15
+    then: "Receita e repasses próprios conciliados e transparência agregada sem PII, estorno refletido"
+    status: pending
+  - id: AC-TE-16
+    then: "Rollout verifica assinatura, backup e schema, pausa em falha e reverte revisão apenas se compatível"
+    status: pending
+  - id: AC-TE-17
+    then: "Restore Core/célula/mídia/ledger em sandbox prova RPO/RTO e alerta backup insuficiente"
+    status: pending
+  - id: AC-TE-18
+    then: "Dedicated nasce com mesmo release e orçamento aprovado, sem impacto em outra célula"
+    status: pending
+  - id: AC-TE-19
+    then: "Migração preserva IDs, reconcilia dados/PSP, troca rota atomicamente e comprova retorno seguro"
+    status: pending
+  - id: AC-TE-20
+    then: "Soberana opera localmente, registro voluntário, backup/TLS e chaves locais"
+    status: pending
+  - id: AC-TE-21
+    then: "Diretório/identidade federados exigem trust, escopos e consentimento, revogação efetiva"
+    status: pending
+  - id: AC-TE-22
+    then: "Eventos federados assinados deduplicados, replay recusado, desligamento preserva local"
+    status: pending
+  - id: AC-TE-23
+    then: "App implementador exibe grants válidos e jornadas autorizadas com l10n e acessibilidade"
+    status: pending
+  - id: AC-TE-24
+    then: "Métricas reais de capacidade, custo, SLO e orçamento fundamentam expansão/subsídio"
+    status: pending
+  - id: AC-TE-25
+    then: "Piloto custo zero sobe API+BFF (HTTPS) e Postgres por digest em faixas gratuitas, recusa InMemory em produção e restaura backup externo com tempo medido"
+    status: pending
+  - id: AC-TE-26
+    then: "Implementador com mandato ativo acessa só seus territórios; revogação vale na próxima requisição; nunca vira curador ou SystemAdmin"
+    status: pending
+harness:
+  commands:
+    - "dotnet build Arah.sln --configuration Release"
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release"
+  scripts:
+    - scripts/harness/validate-specs.ps1
+    - scripts/provision/verify-pilot-instance.ps1
+  agents:
+    - backend
+    - web
+    - flutter
+    - release
+    - security
+    - spec-steward
+links:
+  docs:
+    - docs/handoff/territorial-expansion/README.md
+    - docs/handoff/territorial-expansion/BACKLOG.md
+    - docs/architecture/adrs/ADR-025-territorial-expansion-managed-cells.md
+    - docs/handoff/territorial-expansion/EVIDENCE_MATRIX.md
+    - docs/handoff/territorial-expansion/REVIEW.md
+    - docs/handoff/territorial-expansion/FREE_TIER_PILOT.md
+guardrails:
+  - territory-first
+  - territory-data-stays-on-instance
+  - no-secrets-in-repo
+  - sync-docs-on-behavior-change

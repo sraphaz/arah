@@ -74,3 +74,7 @@ GET  /instances/{id}/health
 ## Referências
 
 - [FASE59](./FASE59.md) · [Plano Operacional P4](../handoff/arquitetura-c4/Plano%20Operacional%20e%20Pipelines%20-%20Arah.dc.html)
+
+## Adendo — células e frota (2026-12-05)
+
+[TE-04/05/09/12/16–19/24](../handoff/territorial-expansion/BACKLOG.md) detalham isolamento, placement, rollout por digest, PITR, migração e recuperação. Shared antes de dedicated; distinguir réplica, célula e território. Metas SLO/RPO/RTO sujeitas a teste; rollback de revisão não reverte schema destrutivo. [Operação](../handoff/territorial-expansion/OPERATIONS.md).

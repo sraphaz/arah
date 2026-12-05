@@ -46,3 +46,7 @@ Visão **leve** no app mobile para implementadores: repasse do mês, alertas de 
 ## Referências
 
 - [FASE57](./FASE57.md) · [Programa Implementadores](../handoff/arquitetura-c4/Programa%20de%20Implementadores%20Arah.dc.html)
+
+## Adendo — cliente único e papel implementador (2026-12-05)
+
+[TE-09/23](../handoff/territorial-expansion/BACKLOG.md) e [interfaces M01–M04](../handoff/territorial-expansion/INTERFACES.md): manter BFF-only, descoberta segura de célula, troca de contexto e token audience; preservar jornadas atuais. Visão leve implementador, wizard no portal web inicialmente.

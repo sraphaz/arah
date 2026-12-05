@@ -99,6 +99,14 @@ Toda configuração externa (secrets GitHub, Stripe, backup agendado, fechar iss
 
 - [FASE58](./FASE58.md) · [scripts/run-local-stack.ps1](../../scripts/run-local-stack.ps1)
 
+## Adendo — ativação territorial (2026-12-05)
+
+[TE-01/04–08/12/16/17](../handoff/territorial-expansion/BACKLOG.md): validar provedor, IaC core/célula, isolamento, provisionamento idempotente e teste do segundo território, rollout/restore mínimos. Reconciliar PSP legado Stripe com [IPaymentProvider/Asaas](../ops/PAGAMENTOS_PROVEDOR.md); não fechar #389 sem evidência real. [Plano operacional](../handoff/territorial-expansion/OPERATIONS.md).
+
+## Adendo — piloto custo zero (2026-12-05)
+
+[TE-25](../handoff/territorial-expansion/FREE_TIER_PILOT.md): uma célula compartilhada com 1–3 territórios em infraestrutura gratuita (Cloud Run + Postgres em e2-micro gratuita + Cloud Scheduler; R2 para mídia), antes do Core durável. Proposta pendente de aprovação; matriz de evidência em [TE-00](../handoff/territorial-expansion/EVIDENCE_MATRIX.md).
+
 ## Adendo — lembrete de evento sem duplicidade (2026-12-05)
 
 - TE-25.8: `EventReminderWorker.ReminderWindow` faz janelas consecutivas sem sobreposição; antes cada evento recebia o lembrete duas vezes. Testes em `EventReminderWorkerTests`. Um reinício dentro da mesma hora ainda pode repetir lembretes (marcador persistido fica para depois, se necessário).

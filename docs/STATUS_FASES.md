@@ -32,6 +32,7 @@
 **APK do piloto (CD)**: ✅ `ARAH_BFF_BASE_URL` no build Android/iOS  
 
 **Piloto gratuito no GCP (FASE54)**: 🔄 implantado no projeto `arah-piloto` (us-east1) pelo `bootstrap.sh`; API e BFF saudáveis, tarefas pelo agendador (TE-25.3)  
+**Como testar o piloto (README)**: ✅ APK mais recente, instalação no Android, conta e feedback  
 **Moeda (UX)**: ✅ valores em reais no formato do idioma (R$ 18,00)  
 **Mercado: estoque e e-mails (FASE55)**: ✅ estoque opcional por produto (segura unidades de pedidos não pagos por `Marketplace__CheckoutHoldMinutes`), e-mail de pedido só após o pagamento, links pelo `BaseUrl` do deploy  
 **Sessões persistentes (FASE5)**: ✅ com Postgres, as sessões ficam no banco (deploy e várias instâncias não derrubam o login); trocar a senha ou excluir a conta encerra todas  

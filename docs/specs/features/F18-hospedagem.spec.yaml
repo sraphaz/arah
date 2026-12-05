@@ -51,6 +51,15 @@ acceptance:
     then: "o app mostra Hospedagem no hub Serviços no visual do HostingScreen do handoff (faixa com o tipo, quem hospeda, preço por noite, Reservar) e a reserva em três passos do ReservaJourney (quando, quantas pessoas, revisar), com o pagamento combinado no lugar do Pix"
     status: manual
     evidence: "frontend/arah.app/test/features/stays/stays_test.dart (flutter test no job Flutter app; o harness desta spec roda só dotnet); telas no workflow journey-screens"
+  - id: AC-F18-9
+    when: "Quando várias reservas automáticas pedem as mesmas noites ao mesmo tempo, ou quem hospeda aceita pedidos que se cruzam ao mesmo tempo"
+    then: "só uma reserva segura as noites; as outras recebem conflito"
+    status: covered
+    covered_by: "FullyQualifiedName~StayServiceTests.InstantBookingsForTheSameNightsAtOnce_OnlyOneIsConfirmed|FullyQualifiedName~StayServiceTests.HostAcceptsOverlappingRequestsAtOnce_OnlyOneHoldsTheNights"
+  - id: AC-F18-10
+    then: "pedido no passado, longe demais, sem noites ou em hospedagem pausada é recusado"
+    status: covered
+    covered_by: "FullyQualifiedName~StayServiceTests.Requests_AreRefusedForThePastTooFarAheadOrAPausedStay"
 
 harness:
   commands:

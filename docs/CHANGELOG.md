@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Operação — APK aponta para o ambiente publicado (2026-12-05)
+
+- O CD passa `BFF_BASE_URL` (variável do repositório `ARAH_BFF_BASE_URL`) ao build Android/iOS. Antes o APK publicado nas releases apontava para `localhost` e não funcionava num celular. Variáveis vazias deixam de ser enviadas como define vazio.
+
 ### Testes — Entregas e hospedagem sob concorrência (2026-12-05)
 
 - **Entregas**: seis entregadores aceitando o mesmo pedido ao mesmo tempo, só um leva e quem pediu recebe um aviso; só quem aceitou retira e entrega, sem pular etapa; pedido cancelado não é aceito.

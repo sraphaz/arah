@@ -667,6 +667,51 @@ public sealed class WellnessServiceTests
     }
 
     [Fact]
+    public async Task MovingAnOffering_KeepsItsOpenTimes_InTheSpaceWhereTheyWereOpened()
+    {
+        var f = Create();
+        var owner = await MemberAsync(f, MembershipRole.Resident);
+        var clara = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await MemberAsync(f, MembershipRole.Resident);
+        var mare = (await f.Service.CreateSpaceAsync(owner, f.TerritoryId,
+            new WellnessSpaceInput("Espaço Maré Yoga", null, null, null, true, WellnessListingStatus.Active), CancellationToken.None)).Value!.Space;
+        var praia = (await f.Service.CreateSpaceAsync(owner, f.TerritoryId,
+            new WellnessSpaceInput("Casa da Praia", null, null, null, true, WellnessListingStatus.Active), CancellationToken.None)).Value!.Space;
+        var yoga = await OfferAsync(f, clara, Offering(spaceId: mare.Id));
+        Assert.True((await f.Service.DecideSpaceRequestAsync(owner, yoga.Id, true, CancellationToken.None)).IsSuccess);
+        var session = await SessionAsync(f, clara, yoga.Id);
+
+        // O serviço vai para outro espaço (pedido pendente lá); o horário já aberto continua acontecendo no Maré.
+        Assert.True((await f.Service.UpdateOfferingAsync(clara, yoga.Id, Offering(spaceId: praia.Id), CancellationToken.None)).IsSuccess);
+
+        foreach (var viewer in new[] { owner, ana })
+        {
+            var agenda = (await f.Service.GetSpaceAsync(viewer, mare.Id, CancellationToken.None)).Value!.Agenda;
+            Assert.Equal(session.Id, Assert.Single(agenda).Session.Id);
+        }
+
+        Assert.Empty((await f.Service.GetSpaceAsync(ana, praia.Id, CancellationToken.None)).Value!.Agenda);
+    }
+
+    [Fact]
+    public async Task DeletingTheAccount_CancelsEveryFutureTime_EvenBeyondTheCurrentPublishingWindow()
+    {
+        var f = Create();
+        var clara = await MemberAsync(f, MembershipRole.Resident);
+        var yoga = await OfferAsync(f, clara, Offering());
+        await SessionAsync(f, clara, yoga.Id);
+        // Aberto quando a janela de publicação era maior que a de hoje.
+        var far = new WellnessSession(Guid.NewGuid(), yoga.Id, f.TerritoryId, clara, null,
+            DateTime.UtcNow.AddDays(f.Options.MaxDaysAhead + 60), 60, 8, WellnessSessionStatus.Scheduled, DateTime.UtcNow);
+        Assert.True(await f.Repo.TryAddSessionAsync(far, CancellationToken.None));
+
+        var summary = await f.Service.RetireUserAsync(clara, new[] { f.TerritoryId }, CancellationToken.None);
+
+        Assert.Equal(2, summary.SessionsCancelled);
+        Assert.Equal(WellnessSessionStatus.Cancelled, (await f.Repo.GetSessionAsync(far.Id, CancellationToken.None))!.Status);
+    }
+
+    [Fact]
     public void ChargeSplit_SendsTheNetToTheProfessionalAccount()
     {
         var split = Assert.Single(ProviderPaymentGateway.SplitsFrom(new Dictionary<string, string>

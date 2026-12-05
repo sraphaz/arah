@@ -15,7 +15,8 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - **Horários que se repetem**: o profissional abre um horário e o repete toda semana, até `Wellness__MaxRecurringWeeks`. As semanas que cruzam com outro horário ou passam do limite ficam de fora, e o app diz quantas foram.
 - **Avaliações**: depois do atendimento, quem participou dá nota de 1 a 5 com comentário, uma vez por agendamento. O prazo é `Wellness__ReviewWindowDays`. O serviço mostra a média, e avaliações de pessoas bloqueadas não aparecem.
 - **Fotos e vídeo** em espaços e serviços.
-- **LGPD**: a exportação de dados inclui o bem-estar. Ao excluir a conta, espaços e serviços saem do ar e horários e vagas futuras são cancelados (com reembolso e aviso). As avaliações da pessoa são apagadas.
+- **LGPD**: a exportação de dados inclui o bem-estar. Ao excluir a conta, espaços e serviços saem do ar e horários e vagas futuras são cancelados (com reembolso e aviso). As avaliações da pessoa são apagadas. Todos os horários futuros são cancelados, mesmo os abertos além da janela de publicação atual.
+- **Agenda do espaço**: um horário continua na agenda do espaço onde foi aberto, mesmo que o serviço mude de espaço depois.
 
 ### Adicionado — Bem-estar: espaços, profissionais, agenda e pagamento (2026-12-05)
 

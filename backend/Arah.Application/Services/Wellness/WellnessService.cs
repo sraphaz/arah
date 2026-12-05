@@ -136,6 +136,8 @@ public sealed class WellnessService
     private const int MaxOffset = 5_000;
     private const int AgendaDays = 30;
     private const int AgendaTake = 100;
+    private const int RetirementBatch = 500;
+    private const int RetirementHorizonYears = 50;
 
     private readonly IWellnessRepository _repo;
     private readonly ITerritoryMembershipRepository _memberships;
@@ -813,11 +815,18 @@ public sealed class WellnessService
 
             await _unitOfWork.CommitAsync(ct);
 
-            var mine = await _repo.ListSessionsAsync(new WellnessSessionQuery(territoryId, null, null, userId, now,
-                now.AddDays(_options.MaxDaysAhead + 1), false, 1_000), ct);
-            foreach (var session in mine)
+            // Todos os horários futuros, sem o teto de publicação (que pode ter diminuído depois de abertos):
+            // lê em lotes até não sobrar nenhum que ainda não tenha sido tratado.
+            var seen = new HashSet<Guid>();
+            while (true)
             {
-                if ((await CancelSessionAsync(userId, session.Id, ct)).IsSuccess) sessions++;
+                var batch = (await _repo.ListSessionsAsync(new WellnessSessionQuery(territoryId, null, null, userId, now,
+                    now.AddYears(RetirementHorizonYears), false, RetirementBatch), ct)).Where(x => seen.Add(x.Id)).ToList();
+                if (batch.Count == 0) break;
+                foreach (var session in batch)
+                {
+                    if ((await CancelSessionAsync(userId, session.Id, ct)).IsSuccess) sessions++;
+                }
             }
 
             foreach (var booking in await AllAsync((skip, take) => _repo.ListBookingsByUserAsync(territoryId, userId, false, now, skip, take, ct)))
@@ -1073,12 +1082,14 @@ public sealed class WellnessService
             var sessions = await _repo.ListSessionsAsync(new WellnessSessionQuery(space.TerritoryId, null, space.Id, null, now,
                 now.AddDays(AgendaDays), false, AgendaTake), ct);
             // Mesmas regras da lista de serviços: quem a pessoa bloqueou some, e serviço pausado só o profissional vê.
+            // O horário guarda o espaço onde foi aberto (só abre com o espaço aceito), então continua na agenda daqui
+            // mesmo que o serviço tenha mudado de espaço depois.
             var blocked = (await _blocks.GetBlockedUserIdsAsync(userId, ct)).ToHashSet();
             var offerings = (await _repo.ListOfferingsByIdsAsync(sessions.Select(x => x.OfferingId).Distinct().ToList(), ct)).ToDictionary(o => o.Id);
             var visible = sessions.Where(x =>
                 x.ProviderUserId == userId ||
                 (!blocked.Contains(x.ProviderUserId) && offerings.TryGetValue(x.OfferingId, out var o) &&
-                 o.Status == WellnessListingStatus.Active && o.SpaceId == space.Id && o.IsHostedBySpace)).ToList();
+                 o.Status == WellnessListingStatus.Active)).ToList();
             agenda = await SessionViewsAsync(userId, visible, ct);
             offeringCount = (await _repo.ListOfferingsAsync(space.TerritoryId, null, space.Id, null, blocked, 0, MaxPageSize, ct)).Count;
         }

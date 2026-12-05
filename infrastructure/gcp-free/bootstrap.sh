@@ -16,6 +16,8 @@ BACKUP_BUCKET="${PROJECT_ID}-arah-backups"
 MEDIA_BUCKET="${PROJECT_ID}-arah-media"
 WEB_ORIGIN="${WEB_ORIGIN:-https://${PROJECT_ID}.web.app}"
 BUDGET_AMOUNT="${BUDGET_AMOUNT:-5BRL}"
+# Projeto Firebase do login com Google. Vazio: login social desligado em produção (e-mail e senha funcionam).
+FIREBASE_PROJECT_ID="${FIREBASE_PROJECT_ID:-}"
 
 step() { printf '\n\033[1;36m== %s\033[0m\n' "$*"; }
 exists() { "$@" >/dev/null 2>&1; }
@@ -128,7 +130,7 @@ step "Cloud Run: API"
 gcloud run deploy arah-api --region "$REGION" --image "${DIGEST[arah-api]}" \
   --port 8080 --cpu 1 --memory 1Gi --min-instances 0 --max-instances 1 --concurrency 40 --timeout 300 \
   --network arah-vpc --subnet arah-subnet --vpc-egress private-ranges-only --allow-unauthenticated \
-  --set-env-vars "ASPNETCORE_ENVIRONMENT=Production,Persistence__Provider=Postgres,Persistence__ApplyMigrations=true,BackgroundJobs__Mode=Scheduled,Cors__AllowedOrigins__0=${WEB_ORIGIN},MediaStorage__Provider=S3,MediaStorage__EnableAsyncProcessing=false,MediaStorage__S3BucketName=${MEDIA_BUCKET},MediaStorage__S3Prefix=media/,MediaStorage__S3ServiceUrl=https://storage.googleapis.com,MediaStorage__S3Region=auto,MediaStorage__S3ForcePathStyle=true,Storage__Provider=S3,Storage__S3__Bucket=${MEDIA_BUCKET},Storage__S3__ServiceUrl=https://storage.googleapis.com,Storage__S3__Region=auto,Storage__S3__ForcePathStyle=true" \
+  --set-env-vars "ASPNETCORE_ENVIRONMENT=Production,Persistence__Provider=Postgres,Persistence__ApplyMigrations=true,BackgroundJobs__Mode=Scheduled,Cors__AllowedOrigins__0=${WEB_ORIGIN},MediaStorage__Provider=S3,MediaStorage__EnableAsyncProcessing=false,MediaStorage__S3BucketName=${MEDIA_BUCKET},MediaStorage__S3Prefix=media/,MediaStorage__S3ServiceUrl=https://storage.googleapis.com,MediaStorage__S3Region=auto,MediaStorage__S3ForcePathStyle=true,Storage__Provider=S3,Storage__S3__Bucket=${MEDIA_BUCKET},Storage__S3__ServiceUrl=https://storage.googleapis.com,Storage__S3__Region=auto,Storage__S3__ForcePathStyle=true${FIREBASE_PROJECT_ID:+,Auth__Firebase__ProjectId=${FIREBASE_PROJECT_ID}}" \
   --set-secrets "ConnectionStrings__Postgres=arah-db-connection:latest,JWT__SIGNINGKEY=arah-jwt-signing-key:latest,BackgroundJobs__TriggerToken=arah-jobs-token:latest,MediaStorage__S3AccessKeyId=arah-media-access-key:latest,MediaStorage__S3SecretAccessKey=arah-media-secret-key:latest,Storage__S3__AccessKey=arah-media-access-key:latest,Storage__S3__SecretKey=arah-media-secret-key:latest"
 API_URL=$(gcloud run services describe arah-api --region "$REGION" --format='value(status.url)')
 

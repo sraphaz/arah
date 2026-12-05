@@ -244,4 +244,46 @@ public sealed class DeliveryServiceTests
         Assert.Equal("A caminho", title);
         Assert.Contains("Padaria → Rua 12", body);
     }
+
+    [Fact]
+    public async Task TwoCouriersAcceptAtOnce_OnlyOneGetsTheDelivery()
+    {
+        var f = Create();
+        var requester = await MemberAsync(f, MembershipRole.Visitor);
+        var couriers = new List<Guid>();
+        for (var i = 0; i < 6; i++) couriers.Add(await CourierAsync(f));
+        var request = await RequestAsync(f, requester);
+        f.Bus.Events.Clear();
+
+        var results = await Task.WhenAll(couriers.Select(c =>
+            Task.Run(() => f.Service.AcceptAsync(c, request.Id, CancellationToken.None))));
+
+        var winner = Assert.Single(results, r => r.IsSuccess);
+        Assert.All(results.Where(r => !r.IsSuccess), r => Assert.True(r.Error is CommunityError.Conflict or CommunityError.NotFound));
+        var stored = await f.Deliveries.GetRequestAsync(request.Id, CancellationToken.None);
+        Assert.Equal(winner.Value!.Request.CourierUserId, stored!.CourierUserId);
+        // Quem pediu recebe um só aviso de aceite.
+        Assert.Single(f.Bus.Events, e => e.Kind == DeliveryNotificationKind.Accepted && e.RecipientUserId == requester);
+    }
+
+    [Fact]
+    public async Task OnlyTheCourierMovesTheDelivery_AndCanceledCannotBeAccepted()
+    {
+        var f = Create();
+        var requester = await MemberAsync(f, MembershipRole.Visitor);
+        var ana = await CourierAsync(f);
+        var bruno = await CourierAsync(f);
+        var request = await RequestAsync(f, requester);
+        Assert.True((await f.Service.AcceptAsync(ana, request.Id, CancellationToken.None)).IsSuccess);
+
+        // Outra pessoa não retira nem entrega o que não é dela.
+        Assert.False((await f.Service.PickUpAsync(bruno, request.Id, CancellationToken.None)).IsSuccess);
+        Assert.False((await f.Service.DeliverAsync(requester, request.Id, CancellationToken.None)).IsSuccess);
+        // Entregar antes de retirar não pula etapa.
+        Assert.False((await f.Service.DeliverAsync(ana, request.Id, CancellationToken.None)).IsSuccess);
+
+        var other = await RequestAsync(f, requester);
+        Assert.True((await f.Service.CancelAsync(requester, other.Id, CancellationToken.None)).IsSuccess);
+        Assert.False((await f.Service.AcceptAsync(bruno, other.Id, CancellationToken.None)).IsSuccess);
+    }
 }

@@ -11,6 +11,15 @@ public static class PaymentMetadata
 
     /// <summary>Texto que aparece para quem paga no comprovante do provedor.</summary>
     public const string Description = "description";
+
+    /// <summary>
+    /// Conta do recebedor no provedor (id da subconta) para dividir a cobrança: a parte dele vai direto
+    /// para essa conta. Usado pelo bem-estar (o profissional recebe o valor menos a taxa).
+    /// </summary>
+    public const string SplitRecipientAccountId = "splitRecipientAccountId";
+
+    /// <summary>Quanto (centavos) vai para <see cref="SplitRecipientAccountId"/>.</summary>
+    public const string SplitFixedCents = "splitFixedCents";
 }
 
 /// <summary>
@@ -70,7 +79,7 @@ public sealed class ProviderPaymentGateway : IPaymentGateway
             new ChargePayer(user.Id, user.DisplayName, user.Email, user.Cpf),
             metadata.GetValueOrDefault(PaymentMetadata.Description) ?? "Pagamento no Arah",
             DateOnly.FromDateTime(DateTime.UtcNow).AddDays(DueInDays),
-            Array.Empty<ChargeSplit>());
+            SplitsFrom(metadata));
         var charge = await _provider.CreateChargeAsync(request, cancellationToken);
         if (charge.IsFailure)
         {
@@ -94,6 +103,13 @@ public sealed class ProviderPaymentGateway : IPaymentGateway
         return OperationResult<PaymentStatusResult>.Success(new PaymentStatusResult(
             c.ProviderChargeId, ToIntentStatus(c.Status), c.FailureReason, c.PaidAtUtc, c.Reference));
     }
+
+    /// <summary>Divisão pedida no metadata (conta do recebedor e valor fixo), ou nenhuma.</summary>
+    public static IReadOnlyList<ChargeSplit> SplitsFrom(IReadOnlyDictionary<string, string> metadata) =>
+        metadata.TryGetValue(PaymentMetadata.SplitRecipientAccountId, out var account) && !string.IsNullOrWhiteSpace(account) &&
+        metadata.TryGetValue(PaymentMetadata.SplitFixedCents, out var centsText) && long.TryParse(centsText, out var cents) && cents > 0
+            ? new[] { new ChargeSplit(account.Trim(), cents, null) }
+            : Array.Empty<ChargeSplit>();
 
     /// <summary>Estornado e contestado não contam como aprovado: o checkout não é confirmado.</summary>
     public static PaymentIntentStatus ToIntentStatus(ChargeStatus status) => status switch

@@ -46,12 +46,17 @@ acceptance:
     then: "dentro do prazo do serviço o valor volta e o profissional é avisado; fora do prazo cancela sem reembolso e o profissional recebe; o profissional cancelando o horário cancela todas as vagas, devolve a quem pagou e avisa"
     status: covered
     covered_by: "FullyQualifiedName~WellnessServiceTests.ParticipantCancel_RefundsInsideTheWindow_ButNotAfterIt|FullyQualifiedName~WellnessServiceTests.ProviderCancelsSession_EveryoneIsRefundedAndNotified"
+  - id: AC-F51-11
+    when: "Quando o dinheiro precisa voltar ou chegar ao profissional"
+    then: "Pix que cai num agendamento cancelado é registrado e estornado (fora dos recebimentos); estorno que falha no provedor fica pendente e é tentado de novo depois da espera configurada; com provedor real, cobrar exige a conta do profissional ligada ao provedor e a cobrança leva a divisão com o valor líquido para ela"
+    status: covered
+    covered_by: "FullyQualifiedName~WellnessServiceTests.PixArrivingAfterCancellation_IsRefunded|FullyQualifiedName~WellnessServiceTests.RefundThatFailsAtTheProvider_IsRetriedLater|FullyQualifiedName~WellnessServiceTests.WithARealProvider_TheProfessionalNeedsAnAccountLinkedToIt|FullyQualifiedName~WellnessServiceTests.ChargeSplit_SendsTheNetToTheProfessionalAccount"
   - id: AC-F51-8
     then: "horários respeitam antecedência mínima e o máximo de dias à frente da configuração e não cruzam com outros do mesmo profissional; configuração fora de faixa falha na subida"
     status: covered
     covered_by: "FullyQualifiedName~WellnessServiceTests.Sessions_MustBeInTheWindow_AndNotOverlap|FullyQualifiedName~WellnessServiceTests.Options_RejectOutOfRangeValues_AtStartup"
   - id: AC-F51-9
-    then: "no Postgres, guardar vaga, confirmar pagamento e cancelar travam o horário (FOR UPDATE), conferem as vagas e gravam o aviso no outbox na mesma transação; índice único parcial garante uma vaga ativa por pessoa e horário; o aviso do provedor de pagamento confirma agendamentos e só pede reenvio quando ainda pode valer"
+    then: "no Postgres, guardar vaga, confirmar pagamento e cancelar travam o horário (FOR UPDATE), conferem as vagas e gravam o aviso no outbox na mesma transação; cancelar o horário confere o estado de cada vaga com o horário travado e lê de novo se algo mudou; índice único parcial garante uma vaga ativa por pessoa e horário; o aviso do provedor de pagamento confirma agendamentos e só pede reenvio quando ainda pode valer"
     status: manual
     evidence: "backend/Arah.Infrastructure/Postgres/PostgresWellnessRepository.cs e PaymentProviderWebhookController (revisão de código; WellnessApiTests cobre a regra de reenvio)"
   - id: AC-F51-10

@@ -4977,7 +4977,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String wellnessReceivablesHint(String fees) {
-    return 'Valores já sem a taxa da plataforma (${fees} no total). O valor é liberado depois do atendimento.';
+    return 'Valores já sem a taxa da plataforma (${fees} no total). A sua parte vai direto para a sua conta de recebimento pelo provedor de pagamento; fica "a liberar" até o atendimento acontecer.';
   }
 
   @override

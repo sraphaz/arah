@@ -36,6 +36,9 @@ public sealed class WellnessOptions
     /// <summary>Horas depois do fim do atendimento em que o valor fica disponível para o profissional.</summary>
     public int PayoutReleaseHours { get; set; } = 24;
 
+    /// <summary>Estorno que falhou no provedor é tentado de novo depois de tantos minutos (worker).</summary>
+    public int RefundRetryMinutes { get; set; } = 10;
+
     /// <summary>Se serviços podem ser abertos a visitantes (além de moradores).</summary>
     public bool AllowVisitorAudience { get; set; } = true;
 
@@ -89,6 +92,7 @@ public sealed class WellnessOptions
         Check(MinLeadMinutes is >= 0 and <= 7 * 24 * 60, "MinLeadMinutes out of range");
         Check(MaxDaysAhead is >= 1 and <= 730, "MaxDaysAhead out of range");
         Check(PayoutReleaseHours is >= 0 and <= 24 * 60, "PayoutReleaseHours out of range");
+        Check(RefundRetryMinutes is >= 1 and <= 24 * 60, "RefundRetryMinutes out of range");
         Check(EffectiveCategories.Count <= 30 && EffectiveCategories.All(c => !string.IsNullOrWhiteSpace(c) && c.Trim().Length <= Arah.Domain.Wellness.WellnessLimits.MaxCategoryLength),
             "Categories must be non-empty and short");
         return this;

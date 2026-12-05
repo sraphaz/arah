@@ -361,30 +361,44 @@ public sealed class WellnessService
             return CommunityResult<WellnessSessionView>.Fail(CommunityError.NotFound, "Time not found.");
         if (session.ProviderUserId != userId)
             return CommunityResult<WellnessSessionView>.Fail(CommunityError.Forbidden, "Only the provider cancels a time.");
-        var now = DateTime.UtcNow;
-        if (session.Status != WellnessSessionStatus.Scheduled || session.StartsAtUtc <= now)
+        if (session.Status != WellnessSessionStatus.Scheduled || session.StartsAtUtc <= DateTime.UtcNow)
             return CommunityResult<WellnessSessionView>.Fail(CommunityError.Conflict, "This time can no longer be cancelled.");
 
         var offering = await _repo.GetOfferingAsync(session.OfferingId, ct);
-        var bookings = (await _repo.ListBookingsBySessionAsync(sessionId, ct))
-            .Where(b => b.Status is WellnessBookingStatus.Confirmed or WellnessBookingStatus.AwaitingPayment)
-            .ToList();
-        var messages = new List<OutboxMessage>();
-        foreach (var booking in bookings)
+        // Lê as vagas e cancela com o horário travado; se alguma mudou no meio (um Pix confirmou, alguém
+        // agendou), lê de novo para calcular o reembolso com o estado certo.
+        for (var attempt = 0; attempt < 3; attempt++)
         {
-            var notify = booking.Status == WellnessBookingStatus.Confirmed;
-            booking.Cancel(userId, PaidAmount(booking), now);
-            if (notify)
-                messages.Add(WellnessNotifications.Build(WellnessNotificationKind.CancelledByProvider, booking.UserId, booking,
-                    offering?.Title ?? string.Empty, session.StartsAtUtc, now, _timeZone));
+            var now = DateTime.UtcNow;
+            var cancellations = new List<WellnessCancellation>();
+            var messages = new List<OutboxMessage>();
+            foreach (var booking in await _repo.ListBookingsBySessionAsync(sessionId, ct))
+            {
+                if (booking.Status is not (WellnessBookingStatus.Confirmed or WellnessBookingStatus.AwaitingPayment)) continue;
+                var expected = booking.Status;
+                booking.Cancel(userId, PaidAmount(booking), now);
+                cancellations.Add(new WellnessCancellation(booking, expected));
+                if (expected == WellnessBookingStatus.Confirmed)
+                    messages.Add(WellnessNotifications.Build(WellnessNotificationKind.CancelledByProvider, booking.UserId, booking,
+                        offering?.Title ?? string.Empty, session.StartsAtUtc, now, _timeZone));
+            }
+
+            var cancelledSession = new WellnessSession(session.Id, session.OfferingId, session.TerritoryId, session.ProviderUserId,
+                session.SpaceId, session.StartsAtUtc, session.DurationMinutes, session.Capacity, WellnessSessionStatus.Scheduled, session.CreatedAtUtc);
+            cancelledSession.Cancel(now);
+            if (!await _repo.TryCancelSessionAsync(cancelledSession, cancellations, messages, ct))
+            {
+                var fresh = await _repo.GetSessionAsync(sessionId, ct);
+                if (fresh is null || fresh.Status != WellnessSessionStatus.Scheduled)
+                    return CommunityResult<WellnessSessionView>.Fail(CommunityError.Conflict, "This time can no longer be cancelled.");
+                continue;
+            }
+
+            foreach (var c in cancellations) await RefundAsync(c.Cancelled, ct);
+            return CommunityResult<WellnessSessionView>.Ok((await SessionViewsAsync(userId, new[] { cancelledSession }, ct))[0]);
         }
 
-        session.Cancel(now);
-        if (!await _repo.TryCancelSessionAsync(session, bookings, messages, ct))
-            return CommunityResult<WellnessSessionView>.Fail(CommunityError.Conflict, "This time changed; reload and try again.");
-
-        foreach (var booking in bookings) await RefundAsync(booking, ct);
-        return CommunityResult<WellnessSessionView>.Ok((await SessionViewsAsync(userId, new[] { session }, ct))[0]);
+        return CommunityResult<WellnessSessionView>.Fail(CommunityError.Conflict, "This time changed; reload and try again.");
     }
 
     /// <summary>Quem agendou um horário (só o profissional vê).</summary>
@@ -425,6 +439,12 @@ public sealed class WellnessService
             return CommunityResult<WellnessBookingView>.Fail(CommunityError.Conflict, "It is too late to book this time.");
 
         var inApp = offering.PaymentMode == WellnessPaymentMode.InApp;
+        var payoutAccount = inApp ? await PayoutAccountAsync(offering.ProviderUserId, ct) : null;
+        // Com um provedor de pagamento de verdade, a parte do profissional vai direto para a conta dele
+        // (divisão da cobrança). Sem conta ligada ao provedor, não cobra: o dinheiro não teria para onde ir.
+        if (inApp && _paymentProvider is not null && payoutAccount is null)
+            return CommunityResult<WellnessBookingView>.Fail(CommunityError.Conflict, "This professional cannot receive payments right now.");
+
         var booking = new WellnessBooking(
             Guid.NewGuid(), session.Id, offering.Id, session.TerritoryId, offering.ProviderUserId, userId,
             offering.PriceCents, inApp ? _options.FeeFor(offering.PriceCents) : 0, offering.PaymentMode,
@@ -442,7 +462,7 @@ public sealed class WellnessService
         if (!inApp)
             return CommunityResult<WellnessBookingView>.Ok((await BookingViewsAsync(userId, new[] { booking }, ct))[0]);
 
-        return await ChargeAsync(userId, booking, offering, ct);
+        return await ChargeAsync(userId, booking, offering, payoutAccount, ct);
     }
 
     /// <summary>Gera de novo o Pix de uma vaga guardada (dentro do prazo da reserva).</summary>
@@ -454,7 +474,10 @@ public sealed class WellnessService
         if (booking.Status != WellnessBookingStatus.AwaitingPayment || !booking.HoldsSpot(DateTime.UtcNow))
             return CommunityResult<WellnessBookingView>.Fail(CommunityError.Conflict, "This booking is no longer waiting for payment; book again.");
         var offering = await _repo.GetOfferingAsync(booking.OfferingId, ct);
-        return await ChargeAsync(userId, booking, offering, ct);
+        var payoutAccount = await PayoutAccountAsync(booking.ProviderUserId, ct);
+        if (_paymentProvider is not null && payoutAccount is null)
+            return CommunityResult<WellnessBookingView>.Fail(CommunityError.Conflict, "This professional cannot receive payments right now.");
+        return await ChargeAsync(userId, booking, offering, payoutAccount, ct);
     }
 
     /// <summary>
@@ -590,20 +613,23 @@ public sealed class WellnessService
 
     // ---------- Internos ----------
 
-    private async Task<CommunityResult<WellnessBookingView>> ChargeAsync(Guid userId, WellnessBooking booking, WellnessOffering? offering, CancellationToken ct)
+    private async Task<CommunityResult<WellnessBookingView>> ChargeAsync(
+        Guid userId, WellnessBooking booking, WellnessOffering? offering, string? payoutAccountId, CancellationToken ct)
     {
-        var intent = await _gateway.CreatePaymentIntentAsync(
-            booking.Id,
-            booking.PriceCents,
-            "BRL",
-            PaymentMethod.Pix,
-            new Dictionary<string, string>
-            {
-                ["wellnessBookingId"] = booking.Id.ToString(),
-                [PaymentMetadata.PayerUserId] = userId.ToString(),
-                [PaymentMetadata.Description] = $"{offering?.Title ?? "Bem-estar"} no Arah"
-            },
-            ct);
+        var metadata = new Dictionary<string, string>
+        {
+            ["wellnessBookingId"] = booking.Id.ToString(),
+            [PaymentMetadata.PayerUserId] = userId.ToString(),
+            [PaymentMetadata.Description] = $"{offering?.Title ?? "Bem-estar"} no Arah"
+        };
+        // Repasse: o valor menos a taxa vai direto para a conta do profissional no provedor; a taxa fica com a plataforma.
+        if (payoutAccountId is not null && booking.NetToProviderCents > 0)
+        {
+            metadata[PaymentMetadata.SplitRecipientAccountId] = payoutAccountId;
+            metadata[PaymentMetadata.SplitFixedCents] = booking.NetToProviderCents.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        var intent = await _gateway.CreatePaymentIntentAsync(booking.Id, booking.PriceCents, "BRL", PaymentMethod.Pix, metadata, ct);
 
         if (intent.IsFailure)
         {
@@ -628,7 +654,9 @@ public sealed class WellnessService
     private async Task<(CommunityError Error, string Message)?> ApplyPaymentAsync(WellnessBooking booking, string? gatewayPaymentId, CancellationToken ct)
     {
         if (booking.Status == WellnessBookingStatus.Confirmed) return null;
-        if (booking.Status != WellnessBookingStatus.AwaitingPayment || string.IsNullOrWhiteSpace(gatewayPaymentId))
+        if (string.IsNullOrWhiteSpace(gatewayPaymentId) ||
+            (booking.Status != WellnessBookingStatus.AwaitingPayment &&
+             !(booking.Status == WellnessBookingStatus.Cancelled && booking.PaymentMode == WellnessPaymentMode.InApp && booking.PaidAtUtc is null)))
             return (CommunityError.Conflict, "This booking is not waiting for payment.");
 
         var status = await _gateway.GetPaymentStatusAsync(gatewayPaymentId, ct);
@@ -638,6 +666,15 @@ public sealed class WellnessService
             return (CommunityError.Conflict, "Payment does not belong to this booking.");
         if (status.Value.Status != PaymentIntentStatus.Approved)
             return (CommunityError.Conflict, "Payment not approved yet.");
+
+        if (booking.Status == WellnessBookingStatus.Cancelled)
+        {
+            // Pix que caiu depois do cancelamento (desistência, Pix vencido, horário cancelado): devolve tudo.
+            if (await _repo.TryRecordLatePaymentAsync(booking.Id, gatewayPaymentId, status.Value.ApprovedAtUtc ?? DateTime.UtcNow, DateTime.UtcNow, ct) &&
+                await _repo.GetBookingAsync(booking.Id, ct) is { } late)
+                await RefundAsync(late, ct);
+            return (CommunityError.Conflict, "This booking was cancelled; the payment will be refunded.");
+        }
 
         var session = await _repo.GetSessionAsync(booking.SessionId, ct);
         var offering = await _repo.GetOfferingAsync(booking.OfferingId, ct);
@@ -676,20 +713,50 @@ public sealed class WellnessService
         booking.PaymentMode == WellnessPaymentMode.InApp && booking.PaidAtUtc is not null ? booking.PriceCents : 0;
 
     /// <summary>
-    /// Pede o estorno ao provedor. Sem provedor configurado (ambiente de testes com pagamento simulado),
-    /// marca como feito. Se o provedor falhar, fica pendente para a conciliação.
+    /// Pede o estorno ao provedor. Sem provedor configurado (pagamento simulado), marca como feito. Se o
+    /// provedor falhar, fica pendente e <see cref="RetryPendingRefundsAsync"/> tenta de novo depois.
     /// </summary>
     private async Task RefundAsync(WellnessBooking booking, CancellationToken ct)
     {
         if (booking.RefundStatus != WellnessRefundStatus.Pending) return;
         if (_paymentProvider is not null && booking.GatewayPaymentId is { } chargeId)
         {
-            var refund = await _paymentProvider.RefundAsync(chargeId, booking.RefundCents, "Cancelamento de agendamento (bem-estar)", ct);
-            if (refund.IsFailure) return;
+            // Já estornado no provedor (tentativa anterior que caiu antes de anotar): só anota.
+            var charge = await _paymentProvider.GetChargeAsync(chargeId, ct);
+            if (charge.IsFailure) return;
+            if (charge.Value!.Status != ChargeStatus.Refunded)
+            {
+                var refund = await _paymentProvider.RefundAsync(chargeId, booking.RefundCents, "Cancelamento de agendamento (bem-estar)", ct);
+                if (refund.IsFailure) return;
+            }
         }
 
         await _repo.MarkRefundedAsync(booking.Id, DateTime.UtcNow, ct);
     }
+
+    /// <summary>
+    /// Tenta de novo os estornos pendentes há mais de <see cref="WellnessOptions.RefundRetryMinutes"/>
+    /// (chamado pelo worker). Devolve quantos foram concluídos.
+    /// </summary>
+    public async Task<int> RetryPendingRefundsAsync(int take, CancellationToken ct, DateTime? asOfUtc = null)
+    {
+        var done = 0;
+        var pending = await _repo.ListPendingRefundsAsync((asOfUtc ?? DateTime.UtcNow).AddMinutes(-_options.RefundRetryMinutes), take, ct);
+        foreach (var booking in pending)
+        {
+            await RefundAsync(booking, ct);
+            if ((await _repo.GetBookingAsync(booking.Id, ct))?.RefundStatus == WellnessRefundStatus.Refunded) done++;
+        }
+
+        return done;
+    }
+
+    /// <summary>Id da conta do profissional no provedor (para a divisão da cobrança), se estiver pronta.</summary>
+    private async Task<string?> PayoutAccountAsync(Guid providerUserId, CancellationToken ct) =>
+        _receivingAccounts is not null && await _receivingAccounts.GetByUserAsync(providerUserId, ct) is
+            { Status: ReceivingAccountStatus.Active, ProviderAccountId: { Length: > 0 } accountId }
+            ? accountId
+            : null;
 
     private async Task<(CommunityError Error, string Message)?> CheckOfferingAsync(
         Guid userId, Guid territoryId, WellnessOfferingInput input, CancellationToken ct, Guid? currentSpaceId = null)

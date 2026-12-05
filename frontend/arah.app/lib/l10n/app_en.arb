@@ -1758,7 +1758,7 @@
   "@wellnessPayWithPix": {"placeholders": {"price": {"type": "String"}}},
   "wellnessPriceTooHigh": "The maximum price is {max}.",
   "@wellnessPriceTooHigh": {"placeholders": {"max": {"type": "String"}}},
-  "wellnessReceivablesHint": "Amounts after the platform fee ({fees} in total). The amount is released after the session.",
+  "wellnessReceivablesHint": "Amounts after the platform fee ({fees} in total). Your share goes straight to your receiving account through the payment provider; it stays \"pending release\" until the session happens.",
   "@wellnessReceivablesHint": {"placeholders": {"fees": {"type": "String"}}},
   "wellnessRefundInfo": "Refund of {amount}",
   "@wellnessRefundInfo": {"placeholders": {"amount": {"type": "String"}}},

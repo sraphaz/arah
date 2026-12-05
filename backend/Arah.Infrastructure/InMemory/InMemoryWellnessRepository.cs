@@ -306,27 +306,52 @@ public sealed class InMemoryWellnessRepository : IWellnessRepository
     }
 
     public Task<bool> TryCancelSessionAsync(
-        WellnessSession session, IReadOnlyList<WellnessBooking> cancelledBookings, IReadOnlyList<OutboxMessage> notifications, CancellationToken cancellationToken)
+        WellnessSession session, IReadOnlyList<WellnessCancellation> cancellations, IReadOnlyList<OutboxMessage> notifications, CancellationToken cancellationToken)
     {
         lock (Gate)
         {
             var index = _store.WellnessSessions.FindIndex(s => s.Id == session.Id);
             if (index < 0 || _store.WellnessSessions[index].Status != WellnessSessionStatus.Scheduled) return Task.FromResult(false);
 
-            // Só cancela vagas que continuam como foram lidas; uma que mudou no meio derruba tudo (o profissional tenta de novo).
-            var ids = cancelledBookings.Select(b => b.Id).ToHashSet();
-            var stillActive = _store.WellnessBookings
+            // Só cancela vagas que continuam como foram lidas (mesmo id e mesmo estado); uma que mudou derruba tudo.
+            var expected = cancellations.ToDictionary(c => c.Cancelled.Id, c => c.ExpectedStatus);
+            var current = _store.WellnessBookings
                 .Where(b => b.SessionId == session.Id && b.Status is WellnessBookingStatus.Confirmed or WellnessBookingStatus.AwaitingPayment)
-                .Select(b => b.Id)
-                .ToHashSet();
-            if (!stillActive.SetEquals(ids)) return Task.FromResult(false);
+                .ToDictionary(b => b.Id, b => b.Status);
+            if (current.Count != expected.Count || current.Any(c => !expected.TryGetValue(c.Key, out var status) || status != c.Value))
+                return Task.FromResult(false);
 
             _store.WellnessSessions[index] = Copy(session);
-            foreach (var booking in cancelledBookings)
-                Replace(_store.WellnessBookings, b => b.Id == booking.Id, Copy(booking));
+            foreach (var c in cancellations)
+                Replace(_store.WellnessBookings, b => b.Id == c.Cancelled.Id, Copy(c.Cancelled));
             _store.OutboxMessages.AddRange(notifications);
             return Task.FromResult(true);
         }
+    }
+
+    public Task<bool> TryRecordLatePaymentAsync(Guid bookingId, string gatewayPaymentId, DateTime paidAtUtc, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            var index = _store.WellnessBookings.FindIndex(b => b.Id == bookingId);
+            if (index < 0) return Task.FromResult(false);
+            var old = _store.WellnessBookings[index];
+            if (old.Status != WellnessBookingStatus.Cancelled || old.PaidAtUtc is not null) return Task.FromResult(false);
+            _store.WellnessBookings[index] = new WellnessBooking(
+                old.Id, old.SessionId, old.OfferingId, old.TerritoryId, old.ProviderUserId, old.UserId, old.PriceCents, old.PlatformFeeCents,
+                old.PaymentMode, old.Status, old.CancellationDeadlineUtc, old.HoldExpiresAtUtc, old.CreatedAtUtc, nowUtc, gatewayPaymentId,
+                paidAtUtc, WellnessRefundStatus.Pending, old.PriceCents, old.CancelledAtUtc, old.CancelledByUserId);
+            return Task.FromResult(true);
+        }
+    }
+
+    public Task<IReadOnlyList<WellnessBooking>> ListPendingRefundsAsync(DateTime olderThanUtc, int take, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+            return Task.FromResult<IReadOnlyList<WellnessBooking>>(_store.WellnessBookings
+                .Where(b => b.RefundStatus == WellnessRefundStatus.Pending && b.UpdatedAtUtc <= olderThanUtc)
+                .OrderBy(b => b.UpdatedAtUtc).ThenBy(b => b.Id)
+                .Take(take).Select(Copy).ToList());
     }
 
     public Task MarkRefundedAsync(Guid bookingId, DateTime nowUtc, CancellationToken cancellationToken)

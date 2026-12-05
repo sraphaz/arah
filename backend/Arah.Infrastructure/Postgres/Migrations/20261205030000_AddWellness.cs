@@ -123,6 +123,7 @@ namespace Arah.Infrastructure.Postgres.Migrations
             migrationBuilder.CreateIndex(name: "IX_wellness_bookings_SessionId_UserId", table: "wellness_bookings", columns: new[] { "SessionId", "UserId" }, unique: true, filter: "\"Status\" IN (1, 2)");
             migrationBuilder.CreateIndex(name: "IX_wellness_bookings_TerritoryId_UserId", table: "wellness_bookings", columns: new[] { "TerritoryId", "UserId" });
             migrationBuilder.CreateIndex(name: "IX_wellness_bookings_TerritoryId_ProviderUserId_PaidAtUtc", table: "wellness_bookings", columns: new[] { "TerritoryId", "ProviderUserId", "PaidAtUtc" });
+            migrationBuilder.CreateIndex(name: "IX_wellness_bookings_RefundStatus_UpdatedAtUtc", table: "wellness_bookings", columns: new[] { "RefundStatus", "UpdatedAtUtc" });
         }
 
         /// <inheritdoc />

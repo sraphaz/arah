@@ -4494,6 +4494,8 @@ namespace Arah.Infrastructure.Postgres.Migrations
 
                     b.HasIndex("TerritoryId", "ProviderUserId", "PaidAtUtc");
 
+                    b.HasIndex("RefundStatus", "UpdatedAtUtc");
+
                     b.ToTable("wellness_bookings", (string)null);
                 });
 

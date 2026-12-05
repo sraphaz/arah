@@ -242,27 +242,54 @@ public sealed class PostgresWellnessRepository : IWellnessRepository
         }, cancellationToken) == WellnessSpotOutcome.Done;
 
     public async Task<bool> TryCancelSessionAsync(
-        WellnessSession session, IReadOnlyList<WellnessBooking> cancelledBookings, IReadOnlyList<OutboxMessage> notifications, CancellationToken cancellationToken) =>
+        WellnessSession session, IReadOnlyList<WellnessCancellation> cancellations, IReadOnlyList<OutboxMessage> notifications, CancellationToken cancellationToken) =>
         await InTransactionAsync(async () =>
         {
             if (await LockSessionAsync(session.Id, cancellationToken) != Scheduled) return WellnessSpotOutcome.NotAllowed;
 
-            // Só cancela vagas que continuam como foram lidas; uma que mudou no meio derruba tudo.
-            var stillActive = await _db.WellnessBookings
+            // Com o horário travado, ninguém confirma nem guarda vaga no meio. Só cancela vagas que continuam
+            // como foram lidas (mesmo id e mesmo estado); uma que mudou derruba tudo e o serviço lê de novo.
+            var current = await _db.WellnessBookings
                 .Where(b => b.SessionId == session.Id && (b.Status == Confirmed || b.Status == AwaitingPayment))
-                .Select(b => b.Id).ToListAsync(cancellationToken);
-            if (!stillActive.ToHashSet().SetEquals(cancelledBookings.Select(b => b.Id))) return WellnessSpotOutcome.NotAllowed;
+                .Select(b => new { b.Id, b.Status }).ToListAsync(cancellationToken);
+            var expected = cancellations.ToDictionary(c => c.Cancelled.Id, c => (int)c.ExpectedStatus);
+            if (current.Count != expected.Count || current.Any(c => !expected.TryGetValue(c.Id, out var status) || status != c.Status))
+                return WellnessSpotOutcome.NotAllowed;
 
             await _db.WellnessSessions.Where(s => s.Id == session.Id)
                 .ExecuteUpdateAsync(set => set.SetProperty(s => s.Status, (int)session.Status).SetProperty(s => s.CancelledAtUtc, session.CancelledAtUtc), cancellationToken);
-            foreach (var booking in cancelledBookings)
+            foreach (var c in cancellations)
             {
-                if (await CancelRowAsync(booking, null, cancellationToken) == 0) return WellnessSpotOutcome.NotAllowed;
+                if (await CancelRowAsync(c.Cancelled, (int)c.ExpectedStatus, cancellationToken) == 0) return WellnessSpotOutcome.NotAllowed;
             }
 
             foreach (var message in notifications) await EnqueueAsync(message, cancellationToken);
             return WellnessSpotOutcome.Done;
         }, cancellationToken) == WellnessSpotOutcome.Done;
+
+    public async Task<bool> TryRecordLatePaymentAsync(Guid bookingId, string gatewayPaymentId, DateTime paidAtUtc, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        var pending = (int)WellnessRefundStatus.Pending;
+        var changed = await _db.WellnessBookings
+            .Where(b => b.Id == bookingId && b.Status == Cancelled && b.PaidAtUtc == null)
+            .ExecuteUpdateAsync(set => set
+                .SetProperty(b => b.GatewayPaymentId, gatewayPaymentId)
+                .SetProperty(b => b.PaidAtUtc, paidAtUtc)
+                .SetProperty(b => b.RefundCents, b => b.PriceCents)
+                .SetProperty(b => b.RefundStatus, pending)
+                .SetProperty(b => b.UpdatedAtUtc, nowUtc), cancellationToken);
+        return changed == 1;
+    }
+
+    public async Task<IReadOnlyList<WellnessBooking>> ListPendingRefundsAsync(DateTime olderThanUtc, int take, CancellationToken cancellationToken)
+    {
+        var pending = (int)WellnessRefundStatus.Pending;
+        var rows = await _db.WellnessBookings.AsNoTracking()
+            .Where(b => b.RefundStatus == pending && b.UpdatedAtUtc <= olderThanUtc)
+            .OrderBy(b => b.UpdatedAtUtc).ThenBy(b => b.Id)
+            .Take(take).ToListAsync(cancellationToken);
+        return rows.Select(r => r.ToDomain()).ToList();
+    }
 
     public async Task MarkRefundedAsync(Guid bookingId, DateTime nowUtc, CancellationToken cancellationToken)
     {

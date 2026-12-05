@@ -403,6 +403,7 @@ public static class ServiceCollectionExtensions
         // Workers e serviços de background
         services.AddHostedService<OutboxDispatcherWorker>();
         services.AddHostedService<Arah.Infrastructure.Background.PayoutProcessingWorker>();
+        services.AddHostedService<Arah.Infrastructure.Background.WellnessRefundWorker>();
         services.AddHostedService<Arah.Infrastructure.Background.SubscriptionRenewalWorker>();
         services.AddHostedService<Arah.Infrastructure.Email.EmailQueueWorker>();
         services.AddHostedService<Arah.Infrastructure.Email.EventReminderWorker>();

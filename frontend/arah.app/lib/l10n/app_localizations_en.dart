@@ -4969,7 +4969,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String wellnessReceivablesHint(String fees) {
-    return 'Amounts after the platform fee (${fees} in total). The amount is released after the session.';
+    return 'Amounts after the platform fee (${fees} in total). Your share goes straight to your receiving account through the payment provider; it stays "pending release" until the session happens.';
   }
 
   @override

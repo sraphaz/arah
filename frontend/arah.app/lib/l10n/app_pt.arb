@@ -1758,7 +1758,7 @@
   "@wellnessPayWithPix": {"placeholders": {"price": {"type": "String"}}},
   "wellnessPriceTooHigh": "O preço máximo é {max}.",
   "@wellnessPriceTooHigh": {"placeholders": {"max": {"type": "String"}}},
-  "wellnessReceivablesHint": "Valores já sem a taxa da plataforma ({fees} no total). O valor é liberado depois do atendimento.",
+  "wellnessReceivablesHint": "Valores já sem a taxa da plataforma ({fees} no total). A sua parte vai direto para a sua conta de recebimento pelo provedor de pagamento; fica \"a liberar\" até o atendimento acontecer.",
   "@wellnessReceivablesHint": {"placeholders": {"fees": {"type": "String"}}},
   "wellnessRefundInfo": "Reembolso de {amount}",
   "@wellnessRefundInfo": {"placeholders": {"amount": {"type": "String"}}},

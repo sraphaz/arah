@@ -18,6 +18,9 @@ public enum WellnessSpotOutcome
     NotAllowed
 }
 
+/// <summary>Uma vaga a cancelar junto com o horário e o estado em que foi lida (a troca só vale se ainda estiver nele).</summary>
+public sealed record WellnessCancellation(WellnessBooking Cancelled, WellnessBookingStatus ExpectedStatus);
+
 /// <summary>Filtro da agenda: por serviço, por espaço ou por profissional (pelo menos um).</summary>
 public sealed record WellnessSessionQuery(
     Guid TerritoryId,
@@ -105,12 +108,24 @@ public interface IWellnessRepository
     /// <summary>Grava o cancelamento se o agendamento ainda estava em <paramref name="expectedStatus"/>.</summary>
     Task<bool> TryCancelBookingAsync(WellnessBooking cancelled, WellnessBookingStatus expectedStatus, IReadOnlyList<OutboxMessage> notifications, CancellationToken cancellationToken);
 
-    /// <summary>Cancela o horário (se ainda marcado) e os agendamentos dele, com os avisos, numa transação.</summary>
+    /// <summary>
+    /// Cancela o horário (se ainda marcado) e os agendamentos dele, com os avisos, numa transação. Recusa
+    /// tudo se alguma vaga ativa mudou de estado (ou surgiu) desde a leitura: o chamador lê de novo.
+    /// </summary>
     Task<bool> TryCancelSessionAsync(
         WellnessSession session,
-        IReadOnlyList<WellnessBooking> cancelledBookings,
+        IReadOnlyList<WellnessCancellation> cancellations,
         IReadOnlyList<OutboxMessage> notifications,
         CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Pix que caiu num agendamento já cancelado (e ainda sem pagamento registrado): anota o pagamento e
+    /// abre o estorno do valor inteiro. False se já estava registrado.
+    /// </summary>
+    Task<bool> TryRecordLatePaymentAsync(Guid bookingId, string gatewayPaymentId, DateTime paidAtUtc, DateTime nowUtc, CancellationToken cancellationToken);
+
+    /// <summary>Estornos ainda pendentes, atualizados antes de <paramref name="olderThanUtc"/> (para tentar de novo).</summary>
+    Task<IReadOnlyList<WellnessBooking>> ListPendingRefundsAsync(DateTime olderThanUtc, int take, CancellationToken cancellationToken);
 
     /// <summary>Marca o estorno como feito.</summary>
     Task MarkRefundedAsync(Guid bookingId, DateTime nowUtc, CancellationToken cancellationToken);

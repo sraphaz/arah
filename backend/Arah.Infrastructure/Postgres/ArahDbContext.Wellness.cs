@@ -70,6 +70,8 @@ public sealed partial class ArahDbContext
             entity.HasIndex(b => new { b.SessionId, b.UserId }).IsUnique().HasFilter("\"Status\" IN (1, 2)");
             entity.HasIndex(b => new { b.TerritoryId, b.UserId });
             entity.HasIndex(b => new { b.TerritoryId, b.ProviderUserId, b.PaidAtUtc });
+            // Estornos pendentes que o worker tenta de novo.
+            entity.HasIndex(b => new { b.RefundStatus, b.UpdatedAtUtc });
         });
     }
 }

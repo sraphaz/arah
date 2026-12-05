@@ -41,7 +41,38 @@ public sealed class WellnessServiceTests
                 .ToList();
     }
 
-    private static Fixture Create(WellnessOptions? options = null)
+    /// <summary>Provedor de pagamento de mentira: só estorno e consulta (o Pix vem do gateway simulado).</summary>
+    private sealed class FlakyRefundProvider : IPaymentProvider
+    {
+        public int RefundCalls { get; private set; }
+        public int FailuresLeft { get; set; }
+        public bool Refunded { get; private set; }
+        public string Name => "fake";
+
+        public Task<Arah.Application.Common.OperationResult<ProviderCharge>> CreateChargeAsync(ChargeRequest request, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<Arah.Application.Common.OperationResult<ProviderCharge>> GetChargeAsync(string providerChargeId, CancellationToken cancellationToken) =>
+            Task.FromResult(Arah.Application.Common.OperationResult<ProviderCharge>.Success(new ProviderCharge(
+                providerChargeId, null, Refunded ? ChargeStatus.Refunded : ChargeStatus.Paid, 0, null, null, null, DateTime.UtcNow, null)));
+
+        public Task<Arah.Application.Common.OperationResult<ProviderCharge>> RefundAsync(string providerChargeId, long? amountCents, string? reason, CancellationToken cancellationToken)
+        {
+            RefundCalls++;
+            if (FailuresLeft > 0)
+            {
+                FailuresLeft--;
+                return Task.FromResult(Arah.Application.Common.OperationResult<ProviderCharge>.Failure(PaymentProviderErrors.Unavailable));
+            }
+
+            Refunded = true;
+            return GetChargeAsync(providerChargeId, cancellationToken);
+        }
+
+        public PaymentWebhookEvent ParseWebhook(IReadOnlyDictionary<string, string> headers, string body) => PaymentWebhookEvent.Rejected;
+    }
+
+    private static Fixture Create(WellnessOptions? options = null, IPaymentProvider? provider = null)
     {
         var shared = new InMemorySharedStore();
         var data = new InMemoryDataStore();
@@ -58,7 +89,7 @@ public sealed class WellnessServiceTests
         var accounts = new InMemoryReceivingAccountRepository(shared);
         var gateway = new MockPaymentGateway();
         var opts = (options ?? new WellnessOptions()).Validate();
-        var service = new WellnessService(repo, memberships, access, users, blocks, new InMemoryUnitOfWork(), gateway, accounts, null, opts);
+        var service = new WellnessService(repo, memberships, access, users, blocks, new InMemoryUnitOfWork(), gateway, accounts, provider, opts);
         return new Fixture(service, repo, memberships, accounts, blocks, gateway, data, opts, Guid.NewGuid());
     }
 
@@ -376,6 +407,88 @@ public sealed class WellnessServiceTests
         var first = await SessionAsync(f, provider, offering.Id, 48);
         Assert.Equal(CommunityError.Conflict, (await f.Service.AddSessionAsync(provider, offering.Id, first.StartsAtUtc.AddMinutes(30), CancellationToken.None)).Error);
         await SessionAsync(f, provider, offering.Id, 50);
+    }
+
+    [Fact]
+    public async Task PixArrivingAfterCancellation_IsRefunded()
+    {
+        var f = Create();
+        var provider = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await MemberAsync(f, MembershipRole.Resident);
+        await ReceivingAccountAsync(f, provider);
+        var offering = await OfferAsync(f, provider, Offering(WellnessPaymentMode.InApp, 5_000));
+        var session = await SessionAsync(f, provider, offering.Id);
+        var booked = await f.Service.BookAsync(ana, session.Id, CancellationToken.None);
+        Assert.True(booked.IsSuccess, booked.Message);
+
+        // Ana desiste antes de pagar, mas o Pix já tinha sido feito e cai depois.
+        Assert.True((await f.Service.CancelBookingAsync(ana, booked.Value!.Booking.Id, CancellationToken.None)).IsSuccess);
+        var stored = await f.Repo.GetBookingAsync(booked.Value.Booking.Id, CancellationToken.None);
+        f.Gateway.SimulatePaymentApproved(stored!.GatewayPaymentId!);
+        var (found, error) = await f.Service.ConfirmFromProviderAsync(stored.Id, stored.GatewayPaymentId!, CancellationToken.None);
+
+        Assert.True(found);
+        Assert.StartsWith("This booking was cancelled", error);
+        var refunded = await f.Repo.GetBookingAsync(stored.Id, CancellationToken.None);
+        Assert.Equal(WellnessBookingStatus.Cancelled, refunded!.Status);
+        Assert.Equal(5_000, refunded.RefundCents);
+        Assert.Equal(WellnessRefundStatus.Refunded, refunded.RefundStatus);
+        // O recebimento do profissional não conta o que foi devolvido.
+        Assert.Empty((await f.Service.GetReceivablesAsync(provider, f.TerritoryId, 1, 20, CancellationToken.None)).Items);
+    }
+
+    [Fact]
+    public async Task RefundThatFailsAtTheProvider_IsRetriedLater()
+    {
+        var refunds = new FlakyRefundProvider { FailuresLeft = 1 };
+        var f = Create(provider: refunds);
+        var provider = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await MemberAsync(f, MembershipRole.Resident);
+        await ReceivingAccountAsync(f, provider);
+        var offering = await OfferAsync(f, provider, Offering(WellnessPaymentMode.InApp, 4_000, cancellationHours: 24));
+        var session = await SessionAsync(f, provider, offering.Id);
+        var bookingId = await PaidBookingAsync(f, ana, session.Id);
+
+        var cancelled = await f.Service.CancelBookingAsync(ana, bookingId, CancellationToken.None);
+        Assert.True(cancelled.IsSuccess, cancelled.Message);
+        Assert.Equal(WellnessRefundStatus.Pending, (await f.Repo.GetBookingAsync(bookingId, CancellationToken.None))!.RefundStatus);
+
+        // Ainda dentro da espera, o worker não mexe; depois dela, tenta de novo e conclui.
+        Assert.Equal(0, await f.Service.RetryPendingRefundsAsync(10, CancellationToken.None));
+        Assert.Equal(1, await f.Service.RetryPendingRefundsAsync(10, CancellationToken.None, DateTime.UtcNow.AddHours(1)));
+        Assert.Equal(WellnessRefundStatus.Refunded, (await f.Repo.GetBookingAsync(bookingId, CancellationToken.None))!.RefundStatus);
+        Assert.Equal(2, refunds.RefundCalls);
+    }
+
+    [Fact]
+    public async Task WithARealProvider_TheProfessionalNeedsAnAccountLinkedToIt()
+    {
+        var f = Create(provider: new FlakyRefundProvider());
+        var provider = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await MemberAsync(f, MembershipRole.Resident);
+        var now = DateTime.UtcNow;
+        // Conta ainda sem id no provedor (em análise): cadastrar o serviço pode, cobrar não.
+        await f.Accounts.AddAsync(new ReceivingAccount(Guid.NewGuid(), provider, "Clara Ventos", ReceivingDocumentType.Cpf, Cpf,
+            PixKeyType.Cpf, Cpf, ReceivingAccountStatus.Pending, null, null, now, now), CancellationToken.None);
+        var offering = await OfferAsync(f, provider, Offering(WellnessPaymentMode.InApp, 4_000));
+        var session = await SessionAsync(f, provider, offering.Id);
+
+        var booked = await f.Service.BookAsync(ana, session.Id, CancellationToken.None);
+        Assert.Equal(CommunityError.Conflict, booked.Error);
+    }
+
+    [Fact]
+    public void ChargeSplit_SendsTheNetToTheProfessionalAccount()
+    {
+        var split = Assert.Single(ProviderPaymentGateway.SplitsFrom(new Dictionary<string, string>
+        {
+            [PaymentMetadata.SplitRecipientAccountId] = "acc_clara",
+            [PaymentMetadata.SplitFixedCents] = "5400"
+        }));
+        Assert.Equal("acc_clara", split.RecipientAccountId);
+        Assert.Equal(5_400, split.FixedCents);
+        Assert.Empty(ProviderPaymentGateway.SplitsFrom(new Dictionary<string, string>()));
+        Assert.Empty(ProviderPaymentGateway.SplitsFrom(new Dictionary<string, string> { [PaymentMetadata.SplitRecipientAccountId] = "acc", [PaymentMetadata.SplitFixedCents] = "0" }));
     }
 
     [Fact]

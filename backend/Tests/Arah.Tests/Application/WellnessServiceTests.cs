@@ -478,6 +478,46 @@ public sealed class WellnessServiceTests
     }
 
     [Fact]
+    public async Task ClosedSpace_StopsNewTimes_AndBlockedProvidersVanishFromItsAgenda()
+    {
+        var f = Create();
+        var owner = await MemberAsync(f, MembershipRole.Resident);
+        var other = await MemberAsync(f, MembershipRole.Resident);
+        var viewer = await MemberAsync(f, MembershipRole.Visitor);
+        var space = (await f.Service.CreateSpaceAsync(owner, f.TerritoryId,
+            new WellnessSpaceInput("Espaço Maré Yoga", null, null, null, true, WellnessListingStatus.Active), CancellationToken.None)).Value!.Space;
+        var offering = await OfferAsync(f, other, Offering(spaceId: space.Id));
+        await SessionAsync(f, other, offering.Id, 48);
+
+        // Quem bloqueou o profissional não vê os horários dele na agenda do espaço.
+        await f.Blocks.AddAsync(new UserBlock(viewer, other, DateTime.UtcNow), CancellationToken.None);
+        Assert.Empty((await f.Service.GetSpaceAsync(viewer, space.Id, CancellationToken.None)).Value!.Agenda);
+
+        // O espaço fecha para outros profissionais: horários já abertos ficam, novos não.
+        await f.Service.UpdateSpaceAsync(owner, space.Id,
+            new WellnessSpaceInput("Espaço Maré Yoga", null, null, null, false, WellnessListingStatus.Active), CancellationToken.None);
+        var again = await f.Service.AddSessionAsync(other, offering.Id, DateTime.UtcNow.AddHours(96), CancellationToken.None);
+        Assert.Equal(CommunityError.Conflict, again.Error);
+        Assert.Single((await f.Service.GetSpaceAsync(owner, space.Id, CancellationToken.None)).Value!.Agenda);
+    }
+
+    [Fact]
+    public async Task CancelThatPromisedARefund_IsRefused_WhenTheWindowHasPassed()
+    {
+        var f = Create();
+        var provider = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await MemberAsync(f, MembershipRole.Resident);
+        await ReceivingAccountAsync(f, provider);
+        var offering = await OfferAsync(f, provider, Offering(WellnessPaymentMode.InApp, 6_000, cancellationHours: 100));
+        var session = await SessionAsync(f, provider, offering.Id, 75);
+        var bookingId = await PaidBookingAsync(f, ana, session.Id);
+
+        var refused = await f.Service.CancelBookingAsync(ana, bookingId, CancellationToken.None, requireRefund: true);
+        Assert.Equal(CommunityError.Conflict, refused.Error);
+        Assert.Equal(WellnessBookingStatus.Confirmed, (await f.Repo.GetBookingAsync(bookingId, CancellationToken.None))!.Status);
+    }
+
+    [Fact]
     public void ChargeSplit_SendsTheNetToTheProfessionalAccount()
     {
         var split = Assert.Single(ProviderPaymentGateway.SplitsFrom(new Dictionary<string, string>

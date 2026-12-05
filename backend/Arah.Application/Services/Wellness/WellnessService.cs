@@ -339,14 +339,18 @@ public sealed class WellnessService
             return CommunityResult<WellnessSessionView>.Fail(CommunityError.Invalid,
                 $"The time must be between {_options.MinLeadMinutes} minutes and {_options.MaxDaysAhead} days from now.");
 
-        var endsAt = startsAtUtc.AddMinutes(offering.DurationMinutes);
-        if (await _repo.ProviderHasOverlapAsync(userId, startsAtUtc, endsAt, ct))
-            return CommunityResult<WellnessSessionView>.Fail(CommunityError.Conflict, "You already have a time that overlaps.");
+        // O espaço pode ter fechado para outros profissionais (ou pausado) depois que o serviço foi marcado ali.
+        if (offering.SpaceId is { } spaceId)
+        {
+            var space = await _repo.GetSpaceAsync(spaceId, ct);
+            if (space is null || space.Status != WellnessListingStatus.Active || (space.OwnerUserId != userId && !space.OpenToProviders))
+                return CommunityResult<WellnessSessionView>.Fail(CommunityError.Conflict, "This space no longer takes your times; choose another place for the service.");
+        }
 
         var session = new WellnessSession(Guid.NewGuid(), offering.Id, offering.TerritoryId, userId, offering.SpaceId,
             startsAtUtc, offering.DurationMinutes, offering.Capacity, WellnessSessionStatus.Scheduled, now);
-        await _repo.AddSessionAsync(session, ct);
-        await _unitOfWork.CommitAsync(ct);
+        if (!await _repo.TryAddSessionAsync(session, ct))
+            return CommunityResult<WellnessSessionView>.Fail(CommunityError.Conflict, "You already have a time that overlaps.");
         return CommunityResult<WellnessSessionView>.Ok((await SessionViewsAsync(userId, new[] { session }, ct))[0]);
     }
 
@@ -511,7 +515,7 @@ public sealed class WellnessService
     /// Cancela uma vaga. Quem agendou: até o prazo do serviço recebe o valor de volta; depois do prazo
     /// cancela sem reembolso. O profissional cancelando uma vaga sempre devolve. Depois do início, não dá.
     /// </summary>
-    public async Task<CommunityResult<WellnessBookingView>> CancelBookingAsync(Guid userId, Guid bookingId, CancellationToken ct)
+    public async Task<CommunityResult<WellnessBookingView>> CancelBookingAsync(Guid userId, Guid bookingId, CancellationToken ct, bool requireRefund = false)
     {
         var booking = await _repo.GetBookingAsync(bookingId, ct);
         if (booking is null || (booking.UserId != userId && booking.ProviderUserId != userId))
@@ -524,6 +528,9 @@ public sealed class WellnessService
 
         var byProvider = booking.ProviderUserId == userId;
         var refund = byProvider || now <= booking.CancellationDeadlineUtc ? PaidAmount(booking) : 0;
+        // O app mostrou que o valor voltaria; se o prazo passou enquanto a pessoa decidia, não cancela calado.
+        if (requireRefund && refund == 0 && PaidAmount(booking) > 0)
+            return CommunityResult<WellnessBookingView>.Fail(CommunityError.Conflict, "The refund window has passed.");
         var offering = await _repo.GetOfferingAsync(booking.OfferingId, ct);
         var wasConfirmed = expected == WellnessBookingStatus.Confirmed;
         booking.Cancel(userId, refund, now);
@@ -576,20 +583,15 @@ public sealed class WellnessService
         var hasAccount = _receivingAccounts is not null && await _receivingAccounts.GetByUserAsync(userId, ct) is { Status: not ReceivingAccountStatus.Rejected };
         if (skip is null) return new WellnessReceivables(0, 0, 0, hasAccount, Array.Empty<WellnessReceivable>(), false);
 
-        // Totais sobre tudo (até o teto de leitura); a lista é paginada.
-        var all = await _repo.ListPaidBookingsForProviderAsync(territoryId, userId, 0, MaxOffset, ct);
-        var earning = all.Where(b => b.RefundCents == 0).ToList();
-        var sessions = (await _repo.ListSessionsByIdsAsync(earning.Select(b => b.SessionId).Distinct().ToList(), ct)).ToDictionary(s => s.Id);
+        // Totais agregados sobre tudo no repositório; só a lista é paginada.
         var now = DateTime.UtcNow;
+        var (available, scheduled, fees) = await _repo.SumEarningsAsync(territoryId, userId, now.AddHours(-_options.PayoutReleaseHours), ct);
+        var pageRows = await _repo.ListEarningsAsync(territoryId, userId, skip.Value, size + 1, ct);
+        var page = pageRows.Take(size).ToList();
+        var sessions = (await _repo.ListSessionsByIdsAsync(page.Select(b => b.SessionId).Distinct().ToList(), ct)).ToDictionary(s => s.Id);
         DateTime ReleaseAt(WellnessBooking b) =>
             (sessions.TryGetValue(b.SessionId, out var s) ? s.EndsAtUtc : b.CreatedAtUtc).AddHours(_options.PayoutReleaseHours);
 
-        var available = earning.Where(b => ReleaseAt(b) <= now).Sum(b => b.NetToProviderCents);
-        var scheduled = earning.Where(b => ReleaseAt(b) > now).Sum(b => b.NetToProviderCents);
-        var fees = earning.Sum(b => b.PlatformFeeCents);
-
-        var pageRows = earning.Skip(skip.Value).Take(size + 1).ToList();
-        var page = pageRows.Take(size).ToList();
         var titles = (await _repo.ListOfferingsByIdsAsync(page.Select(b => b.OfferingId).Distinct().ToList(), ct)).ToDictionary(o => o.Id, o => o.Title);
         var names = await NamesAsync(page.Select(b => b.UserId), ct);
         var items = page.Select(b => new WellnessReceivable(
@@ -653,7 +655,14 @@ public sealed class WellnessService
 
     private async Task<(CommunityError Error, string Message)?> ApplyPaymentAsync(WellnessBooking booking, string? gatewayPaymentId, CancellationToken ct)
     {
-        if (booking.Status == WellnessBookingStatus.Confirmed) return null;
+        if (booking.Status == WellnessBookingStatus.Confirmed)
+        {
+            // Outra cobrança da mesma vaga (Pix gerado de novo) também paga: devolve a que sobrou.
+            if (!string.IsNullOrWhiteSpace(gatewayPaymentId) && booking.GatewayPaymentId is { } kept && kept != gatewayPaymentId)
+                await RefundDuplicateAsync(booking, gatewayPaymentId, ct);
+            return null;
+        }
+
         if (string.IsNullOrWhiteSpace(gatewayPaymentId) ||
             (booking.Status != WellnessBookingStatus.AwaitingPayment &&
              !(booking.Status == WellnessBookingStatus.Cancelled && booking.PaymentMode == WellnessPaymentMode.InApp && booking.PaidAtUtc is null)))
@@ -735,6 +744,18 @@ public sealed class WellnessService
     }
 
     /// <summary>
+    /// Estorna inteira uma segunda cobrança paga da mesma vaga. O provedor costuma devolver a mesma cobrança
+    /// em aberto para a mesma referência (então isso é raro); com o pagamento simulado não há o que estornar.
+    /// </summary>
+    private async Task RefundDuplicateAsync(WellnessBooking booking, string duplicateChargeId, CancellationToken ct)
+    {
+        if (_paymentProvider is null) return;
+        var charge = await _paymentProvider.GetChargeAsync(duplicateChargeId, ct);
+        if (charge.IsFailure || charge.Value!.Reference != booking.Id || charge.Value.Status != ChargeStatus.Paid) return;
+        await _paymentProvider.RefundAsync(duplicateChargeId, null, "Cobrança repetida (bem-estar)", ct);
+    }
+
+    /// <summary>
     /// Tenta de novo os estornos pendentes há mais de <see cref="WellnessOptions.RefundRetryMinutes"/>
     /// (chamado pelo worker). Devolve quantos foram concluídos.
     /// </summary>
@@ -803,8 +824,14 @@ public sealed class WellnessService
             var now = DateTime.UtcNow;
             var sessions = await _repo.ListSessionsAsync(new WellnessSessionQuery(space.TerritoryId, null, space.Id, null, now,
                 now.AddDays(AgendaDays), false, AgendaTake), ct);
-            agenda = await SessionViewsAsync(userId, sessions, ct);
-            offeringCount = (await _repo.ListOfferingsAsync(space.TerritoryId, null, space.Id, null, Array.Empty<Guid>(), 0, MaxPageSize, ct)).Count;
+            // Mesmas regras da lista de serviços: quem a pessoa bloqueou some, e serviço pausado só o profissional vê.
+            var blocked = (await _blocks.GetBlockedUserIdsAsync(userId, ct)).ToHashSet();
+            var offerings = (await _repo.ListOfferingsByIdsAsync(sessions.Select(x => x.OfferingId).Distinct().ToList(), ct)).ToDictionary(o => o.Id);
+            var visible = sessions.Where(x =>
+                x.ProviderUserId == userId ||
+                (!blocked.Contains(x.ProviderUserId) && offerings.TryGetValue(x.OfferingId, out var o) && o.Status == WellnessListingStatus.Active)).ToList();
+            agenda = await SessionViewsAsync(userId, visible, ct);
+            offeringCount = (await _repo.ListOfferingsAsync(space.TerritoryId, null, space.Id, null, blocked, 0, MaxPageSize, ct)).Count;
         }
 
         return new WellnessSpaceView(space, owner?.DisplayName ?? string.Empty, space.OwnerUserId == userId, offeringCount, agenda);

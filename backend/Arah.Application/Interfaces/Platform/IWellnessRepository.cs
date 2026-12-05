@@ -66,15 +66,16 @@ public interface IWellnessRepository
         int take,
         CancellationToken cancellationToken);
 
-    Task AddSessionAsync(WellnessSession session, CancellationToken cancellationToken);
+    /// <summary>
+    /// Grava o horário se ele não cruzar com outro marcado do mesmo profissional. A conferência e a gravação
+    /// são serializadas por profissional (dois pedidos ao mesmo tempo não passam juntos). Grava na hora.
+    /// </summary>
+    Task<bool> TryAddSessionAsync(WellnessSession session, CancellationToken cancellationToken);
     Task<WellnessSession?> GetSessionAsync(Guid sessionId, CancellationToken cancellationToken);
     Task<IReadOnlyList<WellnessSession>> ListSessionsByIdsAsync(IReadOnlyCollection<Guid> sessionIds, CancellationToken cancellationToken);
 
     /// <summary>Horários que começam entre <c>FromUtc</c> e <c>ToUtc</c>, em ordem de início.</summary>
     Task<IReadOnlyList<WellnessSession>> ListSessionsAsync(WellnessSessionQuery query, CancellationToken cancellationToken);
-
-    /// <summary>Horários marcados do profissional que cruzam com [início, fim).</summary>
-    Task<bool> ProviderHasOverlapAsync(Guid providerUserId, DateTime startsAtUtc, DateTime endsAtUtc, CancellationToken cancellationToken);
 
     /// <summary>Vagas ocupadas por horário (confirmadas e Pix dentro do prazo).</summary>
     Task<IReadOnlyDictionary<Guid, int>> CountTakenAsync(IReadOnlyCollection<Guid> sessionIds, DateTime nowUtc, CancellationToken cancellationToken);
@@ -87,8 +88,17 @@ public interface IWellnessRepository
     /// <summary>Agendamentos de um horário (para quem atende ver a lista).</summary>
     Task<IReadOnlyList<WellnessBooking>> ListBookingsBySessionAsync(Guid sessionId, CancellationToken cancellationToken);
 
-    /// <summary>Agendamentos pagos pelo app nos serviços do profissional, mais recentes primeiro (recebimentos).</summary>
-    Task<IReadOnlyList<WellnessBooking>> ListPaidBookingsForProviderAsync(Guid territoryId, Guid providerUserId, int skip, int take, CancellationToken cancellationToken);
+    /// <summary>
+    /// Recebimentos do profissional: agendamentos pagos pelo app e sem reembolso (confirmados ou cancelados
+    /// fora do prazo), mais recentes primeiro.
+    /// </summary>
+    Task<IReadOnlyList<WellnessBooking>> ListEarningsAsync(Guid territoryId, Guid providerUserId, int skip, int take, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Totais dos recebimentos sobre tudo (não só a página): líquido liberado (horário terminado até
+    /// <paramref name="releasedIfEndedBeforeUtc"/>), líquido a liberar e taxas.
+    /// </summary>
+    Task<(long Available, long Scheduled, long Fees)> SumEarningsAsync(Guid territoryId, Guid providerUserId, DateTime releasedIfEndedBeforeUtc, CancellationToken cancellationToken);
 
     /// <summary>
     /// Guarda a vaga se o horário estiver marcado, houver vaga (contando Pix dentro do prazo) e a pessoa

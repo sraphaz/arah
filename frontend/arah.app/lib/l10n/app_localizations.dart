@@ -9356,6 +9356,18 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{count} vagas'**
   String wellnessSpots(String count);
+
+  /// No description provided for @wellnessRefundWindowPassed.
+  ///
+  /// In pt, this message translates to:
+  /// **'O prazo do reembolso acabou enquanto você decidia. Nada foi cancelado; confira de novo.'**
+  String get wellnessRefundWindowPassed;
+
+  /// No description provided for @wellnessCancelledRefund.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agendamento cancelado. {amount} volta para você.'**
+  String wellnessCancelledRefund(String amount);
 }
 
 class _AppLocalizationsDelegate

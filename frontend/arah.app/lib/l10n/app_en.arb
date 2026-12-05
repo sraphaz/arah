@@ -1767,5 +1767,8 @@
   "wellnessSpaceBy": "Run by {name}",
   "@wellnessSpaceBy": {"placeholders": {"name": {"type": "String"}}},
   "wellnessSpots": "{count} spots",
-  "@wellnessSpots": {"placeholders": {"count": {"type": "String"}}}
+  "@wellnessSpots": {"placeholders": {"count": {"type": "String"}}},
+  "wellnessRefundWindowPassed": "The refund window ended while you were deciding. Nothing was cancelled; check again.",
+  "wellnessCancelledRefund": "Booking cancelled. {amount} is coming back to you.",
+  "@wellnessCancelledRefund": {"placeholders": {"amount": {"type": "String"}}}
 }

@@ -1767,5 +1767,8 @@
   "wellnessSpaceBy": "Cuidado por {name}",
   "@wellnessSpaceBy": {"placeholders": {"name": {"type": "String"}}},
   "wellnessSpots": "{count} vagas",
-  "@wellnessSpots": {"placeholders": {"count": {"type": "String"}}}
+  "@wellnessSpots": {"placeholders": {"count": {"type": "String"}}},
+  "wellnessRefundWindowPassed": "O prazo do reembolso acabou enquanto você decidia. Nada foi cancelado; confira de novo.",
+  "wellnessCancelledRefund": "Agendamento cancelado. {amount} volta para você.",
+  "@wellnessCancelledRefund": {"placeholders": {"amount": {"type": "String"}}}
 }

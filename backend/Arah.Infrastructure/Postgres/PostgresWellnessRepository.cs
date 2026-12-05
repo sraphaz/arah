@@ -101,11 +101,22 @@ public sealed class PostgresWellnessRepository : IWellnessRepository
         return rows.Select(r => r.ToDomain()).ToList();
     }
 
-    public Task AddSessionAsync(WellnessSession session, CancellationToken cancellationToken)
-    {
-        _db.WellnessSessions.Add(session.ToRecord());
-        return Task.CompletedTask;
-    }
+    public async Task<bool> TryAddSessionAsync(WellnessSession session, CancellationToken cancellationToken) =>
+        await InTransactionAsync(async () =>
+        {
+            // Trava por profissional (até o fim da transação): dois horários do mesmo profissional nunca são
+            // conferidos e gravados ao mesmo tempo.
+            await _db.Database.ExecuteSqlInterpolatedAsync(
+                $"SELECT pg_advisory_xact_lock(hashtext({"wellness-provider:" + session.ProviderUserId}))", cancellationToken);
+            var overlaps = await _db.WellnessSessions.AnyAsync(
+                s => s.ProviderUserId == session.ProviderUserId && s.Status == Scheduled &&
+                     s.StartsAtUtc < session.EndsAtUtc && session.StartsAtUtc < s.EndsAtUtc,
+                cancellationToken);
+            if (overlaps) return WellnessSpotOutcome.NotAllowed;
+            _db.WellnessSessions.Add(session.ToRecord());
+            await _db.SaveChangesAsync(cancellationToken);
+            return WellnessSpotOutcome.Done;
+        }, cancellationToken) == WellnessSpotOutcome.Done;
 
     public async Task<WellnessSession?> GetSessionAsync(Guid sessionId, CancellationToken cancellationToken) =>
         (await _db.WellnessSessions.AsNoTracking().FirstOrDefaultAsync(s => s.Id == sessionId, cancellationToken))?.ToDomain();
@@ -128,11 +139,6 @@ public sealed class PostgresWellnessRepository : IWellnessRepository
         var rows = await query.OrderBy(s => s.StartsAtUtc).ThenBy(s => s.Id).Take(q.Take).ToListAsync(cancellationToken);
         return rows.Select(r => r.ToDomain()).ToList();
     }
-
-    public Task<bool> ProviderHasOverlapAsync(Guid providerUserId, DateTime startsAtUtc, DateTime endsAtUtc, CancellationToken cancellationToken) =>
-        _db.WellnessSessions.AnyAsync(
-            s => s.ProviderUserId == providerUserId && s.Status == Scheduled && s.StartsAtUtc < endsAtUtc && startsAtUtc < s.EndsAtUtc,
-            cancellationToken);
 
     public async Task<IReadOnlyDictionary<Guid, int>> CountTakenAsync(IReadOnlyCollection<Guid> sessionIds, DateTime nowUtc, CancellationToken cancellationToken)
     {
@@ -170,14 +176,32 @@ public sealed class PostgresWellnessRepository : IWellnessRepository
         return rows.Select(r => r.ToDomain()).ToList();
     }
 
-    public async Task<IReadOnlyList<WellnessBooking>> ListPaidBookingsForProviderAsync(Guid territoryId, Guid providerUserId, int skip, int take, CancellationToken cancellationToken)
+    private IQueryable<WellnessBookingRecord> Earnings(Guid territoryId, Guid providerUserId)
     {
         var inApp = (int)WellnessPaymentMode.InApp;
-        var rows = await _db.WellnessBookings.AsNoTracking()
-            .Where(b => b.TerritoryId == territoryId && b.ProviderUserId == providerUserId && b.PaymentMode == inApp && b.PaidAtUtc != null)
+        return _db.WellnessBookings.AsNoTracking()
+            .Where(b => b.TerritoryId == territoryId && b.ProviderUserId == providerUserId && b.PaymentMode == inApp &&
+                        b.PaidAtUtc != null && b.RefundCents == 0);
+    }
+
+    public async Task<IReadOnlyList<WellnessBooking>> ListEarningsAsync(Guid territoryId, Guid providerUserId, int skip, int take, CancellationToken cancellationToken)
+    {
+        var rows = await Earnings(territoryId, providerUserId)
             .OrderByDescending(b => b.PaidAtUtc).ThenBy(b => b.Id)
             .Skip(skip).Take(take).ToListAsync(cancellationToken);
         return rows.Select(r => r.ToDomain()).ToList();
+    }
+
+    public async Task<(long Available, long Scheduled, long Fees)> SumEarningsAsync(Guid territoryId, Guid providerUserId, DateTime releasedIfEndedBeforeUtc, CancellationToken cancellationToken)
+    {
+        // Somas no banco sobre tudo (sem teto de página).
+        var rows = from b in Earnings(territoryId, providerUserId)
+                   join s in _db.WellnessSessions.AsNoTracking() on b.SessionId equals s.Id
+                   select new { Net = b.PriceCents - b.PlatformFeeCents, Fee = b.PlatformFeeCents, s.EndsAtUtc };
+        var available = await rows.Where(x => x.EndsAtUtc <= releasedIfEndedBeforeUtc).SumAsync(x => (long?)x.Net, cancellationToken) ?? 0;
+        var scheduled = await rows.Where(x => x.EndsAtUtc > releasedIfEndedBeforeUtc).SumAsync(x => (long?)x.Net, cancellationToken) ?? 0;
+        var fees = await rows.SumAsync(x => (long?)x.Fee, cancellationToken) ?? 0;
+        return (available, scheduled, fees);
     }
 
     public Task<WellnessSpotOutcome> TryReserveAsync(WellnessBooking booking, int capacity, DateTime nowUtc, OutboxMessage? notification, CancellationToken cancellationToken) =>

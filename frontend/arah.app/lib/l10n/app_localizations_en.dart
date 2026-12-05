@@ -4991,4 +4991,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String wellnessSpots(String count) {
     return '${count} spots';
   }
+
+  @override
+  String get wellnessRefundWindowPassed => 'The refund window ended while you were deciding. Nothing was cancelled; check again.';
+
+  @override
+  String wellnessCancelledRefund(String amount) {
+    return 'Booking cancelled. ${amount} is coming back to you.';
+  }
 }

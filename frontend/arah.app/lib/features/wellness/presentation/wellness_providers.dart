@@ -160,8 +160,9 @@ class WellnessActions {
   Future<WellnessBooking> confirmPayment(String territoryId, WellnessBooking booking) =>
       _afterBooking(territoryId, _repo.confirmPayment(booking.id), booking.offeringId, null);
 
-  Future<WellnessBooking> cancelBooking(String territoryId, WellnessBooking booking) async {
-    final cancelled = await _afterBooking(territoryId, _repo.cancelBooking(booking.id), booking.offeringId, null);
+  Future<WellnessBooking> cancelBooking(String territoryId, WellnessBooking booking, {bool requireRefund = false}) async {
+    final cancelled =
+        await _afterBooking(territoryId, _repo.cancelBooking(booking.id, requireRefund: requireRefund), booking.offeringId, null);
     _ref.invalidate(wellnessSessionBookingsProvider(booking.sessionId));
     _ref.invalidate(wellnessReceivablesProvider(territoryId));
     return cancelled;

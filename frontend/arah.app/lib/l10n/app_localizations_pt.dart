@@ -4999,4 +4999,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String wellnessSpots(String count) {
     return '${count} vagas';
   }
+
+  @override
+  String get wellnessRefundWindowPassed => 'O prazo do reembolso acabou enquanto você decidia. Nada foi cancelado; confira de novo.';
+
+  @override
+  String wellnessCancelledRefund(String amount) {
+    return 'Agendamento cancelado. ${amount} volta para você.';
+  }
 }

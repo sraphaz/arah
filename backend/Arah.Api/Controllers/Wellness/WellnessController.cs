@@ -246,12 +246,17 @@ public sealed class WellnessController : ControllerBase
     public Task<ActionResult<WellnessBookingResponse>> ConfirmPayment(Guid bookingId, CancellationToken cancellationToken) =>
         RunAsync((userId, ct) => _service.ConfirmPaymentAsync(userId, bookingId, ct), cancellationToken);
 
-    /// <summary>Cancela (quem agendou ou o profissional). Reembolso conforme o prazo do serviço.</summary>
+    /// <summary>
+    /// Cancela (quem agendou ou o profissional). Reembolso conforme o prazo do serviço. Com
+    /// <c>requireRefund=true</c> (o app mostrou que o valor voltaria), devolve 409 em vez de cancelar sem reembolso.
+    /// </summary>
     [HttpPost("bookings/{bookingId:guid}/cancel")]
     [EnableRateLimiting("write")]
     [ProducesResponseType(typeof(WellnessBookingResponse), StatusCodes.Status200OK)]
-    public Task<ActionResult<WellnessBookingResponse>> CancelBooking(Guid bookingId, CancellationToken cancellationToken) =>
-        RunAsync((userId, ct) => _service.CancelBookingAsync(userId, bookingId, ct), cancellationToken);
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public Task<ActionResult<WellnessBookingResponse>> CancelBooking(
+        Guid bookingId, CancellationToken cancellationToken, [FromQuery] bool requireRefund = false) =>
+        RunAsync((userId, ct) => _service.CancelBookingAsync(userId, bookingId, ct, requireRefund), cancellationToken);
 
     /// <summary>Só em desenvolvimento e testes: simula o Pix caindo (pagamento simulado) e confirma a vaga.</summary>
     [HttpPost("bookings/{bookingId:guid}/mock-approve")]

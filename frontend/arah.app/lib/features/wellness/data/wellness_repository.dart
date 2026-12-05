@@ -170,8 +170,10 @@ class WellnessRepository {
   Future<WellnessBooking> confirmPayment(String bookingId) =>
       _bookingAction('bookings/${Uri.encodeComponent(bookingId)}/confirm-payment');
 
-  Future<WellnessBooking> cancelBooking(String bookingId) =>
-      _bookingAction('bookings/${Uri.encodeComponent(bookingId)}/cancel');
+  /// [requireRefund]: o app mostrou que o valor volta; se o prazo passou no meio, a API responde 409 em vez
+  /// de cancelar sem reembolso.
+  Future<WellnessBooking> cancelBooking(String bookingId, {bool requireRefund = false}) =>
+      _bookingAction('bookings/${Uri.encodeComponent(bookingId)}/cancel', query: requireRefund ? const {'requireRefund': true} : null);
 
   Future<WellnessReceivables> receivables(String territoryId) async {
     final response = await _client.get(_journey, 'receivables', queryParameters: {'territoryId': territoryId, 'pageSize': 50});
@@ -179,8 +181,8 @@ class WellnessRepository {
     return WellnessReceivables.fromJson(response.data);
   }
 
-  Future<WellnessBooking> _bookingAction(String path) async {
-    final response = await _client.post(_journey, path);
+  Future<WellnessBooking> _bookingAction(String path, {Map<String, dynamic>? query}) async {
+    final response = await _client.post(_journey, path, queryParameters: query);
     _ensure(response.statusCode);
     return _parse(response.data, response.statusCode, WellnessBooking.fromJson);
   }

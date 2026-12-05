@@ -293,12 +293,25 @@ class _WellnessBookingCardState extends ConsumerState<WellnessBookingCard> {
       ),
     );
     if (ok != true || !mounted) return;
+    final promisedRefund = b.paymentMode == WellnessPaymentMode.inApp && b.isConfirmed && b.cancelRefunds;
     setState(() => _busy = true);
     try {
-      await ref.read(wellnessActionsProvider).cancelBooking(widget.territoryId, b);
-      if (mounted) showSuccessSnackBar(context, l10n.wellnessCancelled);
+      final cancelled = await ref.read(wellnessActionsProvider).cancelBooking(widget.territoryId, b, requireRefund: promisedRefund);
+      if (mounted) {
+        showSuccessSnackBar(
+          context,
+          cancelled.refundCents > 0 ? l10n.wellnessCancelledRefund(wellnessPrice(context, cancelled.refundCents)) : l10n.wellnessCancelled,
+        );
+      }
     } catch (e) {
-      if (mounted) showErrorSnackBar(context, e is ApiException ? e.userMessage : l10n.wellnessActionError);
+      if (!mounted) return;
+      // O prazo do reembolso passou enquanto a pessoa decidia: nada foi cancelado; a lista se atualiza.
+      if (promisedRefund && e is ApiException && e.statusCode == 409) {
+        ref.invalidate(wellnessBookingsProvider((territoryId: widget.territoryId, mine: false)));
+        showErrorSnackBar(context, l10n.wellnessRefundWindowPassed);
+      } else {
+        showErrorSnackBar(context, e is ApiException ? e.userMessage : l10n.wellnessActionError);
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }

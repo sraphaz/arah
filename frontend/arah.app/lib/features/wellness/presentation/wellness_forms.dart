@@ -242,7 +242,8 @@ class _WellnessOfferingSheetState extends ConsumerState<WellnessOfferingSheet> {
             description: _description.text,
             format: _format,
             durationMinutes: _duration,
-            capacity: _capacity,
+            // O que a tela mostra é o que vai: dentro do teto da configuração.
+            capacity: _capacity.clamp(1, settings.maxCapacity).toInt(),
             priceCents: price,
             paymentMode: _payment,
             audience: _audience,

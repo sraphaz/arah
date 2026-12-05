@@ -127,10 +127,16 @@ public sealed class InMemoryWellnessRepository : IWellnessRepository
         }
     }
 
-    public Task AddSessionAsync(WellnessSession session, CancellationToken cancellationToken)
+    public Task<bool> TryAddSessionAsync(WellnessSession session, CancellationToken cancellationToken)
     {
-        lock (Gate) _store.WellnessSessions.Add(Copy(session));
-        return Task.CompletedTask;
+        lock (Gate)
+        {
+            if (_store.WellnessSessions.Any(s => s.ProviderUserId == session.ProviderUserId && s.Status == WellnessSessionStatus.Scheduled &&
+                                                 s.Overlaps(session.StartsAtUtc, session.EndsAtUtc)))
+                return Task.FromResult(false);
+            _store.WellnessSessions.Add(Copy(session));
+            return Task.FromResult(true);
+        }
     }
 
     public Task<WellnessSession?> GetSessionAsync(Guid sessionId, CancellationToken cancellationToken)
@@ -163,13 +169,6 @@ public sealed class InMemoryWellnessRepository : IWellnessRepository
                 .Take(query.Take).Select(Copy).ToList();
             return Task.FromResult<IReadOnlyList<WellnessSession>>(rows);
         }
-    }
-
-    public Task<bool> ProviderHasOverlapAsync(Guid providerUserId, DateTime startsAtUtc, DateTime endsAtUtc, CancellationToken cancellationToken)
-    {
-        lock (Gate)
-            return Task.FromResult(_store.WellnessSessions.Any(s =>
-                s.ProviderUserId == providerUserId && s.Status == WellnessSessionStatus.Scheduled && s.Overlaps(startsAtUtc, endsAtUtc)));
     }
 
     public Task<IReadOnlyDictionary<Guid, int>> CountTakenAsync(IReadOnlyCollection<Guid> sessionIds, DateTime nowUtc, CancellationToken cancellationToken)
@@ -216,14 +215,33 @@ public sealed class InMemoryWellnessRepository : IWellnessRepository
                 .Where(b => b.SessionId == sessionId).OrderBy(b => b.CreatedAtUtc).ThenBy(b => b.Id).Select(Copy).ToList());
     }
 
-    public Task<IReadOnlyList<WellnessBooking>> ListPaidBookingsForProviderAsync(Guid territoryId, Guid providerUserId, int skip, int take, CancellationToken cancellationToken)
+    private IEnumerable<WellnessBooking> Earnings(Guid territoryId, Guid providerUserId) =>
+        _store.WellnessBookings.Where(b => b.TerritoryId == territoryId && b.ProviderUserId == providerUserId &&
+                                           b.PaymentMode == WellnessPaymentMode.InApp && b.PaidAtUtc != null && b.RefundCents == 0);
+
+    public Task<IReadOnlyList<WellnessBooking>> ListEarningsAsync(Guid territoryId, Guid providerUserId, int skip, int take, CancellationToken cancellationToken)
     {
         lock (Gate)
-            return Task.FromResult<IReadOnlyList<WellnessBooking>>(_store.WellnessBookings
-                .Where(b => b.TerritoryId == territoryId && b.ProviderUserId == providerUserId &&
-                            b.PaymentMode == WellnessPaymentMode.InApp && b.PaidAtUtc != null)
+            return Task.FromResult<IReadOnlyList<WellnessBooking>>(Earnings(territoryId, providerUserId)
                 .OrderByDescending(b => b.PaidAtUtc).ThenBy(b => b.Id)
                 .Skip(skip).Take(take).Select(Copy).ToList());
+    }
+
+    public Task<(long Available, long Scheduled, long Fees)> SumEarningsAsync(Guid territoryId, Guid providerUserId, DateTime releasedIfEndedBeforeUtc, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            var ends = _store.WellnessSessions.ToDictionary(s => s.Id, s => s.EndsAtUtc);
+            long available = 0, scheduled = 0, fees = 0;
+            foreach (var b in Earnings(territoryId, providerUserId))
+            {
+                fees += b.PlatformFeeCents;
+                if (ends.TryGetValue(b.SessionId, out var end) && end <= releasedIfEndedBeforeUtc) available += b.NetToProviderCents;
+                else scheduled += b.NetToProviderCents;
+            }
+
+            return Task.FromResult((available, scheduled, fees));
+        }
     }
 
     public Task<WellnessSpotOutcome> TryReserveAsync(WellnessBooking booking, int capacity, DateTime nowUtc, OutboxMessage? notification, CancellationToken cancellationToken)

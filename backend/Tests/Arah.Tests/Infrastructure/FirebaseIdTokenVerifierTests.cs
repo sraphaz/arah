@@ -69,6 +69,8 @@ public sealed class FirebaseIdTokenVerifierTests : IClassFixture<ApiFactory>
         yield return new object[] { "algoritmo errado", Token(alg: "HS256") };
         yield return new object[] { "assinado por outra chave", Token(signer: RSA.Create(2048)) };
         yield return new object[] { "lixo", "a.b.c" };
+        yield return new object[] { "cabeçalho em lista", $"{B64(Encoding.UTF8.GetBytes("[]"))}.e30.c2ln" };
+        yield return new object[] { "kid numérico", $"{B64(Encoding.UTF8.GetBytes("{\"alg\":\"RS256\",\"kid\":123}"))}.e30.c2ln" };
     }
 
     [Theory]

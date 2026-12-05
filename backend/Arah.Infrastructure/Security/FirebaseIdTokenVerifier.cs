@@ -37,7 +37,7 @@ public sealed class FirebaseIdTokenVerifier : IExternalIdentityVerifier
     private readonly SemaphoreSlim _refreshLock = new(1, 1);
     private IReadOnlyDictionary<string, RSA> _keys = new Dictionary<string, RSA>();
     private DateTimeOffset _keysExpireAt = DateTimeOffset.MinValue;
-    private DateTimeOffset _lastFetch = DateTimeOffset.MinValue;
+    private DateTimeOffset _nextRefreshAllowed = DateTimeOffset.MinValue;
 
     public FirebaseIdTokenVerifier(HttpClient http, IOptions<FirebaseAuthOptions> options, ILogger<FirebaseIdTokenVerifier> logger)
     {
@@ -82,9 +82,10 @@ public sealed class FirebaseIdTokenVerifier : IExternalIdentityVerifier
         try
         {
             using var header = JsonDocument.Parse(Base64UrlDecode(parts[0]));
-            if (!header.RootElement.TryGetProperty("alg", out var alg) || alg.GetString() != "RS256" ||
-                !header.RootElement.TryGetProperty("kid", out var kidElement) ||
-                kidElement.GetString() is not { } kid || !keys.TryGetValue(kid, out var rsa))
+            var root = header.RootElement;
+            if (root.ValueKind != JsonValueKind.Object ||
+                GetString(root, "alg") != "RS256" ||
+                GetString(root, "kid") is not { } kid || !keys.TryGetValue(kid, out var rsa))
             {
                 return null;
             }
@@ -97,7 +98,8 @@ public sealed class FirebaseIdTokenVerifier : IExternalIdentityVerifier
 
             using var payload = JsonDocument.Parse(Base64UrlDecode(parts[1]));
             var claims = payload.RootElement;
-            if (GetString(claims, "aud") != projectId ||
+            if (claims.ValueKind != JsonValueKind.Object ||
+                GetString(claims, "aud") != projectId ||
                 GetString(claims, "iss") != $"https://securetoken.google.com/{projectId}")
             {
                 return null;
@@ -121,7 +123,7 @@ public sealed class FirebaseIdTokenVerifier : IExternalIdentityVerifier
             var emailVerified = claims.TryGetProperty("email_verified", out var ev) && ev.ValueKind == JsonValueKind.True;
             return new VerifiedExternalIdentity(subject, GetString(claims, "email"), emailVerified);
         }
-        catch (Exception ex) when (ex is FormatException or JsonException or CryptographicException or ArgumentException)
+        catch (Exception ex) when (ex is FormatException or JsonException or CryptographicException or ArgumentException or InvalidOperationException)
         {
             return null;
         }
@@ -129,8 +131,9 @@ public sealed class FirebaseIdTokenVerifier : IExternalIdentityVerifier
 
     private async Task RefreshKeysAsync(DateTimeOffset now, CancellationToken cancellationToken)
     {
-        // Um kid desconhecido não pode forçar uma busca por requisição.
-        if (now - _lastFetch < TimeSpan.FromSeconds(60) && now < _keysExpireAt)
+        // No máximo uma busca por minuto, tenha ela dado certo ou não: nem um kid desconhecido nem o
+        // endpoint do Google fora do ar podem gerar uma busca (e uma espera) por requisição.
+        if (now < _nextRefreshAllowed)
         {
             return;
         }
@@ -138,12 +141,12 @@ public sealed class FirebaseIdTokenVerifier : IExternalIdentityVerifier
         await _refreshLock.WaitAsync(cancellationToken);
         try
         {
-            if (now - _lastFetch < TimeSpan.FromSeconds(60) && now < _keysExpireAt)
+            if (now < _nextRefreshAllowed)
             {
                 return;
             }
 
-            _lastFetch = now;
+            _nextRefreshAllowed = now + TimeSpan.FromSeconds(60);
             using var response = await _http.GetAsync(_options.CertificatesUrl, cancellationToken);
             response.EnsureSuccessStatusCode();
             var pems = await response.Content.ReadFromJsonAsync<Dictionary<string, string>>(cancellationToken: cancellationToken)
@@ -184,9 +187,9 @@ public sealed class FirebaseIdTokenVerifier : IExternalIdentityVerifier
         try
         {
             using var header = JsonDocument.Parse(Base64UrlDecode(token[..dot]));
-            return header.RootElement.TryGetProperty("kid", out var kid) ? kid.GetString() : null;
+            return header.RootElement.ValueKind == JsonValueKind.Object ? GetString(header.RootElement, "kid") : null;
         }
-        catch (Exception ex) when (ex is FormatException or JsonException)
+        catch (Exception ex) when (ex is FormatException or JsonException or InvalidOperationException)
         {
             return null;
         }

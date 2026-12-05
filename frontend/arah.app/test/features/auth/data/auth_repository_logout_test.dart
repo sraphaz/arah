@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 class _CountingStorage extends SecureStorageService {
   _CountingStorage({this.fail = false});
-  final bool fail;
+  bool fail;
   int clears = 0;
 
   @override
@@ -39,7 +39,8 @@ void main() {
   });
 
   test('se as credenciais não saem do aparelho, a sessão não é dada como encerrada', () async {
-    final storage = _CountingStorage(fail: true);
+    // restoreSession() sem token também limpa: a falha só começa depois de a sessão abrir.
+    final storage = _CountingStorage();
     final container = ProviderContainer(overrides: [
       authRepositoryProvider.overrideWithValue(_repo(storage)),
     ]);
@@ -47,6 +48,7 @@ void main() {
     await container.read(authStateProvider.future);
     final notifier = container.read(authStateProvider.notifier);
     notifier.setSession(const AuthSession(accessToken: 'token'));
+    storage.fail = true;
 
     await expectLater(notifier.logout(), throwsException);
 

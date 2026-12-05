@@ -25,6 +25,10 @@ acceptance:
     then: "conta inexistente ou só com Google não recebe link; a resposta de forgot-password é a mesma"
     status: covered
     covered_by: "FullyQualifiedName~PasswordResetServiceTests.IssueAsync_GivesNoLinkForUnknownSocialOrDeletedAccounts"
+  - id: AC-F13R-6
+    then: "dois envios do mesmo link ao mesmo tempo trocam a senha uma vez; senha só de espaços é recusada"
+    status: covered
+    covered_by: "FullyQualifiedName~PasswordResetServiceTests.ResetAsync_TwoSubmissionsOfTheSameLinkAtOnce_ChangeThePasswordOnce"
   - id: AC-F13R-4
     when: "Pela API"
     then: "cadastro, link, troca, login com a senha nova (a antiga falha) e reuso recusado"

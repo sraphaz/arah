@@ -4,6 +4,7 @@ using Arah.Application.Models;
 using Arah.Application.Services;
 using Arah.Domain.Financial;
 using Arah.Infrastructure.InMemory;
+using Arah.Infrastructure.Locks;
 using Arah.Infrastructure.Payments;
 using Arah.Modules.Marketplace.Domain;
 using Arah.Tests.Shared;
@@ -78,6 +79,35 @@ public sealed class RefundLedgerIntegrationTests
         provider.Verify(p => p.RefundAsync(It.IsAny<string>(), It.IsAny<long?>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
+    [Fact]
+    public async Task RefundAsync_TwoRequestsAtOnce_ReturnTheMoneyOnlyOnce()
+    {
+        var provider = new Mock<IPaymentProvider>();
+        var (refundService, checkout, gatewayPaymentId, _, _) = await PaidCheckoutWithSalesAsync(provider.Object, new InMemoryResourceLock());
+        var status = ChargeStatus.Paid;
+        var refunds = 0;
+        provider.Setup(p => p.GetChargeAsync(gatewayPaymentId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() => OperationResult<ProviderCharge>.Success(
+                new ProviderCharge(gatewayPaymentId, null, status, 11000, null, null, null, DateTime.UtcNow, null)));
+        provider.Setup(p => p.RefundAsync(gatewayPaymentId, null, It.IsAny<string?>(), It.IsAny<CancellationToken>()))
+            .Returns(async () =>
+            {
+                Interlocked.Increment(ref refunds);
+                await Task.Delay(50);
+                status = ChargeStatus.Refunded;
+                return OperationResult<ProviderCharge>.Success(
+                    new ProviderCharge(gatewayPaymentId, null, ChargeStatus.Refunded, 11000, null, null, null, DateTime.UtcNow, null));
+            });
+
+        var both = await Task.WhenAll(
+            Task.Run(() => refundService.RefundAsync(checkout.Id, CancellationToken.None)),
+            Task.Run(() => refundService.RefundAsync(checkout.Id, CancellationToken.None)));
+
+        Assert.Single(both, r => r.IsSuccess);
+        Assert.Single(both, r => r.Error == "Transaction is already refunded.");
+        Assert.Equal(1, refunds);
+    }
+
     private static async Task<(RefundService Refunds, Checkout Checkout, string GatewayPaymentId, InMemoryFinancialTransactionRepository Ledger)>
         PaidCheckoutAsync(IPaymentProvider provider)
     {
@@ -87,7 +117,7 @@ public sealed class RefundLedgerIntegrationTests
 
     /// <summary>Pedido pago pelo gateway simulado; o estorno usa o provedor dado.</summary>
     private static async Task<(RefundService Refunds, Checkout Checkout, string GatewayPaymentId, InMemoryFinancialTransactionRepository Ledger,
-        InMemorySellerTransactionRepository Sales)> PaidCheckoutWithSalesAsync(IPaymentProvider provider)
+        InMemorySellerTransactionRepository Sales)> PaidCheckoutWithSalesAsync(IPaymentProvider provider, IResourceLock? locks = null)
     {
         var dataStore = new InMemoryDataStore();
         var sales = new InMemorySellerTransactionRepository(dataStore);
@@ -102,7 +132,7 @@ public sealed class RefundLedgerIntegrationTests
             new InMemoryPlatformFinancialBalanceRepository(dataStore), new InMemoryPlatformExpenseTransactionRepository(dataStore),
             new InMemoryTerritoryPayoutConfigRepository(dataStore), new Mock<IPayoutGateway>().Object, new InMemoryAuditLogger(dataStore), unitOfWork);
         var paymentService = new PaymentService(checkoutRepository, paymentGateway, sellerPayoutService, unitOfWork);
-        var refundService = new RefundService(checkoutRepository, new InMemoryFeeSplitRuleRepository(dataStore), sellerPayoutService, provider);
+        var refundService = new RefundService(checkoutRepository, new InMemoryFeeSplitRuleRepository(dataStore), sellerPayoutService, provider, locks: locks);
         var store = new Store(Guid.NewGuid(), TestIds.Territory1, TestIds.ResidentUser, "Refund Provider Store", null, StoreStatus.Active, true,
             StoreContactVisibility.Public, null, null, null, null, null, null, DateTime.UtcNow, DateTime.UtcNow);
         await storeRepository.AddAsync(store, CancellationToken.None);

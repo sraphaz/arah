@@ -24,14 +24,17 @@ public sealed class PasswordResetService
     private readonly IRefreshTokenStore? _refreshTokens;
     private readonly PasswordResetOptions _options;
     private readonly Func<DateTime> _clock;
+    private readonly IResourceLock _locks;
 
     public PasswordResetService(
         IUserRepository users,
         IUnitOfWork unitOfWork,
         IOptions<PasswordResetOptions> options,
         IRefreshTokenStore? refreshTokens = null,
-        Func<DateTime>? clock = null)
+        Func<DateTime>? clock = null,
+        IResourceLock? locks = null)
     {
+        _locks = locks ?? NoResourceLock.Instance;
         _users = users;
         _unitOfWork = unitOfWork;
         _refreshTokens = refreshTokens;
@@ -75,6 +78,9 @@ public sealed class PasswordResetService
             return OperationResult.Failure(InvalidOrExpired);
         }
 
+        // Uma troca por pessoa de cada vez, lida dentro da trava: dois envios do mesmo link não trocam duas vezes
+        // (o segundo vê a senha já trocada e a assinatura deixa de bater).
+        await using var held = await _locks.AcquireAsync(new[] { ResourceLockKeys.PasswordReset(userId) }, cancellationToken);
         var user = string.IsNullOrWhiteSpace(email) ? null : await _users.GetByEmailAsync(email.Trim(), cancellationToken);
         if (user is null || user.Id != userId || user.IsDeleted || string.IsNullOrEmpty(user.PasswordHash))
         {

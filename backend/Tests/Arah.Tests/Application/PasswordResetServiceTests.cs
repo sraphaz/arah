@@ -18,10 +18,12 @@ public sealed class PasswordResetServiceTests
     private readonly InMemoryRefreshTokenStore _refreshTokens = new();
     private DateTime _now = new(2026, 12, 5, 12, 0, 0, DateTimeKind.Utc);
 
+    private readonly Arah.Infrastructure.Locks.InMemoryResourceLock _locks = new();
+
     private PasswordResetService Service(string key = "test-signing-key-with-enough-length-0123") =>
         new(_users, new InMemoryUnitOfWork(),
             Options.Create(new PasswordResetOptions { SigningKey = key, TokenTtlMinutes = 60, MinPasswordLength = 6 }),
-            _refreshTokens, () => _now);
+            _refreshTokens, () => _now, _locks);
 
     private async Task<User> UserAsync(string? passwordHash = "start")
     {
@@ -124,5 +126,20 @@ public sealed class PasswordResetServiceTests
 
         await UserAsync(passwordHash: null); // entra com Google: recupera pelo Google
         Assert.Null(await Service().IssueAsync(Email, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task ResetAsync_TwoSubmissionsOfTheSameLinkAtOnce_ChangeThePasswordOnce()
+    {
+        await UserAsync();
+        var service = Service();
+        var token = (await service.IssueAsync(Email, CancellationToken.None))!.Value.Token;
+
+        var both = await Task.WhenAll(
+            Task.Run(() => service.ResetAsync(Email, token, "primeira-senha", CancellationToken.None)),
+            Task.Run(() => service.ResetAsync(Email, token, "segunda-senha", CancellationToken.None)));
+
+        Assert.Single(both, r => r.IsSuccess);
+        Assert.Single(both, r => r.Error == PasswordResetService.InvalidOrExpired);
     }
 }

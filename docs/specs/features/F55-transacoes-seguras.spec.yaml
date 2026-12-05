@@ -34,7 +34,7 @@ acceptance:
 
 harness:
   commands:
-    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~TransactionsControllerTests|FullyQualifiedName~RefundLedgerIntegrationTests|FullyQualifiedName~AuthService2FATests|FullyQualifiedName~TerritoryPayoutsControllerTests"
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~TransactionsControllerTests|FullyQualifiedName~RefundLedgerIntegrationTests|FullyQualifiedName~AuthService2FATests|FullyQualifiedName~TerritoryPayoutsControllerTests\""
   agents:
     - backend
 

@@ -60,18 +60,44 @@ public sealed class RefundLedgerIntegrationTests
         provider.Verify(p => p.RefundAsync(It.IsAny<string>(), It.IsAny<long?>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    /// <summary>Pedido pago pelo gateway simulado; o estorno usa o provedor dado.</summary>
+    [Fact]
+    public async Task RefundAsync_AfterThePayoutStarted_MovesNoMoney()
+    {
+        var provider = new Mock<IPaymentProvider>();
+        var (refundService, checkout, _, _, sellerTransactions) = await PaidCheckoutWithSalesAsync(provider.Object);
+        var sale = (await sellerTransactions.GetByCheckoutIdAsync(checkout.Id, CancellationToken.None))!;
+        sale.MarkAsReadyForPayout();
+        sale.StartPayout("payout_1");
+        await sellerTransactions.UpdateAsync(sale, CancellationToken.None);
+
+        var refused = await refundService.RefundAsync(checkout.Id, CancellationToken.None);
+
+        Assert.True(refused.IsFailure);
+        Assert.Contains("payout is processing", refused.Error);
+        provider.Verify(p => p.GetChargeAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+        provider.Verify(p => p.RefundAsync(It.IsAny<string>(), It.IsAny<long?>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
     private static async Task<(RefundService Refunds, Checkout Checkout, string GatewayPaymentId, InMemoryFinancialTransactionRepository Ledger)>
         PaidCheckoutAsync(IPaymentProvider provider)
     {
+        var (refunds, checkout, gatewayPaymentId, ledger, _) = await PaidCheckoutWithSalesAsync(provider);
+        return (refunds, checkout, gatewayPaymentId, ledger);
+    }
+
+    /// <summary>Pedido pago pelo gateway simulado; o estorno usa o provedor dado.</summary>
+    private static async Task<(RefundService Refunds, Checkout Checkout, string GatewayPaymentId, InMemoryFinancialTransactionRepository Ledger,
+        InMemorySellerTransactionRepository Sales)> PaidCheckoutWithSalesAsync(IPaymentProvider provider)
+    {
         var dataStore = new InMemoryDataStore();
+        var sales = new InMemorySellerTransactionRepository(dataStore);
         var checkoutRepository = new InMemoryCheckoutRepository(dataStore);
         var storeRepository = new InMemoryStoreRepository(dataStore);
         var ledger = new InMemoryFinancialTransactionRepository(dataStore);
         var unitOfWork = new InMemoryUnitOfWork();
         var paymentGateway = new MockPaymentGateway();
         var sellerPayoutService = new SellerPayoutService(
-            checkoutRepository, storeRepository, new InMemorySellerTransactionRepository(dataStore), new InMemorySellerBalanceRepository(dataStore),
+            checkoutRepository, storeRepository, sales, new InMemorySellerBalanceRepository(dataStore),
             ledger, new InMemoryTransactionStatusHistoryRepository(dataStore), new InMemoryPlatformRevenueTransactionRepository(dataStore),
             new InMemoryPlatformFinancialBalanceRepository(dataStore), new InMemoryPlatformExpenseTransactionRepository(dataStore),
             new InMemoryTerritoryPayoutConfigRepository(dataStore), new Mock<IPayoutGateway>().Object, new InMemoryAuditLogger(dataStore), unitOfWork);
@@ -87,7 +113,7 @@ public sealed class RefundLedgerIntegrationTests
         paymentGateway.SimulatePaymentApproved(initiate.Value!.GatewayPaymentId);
         await paymentService.ConfirmPaymentAsync(checkout.Id, initiate.Value.GatewayPaymentId, CancellationToken.None);
         var stored = (await checkoutRepository.GetByIdAsync(checkout.Id, CancellationToken.None))!;
-        return (refundService, stored, initiate.Value.GatewayPaymentId, ledger);
+        return (refundService, stored, initiate.Value.GatewayPaymentId, ledger, sales);
     }
 
     [Fact]

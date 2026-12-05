@@ -81,6 +81,13 @@ public sealed class RefundService
             return Result<TransactionRefundResult>.Failure("No active fee split rule for territory.");
         }
 
+        // O repasse para quem vendeu não pode ter saído (nem estar saindo): conferido antes de mover dinheiro.
+        var refundable = await _sellerPayoutService.CheckRefundableAsync(transactionId, cancellationToken);
+        if (refundable.IsFailure)
+        {
+            return Result<TransactionRefundResult>.Failure(refundable.Error ?? "Refund not allowed.");
+        }
+
         // Primeiro o dinheiro volta para quem comprou. Sem provedor configurado (pagamento simulado) não há
         // cobrança real a estornar.
         if (_paymentProvider is not null && checkout.GatewayPaymentId is { } chargeId)

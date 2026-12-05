@@ -1290,13 +1290,30 @@ async function mockStock(page) {
   });
 }
 
+/** Toca pelo texto ou, quando o texto vira rótulo de um botão (card inteiro clicável), pelo botão. */
+async function tapAny(page, pattern) {
+  const candidates = [page.getByText(pattern).last(), page.getByRole('button', { name: pattern }).last(),
+    page.getByRole('tab', { name: pattern }).last()];
+  for (const target of candidates) {
+    try {
+      await target.waitFor({ state: 'visible', timeout: 6000 });
+      const box = await target.boundingBox();
+      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+      return;
+    } catch (error) {
+      // tenta o próximo jeito
+    }
+  }
+  throw new Error(`tapAny: ${pattern} não encontrado`);
+}
+
 async function estoqueJourney(page) {
   await go(page, 'marketplace');
   await shoot(page, 'estoque_01_mercado');
   for (const [title, name] of [['Cesto de palha', 'estoque_02_restam_1'], ['Rede de pesca bordada', 'estoque_03_esgotado']]) {
     try {
       await go(page, 'marketplace');
-      await tapLoose(page, new RegExp(title));
+      await tapAny(page, new RegExp(title));
       await settle(page);
       await shoot(page, name);
     } catch (error) {
@@ -1305,9 +1322,7 @@ async function estoqueJourney(page) {
   }
   try {
     await go(page, 'marketplace');
-    const tab = page.getByRole('tab', { name: /Minha loja/ }).last();
-    await tab.waitFor({ state: 'visible', timeout: 20000 });
-    await tab.click();
+    await tapAny(page, /Minha loja/);
     await settle(page);
     await shoot(page, 'estoque_04_minha_loja');
   } catch (error) {

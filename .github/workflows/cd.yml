@@ -134,6 +134,14 @@ jobs:
           java-version: '17'
       - name: Ensure platforms
         run: flutter create . --project-name arah_app --org com.arah --platforms=android,ios,web
+      - name: App Links / Universal Links (variáveis do repositório)
+        # Domínio público do app e dados públicos de assinatura (não são segredos). Sem APP_LINK_HOST, o app sobe
+        # sem App Links. Ver docs/ops/APP_LINKS.md.
+        env:
+          APP_LINK_HOST: ${{ vars.APP_LINK_HOST }}
+          APP_LINK_ANDROID_SHA256: ${{ vars.APP_LINK_ANDROID_SHA256 }}
+          APP_LINK_IOS_TEAM_ID: ${{ vars.APP_LINK_IOS_TEAM_ID }}
+        run: python3 tool/configure_app_links.py --host "$APP_LINK_HOST" --android-sha256 "$APP_LINK_ANDROID_SHA256" --ios-team-id "$APP_LINK_IOS_TEAM_ID"
       - name: Set Android minSdk 23 for Firebase Auth
         run: |
           # firebase-auth 23.x exige minSdkVersion >= 23 (template Flutter usa 21)
@@ -190,6 +198,14 @@ jobs:
           cache: true
       - name: Ensure platforms
         run: flutter create . --project-name arah_app --org com.arah --platforms=android,ios,web
+      - name: App Links / Universal Links (variáveis do repositório)
+        # Domínio público do app e dados públicos de assinatura (não são segredos). Sem APP_LINK_HOST, o app sobe
+        # sem App Links. Ver docs/ops/APP_LINKS.md.
+        env:
+          APP_LINK_HOST: ${{ vars.APP_LINK_HOST }}
+          APP_LINK_ANDROID_SHA256: ${{ vars.APP_LINK_ANDROID_SHA256 }}
+          APP_LINK_IOS_TEAM_ID: ${{ vars.APP_LINK_IOS_TEAM_ID }}
+        run: python3 tool/configure_app_links.py --host "$APP_LINK_HOST" --android-sha256 "$APP_LINK_ANDROID_SHA256" --ios-team-id "$APP_LINK_IOS_TEAM_ID"
       - name: iOS permission strings (camera and photos for posts)
         run: |
           plist=ios/Runner/Info.plist
@@ -235,11 +251,61 @@ jobs:
           name: arah-app-ios
           path: frontend/arah.app/build/ios-Runner.app.zip
 
+  build-flutter-web:
+    name: App Web
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend/arah.app
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.27.x'
+          channel: 'stable'
+          cache: true
+      - name: Arquivos de associação do domínio (App Links / Universal Links)
+        # Mesmas variáveis dos jobs Android e iOS: o site publicado prova que o domínio é do app.
+        env:
+          APP_LINK_HOST: ${{ vars.APP_LINK_HOST }}
+          APP_LINK_ANDROID_SHA256: ${{ vars.APP_LINK_ANDROID_SHA256 }}
+          APP_LINK_IOS_TEAM_ID: ${{ vars.APP_LINK_IOS_TEAM_ID }}
+        run: python3 tool/configure_app_links.py --host "$APP_LINK_HOST" --android-sha256 "$APP_LINK_ANDROID_SHA256" --ios-team-id "$APP_LINK_IOS_TEAM_ID"
+      - name: Firebase e BFF do app (variáveis do repositório)
+        env:
+          FIREBASE_API_KEY: ${{ vars.FIREBASE_API_KEY }}
+          FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+          FIREBASE_MESSAGING_SENDER_ID: ${{ vars.FIREBASE_MESSAGING_SENDER_ID }}
+          FIREBASE_ANDROID_APP_ID: ${{ vars.FIREBASE_ANDROID_APP_ID }}
+          FIREBASE_IOS_APP_ID: ${{ vars.FIREBASE_IOS_APP_ID }}
+          BFF_BASE_URL: ${{ vars.BFF_BASE_URL }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          keys = ["FIREBASE_API_KEY", "FIREBASE_PROJECT_ID", "FIREBASE_MESSAGING_SENDER_ID", "FIREBASE_ANDROID_APP_ID", "FIREBASE_IOS_APP_ID"]
+          values = {k: os.environ.get(k, "") for k in keys}
+          if os.environ.get("BFF_BASE_URL"):
+              values["BFF_BASE_URL"] = os.environ["BFF_BASE_URL"]
+          json.dump(values, open("web_defines.json", "w"))
+          PY
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Build web
+        run: flutter build web --release --dart-define-from-file=web_defines.json
+      - name: Zip web build (com .well-known)
+        run: cd build/web && zip -r ../arah-web.zip . -x '*.map'
+      - name: Upload web artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: arah-app-web
+          path: frontend/arah.app/build/arah-web.zip
+
   create-release:
     name: GitHub Release
     runs-on: ubuntu-latest
     if: (github.ref_type == 'tag' && startsWith(github.ref_name, 'v')) || github.ref == 'refs/heads/main'
-    needs: [build-flutter-android, build-flutter-ios]
+    needs: [build-flutter-android, build-flutter-ios, build-flutter-web]
     steps:
       - uses: actions/checkout@v4
       - name: Set release tag and name
@@ -269,5 +335,6 @@ jobs:
             artifacts/arah-app-android-apk/app-release.apk
             artifacts/arah-app-android-aab/app-release.aab
             artifacts/arah-app-ios/ios-Runner.app.zip
+            artifacts/arah-app-web/arah-web.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

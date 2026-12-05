@@ -4553,4 +4553,458 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get territoryProposalTypeLabel => 'Proposta de território';
+
+  @override
+  String get wellnessActionError => 'Não deu certo. Tente de novo.';
+
+  @override
+  String get wellnessActiveLabel => 'Visível para o território';
+
+  @override
+  String get wellnessAddress => 'Endereço ou referência';
+
+  @override
+  String get wellnessAddressHint => 'Aparece para quem agenda';
+
+  @override
+  String get wellnessAgenda => 'Agenda';
+
+  @override
+  String get wellnessAllCategories => 'Todos';
+
+  @override
+  String get wellnessAudienceAll => 'Moradores e visitantes';
+
+  @override
+  String get wellnessAudienceResidents => 'Só moradores';
+
+  @override
+  String get wellnessAvailable => 'Liberado';
+
+  @override
+  String get wellnessAvailableTimes => 'Horários disponíveis';
+
+  @override
+  String get wellnessBook => 'Agendar';
+
+  @override
+  String get wellnessBookConflict => 'Esse horário não está mais disponível. Escolha outro.';
+
+  @override
+  String get wellnessBookForbidden => 'Este serviço é só para moradores.';
+
+  @override
+  String get wellnessBookedMsg => 'Sessão agendada! Você recebe a confirmação nos avisos.';
+
+  @override
+  String get wellnessCancel => 'Cancelar';
+
+  @override
+  String get wellnessCancelAnytime => 'Até o início';
+
+  @override
+  String get wellnessCancelBody => 'A vaga fica livre para outra pessoa.';
+
+  @override
+  String get wellnessCancelConfirm => 'Cancelar';
+
+  @override
+  String get wellnessCancelNoRefund => 'O prazo para reembolso já passou: cancelando agora, o valor não volta.';
+
+  @override
+  String get wellnessCancelSlot => 'Cancelar horário';
+
+  @override
+  String get wellnessCancelSlotBody => 'Todas as vagas são canceladas, quem pagou recebe o valor de volta e todos são avisados.';
+
+  @override
+  String get wellnessCancelSlotTitle => 'Cancelar este horário?';
+
+  @override
+  String get wellnessCancelTitle => 'Cancelar agendamento?';
+
+  @override
+  String get wellnessCancellation => 'Cancelamento com reembolso';
+
+  @override
+  String get wellnessCancellationLabel => 'Reembolso até';
+
+  @override
+  String get wellnessCancelled => 'Agendamento cancelado.';
+
+  @override
+  String get wellnessCapacityLabel => 'Vagas por horário';
+
+  @override
+  String get wellnessCategories => 'Tipos de serviço';
+
+  @override
+  String get wellnessCategory => 'Categoria';
+
+  @override
+  String get wellnessChooseService => 'Escolha o serviço';
+
+  @override
+  String get wellnessConfirmBooking => 'Confirmar agendamento';
+
+  @override
+  String get wellnessConfirmTitle => 'Confirme';
+
+  @override
+  String get wellnessDescription => 'Descrição';
+
+  @override
+  String get wellnessDurationLabel => 'Duração';
+
+  @override
+  String get wellnessEditService => 'Editar serviço';
+
+  @override
+  String get wellnessEditSpace => 'Editar espaço';
+
+  @override
+  String get wellnessEmptyAgenda => 'Nada agendado ainda';
+
+  @override
+  String get wellnessEmptyAgendaHint => 'Escolha um espaço ou profissional e agende um horário.';
+
+  @override
+  String get wellnessEmptyProviders => 'Nenhum profissional por aqui ainda';
+
+  @override
+  String get wellnessEmptyProvidersHint => 'Moradores que atendem podem oferecer seus serviços pela área de quem atende.';
+
+  @override
+  String get wellnessEmptySpaces => 'Nenhum espaço cadastrado ainda';
+
+  @override
+  String get wellnessEmptySpacesHint => 'Estúdios, salas e casas holísticas do território aparecem aqui com a agenda.';
+
+  @override
+  String get wellnessFormatGroup => 'Em grupo';
+
+  @override
+  String get wellnessFormatIndividual => 'Individual';
+
+  @override
+  String get wellnessFree => 'Gratuito';
+
+  @override
+  String get wellnessFreeNotice => 'É gratuito: sua vaga já fica confirmada.';
+
+  @override
+  String get wellnessFrom => 'a partir de';
+
+  @override
+  String get wellnessHoldExpired => 'O prazo do Pix acabou. Agende de novo.';
+
+  @override
+  String get wellnessHowToPay => 'Como quem agenda paga';
+
+  @override
+  String get wellnessIPaid => 'Já paguei';
+
+  @override
+  String get wellnessInvalidForm => 'Preencha os campos obrigatórios.';
+
+  @override
+  String get wellnessJourneyTitle => 'Agendar bem-estar';
+
+  @override
+  String get wellnessKeep => 'Manter';
+
+  @override
+  String get wellnessLead => 'Espaços e profissionais do território, com agenda e pagamento pelo app.';
+
+  @override
+  String get wellnessMyNextSlots => 'Meus próximos horários';
+
+  @override
+  String get wellnessMyServices => 'Meus serviços';
+
+  @override
+  String get wellnessMySpaces => 'Meus espaços';
+
+  @override
+  String get wellnessNeedsReceivingAccount => 'Para cobrar pelo app, cadastre onde receber.';
+
+  @override
+  String get wellnessNewService => 'Oferecer serviço';
+
+  @override
+  String get wellnessNewSpace => 'Cadastrar espaço';
+
+  @override
+  String get wellnessNextSlots => 'Próximos horários';
+
+  @override
+  String get wellnessNoMyServices => 'Você ainda não oferece serviços.';
+
+  @override
+  String get wellnessNoMySlots => 'Nenhum horário aberto.';
+
+  @override
+  String get wellnessNoOpenSlots => 'Nenhum horário com vaga agora.';
+
+  @override
+  String get wellnessNoSlots => 'Sem horários abertos';
+
+  @override
+  String get wellnessNoSlotsProviderHint => 'Abra um horário para as pessoas agendarem.';
+
+  @override
+  String get wellnessNoSlotsSpace => 'Agenda livre nos próximos 30 dias';
+
+  @override
+  String get wellnessNoSlotsSpaceHint => 'Os horários dos serviços marcados aqui aparecem nesta agenda.';
+
+  @override
+  String get wellnessNobodyYet => 'Ninguém agendou ainda.';
+
+  @override
+  String get wellnessOfferHere => 'Oferecer um serviço aqui';
+
+  @override
+  String get wellnessOneSpot => '1 vaga';
+
+  @override
+  String get wellnessOnlyResidents => 'Só moradores verificados cadastram espaços e oferecem serviços.';
+
+  @override
+  String get wellnessOpenSlot => 'Abrir horário';
+
+  @override
+  String get wellnessOpenToProvidersHint => 'Outros profissionais podem marcar serviços aqui; os horários entram na agenda do espaço.';
+
+  @override
+  String get wellnessOpenToProvidersLabel => 'Aberto a outros profissionais';
+
+  @override
+  String get wellnessPastBookings => 'Passados';
+
+  @override
+  String get wellnessPaused => 'Pausado';
+
+  @override
+  String get wellnessPayNow => 'Pagar';
+
+  @override
+  String get wellnessPayTitle => 'Pagamento';
+
+  @override
+  String get wellnessPaymentDirect => 'No local';
+
+  @override
+  String get wellnessPaymentFree => 'Gratuito';
+
+  @override
+  String get wellnessPaymentInApp => 'Pix pelo app';
+
+  @override
+  String get wellnessPixPending => 'O pagamento ainda não caiu. Espere um pouco e tente de novo.';
+
+  @override
+  String get wellnessPlace => 'Local';
+
+  @override
+  String get wellnessPlaceToArrange => 'A combinar com o profissional';
+
+  @override
+  String get wellnessPriceLabel => 'Preço por pessoa';
+
+  @override
+  String get wellnessProfessional => 'Profissional';
+
+  @override
+  String get wellnessProviderArea => 'Para quem atende';
+
+  @override
+  String get wellnessProviderLead => 'Seus serviços, horários e o que você tem a receber.';
+
+  @override
+  String get wellnessReceivables => 'Recebimentos';
+
+  @override
+  String get wellnessRefundPolicyHint => 'Cancelando dentro do prazo do serviço, o valor volta. Se o profissional cancelar, sempre volta.';
+
+  @override
+  String get wellnessReleased => 'Liberado';
+
+  @override
+  String get wellnessResidentsOnlyShort => 'só moradores';
+
+  @override
+  String get wellnessSave => 'Salvar';
+
+  @override
+  String get wellnessSaved => 'Salvo.';
+
+  @override
+  String get wellnessScheduled => 'A liberar';
+
+  @override
+  String get wellnessSeeAgenda => 'Ver agenda';
+
+  @override
+  String get wellnessSelectedSpace => 'Espaço escolhido';
+
+  @override
+  String get wellnessService => 'Serviço';
+
+  @override
+  String get wellnessServiceTitle => 'Nome do serviço';
+
+  @override
+  String get wellnessServiceTitleHint => 'Ex.: Yoga ao nascer do sol';
+
+  @override
+  String get wellnessSessionCancelled => 'cancelado';
+
+  @override
+  String get wellnessSetUp => 'Cadastrar';
+
+  @override
+  String get wellnessSlotActions => 'Ações do horário';
+
+  @override
+  String get wellnessSlotCancelled => 'Horário cancelado. Quem agendou foi avisado.';
+
+  @override
+  String get wellnessSlotOpened => 'Horário aberto.';
+
+  @override
+  String get wellnessSlotOverlap => 'Você já tem um horário que cruza com este.';
+
+  @override
+  String get wellnessSoldOut => 'Esgotado';
+
+  @override
+  String get wellnessSpaceName => 'Nome do espaço';
+
+  @override
+  String get wellnessSpaceOpenToProviders => 'Agenda compartilhada';
+
+  @override
+  String get wellnessSpaceOwnAgenda => 'Agenda do espaço';
+
+  @override
+  String get wellnessStatusAwaitingPayment => 'Aguardando Pix';
+
+  @override
+  String get wellnessStatusCancelled => 'Cancelado';
+
+  @override
+  String get wellnessStatusConfirmed => 'Confirmado';
+
+  @override
+  String get wellnessStatusRefunded => 'Reembolsado';
+
+  @override
+  String get wellnessTabAgenda => 'Minha agenda';
+
+  @override
+  String get wellnessTabProviders => 'Profissionais';
+
+  @override
+  String get wellnessTabSpaces => 'Espaços';
+
+  @override
+  String get wellnessTime => 'Horário';
+
+  @override
+  String get wellnessValue => 'Valor';
+
+  @override
+  String get wellnessWhoBooked => 'Quem agendou';
+
+  @override
+  String get wellnessWhoCanBook => 'Quem pode agendar';
+
+  @override
+  String wellnessCancelUntil(String hours) {
+    return 'Até ${hours} h antes';
+  }
+
+  @override
+  String wellnessCancelWithRefund(String amount) {
+    return 'Você recebe ${amount} de volta.';
+  }
+
+  @override
+  String wellnessDirectNotice(String name) {
+    return 'O pagamento é combinado direto com ${name}, no local. Sua vaga já fica confirmada.';
+  }
+
+  @override
+  String wellnessFeeInfo(String percent, String net) {
+    return 'Taxa da plataforma de ${percent}%: você recebe ${net} por pessoa, depois do atendimento.';
+  }
+
+  @override
+  String wellnessFeeShort(String amount) {
+    return 'taxa ${amount}';
+  }
+
+  @override
+  String wellnessHoldUntil(String time) {
+    return 'Sua vaga fica guardada até ${time}. Depois disso, ela volta a ficar livre.';
+  }
+
+  @override
+  String wellnessHoursBefore(String hours) {
+    return '${hours} h antes';
+  }
+
+  @override
+  String wellnessInAppNotice(String minutes) {
+    return 'Pagamento por Pix pelo app. Sua vaga fica guardada por ${minutes} minutos enquanto o pagamento cai.';
+  }
+
+  @override
+  String wellnessPayOnSite(String price) {
+    return '${price} no local';
+  }
+
+  @override
+  String wellnessPayWithPix(String price) {
+    return 'Pagar ${price} com Pix';
+  }
+
+  @override
+  String wellnessPriceTooHigh(String max) {
+    return 'O preço máximo é ${max}.';
+  }
+
+  @override
+  String wellnessReceivablesHint(String fees) {
+    return 'Valores já sem a taxa da plataforma (${fees} no total). A sua parte vai direto para a sua conta de recebimento pelo provedor de pagamento; fica "a liberar" até o atendimento acontecer.';
+  }
+
+  @override
+  String wellnessRefundInfo(String amount) {
+    return 'Reembolso de ${amount}';
+  }
+
+  @override
+  String wellnessReleaseOn(String when) {
+    return 'Liberado em ${when}';
+  }
+
+  @override
+  String wellnessSpaceBy(String name) {
+    return 'Cuidado por ${name}';
+  }
+
+  @override
+  String wellnessSpots(String count) {
+    return '${count} vagas';
+  }
+
+  @override
+  String get wellnessRefundWindowPassed => 'O prazo do reembolso acabou enquanto você decidia. Nada foi cancelado; confira de novo.';
+
+  @override
+  String wellnessCancelledRefund(String amount) {
+    return 'Agendamento cancelado. ${amount} volta para você.';
+  }
 }

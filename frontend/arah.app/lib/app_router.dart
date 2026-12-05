@@ -53,6 +53,10 @@ import 'features/legal/presentation/screens/policy_screen.dart';
 import 'features/legal/presentation/widgets/policy_gate.dart';
 import 'features/safety/presentation/screens/blocked_users_screen.dart';
 import 'features/wallet/data/wallet.dart';
+import 'features/wellness/presentation/wellness_offering_screen.dart';
+import 'features/wellness/presentation/wellness_provider_screen.dart';
+import 'features/wellness/presentation/wellness_screen.dart';
+import 'features/wellness/presentation/wellness_space_screen.dart';
 import 'features/wallet/presentation/wallet_credits_screen.dart';
 import 'features/wallet/presentation/wallet_give_credit_journey.dart';
 import 'features/wallet/presentation/wallet_receive_screen.dart';
@@ -258,6 +262,35 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       _fadeRoute(
         path: '/stays/:listingId',
         builder: (_, state) => StayDetailScreen(listingId: state.pathParameters['listingId'] ?? ''),
+      ),
+      _fadeRoute(
+        path: '/wellness',
+        builder: (_, state) {
+          // Links antigos para a aba da agenda abrem a Minha agenda.
+          if (state.uri.queryParameters['tab'] == 'agenda') return const WellnessAgendaScreen();
+          final tab = WellnessTab.values.firstWhere(
+            (t) => t.name == state.uri.queryParameters['tab'],
+            orElse: () => WellnessTab.spaces,
+          );
+          // A chave muda com a aba: um link para outra aba troca a tela mesmo já estando em /wellness.
+          return WellnessScreen(key: ValueKey('wellness-${tab.name}'), initialTab: tab);
+        },
+      ),
+      _fadeRoute(
+        path: '/wellness/agenda',
+        builder: (_, __) => const WellnessAgendaScreen(),
+      ),
+      _fadeRoute(
+        path: '/wellness/provider',
+        builder: (_, __) => const WellnessProviderScreen(),
+      ),
+      _fadeRoute(
+        path: '/wellness/spaces/:spaceId',
+        builder: (_, state) => WellnessSpaceScreen(spaceId: state.pathParameters['spaceId'] ?? ''),
+      ),
+      _fadeRoute(
+        path: '/wellness/offerings/:offeringId',
+        builder: (_, state) => WellnessOfferingScreen(offeringId: state.pathParameters['offeringId'] ?? ''),
       ),
       _fadeRoute(
         path: '/founding',

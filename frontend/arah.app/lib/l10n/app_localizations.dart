@@ -8528,6 +8528,846 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Proposta de território'**
   String get territoryProposalTypeLabel;
+
+  /// No description provided for @wellnessActionError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu certo. Tente de novo.'**
+  String get wellnessActionError;
+
+  /// No description provided for @wellnessActiveLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Visível para o território'**
+  String get wellnessActiveLabel;
+
+  /// No description provided for @wellnessAddress.
+  ///
+  /// In pt, this message translates to:
+  /// **'Endereço ou referência'**
+  String get wellnessAddress;
+
+  /// No description provided for @wellnessAddressHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aparece para quem agenda'**
+  String get wellnessAddressHint;
+
+  /// No description provided for @wellnessAgenda.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agenda'**
+  String get wellnessAgenda;
+
+  /// No description provided for @wellnessAllCategories.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todos'**
+  String get wellnessAllCategories;
+
+  /// No description provided for @wellnessAudienceAll.
+  ///
+  /// In pt, this message translates to:
+  /// **'Moradores e visitantes'**
+  String get wellnessAudienceAll;
+
+  /// No description provided for @wellnessAudienceResidents.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só moradores'**
+  String get wellnessAudienceResidents;
+
+  /// No description provided for @wellnessAvailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Liberado'**
+  String get wellnessAvailable;
+
+  /// No description provided for @wellnessAvailableTimes.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horários disponíveis'**
+  String get wellnessAvailableTimes;
+
+  /// No description provided for @wellnessBook.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agendar'**
+  String get wellnessBook;
+
+  /// No description provided for @wellnessBookConflict.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esse horário não está mais disponível. Escolha outro.'**
+  String get wellnessBookConflict;
+
+  /// No description provided for @wellnessBookForbidden.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este serviço é só para moradores.'**
+  String get wellnessBookForbidden;
+
+  /// No description provided for @wellnessBookedMsg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sessão agendada! Você recebe a confirmação nos avisos.'**
+  String get wellnessBookedMsg;
+
+  /// No description provided for @wellnessCancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar'**
+  String get wellnessCancel;
+
+  /// No description provided for @wellnessCancelAnytime.
+  ///
+  /// In pt, this message translates to:
+  /// **'Até o início'**
+  String get wellnessCancelAnytime;
+
+  /// No description provided for @wellnessCancelBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'A vaga fica livre para outra pessoa.'**
+  String get wellnessCancelBody;
+
+  /// No description provided for @wellnessCancelConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar'**
+  String get wellnessCancelConfirm;
+
+  /// No description provided for @wellnessCancelNoRefund.
+  ///
+  /// In pt, this message translates to:
+  /// **'O prazo para reembolso já passou: cancelando agora, o valor não volta.'**
+  String get wellnessCancelNoRefund;
+
+  /// No description provided for @wellnessCancelSlot.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar horário'**
+  String get wellnessCancelSlot;
+
+  /// No description provided for @wellnessCancelSlotBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todas as vagas são canceladas, quem pagou recebe o valor de volta e todos são avisados.'**
+  String get wellnessCancelSlotBody;
+
+  /// No description provided for @wellnessCancelSlotTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar este horário?'**
+  String get wellnessCancelSlotTitle;
+
+  /// No description provided for @wellnessCancelTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar agendamento?'**
+  String get wellnessCancelTitle;
+
+  /// No description provided for @wellnessCancellation.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelamento com reembolso'**
+  String get wellnessCancellation;
+
+  /// No description provided for @wellnessCancellationLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Reembolso até'**
+  String get wellnessCancellationLabel;
+
+  /// No description provided for @wellnessCancelled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agendamento cancelado.'**
+  String get wellnessCancelled;
+
+  /// No description provided for @wellnessCapacityLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vagas por horário'**
+  String get wellnessCapacityLabel;
+
+  /// No description provided for @wellnessCategories.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tipos de serviço'**
+  String get wellnessCategories;
+
+  /// No description provided for @wellnessCategory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Categoria'**
+  String get wellnessCategory;
+
+  /// No description provided for @wellnessChooseService.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha o serviço'**
+  String get wellnessChooseService;
+
+  /// No description provided for @wellnessConfirmBooking.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmar agendamento'**
+  String get wellnessConfirmBooking;
+
+  /// No description provided for @wellnessConfirmTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirme'**
+  String get wellnessConfirmTitle;
+
+  /// No description provided for @wellnessDescription.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descrição'**
+  String get wellnessDescription;
+
+  /// No description provided for @wellnessDurationLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Duração'**
+  String get wellnessDurationLabel;
+
+  /// No description provided for @wellnessEditService.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar serviço'**
+  String get wellnessEditService;
+
+  /// No description provided for @wellnessEditSpace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar espaço'**
+  String get wellnessEditSpace;
+
+  /// No description provided for @wellnessEmptyAgenda.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada agendado ainda'**
+  String get wellnessEmptyAgenda;
+
+  /// No description provided for @wellnessEmptyAgendaHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha um espaço ou profissional e agende um horário.'**
+  String get wellnessEmptyAgendaHint;
+
+  /// No description provided for @wellnessEmptyProviders.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum profissional por aqui ainda'**
+  String get wellnessEmptyProviders;
+
+  /// No description provided for @wellnessEmptyProvidersHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Moradores que atendem podem oferecer seus serviços pela área de quem atende.'**
+  String get wellnessEmptyProvidersHint;
+
+  /// No description provided for @wellnessEmptySpaces.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum espaço cadastrado ainda'**
+  String get wellnessEmptySpaces;
+
+  /// No description provided for @wellnessEmptySpacesHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Estúdios, salas e casas holísticas do território aparecem aqui com a agenda.'**
+  String get wellnessEmptySpacesHint;
+
+  /// No description provided for @wellnessFormatGroup.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em grupo'**
+  String get wellnessFormatGroup;
+
+  /// No description provided for @wellnessFormatIndividual.
+  ///
+  /// In pt, this message translates to:
+  /// **'Individual'**
+  String get wellnessFormatIndividual;
+
+  /// No description provided for @wellnessFree.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gratuito'**
+  String get wellnessFree;
+
+  /// No description provided for @wellnessFreeNotice.
+  ///
+  /// In pt, this message translates to:
+  /// **'É gratuito: sua vaga já fica confirmada.'**
+  String get wellnessFreeNotice;
+
+  /// No description provided for @wellnessFrom.
+  ///
+  /// In pt, this message translates to:
+  /// **'a partir de'**
+  String get wellnessFrom;
+
+  /// No description provided for @wellnessHoldExpired.
+  ///
+  /// In pt, this message translates to:
+  /// **'O prazo do Pix acabou. Agende de novo.'**
+  String get wellnessHoldExpired;
+
+  /// No description provided for @wellnessHowToPay.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como quem agenda paga'**
+  String get wellnessHowToPay;
+
+  /// No description provided for @wellnessIPaid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Já paguei'**
+  String get wellnessIPaid;
+
+  /// No description provided for @wellnessInvalidForm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preencha os campos obrigatórios.'**
+  String get wellnessInvalidForm;
+
+  /// No description provided for @wellnessJourneyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agendar bem-estar'**
+  String get wellnessJourneyTitle;
+
+  /// No description provided for @wellnessKeep.
+  ///
+  /// In pt, this message translates to:
+  /// **'Manter'**
+  String get wellnessKeep;
+
+  /// No description provided for @wellnessLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Espaços e profissionais do território, com agenda e pagamento pelo app.'**
+  String get wellnessLead;
+
+  /// No description provided for @wellnessMyNextSlots.
+  ///
+  /// In pt, this message translates to:
+  /// **'Meus próximos horários'**
+  String get wellnessMyNextSlots;
+
+  /// No description provided for @wellnessMyServices.
+  ///
+  /// In pt, this message translates to:
+  /// **'Meus serviços'**
+  String get wellnessMyServices;
+
+  /// No description provided for @wellnessMySpaces.
+  ///
+  /// In pt, this message translates to:
+  /// **'Meus espaços'**
+  String get wellnessMySpaces;
+
+  /// No description provided for @wellnessNeedsReceivingAccount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para cobrar pelo app, cadastre onde receber.'**
+  String get wellnessNeedsReceivingAccount;
+
+  /// No description provided for @wellnessNewService.
+  ///
+  /// In pt, this message translates to:
+  /// **'Oferecer serviço'**
+  String get wellnessNewService;
+
+  /// No description provided for @wellnessNewSpace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cadastrar espaço'**
+  String get wellnessNewSpace;
+
+  /// No description provided for @wellnessNextSlots.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próximos horários'**
+  String get wellnessNextSlots;
+
+  /// No description provided for @wellnessNoMyServices.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você ainda não oferece serviços.'**
+  String get wellnessNoMyServices;
+
+  /// No description provided for @wellnessNoMySlots.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum horário aberto.'**
+  String get wellnessNoMySlots;
+
+  /// No description provided for @wellnessNoOpenSlots.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum horário com vaga agora.'**
+  String get wellnessNoOpenSlots;
+
+  /// No description provided for @wellnessNoSlots.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem horários abertos'**
+  String get wellnessNoSlots;
+
+  /// No description provided for @wellnessNoSlotsProviderHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abra um horário para as pessoas agendarem.'**
+  String get wellnessNoSlotsProviderHint;
+
+  /// No description provided for @wellnessNoSlotsSpace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agenda livre nos próximos 30 dias'**
+  String get wellnessNoSlotsSpace;
+
+  /// No description provided for @wellnessNoSlotsSpaceHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os horários dos serviços marcados aqui aparecem nesta agenda.'**
+  String get wellnessNoSlotsSpaceHint;
+
+  /// No description provided for @wellnessNobodyYet.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ninguém agendou ainda.'**
+  String get wellnessNobodyYet;
+
+  /// No description provided for @wellnessOfferHere.
+  ///
+  /// In pt, this message translates to:
+  /// **'Oferecer um serviço aqui'**
+  String get wellnessOfferHere;
+
+  /// No description provided for @wellnessOneSpot.
+  ///
+  /// In pt, this message translates to:
+  /// **'1 vaga'**
+  String get wellnessOneSpot;
+
+  /// No description provided for @wellnessOnlyResidents.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só moradores verificados cadastram espaços e oferecem serviços.'**
+  String get wellnessOnlyResidents;
+
+  /// No description provided for @wellnessOpenSlot.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir horário'**
+  String get wellnessOpenSlot;
+
+  /// No description provided for @wellnessOpenToProvidersHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Outros profissionais podem marcar serviços aqui; os horários entram na agenda do espaço.'**
+  String get wellnessOpenToProvidersHint;
+
+  /// No description provided for @wellnessOpenToProvidersLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aberto a outros profissionais'**
+  String get wellnessOpenToProvidersLabel;
+
+  /// No description provided for @wellnessPastBookings.
+  ///
+  /// In pt, this message translates to:
+  /// **'Passados'**
+  String get wellnessPastBookings;
+
+  /// No description provided for @wellnessPaused.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pausado'**
+  String get wellnessPaused;
+
+  /// No description provided for @wellnessPayNow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pagar'**
+  String get wellnessPayNow;
+
+  /// No description provided for @wellnessPayTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pagamento'**
+  String get wellnessPayTitle;
+
+  /// No description provided for @wellnessPaymentDirect.
+  ///
+  /// In pt, this message translates to:
+  /// **'No local'**
+  String get wellnessPaymentDirect;
+
+  /// No description provided for @wellnessPaymentFree.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gratuito'**
+  String get wellnessPaymentFree;
+
+  /// No description provided for @wellnessPaymentInApp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pix pelo app'**
+  String get wellnessPaymentInApp;
+
+  /// No description provided for @wellnessPixPending.
+  ///
+  /// In pt, this message translates to:
+  /// **'O pagamento ainda não caiu. Espere um pouco e tente de novo.'**
+  String get wellnessPixPending;
+
+  /// No description provided for @wellnessPlace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Local'**
+  String get wellnessPlace;
+
+  /// No description provided for @wellnessPlaceToArrange.
+  ///
+  /// In pt, this message translates to:
+  /// **'A combinar com o profissional'**
+  String get wellnessPlaceToArrange;
+
+  /// No description provided for @wellnessPriceLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preço por pessoa'**
+  String get wellnessPriceLabel;
+
+  /// No description provided for @wellnessProfessional.
+  ///
+  /// In pt, this message translates to:
+  /// **'Profissional'**
+  String get wellnessProfessional;
+
+  /// No description provided for @wellnessProviderArea.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para quem atende'**
+  String get wellnessProviderArea;
+
+  /// No description provided for @wellnessProviderLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seus serviços, horários e o que você tem a receber.'**
+  String get wellnessProviderLead;
+
+  /// No description provided for @wellnessReceivables.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recebimentos'**
+  String get wellnessReceivables;
+
+  /// No description provided for @wellnessRefundPolicyHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelando dentro do prazo do serviço, o valor volta. Se o profissional cancelar, sempre volta.'**
+  String get wellnessRefundPolicyHint;
+
+  /// No description provided for @wellnessReleased.
+  ///
+  /// In pt, this message translates to:
+  /// **'Liberado'**
+  String get wellnessReleased;
+
+  /// No description provided for @wellnessResidentsOnlyShort.
+  ///
+  /// In pt, this message translates to:
+  /// **'só moradores'**
+  String get wellnessResidentsOnlyShort;
+
+  /// No description provided for @wellnessSave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar'**
+  String get wellnessSave;
+
+  /// No description provided for @wellnessSaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvo.'**
+  String get wellnessSaved;
+
+  /// No description provided for @wellnessScheduled.
+  ///
+  /// In pt, this message translates to:
+  /// **'A liberar'**
+  String get wellnessScheduled;
+
+  /// No description provided for @wellnessSeeAgenda.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver agenda'**
+  String get wellnessSeeAgenda;
+
+  /// No description provided for @wellnessSelectedSpace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Espaço escolhido'**
+  String get wellnessSelectedSpace;
+
+  /// No description provided for @wellnessService.
+  ///
+  /// In pt, this message translates to:
+  /// **'Serviço'**
+  String get wellnessService;
+
+  /// No description provided for @wellnessServiceTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome do serviço'**
+  String get wellnessServiceTitle;
+
+  /// No description provided for @wellnessServiceTitleHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ex.: Yoga ao nascer do sol'**
+  String get wellnessServiceTitleHint;
+
+  /// No description provided for @wellnessSessionCancelled.
+  ///
+  /// In pt, this message translates to:
+  /// **'cancelado'**
+  String get wellnessSessionCancelled;
+
+  /// No description provided for @wellnessSetUp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cadastrar'**
+  String get wellnessSetUp;
+
+  /// No description provided for @wellnessSlotActions.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ações do horário'**
+  String get wellnessSlotActions;
+
+  /// No description provided for @wellnessSlotCancelled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário cancelado. Quem agendou foi avisado.'**
+  String get wellnessSlotCancelled;
+
+  /// No description provided for @wellnessSlotOpened.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário aberto.'**
+  String get wellnessSlotOpened;
+
+  /// No description provided for @wellnessSlotOverlap.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já tem um horário que cruza com este.'**
+  String get wellnessSlotOverlap;
+
+  /// No description provided for @wellnessSoldOut.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esgotado'**
+  String get wellnessSoldOut;
+
+  /// No description provided for @wellnessSpaceName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome do espaço'**
+  String get wellnessSpaceName;
+
+  /// No description provided for @wellnessSpaceOpenToProviders.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agenda compartilhada'**
+  String get wellnessSpaceOpenToProviders;
+
+  /// No description provided for @wellnessSpaceOwnAgenda.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agenda do espaço'**
+  String get wellnessSpaceOwnAgenda;
+
+  /// No description provided for @wellnessStatusAwaitingPayment.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aguardando Pix'**
+  String get wellnessStatusAwaitingPayment;
+
+  /// No description provided for @wellnessStatusCancelled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelado'**
+  String get wellnessStatusCancelled;
+
+  /// No description provided for @wellnessStatusConfirmed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmado'**
+  String get wellnessStatusConfirmed;
+
+  /// No description provided for @wellnessStatusRefunded.
+  ///
+  /// In pt, this message translates to:
+  /// **'Reembolsado'**
+  String get wellnessStatusRefunded;
+
+  /// No description provided for @wellnessTabAgenda.
+  ///
+  /// In pt, this message translates to:
+  /// **'Minha agenda'**
+  String get wellnessTabAgenda;
+
+  /// No description provided for @wellnessTabProviders.
+  ///
+  /// In pt, this message translates to:
+  /// **'Profissionais'**
+  String get wellnessTabProviders;
+
+  /// No description provided for @wellnessTabSpaces.
+  ///
+  /// In pt, this message translates to:
+  /// **'Espaços'**
+  String get wellnessTabSpaces;
+
+  /// No description provided for @wellnessTime.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário'**
+  String get wellnessTime;
+
+  /// No description provided for @wellnessValue.
+  ///
+  /// In pt, this message translates to:
+  /// **'Valor'**
+  String get wellnessValue;
+
+  /// No description provided for @wellnessWhoBooked.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem agendou'**
+  String get wellnessWhoBooked;
+
+  /// No description provided for @wellnessWhoCanBook.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem pode agendar'**
+  String get wellnessWhoCanBook;
+
+  /// No description provided for @wellnessCancelUntil.
+  ///
+  /// In pt, this message translates to:
+  /// **'Até {hours} h antes'**
+  String wellnessCancelUntil(String hours);
+
+  /// No description provided for @wellnessCancelWithRefund.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você recebe {amount} de volta.'**
+  String wellnessCancelWithRefund(String amount);
+
+  /// No description provided for @wellnessDirectNotice.
+  ///
+  /// In pt, this message translates to:
+  /// **'O pagamento é combinado direto com {name}, no local. Sua vaga já fica confirmada.'**
+  String wellnessDirectNotice(String name);
+
+  /// No description provided for @wellnessFeeInfo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Taxa da plataforma de {percent}%: você recebe {net} por pessoa, depois do atendimento.'**
+  String wellnessFeeInfo(String percent, String net);
+
+  /// No description provided for @wellnessFeeShort.
+  ///
+  /// In pt, this message translates to:
+  /// **'taxa {amount}'**
+  String wellnessFeeShort(String amount);
+
+  /// No description provided for @wellnessHoldUntil.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua vaga fica guardada até {time}. Depois disso, ela volta a ficar livre.'**
+  String wellnessHoldUntil(String time);
+
+  /// No description provided for @wellnessHoursBefore.
+  ///
+  /// In pt, this message translates to:
+  /// **'{hours} h antes'**
+  String wellnessHoursBefore(String hours);
+
+  /// No description provided for @wellnessInAppNotice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pagamento por Pix pelo app. Sua vaga fica guardada por {minutes} minutos enquanto o pagamento cai.'**
+  String wellnessInAppNotice(String minutes);
+
+  /// No description provided for @wellnessPayOnSite.
+  ///
+  /// In pt, this message translates to:
+  /// **'{price} no local'**
+  String wellnessPayOnSite(String price);
+
+  /// No description provided for @wellnessPayWithPix.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pagar {price} com Pix'**
+  String wellnessPayWithPix(String price);
+
+  /// No description provided for @wellnessPriceTooHigh.
+  ///
+  /// In pt, this message translates to:
+  /// **'O preço máximo é {max}.'**
+  String wellnessPriceTooHigh(String max);
+
+  /// No description provided for @wellnessReceivablesHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Valores já sem a taxa da plataforma ({fees} no total). A sua parte vai direto para a sua conta de recebimento pelo provedor de pagamento; fica "a liberar" até o atendimento acontecer.'**
+  String wellnessReceivablesHint(String fees);
+
+  /// No description provided for @wellnessRefundInfo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Reembolso de {amount}'**
+  String wellnessRefundInfo(String amount);
+
+  /// No description provided for @wellnessReleaseOn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Liberado em {when}'**
+  String wellnessReleaseOn(String when);
+
+  /// No description provided for @wellnessSpaceBy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cuidado por {name}'**
+  String wellnessSpaceBy(String name);
+
+  /// No description provided for @wellnessSpots.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} vagas'**
+  String wellnessSpots(String count);
+
+  /// No description provided for @wellnessRefundWindowPassed.
+  ///
+  /// In pt, this message translates to:
+  /// **'O prazo do reembolso acabou enquanto você decidia. Nada foi cancelado; confira de novo.'**
+  String get wellnessRefundWindowPassed;
+
+  /// No description provided for @wellnessCancelledRefund.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agendamento cancelado. {amount} volta para você.'**
+  String wellnessCancelledRefund(String amount);
 }
 
 class _AppLocalizationsDelegate

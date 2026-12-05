@@ -4,8 +4,25 @@
 **Prioridade**: 🟡 MÉDIA (Funcionalidade de valor agregado para comunidade territorial)  
 **Depende de**: Marketplace (Fase 6), Sistema de Pagamentos (Fase 6), Chat (Fase 8), Verificação de Identidade (Epic 1), Map Entities (Epic 2), Sistema de Avaliações  
 **Estimativa Total**: 140 horas  
-**Status**: ⏳ Pendente  
+**Status**: 🔄 1ª entrega (espaços com agenda, serviços, agendar e pagar pelo app, recebimentos)  
 **Categoria**: Serviços Territoriais / Marketplace de Serviços / Wellness
+
+---
+
+## ✅ 1ª entrega (2026-12-05) — spec `F51-bem-estar`
+
+- **Espaços** (`wellness_spaces`): morador verificado cadastra estúdio, sala ou casa holística (nome, descrição, endereço/referência, tipos de serviço). Com **aberto a outros profissionais**, quem atende marca serviços ali e os horários entram na **agenda do espaço** (próximos 30 dias).
+- **Serviços** (`wellness_offerings`): morador verificado oferece aula, sessão ou vivência, individual (1 vaga) ou em grupo, com duração, vagas, preço por pessoa, **forma de pagamento** (gratuito, Pix pelo app, no local), **público** (só moradores, ou moradores e visitantes) e **prazo de cancelamento com reembolso**.
+- **Horários** (`wellness_sessions`): o profissional abre horários (sem cruzar com outros seus) e cancela um horário (todas as vagas caem, quem pagou recebe de volta e é avisado).
+- **Agendar** (`wellness_bookings`): vaga com trava (FOR UPDATE) e índice único por pessoa e horário. Gratuito e no local: confirmado na hora. **Pix pelo app**: a vaga fica guardada por um prazo; "Já paguei" (ou o aviso do provedor) confirma; Pix que cai depois que as vagas acabaram é estornado.
+- **Cancelar**: dentro do prazo do serviço, o valor volta; fora do prazo, cancela sem reembolso (o profissional recebe). O profissional cancelando sempre devolve.
+- **Repasse**: com o provedor de pagamento ligado, a cobrança é dividida (split): o valor menos a taxa vai direto para a conta de recebimento do profissional no provedor; sem conta ligada ao provedor, o app não cobra. Cobrar pelo app exige conta de recebimento.
+- **Recebimentos**: o profissional vê o que entrou pelo app já sem a taxa, o que está a liberar e o que já foi liberado (horas depois do fim do atendimento).
+- **Estornos**: Pix que cai num agendamento já cancelado (desistência, Pix vencido, horário cancelado) é registrado e estornado; estorno que o provedor recusa na hora fica pendente e o `WellnessRefundWorker` tenta de novo (`RefundRetryMinutes`), conferindo antes se o provedor já estornou.
+- **Tudo configurável** (seção `Wellness` do deploy): `PlatformFeePercent`, `DefaultCancellationHours`, `MaxCancellationHours`, `MaxCapacity`, `MinDurationMinutes`, `MaxDurationMinutes`, `MaxPriceCents`, `PaymentHoldMinutes`, `MinLeadMinutes`, `MaxDaysAhead`, `PayoutReleaseHours`, `RefundRetryMinutes`, `AllowVisitorAudience`, `RequireReceivingAccountForInApp`, `Categories__N`, `NotificationTimeZone`. Valores fora de faixa falham na subida.
+- **App**: Bem-estar no hub Serviços (antes "Em breve"), no visual do `WellnessScreen` (Espaços com "Ver agenda", Profissionais com "Agendar") e do `WellnessJourney` (serviço e horário, confirmar; Pix no 3º passo). Minha agenda (pagar, cancelar), Para quem atende (recebimentos, horários, serviços, espaços) e formulários de espaço, serviço e horário. Avisos `wellness.*` abrem a tela certa.
+- **Pagamento**: segue simulado até o Asaas ser configurado; o repasse ao profissional usa a conta de recebimento quando o provedor estiver ligado.
+- **Fica para depois**: espaços alugarem horários a profissionais (reserva de sala com aprovação e contraproposta), horários recorrentes, mapa, fotos, avaliações, pacotes, várias vagas num agendamento, taxa por território e exportação/exclusão de dados (LGPD) dos agendamentos.
 
 ---
 

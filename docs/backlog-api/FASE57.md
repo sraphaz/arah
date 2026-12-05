@@ -72,3 +72,7 @@ GET  /implementers/me/instances/{id}/health
 
 - [Programa de Implementadores](../handoff/arquitetura-c4/Programa%20de%20Implementadores%20Arah.dc.html)
 - [FASE60](./FASE60.md)
+
+## Adendo — duas superfícies administrativas (2026-12-05)
+
+[Interfaces G01–G11 / I01–I13](../handoff/territorial-expansion/INTERFACES.md) e [TE-08/10/11/15](../handoff/territorial-expansion/BACKLOG.md): cockpit global separado do cockpit implementador; wizard integra proposta/curadoria/fundação F14, não concede SystemAdmin, acompanha request idempotente e publica após health. Design system, RBAC, falha/stale e evidência UI. Proposta, não implementação.

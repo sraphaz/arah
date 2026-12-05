@@ -6,6 +6,7 @@ using Arah.Domain.Events;
 using Arah.Domain.Users;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Arah.Infrastructure.Background;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
@@ -14,7 +15,7 @@ namespace Arah.Infrastructure.Email;
 /// <summary>
 /// Background worker que verifica eventos que começam em 24 horas e envia lembretes por email.
 /// </summary>
-public sealed class EventReminderWorker : BackgroundService
+public sealed class EventReminderWorker : BackgroundService, IRecurringJob
 {
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<EventReminderWorker> _logger;
@@ -27,6 +28,15 @@ public sealed class EventReminderWorker : BackgroundService
         _scopeFactory = scopeFactory;
         _logger = logger;
     }
+
+    /// <inheritdoc />
+    public string Name => "event-reminders";
+
+    /// <inheritdoc />
+    public TimeSpan Interval => _processingInterval;
+
+    /// <inheritdoc />
+    public Task RunOnceAsync(CancellationToken cancellationToken) => ProcessEventRemindersAsync(cancellationToken);
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {

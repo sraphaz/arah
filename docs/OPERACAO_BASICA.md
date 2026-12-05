@@ -97,6 +97,18 @@ Persistence__ApplyMigrations=true
 - Timeout: 30 segundos
 - SSL obrigatório em produção
 
+#### Tarefas periódicas
+
+```bash
+# Padrão: tarefas rodam em laço dentro da API
+BackgroundJobs__Mode=InProcess
+# Plataformas que escalam a zero (Cloud Run): agendador chama POST /api/v1/internal/jobs/run
+BackgroundJobs__Mode=Scheduled
+BackgroundJobs__TriggerToken=<segredo longo, via Secret Manager>
+```
+
+O agendador envia o segredo no header `X-Arah-Jobs-Token`. Sem token configurado o endpoint responde 404.
+
 #### JWT (Segurança)
 
 ```bash

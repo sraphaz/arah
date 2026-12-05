@@ -98,3 +98,8 @@ Toda configuração externa (secrets GitHub, Stripe, backup agendado, fechar iss
 ## Referências
 
 - [FASE58](./FASE58.md) · [scripts/run-local-stack.ps1](../../scripts/run-local-stack.ps1)
+
+
+## Adendo — tarefas periódicas por agendador (2026-12-05)
+
+- TE-25.4: `IRecurringJob` + `RecurringJobRunner`; `BackgroundJobs:Mode=Scheduled` desliga os laços e expõe `POST /api/v1/internal/jobs/run` (token em `BackgroundJobs:TriggerToken`, 404 quando desligado). Testes em `RecurringJobRunnerTests`. Limitação conhecida: o horário da última execução fica em memória (processo novo roda tudo na primeira chamada); com Cloud Run usar `max-instances=1` no piloto.

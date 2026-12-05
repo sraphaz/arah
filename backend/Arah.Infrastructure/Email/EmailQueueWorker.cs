@@ -1,5 +1,6 @@
 using Arah.Application.Services;
 using Microsoft.Extensions.DependencyInjection;
+using Arah.Infrastructure.Background;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
@@ -8,7 +9,7 @@ namespace Arah.Infrastructure.Email;
 /// <summary>
 /// Background worker que processa a fila de emails periodicamente.
 /// </summary>
-public sealed class EmailQueueWorker : BackgroundService
+public sealed class EmailQueueWorker : BackgroundService, IRecurringJob
 {
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<EmailQueueWorker> _logger;
@@ -25,6 +26,15 @@ public sealed class EmailQueueWorker : BackgroundService
         _scopeFactory = scopeFactory;
         _logger = logger;
     }
+
+    /// <inheritdoc />
+    public string Name => "email-queue";
+
+    /// <inheritdoc />
+    public TimeSpan Interval => _processingInterval;
+
+    /// <inheritdoc />
+    public Task RunOnceAsync(CancellationToken cancellationToken) => ProcessQueueBatchAsync(cancellationToken);
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {

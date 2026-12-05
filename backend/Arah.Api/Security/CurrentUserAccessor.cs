@@ -31,7 +31,8 @@ public sealed class CurrentUserAccessor
             if (Guid.TryParse(userIdClaim, out var userId))
             {
                 var user = await _userRepository.GetByIdAsync(userId, cancellationToken);
-                return user is null
+                // Conta excluída (anonimizada): o token emitido antes da exclusão deixa de valer.
+                return user is null || user.IsDeleted
                     ? new UserContext(null, TokenStatus.Invalid)
                     : new UserContext(user, TokenStatus.Valid);
             }
@@ -57,7 +58,7 @@ public sealed class CurrentUserAccessor
         }
 
         var userFromRepo = await _userRepository.GetByIdAsync(userIdFromToken.Value, cancellationToken);
-        return userFromRepo is null
+        return userFromRepo is null || userFromRepo.IsDeleted
             ? new UserContext(null, TokenStatus.Invalid)
             : new UserContext(userFromRepo, TokenStatus.Valid);
     }

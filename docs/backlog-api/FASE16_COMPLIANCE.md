@@ -378,3 +378,13 @@ Seguir o mesmo padrão implementado para `MediaStorageConfig`:
 
 **Status**: ⏳ Pendente  
 **Última atualização**: 2026-01-17
+
+---
+
+## LGPD no app inteiro (2026-12-05)
+
+- [x] Exclusão fecha lojas, produtos, pedidos não pagos e eventos futuros; apaga a foto de perfil
+- [x] Exclusão recusada enquanto houver venda paga esperando repasse
+- [x] Token e renovação de antes da exclusão deixam de valer
+- [x] Exportação inclui mensagens, lojas, produtos, pedidos, mapa, arquivos e assinaturas
+

@@ -54,4 +54,8 @@ public sealed class InMemoryCheckoutRepository : ICheckoutRepository
 
         return Task.FromResult<IReadOnlyList<Checkout>>(checkouts);
     }
+
+    public Task<IReadOnlyList<Checkout>> ListByStoreAsync(Guid storeId, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<Checkout>>(_dataStore.Checkouts.Where(c => c.StoreId == storeId)
+            .OrderByDescending(c => c.CreatedAtUtc).ToList());
 }

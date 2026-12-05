@@ -25,6 +25,7 @@ public sealed class DataExportService
     private readonly ITermsAcceptanceRepository _termsAcceptanceRepository;
     private readonly IPrivacyPolicyAcceptanceRepository _privacyAcceptanceRepository;
     private readonly CommunityDataExporter? _community;
+    private readonly PlatformDataExporter? _platform;
 
     public DataExportService(
         IUserRepository userRepository,
@@ -36,9 +37,11 @@ public sealed class DataExportService
         IUserPreferencesRepository preferencesRepository,
         ITermsAcceptanceRepository termsAcceptanceRepository,
         IPrivacyPolicyAcceptanceRepository privacyAcceptanceRepository,
-        CommunityDataExporter? community = null)
+        CommunityDataExporter? community = null,
+        PlatformDataExporter? platform = null)
     {
         _community = community;
+        _platform = platform;
         _userRepository = userRepository;
         _membershipRepository = membershipRepository;
         _feedRepository = feedRepository;
@@ -76,6 +79,7 @@ public sealed class DataExportService
         var termsAcceptances = await _termsAcceptanceRepository.GetByUserIdAsync(userId, cancellationToken);
         var privacyAcceptances = await _privacyAcceptanceRepository.GetByUserIdAsync(userId, cancellationToken);
         var community = _community is null ? null : await _community.ExportAsync(userId, cancellationToken);
+        var platform = _platform is null ? null : await _platform.ExportAsync(userId, cancellationToken);
 
         var export = new UserDataExport
         {
@@ -176,6 +180,7 @@ public sealed class DataExportService
                 RevokedAtUtc = pa.RevokedAtUtc
             }).ToList(),
             Community = community,
+            Platform = platform,
             ExportedAtUtc = DateTime.UtcNow
         };
 

@@ -480,7 +480,7 @@ public sealed class AuthController : ControllerBase
         }
 
         var user = await _userRepository.GetByIdAsync(userId.Value, cancellationToken);
-        if (user is null)
+        if (user is null || user.IsDeleted)
         {
             return BadRequest(new { error = "User not found." });
         }

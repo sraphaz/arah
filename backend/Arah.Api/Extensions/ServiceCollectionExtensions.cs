@@ -193,6 +193,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<InterestFilterService>();
         services.AddScoped<TerritoryCharacterizationService>();
         services.AddScoped<CommunityDataExporter>();
+        services.AddScoped<PlatformDataExporter>();
         services.AddScoped<DataExportService>();
         services.AddScoped<AccountContentRetirement>();
         services.AddScoped<AccountDeletionService>();

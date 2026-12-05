@@ -1,6 +1,7 @@
 using Arah.Application.Common;
 using Arah.Application.Interfaces;
 using Arah.Domain.Users;
+using Arah.Modules.Marketplace.Application.Interfaces;
 
 namespace Arah.Application.Services;
 
@@ -17,6 +18,8 @@ public sealed class AccountDeletionService
     private readonly IUserPreferencesRepository _preferencesRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly AccountContentRetirement? _contentRetirement;
+    private readonly ISellerBalanceRepository? _sellerBalances;
+    private readonly MediaService? _media;
 
     public AccountDeletionService(
         IUserRepository userRepository,
@@ -26,8 +29,12 @@ public sealed class AccountDeletionService
         INotificationInboxRepository notificationRepository,
         IUserPreferencesRepository preferencesRepository,
         IUnitOfWork unitOfWork,
-        AccountContentRetirement? contentRetirement = null)
+        AccountContentRetirement? contentRetirement = null,
+        ISellerBalanceRepository? sellerBalances = null,
+        MediaService? media = null)
     {
+        _sellerBalances = sellerBalances;
+        _media = media;
         _contentRetirement = contentRetirement;
         _userRepository = userRepository;
         _membershipRepository = membershipRepository;
@@ -79,7 +86,7 @@ public sealed class AccountDeletionService
             null, // PhoneNumber removido
             null, // Address removido
             user.AuthProvider,
-            $"anon_{user.Id}", // ExternalId anonimizado
+            $"{User.DeletedExternalIdPrefix}{user.Id}", // ExternalId anonimizado: o login e os tokens antigos deixam de valer
             false, // 2FA desabilitado
             null, // TwoFactorSecret removido
             null, // TwoFactorRecoveryCodesHash removido
@@ -90,6 +97,12 @@ public sealed class AccountDeletionService
             null, // Bio removido
             null, // PasswordHash removido
             user.CreatedAtUtc); // Manter data de criação para estatísticas
+
+        // A foto de perfil sai do armazenamento (não só do perfil).
+        if (_media is not null && user.AvatarMediaAssetId is { } avatarId)
+        {
+            await _media.DeleteMediaAsync(avatarId, user.Id, cancellationToken);
+        }
 
         await _userRepository.UpdateAsync(anonymizedUser, cancellationToken);
 
@@ -124,9 +137,22 @@ public sealed class AccountDeletionService
             return Result<bool>.Failure("User not found.");
         }
 
-        // Verificar se há dependências que impedem exclusão
-        // Por exemplo: lojas ativas, transações pendentes, etc.
-        // Por enquanto, permitir exclusão de qualquer usuário
+        if (user.IsDeleted)
+        {
+            return Result<bool>.Failure("Account already deleted.");
+        }
+
+        // Vendas pagas esperando repasse: a exclusão apagaria a conta de recebimento e o dinheiro ficaria
+        // sem destino. A pessoa conclui (ou estorna) as vendas antes; lojas, produtos e pedidos não pagos
+        // são encerrados na própria exclusão.
+        if (_sellerBalances is not null)
+        {
+            var balances = await _sellerBalances.GetBySellerUserIdAsync(userId, cancellationToken);
+            if (balances.Any(b => b.PendingAmountInCents > 0 || b.ReadyForPayoutAmountInCents > 0))
+            {
+                return Result<bool>.Failure("You still have paid sales waiting for payout. Finish or refund them before deleting the account.");
+            }
+        }
 
         return Result<bool>.Success(true);
     }

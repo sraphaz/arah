@@ -52,4 +52,13 @@ public sealed class PostgresCheckoutRepository : ICheckoutRepository
 
         return records.Select(record => record.ToDomain()).ToList();
     }
+
+    public async Task<IReadOnlyList<Checkout>> ListByStoreAsync(Guid storeId, CancellationToken cancellationToken)
+    {
+        var records = await _dbContext.Checkouts.AsNoTracking()
+            .Where(c => c.StoreId == storeId)
+            .OrderByDescending(c => c.CreatedAtUtc)
+            .ToListAsync(cancellationToken);
+        return records.Select(r => r.ToDomain()).ToList();
+    }
 }

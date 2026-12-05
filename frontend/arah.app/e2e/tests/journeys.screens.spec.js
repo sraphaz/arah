@@ -1121,6 +1121,13 @@ async function mockWellness(page) {
   });
 }
 
+async function tapLoose(page, pattern) {
+  const target = page.getByText(pattern).last();
+  await target.waitFor({ state: 'visible', timeout: 20000 });
+  const box = await target.boundingBox();
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+}
+
 async function bemEstarJourney(page) {
   await go(page, 'home');
   try {
@@ -1139,7 +1146,7 @@ async function bemEstarJourney(page) {
   await go(page, 'wellness/offerings/o1');
   await shoot(page, 'bemestar_05_servico_horarios');
   try {
-    await tapText(page, 'Agendar');
+    await tapLoose(page, /Agendar/);
     await settle(page);
     await shoot(page, 'bemestar_06_agendar_servico_e_horario');
     await tapText(page, 'Continuar');
@@ -1152,12 +1159,12 @@ async function bemEstarJourney(page) {
     await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
     await settle(page);
     await shoot(page, 'bemestar_08_pix_vaga_guardada');
-    await tapText(page, 'Já paguei');
+    await tapLoose(page, /Já paguei/);
     await settle(page);
   } catch (error) {
     console.log(`JOURNEY_MISS agendar: ${error.message.split('\n')[0]}`);
   }
-  await go(page, 'wellness?tab=agenda');
+  await go(page, 'wellness/agenda');
   await shoot(page, 'bemestar_09_minha_agenda');
   await go(page, 'wellness/provider');
   await shoot(page, 'bemestar_10_para_quem_atende');

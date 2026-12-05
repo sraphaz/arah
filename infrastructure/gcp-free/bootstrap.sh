@@ -105,21 +105,18 @@ for i in $(seq 1 48); do
   sleep 10
 done
 
-step "Artifact Registry e imagens (GHCR -> AR, por digest)"
-exists gcloud artifacts repositories describe arah --location="$REGION" || \
-  gcloud artifacts repositories create arah --repository-format=docker --location="$REGION"
+step "Artifact Registry remoto do GHCR (Cloud Run fixa o digest em cada revisão)"
+# Repositório remoto: o Artifact Registry busca a imagem pública do GHCR sob demanda, sem docker push.
+if ! exists gcloud artifacts repositories describe ghcr --location="$REGION"; then
+  gcloud artifacts repositories create ghcr --repository-format=docker --location="$REGION" \
+    --mode=remote-repository --remote-repo-config-desc="GHCR sraphaz/arah" --remote-docker-repo=https://ghcr.io
+fi
 curl -fsSL "$REPO_RAW/artifact-cleanup-policy.json" -o /tmp/artifact-cleanup-policy.json
-gcloud artifacts repositories set-cleanup-policies arah --location="$REGION" --policy=/tmp/artifact-cleanup-policy.json --no-dry-run >/dev/null
-gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet >/dev/null
-AR="${REGION}-docker.pkg.dev/${PROJECT_ID}/arah"
+gcloud artifacts repositories set-cleanup-policies ghcr --location="$REGION" --policy=/tmp/artifact-cleanup-policy.json --no-dry-run >/dev/null || true
+AR="${REGION}-docker.pkg.dev/${PROJECT_ID}/ghcr/sraphaz/arah"
 declare -A DIGEST
-for name in arah-api arah-bff; do
-  docker pull -q "ghcr.io/sraphaz/arah/${name}:${IMAGE_SHA}"
-  docker tag "ghcr.io/sraphaz/arah/${name}:${IMAGE_SHA}" "${AR}/${name}:${IMAGE_SHA}"
-  docker push -q "${AR}/${name}:${IMAGE_SHA}"
-  DIGEST[$name]=$(gcloud artifacts docker images describe "${AR}/${name}:${IMAGE_SHA}" --format='value(image_summary.fully_qualified_digest)')
-  docker rmi -f "ghcr.io/sraphaz/arah/${name}:${IMAGE_SHA}" "${AR}/${name}:${IMAGE_SHA}" >/dev/null 2>&1 || true
-done
+DIGEST[arah-api]="${AR}/arah-api:${IMAGE_SHA}"
+DIGEST[arah-bff]="${AR}/arah-bff:${IMAGE_SHA}"
 
 step "Permissões do Cloud Run nos segredos"
 SA_RUN="$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')-compute@developer.gserviceaccount.com"

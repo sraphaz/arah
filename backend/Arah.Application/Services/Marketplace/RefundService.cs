@@ -30,7 +30,6 @@ public sealed class RefundService
     private readonly IPaymentProvider? _paymentProvider;
     private readonly ICheckoutItemRepository? _checkoutItems;
     private readonly IStoreItemRepository? _storeItems;
-    private readonly IUnitOfWork? _unitOfWork;
 
     /// <summary>Mensagem quando o provedor não devolveu o dinheiro: nada mudou, dá para tentar de novo.</summary>
     public const string ProviderRefundFailed = "The payment provider did not refund the buyer. Nothing changed; try again.";
@@ -41,12 +40,11 @@ public sealed class RefundService
         SellerPayoutService sellerPayoutService,
         IPaymentProvider? paymentProvider = null,
         ICheckoutItemRepository? checkoutItems = null,
-        IStoreItemRepository? storeItems = null,
-        IUnitOfWork? unitOfWork = null)
+        IStoreItemRepository? storeItems = null)
     {
         _checkoutItems = checkoutItems;
         _storeItems = storeItems;
-        _unitOfWork = unitOfWork;
+
         _checkoutRepository = checkoutRepository;
         _feeSplitRules = feeSplitRules;
         _sellerPayoutService = sellerPayoutService;
@@ -145,20 +143,18 @@ public sealed class RefundService
             atUtc));
     }
 
+    /// <summary>
+    /// Devolve as unidades com incremento atômico, depois de o estorno estar gravado. Se o processo cair entre
+    /// os dois, o estoque fica abaixo do real (nunca acima): a loja não vende o que não tem e corrige a
+    /// quantidade pelo app.
+    /// </summary>
     private async Task ReturnStockAsync(Guid checkoutId, CancellationToken cancellationToken)
     {
-        if (_checkoutItems is null || _storeItems is null || _unitOfWork is null) return;
+        if (_checkoutItems is null || _storeItems is null) return;
         var now = DateTime.UtcNow;
-        var changed = false;
         foreach (var line in await _checkoutItems.ListByCheckoutIdAsync(checkoutId, cancellationToken))
         {
-            var item = await _storeItems.GetByIdAsync(line.ItemId, cancellationToken);
-            if (item?.StockQuantity is null) continue;
-            item.ReturnStock(line.Quantity, now);
-            await _storeItems.UpdateAsync(item, cancellationToken);
-            changed = true;
+            await _storeItems.ReturnStockAsync(line.ItemId, line.Quantity, now, cancellationToken);
         }
-
-        if (changed) await _unitOfWork.CommitAsync(cancellationToken);
     }
 }

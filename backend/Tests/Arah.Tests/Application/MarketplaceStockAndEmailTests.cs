@@ -46,7 +46,7 @@ public sealed class MarketplaceStockAndEmailTests
         var payments = new PaymentService(checkouts, gateway, payouts, unitOfWork, checkoutItems: checkoutItems, storeItems: storeItems,
             stores: stores, users: users, emails: emails, links: new PublicLinks("https://app.exemplo.org/"));
         var refunds = new RefundService(checkouts, new InMemoryFeeSplitRuleRepository(data), payouts,
-            checkoutItems: checkoutItems, storeItems: storeItems, unitOfWork: unitOfWork);
+            checkoutItems: checkoutItems, storeItems: storeItems);
 
         var now = DateTime.UtcNow;
         var store = new Store(Guid.NewGuid(), TestIds.Territory1, TestIds.ResidentUser, "Ateliê da Maré", null, StoreStatus.Active, true,

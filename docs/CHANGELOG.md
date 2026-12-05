@@ -9,6 +9,13 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### LGPD — Exclusão e exportação cobrem o app inteiro (2026-12-05)
+
+- **Excluir a conta fecha o mercado e os eventos**: as lojas saem do ar e param de receber pagamento, os produtos são arquivados, os pedidos ainda não pagos (feitos pela pessoa ou para as lojas dela) são cancelados e os eventos futuros que ela organiza são cancelados. A foto de perfil sai do armazenamento. Se o armazenamento falhar, a exclusão para e pode ser repetida.
+- **Vendas pagas primeiro**: com vendas pagas esperando repasse, a exclusão é recusada com aviso, para o dinheiro não ficar sem destino. A pessoa conclui ou estorna as vendas e tenta de novo.
+- **Login revogado**: depois da exclusão, o token e a renovação emitidos antes deixam de valer (401), então nenhum pedido feito depois da exclusão é aceito. O prefixo das contas excluídas fica reservado e nenhum login novo pode usá-lo.
+- **Pagamento depois do cancelamento**: se um Pix de pedido cancelado for pago depois, o dinheiro volta a quem pagou. Se o provedor falhar, o aviso é reenviado.
+- **Exportação completa**: além das funções da comunidade, a exportação traz mensagens enviadas, lojas, produtos, pedidos (como compradora e como vendedora), pontos sugeridos no mapa, arquivos enviados e assinaturas (`platform` no JSON).
 ### Segurança — Transações do mercado, estorno real e verificação em duas etapas (2026-12-05)
 
 - **Transações exigem login e dono**: cotação, recibo, pagar, confirmar e estornar (`api/v1/transactions/*`) só respondem a quem comprou, à loja que vendeu (conforme a rota) ou ao administrador do sistema. Para os demais o pedido não existe (404). Antes, qualquer pessoa sem login podia estornar uma venda paga.

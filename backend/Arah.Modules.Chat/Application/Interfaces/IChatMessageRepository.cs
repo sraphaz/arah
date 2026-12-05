@@ -18,4 +18,7 @@ public interface IChatMessageRepository
         CancellationToken cancellationToken);
 
     Task AddAsync(ChatMessage message, CancellationToken cancellationToken);
+
+    /// <summary>Mensagens que a pessoa enviou, das mais antigas para as mais novas (exportação LGPD).</summary>
+    Task<IReadOnlyList<ChatMessage>> ListBySenderAsync(Guid senderUserId, int skip, int take, CancellationToken cancellationToken);
 }

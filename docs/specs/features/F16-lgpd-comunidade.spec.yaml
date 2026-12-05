@@ -1,5 +1,5 @@
 id: F16-lgpd-comunidade
-version: "1.0.0"
+version: "1.1.0"
 title: "FASE16 — LGPD nas funções da comunidade e limites de uso por pessoa"
 owner: backend
 status: active
@@ -29,6 +29,20 @@ acceptance:
     then: "a exportação traz conta de recebimento (completa, é dado dela), pedidos, ofertas, compras coletivas, hospedagens, estadias, cadastro de entregador e entregas"
     status: covered
     covered_by: "FullyQualifiedName~AccountDeletionCommunityTests"
+  - id: AC-F16L-4
+    when: "Quando a pessoa exclui a conta e tem loja, pedidos ou eventos"
+    then: "as lojas saem do ar sem receber pagamento, os produtos são arquivados, pedidos não pagos (feitos por ela ou para as lojas dela) são cancelados, eventos futuros que organiza são cancelados e a foto de perfil sai do armazenamento; com vendas pagas esperando repasse a exclusão é recusada (400) até concluir ou estornar"
+    status: covered
+    covered_by: "FullyQualifiedName~AccountDeletionCommunityTests.DeletingTheAccount_ClosesShopAndEvents_ExportsEverything_AndRevokesTheLogin|FullyQualifiedName~AccountDeletionCommunityTests.DeletingTheAccount_WaitsForPaidSalesToBePaidOut"
+  - id: AC-F16L-5
+    then: "depois da exclusão, o token e a renovação emitidos antes não valem mais (401); o prefixo de conta excluída é reservado no login"
+    status: covered
+    covered_by: "FullyQualifiedName~AccountDeletionCommunityTests.DeletingTheAccount_ClosesShopAndEvents_ExportsEverything_AndRevokesTheLogin|FullyQualifiedName~AuthService2FATests.LoginSocialAsync_RefusesTheReservedDeletedAccountPrefix"
+  - id: AC-F16L-6
+    when: "Quando a pessoa exporta os dados"
+    then: "a exportação traz também mensagens enviadas, lojas, produtos, pedidos (como compradora e como vendedora), pontos sugeridos no mapa, arquivos enviados e assinaturas"
+    status: covered
+    covered_by: "FullyQualifiedName~AccountDeletionCommunityTests.DeletingTheAccount_ClosesShopAndEvents_ExportsEverything_AndRevokesTheLogin"
   - id: AC-F16L-3
     then: "os limites são por pessoa logada; sem login, por IP; o último X-Forwarded-For (acrescentado pelo BFF) só vale com RateLimiting:TrustForwardedFor e pedido vindo de um IP em RateLimiting:TrustedProxies; passar do limite de escrita em POST demands dá 429 só para quem passou"
     status: covered

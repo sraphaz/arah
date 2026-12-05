@@ -167,6 +167,14 @@ public sealed class User
     /// </summary>
     public string ExternalId { get; }
 
+    /// <summary>Prefixo do <see cref="ExternalId"/> de uma conta excluída (dados anonimizados pela LGPD).</summary>
+    public const string DeletedExternalIdPrefix = "anon_";
+
+    /// <summary>
+    /// Conta excluída: os dados foram anonimizados e nenhum login, token ou renovação vale mais para ela.
+    /// </summary>
+    public bool IsDeleted => ExternalId.StartsWith(DeletedExternalIdPrefix, StringComparison.Ordinal);
+
     /// <summary>
     /// Indica se autenticação de dois fatores está habilitada para este usuário.
     /// </summary>

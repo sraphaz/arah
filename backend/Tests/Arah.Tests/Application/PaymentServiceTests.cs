@@ -210,4 +210,48 @@ public sealed class PaymentServiceTests
         Assert.Contains("does not belong", confirm.Error ?? "", StringComparison.OrdinalIgnoreCase);
         Assert.NotEqual(CheckoutStatus.Paid, (await _checkoutRepository.GetByIdAsync(checkout.Id, CancellationToken.None))!.Status);
     }
+
+    [Fact]
+    public async Task ConfirmPaymentAsync_WhenTheOrderWasCanceled_RefundsTheLatePayment()
+    {
+        var (_, checkout) = await SeedStoreAndCheckoutAsync(CheckoutStatus.Canceled);
+        var provider = new Mock<IPaymentProvider>();
+        ProviderCharge Charge(ChargeStatus status) => new("ch_late", checkout.Id, status, 11000, null, null, null, DateTime.UtcNow, null);
+        provider.Setup(p => p.GetChargeAsync("ch_late", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(OperationResult<ProviderCharge>.Success(Charge(ChargeStatus.Paid)));
+        provider.SetupSequence(p => p.RefundAsync("ch_late", null, It.IsAny<string?>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(OperationResult<ProviderCharge>.Failure(PaymentProviderErrors.Unavailable))
+            .ReturnsAsync(OperationResult<ProviderCharge>.Success(Charge(ChargeStatus.Refunded)));
+        var service = new PaymentService(_checkoutRepository, _paymentGateway, _sellerPayoutService, new InMemoryUnitOfWork(),
+            paymentProvider: provider.Object);
+
+        // O provedor falhou no estorno: a mensagem pede o reenvio do aviso.
+        var first = await service.ConfirmPaymentAsync(checkout.Id, "ch_late", CancellationToken.None);
+        Assert.Equal(PaymentProviderErrors.Unavailable, first.Error);
+        Assert.True(Arah.Api.Controllers.PaymentProviderWebhookController.ShouldRetry(first.Error));
+
+        var second = await service.ConfirmPaymentAsync(checkout.Id, "ch_late", CancellationToken.None);
+        Assert.Equal(PaymentService.CanceledOrderRefunded, second.Error);
+        Assert.False(Arah.Api.Controllers.PaymentProviderWebhookController.ShouldRetry(second.Error));
+        Assert.Equal(CheckoutStatus.Canceled, (await _checkoutRepository.GetByIdAsync(checkout.Id, CancellationToken.None))!.Status);
+        provider.Verify(p => p.RefundAsync("ch_late", null, It.IsAny<string?>(), It.IsAny<CancellationToken>()), Times.Exactly(2));
+    }
+
+    [Fact]
+    public async Task ConfirmPaymentAsync_WhenTheOrderWasCanceledAndTheChargeIsNotPaid_SaysSoWithoutRefunding()
+    {
+        var (_, checkout) = await SeedStoreAndCheckoutAsync(CheckoutStatus.Canceled);
+        var provider = new Mock<IPaymentProvider>();
+        provider.Setup(p => p.GetChargeAsync("ch_open", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(OperationResult<ProviderCharge>.Success(
+                new ProviderCharge("ch_open", checkout.Id, ChargeStatus.Pending, 11000, null, null, null, null, null)));
+        var service = new PaymentService(_checkoutRepository, _paymentGateway, _sellerPayoutService, new InMemoryUnitOfWork(),
+            paymentProvider: provider.Object);
+
+        var result = await service.ConfirmPaymentAsync(checkout.Id, "ch_open", CancellationToken.None);
+
+        Assert.Equal(PaymentService.CanceledOrderNotPaid, result.Error);
+        Assert.False(Arah.Api.Controllers.PaymentProviderWebhookController.ShouldRetry(result.Error));
+        provider.Verify(p => p.RefundAsync(It.IsAny<string>(), It.IsAny<long?>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
 }

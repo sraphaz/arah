@@ -17,6 +17,9 @@ public sealed record UserDataExport
 
     /// <summary>Demandas, ofertas, trocas, compras coletivas, hospedagem, entregas e conta de recebimento.</summary>
     public CommunityExportData? Community { get; init; }
+
+    /// <summary>Conversas, mercado (lojas, produtos e pedidos), pontos do mapa, arquivos enviados e assinaturas.</summary>
+    public PlatformExportData? Platform { get; init; }
     public DateTime ExportedAtUtc { get; init; }
 }
 
@@ -208,3 +211,37 @@ public sealed record MerchantFiscalProfileExportData(
     string? Cnae,
     string KycStatus,
     DateTime SubmittedAtUtc);
+
+/// <summary>O que a pessoa fez nas outras partes do app (LGPD, art. 18: acesso a todos os dados).</summary>
+public sealed record PlatformExportData
+{
+    public IReadOnlyList<ChatMessageExportData> ChatMessages { get; init; } = Array.Empty<ChatMessageExportData>();
+    public IReadOnlyList<StoreExportData> Stores { get; init; } = Array.Empty<StoreExportData>();
+    public IReadOnlyList<StoreItemExportData> StoreItems { get; init; } = Array.Empty<StoreItemExportData>();
+
+    /// <summary>Pedidos que a pessoa fez (Role = Buyer) e os que recebeu nas lojas dela (Role = Seller).</summary>
+    public IReadOnlyList<OrderExportData> Orders { get; init; } = Array.Empty<OrderExportData>();
+    public IReadOnlyList<MapEntityExportData> MapEntities { get; init; } = Array.Empty<MapEntityExportData>();
+    public IReadOnlyList<MediaAssetExportData> MediaAssets { get; init; } = Array.Empty<MediaAssetExportData>();
+    public IReadOnlyList<SubscriptionExportData> Subscriptions { get; init; } = Array.Empty<SubscriptionExportData>();
+}
+
+public sealed record ChatMessageExportData(Guid Id, Guid ConversationId, string ContentType, string? Text, DateTime CreatedAtUtc,
+    DateTime? EditedAtUtc, DateTime? DeletedAtUtc);
+
+public sealed record StoreExportData(Guid Id, Guid TerritoryId, string DisplayName, string? Description, string Status,
+    string? Phone, string? Whatsapp, string? Email, string? Instagram, string? Website, DateTime CreatedAtUtc);
+
+public sealed record StoreItemExportData(Guid Id, Guid StoreId, string Type, string Title, string? Description, string? Category,
+    decimal? PriceAmount, string? Currency, string Status, DateTime CreatedAtUtc);
+
+public sealed record OrderExportData(Guid Id, string Role, Guid TerritoryId, Guid StoreId, string Status, string Currency,
+    decimal? TotalAmount, DateTime CreatedAtUtc);
+
+public sealed record MapEntityExportData(Guid Id, Guid TerritoryId, string Name, string Category, double Latitude, double Longitude,
+    string Status, DateTime CreatedAtUtc);
+
+public sealed record MediaAssetExportData(Guid Id, string MediaType, string MimeType, long SizeBytes, DateTime CreatedAtUtc, DateTime? DeletedAtUtc);
+
+public sealed record SubscriptionExportData(Guid Id, Guid? TerritoryId, Guid PlanId, string Status, DateTime CurrentPeriodStart,
+    DateTime CurrentPeriodEnd, DateTime? CanceledAt, DateTime CreatedAtUtc);

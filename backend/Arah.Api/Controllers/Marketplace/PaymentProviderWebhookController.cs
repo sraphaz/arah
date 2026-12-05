@@ -120,6 +120,8 @@ public sealed class PaymentProviderWebhookController : ControllerBase
         error is null ||
         !(error.Contains("not found", StringComparison.OrdinalIgnoreCase) ||
           error.StartsWith("Cannot confirm payment", StringComparison.OrdinalIgnoreCase) ||
+          error == PaymentService.CanceledOrderRefunded ||
+          error == PaymentService.CanceledOrderNotPaid ||
           error.StartsWith("Payment does not belong", StringComparison.OrdinalIgnoreCase) ||
           error.StartsWith("Payment not approved", StringComparison.OrdinalIgnoreCase));
 }

@@ -60,6 +60,13 @@ public sealed class AuthService
         string? address,
         CancellationToken cancellationToken)
     {
+        // O prefixo de conta excluída é reservado: nenhuma identidade de provedor pode usá-lo (senão a conta
+        // nasceria "excluída" e todo pedido seria recusado).
+        if (externalId.StartsWith(User.DeletedExternalIdPrefix, StringComparison.Ordinal))
+        {
+            return Result<(User user, string accessToken, string refreshToken)>.Failure("Invalid external identity.");
+        }
+
         var existing = await _userRepository.GetByAuthProviderAsync(authProvider, externalId, cancellationToken);
         if (existing is not null)
         {

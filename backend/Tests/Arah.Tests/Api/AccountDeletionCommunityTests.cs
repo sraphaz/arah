@@ -5,12 +5,15 @@ using Arah.Application.Interfaces;
 using Arah.Application.Services;
 using Arah.Application.Services.Payments;
 using Arah.Domain.Deliveries;
+using Arah.Domain.Events;
 using Arah.Domain.Demands;
 using Arah.Domain.Financial;
 using Arah.Domain.GroupBuys;
 using Arah.Domain.Membership;
 using Arah.Domain.Stays;
 using Arah.Infrastructure.Shared.InMemory;
+using Arah.Modules.Marketplace.Application.Interfaces;
+using Arah.Modules.Marketplace.Domain;
 using Arah.Tests.TestHelpers;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -26,7 +29,7 @@ public sealed class AccountDeletionCommunityTests
 {
     private static readonly DateOnly Today = DateOnly.FromDateTime(DateTime.UtcNow);
 
-    private sealed record Setup(ApiFactory Factory, HttpClient Client, Guid TerritoryId, Guid Leaving, Guid Neighbor);
+    private sealed record Setup(ApiFactory Factory, HttpClient Client, Guid TerritoryId, Guid Leaving, Guid Neighbor, string LeavingRefreshToken = "");
 
     private static async Task<Setup> CreateAsync()
     {
@@ -47,13 +50,112 @@ public sealed class AccountDeletionCommunityTests
                 CancellationToken.None);
         }
 
-        return new Setup(factory, client, territoryId, leaving.User.Id, neighbor.User.Id);
+        return new Setup(factory, client, territoryId, leaving.User.Id, neighbor.User.Id, leaving.RefreshToken);
     }
 
     private static T Ok<T>(CommunityResult<T> result)
     {
         Assert.True(result.IsSuccess, result.Message);
         return result.Value!;
+    }
+
+    [Fact]
+    public async Task DeletingTheAccount_ClosesShopAndEvents_ExportsEverything_AndRevokesTheLogin()
+    {
+        var s = await CreateAsync();
+        using var ownedFactory = s.Factory;
+        using var ownedClient = s.Client;
+        var ct = CancellationToken.None;
+        var now = DateTime.UtcNow;
+        var storeId = Guid.NewGuid();
+        var itemId = Guid.NewGuid();
+        var sold = Guid.NewGuid();
+        var bought = Guid.NewGuid();
+        var eventId = Guid.NewGuid();
+        Guid avatarId;
+        using (var scope = s.Factory.Services.CreateScope())
+        {
+            var sp = scope.ServiceProvider;
+            await sp.GetRequiredService<IStoreRepository>().AddAsync(new Store(storeId, s.TerritoryId, s.Leaving, "Ateliê da Maré", null,
+                StoreStatus.Active, true, StoreContactVisibility.Public, null, null, null, null, null, null, now, now), ct);
+            await sp.GetRequiredService<IStoreItemRepository>().AddAsync(new StoreItem(itemId, s.TerritoryId, storeId, ItemType.Product,
+                "Cesto de palha", null, null, null, ItemPricingType.Fixed, 80m, "BRL", null, null, null, ItemStatus.Active, now, now), ct);
+            var checkouts = sp.GetRequiredService<ICheckoutRepository>();
+            await checkouts.AddAsync(new Checkout(sold, s.TerritoryId, s.Neighbor, storeId, CheckoutStatus.AwaitingPayment, "BRL",
+                80m, 8m, 88m, now, now), ct);
+            await checkouts.AddAsync(new Checkout(bought, s.TerritoryId, s.Leaving, Guid.NewGuid(), CheckoutStatus.Created, "BRL",
+                20m, 2m, 22m, now, now), ct);
+            await sp.GetRequiredService<ITerritoryEventRepository>().AddAsync(new TerritoryEvent(eventId, s.TerritoryId, "Mutirão da praia",
+                null, now.AddDays(5), null, -23.5, -45.1, null, s.Leaving, MembershipRole.Resident, EventStatus.Scheduled, now, now), ct);
+            var avatar = new Arah.Domain.Media.MediaAsset(Guid.NewGuid(), s.Leaving, Arah.Domain.Media.MediaType.Image, "image/jpeg",
+                $"avatars/{s.Leaving}.jpg", 1024, 64, 64, "checksum", now, null, null);
+            await sp.GetRequiredService<Arah.Application.Interfaces.Media.IMediaAssetRepository>().AddAsync(avatar, ct);
+            var users = sp.GetRequiredService<IUserRepository>();
+            var me = (await users.GetByIdAsync(s.Leaving, ct))!;
+            me.UpdateAvatar(avatar.Id);
+            await users.UpdateAsync(me, ct);
+            avatarId = avatar.Id;
+            await sp.GetRequiredService<IUnitOfWork>().CommitAsync(ct);
+        }
+
+        // A exportação traz loja, produto e os dois pedidos (como vendedora e como compradora).
+        using (var export = JsonDocument.Parse(await s.Client.GetStringAsync("api/v1/users/me/export")))
+        {
+            var platform = export.RootElement.GetProperty("platform");
+            Assert.Equal("Ateliê da Maré", platform.GetProperty("stores")[0].GetProperty("displayName").GetString());
+            Assert.Equal(1, platform.GetProperty("storeItems").GetArrayLength());
+            var roles = platform.GetProperty("orders").EnumerateArray().Select(o => o.GetProperty("role").GetString()).OrderBy(r => r).ToList();
+            Assert.Equal(new[] { "Buyer", "Seller" }, roles);
+            Assert.True(platform.TryGetProperty("chatMessages", out _));
+            Assert.True(platform.TryGetProperty("mapEntities", out _));
+            Assert.True(platform.TryGetProperty("mediaAssets", out _));
+            Assert.True(platform.TryGetProperty("subscriptions", out _));
+        }
+
+        Assert.Equal(HttpStatusCode.OK, (await s.Client.DeleteAsync("api/v1/users/me")).StatusCode);
+
+        using (var scope = s.Factory.Services.CreateScope())
+        {
+            var sp = scope.ServiceProvider;
+            var store = (await sp.GetRequiredService<IStoreRepository>().GetByIdAsync(storeId, ct))!;
+            Assert.Equal(StoreStatus.Paused, store.Status);
+            Assert.False(store.PaymentsEnabled);
+            Assert.Equal(ItemStatus.Archived, (await sp.GetRequiredService<IStoreItemRepository>().GetByIdAsync(itemId, ct))!.Status);
+            var checkouts = sp.GetRequiredService<ICheckoutRepository>();
+            Assert.Equal(CheckoutStatus.Canceled, (await checkouts.GetByIdAsync(sold, ct))!.Status);
+            Assert.Equal(CheckoutStatus.Canceled, (await checkouts.GetByIdAsync(bought, ct))!.Status);
+            Assert.Equal(EventStatus.Canceled, (await sp.GetRequiredService<ITerritoryEventRepository>().GetByIdAsync(eventId, ct))!.Status);
+            var photo = await sp.GetRequiredService<Arah.Application.Interfaces.Media.IMediaAssetRepository>().GetByIdAsync(avatarId, ct);
+            // Apagada: o repositório não devolve mídia apagada (ou devolve marcada como apagada).
+            Assert.True(photo is null || photo.IsDeleted);
+        }
+
+        // O login de antes da exclusão não vale mais: nem o token, nem a renovação.
+        Assert.Equal(HttpStatusCode.Unauthorized, (await s.Client.GetAsync("api/v1/users/me/export")).StatusCode);
+        using var anonymous = s.Factory.CreateClient();
+        var refresh = await anonymous.PostAsJsonAsync("api/v1/auth/refresh", new { refreshToken = s.LeavingRefreshToken });
+        Assert.Equal(HttpStatusCode.Unauthorized, refresh.StatusCode);
+    }
+
+    [Fact]
+    public async Task DeletingTheAccount_WaitsForPaidSalesToBePaidOut()
+    {
+        var s = await CreateAsync();
+        using var ownedFactory = s.Factory;
+        using var ownedClient = s.Client;
+        using (var scope = s.Factory.Services.CreateScope())
+        {
+            var balance = new SellerBalance(Guid.NewGuid(), s.TerritoryId, s.Leaving, "BRL");
+            balance.AddPendingAmount(9_000);
+            await scope.ServiceProvider.GetRequiredService<ISellerBalanceRepository>().AddAsync(balance, CancellationToken.None);
+            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().CommitAsync(CancellationToken.None);
+        }
+
+        var refused = await s.Client.DeleteAsync("api/v1/users/me");
+
+        Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+        Assert.Contains("payout", await refused.Content.ReadAsStringAsync());
+        Assert.Equal(HttpStatusCode.OK, (await s.Client.GetAsync("api/v1/users/me/export")).StatusCode);
     }
 
     [Fact]

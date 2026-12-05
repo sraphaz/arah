@@ -58,4 +58,19 @@ public sealed class InMemoryCheckoutRepository : ICheckoutRepository
     public Task<IReadOnlyList<Checkout>> ListByStoreAsync(Guid storeId, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<Checkout>>(_dataStore.Checkouts.Where(c => c.StoreId == storeId)
             .OrderByDescending(c => c.CreatedAtUtc).ToList());
+
+    private static readonly object TransitionGate = new();
+
+    public Task<bool> TryTransitionAsync(Guid checkoutId, IReadOnlyCollection<CheckoutStatus> from, CheckoutStatus to, string? gatewayPaymentId,
+        DateTime atUtc, CancellationToken cancellationToken)
+    {
+        lock (TransitionGate)
+        {
+            var stored = _dataStore.Checkouts.FirstOrDefault(c => c.Id == checkoutId);
+            if (stored is null || !from.Contains(stored.Status)) return Task.FromResult(false);
+            stored.SetStatus(to, atUtc);
+            if (!string.IsNullOrWhiteSpace(gatewayPaymentId)) stored.AttachGatewayPayment(gatewayPaymentId, atUtc);
+            return Task.FromResult(true);
+        }
+    }
 }

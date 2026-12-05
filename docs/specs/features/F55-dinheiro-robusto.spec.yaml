@@ -1,0 +1,60 @@
+id: F55-dinheiro-robusto
+version: "1.0.0"
+title: "FASE55 — Dinheiro sem corrida: estorno único, repasse x estorno e pagar x cancelar"
+owner: backend
+status: active
+phase: FASE55
+
+intent: |
+  Estorno, estorno de Pix atrasado e repasse moviam dinheiro no provedor sem trava: duas chamadas ao mesmo
+  tempo podiam estornar duas vezes, ou repassar um pedido que estava sendo estornado. Confirmar o pagamento
+  e cancelar o pedido gravavam o status por cima um do outro. Esta entrega põe uma trava por cobrança e por
+  pedido (IResourceLock; Postgres advisory lock entre instâncias, semáforo em memória) e troca as mudanças
+  de status do pedido por transições condicionais (TryTransitionAsync).
+
+acceptance:
+  - id: AC-F55R-1
+    when: "Quando dois avisos do provedor chegam ao mesmo tempo para um pedido cancelado e pago"
+    then: "o dinheiro é estornado uma vez só; os dois avisos terminam como estornado (sem reenvio)"
+    status: covered
+    covered_by: "FullyQualifiedName~PaymentServiceTests.ConfirmPaymentAsync_TwoNoticesAtOnceForACanceledOrder_RefundOnlyOnce"
+  - id: AC-F55R-2
+    when: "Quando a loja pede o estorno duas vezes ao mesmo tempo"
+    then: "o provedor estorna uma vez; uma resposta é sucesso e a outra diz que já foi estornado"
+    status: covered
+    covered_by: "FullyQualifiedName~RefundLedgerIntegrationTests.RefundAsync_TwoRequestsAtOnce_ReturnTheMoneyOnlyOnce"
+  - id: AC-F55R-3
+    when: "Quando o pedido é cancelado enquanto o Pix é conferido"
+    then: "o pedido continua cancelado e o pagamento é devolvido"
+    status: covered
+    covered_by: "FullyQualifiedName~PaymentServiceTests.ConfirmPaymentAsync_WhenTheOrderIsCanceledWhileThePixIsChecked_RefundsInsteadOfMarkingPaid"
+  - id: AC-F55R-4
+    then: "cancelar um pedido já pago não muda o status"
+    status: covered
+    covered_by: "FullyQualifiedName~PaymentServiceTests.TryTransitionAsync_DoesNotCancelAnOrderThatIsAlreadyPaid"
+  - id: AC-F55R-5
+    then: "a trava faz quem pede a mesma chave esperar e não segura chaves diferentes"
+    status: covered
+    covered_by: "FullyQualifiedName~PaymentServiceTests.InMemoryResourceLock_SecondHolderWaitsForTheFirst"
+  - id: AC-F55R-7
+    when: "Quando um estorno do pedido está em andamento"
+    then: "a confirmação do pagamento espera; status pago, livro-caixa e venda da loja são gravados sem um estorno no meio"
+    status: covered
+    covered_by: "FullyQualifiedName~PaymentServiceTests.ConfirmPaymentAsync_WaitsForARefundOfTheSameOrder"
+  - id: AC-F55R-6
+    then: "o repasse trava os pedidos do lote e relê a lista; o estorno trava o mesmo pedido, então um pedido estornado no meio não é repassado"
+    status: manual
+    evidence: "Garantido pela trava compartilhada (SellerPayoutService.ProcessPendingPayoutsAsync e RefundService.RefundAsync)."
+
+harness:
+  commands:
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~PaymentServiceTests|FullyQualifiedName~RefundLedgerIntegrationTests\""
+  agents:
+    - backend
+
+links:
+  docs:
+    - docs/backlog-api/FASE55.md
+  tests:
+    - "FullyQualifiedName~PaymentServiceTests"
+    - "FullyQualifiedName~RefundLedgerIntegrationTests"

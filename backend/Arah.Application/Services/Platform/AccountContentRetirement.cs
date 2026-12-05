@@ -1,8 +1,11 @@
 using Arah.Application.Interfaces;
 using Arah.Domain.Deliveries;
 using Arah.Domain.Demands;
+using Arah.Domain.Events;
 using Arah.Domain.GroupBuys;
 using Arah.Domain.Stays;
+using Arah.Modules.Marketplace.Application.Interfaces;
+using Arah.Modules.Marketplace.Domain;
 
 namespace Arah.Application.Services;
 
@@ -18,7 +21,11 @@ public sealed record AccountContentRetirementSummary(
     int DeliveriesCancelled,
     int DeliveriesReleased,
     int CourierProfilesPaused,
-    Arah.Application.Services.Wellness.WellnessRetirementSummary? Wellness = null)
+    Arah.Application.Services.Wellness.WellnessRetirementSummary? Wellness = null,
+    int StoresPaused = 0,
+    int StoreItemsArchived = 0,
+    int OrdersCanceled = 0,
+    int EventsCanceled = 0)
 {
     /// <summary>Algo ficou aberto (ex.: um horário que não pôde ser cancelado agora): a exclusão deve tentar de novo.</summary>
     public bool HasUnfinished => (Wellness?.Unfinished ?? 0) > 0;
@@ -49,6 +56,11 @@ public sealed class AccountContentRetirement
     private readonly DeliveryService _deliveries;
     private readonly IMerchantFiscalProfileRepository? _fiscalProfiles;
     private readonly Arah.Application.Services.Wellness.WellnessService? _wellness;
+    private readonly IStoreRepository? _stores;
+    private readonly IStoreItemRepository? _storeItems;
+    private readonly ICheckoutRepository? _checkouts;
+    private readonly ITerritoryEventRepository? _events;
+    private readonly EventsService? _eventsService;
 
     public AccountContentRetirement(
         ITerritoryMembershipRepository memberships,
@@ -63,8 +75,18 @@ public sealed class AccountContentRetirement
         StayService stays,
         DeliveryService deliveries,
         IMerchantFiscalProfileRepository? fiscalProfiles = null,
-        Arah.Application.Services.Wellness.WellnessService? wellness = null)
+        Arah.Application.Services.Wellness.WellnessService? wellness = null,
+        IStoreRepository? stores = null,
+        IStoreItemRepository? storeItems = null,
+        ICheckoutRepository? checkouts = null,
+        ITerritoryEventRepository? events = null,
+        EventsService? eventsService = null)
     {
+        _stores = stores;
+        _storeItems = storeItems;
+        _checkouts = checkouts;
+        _events = events;
+        _eventsService = eventsService;
         _wellness = wellness;
         _fiscalProfiles = fiscalProfiles;
         _memberships = memberships;
@@ -178,12 +200,99 @@ public sealed class AccountContentRetirement
         // normais (com reembolso e aviso), e as avaliações que a pessoa escreveu são apagadas.
         var wellness = _wellness is null ? null : await _wellness.RetireUserAsync(userId, territories, ct);
 
+        // Mercado: as lojas saem do ar (sem receber pagamento), os produtos são arquivados e os pedidos ainda
+        // não pagos (feitos pela pessoa ou para as lojas dela) são cancelados. Pedido pago fica como está: a
+        // exclusão só chega aqui sem vendas esperando repasse (AccountDeletionService.CanDeleteUserAsync).
+        var (storesPaused, itemsArchived, ordersCanceled) = await RetireMarketplaceAsync(userId, ct);
+
+        // Eventos futuros que a pessoa organiza são cancelados (a mesma regra de quem cancela pelo app).
+        var eventsCanceled = await CancelFutureEventsAsync(userId, ct);
+
         // De novo no fim: um cadastro fiscal enviado enquanto a exclusão rodava também não pode sobrar.
         if (_fiscalProfiles is not null) await _fiscalProfiles.DeleteByOwnerAsync(userId, ct);
 
         return new AccountContentRetirementSummary(
             hadAccount, demandsCancelled, offersWithdrawn, groupBuysCancelled, groupBuysLeft,
-            listingsPaused, stayRequestsCancelled, deliveriesCancelled, deliveriesReleased, couriersPaused, wellness);
+            listingsPaused, stayRequestsCancelled, deliveriesCancelled, deliveriesReleased, couriersPaused, wellness,
+            storesPaused, itemsArchived, ordersCanceled, eventsCanceled);
+    }
+
+    private async Task<(int StoresPaused, int ItemsArchived, int OrdersCanceled)> RetireMarketplaceAsync(Guid userId, CancellationToken ct)
+    {
+        int storesPaused = 0, itemsArchived = 0;
+        var now = DateTime.UtcNow;
+        // Pedidos das lojas dela e os que ela fez, juntos e sem repetir (um pedido dela na própria loja aparece
+        // nas duas listas): cada pedido é atualizado uma vez só.
+        var orders = new Dictionary<Guid, Checkout>();
+        var stores = _stores is null ? Array.Empty<Store>() : (IReadOnlyList<Store>)await _stores.ListByOwnerAsync(userId, ct);
+        foreach (var store in stores)
+        {
+            if (store.Status == StoreStatus.Active || store.PaymentsEnabled)
+            {
+                store.SetStatus(StoreStatus.Paused, now);
+                store.SetPaymentsEnabled(false, now);
+                await _stores!.UpdateAsync(store, ct);
+                storesPaused++;
+            }
+
+            if (_storeItems is not null)
+            {
+                foreach (var item in (await _storeItems.ListByStoreAsync(store.Id, ct)).Where(i => i.Status != ItemStatus.Archived))
+                {
+                    item.Archive(now);
+                    await _storeItems.UpdateAsync(item, ct);
+                    itemsArchived++;
+                }
+            }
+
+            if (_checkouts is not null)
+            {
+                foreach (var order in await _checkouts.ListByStoreAsync(store.Id, ct)) orders.TryAdd(order.Id, order);
+            }
+        }
+
+        if (_checkouts is not null)
+        {
+            foreach (var order in await _checkouts.ListByUserAsync(userId, ct)) orders.TryAdd(order.Id, order);
+        }
+
+        // Cobrança ainda aberta no provedor que for paga depois disso é devolvida a quem pagou
+        // (PaymentService.ConfirmPaymentAsync com pedido cancelado).
+        var ordersCanceled = await CancelUnpaidAsync(orders.Values.ToList(), now, ct);
+
+        await _unitOfWork.CommitAsync(ct);
+        return (storesPaused, itemsArchived, ordersCanceled);
+    }
+
+    private async Task<int> CancelUnpaidAsync(IReadOnlyList<Checkout> orders, DateTime now, CancellationToken ct)
+    {
+        var canceled = 0;
+        foreach (var listed in orders.Where(o => o.Status is CheckoutStatus.Created or CheckoutStatus.AwaitingPayment))
+        {
+            // Relido logo antes de cancelar: um pagamento confirmado nesse meio-tempo não é sobrescrito. Se ele
+            // ainda chegar depois do cancelamento, o PaymentService devolve o dinheiro.
+            var order = await _checkouts!.GetByIdAsync(listed.Id, ct);
+            if (order is null || order.Status is not (CheckoutStatus.Created or CheckoutStatus.AwaitingPayment)) continue;
+            order.SetStatus(CheckoutStatus.Canceled, now);
+            await _checkouts.UpdateAsync(order, ct);
+            canceled++;
+        }
+
+        return canceled;
+    }
+
+    private async Task<int> CancelFutureEventsAsync(Guid userId, CancellationToken ct)
+    {
+        if (_events is null || _eventsService is null) return 0;
+        var now = DateTime.UtcNow;
+        var mine = await AllAsync((skip, take) => _events.ListByAuthorPagedAsync(userId, skip, take, ct));
+        var canceled = 0;
+        foreach (var territoryEvent in mine.Where(e => e.Status == EventStatus.Scheduled && e.StartsAtUtc > now))
+        {
+            if ((await _eventsService.CancelEventAsync(territoryEvent.Id, userId, ct)).IsSuccess) canceled++;
+        }
+
+        return canceled;
     }
 
     /// <summary>Lê tudo, em lotes, antes de mudar algo (a mudança não desloca a paginação).</summary>

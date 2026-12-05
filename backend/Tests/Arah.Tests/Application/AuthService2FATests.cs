@@ -460,4 +460,25 @@ public sealed class AuthService2FATests
         Assert.False(updatedUser!.TwoFactorEnabled);
         Assert.Null(updatedUser.TwoFactorSecret);
     }
+
+    [Fact]
+    public async Task LoginSocialAsync_RefusesTheReservedDeletedAccountPrefix()
+    {
+        var sharedStore = new InMemorySharedStore();
+        var userRepository = new InMemoryUserRepository(sharedStore);
+        var tokenService = new JwtTokenService(Options.Create(new JwtOptions
+        {
+            Issuer = "Arah",
+            Audience = "Arah",
+            SigningKey = "test-secret-key-32-chars-long!",
+            ExpirationMinutes = 60
+        }));
+        var service = new AuthService(userRepository, tokenService, new InMemoryRefreshTokenStore(), new InMemoryUnitOfWork());
+
+        var result = await service.LoginSocialAsync("google", User.DeletedExternalIdPrefix + "customer42", "Pessoa", null,
+            "123.456.789-00", null, null, null, CancellationToken.None);
+
+        Assert.True(result.IsFailure);
+        Assert.Null(await userRepository.GetByAuthProviderAsync("google", User.DeletedExternalIdPrefix + "customer42", CancellationToken.None));
+    }
 }

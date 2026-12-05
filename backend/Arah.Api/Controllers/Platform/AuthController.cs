@@ -473,6 +473,12 @@ public sealed class AuthController : ControllerBase
             return BadRequest(new { error = "User not found." });
         }
 
+        if (user.IsDeleted)
+        {
+            // Conta excluída: a renovação emitida antes da exclusão não vale mais.
+            return Unauthorized();
+        }
+
         var (newRefreshToken, _) = _refreshTokenStore.Issue(user.Id);
         var accessToken = _tokenService.IssueToken(user.Id);
         var expiresInSeconds = (int)TimeSpan.FromMinutes(_tokenService.GetAccessTokenExpirationMinutes()).TotalSeconds;

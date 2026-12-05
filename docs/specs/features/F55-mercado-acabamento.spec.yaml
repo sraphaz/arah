@@ -20,7 +20,7 @@ acceptance:
     covered_by: "FullyQualifiedName~StockTests"
   - id: AC-F55A-2
     when: "Quando o pagamento é confirmado e depois estornado"
-    then: "o pagamento baixa o estoque e enfileira o e-mail de pedido confirmado com o link do BaseUrl; o pedido recém-criado não envia e-mail; o estorno devolve as unidades"
+    then: "o pagamento baixa o estoque de forma atômica e enfileira o e-mail de pedido confirmado com o link do BaseUrl; o pedido recém-criado não envia e-mail; se a unidade acabou antes do pagamento chegar, o pedido é cancelado e o pagamento devolvido pelo provedor; o estorno devolve as unidades"
     status: covered
     covered_by: "FullyQualifiedName~MarketplaceStockAndEmailTests"
   - id: AC-F55A-3

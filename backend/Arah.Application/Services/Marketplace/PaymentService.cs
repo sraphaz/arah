@@ -35,6 +35,13 @@ public sealed class PaymentService
     private readonly SellerPayoutService _sellerPayoutService;
     private readonly IUnitOfWork _unitOfWork;
     private readonly Arah.Application.Services.Fiscal.MerchantFiscalGate? _fiscalGate;
+    private readonly IPaymentProvider? _paymentProvider;
+
+    /// <summary>Pagamento que chegou para um pedido já cancelado e foi devolvido a quem pagou.</summary>
+    public const string CanceledOrderRefunded = "The order was canceled; the payment was refunded.";
+
+    /// <summary>Pedido cancelado cuja cobrança não está paga: nada a devolver (se for paga depois, o aviso volta).</summary>
+    public const string CanceledOrderNotPaid = "The order was canceled; its charge is not paid, so there is nothing to refund.";
     private readonly ICheckoutItemRepository? _checkoutItems;
     private readonly IStoreItemRepository? _storeItems;
     private readonly IStoreRepository? _stores;
@@ -48,6 +55,7 @@ public sealed class PaymentService
         SellerPayoutService sellerPayoutService,
         IUnitOfWork unitOfWork,
         Arah.Application.Services.Fiscal.MerchantFiscalGate? fiscalGate = null,
+        IPaymentProvider? paymentProvider = null,
         ICheckoutItemRepository? checkoutItems = null,
         IStoreItemRepository? storeItems = null,
         IStoreRepository? stores = null,
@@ -55,6 +63,7 @@ public sealed class PaymentService
         EmailQueueService? emails = null,
         PublicLinks? links = null)
     {
+        _paymentProvider = paymentProvider;
         _checkoutItems = checkoutItems;
         _storeItems = storeItems;
         _stores = stores;
@@ -176,6 +185,11 @@ public sealed class PaymentService
                 AlreadyPaid: true));
         }
 
+        if (checkout.Status == CheckoutStatus.Canceled && _paymentProvider is not null)
+        {
+            return await RefundLatePaymentAsync(checkout, gatewayPaymentId, cancellationToken);
+        }
+
         if (checkout.Status is not (CheckoutStatus.Created or CheckoutStatus.AwaitingPayment))
         {
             return Result<PaymentConfirmResult>.Failure(
@@ -202,20 +216,35 @@ public sealed class PaymentService
         }
 
         var paidAt = statusResult.Value.ApprovedAtUtc ?? DateTime.UtcNow;
+
+        // Baixa atômica das unidades antes de confirmar. Se alguma acabou (o pedido passou do tempo de reserva
+        // e outra pessoa levou), o pedido é cancelado e o dinheiro volta a quem pagou.
+        var lines = _checkoutItems is null
+            ? (IReadOnlyList<CheckoutItem>)Array.Empty<CheckoutItem>()
+            : await _checkoutItems.ListByCheckoutIdAsync(checkout.Id, cancellationToken);
+        var taken = new List<CheckoutItem>();
+        foreach (var line in lines)
+        {
+            if (_storeItems is null) break;
+            if (!await _storeItems.TryTakeStockAsync(line.ItemId, line.Quantity, paidAt, cancellationToken))
+            {
+                await ReturnStockAsync(taken, cancellationToken);
+                return await CancelForMissingStockAsync(checkout, gatewayPaymentId, cancellationToken);
+            }
+
+            taken.Add(line);
+        }
+
         checkout.MarkAsPaid(paidAt);
         // A cobrança conferida é a que foi paga (também cobre pedidos pagos antes de a cobrança ser anotada).
         checkout.AttachGatewayPayment(gatewayPaymentId, paidAt);
         await _checkoutRepository.UpdateAsync(checkout, cancellationToken);
 
-        // Baixa do estoque das unidades vendidas, no mesmo commit do pagamento (feito pelo repasse abaixo).
-        var lines = _checkoutItems is null
-            ? (IReadOnlyList<CheckoutItem>)Array.Empty<CheckoutItem>()
-            : await _checkoutItems.ListByCheckoutIdAsync(checkout.Id, cancellationToken);
-        await MoveStockAsync(lines, take: true, paidAt, cancellationToken);
-
         var payoutResult = await _sellerPayoutService.ProcessPaidCheckoutAsync(checkout.Id, cancellationToken);
         if (payoutResult.IsFailure)
         {
+            // Não confirmou: as unidades voltam (o aviso do provedor tenta de novo).
+            await ReturnStockAsync(taken, cancellationToken);
             return Result<PaymentConfirmResult>.Failure(payoutResult.Error ?? "Failed to process paid checkout.");
         }
 
@@ -230,18 +259,36 @@ public sealed class PaymentService
             AlreadyPaid: false));
     }
 
-    /// <summary>Baixa (venda paga) ou devolve (estorno) as unidades dos itens com estoque controlado.</summary>
-    private async Task MoveStockAsync(IReadOnlyList<CheckoutItem> lines, bool take, DateTime atUtc, CancellationToken cancellationToken)
+    /// <summary>Pagamento aprovado que não pôde ser atendido por falta de estoque.</summary>
+    public const string OutOfStockRefunded = "Out of stock when the payment arrived; the order was canceled and the payment refunded.";
+
+    private async Task ReturnStockAsync(IReadOnlyList<CheckoutItem> lines, CancellationToken cancellationToken)
     {
         if (_storeItems is null) return;
+        var now = DateTime.UtcNow;
         foreach (var line in lines)
         {
-            var item = await _storeItems.GetByIdAsync(line.ItemId, cancellationToken);
-            if (item?.StockQuantity is null) continue;
-            if (take) item.TakeStock(line.Quantity, atUtc);
-            else item.ReturnStock(line.Quantity, atUtc);
-            await _storeItems.UpdateAsync(item, cancellationToken);
+            await _storeItems.ReturnStockAsync(line.ItemId, line.Quantity, now, cancellationToken);
         }
+    }
+
+    /// <summary>
+    /// Cancela o pedido sem estoque e devolve o pagamento já aprovado. Se o provedor falhar no estorno, o
+    /// aviso volta e cai no caminho de pedido cancelado (<see cref="RefundLatePaymentAsync"/>), que tenta de novo.
+    /// </summary>
+    private async Task<Result<PaymentConfirmResult>> CancelForMissingStockAsync(Checkout checkout, string gatewayPaymentId, CancellationToken cancellationToken)
+    {
+        checkout.SetStatus(CheckoutStatus.Canceled, DateTime.UtcNow);
+        checkout.AttachGatewayPayment(gatewayPaymentId, DateTime.UtcNow);
+        await _checkoutRepository.UpdateAsync(checkout, cancellationToken);
+        await _unitOfWork.CommitAsync(cancellationToken);
+        if (_paymentProvider is null)
+        {
+            return Result<PaymentConfirmResult>.Failure(OutOfStockRefunded);
+        }
+
+        var refunded = await RefundLatePaymentAsync(checkout, gatewayPaymentId, cancellationToken);
+        return refunded.Error == CanceledOrderRefunded ? Result<PaymentConfirmResult>.Failure(OutOfStockRefunded) : refunded;
     }
 
     private async Task EnqueueOrderConfirmedAsync(Checkout checkout, IReadOnlyList<CheckoutItem> lines, CancellationToken cancellationToken)
@@ -279,6 +326,36 @@ public sealed class PaymentService
         catch (Exception)
         {
             // E-mail é acessório: o pagamento já está confirmado.
+
+    /// <summary>
+    /// Pix pago depois de o pedido ser cancelado (ex.: a conta de quem vendia ou comprava foi excluída com a
+    /// cobrança ainda aberta): o dinheiro volta para quem pagou. Se o provedor falhar, a mensagem pede que o
+    /// aviso seja reenviado.
+    /// </summary>
+    private async Task<Result<PaymentConfirmResult>> RefundLatePaymentAsync(Checkout checkout, string gatewayPaymentId, CancellationToken cancellationToken)
+    {
+        var charge = await _paymentProvider!.GetChargeAsync(gatewayPaymentId, cancellationToken);
+        if (charge.IsFailure)
+        {
+            return Result<PaymentConfirmResult>.Failure(PaymentProviderErrors.Unavailable);
+        }
+
+        if (charge.Value!.Reference != checkout.Id)
+        {
+            return Result<PaymentConfirmResult>.Failure("Payment does not belong to this transaction.");
+        }
+
+        switch (charge.Value.Status)
+        {
+            case ChargeStatus.Refunded:
+                return Result<PaymentConfirmResult>.Failure(CanceledOrderRefunded);
+            case ChargeStatus.Paid:
+                // A cobrança é relida antes: um aviso repetido depois do estorno cai em Refunded acima e não
+                // estorna de novo.
+                var refund = await _paymentProvider.RefundAsync(gatewayPaymentId, null, $"Pedido {checkout.Id.ToString()[..8]} cancelado", cancellationToken);
+                return Result<PaymentConfirmResult>.Failure(refund.IsFailure ? PaymentProviderErrors.Unavailable : CanceledOrderRefunded);
+            default:
+                return Result<PaymentConfirmResult>.Failure(CanceledOrderNotPaid);
         }
     }
 }

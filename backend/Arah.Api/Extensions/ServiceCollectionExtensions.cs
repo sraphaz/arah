@@ -354,8 +354,29 @@ public static class ServiceCollectionExtensions
         }
 
         services.AddCrossCuttingInfrastructure(configuration);
+        // Executor das tarefas periódicas (sem tarefas em InMemory; o endpoint responde lista vazia).
+        services.AddSingleton<Arah.Infrastructure.Background.RecurringJobRunner>();
         services.AddStorageInfrastructure(configuration);
         services.AddDistributedCacheInfrastructure(configuration);
+
+        return services;
+    }
+
+    /// <summary>
+    /// Registra uma tarefa periódica: sempre como <see cref="Arah.Infrastructure.Background.IRecurringJob"/>
+    /// (executável pelo agendador) e, no modo InProcess, também como hosted service.
+    /// </summary>
+    public static IServiceCollection AddRecurringJob<TJob>(
+        this IServiceCollection services,
+        Arah.Infrastructure.Background.BackgroundJobsOptions options)
+        where TJob : class, IHostedService, Arah.Infrastructure.Background.IRecurringJob
+    {
+        services.AddSingleton<TJob>();
+        services.AddSingleton<Arah.Infrastructure.Background.IRecurringJob>(sp => sp.GetRequiredService<TJob>());
+        if (!options.IsScheduled)
+        {
+            services.AddHostedService(sp => sp.GetRequiredService<TJob>());
+        }
 
         return services;
     }
@@ -403,13 +424,16 @@ public static class ServiceCollectionExtensions
             return new ConnectionPoolMetricsService(scopeFactory, logger);
         });
 
-        // Workers e serviços de background
-        services.AddHostedService<OutboxDispatcherWorker>();
-        services.AddHostedService<Arah.Infrastructure.Background.PayoutProcessingWorker>();
-        services.AddHostedService<Arah.Infrastructure.Background.WellnessRefundWorker>();
-        services.AddHostedService<Arah.Infrastructure.Background.SubscriptionRenewalWorker>();
-        services.AddHostedService<Arah.Infrastructure.Email.EmailQueueWorker>();
-        services.AddHostedService<Arah.Infrastructure.Email.EventReminderWorker>();
+        // Workers e serviços de background (TE-25.4). Cada um é uma tarefa periódica:
+        // BackgroundJobs:Mode=InProcess (padrão) roda em laço na API; Scheduled deixa o agendador
+        // externo chamar POST /api/v1/internal/jobs/run (plataformas que escalam a zero).
+        var backgroundJobs = Arah.Infrastructure.Background.BackgroundJobsOptions.From(configuration);
+        services.AddRecurringJob<OutboxDispatcherWorker>(backgroundJobs);
+        services.AddRecurringJob<Arah.Infrastructure.Background.PayoutProcessingWorker>(backgroundJobs);
+        services.AddRecurringJob<Arah.Infrastructure.Background.WellnessRefundWorker>(backgroundJobs);
+        services.AddRecurringJob<Arah.Infrastructure.Background.SubscriptionRenewalWorker>(backgroundJobs);
+        services.AddRecurringJob<Arah.Infrastructure.Email.EmailQueueWorker>(backgroundJobs);
+        services.AddRecurringJob<Arah.Infrastructure.Email.EventReminderWorker>(backgroundJobs);
 
         // Manter ArahDbContext temporariamente para compatibilidade (será removido na Fase 6)
         services.AddDbContext<ArahDbContext>(options =>

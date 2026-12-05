@@ -9,6 +9,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Operação — tarefas periódicas acionáveis por agendador (2026-12-05)
+
+- As seis tarefas periódicas da API (outbox de avisos, fila de e-mails, repasses, renovação de assinaturas, lembretes de evento e novas tentativas de estorno do bem-estar) passam a ter um modo `BackgroundJobs:Mode=Scheduled`: em vez de rodarem em laço, executam quando um agendador chama `POST /api/v1/internal/jobs/run` com o header `X-Arah-Jobs-Token`. Cada tarefa respeita seu intervalo, uma execução por vez. Serve para hospedar a API em plataformas que escalam a zero (Cloud Run + Cloud Scheduler). O padrão (`InProcess`) não muda.
+- O laço do outbox deixa de derrubar o processo quando o banco falha: registra o erro e tenta no ciclo seguinte. TE-25.4.
+
 ### Segurança operacional — produção exige banco durável (2026-12-05)
 
 - A API recusa subir em `Production` com `Persistence:Provider` diferente de `Postgres` ou sem `ConnectionStrings:Postgres`. Antes, a falta da variável caía em InMemory e os dados sumiam no reinício. Staging, Development e Testing não mudam. Primeiro passo do piloto gratuito (TE-25.1, proposto no PR #576).

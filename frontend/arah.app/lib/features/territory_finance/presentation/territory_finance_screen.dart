@@ -48,9 +48,12 @@ class _TerritoryFinanceScreenState extends ConsumerState<TerritoryFinanceScreen>
       if (!mounted) return;
       showErrorSnackBar(context, e is ApiException ? e.userMessage : AppLocalizations.of(context)!.errorLoad);
     } finally {
-      if (mounted) setState(() => _busy = false);
-      ref.invalidate(territoryFinanceTeamProvider);
-      ref.invalidate(territoryFinanceOverviewProvider);
+      // A tela pode ter fechado enquanto o pedido ia: sem ela, nada a recarregar.
+      if (mounted) {
+        setState(() => _busy = false);
+        ref.invalidate(territoryFinanceTeamProvider);
+        ref.invalidate(territoryFinanceOverviewProvider);
+      }
     }
   }
 

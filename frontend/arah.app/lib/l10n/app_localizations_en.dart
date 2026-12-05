@@ -5130,4 +5130,87 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resetPasswordResend => 'Send another link';
+
+  @override
+  String get territoryFinance => 'Territory finances';
+
+  @override
+  String territoryFinanceLead(String days) {
+    return 'Paid sales, fee and split in the territory over the last ${days} days.';
+  }
+
+  @override
+  String get territoryFinanceSales => 'Paid sales';
+
+  @override
+  String get territoryFinanceGross => 'Sold';
+
+  @override
+  String get territoryFinanceFee => 'Fee';
+
+  @override
+  String get territoryFinanceSplit => 'Fee split';
+
+  @override
+  String get territoryFinanceImplementer => 'Implementer';
+
+  @override
+  String get territoryFinanceFund => 'Territory fund';
+
+  @override
+  String get territoryFinancePlatform => 'Platform';
+
+  @override
+  String get territoryFinanceNet => 'Platform balance in the territory';
+
+  @override
+  String get territoryFinanceNoSales => 'No paid sales in this period.';
+
+  @override
+  String get territoryFinanceTeam => 'Finance team';
+
+  @override
+  String territoryFinanceTeamLead(String max) {
+    return 'Residents appointed by the curators to look after the territory finances. Up to ${max} people.';
+  }
+
+  @override
+  String get territoryFinanceTeamEmpty => 'No one on the finance team yet.';
+
+  @override
+  String territoryFinanceSince(String date) {
+    return 'Since ${date}';
+  }
+
+  @override
+  String get territoryFinanceAppoint => 'Appoint a resident';
+
+  @override
+  String get territoryFinanceAppointSearch => 'Search residents by name';
+
+  @override
+  String get territoryFinanceAppointNone => 'No residents found.';
+
+  @override
+  String territoryFinanceAppointed(String name) {
+    return '${name} is now on the finance team.';
+  }
+
+  @override
+  String get territoryFinanceRemove => 'Remove from the team';
+
+  @override
+  String get territoryFinanceLeave => 'Leave the team';
+
+  @override
+  String get territoryFinanceRemoved => 'Finance team updated.';
+
+  @override
+  String get territoryFinanceFull => 'The team is full.';
+
+  @override
+  String get territoryFinanceOnlyCurators => 'Only curators see the team; the numbers stay with the people they appoint.';
+
+  @override
+  String get territoryFinanceYou => 'You';
 }

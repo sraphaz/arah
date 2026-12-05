@@ -110,7 +110,11 @@ public sealed class JourneyResponseCache : IJourneyResponseCache
         // Fundação do território: muda quando alguém funda ou um morador entra.
         "/founding",
         // Cadastro fiscal da loja: a dona precisa ver na hora o que enviou e a conferência.
-        "/fiscal-profile"
+        "/fiscal-profile",
+        // Finanças do território: números e gestão mudam a cada venda e nomeação.
+        "/finance",
+        "/finance/managers",
+        "/finance/managers/candidates"
     };
 
     /// <summary>Perguntas enviadas e recebidas no mercado (mudam a cada pergunta).</summary>

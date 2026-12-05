@@ -1,6 +1,7 @@
 using Arah.Api.Contracts.Transactions;
 using Arah.Api.Security;
 using Arah.Application.Services;
+using Arah.Domain.Membership;
 using Arah.Domain.Users;
 using Microsoft.AspNetCore.Mvc;
 
@@ -25,7 +26,7 @@ public sealed class TerritoryPayoutsController : ControllerBase
 
     /// <summary>
     /// Payout consolidado por período (AC-55-5) — agrega o split das transações pagas. Dado financeiro do
-    /// território: exige login e a permissão de administrador do sistema (mesma regra do saldo da plataforma).
+    /// território: exige login e a gestão financeira do território (ou o administrador do sistema).
     /// </summary>
     [HttpGet("consolidated")]
     [ProducesResponseType(typeof(ConsolidatedPayoutResponse), StatusCodes.Status200OK)]
@@ -44,7 +45,8 @@ public sealed class TerritoryPayoutsController : ControllerBase
             return Unauthorized();
         }
 
-        if (!await _access.HasSystemPermissionAsync(user.User.Id, SystemPermissionType.SystemAdmin, cancellationToken))
+        // Gestão financeira do território (nomeada pela curadoria) ou administrador do sistema.
+        if (!await _access.HasCapabilityAsync(user.User.Id, territoryId, MembershipCapabilityType.FinancialManager, cancellationToken))
         {
             return Forbid();
         }

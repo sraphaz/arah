@@ -3,7 +3,7 @@ name: Deploy piloto GCP gratuito
 # Piloto custo zero (TE-25.3): API e BFF no Cloud Run, Postgres na e2-micro.
 # Só roda manualmente, com confirmação. Sem chave estática: GitHub OIDC + Workload Identity Federation.
 # Configuração (Settings → Variables): GCP_PROJECT_ID, GCP_REGION, GCP_WIF_PROVIDER, GCP_DEPLOY_SA,
-# GCP_VPC_NETWORK, GCP_VPC_SUBNET, ARAH_WEB_ORIGIN. Segredos ficam no Secret Manager (ver
+# GCP_VPC_NETWORK, GCP_VPC_SUBNET, ARAH_WEB_ORIGIN, ARAH_MEDIA_BUCKET, ARAH_MEDIA_S3_ENDPOINT. Segredos ficam no Secret Manager (ver
 # infrastructure/gcp-free/README.md), nunca no GitHub.
 
 on:
@@ -43,6 +43,8 @@ jobs:
           for v in PROJECT_ID; do [ -n "${!v}" ] || { echo "Variável $v ausente"; exit 1; }; done
           [ -n "${{ vars.GCP_WIF_PROVIDER }}" ] && [ -n "${{ vars.GCP_DEPLOY_SA }}" ] || { echo "WIF não configurado"; exit 1; }
           [ -n "${{ vars.ARAH_WEB_ORIGIN }}" ] || { echo "ARAH_WEB_ORIGIN ausente (CORS de produção)"; exit 1; }
+          # O disco do Cloud Run é temporário: sem armazenamento externo, fotos e anexos se perdem.
+          [ -n "${{ vars.ARAH_MEDIA_BUCKET }}" ] && [ -n "${{ vars.ARAH_MEDIA_S3_ENDPOINT }}" ] || { echo "Armazenamento de mídia (S3/R2) não configurado"; exit 1; }
 
       - uses: google-github-actions/auth@v2
         with:
@@ -78,8 +80,8 @@ jobs:
             --min-instances 0 --max-instances 1 --concurrency 40 \
             --network "${{ vars.GCP_VPC_NETWORK }}" --subnet "${{ vars.GCP_VPC_SUBNET }}" --vpc-egress private-ranges-only \
             --allow-unauthenticated \
-            --set-env-vars "ASPNETCORE_ENVIRONMENT=Production,Persistence__Provider=Postgres,Persistence__ApplyMigrations=true,BackgroundJobs__Mode=Scheduled,MediaStorage__EnableAsyncProcessing=false,Cors__AllowedOrigins__0=${{ vars.ARAH_WEB_ORIGIN }}" \
-            --set-secrets "ConnectionStrings__Postgres=arah-db-connection:latest,JWT__SIGNINGKEY=arah-jwt-signing-key:latest,BackgroundJobs__TriggerToken=arah-jobs-token:latest"
+            --set-env-vars "ASPNETCORE_ENVIRONMENT=Production,Persistence__Provider=Postgres,Persistence__ApplyMigrations=true,BackgroundJobs__Mode=Scheduled,Cors__AllowedOrigins__0=${{ vars.ARAH_WEB_ORIGIN }},MediaStorage__Provider=S3,MediaStorage__EnableAsyncProcessing=false,MediaStorage__S3BucketName=${{ vars.ARAH_MEDIA_BUCKET }},MediaStorage__S3Prefix=media/,MediaStorage__S3ServiceUrl=${{ vars.ARAH_MEDIA_S3_ENDPOINT }},MediaStorage__S3Region=us-east-1,MediaStorage__S3ForcePathStyle=true,Storage__Provider=S3,Storage__S3__Bucket=${{ vars.ARAH_MEDIA_BUCKET }},Storage__S3__ServiceUrl=${{ vars.ARAH_MEDIA_S3_ENDPOINT }},Storage__S3__Region=us-east-1,Storage__S3__ForcePathStyle=true" \
+            --set-secrets "ConnectionStrings__Postgres=arah-db-connection:latest,JWT__SIGNINGKEY=arah-jwt-signing-key:latest,BackgroundJobs__TriggerToken=arah-jobs-token:latest,MediaStorage__S3AccessKeyId=arah-media-access-key:latest,MediaStorage__S3SecretAccessKey=arah-media-secret-key:latest,Storage__S3__AccessKey=arah-media-access-key:latest,Storage__S3__SecretKey=arah-media-secret-key:latest"
           url=$(gcloud run services describe arah-api --project "$PROJECT_ID" --region "$REGION" --format='value(status.url)')
           echo "url=$url" >> "$GITHUB_OUTPUT"
           curl -sf --retry 10 --retry-delay 6 --retry-all-errors "$url/health" >/dev/null

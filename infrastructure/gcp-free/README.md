@@ -46,7 +46,20 @@ openssl rand -base64 48 | tr -d '\n' | gcloud secrets create arah-jwt-signing-ke
 openssl rand -hex 32 | tr -d '\n' | gcloud secrets create arah-jobs-token --data-file=-
 ```
 
-A connection string (`arah-db-connection`) é criada no passo 5, quando o IP interno da VM existir. São 4 segredos; a faixa gratuita cobre 6 versões ativas, então ao trocar um segredo desative a versão antiga.
+A connection string (`arah-db-connection`) é criada no passo 5, quando o IP interno da VM existir.
+
+### Fotos e anexos (obrigatório)
+
+O disco do Cloud Run é temporário: o que a API grava localmente some quando a instância é trocada. Use um bucket compatível com S3 — recomendado **Cloudflare R2** (10 GB e saída grátis). No painel da Cloudflare, crie o bucket e um token de API R2 com permissão de leitura e escrita só nesse bucket, e guarde as chaves:
+
+```bash
+printf '%s' '<access-key-id>' | gcloud secrets create arah-media-access-key --data-file=-
+printf '%s' '<secret-access-key>' | gcloud secrets create arah-media-secret-key --data-file=-
+```
+
+Variáveis no GitHub: `ARAH_MEDIA_BUCKET=<bucket>` e `ARAH_MEDIA_S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com`. O deploy falha se faltarem. Antes do go-live, teste um upload e um download de foto: se o R2 recusar os cabeçalhos de checksum do AWS SDK, use o bucket do Cloud Storage pela interoperabilidade S3 (chaves HMAC).
+
+São 6 segredos, exatamente a faixa gratuita de 6 versões ativas: ao trocar um segredo, desative a versão antiga.
 
 ## 4. Backup bucket
 
@@ -94,7 +107,7 @@ for role in roles/run.admin roles/artifactregistry.writer roles/iam.serviceAccou
 done
 # O Cloud Run roda com a conta padrão do Compute; ela precisa ler os segredos da API
 SA_RUN=$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')-compute@developer.gserviceaccount.com
-for s in arah-db-connection arah-jwt-signing-key arah-jobs-token; do
+for s in arah-db-connection arah-jwt-signing-key arah-jobs-token arah-media-access-key arah-media-secret-key; do
   gcloud secrets add-iam-policy-binding $s --member="serviceAccount:$SA_RUN" --role=roles/secretmanager.secretAccessor
 done
 
@@ -110,7 +123,7 @@ gcloud iam service-accounts add-iam-policy-binding "$SA_DEPLOY" --role=roles/iam
 echo "GCP_WIF_PROVIDER=$POOL/providers/github"; echo "GCP_DEPLOY_SA=$SA_DEPLOY"
 ```
 
-No GitHub (Settings → Secrets and variables → Actions → **Variables**): `GCP_PROJECT_ID`, `GCP_REGION=us-east1`, `GCP_WIF_PROVIDER`, `GCP_DEPLOY_SA`, `GCP_VPC_NETWORK=arah-vpc`, `GCP_VPC_SUBNET=arah-subnet`, `ARAH_WEB_ORIGIN`. Crie também o ambiente `gcp-free` com aprovação obrigatória.
+No GitHub (Settings → Secrets and variables → Actions → **Variables**): `GCP_PROJECT_ID`, `GCP_REGION=us-east1`, `GCP_WIF_PROVIDER`, `GCP_DEPLOY_SA`, `GCP_VPC_NETWORK=arah-vpc`, `GCP_VPC_SUBNET=arah-subnet`, `ARAH_WEB_ORIGIN`, `ARAH_MEDIA_BUCKET`, `ARAH_MEDIA_S3_ENDPOINT`. Crie também o ambiente `gcp-free` com aprovação obrigatória.
 
 ## 7. Deploy
 
@@ -130,9 +143,11 @@ Um job só (de 3 gratuitos por conta). O token fica visível para quem tem acess
 ## 9. Restore (testar antes do go-live — TE-25.5)
 
 ```bash
+# Rode na sua máquina (sua conta lê o bucket; a conta da VM só grava backups, não lê)
 gcloud storage ls "gs://$BUCKET/postgres/" | tail -1        # escolher o dump
-gcloud compute ssh arah-db --zone="$ZONE" --tunnel-through-iap -- \
-  "gcloud storage cat gs://$BUCKET/postgres/<arquivo>.dump | sudo docker exec -i arah-postgres pg_restore -U arah -d arah --clean --if-exists"
+gcloud storage cat "gs://$BUCKET/postgres/<arquivo>.dump" \
+  | gcloud compute ssh arah-db --zone="$ZONE" --tunnel-through-iap -- \
+      "sudo docker exec -i arah-postgres pg_restore -U arah -d arah --clean --if-exists"
 ```
 
 Registre o tempo total no PR do TE-25.5.

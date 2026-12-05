@@ -9,6 +9,13 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Mercado — Dinheiro sem corrida (2026-12-05)
+
+- **Um estorno por vez**: dois pedidos de estorno ao mesmo tempo (dois cliques, ou o aviso do provedor repetido) não devolvem o dinheiro duas vezes. A cobrança fica travada enquanto o estorno corre, e quem chega depois relê a cobrança já estornada. Vale para o mercado, para Pix pago em pedido cancelado e para o bem-estar.
+- **Confirmação e estorno do mesmo pedido nunca juntos**: a confirmação do pagamento segura o pedido até registrar a venda da loja, então um estorno não cai entre o "pago" e a venda (o que deixaria a venda estornada pronta para repasse).
+- **Repasse e estorno do mesmo pedido nunca juntos**: o repasse trava os pedidos do lote e relê a lista; um pedido estornado nesse meio-tempo não entra.
+- **Pagar e cancelar ao mesmo tempo**: o pedido só vira "pago" se ainda estiver esperando pagamento, e só é cancelado se ainda não foi pago. Se a exclusão de conta cancelar o pedido enquanto o Pix é conferido, o dinheiro volta para quem pagou.
+- A trava usa o próprio Postgres (`pg_advisory_lock`), então vale entre várias instâncias da API sem configuração nova.
 ### Conta — Sessões que sobrevivem ao deploy (2026-12-05)
 
 - **Antes**: as sessões (refresh tokens) ficavam na memória da API. Cada deploy ou reinício deslogava todo mundo, e com duas instâncias a renovação falhava quando caía na outra.
@@ -21,6 +28,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - **Agora**: o link é assinado pelo servidor (chave do deploy) e carrega a conta e a validade. Vale uma vez só: a assinatura inclui a senha atual, então depois da troca ele para de funcionar. Funciona em qualquer instância da API, sem guardar nada.
 - **API**: `POST /api/v1/auth/reset-password` com e-mail, código e senha nova. Link vencido, alterado, de outra conta ou já usado: 400 com a mesma mensagem. Trocar a senha encerra as sessões abertas (os refresh tokens deixam de valer).
 - **App**: "Esqueci minha senha" no passo da senha e a tela "Nova senha", que abre pelo link do e-mail (já preenchida) ou aceita o código colado. Link vencido oferece "Enviar outro link".
+- **Sem corrida**: a troca é feita sob trava por pessoa, então dois envios do mesmo link ao mesmo tempo trocam a senha uma vez. Senha nova só de espaços é recusada.
 - Só contas com senha recebem o link; quem entra com Google recupera o acesso pelo Google. A resposta a quem pede é sempre a mesma.
 - **Links de e-mail abrem no app**: no app web, os links chegavam como caminho (`/events/…`, `/orders/…`, `/reset-password?…`) e caíam no início. Agora abrem a tela certa (ou a seção mais próxima). O servidor web precisa devolver o app para esses caminhos.
 - Configurável: `Auth__PasswordReset__TokenTtlMinutes`, `Auth__PasswordReset__MinPasswordLength`, `Auth__PasswordReset__ResetUrlBase` (padrão `{BaseUrl}/reset-password`) e `Auth__PasswordReset__SigningKey` (padrão: a chave do JWT).

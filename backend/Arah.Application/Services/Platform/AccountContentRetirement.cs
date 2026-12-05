@@ -269,13 +269,13 @@ public sealed class AccountContentRetirement
         var canceled = 0;
         foreach (var listed in orders.Where(o => o.Status is CheckoutStatus.Created or CheckoutStatus.AwaitingPayment))
         {
-            // Relido logo antes de cancelar: um pagamento confirmado nesse meio-tempo não é sobrescrito. Se ele
-            // ainda chegar depois do cancelamento, o PaymentService devolve o dinheiro.
-            var order = await _checkouts!.GetByIdAsync(listed.Id, ct);
-            if (order is null || order.Status is not (CheckoutStatus.Created or CheckoutStatus.AwaitingPayment)) continue;
-            order.SetStatus(CheckoutStatus.Canceled, now);
-            await _checkouts.UpdateAsync(order, ct);
-            canceled++;
+            // Transição condicional: um pagamento confirmado nesse meio-tempo não é sobrescrito; se ele chegar
+            // depois do cancelamento, o PaymentService devolve o dinheiro.
+            if (await _checkouts!.TryTransitionAsync(listed.Id, new[] { CheckoutStatus.Created, CheckoutStatus.AwaitingPayment },
+                    CheckoutStatus.Canceled, null, now, ct))
+            {
+                canceled++;
+            }
         }
 
         return canceled;

@@ -2,6 +2,7 @@ using Amazon;
 using Amazon.S3;
 using Amazon.S3.Model;
 using Arah.Application.Interfaces.Media;
+using Arah.Infrastructure.FileStorage;
 using Arah.Infrastructure.Media;
 using Microsoft.Extensions.Options;
 using System.Text;
@@ -16,6 +17,7 @@ public sealed class S3MediaStorageService : IMediaStorageService, IDisposable
     private readonly MediaStorageOptions _options;
     private readonly IAmazonS3 _s3Client;
     private readonly string _bucketName;
+    private readonly bool _customEndpoint;
 
     public S3MediaStorageService(IOptions<MediaStorageOptions> options)
     {
@@ -37,11 +39,9 @@ public sealed class S3MediaStorageService : IMediaStorageService, IDisposable
             ForcePathStyle = _options.S3ForcePathStyle
         };
 
-        // Configurar endpoint customizado (para MinIO e outros S3-compatible)
-        if (!string.IsNullOrWhiteSpace(_options.S3ServiceUrl))
-        {
-            config.ServiceURL = _options.S3ServiceUrl.Trim();
-        }
+        // Endpoint compatível (GCS, R2, MinIO): sem upload em blocos com checksum
+        S3CompatibleEndpoint.Configure(config, _options.S3ServiceUrl);
+        _customEndpoint = S3CompatibleEndpoint.IsCustom(_options.S3ServiceUrl);
 
         // Criar credenciais se fornecidas
         if (!string.IsNullOrWhiteSpace(_options.S3AccessKeyId) && !string.IsNullOrWhiteSpace(_options.S3SecretAccessKey))
@@ -70,15 +70,8 @@ public sealed class S3MediaStorageService : IMediaStorageService, IDisposable
         // Gerar storage key (caminho no S3)
         var storageKey = GenerateStorageKey(mimeType, fileName);
 
-        var request = new PutObjectRequest
-        {
-            BucketName = _bucketName,
-            Key = storageKey,
-            InputStream = stream,
-            ContentType = mimeType,
-            ServerSideEncryptionMethod = ServerSideEncryptionMethod.AES256,
-            CannedACL = S3CannedACL.Private // URLs assinadas são usadas para acesso
-        };
+        // Na AWS: AES256 + ACL privada (URLs assinadas são usadas para acesso)
+        var request = S3CompatibleEndpoint.PutRequest(_bucketName, storageKey, stream, mimeType, _customEndpoint);
 
         await _s3Client.PutObjectAsync(request, cancellationToken);
 

@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — fotos e anexos em armazenamento S3 compatível fora da AWS (2026-12-05)
+
+- Com `ServiceUrl` configurado (Google Cloud Storage, Cloudflare R2, MinIO), o envio deixa de usar upload em blocos com checksum e cabeçalhos de ACL/criptografia por objeto, que esses provedores recusam. Na AWS nada muda. Necessário para o piloto gratuito.
+
 ### Corrigido — lembrete de evento enviado em dobro (2026-12-05)
 
 - O lembrete de 24 h buscava eventos numa janela de 2 h e rodava a cada 1 h, então cada participante recebia o mesmo e-mail duas vezes. Agora cada execução trata só o trecho seguinte ao anterior (`[início, agora + 24 h)`). Se a fila de e-mail recusar ou der erro, a próxima execução recomeça no evento que falhou e só manda para quem ficou sem lembrete. Num reinício do processo, a primeira janela volta a ser de 1 h. TE-25.8.

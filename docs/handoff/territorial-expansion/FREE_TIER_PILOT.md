@@ -2,6 +2,8 @@
 
 Data: 2026-12-05. Estado: proposta para decisão humana. Limites de planos gratuitos foram consultados em 2026-12-05 e **mudam sem aviso** (a Oracle reduziu o Always Free pela metade em junho de 2026); revalidar antes de contratar.
 
+**Situação (2026-12-05):** implantado no projeto `arah-piloto` (us-east1) com [`infrastructure/gcp-free/bootstrap.sh`](../../../infrastructure/gcp-free/README.md): API e BFF no Cloud Run, Postgres na e2-micro, agendador ativo, orçamento de alerta. Mídia no próprio Cloud Storage (interoperabilidade S3), em vez de R2. Instruções de teste no [README](../../../README.md).
+
 ## Ideia central
 
 Para 1–3 territórios **não é preciso** Core separado, diretório de rotas, provisionamento automático nem célula por território. O Arah já é multi-território numa instalação só (território-first, flags por território, F14 para proposta e curadoria). O piloto gratuito é **uma célula compartilhada** com os territórios dentro, rodando a mesma imagem que rodará no futuro. O que ele precisa é ser durável, ter backup testado e isolamento comprovado entre territórios.

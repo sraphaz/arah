@@ -67,4 +67,14 @@ public sealed class EventReminderWorkerTests
         Assert.Equal(Now, start);
         Assert.Equal(Now.AddHours(24), end);
     }
+
+    [Fact]
+    public void NextWindowStart_AfterFailure_RestartsAtTheFailedEvent()
+    {
+        var end = Now.AddHours(24);
+        var failed = Now.AddHours(23).AddMinutes(10);
+
+        Assert.Equal(end, EventReminderWorker.NextWindowStart(end, null));
+        Assert.Equal(failed, EventReminderWorker.NextWindowStart(end, failed));
+    }
 }

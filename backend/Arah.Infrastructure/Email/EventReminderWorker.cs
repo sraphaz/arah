@@ -24,6 +24,10 @@ public sealed class EventReminderWorker : BackgroundService
     // exatamente aí, sem sobrepor (lembrete duplicado) nem deixar buraco.
     private DateTime? _lastWindowEndUtc;
 
+    // Quem já recebeu o lembrete de cada evento (até o evento começar). Quando uma falha faz a janela
+    // ser reprocessada, só quem ficou sem lembrete recebe de novo.
+    private readonly Dictionary<(Guid EventId, Guid UserId), DateTime> _remindersSent = new();
+
     public EventReminderWorker(
         IServiceScopeFactory scopeFactory,
         ILogger<EventReminderWorker> logger)
@@ -97,6 +101,15 @@ public sealed class EventReminderWorker : BackgroundService
         _logger.LogInformation("Found {Count} events starting in 24 hours", events.Count);
 
         var emailsSent = 0;
+        DateTime? earliestFailedStartUtc = null;
+        void MarkFailed(DateTime startsAtUtc)
+        {
+            if (earliestFailedStartUtc is null || startsAtUtc < earliestFailedStartUtc)
+            {
+                earliestFailedStartUtc = startsAtUtc;
+            }
+        }
+
         foreach (var evt in events)
         {
             try
@@ -138,7 +151,7 @@ public sealed class EventReminderWorker : BackgroundService
 
                 foreach (var user in users)
                 {
-                    if (string.IsNullOrWhiteSpace(user.Email))
+                    if (string.IsNullOrWhiteSpace(user.Email) || _remindersSent.ContainsKey((evt.Id, user.Id)))
                     {
                         continue;
                     }
@@ -180,22 +193,40 @@ public sealed class EventReminderWorker : BackgroundService
                         Body = string.Empty
                     };
 
-                    await emailQueueService.EnqueueEmailAsync(
+                    var enqueued = await emailQueueService.EnqueueEmailAsync(
                         emailMessage,
                         EmailQueuePriority.Normal,
                         cancellationToken: cancellationToken);
 
+                    if (enqueued.IsFailure)
+                    {
+                        _logger.LogWarning("Reminder for event {EventId} not enqueued; will retry", evt.Id);
+                        MarkFailed(evt.StartsAtUtc);
+                        continue;
+                    }
+
+                    _remindersSent[(evt.Id, user.Id)] = evt.StartsAtUtc;
                     emailsSent++;
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 _logger.LogError(ex, "Error processing reminder for event {EventId}", evt.Id);
+                MarkFailed(evt.StartsAtUtc);
             }
         }
 
-        _lastWindowEndUtc = reminderWindowEnd;
+        // Com falha, a próxima janela recomeça no primeiro evento que falhou (quem já recebeu é pulado).
+        _lastWindowEndUtc = NextWindowStart(reminderWindowEnd, earliestFailedStartUtc);
+        foreach (var key in _remindersSent.Where(entry => entry.Value < now).Select(entry => entry.Key).ToList())
+        {
+            _remindersSent.Remove(key);
+        }
     }
+
+    /// <summary>Onde a próxima janela começa: no fim da atual, ou no primeiro evento cujo lembrete falhou.</summary>
+    public static DateTime NextWindowStart(DateTime windowEndUtc, DateTime? earliestFailedStartUtc) =>
+        earliestFailedStartUtc is { } failed && failed < windowEndUtc ? failed : windowEndUtc;
 
     /// <summary>
     /// Janela de eventos a lembrar: <c>[início, fim)</c> com fim = agora + 24 h. Na primeira execução o

@@ -23,6 +23,7 @@ import 'features/demands/presentation/trades_screen.dart';
 import 'features/metrics/presentation/metrics_screen.dart';
 import 'features/profile/presentation/screens/person_profile_screen.dart';
 import 'features/auth/presentation/screens/login_screen.dart';
+import 'features/auth/presentation/screens/reset_password_screen.dart';
 import 'features/auth/presentation/providers/auth_state_provider.dart';
 import 'features/home/presentation/screens/main_shell_screen.dart';
 import 'features/map/presentation/screens/map_screen.dart';
@@ -79,6 +80,31 @@ GoRoute _fadeRoute({
   );
 }
 
+/// Links de e-mail chegam como caminho (`/reset-password?token=…`, `/events/{id}`, `/orders/{id}`), não como
+/// `#/…`: o app abre a tela certa (o servidor web precisa devolver o app para esses caminhos). Caminho sem tela
+/// própria cai na seção mais próxima; desconhecido vai para o início.
+String initialLocationFor(Uri base) {
+  if (base.fragment.isNotEmpty) return '/';
+  final segments = base.pathSegments.where((s) => s.isNotEmpty && s != 'index.html').toList();
+  if (segments.isEmpty) return '/';
+  final first = segments.first;
+  final query = base.hasQuery ? '?${base.query}' : '';
+  switch (first) {
+    case 'reset-password':
+      return '/reset-password$query';
+    case 'events':
+      return '/events';
+    case 'alerts':
+      return '/alerts';
+    case 'orders':
+      return '/marketplace';
+    case 'chat' || 'group-buys' || 'stays' || 'deliveries' || 'demands' || 'people':
+      return segments.length > 1 ? '/$first/${segments[1]}' : '/$first';
+    default:
+      return '/';
+  }
+}
+
 /// Rotas com guard de auth e onboarding: sem token → /login; com token sem território → /onboarding; com território → /home.
 final goRouterProvider = Provider<GoRouter>((ref) {
   final config = ref.watch(appConfigProvider);
@@ -91,7 +117,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
   final hasTerritory = territory.valueOrNull != null && territory.valueOrNull!.isNotEmpty;
 
   return GoRouter(
-    initialLocation: '/',
+    initialLocation: initialLocationFor(Uri.base),
     redirect: (BuildContext context, GoRouterState state) {
       final location = state.matchedLocation;
 
@@ -99,6 +125,8 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       if (location == '/design-system' && DesignSystemGalleryScreen.enabled) {
         return null;
       }
+      // Nova senha pelo link do e-mail: abre com ou sem sessão.
+      if (location == '/reset-password') return null;
       if (auth.isLoading) return null;
       if (!hasToken) {
         if (location == '/login') return null;
@@ -130,6 +158,13 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/login',
         builder: (_, __) => LoginScreen(bffBaseUrl: config.bffBaseUrl),
+      ),
+      GoRoute(
+        path: '/reset-password',
+        builder: (_, state) => ResetPasswordScreen(
+          email: state.uri.queryParameters['email'],
+          token: state.uri.queryParameters['token'],
+        ),
       ),
       GoRoute(
         path: '/onboarding',

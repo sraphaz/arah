@@ -1,6 +1,6 @@
 # Piloto gratuito no Google Cloud (TE-25.3)
 
-API e BFF no **Cloud Run** (escala a zero), Postgres 16 numa **e2-micro** gratuita, tarefas periódicas pelo **Cloud Scheduler**, backup no **Cloud Storage**. Tudo em `us-east1`. Decisão e limites em [FREE_TIER_PILOT](../../docs/handoff/territorial-expansion/FREE_TIER_PILOT.md) (PR #576).
+API e BFF no **Cloud Run** (escala a zero), Postgres 16 numa **e2-micro** gratuita, tarefas periódicas pelo **Cloud Scheduler**, backup no **Cloud Storage**. Tudo em `us-east1`. Decisão e limites no documento do piloto gratuito da expansão territorial (PR #576, `docs/handoff/territorial-expansion/FREE_TIER_PILOT.md`, ainda não mesclado).
 
 > Nada aqui é executado pelo CI. Cada comando cria recursos na conta de quem roda. Confira a conta de faturamento: a cota grátis é **por conta de faturamento**, somando todos os projetos dela.
 
@@ -79,7 +79,7 @@ gcloud storage buckets add-iam-policy-binding "gs://$BUCKET" --member="serviceAc
 gcloud compute instances create arah-db --zone="$ZONE" --machine-type=e2-micro \
   --image-family=debian-12 --image-project=debian-cloud \
   --boot-disk-size=30GB --boot-disk-type=pd-standard \
-  --subnet=arah-subnet --tags=arah-db \
+  --subnet=arah-subnet --tags=arah-db --no-address \
   --service-account="$SA_DB" --scopes=cloud-platform \
   --metadata=arah-backup-bucket="$BUCKET",arah-db-name=arah,arah-db-user=arah \
   --metadata-from-file=startup-script=infrastructure/gcp-free/postgres-vm-startup.sh
@@ -91,6 +91,19 @@ printf 'Host=%s;Port=5432;Database=arah;Username=arah;Password=%s;Pooling=true;M
 ```
 
 Disco `pd-standard` de 30 GB e a própria e2-micro estão na faixa gratuita **somente** em us-west1, us-central1 e us-east1.
+
+`--no-address`: a VM fica sem IP público (IPv4 externo é cobrado à parte). Para ela baixar pacotes e a imagem do Postgres, ative o **Private Google Access** e um **Cloud NAT** só durante a instalação, e remova o NAT depois (o NAT é cobrado por hora):
+
+```bash
+gcloud compute networks subnets update arah-subnet --region="$REGION" --enable-private-ip-google-access
+gcloud compute routers create arah-router --network=arah-vpc --region="$REGION"
+gcloud compute routers nats create arah-nat --router=arah-router --region="$REGION" \
+  --auto-allocate-nat-external-ips --nat-all-subnet-ip-ranges
+# ... depois que o startup script terminar (docker ps mostra arah-postgres):
+gcloud compute routers nats delete arah-nat --router=arah-router --region="$REGION" --quiet
+```
+
+Com o NAT removido, backups e leitura de segredos continuam pelo Private Google Access; atualizações de pacotes exigem recriar o NAT temporariamente.
 
 ## 6. Artifact Registry e conta de deploy (sem chave estática)
 

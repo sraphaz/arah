@@ -11,7 +11,7 @@ namespace Arah.Infrastructure.Background;
 /// <summary>
 /// Background worker que processa payouts automaticamente baseado nas configurações de cada território.
 /// </summary>
-public sealed class PayoutProcessingWorker : BackgroundService
+public sealed class PayoutProcessingWorker : BackgroundService, IRecurringJob
 {
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<PayoutProcessingWorker> _logger;
@@ -24,6 +24,15 @@ public sealed class PayoutProcessingWorker : BackgroundService
         _scopeFactory = scopeFactory;
         _logger = logger;
     }
+
+    /// <inheritdoc />
+    public string Name => "payouts";
+
+    /// <inheritdoc />
+    public TimeSpan Interval => _pollInterval;
+
+    /// <inheritdoc />
+    public Task RunOnceAsync(CancellationToken cancellationToken) => ProcessPayoutsAsync(cancellationToken);
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {

@@ -17,6 +17,7 @@
 **Fundação de territórios (FASE14, app + API)**: 🔄 1ª entrega. A primeira pessoa dentro do contorno funda o território (residência verificada e curadoria provisória até o mínimo de moradores ou o prazo, configuráveis). A conferência de residência usa o contorno do IBGE, e há um território por município. Ao fechar, a eleição de curadoria dá a curadoria aos mais votados e encerra a fundação  
 **Proposta de território (FASE14, app + API)**: ✅ território desenhado no mapa dentro de um município ativo vai para a fila da curadoria dele (aprovar ou recusar com motivo, quem propôs é avisado); sem território-mãe ativo, a administração decide  
 **Termos, LGPD e segurança (app)**: ✅ aceite de termos/privacidade antes do app, leitura em Configurações, exportar dados, excluir conta, denunciar post/pessoa/conteúdo das funções da comunidade (com o que e o porquê na fila da curadoria) e bloquear (jornadas `terms`, `privacy`, `reports`, `blocks` no BFF). Excluir conta apaga a conta de recebimento, encerra o que estava em andamento nas funções da comunidade, no mercado (lojas, produtos, pedidos não pagos) e nos eventos, apaga a foto e revoga o login; com vendas esperando repasse, pede para concluir antes. A exportação inclui tudo (comunidade, mensagens, mercado, mapa, arquivos, assinaturas); limites de uso por pessoa  
+**Produção exige banco durável (FASE54, API)**: ✅ código — a API não sobe em `Production` com persistência em memória ou sem connection string (TE-25.1)  
 **Notificações (app)**: ✅ marcar todas como lidas, hora relativa e toque que abre o assunto; leitura persiste em Postgres  
 **Push (app + API)**: ✅ código pronto — Firebase Cloud Messaging (HTTP v1) no Android e no iOS: todo aviso vai como push, tocar abre o assunto, token real do aparelho (troca de conta passa o token), tokens inválidos desativam o aparelho. Liga com a conta de serviço no deploy e a configuração do app no build ([guia](./ops/PUSH_FIREBASE.md)); web pendente  
 **Configurações (app)**: ✅ editar perfil com foto, idioma do app (pt/en), privacidade das conexões, LGPD e termos  
@@ -27,6 +28,7 @@
 **Piloto gratuito no GCP (FASE54)**: 🔄 roteiro e workflow manual prontos; nada implantado (TE-25.3)  
 **Moeda (UX)**: ✅ valores em reais no formato do idioma (R$ 18,00)  
 **Mercado: estoque e e-mails (FASE55)**: ✅ estoque opcional por produto (segura unidades de pedidos não pagos por `Marketplace__CheckoutHoldMinutes`), e-mail de pedido só após o pagamento, links pelo `BaseUrl` do deploy  
+**Recuperação de senha (FASE13, app + API)**: ✅ "Esqueci minha senha" no login envia um link assinado, que vale uma vez e vence em `Auth__PasswordReset__TokenTtlMinutes` (padrão 60); a tela "Nova senha" troca a senha e encerra as sessões abertas  
 **Segurança do mercado (FASE55)**: ✅ transações só para comprador, loja ou administrador; estorno devolve o dinheiro no provedor antes do ledger; desligar 2FA exige código; consolidado de repasses só para administrador  
 **Dinheiro sem corrida (FASE55)**: ✅ um estorno por cobrança de cada vez (mercado e bem-estar), repasse e estorno do mesmo pedido nunca juntos, pagamento que chega com o pedido já cancelado é devolvido em vez de sobrescrever o cancelamento  
 **Pagamentos reais (FASE6/7, API)**: 🔄 provedor desacoplado (`IPaymentProvider`) com o Asaas como primeira implementação: cobrança Pix e cartão do checkout do mercado e webhook. Liga com `Payments:Provider=asaas` e as chaves no deploy ([guia](./ops/PAGAMENTOS_PROVEDOR.md)). "Receber pelo Arah" (conta de recebimento com CPF/CNPJ e chave Pix; repasses só para conta ativa) pronto, com a subconta do Asaas pendente. Split, hospedagem e compra coletiva com pagamento vêm a seguir  
@@ -47,6 +49,7 @@
 **Conversa e conta (UX onda 3)**: 🔄 detalhe do post com comentários na tela, chat em balões, caixa de entrada de DMs em páginas, Salvos (no servidor, iguais em qualquer aparelho) e Configurações  
 **Telas secundárias (UX onda 1)**: 🔄 fundo do tema, cabeçalho de voltar do handoff, textos e estados vazios; ondas 2 (telas principais) e 3 (funcionalidades que faltam) pendentes
 **Capacidade hídrica**: 💧 **Corpos d'água curáveis** — [CORPOS_DAGUA_TERRITORIO](./backlog-api/CORPOS_DAGUA_TERRITORIO.md); ponte WA-E1…E4 ✅; **WA-N1** NaturalAsset ponto (FASE24.0a)  
+**Tarefas periódicas por agendador (FASE54, API)**: ✅ código — `BackgroundJobs:Mode=Scheduled` + `POST /api/v1/internal/jobs/run` para hospedar a API escalando a zero (TE-25.4)  
 **Fases em Andamento**: FASE54 (ops), FASE55 (backend), FASE62 (62.0)
 **Fases Complementares**: 1 (Fase 14.5)  
 **Fases Pendentes**: [Calcular: Total - Completas - Complementares - Fase 17]

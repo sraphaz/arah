@@ -14,4 +14,7 @@ public interface IRefreshTokenStore
     /// Valida o refresh token e retorna o userId. Se oneTimeUse, invalida o token após uso.
     /// </summary>
     Task<Guid?> ConsumeAsync(string token, CancellationToken cancellationToken = default);
+
+    /// <summary>Invalida todos os refresh tokens da pessoa (ex.: depois de trocar a senha).</summary>
+    void RevokeAll(Guid userId);
 }

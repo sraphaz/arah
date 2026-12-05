@@ -24,6 +24,8 @@ curl -fsSL https://raw.githubusercontent.com/sraphaz/arah/main/infrastructure/gc
 curl -fsSL https://raw.githubusercontent.com/sraphaz/arah/main/infrastructure/gcp-free/firebase-public-config.sh | PROJECT_ID=<projeto> bash
 ```
 
+Primeiro administrador (depois de a pessoa criar a conta no app): `PROJECT_ID=<projeto> ADMIN_EMAIL=<e-mail> bash grant-admin.sh`.
+
 Atualizar o piloto para uma versão nova de `main`: rodar o `bootstrap.sh` de novo com `IMAGE_SHA=<commit>` (e `FIREBASE_PROJECT_ID=<projeto>` para conferir os tokens do login com Google).
 
 ## 0. Variáveis

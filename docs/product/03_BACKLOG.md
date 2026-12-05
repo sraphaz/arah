@@ -1,9 +1,9 @@
 # Backlog
 
-**Versão**: 2.2  
+**Versão**: 2.3  
 **Data**: 2025-01-20  
-**Última Atualização**: 2026-02-06  
-**Status**: ✅ MVP Completo + Fases 1-8 Implementadas
+**Última Atualização**: 2026-12-05  
+**Status**: ✅ MVP e fases 1–16 · 🔄 economia local em 1ª entrega · ✅ bem-estar. Estado detalhado: [STATUS_FASES](../STATUS_FASES.md)
 
 ---
 
@@ -75,7 +75,7 @@
 
 ## Epic 3 — Postagem e GeoAnchor
 ### Feature: Criação de post
-- [POST-MVP] **Post com múltiplas mídias**
+- [POST-MVP] **Post com múltiplas mídias** *(já desenvolvido)*
   - Critérios de aceite:
     - Post pode conter mais de uma mídia.
 - [MVP] **Post com múltiplos GeoAnchors**
@@ -95,7 +95,7 @@
     - Termos de aceite de papel: `VISITOR` tem acesso apenas a conteúdo público; `RESIDENT` validado acessa conteúdo restrito do território.
 
 ### Feature: Friends (círculo interno)
-- [POST-MVP] **Solicitação e aceite de amizade**
+- [POST-MVP] **Solicitação e aceite de amizade** *(já desenvolvido)*
 - [POST-MVP] **Stories visíveis apenas para friends**
 
 ## Epic 5 — Moderação e segurança
@@ -213,26 +213,26 @@
     - Taxa de plataforma aplicável (configurável por território).
 
 ### Feature: Espaços e Prestadores de Wellness
-- [POST-MVP] **Cadastro de espaços de wellness**
+- [POST-MVP] **Cadastro de espaços de wellness** *(já desenvolvido)*
   - Critérios de aceite:
     - Espaços físicos (yoga centers, espaços holísticos, spas, centros de bem-estar) podem se cadastrar no território.
     - Formulário inclui: nome, descrição, endereço, fotos, tipos de serviços oferecidos (yoga, massagem, terapia sonora, etc.), capacidade, equipamentos disponíveis, políticas de uso.
     - Espaço pode compartilhar agenda (horários disponíveis para profissionais marcarem).
     - Agenda compartilhada mostra: dias da semana, horários livres/ocupados, duração de slots, regras de reserva (antecipação mínima, cancelamento).
     - Status do espaço: pendente, ativo, inativo, suspenso.
-- [POST-MVP] **Cadastro de prestadores de serviços de wellness**
+- [POST-MVP] **Cadastro de prestadores de serviços de wellness** *(já desenvolvido)*
   - Critérios de aceite:
     - Profissionais (professores de yoga, massagistas, terapeutas de som, etc.) podem criar perfil de prestador.
     - Formulário inclui: especialidades, certificações, experiência, descrição, fotos, preços, área de atuação.
     - Prestador pode ter agenda pessoal (horários disponíveis para atender clientes).
     - Verificação de identidade obrigatória.
-- [POST-MVP] **Busca de espaços e prestadores**
+- [POST-MVP] **Busca de espaços e prestadores** *(já desenvolvido)*
   - Critérios de aceite:
     - Busca permite encontrar espaços e prestadores separadamente ou combinados.
     - Filtros para espaços: tipo de serviço, localização, capacidade, equipamentos, disponibilidade de agenda compartilhada.
     - Filtros para prestadores: especialidade, certificações, localização, preço, avaliações.
     - Resultados mostram: perfil resumido, disponibilidade, distância, avaliações.
-- [POST-MVP] **Reserva de horários em espaços compartilhados**
+- [POST-MVP] **Reserva de horários em espaços compartilhados** *(já desenvolvido)*
   - Critérios de aceite:
     - Prestador pode visualizar agenda compartilhada de um espaço.
     - Prestador pode solicitar reserva de horário específico na agenda do espaço.
@@ -240,15 +240,29 @@
     - Espaço recebe notificação e pode aprovar, rejeitar ou fazer contraproposta.
     - Após aprovação, horário fica reservado e aparece como ocupado na agenda do espaço.
     - Prestador pode cancelar reserva (conforme políticas do espaço).
-- [POST-MVP] **Gestão de agenda compartilhada**
+- [POST-MVP] **Gestão de agenda compartilhada** *(já desenvolvido)*
   - Critérios de aceite:
     - Espaço pode definir horários disponíveis para reserva (slots recorrentes ou pontuais).
     - Espaço pode bloquear horários (manutenção, eventos privados).
     - Espaço pode ver todas as reservas pendentes e confirmadas.
     - Espaço pode definir regras: antecipação mínima, duração mínima/máxima, cancelamento.
-- [POST-MVP] **Integração com clientes**
+- [POST-MVP] **Integração com clientes** *(já desenvolvido)*
   - Critérios de aceite:
     - Clientes podem buscar prestadores e ver em quais espaços eles atendem.
     - Cliente pode agendar sessão diretamente com prestador (usa agenda pessoal do prestador ou espaço reservado).
     - Sistema mostra disponibilidade do prestador considerando reservas em espaços e agenda pessoal.
     - Integração com pagamentos para sessões agendadas.
+
+## Epic 11 — Economia local e funções da comunidade (1ª entrega, 2026-12)
+
+Critérios de aceite completos nas specs indicadas; o funcionamento está na [documentação funcional](../funcional/README.md).
+
+- [POST-MVP] **Compra coletiva** *(1ª entrega)* — rodadas com meta, faixas de preço e prazo; entrar, fechar e cancelar com avisos ([spec](../specs/features/F17-compra-coletiva.spec.yaml)).
+- [POST-MVP] **Hospedagem** *(1ª entrega)* — anunciar, reservar, aceitar, check-in e check-out; noites nunca se cruzam ([spec](../specs/features/F18-hospedagem.spec.yaml)).
+- [POST-MVP] **Demandas e ofertas** *(1ª entrega)* — pedir ao território, ofertas privadas, escolher e concluir ([spec](../specs/features/F19-demandas-ofertas.spec.yaml)).
+- [POST-MVP] **Trocas** *(1ª entrega)* — dar e querer sem dinheiro, propostas e escolha ([spec](../specs/features/F20-trocas.spec.yaml)).
+- [POST-MVP] **Entregas entre vizinhos** *(1ª entrega)* — entregadores, aceite único e atômico, retirar e entregar ([spec](../specs/features/F21-entregas.spec.yaml)).
+- [POST-MVP] **Carteira territorial** *(1ª entrega)* — créditos da curadoria, envios idempotentes, ajustes da moeda ([spec](../specs/features/F22-carteira-territorial.spec.yaml)).
+- [POST-MVP] **Gestão financeira do território** *(já desenvolvido)* — curadoria nomeia quem vê as finanças ([spec](../specs/features/F55-gestao-financeira.spec.yaml)).
+- [POST-MVP] **Pagamento pelo app nas funções da comunidade** — depende do provedor de pagamento ligado no piloto.
+

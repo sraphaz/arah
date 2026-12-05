@@ -25,6 +25,7 @@
 **Residência (app)**: ✅ verificação pela localização ou por comprovante privado (curadoria); pedidos para morar aprovados ou recusados no app (comprovante do pedido privado, só a curadoria vê)  
 **Mensagens diretas (app + API)**: ✅ caixa de entrada, abrir conversa pelo ⋯ de post/comentário, flag por território, bloqueio e quem pode receber; lido ao abrir e ponto de não lida sem bloqueados  
 **Perfil de outra pessoa (app)**: ✅ perfil público com números e interesses, mensagem, conexão, denunciar e bloquear; aberto pelo feed, comentários, eventos e menu ⋯  
+**BFF na web publicada (FASE54)**: ✅ código — CORS aceita origens HTTPS de `Bff:AllowedOrigins`  
 **Moeda (UX)**: ✅ valores em reais no formato do idioma (R$ 18,00)  
 **Mercado: estoque e e-mails (FASE55)**: ✅ estoque opcional por produto (segura unidades de pedidos não pagos por `Marketplace__CheckoutHoldMinutes`), e-mail de pedido só após o pagamento, links pelo `BaseUrl` do deploy  
 **Recuperação de senha (FASE13, app + API)**: ✅ "Esqueci minha senha" no login envia um link assinado, que vale uma vez e vence em `Auth__PasswordReset__TokenTtlMinutes` (padrão 60); a tela "Nova senha" troca a senha e encerra as sessões abertas  

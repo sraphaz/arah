@@ -242,7 +242,16 @@ public sealed class OutboxDispatcherWorker : BackgroundService
                 message.Id);
 
             await inboxRepository.AddAsync(notification, cancellationToken);
-            pushes.Add(new PendingPush(recipient, payload.Title, payload.Body ?? string.Empty,
+
+            // Push só onde a configuração permite: tipo configurado sem "Push" fica só no app.
+            var allowsPush = true;
+            if (notificationConfig?.IsSuccess == true && notificationConfig.Value is not null &&
+                notificationConfig.Value.NotificationTypes.TryGetValue(payload.Kind, out var pushTypeConfig))
+            {
+                allowsPush = pushTypeConfig.AllowedChannels.Contains("Push", StringComparer.OrdinalIgnoreCase);
+            }
+
+            if (allowsPush) pushes.Add(new PendingPush(recipient, payload.Title, payload.Body ?? string.Empty,
                 PushData(payload.Kind, notification.Id, payload.Data)));
 
             // Enfileirar email se apropriado

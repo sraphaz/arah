@@ -36,6 +36,9 @@ abstract class PushMessagingClient {
 
   /// Push que chegou com o app na frente (o sistema não mostra; o app atualiza os avisos).
   Stream<Map<String, dynamic>> get receivedInForeground;
+
+  /// Apaga o token deste aparelho no Firebase (ao sair da conta).
+  Future<void> deleteToken();
 }
 
 /// Push pelo Firebase Cloud Messaging (Android e iOS). Na web e sem Firebase configurado, fica desligado.
@@ -83,6 +86,16 @@ class FirebasePushMessagingClient implements PushMessagingClient {
   @override
   Stream<Map<String, dynamic>> get receivedInForeground =>
       _available ? FirebaseMessaging.onMessage.map((m) => m.data) : const Stream.empty();
+
+  @override
+  Future<void> deleteToken() async {
+    if (!_available) return;
+    try {
+      await FirebaseMessaging.instance.deleteToken();
+    } catch (_) {
+      // Sem rede: o servidor já tirou o aparelho da conta.
+    }
+  }
 }
 
 final pushMessagingClientProvider = Provider<PushMessagingClient>((ref) => FirebasePushMessagingClient());

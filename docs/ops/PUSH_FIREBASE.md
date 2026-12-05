@@ -27,7 +27,7 @@ Em *Configurações do projeto → Seus apps*, copie os valores e crie estas **v
 | `FIREBASE_IOS_APP_ID` | App ID do app iOS (`1:…:ios:…`) |
 
 O CD gera `firebase_defines.json` com elas e passa ao `flutter build` (`--dart-define-from-file`).
-Rodando local: `flutter run --dart-define=FIREBASE_API_KEY=… --dart-define=…`.
+Rodando local: passe as mesmas chaves com `--dart-define` no `flutter run` (uma por variável da tabela).
 
 ## 3. Conta de serviço (segredo, só no deploy da API)
 

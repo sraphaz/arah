@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -9,12 +8,14 @@ import '../../app_router.dart';
 import '../../features/auth/data/repositories/auth_repository.dart';
 import '../../features/auth/presentation/providers/auth_state_provider.dart';
 import '../../features/notifications/presentation/providers/notifications_provider.dart';
-import '../providers/app_providers.dart';
+import '../providers/territory_provider.dart';
+import '../push/push_device_registry.dart';
 import '../push/push_messaging.dart';
 
 /// Push do aparelho: com a pessoa logada, registra no BFF (`me/devices`) o token real do Firebase
 /// Cloud Messaging (e o novo, quando o Firebase troca). Tocar num push abre o assunto; push com o app
-/// aberto atualiza os avisos. Sem Firebase configurado (ou na web), nada é registrado.
+/// aberto atualiza os avisos. Sem Firebase configurado (ou na web), nada é registrado. Sair da conta
+/// tira o aparelho do push dela (`PushDeviceRegistry.unregister`, chamado no logout).
 class DeviceRegistrationListener extends ConsumerStatefulWidget {
   const DeviceRegistrationListener({super.key, required this.child});
 
@@ -25,8 +26,12 @@ class DeviceRegistrationListener extends ConsumerStatefulWidget {
 }
 
 class _DeviceRegistrationListenerState extends ConsumerState<DeviceRegistrationListener> {
-  String? _registeredToken;
   final _subscriptions = <StreamSubscription<Object?>>[];
+
+  /// Destino de um push que abriu o app enquanto a sessão ainda carregava.
+  String? _pendingRoute;
+
+  PushDeviceRegistry get _registry => ref.read(pushDeviceRegistryProvider);
 
   @override
   void initState() {
@@ -34,18 +39,16 @@ class _DeviceRegistrationListenerState extends ConsumerState<DeviceRegistrationL
     final push = ref.read(pushMessagingClientProvider);
     _subscriptions
       ..add(push.tokenRefreshes.listen((token) {
-        final session = ref.read(authStateProvider).valueOrNull;
-        if (session != null && session.accessToken.isNotEmpty) _register(token);
+        if (_isLoggedIn()) _register(token);
       }))
       ..add(push.openedFromBackground.listen(_open))
       ..add(push.receivedInForeground.listen((_) => _refreshNotifications()));
-    // Push que abriu o app do zero: abre o assunto depois do primeiro quadro (o roteador já existe).
+    // Push que abriu o app do zero: guarda o destino e abre quando a sessão terminar de carregar.
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final data = await push.initialOpen();
       if (data != null && mounted) _open(data);
     });
-    final session = ref.read(authStateProvider).valueOrNull;
-    if (session != null && session.accessToken.isNotEmpty) _registerCurrent();
+    if (_isLoggedIn()) _registerCurrent();
   }
 
   @override
@@ -56,11 +59,30 @@ class _DeviceRegistrationListenerState extends ConsumerState<DeviceRegistrationL
     super.dispose();
   }
 
+  bool _isLoggedIn() {
+    final session = ref.read(authStateProvider).valueOrNull;
+    return session != null && session.accessToken.isNotEmpty;
+  }
+
+  /// O roteador muda enquanto login e território carregam; o push só navega depois disso.
+  bool _sessionSettled() => !ref.read(authStateProvider).isLoading && !ref.read(selectedTerritoryIdProvider).isLoading;
+
   void _open(Map<String, dynamic> data) {
     final route = pushRouteFor(data);
     if (route == null) return;
     _refreshNotifications();
-    ref.read(goRouterProvider).push(route);
+    _pendingRoute = route;
+    _flushPendingRoute();
+  }
+
+  void _flushPendingRoute() {
+    final route = _pendingRoute;
+    if (route == null || !_sessionSettled()) return;
+    _pendingRoute = null;
+    // Depois do quadro: o roteador da sessão já foi montado.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(goRouterProvider).push(route);
+    });
   }
 
   /// Recarrega Avisos se a lista estiver aberta (se não estiver, ela carrega ao abrir).
@@ -72,24 +94,11 @@ class _DeviceRegistrationListenerState extends ConsumerState<DeviceRegistrationL
   }
 
   Future<void> _register(String token) async {
-    if (_registeredToken == token) return;
     try {
-      await ref.read(bffClientProvider).post('me', 'devices', body: {
-        'deviceToken': token,
-        'platform': _platformName(),
-        'deviceName': kIsWeb ? 'Web' : Platform.operatingSystem,
-      });
-      _registeredToken = token;
+      await _registry.register(token);
     } catch (e) {
       if (kDebugMode) debugPrint('[Push] device registration failed: $e');
     }
-  }
-
-  String _platformName() {
-    if (kIsWeb) return 'web';
-    if (Platform.isAndroid) return 'android';
-    if (Platform.isIOS) return 'ios';
-    return Platform.operatingSystem;
   }
 
   @override
@@ -98,12 +107,12 @@ class _DeviceRegistrationListenerState extends ConsumerState<DeviceRegistrationL
       final session = next.valueOrNull;
       if (session != null && session.accessToken.isNotEmpty) {
         // Outra conta no mesmo aparelho: registra de novo (o servidor passa o token para ela).
-        if (previous?.valueOrNull?.user?.id != session.user?.id) _registeredToken = null;
+        if (previous?.valueOrNull?.user?.id != session.user?.id) _registry.registeredToken = null;
         _registerCurrent();
-      } else {
-        _registeredToken = null;
       }
+      _flushPendingRoute();
     });
+    ref.listen<AsyncValue<String?>>(selectedTerritoryIdProvider, (_, __) => _flushPendingRoute());
 
     return widget.child;
   }

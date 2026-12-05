@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
@@ -179,8 +180,16 @@ class AuthRepository {
   }
 
   Future<void> logout() async {
-    await FirebaseAuth.instance.signOut();
-    await GoogleSignIn().signOut();
+    // Sem Firebase configurado (ex.: piloto só com e-mail e senha), FirebaseAuth.instance
+    // lança "no-app": sair da conta não pode depender disso.
+    if (Firebase.apps.isNotEmpty) {
+      try {
+        await FirebaseAuth.instance.signOut();
+        await GoogleSignIn().signOut();
+      } catch (_) {
+        // Melhor esforço: a sessão do Arah é limpa logo abaixo.
+      }
+    }
     await secureStorage.clearAuth();
   }
 }

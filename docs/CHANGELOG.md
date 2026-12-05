@@ -9,6 +9,13 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — escolher território no primeiro acesso (app) (2026-12-05)
+
+- **Permissões declaradas**: o build Android não declarava localização (nem notificações no Android 13+); o pedido de GPS falhava sem aparecer e a tela "Selecionar território" ficava carregando para sempre. Novo `tool/configure_platform_permissions.py` (com testes) declara internet, rede, localização aproximada/precisa e notificações no Android e os textos de localização, câmera e galeria no iOS. Câmera e galeria usam o seletor do sistema (sem permissão própria no Android); o app não grava áudio, então microfone não é pedido.
+- **Sem localização dá para escolher**: o onboarding mostra todos os territórios ativos quando não há GPS (negado, indisponível ou ainda não dado). Antes só havia o aviso para ativar a localização.
+- **Carregamento que não terminava**: erro de plataforma ao pedir localização vira "sem localização" em vez de deixar o indicador girando.
+- **Botão voltar**: sair da conta falhava sem Firebase configurado (`FirebaseAuth.instance` lança "no-app") e o botão não fazia nada; agora a sessão sempre é encerrada.
+
 ### Documentação — estado atual do projeto (2026-12-05)
 
 - README, `docs/README.md`, `00_INDEX.md` e `STATUS_FASES.md` reescritos com o que o app faz hoje (conta, território, feed/eventos/mapa/conversas, mercado, funções da comunidade, design e operação do piloto). Tudo marcado como ainda não testado ao vivo.

@@ -5,6 +5,7 @@ import '../../../../core/config/constants.dart';
 import '../../../../core/theme/app_design_tokens.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../data/models/onboarding_models.dart';
+import 'onboarding_all_territories_list.dart';
 import 'onboarding_continue_button.dart';
 import 'onboarding_location_card.dart';
 import 'onboarding_map.dart';
@@ -132,7 +133,7 @@ class OnboardingBody extends StatelessWidget {
               ),
             ],
             const SizedBox(height: AppConstants.spacingLg),
-          ] else
+          ] else ...[
             Padding(
               padding: const EdgeInsets.only(bottom: AppConstants.spacingMd),
               child: Text(
@@ -142,6 +143,15 @@ class OnboardingBody extends StatelessWidget {
                     ),
               ),
             ),
+            // Sem localização (negada, indisponível ou ainda não dada) a pessoa escolhe na lista.
+            OnboardingAllTerritoriesList(
+              selectedTerritoryId: selectedTerritoryId,
+              completing: completing,
+              onSelectTerritory: onSelectTerritory,
+              onCompleteWith: onCompleteWith,
+            ),
+            const SizedBox(height: AppConstants.spacingLg),
+          ],
         ],
       ),
     );

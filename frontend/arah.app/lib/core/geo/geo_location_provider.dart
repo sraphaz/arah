@@ -16,7 +16,12 @@ final geoLocationStateProvider =
 });
 
 class GeoLocationNotifier extends StateNotifier<GeoPosition?> {
-  GeoLocationNotifier() : super(null);
+  /// [platformFetch] substitui a consulta ao GPS (testes).
+  GeoLocationNotifier({Future<GeoPosition?> Function()? platformFetch})
+      : _platformFetch = platformFetch,
+        super(null);
+
+  final Future<GeoPosition?> Function()? _platformFetch;
 
   /// Obtém a posição atual e atualiza o estado. Não faz nada se permissão for negada.
   /// Chamar ao iniciar o app ou ao entrar na área do feed/território.
@@ -25,6 +30,20 @@ class GeoLocationNotifier extends StateNotifier<GeoPosition?> {
   /// sem permissão, falha): quem precisa de posição *de agora* (verificar
   /// residência) usa o retorno, nunca o estado, que pode ser antigo.
   Future<GeoPosition?> fetch() async {
+    // Erro de plataforma (ex.: permissão ausente no manifesto, serviço indisponível) vira "sem
+    // posição": quem chama mostra a lista sem localização em vez de ficar carregando para sempre.
+    try {
+      final injected = _platformFetch;
+      if (injected == null) return await _fetch();
+      final position = await injected();
+      if (position != null) state = position;
+      return position;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<GeoPosition?> _fetch() async {
     final serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
       return null;

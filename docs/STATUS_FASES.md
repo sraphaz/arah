@@ -10,6 +10,40 @@ Legenda: ✅ pronto no código (com testes) · 🔄 1ª entrega no ar, com próx
 
 ## Prioridade atual
 
+**Como testar o piloto (README)**: ✅ APK mais recente, instalação no Android, conta e feedback  
+**Primeiro acesso no app (piloto)**: ✅ permissões de localização/notificação declaradas, lista de territórios sem GPS, voltar funcionando  
+**Moeda (UX)**: ✅ valores em reais no formato do idioma (R$ 18,00)  
+**Mercado: estoque e e-mails (FASE55)**: ✅ estoque opcional por produto (segura unidades de pedidos não pagos por `Marketplace__CheckoutHoldMinutes`), e-mail de pedido só após o pagamento, links pelo `BaseUrl` do deploy  
+**Sessões persistentes (FASE5)**: ✅ com Postgres, as sessões ficam no banco (deploy e várias instâncias não derrubam o login); trocar a senha ou excluir a conta encerra todas  
+**Links abrem o app (FASE13, app)**: 🔄 App Links e Universal Links pelo domínio de `APP_LINK_HOST`; o CD configura Android e iOS e gera o site com os arquivos de associação (artefato `arah-app-web`); falta criar as variáveis, publicar o site e conferir no aparelho ([guia](./ops/APP_LINKS.md))  
+**Recuperação de senha (FASE13, app + API)**: ✅ "Esqueci minha senha" no login envia um link assinado, que vale uma vez e vence em `Auth__PasswordReset__TokenTtlMinutes` (padrão 60); a tela "Nova senha" troca a senha e encerra as sessões abertas  
+**Gestão financeira do território (FASE55, app + API)**: ✅ a curadoria nomeia moradores (até `TerritoryFinance__MaxManagers`) que veem saldo, receitas, despesas e repasses do território e ajustam os repasses, sem depender do administrador do sistema  
+**Segurança do mercado (FASE55)**: ✅ transações só para comprador, loja ou administrador; estorno devolve o dinheiro no provedor antes do ledger; desligar 2FA exige código; consolidado de repasses só para administrador  
+**Dinheiro sem corrida (FASE55)**: ✅ um estorno por cobrança de cada vez (mercado e bem-estar), repasse e estorno do mesmo pedido nunca juntos, pagamento que chega com o pedido já cancelado é devolvido em vez de sobrescrever o cancelamento  
+**Pagamentos reais (FASE6/7, API)**: 🔄 provedor desacoplado (`IPaymentProvider`) com o Asaas como primeira implementação: cobrança Pix e cartão do checkout do mercado e webhook. Liga com `Payments:Provider=asaas` e as chaves no deploy ([guia](./ops/PAGAMENTOS_PROVEDOR.md)). "Receber pelo Arah" (conta de recebimento com CPF/CNPJ e chave Pix; repasses só para conta ativa) pronto, com a subconta do Asaas pendente. Split, hospedagem e compra coletiva com pagamento vêm a seguir  
+**Hospedagem (FASE18, app + API)**: 🔄 1ª entrega — moradores anunciam casa, quarto, cama ou camping com preço por noite; membros pedem estadia em três passos; quem hospeda aceita ou recusa; noites aceitas nunca se cruzam; avisos para os dois lados; taxa de limpeza, reserva automática, instruções de chegada privadas e check-in/check-out pelo app; reservas ao mesmo tempo cobertas em teste. Pagamento combinado direto com quem hospeda até o provedor ser configurado  
+**Compra coletiva (FASE17, app + API)**: 🔄 1ª entrega — rodada com meta, faixas de preço por quantidade e prazo (só moradores organizam); membros entram com a quantidade; quem organizou vê quem entrou, fecha (todos avisados com o preço) ou cancela. Pagamento em reais combinado com quem organiza; moeda territorial entra depois como opção  
+**Demandas e ofertas (FASE19, app + API)**: 🔄 1ª entrega — pedir ao território (só moradores), ofertas dos vizinhos (só quem pediu e quem ofereceu veem), escolher, recusar, desistir, cancelar, concluir e conversar por mensagem; avisos; ofertas dos vizinhos ("ofereço") com interessados e filtros Tudo/Demandas/Ofertas. Pagamento com escrow e negociação dentro da oferta ficam para depois  
+**Fotos e vídeos (FASE10, app + API)**: ✅ pedidos, ofertas, hospedagens e compras coletivas com até 10 fotos e 1 vídeo (capa, carrossel, tela cheia, editar depois). Em produção, falta configurar o armazenamento em nuvem (S3 ou Azure Blob)  
+**Trocas comunitárias (FASE20, app + API)**: 🔄 1ª entrega — publicar o que dá e o que quer (sem dinheiro), vizinhos propõem, quem publicou escolhe e conversa; usa o fluxo das Demandas. Matching, eventos de troca, moeda territorial e gamificação ficam para depois  
+**Entregas entre vizinhos (FASE21, app + API)**: 🔄 1ª entrega — entregadores do território (veículo e disponibilidade), pedir entrega, aceitar (um só), retirar, entregar, desistir, cancelar e avisos; aceites ao mesmo tempo cobertos em teste; pagamento combinado entre os dois. Rotas, rastreamento ao vivo e pagamento pelo app ficam para depois  
+**KYC comercial (FASE62.a, app + API)**: ✅ cadastro fiscal da loja (CPF ou CNPJ com dígitos, razão social, município IBGE, regime e CNAE) em Minha loja; com o pacote fiscal ativo no território, a loja só publica, liga pagamentos e recebe pedido pago depois da conferência da administração (aprova ou recusa com motivo). Dados só da dona; entram na exportação LGPD e saem com a exclusão da conta. NFS-e (62.b) e guarda fiscal (62.c) pendentes  
+**Carteira territorial (FASE22, app + API)**: 🔄 1ª entrega — carteira de cada membro na moeda do território, créditos comunitários da curadoria (motivo, teto mensal, lista pública), envios entre vizinhos (saldo, chave repetida não envia de novo), Receber por QR/link e avisos. Nome, símbolo, teto, máximos e atalhos ajustáveis pela curadoria (padrões no deploy, `CommunityWallet__*`). Comprar com reais, estornos, fundos e mint automático ficam para depois  
+**Bem-estar (FASE51, app + API)**: ✅ entregue — espaços com agenda e pedidos de outros profissionais (aceitar/recusar), serviços com preço, vagas, público e forma de pagamento, horários que se repetem toda semana, agendar com vaga guardada até o Pix, reembolsos, recebimentos com divisão da cobrança, avaliações, fotos e LGPD (exportação e exclusão). Regras no deploy (`Wellness__*`). Pagamento simulado até o Asaas  
+**Métricas (app)**: ✅ membros, novos membros, posts, eventos e vendas dos últimos 30 dias (sem o gráfico semanal: a API não tem série por dia)  
+**Gestão (UX)**: 🔄 curadoria no visual do `ManageScreen` (cabeçalho, números, fila, votação)  
+**Minha loja (UX)**: 🔄 convite para abrir e painel da loja no visual do `StoreScreen`; vendas e perguntas recebidas  
+**Governança (UX)**: 🔄 votações no visual do `ElectionsScreen` do handoff, com resultado nas opções e eleições com candidatos moradores  
+**Mapa (UX)**: 🔄 mapa interativo escuro no estilo do `MapCanvas` do handoff; mapa colaborativo (sugerir lugar e confirmar que existe)  
+**Conversa e conta (UX onda 3)**: 🔄 detalhe do post com comentários na tela, chat em balões, caixa de entrada de DMs em páginas, Salvos (no servidor, iguais em qualquer aparelho) e Configurações  
+**Telas secundárias (UX onda 1)**: 🔄 fundo do tema, cabeçalho de voltar do handoff, textos e estados vazios; ondas 2 (telas principais) e 3 (funcionalidades que faltam) pendentes
+**Lembrete de evento (API)**: ✅ código — lembrete de 24 h enviado uma vez só; falha de envio é tentada de novo sem repetir para quem já recebeu (TE-25.8)  
+**Capacidade hídrica**: 💧 **Corpos d'água curáveis** — [CORPOS_DAGUA_TERRITORIO](./backlog-api/CORPOS_DAGUA_TERRITORIO.md); ponte WA-E1…E4 ✅; **WA-N1** NaturalAsset ponto (FASE24.0a)  
+**Tarefas periódicas por agendador (FASE54, API)**: ✅ código — `BackgroundJobs:Mode=Scheduled` + `POST /api/v1/internal/jobs/run` para hospedar a API escalando a zero (TE-25.4)  
+**Fases em Andamento**: FASE54 (ops), FASE55 (backend), FASE62 (62.0)
+**Fases Complementares**: 1 (Fase 14.5)  
+**Fases Pendentes**: [Calcular: Total - Completas - Complementares - Fase 17]
+
 - 🔴 **FASE54** — configuração humana do piloto (variáveis do deploy, armazenamento, Firebase, domínio).
 - 🔴 **FASE55** — monetização: Asaas pronto e simulado até as chaves entrarem no deploy; subcontas de quem recebe.
 - 🔴 **FASE62.b–c** — conformidade fiscal depois do KYC comercial (62.0 e 62.a ✅).

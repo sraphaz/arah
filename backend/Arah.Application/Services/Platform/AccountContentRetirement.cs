@@ -219,8 +219,11 @@ public sealed class AccountContentRetirement
 
     private async Task<(int StoresPaused, int ItemsArchived, int OrdersCanceled)> RetireMarketplaceAsync(Guid userId, CancellationToken ct)
     {
-        int storesPaused = 0, itemsArchived = 0, ordersCanceled = 0;
+        int storesPaused = 0, itemsArchived = 0;
         var now = DateTime.UtcNow;
+        // Pedidos das lojas dela e os que ela fez, juntos e sem repetir (um pedido dela na própria loja aparece
+        // nas duas listas): cada pedido é atualizado uma vez só.
+        var orders = new Dictionary<Guid, Checkout>();
         var stores = _stores is null ? Array.Empty<Store>() : (IReadOnlyList<Store>)await _stores.ListByOwnerAsync(userId, ct);
         foreach (var store in stores)
         {
@@ -244,14 +247,18 @@ public sealed class AccountContentRetirement
 
             if (_checkouts is not null)
             {
-                ordersCanceled += await CancelUnpaidAsync(await _checkouts.ListByStoreAsync(store.Id, ct), now, ct);
+                foreach (var order in await _checkouts.ListByStoreAsync(store.Id, ct)) orders.TryAdd(order.Id, order);
             }
         }
 
         if (_checkouts is not null)
         {
-            ordersCanceled += await CancelUnpaidAsync(await _checkouts.ListByUserAsync(userId, ct), now, ct);
+            foreach (var order in await _checkouts.ListByUserAsync(userId, ct)) orders.TryAdd(order.Id, order);
         }
+
+        // Cobrança ainda aberta no provedor que for paga depois disso é devolvida a quem pagou
+        // (PaymentService.ConfirmPaymentAsync com pedido cancelado).
+        var ordersCanceled = await CancelUnpaidAsync(orders.Values.ToList(), now, ct);
 
         await _unitOfWork.CommitAsync(ct);
         return (storesPaused, itemsArchived, ordersCanceled);

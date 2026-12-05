@@ -33,14 +33,20 @@ public sealed class PaymentService
     private readonly SellerPayoutService _sellerPayoutService;
     private readonly IUnitOfWork _unitOfWork;
     private readonly Arah.Application.Services.Fiscal.MerchantFiscalGate? _fiscalGate;
+    private readonly IPaymentProvider? _paymentProvider;
+
+    /// <summary>Pagamento que chegou para um pedido já cancelado e foi devolvido a quem pagou.</summary>
+    public const string CanceledOrderRefunded = "The order was canceled; the payment was refunded.";
 
     public PaymentService(
         ICheckoutRepository checkoutRepository,
         IPaymentGateway paymentGateway,
         SellerPayoutService sellerPayoutService,
         IUnitOfWork unitOfWork,
-        Arah.Application.Services.Fiscal.MerchantFiscalGate? fiscalGate = null)
+        Arah.Application.Services.Fiscal.MerchantFiscalGate? fiscalGate = null,
+        IPaymentProvider? paymentProvider = null)
     {
+        _paymentProvider = paymentProvider;
         _fiscalGate = fiscalGate;
         _checkoutRepository = checkoutRepository;
         _paymentGateway = paymentGateway;
@@ -154,6 +160,11 @@ public sealed class PaymentService
                 AlreadyPaid: true));
         }
 
+        if (checkout.Status == CheckoutStatus.Canceled && _paymentProvider is not null)
+        {
+            return await RefundLatePaymentAsync(checkout, gatewayPaymentId, cancellationToken);
+        }
+
         if (checkout.Status is not (CheckoutStatus.Created or CheckoutStatus.AwaitingPayment))
         {
             return Result<PaymentConfirmResult>.Failure(
@@ -195,5 +206,35 @@ public sealed class PaymentService
             gatewayPaymentId,
             paidAt,
             AlreadyPaid: false));
+    }
+
+    /// <summary>
+    /// Pix pago depois de o pedido ser cancelado (ex.: a conta de quem vendia ou comprava foi excluída com a
+    /// cobrança ainda aberta): o dinheiro volta para quem pagou. Se o provedor falhar, a mensagem pede que o
+    /// aviso seja reenviado.
+    /// </summary>
+    private async Task<Result<PaymentConfirmResult>> RefundLatePaymentAsync(Checkout checkout, string gatewayPaymentId, CancellationToken cancellationToken)
+    {
+        var charge = await _paymentProvider!.GetChargeAsync(gatewayPaymentId, cancellationToken);
+        if (charge.IsFailure)
+        {
+            return Result<PaymentConfirmResult>.Failure(PaymentProviderErrors.Unavailable);
+        }
+
+        if (charge.Value!.Reference != checkout.Id)
+        {
+            return Result<PaymentConfirmResult>.Failure("Payment does not belong to this transaction.");
+        }
+
+        if (charge.Value.Status == ChargeStatus.Paid)
+        {
+            var refund = await _paymentProvider.RefundAsync(gatewayPaymentId, null, $"Pedido {checkout.Id.ToString()[..8]} cancelado", cancellationToken);
+            if (refund.IsFailure)
+            {
+                return Result<PaymentConfirmResult>.Failure(PaymentProviderErrors.Unavailable);
+            }
+        }
+
+        return Result<PaymentConfirmResult>.Failure(CanceledOrderRefunded);
     }
 }

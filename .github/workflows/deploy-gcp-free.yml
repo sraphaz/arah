@@ -1,0 +1,109 @@
+name: Deploy piloto GCP gratuito
+
+# Piloto custo zero (TE-25.3): API e BFF no Cloud Run, Postgres na e2-micro.
+# Só roda manualmente, com confirmação. Sem chave estática: GitHub OIDC + Workload Identity Federation.
+# Configuração (Settings → Variables): GCP_PROJECT_ID, GCP_REGION, GCP_WIF_PROVIDER, GCP_DEPLOY_SA,
+# GCP_VPC_NETWORK, GCP_VPC_SUBNET, ARAH_WEB_ORIGIN, ARAH_MEDIA_BUCKET, ARAH_MEDIA_S3_ENDPOINT. Segredos ficam no Secret Manager (ver
+# infrastructure/gcp-free/README.md), nunca no GitHub.
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_sha:
+        description: 'SHA das imagens GHCR (default: commit atual de main)'
+        required: false
+        default: ''
+      confirm:
+        description: 'Digite DEPLOY para confirmar'
+        required: true
+
+permissions:
+  contents: read
+  packages: read
+  id-token: write
+
+concurrency:
+  group: deploy-gcp-free
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: inputs.confirm == 'DEPLOY'
+    runs-on: ubuntu-latest
+    environment:
+      name: gcp-free
+    env:
+      PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      REGION: ${{ vars.GCP_REGION || 'us-east1' }}
+      SHA: ${{ inputs.image_sha || github.sha }}
+      AR_REPO: arah
+    steps:
+      - name: Validar configuração
+        run: |
+          for v in PROJECT_ID; do [ -n "${!v}" ] || { echo "Variável $v ausente"; exit 1; }; done
+          [ -n "${{ vars.GCP_WIF_PROVIDER }}" ] && [ -n "${{ vars.GCP_DEPLOY_SA }}" ] || { echo "WIF não configurado"; exit 1; }
+          [ -n "${{ vars.ARAH_WEB_ORIGIN }}" ] || { echo "ARAH_WEB_ORIGIN ausente (CORS de produção)"; exit 1; }
+          # O disco do Cloud Run é temporário: sem armazenamento externo, fotos e anexos se perdem.
+          [ -n "${{ vars.ARAH_MEDIA_BUCKET }}" ] && [ -n "${{ vars.ARAH_MEDIA_S3_ENDPOINT }}" ] || { echo "Armazenamento de mídia (S3/R2) não configurado"; exit 1; }
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: Copiar imagens GHCR → Artifact Registry (por digest)
+        id: images
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
+          AR="${REGION}-docker.pkg.dev/${PROJECT_ID}/${AR_REPO}"
+          for name in arah-api arah-bff; do
+            src="ghcr.io/${{ github.repository }}/${name}:${SHA}"
+            dst="${AR}/${name}:${SHA}"
+            docker pull "$src"
+            docker tag "$src" "$dst"
+            docker push "$dst"
+            digest=$(docker inspect --format='{{index .RepoDigests 0}}' "$dst" | grep "${REGION}-docker.pkg.dev" || true)
+            [ -n "$digest" ] || digest=$(gcloud artifacts docker images describe "$dst" --format='value(image_summary.fully_qualified_digest)')
+            echo "${name//-/_}=${digest}" >> "$GITHUB_OUTPUT"
+          done
+
+      - name: Deploy API
+        id: api
+        run: |
+          gcloud run deploy arah-api \
+            --project "$PROJECT_ID" --region "$REGION" \
+            --image "${{ steps.images.outputs.arah_api }}" \
+            --port 8080 --cpu 1 --memory 1Gi \
+            --min-instances 0 --max-instances 1 --concurrency 40 \
+            --network "${{ vars.GCP_VPC_NETWORK }}" --subnet "${{ vars.GCP_VPC_SUBNET }}" --vpc-egress private-ranges-only \
+            --allow-unauthenticated \
+            --set-env-vars "ASPNETCORE_ENVIRONMENT=Production,Persistence__Provider=Postgres,Persistence__ApplyMigrations=true,BackgroundJobs__Mode=Scheduled,Cors__AllowedOrigins__0=${{ vars.ARAH_WEB_ORIGIN }},MediaStorage__Provider=S3,MediaStorage__EnableAsyncProcessing=false,MediaStorage__S3BucketName=${{ vars.ARAH_MEDIA_BUCKET }},MediaStorage__S3Prefix=media/,MediaStorage__S3ServiceUrl=${{ vars.ARAH_MEDIA_S3_ENDPOINT }},MediaStorage__S3Region=us-east-1,MediaStorage__S3ForcePathStyle=true,Storage__Provider=S3,Storage__S3__Bucket=${{ vars.ARAH_MEDIA_BUCKET }},Storage__S3__ServiceUrl=${{ vars.ARAH_MEDIA_S3_ENDPOINT }},Storage__S3__Region=us-east-1,Storage__S3__ForcePathStyle=true" \
+            --set-secrets "ConnectionStrings__Postgres=arah-db-connection:latest,JWT__SIGNINGKEY=arah-jwt-signing-key:latest,BackgroundJobs__TriggerToken=arah-jobs-token:latest,MediaStorage__S3AccessKeyId=arah-media-access-key:latest,MediaStorage__S3SecretAccessKey=arah-media-secret-key:latest,Storage__S3__AccessKey=arah-media-access-key:latest,Storage__S3__SecretKey=arah-media-secret-key:latest"
+          url=$(gcloud run services describe arah-api --project "$PROJECT_ID" --region "$REGION" --format='value(status.url)')
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          curl -sf --retry 10 --retry-delay 6 --retry-all-errors "$url/health" >/dev/null
+
+      - name: Deploy BFF
+        id: bff
+        run: |
+          gcloud run deploy arah-bff \
+            --project "$PROJECT_ID" --region "$REGION" \
+            --image "${{ steps.images.outputs.arah_bff }}" \
+            --port 5001 --cpu 1 --memory 512Mi \
+            --min-instances 0 --max-instances 1 --concurrency 80 \
+            --allow-unauthenticated \
+            --set-env-vars "ASPNETCORE_ENVIRONMENT=Production,Bff__ApiBaseUrl=${{ steps.api.outputs.url }},Bff__AllowedOrigins__0=${{ vars.ARAH_WEB_ORIGIN }}"
+          url=$(gcloud run services describe arah-bff --project "$PROJECT_ID" --region "$REGION" --format='value(status.url)')
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Resumo
+        run: |
+          {
+            echo "### Piloto GCP gratuito"
+            echo "- API: ${{ steps.api.outputs.url }}"
+            echo "- BFF (usar em BFF_BASE_URL do app): ${{ steps.bff.outputs.url }}"
+            echo "- Imagens: \`${{ steps.images.outputs.arah_api }}\`, \`${{ steps.images.outputs.arah_bff }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

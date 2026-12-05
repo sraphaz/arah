@@ -204,6 +204,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<StayService>();
         services.AddScoped<DeliveryService>();
         services.AddScoped<CommunityWalletService>();
+        services.AddScoped<Arah.Application.Services.Wellness.WellnessService>();
         // FASE10: fotos e vídeos de pedidos, ofertas, hospedagens e compras coletivas.
         services.AddScoped<Arah.Application.Services.Media.IMediaOwnerResolver, Arah.Application.Services.Media.DemandMediaOwnerResolver>();
         services.AddScoped<Arah.Application.Services.Media.IMediaOwnerResolver, Arah.Application.Services.Media.StayListingMediaOwnerResolver>();
@@ -439,6 +440,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ITerritoryFiscalPackBindingRepository, PostgresTerritoryFiscalPackBindingRepository>();
         services.AddScoped<ITerritoryPaymentMethodsConfigRepository, PostgresTerritoryPaymentMethodsConfigRepository>();
         services.AddScoped<IMerchantFiscalProfileRepository, PostgresMerchantFiscalProfileRepository>();
+        services.AddScoped<IWellnessRepository, PostgresWellnessRepository>();
         services.AddHostedService<Arah.Infrastructure.Hosting.FeeSplitRuleBootstrapHostedService>();
 
         return services;
@@ -506,6 +508,8 @@ public static class ServiceCollectionExtensions
         var walletOptions = configuration.GetSection(CommunityWalletOptions.SectionName).Get<CommunityWalletOptions>() ?? new CommunityWalletOptions();
         _ = walletOptions.Defaults(Guid.Empty); // padrões inválidos no deploy falham na subida, não a cada pedido
         services.AddSingleton(walletOptions);
+        // Bem-estar (FASE51): padrões inválidos no deploy falham na subida.
+        services.AddSingleton((configuration.GetSection(Arah.Application.Services.Wellness.WellnessOptions.SectionName).Get<Arah.Application.Services.Wellness.WellnessOptions>() ?? new Arah.Application.Services.Wellness.WellnessOptions()).Validate());
         services.AddSingleton(configuration.GetSection(TerritoryFoundingOptions.SectionName).Get<TerritoryFoundingOptions>() ?? new TerritoryFoundingOptions());
         services.AddSingleton(configuration.GetSection(ResidencyGeoOptions.SectionName).Get<ResidencyGeoOptions>() ?? new ResidencyGeoOptions());
 
@@ -683,6 +687,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ITerritoryFiscalPackBindingRepository, InMemoryTerritoryFiscalPackBindingRepository>();
         services.AddSingleton<ITerritoryPaymentMethodsConfigRepository, InMemoryTerritoryPaymentMethodsConfigRepository>();
         services.AddSingleton<IMerchantFiscalProfileRepository, InMemoryMerchantFiscalProfileRepository>();
+        services.AddSingleton<IWellnessRepository, InMemoryWellnessRepository>();
         services.AddSingleton<IWalletRepository, InMemoryWalletRepository>();
         services.AddSingleton<IConsumptionMeterRepository, InMemoryConsumptionMeterRepository>();
 

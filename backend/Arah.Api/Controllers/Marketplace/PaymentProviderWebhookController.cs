@@ -62,6 +62,27 @@ public sealed class PaymentProviderWebhookController : ControllerBase
 
         var payments = _services.GetRequiredService<PaymentService>();
         var result = await payments.ConfirmPaymentAsync(hook.Reference.Value, hook.ProviderChargeId, cancellationToken);
+
+        // Referência que não é um checkout: pode ser um agendamento do bem-estar (FASE51).
+        if (result.IsFailure && result.Error?.Contains("not found", StringComparison.OrdinalIgnoreCase) == true &&
+            _services.GetService<Arah.Application.Services.Wellness.WellnessService>() is { } wellness)
+        {
+            var (found, error) = await wellness.ConfirmFromProviderAsync(hook.Reference.Value, hook.ProviderChargeId, cancellationToken);
+            if (found)
+            {
+                if (error is not null && ShouldRetryWellness(error))
+                {
+                    return StatusCode(StatusCodes.Status503ServiceUnavailable);
+                }
+
+                if (error is not null)
+                {
+                    _logger.LogWarning("Payment webhook {EventId} for wellness booking {Reference} not applied: {Error}", hook.EventId, hook.Reference, error);
+                }
+
+                return Ok(new { received = true });
+            }
+        }
         if (result.IsFailure && ShouldRetry(result.Error))
         {
             // Provedor fora do ar na consulta: 503 faz o provedor reenviar o aviso depois.
@@ -85,6 +106,16 @@ public sealed class PaymentProviderWebhookController : ControllerBase
     /// checkout, checkout em estado que não aceita pagamento, cobrança de outro checkout, ainda não
     /// aprovada). Qualquer outra falha — inclusive desconhecida — responde 503 e o provedor reenvia.
     /// </summary>
+    /// <summary>
+    /// Bem-estar: só não repete quando o aviso nunca vai valer (agendamento que não espera mais pagamento,
+    /// cobrança de outra coisa, vagas esgotadas — já estornado). Provedor fora do ar: 503 e o provedor reenvia.
+    /// </summary>
+    public static bool ShouldRetryWellness(string error) =>
+        !(error.StartsWith("This booking", StringComparison.OrdinalIgnoreCase) ||
+          error.StartsWith("Payment does not belong", StringComparison.OrdinalIgnoreCase) ||
+          error.StartsWith("Payment not approved", StringComparison.OrdinalIgnoreCase) ||
+          error.StartsWith("The spots ran out", StringComparison.OrdinalIgnoreCase));
+
     public static bool ShouldRetry(string? error) =>
         error is null ||
         !(error.Contains("not found", StringComparison.OrdinalIgnoreCase) ||

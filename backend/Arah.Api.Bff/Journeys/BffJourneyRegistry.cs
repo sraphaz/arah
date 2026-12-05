@@ -112,11 +112,14 @@ public static class BffJourneyRegistry
     /// <summary>Carteira territorial em Aratá (FASE22).</summary>
     public const string CommunityWallet = "community-wallet";
 
+    /// <summary>Bem-estar (api/v1/wellness): espaços com agenda, serviços, horários, agendar e pagar (FASE51).</summary>
+    public const string Wellness = "wellness";
+
     /// <summary>
     /// Jornadas cujos GETs nunca saem do cache do BFF: só mutações, dados de sessão, ou listas
     /// que o próprio usuário muda e precisa ver na hora (notificações lidas).
     /// </summary>
-    public static IReadOnlyList<string> NonCacheableJourneys { get; } = new[] { Auth, Reports, Blocks, Notifications, EventsV1, People, JoinRequests, Coupons, Analytics, Demands, GroupBuys, Stays, Deliveries, CommunityWallet };
+    public static IReadOnlyList<string> NonCacheableJourneys { get; } = new[] { Auth, Reports, Blocks, Notifications, EventsV1, People, JoinRequests, Coupons, Analytics, Demands, GroupBuys, Stays, Deliveries, CommunityWallet, Wellness };
 
     /// <summary>Mapeamento jornada → path base na API (sem barra inicial). Jornadas v2: api/v2/journeys/&lt;nome&gt;; v1: api/v1/...</summary>
     public static readonly IReadOnlyDictionary<string, string> JourneyToApiPathBase =
@@ -155,6 +158,7 @@ public static class BffJourneyRegistry
             [Demands] = "api/v1/demands",
             [GroupBuys] = "api/v1/group-buys",
             [Stays] = "api/v1/stays",
+            [Wellness] = "api/v1/wellness",
             [Deliveries] = "api/v1/deliveries",
             [CommunityWallet] = "api/v1/community-wallet"
         };
@@ -486,6 +490,30 @@ public static class BffJourneyRegistry
                 new("requests/{requestId}/check-in", "POST", "Check-in pelo app (hóspede, a partir do dia da entrada); quem hospeda é avisado."),
                 new("requests/{requestId}/check-out", "POST", "Check-out (hóspede ou quem hospeda, depois do check-in); a outra parte é avisada.")
             },
+            [Wellness] = new List<JourneyEndpoint>
+            {
+                new("settings", "GET", "Regras em vigor: taxa da plataforma, prazos, tetos e categorias sugeridas (configuração Wellness)."),
+                new("spaces", "GET", "Espaços ativos do território ou os meus. Query: territoryId, scope (all|mine), pageNumber, pageSize."),
+                new("spaces", "POST", "Cadastra um espaço (só moradores): territoryId, name, description, address, categories, openToProviders, status."),
+                new("spaces/{spaceId}", "GET", "Detalhe com a agenda dos próximos 30 dias (horários de todos os serviços do espaço)."),
+                new("spaces/{spaceId}", "PUT", "Edita, pausa ou reativa (quem cadastrou)."),
+                new("offerings", "GET", "Serviços ativos ou os meus. Query: territoryId, scope (all|mine), spaceId, category, pageNumber, pageSize."),
+                new("offerings", "POST", "Oferece um serviço (só moradores): territoryId, spaceId, title, category, description, format (Individual|Group), durationMinutes, capacity, priceCents, paymentMode (Free|InApp|Direct), audience (ResidentsOnly|ResidentsAndVisitors), cancellationHours, status."),
+                new("offerings/{offeringId}", "GET", "Detalhe com os próximos horários e as vagas."),
+                new("offerings/{offeringId}", "PUT", "Edita, pausa ou reativa (o profissional)."),
+                new("offerings/{offeringId}/sessions", "POST", "Abre um horário (o profissional): startsAtUtc. 409 se cruzar com outro seu."),
+                new("sessions/mine", "GET", "Minha agenda de profissional. Query: territoryId."),
+                new("sessions/{sessionId}/cancel", "POST", "Cancela o horário (o profissional): vagas caem, quem pagou recebe de volta e é avisado."),
+                new("sessions/{sessionId}/bookings", "GET", "Quem agendou o horário (só o profissional)."),
+                new("sessions/{sessionId}/book", "POST", "Agenda uma vaga. Pago pelo app: devolve o Pix e guarda a vaga até o pagamento cair. 409 sem vagas."),
+                new("bookings", "GET", "Meus agendamentos. Query: territoryId, when (upcoming|past), pageNumber, pageSize."),
+                new("bookings/{bookingId}", "GET", "Um agendamento (quem agendou ou o profissional)."),
+                new("bookings/{bookingId}/pay", "POST", "Gera de novo o Pix (dentro do prazo da reserva)."),
+                new("bookings/{bookingId}/confirm-payment", "POST", "Já paguei: confere no provedor e confirma a vaga."),
+                new("bookings/{bookingId}/cancel", "POST", "Cancela (quem agendou ou o profissional); reembolso conforme o prazo do serviço."),
+                new("bookings/{bookingId}/mock-approve", "POST", "Só desenvolvimento/testes: simula o Pix caindo."),
+                new("receivables", "GET", "Recebimentos do profissional: agendado, liberado, taxas e a lista. Query: territoryId, pageNumber, pageSize.")
+            },
             [Deliveries] = new List<JourneyEndpoint>
             {
                 new("", "GET", "Pedidos de entrega. Query: territoryId, scope (mine|open|courier), pageNumber, pageSize. Resposta com hasMore."),
@@ -680,7 +708,8 @@ public static class BffJourneyRegistry
         GroupBuys,
         Stays,
         Deliveries,
-        CommunityWallet
+        CommunityWallet,
+        Wellness
     };
 
     /// <summary>Retorna pathAndQuery esperado para a API (ex: onboarding/suggested-territories).</summary>

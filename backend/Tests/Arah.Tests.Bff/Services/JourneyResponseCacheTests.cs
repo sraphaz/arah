@@ -94,6 +94,7 @@ public sealed class JourneyResponseCacheTests
     [InlineData("stays?territoryId=00000000-0000-0000-0000-000000000001")]
     [InlineData("deliveries?territoryId=00000000-0000-0000-0000-000000000001")]
     [InlineData("community-wallet?territoryId=00000000-0000-0000-0000-000000000001")]
+    [InlineData("wellness/offerings?territoryId=00000000-0000-0000-0000-000000000001")]
     [InlineData("marketplace-v1/items/00000000-0000-0000-0000-000000000001/ratings")]
     [InlineData("marketplace-v1/items/00000000-0000-0000-0000-000000000001/ratings/average")]
     [InlineData("marketplace-v1/stores/00000000-0000-0000-0000-000000000001/ratings")]

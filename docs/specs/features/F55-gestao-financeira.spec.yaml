@@ -1,0 +1,51 @@
+id: F55-gestao-financeira
+version: "1.0.0"
+title: "FASE55 — Gestão financeira do território nomeada pela curadoria"
+owner: backend
+status: active
+phase: FASE55
+
+intent: |
+  As finanças do território (saldo, receitas, despesas, repasses e a configuração de repasses) só abriam para o
+  administrador do sistema. A curadoria passa a nomear moradores verificados para a gestão financeira
+  (MembershipCapabilityType.FinancialManager), que veem esses números e ajustam os repasses. A curadoria nomeia e
+  tira, mas não vê os números; a própria pessoa pode sair; o limite de pessoas é configurável e vale mesmo com
+  nomeações ao mesmo tempo. No app, "Finanças do território" aparece só para a curadoria e a gestão.
+
+acceptance:
+  - id: AC-F55G-1
+    when: "Quando a curadoria nomeia um morador"
+    then: "ele passa a ver o resumo, o consolidado, o saldo e a configuração de repasses; nomear de novo dá 409; ao sair, perde o acesso"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryFinanceControllerTests.CuratorAppointsAResident_WhoThenSeesTheFinances_UntilLeaving"
+  - id: AC-F55G-2
+    then: "só moradores verificados são nomeados; a curadoria não vê os números; período fora do limite é recusado"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryFinanceControllerTests.OnlyVerifiedResidentsCanBeAppointed_CuratorsDoNotSeeTheNumbers_AndPeriodsAreChecked"
+  - id: AC-F55G-3
+    when: "Quando várias nomeações chegam ao mesmo tempo"
+    then: "a gestão nunca passa de TerritoryFinance:MaxManagers pessoas"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryFinanceServiceTests.AppointmentsAtOnce_NeverPassTheLimit"
+  - id: AC-F55G-4
+    then: "a busca de candidatos traz só moradores fora da gestão, filtrados pelo nome; só a curadoria busca; opções inválidas impedem a API de subir"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryFinanceServiceTests"
+  - id: AC-F55G-5
+    when: "No app"
+    then: "a gestão vê os números e pode sair; a curadoria nomeia sem ver os números; quem não é nenhum dos dois vê só o aviso"
+    status: covered
+    covered_by: "frontend/arah.app/test/features/territory_finance/territory_finance_screen_test.dart"
+
+harness:
+  commands:
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~TerritoryFinance\""
+  agents:
+    - backend
+    - flutter
+
+links:
+  docs:
+    - docs/backlog-api/FASE55.md
+  tests:
+    - "FullyQualifiedName~TerritoryFinance"

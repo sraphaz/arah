@@ -9,6 +9,14 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Território — Gestão financeira nomeada pela curadoria (2026-12-05)
+
+- **Antes**: saldo, receitas, despesas, repasses consolidados e configuração de repasses do território só abriam para o administrador do sistema.
+- **Agora**: a curadoria nomeia moradores verificados para a gestão financeira do território (nova capacidade `FinancialManager`). Quem está na gestão vê esses números e ajusta os repasses; a curadoria nomeia e tira, mas não vê os números; a própria pessoa pode sair. O administrador do sistema continua vendo tudo.
+- **API**: `GET territories/{id}/finance` (resumo do período: vendas pagas, valor, taxa, divisão e saldo da plataforma; `days` opcional), `GET|POST territories/{id}/finance/managers`, `GET …/managers/candidates?q=` e `DELETE …/managers/{userId}`. As rotas antigas (`platform-financial`, `payout-config`, `payouts/consolidated`) passam a aceitar a gestão financeira.
+- **Limite**: até `TerritoryFinance__MaxManagers` pessoas (padrão 3), garantido mesmo com nomeações ao mesmo tempo. Período padrão `TerritoryFinance__OverviewDays` (30) e máximo `TerritoryFinance__MaxOverviewDays` (366); valores inválidos impedem a API de subir.
+- **App**: "Finanças do território" em Serviços → Governança, só para a curadoria e a gestão: números do período (7, 30 ou 90 dias), divisão da taxa, saldo e a lista da gestão, com "Nomear morador" para a curadoria e "Sair da gestão" para quem está nela.
+
 ### Corrigido — lembrete de evento enviado em dobro (2026-12-05)
 
 - O lembrete de 24 h buscava eventos numa janela de 2 h e rodava a cada 1 h, então cada participante recebia o mesmo e-mail duas vezes. Agora cada execução trata só o trecho seguinte ao anterior (`[início, agora + 24 h)`). Se a fila de e-mail recusar ou der erro, a próxima execução recomeça no evento que falhou e só manda para quem ficou sem lembrete. Num reinício do processo, a primeira janela volta a ser de 1 h. TE-25.8.

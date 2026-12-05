@@ -142,6 +142,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<RefundService>();
         services.AddScoped<PaymentService>();
         services.AddScoped<PayoutConsolidationService>();
+        services.AddScoped<TerritoryFinanceService>();
         services.AddScoped<WalletQueryService>();
         services.AddScoped<MerchantCommercialService>();
         services.AddScoped<TerritoryFiscalPackService>();
@@ -557,6 +558,9 @@ public static class ServiceCollectionExtensions
         // Bem-estar (FASE51): padrões inválidos no deploy falham na subida.
         services.AddSingleton((configuration.GetSection(Arah.Application.Services.Wellness.WellnessOptions.SectionName).Get<Arah.Application.Services.Wellness.WellnessOptions>() ?? new Arah.Application.Services.Wellness.WellnessOptions()).Validate());
         services.AddSingleton(configuration.GetSection(TerritoryFoundingOptions.SectionName).Get<TerritoryFoundingOptions>() ?? new TerritoryFoundingOptions());
+        var territoryFinance = configuration.GetSection(TerritoryFinanceOptions.SectionName).Get<TerritoryFinanceOptions>() ?? new TerritoryFinanceOptions();
+        territoryFinance.Validate();
+        services.AddSingleton(territoryFinance);
         services.AddSingleton(configuration.GetSection(ResidencyGeoOptions.SectionName).Get<ResidencyGeoOptions>() ?? new ResidencyGeoOptions());
 
         // Media Storage Factory

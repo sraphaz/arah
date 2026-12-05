@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/design_system.dart';
 import '../../../../core/providers/current_territory_name_provider.dart';
+import '../../../../core/providers/territory_provider.dart';
+import '../../../territory_finance/presentation/territory_finance_screen.dart';
 import '../../../../l10n/app_localizations.dart';
 
 /// Hub de Serviços: diretório categorizado (live → rota; soon → SnackBar).
@@ -13,7 +15,12 @@ class ServicesHubScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final categories = _buildCategories(l10n);
+    final territoryId = ref.watch(selectedTerritoryIdValueProvider);
+    // Finanças do território aparecem só para a curadoria e a gestão financeira.
+    final financeTeam = (territoryId == null || territoryId.isEmpty)
+        ? null
+        : ref.watch(territoryFinanceTeamProvider(territoryId)).valueOrNull;
+    final categories = _buildCategories(l10n, showFinance: financeTeam != null);
     final territoryName = ref.watch(currentTerritoryNameProvider);
 
     return ListView(
@@ -69,7 +76,7 @@ class ServicesHubScreen extends ConsumerWidget {
     context.push('/coming-soon?$query');
   }
 
-  List<_ServiceCategory> _buildCategories(AppLocalizations l10n) {
+  List<_ServiceCategory> _buildCategories(AppLocalizations l10n, {bool showFinance = false}) {
     return [
       _ServiceCategory(
         title: l10n.servicesCategoryTools,
@@ -190,6 +197,12 @@ class ServicesHubScreen extends ConsumerWidget {
             symbol: 'card_membership',
             route: '/subscriptions',
           ),
+          if (showFinance)
+            _ServiceItem(
+              title: l10n.territoryFinance,
+              symbol: 'account_balance',
+              route: '/territory-finance',
+            ),
         ],
       ),
       _ServiceCategory(

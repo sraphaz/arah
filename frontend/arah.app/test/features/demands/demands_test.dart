@@ -1,3 +1,4 @@
+import 'package:arah_app/features/territory_finance/presentation/territory_finance_screen.dart';
 import 'package:arah_app/core/providers/current_territory_name_provider.dart';
 import 'package:arah_app/core/providers/territory_provider.dart';
 import 'package:arah_app/features/demands/data/demand.dart';
@@ -97,6 +98,7 @@ Widget _app(_FakeDemands repo, Widget home, {String role = 'RESIDENT'}) => Provi
       overrides: [
         demandsRepositoryProvider.overrideWithValue(repo),
         selectedTerritoryIdValueProvider.overrideWithValue('t1'),
+        territoryFinanceTeamProvider.overrideWith((ref, id) async => null),
         membershipProvider.overrideWith((ref) => _FakeMembershipNotifier(
               ref,
               MembershipInfo(id: 'm1', userId: 'me', territoryId: 't1', role: role),

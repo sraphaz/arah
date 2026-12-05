@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Segurança operacional — produção exige banco durável (2026-12-05)
+
+- A API recusa subir em `Production` com `Persistence:Provider` diferente de `Postgres` ou sem `ConnectionStrings:Postgres`. Antes, a falta da variável caía em InMemory e os dados sumiam no reinício. Staging, Development e Testing não mudam. Primeiro passo do piloto gratuito (TE-25.1, proposto no PR #576).
+
 ### Mercado — Estoque, e-mail de pedido no momento certo e endereço configurável (2026-12-05)
 
 - **Estoque opcional por produto**: a loja informa quantas unidades tem (em branco = não controla).

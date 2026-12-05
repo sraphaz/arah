@@ -9,6 +9,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Testes — Entregas e hospedagem sob concorrência (2026-12-05)
+
+- **Entregas**: seis entregadores aceitando o mesmo pedido ao mesmo tempo, só um leva e quem pediu recebe um aviso; só quem aceitou retira e entrega, sem pular etapa; pedido cancelado não é aceito.
+- **Hospedagem**: seis reservas automáticas das mesmas noites ao mesmo tempo, só uma confirma; quem hospeda aceitando pedidos que se cruzam ao mesmo tempo, só um segura as noites; pedido no passado, longe demais, sem noites ou em hospedagem pausada é recusado.
+
 ### Corrigido — lembrete de evento enviado em dobro (2026-12-05)
 
 - O lembrete de 24 h buscava eventos numa janela de 2 h e rodava a cada 1 h, então cada participante recebia o mesmo e-mail duas vezes. Agora cada execução trata só o trecho seguinte ao anterior (`[início, agora + 24 h)`). Se a fila de e-mail recusar ou der erro, a próxima execução recomeça no evento que falhou e só manda para quem ficou sem lembrete. Num reinício do processo, a primeira janela volta a ser de 1 h. TE-25.8.

@@ -6,8 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _CountingStorage extends SecureStorageService {
-  _CountingStorage({this.fail = false});
-  bool fail;
+  bool fail = false;
   int clears = 0;
 
   @override

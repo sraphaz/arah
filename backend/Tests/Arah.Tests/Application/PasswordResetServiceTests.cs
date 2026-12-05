@@ -26,7 +26,7 @@ public sealed class PasswordResetServiceTests
     private async Task<User> UserAsync(string? passwordHash = "start")
     {
         var hash = passwordHash is null ? null : BCrypt.Net.BCrypt.HashPassword(passwordHash, 4);
-        var user = new User(Guid.NewGuid(), "Ana", Email, null, null, null, null, "password", Email,
+        var user = new User(Guid.NewGuid(), "Ana", Email, "123.456.789-00", null, null, null, "password", Email,
             false, null, null, null, UserIdentityVerificationStatus.Unverified, null, null, null, hash, _now);
         await _users.AddAsync(user, CancellationToken.None);
         return user;
@@ -46,6 +46,7 @@ public sealed class PasswordResetServiceTests
         Assert.True(reset.IsSuccess, reset.Error);
         var stored = (await _users.GetByEmailAsync(Email, CancellationToken.None))!;
         Assert.True(BCrypt.Net.BCrypt.Verify("nova-senha", stored.PasswordHash));
+        Assert.False(BCrypt.Net.BCrypt.Verify("start", stored.PasswordHash));
         Assert.Null(await _refreshTokens.ConsumeAsync(refresh));
 
         // O mesmo link não troca de novo.

@@ -102,3 +102,7 @@ Toda configuração externa (secrets GitHub, Stripe, backup agendado, fechar iss
 ## Adendo — ativação territorial (2026-12-05)
 
 [TE-01/04–08/12/16/17](../handoff/territorial-expansion/BACKLOG.md): validar provedor, IaC core/célula, isolamento, provisionamento idempotente e teste do segundo território, rollout/restore mínimos. Reconciliar PSP legado Stripe com [IPaymentProvider/Asaas](../ops/PAGAMENTOS_PROVEDOR.md); não fechar #389 sem evidência real. [Plano operacional](../handoff/territorial-expansion/OPERATIONS.md).
+
+## Adendo — piloto custo zero (2026-12-05)
+
+[TE-25](../handoff/territorial-expansion/FREE_TIER_PILOT.md): uma célula compartilhada com 1–3 territórios em infraestrutura gratuita (VM ARM + compose portátil + R2 para mídia/backup), antes do Core durável. Proposta pendente de aprovação; matriz de evidência em [TE-00](../handoff/territorial-expansion/EVIDENCE_MATRIX.md).

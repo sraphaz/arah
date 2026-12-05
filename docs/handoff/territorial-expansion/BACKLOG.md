@@ -29,10 +29,13 @@ Proposta de subtarefas TE dentro das fases atuais, não nova numeração de fase
 | TE-22 | F59 P2 backend/domínio | 21,13 | Envelope assinado, outbox/inbox, dedup/replay/DLQ, eventos públicos opt-in; comércio/DM somente policy/consentimento, desligamento local seguro |
 | TE-23 | F60 P1 flutter | 11,09 | M02/M03 papel implementador, link portal, convites/receita/suporte, tokens/l10n/acessibilidade, sem operações globais |
 | TE-24 | F58/55/56 P1 ops/produto | 12,14,15,16,17 | Capacidade, unit economics, SLO e orçamento medidos; critério placement/dedicated, subsídio e continuidade |
+| TE-25 | F54 P0 release/backend | 00 | Piloto custo zero ([detalhe](FREE_TIER_PILOT.md)): guard InMemory em produção, imagens arm64, compose free-cell com BFF/TLS/backup R2, workers configuráveis, restore medido, isolamento 2–3 territórios |
+| TE-26 | F57 P0 domínio/backend | 01,04 | ImplementerAssignment: mandato, escopo, vigência, aprovação/revogação, auditoria; não implica curadoria nem SystemAdmin; pré-requisito de TE-11/23 |
 
 Dependências numéricas são TE-XX. 16-min/17-min são rollout/restore mínimos antes do piloto, sem exigir maturidade completa de frota. TE-13 pode ocorrer paralelo à infra; dinheiro real depende F62, sandbox e aceite. Não bloquear aprovação geográfica por billing.
 
 ## Marcos
+- M-1 Piloto custo zero (proposto em [REVIEW](REVIEW.md)): 00, 01, 25 + mínimos 05/17; uma célula, 1–3 territórios, sem Core separado.
 - M0 Fundação: 00–07 + mínimos 16/17; piloto comprovado, F53 lógica não equivale a durabilidade.
 - M1 Ativação replicável: 08–12; segunda comunidade, mesmo artefato, sem terminal, isolamento e governança.
 - M2 Sustentabilidade: 13–15 + 24, F62 aplicável; receita real somente com aprovação.

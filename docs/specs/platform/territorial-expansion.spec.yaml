@@ -82,6 +82,12 @@ acceptance:
   - id: AC-TE-24
     then: "Métricas reais de capacidade, custo, SLO e orçamento fundamentam expansão/subsídio"
     status: pending
+  - id: AC-TE-25
+    then: "Piloto custo zero sobe API+BFF+Postgres+TLS por digest em ARM64, recusa InMemory em produção e restaura backup externo com tempo medido"
+    status: pending
+  - id: AC-TE-26
+    then: "Implementador com mandato ativo acessa só seus territórios; revogação vale na próxima requisição; nunca vira curador ou SystemAdmin"
+    status: pending
 harness:
   commands:
     - "dotnet build Arah.sln --configuration Release"
@@ -101,6 +107,9 @@ links:
     - docs/handoff/territorial-expansion/README.md
     - docs/handoff/territorial-expansion/BACKLOG.md
     - docs/architecture/adrs/ADR-025-territorial-expansion-managed-cells.md
+    - docs/handoff/territorial-expansion/EVIDENCE_MATRIX.md
+    - docs/handoff/territorial-expansion/REVIEW.md
+    - docs/handoff/territorial-expansion/FREE_TIER_PILOT.md
 guardrails:
   - territory-first
   - territory-data-stays-on-instance

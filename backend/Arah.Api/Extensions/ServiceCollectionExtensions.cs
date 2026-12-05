@@ -469,6 +469,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ITerritoryPaymentMethodsConfigRepository, PostgresTerritoryPaymentMethodsConfigRepository>();
         services.AddScoped<IMerchantFiscalProfileRepository, PostgresMerchantFiscalProfileRepository>();
         services.AddScoped<IWellnessRepository, PostgresWellnessRepository>();
+        // Trava por cobrança/pedido entre instâncias (estornos e repasses).
+        services.AddSingleton<IResourceLock>(new Arah.Infrastructure.Locks.PostgresResourceLock(configuration.GetConnectionString("Postgres")!));
         services.AddHostedService<Arah.Infrastructure.Hosting.FeeSplitRuleBootstrapHostedService>();
 
         return services;
@@ -480,6 +482,7 @@ public static class ServiceCollectionExtensions
         services.AddSharedInMemoryRepositories();
         services.AddSingleton<InMemoryDataStore>();
         services.AddSingleton<IUnitOfWork, InMemoryUnitOfWork>();
+        services.AddSingleton<IResourceLock, Arah.Infrastructure.Locks.InMemoryResourceLock>();
         services.AddInMemoryRepositories();
         services.AddHostedService<Arah.Infrastructure.Hosting.FeeSplitRuleBootstrapHostedService>();
         services.AddSingleton<IEmailQueueRepository>(sp =>

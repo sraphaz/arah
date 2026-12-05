@@ -21,6 +21,7 @@ import 'features/deliveries/presentation/delivery_detail_screen.dart';
 import 'features/demands/presentation/demands_screen.dart';
 import 'features/demands/presentation/trades_screen.dart';
 import 'features/metrics/presentation/metrics_screen.dart';
+import 'features/territory_finance/presentation/territory_finance_screen.dart';
 import 'features/profile/presentation/screens/person_profile_screen.dart';
 import 'features/auth/presentation/screens/login_screen.dart';
 import 'features/auth/presentation/screens/reset_password_screen.dart';
@@ -284,6 +285,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       _fadeRoute(
         path: '/residency-requests',
         builder: (_, __) => const ResidencyRequestsScreen(),
+      ),
+      _fadeRoute(
+        path: '/territory-finance',
+        builder: (_, __) => const TerritoryFinanceScreen(),
       ),
       _fadeRoute(
         path: '/metrics',

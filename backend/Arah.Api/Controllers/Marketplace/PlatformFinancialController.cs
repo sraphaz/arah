@@ -3,6 +3,7 @@ using Arah.Api.Contracts.Payout;
 using Arah.Api.Security;
 using Arah.Application.Interfaces;
 using Arah.Application.Services;
+using Arah.Domain.Membership;
 using Arah.Domain.Users;
 using Microsoft.AspNetCore.Mvc;
 
@@ -52,16 +53,9 @@ public sealed class PlatformFinancialController : ControllerBase
         {
             return Unauthorized();
         }
-
-        // Verificar permissão (Admin do sistema ou FinancialManager do território)
-        var isAdmin = await _accessEvaluator.HasSystemPermissionAsync(
-            userContext.User.Id,
-            SystemPermissionType.SystemAdmin,
-            cancellationToken);
-
-        if (!isAdmin)
+        // Gestão financeira do território (nomeada pela curadoria) ou administrador do sistema.
+        if (!await _accessEvaluator.HasCapabilityAsync(userContext.User.Id, territoryId, MembershipCapabilityType.FinancialManager, cancellationToken))
         {
-            // TODO: Verificar se é FinancialManager do território quando capabilities estiver completo
             return Forbid();
         }
 
@@ -103,16 +97,9 @@ public sealed class PlatformFinancialController : ControllerBase
         {
             return Unauthorized();
         }
-
-        // Verificar permissão
-        var isAdmin = await _accessEvaluator.HasSystemPermissionAsync(
-            userContext.User.Id,
-            SystemPermissionType.SystemAdmin,
-            cancellationToken);
-
-        if (!isAdmin)
+        // Gestão financeira do território (nomeada pela curadoria) ou administrador do sistema.
+        if (!await _accessEvaluator.HasCapabilityAsync(userContext.User.Id, territoryId, MembershipCapabilityType.FinancialManager, cancellationToken))
         {
-            // TODO: Verificar se é FinancialManager/FinancialViewer do território
             return Forbid();
         }
 
@@ -157,16 +144,9 @@ public sealed class PlatformFinancialController : ControllerBase
         {
             return Unauthorized();
         }
-
-        // Verificar permissão
-        var isAdmin = await _accessEvaluator.HasSystemPermissionAsync(
-            userContext.User.Id,
-            SystemPermissionType.SystemAdmin,
-            cancellationToken);
-
-        if (!isAdmin)
+        // Gestão financeira do território (nomeada pela curadoria) ou administrador do sistema.
+        if (!await _accessEvaluator.HasCapabilityAsync(userContext.User.Id, territoryId, MembershipCapabilityType.FinancialManager, cancellationToken))
         {
-            // TODO: Verificar se é FinancialManager/FinancialViewer do território
             return Forbid();
         }
 

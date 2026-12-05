@@ -9,6 +9,17 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Testes — Entregas e hospedagem sob concorrência (2026-12-05)
+
+- **Entregas**: seis entregadores aceitando o mesmo pedido ao mesmo tempo, só um leva e quem pediu recebe um aviso; só quem aceitou retira e entrega, sem pular etapa; pedido cancelado não é aceito.
+- **Hospedagem**: seis reservas automáticas das mesmas noites ao mesmo tempo, só uma confirma; quem hospeda aceitando pedidos que se cruzam ao mesmo tempo, só um segura as noites; pedido no passado, longe demais, sem noites ou em hospedagem pausada é recusado.
+### Território — Gestão financeira nomeada pela curadoria (2026-12-05)
+
+- **Antes**: saldo, receitas, despesas, repasses consolidados e configuração de repasses do território só abriam para o administrador do sistema.
+- **Agora**: a curadoria nomeia moradores verificados para a gestão financeira do território (nova capacidade `FinancialManager`). Quem está na gestão vê esses números e ajusta os repasses; a curadoria nomeia e tira, mas não vê os números; a própria pessoa pode sair. O administrador do sistema continua vendo tudo.
+- **API**: `GET territories/{id}/finance` (resumo do período: vendas pagas, valor, taxa, divisão e saldo da plataforma; `days` opcional), `GET|POST territories/{id}/finance/managers`, `GET …/managers/candidates?q=` e `DELETE …/managers/{userId}`. As rotas antigas (`platform-financial`, `payout-config`, `payouts/consolidated`) passam a aceitar a gestão financeira.
+- **Limite**: até `TerritoryFinance__MaxManagers` pessoas (padrão 3), garantido mesmo com nomeações ao mesmo tempo. Período padrão `TerritoryFinance__OverviewDays` (30) e máximo `TerritoryFinance__MaxOverviewDays` (366); valores inválidos impedem a API de subir.
+- **App**: "Finanças do território" em Serviços → Governança, só para a curadoria e a gestão: números do período (7, 30 ou 90 dias), divisão da taxa, saldo e a lista da gestão, com "Nomear morador" para a curadoria e "Sair da gestão" para quem está nela.
 ### App — Links abrem o app instalado (2026-12-05)
 
 - **App Links (Android) e Universal Links (iOS)**: os links dos e-mails (pedido, evento, alerta, nova senha) e o QR de "Receber" da carteira abrem o app instalado; sem o app, abrem o site.

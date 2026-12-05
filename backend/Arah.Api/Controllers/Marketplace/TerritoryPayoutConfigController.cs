@@ -4,6 +4,7 @@ using Arah.Api.Security;
 using Arah.Application.Interfaces;
 using Arah.Application.Services;
 using Arah.Modules.Marketplace.Domain;
+using Arah.Domain.Membership;
 using Arah.Domain.Users;
 using Microsoft.AspNetCore.Mvc;
 
@@ -45,18 +46,9 @@ public sealed class TerritoryPayoutConfigController : ControllerBase
         {
             return Unauthorized();
         }
-
-        // Verificar se usuário tem permissão para ver configurações (Admin, Curator, ou FinancialManager)
-        // Por enquanto, apenas verificamos se é admin do sistema
-        // TODO: Adicionar verificação de capability específica quando o sistema de capabilities estiver completo
-        var isAdmin = await _accessEvaluator.HasSystemPermissionAsync(
-            userContext.User.Id,
-            SystemPermissionType.SystemAdmin,
-            cancellationToken);
-
-        if (!isAdmin)
+        // Gestão financeira do território (nomeada pela curadoria) ou administrador do sistema.
+        if (!await _accessEvaluator.HasCapabilityAsync(userContext.User.Id, territoryId, MembershipCapabilityType.FinancialManager, cancellationToken))
         {
-            // TODO: Verificar se é residente do território com papel apropriado (FinancialManager)
             return Forbid();
         }
 
@@ -101,18 +93,9 @@ public sealed class TerritoryPayoutConfigController : ControllerBase
         {
             return Unauthorized();
         }
-
-        // Verificar se usuário tem permissão para gerenciar configurações
-        // Por enquanto, apenas verificamos se é admin do sistema
-        // TODO: Adicionar verificação de capability específica quando o sistema de capabilities estiver completo
-        var isAdmin = await _accessEvaluator.HasSystemPermissionAsync(
-            userContext.User.Id,
-            SystemPermissionType.SystemAdmin,
-            cancellationToken);
-
-        if (!isAdmin)
+        // Gestão financeira do território (nomeada pela curadoria) ou administrador do sistema.
+        if (!await _accessEvaluator.HasCapabilityAsync(userContext.User.Id, territoryId, MembershipCapabilityType.FinancialManager, cancellationToken))
         {
-            // TODO: Verificar se é residente do território com papel apropriado (FinancialManager)
             return Forbid();
         }
 

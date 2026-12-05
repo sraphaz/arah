@@ -1,5 +1,5 @@
 id: F21-entregas
-version: "1.0.0"
+version: "1.1.0"
 title: "FASE21 — Entregas entre vizinhos (1ª entrega)"
 owner: backend
 status: active
@@ -45,6 +45,15 @@ acceptance:
     status: covered
     # Roda no job Flutter do CI (o harness da spec só tem .NET).
     covered_by: "frontend/arah.app/test/features/deliveries/deliveries_test.dart"
+  - id: AC-F21-8
+    when: "Quando vários entregadores aceitam o mesmo pedido ao mesmo tempo"
+    then: "só um leva, os outros recebem conflito ou não encontram, e quem pediu recebe um aviso de aceite"
+    status: covered
+    covered_by: "FullyQualifiedName~DeliveryServiceTests.TwoCouriersAcceptAtOnce_OnlyOneGetsTheDelivery"
+  - id: AC-F21-9
+    then: "só quem aceitou retira e entrega, sem pular etapa; pedido cancelado não é aceito"
+    status: covered
+    covered_by: "FullyQualifiedName~DeliveryServiceTests.OnlyTheCourierMovesTheDelivery_AndCanceledCannotBeAccepted"
 
 harness:
   commands:

@@ -5138,4 +5138,87 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get resetPasswordResend => 'Enviar outro link';
+
+  @override
+  String get territoryFinance => 'Finanças do território';
+
+  @override
+  String territoryFinanceLead(String days) {
+    return 'Vendas pagas, taxa e divisão no território nos últimos ${days} dias.';
+  }
+
+  @override
+  String get territoryFinanceSales => 'Vendas pagas';
+
+  @override
+  String get territoryFinanceGross => 'Vendido';
+
+  @override
+  String get territoryFinanceFee => 'Taxa';
+
+  @override
+  String get territoryFinanceSplit => 'Divisão da taxa';
+
+  @override
+  String get territoryFinanceImplementer => 'Quem implanta';
+
+  @override
+  String get territoryFinanceFund => 'Fundo do território';
+
+  @override
+  String get territoryFinancePlatform => 'Plataforma';
+
+  @override
+  String get territoryFinanceNet => 'Saldo da plataforma no território';
+
+  @override
+  String get territoryFinanceNoSales => 'Nenhuma venda paga no período.';
+
+  @override
+  String get territoryFinanceTeam => 'Gestão financeira';
+
+  @override
+  String territoryFinanceTeamLead(String max) {
+    return 'Moradores nomeados pela curadoria para cuidar das finanças do território. Até ${max} pessoas.';
+  }
+
+  @override
+  String get territoryFinanceTeamEmpty => 'Ninguém na gestão financeira ainda.';
+
+  @override
+  String territoryFinanceSince(String date) {
+    return 'Desde ${date}';
+  }
+
+  @override
+  String get territoryFinanceAppoint => 'Nomear morador';
+
+  @override
+  String get territoryFinanceAppointSearch => 'Buscar morador pelo nome';
+
+  @override
+  String get territoryFinanceAppointNone => 'Nenhum morador encontrado.';
+
+  @override
+  String territoryFinanceAppointed(String name) {
+    return '${name} agora faz parte da gestão financeira.';
+  }
+
+  @override
+  String get territoryFinanceRemove => 'Tirar da gestão';
+
+  @override
+  String get territoryFinanceLeave => 'Sair da gestão';
+
+  @override
+  String get territoryFinanceRemoved => 'Gestão financeira atualizada.';
+
+  @override
+  String get territoryFinanceFull => 'A gestão está completa.';
+
+  @override
+  String get territoryFinanceOnlyCurators => 'Só a curadoria vê a gestão; os números ficam com quem ela nomear.';
+
+  @override
+  String get territoryFinanceYou => 'Você';
 }

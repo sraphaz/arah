@@ -11,6 +11,7 @@ public sealed class S3FileStorage : IFileStorage
 {
     private readonly IAmazonS3 _client;
     private readonly string _bucket;
+    private readonly bool _customEndpoint;
 
     public S3FileStorage(S3StorageOptions options)
     {
@@ -38,10 +39,8 @@ public sealed class S3FileStorage : IFileStorage
             RegionEndpoint = RegionEndpoint.GetBySystemName(options.Region ?? "us-east-1")
         };
 
-        if (!string.IsNullOrWhiteSpace(options.ServiceUrl))
-        {
-            config.ServiceURL = options.ServiceUrl.Trim();
-        }
+        S3CompatibleEndpoint.Configure(config, options.ServiceUrl);
+        _customEndpoint = S3CompatibleEndpoint.IsCustom(options.ServiceUrl);
 
         _client = new AmazonS3Client(credentials, config);
     }
@@ -62,13 +61,13 @@ public sealed class S3FileStorage : IFileStorage
         var safeName = string.IsNullOrWhiteSpace(fileName) ? "upload.bin" : Path.GetFileName(fileName);
         var key = $"{DateTime.UtcNow:yyyyMMdd}/{Guid.NewGuid():N}-{safeName}";
 
-        var request = new PutObjectRequest
+        var request = S3CompatibleEndpoint.PutRequest(_bucket, key, content, contentType, _customEndpoint);
+        if (!_customEndpoint)
         {
-            BucketName = _bucket,
-            Key = key,
-            InputStream = content,
-            ContentType = contentType
-        };
+            // Comportamento anterior na AWS: sem cabeçalhos extras neste armazenamento.
+            request.ServerSideEncryptionMethod = null;
+            request.CannedACL = null;
+        }
 
         await _client.PutObjectAsync(request, cancellationToken);
         return key;

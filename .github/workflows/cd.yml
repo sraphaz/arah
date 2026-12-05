@@ -150,7 +150,7 @@ jobs:
               sed -i.bak -e 's/minSdkVersion 21/minSdkVersion 23/g' -e 's/minSdk 21/minSdk 23/g' -e 's/minSdk = 21/minSdk = 23/g' -e 's/flutter\.minSdkVersion/23/g' "$f"
             fi
           done
-      - name: Firebase do app (variáveis do repositório)
+      - name: Firebase e BFF do app (variáveis do repositório)
         # Configuração pública do Firebase (não é segredo): push e login. Sem as variáveis, o app
         # sobe sem push. Ver docs/ops/PUSH_FIREBASE.md.
         env:
@@ -159,11 +159,14 @@ jobs:
           FIREBASE_MESSAGING_SENDER_ID: ${{ vars.FIREBASE_MESSAGING_SENDER_ID }}
           FIREBASE_ANDROID_APP_ID: ${{ vars.FIREBASE_ANDROID_APP_ID }}
           FIREBASE_IOS_APP_ID: ${{ vars.FIREBASE_IOS_APP_ID }}
+          # URL do BFF do ambiente publicado (ex.: piloto no Cloud Run). Vazio = padrão do app (localhost).
+          BFF_BASE_URL: ${{ vars.ARAH_BFF_BASE_URL }}
         run: |
           python3 - <<'PY'
           import json, os
-          keys = ["FIREBASE_API_KEY", "FIREBASE_PROJECT_ID", "FIREBASE_MESSAGING_SENDER_ID", "FIREBASE_ANDROID_APP_ID", "FIREBASE_IOS_APP_ID"]
-          json.dump({k: os.environ.get(k, "") for k in keys}, open("firebase_defines.json", "w"))
+          keys = ["FIREBASE_API_KEY", "FIREBASE_PROJECT_ID", "FIREBASE_MESSAGING_SENDER_ID", "FIREBASE_ANDROID_APP_ID", "FIREBASE_IOS_APP_ID", "BFF_BASE_URL"]
+          # Só valores preenchidos: um define vazio substituiria o padrão do app.
+          json.dump({k: os.environ[k] for k in keys if os.environ.get(k)}, open("firebase_defines.json", "w"))
           PY
       - name: Install dependencies
         run: flutter pub get
@@ -222,7 +225,7 @@ jobs:
             sed -i.bak "s/platform :ios, '[^']*'/platform :ios, '13.0'/" ios/Podfile
             sed -i.bak "s/# platform :ios, '[^']*'/platform :ios, '13.0'/" ios/Podfile
           fi
-      - name: Firebase do app (variáveis do repositório)
+      - name: Firebase e BFF do app (variáveis do repositório)
         # Configuração pública do Firebase (não é segredo): push e login. Sem as variáveis, o app
         # sobe sem push. Ver docs/ops/PUSH_FIREBASE.md.
         env:
@@ -231,11 +234,14 @@ jobs:
           FIREBASE_MESSAGING_SENDER_ID: ${{ vars.FIREBASE_MESSAGING_SENDER_ID }}
           FIREBASE_ANDROID_APP_ID: ${{ vars.FIREBASE_ANDROID_APP_ID }}
           FIREBASE_IOS_APP_ID: ${{ vars.FIREBASE_IOS_APP_ID }}
+          # URL do BFF do ambiente publicado (ex.: piloto no Cloud Run). Vazio = padrão do app (localhost).
+          BFF_BASE_URL: ${{ vars.ARAH_BFF_BASE_URL }}
         run: |
           python3 - <<'PY'
           import json, os
-          keys = ["FIREBASE_API_KEY", "FIREBASE_PROJECT_ID", "FIREBASE_MESSAGING_SENDER_ID", "FIREBASE_ANDROID_APP_ID", "FIREBASE_IOS_APP_ID"]
-          json.dump({k: os.environ.get(k, "") for k in keys}, open("firebase_defines.json", "w"))
+          keys = ["FIREBASE_API_KEY", "FIREBASE_PROJECT_ID", "FIREBASE_MESSAGING_SENDER_ID", "FIREBASE_ANDROID_APP_ID", "FIREBASE_IOS_APP_ID", "BFF_BASE_URL"]
+          # Só valores preenchidos: um define vazio substituiria o padrão do app.
+          json.dump({k: os.environ[k] for k in keys if os.environ.get(k)}, open("firebase_defines.json", "w"))
           PY
       - name: Install dependencies
         run: flutter pub get

@@ -104,6 +104,10 @@ Toda configuração externa (secrets GitHub, Stripe, backup agendado, fechar iss
 - TE-25.8: `EventReminderWorker.ReminderWindow` faz janelas consecutivas sem sobreposição; antes cada evento recebia o lembrete duas vezes. Testes em `EventReminderWorkerTests`. Um reinício dentro da mesma hora ainda pode repetir lembretes (marcador persistido fica para depois, se necessário).
 
 
+## Adendo — roteiro do piloto gratuito no GCP (2026-12-05)
+
+- TE-25.3: [infrastructure/gcp-free](../../infrastructure/gcp-free/README.md) + `.github/workflows/deploy-gcp-free.yml` (manual). AC-54-8/9 cobertos por testes (PRs #579/#580); AC-54-10 manual até o primeiro deploy real. CORS do BFF para a web publicada: PR #586.
+
 ## Adendo — tarefas periódicas por agendador (2026-12-05)
 
 - TE-25.4: `IRecurringJob` + `RecurringJobRunner`; `BackgroundJobs:Mode=Scheduled` desliga os laços e expõe `POST /api/v1/internal/jobs/run` (token em `BackgroundJobs:TriggerToken`, 404 quando desligado). Testes em `RecurringJobRunnerTests`. Limitação conhecida: o horário da última execução fica em memória (processo novo roda tudo na primeira chamada); com Cloud Run usar `max-instances=1` no piloto.

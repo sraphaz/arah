@@ -9,6 +9,15 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Segurança — login social exige identidade conferida no Firebase (2026-12-05)
+
+- `POST /api/v1/auth/social` emitia sessão para qualquer `authProvider` + `externalId` informados, sem conferir nada: quem soubesse o identificador de outra pessoa entrava na conta dela. Agora, com `Auth:Firebase:ProjectId` configurado, o pedido precisa trazer o `idToken` do Firebase Authentication; a API confere assinatura (chaves públicas do Google), projeto, emissor e validade, e usa a identidade do token (o e-mail só se estiver verificado). Em produção sem projeto configurado o login social responde 503; login por e-mail e senha não muda.
+- App: o login com Google envia o `idToken`.
+
+### Operação — APK aponta para o ambiente publicado (2026-12-05)
+
+- O CD passa `BFF_BASE_URL` (variável do repositório `ARAH_BFF_BASE_URL`) ao build Android/iOS. Antes o APK publicado nas releases apontava para `localhost` e não funcionava num celular. Variáveis vazias deixam de ser enviadas como define vazio.
+
 ### Testes — Entregas e hospedagem sob concorrência (2026-12-05)
 
 - **Entregas**: seis entregadores aceitando o mesmo pedido ao mesmo tempo, só um leva e quem pediu recebe um aviso; só quem aceitou retira e entrega, sem pular etapa; pedido cancelado não é aceito.
@@ -25,6 +34,15 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - **App Links (Android) e Universal Links (iOS)**: os links dos e-mails (pedido, evento, alerta, nova senha) e o QR de "Receber" da carteira abrem o app instalado; sem o app, abrem o site.
 - **Configurável**: domínio e dados públicos de assinatura vêm das variáveis do repositório `APP_LINK_HOST`, `APP_LINK_ANDROID_SHA256` e `APP_LINK_IOS_TEAM_ID`. O CD aplica no Android e no iOS com `tool/configure_app_links.py` e, no novo job App Web, gera o site com `.well-known/assetlinks.json` e `apple-app-site-association` (artefato `arah-app-web`, também na release); publicar esse site no domínio é o passo manual. Sem `APP_LINK_HOST`, nada muda. Passo a passo em `docs/ops/APP_LINKS.md`.
 - **Rotas**: no app, caminhos de link sem tela própria vão para a seção mais próxima (`/events/{id}` → Eventos, `/orders/{id}` → Mercado, `/alerts/{id}` → Alertas), também quando o app já está aberto.
+
+### Corrigido — fotos e anexos em armazenamento S3 compatível fora da AWS (2026-12-05)
+
+- Com `ServiceUrl` configurado (Google Cloud Storage, Cloudflare R2, MinIO), o envio deixa de usar upload em blocos com checksum e cabeçalhos de ACL/criptografia por objeto, que esses provedores recusam. Na AWS nada muda. Necessário para o piloto gratuito.
+
+### Operação — roteiro do piloto gratuito no Google Cloud (2026-12-05)
+
+- `infrastructure/gcp-free/`: passo a passo (rede privada, segredos, VM e2-micro com Postgres e backup horário no Cloud Storage, Artifact Registry com limpeza, Workload Identity Federation, agendador e restore) e workflow manual `deploy-gcp-free.yml` (confirmação `DEPLOY`, ambiente com aprovação, imagens por digest, sem chave estática). Nada é criado na nuvem pelo CI.
+- Exige armazenamento S3 compatível (Cloudflare R2 recomendado) para fotos e anexos, porque o disco do Cloud Run é temporário; o backup só é publicado depois de validado. TE-25.3.
 
 ### Corrigido — lembrete de evento enviado em dobro (2026-12-05)
 

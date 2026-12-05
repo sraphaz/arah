@@ -36,6 +36,11 @@ acceptance:
     then: "a trava faz quem pede a mesma chave esperar e não segura chaves diferentes"
     status: covered
     covered_by: "FullyQualifiedName~PaymentServiceTests.InMemoryResourceLock_SecondHolderWaitsForTheFirst"
+  - id: AC-F55R-7
+    when: "Quando um estorno do pedido está em andamento"
+    then: "a confirmação do pagamento espera; status pago, livro-caixa e venda da loja são gravados sem um estorno no meio"
+    status: covered
+    covered_by: "FullyQualifiedName~PaymentServiceTests.ConfirmPaymentAsync_WaitsForARefundOfTheSameOrder"
   - id: AC-F55R-6
     then: "o repasse trava os pedidos do lote e relê a lista; o estorno trava o mesmo pedido, então um pedido estornado no meio não é repassado"
     status: manual

@@ -326,6 +326,26 @@ public sealed class PaymentServiceTests
     }
 
     [Fact]
+    public async Task ConfirmPaymentAsync_WaitsForARefundOfTheSameOrder()
+    {
+        var (_, checkout) = await SeedStoreAndCheckoutAsync(CheckoutStatus.Created);
+        var initiate = await _service.InitiatePaymentAsync(checkout.Id, PaymentMethod.Pix, CancellationToken.None);
+        _paymentGateway.SimulatePaymentApproved(initiate.Value!.GatewayPaymentId);
+        var locks = new InMemoryResourceLock();
+        var service = new PaymentService(_checkoutRepository, _paymentGateway, _sellerPayoutService, new InMemoryUnitOfWork(), locks: locks);
+
+        // Um estorno do mesmo pedido em andamento (o RefundService trava a mesma chave).
+        var refundInProgress = await locks.AcquireAsync(new[] { ResourceLockKeys.Checkout(checkout.Id) }, CancellationToken.None);
+        var confirm = service.ConfirmPaymentAsync(checkout.Id, initiate.Value.GatewayPaymentId, CancellationToken.None);
+        await Task.Delay(50);
+        Assert.False(confirm.IsCompleted);
+        Assert.NotEqual(CheckoutStatus.Paid, (await _checkoutRepository.GetByIdAsync(checkout.Id, CancellationToken.None))!.Status);
+
+        await refundInProgress.DisposeAsync();
+        Assert.True((await confirm).IsSuccess);
+    }
+
+    [Fact]
     public async Task InMemoryResourceLock_SecondHolderWaitsForTheFirst()
     {
         var locks = new InMemoryResourceLock();

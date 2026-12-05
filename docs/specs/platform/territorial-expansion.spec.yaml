@@ -83,7 +83,7 @@ acceptance:
     then: "Métricas reais de capacidade, custo, SLO e orçamento fundamentam expansão/subsídio"
     status: pending
   - id: AC-TE-25
-    then: "Piloto custo zero sobe API+BFF+Postgres+TLS por digest em ARM64, recusa InMemory em produção e restaura backup externo com tempo medido"
+    then: "Piloto custo zero sobe API+BFF (HTTPS) e Postgres por digest em faixas gratuitas, recusa InMemory em produção e restaura backup externo com tempo medido"
     status: pending
   - id: AC-TE-26
     then: "Implementador com mandato ativo acessa só seus territórios; revogação vale na próxima requisição; nunca vira curador ou SystemAdmin"

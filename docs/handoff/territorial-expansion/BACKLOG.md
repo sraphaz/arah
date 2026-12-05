@@ -29,7 +29,7 @@ Proposta de subtarefas TE dentro das fases atuais, não nova numeração de fase
 | TE-22 | F59 P2 backend/domínio | 21,13 | Envelope assinado, outbox/inbox, dedup/replay/DLQ, eventos públicos opt-in; comércio/DM somente policy/consentimento, desligamento local seguro |
 | TE-23 | F60 P1 flutter | 11,09 | M02/M03 papel implementador, link portal, convites/receita/suporte, tokens/l10n/acessibilidade, sem operações globais |
 | TE-24 | F58/55/56 P1 ops/produto | 12,14,15,16,17 | Capacidade, unit economics, SLO e orçamento medidos; critério placement/dedicated, subsídio e continuidade |
-| TE-25 | F54 P0 release/backend | 00 | Piloto custo zero ([detalhe](FREE_TIER_PILOT.md)): guard InMemory em produção, imagens arm64, compose free-cell com BFF/TLS/backup R2, workers configuráveis, restore medido, isolamento 2–3 territórios |
+| TE-25 | F54 P0 release/backend | 00 | Piloto custo zero ([detalhe](FREE_TIER_PILOT.md)): GCP gratuito (Cloud Run + e2-micro Postgres + Scheduler), guard InMemory em produção (#579), tarefas por agendador (#580), deploy por OIDC, backup/restore medido, isolamento 2–3 territórios, lembrete sem duplicidade |
 | TE-26 | F57 P0 domínio/backend | 01,04 | ImplementerAssignment: mandato, escopo, vigência, aprovação/revogação, auditoria; não implica curadoria nem SystemAdmin; pré-requisito de TE-11/23 |
 
 Dependências numéricas são TE-XX. 16-min/17-min são rollout/restore mínimos antes do piloto, sem exigir maturidade completa de frota. TE-13 pode ocorrer paralelo à infra; dinheiro real depende F62, sandbox e aceite. Não bloquear aprovação geográfica por billing.

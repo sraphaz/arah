@@ -15,7 +15,7 @@ Data: 2026-12-05. Revisa README, ARCHITECTURE, OPERATIONS, INTERFACES, BUSINESS,
 |---|---|---|---|
 | R1 | O marco inicial (README §6) exige Core Postgres, provisionamento, isolamento adversarial, reinício e restore **antes** do primeiro piloto. Para 1–3 territórios numa célula, Core/diretório/provisionamento não têm função operacional | Atrasa o piloto em meses e encarece | Criar **M-1 Piloto custo zero** ([FREE_TIER_PILOT](FREE_TIER_PILOT.md)) antes de M0; M0 passa a ser "2ª célula" |
 | R2 | `Tenant/CommunityOperation` é proposto como entidade nova, mas o código não tem tenant e o escopo real de dados é `TerritoryId` | Risco de criar uma 2ª chave de escopo paralela | MVP: a "operação" é o par Território + ImplementerAssignment + flags. Só criar Tenant se TE-04 mostrar dados que atravessam territórios (perfil, chat, loja multiterritório) |
-| R3 | Custos tratam só GCP (Cloud Run + Cloud SQL). Cloud SQL não tem faixa gratuita | Contradiz o objetivo de custo zero | ADR-025 item 6: incluir opção "VM gratuita + compose portátil" e "Postgres serverless"; GCP fica para dedicated |
+| R3 | Custos tratam só GCP (Cloud Run + Cloud SQL). Cloud SQL não tem faixa gratuita | Contradiz o objetivo de custo zero | ADR-025 item 6: no piloto, Cloud Run + Postgres em e2-micro gratuita + Cloud Scheduler ([detalhe](FREE_TIER_PILOT.md)); Cloud SQL fica para dedicated |
 | R4 | Workers rodam dentro da API e consultam o banco em intervalos curtos (outbox 5 s) | Incompatível com escalar a zero e com Postgres serverless gratuito; a proposta não menciona | Novo item TE-25.4; até lá, runtime sempre ligado |
 | R5 | `deploy-production.yml` só testa no runner e registra um deployment | A "produção" registrada não existe; TE-07/16 não podem partir dela | Renomear para "release gate" ou documentar; deploy real fica em TE-25.3/TE-06 |
 | R6 | Compose piloto não tem BFF, e o app é BFF-only | O "piloto F54" não atende o app | TE-25.3 |
@@ -48,7 +48,7 @@ Data: 2026-12-05. Revisa README, ARCHITECTURE, OPERATIONS, INTERFACES, BUSINESS,
 | AC-TE-02 | Teste de integração: registrar instância, reiniciar host, `GET /core/instances` devolve o mesmo registro; com 2 hosts no mesmo banco, heartbeat em um aparece no outro; host em `Production` com InMemory falha na subida |
 | AC-TE-03 | Registro aceita **chave pública** e nunca devolve chave privada; token rotacionável com expiração; heartbeat repetido com mesmo nonce → 401; nenhum segredo em log (teste de captura de log) |
 | AC-TE-05 | Em Postgres: para cada endpoint de leitura/escrita escopado, usuário do território A com ID de recurso de B recebe 404; job e cache não misturam A e B; membro de A e B vê só o território ativo |
-| AC-TE-25 | Compose sobe API+BFF+Postgres+TLS com imagem por digest em ARM64; restore do backup externo em máquina limpa, tempo registrado; custo mensal registrado |
+| AC-TE-25 | API+BFF no Cloud Run e Postgres na e2-micro sobem por runbook com imagem por digest; restore do backup externo em máquina limpa, tempo registrado; custo mensal registrado |
 | AC-TE-26 | Implementador com mandato ativo vê só territórios do mandato (404 fora); mandato revogado perde acesso na próxima requisição; implementador nunca vira curador ou SystemAdmin |
 
 Demais ACs mantêm o texto e ganham, ao ser implementados, o teste/evidência correspondente.

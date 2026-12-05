@@ -1608,5 +1608,10 @@
   "fiscalInvalidName": "Enter the name or legal name.",
   "fiscalInvalidIbge": "The municipality code has 7 digits.",
   "fiscalInvalidCnae": "The CNAE has 7 digits.",
-  "fiscalLoadError": "Could not load. Tap to try again."
+  "fiscalLoadError": "Could not load. Tap to try again.",
+  "territoryProposalTitle": "Territory proposal: {name}",
+  "@territoryProposalTitle": {"placeholders": {"name": {"type": "String"}}},
+  "territoryProposalPlace": "Drawn on the map in {place}",
+  "@territoryProposalPlace": {"placeholders": {"place": {"type": "String"}}},
+  "territoryProposalTypeLabel": "Territory proposal"
 }

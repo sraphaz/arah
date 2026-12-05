@@ -14,8 +14,15 @@ class _FakeModerationNotifier extends ModerationNotifier {
     state = ModerationState(items: items, summaryItems: items);
   }
 
+  static final decisions = <String>[];
+
   @override
   Future<void> refresh() async {}
+
+  @override
+  Future<void> decideItem(WorkItem item, String outcome, {String? notes}) async {
+    decisions.add('${item.type}:${item.id}:$outcome');
+  }
 }
 
 Widget _app(List<WorkItem> items) => ProviderScope(
@@ -107,5 +114,27 @@ void main() {
     await tester.scrollUntilVisible(find.text('Abrir nova votação'), 200,
         scrollable: find.byType(Scrollable).first);
     expect(find.text('Abrir nova votação'), findsOneWidget);
+  });
+
+  testWidgets('AC-F14P-4: proposta de território aparece na fila da curadoria com aprovar e recusar', (tester) async {
+    _FakeModerationNotifier.decisions.clear();
+    await tester.pumpWidget(_app([
+      WorkItem(
+        id: 'w9',
+        type: 'TerritoryProposal',
+        status: 'RequiresHumanReview',
+        subjectType: 'TERRITORY_PROPOSAL',
+        createdAtUtc: DateTime.utc(2026, 12, 1, 10),
+        payloadJson: '{"territoryId":"p1","targetLabel":"Praia do Lázaro","city":"Ubatuba","state":"SP"}',
+      ),
+    ]));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Proposta de território: Praia do Lázaro'), findsOneWidget);
+    expect(find.textContaining('Desenhado no mapa em Ubatuba/SP'), findsOneWidget);
+    expect(find.text('TERRITORY_PROPOSAL'), findsNothing);
+    await tester.tap(find.text('Aprovar'));
+    await tester.pumpAndSettle();
+    expect(_FakeModerationNotifier.decisions, ['TerritoryProposal:w9:APPROVED']);
   });
 }

@@ -106,6 +106,13 @@ class ModerationNotifier extends StateNotifier<ModerationState> {
         outcome: outcome,
         notes: notes,
       );
+    } else if (item.isTerritoryProposal) {
+      await _repo.decideTerritoryProposal(
+        territoryId: territoryId,
+        workItemId: item.id,
+        outcome: outcome,
+        notes: notes,
+      );
     }
     await refresh();
   }

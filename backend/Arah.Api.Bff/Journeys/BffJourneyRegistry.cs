@@ -353,6 +353,7 @@ public static class BffJourneyRegistry
             [Moderation] = new List<JourneyEndpoint>
             {
                 new("{territoryId}/work-items", "GET", "Work items de moderação do território."),
+                new("{territoryId}/territory-proposals/{workItemId}/decide", "POST", "A curadoria do território-mãe aprova (APPROVED) ou recusa (REJECTED) uma proposta de território desenhada no mapa. Corpo: outcome, notes."),
                 new("{territoryId}/moderation/cases", "GET", "Casos de moderação do território."),
                 new("{territoryId}/evidences", "GET", "Evidências do território.")
             },

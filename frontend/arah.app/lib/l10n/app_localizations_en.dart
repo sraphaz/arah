@@ -4532,4 +4532,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fiscalLoadError => 'Could not load. Tap to try again.';
+
+  @override
+  String territoryProposalTitle(String name) {
+    return 'Territory proposal: ${name}';
+  }
+
+  @override
+  String territoryProposalPlace(String place) {
+    return 'Drawn on the map in ${place}';
+  }
+
+  @override
+  String get territoryProposalTypeLabel => 'Territory proposal';
 }

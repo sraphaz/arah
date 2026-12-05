@@ -65,7 +65,7 @@ exists gcloud storage buckets describe "gs://$MEDIA_BUCKET" || \
 
 step "Conta e chave HMAC da mídia (S3 compatível)"
 SA_MEDIA="arah-media@${PROJECT_ID}.iam.gserviceaccount.com"
-exists gcloud iam service-accounts describe "$SA_MEDIA" || gcloud iam service-accounts create arah-media --display-name="Arah mídia"
+exists gcloud iam service-accounts describe "$SA_MEDIA" || { gcloud iam service-accounts create arah-media --display-name="Arah mídia"; sleep 20; }
 gcloud storage buckets add-iam-policy-binding "gs://$MEDIA_BUCKET" --member="serviceAccount:$SA_MEDIA" --role=roles/storage.objectAdmin >/dev/null
 if ! exists gcloud secrets describe arah-media-access-key; then
   HMAC_JSON=$(gcloud storage hmac create "$SA_MEDIA" --format=json)
@@ -76,7 +76,7 @@ fi
 
 step "VM e2-micro do Postgres"
 SA_DB="arah-db-vm@${PROJECT_ID}.iam.gserviceaccount.com"
-exists gcloud iam service-accounts describe "$SA_DB" || gcloud iam service-accounts create arah-db-vm --display-name="Arah VM do banco"
+exists gcloud iam service-accounts describe "$SA_DB" || { gcloud iam service-accounts create arah-db-vm --display-name="Arah VM do banco"; sleep 20; }
 gcloud secrets add-iam-policy-binding arah-db-password --member="serviceAccount:$SA_DB" --role=roles/secretmanager.secretAccessor >/dev/null
 gcloud storage buckets add-iam-policy-binding "gs://$BACKUP_BUCKET" --member="serviceAccount:$SA_DB" --role=roles/storage.objectCreator >/dev/null
 curl -fsSL "$REPO_RAW/postgres-vm-startup.sh" -o /tmp/postgres-vm-startup.sh
@@ -96,9 +96,12 @@ if ! exists gcloud secrets describe arah-db-connection; then
     "$DB_IP" "$(gcloud secrets versions access latest --secret=arah-db-password)" | secret_create arah-db-connection
 fi
 
-step "Aguardando o Postgres na VM (até 5 min)"
-for i in $(seq 1 30); do
-  if gcloud compute ssh arah-db --zone="$ZONE" --tunnel-through-iap --quiet --command='sudo docker exec arah-postgres pg_isready -U arah' >/dev/null 2>&1; then echo "Postgres pronto"; break; fi
+step "Aguardando o Postgres na VM (até 8 min)"
+# Sem SSH: lê o console serial da VM até o startup script terminar.
+for i in $(seq 1 48); do
+  if gcloud compute instances get-serial-port-output arah-db --zone="$ZONE" 2>/dev/null | grep -q 'Finished running startup scripts'; then
+    echo "startup script concluído"; sleep 20; break
+  fi
   sleep 10
 done
 

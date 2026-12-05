@@ -102,6 +102,26 @@ public sealed class AccountDeletionServiceTests
     }
 
     [Fact]
+    public async Task AnonymizeUserDataAsync_EndsEveryOpenSession()
+    {
+        var userId = Guid.NewGuid();
+        var user = new User(userId, "Test User", "s@example.com", null, null, null, null, "password", "s@example.com", DateTime.UtcNow);
+        _userRepositoryMock.Setup(r => r.GetByIdAsync(userId, It.IsAny<CancellationToken>())).ReturnsAsync(user);
+        _preferencesRepositoryMock.Setup(r => r.GetByUserIdAsync(userId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((UserPreferences?)null);
+        var sessions = new InMemoryRefreshTokenStore();
+        var (phone, _) = sessions.Issue(userId);
+        var service = new AccountDeletionService(_userRepositoryMock.Object, _membershipRepositoryMock.Object, _feedRepositoryMock.Object,
+            _eventRepositoryMock.Object, _notificationRepositoryMock.Object, _preferencesRepositoryMock.Object, _unitOfWorkMock.Object,
+            refreshTokens: sessions);
+
+        var result = await service.AnonymizeUserDataAsync(userId, CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Null(await sessions.ConsumeAsync(phone));
+    }
+
+    [Fact]
     public async Task CanDeleteUserAsync_WhenUserNotFound_ReturnsFailure()
     {
         // Arrange

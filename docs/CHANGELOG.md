@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Conta — Sessões que sobrevivem ao deploy (2026-12-05)
+
+- **Antes**: as sessões (refresh tokens) ficavam na memória da API. Cada deploy ou reinício deslogava todo mundo, e com duas instâncias a renovação falhava quando caía na outra.
+- **Agora**: com `Persistence__Provider=Postgres`, ficam na tabela `refresh_tokens` (só o hash do token, a pessoa e a validade). Usar o token o apaga na mesma instrução, então dois pedidos de renovação ao mesmo tempo não renovam duas vezes. A validade segue `RefreshToken__RefreshTokenValidity` (padrão 7 dias).
+- **Encerrar sessões**: trocar a senha e excluir a conta encerram todas as sessões da pessoa, em qualquer aparelho e instância.
+
 ### Conta — Recuperação de senha que funciona (2026-12-05)
 
 - **Antes**: o e-mail de "esqueci minha senha" trazia um link com um código que não era guardado em lugar nenhum, e não havia como trocar a senha com ele.

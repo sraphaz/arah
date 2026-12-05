@@ -9,6 +9,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Operação — roteiro do piloto gratuito no Google Cloud (2026-12-05)
+
+- `infrastructure/gcp-free/`: passo a passo (rede privada, segredos, VM e2-micro com Postgres e backup horário no Cloud Storage, Artifact Registry com limpeza, Workload Identity Federation, agendador e restore) e workflow manual `deploy-gcp-free.yml` (confirmação `DEPLOY`, ambiente com aprovação, imagens por digest, sem chave estática). Nada é criado na nuvem pelo CI.
+- BFF: a versão web do app pode ser servida de um site HTTPS configurado em `Bff:AllowedOrigins` (antes só aceitava localhost). TE-25.3.
+
 ### Mercado — Dinheiro sem corrida (2026-12-05)
 
 - **Um estorno por vez**: dois pedidos de estorno ao mesmo tempo (dois cliques, ou o aviso do provedor repetido) não devolvem o dinheiro duas vezes. A cobrança fica travada enquanto o estorno corre, e quem chega depois relê a cobrança já estornada. Vale para o mercado, para Pix pago em pedido cancelado e para o bem-estar.

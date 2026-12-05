@@ -98,3 +98,8 @@ Toda configuração externa (secrets GitHub, Stripe, backup agendado, fechar iss
 ## Referências
 
 - [FASE58](./FASE58.md) · [scripts/run-local-stack.ps1](../../scripts/run-local-stack.ps1)
+
+
+## Adendo — roteiro do piloto gratuito no GCP (2026-12-05)
+
+- TE-25.3: [infrastructure/gcp-free](../../infrastructure/gcp-free/README.md) + `.github/workflows/deploy-gcp-free.yml` (manual) + CORS do BFF configurável (`Bff:AllowedOrigins`, testes em `BffCorsOriginsTests`). AC-54-1/2 seguem manuais até o primeiro deploy real.

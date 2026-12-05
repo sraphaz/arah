@@ -24,6 +24,7 @@
 **Residência (app)**: ✅ verificação pela localização ou por comprovante privado (curadoria); pedidos para morar aprovados ou recusados no app (comprovante do pedido privado, só a curadoria vê)  
 **Mensagens diretas (app + API)**: ✅ caixa de entrada, abrir conversa pelo ⋯ de post/comentário, flag por território, bloqueio e quem pode receber; lido ao abrir e ponto de não lida sem bloqueados  
 **Perfil de outra pessoa (app)**: ✅ perfil público com números e interesses, mensagem, conexão, denunciar e bloquear; aberto pelo feed, comentários, eventos e menu ⋯  
+**Piloto gratuito no GCP (FASE54)**: 🔄 roteiro e workflow manual prontos; nada implantado (TE-25.3)  
 **Moeda (UX)**: ✅ valores em reais no formato do idioma (R$ 18,00)  
 **Mercado: estoque e e-mails (FASE55)**: ✅ estoque opcional por produto (segura unidades de pedidos não pagos por `Marketplace__CheckoutHoldMinutes`), e-mail de pedido só após o pagamento, links pelo `BaseUrl` do deploy  
 **Segurança do mercado (FASE55)**: ✅ transações só para comprador, loja ou administrador; estorno devolve o dinheiro no provedor antes do ledger; desligar 2FA exige código; consolidado de repasses só para administrador  

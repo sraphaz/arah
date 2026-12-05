@@ -1,8 +1,11 @@
+using Arah.Api.Contracts.Media;
 using Arah.Api.Contracts.Wellness;
 using Arah.Api.Security;
 using Arah.Application.Interfaces;
 using Arah.Application.Services;
+using Arah.Application.Services.Media;
 using Arah.Application.Services.Wellness;
+using Arah.Domain.Media;
 using Arah.Domain.Wellness;
 using Arah.Infrastructure.Payments;
 using Microsoft.AspNetCore.Mvc;
@@ -22,11 +25,13 @@ public sealed class WellnessController : ControllerBase
 {
     private readonly WellnessService _service;
     private readonly CurrentUserAccessor _currentUserAccessor;
+    private readonly EntityMediaService? _media;
 
-    public WellnessController(WellnessService service, CurrentUserAccessor currentUserAccessor)
+    public WellnessController(WellnessService service, CurrentUserAccessor currentUserAccessor, EntityMediaService? media = null)
     {
         _service = service;
         _currentUserAccessor = currentUserAccessor;
+        _media = media;
     }
 
     /// <summary>Regras em vigor (taxa, prazos, tetos, categorias sugeridas) para os formulários.</summary>
@@ -38,7 +43,8 @@ public sealed class WellnessController : ControllerBase
         var s = _service.GetSettings();
         return Ok(new WellnessSettingsResponse(s.PlatformFeePercent, s.DefaultCancellationHours, s.MaxCancellationHours, s.MaxCapacity,
             s.MinDurationMinutes, s.MaxDurationMinutes, s.MaxPriceCents, s.PaymentHoldMinutes, s.MinLeadMinutes, s.MaxDaysAhead,
-            s.AllowVisitorAudience, s.RequireReceivingAccountForInApp, s.Categories));
+            s.AllowVisitorAudience, s.RequireReceivingAccountForInApp, s.Categories, s.RequireSpaceApproval, s.MaxRecurringWeeks,
+            s.ReviewWindowDays));
     }
 
     // ---------- Espaços ----------
@@ -54,7 +60,7 @@ public sealed class WellnessController : ControllerBase
         if (userId is null) return Unauthorized();
         if (territoryId == Guid.Empty) return BadRequest(new { error = "territoryId is required." });
         var page = await _service.ListSpacesAsync(userId.Value, territoryId, IsMine(scope), pageNumber, pageSize, cancellationToken);
-        return Ok(new ListWellnessSpacesResponse(page.Items.Select(ToResponse).ToList(), page.HasMore));
+        return Ok(new ListWellnessSpacesResponse(await SpacesAsync(page.Items, cancellationToken), page.HasMore));
     }
 
     /// <summary>Cadastra um espaço (só moradores verificados).</summary>
@@ -68,7 +74,7 @@ public sealed class WellnessController : ControllerBase
         if (!TrySpaceInput(request, out var input, out var problem)) return BadRequest(new { error = problem });
         var result = await _service.CreateSpaceAsync(userId.Value, request.TerritoryId, input!, cancellationToken);
         if (!result.IsSuccess) return Failure(result.Error!.Value, result.Message);
-        return CreatedAtAction(nameof(GetSpace), new { spaceId = result.Value!.Space.Id }, ToResponse(result.Value!));
+        return CreatedAtAction(nameof(GetSpace), new { spaceId = result.Value!.Space.Id }, (await SpacesAsync(new[] { result.Value! }, cancellationToken))[0]);
     }
 
     /// <summary>Detalhe do espaço com a agenda dos próximos 30 dias.</summary>
@@ -80,7 +86,7 @@ public sealed class WellnessController : ControllerBase
         var userId = await UserIdAsync(cancellationToken);
         if (userId is null) return Unauthorized();
         var result = await _service.GetSpaceAsync(userId.Value, spaceId, cancellationToken);
-        return result.IsSuccess ? Ok(ToResponse(result.Value!)) : Failure(result.Error!.Value, result.Message);
+        return result.IsSuccess ? Ok((await SpacesAsync(new[] { result.Value! }, cancellationToken))[0]) : Failure(result.Error!.Value, result.Message);
     }
 
     /// <summary>Edita, pausa ou reativa (quem cadastrou).</summary>
@@ -93,7 +99,7 @@ public sealed class WellnessController : ControllerBase
         if (userId is null) return Unauthorized();
         if (!TrySpaceInput(request, out var input, out var problem)) return BadRequest(new { error = problem });
         var result = await _service.UpdateSpaceAsync(userId.Value, spaceId, input!, cancellationToken);
-        return result.IsSuccess ? Ok(ToResponse(result.Value!)) : Failure(result.Error!.Value, result.Message);
+        return result.IsSuccess ? Ok((await SpacesAsync(new[] { result.Value! }, cancellationToken))[0]) : Failure(result.Error!.Value, result.Message);
     }
 
     // ---------- Serviços ----------
@@ -110,7 +116,7 @@ public sealed class WellnessController : ControllerBase
         if (userId is null) return Unauthorized();
         if (territoryId == Guid.Empty) return BadRequest(new { error = "territoryId is required." });
         var page = await _service.ListOfferingsAsync(userId.Value, territoryId, IsMine(scope), spaceId, category, pageNumber, pageSize, cancellationToken);
-        return Ok(new ListWellnessOfferingsResponse(page.Items.Select(ToResponse).ToList(), page.HasMore));
+        return Ok(new ListWellnessOfferingsResponse(await OfferingsAsync(page.Items, cancellationToken), page.HasMore));
     }
 
     /// <summary>Oferece um serviço (só moradores verificados). Cobrar pelo app exige conta de recebimento.</summary>
@@ -124,7 +130,7 @@ public sealed class WellnessController : ControllerBase
         if (!TryOfferingInput(request, out var input, out var problem)) return BadRequest(new { error = problem });
         var result = await _service.CreateOfferingAsync(userId.Value, request.TerritoryId, input!, cancellationToken);
         if (!result.IsSuccess) return Failure(result.Error!.Value, result.Message);
-        return CreatedAtAction(nameof(GetOffering), new { offeringId = result.Value!.Offering.Id }, ToResponse(result.Value!));
+        return CreatedAtAction(nameof(GetOffering), new { offeringId = result.Value!.Offering.Id }, (await OfferingsAsync(new[] { result.Value! }, cancellationToken))[0]);
     }
 
     /// <summary>Detalhe com os próximos horários e as vagas.</summary>
@@ -136,7 +142,7 @@ public sealed class WellnessController : ControllerBase
         var userId = await UserIdAsync(cancellationToken);
         if (userId is null) return Unauthorized();
         var result = await _service.GetOfferingAsync(userId.Value, offeringId, cancellationToken);
-        return result.IsSuccess ? Ok(ToResponse(result.Value!)) : Failure(result.Error!.Value, result.Message);
+        return result.IsSuccess ? Ok((await OfferingsAsync(new[] { result.Value! }, cancellationToken))[0]) : Failure(result.Error!.Value, result.Message);
     }
 
     /// <summary>Edita, pausa ou reativa (o profissional). Agendamentos feitos guardam o combinado.</summary>
@@ -149,7 +155,7 @@ public sealed class WellnessController : ControllerBase
         if (userId is null) return Unauthorized();
         if (!TryOfferingInput(request, out var input, out var problem)) return BadRequest(new { error = problem });
         var result = await _service.UpdateOfferingAsync(userId.Value, offeringId, input!, cancellationToken);
-        return result.IsSuccess ? Ok(ToResponse(result.Value!)) : Failure(result.Error!.Value, result.Message);
+        return result.IsSuccess ? Ok((await OfferingsAsync(new[] { result.Value! }, cancellationToken))[0]) : Failure(result.Error!.Value, result.Message);
     }
 
     // ---------- Horários ----------
@@ -164,6 +170,76 @@ public sealed class WellnessController : ControllerBase
         if (userId is null) return Unauthorized();
         var startsAt = request.StartsAtUtc.Kind == DateTimeKind.Local ? request.StartsAtUtc.ToUniversalTime() : request.StartsAtUtc;
         var result = await _service.AddSessionAsync(userId.Value, offeringId, startsAt, cancellationToken);
+        return result.IsSuccess ? Ok(ToResponse(result.Value!)) : Failure(result.Error!.Value, result.Message);
+    }
+
+    /// <summary>
+    /// Abre um horário e repete toda semana (repeatWeeks, 1 até o teto da configuração). Semanas que cruzam
+    /// com outro horário seu, ou passam do limite de dias, ficam de fora e voltam em <c>skipped</c>.
+    /// </summary>
+    [HttpPost("offerings/{offeringId:guid}/sessions/batch")]
+    [EnableRateLimiting("write")]
+    [ProducesResponseType(typeof(WellnessSessionBatchResponse), StatusCodes.Status200OK)]
+    public async Task<ActionResult<WellnessSessionBatchResponse>> AddSessions(Guid offeringId, [FromBody] WellnessSessionRequest request, CancellationToken cancellationToken)
+    {
+        var userId = await UserIdAsync(cancellationToken);
+        if (userId is null) return Unauthorized();
+        var startsAt = request.StartsAtUtc.Kind == DateTimeKind.Local ? request.StartsAtUtc.ToUniversalTime() : request.StartsAtUtc;
+        var result = await _service.AddSessionsAsync(userId.Value, offeringId, startsAt, request.RepeatWeeks ?? 1, cancellationToken);
+        return result.IsSuccess
+            ? Ok(new WellnessSessionBatchResponse(result.Value!.Created.Select(ToResponse).ToList(), result.Value.Skipped))
+            : Failure(result.Error!.Value, result.Message);
+    }
+
+    /// <summary>Pedidos de outros profissionais para atender no espaço (só quem cuida do espaço).</summary>
+    [HttpGet("spaces/{spaceId:guid}/requests")]
+    [ProducesResponseType(typeof(ListWellnessOfferingsResponse), StatusCodes.Status200OK)]
+    public async Task<ActionResult<ListWellnessOfferingsResponse>> SpaceRequests(
+        Guid spaceId, CancellationToken cancellationToken, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 20)
+    {
+        var userId = await UserIdAsync(cancellationToken);
+        if (userId is null) return Unauthorized();
+        var result = await _service.ListSpaceRequestsAsync(userId.Value, spaceId, pageNumber, pageSize, cancellationToken);
+        return result.IsSuccess
+            ? Ok(new ListWellnessOfferingsResponse(await OfferingsAsync(result.Value!.Items, cancellationToken), result.Value.HasMore))
+            : Failure(result.Error!.Value, result.Message);
+    }
+
+    /// <summary>Quem cuida do espaço aceita ou recusa o serviço (approve). O profissional é avisado.</summary>
+    [HttpPost("offerings/{offeringId:guid}/space-decision")]
+    [EnableRateLimiting("write")]
+    [ProducesResponseType(typeof(WellnessOfferingResponse), StatusCodes.Status200OK)]
+    public async Task<ActionResult<WellnessOfferingResponse>> DecideSpaceRequest(Guid offeringId, [FromBody] WellnessSpaceDecisionRequest request, CancellationToken cancellationToken)
+    {
+        var userId = await UserIdAsync(cancellationToken);
+        if (userId is null) return Unauthorized();
+        var result = await _service.DecideSpaceRequestAsync(userId.Value, offeringId, request.Approve, cancellationToken);
+        return result.IsSuccess ? Ok((await OfferingsAsync(new[] { result.Value! }, cancellationToken))[0]) : Failure(result.Error!.Value, result.Message);
+    }
+
+    /// <summary>Avaliações do serviço, mais recentes primeiro.</summary>
+    [HttpGet("offerings/{offeringId:guid}/reviews")]
+    [ProducesResponseType(typeof(ListWellnessReviewsResponse), StatusCodes.Status200OK)]
+    public async Task<ActionResult<ListWellnessReviewsResponse>> Reviews(
+        Guid offeringId, CancellationToken cancellationToken, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 20)
+    {
+        var userId = await UserIdAsync(cancellationToken);
+        if (userId is null) return Unauthorized();
+        var result = await _service.ListReviewsAsync(userId.Value, offeringId, pageNumber, pageSize, cancellationToken);
+        return result.IsSuccess
+            ? Ok(new ListWellnessReviewsResponse(result.Value!.Items.Select(ToResponse).ToList(), result.Value.HasMore))
+            : Failure(result.Error!.Value, result.Message);
+    }
+
+    /// <summary>Avalia um agendamento depois do atendimento (rating 1 a 5, comment opcional). Uma vez.</summary>
+    [HttpPost("bookings/{bookingId:guid}/review")]
+    [EnableRateLimiting("write")]
+    [ProducesResponseType(typeof(WellnessReviewResponse), StatusCodes.Status200OK)]
+    public async Task<ActionResult<WellnessReviewResponse>> Review(Guid bookingId, [FromBody] WellnessReviewRequest request, CancellationToken cancellationToken)
+    {
+        var userId = await UserIdAsync(cancellationToken);
+        if (userId is null) return Unauthorized();
+        var result = await _service.ReviewAsync(userId.Value, bookingId, request.Rating, request.Comment, cancellationToken);
         return result.IsSuccess ? Ok(ToResponse(result.Value!)) : Failure(result.Error!.Value, result.Message);
     }
 
@@ -385,21 +461,40 @@ public sealed class WellnessController : ControllerBase
         v.SpaceName, v.Session.StartsAtUtc, v.Session.EndsAtUtc, v.Session.DurationMinutes, v.Session.Capacity, v.SpotsLeft,
         v.PriceCents, v.PaymentMode.ToString(), v.Audience.ToString(), v.Session.Status.ToString(), v.IsProvider, v.CanBook, v.MyBookingStatus);
 
-    private static WellnessSpaceResponse ToResponse(WellnessSpaceView v) => new(
-        v.Space.Id, v.Space.TerritoryId, v.Space.OwnerUserId, v.OwnerName, v.Space.Name, v.Space.Description, v.Space.Address,
-        v.Space.Categories, v.Space.OpenToProviders, v.Space.Status.ToString(), v.IsOwner, v.OfferingCount,
-        v.Agenda.Select(ToResponse).ToList());
+    /// <summary>Espaços com as fotos (uma consulta de mídia para a página toda).</summary>
+    private async Task<List<WellnessSpaceResponse>> SpacesAsync(IReadOnlyList<WellnessSpaceView> views, CancellationToken cancellationToken)
+    {
+        var media = _media is null
+            ? null
+            : await _media.ListAsync(MediaOwnerType.WellnessSpace, views.Select(v => v.Space.Id).ToList(), cancellationToken);
+        return views.Select(v => new WellnessSpaceResponse(
+            v.Space.Id, v.Space.TerritoryId, v.Space.OwnerUserId, v.OwnerName, v.Space.Name, v.Space.Description, v.Space.Address,
+            v.Space.Categories, v.Space.OpenToProviders, v.Space.Status.ToString(), v.IsOwner, v.OfferingCount,
+            v.Agenda.Select(ToResponse).ToList(), v.PendingRequests, MediaItemResponse.For(media, v.Space.Id))).ToList();
+    }
 
-    private static WellnessOfferingResponse ToResponse(WellnessOfferingView v) => new(
-        v.Offering.Id, v.Offering.TerritoryId, v.Offering.ProviderUserId, v.ProviderName, v.Offering.SpaceId, v.SpaceName,
-        v.Offering.Title, v.Offering.Category, v.Offering.Description, v.Offering.Format.ToString(), v.Offering.DurationMinutes,
-        v.Offering.Capacity, v.Offering.PriceCents, v.Offering.PaymentMode.ToString(), v.Offering.Audience.ToString(),
-        v.Offering.CancellationHours, v.Offering.Status.ToString(), v.IsProvider, v.Sessions.Select(ToResponse).ToList());
+    /// <summary>Serviços com as fotos (uma consulta de mídia para a página toda).</summary>
+    private async Task<List<WellnessOfferingResponse>> OfferingsAsync(IReadOnlyList<WellnessOfferingView> views, CancellationToken cancellationToken)
+    {
+        var media = _media is null
+            ? null
+            : await _media.ListAsync(MediaOwnerType.WellnessOffering, views.Select(v => v.Offering.Id).ToList(), cancellationToken);
+        return views.Select(v => new WellnessOfferingResponse(
+            v.Offering.Id, v.Offering.TerritoryId, v.Offering.ProviderUserId, v.ProviderName, v.Offering.SpaceId, v.SpaceName,
+            v.Offering.Title, v.Offering.Category, v.Offering.Description, v.Offering.Format.ToString(), v.Offering.DurationMinutes,
+            v.Offering.Capacity, v.Offering.PriceCents, v.Offering.PaymentMode.ToString(), v.Offering.Audience.ToString(),
+            v.Offering.CancellationHours, v.Offering.Status.ToString(), v.IsProvider, v.Sessions.Select(ToResponse).ToList(),
+            v.Offering.SpaceApproval.ToString(), Math.Round(v.RatingAverage, 1), v.RatingCount,
+            MediaItemResponse.For(media, v.Offering.Id))).ToList();
+    }
+
+    private static WellnessReviewResponse ToResponse(WellnessReviewView v) => new(
+        v.Review.Id, v.Review.OfferingId, v.AuthorName, v.Review.Rating, v.Review.Comment, v.Review.CreatedAtUtc);
 
     private static WellnessBookingResponse ToResponse(WellnessBookingView v) => new(
         v.Booking.Id, v.Booking.SessionId, v.Booking.OfferingId, v.OfferingTitle, v.Booking.ProviderUserId, v.ProviderName,
         v.Booking.UserId, v.ParticipantName, v.SpaceName, v.StartsAtUtc, v.DurationMinutes, v.Booking.PriceCents,
         v.Booking.PlatformFeeCents, v.Booking.NetToProviderCents, v.Booking.PaymentMode.ToString(), v.Booking.Status.ToString(),
         v.Booking.CancellationDeadlineUtc, v.Booking.HoldExpiresAtUtc, v.Booking.PaidAtUtc, v.Booking.RefundStatus.ToString(),
-        v.Booking.RefundCents, v.IsProvider, v.CanCancel, v.CancelRefunds, v.PixCopyPasteCode, v.PixQrCodePngBase64);
+        v.Booking.RefundCents, v.IsProvider, v.CanCancel, v.CancelRefunds, v.PixCopyPasteCode, v.PixQrCodePngBase64, v.CanReview);
 }

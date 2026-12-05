@@ -9368,6 +9368,138 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Agendamento cancelado. {amount} volta para você.'**
   String wellnessCancelledRefund(String amount);
+
+  /// No description provided for @wellnessReviews.
+  ///
+  /// In pt, this message translates to:
+  /// **'Avaliações'**
+  String get wellnessReviews;
+
+  /// No description provided for @wellnessSpaceRequests.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedidos para atender aqui'**
+  String get wellnessSpaceRequests;
+
+  /// No description provided for @wellnessAccept.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aceitar'**
+  String get wellnessAccept;
+
+  /// No description provided for @wellnessReject.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recusar'**
+  String get wellnessReject;
+
+  /// No description provided for @wellnessRequestApproved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Serviço aceito. O profissional foi avisado.'**
+  String get wellnessRequestApproved;
+
+  /// No description provided for @wellnessRequestRejected.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedido recusado. O profissional foi avisado.'**
+  String get wellnessRequestRejected;
+
+  /// No description provided for @wellnessPhotos.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fotos e vídeo'**
+  String get wellnessPhotos;
+
+  /// No description provided for @wellnessSavedAwaitingSpace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvo. O espaço precisa aceitar antes de você abrir horários lá.'**
+  String get wellnessSavedAwaitingSpace;
+
+  /// No description provided for @wellnessSpaceApprovalHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem cuida do espaço recebe um pedido e precisa aceitar antes de você abrir horários lá.'**
+  String get wellnessSpaceApprovalHint;
+
+  /// No description provided for @wellnessRepeatWeekly.
+  ///
+  /// In pt, this message translates to:
+  /// **'Repetir toda semana'**
+  String get wellnessRepeatWeekly;
+
+  /// No description provided for @wellnessOnlyOnce.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só esta vez'**
+  String get wellnessOnlyOnce;
+
+  /// No description provided for @wellnessReview.
+  ///
+  /// In pt, this message translates to:
+  /// **'Avaliar'**
+  String get wellnessReview;
+
+  /// No description provided for @wellnessReviewTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como foi?'**
+  String get wellnessReviewTitle;
+
+  /// No description provided for @wellnessReviewComment.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comentário (opcional)'**
+  String get wellnessReviewComment;
+
+  /// No description provided for @wellnessReviewThanks.
+  ///
+  /// In pt, this message translates to:
+  /// **'Obrigado pela avaliação!'**
+  String get wellnessReviewThanks;
+
+  /// No description provided for @wellnessSend.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar'**
+  String get wellnessSend;
+
+  /// No description provided for @wellnessAwaitingSpace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esperando {space} aceitar o serviço. Você abre horários lá depois do aceite.'**
+  String wellnessAwaitingSpace(String space);
+
+  /// No description provided for @wellnessRejectedBySpace.
+  ///
+  /// In pt, this message translates to:
+  /// **'{space} não vai receber este serviço. Escolha outro lugar para abrir horários.'**
+  String wellnessRejectedBySpace(String space);
+
+  /// No description provided for @wellnessSlotsOpened.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} horários abertos.'**
+  String wellnessSlotsOpened(String count);
+
+  /// No description provided for @wellnessSlotsOpenedSkipped.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} horários abertos; {skipped} semanas ficaram de fora (cruzam com outro horário ou passam do limite).'**
+  String wellnessSlotsOpenedSkipped(String count, String skipped);
+
+  /// No description provided for @wellnessWeeksCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} semanas'**
+  String wellnessWeeksCount(String count);
+
+  /// No description provided for @wellnessStars.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 estrela} other{{count} estrelas}}'**
+  String wellnessStars(int count);
 }
 
 class _AppLocalizationsDelegate

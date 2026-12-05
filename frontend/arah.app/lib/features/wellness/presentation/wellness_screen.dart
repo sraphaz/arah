@@ -101,21 +101,6 @@ Widget? _loadingOrError<T>(BuildContext context, PagedListState<T> state, List<W
   return null;
 }
 
-List<Widget> _footer<T>(BuildContext context, PagedListState<T> state, VoidCallback loadMore) {
-  final l10n = AppLocalizations.of(context)!;
-  return [
-    if (state.loadMoreFailed) Text(l10n.demandLoadMoreFailed, style: context.type.caption, textAlign: TextAlign.center),
-    if (state.hasMore)
-      Center(
-        child: ArahButton(
-          label: state.loadMoreFailed ? l10n.tryAgain : l10n.loadMore,
-          kind: ArahButtonKind.ghost,
-          size: ArahButtonSize.sm,
-          onPressed: state.isLoadingMore ? null : loadMore,
-        ),
-      ),
-  ];
-}
 
 class _SpacesTab extends ConsumerWidget {
   const _SpacesTab({super.key, required this.territoryId, required this.header});
@@ -143,7 +128,7 @@ class _SpacesTab extends ConsumerWidget {
             onTap: () => context.push('/wellness/spaces/${space.id}'),
             onAgenda: () => context.push('/wellness/spaces/${space.id}'),
           ),
-        ..._footer(context, state, notifier.loadMore),
+        ...wellnessPagedFooter(context, state, notifier.loadMore),
       ],
     );
   }
@@ -201,7 +186,7 @@ class _ProvidersTab extends ConsumerWidget {
             onTap: () => context.push('/wellness/offerings/${offering.id}'),
             onBook: offering.isProvider ? null : () => context.push('/wellness/offerings/${offering.id}'),
           ),
-        ..._footer(context, state, notifier.loadMore),
+        ...wellnessPagedFooter(context, state, notifier.loadMore),
       ],
     );
   }
@@ -251,11 +236,11 @@ class _AgendaList extends ConsumerWidget {
         if (upcoming.items.isEmpty)
           ArahEmptyState(symbol: 'calendar_month', title: l10n.wellnessEmptyAgenda, description: l10n.wellnessEmptyAgendaHint),
         for (final booking in upcoming.items) WellnessBookingCard(territoryId: territoryId, booking: booking),
-        ..._footer(context, upcoming, upcomingNotifier.loadMore),
+        ...wellnessPagedFooter(context, upcoming, upcomingNotifier.loadMore),
         if (past.items.isNotEmpty) ...[
           ArahEyebrow(l10n.wellnessPastBookings),
           for (final booking in past.items) WellnessBookingCard(territoryId: territoryId, booking: booking),
-          ..._footer(context, past, pastNotifier.loadMore),
+          ...wellnessPagedFooter(context, past, pastNotifier.loadMore),
         ],
       ],
     );
@@ -312,6 +297,21 @@ class _WellnessBookingCardState extends ConsumerState<WellnessBookingCard> {
       } else {
         showErrorSnackBar(context, e is ApiException ? e.userMessage : l10n.wellnessActionError);
       }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _review() async {
+    final l10n = AppLocalizations.of(context)!;
+    final result = await showDialog<(int, String)>(context: context, builder: (_) => _ReviewDialog(title: widget.booking.offeringTitle));
+    if (result == null || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      await ref.read(wellnessActionsProvider).review(widget.territoryId, widget.booking, rating: result.$1, comment: result.$2);
+      if (mounted) showSuccessSnackBar(context, l10n.wellnessReviewThanks);
+    } catch (e) {
+      if (mounted) showErrorSnackBar(context, e is ApiException ? e.userMessage : l10n.wellnessActionError);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -376,6 +376,19 @@ class _WellnessBookingCardState extends ConsumerState<WellnessBookingCard> {
           ),
           if (b.refundCents > 0)
             Text(l10n.wellnessRefundInfo(wellnessPrice(context, b.refundCents)), style: context.type.caption),
+          if (b.canReview) ...[
+            const SizedBox(height: ArahSpace.sm),
+            Align(
+              alignment: Alignment.centerRight,
+              child: ArahButton(
+                label: l10n.wellnessReview,
+                symbol: 'star',
+                kind: ArahButtonKind.secondary,
+                size: ArahButtonSize.sm,
+                onPressed: _busy ? null : _review,
+              ),
+            ),
+          ],
           if (b.canCancel || b.isAwaitingPayment) ...[
             const SizedBox(height: ArahSpace.sm),
             Row(
@@ -392,6 +405,71 @@ class _WellnessBookingCardState extends ConsumerState<WellnessBookingCard> {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// Nota de 1 a 5 e comentário opcional.
+class _ReviewDialog extends StatefulWidget {
+  const _ReviewDialog({required this.title});
+
+  final String title;
+
+  @override
+  State<_ReviewDialog> createState() => _ReviewDialogState();
+}
+
+class _ReviewDialogState extends State<_ReviewDialog> {
+  int _rating = 0;
+  final _comment = TextEditingController();
+
+  @override
+  void dispose() {
+    _comment.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return AlertDialog(
+      title: Text(l10n.wellnessReviewTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(widget.title, style: context.type.bodySm),
+          const SizedBox(height: ArahSpace.sm),
+          // Quebra a linha em telas estreitas em vez de encolher os alvos de toque.
+          Wrap(
+            alignment: WrapAlignment.center,
+            children: [
+              for (var i = 1; i <= 5; i++)
+                IconButton(
+                  tooltip: l10n.wellnessStars(i),
+                  onPressed: () => setState(() => _rating = i),
+                  icon: ArahMaterialSymbol('star', size: 30,
+                      color: i <= _rating ? ArahTone.alert.color : context.appColors.onSurfaceVariant, fill: i <= _rating ? 1 : 0),
+                ),
+            ],
+          ),
+          TextField(
+            controller: _comment,
+            minLines: 2,
+            maxLines: 4,
+            maxLength: 1000,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(labelText: l10n.wellnessReviewComment),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.wellnessKeep)),
+        TextButton(
+          onPressed: _rating == 0 ? null : () => Navigator.pop(context, (_rating, _comment.text.trim())),
+          child: Text(l10n.wellnessSend),
+        ),
+      ],
     );
   }
 }

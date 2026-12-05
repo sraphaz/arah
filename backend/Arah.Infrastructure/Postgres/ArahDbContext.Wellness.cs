@@ -9,6 +9,7 @@ public sealed partial class ArahDbContext
     public DbSet<WellnessOfferingRecord> WellnessOfferings => Set<WellnessOfferingRecord>();
     public DbSet<WellnessSessionRecord> WellnessSessions => Set<WellnessSessionRecord>();
     public DbSet<WellnessBookingRecord> WellnessBookings => Set<WellnessBookingRecord>();
+    public DbSet<WellnessReviewRecord> WellnessReviews => Set<WellnessReviewRecord>();
 
     // Bem-estar (FASE51): espaços, serviços, horários e agendamentos.
     private static void ConfigureWellness(ModelBuilder modelBuilder)
@@ -38,7 +39,7 @@ public sealed partial class ArahDbContext
             entity.Property(o => o.UpdatedAtUtc).HasColumnType("timestamp with time zone");
             entity.HasIndex(o => new { o.TerritoryId, o.Status, o.CreatedAtUtc });
             entity.HasIndex(o => o.ProviderUserId);
-            entity.HasIndex(o => o.SpaceId);
+            entity.HasIndex(o => new { o.SpaceId, o.SpaceApproval });
         });
 
         modelBuilder.Entity<WellnessSessionRecord>(entity =>
@@ -72,6 +73,18 @@ public sealed partial class ArahDbContext
             entity.HasIndex(b => new { b.TerritoryId, b.ProviderUserId, b.PaidAtUtc });
             // Estornos pendentes que o worker tenta de novo.
             entity.HasIndex(b => new { b.RefundStatus, b.UpdatedAtUtc });
+        });
+
+        modelBuilder.Entity<WellnessReviewRecord>(entity =>
+        {
+            entity.ToTable("wellness_reviews");
+            entity.HasKey(r => r.Id);
+            entity.Property(r => r.Comment).HasMaxLength(1000);
+            entity.Property(r => r.CreatedAtUtc).HasColumnType("timestamp with time zone");
+            // Uma avaliação por agendamento.
+            entity.HasIndex(r => r.BookingId).IsUnique();
+            entity.HasIndex(r => new { r.OfferingId, r.CreatedAtUtc });
+            entity.HasIndex(r => r.UserId);
         });
     }
 }

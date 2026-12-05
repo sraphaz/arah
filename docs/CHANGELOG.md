@@ -9,6 +9,18 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Bem-estar completo: pedidos ao espaço, horários recorrentes, avaliações, fotos e LGPD (2026-12-05)
+
+- **Pedido ao espaço**: quando um profissional marca o serviço num espaço aberto a outros, quem cuida do espaço recebe um pedido. Ele aceita ou recusa, e o profissional é avisado. Antes do aceite, não dá para abrir horários ali, e trocar de espaço refaz o pedido. Esse passo pode ser desligado com `Wellness__RequireSpaceApproval=false`.
+- **Horários que se repetem**: o profissional abre um horário e o repete toda semana, até `Wellness__MaxRecurringWeeks`. As semanas que cruzam com outro horário ou passam do limite ficam de fora, e o app diz quantas foram.
+- **Avaliações**: depois do atendimento, quem participou dá nota de 1 a 5 com comentário, uma vez por agendamento. O prazo é `Wellness__ReviewWindowDays`. O serviço mostra a média, e avaliações de pessoas bloqueadas não aparecem.
+- **Fotos e vídeo** em espaços e serviços.
+- **LGPD**: a exportação de dados inclui o bem-estar. Ao excluir a conta, espaços e serviços saem do ar e horários e vagas futuras são cancelados (com reembolso e aviso). As avaliações da pessoa são apagadas. Todos os horários futuros são cancelados, mesmo os abertos além da janela de publicação atual.
+- **Agenda do espaço**: um horário continua na agenda do espaço onde foi aberto, mesmo que o serviço mude de espaço depois.
+- **Exclusão segura**: se algum horário ou vaga não puder ser cancelado na hora, a conta não é anonimizada e a pessoa tenta de novo. Um horário que chegue depois que o serviço saiu do ar não entra.
+- **Pedidos e avaliações em páginas**: a lista de pedidos do espaço e as avaliações do serviço carregam mais sob demanda. A média não conta avaliações de quem a pessoa bloqueou. Responder um pedido que mudou enquanto a tela estava aberta dá aviso em vez de gravar por cima.
+- **Serviços antigos**: os que já estavam no espaço de outra pessoa ficam como aceitos na migração.
+
 ### Adicionado — Bem-estar: espaços, profissionais, agenda e pagamento (2026-12-05)
 
 - **Espaços com agenda**: moradores verificados cadastram estúdios, salas e casas holísticas. Um espaço aberto a outros profissionais recebe os serviços deles, e os horários aparecem na agenda do espaço.

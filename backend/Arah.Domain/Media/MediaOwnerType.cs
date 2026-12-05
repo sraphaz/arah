@@ -43,5 +43,15 @@ public enum MediaOwnerType
     /// <summary>
     /// Compra coletiva (FASE17)
     /// </summary>
-    GroupBuy = 8
+    GroupBuy = 8,
+
+    /// <summary>
+    /// Espaço de bem-estar (FASE51)
+    /// </summary>
+    WellnessSpace = 9,
+
+    /// <summary>
+    /// Serviço de bem-estar (FASE51)
+    /// </summary>
+    WellnessOffering = 10
 }

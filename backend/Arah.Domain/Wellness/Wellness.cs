@@ -57,6 +57,18 @@ public enum WellnessBookingStatus
     Cancelled = 3
 }
 
+/// <summary>
+/// Se o espaço aceitou receber o serviço (quando o profissional não é quem cuida do espaço). Sem espaço,
+/// ou no próprio espaço, fica <see cref="NotNeeded"/>.
+/// </summary>
+public enum WellnessSpaceApproval
+{
+    NotNeeded = 0,
+    Pending = 1,
+    Approved = 2,
+    Rejected = 3
+}
+
 public enum WellnessRefundStatus
 {
     None = 0,
@@ -202,7 +214,8 @@ public sealed class WellnessOffering
         int cancellationHours,
         WellnessListingStatus status,
         DateTime createdAtUtc,
-        DateTime updatedAtUtc)
+        DateTime updatedAtUtc,
+        WellnessSpaceApproval spaceApproval = WellnessSpaceApproval.NotNeeded)
     {
         if (id == Guid.Empty) throw new ArgumentException("Id is required.", nameof(id));
         if (territoryId == Guid.Empty) throw new ArgumentException("Territory is required.", nameof(territoryId));
@@ -211,6 +224,7 @@ public sealed class WellnessOffering
         TerritoryId = territoryId;
         ProviderUserId = providerUserId;
         CreatedAtUtc = createdAtUtc;
+        SpaceApproval = spaceApproval;
         Update(spaceId, title, category, description, format, durationMinutes, capacity, priceCents, paymentMode, audience,
             cancellationHours, status, updatedAtUtc);
     }
@@ -221,6 +235,20 @@ public sealed class WellnessOffering
 
     /// <summary>Onde acontece; null quando é no local do profissional ou a combinar.</summary>
     public Guid? SpaceId { get; private set; }
+
+    /// <summary>Resposta do espaço a este serviço (só quando o espaço é de outra pessoa).</summary>
+    public WellnessSpaceApproval SpaceApproval { get; private set; }
+
+    /// <summary>Pode abrir horários no espaço e aparecer na agenda dele.</summary>
+    public bool IsHostedBySpace => SpaceId is not null && SpaceApproval is WellnessSpaceApproval.NotNeeded or WellnessSpaceApproval.Approved;
+
+    /// <summary>Muda o pedido ao espaço (novo pedido, aprovação ou recusa).</summary>
+    public void SetSpaceApproval(WellnessSpaceApproval approval, DateTime updatedAtUtc)
+    {
+        if (!Enum.IsDefined(approval)) throw new ArgumentException("Unknown approval.", nameof(approval));
+        SpaceApproval = approval;
+        UpdatedAtUtc = updatedAtUtc;
+    }
 
     public string Title { get; private set; } = string.Empty;
     public string Category { get; private set; } = string.Empty;
@@ -491,4 +519,51 @@ public sealed class WellnessBooking
             UpdatedAtUtc = nowUtc;
         }
     }
+}
+
+/// <summary>
+/// Avaliação de quem participou (nota de 1 a 5 e comentário opcional). Uma por agendamento, depois que o
+/// atendimento terminou.
+/// </summary>
+public sealed class WellnessReview
+{
+    public const int MaxCommentLength = 1000;
+
+    public WellnessReview(
+        Guid id,
+        Guid bookingId,
+        Guid offeringId,
+        Guid territoryId,
+        Guid providerUserId,
+        Guid userId,
+        int rating,
+        string? comment,
+        DateTime createdAtUtc)
+    {
+        if (id == Guid.Empty) throw new ArgumentException("Id is required.", nameof(id));
+        if (bookingId == Guid.Empty) throw new ArgumentException("Booking is required.", nameof(bookingId));
+        if (rating is < 1 or > 5) throw new ArgumentException("Rating must be between 1 and 5.", nameof(rating));
+        comment = comment?.Trim();
+        if (comment is { Length: > MaxCommentLength })
+            throw new ArgumentException($"Comment must have at most {MaxCommentLength} characters.", nameof(comment));
+        Id = id;
+        BookingId = bookingId;
+        OfferingId = offeringId;
+        TerritoryId = territoryId;
+        ProviderUserId = providerUserId;
+        UserId = userId;
+        Rating = rating;
+        Comment = string.IsNullOrEmpty(comment) ? null : comment;
+        CreatedAtUtc = createdAtUtc;
+    }
+
+    public Guid Id { get; }
+    public Guid BookingId { get; }
+    public Guid OfferingId { get; }
+    public Guid TerritoryId { get; }
+    public Guid ProviderUserId { get; }
+    public Guid UserId { get; }
+    public int Rating { get; }
+    public string? Comment { get; }
+    public DateTime CreatedAtUtc { get; }
 }

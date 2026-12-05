@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/design_system.dart';
+import '../../../core/providers/paged_list.dart';
 import '../../../core/utils/money.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../media/data/media_item.dart';
+import '../../media/presentation/media_widgets.dart';
 import '../data/wellness.dart';
 
 /// Centavos em reais, sem centavos quando o valor é redondo (R\$ 60).
@@ -89,11 +92,14 @@ ArahTone wellnessCategoryTone(String category) {
 
 /// Um espaço na lista, como no `WellnessScreen` do handoff: faixa colorida, nome, tipo e "Ver agenda".
 class WellnessSpaceCard extends StatelessWidget {
-  const WellnessSpaceCard({super.key, required this.space, this.onTap, this.onAgenda});
+  const WellnessSpaceCard({super.key, required this.space, this.onTap, this.onAgenda, this.gallery = false});
 
   final WellnessSpace space;
   final VoidCallback? onTap;
   final VoidCallback? onAgenda;
+
+  /// No detalhe: todas as fotos para passar; na lista, só a capa.
+  final bool gallery;
 
   @override
   Widget build(BuildContext context) {
@@ -110,6 +116,11 @@ class WellnessSpaceCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (gallery && space.media.isNotEmpty)
+              MediaGallery(media: space.media, height: 200, radius: 0)
+            else if (mediaCoverUrl(space.media) case final cover?)
+              SizedBox(height: 140, child: MediaImage(url: cover))
+            else
             Container(
               height: 104,
               decoration: BoxDecoration(
@@ -230,6 +241,10 @@ class WellnessOfferingCard extends StatelessWidget {
                       TextSpan(text: ' · ${l10n.wellnessResidentsOnlyShort}', style: context.type.caption),
                   ]),
                 ),
+                if (offering.ratingCount > 0) ...[
+                  const SizedBox(height: 2),
+                  WellnessRating(average: offering.ratingAverage, count: offering.ratingCount),
+                ],
               ],
             ),
           ),
@@ -336,4 +351,43 @@ class WellnessReviewRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Estrela, média e quantidade ("★ 4,8 (12)").
+class WellnessRating extends StatelessWidget {
+  const WellnessRating({super.key, required this.average, required this.count});
+
+  final double average;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final text = NumberFormat('0.0', locale).format(average);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ArahMaterialSymbol('star', size: 14, color: ArahTone.alert.color, fill: 1),
+        const SizedBox(width: 2),
+        Text('$text ($count)', style: context.type.caption.copyWith(color: context.appColors.onSurface)),
+      ],
+    );
+  }
+}
+
+/// Rodapé das listas em páginas: "Carregar mais" enquanto houver, e o aviso quando a próxima página falha.
+List<Widget> wellnessPagedFooter<T>(BuildContext context, PagedListState<T> state, VoidCallback loadMore) {
+  final l10n = AppLocalizations.of(context)!;
+  return [
+    if (state.loadMoreFailed) Text(l10n.demandLoadMoreFailed, style: context.type.caption, textAlign: TextAlign.center),
+    if (state.hasMore)
+      Center(
+        child: ArahButton(
+          label: state.loadMoreFailed ? l10n.tryAgain : l10n.loadMore,
+          kind: ArahButtonKind.ghost,
+          size: ArahButtonSize.sm,
+          onPressed: state.isLoadingMore ? null : loadMore,
+        ),
+      ),
+  ];
 }

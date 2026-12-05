@@ -1,3 +1,5 @@
+using Arah.Api.Contracts.Media;
+
 namespace Arah.Api.Contracts.Wellness;
 
 public sealed record WellnessSettingsResponse(
@@ -13,7 +15,10 @@ public sealed record WellnessSettingsResponse(
     int MaxDaysAhead,
     bool AllowVisitorAudience,
     bool RequireReceivingAccountForInApp,
-    IReadOnlyList<string> Categories);
+    IReadOnlyList<string> Categories,
+    bool RequireSpaceApproval,
+    int MaxRecurringWeeks,
+    int ReviewWindowDays);
 
 public sealed record WellnessSpaceRequest(
     Guid TerritoryId,
@@ -59,7 +64,9 @@ public sealed record WellnessSpaceResponse(
     string Status,
     bool IsOwner,
     int OfferingCount,
-    IReadOnlyList<WellnessSessionResponse> Agenda);
+    IReadOnlyList<WellnessSessionResponse> Agenda,
+    int PendingRequests,
+    IReadOnlyList<MediaItemResponse> Media);
 
 public sealed record ListWellnessSpacesResponse(IReadOnlyList<WellnessSpaceResponse> Items, bool HasMore);
 
@@ -97,11 +104,26 @@ public sealed record WellnessOfferingResponse(
     int CancellationHours,
     string Status,
     bool IsProvider,
-    IReadOnlyList<WellnessSessionResponse> Sessions);
+    IReadOnlyList<WellnessSessionResponse> Sessions,
+    string SpaceApproval,
+    double RatingAverage,
+    int RatingCount,
+    IReadOnlyList<MediaItemResponse> Media);
 
 public sealed record ListWellnessOfferingsResponse(IReadOnlyList<WellnessOfferingResponse> Items, bool HasMore);
 
-public sealed record WellnessSessionRequest(DateTime StartsAtUtc);
+public sealed record WellnessSessionRequest(DateTime StartsAtUtc, int? RepeatWeeks = null);
+
+/// <summary>Horários abertos (repetidos por semana) e quantas semanas ficaram de fora por cruzar ou passar do limite.</summary>
+public sealed record WellnessSessionBatchResponse(IReadOnlyList<WellnessSessionResponse> Created, int Skipped);
+
+public sealed record WellnessSpaceDecisionRequest(bool Approve);
+
+public sealed record WellnessReviewRequest(int Rating, string? Comment);
+
+public sealed record WellnessReviewResponse(Guid Id, Guid OfferingId, string AuthorName, int Rating, string? Comment, DateTime CreatedAtUtc);
+
+public sealed record ListWellnessReviewsResponse(IReadOnlyList<WellnessReviewResponse> Items, bool HasMore);
 
 public sealed record WellnessBookingResponse(
     Guid Id,
@@ -129,7 +151,8 @@ public sealed record WellnessBookingResponse(
     bool CanCancel,
     bool CancelRefunds,
     string? PixCopyPasteCode,
-    string? PixQrCodePngBase64);
+    string? PixQrCodePngBase64,
+    bool CanReview);
 
 public sealed record ListWellnessBookingsResponse(IReadOnlyList<WellnessBookingResponse> Items, bool HasMore);
 

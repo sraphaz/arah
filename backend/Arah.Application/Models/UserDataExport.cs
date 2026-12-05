@@ -36,7 +36,28 @@ public sealed record CommunityExportData
 
     /// <summary>Cadastro fiscal das lojas da pessoa (documento completo: é dado dela).</summary>
     public IReadOnlyList<MerchantFiscalProfileExportData> MerchantFiscalProfiles { get; init; } = Array.Empty<MerchantFiscalProfileExportData>();
+
+    /// <summary>Bem-estar: espaços e serviços da pessoa, os agendamentos que ela fez e as avaliações que escreveu.</summary>
+    public IReadOnlyList<WellnessSpaceExportData> WellnessSpaces { get; init; } = Array.Empty<WellnessSpaceExportData>();
+    public IReadOnlyList<WellnessOfferingExportData> WellnessOfferings { get; init; } = Array.Empty<WellnessOfferingExportData>();
+    public IReadOnlyList<WellnessBookingExportData> WellnessBookings { get; init; } = Array.Empty<WellnessBookingExportData>();
+    public IReadOnlyList<WellnessReviewExportData> WellnessReviews { get; init; } = Array.Empty<WellnessReviewExportData>();
 }
+
+public sealed record WellnessSpaceExportData(
+    Guid Id, Guid TerritoryId, string Name, string Description, string Address, IReadOnlyList<string> Categories,
+    bool OpenToProviders, string Status, DateTime CreatedAtUtc);
+
+public sealed record WellnessOfferingExportData(
+    Guid Id, Guid TerritoryId, Guid? SpaceId, string Title, string Category, string Description, string Format,
+    int DurationMinutes, int Capacity, long PriceCents, string PaymentMode, string Audience, int CancellationHours,
+    string Status, DateTime CreatedAtUtc);
+
+public sealed record WellnessBookingExportData(
+    Guid Id, Guid TerritoryId, Guid OfferingId, Guid SessionId, long PriceCents, string PaymentMode, string Status,
+    DateTime? PaidAtUtc, long RefundCents, string RefundStatus, DateTime CreatedAtUtc);
+
+public sealed record WellnessReviewExportData(Guid Id, Guid OfferingId, int Rating, string? Comment, DateTime CreatedAtUtc);
 
 public sealed record WalletEntryExportData(
     Guid Id, Guid TerritoryId, string Kind, long Amount, Guid? CounterpartyUserId, string? Note, DateTime CreatedAtUtc);

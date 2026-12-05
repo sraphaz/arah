@@ -20,6 +20,7 @@ public sealed class CommunityDataExporter
     private readonly IDeliveryRepository _deliveries;
     private readonly ICommunityWalletRepository? _wallets;
     private readonly IMerchantFiscalProfileRepository? _fiscalProfiles;
+    private readonly IWellnessRepository? _wellness;
 
     public CommunityDataExporter(
         ITerritoryMembershipRepository memberships,
@@ -29,8 +30,10 @@ public sealed class CommunityDataExporter
         IStayRepository stays,
         IDeliveryRepository deliveries,
         ICommunityWalletRepository? wallets = null,
-        IMerchantFiscalProfileRepository? fiscalProfiles = null)
+        IMerchantFiscalProfileRepository? fiscalProfiles = null,
+        IWellnessRepository? wellness = null)
     {
+        _wellness = wellness;
         _fiscalProfiles = fiscalProfiles;
         _wallets = wallets;
         _memberships = memberships;
@@ -51,6 +54,8 @@ public sealed class CommunityDataExporter
         var listings = new List<StayListingExportData>();
         var stayRequests = new List<StayRequestExportData>();
         var couriers = new List<CourierExportData>();
+        var wellnessSpaces = new List<WellnessSpaceExportData>();
+        var wellnessOfferings = new List<WellnessOfferingExportData>();
         var deliveries = new List<DeliveryExportData>();
 
         foreach (var territoryId in territories)
@@ -86,6 +91,22 @@ public sealed class CommunityDataExporter
                 }
             }
 
+            if (_wellness is not null)
+            {
+                foreach (var sp in await AllAsync((skip, take) => _wellness.ListSpacesAsync(territoryId, userId, skip, take, ct)))
+                {
+                    wellnessSpaces.Add(new WellnessSpaceExportData(sp.Id, sp.TerritoryId, sp.Name, sp.Description, sp.Address,
+                        sp.Categories, sp.OpenToProviders, sp.Status.ToString(), sp.CreatedAtUtc));
+                }
+
+                foreach (var o in await AllAsync((skip, take) => _wellness.ListOfferingsAsync(territoryId, userId, null, null, Array.Empty<Guid>(), skip, take, ct)))
+                {
+                    wellnessOfferings.Add(new WellnessOfferingExportData(o.Id, o.TerritoryId, o.SpaceId, o.Title, o.Category, o.Description,
+                        o.Format.ToString(), o.DurationMinutes, o.Capacity, o.PriceCents, o.PaymentMode.ToString(), o.Audience.ToString(),
+                        o.CancellationHours, o.Status.ToString(), o.CreatedAtUtc));
+                }
+            }
+
             var courier = await _deliveries.GetCourierAsync(territoryId, userId, ct);
             if (courier is not null)
             {
@@ -108,12 +129,25 @@ public sealed class CommunityDataExporter
             ? new List<Arah.Domain.Wallets.CommunityLedgerEntry>()
             : await AllAsync((skip, take) => _wallets.ListEntriesByUserAsync(userId, skip, take, ct));
 
+        var wellnessBookings = _wellness is null
+            ? new List<Arah.Domain.Wellness.WellnessBooking>()
+            : await AllAsync((skip, take) => _wellness.ListAllBookingsByUserAsync(userId, skip, take, ct));
+        var wellnessReviews = _wellness is null
+            ? new List<Arah.Domain.Wellness.WellnessReview>()
+            : await AllAsync((skip, take) => _wellness.ListReviewsByUserAsync(userId, skip, take, ct));
+
         var fiscalProfiles = _fiscalProfiles is null
             ? Array.Empty<Arah.Domain.Fiscal.MerchantFiscalProfile>()
             : await _fiscalProfiles.ListByOwnerAsync(userId, ct);
 
         return new CommunityExportData
         {
+            WellnessSpaces = wellnessSpaces,
+            WellnessOfferings = wellnessOfferings,
+            WellnessBookings = wellnessBookings.Select(b => new WellnessBookingExportData(b.Id, b.TerritoryId, b.OfferingId, b.SessionId,
+                b.PriceCents, b.PaymentMode.ToString(), b.Status.ToString(), b.PaidAtUtc, b.RefundCents, b.RefundStatus.ToString(),
+                b.CreatedAtUtc)).ToList(),
+            WellnessReviews = wellnessReviews.Select(r => new WellnessReviewExportData(r.Id, r.OfferingId, r.Rating, r.Comment, r.CreatedAtUtc)).ToList(),
             MerchantFiscalProfiles = fiscalProfiles.Select(p => new MerchantFiscalProfileExportData(
                 p.StoreId, p.TerritoryId, p.TaxIdType.ToString(), p.TaxId, p.LegalName, p.MunicipalityIbge,
                 p.TaxRegime.ToString(), p.Cnae, p.KycStatus.ToString(), p.SubmittedAtUtc)).ToList(),

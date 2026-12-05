@@ -5007,4 +5007,88 @@ class AppLocalizationsPt extends AppLocalizations {
   String wellnessCancelledRefund(String amount) {
     return 'Agendamento cancelado. ${amount} volta para você.';
   }
+
+  @override
+  String get wellnessReviews => 'Avaliações';
+
+  @override
+  String get wellnessSpaceRequests => 'Pedidos para atender aqui';
+
+  @override
+  String get wellnessAccept => 'Aceitar';
+
+  @override
+  String get wellnessReject => 'Recusar';
+
+  @override
+  String get wellnessRequestApproved => 'Serviço aceito. O profissional foi avisado.';
+
+  @override
+  String get wellnessRequestRejected => 'Pedido recusado. O profissional foi avisado.';
+
+  @override
+  String get wellnessPhotos => 'Fotos e vídeo';
+
+  @override
+  String get wellnessSavedAwaitingSpace => 'Salvo. O espaço precisa aceitar antes de você abrir horários lá.';
+
+  @override
+  String get wellnessSpaceApprovalHint => 'Quem cuida do espaço recebe um pedido e precisa aceitar antes de você abrir horários lá.';
+
+  @override
+  String get wellnessRepeatWeekly => 'Repetir toda semana';
+
+  @override
+  String get wellnessOnlyOnce => 'Só esta vez';
+
+  @override
+  String get wellnessReview => 'Avaliar';
+
+  @override
+  String get wellnessReviewTitle => 'Como foi?';
+
+  @override
+  String get wellnessReviewComment => 'Comentário (opcional)';
+
+  @override
+  String get wellnessReviewThanks => 'Obrigado pela avaliação!';
+
+  @override
+  String get wellnessSend => 'Enviar';
+
+  @override
+  String wellnessAwaitingSpace(String space) {
+    return 'Esperando ${space} aceitar o serviço. Você abre horários lá depois do aceite.';
+  }
+
+  @override
+  String wellnessRejectedBySpace(String space) {
+    return '${space} não vai receber este serviço. Escolha outro lugar para abrir horários.';
+  }
+
+  @override
+  String wellnessSlotsOpened(String count) {
+    return '${count} horários abertos.';
+  }
+
+  @override
+  String wellnessSlotsOpenedSkipped(String count, String skipped) {
+    return '${count} horários abertos; ${skipped} semanas ficaram de fora (cruzam com outro horário ou passam do limite).';
+  }
+
+  @override
+  String wellnessWeeksCount(String count) {
+    return '${count} semanas';
+  }
+
+  @override
+  String wellnessStars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count estrelas',
+      one: '1 estrela',
+    );
+    return '$_temp0';
+  }
 }

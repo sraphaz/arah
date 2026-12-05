@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/design_system.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/providers/territory_provider.dart';
+import '../../../core/widgets/app_snackbar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/wellness.dart';
 import 'wellness_forms.dart';
@@ -55,7 +56,8 @@ class WellnessSpaceScreen extends ConsumerWidget {
             onRefresh: () async => ref.invalidate(wellnessSpaceProvider(spaceId)),
             gap: ArahSpace.md,
             children: [
-              WellnessSpaceCard(space: space),
+              WellnessSpaceCard(space: space, gallery: true),
+              if (space.isOwner && space.pendingRequests > 0) _SpaceRequests(space: space),
               if (space.description.isNotEmpty) Text(space.description, style: context.type.body),
               Row(
                 children: [
@@ -92,6 +94,91 @@ class WellnessSpaceScreen extends ConsumerWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// Para quem cuida do espaço: profissionais pedindo para atender ali (aceitar ou recusar).
+class _SpaceRequests extends ConsumerStatefulWidget {
+  const _SpaceRequests({required this.space});
+
+  final WellnessSpace space;
+
+  @override
+  ConsumerState<_SpaceRequests> createState() => _SpaceRequestsState();
+}
+
+class _SpaceRequestsState extends ConsumerState<_SpaceRequests> {
+  String? _busy;
+
+  Future<void> _decide(WellnessOffering offering, bool approve) async {
+    final l10n = AppLocalizations.of(context)!;
+    setState(() => _busy = offering.id);
+    try {
+      await ref.read(wellnessActionsProvider).decideSpaceRequest(widget.space.id, offering, approve: approve);
+      if (mounted) showSuccessSnackBar(context, approve ? l10n.wellnessRequestApproved : l10n.wellnessRequestRejected);
+    } catch (e) {
+      if (mounted) showErrorSnackBar(context, e is ApiException ? e.userMessage : l10n.wellnessActionError);
+    } finally {
+      if (mounted) setState(() => _busy = null);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final state = ref.watch(wellnessSpaceRequestsProvider(widget.space.id));
+    final notifier = ref.read(wellnessSpaceRequestsProvider(widget.space.id).notifier);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ArahEyebrow(l10n.wellnessSpaceRequests),
+        const SizedBox(height: ArahSpace.sm),
+        if (state.items.isEmpty && state.isLoading)
+          const Center(child: CircularProgressIndicator())
+        else if (state.items.isEmpty && state.error != null)
+          Text(state.error is ApiException ? (state.error as ApiException).userMessage : l10n.errorLoad, style: context.type.bodySm)
+        else
+          Column(
+            children: [
+              for (final o in state.items)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: ArahSpace.sm),
+                  child: ArahCard(
+                    padding: const EdgeInsets.all(ArahSpace.md),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(o.providerName, style: context.type.cardTitle),
+                        Text('${o.title} · ${wellnessDuration(o.durationMinutes)}', style: context.type.caption),
+                        const SizedBox(height: ArahSpace.sm),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            ArahButton(
+                              label: l10n.wellnessReject,
+                              kind: ArahButtonKind.ghost,
+                              size: ArahButtonSize.sm,
+                              onPressed: _busy == null ? () => _decide(o, false) : null,
+                            ),
+                            const SizedBox(width: ArahSpace.xs),
+                            ArahButton(
+                              label: l10n.wellnessAccept,
+                              symbol: 'check',
+                              size: ArahButtonSize.sm,
+                              loading: _busy == o.id,
+                              onPressed: _busy == null ? () => _decide(o, true) : null,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ...wellnessPagedFooter(context, state, notifier.loadMore),
+            ],
+          ),
+      ],
     );
   }
 }

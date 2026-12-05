@@ -49,14 +49,20 @@ public sealed record WellnessSpaceView(
     string OwnerName,
     bool IsOwner,
     int OfferingCount,
-    IReadOnlyList<WellnessSessionView> Agenda);
+    IReadOnlyList<WellnessSessionView> Agenda,
+    int PendingRequests = 0);
 
 public sealed record WellnessOfferingView(
     WellnessOffering Offering,
     string ProviderName,
     string? SpaceName,
     bool IsProvider,
-    IReadOnlyList<WellnessSessionView> Sessions);
+    IReadOnlyList<WellnessSessionView> Sessions,
+    double RatingAverage = 0,
+    int RatingCount = 0);
+
+/// <summary>Uma avaliação como aparece no serviço.</summary>
+public sealed record WellnessReviewView(WellnessReview Review, string AuthorName);
 
 public sealed record WellnessBookingView(
     WellnessBooking Booking,
@@ -70,7 +76,8 @@ public sealed record WellnessBookingView(
     bool CanCancel,
     bool CancelRefunds,
     string? PixCopyPasteCode = null,
-    string? PixQrCodePngBase64 = null);
+    string? PixQrCodePngBase64 = null,
+    bool CanReview = false);
 
 /// <summary>Um recebimento: o que o profissional ganha num agendamento pago pelo app.</summary>
 public sealed record WellnessReceivable(
@@ -90,6 +97,14 @@ public sealed record WellnessReceivables(
     bool HasMore);
 
 /// <summary>As regras em vigor, para os formulários do app mostrarem limites e padrões.</summary>
+/// <summary>O que foi encerrado no bem-estar ao excluir a conta.</summary>
+/// <summary>
+/// O que a exclusão da conta encerrou no bem-estar. <see cref="Unfinished"/> conta horários e vagas que não
+/// puderam ser cancelados agora (concorrência ou falha); com algum, a conta não deve ser anonimizada ainda.
+/// </summary>
+public sealed record WellnessRetirementSummary(int SpacesPaused, int OfferingsPaused, int SessionsCancelled, int BookingsCancelled, int ReviewsDeleted,
+    int Unfinished = 0);
+
 public sealed record WellnessSettingsView(
     decimal PlatformFeePercent,
     int DefaultCancellationHours,
@@ -103,9 +118,15 @@ public sealed record WellnessSettingsView(
     int MaxDaysAhead,
     bool AllowVisitorAudience,
     bool RequireReceivingAccountForInApp,
-    IReadOnlyList<string> Categories);
+    IReadOnlyList<string> Categories,
+    bool RequireSpaceApproval = true,
+    int MaxRecurringWeeks = 1,
+    int ReviewWindowDays = 0);
 
 public sealed record WellnessPage<T>(IReadOnlyList<T> Items, bool HasMore);
+
+/// <summary>Horários abertos de uma vez (repetidos por semana) e quantas semanas ficaram de fora.</summary>
+public sealed record WellnessSessionBatch(IReadOnlyList<WellnessSessionView> Created, int Skipped);
 
 /// <summary>
 /// Bem-estar no território (FASE51), 1ª entrega. Moradores verificados cadastram espaços (com agenda) e
@@ -120,6 +141,8 @@ public sealed class WellnessService
     private const int MaxOffset = 5_000;
     private const int AgendaDays = 30;
     private const int AgendaTake = 100;
+    private const int RetirementBatch = 500;
+    private const int RetirementHorizonYears = 50;
 
     private readonly IWellnessRepository _repo;
     private readonly ITerritoryMembershipRepository _memberships;
@@ -132,6 +155,7 @@ public sealed class WellnessService
     private readonly IPaymentProvider? _paymentProvider;
     private readonly WellnessOptions _options;
     private readonly TimeZoneInfo _timeZone;
+    private readonly IOutbox? _outbox;
 
     public WellnessService(
         IWellnessRepository repo,
@@ -143,8 +167,10 @@ public sealed class WellnessService
         IPaymentGateway gateway,
         IReceivingAccountRepository? receivingAccounts = null,
         IPaymentProvider? paymentProvider = null,
-        WellnessOptions? options = null)
+        WellnessOptions? options = null,
+        IOutbox? outbox = null)
     {
+        _outbox = outbox;
         _repo = repo;
         _memberships = memberships;
         _access = access;
@@ -162,7 +188,7 @@ public sealed class WellnessService
         _options.PlatformFeePercent, _options.DefaultCancellationHours, _options.MaxCancellationHours, _options.MaxCapacity,
         _options.MinDurationMinutes, _options.MaxDurationMinutes, _options.MaxPriceCents, _options.PaymentHoldMinutes,
         _options.MinLeadMinutes, _options.MaxDaysAhead, _options.AllowVisitorAudience, _options.RequireReceivingAccountForInApp,
-        _options.EffectiveCategories);
+        _options.EffectiveCategories, _options.RequireSpaceApproval, _options.MaxRecurringWeeks, _options.ReviewWindowDays);
 
     // ---------- Espaços ----------
 
@@ -251,7 +277,8 @@ public sealed class WellnessService
             var now = DateTime.UtcNow;
             offering = new WellnessOffering(Guid.NewGuid(), territoryId, userId, input.SpaceId, input.Title, input.Category,
                 input.Description ?? string.Empty, input.Format, input.DurationMinutes, input.Capacity, input.PriceCents,
-                input.PaymentMode, input.Audience, input.CancellationHours ?? _options.DefaultCancellationHours, input.Status, now, now);
+                input.PaymentMode, input.Audience, input.CancellationHours ?? _options.DefaultCancellationHours, input.Status, now, now,
+                await ApprovalForAsync(userId, input.SpaceId, ct));
         }
         catch (ArgumentException ex)
         {
@@ -259,6 +286,7 @@ public sealed class WellnessService
         }
 
         await _repo.AddOfferingAsync(offering, ct);
+        await NotifySpaceRequestAsync(offering, ct);
         await _unitOfWork.CommitAsync(ct);
         return CommunityResult<WellnessOfferingView>.Ok(await OfferingViewAsync(userId, offering, ct));
     }
@@ -277,6 +305,7 @@ public sealed class WellnessService
 
         var problem = await CheckOfferingAsync(userId, offering.TerritoryId, input, ct, offering.SpaceId);
         if (problem is not null) return CommunityResult<WellnessOfferingView>.Fail(problem.Value.Error, problem.Value.Message);
+        var spaceChanged = input.SpaceId != offering.SpaceId;
         try
         {
             offering.Update(input.SpaceId, input.Title, input.Category, input.Description ?? string.Empty, input.Format,
@@ -288,7 +317,10 @@ public sealed class WellnessService
             return CommunityResult<WellnessOfferingView>.Fail(CommunityError.Invalid, ex.Message);
         }
 
+        // Trocou de espaço: o pedido recomeça no espaço novo (a resposta do antigo não vale lá).
+        if (spaceChanged) offering.SetSpaceApproval(await ApprovalForAsync(userId, input.SpaceId, ct), DateTime.UtcNow);
         await _repo.UpdateOfferingAsync(offering, ct);
+        if (spaceChanged) await NotifySpaceRequestAsync(offering, ct);
         await _unitOfWork.CommitAsync(ct);
         return CommunityResult<WellnessOfferingView>.Ok(await OfferingViewAsync(userId, offering, ct));
     }
@@ -306,8 +338,16 @@ public sealed class WellnessService
         var page = rows.Take(size).ToList();
         var names = await NamesAsync(page.Select(o => o.ProviderUserId), ct);
         var spaces = await SpaceNamesAsync(page.Select(o => o.SpaceId), ct);
-        var views = page.Select(o => new WellnessOfferingView(o, names.GetValueOrDefault(o.ProviderUserId) ?? string.Empty,
-            o.SpaceId is { } s ? spaces.GetValueOrDefault(s) : null, o.ProviderUserId == userId, Array.Empty<WellnessSessionView>())).ToList();
+        // A média segue a mesma regra da lista de avaliações: quem a pessoa bloqueou não conta.
+        IReadOnlyCollection<Guid> hidden = mineOnly ? (await _blocks.GetBlockedUserIdsAsync(userId, ct)).ToList() : blocked;
+        var ratings = await _repo.RatingsAsync(page.Select(o => o.Id).ToList(), hidden, ct);
+        var views = page.Select(o =>
+        {
+            var rating = ratings.GetValueOrDefault(o.Id);
+            return new WellnessOfferingView(o, names.GetValueOrDefault(o.ProviderUserId) ?? string.Empty,
+                o.SpaceId is { } s ? spaces.GetValueOrDefault(s) : null, o.ProviderUserId == userId, Array.Empty<WellnessSessionView>(),
+                rating.Average, rating.Count);
+        }).ToList();
         return new WellnessPage<WellnessOfferingView>(views, rows.Count > size);
     }
 
@@ -325,33 +365,77 @@ public sealed class WellnessService
     /// <summary>O profissional abre um horário: no futuro, até <see cref="WellnessOptions.MaxDaysAhead"/>, sem cruzar com outro seu.</summary>
     public async Task<CommunityResult<WellnessSessionView>> AddSessionAsync(Guid userId, Guid offeringId, DateTime startsAtUtc, CancellationToken ct)
     {
+        var result = await AddSessionsAsync(userId, offeringId, startsAtUtc, 1, ct);
+        if (!result.IsSuccess) return CommunityResult<WellnessSessionView>.Fail(result.Error!.Value, result.Message);
+        return result.Value!.Created.Count > 0
+            ? CommunityResult<WellnessSessionView>.Ok(result.Value.Created[0])
+            : CommunityResult<WellnessSessionView>.Fail(CommunityError.Conflict, "You already have a time that overlaps.");
+    }
+
+    /// <summary>
+    /// Abre o horário e repete toda semana, <paramref name="weeks"/> vezes ao todo (até
+    /// <see cref="WellnessOptions.MaxRecurringWeeks"/>). Semanas que cruzam com outro horário seu, ou que
+    /// passam de <see cref="WellnessOptions.MaxDaysAhead"/>, são puladas e contadas em <c>Skipped</c>.
+    /// </summary>
+    public async Task<CommunityResult<WellnessSessionBatch>> AddSessionsAsync(Guid userId, Guid offeringId, DateTime startsAtUtc, int weeks, CancellationToken ct)
+    {
         var offering = await _repo.GetOfferingAsync(offeringId, ct);
         if (offering is null || !await CanSeeAsync(userId, offering.TerritoryId, offering.ProviderUserId, offering.Status, ct))
-            return CommunityResult<WellnessSessionView>.Fail(CommunityError.NotFound, "Service not found.");
+            return CommunityResult<WellnessSessionBatch>.Fail(CommunityError.NotFound, "Service not found.");
         if (offering.ProviderUserId != userId)
-            return CommunityResult<WellnessSessionView>.Fail(CommunityError.Forbidden, "Only the provider opens times.");
+            return CommunityResult<WellnessSessionBatch>.Fail(CommunityError.Forbidden, "Only the provider opens times.");
         if (offering.Status != WellnessListingStatus.Active)
-            return CommunityResult<WellnessSessionView>.Fail(CommunityError.Conflict, "Reactivate the service to open times.");
+            return CommunityResult<WellnessSessionBatch>.Fail(CommunityError.Conflict, "Reactivate the service to open times.");
+        if (weeks < 1 || weeks > _options.MaxRecurringWeeks)
+            return CommunityResult<WellnessSessionBatch>.Fail(CommunityError.Invalid, $"Repeat between 1 and {_options.MaxRecurringWeeks} weeks.");
 
         var now = DateTime.UtcNow;
         startsAtUtc = DateTime.SpecifyKind(startsAtUtc, DateTimeKind.Utc);
         if (startsAtUtc <= now.AddMinutes(_options.MinLeadMinutes) || startsAtUtc > now.AddDays(_options.MaxDaysAhead))
-            return CommunityResult<WellnessSessionView>.Fail(CommunityError.Invalid,
+            return CommunityResult<WellnessSessionBatch>.Fail(CommunityError.Invalid,
                 $"The time must be between {_options.MinLeadMinutes} minutes and {_options.MaxDaysAhead} days from now.");
 
-        // O espaço pode ter fechado para outros profissionais (ou pausado) depois que o serviço foi marcado ali.
+        // O espaço pode ter fechado para outros profissionais (ou pausado) depois que o serviço foi marcado ali,
+        // e quem não cuida do espaço só abre horário lá depois que o espaço aceitou o serviço.
         if (offering.SpaceId is { } spaceId)
         {
             var space = await _repo.GetSpaceAsync(spaceId, ct);
             if (space is null || space.Status != WellnessListingStatus.Active || (space.OwnerUserId != userId && !space.OpenToProviders))
-                return CommunityResult<WellnessSessionView>.Fail(CommunityError.Conflict, "This space no longer takes your times; choose another place for the service.");
+                return CommunityResult<WellnessSessionBatch>.Fail(CommunityError.Conflict, "This space no longer takes your times; choose another place for the service.");
+            if (space.OwnerUserId != userId && !offering.IsHostedBySpace)
+                return CommunityResult<WellnessSessionBatch>.Fail(CommunityError.Conflict, "The space has not accepted this service yet.");
         }
 
-        var session = new WellnessSession(Guid.NewGuid(), offering.Id, offering.TerritoryId, userId, offering.SpaceId,
-            startsAtUtc, offering.DurationMinutes, offering.Capacity, WellnessSessionStatus.Scheduled, now);
-        if (!await _repo.TryAddSessionAsync(session, ct))
-            return CommunityResult<WellnessSessionView>.Fail(CommunityError.Conflict, "You already have a time that overlaps.");
-        return CommunityResult<WellnessSessionView>.Ok((await SessionViewsAsync(userId, new[] { session }, ct))[0]);
+        var created = new List<WellnessSession>();
+        var skipped = 0;
+        for (var week = 0; week < weeks; week++)
+        {
+            // Mesma hora local do fuso configurado em todas as semanas (o horário de verão não desloca a aula).
+            var start = WeeklyOccurrence(startsAtUtc, week);
+            if (start > now.AddDays(_options.MaxDaysAhead))
+            {
+                skipped += weeks - week;
+                break;
+            }
+
+            var session = new WellnessSession(Guid.NewGuid(), offering.Id, offering.TerritoryId, userId, offering.SpaceId,
+                start, offering.DurationMinutes, offering.Capacity, WellnessSessionStatus.Scheduled, now);
+            if (await _repo.TryAddSessionAsync(session, ct)) created.Add(session);
+            else skipped++;
+        }
+
+        var views = await SessionViewsAsync(userId, created, ct);
+        return CommunityResult<WellnessSessionBatch>.Ok(new WellnessSessionBatch(views, skipped));
+    }
+
+    private DateTime WeeklyOccurrence(DateTime firstUtc, int week)
+    {
+        if (week == 0) return firstUtc;
+        var local = TimeZoneInfo.ConvertTimeFromUtc(firstUtc, _timeZone).AddDays(7 * week);
+        local = DateTime.SpecifyKind(local, DateTimeKind.Unspecified);
+        // Hora que não existe no fuso (pulo do horário de verão): adianta uma hora.
+        if (_timeZone.IsInvalidTime(local)) local = local.AddHours(1);
+        return TimeZoneInfo.ConvertTimeToUtc(local, _timeZone);
     }
 
     /// <summary>
@@ -613,6 +697,199 @@ public sealed class WellnessService
         return await SessionViewsAsync(userId, sessions, ct);
     }
 
+    // ---------- Espaço: pedidos de outros profissionais ----------
+
+    /// <summary>Serviços de outros profissionais esperando a resposta do espaço (só quem cuida do espaço).</summary>
+    public async Task<CommunityResult<WellnessPage<WellnessOfferingView>>> ListSpaceRequestsAsync(
+        Guid userId, Guid spaceId, int pageNumber, int pageSize, CancellationToken ct)
+    {
+        var space = await _repo.GetSpaceAsync(spaceId, ct);
+        if (space is null || space.OwnerUserId != userId)
+            return CommunityResult<WellnessPage<WellnessOfferingView>>.Fail(CommunityError.NotFound, "Space not found.");
+        var (skip, size) = Page(pageNumber, pageSize);
+        if (skip is null)
+            return CommunityResult<WellnessPage<WellnessOfferingView>>.Fail(CommunityError.Invalid, "Invalid page.");
+        var rows = await _repo.ListPendingForSpaceAsync(spaceId, skip.Value, size + 1, ct);
+        var pending = rows.Take(size).ToList();
+        var names = await NamesAsync(pending.Select(o => o.ProviderUserId), ct);
+        return CommunityResult<WellnessPage<WellnessOfferingView>>.Ok(new WellnessPage<WellnessOfferingView>(pending
+            .Select(o => new WellnessOfferingView(o, names.GetValueOrDefault(o.ProviderUserId) ?? string.Empty, space.Name, false,
+                Array.Empty<WellnessSessionView>()))
+            .ToList(), rows.Count > size));
+    }
+
+    /// <summary>
+    /// Quem cuida do espaço aceita ou recusa receber o serviço. Aceito, o profissional abre horários ali e
+    /// eles entram na agenda do espaço; recusado, ele escolhe outro lugar. O profissional é avisado.
+    /// </summary>
+    public async Task<CommunityResult<WellnessOfferingView>> DecideSpaceRequestAsync(Guid userId, Guid offeringId, bool approve, CancellationToken ct)
+    {
+        var offering = await _repo.GetOfferingAsync(offeringId, ct);
+        var space = offering?.SpaceId is { } spaceId ? await _repo.GetSpaceAsync(spaceId, ct) : null;
+        if (offering is null || space is null || space.OwnerUserId != userId)
+            return CommunityResult<WellnessOfferingView>.Fail(CommunityError.NotFound, "Request not found.");
+        if (offering.SpaceApproval != WellnessSpaceApproval.Pending)
+            return CommunityResult<WellnessOfferingView>.Fail(CommunityError.Conflict, "This request was already answered.");
+
+        var now = DateTime.UtcNow;
+        var decision = approve ? WellnessSpaceApproval.Approved : WellnessSpaceApproval.Rejected;
+        // Grava só se o pedido ainda for este (o profissional pode ter trocado de espaço enquanto a tela estava aberta).
+        if (!await _repo.TryDecideSpaceRequestAsync(offering.Id, space.Id, decision, now, ct))
+            return CommunityResult<WellnessOfferingView>.Fail(CommunityError.Conflict, "This request changed. Refresh and try again.");
+        offering.SetSpaceApproval(decision, now);
+        if (_outbox is not null)
+        {
+            await _outbox.EnqueueAsync(WellnessNotifications.BuildSpaceDecision(offering.ProviderUserId, offering, space.Name, approve, now), ct);
+        }
+
+        await _unitOfWork.CommitAsync(ct);
+        return CommunityResult<WellnessOfferingView>.Ok(await OfferingViewAsync(userId, offering, ct));
+    }
+
+    // ---------- Avaliações ----------
+
+    /// <summary>
+    /// Quem participou avalia (nota de 1 a 5, comentário opcional) depois que o atendimento terminou e até
+    /// <see cref="WellnessOptions.ReviewWindowDays"/> dias depois. Uma avaliação por agendamento.
+    /// </summary>
+    public async Task<CommunityResult<WellnessReviewView>> ReviewAsync(Guid userId, Guid bookingId, int rating, string? comment, CancellationToken ct)
+    {
+        var booking = await _repo.GetBookingAsync(bookingId, ct);
+        if (booking is null || booking.UserId != userId)
+            return CommunityResult<WellnessReviewView>.Fail(CommunityError.NotFound, "Booking not found.");
+        var session = await _repo.GetSessionAsync(booking.SessionId, ct);
+        if (!CanReview(booking, session, DateTime.UtcNow))
+            return CommunityResult<WellnessReviewView>.Fail(CommunityError.Conflict, "This booking cannot be reviewed now.");
+
+        WellnessReview review;
+        try
+        {
+            review = new WellnessReview(Guid.NewGuid(), booking.Id, booking.OfferingId, booking.TerritoryId, booking.ProviderUserId,
+                userId, rating, comment, DateTime.UtcNow);
+        }
+        catch (ArgumentException ex)
+        {
+            return CommunityResult<WellnessReviewView>.Fail(CommunityError.Invalid, ex.Message);
+        }
+
+        if (!await _repo.TryAddReviewAsync(review, ct))
+            return CommunityResult<WellnessReviewView>.Fail(CommunityError.Conflict, "You already reviewed this booking.");
+        var author = await _users.GetByIdAsync(userId, ct);
+        return CommunityResult<WellnessReviewView>.Ok(new WellnessReviewView(review, author?.DisplayName ?? string.Empty));
+    }
+
+    /// <summary>Avaliações de um serviço (membros), sem as de quem a pessoa bloqueou.</summary>
+    public async Task<CommunityResult<WellnessPage<WellnessReviewView>>> ListReviewsAsync(Guid userId, Guid offeringId, int pageNumber, int pageSize, CancellationToken ct)
+    {
+        var offering = await _repo.GetOfferingAsync(offeringId, ct);
+        if (offering is null || !await CanSeeAsync(userId, offering.TerritoryId, offering.ProviderUserId, offering.Status, ct))
+            return CommunityResult<WellnessPage<WellnessReviewView>>.Fail(CommunityError.NotFound, "Service not found.");
+        var (skip, size) = Page(pageNumber, pageSize);
+        if (skip is null) return CommunityResult<WellnessPage<WellnessReviewView>>.Ok(new WellnessPage<WellnessReviewView>(Array.Empty<WellnessReviewView>(), false));
+        var blocked = (await _blocks.GetBlockedUserIdsAsync(userId, ct)).ToList();
+        var rows = await _repo.ListReviewsAsync(offeringId, blocked, skip.Value, size + 1, ct);
+        var page = rows.Take(size).ToList();
+        var names = await NamesAsync(page.Select(r => r.UserId), ct);
+        return CommunityResult<WellnessPage<WellnessReviewView>>.Ok(new WellnessPage<WellnessReviewView>(
+            page.Select(r => new WellnessReviewView(r, names.GetValueOrDefault(r.UserId) ?? string.Empty)).ToList(), rows.Count > size));
+    }
+
+    private bool CanReview(WellnessBooking booking, WellnessSession? session, DateTime now) =>
+        booking.Status == WellnessBookingStatus.Confirmed && session is { Status: WellnessSessionStatus.Scheduled } &&
+        session.EndsAtUtc <= now && now <= session.EndsAtUtc.AddDays(_options.ReviewWindowDays);
+
+    // ---------- Exclusão da conta (LGPD) ----------
+
+    /// <summary>
+    /// Encerra o bem-estar de quem exclui a conta, pelas regras normais e avisando quem está do outro
+    /// lado: espaços e serviços saem do ar, horários futuros como profissional são cancelados (todos
+    /// reembolsados), vagas futuras como participante são canceladas (reembolso pelo prazo de cada serviço)
+    /// e as avaliações que a pessoa escreveu são apagadas.
+    /// </summary>
+    public async Task<WellnessRetirementSummary> RetireUserAsync(Guid userId, IReadOnlyCollection<Guid> territoryIds, CancellationToken ct)
+    {
+        int spaces = 0, offerings = 0, sessions = 0, bookings = 0, unfinished = 0;
+        var now = DateTime.UtcNow;
+        foreach (var territoryId in territoryIds)
+        {
+            foreach (var space in await AllAsync((skip, take) => _repo.ListSpacesAsync(territoryId, userId, skip, take, ct)))
+            {
+                if (space.Status != WellnessListingStatus.Active) continue;
+                space.SetStatus(WellnessListingStatus.Paused, now);
+                await _repo.UpdateSpaceAsync(space, ct);
+                spaces++;
+            }
+
+            foreach (var offering in await AllAsync((skip, take) => _repo.ListOfferingsAsync(territoryId, userId, null, null, Array.Empty<Guid>(), skip, take, ct)))
+            {
+                if (offering.Status != WellnessListingStatus.Active) continue;
+                offering.SetStatus(WellnessListingStatus.Paused, now);
+                await _repo.UpdateOfferingAsync(offering, ct);
+                offerings++;
+            }
+
+            await _unitOfWork.CommitAsync(ct);
+
+            // Todos os horários futuros, sem o teto de publicação (que pode ter diminuído depois de abertos).
+            // Lê em lotes pelo horário de início, avançando o cursor: um horário que falhou não trava os seguintes,
+            // e cada falha é contada para a exclusão não seguir como se estivesse tudo encerrado.
+            var cursor = now;
+            while (true)
+            {
+                var batch = await _repo.ListSessionsAsync(new WellnessSessionQuery(territoryId, null, null, userId, cursor,
+                    now.AddYears(RetirementHorizonYears), false, RetirementBatch), ct);
+                foreach (var session in batch)
+                {
+                    if ((await CancelSessionAsync(userId, session.Id, ct)).IsSuccess) sessions++;
+                    else unfinished++;
+                }
+
+                if (batch.Count < RetirementBatch) break;
+                cursor = batch[^1].StartsAtUtc.AddTicks(10); // 1 µs: a precisão do banco.
+            }
+
+            foreach (var booking in await AllAsync((skip, take) => _repo.ListBookingsByUserAsync(territoryId, userId, false, now, skip, take, ct)))
+            {
+                if (booking.Status is not (WellnessBookingStatus.Confirmed or WellnessBookingStatus.AwaitingPayment)) continue;
+                if ((await CancelBookingAsync(userId, booking.Id, ct)).IsSuccess) bookings++;
+                else unfinished++;
+            }
+        }
+
+        var reviews = await _repo.DeleteReviewsByUserAsync(userId, ct);
+        return new WellnessRetirementSummary(spaces, offerings, sessions, bookings, reviews, unfinished);
+    }
+
+    private static async Task<List<T>> AllAsync<T>(Func<int, int, Task<IReadOnlyList<T>>> load)
+    {
+        const int batch = 200;
+        var all = new List<T>();
+        while (true)
+        {
+            var page = await load(all.Count, batch);
+            all.AddRange(page);
+            if (page.Count < batch) return all;
+        }
+    }
+
+    /// <summary>Pedido ao espaço: não precisa (sem espaço, espaço próprio ou aprovação desligada) ou pendente.</summary>
+    private async Task<WellnessSpaceApproval> ApprovalForAsync(Guid userId, Guid? spaceId, CancellationToken ct)
+    {
+        if (spaceId is not { } id) return WellnessSpaceApproval.NotNeeded;
+        var space = await _repo.GetSpaceAsync(id, ct);
+        if (space is null || space.OwnerUserId == userId) return WellnessSpaceApproval.NotNeeded;
+        return _options.RequireSpaceApproval ? WellnessSpaceApproval.Pending : WellnessSpaceApproval.Approved;
+    }
+
+    private async Task NotifySpaceRequestAsync(WellnessOffering offering, CancellationToken ct)
+    {
+        if (_outbox is null || offering.SpaceApproval != WellnessSpaceApproval.Pending || offering.SpaceId is not { } spaceId) return;
+        var space = await _repo.GetSpaceAsync(spaceId, ct);
+        if (space is null) return;
+        var provider = await _users.GetByIdAsync(offering.ProviderUserId, ct);
+        await _outbox.EnqueueAsync(WellnessNotifications.BuildSpaceRequest(space.OwnerUserId, offering, space, provider?.DisplayName ?? string.Empty, DateTime.UtcNow), ct);
+    }
+
     // ---------- Internos ----------
 
     private async Task<CommunityResult<WellnessBookingView>> ChargeAsync(
@@ -825,16 +1102,20 @@ public sealed class WellnessService
             var sessions = await _repo.ListSessionsAsync(new WellnessSessionQuery(space.TerritoryId, null, space.Id, null, now,
                 now.AddDays(AgendaDays), false, AgendaTake), ct);
             // Mesmas regras da lista de serviços: quem a pessoa bloqueou some, e serviço pausado só o profissional vê.
+            // O horário guarda o espaço onde foi aberto (só abre com o espaço aceito), então continua na agenda daqui
+            // mesmo que o serviço tenha mudado de espaço depois.
             var blocked = (await _blocks.GetBlockedUserIdsAsync(userId, ct)).ToHashSet();
             var offerings = (await _repo.ListOfferingsByIdsAsync(sessions.Select(x => x.OfferingId).Distinct().ToList(), ct)).ToDictionary(o => o.Id);
             var visible = sessions.Where(x =>
                 x.ProviderUserId == userId ||
-                (!blocked.Contains(x.ProviderUserId) && offerings.TryGetValue(x.OfferingId, out var o) && o.Status == WellnessListingStatus.Active)).ToList();
+                (!blocked.Contains(x.ProviderUserId) && offerings.TryGetValue(x.OfferingId, out var o) &&
+                 o.Status == WellnessListingStatus.Active)).ToList();
             agenda = await SessionViewsAsync(userId, visible, ct);
             offeringCount = (await _repo.ListOfferingsAsync(space.TerritoryId, null, space.Id, null, blocked, 0, MaxPageSize, ct)).Count;
         }
 
-        return new WellnessSpaceView(space, owner?.DisplayName ?? string.Empty, space.OwnerUserId == userId, offeringCount, agenda);
+        var pending = space.OwnerUserId == userId ? await _repo.CountPendingForSpaceAsync(space.Id, ct) : 0;
+        return new WellnessSpaceView(space, owner?.DisplayName ?? string.Empty, space.OwnerUserId == userId, offeringCount, agenda, pending);
     }
 
     private async Task<WellnessOfferingView> OfferingViewAsync(Guid userId, WellnessOffering offering, CancellationToken ct)
@@ -844,8 +1125,10 @@ public sealed class WellnessService
         var now = DateTime.UtcNow;
         var sessions = await _repo.ListSessionsAsync(new WellnessSessionQuery(offering.TerritoryId, offering.Id, null, null, now,
             now.AddDays(_options.MaxDaysAhead), offering.ProviderUserId == userId, AgendaTake), ct);
+        var hidden = (await _blocks.GetBlockedUserIdsAsync(userId, ct)).ToList();
+        var rating = (await _repo.RatingsAsync(new[] { offering.Id }, hidden, ct)).GetValueOrDefault(offering.Id);
         return new WellnessOfferingView(offering, provider?.DisplayName ?? string.Empty, spaceName, offering.ProviderUserId == userId,
-            await SessionViewsAsync(userId, sessions, ct));
+            await SessionViewsAsync(userId, sessions, ct), rating.Average, rating.Count);
     }
 
     /// <summary>Monta horários com uma consulta de serviços, de espaços, de pessoas, de vagas e dos meus agendamentos.</summary>
@@ -895,11 +1178,13 @@ public sealed class WellnessService
         var offerings = (await _repo.ListOfferingsByIdsAsync(bookings.Select(b => b.OfferingId).Distinct().ToList(), ct)).ToDictionary(o => o.Id);
         var spaces = await SpaceNamesAsync(sessions.Values.Select(s => s.SpaceId), ct);
         var names = await NamesAsync(bookings.SelectMany(b => new[] { b.UserId, b.ProviderUserId }), ct);
+        var reviewed = await _repo.ReviewedBookingIdsAsync(bookings.Select(b => b.Id).ToList(), ct);
         return bookings.Select(b =>
         {
             var session = sessions.GetValueOrDefault(b.SessionId);
             var startsAt = session?.StartsAtUtc ?? b.CreatedAtUtc;
             var open = b.Status is WellnessBookingStatus.Confirmed or WellnessBookingStatus.AwaitingPayment && startsAt > now;
+            var canReview = b.UserId == userId && !reviewed.Contains(b.Id) && CanReview(b, session, now);
             return new WellnessBookingView(
                 b,
                 offerings.GetValueOrDefault(b.OfferingId)?.Title ?? string.Empty,
@@ -910,7 +1195,8 @@ public sealed class WellnessService
                 session?.DurationMinutes ?? 0,
                 b.ProviderUserId == userId,
                 open,
-                open && PaidAmount(b) > 0 && (b.ProviderUserId == userId || now <= b.CancellationDeadlineUtc));
+                open && PaidAmount(b) > 0 && (b.ProviderUserId == userId || now <= b.CancellationDeadlineUtc),
+                CanReview: canReview);
         }).ToList();
     }
 

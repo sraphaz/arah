@@ -36,6 +36,7 @@ public sealed class WellnessOfferingRecord
     public int PaymentMode { get; set; }
     public int Audience { get; set; }
     public int CancellationHours { get; set; }
+    public int SpaceApproval { get; set; }
     public int Status { get; set; }
     public DateTime CreatedAtUtc { get; set; }
     public DateTime UpdatedAtUtc { get; set; }
@@ -81,4 +82,18 @@ public sealed class WellnessBookingRecord
     public long RefundCents { get; set; }
     public DateTime? CancelledAtUtc { get; set; }
     public Guid? CancelledByUserId { get; set; }
+}
+
+/// <summary>Avaliação de um agendamento (tabela wellness_reviews).</summary>
+public sealed class WellnessReviewRecord
+{
+    public Guid Id { get; set; }
+    public Guid BookingId { get; set; }
+    public Guid OfferingId { get; set; }
+    public Guid TerritoryId { get; set; }
+    public Guid ProviderUserId { get; set; }
+    public Guid UserId { get; set; }
+    public int Rating { get; set; }
+    public string? Comment { get; set; }
+    public DateTime CreatedAtUtc { get; set; }
 }

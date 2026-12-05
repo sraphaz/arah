@@ -4,7 +4,7 @@
 **Prioridade**: 🟡 MÉDIA (Funcionalidade de valor agregado para comunidade territorial)  
 **Depende de**: Marketplace (Fase 6), Sistema de Pagamentos (Fase 6), Chat (Fase 8), Verificação de Identidade (Epic 1), Map Entities (Epic 2), Sistema de Avaliações  
 **Estimativa Total**: 140 horas  
-**Status**: 🔄 1ª entrega (espaços com agenda, serviços, agendar e pagar pelo app, recebimentos)  
+**Status**: ✅ Entregue (espaços com agenda e pedidos de profissionais, serviços, horários recorrentes, agendar e pagar pelo app, recebimentos, avaliações, fotos, LGPD)  
 **Categoria**: Serviços Territoriais / Marketplace de Serviços / Wellness
 
 ---
@@ -19,10 +19,18 @@
 - **Repasse**: com o provedor de pagamento ligado, a cobrança é dividida (split): o valor menos a taxa vai direto para a conta de recebimento do profissional no provedor; sem conta ligada ao provedor, o app não cobra. Cobrar pelo app exige conta de recebimento.
 - **Recebimentos**: o profissional vê o que entrou pelo app já sem a taxa, o que está a liberar e o que já foi liberado (horas depois do fim do atendimento).
 - **Estornos**: Pix que cai num agendamento já cancelado (desistência, Pix vencido, horário cancelado) é registrado e estornado; estorno que o provedor recusa na hora fica pendente e o `WellnessRefundWorker` tenta de novo (`RefundRetryMinutes`), conferindo antes se o provedor já estornou.
-- **Tudo configurável** (seção `Wellness` do deploy): `PlatformFeePercent`, `DefaultCancellationHours`, `MaxCancellationHours`, `MaxCapacity`, `MinDurationMinutes`, `MaxDurationMinutes`, `MaxPriceCents`, `PaymentHoldMinutes`, `MinLeadMinutes`, `MaxDaysAhead`, `PayoutReleaseHours`, `RefundRetryMinutes`, `AllowVisitorAudience`, `RequireReceivingAccountForInApp`, `Categories__N`, `NotificationTimeZone`. Valores fora de faixa falham na subida.
+- **Tudo configurável** (seção `Wellness` do deploy): `PlatformFeePercent`, `DefaultCancellationHours`, `MaxCancellationHours`, `MaxCapacity`, `MinDurationMinutes`, `MaxDurationMinutes`, `MaxPriceCents`, `PaymentHoldMinutes`, `MinLeadMinutes`, `MaxDaysAhead`, `PayoutReleaseHours`, `RefundRetryMinutes`, `RequireSpaceApproval`, `MaxRecurringWeeks`, `ReviewWindowDays`, `AllowVisitorAudience`, `RequireReceivingAccountForInApp`, `Categories__N`, `NotificationTimeZone`. Valores fora de faixa falham na subida.
 - **App**: Bem-estar no hub Serviços (antes "Em breve"), no visual do `WellnessScreen` (Espaços com "Ver agenda", Profissionais com "Agendar") e do `WellnessJourney` (serviço e horário, confirmar; Pix no 3º passo). Minha agenda (pagar, cancelar), Para quem atende (recebimentos, horários, serviços, espaços) e formulários de espaço, serviço e horário. Avisos `wellness.*` abrem a tela certa.
 - **Pagamento**: segue simulado até o Asaas ser configurado; o repasse ao profissional usa a conta de recebimento quando o provedor estiver ligado.
-- **Fica para depois**: espaços alugarem horários a profissionais (reserva de sala com aprovação e contraproposta), horários recorrentes, mapa, fotos, avaliações, pacotes, várias vagas num agendamento, taxa por território e exportação/exclusão de dados (LGPD) dos agendamentos.
+
+## ✅ 2ª entrega (2026-12-05) — bem-estar completo
+
+- **Pedido ao espaço**: o serviço de outro profissional num espaço aberto fica **pendente** até quem cuida do espaço aceitar (`spaces/{id}/requests`, `offerings/{id}/space-decision`). Antes do aceite, o profissional não abre horários ali; recusado, escolhe outro lugar; trocar de espaço refaz o pedido. Avisos `wellness.space_request|space_approved|space_rejected`. `Wellness:RequireSpaceApproval=false` aceita na hora.
+- **Horários que se repetem**: abrir e repetir toda semana (`sessions/batch`, até `Wellness:MaxRecurringWeeks`), na mesma hora local do fuso configurado; semanas que cruzam com outro horário ou passam do limite ficam de fora e são contadas.
+- **Avaliações**: quem participou avalia (1 a 5 e comentário) depois do atendimento e até `Wellness:ReviewWindowDays`; uma por agendamento (índice único); média e quantidade no serviço; avaliações de quem a pessoa bloqueou não aparecem.
+- **Fotos e vídeo** de espaços e serviços (dono troca; `media/owners/wellness-space|wellness-offering`).
+- **LGPD**: exportação inclui espaços, serviços, agendamentos e avaliações; excluir a conta pausa espaços e serviços, cancela horários futuros como profissional (todos reembolsados) e vagas futuras como participante (reembolso pelo prazo) e apaga as avaliações.
+- **Fica para depois**: mapa dos espaços, pacotes (várias sessões), várias vagas num agendamento, taxa por território e locação de sala com preço próprio do espaço.
 
 ---
 

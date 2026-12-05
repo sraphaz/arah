@@ -4540,6 +4540,9 @@ namespace Arah.Infrastructure.Postgres.Migrations
                     b.Property<Guid>("ProviderUserId")
                         .HasColumnType("uuid");
 
+                    b.Property<int>("SpaceApproval")
+                        .HasColumnType("integer");
+
                     b.Property<Guid?>("SpaceId")
                         .HasColumnType("uuid");
 
@@ -4561,11 +4564,54 @@ namespace Arah.Infrastructure.Postgres.Migrations
 
                     b.HasIndex("ProviderUserId");
 
-                    b.HasIndex("SpaceId");
+                    b.HasIndex("SpaceId", "SpaceApproval");
 
                     b.HasIndex("TerritoryId", "Status", "CreatedAtUtc");
 
                     b.ToTable("wellness_offerings", (string)null);
+                });
+
+            modelBuilder.Entity("Arah.Infrastructure.Postgres.Entities.WellnessReviewRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("BookingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("OfferingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ProviderUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("TerritoryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookingId")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("OfferingId", "CreatedAtUtc");
+
+                    b.ToTable("wellness_reviews", (string)null);
                 });
 
             modelBuilder.Entity("Arah.Infrastructure.Postgres.Entities.WellnessSessionRecord", b =>

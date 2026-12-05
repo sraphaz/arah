@@ -2757,6 +2757,9 @@ namespace Arah.Infrastructure.Postgres.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("StockQuantity")
+                        .HasColumnType("integer");
+
                     b.Property<Guid>("StoreId")
                         .HasColumnType("uuid");
 

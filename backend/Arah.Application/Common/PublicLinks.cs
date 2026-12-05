@@ -3,7 +3,7 @@ namespace Arah.Application.Common;
 /// <summary>
 /// Endereço público do app, usado nos links de e-mails e avisos. Vem da configuração <c>BaseUrl</c>
 /// (variável de ambiente <c>BaseUrl</c> no deploy); nada fica escrito no código. Sem configuração, os
-/// links saem relativos (só o caminho) e a subida registra um aviso.
+/// links saem relativos (só o caminho). Valor inválido impede a API de subir.
 /// </summary>
 public sealed class PublicLinks
 {

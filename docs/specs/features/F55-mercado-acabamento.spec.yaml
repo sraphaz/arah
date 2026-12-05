@@ -1,0 +1,47 @@
+id: F55-mercado-acabamento
+version: "1.0.0"
+title: "FASE55 — Mercado: estoque, e-mail de pedido após o pagamento, links configuráveis e chaves por território"
+owner: backend
+status: active
+phase: FASE55
+
+intent: |
+  A análise funcional (2026-12-05) apontou:
+  - o mercado não tinha estoque e vendia o mesmo item único várias vezes;
+  - o e-mail de "pedido confirmado" saía na criação do pedido, antes do Pix, numa tarefa solta que podia se perder;
+  - o endereço https://Arah.com estava escrito em cinco lugares do código;
+  - duas chaves por território (edição de posts, mídia no chat) estavam previstas e não eram consultadas.
+
+acceptance:
+  - id: AC-F55A-1
+    when: "Quando a loja controla o estoque de um produto"
+    then: "carrinho e pedido não aceitam mais do que sobra, contando os pedidos não pagos dos últimos Marketplace:CheckoutHoldMinutes minutos; faltando unidade, nenhum pedido é criado; pedido não pago mais antigo que isso não segura unidades; zerado o item fica OutOfStock e volta a Active com reposição"
+    status: covered
+    covered_by: "FullyQualifiedName~StockTests"
+  - id: AC-F55A-2
+    when: "Quando o pagamento é confirmado e depois estornado"
+    then: "o pagamento baixa o estoque e enfileira o e-mail de pedido confirmado com o link do BaseUrl; o pedido recém-criado não envia e-mail; o estorno devolve as unidades"
+    status: covered
+    covered_by: "FullyQualifiedName~MarketplaceStockAndEmailTests"
+  - id: AC-F55A-3
+    then: "os links vêm de BaseUrl (sem endereço no código); sem configuração saem relativos; valor que não é URL absoluta impede a subida"
+    status: covered
+    covered_by: "FullyQualifiedName~MarketplaceStockAndEmailTests.PublicLinks_ComeFromConfiguration_AndRejectBadValues"
+  - id: AC-F55A-4
+    then: "com PostEditingDisabled no território, editar post é recusado; imagem e áudio no chat exigem ChatMediaImagesEnabled e ChatMediaAudioEnabled além da configuração de mídia, e vídeo não vai no chat"
+    status: covered
+    covered_by: "FullyQualifiedName~PostEditServiceTests.EditPostAsync_WhenTheTerritoryTurnedEditingOff_IsRefused|FullyQualifiedName~ChatMediaFlagsTests"
+
+harness:
+  commands:
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~MarketplaceStockAndEmailTests|FullyQualifiedName~ChatMediaFlagsTests|FullyQualifiedName~PostEditServiceTests\""
+    - "dotnet test backend/Tests/Arah.Tests.Modules.Marketplace/Arah.Tests.Modules.Marketplace.csproj --configuration Release --filter FullyQualifiedName~StockTests"
+  agents:
+    - backend
+
+links:
+  docs:
+    - docs/backlog-api/FASE55.md
+  tests:
+    - "FullyQualifiedName~StockTests"
+    - "FullyQualifiedName~MarketplaceStockAndEmailTests"

@@ -28,6 +28,9 @@ public sealed class RefundService
     private readonly IFeeSplitRuleRepository _feeSplitRules;
     private readonly SellerPayoutService _sellerPayoutService;
     private readonly IPaymentProvider? _paymentProvider;
+    private readonly ICheckoutItemRepository? _checkoutItems;
+    private readonly IStoreItemRepository? _storeItems;
+    private readonly IUnitOfWork? _unitOfWork;
 
     /// <summary>Mensagem quando o provedor não devolveu o dinheiro: nada mudou, dá para tentar de novo.</summary>
     public const string ProviderRefundFailed = "The payment provider did not refund the buyer. Nothing changed; try again.";
@@ -36,8 +39,14 @@ public sealed class RefundService
         ICheckoutRepository checkoutRepository,
         IFeeSplitRuleRepository feeSplitRules,
         SellerPayoutService sellerPayoutService,
-        IPaymentProvider? paymentProvider = null)
+        IPaymentProvider? paymentProvider = null,
+        ICheckoutItemRepository? checkoutItems = null,
+        IStoreItemRepository? storeItems = null,
+        IUnitOfWork? unitOfWork = null)
     {
+        _checkoutItems = checkoutItems;
+        _storeItems = storeItems;
+        _unitOfWork = unitOfWork;
         _checkoutRepository = checkoutRepository;
         _feeSplitRules = feeSplitRules;
         _sellerPayoutService = sellerPayoutService;
@@ -116,6 +125,9 @@ public sealed class RefundService
             return Result<TransactionRefundResult>.Failure(ledgerResult.Error ?? "Ledger reversal failed.");
         }
 
+        // As unidades vendidas voltam ao estoque dos itens que controlam quantidade.
+        await ReturnStockAsync(transactionId, cancellationToken);
+
         var gross = checkout.ItemsSubtotalAmount.Value;
         var fee = checkout.PlatformFeeAmount.Value;
         var net = FeeSplitCalculator.RoundBankers(gross - fee);
@@ -131,5 +143,22 @@ public sealed class RefundService
             reversedSplit,
             rule.Id,
             atUtc));
+    }
+
+    private async Task ReturnStockAsync(Guid checkoutId, CancellationToken cancellationToken)
+    {
+        if (_checkoutItems is null || _storeItems is null || _unitOfWork is null) return;
+        var now = DateTime.UtcNow;
+        var changed = false;
+        foreach (var line in await _checkoutItems.ListByCheckoutIdAsync(checkoutId, cancellationToken))
+        {
+            var item = await _storeItems.GetByIdAsync(line.ItemId, cancellationToken);
+            if (item?.StockQuantity is null) continue;
+            item.ReturnStock(line.Quantity, now);
+            await _storeItems.UpdateAsync(item, cancellationToken);
+            changed = true;
+        }
+
+        if (changed) await _unitOfWork.CommitAsync(cancellationToken);
     }
 }

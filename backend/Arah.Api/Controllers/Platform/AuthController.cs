@@ -24,6 +24,8 @@ public sealed class AuthController : ControllerBase
     private readonly IUserRepository _userRepository;
     private readonly CurrentUserAccessor _currentUserAccessor;
     private readonly ClientCredentialsOptions _clientCredentialsOptions;
+    private readonly IExternalIdentityVerifier _identityVerifier;
+    private readonly IWebHostEnvironment _environment;
 
     public AuthController(
         AuthService authService,
@@ -31,8 +33,12 @@ public sealed class AuthController : ControllerBase
         IRefreshTokenStore refreshTokenStore,
         IUserRepository userRepository,
         CurrentUserAccessor currentUserAccessor,
-        IOptions<ClientCredentialsOptions> clientCredentialsOptions)
+        IOptions<ClientCredentialsOptions> clientCredentialsOptions,
+        IExternalIdentityVerifier identityVerifier,
+        IWebHostEnvironment environment)
     {
+        _identityVerifier = identityVerifier;
+        _environment = environment;
         _authService = authService;
         _tokenService = tokenService;
         _refreshTokenStore = refreshTokenStore;
@@ -72,11 +78,33 @@ public sealed class AuthController : ControllerBase
             return BadRequest(new { error = "Provide either CPF or foreign document, not both." });
         }
 
+        // A identidade precisa ser conferida no provedor: sem isso, quem soubesse o ExternalId de outra
+        // pessoa entraria na conta dela. Em produção, sem projeto configurado, o login social fica desligado.
+        var externalId = request.ExternalId;
+        var email = request.Email;
+        if (_identityVerifier.IsConfigured)
+        {
+            var identity = string.IsNullOrWhiteSpace(request.IdToken)
+                ? null
+                : await _identityVerifier.VerifyAsync(request.IdToken, cancellationToken);
+            if (identity is null || !string.Equals(identity.Subject, request.ExternalId, StringComparison.Ordinal))
+            {
+                return Unauthorized(new { error = "Invalid identity token." });
+            }
+
+            externalId = identity.Subject;
+            email = identity.EmailVerified ? identity.Email : null;
+        }
+        else if (_environment.IsProduction())
+        {
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new { error = "Social login is not configured." });
+        }
+
         var result = await _authService.LoginSocialAsync(
             request.AuthProvider,
-            request.ExternalId,
+            externalId,
             request.DisplayName,
-            request.Email,
+            email,
             request.Cpf,
             request.ForeignDocument,
             request.PhoneNumber,

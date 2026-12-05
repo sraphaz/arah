@@ -209,7 +209,7 @@ public static class BffJourneyRegistry
             {
                 new("check-email", "POST", "Verifica se o e-mail já está cadastrado. Body: { \"email\": \"...\" }."),
                 new("signup", "POST", "Cadastro com e-mail e senha. Body: email, displayName, password."),
-                new("social", "POST", "Login/cadastro social (Google, Apple, etc.). Body: authProvider, externalId, displayName, email, foreignDocument."),
+                new("social", "POST", "Login/cadastro social (Google, Apple, etc.). Body: idToken (Firebase, obrigatório com Auth:Firebase:ProjectId), authProvider, externalId, displayName, email, foreignDocument."),
                 new("login", "POST", "Login (email/senha ou provedor). Body: credenciais."),
                 new("refresh", "POST", "Refresh do token. Body: refreshToken."),
                 new("logout", "POST", "Logout. Requer Authorization."),
@@ -260,7 +260,12 @@ public static class BffJourneyRegistry
                 new("{id}/seller-balance/me", "GET", "Saldo do vendedor no território (pendente / pronto / pago). Fora do cache."),
                 new("{id}/seller-balance/me/transactions", "GET", "Vendas do vendedor no território, mais recentes primeiro. Fora do cache."),
                 new("{id}/founding", "GET", "Fundação do território: fase (Open|Founding|ElectionDue|Established), moradores, meta, prazo, fundadora e se eu posso fundar. Fora do cache."),
-                new("{id}/founding", "POST", "Funda o território com a localização (latitude, longitude dentro do contorno): moradora verificada e curadoria provisória. 409 se já há fundadora ou curadoria.")
+                new("{id}/founding", "POST", "Funda o território com a localização (latitude, longitude dentro do contorno): moradora verificada e curadoria provisória. 409 se já há fundadora ou curadoria."),
+                new("{id}/finance", "GET", "Finanças do território para a gestão financeira: vendas pagas, taxa, divisão e saldo. Query: days. 403 para quem não é da gestão. Fora do cache."),
+                new("{id}/finance/managers", "GET", "Gestão financeira do território (curadoria e a própria gestão). Fora do cache."),
+                new("{id}/finance/managers/candidates", "GET", "Moradores que a curadoria pode nomear. Query: q. Fora do cache."),
+                new("{id}/finance/managers", "POST", "Curadoria nomeia morador para a gestão financeira. Body: userId. 409 se já está ou se está cheia."),
+                new("{id}/finance/managers/{userId}", "DELETE", "Curadoria tira alguém da gestão; a própria pessoa também sai.")
             },
             [Membership] = new List<JourneyEndpoint>
             {

@@ -142,6 +142,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<RefundService>();
         services.AddScoped<PaymentService>();
         services.AddScoped<PayoutConsolidationService>();
+        services.AddScoped<TerritoryFinanceService>();
         services.AddScoped<WalletQueryService>();
         services.AddScoped<MerchantCommercialService>();
         services.AddScoped<TerritoryFiscalPackService>();
@@ -519,6 +520,10 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<Arah.Application.Interfaces.IObservabilityLogger, InMemoryObservabilityLogger>();
         services.AddGeoIntegrationServices(configuration);
         services.AddSingleton<ITokenService, JwtTokenService>();
+        // Login social: confere o ID token do Firebase Authentication (Auth:Firebase:ProjectId).
+        services.Configure<FirebaseAuthOptions>(configuration.GetSection(FirebaseAuthOptions.SectionName));
+        services.AddHttpClient<FirebaseIdTokenVerifier>(client => client.Timeout = TimeSpan.FromSeconds(10));
+        services.AddSingleton<IExternalIdentityVerifier>(sp => sp.GetRequiredService<FirebaseIdTokenVerifier>());
         services.Configure<Arah.Infrastructure.InMemory.RefreshTokenOptions>(configuration.GetSection("RefreshToken"));
         // Com Postgres, as sessões ficam no banco (sobrevivem a reinícios e valem entre instâncias).
         if (string.Equals(configuration.GetValue<string>("Persistence:Provider"), "Postgres", StringComparison.OrdinalIgnoreCase))
@@ -557,6 +562,9 @@ public static class ServiceCollectionExtensions
         // Bem-estar (FASE51): padrões inválidos no deploy falham na subida.
         services.AddSingleton((configuration.GetSection(Arah.Application.Services.Wellness.WellnessOptions.SectionName).Get<Arah.Application.Services.Wellness.WellnessOptions>() ?? new Arah.Application.Services.Wellness.WellnessOptions()).Validate());
         services.AddSingleton(configuration.GetSection(TerritoryFoundingOptions.SectionName).Get<TerritoryFoundingOptions>() ?? new TerritoryFoundingOptions());
+        var territoryFinance = configuration.GetSection(TerritoryFinanceOptions.SectionName).Get<TerritoryFinanceOptions>() ?? new TerritoryFinanceOptions();
+        territoryFinance.Validate();
+        services.AddSingleton(territoryFinance);
         services.AddSingleton(configuration.GetSection(ResidencyGeoOptions.SectionName).Get<ResidencyGeoOptions>() ?? new ResidencyGeoOptions());
 
         // Media Storage Factory

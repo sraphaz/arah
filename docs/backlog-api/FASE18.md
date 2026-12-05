@@ -707,3 +707,5 @@ Implementar sistema de **hospedagem territorial** que permite:
 **Prioridade**: 🔴 **P0 (Crítica)**  
 **Onda**: **3 - Economia Local**  
 **Timeline**: **Mês 6-9** (após Fase 17, antes de Fase 19)
+
+- [x] Concorrência coberta em teste: reservas automáticas e aceites que se cruzam ao mesmo tempo, só um segura as noites (2026-12-05)

@@ -109,6 +109,8 @@ jobs:
         run: python3 tool/gen_design_tokens.py --check
       - name: Ícones dentro do subconjunto de Material Symbols
         run: python3 tool/check_material_symbols.py
+      - name: App Links script tests
+        run: python3 tool/test_configure_app_links.py
       - name: Analyze
         run: flutter analyze --no-fatal-infos
       - name: Test with coverage

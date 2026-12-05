@@ -92,7 +92,7 @@ public sealed class NotificationConfigService
 
 ### 4. Integrar com NotificationService
 
-**Arquivo**: `backend/Arah.Application/Services/NotificationService.cs`
+**Arquivo**: `backend/Arah.Application/Services/Notifications/NotificationConfigService.cs`
 
 - Verificar configuração antes de enviar notificação
 - Respeitar canais habilitados
@@ -223,9 +223,9 @@ POST /api/v1/admin/notification-configs
 
 ## 📚 Referências
 
-- [NotificationService Implementation](../backend/Arah.Application/Services/NotificationService.cs)
+- [NotificationConfigService](../backend/Arah.Application/Services/Notifications/NotificationConfigService.cs)
 - [UserPreferences Implementation](../backend/Arah.Domain/Users/UserPreferences.cs)
-- [FeatureFlags Pattern](../backend/Arah.Application/Services/FeatureFlagService.cs)
+- [FeatureFlags Pattern](../backend/Arah.Application/Services/Platform/FeatureFlagService.cs)
 
 ---
 

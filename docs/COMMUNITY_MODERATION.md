@@ -347,7 +347,7 @@ await votingService.CloseVotingAsync(voting.Id, curatorId);
 
 - [GOVERNANCE_SYSTEM.md](./GOVERNANCE_SYSTEM.md): Visão geral do sistema de governança
 - [VOTING_SYSTEM.md](./VOTING_SYSTEM.md): Sistema de votação
-- [FASE14.md](../backlog-api/FASE14.md): Especificação completa
+- [FASE14.md](./backlog-api/FASE14.md): Especificação completa
 
 ---
 

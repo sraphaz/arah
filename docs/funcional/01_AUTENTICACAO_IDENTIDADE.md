@@ -1,9 +1,18 @@
 # Autenticação e Identidade - Documentação Funcional
 
 **Versão**: 1.0  
-**Data**: 2026-01-28  
+**Data**: 2026-12-05  
 **Status**: Funcionalidade Implementada  
-**Parte de**: [Documentação Funcional da Plataforma](funcional/00_PLATAFORMA_Arah.md)
+**Parte de**: [Documentação Funcional da Plataforma](./00_PLATAFORMA_ARAPONGA.md)
+
+---
+
+## 🆕 Atualizações de dezembro de 2026
+
+- **Recuperação de senha**: "Esqueci minha senha" envia um link assinado que vale uma vez e vence (padrão 60 min). A tela "Nova senha" abre pelo link ou com o código colado. Só contas com senha recebem link; quem entra com Google recupera pelo Google ([spec](../specs/features/F13-recuperacao-senha.spec.yaml)).
+- **Sessões**: com Postgres, as sessões ficam no banco, sobrevivem a deploys e valem entre instâncias. Trocar a senha ou excluir a conta encerra todas ([spec](../specs/features/F05-sessoes-persistentes.spec.yaml)).
+- **Verificação em duas etapas**: desligar exige o código do app.
+- **Login com Google**: o servidor confere o token do Firebase; sem projeto configurado, fica desligado em produção.
 
 ---
 
@@ -462,9 +471,9 @@ Permitir que usuários:
 
 ## 📚 Documentação Relacionada
 
-- **[Plataforma Arah](funcional/00_PLATAFORMA_Arah.md)** - Visão geral
-- **[Territórios e Memberships](funcional/02_TERRITORIOS_MEMBERSHIPS.md)** - Próximo passo após autenticação
-- **[API - Autenticação](api/60_01_API_AUTENTICACAO.md)** - Documentação técnica da API
+- **[Plataforma Arah](./00_PLATAFORMA_ARAPONGA.md)** - Visão geral
+- **[Territórios e Memberships](./02_TERRITORIOS_MEMBERSHIPS.md)** - Próximo passo após autenticação
+- **[API - Autenticação](../api/60_01_API_AUTENTICACAO.md)** - Documentação técnica da API
 
 ---
 

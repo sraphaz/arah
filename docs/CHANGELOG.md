@@ -1,4 +1,4 @@
-﻿# Changelog - Arah
+# Changelog - Arah
 
 Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 
@@ -15,6 +15,15 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - **Sem localização dá para escolher**: o onboarding mostra todos os territórios ativos quando não há GPS (negado, indisponível ou ainda não dado). Antes só havia o aviso para ativar a localização.
 - **Carregamento que não terminava**: erro de plataforma ao pedir localização vira "sem localização" em vez de deixar o indicador girando.
 - **Botão voltar**: sair da conta falhava sem Firebase configurado (`FirebaseAuth.instance` lança "no-app") e o botão não fazia nada; agora a sessão sempre é encerrada.
+
+### Documentação — estado atual do projeto (2026-12-05)
+
+- README, `docs/README.md`, `00_INDEX.md` e `STATUS_FASES.md` reescritos com o que o app faz hoje (conta, território, feed/eventos/mapa/conversas, mercado, funções da comunidade, design e operação do piloto). Tudo marcado como ainda não testado ao vivo.
+- Documentos funcionais 15–19 passam a "1ª entrega no app"; novos `24_ENTREGAS`, `25_BEM_ESTAR` e `26_GESTAO_FINANCEIRA_TERRITORIO`.
+- Backlog de fases (`backlog-api/README.md` e cabeçalhos de FASE9, 11, 13, 14_8, 20, 21), roadmap e backlog de produto, `PLATFORM_STATE`, `EXECUTIVE_CANVAS` e matriz API × BFF × App atualizados.
+- `API.md`, autenticação (`60_01`), resumo de endpoints e índice da API com as rotas reais (cadastro, sessões, recuperação de senha, exportação/exclusão e funções da comunidade). `LGPD_COMPLIANCE.md` descreve a exportação e a exclusão completas.
+- 87 análises, planos e relatórios antigos movidos para `docs/_archive/`; o caminho antigo vira um aviso com link para o novo lugar.
+- ~600 links relativos quebrados corrigidos nos documentos vivos. Novo `scripts/agents/check_doc_links.py` (com testes) e `scripts/harness/docs-links-check.sh` no harness da spec `agent-operation-harness` (AC-AG-6) para não voltarem a quebrar.
 
 ### Operação — Firebase do piloto e teste de fumaça (2026-12-05)
 

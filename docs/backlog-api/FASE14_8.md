@@ -4,7 +4,7 @@
 **Prioridade**: 🔴 CRÍTICA (Completar base antes de prosseguir)  
 **Depende de**: Fases 1-15 (maioria implementada)  
 **Estimativa Total**: 160 horas  
-**Status**: ⏳ Pendente  
+**Status**: ✅ Concluída como **Fase 16** — ver [FASE16.md](./FASE16.md). Este arquivo guarda o plano original com o número antigo (14.8).  
 **Nota**: Renumerada de Fase 14.8 para Fase 16 (Onda 2: Governança e Sustentabilidade)
 
 ---

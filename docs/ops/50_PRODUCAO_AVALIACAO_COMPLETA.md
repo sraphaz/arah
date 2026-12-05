@@ -664,7 +664,7 @@ entity.Property(e => e.RowVersion)
 - ✅ Sistema de pagamentos e payout (FASE6 + FASE7)
 - ✅ Infraestrutura de mídia (FASE8)
 
-**Próximos Passos**: Ver [Backlog API](./backlog-api/README.md) para Fases 9-24.
+**Próximos Passos**: Ver [Backlog API](../backlog-api/README.md) para Fases 9-24.
 
 ---
 

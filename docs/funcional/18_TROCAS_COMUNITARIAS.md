@@ -1,17 +1,21 @@
-# Trocas Comunitárias - Documentação Funcional (Planejada)
+# Trocas Comunitárias - Documentação Funcional
 
 **Versão**: 1.0  
-**Data**: 2026-01-28  
-**Status**: ⏳ **PLANEJADA - NÃO IMPLEMENTADA**  
+**Data**: 2026-12-05  
+**Status**: 🔄 **1ª entrega no app** (2026-12-04) — spec [`F20-trocas`](../specs/features/F20-trocas.spec.yaml), fase [FASE20](../backlog-api/FASE20.md)  
 **Fase**: 20  
 **Prioridade**: 🟡 Alta (Economia Local)  
-**Parte de**: [Documentação Funcional da Plataforma](funcional/00_PLATAFORMA_Arah.md)
+**Parte de**: [Documentação Funcional da Plataforma](./00_PLATAFORMA_ARAPONGA.md)
 
 ---
 
-## ⚠️ Status
+## ✅ O que está no app hoje
 
-Esta funcionalidade está **planejada** mas **ainda não implementada**. Detalhes podem mudar durante o desenvolvimento.
+- Moradores publicam o que dão e o que querem em troca (campo obrigatório, sem valor em dinheiro), com fotos e vídeo.
+- Vizinhos propõem o que oferecem; quem publicou escolhe a proposta e combina pela mensagem. Usa o mesmo fluxo das Demandas, com lista própria (abertas e minhas).
+- **Próximas entregas**: combinação automática entre o que um dá e o outro quer, eventos de troca, complemento em moeda territorial e gamificação.
+
+O restante deste documento descreve a visão completa da funcionalidade; o que ainda não está no app aparece em **Próximas entregas** acima.
 
 ---
 
@@ -90,9 +94,9 @@ Troca Realizada → Ambos Confirmam → Troca Completa
 
 ## 📚 Documentação Relacionada
 
-- **[Plataforma Arah](funcional/00_PLATAFORMA_Arah.md)** - Visão geral
-- **[Marketplace](funcional/06_MARKETPLACE.md)** - Sistema complementar
-- **[Demandas e Ofertas](funcional/17_DEMANDAS_OFERTAS.md)** - Sistema relacionado
+- **[Plataforma Arah](./00_PLATAFORMA_ARAPONGA.md)** - Visão geral
+- **[Marketplace](./06_MARKETPLACE.md)** - Sistema complementar
+- **[Demandas e Ofertas](./17_DEMANDAS_OFERTAS.md)** - Sistema relacionado
 
 ---
 

@@ -1,17 +1,23 @@
-# Demandas e Ofertas - Documentação Funcional (Planejada)
+# Demandas e Ofertas - Documentação Funcional
 
 **Versão**: 1.0  
-**Data**: 2026-01-28  
-**Status**: ⏳ **PLANEJADA - NÃO IMPLEMENTADA**  
+**Data**: 2026-12-05  
+**Status**: 🔄 **1ª entrega no app** (2026-12-04) — spec [`F19-demandas-ofertas`](../specs/features/F19-demandas-ofertas.spec.yaml), fase [FASE19](../backlog-api/FASE19.md)  
 **Fase**: 19  
 **Prioridade**: 🔴 Crítica (Economia Local)  
-**Parte de**: [Documentação Funcional da Plataforma](funcional/00_PLATAFORMA_Arah.md)
+**Parte de**: [Documentação Funcional da Plataforma](./00_PLATAFORMA_ARAPONGA.md)
 
 ---
 
-## ⚠️ Status
+## ✅ O que está no app hoje
 
-Esta funcionalidade está **planejada** mas **ainda não implementada**. Detalhes podem mudar durante o desenvolvimento.
+- Moradores verificados pedem ao território uma coisa ou um serviço (com fotos e vídeo) ou publicam uma oferta.
+- Vizinhos respondem com uma oferta (no máximo uma em aberto por pedido); cada oferta só é vista por quem pediu e por quem ofereceu.
+- Quem pediu escolhe uma oferta: as outras são recusadas e todos são avisados; depois confirma que foi atendido. Também dá para recusar, desistir e cancelar.
+- A conversa acontece nas mensagens diretas. Pedidos de quem a pessoa bloqueou não aparecem.
+- **Próximas entregas**: pagamento com garantia (escrow) e negociação dentro da oferta.
+
+O restante deste documento descreve a visão completa da funcionalidade; o que ainda não está no app aparece em **Próximas entregas** acima.
 
 ---
 
@@ -152,9 +158,9 @@ Pagamento → Entrega/Prestação
 
 ## 📚 Documentação Relacionada
 
-- **[Plataforma Arah](funcional/00_PLATAFORMA_Arah.md)** - Visão geral
-- **[Marketplace](funcional/06_MARKETPLACE.md)** - Sistema complementar
-- **[Fase 19 - Demandas e Ofertas](backlog-api/FASE19.md)** - Detalhes técnicos do planejamento
+- **[Plataforma Arah](./00_PLATAFORMA_ARAPONGA.md)** - Visão geral
+- **[Marketplace](./06_MARKETPLACE.md)** - Sistema complementar
+- **[Fase 19 - Demandas e Ofertas](../backlog-api/FASE19.md)** - Detalhes técnicos do planejamento
 
 ---
 

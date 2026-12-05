@@ -1,10 +1,10 @@
 # Roadmap Estratégico - Arah
 ## Planejamento de Desenvolvimento e Evolução da Plataforma
 
-**Versão**: 3.2  
+**Versão**: 3.3  
 **Data**: 2025-01-20  
-**Última Atualização**: 2026-06-30  
-**Status**: ✅ MVP + Fases 1-16 Completas | 🔴 **Prioridade: Sustentação Operacional (F52–61)**
+**Última Atualização**: 2026-12-05  
+**Status**: ✅ Fases 1–16 completas · 🔄 economia local (17–22) em 1ª entrega · ✅ bem-estar (51) · 🔴 **Prioridade: configurar o piloto e ligar a cobrança (FASE54–55, 62)**
 
 ---
 
@@ -42,24 +42,27 @@ O MVP do Arah foi concluído com sucesso, estabelecendo uma base técnica robust
 - ✅ Observabilidade completa (Serilog, Prometheus, OpenTelemetry)
 - ✅ Segurança avançada (JWT, 2FA, rate limiting, CSRF, sanitização)
 
-### Fases 1-12 Implementadas (Fundação + MVP Essencial)
+### Entregas desde o MVP (até 2026-12)
 
-| Fase | Título | Status | Duração | Qualidade |
-|------|--------|--------|---------|-----------|
-| **Fase 1** | Segurança e Fundação Crítica | ✅ Completo | 14 dias | ⭐⭐⭐⭐⭐ |
-| **Fase 2** | Qualidade de Código e Confiabilidade | ✅ Completo | 14 dias | ⭐⭐⭐⭐⭐ |
-| **Fase 3** | Performance e Escalabilidade | ✅ Completo | 14 dias | ⭐⭐⭐⭐⭐ |
-| **Fase 4** | Observabilidade e Monitoramento | ✅ Completo | 14 dias | ⭐⭐⭐⭐⭐ |
-| **Fase 5** | Segurança Avançada | ✅ Completo | 14 dias | ⭐⭐⭐⭐⭐ |
-| **Fase 6** | Sistema de Pagamentos | ✅ Completo | 14 dias | ⭐⭐⭐⭐⭐ |
-| **Fase 7** | Sistema de Payout e Gestão Financeira | ✅ Completo | 28 dias | ⭐⭐⭐⭐⭐ |
-| **Fase 8** | Infraestrutura de Mídia | ✅ Completo | 15 dias | ⭐⭐⭐⭐⭐ |
-| **Fase 9** | Perfil de Usuário Completo | ✅ Completo | 21 dias | ⭐⭐⭐⭐⭐ |
-| **Fase 10** | Mídias Avançadas | ✅ ~98% | 25 dias | ⭐⭐⭐⭐⭐ |
-| **Fase 11** | Edição e Gestão | ✅ Completo | 15 dias | ⭐⭐⭐⭐⭐ |
-| **Fase 12** | Otimizações Finais | ✅ 100% (encerrada) | 28 dias | ⭐⭐⭐⭐⭐ |
+| Fase | Título | Status |
+|------|--------|--------|
+| 1–12 | Fundação e MVP essencial | ✅ Completo |
+| 13–16 | E-mails, governança, assinaturas e finalização | ✅ Completo (recuperação de senha e eleição de curadoria em 2026-12) |
+| 17 | Compra coletiva | 🔄 1ª entrega |
+| 18 | Hospedagem | 🔄 1ª entrega |
+| 19 | Demandas e ofertas | 🔄 1ª entrega |
+| 20 | Trocas comunitárias | 🔄 1ª entrega |
+| 21 | Entregas entre vizinhos | 🔄 1ª entrega |
+| 22 | Moeda territorial (carteira) | 🔄 1ª entrega |
+| 51 | Bem-estar | ✅ Entregue |
+| 52–53 | CI/CD e Arah Core | ✅ Completo |
+| 54 | Piloto (IaC e 1ª instância) | 🟡 No ar; configuração pendente |
+| 55 | Monetização (mercado, estorno, repasses, gestão financeira) | 🟡 Em progresso; provedor real desligado |
+| 62 | Fiscal e KYC comercial | 🟡 62.0 e 62.a ✅ |
 
-**Referências**: [Status das Fases](./STATUS_FASES.md) | [Backlog API Completo](./backlog-api/README.md)
+As 1ªs entregas da economia local funcionam com pagamento combinado entre as pessoas; cobrar pelo app nessas funções entra depois que o provedor de pagamento estiver ligado. Nada foi testado ao vivo além do teste de fumaça do piloto.
+
+**Referências**: [Status das Fases](../STATUS_FASES.md) | [Backlog API Completo](../backlog-api/README.md)
 
 ---
 
@@ -86,7 +89,7 @@ O roadmap estratégico foi reorganizado com base em análise comparativa de merc
 
 **Objetivo**: Sair do código para produção — CI/CD, Core, 1ª instância, monetização, cockpit e go-live piloto.
 
-**Origem**: [Arquitetura C4](./handoff/README.md) · [Realinhamento](./backlog-api/REALINHAMENTO_SUSTENTACAO_OPERACIONAL.md)
+**Origem**: [Arquitetura C4](../handoff/README.md) · [Realinhamento](../backlog-api/REALINHAMENTO_SUSTENTACAO_OPERACIONAL.md)
 
 | Sub-onda | Fases | Foco | Janela |
 |----------|-------|------|--------|
@@ -110,28 +113,24 @@ O roadmap estratégico foi reorganizado com base em análise comparativa de merc
 |------|--------|------------|---------|--------|
 | **Fase 13** | Conector de Envio de Emails | 🔴 P0 | 14 dias | ✅ Completo |
 | **Fase 14** | Governança Comunitária e Votação | 🔴 P0 | 21 dias | ✅ Completo |
-| **Fase 15** | Subscriptions & Recurring Payments | 🔴 P0 | 45 dias | ✅ Completo · [↗ F55 billing comercial](./backlog-api/FASE55.md) |
+| **Fase 15** | Subscriptions & Recurring Payments | 🔴 P0 | 45 dias | ✅ Completo · [↗ F55 billing comercial](../backlog-api/FASE55.md) |
 | **Fase 16** | Finalização Completa das Fases 1-15 | 🔴 P0 | 20 dias | ✅ Completo |
 
 **Resultado**: ✅ Governança e base de assinaturas implementadas. **Próximo**: monetização open-core (F55) e operação (F52–61).
 
 ---
 
-### Onda 3: Economia Local (Após go-live piloto) 🟡 ALTA
+### Onda 3: Economia Local — 1ª entrega feita, próximas entregas 🟡 ALTA
 
-**Objetivo**: Funcionalidades de economia local — **após** Onda S1 (território faturando).
+**Objetivo**: aprofundar compra coletiva, hospedagem e demandas/ofertas, já no app numa primeira versão (2026-12-04).
 
-| Fase | Título | Prioridade | Duração | Status |
-|------|--------|------------|---------|--------|
-| **Fase 17** | Sistema de Compra Coletiva | 🟡 P1 | 28 dias | ⏳ Planejado ⬇️ **P0→P1** |
-| **Fase 18** | Sistema de Hospedagem Territorial | 🟡 P1 | 56 dias | ⏳ Planejado ⬇️ **P0→P1** |
-| **Fase 19** | Sistema de Demandas e Ofertas | 🟡 P1 | 21 dias | ⏳ Planejado ⬇️ **P0→P1** |
+| Fase | Título | Status | Próxima entrega |
+|------|--------|--------|-----------------|
+| **Fase 17** | Compra Coletiva | 🔄 1ª entrega | Catálogo de produtores, agenda recorrente, votação, pagamento pelo app |
+| **Fase 18** | Hospedagem Territorial | 🔄 1ª entrega | Cobrança pela plataforma com liberação no check-in |
+| **Fase 19** | Demandas e Ofertas | 🔄 1ª entrega | Pagamento com garantia e negociação na oferta |
 
-**Resultado Esperado**: Economia local funcional com compras coletivas, hospedagem e demandas/ofertas, gerando valor imediato com pagamentos convencionais.
-
-**Justificativa**: Economia local permanece valiosa, mas **depende de plataforma em produção e billing** (Onda S). Prioridade rebaixada até go-live piloto.
-
-**Referência**: [Realinhamento Sustentação](./backlog-api/REALINHAMENTO_SUSTENTACAO_OPERACIONAL.md)
+**Justificativa**: a parte que depende de cobrança espera o provedor ligado no piloto (Onda S).
 
 ---
 
@@ -151,7 +150,7 @@ O roadmap estratégico foi reorganizado com base em análise comparativa de merc
 
 **Justificativa**: Adoção brasileira de blockchain ainda é baixa. Web3 pode ser adicionado depois quando houver demanda real, priorizando funcionalidades que geram valor imediato.
 
-**Referência**: [Reavaliação Blockchain Prioridade](./REAVALIACAO_BLOCKCHAIN_PRIORIDADE.md)
+**Referência**: [Reavaliação Blockchain Prioridade](../REAVALIACAO_BLOCKCHAIN_PRIORIDADE.md)
 
 ---
 
@@ -169,23 +168,17 @@ O roadmap estratégico foi reorganizado com base em análise comparativa de merc
 
 **Justificativa**: Adoção brasileira de blockchain ainda é baixa. DAO pode ser implementada depois quando houver demanda real, priorizando funcionalidades que geram valor imediato.
 
-**Referência**: [Reavaliação Blockchain Prioridade](./REAVALIACAO_BLOCKCHAIN_PRIORIDADE.md)
+**Referência**: [Reavaliação Blockchain Prioridade](../REAVALIACAO_BLOCKCHAIN_PRIORIDADE.md)
 
 ---
 
-### Onda 4: Economia Local Completa (Mês 9-12) 🟡 ALTA
+### Onda 4: Economia Local Completa — 1ª entrega feita 🟡 ALTA
 
-**Objetivo**: Completar funcionalidades de economia local e circular.
-
-| Fase | Título | Prioridade | Duração | Status |
-|------|--------|------------|---------|--------|
-| **Fase 20** | Sistema de Trocas Comunitárias | 🟡 P1 | 21 dias | ⏳ Planejado ⭐ Renumerada (era 24) |
-| **Fase 21** | Sistema de Entregas Territoriais | 🟡 P1 | 28 dias | ⏳ Planejado ⭐ Renumerada (era 28) |
-| **Fase 22** | Sistema de Moeda Territorial | 🟡 P1 | 35 dias | ⏳ Planejado ⭐ Renumerada (era 20) |
-
-**Resultado Esperado**: Economia local completa com compras coletivas, hospedagem, demandas/ofertas, trocas, entregas e moeda territorial.
-
-**Justificativa**: Priorizar serviços que funcionam com pagamentos atuais, criando ecossistema robusto antes de implementar moeda territorial virtual.
+| Fase | Título | Status | Próxima entrega |
+|------|--------|--------|-----------------|
+| **Fase 20** | Trocas Comunitárias | 🔄 1ª entrega | Combinação automática, eventos de troca, complemento em moeda |
+| **Fase 21** | Entregas entre Vizinhos | 🔄 1ª entrega | Rotas, rastreio, pagamento pelo app |
+| **Fase 22** | Moeda Territorial | 🔄 1ª entrega | Compra com reais, fundos territoriais, emissão por atividade |
 
 ### Onda 6: Autonomia Digital (Mês 12-18) 🟡 ALTA
 
@@ -203,7 +196,7 @@ O roadmap estratégico foi reorganizado com base em análise comparativa de merc
 
 **Justificativa do Reposicionamento**: Priorizar serviços (Compra Coletiva, Hospedagem, Trocas, Entregas) que funcionam com pagamentos atuais, criando ecossistema robusto antes de implementar moeda territorial virtual.
 
-**Referência**: [Análise de Inserção de Hospedagem](./ANALISE_INSERCAO_HOSPEDAGEM_ROADMAP.md) | [Proposta de Implementação](./PROPOSTA_IMPLEMENTACAO_HOSPEDAGEM.md) | [Análise de Coesão](./ANALISE_COESAO_FASES_15_FINAL.md) | [Análise Demandas/Ofertas e Reorganização](./ANALISE_DEMANDAS_OFERTAS_REORGANIZACAO.md)
+**Referência**: [Análise de Inserção de Hospedagem](../ANALISE_INSERCAO_HOSPEDAGEM_ROADMAP.md) | [Proposta de Implementação](../PROPOSTA_IMPLEMENTACAO_HOSPEDAGEM.md) | [Análise de Coesão](../ANALISE_COESAO_FASES_15_FINAL.md) | [Análise Demandas/Ofertas e Reorganização](../ANALISE_DEMANDAS_OFERTAS_REORGANIZACAO.md)
 
 ---
 
@@ -249,7 +242,7 @@ O roadmap estratégico foi reorganizado com base em análise comparativa de merc
 
 **Justificativa**: Gamificação é decoração/incentivo, não funcionalidade core. Deve vir depois de funcionalidades que geram valor real para usuários.
 
-**Referência**: [Análise de Reorganização](./ANALISE_DEMANDAS_OFERTAS_REORGANIZACAO.md)
+**Referência**: [Análise de Reorganização](../ANALISE_DEMANDAS_OFERTAS_REORGANIZACAO.md)
 
 ---
 
@@ -257,24 +250,24 @@ O roadmap estratégico foi reorganizado com base em análise comparativa de merc
 
 ### Priorização Atualizada
 
-**Nota**: As fases estão organizadas em ordem sequencial de prioridade de implementação. Ver [Ordem de Fases por Prioridade](./ORDEM_FASES_POR_PRIORIDADE.md) para detalhes completos.
+**Nota**: As fases estão organizadas em ordem sequencial de prioridade de implementação. O estado atual de cada fase está em [STATUS_FASES](../STATUS_FASES.md).
 
 | Prioridade | Descrição | Timeline | Fases (Ordem Sequencial) |
 |------------|-----------|----------|--------------------------|
-| 🔴 **P0 - Crítico** | Valor imediato e funcionalidades essenciais | 0-12 meses | 9-10, 13-16, 17-19 |
+| 🔴 **P0 - Crítico** | Piloto no ar e cobrança real | agora | 54, 55, 62.b–c |
 | 🟡 **P1 - Alta** | Importante, incluindo Web3 quando houver demanda | 0-18 meses | 11-12, 20-30, 31-42 |
 | 🟢 **P2 - Média** | Desejável, mas não bloqueante | 12-24 meses | 43-48 |
 
-**Nota**: Blockchain (Fases 16-21) foi reposicionada de P0 para P1 considerando contexto brasileiro. Ver [Reavaliação Blockchain Prioridade](./REAVALIACAO_BLOCKCHAIN_PRIORIDADE.md)
+**Nota**: Blockchain (Fases 16-21) foi reposicionada de P0 para P1 considerando contexto brasileiro. Ver [Reavaliação Blockchain Prioridade](../REAVALIACAO_BLOCKCHAIN_PRIORIDADE.md)
 
-**Referência**: [Mapeamento de Renumeração](./MAPEAMENTO_RENUMERACAO_FASES.md) | [Ordem de Fases por Prioridade](./ORDEM_FASES_POR_PRIORIDADE.md)
+**Referência**: [Mapeamento de Renumeração](../MAPEAMENTO_RENUMERACAO_FASES.md) | [Ordem de Fases por Prioridade](../ORDEM_FASES_POR_PRIORIDADE.md)
 
 ### Marcos Críticos
 
 | Marco | Prazo | Funcionalidades | Impacto |
 |-------|-------|-----------------|---------|
-| **Governança Básica** | Mês 3 | Votação (Fase 14) + Subscriptions (Fase 15) | Alto |
-| **Economia Local** | Mês 6 | Compra Coletiva (Fase 17) + Hospedagem (Fase 18) + Demandas/Ofertas (Fase 19) | Crítico |
+| **Governança Básica** | ✅ | Votação (Fase 14) + Subscriptions (Fase 15) + eleição de curadoria | Alto |
+| **Economia Local** | ✅ 1ª entrega (2026-12) | Compra coletiva, hospedagem, demandas, trocas, entregas, moeda territorial | Crítico |
 | **Sustentabilidade** | Mês 6 | Subscriptions (Fase 15) + Ticketing (Fase 39) | Médio-Alto |
 | **Web3 Ready** | Mês 12+ | Blockchain (Fases 31-34) + Wallets (Fase 33) | Médio (quando houver demanda) |
 | **DAO Completa** | Mês 18+ | Tokens (Fase 36) + Governança Tokenizada (Fase 37) | Médio (quando houver demanda) |
@@ -286,8 +279,8 @@ O roadmap estratégico foi reorganizado com base em análise comparativa de merc
 
 - **[Estratégia de Convergência de Mercado](./39_ESTRATEGIA_CONVERGENCIA_MERCADO.md)** - Plano estratégico completo de convergência
 - **[Mapa de Funcionalidades](./38_MAPA_FUNCIONALIDADES_MERCADO.md)** - Mapeamento completo de funcionalidades vs. mercado
-- **[Backlog API Completo](./backlog-api/README.md)** - Detalhes completos de todas as fases
-- **[Status das Fases](./STATUS_FASES.md)** - Status detalhado de implementação
+- **[Backlog API Completo](../backlog-api/README.md)** - Detalhes completos de todas as fases
+- **[Status das Fases](../STATUS_FASES.md)** - Status detalhado de implementação
 
 ---
 
@@ -298,8 +291,8 @@ O roadmap estratégico foi reorganizado com base em análise comparativa de merc
 **Nota Importante**: As fases foram reorganizadas para garantir **coerência na numeração**: fases com números menores são implementadas antes de fases com números maiores. A **Fase 14.8** foi renumerada para **Fase 16** (depois de Fase 15), e todas as fases subsequentes foram renumeradas para manter a sequência coerente.
 
 **Referências**: 
-- [Mapa Completo das Fases](./backlog-api/MAPA_FASES.md) ⭐ NOVO - Mapa centralizado
-- [Guia de Reorganização](./backlog-api/GUIA_REORGANIZACAO_FASES.md) ⭐ NOVO - Guia passo-a-passo
-- [Reorganização Numeração Coerente](./REORGANIZACAO_NUMERACAO_COERENTE.md)
-- [Ordem de Fases por Prioridade](./ORDEM_FASES_POR_PRIORIDADE.md)
-- [Mapeamento de Renumeração](./MAPEAMENTO_RENUMERACAO_FASES.md)
+- [Mapa Completo das Fases](../backlog-api/MAPA_FASES.md) ⭐ NOVO - Mapa centralizado
+- [Guia de Reorganização](../backlog-api/GUIA_REORGANIZACAO_FASES.md) ⭐ NOVO - Guia passo-a-passo
+- [Reorganização Numeração Coerente](../REORGANIZACAO_NUMERACAO_COERENTE.md)
+- [Ordem de Fases por Prioridade](../ORDEM_FASES_POR_PRIORIDADE.md)
+- [Mapeamento de Renumeração](../MAPEAMENTO_RENUMERACAO_FASES.md)

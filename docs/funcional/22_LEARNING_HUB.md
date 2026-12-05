@@ -5,7 +5,7 @@
 **Status**: ⏳ **PLANEJADA - NÃO IMPLEMENTADA**  
 **Fase**: 45  
 **Prioridade**: 🟢 Média (Extensões)  
-**Parte de**: [Documentação Funcional da Plataforma](funcional/00_PLATAFORMA_Arah.md)
+**Parte de**: [Documentação Funcional da Plataforma](./00_PLATAFORMA_ARAPONGA.md)
 
 ---
 
@@ -84,8 +84,8 @@ Permitir que:
 
 ## 📚 Documentação Relacionada
 
-- **[Plataforma Arah](funcional/00_PLATAFORMA_Arah.md)** - Visão geral
-- **[Territórios e Memberships](funcional/02_TERRITORIOS_MEMBERSHIPS.md)** - Validação necessária
+- **[Plataforma Arah](./00_PLATAFORMA_ARAPONGA.md)** - Visão geral
+- **[Territórios e Memberships](./02_TERRITORIOS_MEMBERSHIPS.md)** - Validação necessária
 
 ---
 

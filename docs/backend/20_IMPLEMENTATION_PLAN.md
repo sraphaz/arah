@@ -8,7 +8,7 @@
 Este documento organiza **épicos → features → user stories** em ordem de prioridade
 com dependências explícitas para orientar a sequência de entrega.
 
-**Nota**: Para o backlog completo de fases futuras (9-29), ver [Backlog API](./backlog-api/README.md).
+**Nota**: Para o backlog completo de fases futuras (9-29), ver [Backlog API](../backlog-api/README.md).
 
 ## Legenda
 - **P0**: crítico para o MVP.

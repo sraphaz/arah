@@ -1,9 +1,18 @@
 # Territórios e Memberships - Documentação Funcional
 
 **Versão**: 1.0  
-**Data**: 2026-01-28  
+**Data**: 2026-12-05  
 **Status**: Funcionalidade Implementada  
-**Parte de**: [Documentação Funcional da Plataforma](funcional/00_PLATAFORMA_Arah.md)
+**Parte de**: [Documentação Funcional da Plataforma](./00_PLATAFORMA_ARAPONGA.md)
+
+---
+
+## 🆕 Atualizações de dezembro de 2026
+
+- **Fundação**: num território sem moradores nem curadoria, a primeira pessoa que confirma pela localização que está dentro do contorno do IBGE funda: vira moradora verificada e curadora provisória até o mínimo de moradores ou o prazo (configuráveis). Há um território por município ([spec](../specs/features/F14-fundacao-territorio.spec.yaml)).
+- **Proposta**: um território desenhado no mapa dentro de um município ativo vai para a fila da curadoria dele, que aprova ou recusa com motivo ([spec](../specs/features/F14-proposta-territorio-curadoria.spec.yaml)).
+- **Residência**: pela localização (contorno) ou por comprovante privado, que só a curadoria vê.
+- **Gestão financeira**: a curadoria nomeia moradores para cuidar das finanças do território ([doc](./26_GESTAO_FINANCEIRA_TERRITORIO.md)).
 
 ---
 
@@ -546,12 +555,12 @@ Um **Membership** representa a relação entre uma pessoa e um território:
 
 ## 📚 Documentação Relacionada
 
-- **[Plataforma Arah](funcional/00_PLATAFORMA_Arah.md)** - Visão geral
-- **[Autenticação e Identidade](funcional/01_AUTENTICACAO_IDENTIDADE.md)** - Pré-requisito
-- **[Feed Comunitário](funcional/03_FEED_COMUNITARIO.md)** - Conteúdo territorial
-- **[Governança e Votação](funcional/13_GOVERNANCA_VOTACAO.md)** - Aprovação de residências
-- **[API - Territórios](api/60_02_API_TERRITORIOS.md)** - Documentação técnica
-- **[API - Memberships](api/60_03_API_MEMBERSHIPS.md)** - Documentação técnica
+- **[Plataforma Arah](./00_PLATAFORMA_ARAPONGA.md)** - Visão geral
+- **[Autenticação e Identidade](./01_AUTENTICACAO_IDENTIDADE.md)** - Pré-requisito
+- **[Feed Comunitário](./03_FEED_COMUNITARIO.md)** - Conteúdo territorial
+- **[Governança e Votação](./13_GOVERNANCA_VOTACAO.md)** - Aprovação de residências
+- **[API - Territórios](../api/60_02_API_TERRITORIOS.md)** - Documentação técnica
+- **[API - Memberships](../api/60_03_API_MEMBERSHIPS.md)** - Documentação técnica
 
 ---
 

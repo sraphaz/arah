@@ -1,7 +1,7 @@
 # Estado da Plataforma e Operabilidade
 
-**Versão**: 1.1  
-**Atualizado**: 2026-08-15  
+**Versão**: 1.2  
+**Atualizado**: 2026-12-05  
 **Fases totais**: ver [PROJECT_PHASES_CONFIG.md](../PROJECT_PHASES_CONFIG.md) (61 fases: 1–51 comunitárias + 52–61 sustentação)
 
 Este documento é a **fonte de verdade** para o README e para agentes. Níveis de operabilidade do Arah hoje.
@@ -14,10 +14,16 @@ Este documento é a **fonte de verdade** para o README e para agentes. Níveis d
 
 | Aspecto | Estado | Spec / doc |
 |---------|--------|------------|
-| Território geográfico neutro | ✅ Produção lógica | [product/01_PRODUCT_VISION.md](../product/01_PRODUCT_VISION.md) |
-| Onboarding + mapa + membership | ✅ App + BFF | [STABLE_RELEASE_APP_ONBOARDING.md](../STABLE_RELEASE_APP_ONBOARDING.md) |
-| Marketplace, eventos, alertas | ✅ Backend modular | [FEATURE_MATRIX_API_BFF_APP.md](../FEATURE_MATRIX_API_BFF_APP.md) |
-| Multi-instância / federação | ⏳ FASE58–59 | [FASE59.md](../backlog-api/FASE59.md) |
+| Território: escolher, fundar, propor, residência | ✅ App + API | [F14-fundacao-territorio](../specs/features/F14-fundacao-territorio.spec.yaml) |
+| Conta: e-mail e senha, Google, 2FA, nova senha, sessões no banco, LGPD | ✅ App + API | [F13-recuperacao-senha](../specs/features/F13-recuperacao-senha.spec.yaml) · [F16-lgpd-comunidade](../specs/features/F16-lgpd-comunidade.spec.yaml) |
+| Feed, eventos, mapa, alertas, mensagens, notificações e push | ✅ App + API (push liga com o Firebase no deploy) | [FEATURE_MATRIX_API_BFF_APP.md](../FEATURE_MATRIX_API_BFF_APP.md) |
+| Mercado: lojas, estoque, Pix, estorno, repasse, KYC da loja | ✅ App + API (provedor real desligado) | [F55-dinheiro-robusto](../specs/features/F55-dinheiro-robusto.spec.yaml) |
+| Compras coletivas, hospedagem, demandas, trocas, entregas, carteira | 🔄 1ª entrega no app | [STATUS_FASES.md](../STATUS_FASES.md#funções-da-comunidade) |
+| Bem-estar e gestão financeira do território | ✅ App + API | [F51-bem-estar](../specs/features/F51-bem-estar.spec.yaml) · [F55-gestao-financeira](../specs/features/F55-gestao-financeira.spec.yaml) |
+| Piloto (`arah-piloto`, Google Cloud) | 🟡 Essencial no ar; pagamentos, push, mídia em nuvem e App Links dependem de configuração | [PILOT_STAGING_CONFIG_TODO.md](./PILOT_STAGING_CONFIG_TODO.md) |
+| Multi-instância / federação | ⏳ FASE58–59 (sessões e travas já valem entre instâncias) | [FASE59.md](../backlog-api/FASE59.md) |
+
+> Nada aqui foi testado ao vivo além do teste de fumaça do piloto: o que está ✅ passou por testes automáticos e revisão.
 
 ---
 
@@ -55,6 +61,8 @@ Este documento é a **fonte de verdade** para o README e para agentes. Níveis d
 | Health `/health` API + BFF | ✅ | smoke + staging |
 | Observabilidade baseline prod | 🟡 | FASE52 em progresso |
 | GitHub Project (board F52–61) | 🟡 | bootstrap via `github-sync.yml` |
+| Piloto gratuito no GCP | 🟡 Implantado (API e BFF saudáveis) | `deploy-gcp-free.yml` · [infrastructure/gcp-free](../../infrastructure/gcp-free/README.md) |
+| CD do app (APK, iOS, site web com App Links) | ✅ | `cd.yml` · [APP_LINKS.md](./APP_LINKS.md) |
 
 ---
 
@@ -79,8 +87,9 @@ Este documento é a **fonte de verdade** para o README e para agentes. Níveis d
 |------|------|--------|------|
 | 52 | CI/CD | ✅ | S0 |
 | 53 | Arah Core | ✅ | S0 |
-| 54 | IaC 1ª instância | 🟡 Código ✅ · config ops pendente | S0 |
-| 55 | Monetização open-core | 🟡 v0 em código | S1 |
+| 54 | IaC 1ª instância | 🟡 Piloto implantado · configuração do deploy pendente | S0 |
+| 55 | Monetização open-core | 🟡 Mercado, estorno, estoque, repasses e gestão financeira prontos; provedor real desligado | S1 |
+| 62 | Fiscal e KYC comercial (BR) | 🟡 62.0 e 62.a ✅ · 62.b–c pendentes | S1 |
 | 56–61 | Transparência, cockpit, federação… | ⏳ | S1–S4 |
 
 Detalhe: [STATUS_FASES.md](../STATUS_FASES.md) · [REALINHAMENTO_SUSTENTACAO_OPERACIONAL.md](../backlog-api/REALINHAMENTO_SUSTENTACAO_OPERACIONAL.md)
@@ -121,8 +130,8 @@ Detalhe: [STATUS_FASES.md](../STATUS_FASES.md) · [REALINHAMENTO_SUSTENTACAO_OPE
 ## Prioridade atual
 
 **Onda S0**: FASE52 ✅ → FASE53 ✅ → **FASE54** (config ops: [PILOT_STAGING_CONFIG_TODO.md](./PILOT_STAGING_CONFIG_TODO.md)).
-**Onda S1**: **FASE55** (quote/gate v0 em código) → FASE56–57 (transparência + cockpit).
+**Onda S1**: **FASE55** (ligar o provedor de pagamento e as subcontas) e **FASE62.b–c** → FASE56–57 (transparência + cockpit).
 
-**Provisionamento piloto**: `./scripts/provision/provision-pilot-instance.ps1` · [infrastructure/pilot/README.md](../infrastructure/pilot/README.md)
+**Provisionamento piloto**: `./scripts/provision/provision-pilot-instance.ps1` · [infrastructure/pilot/README.md](../../infrastructure/pilot/README.md)
 
 **Leitura executiva**: [EXECUTIVE_CANVAS.md](./EXECUTIVE_CANVAS.md)

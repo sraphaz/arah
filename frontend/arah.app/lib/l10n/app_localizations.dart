@@ -9524,6 +9524,72 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Restam {count}'**
   String productStockLeft(String count);
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esqueci minha senha'**
+  String get forgotPassword;
+
+  /// No description provided for @forgotPasswordSent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Se houver conta com senha neste e-mail, enviamos um link para criar uma nova senha.'**
+  String get forgotPasswordSent;
+
+  /// No description provided for @resetPasswordTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova senha'**
+  String get resetPasswordTitle;
+
+  /// No description provided for @resetPasswordSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abra o link do e-mail neste aparelho ou cole o código dele aqui.'**
+  String get resetPasswordSubtitle;
+
+  /// No description provided for @resetPasswordCode.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código do e-mail'**
+  String get resetPasswordCode;
+
+  /// No description provided for @resetPasswordCodeHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cole o código que veio no link'**
+  String get resetPasswordCodeHint;
+
+  /// No description provided for @resetPasswordNew.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova senha'**
+  String get resetPasswordNew;
+
+  /// No description provided for @resetPasswordSave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar nova senha'**
+  String get resetPasswordSave;
+
+  /// No description provided for @resetPasswordDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Senha trocada. Entre com a nova senha.'**
+  String get resetPasswordDone;
+
+  /// No description provided for @resetPasswordInvalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este link venceu ou já foi usado. Peça outro.'**
+  String get resetPasswordInvalid;
+
+  /// No description provided for @resetPasswordResend.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar outro link'**
+  String get resetPasswordResend;
 }
 
 class _AppLocalizationsDelegate

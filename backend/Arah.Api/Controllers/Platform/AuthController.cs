@@ -366,24 +366,25 @@ public sealed class AuthController : ControllerBase
         // própria requisição, com os serviços dela (nada roda solto depois que a resposta sai).
         try
         {
-            var userRepository = HttpContext.RequestServices.GetRequiredService<IUserRepository>();
+            var passwordReset = HttpContext.RequestServices.GetRequiredService<PasswordResetService>();
             var emailQueueService = HttpContext.RequestServices.GetRequiredService<EmailQueueService>();
             var links = HttpContext.RequestServices.GetRequiredService<Arah.Application.Common.PublicLinks>();
 
-            var user = await userRepository.GetByEmailAsync(request.Email, cancellationToken);
-            if (user is not null && !string.IsNullOrWhiteSpace(user.Email) && !user.IsDeleted)
+            // Só contas com senha recebem o link (o link é assinado e vale uma vez, até expirar).
+            var issued = await passwordReset.IssueAsync(request.Email, cancellationToken);
+            if (issued is { } reset)
             {
-                var resetToken = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32))
-                    .Replace("+", "-")
-                    .Replace("/", "_")
-                    .Replace("=", "");
-                var resetLink = links.For($"/reset-password?token={resetToken}&email={Uri.EscapeDataString(user.Email)}");
-                const int expirationMinutes = 60;
+                var user = reset.User;
+                var query = $"token={Uri.EscapeDataString(reset.Token)}&email={Uri.EscapeDataString(user.Email!)}";
+                var resetLink = string.IsNullOrWhiteSpace(passwordReset.ResetUrlBase)
+                    ? links.For($"/reset-password?{query}")
+                    : $"{passwordReset.ResetUrlBase}{(passwordReset.ResetUrlBase!.Contains('?') ? "&" : "?")}{query}";
+                var expirationMinutes = passwordReset.TokenTtlMinutes;
 
                 await emailQueueService.EnqueueEmailAsync(
                     new EmailMessage
                     {
-                        To = user.Email,
+                        To = user.Email!,
                         Subject = "Recuperação de Senha - Arah",
                         TemplateName = "password-reset",
                         TemplateData = new PasswordResetEmailTemplateData
@@ -405,6 +406,29 @@ public sealed class AuthController : ControllerBase
         }
 
         return Ok(new { message = "If the email exists, a password reset link has been sent." });
+    }
+
+    /// <summary>
+    /// Troca a senha com o link recebido por e-mail (uso único). Link inválido, vencido ou já usado: 400.
+    /// </summary>
+    [HttpPost("reset-password")]
+    [EnableRateLimiting("auth")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public async Task<ActionResult> ResetPassword(
+        [FromBody] ResetPasswordRequest request,
+        CancellationToken cancellationToken)
+    {
+        var passwordReset = HttpContext.RequestServices.GetRequiredService<PasswordResetService>();
+        var result = await passwordReset.ResetAsync(request.Email ?? string.Empty, request.Token ?? string.Empty,
+            request.NewPassword ?? string.Empty, cancellationToken);
+        if (result.IsFailure)
+        {
+            return BadRequest(new { error = result.Error });
+        }
+
+        return Ok(new { message = "Password changed." });
     }
 
     /// <summary>

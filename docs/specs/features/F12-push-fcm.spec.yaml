@@ -1,0 +1,51 @@
+id: F12-push-fcm
+version: "1.0.0"
+title: "Push de verdade pelo Firebase Cloud Messaging (Android e iOS)"
+owner: backend
+status: active
+phase: FASE12
+
+intent: |
+  Cada aviso que entra na caixa de entrada também vai como push para os aparelhos da pessoa, pelo FCM
+  HTTP v1 (JWT RS256 da conta de serviço trocado por token de acesso, guardado até perto de expirar).
+  O app registra o token real do FCM (não mais um código inventado) e o novo quando o Firebase troca;
+  o mesmo aparelho com outra conta passa a ser dela. Tocar no push abre o assunto, com o mesmo destino
+  do aviso. Tokens que o FCM diz não existirem mais desativam o aparelho. Sem a conta de serviço no
+  deploy (ou sem a configuração do app no build), o push fica desligado e nada mais muda. Web fica
+  para depois.
+
+acceptance:
+  - id: AC-PUSH-1
+    then: "a conta de serviço vem do deploy (JSON ou base64); o JWT é assinado com ela; uma mensagem por aparelho com o token de acesso reaproveitado; tokens repetidos vão uma vez; 404/UNREGISTERED e token inválido voltam como tokens inválidos"
+    status: covered
+    covered_by: "FullyQualifiedName~FcmPushNotificationProviderTests"
+  - id: AC-PUSH-2
+    then: "aparelho com token inválido é desativado; o mesmo token registrado por outra conta passa a ser dela"
+    status: covered
+    covered_by: "FullyQualifiedName~PushNotificationServiceTests"
+  - id: AC-PUSH-3
+    then: "o push sai depois de gravar o aviso, com kind, notificationId e os dados do assunto; falha de push não refaz o aviso"
+    status: covered
+    covered_by: "FullyQualifiedName~FcmPushNotificationProviderTests.GoneTokens_AreRecognized_AndPushDataCarriesKindAndNotification"
+  - id: AC-PUSH-4
+    when: "No app"
+    then: "tocar no push abre o assunto do aviso (ou Avisos); sem Firebase configurado nada é registrado"
+    status: covered
+    # Roda no job Flutter do CI (o harness da spec só tem .NET).
+    covered_by: "frontend/arah.app/test/core/push/push_messaging_test.dart"
+
+harness:
+  commands:
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~FcmPushNotificationProviderTests|FullyQualifiedName~PushNotificationServiceTests\""
+  agents:
+    - backend
+    - flutter
+
+links:
+  docs:
+    - docs/ops/PUSH_FIREBASE.md
+    - docs/backlog-api/FASE12.md
+  tests:
+    - "FullyQualifiedName~FcmPushNotificationProviderTests"
+    - "FullyQualifiedName~PushNotificationServiceTests"
+    - "frontend/arah.app/test/core/push/push_messaging_test.dart"

@@ -413,7 +413,12 @@ Após as fases anteriores, a aplicação está em **9.2/10**. Restam gaps menore
 
 #### 26.3 Notificações Push
 **Estimativa**: 20 horas (2.5 dias)  
-**Status**: ❌ Não implementado
+**Status**: ✅ Código pronto (2026-12-04, spec `F12-push-fcm`); falta configurar o projeto Firebase ([guia](../ops/PUSH_FIREBASE.md))
+
+> **2026-12-04**: FCM HTTP v1 de verdade (`FcmPushNotificationProvider`, JWT da conta de serviço);
+> todo aviso da caixa de entrada vai como push depois de gravado (outbox); o app registra o token real
+> do FCM, troca de conta passa o token e tocar no push abre o assunto. Tokens inválidos desativam o
+> aparelho. Web fica para depois. A lista abaixo é o plano original.
 
 **Tarefas**:
 - [ ] Escolher plataforma (Firebase Cloud Messaging recomendado)

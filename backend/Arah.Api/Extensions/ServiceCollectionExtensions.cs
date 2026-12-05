@@ -463,11 +463,15 @@ public static class ServiceCollectionExtensions
         // Email Configuration (aplicável a ambos InMemory e Postgres)
         services.Configure<EmailConfiguration>(configuration.GetSection("Email"));
 
-        // Push Notification Provider (aplicável a ambos InMemory e Postgres; Firebase:ServerKey para habilitar FCM, senão no-op)
-        var firebaseServerKey = configuration["Firebase:ServerKey"];
-        if (!string.IsNullOrWhiteSpace(firebaseServerKey))
+        // Push: Firebase Cloud Messaging (API HTTP v1) quando a conta de serviço está no deploy
+        // (Firebase__ServiceAccountJson ou Firebase__ServiceAccountJsonBase64); sem ela, no-op.
+        var firebase = configuration.GetSection(Arah.Infrastructure.Notifications.FirebasePushOptions.SectionName)
+            .Get<Arah.Infrastructure.Notifications.FirebasePushOptions>() ?? new Arah.Infrastructure.Notifications.FirebasePushOptions();
+        if (firebase.ReadServiceAccount() is not null)
         {
-            services.AddScoped<IPushNotificationProvider, Arah.Infrastructure.Notifications.FirebasePushNotificationProvider>();
+            services.AddSingleton(firebase);
+            services.AddHttpClient<IPushNotificationProvider, Arah.Infrastructure.Notifications.FcmPushNotificationProvider>(client =>
+                client.Timeout = TimeSpan.FromSeconds(Math.Max(1, firebase.TimeoutSeconds)));
         }
         else
         {

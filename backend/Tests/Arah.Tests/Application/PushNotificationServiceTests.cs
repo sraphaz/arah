@@ -268,13 +268,13 @@ public sealed class PushNotificationServiceTests
 
         _deviceRepositoryMock.Setup(r => r.ListActiveByUserIdAsync(userId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(devices);
-        _pushProviderMock.Setup(p => p.SendBatchAsync(
+        _pushProviderMock.Setup(p => p.SendBatchDetailedAsync(
             It.IsAny<IReadOnlyCollection<(string DeviceToken, string Platform)>>(),
             "Title",
             "Body",
             null,
             It.IsAny<CancellationToken>()))
-            .ReturnsAsync(1);
+            .ReturnsAsync(new PushBatchResult(1, Array.Empty<string>()));
 
         // Act
         var result = await _service.SendToUserAsync(userId, "Title", "Body", null, CancellationToken.None);
@@ -282,11 +282,48 @@ public sealed class PushNotificationServiceTests
         // Assert
         Assert.True(result.IsSuccess);
         Assert.Equal(1, result.Value);
-        _pushProviderMock.Verify(p => p.SendBatchAsync(
+        _pushProviderMock.Verify(p => p.SendBatchDetailedAsync(
             It.IsAny<IReadOnlyCollection<(string DeviceToken, string Platform)>>(),
             "Title",
             "Body",
             null,
             It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task SendToUserAsync_DeactivatesDevicesWhoseTokensNoLongerExist()
+    {
+        var userId = Guid.NewGuid();
+        var alive = new UserDevice(Guid.NewGuid(), userId, "alive", "android", null, DateTime.UtcNow);
+        var gone = new UserDevice(Guid.NewGuid(), userId, "gone", "ios", null, DateTime.UtcNow);
+        _deviceRepositoryMock.Setup(r => r.ListActiveByUserIdAsync(userId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new List<UserDevice> { alive, gone });
+        _pushProviderMock.Setup(p => p.SendBatchDetailedAsync(
+                It.IsAny<IReadOnlyCollection<(string DeviceToken, string Platform)>>(), "T", "B", null, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PushBatchResult(1, new[] { "gone" }));
+
+        var result = await _service.SendToUserAsync(userId, "T", "B", null, CancellationToken.None);
+
+        Assert.Equal(1, result.Value);
+        Assert.True(alive.IsActive);
+        Assert.False(gone.IsActive);
+        _deviceRepositoryMock.Verify(r => r.UpdateAsync(gone, It.IsAny<CancellationToken>()), Times.Once);
+        _deviceRepositoryMock.Verify(r => r.UpdateAsync(alive, It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task RegisterDeviceAsync_SameTokenWithAnotherAccount_MovesTheDevice()
+    {
+        var previousOwner = Guid.NewGuid();
+        var newOwner = Guid.NewGuid();
+        var existing = new UserDevice(Guid.NewGuid(), previousOwner, "shared-token", "android", null, DateTime.UtcNow);
+        _deviceRepositoryMock.Setup(r => r.GetByTokenAsync("shared-token", It.IsAny<CancellationToken>())).ReturnsAsync(existing);
+
+        var result = await _service.RegisterDeviceAsync(newOwner, "shared-token", "android", "Pixel", CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(newOwner, result.Value!.UserId);
+        _deviceRepositoryMock.Verify(r => r.DeleteAsync(existing.Id, It.IsAny<CancellationToken>()), Times.Once);
+        _deviceRepositoryMock.Verify(r => r.AddAsync(It.Is<UserDevice>(d => d.UserId == newOwner), It.IsAny<CancellationToken>()), Times.Once);
     }
 }

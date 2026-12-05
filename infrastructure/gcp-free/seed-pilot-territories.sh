@@ -18,19 +18,26 @@ TOKEN=$(curl -fsS -X POST -H 'Content-Type: application/json' \
   | python3 -c 'import json,sys;print(json.load(sys.stdin)["token"])')
 unset PASS
 cleanup() {
-  psql_vm <<<"UPDATE system_permissions SET \"RevokedAtUtc\" = now() WHERE \"RevokedAtUtc\" IS NULL AND \"UserId\" IN (SELECT \"Id\" FROM users WHERE lower(\"Email\") = lower('$EMAIL'));" >/dev/null || true
-  curl -s -o /dev/null -X DELETE -H "Authorization: Bearer $TOKEN" "$API/api/v1/users/me" || true
-  echo "conta de operação temporária revogada e excluída"
+  local status=$? problems=0
+  if ! psql_vm <<<"UPDATE system_permissions SET \"RevokedAtUtc\" = now() WHERE \"RevokedAtUtc\" IS NULL AND \"UserId\" IN (SELECT \"Id\" FROM users WHERE lower(\"Email\") = lower('$EMAIL'));" >/dev/null; then
+    echo "ATENÇÃO: não revoguei o administrador de $EMAIL — revogue em system_permissions." >&2; problems=1
+  fi
+  if ! curl -fsS -o /dev/null -X DELETE -H "Authorization: Bearer $TOKEN" "$API/api/v1/users/me"; then
+    echo "ATENÇÃO: não excluí a conta $EMAIL — exclua manualmente." >&2; problems=1
+  fi
+  [ "$problems" = 0 ] && echo "conta de operação temporária revogada e excluída"
+  [ "$status" = 0 ] && status=$problems
+  exit "$status"
 }
 trap cleanup EXIT
 
 psql_vm <<<"INSERT INTO system_permissions (\"Id\",\"UserId\",\"PermissionType\",\"GrantedAtUtc\") SELECT gen_random_uuid(), \"Id\", 1, now() FROM users WHERE lower(\"Email\") = lower('$EMAIL');" >/dev/null
 
 echo "== Camburi (São Sebastião/SP)"
-curl -sS -X POST -H "Authorization: Bearer $TOKEN" "$API/api/v1/admin/seed/territories/camburi"; echo
+curl -sS --fail-with-body -X POST -H "Authorization: Bearer $TOKEN" "$API/api/v1/admin/seed/territories/camburi"; echo
 
 echo "== Socorro/SP (malha IBGE do município)"
-curl -sS -X POST -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+curl -sS --fail-with-body -X POST -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"latitude":-22.5911,"longitude":-46.5289,"city":"Socorro","state":"SP"}' \
   "$API/api/v2/journeys/onboarding/suggest-municipality"; echo
 

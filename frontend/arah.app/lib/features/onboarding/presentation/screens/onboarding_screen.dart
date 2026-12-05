@@ -97,10 +97,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Future<void> _goBackToLogin(BuildContext context) async {
     try {
       await ref.read(selectedTerritoryIdProvider.notifier).setTerritoryId(null);
-      await ref.read(authStateProvider.notifier).logout();
     } catch (_) {
-      // Mesmo com falha ao limpar algo, voltar para o login: o botão não pode ficar sem efeito.
-      ref.read(authStateProvider.notifier).setSession(null);
+      // A escolha de território é só preferência local: falhar aqui não impede sair da conta.
+    }
+    try {
+      await ref.read(authStateProvider.notifier).logout();
+    } catch (e) {
+      // Sem limpar as credenciais, não finge que saiu: avisa e deixa tentar de novo.
+      if (context.mounted) showErrorSnackBar(context, e.toString());
+      return;
     }
     // Navega na próxima frame para o estado de auth já estar atualizado no router.
     if (!context.mounted) return;

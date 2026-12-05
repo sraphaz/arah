@@ -344,6 +344,7 @@ public static class BffJourneyRegistry
                 new("items/{id}", "GET", "Detalhe do item por Id."),
                 new("items/{id}", "PATCH", "Atualiza item."),
                 new("items/{id}/archive", "POST", "Arquiva item."),
+                new("items/{id}/stock", "PUT", "Estoque do item (quem cuida da loja): quantity (null desliga o controle; 0 esgota)."),
                 new("transactions/{id}/pay", "POST", "Inicia pagamento PIX do pedido."),
                 new("transactions/{id}/confirm-payment", "POST", "Confirma pagamento PIX."),
                 new("items/{id}/ratings", "GET", "Avaliações do item (fora do cache)."),

@@ -70,7 +70,8 @@ internal static class MarketplaceMappers
             Longitude = item.Longitude,
             Status = item.Status,
             CreatedAtUtc = item.CreatedAtUtc,
-            UpdatedAtUtc = item.UpdatedAtUtc
+            UpdatedAtUtc = item.UpdatedAtUtc,
+            StockQuantity = item.StockQuantity
         };
     }
 
@@ -93,7 +94,8 @@ internal static class MarketplaceMappers
             record.Longitude,
             record.Status,
             record.CreatedAtUtc,
-            record.UpdatedAtUtc);
+            record.UpdatedAtUtc,
+            record.StockQuantity);
     }
 
     public static ItemInquiryRecord ToRecord(this ItemInquiry inquiry)

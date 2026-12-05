@@ -5091,4 +5091,18 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get productStockLabel => 'Estoque (opcional)';
+
+  @override
+  String get productStockHint => 'Deixe em branco se não controla quantidade.';
+
+  @override
+  String get productSoldOut => 'Esgotado';
+
+  @override
+  String productStockLeft(String count) {
+    return 'Restam ${count}';
+  }
 }

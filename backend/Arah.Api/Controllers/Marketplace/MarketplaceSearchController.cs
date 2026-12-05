@@ -261,6 +261,7 @@ public sealed class MarketplaceSearchController : ControllerBase
             item.Longitude,
             item.Status.ToString().ToUpperInvariant(),
             result.AverageRating,
-            item.CreatedAtUtc);
+            item.CreatedAtUtc,
+            item.StockQuantity);
     }
 }

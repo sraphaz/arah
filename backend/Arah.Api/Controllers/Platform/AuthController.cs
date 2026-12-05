@@ -353,70 +353,58 @@ public sealed class AuthController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
-    public Task<ActionResult> ForgotPassword(
+    public async Task<ActionResult> ForgotPassword(
         [FromBody] ForgotPasswordRequest request,
         CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(request.Email))
         {
-            return Task.FromResult<ActionResult>(BadRequest(new { error = "Email is required." }));
+            return BadRequest(new { error = "Email is required." });
         }
 
-        // Sempre retornar sucesso (security best practice - não revelar se email existe)
-        _ = Task.Run(async () =>
+        // A resposta é sempre a mesma (não revela se o e-mail existe). O e-mail vai para a fila dentro da
+        // própria requisição, com os serviços dela (nada roda solto depois que a resposta sai).
+        try
         {
-            try
+            var userRepository = HttpContext.RequestServices.GetRequiredService<IUserRepository>();
+            var emailQueueService = HttpContext.RequestServices.GetRequiredService<EmailQueueService>();
+            var links = HttpContext.RequestServices.GetRequiredService<Arah.Application.Common.PublicLinks>();
+
+            var user = await userRepository.GetByEmailAsync(request.Email, cancellationToken);
+            if (user is not null && !string.IsNullOrWhiteSpace(user.Email) && !user.IsDeleted)
             {
-                using var scope = HttpContext.RequestServices.CreateScope();
-                var userRepository = scope.ServiceProvider.GetRequiredService<IUserRepository>();
-                var emailQueueService = scope.ServiceProvider.GetRequiredService<EmailQueueService>();
-                var configuration = scope.ServiceProvider.GetService<Microsoft.Extensions.Configuration.IConfiguration>();
-                var baseUrl = configuration?["BaseUrl"] ?? "https://Arah.com";
-
-                var user = await userRepository.GetByEmailAsync(request.Email, cancellationToken);
-                if (user is null || string.IsNullOrWhiteSpace(user.Email))
-                {
-                    // Não revelar se email existe ou não
-                    return;
-                }
-
-                // Gerar token de reset (simplificado - em produção, usar um sistema mais robusto)
                 var resetToken = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32))
                     .Replace("+", "-")
                     .Replace("/", "_")
                     .Replace("=", "");
-                var resetLink = $"{baseUrl}/reset-password?token={resetToken}&email={Uri.EscapeDataString(user.Email)}";
-                var expirationMinutes = 60;
-
-                var templateData = new PasswordResetEmailTemplateData
-                {
-                    UserName = user.DisplayName,
-                    BaseUrl = baseUrl,
-                    ResetLink = resetLink,
-                    ExpirationMinutes = expirationMinutes
-                };
-
-                var emailMessage = new EmailMessage
-                {
-                    To = user.Email,
-                    Subject = "Recuperação de Senha - Arah",
-                    TemplateName = "password-reset",
-                    TemplateData = templateData,
-                    Body = string.Empty
-                };
+                var resetLink = links.For($"/reset-password?token={resetToken}&email={Uri.EscapeDataString(user.Email)}");
+                const int expirationMinutes = 60;
 
                 await emailQueueService.EnqueueEmailAsync(
-                    emailMessage,
+                    new EmailMessage
+                    {
+                        To = user.Email,
+                        Subject = "Recuperação de Senha - Arah",
+                        TemplateName = "password-reset",
+                        TemplateData = new PasswordResetEmailTemplateData
+                        {
+                            UserName = user.DisplayName,
+                            BaseUrl = links.BaseUrl,
+                            ResetLink = resetLink,
+                            ExpirationMinutes = expirationMinutes
+                        },
+                        Body = string.Empty
+                    },
                     EmailQueuePriority.High,
                     cancellationToken: cancellationToken);
             }
-            catch (Exception)
-            {
-                // Logar erro silenciosamente - não revelar falha ao usuário
-            }
-        }, cancellationToken);
+        }
+        catch (Exception)
+        {
+            // Falha no envio não muda a resposta (não revelar nada a quem pediu).
+        }
 
-        return Task.FromResult<ActionResult>(Ok(new { message = "If the email exists, a password reset link has been sent." }));
+        return Ok(new { message = "If the email exists, a password reset link has been sent." });
     }
 
     /// <summary>

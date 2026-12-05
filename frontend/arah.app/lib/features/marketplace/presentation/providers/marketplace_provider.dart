@@ -329,6 +329,15 @@ class MarketplaceNotifier extends StateNotifier<MarketplaceState> {
     return updated;
   }
 
+  /// Grava o estoque do item e atualiza a lista local da loja.
+  Future<StoreProduct> setStock(String itemId, int? quantity) async {
+    final updated = await _repo.setStock(itemId, quantity);
+    state = state.copyWith(
+      myProducts: state.myProducts.map((p) => p.id == updated.id ? updated : p).toList(),
+    );
+    return updated;
+  }
+
   Future<void> archiveProduct(String itemId) async {
     await _repo.archiveProduct(itemId);
     state = state.copyWith(

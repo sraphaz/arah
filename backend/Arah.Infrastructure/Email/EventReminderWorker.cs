@@ -62,7 +62,8 @@ public sealed class EventReminderWorker : BackgroundService
         var userPreferencesRepository = scope.ServiceProvider.GetRequiredService<IUserPreferencesRepository>();
         var emailQueueService = scope.ServiceProvider.GetRequiredService<EmailQueueService>();
         var configuration = scope.ServiceProvider.GetService<IConfiguration>();
-        var baseUrl = configuration?["BaseUrl"] ?? "https://Arah.com";
+        var baseUrl = scope.ServiceProvider.GetService<Arah.Application.Common.PublicLinks>()?.BaseUrl
+            ?? configuration?[Arah.Application.Common.PublicLinks.ConfigurationKey] ?? string.Empty;
 
         // Calcular janela de 24 horas: agora + 24h ± 1 hora (para pegar eventos que começam entre 23h e 25h)
         var now = DateTime.UtcNow;

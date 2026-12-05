@@ -77,7 +77,8 @@ public sealed class OutboxDispatcherWorker : BackgroundService
         var notificationConfigService = scope.ServiceProvider.GetService<Arah.Application.Services.Notifications.NotificationConfigService>();
         var configuration = scope.ServiceProvider.GetService<Microsoft.Extensions.Configuration.IConfiguration>();
         var pushService = scope.ServiceProvider.GetService<PushNotificationService>();
-        var baseUrl = configuration?["BaseUrl"] ?? "https://Arah.com";
+        var baseUrl = scope.ServiceProvider.GetService<Arah.Application.Common.PublicLinks>()?.BaseUrl
+            ?? configuration?[Arah.Application.Common.PublicLinks.ConfigurationKey] ?? string.Empty;
 
         foreach (var message in messages)
         {

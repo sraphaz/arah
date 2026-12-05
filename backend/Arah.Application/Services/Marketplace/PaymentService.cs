@@ -1,5 +1,7 @@
 ﻿using Arah.Application.Common;
 using Arah.Application.Interfaces;
+using Arah.Application.Models;
+using Arah.Domain.Email;
 using Arah.Modules.Marketplace.Application.Interfaces;
 using Arah.Modules.Marketplace.Domain;
 
@@ -33,14 +35,32 @@ public sealed class PaymentService
     private readonly SellerPayoutService _sellerPayoutService;
     private readonly IUnitOfWork _unitOfWork;
     private readonly Arah.Application.Services.Fiscal.MerchantFiscalGate? _fiscalGate;
+    private readonly ICheckoutItemRepository? _checkoutItems;
+    private readonly IStoreItemRepository? _storeItems;
+    private readonly IStoreRepository? _stores;
+    private readonly IUserRepository? _users;
+    private readonly EmailQueueService? _emails;
+    private readonly PublicLinks? _links;
 
     public PaymentService(
         ICheckoutRepository checkoutRepository,
         IPaymentGateway paymentGateway,
         SellerPayoutService sellerPayoutService,
         IUnitOfWork unitOfWork,
-        Arah.Application.Services.Fiscal.MerchantFiscalGate? fiscalGate = null)
+        Arah.Application.Services.Fiscal.MerchantFiscalGate? fiscalGate = null,
+        ICheckoutItemRepository? checkoutItems = null,
+        IStoreItemRepository? storeItems = null,
+        IStoreRepository? stores = null,
+        IUserRepository? users = null,
+        EmailQueueService? emails = null,
+        PublicLinks? links = null)
     {
+        _checkoutItems = checkoutItems;
+        _storeItems = storeItems;
+        _stores = stores;
+        _users = users;
+        _emails = emails;
+        _links = links;
         _fiscalGate = fiscalGate;
         _checkoutRepository = checkoutRepository;
         _paymentGateway = paymentGateway;
@@ -183,11 +203,20 @@ public sealed class PaymentService
         checkout.MarkAsPaid(paidAt);
         await _checkoutRepository.UpdateAsync(checkout, cancellationToken);
 
+        // Baixa do estoque das unidades vendidas, no mesmo commit do pagamento (feito pelo repasse abaixo).
+        var lines = _checkoutItems is null
+            ? (IReadOnlyList<CheckoutItem>)Array.Empty<CheckoutItem>()
+            : await _checkoutItems.ListByCheckoutIdAsync(checkout.Id, cancellationToken);
+        await MoveStockAsync(lines, take: true, paidAt, cancellationToken);
+
         var payoutResult = await _sellerPayoutService.ProcessPaidCheckoutAsync(checkout.Id, cancellationToken);
         if (payoutResult.IsFailure)
         {
             return Result<PaymentConfirmResult>.Failure(payoutResult.Error ?? "Failed to process paid checkout.");
         }
+
+        // Agora sim o pedido está confirmado: e-mail para quem comprou (pela fila; falha não desfaz o pagamento).
+        await EnqueueOrderConfirmedAsync(checkout, lines, cancellationToken);
 
         return Result<PaymentConfirmResult>.Success(new PaymentConfirmResult(
             checkout.Id,
@@ -195,5 +224,57 @@ public sealed class PaymentService
             gatewayPaymentId,
             paidAt,
             AlreadyPaid: false));
+    }
+
+    /// <summary>Baixa (venda paga) ou devolve (estorno) as unidades dos itens com estoque controlado.</summary>
+    private async Task MoveStockAsync(IReadOnlyList<CheckoutItem> lines, bool take, DateTime atUtc, CancellationToken cancellationToken)
+    {
+        if (_storeItems is null) return;
+        foreach (var line in lines)
+        {
+            var item = await _storeItems.GetByIdAsync(line.ItemId, cancellationToken);
+            if (item?.StockQuantity is null) continue;
+            if (take) item.TakeStock(line.Quantity, atUtc);
+            else item.ReturnStock(line.Quantity, atUtc);
+            await _storeItems.UpdateAsync(item, cancellationToken);
+        }
+    }
+
+    private async Task EnqueueOrderConfirmedAsync(Checkout checkout, IReadOnlyList<CheckoutItem> lines, CancellationToken cancellationToken)
+    {
+        if (_emails is null || _users is null || _stores is null) return;
+        try
+        {
+            var buyer = await _users.GetByIdAsync(checkout.BuyerUserId, cancellationToken);
+            if (buyer is null || string.IsNullOrWhiteSpace(buyer.Email) || buyer.IsDeleted) return;
+            var store = await _stores.GetByIdAsync(checkout.StoreId, cancellationToken);
+            var links = _links ?? new PublicLinks(null);
+            await _emails.EnqueueEmailAsync(
+                new EmailMessage
+                {
+                    To = buyer.Email,
+                    Subject = "Pedido Confirmado - Arah",
+                    Body = string.Empty,
+                    TemplateName = "marketplace-order",
+                    TemplateData = new MarketplaceOrderEmailTemplateData
+                    {
+                        UserName = buyer.DisplayName,
+                        BaseUrl = links.BaseUrl,
+                        OrderId = checkout.Id,
+                        Items = lines.Select(l => new OrderItem { Name = l.TitleSnapshot, Quantity = l.Quantity, UnitPrice = l.UnitPrice ?? 0 }).ToList(),
+                        Total = checkout.TotalAmount ?? 0,
+                        SellerName = store?.DisplayName ?? string.Empty,
+                        OrderLink = links.For($"/orders/{checkout.Id}")
+                    },
+                    IsHtml = true
+                },
+                EmailQueuePriority.High,
+                null,
+                cancellationToken);
+        }
+        catch (Exception)
+        {
+            // E-mail é acessório: o pagamento já está confirmado.
+        }
     }
 }

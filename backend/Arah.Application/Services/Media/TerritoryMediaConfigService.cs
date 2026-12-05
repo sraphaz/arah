@@ -319,7 +319,7 @@ public sealed class TerritoryMediaConfigService
             MediaContentType.Posts => IsMediaTypeEnabledInConfig(config.Posts, mediaType),
             MediaContentType.Events => IsMediaTypeEnabledInConfig(config.Events, mediaType),
             MediaContentType.Marketplace => IsMediaTypeEnabledInConfig(config.Marketplace, mediaType),
-            MediaContentType.Chat => IsMediaTypeEnabledInChat(config.Chat, mediaType),
+            MediaContentType.Chat => IsMediaTypeEnabledInChat(territoryId, config.Chat, mediaType),
             _ => false
         };
     }
@@ -335,17 +335,16 @@ public sealed class TerritoryMediaConfigService
         };
     }
 
-    private static bool IsMediaTypeEnabledInChat(MediaChatConfig config, MediaType mediaType)
+    /// <summary>
+    /// No chat valem as chaves próprias do chat (ChatMediaImagesEnabled, ChatMediaAudioEnabled), ligadas por
+    /// território como as de posts, e a configuração de mídia do território. Vídeo não vai no chat.
+    /// </summary>
+    private bool IsMediaTypeEnabledInChat(Guid territoryId, MediaChatConfig config, MediaType mediaType)
     {
-        // Verificar feature flags específicas do chat
-        // TODO: Injetar IFeatureFlagService para verificar ChatMediaImagesEnabled e ChatMediaAudioEnabled
-        // Por enquanto, usar apenas configuração
-
         return mediaType switch
         {
-            MediaType.Image => config.ImagesEnabled,
-            MediaType.Audio => config.AudioEnabled,
-            MediaType.Video => config.VideosEnabled, // Sempre false para chat
+            MediaType.Image => _featureFlagService.IsEnabled(territoryId, FeatureFlag.ChatMediaImagesEnabled) && config.ImagesEnabled,
+            MediaType.Audio => _featureFlagService.IsEnabled(territoryId, FeatureFlag.ChatMediaAudioEnabled) && config.AudioEnabled,
             _ => false
         };
     }

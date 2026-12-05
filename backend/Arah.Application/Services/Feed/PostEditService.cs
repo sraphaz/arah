@@ -80,8 +80,11 @@ public sealed class PostEditService
             return Result<CommunityPost>.Failure("Only the post author can edit the post.");
         }
 
-        // Validar feature flag (se necessário)
-        // TODO: Adicionar feature flag PostEditingEnabled quando implementado
+        // O território pode travar a edição de posts (FeatureFlag.PostEditingDisabled).
+        if (_featureFlags.IsEnabled(post.TerritoryId, FeatureFlag.PostEditingDisabled))
+        {
+            return Result<CommunityPost>.Failure("Editing posts is turned off in this territory.");
+        }
 
         // Validar mídias se fornecidas
         if (mediaIds is not null && mediaIds.Count > 0)

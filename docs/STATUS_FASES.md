@@ -25,6 +25,8 @@
 **Residência (app)**: ✅ verificação pela localização ou por comprovante privado (curadoria); pedidos para morar aprovados ou recusados no app (comprovante do pedido privado, só a curadoria vê)  
 **Mensagens diretas (app + API)**: ✅ caixa de entrada, abrir conversa pelo ⋯ de post/comentário, flag por território, bloqueio e quem pode receber; lido ao abrir e ponto de não lida sem bloqueados  
 **Perfil de outra pessoa (app)**: ✅ perfil público com números e interesses, mensagem, conexão, denunciar e bloquear; aberto pelo feed, comentários, eventos e menu ⋯  
+**BFF na web publicada (FASE54)**: ✅ código — CORS aceita origens HTTPS de `Bff:AllowedOrigins`  
+
 **Login social seguro (API + app)**: ✅ código — `auth/social` confere o ID token do Firebase; sem projeto configurado, desligado em produção  
 
 **Mídia em S3 compatível (FASE54)**: ✅ código — GCS/R2/MinIO sem upload em blocos nem ACL por objeto  

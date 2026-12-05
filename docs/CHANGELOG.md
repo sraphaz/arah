@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — versão web do app bloqueada pelo BFF fora de localhost (2026-12-05)
+
+- O BFF só aceitava chamadas do navegador vindas de localhost. Agora aceita também as origens HTTPS exatas de `Bff:AllowedOrigins` (ex.: o site onde a versão web do app for publicada). Apps Android/iOS não são afetados.
+
 ### Segurança — login social exige identidade conferida no Firebase (2026-12-05)
 
 - `POST /api/v1/auth/social` emitia sessão para qualquer `authProvider` + `externalId` informados, sem conferir nada: quem soubesse o identificador de outra pessoa entrava na conta dela. Agora, com `Auth:Firebase:ProjectId` configurado, o pedido precisa trazer o `idToken` do Firebase Authentication; a API confere assinatura (chaves públicas do Google), projeto, emissor e validade, e usa a identidade do token (o e-mail só se estiver verificado). Em produção sem projeto configurado o login social responde 503; login por e-mail e senha não muda.

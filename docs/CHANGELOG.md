@@ -14,6 +14,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Firebase adicionado ao projeto `arah-piloto` (sem Google Analytics), apps Android e Web registrados; a API do piloto confere os tokens do login com Google desse projeto.
 - `smoke-test.sh`: saúde, login social sem token recusado, cadastro, envio e leitura de foto no Cloud Storage e exclusão da conta de teste. Primeira execução no piloto: tudo OK.
 - `firebase-public-config.sh`: imprime a configuração pública dos apps Firebase.
+- Backup do piloto corrigido: a conta da VM precisava também de leitura no bucket (o `gcloud storage cp` consulta o objeto antes de gravar). Backup manual conferido no bucket; `grant-admin.sh` dá administrador a uma conta já cadastrada.
 
 ### Documentação — como testar o app do piloto (2026-12-05)
 

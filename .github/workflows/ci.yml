@@ -111,6 +111,8 @@ jobs:
         run: python3 tool/check_material_symbols.py
       - name: App Links script tests
         run: python3 tool/test_configure_app_links.py
+      - name: Testes das permissões do app
+        run: python3 tool/test_configure_platform_permissions.py
       - name: Analyze
         run: flutter analyze --no-fatal-infos
       - name: Test with coverage

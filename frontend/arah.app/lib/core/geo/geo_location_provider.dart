@@ -25,6 +25,16 @@ class GeoLocationNotifier extends StateNotifier<GeoPosition?> {
   /// sem permissão, falha): quem precisa de posição *de agora* (verificar
   /// residência) usa o retorno, nunca o estado, que pode ser antigo.
   Future<GeoPosition?> fetch() async {
+    // Erro de plataforma (ex.: permissão ausente no manifesto, serviço indisponível) vira "sem
+    // posição": quem chama mostra a lista sem localização em vez de ficar carregando para sempre.
+    try {
+      return await _fetch();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<GeoPosition?> _fetch() async {
     final serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
       return null;

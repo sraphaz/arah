@@ -63,8 +63,8 @@ public sealed class AccountDeletionCommunityTests
     public async Task DeletingTheAccount_ClosesShopAndEvents_ExportsEverything_AndRevokesTheLogin()
     {
         var s = await CreateAsync();
-        using var _ = s.Factory;
-        using var __ = s.Client;
+        using var ownedFactory = s.Factory;
+        using var ownedClient = s.Client;
         var ct = CancellationToken.None;
         var now = DateTime.UtcNow;
         var storeId = Guid.NewGuid();
@@ -126,8 +126,8 @@ public sealed class AccountDeletionCommunityTests
     public async Task DeletingTheAccount_WaitsForPaidSalesToBePaidOut()
     {
         var s = await CreateAsync();
-        using var _ = s.Factory;
-        using var __ = s.Client;
+        using var ownedFactory = s.Factory;
+        using var ownedClient = s.Client;
         using (var scope = s.Factory.Services.CreateScope())
         {
             var balance = new SellerBalance(Guid.NewGuid(), s.TerritoryId, s.Leaving, "BRL");

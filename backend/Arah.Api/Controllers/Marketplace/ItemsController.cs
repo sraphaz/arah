@@ -189,6 +189,43 @@ public sealed class ItemsController : ControllerBase
     }
 
     /// <summary>
+    /// Define o estoque do item (quem cuida da loja). quantity null desliga o controle; 0 deixa esgotado.
+    /// </summary>
+    [HttpPut("{id:guid}/stock")]
+    [ProducesResponseType(typeof(ItemResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ItemResponse>> SetStock(
+        [FromRoute] Guid id,
+        [FromBody] SetItemStockRequest request,
+        CancellationToken cancellationToken)
+    {
+        var userContext = await _currentUserAccessor.GetAsync(Request, cancellationToken);
+        if (userContext.Status != TokenStatus.Valid || userContext.User is null)
+        {
+            return Unauthorized();
+        }
+
+        var result = await _itemService.SetStockAsync(id, userContext.User.Id, request.Quantity, cancellationToken);
+        if (!result.IsSuccess || result.Value is null)
+        {
+            if (result.Error?.Contains("not found", StringComparison.OrdinalIgnoreCase) == true)
+            {
+                return NotFound();
+            }
+
+            return result.Error?.Contains("not authorized", StringComparison.OrdinalIgnoreCase) == true
+                ? StatusCode(StatusCodes.Status403Forbidden)
+                : BadRequest(new { error = result.Error ?? "Unable to set stock." });
+        }
+
+        var mediaUrls = await LoadMediaUrlsForItemAsync(result.Value.Id, cancellationToken);
+        return Ok(ToResponse(result.Value, mediaUrls.PrimaryImageUrl, mediaUrls.ImageUrls));
+    }
+
+    /// <summary>
     /// Arquiva um item.
     /// </summary>
     [HttpPost("{id:guid}/archive")]
@@ -431,7 +468,8 @@ public sealed class ItemsController : ControllerBase
             item.CreatedAtUtc,
             item.UpdatedAtUtc,
             primaryImageUrl,
-            imageUrls);
+            imageUrls,
+            item.StockQuantity);
     }
 
     private async Task<(string? PrimaryImageUrl, IReadOnlyCollection<string> ImageUrls)> LoadMediaUrlsForItemAsync(

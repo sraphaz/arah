@@ -122,6 +122,7 @@ public sealed class PaymentProviderWebhookController : ControllerBase
           error.StartsWith("Cannot confirm payment", StringComparison.OrdinalIgnoreCase) ||
           error == PaymentService.CanceledOrderRefunded ||
           error == PaymentService.CanceledOrderNotPaid ||
+          error == PaymentService.OutOfStockRefunded ||
           error.StartsWith("Payment does not belong", StringComparison.OrdinalIgnoreCase) ||
           error.StartsWith("Payment not approved", StringComparison.OrdinalIgnoreCase));
 }

@@ -1798,5 +1798,10 @@
   "wellnessWeeksCount": "{count} semanas",
   "@wellnessWeeksCount": {"placeholders": {"count": {"type": "String"}}},
   "wellnessStars": "{count, plural, =1{1 estrela} other{{count} estrelas}}",
-  "@wellnessStars": {"placeholders": {"count": {"type": "int"}}}
+  "@wellnessStars": {"placeholders": {"count": {"type": "int"}}},
+  "productStockLabel": "Estoque (opcional)",
+  "productStockHint": "Deixe em branco se não controla quantidade.",
+  "productSoldOut": "Esgotado",
+  "productStockLeft": "Restam {count}",
+  "@productStockLeft": {"placeholders": {"count": {"type": "String"}}}
 }

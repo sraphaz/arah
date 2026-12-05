@@ -29,5 +29,11 @@ public enum FeatureFlag
     /// Acesso remoto ao território: quando ativo, ignora a exigência de convergência geolocalização para ver/participar do território.
     /// Configurável por território; por usuário usa SystemPermission RemoteAccessToTerritory (sys admin tem por padrão).
     /// </summary>
-    RemoteAccessToTerritoryEnabled = 17
+    RemoteAccessToTerritoryEnabled = 17,
+
+    /// <summary>
+    /// Trava a edição de posts no território: ligado, quem publicou não pode mais editar (só apagar e publicar
+    /// de novo). Desligado (padrão), editar funciona como sempre.
+    /// </summary>
+    PostEditingDisabled = 18
 }

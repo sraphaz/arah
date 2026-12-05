@@ -9500,6 +9500,30 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{count, plural, =1{1 estrela} other{{count} estrelas}}'**
   String wellnessStars(int count);
+
+  /// No description provided for @productStockLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Estoque (opcional)'**
+  String get productStockLabel;
+
+  /// No description provided for @productStockHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Deixe em branco se não controla quantidade.'**
+  String get productStockHint;
+
+  /// No description provided for @productSoldOut.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esgotado'**
+  String get productSoldOut;
+
+  /// No description provided for @productStockLeft.
+  ///
+  /// In pt, this message translates to:
+  /// **'Restam {count}'**
+  String productStockLeft(String count);
 }
 
 class _AppLocalizationsDelegate

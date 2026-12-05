@@ -9,6 +9,16 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Mercado — Estoque, e-mail de pedido no momento certo e endereço configurável (2026-12-05)
+
+- **Estoque opcional por produto**: a loja informa quantas unidades tem (em branco = não controla).
+  - O carrinho e o pedido não aceitam mais do que sobra, descontando os pedidos ainda não pagos feitos nos últimos `Marketplace__CheckoutHoldMinutes` minutos (padrão 30).
+  - O pagamento confirmado baixa as unidades de forma atômica (duas confirmações ao mesmo tempo não vendem a mesma unidade). Se a unidade acabou enquanto o Pix esperava, o pedido é cancelado e o pagamento devolvido. Zerado, o produto fica "Esgotado" e volta a ficar à venda quando há reposição ou estorno.
+  - No app: campo "Estoque" no cadastro do produto, "Restam N" ou "Esgotado" no detalhe e na lista da loja. API: `PUT items/{id}/stock`.
+- **E-mail de pedido confirmado só depois do pagamento**: antes ele saía na criação do pedido, ainda esperando o Pix, e numa tarefa solta que podia se perder. Agora sai na confirmação, pela fila, dentro da requisição. O e-mail de boas-vindas e o de recuperação de senha também deixaram de rodar soltos.
+- **Endereço do app configurável**: os links de e-mail e avisos vêm de `BaseUrl` no deploy. Não há mais `https://Arah.com` escrito no código, e um valor inválido impede a API de subir.
+- **Chaves por território**: `PostEditingDisabled` trava a edição de posts no território. Imagem e áudio no chat seguem `ChatMediaImagesEnabled` e `ChatMediaAudioEnabled`, além da configuração de mídia.
+
 ### LGPD — Exclusão e exportação cobrem o app inteiro (2026-12-05)
 
 - **Excluir a conta fecha o mercado e os eventos**: as lojas saem do ar e param de receber pagamento, os produtos são arquivados, os pedidos ainda não pagos (feitos pela pessoa ou para as lojas dela) são cancelados e os eventos futuros que ela organiza são cancelados. A foto de perfil sai do armazenamento. Se o armazenamento falhar, a exclusão para e pode ser repetida.

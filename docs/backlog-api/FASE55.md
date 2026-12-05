@@ -117,6 +117,8 @@ Implementar o modelo de receita **open-core**: morador nunca paga; comerciantes 
 - [x] Rotas de transação exigem login; só comprador, loja ou administrador veem o pedido; só a loja (ou o administrador) estorna — 2026-12-05
 - [x] Estorno devolve o dinheiro no provedor (cobrança guardada no pedido) antes de reverter o ledger; provedor recusou = nada muda — 2026-12-05
 - [x] Consolidado de repasses só para administrador do sistema — 2026-12-05
+- [x] Estoque opcional por item; pedido não pago segura unidades por `Marketplace:CheckoutHoldMinutes`; pagamento baixa, estorno devolve — 2026-12-05
+- [x] E-mail de pedido confirmado só após o pagamento, pela fila; links pelo `BaseUrl` configurável — 2026-12-05
 
 ---
 

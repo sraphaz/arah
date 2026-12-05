@@ -38,7 +38,10 @@ class _AddProductJourneyScreenState
   final _titleController = TextEditingController();
   final _categoryController = TextEditingController();
   final _priceController = TextEditingController();
+  final _stockController = TextEditingController();
   final _descriptionController = TextEditingController();
+  /// Estoque como estava ao abrir a edição (para só gravar quando mudou).
+  int? _initialStock;
   final _imagePicker = ImagePicker();
   String _pricingType = 'Fixed';
   Uint8List? _photoBytes;
@@ -74,6 +77,7 @@ class _AddProductJourneyScreenState
     _titleController.dispose();
     _categoryController.dispose();
     _priceController.dispose();
+    _stockController.dispose();
     _descriptionController.dispose();
     super.dispose();
   }
@@ -107,6 +111,14 @@ class _AddProductJourneyScreenState
     if (product.priceAmount != null) {
       _priceController.text = product.priceAmount!.toStringAsFixed(2);
     }
+    _initialStock = product.stockQuantity;
+    _stockController.text = product.stockQuantity?.toString() ?? '';
+  }
+
+  /// Estoque digitado: vazio = sem controle; número inválido ou negativo = sem controle.
+  int? get _stock {
+    final value = int.tryParse(_stockController.text.trim());
+    return value == null || value < 0 ? null : value;
   }
 
   String _normalizePricing(String raw) {
@@ -243,8 +255,9 @@ class _AddProductJourneyScreenState
           ? double.tryParse(_priceController.text.replaceAll(',', '.'))
           : null;
 
+      late final StoreProduct saved;
       if (_isEdit) {
-        await notifier.updateProduct(
+        saved = await notifier.updateProduct(
           itemId: widget.itemId!,
           title: title,
           description: description.isEmpty ? null : description,
@@ -255,7 +268,7 @@ class _AddProductJourneyScreenState
           includeMediaIds: includeMediaIds,
         );
       } else {
-        await notifier.createProduct(
+        saved = await notifier.createProduct(
           title: title,
           description: description.isEmpty ? null : description,
           category: category.isEmpty ? null : category,
@@ -263,6 +276,11 @@ class _AddProductJourneyScreenState
           priceAmount: price,
           mediaIds: mediaIds,
         );
+      }
+      // Estoque só para preço fixo (o que vai para a sacola), e só quando mudou.
+      final stock = _pricingType == 'Fixed' ? _stock : null;
+      if (stock != (_isEdit ? _initialStock : null)) {
+        await notifier.setStock(saved.id, stock);
       }
       if (!mounted) return;
       setState(() => _submitting = false);
@@ -332,6 +350,7 @@ class _AddProductJourneyScreenState
           titleController: _titleController,
           categoryController: _categoryController,
           priceController: _priceController,
+          stockController: _stockController,
           pricingType: _pricingType,
           onPricingChanged: (v) => setState(() => _pricingType = v),
           onChanged: () => setState(() {}),
@@ -368,6 +387,7 @@ class _DetailsStep extends StatelessWidget {
     required this.titleController,
     required this.categoryController,
     required this.priceController,
+    required this.stockController,
     required this.pricingType,
     required this.onPricingChanged,
     required this.onChanged,
@@ -377,6 +397,7 @@ class _DetailsStep extends StatelessWidget {
   final TextEditingController titleController;
   final TextEditingController categoryController;
   final TextEditingController priceController;
+  final TextEditingController stockController;
   final String pricingType;
   final ValueChanged<String> onPricingChanged;
   final VoidCallback onChanged;
@@ -439,6 +460,16 @@ class _DetailsStep extends StatelessWidget {
               prefixText: 'BRL ',
             ),
             onChanged: (_) => onChanged(),
+          ),
+          const SizedBox(height: AppConstants.spacingMd),
+          TextField(
+            controller: stockController,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(
+              labelText: l10n.productStockLabel,
+              helperText: l10n.productStockHint,
+              border: const OutlineInputBorder(),
+            ),
           ),
         ],
       ],

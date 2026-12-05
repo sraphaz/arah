@@ -1,5 +1,7 @@
 ﻿using Arah.Application.Common;
 using Arah.Application.Interfaces;
+using Arah.Application.Models;
+using Arah.Domain.Email;
 using Arah.Modules.Marketplace.Application.Interfaces;
 using Arah.Modules.Marketplace.Domain;
 
@@ -40,6 +42,12 @@ public sealed class PaymentService
 
     /// <summary>Pedido cancelado cuja cobrança não está paga: nada a devolver (se for paga depois, o aviso volta).</summary>
     public const string CanceledOrderNotPaid = "The order was canceled; its charge is not paid, so there is nothing to refund.";
+    private readonly ICheckoutItemRepository? _checkoutItems;
+    private readonly IStoreItemRepository? _storeItems;
+    private readonly IStoreRepository? _stores;
+    private readonly IUserRepository? _users;
+    private readonly EmailQueueService? _emails;
+    private readonly PublicLinks? _links;
 
     public PaymentService(
         ICheckoutRepository checkoutRepository,
@@ -47,9 +55,21 @@ public sealed class PaymentService
         SellerPayoutService sellerPayoutService,
         IUnitOfWork unitOfWork,
         Arah.Application.Services.Fiscal.MerchantFiscalGate? fiscalGate = null,
-        IPaymentProvider? paymentProvider = null)
+        IPaymentProvider? paymentProvider = null,
+        ICheckoutItemRepository? checkoutItems = null,
+        IStoreItemRepository? storeItems = null,
+        IStoreRepository? stores = null,
+        IUserRepository? users = null,
+        EmailQueueService? emails = null,
+        PublicLinks? links = null)
     {
         _paymentProvider = paymentProvider;
+        _checkoutItems = checkoutItems;
+        _storeItems = storeItems;
+        _stores = stores;
+        _users = users;
+        _emails = emails;
+        _links = links;
         _fiscalGate = fiscalGate;
         _checkoutRepository = checkoutRepository;
         _paymentGateway = paymentGateway;
@@ -196,6 +216,25 @@ public sealed class PaymentService
         }
 
         var paidAt = statusResult.Value.ApprovedAtUtc ?? DateTime.UtcNow;
+
+        // Baixa atômica das unidades antes de confirmar. Se alguma acabou (o pedido passou do tempo de reserva
+        // e outra pessoa levou), o pedido é cancelado e o dinheiro volta a quem pagou.
+        var lines = _checkoutItems is null
+            ? (IReadOnlyList<CheckoutItem>)Array.Empty<CheckoutItem>()
+            : await _checkoutItems.ListByCheckoutIdAsync(checkout.Id, cancellationToken);
+        var taken = new List<CheckoutItem>();
+        foreach (var line in lines)
+        {
+            if (_storeItems is null) break;
+            if (!await _storeItems.TryTakeStockAsync(line.ItemId, line.Quantity, paidAt, cancellationToken))
+            {
+                await ReturnStockAsync(taken, cancellationToken);
+                return await CancelForMissingStockAsync(checkout, gatewayPaymentId, cancellationToken);
+            }
+
+            taken.Add(line);
+        }
+
         checkout.MarkAsPaid(paidAt);
         // A cobrança conferida é a que foi paga (também cobre pedidos pagos antes de a cobrança ser anotada).
         checkout.AttachGatewayPayment(gatewayPaymentId, paidAt);
@@ -204,8 +243,13 @@ public sealed class PaymentService
         var payoutResult = await _sellerPayoutService.ProcessPaidCheckoutAsync(checkout.Id, cancellationToken);
         if (payoutResult.IsFailure)
         {
+            // Não confirmou: as unidades voltam (o aviso do provedor tenta de novo).
+            await ReturnStockAsync(taken, cancellationToken);
             return Result<PaymentConfirmResult>.Failure(payoutResult.Error ?? "Failed to process paid checkout.");
         }
+
+        // Agora sim o pedido está confirmado: e-mail para quem comprou (pela fila; falha não desfaz o pagamento).
+        await EnqueueOrderConfirmedAsync(checkout, lines, cancellationToken);
 
         return Result<PaymentConfirmResult>.Success(new PaymentConfirmResult(
             checkout.Id,
@@ -213,6 +257,76 @@ public sealed class PaymentService
             gatewayPaymentId,
             paidAt,
             AlreadyPaid: false));
+    }
+
+    /// <summary>Pagamento aprovado que não pôde ser atendido por falta de estoque.</summary>
+    public const string OutOfStockRefunded = "Out of stock when the payment arrived; the order was canceled and the payment refunded.";
+
+    private async Task ReturnStockAsync(IReadOnlyList<CheckoutItem> lines, CancellationToken cancellationToken)
+    {
+        if (_storeItems is null) return;
+        var now = DateTime.UtcNow;
+        foreach (var line in lines)
+        {
+            await _storeItems.ReturnStockAsync(line.ItemId, line.Quantity, now, cancellationToken);
+        }
+    }
+
+    /// <summary>
+    /// Cancela o pedido sem estoque e devolve o pagamento já aprovado. Se o provedor falhar no estorno, o
+    /// aviso volta e cai no caminho de pedido cancelado (<see cref="RefundLatePaymentAsync"/>), que tenta de novo.
+    /// </summary>
+    private async Task<Result<PaymentConfirmResult>> CancelForMissingStockAsync(Checkout checkout, string gatewayPaymentId, CancellationToken cancellationToken)
+    {
+        checkout.SetStatus(CheckoutStatus.Canceled, DateTime.UtcNow);
+        checkout.AttachGatewayPayment(gatewayPaymentId, DateTime.UtcNow);
+        await _checkoutRepository.UpdateAsync(checkout, cancellationToken);
+        await _unitOfWork.CommitAsync(cancellationToken);
+        if (_paymentProvider is null)
+        {
+            return Result<PaymentConfirmResult>.Failure(OutOfStockRefunded);
+        }
+
+        var refunded = await RefundLatePaymentAsync(checkout, gatewayPaymentId, cancellationToken);
+        return refunded.Error == CanceledOrderRefunded ? Result<PaymentConfirmResult>.Failure(OutOfStockRefunded) : refunded;
+    }
+
+    private async Task EnqueueOrderConfirmedAsync(Checkout checkout, IReadOnlyList<CheckoutItem> lines, CancellationToken cancellationToken)
+    {
+        if (_emails is null || _users is null || _stores is null) return;
+        try
+        {
+            var buyer = await _users.GetByIdAsync(checkout.BuyerUserId, cancellationToken);
+            if (buyer is null || string.IsNullOrWhiteSpace(buyer.Email) || buyer.IsDeleted) return;
+            var store = await _stores.GetByIdAsync(checkout.StoreId, cancellationToken);
+            var links = _links ?? new PublicLinks(null);
+            await _emails.EnqueueEmailAsync(
+                new EmailMessage
+                {
+                    To = buyer.Email,
+                    Subject = "Pedido Confirmado - Arah",
+                    Body = string.Empty,
+                    TemplateName = "marketplace-order",
+                    TemplateData = new MarketplaceOrderEmailTemplateData
+                    {
+                        UserName = buyer.DisplayName,
+                        BaseUrl = links.BaseUrl,
+                        OrderId = checkout.Id,
+                        Items = lines.Select(l => new OrderItem { Name = l.TitleSnapshot, Quantity = l.Quantity, UnitPrice = l.UnitPrice ?? 0 }).ToList(),
+                        Total = checkout.TotalAmount ?? 0,
+                        SellerName = store?.DisplayName ?? string.Empty,
+                        OrderLink = links.For($"/orders/{checkout.Id}")
+                    },
+                    IsHtml = true
+                },
+                EmailQueuePriority.High,
+                null,
+                cancellationToken);
+        }
+        catch (Exception)
+        {
+            // E-mail é acessório: o pagamento já está confirmado.
+        }
     }
 
     /// <summary>

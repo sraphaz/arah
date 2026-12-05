@@ -469,6 +469,11 @@ public static class ServiceCollectionExtensions
         // Email Configuration (aplicável a ambos InMemory e Postgres)
         services.Configure<EmailConfiguration>(configuration.GetSection("Email"));
 
+        // Endereço público do app nos links de e-mail e avisos (BaseUrl no deploy) e regras do mercado.
+        services.AddSingleton(new Arah.Application.Common.PublicLinks(configuration[Arah.Application.Common.PublicLinks.ConfigurationKey]));
+        services.AddSingleton((configuration.GetSection(Arah.Application.Services.MarketplaceOptions.SectionName)
+            .Get<Arah.Application.Services.MarketplaceOptions>() ?? new Arah.Application.Services.MarketplaceOptions()).Validate());
+
         // Push: Firebase Cloud Messaging (API HTTP v1) quando a conta de serviço está no deploy
         // (Firebase__ServiceAccountJson ou Firebase__ServiceAccountJsonBase64); sem ela, no-op.
         var firebase = configuration.GetSection(Arah.Infrastructure.Notifications.FirebasePushOptions.SectionName)

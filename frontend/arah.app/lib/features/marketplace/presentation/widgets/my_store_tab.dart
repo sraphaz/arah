@@ -424,7 +424,13 @@ class _ProductRow extends StatelessWidget {
     return ArahListItem(
       leading: thumb,
       title: product.title,
-      subtitle: product.priceLabelFor(moneyLocaleOf(context)),
+      subtitle: [
+        product.priceLabelFor(moneyLocaleOf(context)),
+        if (product.isSoldOut)
+          l10n.productSoldOut
+        else if (product.stockQuantity != null)
+          l10n.productStockLeft('${product.stockQuantity}'),
+      ].join(' · '),
       onTap: () => context.push('/add-product-journey?itemId=${product.id}'),
       trailing: IconButton(
         tooltip: l10n.archiveProduct,

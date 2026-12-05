@@ -5083,4 +5083,18 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get productStockLabel => 'Stock (optional)';
+
+  @override
+  String get productStockHint => 'Leave blank if you do not track quantity.';
+
+  @override
+  String get productSoldOut => 'Sold out';
+
+  @override
+  String productStockLeft(String count) {
+    return '${count} left';
+  }
 }

@@ -231,4 +231,29 @@ public sealed class PostgresStoreItemRepository : IStoreItemRepository
         var count = await items.CountAsync(cancellationToken);
         return count > maxInt32 ? maxInt32 : (int)count;
     }
+
+    public async Task<bool> TryTakeStockAsync(Guid itemId, int quantity, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        var exists = await _dbContext.StoreItems.AsNoTracking().Where(i => i.Id == itemId)
+            .Select(i => new { i.StockQuantity }).FirstOrDefaultAsync(cancellationToken);
+        if (exists is null) return false;
+        if (exists.StockQuantity is null) return true;
+
+        // UPDATE condicional: duas confirmações ao mesmo tempo nunca baixam a mesma unidade.
+        var changed = await _dbContext.StoreItems
+            .Where(i => i.Id == itemId && i.StockQuantity != null && i.StockQuantity >= quantity)
+            .ExecuteUpdateAsync(set => set
+                .SetProperty(i => i.Status, i => i.StockQuantity == quantity && i.Status == ItemStatus.Active ? ItemStatus.OutOfStock : i.Status)
+                .SetProperty(i => i.StockQuantity, i => i.StockQuantity - quantity)
+                .SetProperty(i => i.UpdatedAtUtc, nowUtc), cancellationToken);
+        return changed == 1;
+    }
+
+    public Task ReturnStockAsync(Guid itemId, int quantity, DateTime nowUtc, CancellationToken cancellationToken) =>
+        _dbContext.StoreItems
+            .Where(i => i.Id == itemId && i.StockQuantity != null)
+            .ExecuteUpdateAsync(set => set
+                .SetProperty(i => i.Status, i => i.Status == ItemStatus.OutOfStock ? ItemStatus.Active : i.Status)
+                .SetProperty(i => i.StockQuantity, i => i.StockQuantity + quantity)
+                .SetProperty(i => i.UpdatedAtUtc, nowUtc), cancellationToken);
 }

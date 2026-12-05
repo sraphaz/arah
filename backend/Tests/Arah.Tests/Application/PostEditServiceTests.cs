@@ -1,6 +1,7 @@
 using Arah.Application.Common;
 using Arah.Application.Interfaces;
 using Arah.Application.Interfaces.Media;
+using Arah.Application.Models;
 using Arah.Application.Services;
 using Arah.Application.Services.Media;
 using Arah.Domain.Feed;
@@ -90,6 +91,22 @@ public sealed class PostEditServiceTests
         Assert.Equal("Novo Conteúdo", result.Value.Content);
         Assert.NotNull(result.Value.EditedAtUtc);
         Assert.Equal(1, result.Value.EditCount);
+    }
+
+    [Fact]
+    public async Task EditPostAsync_WhenTheTerritoryTurnedEditingOff_IsRefused()
+    {
+        var territoryId = Guid.NewGuid();
+        var authorId = Guid.NewGuid();
+        var postId = Guid.NewGuid();
+        await _feedRepository.AddPostAsync(new CommunityPost(postId, territoryId, authorId, "Título", "Conteúdo",
+            PostType.General, PostVisibility.Public, PostStatus.Published, null, DateTime.UtcNow), CancellationToken.None);
+        ((InMemoryFeatureFlagService)_featureFlags).SetEnabledFlags(territoryId, new[] { FeatureFlag.PostEditingDisabled });
+
+        var result = await _postEditService.EditPostAsync(postId, authorId, "Novo", "Novo conteúdo", null, null, CancellationToken.None);
+
+        Assert.True(result.IsFailure);
+        Assert.Contains("turned off", result.Error!);
     }
 
     [Fact]

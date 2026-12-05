@@ -67,11 +67,17 @@ class ConfigureAppLinksTest(unittest.TestCase):
         self.assertEqual([FP], links[0]["target"]["sha256_cert_fingerprints"])
         aasa = json.loads((self.root / "web/.well-known/apple-app-site-association").read_text())
         self.assertEqual(["ABCDE12345.com.arah.arahApp"], aasa["applinks"]["details"][0]["appIDs"])
+        paths = [c["/"] for c in aasa["applinks"]["details"][0]["components"]]
+        self.assertIn("/events", paths)
+        self.assertIn("/alerts", paths)
 
     def test_without_host_does_nothing_and_bad_values_fail(self):
         self.assertEqual(0, self.run_tool())
         self.assertNotIn("autoVerify", (self.root / "android/app/src/main/AndroidManifest.xml").read_text())
         self.assertEqual(2, self.run_tool("--host", "not a host"))
+        self.assertEqual(2, self.run_tool("--host", "app..exemplo.com"))
+        self.assertEqual(2, self.run_tool("--host=-app.exemplo.com"))
+        self.assertEqual(2, self.run_tool("--host", "app.exemplo.c0m"))
         self.assertEqual(2, self.run_tool("--host", "app.exemplo.com", "--android-sha256", "12:34"))
         self.assertEqual(2, self.run_tool("--host", "app.exemplo.com", "--ios-team-id", "short"))
 

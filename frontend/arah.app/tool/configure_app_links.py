@@ -31,10 +31,16 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 # Caminhos que o app sabe abrir (o resto do site continua no navegador).
-APP_PATHS = ["/reset-password", "/events/*", "/alerts/*", "/orders/*", "/wallet/send*", "/chat/*", "/stays/*",
+APP_PATHS = ["/reset-password", "/events", "/alerts", "/events/*", "/alerts/*", "/orders/*", "/wallet/send*", "/chat/*", "/stays/*",
              "/group-buys/*", "/deliveries/*", "/demands/*", "/people/*"]
 
-HOST_RE = re.compile(r"^[a-z0-9.-]+\.[a-z]{2,}$")
+LABEL_RE = re.compile(r"^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$")
+
+
+def valid_host(host: str) -> bool:
+    labels = host.split(".")
+    return (len(host) <= 253 and len(labels) >= 2 and all(LABEL_RE.match(label) for label in labels)
+            and re.match(r"^[a-z]{2,}$", labels[-1]) is not None)
 FINGERPRINT_RE = re.compile(r"^([0-9A-F]{2}:){31}[0-9A-F]{2}$")
 TEAM_RE = re.compile(r"^[A-Z0-9]{10}$")
 
@@ -130,7 +136,7 @@ def main(argv: list[str] | None = None, root: pathlib.Path = ROOT) -> int:
     if not host:
         print("app-links: sem --host; nada a fazer.")
         return 0
-    if not HOST_RE.match(host):
+    if not valid_host(host):
         print(f"app-links: domínio inválido: {host}", file=sys.stderr)
         return 2
     fingerprints = [f.strip().upper() for f in args.android_sha256.split(",") if f.strip()]

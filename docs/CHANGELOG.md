@@ -12,7 +12,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 ### App — Links abrem o app instalado (2026-12-05)
 
 - **App Links (Android) e Universal Links (iOS)**: os links dos e-mails (pedido, evento, alerta, nova senha) e o QR de "Receber" da carteira abrem o app instalado; sem o app, abrem o site.
-- **Configurável**: domínio e dados públicos de assinatura vêm das variáveis do repositório `APP_LINK_HOST`, `APP_LINK_ANDROID_SHA256` e `APP_LINK_IOS_TEAM_ID`. O CD aplica no Android e no iOS com `tool/configure_app_links.py`, que também gera `web/.well-known/assetlinks.json` e `apple-app-site-association` para o site. Sem `APP_LINK_HOST`, nada muda. Passo a passo em `docs/ops/APP_LINKS.md`.
+- **Configurável**: domínio e dados públicos de assinatura vêm das variáveis do repositório `APP_LINK_HOST`, `APP_LINK_ANDROID_SHA256` e `APP_LINK_IOS_TEAM_ID`. O CD aplica no Android e no iOS com `tool/configure_app_links.py` e, no novo job App Web, gera o site com `.well-known/assetlinks.json` e `apple-app-site-association` (artefato `arah-app-web`, também na release); publicar esse site no domínio é o passo manual. Sem `APP_LINK_HOST`, nada muda. Passo a passo em `docs/ops/APP_LINKS.md`.
 - **Rotas**: no app, caminhos de link sem tela própria vão para a seção mais próxima (`/events/{id}` → Eventos, `/orders/{id}` → Mercado, `/alerts/{id}` → Alertas), também quando o app já está aberto.
 
 ### Corrigido — lembrete de evento enviado em dobro (2026-12-05)

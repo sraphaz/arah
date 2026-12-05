@@ -92,6 +92,8 @@ String initialLocationFor(Uri base) {
   final mapped = deepLinkRedirect(Uri(path: '/${segments.join('/')}', query: base.hasQuery ? base.query : null));
   if (mapped != null) return mapped;
   switch (first) {
+    case 'orders':
+      return '/marketplace';
     case 'events' || 'alerts' || 'marketplace' || 'reset-password' || 'wallet':
       return '/${segments.join('/')}$query';
     case 'chat' || 'group-buys' || 'stays' || 'deliveries' || 'demands' || 'people':

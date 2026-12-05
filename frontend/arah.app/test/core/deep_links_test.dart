@@ -21,5 +21,6 @@ void main() {
     expect(initialLocationFor(Uri.parse('https://app.example/alerts')), '/alerts');
     expect(initialLocationFor(Uri.parse('https://app.example/events/e1')), '/events');
     expect(initialLocationFor(Uri.parse('https://app.example/orders/o1')), '/marketplace');
+    expect(initialLocationFor(Uri.parse('https://app.example/orders')), '/marketplace');
   });
 }

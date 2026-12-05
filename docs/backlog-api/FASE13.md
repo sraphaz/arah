@@ -323,7 +323,8 @@ Implementar um **conector de envio de emails** para que a plataforma possa envia
 - [ ] Testes E2E:
   - [ ] Fluxo completo de boas-vindas
   - [x] Fluxo completo de recuperação de senha — link assinado de uso único, `POST /api/v1/auth/reset-password` e tela "Nova senha" no app (2026-12-05)
-  - [x] Links dos e-mails abrem o app instalado (App Links / Universal Links, `docs/ops/APP_LINKS.md`) (2026-12-05)
+  - [x] App Links / Universal Links configurados pelo CD a partir das variáveis do repositório (`docs/ops/APP_LINKS.md`) (2026-12-05)
+  - [ ] Conferir no aparelho (Android e iOS) que os links abrem o app, depois de criar as variáveis e publicar o site
 - [ ] Documentação técnica:
   - [ ] `docs/EMAIL_SYSTEM.md`
   - [ ] Configuração de SMTP/SendGrid

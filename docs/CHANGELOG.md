@@ -13,7 +13,8 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 - **Push no Android e no iOS**: todo aviso que entra em Avisos também chega como push nos aparelhos da pessoa. Tocar no push abre o assunto, com o mesmo destino do aviso. Com o app aberto, a lista de avisos se atualiza.
 - **Token real**: o app registra o token do Firebase Cloud Messaging (antes registrava um código inventado) e o novo, quando o Firebase troca. Se outra conta entra no mesmo aparelho, o token passa para ela. Token que o Firebase diz não existir mais (app desinstalado) desativa o aparelho.
-- **API**: provedor do FCM HTTP v1 (conta de serviço assinando o JWT, token de acesso guardado até perto de expirar). O outbox manda o push depois de gravar o aviso, então uma nova tentativa da mensagem não repete o push.
+- **API**: provedor do FCM HTTP v1 (conta de serviço assinando o JWT, token de acesso guardado até perto de expirar). O outbox manda o push depois de gravar o aviso, então uma nova tentativa da mensagem não repete o push. Tipos configurados só para o app não viram push.
+- **Corrigido**: o registro de aparelhos não era gravado no Postgres (faltava o commit). Sair da conta agora tira o aparelho do push dela.
 - **Configuração**: conta de serviço só no deploy da API (`Firebase__ServiceAccountJsonBase64`); configuração pública do app nas variáveis do repositório, passada ao build pelo CD. Sem elas, o push fica desligado e nada mais muda. Guia em `docs/ops/PUSH_FIREBASE.md`. A web fica para depois.
 
 ### Adicionado — KYC comercial: cadastro fiscal da loja (2026-12-04)

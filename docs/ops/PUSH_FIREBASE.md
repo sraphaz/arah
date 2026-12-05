@@ -48,4 +48,6 @@ Com a conta de serviço presente, a API usa o `FcmPushNotificationProvider`; sem
   do assunto. Uma nova tentativa da mensagem não manda push repetido.
 - Token que o FCM diz não existir mais (app desinstalado) desativa o aparelho até o app registrar
   um token novo.
+- Sair da conta tira o aparelho do push dela (`DELETE me/devices/{id}` e o token apagado no Firebase).
+- Tipos de aviso configurados sem o canal "Push" (`NotificationConfig`) ficam só no app.
 - Web: sem push por enquanto (exige service worker e chave VAPID).

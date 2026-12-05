@@ -92,8 +92,10 @@ Persistence__Provider=Postgres
 Persistence__ApplyMigrations=true
 ```
 
+**Obrigatório em produção**: com `ASPNETCORE_ENVIRONMENT=Production` (padrão quando a variável não é definida), a API não sobe se `Persistence__Provider` não for `Postgres` ou se `ConnectionStrings__Postgres` estiver vazia.
+
 **Recomendações**:
-- Connection pooling: Min 5, Max 100 conexões
+- Connection pooling: Min 5, Max 100 conexões (em bancos gratuitos, reduzir `Maximum Pool Size` ao limite do plano)
 - Timeout: 30 segundos
 - SSL obrigatório em produção
 

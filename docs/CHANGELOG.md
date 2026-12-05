@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Segurança operacional — produção exige banco durável (2026-12-05)
+
+- A API recusa subir em `Production` com `Persistence:Provider` diferente de `Postgres` ou sem `ConnectionStrings:Postgres`. Antes, a falta da variável caía em InMemory e os dados sumiam no reinício. Staging, Development e Testing não mudam. Primeiro passo do piloto gratuito (TE-25.1, proposto no PR #576).
+
 ### Mercado — Dinheiro sem corrida (2026-12-05)
 
 - **Um estorno por vez**: dois pedidos de estorno ao mesmo tempo (dois cliques, ou o aviso do provedor repetido) não devolvem o dinheiro duas vezes. A cobrança fica travada enquanto o estorno corre, e quem chega depois relê a cobrança já estornada. Vale para o mercado, para Pix pago em pedido cancelado e para o bem-estar.

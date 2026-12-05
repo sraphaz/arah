@@ -53,6 +53,7 @@ docker run -d \
   --restart unless-stopped \
   -p 8080:8080 \
   -e ASPNETCORE_ENVIRONMENT=Production \
+  -e Persistence__Provider=Postgres \
   -e ConnectionStrings__Postgres="Host=postgres;Database=Arah;Username=..." \
   -e JWT__SIGNINGKEY="[seu-jwt-secret]" \
   -e Cors__AllowedOrigins__0="https://app.Arah.com" \
@@ -70,6 +71,7 @@ services:
       - "8080:8080"
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
+      - Persistence__Provider=Postgres
       - ConnectionStrings__Postgres=Host=postgres;Database=Arah;...
       - JWT__SIGNINGKEY=${JWT_SIGNINGKEY}
     depends_on:
@@ -91,6 +93,7 @@ Ver `docs/kubernetes/` para manifests completos.
 | Variável | Descrição | Obrigatória |
 |----------|-----------|-------------|
 | `JWT__SIGNINGKEY` | Chave secreta para assinatura JWT (mín. 32 chars) | ✅ Sim |
+| `Persistence__Provider` | `Postgres` (em `Production` a API não sobe com outro valor) | ✅ Sim |
 | `ConnectionStrings__Postgres` | String de conexão PostgreSQL | ✅ Sim |
 | `ASPNETCORE_ENVIRONMENT` | Ambiente (Development/Staging/Production) | ✅ Sim |
 | `Cors__AllowedOrigins__0` | Origem permitida para CORS | ✅ Sim (prod) |

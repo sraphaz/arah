@@ -26,6 +26,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - **Limite**: até `TerritoryFinance__MaxManagers` pessoas (padrão 3), garantido mesmo com nomeações ao mesmo tempo. Período padrão `TerritoryFinance__OverviewDays` (30) e máximo `TerritoryFinance__MaxOverviewDays` (366); valores inválidos impedem a API de subir.
 - **App**: "Finanças do território" em Serviços → Governança, só para a curadoria e a gestão: números do período (7, 30 ou 90 dias), divisão da taxa, saldo e a lista da gestão, com "Nomear morador" para a curadoria e "Sair da gestão" para quem está nela.
 
+### Corrigido — fotos e anexos em armazenamento S3 compatível fora da AWS (2026-12-05)
+
+- Com `ServiceUrl` configurado (Google Cloud Storage, Cloudflare R2, MinIO), o envio deixa de usar upload em blocos com checksum e cabeçalhos de ACL/criptografia por objeto, que esses provedores recusam. Na AWS nada muda. Necessário para o piloto gratuito.
+
 ### Corrigido — lembrete de evento enviado em dobro (2026-12-05)
 
 - O lembrete de 24 h buscava eventos numa janela de 2 h e rodava a cada 1 h, então cada participante recebia o mesmo e-mail duas vezes. Agora cada execução trata só o trecho seguinte ao anterior (`[início, agora + 24 h)`). Se a fila de e-mail recusar ou der erro, a próxima execução recomeça no evento que falhou e só manda para quem ficou sem lembrete. Num reinício do processo, a primeira janela volta a ser de 1 h. TE-25.8.

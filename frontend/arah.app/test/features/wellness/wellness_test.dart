@@ -193,9 +193,9 @@ void main() {
         });
     expect(item('wellness.booked').route, '/wellness/provider');
     expect(item('wellness.booking_cancelled').route, '/wellness/provider');
-    expect(item('wellness.confirmed').route, '/wellness?tab=agenda');
-    expect(item('wellness.cancelled').route, '/wellness?tab=agenda');
-    expect(item('wellness.full').route, '/wellness?tab=agenda');
+    expect(item('wellness.confirmed').route, '/wellness/agenda');
+    expect(item('wellness.cancelled').route, '/wellness/agenda');
+    expect(item('wellness.full').route, '/wellness/agenda');
   });
 
   testWidgets('espaços mostram a agenda e a minha agenda os agendamentos', (tester) async {
@@ -205,7 +205,7 @@ void main() {
     expect(find.text('Espaço Maré Yoga'), findsOneWidget);
     expect(find.text('Ver agenda'), findsOneWidget);
 
-    await tester.tap(find.text('Minha agenda'));
+    await tester.pumpWidget(_app(repo, const WellnessAgendaScreen()));
     await tester.pumpAndSettle();
     expect(find.text('Yoga ao nascer do sol'), findsOneWidget);
     expect(find.text('Confirmado'), findsOneWidget);

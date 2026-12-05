@@ -13,10 +13,10 @@ import 'wellness_book_journey.dart';
 import 'wellness_providers.dart';
 import 'wellness_widgets.dart';
 
-enum WellnessTab { spaces, providers, agenda }
+enum WellnessTab { spaces, providers }
 
 /// Bem-estar (FASE51), como o `WellnessScreen` do handoff: espaços (com "Ver agenda") e profissionais
-/// (com "Agendar"); mais a minha agenda (o que agendei) e a entrada para quem atende.
+/// (com "Agendar"). Na barra, a minha agenda (o que agendei) e a entrada para quem atende.
 class WellnessScreen extends ConsumerStatefulWidget {
   const WellnessScreen({super.key, this.initialTab = WellnessTab.spaces});
 
@@ -47,7 +47,6 @@ class _WellnessScreenState extends ConsumerState<WellnessScreen> {
         options: [
           (WellnessTab.spaces, l10n.wellnessTabSpaces, 'spa', ArahTone.canopy),
           (WellnessTab.providers, l10n.wellnessTabProviders, 'self_improvement', ArahTone.water),
-          (WellnessTab.agenda, l10n.wellnessTabAgenda, 'calendar_month', ArahTone.event),
         ],
         value: _tab,
         onChanged: (v) => setState(() => _tab = v),
@@ -63,12 +62,16 @@ class _WellnessScreenState extends ConsumerState<WellnessScreen> {
           category: _category,
           onCategory: (c) => setState(() => _category = c),
         ),
-      WellnessTab.agenda => _AgendaTab(key: const ValueKey('agenda'), territoryId: territoryId, header: header),
     };
 
     return ArahPage(
       title: l10n.serviceWellness,
       actions: [
+        IconButton(
+          tooltip: l10n.wellnessTabAgenda,
+          icon: ArahMaterialSymbol('calendar_month', size: 22, color: context.appColors.onSurface),
+          onPressed: () => context.push('/wellness/agenda'),
+        ),
         IconButton(
           tooltip: l10n.wellnessProviderArea,
           icon: ArahMaterialSymbol('storefront', size: 22, color: context.appColors.onSurface),
@@ -204,16 +207,33 @@ class _ProvidersTab extends ConsumerWidget {
   }
 }
 
-/// O que agendei: próximos primeiro (com pagar e cancelar), depois os passados.
-class _AgendaTab extends ConsumerWidget {
-  const _AgendaTab({super.key, required this.territoryId, required this.header});
-
-  final String territoryId;
-  final List<Widget> header;
+/// Minha agenda: o que agendei, próximos primeiro (com pagar e cancelar), depois os passados.
+class WellnessAgendaScreen extends ConsumerWidget {
+  const WellnessAgendaScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
+    final territoryId = ref.watch(selectedTerritoryIdValueProvider);
+    if (territoryId == null || territoryId.isEmpty) {
+      return ArahPage(
+        title: l10n.wellnessTabAgenda,
+        body: ArahPageMessage(child: ArahEmptyState(symbol: 'map', title: l10n.chooseTerritory)),
+      );
+    }
+    return ArahPage(title: l10n.wellnessTabAgenda, body: _AgendaList(territoryId: territoryId));
+  }
+}
+
+class _AgendaList extends ConsumerWidget {
+  const _AgendaList({required this.territoryId});
+
+  final String territoryId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    const header = <Widget>[];
     final upcomingKey = (territoryId: territoryId, mine: false);
     final pastKey = (territoryId: territoryId, mine: true);
     final upcoming = ref.watch(wellnessBookingsProvider(upcomingKey));
@@ -379,5 +399,5 @@ Future<void> bookFromSessions(
     sessions: sessions,
     initialSessionId: sessionId,
   );
-  if (booking != null && context.mounted) context.go('/wellness?tab=agenda');
+  if (booking != null && context.mounted) context.push('/wellness/agenda');
 }

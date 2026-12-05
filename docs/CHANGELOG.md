@@ -13,6 +13,14 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 - O lembrete de 24 h buscava eventos numa janela de 2 h e rodava a cada 1 h, então cada participante recebia o mesmo e-mail duas vezes. Agora cada execução trata só o trecho seguinte ao anterior (`[início, agora + 24 h)`). Se a fila de e-mail recusar ou der erro, a próxima execução recomeça no evento que falhou e só manda para quem ficou sem lembrete. Num reinício do processo, a primeira janela volta a ser de 1 h. TE-25.8.
 
+### Mercado — Dinheiro sem corrida (2026-12-05)
+
+- **Um estorno por vez**: dois pedidos de estorno ao mesmo tempo (dois cliques, ou o aviso do provedor repetido) não devolvem o dinheiro duas vezes. A cobrança fica travada enquanto o estorno corre, e quem chega depois relê a cobrança já estornada. Vale para o mercado, para Pix pago em pedido cancelado e para o bem-estar.
+- **Confirmação e estorno do mesmo pedido nunca juntos**: a confirmação do pagamento segura o pedido até registrar a venda da loja, então um estorno não cai entre o "pago" e a venda (o que deixaria a venda estornada pronta para repasse).
+- **Repasse e estorno do mesmo pedido nunca juntos**: o repasse trava os pedidos do lote e relê a lista; um pedido estornado nesse meio-tempo não entra.
+- **Pagar e cancelar ao mesmo tempo**: o pedido só vira "pago" se ainda estiver esperando pagamento, e só é cancelado se ainda não foi pago. Se a exclusão de conta cancelar o pedido enquanto o Pix é conferido, o dinheiro volta para quem pagou.
+- A trava usa o próprio Postgres (`pg_advisory_lock`), então vale entre várias instâncias da API sem configuração nova.
+
 ### Mercado — Estoque, e-mail de pedido no momento certo e endereço configurável (2026-12-05)
 
 - **Estoque opcional por produto**: a loja informa quantas unidades tem (em branco = não controla).

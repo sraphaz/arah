@@ -28,6 +28,7 @@ public sealed class RefundService
     private readonly IFeeSplitRuleRepository _feeSplitRules;
     private readonly SellerPayoutService _sellerPayoutService;
     private readonly IPaymentProvider? _paymentProvider;
+    private readonly IResourceLock _locks;
     private readonly ICheckoutItemRepository? _checkoutItems;
     private readonly IStoreItemRepository? _storeItems;
 
@@ -40,8 +41,10 @@ public sealed class RefundService
         SellerPayoutService sellerPayoutService,
         IPaymentProvider? paymentProvider = null,
         ICheckoutItemRepository? checkoutItems = null,
-        IStoreItemRepository? storeItems = null)
+        IStoreItemRepository? storeItems = null,
+        IResourceLock? locks = null)
     {
+        _locks = locks ?? NoResourceLock.Instance;
         _checkoutItems = checkoutItems;
         _storeItems = storeItems;
 
@@ -54,6 +57,20 @@ public sealed class RefundService
     public async Task<Result<TransactionRefundResult>> RefundAsync(
         Guid transactionId,
         CancellationToken cancellationToken)
+    {
+        // Um estorno por pedido e por cobrança de cada vez, e nunca junto com o repasse desse pedido (o repasse
+        // trava o mesmo pedido): tudo abaixo é relido dentro da trava.
+        var keys = new List<string> { ResourceLockKeys.Checkout(transactionId) };
+        if ((await _checkoutRepository.GetByIdAsync(transactionId, cancellationToken))?.GatewayPaymentId is { } chargeKey)
+        {
+            keys.Add(ResourceLockKeys.Charge(chargeKey));
+        }
+
+        await using var held = await _locks.AcquireAsync(keys, cancellationToken);
+        return await RefundLockedAsync(transactionId, cancellationToken);
+    }
+
+    private async Task<Result<TransactionRefundResult>> RefundLockedAsync(Guid transactionId, CancellationToken cancellationToken)
     {
         var checkout = await _checkoutRepository.GetByIdAsync(transactionId, cancellationToken);
         if (checkout is null)

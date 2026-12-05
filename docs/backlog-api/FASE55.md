@@ -119,6 +119,7 @@ Implementar o modelo de receita **open-core**: morador nunca paga; comerciantes 
 - [x] Consolidado de repasses só para administrador do sistema — 2026-12-05
 - [x] Estoque opcional por item; pedido não pago segura unidades por `Marketplace:CheckoutHoldMinutes`; pagamento baixa, estorno devolve — 2026-12-05
 - [x] E-mail de pedido confirmado só após o pagamento, pela fila; links pelo `BaseUrl` configurável — 2026-12-05
+- [x] Dinheiro sem corrida: estorno, estorno de Pix atrasado e repasse travam a cobrança/o pedido (trava no Postgres entre instâncias); confirmar e cancelar o pedido são transições condicionais — 2026-12-05
 
 ---
 

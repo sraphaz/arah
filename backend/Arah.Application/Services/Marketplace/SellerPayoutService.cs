@@ -25,6 +25,7 @@ public sealed class SellerPayoutService
     private readonly IAuditLogger _auditLogger;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IReceivingAccountRepository? _receivingAccounts;
+    private readonly IResourceLock _locks;
 
     public SellerPayoutService(
         ICheckoutRepository checkoutRepository,
@@ -40,8 +41,10 @@ public sealed class SellerPayoutService
         IPayoutGateway payoutGateway,
         IAuditLogger auditLogger,
         IUnitOfWork unitOfWork,
-        IReceivingAccountRepository? receivingAccounts = null)
+        IReceivingAccountRepository? receivingAccounts = null,
+        IResourceLock? locks = null)
     {
+        _locks = locks ?? NoResourceLock.Instance;
         _checkoutRepository = checkoutRepository;
         _storeRepository = storeRepository;
         _sellerTransactionRepository = sellerTransactionRepository;
@@ -568,10 +571,22 @@ public sealed class SellerPayoutService
         }
 
         // Buscar transações prontas para payout
-        var readyTransactions = await _sellerTransactionRepository.GetReadyForPayoutAsync(
+        var candidates = await _sellerTransactionRepository.GetReadyForPayoutAsync(
             territoryId,
             cancellationToken);
 
+        if (candidates.Count == 0)
+        {
+            return OperationResult<int>.Success(0);
+        }
+
+        // Trava os pedidos até o fim do lote (depois do commit): um estorno desses pedidos espera, e um estorno
+        // que já estava em andamento termina antes. Relida a lista, o pedido estornado não entra no repasse.
+        await using var held = await _locks.AcquireAsync(candidates.Select(t => ResourceLockKeys.Checkout(t.CheckoutId)).ToList(), cancellationToken);
+        var lockedIds = candidates.Select(t => t.Id).ToHashSet();
+        var readyTransactions = (await _sellerTransactionRepository.GetReadyForPayoutAsync(territoryId, cancellationToken))
+            .Where(t => lockedIds.Contains(t.Id))
+            .ToList();
         if (readyTransactions.Count == 0)
         {
             return OperationResult<int>.Success(0);

@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Operação — Firebase do piloto e teste de fumaça (2026-12-05)
+
+- Firebase adicionado ao projeto `arah-piloto` (sem Google Analytics), apps Android e Web registrados; a API do piloto confere os tokens do login com Google desse projeto.
+- `smoke-test.sh`: saúde, login social sem token recusado, cadastro, envio e leitura de foto no Cloud Storage e exclusão da conta de teste. Primeira execução no piloto: tudo OK.
+- `firebase-public-config.sh`: imprime a configuração pública dos apps Firebase.
+
 ### Segurança — login social exige identidade conferida no Firebase (2026-12-05)
 
 - `POST /api/v1/auth/social` emitia sessão para qualquer `authProvider` + `externalId` informados, sem conferir nada: quem soubesse o identificador de outra pessoa entrava na conta dela. Agora, com `Auth:Firebase:ProjectId` configurado, o pedido precisa trazer o `idToken` do Firebase Authentication; a API confere assinatura (chaves públicas do Google), projeto, emissor e validade, e usa a identidade do token (o e-mail só se estiver verificado). Em produção sem projeto configurado o login social responde 503; login por e-mail e senha não muda.

@@ -15,6 +15,17 @@ PROJECT_ID=<novo-projeto> BILLING_ACCOUNT=<conta> IMAGE_SHA=<commit de main> bas
 
 O script é idempotente e faz os passos abaixo (exceto Workload Identity, só necessário para o deploy pelo GitHub). Para fotos usa o próprio Cloud Storage pela interoperabilidade S3 (chave HMAC), sem conta extra.
 
+### Depois de subir
+
+```bash
+# Teste de fumaça: saúde, login social protegido, cadastro, foto (envio e leitura) e exclusão da conta de teste
+curl -fsSL https://raw.githubusercontent.com/sraphaz/arah/main/infrastructure/gcp-free/smoke-test.sh | API=<url da API> bash
+# Configuração pública dos apps Firebase (a que vai dentro do app; não imprime segredos)
+curl -fsSL https://raw.githubusercontent.com/sraphaz/arah/main/infrastructure/gcp-free/firebase-public-config.sh | PROJECT_ID=<projeto> bash
+```
+
+Atualizar o piloto para uma versão nova de `main`: rodar o `bootstrap.sh` de novo com `IMAGE_SHA=<commit>` (e `FIREBASE_PROJECT_ID=<projeto>` para conferir os tokens do login com Google).
+
 ## 0. Variáveis
 
 ```bash

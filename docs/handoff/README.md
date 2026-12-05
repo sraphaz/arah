@@ -8,6 +8,12 @@ Este diretório concentra a documentação interativa de handoff que define **o 
 
 ---
 
+## Expansão territorial como serviço (2026-12-05)
+
+[Handoff técnico e backlog TE-00…24](./territorial-expansion/README.md) — proposta complementar ao C4: arquitetura, operação, interfaces, negócio e spec SDD. Começar pela auditoria TE-00; não representa produção nem fase concluída.
+
+---
+
 ## Inteligência Territorial (NOVO · 2026-07)
 
 Pacote completo (Hub + 11 decks + notas de pesquisa):

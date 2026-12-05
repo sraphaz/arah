@@ -93,6 +93,7 @@
 | [ADR-022-convencao-sinalizacao-de-erros](docs/architecture/adrs/ADR-022-convencao-sinalizacao-de-erros.md) | - | - |
 | [ADR-023-intelligence-provider-abstraction](docs/architecture/adrs/ADR-023-intelligence-provider-abstraction.md) | - | - |
 | [ADR-024-world-monitor-rest-mvp-mcp-agents](docs/architecture/adrs/ADR-024-world-monitor-rest-mvp-mcp-agents.md) | - | - |
+| [ADR-025-territorial-expansion-managed-cells](docs/architecture/adrs/ADR-025-territorial-expansion-managed-cells.md) | - | - |
 | [README](docs/architecture/adrs/README.md) | - | - |
 | [README](docs/architecture/diagrams/README.md) | - | - |
 | [Kanban sem título 1](docs/archive/Kanban sem título 1.md) | - | - |
@@ -427,6 +428,15 @@
 | [README](docs/handoff/inteligencia-territorial/README.md) | - | - |
 | [ti-research-notes](docs/handoff/inteligencia-territorial/ti-research-notes.md) | - | - |
 | [README](docs/handoff/README.md) | - | - |
+| [ARCHITECTURE](docs/handoff/territorial-expansion/ARCHITECTURE.md) | - | - |
+| [BACKLOG](docs/handoff/territorial-expansion/BACKLOG.md) | - | - |
+| [BUSINESS](docs/handoff/territorial-expansion/BUSINESS.md) | - | - |
+| [EVIDENCE_MATRIX](docs/handoff/territorial-expansion/EVIDENCE_MATRIX.md) | - | - |
+| [FREE_TIER_PILOT](docs/handoff/territorial-expansion/FREE_TIER_PILOT.md) | - | - |
+| [INTERFACES](docs/handoff/territorial-expansion/INTERFACES.md) | - | - |
+| [OPERATIONS](docs/handoff/territorial-expansion/OPERATIONS.md) | - | - |
+| [README](docs/handoff/territorial-expansion/README.md) | - | - |
+| [REVIEW](docs/handoff/territorial-expansion/REVIEW.md) | - | - |
 | [IMPLEMENTATION_SUMMARY](docs/IMPLEMENTATION_SUMMARY.md) | - | - |
 | [INCIDENT_PLAYBOOK](docs/INCIDENT_PLAYBOOK.md) | - | - |
 | [INCIDENT_RESPONSE](docs/INCIDENT_RESPONSE.md) | - | - |

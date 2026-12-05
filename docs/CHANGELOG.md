@@ -13,6 +13,14 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 - README com o passo a passo para baixar o APK mais recente, instalar no Android, criar conta e reportar problemas, e o que esperar do ambiente de teste.
 
+### Planejamento — TE-00/TE-01 e piloto custo zero (2026-12-05)
+
+- Matriz de evidência código × proposta, revisão arquitetural (lacunas, ACs refinados, nova ordem do backlog) e proposta de piloto gratuito para 1–3 territórios numa célula (TE-25), mais o item de domínio do implementador (TE-26). Nada implementado ou implantado por este item. [Matriz](./handoff/territorial-expansion/EVIDENCE_MATRIX.md) · [Revisão](./handoff/territorial-expansion/REVIEW.md) · [Piloto](./handoff/territorial-expansion/FREE_TIER_PILOT.md).
+
+### Planejamento — Expansão territorial como serviço (2026-12-05)
+
+- Handoff proposto: células gerenciadas, Core durável, ativação sem terminal, isolamento, roteamento, cockpits, operação, negócio e federação progressiva. Backlog TE-00…24 e spec draft vinculados às fases existentes, sem marcar código ou go-live como concluídos. [Handoff](./handoff/territorial-expansion/README.md).
+
 ### Segurança — login social exige identidade conferida no Firebase (2026-12-05)
 
 - `POST /api/v1/auth/social` emitia sessão para qualquer `authProvider` + `externalId` informados, sem conferir nada: quem soubesse o identificador de outra pessoa entrava na conta dela. Agora, com `Auth:Firebase:ProjectId` configurado, o pedido precisa trazer o `idToken` do Firebase Authentication; a API confere assinatura (chaves públicas do Google), projeto, emissor e validade, e usa a identidade do token (o e-mail só se estiver verificado). Em produção sem projeto configurado o login social responde 503; login por e-mail e senha não muda.
@@ -38,6 +46,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - **App Links (Android) e Universal Links (iOS)**: os links dos e-mails (pedido, evento, alerta, nova senha) e o QR de "Receber" da carteira abrem o app instalado; sem o app, abrem o site.
 - **Configurável**: domínio e dados públicos de assinatura vêm das variáveis do repositório `APP_LINK_HOST`, `APP_LINK_ANDROID_SHA256` e `APP_LINK_IOS_TEAM_ID`. O CD aplica no Android e no iOS com `tool/configure_app_links.py` e, no novo job App Web, gera o site com `.well-known/assetlinks.json` e `apple-app-site-association` (artefato `arah-app-web`, também na release); publicar esse site no domínio é o passo manual. Sem `APP_LINK_HOST`, nada muda. Passo a passo em `docs/ops/APP_LINKS.md`.
 - **Rotas**: no app, caminhos de link sem tela própria vão para a seção mais próxima (`/events/{id}` → Eventos, `/orders/{id}` → Mercado, `/alerts/{id}` → Alertas), também quando o app já está aberto.
+- **Valores inteiros**: o cartão do topo mostra só a contagem de vendas; vendido, taxa e divisão aparecem em reais inteiros no detalhe (antes o valor do cartão era cortado).
 
 ### Corrigido — fotos e anexos em armazenamento S3 compatível fora da AWS (2026-12-05)
 

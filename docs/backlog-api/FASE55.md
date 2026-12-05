@@ -127,3 +127,7 @@ Implementar o modelo de receita **open-core**: morador nunca paga; comerciantes 
 ## Referências
 
 - [FASE56](./FASE56.md) · [FASE15](./FASE15.md) · [REALINHAMENTO](./REALINHAMENTO_SUSTENTACAO_OPERACIONAL.md)
+
+## Adendo — sustentabilidade por território (2026-12-05)
+
+[TE-13–15/24](../handoff/territorial-expansion/BACKLOG.md) detalham custo por célula/tenant, consumo, split versionado por tipo de receita, conciliação, IPaymentProvider/Asaas e F62. Seed 40/30/30 não é regra aprovada para todas receitas. [Modelo econômico](../handoff/territorial-expansion/BUSINESS.md). Não alterar status nem ativar dinheiro real sem evidência/aceite.

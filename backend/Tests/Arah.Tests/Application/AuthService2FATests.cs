@@ -442,7 +442,16 @@ public sealed class AuthService2FATests
             DateTime.UtcNow);
         await userRepository.AddAsync(user, CancellationToken.None);
 
-        var result = await service.Disable2FAAsync(UserId, null, CancellationToken.None);
+        // Sem código, ou com código errado, a proteção continua ligada.
+        var withoutCode = await service.Disable2FAAsync(UserId, null, CancellationToken.None);
+        Assert.True(withoutCode.IsFailure);
+        Assert.Contains("required", withoutCode.Error!);
+        var wrongCode = await service.Disable2FAAsync(UserId, "not-a-code", CancellationToken.None);
+        Assert.True(wrongCode.IsFailure);
+        Assert.True((await userRepository.GetByIdAsync(UserId, CancellationToken.None))!.TwoFactorEnabled);
+
+        var code = new OtpNet.Totp(OtpNet.Base32Encoding.ToBytes("SECRET")).ComputeTotp();
+        var result = await service.Disable2FAAsync(UserId, code, CancellationToken.None);
 
         Assert.True(result.IsSuccess);
 

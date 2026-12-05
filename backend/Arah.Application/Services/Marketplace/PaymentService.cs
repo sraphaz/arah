@@ -129,6 +129,8 @@ public sealed class PaymentService
             return Result<PaymentInitiateResult>.Failure(gatewayResult.Error ?? "Payment initiation failed.");
         }
 
+        // A cobrança fica anotada no pedido: o estorno devolve o dinheiro nela.
+        checkout.AttachGatewayPayment(gatewayResult.Value!.GatewayPaymentId, atUtc.UtcDateTime);
         await _checkoutRepository.UpdateAsync(checkout, cancellationToken);
         // Persiste a transição para AwaitingPayment (necessário no Postgres, que só grava no commit).
         await _unitOfWork.CommitAsync(cancellationToken);
@@ -201,6 +203,8 @@ public sealed class PaymentService
 
         var paidAt = statusResult.Value.ApprovedAtUtc ?? DateTime.UtcNow;
         checkout.MarkAsPaid(paidAt);
+        // A cobrança conferida é a que foi paga (também cobre pedidos pagos antes de a cobrança ser anotada).
+        checkout.AttachGatewayPayment(gatewayPaymentId, paidAt);
         await _checkoutRepository.UpdateAsync(checkout, cancellationToken);
 
         // Baixa do estoque das unidades vendidas, no mesmo commit do pagamento (feito pelo repasse abaixo).

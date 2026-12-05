@@ -194,7 +194,8 @@ internal static class MarketplaceMappers
             PlatformFeeAmount = checkout.PlatformFeeAmount,
             TotalAmount = checkout.TotalAmount,
             CreatedAtUtc = checkout.CreatedAtUtc,
-            UpdatedAtUtc = checkout.UpdatedAtUtc
+            UpdatedAtUtc = checkout.UpdatedAtUtc,
+            GatewayPaymentId = checkout.GatewayPaymentId
         };
     }
 
@@ -211,7 +212,8 @@ internal static class MarketplaceMappers
             record.PlatformFeeAmount,
             record.TotalAmount,
             record.CreatedAtUtc,
-            record.UpdatedAtUtc);
+            record.UpdatedAtUtc,
+            record.GatewayPaymentId);
     }
 
     public static CheckoutItemRecord ToRecord(this CheckoutItem item)

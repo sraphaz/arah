@@ -6,6 +6,7 @@ using Arah.Api.Contracts.Transactions;
 using Arah.Infrastructure.InMemory;
 using Arah.Modules.Marketplace.Domain;
 using Arah.Tests.Shared;
+using Arah.Tests.TestHelpers;
 using Xunit;
 
 namespace Arah.Tests.Api;
@@ -40,6 +41,25 @@ public sealed class TerritoryPayoutsControllerTests
     private static string Iso(DateTimeOffset value) =>
         value.ToString("o", CultureInfo.InvariantCulture);
 
+    private static async Task<HttpClient> ClientAsAsync(ApiFactory factory, string externalId)
+    {
+        var client = factory.CreateClient();
+        AuthTestHelper.SetupAuthenticatedClient(client, await AuthTestHelper.LoginForTokenAsync(client, "google", externalId));
+        return client;
+    }
+
+    [Fact] // AC-F55S-4
+    public async Task Consolidated_NeedsLogin_AndTheSystemAdmin()
+    {
+        using var factory = new ApiFactory();
+        using var anonymous = factory.CreateClient();
+        using var resident = await ClientAsAsync(factory, "resident-external");
+        var url = $"api/v1/territories/{TestIds.Territory1}/payouts/consolidated?from=2026-01-01T00:00:00Z&to=2026-12-31T00:00:00Z";
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.GetAsync(url)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await resident.GetAsync(url)).StatusCode);
+    }
+
     [Fact] // AC-55-5
     public async Task Consolidated_SumsPaidSplitByRecipient_ExcludesRefundedAndOutOfPeriod()
     {
@@ -55,7 +75,7 @@ public sealed class TerritoryPayoutsControllerTests
         var from = new DateTimeOffset(now.AddDays(-7), TimeSpan.Zero);
         var to = new DateTimeOffset(now.AddDays(1), TimeSpan.Zero);
 
-        using var client = factory.CreateClient();
+        using var client = await ClientAsAsync(factory, "admin-external");
         var response = await client.GetAsync(
             $"api/v1/territories/{TestIds.Territory1}/payouts/consolidated?from={Uri.EscapeDataString(Iso(from))}&to={Uri.EscapeDataString(Iso(to))}");
 
@@ -79,7 +99,7 @@ public sealed class TerritoryPayoutsControllerTests
         using var factory = new ApiFactory();
         var now = DateTimeOffset.UtcNow;
 
-        using var client = factory.CreateClient();
+        using var client = await ClientAsAsync(factory, "admin-external");
         var response = await client.GetAsync(
             $"api/v1/territories/{TestIds.Territory1}/payouts/consolidated?from={Uri.EscapeDataString(Iso(now.AddDays(-1)))}&to={Uri.EscapeDataString(Iso(now))}");
 
@@ -97,7 +117,7 @@ public sealed class TerritoryPayoutsControllerTests
         using var factory = new ApiFactory();
         var now = DateTimeOffset.UtcNow;
 
-        using var client = factory.CreateClient();
+        using var client = await ClientAsAsync(factory, "admin-external");
         var response = await client.GetAsync(
             $"api/v1/territories/{TestIds.Territory1}/payouts/consolidated?from={Uri.EscapeDataString(Iso(now))}&to={Uri.EscapeDataString(Iso(now.AddDays(-1)))}");
 

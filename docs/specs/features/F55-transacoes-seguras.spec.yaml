@@ -1,0 +1,46 @@
+id: F55-transacoes-seguras
+version: "1.0.0"
+title: "FASE55 — Transações do mercado seguras: acesso, estorno real e 2FA"
+owner: backend
+status: active
+phase: FASE55
+
+intent: |
+  As rotas de transação do mercado (cotação, recibo, pagar, confirmar, estornar) respondiam sem login,
+  e o estorno só revertia o livro-caixa sem devolver o dinheiro a quem comprou. Esta entrega fecha o
+  acesso (comprador, loja ou administrador), faz o estorno passar pelo provedor de pagamento na
+  cobrança guardada no pedido, exige código para desligar a verificação em duas etapas e restringe o
+  consolidado de repasses do território ao administrador do sistema.
+
+acceptance:
+  - id: AC-F55S-1
+    when: "Quando alguém chama uma rota de transação"
+    then: "sem login responde 401; quem não comprou, não vendeu e não é administrador recebe 404; quem comprou vê cotação e recibo e paga; quem vendeu vê e estorna; quem comprou não estorna"
+    status: covered
+    covered_by: "FullyQualifiedName~TransactionsControllerTests"
+  - id: AC-F55S-2
+    when: "Quando a loja estorna um pedido pago"
+    then: "o dinheiro volta no provedor, na cobrança guardada no pedido, antes de o ledger ser revertido; se o provedor recusa, nada muda e a resposta é 502; se a cobrança já foi estornada, só o ledger é revertido; sem provedor (pagamento simulado) só o ledger"
+    status: covered
+    covered_by: "FullyQualifiedName~RefundLedgerIntegrationTests"
+  - id: AC-F55S-3
+    then: "desligar a verificação em duas etapas sem código, ou com código errado, é recusado; com código do app autenticador desliga"
+    status: covered
+    covered_by: "FullyQualifiedName~AuthService2FATests.Disable2FAAsync_ClearsSecrets"
+  - id: AC-F55S-4
+    then: "o consolidado de repasses do território responde 401 sem login e 403 para quem não é administrador do sistema"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryPayoutsControllerTests"
+
+harness:
+  commands:
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~TransactionsControllerTests|FullyQualifiedName~RefundLedgerIntegrationTests|FullyQualifiedName~AuthService2FATests|FullyQualifiedName~TerritoryPayoutsControllerTests\""
+  agents:
+    - backend
+
+links:
+  docs:
+    - docs/backlog-api/FASE55.md
+  tests:
+    - "FullyQualifiedName~TransactionsControllerTests"
+    - "FullyQualifiedName~RefundLedgerIntegrationTests"

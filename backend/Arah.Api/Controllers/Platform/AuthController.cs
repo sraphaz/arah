@@ -503,7 +503,7 @@ public sealed class AuthController : ControllerBase
             return Unauthorized();
         }
 
-        // TODO: Validar senha ou código 2FA se fornecido
+        // O código (TOTP ou de recuperação) é obrigatório e conferido no serviço.
         var result = await _authService.Disable2FAAsync(
             userContext.User.Id,
             request.Password ?? request.Code,

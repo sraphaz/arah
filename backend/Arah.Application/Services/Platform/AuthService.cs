@@ -415,28 +415,26 @@ public sealed class AuthService
             return OperationResult.Failure("2FA is not enabled.");
         }
 
-        // Validar código 2FA se fornecido
-        if (!string.IsNullOrWhiteSpace(passwordOrCode))
+        // Desligar a verificação em duas etapas exige um código do app autenticador ou um código de
+        // recuperação: com só o login (ex.: um token vazado) a proteção não pode ser removida.
+        if (string.IsNullOrWhiteSpace(passwordOrCode))
         {
-            // Tentar validar como código TOTP
-            if (!string.IsNullOrEmpty(user.TwoFactorSecret))
-            {
-                var secretBytes = Base32Encoding.ToBytes(user.TwoFactorSecret);
-                var totp = new Totp(secretBytes);
-                if (!totp.VerifyTotp(passwordOrCode, out _, new VerificationWindow(1, 1)))
-                {
-                    // Se não for código TOTP válido, tentar como recovery code
-                    if (string.IsNullOrEmpty(user.TwoFactorRecoveryCodesHash))
-                    {
-                        return OperationResult.Failure("Invalid 2FA code or recovery code.");
-                    }
-                    var recoveryCodeHash = HashRecoveryCode(passwordOrCode);
-                    if (!VerifyRecoveryCode(recoveryCodeHash, user.TwoFactorRecoveryCodesHash))
-                    {
-                        return OperationResult.Failure("Invalid 2FA code or recovery code.");
-                    }
-                }
-            }
+            return OperationResult.Failure("A 2FA code or recovery code is required.");
+        }
+
+        var validTotp = false;
+        if (!string.IsNullOrEmpty(user.TwoFactorSecret))
+        {
+            var totp = new Totp(Base32Encoding.ToBytes(user.TwoFactorSecret));
+            validTotp = totp.VerifyTotp(passwordOrCode.Trim(), out _, new VerificationWindow(1, 1));
+        }
+
+        var validRecovery = !validTotp &&
+                            !string.IsNullOrEmpty(user.TwoFactorRecoveryCodesHash) &&
+                            VerifyRecoveryCode(HashRecoveryCode(passwordOrCode), user.TwoFactorRecoveryCodesHash);
+        if (!validTotp && !validRecovery)
+        {
+            return OperationResult.Failure("Invalid 2FA code or recovery code.");
         }
 
         user.DisableTwoFactor();

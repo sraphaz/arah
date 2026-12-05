@@ -14,7 +14,7 @@ Legenda: ✅ existe e há teste no repo · 🟡 existe parcialmente / sem prova 
 | Registro de instância | ⚠️ | `CoreController.cs` `POST /api/v1/core/instances` devolve `PrivateKeyPem` e `InstanceAuthToken` | Chave privada gerada no servidor e devolvida na resposta (TE-03) |
 | Heartbeat | 🟡 | `POST /core/instances/{id}/heartbeat` com header `X-Arah-Instance-Token` | Sem replay protection, sem rotação, sem expiração; token em memória |
 | Releases / diretório | 🟡 | `GET/POST /core/releases`, `/core/directory/territories` (SystemAdmin) | InMemory + seed (`CoreReleaseSeedHostedService`); sem assinatura de manifesto |
-| Falha se produção sem banco durável | ❌ | `appsettings.json` → `Persistence:Provider = InMemory`; `AddInfrastructure` cai para InMemory sem aviso | Uma subida de produção mal configurada perde dados silenciosamente. **Endereçado pelo PR TE-02a** |
+| Falha se produção sem banco durável | ❌ | `appsettings.json` → `Persistence:Provider = InMemory`; `AddInfrastructure` cai para InMemory sem aviso | Uma subida de produção mal configurada perde dados silenciosamente. **Endereçado pelo PR TE-25.1** (`PersistenceGuard`) |
 
 ## 2. Instância, deploy e IaC (F52/F54)
 

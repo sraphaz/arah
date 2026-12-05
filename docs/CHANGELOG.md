@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Segurança operacional — produção exige banco durável (2026-12-05)
+
+- A API recusa subir em `Production` com `Persistence:Provider` diferente de `Postgres` ou sem `ConnectionStrings:Postgres`. Antes, a falta da variável caía em InMemory e os dados sumiam no reinício. Staging, Development e Testing não mudam. TE-25.1 / AC-TE-25 (parcial).
+
 ### Planejamento — TE-00/TE-01 e piloto custo zero (2026-12-05)
 
 - Matriz de evidência código × proposta, revisão arquitetural (lacunas, ACs refinados, nova ordem do backlog) e proposta de piloto gratuito para 1–3 territórios numa célula (TE-25), mais o item de domínio do implementador (TE-26). Nada implementado ou implantado por este item. [Matriz](./handoff/territorial-expansion/EVIDENCE_MATRIX.md) · [Revisão](./handoff/territorial-expansion/REVIEW.md) · [Piloto](./handoff/territorial-expansion/FREE_TIER_PILOT.md).

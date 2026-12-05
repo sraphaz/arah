@@ -106,3 +106,5 @@ Toda configuração externa (secrets GitHub, Stripe, backup agendado, fechar iss
 ## Adendo — piloto custo zero (2026-12-05)
 
 [TE-25](../handoff/territorial-expansion/FREE_TIER_PILOT.md): uma célula compartilhada com 1–3 territórios em infraestrutura gratuita (VM ARM + compose portátil + R2 para mídia/backup), antes do Core durável. Proposta pendente de aprovação; matriz de evidência em [TE-00](../handoff/territorial-expansion/EVIDENCE_MATRIX.md).
+
+- **TE-25.1 (2026-12-05)**: `PersistenceGuard` — produção não sobe com InMemory ou sem connection string. Testes em `PersistenceGuardTests`. AC-TE-25 segue pending até o piloto completo.

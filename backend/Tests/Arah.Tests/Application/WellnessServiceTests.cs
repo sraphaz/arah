@@ -536,8 +536,11 @@ public sealed class WellnessServiceTests
         Assert.Contains(f.Dispatched, d => d.Kind == "wellness.space_request" && d.Recipients.Contains(owner));
 
         // Só quem cuida do espaço vê e responde os pedidos; o próprio espaço não precisa de pedido.
-        Assert.Equal(CommunityError.NotFound, (await f.Service.ListSpaceRequestsAsync(clara, space.Id, CancellationToken.None)).Error);
-        Assert.Equal(2, (await f.Service.ListSpaceRequestsAsync(owner, space.Id, CancellationToken.None)).Value!.Count);
+        Assert.Equal(CommunityError.NotFound, (await f.Service.ListSpaceRequestsAsync(clara, space.Id, 1, 20, CancellationToken.None)).Error);
+        Assert.Equal(2, (await f.Service.ListSpaceRequestsAsync(owner, space.Id, 1, 20, CancellationToken.None)).Value!.Items.Count);
+        var firstPage = (await f.Service.ListSpaceRequestsAsync(owner, space.Id, 1, 1, CancellationToken.None)).Value!;
+        Assert.Single(firstPage.Items);
+        Assert.True(firstPage.HasMore);
         Assert.Equal(2, (await f.Service.GetSpaceAsync(owner, space.Id, CancellationToken.None)).Value!.PendingRequests);
         Assert.Equal(CommunityError.NotFound, (await f.Service.DecideSpaceRequestAsync(clara, sound.Id, true, CancellationToken.None)).Error);
         Assert.Equal(WellnessSpaceApproval.NotNeeded, (await OfferAsync(f, owner, Offering(spaceId: space.Id))).SpaceApproval);
@@ -559,6 +562,11 @@ public sealed class WellnessServiceTests
             new WellnessSpaceInput("Casa da Praia", null, null, null, true, WellnessListingStatus.Active), CancellationToken.None)).Value!.Space;
         var moved = await f.Service.UpdateOfferingAsync(tomas, sound.Id, Offering(spaceId: other.Id), CancellationToken.None);
         Assert.Equal(WellnessSpaceApproval.Pending, moved.Value!.Offering.SpaceApproval);
+
+        // Uma resposta lida antes da troca (para o espaço antigo) não grava por cima do pedido novo.
+        Assert.False(await f.Repo.TryDecideSpaceRequestAsync(sound.Id, space.Id, WellnessSpaceApproval.Approved, DateTime.UtcNow, CancellationToken.None));
+        Assert.Equal(other.Id, (await f.Repo.GetOfferingAsync(sound.Id, CancellationToken.None))!.SpaceId);
+        Assert.Equal(WellnessSpaceApproval.Pending, (await f.Repo.GetOfferingAsync(sound.Id, CancellationToken.None))!.SpaceApproval);
     }
 
     [Fact]
@@ -634,6 +642,47 @@ public sealed class WellnessServiceTests
         // Quem bloqueou a autora não vê a avaliação.
         await f.Blocks.AddAsync(new UserBlock(ana, bia, DateTime.UtcNow), CancellationToken.None);
         Assert.Empty((await f.Service.ListReviewsAsync(ana, offering.Id, 1, 20, CancellationToken.None)).Value!.Items);
+        // E a média dela também não conta para quem bloqueou (lista e detalhe), só para os outros.
+        Assert.Equal(0, (await f.Service.GetOfferingAsync(ana, offering.Id, CancellationToken.None)).Value!.RatingCount);
+        var listed = await f.Service.ListOfferingsAsync(ana, f.TerritoryId, false, null, null, 1, 20, CancellationToken.None);
+        Assert.Equal(0, listed.Items.Single(i => i.Offering.Id == offering.Id).RatingCount);
+        Assert.Equal(1, (await f.Service.GetOfferingAsync(provider, offering.Id, CancellationToken.None)).Value!.RatingCount);
+    }
+
+    [Fact] // AC-F51-15
+    public async Task Export_HasEveryWellnessCollection_AndDeletingTheAccountErasesTheReviews()
+    {
+        var f = Create();
+        var bia = await MemberAsync(f, MembershipRole.Resident);
+        var clara = await MemberAsync(f, MembershipRole.Resident);
+        await f.Service.CreateSpaceAsync(bia, f.TerritoryId,
+            new WellnessSpaceInput("Quintal da Lua", null, null, null, false, WellnessListingStatus.Active), CancellationToken.None);
+        await OfferAsync(f, bia, Offering());
+        var yoga = await OfferAsync(f, clara, Offering());
+        var now = DateTime.UtcNow;
+        var past = new WellnessSession(Guid.NewGuid(), yoga.Id, f.TerritoryId, clara, null, now.AddHours(-3), 60, 8,
+            WellnessSessionStatus.Scheduled, now.AddDays(-2));
+        Assert.True(await f.Repo.TryAddSessionAsync(past, CancellationToken.None));
+        var done = new WellnessBooking(Guid.NewGuid(), past.Id, yoga.Id, f.TerritoryId, clara, bia, 0, 0, WellnessPaymentMode.Free,
+            WellnessBookingStatus.Confirmed, past.StartsAtUtc, null, now.AddDays(-2), now.AddDays(-2));
+        Assert.Equal(WellnessSpotOutcome.Done, await f.Repo.TryReserveAsync(done, 8, now.AddDays(-2), null, CancellationToken.None));
+        Assert.True((await f.Service.ReviewAsync(bia, done.Id, 5, "Saí leve.", CancellationToken.None)).IsSuccess);
+
+        var shared = new InMemorySharedStore();
+        var exporter = new CommunityDataExporter(f.Memberships, f.Accounts, new InMemoryDemandRepository(shared),
+            new InMemoryGroupBuyRepository(shared), new InMemoryStayRepository(shared), new InMemoryDeliveryRepository(shared),
+            wellness: f.Repo);
+        var export = await exporter.ExportAsync(bia, CancellationToken.None);
+        Assert.Equal("Quintal da Lua", Assert.Single(export.WellnessSpaces).Name);
+        Assert.Single(export.WellnessOfferings);
+        Assert.Equal(done.Id, Assert.Single(export.WellnessBookings).Id);
+        Assert.Equal("Saí leve.", Assert.Single(export.WellnessReviews).Comment);
+
+        var summary = await f.Service.RetireUserAsync(bia, new[] { f.TerritoryId }, CancellationToken.None);
+        Assert.Equal(1, summary.ReviewsDeleted);
+        Assert.Equal(0, summary.Unfinished);
+        Assert.Empty(await f.Repo.ListReviewsByUserAsync(bia, 0, 10, CancellationToken.None));
+        Assert.Equal(0, (await f.Service.GetOfferingAsync(clara, yoga.Id, CancellationToken.None)).Value!.RatingCount);
     }
 
     [Fact]
@@ -704,10 +753,21 @@ public sealed class WellnessServiceTests
         var far = new WellnessSession(Guid.NewGuid(), yoga.Id, f.TerritoryId, clara, null,
             DateTime.UtcNow.AddDays(f.Options.MaxDaysAhead + 60), 60, 8, WellnessSessionStatus.Scheduled, DateTime.UtcNow);
         Assert.True(await f.Repo.TryAddSessionAsync(far, CancellationToken.None));
+        // Mais horários que um lote da exclusão, para a leitura precisar avançar.
+        var start = DateTime.UtcNow.AddDays(10);
+        for (var i = 0; i < 520; i++)
+        {
+            Assert.True(await f.Repo.TryAddSessionAsync(new WellnessSession(Guid.NewGuid(), yoga.Id, f.TerritoryId, clara, null,
+                start.AddHours(2 * i), 60, 8, WellnessSessionStatus.Scheduled, DateTime.UtcNow), CancellationToken.None));
+        }
 
         var summary = await f.Service.RetireUserAsync(clara, new[] { f.TerritoryId }, CancellationToken.None);
 
-        Assert.Equal(2, summary.SessionsCancelled);
+        Assert.Equal(522, summary.SessionsCancelled);
+        Assert.Equal(0, summary.Unfinished);
+        // Depois da exclusão o serviço está pausado: um horário que chegasse atrasado não entra mais.
+        Assert.False(await f.Repo.TryAddSessionAsync(new WellnessSession(Guid.NewGuid(), yoga.Id, f.TerritoryId, clara, null,
+            DateTime.UtcNow.AddDays(5), 60, 8, WellnessSessionStatus.Scheduled, DateTime.UtcNow), CancellationToken.None));
         Assert.Equal(WellnessSessionStatus.Cancelled, (await f.Repo.GetSessionAsync(far.Id, CancellationToken.None))!.Status);
     }
 

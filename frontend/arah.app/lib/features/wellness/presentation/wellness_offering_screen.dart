@@ -233,7 +233,8 @@ class _Reviews extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     if (offering.ratingCount == 0) return const SizedBox.shrink();
-    final async = ref.watch(wellnessReviewsProvider(offering.id));
+    final state = ref.watch(wellnessReviewsProvider(offering.id));
+    final notifier = ref.read(wellnessReviewsProvider(offering.id).notifier);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -244,12 +245,14 @@ class _Reviews extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: ArahSpace.sm),
-        async.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Text(e is ApiException ? e.userMessage : l10n.errorLoad, style: context.type.bodySm),
-          data: (page) => Column(
+        if (state.items.isEmpty && state.isLoading)
+          const Center(child: CircularProgressIndicator())
+        else if (state.items.isEmpty && state.error != null)
+          Text(state.error is ApiException ? (state.error as ApiException).userMessage : l10n.errorLoad, style: context.type.bodySm)
+        else
+          Column(
             children: [
-              for (final r in page.items)
+              for (final r in state.items)
                 Padding(
                   padding: const EdgeInsets.only(bottom: ArahSpace.sm),
                   child: ArahCard(
@@ -275,9 +278,9 @@ class _Reviews extends ConsumerWidget {
                     ),
                   ),
                 ),
+              ...wellnessPagedFooter(context, state, notifier.loadMore),
             ],
           ),
-        ),
       ],
     );
   }

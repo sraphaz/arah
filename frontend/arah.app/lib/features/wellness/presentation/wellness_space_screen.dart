@@ -127,18 +127,21 @@ class _SpaceRequestsState extends ConsumerState<_SpaceRequests> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final async = ref.watch(wellnessSpaceRequestsProvider(widget.space.id));
+    final state = ref.watch(wellnessSpaceRequestsProvider(widget.space.id));
+    final notifier = ref.read(wellnessSpaceRequestsProvider(widget.space.id).notifier);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ArahEyebrow(l10n.wellnessSpaceRequests),
         const SizedBox(height: ArahSpace.sm),
-        async.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Text(e is ApiException ? e.userMessage : l10n.errorLoad, style: context.type.bodySm),
-          data: (requests) => Column(
+        if (state.items.isEmpty && state.isLoading)
+          const Center(child: CircularProgressIndicator())
+        else if (state.items.isEmpty && state.error != null)
+          Text(state.error is ApiException ? (state.error as ApiException).userMessage : l10n.errorLoad, style: context.type.bodySm)
+        else
+          Column(
             children: [
-              for (final o in requests)
+              for (final o in state.items)
                 Padding(
                   padding: const EdgeInsets.only(bottom: ArahSpace.sm),
                   child: ArahCard(
@@ -172,9 +175,9 @@ class _SpaceRequestsState extends ConsumerState<_SpaceRequests> {
                     ),
                   ),
                 ),
+              ...wellnessPagedFooter(context, state, notifier.loadMore),
             ],
           ),
-        ),
       ],
     );
   }

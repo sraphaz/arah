@@ -1797,6 +1797,6 @@
   "@wellnessSlotsOpenedSkipped": {"placeholders": {"count": {"type": "String"}, "skipped": {"type": "String"}}},
   "wellnessWeeksCount": "{count} semanas",
   "@wellnessWeeksCount": {"placeholders": {"count": {"type": "String"}}},
-  "wellnessStars": "{count} estrelas",
-  "@wellnessStars": {"placeholders": {"count": {"type": "String"}}}
+  "wellnessStars": "{count, plural, =1{1 estrela} other{{count} estrelas}}",
+  "@wellnessStars": {"placeholders": {"count": {"type": "int"}}}
 }

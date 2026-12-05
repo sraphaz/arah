@@ -141,11 +141,11 @@ class WellnessRepository {
   }
 
   /// Pedidos de outros profissionais para atender no espaço (quem cuida dele).
-  Future<List<WellnessOffering>> spaceRequests(String spaceId) async {
-    final response = await _client.get(_journey, 'spaces/${Uri.encodeComponent(spaceId)}/requests');
+  Future<WellnessPage<WellnessOffering>> spaceRequests(String spaceId, {int page = 1}) async {
+    final response = await _client.get(_journey, 'spaces/${Uri.encodeComponent(spaceId)}/requests',
+        queryParameters: {'pageNumber': page, 'pageSize': pageSize});
     _ensure(response.statusCode);
-    final data = response.data;
-    return data is List ? data.map(WellnessOffering.fromJson).whereType<WellnessOffering>().toList() : const [];
+    return WellnessPage.fromJson(response.data, WellnessOffering.fromJson);
   }
 
   Future<WellnessOffering> decideSpaceRequest(String offeringId, {required bool approve}) async {

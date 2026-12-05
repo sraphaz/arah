@@ -13,6 +13,15 @@ namespace Arah.Infrastructure.Postgres.Migrations
         {
             // Bem-estar (FASE51): pedido ao espaço (aprovação de quem cuida dele) e avaliações.
             migrationBuilder.AddColumn<int>(name: "SpaceApproval", table: "wellness_offerings", type: "integer", nullable: false, defaultValue: 0);
+            // Serviços que já estavam no espaço de outra pessoa entraram pela regra antiga (espaço aberto a outros
+            // profissionais), então contam como aceitos (2 = Approved), não como "não precisa" (0 = NotNeeded).
+            // Sem isto, um serviço de outra pessoa ficaria marcado como se fosse do próprio dono do espaço.
+            migrationBuilder.Sql(
+                """
+                UPDATE wellness_offerings o SET "SpaceApproval" = 2
+                FROM wellness_spaces s
+                WHERE o."SpaceId" = s."Id" AND o."ProviderUserId" <> s."OwnerUserId";
+                """);
             migrationBuilder.DropIndex(name: "IX_wellness_offerings_SpaceId", table: "wellness_offerings");
             migrationBuilder.CreateIndex(name: "IX_wellness_offerings_SpaceId_SpaceApproval", table: "wellness_offerings", columns: new[] { "SpaceId", "SpaceApproval" });
 

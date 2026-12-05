@@ -68,13 +68,19 @@ final wellnessSessionBookingsProvider = FutureProvider.autoDispose.family<List<W
   (ref, sessionId) => ref.watch(wellnessRepositoryProvider).sessionBookings(sessionId),
 );
 
-final wellnessSpaceRequestsProvider = FutureProvider.autoDispose.family<List<WellnessOffering>, String>(
-  (ref, spaceId) => ref.watch(wellnessRepositoryProvider).spaceRequests(spaceId),
-);
+/// Pedidos de outros profissionais para atender no espaço, em páginas.
+final wellnessSpaceRequestsProvider = StateNotifierProvider.autoDispose
+    .family<PagedListNotifier<WellnessOffering>, PagedListState<WellnessOffering>, String>((ref, spaceId) {
+  final repo = ref.watch(wellnessRepositoryProvider);
+  return PagedListNotifier<WellnessOffering>((page) => _paged(repo.spaceRequests(spaceId, page: page)), (o) => o.id);
+});
 
-final wellnessReviewsProvider = FutureProvider.autoDispose.family<WellnessPage<WellnessReview>, String>(
-  (ref, offeringId) => ref.watch(wellnessRepositoryProvider).reviews(offeringId),
-);
+/// Avaliações do serviço, mais recentes primeiro, em páginas.
+final wellnessReviewsProvider = StateNotifierProvider.autoDispose
+    .family<PagedListNotifier<WellnessReview>, PagedListState<WellnessReview>, String>((ref, offeringId) {
+  final repo = ref.watch(wellnessRepositoryProvider);
+  return PagedListNotifier<WellnessReview>((page) => _paged(repo.reviews(offeringId, page: page)), (r) => r.id);
+});
 
 /// Ações que sobrevivem à tela: listas e detalhes se atualizam mesmo se a pessoa já saiu.
 class WellnessActions {

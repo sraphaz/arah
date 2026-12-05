@@ -17,6 +17,9 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - **Fotos e vídeo** em espaços e serviços.
 - **LGPD**: a exportação de dados inclui o bem-estar. Ao excluir a conta, espaços e serviços saem do ar e horários e vagas futuras são cancelados (com reembolso e aviso). As avaliações da pessoa são apagadas. Todos os horários futuros são cancelados, mesmo os abertos além da janela de publicação atual.
 - **Agenda do espaço**: um horário continua na agenda do espaço onde foi aberto, mesmo que o serviço mude de espaço depois.
+- **Exclusão segura**: se algum horário ou vaga não puder ser cancelado na hora, a conta não é anonimizada e a pessoa tenta de novo. Um horário que chegue depois que o serviço saiu do ar não entra.
+- **Pedidos e avaliações em páginas**: a lista de pedidos do espaço e as avaliações do serviço carregam mais sob demanda. A média não conta avaliações de quem a pessoa bloqueou. Responder um pedido que mudou enquanto a tela estava aberta dá aviso em vez de gravar por cima.
+- **Serviços antigos**: os que já estavam no espaço de outra pessoa ficam como aceitos na migração.
 
 ### Adicionado — Bem-estar: espaços, profissionais, agenda e pagamento (2026-12-05)
 

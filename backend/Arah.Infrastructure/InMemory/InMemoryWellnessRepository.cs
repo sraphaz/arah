@@ -131,6 +131,8 @@ public sealed class InMemoryWellnessRepository : IWellnessRepository
     {
         lock (Gate)
         {
+            if (_store.WellnessOfferings.FirstOrDefault(o => o.Id == session.OfferingId)?.Status != WellnessListingStatus.Active)
+                return Task.FromResult(false);
             if (_store.WellnessSessions.Any(s => s.ProviderUserId == session.ProviderUserId && s.Status == WellnessSessionStatus.Scheduled &&
                                                  s.Overlaps(session.StartsAtUtc, session.EndsAtUtc)))
                 return Task.FromResult(false);
@@ -388,13 +390,31 @@ public sealed class InMemoryWellnessRepository : IWellnessRepository
         return Task.CompletedTask;
     }
 
-    public Task<IReadOnlyList<WellnessOffering>> ListPendingForSpaceAsync(Guid spaceId, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<WellnessOffering>> ListPendingForSpaceAsync(Guid spaceId, int skip, int take, CancellationToken cancellationToken)
     {
         lock (Gate)
-            return Task.FromResult<IReadOnlyList<WellnessOffering>>(_store.WellnessOfferings
-                .Where(o => o.SpaceId == spaceId && o.SpaceApproval == WellnessSpaceApproval.Pending && o.Status == WellnessListingStatus.Active)
-                .OrderBy(o => o.UpdatedAtUtc).ThenBy(o => o.Id).Select(Copy).ToList());
+            return Task.FromResult<IReadOnlyList<WellnessOffering>>(PendingFor(spaceId)
+                .OrderBy(o => o.UpdatedAtUtc).ThenBy(o => o.Id).Skip(skip).Take(take).Select(Copy).ToList());
     }
+
+    public Task<int> CountPendingForSpaceAsync(Guid spaceId, CancellationToken cancellationToken)
+    {
+        lock (Gate) return Task.FromResult(PendingFor(spaceId).Count());
+    }
+
+    public Task<bool> TryDecideSpaceRequestAsync(Guid offeringId, Guid spaceId, WellnessSpaceApproval decision, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            var stored = _store.WellnessOfferings.FirstOrDefault(o => o.Id == offeringId);
+            if (stored is null || stored.SpaceId != spaceId || stored.SpaceApproval != WellnessSpaceApproval.Pending) return Task.FromResult(false);
+            stored.SetSpaceApproval(decision, nowUtc);
+            return Task.FromResult(true);
+        }
+    }
+
+    private IEnumerable<WellnessOffering> PendingFor(Guid spaceId) => _store.WellnessOfferings
+        .Where(o => o.SpaceId == spaceId && o.SpaceApproval == WellnessSpaceApproval.Pending && o.Status == WellnessListingStatus.Active);
 
     public Task<bool> TryAddReviewAsync(WellnessReview review, CancellationToken cancellationToken)
     {
@@ -415,11 +435,11 @@ public sealed class InMemoryWellnessRepository : IWellnessRepository
                 .Skip(skip).Take(take).ToList());
     }
 
-    public Task<IReadOnlyDictionary<Guid, (double Average, int Count)>> RatingsAsync(IReadOnlyCollection<Guid> offeringIds, CancellationToken cancellationToken)
+    public Task<IReadOnlyDictionary<Guid, (double Average, int Count)>> RatingsAsync(IReadOnlyCollection<Guid> offeringIds, IReadOnlyCollection<Guid> excludedUserIds, CancellationToken cancellationToken)
     {
         lock (Gate)
             return Task.FromResult<IReadOnlyDictionary<Guid, (double Average, int Count)>>(_store.WellnessReviews
-                .Where(r => offeringIds.Contains(r.OfferingId))
+                .Where(r => offeringIds.Contains(r.OfferingId) && !excludedUserIds.Contains(r.UserId))
                 .GroupBy(r => r.OfferingId)
                 .ToDictionary(g => g.Key, g => (g.Average(r => (double)r.Rating), g.Count())));
     }
@@ -438,10 +458,11 @@ public sealed class InMemoryWellnessRepository : IWellnessRepository
                 .Skip(skip).Take(take).Select(Copy).ToList());
     }
 
-    public Task<IReadOnlyList<WellnessReview>> ListReviewsByUserAsync(Guid userId, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<WellnessReview>> ListReviewsByUserAsync(Guid userId, int skip, int take, CancellationToken cancellationToken)
     {
         lock (Gate)
-            return Task.FromResult<IReadOnlyList<WellnessReview>>(_store.WellnessReviews.Where(r => r.UserId == userId).OrderBy(r => r.CreatedAtUtc).ToList());
+            return Task.FromResult<IReadOnlyList<WellnessReview>>(_store.WellnessReviews.Where(r => r.UserId == userId)
+                .OrderBy(r => r.CreatedAtUtc).ThenBy(r => r.Id).Skip(skip).Take(take).ToList());
     }
 
     public Task<int> DeleteReviewsByUserAsync(Guid userId, CancellationToken cancellationToken)

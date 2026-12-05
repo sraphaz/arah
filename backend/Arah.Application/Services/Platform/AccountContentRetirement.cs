@@ -18,7 +18,11 @@ public sealed record AccountContentRetirementSummary(
     int DeliveriesCancelled,
     int DeliveriesReleased,
     int CourierProfilesPaused,
-    Arah.Application.Services.Wellness.WellnessRetirementSummary? Wellness = null);
+    Arah.Application.Services.Wellness.WellnessRetirementSummary? Wellness = null)
+{
+    /// <summary>Algo ficou aberto (ex.: um horário que não pôde ser cancelado agora): a exclusão deve tentar de novo.</summary>
+    public bool HasUnfinished => (Wellness?.Unfinished ?? 0) > 0;
+}
 
 /// <summary>
 /// Exclusão de conta (LGPD): apaga a conta de recebimento (CPF/CNPJ, nome e chave Pix) e encerra o

@@ -58,7 +58,13 @@ public sealed class AccountDeletionService
         // do outro lado. Feito enquanto ela ainda é membro, com as regras de cada função.
         if (_contentRetirement is not null)
         {
-            await _contentRetirement.RetireAsync(userId, cancellationToken);
+            var retired = await _contentRetirement.RetireAsync(userId, cancellationToken);
+            // Sem anonimizar enquanto houver algo aberto: quem agendou ficaria sem cancelamento nem reembolso.
+            // O que já foi encerrado continua encerrado; a nova tentativa só pega o que sobrou.
+            if (retired.HasUnfinished)
+            {
+                return Result<bool>.Failure("Some bookings could not be closed right now. Please try again in a few minutes.");
+            }
         }
 
         // Anonimizar dados pessoais do usuário

@@ -101,21 +101,6 @@ Widget? _loadingOrError<T>(BuildContext context, PagedListState<T> state, List<W
   return null;
 }
 
-List<Widget> _footer<T>(BuildContext context, PagedListState<T> state, VoidCallback loadMore) {
-  final l10n = AppLocalizations.of(context)!;
-  return [
-    if (state.loadMoreFailed) Text(l10n.demandLoadMoreFailed, style: context.type.caption, textAlign: TextAlign.center),
-    if (state.hasMore)
-      Center(
-        child: ArahButton(
-          label: state.loadMoreFailed ? l10n.tryAgain : l10n.loadMore,
-          kind: ArahButtonKind.ghost,
-          size: ArahButtonSize.sm,
-          onPressed: state.isLoadingMore ? null : loadMore,
-        ),
-      ),
-  ];
-}
 
 class _SpacesTab extends ConsumerWidget {
   const _SpacesTab({super.key, required this.territoryId, required this.header});
@@ -143,7 +128,7 @@ class _SpacesTab extends ConsumerWidget {
             onTap: () => context.push('/wellness/spaces/${space.id}'),
             onAgenda: () => context.push('/wellness/spaces/${space.id}'),
           ),
-        ..._footer(context, state, notifier.loadMore),
+        ...wellnessPagedFooter(context, state, notifier.loadMore),
       ],
     );
   }
@@ -201,7 +186,7 @@ class _ProvidersTab extends ConsumerWidget {
             onTap: () => context.push('/wellness/offerings/${offering.id}'),
             onBook: offering.isProvider ? null : () => context.push('/wellness/offerings/${offering.id}'),
           ),
-        ..._footer(context, state, notifier.loadMore),
+        ...wellnessPagedFooter(context, state, notifier.loadMore),
       ],
     );
   }
@@ -251,11 +236,11 @@ class _AgendaList extends ConsumerWidget {
         if (upcoming.items.isEmpty)
           ArahEmptyState(symbol: 'calendar_month', title: l10n.wellnessEmptyAgenda, description: l10n.wellnessEmptyAgendaHint),
         for (final booking in upcoming.items) WellnessBookingCard(territoryId: territoryId, booking: booking),
-        ..._footer(context, upcoming, upcomingNotifier.loadMore),
+        ...wellnessPagedFooter(context, upcoming, upcomingNotifier.loadMore),
         if (past.items.isNotEmpty) ...[
           ArahEyebrow(l10n.wellnessPastBookings),
           for (final booking in past.items) WellnessBookingCard(territoryId: territoryId, booking: booking),
-          ..._footer(context, past, pastNotifier.loadMore),
+          ...wellnessPagedFooter(context, past, pastNotifier.loadMore),
         ],
       ],
     );
@@ -455,12 +440,13 @@ class _ReviewDialogState extends State<_ReviewDialog> {
         children: [
           Text(widget.title, style: context.type.bodySm),
           const SizedBox(height: ArahSpace.sm),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          // Quebra a linha em telas estreitas em vez de encolher os alvos de toque.
+          Wrap(
+            alignment: WrapAlignment.center,
             children: [
               for (var i = 1; i <= 5; i++)
                 IconButton(
-                  tooltip: l10n.wellnessStars('$i'),
+                  tooltip: l10n.wellnessStars(i),
                   onPressed: () => setState(() => _rating = i),
                   icon: ArahMaterialSymbol('star', size: 30,
                       color: i <= _rating ? ArahTone.alert.color : context.appColors.onSurfaceVariant, fill: i <= _rating ? 1 : 0),

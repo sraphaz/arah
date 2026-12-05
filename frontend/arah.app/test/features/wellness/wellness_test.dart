@@ -282,4 +282,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Nenhum horário com vaga agora.'), findsOneWidget);
   });
+
+  test('estrelas da avaliação usam singular e plural', () {
+    final pt = lookupAppLocalizations(const Locale('pt'));
+    final en = lookupAppLocalizations(const Locale('en'));
+    expect(pt.wellnessStars(1), '1 estrela');
+    expect(pt.wellnessStars(4), '4 estrelas');
+    expect(en.wellnessStars(1), '1 star');
+    expect(en.wellnessStars(5), '5 stars');
+  });
 }

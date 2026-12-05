@@ -55,19 +55,19 @@ acceptance:
     when: "Quando um profissional quer atender no espaço de outra pessoa"
     then: "o serviço fica pendente e quem cuida do espaço é avisado; só ela vê e responde os pedidos; antes do aceite (ou recusado) não abre horários ali e não aparece na lista do espaço; aceite e recusa avisam o profissional; trocar de espaço refaz o pedido e os horários já abertos continuam na agenda do espaço onde foram abertos; a configuração pode aceitar na hora"
     status: covered
-    covered_by: "FullyQualifiedName~WellnessServiceTests.SpaceOwner_ApprovesOrRejects_AndTheProviderIsNotified|FullyQualifiedName~WellnessServiceTests.SpaceApproval_CanBeTurnedOff_ByConfiguration|FullyQualifiedName~WellnessServiceTests.Space_TakesOtherProviders_OnlyWhenOpen_AndShowsTheirTimesInItsAgenda|FullyQualifiedName~WellnessServiceTests.MovingAnOffering_KeepsItsOpenTimes_InTheSpaceWhereTheyWereOpened"
+    covered_by: "FullyQualifiedName~WellnessServiceTests.SpaceOwner_ApprovesOrRejects_AndTheProviderIsNotified|FullyQualifiedName~WellnessServiceTests.SpaceApproval_CanBeTurnedOff_ByConfiguration|FullyQualifiedName~WellnessServiceTests.Space_TakesOtherProviders_OnlyWhenOpen_AndShowsTheirTimesInItsAgenda|FullyQualifiedName~WellnessServiceTests.MovingAnOffering_KeepsItsOpenTimes_InTheSpaceWhereTheyWereOpened|FullyQualifiedName~WellnessApiTests.SpaceRequests_WeeklyTimes_AndReviews_OverHttp"
   - id: AC-F51-13
     then: "o horário se repete toda semana até o teto configurado; semanas que cruzam com outro horário ou passam dos dias à frente ficam de fora e são contadas"
     status: covered
-    covered_by: "FullyQualifiedName~WellnessServiceTests.WeeklyRepeat_OpensEveryWeek_SkippingOverlapsAndTheLimit"
+    covered_by: "FullyQualifiedName~WellnessServiceTests.WeeklyRepeat_OpensEveryWeek_SkippingOverlapsAndTheLimit|FullyQualifiedName~WellnessApiTests.SpaceRequests_WeeklyTimes_AndReviews_OverHttp"
   - id: AC-F51-14
-    then: "só quem participou avalia, depois do atendimento e dentro do prazo, uma vez; nota fora de 1 a 5 é recusada; média e quantidade aparecem no serviço; avaliação de quem a pessoa bloqueou some"
+    then: "só quem participou avalia, depois do atendimento e dentro do prazo, uma vez; nota fora de 1 a 5 é recusada; média e quantidade aparecem no serviço; avaliação de quem a pessoa bloqueou some da lista e da média"
     status: covered
-    covered_by: "FullyQualifiedName~WellnessServiceTests.Reviews_OnlyAfterTheSession_OncePerBooking_AndFeedTheRating"
+    covered_by: "FullyQualifiedName~WellnessServiceTests.Reviews_OnlyAfterTheSession_OncePerBooking_AndFeedTheRating|FullyQualifiedName~WellnessApiTests.SpaceRequests_WeeklyTimes_AndReviews_OverHttp"
   - id: AC-F51-15
     then: "excluir a conta pausa espaços e serviços, cancela todos os horários futuros como profissional, mesmo além da janela de publicação atual (reembolsando quem pagou) e vagas futuras como participante, e apaga as avaliações; a exportação inclui espaços, serviços, agendamentos e avaliações"
     status: covered
-    covered_by: "FullyQualifiedName~WellnessServiceTests.DeletingTheAccount_ClosesWellness_ForBothSides|FullyQualifiedName~WellnessServiceTests.DeletingTheAccount_CancelsEveryFutureTime_EvenBeyondTheCurrentPublishingWindow"
+    covered_by: "FullyQualifiedName~WellnessServiceTests.DeletingTheAccount_ClosesWellness_ForBothSides|FullyQualifiedName~WellnessServiceTests.DeletingTheAccount_CancelsEveryFutureTime_EvenBeyondTheCurrentPublishingWindow|FullyQualifiedName~WellnessServiceTests.Export_HasEveryWellnessCollection_AndDeletingTheAccountErasesTheReviews"
   - id: AC-F51-8
     then: "horários respeitam antecedência mínima e o máximo de dias à frente da configuração e não cruzam com outros do mesmo profissional; configuração fora de faixa falha na subida"
     status: covered

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/design_system.dart';
+import '../../../core/providers/paged_list.dart';
 import '../../../core/utils/money.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../media/data/media_item.dart';
@@ -372,4 +373,21 @@ class WellnessRating extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Rodapé das listas em páginas: "Carregar mais" enquanto houver, e o aviso quando a próxima página falha.
+List<Widget> wellnessPagedFooter<T>(BuildContext context, PagedListState<T> state, VoidCallback loadMore) {
+  final l10n = AppLocalizations.of(context)!;
+  return [
+    if (state.loadMoreFailed) Text(l10n.demandLoadMoreFailed, style: context.type.caption, textAlign: TextAlign.center),
+    if (state.hasMore)
+      Center(
+        child: ArahButton(
+          label: state.loadMoreFailed ? l10n.tryAgain : l10n.loadMore,
+          kind: ArahButtonKind.ghost,
+          size: ArahButtonSize.sm,
+          onPressed: state.isLoadingMore ? null : loadMore,
+        ),
+      ),
+  ];
 }

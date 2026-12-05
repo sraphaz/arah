@@ -9498,8 +9498,8 @@ abstract class AppLocalizations {
   /// No description provided for @wellnessStars.
   ///
   /// In pt, this message translates to:
-  /// **'{count} estrelas'**
-  String wellnessStars(String count);
+  /// **'{count, plural, =1{1 estrela} other{{count} estrelas}}'**
+  String wellnessStars(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -134,7 +134,7 @@ public sealed class CommunityDataExporter
             : await AllAsync((skip, take) => _wellness.ListAllBookingsByUserAsync(userId, skip, take, ct));
         var wellnessReviews = _wellness is null
             ? Array.Empty<Arah.Domain.Wellness.WellnessReview>()
-            : await _wellness.ListReviewsByUserAsync(userId, ct);
+            : await AllAsync((skip, take) => _wellness.ListReviewsByUserAsync(userId, skip, take, ct));
 
         var fiscalProfiles = _fiscalProfiles is null
             ? Array.Empty<Arah.Domain.Fiscal.MerchantFiscalProfile>()

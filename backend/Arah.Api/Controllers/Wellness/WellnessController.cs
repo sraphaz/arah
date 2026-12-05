@@ -193,13 +193,16 @@ public sealed class WellnessController : ControllerBase
 
     /// <summary>Pedidos de outros profissionais para atender no espaço (só quem cuida do espaço).</summary>
     [HttpGet("spaces/{spaceId:guid}/requests")]
-    [ProducesResponseType(typeof(IReadOnlyList<WellnessOfferingResponse>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<IReadOnlyList<WellnessOfferingResponse>>> SpaceRequests(Guid spaceId, CancellationToken cancellationToken)
+    [ProducesResponseType(typeof(ListWellnessOfferingsResponse), StatusCodes.Status200OK)]
+    public async Task<ActionResult<ListWellnessOfferingsResponse>> SpaceRequests(
+        Guid spaceId, CancellationToken cancellationToken, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 20)
     {
         var userId = await UserIdAsync(cancellationToken);
         if (userId is null) return Unauthorized();
-        var result = await _service.ListSpaceRequestsAsync(userId.Value, spaceId, cancellationToken);
-        return result.IsSuccess ? Ok(await OfferingsAsync(result.Value!, cancellationToken)) : Failure(result.Error!.Value, result.Message);
+        var result = await _service.ListSpaceRequestsAsync(userId.Value, spaceId, pageNumber, pageSize, cancellationToken);
+        return result.IsSuccess
+            ? Ok(new ListWellnessOfferingsResponse(await OfferingsAsync(result.Value!.Items, cancellationToken), result.Value.HasMore))
+            : Failure(result.Error!.Value, result.Message);
     }
 
     /// <summary>Quem cuida do espaço aceita ou recusa o serviço (approve). O profissional é avisado.</summary>

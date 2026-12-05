@@ -116,6 +116,12 @@ public sealed class PostgresWellnessRepository : IWellnessRepository
             // conferidos e gravados ao mesmo tempo.
             await _db.Database.ExecuteSqlInterpolatedAsync(
                 $"SELECT pg_advisory_xact_lock(hashtext({"wellness-provider:" + session.ProviderUserId}))", cancellationToken);
+            // O serviço precisa estar no ar agora, com a linha travada para leitura: a exclusão da conta (que pausa o
+            // serviço) espera este horário entrar, e então o encontra ao cancelar; ou chega antes, e ele não entra.
+            var offeringStatus = await _db.Database
+                .SqlQuery<int>($"""SELECT o."Status" AS "Value" FROM wellness_offerings o WHERE o."Id" = {session.OfferingId} FOR SHARE""")
+                .ToListAsync(cancellationToken);
+            if (offeringStatus.Count == 0 || offeringStatus[0] != (int)WellnessListingStatus.Active) return WellnessSpotOutcome.NotAllowed;
             var overlaps = await _db.WellnessSessions.AnyAsync(
                 s => s.ProviderUserId == session.ProviderUserId && s.Status == Scheduled &&
                      s.StartsAtUtc < session.EndsAtUtc && session.StartsAtUtc < s.EndsAtUtc,
@@ -394,14 +400,31 @@ public sealed class PostgresWellnessRepository : IWellnessRepository
             cancellationToken);
     }
 
-    public async Task<IReadOnlyList<WellnessOffering>> ListPendingForSpaceAsync(Guid spaceId, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<WellnessOffering>> ListPendingForSpaceAsync(Guid spaceId, int skip, int take, CancellationToken cancellationToken)
+    {
+        var rows = await PendingFor(spaceId)
+            .OrderBy(o => o.UpdatedAtUtc).ThenBy(o => o.Id).Skip(skip).Take(take).ToListAsync(cancellationToken);
+        return rows.Select(r => r.ToDomain()).ToList();
+    }
+
+    public Task<int> CountPendingForSpaceAsync(Guid spaceId, CancellationToken cancellationToken) =>
+        PendingFor(spaceId).CountAsync(cancellationToken);
+
+    public async Task<bool> TryDecideSpaceRequestAsync(Guid offeringId, Guid spaceId, WellnessSpaceApproval decision, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        var pending = (int)WellnessSpaceApproval.Pending;
+        var value = (int)decision;
+        var changed = await _db.WellnessOfferings
+            .Where(o => o.Id == offeringId && o.SpaceId == spaceId && o.SpaceApproval == pending)
+            .ExecuteUpdateAsync(s => s.SetProperty(o => o.SpaceApproval, value).SetProperty(o => o.UpdatedAtUtc, nowUtc), cancellationToken);
+        return changed == 1;
+    }
+
+    private IQueryable<WellnessOfferingRecord> PendingFor(Guid spaceId)
     {
         var pending = (int)WellnessSpaceApproval.Pending;
         var active = (int)WellnessListingStatus.Active;
-        var rows = await _db.WellnessOfferings.AsNoTracking()
-            .Where(o => o.SpaceId == spaceId && o.SpaceApproval == pending && o.Status == active)
-            .OrderBy(o => o.UpdatedAtUtc).ThenBy(o => o.Id).ToListAsync(cancellationToken);
-        return rows.Select(r => r.ToDomain()).ToList();
+        return _db.WellnessOfferings.AsNoTracking().Where(o => o.SpaceId == spaceId && o.SpaceApproval == pending && o.Status == active);
     }
 
     public async Task<bool> TryAddReviewAsync(WellnessReview review, CancellationToken cancellationToken)
@@ -426,11 +449,11 @@ public sealed class PostgresWellnessRepository : IWellnessRepository
         return rows.Select(r => r.ToDomain()).ToList();
     }
 
-    public async Task<IReadOnlyDictionary<Guid, (double Average, int Count)>> RatingsAsync(IReadOnlyCollection<Guid> offeringIds, CancellationToken cancellationToken)
+    public async Task<IReadOnlyDictionary<Guid, (double Average, int Count)>> RatingsAsync(IReadOnlyCollection<Guid> offeringIds, IReadOnlyCollection<Guid> excludedUserIds, CancellationToken cancellationToken)
     {
         if (offeringIds.Count == 0) return new Dictionary<Guid, (double, int)>();
         var rows = await _db.WellnessReviews.AsNoTracking()
-            .Where(r => offeringIds.Contains(r.OfferingId))
+            .Where(r => offeringIds.Contains(r.OfferingId) && !excludedUserIds.Contains(r.UserId))
             .GroupBy(r => r.OfferingId)
             .Select(g => new { g.Key, Average = g.Average(r => (double)r.Rating), Count = g.Count() })
             .ToListAsync(cancellationToken);
@@ -451,9 +474,10 @@ public sealed class PostgresWellnessRepository : IWellnessRepository
         return rows.Select(r => r.ToDomain()).ToList();
     }
 
-    public async Task<IReadOnlyList<WellnessReview>> ListReviewsByUserAsync(Guid userId, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<WellnessReview>> ListReviewsByUserAsync(Guid userId, int skip, int take, CancellationToken cancellationToken)
     {
-        var rows = await _db.WellnessReviews.AsNoTracking().Where(r => r.UserId == userId).OrderBy(r => r.CreatedAtUtc).ToListAsync(cancellationToken);
+        var rows = await _db.WellnessReviews.AsNoTracking().Where(r => r.UserId == userId)
+            .OrderBy(r => r.CreatedAtUtc).ThenBy(r => r.Id).Skip(skip).Take(take).ToListAsync(cancellationToken);
         return rows.Select(r => r.ToDomain()).ToList();
     }
 

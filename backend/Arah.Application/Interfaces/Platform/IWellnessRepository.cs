@@ -141,7 +141,16 @@ public interface IWellnessRepository
     Task MarkRefundedAsync(Guid bookingId, DateTime nowUtc, CancellationToken cancellationToken);
 
     /// <summary>Serviços de outros profissionais esperando a resposta do espaço.</summary>
-    Task<IReadOnlyList<WellnessOffering>> ListPendingForSpaceAsync(Guid spaceId, CancellationToken cancellationToken);
+    Task<IReadOnlyList<WellnessOffering>> ListPendingForSpaceAsync(Guid spaceId, int skip, int take, CancellationToken cancellationToken);
+
+    /// <summary>Quantos pedidos o espaço tem esperando resposta.</summary>
+    Task<int> CountPendingForSpaceAsync(Guid spaceId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Responde o pedido só se ele ainda estiver pendente para este espaço (o profissional pode ter mudado de
+    /// espaço ou alguém já respondido). Grava na hora; devolve se mudou.
+    /// </summary>
+    Task<bool> TryDecideSpaceRequestAsync(Guid offeringId, Guid spaceId, WellnessSpaceApproval decision, DateTime nowUtc, CancellationToken cancellationToken);
 
     /// <summary>Grava a avaliação se o agendamento ainda não tiver uma (uma por agendamento).</summary>
     Task<bool> TryAddReviewAsync(WellnessReview review, CancellationToken cancellationToken);
@@ -150,7 +159,7 @@ public interface IWellnessRepository
     Task<IReadOnlyList<WellnessReview>> ListReviewsAsync(Guid offeringId, IReadOnlyCollection<Guid> excludedUserIds, int skip, int take, CancellationToken cancellationToken);
 
     /// <summary>Média e quantidade de avaliações por serviço.</summary>
-    Task<IReadOnlyDictionary<Guid, (double Average, int Count)>> RatingsAsync(IReadOnlyCollection<Guid> offeringIds, CancellationToken cancellationToken);
+    Task<IReadOnlyDictionary<Guid, (double Average, int Count)>> RatingsAsync(IReadOnlyCollection<Guid> offeringIds, IReadOnlyCollection<Guid> excludedUserIds, CancellationToken cancellationToken);
 
     /// <summary>Quais destes agendamentos já foram avaliados.</summary>
     Task<IReadOnlySet<Guid>> ReviewedBookingIdsAsync(IReadOnlyCollection<Guid> bookingIds, CancellationToken cancellationToken);
@@ -159,7 +168,7 @@ public interface IWellnessRepository
     Task<IReadOnlyList<WellnessBooking>> ListAllBookingsByUserAsync(Guid userId, int skip, int take, CancellationToken cancellationToken);
 
     /// <summary>Avaliações que a pessoa escreveu (exportação).</summary>
-    Task<IReadOnlyList<WellnessReview>> ListReviewsByUserAsync(Guid userId, CancellationToken cancellationToken);
+    Task<IReadOnlyList<WellnessReview>> ListReviewsByUserAsync(Guid userId, int skip, int take, CancellationToken cancellationToken);
 
     /// <summary>Apaga as avaliações que a pessoa escreveu (exclusão da conta). Grava na hora.</summary>
     Task<int> DeleteReviewsByUserAsync(Guid userId, CancellationToken cancellationToken);

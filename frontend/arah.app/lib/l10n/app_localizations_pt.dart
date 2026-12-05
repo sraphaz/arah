@@ -5082,7 +5082,13 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String wellnessStars(String count) {
-    return '${count} estrelas';
+  String wellnessStars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count estrelas',
+      one: '1 estrela',
+    );
+    return '$_temp0';
   }
 }

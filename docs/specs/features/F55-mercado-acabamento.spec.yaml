@@ -1,5 +1,5 @@
 id: F55-mercado-acabamento
-version: "1.0.0"
+version: "1.0.1"
 title: "FASE55 — Mercado: estoque, e-mail de pedido após o pagamento, links configuráveis e chaves por território"
 owner: backend
 status: active
@@ -15,7 +15,7 @@ intent: |
 acceptance:
   - id: AC-F55A-1
     when: "Quando a loja controla o estoque de um produto"
-    then: "carrinho e pedido não aceitam mais do que sobra, contando os pedidos não pagos dos últimos Marketplace:CheckoutHoldMinutes minutos; faltando unidade, nenhum pedido é criado; pedido não pago mais antigo que isso não segura unidades; zerado o item fica OutOfStock e volta a Active com reposição"
+    then: "carrinho e pedido não aceitam mais do que sobra, contando os pedidos não pagos dos últimos Marketplace:CheckoutHoldMinutes minutos; faltando unidade, nenhum pedido é criado; pedido não pago mais antigo que isso não segura unidades; zerado o item fica OutOfStock e volta a Active com reposição; no app, o esgotado aparece na grade sem o botão de pôr na sacola"
     status: covered
     covered_by: "FullyQualifiedName~StockTests"
   - id: AC-F55A-2
@@ -45,3 +45,4 @@ links:
   tests:
     - "FullyQualifiedName~StockTests"
     - "FullyQualifiedName~MarketplaceStockAndEmailTests"
+    - "frontend/arah.app/test/features/marketplace/presentation/marketplace_screen_test.dart"

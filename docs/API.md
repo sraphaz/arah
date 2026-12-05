@@ -1,35 +1,80 @@
 # API
 
+> Visão rápida das rotas principais. A lista completa e sempre atualizada está no **Swagger** da API (`/swagger` em desenvolvimento). Detalhes por área: [api/60_API_LÓGICA_NEGÓCIO_INDEX.md](./api/60_API_LÓGICA_NEGÓCIO_INDEX.md). Estado de cada função no app: [FEATURE_MATRIX_API_BFF_APP.md](./FEATURE_MATRIX_API_BFF_APP.md).
+>
+> O app não chama a API direto: passa pelo **BFF** (`/api/v2/journeys/...`), que agrega as chamadas por jornada.
+
+**Atualizado**: 2026-12-05
+
 ## Endpoints Principais
 
-### Autenticação
+### Autenticação (`/api/v1/auth`)
 
-- `POST /api/v1/auth/register` - Registrar usuário
-- `POST /api/v1/auth/login` - Login
-- `POST /api/v1/auth/refresh-token` - Renovar token
+- `POST /api/v1/auth/check-email` - Verificar se o e-mail já tem conta
+- `POST /api/v1/auth/signup` - Criar conta (e-mail e senha)
+- `POST /api/v1/auth/login` - Entrar (e-mail e senha)
+- `POST /api/v1/auth/social` - Entrar com Google/Apple
+- `POST /api/v1/auth/refresh` - Renovar sessão (refresh token de uso único; revogado → 401)
+- `POST /api/v1/auth/forgot-password` - Pedir link de nova senha (resposta igual exista ou não a conta)
+- `POST /api/v1/auth/reset-password` - Trocar a senha com o link assinado (uso único)
+- `POST /api/v1/auth/2fa/setup` · `2fa/confirm` · `2fa/verify` · `2fa/recover` · `2fa/disable` - Verificação em duas etapas
 
-### Feed
+### Conta e LGPD (`/api/v1/users/me`)
 
-- `GET /api/v1/feed` - Listar posts
-- `GET /api/v1/feed/filtered` - Feed filtrado por interesses
-- `POST /api/v1/feed/posts` - Criar post
-- `GET /api/v1/feed/posts/{id}` - Obter post
-- `PUT /api/v1/feed/posts/{id}` - Editar post
-- `DELETE /api/v1/feed/posts/{id}` - Deletar post
+- `GET /api/v1/users/me/export` - Exportar todos os dados da pessoa (JSON)
+- `DELETE /api/v1/users/me` - Excluir a conta (anonimização) — ver [LGPD_COMPLIANCE.md](./LGPD_COMPLIANCE.md)
+
+### Feed (`/api/v1/feed`)
+
+- `GET /api/v1/feed` · `GET /api/v1/feed/paged` - Posts do território
+- `GET /api/v1/feed/me` · `GET /api/v1/feed/me/paged` - Posts da própria pessoa
+- `POST /api/v1/feed` - Criar post
+- `PATCH /api/v1/feed/{postId}` - Editar post
+- `DELETE /api/v1/feed/{id}` - Apagar post
+- `POST /api/v1/feed/{postId}/likes` · `/comments` · `/shares` - Curtir, comentar, compartilhar
 
 ### Territórios
 
 - `GET /api/v1/territories` - Listar territórios
 - `GET /api/v1/territories/{id}` - Obter território
 - `POST /api/v1/territories` - Criar território
-- `PUT /api/v1/territories/{id}` - Atualizar território
+- `/api/v1/territories/{territoryId}/membership` - Vínculo da pessoa com o território
+- `/api/v1/territories/{territoryId}/founding` - Fundação de território (1ª entrega)
+- `/api/v1/territories/{territoryId}/finance` - Equipe financeira do território (papel FinancialManager)
 
-### Governança
+### Governança (`/api/v1/territories/{territoryId}/votings`)
 
-- `GET /api/v1/votings` - Listar votações
-- `POST /api/v1/votings` - Criar votação
-- `POST /api/v1/votings/{id}/vote` - Votar
-- `POST /api/v1/votings/{id}/close` - Fechar votação
+- `GET` · `POST` - Listar e criar votações
+- `GET /{votingId}` · `GET /{votingId}/results` - Ver votação e resultado
+- `POST /{votingId}/vote` · `POST /{votingId}/close` - Votar e encerrar
+
+### Funções da comunidade (1ª entrega)
+
+| Área | Rota base |
+|------|-----------|
+| Demandas e ofertas | `/api/v1/demands` |
+| Compras coletivas | `/api/v1/group-buys` |
+| Hospedagem | `/api/v1/stays` |
+| Entregas entre vizinhos | `/api/v1/deliveries` |
+| Carteira territorial | `/api/v1/community-wallet` |
+| Bem-estar | `/api/v1/wellness` |
+| Cupons | `/api/v1/coupons` |
+| Métricas do território | `/api/v1/analytics` |
+
+### Outras áreas
+
+| Área | Rota base |
+|------|-----------|
+| Eventos | `/api/v1/events` |
+| Mapa | `/api/v1/map` |
+| Alertas | `/api/v1/alerts` |
+| Conversas | `/api/v1/chat` · `/api/v1/territories/{territoryId}/chat` |
+| Notificações | `/api/v1/notifications` |
+| Mídias | `/api/v1/media` |
+| Mercado | `/api/v1/stores` · `/api/v1/items` · `/api/v1/cart` · `/api/v1/merchants` |
+| Termos e privacidade | `/api/v1/terms` · `/api/v1/privacy` |
+| Conexões | `/api/v1/connections` |
+| Corpos d'água e bens naturais | `/api/v1/territories/{territoryId}/natural-assets` |
 
 ### Arah Core (FASE53)
 

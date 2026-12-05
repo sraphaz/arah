@@ -409,13 +409,13 @@
 
 ## 🔗 Referências
 
-- [FASE9.md](./backlog-api/FASE9.md) - Perfil de Usuário Completo
-- [FASE10.md](./backlog-api/FASE10.md) - Mídias em Conteúdo
-- [FASE11.md](./backlog-api/FASE11.md) - Edição e Gestão
-- [FASE12.md](./backlog-api/FASE12.md) - Otimizações Finais
-- [FASE13.md](./backlog-api/FASE13.md) - Conector de Emails
-- [FASE14.md](./backlog-api/FASE14.md) - Governança Comunitária
-- [FASE14_5.md](./backlog-api/FASE14_5.md) - Itens Faltantes
+- [FASE9.md](../../backlog-api/FASE9.md) - Perfil de Usuário Completo
+- [FASE10.md](../../backlog-api/FASE10.md) - Mídias em Conteúdo
+- [FASE11.md](../../backlog-api/FASE11.md) - Edição e Gestão
+- [FASE12.md](../../backlog-api/FASE12.md) - Otimizações Finais
+- [FASE13.md](../../backlog-api/FASE13.md) - Conector de Emails
+- [FASE14.md](../../backlog-api/FASE14.md) - Governança Comunitária
+- [FASE14_5.md](../../backlog-api/FASE14_5.md) - Itens Faltantes
 
 ---
 

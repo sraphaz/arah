@@ -161,7 +161,7 @@ public async Task<IReadOnlyList<CommunityPost>> FilterFeedByInterestsAsync(
 
 - [PostgreSQL Array Types](https://www.postgresql.org/docs/current/arrays.html)
 - [PostgreSQL GIN Indexes](https://www.postgresql.org/docs/current/gin.html)
-- [InterestFilterService Implementation](../backend/Arah.Application/Services/InterestFilterService.cs)
+- [InterestFilterService Implementation](../../../backend/Arah.Application/Services/Platform/InterestFilterService.cs)
 
 ---
 

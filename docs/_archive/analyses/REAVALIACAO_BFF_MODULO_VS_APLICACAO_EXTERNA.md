@@ -445,7 +445,7 @@ backend/
 
 **Objetivo**: Extrair BFF para aplicação separada quando migrar para APIs Modulares
 
-**⚠️ PLANO DETALHADO**: Ver [`PLANO_EXTRACAO_BFF_APLICACAO_EXTERNA.md`](./PLANO_EXTRACAO_BFF_APLICACAO_EXTERNA.md)
+**⚠️ PLANO DETALHADO**: Ver [`PLANO_EXTRACAO_BFF_APLICACAO_EXTERNA.md`](../../PLANO_EXTRACAO_BFF_APLICACAO_EXTERNA.md)
 
 **Tarefas Principais**:
 1. Criar projeto `Arah.Api.Bff` (aplicação ASP.NET Core separada)

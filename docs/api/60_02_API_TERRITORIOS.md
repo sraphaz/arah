@@ -107,7 +107,7 @@
 - **[Governança](./60_19_API_GOVERNANCA.md)** - Caracterização do território (tags) e votações
 - **[Vínculos e Membros](./60_03_API_MEMBERSHIPS.md)** - Próximo passo após selecionar território
 - **[Visão Geral](./60_00_API_VISAO_GERAL.md)** - Princípios fundamentais
-- **DevPortal**: [Territórios](../devportal/#territorios) - Exemplos práticos
+- **DevPortal**: [Territórios](../../frontend/devportal/) (seção territorios) - Exemplos práticos
 
 ---
 

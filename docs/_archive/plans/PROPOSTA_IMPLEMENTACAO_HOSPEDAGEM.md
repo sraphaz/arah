@@ -876,7 +876,7 @@ TerritoryMembership (1) ──< (N) HostingRole (via MembershipId)
 
 ## 🔗 Referências
 
-- [Modelo de Domínio Atual](./12_DOMAIN_MODEL.md)
-- [Marketplace como Regra Composta](./12_DOMAIN_MODEL.md#marketplace-como-regra-composta)
-- [WorkItem para Aprovação Humana](./33_ADMIN_SYSTEM_CONFIG_WORKQUEUE.md)
-- [Sistema de Pagamentos](./backlog-api/FASE7.md)
+- [Modelo de Domínio Atual](../../backend/12_DOMAIN_MODEL.md)
+- [Marketplace como Regra Composta](../../backend/12_DOMAIN_MODEL.md#marketplace-como-regra-composta)
+- [WorkItem para Aprovação Humana](../../ops/33_ADMIN_SYSTEM_CONFIG_WORKQUEUE.md)
+- [Sistema de Pagamentos](../../backlog-api/FASE7.md)

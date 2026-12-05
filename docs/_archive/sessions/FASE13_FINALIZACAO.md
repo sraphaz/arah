@@ -138,7 +138,7 @@ A **Fase 13: Conector de Envio de Emails** foi finalizada completamente em 2026-
 
 Com a Fase 13 completa, o próximo passo é iniciar a **Fase 15: Subscriptions & Recurring Payments**, que é crítica para sustentabilidade financeira da plataforma.
 
-**Referência**: [Plano de Implantação Fases 13-15](./PLANO_IMPLANTACAO_FASES_13_15.md)
+**Referência**: [Plano de Implantação Fases 13-15](../../PLANO_IMPLANTACAO_FASES_13_15.md)
 
 ---
 

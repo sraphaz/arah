@@ -446,9 +446,7 @@ Feature: Editar Post
 
 ### Referências
 
-- [Plano Completo TDD/BDD](../23_TDD_BDD_PLANO_IMPLEMENTACAO.md)
 - [Plano de Distribuição TDD/BDD](./PLANO_DISTRIBUICAO_TDD_BDD.md)
-- [Fase 0: Fundação TDD/BDD](./FASE0.md)
 - [Template TDD/BDD para Fases](./TEMPLATE_TDD_BDD_FASES.md)
 
 ---

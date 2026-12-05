@@ -121,7 +121,7 @@ O Marketplace lida exclusivamente com produtos e serviços oferecidos por morado
 - **[Assets](./60_08_API_ASSETS.md)** - Diferenciação: Assets NÃO são vendáveis
 - **[Feature Flags](./60_16_API_FEATURE_FLAGS.md)** - Controle de habilitação do marketplace
 - **[Paginação](./60_00_API_PAGINACAO.md)** - Versão paginada: `GET /api/v1/items/paged`
-- **DevPortal**: [Marketplace Checkout](../devportal/#operacao-marketplace-checkout) - Diagrama de sequência completo
+- **DevPortal**: [Marketplace Checkout](../../frontend/devportal/) (seção operacao-marketplace-checkout) - Diagrama de sequência completo
 
 ---
 

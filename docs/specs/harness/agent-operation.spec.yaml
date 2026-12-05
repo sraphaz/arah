@@ -1,5 +1,5 @@
 id: agent-operation-harness
-version: "1.0.0"
+version: "1.1.0"
 title: "Harness de operação por agentes"
 owner: docs-steward
 status: active
@@ -20,12 +20,15 @@ acceptance:
     then: "pr-steward exige resolução de bots antes de ready-for-merge"
   - id: AC-AG-5
     then: "next-phase.ps1 respeita PHASE_QUEUE.yaml"
+  - id: AC-AG-6
+    then: "Documentos vivos (README e docs/ principais) sem links relativos quebrados; arquivados e avisos de redirecionamento ficam de fora"
 
 harness:
   scripts:
     - scripts/agents/validate-manifests.ps1
     - scripts/agents/agent-conduct-check.ps1
-  commands: []
+  commands:
+    - "scripts/harness/docs-links-check.sh"
   agents:
     - orchestrator
     - pr-steward
@@ -34,6 +37,7 @@ links:
   docs:
     - AGENTS.md
     - docs/ops/AGENT_OPERATION.md
+    - docs/STATUS_FASES.md
 
 guardrails:
   - no-merge-automatic

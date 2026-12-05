@@ -443,16 +443,16 @@ Mês 4 (Semanas 13-16):
 
 ### Documentos Principais
 
-- [FASE13.md](./backlog-api/FASE13.md) - Conector de Envio de Emails
-- [FASE14.md](./backlog-api/FASE14.md) - Governança/Votação
-- [FASE15.md](./backlog-api/FASE15.md) - Subscriptions & Recurring Payments
-- [FASE14_8.md](./backlog-api/FASE14_8.md) - Finalização Completa
+- [FASE13.md](../../backlog-api/FASE13.md) - Conector de Envio de Emails
+- [FASE14.md](../../backlog-api/FASE14.md) - Governança/Votação
+- [FASE15.md](../../backlog-api/FASE15.md) - Subscriptions & Recurring Payments
+- [FASE14_8.md](../../backlog-api/FASE14_8.md) - Finalização Completa
 
 ### Documentos de Apoio
 
-- [README.md](./backlog-api/README.md) - Backlog completo
-- [STATUS_FASES.md](./STATUS_FASES.md) - Status das fases
-- [RESUMO_IMPLEMENTACAO_FASES_9_12.md](../RESUMO_IMPLEMENTACAO_FASES_9_12.md) - Resumo MVP
+- [README.md](../../backlog-api/README.md) - Backlog completo
+- [STATUS_FASES.md](../../STATUS_FASES.md) - Status das fases
+- [RESUMO_IMPLEMENTACAO_FASES_9_12.md](../../archive/resumos/RESUMO_IMPLEMENTACAO_FASES_9_12.md) - Resumo MVP
 
 ---
 

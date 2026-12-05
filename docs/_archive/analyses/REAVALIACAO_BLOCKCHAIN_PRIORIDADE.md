@@ -16,7 +16,7 @@
 - 🎯 **Convergência Estratégica**: Alinhamento com tendências de mercado internacional
 - ⚡ **Competitividade**: DAO completa em 12 meses para competir no mercado
 
-**Documento de Referência**: [Estratégia de Convergência de Mercado](./39_ESTRATEGIA_CONVERGENCIA_MERCADO.md)
+**Documento de Referência**: [Estratégia de Convergência de Mercado](../../product/39_ESTRATEGIA_CONVERGENCIA_MERCADO.md)
 
 ### Problema Identificado
 
@@ -245,7 +245,7 @@
 
 ## 🔗 Referências
 
-- [Estratégia de Convergência de Mercado](./39_ESTRATEGIA_CONVERGENCIA_MERCADO.md) - Justificativa original
+- [Estratégia de Convergência de Mercado](../../product/39_ESTRATEGIA_CONVERGENCIA_MERCADO.md) - Justificativa original
 - [Mapeamento de Renumeração](./MAPEAMENTO_RENUMERACAO_FASES.md) - Mapeamento atual
 - [Análise Demandas/Ofertas](./ANALISE_DEMANDAS_OFERTAS_REORGANIZACAO.md) - Contexto economia local
 

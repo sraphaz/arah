@@ -502,7 +502,7 @@ public void ValidateModuleDependencies(
 - [Domain-Driven Design](./12_DOMAIN_MODEL.md) - Modelo de domínio
 - [Feature Flags](./api/60_16_API_FEATURE_FLAGS.md) - Sistema de feature flags
 - [Arquitetura de Services](./11_ARCHITECTURE_SERVICES.md) - Organização de services
-- [Plataforma Arah](./funcional/00_PLATAFORMA_Arah.md) - Visão geral dos domínios
+- [Plataforma Arah](./funcional/00_PLATAFORMA_ARAPONGA.md) - Visão geral dos domínios
 
 ---
 

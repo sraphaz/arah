@@ -2124,8 +2124,8 @@ A documentação do projeto Arah está **pronta para suportar o desenvolvimento 
 ## 📚 Referências Relacionadas
 
 ### Documentação Complementar do Projeto
-- **[Planejamento do Frontend Flutter](./24_FLUTTER_FRONTEND_PLAN.md)** - Arquitetura e funcionalidades detalhadas
-- **[Diretrizes de Design](./26_FLUTTER_DESIGN_GUIDELINES.md)** 🎨 - Design system completo usado nas jornadas
-- **[Guia de Acessibilidade](./31_FLUTTER_ACCESSIBILITY_GUIDE.md)** ♿ - Como tornar as jornadas acessíveis
-- **[Estratégia de Testes](./30_FLUTTER_TESTING_STRATEGY.md)** 🧪 - Testes de fluxos de usuário (integration tests)
-- **[Prompt Avançado](./29_FLUTTER_ADVANCED_PROMPT.md)** 🚀 - Prompt consolidado para implementação das jornadas
+- **[Planejamento do Frontend Flutter](../frontend/flutter/24_FLUTTER_FRONTEND_PLAN.md)** - Arquitetura e funcionalidades detalhadas
+- **[Diretrizes de Design](../frontend/flutter/26_FLUTTER_DESIGN_GUIDELINES.md)** 🎨 - Design system completo usado nas jornadas
+- **[Guia de Acessibilidade](../frontend/flutter/31_FLUTTER_ACCESSIBILITY_GUIDE.md)** ♿ - Como tornar as jornadas acessíveis
+- **[Estratégia de Testes](../frontend/flutter/30_FLUTTER_TESTING_STRATEGY.md)** 🧪 - Testes de fluxos de usuário (integration tests)
+- **[Prompt Avançado](../frontend/flutter/29_FLUTTER_ADVANCED_PROMPT.md)** 🚀 - Prompt consolidado para implementação das jornadas

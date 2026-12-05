@@ -1,6 +1,6 @@
 # Modelo de Domínio (MER conceitual)
 
-> **Nota**: Este documento descreve o modelo atual. Para detalhes da refatoração User-Centric, ver [Refatoração User-Centric Membership](./refactoring/REFACTOR_USER_CENTRIC_MEMBERSHIP.md).
+> **Nota**: Este documento descreve o modelo atual. Para detalhes da refatoração User-Centric, ver [Refatoração User-Centric Membership](../refactoring/REFACTOR_USER_CENTRIC_MEMBERSHIP.md).
 
 ## Entidades principais
 

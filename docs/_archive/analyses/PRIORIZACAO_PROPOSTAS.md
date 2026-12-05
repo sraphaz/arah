@@ -538,10 +538,10 @@ Este documento estabelece **critérios claros** e um **processo orgânico** para
 
 ## 🔗 Recursos Relacionados
 
-- [`docs/ONBOARDING_ANALISTAS_FUNCIONAIS.md`](./ONBOARDING_ANALISTAS_FUNCIONAIS.md) - Guia para criar propostas
-- [`docs/ECOSSISTEMA_CONSOLIDACAO_ESTRATEGIA.md`](./ECOSSISTEMA_CONSOLIDACAO_ESTRATEGIA.md) - Estratégia geral
-- [`docs/02_ROADMAP.md`](./02_ROADMAP.md) - Roadmap do projeto (29 fases)
-- [`docs/backlog-api/README.md`](./backlog-api/README.md) - Backlog completo
+- [`docs/ONBOARDING_ANALISTAS_FUNCIONAIS.md`](../../ONBOARDING_ANALISTAS_FUNCIONAIS.md) - Guia para criar propostas
+- [`docs/ECOSSISTEMA_CONSOLIDACAO_ESTRATEGIA.md`](../../ECOSSISTEMA_CONSOLIDACAO_ESTRATEGIA.md) - Estratégia geral
+- [`docs/02_ROADMAP.md`](../../product/02_ROADMAP.md) - Roadmap do projeto (29 fases)
+- [`docs/backlog-api/README.md`](../../backlog-api/README.md) - Backlog completo
 
 ---
 

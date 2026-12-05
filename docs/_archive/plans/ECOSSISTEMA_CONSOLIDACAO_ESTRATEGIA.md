@@ -477,10 +477,10 @@ Este plano estabelece uma **estratégia consciente e orgânica** para consolidar
 **Próxima Revisão**: 2025-02-20 (mensal)
 
 **Documentos Relacionados**:
-- [`docs/ONBOARDING_FAQ.md`](./ONBOARDING_FAQ.md) - Perguntas frequentes
-- [`docs/MENTORIA.md`](./MENTORIA.md) - Sistema de mentoria
-- [`docs/PRIORIZACAO_PROPOSTAS.md`](./PRIORIZACAO_PROPOSTAS.md) - Critérios de priorização
+- [`docs/ONBOARDING_FAQ.md`](../../ONBOARDING_FAQ.md) - Perguntas frequentes
+- [`docs/MENTORIA.md`](../../MENTORIA.md) - Sistema de mentoria
+- [`docs/PRIORIZACAO_PROPOSTAS.md`](../../PRIORIZACAO_PROPOSTAS.md) - Critérios de priorização
 - [`docs/ECOSSISTEMA_CONSOLIDACAO_CHECKLIST.md`](./ECOSSISTEMA_CONSOLIDACAO_CHECKLIST.md) - Checklist de implementação
-- [`docs/DISCORD_SETUP.md`](./DISCORD_SETUP.md) - Configuração do Discord
+- [`docs/DISCORD_SETUP.md`](../../DISCORD_SETUP.md) - Configuração do Discord
 
 **Perguntas sobre o plano?** Entre no Discord ou abra uma Issue no GitHub!

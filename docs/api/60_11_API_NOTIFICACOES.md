@@ -40,7 +40,7 @@
 
 - **[Preferências de Usuário](./60_18_API_PREFERENCIAS.md)** - Configurar preferências de notificações
 - **[Paginação](./60_00_API_PAGINACAO.md)** - Versão paginada: `GET /api/v1/notifications/paged`
-- **DevPortal**: [Notificações Outbox](../devportal/#fluxo-notifications-outbox) - Diagrama de sequência
+- **DevPortal**: [Notificações Outbox](../../frontend/devportal/) (seção fluxo-notifications-outbox) - Diagrama de sequência
 
 ---
 

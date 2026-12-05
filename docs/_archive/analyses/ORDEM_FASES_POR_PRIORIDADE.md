@@ -118,8 +118,8 @@
 ## 🔗 Referências
 
 - [Mapeamento de Renumeração](./MAPEAMENTO_RENUMERACAO_FASES.md)
-- [Roadmap Estratégico](./02_ROADMAP.md)
-- [Backlog API Completo](./backlog-api/README.md)
+- [Roadmap Estratégico](../../product/02_ROADMAP.md)
+- [Backlog API Completo](../../backlog-api/README.md)
 
 ---
 

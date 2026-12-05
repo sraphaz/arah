@@ -21,6 +21,7 @@ Documentos de etapas anteriores (análises, planos, resumos e relatórios já co
 
 - Todo PR atualiza [CHANGELOG.md](./CHANGELOG.md), [STATUS_FASES.md](./STATUS_FASES.md), a fase em `backlog-api/` e, quando há critério novo, a spec em `specs/` (ver [AGENTS.md](../AGENTS.md)).
 - Documento que só registra uma etapa já concluída vai para `_archive/` com um aviso no nome antigo.
+- Antes do push, rode `bash scripts/harness/docs-links-check.sh`: confere os links relativos do README e das pastas principais de `docs/`.
 
 ---
 

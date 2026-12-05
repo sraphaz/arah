@@ -264,7 +264,7 @@
 - Infrastructure: ~50–60% (estimada)
 
 **Gap para 90%**: ~110–160 testes adicionais focados em camadas de negócio.  
-Ver: [`RESUMO_GAP_90_PORCENTO.md`](./RESUMO_GAP_90_PORCENTO.md), [`PLANO_90_PORCENTO_COBERTURA.md`](./PLANO_90_PORCENTO_COBERTURA.md).
+Ver: [`RESUMO_GAP_90_PORCENTO.md`](./RESUMO_GAP_90_PORCENTO.md), [`PLANO_90_PORCENTO_COBERTURA.md`](../../PLANO_90_PORCENTO_COBERTURA.md).
 
 ---
 
@@ -302,4 +302,4 @@ Ver: [`RESUMO_GAP_90_PORCENTO.md`](./RESUMO_GAP_90_PORCENTO.md), [`PLANO_90_PORC
 #### Próximos passos
 1. **Application**: Aumentar cobertura de branches
 2. **Domain**: Levar branches a 90%+
-3. Ver [`RESUMO_GAP_90_PORCENTO.md`](./RESUMO_GAP_90_PORCENTO.md) e [`PLANO_90_PORCENTO_COBERTURA_DETALHADO.md`](./PLANO_90_PORCENTO_COBERTURA_DETALHADO.md)
+3. Ver [`RESUMO_GAP_90_PORCENTO.md`](./RESUMO_GAP_90_PORCENTO.md) e [`PLANO_90_PORCENTO_COBERTURA_DETALHADO.md`](../../PLANO_90_PORCENTO_COBERTURA_DETALHADO.md)

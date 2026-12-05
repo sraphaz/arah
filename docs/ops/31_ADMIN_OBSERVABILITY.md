@@ -65,7 +65,7 @@ A interface web funciona em **todas as arquiteturas**:
 - ✅ **APIs Modulares**: Interface no Gateway (agregação de todas as APIs)
 - ✅ **Microserviços**: Interface no Gateway (agregação global)
 
-**Ver documentação completa**: [`LOGS_MONITORAMENTO_ARQUITETURA.md`](./LOGS_MONITORAMENTO_ARQUITETURA.md)
+**Ver documentação completa**: [`LOGS_MONITORAMENTO_ARQUITETURA.md`](../LOGS_MONITORAMENTO_ARQUITETURA.md)
 
 **Estimativa de Implementação**: 4 semanas (160 horas)
 

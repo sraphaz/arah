@@ -79,7 +79,7 @@ Este documento descreve a **versão estável** atual do app (Flutter), do fluxo 
 3. **Fluxo típico no app**  
    Abrir o app → informar e-mail (check-email) → criar conta ou entrar com senha → **onboarding**: escolher território na lista (mapa atualiza), tocar em **Continuar** → feed do território. Em **Explorar** é possível trocar de território.
 
-Detalhes dos seeds e variáveis de ambiente: [scripts/seed/README.md](../scripts/seed/README.md).
+Detalhes dos seeds e variáveis de ambiente: [scripts/seed/README.md](../../../scripts/seed/README.md).
 
 ---
 
@@ -139,8 +139,8 @@ O backend cobre amplamente essas capacidades; o app é evoluído de forma increm
 
 ## Referências na documentação
 
-- **Índice geral**: [docs/00_INDEX.md](00_INDEX.md) (quando existir) ou [README.md](../README.md).
-- **Desenvolvimento e setup**: [DEVELOPMENT.md](DEVELOPMENT.md), [SETUP.md](SETUP.md).
-- **Seeds**: [scripts/seed/README.md](../scripts/seed/README.md).
-- **Stack local**: comentários no início de [scripts/run-local-stack.ps1](../scripts/run-local-stack.ps1).
+- **Índice geral**: [docs/00_INDEX.md](../../00_INDEX.md) (quando existir) ou [README.md](../README.md).
+- **Desenvolvimento e setup**: [DEVELOPMENT.md](../../DEVELOPMENT.md), [SETUP.md](../../SETUP.md).
+- **Seeds**: [scripts/seed/README.md](../../../scripts/seed/README.md).
+- **Stack local**: comentários no início de [scripts/run-local-stack.ps1](../../../scripts/run-local-stack.ps1).
 - **Visão e roadmap**: [README.md](../README.md) (seção Estado do Projeto e Fases).

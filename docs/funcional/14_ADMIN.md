@@ -3,7 +3,7 @@
 **Versão**: 1.0  
 **Data**: 2026-01-28  
 **Status**: Funcionalidade Implementada  
-**Parte de**: [Documentação Funcional da Plataforma](funcional/00_PLATAFORMA_Arah.md)
+**Parte de**: [Documentação Funcional da Plataforma](./00_PLATAFORMA_ARAPONGA.md)
 
 ---
 
@@ -68,9 +68,9 @@ Permitir que administradores:
 
 ## 📚 Documentação Relacionada
 
-- **[Plataforma Arah](funcional/00_PLATAFORMA_Arah.md)** - Visão geral
-- **[Autenticação e Identidade](funcional/01_AUTENTICACAO_IDENTIDADE.md)** - Permissões
-- **[API - Admin](api/60_14_API_ADMIN.md)** - Documentação técnica
+- **[Plataforma Arah](./00_PLATAFORMA_ARAPONGA.md)** - Visão geral
+- **[Autenticação e Identidade](./01_AUTENTICACAO_IDENTIDADE.md)** - Permissões
+- **[API - Admin](../api/60_14_API_ADMIN.md)** - Documentação técnica
 
 ---
 

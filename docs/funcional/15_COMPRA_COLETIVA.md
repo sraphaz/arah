@@ -1,17 +1,24 @@
-# Compra Coletiva - Documentação Funcional (Planejada)
+# Compra Coletiva - Documentação Funcional
 
 **Versão**: 1.0  
-**Data**: 2026-01-28  
-**Status**: ⏳ **PLANEJADA - NÃO IMPLEMENTADA**  
+**Data**: 2026-12-05  
+**Status**: 🔄 **1ª entrega no app** (2026-12-04) — spec [`F17-compra-coletiva`](../specs/features/F17-compra-coletiva.spec.yaml), fase [FASE17](../backlog-api/FASE17.md)  
 **Fase**: 17  
 **Prioridade**: 🔴 Crítica (Economia Local)  
-**Parte de**: [Documentação Funcional da Plataforma](funcional/00_PLATAFORMA_Arah.md)
+**Parte de**: [Documentação Funcional da Plataforma](./00_PLATAFORMA_ARAPONGA.md)
 
 ---
 
-## ⚠️ Status
+## ✅ O que está no app hoje
 
-Esta funcionalidade está **planejada** mas **ainda não implementada**. Detalhes podem mudar durante o desenvolvimento.
+- Só moradores verificados organizam uma rodada: meta, de 1 a 5 faixas de preço por quantidade (o preço não sobe com a quantidade) e prazo entre 1 hora e 180 dias.
+- Os membros do território entram com a quantidade que querem; mudar a quantidade não duplica a adesão. O app mostra o total, a faixa alcançada, a próxima e a economia.
+- Quem organizou é avisado quando a meta é alcançada e só ele vê quem entrou e com quanto. Fechar exige ao menos uma adesão e avisa todos com o preço da faixa alcançada; cancelar também avisa.
+- Prazo vencido barra novas entradas; quem foi bloqueado por quem organizou não entra; quem não é membro não vê as compras do território.
+- O pagamento é combinado em reais com quem organizou.
+- **Próximas entregas**: catálogo de produtores, agenda recorrente, votação do que comprar, entregas e pagamento pelo app.
+
+O restante deste documento descreve a visão completa da funcionalidade; o que ainda não está no app aparece em **Próximas entregas** acima.
 
 ---
 
@@ -199,10 +206,10 @@ Distribuição Realizada
 
 ## 📚 Documentação Relacionada
 
-- **[Plataforma Arah](funcional/00_PLATAFORMA_Arah.md)** - Visão geral
-- **[Marketplace](funcional/06_MARKETPLACE.md)** - Sistema de lojas existente
-- **[Governança e Votação](funcional/13_GOVERNANCA_VOTACAO.md)** - Decisões coletivas
-- **[Fase 17 - Compra Coletiva](backlog-api/FASE17.md)** - Detalhes técnicos do planejamento
+- **[Plataforma Arah](./00_PLATAFORMA_ARAPONGA.md)** - Visão geral
+- **[Marketplace](./06_MARKETPLACE.md)** - Sistema de lojas existente
+- **[Governança e Votação](./13_GOVERNANCA_VOTACAO.md)** - Decisões coletivas
+- **[Fase 17 - Compra Coletiva](../backlog-api/FASE17.md)** - Detalhes técnicos do planejamento
 
 ---
 

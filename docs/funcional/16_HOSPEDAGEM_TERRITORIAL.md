@@ -1,17 +1,24 @@
-# Hospedagem Territorial - Documentação Funcional (Planejada)
+# Hospedagem Territorial - Documentação Funcional
 
 **Versão**: 1.0  
-**Data**: 2026-01-28  
-**Status**: ⏳ **PLANEJADA - NÃO IMPLEMENTADA**  
+**Data**: 2026-12-05  
+**Status**: 🔄 **1ª entrega no app** (2026-12-04) — spec [`F18-hospedagem`](../specs/features/F18-hospedagem.spec.yaml), fase [FASE18](../backlog-api/FASE18.md)  
 **Fase**: 18  
 **Prioridade**: 🔴 Crítica (Economia Local)  
-**Parte de**: [Documentação Funcional da Plataforma](funcional/00_PLATAFORMA_Arah.md)
+**Parte de**: [Documentação Funcional da Plataforma](./00_PLATAFORMA_ARAPONGA.md)
 
 ---
 
-## ⚠️ Status
+## ✅ O que está no app hoje
 
-Esta funcionalidade está **planejada** mas **ainda não implementada**. Detalhes podem mudar durante o desenvolvimento.
+- Moradores verificados anunciam casa inteira, quarto, cama em quarto compartilhado ou camping, com preço por noite, limpeza, capacidade, mínimo de noites, regras e fotos. O endereço não aparece.
+- Membros pedem uma estadia em três passos (quando, quantas pessoas, revisar). Com reserva automática e datas livres, o pedido já entra aceito; senão quem hospeda aceita ou recusa.
+- Noites aceitas nunca se cruzam, mesmo com pedidos e aceites ao mesmo tempo (trava no banco). Qualquer das partes cancela antes da entrada, liberando as noites.
+- As instruções de chegada ficam visíveis a partir de 2 dias antes; check-in e check-out pelo app, com aviso para a outra parte.
+- O pagamento é combinado direto com quem hospeda (Pix ou dinheiro).
+- **Próximas entregas**: cobrança pela plataforma (reserva paga, divisão com limpeza e plataforma, liberação no check-in) quando o provedor de pagamento estiver ligado.
+
+O restante deste documento descreve a visão completa da funcionalidade; o que ainda não está no app aparece em **Próximas entregas** acima.
 
 ---
 
@@ -178,9 +185,9 @@ Se Não: Envia para Aprovação Manual
 
 ## 📚 Documentação Relacionada
 
-- **[Plataforma Arah](funcional/00_PLATAFORMA_Arah.md)** - Visão geral
-- **[Territórios e Memberships](funcional/02_TERRITORIOS_MEMBERSHIPS.md)** - Validação de moradores
-- **[Fase 18 - Hospedagem Territorial](backlog-api/FASE18.md)** - Detalhes técnicos do planejamento
+- **[Plataforma Arah](./00_PLATAFORMA_ARAPONGA.md)** - Visão geral
+- **[Territórios e Memberships](./02_TERRITORIOS_MEMBERSHIPS.md)** - Validação de moradores
+- **[Fase 18 - Hospedagem Territorial](../backlog-api/FASE18.md)** - Detalhes técnicos do planejamento
 
 ---
 

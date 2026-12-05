@@ -1,6 +1,6 @@
 # Índice gerado — docs
 
-> Gerado em **2026-12-04** por `scripts/agents/generate-docs-index.ps1`. Não editar manualmente.
+> Gerado em **2026-12-05** por `scripts/agents/generate-docs-index.ps1`. Não editar manualmente.
 > Exclui stubs `status: deprecated` na raiz (ver `_archive/`).
 
 | Documento | Owner | Updated |
@@ -473,6 +473,7 @@
 | [PAGAMENTOS_PROVEDOR](docs/ops/PAGAMENTOS_PROVEDOR.md) | - | - |
 | [PILOT_STAGING_CONFIG_TODO](docs/ops/PILOT_STAGING_CONFIG_TODO.md) | - | - |
 | [PLATFORM_STATE](docs/ops/PLATFORM_STATE.md) | - | - |
+| [PUSH_FIREBASE](docs/ops/PUSH_FIREBASE.md) | - | - |
 | [ORDEM_FASES_POR_PRIORIDADE](docs/ORDEM_FASES_POR_PRIORIDADE.md) | - | - |
 | [PAGINAS_CONTEXTUALIZACAO_PADRAO](docs/PAGINAS_CONTEXTUALIZACAO_PADRAO.md) | - | - |
 | [PERFORMANCE_TEST_RESULTS](docs/PERFORMANCE_TEST_RESULTS.md) | - | - |

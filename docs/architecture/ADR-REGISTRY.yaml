@@ -1,7 +1,7 @@
 ﻿# ADR Registry — fonte machine-readable para register-adr e architecture-review
 version: 1
-updated: 2026-08-15
-next_number: 25
+updated: 2026-12-05
+next_number: 26
 policy: |
   ADR-001..019 vivem em 10_ARCHITECTURE_DECISIONS.md (legado).
   ADR-020+ em docs/architecture/adrs/ADR-NNN-slug.md via register-adr.ps1.
@@ -56,3 +56,9 @@ adrs:
     file: docs/architecture/adrs/ADR-024-world-monitor-rest-mvp-mcp-agents.md
     spec_id: TI-0
     date: 2026-08-15
+  - id: ADR-025
+    title: "Expansão territorial por células gerenciadas e federação progressiva"
+    status: proposed
+    file: docs/architecture/adrs/ADR-025-territorial-expansion-managed-cells.md
+    spec_id: territorial-expansion
+    date: 2026-12-05

@@ -6,6 +6,26 @@ Não é uma rede social genérica. É uma **extensão digital do território viv
 
 ---
 
+## 📱 Testar o app (piloto)
+
+O piloto roda num ambiente gratuito no Google Cloud, com 1 a 3 territórios. Por enquanto o app de teste é só para **Android**.
+
+1. **Baixe o app** no celular: [**app-release.apk** (versão mais recente)](https://github.com/sraphaz/arah/releases/latest/download/app-release.apk). Todas as versões ficam em [Releases](https://github.com/sraphaz/arah/releases).
+2. **Instale**: abra o arquivo baixado. Se o Android pedir, permita instalar apps desta fonte (Configurações → *Instalar apps desconhecidos* → o navegador que você usou) e confirme.
+3. **Crie sua conta** em *Criar conta*, com e-mail e senha. O login com Google ainda não está ativo no piloto.
+4. **Escolha ou proponha o seu território.** Se ele ainda não existir, proponha pelo app: a curadoria (ou a administração do piloto) aprova.
+5. **Explore e conte o que achou**: feed, mapa, eventos, mercado, trocas, hospedagem e bem-estar. Problemas e sugestões: [abra uma issue](https://github.com/sraphaz/arah/issues/new) com o modelo do celular e o que aconteceu.
+
+> **O que esperar do piloto**
+> - Ambiente de teste: os dados podem ser apagados. Não use informações sensíveis.
+> - Pagamentos estão desligados; nenhuma cobrança é feita.
+> - O primeiro acesso depois de um tempo parado pode levar alguns segundos (o servidor dorme para não gerar custo).
+> - iPhone: ainda não há versão de teste.
+
+Para quem opera o piloto: [infrastructure/gcp-free](infrastructure/gcp-free/README.md) (servidores) e [estratégia de expansão territorial](docs/handoff/territorial-expansion/README.md).
+
+---
+
 ## Propósito
 
 Plataformas digitais capturam atenção, desorganizam comunidades e desconectam pessoas do lugar onde vivem.

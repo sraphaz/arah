@@ -105,7 +105,7 @@ public sealed class AccountDeletionServiceTests
     public async Task AnonymizeUserDataAsync_EndsEveryOpenSession()
     {
         var userId = Guid.NewGuid();
-        var user = new User(userId, "Test User", "s@example.com", null, null, null, null, "password", "s@example.com", DateTime.UtcNow);
+        var user = new User(userId, "Test User", "s@example.com", "123.456.789-00", null, null, null, "password", "s@example.com", DateTime.UtcNow);
         _userRepositoryMock.Setup(r => r.GetByIdAsync(userId, It.IsAny<CancellationToken>())).ReturnsAsync(user);
         _preferencesRepositoryMock.Setup(r => r.GetByUserIdAsync(userId, It.IsAny<CancellationToken>()))
             .ReturnsAsync((UserPreferences?)null);

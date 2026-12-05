@@ -126,7 +126,8 @@ public sealed class AccountDeletionCommunityTests
             Assert.Equal(CheckoutStatus.Canceled, (await checkouts.GetByIdAsync(bought, ct))!.Status);
             Assert.Equal(EventStatus.Canceled, (await sp.GetRequiredService<ITerritoryEventRepository>().GetByIdAsync(eventId, ct))!.Status);
             var photo = await sp.GetRequiredService<Arah.Application.Interfaces.Media.IMediaAssetRepository>().GetByIdAsync(avatarId, ct);
-            Assert.True(photo!.IsDeleted);
+            // Apagada: o repositório não devolve mídia apagada (ou devolve marcada como apagada).
+            Assert.True(photo is null || photo.IsDeleted);
         }
 
         // O login de antes da exclusão não vale mais: nem o token, nem a renovação.

@@ -185,4 +185,28 @@ public sealed class InMemoryStoreItemRepository : IStoreItemRepository
         var count = items.Count();
         return Task.FromResult(count > maxInt32 ? maxInt32 : count);
     }
+
+    private static readonly object StockGate = new();
+
+    public Task<bool> TryTakeStockAsync(Guid itemId, int quantity, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        lock (StockGate)
+        {
+            var item = _dataStore.StoreItems.FirstOrDefault(i => i.Id == itemId);
+            if (item is null) return Task.FromResult(false);
+            if (item.StockQuantity is not { } stock) return Task.FromResult(true);
+            if (stock < quantity) return Task.FromResult(false);
+            item.TakeStock(quantity, nowUtc);
+            return Task.FromResult(true);
+        }
+    }
+
+    public Task ReturnStockAsync(Guid itemId, int quantity, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        lock (StockGate)
+        {
+            _dataStore.StoreItems.FirstOrDefault(i => i.Id == itemId)?.ReturnStock(quantity, nowUtc);
+            return Task.CompletedTask;
+        }
+    }
 }

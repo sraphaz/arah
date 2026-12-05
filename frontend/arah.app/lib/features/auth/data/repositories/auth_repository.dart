@@ -68,7 +68,10 @@ class AuthRepository {
     if (firebaseUser == null) throw ApiException('Firebase não retornou usuário');
 
     final displayName = firebaseUser.displayName ?? firebaseUser.email ?? 'User';
+    // O backend confere este token no Firebase; sem ele o login social é recusado.
+    final idToken = await firebaseUser.getIdToken();
     final body = <String, dynamic>{
+      'idToken': idToken,
       'authProvider': 'google',
       'externalId': firebaseUser.uid,
       'displayName': displayName,

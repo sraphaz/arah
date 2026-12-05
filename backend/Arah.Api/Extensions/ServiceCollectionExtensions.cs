@@ -520,6 +520,10 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<Arah.Application.Interfaces.IObservabilityLogger, InMemoryObservabilityLogger>();
         services.AddGeoIntegrationServices(configuration);
         services.AddSingleton<ITokenService, JwtTokenService>();
+        // Login social: confere o ID token do Firebase Authentication (Auth:Firebase:ProjectId).
+        services.Configure<FirebaseAuthOptions>(configuration.GetSection(FirebaseAuthOptions.SectionName));
+        services.AddHttpClient<FirebaseIdTokenVerifier>(client => client.Timeout = TimeSpan.FromSeconds(10));
+        services.AddSingleton<IExternalIdentityVerifier>(sp => sp.GetRequiredService<FirebaseIdTokenVerifier>());
         services.Configure<Arah.Infrastructure.InMemory.RefreshTokenOptions>(configuration.GetSection("RefreshToken"));
         // Com Postgres, as sessões ficam no banco (sobrevivem a reinícios e valem entre instâncias).
         if (string.Equals(configuration.GetValue<string>("Persistence:Provider"), "Postgres", StringComparison.OrdinalIgnoreCase))

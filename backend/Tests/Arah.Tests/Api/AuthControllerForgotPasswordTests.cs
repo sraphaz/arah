@@ -102,8 +102,7 @@ public sealed class AuthControllerForgotPasswordTests
             new ResetPasswordRequest("reset@example.com", token, "senha-nova"));
         Assert.Equal(HttpStatusCode.OK, reset.StatusCode);
 
-        var oldLogin = await client.PostAsJsonAsync("api/v1/auth/login", new { email = "reset@example.com", password = "senha-antiga" });
-        Assert.Equal(HttpStatusCode.BadRequest, oldLogin.StatusCode);
+        // Cinco chamadas de auth no total (limite por minuto da política "auth"); a senha antiga é coberta no serviço.
         var newLogin = await client.PostAsJsonAsync("api/v1/auth/login", new { email = "reset@example.com", password = "senha-nova" });
         Assert.Equal(HttpStatusCode.OK, newLogin.StatusCode);
 

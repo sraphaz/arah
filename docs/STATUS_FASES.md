@@ -1,6 +1,7 @@
 ﻿# Status das Fases - Backlog API
 
-**Última Atualização**: 2026-12-03  
+**Última Atualização**: 2026-12-05  
+**Expansão territorial (proposta, sem mudança de status)**: [handoff](./handoff/territorial-expansion/README.md), [backlog TE-00…24](./handoff/territorial-expansion/BACKLOG.md), [spec draft](./specs/platform/territorial-expansion.spec.yaml). Auditar Core persistente, isolamento, IaC, ativação e cockpits antes da expansão; preservar F14, F55/62 e épicos existentes.  
 **Canvas executivo**: [ops/EXECUTIVE_CANVAS.md](./ops/EXECUTIVE_CANVAS.md)  
 **Fase 16**: ✅ Completa (Finalização Completa Fases 1-15)  
 **Fase 52**: ✅ Completa (CI/CD + pipelines; build Android do CD com Java 17 fixo desde 2026-12-03)  
@@ -33,6 +34,8 @@
 
 **Piloto gratuito no GCP (FASE54)**: 🔄 implantado no projeto `arah-piloto` (us-east1) pelo `bootstrap.sh`; API e BFF saudáveis, tarefas pelo agendador (TE-25.3)  
 **Teste de fumaça do piloto**: ✅ health, login social protegido, cadastro, foto e exclusão de conta OK em `arah-piloto`  
+
+**Como testar o piloto (README)**: ✅ APK mais recente, instalação no Android, conta e feedback  
 **Moeda (UX)**: ✅ valores em reais no formato do idioma (R$ 18,00)  
 **Mercado: estoque e e-mails (FASE55)**: ✅ estoque opcional por produto (segura unidades de pedidos não pagos por `Marketplace__CheckoutHoldMinutes`), e-mail de pedido só após o pagamento, links pelo `BaseUrl` do deploy  
 **Sessões persistentes (FASE5)**: ✅ com Postgres, as sessões ficam no banco (deploy e várias instâncias não derrubam o login); trocar a senha ou excluir a conta encerra todas  

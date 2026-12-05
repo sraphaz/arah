@@ -67,3 +67,7 @@ Autenticação: token de instância (`X-Arah-Instance-Token` no heartbeat) + Sys
 ## Referências
 
 - [FASE54](./FASE54.md) · [FASE59](./FASE59.md)
+
+## Adendo operacional — expansão territorial (2026-12-05)
+
+FASE53 lógica permanece completa; persistência Postgres do Core, enrollment/chaves locais, diretório e roteamento seguro são lacunas de produção propostas em [TE-02/03/09](../handoff/territorial-expansion/BACKLOG.md), [ADR-025](../architecture/adrs/ADR-025-territorial-expansion-managed-cells.md) e [spec transversal](../specs/platform/territorial-expansion.spec.yaml). Não confundir registries InMemory com durabilidade real; preservar compatibilidade.

@@ -7,6 +7,12 @@
 
 ---
 
+## Adendo de expansão territorial (2026-12-05)
+
+[Handoff](../handoff/territorial-expansion/README.md) e [backlog TE-00…24](../handoff/territorial-expansion/BACKLOG.md) refinam F52–60: Core persistente, isolamento, ativação self-service, roteamento BFF, cockpits, rollout/backup, portabilidade e federação opt-in. TE-00 reconcilia issues/PRs; spec transversal draft. Não altera status, numeração ou PHASE_QUEUE; M0/M1 são gates técnicos antes da expansão, F55/62 antes de monetização real. Preservar F14 e evolução comunitária.
+
+---
+
 ## Ordem de execução (atualizada 2026-06-30)
 
 ```

@@ -15,6 +15,18 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - `smoke-test.sh`: saúde, login social sem token recusado, cadastro, envio e leitura de foto no Cloud Storage e exclusão da conta de teste. Primeira execução no piloto: tudo OK.
 - `firebase-public-config.sh`: imprime a configuração pública dos apps Firebase.
 
+### Documentação — como testar o app do piloto (2026-12-05)
+
+- README com o passo a passo para baixar o APK mais recente, instalar no Android, criar conta e reportar problemas, e o que esperar do ambiente de teste.
+
+### Planejamento — TE-00/TE-01 e piloto custo zero (2026-12-05)
+
+- Matriz de evidência código × proposta, revisão arquitetural (lacunas, ACs refinados, nova ordem do backlog) e proposta de piloto gratuito para 1–3 territórios numa célula (TE-25), mais o item de domínio do implementador (TE-26). Nada implementado ou implantado por este item. [Matriz](./handoff/territorial-expansion/EVIDENCE_MATRIX.md) · [Revisão](./handoff/territorial-expansion/REVIEW.md) · [Piloto](./handoff/territorial-expansion/FREE_TIER_PILOT.md).
+
+### Planejamento — Expansão territorial como serviço (2026-12-05)
+
+- Handoff proposto: células gerenciadas, Core durável, ativação sem terminal, isolamento, roteamento, cockpits, operação, negócio e federação progressiva. Backlog TE-00…24 e spec draft vinculados às fases existentes, sem marcar código ou go-live como concluídos. [Handoff](./handoff/territorial-expansion/README.md).
+
 ### Segurança — login social exige identidade conferida no Firebase (2026-12-05)
 
 - `POST /api/v1/auth/social` emitia sessão para qualquer `authProvider` + `externalId` informados, sem conferir nada: quem soubesse o identificador de outra pessoa entrava na conta dela. Agora, com `Auth:Firebase:ProjectId` configurado, o pedido precisa trazer o `idToken` do Firebase Authentication; a API confere assinatura (chaves públicas do Google), projeto, emissor e validade, e usa a identidade do token (o e-mail só se estiver verificado). Em produção sem projeto configurado o login social responde 503; login por e-mail e senha não muda.

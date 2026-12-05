@@ -466,6 +466,7 @@
 | [AGENT_PR_FLOW_INTEGRITY](docs/ops/AGENT_PR_FLOW_INTEGRITY.md) | - | - |
 | [AGENT_QUICKSTART](docs/ops/AGENT_QUICKSTART.md) | - | - |
 | [AGENT_STRATEGY_VALIDATION](docs/ops/AGENT_STRATEGY_VALIDATION.md) | - | - |
+| [APP_LINKS](docs/ops/APP_LINKS.md) | - | - |
 | [CI_CD_PIPELINE](docs/ops/CI_CD_PIPELINE.md) | - | - |
 | [EXECUTIVE_CANVAS](docs/ops/EXECUTIVE_CANVAS.md) | - | - |
 | [GITHUB_PROJECT_MANAGEMENT](docs/ops/GITHUB_PROJECT_MANAGEMENT.md) | - | - |

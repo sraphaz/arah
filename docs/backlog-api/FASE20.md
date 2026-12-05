@@ -4,7 +4,7 @@
 **Prioridade**: 🟡 ALTA (Economia circular e autonomia comunitária)  
 **Depende de**: Fase 6 (Marketplace), Fase 42 (Gamificação), Fase 22 (Moeda Territorial)  
 **Estimativa Total**: 120 horas  
-**Status**: ⏳ Pendente  
+**Status**: 🔄 Em andamento — 1ª entrega em 2026-12-04 (spec [`F20-trocas`](../specs/features/F20-trocas.spec.yaml)): publicar o que dá e o que quer, vizinhos propõem, quem publicou escolhe e conversa. Matching, eventos de troca e moeda territorial ficam para as próximas entregas. Os itens abaixo são o plano original.  
 **Nota**: Renumerada de Fase 24 para Fase 20 (Onda 4: Economia Local Completa)
 
 ---

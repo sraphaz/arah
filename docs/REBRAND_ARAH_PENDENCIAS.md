@@ -1,15 +1,15 @@
-# Rebrand Araponga → Arah – concluído
+---
+title: "REBRAND ARAH PENDENCIAS (arquivado)"
+status: deprecated
+redirect: _archive/sessions/REBRAND_ARAH_PENDENCIAS.md
+owner: docs-steward
+updated: 2026-12-05
+---
 
-O rebrand foi aplicado. A solução é `Arah.sln`, os projetos são `Arah.*`, pastas `Arah.Api.Bff`, app Flutter `ArahApp` em `frontend/arah.app`, devportal e conteúdo estático com marca "Arah API".
+# REBRAND ARAH PENDENCIAS
 
-**Exceção:** o **CNAME** (domínio do GitHub Pages / devportal) não foi alterado; manter conforme configurado no repositório e nos workflows.
-
-## Banco de dados
-
-- Em desenvolvimento, o Postgres usa por padrão usuário/senha/DB **arah** (não mais `araponga`).
-- Se você tinha dados no volume antigo, pode precisar recriar o banco ou ajustar variáveis (`POSTGRES_USER`, `POSTGRES_DB`, `POSTGRES_PASSWORD`) para o que estiver usando.
-
-## Build e testes
-
-- Backend: `dotnet build Arah.sln` e `dotnet test` a partir da raiz.
-- Flutter: após renomear, `cd frontend/arah.app` e `flutter pub get` / `flutter run`.
+> **Documento arquivado** — retrato de uma etapa anterior, não é fonte de verdade.
+>
+> Conteúdo movido para: [_archive/sessions/REBRAND_ARAH_PENDENCIAS.md](_archive/sessions/REBRAND_ARAH_PENDENCIAS.md)
+>
+> Estado atual: [STATUS_FASES.md](./STATUS_FASES.md) · Índice: [00_INDEX.md](./00_INDEX.md)

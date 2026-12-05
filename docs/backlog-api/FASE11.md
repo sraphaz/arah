@@ -4,7 +4,7 @@
 **Prioridade**: 🟡 IMPORTANTE (Completa funcionalidades essenciais)  
 **Depende de**: Fase 8 (Infraestrutura Mídia), Fase 10 (Mídias em Conteúdo)  
 **Estimativa Total**: 144 horas (120h + 24h TDD/BDD)  
-**Status**: ⏳ Pendente
+**Status**: ✅ Completo (2025-01) — edição de posts e eventos (com controle de versão), gestão de lojas e itens, estatísticas. **Nota (2026-12-05)**: o que está no ar está em [STATUS_FASES](../STATUS_FASES.md).  
 
 ---
 

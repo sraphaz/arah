@@ -4,7 +4,7 @@
 **Prioridade**: 🔴 ALTA (Comunicação essencial)  
 **Depende de**: Nenhuma (pode ser feito em paralelo)  
 **Estimativa Total**: 80 horas  
-**Status**: ⏳ Pendente
+**Status**: ✅ Completo (2026-01-25) — envio de e-mails pela fila com templates; recuperação de senha com link assinado de uso único (2026-12-05, spec [`F13-recuperacao-senha`](../specs/features/F13-recuperacao-senha.spec.yaml)); links abrem o app instalado (configuração no deploy, spec [`F13-app-links`](../specs/features/F13-app-links.spec.yaml)). Os itens abaixo são o plano original.  
 
 ---
 

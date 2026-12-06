@@ -2556,6 +2556,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mapPickHint => 'Tap the map where the place is.';
 
   @override
+  String get mapPickOutside => 'Tap inside the territory outline.';
+
+  @override
   String get mapSuggestHint => 'Residents confirm it before it becomes an official place in the territory.';
 
   @override

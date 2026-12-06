@@ -2564,6 +2564,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mapPickHint => 'Toque no mapa onde fica o lugar.';
 
   @override
+  String get mapPickOutside => 'Toque dentro do contorno do território.';
+
+  @override
   String get mapSuggestHint => 'Moradores confirmam antes de virar lugar oficial do território.';
 
   @override

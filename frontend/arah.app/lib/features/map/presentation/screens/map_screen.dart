@@ -20,6 +20,7 @@ import '../../../territories/data/repositories/territories_repository.dart';
 import '../../../territories/presentation/providers/territories_list_provider.dart';
 import '../providers/map_pins_provider.dart';
 import '../../data/models/map_pin.dart';
+import '../../domain/territory_geo.dart';
 import '../../../assets/data/models/asset_item.dart';
 import 'map_deep_link.dart';
 
@@ -63,7 +64,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final hasTerritory = territoryId != null && territoryId.isNotEmpty;
     final territoryDetail = territoryDetailAsync.valueOrNull;
     final initialCenter = _initialCenter(geo, pinsAsync.valueOrNull, territoryDetail);
-    final initialZoom = _initialZoom(geo, pinsAsync.valueOrNull);
+    final initialZoom = _initialZoom(geo, pinsAsync.valueOrNull, territoryDetail);
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
     // Sugestões feitas agora são entidades: só entram quando o filtro mostra tudo.
@@ -85,6 +86,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           : Stack(
               children: [
                 FlutterMap(
+                  // O centro inicial só vale na criação do mapa: recriar quando o território (ou o
+                  // seu contorno) chega faz o mapa abrir no lugar certo em vez de onde estava antes.
+                  key: ValueKey('map-$territoryId-${territoryDetail != null}'),
                   mapController: _mapController,
                   options: MapOptions(
                     initialCenter: initialCenter,
@@ -224,14 +228,22 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     );
   }
 
+  /// O mapa abre no território escolhido. A posição do usuário só manda quando ele está dentro do
+  /// território: antes o mapa abria onde a pessoa estava, longe do território que ela foi ver, sem
+  /// contorno nem pontos à vista.
   LatLng _initialCenter(GeoPosition? geo, List<MapPin>? pins, TerritoryDetail? territoryDetail) {
-    if (geo != null) return LatLng(geo.latitude, geo.longitude);
+    if (territoryDetail != null) {
+      if (geo != null && isInsideTerritory(territoryDetail, geo.latitude, geo.longitude)) {
+        return LatLng(geo.latitude, geo.longitude);
+      }
+      return LatLng(territoryDetail.latitude, territoryDetail.longitude);
+    }
     if (pins != null && pins.isNotEmpty) {
       final lat = pins.map((p) => p.latitude).reduce((a, b) => a + b) / pins.length;
       final lng = pins.map((p) => p.longitude).reduce((a, b) => a + b) / pins.length;
       return LatLng(lat, lng);
     }
-    if (territoryDetail != null) return LatLng(territoryDetail.latitude, territoryDetail.longitude);
+    if (geo != null) return LatLng(geo.latitude, geo.longitude);
     return _defaultCenter;
   }
 
@@ -269,7 +281,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     return const SizedBox.shrink();
   }
 
-  double _initialZoom(GeoPosition? geo, List<MapPin>? pins) {
+  double _initialZoom(GeoPosition? geo, List<MapPin>? pins, TerritoryDetail? territoryDetail) {
+    if (territoryDetail != null) return _territoryZoom;
     if (pins != null && pins.isNotEmpty) return _territoryZoom;
     if (geo != null) return _territoryZoom;
     return _defaultZoom;
@@ -441,6 +454,12 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   }
 
   Future<void> _onPickedPoint(BuildContext context, LatLng point, String territoryId) async {
+    final territory = ref.read(territoryDetailProvider(territoryId)).valueOrNull;
+    if (territory != null && !isInsideTerritory(territory, point.latitude, point.longitude)) {
+      // Continua escolhendo: o ponto precisa cair dentro do contorno.
+      showErrorSnackBar(context, AppLocalizations.of(context)!.mapPickOutside);
+      return;
+    }
     setState(() => _picking = false);
     final created = await showModalBottomSheet<MapPin>(
       context: context,

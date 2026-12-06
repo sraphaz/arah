@@ -83,6 +83,26 @@ public sealed class MapServiceEdgeCasesTests
     }
 
     [Fact]
+    public async Task ValidateAsync_Validated_MakesThePlaceVisibleToVisitors()
+    {
+        var ds = new InMemoryDataStore();
+        var sharedStore = new InMemorySharedStore();
+        var svc = CreateService(ds, sharedStore);
+        var author = Guid.NewGuid();
+        var visitor = Guid.NewGuid();
+        var suggested = await svc.SuggestAsync(TerritoryB, author, "Praça da matriz", "espaço público", -23.0, -45.0, CancellationToken.None);
+        Assert.True(suggested.IsSuccess, suggested.Error);
+        Assert.DoesNotContain(await svc.ListEntitiesAsync(TerritoryB, visitor, CancellationToken.None), e => e.Id == suggested.Value!.Id);
+
+        var ok = await svc.ValidateAsync(TerritoryB, suggested.Value!.Id, Guid.NewGuid(), MapEntityStatus.Validated, CancellationToken.None);
+
+        Assert.True(ok);
+        var visible = await svc.ListEntitiesAsync(TerritoryB, visitor, CancellationToken.None);
+        var place = Assert.Single(visible, e => e.Id == suggested.Value!.Id);
+        Assert.Equal(MapEntityStatus.Validated, place.Status);
+    }
+
+    [Fact]
     public async Task ListEntitiesPagedAsync_ReturnsPagedResult()
     {
         var ds = new InMemoryDataStore();

@@ -2561,6 +2561,54 @@ class AppLocalizationsPt extends AppLocalizations {
   String get featurePostEditingDisabledDetail => 'Quem publicou só pode apagar e publicar de novo.';
 
   @override
+  String get validationsTitle => 'Lugares e alertas para validar';
+
+  @override
+  String get validationsLead => 'Moradores sugerem lugares e avisam de alertas. Aprovar um lugar o torna oficial e visível para todos; aprovar um alerta o publica no feed.';
+
+  @override
+  String get validationsManageHint => 'Lugares sugeridos no mapa e alertas';
+
+  @override
+  String get validationsEmpty => 'Nada esperando validação.';
+
+  @override
+  String get validationsLoadError => 'Não foi possível carregar o que espera validação.';
+
+  @override
+  String get validationsPlaces => 'Lugares sugeridos';
+
+  @override
+  String get validationsAlerts => 'Alertas';
+
+  @override
+  String get validationApprove => 'Aprovar';
+
+  @override
+  String get validationReject => 'Recusar';
+
+  @override
+  String get validationApproved => 'Aprovado.';
+
+  @override
+  String get validationRejected => 'Recusado.';
+
+  @override
+  String get validationError => 'Não foi possível registrar a decisão. Tente de novo.';
+
+  @override
+  String validationConfirmations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count confirmações',
+      one: '1 confirmação',
+      zero: 'nenhuma confirmação',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get mapPickHint => 'Toque no mapa onde fica o lugar.';
 
   @override

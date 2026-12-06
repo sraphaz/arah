@@ -2553,6 +2553,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String get featurePostEditingDisabledDetail => 'Authors can only delete and post again.';
 
   @override
+  String get validationsTitle => 'Places and alerts to review';
+
+  @override
+  String get validationsLead => 'Residents suggest places and report alerts. Approving a place makes it official and visible to everyone; approving an alert posts it to the feed.';
+
+  @override
+  String get validationsManageHint => 'Places suggested on the map and alerts';
+
+  @override
+  String get validationsEmpty => 'Nothing waiting for review.';
+
+  @override
+  String get validationsLoadError => 'Could not load what is waiting for review.';
+
+  @override
+  String get validationsPlaces => 'Suggested places';
+
+  @override
+  String get validationsAlerts => 'Alerts';
+
+  @override
+  String get validationApprove => 'Approve';
+
+  @override
+  String get validationReject => 'Reject';
+
+  @override
+  String get validationApproved => 'Approved.';
+
+  @override
+  String get validationRejected => 'Rejected.';
+
+  @override
+  String get validationError => 'Could not save the decision. Try again.';
+
+  @override
+  String validationConfirmations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count confirmations',
+      one: '1 confirmation',
+      zero: 'no confirmations',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get mapPickHint => 'Tap the map where the place is.';
 
   @override

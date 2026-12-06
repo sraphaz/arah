@@ -97,6 +97,7 @@ Legenda: ✅ pronto no código (com testes) · 🔄 1ª entrega no ar, com próx
 - **Residência (app)**: ✅ verificação pela localização ou por comprovante privado (curadoria); pedidos para morar aprovados ou recusados no app (comprovante do pedido privado, só a curadoria vê)
 - **Governança (UX)**: 🔄 votações no visual do `ElectionsScreen` do handoff, com resultado nas opções e eleições com candidatos moradores
 - **Gestão (UX)**: 🔄 curadoria no visual do `ManageScreen` (cabeçalho, números, fila, votação)
+- **Validação da curadoria (app + API)**: ✅ lugares sugeridos e alertas pendentes aprovados ou recusados na Gestão; lugar validado fica visível a visitantes
 - **Gestão financeira do território (FASE55, app + API)**: ✅ a curadoria nomeia moradores (até `TerritoryFinance__MaxManagers`) que veem saldo, receitas, despesas e repasses do território e ajustam os repasses, sem depender do administrador do sistema
 
 ### Feed, eventos, mapa e conversas

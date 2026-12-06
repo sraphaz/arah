@@ -235,13 +235,10 @@ public sealed class MarketplaceSearchService
         PaginationParameters pagination,
         CancellationToken cancellationToken)
     {
-        var storesTask = SearchStoresAsync(territoryId, filters, pagination, cancellationToken);
-        var itemsTask = SearchItemsAsync(territoryId, filters, pagination, cancellationToken);
-
-        await Task.WhenAll(storesTask, itemsTask);
-
-        var storesResult = await storesTask;
-        var itemsResult = await itemsTask;
+        // Uma busca depois da outra: no Postgres os repositórios do marketplace dividem o mesmo DbContext,
+        // que não aceita duas consultas ao mesmo tempo (a busca do app voltava 409).
+        var storesResult = await SearchStoresAsync(territoryId, filters, pagination, cancellationToken);
+        var itemsResult = await SearchItemsAsync(territoryId, filters, pagination, cancellationToken);
 
         if (!storesResult.IsSuccess || !itemsResult.IsSuccess)
         {

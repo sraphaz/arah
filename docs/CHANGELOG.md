@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — busca do marketplace voltava 409 no Postgres (2026-12-06)
+
+- A busca combinada (lojas e itens) rodava as duas consultas em paralelo no mesmo `DbContext`, o que o EF recusa ("A second operation was started on this context"). Agora roda uma depois da outra. Achado ao popular o território de demonstração do piloto.
+
 ### Corrigido — avisos do app nunca chegavam à caixa de entrada (2026-12-06)
 
 - O despachante do outbox gravava só o `ArahDbContext`; o aviso fica no `DbContext` do módulo de notificações e se perdia, com a mensagem marcada como processada. Agora cada mensagem tem escopo próprio e grava pela unidade de trabalho (todos os módulos) antes de marcar como processada. Achado ao popular o território de demonstração do piloto: nenhum dos 7 usuários tinha aviso.

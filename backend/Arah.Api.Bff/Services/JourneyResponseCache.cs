@@ -21,6 +21,13 @@ public interface IJourneyResponseCache
     /// registro novo (até 90 s no mapa, 60 s no vínculo com o território).
     /// </summary>
     void InvalidateAll();
+
+    /// <summary>
+    /// Chave da geração atual. Pegue no começo do GET e use a mesma no <see cref="Set"/>: se uma escrita
+    /// invalidar o cache enquanto o GET ainda busca na API, a resposta (já velha) fica na geração antiga
+    /// e nunca é lida.
+    /// </summary>
+    string Versioned(string key);
 }
 
 public sealed record CachedJourneyResponse(
@@ -56,8 +63,10 @@ public sealed class JourneyResponseCache : IJourneyResponseCache
             return new Generation();
         })!;
 
-    private string FullKey(string key) =>
-        CacheKeyPrefix + Interlocked.Read(ref CurrentGeneration().Value) + ":" + key;
+    public string Versioned(string key) =>
+        Interlocked.Read(ref CurrentGeneration().Value) + ":" + key;
+
+    private static string FullKey(string versionedKey) => CacheKeyPrefix + versionedKey;
 
     public void InvalidateAll() => Interlocked.Increment(ref CurrentGeneration().Value);
 

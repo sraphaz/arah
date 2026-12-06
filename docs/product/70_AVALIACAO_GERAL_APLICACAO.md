@@ -740,7 +740,7 @@ A base arquitetural é sólida, o código é de boa qualidade, e os testes são 
 - ✅ Phase 9 (API Layer): 42 testes criados
 - 📋 **Total**: 268 novos testes focados em edge cases críticos
 
-Ver: [`docs/ENTERPRISE_COVERAGE_PHASES_7_8_9_STATUS.md`](./ENTERPRISE_COVERAGE_PHASES_7_8_9_STATUS.md)
+Ver: [`docs/ENTERPRISE_COVERAGE_PHASES_7_8_9_STATUS.md`](../ENTERPRISE_COVERAGE_PHASES_7_8_9_STATUS.md)
 
 ### Cobertura por Funcionalidade
 

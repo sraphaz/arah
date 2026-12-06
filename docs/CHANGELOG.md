@@ -1,4 +1,4 @@
-﻿# Changelog - Arah
+# Changelog - Arah
 
 Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 
@@ -12,6 +12,48 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 ### Corrigido — versão web do app bloqueada pelo BFF fora de localhost (2026-12-05)
 
 - O BFF só aceitava chamadas do navegador vindas de localhost. Agora aceita também as origens HTTPS exatas de `Bff:AllowedOrigins` (ex.: o site onde a versão web do app for publicada). Apps Android/iOS não são afetados.
+
+### Identidade visual — Território Vivo (2026-12-05)
+
+- Conceito 04 aprovado: marcador territorial e asa-folha. Matriz SVG, variantes e seis estudos preservados.
+- Ativos de login, cabeçalhos, watermark, PWA, favicon, portal, wiki e DevPortal derivados da mesma forma; geração de ícones nativos no pipeline.
+- Sem mudanças funcionais ou nos tokens semânticos. Validação de CI e aparelhos ainda pendente.
+
+
+### Corrigido — escolher território no primeiro acesso (app) (2026-12-05)
+
+- **Permissões declaradas**: o build Android não declarava localização (nem notificações no Android 13+); o pedido de GPS falhava sem aparecer e a tela "Selecionar território" ficava carregando para sempre. Novo `tool/configure_platform_permissions.py` (com testes) declara internet, rede, localização aproximada/precisa e notificações no Android e os textos de localização, câmera e galeria no iOS. Câmera e galeria usam o seletor do sistema (sem permissão própria no Android); o app não grava áudio, então microfone não é pedido.
+- **Sem localização dá para escolher**: o onboarding mostra todos os territórios ativos quando não há GPS (negado, indisponível ou ainda não dado). Antes só havia o aviso para ativar a localização.
+- **Carregamento que não terminava**: erro de plataforma ao pedir localização vira "sem localização" em vez de deixar o indicador girando.
+- **Botão voltar**: sair da conta falhava sem Firebase configurado (`FirebaseAuth.instance` lança "no-app") e o botão não fazia nada; agora a sessão sempre é encerrada.
+
+### Documentação — estado atual do projeto (2026-12-05)
+
+- README, `docs/README.md`, `00_INDEX.md` e `STATUS_FASES.md` reescritos com o que o app faz hoje (conta, território, feed/eventos/mapa/conversas, mercado, funções da comunidade, design e operação do piloto). Tudo marcado como ainda não testado ao vivo.
+- Documentos funcionais 15–19 passam a "1ª entrega no app"; novos `24_ENTREGAS`, `25_BEM_ESTAR` e `26_GESTAO_FINANCEIRA_TERRITORIO`.
+- Backlog de fases (`backlog-api/README.md` e cabeçalhos de FASE9, 11, 13, 14_8, 20, 21), roadmap e backlog de produto, `PLATFORM_STATE`, `EXECUTIVE_CANVAS` e matriz API × BFF × App atualizados.
+- `API.md`, autenticação (`60_01`), resumo de endpoints e índice da API com as rotas reais (cadastro, sessões, recuperação de senha, exportação/exclusão e funções da comunidade). `LGPD_COMPLIANCE.md` descreve a exportação e a exclusão completas.
+- 87 análises, planos e relatórios antigos movidos para `docs/_archive/`; o caminho antigo vira um aviso com link para o novo lugar.
+- ~600 links relativos quebrados corrigidos nos documentos vivos. Novo `scripts/agents/check_doc_links.py` (com testes) e `scripts/harness/docs-links-check.sh` no harness da spec `agent-operation-harness` (AC-AG-6) para não voltarem a quebrar.
+
+### Operação — Firebase do piloto e teste de fumaça (2026-12-05)
+
+- Firebase adicionado ao projeto `arah-piloto` (sem Google Analytics), apps Android e Web registrados; a API do piloto confere os tokens do login com Google desse projeto.
+- `smoke-test.sh`: saúde, login social sem token recusado, cadastro, envio e leitura de foto no Cloud Storage e exclusão da conta de teste. Primeira execução no piloto: tudo OK.
+- `firebase-public-config.sh`: imprime a configuração pública dos apps Firebase.
+- Backup do piloto corrigido: a conta da VM precisava também de leitura no bucket (o `gcloud storage cp` consulta o objeto antes de gravar). Backup manual conferido no bucket; `grant-admin.sh` dá administrador a uma conta já cadastrada.
+
+### Documentação — como testar o app do piloto (2026-12-05)
+
+- README com o passo a passo para baixar o APK mais recente, instalar no Android, criar conta e reportar problemas, e o que esperar do ambiente de teste.
+
+### Planejamento — TE-00/TE-01 e piloto custo zero (2026-12-05)
+
+- Matriz de evidência código × proposta, revisão arquitetural (lacunas, ACs refinados, nova ordem do backlog) e proposta de piloto gratuito para 1–3 territórios numa célula (TE-25), mais o item de domínio do implementador (TE-26). Nada implementado ou implantado por este item. [Matriz](./handoff/territorial-expansion/EVIDENCE_MATRIX.md) · [Revisão](./handoff/territorial-expansion/REVIEW.md) · [Piloto](./handoff/territorial-expansion/FREE_TIER_PILOT.md).
+
+### Planejamento — Expansão territorial como serviço (2026-12-05)
+
+- Handoff proposto: células gerenciadas, Core durável, ativação sem terminal, isolamento, roteamento, cockpits, operação, negócio e federação progressiva. Backlog TE-00…24 e spec draft vinculados às fases existentes, sem marcar código ou go-live como concluídos. [Handoff](./handoff/territorial-expansion/README.md).
 
 ### Segurança — login social exige identidade conferida no Firebase (2026-12-05)
 
@@ -38,6 +80,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - **App Links (Android) e Universal Links (iOS)**: os links dos e-mails (pedido, evento, alerta, nova senha) e o QR de "Receber" da carteira abrem o app instalado; sem o app, abrem o site.
 - **Configurável**: domínio e dados públicos de assinatura vêm das variáveis do repositório `APP_LINK_HOST`, `APP_LINK_ANDROID_SHA256` e `APP_LINK_IOS_TEAM_ID`. O CD aplica no Android e no iOS com `tool/configure_app_links.py` e, no novo job App Web, gera o site com `.well-known/assetlinks.json` e `apple-app-site-association` (artefato `arah-app-web`, também na release); publicar esse site no domínio é o passo manual. Sem `APP_LINK_HOST`, nada muda. Passo a passo em `docs/ops/APP_LINKS.md`.
 - **Rotas**: no app, caminhos de link sem tela própria vão para a seção mais próxima (`/events/{id}` → Eventos, `/orders/{id}` → Mercado, `/alerts/{id}` → Alertas), também quando o app já está aberto.
+- **Valores inteiros**: o cartão do topo mostra só a contagem de vendas; vendido, taxa e divisão aparecem em reais inteiros no detalhe (antes o valor do cartão era cortado).
 
 ### Corrigido — fotos e anexos em armazenamento S3 compatível fora da AWS (2026-12-05)
 

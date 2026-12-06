@@ -15,6 +15,19 @@ PROJECT_ID=<novo-projeto> BILLING_ACCOUNT=<conta> IMAGE_SHA=<commit de main> bas
 
 O script é idempotente e faz os passos abaixo (exceto Workload Identity, só necessário para o deploy pelo GitHub). Para fotos usa o próprio Cloud Storage pela interoperabilidade S3 (chave HMAC), sem conta extra.
 
+### Depois de subir
+
+```bash
+# Teste de fumaça: saúde, login social protegido, cadastro, foto (envio e leitura) e exclusão da conta de teste
+curl -fsSL https://raw.githubusercontent.com/sraphaz/arah/main/infrastructure/gcp-free/smoke-test.sh | API=<url da API> bash
+# Configuração pública dos apps Firebase (a que vai dentro do app; não imprime segredos)
+curl -fsSL https://raw.githubusercontent.com/sraphaz/arah/main/infrastructure/gcp-free/firebase-public-config.sh | PROJECT_ID=<projeto> bash
+```
+
+Primeiro administrador (depois de a pessoa criar a conta no app): `PROJECT_ID=<projeto> ADMIN_EMAIL=<e-mail> bash grant-admin.sh`.
+
+Atualizar o piloto para uma versão nova de `main`: rodar o `bootstrap.sh` de novo com `IMAGE_SHA=<commit>` (e `FIREBASE_PROJECT_ID=<projeto>` para conferir os tokens do login com Google).
+
 ## 0. Variáveis
 
 ```bash
@@ -86,6 +99,7 @@ gcloud iam service-accounts create arah-db-vm
 SA_DB=arah-db-vm@$PROJECT_ID.iam.gserviceaccount.com
 gcloud secrets add-iam-policy-binding arah-db-password --member="serviceAccount:$SA_DB" --role=roles/secretmanager.secretAccessor
 gcloud storage buckets add-iam-policy-binding "gs://$BUCKET" --member="serviceAccount:$SA_DB" --role=roles/storage.objectCreator
+gcloud storage buckets add-iam-policy-binding "gs://$BUCKET" --member="serviceAccount:$SA_DB" --role=roles/storage.objectViewer
 
 gcloud compute instances create arah-db --zone="$ZONE" --machine-type=e2-micro \
   --image-family=debian-12 --image-project=debian-cloud \
@@ -156,7 +170,7 @@ Um job só (de 3 gratuitos por conta). O token fica visível para quem tem acess
 ## 9. Restore (testar antes do go-live — TE-25.5)
 
 ```bash
-# Rode na sua máquina (sua conta lê o bucket; a conta da VM só grava backups, não lê)
+# Rode na sua máquina (a conta da VM grava e lê backups, mas não apaga)
 gcloud storage ls "gs://$BUCKET/postgres/" | tail -1        # escolher o dump
 gcloud storage cat "gs://$BUCKET/postgres/<arquivo>.dump" \
   | gcloud compute ssh arah-db --zone="$ZONE" --tunnel-through-iap -- \

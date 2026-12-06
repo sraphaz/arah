@@ -1,7 +1,7 @@
 # Conformidade LGPD - Arah
 
-**Última Atualização**: 2026-01-20  
-**Status**: ✅ Implementado
+**Última Atualização**: 2026-12-05  
+**Status**: ✅ Implementado (ainda não testado ao vivo)
 
 ---
 
@@ -29,6 +29,12 @@ Este documento descreve as medidas implementadas no Arah para garantir conformid
 - Preferências de privacidade e notificações
 - Aceites de Termos de Uso
 - Aceites de Políticas de Privacidade
+- **Mercado**: lojas, produtos e pedidos (como compradora e como vendedora), assinaturas
+- **Conversas**: mensagens que a pessoa enviou
+- **Mapa e arquivos**: pontos sugeridos no mapa e arquivos enviados (fotos, vídeos)
+- **Funções da comunidade**: demandas e ofertas, compras coletivas, hospedagens (anúncios e pedidos), perfil de entregador e entregas, carteira territorial (lançamentos), espaços e serviços de bem-estar, conta de recebimento e cadastro fiscal das lojas
+
+Leituras grandes são feitas em lotes; um módulo desligado aparece como lista vazia. Código: `DataExportService`, `PlatformDataExporter`, `CommunityDataExporter`.
 
 **Formato**: JSON com indentação, propriedades em camelCase.
 
@@ -55,7 +61,8 @@ Este documento descreve as medidas implementadas no Arah para garantir conformid
    - `ForeignDocument`: Removido (null)
    - `PhoneNumber`: Removido (null)
    - `Address`: Removido (null)
-   - `ExternalId`: Substituído por `anon_{userId}`
+   - `ExternalId`: Substituído por `anon_{userId}` — login e sessões antigas deixam de valer
+   - `PasswordHash`, `Bio` e foto de perfil: removidos (a foto sai também do armazenamento)
    - `TwoFactorSecret`: Removido
    - `TwoFactorRecoveryCodesHash`: Removido
    - `IdentityVerificationStatus`: Resetado para `Unverified`
@@ -69,10 +76,17 @@ Este documento descreve as medidas implementadas no Arah para garantir conformid
 3. **Preferências**:
    - Resetadas para valores padrão (anonimizadas)
 
+4. **Antes de anonimizar** (`AccountContentRetirement`):
+   - Apaga a conta de recebimento (CPF/CNPJ, nome e chave Pix)
+   - Encerra o que a pessoa deixou em andamento — hospedagens, rodadas de compra coletiva, pedidos, trocas, entregas — avisando quem estava do outro lado, como num cancelamento normal
+   - Bem-estar: espaços e serviços saem do ar, horários futuros são cancelados e as avaliações apagadas
+   - Estadias já começadas e entregas já retiradas ficam como estão (há alguém no meio delas)
+   - Se algo não puder ser encerrado agora, a exclusão falha e pode ser repetida; o que já foi encerrado continua encerrado
+
 **Segurança**:
 - Requer autenticação (usuário só pode excluir sua própria conta)
 - Rate limiting aplicado
-- Validação prévia (`CanDeleteUserAsync`) para verificar dependências
+- Validação prévia (`CanDeleteUserAsync`): bloqueia se houver vendas pagas aguardando repasse (é preciso concluir ou estornar antes)
 
 **Nota**: A anonimização é permanente e irreversível. O usuário deve exportar seus dados antes de excluir a conta.
 
@@ -235,8 +249,9 @@ Este documento descreve as medidas implementadas no Arah para garantir conformid
 
 1. Usuário autenticado faz requisição: `DELETE /api/v1/users/me`
 2. Sistema valida se conta pode ser excluída
-3. Sistema anonimiza dados pessoais
-4. Sistema retorna confirmação de exclusão
+3. Sistema encerra o que estava em andamento e apaga a conta de recebimento
+4. Sistema anonimiza dados pessoais
+5. Sistema retorna confirmação de exclusão
 
 **⚠️ Importante**: Usuário deve exportar dados antes de excluir conta, pois a anonimização é irreversível.
 
@@ -259,5 +274,5 @@ Este documento descreve as medidas implementadas no Arah para garantir conformid
 
 ---
 
-**Última Atualização**: 2026-01-20  
+**Última Atualização**: 2026-12-05  
 **Responsável**: Equipe de Desenvolvimento Arah

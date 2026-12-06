@@ -1,9 +1,21 @@
 # Marketplace - Documentação Funcional
 
 **Versão**: 1.0  
-**Data**: 2026-01-28  
+**Data**: 2026-12-05  
 **Status**: Funcionalidade Implementada  
-**Parte de**: [Documentação Funcional da Plataforma](funcional/00_PLATAFORMA_Arah.md)
+**Parte de**: [Documentação Funcional da Plataforma](./00_PLATAFORMA_ARAPONGA.md)
+
+---
+
+## 🆕 Atualizações de dezembro de 2026
+
+- **Estoque opcional** por produto: baixa atômica no pagamento; pedido não pago segura as unidades por `Marketplace__CheckoutHoldMinutes`.
+- **Pagamento e estorno**: Pix e cartão pelo provedor (Asaas, desligado até as chaves entrarem no deploy). Estorno só pela loja ou pelo administrador, devolvendo o dinheiro no provedor antes do livro-caixa; uma cobrança nunca é estornada duas vezes, e repasse e estorno do mesmo pedido nunca rodam juntos ([spec](../specs/features/F55-dinheiro-robusto.spec.yaml)).
+- **Pagar × cancelar**: o pedido só vira pago se ainda espera pagamento; Pix que chega com o pedido cancelado é devolvido.
+- **Acesso**: transações só para quem comprou, a loja ou o administrador ([spec](../specs/features/F55-transacoes-seguras.spec.yaml)).
+- **E-mail de pedido** só depois do pagamento, com links pelo `BaseUrl` do deploy.
+- **Cadastro fiscal da loja (KYC)**: com o pacote fiscal ativo no território, a loja só vende depois que a administração aprova CPF ou CNPJ ([spec](../specs/features/F62a-kyc-comercial.spec.yaml)).
+- **Receber pelo Arah**: quem vende diz para onde vai o dinheiro (titular, documento e chave Pix); o repasse só sai para conta ativa ([spec](../specs/features/F07-receber-pelo-arah.spec.yaml)).
 
 ---
 
@@ -110,10 +122,10 @@ Checkout → Pagamento → Vendedor recebe Payout
 
 ## 📚 Documentação Relacionada
 
-- **[Plataforma Arah](funcional/00_PLATAFORMA_Arah.md)** - Visão geral
-- **[Territórios e Memberships](funcional/02_TERRITORIOS_MEMBERSHIPS.md)** - Verificação necessária
-- **[Assets](funcional/09_ASSETS.md)** - Diferenciação: Assets não são vendáveis
-- **[API - Marketplace](api/60_09_API_MARKETPLACE.md)** - Documentação técnica
+- **[Plataforma Arah](./00_PLATAFORMA_ARAPONGA.md)** - Visão geral
+- **[Territórios e Memberships](./02_TERRITORIOS_MEMBERSHIPS.md)** - Verificação necessária
+- **[Assets](./09_ASSETS.md)** - Diferenciação: Assets não são vendáveis
+- **[API - Marketplace](../api/60_09_API_MARKETPLACE.md)** - Documentação técnica
 
 ---
 

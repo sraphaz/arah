@@ -81,6 +81,7 @@ Widget _buildApp({
   required List<TerritorySuggestion> territories,
   required GeoPosition? position,
   MediaQueryData? mediaQuery,
+  List<TerritoryItem> allTerritories = const [],
 }) {
   final details = <String, TerritoryDetail>{
     for (final territory in territories)
@@ -105,6 +106,7 @@ Widget _buildApp({
       territoriesRepositoryProvider.overrideWithValue(
         _FakeTerritoriesRepository(details),
       ),
+      territoriesListProvider.overrideWith((ref) async => allTerritories),
     ],
     child: MaterialApp(
       theme: AppTheme.dark,
@@ -209,6 +211,36 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.text('Continuar com Camburi'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Sem localização, mostra todos os territórios e deixa escolher e continuar',
+    (tester) async {
+      _setMobileSurface(tester, const Size(390, 844));
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      await tester.pumpWidget(
+        _buildApp(
+          territories: const [],
+          position: null,
+          allTerritories: const [
+            TerritoryItem(id: 's1', name: 'Socorro', region: 'Socorro, SP'),
+            TerritoryItem(id: 'c1', name: 'Camburi', region: 'São Sebastião, SP'),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('TODOS OS TERRITÓRIOS'), findsOneWidget);
+      await tester.ensureVisible(find.text('Socorro'));
+      await tester.tap(find.text('Socorro'));
+      await tester.pumpAndSettle();
+      expect(find.text('Continuar com Socorro'), findsOneWidget);
     },
   );
 }

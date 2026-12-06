@@ -266,7 +266,7 @@ Independente do gap visual, o app **já permite validar produto**:
 - Auth, onboarding (geo + busca), feed, mapa, eventos, governança, membership básico, marketplace stub, chat, alertas, assinaturas, moderação API.
 
 Use `.\scripts\run-local-stack.ps1` + `flutter run` com `BFF_BASE_URL`.  
-Referência funcional: `docs/FEATURE_MATRIX_API_BFF_APP.md` e `docs/STABLE_RELEASE_APP_ONBOARDING.md`.
+Referência funcional: `docs/FEATURE_MATRIX_API_BFF_APP.md` e `docs/STATUS_FASES.md`.
 
 O desalinhamento é de **interface e IA**, não de “app vazio”.
 

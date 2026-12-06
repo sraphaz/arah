@@ -1,7 +1,7 @@
 # Canvas executivo — Estado do Arah
 
-**Versão**: 1.0  
-**Atualizado**: 2026-08-15  
+**Versão**: 1.1  
+**Atualizado**: 2026-12-05  
 **Público**: diretoria, produto, ops, investidores internos  
 **Fontes**: [PLATFORM_STATE](./PLATFORM_STATE.md) · [STATUS_FASES](../STATUS_FASES.md) · [FEATURE_MATRIX](../FEATURE_MATRIX_API_BFF_APP.md) · [Visão de produto](../product/01_PRODUCT_VISION.md) · [Sustentação](../backlog-api/REALINHAMENTO_SUSTENTACAO_OPERACIONAL.md)
 
@@ -13,32 +13,34 @@
 
 | Dimensão | Situação hoje |
 |----------|---------------|
-| **Produto** | Plataforma comunitária **território-first**: feed, mapa, membership, marketplace, eventos, chat, governança, alertas — **API + BFF + app Flutter alinhados** |
-| **Maturidade de código** | Fases comunitárias **1–16** entregues; design app Ondas A–I; ponte hídrica WA-E* + **WA-N1** (NaturalAsset ponto, **API-only**) |
-| **Go-live produção** | **Ainda não**. Bloqueio operacional: fechar **FASE54** (secrets staging / Stripe / backup) |
-| **Receita** | Modelo **open-core** em código (FASE55 v0: quote, split, gate comercial, refund, payout consolidado); fechamento depende do piloto |
-| **Qualidade** | CI bloqueante; meta cobertura **>90%** camadas de negócio; Spec-Driven Design + gates de agentes |
-| **Próximo P0** | Config humana FASE54 → fechar épico → continuar FASE55 / S1 (cockpit) + trilhas paralelas (TI, corpos d’água 24.0b) |
+| **Produto** | Plataforma comunitária **território-first** com app Flutter, BFF e API alinhados: conta, território (fundar, propor, residência), feed, eventos, mapa, mensagens, governança, mercado com Pix e as funções da comunidade (compra coletiva, hospedagem, demandas, trocas, entregas, carteira, bem-estar) |
+| **Maturidade de código** | Fases 1–16 completas; funções da comunidade (17–22) em 1ª entrega; bem-estar (51) entregue; FASE52–53 ✅; FASE55 e FASE62 em progresso |
+| **Testado** | Testes automáticos e revisão em todo PR; teste de fumaça do piloto (health, login, cadastro, foto, exclusão). **Fluxos completos ainda não testados ao vivo** |
+| **Go-live produção** | **Ainda não**. Falta configuração humana (FASE54): pagamentos (Asaas), push (Firebase), armazenamento de mídia, `BaseUrl` e App Links |
+| **Receita** | Open-core em código: cotação, divisão da taxa, gate comercial, estorno no provedor, repasse, gestão financeira do território. Cobrança real liga com as chaves do provedor |
+| **Próximo P0** | Configurar o piloto (FASE54) → ligar pagamentos e subcontas (FASE55) → FASE62.b–c; em paralelo, próximas entregas das funções da comunidade e TI |
 
 ```mermaid
 flowchart LR
   subgraph feito["Já existe"]
     MVP["App comunitário<br/>API·BFF·Flutter"]
+    COM["Funções da comunidade<br/>1ª entrega + bem-estar"]
     S0a["FASE52 CI/CD"]
     S0b["FASE53 Core"]
-    S0c["FASE54 código piloto"]
-    M55["FASE55 quote/split v0"]
+    S0c["FASE54 piloto no ar"]
+    M55["FASE55 mercado, estorno,<br/>repasse, gestão financeira"]
   end
   subgraph agora["Agora"]
-    Ops["Config ops staging<br/>secrets · Stripe · backup"]
+    Ops["Config do deploy<br/>Asaas · Firebase · mídia · domínio"]
   end
   subgraph depois["Em seguida"]
-    S1["S1: fechar receita + cockpit"]
-    Com["Comunitário 17+ / TI / 24.0b"]
+    S1["S1: cobrança real + cockpit"]
+    Next["Próximas entregas 17–22 / TI / 24.0b"]
   end
   MVP --> S0a --> S0b --> S0c --> Ops --> S1
   M55 -.-> Ops
-  S1 --> Com
+  COM -.-> Next
+  S1 --> Next
 ```
 
 ---
@@ -98,19 +100,22 @@ flowchart LR
 
 | Capacidade | API | BFF | App | Nota |
 |------------|-----|-----|-----|------|
-| Auth + onboarding + território | ✅ | ✅ | ✅ | Inclui busca sem GPS |
-| Feed + posts + mídia | ✅ | ✅ | ✅ | Detalhe, deep-link do mapa |
-| Mapa + pins | ✅ | ✅ | ✅ | Eventos, assets, alertas, posts |
-| Membership visitor/resident | ✅ | ✅ | ✅ | Verificação geo |
-| Eventos | ✅ | ✅ | ✅ | Criar + participar |
-| Marketplace + checkout PIX | ✅ | ✅ | ✅ | Loja, QR, saldo vendedor |
-| Chat territorial | ✅ | ✅ | ✅ | Canais / grupos |
-| Governança (votações) | ✅ | ✅ | ✅ | |
-| Moderação / alertas / conexões | ✅ | ✅ | ✅ | |
+| Conta: e-mail e senha, Google, 2FA, nova senha, sessões, LGPD | ✅ | ✅ | ✅ | Google liga com o Firebase no deploy |
+| Território: escolher, fundar, propor, residência | ✅ | ✅ | ✅ | Contorno do IBGE; curadoria provisória na fundação |
+| Feed + posts + fotos e vídeos | ✅ | ✅ | ✅ | Mídia em nuvem é configuração do deploy |
+| Mapa colaborativo + pins | ✅ | ✅ | ✅ | Eventos, assets, alertas, posts |
+| Eventos | ✅ | ✅ | ✅ | Presença, quem vai, lembrete de 24 h |
+| Mensagens diretas e chat | ✅ | ✅ | ✅ | Bloqueio respeitado; imagem e áudio por chave do território |
+| Notificações e push | ✅ | ✅ | ✅ | Push liga com o Firebase |
+| Governança: votações, eleição de curadoria, moderação, denúncias | ✅ | ✅ | ✅ | |
+| Mercado: lojas, estoque, Pix, estorno, repasse, KYC | ✅ | ✅ | ✅ | Provedor real desligado até as chaves |
+| Gestão financeira do território | ✅ | ✅ | ✅ | Nomeada pela curadoria |
+| Compra coletiva, hospedagem, demandas, trocas, entregas, carteira | ✅ | ✅ | ✅ | 1ª entrega; pagamento combinado entre as partes |
+| Bem-estar (espaços, profissionais, agenda) | ✅ | ✅ | ✅ | Pagamento pelo app com reserva da vaga |
 | Assets / corpos d’água (ponte TerritoryAsset) | ✅ | ✅ | ✅ | WA-E* — jornada `assets` no BFF/app |
-| NaturalAsset ponto (WA-N1) | ✅ | ⏳ | ⏳ | `/natural-assets` só em `Arah.Api`; BFF/Flutter ainda não expõem |
+| NaturalAsset ponto (WA-N1) | ✅ | ⏳ | ⏳ | `/natural-assets` só em `Arah.Api` |
 
-Fonte: [FEATURE_MATRIX_API_BFF_APP.md](../FEATURE_MATRIX_API_BFF_APP.md) · [STABLE_RELEASE_APP_ONBOARDING.md](../STABLE_RELEASE_APP_ONBOARDING.md).
+Fonte: [FEATURE_MATRIX_API_BFF_APP.md](../FEATURE_MATRIX_API_BFF_APP.md) · [STATUS_FASES.md](../STATUS_FASES.md).
 
 ### Plataforma / engenharia
 
@@ -120,8 +125,10 @@ Fonte: [FEATURE_MATRIX_API_BFF_APP.md](../FEATURE_MATRIX_API_BFF_APP.md) · [STA
 | BFF por jornadas (Flutter-only) | ✅ |
 | CI/CD, GHCR, deploy staging, gate prod | ✅ FASE52 |
 | Arah Core (registro, heartbeat, releases, diretório) | ✅ FASE53 |
-| Compose piloto + scripts de provisionamento | ✅ código FASE54 |
-| Quote / receipt / gate comercial / refund / payout v0 | ✅ FASE55 parcial |
+| Piloto gratuito no GCP (`arah-piloto`) | 🟡 FASE54 — no ar, configuração pendente |
+| Quote / receipt / gate comercial / estorno no provedor / repasse / estoque | ✅ FASE55 (provedor real desligado) |
+| Travas de dinheiro entre instâncias (Postgres) e sessões no banco | ✅ |
+| CD do app: APK, iOS e site web com App Links | ✅ |
 | Operação por agentes (Cursor + CI) | ✅ |
 
 ### Design app
@@ -138,11 +145,12 @@ Ondas **A–I** (APP-DS-01…17): shell, jornadas, checkout PIX, CRUD/foto produ
 | Spec harness | Specs YAML + `spec-harness` / gates | ✅ Ativo (fases S0+) |
 | Agents gates | QA / Security nos PRs | ✅ |
 | Flutter / Wiki / Portal | Jobs CI dedicados | ✅ (lint wiki/portal: usar `npm test` + type-check) |
-| Staging smoke | Health API+BFF + `verify-pilot-instance` no deploy | 🟡 Código pronto; secrets manuais pendentes |
-| PSP Stripe sandbox | `verify-stripe-sandbox.ps1` | ⬜ Aguarda secret ops |
+| Teste de fumaça do piloto | Health, login social protegido, cadastro, foto e exclusão de conta | ✅ `arah-piloto` |
+| Jornadas do app em tela | Playwright com BFF simulado (`journey-screens.yml`) | ✅ Telas de cada entrega revisadas |
+| Pagamentos reais (Asaas sandbox) | Cobrança, webhook, estorno | ⬜ Aguarda as chaves no deploy |
 | E2E produção / multi-instância | FASE58 | ⏳ Não iniciado |
 
-**Leitura executiva**: o *produto lógico* está bem coberto por testes automatizados. O *piloto em ambiente real* ainda depende de configuração humana (não de falta de código de verificação).
+**Leitura executiva**: o *produto lógico* está coberto por testes automatizados e revisão. Os fluxos completos **ainda não foram testados ao vivo**: o piloto em ambiente real depende de configuração humana, não de código.
 
 ---
 
@@ -152,15 +160,18 @@ Ondas **A–I** (APP-DS-01…17): shell, jornadas, checkout PIX, CRUD/foto produ
 
 | Item | Dono | Doc |
 |------|------|-----|
-| Secrets staging (`JWT__SIGNINGKEY`, Stripe) | Humano ops | [PILOT_STAGING_CONFIG_TODO.md](./PILOT_STAGING_CONFIG_TODO.md) |
-| Fechar issue FASE54 (#389) + meta `completed` | Ops + docs | FASE54 |
-| Backup agendado RPO ≤ 15 min em ambiente real | Ops | FASE54 / 58 |
+| Pagamentos: chave e webhook do Asaas no deploy; subcontas de quem recebe | Humano ops | [PAGAMENTOS_PROVEDOR.md](./PAGAMENTOS_PROVEDOR.md) |
+| Push: projeto Firebase, apps e conta de serviço | Humano ops | [PUSH_FIREBASE.md](./PUSH_FIREBASE.md) |
+| Mídia em nuvem, `BaseUrl`, domínio e App Links | Humano ops | [PILOT_STAGING_CONFIG_TODO.md](./PILOT_STAGING_CONFIG_TODO.md) · [APP_LINKS.md](./APP_LINKS.md) |
+| Teste ao vivo dos fluxos completos (mercado, funções da comunidade, bem-estar) | Produto | [STATUS_FASES.md](../STATUS_FASES.md) |
+| Backup agendado em ambiente real | Ops | FASE54 / 58 |
 
 ### Receita / operação (S1–S2)
 
 | Item | Fase | Lacuna |
 |------|------|--------|
-| Alias merchant / wallets / consumption meter | FASE55 | Endpoints ainda ⏳ no doc de fase |
+| Cobrança real e subcontas | FASE55 | Código pronto; liga com as chaves |
+| NFS-e e guarda fiscal | FASE62.b–c | Pendente |
 | Transparência pública de taxas | FASE56 | Pendente |
 | Cockpit web do implementador | FASE57 | Pendente |
 | Ciclo deploy/backup/rollback multi-instância | FASE58 | Pendente |
@@ -168,9 +179,9 @@ Ondas **A–I** (APP-DS-01…17): shell, jornadas, checkout PIX, CRUD/foto produ
 | App papel implementador | FASE60 | Pendente |
 | Capital territorial | FASE61 | Pendente |
 
-### Produto comunitário avançado (após/paralelo ao piloto)
+### Produto comunitário (próximas entregas)
 
-Compra coletiva, hospedagem, demandas/ofertas, moeda territorial profunda, IA avançada, etc. — fases **17–51** no backlog; **não** são o gargalo atual de go-live.
+Compra coletiva, hospedagem, demandas, trocas, entregas e carteira já estão no app em 1ª entrega. Próximo: pagamento pelo app nessas funções, combinação automática de trocas, rotas de entrega e compra da moeda com reais.
 
 ### Trilhas transversais
 
@@ -229,7 +240,7 @@ flowchart TB
 | Registro + heartbeat no CI/staging | ✅ quando secrets/JWT ok |
 | Várias instâncias em produção | ❌ Ainda não (FASE58) |
 | Federação entre territórios | ❌ FASE59 |
-| Config secrets staging / Stripe | ⬜ Humano — **bloqueia fechar FASE54** |
+| Piloto `arah-piloto` (1 instância) | 🟡 No ar; configuração do deploy pendente |
 
 **Por que isso é estratégico**: sem instância piloto estável não há cobrança real, não há SLA, não há cockpit útil. Multi-instância permite *muitos territórios* e *soberania de dados* sem um monólito global de conteúdo.
 
@@ -239,11 +250,11 @@ Detalhe: [FASE53](../backlog-api/FASE53.md) · [FASE54](../backlog-api/FASE54.md
 
 ## 8. Próximas funcionalidades (pipeline)
 
-### Imediato (esta semana / próximo ciclo humano)
+### Imediato (próximo ciclo humano)
 
-1. **Ops**: completar [PILOT_STAGING_CONFIG_TODO](./PILOT_STAGING_CONFIG_TODO.md) e fechar **FASE54**.
-2. **Produto/eng**: fechar remanescentes **FASE55** (wallets / alias merchant / consumption) alinhados ao piloto.
-3. **Higiene**: Dependabot PRs abertos (wiki/portal) — `sync-board` falhando; sem threads de review pendentes.
+1. **Ops**: completar [PILOT_STAGING_CONFIG_TODO](./PILOT_STAGING_CONFIG_TODO.md) (Asaas, Firebase, mídia, domínio) e fechar **FASE54**.
+2. **Produto**: testar ao vivo, no piloto, os fluxos de mercado, funções da comunidade e bem-estar.
+3. **Eng**: FASE62.b–c (NFS-e e guarda fiscal) e próximas entregas das funções da comunidade.
 
 ### Curto prazo (S1)
 
@@ -291,25 +302,26 @@ Plataforma         → split + planos comerciais (open-core)
 
 | Risco | Mitigação |
 |-------|-----------|
-| Piloto sem secrets → “código pronto, ar não” | Checklist FASE54 dono humano |
-| Expandir comunidade 17+ antes de receita | Prioridade S0/S1 explícita na fila |
+| Piloto sem configuração → “código pronto, ar não” | Checklist FASE54 e manual prático com dono humano |
+| Funções da comunidade sem teste ao vivo | Teste guiado no piloto antes de abrir para mais territórios |
 | Core como SPOF | Instância autônoma se Core cair (desenho FASE54/58) |
 | IA / sinais sem governança | TI: revisão humana obrigatória |
 
 ---
 
-## 10. Indicadores rápidos (snapshot 2026-08-15)
+## 10. Indicadores rápidos (snapshot 2026-12-05)
 
 | Indicador | Valor |
 |-----------|-------|
-| Fases comunitárias 1–16 | ✅ Completas |
+| Fases 1–16 | ✅ Completas |
+| Funções da comunidade (17–22) | 🔄 1ª entrega no app |
+| Bem-estar (51) | ✅ Entregue |
 | Fases sustentação 52–53 | ✅ Completas |
-| FASE54 | 🟡 Código ✅ · config ops ⬜ |
-| FASE55 | 🟡 Em progresso (ACs v0 cobertos; endpoints extras ⏳) |
-| Alinhamento API↔BFF↔App (matriz base) | ✅ |
-| PRs feature abertos | 0 (só Dependabot) |
-| Última entrega feature | WA-N1 NaturalAsset ponto (#466, 2026-08-10) |
-| Go-live produção | ❌ Bloqueado em config FASE54 |
+| FASE54 | 🟡 Piloto no ar · configuração do deploy pendente |
+| FASE55 | 🟡 Mercado, estorno, repasses e gestão financeira prontos; provedor real desligado |
+| FASE62 | 🟡 62.0 e 62.a ✅ · 62.b–c pendentes |
+| Alinhamento API↔BFF↔App | ✅ |
+| Go-live produção | ❌ Depende da configuração FASE54 e do teste ao vivo |
 
 ---
 
@@ -329,4 +341,5 @@ Plataforma         → split + planos comerciais (open-core)
 
 ### Changelog deste canvas
 
+- **1.1** (2026-12-05): funções da comunidade em 1ª entrega, bem-estar, mercado com estorno e repasse seguros, gestão financeira, piloto no GCP; bloqueadores passam a ser configuração do deploy e teste ao vivo.
 - **1.0** (2026-08-15): primeira versão executiva — estado do produto, testes, lacunas, instâncias, estratégia e pipeline.

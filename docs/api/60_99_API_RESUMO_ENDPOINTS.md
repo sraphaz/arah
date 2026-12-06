@@ -2,7 +2,8 @@
 
 **Parte de**: [API Arah - Lógica de Negócio e Usabilidade](./60_API_LÓGICA_NEGÓCIO_INDEX.md)  
 **Versão**: 2.0  
-**Data**: 2025-01-20
+**Data**: 2025-01-20  
+**Atualizado**: 2026-12-05 — lista completa e atual no Swagger da API; visão rápida em [API.md](../API.md)
 
 ---
 
@@ -10,6 +11,17 @@
 
 ### Autenticação
 - `POST /api/v1/auth/social` - Login/Cadastro social
+- `POST /api/v1/auth/check-email` · `signup` · `login` - Cadastro e login por e-mail
+- `POST /api/v1/auth/refresh` - Renovar sessão (uso único)
+- `POST /api/v1/auth/forgot-password` · `reset-password` - Recuperação de senha por link assinado
+
+### Conta (LGPD)
+- `GET /api/v1/users/me/export` - Exportar dados
+- `DELETE /api/v1/users/me` - Excluir conta
+
+### Funções da comunidade (1ª entrega)
+- `/api/v1/demands` · `/api/v1/group-buys` · `/api/v1/stays` · `/api/v1/deliveries` · `/api/v1/community-wallet` · `/api/v1/wellness` · `/api/v1/coupons` · `/api/v1/analytics`
+- `/api/v1/territories/{territoryId}/finance` - Equipe financeira do território
 
 ### Territórios
 - `GET /api/v1/territories` - Listar territórios

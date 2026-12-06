@@ -3,7 +3,7 @@
 **Versão**: 1.0  
 **Data**: 2026-01-28  
 **Status**: Funcionalidade Implementada  
-**Parte de**: [Documentação Funcional da Plataforma](funcional/00_PLATAFORMA_Arah.md)
+**Parte de**: [Documentação Funcional da Plataforma](./00_PLATAFORMA_ARAPONGA.md)
 
 ---
 
@@ -88,9 +88,9 @@ Report resolvido → Ação auditada
 
 ## 📚 Documentação Relacionada
 
-- **[Plataforma Arah](funcional/00_PLATAFORMA_Arah.md)** - Visão geral
-- **[Governança e Votação](funcional/13_GOVERNANCA_VOTACAO.md)** - Regras via votações
-- **[API - Moderação](api/60_12_API_MODERACAO.md)** - Documentação técnica
+- **[Plataforma Arah](./00_PLATAFORMA_ARAPONGA.md)** - Visão geral
+- **[Governança e Votação](./13_GOVERNANCA_VOTACAO.md)** - Regras via votações
+- **[API - Moderação](../api/60_12_API_MODERACAO.md)** - Documentação técnica
 
 ---
 

@@ -52,6 +52,8 @@ class AuthStateNotifier extends AsyncNotifier<AuthSession?> {
     } catch (_) {
       // Melhor esforço: sair da conta não pode falhar por causa do push.
     }
+    // Só encerra a sessão quando o token saiu do aparelho: se a limpeza falhar, o erro sobe e a tela
+    // avisa, em vez de mostrar o login enquanto o próximo acesso ainda restauraria a conta.
     await ref.read(authRepositoryProvider).logout();
     state = const AsyncData(null);
   }

@@ -2,7 +2,8 @@
 
 **Parte de**: [API Arah - Lógica de Negócio e Usabilidade](./60_API_LÓGICA_NEGÓCIO_INDEX.md)  
 **Versão**: 2.0  
-**Data**: 2025-01-20
+**Data**: 2025-01-20  
+**Atualizado**: 2026-12-05
 
 ---
 
@@ -33,39 +34,39 @@
 - **400 Bad Request**: Validação falhou (campos obrigatórios ausentes, CPF inválido, etc.)
 - **429 Too Many Requests**: Rate limit excedido
 
-### Recuperacao de Acesso (`POST /api/v1/auth/password-reset`)
+### Cadastro e login por e-mail
 
-**Descricao**: solicita envio de token de recuperacao por email para permitir acesso seguro.
+- `POST /api/v1/auth/check-email` — diz se o e-mail já tem conta (o app escolhe entre entrar e criar conta).
+- `POST /api/v1/auth/signup` — cria conta com nome, e-mail, senha e CPF (ou documento estrangeiro).
+- `POST /api/v1/auth/login` — entra com e-mail e senha.
+- Mesmo limite de 5 requisições por minuto.
 
-**Regras de negocio**:
-- Sempre responde 200 mesmo quando o email nao existe (nao revela cadastro).
-- Token expira conforme `Auth:PasswordReset:TokenTtlMinutes`.
-- Quando `Auth:PasswordReset:ResetUrlBase` esta configurado, o email envia um link com o token.
+### Sessões (`POST /api/v1/auth/refresh`)
 
-**Resposta**:
-- **200 OK**: mensagem informativa
-- **400 Bad Request**: email invalido
+- Login e cadastro devolvem um token de acesso curto e um **refresh token**.
+- Os refresh tokens ficam no banco (tabela `refresh_tokens`) e valem entre instâncias da API.
+- Cada refresh token é de uso único: renovar troca o par. Um token revogado, expirado ou de conta excluída retorna **401**.
+- Spec: [F05-sessoes-persistentes](../specs/features/F05-sessoes-persistentes.spec.yaml)
 
----
+### Recuperação de senha
 
-### Confirmacao de Recuperacao (`POST /api/v1/auth/password-reset/confirm`)
+- `POST /api/v1/auth/forgot-password` — sempre responde igual, exista ou não a conta (não revela cadastro). Se existir, envia por e-mail um **link assinado** (HMAC) com validade configurável.
+- `POST /api/v1/auth/reset-password` — troca a senha com o link. O link é de **uso único**, e pedidos simultâneos da mesma pessoa são serializados por uma trava. Senha só com espaços é recusada.
+- A troca encerra as sessões antigas.
+- O link abre o app quando os App Links estão configurados no deploy ([F13-app-links](../specs/features/F13-app-links.spec.yaml)).
+- Spec: [F13-recuperacao-senha](../specs/features/F13-recuperacao-senha.spec.yaml)
 
-**Descricao**: confirma token de recuperacao e retorna um JWT valido.
+### Verificação em duas etapas
 
-**Regras de negocio**:
-- Token e de uso unico e expira automaticamente.
-- Tokens invalidos ou expirados retornam erro.
+`POST /api/v1/auth/2fa/setup` · `2fa/confirm` · `2fa/verify` · `2fa/recover` · `2fa/disable`
 
-**Resposta**:
-- **200 OK**: token JWT
-- **400 Bad Request**: token invalido ou expirado
 ---
 
 ## 📚 Documentação Relacionada
 
 - **[Visão Geral](./60_00_API_VISAO_GERAL.md)** - Princípios fundamentais e segurança
 - **[Territórios](./60_02_API_TERRITORIOS.md)** - Próximo passo após autenticação
-- **DevPortal**: [Autenticação](../devportal/#auth) - Exemplos práticos de código
+- **DevPortal**: [Autenticação](../../frontend/devportal/) (seção de autenticação) - Exemplos práticos de código
 
 ---
 

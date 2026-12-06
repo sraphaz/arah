@@ -81,6 +81,9 @@ SA_DB="arah-db-vm@${PROJECT_ID}.iam.gserviceaccount.com"
 exists gcloud iam service-accounts describe "$SA_DB" || { gcloud iam service-accounts create arah-db-vm --display-name="Arah VM do banco"; sleep 20; }
 gcloud secrets add-iam-policy-binding arah-db-password --member="serviceAccount:$SA_DB" --role=roles/secretmanager.secretAccessor >/dev/null
 gcloud storage buckets add-iam-policy-binding "gs://$BACKUP_BUCKET" --member="serviceAccount:$SA_DB" --role=roles/storage.objectCreator >/dev/null
+# "gcloud storage cp" consulta o objeto antes de gravar (storage.objects.get); sem leitura o backup falha.
+# Sem permissão de apagar: a VM não consegue destruir backups antigos.
+gcloud storage buckets add-iam-policy-binding "gs://$BACKUP_BUCKET" --member="serviceAccount:$SA_DB" --role=roles/storage.objectViewer >/dev/null
 curl -fsSL "$REPO_RAW/postgres-vm-startup.sh" -o /tmp/postgres-vm-startup.sh
 if ! exists gcloud compute instances describe arah-db --zone="$ZONE"; then
   # IP externo efêmero: sem custo na e2-micro da faixa gratuita; só SSH via IAP e 5432 da sub-rede passam no firewall.

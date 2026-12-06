@@ -68,3 +68,7 @@ POST /federation/events
 ## Referências
 
 - [FASE53](./FASE53.md) · [REALINHAMENTO](./REALINHAMENTO_SUSTENTACAO_OPERACIONAL.md)
+
+## Adendo — soberania e federação progressiva (2026-12-05)
+
+[TE-20–22](../handoff/territorial-expansion/BACKLOG.md): portabilidade primeiro; instalador com preflight, backup e chaves locais; enrollment opcional, diretório/identidade antes de eventos, comércio e mensagens. Escopos revogáveis, outbox/inbox, LGPD e moderação; operação soberana local sem dependência central obrigatória. [Arquitetura](../handoff/territorial-expansion/ARCHITECTURE.md).

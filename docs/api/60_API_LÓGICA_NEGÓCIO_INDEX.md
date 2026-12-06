@@ -3,7 +3,7 @@
 **Documento de Negócio Completo**  
 **Versão**: 2.0  
 **Data**: 2025-01-20  
-**Última Atualização**: 2025-01-20 (Reorganizado em subdocumentos)
+**Última Atualização**: 2026-12-05 (funções da comunidade adicionadas)
 
 ---
 
@@ -43,6 +43,20 @@ Este documento foi reorganizado em subdocumentos para melhor navegação e manut
 #### 💰 Economia e Marketplace
 
 13. **[Marketplace](./60_09_API_MARKETPLACE.md)** - Loja territorial, itens, carrinho, checkout, payout
+
+#### 🤝 Funções da comunidade (1ª entrega — 2026)
+
+Ainda sem subdocumento próprio aqui; o comportamento está nas specs:
+
+- Demandas e ofertas — `/api/v1/demands` · [F19](../specs/features/F19-demandas-ofertas.spec.yaml)
+- Compras coletivas — `/api/v1/group-buys` · [F17](../specs/features/F17-compra-coletiva.spec.yaml)
+- Hospedagem — `/api/v1/stays` · [F18](../specs/features/F18-hospedagem.spec.yaml)
+- Trocas — [F20](../specs/features/F20-trocas.spec.yaml)
+- Entregas entre vizinhos — `/api/v1/deliveries` · [F21](../specs/features/F21-entregas.spec.yaml)
+- Carteira territorial — `/api/v1/community-wallet` · [F22](../specs/features/F22-carteira-territorial.spec.yaml)
+- Bem-estar — `/api/v1/wellness` · [F51](../specs/features/F51-bem-estar.spec.yaml)
+- Equipe financeira do território — `/api/v1/territories/{territoryId}/finance` · [F55-gestao-financeira](../specs/features/F55-gestao-financeira.spec.yaml)
+- Fundação de território — `/api/v1/territories/{territoryId}/founding` · [F14-fundacao-territorio](../specs/features/F14-fundacao-territorio.spec.yaml)
 
 #### 💬 Comunicação
 

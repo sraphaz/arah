@@ -1,5 +1,7 @@
 # Arah — Design System
 
+**Marca oficial:** conceito 04 — Território Vivo (05/12/2026). [Matriz SVG, variantes e arquivo das seis propostas](assets/brand/README.md). A araponga permanece a origem simbólica, não uma segunda marca em produção.
+
 **Arah** (também **Araponga**, sua identidade na web) é uma plataforma digital comunitária **orientada ao território**: tecnologia a serviço da vida local, da convivência e da autonomia das comunidades. Não é mais uma rede social — é uma *extensão digital do território vivo*. O nome vem do **araponga**, o "pássaro-ferreiro" das florestas brasileiras, cujo canto metálico e ressonante simboliza comunicação clara e presença no lugar.
 
 > **Território como referência. Comunidade como prioridade. Tecnologia como ferramenta — não como fim.**
@@ -114,7 +116,7 @@ O app é **Flutter + Material 3**, então o sistema nativo de ícones é **Mater
 
 - **Estilo:** Rounded, peso 400–500, eixo `FILL` alternando entre **0** (inativo/outline) e **1** (ativo/selecionado). Tamanhos padrão: 18 / 20 / 24 px; constantes do app: `iconSizeSm/Md/Lg`.
 - **Ícones-chave por feature:** `forest`/`eco` (território/feed), `explore` (explorar), `add` (publicar), `notifications` (avisos), `person` (perfil), `map`/`place`/`my_location` (mapa/localização), `event` (eventos), `warning` (alerta), `group` (conexões), `favorite`/`mode_comment`/`ios_share` (ações de post), `storefront`/`article`/`photo_camera` (pins).
-- **SVGs / PNGs:** não há sprite ou icon-font próprio no repositório além do Material; o logo da Araponga é um **PNG transparingente** (`assets/arah-logo.png`) e a imagem-marca é uma foto (`assets/app-icon-leaf.png`).
+- **Marca canônica:** `assets/brand/mark.svg`; PNGs de compatibilidade derivados. Ícones funcionais permanecem Material Symbols Rounded.
 - **Emoji como ícone:** não. **Unicode como ícone:** não. Use sempre Material Symbols.
 
 > Ao montar slides ou mocks, **copie os ícones via Material Symbols** (link CDN no `<head>`) — nunca desenhe SVGs à mão nem use emoji no lugar de ícones.
@@ -132,7 +134,7 @@ O app é **Flutter + Material 3**, então o sistema nativo de ícones é **Mater
 
 **Pastas:**
 - `fonts/` — `Geist-VariableFont_wght.ttf`, `Sora-VariableFont_wght.ttf`.
-- `assets/` — `arah-logo.png` (logo araponga, transparente), `app-icon-leaf.png`, `cover-rainforest.png`, `app-banner.png`, `texture-bukeh.jpg`.
+- `assets/` — `arah-logo.png` (Território Vivo, transparente), `app-icon-leaf.png` (ícone oficial), `cover-rainforest.png`, `app-banner.png`, `texture-bukeh.jpg`.
 - `preview/` — cards do Design System (cores, tipo, espaçamento, componentes, brand). Conteúdo de referência rápida.
 - `ui_kits/app/` — **UI Kit do app mobile premium** (interativo). Ver `ui_kits/app/README.md`.
 - `site/` — **Site institucional do Arah** (movimento de soberania digital, modelo território-primeiro, app embarcado ao vivo, funcionalidades, roadmap de 48 fases, chamado às comunidades, contribuidores). Abra `site/index.html`.

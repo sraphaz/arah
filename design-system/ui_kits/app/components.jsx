@@ -49,76 +49,15 @@ function Icon({ name, size = 24, color = 'currentColor', fill = 0, weight = 400,
   );
 }
 
-// Premium brand mark — leaf-wing fusion (araponga in flight + território vivo).
-// tone: 'canopy' (gradient) | 'ink' | 'white' (flat, for mono use).
-let _logoSeq = 0;
-function LogoMark({ size = 32, variant = 'wingleaf', tone = 'canopy' }) {
-  const uid = React.useMemo(() => 'lg' + (++_logoSeq), []);
-  const flat = tone === 'ink' ? '#0E1F12' : tone === 'white' ? '#F2F4EE' : null;
-  const light = flat || '#A6D6B9';
-  const deep = flat || '#5FB07F';
-  const solid = flat || '#81C784';
-  const bodyFill = flat || `url(#${uid}b)`;
-  const barbCol = tone === 'ink' ? '#A6D6B9' : tone === 'white' ? '#1A2D20' : '#0E2117';
-  const paths = {
-    // leaf-wing fusion — a tilted leaf whose central vein sprouts feather barbs
-    wingleaf: (<>
-      {!flat && (
-        <defs>
-          <linearGradient id={uid + 'b'} x1="0.1" y1="0.05" x2="0.85" y2="0.95">
-            <stop offset="0" stopColor="#D2EFDD" />
-            <stop offset="0.5" stopColor="#93D2A8" />
-            <stop offset="1" stopColor="#56A877" />
-          </linearGradient>
-        </defs>
-      )}
-      {/* underwing — depth */}
-      <path d="M11.5 40.5 C6.5 26 16 11.5 40.5 7.5 C33 23 26 35.5 11.5 40.5 Z" fill={deep} opacity={flat ? 0.45 : 0.9} />
-      {/* main leaf-wing */}
-      <path d="M14.5 37.8 C12.4 27 19 16.3 35.4 11.2 C29.6 23 22.6 32.6 14.5 37.8 Z" fill={bodyFill} />
-      {/* leading-edge sheen */}
-      {!flat && <path d="M35.4 11.2 C24.5 14.5 17.8 21.5 14.9 30.5" stroke="rgba(255,255,255,0.55)" strokeWidth="1.1" strokeLinecap="round" fill="none" opacity="0.7" />}
-      {/* feather barbs / veins */}
-      <g stroke={barbCol} strokeWidth="1.5" strokeLinecap="round" opacity={flat ? 0.5 : 0.42} fill="none">
-        <path d="M15.4 36.6 L33.2 13.4" />
-        <path d="M19.4 31.4 L27.6 28.6" />
-        <path d="M22.4 26.6 L30.4 23.8" />
-        <path d="M25.4 21.6 L32.4 18.8" />
-      </g>
-    </>),
-    // two leaf-wings meeting at the base — reads as flight and canopy growth
-    wing: (<>
-      <path d="M24 43 C12 35 7 21 13 8 C23 15 28 30 24 43 Z" fill={deep} />
-      <path d="M24 43 C36 35 41 21 35 8 C25 15 20 30 24 43 Z" fill={light} />
-    </>),
-    leaf: (<>
-      <path d="M24 5 C37 15 37 33 24 44 C11 33 11 15 24 5 Z" fill={light} />
-      <path d="M24 11 L24 39" stroke={tone === 'ink' ? '#0E1F12' : '#13241A'} strokeWidth="2" strokeLinecap="round" opacity="0.5" />
-    </>),
-    pin: (<>
-      <path d="M24 4 C15 4 8 11 8 20 C8 31 24 44 24 44 C24 44 40 31 40 20 C40 11 33 4 24 4 Z" fill={solid} />
-      <path d="M24 12 C30 16 30 25 24 30 C18 25 18 16 24 12 Z" fill={tone === 'ink' ? '#A6D6B9' : '#0E1F12'} />
-    </>),
-  };
-  return (
-    <svg width={size} height={size} viewBox="0 0 48 48" fill="none" style={{ display: 'block' }} aria-label="Arah">
-      {paths[variant] || paths.wing}
-    </svg>
-  );
+// Território Vivo: one official mark; legacy variant props are ignored.
+function LogoMark({ size = 32, tone = 'canopy' }) {
+  const file = tone === 'ink' ? 'mark.svg' : tone === 'white' ? 'mark-white.svg' : 'mark-canopy.svg';
+  return <img src={'../../assets/brand/' + file} alt="Arah" width={size} height={size} style={{ display: 'block' }} />;
 }
-
-// Brand logo. variant: 'mark' | 'lockup'. mark: 'wing' | 'leaf' | 'pin' | 'png'.
-function Logo({ size = 32, lockup = false, color = T.fg, mark = 'png' }) {
-  const glyph = mark === 'png'
-    ? <img src="../../assets/arah-logo.png" alt="Arah" style={{ height: size, width: 'auto', display: 'block' }} />
-    : <LogoMark size={size} variant={mark} />;
+function Logo({ size = 32, lockup = false, color = T.fg }) {
+  const glyph = <img src="../../assets/arah-logo.png" alt="Arah" style={{ height: size, width: 'auto', display: 'block' }} />;
   if (!lockup) return glyph;
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-      {glyph}
-      <span style={{ fontFamily: T.display, fontWeight: 700, fontSize: size * 0.7, color, letterSpacing: -0.6 }}>Arah</span>
-    </div>
-  );
+  return <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>{glyph}<span style={{ fontFamily: T.display, fontWeight: 700, fontSize: size * 0.7, color, letterSpacing: -0.6 }}>Arah</span></div>;
 }
 
 // Circular avatar with initials

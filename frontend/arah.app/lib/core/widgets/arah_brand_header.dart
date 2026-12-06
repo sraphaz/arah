@@ -57,6 +57,7 @@ class ArahBrandHeader extends StatelessWidget {
                 'assets/images/arah-icon.svg',
                 width: _logoSize,
                 height: _logoSize,
+                colorFilter: ColorFilter.mode(colors.primary, BlendMode.srcIn),
                 semanticsLabel: BrandConfig.name,
               ),
             ),

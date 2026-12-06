@@ -40,10 +40,11 @@ public sealed class TerritoryEntryServiceTests
     private sealed class FakeMunicipalities : IMunicipalityTerritoryProvisioningService
     {
         public Territory? Municipality { get; set; }
+        public bool Fails { get; set; }
 
         public Task<MunicipalityTerritoryProvisioningResult?> SuggestOrCreateAsync(
             double latitude, double longitude, string? city, string? stateCode, CancellationToken cancellationToken = default) =>
-            Task.FromResult(Municipality is null
+            Fails ? throw new HttpRequestException("IBGE fora do ar") : Task.FromResult(Municipality is null
                 ? null
                 : MunicipalityTerritoryProvisioningResult.FromTerritory(Municipality, 0, created: false, ibgeCode: 3550704));
     }
@@ -51,9 +52,10 @@ public sealed class TerritoryEntryServiceTests
     private sealed class FakeNeighborhoods : INeighborhoodResolver
     {
         public NeighborhoodPlace? Place { get; set; }
+        public bool Fails { get; set; }
 
         public Task<NeighborhoodPlace?> ResolveAsync(double latitude, double longitude, CancellationToken cancellationToken = default) =>
-            Task.FromResult(Place);
+            Fails ? throw new TaskCanceledException("Nominatim: tempo esgotado") : Task.FromResult(Place);
     }
 
     private sealed class FakeDirectory : IIbgeMunicipalityDirectory
@@ -113,7 +115,13 @@ public sealed class TerritoryEntryServiceTests
         Assert.Equal(camburi.Id, result!.Territory.Id);
         Assert.True(result.IsNeighborhood);
         Assert.False(result.Created);
-        Assert.Equal(f.City.Id, result.Municipality!.Id);
+        Assert.Null(result.Municipality); // bairro antigo, sem pai
+
+        // OSM e IBGE fora do ar: quem está num bairro conhecido entra mesmo assim.
+        f.Municipalities.Fails = true;
+        f.Neighborhoods.Fails = true;
+        var offline = await f.Service.ResolveAsync(Lat, Lng, CancellationToken.None);
+        Assert.Equal(camburi.Id, offline!.Territory.Id);
     }
 
     [Fact]
@@ -155,7 +163,9 @@ public sealed class TerritoryEntryServiceTests
 
         Assert.Equal(first!.Territory.Id, second!.Territory.Id);
         Assert.False(second.Created);
-        Assert.Single(f.Shared.Territories, t => t.Name == "Barra do Sahy" && t.Status == TerritoryStatus.Active);
+        Assert.Single(f.Shared.Territories, t => t.Name == "Barra do Sahy");
+        // A reserva aponta para o território criado: o id foi reservado antes de ele existir.
+        Assert.Equal(first.Territory.Id, f.Shared.NeighborhoodTerritories[(f.City.Id, "barra-do-sahy")]);
         Assert.Equal("barra-do-sahy", TerritoryEntryService.Slug("Barra do Sahy"));
         Assert.Equal("jardim-sao-jose", TerritoryEntryService.Slug("Jardim São José"));
     }
@@ -174,9 +184,19 @@ public sealed class TerritoryEntryServiceTests
         var sameName = await f.Service.ResolveAsync(Lat, Lng, CancellationToken.None);
         Assert.Equal(f.City.Id, sameName!.Territory.Id);
 
+        // OSM fora do ar depois de achar o município: entra no município.
+        f.Neighborhoods.Fails = true;
+        var osmDown = await f.Service.ResolveAsync(Lat, Lng, CancellationToken.None);
+        Assert.Equal(f.City.Id, osmDown!.Territory.Id);
+        f.Neighborhoods.Fails = false;
+
         f.Municipalities.Municipality = null;
         f.Neighborhoods.Place = new NeighborhoodPlace("Juquehy", Lat, Lng, null);
         Assert.Null(await f.Service.ResolveAsync(-10, -50, CancellationToken.None));
+
+        // IBGE fora do ar e nenhum bairro conhecido: não resolve (o app oferece a busca).
+        f.Municipalities.Fails = true;
+        Assert.Null(await f.Service.ResolveAsync(Lat, Lng, CancellationToken.None));
     }
 
     [Fact]
@@ -194,10 +214,13 @@ public sealed class TerritoryEntryServiceTests
             ResidencyVerification.None, null, null, DateTime.UtcNow);
         resident.AddGeoVerification(DateTime.UtcNow);
         await f.Memberships.AddAsync(resident, CancellationToken.None);
+        // Morador cadastrado sem verificação também conta como morador.
+        await f.Memberships.AddAsync(new TerritoryMembership(Guid.NewGuid(), Guid.NewGuid(), f.City.Id, MembershipRole.Resident,
+            ResidencyVerification.None, null, null, DateTime.UtcNow), CancellationToken.None);
 
         var withPeople = await f.Service.ResolveAsync(Lat, Lng, CancellationToken.None);
-        Assert.Equal(2, withPeople!.PeopleCount);
-        Assert.Equal(1, withPeople.ResidentCount);
+        Assert.Equal(3, withPeople!.PeopleCount);
+        Assert.Equal(2, withPeople.ResidentCount);
     }
 
     [Fact]

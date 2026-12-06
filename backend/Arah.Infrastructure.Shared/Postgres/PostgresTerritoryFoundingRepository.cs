@@ -87,4 +87,9 @@ public sealed class PostgresTerritoryFoundingRepository : ITerritoryFoundingRepo
             cancellationToken);
         return (await GetNeighborhoodTerritoryIdAsync(parentTerritoryId, slug, cancellationToken))!.Value;
     }
+
+    public async Task ReleaseNeighborhoodAsync(Guid parentTerritoryId, string slug, Guid territoryId, CancellationToken cancellationToken) =>
+        await _dbContext.Database.ExecuteSqlInterpolatedAsync(
+            $"""DELETE FROM neighborhood_territories WHERE "ParentTerritoryId" = {parentTerritoryId} AND "Slug" = {slug} AND "TerritoryId" = {territoryId}""",
+            cancellationToken);
 }

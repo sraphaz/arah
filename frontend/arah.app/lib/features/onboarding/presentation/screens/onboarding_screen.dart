@@ -38,6 +38,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   /// A busca veio porque a localização não deu (muda o texto de abertura).
   bool _noLocation = false;
 
+  /// Um resultado da busca está sendo aberto: outros toques esperam (evita entrar em dois lugares).
+  bool _busy = false;
+
   final _searchController = TextEditingController();
   Timer? _debounce;
   String _query = '';
@@ -115,7 +118,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   Future<void> _enterPlace(TerritoryPlace place) async {
+    if (_busy) return;
     final l10n = AppLocalizations.of(context)!;
+    setState(() => _busy = true);
     try {
       final id = await ref.read(onboardingRepositoryProvider).territoryIdFor(place);
       if (!mounted) return;
@@ -123,6 +128,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     } catch (e) {
       if (!mounted) return;
       showErrorSnackBar(context, e is ApiException ? e.userMessage : l10n.entryError);
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -163,7 +170,25 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       child: ArahScaffold(
         showWatermark: false,
         body: SafeArea(
-          child: switch (_stage) {
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (_stage == _EntryStage.search || _stage == _EntryStage.welcome)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(ArahSpace.sm, ArahSpace.xs, ArahSpace.sm, 0),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    // Sair da conta e voltar ao login (trocar de conta, por exemplo).
+                    child: ArahIconButton(
+                      key: const ValueKey('entry-back'),
+                      symbol: 'arrow_back',
+                      tooltip: l10n.back,
+                      onPressed: _backToLogin,
+                    ),
+                  ),
+                ),
+              Expanded(
+                child: switch (_stage) {
             _EntryStage.locating => _Status(text: l10n.entryLocating),
             _EntryStage.entering => _Status(text: l10n.entryEntering(_enteringName ?? '')),
             _EntryStage.welcome => _Welcome(
@@ -175,7 +200,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 }),
               ),
             _EntryStage.search => _buildSearch(context, l10n),
-          },
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -186,9 +214,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(ArahSpace.page, ArahSpace.lg, ArahSpace.page, ArahSpace.xl),
       children: [
-        Text(l10n.entrySearchTitle, style: ArahType.displayLg),
+        Text(l10n.entrySearchTitle, style: context.type.displayLg),
         const SizedBox(height: ArahSpace.sm),
-        Text(_noLocation ? l10n.entrySearchLeadNoLocation : l10n.entrySearchLead, style: ArahType.bodyLg),
+        Text(_noLocation ? l10n.entrySearchLeadNoLocation : l10n.entrySearchLead, style: context.type.bodyLg),
         const SizedBox(height: ArahSpace.lg),
         TextField(
           key: const ValueKey('entry-search'),
@@ -211,12 +239,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             ),
             error: (_, __) => Padding(
               padding: const EdgeInsets.symmetric(vertical: ArahSpace.md),
-              child: Text(l10n.entryError, style: ArahType.bodyLg),
+              child: Text(l10n.entryError, style: context.type.bodyLg),
             ),
             data: (places) => places.isEmpty
                 ? Padding(
                     padding: const EdgeInsets.symmetric(vertical: ArahSpace.md),
-                    child: Text(l10n.entrySearchEmpty, style: ArahType.bodyLg),
+                    child: Text(l10n.entrySearchEmpty, style: context.type.bodyLg),
                   )
                 : Column(
                     children: [
@@ -233,7 +261,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                             title: place.name,
                             subtitle: _placeSubtitle(l10n, place),
                             trailing: const ArahChevron(),
-                            onTap: () => _enterPlace(place),
+                            onTap: _busy ? null : () => _enterPlace(place),
                           ),
                         ),
                     ],
@@ -272,7 +300,7 @@ class _Status extends StatelessWidget {
         children: [
           const ArahLoadingIndicator(),
           const SizedBox(height: ArahSpace.md),
-          Text(text, key: const ValueKey('entry-status'), style: ArahType.bodyLg, textAlign: TextAlign.center),
+          Text(text, key: const ValueKey('entry-status'), style: context.type.bodyLg, textAlign: TextAlign.center),
         ],
       ),
     );
@@ -298,13 +326,13 @@ class _Welcome extends StatelessWidget {
           child: ArahIconTile(symbol: 'explore', tone: ArahTone.canopy, size: 56),
         ),
         const SizedBox(height: ArahSpace.lg),
-        Text(l10n.entryFirstTitle(location.name), key: const ValueKey('entry-first'), style: ArahType.displayLg),
+        Text(l10n.entryFirstTitle(location.name), key: const ValueKey('entry-first'), style: context.type.displayLg),
         if (where.isNotEmpty) ...[
           const SizedBox(height: ArahSpace.xs),
-          Text(location.isNeighborhood ? l10n.entryNeighborhoodOf(where) : where, style: ArahType.caption),
+          Text(location.isNeighborhood ? l10n.entryNeighborhoodOf(where) : where, style: context.type.caption),
         ],
         const SizedBox(height: ArahSpace.md),
-        Text(l10n.entryFirstBody, style: ArahType.bodyLg),
+        Text(l10n.entryFirstBody, style: context.type.bodyLg),
         const SizedBox(height: ArahSpace.xl),
         ArahButton(
           label: l10n.entryEnterButton(location.name),

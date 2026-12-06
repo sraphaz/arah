@@ -79,4 +79,15 @@ public sealed class InMemoryTerritoryFoundingRepository : ITerritoryFoundingRepo
             return Task.FromResult(_store.NeighborhoodTerritories[(parentTerritoryId, slug)]);
         }
     }
+
+    public Task ReleaseNeighborhoodAsync(Guid parentTerritoryId, string slug, Guid territoryId, CancellationToken cancellationToken)
+    {
+        lock (_store.NeighborhoodTerritories)
+        {
+            if (_store.NeighborhoodTerritories.TryGetValue((parentTerritoryId, slug), out var current) && current == territoryId)
+                _store.NeighborhoodTerritories.Remove((parentTerritoryId, slug));
+        }
+
+        return Task.CompletedTask;
+    }
 }

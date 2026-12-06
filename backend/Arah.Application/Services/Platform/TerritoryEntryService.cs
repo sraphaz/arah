@@ -2,6 +2,8 @@ using System.Globalization;
 using System.Text;
 using Arah.Application.Interfaces;
 using Arah.Application.Interfaces.Geo;
+using Arah.Application.Models;
+using Arah.Domain.Membership;
 using Arah.Domain.Territories;
 using Microsoft.Extensions.Logging;
 
@@ -80,85 +82,119 @@ public sealed class TerritoryEntryService
 
     public async Task<TerritoryEntryResult?> ResolveAsync(double latitude, double longitude, CancellationToken cancellationToken)
     {
-        var municipalityResult = await _municipalities.SuggestOrCreateAsync(latitude, longitude, null, null, cancellationToken);
-        var municipality = municipalityResult is null
-            ? null
-            : await _territories.GetByIdAsync(municipalityResult.TerritoryId, cancellationToken);
-
         // 1. Já existe um território menor ativo que contém o ponto (bairro do Arah, mesmo antigo e sem pai).
-        var existing = await FindInnerTerritoryAsync(latitude, longitude, municipality, cancellationToken);
+        // Vem antes de qualquer serviço externo: com o OSM ou o IBGE fora do ar, quem está num bairro conhecido entra.
+        var existing = await FindInnerTerritoryAsync(latitude, longitude, cancellationToken);
         if (existing is not null)
         {
-            return await WithCountsAsync(existing, municipality, isNeighborhood: true, created: false, cancellationToken);
+            var parent = existing.ParentTerritoryId is { } parentId
+                ? await _territories.GetByIdAsync(parentId, cancellationToken)
+                : null;
+            return await WithCountsAsync(existing, parent, isNeighborhood: true, created: false, cancellationToken);
         }
 
+        var municipality = await ResolveMunicipalityAsync(latitude, longitude, cancellationToken);
         if (municipality is null)
         {
             return null;
         }
 
-        // 2. Bairro do mapa: o território dele, criado agora se preciso.
-        var place = await _neighborhoods.ResolveAsync(latitude, longitude, cancellationToken);
+        // 2. Bairro do mapa: o território dele, criado agora se preciso. Sem bairro (ou OSM fora do ar), o município.
+        var place = await ResolveNeighborhoodAsync(latitude, longitude, cancellationToken);
         if (place is null || string.IsNullOrWhiteSpace(place.Name) || Slug(place.Name) == Slug(municipality.Name))
         {
-            return await WithCountsAsync(municipality, municipality, isNeighborhood: false, created: false, cancellationToken);
+            return await AtMunicipalityAsync(municipality, cancellationToken);
         }
 
         var slug = Slug(place.Name);
-        if (await _neighborhoodClaims.GetNeighborhoodTerritoryIdAsync(municipality.Id, slug, cancellationToken) is { } knownId &&
-            await _territories.GetByIdAsync(knownId, cancellationToken) is { } known)
+        if (await _neighborhoodClaims.GetNeighborhoodTerritoryIdAsync(municipality.Id, slug, cancellationToken) is { } knownId)
         {
-            return known.Status == TerritoryStatus.Active
+            var known = await _territories.GetByIdAsync(knownId, cancellationToken);
+            return known is { Status: TerritoryStatus.Active }
                 ? await WithCountsAsync(known, municipality, isNeighborhood: true, created: false, cancellationToken)
-                // Bairro desativado pela administração: a pessoa entra no município.
-                : await WithCountsAsync(municipality, municipality, isNeighborhood: false, created: false, cancellationToken);
+                // Desativado pela administração, ou ainda sendo criado por outra pessoa: entra no município.
+                : await AtMunicipalityAsync(municipality, cancellationToken);
+        }
+
+        // O bairro é reservado antes de existir: só quem ganha a reserva cria o território, então nunca há um
+        // território ativo que depois perde para outro (e some para quem já tinha entrado nele).
+        var newId = Guid.NewGuid();
+        var owner = await _neighborhoodClaims.ClaimNeighborhoodAsync(municipality.Id, slug, newId, DateTime.UtcNow, cancellationToken);
+        if (owner != newId)
+        {
+            var winner = await _territories.GetByIdAsync(owner, cancellationToken);
+            return winner is { Status: TerritoryStatus.Active }
+                ? await WithCountsAsync(winner, municipality, isNeighborhood: true, created: false, cancellationToken)
+                : await AtMunicipalityAsync(municipality, cancellationToken);
         }
 
         var polygon = place.BoundaryPolygon is { Count: >= 3 } p && TerritoryGeometry.IsInsidePolygon(p, latitude, longitude)
             ? p
             : null;
-        var created = await _territoryService.CreateAsync(
-            place.Name.Trim(),
-            $"Bairro de {municipality.Name}. Contorno do OpenStreetMap quando existe.",
-            municipality.City,
-            municipality.State,
-            polygon is null ? latitude : place.Latitude,
-            polygon is null ? longitude : place.Longitude,
-            cancellationToken,
-            radiusKm: polygon is null ? _options.NeighborhoodRadiusKm : null,
-            boundaryPolygon: polygon,
-            status: TerritoryStatus.Active,
-            parentTerritoryId: municipality.Id);
-        if (!created.Success || created.Territory is null)
-        {
-            _logger.LogWarning("Falha ao criar o bairro {Name} em {Municipality}: {Error}", place.Name, municipality.Name, created.Error);
-            return await WithCountsAsync(municipality, municipality, isNeighborhood: false, created: false, cancellationToken);
-        }
-
-        var territory = created.Territory;
-        Guid owner;
+        TerritoryCreationResult created;
         try
         {
-            owner = await _neighborhoodClaims.ClaimNeighborhoodAsync(municipality.Id, slug, territory.Id, DateTime.UtcNow, cancellationToken);
+            created = await _territoryService.CreateAsync(
+                place.Name.Trim(),
+                $"Bairro de {municipality.Name}. Contorno do OpenStreetMap quando existe.",
+                municipality.City,
+                municipality.State,
+                polygon is null ? latitude : place.Latitude,
+                polygon is null ? longitude : place.Longitude,
+                cancellationToken,
+                radiusKm: polygon is null ? _options.NeighborhoodRadiusKm : null,
+                boundaryPolygon: polygon,
+                status: TerritoryStatus.Active,
+                parentTerritoryId: municipality.Id,
+                territoryId: newId);
         }
         catch
         {
-            // Sem o vínculo, o bairro recém-criado não pode ficar ativo (viraria duplicado).
-            await _territoryService.UpdateStatusAsync(territory.Id, TerritoryStatus.Inactive, CancellationToken.None);
+            // A reserva não pode apontar para um território que não existe: libera para a próxima pessoa.
+            await _neighborhoodClaims.ReleaseNeighborhoodAsync(municipality.Id, slug, newId, CancellationToken.None);
             throw;
         }
 
-        if (owner != territory.Id)
+        if (!created.Success || created.Territory is null)
         {
-            // Outra pessoa criou o mesmo bairro ao mesmo tempo: fica o dela.
-            await _territoryService.UpdateStatusAsync(territory.Id, TerritoryStatus.Inactive, CancellationToken.None);
-            var winner = await _territories.GetByIdAsync(owner, cancellationToken);
-            return winner is { Status: TerritoryStatus.Active }
-                ? await WithCountsAsync(winner, municipality, isNeighborhood: true, created: false, cancellationToken)
-                : await WithCountsAsync(municipality, municipality, isNeighborhood: false, created: false, cancellationToken);
+            _logger.LogWarning("Falha ao criar o bairro {Name} em {Municipality}: {Error}", place.Name, municipality.Name, created.Error);
+            await _neighborhoodClaims.ReleaseNeighborhoodAsync(municipality.Id, slug, newId, CancellationToken.None);
+            return await AtMunicipalityAsync(municipality, cancellationToken);
         }
 
-        return await WithCountsAsync(territory, municipality, isNeighborhood: true, created: true, cancellationToken);
+        return await WithCountsAsync(created.Territory, municipality, isNeighborhood: true, created: true, cancellationToken);
+    }
+
+    private Task<TerritoryEntryResult> AtMunicipalityAsync(Territory municipality, CancellationToken cancellationToken) =>
+        WithCountsAsync(municipality, municipality, isNeighborhood: false, created: false, cancellationToken);
+
+    private async Task<Territory?> ResolveMunicipalityAsync(double latitude, double longitude, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var result = await _municipalities.SuggestOrCreateAsync(latitude, longitude, null, null, cancellationToken);
+            return result is null ? null : await _territories.GetByIdAsync(result.TerritoryId, cancellationToken);
+        }
+        catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            // OSM ou IBGE fora do ar (ou tempo esgotado): o app oferece a busca pelo nome.
+            _logger.LogWarning(ex, "Município não resolvido para {Latitude}, {Longitude}", latitude, longitude);
+            return null;
+        }
+    }
+
+    private async Task<NeighborhoodPlace?> ResolveNeighborhoodAsync(double latitude, double longitude, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await _neighborhoods.ResolveAsync(latitude, longitude, cancellationToken);
+        }
+        catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            // OSM fora do ar: entra no município, que já está resolvido.
+            _logger.LogWarning(ex, "Bairro não resolvido para {Latitude}, {Longitude}", latitude, longitude);
+            return null;
+        }
     }
 
     /// <summary>Busca por nome: territórios ativos e municípios do IBGE que ainda não são território.</summary>
@@ -168,7 +204,8 @@ public sealed class TerritoryEntryService
         if (q.Length < 2) return Array.Empty<TerritoryPlaceMatch>();
         limit = Math.Clamp(limit, 1, 30);
 
-        var territories = (await _territoryService.SearchAsync(q, null, null, cancellationToken))
+        // Busca paginada no repositório (não carrega tudo para um digitar de duas letras).
+        var territories = (await _territories.SearchPagedAsync(q, null, null, 0, limit * 3, cancellationToken))
             .Where(t => t.Status == TerritoryStatus.Active)
             .Take(limit)
             .ToList();
@@ -187,7 +224,7 @@ public sealed class TerritoryEntryService
             {
                 municipalities = await _directory.SearchAsync(q, limit, cancellationToken);
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
             {
                 // Sem o IBGE, a busca segue com os territórios que já existem.
                 _logger.LogWarning(ex, "Busca de municípios do IBGE falhou para {Query}", q);
@@ -227,12 +264,13 @@ public sealed class TerritoryEntryService
     private async Task<Territory?> FindInnerTerritoryAsync(
         double latitude,
         double longitude,
-        Territory? municipality,
         CancellationToken cancellationToken)
     {
-        var nearby = await _territories.NearbyAsync(latitude, longitude, _options.ExistingSearchRadiusKm, 200, cancellationToken);
+        // Limite folgado: os candidatos são ordenados pela distância do centro, e o que contém o ponto
+        // pode não ser o centro mais próximo.
+        var nearby = await _territories.NearbyAsync(latitude, longitude, _options.ExistingSearchRadiusKm, 2000, cancellationToken);
         return nearby
-            .Where(t => t.Status == TerritoryStatus.Active && t.Id != municipality?.Id && IsNeighborhood(t))
+            .Where(t => t.Status == TerritoryStatus.Active && IsNeighborhood(t))
             // Só quem tem contorno ou raio próprio: sem isso não dá para dizer que o ponto está dentro.
             .Where(t => t.BoundaryPolygon is { Count: >= 3 } || t.RadiusKm is > 0)
             .Where(t => TerritoryGeometry.Contains(t, latitude, longitude, 0))
@@ -262,7 +300,8 @@ public sealed class TerritoryEntryService
         CancellationToken cancellationToken)
     {
         var people = await _memberships.ListUserIdsByTerritoryAsync(territory.Id, null, cancellationToken);
-        var residents = await _memberships.ListResidentUserIdsAsync(territory.Id, cancellationToken);
+        // Moradores cadastrados (verificados ou não): o app diz "ninguém se cadastrou como morador".
+        var residents = await _memberships.ListUserIdsByTerritoryAsync(territory.Id, MembershipRole.Resident, cancellationToken);
         return new TerritoryEntryResult(territory, municipality, isNeighborhood, created, people.Count, residents.Count);
     }
 }

@@ -6,6 +6,9 @@ import 'package:arah_app/features/onboarding/data/models/onboarding_models.dart'
 import 'package:arah_app/features/onboarding/data/repositories/onboarding_repository.dart';
 import 'package:arah_app/features/onboarding/presentation/providers/onboarding_providers.dart';
 import 'package:arah_app/features/onboarding/presentation/screens/onboarding_screen.dart';
+import 'package:arah_app/features/territories/data/repositories/territories_repository.dart';
+import 'package:arah_app/features/territories/presentation/providers/territories_list_provider.dart';
+import 'package:arah_app/features/territories/presentation/widgets/territory_selector.dart';
 import 'package:arah_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -94,6 +97,8 @@ Future<void> _pump(WidgetTester tester, {required _Repo repo, GeoPosition? posit
 const _here = GeoPosition(latitude: -23.78, longitude: -45.71);
 
 void main() {
+  selectorTests();
+
   testWidgets('com gente no bairro, entra direto no feed sem escolher nada', (tester) async {
     final repo = _Repo(location: _location(people: 3));
     await _pump(tester, repo: repo, position: _here);
@@ -149,5 +154,49 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Busque seu bairro ou sua cidade pelo nome.'), findsOneWidget);
     expect(repo.completed, isEmpty);
+  });
+}
+
+class _Territories extends TerritoriesRepository {
+  _Territories() : super(client: BffClient(config: const AppConfig(bffBaseUrl: 'http://test')));
+
+  final entered = <String>[];
+
+  @override
+  Future<void> enterTerritory(String territoryId) async => entered.add(territoryId);
+}
+
+void selectorTests() {
+  testWidgets('troca de território: busca uma cidade nova e entra nela', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final repo = _Repo();
+    final territories = _Territories();
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        geoLocationStateProvider.overrideWith((ref) => _Geo(null)),
+        onboardingRepositoryProvider.overrideWithValue(repo),
+        territoriesRepositoryProvider.overrideWithValue(territories),
+        territoriesListProvider.overrideWith((ref) async => const []),
+      ],
+      child: const MaterialApp(
+        locale: Locale('pt'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: TerritorySelector()),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'Camb');
+    await tester.pump(const Duration(milliseconds: 450));
+    await tester.pumpAndSettle();
+    expect(find.text('Camburi'), findsOneWidget);
+
+    await tester.tap(find.text('Cambuí'));
+    await tester.pumpAndSettle();
+    expect(repo.provisioned, ['Cambuí']);
+    expect(territories.entered, ['novo-cambui']);
+    final container = ProviderScope.containerOf(tester.element(find.byType(TerritorySelector)));
+    expect(container.read(selectedTerritoryIdValueProvider), 'novo-cambui');
   });
 }

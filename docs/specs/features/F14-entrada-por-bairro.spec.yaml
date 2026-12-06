@@ -41,6 +41,11 @@ acceptance:
     then: "busca por nome devolve territórios ativos e municípios do IBGE ainda sem território"
     status: covered
     covered_by: "FullyQualifiedName~TerritoryEntryServiceTests.Search_ReturnsTerritoriesAndMunicipalities"
+  - id: AC-F14E-8
+    when: "Pela API (POST journeys/onboarding/locate, GET journeys/onboarding/search-places)"
+    then: "sem token 401; coordenada inválida 400; bairro novo 200 com o município; fora de município 404; busca devolve território e cidade do IBGE"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryEntryApiTests"
   - id: AC-F14E-7
     when: "No app"
     then: "sem território salvo, entra sozinho pela localização; primeira pessoa vê as boas-vindas com convite a fundar; sem localização busca pelo nome; troca de território pelo cabeçalho do feed; o onboarding não oferece mais desenhar território"
@@ -49,7 +54,7 @@ acceptance:
 
 harness:
   commands:
-    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~TerritoryEntryServiceTests\""
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~TerritoryEntry"
   agents:
     - backend
     - flutter
@@ -59,4 +64,5 @@ links:
     - docs/funcional/02_TERRITORIOS_MEMBERSHIPS.md
   tests:
     - "FullyQualifiedName~TerritoryEntryServiceTests"
+    - "FullyQualifiedName~TerritoryEntryApiTests"
     - "frontend/arah.app/test/features/onboarding/territory_entry_test.dart"

@@ -39,4 +39,7 @@ public interface INeighborhoodTerritoryRepository
 
     /// <summary>Liga o bairro ao território se ninguém ligou antes. Devolve o território que ficou com o bairro.</summary>
     Task<Guid> ClaimNeighborhoodAsync(Guid parentTerritoryId, string slug, Guid territoryId, DateTime nowUtc, CancellationToken cancellationToken);
+
+    /// <summary>Desfaz a reserva do bairro, se ainda for deste território (a criação dele falhou).</summary>
+    Task ReleaseNeighborhoodAsync(Guid parentTerritoryId, string slug, Guid territoryId, CancellationToken cancellationToken);
 }

@@ -39,7 +39,7 @@ public sealed class IbgeMunicipalityDirectory : IIbgeMunicipalityDirectory
             .ToList();
     }
 
-    private async Task<IReadOnlyList<(IbgeMunicipality, string)>> LoadAsync(CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<(IbgeMunicipality Municipality, string Slug)>> LoadAsync(CancellationToken cancellationToken)
     {
         if (_cache is { } cached) return cached;
         await Gate.WaitAsync(cancellationToken);
@@ -62,9 +62,9 @@ public sealed class IbgeMunicipalityDirectory : IIbgeMunicipalityDirectory
         }
     }
 
-    private static IReadOnlyList<(IbgeMunicipality, string)> Parse(JsonElement root)
+    private static IReadOnlyList<(IbgeMunicipality Municipality, string Slug)> Parse(JsonElement root)
     {
-        var list = new List<(IbgeMunicipality, string)>();
+        var list = new List<(IbgeMunicipality Municipality, string Slug)>();
         if (root.ValueKind != JsonValueKind.Array) return list;
         foreach (var item in root.EnumerateArray())
         {

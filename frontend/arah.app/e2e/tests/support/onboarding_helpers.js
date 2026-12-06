@@ -26,6 +26,20 @@ const AVATAR_COLORS = {
   bruno: '#377B57',
 };
 
+/** Resposta de onboarding/locate: o bairro onde a pessoa está, com gente e moradores. */
+const LOCATED_TERRITORY = {
+  territoryId: 't1',
+  name: 'Camburi',
+  city: 'São Sebastião',
+  state: 'SP',
+  isNeighborhood: true,
+  created: false,
+  municipalityId: 'm1',
+  municipalityName: 'São Sebastião',
+  peopleCount: 1284,
+  residentCount: 312,
+};
+
 const TERRITORIES = [
   {
     id: 't1',
@@ -450,6 +464,12 @@ async function mockOnboardingBff(page) {
       return;
     }
 
+    // Entrada direta pelo bairro da localização (F14-entrada-por-bairro): já há gente em Camburi.
+    if (path.endsWith('/onboarding/locate')) {
+      await route.fulfill(jsonResponse(LOCATED_TERRITORY));
+      return;
+    }
+
     if (path.endsWith('/onboarding/complete')) {
       const body = request.postDataJSON();
       const selected =
@@ -533,6 +553,12 @@ async function mockShellFeedBff(page) {
 
     if (path.endsWith('/onboarding/suggested-territories')) {
       await route.fulfill(jsonResponse({ territories: TERRITORIES }));
+      return;
+    }
+
+    // Entrada direta pelo bairro da localização (F14-entrada-por-bairro): já há gente em Camburi.
+    if (path.endsWith('/onboarding/locate')) {
+      await route.fulfill(jsonResponse(LOCATED_TERRITORY));
       return;
     }
 
@@ -780,18 +806,11 @@ async function mockShellFeedBff(page) {
 }
 
 /**
- * Toca no botão "Continuar com <território>" do onboarding pela posição real
- * do rótulo (árvore de semântica), em vez de uma coordenada fixa que quebra
- * quando o layout muda.
+ * A entrada no território é automática (localização → bairro → feed): espera chegar ao feed.
+ * Mantém o nome antigo para os testes que passavam pela escolha de território.
  */
-async function tapOnboardingContinue(page, territoryName = 'Camburi') {
-  const label = page.getByText(`Continuar com ${territoryName}`).first();
-  await label.waitFor({ state: 'visible', timeout: 60000 });
-  const box = await label.boundingBox();
-  if (!box) {
-    throw new Error('Botão de continuar do onboarding sem posição.');
-  }
-  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+async function tapOnboardingContinue(page) {
+  await page.waitForURL('**/home', { timeout: 60000 });
 }
 
 /**
@@ -898,7 +917,9 @@ async function seedAuthenticatedSession(page, options = {}) {
     (selectedTerritoryId) =>
       selectedTerritoryId
         ? window.location.pathname.endsWith('/home')
-        : document.body.innerText.includes('Escolha seu território'),
+        : window.location.pathname.endsWith('/home') ||
+          document.body.innerText.includes('Onde você está?') ||
+          document.body.innerText.includes('primeira pessoa'),
     territoryId,
     { timeout: 15000 },
   );

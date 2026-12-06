@@ -78,7 +78,7 @@ public sealed class MediaConfigController : ControllerBase
             cancellationToken);
         if (!isCurator)
         {
-            return Unauthorized();
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
         var existingConfig = await _configService.GetConfigAsync(territoryId, cancellationToken);

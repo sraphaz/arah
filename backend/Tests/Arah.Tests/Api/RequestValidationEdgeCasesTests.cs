@@ -118,7 +118,7 @@ public class RequestValidationEdgeCasesTests
         Assert.True(
             response.StatusCode == HttpStatusCode.BadRequest ||
             response.StatusCode == HttpStatusCode.Created ||
-            response.StatusCode == HttpStatusCode.Unauthorized);
+            response.StatusCode == HttpStatusCode.Unauthorized || response.StatusCode == HttpStatusCode.Forbidden);
     }
 
     [Fact]
@@ -151,7 +151,7 @@ public class RequestValidationEdgeCasesTests
             response.StatusCode == HttpStatusCode.Created ||
             response.StatusCode == HttpStatusCode.OK ||
             response.StatusCode == HttpStatusCode.BadRequest ||
-            response.StatusCode == HttpStatusCode.Unauthorized);
+            response.StatusCode == HttpStatusCode.Unauthorized || response.StatusCode == HttpStatusCode.Forbidden);
     }
 
     [Fact]

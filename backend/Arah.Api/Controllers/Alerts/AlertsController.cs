@@ -60,7 +60,7 @@ public sealed class AlertsController : ControllerBase
         var isCurator = await _accessEvaluator.HasCapabilityAsync(userContext.User.Id, resolvedTerritoryId.Value, MembershipCapabilityType.Curator, cancellationToken);
         if (!isResident && !isCurator)
         {
-            return Unauthorized();
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
         var alerts = await _healthService.ListAlertsAsync(resolvedTerritoryId.Value, cancellationToken);
@@ -104,7 +104,7 @@ public sealed class AlertsController : ControllerBase
         var isCurator = await _accessEvaluator.HasCapabilityAsync(userContext.User.Id, resolvedTerritoryId.Value, MembershipCapabilityType.Curator, cancellationToken);
         if (!isResident && !isCurator)
         {
-            return Unauthorized();
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
         var pagination = new PaginationParameters(pageNumber, pageSize);
@@ -160,7 +160,7 @@ public sealed class AlertsController : ControllerBase
         var isCurator = await _accessEvaluator.HasCapabilityAsync(userContext.User.Id, resolvedTerritoryId.Value, MembershipCapabilityType.Curator, cancellationToken);
         if (!isResident && !isCurator)
         {
-            return Unauthorized();
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
         var result = await _healthService.ReportAlertAsync(
@@ -213,7 +213,7 @@ public sealed class AlertsController : ControllerBase
         var isCurator = await _accessEvaluator.HasCapabilityAsync(userContext.User.Id, resolvedTerritoryId.Value, MembershipCapabilityType.Curator, cancellationToken);
         if (!isCurator)
         {
-            return Unauthorized();
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
         if (!Enum.TryParse<HealthAlertStatus>(request.Status, true, out var status))

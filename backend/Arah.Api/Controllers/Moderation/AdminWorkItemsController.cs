@@ -47,7 +47,7 @@ public sealed class AdminWorkItemsController : ControllerBase
             cancellationToken);
         if (!isAdmin)
         {
-            return Unauthorized();
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
         WorkItemType? parsedType = null;
@@ -96,7 +96,7 @@ public sealed class AdminWorkItemsController : ControllerBase
             cancellationToken);
         if (!isAdmin)
         {
-            return Unauthorized();
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
         var existing = await _workQueue.GetByIdAsync(workItemId, cancellationToken);

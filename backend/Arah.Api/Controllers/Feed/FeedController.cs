@@ -302,7 +302,7 @@ public sealed class FeedController : ControllerBase
             cancellationToken);
         if (!isResident)
         {
-            return Unauthorized();
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
         var result = await _feedService.CreatePostAsync(

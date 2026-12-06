@@ -49,7 +49,7 @@ public sealed class TerritoryWorkItemsController : ControllerBase
 
         if (!canList)
         {
-            return Unauthorized();
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
         WorkItemType? parsedType = null;
@@ -107,7 +107,7 @@ public sealed class TerritoryWorkItemsController : ControllerBase
                 cancellationToken);
             if (!ok)
             {
-                return Unauthorized();
+                return StatusCode(StatusCodes.Status403Forbidden);
             }
         }
 
@@ -123,7 +123,7 @@ public sealed class TerritoryWorkItemsController : ControllerBase
             var ok = await _accessEvaluator.HasCapabilityAsync(userContext.User.Id, territoryId, item.RequiredCapability.Value, cancellationToken);
             if (!ok)
             {
-                return Unauthorized();
+                return StatusCode(StatusCodes.Status403Forbidden);
             }
         }
         else
@@ -134,7 +134,7 @@ public sealed class TerritoryWorkItemsController : ControllerBase
                 await _accessEvaluator.HasCapabilityAsync(userContext.User.Id, territoryId, MembershipCapabilityType.Moderator, cancellationToken);
             if (!ok)
             {
-                return Unauthorized();
+                return StatusCode(StatusCodes.Status403Forbidden);
             }
         }
 

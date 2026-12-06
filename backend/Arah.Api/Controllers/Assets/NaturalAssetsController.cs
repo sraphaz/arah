@@ -113,7 +113,7 @@ public sealed class NaturalAssetsController : ControllerBase
 
         if (!await IsResidentOrCuratorAsync(userContext.User.Id, territoryId, cancellationToken))
         {
-            return Unauthorized();
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
         var result = await _naturalAssetService.CreateAsync(
@@ -159,7 +159,7 @@ public sealed class NaturalAssetsController : ControllerBase
             cancellationToken);
         if (!isCurator)
         {
-            return Unauthorized();
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
         var result = await _naturalAssetService.PublishAsync(
@@ -188,7 +188,7 @@ public sealed class NaturalAssetsController : ControllerBase
 
         if (!await IsResidentOrCuratorAsync(userContext.User.Id, territoryId, cancellationToken))
         {
-            return Unauthorized();
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
         return null;

@@ -27,6 +27,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 - A busca combinada (lojas e itens) rodava as duas consultas em paralelo no mesmo `DbContext`, o que o EF recusa ("A second operation was started on this context"). Agora roda uma depois da outra. Achado ao popular o território de demonstração do piloto.
 
+### Corrigido — visitante era deslogado ao abrir telas restritas (401 em vez de 403) (2026-12-06)
+
+- 33 verificações de permissão (alertas, bens do território, criar post sem ser morador, validar ponto no mapa, mídia, moderação, recursos, verificações e admin) respondiam 401 a um usuário logado. O app trata 401 como sessão expirada e faz logout: um visitante que abria Alertas era jogado para fora do app. Agora a resposta é 403 e a sessão continua.
+- Histórico de atividade do usuário consultava eventos e participações em paralelo no mesmo `DbContext` (mesmo erro da busca do marketplace); agora em sequência.
+
 ### Corrigido — avisos do app nunca chegavam à caixa de entrada (2026-12-06)
 
 - O despachante do outbox gravava só o `ArahDbContext`; o aviso fica no `DbContext` do módulo de notificações e se perdia, com a mensagem marcada como processada. Agora cada mensagem tem escopo próprio e grava pela unidade de trabalho (todos os módulos) antes de marcar como processada. Achado ao popular o território de demonstração do piloto: nenhum dos 7 usuários tinha aviso.

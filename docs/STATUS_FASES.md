@@ -158,6 +158,7 @@ Legenda: ✅ pronto no código (com testes) · 🔄 1ª entrega no ar, com próx
 - **Cache do BFF após escrita**: 🔄 escrita aceita invalida o cache de leituras (antes o registro novo sumia por até 90 s); verificação no piloto após o deploy
 - **Avisos de conexão**: 🔄 pedido e aceite enfileiram o aviso antes do commit (antes se perdiam no Postgres); verificação no piloto após o deploy
 - **Busca do marketplace**: 🔄 lojas e itens consultados em sequência (antes 409 no Postgres por consultas paralelas no mesmo DbContext); verificação no piloto após o deploy
+- **Permissão negada sem logout**: 🔄 403 em vez de 401 nas verificações de permissão (o app deslogava o visitante); verificação no piloto após o deploy
 - **Avisos na caixa de entrada**: 🔄 outbox grava pela unidade de trabalho (antes os avisos se perdiam no Postgres); verificação no piloto após o deploy
 - **Votações abrem para votar**: 🔄 abrem na criação (ou no início marcado); antes ficavam em rascunho sem caminho para abrir; verificação no piloto após o deploy
 - **Loja do morador no marketplace**: 🔄 abrir a própria loja faz o opt-in (antes nenhum morador conseguia); verificação no piloto após o deploy

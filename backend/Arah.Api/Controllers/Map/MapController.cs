@@ -342,7 +342,7 @@ public sealed class MapController : ControllerBase
         var isCurator = await _accessEvaluator.HasCapabilityAsync(userContext.User.Id, resolvedTerritoryId.Value, MembershipCapabilityType.Curator, cancellationToken);
         if (!isCurator)
         {
-            return Unauthorized();
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
         if (!Enum.TryParse<MapEntityStatus>(request.Status, true, out var status))

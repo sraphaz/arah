@@ -64,7 +64,7 @@ public sealed class AssetsController : ControllerBase
 
         if (!await IsResidentOrCuratorAsync(userContext.User.Id, resolvedTerritoryId.Value, cancellationToken, userContext.User))
         {
-            return Unauthorized();
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
         if (assetId is not null)
@@ -128,7 +128,7 @@ public sealed class AssetsController : ControllerBase
         var isCurator = await _accessEvaluator.HasCapabilityAsync(userContext.User.Id, resolvedTerritoryId.Value, MembershipCapabilityType.Curator, cancellationToken);
         if (!isResident && !isCurator)
         {
-            return Unauthorized();
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
         var statusFilter = ParseStatus(status);
@@ -188,7 +188,7 @@ public sealed class AssetsController : ControllerBase
 
         if (!await IsResidentOrCuratorAsync(userContext.User.Id, resolvedTerritoryId.Value, cancellationToken, userContext.User))
         {
-            return Unauthorized();
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
         var assetDetails = await _assetService.GetByIdAsync(assetId, cancellationToken);
@@ -231,7 +231,7 @@ public sealed class AssetsController : ControllerBase
 
         if (!await IsResidentOrCuratorAsync(userContext.User.Id, request.TerritoryId, cancellationToken, userContext.User))
         {
-            return Unauthorized();
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
         var result = await _assetService.CreateAsync(
@@ -284,7 +284,7 @@ public sealed class AssetsController : ControllerBase
 
         if (!await IsResidentOrCuratorAsync(userContext.User.Id, resolvedTerritoryId.Value, cancellationToken, userContext.User))
         {
-            return Unauthorized();
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
         var result = await _assetService.UpdateAsync(
@@ -334,7 +334,7 @@ public sealed class AssetsController : ControllerBase
 
         if (!await IsResidentOrCuratorAsync(userContext.User.Id, resolvedTerritoryId.Value, cancellationToken, userContext.User))
         {
-            return Unauthorized();
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
         var result = await _assetService.ArchiveAsync(
@@ -378,7 +378,7 @@ public sealed class AssetsController : ControllerBase
 
         if (!await IsResidentOrCuratorAsync(userContext.User.Id, resolvedTerritoryId.Value, cancellationToken, userContext.User))
         {
-            return Unauthorized();
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
         var result = await _assetService.ValidateAsync(
@@ -431,7 +431,7 @@ public sealed class AssetsController : ControllerBase
             cancellationToken);
         if (!isCurator)
         {
-            return Unauthorized();
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
         if (!Enum.TryParse<WorkItemOutcome>(request.Outcome, true, out var outcome) ||

@@ -245,7 +245,7 @@ public class ControllerIntegrationEdgeCasesTests
 
         // Pode retornar Unauthorized se usuário não existe, ou OK se processo continuar
         Assert.True(
-            response.StatusCode == HttpStatusCode.Unauthorized ||
+            response.StatusCode == HttpStatusCode.Unauthorized || response.StatusCode == HttpStatusCode.Forbidden ||
             response.StatusCode == HttpStatusCode.Created ||
             response.StatusCode == HttpStatusCode.BadRequest);
     }

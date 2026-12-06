@@ -422,7 +422,7 @@ public sealed class SecurityTests
         // Visitor não pode acessar alertas (requer Resident ou Curator)
         var response = await client.GetAsync($"api/v1/alerts?territoryId={ActiveTerritoryId}");
 
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 
     [Fact]
@@ -444,7 +444,7 @@ public sealed class SecurityTests
         // Pode retornar BadRequest (alert não encontrado ou status inválido), Unauthorized (não é curator), NotFound (território/alert), ou NoContent (sucesso)
         Assert.True(
             response.StatusCode == HttpStatusCode.BadRequest ||
-            response.StatusCode == HttpStatusCode.Unauthorized ||
+            response.StatusCode == HttpStatusCode.Unauthorized || response.StatusCode == HttpStatusCode.Forbidden ||
             response.StatusCode == HttpStatusCode.NotFound ||
             response.StatusCode == HttpStatusCode.NoContent);
     }
@@ -544,7 +544,7 @@ public sealed class SecurityTests
         // Deve retornar 200 (com resultados vazios ou sanitizados) ou 401
         Assert.True(
             response.StatusCode == HttpStatusCode.OK ||
-            response.StatusCode == HttpStatusCode.Unauthorized);
+            response.StatusCode == HttpStatusCode.Unauthorized || response.StatusCode == HttpStatusCode.Forbidden);
 
         if (response.StatusCode == HttpStatusCode.OK)
         {
@@ -639,7 +639,7 @@ public sealed class SecurityTests
         Assert.True(
             response.StatusCode == HttpStatusCode.BadRequest ||
             response.StatusCode == HttpStatusCode.NotFound ||
-            response.StatusCode == HttpStatusCode.Unauthorized);
+            response.StatusCode == HttpStatusCode.Unauthorized || response.StatusCode == HttpStatusCode.Forbidden);
     }
 
     [Fact]
@@ -687,7 +687,7 @@ public sealed class SecurityTests
         // Deve retornar 200 (com resultados vazios ou sanitizados) ou 401
         Assert.True(
             response.StatusCode == HttpStatusCode.OK ||
-            response.StatusCode == HttpStatusCode.Unauthorized);
+            response.StatusCode == HttpStatusCode.Unauthorized || response.StatusCode == HttpStatusCode.Forbidden);
 
         if (response.StatusCode == HttpStatusCode.OK)
         {
@@ -719,7 +719,7 @@ public sealed class SecurityTests
         // Deve retornar 200 (com resultados vazios) ou 401, nunca executar o comando
         Assert.True(
             response.StatusCode == HttpStatusCode.OK ||
-            response.StatusCode == HttpStatusCode.Unauthorized ||
+            response.StatusCode == HttpStatusCode.Unauthorized || response.StatusCode == HttpStatusCode.Forbidden ||
             response.StatusCode == HttpStatusCode.BadRequest);
     }
 

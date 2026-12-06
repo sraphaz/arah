@@ -53,7 +53,7 @@ public sealed class TerritoryModerationCasesController : ControllerBase
             await _accessEvaluator.HasCapabilityAsync(userContext.User.Id, territoryId, MembershipCapabilityType.Moderator, cancellationToken);
         if (!canModerate)
         {
-            return Unauthorized();
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
         if (!Enum.TryParse<WorkItemOutcome>(request.Outcome, true, out var outcome) ||

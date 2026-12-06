@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — votações nasciam em rascunho e ninguém conseguia votar (2026-12-06)
+
+- Não havia endpoint para abrir uma votação (`Voting.Open()` só era chamado nos testes), então toda votação ficava em rascunho e o voto voltava 400 ("Voting is not open"). Agora a votação abre ao ser criada quando não tem início marcado ou o início já passou; com início no futuro, abre no primeiro voto a partir dessa hora. Achado ao popular o território de demonstração do piloto.
+
 ### Corrigido — morador não conseguia abrir loja no marketplace (2026-12-06)
 
 - A regra exige `MembershipSettings.MarketplaceOptIn`, mas nada na API ligava essa opção (só os testes), então só a curadoria criava loja. Agora abrir a própria loja faz o opt-in do morador verificado, em território com marketplace ligado (`MembershipAccessRules.OptInToMarketplaceAsync`). Visitante e morador sem verificação continuam sem loja. Achado ao popular o território de demonstração do piloto.

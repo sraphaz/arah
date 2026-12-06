@@ -14,6 +14,7 @@ const {
   seedAuthenticatedSession,
   tapOnboardingContinue,
   waitForStableFrame,
+  waitForFeed,
 } = require('./support/onboarding_helpers');
 
 const pixelmatch = pixelmatchModule.default || pixelmatchModule;
@@ -167,7 +168,7 @@ async function captureImplementation(page, context, baseURL, outputPath) {
   await seedAuthenticatedSession(page);
   await activateFlutterSemantics(page);
   await tapOnboardingContinue(page);
-  await page.waitForURL('**/home', { timeout: 60000 });
+  await waitForFeed(page);
   await stabilizePage(page);
   try {
     await page.waitForFunction(() => {

@@ -2598,6 +2598,68 @@ class AppLocalizationsPt extends AppLocalizations {
   String get validationError => 'Não foi possível registrar a decisão. Tente de novo.';
 
   @override
+  String get entryTitle => 'Seu território';
+
+  @override
+  String get entryLocating => 'Procurando onde você está…';
+
+  @override
+  String entryEntering(String name) {
+    return 'Entrando em $name…';
+  }
+  @override
+  String entryFirstTitle(String name) {
+    return 'Você é a primeira pessoa do Arah em $name';
+  }
+  @override
+  String get entryFirstBody => 'Ninguém se cadastrou como morador aqui ainda. Ao entrar, este lugar passa a existir no Arah. Se você mora aqui, pode fundar o território e convidar seus vizinhos.';
+
+  @override
+  String entryEnterButton(String name) {
+    return 'Entrar em $name';
+  }
+  @override
+  String get entryNotHere => 'Não é aqui? Buscar outro lugar';
+
+  @override
+  String get entrySearchTitle => 'Onde você está?';
+
+  @override
+  String get entrySearchLeadNoLocation => 'Não conseguimos sua localização. Busque seu bairro ou sua cidade pelo nome.';
+
+  @override
+  String get entrySearchLead => 'Busque seu bairro ou sua cidade pelo nome.';
+
+  @override
+  String get entrySearchHint => 'Bairro ou cidade';
+
+  @override
+  String get entrySearchEmpty => 'Nada encontrado com esse nome.';
+
+  @override
+  String get entryUseLocation => 'Usar minha localização';
+
+  @override
+  String get entryNewPlace => 'Ainda não está no Arah: você entra primeiro';
+
+  @override
+  String entryNeighborhoodOf(String name) {
+    return 'Bairro de $name';
+  }
+  @override
+  String get entryCity => 'Cidade';
+
+  @override
+  String get entryError => 'Não foi possível entrar agora. Tente de novo.';
+
+  @override
+  String get entryNearby => 'Perto de você';
+
+
+
+
+
+  @override
   String validationConfirmations(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

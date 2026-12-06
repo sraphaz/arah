@@ -2590,6 +2590,68 @@ class AppLocalizationsEn extends AppLocalizations {
   String get validationError => 'Could not save the decision. Try again.';
 
   @override
+  String get entryTitle => 'Your territory';
+
+  @override
+  String get entryLocating => 'Finding where you are…';
+
+  @override
+  String entryEntering(String name) {
+    return 'Entering $name…';
+  }
+  @override
+  String entryFirstTitle(String name) {
+    return 'You are the first person on Arah in $name';
+  }
+  @override
+  String get entryFirstBody => 'Nobody has signed up as a resident here yet. When you enter, this place starts to exist on Arah. If you live here, you can found the territory and invite your neighbours.';
+
+  @override
+  String entryEnterButton(String name) {
+    return 'Enter $name';
+  }
+  @override
+  String get entryNotHere => 'Not here? Search another place';
+
+  @override
+  String get entrySearchTitle => 'Where are you?';
+
+  @override
+  String get entrySearchLeadNoLocation => 'We couldn\'t get your location. Search for your neighbourhood or city by name.';
+
+  @override
+  String get entrySearchLead => 'Search for your neighbourhood or city by name.';
+
+  @override
+  String get entrySearchHint => 'Neighbourhood or city';
+
+  @override
+  String get entrySearchEmpty => 'Nothing found with that name.';
+
+  @override
+  String get entryUseLocation => 'Use my location';
+
+  @override
+  String get entryNewPlace => 'Not on Arah yet: you\'ll be the first';
+
+  @override
+  String entryNeighborhoodOf(String name) {
+    return 'Neighbourhood of $name';
+  }
+  @override
+  String get entryCity => 'City';
+
+  @override
+  String get entryError => 'Couldn\'t enter right now. Try again.';
+
+  @override
+  String get entryNearby => 'Near you';
+
+
+
+
+
+  @override
   String validationConfirmations(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

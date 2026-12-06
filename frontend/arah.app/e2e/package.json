@@ -7,9 +7,8 @@
     "test:smoke:login": "playwright test tests/login.smoke.spec.js",
     "test:smoke:onboarding": "playwright test tests/onboarding.smoke.spec.js",
     "test:smoke:feed": "playwright test tests/main-shell-feed.smoke.spec.js",
-    "test:pixel-parity": "playwright test tests/login.pixel-parity.spec.js tests/onboarding.pixel-parity.spec.js tests/main-shell-feed.pixel-parity.spec.js",
+    "test:pixel-parity": "playwright test tests/login.pixel-parity.spec.js tests/main-shell-feed.pixel-parity.spec.js",
     "test:pixel-parity:login": "playwright test tests/login.pixel-parity.spec.js",
-    "test:pixel-parity:onboarding": "playwright test tests/onboarding.pixel-parity.spec.js",
     "test:pixel-parity:feed": "playwright test tests/main-shell-feed.pixel-parity.spec.js"
   },
   "devDependencies": {

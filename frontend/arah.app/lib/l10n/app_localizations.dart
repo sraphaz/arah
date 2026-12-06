@@ -4954,6 +4954,114 @@ abstract class AppLocalizations {
   /// **'Não foi possível registrar a decisão. Tente de novo.'**
   String get validationError;
 
+  /// No description provided for @entryTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu território'**
+  String get entryTitle;
+
+  /// No description provided for @entryLocating.
+  ///
+  /// In pt, this message translates to:
+  /// **'Procurando onde você está…'**
+  String get entryLocating;
+
+  /// No description provided for @entryEntering.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrando em {name}…'**
+  String entryEntering(String name);
+
+  /// No description provided for @entryFirstTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você é a primeira pessoa do Arah em {name}'**
+  String entryFirstTitle(String name);
+
+  /// No description provided for @entryFirstBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ninguém se cadastrou como morador aqui ainda. Ao entrar, este lugar passa a existir no Arah. Se você mora aqui, pode fundar o território e convidar seus vizinhos.'**
+  String get entryFirstBody;
+
+  /// No description provided for @entryEnterButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrar em {name}'**
+  String entryEnterButton(String name);
+
+  /// No description provided for @entryNotHere.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não é aqui? Buscar outro lugar'**
+  String get entryNotHere;
+
+  /// No description provided for @entrySearchTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Onde você está?'**
+  String get entrySearchTitle;
+
+  /// No description provided for @entrySearchLeadNoLocation.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não conseguimos sua localização. Busque seu bairro ou sua cidade pelo nome.'**
+  String get entrySearchLeadNoLocation;
+
+  /// No description provided for @entrySearchLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Busque seu bairro ou sua cidade pelo nome.'**
+  String get entrySearchLead;
+
+  /// No description provided for @entrySearchHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bairro ou cidade'**
+  String get entrySearchHint;
+
+  /// No description provided for @entrySearchEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada encontrado com esse nome.'**
+  String get entrySearchEmpty;
+
+  /// No description provided for @entryUseLocation.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usar minha localização'**
+  String get entryUseLocation;
+
+  /// No description provided for @entryNewPlace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda não está no Arah: você entra primeiro'**
+  String get entryNewPlace;
+
+  /// No description provided for @entryNeighborhoodOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bairro de {name}'**
+  String entryNeighborhoodOf(String name);
+
+  /// No description provided for @entryCity.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cidade'**
+  String get entryCity;
+
+  /// No description provided for @entryError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível entrar agora. Tente de novo.'**
+  String get entryError;
+
+  /// No description provided for @entryNearby.
+  ///
+  /// In pt, this message translates to:
+  /// **'Perto de você'**
+  String get entryNearby;
+
   /// No description provided for @validationConfirmations.
   ///
   /// In pt, this message translates to:

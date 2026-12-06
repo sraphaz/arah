@@ -932,6 +932,48 @@
   "validationApproved": "Aprovado.",
   "validationRejected": "Recusado.",
   "validationError": "Não foi possível registrar a decisão. Tente de novo.",
+  "entryTitle": "Seu território",
+  "entryLocating": "Procurando onde você está…",
+  "entryEntering": "Entrando em {name}…",
+  "@entryEntering": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "entryFirstTitle": "Você é a primeira pessoa do Arah em {name}",
+  "@entryFirstTitle": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "entryFirstBody": "Ninguém se cadastrou como morador aqui ainda. Ao entrar, este lugar passa a existir no Arah. Se você mora aqui, pode fundar o território e convidar seus vizinhos.",
+  "entryEnterButton": "Entrar em {name}",
+  "@entryEnterButton": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "entryNotHere": "Não é aqui? Buscar outro lugar",
+  "entrySearchTitle": "Onde você está?",
+  "entrySearchLeadNoLocation": "Não conseguimos sua localização. Busque seu bairro ou sua cidade pelo nome.",
+  "entrySearchLead": "Busque seu bairro ou sua cidade pelo nome.",
+  "entrySearchHint": "Bairro ou cidade",
+  "entrySearchEmpty": "Nada encontrado com esse nome.",
+  "entryUseLocation": "Usar minha localização",
+  "entryNewPlace": "Ainda não está no Arah: você entra primeiro",
+  "entryNeighborhoodOf": "Bairro de {name}",
+  "@entryNeighborhoodOf": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "entryCity": "Cidade",
+  "entryError": "Não foi possível entrar agora. Tente de novo.",
+  "entryNearby": "Perto de você",
+
+
+
+
   "validationConfirmations": "{count, plural, =0{nenhuma confirmação} =1{1 confirmação} other{{count} confirmações}}",
   "@validationConfirmations": {"placeholders": {"count": {"type": "int"}}},
   "mapPickHint": "Toque no mapa onde fica o lugar.",

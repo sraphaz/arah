@@ -89,6 +89,57 @@ public sealed class OnboardingJourneyController : ControllerBase
     }
 
     /// <summary>
+    /// Território do bairro onde a pessoa está: se ainda não existe, passa a existir agora, dentro do
+    /// município, sem aprovação. Sem bairro identificável, o município. Diz quantas pessoas e moradores já há.
+    /// </summary>
+    [HttpPost("locate")]
+    [EnableRateLimiting("write")]
+    [ProducesResponseType(typeof(LocateTerritoryResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<LocateTerritoryResponse>> Locate(
+        [FromBody] LocateTerritoryRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var userContext = await _currentUserAccessor.GetAsync(Request, cancellationToken);
+        if (userContext.Status != TokenStatus.Valid || userContext.User is null)
+        {
+            return Unauthorized();
+        }
+
+        if (request.Latitude is < -90 or > 90 || request.Longitude is < -180 or > 180)
+        {
+            return BadRequest(new { error = "Invalid latitude or longitude." });
+        }
+
+        var response = await _onboardingService.LocateTerritoryAsync(request.Latitude, request.Longitude, cancellationToken);
+        return response is null
+            ? NotFound(new { error = "Could not find a territory for this location." })
+            : Ok(response);
+    }
+
+    /// <summary>
+    /// Busca bairros e municípios pelo nome (quem entra sem localização ou quer trocar de território).
+    /// Município do IBGE ainda sem território volta com TerritoryId nulo: entrar nele usa suggest-municipality.
+    /// </summary>
+    [HttpGet("search-places")]
+    [ProducesResponseType(typeof(SearchPlacesResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<SearchPlacesResponse>> SearchPlaces(
+        [FromQuery] string? q,
+        CancellationToken cancellationToken = default)
+    {
+        var userContext = await _currentUserAccessor.GetAsync(Request, cancellationToken);
+        if (userContext.Status != TokenStatus.Valid || userContext.User is null)
+        {
+            return Unauthorized();
+        }
+
+        return Ok(await _onboardingService.SearchPlacesAsync(q ?? string.Empty, cancellationToken));
+    }
+
+    /// <summary>
     /// Cadastra ou reutiliza território do município (contorno IBGE) com base na localização do usuário.
     /// </summary>
     [HttpPost("suggest-municipality")]

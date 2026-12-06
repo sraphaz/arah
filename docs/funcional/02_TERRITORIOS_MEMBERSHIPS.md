@@ -9,6 +9,7 @@
 
 ## 🆕 Atualizações de dezembro de 2026
 
+- **Entrada direta no bairro**: depois do login a pessoa não escolhe território. O app pega a localização e entra no território do bairro onde ela está; se o bairro ainda não existe no Arah, passa a existir na hora, dentro do município (contorno do IBGE), sem aprovação. Sem bairro identificável, entra no município. Se ninguém mais está ali, o app diz que ela é a primeira pessoa e que ninguém se cadastrou como morador; ela pode fundar. Sem localização, busca o bairro ou a cidade pelo nome. A troca de território fica no cabeçalho do feed (perto de você ou busca). O desenho de território saiu da entrada ([spec](../specs/features/F14-entrada-por-bairro.spec.yaml)).
 - **Fundação**: num território sem moradores nem curadoria, a primeira pessoa que confirma pela localização que está dentro do contorno do IBGE funda: vira moradora verificada e curadora provisória até o mínimo de moradores ou o prazo (configuráveis). Há um território por município ([spec](../specs/features/F14-fundacao-territorio.spec.yaml)).
 - **Proposta**: um território desenhado no mapa dentro de um município ativo vai para a fila da curadoria dele, que aprova ou recusa com motivo ([spec](../specs/features/F14-proposta-territorio-curadoria.spec.yaml)).
 - **Residência**: pela localização (contorno) ou por comprovante privado, que só a curadoria vê.

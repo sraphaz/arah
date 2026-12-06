@@ -185,6 +185,8 @@ public static class BffJourneyRegistry
             [Onboarding] = new List<JourneyEndpoint>
             {
                 new("suggested-territories", "GET", "Territórios sugeridos por localização (latitude, longitude, radiusKm)."),
+                new("locate", "POST", "Território do bairro onde a pessoa está (criado na hora, sem aprovação); sem bairro, o município. Diz quantas pessoas e moradores já há."),
+                new("search-places", "GET", "Busca bairros e municípios pelo nome. Query: q."),
                 new("suggest-municipality", "POST", "Cadastra ou reutiliza território municipal (contorno IBGE) a partir da localização."),
                 new("propose-territory", "POST", "Propõe território desenhado manualmente (status Pending até curador)."),
                 new("complete", "POST", "Completa o onboarding: seleciona território e retorna contexto inicial. Requer X-Session-Id.")

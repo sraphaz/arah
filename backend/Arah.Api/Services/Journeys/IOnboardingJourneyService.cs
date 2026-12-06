@@ -27,4 +27,10 @@ public interface IOnboardingJourneyService
         Guid proposerUserId,
         ProposeTerritoryRequest request,
         CancellationToken cancellationToken = default);
+
+    /// <summary>Território do bairro onde a pessoa está (criado se preciso, sem aprovação); sem bairro, o município.</summary>
+    Task<LocateTerritoryResponse?> LocateTerritoryAsync(double latitude, double longitude, CancellationToken cancellationToken = default);
+
+    /// <summary>Busca bairros e municípios pelo nome (entrada sem localização ou troca de território).</summary>
+    Task<SearchPlacesResponse> SearchPlacesAsync(string query, CancellationToken cancellationToken = default);
 }

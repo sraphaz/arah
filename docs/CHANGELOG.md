@@ -9,6 +9,13 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Identidade visual — Território Vivo (2026-12-05)
+
+- Conceito 04 aprovado: marcador territorial e asa-folha. Matriz SVG, variantes e seis estudos preservados.
+- Ativos de login, cabeçalhos, watermark, PWA, favicon, portal, wiki e DevPortal derivados da mesma forma; geração de ícones nativos no pipeline.
+- Sem mudanças funcionais ou nos tokens semânticos. Validação de CI e aparelhos ainda pendente.
+
+
 ### Corrigido — escolher território no primeiro acesso (app) (2026-12-05)
 
 - **Permissões declaradas**: o build Android não declarava localização (nem notificações no Android 13+); o pedido de GPS falhava sem aparecer e a tela "Selecionar território" ficava carregando para sempre. Novo `tool/configure_platform_permissions.py` (com testes) declara internet, rede, localização aproximada/precisa e notificações no Android e os textos de localização, câmera e galeria no iOS. Câmera e galeria usam o seletor do sistema (sem permissão própria no Android); o app não grava áudio, então microfone não é pedido.

@@ -47,6 +47,11 @@ acceptance:
     status: manual
     evidence: ".github/workflows/ux-audit.yml (branch claude/ux-audit*) + npm run test:pixel-parity"
 
+  - id: AC-8
+    then: "login, cabeçalhos, favicon, PWA, Android/iOS e portais usam a marca Território Vivo; as alternativas ficam arquivadas"
+    status: manual
+    evidence: "design-system/assets/brand/README.md; verificar ícones nativos e paridade visual"
+
 harness:
   # O Spec Harness (SDD) roda isto; Flutter (analyze/test) fica no CI do app.
   commands:

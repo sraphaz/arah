@@ -134,6 +134,8 @@ jobs:
           java-version: '17'
       - name: Ensure platforms
         run: flutter create . --project-name arah_app --org com.arah --platforms=android,ios,web
+      - name: Aplicar ícones oficiais Arah
+        run: python3 tool/configure_platform_brand.py
       - name: App Links / Universal Links (variáveis do repositório)
         # Domínio público do app e dados públicos de assinatura (não são segredos). Sem APP_LINK_HOST, o app sobe
         # sem App Links. Ver docs/ops/APP_LINKS.md.
@@ -203,6 +205,8 @@ jobs:
           cache: true
       - name: Ensure platforms
         run: flutter create . --project-name arah_app --org com.arah --platforms=android,ios,web
+      - name: Aplicar ícones oficiais Arah
+        run: python3 tool/configure_platform_brand.py
       - name: App Links / Universal Links (variáveis do repositório)
         # Domínio público do app e dados públicos de assinatura (não são segredos). Sem APP_LINK_HOST, o app sobe
         # sem App Links. Ver docs/ops/APP_LINKS.md.

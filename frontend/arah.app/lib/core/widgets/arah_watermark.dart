@@ -27,6 +27,7 @@ class ArahWatermark extends StatelessWidget {
             'assets/images/arah-icon.svg',
             width: size,
             height: size,
+            colorFilter: ColorFilter.mode(colors.primary, BlendMode.srcIn),
             semanticsLabel: BrandConfig.name,
           ),
         ),

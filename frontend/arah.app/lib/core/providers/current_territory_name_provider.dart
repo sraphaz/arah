@@ -11,11 +11,14 @@ final currentTerritoryItemProvider = Provider<TerritoryItem?>((ref) {
 
   if (territoryId == null || territoryId.isEmpty) return null;
   final list = territoriesAsync.valueOrNull;
-  if (list == null) return null;
-  for (final t in list) {
-    if (t.id == territoryId) return t;
+  if (list != null) {
+    for (final t in list) {
+      if (t.id == territoryId) return t;
+    }
   }
-  return null;
+  // A lista traz só os primeiros territórios: um bairro novo pode não estar nela. O detalhe dá o nome.
+  final detail = ref.watch(territoryDetailProvider(territoryId)).valueOrNull;
+  return detail == null ? null : TerritoryItem(id: detail.id, name: detail.name);
 });
 
 /// Nome do território atualmente selecionado.

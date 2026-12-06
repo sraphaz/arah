@@ -3,7 +3,7 @@ using Arah.Domain.Territories;
 
 namespace Arah.Infrastructure.Shared.InMemory;
 
-public sealed class InMemoryTerritoryFoundingRepository : ITerritoryFoundingRepository, IMunicipalityTerritoryRepository
+public sealed class InMemoryTerritoryFoundingRepository : ITerritoryFoundingRepository, IMunicipalityTerritoryRepository, INeighborhoodTerritoryRepository
 {
     private readonly InMemorySharedStore _store;
 
@@ -60,6 +60,23 @@ public sealed class InMemoryTerritoryFoundingRepository : ITerritoryFoundingRepo
         {
             _store.MunicipalityTerritories.TryAdd(ibgeCode, territoryId);
             return Task.FromResult(_store.MunicipalityTerritories[ibgeCode]);
+        }
+    }
+
+    public Task<Guid?> GetNeighborhoodTerritoryIdAsync(Guid parentTerritoryId, string slug, CancellationToken cancellationToken)
+    {
+        lock (_store.NeighborhoodTerritories)
+        {
+            return Task.FromResult(_store.NeighborhoodTerritories.TryGetValue((parentTerritoryId, slug), out var id) ? id : (Guid?)null);
+        }
+    }
+
+    public Task<Guid> ClaimNeighborhoodAsync(Guid parentTerritoryId, string slug, Guid territoryId, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        lock (_store.NeighborhoodTerritories)
+        {
+            _store.NeighborhoodTerritories.TryAdd((parentTerritoryId, slug), territoryId);
+            return Task.FromResult(_store.NeighborhoodTerritories[(parentTerritoryId, slug)]);
         }
     }
 }

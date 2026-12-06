@@ -1,27 +1,28 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/design_system.dart';
 import '../../../../core/geo/geo_location_provider.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/territory_provider.dart';
-import '../../../../core/theme/app_design_tokens.dart';
-import '../../../../core/theme/handoff_paint.dart';
-import '../../../../core/widgets/arah_material_symbol.dart';
-import '../../../../core/widgets/arah_scaffold.dart';
 import '../../../../core/widgets/app_snackbar.dart';
+import '../../../../core/widgets/arah_loading_indicator.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_state_provider.dart';
 import '../../data/models/onboarding_models.dart';
 import '../providers/onboarding_providers.dart';
-import '../widgets/onboarding_body.dart';
 
-/// Onboarding: localização → mapa + territórios próximos → seleção → Continuar → /home.
+enum _EntryStage { locating, welcome, entering, search }
+
+/// Entrada no território (F14-entrada-por-bairro), logo depois do login quando não há território salvo.
 ///
-/// Exibida apenas após login/cadastro quando **não há preferência de território salva**.
-/// Se já houvesse território selecionado, o app iria direto para o feed (sem pedir email, senha ou seleção).
-/// O usuário **só se torna visitante** do território ao tocar em "Continuar" nesta tela (complete onboarding).
-/// Por enquanto exibe apenas a lista de territórios próximos (suggested-territories).
+/// A pessoa não escolhe numa lista: o app pega a localização e entra direto no território do bairro
+/// onde ela está (que passa a existir na hora se ainda não existe, sem aprovação). Se ninguém mais
+/// está ali, mostra isso antes de entrar: ela é a primeira pessoa e ninguém se cadastrou como morador.
+/// Sem localização (negada ou falhou), busca o bairro ou a cidade pelo nome. Nada trava o feed.
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -30,192 +31,294 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 }
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
-  bool _completing = false;
-  bool _locationRequested = false;
-  bool _requestingLocation = false;
+  _EntryStage _stage = _EntryStage.locating;
+  TerritoryLocation? _location;
+  String? _enteringName;
 
-  /// Território escolhido na lista; null = usar o mais próximo. Só altera mapa e botão Continuar; não completa onboarding.
-  String? _selectedTerritoryId;
+  /// A busca veio porque a localização não deu (muda o texto de abertura).
+  bool _noLocation = false;
 
-  /// Território cadastrado/proposto localmente (IBGE ou desenho Pending) — pode não aparecer em suggested-territories.
-  TerritorySuggestion? _provisionedTerritory;
+  final _searchController = TextEditingController();
+  Timer? _debounce;
+  String _query = '';
 
   @override
   void initState() {
     super.initState();
-    _requestLocationOnce();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _locate());
   }
 
-  Future<void> _requestLocationOnce() async {
-    if (_locationRequested) return;
-    _locationRequested = true;
-    await ref.read(geoLocationStateProvider.notifier).fetch();
-    if (mounted) setState(() {});
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _searchController.dispose();
+    super.dispose();
   }
 
-  Future<void> _requestLocationAndRefresh() async {
-    if (_requestingLocation) return;
-    setState(() => _requestingLocation = true);
-    try {
-      await ref.read(geoLocationStateProvider.notifier).fetch();
-    } finally {
-      if (mounted) setState(() => _requestingLocation = false);
-    }
+  Future<void> _locate() async {
+    setState(() {
+      _stage = _EntryStage.locating;
+      _noLocation = false;
+    });
+    final position = await ref.read(geoLocationStateProvider.notifier).fetch();
     if (!mounted) return;
-    // Forçar rebuild para o ícone/estado de localização atualizar logo após a permissão (evita ter de clicar de novo).
-    setState(() {});
+    if (position == null) {
+      setState(() {
+        _stage = _EntryStage.search;
+        _noLocation = true;
+      });
+      return;
+    }
+    try {
+      final location = await ref
+          .read(onboardingRepositoryProvider)
+          .locate(latitude: position.latitude, longitude: position.longitude);
+      if (!mounted) return;
+      if (location.territoryId.isEmpty) throw ApiException('Resposta inválida');
+      if (location.isFirstPerson) {
+        // Reflete o que acontece: ela é a primeira pessoa ali. Mostra antes de entrar.
+        setState(() {
+          _location = location;
+          _stage = _EntryStage.welcome;
+        });
+        return;
+      }
+      await _enter(location.territoryId, location.name);
+    } catch (_) {
+      // Sem território para o ponto (ou falha de rede): a busca pelo nome resolve.
+      if (!mounted) return;
+      setState(() {
+        _stage = _EntryStage.search;
+        _noLocation = true;
+      });
+    }
   }
 
-  Future<void> _completeWithId(String territoryId) async {
-    if (_completing) return;
-    setState(() => _completing = true);
+  Future<void> _enter(String territoryId, String name) async {
+    final previous = _stage;
+    setState(() {
+      _stage = _EntryStage.entering;
+      _enteringName = name;
+    });
     try {
-      final repo = ref.read(onboardingRepositoryProvider);
-      await repo.completeOnboarding(territoryId);
+      await ref.read(onboardingRepositoryProvider).completeOnboarding(territoryId);
       if (!mounted) return;
-      await ref
-          .read(selectedTerritoryIdProvider.notifier)
-          .setTerritoryId(territoryId);
+      await ref.read(selectedTerritoryIdProvider.notifier).setTerritoryId(territoryId);
       if (!mounted) return;
       context.go('/home');
-    } on ApiException catch (e) {
-      if (mounted) showErrorSnackBar(context, e.userMessage);
     } catch (e) {
-      if (mounted) showErrorSnackBar(context, e.toString());
-    } finally {
-      if (mounted) setState(() => _completing = false);
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context)!;
+      showErrorSnackBar(context, e is ApiException ? e.userMessage : l10n.entryError);
+      setState(() => _stage = previous == _EntryStage.welcome ? _EntryStage.welcome : _EntryStage.search);
     }
   }
 
-  Future<void> _completeWith(TerritorySuggestion territory) async {
-    await _completeWithId(territory.id);
+  Future<void> _enterPlace(TerritoryPlace place) async {
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      final id = await ref.read(onboardingRepositoryProvider).territoryIdFor(place);
+      if (!mounted) return;
+      await _enter(id, place.name);
+    } catch (e) {
+      if (!mounted) return;
+      showErrorSnackBar(context, e is ApiException ? e.userMessage : l10n.entryError);
+    }
   }
 
-  /// Volta para a tela de login/cadastro (faz logout). O router observa authStateProvider;
-  /// ao ficar sem token, o redirect envia para /login. Não chamar context.go para não
-  /// disputar com o redirect (que poderia ainda ver token antigo).
-  Future<void> _goBackToLogin(BuildContext context) async {
+  void _onSearchChanged(String value) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 350), () {
+      if (mounted) setState(() => _query = value.trim());
+    });
+  }
+
+  /// Volta para o login (sai da conta). O router manda para /login quando o token some.
+  Future<void> _backToLogin() async {
     try {
       await ref.read(selectedTerritoryIdProvider.notifier).setTerritoryId(null);
     } catch (_) {
-      // A escolha de território é só preferência local: falhar aqui não impede sair da conta.
+      // A escolha de território é só preferência local: falhar aqui não impede sair.
     }
     try {
       await ref.read(authStateProvider.notifier).logout();
-    } catch (e) {
-      // Sem limpar as credenciais, não finge que saiu: avisa e deixa tentar de novo.
-      if (context.mounted) showErrorSnackBar(context, e.toString());
+    } catch (_) {
+      if (mounted) showErrorSnackBar(context, AppLocalizations.of(context)!.entryError);
       return;
     }
-    // Navega na próxima frame para o estado de auth já estar atualizado no router.
-    if (!context.mounted) return;
+    if (!mounted) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!context.mounted) return;
-      context.go('/login');
+      if (mounted) context.go('/login');
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final geo = ref.watch(geoLocationStateProvider);
-    final hasGeo = geo != null;
     final l10n = AppLocalizations.of(context)!;
-    final suggestedAsync = hasGeo
-        ? ref.watch(suggestedTerritoriesProvider(
-            (lat: geo.latitude, lng: geo.longitude)))
-        : const AsyncValue<List<TerritorySuggestion>>.data([]);
-    final nearestSuggestion = suggestedAsync.valueOrNull?.isNotEmpty == true
-        ? suggestedAsync.valueOrNull!.first
-        : null;
-    // Seleção inicial: mostrar o mais próximo como selecionado (mapa + destaque na lista)
-    if (_selectedTerritoryId == null && nearestSuggestion != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _selectedTerritoryId == null) {
-          setState(() => _selectedTerritoryId = nearestSuggestion.id);
-        }
-      });
-    }
-
-    return ArahScaffold(
-      showWatermark: false,
-      body: DecoratedBox(
-        decoration: const BoxDecoration(
-          color: AppDesignTokens.surface,
-          gradient: handoffDeviceBackground,
-        ),
-        child: SafeArea(
-          bottom: false,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Header "back" do handoff: padding 6/16/14, gap 12. O botão tem
-              // 44px de alvo (40 visíveis): padding e gap perdem 2px.
-              Padding(
-                padding: const EdgeInsets.fromLTRB(14, 4, 16, 12),
-                child: Row(
-                  children: [
-                    Tooltip(
-                      message: l10n.back,
-                      child: InkWell(
-                        onTap: () => _goBackToLogin(context),
-                        borderRadius: BorderRadius.circular(14),
-                        child: SizedBox.square(
-                          dimension: 44,
-                          child: Center(
-                            child: Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: ArahColors.line),
-                          ),
-                          alignment: Alignment.center,
-                          child: const ArahMaterialSymbol(
-                            'arrow_back',
-                            size: 22,
-                            color: AppDesignTokens.onSurface,
-                          ),
-                        ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        l10n.onboardingHeaderTitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: ArahType.displayLg,
-                      ),
-                    ),
-                  ],
-                ),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _backToLogin();
+      },
+      child: ArahScaffold(
+        showWatermark: false,
+        body: SafeArea(
+          child: switch (_stage) {
+            _EntryStage.locating => _Status(text: l10n.entryLocating),
+            _EntryStage.entering => _Status(text: l10n.entryEntering(_enteringName ?? '')),
+            _EntryStage.welcome => _Welcome(
+                location: _location!,
+                onEnter: () => _enter(_location!.territoryId, _location!.name),
+                onSearch: () => setState(() {
+                  _stage = _EntryStage.search;
+                  _noLocation = false;
+                }),
               ),
-              Expanded(
-                child: OnboardingBody(
-                  latitude: geo?.latitude,
-                  longitude: geo?.longitude,
-                  suggestedAsync: suggestedAsync,
-                  nearestSuggestion: nearestSuggestion,
-                  selectedTerritoryId: _selectedTerritoryId,
-                  provisionedTerritory: _provisionedTerritory,
-                  completing: _completing,
-                  requestingLocation: _requestingLocation,
-                  onRequestLocation: _requestLocationAndRefresh,
-                  onCompleteWith: _completeWith,
-                  onSelectTerritory: (t) =>
-                      setState(() => _selectedTerritoryId = t.id),
-                  onTerritoryProvisioned: (t) => setState(() {
-                    _provisionedTerritory = t;
-                    _selectedTerritoryId = t.id;
-                  }),
-                ),
-              ),
-            ],
-          ),
+            _EntryStage.search => _buildSearch(context, l10n),
+          },
         ),
       ),
+    );
+  }
+
+  Widget _buildSearch(BuildContext context, AppLocalizations l10n) {
+    final results = _query.length >= 2 ? ref.watch(placesSearchProvider(_query)) : null;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(ArahSpace.page, ArahSpace.lg, ArahSpace.page, ArahSpace.xl),
+      children: [
+        Text(l10n.entrySearchTitle, style: ArahType.displayLg),
+        const SizedBox(height: ArahSpace.sm),
+        Text(_noLocation ? l10n.entrySearchLeadNoLocation : l10n.entrySearchLead, style: ArahType.bodyLg),
+        const SizedBox(height: ArahSpace.lg),
+        TextField(
+          key: const ValueKey('entry-search'),
+          controller: _searchController,
+          autofocus: true,
+          onChanged: _onSearchChanged,
+          textInputAction: TextInputAction.search,
+          decoration: InputDecoration(
+            hintText: l10n.entrySearchHint,
+            prefixIcon: const Icon(Icons.search),
+            border: const OutlineInputBorder(),
+          ),
+        ),
+        const SizedBox(height: ArahSpace.md),
+        if (results != null)
+          results.when(
+            loading: () => const Padding(
+              padding: EdgeInsets.all(ArahSpace.lg),
+              child: Center(child: ArahLoadingIndicator()),
+            ),
+            error: (_, __) => Padding(
+              padding: const EdgeInsets.symmetric(vertical: ArahSpace.md),
+              child: Text(l10n.entryError, style: ArahType.bodyLg),
+            ),
+            data: (places) => places.isEmpty
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(vertical: ArahSpace.md),
+                    child: Text(l10n.entrySearchEmpty, style: ArahType.bodyLg),
+                  )
+                : Column(
+                    children: [
+                      for (final place in places)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: ArahSpace.sm),
+                          child: ArahListItem(
+                            key: ValueKey('place-${place.territoryId ?? 'ibge-${place.ibgeCode}'}'),
+                            leading: ArahIconTile(
+                              symbol: place.isNeighborhood ? 'home' : 'map',
+                              tone: place.existsOnArah ? ArahTone.canopy : ArahTone.neutral,
+                              size: 38,
+                            ),
+                            title: place.name,
+                            subtitle: _placeSubtitle(l10n, place),
+                            trailing: const ArahChevron(),
+                            onTap: () => _enterPlace(place),
+                          ),
+                        ),
+                    ],
+                  ),
+          ),
+        const SizedBox(height: ArahSpace.lg),
+        ArahButton(
+          label: l10n.entryUseLocation,
+          symbol: 'my_location',
+          variant: ArahButtonVariant.secondary,
+          onPressed: _locate,
+        ),
+      ],
+    );
+  }
+
+  String _placeSubtitle(AppLocalizations l10n, TerritoryPlace place) {
+    if (!place.existsOnArah) {
+      return '${place.state ?? ''} · ${l10n.entryNewPlace}';
+    }
+    final where = [place.city, place.state].where((s) => s != null && s.isNotEmpty).join(' · ');
+    return place.isNeighborhood ? l10n.entryNeighborhoodOf(where) : '${l10n.entryCity} · $where';
+  }
+}
+
+class _Status extends StatelessWidget {
+  const _Status({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const ArahLoadingIndicator(),
+          const SizedBox(height: ArahSpace.md),
+          Text(text, key: const ValueKey('entry-status'), style: ArahType.bodyLg, textAlign: TextAlign.center),
+        ],
+      ),
+    );
+  }
+}
+
+class _Welcome extends StatelessWidget {
+  const _Welcome({required this.location, required this.onEnter, required this.onSearch});
+
+  final TerritoryLocation location;
+  final VoidCallback onEnter;
+  final VoidCallback onSearch;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final where = [location.city, location.state].where((s) => s.isNotEmpty).join(' · ');
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(ArahSpace.page, ArahSpace.xl, ArahSpace.page, ArahSpace.xl),
+      children: [
+        const Align(
+          alignment: Alignment.centerLeft,
+          child: ArahIconTile(symbol: 'explore', tone: ArahTone.canopy, size: 56),
+        ),
+        const SizedBox(height: ArahSpace.lg),
+        Text(l10n.entryFirstTitle(location.name), key: const ValueKey('entry-first'), style: ArahType.displayLg),
+        if (where.isNotEmpty) ...[
+          const SizedBox(height: ArahSpace.xs),
+          Text(location.isNeighborhood ? l10n.entryNeighborhoodOf(where) : where, style: ArahType.caption),
+        ],
+        const SizedBox(height: ArahSpace.md),
+        Text(l10n.entryFirstBody, style: ArahType.bodyLg),
+        const SizedBox(height: ArahSpace.xl),
+        ArahButton(
+          label: l10n.entryEnterButton(location.name),
+          expand: true,
+          onPressed: onEnter,
+        ),
+        const SizedBox(height: ArahSpace.sm),
+        ArahButton(
+          label: l10n.entryNotHere,
+          variant: ArahButtonVariant.text,
+          expand: true,
+          onPressed: onSearch,
+        ),
+      ],
     );
   }
 }

@@ -41,6 +41,18 @@ public static class GeoServiceCollectionExtensions
             client.Timeout = TimeSpan.FromSeconds(options.NominatimTimeoutSeconds);
         });
 
+        services.AddHttpClient<INeighborhoodResolver, NominatimNeighborhoodResolver>(client =>
+        {
+            client.BaseAddress = new Uri(options.NominatimBaseUrl.EndsWith('/') ? options.NominatimBaseUrl : options.NominatimBaseUrl + "/");
+            client.DefaultRequestHeaders.Add("User-Agent", options.NominatimUserAgent);
+            client.Timeout = TimeSpan.FromSeconds(options.NominatimTimeoutSeconds);
+        });
+
+        services.AddHttpClient<IIbgeMunicipalityDirectory, IbgeMunicipalityDirectory>(client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(options.IbgeTimeoutSeconds);
+        });
+
         return services;
     }
 }

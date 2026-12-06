@@ -44,6 +44,7 @@
   --forest-800: #214D37;
   --forest-900: #173525;
   --forest-950: #0E2117; /* extended for deep headings */
+  --brand-canopy: #12271D; /* fundo do ícone do app — marca Território Vivo (tool/configure_platform_brand.py) */
 
   /* ==========================================================================
      COLOR — MOBILE APP (Material 3). Dark is the default brand surface.

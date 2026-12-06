@@ -46,7 +46,6 @@ acceptance:
     then: "as telas do app e a galeria do design system são capturadas e o pixel parity de login, onboarding e feed passa"
     status: manual
     evidence: ".github/workflows/ux-audit.yml (branch claude/ux-audit*) + npm run test:pixel-parity"
-
   - id: AC-8
     then: "login, cabeçalhos, favicon, PWA, Android/iOS e portais usam a marca Território Vivo; as alternativas ficam arquivadas"
     status: manual

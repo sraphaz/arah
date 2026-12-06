@@ -60,6 +60,43 @@ public sealed class StoreServiceEdgeCasesTests
     }
 
     [Fact]
+    public async Task UpsertMyStoreAsync_ResidentWithoutOptIn_OptsInAndCreatesStore()
+    {
+        // Morador verificado do seed fica no Territory2 (marketplace ligado no InMemoryFeatureFlagService).
+        var territoryId = TestIds.Territory2;
+        var userId = TestIds.ResidentUser;
+        var membership = await _membershipRepository.GetByUserAndTerritoryAsync(userId, territoryId, CancellationToken.None);
+        Assert.NotNull(membership);
+        var settings = await _settingsRepository.GetByMembershipIdAsync(membership!.Id, CancellationToken.None);
+        if (settings is not null && settings.MarketplaceOptIn)
+        {
+            settings.UpdateMarketplaceOptIn(false, DateTime.UtcNow);
+            await _settingsRepository.UpdateAsync(settings, CancellationToken.None);
+        }
+
+        var result = await _service.UpsertMyStoreAsync(
+            territoryId, userId, "Padaria da Vila", null, StoreContactVisibility.Public,
+            null, null, null, null, null, null, CancellationToken.None);
+
+        Assert.True(result.IsSuccess, result.Error);
+        var after = await _settingsRepository.GetByMembershipIdAsync(membership.Id, CancellationToken.None);
+        Assert.True(after?.MarketplaceOptIn);
+    }
+
+    [Fact]
+    public async Task UpsertMyStoreAsync_Visitor_IsNotOptedInAndFails()
+    {
+        var territoryId = TestIds.Territory2;
+        var userId = Guid.NewGuid(); // sem membership no território
+
+        var result = await _service.UpsertMyStoreAsync(
+            territoryId, userId, "Loja de visitante", null, StoreContactVisibility.Public,
+            null, null, null, null, null, null, CancellationToken.None);
+
+        Assert.True(result.IsFailure);
+    }
+
+    [Fact]
     public async Task UpsertMyStoreAsync_WithEmptyDisplayName_ReturnsFailure()
     {
         var territoryId = TestIds.Territory1;

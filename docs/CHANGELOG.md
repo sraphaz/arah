@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — morador não conseguia abrir loja no marketplace (2026-12-06)
+
+- A regra exige `MembershipSettings.MarketplaceOptIn`, mas nada na API ligava essa opção (só os testes), então só a curadoria criava loja. Agora abrir a própria loja faz o opt-in do morador verificado, em território com marketplace ligado (`MembershipAccessRules.OptInToMarketplaceAsync`). Visitante e morador sem verificação continuam sem loja. Achado ao popular o território de demonstração do piloto.
+
 ### Corrigido — criar evento ou ponto no mapa dava erro 500 no Postgres (2026-12-06)
 
 - `territory_events` e `map_entities` não tinham valor padrão para `RowVersion` (NOT NULL) e o EF não envia essa coluna no INSERT. A migração `20261206010000_DefaultRowVersionEventsAndMap` passa a gerar o valor no banco, como já era feito em memberships e posts. Achado ao popular o território de demonstração do piloto.

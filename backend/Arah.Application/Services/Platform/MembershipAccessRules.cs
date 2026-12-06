@@ -54,6 +54,43 @@ public sealed class MembershipAccessRules
     }
 
     /// <summary>
+    /// Faz o opt-in do morador no marketplace do território. Não havia outro caminho para isso na API
+    /// (só os testes ligavam a opção), então nenhum morador conseguia abrir a própria loja. Abrir a
+    /// própria loja é o gesto de entrar no marketplace: o <see cref="StoreService"/> chama este método.
+    /// Só vale para morador verificado em território com o marketplace ligado; devolve se ficou optado.
+    /// A gravação vai junto com o commit de quem chamou.
+    /// </summary>
+    public async Task<bool> OptInToMarketplaceAsync(Guid userId, Guid territoryId, CancellationToken cancellationToken)
+    {
+        if (!_featureFlagService.IsEnabled(territoryId, FeatureFlag.MarketplaceEnabled))
+        {
+            return false;
+        }
+
+        var membership = await _membershipRepository.GetByUserAndTerritoryAsync(userId, territoryId, cancellationToken);
+        if (membership is null || membership.Role != MembershipRole.Resident || !membership.HasAnyVerification())
+        {
+            return false;
+        }
+
+        var now = DateTime.UtcNow;
+        var settings = await _settingsRepository.GetByMembershipIdAsync(membership.Id, cancellationToken);
+        if (settings is null)
+        {
+            await _settingsRepository.AddAsync(new MembershipSettings(membership.Id, marketplaceOptIn: true, now, now), cancellationToken);
+            return true;
+        }
+
+        if (!settings.MarketplaceOptIn)
+        {
+            settings.UpdateMarketplaceOptIn(true, now);
+            await _settingsRepository.UpdateAsync(settings, cancellationToken);
+        }
+
+        return true;
+    }
+
+    /// <summary>
     /// Verifica se o usuário pode criar Store/Item no marketplace.
     /// Regras compostas:
     /// 1. Territory.FeatureFlags.MarketplaceEnabled == true

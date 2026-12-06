@@ -71,7 +71,8 @@ public sealed class StoreService
         }
 
         // Verificar regras de marketplace
-        if (!await _accessRules.CanCreateStoreOrItemInMarketplaceAsync(userId, territoryId, cancellationToken))
+        if (!await _accessRules.CanCreateStoreOrItemInMarketplaceAsync(userId, territoryId, cancellationToken)
+            && !await _accessRules.OptInToMarketplaceAsync(userId, territoryId, cancellationToken))
         {
             // Verificar se é Curator (pode gerenciar stores de outros)
             var isCurator = await _accessEvaluator.HasCapabilityAsync(userId, territoryId, MembershipCapabilityType.Curator, cancellationToken);

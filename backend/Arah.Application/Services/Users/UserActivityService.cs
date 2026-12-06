@@ -229,17 +229,13 @@ public sealed class UserActivityService
         PaginationParameters pagination,
         CancellationToken cancellationToken)
     {
-        var postsTask = GetUserPostsAsync(userId, pagination, cancellationToken);
-        var eventsTask = GetUserEventsAsync(userId, pagination, cancellationToken);
-        var purchasesTask = GetUserPurchasesAsync(userId, pagination, cancellationToken);
-        var participationsTask = GetUserParticipationsAsync(userId, pagination, cancellationToken);
+        // Uma consulta depois da outra: eventos e participações usam o mesmo DbContext, que não aceita
+        // duas operações ao mesmo tempo no Postgres (mesmo erro da busca do marketplace).
+        var posts = await GetUserPostsAsync(userId, pagination, cancellationToken);
+        var events = await GetUserEventsAsync(userId, pagination, cancellationToken);
+        var purchases = await GetUserPurchasesAsync(userId, pagination, cancellationToken);
+        var participations = await GetUserParticipationsAsync(userId, pagination, cancellationToken);
 
-        await Task.WhenAll(postsTask, eventsTask, purchasesTask, participationsTask);
-
-        return new UserActivityHistory(
-            await postsTask,
-            await eventsTask,
-            await purchasesTask,
-            await participationsTask);
+        return new UserActivityHistory(posts, events, purchases, participations);
     }
 }

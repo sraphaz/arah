@@ -62,7 +62,7 @@ public sealed class FeaturesController : ControllerBase
         var isCurator = await _accessEvaluator.HasCapabilityAsync(userContext.User.Id, territoryId, MembershipCapabilityType.Curator, cancellationToken);
         if (!isCurator)
         {
-            return Unauthorized();
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
         var parsed = new List<FeatureFlag>();

@@ -108,7 +108,7 @@ public sealed class AssetsControllerTests
 
         // Pode retornar BadRequest (status inválido) ou Unauthorized (se não for resident)
         Assert.True(response.StatusCode == HttpStatusCode.BadRequest ||
-                   response.StatusCode == HttpStatusCode.Unauthorized);
+                   response.StatusCode == HttpStatusCode.Unauthorized || response.StatusCode == HttpStatusCode.Forbidden);
     }
 
     [Fact]
@@ -239,7 +239,7 @@ public sealed class AssetsControllerTests
         var response = await client.PostAsync($"api/v1/assets/{assetId}/archive?territoryId={ActiveTerritoryId}", null);
 
         // Pode retornar Unauthorized (se não for resident/curator), BadRequest (asset não encontrado), ou Ok (se for resident/curator e asset existir)
-        Assert.True(response.StatusCode == HttpStatusCode.Unauthorized ||
+        Assert.True(response.StatusCode == HttpStatusCode.Unauthorized || response.StatusCode == HttpStatusCode.Forbidden ||
                    response.StatusCode == HttpStatusCode.BadRequest ||
                    response.StatusCode == HttpStatusCode.OK);
     }

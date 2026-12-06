@@ -9,6 +9,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — visitante era deslogado ao abrir telas restritas (401 em vez de 403) (2026-12-06)
+
+- 33 verificações de permissão (alertas, bens do território, criar post sem ser morador, validar ponto no mapa, mídia, moderação, recursos, verificações e admin) respondiam 401 a um usuário logado. O app trata 401 como sessão expirada e faz logout: um visitante que abria Alertas era jogado para fora do app. Agora a resposta é 403 e a sessão continua.
+- Histórico de atividade do usuário consultava eventos e participações em paralelo no mesmo `DbContext` (mesmo erro da busca do marketplace); agora em sequência.
+
 ### Corrigido — pedido e aceite de conexão não avisavam a outra pessoa (2026-12-06)
 
 - `ConnectionService` publicava o evento depois do commit; o aviso entra no outbox, que só é gravado no commit, então no Postgres a mensagem nunca era salva. Agora publica antes de gravar. Achado ao popular o território de demonstração do piloto.

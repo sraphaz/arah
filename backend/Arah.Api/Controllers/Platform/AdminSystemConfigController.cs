@@ -46,7 +46,7 @@ public sealed class AdminSystemConfigController : ControllerBase
             cancellationToken);
         if (!isAdmin)
         {
-            return Unauthorized();
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
         SystemConfigCategory? parsedCategory = null;
@@ -85,7 +85,7 @@ public sealed class AdminSystemConfigController : ControllerBase
             cancellationToken);
         if (!isAdmin)
         {
-            return Unauthorized();
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
         var config = await _systemConfigService.GetByKeyAsync(key, cancellationToken);
@@ -118,7 +118,7 @@ public sealed class AdminSystemConfigController : ControllerBase
             cancellationToken);
         if (!isAdmin)
         {
-            return Unauthorized();
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
         if (!Enum.TryParse<SystemConfigCategory>(request.Category, true, out var parsedCategory))

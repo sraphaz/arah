@@ -52,7 +52,7 @@ public sealed class AdminVerificationController : ControllerBase
             cancellationToken);
         if (!isAdmin)
         {
-            return Unauthorized();
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
         if (!Enum.TryParse<WorkItemOutcome>(request.Outcome, true, out var outcome) ||

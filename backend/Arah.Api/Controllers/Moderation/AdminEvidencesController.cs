@@ -59,7 +59,7 @@ public sealed class AdminEvidencesController : ControllerBase
             cancellationToken);
         if (!isAdmin)
         {
-            return Unauthorized();
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
         var evidence = await _evidenceRepository.GetByIdAsync(evidenceId, cancellationToken);

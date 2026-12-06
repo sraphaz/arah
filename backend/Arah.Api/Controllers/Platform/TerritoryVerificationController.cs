@@ -54,7 +54,7 @@ public sealed class TerritoryVerificationController : ControllerBase
             cancellationToken);
         if (!isCurator)
         {
-            return Unauthorized();
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
         if (!Enum.TryParse<WorkItemOutcome>(request.Outcome, true, out var outcome) ||

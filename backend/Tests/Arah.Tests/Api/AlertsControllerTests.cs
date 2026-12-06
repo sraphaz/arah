@@ -68,7 +68,7 @@ public sealed class AlertsControllerTests
 
         var response = await client.GetAsync($"api/v1/alerts?territoryId={ActiveTerritoryId}");
 
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 
     [Fact]
@@ -111,7 +111,7 @@ public sealed class AlertsControllerTests
 
         // Pode retornar BadRequest, Unauthorized (se não for resident), ou usar valor padrão
         Assert.True(response.StatusCode == HttpStatusCode.BadRequest || 
-                   response.StatusCode == HttpStatusCode.Unauthorized ||
+                   response.StatusCode == HttpStatusCode.Unauthorized || response.StatusCode == HttpStatusCode.Forbidden ||
                    response.IsSuccessStatusCode);
     }
 
@@ -149,7 +149,7 @@ public sealed class AlertsControllerTests
         // Mas pode retornar Unauthorized se o usuário não for resident/curator
         // Ou NotFound se o território não existir
         Assert.True(response.StatusCode == HttpStatusCode.BadRequest || 
-                   response.StatusCode == HttpStatusCode.Unauthorized ||
+                   response.StatusCode == HttpStatusCode.Unauthorized || response.StatusCode == HttpStatusCode.Forbidden ||
                    response.StatusCode == HttpStatusCode.NotFound);
     }
 
@@ -168,7 +168,7 @@ public sealed class AlertsControllerTests
             new ValidateAlertRequest("VALIDATED"));
 
         // Pode retornar Unauthorized (não é curator), BadRequest (alert não encontrado ou status inválido), NotFound (alert não existe), ou NoContent (sucesso)
-        Assert.True(response.StatusCode == HttpStatusCode.Unauthorized || 
+        Assert.True(response.StatusCode == HttpStatusCode.Unauthorized || response.StatusCode == HttpStatusCode.Forbidden || 
                    response.StatusCode == HttpStatusCode.BadRequest ||
                    response.StatusCode == HttpStatusCode.NotFound ||
                    response.StatusCode == HttpStatusCode.NoContent);

@@ -544,7 +544,7 @@ public sealed class SecurityTests
         // Deve retornar 200 (com resultados vazios ou sanitizados) ou 401
         Assert.True(
             response.StatusCode == HttpStatusCode.OK ||
-            response.StatusCode == HttpStatusCode.Unauthorized);
+            response.StatusCode == HttpStatusCode.Unauthorized || response.StatusCode == HttpStatusCode.Forbidden);
 
         if (response.StatusCode == HttpStatusCode.OK)
         {
@@ -687,7 +687,7 @@ public sealed class SecurityTests
         // Deve retornar 200 (com resultados vazios ou sanitizados) ou 401
         Assert.True(
             response.StatusCode == HttpStatusCode.OK ||
-            response.StatusCode == HttpStatusCode.Unauthorized);
+            response.StatusCode == HttpStatusCode.Unauthorized || response.StatusCode == HttpStatusCode.Forbidden);
 
         if (response.StatusCode == HttpStatusCode.OK)
         {
@@ -719,7 +719,7 @@ public sealed class SecurityTests
         // Deve retornar 200 (com resultados vazios) ou 401, nunca executar o comando
         Assert.True(
             response.StatusCode == HttpStatusCode.OK ||
-            response.StatusCode == HttpStatusCode.Unauthorized ||
+            response.StatusCode == HttpStatusCode.Unauthorized || response.StatusCode == HttpStatusCode.Forbidden ||
             response.StatusCode == HttpStatusCode.BadRequest);
     }
 

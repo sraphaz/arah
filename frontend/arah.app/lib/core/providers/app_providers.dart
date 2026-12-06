@@ -20,5 +20,6 @@ final bffClientProvider = Provider<BffClient>((ref) {
     onUnauthorized: () {
       ref.read(authStateProvider.notifier).logout();
     },
+    onRefreshToken: () => ref.read(authStateProvider.notifier).refreshAccessToken(),
   );
 });

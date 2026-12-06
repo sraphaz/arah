@@ -58,6 +58,20 @@ class AuthStateNotifier extends AsyncNotifier<AuthSession?> {
     state = const AsyncData(null);
   }
 
+  Future<String?>? _refreshing;
+
+  /// Renova o acesso uma vez só, mesmo com vários pedidos recebendo 401 ao mesmo tempo: o refresh
+  /// token é trocado a cada uso, e duas renovações em paralelo invalidariam a sessão.
+  Future<String?> refreshAccessToken() => _refreshing ??= _refresh().whenComplete(() => _refreshing = null);
+
+  Future<String?> _refresh() async {
+    final session = await ref.read(authRepositoryProvider).refresh();
+    if (session == null || session.accessToken.isEmpty) return null;
+    final user = state.valueOrNull?.user ?? session.user;
+    state = AsyncData(AuthSession(user: user, accessToken: session.accessToken));
+    return session.accessToken;
+  }
+
   void setSession(AuthSession? session) {
     state = AsyncData(session);
   }

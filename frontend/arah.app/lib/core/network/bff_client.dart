@@ -20,7 +20,12 @@ class BffClient {
     this.latitude,
     this.longitude,
     this.onUnauthorized,
-  }) : _dio = _createDio('${config.bffBaseUrl.replaceAll(RegExp(r'/$'), '')}/api/v2/journeys/', onUnauthorized);
+    this.onRefreshToken,
+  }) : _dio = _createDio(
+          '${config.bffBaseUrl.replaceAll(RegExp(r'/$'), '')}/api/v2/journeys/',
+          onUnauthorized,
+          onRefreshToken,
+        );
 
   final AppConfig config;
   final String? accessToken;
@@ -29,10 +34,24 @@ class BffClient {
   final double? longitude;
   final void Function()? onUnauthorized;
 
+  /// Renova o acesso com o refresh token e devolve o novo token (null se não deu).
+  /// O token de acesso dura 1 h: sem isso, o primeiro pedido depois de 1 h de uso deslogava.
+  final Future<String?> Function()? onRefreshToken;
+
   final Dio _dio;
+
+  /// Só para testes: trocar o adaptador HTTP.
+  @visibleForTesting
+  Dio get dio => _dio;
   static const _timeout = Duration(seconds: 30);
 
-  static Dio _createDio(String baseUrl, void Function()? onUnauthorized) {
+  static const _authRetriedKey = '_auth_retried';
+
+  static Dio _createDio(
+    String baseUrl,
+    void Function()? onUnauthorized,
+    Future<String?> Function()? onRefreshToken,
+  ) {
     final dio = Dio(BaseOptions(
       baseUrl: baseUrl,
       connectTimeout: _timeout,
@@ -57,6 +76,22 @@ class BffClient {
     dio.interceptors.add(InterceptorsWrapper(
       onError: (error, handler) async {
         if (error.response?.statusCode == 401) {
+          final options = error.requestOptions;
+          final hadToken = (options.headers['Authorization']?.toString() ?? '').isNotEmpty;
+          final isAuthCall = options.path.startsWith('auth/');
+          final alreadyRetried = options.extra[_authRetriedKey] == true;
+          if (hadToken && !isAuthCall && !alreadyRetried && onRefreshToken != null) {
+            final newToken = await onRefreshToken();
+            if (newToken != null && newToken.isNotEmpty) {
+              options.headers['Authorization'] = 'Bearer $newToken';
+              options.extra[_authRetriedKey] = true;
+              try {
+                return handler.resolve(await dio.fetch(options));
+              } on DioException catch (retryError) {
+                return handler.next(retryError);
+              }
+            }
+          }
           onUnauthorized?.call();
         }
         if (error.response?.statusCode == 429) {

@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — app deslogava depois de 1 h de uso (2026-12-06)
+
+- O token de acesso dura 1 h e o app só renovava ao abrir; no primeiro pedido depois disso a API respondia 401 e o app fazia logout. Agora o 401 de um pedido logado renova o acesso com o refresh token (uma renovação só, mesmo com vários pedidos ao mesmo tempo) e repete o pedido; só desloga se a renovação falhar.
+
 ### Corrigido — pedido e aceite de conexão não avisavam a outra pessoa (2026-12-06)
 
 - `ConnectionService` publicava o evento depois do commit; o aviso entra no outbox, que só é gravado no commit, então no Postgres a mensagem nunca era salva. Agora publica antes de gravar. Achado ao popular o território de demonstração do piloto.

@@ -305,6 +305,52 @@ public sealed class VotingServiceTests
     }
 
     [Fact]
+    public async Task VoteAsync_AfterEndTime_IsRejectedEvenIfStillOpen()
+    {
+        var sharedStore = new InMemorySharedStore();
+        var votingRepo = new InMemoryVotingRepository(sharedStore);
+        var voteRepo = new InMemoryVoteRepository(sharedStore);
+        var membershipRepo = new InMemoryTerritoryMembershipRepository(sharedStore);
+        var unitOfWork = new InMemoryUnitOfWork();
+        var service = new VotingService(votingRepo, voteRepo, membershipRepo, CreateAccessEvaluator(sharedStore), unitOfWork);
+        var territoryId = sharedStore.Territories[1].Id;
+        var userId = sharedStore.Users[0].Id;
+        await membershipRepo.AddAsync(new TerritoryMembership(Guid.NewGuid(), userId, territoryId, MembershipRole.Resident,
+            ResidencyVerification.None, null, null, DateTime.UtcNow), CancellationToken.None);
+        var voting = new Voting(Guid.NewGuid(), territoryId, userId, VotingType.ThemePrioritization, "Encerrada", "d",
+            new[] { "A", "B" }, VotingVisibility.AllMembers, VotingStatus.Open, DateTime.UtcNow.AddDays(-3),
+            DateTime.UtcNow.AddMinutes(-1), DateTime.UtcNow.AddDays(-3), DateTime.UtcNow.AddDays(-3));
+        await votingRepo.AddAsync(voting, CancellationToken.None);
+        await unitOfWork.CommitAsync(CancellationToken.None);
+
+        var vote = await service.VoteAsync(voting.Id, userId, "A", CancellationToken.None);
+
+        Assert.True(vote.IsFailure);
+    }
+
+    [Fact]
+    public async Task ListVotingsAsync_OpensDraftsWhoseStartArrived()
+    {
+        var sharedStore = new InMemorySharedStore();
+        var votingRepo = new InMemoryVotingRepository(sharedStore);
+        var voteRepo = new InMemoryVoteRepository(sharedStore);
+        var membershipRepo = new InMemoryTerritoryMembershipRepository(sharedStore);
+        var unitOfWork = new InMemoryUnitOfWork();
+        var service = new VotingService(votingRepo, voteRepo, membershipRepo, CreateAccessEvaluator(sharedStore), unitOfWork);
+        var territoryId = sharedStore.Territories[1].Id;
+        var userId = sharedStore.Users[0].Id;
+        var voting = new Voting(Guid.NewGuid(), territoryId, userId, VotingType.ThemePrioritization, "Agendada", "d",
+            new[] { "A", "B" }, VotingVisibility.AllMembers, VotingStatus.Draft, DateTime.UtcNow.AddMinutes(-5),
+            DateTime.UtcNow.AddDays(5), DateTime.UtcNow.AddDays(-1), DateTime.UtcNow.AddDays(-1));
+        await votingRepo.AddAsync(voting, CancellationToken.None);
+        await unitOfWork.CommitAsync(CancellationToken.None);
+
+        var open = await service.ListVotingsAsync(territoryId, VotingStatus.Open, null, CancellationToken.None);
+
+        Assert.Contains(open, v => v.Id == voting.Id);
+    }
+
+    [Fact]
     public async Task VoteAsync_WhenVotingClosed_ReturnsFailure()
     {
         // Arrange

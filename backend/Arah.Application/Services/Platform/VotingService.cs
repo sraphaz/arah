@@ -160,6 +160,19 @@ public sealed class VotingService
         Guid? userId,
         CancellationToken cancellationToken)
     {
+        // Rascunhos cujo início chegou abrem antes de listar: o app só deixa votar em votação aberta.
+        var drafts = await _votingRepository.ListByTerritoryAsync(territoryId, VotingStatus.Draft, userId, cancellationToken);
+        var opened = false;
+        foreach (var draft in drafts)
+        {
+            opened |= await OpenIfDueAsync(draft, cancellationToken);
+        }
+
+        if (opened)
+        {
+            await _unitOfWork.CommitAsync(cancellationToken);
+        }
+
         return await _votingRepository.ListByTerritoryAsync(territoryId, status, userId, cancellationToken);
     }
 
@@ -172,6 +185,11 @@ public sealed class VotingService
         CancellationToken cancellationToken)
     {
         var voting = await _votingRepository.GetByIdAsync(votingId, cancellationToken);
+        if (voting is not null && await OpenIfDueAsync(voting, cancellationToken))
+        {
+            await _unitOfWork.CommitAsync(cancellationToken);
+        }
+
         if (voting is null)
         {
             return Result<Voting>.Failure("Voting not found.");
@@ -195,14 +213,11 @@ public sealed class VotingService
             return OperationResult.Failure("Voting not found.");
         }
 
-        var openedNow = false;
-        if (voting.Status == VotingStatus.Draft && IsDueToOpen(voting, DateTime.UtcNow))
-        {
-            voting.Open();
-            openedNow = true;
-        }
+        var now = DateTime.UtcNow;
+        await OpenIfDueAsync(voting, cancellationToken);
 
-        if (voting.Status != VotingStatus.Open)
+        // O prazo vale para todo voto, mesmo sem ninguém ter fechado a votação.
+        if (voting.Status != VotingStatus.Open || (voting.EndsAtUtc is not null && voting.EndsAtUtc <= now))
         {
             return OperationResult.Failure("Voting is not open for votes.");
         }
@@ -234,15 +249,23 @@ public sealed class VotingService
             selectedOption,
             DateTime.UtcNow);
 
-        if (openedNow)
-        {
-            await _votingRepository.UpdateAsync(voting, cancellationToken);
-        }
-
         await _voteRepository.AddAsync(vote, cancellationToken);
         await _unitOfWork.CommitAsync(cancellationToken);
 
         return OperationResult.Success();
+    }
+
+    /// <summary>Abre o rascunho cujo início chegou e grava (o commit fica com quem chamou).</summary>
+    private async Task<bool> OpenIfDueAsync(Voting voting, CancellationToken cancellationToken)
+    {
+        if (!IsDueToOpen(voting, DateTime.UtcNow))
+        {
+            return false;
+        }
+
+        voting.Open();
+        await _votingRepository.UpdateAsync(voting, cancellationToken);
+        return true;
     }
 
     /// <summary>Rascunho cujo início chegou (ou não tem início) e que ainda não terminou.</summary>

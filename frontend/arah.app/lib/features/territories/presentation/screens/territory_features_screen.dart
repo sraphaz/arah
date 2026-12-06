@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/design_system.dart';
+import '../../../../core/widgets/arah_loading_indicator.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/territory_provider.dart';
 import '../../../../core/widgets/app_snackbar.dart';
@@ -31,13 +32,13 @@ final territoryFeatureList = <TerritoryFeature>[
       (l) => l.featureChatResidentsChannel, (l) => l.featureChatResidentsChannelDetail),
   TerritoryFeature('CHATGROUPS', 'group_add', ArahTone.canopy, (l) => l.featureChatGroups, (l) => l.featureChatGroupsDetail),
   TerritoryFeature('CHATDMENABLED', 'chat', ArahTone.canopy, (l) => l.featureChatDm, (l) => l.featureChatDmDetail),
-  TerritoryFeature('CONNECTIONSENABLED', 'diversity_3', ArahTone.event,
+  TerritoryFeature('CONNECTIONSENABLED', 'group', ArahTone.event,
       (l) => l.featureConnections, (l) => l.featureConnectionsDetail),
   TerritoryFeature('ALERTPOSTS', 'warning', ArahTone.alert, (l) => l.featureAlertPosts, (l) => l.featureAlertPostsDetail),
   TerritoryFeature('EVENTPOSTS', 'event', ArahTone.event, (l) => l.featureEventPosts, (l) => l.featureEventPostsDetail),
   TerritoryFeature('MEDIAIMAGESENABLED', 'photo_camera', ArahTone.neutral,
       (l) => l.featureImages, (l) => l.featureImagesDetail),
-  TerritoryFeature('POSTEDITINGDISABLED', 'edit_off', ArahTone.neutral,
+  TerritoryFeature('POSTEDITINGDISABLED', 'lock', ArahTone.neutral,
       (l) => l.featurePostEditingDisabled, (l) => l.featurePostEditingDisabledDetail),
 ];
 
@@ -96,7 +97,7 @@ class _TerritoryFeaturesScreenState extends ConsumerState<TerritoryFeaturesScree
       loading: () => const ArahPageMessage(child: ArahLoadingIndicator()),
       error: (e, _) => ArahPageMessage(
         child: ArahEmptyState(
-          symbol: 'error',
+          symbol: 'warning',
           title: e is ApiException ? e.userMessage : l10n.featuresLoadError,
           actionLabel: l10n.tryAgain,
           onAction: () => ref.invalidate(territoryFeaturesProvider(territoryId)),

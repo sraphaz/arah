@@ -1,3 +1,4 @@
+using Arah.Bff;
 using Arah.Bff.Journeys;
 using Arah.Bff.Middleware;
 using Arah.Bff.Services;
@@ -19,22 +20,13 @@ builder.Services.AddHttpClient<IJourneyApiProxy, JourneyApiProxy>(client =>
     AutomaticDecompression = System.Net.DecompressionMethods.All
 });
 
-// CORS: Flutter web em localhost (qualquer porta). Em Development, qualquer origin localhost/127.0.0.1.
+// CORS: Flutter web em localhost (qualquer porta) e nas origens HTTPS de Bff:AllowedOrigins (site publicado).
 builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(policy =>
     {
-        policy.SetIsOriginAllowed(origin =>
-            {
-                if (string.IsNullOrEmpty(origin)) return false;
-                try
-                {
-                    var uri = new Uri(origin);
-                    return uri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase)
-                        || uri.Host == "127.0.0.1";
-                }
-                catch { return false; }
-            })
+        var allowedOrigins = builder.Configuration.GetSection(BffCorsOrigins.ConfigurationKey).Get<string[]>() ?? Array.Empty<string>();
+        policy.SetIsOriginAllowed(origin => BffCorsOrigins.IsAllowed(origin, allowedOrigins))
             .AllowAnyMethod()
             .AllowAnyHeader()
             .AllowCredentials();

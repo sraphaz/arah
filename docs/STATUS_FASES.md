@@ -1,5 +1,34 @@
 # Status das Fases
 
+**Última Atualização**: 2026-12-03  
+**Canvas executivo**: [ops/EXECUTIVE_CANVAS.md](./ops/EXECUTIVE_CANVAS.md)  
+**Fase 16**: ✅ Completa (Finalização Completa Fases 1-15)  
+**Fase 52**: ✅ Completa (CI/CD + pipelines; build Android do CD com Java 17 fixo desde 2026-12-03)  
+**Prioridade atual**: 🔴 **FASE54** (config manual humana) + **FASE55** (v0 merchants/wallets/consumption) + **FASE62.0/62.a** (packs fiscais e KYC comercial ✅) + **TI-0** (docs/contratos)  
+**Trilha nova**: 🟢 **Inteligência Territorial TI-0…TI-7** — TI-0 docs/contratos neste ciclo; MVP TI-1…TI-3 paralelo a 17–19  
+**Design app**: ✅ Ondas A–I (APP-DS-01..17) — shell, jornadas, checkout PIX, CRUD/foto produtos, saldo vendedor, QR PIX, Em breve  
+**Login parity mobile**: ✅ CI `0,70%` (limite 1%)
+**Onboarding parity mobile**: ✅ CI `0,46%` (limite 1%); mapa porta o `MapCanvas` do handoff
+**MainShell + Feed parity mobile**: ✅ visualmente no nível do handoff; gate com limite global de 3% + limites por região (top bar, filtros, banner, primeiro post, barra inferior)  
+**Design system do app**: ✅ tokens gerados de `design-system/tokens`, tema, componentes e `ArahPage`; gate contra estilo à mão ([DESIGN_SYSTEM_APP](./frontend/flutter/DESIGN_SYSTEM_APP.md))  
+**Abas principais (UX onda 2)**: 🔄 Explorar, Publicar, Serviços e Perfil montadas com o design system  
+**Assinaturas (UX)**: 🔄 planos em cards e "Apoiar o território" do `SubscriptionsScreen`; cupom validado antes de assinar  
+**Mercado (UX)**: 🔄 busca em grade e seletor em blocos do `MarketScreen`; detalhe do produto com avaliações e perguntar ao vendedor (com a resposta da loja)  
+**Fundação de territórios (FASE14, app + API)**: 🔄 1ª entrega. A primeira pessoa dentro do contorno funda o território (residência verificada e curadoria provisória até o mínimo de moradores ou o prazo, configuráveis). A conferência de residência usa o contorno do IBGE, e há um território por município. Ao fechar, a eleição de curadoria dá a curadoria aos mais votados e encerra a fundação  
+**Proposta de território (FASE14, app + API)**: ✅ território desenhado no mapa dentro de um município ativo vai para a fila da curadoria dele (aprovar ou recusar com motivo, quem propôs é avisado); sem território-mãe ativo, a administração decide  
+**Termos, LGPD e segurança (app)**: ✅ aceite de termos/privacidade antes do app, leitura em Configurações, exportar dados, excluir conta, denunciar post/pessoa/conteúdo das funções da comunidade (com o que e o porquê na fila da curadoria) e bloquear (jornadas `terms`, `privacy`, `reports`, `blocks` no BFF). Excluir conta apaga a conta de recebimento, encerra o que estava em andamento nas funções da comunidade, no mercado (lojas, produtos, pedidos não pagos) e nos eventos, apaga a foto e revoga o login; com vendas esperando repasse, pede para concluir antes. A exportação inclui tudo (comunidade, mensagens, mercado, mapa, arquivos, assinaturas); limites de uso por pessoa  
+**Produção exige banco durável (FASE54, API)**: ✅ código — a API não sobe em `Production` com persistência em memória ou sem connection string (TE-25.1)  
+**Notificações (app)**: ✅ marcar todas como lidas, hora relativa e toque que abre o assunto; leitura persiste em Postgres  
+**Push (app + API)**: ✅ código pronto — Firebase Cloud Messaging (HTTP v1) no Android e no iOS: todo aviso vai como push, tocar abre o assunto, token real do aparelho (troca de conta passa o token), tokens inválidos desativam o aparelho. Liga com a conta de serviço no deploy e a configuração do app no build ([guia](./ops/PUSH_FIREBASE.md)); web pendente  
+**Configurações (app)**: ✅ editar perfil com foto, idioma do app (pt/en), privacidade das conexões, LGPD e termos  
+**Eventos (app)**: ✅ detalhe com interesse/presença/desistir, quem vai e cancelar para quem criou  
+**Residência (app)**: ✅ verificação pela localização ou por comprovante privado (curadoria); pedidos para morar aprovados ou recusados no app (comprovante do pedido privado, só a curadoria vê)  
+**Mensagens diretas (app + API)**: ✅ caixa de entrada, abrir conversa pelo ⋯ de post/comentário, flag por território, bloqueio e quem pode receber; lido ao abrir e ponto de não lida sem bloqueados  
+**Perfil de outra pessoa (app)**: ✅ perfil público com números e interesses, mensagem, conexão, denunciar e bloquear; aberto pelo feed, comentários, eventos e menu ⋯  
+**BFF na web publicada (FASE54)**: ✅ código — CORS aceita origens HTTPS de `Bff:AllowedOrigins`  
+
+**Login social seguro (API + app)**: ✅ código — `auth/social` confere o ID token do Firebase; sem projeto configurado, desligado em produção  
+
 **Última Atualização**: 2026-12-05  
 **Fonte de verdade** do que está pronto: cada PR atualiza este arquivo, o [CHANGELOG](./CHANGELOG.md) e a fase em [`backlog-api/`](./backlog-api/README.md). Estado operacional da plataforma: [ops/PLATFORM_STATE.md](./ops/PLATFORM_STATE.md) · canvas executivo: [ops/EXECUTIVE_CANVAS.md](./ops/EXECUTIVE_CANVAS.md).  
 **Expansão territorial (proposta, sem mudança de status)**: [handoff](./handoff/territorial-expansion/README.md), [backlog TE-00…24](./handoff/territorial-expansion/BACKLOG.md), [spec draft](./specs/platform/territorial-expansion.spec.yaml). Auditar Core persistente, isolamento, IaC, ativação e cockpits antes da expansão; preservar F14, F55/62 e épicos existentes.

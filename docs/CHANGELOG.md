@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — versão web do app bloqueada pelo BFF fora de localhost (2026-12-05)
+
+- O BFF só aceitava chamadas do navegador vindas de localhost. Agora aceita também as origens HTTPS exatas de `Bff:AllowedOrigins` (ex.: o site onde a versão web do app for publicada). Apps Android/iOS não são afetados.
+
 ### Identidade visual — Território Vivo (2026-12-05)
 
 - Conceito 04 aprovado: marcador territorial e asa-folha. Matriz SVG, variantes e seis estudos preservados.

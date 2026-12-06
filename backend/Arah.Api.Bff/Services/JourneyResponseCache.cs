@@ -39,7 +39,6 @@ public sealed record CachedJourneyResponse(
 public sealed class JourneyResponseCache : IJourneyResponseCache
 {
     private const string CacheKeyPrefix = "bff:journey:";
-    private const string GenerationKey = "bff:journey-generation";
 
     /// <summary>Geração atual do cache; trocar a geração invalida todas as chaves de uma vez.</summary>
     private sealed class Generation
@@ -55,13 +54,14 @@ public sealed class JourneyResponseCache : IJourneyResponseCache
         _options = options;
     }
 
-    private Generation CurrentGeneration() =>
-        _cache.GetOrCreate(GenerationKey, entry =>
-        {
-            entry.Priority = CacheItemPriority.NeverRemove;
-            entry.Size = 1;
-            return new Generation();
-        })!;
+    /// <summary>
+    /// Uma geração por instância de <see cref="IMemoryCache"/> (no app, uma por processo), criada de forma
+    /// atômica: com GetOrCreate, dois primeiros pedidos simultâneos podiam publicar geradores diferentes e
+    /// tornar a ler uma resposta anterior a uma escrita.
+    /// </summary>
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<IMemoryCache, Generation> Generations = new();
+
+    private Generation CurrentGeneration() => Generations.GetValue(_cache, _ => new Generation());
 
     public string Versioned(string key) =>
         Interlocked.Read(ref CurrentGeneration().Value) + ":" + key;

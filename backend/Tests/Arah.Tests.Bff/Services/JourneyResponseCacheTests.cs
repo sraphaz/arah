@@ -179,4 +179,21 @@ public sealed class JourneyResponseCacheTests
         Assert.False(cache.TryGet("nonexistent", out var cached));
         Assert.Null(cached);
     }
+
+    [Fact]
+    public void InvalidateAll_DropsEveryStoredResponse()
+    {
+        var cache = CreateCache(new BffOptions { EnableCache = true });
+        var response = new CachedJourneyResponse(200, new Dictionary<string, string[]>(), "application/json", new byte[] { 1 });
+        cache.Set("map/pins?territoryId=a|user1", response, TimeSpan.FromMinutes(5));
+        cache.Set("membership/a/me|user2", response, TimeSpan.FromMinutes(5));
+        Assert.True(cache.TryGet("map/pins?territoryId=a|user1", out _));
+
+        cache.InvalidateAll();
+
+        Assert.False(cache.TryGet("map/pins?territoryId=a|user1", out _));
+        Assert.False(cache.TryGet("membership/a/me|user2", out _));
+        cache.Set("map/pins?territoryId=a|user1", response, TimeSpan.FromMinutes(5));
+        Assert.True(cache.TryGet("map/pins?territoryId=a|user1", out _));
+    }
 }

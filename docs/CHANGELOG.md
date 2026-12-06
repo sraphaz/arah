@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — "cadastrado", mas o registro não aparecia (cache do BFF) (2026-12-06)
+
+- O BFF guardava cada GET por até 90 s (mapa, território, vínculo, feed…) e nada limpava esse cache depois de uma escrita. O app dizia "cadastrado" e a lista seguinte vinha velha. Agora toda escrita aceita pela API (POST, PUT, PATCH, DELETE 2xx) descarta o cache inteiro, e a leitura seguinte vai à API. Relatado no teste do piloto (ponto no mapa).
+
 ### Corrigido — pedido e aceite de conexão não avisavam a outra pessoa (2026-12-06)
 
 - `ConnectionService` publicava o evento depois do commit; o aviso entra no outbox, que só é gravado no commit, então no Postgres a mensagem nunca era salva. Agora publica antes de gravar. Achado ao popular o território de demonstração do piloto.

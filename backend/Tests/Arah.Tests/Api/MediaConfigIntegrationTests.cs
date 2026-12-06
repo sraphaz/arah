@@ -75,7 +75,7 @@ public sealed class MediaConfigIntegrationTests
     }
 
     [Fact]
-    public async Task UpdateMediaConfig_WithoutCurator_ReturnsUnauthorized()
+    public async Task UpdateMediaConfig_WithoutCurator_ReturnsForbidden()
     {
         using var factory = new ApiFactory();
         using var client = factory.CreateClient();
@@ -93,7 +93,7 @@ public sealed class MediaConfigIntegrationTests
             $"api/v1/territories/{ActiveTerritoryId}/media-config",
             updateRequest);
 
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 
     [Fact]

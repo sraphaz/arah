@@ -1,5 +1,7 @@
 # Arah — Manual de Identidade Visual e Marca
 
+> **Marca oficial — Território Vivo (05/12/2026).** Conceito 04 aprovado: marcador territorial integrado à asa-folha. A matriz e as seis alternativas preservadas estão em `design-system/assets/brand/`. Usar a mesma forma em login, PWA, aplicativos nativos, portal, wiki, DevPortal e watermark. Verde-floresta #377B57 em superfícies claras, copa #A6D6B9 em escuras, fundo de ícone #12271D. A araponga permanece a origem simbólica. Manter Sora/Geist e tokens semânticos.
+
 **Versão**: 1.0  
 **Data**: 2025-01-20  
 **Status**: Documento Fundacional  

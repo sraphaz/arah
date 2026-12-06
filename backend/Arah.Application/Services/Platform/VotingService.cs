@@ -137,6 +137,14 @@ public sealed class VotingService
             DateTime.UtcNow,
             candidates);
 
+        // Não havia como abrir uma votação pela API: ela nascia em rascunho e ninguém conseguia votar.
+        // Sem início marcado (ou com início já passado), a votação abre ao ser criada; com início no
+        // futuro, abre no primeiro voto a partir dessa hora.
+        if (IsDueToOpen(voting, DateTime.UtcNow))
+        {
+            voting.Open();
+        }
+
         await _votingRepository.AddAsync(voting, cancellationToken);
         await _unitOfWork.CommitAsync(cancellationToken);
 
@@ -187,6 +195,13 @@ public sealed class VotingService
             return OperationResult.Failure("Voting not found.");
         }
 
+        var openedNow = false;
+        if (voting.Status == VotingStatus.Draft && IsDueToOpen(voting, DateTime.UtcNow))
+        {
+            voting.Open();
+            openedNow = true;
+        }
+
         if (voting.Status != VotingStatus.Open)
         {
             return OperationResult.Failure("Voting is not open for votes.");
@@ -219,11 +234,22 @@ public sealed class VotingService
             selectedOption,
             DateTime.UtcNow);
 
+        if (openedNow)
+        {
+            await _votingRepository.UpdateAsync(voting, cancellationToken);
+        }
+
         await _voteRepository.AddAsync(vote, cancellationToken);
         await _unitOfWork.CommitAsync(cancellationToken);
 
         return OperationResult.Success();
     }
+
+    /// <summary>Rascunho cujo início chegou (ou não tem início) e que ainda não terminou.</summary>
+    private static bool IsDueToOpen(Voting voting, DateTime nowUtc) =>
+        voting.Status == VotingStatus.Draft
+        && (voting.StartsAtUtc is null || voting.StartsAtUtc <= nowUtc)
+        && (voting.EndsAtUtc is null || voting.EndsAtUtc > nowUtc);
 
     /// <summary>
     /// Fecha uma votação (apenas criador ou curador).

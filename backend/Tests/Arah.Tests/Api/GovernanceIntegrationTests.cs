@@ -208,7 +208,7 @@ public sealed class GovernanceIntegrationTests
         var domainVoting = sharedStore.Votings.FirstOrDefault(v => v.Id == voting.Id);
         if (domainVoting != null)
         {
-            domainVoting.Open();
+            if (domainVoting.Status == Arah.Domain.Governance.VotingStatus.Draft) domainVoting.Open();
         }
 
         // Votar (endpoint está em /api/v1/territories/{territoryId}/votings/{votingId}/vote)
@@ -429,7 +429,7 @@ public sealed class GovernanceIntegrationTests
         var domainVoting = sharedStore.Votings.FirstOrDefault(v => v.Id == voting.Id);
         if (domainVoting != null)
         {
-            domainVoting.Open();
+            if (domainVoting.Status == Arah.Domain.Governance.VotingStatus.Draft) domainVoting.Open();
         }
 
         // Criar usuário visitor (sem membership ou com role Visitor)
@@ -484,7 +484,7 @@ public sealed class GovernanceIntegrationTests
         var domainVoting = sharedStore.Votings.FirstOrDefault(v => v.Id == voting.Id);
         if (domainVoting != null)
         {
-            domainVoting.Open();
+            if (domainVoting.Status == Arah.Domain.Governance.VotingStatus.Draft) domainVoting.Open();
         }
 
         // Criar usuário visitor
@@ -596,7 +596,7 @@ public sealed class GovernanceIntegrationTests
         var domainVoting = sharedStore.Votings.FirstOrDefault(v => v.Id == voting.Id);
         if (domainVoting != null)
         {
-            domainVoting.Open();
+            if (domainVoting.Status == Arah.Domain.Governance.VotingStatus.Draft) domainVoting.Open();
         }
 
         // Primeiro voto (deve funcionar)
@@ -696,7 +696,7 @@ public sealed class GovernanceIntegrationTests
         var domainVoting = sharedStore.Votings.FirstOrDefault(v => v.Id == voting.Id);
         if (domainVoting != null)
         {
-            domainVoting.Open();
+            if (domainVoting.Status == Arah.Domain.Governance.VotingStatus.Draft) domainVoting.Open();
         }
 
         // Criar curador

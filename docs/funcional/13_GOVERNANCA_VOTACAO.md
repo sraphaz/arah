@@ -140,3 +140,9 @@ Feed Pode Filtrar por Interesses
 **Última Atualização**: 2026-01-28  
 **Versão**: 1.0  
 **Status**: Funcionalidade Implementada
+
+## Ciclo da votação
+
+- Sem início marcado, ou com início já passado: a votação abre ao ser criada.
+- Com início no futuro: fica em rascunho e abre no primeiro voto a partir do início.
+- Fecha pelo criador ou pela curadoria; depois de fechada não aceita votos.

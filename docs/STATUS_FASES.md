@@ -154,6 +154,7 @@ Legenda: ✅ pronto no código (com testes) · 🔄 1ª entrega no ar, com próx
 - **APK do piloto (CD)**: ✅ `ARAH_BFF_BASE_URL` no build Android/iOS
 - **Piloto gratuito no GCP (FASE54)**: 🔄 implantado no projeto `arah-piloto` (us-east1) pelo `bootstrap.sh`; API e BFF saudáveis, tarefas pelo agendador (TE-25.3)
 - **Versão web no Firebase Hosting (FASE54)**: 🔄 script `deploy-web-hosting.py` e build web apontando para o BFF do piloto; publicação real em `arah-piloto.web.app` pendente de verificação
+- **Mapa do território**: 🔄 abre no território, sugestão dentro do contorno e visível para quem sugeriu; verificação no piloto após o deploy
 - **Avisos de conexão**: 🔄 pedido e aceite enfileiram o aviso antes do commit (antes se perdiam no Postgres); verificação no piloto após o deploy
 - **Busca do marketplace**: 🔄 lojas e itens consultados em sequência (antes 409 no Postgres por consultas paralelas no mesmo DbContext); verificação no piloto após o deploy
 - **Avisos na caixa de entrada**: 🔄 outbox grava pela unidade de trabalho (antes os avisos se perdiam no Postgres); verificação no piloto após o deploy

@@ -114,7 +114,7 @@ Toda configuração externa (secrets GitHub, Stripe, backup agendado, fechar iss
 
 ## Adendo — roteiro do piloto gratuito no GCP (2026-12-05)
 
-- TE-25.3: [infrastructure/gcp-free](../../infrastructure/gcp-free/README.md) + `.github/workflows/deploy-gcp-free.yml` (manual). AC-54-8/9 cobertos por testes (PRs #579/#580); AC-54-10 manual até o primeiro deploy real. CORS do BFF para a web publicada: PR #586.
+- TE-25.3: [infrastructure/gcp-free](../../infrastructure/gcp-free/README.md) + `.github/workflows/deploy-gcp-free.yml` (manual). AC-54-8/9 cobertos por testes (PRs #579/#580); AC-54-10 manual até o primeiro deploy real. CORS do BFF para a web publicada: PR #586. Versão web no Firebase Hosting: PR #600 (`deploy-web-hosting.py`).
 
 ## Adendo — tarefas periódicas por agendador (2026-12-05)
 

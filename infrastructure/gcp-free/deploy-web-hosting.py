@@ -2,7 +2,10 @@
 """Publica a versão web do app (arah-web.zip da última release) no Firebase Hosting do projeto,
 pela API REST do Hosting, com o token do gcloud. Sem firebase-tools e sem chave guardada.
 
-Uso (Cloud Shell):  python3 deploy-web-hosting.py arah-piloto [url-do-zip]
+Uso (Cloud Shell):  python3 deploy-web-hosting.py <PROJECT_ID> [url-do-zip] [--site <SITE_ID>]
+
+Pré-requisito: o projeto precisa ser um projeto Firebase (console do Firebase → adicionar projeto
+existente do Google Cloud). O site padrão é <PROJECT_ID>, isto é, https://<PROJECT_ID>.web.app.
 """
 import gzip
 import hashlib
@@ -44,14 +47,31 @@ def call(method, url, project, body=None, raw=None, content_type="application/js
 
 
 def main():
-    project = sys.argv[1]
-    zip_url = sys.argv[2] if len(sys.argv) > 2 else DEFAULT_ZIP
-    subprocess.run(["gcloud", "services", "enable", "firebasehosting.googleapis.com", "--project", project], check=True)
+    args = sys.argv[1:]
+    site = None
+    if "--site" in args:
+        i = args.index("--site")
+        site = args[i + 1]
+        del args[i:i + 2]
+    if not args:
+        raise SystemExit(__doc__)
+    project = args[0]
+    zip_url = args[1] if len(args) > 1 else DEFAULT_ZIP
+    site = site or project
+    subprocess.run(["gcloud", "services", "enable", "firebase.googleapis.com", "firebasehosting.googleapis.com",
+                    "--project", project], check=True)
 
-    sites = call("GET", f"{API}/projects/{project}/sites", project).get("sites", [])
-    site = next((s["name"].split("/")[-1] for s in sites), None)
-    if site is None:
-        site = call("POST", f"{API}/projects/{project}/sites?siteId={project}", project, {})["name"].split("/")[-1]
+    req = urllib.request.Request(f"https://firebase.googleapis.com/v1beta1/projects/{project}", headers={
+        "Authorization": "Bearer " + token(), "x-goog-user-project": project})
+    try:
+        urllib.request.urlopen(req).close()
+    except urllib.error.HTTPError:
+        raise SystemExit(f"{project} ainda não é um projeto Firebase: adicione-o no console do Firebase e rode de novo.")
+
+    # Só publica no site pedido (padrão: o site com o nome do projeto); nunca escolhe outro site por conta própria.
+    sites = {s["name"].split("/")[-1] for s in call("GET", f"{API}/projects/{project}/sites", project).get("sites", [])}
+    if site not in sites:
+        call("POST", f"{API}/projects/{project}/sites?siteId={site}", project, {})
     print(f"site: {site}")
 
     with urllib.request.urlopen(zip_url) as resp:

@@ -135,6 +135,7 @@ void main() {
     expect(find.text('Proposta de território: Praia do Lázaro'), findsOneWidget);
     expect(find.textContaining('Desenhado no mapa em Ubatuba/SP'), findsOneWidget);
     expect(find.text('TERRITORY_PROPOSAL'), findsNothing);
+    await tester.scrollUntilVisible(find.text('Aprovar'), 200, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('Aprovar'));
     await tester.pumpAndSettle();
     expect(_FakeModerationNotifier.decisions, ['TerritoryProposal:w9:APPROVED']);

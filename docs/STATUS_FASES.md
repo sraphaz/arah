@@ -161,6 +161,7 @@ Legenda: ✅ pronto no código (com testes) · 🔄 1ª entrega no ar, com próx
 - **Permissão negada sem logout**: 🔄 403 em vez de 401 nas verificações de permissão (o app deslogava o visitante); verificação no piloto após o deploy
 - **Avisos na caixa de entrada**: 🔄 outbox grava pela unidade de trabalho (antes os avisos se perdiam no Postgres); verificação no piloto após o deploy
 - **Votações abrem para votar**: 🔄 abrem na criação (ou no início marcado); antes ficavam em rascunho sem caminho para abrir; verificação no piloto após o deploy
+- **Sessão do app**: 🔄 401 renova o acesso e repete o pedido (antes deslogava após 1 h); verificação no piloto após o deploy
 - **Loja do morador no marketplace**: 🔄 abrir a própria loja faz o opt-in (antes nenhum morador conseguia); verificação no piloto após o deploy
 - **Eventos e mapa no Postgres (FASE54)**: 🔄 migração com valor padrão de `RowVersion` (criar evento/ponto no mapa dava 500); verificação no piloto após o deploy
 - **Teste de fumaça do piloto**: ✅ health, login social protegido, cadastro, foto e exclusão de conta OK em `arah-piloto`

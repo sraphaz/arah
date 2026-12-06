@@ -140,7 +140,9 @@ class AuthRepository {
   }
 
   /// Refresh: BFF auth/refresh.
-  Future<AuthSession?> refresh() async {
+  /// [stillCurrent]: chamado antes de gravar; se a sessão mudou nesse meio-tempo (logout, outra
+  /// conta), nada é gravado e devolve null.
+  Future<AuthSession?> refresh({bool Function()? stillCurrent}) async {
     final refreshToken = await secureStorage.readRefreshToken();
     if (refreshToken == null || refreshToken.isEmpty) return null;
     try {
@@ -148,6 +150,7 @@ class AuthRepository {
       final response = await client.post('auth', 'refresh', body: {'refreshToken': refreshToken});
       final data = response.data as Map<String, dynamic>?;
       if (data == null) return null;
+      if (stillCurrent != null && !stillCurrent()) return null;
       final user = AuthUser.fromJson(data);
       final token = data['token'] as String? ?? '';
       final newRefresh = data['refreshToken'] as String? ?? '';

@@ -40,6 +40,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 - Não havia endpoint para abrir uma votação (`Voting.Open()` só era chamado nos testes), então toda votação ficava em rascunho e o voto voltava 400 ("Voting is not open"). Agora a votação abre ao ser criada quando não tem início marcado ou o início já passou; com início no futuro, abre no primeiro voto a partir dessa hora. Achado ao popular o território de demonstração do piloto.
 
+### Corrigido — app deslogava depois de 1 h de uso (2026-12-06)
+
+- O token de acesso dura 1 h e o app só renovava ao abrir; no primeiro pedido depois disso a API respondia 401 e o app fazia logout. Agora o 401 de um pedido logado renova o acesso com o refresh token (uma renovação só, mesmo com vários pedidos ao mesmo tempo) e repete o pedido; só desloga se a renovação falhar.
+
 ### Corrigido — morador não conseguia abrir loja no marketplace (2026-12-06)
 
 - A regra exige `MembershipSettings.MarketplaceOptIn`, mas nada na API ligava essa opção (só os testes), então só a curadoria criava loja. Agora abrir a própria loja faz o opt-in do morador verificado, em território com marketplace ligado (`MembershipAccessRules.OptInToMarketplaceAsync`). Visitante e morador sem verificação continuam sem loja. Achado ao popular o território de demonstração do piloto.

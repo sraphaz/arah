@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — curadoria liga os recursos do território pelo app (2026-12-06)
+
+- Território novo nasce sem nenhum recurso ligado, e não havia tela para ligar: mercado, chat, conexões e fotos ficavam inacessíveis pelo app num território fundado do zero. Nova tela **Recursos do território**, na Gestão da curadoria, liga e desliga cada recurso (`territories/{id}/features`). Achado na varredura pedida após o teste do piloto.
+
 ### Corrigido — pedido e aceite de conexão não avisavam a outra pessoa (2026-12-06)
 
 - `ConnectionService` publicava o evento depois do commit; o aviso entra no outbox, que só é gravado no commit, então no Postgres a mensagem nunca era salva. Agora publica antes de gravar. Achado ao popular o território de demonstração do piloto.

@@ -921,7 +921,7 @@
   "featurePostEditingDisabled": "Lock post editing",
   "featurePostEditingDisabledDetail": "Authors can only delete and post again.",
   "validationsTitle": "Places and alerts to review",
-  "validationsLead": "Residents suggest places and report alerts. Approving a place makes it official and visible to everyone; approving an alert posts it to the feed.",
+  "validationsLead": "Residents suggest places and report alerts. Approving a place makes it official and visible to everyone; approving an alert posts it to the feed when the territory shows alerts in the feed.",
   "validationsManageHint": "Places suggested on the map and alerts",
   "validationsEmpty": "Nothing waiting for review.",
   "validationsLoadError": "Could not load what is waiting for review.",

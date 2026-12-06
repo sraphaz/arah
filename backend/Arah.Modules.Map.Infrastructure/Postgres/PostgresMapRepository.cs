@@ -53,6 +53,11 @@ public sealed class PostgresMapRepository : IMapRepository
         {
             record.Visibility = MapEntityVisibility.Public;
         }
+        else if (status == MapEntityStatus.Rejected)
+        {
+            // Recusado depois de validado não pode continuar público.
+            record.Visibility = MapEntityVisibility.ResidentsOnly;
+        }
     }
 
     public async Task IncrementConfirmationAsync(Guid entityId, CancellationToken cancellationToken)

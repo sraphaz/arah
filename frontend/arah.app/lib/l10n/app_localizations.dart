@@ -4891,7 +4891,7 @@ abstract class AppLocalizations {
   /// No description provided for @validationsLead.
   ///
   /// In pt, this message translates to:
-  /// **'Moradores sugerem lugares e avisam de alertas. Aprovar um lugar o torna oficial e visível para todos; aprovar um alerta o publica no feed.'**
+  /// **'Moradores sugerem lugares e avisam de alertas. Aprovar um lugar o torna oficial e visível para todos; aprovar um alerta o publica no feed quando o território mostra alertas no feed.'**
   String get validationsLead;
 
   /// No description provided for @validationsManageHint.

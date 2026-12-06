@@ -921,7 +921,7 @@
   "featurePostEditingDisabled": "Travar edição de posts",
   "featurePostEditingDisabledDetail": "Quem publicou só pode apagar e publicar de novo.",
   "validationsTitle": "Lugares e alertas para validar",
-  "validationsLead": "Moradores sugerem lugares e avisam de alertas. Aprovar um lugar o torna oficial e visível para todos; aprovar um alerta o publica no feed.",
+  "validationsLead": "Moradores sugerem lugares e avisam de alertas. Aprovar um lugar o torna oficial e visível para todos; aprovar um alerta o publica no feed quando o território mostra alertas no feed.",
   "validationsManageHint": "Lugares sugeridos no mapa e alertas",
   "validationsEmpty": "Nada esperando validação.",
   "validationsLoadError": "Não foi possível carregar o que espera validação.",

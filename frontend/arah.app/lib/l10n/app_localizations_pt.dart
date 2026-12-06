@@ -2564,7 +2564,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get validationsTitle => 'Lugares e alertas para validar';
 
   @override
-  String get validationsLead => 'Moradores sugerem lugares e avisam de alertas. Aprovar um lugar o torna oficial e visível para todos; aprovar um alerta o publica no feed.';
+  String get validationsLead =>
+      'Moradores sugerem lugares e avisam de alertas. Aprovar um lugar o torna oficial e visível para todos; aprovar um alerta o publica no feed quando o território mostra alertas no feed.';
 
   @override
   String get validationsManageHint => 'Lugares sugeridos no mapa e alertas';

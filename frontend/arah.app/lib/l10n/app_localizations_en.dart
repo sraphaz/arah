@@ -2556,7 +2556,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get validationsTitle => 'Places and alerts to review';
 
   @override
-  String get validationsLead => 'Residents suggest places and report alerts. Approving a place makes it official and visible to everyone; approving an alert posts it to the feed.';
+  String get validationsLead =>
+      'Residents suggest places and report alerts. Approving a place makes it official and visible to everyone; approving an alert posts it to the feed when the territory shows alerts in the feed.';
 
   @override
   String get validationsManageHint => 'Places suggested on the map and alerts';

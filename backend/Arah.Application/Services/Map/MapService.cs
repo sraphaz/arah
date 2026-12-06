@@ -1,3 +1,4 @@
+using Arah.Domain.Membership;
 using Arah.Application.Common;
 using Arah.Application.Interfaces;
 using Arah.Modules.Moderation.Application.Interfaces;
@@ -66,9 +67,12 @@ public sealed class MapService
                 .ToList();
         }
 
-        var isResident = await _accessEvaluator.IsResidentAsync(userId.Value, territoryId, cancellationToken);
+        // A curadoria precisa ver as sugestões dos outros para validá-las, mesmo sem ser moradora
+        // (curador visitante ou administrador do sistema).
+        var seesAll = await _accessEvaluator.IsResidentAsync(userId.Value, territoryId, cancellationToken)
+            || await _accessEvaluator.HasCapabilityAsync(userId.Value, territoryId, MembershipCapabilityType.Curator, cancellationToken);
 
-        return isResident
+        return seesAll
             ? visibleEntities.ToList()
             : visibleEntities.Where(entity => IsVisibleToVisitor(entity, userId.Value)).ToList();
     }

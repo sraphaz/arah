@@ -8,6 +8,7 @@ import '../../../core/utils/relative_time.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/arah_loading_indicator.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../feed/presentation/providers/feed_provider.dart' show feedProvider;
 import '../../map/presentation/screens/map_screen.dart' show placeCategoryLabel;
 import '../data/curation_repository.dart';
 
@@ -24,12 +25,18 @@ class CurationValidationsScreen extends ConsumerStatefulWidget {
 class _CurationValidationsScreenState extends ConsumerState<CurationValidationsScreen> {
   final Set<String> _busy = {};
 
+  /// Decididos nesta tela: somem na hora, sem esperar a fila recarregar (evita decidir duas vezes).
+  final Set<String> _decided = {};
+
   Future<void> _decide(String territoryId, PendingValidation item, bool approve) async {
     final l10n = AppLocalizations.of(context)!;
     setState(() => _busy.add(item.id));
     try {
       await ref.read(curationRepositoryProvider).decide(territoryId, item, approve: approve);
+      if (mounted) setState(() => _decided.add(item.id));
       ref.invalidate(pendingValidationsProvider(territoryId));
+      // Alerta aprovado pode virar post: o feed fica montado no início e precisa recarregar.
+      if (approve && item.kind == PendingKind.alert) ref.invalidate(feedProvider(territoryId));
       if (!mounted) return;
       showSuccessSnackBar(context, approve ? l10n.validationApproved : l10n.validationRejected);
     } catch (e) {
@@ -62,10 +69,28 @@ class _CurationValidationsScreenState extends ConsumerState<CurationValidationsS
           onAction: () => ref.invalidate(pendingValidationsProvider(territoryId)),
         ),
       ),
-      data: (items) {
+      data: (all) {
+        final items = all.where((i) => !_decided.contains(i.id)).toList();
         if (items.isEmpty) {
-          return ArahPageMessage(
-            child: ArahEmptyState(symbol: 'check_circle', title: l10n.validationsEmpty, description: l10n.validationsLead),
+          return RefreshIndicator(
+            onRefresh: () => ref.refresh(pendingValidationsProvider(territoryId).future),
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: ArahPageMessage(
+                    child: ArahEmptyState(
+                      symbol: 'check_circle',
+                      title: l10n.validationsEmpty,
+                      description: l10n.validationsLead,
+                      actionLabel: l10n.tryAgain,
+                      onAction: () => ref.invalidate(pendingValidationsProvider(territoryId)),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           );
         }
         final places = items.where((i) => i.kind == PendingKind.place).toList();

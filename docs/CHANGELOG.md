@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — morador não conseguia abrir loja no marketplace (2026-12-06)
+
+- A regra exige `MembershipSettings.MarketplaceOptIn`, mas nada na API ligava essa opção (só os testes), então só a curadoria criava loja. Agora abrir a própria loja faz o opt-in do morador verificado, em território com marketplace ligado (`MembershipAccessRules.OptInToMarketplaceAsync`). Visitante e morador sem verificação continuam sem loja. Achado ao popular o território de demonstração do piloto.
+
 ### Adicionado — versão web do app no Firebase Hosting gratuito (2026-12-05)
 
 - `infrastructure/gcp-free/deploy-web-hosting.py` publica o `arah-web.zip` da última release no Firebase Hosting do projeto (plano gratuito), pela API REST com o token do `gcloud`, sem `firebase-tools` nem chave guardada. Rotas da SPA voltam para o `index.html`.

@@ -910,6 +910,13 @@ async function seedAuthenticatedSession(page, options = {}) {
     }
   }, { selectedTerritoryId: territoryId, accessToken: TEST_ACCESS_TOKEN });
 
+  page.on('console', (msg) => {
+    if (msg.type() === 'error' || msg.type() === 'warning') {
+      console.log(`[browser ${msg.type()}] ${msg.text()}`);
+    }
+  });
+  page.on('pageerror', (err) => console.log(`[pageerror] ${err.message}`));
+  page.on('requestfailed', (req) => console.log(`[requestfailed] ${req.url()}`));
   await page.goto('/', { waitUntil: 'networkidle' });
   await activateFlutterSemantics(page);
 
@@ -922,7 +929,15 @@ async function seedAuthenticatedSession(page, options = {}) {
           document.body.innerText.includes('primeira pessoa'),
     territoryId,
     { timeout: 15000 },
-  );
+  ).catch(async (error) => {
+    // Diagnóstico no log do CI: onde a tela parou.
+    const where = await page.evaluate(() => ({
+      path: window.location.pathname,
+      text: document.body.innerText.slice(0, 600),
+    }));
+    console.log(`[seed timeout] ${JSON.stringify(where)}`);
+    throw error;
+  });
   await page.evaluate(
     () =>
       new Promise((resolve) =>

@@ -3,6 +3,7 @@ const {
   grantOnboardingGeolocation,
   mockOnboardingJourney,
   seedAuthenticatedSession,
+  waitForFeed,
 } = require('./support/onboarding_helpers');
 
 // F14-entrada-por-bairro: sem território salvo, o app entra sozinho no bairro da localização,
@@ -16,7 +17,7 @@ test('onboarding enters the neighborhood from the location straight to the feed'
   await mockOnboardingJourney(page);
   await seedAuthenticatedSession(page);
 
-  await page.waitForURL('**/home', { timeout: 60000 });
+  await waitForFeed(page);
   const appShell = page.locator('body');
   await expect(appShell).not.toContainText('Escolha seu território');
   await expect(appShell).toContainText('Você é visitante de Camburi');

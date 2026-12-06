@@ -810,7 +810,21 @@ async function mockShellFeedBff(page) {
  * Mantém o nome antigo para os testes que passavam pela escolha de território.
  */
 async function tapOnboardingContinue(page) {
-  await page.waitForURL('**/home', { timeout: 60000 });
+  await waitForFeed(page);
+}
+
+/**
+ * Espera o feed do território. Depois da entrada o app pode ficar em "/" (o roteador é refeito
+ * quando o território muda) ou em "/home": vale o conteúdo do feed, não a URL.
+ */
+async function waitForFeed(page) {
+  await page.waitForFunction(
+    () =>
+      window.location.pathname.endsWith('/home') ||
+      document.body.innerText.includes('Você é visitante de'),
+    null,
+    { timeout: 60000 },
+  );
 }
 
 /**
@@ -925,6 +939,7 @@ async function seedAuthenticatedSession(page, options = {}) {
       selectedTerritoryId
         ? window.location.pathname.endsWith('/home')
         : window.location.pathname.endsWith('/home') ||
+          document.body.innerText.includes('Você é visitante de') ||
           document.body.innerText.includes('Onde você está?') ||
           document.body.innerText.includes('primeira pessoa'),
     territoryId,
@@ -947,6 +962,7 @@ async function seedAuthenticatedSession(page, options = {}) {
 }
 
 module.exports = {
+  waitForFeed,
   waitForStableFrame,
   tapOnboardingContinue,
   FEED_ITEMS,

@@ -9,6 +9,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — versão web do app no Firebase Hosting gratuito (2026-12-05)
+
+- `infrastructure/gcp-free/deploy-web-hosting.py` publica o `arah-web.zip` da última release no Firebase Hosting do projeto (plano gratuito), pela API REST com o token do `gcloud`, sem `firebase-tools` nem chave guardada. Rotas da SPA voltam para o `index.html`.
+- O build web do CD passa a usar o mesmo BFF do APK (`ARAH_BFF_BASE_URL`), em vez de apontar para localhost quando `BFF_BASE_URL` não está definida.
+
 ### Corrigido — versão web do app bloqueada pelo BFF fora de localhost (2026-12-05)
 
 - O BFF só aceitava chamadas do navegador vindas de localhost. Agora aceita também as origens HTTPS exatas de `Bff:AllowedOrigins` (ex.: o site onde a versão web do app for publicada). Apps Android/iOS não são afetados.

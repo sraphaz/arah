@@ -293,7 +293,8 @@ jobs:
           FIREBASE_MESSAGING_SENDER_ID: ${{ vars.FIREBASE_MESSAGING_SENDER_ID }}
           FIREBASE_ANDROID_APP_ID: ${{ vars.FIREBASE_ANDROID_APP_ID }}
           FIREBASE_IOS_APP_ID: ${{ vars.FIREBASE_IOS_APP_ID }}
-          BFF_BASE_URL: ${{ vars.BFF_BASE_URL }}
+          # Mesmo BFF do APK (piloto); BFF_BASE_URL antigo continua aceito.
+          BFF_BASE_URL: ${{ vars.ARAH_BFF_BASE_URL || vars.BFF_BASE_URL }}
         run: |
           python3 - <<'PY'
           import json, os

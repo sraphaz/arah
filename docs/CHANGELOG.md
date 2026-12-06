@@ -81,7 +81,6 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 - **Entregas**: seis entregadores aceitando o mesmo pedido ao mesmo tempo, só um leva e quem pediu recebe um aviso; só quem aceitou retira e entrega, sem pular etapa; pedido cancelado não é aceito.
 - **Hospedagem**: seis reservas automáticas das mesmas noites ao mesmo tempo, só uma confirma; quem hospeda aceitando pedidos que se cruzam ao mesmo tempo, só um segura as noites; pedido no passado, longe demais, sem noites ou em hospedagem pausada é recusado.
-
 ### Território — Gestão financeira nomeada pela curadoria (2026-12-05)
 
 - **Antes**: saldo, receitas, despesas, repasses consolidados e configuração de repasses do território só abriam para o administrador do sistema.
@@ -89,7 +88,6 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - **API**: `GET territories/{id}/finance` (resumo do período: vendas pagas, valor, taxa, divisão e saldo da plataforma; `days` opcional), `GET|POST territories/{id}/finance/managers`, `GET …/managers/candidates?q=` e `DELETE …/managers/{userId}`. As rotas antigas (`platform-financial`, `payout-config`, `payouts/consolidated`) passam a aceitar a gestão financeira.
 - **Limite**: até `TerritoryFinance__MaxManagers` pessoas (padrão 3), garantido mesmo com nomeações ao mesmo tempo. Período padrão `TerritoryFinance__OverviewDays` (30) e máximo `TerritoryFinance__MaxOverviewDays` (366); valores inválidos impedem a API de subir.
 - **App**: "Finanças do território" em Serviços → Governança, só para a curadoria e a gestão: números do período (7, 30 ou 90 dias), divisão da taxa, saldo e a lista da gestão, com "Nomear morador" para a curadoria e "Sair da gestão" para quem está nela.
-
 ### App — Links abrem o app instalado (2026-12-05)
 
 - **App Links (Android) e Universal Links (iOS)**: os links dos e-mails (pedido, evento, alerta, nova senha) e o QR de "Receber" da carteira abrem o app instalado; sem o app, abrem o site.
@@ -118,7 +116,6 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 ### Segurança operacional — produção exige banco durável (2026-12-05)
 
 - A API recusa subir em `Production` com `Persistence:Provider` diferente de `Postgres` ou sem `ConnectionStrings:Postgres`. Antes, a falta da variável caía em InMemory e os dados sumiam no reinício. Staging, Development e Testing não mudam. Primeiro passo do piloto gratuito (TE-25.1, proposto no PR #576).
-
 ### Conta — Sessões que sobrevivem ao deploy (2026-12-05)
 
 - **Antes**: as sessões (refresh tokens) ficavam na memória da API. Cada deploy ou reinício deslogava todo mundo, e com duas instâncias a renovação falhava quando caía na outra.
@@ -161,7 +158,6 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - **Login revogado**: depois da exclusão, o token e a renovação emitidos antes deixam de valer (401), então nenhum pedido feito depois da exclusão é aceito. O prefixo das contas excluídas fica reservado e nenhum login novo pode usá-lo.
 - **Pagamento depois do cancelamento**: se um Pix de pedido cancelado for pago depois, o dinheiro volta a quem pagou. Se o provedor falhar, o aviso é reenviado.
 - **Exportação completa**: além das funções da comunidade, a exportação traz mensagens enviadas, lojas, produtos, pedidos (como compradora e como vendedora), pontos sugeridos no mapa, arquivos enviados e assinaturas (`platform` no JSON).
-
 ### Segurança — Transações do mercado, estorno real e verificação em duas etapas (2026-12-05)
 
 - **Transações exigem login e dono**: cotação, recibo, pagar, confirmar e estornar (`api/v1/transactions/*`) só respondem a quem comprou, à loja que vendeu (conforme a rota) ou ao administrador do sistema. Para os demais o pedido não existe (404). Antes, qualquer pessoa sem login podia estornar uma venda paga.
@@ -262,7 +258,6 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
   - quando a curadoria aprova, o conteúdo sai do ar (pedido cancelado, anúncio pausado, rodada cancelada, entrega ainda não retirada cancelada);
   - não há retirada automática por número de denúncias;
   - o tipo é gravado como número, então não precisa de migração.
-
 ### Corrigido — Auditoria de integridade: LGPD nas funções novas e limites por pessoa (2026-12-04)
 
 - **Excluir conta** agora apaga a conta de recebimento (CPF/CNPJ, nome e chave Pix) e encerra o que a pessoa deixou em andamento, com as regras de cada função:
@@ -499,7 +494,6 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Testes:
   - serviço: páginas em ordem, não lida nas páginas seguintes e conversa com bloqueado;
   - app: "Carregar mais", recarga das páginas abertas, ponto de não lida e leitura da página.
-
 ### Adicionado — Salvos no servidor (2026-12-04)
 
 - Os posts salvos pelo marcador do card ficam na conta e aparecem iguais em qualquer aparelho. Antes ficavam só no aparelho.
@@ -537,7 +531,6 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
   - HTTP: 401 sem token, 400 para tipo não aceito, e 200 para visitante, com só a curadoria baixando (quem enviou recebe 403);
   - app: a marca na mensagem e abrir o comprovante.
 - O download de evidências da curadoria responde **403** (antes 401) para quem está logado mas não é curador nem moderador. O 401 fazia o app achar que a sessão tinha caído.
-
 ### Adicionado — Loja responde perguntas sobre produtos (2026-12-04)
 
 - **API**: `POST /api/v1/inquiries/{id}/reply` (body `message`, até 1000 caracteres).
@@ -568,7 +561,6 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Pedido que outra pessoa já respondeu: a API devolve 200 com o status antigo, e o app confere o status, avisa e tira o pedido da lista.
 - BFF: jornada `join-requests` → `api/v1/join-requests` (`incoming/paged`, `{id}/approve`, `{id}/reject`), fora do cache.
 - Testes: `residency_requests_screen_test.dart`, o atalho no `profile_screen_test.dart`, e a rota e o cache no BFF.
-
 ### Adicionado — Cupom na assinatura (2026-12-04)
 
 - Em "Apoiar o território", "Tenho um cupom" abre o campo do código.
@@ -580,7 +572,6 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - BFF: jornada `coupons` → `api/v1/coupons`, fora do cache.
 - App: `subscriptionsRepositoryProvider`, para os testes trocarem o repositório.
 - Testes: cálculo do desconto, cupom válido indo na assinatura e cupom inexistente.
-
 ### Adicionado — Métricas do território (2026-12-04)
 
 - "Métricas" em Serviços deixou de ser "Em breve". A tela segue o `MetricsScreen` do UI kit e mostra os últimos 30 dias:
@@ -622,7 +613,6 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
   - ignora DMs de quem foi bloqueado e se atualiza ao bloquear ou desbloquear.
 - A caixa de entrada atualiza prévia, hora e não lidas quando a pessoa volta de uma conversa ou envia mensagem.
 - Ao voltar para as conversas, a aba marcada é a mesma que estava aberta.
-
 ### Adicionado — Mapa colaborativo no app (2026-12-03)
 
 - Botão "Sugerir lugar" no mapa:

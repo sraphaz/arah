@@ -179,4 +179,32 @@ public sealed class JourneyResponseCacheTests
         Assert.False(cache.TryGet("nonexistent", out var cached));
         Assert.Null(cached);
     }
+
+    [Fact]
+    public void InvalidateAll_DropsEveryStoredResponse()
+    {
+        var cache = CreateCache(new BffOptions { EnableCache = true });
+        var response = new CachedJourneyResponse(200, new Dictionary<string, string[]>(), "application/json", new byte[] { 1 });
+        cache.Set(cache.Versioned("map/pins|user1"), response, TimeSpan.FromMinutes(5));
+        cache.Set(cache.Versioned("membership/a/me|user2"), response, TimeSpan.FromMinutes(5));
+        Assert.True(cache.TryGet(cache.Versioned("map/pins|user1"), out _));
+
+        cache.InvalidateAll();
+
+        Assert.False(cache.TryGet(cache.Versioned("map/pins|user1"), out _));
+        Assert.False(cache.TryGet(cache.Versioned("membership/a/me|user2"), out _));
+    }
+
+    [Fact]
+    public void ReadThatStartedBeforeAWrite_IsNotServedAfterIt()
+    {
+        var cache = CreateCache(new BffOptions { EnableCache = true });
+        var stale = new CachedJourneyResponse(200, new Dictionary<string, string[]>(), "application/json", new byte[] { 1 });
+        var keyAtStart = cache.Versioned("map/pins|user1"); // GET começou
+
+        cache.InvalidateAll();                                // escrita terminou no meio
+        cache.Set(keyAtStart, stale, TimeSpan.FromMinutes(5)); // GET termina com dado velho
+
+        Assert.False(cache.TryGet(cache.Versioned("map/pins|user1"), out _));
+    }
 }

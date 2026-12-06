@@ -44,9 +44,10 @@ public sealed class JourneyProxyMiddleware
         var pathAndQuery = path[JourneyPathPrefix.Length..].TrimStart('/');
         var method = context.Request.Method;
 
+        // Geração do cache no começo do pedido: a resposta vai para esta mesma chave (ver Versioned).
+        var cacheKey = cache.Versioned(BuildCacheKey(pathAndQuery, context.Request.QueryString.ToString(), context.Request.Headers.Authorization.ToString()));
         if (string.Equals(method, "GET", StringComparison.OrdinalIgnoreCase) && _options.Value.EnableCache)
         {
-            var cacheKey = BuildCacheKey(pathAndQuery, context.Request.QueryString.ToString(), context.Request.Headers.Authorization.ToString());
             if (cache.TryGet(cacheKey, out var cached) && cached is not null)
             {
                 context.Response.Headers["X-Bff-Cache"] = "HIT";
@@ -106,6 +107,13 @@ public sealed class JourneyProxyMiddleware
         {
             stopwatch.Stop();
             var statusCode = (int)response.StatusCode;
+            // Escrita aceita pela API: o que estava guardado pode estar velho (para quem escreveu e para
+            // quem vê o mesmo território), então a próxima leitura vai à API.
+            if (!HttpMethods.IsGet(method) && !HttpMethods.IsHead(method) && !HttpMethods.IsOptions(method)
+                && statusCode >= 200 && statusCode < 300)
+            {
+                cache.InvalidateAll();
+            }
             if (opts.LogForwardToApi)
             {
                 _logger.LogInformation(
@@ -163,7 +171,7 @@ public sealed class JourneyProxyMiddleware
                 response.Content.Headers.ContentType?.ToString(),
                 body);
             var ttl = TimeSpan.FromSeconds(cache.GetTtlSeconds(pathAndQuery));
-            cache.Set(BuildCacheKey(pathAndQuery, context.Request.QueryString.ToString(), context.Request.Headers.Authorization.ToString()), cachedResponse, ttl);
+            cache.Set(cacheKey, cachedResponse, ttl);
 
             context.Response.StatusCode = cachedResponse.StatusCode;
             foreach (var (key, values) in cachedResponse.Headers)

@@ -119,6 +119,11 @@ public static class BffJourneyRegistry
     /// Jornadas cujos GETs nunca saem do cache do BFF: só mutações, dados de sessão, ou listas
     /// que o próprio usuário muda e precisa ver na hora (notificações lidas).
     /// </summary>
+    /// <remarks>
+    /// As demais jornadas têm GET guardado por usuário (TTL em <c>Bff:CacheTtlByPath</c>). Toda escrita
+    /// aceita pela API (POST, PUT, PATCH, DELETE 2xx) descarta o cache inteiro, para a leitura seguinte já
+    /// trazer o que acabou de ser gravado (ver <c>JourneyProxyMiddleware</c>).
+    /// </remarks>
     public static IReadOnlyList<string> NonCacheableJourneys { get; } = new[] { Auth, Reports, Blocks, Notifications, EventsV1, People, JoinRequests, Coupons, Analytics, Demands, GroupBuys, Stays, Deliveries, CommunityWallet, Wellness };
 
     /// <summary>Mapeamento jornada → path base na API (sem barra inicial). Jornadas v2: api/v2/journeys/&lt;nome&gt;; v1: api/v1/...</summary>

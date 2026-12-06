@@ -14,6 +14,20 @@ public interface IJourneyResponseCache
     void Set(string key, CachedJourneyResponse response, TimeSpan ttl);
     bool ShouldCache(string method, string pathAndQuery, int statusCode);
     int GetTtlSeconds(string pathAndQuery);
+
+    /// <summary>
+    /// Descarta todas as respostas guardadas. Chamado depois de uma escrita bem-sucedida (POST, PUT,
+    /// PATCH, DELETE): sem isso o app mostrava "cadastrado" e a lista seguinte vinha do cache, sem o
+    /// registro novo (até 90 s no mapa, 60 s no vínculo com o território).
+    /// </summary>
+    void InvalidateAll();
+
+    /// <summary>
+    /// Chave da geração atual. Pegue no começo do GET e use a mesma no <see cref="Set"/>: se uma escrita
+    /// invalidar o cache enquanto o GET ainda busca na API, a resposta (já velha) fica na geração antiga
+    /// e nunca é lida.
+    /// </summary>
+    string Versioned(string key);
 }
 
 public sealed record CachedJourneyResponse(
@@ -25,6 +39,12 @@ public sealed record CachedJourneyResponse(
 public sealed class JourneyResponseCache : IJourneyResponseCache
 {
     private const string CacheKeyPrefix = "bff:journey:";
+
+    /// <summary>Geração atual do cache; trocar a geração invalida todas as chaves de uma vez.</summary>
+    private sealed class Generation
+    {
+        public long Value;
+    }
     private readonly IMemoryCache _cache;
     private readonly IOptions<BffOptions> _options;
 
@@ -34,9 +54,25 @@ public sealed class JourneyResponseCache : IJourneyResponseCache
         _options = options;
     }
 
+    /// <summary>
+    /// Uma geração por instância de <see cref="IMemoryCache"/> (no app, uma por processo), criada de forma
+    /// atômica: com GetOrCreate, dois primeiros pedidos simultâneos podiam publicar geradores diferentes e
+    /// tornar a ler uma resposta anterior a uma escrita.
+    /// </summary>
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<IMemoryCache, Generation> Generations = new();
+
+    private Generation CurrentGeneration() => Generations.GetValue(_cache, _ => new Generation());
+
+    public string Versioned(string key) =>
+        Interlocked.Read(ref CurrentGeneration().Value) + ":" + key;
+
+    private static string FullKey(string versionedKey) => CacheKeyPrefix + versionedKey;
+
+    public void InvalidateAll() => Interlocked.Increment(ref CurrentGeneration().Value);
+
     public bool TryGet(string key, out CachedJourneyResponse? cached)
     {
-        var fullKey = CacheKeyPrefix + key;
+        var fullKey = FullKey(key);
         if (_cache.TryGetValue(fullKey, out CachedJourneyResponse? value) && value is not null)
         {
             cached = value;
@@ -48,7 +84,7 @@ public sealed class JourneyResponseCache : IJourneyResponseCache
 
     public void Set(string key, CachedJourneyResponse response, TimeSpan ttl)
     {
-        var fullKey = CacheKeyPrefix + key;
+        var fullKey = FullKey(key);
         _cache.Set(fullKey, response, new MemoryCacheEntryOptions
         {
             AbsoluteExpirationRelativeToNow = ttl,

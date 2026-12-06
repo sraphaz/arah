@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — mapa vazio no Postgres: tabelas do feed nunca criadas (2026-12-06)
+
+- `post_geo_anchors` e `post_assets` são usadas pelo módulo de feed, mas nenhuma migração as criava (só as migrações do `ArahDbContext` rodam). No piloto, `GET map/pins` respondia 500 ("relation post_geo_anchors does not exist") e o mapa ficava sem pontos. A migração `20261206120000_CreatePostGeoAnchorsAndPostAssets` cria as duas. Conferidas as 107 tabelas mapeadas pelos módulos: eram as únicas faltando. Relatado no teste do piloto (pin no mapa).
+
 ### Corrigido — mapa abria longe do território e sugestão de visitante sumia (2026-12-06)
 
 - App: o mapa abre no território escolhido; a posição do usuário só vale quando ele está dentro dele (antes abria onde a pessoa estava, sem contorno nem pontos à vista). O mapa se reposiciona quando o contorno chega, e o ponto sugerido precisa cair dentro do contorno.

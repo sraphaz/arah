@@ -9,10 +9,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
-### Corrigido — visitante era deslogado ao abrir telas restritas (401 em vez de 403) (2026-12-06)
+### Corrigido — mapa abria longe do território e sugestão de visitante sumia (2026-12-06)
 
-- 33 verificações de permissão (alertas, bens do território, criar post sem ser morador, validar ponto no mapa, mídia, moderação, recursos, verificações e admin) respondiam 401 a um usuário logado. O app trata 401 como sessão expirada e faz logout: um visitante que abria Alertas era jogado para fora do app. Agora a resposta é 403 e a sessão continua.
-- Histórico de atividade do usuário consultava eventos e participações em paralelo no mesmo `DbContext` (mesmo erro da busca do marketplace); agora em sequência.
+- App: o mapa abre no território escolhido; a posição do usuário só vale quando ele está dentro dele (antes abria onde a pessoa estava, sem contorno nem pontos à vista). O mapa se reposiciona quando o contorno chega, e o ponto sugerido precisa cair dentro do contorno.
+- API: quem sugere um lugar sempre o vê no mapa. A sugestão nasce só para moradores, então o visitante que sugeria via "cadastrado" e o ponto sumia.
+- Relatado no teste do piloto.
 
 ### Corrigido — pedido e aceite de conexão não avisavam a outra pessoa (2026-12-06)
 
@@ -21,6 +22,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 ### Corrigido — busca do marketplace voltava 409 no Postgres (2026-12-06)
 
 - A busca combinada (lojas e itens) rodava as duas consultas em paralelo no mesmo `DbContext`, o que o EF recusa ("A second operation was started on this context"). Agora roda uma depois da outra. Achado ao popular o território de demonstração do piloto.
+
+### Corrigido — visitante era deslogado ao abrir telas restritas (401 em vez de 403) (2026-12-06)
+
+- 33 verificações de permissão (alertas, bens do território, criar post sem ser morador, validar ponto no mapa, mídia, moderação, recursos, verificações e admin) respondiam 401 a um usuário logado. O app trata 401 como sessão expirada e faz logout: um visitante que abria Alertas era jogado para fora do app. Agora a resposta é 403 e a sessão continua.
+- Histórico de atividade do usuário consultava eventos e participações em paralelo no mesmo `DbContext` (mesmo erro da busca do marketplace); agora em sequência.
 
 ### Corrigido — avisos do app nunca chegavam à caixa de entrada (2026-12-06)
 

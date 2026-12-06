@@ -70,8 +70,15 @@ public sealed class MapService
 
         return isResident
             ? visibleEntities.ToList()
-            : visibleEntities.Where(entity => entity.Visibility == MapEntityVisibility.Public).ToList();
+            : visibleEntities.Where(entity => IsVisibleToVisitor(entity, userId.Value)).ToList();
     }
+
+    /// <summary>
+    /// Visitante vê o que é público e o que ele mesmo sugeriu: a sugestão nasce só para moradores e,
+    /// sem isso, quem sugeriu via "cadastrado" e o ponto sumia do mapa.
+    /// </summary>
+    private static bool IsVisibleToVisitor(MapEntity entity, Guid userId) =>
+        entity.Visibility == MapEntityVisibility.Public || entity.CreatedByUserId == userId;
 
     public async Task<PagedResult<MapEntity>> ListEntitiesPagedAsync(
         Guid territoryId,
@@ -105,7 +112,7 @@ public sealed class MapService
             var isResident = await _accessEvaluator.IsResidentAsync(userId.Value, territoryId, cancellationToken);
             filtered = isResident
                 ? visibleEntities.ToList()
-                : visibleEntities.Where(entity => entity.Visibility == MapEntityVisibility.Public).ToList();
+                : visibleEntities.Where(entity => IsVisibleToVisitor(entity, userId.Value)).ToList();
         }
 
         // Para contagem total, precisamos buscar todos (mas apenas a contagem)
@@ -119,7 +126,7 @@ public sealed class MapService
             ? allVisible.Where(entity => entity.Visibility == MapEntityVisibility.Public).ToList()
             : await _accessEvaluator.IsResidentAsync(userId.Value, territoryId, cancellationToken)
                 ? allVisible.ToList()
-                : allVisible.Where(entity => entity.Visibility == MapEntityVisibility.Public).ToList();
+                : allVisible.Where(entity => IsVisibleToVisitor(entity, userId.Value)).ToList();
 
         const int maxInt32 = int.MaxValue;
         var count = allFiltered.Count;

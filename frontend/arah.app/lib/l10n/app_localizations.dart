@@ -4726,6 +4726,12 @@ abstract class AppLocalizations {
   /// **'Toque no mapa onde fica o lugar.'**
   String get mapPickHint;
 
+  /// No description provided for @mapPickOutside.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque dentro do contorno do território.'**
+  String get mapPickOutside;
+
   /// No description provided for @mapSuggestHint.
   ///
   /// In pt, this message translates to:

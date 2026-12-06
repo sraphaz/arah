@@ -62,6 +62,27 @@ public sealed class MapServiceEdgeCasesTests
     }
 
     [Fact]
+    public async Task SuggestAsync_ByVisitor_ShowsTheSuggestionToItsAuthorButNotToOtherVisitors()
+    {
+        var ds = new InMemoryDataStore();
+        var sharedStore = new InMemorySharedStore();
+        var svc = CreateService(ds, sharedStore);
+        var author = Guid.NewGuid(); // sem vínculo de morador: visitante
+        var otherVisitor = Guid.NewGuid();
+
+        var suggested = await svc.SuggestAsync(TerritoryB, author, "Padaria da esquina", "estabelecimento", -23.0, -45.0, CancellationToken.None);
+        Assert.True(suggested.IsSuccess, suggested.Error);
+
+        var authorList = await svc.ListEntitiesAsync(TerritoryB, author, CancellationToken.None);
+        var authorPage = await svc.ListEntitiesPagedAsync(TerritoryB, author, new PaginationParameters(1, 50), CancellationToken.None);
+        var otherList = await svc.ListEntitiesAsync(TerritoryB, otherVisitor, CancellationToken.None);
+
+        Assert.Contains(authorList, e => e.Id == suggested.Value!.Id);
+        Assert.Contains(authorPage.Items, e => e.Id == suggested.Value!.Id);
+        Assert.DoesNotContain(otherList, e => e.Id == suggested.Value!.Id);
+    }
+
+    [Fact]
     public async Task ListEntitiesPagedAsync_ReturnsPagedResult()
     {
         var ds = new InMemoryDataStore();

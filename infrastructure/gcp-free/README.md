@@ -179,6 +179,20 @@ gcloud storage cat "gs://$BUCKET/postgres/<arquivo>.dump" \
 
 Registre o tempo total no PR do TE-25.5.
 
+## 10. Versão web (Firebase Hosting, gratuito)
+
+Pré-requisito: o projeto precisa estar no Firebase (console do Firebase → adicionar projeto → escolher o projeto do Google Cloud; sem Analytics). O script confere isso e para com uma mensagem se faltar.
+
+Depois que o CD gerar a release, publique o `arah-web.zip` no site `https://<PROJECT_ID>.web.app` (o mesmo valor de `WEB_ORIGIN`, já aceito pelo CORS da API e do BFF):
+
+```bash
+python3 deploy-web-hosting.py "$PROJECT_ID"            # usa a última release
+python3 deploy-web-hosting.py "$PROJECT_ID" <url-do-zip>  # ou uma release específica
+python3 deploy-web-hosting.py "$PROJECT_ID" --site <site>  # outro site do mesmo projeto
+```
+
+O plano Spark do Hosting cobre 10 GB de armazenamento e 360 MB/dia de transferência; o piloto fica bem abaixo disso.
+
 ## Limites e riscos conhecidos
 
 - Uma VM sem alta disponibilidade; RPO ≈ 1 h (backup horário).

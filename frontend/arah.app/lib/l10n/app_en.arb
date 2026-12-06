@@ -894,6 +894,7 @@
   "directOpenError": "Could not open the conversation.",
   "mapSuggestPlace": "Suggest a place",
   "mapPickHint": "Tap the map where the place is.",
+  "mapPickOutside": "Tap inside the territory outline.",
   "mapSuggestHint": "Residents confirm it before it becomes an official place in the territory.",
   "mapPlaceName": "Place name",
   "mapSendSuggestion": "Send suggestion",

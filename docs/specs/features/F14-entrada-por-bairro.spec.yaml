@@ -1,0 +1,68 @@
+id: F14-entrada-por-bairro
+version: "1.0.0"
+title: "FASE14 — Entrada direta no território do bairro (sem escolher, sem aprovação)"
+owner: backend
+status: active
+phase: FASE14
+
+intent: |
+  Depois do login, o app pedia para a pessoa escolher o território numa lista (com GPS obrigatório) e
+  oferecia desenhar um território, que ia para a aprovação da plataforma. Isso é atrito e não reflete o
+  que acontece de fato: a pessoa já está num lugar.
+  Agora a pessoa entra direto no território do bairro onde está. O bairro vem da localização (OpenStreetMap);
+  se ainda não existe no Arah, passa a existir na hora, dentro do município (contorno do IBGE), sem
+  aprovação. Sem bairro identificável (zona rural), entra no município. Se ninguém mais está no território,
+  o app diz isso: ela é a primeira pessoa ali e ninguém se cadastrou como morador; pode fundar (F14-fundacao).
+  Sem localização, ela busca o bairro ou o município pelo nome e entra como visitante; nada trava o feed.
+  Depois, troca de território pelo cabeçalho do feed (próximos ou busca).
+
+acceptance:
+  - id: AC-F14E-1
+    then: "dentro de um território menor já ativo (bairro cadastrado, mesmo antigo e sem pai), entra nele, o menor que contém o ponto"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryEntryServiceTests.InsideAnExistingNeighborhood_EntersIt"
+  - id: AC-F14E-2
+    then: "bairro identificado e ainda inexistente vira território ativo filho do município, com o contorno do OSM ou um raio padrão"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryEntryServiceTests.NewNeighborhood_BecomesAnActiveChildOfTheMunicipality"
+  - id: AC-F14E-3
+    then: "o mesmo bairro nunca vira dois territórios (mesmo nome normalizado no mesmo município)"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryEntryServiceTests.SameNeighborhood_NeverBecomesTwoTerritories"
+  - id: AC-F14E-4
+    then: "sem bairro identificável, entra no município; sem município, não resolve"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryEntryServiceTests.WithoutNeighborhood_EntersTheMunicipality"
+  - id: AC-F14E-5
+    then: "a resposta diz quantas pessoas e moradores já estão no território (zero = primeira pessoa)"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryEntryServiceTests.ReportsPeopleAndResidentsAlreadyThere"
+  - id: AC-F14E-6
+    then: "busca por nome devolve territórios ativos e municípios do IBGE ainda sem território"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryEntryServiceTests.Search_ReturnsTerritoriesAndMunicipalities"
+  - id: AC-F14E-8
+    when: "Pela API (POST journeys/onboarding/locate, GET journeys/onboarding/search-places)"
+    then: "sem token 401; coordenada inválida 400; bairro novo 200 com o município; fora de município 404; busca devolve território e cidade do IBGE"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryEntryApiTests"
+  - id: AC-F14E-7
+    when: "No app"
+    then: "sem território salvo, entra sozinho pela localização; primeira pessoa vê as boas-vindas com convite a fundar; sem localização busca pelo nome; troca de território pelo cabeçalho do feed; o onboarding não oferece mais desenhar território"
+    status: covered
+    covered_by: "frontend/arah.app/test/features/onboarding/territory_entry_test.dart"
+
+harness:
+  commands:
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~TerritoryEntry"
+  agents:
+    - backend
+    - flutter
+
+links:
+  docs:
+    - docs/funcional/02_TERRITORIOS_MEMBERSHIPS.md
+  tests:
+    - "FullyQualifiedName~TerritoryEntryServiceTests"
+    - "FullyQualifiedName~TerritoryEntryApiTests"
+    - "frontend/arah.app/test/features/onboarding/territory_entry_test.dart"

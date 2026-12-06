@@ -8,7 +8,7 @@ namespace Arah.Infrastructure.Shared.Postgres;
 /// Fundações e município ↔ território no Postgres. As chaves primárias (território; código do IBGE)
 /// com ON CONFLICT DO NOTHING decidem quem chegou primeiro, sem trava extra.
 /// </summary>
-public sealed class PostgresTerritoryFoundingRepository : ITerritoryFoundingRepository, IMunicipalityTerritoryRepository
+public sealed class PostgresTerritoryFoundingRepository : ITerritoryFoundingRepository, IMunicipalityTerritoryRepository, INeighborhoodTerritoryRepository
 {
     private readonly SharedDbContext _dbContext;
 
@@ -66,4 +66,30 @@ public sealed class PostgresTerritoryFoundingRepository : ITerritoryFoundingRepo
             cancellationToken);
         return (await GetTerritoryIdAsync(ibgeCode, cancellationToken))!.Value;
     }
+
+    // neighborhood_territories não está no modelo do SharedDbContext: só SQL (a tabela vem da migração do ArahDbContext).
+    public async Task<Guid?> GetNeighborhoodTerritoryIdAsync(Guid parentTerritoryId, string slug, CancellationToken cancellationToken)
+    {
+        var ids = await _dbContext.Database
+            .SqlQuery<Guid>($"""SELECT "TerritoryId" AS "Value" FROM neighborhood_territories WHERE "ParentTerritoryId" = {parentTerritoryId} AND "Slug" = {slug}""")
+            .ToListAsync(cancellationToken);
+        return ids.Count == 0 ? null : ids[0];
+    }
+
+    public async Task<Guid> ClaimNeighborhoodAsync(Guid parentTerritoryId, string slug, Guid territoryId, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        await _dbContext.Database.ExecuteSqlInterpolatedAsync(
+            $"""
+            INSERT INTO neighborhood_territories ("ParentTerritoryId", "Slug", "TerritoryId", "CreatedAtUtc")
+            VALUES ({parentTerritoryId}, {slug}, {territoryId}, {nowUtc})
+            ON CONFLICT ("ParentTerritoryId", "Slug") DO NOTHING
+            """,
+            cancellationToken);
+        return (await GetNeighborhoodTerritoryIdAsync(parentTerritoryId, slug, cancellationToken))!.Value;
+    }
+
+    public async Task ReleaseNeighborhoodAsync(Guid parentTerritoryId, string slug, Guid territoryId, CancellationToken cancellationToken) =>
+        await _dbContext.Database.ExecuteSqlInterpolatedAsync(
+            $"""DELETE FROM neighborhood_territories WHERE "ParentTerritoryId" = {parentTerritoryId} AND "Slug" = {slug} AND "TerritoryId" = {territoryId}""",
+            cancellationToken);
 }

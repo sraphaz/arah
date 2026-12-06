@@ -55,7 +55,8 @@ public sealed class TerritoryService
         double? radiusKm = null,
         IReadOnlyList<TerritoryBoundaryPoint>? boundaryPolygon = null,
         TerritoryStatus status = TerritoryStatus.Pending,
-        Guid? parentTerritoryId = null)
+        Guid? parentTerritoryId = null,
+        Guid? territoryId = null)
     {
         if (string.IsNullOrWhiteSpace(name))
         {
@@ -83,7 +84,7 @@ public sealed class TerritoryService
         }
 
         var territory = new Territory(
-            Guid.NewGuid(),
+            territoryId ?? Guid.NewGuid(),
             parentTerritoryId,
             name,
             description,

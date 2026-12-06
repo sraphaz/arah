@@ -117,6 +117,7 @@ public static class ServiceCollectionExtensions
         // Other services
         services.AddScoped<TerritoryService>();
         services.AddScoped<IMunicipalityTerritoryProvisioningService, MunicipalityTerritoryProvisioningService>();
+        services.AddScoped<TerritoryEntryService>();
         services.AddScoped<ITerritoryProposalService, TerritoryProposalService>();
         services.AddScoped<AuthService>();
         services.AddScoped<PasswordResetService>();
@@ -562,6 +563,7 @@ public static class ServiceCollectionExtensions
         // Bem-estar (FASE51): padrões inválidos no deploy falham na subida.
         services.AddSingleton((configuration.GetSection(Arah.Application.Services.Wellness.WellnessOptions.SectionName).Get<Arah.Application.Services.Wellness.WellnessOptions>() ?? new Arah.Application.Services.Wellness.WellnessOptions()).Validate());
         services.AddSingleton(configuration.GetSection(TerritoryFoundingOptions.SectionName).Get<TerritoryFoundingOptions>() ?? new TerritoryFoundingOptions());
+        services.AddSingleton(configuration.GetSection(TerritoryEntryOptions.SectionName).Get<TerritoryEntryOptions>() ?? new TerritoryEntryOptions());
         var territoryFinance = configuration.GetSection(TerritoryFinanceOptions.SectionName).Get<TerritoryFinanceOptions>() ?? new TerritoryFinanceOptions();
         territoryFinance.Validate();
         services.AddSingleton(territoryFinance);

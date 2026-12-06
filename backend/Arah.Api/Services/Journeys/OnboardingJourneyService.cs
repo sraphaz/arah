@@ -13,13 +13,16 @@ public sealed class OnboardingJourneyService : IOnboardingJourneyService
     private readonly IMunicipalityTerritoryProvisioningService _municipalityProvisioning;
     private readonly ITerritoryProposalService _territoryProposal;
     private readonly ILogger<OnboardingJourneyService> _logger;
+    private readonly TerritoryEntryService? _entry;
 
     public OnboardingJourneyService(
         IOnboardingJourneyBackend backend,
         IMunicipalityTerritoryProvisioningService municipalityProvisioning,
         ITerritoryProposalService territoryProposal,
-        ILogger<OnboardingJourneyService> logger)
+        ILogger<OnboardingJourneyService> logger,
+        TerritoryEntryService? entry = null)
     {
+        _entry = entry;
         _backend = backend;
         _municipalityProvisioning = municipalityProvisioning;
         _territoryProposal = territoryProposal;
@@ -187,6 +190,34 @@ public sealed class OnboardingJourneyService : IOnboardingJourneyService
             result.Status.ToString(),
             result.IsPending,
             result.Created);
+    }
+
+    public async Task<LocateTerritoryResponse?> LocateTerritoryAsync(double latitude, double longitude, CancellationToken cancellationToken = default)
+    {
+        if (_entry is null) return null;
+        var result = await _entry.ResolveAsync(latitude, longitude, cancellationToken);
+        if (result is null) return null;
+        var t = result.Territory;
+        return new LocateTerritoryResponse(
+            t.Id,
+            t.Name,
+            t.City,
+            t.State,
+            result.IsNeighborhood,
+            result.Created,
+            result.Municipality?.Id,
+            result.Municipality?.Name,
+            result.PeopleCount,
+            result.ResidentCount);
+    }
+
+    public async Task<SearchPlacesResponse> SearchPlacesAsync(string query, CancellationToken cancellationToken = default)
+    {
+        if (_entry is null) return new SearchPlacesResponse(Array.Empty<TerritoryPlaceDto>());
+        var matches = await _entry.SearchAsync(query, 20, cancellationToken);
+        return new SearchPlacesResponse(matches
+            .Select(m => new TerritoryPlaceDto(m.TerritoryId, m.Name, m.City, m.StateCode, m.IbgeCode, m.IsNeighborhood))
+            .ToList());
     }
 
     private static double HaversineKm(double lat1, double lon1, double lat2, double lon2)

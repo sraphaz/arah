@@ -9,6 +9,15 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Alterado — entrada direta no território do bairro, sem escolher e sem aprovação (2026-12-06)
+
+- Depois do login, o app entra sozinho no território do bairro onde a pessoa está (localização + OpenStreetMap). Bairro que ainda não existe passa a existir na hora, como filho do município do IBGE; sem bairro, o município. O mesmo bairro nunca vira dois territórios (`neighborhood_territories`).
+- Na entrada pela localização, a primeira pessoa num território vê isso antes de entrar: ninguém se cadastrou como morador ali e ela pode fundar. Pela busca, entra direto e o feed convida a fundar.
+- Sem localização: busca de bairros e cidades pelo nome (cidade do IBGE que ainda não está no Arah entra na hora).
+- Troca de território no cabeçalho do feed: perto de você (com localização) e a mesma busca. O nome do território atual não depende mais da lista dos 50 primeiros.
+- API: `POST journeys/onboarding/locate` e `GET journeys/onboarding/search-places`. O desenho de território saiu da entrada do app.
+- Spec `F14-entrada-por-bairro`; testes `TerritoryEntryServiceTests`, `TerritoryEntryApiTests` e `territory_entry_test.dart` (entrada e troca de território).
+
 ### Adicionado — curadoria valida lugares e alertas no app (2026-12-06)
 
 - Gestão ganhou "Lugares e alertas para validar": lista os lugares sugeridos no mapa (com quantos moradores confirmaram) e os alertas pendentes do território, com Aprovar e Recusar. A API já tinha os dois `PATCH .../validation`, mas nenhuma tela os usava; sugestões ficavam paradas em "sugerido".

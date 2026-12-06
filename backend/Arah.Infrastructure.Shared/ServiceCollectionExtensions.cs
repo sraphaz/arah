@@ -53,6 +53,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<PostgresTerritoryFoundingRepository>();
         services.AddScoped<ITerritoryFoundingRepository>(sp => sp.GetRequiredService<PostgresTerritoryFoundingRepository>());
         services.AddScoped<IMunicipalityTerritoryRepository>(sp => sp.GetRequiredService<PostgresTerritoryFoundingRepository>());
+        services.AddScoped<INeighborhoodTerritoryRepository>(sp => sp.GetRequiredService<PostgresTerritoryFoundingRepository>());
         services.AddScoped<IVotingRepository, PostgresVotingRepository>();
         services.AddScoped<IVoteRepository, PostgresVoteRepository>();
         services.AddScoped<ITerritoryCharacterizationRepository, PostgresTerritoryCharacterizationRepository>();
@@ -94,6 +95,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<InMemoryTerritoryFoundingRepository>();
         services.AddSingleton<ITerritoryFoundingRepository>(sp => sp.GetRequiredService<InMemoryTerritoryFoundingRepository>());
         services.AddSingleton<IMunicipalityTerritoryRepository>(sp => sp.GetRequiredService<InMemoryTerritoryFoundingRepository>());
+        services.AddSingleton<INeighborhoodTerritoryRepository>(sp => sp.GetRequiredService<InMemoryTerritoryFoundingRepository>());
         services.AddSingleton<IVotingRepository, InMemoryVotingRepository>();
         services.AddSingleton<IVoteRepository, InMemoryVoteRepository>();
         services.AddSingleton<ITerritoryCharacterizationRepository, InMemoryTerritoryCharacterizationRepository>();

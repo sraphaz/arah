@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/config/constants.dart';
+import '../../../../core/geo/geo_location_provider.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/territory_provider.dart';
 import '../../../../core/theme/app_design_tokens.dart';
@@ -12,6 +13,8 @@ import '../../../../core/widgets/arah_material_symbol.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/shimmer_skeleton.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../onboarding/data/models/onboarding_models.dart';
+import '../../../onboarding/presentation/providers/onboarding_providers.dart';
 import '../providers/territories_list_provider.dart';
 
 class TerritorySelector extends ConsumerStatefulWidget {
@@ -29,6 +32,19 @@ class _TerritorySelectorState extends ConsumerState<TerritorySelector> {
   final _searchController = TextEditingController();
   Timer? _debounce;
   String _query = '';
+
+  /// Resultados da busca pela chave do item (cidade do IBGE ainda sem território: "ibge:<código>").
+  Map<String, TerritoryPlace> _places = const {};
+
+  static String _placeKey(TerritoryPlace p) =>
+      p.existsOnArah ? p.territoryId! : 'ibge:${p.ibgeCode ?? p.name}';
+
+  /// Id do território do item; cidade nova passa a existir agora (sem aprovação).
+  Future<String> _territoryIdFor(TerritoryItem t) async {
+    final place = _places[t.id];
+    if (place == null || place.existsOnArah) return t.id;
+    return ref.read(onboardingRepositoryProvider).territoryIdFor(place);
+  }
 
   @override
   void dispose() {
@@ -54,9 +70,33 @@ class _TerritorySelectorState extends ConsumerState<TerritorySelector> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final isSearching = _query.isNotEmpty;
-    final async = isSearching
-        ? ref.watch(territoriesSearchProvider(_query))
-        : ref.watch(territoriesListProvider);
+    // Busca: bairros e cidades (inclui cidade do IBGE que ainda não está no Arah).
+    // Sem busca: perto de você quando há localização; senão a lista geral.
+    final geo = ref.watch(geoLocationStateProvider);
+    final AsyncValue<List<TerritoryItem>> async;
+    if (isSearching) {
+      async = ref.watch(placesSearchProvider(_query)).whenData((places) {
+        _places = {for (final p in places) _placeKey(p): p};
+        return [
+          for (final p in places)
+            TerritoryItem(
+              id: _placeKey(p),
+              name: p.name,
+              region: [p.city, p.state].where((v) => v != null && v.isNotEmpty).join(' · '),
+              description: p.existsOnArah ? null : l10n.entryNewPlace,
+            ),
+        ];
+      });
+    } else if (geo != null) {
+      async = ref
+          .watch(suggestedTerritoriesProvider((lat: geo.latitude, lng: geo.longitude)))
+          .whenData((list) => [
+                for (final t in list)
+                  TerritoryItem(id: t.id, name: t.name, description: t.description),
+              ]);
+    } else {
+      async = ref.watch(territoriesListProvider);
+    }
     final selectedId = ref.watch(selectedTerritoryIdValueProvider);
 
     final side = widget.embedded ? 0.0 : AppConstants.spacingMd;
@@ -141,12 +181,13 @@ class _TerritorySelectorState extends ConsumerState<TerritorySelector> {
                 isSelected: isSelected,
                 onTap: () async {
                   try {
+                    final territoryId = await _territoryIdFor(t);
                     await ref
                         .read(territoriesRepositoryProvider)
-                        .enterTerritory(t.id);
+                        .enterTerritory(territoryId);
                     await ref
                         .read(selectedTerritoryIdProvider.notifier)
-                        .setTerritoryId(t.id);
+                        .setTerritoryId(territoryId);
                     if (context.mounted) widget.onSelected?.call();
                   } catch (e) {
                     if (!context.mounted) return;

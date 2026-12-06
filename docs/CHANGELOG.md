@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — pedido e aceite de conexão não avisavam a outra pessoa (2026-12-06)
+
+- `ConnectionService` publicava o evento depois do commit; o aviso entra no outbox, que só é gravado no commit, então no Postgres a mensagem nunca era salva. Agora publica antes de gravar. Achado ao popular o território de demonstração do piloto.
+
 ### Corrigido — votações nasciam em rascunho e ninguém conseguia votar (2026-12-06)
 
 - Não havia endpoint para abrir uma votação (`Voting.Open()` só era chamado nos testes), então toda votação ficava em rascunho e o voto voltava 400 ("Voting is not open"). Agora a votação abre ao ser criada quando não tem início marcado ou o início já passou; com início no futuro, abre no primeiro voto a partir dessa hora. Achado ao popular o território de demonstração do piloto.

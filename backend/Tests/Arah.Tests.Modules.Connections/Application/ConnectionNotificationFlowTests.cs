@@ -105,6 +105,42 @@ public sealed class ConnectionNotificationFlowTests
     }
 
     /// <summary>Garante usuários no Shared store (arquitetura modular: User em Shared).</summary>
+    /// <summary>Anota quantas mensagens o outbox tinha a cada commit (no Postgres, só o commit grava o outbox).</summary>
+    private sealed class OutboxCountingUnitOfWork(InMemoryDataStore dataStore) : IUnitOfWork
+    {
+        public List<int> OutboxCountAtCommit { get; } = new();
+        public Task CommitAsync(CancellationToken cancellationToken)
+        {
+            OutboxCountAtCommit.Add(dataStore.OutboxMessages.Count);
+            return Task.CompletedTask;
+        }
+
+        public Task BeginTransactionAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+        public Task RollbackAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+        public Task<bool> HasActiveTransactionAsync(CancellationToken cancellationToken) => Task.FromResult(false);
+    }
+
+    [Fact]
+    public async Task RequestAndAccept_EnqueueTheNoticeBeforeTheCommit()
+    {
+        var dataStore = new InMemoryDataStore();
+        var sharedStore = new InMemorySharedStore();
+        var eventBus = new InMemoryEventBus(BuildServiceProvider(dataStore));
+        var unitOfWork = new OutboxCountingUnitOfWork(dataStore);
+        var connectionService = CreateConnectionService(dataStore, sharedStore, eventBus, unitOfWork);
+        var requesterId = TestIds.TestUserId1;
+        var targetId = TestIds.TestUserId2FA;
+        EnsureUsersExist(sharedStore, requesterId, targetId);
+
+        var request = await connectionService.RequestConnectionAsync(requesterId, targetId, null, CancellationToken.None);
+        Assert.True(request.IsSuccess);
+        Assert.Equal(1, unitOfWork.OutboxCountAtCommit[^1]);
+
+        var accept = await connectionService.AcceptConnectionAsync(request.Value!.Id, targetId, CancellationToken.None);
+        Assert.True(accept.IsSuccess);
+        Assert.Equal(2, unitOfWork.OutboxCountAtCommit[^1]);
+    }
+
     private static void EnsureUsersExist(InMemorySharedStore sharedStore, Guid user1, Guid user2)
     {
         if (sharedStore.Users.All(u => u.Id != user1))
@@ -151,14 +187,15 @@ public sealed class ConnectionNotificationFlowTests
     private static ConnectionService CreateConnectionService(
         InMemoryDataStore dataStore,
         InMemorySharedStore sharedStore,
-        InMemoryEventBus eventBus)
+        InMemoryEventBus eventBus,
+        IUnitOfWork? unitOfWork = null)
     {
         var connectionRepo = new InMemoryUserConnectionRepository(dataStore);
         var privacyRepo = new InMemoryConnectionPrivacySettingsRepository(dataStore);
         var blockRepo = new InMemoryUserBlockRepository(dataStore);
         var userRepo = new InMemoryUserRepository(sharedStore);
         var membershipRepo = new InMemoryTerritoryMembershipRepository(sharedStore);
-        var unitOfWork = new InMemoryUnitOfWork();
+        unitOfWork ??= new InMemoryUnitOfWork();
         return new ConnectionService(
             connectionRepo,
             privacyRepo,

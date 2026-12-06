@@ -91,8 +91,9 @@ public sealed class ConnectionService
             DateTime.UtcNow);
 
         await _connectionRepository.AddAsync(connection, cancellationToken);
-        await _unitOfWork.CommitAsync(cancellationToken);
 
+        // O aviso vai para o outbox, que só é gravado no commit: publicar antes de gravar (no Postgres,
+        // publicar depois deixava a mensagem do outbox sem salvar e o aviso nunca chegava).
         await _eventBus.PublishAsync(
             new ConnectionRequestedEvent(
                 connection.Id,
@@ -101,6 +102,7 @@ public sealed class ConnectionService
                 territoryId,
                 DateTime.UtcNow),
             cancellationToken);
+        await _unitOfWork.CommitAsync(cancellationToken);
 
         return Result<UserConnection>.Success(connection);
     }
@@ -122,7 +124,6 @@ public sealed class ConnectionService
 
         connection.Accept(DateTime.UtcNow);
         await _connectionRepository.UpdateAsync(connection, cancellationToken);
-        await _unitOfWork.CommitAsync(cancellationToken);
 
         await _eventBus.PublishAsync(
             new ConnectionAcceptedEvent(
@@ -131,6 +132,7 @@ public sealed class ConnectionService
                 userId,
                 DateTime.UtcNow),
             cancellationToken);
+        await _unitOfWork.CommitAsync(cancellationToken);
 
         return Result<UserConnection>.Success(connection);
     }

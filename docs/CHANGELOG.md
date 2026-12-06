@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — curadoria valida lugares e alertas no app (2026-12-06)
+
+- Gestão ganhou "Lugares e alertas para validar": lista os lugares sugeridos no mapa (com quantos moradores confirmaram) e os alertas pendentes do território, com Aprovar e Recusar. A API já tinha os dois `PATCH .../validation`, mas nenhuma tela os usava; sugestões ficavam paradas em "sugerido".
+- API: lugar validado passa a ser público (antes continuava só para moradores e o visitante não o via).
+- Testes: `curation_validations_test.dart` (fila e decisão) e `MapServiceEdgeCasesTests.ValidateAsync_Validated_MakesThePlaceVisibleToVisitors`.
+
 ### Corrigido — mapa vazio no Postgres: tabelas do feed nunca criadas (2026-12-06)
 
 - `post_geo_anchors` e `post_assets` são usadas pelo módulo de feed, mas nenhuma migração as criava (só as migrações do `ArahDbContext` rodam). No piloto, `GET map/pins` respondia 500 ("relation post_geo_anchors does not exist") e o mapa ficava sem pontos. A migração `20261206120000_CreatePostGeoAnchorsAndPostAssets` cria as duas. Conferidas as 107 tabelas mapeadas pelos módulos: eram as únicas faltando. Relatado no teste do piloto (pin no mapa).

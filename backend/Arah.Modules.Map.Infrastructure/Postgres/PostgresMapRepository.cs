@@ -47,6 +47,17 @@ public sealed class PostgresMapRepository : IMapRepository
         }
 
         record.Status = status;
+        // Lugar validado pela curadoria vira lugar oficial: aparece para todos (a sugestão nasce só para
+        // moradores). Sem isso, o visitante nunca via nem os lugares aprovados.
+        if (status == MapEntityStatus.Validated)
+        {
+            record.Visibility = MapEntityVisibility.Public;
+        }
+        else if (status == MapEntityStatus.Rejected)
+        {
+            // Recusado depois de validado não pode continuar público.
+            record.Visibility = MapEntityVisibility.ResidentsOnly;
+        }
     }
 
     public async Task IncrementConfirmationAsync(Guid entityId, CancellationToken cancellationToken)

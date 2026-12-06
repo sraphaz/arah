@@ -1,3 +1,4 @@
+using Arah.Domain.Membership;
 using Arah.Application.Common;
 using Arah.Application.Services;
 using Arah.Modules.Map.Domain;
@@ -80,6 +81,63 @@ public sealed class MapServiceEdgeCasesTests
         Assert.Contains(authorList, e => e.Id == suggested.Value!.Id);
         Assert.Contains(authorPage.Items, e => e.Id == suggested.Value!.Id);
         Assert.DoesNotContain(otherList, e => e.Id == suggested.Value!.Id);
+    }
+
+    [Fact]
+    public async Task ValidateAsync_Validated_MakesThePlaceVisibleToVisitors()
+    {
+        var ds = new InMemoryDataStore();
+        var sharedStore = new InMemorySharedStore();
+        var svc = CreateService(ds, sharedStore);
+        var author = Guid.NewGuid();
+        var visitor = Guid.NewGuid();
+        var suggested = await svc.SuggestAsync(TerritoryB, author, "Praça da matriz", "espaço público", -23.0, -45.0, CancellationToken.None);
+        Assert.True(suggested.IsSuccess, suggested.Error);
+        Assert.DoesNotContain(await svc.ListEntitiesAsync(TerritoryB, visitor, CancellationToken.None), e => e.Id == suggested.Value!.Id);
+
+        var ok = await svc.ValidateAsync(TerritoryB, suggested.Value!.Id, Guid.NewGuid(), MapEntityStatus.Validated, CancellationToken.None);
+
+        Assert.True(ok);
+        var visible = await svc.ListEntitiesAsync(TerritoryB, visitor, CancellationToken.None);
+        var place = Assert.Single(visible, e => e.Id == suggested.Value!.Id);
+        Assert.Equal(MapEntityStatus.Validated, place.Status);
+    }
+
+    [Fact]
+    public async Task ValidateAsync_RejectedAfterValidated_HidesThePlaceFromVisitorsAgain()
+    {
+        var ds = new InMemoryDataStore();
+        var sharedStore = new InMemorySharedStore();
+        var svc = CreateService(ds, sharedStore);
+        var visitor = Guid.NewGuid();
+        var suggested = await svc.SuggestAsync(TerritoryB, Guid.NewGuid(), "Quiosque", "estabelecimento", -23.0, -45.0, CancellationToken.None);
+        Assert.True(suggested.IsSuccess, suggested.Error);
+        var id = suggested.Value!.Id;
+
+        Assert.True(await svc.ValidateAsync(TerritoryB, id, Guid.NewGuid(), MapEntityStatus.Validated, CancellationToken.None));
+        Assert.True(await svc.ValidateAsync(TerritoryB, id, Guid.NewGuid(), MapEntityStatus.Rejected, CancellationToken.None));
+
+        Assert.DoesNotContain(await svc.ListEntitiesAsync(TerritoryB, visitor, CancellationToken.None), e => e.Id == id);
+    }
+
+    [Fact]
+    public async Task ListEntitiesAsync_CuratorWithoutResidency_SeesOthersSuggestions()
+    {
+        var ds = new InMemoryDataStore();
+        var sharedStore = new InMemorySharedStore();
+        var svc = CreateService(ds, sharedStore);
+        var curator = Guid.NewGuid();
+        var membership = new TerritoryMembership(Guid.NewGuid(), curator, TerritoryB, MembershipRole.Visitor,
+            ResidencyVerification.None, null, null, DateTime.UtcNow);
+        sharedStore.Memberships.Add(membership);
+        sharedStore.MembershipCapabilities.Add(new MembershipCapability(
+            Guid.NewGuid(), membership.Id, MembershipCapabilityType.Curator, DateTime.UtcNow, curator, membership.Id, "teste"));
+        var suggested = await svc.SuggestAsync(TerritoryB, Guid.NewGuid(), "Feira", "espaço público", -23.0, -45.0, CancellationToken.None);
+        Assert.True(suggested.IsSuccess, suggested.Error);
+
+        var list = await svc.ListEntitiesAsync(TerritoryB, curator, CancellationToken.None);
+
+        Assert.Contains(list, e => e.Id == suggested.Value!.Id);
     }
 
     [Fact]

@@ -4882,6 +4882,84 @@ abstract class AppLocalizations {
   /// **'Quem publicou só pode apagar e publicar de novo.'**
   String get featurePostEditingDisabledDetail;
 
+  /// No description provided for @validationsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lugares e alertas para validar'**
+  String get validationsTitle;
+
+  /// No description provided for @validationsLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Moradores sugerem lugares e avisam de alertas. Aprovar um lugar o torna oficial e visível para todos; aprovar um alerta o publica no feed quando o território mostra alertas no feed.'**
+  String get validationsLead;
+
+  /// No description provided for @validationsManageHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lugares sugeridos no mapa e alertas'**
+  String get validationsManageHint;
+
+  /// No description provided for @validationsEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada esperando validação.'**
+  String get validationsEmpty;
+
+  /// No description provided for @validationsLoadError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar o que espera validação.'**
+  String get validationsLoadError;
+
+  /// No description provided for @validationsPlaces.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lugares sugeridos'**
+  String get validationsPlaces;
+
+  /// No description provided for @validationsAlerts.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alertas'**
+  String get validationsAlerts;
+
+  /// No description provided for @validationApprove.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aprovar'**
+  String get validationApprove;
+
+  /// No description provided for @validationReject.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recusar'**
+  String get validationReject;
+
+  /// No description provided for @validationApproved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aprovado.'**
+  String get validationApproved;
+
+  /// No description provided for @validationRejected.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recusado.'**
+  String get validationRejected;
+
+  /// No description provided for @validationError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível registrar a decisão. Tente de novo.'**
+  String get validationError;
+
+  /// No description provided for @validationConfirmations.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{nenhuma confirmação} =1{1 confirmação} other{{count} confirmações}}'**
+  String validationConfirmations(int count);
+
   /// No description provided for @mapPickHint.
   ///
   /// In pt, this message translates to:

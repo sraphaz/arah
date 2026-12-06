@@ -51,7 +51,13 @@ public sealed class InMemoryMapRepository : IMapRepository
             entity.Latitude,
             entity.Longitude,
             status,
-            entity.Visibility,
+            // Lugar validado pela curadoria vira lugar oficial: aparece para todos; recusado volta a ser só de moradores.
+            status switch
+            {
+                MapEntityStatus.Validated => MapEntityVisibility.Public,
+                MapEntityStatus.Rejected => MapEntityVisibility.ResidentsOnly,
+                _ => entity.Visibility,
+            },
             entity.ConfirmationCount,
             entity.CreatedAtUtc);
         _dataStore.MapEntities.Add(updated);

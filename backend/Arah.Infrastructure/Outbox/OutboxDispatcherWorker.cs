@@ -75,7 +75,6 @@ public sealed class OutboxDispatcherWorker : BackgroundService, IRecurringJob
     {
         using var scope = _scopeFactory.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<ArahDbContext>();
-        var inboxRepository = scope.ServiceProvider.GetRequiredService<INotificationInboxRepository>();
         var now = DateTime.UtcNow;
 
         var messages = await dbContext.OutboxMessages
@@ -90,39 +89,41 @@ public sealed class OutboxDispatcherWorker : BackgroundService, IRecurringJob
             return;
         }
 
-        var preferencesRepository = scope.ServiceProvider.GetRequiredService<IUserPreferencesRepository>();
-        var emailQueueService = scope.ServiceProvider.GetService<EmailQueueService>();
-        var userRepository = scope.ServiceProvider.GetService<IUserRepository>();
-        var notificationConfigService = scope.ServiceProvider.GetService<Arah.Application.Services.Notifications.NotificationConfigService>();
         var configuration = scope.ServiceProvider.GetService<Microsoft.Extensions.Configuration.IConfiguration>();
-        var pushService = scope.ServiceProvider.GetService<PushNotificationService>();
         var baseUrl = scope.ServiceProvider.GetService<Arah.Application.Common.PublicLinks>()?.BaseUrl
             ?? configuration?[Arah.Application.Common.PublicLinks.ConfigurationKey] ?? string.Empty;
 
         foreach (var message in messages)
         {
             var pushes = new List<PendingPush>();
+            // Um escopo por mensagem: o aviso vai para o DbContext do módulo de notificações, que só o
+            // IUnitOfWork grava. Antes só o ArahDbContext era salvo e o aviso se perdia (a mensagem ficava
+            // como processada e a caixa de entrada vazia). Com escopo próprio, uma falha não contamina a próxima.
+            using var messageScope = _scopeFactory.CreateScope();
+            var services = messageScope.ServiceProvider;
             try
             {
                 await HandleMessageAsync(
                     message,
                     pushes,
-                    inboxRepository,
-                    preferencesRepository,
-                    emailQueueService,
-                    userRepository,
-                    notificationConfigService,
+                    services.GetRequiredService<INotificationInboxRepository>(),
+                    services.GetRequiredService<IUserPreferencesRepository>(),
+                    services.GetService<EmailQueueService>(),
+                    services.GetService<IUserRepository>(),
+                    services.GetService<Arah.Application.Services.Notifications.NotificationConfigService>(),
                     baseUrl,
                     stoppingToken);
+                await services.GetRequiredService<IUnitOfWork>().CommitAsync(stoppingToken);
                 message.ProcessedAtUtc = DateTime.UtcNow;
                 message.LastError = null;
                 message.ProcessAfterUtc = null;
                 await dbContext.SaveChangesAsync(stoppingToken);
                 // Push só depois de gravar o aviso: uma nova tentativa da mensagem não manda push repetido.
-                await SendPushesAsync(pushService, pushes, stoppingToken);
+                await SendPushesAsync(services.GetService<PushNotificationService>(), pushes, stoppingToken);
             }
             catch (DbUpdateException ex) when (IsUniqueViolation(ex))
             {
+                // Aviso desta mensagem já gravado numa tentativa anterior.
                 message.ProcessedAtUtc = DateTime.UtcNow;
                 message.LastError = null;
                 message.ProcessAfterUtc = null;

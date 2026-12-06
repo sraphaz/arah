@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — avisos do app nunca chegavam à caixa de entrada (2026-12-06)
+
+- O despachante do outbox gravava só o `ArahDbContext`; o aviso fica no `DbContext` do módulo de notificações e se perdia, com a mensagem marcada como processada. Agora cada mensagem tem escopo próprio e grava pela unidade de trabalho (todos os módulos) antes de marcar como processada. Achado ao popular o território de demonstração do piloto: nenhum dos 7 usuários tinha aviso.
+
 ### Corrigido — criar evento ou ponto no mapa dava erro 500 no Postgres (2026-12-06)
 
 - `territory_events` e `map_entities` não tinham valor padrão para `RowVersion` (NOT NULL) e o EF não envia essa coluna no INSERT. A migração `20261206010000_DefaultRowVersionEventsAndMap` passa a gerar o valor no banco, como já era feito em memberships e posts. Achado ao popular o território de demonstração do piloto.

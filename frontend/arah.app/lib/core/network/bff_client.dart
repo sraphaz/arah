@@ -85,6 +85,10 @@ class BffClient {
             if (newToken != null && newToken.isNotEmpty) {
               options.headers['Authorization'] = 'Bearer $newToken';
               options.extra[_authRetriedKey] = true;
+              // Corpo multipart já foi consumido no primeiro envio: reenviar uma cópia.
+              if (options.data is FormData) {
+                options.data = (options.data as FormData).clone();
+              }
               try {
                 return handler.resolve(await dio.fetch(options));
               } on DioException catch (retryError) {

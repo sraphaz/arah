@@ -67,4 +67,23 @@ void main() {
     await expectLater(client.get('feed', 'territory-feed'), throwsA(anything));
     expect(loggedOut, isTrue);
   });
+
+  test('upload multipart com token vencido é reenviado com o token novo', () async {
+    final client = BffClient(
+      config: config,
+      accessToken: 'velho',
+      onRefreshToken: () async => 'novo',
+    );
+    final adapter = _TokenAdapter();
+    client.dio.httpClientAdapter = adapter;
+
+    final response = await client.postMultipart(
+      'media',
+      'upload',
+      formData: FormData.fromMap({'file': MultipartFile.fromBytes([1, 2, 3], filename: 'a.jpg')}),
+    );
+
+    expect(response.statusCode, 200);
+    expect(adapter.calls, 2);
+  });
 }

@@ -21,6 +21,7 @@ class AuthStateNotifier extends AsyncNotifier<AuthSession?> {
   }
 
   Future<void> login({required String email, required String password}) async {
+    _sessionGeneration++;
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
       final session = await ref.read(authRepositoryProvider).login(email: email, password: password);
@@ -30,6 +31,7 @@ class AuthStateNotifier extends AsyncNotifier<AuthSession?> {
 
   /// Criar conta: signup com email + displayName + senha (auth/signup; senha armazenada em hash).
   Future<void> signUp({required String email, required String displayName, required String password}) async {
+    _sessionGeneration++;
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
       final session = await ref.read(authRepositoryProvider).signUp(email: email, displayName: displayName, password: password);
@@ -38,6 +40,7 @@ class AuthStateNotifier extends AsyncNotifier<AuthSession?> {
   }
 
   Future<void> loginWithGoogle() async {
+    _sessionGeneration++;
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
       final session = await ref.read(authRepositoryProvider).loginWithGoogle();
@@ -46,6 +49,7 @@ class AuthStateNotifier extends AsyncNotifier<AuthSession?> {
   }
 
   Future<void> logout() async {
+    _sessionGeneration++;
     // Antes de limpar a sessão: tira este aparelho do push da conta (a chamada precisa do login).
     try {
       await ref.read(pushDeviceRegistryProvider).unregister();
@@ -60,19 +64,26 @@ class AuthStateNotifier extends AsyncNotifier<AuthSession?> {
 
   Future<String?>? _refreshing;
 
+  /// Muda a cada login, cadastro, logout ou troca de sessão: uma renovação que voltar depois disso não
+  /// pode reautenticar quem saiu nem misturar contas.
+  int _sessionGeneration = 0;
+
   /// Renova o acesso uma vez só, mesmo com vários pedidos recebendo 401 ao mesmo tempo: o refresh
   /// token é trocado a cada uso, e duas renovações em paralelo invalidariam a sessão.
   Future<String?> refreshAccessToken() => _refreshing ??= _refresh().whenComplete(() => _refreshing = null);
 
   Future<String?> _refresh() async {
-    final session = await ref.read(authRepositoryProvider).refresh();
-    if (session == null || session.accessToken.isEmpty) return null;
+    final generation = _sessionGeneration;
+    bool stillCurrent() => generation == _sessionGeneration;
+    final session = await ref.read(authRepositoryProvider).refresh(stillCurrent: stillCurrent);
+    if (session == null || session.accessToken.isEmpty || !stillCurrent()) return null;
     final user = state.valueOrNull?.user ?? session.user;
     state = AsyncData(AuthSession(user: user, accessToken: session.accessToken));
     return session.accessToken;
   }
 
   void setSession(AuthSession? session) {
+    _sessionGeneration++;
     state = AsyncData(session);
   }
 }

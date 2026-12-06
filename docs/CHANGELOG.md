@@ -52,6 +52,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 - `territory_events` e `map_entities` não tinham valor padrão para `RowVersion` (NOT NULL) e o EF não envia essa coluna no INSERT. A migração `20261206010000_DefaultRowVersionEventsAndMap` passa a gerar o valor no banco, como já era feito em memberships e posts. Achado ao popular o território de demonstração do piloto.
 
+### Adicionado — curadoria liga os recursos do território pelo app (2026-12-06)
+
+- Território novo nasce sem nenhum recurso ligado, e não havia tela para ligar: mercado, chat, conexões e fotos ficavam inacessíveis pelo app num território fundado do zero. Nova tela **Recursos do território**, na Gestão da curadoria, liga e desliga cada recurso (`territories/{id}/features`). Achado na varredura pedida após o teste do piloto.
+
 ### Adicionado — versão web do app no Firebase Hosting gratuito (2026-12-05)
 
 - `infrastructure/gcp-free/deploy-web-hosting.py` publica o `arah-web.zip` da última release no Firebase Hosting do projeto (plano gratuito), pela API REST com o token do `gcloud`, sem `firebase-tools` nem chave guardada. Rotas da SPA voltam para o `index.html`.

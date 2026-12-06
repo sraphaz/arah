@@ -4720,6 +4720,168 @@ abstract class AppLocalizations {
   /// **'Sugerir lugar'**
   String get mapSuggestPlace;
 
+  /// No description provided for @featuresTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recursos do território'**
+  String get featuresTitle;
+
+  /// No description provided for @featuresLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Território novo começa com tudo desligado. Ligue o que a comunidade vai usar; dá para mudar a qualquer momento.'**
+  String get featuresLead;
+
+  /// No description provided for @featuresManageHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mercado, chat, conexões e mais'**
+  String get featuresManageHint;
+
+  /// No description provided for @featuresLoadError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar os recursos.'**
+  String get featuresLoadError;
+
+  /// No description provided for @featuresSaveError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível salvar. Tente de novo.'**
+  String get featuresSaveError;
+
+  /// No description provided for @featureMarketplace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mercado'**
+  String get featureMarketplace;
+
+  /// No description provided for @featureMarketplaceDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Moradores abrem lojas e vendem produtos e serviços.'**
+  String get featureMarketplaceDetail;
+
+  /// No description provided for @featureChat.
+  ///
+  /// In pt, this message translates to:
+  /// **'Chat'**
+  String get featureChat;
+
+  /// No description provided for @featureChatDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Liga as conversas do território.'**
+  String get featureChatDetail;
+
+  /// No description provided for @featureChatPublicChannel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Canal público'**
+  String get featureChatPublicChannel;
+
+  /// No description provided for @featureChatPublicChannelDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conversa aberta a quem visita o território.'**
+  String get featureChatPublicChannelDetail;
+
+  /// No description provided for @featureChatResidentsChannel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Canal dos moradores'**
+  String get featureChatResidentsChannel;
+
+  /// No description provided for @featureChatResidentsChannelDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conversa só de moradores.'**
+  String get featureChatResidentsChannelDetail;
+
+  /// No description provided for @featureChatGroups.
+  ///
+  /// In pt, this message translates to:
+  /// **'Grupos'**
+  String get featureChatGroups;
+
+  /// No description provided for @featureChatGroupsDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Moradores verificados criam grupos.'**
+  String get featureChatGroupsDetail;
+
+  /// No description provided for @featureChatDm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mensagens diretas'**
+  String get featureChatDm;
+
+  /// No description provided for @featureChatDmDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conversa entre duas pessoas.'**
+  String get featureChatDmDetail;
+
+  /// No description provided for @featureConnections.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conexões'**
+  String get featureConnections;
+
+  /// No description provided for @featureConnectionsDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pessoas se conectam umas com as outras.'**
+  String get featureConnectionsDetail;
+
+  /// No description provided for @featureAlertPosts.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alertas no feed'**
+  String get featureAlertPosts;
+
+  /// No description provided for @featureAlertPostsDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Posts do tipo alerta aparecem no feed.'**
+  String get featureAlertPostsDetail;
+
+  /// No description provided for @featureEventPosts.
+  ///
+  /// In pt, this message translates to:
+  /// **'Eventos no feed'**
+  String get featureEventPosts;
+
+  /// No description provided for @featureEventPostsDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Eventos aparecem no feed.'**
+  String get featureEventPostsDetail;
+
+  /// No description provided for @featureImages.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fotos nos posts'**
+  String get featureImages;
+
+  /// No description provided for @featureImagesDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Moradores anexam fotos.'**
+  String get featureImagesDetail;
+
+  /// No description provided for @featurePostEditingDisabled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Travar edição de posts'**
+  String get featurePostEditingDisabled;
+
+  /// No description provided for @featurePostEditingDisabledDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem publicou só pode apagar e publicar de novo.'**
+  String get featurePostEditingDisabledDetail;
+
   /// No description provided for @mapPickHint.
   ///
   /// In pt, this message translates to:

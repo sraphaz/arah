@@ -2472,6 +2472,87 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mapSuggestPlace => 'Suggest a place';
 
   @override
+  String get featuresTitle => 'Territory features';
+
+  @override
+  String get featuresLead => 'A new territory starts with everything off. Turn on what the community will use; you can change it anytime.';
+
+  @override
+  String get featuresManageHint => 'Market, chat, connections and more';
+
+  @override
+  String get featuresLoadError => 'Could not load the features.';
+
+  @override
+  String get featuresSaveError => 'Could not save. Try again.';
+
+  @override
+  String get featureMarketplace => 'Market';
+
+  @override
+  String get featureMarketplaceDetail => 'Residents open stores and sell products and services.';
+
+  @override
+  String get featureChat => 'Chat';
+
+  @override
+  String get featureChatDetail => 'Turns on conversations in the territory.';
+
+  @override
+  String get featureChatPublicChannel => 'Public channel';
+
+  @override
+  String get featureChatPublicChannelDetail => 'Open conversation for anyone visiting the territory.';
+
+  @override
+  String get featureChatResidentsChannel => 'Residents channel';
+
+  @override
+  String get featureChatResidentsChannelDetail => 'Residents-only conversation.';
+
+  @override
+  String get featureChatGroups => 'Groups';
+
+  @override
+  String get featureChatGroupsDetail => 'Verified residents create groups.';
+
+  @override
+  String get featureChatDm => 'Direct messages';
+
+  @override
+  String get featureChatDmDetail => 'One-to-one conversations.';
+
+  @override
+  String get featureConnections => 'Connections';
+
+  @override
+  String get featureConnectionsDetail => 'People connect with each other.';
+
+  @override
+  String get featureAlertPosts => 'Alerts in the feed';
+
+  @override
+  String get featureAlertPostsDetail => 'Alert posts show up in the feed.';
+
+  @override
+  String get featureEventPosts => 'Events in the feed';
+
+  @override
+  String get featureEventPostsDetail => 'Events show up in the feed.';
+
+  @override
+  String get featureImages => 'Photos in posts';
+
+  @override
+  String get featureImagesDetail => 'Residents attach photos.';
+
+  @override
+  String get featurePostEditingDisabled => 'Lock post editing';
+
+  @override
+  String get featurePostEditingDisabledDetail => 'Authors can only delete and post again.';
+
+  @override
   String get mapPickHint => 'Tap the map where the place is.';
 
   @override

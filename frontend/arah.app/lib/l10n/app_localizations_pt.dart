@@ -2480,6 +2480,87 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mapSuggestPlace => 'Sugerir lugar';
 
   @override
+  String get featuresTitle => 'Recursos do território';
+
+  @override
+  String get featuresLead => 'Território novo começa com tudo desligado. Ligue o que a comunidade vai usar; dá para mudar a qualquer momento.';
+
+  @override
+  String get featuresManageHint => 'Mercado, chat, conexões e mais';
+
+  @override
+  String get featuresLoadError => 'Não foi possível carregar os recursos.';
+
+  @override
+  String get featuresSaveError => 'Não foi possível salvar. Tente de novo.';
+
+  @override
+  String get featureMarketplace => 'Mercado';
+
+  @override
+  String get featureMarketplaceDetail => 'Moradores abrem lojas e vendem produtos e serviços.';
+
+  @override
+  String get featureChat => 'Chat';
+
+  @override
+  String get featureChatDetail => 'Liga as conversas do território.';
+
+  @override
+  String get featureChatPublicChannel => 'Canal público';
+
+  @override
+  String get featureChatPublicChannelDetail => 'Conversa aberta a quem visita o território.';
+
+  @override
+  String get featureChatResidentsChannel => 'Canal dos moradores';
+
+  @override
+  String get featureChatResidentsChannelDetail => 'Conversa só de moradores.';
+
+  @override
+  String get featureChatGroups => 'Grupos';
+
+  @override
+  String get featureChatGroupsDetail => 'Moradores verificados criam grupos.';
+
+  @override
+  String get featureChatDm => 'Mensagens diretas';
+
+  @override
+  String get featureChatDmDetail => 'Conversa entre duas pessoas.';
+
+  @override
+  String get featureConnections => 'Conexões';
+
+  @override
+  String get featureConnectionsDetail => 'Pessoas se conectam umas com as outras.';
+
+  @override
+  String get featureAlertPosts => 'Alertas no feed';
+
+  @override
+  String get featureAlertPostsDetail => 'Posts do tipo alerta aparecem no feed.';
+
+  @override
+  String get featureEventPosts => 'Eventos no feed';
+
+  @override
+  String get featureEventPostsDetail => 'Eventos aparecem no feed.';
+
+  @override
+  String get featureImages => 'Fotos nos posts';
+
+  @override
+  String get featureImagesDetail => 'Moradores anexam fotos.';
+
+  @override
+  String get featurePostEditingDisabled => 'Travar edição de posts';
+
+  @override
+  String get featurePostEditingDisabledDetail => 'Quem publicou só pode apagar e publicar de novo.';
+
+  @override
   String get mapPickHint => 'Toque no mapa onde fica o lugar.';
 
   @override

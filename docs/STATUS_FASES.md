@@ -164,6 +164,7 @@ Legenda: ✅ pronto no código (com testes) · 🔄 1ª entrega no ar, com próx
 - **Sessão do app**: 🔄 401 renova o acesso e repete o pedido (antes deslogava após 1 h); verificação no piloto após o deploy
 - **Loja do morador no marketplace**: 🔄 abrir a própria loja faz o opt-in (antes nenhum morador conseguia); verificação no piloto após o deploy
 - **Eventos e mapa no Postgres (FASE54)**: 🔄 migração com valor padrão de `RowVersion` (criar evento/ponto no mapa dava 500); verificação no piloto após o deploy
+- **Recursos do território no app**: 🔄 tela da curadoria para ligar mercado, chat, conexões etc. (antes só pela API); verificação no piloto após o deploy
 - **Teste de fumaça do piloto**: ✅ health, login social protegido, cadastro, foto e exclusão de conta OK em `arah-piloto`
 - **Como testar o piloto (README)**: ✅ APK mais recente, instalação no Android, conta e feedback
 

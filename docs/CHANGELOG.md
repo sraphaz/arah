@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — busca do marketplace voltava 409 no Postgres (2026-12-06)
+
+- A busca combinada (lojas e itens) rodava as duas consultas em paralelo no mesmo `DbContext`, o que o EF recusa ("A second operation was started on this context"). Agora roda uma depois da outra. Achado ao popular o território de demonstração do piloto.
+
 ### Corrigido — votações nasciam em rascunho e ninguém conseguia votar (2026-12-06)
 
 - Não havia endpoint para abrir uma votação (`Voting.Open()` só era chamado nos testes), então toda votação ficava em rascunho e o voto voltava 400 ("Voting is not open"). Agora a votação abre ao ser criada quando não tem início marcado ou o início já passou; com início no futuro, abre no primeiro voto a partir dessa hora. Achado ao popular o território de demonstração do piloto.

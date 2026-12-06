@@ -73,3 +73,83 @@ public sealed class MarketplaceSearchServiceEdgeCasesTests
         Assert.Equal(0, result.Value.TotalCount);
     }
 }
+
+/// <summary>
+/// No Postgres os repositórios do marketplace dividem o DbContext, que recusa duas consultas ao mesmo tempo.
+/// O guarda abaixo falha se a busca combinada consultar em paralelo.
+/// </summary>
+public sealed class MarketplaceSearchAllSequentialTests
+{
+    private static readonly Guid TerritoryB = Guid.Parse("22222222-2222-2222-2222-222222222222");
+
+    internal sealed class SharedContextGuard
+    {
+        private int _active;
+
+        public async Task<T> RunAsync<T>(Func<Task<T>> work)
+        {
+            if (Interlocked.Increment(ref _active) > 1)
+            {
+                Interlocked.Decrement(ref _active);
+                throw new InvalidOperationException("A second operation was started on this context instance.");
+            }
+
+            try
+            {
+                await Task.Delay(5);
+                return await work();
+            }
+            finally
+            {
+                Interlocked.Decrement(ref _active);
+            }
+        }
+    }
+
+    public class GuardedProxy<T> : System.Reflection.DispatchProxy where T : class
+    {
+        public T Inner { get; set; } = default!;
+        public SharedContextGuard Guard { get; set; } = default!;
+
+        protected override object? Invoke(System.Reflection.MethodInfo? targetMethod, object?[]? args)
+        {
+            var result = targetMethod!.Invoke(Inner, args);
+            if (result is Task task && targetMethod.ReturnType.IsGenericType)
+            {
+                var resultType = targetMethod.ReturnType.GetGenericArguments()[0];
+                var run = typeof(GuardedProxy<T>).GetMethod(nameof(Wrap), System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+                    .MakeGenericMethod(resultType);
+                return run.Invoke(this, new object[] { task });
+            }
+
+            return result;
+        }
+
+        private Task<TResult> Wrap<TResult>(Task task) => Guard.RunAsync(() => (Task<TResult>)task);
+
+        public static T Create(T inner, SharedContextGuard guard)
+        {
+            var proxy = Create<T, GuardedProxy<T>>();
+            var typed = (GuardedProxy<T>)(object)proxy;
+            typed.Inner = inner;
+            typed.Guard = guard;
+            return proxy;
+        }
+    }
+
+    [Fact]
+    public async Task SearchAllAsync_QueriesOneAtATime()
+    {
+        var ds = new InMemoryDataStore();
+        var guard = new SharedContextGuard();
+        var svc = new MarketplaceSearchService(
+            GuardedProxy<Arah.Modules.Marketplace.Application.Interfaces.IStoreRepository>.Create(new InMemoryStoreRepository(ds), guard),
+            GuardedProxy<Arah.Modules.Marketplace.Application.Interfaces.IStoreItemRepository>.Create(new InMemoryStoreItemRepository(ds), guard),
+            GuardedProxy<Arah.Modules.Marketplace.Application.Interfaces.IStoreRatingRepository>.Create(new InMemoryStoreRatingRepository(ds), guard),
+            GuardedProxy<Arah.Modules.Marketplace.Application.Interfaces.IStoreItemRatingRepository>.Create(new InMemoryStoreItemRatingRepository(ds), guard));
+
+        var result = await svc.SearchAllAsync(TerritoryB, new SearchFilters(), new PaginationParameters(1, 10), CancellationToken.None);
+
+        Assert.True(result.IsSuccess, result.Error);
+    }
+}

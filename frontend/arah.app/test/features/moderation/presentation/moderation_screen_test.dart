@@ -84,6 +84,8 @@ void main() {
     // Na curadoria = 1 (revisão humana), Decididos = 1 (concluído).
     expect(find.text('1'), findsNWidgets(2));
     expect(find.text('Aprovar'), findsOneWidget);
+    // A Gestão ganhou o atalho de Recursos do território: o segundo item da fila fica mais abaixo.
+    await tester.scrollUntilVisible(find.text('Concluído'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.text('Concluído'), findsOneWidget);
   });
 

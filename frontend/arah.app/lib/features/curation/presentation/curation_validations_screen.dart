@@ -77,8 +77,8 @@ class _CurationValidationsScreenState extends ConsumerState<CurationValidationsS
             child: LayoutBuilder(
               builder: (context, constraints) => SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: SizedBox(
+                  height: constraints.maxHeight,
                   child: ArahPageMessage(
                     child: ArahEmptyState(
                       symbol: 'check_circle',

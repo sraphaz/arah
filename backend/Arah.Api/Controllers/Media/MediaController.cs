@@ -20,13 +20,16 @@ public sealed class MediaController : ControllerBase
 {
     private readonly MediaService _mediaService;
     private readonly CurrentUserAccessor _currentUserAccessor;
+    private readonly MediaAccessService _mediaAccess;
 
     public MediaController(
         MediaService mediaService,
-        CurrentUserAccessor currentUserAccessor)
+        CurrentUserAccessor currentUserAccessor,
+        MediaAccessService mediaAccess)
     {
         _mediaService = mediaService;
         _currentUserAccessor = currentUserAccessor;
+        _mediaAccess = mediaAccess;
     }
 
     /// <summary>
@@ -138,9 +141,8 @@ public sealed class MediaController : ControllerBase
         }
 
         var mediaAsset = await _mediaService.GetMediaAssetAsync(id, cancellationToken);
-        var access = HttpContext.RequestServices.GetRequiredService<MediaAccessService>();
         if (mediaAsset is null || mediaAsset.IsDeleted ||
-            !await access.CanViewAsync(mediaAsset, userContext.User.Id, cancellationToken))
+            !await _mediaAccess.CanViewAsync(mediaAsset, userContext.User.Id, cancellationToken))
         {
             return (null, NotFound(new { error = "Mídia não encontrada." }));
         }

@@ -276,7 +276,9 @@ public sealed class TerritoryDataSourceService
                 new Models.AuditEntry($"datasource.run.{source.Code}", actorUserId, territory.Id, territory.Id, nowUtc),
                 cancellationToken);
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
+        // Timeout do HttpClient também é OperationCanceledException: só é cancelamento de verdade quando o
+        // token de quem chamou foi cancelado; senão é falha da fonte (registra e tenta de novo depois).
+        catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
             // Falhou: tenta de novo mais cedo, dobrando a espera a cada falha, sem passar da frequência normal.
             var failures = setting.ConsecutiveFailures + 1;
@@ -293,9 +295,10 @@ public sealed class TerritoryDataSourceService
         }
 
         after = after with { UpdatedAtUtc = nowUtc };
-        await _store.UpsertSettingAsync(after, cancellationToken);
+        // Só o resultado da execução: se a curadoria mudou a fonte enquanto ela rodava, a mudança fica.
+        await _store.RecordRunAsync(after, cancellationToken);
         await _unitOfWork.CommitAsync(cancellationToken);
-        return after;
+        return await _store.GetSettingAsync(territory.Id, source.Code, cancellationToken) ?? after;
     }
 
     private async Task<DataSourceRunResult> SeedPlacesAsync(

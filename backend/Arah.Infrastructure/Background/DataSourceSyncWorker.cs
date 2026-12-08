@@ -59,7 +59,7 @@ public sealed class DataSourceSyncWorker : BackgroundService, IRecurringJob
             {
                 await RunOnceAsync(stoppingToken);
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
             {
                 _logger.LogError(ex, "Error running territory data sources");
             }

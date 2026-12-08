@@ -14,7 +14,17 @@ public interface ITerritoryDataSourceStore
 
     Task<TerritoryDataSourceSetting?> GetSettingAsync(Guid territoryId, string sourceCode, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Grava a escolha da curadoria (ligada, frequência, próxima execução, quem mudou). Não mexe no
+    /// resultado da última execução.
+    /// </summary>
     Task UpsertSettingAsync(TerritoryDataSourceSetting setting, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Grava o resultado de uma execução (última e próxima, status, erro, contagem, falhas seguidas).
+    /// Não mexe na escolha da curadoria: uma mudança feita enquanto a fonte rodava não se perde.
+    /// </summary>
+    Task RecordRunAsync(TerritoryDataSourceSetting run, CancellationToken cancellationToken);
 
     /// <summary>Identificadores externos já vistos (importados ou casados com um ponto existente).</summary>
     Task<IReadOnlySet<string>> ListExternalIdsAsync(Guid territoryId, string sourceCode, CancellationToken cancellationToken);

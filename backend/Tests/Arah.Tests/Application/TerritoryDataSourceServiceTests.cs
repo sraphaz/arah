@@ -1,3 +1,4 @@
+using Arah.Application.Common;
 using Arah.Application.Interfaces.DataSources;
 using Arah.Application.Services;
 using Arah.Application.Services.DataSources;
@@ -29,15 +30,20 @@ public sealed class TerritoryDataSourceServiceTests
     {
         public List<ExternalPlace> Places { get; } = new();
         public bool Fail { get; set; }
+        public bool TimeOut { get; set; }
+        public Func<Task>? DuringFetch { get; set; }
         public int Calls { get; private set; }
 
         public string SourceCode => ExternalDataSourceCatalog.OpenStreetMap;
 
-        public Task<IReadOnlyList<ExternalPlace>> FetchAsync(Territory territory, double defaultRadiusKm, CancellationToken cancellationToken)
+        public async Task<IReadOnlyList<ExternalPlace>> FetchAsync(Territory territory, double defaultRadiusKm, CancellationToken cancellationToken)
         {
             Calls++;
             if (Fail) throw new HttpRequestException("Overpass API returned HTTP 504.");
-            return Task.FromResult<IReadOnlyList<ExternalPlace>>(Places.ToList());
+            // Como o HttpClient faz no timeout: TaskCanceledException sem o token de quem chamou cancelado.
+            if (TimeOut) throw new TaskCanceledException("The request was canceled due to the configured HttpClient.Timeout.");
+            if (territory.Id == TerritoryA && DuringFetch is not null) await DuringFetch();
+            return Places.ToList();
         }
     }
 
@@ -277,6 +283,55 @@ public sealed class TerritoryDataSourceServiceTests
         setting = await f.Store.GetSettingAsync(TerritoryA, "osm", CancellationToken.None);
         Assert.Equal(2, setting!.ConsecutiveFailures);
         Assert.Equal(now.AddMinutes(31 + 60), setting.NextRunAtUtc);
+    }
+
+    [Fact]
+    public async Task RunDue_WhenTheSourceTimesOut_CountsAsAFailure_NotAsCancellation()
+    {
+        var f = new Fixture();
+        f.Connector.TimeOut = true;
+
+        await f.Service.RunDueAsync(DateTime.UtcNow, CancellationToken.None);
+
+        var setting = await f.Store.GetSettingAsync(TerritoryA, "osm", CancellationToken.None);
+        Assert.Equal(TerritoryDataSourceSetting.StatusError, setting!.LastStatus);
+        Assert.Equal(1, setting.ConsecutiveFailures);
+    }
+
+    [Fact]
+    public async Task RunDue_CurationChangeWhileTheSourceRuns_IsNotUndoneByTheRunResult()
+    {
+        var f = new Fixture();
+        f.Connector.Places.Add(Place("40", "Lugar Durante"));
+        f.Connector.DuringFetch = async () =>
+        {
+            var off = await f.Service.UpdateAsync(Curator, TerritoryA, "osm", false, 24 * 60, CancellationToken.None);
+            Assert.True(off.IsSuccess, off.Message);
+        };
+
+        await f.Service.RunDueAsync(DateTime.UtcNow, CancellationToken.None);
+
+        var setting = await f.Store.GetSettingAsync(TerritoryA, "osm", CancellationToken.None);
+        Assert.False(setting!.Enabled);
+        Assert.Equal(24 * 60, setting.RefreshMinutes);
+        Assert.Equal(TerritoryDataSourceSetting.StatusOk, setting.LastStatus);
+    }
+
+    [Fact]
+    public async Task ListPaged_WithADisabledSource_HidesItsSuggestionsBeforePagingAndCounting()
+    {
+        var f = new Fixture();
+        for (var i = 0; i < 5; i++)
+            f.Connector.Places.Add(Place($"p{i}", $"Lugar Paginado {i}", dLat: i * 0.001));
+        await f.Service.RunDueAsync(DateTime.UtcNow, CancellationToken.None);
+        var publicBefore = (await f.CreateMapService().ListEntitiesAsync(TerritoryA, null, CancellationToken.None)).Count;
+        Assert.True((await f.Service.UpdateAsync(Curator, TerritoryA, "osm", false, null, CancellationToken.None)).IsSuccess);
+
+        var page = await f.CreateMapService().ListEntitiesPagedAsync(TerritoryA, null, new PaginationParameters(1, 50), CancellationToken.None);
+
+        Assert.Equal(publicBefore - 5, page.TotalCount);
+        Assert.Equal(page.TotalCount, page.Items.Count);
+        Assert.DoesNotContain(page.Items, e => e.Name.StartsWith("Lugar Paginado", StringComparison.Ordinal));
     }
 
     [Fact]

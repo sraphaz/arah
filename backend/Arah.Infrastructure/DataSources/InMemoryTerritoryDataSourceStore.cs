@@ -21,7 +21,35 @@ public sealed class InMemoryTerritoryDataSourceStore : ITerritoryDataSourceStore
 
     public Task UpsertSettingAsync(TerritoryDataSourceSetting setting, CancellationToken cancellationToken)
     {
-        _settings[(setting.TerritoryId, Key(setting.SourceCode))] = setting;
+        _settings.AddOrUpdate(
+            (setting.TerritoryId, Key(setting.SourceCode)),
+            setting,
+            (_, current) => current with
+            {
+                Enabled = setting.Enabled,
+                RefreshMinutes = setting.RefreshMinutes,
+                NextRunAtUtc = setting.NextRunAtUtc,
+                UpdatedAtUtc = setting.UpdatedAtUtc,
+                UpdatedByUserId = setting.UpdatedByUserId
+            });
+        return Task.CompletedTask;
+    }
+
+    public Task RecordRunAsync(TerritoryDataSourceSetting run, CancellationToken cancellationToken)
+    {
+        _settings.AddOrUpdate(
+            (run.TerritoryId, Key(run.SourceCode)),
+            run,
+            (_, current) => current with
+            {
+                LastRunAtUtc = run.LastRunAtUtc,
+                NextRunAtUtc = run.NextRunAtUtc,
+                LastStatus = run.LastStatus,
+                LastError = run.LastError,
+                LastItemCount = run.LastItemCount,
+                ConsecutiveFailures = run.ConsecutiveFailures,
+                UpdatedAtUtc = run.UpdatedAtUtc
+            });
         return Task.CompletedTask;
     }
 

@@ -46,7 +46,32 @@ public sealed class PostgresTerritoryDataSourceStore : ITerritoryDataSourceStore
         return await reader.ReadAsync(cancellationToken) ? ReadSetting(reader) : null;
     }
 
-    public async Task UpsertSettingAsync(TerritoryDataSourceSetting setting, CancellationToken cancellationToken)
+    public Task UpsertSettingAsync(TerritoryDataSourceSetting setting, CancellationToken cancellationToken) =>
+        WriteAsync(setting,
+            """
+            "Enabled" = EXCLUDED."Enabled",
+            "RefreshMinutes" = EXCLUDED."RefreshMinutes",
+            "NextRunAtUtc" = EXCLUDED."NextRunAtUtc",
+            "UpdatedAtUtc" = EXCLUDED."UpdatedAtUtc",
+            "UpdatedByUserId" = EXCLUDED."UpdatedByUserId"
+            """,
+            cancellationToken);
+
+    public Task RecordRunAsync(TerritoryDataSourceSetting run, CancellationToken cancellationToken) =>
+        WriteAsync(run,
+            """
+            "LastRunAtUtc" = EXCLUDED."LastRunAtUtc",
+            "NextRunAtUtc" = EXCLUDED."NextRunAtUtc",
+            "LastStatus" = EXCLUDED."LastStatus",
+            "LastError" = EXCLUDED."LastError",
+            "LastItemCount" = EXCLUDED."LastItemCount",
+            "ConsecutiveFailures" = EXCLUDED."ConsecutiveFailures",
+            "UpdatedAtUtc" = EXCLUDED."UpdatedAtUtc"
+            """,
+            cancellationToken);
+
+    /// <summary>Insere a linha inteira; se já existe, atualiza só as colunas de <paramref name="updateSet"/>.</summary>
+    private async Task WriteAsync(TerritoryDataSourceSetting setting, string updateSet, CancellationToken cancellationToken)
     {
         await using var connection = await OpenAsync(cancellationToken);
         await using var command = new NpgsqlCommand(
@@ -54,16 +79,7 @@ public sealed class PostgresTerritoryDataSourceStore : ITerritoryDataSourceStore
             INSERT INTO territory_data_sources ({SettingColumns})
             VALUES (@territory, @code, @enabled, @refresh, @lastRun, @nextRun, @status, @error, @count, @failures, @updatedAt, @updatedBy)
             ON CONFLICT ("TerritoryId", "SourceCode") DO UPDATE SET
-                "Enabled" = EXCLUDED."Enabled",
-                "RefreshMinutes" = EXCLUDED."RefreshMinutes",
-                "LastRunAtUtc" = EXCLUDED."LastRunAtUtc",
-                "NextRunAtUtc" = EXCLUDED."NextRunAtUtc",
-                "LastStatus" = EXCLUDED."LastStatus",
-                "LastError" = EXCLUDED."LastError",
-                "LastItemCount" = EXCLUDED."LastItemCount",
-                "ConsecutiveFailures" = EXCLUDED."ConsecutiveFailures",
-                "UpdatedAtUtc" = EXCLUDED."UpdatedAtUtc",
-                "UpdatedByUserId" = EXCLUDED."UpdatedByUserId";
+            {updateSet};
             """, connection);
         command.Parameters.AddWithValue("territory", setting.TerritoryId);
         command.Parameters.AddWithValue("code", Key(setting.SourceCode));

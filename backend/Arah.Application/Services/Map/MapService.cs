@@ -91,18 +91,27 @@ public sealed class MapService
         IReadOnlyList<MapEntity> entities,
         CancellationToken cancellationToken)
     {
-        if (_dataSources is null || entities.Count == 0)
+        if (entities.Count == 0)
         {
             return entities;
         }
 
-        var hidden = await _dataSources.GetHiddenMapEntityIdsAsync(territoryId, cancellationToken);
+        var hidden = await HiddenSeededIdsAsync(territoryId, cancellationToken);
         return hidden.Count == 0
             ? entities
-            : entities.Where(entity => entity.Status != MapEntityStatus.Suggested
-                || entity.CreatedByUserId != DataSources.TerritoryDataSourceService.SeedingUserId
-                || !hidden.Contains(entity.Id)).ToList();
+            : entities.Where(entity => !IsHiddenSeeded(entity, hidden)).ToList();
     }
+
+    private async Task<IReadOnlySet<Guid>> HiddenSeededIdsAsync(Guid territoryId, CancellationToken cancellationToken) =>
+        _dataSources is null
+            ? new HashSet<Guid>()
+            : await _dataSources.GetHiddenMapEntityIdsAsync(territoryId, cancellationToken);
+
+    private static bool IsHiddenSeeded(MapEntity entity, IReadOnlySet<Guid> hidden) =>
+        hidden.Count > 0
+        && entity.Status == MapEntityStatus.Suggested
+        && entity.CreatedByUserId == DataSources.TerritoryDataSourceService.SeedingUserId
+        && hidden.Contains(entity.Id);
 
     /// <summary>
     /// Visitante vê o que é público e o que ele mesmo sugeriu: a sugestão nasce só para moradores e,
@@ -119,7 +128,16 @@ public sealed class MapService
     {
         // Cache não é usado em métodos paginados pois a paginação no repositório é mais eficiente
         // Primeiro buscamos a página do repositório, depois aplicamos filtros
-        var entitiesPaged = await _mapRepository.ListByTerritoryPagedAsync(territoryId, pagination.Skip, pagination.Take, cancellationToken);
+        // Sugestões de fonte desligada saem antes de paginar e de contar (senão a página vem curta e o total, errado).
+        var hidden = await HiddenSeededIdsAsync(territoryId, cancellationToken);
+        var entitiesPaged = hidden.Count == 0
+            ? await _mapRepository.ListByTerritoryPagedAsync(territoryId, pagination.Skip, pagination.Take, cancellationToken)
+            : (await _mapRepository.ListByTerritoryAsync(territoryId, cancellationToken))
+                .Where(entity => !IsHiddenSeeded(entity, hidden))
+                .OrderByDescending(entity => entity.CreatedAtUtc)
+                .Skip(pagination.Skip)
+                .Take(pagination.Take)
+                .ToList();
 
         var blockedUserIds = userId is null
             ? Array.Empty<Guid>()
@@ -130,7 +148,6 @@ public sealed class MapService
         var visibleEntities = blockedUserIds.Count == 0
             ? entitiesPaged
             : entitiesPaged.Where(entity => !blockedUserIds.Contains(entity.CreatedByUserId)).ToList();
-        visibleEntities = await WithoutDisabledSourcesAsync(territoryId, visibleEntities, cancellationToken);
 
         IReadOnlyList<MapEntity> filtered;
         if (userId is null)
@@ -150,9 +167,9 @@ public sealed class MapService
         // Para contagem total, precisamos buscar todos (mas apenas a contagem)
         // Nota: Isso pode ser otimizado no futuro com um método de contagem que aplica os mesmos filtros
         var allEntities = await _mapRepository.ListByTerritoryAsync(territoryId, cancellationToken);
-        var allVisible = blockedUserIds.Count == 0
-            ? allEntities
-            : allEntities.Where(entity => !blockedUserIds.Contains(entity.CreatedByUserId)).ToList();
+        var allVisible = allEntities
+            .Where(entity => !blockedUserIds.Contains(entity.CreatedByUserId) && !IsHiddenSeeded(entity, hidden))
+            .ToList();
 
         var allFiltered = userId is null
             ? allVisible.Where(entity => entity.Visibility == MapEntityVisibility.Public).ToList()

@@ -2,7 +2,6 @@ using Arah.Application.Interfaces;
 using Arah.Application.Interfaces.Media;
 using Arah.Domain.Feed;
 using Arah.Domain.Media;
-using Arah.Domain.Membership;
 
 namespace Arah.Application.Services;
 
@@ -22,14 +21,17 @@ public sealed class MediaAccessService
     private readonly IChatMessageRepository _messages;
     private readonly IChatConversationParticipantRepository _participants;
     private readonly AccessEvaluator _access;
+    private readonly IUserRepository? _users;
 
     public MediaAccessService(
         IMediaAttachmentRepository attachments,
         IFeedRepository feed,
         IChatMessageRepository messages,
         IChatConversationParticipantRepository participants,
-        AccessEvaluator access)
+        AccessEvaluator access,
+        IUserRepository? users = null)
     {
+        _users = users;
         _attachments = attachments;
         _feed = feed;
         _messages = messages;
@@ -47,7 +49,10 @@ public sealed class MediaAccessService
             if (await CanViewOwnerAsync(attachment, userId, cancellationToken)) return true;
         }
 
-        return false;
+        // Foto de perfil: guardada no próprio cadastro de quem enviou (sem anexo).
+        return _users is not null &&
+               await _users.GetByIdAsync(asset.UploadedByUserId, cancellationToken) is { IsDeleted: false } uploader &&
+               uploader.AvatarMediaAssetId == asset.Id;
     }
 
     private async Task<bool> CanViewOwnerAsync(MediaAttachment attachment, Guid userId, CancellationToken cancellationToken)
@@ -68,8 +73,9 @@ public sealed class MediaAccessService
                 if (post is null) return false;
                 if (post.AuthorUserId == userId) return true;
                 if (post.Status != PostStatus.Published) return false;
+                // Mesma regra do feed: "só moradores" exige residência verificada.
                 return post.Visibility != PostVisibility.ResidentsOnly ||
-                       await _access.GetRoleAsync(userId, post.TerritoryId, cancellationToken) == MembershipRole.Resident;
+                       await _access.IsResidentAsync(userId, post.TerritoryId, cancellationToken);
             }
 
             case MediaOwnerType.User:

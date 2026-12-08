@@ -35,7 +35,8 @@ public sealed class MediaAccessTests
             new InMemoryFeedRepository(data),
             new InMemoryChatMessageRepository(data),
             new InMemoryChatConversationParticipantRepository(data),
-            evaluator);
+            evaluator,
+            users);
         return new Fixture(service, data, shared, attachments, memberships);
     }
 
@@ -107,11 +108,18 @@ public sealed class MediaAccessTests
 
         var visitor = Guid.NewGuid();
         var resident = Guid.NewGuid();
-        await f.Memberships.AddAsync(new TerritoryMembership(Guid.NewGuid(), resident, territory, MembershipRole.Resident,
+        var verified = new TerritoryMembership(Guid.NewGuid(), resident, territory, MembershipRole.Resident,
+            ResidencyVerification.None, null, null, DateTime.UtcNow);
+        verified.AddGeoVerification(DateTime.UtcNow);
+        await f.Memberships.AddAsync(verified, ct);
+        var unverified = Guid.NewGuid();
+        await f.Memberships.AddAsync(new TerritoryMembership(Guid.NewGuid(), unverified, territory, MembershipRole.Resident,
             ResidencyVerification.None, null, null, DateTime.UtcNow), ct);
 
         Assert.True(await f.Service.CanViewAsync(onPublic, visitor, ct));
         Assert.False(await f.Service.CanViewAsync(onResidents, visitor, ct));
+        // Mesma regra do feed: "só moradores" exige residência verificada.
+        Assert.False(await f.Service.CanViewAsync(onResidents, unverified, ct));
         Assert.True(await f.Service.CanViewAsync(onResidents, resident, ct));
         Assert.False(await f.Service.CanViewAsync(onHidden, resident, ct));
         Assert.True(await f.Service.CanViewAsync(onHidden, author, ct));
@@ -121,10 +129,24 @@ public sealed class MediaAccessTests
     public async Task ProfilePhoto_IsVisibleToLoggedInPeople_DeletedMediaToNobody()
     {
         var f = Create();
+        var ct = CancellationToken.None;
+        // Como no app: a foto fica no cadastro (AvatarMediaAssetId), sem anexo.
         var ana = Guid.NewGuid();
+        var users = new InMemoryUserRepository(f.Shared);
+        var user = new Arah.Domain.Users.User(ana, "Ana", $"{ana:N}@example.com", null, $"DOC-{ana:N}", null, null, "google", ana.ToString("N"), DateTime.UtcNow);
         var avatar = Asset(ana);
-        await Attach(f, avatar, MediaOwnerType.User, ana);
-        Assert.True(await f.Service.CanViewAsync(avatar, Guid.NewGuid(), CancellationToken.None));
+        user.UpdateAvatar(avatar.Id);
+        await users.AddAsync(user, ct);
+        Assert.True(await f.Service.CanViewAsync(avatar, Guid.NewGuid(), ct));
+
+        // Foto antiga, trocada por outra: volta a ser só de quem enviou.
+        var old = Asset(ana);
+        Assert.False(await f.Service.CanViewAsync(old, Guid.NewGuid(), ct));
+
+        // Anexo de perfil (outros fluxos) também vale.
+        var attached = Asset(Guid.NewGuid());
+        await Attach(f, attached, MediaOwnerType.User, ana);
+        Assert.True(await f.Service.CanViewAsync(attached, Guid.NewGuid(), ct));
 
         avatar.Delete(ana, DateTime.UtcNow);
         Assert.False(await f.Service.CanViewAsync(avatar, ana, CancellationToken.None));

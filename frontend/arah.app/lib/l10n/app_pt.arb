@@ -651,6 +651,48 @@
   "badgeNew": "Novo",
   "postingIn": "Publicando em ",
   "postMedia": "Mídia",
+  "composerChoosePhotos": "Escolher fotos",
+  "composerMediaHint": "Escolha até {max} fotos. A primeira é a capa e define o formato do post.",
+  "@composerMediaHint": {
+    "placeholders": {
+      "max": {}
+    }
+  },
+  "composerReorderHint": "Arraste para mudar a ordem. A primeira foto é a capa.",
+  "composerAddMore": "Adicionar",
+  "composerAspect": "Formato",
+  "composerTooMany": "Até {max} fotos por publicação: algumas ficaram de fora.",
+  "@composerTooMany": {
+    "placeholders": {
+      "max": {}
+    }
+  },
+  "composerUploading": "Enviando fotos ({progress})…",
+  "@composerUploading": {
+    "placeholders": {
+      "progress": {}
+    }
+  },
+  "caption": "Legenda",
+  "captionHint": "Escreva uma legenda…",
+  "informCaption": "Escreva uma legenda",
+  "titleOptional": "Título (opcional)",
+  "titleOptionalHint": "Se ficar vazio, usamos a primeira linha da legenda",
+  "postPhotoOf": "Foto {position}",
+  "@postPhotoOf": {
+    "placeholders": {
+      "position": {}
+    }
+  },
+  "composerRemovePhoto": "Tirar foto",
+  "composerCover": "Capa",
+  "composerAspectSquare": "Quadrado",
+  "composerAspectPortrait": "Retrato",
+  "composerAspectLandscape": "Paisagem",
+
+
+
+
   "mediaPhoto": "Foto",
   "mediaCamera": "Câmera",
   "publishInTerritory": "Publicar no território",

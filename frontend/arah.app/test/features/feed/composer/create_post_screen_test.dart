@@ -1,0 +1,91 @@
+import 'dart:convert';
+
+import 'package:arah_app/core/providers/current_territory_name_provider.dart';
+import 'package:arah_app/core/providers/territory_provider.dart';
+import 'package:arah_app/features/feed/presentation/screens/create_post_screen.dart';
+import 'package:arah_app/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker/image_picker.dart';
+
+final _png = base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
+
+/// Galeria de mentira: devolve [count] fotos de uma vez e guarda o limite pedido.
+class _FakePicker extends ImagePicker {
+  _FakePicker(this.count);
+  final int count;
+  int? lastLimit;
+
+  @override
+  Future<List<XFile>> pickMultiImage({
+    double? maxWidth,
+    double? maxHeight,
+    int? imageQuality,
+    int? limit,
+    bool requestFullMetadata = true,
+  }) async {
+    lastLimit = limit;
+    return [for (var i = 0; i < count; i++) XFile.fromData(_png, mimeType: 'image/png', name: 'arte-$i.png')];
+  }
+}
+
+Widget _app(ImagePicker picker) => ProviderScope(
+      overrides: [
+        selectedTerritoryIdValueProvider.overrideWithValue('t1'),
+        currentTerritoryNameProvider.overrideWithValue('Socorro'),
+      ],
+      child: MaterialApp(
+        locale: const Locale('pt'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: CreatePostScreen(imagePicker: picker)),
+      ),
+    );
+
+void main() {
+  testWidgets('fotos primeiro: escolher várias de uma vez mostra o carrossel e a fila', (tester) async {
+    tester.view.physicalSize = const Size(780, 2400);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final picker = _FakePicker(4);
+    await tester.pumpWidget(_app(picker));
+
+    // Antes da legenda vem a mídia, com o limite de 10 fotos.
+    expect(find.text('Escolher fotos'), findsOneWidget);
+    expect(find.textContaining('até 10 fotos'), findsOneWidget);
+    final mediaTop = tester.getTopLeft(find.text('Escolher fotos')).dy;
+    final captionTop = tester.getTopLeft(find.text('Legenda')).dy;
+    expect(mediaTop, lessThan(captionTop));
+
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(const ValueKey('post-pick-gallery')));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pumpAndSettle();
+
+    expect(picker.lastLimit, 10);
+    expect(find.text('1/4'), findsOneWidget); // carrossel com contador
+    expect(find.text('Capa'), findsOneWidget); // a primeira da fila é a capa
+    expect(find.text('Mídia · 4/10'), findsOneWidget);
+    expect(find.text('Quadrado'), findsOneWidget); // foto quadrada escolhe o formato quadrado
+
+    // Tirar uma foto da fila.
+    await tester.tap(find.byKey(const ValueKey('post-remove-photo')).first);
+    await tester.pumpAndSettle();
+    expect(find.text('Mídia · 3/10'), findsOneWidget);
+    expect(find.text('1/3'), findsOneWidget);
+  });
+
+  testWidgets('título é opcional; a legenda é o que se pede', (tester) async {
+    tester.view.physicalSize = const Size(780, 2400);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_app(_FakePicker(0)));
+
+    await tester.tap(find.byKey(const ValueKey('post-publish')));
+    await tester.pumpAndSettle();
+    expect(find.text('Escreva uma legenda'), findsOneWidget);
+    expect(find.text('Informe o título.'), findsNothing);
+  });
+}

@@ -9,6 +9,15 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — publicar como no Instagram: carrossel de até 10 fotos (2026-12-08)
+
+- Tela Publicar com a mídia primeiro: até 10 fotos de uma vez (galeria) ou pela câmera, prévia em carrossel no formato do post (1:1, 4:5 ou 1,91:1; a capa decide até a pessoa trocar), fila para reordenar arrastando e tirar fotos, capa marcada.
+- Cada foto sobe já recortada no formato escolhido (até 1080 px de largura) e por bytes: no navegador o envio falhava porque usava o caminho do arquivo.
+- Legenda no lugar do título; o título ficou opcional (sem ele, vai a primeira linha da legenda).
+- Feed: o post mostra todas as fotos num carrossel no formato da primeira, com contador 1/N e bolinhas; dois toques na foto curtem. Antes só a primeira foto aparecia, numa faixa de 168 px.
+- Kit de design (handoff): foto do post em 4:5, sem véu, como no feed.
+- Spec `F15-publicacao-carrossel`; testes `post_draft_test.dart`, `post_carousel_test.dart` e `create_post_screen_test.dart`.
+
 ### Segurança — curadoria só no próprio território e curadoria provisória limitada (2026-12-08)
 
 Correções da auditoria de 08/12 (spec `SEC-auditoria-2026-12`), parte 1:

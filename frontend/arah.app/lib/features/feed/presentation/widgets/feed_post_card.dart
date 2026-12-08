@@ -335,9 +335,10 @@ class _FeedMedia extends StatelessWidget {
   final List<String> urls;
   final VoidCallback? onDoubleTap;
 
-  static ImageProvider _provider(String url) => url.startsWith('data:')
-      ? MemoryImage(UriData.parse(url).contentAsBytes())
-      : CachedNetworkImageProvider(url);
+  static ImageProvider _provider(String url) {
+    if (url.startsWith('data:')) return MemoryImage(UriData.parse(url).contentAsBytes());
+    return CachedNetworkImageProvider(url);
+  }
 
   @override
   Widget build(BuildContext context) {

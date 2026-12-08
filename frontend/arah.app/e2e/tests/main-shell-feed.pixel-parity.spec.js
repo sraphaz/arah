@@ -183,9 +183,10 @@ async function captureImplementation(page, context, baseURL, outputPath) {
         !!flutterView &&
         !!fontsReady &&
         document.body.innerText.includes('Você é visitante de Camburi') &&
-        // O texto do card vira o nome acessível (aria-label) do grupo do post.
-        (document.body.innerText.includes('Roda de conversa: água e saneamento') ||
-          !!document.querySelector('[aria-label*="Roda de conversa: água e saneamento"]'))
+        // O texto do card vira o nome acessível (aria-label) do grupo do post. O post com foto é o
+        // último que cabe na tela: a foto sai em 4:5, como no Instagram.
+        (document.body.innerText.includes('Chegou robalo fresco na peixaria') ||
+          !!document.querySelector('[aria-label*="Chegou robalo fresco na peixaria"]'))
       );
     }, undefined, { timeout: 45000 });
   } catch (error) {

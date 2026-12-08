@@ -94,7 +94,7 @@ acceptance:
 
 harness:
   commands:
-    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~TerritoryDataSource|FullyQualifiedName~OverpassPlacesConnector|FullyQualifiedName~AlertsConnectors"
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~TerritoryDataSource|FullyQualifiedName~OverpassPlacesConnector|FullyQualifiedName~AlertsConnectors\""
   agents:
     - backend
     - flutter

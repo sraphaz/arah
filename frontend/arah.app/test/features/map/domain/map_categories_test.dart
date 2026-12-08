@@ -58,7 +58,7 @@ void main() {
   });
 
   test('cada grupo do filtro tem uma cor própria, a mesma do chip e do pin', () {
-    final colors = mapCategoryStyles.map((s) => s.pinColor.toARGB32()).toList();
+    final colors = mapCategoryStyles.map((s) => s.pinColor).toList();
     expect(colors.toSet().length, colors.length);
     for (final style in mapCategoryStyles) {
       expect(style.pinColor, AppDesignTokens.pinColorForType(style.kind));

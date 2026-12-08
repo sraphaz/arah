@@ -32,7 +32,7 @@ public sealed class WikimediaImageResolverTests
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            var url = request.RequestUri!.ToString();
+            var url = request.RequestUri!.AbsoluteUri;
             Requests.Add(url);
             if (Fail) return Task.FromResult(new HttpResponseMessage(HttpStatusCode.BadGateway));
             var body = url.Contains("wikidata") ? WikidataJson : CommonsJson;

@@ -3,9 +3,9 @@
     "discord.js": "^14.25.1",
     "rehype-autolink-headings": "^7.1.0",
     "rehype-slug": "^6.0.0",
-    "undici": "^6.29.2"
+    "undici": "^6.23.0"
   },
   "overrides": {
-    "undici": "$undici"
+    "undici": "^6.23.0"
   }
 }

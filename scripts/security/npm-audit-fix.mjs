@@ -32,16 +32,17 @@ function installedVersions(name) {
     .filter(Boolean))];
 }
 
-function pickFixed(name, ranges) {
-  const versions = JSON.parse(npm(['view', name, 'versions', '--json']))
+function publishedFixes(name, ranges) {
+  return JSON.parse(npm(['view', name, 'versions', '--json']))
     .filter((v) => !semver.prerelease(v))
     .filter((v) => ranges.every((r) => !semver.satisfies(v, r)));
-  if (versions.length === 0) return null;
-  const majors = [...new Set(installedVersions(name).map((v) => semver.major(v)))];
-  // Uma versão só por pacote (overrides por nome): a maior correção dentro da maior versão maior instalada;
-  // se essa não tem correção, a maior corrigida de todas.
-  const topMajor = Math.max(...majors);
-  return semver.maxSatisfying(versions, `^${topMajor}.0.0 || ${topMajor}.x`) ?? semver.maxSatisfying(versions, '*');
+}
+
+// Correção para uma versão instalada: a maior corrigida na mesma versão maior (0.x: mesma menor);
+// sem correção nela, a maior corrigida de todas.
+function fixFor(installed, fixes) {
+  const sameLine = semver.major(installed) === 0 ? `~${semver.major(installed)}.${semver.minor(installed)}.0` : `^${semver.major(installed)}.0.0`;
+  return { line: sameLine, fixed: semver.maxSatisfying(fixes, sameLine) ?? semver.maxSatisfying(fixes, '*') };
 }
 
 const pkgPath = path.join(dir, 'package.json');
@@ -57,26 +58,37 @@ for (let round = 1; round <= 3; round++) {
   pkg.overrides ??= {};
   let changed = false;
   for (const [name, ranges] of targets) {
-    const fixed = pickFixed(name, ranges);
-    if (!fixed) {
-      console.log(`  ${name}: sem versão corrigida publicada (${ranges.join(' | ')})`);
+    const fixes = publishedFixes(name, ranges);
+    const vulnerable = installedVersions(name).filter((v) => ranges.some((r) => semver.satisfies(v, r)));
+    if (fixes.length === 0 || vulnerable.length === 0) {
+      console.log(`  ${name}: sem versão corrigida publicada ou nada instalado vulnerável (${ranges.join(' | ')})`);
       continue;
     }
-    const spec = `^${fixed}`;
-    for (const section of ['dependencies', 'devDependencies']) {
-      if (pkg[section]?.[name] && pkg[section][name] !== spec && pkg[section][name] !== fixed) {
-        // Dependência fixa (sem ^) continua fixa, só que na versão corrigida.
-        pkg[section][name] = /^[\d]/.test(pkg[section][name]) ? fixed : spec;
-        changed = true;
-      }
-    }
+
     const direct = pkg.dependencies?.[name] ?? pkg.devDependencies?.[name];
-    const overrideValue = direct ? `$${name}` : spec;
-    if (pkg.overrides[name] !== overrideValue) {
-      pkg.overrides[name] = overrideValue;
-      changed = true;
+    if (direct || typeof pkg.overrides[name] === 'string') {
+      // Dependência direta ou override que já vale para todas as versões: uma versão só, a maior corrigida.
+      const fixed = semver.maxSatisfying(fixes, '*');
+      for (const section of ['dependencies', 'devDependencies']) {
+        const current = pkg[section]?.[name];
+        if (current) {
+          const next = /^\d/.test(current) ? fixed : `^${fixed}`;
+          if (current !== next) { pkg[section][name] = next; changed = true; }
+        }
+      }
+      const value = direct ? `$${name}` : `^${fixed}`;
+      if (pkg.overrides[name] !== value) { pkg.overrides[name] = value; changed = true; }
+      console.log(`  ${name}: ${vulnerable.join(', ')} -> ${fixed} (todas)`);
+      continue;
     }
-    console.log(`  ${name}: ${installedVersions(name).join(', ')} -> ${fixed} (vulnerável: ${ranges.join(' | ')})`);
+
+    // Transitiva: só as versões vulneráveis, cada uma dentro da sua linha (as outras continuam como estão).
+    for (const installed of vulnerable) {
+      const { line, fixed } = fixFor(installed, fixes);
+      const key = `${name}@${line}`;
+      if (pkg.overrides[key] !== fixed) { pkg.overrides[key] = fixed; changed = true; }
+      console.log(`  ${key}: ${installed} -> ${fixed} (vulnerável: ${ranges.join(' | ')})`);
+    }
   }
   if (!changed) break;
   fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n');

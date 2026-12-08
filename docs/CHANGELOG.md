@@ -57,7 +57,7 @@ Correções da auditoria de 08/12 (spec `SEC-auditoria-2026-12`), parte 3:
 
 ### Segurança — dependências e code scanning (2026-12-08)
 
-- Todos os alertas abertos do Dependabot e do Trivy corrigidos nos `package-lock`: `undici` 6.29.2 (raiz), `sharp` 0.35.6 (wiki e portal), `glob` 15 (wiki, portal, devportal), `minimatch`, `picomatch`, `flatted`, `postcss-selector-parser`, `ajv`, `zod` (wiki) e `ws` 8.23.1 (devportal). Cada pacote transitivo vulnerável sobe só dentro da própria versão maior quando há correção nela.
+- Todos os alertas abertos do Dependabot e do Trivy corrigidos nos `package-lock`: `undici` 6.29.2 (raiz), `sharp` 0.35.6 (wiki e portal), `glob` 15 (wiki, portal, devportal), `minimatch`, `picomatch`, `flatted`, `postcss-selector-parser`, `ajv`, `zod` (wiki) e `ws` 8.23.1 (devportal). Cada pacote transitivo vulnerável sobe só dentro da própria versão maior quando há correção nela. Jest 30 no wiki, portal e devportal: a cobertura do Jest 29 (`test-exclude` 6) não funciona com o `glob` corrigido.
 - `scripts/security/npm-audit-fix.mjs`: escolhe a maior versão corrigida de cada pacote do `npm audit` e grava os `overrides`.
 - CodeQL (DOM text reinterpreted as HTML) no kit de design: a prévia da foto é desenhada num canvas a partir dos pixels; o arquivo escolhido não vira `src` de `<img>` e SVG deixou de ser aceito.
 

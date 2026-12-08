@@ -7,6 +7,17 @@ function CreatePostScreen({ territory, onPublish }) {
   const [body, setBody] = React.useState('');
   const [photo, setPhoto] = React.useState(null);
   const fileRef = React.useRef(null);
+  const previewRef = React.useRef(null);
+
+  // A prévia é desenhada num canvas a partir dos pixels decodificados: o arquivo escolhido nunca vira
+  // URL de <img> (sem SVG/HTML do usuário interpretado pela página).
+  React.useEffect(() => {
+    const canvas = previewRef.current;
+    if (!photo || !canvas) return;
+    canvas.width = photo.width;
+    canvas.height = photo.height;
+    canvas.getContext('2d').drawImage(photo, 0, 0);
+  }, [photo]);
 
   const pickPhoto = (e) => {
     const f = e.target.files?.[0];
@@ -16,9 +27,6 @@ function CreatePostScreen({ territory, onPublish }) {
       'image/jpeg',
       'image/png',
       'image/webp',
-      'image/gif',
-      'image/bmp',
-      'image/svg+xml',
     ]);
 
     if (!allowedImageTypes.has(f.type)) {
@@ -26,7 +34,7 @@ function CreatePostScreen({ territory, onPublish }) {
       return;
     }
 
-    setPhoto(URL.createObjectURL(f));
+    createImageBitmap(f).then(setPhoto, () => setPhoto(null));
   };
 
   return (
@@ -50,7 +58,7 @@ function CreatePostScreen({ territory, onPublish }) {
         <input ref={fileRef} type="file" accept="image/*" onChange={pickPhoto} style={{ display: 'none' }} />
         {photo ? (
           <div style={{ position: 'relative', borderRadius: 14, overflow: 'hidden', border: `1px solid ${T.line}` }}>
-            <img src={photo} alt="" style={{ width: '100%', height: 170, objectFit: 'cover', display: 'block' }} />
+            <canvas ref={previewRef} aria-label="Prévia da foto" style={{ width: '100%', height: 170, objectFit: 'cover', display: 'block' }} />
             <button onClick={() => setPhoto(null)} style={{
               position: 'absolute', top: 10, right: 10, width: 34, height: 34, borderRadius: '50%', border: 'none',
               background: 'rgba(11,12,10,0.7)', backdropFilter: 'blur(6px)', cursor: 'pointer',
@@ -80,7 +88,7 @@ function CreatePostScreen({ territory, onPublish }) {
       </Field>
 
       <div style={{ marginTop: 22 }}>
-        <Btn kind="primary" full size="lg" icon="send" onClick={() => onPublish({ type, vis, title, body, photo })}>Publicar no território</Btn>
+        <Btn kind="primary" full size="lg" icon="send" onClick={() => onPublish({ type, vis, title, body, photo: photo && previewRef.current ? previewRef.current.toDataURL('image/jpeg', 0.85) : null })}>Publicar no território</Btn>
       </div>
     </div>
   );

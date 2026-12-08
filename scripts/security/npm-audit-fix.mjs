@@ -66,9 +66,10 @@ for (let round = 1; round <= 3; round++) {
     }
 
     const direct = pkg.dependencies?.[name] ?? pkg.devDependencies?.[name];
-    const allVulnerable = vulnerable.length === installedVersions(name).length;
+    const lines = new Set(installedVersions(name).map((v) => fixFor(v, fixes).line));
+    const allVulnerable = vulnerable.length === installedVersions(name).length && lines.size === 1;
     if (direct || allVulnerable || typeof pkg.overrides[name] === 'string') {
-      // Dependência direta, todas as versões vulneráveis ou override que já vale para todas: uma versão só,
+      // Dependência direta, uma linha só e toda vulnerável, ou override que já vale para todas: uma versão só,
       // a maior corrigida na linha da maior versão instalada (sem pular de versão maior se não precisar).
       const newest = vulnerable.reduce((a, b) => (semver.gt(a, b) ? a : b));
       const { fixed } = fixFor(newest, fixes);

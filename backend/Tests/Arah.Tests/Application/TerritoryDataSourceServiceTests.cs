@@ -483,4 +483,52 @@ public sealed class TerritoryDataSourceServiceTests
             Assert.InRange(TerritoryDataSourceService.Jitter(id, TimeSpan.FromHours(1)), TimeSpan.Zero, TimeSpan.FromMinutes(6));
         }
     }
+
+    [Fact]
+    public async Task RunDue_PlaceDetails_AreStored_AndRefreshedForPlacesAlreadyImported()
+    {
+        var f = new Fixture();
+        f.Connector.Places.Add(Place("30", "Pousada do Teste", "estabelecimento", kind: MapPlaceKind.Lodging) with
+        {
+            Details = new ExternalPlaceDetails(Address: "Rua das Flores, 10 – Centro", Phone: "+55 19 99999-0000")
+        });
+        f.Connector.Places.Add(Place("31", "Praça Sem Detalhe", "espaço público", 0.001));
+
+        await f.Service.RunDueAsync(DateTime.UtcNow, CancellationToken.None);
+
+        var seeded = await f.SeededAsync();
+        var pousada = seeded.Single(e => e.Name == "Pousada do Teste");
+        var praca = seeded.Single(e => e.Name == "Praça Sem Detalhe");
+        var details = await f.Service.GetPlaceDetailsAsync(TerritoryA, pousada.Id, null, CancellationToken.None);
+        Assert.Equal("Rua das Flores, 10 – Centro", details!.Address);
+        Assert.Null(details.ImageUrl);
+        Assert.Null(await f.Service.GetPlaceDetailsAsync(TerritoryA, praca.Id, null, CancellationToken.None));
+
+        // Lugar já importado ganha foto e descrição na execução seguinte, sem virar outro ponto.
+        f.Connector.Places[0] = f.Connector.Places[0] with
+        {
+            Details = new ExternalPlaceDetails(
+                Description: "Pousada no centro histórico.",
+                ImageUrl: "https://upload.wikimedia.org/x/800px-Pousada.jpg",
+                ImageCredit: "Foto: Fulano · CC BY-SA 4.0 · Wikimedia Commons",
+                Address: "Rua das Flores, 10 – Centro")
+        };
+        await f.MakeDueAsync();
+        await f.Service.RunDueAsync(DateTime.UtcNow, CancellationToken.None);
+
+        Assert.Equal(2, (await f.SeededAsync()).Count);
+        details = await f.Service.GetPlaceDetailsAsync(TerritoryA, pousada.Id, null, CancellationToken.None);
+        Assert.Equal("Pousada no centro histórico.", details!.Description);
+        Assert.Equal("Foto: Fulano · CC BY-SA 4.0 · Wikimedia Commons", details.ImageCredit);
+
+        // A fonte tirou tudo o que dizia do lugar: os detalhes antigos saem.
+        f.Connector.Places[0] = f.Connector.Places[0] with { Details = null };
+        await f.MakeDueAsync();
+        await f.Service.RunDueAsync(DateTime.UtcNow, CancellationToken.None);
+        Assert.Null(await f.Service.GetPlaceDetailsAsync(TerritoryA, pousada.Id, null, CancellationToken.None));
+
+        // Outro território, ou um lugar que não existe: nada.
+        Assert.Null(await f.Service.GetPlaceDetailsAsync(Guid.NewGuid(), pousada.Id, null, CancellationToken.None));
+        Assert.Null(await f.Service.GetPlaceDetailsAsync(TerritoryA, Guid.NewGuid(), null, CancellationToken.None));
+    }
 }

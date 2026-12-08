@@ -165,6 +165,46 @@
       "value": "rgba(0,0,0,0.40)",
       "note": "sombra dos pins"
     },
+    "mapNature": {
+      "value": "#5BBF73",
+      "note": "mapa: natureza (parque, pico, mirante, reserva)"
+    },
+    "mapWater": {
+      "value": "#3EC6D8",
+      "note": "mapa: água (cachoeira, rio, nascente, praia)"
+    },
+    "mapFood": {
+      "value": "#F7C548",
+      "note": "mapa: comer"
+    },
+    "mapLodging": {
+      "value": "#B07CE8",
+      "note": "mapa: hospedagem e camping"
+    },
+    "mapShopping": {
+      "value": "#3F7EEB",
+      "note": "mapa: compras"
+    },
+    "mapHealth": {
+      "value": "#E5534B",
+      "note": "mapa: saúde"
+    },
+    "mapServices": {
+      "value": "#9AA4B2",
+      "note": "mapa: serviços (escola, banco, governo, templo)"
+    },
+    "mapTours": {
+      "value": "#E05FA8",
+      "note": "mapa: passeios (atração, esporte)"
+    },
+    "mapGlyph": {
+      "value": "#0B0C0A",
+      "note": "ícone sobre o pin colorido"
+    },
+    "mapPinRing": {
+      "value": "rgba(11,12,10,0.55)",
+      "note": "contorno do pin colorido"
+    },
     "avatar1": {
       "value": "#4F956F",
       "note": "paleta de avatares (data.jsx)"

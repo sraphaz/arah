@@ -112,6 +112,7 @@ class AppDesignTokens {
 
   /// Cor semântica para pins no mapa por tipo.
   static Color pinColorForType(String type) {
+    // Um tom por grupo do filtro do mapa (como no Google Maps): dá para saber o que é pela cor.
     switch (type.toLowerCase()) {
       case 'alert':
         return warning;
@@ -122,40 +123,39 @@ class AppDesignTokens {
       case 'asset':
       case 'media':
         return earth;
-      case 'entity':
       case 'waterfall':
       case 'spring':
       case 'river':
       case 'stream':
       case 'well':
       case 'potable_water':
-        return water;
-      case 'viewpoint':
-      case 'peak':
-        return territoryBoundary;
       case 'beach':
-        return water;
+      case 'entity':
+        return ArahColors.mapWater;
       case 'nature':
       case 'park':
-      case 'camping':
-        return primary;
+      case 'peak':
+      case 'viewpoint':
+        return ArahColors.mapNature;
       case 'food':
-        return warning;
+        return ArahColors.mapFood;
       case 'lodging':
-      case 'attraction':
-      case 'sport':
-        return link;
+      case 'camping':
+        return ArahColors.mapLodging;
       case 'shop':
-      case 'service':
-      case 'fuel':
-      case 'bank':
-        return earth;
+        return ArahColors.mapShopping;
       case 'health':
-        return error;
+        return ArahColors.mapHealth;
       case 'school':
       case 'worship':
       case 'government':
-        return onSurfaceMuted;
+      case 'bank':
+      case 'fuel':
+      case 'service':
+        return ArahColors.mapServices;
+      case 'attraction':
+      case 'sport':
+        return ArahColors.mapTours;
       default:
         return primary;
     }

@@ -36,6 +36,7 @@ public sealed class DataSourcesOptions
     {
         "https://overpass.private.coffee/api/interpreter",
         "https://maps.vk.com/osm/tools/overpass/api/interpreter",
+        "https://overpass.kumi.systems/api/interpreter",
         "https://overpass-api.de/api/interpreter"
     };
 
@@ -43,7 +44,8 @@ public sealed class DataSourcesOptions
         OverpassEndpoints is { Length: > 0 } configured ? configured : DefaultOverpassEndpoints;
 
     /// <summary>Identificação nas consultas (regra de uso das instâncias públicas).</summary>
-    public string UserAgent { get; set; } = "ArahPlatform/1.0 (territory-seeding; contact@arah.local)";
+    /// Wikimedia recusa agente sem contato real (https://w.wiki/4wJS): vai a página do projeto.
+    public string UserAgent { get; set; } = "ArahPlatform/1.0 (https://github.com/sraphaz/arah; territory seeding) dotnet-HttpClient";
 
     public int TimeoutSeconds { get; set; } = 120;
 
@@ -52,6 +54,15 @@ public sealed class DataSourcesOptions
 
     /// <summary>API de avisos do INMET (RSS e CAP).</summary>
     public string InmetAvisosBaseUrl { get; set; } = "https://apiprevmet3.inmet.gov.br/";
+
+    /// <summary>Busca foto pública (Wikimedia Commons) e descrição (Wikidata) dos lugares que apontam para elas.</summary>
+    public bool EnrichPlaceImages { get; set; } = true;
+
+    /// <summary>API do Wikidata (foto P18 e descrição curta do lugar).</summary>
+    public string WikidataApiUrl { get; set; } = "https://www.wikidata.org/w/api.php";
+
+    /// <summary>API do Wikimedia Commons (miniatura da foto, autor e licença para o crédito).</summary>
+    public string CommonsApiUrl { get; set; } = "https://commons.wikimedia.org/w/api.php";
 
     public DataSourcesOptions Validate()
     {

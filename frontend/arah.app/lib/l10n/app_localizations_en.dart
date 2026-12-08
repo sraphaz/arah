@@ -5609,6 +5609,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get mapPlaceCopied => 'Copied';
+
+  @override
+  String get mapPlaceDataCredit => 'Data: © OpenStreetMap contributors';
+
+  @override
   String get mapFilterNature => 'Nature';
 
   @override

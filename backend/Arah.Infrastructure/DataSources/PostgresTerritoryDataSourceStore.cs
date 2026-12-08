@@ -271,4 +271,100 @@ public sealed class PostgresTerritoryDataSourceStore : ITerritoryDataSourceStore
 
     private static DateTime? ReadUtc(NpgsqlDataReader reader, int ordinal) =>
         reader.IsDBNull(ordinal) ? null : DateTime.SpecifyKind(reader.GetDateTime(ordinal), DateTimeKind.Utc);
+
+    public async Task<IReadOnlyDictionary<string, Guid>> ListLinksAsync(Guid territoryId, string sourceCode, CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        await using var command = new NpgsqlCommand(
+            """SELECT "ExternalId", "MapEntityId" FROM seeded_map_entity_links WHERE "TerritoryId" = @territory AND "SourceCode" = @code;""", connection);
+        command.Parameters.AddWithValue("territory", territoryId);
+        command.Parameters.AddWithValue("code", Key(sourceCode));
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        var links = new Dictionary<string, Guid>(StringComparer.Ordinal);
+        while (await reader.ReadAsync(cancellationToken))
+            links[reader.GetString(0)] = reader.GetGuid(1);
+        return links;
+    }
+
+    public async Task UpsertPlaceDetailsAsync(IReadOnlyList<MapPlaceDetails> details, CancellationToken cancellationToken)
+    {
+        if (details.Count == 0)
+            return;
+
+        await using var connection = await OpenAsync(cancellationToken);
+        await using var batch = new NpgsqlBatch(connection);
+        foreach (var item in details)
+        {
+            var command = new NpgsqlBatchCommand(
+                """
+                INSERT INTO map_place_details ("MapEntityId", "TerritoryId", "SourceCode", "Description", "ImageUrl", "ImageCredit",
+                    "Address", "Phone", "Website", "OpeningHours", "UpdatedAtUtc")
+                VALUES (@entity, @territory, @code, @description, @image, @credit, @address, @phone, @website, @hours, @updated)
+                ON CONFLICT ("MapEntityId") DO UPDATE SET
+                    "SourceCode" = EXCLUDED."SourceCode", "Description" = EXCLUDED."Description", "ImageUrl" = EXCLUDED."ImageUrl",
+                    "ImageCredit" = EXCLUDED."ImageCredit", "Address" = EXCLUDED."Address", "Phone" = EXCLUDED."Phone",
+                    "Website" = EXCLUDED."Website", "OpeningHours" = EXCLUDED."OpeningHours", "UpdatedAtUtc" = EXCLUDED."UpdatedAtUtc";
+                """);
+            command.Parameters.AddWithValue("entity", item.MapEntityId);
+            command.Parameters.AddWithValue("territory", item.TerritoryId);
+            command.Parameters.AddWithValue("code", Key(item.SourceCode));
+            command.Parameters.AddWithValue("description", (object?)item.Description ?? DBNull.Value);
+            command.Parameters.AddWithValue("image", (object?)item.ImageUrl ?? DBNull.Value);
+            command.Parameters.AddWithValue("credit", (object?)item.ImageCredit ?? DBNull.Value);
+            command.Parameters.AddWithValue("address", (object?)item.Address ?? DBNull.Value);
+            command.Parameters.AddWithValue("phone", (object?)item.Phone ?? DBNull.Value);
+            command.Parameters.AddWithValue("website", (object?)item.Website ?? DBNull.Value);
+            command.Parameters.AddWithValue("hours", (object?)item.OpeningHours ?? DBNull.Value);
+            command.Parameters.AddWithValue("updated", item.UpdatedAtUtc);
+            batch.BatchCommands.Add(command);
+        }
+
+        await batch.ExecuteNonQueryAsync(cancellationToken);
+    }
+
+    public async Task DeletePlaceDetailsAsync(Guid territoryId, string sourceCode, IReadOnlyCollection<Guid> mapEntityIds, CancellationToken cancellationToken)
+    {
+        if (mapEntityIds.Count == 0)
+            return;
+
+        await using var connection = await OpenAsync(cancellationToken);
+        await using var command = new NpgsqlCommand(
+            """
+            DELETE FROM map_place_details
+            WHERE "TerritoryId" = @territory AND "SourceCode" = @code AND "MapEntityId" = ANY(@ids);
+            """, connection);
+        command.Parameters.AddWithValue("territory", territoryId);
+        command.Parameters.AddWithValue("code", Key(sourceCode));
+        command.Parameters.AddWithValue("ids", mapEntityIds.ToArray());
+        await command.ExecuteNonQueryAsync(cancellationToken);
+    }
+
+    public async Task<MapPlaceDetails?> GetPlaceDetailsAsync(Guid mapEntityId, CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        await using var command = new NpgsqlCommand(
+            """
+            SELECT "MapEntityId", "TerritoryId", "SourceCode", "Description", "ImageUrl", "ImageCredit",
+                   "Address", "Phone", "Website", "OpeningHours", "UpdatedAtUtc"
+            FROM map_place_details WHERE "MapEntityId" = @entity;
+            """, connection);
+        command.Parameters.AddWithValue("entity", mapEntityId);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken))
+            return null;
+
+        string? Text(int ordinal) => reader.IsDBNull(ordinal) ? null : reader.GetString(ordinal);
+        return new MapPlaceDetails(
+            reader.GetGuid(0),
+            reader.GetGuid(1),
+            reader.GetString(2),
+            Text(3),
+            Text(4),
+            Text(5),
+            Text(6),
+            Text(7),
+            Text(8),
+            Text(9),
+            DateTime.SpecifyKind(reader.GetDateTime(10), DateTimeKind.Utc));
+    }
 }

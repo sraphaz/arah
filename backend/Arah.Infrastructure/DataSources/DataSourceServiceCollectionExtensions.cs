@@ -18,6 +18,13 @@ public static class DataSourceServiceCollectionExtensions
 
         // Um cliente por conector (o nome do cliente vem do tipo concreto; com a interface, dois conectores
         // da mesma interface dividiriam o mesmo cliente e a mesma BaseAddress).
+        // Foto pública e descrição dos lugares (Wikidata/Commons), usadas pelo conector do OpenStreetMap.
+        services.AddHttpClient<WikimediaImageResolver>(client =>
+        {
+            client.DefaultRequestHeaders.Add("User-Agent", options.UserAgent);
+            client.Timeout = TimeSpan.FromSeconds(30);
+        });
+
         services.AddHttpClient<OverpassPlacesConnector>(client =>
         {
             // Sem BaseAddress: o conector tenta os servidores de DataSources:OverpassEndpoints em ordem.

@@ -2020,6 +2020,8 @@
   "dataSourcesOneDay": "1 dia",
   "dataSourcesDays": "{count} dias",
   "@dataSourcesDays": {"placeholders": {"count": {"type": "String"}}},
+  "mapPlaceCopied": "Copiado",
+  "mapPlaceDataCredit": "Dados: © OpenStreetMap contributors",
   "mapFilterNature": "Natureza",
   "mapFilterFood": "Comer",
   "mapFilterLodging": "Hospedagem",

@@ -75,6 +75,26 @@ abstract final class ArahColors {
   static const Color pinFill = Color(0xD9101410);
   /// sombra dos pins
   static const Color pinShadow = Color(0x66000000);
+  /// mapa: natureza (parque, pico, mirante, reserva)
+  static const Color mapNature = Color(0xFF5BBF73);
+  /// mapa: água (cachoeira, rio, nascente, praia)
+  static const Color mapWater = Color(0xFF3EC6D8);
+  /// mapa: comer
+  static const Color mapFood = Color(0xFFF7C548);
+  /// mapa: hospedagem e camping
+  static const Color mapLodging = Color(0xFFB07CE8);
+  /// mapa: compras
+  static const Color mapShopping = Color(0xFF3F7EEB);
+  /// mapa: saúde
+  static const Color mapHealth = Color(0xFFE5534B);
+  /// mapa: serviços (escola, banco, governo, templo)
+  static const Color mapServices = Color(0xFF9AA4B2);
+  /// mapa: passeios (atração, esporte)
+  static const Color mapTours = Color(0xFFE05FA8);
+  /// ícone sobre o pin colorido
+  static const Color mapGlyph = Color(0xFF0B0C0A);
+  /// contorno do pin colorido
+  static const Color mapPinRing = Color(0x8C0B0C0A);
   /// paleta de avatares (data.jsx)
   static const Color avatar1 = Color(0xFF4F956F);
   static const Color avatar2 = Color(0xFFC9962B);

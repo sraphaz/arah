@@ -60,3 +60,20 @@ public sealed record TerritorySourceAlert(
     DateTime ExpiresAtUtc,
     DateTime CreatedAtUtc,
     bool Hidden);
+
+/// <summary>
+/// O que a fonte aberta sabe de um lugar do mapa além do nome: descrição, foto pública com o crédito,
+/// endereço, telefone, site e horário. Aparece quando a pessoa toca no pin; campos vazios ficam nulos.
+/// </summary>
+public sealed record MapPlaceDetails(
+    Guid MapEntityId,
+    Guid TerritoryId,
+    string SourceCode,
+    string? Description,
+    string? ImageUrl,
+    string? ImageCredit,
+    string? Address,
+    string? Phone,
+    string? Website,
+    string? OpeningHours,
+    DateTime UpdatedAtUtc);

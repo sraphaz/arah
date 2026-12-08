@@ -85,7 +85,8 @@ public sealed class DataSourcesLiveSmokeTests
             store,
             new InMemoryTerritoryRepository(shared),
             map,
-            new IPlacesSourceConnector[] { new OverpassPlacesConnector(Client("https://overpass.private.coffee/"), NullLogger<OverpassPlacesConnector>.Instance) },
+            new IPlacesSourceConnector[] { new OverpassPlacesConnector(Client("https://overpass.private.coffee/"), NullLogger<OverpassPlacesConnector>.Instance,
+                wikimedia: new WikimediaImageResolver(Client("https://www.wikidata.org/"), NullLogger<WikimediaImageResolver>.Instance)) },
             access,
             new InMemoryAuditLogger(data),
             new InMemoryUnitOfWork(),
@@ -119,6 +120,51 @@ public sealed class DataSourcesLiveSmokeTests
             report.AppendLine($"| {group.Key} | {group.Count()} | {examples} |");
         }
 
+        // 3b. Detalhes ao tocar no pin: foto pública (Wikimedia), descrição, endereço, telefone, site, horário.
+        var details = new Dictionary<Guid, MapPlaceDetails>();
+        foreach (var e in visible)
+            if (await service.GetPlaceDetailsAsync(territory.Id, e.Id, null, ct) is { } d)
+                details[e.Id] = d;
+        report.AppendLine($"\n### Detalhes: {details.Count} lugares com algo além do nome\n");
+        report.AppendLine($"- Com foto: {details.Values.Count(d => d.ImageUrl is not null)}");
+        report.AppendLine($"- Com descrição: {details.Values.Count(d => d.Description is not null)}");
+        report.AppendLine($"- Com endereço: {details.Values.Count(d => d.Address is not null)}");
+        report.AppendLine($"- Com telefone: {details.Values.Count(d => d.Phone is not null)}");
+        report.AppendLine($"- Com site ou Instagram: {details.Values.Count(d => d.Website is not null)}");
+        report.AppendLine($"- Com horário: {details.Values.Count(d => d.OpeningHours is not null)}");
+        foreach (var (id, d) in details.Where(x => x.Value.ImageUrl is not null).Take(8))
+            report.AppendLine($"  - {visible.First(e => e.Id == id).Name}: [foto]({d.ImageUrl}) — {d.ImageCredit}");
+
+        // 3c. Diagnóstico das fotos: o que o Commons tem perto dos pontos de referência (e se casou pelo nome).
+        report.AppendLine("\n#### Fotos do Commons perto dos pontos de referência\n");
+        using (var commons = Client("https://commons.wikimedia.org/"))
+        {
+            foreach (var landmark in visible.Where(e => e.Kind is not null && WikimediaImageResolver.LandmarkKinds.Contains(e.Kind)).Take(12))
+            {
+                try
+                {
+                    var url = string.Create(System.Globalization.CultureInfo.InvariantCulture,
+                        $"https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&list=geosearch&gsnamespace=6&gsradius=200&gslimit=30&gscoord={landmark.Latitude:0.######}%7C{landmark.Longitude:0.######}");
+                    using var response = await commons.GetAsync(url, ct);
+                    var body = await response.Content.ReadAsStringAsync(ct);
+                    if (!body.TrimStart().StartsWith('{'))
+                    {
+                        report.AppendLine($"- {landmark.Name}: HTTP {(int)response.StatusCode}, resposta não é JSON: {body.Trim()[..Math.Min(160, body.Trim().Length)]}");
+                        continue;
+                    }
+
+                    using var doc = JsonDocument.Parse(body);
+                    var titles = WikimediaImageResolver.ParseGeoSearch(doc.RootElement);
+                    var match = WikimediaImageResolver.MatchNearbyFile(landmark.Name, titles);
+                    report.AppendLine($"- {landmark.Name} ({landmark.Kind}): HTTP {(int)response.StatusCode}, {titles.Count} fotos a 200 m; casou: {match ?? "nenhuma"}; ex.: {string.Join(" | ", titles.Take(3))}");
+                }
+                catch (Exception ex)
+                {
+                    report.AppendLine($"- {landmark.Name}: erro {ex.GetType().Name}: {ex.Message}");
+                }
+            }
+        }
+
         // 4. Alertas oficiais no feed, para todos.
         var alerts = (await feed.ListByTerritoryAsync(territory.Id, ct)).Where(p => p.Type == PostType.Alert).ToList();
         report.AppendLine($"\n### Alertas no feed: {alerts.Count}\n");
@@ -142,6 +188,19 @@ public sealed class DataSourcesLiveSmokeTests
                 status = e.Status.ToString().ToUpperInvariant(),
                 kind = e.Kind
             }));
+            var placeDetails = details.ToDictionary(x => x.Key.ToString(), x => new
+            {
+                entityId = x.Key,
+                description = x.Value.Description,
+                imageUrl = x.Value.ImageUrl,
+                imageCredit = x.Value.ImageCredit,
+                address = x.Value.Address,
+                phone = x.Value.Phone,
+                website = x.Value.Website,
+                openingHours = x.Value.OpeningHours,
+                source = x.Value.SourceCode,
+                updatedAtUtc = x.Value.UpdatedAtUtc
+            });
             foreach (var post in alerts)
             {
                 foreach (var anchor in await anchors.ListByPostIdsAsync(new[] { post.Id }, ct))
@@ -159,6 +218,7 @@ public sealed class DataSourcesLiveSmokeTests
                     boundaryPolygon = boundary.BoundaryPolygon.Select(p => new { latitude = p.Latitude, longitude = p.Longitude })
                 },
                 pins,
+                details = placeDetails,
                 counts = visible.GroupBy(e => e.Kind ?? "none").ToDictionary(g => g.Key, g => g.Count()),
                 alerts = alerts.Count
             };

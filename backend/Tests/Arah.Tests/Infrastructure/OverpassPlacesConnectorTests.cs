@@ -107,4 +107,64 @@ public sealed class OverpassPlacesConnectorTests
         Assert.Equal(-22.61, places[1].Latitude);
         Assert.Equal(MapPlaceKind.Food, places[1].Kind);
     }
+
+    [Fact]
+    public void Details_ReadsAddressPhoneSiteHoursDescriptionAndPhoto()
+    {
+        var tags = new Dictionary<string, string>
+        {
+            ["name"] = "Pousada Boa Vista",
+            ["tourism"] = "guest_house",
+            ["addr:street"] = "Rua Coronel Bento",
+            ["addr:housenumber"] = "120",
+            ["addr:suburb"] = "Centro",
+            ["contact:phone"] = "+55 19 3895-0000",
+            ["contact:instagram"] = "@pousadaboavista",
+            ["opening_hours"] = "Mo-Su 08:00-20:00",
+            ["description"] = "Pousada com vista para a serra.",
+            ["wikimedia_commons"] = "File:Pousada Boa Vista.jpg",
+            ["wikidata"] = "Q123",
+        };
+
+        var details = OverpassPlacesConnector.Details(tags)!;
+
+        Assert.Equal("Rua Coronel Bento, 120 – Centro", details.Address);
+        Assert.Equal("+55 19 3895-0000", details.Phone);
+        Assert.Equal("https://instagram.com/pousadaboavista", details.Website);
+        Assert.Equal("Mo-Su 08:00-20:00", details.OpeningHours);
+        Assert.Equal("Pousada com vista para a serra.", details.Description);
+        Assert.Equal("File:Pousada Boa Vista.jpg", details.CommonsFile);
+        Assert.Equal("Q123", details.WikidataId);
+        Assert.Null(details.ImageUrl); // a foto do Commons é resolvida depois, com crédito
+    }
+
+    [Fact]
+    public void Details_DirectPhotoUrl_GetsTheHostAsCredit_AndNothingMeansNull()
+    {
+        var withPhoto = OverpassPlacesConnector.Details(new Dictionary<string, string>
+        {
+            ["image"] = "https://exemplo.com.br/fotos/fachada.jpg",
+            ["website"] = "padaria.com.br",
+        })!;
+        Assert.Equal("https://exemplo.com.br/fotos/fachada.jpg", withPhoto.ImageUrl);
+        Assert.Equal("Foto: exemplo.com.br · via OpenStreetMap", withPhoto.ImageCredit);
+        Assert.Equal("https://padaria.com.br/", withPhoto.Website);
+
+        Assert.Null(OverpassPlacesConnector.Details(new Dictionary<string, string> { ["name"] = "Só o nome", ["shop"] = "bakery" }));
+        Assert.Null(OverpassPlacesConnector.Details(new Dictionary<string, string> { ["image"] = "http://inseguro.com/a.jpg", ["wikidata"] = "não é id" }));
+    }
+
+    [Fact]
+    public void Parse_KeepsTheDetailsWithThePlace()
+    {
+        using var doc = JsonDocument.Parse("""
+            {"elements":[{"type":"node","id":7,"lat":-22.59,"lon":-46.52,
+              "tags":{"name":"Restaurante da Serra","amenity":"restaurant","addr:street":"Av. Brasil","phone":"19 3895-1111"}}]}
+            """);
+
+        var place = Assert.Single(OverpassPlacesConnector.Parse(doc.RootElement));
+
+        Assert.Equal("Av. Brasil", place.Details!.Address);
+        Assert.Equal("19 3895-1111", place.Details.Phone);
+    }
 }

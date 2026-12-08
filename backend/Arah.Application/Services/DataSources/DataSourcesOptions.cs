@@ -36,6 +36,7 @@ public sealed class DataSourcesOptions
     {
         "https://overpass.private.coffee/api/interpreter",
         "https://maps.vk.com/osm/tools/overpass/api/interpreter",
+        "https://overpass.kumi.systems/api/interpreter",
         "https://overpass-api.de/api/interpreter"
     };
 

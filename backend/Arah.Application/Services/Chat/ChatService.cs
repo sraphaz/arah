@@ -971,6 +971,19 @@ public sealed class ChatService
             return OperationResult.Failure("Only group owners can add participants.");
         }
 
+        // Ninguém entra num grupo de quem bloqueou (ou foi bloqueado por) quem adiciona.
+        if (await IsBlockedEitherWayAsync(actorUserId, newUserId, cancellationToken))
+        {
+            return OperationResult.Failure("This person cannot be added.");
+        }
+
+        // Grupo de território: só quem tem vínculo com o território entra.
+        if (conversation.TerritoryId is { } groupTerritory &&
+            await _accessEvaluator.GetRoleAsync(newUserId, groupTerritory, cancellationToken) is null)
+        {
+            return OperationResult.Failure("This person is not part of the group's territory.");
+        }
+
         var exists = await _participantRepository.GetAsync(conversationId, newUserId, cancellationToken);
         if (exists is not null)
         {

@@ -171,6 +171,32 @@ public sealed class TerritoryEntryServiceTests
     }
 
     [Fact]
+    public async Task NewNeighborhoods_ArePerPersonLimited()
+    {
+        var f = Create();
+        var person = Guid.NewGuid();
+        var limit = new TerritoryEntryOptions().MaxNewNeighborhoodsPerUserPerDay;
+        // Pontos distantes entre si (fora do raio de 1,5 km um do outro), cada um um bairro novo.
+        for (var i = 0; i < limit; i++)
+        {
+            var lat = -23.01 - i * 0.04;
+            f.Neighborhoods.Place = new NeighborhoodPlace($"Bairro {i}", lat, Lng, null);
+            var created = await f.Service.ResolveAsync(lat, Lng, CancellationToken.None, person);
+            Assert.True(created!.Created);
+        }
+
+        // Passou do limite: entra no município, sem criar outro bairro.
+        f.Neighborhoods.Place = new NeighborhoodPlace("Bairro demais", -23.18, Lng, null);
+        var blocked = await f.Service.ResolveAsync(-23.18, Lng, CancellationToken.None, person);
+        Assert.Equal(f.City.Id, blocked!.Territory.Id);
+        Assert.DoesNotContain(f.Shared.Territories, t => t.Name == "Bairro demais");
+
+        // Outra pessoa ainda cria.
+        var other = await f.Service.ResolveAsync(-23.18, Lng, CancellationToken.None, Guid.NewGuid());
+        Assert.True(other!.Created);
+    }
+
+    [Fact]
     public async Task WithoutNeighborhood_EntersTheMunicipality()
     {
         var f = Create();

@@ -125,6 +125,44 @@ public sealed class TerritoryFoundingServiceTests
     }
 
     [Fact]
+    public async Task ProvisionalCurator_HasNoPowersOverOtherPeople_UntilTheElection()
+    {
+        var f = Create();
+        var ct = CancellationToken.None;
+        var foundings = new InMemoryTerritoryFoundingRepository(f.Shared);
+        var users = new InMemoryUserRepository(f.Shared);
+        var evaluator = new AccessEvaluator(
+            f.Memberships,
+            f.Capabilities,
+            new InMemorySystemPermissionRepository(f.Shared),
+            new MembershipAccessRules(f.Memberships, new InMemoryMembershipSettingsRepository(f.Shared), users, new InMemoryFeatureFlagService()),
+            CacheTestHelper.CreateDistributedCacheService(),
+            foundings: foundings);
+
+        var ana = Guid.NewGuid();
+        Assert.True((await f.Service.FoundAsync(ana, f.Territory.Id, InsideFarFromCenterLat, InsideFarFromCenterLng, ct)).IsSuccess);
+
+        // Curadora (para ligar recursos, validar lugares), mas não plena: a localização que fundou
+        // vem do app e pode ser forjada.
+        Assert.True(await evaluator.HasCapabilityAsync(ana, f.Territory.Id, MembershipCapabilityType.Curator, ct));
+        Assert.True(await evaluator.IsProvisionalCuratorAsync(ana, f.Territory.Id, ct));
+        Assert.False(await evaluator.HasFullCapabilityAsync(ana, f.Territory.Id, MembershipCapabilityType.Curator, ct));
+
+        // Curadoria dada por outro caminho (ex.: eleição) é plena.
+        var bruno = Guid.NewGuid();
+        await AddVerifiedResidentAsync(f, bruno);
+        var brunoMembership = await f.Memberships.GetByUserAndTerritoryAsync(bruno, f.Territory.Id, ct);
+        await f.Capabilities.AddAsync(new MembershipCapability(Guid.NewGuid(), brunoMembership!.Id, MembershipCapabilityType.Curator,
+            DateTime.UtcNow, null, null, "Eleição de curadoria"), ct);
+        Assert.True(await evaluator.HasFullCapabilityAsync(bruno, f.Territory.Id, MembershipCapabilityType.Curator, ct));
+
+        // Eleição concluída: a fundadora passa a ter os poderes plenos.
+        await foundings.MarkEstablishedAsync(f.Territory.Id, DateTime.UtcNow, ct);
+        Assert.False(await evaluator.IsProvisionalCuratorAsync(ana, f.Territory.Id, ct));
+        Assert.True(await evaluator.HasFullCapabilityAsync(ana, f.Territory.Id, MembershipCapabilityType.Curator, ct));
+    }
+
+    [Fact]
     public async Task Founding_EndsAtTheResidentGoal_OrTheDeadline()
     {
         var f = Create(new TerritoryFoundingOptions { ResidentGoal = 2, MaxDays = 30 });

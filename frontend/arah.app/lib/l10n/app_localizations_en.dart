@@ -1956,6 +1956,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get curatorLead => 'Look after the feed, the map and the community.';
 
   @override
+  String get provisionalCuratorNote => 'Provisional curator: until the curator election, decisions about residents, moderation, credits, fees and the finance team stay with the Arah team. You can already turn on features, validate places and alerts and invite neighbours.';
+
+  @override
   String get curationQueueTitle => 'Curation queue';
 
   @override

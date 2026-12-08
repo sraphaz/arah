@@ -71,12 +71,26 @@ public sealed class InMemoryTerritoryFoundingRepository : ITerritoryFoundingRepo
         }
     }
 
-    public Task<Guid> ClaimNeighborhoodAsync(Guid parentTerritoryId, string slug, Guid territoryId, DateTime nowUtc, CancellationToken cancellationToken)
+    public Task<Guid> ClaimNeighborhoodAsync(Guid parentTerritoryId, string slug, Guid territoryId, DateTime nowUtc, CancellationToken cancellationToken, Guid? createdByUserId = null)
     {
         lock (_store.NeighborhoodTerritories)
         {
-            _store.NeighborhoodTerritories.TryAdd((parentTerritoryId, slug), territoryId);
+            if (_store.NeighborhoodTerritories.TryAdd((parentTerritoryId, slug), territoryId) && createdByUserId is { } creator)
+            {
+                _store.NeighborhoodCreations.Add((creator, territoryId, nowUtc));
+            }
+
             return Task.FromResult(_store.NeighborhoodTerritories[(parentTerritoryId, slug)]);
+        }
+    }
+
+    public Task<int> CountCreatedByAsync(Guid userId, DateTime sinceUtc, CancellationToken cancellationToken)
+    {
+        lock (_store.NeighborhoodTerritories)
+        {
+            // Só reservas que ainda valem (a liberada por falha não conta).
+            var live = _store.NeighborhoodTerritories.Values.ToHashSet();
+            return Task.FromResult(_store.NeighborhoodCreations.Count(c => c.UserId == userId && c.AtUtc >= sinceUtc && live.Contains(c.TerritoryId)));
         }
     }
 

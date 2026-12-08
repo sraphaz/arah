@@ -91,8 +91,9 @@ public sealed class TerritoryFinanceService
         _access.HasCapabilityAsync(userId, territoryId, MembershipCapabilityType.FinancialManager, ct);
 
     /// <summary>Quem nomeia e tira a gestão financeira: curadoria do território ou administrador do sistema.</summary>
+    /// <summary>Nomeia e tira a equipe financeira: curadoria eleita (a provisória da fundação não).</summary>
     public Task<bool> CanManageTeamAsync(Guid userId, Guid territoryId, CancellationToken ct) =>
-        _access.HasCapabilityAsync(userId, territoryId, MembershipCapabilityType.Curator, ct);
+        _access.HasFullCapabilityAsync(userId, territoryId, MembershipCapabilityType.Curator, ct);
 
     public async Task<CommunityResult<TerritoryFinanceOverview>> GetOverviewAsync(Guid userId, Guid territoryId, int? days, CancellationToken ct)
     {

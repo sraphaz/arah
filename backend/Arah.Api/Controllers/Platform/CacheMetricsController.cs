@@ -9,7 +9,7 @@ namespace Arah.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/v1/admin/cache-metrics")]
-[Authorize] // Requer autenticação - em produção, adicionar role SystemAdmin
+[Authorize(Policy = "SystemAdmin")] // Métricas internas: só administração do sistema.
 public sealed class CacheMetricsController : ControllerBase
 {
     private readonly CacheMetricsService _metricsService;

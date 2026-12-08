@@ -40,6 +40,18 @@ public sealed class MediaStorageConfigController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<MediaStorageConfigResponse>> GetActive(CancellationToken cancellationToken)
     {
+        // Bucket, região e parte da chave: só para a administração do sistema.
+        var userContext = await _currentUserAccessor.GetAsync(Request, cancellationToken);
+        if (userContext.Status != TokenStatus.Valid || userContext.User is null)
+        {
+            return Unauthorized();
+        }
+
+        if (!await _accessEvaluator.HasSystemPermissionAsync(userContext.User.Id, SystemPermissionType.SystemAdmin, cancellationToken))
+        {
+            return StatusCode(StatusCodes.Status403Forbidden);
+        }
+
         var config = await _configService.GetActiveConfigAsync(cancellationToken);
         if (config is null)
         {

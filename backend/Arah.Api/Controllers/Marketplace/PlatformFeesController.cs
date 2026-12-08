@@ -150,7 +150,8 @@ public sealed class PlatformFeesController : ControllerBase
             return Unauthorized();
         }
 
-        var isCurator = await _accessEvaluator.HasCapabilityAsync(userContext.User.Id, request.TerritoryId, MembershipCapabilityType.Curator, cancellationToken);
+        // Taxas mexem com dinheiro de quem vende: só curadoria eleita (não a provisória da fundação).
+        var isCurator = await _accessEvaluator.HasFullCapabilityAsync(userContext.User.Id, request.TerritoryId, MembershipCapabilityType.Curator, cancellationToken);
         if (!isCurator)
         {
             return Forbid();

@@ -17,6 +17,7 @@ public sealed class AccessEvaluator
     private readonly PolicyRequirementService? _policyRequirementService;
     private readonly TermsAcceptanceService? _termsAcceptanceService;
     private readonly PrivacyPolicyAcceptanceService? _privacyAcceptanceService;
+    private readonly ITerritoryFoundingRepository? _foundings;
 
     public AccessEvaluator(
         ITerritoryMembershipRepository membershipRepository,
@@ -27,8 +28,10 @@ public sealed class AccessEvaluator
         CacheMetricsService? metrics = null,
         PolicyRequirementService? policyRequirementService = null,
         TermsAcceptanceService? termsAcceptanceService = null,
-        PrivacyPolicyAcceptanceService? privacyAcceptanceService = null)
+        PrivacyPolicyAcceptanceService? privacyAcceptanceService = null,
+        ITerritoryFoundingRepository? foundings = null)
     {
+        _foundings = foundings;
         _membershipRepository = membershipRepository;
         _capabilityRepository = capabilityRepository;
         _systemPermissionRepository = systemPermissionRepository;
@@ -157,6 +160,57 @@ public sealed class AccessEvaluator
         }
 
         return await _capabilityRepository.HasCapabilityAsync(membership.Id, capabilityType, cancellationToken);
+    }
+
+    /// <summary>
+    /// Capacidade plena no território. É igual a <see cref="HasCapabilityAsync(Guid, Guid, MembershipCapabilityType, CancellationToken)"/>,
+    /// exceto para a curadoria provisória da fundação: quem fundou o território só com a própria
+    /// localização (que o app informa e pode ser forjada) não tem os poderes que afetam outras pessoas
+    /// até a eleição de curadoria confirmar a curadoria. Use nas decisões sobre moradores, moderação,
+    /// créditos, taxas e equipe financeira; o resto (recursos, validar lugares, convidar) segue liberado.
+    /// </summary>
+    public async Task<bool> HasFullCapabilityAsync(
+        Guid userId,
+        Guid territoryId,
+        MembershipCapabilityType capabilityType,
+        CancellationToken cancellationToken)
+    {
+        if (!await HasCapabilityAsync(userId, territoryId, capabilityType, cancellationToken))
+        {
+            return false;
+        }
+
+        return capabilityType != MembershipCapabilityType.Curator ||
+               !await IsProvisionalCuratorAsync(userId, territoryId, cancellationToken);
+    }
+
+    /// <summary>
+    /// A curadoria da pessoa no território é só a provisória da fundação (território ainda sem curadoria
+    /// eleita). Administração do sistema e curadoria dada por outro caminho (eleição, nomeação) não contam.
+    /// </summary>
+    public async Task<bool> IsProvisionalCuratorAsync(Guid userId, Guid territoryId, CancellationToken cancellationToken)
+    {
+        if (_foundings is null || await IsSystemAdminAsync(userId, cancellationToken))
+        {
+            return false;
+        }
+
+        var founding = await _foundings.GetAsync(territoryId, cancellationToken);
+        if (founding is null || founding.EstablishedAtUtc is not null)
+        {
+            return false;
+        }
+
+        var membership = await _membershipRepository.GetByUserAndTerritoryAsync(userId, territoryId, cancellationToken);
+        if (membership is null)
+        {
+            return false;
+        }
+
+        var curatorships = (await _capabilityRepository.GetActiveByMembershipIdAsync(membership.Id, cancellationToken))
+            .Where(c => c.CapabilityType == MembershipCapabilityType.Curator)
+            .ToList();
+        return curatorships.Count > 0 && curatorships.All(c => c.Id == founding.FounderCapabilityId);
     }
 
     /// <summary>

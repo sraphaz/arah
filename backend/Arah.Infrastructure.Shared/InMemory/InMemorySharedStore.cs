@@ -226,6 +226,7 @@ public sealed class InMemorySharedStore
         TerritoryFoundings = new Dictionary<Guid, Arah.Domain.Territories.TerritoryFounding>();
         MunicipalityTerritories = new Dictionary<int, Guid>();
         NeighborhoodTerritories = new Dictionary<(Guid ParentTerritoryId, string Slug), Guid>();
+        NeighborhoodCreations = new List<(Guid UserId, Guid TerritoryId, DateTime AtUtc)>();
         Votings = new List<Voting>();
         Votes = new List<Vote>();
         TerritoryCharacterizations = new List<TerritoryCharacterization>();
@@ -264,6 +265,9 @@ public sealed class InMemorySharedStore
 
     /// <summary>Bairro (município + nome normalizado) → território.</summary>
     public Dictionary<(Guid ParentTerritoryId, string Slug), Guid> NeighborhoodTerritories { get; }
+
+    /// <summary>Quem fez cada bairro passar a existir, e quando (limite por pessoa).</summary>
+    public List<(Guid UserId, Guid TerritoryId, DateTime AtUtc)> NeighborhoodCreations { get; }
     public List<Voting> Votings { get; }
     public List<Vote> Votes { get; }
     public List<TerritoryCharacterization> TerritoryCharacterizations { get; }

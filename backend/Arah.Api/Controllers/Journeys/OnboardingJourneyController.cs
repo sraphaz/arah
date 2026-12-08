@@ -113,7 +113,7 @@ public sealed class OnboardingJourneyController : ControllerBase
             return BadRequest(new { error = "Invalid latitude or longitude." });
         }
 
-        var response = await _onboardingService.LocateTerritoryAsync(request.Latitude, request.Longitude, cancellationToken);
+        var response = await _onboardingService.LocateTerritoryAsync(request.Latitude, request.Longitude, cancellationToken, userContext.User.Id);
         return response is null
             ? NotFound(new { error = "Could not find a territory for this location." })
             : Ok(response);

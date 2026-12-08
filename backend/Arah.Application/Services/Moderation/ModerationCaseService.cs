@@ -57,7 +57,8 @@ public sealed class ModerationCaseService
         Guid actorUserId,
         WorkItemOutcome outcome,
         string? notes,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        Guid? territoryId = null)
     {
         if (outcome == WorkItemOutcome.None)
         {
@@ -78,6 +79,13 @@ public sealed class ModerationCaseService
         if (item.TerritoryId is null)
         {
             return OperationResult.Failure("TerritoryId is required for moderation cases.");
+        }
+
+        // A curadoria decide só os casos do próprio território: a permissão foi conferida para o
+        // território da rota, então um caso de outro território é tratado como inexistente.
+        if (territoryId is { } expected && item.TerritoryId.Value != expected)
+        {
+            return OperationResult.Failure("Work item not found.");
         }
 
         var report = await _reportRepository.GetByIdAsync(item.SubjectId, cancellationToken);

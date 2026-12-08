@@ -126,7 +126,7 @@ public sealed class CommunityWalletService
     {
         if (_settings is null)
             return CommunityResult<CommunityWalletSettings>.Fail(CommunityError.Invalid, "Wallet settings are not available.");
-        if (!await _accessEvaluator.HasCapabilityAsync(curatorId, territoryId, MembershipCapabilityType.Curator, ct))
+        if (!await _accessEvaluator.HasFullCapabilityAsync(curatorId, territoryId, MembershipCapabilityType.Curator, ct))
             return CommunityResult<CommunityWalletSettings>.Fail(CommunityError.Forbidden, "Only curators adjust the territory currency.");
         var hardMax = Math.Max(1, _options.HardMaxAmount);
         if (input.MonthlyCreditCap > hardMax || input.MaxTransfer > hardMax || input.MaxCredit > hardMax)
@@ -157,7 +157,7 @@ public sealed class CommunityWalletService
         var now = DateTime.UtcNow;
         var balance = await _wallets.GetBalanceAsync(territoryId, userId, ct);
         var supply = await _wallets.GetSupplyAsync(territoryId, CommunityCurrency.MonthStartUtc(now), ct);
-        var canCredit = await _accessEvaluator.HasCapabilityAsync(userId, territoryId, MembershipCapabilityType.Curator, ct);
+        var canCredit = await _accessEvaluator.HasFullCapabilityAsync(userId, territoryId, MembershipCapabilityType.Curator, ct);
         var settings = await GetSettingsAsync(territoryId, ct);
         return CommunityResult<WalletSummary>.Ok(new WalletSummary(
             territoryId, balance, supply.InCirculation, supply.CreditedThisMonth, canCredit, settings));
@@ -274,7 +274,7 @@ public sealed class CommunityWalletService
             return CommunityResult<WalletCreditView>.Fail(CommunityError.Invalid, $"Amount must be between 1 and {settings.MaxCredit}.");
         if (reason.Length is < 3 or > CommunityCurrency.MaxNoteLength || input.IdempotencyKey is { Length: > CommunityCurrency.MaxIdempotencyKeyLength })
             return CommunityResult<WalletCreditView>.Fail(CommunityError.Invalid, "A reason (3 to 140 characters) is required.");
-        if (!await _accessEvaluator.HasCapabilityAsync(curatorId, input.TerritoryId, MembershipCapabilityType.Curator, ct))
+        if (!await _accessEvaluator.HasFullCapabilityAsync(curatorId, input.TerritoryId, MembershipCapabilityType.Curator, ct))
             return CommunityResult<WalletCreditView>.Fail(CommunityError.Forbidden, "Only curators give community credits.");
         if (input.ToUserId == curatorId)
             return CommunityResult<WalletCreditView>.Fail(CommunityError.Invalid, "Curators cannot credit themselves.");

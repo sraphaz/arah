@@ -1964,6 +1964,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get curatorLead => 'Cuide do feed, do mapa e da comunidade.';
 
   @override
+  String get provisionalCuratorNote => 'Curadoria provisória: até a eleição de curadoria, decisões sobre moradores, moderação, créditos, taxas e equipe financeira ficam com a administração do Arah. Você já pode ligar recursos, validar lugares e alertas e convidar vizinhos.';
+
+  @override
   String get curationQueueTitle => 'Fila de curadoria';
 
   @override

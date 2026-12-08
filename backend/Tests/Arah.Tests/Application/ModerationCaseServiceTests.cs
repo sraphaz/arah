@@ -67,7 +67,14 @@ public sealed class ModerationCaseServiceTests
         await workRepo.AddAsync(work, CancellationToken.None);
 
         var actor = Guid.NewGuid();
-        var decided = await svc.DecideAsync(work.Id, actor, WorkItemOutcome.Approved, "ok", CancellationToken.None);
+
+        // Curadoria de outro território, com o id do caso: tratado como inexistente e o post fica.
+        var crossed = await svc.DecideAsync(work.Id, actor, WorkItemOutcome.Approved, "ok", CancellationToken.None, Guid.NewGuid());
+        Assert.True(crossed.IsFailure);
+        Assert.Equal("Work item not found.", crossed.Error);
+        Assert.NotEqual(PostStatus.Hidden, (await feedRepo.GetPostAsync(post.Id, CancellationToken.None))!.Status);
+
+        var decided = await svc.DecideAsync(work.Id, actor, WorkItemOutcome.Approved, "ok", CancellationToken.None, territoryId);
         Assert.True(decided.IsSuccess);
 
         var updatedPost = await feedRepo.GetPostAsync(post.Id, CancellationToken.None);

@@ -716,6 +716,7 @@
   "curatorOf": "Você é curador de {territory}",
   "@curatorOf": {"placeholders": {"territory": {"type": "String"}}},
   "curatorLead": "Cuide do feed, do mapa e da comunidade.",
+  "provisionalCuratorNote": "Curadoria provisória: até a eleição de curadoria, decisões sobre moradores, moderação, créditos, taxas e equipe financeira ficam com a administração do Arah. Você já pode ligar recursos, validar lugares e alertas e convidar vizinhos.",
   "curationQueueTitle": "Fila de curadoria",
   "curationStatResidents": "Moradores",
   "curationStatPending": "Na curadoria",

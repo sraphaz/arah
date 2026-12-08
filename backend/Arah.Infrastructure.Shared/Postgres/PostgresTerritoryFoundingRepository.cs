@@ -76,16 +76,24 @@ public sealed class PostgresTerritoryFoundingRepository : ITerritoryFoundingRepo
         return ids.Count == 0 ? null : ids[0];
     }
 
-    public async Task<Guid> ClaimNeighborhoodAsync(Guid parentTerritoryId, string slug, Guid territoryId, DateTime nowUtc, CancellationToken cancellationToken)
+    public async Task<Guid> ClaimNeighborhoodAsync(Guid parentTerritoryId, string slug, Guid territoryId, DateTime nowUtc, CancellationToken cancellationToken, Guid? createdByUserId = null)
     {
         await _dbContext.Database.ExecuteSqlInterpolatedAsync(
             $"""
-            INSERT INTO neighborhood_territories ("ParentTerritoryId", "Slug", "TerritoryId", "CreatedAtUtc")
-            VALUES ({parentTerritoryId}, {slug}, {territoryId}, {nowUtc})
+            INSERT INTO neighborhood_territories ("ParentTerritoryId", "Slug", "TerritoryId", "CreatedAtUtc", "CreatedByUserId")
+            VALUES ({parentTerritoryId}, {slug}, {territoryId}, {nowUtc}, {createdByUserId})
             ON CONFLICT ("ParentTerritoryId", "Slug") DO NOTHING
             """,
             cancellationToken);
         return (await GetNeighborhoodTerritoryIdAsync(parentTerritoryId, slug, cancellationToken))!.Value;
+    }
+
+    public async Task<int> CountCreatedByAsync(Guid userId, DateTime sinceUtc, CancellationToken cancellationToken)
+    {
+        var counts = await _dbContext.Database
+            .SqlQuery<int>($"""SELECT COUNT(*)::int AS "Value" FROM neighborhood_territories WHERE "CreatedByUserId" = {userId} AND "CreatedAtUtc" >= {sinceUtc}""")
+            .ToListAsync(cancellationToken);
+        return counts.Count == 0 ? 0 : counts[0];
     }
 
     public async Task ReleaseNeighborhoodAsync(Guid parentTerritoryId, string slug, Guid territoryId, CancellationToken cancellationToken) =>

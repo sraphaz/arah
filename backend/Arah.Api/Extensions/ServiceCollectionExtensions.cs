@@ -289,7 +289,9 @@ public static class ServiceCollectionExtensions
                 sp.GetService<CacheMetricsService>(),
                 sp.GetService<PolicyRequirementService>(),
                 sp.GetService<TermsAcceptanceService>(),
-                sp.GetService<PrivacyPolicyAcceptanceService>());
+                sp.GetService<PrivacyPolicyAcceptanceService>(),
+                // Curadoria provisória da fundação: sem os poderes sobre outras pessoas até a eleição.
+                sp.GetService<ITerritoryFoundingRepository>());
         });
 
         // Payout Gateway

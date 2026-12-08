@@ -39,15 +39,24 @@ public sealed class NominatimNeighborhoodResolver : INeighborhoodResolver
             $"&lon={longitude.ToString(CultureInfo.InvariantCulture)}" +
             "&format=jsonv2&zoom=14&addressdetails=1&polygon_geojson=1&accept-language=pt-BR";
 
-        using var response = await _httpClient.GetAsync(url, cancellationToken);
-        if (!response.IsSuccessStatusCode)
+        // Um pedido por segundo e cache por ponto (regra de uso do Nominatim público).
+        var body = await NominatimGate.GetAsync(NominatimGate.Key("neighborhood", latitude, longitude), async ct =>
         {
-            _logger.LogWarning("Nominatim (bairro) HTTP {StatusCode}", response.StatusCode);
+            using var response = await _httpClient.GetAsync(url, ct);
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogWarning("Nominatim (bairro) HTTP {StatusCode}", response.StatusCode);
+                return null;
+            }
+
+            return await response.Content.ReadAsStringAsync(ct);
+        }, cancellationToken);
+        if (body is null)
+        {
             return null;
         }
 
-        await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
-        using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
+        using var doc = JsonDocument.Parse(body);
         return Parse(doc.RootElement, latitude, longitude);
     }
 

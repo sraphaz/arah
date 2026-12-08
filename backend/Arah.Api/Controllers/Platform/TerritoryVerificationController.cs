@@ -47,7 +47,8 @@ public sealed class TerritoryVerificationController : ControllerBase
             return Unauthorized();
         }
 
-        var isCurator = await _accessEvaluator.HasCapabilityAsync(
+        // Curadoria provisória da fundação não decide residência de outras pessoas (só a eleita).
+        var isCurator = await _accessEvaluator.HasFullCapabilityAsync(
             userContext.User.Id,
             territoryId,
             MembershipCapabilityType.Curator,
@@ -68,7 +69,8 @@ public sealed class TerritoryVerificationController : ControllerBase
             userContext.User.Id,
             outcome,
             request.Notes,
-            cancellationToken);
+            cancellationToken,
+            territoryId);
 
         if (!result.IsSuccess)
         {

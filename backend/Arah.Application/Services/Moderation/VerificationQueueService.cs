@@ -223,7 +223,8 @@ public sealed class VerificationQueueService
         Guid curatorUserId,
         WorkItemOutcome outcome,
         string? notes,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        Guid? territoryId = null)
     {
         var item = await _workItemRepository.GetByIdAsync(workItemId, cancellationToken);
         if (item is null)
@@ -240,6 +241,14 @@ public sealed class VerificationQueueService
         if (membership is null)
         {
             return OperationResult.Failure("Membership not found.");
+        }
+
+        // A curadoria decide só pedidos do próprio território: a permissão foi conferida para o
+        // território da rota, então um pedido de outro território é tratado como inexistente.
+        if (territoryId is { } expected &&
+            (membership.TerritoryId != expected || (item.TerritoryId is { } itemTerritory && itemTerritory != expected)))
+        {
+            return OperationResult.Failure("Work item not found.");
         }
 
         var now = DateTime.UtcNow;

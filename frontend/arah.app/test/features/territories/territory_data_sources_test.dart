@@ -90,8 +90,9 @@ void main() {
 
     final osm = find.byKey(const ValueKey('data-source-switch-osm'));
     expect(tester.widget<Switch>(osm).value, isTrue);
-    expect(find.text('Lugares'), findsOneWidget);
-    expect(find.text('Alertas'), findsOneWidget);
+    // Grupos por tipo (o título do grupo aparece em maiúsculas).
+    expect(find.text('LUGARES'), findsOneWidget);
+    expect(find.text('ALERTAS'), findsOneWidget);
 
     await tester.tap(osm);
     await tester.pumpAndSettle();

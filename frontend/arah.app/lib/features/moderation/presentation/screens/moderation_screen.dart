@@ -136,15 +136,6 @@ class ModerationScreen extends ConsumerWidget {
       ),
       const SizedBox(height: ArahSpace.sm),
       ArahListItem(
-        key: const ValueKey('curation-data-sources'),
-        leading: const ArahIconTile(symbol: 'travel_explore', tone: ArahTone.water, size: 38),
-        title: l10n.dataSourcesTitle,
-        subtitle: l10n.dataSourcesManageHint,
-        trailing: const ArahChevron(),
-        onTap: () => context.push('/territory-data-sources'),
-      ),
-      const SizedBox(height: ArahSpace.sm),
-      ArahListItem(
         leading: const ArahIconTile(symbol: 'place', tone: ArahTone.canopy, size: 38),
         title: l10n.validationsTitle,
         subtitle: l10n.validationsManageHint,
@@ -180,6 +171,18 @@ class ModerationScreen extends ConsumerWidget {
         subtitle: l10n.curationOpenVotingHint,
         trailing: const ArahChevron(),
         onTap: () => context.push('/governance'),
+      ),
+      // Fontes de dados abertos: no fim, para não empurrar a fila de curadoria para baixo.
+      const SizedBox(height: ArahSpace.xl),
+      ArahSectionLabel(l10n.dataSourcesTitle, symbol: 'travel_explore'),
+      const SizedBox(height: ArahSpace.md),
+      ArahListItem(
+        key: const ValueKey('curation-data-sources'),
+        leading: const ArahIconTile(symbol: 'travel_explore', tone: ArahTone.water, size: 38),
+        title: l10n.dataSourcesTitle,
+        subtitle: l10n.dataSourcesManageHint,
+        trailing: const ArahChevron(),
+        onTap: () => context.push('/territory-data-sources'),
       ),
     ];
 

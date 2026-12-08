@@ -1,7 +1,6 @@
 using Arah.Application.Services;
 using Arah.Api.Security;
 using Microsoft.AspNetCore.Mvc;
-using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 
@@ -64,7 +63,7 @@ public sealed class MercadoPagoWebhookController : ControllerBase
                     return BadRequest("Invalid signature");
                 }
 
-                if (await AlreadyProcessedAsync(mercadoPagoRequestId!, mark: false, cancellationToken))
+                if (await AlreadyProcessedAsync(mercadoPagoRequestId!, cancellationToken))
                 {
                     return Ok(new { received = true, duplicate = true });
                 }
@@ -120,7 +119,7 @@ public sealed class MercadoPagoWebhookController : ControllerBase
             // Processada: o mesmo x-request-id não vale de novo (falha não marca, para o Mercado Pago reenviar).
             if (signedDataId is not null)
             {
-                await AlreadyProcessedAsync(mercadoPagoRequestId!, mark: true, cancellationToken);
+                await MarkProcessedAsync(mercadoPagoRequestId!, cancellationToken);
             }
 
             return Ok(new { received = true, eventType });
@@ -134,7 +133,7 @@ public sealed class MercadoPagoWebhookController : ControllerBase
 
     /// <summary>
     /// Valida a assinatura do webhook do Mercado Pago.
-    /// O Mercado Pago usa HMAC-SHA256 com o formato: sha256=hash
+    /// Formato atual do Mercado Pago: <c>x-signature: ts=...,v1=...</c> sobre id, x-request-id e ts.
     /// </summary>
     private bool ValidateMercadoPagoSignature(string payload, string? signature, string? requestId, out string? signedDataId)
     {
@@ -220,33 +219,21 @@ public sealed class MercadoPagoWebhookController : ControllerBase
     }
 
     /// <summary>x-request-id já processado na janela da assinatura (reenvio da mesma notificação).</summary>
-    private async Task<bool> AlreadyProcessedAsync(string requestId, bool mark, CancellationToken cancellationToken)
+    private async Task<bool> AlreadyProcessedAsync(string requestId, CancellationToken cancellationToken) =>
+        ProcessedCache() is { } cache &&
+        await cache.GetAsync<bool?>(ProcessedKey(requestId), cancellationToken) == true;
+
+    /// <summary>Notificação processada: o mesmo x-request-id não vale de novo dentro da janela.</summary>
+    private async Task MarkProcessedAsync(string requestId, CancellationToken cancellationToken)
     {
-        var cache = HttpContext.RequestServices.GetService<Arah.Application.Interfaces.IDistributedCacheService>();
-        if (cache is null) return false;
-        var key = $"webhook:mercadopago:{requestId}";
-        if (!mark) return await cache.GetAsync<bool?>(key, cancellationToken) == true;
-        await cache.SetAsync<bool?>(key, true, WebhookSignatures.MercadoPagoMaxAge * 2, cancellationToken);
-        return true;
-    }
-
-    /// <summary>
-    /// Comparação segura contra timing attacks.
-    /// </summary>
-    private static bool TimingSafeEquals(string left, string right)
-    {
-        if (left == null || right == null)
-            return false;
-
-        if (left.Length != right.Length)
-            return false;
-
-        var result = 0;
-        for (var i = 0; i < left.Length; i++)
+        if (ProcessedCache() is { } cache)
         {
-            result |= left[i] ^ right[i];
+            await cache.SetAsync<bool?>(ProcessedKey(requestId), true, WebhookSignatures.MercadoPagoMaxAge * 2, cancellationToken);
         }
-
-        return result == 0;
     }
+
+    private Arah.Application.Interfaces.IDistributedCacheService? ProcessedCache() =>
+        HttpContext.RequestServices.GetService<Arah.Application.Interfaces.IDistributedCacheService>();
+
+    private static string ProcessedKey(string requestId) => $"webhook:mercadopago:{requestId}";
 }

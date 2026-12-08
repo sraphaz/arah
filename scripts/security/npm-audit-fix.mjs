@@ -66,9 +66,12 @@ for (let round = 1; round <= 3; round++) {
     }
 
     const direct = pkg.dependencies?.[name] ?? pkg.devDependencies?.[name];
-    if (direct || typeof pkg.overrides[name] === 'string') {
-      // Dependência direta ou override que já vale para todas as versões: uma versão só, a maior corrigida.
-      const fixed = semver.maxSatisfying(fixes, '*');
+    const allVulnerable = vulnerable.length === installedVersions(name).length;
+    if (direct || allVulnerable || typeof pkg.overrides[name] === 'string') {
+      // Dependência direta, todas as versões vulneráveis ou override que já vale para todas: uma versão só,
+      // a maior corrigida na linha da maior versão instalada (sem pular de versão maior se não precisar).
+      const newest = vulnerable.reduce((a, b) => (semver.gt(a, b) ? a : b));
+      const { fixed } = fixFor(newest, fixes);
       for (const section of ['dependencies', 'devDependencies']) {
         const current = pkg[section]?.[name];
         if (current) {
@@ -78,7 +81,7 @@ for (let round = 1; round <= 3; round++) {
       }
       const value = direct ? `$${name}` : `^${fixed}`;
       if (pkg.overrides[name] !== value) { pkg.overrides[name] = value; changed = true; }
-      console.log(`  ${name}: ${vulnerable.join(', ')} -> ${fixed} (todas)`);
+      console.log(`  ${name}: ${vulnerable.join(', ')} -> ${fixed} (todas as versões)`);
       continue;
     }
 

@@ -175,13 +175,25 @@ public sealed class AccessEvaluator
         MembershipCapabilityType capabilityType,
         CancellationToken cancellationToken)
     {
-        if (!await HasCapabilityAsync(userId, territoryId, capabilityType, cancellationToken))
+        if (capabilityType != MembershipCapabilityType.Curator)
+        {
+            return await HasCapabilityAsync(userId, territoryId, capabilityType, cancellationToken);
+        }
+
+        if (await IsSystemAdminAsync(userId, cancellationToken))
+        {
+            return true;
+        }
+
+        // Uma leitura só das curadorias ativas decide as duas coisas (tem curadoria? é só a provisória?):
+        // uma eleição que revoga a provisória no meio não deixa passar quem já não tem curadoria.
+        var curatorships = await ActiveCuratorshipsAsync(userId, territoryId, cancellationToken);
+        if (curatorships.Count == 0)
         {
             return false;
         }
 
-        return capabilityType != MembershipCapabilityType.Curator ||
-               !await IsProvisionalCuratorAsync(userId, territoryId, cancellationToken);
+        return !await OnlyProvisionalAsync(curatorships, territoryId, cancellationToken);
     }
 
     /// <summary>
@@ -195,22 +207,41 @@ public sealed class AccessEvaluator
             return false;
         }
 
+        var curatorships = await ActiveCuratorshipsAsync(userId, territoryId, cancellationToken);
+        return curatorships.Count > 0 && await OnlyProvisionalAsync(curatorships, territoryId, cancellationToken);
+    }
+
+    private async Task<IReadOnlyList<MembershipCapability>> ActiveCuratorshipsAsync(Guid userId, Guid territoryId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var membership = await _membershipRepository.GetByUserAndTerritoryAsync(userId, territoryId, cancellationToken);
+            if (membership is null)
+            {
+                return Array.Empty<MembershipCapability>();
+            }
+
+            return (await _capabilityRepository.GetActiveByMembershipIdAsync(membership.Id, cancellationToken))
+                .Where(c => c.CapabilityType == MembershipCapabilityType.Curator)
+                .ToList();
+        }
+        catch
+        {
+            // Em caso de erro, nenhuma curadoria (mais seguro).
+            return Array.Empty<MembershipCapability>();
+        }
+    }
+
+    private async Task<bool> OnlyProvisionalAsync(IReadOnlyList<MembershipCapability> curatorships, Guid territoryId, CancellationToken cancellationToken)
+    {
+        if (_foundings is null)
+        {
+            return false;
+        }
+
         var founding = await _foundings.GetAsync(territoryId, cancellationToken);
-        if (founding is null || founding.EstablishedAtUtc is not null)
-        {
-            return false;
-        }
-
-        var membership = await _membershipRepository.GetByUserAndTerritoryAsync(userId, territoryId, cancellationToken);
-        if (membership is null)
-        {
-            return false;
-        }
-
-        var curatorships = (await _capabilityRepository.GetActiveByMembershipIdAsync(membership.Id, cancellationToken))
-            .Where(c => c.CapabilityType == MembershipCapabilityType.Curator)
-            .ToList();
-        return curatorships.Count > 0 && curatorships.All(c => c.Id == founding.FounderCapabilityId);
+        return founding is not null && founding.EstablishedAtUtc is null &&
+               curatorships.All(c => c.Id == founding.FounderCapabilityId);
     }
 
     /// <summary>

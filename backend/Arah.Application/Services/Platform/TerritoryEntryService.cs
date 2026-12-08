@@ -126,19 +126,30 @@ public sealed class TerritoryEntryService
                 : await AtMunicipalityAsync(municipality, cancellationToken);
         }
 
-        // Limite de bairros novos por pessoa: acima dele, entra no município (o bairro nasce com outra pessoa).
-        if (userId is { } creator &&
-            await _neighborhoodClaims.CountCreatedByAsync(creator, DateTime.UtcNow.AddDays(-1), cancellationToken)
-                >= Math.Max(0, _options.MaxNewNeighborhoodsPerUserPerDay))
-        {
-            _logger.LogInformation("Limite de bairros novos atingido por {UserId}; entra no município {Municipality}", creator, municipality.Id);
-            return await AtMunicipalityAsync(municipality, cancellationToken);
-        }
-
         // O bairro é reservado antes de existir: só quem ganha a reserva cria o território, então nunca há um
         // território ativo que depois perde para outro (e some para quem já tinha entrado nele).
+        // Com login, a reserva confere na mesma operação o limite de bairros novos por pessoa: acima dele,
+        // entra no município (o bairro nasce com outra pessoa).
         var newId = Guid.NewGuid();
-        var owner = await _neighborhoodClaims.ClaimNeighborhoodAsync(municipality.Id, slug, newId, DateTime.UtcNow, cancellationToken, userId);
+        var now = DateTime.UtcNow;
+        Guid owner;
+        if (userId is { } creator)
+        {
+            var claimed = await _neighborhoodClaims.ClaimNeighborhoodWithinQuotaAsync(
+                municipality.Id, slug, newId, now, creator, now.AddDays(-1),
+                Math.Max(0, _options.MaxNewNeighborhoodsPerUserPerDay), cancellationToken);
+            if (claimed is null)
+            {
+                _logger.LogInformation("Limite de bairros novos atingido por {UserId}; entra no município {Municipality}", creator, municipality.Id);
+                return await AtMunicipalityAsync(municipality, cancellationToken);
+            }
+
+            owner = claimed.Value;
+        }
+        else
+        {
+            owner = await _neighborhoodClaims.ClaimNeighborhoodAsync(municipality.Id, slug, newId, now, cancellationToken);
+        }
         if (owner != newId)
         {
             var winner = await _territories.GetByIdAsync(owner, cancellationToken);

@@ -26,7 +26,7 @@ acceptance:
   - id: AC-SEC-A3
     then: "curadoria provisória da fundação não decide residência, moderação, créditos, taxas, equipe financeira nem pedidos abertos até a eleição; curadoria eleita e administração seguem plenas"
     status: covered
-    covered_by: "FullyQualifiedName~TerritoryFoundingServiceTests.ProvisionalCurator_HasNoPowersOverOtherPeople_UntilTheElection"
+    covered_by: "FullyQualifiedName~TerritoryFoundingServiceTests.ProvisionalCurator_HasNoPowersOverOtherPeople_UntilTheElection|FullyQualifiedName~TerritoryFoundingServiceTests.ProvisionalCurator_CannotDecideResidencyRequests_ButAdminsAndElectedCuratorsCan|FullyQualifiedName~TerritoryFoundingServiceTests.FounderWhoseCuratorshipWasRevoked_HasNoCapabilityAtAll"
   - id: AC-SEC-M1
     then: "sem login, o limite usa o IP de quem chamou (X-Forwarded-For de proxy confiável) e o login também é limitado por e-mail"
     status: pending
@@ -42,7 +42,7 @@ acceptance:
   - id: AC-SEC-M4
     then: "no máximo 3 bairros novos por pessoa em 24 h; consultas ao Nominatim com cache e um pedido por segundo"
     status: covered
-    covered_by: "FullyQualifiedName~TerritoryEntryServiceTests.NewNeighborhoods_ArePerPersonLimited"
+    covered_by: "FullyQualifiedName~TerritoryEntryServiceTests.NewNeighborhoods_ArePerPersonLimited|FullyQualifiedName~NeighborhoodQuotaTests|FullyQualifiedName~NominatimGateTests"
   - id: AC-SEC-M5
     then: "link de mídia só para quem pode ver o dono (post, conversa, perfil), com validade curta"
     status: pending
@@ -83,6 +83,7 @@ acceptance:
 harness:
   commands:
     - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release"
+    - "dotnet test backend/Tests/Arah.Tests.Modules.Moderation/Arah.Tests.Modules.Moderation.csproj --configuration Release"
   agents:
     - backend
     - security

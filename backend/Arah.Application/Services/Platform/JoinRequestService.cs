@@ -219,6 +219,14 @@ public sealed class JoinRequestService
         }
 
         var isRecipient = await _joinRequestRepository.IsRecipientAsync(requestId, actorUserId, cancellationToken);
+        // Curadoria provisória da fundação que entrou como destinatária (pedido aberto, criado antes desta
+        // regra) não decide até a eleição (auditoria 08/12, A3).
+        if (isRecipient && !isCurator &&
+            await _accessEvaluator.IsProvisionalCuratorAsync(actorUserId, request.TerritoryId, cancellationToken))
+        {
+            isRecipient = false;
+        }
+
         if (!isRecipient && !isCurator)
         {
             return new JoinRequestDecisionResult(true, true, request, false);
@@ -306,6 +314,14 @@ public sealed class JoinRequestService
         }
 
         var isRecipient = await _joinRequestRepository.IsRecipientAsync(requestId, actorUserId, cancellationToken);
+        // Curadoria provisória da fundação que entrou como destinatária (pedido aberto, criado antes desta
+        // regra) não decide até a eleição (auditoria 08/12, A3).
+        if (isRecipient && !isCurator &&
+            await _accessEvaluator.IsProvisionalCuratorAsync(actorUserId, request.TerritoryId, cancellationToken))
+        {
+            isRecipient = false;
+        }
+
         if (!isRecipient && !isCurator)
         {
             return new JoinRequestDecisionResult(true, true, request, false);

@@ -84,6 +84,22 @@ public sealed class InMemoryTerritoryFoundingRepository : ITerritoryFoundingRepo
         }
     }
 
+    public Task<Guid?> ClaimNeighborhoodWithinQuotaAsync(
+        Guid parentTerritoryId, string slug, Guid territoryId, DateTime nowUtc,
+        Guid createdByUserId, DateTime sinceUtc, int maxPerUser, CancellationToken cancellationToken)
+    {
+        lock (_store.NeighborhoodTerritories)
+        {
+            if (_store.NeighborhoodTerritories.TryGetValue((parentTerritoryId, slug), out var owner)) return Task.FromResult<Guid?>(owner);
+            var live = _store.NeighborhoodTerritories.Values.ToHashSet();
+            var used = _store.NeighborhoodCreations.Count(c => c.UserId == createdByUserId && c.AtUtc >= sinceUtc && live.Contains(c.TerritoryId));
+            if (used >= maxPerUser) return Task.FromResult<Guid?>(null);
+            _store.NeighborhoodTerritories[(parentTerritoryId, slug)] = territoryId;
+            _store.NeighborhoodCreations.Add((createdByUserId, territoryId, nowUtc));
+            return Task.FromResult<Guid?>(territoryId);
+        }
+    }
+
     public Task<int> CountCreatedByAsync(Guid userId, DateTime sinceUtc, CancellationToken cancellationToken)
     {
         lock (_store.NeighborhoodTerritories)

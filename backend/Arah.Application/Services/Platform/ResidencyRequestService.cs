@@ -23,6 +23,7 @@ public sealed class ResidencyRequestService
     private readonly ISystemPermissionRepository _systemPermissionRepository;
     private readonly ITerritoryJoinRequestRepository _joinRequestRepository;
     private readonly IMemoryCache _cache;
+    private readonly AccessEvaluator? _accessEvaluator;
 
     public ResidencyRequestService(
         JoinRequestService joinRequestService,
@@ -30,8 +31,10 @@ public sealed class ResidencyRequestService
         IMembershipCapabilityRepository capabilityRepository,
         ISystemPermissionRepository systemPermissionRepository,
         ITerritoryJoinRequestRepository joinRequestRepository,
-        IMemoryCache cache)
+        IMemoryCache cache,
+        AccessEvaluator? accessEvaluator = null)
     {
+        _accessEvaluator = accessEvaluator;
         _joinRequestService = joinRequestService;
         _membershipRepository = membershipRepository;
         _capabilityRepository = capabilityRepository;
@@ -171,7 +174,10 @@ public sealed class ResidencyRequestService
         foreach (var membershipId in curatorMembershipIds)
         {
             var membership = await _membershipRepository.GetByIdAsync(membershipId, cancellationToken);
-            if (membership is not null)
+            // Curadoria provisória da fundação não decide pedido aberto até a eleição (auditoria 08/12, A3).
+            if (membership is not null &&
+                (_accessEvaluator is null ||
+                 !await _accessEvaluator.IsProvisionalCuratorAsync(membership.UserId, territoryId, cancellationToken)))
             {
                 curatorUserIds.Add(membership.UserId);
             }

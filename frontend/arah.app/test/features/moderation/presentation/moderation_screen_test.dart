@@ -1,5 +1,7 @@
 import 'package:arah_app/core/providers/current_territory_name_provider.dart';
 import 'package:arah_app/core/providers/territory_provider.dart';
+import 'package:arah_app/features/founding/data/territory_founding.dart';
+import 'package:arah_app/features/founding/presentation/founding_providers.dart';
 import 'package:arah_app/features/moderation/data/models/work_item.dart';
 import 'package:arah_app/features/moderation/presentation/providers/moderation_provider.dart';
 import 'package:arah_app/features/moderation/presentation/screens/moderation_screen.dart';
@@ -25,8 +27,9 @@ class _FakeModerationNotifier extends ModerationNotifier {
   }
 }
 
-Widget _app(List<WorkItem> items) => ProviderScope(
+Widget _app(List<WorkItem> items, {TerritoryFounding? founding}) => ProviderScope(
       overrides: [
+        currentTerritoryFoundingProvider.overrideWithValue(founding),
         selectedTerritoryIdValueProvider.overrideWithValue('t1'),
         currentTerritoryItemProvider.overrideWithValue(null),
         currentTerritoryNameProvider.overrideWithValue('Camburi'),
@@ -140,5 +143,38 @@ void main() {
     await tester.tap(find.text('Aprovar'));
     await tester.pumpAndSettle();
     expect(_FakeModerationNotifier.decisions, ['TerritoryProposal:w9:APPROVED']);
+  });
+
+  group('aviso da curadoria provisória', () {
+    const note = ValueKey('provisional-curator-note');
+
+    for (final phase in ['Founding', 'ElectionDue']) {
+      testWidgets('fundadora em $phase vê o aviso', (tester) async {
+        await tester.pumpWidget(_app(const [],
+            founding: TerritoryFounding(territoryId: 't1', phase: phase, isFounder: true)));
+        await tester.pumpAndSettle();
+        expect(find.byKey(note), findsOneWidget);
+      });
+    }
+
+    testWidgets('quem não é a fundadora não vê o aviso', (tester) async {
+      await tester.pumpWidget(_app(const [],
+          founding: const TerritoryFounding(territoryId: 't1', phase: 'Founding')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(note), findsNothing);
+    });
+
+    testWidgets('território com curadoria eleita não mostra o aviso', (tester) async {
+      await tester.pumpWidget(_app(const [],
+          founding: const TerritoryFounding(territoryId: 't1', phase: 'Established', isFounder: true)));
+      await tester.pumpAndSettle();
+      expect(find.byKey(note), findsNothing);
+    });
+
+    testWidgets('sem dados da fundação, sem aviso', (tester) async {
+      await tester.pumpWidget(_app(const []));
+      await tester.pumpAndSettle();
+      expect(find.byKey(note), findsNothing);
+    });
   });
 }

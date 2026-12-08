@@ -43,6 +43,16 @@ public interface INeighborhoodTerritoryRepository
     /// <summary>Quantos bairros a pessoa fez passar a existir desde <paramref name="sinceUtc"/> (limite contra criação em massa).</summary>
     Task<int> CountCreatedByAsync(Guid userId, DateTime sinceUtc, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Reserva o bairro para a pessoa só se ela criou menos de <paramref name="maxPerUser"/> bairros desde
+    /// <paramref name="sinceUtc"/>. Conferir o limite e reservar é uma operação só (pedidos simultâneos da mesma
+    /// pessoa, em qualquer instância, não passam juntos do limite). Devolve o território que ficou com o bairro,
+    /// ou null quando ninguém ficou com ele e a pessoa já está no limite.
+    /// </summary>
+    Task<Guid?> ClaimNeighborhoodWithinQuotaAsync(
+        Guid parentTerritoryId, string slug, Guid territoryId, DateTime nowUtc,
+        Guid createdByUserId, DateTime sinceUtc, int maxPerUser, CancellationToken cancellationToken);
+
     /// <summary>Desfaz a reserva do bairro, se ainda for deste território (a criação dele falhou).</summary>
     Task ReleaseNeighborhoodAsync(Guid parentTerritoryId, string slug, Guid territoryId, CancellationToken cancellationToken);
 }

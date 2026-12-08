@@ -231,6 +231,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<Arah.Application.Services.Payments.ReceivingAccountService>();
         services.AddScoped<TerritoryPayoutConfigService>();
         services.AddScoped<MediaService>();
+        services.AddScoped<MediaAccessService>();
         services.AddScoped<RatingService>();
         services.AddScoped<MarketplaceSearchService>();
         services.AddScoped<UserActivityService>();

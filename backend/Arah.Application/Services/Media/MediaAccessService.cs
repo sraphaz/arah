@@ -1,0 +1,89 @@
+using Arah.Application.Interfaces;
+using Arah.Application.Interfaces.Media;
+using Arah.Domain.Feed;
+using Arah.Domain.Media;
+using Arah.Domain.Membership;
+
+namespace Arah.Application.Services;
+
+/// <summary>
+/// Quem pode abrir uma mídia pelo id (auditoria 08/12, M5): quem enviou; participante ativo da conversa
+/// (mídia de chat); quem pode ver o post (publicado, ou o autor; "só moradores" exige ser morador do
+/// território); demais donos (foto de perfil, evento, anúncio, demanda, hospedagem, compra coletiva,
+/// bem-estar) são conteúdo listado para quem está logado. Mídia sem dono (rascunho) só para quem enviou.
+/// </summary>
+public sealed class MediaAccessService
+{
+    /// <summary>Validade do link assinado entregue pelo download direto.</summary>
+    public static readonly TimeSpan DirectLinkTtl = TimeSpan.FromMinutes(15);
+
+    private readonly IMediaAttachmentRepository _attachments;
+    private readonly IFeedRepository _feed;
+    private readonly IChatMessageRepository _messages;
+    private readonly IChatConversationParticipantRepository _participants;
+    private readonly AccessEvaluator _access;
+
+    public MediaAccessService(
+        IMediaAttachmentRepository attachments,
+        IFeedRepository feed,
+        IChatMessageRepository messages,
+        IChatConversationParticipantRepository participants,
+        AccessEvaluator access)
+    {
+        _attachments = attachments;
+        _feed = feed;
+        _messages = messages;
+        _participants = participants;
+        _access = access;
+    }
+
+    public async Task<bool> CanViewAsync(MediaAsset asset, Guid userId, CancellationToken cancellationToken)
+    {
+        if (asset.IsDeleted) return false;
+        if (asset.UploadedByUserId == userId) return true;
+
+        foreach (var attachment in await _attachments.ListByMediaAssetIdAsync(asset.Id, cancellationToken))
+        {
+            if (await CanViewOwnerAsync(attachment, userId, cancellationToken)) return true;
+        }
+
+        return false;
+    }
+
+    private async Task<bool> CanViewOwnerAsync(MediaAttachment attachment, Guid userId, CancellationToken cancellationToken)
+    {
+        switch (attachment.OwnerType)
+        {
+            case MediaOwnerType.ChatMessage:
+            {
+                var message = await _messages.GetByIdAsync(attachment.OwnerId, cancellationToken);
+                if (message is null || message.DeletedAtUtc is not null) return false;
+                var participant = await _participants.GetAsync(message.ConversationId, userId, cancellationToken);
+                return participant is { IsActive: true };
+            }
+
+            case MediaOwnerType.Post:
+            {
+                var post = await _feed.GetPostAsync(attachment.OwnerId, cancellationToken);
+                if (post is null) return false;
+                if (post.AuthorUserId == userId) return true;
+                if (post.Status != PostStatus.Published) return false;
+                return post.Visibility != PostVisibility.ResidentsOnly ||
+                       await _access.GetRoleAsync(userId, post.TerritoryId, cancellationToken) == MembershipRole.Resident;
+            }
+
+            case MediaOwnerType.User:
+            case MediaOwnerType.Event:
+            case MediaOwnerType.StoreItem:
+            case MediaOwnerType.Demand:
+            case MediaOwnerType.StayListing:
+            case MediaOwnerType.GroupBuy:
+            case MediaOwnerType.WellnessSpace:
+            case MediaOwnerType.WellnessOffering:
+                return true;
+
+            default:
+                return false;
+        }
+    }
+}

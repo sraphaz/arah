@@ -136,6 +136,10 @@ public sealed class MediaControllerTests
         using var factory = new ApiFactory();
         using var client = factory.CreateClient();
 
+        // Sem login: 401 (a mídia só abre para quem pode ver o dono dela).
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync($"api/v1/media/{Guid.NewGuid()}/info")).StatusCode);
+
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", await LoginForTokenAsync(client, "google", "info-404"));
         var response = await client.GetAsync($"api/v1/media/{Guid.NewGuid()}/info");
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -269,6 +273,10 @@ public sealed class MediaControllerTests
         using var factory = new ApiFactory();
         using var client = factory.CreateClient();
 
+        // Sem login: 401 (a mídia só abre para quem pode ver o dono dela).
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync($"api/v1/media/{Guid.NewGuid()}")).StatusCode);
+
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", await LoginForTokenAsync(client, "google", "download-404"));
         var response = await client.GetAsync($"api/v1/media/{Guid.NewGuid()}");
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);

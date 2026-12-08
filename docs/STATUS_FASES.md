@@ -102,6 +102,7 @@ Legenda: ✅ pronto no código (com testes) · 🔄 1ª entrega no ar, com próx
 - **Validação da curadoria (app + API)**: ✅ lugares sugeridos e alertas pendentes aprovados ou recusados na Gestão; lugar validado fica visível a visitantes
 - **Auditoria de segurança, parte 2 (SEC-auditoria-2026-12)**: ✅ limites por IP real e por conta no login; 2FA no banco com limite de tentativas; e-mail confirmado para publicar e vender; webhooks fechados sem segredo; sair encerra a sessão no servidor
 - **Gestão financeira do território (FASE55, app + API)**: ✅ a curadoria nomeia moradores (até `TerritoryFinance__MaxManagers`) que veem saldo, receitas, despesas e repasses do território e ajustam os repasses, sem depender do administrador do sistema
+- **Auditoria de segurança, parte 3 (SEC-auditoria-2026-12)**: ✅ mídia só para quem vê o dono, com link curto; tipo do arquivo conferido pelo conteúdo; app web com cabeçalhos de segurança
 
 ### Feed, eventos, mapa e conversas
 

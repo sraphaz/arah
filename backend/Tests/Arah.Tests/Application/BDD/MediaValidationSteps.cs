@@ -106,6 +106,7 @@ public sealed class MediaValidationSteps
         var imageData = new byte[1024];
         imageData[0] = 0xFF;
         imageData[1] = 0xD8;
+        imageData[2] = 0xFF;
 
         using var stream = new MemoryStream(imageData);
         var result = await _mediaService!.UploadMediaAsync(
@@ -183,7 +184,12 @@ public sealed class MediaValidationSteps
     public async Task QuandoOSistemaValidaOTipoMIME()
     {
         var mimeType = _scenarioContext.Get<string>("testFileMimeType");
-        using var stream = new MemoryStream(new byte[1024]);
+        // Conteúdo com a assinatura de JPEG: a validação confere os primeiros bytes contra o tipo.
+        var data = new byte[1024];
+        data[0] = 0xFF;
+        data[1] = 0xD8;
+        data[2] = 0xFF;
+        using var stream = new MemoryStream(data);
         _lastValidationResult = await _validator!.ValidateAsync(
             stream,
             mimeType!,

@@ -47,3 +47,16 @@ public sealed record SeededMapEntityLink(
     Guid MapEntityId,
     DateTime CreatedAtUtc,
     DateTime LastSeenAtUtc);
+
+/// <summary>
+/// Um alerta oficial publicado no feed do território (post de alerta público), com prazo: vencido,
+/// o post sai do feed e do mapa. Vários itens da fonte (focos de calor) podem apontar para o mesmo post.
+/// </summary>
+public sealed record TerritorySourceAlert(
+    Guid TerritoryId,
+    string SourceCode,
+    string ExternalId,
+    Guid PostId,
+    DateTime ExpiresAtUtc,
+    DateTime CreatedAtUtc,
+    bool Hidden);

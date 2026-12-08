@@ -1,5 +1,5 @@
 id: F14-semeadura-dados-abertos
-version: "1.0.0"
+version: "1.1.0"
 title: "FASE14 — Território que já nasce com mapa (fontes de dados abertos por território)"
 owner: backend
 status: active
@@ -14,7 +14,9 @@ intent: |
   sempre: moradores confirmam, a curadoria valida ou rejeita. Nada sobre pessoas é importado.
   Um agendador único (tarefa periódica, também acionável pelo agendador externo) roda as fontes vencidas.
   Primeira entrega: catálogo com 14 fontes, configuração por território e o conector do OpenStreetMap
-  (Overpass). As demais aparecem como "em breve"; a escolha do território já fica guardada.
+  (Overpass). Segunda: alertas oficiais do INPE (focos de calor) e do INMET (avisos CAP), publicados para
+  todos como post de alerta público no feed e pin no mapa, com prazo (vencido, sai sozinho). As demais
+  aparecem como "em breve"; a escolha do território já fica guardada.
   Estudo: "Arah — Território que já nasce com mapa" (Claude Docs, 08/12/2026).
 
 acceptance:
@@ -62,10 +64,23 @@ acceptance:
     then: "a curadoria vê as fontes por tipo, liga/desliga, escolhe a frequência e atualiza agora; alerta oficial aparece travado"
     status: covered
     covered_by: "frontend/arah.app/test/features/territories/territory_data_sources_test.dart"
+  - id: AC-F14S-11
+    when: "Quando há um aviso do INMET ou foco de calor do INPE no território"
+    then: "vira post de alerta público (todos veem, sem curadoria e sem depender do recurso de posts de alerta), com pin no mapa; focos de uma mesma execução viram um post só; o mesmo item não é publicado duas vezes"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryDataSourceServiceTests.Alerts_"
+  - id: AC-F14S-12
+    then: "alerta vencido sai do feed e do mapa na execução seguinte; desligar a fonte esconde os alertas dela em vigor"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryDataSourceServiceTests.Alerts_Expired_LeaveTheFeed_OnTheNextRun"
+  - id: AC-F14S-13
+    then: "o conector do INPE lê o CSV diário e pega focos das últimas 24 h dentro do território ou a até 5 km; o do INMET lê o RSS e o CAP e só considera aviso cujo polígono toca o território"
+    status: covered
+    covered_by: "FullyQualifiedName~AlertsConnectorsTests"
 
 harness:
   commands:
-    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~TerritoryDataSource|FullyQualifiedName~OverpassPlacesConnector"
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~TerritoryDataSource|FullyQualifiedName~OverpassPlacesConnector|FullyQualifiedName~AlertsConnectors"
   agents:
     - backend
     - flutter
@@ -76,6 +91,7 @@ links:
   tests:
     - "FullyQualifiedName~TerritoryDataSourceServiceTests"
     - "FullyQualifiedName~OverpassPlacesConnectorTests"
+    - "FullyQualifiedName~AlertsConnectorsTests"
     - "frontend/arah.app/test/features/territories/territory_data_sources_test.dart"
 
 guardrails:

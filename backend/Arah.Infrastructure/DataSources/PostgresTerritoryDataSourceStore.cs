@@ -173,6 +173,80 @@ public sealed class PostgresTerritoryDataSourceStore : ITerritoryDataSourceStore
         return ids;
     }
 
+    public async Task<IReadOnlySet<string>> ListAlertExternalIdsAsync(Guid territoryId, string sourceCode, CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        await using var command = new NpgsqlCommand(
+            """SELECT "ExternalId" FROM territory_source_alerts WHERE "TerritoryId" = @territory AND "SourceCode" = @code;""", connection);
+        command.Parameters.AddWithValue("territory", territoryId);
+        command.Parameters.AddWithValue("code", Key(sourceCode));
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        while (await reader.ReadAsync(cancellationToken))
+            ids.Add(reader.GetString(0));
+        return ids;
+    }
+
+    public async Task AddAlertsAsync(IReadOnlyList<TerritorySourceAlert> alerts, CancellationToken cancellationToken)
+    {
+        if (alerts.Count == 0)
+            return;
+
+        await using var connection = await OpenAsync(cancellationToken);
+        await using var batch = new NpgsqlBatch(connection);
+        foreach (var alert in alerts)
+        {
+            var command = new NpgsqlBatchCommand(
+                """
+                INSERT INTO territory_source_alerts ("TerritoryId", "SourceCode", "ExternalId", "PostId", "ExpiresAtUtc", "CreatedAtUtc", "Hidden")
+                VALUES ($1, $2, $3, $4, $5, $6, $7)
+                ON CONFLICT ("TerritoryId", "SourceCode", "ExternalId") DO NOTHING;
+                """);
+            command.Parameters.AddWithValue(alert.TerritoryId);
+            command.Parameters.AddWithValue(Key(alert.SourceCode));
+            command.Parameters.AddWithValue(alert.ExternalId);
+            command.Parameters.AddWithValue(alert.PostId);
+            command.Parameters.AddWithValue(alert.ExpiresAtUtc);
+            command.Parameters.AddWithValue(alert.CreatedAtUtc);
+            command.Parameters.AddWithValue(alert.Hidden);
+            batch.BatchCommands.Add(command);
+        }
+
+        await batch.ExecuteNonQueryAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<Guid>> ListVisibleAlertPostIdsAsync(Guid territoryId, string sourceCode, DateTime? expiredBeforeUtc, CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        await using var command = new NpgsqlCommand(
+            """
+            SELECT DISTINCT "PostId" FROM territory_source_alerts
+            WHERE "TerritoryId" = @territory AND "SourceCode" = @code AND NOT "Hidden"
+              AND (@before::timestamptz IS NULL OR "ExpiresAtUtc" <= @before::timestamptz);
+            """, connection);
+        command.Parameters.AddWithValue("territory", territoryId);
+        command.Parameters.AddWithValue("code", Key(sourceCode));
+        command.Parameters.Add(new NpgsqlParameter("before", NpgsqlTypes.NpgsqlDbType.TimestampTz) { Value = (object?)expiredBeforeUtc ?? DBNull.Value });
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        var ids = new List<Guid>();
+        while (await reader.ReadAsync(cancellationToken))
+            ids.Add(reader.GetGuid(0));
+        return ids;
+    }
+
+    public async Task MarkAlertPostsHiddenAsync(Guid territoryId, IReadOnlyCollection<Guid> postIds, CancellationToken cancellationToken)
+    {
+        if (postIds.Count == 0)
+            return;
+
+        await using var connection = await OpenAsync(cancellationToken);
+        await using var command = new NpgsqlCommand(
+            """UPDATE territory_source_alerts SET "Hidden" = TRUE WHERE "TerritoryId" = @territory AND "PostId" = ANY(@posts);""", connection);
+        command.Parameters.AddWithValue("territory", territoryId);
+        command.Parameters.AddWithValue("posts", postIds.ToArray());
+        await command.ExecuteNonQueryAsync(cancellationToken);
+    }
+
     private async Task<NpgsqlConnection> OpenAsync(CancellationToken cancellationToken)
     {
         var connection = new NpgsqlConnection(_connectionString);

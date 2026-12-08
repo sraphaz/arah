@@ -36,10 +36,53 @@ public interface ITerritoryDataSourceStore
 
     /// <summary>Pontos do mapa que vieram destas fontes.</summary>
     Task<IReadOnlySet<Guid>> ListMapEntityIdsAsync(Guid territoryId, IReadOnlyCollection<string> sourceCodes, CancellationToken cancellationToken);
+
+    /// <summary>Identificadores externos de alertas já publicados (para não publicar de novo).</summary>
+    Task<IReadOnlySet<string>> ListAlertExternalIdsAsync(Guid territoryId, string sourceCode, CancellationToken cancellationToken);
+
+    Task AddAlertsAsync(IReadOnlyList<TerritorySourceAlert> alerts, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Posts de alerta ainda visíveis da fonte: vencidos até <paramref name="expiredBeforeUtc"/>, ou todos
+    /// quando nulo (fonte desligada).
+    /// </summary>
+    Task<IReadOnlyList<Guid>> ListVisibleAlertPostIdsAsync(Guid territoryId, string sourceCode, DateTime? expiredBeforeUtc, CancellationToken cancellationToken);
+
+    Task MarkAlertPostsHiddenAsync(Guid territoryId, IReadOnlyCollection<Guid> postIds, CancellationToken cancellationToken);
 }
 
 /// <summary>Um lugar como a fonte externa o descreve, já na categoria do mapa do Arah.</summary>
 public sealed record ExternalPlace(string ExternalId, string Name, string Category, double Latitude, double Longitude);
+
+/// <summary>Um ponto (latitude, longitude) de um alerta.</summary>
+public sealed record AlertPoint(double Latitude, double Longitude);
+
+/// <summary>
+/// Um alerta como a fonte oficial o descreve (aviso do INMET, foco de calor do INPE). Sem pontos, o
+/// alerta vale para o território inteiro e aparece no centro dele.
+/// </summary>
+public sealed record ExternalAlert(
+    string ExternalId,
+    string Title,
+    string Description,
+    DateTime ExpiresAtUtc,
+    IReadOnlyList<AlertPoint> Points);
+
+/// <summary>Conector de uma fonte de alertas oficiais (INMET, INPE...).</summary>
+public interface IAlertsSourceConnector
+{
+    /// <summary>Código da fonte no catálogo.</summary>
+    string SourceCode { get; }
+
+    /// <summary>
+    /// Juntar os itens novos de uma execução num só alerta (ex.: vários focos de calor viram "3 focos
+    /// de calor perto do território"), em vez de um post por item.
+    /// </summary>
+    bool GroupNewItems { get; }
+
+    /// <summary>Alertas em vigor que tocam o território.</summary>
+    Task<IReadOnlyList<ExternalAlert>> FetchAsync(Territory territory, double defaultRadiusKm, CancellationToken cancellationToken);
+}
 
 /// <summary>Conector de uma fonte de lugares (OpenStreetMap, Overture...).</summary>
 public interface IPlacesSourceConnector

@@ -1999,7 +1999,7 @@
   "dataSourcesDefault": "Padrão ({interval})",
   "@dataSourcesDefault": {"placeholders": {"interval": {"type": "String"}}},
   "dataSourcesRunNow": "Atualizar agora",
-  "dataSourcesRunDone": "Pronto: {count} lugares novos no mapa.",
+  "dataSourcesRunDone": "Pronto: {count} novidades no território.",
   "@dataSourcesRunDone": {"placeholders": {"count": {"type": "String"}}},
   "dataSourcesLicense": "Licença: {license}",
   "@dataSourcesLicense": {"placeholders": {"license": {"type": "String"}}},

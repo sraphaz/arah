@@ -3,6 +3,7 @@ using Arah.Application.Interfaces.DataSources;
 using Arah.Application.Services;
 using Arah.Application.Services.DataSources;
 using Arah.Domain.DataSources;
+using Arah.Domain.Feed;
 using Arah.Domain.Territories;
 using Arah.Infrastructure.DataSources;
 using Arah.Infrastructure.InMemory;
@@ -47,6 +48,17 @@ public sealed class TerritoryDataSourceServiceTests
         }
     }
 
+    private sealed class FakeAlerts : IAlertsSourceConnector
+    {
+        public FakeAlerts(string code, bool group) { SourceCode = code; GroupNewItems = group; }
+        public List<ExternalAlert> Alerts { get; } = new();
+        public string SourceCode { get; }
+        public bool GroupNewItems { get; }
+
+        public Task<IReadOnlyList<ExternalAlert>> FetchAsync(Territory territory, double defaultRadiusKm, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<ExternalAlert>>(territory.Id == TerritoryA ? Alerts.ToList() : new List<ExternalAlert>());
+    }
+
     private sealed class Fixture
     {
         public InMemoryDataStore Data { get; } = new();
@@ -57,8 +69,15 @@ public sealed class TerritoryDataSourceServiceTests
         public AccessEvaluator Access { get; }
         public TerritoryDataSourceService Service { get; }
 
-        public Fixture()
+        public FakeAlerts Fires { get; } = new(ExternalDataSourceCatalog.InpeQueimadas, group: true);
+        public FakeAlerts Weather { get; } = new(ExternalDataSourceCatalog.InmetAvisos, group: false);
+        public InMemoryFeedRepository Feed { get; }
+        public InMemoryPostGeoAnchorRepository Anchors { get; }
+
+        public Fixture(bool withAlerts = false)
         {
+            Feed = new InMemoryFeedRepository(Data);
+            Anchors = new InMemoryPostGeoAnchorRepository(Data);
             Map = new InMemoryMapRepository(Data);
             var membershipRepo = new InMemoryTerritoryMembershipRepository(Shared);
             var featureFlags = new InMemoryFeatureFlagService();
@@ -81,7 +100,10 @@ public sealed class TerritoryDataSourceServiceTests
                 Access,
                 new InMemoryAuditLogger(Data),
                 new InMemoryUnitOfWork(),
-                new DataSourcesOptions { MaxRunsPerTick = 10 });
+                new DataSourcesOptions { MaxRunsPerTick = 10 },
+                alertConnectors: withAlerts ? new IAlertsSourceConnector[] { Fires, Weather } : null,
+                feed: Feed,
+                anchors: Anchors);
         }
 
         public MapService CreateMapService() => new(
@@ -98,10 +120,15 @@ public sealed class TerritoryDataSourceServiceTests
             .Where(e => e.CreatedByUserId == TerritoryDataSourceService.SeedingUserId)
             .ToList();
 
+        public async Task<List<CommunityPost>> AlertPostsAsync() =>
+            (await Feed.ListByTerritoryAsync(TerritoryA, CancellationToken.None))
+            .Where(p => p.Type == PostType.Alert && p.AuthorUserId == TerritoryDataSourceService.SeedingUserId)
+            .ToList();
+
         /// <summary>Faz a fonte vencer de novo (como se a frequência tivesse passado).</summary>
-        public async Task MakeDueAsync()
+        public async Task MakeDueAsync(string code = ExternalDataSourceCatalog.OpenStreetMap)
         {
-            var setting = await Store.GetSettingAsync(TerritoryA, ExternalDataSourceCatalog.OpenStreetMap, CancellationToken.None);
+            var setting = await Store.GetSettingAsync(TerritoryA, code, CancellationToken.None);
             await Store.UpsertSettingAsync(setting! with { NextRunAtUtc = DateTime.UtcNow.AddMinutes(-1) }, CancellationToken.None);
         }
     }
@@ -332,6 +359,77 @@ public sealed class TerritoryDataSourceServiceTests
         Assert.Equal(publicBefore - 5, page.TotalCount);
         Assert.Equal(page.TotalCount, page.Items.Count);
         Assert.DoesNotContain(page.Items, e => e.Name.StartsWith("Lugar Paginado", StringComparison.Ordinal));
+    }
+
+
+    private static ExternalAlert Alert(string id, string title, DateTime expires, double? lat = null) =>
+        new(id, title, $"Descrição {id}", expires,
+            lat is null ? Array.Empty<AlertPoint>() : new[] { new AlertPoint(lat.Value, Lng) });
+
+    [Fact]
+    public async Task Alerts_OfficialAlertsArePublishedForEveryone_InTheFeedAndOnTheMap()
+    {
+        var f = new Fixture(withAlerts: true);
+        var now = DateTime.UtcNow;
+        f.Weather.Alerts.Add(Alert("inmet:1", "Aviso de tempestade — perigo", now.AddHours(12)));
+
+        await f.Service.RunDueAsync(now, CancellationToken.None);
+
+        var post = Assert.Single(await f.AlertPostsAsync());
+        Assert.Equal(PostVisibility.Public, post.Visibility);
+        Assert.Equal(PostStatus.Published, post.Status);
+        Assert.Equal("Aviso de tempestade — perigo", post.Title);
+        Assert.Contains("Fonte: INMET", post.Content);
+        var anchor = Assert.Single(await f.Anchors.ListByPostIdsAsync(new[] { post.Id }, CancellationToken.None));
+        Assert.Equal(Lat, anchor.Latitude, 4); // aviso para a área toda: pin no centro do território
+    }
+
+    [Fact]
+    public async Task Alerts_NewFireFocusesInOneRun_BecomeOneGroupedPost_AndAreNotRepeated()
+    {
+        var f = new Fixture(withAlerts: true);
+        var now = DateTime.UtcNow;
+        f.Fires.Alerts.Add(Alert("inpe:a", "Foco de calor detectado perto do território", now.AddHours(40), Lat));
+        f.Fires.Alerts.Add(Alert("inpe:b", "Foco de calor detectado perto do território", now.AddHours(44), Lat + 0.01));
+        f.Fires.Alerts.Add(Alert("inpe:c", "Foco de calor detectado perto do território", now.AddHours(46), Lat + 0.02));
+
+        await f.Service.RunDueAsync(now, CancellationToken.None);
+        await f.MakeDueAsync(ExternalDataSourceCatalog.InpeQueimadas);
+        await f.Service.RunDueAsync(now.AddMinutes(1), CancellationToken.None);
+
+        var post = Assert.Single(await f.AlertPostsAsync());
+        Assert.StartsWith("3 ×", post.Title);
+        Assert.Equal(3, (await f.Anchors.ListByPostIdsAsync(new[] { post.Id }, CancellationToken.None)).Count);
+    }
+
+    [Fact]
+    public async Task Alerts_Expired_LeaveTheFeed_OnTheNextRun()
+    {
+        var f = new Fixture(withAlerts: true);
+        var now = DateTime.UtcNow;
+        f.Weather.Alerts.Add(Alert("inmet:2", "Aviso de chuvas intensas — perigo potencial", now.AddHours(2)));
+        await f.Service.RunDueAsync(now, CancellationToken.None);
+        f.Weather.Alerts.Clear();
+
+        await f.MakeDueAsync(ExternalDataSourceCatalog.InmetAvisos);
+        await f.Service.RunDueAsync(now.AddHours(3), CancellationToken.None);
+
+        var post = Assert.Single(await f.AlertPostsAsync());
+        Assert.Equal(PostStatus.Hidden, post.Status);
+    }
+
+    [Fact]
+    public async Task Alerts_TurningTheSourceOff_HidesItsAlertsInForce()
+    {
+        var f = new Fixture(withAlerts: true);
+        var now = DateTime.UtcNow;
+        f.Fires.Alerts.Add(Alert("inpe:z", "Foco de calor detectado perto do território", now.AddHours(40), Lat));
+        await f.Service.RunDueAsync(now, CancellationToken.None);
+
+        var off = await f.Service.UpdateAsync(Curator, TerritoryA, ExternalDataSourceCatalog.InpeQueimadas, false, null, CancellationToken.None);
+
+        Assert.True(off.IsSuccess, off.Message);
+        Assert.Equal(PostStatus.Hidden, Assert.Single(await f.AlertPostsAsync()).Status);
     }
 
     [Fact]

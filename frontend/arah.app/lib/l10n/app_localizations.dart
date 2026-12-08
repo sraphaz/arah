@@ -10362,7 +10362,7 @@ abstract class AppLocalizations {
   /// No description provided for @dataSourcesRunDone.
   ///
   /// In pt, this message translates to:
-  /// **'Pronto: {count} lugares novos no mapa.'**
+  /// **'Pronto: {count} novidades no território.'**
   String dataSourcesRunDone(String count);
 
   /// No description provided for @dataSourcesLicense.

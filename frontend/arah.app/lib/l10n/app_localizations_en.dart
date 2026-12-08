@@ -5565,7 +5565,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String dataSourcesRunDone(String count) {
-    return 'Done: ${count} new places on the map.';
+    return 'Done: ${count} new items in the territory.';
   }
 
   @override

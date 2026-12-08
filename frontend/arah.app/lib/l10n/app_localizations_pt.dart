@@ -5573,7 +5573,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String dataSourcesRunDone(String count) {
-    return 'Pronto: ${count} lugares novos no mapa.';
+    return 'Pronto: ${count} novidades no território.';
   }
 
   @override

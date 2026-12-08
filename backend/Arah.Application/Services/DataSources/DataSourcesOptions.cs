@@ -33,6 +33,12 @@ public sealed class DataSourcesOptions
 
     public int TimeoutSeconds { get; set; } = 120;
 
+    /// <summary>Pasta dos arquivos diários de focos de calor do INPE (Brasil).</summary>
+    public string InpeQueimadasBaseUrl { get; set; } = "https://dataserver-coids.inpe.br/queimadas/queimadas/focos/csv/diario/Brasil/";
+
+    /// <summary>API de avisos do INMET (RSS e CAP).</summary>
+    public string InmetAvisosBaseUrl { get; set; } = "https://apiprevmet3.inmet.gov.br/";
+
     public DataSourcesOptions Validate()
     {
         if (TickMinutes < 1) throw new InvalidOperationException("DataSources:TickMinutes must be >= 1.");

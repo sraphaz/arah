@@ -9,6 +9,7 @@ public sealed class InMemoryTerritoryDataSourceStore : ITerritoryDataSourceStore
 {
     private readonly ConcurrentDictionary<(Guid TerritoryId, string Code), TerritoryDataSourceSetting> _settings = new();
     private readonly ConcurrentDictionary<(Guid TerritoryId, string Code, string ExternalId), SeededMapEntityLink> _links = new();
+    private readonly ConcurrentDictionary<(Guid TerritoryId, string Code, string ExternalId), TerritorySourceAlert> _alerts = new();
 
     private static string Key(string code) => code.Trim().ToLowerInvariant();
 
@@ -91,5 +92,41 @@ public sealed class InMemoryTerritoryDataSourceStore : ITerritoryDataSourceStore
             .Select(kv => kv.Value.MapEntityId)
             .ToHashSet();
         return Task.FromResult(ids);
+    }
+
+    public Task<IReadOnlySet<string>> ListAlertExternalIdsAsync(Guid territoryId, string sourceCode, CancellationToken cancellationToken)
+    {
+        var code = Key(sourceCode);
+        IReadOnlySet<string> ids = _alerts.Keys
+            .Where(k => k.TerritoryId == territoryId && k.Code == code)
+            .Select(k => k.ExternalId)
+            .ToHashSet(StringComparer.Ordinal);
+        return Task.FromResult(ids);
+    }
+
+    public Task AddAlertsAsync(IReadOnlyList<TerritorySourceAlert> alerts, CancellationToken cancellationToken)
+    {
+        foreach (var alert in alerts)
+            _alerts.TryAdd((alert.TerritoryId, Key(alert.SourceCode), alert.ExternalId), alert);
+        return Task.CompletedTask;
+    }
+
+    public Task<IReadOnlyList<Guid>> ListVisibleAlertPostIdsAsync(Guid territoryId, string sourceCode, DateTime? expiredBeforeUtc, CancellationToken cancellationToken)
+    {
+        var code = Key(sourceCode);
+        IReadOnlyList<Guid> ids = _alerts
+            .Where(kv => kv.Key.TerritoryId == territoryId && kv.Key.Code == code && !kv.Value.Hidden
+                         && (expiredBeforeUtc is null || kv.Value.ExpiresAtUtc <= expiredBeforeUtc))
+            .Select(kv => kv.Value.PostId)
+            .Distinct()
+            .ToList();
+        return Task.FromResult(ids);
+    }
+
+    public Task MarkAlertPostsHiddenAsync(Guid territoryId, IReadOnlyCollection<Guid> postIds, CancellationToken cancellationToken)
+    {
+        foreach (var kv in _alerts.Where(kv => kv.Key.TerritoryId == territoryId && postIds.Contains(kv.Value.PostId)).ToList())
+            _alerts[kv.Key] = kv.Value with { Hidden = true };
+        return Task.CompletedTask;
     }
 }

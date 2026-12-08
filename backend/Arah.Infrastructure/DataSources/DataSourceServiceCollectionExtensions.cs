@@ -16,12 +16,32 @@ public static class DataSourceServiceCollectionExtensions
         var options = (configuration.GetSection(DataSourcesOptions.SectionName).Get<DataSourcesOptions>() ?? new DataSourcesOptions()).Validate();
         services.AddSingleton(options);
 
-        services.AddHttpClient<IPlacesSourceConnector, OverpassPlacesConnector>(client =>
+        // Um cliente por conector (o nome do cliente vem do tipo concreto; com a interface, dois conectores
+        // da mesma interface dividiriam o mesmo cliente e a mesma BaseAddress).
+        services.AddHttpClient<OverpassPlacesConnector>(client =>
         {
-            client.BaseAddress = new Uri(options.OverpassBaseUrl.EndsWith('/') ? options.OverpassBaseUrl : options.OverpassBaseUrl + "/");
+            client.BaseAddress = new Uri(WithSlash(options.OverpassBaseUrl));
             client.DefaultRequestHeaders.Add("User-Agent", options.UserAgent);
             client.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
         });
+
+        services.AddHttpClient<InpeQueimadasConnector>(client =>
+        {
+            client.BaseAddress = new Uri(WithSlash(options.InpeQueimadasBaseUrl));
+            client.DefaultRequestHeaders.Add("User-Agent", options.UserAgent);
+            client.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
+        });
+
+        services.AddHttpClient<InmetAvisosConnector>(client =>
+        {
+            client.BaseAddress = new Uri(WithSlash(options.InmetAvisosBaseUrl));
+            client.DefaultRequestHeaders.Add("User-Agent", options.UserAgent);
+            client.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
+        });
+
+        services.AddTransient<IPlacesSourceConnector>(sp => sp.GetRequiredService<OverpassPlacesConnector>());
+        services.AddTransient<IAlertsSourceConnector>(sp => sp.GetRequiredService<InpeQueimadasConnector>());
+        services.AddTransient<IAlertsSourceConnector>(sp => sp.GetRequiredService<InmetAvisosConnector>());
 
         if (string.Equals(configuration.GetValue<string>("Persistence:Provider"), "Postgres", StringComparison.OrdinalIgnoreCase))
         {
@@ -35,4 +55,6 @@ public static class DataSourceServiceCollectionExtensions
 
         return services;
     }
+
+    private static string WithSlash(string url) => url.EndsWith('/') ? url : url + "/";
 }

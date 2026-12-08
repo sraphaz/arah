@@ -1948,7 +1948,7 @@
   "dataSourcesFrequency": "Update frequency",
   "dataSourcesDefault": "Default ({interval})",
   "dataSourcesRunNow": "Update now",
-  "dataSourcesRunDone": "Done: {count} new places on the map.",
+  "dataSourcesRunDone": "Done: {count} new items in the territory.",
   "dataSourcesLicense": "License: {license}",
   "dataSourcesAdminOnly": "Official risk alert: only the platform administration can turn it off.",
   "dataSourcesComingSoonDetail": "No connector yet. Your choice is saved and applies when the source arrives.",

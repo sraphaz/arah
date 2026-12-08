@@ -3,6 +3,7 @@ using System.Text;
 using Arah.Application.Interfaces;
 using Arah.Application.Interfaces.DataSources;
 using Arah.Domain.DataSources;
+using Arah.Domain.Feed;
 using Arah.Domain.Membership;
 using Arah.Domain.Territories;
 using Arah.Modules.Map.Application.Interfaces;
@@ -45,6 +46,10 @@ public sealed class TerritoryDataSourceService
     private readonly ITerritoryRepository _territories;
     private readonly IMapRepository _map;
     private readonly IReadOnlyDictionary<string, IPlacesSourceConnector> _connectors;
+    private readonly IReadOnlyDictionary<string, IAlertsSourceConnector> _alertConnectors;
+    private readonly IFeedRepository? _feed;
+    private readonly IPostGeoAnchorRepository? _anchors;
+    private readonly AlertCacheService? _alertCache;
     private readonly AccessEvaluator _access;
     private readonly IAuditLogger _audit;
     private readonly IUnitOfWork _unitOfWork;
@@ -62,7 +67,11 @@ public sealed class TerritoryDataSourceService
         IUnitOfWork unitOfWork,
         DataSourcesOptions? options = null,
         MapEntityCacheService? mapCache = null,
-        CacheInvalidationService? cacheInvalidation = null)
+        CacheInvalidationService? cacheInvalidation = null,
+        IEnumerable<IAlertsSourceConnector>? alertConnectors = null,
+        IFeedRepository? feed = null,
+        IPostGeoAnchorRepository? anchors = null,
+        AlertCacheService? alertCache = null)
     {
         _store = store;
         _territories = territories;
@@ -74,7 +83,16 @@ public sealed class TerritoryDataSourceService
         _options = options ?? new DataSourcesOptions();
         _mapCache = mapCache;
         _cacheInvalidation = cacheInvalidation;
+        _alertConnectors = (alertConnectors ?? Array.Empty<IAlertsSourceConnector>())
+            .ToDictionary(c => c.SourceCode, StringComparer.OrdinalIgnoreCase);
+        _feed = feed;
+        _anchors = anchors;
+        _alertCache = alertCache;
     }
+
+    /// <summary>A fonte já tem conector rodando neste servidor.</summary>
+    private bool CanRun(ExternalDataSource source) =>
+        source.Available && (_connectors.ContainsKey(source.Code) || (_alertConnectors.ContainsKey(source.Code) && _feed is not null));
 
     /// <summary>Fontes do território com a configuração de fato (curadoria).</summary>
     public async Task<CommunityResult<IReadOnlyList<TerritoryDataSourceView>>> ListAsync(
@@ -156,6 +174,10 @@ public sealed class TerritoryDataSourceService
         {
             next = next with { UpdatedAtUtc = now, UpdatedByUserId = userId };
             await _store.UpsertSettingAsync(next, cancellationToken);
+
+            // Fonte de alertas desligada: os alertas dela em vigor saem do feed e do mapa.
+            if (source.Kind == DataSourceKind.Alerts && !next.IsEnabled(source) && current.IsEnabled(source))
+                await HideAlertPostsAsync(territoryId, source.Code, null, cancellationToken);
             await _audit.LogAsync(
                 new Models.AuditEntry($"datasource.updated.{source.Code}", userId, territoryId, territoryId, now),
                 cancellationToken);
@@ -177,7 +199,7 @@ public sealed class TerritoryDataSourceService
         var source = ExternalDataSourceCatalog.Find(sourceCode);
         if (source is null)
             return CommunityResult<TerritoryDataSourceView>.Fail(CommunityError.NotFound, "Data source not found.");
-        if (!source.Available || !_connectors.ContainsKey(source.Code))
+        if (!CanRun(source))
             return CommunityResult<TerritoryDataSourceView>.Fail(CommunityError.Conflict, "This data source is not available yet.");
 
         var setting = await _store.GetSettingAsync(territoryId, source.Code, cancellationToken)
@@ -201,7 +223,7 @@ public sealed class TerritoryDataSourceService
             return 0;
 
         var runnable = ExternalDataSourceCatalog.All
-            .Where(source => source.Available && _connectors.ContainsKey(source.Code))
+            .Where(CanRun)
             .ToList();
         if (runnable.Count == 0)
             return 0;
@@ -262,7 +284,9 @@ public sealed class TerritoryDataSourceService
         TerritoryDataSourceSetting after;
         try
         {
-            var result = await SeedPlacesAsync(territory, source, nowUtc, cancellationToken);
+            var result = _connectors.ContainsKey(source.Code)
+                ? await SeedPlacesAsync(territory, source, nowUtc, cancellationToken)
+                : await PublishAlertsAsync(territory, source, nowUtc, cancellationToken);
             after = setting with
             {
                 LastRunAtUtc = nowUtc,
@@ -378,6 +402,94 @@ public sealed class TerritoryDataSourceService
         return new DataSourceRunResult(fetched.Count, added, matched, alreadyKnown);
     }
 
+    /// <summary>
+    /// Alertas oficiais: esconde os vencidos e publica os novos como post de alerta público (todos veem,
+    /// sem passar pela curadoria e sem depender do recurso "posts de alerta"), com pin no mapa.
+    /// </summary>
+    private async Task<DataSourceRunResult> PublishAlertsAsync(
+        Territory territory, ExternalDataSource source, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        await HideAlertPostsAsync(territory.Id, source.Code, nowUtc, cancellationToken);
+
+        var connector = _alertConnectors[source.Code];
+        var fetched = await connector.FetchAsync(territory, _options.DefaultRadiusKm, cancellationToken);
+        var known = await _store.ListAlertExternalIdsAsync(territory.Id, source.Code, cancellationToken);
+        var fresh = fetched
+            .Where(a => !string.IsNullOrWhiteSpace(a.ExternalId) && !known.Contains(a.ExternalId) && a.ExpiresAtUtc > nowUtc)
+            .GroupBy(a => a.ExternalId)
+            .Select(g => g.First())
+            .ToList();
+        if (fresh.Count == 0)
+            return new DataSourceRunResult(fetched.Count, 0, 0, fetched.Count);
+
+        var batches = connector.GroupNewItems
+            ? new List<List<ExternalAlert>> { fresh }
+            : fresh.Select(a => new List<ExternalAlert> { a }).ToList();
+
+        var records = new List<TerritorySourceAlert>();
+        foreach (var batch in batches)
+        {
+            var first = batch[0];
+            var title = batch.Count == 1 ? first.Title : $"{batch.Count} × {first.Title}";
+            var content = batch.Count == 1
+                ? first.Description
+                : string.Join("\n", batch.Take(10).Select(a => "• " + a.Description))
+                  + (batch.Count > 10 ? $"\n… e mais {batch.Count - 10}." : string.Empty);
+            content = $"{content}\n\n{source.Attribution}";
+            var expiresAt = batch.Max(a => a.ExpiresAtUtc);
+
+            var post = new CommunityPost(
+                Guid.NewGuid(),
+                territory.Id,
+                SeedingUserId,
+                Truncate(title, 200),
+                Truncate(content, 4000),
+                PostType.Alert,
+                PostVisibility.Public,
+                PostStatus.Published,
+                null,
+                nowUtc,
+                tags: new[] { "alerta", source.Code });
+            await _feed!.AddPostAsync(post, cancellationToken);
+
+            if (_anchors is not null)
+            {
+                var points = batch.SelectMany(a => a.Points).Take(20).ToList();
+                if (points.Count == 0)
+                    points.Add(new AlertPoint(territory.Latitude, territory.Longitude));
+                await _anchors.AddAsync(
+                    points.Select(p => new Arah.Modules.Map.Domain.PostGeoAnchor(
+                        Guid.NewGuid(), post.Id, p.Latitude, p.Longitude, Common.Constants.Posts.PostAnchorType, nowUtc)).ToList(),
+                    cancellationToken);
+            }
+
+            records.AddRange(batch.Select(a =>
+                new TerritorySourceAlert(territory.Id, source.Code, a.ExternalId, post.Id, expiresAt, nowUtc, false)));
+        }
+
+        await _unitOfWork.CommitAsync(cancellationToken);
+        await _store.AddAlertsAsync(records, cancellationToken);
+        InvalidateFeed(territory.Id);
+        return new DataSourceRunResult(fetched.Count, batches.Count, 0, fetched.Count - fresh.Count);
+    }
+
+    /// <summary>Tira do feed e do mapa os alertas da fonte: vencidos, ou todos (fonte desligada).</summary>
+    private async Task HideAlertPostsAsync(Guid territoryId, string sourceCode, DateTime? expiredBeforeUtc, CancellationToken cancellationToken)
+    {
+        if (_feed is null)
+            return;
+        var postIds = await _store.ListVisibleAlertPostIdsAsync(territoryId, sourceCode, expiredBeforeUtc, cancellationToken);
+        if (postIds.Count == 0)
+            return;
+        foreach (var postId in postIds)
+            await _feed.UpdateStatusAsync(postId, PostStatus.Hidden, cancellationToken);
+        await _unitOfWork.CommitAsync(cancellationToken);
+        await _store.MarkAlertPostsHiddenAsync(territoryId, postIds, cancellationToken);
+        InvalidateFeed(territoryId);
+    }
+
+    private static string Truncate(string value, int max) => value.Length <= max ? value : value[..(max - 1)] + "…";
+
     /// <summary>Ponto do mapa que é o mesmo lugar: perto e com nome igual ou um contendo o outro.</summary>
     public static MapEntity? FindTwin(IEnumerable<MapEntity> existing, ExternalPlace place, double maxDistanceMeters)
     {
@@ -455,6 +567,12 @@ public sealed class TerritoryDataSourceService
             return (CommunityError.NotFound, "Territory not found.");
         var isCurator = await _access.HasCapabilityAsync(userId, territoryId, MembershipCapabilityType.Curator, cancellationToken);
         return isCurator ? null : (CommunityError.Forbidden, "Only the territory curation can manage data sources.");
+    }
+
+    private void InvalidateFeed(Guid territoryId)
+    {
+        _cacheInvalidation?.InvalidateFeedCache(territoryId);
+        _alertCache?.InvalidateTerritoryAlerts(territoryId);
     }
 
     private void InvalidateMap(Guid territoryId)

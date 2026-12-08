@@ -70,6 +70,10 @@ public sealed partial class WikimediaImageResolver
                 };
             }).ToList();
 
+            // 1b) Pontos de referência sem foto (cachoeira, mirante, igreja, praça...): foto do Commons tirada
+            // ali perto cujo nome cita o lugar. Comércio fica de fora: foto por perto não é a da loja.
+            merged = await FindNearbyPhotosAsync(merged, cancellationToken);
+
             // 2) Commons: miniatura e crédito de cada arquivo.
             var files = merged
                 .Select(p => p.Details?.CommonsFile)
@@ -93,6 +97,100 @@ public sealed partial class WikimediaImageResolver
             _logger.LogWarning(ex, "Wikimedia enrichment failed; places keep no photo");
             return places;
         }
+    }
+
+    /// <summary>Tipos de lugar que costumam ter foto no Commons pelo nome (pontos de referência).</summary>
+    public static readonly IReadOnlySet<string> LandmarkKinds = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        "waterfall", "peak", "viewpoint", "nature", "park", "beach", "attraction", "worship", "government"
+    };
+
+    /// <summary>Teto de buscas por proximidade numa execução (uma consulta por lugar).</summary>
+    private const int MaxNearbyLookups = 60;
+
+    private async Task<List<ExternalPlace>> FindNearbyPhotosAsync(List<ExternalPlace> places, CancellationToken cancellationToken)
+    {
+        var lookups = 0;
+        var result = new List<ExternalPlace>(places.Count);
+        foreach (var place in places)
+        {
+            var details = place.Details;
+            if (lookups >= MaxNearbyLookups || place.Kind is null || !LandmarkKinds.Contains(place.Kind) ||
+                details?.CommonsFile is not null || details?.ImageUrl is not null)
+            {
+                result.Add(place);
+                continue;
+            }
+
+            lookups++;
+            var url = string.Create(System.Globalization.CultureInfo.InvariantCulture,
+                $"{_options.CommonsApiUrl}?action=query&format=json&formatversion=2&list=geosearch&gsnamespace=6&gsradius=200&gslimit=30&gscoord={place.Latitude:0.######}%7C{place.Longitude:0.######}");
+            using var document = await GetJsonAsync(url, cancellationToken);
+            var file = MatchNearbyFile(place.Name, ParseGeoSearch(document.RootElement));
+            result.Add(file is null
+                ? place
+                : place with { Details = (details ?? new ExternalPlaceDetails()) with { CommonsFile = file } });
+        }
+
+        return result;
+    }
+
+    /// <summary>Títulos de arquivo da busca por proximidade (separado para teste).</summary>
+    public static IReadOnlyList<string> ParseGeoSearch(JsonElement root)
+    {
+        if (!root.TryGetProperty("query", out var query) || !query.TryGetProperty("geosearch", out var items) ||
+            items.ValueKind != JsonValueKind.Array)
+            return Array.Empty<string>();
+        return items.EnumerateArray()
+            .Select(i => Text(i, "title"))
+            .OfType<string>()
+            .ToList();
+    }
+
+    /// <summary>
+    /// Primeira foto por perto cujo nome tem as palavras que identificam o lugar ("Cachoeira do Pico" →
+    /// "pico"; "Igreja Matriz Nossa Senhora do Perpétuo Socorro" → "matriz", "perpetuo"...). Sem acento,
+    /// ignorando o tipo genérico ("cachoeira", "igreja", "praça") e palavras curtas.
+    /// </summary>
+    public static string? MatchNearbyFile(string placeName, IEnumerable<string> files)
+    {
+        var words = Words(placeName).Where(w => w.Length >= 4 && !GenericWords.Contains(w)).Distinct().ToList();
+        if (words.Count == 0)
+            return null;
+        // Nome com várias palavras próprias: pede pelo menos duas (evita "Socorro" casar com qualquer foto da cidade).
+        var needed = Math.Min(2, words.Count);
+        foreach (var title in files)
+        {
+            if (!IsRaster(title))
+                continue;
+            var titleWords = Words(NormalizeFile(title)).ToHashSet();
+            if (words.Count(titleWords.Contains) >= needed)
+                return title;
+        }
+
+        return null;
+    }
+
+    private static readonly HashSet<string> GenericWords = new(StringComparer.Ordinal)
+    {
+        "cachoeira", "cachoeiras", "igreja", "capela", "praca", "parque", "mirante", "pico", "morro", "serra",
+        "pedra", "trilha", "rio", "lago", "praia", "ponte", "nossa", "senhora", "santo", "santa", "sao",
+        "municipal", "estadual", "publica", "jpg", "jpeg", "png", "webp", "file", "arquivo", "foto",
+        "vista", "view"
+    };
+
+    private static IEnumerable<string> Words(string text)
+    {
+        var normalized = text.Normalize(System.Text.NormalizationForm.FormD);
+        var sb = new System.Text.StringBuilder(normalized.Length);
+        foreach (var c in normalized)
+        {
+            if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) == System.Globalization.UnicodeCategory.NonSpacingMark)
+                continue;
+            sb.Append(char.IsLetterOrDigit(c) ? char.ToLowerInvariant(c) : ' ');
+        }
+
+        return sb.ToString().Split(' ', StringSplitOptions.RemoveEmptyEntries);
     }
 
     private async Task<Dictionary<string, (string? File, string? Description)>> FetchWikidataAsync(

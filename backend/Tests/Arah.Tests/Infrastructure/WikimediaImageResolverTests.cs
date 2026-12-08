@@ -25,6 +25,10 @@ public sealed class WikimediaImageResolverTests
                          "LicenseShortName":{"value":"CC BY-SA 4.0"}}}]}]}}
         """;
 
+    private const string GeoSearchJson = """
+        {"query":{"geosearch":[{"title":"File:Rua qualquer.jpg"},{"title":"File:Igreja Matriz de Socorro.jpg"}]}}
+        """;
+
     private sealed class FakeHandler : HttpMessageHandler
     {
         public List<string> Requests { get; } = new();
@@ -35,7 +39,7 @@ public sealed class WikimediaImageResolverTests
             var url = request.RequestUri!.AbsoluteUri;
             Requests.Add(url);
             if (Fail) return Task.FromResult(new HttpResponseMessage(HttpStatusCode.BadGateway));
-            var body = url.Contains("wikidata") ? WikidataJson : CommonsJson;
+            var body = url.Contains("wikidata") ? WikidataJson : url.Contains("geosearch") ? GeoSearchJson : CommonsJson;
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
             {
                 Content = new StringContent(body, Encoding.UTF8, "application/json")
@@ -51,8 +55,8 @@ public sealed class WikimediaImageResolverTests
         return (resolver, handler);
     }
 
-    private static ExternalPlace Place(ExternalPlaceDetails? details) =>
-        new("node/1", "Igreja Matriz", "espaço público", -22.59, -46.52, "worship", details);
+    private static ExternalPlace Place(ExternalPlaceDetails? details, string kind = "worship", string name = "Igreja Matriz") =>
+        new("node/1", name, "espaço público", -22.59, -46.52, kind, details);
 
     [Fact]
     public async Task Enrich_WikidataItem_GetsPhotoThumbnailCreditAndDescription()
@@ -77,8 +81,8 @@ public sealed class WikimediaImageResolverTests
         var places = new[]
         {
             Place(new ExternalPlaceDetails(Description: "Descrição do OSM.", CommonsFile: "File:Igreja_Matriz_de_Socorro.jpg")),
-            Place(new ExternalPlaceDetails(Phone: "19 3895-0000")),
-            Place(null),
+            Place(new ExternalPlaceDetails(Phone: "19 3895-0000"), kind: "shop"),
+            Place(null, kind: "food"),
         };
 
         var result = await resolver.EnrichAsync(places, CancellationToken.None);
@@ -125,4 +129,30 @@ public sealed class WikimediaImageResolverTests
         using var doc = JsonDocument.Parse("""{"query":{"pages":[{"title":"File:Nada.jpg","missing":true}]}}""");
         Assert.Empty(WikimediaImageResolver.ParseCommons(doc.RootElement));
     }
+
+    [Fact]
+    public async Task Enrich_LandmarkWithoutPointers_FindsAPhotoTakenNearbyThatNamesIt_ShopDoesNot()
+    {
+        var (resolver, handler) = Create();
+        var places = new[]
+        {
+            Place(null, kind: "worship", name: "Igreja Matriz de Socorro"),
+            Place(new ExternalPlaceDetails(Phone: "19 3895-0000"), kind: "shop", name: "Mercado Matriz"),
+        };
+
+        var result = await resolver.EnrichAsync(places, CancellationToken.None);
+
+        Assert.Equal("https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Igreja.jpg/800px-Igreja.jpg", result[0].Details!.ImageUrl);
+        Assert.Null(result[1].Details!.ImageUrl);
+        Assert.Single(handler.Requests, r => r.Contains("geosearch"));
+    }
+
+    [Theory]
+    [InlineData("Cachoeira dos Sonhos", "File:Cachoeira dos Sonhos - Socorro SP.jpg", true)]
+    [InlineData("Igreja Matriz Nossa Senhora do Perpétuo Socorro", "File:Matriz do Perpetuo Socorro.JPG", true)]
+    [InlineData("Igreja Matriz Nossa Senhora do Perpétuo Socorro", "File:Vista de Socorro.jpg", false)]
+    [InlineData("Cachoeira dos Sonhos", "File:Cachoeira dos Sonhos.svg", false)]
+    [InlineData("Praça", "File:Praça.jpg", false)]
+    public void MatchNearbyFile_NeedsTheWordsThatIdentifyThePlace(string place, string file, bool matches) =>
+        Assert.Equal(matches ? file : null, WikimediaImageResolver.MatchNearbyFile(place, new[] { file }));
 }

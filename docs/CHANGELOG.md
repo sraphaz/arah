@@ -12,7 +12,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 ### Adicionado — mapa com cores por tipo e detalhes do lugar ao tocar no pin (2026-12-08)
 
 - Cada grupo do filtro do mapa tem uma cor própria (natureza verde, água ciano, comer amarelo, hospedagem roxo, compras azul, saúde vermelho, serviços cinza, passeios rosa), como no Google Maps: o pin é preenchido com a cor e o ícone fica escuro; o ícone do chip usa a mesma cor. Tokens `mapNature`…`mapTours` em `design-system/tokens/app.tokens.json`.
-- Ao tocar num lugar importado, a folha mostra o que as fontes abertas têm: foto pública (Wikimedia Commons, pelo Wikidata ou pela tag do OSM) com autor e licença no crédito, descrição, endereço, telefone, site/Instagram e horário. Tocar numa linha copia o texto.
+- Ao tocar num lugar importado, a folha mostra o que as fontes abertas têm: foto pública (Wikimedia Commons, pelo Wikidata, pela tag do OSM ou, em pontos de referência como cachoeira, mirante, igreja e praça, por uma foto tirada a até 200 m cujo nome cita o lugar) com autor e licença no crédito, descrição, endereço, telefone, site/Instagram e horário. Tocar numa linha copia o texto.
 - `GET /api/v1/map/entities/{id}/details` (jornada BFF `map`), tabela `map_place_details`. Os lugares já importados ganham os detalhes na próxima execução do OpenStreetMap, que a migração antecipa.
 - O teste ao vivo de Socorro passa a contar quantos lugares têm foto, endereço, telefone, site e horário.
 

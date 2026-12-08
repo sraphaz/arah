@@ -51,10 +51,17 @@
     "typescript": "^5.5.0"
   },
   "overrides": {
-    "glob": "^10.0.0",
+    "glob": "^15.0.2",
     "inflight": "npm:@isaacs/inflight@^1.0.6",
     "lodash-es": "^4.17.23",
     "postcss": "8.5.23",
-    "sharp": "0.35.3"
+    "sharp": "^0.35.6",
+    "ajv": "^6.15.0",
+    "flatted": "^3.6.1",
+    "minimatch@^9.0.0": "11.0.11",
+    "picomatch@^2.0.0": "2.3.2",
+    "picomatch@^4.0.0": "4.0.7",
+    "postcss-selector-parser": "^6.1.6",
+    "zod": "^4.6.7"
   }
 }

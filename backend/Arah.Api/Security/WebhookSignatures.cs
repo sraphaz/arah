@@ -18,6 +18,33 @@ public static class WebhookSignatures
     /// manifesto <c>id:{data.id};request-id:{x-request-id};ts:{ts};</c>, com <c>data.id</c> em minúsculas.
     /// Partes ausentes (id ou request-id) saem do manifesto, como a documentação indica.
     /// </summary>
+    /// <summary>Notificação assinada vale por esta janela (o <c>ts</c> assinado); fora dela, é reenvio antigo.</summary>
+    public static readonly TimeSpan MercadoPagoMaxAge = TimeSpan.FromMinutes(5);
+
+    /// <summary>
+    /// O <c>ts</c> da assinatura está dentro de <see cref="MercadoPagoMaxAge"/> de <paramref name="nowUtc"/>
+    /// (aceita segundos ou milissegundos).
+    /// </summary>
+    public static bool IsFreshMercadoPago(string? signatureHeader, DateTimeOffset nowUtc)
+    {
+        var ts = Part(signatureHeader, "ts");
+        if (!long.TryParse(ts, NumberStyles.None, CultureInfo.InvariantCulture, out var value)) return false;
+        var at = value > 100_000_000_000 ? DateTimeOffset.FromUnixTimeMilliseconds(value) : DateTimeOffset.FromUnixTimeSeconds(value);
+        return (nowUtc - at).Duration() <= MercadoPagoMaxAge;
+    }
+
+    private static string? Part(string? header, string name)
+    {
+        if (string.IsNullOrWhiteSpace(header)) return null;
+        foreach (var part in header.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            var kv = part.Split('=', 2, StringSplitOptions.TrimEntries);
+            if (kv.Length == 2 && kv[0].Equals(name, StringComparison.OrdinalIgnoreCase)) return kv[1];
+        }
+
+        return null;
+    }
+
     public static bool VerifyMercadoPago(string? signatureHeader, string? requestId, string? dataId, string secret)
     {
         if (string.IsNullOrWhiteSpace(signatureHeader) || string.IsNullOrEmpty(secret)) return false;

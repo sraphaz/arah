@@ -221,13 +221,13 @@ public sealed class AuthController : ControllerBase
             return BadRequest(new { error = "Email and password are required." });
         }
 
-        // Limite por conta, além do limite por IP: senha errada várias vezes trava aquele e-mail por um tempo,
-        // de qualquer IP (tentativa distribuída de adivinhar a senha).
-        var attempts = HttpContext.RequestServices.GetService<IDistributedCacheService>();
+        // Limite por conta, além do limite por IP: tentativas sem acerto travam aquele e-mail por um tempo, de
+        // qualquer IP (tentativa distribuída de adivinhar a senha). A tentativa é contada antes de conferir a
+        // senha, numa operação atômica: pedidos simultâneos não passam juntos do limite.
+        var attempts = HttpContext.RequestServices.GetService<ILoginAttemptStore>();
         var attemptsKey = LoginFailuresKey(request.Email);
         if (attempts is not null &&
-            await attempts.GetAsync<int?>(attemptsKey, cancellationToken) is { } failures &&
-            failures >= MaxLoginFailures)
+            await attempts.RegisterAttemptAsync(attemptsKey, DateTime.UtcNow, LoginFailuresWindow, cancellationToken) > MaxLoginFailures)
         {
             return StatusCode(StatusCodes.Status429TooManyRequests,
                 new { error = "Too many failed attempts for this account. Try again later or reset your password." });
@@ -238,26 +238,21 @@ public sealed class AuthController : ControllerBase
             request.Password,
             cancellationToken);
 
-        if (result.IsFailure)
+        if (result.IsFailure && result.Error?.StartsWith("2FA_REQUIRED:") != true)
         {
-            if (result.Error?.StartsWith("2FA_REQUIRED:") == true)
-            {
-                var challengeId = result.Error.Substring("2FA_REQUIRED:".Length);
-                return BadRequest(new { error = "2FA_REQUIRED", challengeId });
-            }
-
-            if (attempts is not null)
-            {
-                var current = await attempts.GetAsync<int?>(attemptsKey, cancellationToken) ?? 0;
-                await attempts.SetAsync<int?>(attemptsKey, current + 1, LoginFailuresWindow, cancellationToken);
-            }
-
             return BadRequest(new { error = result.Error });
         }
 
+        // Senha certa (com ou sem 2FA a seguir): as tentativas recomeçam.
         if (attempts is not null)
         {
-            await attempts.RemoveAsync(attemptsKey, cancellationToken);
+            await attempts.ResetAsync(attemptsKey, cancellationToken);
+        }
+
+        if (result.IsFailure)
+        {
+            var challengeId = result.Error!.Substring("2FA_REQUIRED:".Length);
+            return BadRequest(new { error = "2FA_REQUIRED", challengeId });
         }
 
         var (user, accessToken, refreshToken) = result.Value!;
@@ -362,7 +357,7 @@ public sealed class AuthController : ControllerBase
         }
     }
 
-    /// <summary>Senhas erradas seguidas que travam o login daquele e-mail por <see cref="LoginFailuresWindow"/>.</summary>
+    /// <summary>Tentativas sem acerto que travam o login daquele e-mail por <see cref="LoginFailuresWindow"/>.</summary>
     public const int MaxLoginFailures = 5;
 
     public static readonly TimeSpan LoginFailuresWindow = TimeSpan.FromMinutes(15);

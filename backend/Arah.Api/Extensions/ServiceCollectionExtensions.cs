@@ -541,12 +541,16 @@ public static class ServiceCollectionExtensions
             // E-mail confirmado e revogação de tokens por pessoa.
             services.AddSingleton<Arah.Application.Interfaces.IUserSecurityStateStore>(_ =>
                 new Arah.Infrastructure.Postgres.PostgresUserSecurityStateStore(configuration.GetConnectionString("Postgres")!));
+            // Tentativas de senha por conta, contadas no banco (atômico entre instâncias).
+            services.AddSingleton<Arah.Application.Interfaces.ILoginAttemptStore>(_ =>
+                new Arah.Infrastructure.Postgres.PostgresLoginAttemptStore(configuration.GetConnectionString("Postgres")!));
         }
         else
         {
             services.AddSingleton<Arah.Application.Interfaces.IRefreshTokenStore, Arah.Infrastructure.InMemory.InMemoryRefreshTokenStore>();
             services.AddSingleton<Arah.Application.Interfaces.ITwoFactorChallengeStore, TwoFactorChallengeMemory>();
             services.AddSingleton<Arah.Application.Interfaces.IUserSecurityStateStore, UserSecurityStateMemory>();
+            services.AddSingleton<Arah.Application.Interfaces.ILoginAttemptStore, LoginAttemptMemory>();
         }
         services.AddSingleton<Arah.Infrastructure.Security.ISecretsService, Arah.Infrastructure.Security.EnvironmentSecretsService>();
 

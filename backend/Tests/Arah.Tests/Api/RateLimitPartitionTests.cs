@@ -115,4 +115,22 @@ public sealed class RateLimitPartitionTests
         var ok = await client.PostAsJsonAsync("api/v1/auth/login", new LoginRequest("livre-login@example.com", "senha-certa-2"));
         Assert.Equal(HttpStatusCode.OK, ok.StatusCode);
     }
+
+    [Fact]
+    public async Task LoginAttempts_AreCountedAtomically_AndTheWindowRestarts()
+    {
+        var store = new Arah.Application.Services.LoginAttemptMemory();
+        var now = new DateTime(2026, 12, 8, 12, 0, 0, DateTimeKind.Utc);
+
+        // Pedidos simultâneos recebem números diferentes: no máximo 5 passam do limite de 5.
+        var counts = await Task.WhenAll(Enumerable.Range(0, 20).Select(_ =>
+            Task.Run(() => store.RegisterAttemptAsync("k", now, AuthController.LoginFailuresWindow, CancellationToken.None))));
+        Assert.Equal(Enumerable.Range(1, 20), counts.OrderBy(c => c));
+        Assert.Equal(AuthController.MaxLoginFailures, counts.Count(c => c <= AuthController.MaxLoginFailures));
+
+        // Depois da janela, recomeça; acerto zera.
+        Assert.Equal(1, await store.RegisterAttemptAsync("k", now + AuthController.LoginFailuresWindow, AuthController.LoginFailuresWindow, CancellationToken.None));
+        await store.ResetAsync("k", CancellationToken.None);
+        Assert.Equal(1, await store.RegisterAttemptAsync("k", now, AuthController.LoginFailuresWindow, CancellationToken.None));
+    }
 }

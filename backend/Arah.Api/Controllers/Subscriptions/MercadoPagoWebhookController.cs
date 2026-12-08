@@ -48,10 +48,26 @@ public sealed class MercadoPagoWebhookController : ControllerBase
             var mercadoPagoRequestId = Request.Headers["X-Request-Id"].FirstOrDefault() ??
                                        Request.Headers["x-request-id"].FirstOrDefault();
 
-            if (!ValidateMercadoPagoSignature(body, mercadoPagoSignature, mercadoPagoRequestId))
+            if (!ValidateMercadoPagoSignature(body, mercadoPagoSignature, mercadoPagoRequestId, out var signedDataId))
             {
                 _logger.LogWarning("Invalid Mercado Pago webhook signature");
                 return BadRequest("Invalid signature");
+            }
+
+            // A assinatura cobre o id, o x-request-id e o ts, não o corpo: o corpo precisa falar do mesmo id
+            // assinado, e a mesma notificação não vale duas vezes (auditoria 08/12, M7).
+            if (signedDataId is not null)
+            {
+                if (!BodyMatchesSignedId(body, signedDataId))
+                {
+                    _logger.LogWarning("Mercado Pago webhook body does not match the signed id");
+                    return BadRequest("Invalid signature");
+                }
+
+                if (await AlreadyProcessedAsync(mercadoPagoRequestId!, mark: false, cancellationToken))
+                {
+                    return Ok(new { received = true, duplicate = true });
+                }
             }
             
             _logger.LogInformation("Received Mercado Pago webhook");
@@ -101,6 +117,12 @@ public sealed class MercadoPagoWebhookController : ControllerBase
                 return BadRequest(new { error = result.Error });
             }
 
+            // Processada: o mesmo x-request-id não vale de novo (falha não marca, para o Mercado Pago reenviar).
+            if (signedDataId is not null)
+            {
+                await AlreadyProcessedAsync(mercadoPagoRequestId!, mark: true, cancellationToken);
+            }
+
             return Ok(new { received = true, eventType });
         }
         catch (Exception ex)
@@ -114,8 +136,9 @@ public sealed class MercadoPagoWebhookController : ControllerBase
     /// Valida a assinatura do webhook do Mercado Pago.
     /// O Mercado Pago usa HMAC-SHA256 com o formato: sha256=hash
     /// </summary>
-    private bool ValidateMercadoPagoSignature(string payload, string? signature, string? requestId)
+    private bool ValidateMercadoPagoSignature(string payload, string? signature, string? requestId, out string? signedDataId)
     {
+        signedDataId = null;
         if (string.IsNullOrEmpty(signature))
         {
             _logger.LogWarning("Mercado Pago webhook signature header is missing");
@@ -152,12 +175,58 @@ public sealed class MercadoPagoWebhookController : ControllerBase
             }
         }
 
-        if (!WebhookSignatures.VerifyMercadoPago(signature, requestId, dataId, webhookSecret))
+        if (string.IsNullOrEmpty(dataId) || string.IsNullOrEmpty(requestId) ||
+            !WebhookSignatures.VerifyMercadoPago(signature, requestId, dataId, webhookSecret))
         {
             _logger.LogWarning("Mercado Pago signature mismatch");
             return false;
         }
 
+        if (!WebhookSignatures.IsFreshMercadoPago(signature, DateTimeOffset.UtcNow))
+        {
+            _logger.LogWarning("Mercado Pago signature too old");
+            return false;
+        }
+
+        signedDataId = dataId;
+        return true;
+    }
+
+    /// <summary>
+    /// O id do objeto que o serviço vai usar (o próprio corpo quando traz type/action; senão, data) e o
+    /// data.id, quando há, são o id assinado: um corpo trocado não muda outra assinatura nem outro pagamento.
+    /// </summary>
+    private static bool BodyMatchesSignedId(string body, string signedDataId)
+    {
+        static string? Id(JsonElement e) =>
+            e.ValueKind == JsonValueKind.Object && e.TryGetProperty("id", out var id)
+                ? (id.ValueKind == JsonValueKind.String ? id.GetString() : id.ToString())
+                : null;
+
+        try
+        {
+            using var doc = JsonDocument.Parse(body);
+            var root = doc.RootElement;
+            var hasData = root.TryGetProperty("data", out var data);
+            var usesRoot = root.TryGetProperty("type", out _) || root.TryGetProperty("action", out _) || !hasData;
+            var eventId = Id(usesRoot ? root : data);
+            if (!string.Equals(eventId, signedDataId, StringComparison.OrdinalIgnoreCase)) return false;
+            return !hasData || Id(data) is not { } dataId || string.Equals(dataId, signedDataId, StringComparison.OrdinalIgnoreCase);
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>x-request-id já processado na janela da assinatura (reenvio da mesma notificação).</summary>
+    private async Task<bool> AlreadyProcessedAsync(string requestId, bool mark, CancellationToken cancellationToken)
+    {
+        var cache = HttpContext.RequestServices.GetService<Arah.Application.Interfaces.IDistributedCacheService>();
+        if (cache is null) return false;
+        var key = $"webhook:mercadopago:{requestId}";
+        if (!mark) return await cache.GetAsync<bool?>(key, cancellationToken) == true;
+        await cache.SetAsync<bool?>(key, true, WebhookSignatures.MercadoPagoMaxAge * 2, cancellationToken);
         return true;
     }
 

@@ -6,8 +6,8 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Arah.Infrastructure.Postgres.Migrations
 {
     /// <summary>
-    /// Segurança de login (auditoria 08/12): desafios de 2FA fora da memória do processo, e-mail confirmado e
-    /// revogação de tokens de acesso por pessoa. Lidas só por SQL; o modelo do EF não muda.
+    /// Segurança de login (auditoria 08/12): desafios de 2FA fora da memória do processo, e-mail confirmado,
+    /// revogação de tokens de acesso por pessoa e tentativas de senha por conta. Lidas só por SQL; o modelo do EF não muda.
     /// Contas que já existiam contam como e-mail confirmado (a exigência vale para cadastros novos).
     /// </summary>
     [DbContext(typeof(ArahDbContext))]
@@ -34,6 +34,13 @@ namespace Arah.Infrastructure.Postgres.Migrations
                     CONSTRAINT "PK_user_security_state" PRIMARY KEY ("UserId")
                 );
 
+                CREATE TABLE IF NOT EXISTS login_attempts (
+                    "Key" character varying(128) NOT NULL,
+                    "Count" integer NOT NULL,
+                    "WindowStartUtc" timestamp with time zone NOT NULL,
+                    CONSTRAINT "PK_login_attempts" PRIMARY KEY ("Key")
+                );
+
                 INSERT INTO user_security_state ("UserId", "EmailConfirmedAtUtc")
                 SELECT "Id", "CreatedAtUtc" FROM users
                 ON CONFLICT ("UserId") DO NOTHING;
@@ -44,6 +51,7 @@ namespace Arah.Infrastructure.Postgres.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.Sql("""
+                DROP TABLE IF EXISTS login_attempts;
                 DROP TABLE IF EXISTS user_security_state;
                 DROP TABLE IF EXISTS two_factor_challenges;
                 """);

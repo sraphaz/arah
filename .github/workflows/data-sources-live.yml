@@ -62,6 +62,8 @@ jobs:
     name: Socorro ao vivo (mapa no app)
     needs: backend
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # publica os prints no branch previews/socorro-mapa
     timeout-minutes: 30
     defaults:
       run:
@@ -109,3 +111,23 @@ jobs:
             frontend/arah.app/e2e/test-results
             frontend/arah.app/e2e/playwright-report
           if-no-files-found: warn
+      - name: Publicar os prints no branch previews/socorro-mapa
+        if: always()
+        working-directory: ${{ github.workspace }}
+        run: |
+          shots=frontend/arah.app/e2e/test-results/socorro
+          if [ ! -d "$shots" ]; then echo "Sem prints."; exit 0; fi
+          tmp=$(mktemp -d)
+          cp "$shots"/*.png "$tmp"/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan previews-socorro
+          git rm -rq --cached . 
+          mkdir -p socorro && cp "$tmp"/*.png socorro/
+          git add socorro
+          git commit -q -m "Prints do mapa de Socorro ao vivo (run ${{ github.run_id }}, ${{ github.head_ref || github.ref_name }})"
+          git push -fq origin HEAD:refs/heads/previews/socorro-mapa
+          {
+            echo "### Prints do mapa de Socorro"
+            for f in socorro/*.png; do echo "- [$f](https://github.com/${{ github.repository }}/blob/previews/socorro-mapa/$f)"; done
+          } >> "$GITHUB_STEP_SUMMARY"

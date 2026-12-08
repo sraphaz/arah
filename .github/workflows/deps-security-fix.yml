@@ -1,0 +1,37 @@
+# Temporário: regrava os package-lock com as correções de segurança (o ambiente de desenvolvimento não
+# alcança o registro npm). Roda só no push da branch chore/deps-seguranca e devolve um commit.
+name: deps-security-fix
+on:
+  push:
+    branches: [chore/deps-seguranca]
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g semver
+      - name: Jest 30 (cobertura com test-exclude 7, compatível com glob 10+)
+        run: |
+          for d in frontend/wiki frontend/portal frontend/devportal; do
+            extra=""
+            grep -q '"ts-jest"' "$d/package.json" && extra="ts-jest@^29.4.0"
+            grep -q '"jest-environment-jsdom"' "$d/package.json" && extra="$extra jest-environment-jsdom@^30.0.0"
+            (cd "$d" && npm install --package-lock-only --ignore-scripts --no-audit --no-fund -D jest@^30.0.0 @types/jest@^30.0.0 $extra)
+          done
+      - name: Corrigir
+        run: |
+          for d in . frontend/wiki frontend/portal frontend/devportal; do
+            node scripts/security/npm-audit-fix.mjs "$d"
+          done
+      - name: Devolver
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A package.json package-lock.json frontend/wiki frontend/portal frontend/devportal
+          git diff --cached --quiet || git commit -m "chore(deps): correções de segurança nos package-lock (npm audit)"
+          git push

@@ -1958,6 +1958,8 @@
   "dataSourcesHours": "{count} h",
   "dataSourcesOneDay": "1 day",
   "dataSourcesDays": "{count} days",
+  "mapPlaceCopied": "Copied",
+  "mapPlaceDataCredit": "Data: © OpenStreetMap contributors",
   "mapFilterNature": "Nature",
   "mapFilterFood": "Food",
   "mapFilterLodging": "Lodging",

@@ -10,6 +10,7 @@ public sealed class InMemoryTerritoryDataSourceStore : ITerritoryDataSourceStore
     private readonly ConcurrentDictionary<(Guid TerritoryId, string Code), TerritoryDataSourceSetting> _settings = new();
     private readonly ConcurrentDictionary<(Guid TerritoryId, string Code, string ExternalId), SeededMapEntityLink> _links = new();
     private readonly ConcurrentDictionary<(Guid TerritoryId, string Code, string ExternalId), TerritorySourceAlert> _alerts = new();
+    private readonly ConcurrentDictionary<Guid, MapPlaceDetails> _details = new();
 
     private static string Key(string code) => code.Trim().ToLowerInvariant();
 
@@ -129,4 +130,23 @@ public sealed class InMemoryTerritoryDataSourceStore : ITerritoryDataSourceStore
             _alerts[kv.Key] = kv.Value with { Hidden = true };
         return Task.CompletedTask;
     }
+
+    public Task<IReadOnlyDictionary<string, Guid>> ListLinksAsync(Guid territoryId, string sourceCode, CancellationToken cancellationToken)
+    {
+        var code = Key(sourceCode);
+        IReadOnlyDictionary<string, Guid> links = _links
+            .Where(pair => pair.Key.TerritoryId == territoryId && pair.Key.Code == code)
+            .ToDictionary(pair => pair.Key.ExternalId, pair => pair.Value.MapEntityId, StringComparer.Ordinal);
+        return Task.FromResult(links);
+    }
+
+    public Task UpsertPlaceDetailsAsync(IReadOnlyList<MapPlaceDetails> details, CancellationToken cancellationToken)
+    {
+        foreach (var item in details)
+            _details[item.MapEntityId] = item;
+        return Task.CompletedTask;
+    }
+
+    public Task<MapPlaceDetails?> GetPlaceDetailsAsync(Guid mapEntityId, CancellationToken cancellationToken) =>
+        Task.FromResult(_details.TryGetValue(mapEntityId, out var details) ? details : null);
 }

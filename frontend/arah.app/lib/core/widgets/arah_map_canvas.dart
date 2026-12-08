@@ -234,7 +234,8 @@ class ArahMapUserDot extends StatelessWidget {
   }
 }
 
-/// Pin em gota do handoff (34×34, ponta embaixo) com ícone preenchido.
+/// Pin em gota do handoff (34×34, ponta embaixo), preenchido com a cor do grupo e ícone escuro,
+/// como no Google Maps: o tipo do lugar se lê pela cor mesmo de longe.
 class ArahMapPinMarker extends StatelessWidget {
   const ArahMapPinMarker({super.key, required this.symbol, required this.color});
 
@@ -251,14 +252,14 @@ class ArahMapPinMarker extends StatelessWidget {
         angle: math.pi / 4,
         child: Container(
           decoration: BoxDecoration(
-            color: HandoffColors.pinFill,
+            color: color,
             borderRadius: const BorderRadius.only(
               topLeft: Radius.circular(17),
               topRight: Radius.circular(17),
               bottomRight: Radius.circular(17),
               bottomLeft: Radius.circular(2),
             ),
-            border: Border.all(color: color, width: 1.5),
+            border: Border.all(color: ArahColors.mapPinRing, width: 1.5),
             boxShadow: const [
               BoxShadow(
                 color: HandoffColors.pinShadow,
@@ -270,7 +271,7 @@ class ArahMapPinMarker extends StatelessWidget {
           alignment: Alignment.center,
           child: Transform.rotate(
             angle: -math.pi / 4,
-            child: ArahMaterialSymbol(symbol, size: 16, color: color, fill: 1),
+            child: ArahMaterialSymbol(symbol, size: 16, color: ArahColors.mapGlyph, fill: 1),
           ),
         ),
       ),

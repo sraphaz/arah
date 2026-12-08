@@ -15,7 +15,7 @@ namespace Arah.Infrastructure.DataSources;
 /// comércios, serviços e órgãos públicos, dentro do contorno do território (ou do raio, sem contorno).
 /// Só entram elementos com nome. Licença ODbL: o mapa do app já mostra "© OpenStreetMap contributors".
 /// </summary>
-public sealed class OverpassPlacesConnector : IPlacesSourceConnector
+public sealed partial class OverpassPlacesConnector : IPlacesSourceConnector
 {
     /// <summary>Teto de pontos do contorno mandados na consulta (o resto é simplificado).</summary>
     public const int MaxPolygonPoints = 200;
@@ -67,12 +67,18 @@ public sealed class OverpassPlacesConnector : IPlacesSourceConnector
     private readonly HttpClient _httpClient;
     private readonly ILogger<OverpassPlacesConnector> _logger;
     private readonly IReadOnlyList<string> _endpoints;
+    private readonly WikimediaImageResolver? _wikimedia;
 
-    public OverpassPlacesConnector(HttpClient httpClient, ILogger<OverpassPlacesConnector> logger, DataSourcesOptions? options = null)
+    public OverpassPlacesConnector(
+        HttpClient httpClient,
+        ILogger<OverpassPlacesConnector> logger,
+        DataSourcesOptions? options = null,
+        WikimediaImageResolver? wikimedia = null)
     {
         _httpClient = httpClient;
         _logger = logger;
         _endpoints = (options ?? new DataSourcesOptions()).EffectiveOverpassEndpoints;
+        _wikimedia = wikimedia;
     }
 
     public string SourceCode => ExternalDataSourceCatalog.OpenStreetMap;
@@ -96,8 +102,11 @@ public sealed class OverpassPlacesConnector : IPlacesSourceConnector
                 }
 
                 await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
-                using var document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
-                return Parse(document.RootElement);
+                IReadOnlyList<ExternalPlace> places;
+                using (var document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken))
+                    places = Parse(document.RootElement);
+                // Foto e descrição do Wikimedia quando o lugar aponta para elas (falha não derruba a importação).
+                return _wikimedia is null ? places : await _wikimedia.EnrichAsync(places, cancellationToken);
             }
             catch (Exception ex) when (ex is HttpRequestException or JsonException
                                        || (ex is OperationCanceledException && !cancellationToken.IsCancellationRequested))
@@ -186,11 +195,102 @@ public sealed class OverpassPlacesConnector : IPlacesSourceConnector
             if (type is null || id == 0)
                 continue;
 
-            places.Add(new ExternalPlace($"{type}/{id}", name.Trim(), category, lat, lng, Kind(tags)));
+            places.Add(new ExternalPlace($"{type}/{id}", name.Trim(), category, lat, lng, Kind(tags), Details(tags)));
         }
 
         return places;
     }
+
+    /// <summary>
+    /// Descrição, foto, endereço, telefone, site e horário que o OSM tem do lugar; nulo quando não tem nada.
+    /// A foto pode vir como arquivo do Commons (resolvido depois, com crédito) ou URL direta.
+    /// </summary>
+    public static ExternalPlaceDetails? Details(IReadOnlyDictionary<string, string> tags)
+    {
+        string? Tag(params string[] keys)
+        {
+            foreach (var key in keys)
+                if (tags.TryGetValue(key, out var value) && !string.IsNullOrWhiteSpace(value))
+                    return value.Trim();
+            return null;
+        }
+
+        string? commonsFile = null, imageUrl = null, imageCredit = null;
+        var image = Tag("image");
+        if (image is not null)
+        {
+            var commonsMark = image.IndexOf("commons.wikimedia.org/wiki/", StringComparison.OrdinalIgnoreCase);
+            if (image.StartsWith("File:", StringComparison.OrdinalIgnoreCase))
+                commonsFile = image;
+            else if (commonsMark >= 0)
+                commonsFile = Uri.UnescapeDataString(image[(commonsMark + "commons.wikimedia.org/wiki/".Length)..]);
+            else if (image.StartsWith("https://", StringComparison.OrdinalIgnoreCase) &&
+                     Uri.TryCreate(image, UriKind.Absolute, out var imageUri) &&
+                     new[] { ".jpg", ".jpeg", ".png", ".webp" }.Contains(Path.GetExtension(imageUri.AbsolutePath), StringComparer.OrdinalIgnoreCase))
+            {
+                imageUrl = image;
+                imageCredit = "Foto: " + imageUri.Host + " · via OpenStreetMap";
+            }
+        }
+
+        var commons = Tag("wikimedia_commons");
+        if (commonsFile is null && commons is not null && commons.StartsWith("File:", StringComparison.OrdinalIgnoreCase))
+            commonsFile = commons;
+
+        var wikidata = Tag("wikidata");
+        if (wikidata is not null && !WikidataId().IsMatch(wikidata))
+            wikidata = null;
+
+        var details = new ExternalPlaceDetails(
+            Description: Tag("description:pt", "description"),
+            ImageUrl: imageUrl,
+            ImageCredit: imageCredit,
+            Address: Address(tags),
+            Phone: Tag("phone", "contact:phone", "contact:mobile", "contact:whatsapp", "mobile"),
+            Website: Website(Tag("website", "contact:website", "url"), Tag("contact:instagram", "instagram")),
+            OpeningHours: Tag("opening_hours"),
+            WikidataId: wikidata,
+            CommonsFile: commonsFile);
+
+        return details.IsEmpty && details.WikidataId is null && details.CommonsFile is null ? null : details;
+    }
+
+    /// <summary>"Rua X, 123 – Bairro" a partir das tags addr:*.</summary>
+    public static string? Address(IReadOnlyDictionary<string, string> tags)
+    {
+        string? Tag(string key) => tags.TryGetValue(key, out var value) && !string.IsNullOrWhiteSpace(value) ? value.Trim() : null;
+
+        var street = Tag("addr:street") ?? Tag("addr:place");
+        if (street is null)
+            return Tag("addr:full");
+        var line = Tag("addr:housenumber") is { } number ? $"{street}, {number}" : street;
+        var district = Tag("addr:suburb") ?? Tag("addr:neighbourhood") ?? Tag("addr:quarter");
+        return district is null ? line : $"{line} – {district}";
+    }
+
+    private static string? Website(string? website, string? instagram)
+    {
+        static string? Http(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return null;
+            var v = value.Trim();
+            if (!v.StartsWith("http://", StringComparison.OrdinalIgnoreCase) && !v.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+                v = "https://" + v;
+            return Uri.TryCreate(v, UriKind.Absolute, out var uri) && uri.Host.Contains('.') ? uri.ToString() : null;
+        }
+
+        if (Http(website) is { } site)
+            return site;
+        if (string.IsNullOrWhiteSpace(instagram))
+            return null;
+        var handle = instagram.Trim();
+        return handle.Contains("instagram.com", StringComparison.OrdinalIgnoreCase)
+            ? Http(handle)
+            : Http("https://instagram.com/" + handle.TrimStart('@'));
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex("^Q[0-9]+$")]
+    private static partial System.Text.RegularExpressions.Regex WikidataId();
 
     /// <summary>Categoria do mapa do Arah a partir das tags do OSM; nulo quando não é um lugar para o mapa.</summary>
     public static string? Categorize(IReadOnlyDictionary<string, string> tags)

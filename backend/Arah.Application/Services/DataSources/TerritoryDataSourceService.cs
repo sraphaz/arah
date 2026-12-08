@@ -331,11 +331,18 @@ public sealed class TerritoryDataSourceService
         var connector = _connectors[source.Code];
         var fetched = await connector.FetchAsync(territory, _options.DefaultRadiusKm, cancellationToken);
 
-        var known = await _store.ListExternalIdsAsync(territory.Id, source.Code, cancellationToken);
+        var known = await _store.ListLinksAsync(territory.Id, source.Code, cancellationToken);
         var existing = (await _map.ListByTerritoryAsync(territory.Id, cancellationToken)).ToList();
 
         var seen = new List<string>();
         var links = new List<SeededMapEntityLink>();
+        // Descrição, foto, endereço...: entram (ou são atualizados) também nos lugares já importados.
+        var details = new List<MapPlaceDetails>();
+        void Details(ExternalPlace place, Guid entityId)
+        {
+            if (place.Details is { IsEmpty: false } d)
+                details.Add(ToDetails(d, entityId, territory.Id, source.Code, nowUtc));
+        }
         var added = 0;
         var matched = 0;
         var alreadyKnown = 0;
@@ -348,9 +355,10 @@ public sealed class TerritoryDataSourceService
                 continue;
 
             // Já importado (ou rejeitado pela curadoria): só marca que a fonte ainda tem.
-            if (known.Contains(place.ExternalId))
+            if (known.TryGetValue(place.ExternalId, out var knownEntityId))
             {
                 seen.Add(place.ExternalId);
+                Details(place, knownEntityId);
                 alreadyKnown++;
                 continue;
             }
@@ -360,6 +368,7 @@ public sealed class TerritoryDataSourceService
             if (twin is not null)
             {
                 links.Add(new SeededMapEntityLink(territory.Id, source.Code, place.ExternalId, twin.Id, nowUtc, nowUtc));
+                Details(place, twin.Id);
                 matched++;
                 continue;
             }
@@ -385,6 +394,7 @@ public sealed class TerritoryDataSourceService
             await _map.AddAsync(entity, cancellationToken);
             existing.Add(entity);
             links.Add(new SeededMapEntityLink(territory.Id, source.Code, place.ExternalId, entity.Id, nowUtc, nowUtc));
+            Details(place, entity.Id);
             added++;
         }
 
@@ -399,8 +409,37 @@ public sealed class TerritoryDataSourceService
             await _store.AddLinksAsync(links, cancellationToken);
         if (seen.Count > 0)
             await _store.TouchLinksAsync(territory.Id, source.Code, seen, nowUtc, cancellationToken);
+        if (details.Count > 0)
+            await _store.UpsertPlaceDetailsAsync(details, cancellationToken);
 
         return new DataSourceRunResult(fetched.Count, added, matched, alreadyKnown);
+    }
+
+    /// <summary>
+    /// Detalhes públicos de um lugar do mapa (descrição, foto com crédito, endereço...), para quem pode ver
+    /// o lugar; nulo quando o lugar não existe, a pessoa não vê, ou nenhuma fonte trouxe detalhes.
+    /// </summary>
+    public async Task<MapPlaceDetails?> GetPlaceDetailsAsync(Guid territoryId, Guid entityId, Guid? userId, CancellationToken cancellationToken)
+    {
+        var entity = await _map.GetByIdAsync(entityId, cancellationToken);
+        if (entity is null || entity.TerritoryId != territoryId)
+            return null;
+        if (entity.Visibility != MapEntityVisibility.Public &&
+            (userId is null || !await _access.IsResidentAsync(userId.Value, territoryId, cancellationToken)))
+            return null;
+        return await _store.GetPlaceDetailsAsync(entityId, cancellationToken);
+    }
+
+    private static MapPlaceDetails ToDetails(ExternalPlaceDetails d, Guid entityId, Guid territoryId, string sourceCode, DateTime nowUtc) =>
+        new(entityId, territoryId, sourceCode,
+            Clip(d.Description, 1000), Clip(d.ImageUrl, 1000), Clip(d.ImageCredit, 300), Clip(d.Address, 300),
+            Clip(d.Phone, 80), Clip(d.Website, 500), Clip(d.OpeningHours, 300), nowUtc);
+
+    private static string? Clip(string? value, int max)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return null;
+        var trimmed = value.Trim();
+        return trimmed.Length > max ? trimmed[..max] : trimmed;
     }
 
     /// <summary>

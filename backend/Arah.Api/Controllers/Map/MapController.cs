@@ -364,6 +364,53 @@ public sealed class MapController : ControllerBase
     }
 
     /// <summary>
+    /// Detalhes públicos de um lugar do mapa vindos das fontes abertas: descrição, foto (com crédito),
+    /// endereço, telefone, site e horário. 404 quando o lugar não tem detalhes ou a pessoa não o vê.
+    /// </summary>
+    [HttpGet("entities/{entityId:guid}/details")]
+    [ProducesResponseType(typeof(MapPlaceDetailsResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<MapPlaceDetailsResponse>> GetEntityDetails(
+        [FromRoute] Guid entityId,
+        [FromQuery] Guid? territoryId,
+        [FromServices] Arah.Application.Services.DataSources.TerritoryDataSourceService dataSources,
+        CancellationToken cancellationToken)
+    {
+        var resolvedTerritoryId = await ResolveTerritoryIdAsync(territoryId, cancellationToken);
+        if (resolvedTerritoryId is null)
+        {
+            return BadRequest(new { error = "territoryId (query) or X-Session-Id header is required." });
+        }
+
+        var userContext = await _currentUserAccessor.GetAsync(Request, cancellationToken);
+        if (userContext.Status != TokenStatus.Valid)
+        {
+            return Unauthorized();
+        }
+
+        var details = await dataSources.GetPlaceDetailsAsync(
+            resolvedTerritoryId.Value, entityId, userContext.User?.Id, cancellationToken);
+        if (details is null)
+        {
+            return NotFound();
+        }
+
+        return Ok(new MapPlaceDetailsResponse(
+            details.MapEntityId,
+            details.Description,
+            details.ImageUrl,
+            details.ImageCredit,
+            details.Address,
+            details.Phone,
+            details.Website,
+            details.OpeningHours,
+            details.SourceCode,
+            details.UpdatedAtUtc));
+    }
+
+    /// <summary>
     /// Confirma uma entidade existente.
     /// </summary>
     [HttpPost("entities/{entityId:guid}/confirmations")]

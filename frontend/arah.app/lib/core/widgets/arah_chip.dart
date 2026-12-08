@@ -13,6 +13,7 @@ class ArahChip extends StatelessWidget {
     this.onTap,
     this.symbol,
     this.tone = ArahTone.canopy,
+    this.symbolColor,
   });
 
   final String label;
@@ -20,6 +21,9 @@ class ArahChip extends StatelessWidget {
   final VoidCallback? onTap;
   final String? symbol;
   final ArahTone tone;
+
+  /// Cor fixa do ícone (ativo ou não), para o chip casar com a cor do pin no mapa.
+  final Color? symbolColor;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +44,7 @@ class ArahChip extends StatelessWidget {
           children: [
             if (symbol != null) ...[
               ArahMaterialSymbol(symbol!,
-                  size: 15, color: fg, fill: active ? 1 : 0),
+                  size: 15, color: symbolColor ?? fg, fill: active || symbolColor != null ? 1 : 0),
               const SizedBox(width: 6),
             ],
             Text(label, style: context.type.chip.copyWith(color: fg)),

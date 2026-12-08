@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart' show Color;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/design_system.dart';
@@ -10,25 +11,30 @@ enum MapCategory { nature, food, lodging, shopping, health, services, tours, ale
 
 /// Como cada grupo aparece no chip: ícone, cor e nome.
 class MapCategoryStyle {
-  const MapCategoryStyle(this.category, this.symbol, this.tone, this.label);
+  const MapCategoryStyle(this.category, this.symbol, this.tone, this.label, this.kind);
 
   final MapCategory category;
   final String symbol;
   final ArahTone tone;
   final String Function(AppLocalizations) label;
+
+  /// Tipo representativo do grupo: o ícone do chip usa a mesma cor dos pins.
+  final String kind;
+
+  Color get pinColor => AppDesignTokens.pinColorForType(kind);
 }
 
 /// Ordem dos chips.
 final mapCategoryStyles = <MapCategoryStyle>[
-  MapCategoryStyle(MapCategory.nature, 'forest', ArahTone.canopy, (l) => l.mapFilterNature),
-  MapCategoryStyle(MapCategory.food, 'lunch_dining', ArahTone.alert, (l) => l.mapFilterFood),
-  MapCategoryStyle(MapCategory.lodging, 'bedroom_parent', ArahTone.event, (l) => l.mapFilterLodging),
-  MapCategoryStyle(MapCategory.shopping, 'shopping_basket', ArahTone.water, (l) => l.mapFilterShopping),
-  MapCategoryStyle(MapCategory.health, 'volunteer_activism', ArahTone.danger, (l) => l.mapFilterHealth),
-  MapCategoryStyle(MapCategory.services, 'account_balance', ArahTone.neutral, (l) => l.mapFilterServices),
-  MapCategoryStyle(MapCategory.tours, 'star', ArahTone.event, (l) => l.mapFilterTours),
-  MapCategoryStyle(MapCategory.alerts, 'warning', ArahTone.alert, (l) => l.mapFilterAlerts),
-  MapCategoryStyle(MapCategory.events, 'event', ArahTone.event, (l) => l.mapFilterEvents),
+  MapCategoryStyle(MapCategory.nature, 'forest', ArahTone.canopy, (l) => l.mapFilterNature, 'nature'),
+  MapCategoryStyle(MapCategory.food, 'lunch_dining', ArahTone.alert, (l) => l.mapFilterFood, 'food'),
+  MapCategoryStyle(MapCategory.lodging, 'bedroom_parent', ArahTone.event, (l) => l.mapFilterLodging, 'lodging'),
+  MapCategoryStyle(MapCategory.shopping, 'shopping_basket', ArahTone.water, (l) => l.mapFilterShopping, 'shop'),
+  MapCategoryStyle(MapCategory.health, 'volunteer_activism', ArahTone.danger, (l) => l.mapFilterHealth, 'health'),
+  MapCategoryStyle(MapCategory.services, 'account_balance', ArahTone.neutral, (l) => l.mapFilterServices, 'service'),
+  MapCategoryStyle(MapCategory.tours, 'star', ArahTone.event, (l) => l.mapFilterTours, 'attraction'),
+  MapCategoryStyle(MapCategory.alerts, 'warning', ArahTone.alert, (l) => l.mapFilterAlerts, 'alert'),
+  MapCategoryStyle(MapCategory.events, 'event', ArahTone.event, (l) => l.mapFilterEvents, 'event'),
 ];
 
 /// Tipo específico → grupo do filtro.

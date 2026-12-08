@@ -10419,6 +10419,18 @@ abstract class AppLocalizations {
   /// **'{count} dias'**
   String dataSourcesDays(String count);
 
+  /// No description provided for @mapPlaceCopied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Copiado'**
+  String get mapPlaceCopied;
+
+  /// No description provided for @mapPlaceDataCredit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dados: © OpenStreetMap contributors'**
+  String get mapPlaceDataCredit;
+
   /// No description provided for @mapFilterNature.
   ///
   /// In pt, this message translates to:

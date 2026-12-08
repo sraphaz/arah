@@ -303,6 +303,7 @@ public static class BffJourneyRegistry
                 new("pins", "GET", "Pins do mapa. Query: territoryId, types, assetId, assetTypes, assetSubtypes."),
                 new("pins/paged", "GET", "Pins paginados. Query: territoryId, types, assetId, assetTypes, assetSubtypes, pageNumber, pageSize."),
                 new("entities", "POST", "Cria entidade no mapa. Body conforme API."),
+                new("entities/{entityId}/details", "GET", "Detalhes públicos do lugar vindos das fontes abertas: descrição, foto com crédito, endereço, telefone, site, horário. Query: territoryId. 404 sem detalhes."),
                 new("entities/{entityId}/confirmations", "POST", "Confirma entidade."),
                 new("entities/{entityId}/relations", "POST", "Cria relação entre entidades.")
             },

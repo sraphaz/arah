@@ -52,6 +52,19 @@
 - **Status**: Se validada, status muda para `VALIDATED`
 - **Idempotente**: Pode validar múltiplas vezes sem efeito adicional
 
+### Detalhes do Lugar (`GET /api/v1/map/entities/{entityId}/details`)
+
+**Descrição**: O que as fontes abertas sabem do lugar além do nome — descrição, foto pública com crédito (autor · licença · Wikimedia Commons), endereço, telefone, site/Instagram e horário (formato `opening_hours` do OSM). Usado na folha que abre ao tocar no pin.
+
+**Como usar**:
+- Exige autenticação (como os pins)
+- Path param: `entityId`; query param: `territoryId`
+
+**Regras de negócio**:
+- **404** quando o lugar não é do território, não existe, não tem detalhes, ou é só para moradores e quem pede não é morador
+- Campos que a fonte não tem vêm `null`; `imageCredit` acompanha sempre `imageUrl`
+- Atualizado a cada execução da fonte (também para lugares já importados)
+
 ### Confirmar Entidade (`POST /api/v1/map/entities/{entityId}/confirmations`)
 
 **Descrição**: Confirma uma entidade no mapa (marcar como relevante).

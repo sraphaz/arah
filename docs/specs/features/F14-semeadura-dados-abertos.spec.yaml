@@ -1,5 +1,5 @@
 id: F14-semeadura-dados-abertos
-version: "1.2.0"
+version: "1.3.0"
 title: "FASE14 — Território que já nasce com mapa (fontes de dados abertos por território)"
 owner: backend
 status: active
@@ -91,6 +91,21 @@ acceptance:
     then: "OpenStreetMap traz ao menos 20 lugares públicos de ao menos 4 tipos dentro do contorno do IBGE; INPE e INMET respondem e qualquer alerta sai público; no app web, o mapa mostra esses pins e cada chip de filtro mostra só o seu grupo (print por filtro)"
     status: manual
     evidence: ".github/workflows/data-sources-live.yml (resumo no job; prints no artefato socorro-mapa); frontend/arah.app/e2e/tests/map-socorro.live.spec.js"
+  - id: AC-F14S-17
+    when: "Um lugar do OpenStreetMap tem descrição, foto (Commons/Wikidata ou URL https), endereço, telefone, site/Instagram ou horário"
+    then: "Os detalhes ficam guardados para o lugar (também nos já importados, na execução seguinte) e aparecem ao tocar no pin; a foto vem do Wikimedia com autor e licença no crédito; falha do Wikimedia não derruba a importação"
+    status: automated
+    evidence: "backend/Tests/Arah.Tests/Application/TerritoryDataSourceServiceTests.cs (RunDue_PlaceDetails_*); backend/Tests/Arah.Tests/Infrastructure/WikimediaImageResolverTests.cs; OverpassPlacesConnectorTests (Details_*); frontend/arah.app/test/features/map/presentation/map_place_details_test.dart"
+  - id: AC-F14S-18
+    when: "GET /api/v1/map/entities/{id}/details para lugar de outro território, inexistente, sem detalhes ou só para moradores (sem ser morador)"
+    then: "404"
+    status: automated
+    evidence: "backend/Tests/Arah.Tests/Application/TerritoryDataSourceServiceTests.cs"
+  - id: AC-F14S-19
+    when: "O mapa mostra lugares de grupos diferentes"
+    then: "Cada grupo do filtro tem uma cor própria (pin preenchido, ícone escuro); o ícone do chip usa a mesma cor dos pins do grupo"
+    status: automated
+    evidence: "frontend/arah.app/test/features/map/domain/map_categories_test.dart"
 
 harness:
   commands:

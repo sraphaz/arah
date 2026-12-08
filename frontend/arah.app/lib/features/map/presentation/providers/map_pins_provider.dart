@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/app_providers.dart';
 import '../../data/models/map_pin.dart';
+import '../../data/models/map_place_details.dart';
 import '../../data/repositories/map_repository.dart';
 
 final mapRepositoryProvider = Provider<MapRepository>((ref) {
@@ -64,3 +65,14 @@ const kPlaceCategories = [
   'espaço público',
   'espaço natural',
 ];
+
+/// Detalhes do lugar tocado no mapa (foto, descrição, endereço...). Chave: (territoryId, entityId).
+/// Falha de rede vira "sem detalhes": a folha do pin continua útil só com o nome.
+final mapPlaceDetailsProvider = FutureProvider.autoDispose
+    .family<MapPlaceDetails?, (String, String)>((ref, key) async {
+  try {
+    return await ref.watch(mapRepositoryProvider).getPlaceDetails(territoryId: key.$1, entityId: key.$2);
+  } catch (_) {
+    return null;
+  }
+});

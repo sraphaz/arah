@@ -1,3 +1,4 @@
+import 'package:arah_app/core/design_system.dart';
 import 'package:arah_app/core/widgets/material_symbols_codepoints.g.dart';
 import 'package:arah_app/features/map/data/models/map_pin.dart';
 import 'package:arah_app/features/map/domain/map_categories.dart';
@@ -54,5 +55,16 @@ void main() {
     for (final style in mapCategoryStyles) {
       expect(MaterialSymbols.byName[style.symbol], isNotNull, reason: style.category.name);
     }
+  });
+
+  test('cada grupo do filtro tem uma cor própria, a mesma do chip e do pin', () {
+    final colors = mapCategoryStyles.map((s) => s.pinColor.toARGB32()).toList();
+    expect(colors.toSet().length, colors.length);
+    for (final style in mapCategoryStyles) {
+      expect(style.pinColor, AppDesignTokens.pinColorForType(style.kind));
+    }
+    // Pins do mesmo grupo têm a mesma cor (restaurante e lanchonete; hotel e camping).
+    expect(AppDesignTokens.pinColorForType('lodging'), AppDesignTokens.pinColorForType('camping'));
+    expect(AppDesignTokens.pinColorForType('food'), isNot(AppDesignTokens.pinColorForType('shop')));
   });
 }

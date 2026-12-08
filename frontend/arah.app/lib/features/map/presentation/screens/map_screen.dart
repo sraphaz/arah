@@ -21,6 +21,7 @@ import '../../../territories/presentation/providers/territories_list_provider.da
 import '../providers/map_pins_provider.dart';
 import '../../data/models/map_pin.dart';
 import '../../domain/map_categories.dart';
+import '../widgets/map_place_details_view.dart';
 import '../../domain/territory_geo.dart';
 import '../../../assets/data/models/asset_item.dart';
 import 'map_deep_link.dart';
@@ -168,6 +169,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                             label: style.label(l10n),
                             symbol: style.symbol,
                             tone: style.tone,
+                            symbolColor: style.pinColor,
                             active: category == style.category,
                             onTap: () {
                               ref.read(mapPinsFilterProvider.notifier).state = MapPinsFilter.all;
@@ -183,6 +185,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                           label: l10n.mapFilterWaterBodies,
                           symbol: 'water_drop',
                           tone: ArahTone.water,
+                          symbolColor: ArahColors.mapWater,
                           active: pinsFilter == MapPinsFilter.waterBodies,
                           onTap: () {
                             ref.read(mapCategoryFilterProvider.notifier).state = null;
@@ -379,10 +382,13 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final target = mapPinDeepLink(pin, territoryId: territoryId);
     final hasTarget = target != null;
     final color = AppDesignTokens.pinColorForType(pin.visualType);
+    final showsDetails = pin.pinType.toLowerCase() == 'entity' && pin.entityId != null && territoryId != null;
     showModalBottomSheet(
       context: context,
+      // Com foto e descrição a folha pode passar da metade da tela: rola.
+      isScrollControlled: showsDetails,
       builder: (ctx) => SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(
               ArahSpace.lg, ArahSpace.lg, ArahSpace.lg, ArahSpace.lg),
           child: Column(
@@ -424,6 +430,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                   ),
                 ],
               ),
+              if (showsDetails)
+                MapPlaceDetailsView(territoryId: territoryId, entityId: pin.entityId!),
               if (_canConfirm(pin) && territoryId != null) ...[
                 const SizedBox(height: ArahSpace.lg),
                 ArahButton(

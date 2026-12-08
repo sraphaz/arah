@@ -1,5 +1,7 @@
-import '../models/map_pin.dart';
+import '../../../../core/network/api_exception.dart';
 import '../../../../core/network/bff_client.dart';
+import '../models/map_pin.dart';
+import '../models/map_place_details.dart';
 
 /// Valores hídricos (legado em Type ou ponte WA-E1 em Subtype) — CSV para assetTypes.
 const String kWaterBodySubtypesCsv =
@@ -78,5 +80,27 @@ class MapRepository {
       'entities/${Uri.encodeComponent(entityId)}/confirmations',
       queryParameters: {'territoryId': territoryId},
     );
+  }
+
+  /// GET map/entities/{id}/details?territoryId= — foto, descrição, endereço... das fontes abertas.
+  /// Nulo quando o lugar não tem detalhes (404).
+  Future<MapPlaceDetails?> getPlaceDetails({
+    required String territoryId,
+    required String entityId,
+  }) async {
+    try {
+      final response = await _client.get(
+        'map',
+        'entities/${Uri.encodeComponent(entityId)}/details',
+        queryParameters: {'territoryId': territoryId},
+      );
+      final data = response.data;
+      if (data is! Map) return null;
+      final details = MapPlaceDetails.fromJson(Map<String, dynamic>.from(data));
+      return details.isEmpty ? null : details;
+    } on ApiException catch (e) {
+      if (e.statusCode == 404) return null;
+      rethrow;
+    }
   }
 }

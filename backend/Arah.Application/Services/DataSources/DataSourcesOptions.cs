@@ -53,6 +53,15 @@ public sealed class DataSourcesOptions
     /// <summary>API de avisos do INMET (RSS e CAP).</summary>
     public string InmetAvisosBaseUrl { get; set; } = "https://apiprevmet3.inmet.gov.br/";
 
+    /// <summary>Busca foto pública (Wikimedia Commons) e descrição (Wikidata) dos lugares que apontam para elas.</summary>
+    public bool EnrichPlaceImages { get; set; } = true;
+
+    /// <summary>API do Wikidata (foto P18 e descrição curta do lugar).</summary>
+    public string WikidataApiUrl { get; set; } = "https://www.wikidata.org/w/api.php";
+
+    /// <summary>API do Wikimedia Commons (miniatura da foto, autor e licença para o crédito).</summary>
+    public string CommonsApiUrl { get; set; } = "https://commons.wikimedia.org/w/api.php";
+
     public DataSourcesOptions Validate()
     {
         if (TickMinutes < 1) throw new InvalidOperationException("DataSources:TickMinutes must be >= 1.");

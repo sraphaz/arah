@@ -44,7 +44,8 @@ public sealed class DataSourcesOptions
         OverpassEndpoints is { Length: > 0 } configured ? configured : DefaultOverpassEndpoints;
 
     /// <summary>Identificação nas consultas (regra de uso das instâncias públicas).</summary>
-    public string UserAgent { get; set; } = "ArahPlatform/1.0 (territory-seeding; contact@arah.local)";
+    /// Wikimedia recusa agente sem contato real (https://w.wiki/4wJS): vai a página do projeto.
+    public string UserAgent { get; set; } = "ArahPlatform/1.0 (https://github.com/sraphaz/arah; territory seeding) dotnet-HttpClient";
 
     public int TimeoutSeconds { get; set; } = 120;
 

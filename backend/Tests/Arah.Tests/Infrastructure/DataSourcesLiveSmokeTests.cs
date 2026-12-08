@@ -147,6 +147,12 @@ public sealed class DataSourcesLiveSmokeTests
                         $"https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&list=geosearch&gsnamespace=6&gsradius=200&gslimit=30&gscoord={landmark.Latitude:0.######}%7C{landmark.Longitude:0.######}");
                     using var response = await commons.GetAsync(url, ct);
                     var body = await response.Content.ReadAsStringAsync(ct);
+                    if (!body.TrimStart().StartsWith('{'))
+                    {
+                        report.AppendLine($"- {landmark.Name}: HTTP {(int)response.StatusCode}, resposta não é JSON: {body.Trim()[..Math.Min(160, body.Trim().Length)]}");
+                        continue;
+                    }
+
                     using var doc = JsonDocument.Parse(body);
                     var titles = WikimediaImageResolver.ParseGeoSearch(doc.RootElement);
                     var match = WikimediaImageResolver.MatchNearbyFile(landmark.Name, titles);

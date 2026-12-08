@@ -125,8 +125,21 @@ public sealed partial class WikimediaImageResolver
             lookups++;
             var url = string.Create(System.Globalization.CultureInfo.InvariantCulture,
                 $"{_options.CommonsApiUrl}?action=query&format=json&formatversion=2&list=geosearch&gsnamespace=6&gsradius=200&gslimit=30&gscoord={place.Latitude:0.######}%7C{place.Longitude:0.######}");
-            using var document = await GetJsonAsync(url, cancellationToken);
-            var file = MatchNearbyFile(place.Name, ParseGeoSearch(document.RootElement));
+            string? file;
+            try
+            {
+                using var document = await GetJsonAsync(url, cancellationToken);
+                file = MatchNearbyFile(place.Name, ParseGeoSearch(document.RootElement));
+            }
+            catch (Exception ex) when (ex is HttpRequestException or JsonException
+                                       || (ex is OperationCanceledException && !cancellationToken.IsCancellationRequested))
+            {
+                // Limite de uso (429) ou fora do ar: para de buscar nesta execução e fica com o que já tem.
+                _logger.LogWarning(ex, "Commons nearby search stopped after {Lookups} lookups", lookups);
+                lookups = MaxNearbyLookups;
+                file = null;
+            }
+
             result.Add(file is null
                 ? place
                 : place with { Details = (details ?? new ExternalPlaceDetails()) with { CommonsFile = file } });

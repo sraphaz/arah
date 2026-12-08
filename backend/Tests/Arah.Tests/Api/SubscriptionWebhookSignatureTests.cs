@@ -14,28 +14,28 @@ namespace Arah.Tests.Api;
 /// </summary>
 public sealed class SubscriptionWebhookSignatureTests
 {
-    private const string Secret = "segredo-do-webhook";
+    private const string WebhookKey = "segredo-do-webhook";
 
     private static string Sign(string manifest) =>
-        Convert.ToHexString(HMACSHA256.HashData(Encoding.UTF8.GetBytes(Secret), Encoding.UTF8.GetBytes(manifest))).ToLowerInvariant();
+        Convert.ToHexString(HMACSHA256.HashData(Encoding.UTF8.GetBytes(WebhookKey), Encoding.UTF8.GetBytes(manifest))).ToLowerInvariant();
 
     [Fact]
     public void MercadoPago_ValidSignature_IsAccepted()
     {
         var v1 = Sign("id:abc123;request-id:req-1;ts:1733650000;");
-        Assert.True(WebhookSignatures.VerifyMercadoPago($"ts=1733650000,v1={v1}", "req-1", "ABC123", Secret));
+        Assert.True(WebhookSignatures.VerifyMercadoPago($"ts=1733650000,v1={v1}", "req-1", "ABC123", WebhookKey));
     }
 
     [Fact]
     public void MercadoPago_TamperedOrIncomplete_IsRejected()
     {
         var v1 = Sign("id:abc123;request-id:req-1;ts:1733650000;");
-        Assert.False(WebhookSignatures.VerifyMercadoPago($"ts=1733650000,v1={v1}", "req-1", "outro-id", Secret));
-        Assert.False(WebhookSignatures.VerifyMercadoPago($"ts=1733650001,v1={v1}", "req-1", "abc123", Secret));
-        Assert.False(WebhookSignatures.VerifyMercadoPago($"ts=1733650000,v1={v1}", "req-2", "abc123", Secret));
-        Assert.False(WebhookSignatures.VerifyMercadoPago($"v1={v1}", "req-1", "abc123", Secret));
-        Assert.False(WebhookSignatures.VerifyMercadoPago($"sha256={v1}", "req-1", "abc123", Secret));
-        Assert.False(WebhookSignatures.VerifyMercadoPago(null, "req-1", "abc123", Secret));
+        Assert.False(WebhookSignatures.VerifyMercadoPago($"ts=1733650000,v1={v1}", "req-1", "outro-id", WebhookKey));
+        Assert.False(WebhookSignatures.VerifyMercadoPago($"ts=1733650001,v1={v1}", "req-1", "abc123", WebhookKey));
+        Assert.False(WebhookSignatures.VerifyMercadoPago($"ts=1733650000,v1={v1}", "req-2", "abc123", WebhookKey));
+        Assert.False(WebhookSignatures.VerifyMercadoPago($"v1={v1}", "req-1", "abc123", WebhookKey));
+        Assert.False(WebhookSignatures.VerifyMercadoPago($"sha256={v1}", "req-1", "abc123", WebhookKey));
+        Assert.False(WebhookSignatures.VerifyMercadoPago(null, "req-1", "abc123", WebhookKey));
         Assert.False(WebhookSignatures.VerifyMercadoPago($"ts=1733650000,v1={v1}", "req-1", "abc123", "outro-segredo"));
     }
 

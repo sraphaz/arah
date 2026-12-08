@@ -161,8 +161,10 @@ public sealed class JourneyApiProxy : IJourneyApiProxy
         };
     }
 
-    /// <summary>Cadeia X-Forwarded-For com o IP de quem chamou o BFF no fim (o que a API usa).</summary>
+    /// <summary>IP de quem chamou o BFF, enviado à API (vale só com <see cref="ClientIpKeyHeader"/>).</summary>
     public const string ClientIpHeader = "X-Arah-Client-Ip";
+
+    /// <summary>Chave compartilhada BFF ↔ API que prova que <see cref="ClientIpHeader"/> veio do BFF.</summary>
     public const string ClientIpKeyHeader = "X-Arah-Client-Ip-Key";
 
     /// <summary>
@@ -180,6 +182,7 @@ public sealed class JourneyApiProxy : IJourneyApiProxy
         return remote?.ToString();
     }
 
+    /// <summary>Cadeia X-Forwarded-For com o IP de quem chamou o BFF no fim (o que a API usa).</summary>
     public static string? ForwardedFor(string? existingChain, string? clientIp)
     {
         if (string.IsNullOrWhiteSpace(clientIp)) return string.IsNullOrWhiteSpace(existingChain) ? null : existingChain;

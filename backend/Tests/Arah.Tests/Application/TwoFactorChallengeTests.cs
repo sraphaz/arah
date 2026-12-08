@@ -14,7 +14,7 @@ namespace Arah.Tests.Application;
 /// </summary>
 public sealed class TwoFactorChallengeTests
 {
-    private const string Secret = "JBSWY3DPEHPK3PXP";
+    private const string TotpSeed = "JBSWY3DPEHPK3PXP";
 
     private static async Task<(AuthService service, InMemoryUserRepository users, User user)> Setup(ITwoFactorChallengeStore store, InMemorySharedStore? shared = null)
     {
@@ -28,12 +28,12 @@ public sealed class TwoFactorChallengeTests
         }));
         var service = new AuthService(users, tokens, new InMemoryRefreshTokenStore(), new InMemoryUnitOfWork(), challenges: store);
         var user = new User(Guid.NewGuid(), "Duas Etapas", $"{Guid.NewGuid():N}@example.com", null, $"DOC-{Guid.NewGuid():N}", null, null, "google", Guid.NewGuid().ToString("N"), DateTime.UtcNow);
-        user.EnableTwoFactor(Secret, "hash", DateTime.UtcNow);
+        user.EnableTwoFactor(TotpSeed, "hash", DateTime.UtcNow);
         await users.AddAsync(user, CancellationToken.None);
         return (service, users, user);
     }
 
-    private static string ValidCode() => new OtpNet.Totp(OtpNet.Base32Encoding.ToBytes(Secret)).ComputeTotp();
+    private static string ValidCode() => new OtpNet.Totp(OtpNet.Base32Encoding.ToBytes(TotpSeed)).ComputeTotp();
 
     private static string WrongCode()
     {

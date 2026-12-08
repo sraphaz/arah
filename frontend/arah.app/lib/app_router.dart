@@ -11,6 +11,7 @@ import 'core/widgets/arah_loading_indicator.dart';
 import 'features/payments/presentation/receiving_account_screen.dart';
 import 'features/membership/presentation/screens/residency_requests_screen.dart';
 import 'features/territories/presentation/screens/territory_features_screen.dart';
+import 'features/territories/presentation/screens/territory_data_sources_screen.dart';
 import 'features/curation/presentation/curation_validations_screen.dart';
 import 'features/demands/presentation/demand_detail_screen.dart';
 import 'features/group_buys/presentation/group_buy_detail_screen.dart';
@@ -298,6 +299,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       _fadeRoute(
         path: '/territory-features',
         builder: (_, __) => const TerritoryFeaturesScreen(),
+      ),
+      _fadeRoute(
+        path: '/territory-data-sources',
+        builder: (_, __) => const TerritoryDataSourcesScreen(),
       ),
       _fadeRoute(
         path: '/curation-validations',

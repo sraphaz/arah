@@ -12,6 +12,7 @@ class MapPin {
     this.status,
     this.assetType,
     this.assetSubtype,
+    this.kind,
   });
 
   final String pinType;
@@ -26,10 +27,15 @@ class MapPin {
   final String? assetType;
   final String? assetSubtype;
 
-  /// Chave visual: subtype hídrico > type do asset > pinType genérico.
+  /// Tipo específico do lugar (cachoeira, comida, hospedagem...): ícone e filtro do mapa.
+  final String? kind;
+
+  /// Chave visual: subtype hídrico > tipo do lugar > type do asset > pinType genérico.
   String get visualType {
     final subtype = assetSubtype?.trim();
     if (subtype != null && subtype.isNotEmpty) return subtype;
+    final placeKind = kind?.trim();
+    if (placeKind != null && placeKind.isNotEmpty) return placeKind;
     final type = assetType?.trim();
     if (type != null && type.isNotEmpty && type != 'natural') return type;
     return pinType;
@@ -51,6 +57,7 @@ class MapPin {
       status: json['status'] as String?,
       assetType: json['assetType'] as String?,
       assetSubtype: json['assetSubtype'] as String?,
+      kind: json['kind'] as String?,
     );
   }
 }

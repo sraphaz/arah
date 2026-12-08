@@ -41,6 +41,7 @@
 - `/api/v1/territories/{territoryId}/membership` - Vínculo da pessoa com o território
 - `/api/v1/territories/{territoryId}/founding` - Fundação de território (1ª entrega)
 - `/api/v1/territories/{territoryId}/finance` - Equipe financeira do território (papel FinancialManager)
+- `/api/v1/territories/{territoryId}/data-sources` - Fontes de dados abertos do território (OpenStreetMap, alertas oficiais, IBGE...): ligar/desligar, frequência e "atualizar agora" (curadoria). Lugares entram no mapa como sugestão
 
 ### Governança (`/api/v1/territories/{territoryId}/votings`)
 

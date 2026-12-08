@@ -59,7 +59,8 @@ public sealed class InMemoryMapRepository : IMapRepository
                 _ => entity.Visibility,
             },
             entity.ConfirmationCount,
-            entity.CreatedAtUtc);
+            entity.CreatedAtUtc,
+            entity.Kind);
         _dataStore.MapEntities.Add(updated);
         return Task.CompletedTask;
     }
@@ -84,7 +85,8 @@ public sealed class InMemoryMapRepository : IMapRepository
             entity.Status,
             entity.Visibility,
             entity.ConfirmationCount + 1,
-            entity.CreatedAtUtc);
+            entity.CreatedAtUtc,
+            entity.Kind);
         _dataStore.MapEntities.Add(updated);
         return Task.CompletedTask;
     }

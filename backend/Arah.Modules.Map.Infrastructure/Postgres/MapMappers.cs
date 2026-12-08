@@ -19,7 +19,8 @@ public static class MapMappers
             Status = entity.Status,
             Visibility = entity.Visibility,
             ConfirmationCount = entity.ConfirmationCount,
-            CreatedAtUtc = entity.CreatedAtUtc
+            CreatedAtUtc = entity.CreatedAtUtc,
+            Kind = entity.Kind
         };
     }
 
@@ -38,6 +39,7 @@ public static class MapMappers
             record.Status,
             record.Visibility,
             confirmationCount,
-            record.CreatedAtUtc);
+            record.CreatedAtUtc,
+            record.Kind);
     }
 }

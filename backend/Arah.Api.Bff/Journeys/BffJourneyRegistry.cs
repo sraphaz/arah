@@ -280,7 +280,10 @@ public static class BffJourneyRegistry
                 new("{id}/finance/managers", "GET", "Gestão financeira do território (curadoria e a própria gestão). Fora do cache."),
                 new("{id}/finance/managers/candidates", "GET", "Moradores que a curadoria pode nomear. Query: q. Fora do cache."),
                 new("{id}/finance/managers", "POST", "Curadoria nomeia morador para a gestão financeira. Body: userId. 409 se já está ou se está cheia."),
-                new("{id}/finance/managers/{userId}", "DELETE", "Curadoria tira alguém da gestão; a própria pessoa também sai.")
+                new("{id}/finance/managers/{userId}", "DELETE", "Curadoria tira alguém da gestão; a própria pessoa também sai."),
+                new("{id}/data-sources", "GET", "Fontes de dados abertos do território (OpenStreetMap, alertas oficiais...): ligada, frequência, última atualização. Curadoria. Fora do cache."),
+                new("{id}/data-sources/{sourceCode}", "PATCH", "Curadoria liga/desliga uma fonte e ajusta a frequência. Body: enabled, refreshMinutes (0 = padrão). 400 fora dos limites; 403 nos alertas oficiais sem ser administração."),
+                new("{id}/data-sources/{sourceCode}/run", "POST", "Curadoria atualiza a fonte agora (lugares entram no mapa como sugestão). 409 se desligada ou ainda sem conector.")
             },
             [Membership] = new List<JourneyEndpoint>
             {

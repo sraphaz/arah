@@ -172,6 +172,18 @@ class ModerationScreen extends ConsumerWidget {
         trailing: const ArahChevron(),
         onTap: () => context.push('/governance'),
       ),
+      // Fontes de dados abertos: no fim, para não empurrar a fila de curadoria para baixo.
+      const SizedBox(height: ArahSpace.xl),
+      ArahSectionLabel(l10n.dataSourcesTitle, symbol: 'travel_explore'),
+      const SizedBox(height: ArahSpace.md),
+      ArahListItem(
+        key: const ValueKey('curation-data-sources'),
+        leading: const ArahIconTile(symbol: 'travel_explore', tone: ArahTone.water, size: 38),
+        title: l10n.dataSourcesTitle,
+        subtitle: l10n.dataSourcesManageHint,
+        trailing: const ArahChevron(),
+        onTap: () => context.push('/territory-data-sources'),
+      ),
     ];
 
     return ArahPage(

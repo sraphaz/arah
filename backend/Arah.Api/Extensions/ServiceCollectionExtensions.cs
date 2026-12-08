@@ -24,6 +24,7 @@ using Arah.Infrastructure.Media;
 using Arah.Infrastructure.Outbox;
 using Arah.Infrastructure.Postgres;
 using Arah.Infrastructure.Geo;
+using Arah.Infrastructure.DataSources;
 using Arah.Infrastructure.Security;
 using Arah.Infrastructure.Shared.Postgres;
 using Arah.Application;
@@ -130,6 +131,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<EventsService>();
         services.AddScoped<MapService>();
         services.AddScoped<MapPinsService>();
+        // Fontes de dados abertos por território (semeadura do mapa); opções e gravação em AddDataSourceServices.
+        services.AddScoped<Arah.Application.Services.DataSources.TerritoryDataSourceService>();
         services.AddScoped<ActiveTerritoryService>();
         services.AddScoped<HealthService>();
         services.AddScoped<TerritoryAssetService>();
@@ -440,6 +443,7 @@ public static class ServiceCollectionExtensions
         services.AddRecurringJob<Arah.Infrastructure.Background.SubscriptionRenewalWorker>(backgroundJobs);
         services.AddRecurringJob<Arah.Infrastructure.Email.EmailQueueWorker>(backgroundJobs);
         services.AddRecurringJob<Arah.Infrastructure.Email.EventReminderWorker>(backgroundJobs);
+        services.AddRecurringJob<Arah.Infrastructure.Background.DataSourceSyncWorker>(backgroundJobs);
 
         // Manter ArahDbContext temporariamente para compatibilidade (será removido na Fase 6)
         services.AddDbContext<ArahDbContext>(options =>
@@ -524,6 +528,7 @@ public static class ServiceCollectionExtensions
 
         services.AddSingleton<Arah.Application.Interfaces.IObservabilityLogger, InMemoryObservabilityLogger>();
         services.AddGeoIntegrationServices(configuration);
+        services.AddDataSourceServices(configuration);
         services.AddSingleton<ITokenService, JwtTokenService>();
         // Login social: confere o ID token do Firebase Authentication (Auth:Firebase:ProjectId).
         services.Configure<FirebaseAuthOptions>(configuration.GetSection(FirebaseAuthOptions.SectionName));

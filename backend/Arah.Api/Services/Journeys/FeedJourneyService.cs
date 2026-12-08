@@ -246,6 +246,9 @@ public sealed class FeedJourneyService : IFeedJourneyService
             userId);
     }
 
+    /// <summary>Nome mostrado como autor dos posts publicados a partir de dados abertos (alertas oficiais).</summary>
+    public const string OpenDataAuthorName = "Arah · dados abertos";
+
     /// <summary>Monta um item de feed (post + contadores + mídia + autor + metadados) — reutilizado pelo feed e pelo detalhe.</summary>
     private static TerritoryFeedItemJourneyDto BuildItem(
         BackendFeedPost post,
@@ -254,7 +257,12 @@ public sealed class FeedJourneyService : IFeedJourneyService
         BackendUserInfo? author,
         Guid? userId)
     {
-        var authorDto = author is null ? null : new TerritoryFeedAuthorDto(author.Id, author.DisplayName, author.AvatarUrl);
+        // Alertas oficiais e lugares importados de dados abertos não têm uma pessoa como autora.
+        var authorDto = author is not null
+            ? new TerritoryFeedAuthorDto(author.Id, author.DisplayName, author.AvatarUrl)
+            : post.AuthorUserId == Arah.Application.Services.DataSources.TerritoryDataSourceService.SeedingUserId
+                ? new TerritoryFeedAuthorDto(post.AuthorUserId, OpenDataAuthorName, null)
+                : null;
         var mediaDtos = mediaUrls.Select(url => new TerritoryFeedMediaDto(url, "IMAGE", null)).ToList();
         var postDto = MapToPostDto(post);
         var countsDto = new TerritoryFeedCountsDto(postCounts.LikeCount, postCounts.ShareCount, postCounts.CommentCount);

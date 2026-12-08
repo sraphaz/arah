@@ -1,0 +1,114 @@
+id: F14-semeadura-dados-abertos
+version: "1.2.0"
+title: "FASE14 — Território que já nasce com mapa (fontes de dados abertos por território)"
+owner: backend
+status: active
+phase: FASE14
+
+intent: |
+  O território nascia vazio: tudo dependia de alguém publicar. Muita coisa sobre o lugar já existe em
+  dados abertos e gratuitos (OpenStreetMap, IBGE, INPE, INMET, MMA, Cadastur...). Cada fonte vira uma
+  funcionalidade do território: nasce ligada, com frequência de atualização própria (padrão, mínimo e
+  máximo por fonte), e a curadoria liga, desliga, ajusta a frequência e pede "atualizar agora".
+  Lugares importados entram no mapa como sugestão pública (status Suggested) e passam pelo fluxo de
+  sempre: moradores confirmam, a curadoria valida ou rejeita. Nada sobre pessoas é importado.
+  Um agendador único (tarefa periódica, também acionável pelo agendador externo) roda as fontes vencidas.
+  Primeira entrega: catálogo com 14 fontes, configuração por território e o conector do OpenStreetMap
+  (Overpass). Segunda: alertas oficiais do INPE (focos de calor) e do INMET (avisos CAP), publicados para
+  todos como post de alerta público no feed e pin no mapa, com prazo (vencido, sai sozinho). As demais
+  aparecem como "em breve"; a escolha do território já fica guardada.
+  Estudo: "Arah — Território que já nasce com mapa" (Claude Docs, 08/12/2026).
+
+acceptance:
+  - id: AC-F14S-1
+    then: "toda fonte do catálogo nasce ligada, com padrão entre o mínimo e o máximo; só a curadoria vê e muda as fontes do território"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryDataSourceServiceTests.List_ShowsEverySource_OnByDefault_AndOnlyCurationCanSeeIt"
+  - id: AC-F14S-2
+    when: "Quando um território ativo ainda não foi semeado"
+    then: "a primeira passada do agendador importa os lugares do OpenStreetMap dentro do território como sugestões públicas e agenda a próxima pela frequência"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryDataSourceServiceTests.RunDue_NewTerritory_SeedsPlacesAsPublicSuggestions_AndNextRunDoesNotDuplicate"
+  - id: AC-F14S-3
+    then: "lugar que já está no mapa (até 50 m e nome parecido) é ligado à fonte, não duplicado"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryDataSourceServiceTests.RunDue_PlaceAlreadyOnTheMap_IsLinkedInsteadOfDuplicated"
+  - id: AC-F14S-4
+    then: "lugar rejeitado pela curadoria nunca volta nas próximas importações"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryDataSourceServiceTests.RunDue_PlaceRejectedByCuration_NeverComesBack"
+  - id: AC-F14S-5
+    when: "Quando a curadoria desliga uma fonte"
+    then: "as sugestões dela somem do mapa (o que foi validado fica), a fonte para de rodar, e religar traz tudo de volta"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryDataSourceServiceTests.Update_DisablingTheSource_HidesItsSuggestions_ButKeepsValidatedPlaces_AndStopsRunning"
+  - id: AC-F14S-6
+    then: "frequência fora dos limites da fonte é recusada; zero volta ao padrão"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryDataSourceServiceTests.Update_Refresh_MustStayWithinTheSourceLimits_AndZeroGoesBackToDefault"
+  - id: AC-F14S-7
+    then: "alertas oficiais de risco (INMET, Defesa Civil) só a administração da plataforma desliga"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryDataSourceServiceTests.Update_OfficialRiskAlerts_OnlyAdministrationCanTurnOff"
+  - id: AC-F14S-8
+    when: "Quando a fonte falha"
+    then: "o erro fica registrado e a próxima tentativa vem antes, dobrando a espera, sem passar da frequência normal"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryDataSourceServiceTests.RunDue_WhenTheSourceFails_RecordsTheError_AndRetriesSoonerWithBackoff"
+  - id: AC-F14S-9
+    then: "o conector do OpenStreetMap recorta pelo contorno (ou raio), só traz lugares com nome e os põe nas categorias do mapa"
+    status: covered
+    covered_by: "FullyQualifiedName~OverpassPlacesConnectorTests"
+  - id: AC-F14S-10
+    when: "No app (Gestão → Fontes de dados)"
+    then: "a curadoria vê as fontes por tipo, liga/desliga, escolhe a frequência e atualiza agora; alerta oficial aparece travado"
+    status: covered
+    covered_by: "frontend/arah.app/test/features/territories/territory_data_sources_test.dart"
+  - id: AC-F14S-11
+    when: "Quando há um aviso do INMET ou foco de calor do INPE no território"
+    then: "vira post de alerta público (todos veem, sem curadoria e sem depender do recurso de posts de alerta), com pin no mapa; focos de uma mesma execução viram um post só; o mesmo item não é publicado duas vezes"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryDataSourceServiceTests.Alerts_"
+  - id: AC-F14S-12
+    then: "alerta vencido sai do feed e do mapa na execução seguinte; desligar a fonte esconde os alertas dela em vigor"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryDataSourceServiceTests.Alerts_Expired_LeaveTheFeed_OnTheNextRun"
+  - id: AC-F14S-13
+    then: "o conector do INPE lê o CSV diário e pega focos das últimas 24 h dentro do território ou a até 5 km; o do INMET lê o RSS e o CAP e só considera aviso cujo polígono toca o território"
+    status: covered
+    covered_by: "FullyQualifiedName~AlertsConnectorsTests"
+  - id: AC-F14S-14
+    then: "cada lugar importado tem um tipo (cachoeira, praia, comida, hospedagem, saúde...) que chega ao pin do mapa e decide o ícone"
+    status: covered
+    covered_by: "FullyQualifiedName~OverpassPlacesConnectorTests.Kind_GivesTheSpecificTypeForTheMapIcon"
+  - id: AC-F14S-15
+    when: "No app, no mapa"
+    then: "chips no topo filtram por grupo (Natureza, Comer, Hospedagem, Compras, Saúde, Serviços, Passeios, Alertas, Eventos); tocar de novo volta para Todos"
+    status: covered
+    covered_by: "frontend/arah.app/test/features/map/domain/map_categories_test.dart"
+  - id: AC-F14S-16
+    when: "Ao vivo em Socorro (SP), no workflow data-sources-live"
+    then: "OpenStreetMap traz ao menos 20 lugares públicos de ao menos 4 tipos dentro do contorno do IBGE; INPE e INMET respondem e qualquer alerta sai público; no app web, o mapa mostra esses pins e cada chip de filtro mostra só o seu grupo (print por filtro)"
+    status: manual
+    evidence: ".github/workflows/data-sources-live.yml (resumo no job; prints no artefato socorro-mapa); frontend/arah.app/e2e/tests/map-socorro.live.spec.js"
+
+harness:
+  commands:
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~TerritoryDataSource|FullyQualifiedName~OverpassPlacesConnector|FullyQualifiedName~AlertsConnectors\""
+  agents:
+    - backend
+    - flutter
+
+links:
+  docs:
+    - docs/API.md
+  tests:
+    - "FullyQualifiedName~TerritoryDataSourceServiceTests"
+    - "FullyQualifiedName~OverpassPlacesConnectorTests"
+    - "FullyQualifiedName~AlertsConnectorsTests"
+    - "frontend/arah.app/test/features/territories/territory_data_sources_test.dart"
+
+guardrails:
+  - territory-first
+  - no-merge-automatic
+  - sync-docs-on-behavior-change

@@ -9,6 +9,17 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — território que já nasce com mapa: fontes de dados abertos por território (2026-12-08)
+
+- Cada fonte de dados abertos vira uma funcionalidade do território: nasce ligada, com frequência própria (padrão, mínimo e máximo). Catálogo com 14 fontes (OpenStreetMap, Overture, Foursquare, Cadastur, IBGE CNEFE, CNUC, CNPJ, MapBiomas, GBIF, Wikidata, INMET, INPE Queimadas, Defesa Civil, Open-Meteo).
+- Primeiro conector: OpenStreetMap pela Overpass API. Lugares com nome dentro do território (cachoeiras, praias, mirantes, comércios, pousadas, escolas, órgãos públicos) entram no mapa como sugestão pública; moradores confirmam e a curadoria valida ou rejeita. Lugar já existente (até 50 m e nome parecido) não duplica; rejeitado não volta.
+- A curadoria liga/desliga, ajusta a frequência e pede "atualizar agora" (`GET/PATCH/POST api/v1/territories/{id}/data-sources`). Fonte desligada esconde as próprias sugestões (validadas ficam). Alertas oficiais de risco só a administração desliga. As demais fontes aparecem como "em breve".
+- Agendador único (`DataSourceSyncWorker`, a cada 15 min; também no `POST internal/jobs/run`): roda poucas fontes vencidas por passada, com espera dobrada em caso de falha. Configuração na seção `DataSources`.
+- Alertas oficiais para todos: avisos do INMET (RSS + CAP, só o aviso cujo polígono toca o território) e focos de calor do INPE (CSV diário, últimas 24 h, dentro do território ou a até 5 km) viram post de alerta público no feed, com pin no mapa e autor "Arah · dados abertos". Sem curadoria e sem depender do recurso de posts de alerta. Focos de uma execução viram um post só; vencido, o alerta sai do feed e do mapa; desligar a fonte esconde os em vigor.
+- Mapa com ícone por tipo de lugar e filtros em chips no topo, estilo Google Maps (Natureza, Comer, Hospedagem, Compras, Saúde, Serviços, Passeios, Alertas, Eventos, Corpos d'água). O tipo (`kind`: cachoeira, praia, mirante, comida, hospedagem, camping, comércio, saúde, escola, igreja...) vem do OpenStreetMap e vai até o pin (`map/pins`, `map/entities`); o filtro roda no aparelho, sem nova consulta. Coluna `map_entities.Kind`.
+- Teste de ponta a ponta ao vivo em Socorro (workflow `data-sources-live`, roda no PR quando o código das fontes ou do mapa muda; fora do CI normal): o backend consulta IBGE, OpenStreetMap, INPE e INMET de verdade, e o app web abre o mapa com esses pins e os tiles reais, conferindo cada filtro e guardando um print por filtro (artefato `socorro-mapa`). Servidores Overpass com reserva (`DataSources:OverpassEndpoints`); aviso repetido do INMET vira um post só.
+- App: Gestão → **Fontes de dados**. Tabelas `territory_data_sources`, `seeded_map_entity_links` e `territory_source_alerts`, coluna `map_entities.Kind` (migração `AddTerritoryDataSources`).
+- Spec `F14-semeadura-dados-abertos`; testes `TerritoryDataSourceServiceTests`, `OverpassPlacesConnectorTests`, `AlertsConnectorsTests` e `territory_data_sources_test.dart`.
 ### Adicionado — publicar como no Instagram: carrossel de até 10 fotos (2026-12-08)
 
 - Tela Publicar com a mídia primeiro: até 10 fotos de uma vez (galeria) ou pela câmera, prévia em carrossel no formato do post (1:1, 4:5 ou 1,91:1; a capa decide até a pessoa trocar), fila para reordenar arrastando e tirar fotos, capa marcada.

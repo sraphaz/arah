@@ -13,7 +13,8 @@ public sealed class MapEntity
         MapEntityStatus status,
         MapEntityVisibility visibility,
         int confirmationCount,
-        DateTime createdAtUtc)
+        DateTime createdAtUtc,
+        string? kind = null)
     {
         if (territoryId == Guid.Empty)
         {
@@ -53,6 +54,7 @@ public sealed class MapEntity
         Visibility = visibility;
         ConfirmationCount = confirmationCount > int.MaxValue ? int.MaxValue : confirmationCount;
         CreatedAtUtc = createdAtUtc;
+        Kind = MapPlaceKind.Normalize(kind);
     }
 
     public Guid Id { get; }
@@ -66,4 +68,10 @@ public sealed class MapEntity
     public MapEntityVisibility Visibility { get; }
     public int ConfirmationCount { get; }
     public DateTime CreatedAtUtc { get; }
+
+    /// <summary>
+    /// Tipo específico do lugar para o ícone e os filtros do mapa (cachoeira, comida, hospedagem...);
+    /// nulo quando não se sabe. Ver <see cref="MapPlaceKind"/>.
+    /// </summary>
+    public string? Kind { get; }
 }

@@ -97,11 +97,15 @@ Permitir que usuários:
 ### Fluxo 1: Criar Post
 
 ```
-Usuário → Seleciona Território → Cria Post → 
-Adiciona Título/Conteúdo → Adiciona Mídias (opcional) → 
-Define Visibilidade → Publica → 
-Aparece no Feed e Mapa (se georreferenciado)
+Usuário → Seleciona Território → Publicar →
+Escolhe até 10 fotos (galeria, várias de uma vez, ou câmera) →
+Vê o carrossel no formato do post (1:1, 4:5 ou 1,91:1; a capa decide) → reordena ou tira fotos →
+Escreve a legenda (título opcional) → Define tipo e visibilidade → Publica →
+Aparece no Feed (carrossel com contador e bolinhas) e no Mapa (se georreferenciado)
 ```
+
+No padrão do Instagram (spec `F15-publicacao-carrossel`): mídia antes do texto, cada foto sobe recortada
+no formato do post (até 1080 px de largura) e, no feed, dois toques na foto curtem.
 
 ### Fluxo 2: Visualizar Feed
 

@@ -3398,6 +3398,114 @@ abstract class AppLocalizations {
   /// **'Mídia'**
   String get postMedia;
 
+  /// No description provided for @composerChoosePhotos.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher fotos'**
+  String get composerChoosePhotos;
+
+  /// No description provided for @composerMediaHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha até {max} fotos. A primeira é a capa e define o formato do post.'**
+  String composerMediaHint(String max);
+
+  /// No description provided for @composerReorderHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Arraste para mudar a ordem. A primeira foto é a capa.'**
+  String get composerReorderHint;
+
+  /// No description provided for @composerAddMore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar'**
+  String get composerAddMore;
+
+  /// No description provided for @composerAspect.
+  ///
+  /// In pt, this message translates to:
+  /// **'Formato'**
+  String get composerAspect;
+
+  /// No description provided for @composerTooMany.
+  ///
+  /// In pt, this message translates to:
+  /// **'Até {max} fotos por publicação: algumas ficaram de fora.'**
+  String composerTooMany(String max);
+
+  /// No description provided for @composerUploading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviando fotos ({progress})…'**
+  String composerUploading(String progress);
+
+  /// No description provided for @caption.
+  ///
+  /// In pt, this message translates to:
+  /// **'Legenda'**
+  String get caption;
+
+  /// No description provided for @captionHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreva uma legenda…'**
+  String get captionHint;
+
+  /// No description provided for @informCaption.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreva uma legenda'**
+  String get informCaption;
+
+  /// No description provided for @titleOptional.
+  ///
+  /// In pt, this message translates to:
+  /// **'Título (opcional)'**
+  String get titleOptional;
+
+  /// No description provided for @titleOptionalHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Se ficar vazio, usamos a primeira linha da legenda'**
+  String get titleOptionalHint;
+
+  /// No description provided for @postPhotoOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foto {position}'**
+  String postPhotoOf(String position);
+
+  /// No description provided for @composerRemovePhoto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar foto'**
+  String get composerRemovePhoto;
+
+  /// No description provided for @composerCover.
+  ///
+  /// In pt, this message translates to:
+  /// **'Capa'**
+  String get composerCover;
+
+  /// No description provided for @composerAspectSquare.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quadrado'**
+  String get composerAspectSquare;
+
+  /// No description provided for @composerAspectPortrait.
+  ///
+  /// In pt, this message translates to:
+  /// **'Retrato'**
+  String get composerAspectPortrait;
+
+  /// No description provided for @composerAspectLandscape.
+  ///
+  /// In pt, this message translates to:
+  /// **'Paisagem'**
+  String get composerAspectLandscape;
+
   /// No description provided for @mediaPhoto.
   ///
   /// In pt, this message translates to:

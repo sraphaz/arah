@@ -1,0 +1,58 @@
+id: F15-publicacao-carrossel
+version: "1.0.0"
+title: "Publicação no padrão Instagram — fase 1: carrossel de fotos"
+owner: flutter
+status: active
+phase: FASE10
+
+intent: |
+  Quem vem do Instagram deve publicar no Arah sem perceber diferença. Hoje o app publica uma foto só, com
+  título obrigatório, a prévia é uma faixa pequena, no navegador a foto nem sobe (o envio usava o caminho
+  do arquivo) e o feed mostra só a primeira foto de cada post.
+  Fase 1: as fotos vêm primeiro (até 10, escolhidas de uma vez na galeria ou pela câmera), aparecem num
+  carrossel no formato do post (1:1, 4:5 ou 1,91:1; a capa decide, como no Instagram, até a pessoa trocar),
+  podem ser reordenadas e tiradas; cada foto sobe já recortada no formato, por bytes (funciona no navegador);
+  a legenda substitui o título, que fica opcional. No feed, o post mostra todas as fotos num carrossel com
+  contador e bolinhas, e dois toques na foto curtem.
+  Fases 2 (enquadramento, filtros, texto alternativo, pessoas, local) e 3 (vídeo no carrossel, 20 itens,
+  grade no perfil, #hashtags e @menções) ficam para specs próprias.
+
+acceptance:
+  - id: AC-F15-1
+    then: "o formato do post é o mais próximo da capa entre 1:1, 4:5 e 1,91:1 até a pessoa escolher; a escolha não muda sozinha e invalida o que já subiu"
+    status: covered
+    covered_by: "frontend/arah.app/test/features/feed/composer/post_draft_test.dart"
+  - id: AC-F15-2
+    then: "cada foto sobe recortada no centro, no formato do post, com até 1080 px de largura, sem ampliar foto pequena"
+    status: covered
+    covered_by: "frontend/arah.app/test/features/feed/composer/post_draft_test.dart"
+  - id: AC-F15-3
+    then: "até 10 fotos por post; o que passar fica de fora com aviso; a ordem muda arrastando e a primeira é a capa"
+    status: covered
+    covered_by: "frontend/arah.app/test/features/feed/composer/post_draft_test.dart"
+  - id: AC-F15-4
+    when: "Na tela Publicar"
+    then: "a mídia vem antes da legenda; escolher várias fotos de uma vez mostra o carrossel com contador e a fila com a capa; tirar uma foto atualiza os dois; a legenda é obrigatória e o título não"
+    status: covered
+    covered_by: "frontend/arah.app/test/features/feed/composer/create_post_screen_test.dart"
+  - id: AC-F15-5
+    when: "No feed"
+    then: "o post mostra todas as fotos num carrossel no formato da primeira foto (4:5 a 1,91:1), com contador 1/N e bolinhas quando há mais de uma, e dois toques curtem"
+    status: covered
+    covered_by: "frontend/arah.app/test/features/feed/composer/post_carousel_test.dart"
+  - id: AC-F15-6
+    then: "sem título, o post usa a primeira linha da legenda (até 80 caracteres)"
+    status: covered
+    covered_by: "frontend/arah.app/test/features/feed/composer/post_draft_test.dart"
+
+harness:
+  commands:
+    # App (fora do harness, que não tem Flutter; roda no job "Flutter app" do CI):
+    #   cd frontend/arah.app && flutter test test/features/feed
+    - "dotnet build Arah.sln --configuration Release"
+  agents:
+    - flutter
+
+links:
+  docs:
+    - docs/funcional/03_FEED_COMUNITARIO.md

@@ -7,6 +7,7 @@ import '../../../../core/widgets/arah_material_symbol.dart';
 import '../../../../core/widgets/arah_role_badge.dart';
 import '../../../../core/widgets/arah_tap_target.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../composer/post_carousel.dart';
 
 enum FeedPostType {
   general,
@@ -265,7 +266,11 @@ class FeedPostCard extends StatelessWidget {
               ],
               if (mediaUrls.isNotEmpty) ...[
                 const SizedBox(height: 13),
-                _FeedMedia(url: mediaUrls.first),
+                _FeedMedia(
+                  urls: mediaUrls,
+                  // Como no Instagram: dois toques na foto curtem (nunca descurtem).
+                  onDoubleTap: onLikePressed == null ? null : () { if (!isLiked) onLikePressed!(); },
+                ),
               ],
             ],
           ),
@@ -324,53 +329,29 @@ class FeedPostCard extends StatelessWidget {
   }
 }
 
-/// Foto do post: altura 168, raio 14, borda e degradê inferior.
+/// Fotos do post: carrossel como no Instagram (formato da primeira foto, 4:5 a 1,91:1), raio 14 e borda.
 class _FeedMedia extends StatelessWidget {
-  const _FeedMedia({required this.url});
-  final String url;
+  const _FeedMedia({required this.urls, this.onDoubleTap});
+  final List<String> urls;
+  final VoidCallback? onDoubleTap;
+
+  static ImageProvider _provider(String url) {
+    if (url.startsWith('data:')) return MemoryImage(UriData.parse(url).contentAsBytes());
+    return CachedNetworkImageProvider(url);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final Widget image = url.startsWith('data:')
-        ? Image.memory(
-            UriData.parse(url).contentAsBytes(),
-            height: 168,
-            width: double.infinity,
-            fit: BoxFit.cover,
-            // O Chrome reduz imagens com reamostragem de alta qualidade.
-            filterQuality: FilterQuality.high,
-          )
-        : CachedNetworkImage(
-            imageUrl: url,
-            height: 168,
-            width: double.infinity,
-            fit: BoxFit.cover,
-            filterQuality: FilterQuality.high,
-            errorWidget: (_, __, ___) => const SizedBox(height: 168),
-          );
-    return Container(
+    return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: ArahColors.line),
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(13),
-        child: Stack(
-          children: [
-            image,
-            const Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.bottomCenter,
-                    end: Alignment.topCenter,
-                    colors: [ArahColors.photoScrim, ArahColors.photoScrimClear],
-                    stops: [0, 0.5],
-                  ),
-                ),
-              ),
-            ),
-          ],
+      child: Padding(
+        padding: const EdgeInsets.all(1),
+        child: PostCarousel(
+          images: [for (final url in urls) _provider(url)],
+          onDoubleTap: onDoubleTap,
         ),
       ),
     );

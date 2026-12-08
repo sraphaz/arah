@@ -97,6 +97,7 @@ Legenda: ✅ pronto no código (com testes) · 🔄 1ª entrega no ar, com próx
 - **Residência (app)**: ✅ verificação pela localização ou por comprovante privado (curadoria); pedidos para morar aprovados ou recusados no app (comprovante do pedido privado, só a curadoria vê)
 - **Governança (UX)**: 🔄 votações no visual do `ElectionsScreen` do handoff, com resultado nas opções e eleições com candidatos moradores
 - **Gestão (UX)**: 🔄 curadoria no visual do `ManageScreen` (cabeçalho, números, fila, votação)
+- **Publicação no padrão Instagram, fase 1 (F15-publicacao-carrossel)**: ✅ até 10 fotos em carrossel na criação e no feed, formato 1:1/4:5/1,91:1 pela capa, reordenar e tirar, envio que funciona no navegador, legenda no lugar do título, dois toques para curtir
 - **Entrada no território (F14-entrada-por-bairro)**: ✅ entrada direta pelo bairro da localização, sem escolher nem aprovar; busca pelo nome sem GPS; primeira pessoa vê que é a primeira
 - **Auditoria de segurança, parte 1 (SEC-auditoria-2026-12)**: ✅ curadoria restrita ao próprio território; curadoria provisória sem poderes sobre outras pessoas; criação de território com login e limites; rotas internas só para administração
 - **Validação da curadoria (app + API)**: ✅ lugares sugeridos e alertas pendentes aprovados ou recusados na Gestão; lugar validado fica visível a visitantes

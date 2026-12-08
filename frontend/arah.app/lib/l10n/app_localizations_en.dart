@@ -1764,6 +1764,72 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postMedia => 'Media';
 
   @override
+  String get composerChoosePhotos => 'Choose photos';
+
+  @override
+  String composerMediaHint(String max) {
+    return 'Choose up to $max photos. The first one is the cover and sets the post\'s shape.';
+  }
+
+  @override
+  String get composerReorderHint => 'Drag to change the order. The first photo is the cover.';
+
+  @override
+  String get composerAddMore => 'Add';
+
+  @override
+  String get composerAspect => 'Shape';
+
+  @override
+  String composerTooMany(String max) {
+    return 'Up to $max photos per post: some were left out.';
+  }
+
+  @override
+  String composerUploading(String progress) {
+    return 'Uploading photos ($progress)…';
+  }
+
+  @override
+  String get caption => 'Caption';
+
+  @override
+  String get captionHint => 'Write a caption…';
+
+  @override
+  String get informCaption => 'Write a caption';
+
+  @override
+  String get titleOptional => 'Title (optional)';
+
+  @override
+  String get titleOptionalHint => 'If left empty, the first line of the caption is used';
+
+  @override
+  String postPhotoOf(String position) {
+    return 'Photo $position';
+  }
+
+  @override
+  String get composerRemovePhoto => 'Remove photo';
+
+  @override
+  String get composerCover => 'Cover';
+
+  @override
+  String get composerAspectSquare => 'Square';
+
+  @override
+  String get composerAspectPortrait => 'Portrait';
+
+  @override
+  String get composerAspectLandscape => 'Landscape';
+
+
+
+
+
+  @override
   String get mediaPhoto => 'Photo';
 
   @override
@@ -2602,10 +2668,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String entryEntering(String name) {
     return 'Entering $name…';
   }
+
   @override
   String entryFirstTitle(String name) {
     return 'You are the first person on Arah in $name';
   }
+
   @override
   String get entryFirstBody => 'Nobody has signed up as a resident here yet. When you enter, this place starts to exist on Arah. If you live here, you can found the territory and invite your neighbours.';
 
@@ -2613,6 +2681,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String entryEnterButton(String name) {
     return 'Enter $name';
   }
+
   @override
   String get entryNotHere => 'Not here? Search another place';
 
@@ -2641,6 +2710,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String entryNeighborhoodOf(String name) {
     return 'Neighbourhood of $name';
   }
+
   @override
   String get entryCity => 'City';
 

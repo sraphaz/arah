@@ -751,3 +751,12 @@ Feature: Upload de Mídia
 - Os donos novos (`MediaOwnerType.Demand`, `StayListing` e `GroupBuy`) usam a mesma tabela de anexos e os limites de `Marketplace` do território.
 - `PUT api/v1/media/owners/{owner}/{id}` troca a lista. Cada funcionalidade registra um `IMediaOwnerResolver` que diz quem é dono e em que território.
 - Pendente de infra: armazenamento em nuvem (S3 ou Azure Blob) e CDN em produção. Hoje o armazenamento local serve `/media/...`.
+
+## Extensão (2026-12-08): publicar como no Instagram — carrossel de até 10 fotos
+
+- Spec: [`F15-publicacao-carrossel`](../specs/features/F15-publicacao-carrossel.spec.yaml) (fase 1 do plano de publicação no padrão Instagram).
+- Só app: a API já aceitava até `MaxMediaCount` (10) mídias por post, na ordem enviada, e devolvia todas no feed.
+- Tela Publicar com a mídia primeiro: até 10 fotos de uma vez ou pela câmera, carrossel no formato do post (1:1, 4:5, 1,91:1, a capa decide), reordenar e tirar, recorte real antes do envio (até 1080 px), envio por bytes (corrige o navegador), legenda no lugar do título.
+- Feed com carrossel (contador 1/N, bolinhas) no formato da primeira foto, e dois toques para curtir.
+- Validação: `post_draft_test.dart`, `post_carousel_test.dart`, `create_post_screen_test.dart` e o pixel parity do feed.
+- Próximas fases: enquadramento, filtros, texto alternativo, pessoas e local (fase 2); vídeo no carrossel, 20 itens, grade no perfil, #hashtags e @menções (fase 3).

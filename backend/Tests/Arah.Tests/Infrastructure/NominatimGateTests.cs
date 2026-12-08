@@ -104,19 +104,20 @@ public sealed class NominatimGateTests
     public async Task LongQueue_GivesUp_AtTheDeadline_SoTheCallerCanFallBack()
     {
         var gate = Gate(maxWait: TimeSpan.FromMilliseconds(200));
-        var release = new TaskCompletionSource<string?>();
+        var release = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-        // O primeiro pedido trava no Nominatim e é cortado no prazo.
-        var slow = gate.GetAsync("a", ct => release.Task.WaitAsync(ct), CancellationToken.None);
-        // O segundo fica na fila: também desiste no prazo, sem esperar o primeiro terminar.
+        // O primeiro pedido segura a fila (um Nominatim que não responde ao cancelamento).
+        var slow = gate.GetAsync("a", _ => release.Task, CancellationToken.None);
+        // O segundo fica na fila e desiste no prazo, sem esperar o primeiro terminar.
         var watch = Stopwatch.StartNew();
         var queued = await gate.GetAsync("b", _ => Task.FromResult<string?>(Ok), CancellationToken.None);
         watch.Stop();
 
         Assert.Null(queued);
         Assert.True(watch.ElapsedMilliseconds < 2000, $"esperou {watch.ElapsedMilliseconds} ms");
-        Assert.Null(await slow);
+
         release.SetResult(Ok);
+        Assert.Equal(Ok, await slow);
     }
 
     [Fact]

@@ -39,8 +39,8 @@ function PostCard({ post, onLike, liked, onOpen }) {
         <p style={{ margin: 0, fontFamily: T.sans, fontSize: 14.5, lineHeight: 1.55, color: T.fg2, textWrap: 'pretty' }}>{post.body}</p>
         {post.photo && (
           <div style={{ marginTop: 13, borderRadius: 14, overflow: 'hidden', border: `1px solid ${T.line}`, position: 'relative' }}>
-            <img src={post.photo} alt="" style={{ width: '100%', height: 168, objectFit: 'cover', display: 'block' }} />
-            <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(11,12,10,0.35), transparent 50%)' }} />
+            {/* Como no Instagram: a foto no formato do post (retrato 4:5 por padrão), sem véu por cima. */}
+            <img src={post.photo} alt="" style={{ width: '100%', aspectRatio: '4 / 5', objectFit: 'cover', display: 'block' }} />
           </div>
         )}
       </div>

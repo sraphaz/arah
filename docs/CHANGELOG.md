@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — versão web continuava antiga depois de publicar (2026-12-08)
+
+- O Flutter não põe hash no nome do `main.dart.js` nem do `flutter_bootstrap.js`, e o Firebase Hosting os servia com cache de 1 h: depois de uma publicação, o navegador seguia rodando a versão anterior (no piloto, o mapa de Socorro aparecia com um ícone só). Agora esses arquivos e os manifestos são revalidados a cada abertura (`no-cache`, com ETag).
+
 ### Adicionado — território que já nasce com mapa: fontes de dados abertos por território (2026-12-08)
 
 - Cada fonte de dados abertos vira uma funcionalidade do território: nasce ligada, com frequência própria (padrão, mínimo e máximo). Catálogo com 14 fontes (OpenStreetMap, Overture, Foursquare, Cadastur, IBGE CNEFE, CNUC, CNPJ, MapBiomas, GBIF, Wikidata, INMET, INPE Queimadas, Defesa Civil, Open-Meteo).

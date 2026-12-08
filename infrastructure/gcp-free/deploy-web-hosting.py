@@ -46,7 +46,10 @@ SECURITY_HEADERS = {
     "Permissions-Policy": "geolocation=(self), camera=(self), microphone=(self), payment=(), usb=(), interest-cohort=()",
 }
 
-# SPA: toda rota volta para o index; arquivos com hash ficam em cache longo, o index não.
+# SPA: toda rota volta para o index. O Flutter não põe hash no nome do main.dart.js nem do
+# flutter_bootstrap.js: com cache longo, o navegador seguia rodando a versão anterior depois de
+# cada publicação. Eles e os manifestos são revalidados a cada abertura (no-cache usa ETag, então
+# só baixa de novo quando mudou); o resto (fontes, imagens, canvaskit) fica em cache por 1 h.
 CONFIG = {
     "rewrites": [{"glob": "**", "path": "/index.html"}],
     "headers": [
@@ -54,6 +57,8 @@ CONFIG = {
         {"glob": "**/*.@(js|wasm|css|png|svg|ttf|otf|woff2|json)", "headers": {"Cache-Control": "public, max-age=3600"}},
         {"glob": "/index.html", "headers": {"Cache-Control": "no-cache"}},
         {"glob": "/flutter_service_worker.js", "headers": {"Cache-Control": "no-cache"}},
+        {"glob": "/@(main.dart.js|flutter_bootstrap.js|flutter.js|version.json|manifest.json)", "headers": {"Cache-Control": "no-cache"}},
+        {"glob": "/assets/*.@(json|bin)", "headers": {"Cache-Control": "no-cache"}},
     ],
 }
 

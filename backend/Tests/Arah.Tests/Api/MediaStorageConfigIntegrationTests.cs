@@ -32,19 +32,19 @@ public sealed class MediaStorageConfigIntegrationTests
     }
 
     [Fact]
-    public async Task GetActiveConfig_WithoutAuthentication_ReturnsNotFound_WhenNoActiveConfig()
+    public async Task GetActiveConfig_WithoutAuthentication_ReturnsUnauthorized()
     {
         using var factory = new ApiFactory();
         using var client = factory.CreateClient();
 
         var response = await client.GetAsync("api/v1/admin/media-storage-config/active");
 
-        // GetActive não requer autenticação, apenas retorna NotFound se não houver config ativa
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        // A configuração ativa (bucket, região, parte da chave) é só da administração.
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
     [Fact]
-    public async Task GetActiveConfig_WithAuthentication_ReturnsNotFound_WhenNoActiveConfig()
+    public async Task GetActiveConfig_WithoutSystemAdmin_ReturnsForbidden()
     {
         using var factory = new ApiFactory();
         using var client = factory.CreateClient();
@@ -54,9 +54,7 @@ public sealed class MediaStorageConfigIntegrationTests
 
         var response = await client.GetAsync("api/v1/admin/media-storage-config/active");
 
-        // GetActiveConfig não requer SystemAdmin, apenas autenticação
-        // Se não houver configuração ativa, retorna NotFound
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 
     [Fact]

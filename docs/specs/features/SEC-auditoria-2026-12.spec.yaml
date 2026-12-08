@@ -1,0 +1,93 @@
+id: SEC-auditoria-2026-12
+version: "1.0.0"
+title: "Correções da auditoria de integridade e segurança (dez/2026)"
+owner: backend
+status: active
+phase: FASE54
+
+intent: |
+  A auditoria de 08/12/2026 achou 16 problemas (3 altos, 7 médios, 6 baixos). Esta spec fecha todos.
+  Altos: curadoria decidindo residência e moderação de outro território, e curadoria obtida só com a
+  localização informada pelo app. Médios: limite de login compartilhado, 2FA em memória, criação de
+  território sem login, bairros criados em massa, mídia aberta a quem tem o link, e-mail não confirmado,
+  webhooks de assinatura abrindo sem segredo. Baixos: métricas e configuração de armazenamento abertas,
+  token válido depois de sair, tipo de arquivo declarado pelo app, app web sem cabeçalhos, grupos sem
+  respeitar bloqueios.
+
+acceptance:
+  - id: AC-SEC-A1
+    then: "curadoria só decide pedido de residência do território da rota; pedido de outro território é 404 e não muda nada"
+    status: covered
+    covered_by: "FullyQualifiedName~VerificationServiceEdgeCasesTests.DecideResidencyAsync_FromAnotherTerritory_IsNotFoundAndChangesNothing"
+  - id: AC-SEC-A2
+    then: "curadoria só decide caso de moderação do território da rota; caso de outro território é 404 e o post fica"
+    status: covered
+    covered_by: "FullyQualifiedName~ModerationCaseServiceTests.DecideAsync_Approved_Post_HidesPost_AndMarksReportActioned"
+  - id: AC-SEC-A3
+    then: "curadoria provisória da fundação não decide residência, moderação, créditos, taxas, equipe financeira nem pedidos abertos até a eleição; curadoria eleita e administração seguem plenas"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryFoundingServiceTests.ProvisionalCurator_HasNoPowersOverOtherPeople_UntilTheElection|FullyQualifiedName~TerritoryFoundingServiceTests.ProvisionalCurator_CannotDecideResidencyRequests_ButAdminsAndElectedCuratorsCan|FullyQualifiedName~TerritoryFoundingServiceTests.FounderWhoseCuratorshipWasRevoked_HasNoCapabilityAtAll"
+  - id: AC-SEC-M1
+    then: "sem login, o limite usa o IP de quem chamou (X-Forwarded-For de proxy confiável) e o login também é limitado por e-mail"
+    status: pending
+    covered_by: "FullyQualifiedName~RateLimitPartitionTests"
+  - id: AC-SEC-M2
+    then: "desafio de 2FA guardado fora da memória do processo, com no máximo 5 tentativas e limite nas rotas de 2FA"
+    status: pending
+    covered_by: "FullyQualifiedName~TwoFactorChallengeTests"
+  - id: AC-SEC-M3
+    then: "sugerir território exige login e aceita no máximo 500 pontos de contorno"
+    status: covered
+    covered_by: "FullyQualifiedName~ApiScenariosTests.TerritorySuggestion_ValidatesPayload"
+  - id: AC-SEC-M4
+    then: "no máximo 3 bairros novos por pessoa em 24 h; consultas ao Nominatim com cache e um pedido por segundo"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryEntryServiceTests.NewNeighborhoods_ArePerPersonLimited|FullyQualifiedName~NeighborhoodQuotaTests|FullyQualifiedName~NominatimGateTests"
+  - id: AC-SEC-M5
+    then: "link de mídia só para quem pode ver o dono (post, conversa, perfil), com validade curta"
+    status: pending
+    covered_by: "FullyQualifiedName~MediaAccessTests"
+  - id: AC-SEC-M6
+    then: "conta por e-mail e senha confirma o e-mail antes de publicar, vender ou pedir residência"
+    status: pending
+    covered_by: "FullyQualifiedName~EmailConfirmationTests"
+  - id: AC-SEC-M7
+    then: "webhooks de assinatura recusam fora de desenvolvimento quando não há segredo; Mercado Pago no formato ts/v1"
+    status: pending
+    covered_by: "FullyQualifiedName~SubscriptionWebhookSignatureTests"
+  - id: AC-SEC-B1
+    then: "métricas de cache só para a administração do sistema"
+    status: covered
+    covered_by: "FullyQualifiedName~CacheMetricsController"
+  - id: AC-SEC-B2
+    then: "configuração ativa de armazenamento só para a administração do sistema"
+    status: covered
+    covered_by: "FullyQualifiedName~MediaStorageConfigIntegrationTests"
+  - id: AC-SEC-B3
+    then: "sair, trocar a senha ou excluir a conta derruba os tokens de acesso emitidos antes"
+    status: pending
+    covered_by: "FullyQualifiedName~SessionRevocationTests"
+  - id: AC-SEC-B4
+    then: "upload confere os primeiros bytes do arquivo contra o tipo declarado"
+    status: pending
+    covered_by: "FullyQualifiedName~MediaContentSniffingTests"
+  - id: AC-SEC-B5
+    then: "app web publicado com CSP, X-Frame-Options, nosniff, Referrer-Policy e Permissions-Policy"
+    status: pending
+    covered_by: "infrastructure/gcp-free/deploy-web-hosting.py"
+  - id: AC-SEC-B6
+    then: "dono de grupo não adiciona quem bloqueou (ou foi bloqueado) nem quem não tem vínculo com o território do grupo"
+    status: covered
+    covered_by: "FullyQualifiedName~ChatGroupParticipantsTests"
+
+harness:
+  commands:
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release"
+    - "dotnet test backend/Tests/Arah.Tests.Modules.Moderation/Arah.Tests.Modules.Moderation.csproj --configuration Release"
+  agents:
+    - backend
+    - security
+
+links:
+  docs:
+    - docs/funcional/02_TERRITORIOS_MEMBERSHIPS.md

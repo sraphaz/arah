@@ -192,10 +192,10 @@ public sealed class OnboardingJourneyService : IOnboardingJourneyService
             result.Created);
     }
 
-    public async Task<LocateTerritoryResponse?> LocateTerritoryAsync(double latitude, double longitude, CancellationToken cancellationToken = default)
+    public async Task<LocateTerritoryResponse?> LocateTerritoryAsync(double latitude, double longitude, CancellationToken cancellationToken = default, Guid? userId = null)
     {
         if (_entry is null) return null;
-        var result = await _entry.ResolveAsync(latitude, longitude, cancellationToken);
+        var result = await _entry.ResolveAsync(latitude, longitude, cancellationToken, userId);
         if (result is null) return null;
         var t = result.Territory;
         return new LocateTerritoryResponse(

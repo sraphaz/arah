@@ -248,6 +248,23 @@ public sealed class ApiScenariosTests
         using var factory = new ApiFactory();
         using var client = factory.CreateClient();
 
+        // Sem login, nenhuma proposta entra (antes qualquer um enchia a fila da administração).
+        var anonymous = await client.PostAsJsonAsync(
+            "api/v1/territories/suggestions",
+            new SuggestTerritoryRequest("Novo Território", "Desc", "Cidade", "ST", -23.5, -44.9));
+        Assert.Equal(HttpStatusCode.Unauthorized, anonymous.StatusCode);
+
+        var token = await LoginForTokenAsync(client, "google", $"suggest-{Guid.NewGuid()}");
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+        var tooManyPoints = Enumerable.Range(0, 501)
+            .Select(i => new GeoPointDto(-23.5 + i * 0.00001, -44.9 + (i % 2) * 0.001))
+            .ToList();
+        var huge = await client.PostAsJsonAsync(
+            "api/v1/territories/suggestions",
+            new SuggestTerritoryRequest("Contorno enorme", "Desc", "Cidade", "ST", -23.5, -44.9, null, tooManyPoints));
+        Assert.Equal(HttpStatusCode.BadRequest, huge.StatusCode);
+
         var invalidName = await client.PostAsJsonAsync(
             "api/v1/territories/suggestions",
             new SuggestTerritoryRequest("", "Desc", "Cidade", "ST", 0, 0));

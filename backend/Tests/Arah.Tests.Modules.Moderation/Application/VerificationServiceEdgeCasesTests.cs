@@ -378,4 +378,33 @@ public class VerificationServiceEdgeCasesTests
         Assert.True(result.IsFailure);
         Assert.Contains("Work item not found", result.Error ?? "");
     }
+
+    [Fact]
+    public async Task DecideResidencyAsync_FromAnotherTerritory_IsNotFoundAndChangesNothing()
+    {
+        var dataStore = new InMemoryDataStore();
+        var sharedStore = new InMemorySharedStore();
+        var service = CreateService(dataStore, sharedStore);
+        var otherTerritory = Guid.NewGuid();
+
+        var membership = new TerritoryMembership(Guid.NewGuid(), TestUserId, TestTerritoryId, MembershipRole.Resident,
+            ResidencyVerification.None, null, null, TestDate);
+        sharedStore.Memberships.Add(membership);
+        var evidence = new DocumentEvidence(Guid.NewGuid(), TestUserId, TestTerritoryId, DocumentEvidenceKind.Residency,
+            StorageProvider.Local, "test/residency.pdf", "application/pdf", 123, new string('a', 64), "residency.pdf", TestDate);
+        dataStore.DocumentEvidences.Add(evidence);
+        var submitted = await service.SubmitResidencyDocumentAsync(TestUserId, TestTerritoryId, evidence.Id, CancellationToken.None);
+        Assert.True(submitted.IsSuccess, submitted.Error);
+
+        // Curadoria de outro território, com o id do pedido: tratado como inexistente.
+        var crossed = await service.DecideResidencyAsync(
+            submitted.Value!.Id, Guid.NewGuid(), WorkItemOutcome.Approved, "ok", CancellationToken.None, otherTerritory);
+        Assert.True(crossed.IsFailure);
+        Assert.Contains("Work item not found", crossed.Error ?? "");
+        Assert.False(membership.IsDocumentVerified());
+
+        var own = await service.DecideResidencyAsync(
+            submitted.Value!.Id, Guid.NewGuid(), WorkItemOutcome.Approved, "ok", CancellationToken.None, TestTerritoryId);
+        Assert.True(own.IsSuccess, own.Error);
+    }
 }

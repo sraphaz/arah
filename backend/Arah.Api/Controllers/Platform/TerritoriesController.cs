@@ -19,6 +19,9 @@ public sealed class TerritoriesController : ControllerBase
     private readonly ActiveTerritoryService _activeTerritoryService;
     private readonly TerritoryCharacterizationService? _characterizationService;
     private readonly CurrentUserAccessor _currentUserAccessor;
+
+    /// <summary>Contorno desenhado por uma pessoa: mais pontos que isso não é um desenho, é carga.</summary>
+    public const int MaxSuggestedPolygonPoints = 500;
     public TerritoriesController(
         TerritoryService territoryService,
         ActiveTerritoryService activeTerritoryService,
@@ -137,6 +140,18 @@ public sealed class TerritoriesController : ControllerBase
         [FromBody] SuggestTerritoryRequest request,
         CancellationToken cancellationToken)
     {
+        // Só com login: sem isso qualquer um enchia a fila da administração e o banco de propostas.
+        var userContext = await _currentUserAccessor.GetAsync(Request, cancellationToken);
+        if (userContext.Status != TokenStatus.Valid || userContext.User is null)
+        {
+            return Unauthorized();
+        }
+
+        if (request.BoundaryPolygon is { Count: > MaxSuggestedPolygonPoints })
+        {
+            return BadRequest(new { error = $"Boundary polygon must have at most {MaxSuggestedPolygonPoints} points." });
+        }
+
         var boundaryPolygon = request.BoundaryPolygon?.Count >= 3
             ? request.BoundaryPolygon.Select(p => new TerritoryBoundaryPoint(p.Latitude, p.Longitude)).ToList()
             : null;

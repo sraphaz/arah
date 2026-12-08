@@ -194,7 +194,7 @@ public sealed class JoinRequestsController : ControllerBase
         // Obter request para pegar territoryId
         var joinRequest = await _joinRequestService.GetByIdAsync(id, cancellationToken);
         var isCurator = joinRequest != null
-            ? await _accessEvaluator.HasCapabilityAsync(userContext.User.Id, joinRequest.TerritoryId, MembershipCapabilityType.Curator, cancellationToken)
+            ? await _accessEvaluator.HasFullCapabilityAsync(userContext.User.Id, joinRequest.TerritoryId, MembershipCapabilityType.Curator, cancellationToken)
             : false;
 
         var result = await _joinRequestService.ApproveAsync(
@@ -241,7 +241,7 @@ public sealed class JoinRequestsController : ControllerBase
         // Obter request para pegar territoryId
         var joinRequest = await _joinRequestService.GetByIdAsync(id, cancellationToken);
         var isCurator = joinRequest != null
-            ? await _accessEvaluator.HasCapabilityAsync(userContext.User.Id, joinRequest.TerritoryId, MembershipCapabilityType.Curator, cancellationToken)
+            ? await _accessEvaluator.HasFullCapabilityAsync(userContext.User.Id, joinRequest.TerritoryId, MembershipCapabilityType.Curator, cancellationToken)
             : false;
 
         var result = await _joinRequestService.RejectAsync(

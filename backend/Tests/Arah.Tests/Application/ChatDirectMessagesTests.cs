@@ -286,3 +286,64 @@ public sealed class ChatDirectMessagesTests
         Assert.False(second.HasUnreadLater);
     }
 }
+
+/// <summary>Dono do grupo não adiciona quem bloqueou (ou foi bloqueado) nem quem é de fora do território.</summary>
+public sealed class ChatGroupParticipantsTests
+{
+    private static readonly Guid TerritoryId = Guid.Parse("22222222-2222-2222-2222-222222222222");
+    private static readonly Guid Resident = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
+    private static readonly Guid Curator = Guid.Parse("cccccccc-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
+
+    [Fact]
+    public async Task AddParticipant_RespectsBlocksAndTheGroupTerritory()
+    {
+        var data = new InMemoryDataStore();
+        var shared = new InMemorySharedStore();
+        var flags = new InMemoryFeatureFlagService();
+        flags.SetEnabledFlags(TerritoryId, new List<FeatureFlag> { FeatureFlag.ChatEnabled });
+        var unitOfWork = new InMemoryUnitOfWork();
+        var cache = CacheTestHelper.CreateDistributedCacheService();
+        var users = new InMemoryUserRepository(shared);
+        var memberships = new InMemoryTerritoryMembershipRepository(shared);
+        var access = new AccessEvaluator(
+            memberships,
+            new InMemoryMembershipCapabilityRepository(shared),
+            new InMemorySystemPermissionRepository(shared),
+            new MembershipAccessRules(memberships, new InMemoryMembershipSettingsRepository(shared), users, flags),
+            cache);
+        var blocks = new InMemoryUserBlockRepository(data);
+        var chat = new ChatService(
+            new InMemoryChatConversationRepository(data),
+            new InMemoryChatConversationParticipantRepository(data),
+            new InMemoryChatMessageRepository(data),
+            new InMemoryChatConversationStatsRepository(data),
+            users,
+            new InMemoryMediaAssetRepository(data),
+            new InMemoryMediaAttachmentRepository(data),
+            new TerritoryMediaConfigService(new InMemoryTerritoryMediaConfigRepository(data), flags, unitOfWork, new InMemoryGlobalMediaLimits()),
+            new FeatureFlagCacheService(flags, cache),
+            access,
+            unitOfWork,
+            blocks);
+
+        var group = new ChatConversation(Guid.NewGuid(), ConversationKind.Group, ConversationStatus.Active, TerritoryId, "Mutirão",
+            Resident, DateTime.UtcNow, Curator, DateTime.UtcNow, null, null, null, null);
+        data.ChatConversations.Add(group);
+        data.ChatParticipants.Add(new ConversationParticipant(group.Id, Resident, ConversationParticipantRole.Owner, DateTime.UtcNow, null, null, null, null));
+
+        // Quem bloqueou o dono não entra.
+        await blocks.AddAsync(new UserBlock(Curator, Resident, DateTime.UtcNow), CancellationToken.None);
+        var blocked = await chat.AddParticipantAsync(group.Id, Resident, Curator, CancellationToken.None);
+        Assert.False(blocked.IsSuccess);
+        Assert.DoesNotContain(data.ChatParticipants, p => p.ConversationId == group.Id && p.UserId == Curator);
+
+        // Quem não tem vínculo com o território do grupo também não.
+        var outsider = await chat.AddParticipantAsync(group.Id, Resident, Guid.NewGuid(), CancellationToken.None);
+        Assert.False(outsider.IsSuccess);
+
+        // Sem bloqueio e com vínculo, entra.
+        await blocks.RemoveAsync(Curator, Resident, CancellationToken.None);
+        var ok = await chat.AddParticipantAsync(group.Id, Resident, Curator, CancellationToken.None);
+        Assert.True(ok.IsSuccess, ok.Error);
+    }
+}

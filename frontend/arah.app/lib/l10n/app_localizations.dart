@@ -3758,6 +3758,12 @@ abstract class AppLocalizations {
   /// **'Cuide do feed, do mapa e da comunidade.'**
   String get curatorLead;
 
+  /// No description provided for @provisionalCuratorNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Curadoria provisória: até a eleição de curadoria, decisões sobre moradores, moderação, créditos, taxas e equipe financeira ficam com a administração do Arah. Você já pode ligar recursos, validar lugares e alertas e convidar vizinhos.'**
+  String get provisionalCuratorNote;
+
   /// No description provided for @curationQueueTitle.
   ///
   /// In pt, this message translates to:

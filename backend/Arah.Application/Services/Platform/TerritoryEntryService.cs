@@ -18,6 +18,12 @@ public sealed class TerritoryEntryOptions
 
     /// <summary>Até onde procurar territórios menores já cadastrados em volta do ponto.</summary>
     public double ExistingSearchRadiusKm { get; set; } = 30;
+
+    /// <summary>
+    /// Bairros novos que uma pessoa pode fazer existir em 24 h. Acima disso ela entra no município:
+    /// contém criação em massa (coordenadas aleatórias) e o volume de consultas ao Nominatim.
+    /// </summary>
+    public int MaxNewNeighborhoodsPerUserPerDay { get; set; } = 3;
 }
 
 /// <summary>Território em que a pessoa entra e quem já está nele.</summary>
@@ -80,7 +86,11 @@ public sealed class TerritoryEntryService
         _directory = directory;
     }
 
-    public async Task<TerritoryEntryResult?> ResolveAsync(double latitude, double longitude, CancellationToken cancellationToken)
+    public async Task<TerritoryEntryResult?> ResolveAsync(
+        double latitude,
+        double longitude,
+        CancellationToken cancellationToken,
+        Guid? userId = null)
     {
         // 1. Já existe um território menor ativo que contém o ponto (bairro do Arah, mesmo antigo e sem pai).
         // Vem antes de qualquer serviço externo: com o OSM ou o IBGE fora do ar, quem está num bairro conhecido entra.
@@ -118,8 +128,28 @@ public sealed class TerritoryEntryService
 
         // O bairro é reservado antes de existir: só quem ganha a reserva cria o território, então nunca há um
         // território ativo que depois perde para outro (e some para quem já tinha entrado nele).
+        // Com login, a reserva confere na mesma operação o limite de bairros novos por pessoa: acima dele,
+        // entra no município (o bairro nasce com outra pessoa).
         var newId = Guid.NewGuid();
-        var owner = await _neighborhoodClaims.ClaimNeighborhoodAsync(municipality.Id, slug, newId, DateTime.UtcNow, cancellationToken);
+        var now = DateTime.UtcNow;
+        Guid owner;
+        if (userId is { } creator)
+        {
+            var claimed = await _neighborhoodClaims.ClaimNeighborhoodWithinQuotaAsync(
+                municipality.Id, slug, newId, now, creator, now.AddDays(-1),
+                Math.Max(0, _options.MaxNewNeighborhoodsPerUserPerDay), cancellationToken);
+            if (claimed is null)
+            {
+                _logger.LogInformation("Limite de bairros novos atingido por {UserId}; entra no município {Municipality}", creator, municipality.Id);
+                return await AtMunicipalityAsync(municipality, cancellationToken);
+            }
+
+            owner = claimed.Value;
+        }
+        else
+        {
+            owner = await _neighborhoodClaims.ClaimNeighborhoodAsync(municipality.Id, slug, newId, now, cancellationToken);
+        }
         if (owner != newId)
         {
             var winner = await _territories.GetByIdAsync(owner, cancellationToken);

@@ -57,7 +57,8 @@ public sealed class TerritoryEvidencesController : ControllerBase
         }
 
         var canAccess =
-            await _accessEvaluator.HasCapabilityAsync(userContext.User.Id, territoryId, MembershipCapabilityType.Curator, cancellationToken) ||
+            // Documentos de outras pessoas: curadoria provisória da fundação não baixa.
+            await _accessEvaluator.HasFullCapabilityAsync(userContext.User.Id, territoryId, MembershipCapabilityType.Curator, cancellationToken) ||
             await _accessEvaluator.HasCapabilityAsync(userContext.User.Id, territoryId, MembershipCapabilityType.Moderator, cancellationToken);
         if (!canAccess)
         {

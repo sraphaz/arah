@@ -120,7 +120,7 @@ public sealed class TerritoryWorkItemsController : ControllerBase
         // Precisa respeitar o "required" do item
         if (item.RequiredCapability.HasValue)
         {
-            var ok = await _accessEvaluator.HasCapabilityAsync(userContext.User.Id, territoryId, item.RequiredCapability.Value, cancellationToken);
+            var ok = await _accessEvaluator.HasFullCapabilityAsync(userContext.User.Id, territoryId, item.RequiredCapability.Value, cancellationToken);
             if (!ok)
             {
                 return StatusCode(StatusCodes.Status403Forbidden);
@@ -130,7 +130,7 @@ public sealed class TerritoryWorkItemsController : ControllerBase
         {
             // Sem requiredCapability, pelo menos Curator ou Moderator para completar itens territoriais
             var ok =
-                await _accessEvaluator.HasCapabilityAsync(userContext.User.Id, territoryId, MembershipCapabilityType.Curator, cancellationToken) ||
+                await _accessEvaluator.HasFullCapabilityAsync(userContext.User.Id, territoryId, MembershipCapabilityType.Curator, cancellationToken) ||
                 await _accessEvaluator.HasCapabilityAsync(userContext.User.Id, territoryId, MembershipCapabilityType.Moderator, cancellationToken);
             if (!ok)
             {

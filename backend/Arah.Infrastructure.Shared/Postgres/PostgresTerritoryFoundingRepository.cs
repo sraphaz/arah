@@ -76,16 +76,62 @@ public sealed class PostgresTerritoryFoundingRepository : ITerritoryFoundingRepo
         return ids.Count == 0 ? null : ids[0];
     }
 
-    public async Task<Guid> ClaimNeighborhoodAsync(Guid parentTerritoryId, string slug, Guid territoryId, DateTime nowUtc, CancellationToken cancellationToken)
+    public async Task<Guid> ClaimNeighborhoodAsync(Guid parentTerritoryId, string slug, Guid territoryId, DateTime nowUtc, CancellationToken cancellationToken, Guid? createdByUserId = null)
     {
         await _dbContext.Database.ExecuteSqlInterpolatedAsync(
             $"""
-            INSERT INTO neighborhood_territories ("ParentTerritoryId", "Slug", "TerritoryId", "CreatedAtUtc")
-            VALUES ({parentTerritoryId}, {slug}, {territoryId}, {nowUtc})
+            INSERT INTO neighborhood_territories ("ParentTerritoryId", "Slug", "TerritoryId", "CreatedAtUtc", "CreatedByUserId")
+            VALUES ({parentTerritoryId}, {slug}, {territoryId}, {nowUtc}, {createdByUserId})
             ON CONFLICT ("ParentTerritoryId", "Slug") DO NOTHING
             """,
             cancellationToken);
         return (await GetNeighborhoodTerritoryIdAsync(parentTerritoryId, slug, cancellationToken))!.Value;
+    }
+
+    public async Task<Guid?> ClaimNeighborhoodWithinQuotaAsync(
+        Guid parentTerritoryId, string slug, Guid territoryId, DateTime nowUtc,
+        Guid createdByUserId, DateTime sinceUtc, int maxPerUser, CancellationToken cancellationToken)
+    {
+        // Trava por pessoa (advisory lock da transação): a contagem e a reserva da mesma pessoa não se cruzam,
+        // nem entre instâncias. A inserção é outro comando, então enxerga o que a trava anterior deixou gravado.
+        async Task<Guid?> Work()
+        {
+            var lockKey = createdByUserId.ToString("N");
+            await _dbContext.Database.ExecuteSqlInterpolatedAsync(
+                $"SELECT pg_advisory_xact_lock(hashtextextended({lockKey}, 0))", cancellationToken);
+            await _dbContext.Database.ExecuteSqlInterpolatedAsync(
+                $"""
+                INSERT INTO neighborhood_territories ("ParentTerritoryId", "Slug", "TerritoryId", "CreatedAtUtc", "CreatedByUserId")
+                SELECT {parentTerritoryId}, {slug}, {territoryId}, {nowUtc}, {createdByUserId}
+                WHERE (SELECT COUNT(*) FROM neighborhood_territories
+                       WHERE "CreatedByUserId" = {createdByUserId} AND "CreatedAtUtc" >= {sinceUtc}) < {maxPerUser}
+                ON CONFLICT ("ParentTerritoryId", "Slug") DO NOTHING
+                """,
+                cancellationToken);
+            return await GetNeighborhoodTerritoryIdAsync(parentTerritoryId, slug, cancellationToken);
+        }
+
+        if (_dbContext.Database.CurrentTransaction is not null)
+        {
+            return await Work();
+        }
+
+        var strategy = _dbContext.Database.CreateExecutionStrategy();
+        return await strategy.ExecuteAsync(async () =>
+        {
+            await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
+            var owner = await Work();
+            await transaction.CommitAsync(cancellationToken);
+            return owner;
+        });
+    }
+
+    public async Task<int> CountCreatedByAsync(Guid userId, DateTime sinceUtc, CancellationToken cancellationToken)
+    {
+        var counts = await _dbContext.Database
+            .SqlQuery<int>($"""SELECT COUNT(*)::int AS "Value" FROM neighborhood_territories WHERE "CreatedByUserId" = {userId} AND "CreatedAtUtc" >= {sinceUtc}""")
+            .ToListAsync(cancellationToken);
+        return counts.Count == 0 ? 0 : counts[0];
     }
 
     public async Task ReleaseNeighborhoodAsync(Guid parentTerritoryId, string slug, Guid territoryId, CancellationToken cancellationToken) =>

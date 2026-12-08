@@ -25,15 +25,24 @@ public sealed class NominatimReverseGeocodingService : IReverseGeocodingService
             $"&lon={longitude.ToString(System.Globalization.CultureInfo.InvariantCulture)}" +
             "&format=json&addressdetails=1&accept-language=pt-BR";
 
-        using var response = await _httpClient.GetAsync(url, cancellationToken);
-        if (!response.IsSuccessStatusCode)
+        // Um pedido por segundo e cache por ponto (regra de uso do Nominatim público).
+        var body = await NominatimGate.GetAsync(NominatimGate.Key("city", latitude, longitude), async ct =>
         {
-            _logger.LogWarning("Nominatim reverse HTTP {StatusCode}", response.StatusCode);
+            using var response = await _httpClient.GetAsync(url, ct);
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogWarning("Nominatim reverse HTTP {StatusCode}", response.StatusCode);
+                return null;
+            }
+
+            return await response.Content.ReadAsStringAsync(ct);
+        }, cancellationToken);
+        if (body is null)
+        {
             return null;
         }
 
-        await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
-        using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
+        using var doc = JsonDocument.Parse(body);
         if (!doc.RootElement.TryGetProperty("address", out var address))
         {
             return null;

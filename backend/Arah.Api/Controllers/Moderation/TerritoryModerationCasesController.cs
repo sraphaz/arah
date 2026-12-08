@@ -48,8 +48,9 @@ public sealed class TerritoryModerationCasesController : ControllerBase
             return Unauthorized();
         }
 
+        // Curadoria provisória da fundação não modera (esconder posts, restringir pessoas): só a eleita.
         var canModerate =
-            await _accessEvaluator.HasCapabilityAsync(userContext.User.Id, territoryId, MembershipCapabilityType.Curator, cancellationToken) ||
+            await _accessEvaluator.HasFullCapabilityAsync(userContext.User.Id, territoryId, MembershipCapabilityType.Curator, cancellationToken) ||
             await _accessEvaluator.HasCapabilityAsync(userContext.User.Id, territoryId, MembershipCapabilityType.Moderator, cancellationToken);
         if (!canModerate)
         {
@@ -67,7 +68,8 @@ public sealed class TerritoryModerationCasesController : ControllerBase
             userContext.User.Id,
             outcome,
             request.Notes,
-            cancellationToken);
+            cancellationToken,
+            territoryId);
 
         if (!result.IsSuccess)
         {

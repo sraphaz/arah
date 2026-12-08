@@ -125,6 +125,129 @@ public sealed class TerritoryFoundingServiceTests
     }
 
     [Fact]
+    public async Task ProvisionalCurator_HasNoPowersOverOtherPeople_UntilTheElection()
+    {
+        var f = Create();
+        var ct = CancellationToken.None;
+        var foundings = new InMemoryTerritoryFoundingRepository(f.Shared);
+        var users = new InMemoryUserRepository(f.Shared);
+        var evaluator = new AccessEvaluator(
+            f.Memberships,
+            f.Capabilities,
+            new InMemorySystemPermissionRepository(f.Shared),
+            new MembershipAccessRules(f.Memberships, new InMemoryMembershipSettingsRepository(f.Shared), users, new InMemoryFeatureFlagService()),
+            CacheTestHelper.CreateDistributedCacheService(),
+            foundings: foundings);
+
+        var ana = Guid.NewGuid();
+        Assert.True((await f.Service.FoundAsync(ana, f.Territory.Id, InsideFarFromCenterLat, InsideFarFromCenterLng, ct)).IsSuccess);
+
+        // Curadora (para ligar recursos, validar lugares), mas não plena: a localização que fundou
+        // vem do app e pode ser forjada.
+        Assert.True(await evaluator.HasCapabilityAsync(ana, f.Territory.Id, MembershipCapabilityType.Curator, ct));
+        Assert.True(await evaluator.IsProvisionalCuratorAsync(ana, f.Territory.Id, ct));
+        Assert.False(await evaluator.HasFullCapabilityAsync(ana, f.Territory.Id, MembershipCapabilityType.Curator, ct));
+
+        // Curadoria dada por outro caminho (ex.: eleição) é plena.
+        var bruno = Guid.NewGuid();
+        await AddVerifiedResidentAsync(f, bruno);
+        var brunoMembership = await f.Memberships.GetByUserAndTerritoryAsync(bruno, f.Territory.Id, ct);
+        await f.Capabilities.AddAsync(new MembershipCapability(Guid.NewGuid(), brunoMembership!.Id, MembershipCapabilityType.Curator,
+            DateTime.UtcNow, null, null, "Eleição de curadoria"), ct);
+        Assert.True(await evaluator.HasFullCapabilityAsync(bruno, f.Territory.Id, MembershipCapabilityType.Curator, ct));
+
+        // Eleição concluída: a fundadora passa a ter os poderes plenos.
+        await foundings.MarkEstablishedAsync(f.Territory.Id, DateTime.UtcNow, ct);
+        Assert.False(await evaluator.IsProvisionalCuratorAsync(ana, f.Territory.Id, ct));
+        Assert.True(await evaluator.HasFullCapabilityAsync(ana, f.Territory.Id, MembershipCapabilityType.Curator, ct));
+    }
+
+    private static async Task<Guid> UserAsync(Fixture f, string name)
+    {
+        var id = Guid.NewGuid();
+        await new InMemoryUserRepository(f.Shared).AddAsync(new User(id, name, $"{id:N}@example.com", null, $"DOC-{id:N}", null, null,
+            "google", id.ToString("N"), DateTime.UtcNow), CancellationToken.None);
+        return id;
+    }
+
+    private static AccessEvaluator Evaluator(Fixture f, InMemoryTerritoryFoundingRepository foundings) =>
+        new(
+            f.Memberships,
+            f.Capabilities,
+            new InMemorySystemPermissionRepository(f.Shared),
+            new MembershipAccessRules(f.Memberships, new InMemoryMembershipSettingsRepository(f.Shared), new InMemoryUserRepository(f.Shared), new InMemoryFeatureFlagService()),
+            CacheTestHelper.CreateDistributedCacheService(),
+            foundings: foundings);
+
+    [Fact]
+    public async Task ProvisionalCurator_CannotDecideResidencyRequests_ButAdminsAndElectedCuratorsCan()
+    {
+        var f = Create();
+        var ct = CancellationToken.None;
+        var foundings = new InMemoryTerritoryFoundingRepository(f.Shared);
+        var evaluator = Evaluator(f, foundings);
+        var joinRequests = new InMemoryTerritoryJoinRequestRepository(f.Shared);
+        var joins = new JoinRequestService(joinRequests, f.Memberships, new InMemoryMembershipSettingsRepository(f.Shared),
+            new InMemoryUserRepository(f.Shared), evaluator, new InMemoryUnitOfWork());
+        var residency = new ResidencyRequestService(joins, f.Memberships, f.Capabilities, new InMemorySystemPermissionRepository(f.Shared),
+            joinRequests, new Microsoft.Extensions.Caching.Memory.MemoryCache(new Microsoft.Extensions.Caching.Memory.MemoryCacheOptions()), evaluator);
+
+        var ana = await UserAsync(f, "Ana");
+        Assert.True((await f.Service.FoundAsync(ana, f.Territory.Id, InsideFarFromCenterLat, InsideFarFromCenterLng, ct)).IsSuccess);
+        var admin = await UserAsync(f, "Administração");
+        await new InMemorySystemPermissionRepository(f.Shared).AddAsync(
+            new SystemPermission(Guid.NewGuid(), admin, SystemPermissionType.SystemAdmin, DateTime.UtcNow, null, null, null), ct);
+
+        // Pedido aberto: vai para a administração, não para a fundadora provisória.
+        var carla = Guid.NewGuid();
+        var open = await residency.RequestAsync(carla, f.Territory.Id, null, "Moro aqui", ct);
+        Assert.True(open.IsSuccess, open.Error);
+        var openId = open.Value!.JoinRequest.Id;
+        Assert.False(await joinRequests.IsRecipientAsync(openId, ana, ct));
+        Assert.True(await joinRequests.IsRecipientAsync(openId, admin, ct));
+
+        // Pedido antigo que já tinha a fundadora como destinatária: ela não decide.
+        var dani = Guid.NewGuid();
+        var (_, _, old) = await joins.CreateAsync(dani, f.Territory.Id, new[] { ana }, null, ct);
+        Assert.True((await joins.ApproveAsync(old!.Id, ana, isCurator: false, ct)).Forbidden);
+        Assert.True((await joins.RejectAsync(old.Id, ana, isCurator: false, ct)).Forbidden);
+        Assert.False(await evaluator.HasFullCapabilityAsync(ana, f.Territory.Id, MembershipCapabilityType.Curator, ct));
+
+        // A administração decide (o controller passa isCurator pela capacidade plena).
+        Assert.True(await evaluator.HasFullCapabilityAsync(admin, f.Territory.Id, MembershipCapabilityType.Curator, ct));
+        Assert.True((await joins.ApproveAsync(old.Id, admin, isCurator: true, ct)).Updated);
+
+        // Curadoria eleita também.
+        var bruno = Guid.NewGuid();
+        await AddVerifiedResidentAsync(f, bruno);
+        var brunoMembership = await f.Memberships.GetByUserAndTerritoryAsync(bruno, f.Territory.Id, ct);
+        await f.Capabilities.AddAsync(new MembershipCapability(Guid.NewGuid(), brunoMembership!.Id, MembershipCapabilityType.Curator,
+            DateTime.UtcNow, null, null, "Eleição de curadoria"), ct);
+        Assert.True(await evaluator.HasFullCapabilityAsync(bruno, f.Territory.Id, MembershipCapabilityType.Curator, ct));
+        Assert.True((await joins.RejectAsync(openId, bruno, isCurator: true, ct)).Updated);
+    }
+
+    [Fact]
+    public async Task FounderWhoseCuratorshipWasRevoked_HasNoCapabilityAtAll()
+    {
+        var f = Create();
+        var ct = CancellationToken.None;
+        var foundings = new InMemoryTerritoryFoundingRepository(f.Shared);
+        var evaluator = Evaluator(f, foundings);
+        var ana = Guid.NewGuid();
+        Assert.True((await f.Service.FoundAsync(ana, f.Territory.Id, InsideFarFromCenterLat, InsideFarFromCenterLng, ct)).IsSuccess);
+
+        // A eleição não escolheu a fundadora: a curadoria provisória é revogada antes de o território se firmar.
+        var membership = await f.Memberships.GetByUserAndTerritoryAsync(ana, f.Territory.Id, ct);
+        var capability = (await f.Capabilities.GetActiveByMembershipIdAsync(membership!.Id, ct)).Single(c => c.CapabilityType == MembershipCapabilityType.Curator);
+        capability.Revoke(DateTime.UtcNow);
+        await f.Capabilities.UpdateAsync(capability, ct);
+
+        Assert.False(await evaluator.HasFullCapabilityAsync(ana, f.Territory.Id, MembershipCapabilityType.Curator, ct));
+        Assert.False(await evaluator.IsProvisionalCuratorAsync(ana, f.Territory.Id, ct));
+    }
+
+    [Fact]
     public async Task Founding_EndsAtTheResidentGoal_OrTheDeadline()
     {
         var f = Create(new TerritoryFoundingOptions { ResidentGoal = 2, MaxDays = 30 });

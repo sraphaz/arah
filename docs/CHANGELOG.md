@@ -9,6 +9,17 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Segurança — curadoria só no próprio território e curadoria provisória limitada (2026-12-08)
+
+Correções da auditoria de 08/12 (spec `SEC-auditoria-2026-12`), parte 1:
+
+- **A1/A2**: pedido de residência e caso de moderação de outro território passam a ser 404 (antes a curadoria de qualquer território decidia com o id).
+- **A3**: a curadoria provisória da fundação (dada só pela localização informada pelo app) não decide residência, moderação, créditos, taxas, equipe financeira nem pedidos abertos de morador até a eleição. Recursos, validação de lugares e alertas e convites seguem liberados. A tela de Gestão explica isso.
+- **M3**: sugerir território exige login e no máximo 500 pontos de contorno.
+- **M4**: no máximo 3 bairros novos por pessoa em 24 h (acima disso entra no município); consultas ao Nominatim com cache por ponto e um pedido por segundo.
+- **B1/B2**: métricas de cache e configuração de armazenamento só para a administração do sistema.
+- **B6**: dono de grupo não adiciona quem tem bloqueio com ele nem quem não tem vínculo com o território do grupo.
+
 ### Alterado — entrada direta no território do bairro, sem escolher e sem aprovação (2026-12-06)
 
 - Depois do login, o app entra sozinho no território do bairro onde a pessoa está (localização + OpenStreetMap). Bairro que ainda não existe passa a existir na hora, como filho do município do IBGE; sem bairro, o município. O mesmo bairro nunca vira dois territórios (`neighborhood_territories`).

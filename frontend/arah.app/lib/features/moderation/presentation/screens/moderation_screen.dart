@@ -9,6 +9,7 @@ import '../../../../core/providers/current_territory_name_provider.dart';
 import '../../../../core/providers/territory_provider.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../founding/presentation/founding_providers.dart';
 import '../../../membership/presentation/providers/residency_requests_provider.dart';
 import '../../data/models/work_item.dart';
 import '../providers/moderation_provider.dart';
@@ -68,6 +69,24 @@ class ModerationScreen extends ConsumerWidget {
           ],
         ),
       ),
+      // Curadoria provisória da fundação: até a eleição, decisões que afetam outras pessoas
+      // (moradores, moderação, créditos, equipe financeira, taxas) ficam com a administração.
+      if (ref.watch(currentTerritoryFoundingProvider) case final founding?
+          when founding.isFounder && (founding.isFounding || founding.isElectionDue)) ...[
+        const SizedBox(height: ArahSpace.sm),
+        ArahCard(
+          key: const ValueKey('provisional-curator-note'),
+          padding: const EdgeInsets.all(ArahSpace.md),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const ArahIconTile(symbol: 'how_to_vote', tone: ArahTone.neutral, size: 32),
+              const SizedBox(width: ArahSpace.md),
+              Expanded(child: Text(l10n.provisionalCuratorNote, style: context.type.small)),
+            ],
+          ),
+        ),
+      ],
       const SizedBox(height: ArahSpace.lg),
       Row(
         children: [

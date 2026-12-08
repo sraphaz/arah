@@ -667,6 +667,12 @@
       "max": {}
     }
   },
+  "composerUnreadablePhotos": "{count} foto(s) não abriram (formato não suportado, como HEIC). Escolha outras.",
+  "@composerUnreadablePhotos": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "composerUploading": "Enviando fotos ({progress})…",
   "@composerUploading": {
     "placeholders": {

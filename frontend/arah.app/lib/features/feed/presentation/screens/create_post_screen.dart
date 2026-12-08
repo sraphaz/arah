@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -65,42 +66,70 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
   Future<void> _pickFromGallery() async {
     final remaining = _draft.remaining;
     if (remaining <= 0) return;
+    List<XFile> picked;
     try {
       // Como no Instagram: várias fotos de uma vez, na ordem em que foram tocadas.
-      final picked = remaining == 1
+      picked = remaining == 1
           ? [if (await _imagePicker.pickImage(source: ImageSource.gallery, maxWidth: 2160, imageQuality: 92) case final f?) f]
-          : await _imagePicker.pickMultiImage(limit: remaining, maxWidth: 2160, imageQuality: 92);
-      await _addPicked(picked);
-    } catch (_) {
+          : await _pickMany(remaining);
+    } catch (e) {
+      debugPrint('Seletor de fotos falhou: $e');
       if (mounted) showErrorSnackBar(context, AppLocalizations.of(context)!.errorPickImage);
+      return;
+    }
+    await _addPicked(picked);
+  }
+
+  /// No navegador o limite não é aplicado pelo seletor (e não pode ser repassado): escolhe livre e o
+  /// rascunho fica com as primeiras, avisando das que sobraram. No celular, o seletor já limita.
+  Future<List<XFile>> _pickMany(int remaining) async {
+    if (kIsWeb) return _imagePicker.pickMultiImage(maxWidth: 2160, imageQuality: 92);
+    try {
+      return await _imagePicker.pickMultiImage(limit: remaining, maxWidth: 2160, imageQuality: 92);
+    } on ArgumentError {
+      return _imagePicker.pickMultiImage(maxWidth: 2160, imageQuality: 92);
     }
   }
 
   Future<void> _pickFromCamera() async {
     if (_draft.isFull) return;
+    XFile? picked;
     try {
-      final picked = await _imagePicker.pickImage(source: ImageSource.camera, maxWidth: 2160, imageQuality: 92);
-      await _addPicked([if (picked != null) picked]);
-    } catch (_) {
+      picked = await _imagePicker.pickImage(source: ImageSource.camera, maxWidth: 2160, imageQuality: 92);
+    } catch (e) {
       // Permissão negada ou câmera indisponível: mantém o rascunho e avisa.
+      debugPrint('Câmera falhou: $e');
       if (mounted) showErrorSnackBar(context, AppLocalizations.of(context)!.errorPickImage);
+      return;
     }
+    await _addPicked([if (picked != null) picked]);
   }
 
-  // Lê os bytes (funciona no navegador e no celular) e o tamanho de cada foto.
+  // Lê os bytes (funciona no navegador e no celular) e o tamanho de cada foto. Uma foto que o aparelho
+  // não consegue abrir (ex.: HEIC no navegador do computador) fica de fora sem derrubar as outras.
   Future<void> _addPicked(List<XFile> files) async {
     if (files.isEmpty) return;
     setState(() => _loadingPhotos = true);
+    var unreadable = 0;
     try {
       final photos = <PostPhoto>[];
       for (final file in files) {
-        final bytes = await file.readAsBytes();
-        final size = await imageSize(bytes);
-        photos.add(PostPhoto(bytes: bytes, width: size.width.toInt(), height: size.height.toInt()));
+        try {
+          final bytes = await file.readAsBytes();
+          final size = await imageSize(bytes);
+          photos.add(PostPhoto(bytes: bytes, width: size.width.toInt(), height: size.height.toInt()));
+        } catch (e) {
+          debugPrint('Foto não lida (${file.name}): $e');
+          unreadable++;
+        }
       }
       final skipped = _draft.addAll(photos);
-      if (skipped > 0 && mounted) {
-        showErrorSnackBar(context, AppLocalizations.of(context)!.composerTooMany('${_draft.maxPhotos}'));
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context)!;
+      if (unreadable > 0) {
+        showErrorSnackBar(context, l10n.composerUnreadablePhotos('$unreadable'));
+      } else if (skipped > 0) {
+        showErrorSnackBar(context, l10n.composerTooMany('${_draft.maxPhotos}'));
       }
     } finally {
       if (mounted) setState(() => _loadingPhotos = false);

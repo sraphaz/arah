@@ -1786,6 +1786,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String composerUnreadablePhotos(String count) {
+    return '$count photo(s) could not be opened (unsupported format, such as HEIC). Pick others.';
+  }
+
+  @override
   String composerUploading(String progress) {
     return 'Uploading photos ($progress)…';
   }

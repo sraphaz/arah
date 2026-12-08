@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — publicar com várias fotos pelo navegador (2026-12-08)
+
+- No site, escolher mais de uma foto mostrava "Confira as permissões do app" e não montava o carrossel. O seletor do navegador não aplica o limite de fotos: agora a escolha é livre e o post fica com as primeiras 10, avisando das que sobraram.
+- Uma foto que o aparelho não consegue abrir (ex.: HEIC no navegador do computador) fica de fora sem derrubar as outras, com aviso próprio em vez da mensagem de permissão. O erro real vai para o console.
+- Teste de ponta a ponta no navegador (`composer-photos.smoke.spec.js`): escolhe 3 fotos reais (JPEG e PNG) e confere o carrossel "1/3".
+
 ### Adicionado — território que já nasce com mapa: fontes de dados abertos por território (2026-12-08)
 
 - Cada fonte de dados abertos vira uma funcionalidade do território: nasce ligada, com frequência própria (padrão, mínimo e máximo). Catálogo com 14 fontes (OpenStreetMap, Overture, Foursquare, Cadastur, IBGE CNEFE, CNUC, CNPJ, MapBiomas, GBIF, Wikidata, INMET, INPE Queimadas, Defesa Civil, Open-Meteo).

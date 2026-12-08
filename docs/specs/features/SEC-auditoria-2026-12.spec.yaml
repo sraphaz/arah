@@ -45,8 +45,8 @@ acceptance:
     covered_by: "FullyQualifiedName~TerritoryEntryServiceTests.NewNeighborhoods_ArePerPersonLimited|FullyQualifiedName~NeighborhoodQuotaTests|FullyQualifiedName~NominatimGateTests"
   - id: AC-SEC-M5
     then: "link de mídia só para quem pode ver o dono (post, conversa, perfil), com validade curta"
-    status: pending
-    covered_by: "FullyQualifiedName~MediaAccessTests"
+    status: covered
+    covered_by: "FullyQualifiedName~MediaAccessTests|FullyQualifiedName~MediaControllerTests"
   - id: AC-SEC-M6
     then: "conta por e-mail e senha confirma o e-mail antes de publicar, vender ou pedir residência"
     status: covered
@@ -69,11 +69,11 @@ acceptance:
     covered_by: "FullyQualifiedName~SessionRevocationTests"
   - id: AC-SEC-B4
     then: "upload confere os primeiros bytes do arquivo contra o tipo declarado"
-    status: pending
+    status: covered
     covered_by: "FullyQualifiedName~MediaContentSniffingTests"
   - id: AC-SEC-B5
     then: "app web publicado com CSP, X-Frame-Options, nosniff, Referrer-Policy e Permissions-Policy"
-    status: pending
+    status: covered
     covered_by: "infrastructure/gcp-free/deploy-web-hosting.py"
   - id: AC-SEC-B6
     then: "dono de grupo não adiciona quem bloqueou (ou foi bloqueado) nem quem não tem vínculo com o território do grupo"

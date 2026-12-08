@@ -20,13 +20,16 @@ public sealed class MediaController : ControllerBase
 {
     private readonly MediaService _mediaService;
     private readonly CurrentUserAccessor _currentUserAccessor;
+    private readonly MediaAccessService _mediaAccess;
 
     public MediaController(
         MediaService mediaService,
-        CurrentUserAccessor currentUserAccessor)
+        CurrentUserAccessor currentUserAccessor,
+        MediaAccessService mediaAccess)
     {
         _mediaService = mediaService;
         _currentUserAccessor = currentUserAccessor;
+        _mediaAccess = mediaAccess;
     }
 
     /// <summary>
@@ -89,22 +92,26 @@ public sealed class MediaController : ControllerBase
     }
 
     /// <summary>
-    /// Faz download de uma mídia.
+    /// Faz download de uma mídia. Exige login e que a pessoa possa ver o dono da mídia (post, conversa,
+    /// perfil...); quem não pode recebe 404, como se a mídia não existisse. Link assinado de 15 minutos.
     /// </summary>
     [HttpGet("{id:guid}")]
     [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DownloadMedia(
         [FromRoute] Guid id,
         CancellationToken cancellationToken)
     {
-        var mediaAsset = await _mediaService.GetMediaAssetAsync(id, cancellationToken);
-        if (mediaAsset is null || mediaAsset.IsDeleted)
+        var (visibleAsset, denied) = await VisibleAssetAsync(id, cancellationToken);
+        if (denied is not null || visibleAsset is null)
         {
-            return NotFound(new { error = "Mídia não encontrada." });
+            return denied ?? NotFound();
         }
 
-        var urlResult = await _mediaService.GetMediaUrlAsync(id, null, cancellationToken);
+        var mediaAsset = visibleAsset;
+
+        var urlResult = await _mediaService.GetMediaUrlAsync(id, MediaAccessService.DirectLinkTtl, cancellationToken);
         if (urlResult.IsFailure)
         {
             return NotFound(new { error = urlResult.Error });
@@ -124,21 +131,43 @@ public sealed class MediaController : ControllerBase
         return Redirect(url);
     }
 
+    /// <summary>A mídia, se existe e a pessoa logada pode vê-la; senão a resposta (401 ou 404).</summary>
+    private async Task<(MediaAsset? Asset, IActionResult? Denied)> VisibleAssetAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var userContext = await _currentUserAccessor.GetAsync(Request, cancellationToken);
+        if (userContext.Status != TokenStatus.Valid || userContext.User is null)
+        {
+            return (null, Unauthorized());
+        }
+
+        var mediaAsset = await _mediaService.GetMediaAssetAsync(id, cancellationToken);
+        if (mediaAsset is null || mediaAsset.IsDeleted ||
+            !await _mediaAccess.CanViewAsync(mediaAsset, userContext.User.Id, cancellationToken))
+        {
+            return (null, NotFound(new { error = "Mídia não encontrada." }));
+        }
+
+        return (mediaAsset, null);
+    }
+
     /// <summary>
-    /// Obtém informações sobre uma mídia.
+    /// Obtém informações sobre uma mídia (mesmas regras de acesso do download).
     /// </summary>
     [HttpGet("{id:guid}/info")]
     [ProducesResponseType(typeof(MediaAssetResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<MediaAssetResponse>> GetMediaInfo(
         [FromRoute] Guid id,
         CancellationToken cancellationToken)
     {
-        var mediaAsset = await _mediaService.GetMediaAssetAsync(id, cancellationToken);
-        if (mediaAsset is null)
+        var (visibleAsset, denied) = await VisibleAssetAsync(id, cancellationToken);
+        if (denied is not null || visibleAsset is null)
         {
-            return NotFound(new { error = "Mídia não encontrada." });
+            return (ActionResult?)denied ?? NotFound();
         }
+
+        var mediaAsset = visibleAsset;
 
         var response = new MediaAssetResponse(
             mediaAsset.Id,

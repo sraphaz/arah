@@ -46,6 +46,15 @@ Correções da auditoria de 08/12 (spec `SEC-auditoria-2026-12`), parte 2:
 - API: lugar validado passa a ser público (antes continuava só para moradores e o visitante não o via).
 - Testes: `curation_validations_test.dart` (fila e decisão) e `MapServiceEdgeCasesTests.ValidateAsync_Validated_MakesThePlaceVisibleToVisitors`.
 
+### Segurança — mídia e app web (2026-12-08)
+
+Correções da auditoria de 08/12 (spec `SEC-auditoria-2026-12`), parte 3:
+
+- **M5**: `GET media/{id}` e `media/{id}/info` exigem login e só abrem para quem pode ver o dono da mídia: quem enviou, participante ativo da conversa, quem vê o post (publicado; "só moradores" exige ser morador). Quem não pode recebe 404. O link assinado do download direto vale 15 minutos; os links nas respostas valem 2 h (antes 24 h) e ficam no cache por 1 h.
+- **B4**: o upload confere os primeiros bytes do arquivo contra o tipo declarado (JPEG, PNG, WebP, MP4/MOV, MP3, WAV, OGG).
+- **B5**: o app web sai com `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy` e `Permissions-Policy` (`deploy-web-hosting.py`); o teste de fumaça confere os cabeçalhos e a foto sem login.
+- Testes: `MediaAccessTests`, `MediaControllerTests` (401 sem login) e `MediaContentSniffingTests`.
+
 ### Corrigido — mapa vazio no Postgres: tabelas do feed nunca criadas (2026-12-06)
 
 - `post_geo_anchors` e `post_assets` são usadas pelo módulo de feed, mas nenhuma migração as criava (só as migrações do `ArahDbContext` rodam). No piloto, `GET map/pins` respondia 500 ("relation post_geo_anchors does not exist") e o mapa ficava sem pontos. A migração `20261206120000_CreatePostGeoAnchorsAndPostAssets` cria as duas. Conferidas as 107 tabelas mapeadas pelos módulos: eram as únicas faltando. Relatado no teste do piloto (pin no mapa).

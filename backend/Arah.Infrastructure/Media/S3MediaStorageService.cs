@@ -129,7 +129,7 @@ public sealed class S3MediaStorageService : IMediaStorageService, IDisposable
         {
             BucketName = _bucketName,
             Key = storageKey,
-            Expires = DateTime.UtcNow.Add(expiresIn ?? TimeSpan.FromHours(24)),
+            Expires = DateTime.UtcNow.Add(expiresIn ?? TimeSpan.FromHours(2)),
             Verb = HttpVerb.GET
         };
 

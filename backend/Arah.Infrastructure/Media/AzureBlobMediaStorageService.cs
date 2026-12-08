@@ -121,7 +121,7 @@ public sealed class AzureBlobMediaStorageService : IMediaStorageService
                 BlobContainerName = _containerName,
                 BlobName = storageKey,
                 Resource = "b", // Blob
-                ExpiresOn = DateTimeOffset.UtcNow.Add(expiresIn ?? TimeSpan.FromHours(24))
+                ExpiresOn = DateTimeOffset.UtcNow.Add(expiresIn ?? TimeSpan.FromHours(2))
             };
 
             sasBuilder.SetPermissions(BlobSasPermissions.Read);

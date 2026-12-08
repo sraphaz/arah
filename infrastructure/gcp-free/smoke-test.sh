@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Teste de fumaça do piloto: saúde, login social protegido, cadastro, envio e leitura de foto no
-# armazenamento, e exclusão da conta de teste (LGPD). Uso: API=https://... bash smoke-test.sh
+# armazenamento, e exclusão da conta de teste (LGPD). Uso: API=https://... [WEB=https://...] bash smoke-test.sh
 set -uo pipefail
 : "${API:?defina API}"
 ok() { printf '  \033[32mOK\033[0m %s\n' "$*"; }; ko() { printf '  \033[31mFALHOU\033[0m %s\n' "$*"; FAIL=1; }
@@ -22,6 +22,15 @@ code=$(echo "$UP" | tail -1); ID=$(echo "$UP" | head -1 | python3 -c 'import jso
 if [ -n "$ID" ]; then
   code=$(curl -s -L -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $TOKEN" "$API/api/v1/media/$ID")
   [ "$code" = 200 ] && ok "leitura da foto" || ko "leitura da foto ($code)"
+  code=$(curl -s -o /dev/null -w '%{http_code}' "$API/api/v1/media/$ID")
+  [ "$code" = 401 ] && ok "foto sem login recusada" || ko "foto sem login ($code)"
+fi
+# App web (opcional, WEB=https://...): cabeçalhos de segurança.
+if [ -n "${WEB:-}" ]; then
+  H=$(curl -sI "$WEB/" | tr -d '\r')
+  for h in content-security-policy x-frame-options x-content-type-options referrer-policy permissions-policy; do
+    echo "$H" | grep -qi "^$h:" && ok "web: $h" || ko "web sem $h"
+  done
 fi
 code=$(curl -s -o /dev/null -w '%{http_code}' -X DELETE -H "Authorization: Bearer $TOKEN" "$API/api/v1/users/me")
 case "$code" in 200|202|204) ok "conta de teste excluída";; *) ko "exclusão da conta de teste ($code)";; esac

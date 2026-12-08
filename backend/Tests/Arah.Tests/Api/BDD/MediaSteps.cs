@@ -1196,13 +1196,17 @@ public sealed class MediaSteps
         {
             // Criar vídeo do tamanho especificado
             fileBytes = new byte[sizeBytes];
-            // Adicionar cabeçalho MP4 básico (opcional)
-            if (sizeBytes >= 4)
+            // Cabeçalho MP4: tamanho do box + "ftyp" (a validação confere os primeiros bytes contra o tipo)
+            if (sizeBytes >= 8)
             {
                 fileBytes[0] = 0x00;
                 fileBytes[1] = 0x00;
                 fileBytes[2] = 0x00;
                 fileBytes[3] = 0x20; // Tamanho do box
+                fileBytes[4] = 0x66; // f
+                fileBytes[5] = 0x74; // t
+                fileBytes[6] = 0x79; // y
+                fileBytes[7] = 0x70; // p
             }
         }
         else

@@ -28,7 +28,7 @@ public sealed class CachedMediaStorageService : IMediaStorageService
         _distributedCache = distributedCache;
         _logger = logger;
         _enableCache = enableCache && distributedCache != null;
-        _cacheExpiration = cacheExpiration ?? TimeSpan.FromHours(24);
+        _cacheExpiration = cacheExpiration ?? TimeSpan.FromHours(1);
     }
 
     public Task<string> UploadAsync(Stream stream, string mimeType, string fileName, CancellationToken cancellationToken = default)

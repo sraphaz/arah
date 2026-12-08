@@ -99,7 +99,7 @@ public sealed class MediaStorageOptions
 
     // Cache Configuration
     public bool EnableUrlCache { get; set; } = true;
-    public TimeSpan? UrlCacheExpiration { get; set; } = TimeSpan.FromHours(24);
+    public TimeSpan? UrlCacheExpiration { get; set; } = TimeSpan.FromHours(1);
 
     // Async Processing Configuration
     public bool EnableAsyncProcessing { get; set; } = true;

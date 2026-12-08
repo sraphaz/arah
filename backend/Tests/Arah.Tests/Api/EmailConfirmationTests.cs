@@ -19,8 +19,8 @@ namespace Arah.Tests.Api;
 public sealed class EmailConfirmationTests
 {
     private static WebApplicationFactory<Program> Factory(ApiFactory baseFactory) =>
-        baseFactory.WithWebHostBuilder(b => b.ConfigureAppConfiguration((_, config) =>
-            config.AddInMemoryCollection(new Dictionary<string, string?> { ["Auth:EmailConfirmation:Required"] = "true" })));
+        baseFactory.WithWebHostBuilder(b => b.ConfigureServices(services =>
+            services.AddSingleton(new EmailConfirmationOptions { Required = true })));
 
     private static async Task<(HttpClient client, Guid userId)> SignUp(WebApplicationFactory<Program> factory, string email)
     {

@@ -4,6 +4,7 @@ using Arah.Api.Contracts.Auth;
 using Arah.Api.Controllers;
 using System.Security.Claims;
 using Arah.Api.Extensions;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Xunit;
@@ -94,7 +95,9 @@ public sealed class RateLimitPartitionTests
     [Fact]
     public async Task WrongPasswords_LockThatEmail_ForAWhile()
     {
-        using var factory = new ApiFactory();
+        // Limite por IP de autenticação alto aqui: o que se testa é o limite por conta.
+        using var baseFactory = new ApiFactory();
+        using var factory = baseFactory.WithWebHostBuilder(b => b.UseSetting("RateLimiting:Policies:auth:PermitLimit", "100"));
         using var client = factory.CreateClient();
         var signup = await client.PostAsJsonAsync("api/v1/auth/signup", new SignUpRequest("trava-login@example.com", "Trava", "senha-certa-1"));
         Assert.Equal(HttpStatusCode.OK, signup.StatusCode);

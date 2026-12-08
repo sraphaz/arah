@@ -346,14 +346,9 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
                 if (!_draft.isFull)
                   Padding(
                     padding: const EdgeInsets.only(left: 6),
-                    child: SizedBox(
-                      width: 68,
-                      child: ArahMediaButton(
-                        key: const ValueKey('post-add-more'),
-                        symbol: 'add_a_photo',
-                        label: l10n.composerAddMore,
-                        onTap: busy ? null : _pickFromGallery,
-                      ),
+                    child: _AddTile(
+                      label: l10n.composerAddMore,
+                      onTap: busy ? null : _pickFromGallery,
                     ),
                   ),
               ],
@@ -361,6 +356,43 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Mais fotos, no fim da fila (do tamanho de uma miniatura).
+class _AddTile extends StatelessWidget {
+  const _AddTile({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Material(
+          color: ArahColors.card,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(ArahRadius.input),
+            side: const BorderSide(color: ArahColors.lineHi),
+          ),
+          child: InkWell(
+            key: const ValueKey('post-add-more'),
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(ArahRadius.input),
+            child: const SizedBox(
+              width: 64,
+              height: 64,
+              child: Center(child: ArahMaterialSymbol('add_a_photo', size: 22, color: ArahColors.canopy)),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

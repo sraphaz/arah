@@ -1,0 +1,49 @@
+name: Fontes de dados — teste ao vivo (Socorro)
+
+# Testa as fontes de dados abertos contra os serviços reais (IBGE, OpenStreetMap/Overpass, INPE, INMET)
+# no território de Socorro (SP). Fica fora do CI normal porque depende da internet e de terceiros.
+# O resumo (lugares por tipo/ícone e alertas) aparece na página do job.
+
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "backend/Arah.Application/Services/DataSources/**"
+      - "backend/Arah.Infrastructure/DataSources/**"
+      - "backend/Arah.Domain/DataSources/**"
+      - "backend/Tests/Arah.Tests/Infrastructure/DataSourcesLiveSmokeTests.cs"
+      - ".github/workflows/data-sources-live.yml"
+  schedule:
+    # Toda segunda, 9h17 em Brasília: avisa se alguma fonte mudou de formato ou saiu do ar.
+    - cron: "17 12 * * 1"
+
+jobs:
+  socorro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      DOTNET_NOLOGO: true
+      ARAH_LIVE_SMOKE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+          cache: true
+          cache-dependency-path: |
+            backend/**/packages.lock.json
+      - name: Build
+        run: dotnet build backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release
+      - name: Socorro ao vivo
+        run: |
+          dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj \
+            --no-build \
+            --configuration Release \
+            --filter "Category=LiveSmoke" \
+            --logger "console;verbosity=detailed"

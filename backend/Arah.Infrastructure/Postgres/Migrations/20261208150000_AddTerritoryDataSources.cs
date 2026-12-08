@@ -61,6 +61,9 @@ namespace Arah.Infrastructure.Postgres.Migrations
                     CONSTRAINT "FK_territory_source_alerts_territories_TerritoryId" FOREIGN KEY ("TerritoryId")
                         REFERENCES territories ("Id") ON DELETE CASCADE
                 );
+                -- Tipo específico do lugar (ícone e filtro do mapa): cachoeira, comida, hospedagem...
+                ALTER TABLE map_entities ADD COLUMN IF NOT EXISTS "Kind" character varying(40) NULL;
+
                 CREATE INDEX IF NOT EXISTS "IX_territory_source_alerts_open"
                     ON territory_source_alerts ("TerritoryId", "SourceCode", "ExpiresAtUtc") WHERE NOT "Hidden";
                 """);
@@ -70,6 +73,7 @@ namespace Arah.Infrastructure.Postgres.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.Sql("""
+                ALTER TABLE map_entities DROP COLUMN IF EXISTS "Kind";
                 DROP TABLE IF EXISTS territory_source_alerts;
                 DROP TABLE IF EXISTS seeded_map_entity_links;
                 DROP TABLE IF EXISTS territory_data_sources;

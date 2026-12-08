@@ -10418,6 +10418,60 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{count} dias'**
   String dataSourcesDays(String count);
+
+  /// No description provided for @mapFilterNature.
+  ///
+  /// In pt, this message translates to:
+  /// **'Natureza'**
+  String get mapFilterNature;
+
+  /// No description provided for @mapFilterFood.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comer'**
+  String get mapFilterFood;
+
+  /// No description provided for @mapFilterLodging.
+  ///
+  /// In pt, this message translates to:
+  /// **'Hospedagem'**
+  String get mapFilterLodging;
+
+  /// No description provided for @mapFilterShopping.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compras'**
+  String get mapFilterShopping;
+
+  /// No description provided for @mapFilterHealth.
+  ///
+  /// In pt, this message translates to:
+  /// **'Saúde'**
+  String get mapFilterHealth;
+
+  /// No description provided for @mapFilterServices.
+  ///
+  /// In pt, this message translates to:
+  /// **'Serviços'**
+  String get mapFilterServices;
+
+  /// No description provided for @mapFilterTours.
+  ///
+  /// In pt, this message translates to:
+  /// **'Passeios'**
+  String get mapFilterTours;
+
+  /// No description provided for @mapFilterAlerts.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alertas'**
+  String get mapFilterAlerts;
+
+  /// No description provided for @mapFilterEvents.
+  ///
+  /// In pt, this message translates to:
+  /// **'Eventos'**
+  String get mapFilterEvents;
 }
 
 class _AppLocalizationsDelegate

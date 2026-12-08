@@ -28,6 +28,7 @@ public sealed class MapDbContext : DbContext
             entity.Property(e => e.Visibility).HasConversion<int>();
             entity.Property(e => e.ConfirmationCount).IsRequired();
             entity.Property(e => e.CreatedAtUtc).HasColumnType("timestamp with time zone");
+            entity.Property(e => e.Kind).HasMaxLength(40);
             entity.Property(e => e.RowVersion).IsRowVersion();
             entity.HasIndex(e => e.TerritoryId);
             entity.HasIndex(e => new { e.TerritoryId, e.Status });

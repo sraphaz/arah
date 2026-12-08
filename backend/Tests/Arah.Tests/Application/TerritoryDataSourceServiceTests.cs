@@ -133,8 +133,8 @@ public sealed class TerritoryDataSourceServiceTests
         }
     }
 
-    private static ExternalPlace Place(string id, string name, string category = "espaço natural", double dLat = 0, double dLng = 0) =>
-        new($"node/{id}", name, category, Lat + dLat, Lng + dLng);
+    private static ExternalPlace Place(string id, string name, string category = "espaço natural", double dLat = 0, double dLng = 0, string? kind = null) =>
+        new($"node/{id}", name, category, Lat + dLat, Lng + dLng, kind);
 
     [Fact]
     public void Catalog_EverySourceIsOnByDefault_WithCoherentLimits()
@@ -155,7 +155,7 @@ public sealed class TerritoryDataSourceServiceTests
     public async Task RunDue_NewTerritory_SeedsPlacesAsPublicSuggestions_AndNextRunDoesNotDuplicate()
     {
         var f = new Fixture();
-        f.Connector.Places.Add(Place("1", "Cachoeira do Teste Um"));
+        f.Connector.Places.Add(Place("1", "Cachoeira do Teste Um", kind: MapPlaceKind.Waterfall));
         f.Connector.Places.Add(Place("2", "Padaria do Teste", "estabelecimento", 0.002, 0.002));
         f.Connector.Places.Add(Place("far", "Lugar Longe Demais", dLat: 0.5)); // ~55 km: fora do território
 
@@ -169,6 +169,7 @@ public sealed class TerritoryDataSourceServiceTests
             Assert.Equal(MapEntityStatus.Suggested, e.Status);
             Assert.Equal(MapEntityVisibility.Public, e.Visibility);
         });
+        Assert.Equal(MapPlaceKind.Waterfall, seeded.Single(e => e.Name == "Cachoeira do Teste Um").Kind);
         var setting = await f.Store.GetSettingAsync(TerritoryA, "osm", CancellationToken.None);
         Assert.Equal(TerritoryDataSourceSetting.StatusOk, setting!.LastStatus);
         Assert.Equal(2, setting.LastItemCount);

@@ -5610,4 +5610,31 @@ class AppLocalizationsPt extends AppLocalizations {
   String dataSourcesDays(String count) {
     return '${count} dias';
   }
+
+  @override
+  String get mapFilterNature => 'Natureza';
+
+  @override
+  String get mapFilterFood => 'Comer';
+
+  @override
+  String get mapFilterLodging => 'Hospedagem';
+
+  @override
+  String get mapFilterShopping => 'Compras';
+
+  @override
+  String get mapFilterHealth => 'Saúde';
+
+  @override
+  String get mapFilterServices => 'Serviços';
+
+  @override
+  String get mapFilterTours => 'Passeios';
+
+  @override
+  String get mapFilterAlerts => 'Alertas';
+
+  @override
+  String get mapFilterEvents => 'Eventos';
 }

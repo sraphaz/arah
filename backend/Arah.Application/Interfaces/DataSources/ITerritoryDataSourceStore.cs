@@ -51,8 +51,11 @@ public interface ITerritoryDataSourceStore
     Task MarkAlertPostsHiddenAsync(Guid territoryId, IReadOnlyCollection<Guid> postIds, CancellationToken cancellationToken);
 }
 
-/// <summary>Um lugar como a fonte externa o descreve, já na categoria do mapa do Arah.</summary>
-public sealed record ExternalPlace(string ExternalId, string Name, string Category, double Latitude, double Longitude);
+/// <summary>
+/// Um lugar como a fonte externa o descreve, já na categoria do mapa do Arah e, quando dá, com o tipo
+/// específico (cachoeira, comida, hospedagem...) para o ícone e o filtro.
+/// </summary>
+public sealed record ExternalPlace(string ExternalId, string Name, string Category, double Latitude, double Longitude, string? Kind = null);
 
 /// <summary>Um ponto (latitude, longitude) de um alerta.</summary>
 public sealed record AlertPoint(double Latitude, double Longitude);

@@ -20,6 +20,7 @@ import '../../../territories/data/repositories/territories_repository.dart';
 import '../../../territories/presentation/providers/territories_list_provider.dart';
 import '../providers/map_pins_provider.dart';
 import '../../data/models/map_pin.dart';
+import '../../domain/map_categories.dart';
 import '../../domain/territory_geo.dart';
 import '../../../assets/data/models/asset_item.dart';
 import 'map_deep_link.dart';
@@ -71,11 +72,14 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final suggested = hasTerritoryId(territoryId) && pinsFilter == MapPinsFilter.all
         ? ref.watch(suggestedPinsProvider(territoryId!))
         : const <MapPin>[];
-    final pins = [
+    final allPins = [
       ...pinsAsync.valueOrNull ?? const <MapPin>[],
       ...suggested.where((p) => !(pinsAsync.valueOrNull ?? const <MapPin>[])
           .any((q) => q.entityId != null && q.entityId == p.entityId)),
     ];
+    // Chips do topo (estilo Google Maps): filtram no aparelho, sem nova consulta.
+    final category = pinsFilter == MapPinsFilter.all ? ref.watch(mapCategoryFilterProvider) : null;
+    final pins = filterPinsByCategory(allPins, category);
 
     return ArahPage(
       title: l10n.map,
@@ -149,19 +153,41 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                     child: Row(
                       children: [
                         ArahChip(
+                          key: const ValueKey('map-filter-all'),
                           label: l10n.mapFilterAll,
-                          active: pinsFilter == MapPinsFilter.all,
-                          onTap: () => ref.read(mapPinsFilterProvider.notifier).state =
-                              MapPinsFilter.all,
+                          active: pinsFilter == MapPinsFilter.all && category == null,
+                          onTap: () {
+                            ref.read(mapPinsFilterProvider.notifier).state = MapPinsFilter.all;
+                            ref.read(mapCategoryFilterProvider.notifier).state = null;
+                          },
                         ),
+                        for (final style in mapCategoryStyles) ...[
+                          const SizedBox(width: ArahSpace.sm),
+                          ArahChip(
+                            key: ValueKey('map-filter-${style.category.name}'),
+                            label: style.label(l10n),
+                            symbol: style.symbol,
+                            tone: style.tone,
+                            active: category == style.category,
+                            onTap: () {
+                              ref.read(mapPinsFilterProvider.notifier).state = MapPinsFilter.all;
+                              // Tocar no chip ativo volta para "Todos".
+                              ref.read(mapCategoryFilterProvider.notifier).state =
+                                  category == style.category ? null : style.category;
+                            },
+                          ),
+                        ],
                         const SizedBox(width: ArahSpace.sm),
                         ArahChip(
+                          key: const ValueKey('map-filter-water'),
                           label: l10n.mapFilterWaterBodies,
                           symbol: 'water_drop',
                           tone: ArahTone.water,
                           active: pinsFilter == MapPinsFilter.waterBodies,
-                          onTap: () => ref.read(mapPinsFilterProvider.notifier).state =
-                              MapPinsFilter.waterBodies,
+                          onTap: () {
+                            ref.read(mapCategoryFilterProvider.notifier).state = null;
+                            ref.read(mapPinsFilterProvider.notifier).state = MapPinsFilter.waterBodies;
+                          },
                         ),
                       ],
                     ),
@@ -214,9 +240,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                         ? territoryDetail!.name
                         : ref.watch(currentTerritoryNameProvider),
                     pointsLabel: pinsAsync.when(
-                      data: (list) => list.length == 1
+                      data: (_) => pins.length == 1
                           ? l10n.mapPointsOne
-                          : l10n.mapPointsCount('${list.length}'),
+                          : l10n.mapPointsCount('${pins.length}'),
                       // Falha ao carregar não é "0 pontos".
                       error: (_, __) => l10n.mapPointsUnavailable,
                       loading: () => '',
@@ -549,7 +575,40 @@ String mapPinSymbol(String type) {
     case 'alert':
       return 'warning';
     case 'viewpoint':
+    case 'peak':
       return 'landscape';
+    case 'beach':
+      return 'beach_access';
+    case 'nature':
+      return 'eco';
+    case 'park':
+      return 'park';
+    case 'camping':
+      return 'camping';
+    case 'lodging':
+      return 'bedroom_parent';
+    case 'food':
+      return 'lunch_dining';
+    case 'shop':
+      return 'shopping_basket';
+    case 'health':
+      return 'volunteer_activism';
+    case 'school':
+      return 'school';
+    case 'worship':
+      return 'church';
+    case 'government':
+      return 'account_balance';
+    case 'bank':
+      return 'payments';
+    case 'fuel':
+      return 'directions_car';
+    case 'attraction':
+      return 'star';
+    case 'sport':
+      return 'emoji_events';
+    case 'service':
+      return 'storefront';
     case 'river':
     case 'stream':
     case 'spring':

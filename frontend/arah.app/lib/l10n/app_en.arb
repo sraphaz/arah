@@ -1957,5 +1957,14 @@
   "dataSourcesMinutes": "{count} min",
   "dataSourcesHours": "{count} h",
   "dataSourcesOneDay": "1 day",
-  "dataSourcesDays": "{count} days"
+  "dataSourcesDays": "{count} days",
+  "mapFilterNature": "Nature",
+  "mapFilterFood": "Food",
+  "mapFilterLodging": "Lodging",
+  "mapFilterShopping": "Shopping",
+  "mapFilterHealth": "Health",
+  "mapFilterServices": "Services",
+  "mapFilterTours": "Things to do",
+  "mapFilterAlerts": "Alerts",
+  "mapFilterEvents": "Events"
 }

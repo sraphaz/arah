@@ -1,5 +1,5 @@
 id: F14-semeadura-dados-abertos
-version: "1.1.0"
+version: "1.2.0"
 title: "FASE14 — Território que já nasce com mapa (fontes de dados abertos por território)"
 owner: backend
 status: active
@@ -77,6 +77,20 @@ acceptance:
     then: "o conector do INPE lê o CSV diário e pega focos das últimas 24 h dentro do território ou a até 5 km; o do INMET lê o RSS e o CAP e só considera aviso cujo polígono toca o território"
     status: covered
     covered_by: "FullyQualifiedName~AlertsConnectorsTests"
+  - id: AC-F14S-14
+    then: "cada lugar importado tem um tipo (cachoeira, praia, comida, hospedagem, saúde...) que chega ao pin do mapa e decide o ícone"
+    status: covered
+    covered_by: "FullyQualifiedName~OverpassPlacesConnectorTests.Kind_GivesTheSpecificTypeForTheMapIcon"
+  - id: AC-F14S-15
+    when: "No app, no mapa"
+    then: "chips no topo filtram por grupo (Natureza, Comer, Hospedagem, Compras, Saúde, Serviços, Passeios, Alertas, Eventos); tocar de novo volta para Todos"
+    status: covered
+    covered_by: "frontend/arah.app/test/features/map/domain/map_categories_test.dart"
+  - id: AC-F14S-16
+    when: "Ao vivo em Socorro (SP), no workflow data-sources-live"
+    then: "OpenStreetMap traz ao menos 20 lugares públicos de ao menos 4 tipos dentro do contorno do IBGE; INPE e INMET respondem e qualquer alerta sai público"
+    status: manual
+    evidence: ".github/workflows/data-sources-live.yml (resumo na página do job)"
 
 harness:
   commands:

@@ -131,7 +131,31 @@ class AppDesignTokens {
       case 'potable_water':
         return water;
       case 'viewpoint':
+      case 'peak':
         return territoryBoundary;
+      case 'beach':
+        return water;
+      case 'nature':
+      case 'park':
+      case 'camping':
+        return primary;
+      case 'food':
+        return warning;
+      case 'lodging':
+      case 'attraction':
+      case 'sport':
+        return link;
+      case 'shop':
+      case 'service':
+      case 'fuel':
+      case 'bank':
+        return earth;
+      case 'health':
+        return error;
+      case 'school':
+      case 'worship':
+      case 'government':
+        return onSurfaceMuted;
       default:
         return primary;
     }

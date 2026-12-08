@@ -380,7 +380,8 @@ public sealed class TerritoryDataSourceService
                 MapEntityStatus.Suggested,
                 MapEntityVisibility.Public,
                 0,
-                nowUtc);
+                nowUtc,
+                place.Kind);
             await _map.AddAsync(entity, cancellationToken);
             existing.Add(entity);
             links.Add(new SeededMapEntityLink(territory.Id, source.Code, place.ExternalId, entity.Id, nowUtc, nowUtc));

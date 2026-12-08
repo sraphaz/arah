@@ -197,7 +197,8 @@ public sealed class MapPinsService
             null,
             null,
             entity.Id,
-            entity.Status.ToString().ToUpperInvariant())).ToList();
+            entity.Status.ToString().ToUpperInvariant(),
+            Kind: entity.Kind)).ToList();
     }
 
     private async Task<List<MapPin>> BuildAssetPinsAsync(

@@ -65,6 +65,24 @@ public sealed class OverpassPlacesConnectorTests
     public void Categorize_IgnoresWhatIsNotAPlaceForTheMap(string key, string value) =>
         Assert.Null(OverpassPlacesConnector.Categorize(new Dictionary<string, string> { [key] = value }));
 
+    [Theory]
+    [InlineData("waterway", "waterfall", "waterfall")]
+    [InlineData("natural", "beach", "beach")]
+    [InlineData("natural", "peak", "peak")]
+    [InlineData("tourism", "viewpoint", "viewpoint")]
+    [InlineData("tourism", "guest_house", "lodging")]
+    [InlineData("tourism", "camp_site", "camping")]
+    [InlineData("amenity", "restaurant", "food")]
+    [InlineData("shop", "bakery", "food")]
+    [InlineData("shop", "supermarket", "shop")]
+    [InlineData("amenity", "pharmacy", "health")]
+    [InlineData("amenity", "place_of_worship", "worship")]
+    [InlineData("amenity", "townhall", "government")]
+    [InlineData("leisure", "park", "park")]
+    [InlineData("amenity", "fuel", "fuel")]
+    public void Kind_GivesTheSpecificTypeForTheMapIcon(string key, string value, string expected) =>
+        Assert.Equal(expected, OverpassPlacesConnector.Kind(new Dictionary<string, string> { [key] = value }));
+
     [Fact]
     public void Parse_ReadsNodesAndWaysWithCenter_AndSkipsUnnamed()
     {
@@ -83,8 +101,10 @@ public sealed class OverpassPlacesConnectorTests
         Assert.Equal(2, places.Count);
         Assert.Equal("node/101", places[0].ExternalId);
         Assert.Equal("espaço natural", places[0].Category);
+        Assert.Equal(MapPlaceKind.Waterfall, places[0].Kind);
         Assert.Equal("way/202", places[1].ExternalId);
         Assert.Equal("Restaurante B", places[1].Name);
         Assert.Equal(-22.61, places[1].Latitude);
+        Assert.Equal(MapPlaceKind.Food, places[1].Kind);
     }
 }

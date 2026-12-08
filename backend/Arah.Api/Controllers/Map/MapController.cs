@@ -78,7 +78,8 @@ public sealed class MapController : ControllerBase
                 entity.Status.ToString().ToUpperInvariant(),
                 entity.Visibility.ToString().ToUpperInvariant(),
                 entity.ConfirmationCount,
-                entity.CreatedAtUtc));
+                entity.CreatedAtUtc,
+                entity.Kind));
 
         return Ok(response);
     }
@@ -128,7 +129,8 @@ public sealed class MapController : ControllerBase
                 entity.Status.ToString().ToUpperInvariant(),
                 entity.Visibility.ToString().ToUpperInvariant(),
                 entity.ConfirmationCount,
-                entity.CreatedAtUtc)).ToList(),
+                entity.CreatedAtUtc,
+                entity.Kind)).ToList(),
             pagedResult.PageNumber,
             pagedResult.PageSize,
             safeTotalCount,
@@ -300,7 +302,8 @@ public sealed class MapController : ControllerBase
             pin.EntityId,
             pin.Status,
             pin.AssetType,
-            pin.AssetSubtype);
+            pin.AssetSubtype,
+            pin.Kind);
 
     private static IReadOnlyList<string>? ParseCsv(string? raw)
     {

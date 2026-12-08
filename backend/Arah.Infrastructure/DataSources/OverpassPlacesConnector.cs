@@ -4,6 +4,7 @@ using System.Text.Json;
 using Arah.Application.Interfaces.DataSources;
 using Arah.Domain.DataSources;
 using Arah.Domain.Territories;
+using Arah.Modules.Map.Domain;
 using Microsoft.Extensions.Logging;
 
 namespace Arah.Infrastructure.DataSources;
@@ -166,7 +167,7 @@ public sealed class OverpassPlacesConnector : IPlacesSourceConnector
             if (type is null || id == 0)
                 continue;
 
-            places.Add(new ExternalPlace($"{type}/{id}", name.Trim(), category, lat, lng));
+            places.Add(new ExternalPlace($"{type}/{id}", name.Trim(), category, lat, lng, Kind(tags)));
         }
 
         return places;
@@ -200,6 +201,57 @@ public sealed class OverpassPlacesConnector : IPlacesSourceConnector
         if (Tag("shop") is not null) return Estabelecimento;
 
         return null;
+    }
+
+    /// <summary>Tipo específico do lugar (ícone e filtro do mapa) a partir das tags do OSM.</summary>
+    public static string? Kind(IReadOnlyDictionary<string, string> tags)
+    {
+        string? Tag(string key) => tags.TryGetValue(key, out var value) && !string.IsNullOrWhiteSpace(value) ? value.ToLowerInvariant() : null;
+
+        if (Tag("waterway") == "waterfall") return MapPlaceKind.Waterfall;
+        switch (Tag("natural"))
+        {
+            case "beach" or "bay": return MapPlaceKind.Beach;
+            case "peak" or "hill" or "volcano" or "cliff" or "rock": return MapPlaceKind.Peak;
+            case { } natural when NaturalValues.Contains(natural): return MapPlaceKind.Nature;
+        }
+
+        if (Tag("boundary") == "protected_area" || Tag("leisure") == "nature_reserve") return MapPlaceKind.Nature;
+
+        switch (Tag("tourism"))
+        {
+            case "viewpoint": return MapPlaceKind.Viewpoint;
+            case "camp_site" or "caravan_site": return MapPlaceKind.Camping;
+            case "hotel" or "guest_house" or "hostel" or "motel" or "chalet" or "apartment": return MapPlaceKind.Lodging;
+            case "attraction" or "museum" or "gallery" or "theme_park" or "zoo" or "aquarium" or "artwork" or "picnic_site": return MapPlaceKind.Attraction;
+        }
+
+        if (Tag("office") == "government") return MapPlaceKind.Government;
+        switch (Tag("amenity"))
+        {
+            case "restaurant" or "fast_food" or "cafe" or "bar" or "pub" or "ice_cream" or "food_court" or "biergarten": return MapPlaceKind.Food;
+            case "pharmacy" or "hospital" or "clinic" or "doctors" or "dentist" or "veterinary": return MapPlaceKind.Health;
+            case "school" or "kindergarten" or "college" or "university" or "library": return MapPlaceKind.School;
+            case "place_of_worship": return MapPlaceKind.Worship;
+            case "townhall" or "police" or "fire_station" or "post_office" or "courthouse": return MapPlaceKind.Government;
+            case "bank" or "bureau_de_change": return MapPlaceKind.Bank;
+            case "fuel": return MapPlaceKind.Fuel;
+            case "marketplace": return MapPlaceKind.Shop;
+            case { }: return MapPlaceKind.Service;
+        }
+
+        switch (Tag("leisure"))
+        {
+            case "park" or "garden" or "playground" or "common" or "recreation_ground" or "dog_park": return MapPlaceKind.Park;
+            case "pitch" or "sports_centre" or "stadium" or "track": return MapPlaceKind.Sport;
+        }
+
+        return Tag("shop") switch
+        {
+            "bakery" or "butcher" or "deli" or "pastry" or "confectionery" => MapPlaceKind.Food,
+            { } => MapPlaceKind.Shop,
+            null => null
+        };
     }
 
     private static bool TryGetPosition(JsonElement element, out double lat, out double lng)

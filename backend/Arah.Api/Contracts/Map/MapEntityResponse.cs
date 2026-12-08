@@ -9,5 +9,6 @@ public sealed record MapEntityResponse(
     string Status,
     string Visibility,
     int ConfirmationCount,
-    DateTime CreatedAtUtc
+    DateTime CreatedAtUtc,
+    string? Kind = null
 );

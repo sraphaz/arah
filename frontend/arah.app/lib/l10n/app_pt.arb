@@ -2013,5 +2013,14 @@
   "@dataSourcesHours": {"placeholders": {"count": {"type": "String"}}},
   "dataSourcesOneDay": "1 dia",
   "dataSourcesDays": "{count} dias",
-  "@dataSourcesDays": {"placeholders": {"count": {"type": "String"}}}
+  "@dataSourcesDays": {"placeholders": {"count": {"type": "String"}}},
+  "mapFilterNature": "Natureza",
+  "mapFilterFood": "Comer",
+  "mapFilterLodging": "Hospedagem",
+  "mapFilterShopping": "Compras",
+  "mapFilterHealth": "Saúde",
+  "mapFilterServices": "Serviços",
+  "mapFilterTours": "Passeios",
+  "mapFilterAlerts": "Alertas",
+  "mapFilterEvents": "Eventos"
 }

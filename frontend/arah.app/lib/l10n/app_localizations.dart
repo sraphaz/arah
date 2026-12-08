@@ -3434,6 +3434,12 @@ abstract class AppLocalizations {
   /// **'Até {max} fotos por publicação: algumas ficaram de fora.'**
   String composerTooMany(String max);
 
+  /// No description provided for @composerUnreadablePhotos.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} foto(s) não abriram (formato não suportado, como HEIC). Escolha outras.'**
+  String composerUnreadablePhotos(String count);
+
   /// No description provided for @composerUploading.
   ///
   /// In pt, this message translates to:

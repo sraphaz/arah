@@ -3,10 +3,10 @@
   "private": true,
   "scripts": {
     "test": "npm run test:smoke",
-    "test:smoke": "playwright test tests/login.smoke.spec.js tests/onboarding.smoke.spec.js tests/main-shell-feed.smoke.spec.js",
+    "test:smoke": "playwright test tests/login.smoke.spec.js tests/onboarding.smoke.spec.js tests/main-shell-feed.smoke.spec.js tests/composer-photos.smoke.spec.js",
     "test:smoke:login": "playwright test tests/login.smoke.spec.js",
     "test:smoke:onboarding": "playwright test tests/onboarding.smoke.spec.js",
-    "test:smoke:feed": "playwright test tests/main-shell-feed.smoke.spec.js",
+    "test:smoke:feed": "playwright test tests/main-shell-feed.smoke.spec.js tests/composer-photos.smoke.spec.js",
     "test:pixel-parity": "playwright test tests/login.pixel-parity.spec.js tests/main-shell-feed.pixel-parity.spec.js",
     "test:pixel-parity:login": "playwright test tests/login.pixel-parity.spec.js",
     "test:pixel-parity:feed": "playwright test tests/main-shell-feed.pixel-parity.spec.js"

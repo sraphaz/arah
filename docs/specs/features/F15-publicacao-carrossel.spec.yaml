@@ -1,5 +1,5 @@
 id: F15-publicacao-carrossel
-version: "1.0.0"
+version: "1.1.0"
 title: "Publicação no padrão Instagram — fase 1: carrossel de fotos"
 owner: flutter
 status: active
@@ -44,6 +44,11 @@ acceptance:
     then: "sem título, o post usa a primeira linha da legenda (até 80 caracteres)"
     status: covered
     covered_by: "frontend/arah.app/test/features/feed/composer/post_draft_test.dart"
+  - id: AC-F15-7
+    when: "No navegador, a pessoa escolhe várias fotos da galeria"
+    then: "o carrossel monta com as fotos escolhidas (o seletor da web não limita: ficam as primeiras 10, com aviso); foto que não abre (ex.: HEIC) fica de fora com aviso próprio, sem derrubar as outras e sem a mensagem de permissão; seletor que recusa o limite tenta de novo sem ele"
+    status: covered
+    covered_by: "frontend/arah.app/test/features/feed/composer/create_post_screen_test.dart; frontend/arah.app/e2e/tests/composer-photos.smoke.spec.js"
 
 harness:
   commands:

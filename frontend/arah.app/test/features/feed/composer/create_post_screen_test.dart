@@ -13,8 +13,18 @@ final _png = base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQ
 
 /// Galeria de mentira: devolve [count] fotos de uma vez e guarda o limite pedido.
 class _FakePicker extends ImagePicker {
-  _FakePicker(this.count);
+  _FakePicker(this.count, {this.unreadable = 0, this.rejectLimit = false, this.failAlways = false});
   final int count;
+
+  /// Como um seletor nativo que não aceita o limite: recusa a chamada com limite, aceita sem.
+  final bool rejectLimit;
+
+  /// Seletor quebrado: toda chamada falha.
+  final bool failAlways;
+  final calls = <int?>[];
+
+  /// Quantas das fotos vêm num formato que o aparelho não abre (ex.: HEIC no navegador).
+  final int unreadable;
   int? lastLimit;
 
   @override
@@ -26,7 +36,15 @@ class _FakePicker extends ImagePicker {
     bool requestFullMetadata = true,
   }) async {
     lastLimit = limit;
-    return [for (var i = 0; i < count; i++) XFile.fromData(_png, mimeType: 'image/png', name: 'arte-$i.png')];
+    calls.add(limit);
+    if (failAlways) throw StateError('seletor indisponível');
+    if (rejectLimit && limit != null) throw ArgumentError.value(limit, 'limit');
+    return [
+      for (var i = 0; i < count; i++)
+        i < unreadable
+            ? XFile.fromData(utf8.encode('não é imagem'), mimeType: 'image/heic', name: 'foto-$i.heic')
+            : XFile.fromData(_png, mimeType: 'image/png', name: 'arte-$i.png'),
+    ];
   }
 }
 
@@ -87,5 +105,69 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Escreva uma legenda'), findsOneWidget);
     expect(find.text('Informe o título.'), findsNothing);
+  });
+
+  testWidgets('uma foto que não abre fica de fora sem perder as outras', (tester) async {
+    tester.view.physicalSize = const Size(780, 2400);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_app(_FakePicker(3, unreadable: 1)));
+
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(const ValueKey('post-pick-gallery')));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pumpAndSettle();
+
+    expect(find.text('1/2'), findsOneWidget);
+    expect(find.text('Mídia · 2/10'), findsOneWidget);
+    expect(find.textContaining('não abriram'), findsOneWidget);
+    expect(find.textContaining('permissões'), findsNothing);
+  });
+
+  Future<void> pick(WidgetTester tester) async {
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(const ValueKey('post-pick-gallery')));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('seletor que recusa o limite: tenta de novo sem limite e fica com as fotos', (tester) async {
+    tester.view.physicalSize = const Size(780, 2400);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final picker = _FakePicker(3, rejectLimit: true);
+    await tester.pumpWidget(_app(picker));
+
+    await pick(tester);
+
+    expect(picker.calls, [10, null]);
+    expect(find.text('Mídia · 3/10'), findsOneWidget);
+  });
+
+  testWidgets('seletor quebrado: avisa e o rascunho continua vazio', (tester) async {
+    tester.view.physicalSize = const Size(780, 2400);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_app(_FakePicker(3, failAlways: true)));
+
+    await pick(tester);
+
+    expect(find.textContaining('Confira as permissões'), findsOneWidget);
+    expect(find.text('Escolher fotos'), findsOneWidget);
+  });
+
+  testWidgets('mais fotos que o post cabe: lê só as que entram, avisa das que sobraram e das que não abriram', (tester) async {
+    tester.view.physicalSize = const Size(780, 2400);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_app(_FakePicker(13, unreadable: 1)));
+
+    await pick(tester);
+
+    expect(find.text('Mídia · 10/10'), findsOneWidget);
+    expect(find.textContaining('não abriram'), findsOneWidget);
+    expect(find.textContaining('Até 10 fotos'), findsOneWidget);
   });
 }

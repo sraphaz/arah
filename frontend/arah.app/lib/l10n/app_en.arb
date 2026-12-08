@@ -657,6 +657,12 @@
   "composerAddMore": "Add",
   "composerAspect": "Shape",
   "composerTooMany": "Up to {max} photos per post: some were left out.",
+  "composerUnreadablePhotos": "{count} photo(s) could not be opened (unsupported format, such as HEIC). Pick others.",
+  "@composerUnreadablePhotos": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "composerUploading": "Uploading photos ({progress})…",
   "caption": "Caption",
   "captionHint": "Write a caption…",

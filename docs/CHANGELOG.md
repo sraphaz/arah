@@ -16,6 +16,16 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - `GET /api/v1/map/entities/{id}/details` (jornada BFF `map`), tabela `map_place_details`. Os lugares já importados ganham os detalhes na próxima execução do OpenStreetMap, que a migração antecipa.
 - O teste ao vivo de Socorro passa a contar quantos lugares têm foto, endereço, telefone, site e horário.
 
+### Corrigido — publicar com várias fotos pelo navegador (2026-12-08)
+
+- No site, escolher mais de uma foto mostrava "Confira as permissões do app" e não montava o carrossel. O seletor do navegador não aplica o limite de fotos: agora a escolha é livre e o post fica com as primeiras 10, avisando das que sobraram.
+- Uma foto que o aparelho não consegue abrir (ex.: HEIC no navegador do computador) fica de fora sem derrubar as outras, com aviso próprio em vez da mensagem de permissão. O erro real vai para o console.
+- Teste de ponta a ponta no navegador (`composer-photos.smoke.spec.js`): escolhe 3 fotos reais (JPEG e PNG) e confere o carrossel "1/3".
+
+### Corrigido — versão web continuava antiga depois de publicar (2026-12-08)
+
+- O Flutter não põe hash no nome do `main.dart.js` nem do `flutter_bootstrap.js`, e o Firebase Hosting os servia com cache de 1 h: depois de uma publicação, o navegador seguia rodando a versão anterior (no piloto, o mapa de Socorro aparecia com um ícone só). Agora esses arquivos e os manifestos são revalidados a cada abertura (`no-cache`, com ETag).
+
 ### Adicionado — território que já nasce com mapa: fontes de dados abertos por território (2026-12-08)
 
 - Cada fonte de dados abertos vira uma funcionalidade do território: nasce ligada, com frequência própria (padrão, mínimo e máximo). Catálogo com 14 fontes (OpenStreetMap, Overture, Foursquare, Cadastur, IBGE CNEFE, CNUC, CNPJ, MapBiomas, GBIF, Wikidata, INMET, INPE Queimadas, Defesa Civil, Open-Meteo).

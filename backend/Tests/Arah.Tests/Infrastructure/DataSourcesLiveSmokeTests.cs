@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json;
 using Arah.Application.Interfaces.DataSources;
 using Arah.Application.Services;
 using Arah.Application.Services.DataSources;
@@ -125,6 +126,44 @@ public sealed class DataSourcesLiveSmokeTests
         {
             var pins = await anchors.ListByPostIdsAsync(new[] { post.Id }, ct);
             report.AppendLine($"- **{post.Title}** ({pins.Count} pin(s) no mapa, {post.Visibility})");
+        }
+
+        // 5. Dados reais para o teste de tela (Playwright): território, contorno e os pins como a API devolve.
+        if (Environment.GetEnvironmentVariable("ARAH_SOCORRO_FIXTURE") is { Length: > 0 } fixturePath)
+        {
+            var pins = new List<object>();
+            pins.AddRange(visible.Select(e => (object)new
+            {
+                pinType = "entity",
+                latitude = e.Latitude,
+                longitude = e.Longitude,
+                title = e.Name,
+                entityId = e.Id,
+                status = e.Status.ToString().ToUpperInvariant(),
+                kind = e.Kind
+            }));
+            foreach (var post in alerts)
+            {
+                foreach (var anchor in await anchors.ListByPostIdsAsync(new[] { post.Id }, ct))
+                    pins.Add(new { pinType = "alert", latitude = anchor.Latitude, longitude = anchor.Longitude, title = post.Title, postId = post.Id, status = "PUBLISHED" });
+            }
+
+            var fixture = new
+            {
+                territory = new
+                {
+                    id = "socorro",
+                    name = "Socorro",
+                    latitude = territory.Latitude,
+                    longitude = territory.Longitude,
+                    boundaryPolygon = boundary.BoundaryPolygon.Select(p => new { latitude = p.Latitude, longitude = p.Longitude })
+                },
+                pins,
+                counts = visible.GroupBy(e => e.Kind ?? "none").ToDictionary(g => g.Key, g => g.Count()),
+                alerts = alerts.Count
+            };
+            await File.WriteAllTextAsync(fixturePath, JsonSerializer.Serialize(fixture), ct);
+            report.AppendLine($"\n- Dados do teste de tela gravados: {pins.Count} pins");
         }
 
         _output.WriteLine(report.ToString());

@@ -88,9 +88,9 @@ acceptance:
     covered_by: "frontend/arah.app/test/features/map/domain/map_categories_test.dart"
   - id: AC-F14S-16
     when: "Ao vivo em Socorro (SP), no workflow data-sources-live"
-    then: "OpenStreetMap traz ao menos 20 lugares públicos de ao menos 4 tipos dentro do contorno do IBGE; INPE e INMET respondem e qualquer alerta sai público"
+    then: "OpenStreetMap traz ao menos 20 lugares públicos de ao menos 4 tipos dentro do contorno do IBGE; INPE e INMET respondem e qualquer alerta sai público; no app web, o mapa mostra esses pins e cada chip de filtro mostra só o seu grupo (print por filtro)"
     status: manual
-    evidence: ".github/workflows/data-sources-live.yml (resumo na página do job)"
+    evidence: ".github/workflows/data-sources-live.yml (resumo no job; prints no artefato socorro-mapa); frontend/arah.app/e2e/tests/map-socorro.live.spec.js"
 
 harness:
   commands:

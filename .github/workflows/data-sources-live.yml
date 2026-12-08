@@ -1,8 +1,10 @@
 name: Fontes de dados — teste ao vivo (Socorro)
 
-# Testa as fontes de dados abertos contra os serviços reais (IBGE, OpenStreetMap/Overpass, INPE, INMET)
-# no território de Socorro (SP). Fica fora do CI normal porque depende da internet e de terceiros.
-# O resumo (lugares por tipo/ícone e alertas) aparece na página do job.
+# Teste de ponta a ponta contra os serviços reais, em Socorro (SP):
+# 1. backend: contorno do IBGE, lugares do OpenStreetMap, focos do INPE e avisos do INMET, pelo serviço
+#    como em produção; grava os pins reais;
+# 2. app web: abre o mapa com esses pins e os tiles reais do OpenStreetMap e tira um print por filtro.
+# Fica fora do CI normal porque depende da internet e de terceiros. Prints no artefato "socorro-mapa".
 
 permissions:
   contents: read
@@ -16,13 +18,13 @@ on:
       - "backend/Arah.Infrastructure/DataSources/**"
       - "backend/Arah.Domain/DataSources/**"
       - "backend/Tests/Arah.Tests/Infrastructure/DataSourcesLiveSmokeTests.cs"
+      - "frontend/arah.app/lib/features/map/**"
+      - "frontend/arah.app/e2e/tests/map-socorro.live.spec.js"
       - ".github/workflows/data-sources-live.yml"
-  schedule:
-    # Toda segunda, 9h17 em Brasília: avisa se alguma fonte mudou de formato ou saiu do ar.
-    - cron: "17 12 * * 1"
 
 jobs:
-  socorro:
+  backend:
+    name: Socorro ao vivo (fontes)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -41,9 +43,69 @@ jobs:
       - name: Build
         run: dotnet build backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release
       - name: Socorro ao vivo
+        env:
+          ARAH_SOCORRO_FIXTURE: ${{ runner.temp }}/socorro.json
         run: |
           dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj \
             --no-build \
             --configuration Release \
             --filter "Category=LiveSmoke" \
             --logger "console;verbosity=detailed"
+      - name: Guardar os pins reais de Socorro
+        uses: actions/upload-artifact@v4
+        with:
+          name: socorro-fixture
+          path: ${{ runner.temp }}/socorro.json
+          if-no-files-found: error
+
+  app:
+    name: Socorro ao vivo (mapa no app)
+    needs: backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: frontend/arah.app
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.27.x'
+          channel: 'stable'
+          cache: true
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: frontend/arah.app/e2e/package-lock.json
+      - name: Install Flutter dependencies
+        run: flutter pub get
+      - name: Build Flutter web
+        run: flutter build web --web-renderer html
+      - name: Install Playwright dependencies
+        working-directory: frontend/arah.app/e2e
+        run: npm ci
+      - name: Install Playwright browser
+        working-directory: frontend/arah.app/e2e
+        run: npx playwright install --with-deps chromium
+      - name: Pins reais de Socorro
+        uses: actions/download-artifact@v4
+        with:
+          name: socorro-fixture
+          path: ${{ runner.temp }}
+      - name: Mapa de Socorro com filtros
+        working-directory: frontend/arah.app/e2e
+        env:
+          ARAH_SOCORRO_FIXTURE: ${{ runner.temp }}/socorro.json
+        run: npx playwright test tests/map-socorro.live.spec.js
+      - name: Prints do mapa
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: socorro-mapa
+          path: |
+            frontend/arah.app/e2e/test-results
+            frontend/arah.app/e2e/playwright-report
+          if-no-files-found: warn

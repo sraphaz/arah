@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../config/app_config.dart';
 import 'api_exception.dart';
+import 'email_confirmation_signal.dart';
 
 /// Nomes dos headers de geolocalização (alinhados ao backend [ApiHeaders]).
 const String headerGeoLatitude = 'X-Geo-Latitude';
@@ -300,15 +301,18 @@ class BffClient {
     final rawData = e.response?.data;
     String? body;
     String? serverError;
+    String? code;
     if (rawData is String) {
       body = rawData;
       try {
         final decoded = jsonDecode(rawData) as Map<String, dynamic>?;
         serverError = decoded?['error'] as String?;
+        code = decoded?['code'] as String?;
       } catch (_) {}
     } else if (rawData is Map<String, dynamic>) {
       body = jsonEncode(rawData);
       serverError = rawData['error'] as String?;
+      code = rawData['code'] as String?;
     } else if (rawData != null) {
       body = jsonEncode(rawData);
     }
@@ -323,7 +327,9 @@ class BffClient {
       body: body != null && body.length > 500 ? null : body,
       originalError: e,
       serverError: serverError,
+      code: code,
     );
+    if (exception.isEmailNotConfirmed) emailNotConfirmedSignal.value++;
     // Log em debug: detalhes para diagnóstico (tipo Dio, URL tentada, erro subjacente).
     if (kDebugMode) {
       final dioType = e.type.name;

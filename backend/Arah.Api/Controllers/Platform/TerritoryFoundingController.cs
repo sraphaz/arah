@@ -38,6 +38,7 @@ public sealed class TerritoryFoundingController : ControllerBase
     }
 
     /// <summary>Funda o território com a minha localização. 409 se já há fundadora ou curadoria.</summary>
+    [RequireConfirmedEmail]
     [HttpPost]
     [EnableRateLimiting("write")]
     [ProducesResponseType(typeof(TerritoryFoundingResponse), StatusCodes.Status201Created)]

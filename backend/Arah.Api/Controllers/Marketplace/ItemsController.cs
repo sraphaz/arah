@@ -33,6 +33,7 @@ public sealed class ItemsController : ControllerBase
     /// <summary>
     /// Cria um item (produto ou serviço).
     /// </summary>
+    [RequireConfirmedEmail]
     [HttpPost]
     [EnableRateLimiting("write")]
     [ProducesResponseType(typeof(ItemResponse), StatusCodes.Status201Created)]

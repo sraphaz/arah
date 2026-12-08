@@ -8,6 +8,7 @@ using Arah.Domain.Email;
 using Arah.Domain.Users;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
 namespace Arah.Api.Controllers;
@@ -193,6 +194,8 @@ public sealed class AuthController : ControllerBase
         }
 
         var (user, accessToken, refreshToken) = result.Value!;
+        // Link de confirmação do e-mail: sem ele a conta não publica, não vende nem pede residência.
+        await SendEmailConfirmationAsync(user, cancellationToken);
         var expiresInSeconds = (int)TimeSpan.FromMinutes(_tokenService.GetAccessTokenExpirationMinutes()).TotalSeconds;
         return Ok(new SocialLoginResponse(
             new UserResponse(user.Id, user.DisplayName, user.Email),
@@ -218,19 +221,38 @@ public sealed class AuthController : ControllerBase
             return BadRequest(new { error = "Email and password are required." });
         }
 
+        // Limite por conta, além do limite por IP: tentativas sem acerto travam aquele e-mail por um tempo, de
+        // qualquer IP (tentativa distribuída de adivinhar a senha). A tentativa é contada antes de conferir a
+        // senha, numa operação atômica: pedidos simultâneos não passam juntos do limite.
+        var attempts = HttpContext.RequestServices.GetService<ILoginAttemptStore>();
+        var attemptsKey = LoginFailuresKey(request.Email);
+        if (attempts is not null &&
+            await attempts.RegisterAttemptAsync(attemptsKey, DateTime.UtcNow, LoginFailuresWindow, cancellationToken) > MaxLoginFailures)
+        {
+            return StatusCode(StatusCodes.Status429TooManyRequests,
+                new { error = "Too many failed attempts for this account. Try again later or reset your password." });
+        }
+
         var result = await _authService.LoginWithPasswordAsync(
             request.Email,
             request.Password,
             cancellationToken);
 
+        if (result.IsFailure && result.Error?.StartsWith("2FA_REQUIRED:") != true)
+        {
+            return BadRequest(new { error = result.Error });
+        }
+
+        // Senha certa (com ou sem 2FA a seguir): as tentativas recomeçam.
+        if (attempts is not null)
+        {
+            await attempts.ResetAsync(attemptsKey, cancellationToken);
+        }
+
         if (result.IsFailure)
         {
-            if (result.Error?.StartsWith("2FA_REQUIRED:") == true)
-            {
-                var challengeId = result.Error.Substring("2FA_REQUIRED:".Length);
-                return BadRequest(new { error = "2FA_REQUIRED", challengeId });
-            }
-            return BadRequest(new { error = result.Error });
+            var challengeId = result.Error!.Substring("2FA_REQUIRED:".Length);
+            return BadRequest(new { error = "2FA_REQUIRED", challengeId });
         }
 
         var (user, accessToken, refreshToken) = result.Value!;
@@ -241,6 +263,108 @@ public sealed class AuthController : ControllerBase
             refreshToken,
             expiresInSeconds));
     }
+
+    /// <summary>Confirma o e-mail com o link recebido (cadastro com e-mail e senha).</summary>
+    [HttpPost("confirm-email")]
+    [EnableRateLimiting("auth")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ConfirmEmail([FromBody] ConfirmEmailRequest request, CancellationToken cancellationToken)
+    {
+        var confirmation = HttpContext.RequestServices.GetRequiredService<EmailConfirmationService>();
+        var result = await confirmation.ConfirmAsync(request.Token ?? string.Empty, cancellationToken);
+        return result.IsSuccess ? Ok(new { confirmed = true }) : BadRequest(new { error = result.Error });
+    }
+
+    /// <summary>Se o e-mail da conta logada já foi confirmado (e se a conta precisa confirmar).</summary>
+    [HttpGet("email-status")]
+    [ProducesResponseType(typeof(EmailStatusResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<EmailStatusResponse>> EmailStatus(CancellationToken cancellationToken)
+    {
+        var userContext = await _currentUserAccessor.GetAsync(Request, cancellationToken);
+        if (userContext.Status != TokenStatus.Valid || userContext.User is null) return Unauthorized();
+        var confirmation = HttpContext.RequestServices.GetRequiredService<EmailConfirmationService>();
+        return Ok(new EmailStatusResponse(
+            userContext.User.Email,
+            await confirmation.IsConfirmedAsync(userContext.User.Id, cancellationToken),
+            !await confirmation.IsAllowedAsync(userContext.User.Id, cancellationToken)));
+    }
+
+    /// <summary>Reenvia o link de confirmação para o e-mail da conta logada.</summary>
+    [HttpPost("confirm-email/resend")]
+    [EnableRateLimiting("auth")]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> ResendEmailConfirmation(CancellationToken cancellationToken)
+    {
+        var userContext = await _currentUserAccessor.GetAsync(Request, cancellationToken);
+        if (userContext.Status != TokenStatus.Valid || userContext.User is null) return Unauthorized();
+        await SendEmailConfirmationAsync(userContext.User, cancellationToken);
+        return Accepted();
+    }
+
+    /// <summary>Sai deste aparelho: o refresh token enviado deixa de valer.</summary>
+    [HttpPost("logout")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> Logout([FromBody] LogoutRequest? request, CancellationToken cancellationToken)
+    {
+        if (!string.IsNullOrWhiteSpace(request?.RefreshToken))
+        {
+            await _refreshTokenStore.ConsumeAsync(request.RefreshToken, cancellationToken);
+        }
+
+        return NoContent();
+    }
+
+    /// <summary>Sai de todos os aparelhos: renovações e tokens de acesso emitidos até agora deixam de valer.</summary>
+    [HttpPost("logout-all")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> LogoutAll(CancellationToken cancellationToken)
+    {
+        var userContext = await _currentUserAccessor.GetAsync(Request, cancellationToken);
+        if (userContext.Status != TokenStatus.Valid || userContext.User is null) return Unauthorized();
+        _refreshTokenStore.RevokeAll(userContext.User.Id);
+        var states = HttpContext.RequestServices.GetService<IUserSecurityStateStore>();
+        if (states is not null) await states.RevokeSessionsAsync(userContext.User.Id, DateTime.UtcNow, cancellationToken);
+        return NoContent();
+    }
+
+    private async Task SendEmailConfirmationAsync(User user, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var confirmation = HttpContext.RequestServices.GetRequiredService<EmailConfirmationService>();
+            if (confirmation.IssueToken(user) is not { } token) return;
+            var links = HttpContext.RequestServices.GetRequiredService<Arah.Application.Common.PublicLinks>();
+            var emailQueue = HttpContext.RequestServices.GetRequiredService<EmailQueueService>();
+            var link = links.For($"/confirm-email?token={Uri.EscapeDataString(token)}");
+            await emailQueue.EnqueueEmailAsync(
+                new EmailMessage
+                {
+                    To = user.Email!,
+                    Subject = "Confirme seu e-mail - Arah",
+                    IsHtml = false,
+                    Body = $"Olá, {user.DisplayName}!\n\nPara publicar, vender e pedir residência no Arah, confirme seu e-mail abrindo este link:\n{link}\n\nO link vale por {confirmation.TokenTtlHours} horas. Se você não criou uma conta no Arah, ignore este e-mail."
+                },
+                EmailQueuePriority.High,
+                cancellationToken: cancellationToken);
+        }
+        catch (Exception)
+        {
+            // Falha no envio não impede o cadastro; a pessoa pode pedir o reenvio.
+        }
+    }
+
+    /// <summary>Tentativas sem acerto que travam o login daquele e-mail por <see cref="LoginFailuresWindow"/>.</summary>
+    public const int MaxLoginFailures = 5;
+
+    public static readonly TimeSpan LoginFailuresWindow = TimeSpan.FromMinutes(15);
+
+    private static string LoginFailuresKey(string email) =>
+        "auth:login-failures:" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+            System.Text.Encoding.UTF8.GetBytes(email.Trim().ToLowerInvariant())));
 
     /// <summary>
     /// Inicia o setup de 2FA, gerando secret e QR code.
@@ -315,6 +439,7 @@ public sealed class AuthController : ControllerBase
     /// Verifica código 2FA e retorna JWT.
     /// </summary>
     [HttpPost("2fa/verify")]
+    [EnableRateLimiting("auth")]
     [ProducesResponseType(typeof(SocialLoginResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<SocialLoginResponse>> Verify2FA(
@@ -346,6 +471,7 @@ public sealed class AuthController : ControllerBase
     /// Usa recovery code para autenticação.
     /// </summary>
     [HttpPost("2fa/recover")]
+    [EnableRateLimiting("auth")]
     [ProducesResponseType(typeof(SocialLoginResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<SocialLoginResponse>> Recover2FA(

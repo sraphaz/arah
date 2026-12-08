@@ -33,6 +33,7 @@ public sealed class JoinRequestsController : ControllerBase
         _accessEvaluator = accessEvaluator;
     }
 
+    [RequireConfirmedEmail]
     [HttpPost("territories/{territoryId:guid}/join-requests")]
     [ProducesResponseType(typeof(JoinRequestCreatedResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(JoinRequestCreatedResponse), StatusCodes.Status200OK)]

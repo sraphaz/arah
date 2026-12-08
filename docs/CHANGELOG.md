@@ -29,6 +29,17 @@ Correções da auditoria de 08/12 (spec `SEC-auditoria-2026-12`), parte 1:
 - API: `POST journeys/onboarding/locate` e `GET journeys/onboarding/search-places`. O desenho de território saiu da entrada do app.
 - Spec `F14-entrada-por-bairro`; testes `TerritoryEntryServiceTests`, `TerritoryEntryApiTests` e `territory_entry_test.dart` (entrada e troca de território).
 
+### Segurança — login, sessão e webhooks (2026-12-08)
+
+Correções da auditoria de 08/12 (spec `SEC-auditoria-2026-12`), parte 2:
+
+- **M1**: o limite de pedidos de quem não está logado passa a ser por IP real do cliente (o BFF informa o IP com uma chave compartilhada; no Cloud Run, o último IP do `X-Forwarded-For`), não um balde só para todos. Cinco senhas erradas seguidas travam aquele e-mail por 15 minutos, de qualquer IP; `2fa/verify` e `2fa/recover` entram no limite de autenticação.
+- **M2**: o desafio do 2FA fica no banco (`two_factor_challenges`), vale em qualquer instância, uma vez só, e cai depois de 5 códigos errados.
+- **M6**: conta com senha confirma o e-mail (link assinado, 72 h) antes de publicar, vender, pedir residência ou fundar; a API responde 403 `email_not_confirmed` e o app mostra o aviso com "Reenviar link". Contas existentes e contas Google contam como confirmadas. Exigência ligada por `Auth:EmailConfirmation:Required` (no piloto, só quando houver SMTP).
+- **M7**: webhooks do Stripe e do Mercado Pago sem segredo configurado só aceitam eventos em desenvolvimento; o Mercado Pago confere a assinatura no formato atual (`ts`, `v1`, manifesto com `data.id` e `x-request-id`).
+- **B3**: token de acesso de 15 minutos; "Sair" encerra o refresh token no servidor; "Sair de todos os aparelhos" (Configurações) e a troca de senha invalidam também os tokens de acesso já emitidos.
+- Testes: `RateLimitPartitionTests`, `TwoFactorChallengeTests`, `EmailConfirmationTests`, `SubscriptionWebhookSignatureTests`, `SessionRevocationTests` e `email_confirmation_signal_test.dart`.
+
 ### Adicionado — curadoria valida lugares e alertas no app (2026-12-06)
 
 - Gestão ganhou "Lugares e alertas para validar": lista os lugares sugeridos no mapa (com quantos moradores confirmaram) e os alertas pendentes do território, com Aprovar e Recusar. A API já tinha os dois `PATCH .../validation`, mas nenhuma tela os usava; sugestões ficavam paradas em "sugerido".

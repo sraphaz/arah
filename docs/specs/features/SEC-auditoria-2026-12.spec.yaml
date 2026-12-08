@@ -29,11 +29,11 @@ acceptance:
     covered_by: "FullyQualifiedName~TerritoryFoundingServiceTests.ProvisionalCurator_HasNoPowersOverOtherPeople_UntilTheElection|FullyQualifiedName~TerritoryFoundingServiceTests.ProvisionalCurator_CannotDecideResidencyRequests_ButAdminsAndElectedCuratorsCan|FullyQualifiedName~TerritoryFoundingServiceTests.FounderWhoseCuratorshipWasRevoked_HasNoCapabilityAtAll"
   - id: AC-SEC-M1
     then: "sem login, o limite usa o IP de quem chamou (X-Forwarded-For de proxy confiável) e o login também é limitado por e-mail"
-    status: pending
+    status: covered
     covered_by: "FullyQualifiedName~RateLimitPartitionTests"
   - id: AC-SEC-M2
     then: "desafio de 2FA guardado fora da memória do processo, com no máximo 5 tentativas e limite nas rotas de 2FA"
-    status: pending
+    status: covered
     covered_by: "FullyQualifiedName~TwoFactorChallengeTests"
   - id: AC-SEC-M3
     then: "sugerir território exige login e aceita no máximo 500 pontos de contorno"
@@ -49,11 +49,11 @@ acceptance:
     covered_by: "FullyQualifiedName~MediaAccessTests"
   - id: AC-SEC-M6
     then: "conta por e-mail e senha confirma o e-mail antes de publicar, vender ou pedir residência"
-    status: pending
+    status: covered
     covered_by: "FullyQualifiedName~EmailConfirmationTests"
   - id: AC-SEC-M7
     then: "webhooks de assinatura recusam fora de desenvolvimento quando não há segredo; Mercado Pago no formato ts/v1"
-    status: pending
+    status: covered
     covered_by: "FullyQualifiedName~SubscriptionWebhookSignatureTests"
   - id: AC-SEC-B1
     then: "métricas de cache só para a administração do sistema"
@@ -65,7 +65,7 @@ acceptance:
     covered_by: "FullyQualifiedName~MediaStorageConfigIntegrationTests"
   - id: AC-SEC-B3
     then: "sair, trocar a senha ou excluir a conta derruba os tokens de acesso emitidos antes"
-    status: pending
+    status: covered
     covered_by: "FullyQualifiedName~SessionRevocationTests"
   - id: AC-SEC-B4
     then: "upload confere os primeiros bytes do arquivo contra o tipo declarado"

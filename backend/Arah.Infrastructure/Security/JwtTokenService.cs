@@ -32,6 +32,8 @@ public sealed class JwtTokenService : ITokenService
             ["iss"] = _options.Issuer,
             ["aud"] = _options.Audience,
             ["iat"] = now.ToUnixTimeSeconds(),
+            // Emissão em milissegundos: "sair de todos os aparelhos" corta o token usado no mesmo segundo.
+            ["iat_ms"] = now.ToUnixTimeMilliseconds(),
             ["nbf"] = now.ToUnixTimeSeconds(),
             ["exp"] = now.AddMinutes(_options.ExpirationMinutes).ToUnixTimeSeconds()
         };
@@ -122,6 +124,24 @@ public sealed class JwtTokenService : ITokenService
     }
 
     public int GetAccessTokenExpirationMinutes() => _options.ExpirationMinutes;
+
+    /// <summary>Emissão (iat) de um token com assinatura válida; null para token inválido ou sem iat.</summary>
+    public DateTimeOffset? GetIssuedAt(string token)
+    {
+        if (string.IsNullOrWhiteSpace(token)) return null;
+        var parts = token.Split('.');
+        if (parts.Length != 3 || !TimingSafeEquals(ComputeSignature($"{parts[0]}.{parts[1]}"), parts[2])) return null;
+        try
+        {
+            using var document = JsonDocument.Parse(Base64UrlDecode(parts[1]));
+            if (TryGetLong(document, "iat_ms", out var issuedAtMs)) return DateTimeOffset.FromUnixTimeMilliseconds(issuedAtMs);
+            return TryGetLong(document, "iat", out var issuedAt) ? DateTimeOffset.FromUnixTimeSeconds(issuedAt) : null;
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
 
     public ClaimsPrincipal? GetPrincipal(string token)
     {

@@ -26,6 +26,10 @@ public static class BffJourneyRegistry
     public const string Marketplace = "marketplace";
 
     /// <summary>Jornada de autenticação (login, refresh, logout, 2FA).</summary>
+    /// <remarks>
+    /// Rotas de autenticação. O BFF envia à API o IP de quem chamou (X-Arah-Client-Ip, provado por
+    /// X-Arah-Client-Ip-Key) para o limite de login por IP valer por pessoa, e não por BFF.
+    /// </remarks>
     public const string Auth = "auth";
 
     /// <summary>Jornada do usuário logado (perfil, preferências, interesses, devices).</summary>
@@ -219,7 +223,11 @@ public static class BffJourneyRegistry
                 new("social", "POST", "Login/cadastro social (Google, Apple, etc.). Body: idToken (Firebase, obrigatório com Auth:Firebase:ProjectId), authProvider, externalId, displayName, email, foreignDocument."),
                 new("login", "POST", "Login (email/senha ou provedor). Body: credenciais."),
                 new("refresh", "POST", "Refresh do token. Body: refreshToken."),
-                new("logout", "POST", "Logout. Requer Authorization."),
+                new("logout", "POST", "Sai deste aparelho: o refresh token enviado deixa de valer. Body: refreshToken."),
+                new("logout-all", "POST", "Sai de todos os aparelhos: renovações e tokens de acesso emitidos até agora deixam de valer. Requer Authorization."),
+                new("confirm-email", "POST", "Confirma o e-mail com o link recebido. Body: token."),
+                new("confirm-email/resend", "POST", "Reenvia o link de confirmação de e-mail. Requer Authorization."),
+                new("email-status", "GET", "E-mail confirmado? (confirmed, mustConfirm). Requer Authorization."),
                 new("2fa", "POST", "2FA (enviar/validar). Body conforme API.")
             },
             [Me] = new List<JourneyEndpoint>

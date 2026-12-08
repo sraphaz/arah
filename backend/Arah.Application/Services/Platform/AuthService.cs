@@ -19,16 +19,22 @@ public sealed class AuthService
     private readonly IUnitOfWork _unitOfWork;
     private readonly IServiceProvider? _serviceProvider;
 
-    // Cache temporário para challenges 2FA (em produção, usar Redis ou similar)
-    private static readonly Dictionary<string, (Guid userId, DateTime expiresAt)> _twoFactorChallenges = new();
+    /// <summary>Códigos errados num mesmo desafio de 2FA antes de ele ser descartado (é preciso entrar de novo).</summary>
+    public const int MaxTwoFactorAttempts = 5;
+
+    // Sem armazenamento injetado (testes antigos), um em memória compartilhado pelo processo.
+    private static readonly ITwoFactorChallengeStore FallbackChallenges = new TwoFactorChallengeMemory();
+    private readonly ITwoFactorChallengeStore _challenges;
 
     public AuthService(
         IUserRepository userRepository,
         ITokenService tokenService,
         IRefreshTokenStore refreshTokenStore,
         IUnitOfWork unitOfWork,
-        IServiceProvider? serviceProvider = null)
+        IServiceProvider? serviceProvider = null,
+        ITwoFactorChallengeStore? challenges = null)
     {
+        _challenges = challenges ?? FallbackChallenges;
         _userRepository = userRepository;
         _tokenService = tokenService;
         _refreshTokenStore = refreshTokenStore;
@@ -73,11 +79,8 @@ public sealed class AuthService
             // Se 2FA está habilitado, retornar challenge
             if (existing.TwoFactorEnabled)
             {
-                var challengeId = Guid.NewGuid().ToString("N");
-                _twoFactorChallenges[challengeId] = (existing.Id, DateTime.UtcNow.Add(Constants.Auth.TwoFactorChallengeExpiration));
-
-                // Limpar challenges expirados
-                CleanupExpiredChallenges();
+                var challengeId = await _challenges.CreateAsync(
+                    existing.Id, DateTime.UtcNow.Add(Constants.Auth.TwoFactorChallengeExpiration), cancellationToken);
 
                 return Result<(User user, string accessToken, string refreshToken)>.Failure($"2FA_REQUIRED:{challengeId}");
             }
@@ -229,9 +232,8 @@ public sealed class AuthService
 
         if (user.TwoFactorEnabled)
         {
-            var challengeId = Guid.NewGuid().ToString("N");
-            _twoFactorChallenges[challengeId] = (user.Id, DateTime.UtcNow.Add(Constants.Auth.TwoFactorChallengeExpiration));
-            CleanupExpiredChallenges();
+            var challengeId = await _challenges.CreateAsync(
+                user.Id, DateTime.UtcNow.Add(Constants.Auth.TwoFactorChallengeExpiration), cancellationToken);
             return Result<(User user, string accessToken, string refreshToken)>.Failure($"2FA_REQUIRED:{challengeId}");
         }
 
@@ -322,20 +324,13 @@ public sealed class AuthService
         string code,
         CancellationToken cancellationToken)
     {
-        CleanupExpiredChallenges();
-
-        if (!_twoFactorChallenges.TryGetValue(challengeId, out var challenge))
+        var challenge = string.IsNullOrWhiteSpace(challengeId) ? null : await _challenges.GetAsync(challengeId, cancellationToken);
+        if (challenge is null)
         {
             return Result<(User user, string accessToken, string refreshToken)>.Failure("Invalid or expired challenge.");
         }
 
-        if (DateTime.UtcNow > challenge.expiresAt)
-        {
-            _twoFactorChallenges.Remove(challengeId);
-            return Result<(User user, string accessToken, string refreshToken)>.Failure("Challenge expired.");
-        }
-
-        var user = await _userRepository.GetByIdAsync(challenge.userId, cancellationToken);
+        var user = await _userRepository.GetByIdAsync(challenge.UserId, cancellationToken);
         if (user is null || !user.TwoFactorEnabled || string.IsNullOrEmpty(user.TwoFactorSecret))
         {
             return Result<(User user, string accessToken, string refreshToken)>.Failure("2FA not enabled for user.");
@@ -346,11 +341,11 @@ public sealed class AuthService
         var totp = new Totp(secretBytes);
         if (!totp.VerifyTotp(code, out _, new VerificationWindow(1, 1)))
         {
-            return Result<(User user, string accessToken, string refreshToken)>.Failure("Invalid TOTP code.");
+            return await FailedAttemptAsync(challengeId, "Invalid TOTP code.", cancellationToken);
         }
 
-        // Remover challenge usado
-        _twoFactorChallenges.Remove(challengeId);
+        // Desafio usado não vale de novo.
+        await _challenges.DeleteAsync(challengeId, cancellationToken);
 
         var (issuedRefresh, _) = _refreshTokenStore.Issue(user.Id);
         return Result<(User user, string accessToken, string refreshToken)>.Success((
@@ -367,20 +362,13 @@ public sealed class AuthService
         string recoveryCode,
         CancellationToken cancellationToken)
     {
-        CleanupExpiredChallenges();
-
-        if (!_twoFactorChallenges.TryGetValue(challengeId, out var challenge))
+        var challenge = string.IsNullOrWhiteSpace(challengeId) ? null : await _challenges.GetAsync(challengeId, cancellationToken);
+        if (challenge is null)
         {
             return Result<(User user, string accessToken, string refreshToken)>.Failure("Invalid or expired challenge.");
         }
 
-        if (DateTime.UtcNow > challenge.expiresAt)
-        {
-            _twoFactorChallenges.Remove(challengeId);
-            return Result<(User user, string accessToken, string refreshToken)>.Failure("Challenge expired.");
-        }
-
-        var user = await _userRepository.GetByIdAsync(challenge.userId, cancellationToken);
+        var user = await _userRepository.GetByIdAsync(challenge.UserId, cancellationToken);
         if (user is null || !user.TwoFactorEnabled || string.IsNullOrEmpty(user.TwoFactorRecoveryCodesHash))
         {
             return Result<(User user, string accessToken, string refreshToken)>.Failure("2FA not enabled for user.");
@@ -390,11 +378,11 @@ public sealed class AuthService
         var recoveryCodeHash = HashRecoveryCode(recoveryCode);
         if (!VerifyRecoveryCode(recoveryCodeHash, user.TwoFactorRecoveryCodesHash))
         {
-            return Result<(User user, string accessToken, string refreshToken)>.Failure("Invalid recovery code.");
+            return await FailedAttemptAsync(challengeId, "Invalid recovery code.", cancellationToken);
         }
 
-        // Remover challenge usado
-        _twoFactorChallenges.Remove(challengeId);
+        // Desafio usado não vale de novo.
+        await _challenges.DeleteAsync(challengeId, cancellationToken);
 
         var (issuedRefresh, _) = _refreshTokenStore.Issue(user.Id);
         return Result<(User user, string accessToken, string refreshToken)>.Success((
@@ -495,17 +483,17 @@ public sealed class AuthService
         return string.Equals(codeHash, storedHash, StringComparison.Ordinal);
     }
 
-    private static void CleanupExpiredChallenges()
+    /// <summary>Código errado: conta a tentativa e, no limite, descarta o desafio (é preciso entrar de novo).</summary>
+    private async Task<Result<(User user, string accessToken, string refreshToken)>> FailedAttemptAsync(
+        string challengeId, string error, CancellationToken cancellationToken)
     {
-        var now = DateTime.UtcNow;
-        var expired = _twoFactorChallenges
-            .Where(kvp => now > kvp.Value.expiresAt)
-            .Select(kvp => kvp.Key)
-            .ToList();
-
-        foreach (var key in expired)
+        var attempts = await _challenges.RegisterFailureAsync(challengeId, cancellationToken);
+        if (attempts >= MaxTwoFactorAttempts)
         {
-            _twoFactorChallenges.Remove(key);
+            await _challenges.DeleteAsync(challengeId, cancellationToken);
+            return Result<(User user, string accessToken, string refreshToken)>.Failure("Too many attempts. Sign in again.");
         }
+
+        return Result<(User user, string accessToken, string refreshToken)>.Failure(error);
     }
 }

@@ -5338,6 +5338,36 @@ class AppLocalizationsPt extends AppLocalizations {
   String get resetPasswordResend => 'Enviar outro link';
 
   @override
+  String get emailConfirmTitle => 'Confirmar e-mail';
+
+  @override
+  String get emailConfirmWorking => 'Confirmando seu e-mail…';
+
+  @override
+  String get emailConfirmDone => 'E-mail confirmado. Agora você pode publicar, vender e pedir residência.';
+
+  @override
+  String get emailConfirmInvalid => 'Este link de confirmação é inválido ou venceu. Entre no app e peça um novo.';
+
+  @override
+  String get emailConfirmContinue => 'Continuar';
+
+  @override
+  String get emailConfirmBanner => 'Confirme seu e-mail para publicar, vender e pedir residência. Enviamos um link para você.';
+
+  @override
+  String get emailConfirmResend => 'Reenviar link';
+
+  @override
+  String get emailConfirmResent => 'Link reenviado. Confira sua caixa de entrada.';
+
+  @override
+  String get logoutAllDevices => 'Sair de todos os aparelhos';
+
+  @override
+  String get logoutAllDevicesBody => 'Todas as sessões abertas desta conta, inclusive esta, serão encerradas.';
+
+  @override
   String get territoryFinance => 'Finanças do território';
 
   @override

@@ -5330,6 +5330,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resetPasswordResend => 'Send another link';
 
   @override
+  String get emailConfirmTitle => 'Confirm email';
+
+  @override
+  String get emailConfirmWorking => 'Confirming your email…';
+
+  @override
+  String get emailConfirmDone => 'Email confirmed. You can now post, sell and request residency.';
+
+  @override
+  String get emailConfirmInvalid => 'This confirmation link is invalid or has expired. Sign in and ask for a new one.';
+
+  @override
+  String get emailConfirmContinue => 'Continue';
+
+  @override
+  String get emailConfirmBanner => 'Confirm your email to post, sell and request residency. We sent you a link.';
+
+  @override
+  String get emailConfirmResend => 'Resend link';
+
+  @override
+  String get emailConfirmResent => 'Link sent again. Check your inbox.';
+
+  @override
+  String get logoutAllDevices => 'Sign out of all devices';
+
+  @override
+  String get logoutAllDevicesBody => 'Every open session of this account, including this one, will be ended.';
+
+  @override
   String get territoryFinance => 'Territory finances';
 
   @override

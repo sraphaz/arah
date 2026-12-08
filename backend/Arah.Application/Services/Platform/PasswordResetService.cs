@@ -25,6 +25,7 @@ public sealed class PasswordResetService
     private readonly PasswordResetOptions _options;
     private readonly Func<DateTime> _clock;
     private readonly IResourceLock _locks;
+    private readonly IUserSecurityStateStore? _sessions;
 
     public PasswordResetService(
         IUserRepository users,
@@ -32,8 +33,10 @@ public sealed class PasswordResetService
         IOptions<PasswordResetOptions> options,
         IRefreshTokenStore? refreshTokens = null,
         Func<DateTime>? clock = null,
-        IResourceLock? locks = null)
+        IResourceLock? locks = null,
+        IUserSecurityStateStore? sessions = null)
     {
+        _sessions = sessions;
         _locks = locks ?? NoResourceLock.Instance;
         _users = users;
         _unitOfWork = unitOfWork;
@@ -99,6 +102,10 @@ public sealed class PasswordResetService
 
         // Sessões abertas (talvez de quem descobriu a senha antiga) não renovam mais.
         _refreshTokens?.RevokeAll(user.Id);
+        // E os tokens de acesso emitidos antes da troca também deixam de valer.
+        if (_sessions is not null) await _sessions.RevokeSessionsAsync(user.Id, DateTime.UtcNow, cancellationToken);
+        // Quem recebeu o link no e-mail e trocou a senha provou ter o e-mail.
+        if (_sessions is not null) await _sessions.MarkEmailConfirmedAsync(user.Id, _clock(), cancellationToken);
         return OperationResult.Success();
     }
 

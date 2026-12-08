@@ -12,4 +12,7 @@ public interface ITokenService
     ClaimsPrincipal? GetPrincipal(string token);
     /// <summary>Expiração do access token em minutos (para ExpiresIn na resposta de login/refresh).</summary>
     int GetAccessTokenExpirationMinutes();
+
+    /// <summary>Quando o token (já validado) foi emitido; null se não for possível dizer.</summary>
+    DateTimeOffset? GetIssuedAt(string token) => null;
 }

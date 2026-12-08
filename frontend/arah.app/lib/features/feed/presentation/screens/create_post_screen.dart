@@ -107,13 +107,22 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
 
   // Lê os bytes (funciona no navegador e no celular) e o tamanho de cada foto. Uma foto que o aparelho
   // não consegue abrir (ex.: HEIC no navegador do computador) fica de fora sem derrubar as outras.
+  // Para de ler quando o post enche: no navegador dá para escolher quantas quiser.
   Future<void> _addPicked(List<XFile> files) async {
-    if (files.isEmpty) return;
+    // O seletor pode voltar depois que a tela saiu (ex.: sessão expirou e foi para o login).
+    if (files.isEmpty || !mounted) return;
     setState(() => _loadingPhotos = true);
     var unreadable = 0;
+    var overflow = 0;
     try {
+      final room = _draft.remaining;
       final photos = <PostPhoto>[];
-      for (final file in files) {
+      for (var i = 0; i < files.length; i++) {
+        if (photos.length >= room) {
+          overflow = files.length - i;
+          break;
+        }
+        final file = files[i];
         try {
           final bytes = await file.readAsBytes();
           final size = await imageSize(bytes);
@@ -123,14 +132,15 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
           unreadable++;
         }
       }
-      final skipped = _draft.addAll(photos);
       if (!mounted) return;
+      overflow += _draft.addAll(photos);
       final l10n = AppLocalizations.of(context)!;
-      if (unreadable > 0) {
-        showErrorSnackBar(context, l10n.composerUnreadablePhotos('$unreadable'));
-      } else if (skipped > 0) {
-        showErrorSnackBar(context, l10n.composerTooMany('${_draft.maxPhotos}'));
-      }
+      // As duas coisas podem acontecer juntas: avisa das duas.
+      final notices = [
+        if (unreadable > 0) l10n.composerUnreadablePhotos('$unreadable'),
+        if (overflow > 0) l10n.composerTooMany('${_draft.maxPhotos}'),
+      ];
+      if (notices.isNotEmpty) showErrorSnackBar(context, notices.join(' '));
     } finally {
       if (mounted) setState(() => _loadingPhotos = false);
     }

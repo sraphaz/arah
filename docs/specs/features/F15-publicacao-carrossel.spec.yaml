@@ -47,7 +47,9 @@ acceptance:
 
 harness:
   commands:
-    - "cd frontend/arah.app && flutter test test/features/feed"
+    # App (fora do harness, que não tem Flutter; roda no job "Flutter app" do CI):
+    #   cd frontend/arah.app && flutter test test/features/feed
+    - "dotnet build Arah.sln --configuration Release"
   agents:
     - flutter
 

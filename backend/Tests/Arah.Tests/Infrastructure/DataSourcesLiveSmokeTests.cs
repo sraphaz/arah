@@ -84,7 +84,7 @@ public sealed class DataSourcesLiveSmokeTests
             store,
             new InMemoryTerritoryRepository(shared),
             map,
-            new IPlacesSourceConnector[] { new OverpassPlacesConnector(Client("https://overpass-api.de/api/"), NullLogger<OverpassPlacesConnector>.Instance) },
+            new IPlacesSourceConnector[] { new OverpassPlacesConnector(Client("https://overpass.private.coffee/"), NullLogger<OverpassPlacesConnector>.Instance) },
             access,
             new InMemoryAuditLogger(data),
             new InMemoryUnitOfWork(),

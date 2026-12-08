@@ -404,6 +404,29 @@ public sealed class TerritoryDataSourceServiceTests
     }
 
     [Fact]
+    public async Task Alerts_TheSameWarningRepeated_IsOnePost_ThatStaysUntilTheLastOneEnds()
+    {
+        var f = new Fixture(withAlerts: true);
+        var now = DateTime.UtcNow;
+        const string storm = "Aviso de tempestade — perigo potencial";
+        f.Weather.Alerts.Add(Alert("inmet:10", storm, now.AddHours(6)));
+        f.Weather.Alerts.Add(Alert("inmet:11", storm, now.AddHours(12)));
+        await f.Service.RunDueAsync(now, CancellationToken.None);
+
+        f.Weather.Alerts.Add(Alert("inmet:12", storm, now.AddHours(30)));
+        await f.MakeDueAsync(ExternalDataSourceCatalog.InmetAvisos);
+        await f.Service.RunDueAsync(now.AddHours(1), CancellationToken.None);
+
+        var post = Assert.Single(await f.AlertPostsAsync());
+        Assert.Equal(storm, post.Title);
+
+        // Os dois primeiros venceram, o terceiro não: o post continua.
+        await f.MakeDueAsync(ExternalDataSourceCatalog.InmetAvisos);
+        await f.Service.RunDueAsync(now.AddHours(13), CancellationToken.None);
+        Assert.Equal(PostStatus.Published, Assert.Single(await f.AlertPostsAsync()).Status);
+    }
+
+    [Fact]
     public async Task Alerts_Expired_LeaveTheFeed_OnTheNextRun()
     {
         var f = new Fixture(withAlerts: true);

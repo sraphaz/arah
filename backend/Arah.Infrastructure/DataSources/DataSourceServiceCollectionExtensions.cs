@@ -20,7 +20,7 @@ public static class DataSourceServiceCollectionExtensions
         // da mesma interface dividiriam o mesmo cliente e a mesma BaseAddress).
         services.AddHttpClient<OverpassPlacesConnector>(client =>
         {
-            client.BaseAddress = new Uri(WithSlash(options.OverpassBaseUrl));
+            // Sem BaseAddress: o conector tenta os servidores de DataSources:OverpassEndpoints em ordem.
             client.DefaultRequestHeaders.Add("User-Agent", options.UserAgent);
             client.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
         });

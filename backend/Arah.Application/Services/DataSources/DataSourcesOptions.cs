@@ -25,8 +25,22 @@ public sealed class DataSourcesOptions
     /// <summary>Dois lugares com nome parecido a menos disto viram um só.</summary>
     public double DedupDistanceMeters { get; set; } = 50;
 
-    /// <summary>Endereço da Overpass API (instância pública por padrão).</summary>
-    public string OverpassBaseUrl { get; set; } = "https://overpass-api.de/api/";
+    /// <summary>
+    /// Servidores Overpass, na ordem de tentativa (o próximo entra quando um falha ou está ocupado).
+    /// Vazio usa <see cref="DefaultOverpassEndpoints"/>. A instância principal (overpass-api.de) pede
+    /// que apps não dependam dela: fica por último.
+    /// </summary>
+    public string[]? OverpassEndpoints { get; set; }
+
+    public static readonly IReadOnlyList<string> DefaultOverpassEndpoints = new[]
+    {
+        "https://overpass.private.coffee/api/interpreter",
+        "https://maps.vk.com/osm/tools/overpass/api/interpreter",
+        "https://overpass-api.de/api/interpreter"
+    };
+
+    public IReadOnlyList<string> EffectiveOverpassEndpoints =>
+        OverpassEndpoints is { Length: > 0 } configured ? configured : DefaultOverpassEndpoints;
 
     /// <summary>Identificação nas consultas (regra de uso das instâncias públicas).</summary>
     public string UserAgent { get; set; } = "ArahPlatform/1.0 (territory-seeding; contact@arah.local)";

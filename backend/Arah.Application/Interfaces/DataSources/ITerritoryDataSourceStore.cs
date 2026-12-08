@@ -43,8 +43,8 @@ public interface ITerritoryDataSourceStore
     Task AddAlertsAsync(IReadOnlyList<TerritorySourceAlert> alerts, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Posts de alerta ainda visíveis da fonte: vencidos até <paramref name="expiredBeforeUtc"/>, ou todos
-    /// quando nulo (fonte desligada).
+    /// Posts de alerta ainda visíveis da fonte: os que venceram até <paramref name="expiredBeforeUtc"/>
+    /// (todos os itens do post vencidos: vale o prazo mais longo), ou todos quando nulo.
     /// </summary>
     Task<IReadOnlyList<Guid>> ListVisibleAlertPostIdsAsync(Guid territoryId, string sourceCode, DateTime? expiredBeforeUtc, CancellationToken cancellationToken);
 

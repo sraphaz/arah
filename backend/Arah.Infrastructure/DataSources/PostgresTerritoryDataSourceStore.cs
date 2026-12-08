@@ -220,9 +220,10 @@ public sealed class PostgresTerritoryDataSourceStore : ITerritoryDataSourceStore
         await using var connection = await OpenAsync(cancellationToken);
         await using var command = new NpgsqlCommand(
             """
-            SELECT DISTINCT "PostId" FROM territory_source_alerts
+            SELECT "PostId" FROM territory_source_alerts
             WHERE "TerritoryId" = @territory AND "SourceCode" = @code AND NOT "Hidden"
-              AND (@before::timestamptz IS NULL OR "ExpiresAtUtc" <= @before::timestamptz);
+            GROUP BY "PostId"
+            HAVING @before::timestamptz IS NULL OR MAX("ExpiresAtUtc") <= @before::timestamptz;
             """, connection);
         command.Parameters.AddWithValue("territory", territoryId);
         command.Parameters.AddWithValue("code", Key(sourceCode));

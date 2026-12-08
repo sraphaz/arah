@@ -115,10 +115,10 @@ public sealed class InMemoryTerritoryDataSourceStore : ITerritoryDataSourceStore
     {
         var code = Key(sourceCode);
         IReadOnlyList<Guid> ids = _alerts
-            .Where(kv => kv.Key.TerritoryId == territoryId && kv.Key.Code == code && !kv.Value.Hidden
-                         && (expiredBeforeUtc is null || kv.Value.ExpiresAtUtc <= expiredBeforeUtc))
-            .Select(kv => kv.Value.PostId)
-            .Distinct()
+            .Where(kv => kv.Key.TerritoryId == territoryId && kv.Key.Code == code && !kv.Value.Hidden)
+            .GroupBy(kv => kv.Value.PostId)
+            .Where(g => expiredBeforeUtc is null || g.Max(kv => kv.Value.ExpiresAtUtc) <= expiredBeforeUtc)
+            .Select(g => g.Key)
             .ToList();
         return Task.FromResult(ids);
     }

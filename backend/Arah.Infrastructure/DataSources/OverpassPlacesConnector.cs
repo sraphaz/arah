@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using Arah.Application.Interfaces.DataSources;
+using Arah.Application.Services.DataSources;
 using Arah.Domain.DataSources;
 using Arah.Domain.Territories;
 using Arah.Modules.Map.Domain;
@@ -65,11 +66,13 @@ public sealed class OverpassPlacesConnector : IPlacesSourceConnector
 
     private readonly HttpClient _httpClient;
     private readonly ILogger<OverpassPlacesConnector> _logger;
+    private readonly IReadOnlyList<string> _endpoints;
 
-    public OverpassPlacesConnector(HttpClient httpClient, ILogger<OverpassPlacesConnector> logger)
+    public OverpassPlacesConnector(HttpClient httpClient, ILogger<OverpassPlacesConnector> logger, DataSourcesOptions? options = null)
     {
         _httpClient = httpClient;
         _logger = logger;
+        _endpoints = (options ?? new DataSourcesOptions()).EffectiveOverpassEndpoints;
     }
 
     public string SourceCode => ExternalDataSourceCatalog.OpenStreetMap;
@@ -77,18 +80,34 @@ public sealed class OverpassPlacesConnector : IPlacesSourceConnector
     public async Task<IReadOnlyList<ExternalPlace>> FetchAsync(Territory territory, double defaultRadiusKm, CancellationToken cancellationToken)
     {
         var query = BuildQuery(territory, defaultRadiusKm);
-        using var content = new FormUrlEncodedContent(new[] { new KeyValuePair<string, string>("data", query) });
-        using var response = await _httpClient.PostAsync("interpreter", content, cancellationToken);
-        if (!response.IsSuccessStatusCode)
+        var failures = new List<string>();
+        foreach (var endpoint in _endpoints)
         {
-            // 429/504 são comuns na instância pública: o serviço tenta de novo mais tarde.
-            _logger.LogWarning("Overpass HTTP {StatusCode} for territory {TerritoryId}", response.StatusCode, territory.Id);
-            throw new HttpRequestException($"Overpass API returned HTTP {(int)response.StatusCode}.");
+            try
+            {
+                using var content = new FormUrlEncodedContent(new[] { new KeyValuePair<string, string>("data", query) });
+                using var response = await _httpClient.PostAsync(endpoint, content, cancellationToken);
+                if (!response.IsSuccessStatusCode)
+                {
+                    // 429/502/504 são comuns nos servidores públicos: tenta o próximo.
+                    _logger.LogWarning("Overpass {Endpoint} HTTP {StatusCode} for territory {TerritoryId}", endpoint, response.StatusCode, territory.Id);
+                    failures.Add($"{new Uri(endpoint).Host}: HTTP {(int)response.StatusCode}");
+                    continue;
+                }
+
+                await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
+                using var document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
+                return Parse(document.RootElement);
+            }
+            catch (Exception ex) when (ex is HttpRequestException or JsonException
+                                       || (ex is OperationCanceledException && !cancellationToken.IsCancellationRequested))
+            {
+                _logger.LogWarning(ex, "Overpass {Endpoint} failed for territory {TerritoryId}", endpoint, territory.Id);
+                failures.Add($"{new Uri(endpoint).Host}: {(ex is OperationCanceledException ? "timeout" : ex.GetType().Name)}");
+            }
         }
 
-        await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
-        using var document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
-        return Parse(document.RootElement);
+        throw new HttpRequestException($"All Overpass servers failed ({string.Join("; ", failures)}).");
     }
 
     /// <summary>Consulta Overpass QL recortada pelo território (separada para teste).</summary>

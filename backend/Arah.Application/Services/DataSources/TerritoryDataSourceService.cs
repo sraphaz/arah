@@ -423,27 +423,52 @@ public sealed class TerritoryDataSourceService
         if (fresh.Count == 0)
             return new DataSourceRunResult(fetched.Count, 0, 0, fetched.Count);
 
+        // Agrupadas (focos de calor): tudo da execução num post. Senão, um post por aviso, e o mesmo aviso
+        // repetido (o INMET publica a mesma tempestade em vários avisos seguidos) vira um post só.
         var batches = connector.GroupNewItems
             ? new List<List<ExternalAlert>> { fresh }
-            : fresh.Select(a => new List<ExternalAlert> { a }).ToList();
+            : fresh.GroupBy(a => a.Title).Select(g => g.OrderByDescending(a => a.ExpiresAtUtc).ToList()).ToList();
+
+        // Avisos iguais a um que ainda está no feed só estendem o prazo dele.
+        var openByTitle = new Dictionary<string, Guid>(StringComparer.Ordinal);
+        if (!connector.GroupNewItems)
+        {
+            foreach (var postId in await _store.ListVisibleAlertPostIdsAsync(territory.Id, source.Code, null, cancellationToken))
+            {
+                if (await _feed!.GetPostAsync(postId, cancellationToken) is { Status: PostStatus.Published } open)
+                    openByTitle.TryAdd(open.Title, open.Id);
+            }
+        }
 
         var records = new List<TerritorySourceAlert>();
+        var created = 0;
+        var merged = 0;
         foreach (var batch in batches)
         {
             var first = batch[0];
-            var title = batch.Count == 1 ? first.Title : $"{batch.Count} × {first.Title}";
-            var content = batch.Count == 1
-                ? first.Description
-                : string.Join("\n", batch.Take(10).Select(a => "• " + a.Description))
-                  + (batch.Count > 10 ? $"\n… e mais {batch.Count - 10}." : string.Empty);
-            content = $"{content}\n\n{source.Attribution}";
+            var grouped = connector.GroupNewItems && batch.Count > 1;
+            var title = Truncate(grouped ? $"{batch.Count} × {first.Title}" : first.Title, 200);
             var expiresAt = batch.Max(a => a.ExpiresAtUtc);
+
+            if (!connector.GroupNewItems && openByTitle.TryGetValue(title, out var openPostId))
+            {
+                records.AddRange(batch.Select(a =>
+                    new TerritorySourceAlert(territory.Id, source.Code, a.ExternalId, openPostId, expiresAt, nowUtc, false)));
+                merged += batch.Count;
+                continue;
+            }
+
+            var content = grouped
+                ? string.Join("\n", batch.Take(10).Select(a => "• " + a.Description))
+                  + (batch.Count > 10 ? $"\n… e mais {batch.Count - 10}." : string.Empty)
+                : first.Description;
+            content = $"{content}\n\n{source.Attribution}";
 
             var post = new CommunityPost(
                 Guid.NewGuid(),
                 territory.Id,
                 SeedingUserId,
-                Truncate(title, 200),
+                title,
                 Truncate(content, 4000),
                 PostType.Alert,
                 PostVisibility.Public,
@@ -466,12 +491,14 @@ public sealed class TerritoryDataSourceService
 
             records.AddRange(batch.Select(a =>
                 new TerritorySourceAlert(territory.Id, source.Code, a.ExternalId, post.Id, expiresAt, nowUtc, false)));
+            openByTitle.TryAdd(title, post.Id);
+            created++;
         }
 
         await _unitOfWork.CommitAsync(cancellationToken);
         await _store.AddAlertsAsync(records, cancellationToken);
         InvalidateFeed(territory.Id);
-        return new DataSourceRunResult(fetched.Count, batches.Count, 0, fetched.Count - fresh.Count);
+        return new DataSourceRunResult(fetched.Count, created, merged, fetched.Count - fresh.Count);
     }
 
     /// <summary>Tira do feed e do mapa os alertas da fonte: vencidos, ou todos (fonte desligada).</summary>

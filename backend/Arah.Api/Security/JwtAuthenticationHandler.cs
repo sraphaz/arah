@@ -24,29 +24,53 @@ public sealed class JwtAuthenticationHandler : AuthenticationHandler<Authenticat
         _tokenService = tokenService;
     }
 
-    protected override Task<AuthenticateResult> HandleAuthenticateAsync()
+    protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
     {
+        var result = Authenticate(out var token);
+        if (!result.Succeeded || token is null)
+        {
+            return result;
+        }
+
+        // Sessões encerradas (troca de senha, sair de todos os aparelhos): token emitido antes não vale.
+        var subject = result.Principal?.FindFirst("sub")?.Value;
+        var states = Context.RequestServices.GetService<IUserSecurityStateStore>();
+        if (states is not null && Guid.TryParse(subject, out var userId))
+        {
+            var state = await states.GetAsync(userId, Context.RequestAborted);
+            if (!state.AllowsTokenIssuedAt(_tokenService.GetIssuedAt(token)))
+            {
+                return AuthenticateResult.Fail("Session ended.");
+            }
+        }
+
+        return result;
+    }
+
+    private AuthenticateResult Authenticate(out string? token)
+    {
+        token = null;
         if (!Request.Headers.TryGetValue(ApiHeaders.Authorization, out var authorization) ||
             string.IsNullOrWhiteSpace(authorization))
         {
-            return Task.FromResult(AuthenticateResult.NoResult());
+            return AuthenticateResult.NoResult();
         }
 
         var authValue = authorization.ToString();
         if (!authValue.StartsWith(BearerPrefix, StringComparison.OrdinalIgnoreCase))
         {
-            return Task.FromResult(AuthenticateResult.NoResult());
+            return AuthenticateResult.NoResult();
         }
 
-        var token = authValue[BearerPrefix.Length..].Trim();
+        token = authValue[BearerPrefix.Length..].Trim();
         var principal = _tokenService.GetPrincipal(token);
         if (principal is null)
         {
-            return Task.FromResult(AuthenticateResult.Fail("Invalid or expired token."));
+            return AuthenticateResult.Fail("Invalid or expired token.");
         }
 
         var ticket = new AuthenticationTicket(principal, Scheme.Name);
-        return Task.FromResult(AuthenticateResult.Success(ticket));
+        return AuthenticateResult.Success(ticket);
     }
 
     protected override Task HandleChallengeAsync(AuthenticationProperties? properties)

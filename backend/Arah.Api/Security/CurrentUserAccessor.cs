@@ -10,11 +10,13 @@ public sealed class CurrentUserAccessor
     private const string BearerPrefix = "Bearer ";
     private readonly ITokenService _tokenService;
     private readonly IUserRepository _userRepository;
+    private readonly IUserSecurityStateStore? _states;
 
-    public CurrentUserAccessor(ITokenService tokenService, IUserRepository userRepository)
+    public CurrentUserAccessor(ITokenService tokenService, IUserRepository userRepository, IUserSecurityStateStore? states = null)
     {
         _tokenService = tokenService;
         _userRepository = userRepository;
+        _states = states;
     }
 
     /// <summary>
@@ -53,6 +55,13 @@ public sealed class CurrentUserAccessor
         var token = authValue[BearerPrefix.Length..].Trim();
         var userIdFromToken = _tokenService.ParseToken(token);
         if (userIdFromToken is null)
+        {
+            return new UserContext(null, TokenStatus.Invalid);
+        }
+
+        // Sessões encerradas (troca de senha, sair de todos os aparelhos): token emitido antes não vale.
+        if (_states is not null &&
+            !(await _states.GetAsync(userIdFromToken.Value, cancellationToken)).AllowsTokenIssuedAt(_tokenService.GetIssuedAt(token)))
         {
             return new UserContext(null, TokenStatus.Invalid);
         }

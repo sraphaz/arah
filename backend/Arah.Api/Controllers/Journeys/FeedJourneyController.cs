@@ -111,6 +111,7 @@ public sealed class FeedJourneyController : ControllerBase
     /// <summary>
     /// Cria um post no território (com mídias opcionais já vinculadas).
     /// </summary>
+    [RequireConfirmedEmail]
     [HttpPost("create-post")]
     [EnableRateLimiting("write")]
     [ProducesResponseType(typeof(CreatePostJourneyResponse), StatusCodes.Status201Created)]

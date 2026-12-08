@@ -182,7 +182,37 @@ class AuthRepository {
     return null;
   }
 
+  /// Confirma o e-mail com o código do link (uso público: abre com ou sem sessão). Link inválido: ApiException 400.
+  Future<void> confirmEmail(String token) async {
+    await _client().post('auth', 'confirm-email', body: {'token': token.trim()});
+  }
+
+  /// Reenvia o link de confirmação para o e-mail da conta logada.
+  Future<void> resendEmailConfirmation(String accessToken) async {
+    await BffClient(config: config, accessToken: accessToken).post('auth', 'confirm-email/resend');
+  }
+
+  /// Se a conta logada ainda precisa confirmar o e-mail para publicar, vender e pedir residência.
+  Future<bool> mustConfirmEmail(String accessToken) async {
+    final response = await BffClient(config: config, accessToken: accessToken).get('auth', 'email-status');
+    final data = response.data;
+    return data is Map<String, dynamic> && data['mustConfirm'] == true;
+  }
+
+  /// Encerra todas as sessões da conta no servidor (tokens de acesso e renovações já emitidos).
+  Future<void> logoutAllDevices(String accessToken) async {
+    await BffClient(config: config, accessToken: accessToken).post('auth', 'logout-all');
+  }
+
   Future<void> logout() async {
+    // Encerra a sessão também no servidor: o refresh token deste aparelho deixa de valer
+    // (quem copiou o armazenamento não renova mais). Melhor esforço: sem rede, sai do mesmo jeito.
+    try {
+      final refreshToken = await secureStorage.readRefreshToken();
+      if (refreshToken != null && refreshToken.isNotEmpty) {
+        await _client().post('auth', 'logout', body: {'refreshToken': refreshToken}).timeout(const Duration(seconds: 5));
+      }
+    } catch (_) {}
     // Sem Firebase configurado (ex.: piloto só com e-mail e senha), FirebaseAuth.instance
     // lança "no-app": sair da conta não pode depender disso.
     if (Firebase.apps.isNotEmpty) {

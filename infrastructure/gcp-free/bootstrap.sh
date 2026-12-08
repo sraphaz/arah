@@ -56,6 +56,8 @@ step "Segredos"
 openssl rand -base64 30 | tr -d '/+=\n' | secret_create arah-db-password
 openssl rand -base64 48 | tr -d '\n' | secret_create arah-jwt-signing-key
 openssl rand -hex 32 | tr -d '\n' | secret_create arah-jobs-token
+# Chave BFF -> API: prova o IP de quem chamou o BFF (limites por pessoa, não um balde só para todos).
+openssl rand -hex 32 | tr -d '\n' | secret_create arah-bff-ip-key
 
 step "Buckets (backup e mídia)"
 exists gcloud storage buckets describe "gs://$BACKUP_BUCKET" || \
@@ -125,22 +127,28 @@ DIGEST[arah-bff]="${AR}/arah-bff:${IMAGE_SHA}"
 
 step "Permissões do Cloud Run nos segredos"
 SA_RUN="$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')-compute@developer.gserviceaccount.com"
-for s in arah-db-connection arah-jwt-signing-key arah-jobs-token arah-media-access-key arah-media-secret-key; do
+for s in arah-db-connection arah-jwt-signing-key arah-jobs-token arah-media-access-key arah-media-secret-key arah-bff-ip-key; do
   gcloud secrets add-iam-policy-binding $s --member="serviceAccount:$SA_RUN" --role=roles/secretmanager.secretAccessor >/dev/null
 done
+
+# Confirmação de e-mail das contas com senha: só exigida quando houver envio de e-mail (SMTP) configurado,
+# senão ninguém conseguiria confirmar. Para exigir: EMAIL_CONFIRMATION_REQUIRED=true (e o Email__* do SMTP).
+EMAIL_CONFIRMATION_REQUIRED="${EMAIL_CONFIRMATION_REQUIRED:-false}"
 
 step "Cloud Run: API"
 gcloud run deploy arah-api --region "$REGION" --image "${DIGEST[arah-api]}" \
   --port 8080 --cpu 1 --memory 1Gi --min-instances 0 --max-instances 1 --concurrency 40 --timeout 300 \
   --network arah-vpc --subnet arah-subnet --vpc-egress private-ranges-only --allow-unauthenticated \
-  --set-env-vars "ASPNETCORE_ENVIRONMENT=Production,Persistence__Provider=Postgres,Persistence__ApplyMigrations=true,BackgroundJobs__Mode=Scheduled,Cors__AllowedOrigins__0=${WEB_ORIGIN},MediaStorage__Provider=S3,MediaStorage__EnableAsyncProcessing=false,MediaStorage__S3BucketName=${MEDIA_BUCKET},MediaStorage__S3Prefix=media/,MediaStorage__S3ServiceUrl=https://storage.googleapis.com,MediaStorage__S3Region=auto,MediaStorage__S3ForcePathStyle=true,Storage__Provider=S3,Storage__S3__Bucket=${MEDIA_BUCKET},Storage__S3__ServiceUrl=https://storage.googleapis.com,Storage__S3__Region=auto,Storage__S3__ForcePathStyle=true${FIREBASE_PROJECT_ID:+,Auth__Firebase__ProjectId=${FIREBASE_PROJECT_ID}}" \
-  --set-secrets "ConnectionStrings__Postgres=arah-db-connection:latest,JWT__SIGNINGKEY=arah-jwt-signing-key:latest,BackgroundJobs__TriggerToken=arah-jobs-token:latest,MediaStorage__S3AccessKeyId=arah-media-access-key:latest,MediaStorage__S3SecretAccessKey=arah-media-secret-key:latest,Storage__S3__AccessKey=arah-media-access-key:latest,Storage__S3__SecretKey=arah-media-secret-key:latest"
+  --set-env-vars "ASPNETCORE_ENVIRONMENT=Production,Persistence__Provider=Postgres,Persistence__ApplyMigrations=true,BackgroundJobs__Mode=Scheduled,Cors__AllowedOrigins__0=${WEB_ORIGIN},RateLimiting__TrustForwardedFor=true,RateLimiting__TrustAnyProxy=true,Auth__EmailConfirmation__Required=${EMAIL_CONFIRMATION_REQUIRED},MediaStorage__Provider=S3,MediaStorage__EnableAsyncProcessing=false,MediaStorage__S3BucketName=${MEDIA_BUCKET},MediaStorage__S3Prefix=media/,MediaStorage__S3ServiceUrl=https://storage.googleapis.com,MediaStorage__S3Region=auto,MediaStorage__S3ForcePathStyle=true,Storage__Provider=S3,Storage__S3__Bucket=${MEDIA_BUCKET},Storage__S3__ServiceUrl=https://storage.googleapis.com,Storage__S3__Region=auto,Storage__S3__ForcePathStyle=true${FIREBASE_PROJECT_ID:+,Auth__Firebase__ProjectId=${FIREBASE_PROJECT_ID}}" \
+  --set-secrets "ConnectionStrings__Postgres=arah-db-connection:latest,JWT__SIGNINGKEY=arah-jwt-signing-key:latest,BackgroundJobs__TriggerToken=arah-jobs-token:latest,MediaStorage__S3AccessKeyId=arah-media-access-key:latest,MediaStorage__S3SecretAccessKey=arah-media-secret-key:latest,Storage__S3__AccessKey=arah-media-access-key:latest,Storage__S3__SecretKey=arah-media-secret-key:latest,RateLimiting__BffClientIpKey=arah-bff-ip-key:latest"
 API_URL=$(gcloud run services describe arah-api --region "$REGION" --format='value(status.url)')
 
 step "Cloud Run: BFF"
 gcloud run deploy arah-bff --region "$REGION" --image "${DIGEST[arah-bff]}" \
   --port 5001 --cpu 1 --memory 512Mi --min-instances 0 --max-instances 1 --concurrency 80 --allow-unauthenticated \
-  --set-env-vars "ASPNETCORE_ENVIRONMENT=Production,Bff__ApiBaseUrl=${API_URL},Bff__AllowedOrigins__0=${WEB_ORIGIN}"
+  --service-account "$SA_RUN" \
+  --set-env-vars "ASPNETCORE_ENVIRONMENT=Production,Bff__ApiBaseUrl=${API_URL},Bff__AllowedOrigins__0=${WEB_ORIGIN},Bff__TrustForwardedFor=true" \
+  --set-secrets "Bff__ClientIpKey=arah-bff-ip-key:latest"
 BFF_URL=$(gcloud run services describe arah-bff --region "$REGION" --format='value(status.url)')
 
 step "Agendador das tarefas periódicas (a cada 2 min)"

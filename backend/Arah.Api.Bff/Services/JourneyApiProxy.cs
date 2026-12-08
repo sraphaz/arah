@@ -99,6 +99,9 @@ public sealed class JourneyApiProxy : IJourneyApiProxy
             // X-Forwarded-For é montado abaixo, com o IP de quem chamou o BFF no fim.
             if (header.Key.Equals("X-Forwarded-For", StringComparison.OrdinalIgnoreCase))
                 continue;
+            // O IP do cliente para a API é dito só pelo BFF: o que o cliente mandar nesses cabeçalhos é descartado.
+            if (header.Key.StartsWith(ClientIpHeader, StringComparison.OrdinalIgnoreCase))
+                continue;
             if (requestMessage.Headers.TryAddWithoutValidation(header.Key, header.Value.ToArray()))
                 continue;
             requestMessage.Content ??= new StreamContent(Stream.Null);
@@ -110,6 +113,14 @@ public sealed class JourneyApiProxy : IJourneyApiProxy
         var forwardedFor = ForwardedFor(request.Headers["X-Forwarded-For"].ToString(), request.HttpContext.Connection.RemoteIpAddress?.ToString());
         if (forwardedFor is not null)
             requestMessage.Headers.TryAddWithoutValidation("X-Forwarded-For", forwardedFor);
+
+        // IP de quem chamou, provado pela chave compartilhada: a API limita por ele quem não está logado.
+        if (!string.IsNullOrEmpty(_options.Value.ClientIpKey) &&
+            ClientIp(request.Headers["X-Forwarded-For"].ToString(), request.HttpContext.Connection.RemoteIpAddress, _options.Value.TrustForwardedFor) is { } clientIp)
+        {
+            requestMessage.Headers.TryAddWithoutValidation(ClientIpHeader, clientIp);
+            requestMessage.Headers.TryAddWithoutValidation(ClientIpKeyHeader, _options.Value.ClientIpKey);
+        }
 
         // Só não sobrescrever Content quando já definimos o stream do body (chunked/large). Caso contrário,
         // mesmo que o loop de headers tenha feito Content = StreamContent(Stream.Null), usamos o body bufferizado.
@@ -151,6 +162,24 @@ public sealed class JourneyApiProxy : IJourneyApiProxy
     }
 
     /// <summary>Cadeia X-Forwarded-For com o IP de quem chamou o BFF no fim (o que a API usa).</summary>
+    public const string ClientIpHeader = "X-Arah-Client-Ip";
+    public const string ClientIpKeyHeader = "X-Arah-Client-Ip-Key";
+
+    /// <summary>
+    /// IP de quem chamou o BFF. Atrás do Cloud Run (<paramref name="trustForwardedFor"/>), é o último do
+    /// X-Forwarded-For: o front-end do Google o acrescenta, e o que vem antes pode ter sido inventado.
+    /// </summary>
+    public static string? ClientIp(string? forwardedChain, System.Net.IPAddress? remote, bool trustForwardedFor)
+    {
+        if (trustForwardedFor && !string.IsNullOrWhiteSpace(forwardedChain))
+        {
+            var last = forwardedChain.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).LastOrDefault();
+            if (System.Net.IPAddress.TryParse(last, out var parsed)) return parsed.ToString();
+        }
+
+        return remote?.ToString();
+    }
+
     public static string? ForwardedFor(string? existingChain, string? clientIp)
     {
         if (string.IsNullOrWhiteSpace(clientIp)) return string.IsNullOrWhiteSpace(existingChain) ? null : existingChain;
@@ -162,6 +191,15 @@ public sealed class BffOptions
 {
     public const string SectionName = "Bff";
     public string? ApiBaseUrl { get; set; }
+
+    /// <summary>
+    /// Chave compartilhada com a API (RateLimiting:BffClientIpKey): prova que o IP do cliente enviado
+    /// pelo BFF é confiável. Sem ela, o BFF não envia o IP e a API limita pelo IP do próprio BFF.
+    /// </summary>
+    public string? ClientIpKey { get; set; }
+
+    /// <summary>Atrás do Cloud Run: o IP de quem chamou é o último do X-Forwarded-For.</summary>
+    public bool TrustForwardedFor { get; set; }
 
     /// <summary>Habilita cache de respostas GET (jornadas).</summary>
     public bool EnableCache { get; set; } = true;

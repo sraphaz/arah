@@ -27,6 +27,8 @@ public abstract class BaseApiFactory : WebApplicationFactory<Program>
         Environment.SetEnvironmentVariable("Cors__AllowedOrigins__0", "*");
         Environment.SetEnvironmentVariable("Persistence__Provider", "InMemory");
         Environment.SetEnvironmentVariable("Persistence__ApplyMigrations", "false");
+        // Testes antigos cadastram e já publicam; a exigência de e-mail confirmado tem testes próprios.
+        Environment.SetEnvironmentVariable("Auth__EmailConfirmation__Required", "false");
 
         builder.ConfigureServices(services =>
         {

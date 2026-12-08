@@ -1,4 +1,5 @@
 using Arah.Application.Services;
+using Arah.Api.Security;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Cryptography;
 using System.Text;
@@ -124,61 +125,40 @@ public sealed class MercadoPagoWebhookController : ControllerBase
         var webhookSecret = _configuration["MercadoPago:WebhookSecret"];
         if (string.IsNullOrEmpty(webhookSecret))
         {
-            // Em desenvolvimento, permitir sem validação se não houver secret configurado
-            var environment = _configuration["ASPNETCORE_ENVIRONMENT"];
-            if (string.IsNullOrEmpty(environment) || 
-                environment.Equals("Development", StringComparison.OrdinalIgnoreCase))
+            // Sem segredo, só em desenvolvimento (fora dele, e até sem variável de ambiente, recusa).
+            if (WebhookSignatures.AllowWithoutSecret(HttpContext.RequestServices.GetRequiredService<IWebHostEnvironment>()))
             {
                 _logger.LogWarning("Mercado Pago webhook secret not configured. Skipping validation in development.");
                 return true;
             }
-            
-            _logger.LogError("Mercado Pago webhook secret not configured in production");
+
+            _logger.LogError("Mercado Pago webhook secret not configured outside development");
             return false;
         }
 
-        try
+        // data.id vem na query (?data.id=...) ou, se não, no corpo.
+        var dataId = Request.Query["data.id"].FirstOrDefault();
+        if (string.IsNullOrEmpty(dataId))
         {
-            // Mercado Pago envia a assinatura no formato: sha256=hash
-            if (!signature.StartsWith("sha256=", StringComparison.OrdinalIgnoreCase))
+            try
             {
-                _logger.LogWarning("Invalid Mercado Pago signature format. Expected 'sha256=...'");
+                using var doc = JsonDocument.Parse(payload);
+                if (doc.RootElement.TryGetProperty("data", out var data) && data.TryGetProperty("id", out var id))
+                    dataId = id.ValueKind == JsonValueKind.String ? id.GetString() : id.ToString();
+            }
+            catch (JsonException)
+            {
                 return false;
             }
-
-            var receivedHash = signature.Substring(7); // Remove "sha256="
-
-            // Calcular hash esperado
-            // Mercado Pago usa: HMAC-SHA256(payload + requestId, webhookSecret)
-            var dataToSign = payload;
-            if (!string.IsNullOrEmpty(requestId))
-            {
-                dataToSign += requestId;
-            }
-
-            using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(webhookSecret));
-            var computedHash = hmac.ComputeHash(Encoding.UTF8.GetBytes(dataToSign));
-            var computedHashString = BitConverter.ToString(computedHash)
-                .Replace("-", "", StringComparison.Ordinal)
-                .ToLowerInvariant();
-
-            // Comparação segura contra timing attacks
-            if (!TimingSafeEquals(receivedHash, computedHashString))
-            {
-                _logger.LogWarning("Mercado Pago signature hash mismatch");
-                return false;
-            }
-
-            // Sanitize user-provided requestId before logging to prevent log forging
-            var safeRequestId = requestId?.Replace("\r", string.Empty).Replace("\n", string.Empty);
-            _logger.LogDebug("Mercado Pago webhook signature validated successfully. Request ID: {RequestId}", safeRequestId);
-            return true;
         }
-        catch (Exception ex)
+
+        if (!WebhookSignatures.VerifyMercadoPago(signature, requestId, dataId, webhookSecret))
         {
-            _logger.LogError(ex, "Unexpected error validating Mercado Pago signature");
+            _logger.LogWarning("Mercado Pago signature mismatch");
             return false;
         }
+
+        return true;
     }
 
     /// <summary>

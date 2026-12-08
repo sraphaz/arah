@@ -87,16 +87,30 @@ public static class RateLimitingExtensions
     /// Quem está pedindo: a pessoa logada ou, sem login, o IP. Atrás do BFF todos chegam com o IP do
     /// BFF; o último X-Forwarded-For (o que o BFF acrescentou) só vale com
     /// <c>RateLimiting:TrustForwardedFor</c> ligado e quando o pedido vem de um IP listado em
-    /// <c>RateLimiting:TrustedProxies</c> (separados por vírgula). Sem a lista, o cabeçalho é ignorado:
-    /// quem chama a API direto não consegue escolher o próprio balde.
+    /// <c>RateLimiting:TrustedProxies</c> (separados por vírgula), ou de qualquer origem com
+    /// <c>RateLimiting:TrustAnyProxy</c> (Cloud Run: o front-end do Google sempre acrescenta o IP real no fim).
+    /// Sem isso, o cabeçalho é ignorado: quem chama a API direto não consegue escolher o próprio balde.
+    /// Vindo do BFF, vale o IP que o BFF informa, provado pela chave <c>RateLimiting:BffClientIpKey</c>.
     /// </summary>
     public static string PartitionKey(HttpContext context, IConfiguration configuration)
     {
         var userId = context.User?.FindFirst("sub")?.Value;
         if (!string.IsNullOrEmpty(userId)) return $"user:{userId}";
 
+        // Pedido vindo do BFF: o BFF diz qual é o IP de quem chamou e prova com a chave compartilhada.
+        // Sem a chave certa o cabeçalho é ignorado (quem chama a API direto não escolhe o próprio balde).
+        var bffKey = configuration.GetValue<string>("RateLimiting:BffClientIpKey");
+        if (!string.IsNullOrEmpty(bffKey) &&
+            context.Request.Headers.TryGetValue(BffClientIpKeyHeader, out var presented) &&
+            FixedTimeEquals(presented.ToString(), bffKey) &&
+            System.Net.IPAddress.TryParse(context.Request.Headers[BffClientIpHeader].ToString(), out var bffClient))
+        {
+            return $"ip:{bffClient}";
+        }
+
         var remote = context.Connection.RemoteIpAddress;
-        if (configuration.GetValue<bool>("RateLimiting:TrustForwardedFor") && IsTrustedProxy(remote, configuration))
+        if (configuration.GetValue<bool>("RateLimiting:TrustForwardedFor") &&
+            (configuration.GetValue<bool>("RateLimiting:TrustAnyProxy") || IsTrustedProxy(remote, configuration)))
         {
             var forwarded = context.Request.Headers["X-Forwarded-For"].ToString();
             var last = forwarded.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).LastOrDefault();
@@ -105,6 +119,17 @@ public static class RateLimitingExtensions
 
         return $"ip:{remote?.ToString() ?? "unknown"}";
     }
+
+    /// <summary>IP de quem chamou o BFF, enviado pelo BFF.</summary>
+    public const string BffClientIpHeader = "X-Arah-Client-Ip";
+
+    /// <summary>Chave compartilhada BFF ↔ API que prova que <see cref="BffClientIpHeader"/> veio do BFF.</summary>
+    public const string BffClientIpKeyHeader = "X-Arah-Client-Ip-Key";
+
+    private static bool FixedTimeEquals(string presented, string expected) =>
+        System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(
+            System.Text.Encoding.UTF8.GetBytes(presented),
+            System.Text.Encoding.UTF8.GetBytes(expected));
 
     private static bool IsTrustedProxy(System.Net.IPAddress? remote, IConfiguration configuration)
     {

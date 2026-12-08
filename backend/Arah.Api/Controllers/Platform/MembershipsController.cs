@@ -98,6 +98,7 @@ public sealed class MembershipsController : ControllerBase
     /// O usuário permanece Visitor até aprovação por Curator (ou SystemAdmin como fallback).
     /// </summary>
     [HttpPost]
+    [RequireConfirmedEmail]
     [Route("/api/v1/memberships/{territoryId:guid}/become-resident")]
     [ProducesResponseType(typeof(RequestResidencyResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(RequestResidencyResponse), StatusCodes.Status200OK)]
@@ -215,6 +216,7 @@ public sealed class MembershipsController : ControllerBase
     /// Verifica residência por geolocalização.
     /// </summary>
     [HttpPost]
+    [RequireConfirmedEmail]
     [Route("/api/v1/memberships/{territoryId:guid}/verify-residency/geo")]
     [Consumes("application/json")]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -253,6 +255,7 @@ public sealed class MembershipsController : ControllerBase
     /// Verifica residência por comprovante documental.
     /// </summary>
     [HttpPost]
+    [RequireConfirmedEmail]
     [Route("/api/v1/memberships/{territoryId:guid}/verify-residency/document")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -293,6 +296,7 @@ public sealed class MembershipsController : ControllerBase
     /// Upload de comprovante para verificação documental de residência.
     /// </summary>
     [HttpPost]
+    [RequireConfirmedEmail]
     [Route("/api/v1/memberships/{territoryId:guid}/verify-residency/document/upload")]
     [Consumes("multipart/form-data")]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -350,6 +354,7 @@ public sealed class MembershipsController : ControllerBase
     /// ainda é visitante, antes de pedir; o id volta para ir na mensagem do pedido.
     /// </summary>
     [HttpPost]
+    [RequireConfirmedEmail]
     [Route("/api/v1/memberships/{territoryId:guid}/residency-request/document")]
     [Consumes("multipart/form-data")]
     [ProducesResponseType(StatusCodes.Status200OK)]

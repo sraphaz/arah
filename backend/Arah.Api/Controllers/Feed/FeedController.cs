@@ -267,6 +267,7 @@ public sealed class FeedController : ControllerBase
     /// <summary>
     /// Cria um post comunitário no território ativo.
     /// </summary>
+    [RequireConfirmedEmail]
     [HttpPost]
     [EnableRateLimiting("write")]
     [ProducesResponseType(typeof(FeedItemResponse), StatusCodes.Status201Created)]

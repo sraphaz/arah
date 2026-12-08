@@ -1,4 +1,5 @@
 using Arah.Application.Services;
+using Arah.Api.Security;
 using Microsoft.AspNetCore.Mvc;
 using Stripe;
 using System.Text;
@@ -106,9 +107,8 @@ public sealed class StripeWebhookController : ControllerBase
         var webhookSecret = _configuration["Stripe:WebhookSecret"];
         if (string.IsNullOrEmpty(webhookSecret))
         {
-            // Em desenvolvimento, permitir sem validação se não houver secret configurado
-            if (_configuration.GetValue<bool>("ASPNETCORE_ENVIRONMENT") == false || 
-                _configuration["ASPNETCORE_ENVIRONMENT"]?.Equals("Development", StringComparison.OrdinalIgnoreCase) == true)
+            // Sem segredo, só em desenvolvimento (fora dele, e até sem variável de ambiente, recusa).
+            if (WebhookSignatures.AllowWithoutSecret(HttpContext.RequestServices.GetRequiredService<IWebHostEnvironment>()))
             {
                 _logger.LogWarning("Stripe webhook secret not configured. Skipping validation in development.");
                 return true;

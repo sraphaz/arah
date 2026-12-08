@@ -1,4 +1,7 @@
 using System.Net;
+using System.Net.Http.Json;
+using Arah.Api.Contracts.Auth;
+using Arah.Api.Controllers;
 using System.Security.Claims;
 using Arah.Api.Extensions;
 using Microsoft.AspNetCore.Http;
@@ -54,5 +57,62 @@ public sealed class RateLimitPartitionTests
         // Chamando a API direto, o cabeçalho forjado não muda o balde.
         var direct = Context(forwardedFor: "198.51.100.9", remoteIp: "192.0.2.44");
         Assert.Equal("ip:192.0.2.44", RateLimitingExtensions.PartitionKey(direct, Config(true)));
+    }
+
+    private static IConfiguration BffConfig(string? key, bool trustAny = false) =>
+        new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["RateLimiting:BffClientIpKey"] = key,
+                ["RateLimiting:TrustForwardedFor"] = trustAny ? "true" : "false",
+                ["RateLimiting:TrustAnyProxy"] = trustAny ? "true" : "false"
+            })
+            .Build();
+
+    [Fact]
+    public void Anonymous_ViaTheBff_UsesTheClientIpTheBffVouchesFor()
+    {
+        var context = Context(remoteIp: "169.254.1.1");
+        context.Request.Headers[RateLimitingExtensions.BffClientIpHeader] = "203.0.113.20";
+        context.Request.Headers[RateLimitingExtensions.BffClientIpKeyHeader] = "segredo-do-bff";
+
+        Assert.Equal("ip:203.0.113.20", RateLimitingExtensions.PartitionKey(context, BffConfig("segredo-do-bff")));
+
+        // Chave errada ou API sem chave configurada: o cabeçalho é ignorado.
+        Assert.Equal("ip:169.254.1.1", RateLimitingExtensions.PartitionKey(context, BffConfig("outra-chave")));
+        Assert.Equal("ip:169.254.1.1", RateLimitingExtensions.PartitionKey(context, BffConfig(null)));
+    }
+
+    [Fact]
+    public void BehindCloudRun_TrustAnyProxy_UsesTheIpTheFrontEndAppended()
+    {
+        var context = Context(forwardedFor: "198.51.100.9, 203.0.113.30", remoteIp: "169.254.1.1");
+        Assert.Equal("ip:203.0.113.30", RateLimitingExtensions.PartitionKey(context, BffConfig(null, trustAny: true)));
+        Assert.Equal("ip:169.254.1.1", RateLimitingExtensions.PartitionKey(context, BffConfig(null)));
+    }
+
+    [Fact]
+    public async Task WrongPasswords_LockThatEmail_ForAWhile()
+    {
+        using var factory = new ApiFactory();
+        using var client = factory.CreateClient();
+        var signup = await client.PostAsJsonAsync("api/v1/auth/signup", new SignUpRequest("trava-login@example.com", "Trava", "senha-certa-1"));
+        Assert.Equal(HttpStatusCode.OK, signup.StatusCode);
+
+        for (var i = 0; i < AuthController.MaxLoginFailures; i++)
+        {
+            var wrong = await client.PostAsJsonAsync("api/v1/auth/login", new LoginRequest("trava-login@example.com", "senha-errada"));
+            Assert.Equal(HttpStatusCode.BadRequest, wrong.StatusCode);
+        }
+
+        // Travado: nem a senha certa entra até a janela passar (sem dizer se a senha estava certa).
+        var locked = await client.PostAsJsonAsync("api/v1/auth/login", new LoginRequest("trava-login@example.com", "senha-certa-1"));
+        Assert.Equal(HttpStatusCode.TooManyRequests, locked.StatusCode);
+
+        // Outro e-mail não é afetado.
+        var other = await client.PostAsJsonAsync("api/v1/auth/signup", new SignUpRequest("livre-login@example.com", "Livre", "senha-certa-2"));
+        Assert.Equal(HttpStatusCode.OK, other.StatusCode);
+        var ok = await client.PostAsJsonAsync("api/v1/auth/login", new LoginRequest("livre-login@example.com", "senha-certa-2"));
+        Assert.Equal(HttpStatusCode.OK, ok.StatusCode);
     }
 }

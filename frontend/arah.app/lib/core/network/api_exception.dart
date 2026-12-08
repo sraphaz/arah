@@ -1,12 +1,18 @@
 /// Exceção de chamada à API/BFF.
 class ApiException implements Exception {
-  ApiException(this.message, {this.statusCode, this.body, this.originalError, this.serverError});
+  ApiException(this.message, {this.statusCode, this.body, this.originalError, this.serverError, this.code});
   final String message;
   final int? statusCode;
   final String? body;
   final Object? originalError;
   /// Mensagem de erro retornada pela API (ex: campo "error" do JSON).
   final String? serverError;
+
+  /// Código de erro da API (campo "code" do JSON), quando houver.
+  final String? code;
+
+  /// Ação recusada porque a conta ainda não confirmou o e-mail.
+  bool get isEmailNotConfirmed => statusCode == 403 && code == 'email_not_confirmed';
 
   bool get isUnauthorized => statusCode == 401;
   bool get isRateLimited => statusCode == 429;
@@ -21,6 +27,10 @@ class ApiException implements Exception {
     'Invalid email or password': 'E-mail ou senha inválidos.',
     'User already exists with this email.': 'Já existe uma conta com este e-mail.',
     'Email already registered.': 'Já existe uma conta com este e-mail.',
+    'Confirm your email before doing this.': 'Confirme seu e-mail para continuar: abra o link que enviamos.',
+    'Too many failed attempts for this account. Try again later or reset your password.':
+        'Muitas tentativas com senha errada. Tente de novo em alguns minutos ou redefina a senha.',
+    'Too many attempts. Sign in again.': 'Muitas tentativas. Entre de novo.',
   };
 
   /// Mensagem para exibir ao usuário. Em 4xx, prefere [serverError] da API quando existir, para não suprimir o erro real.

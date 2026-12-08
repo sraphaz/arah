@@ -30,6 +30,7 @@ public sealed class StoresController : ControllerBase
     /// <summary>
     /// Cria ou atualiza a loja do usuário no território.
     /// </summary>
+    [RequireConfirmedEmail]
     [HttpPost]
     [EnableRateLimiting("write")]
     [ProducesResponseType(typeof(StoreResponse), StatusCodes.Status200OK)]

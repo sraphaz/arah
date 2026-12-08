@@ -161,6 +161,14 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 28),
           ArahButton(
+            label: l10n.logoutAllDevices,
+            symbol: 'logout',
+            kind: ArahButtonKind.ghost,
+            expand: true,
+            onPressed: () => _logoutAllDevices(context, ref),
+          ),
+          const SizedBox(height: 10),
+          ArahButton(
             label: l10n.logout,
             symbol: 'logout',
             kind: ArahButtonKind.dark,
@@ -173,6 +181,29 @@ class SettingsScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _logoutAllDevices(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.logoutAllDevices),
+        content: Text(l10n.logoutAllDevicesBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(l10n.cancel)),
+          TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(l10n.logoutAllDevices)),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    try {
+      await ref.read(authStateProvider.notifier).logoutAllDevices();
+    } catch (e) {
+      if (context.mounted) showErrorSnackBar(context, l10n.errorLoad);
+      return;
+    }
+    if (context.mounted) context.go('/login');
   }
 
   /// Nome do idioma nele mesmo ("Português", "English").

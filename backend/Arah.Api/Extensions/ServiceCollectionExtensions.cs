@@ -121,6 +121,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ITerritoryProposalService, TerritoryProposalService>();
         services.AddScoped<AuthService>();
         services.AddScoped<PasswordResetService>();
+        services.AddScoped<EmailConfirmationService>();
         services.AddScoped<MembershipService>();
         services.AddScoped<TerritoryFoundingService>();
         services.AddScoped<CuratorElectionService>();
@@ -534,10 +535,18 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<Arah.Application.Interfaces.IRefreshTokenStore>(sp => new Arah.Infrastructure.Postgres.PostgresRefreshTokenStore(
                 configuration.GetConnectionString("Postgres")!,
                 sp.GetService<Microsoft.Extensions.Options.IOptions<Arah.Infrastructure.InMemory.RefreshTokenOptions>>()));
+            // Desafios de 2FA no banco: valem entre instâncias e contam tentativas.
+            services.AddSingleton<Arah.Application.Interfaces.ITwoFactorChallengeStore>(_ =>
+                new Arah.Infrastructure.Postgres.PostgresTwoFactorChallengeStore(configuration.GetConnectionString("Postgres")!));
+            // E-mail confirmado e revogação de tokens por pessoa.
+            services.AddSingleton<Arah.Application.Interfaces.IUserSecurityStateStore>(_ =>
+                new Arah.Infrastructure.Postgres.PostgresUserSecurityStateStore(configuration.GetConnectionString("Postgres")!));
         }
         else
         {
             services.AddSingleton<Arah.Application.Interfaces.IRefreshTokenStore, Arah.Infrastructure.InMemory.InMemoryRefreshTokenStore>();
+            services.AddSingleton<Arah.Application.Interfaces.ITwoFactorChallengeStore, TwoFactorChallengeMemory>();
+            services.AddSingleton<Arah.Application.Interfaces.IUserSecurityStateStore, UserSecurityStateMemory>();
         }
         services.AddSingleton<Arah.Infrastructure.Security.ISecretsService, Arah.Infrastructure.Security.EnvironmentSecretsService>();
 
@@ -565,6 +574,7 @@ public static class ServiceCollectionExtensions
         // Bem-estar (FASE51): padrões inválidos no deploy falham na subida.
         services.AddSingleton((configuration.GetSection(Arah.Application.Services.Wellness.WellnessOptions.SectionName).Get<Arah.Application.Services.Wellness.WellnessOptions>() ?? new Arah.Application.Services.Wellness.WellnessOptions()).Validate());
         services.AddSingleton(configuration.GetSection(TerritoryFoundingOptions.SectionName).Get<TerritoryFoundingOptions>() ?? new TerritoryFoundingOptions());
+        services.AddSingleton(configuration.GetSection(EmailConfirmationOptions.SectionName).Get<EmailConfirmationOptions>() ?? new EmailConfirmationOptions());
         services.AddSingleton(configuration.GetSection(TerritoryEntryOptions.SectionName).Get<TerritoryEntryOptions>() ?? new TerritoryEntryOptions());
         var territoryFinance = configuration.GetSection(TerritoryFinanceOptions.SectionName).Get<TerritoryFinanceOptions>() ?? new TerritoryFinanceOptions();
         territoryFinance.Validate();

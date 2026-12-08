@@ -11,6 +11,7 @@ import '../../../../core/widgets/arah_scaffold.dart';
 import '../../../../core/widgets/arah_material_symbol.dart';
 import '../../../../core/widgets/arah_top_bar.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../auth/presentation/widgets/email_confirmation_banner.dart';
 import '../../../explore/presentation/screens/explore_screen.dart';
 import '../../../feed/presentation/screens/create_post_screen.dart';
 import '../../../feed/presentation/screens/feed_screen.dart';
@@ -79,6 +80,8 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
                       _ => l10n.profile,
                     }),
                   ),
+                // Ação recusada por falta de e-mail confirmado: aviso com o reenvio do link.
+                const EmailConfirmationBanner(),
                 // Como no handoff, o conteúdo rola por baixo da barra inferior
                 // (extendBody); as listas usam o padding inferior do MediaQuery.
                 Expanded(

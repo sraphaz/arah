@@ -48,6 +48,19 @@ class AuthStateNotifier extends AsyncNotifier<AuthSession?> {
     });
   }
 
+  /// Sai de todos os aparelhos: o servidor encerra as sessões e este aparelho sai em seguida.
+  Future<void> logoutAllDevices() async {
+    final token = state.valueOrNull?.accessToken;
+    if (token != null && token.isNotEmpty) {
+      // O push sai antes: depois do encerramento no servidor o token já não vale para isso.
+      try {
+        await ref.read(pushDeviceRegistryProvider).unregister();
+      } catch (_) {}
+      await ref.read(authRepositoryProvider).logoutAllDevices(token);
+    }
+    await logout();
+  }
+
   Future<void> logout() async {
     _sessionGeneration++;
     // Antes de limpar a sessão: tira este aparelho do push da conta (a chamada precisa do login).

@@ -26,6 +26,7 @@ import 'features/metrics/presentation/metrics_screen.dart';
 import 'features/territory_finance/presentation/territory_finance_screen.dart';
 import 'features/profile/presentation/screens/person_profile_screen.dart';
 import 'features/auth/presentation/screens/login_screen.dart';
+import 'features/auth/presentation/screens/confirm_email_screen.dart';
 import 'features/auth/presentation/screens/reset_password_screen.dart';
 import 'features/auth/presentation/providers/auth_state_provider.dart';
 import 'features/home/presentation/screens/main_shell_screen.dart';
@@ -97,7 +98,7 @@ String initialLocationFor(Uri base) {
   switch (first) {
     case 'orders':
       return '/marketplace';
-    case 'events' || 'alerts' || 'marketplace' || 'reset-password' || 'wallet':
+    case 'events' || 'alerts' || 'marketplace' || 'reset-password' || 'confirm-email' || 'wallet':
       return '/${segments.join('/')}$query';
     case 'chat' || 'group-buys' || 'stays' || 'deliveries' || 'demands' || 'people':
       return segments.length > 1 ? '/$first/${segments[1]}' : '/$first';
@@ -144,6 +145,8 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       }
       // Nova senha pelo link do e-mail: abre com ou sem sessão.
       if (location == '/reset-password') return null;
+      // Confirmação do e-mail pelo link: também abre com ou sem sessão.
+      if (location == '/confirm-email') return null;
       if (auth.isLoading) return null;
       if (!hasToken) {
         if (location == '/login') return null;
@@ -182,6 +185,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           email: state.uri.queryParameters['email'],
           token: state.uri.queryParameters['token'],
         ),
+      ),
+      GoRoute(
+        path: '/confirm-email',
+        builder: (_, state) => ConfirmEmailScreen(token: state.uri.queryParameters['token']),
       ),
       GoRoute(
         path: '/onboarding',

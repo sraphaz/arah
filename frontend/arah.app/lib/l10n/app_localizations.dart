@@ -9951,6 +9951,66 @@ abstract class AppLocalizations {
   /// **'Enviar outro link'**
   String get resetPasswordResend;
 
+  /// No description provided for @emailConfirmTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmar e-mail'**
+  String get emailConfirmTitle;
+
+  /// No description provided for @emailConfirmWorking.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmando seu e-mail…'**
+  String get emailConfirmWorking;
+
+  /// No description provided for @emailConfirmDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'E-mail confirmado. Agora você pode publicar, vender e pedir residência.'**
+  String get emailConfirmDone;
+
+  /// No description provided for @emailConfirmInvalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este link de confirmação é inválido ou venceu. Entre no app e peça um novo.'**
+  String get emailConfirmInvalid;
+
+  /// No description provided for @emailConfirmContinue.
+  ///
+  /// In pt, this message translates to:
+  /// **'Continuar'**
+  String get emailConfirmContinue;
+
+  /// No description provided for @emailConfirmBanner.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirme seu e-mail para publicar, vender e pedir residência. Enviamos um link para você.'**
+  String get emailConfirmBanner;
+
+  /// No description provided for @emailConfirmResend.
+  ///
+  /// In pt, this message translates to:
+  /// **'Reenviar link'**
+  String get emailConfirmResend;
+
+  /// No description provided for @emailConfirmResent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Link reenviado. Confira sua caixa de entrada.'**
+  String get emailConfirmResent;
+
+  /// No description provided for @logoutAllDevices.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair de todos os aparelhos'**
+  String get logoutAllDevices;
+
+  /// No description provided for @logoutAllDevicesBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todas as sessões abertas desta conta, inclusive esta, serão encerradas.'**
+  String get logoutAllDevicesBody;
+
   /// No description provided for @territoryFinance.
   ///
   /// In pt, this message translates to:

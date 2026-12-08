@@ -3,7 +3,7 @@ version: "1.0.0"
 title: "Publicação no padrão Instagram — fase 1: carrossel de fotos"
 owner: flutter
 status: active
-phase: FASE15
+phase: FASE10
 
 intent: |
   Quem vem do Instagram deve publicar no Arah sem perceber diferença. Hoje o app publica uma foto só, com

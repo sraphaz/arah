@@ -70,8 +70,13 @@ class _PostCarouselState extends State<PostCarousel> {
     _stopListening();
     final stream = widget.images.first.resolve(const ImageConfiguration());
     final listener = ImageStreamListener((info, _) {
-      if (!mounted) return;
-      setState(() => _firstRatio = feedAspectRatio(info.image.width.toDouble(), info.image.height.toDouble()));
+      // Só as dimensões interessam: a imagem entregue ao ouvinte é dele e precisa ser liberada.
+      try {
+        final ratio = feedAspectRatio(info.image.width.toDouble(), info.image.height.toDouble());
+        if (mounted) setState(() => _firstRatio = ratio);
+      } finally {
+        info.dispose();
+      }
     }, onError: (_, __) {});
     stream.addListener(listener);
     _stream = stream;

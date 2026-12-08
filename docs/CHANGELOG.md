@@ -55,6 +55,12 @@ Correções da auditoria de 08/12 (spec `SEC-auditoria-2026-12`), parte 3:
 - **B5**: o app web sai com `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy` e `Permissions-Policy` (`deploy-web-hosting.py`); o teste de fumaça confere os cabeçalhos e a foto sem login.
 - Testes: `MediaAccessTests`, `MediaControllerTests` (401 sem login) e `MediaContentSniffingTests`.
 
+### Segurança — dependências e code scanning (2026-12-08)
+
+- Todos os alertas abertos do Dependabot e do Trivy corrigidos nos `package-lock`: `undici` 6.29.2 (raiz), `sharp` 0.35.6 (wiki e portal), `glob` 15 (wiki, portal, devportal), `minimatch`, `picomatch`, `flatted`, `postcss-selector-parser`, `ajv`, `zod` (wiki) e `ws` 8.23.1 (devportal). Cada pacote transitivo vulnerável sobe só dentro da própria versão maior quando há correção nela.
+- `scripts/security/npm-audit-fix.mjs`: escolhe a maior versão corrigida de cada pacote do `npm audit` e grava os `overrides`.
+- CodeQL (DOM text reinterpreted as HTML) no kit de design: a prévia da foto é desenhada num canvas a partir dos pixels; o arquivo escolhido não vira `src` de `<img>` e SVG deixou de ser aceito.
+
 ### Corrigido — mapa vazio no Postgres: tabelas do feed nunca criadas (2026-12-06)
 
 - `post_geo_anchors` e `post_assets` são usadas pelo módulo de feed, mas nenhuma migração as criava (só as migrações do `ArahDbContext` rodam). No piloto, `GET map/pins` respondia 500 ("relation post_geo_anchors does not exist") e o mapa ficava sem pontos. A migração `20261206120000_CreatePostGeoAnchorsAndPostAssets` cria as duas. Conferidas as 107 tabelas mapeadas pelos módulos: eram as únicas faltando. Relatado no teste do piloto (pin no mapa).

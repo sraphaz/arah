@@ -338,10 +338,14 @@ public sealed class TerritoryDataSourceService
         var links = new List<SeededMapEntityLink>();
         // Descrição, foto, endereço...: entram (ou são atualizados) também nos lugares já importados.
         var details = new List<MapPlaceDetails>();
+        // Lugar que a fonte já descreveu e agora não diz mais nada: os detalhes antigos saem.
+        var cleared = new List<Guid>();
         void Details(ExternalPlace place, Guid entityId)
         {
             if (place.Details is { IsEmpty: false } d)
                 details.Add(ToDetails(d, entityId, territory.Id, source.Code, nowUtc));
+            else
+                cleared.Add(entityId);
         }
         var added = 0;
         var matched = 0;
@@ -411,6 +415,8 @@ public sealed class TerritoryDataSourceService
             await _store.TouchLinksAsync(territory.Id, source.Code, seen, nowUtc, cancellationToken);
         if (details.Count > 0)
             await _store.UpsertPlaceDetailsAsync(details, cancellationToken);
+        if (cleared.Count > 0)
+            await _store.DeletePlaceDetailsAsync(territory.Id, source.Code, cleared, cancellationToken);
 
         return new DataSourceRunResult(fetched.Count, added, matched, alreadyKnown);
     }

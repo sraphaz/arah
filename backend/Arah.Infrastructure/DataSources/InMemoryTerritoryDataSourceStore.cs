@@ -147,6 +147,18 @@ public sealed class InMemoryTerritoryDataSourceStore : ITerritoryDataSourceStore
         return Task.CompletedTask;
     }
 
+    public Task DeletePlaceDetailsAsync(Guid territoryId, string sourceCode, IReadOnlyCollection<Guid> mapEntityIds, CancellationToken cancellationToken)
+    {
+        var code = Key(sourceCode);
+        foreach (var id in mapEntityIds)
+        {
+            if (_details.TryGetValue(id, out var current) && current.TerritoryId == territoryId && Key(current.SourceCode) == code)
+                _details.TryRemove(id, out _);
+        }
+
+        return Task.CompletedTask;
+    }
+
     public Task<MapPlaceDetails?> GetPlaceDetailsAsync(Guid mapEntityId, CancellationToken cancellationToken) =>
         Task.FromResult(_details.TryGetValue(mapEntityId, out var details) ? details : null);
 }

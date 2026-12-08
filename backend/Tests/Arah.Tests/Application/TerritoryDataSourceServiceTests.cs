@@ -521,6 +521,12 @@ public sealed class TerritoryDataSourceServiceTests
         Assert.Equal("Pousada no centro histórico.", details!.Description);
         Assert.Equal("Foto: Fulano · CC BY-SA 4.0 · Wikimedia Commons", details.ImageCredit);
 
+        // A fonte tirou tudo o que dizia do lugar: os detalhes antigos saem.
+        f.Connector.Places[0] = f.Connector.Places[0] with { Details = null };
+        await f.MakeDueAsync();
+        await f.Service.RunDueAsync(DateTime.UtcNow, CancellationToken.None);
+        Assert.Null(await f.Service.GetPlaceDetailsAsync(TerritoryA, pousada.Id, null, CancellationToken.None));
+
         // Outro território, ou um lugar que não existe: nada.
         Assert.Null(await f.Service.GetPlaceDetailsAsync(Guid.NewGuid(), pousada.Id, null, CancellationToken.None));
         Assert.Null(await f.Service.GetPlaceDetailsAsync(TerritoryA, Guid.NewGuid(), null, CancellationToken.None));

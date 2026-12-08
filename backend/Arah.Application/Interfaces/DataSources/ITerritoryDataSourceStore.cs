@@ -56,6 +56,9 @@ public interface ITerritoryDataSourceStore
     /// <summary>Grava (ou troca) os detalhes dos lugares; um registro por entidade do mapa.</summary>
     Task UpsertPlaceDetailsAsync(IReadOnlyList<MapPlaceDetails> details, CancellationToken cancellationToken);
 
+    /// <summary>Apaga os detalhes que esta fonte trouxe (a fonte tirou tudo o que dizia do lugar).</summary>
+    Task DeletePlaceDetailsAsync(Guid territoryId, string sourceCode, IReadOnlyCollection<Guid> mapEntityIds, CancellationToken cancellationToken);
+
     /// <summary>Detalhes de um lugar do mapa; nulo quando nenhuma fonte trouxe.</summary>
     Task<MapPlaceDetails?> GetPlaceDetailsAsync(Guid mapEntityId, CancellationToken cancellationToken);
 }

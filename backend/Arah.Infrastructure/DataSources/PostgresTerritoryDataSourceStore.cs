@@ -322,6 +322,23 @@ public sealed class PostgresTerritoryDataSourceStore : ITerritoryDataSourceStore
         await batch.ExecuteNonQueryAsync(cancellationToken);
     }
 
+    public async Task DeletePlaceDetailsAsync(Guid territoryId, string sourceCode, IReadOnlyCollection<Guid> mapEntityIds, CancellationToken cancellationToken)
+    {
+        if (mapEntityIds.Count == 0)
+            return;
+
+        await using var connection = await OpenAsync(cancellationToken);
+        await using var command = new NpgsqlCommand(
+            """
+            DELETE FROM map_place_details
+            WHERE "TerritoryId" = @territory AND "SourceCode" = @code AND "MapEntityId" = ANY(@ids);
+            """, connection);
+        command.Parameters.AddWithValue("territory", territoryId);
+        command.Parameters.AddWithValue("code", Key(sourceCode));
+        command.Parameters.AddWithValue("ids", mapEntityIds.ToArray());
+        await command.ExecuteNonQueryAsync(cancellationToken);
+    }
+
     public async Task<MapPlaceDetails?> GetPlaceDetailsAsync(Guid mapEntityId, CancellationToken cancellationToken)
     {
         await using var connection = await OpenAsync(cancellationToken);

@@ -5519,4 +5519,95 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get territoryFinanceYou => 'Você';
+
+  @override
+  String get dataSourcesTitle => 'Fontes de dados';
+
+  @override
+  String get dataSourcesManageHint => 'Mapa e alertas vindos de dados abertos';
+
+  @override
+  String get dataSourcesLead => 'O território já nasce com o que existe em dados abertos. Lugares entram no mapa como sugestão, para os moradores confirmarem. Cada fonte vem ligada; desligue o que não faz sentido aqui.';
+
+  @override
+  String get dataSourcesKindAlerts => 'Alertas';
+
+  @override
+  String get dataSourcesKindPlaces => 'Lugares';
+
+  @override
+  String get dataSourcesKindReference => 'Dados oficiais';
+
+  @override
+  String get dataSourcesKindKnowledge => 'Conhecimento';
+
+  @override
+  String get dataSourcesComingSoon => 'Em breve';
+
+  @override
+  String get dataSourcesNeverRun => 'Ainda não atualizada';
+
+  @override
+  String dataSourcesLastRun(String date, String count) {
+    return 'Atualizada em ${date} · ${count} novos';
+  }
+
+  @override
+  String get dataSourcesLastError => 'A última atualização falhou; tentamos de novo em breve.';
+
+  @override
+  String dataSourcesEvery(String interval) {
+    return 'A cada ${interval}';
+  }
+
+  @override
+  String get dataSourcesFrequency => 'Frequência de atualização';
+
+  @override
+  String dataSourcesDefault(String interval) {
+    return 'Padrão (${interval})';
+  }
+
+  @override
+  String get dataSourcesRunNow => 'Atualizar agora';
+
+  @override
+  String dataSourcesRunDone(String count) {
+    return 'Pronto: ${count} lugares novos no mapa.';
+  }
+
+  @override
+  String dataSourcesLicense(String license) {
+    return 'Licença: ${license}';
+  }
+
+  @override
+  String get dataSourcesAdminOnly => 'Alerta oficial de risco: só a administração da plataforma pode desligar.';
+
+  @override
+  String get dataSourcesComingSoonDetail => 'Ainda sem conector. A sua escolha fica guardada e vale quando a fonte chegar.';
+
+  @override
+  String get dataSourcesLoadError => 'Não foi possível carregar as fontes.';
+
+  @override
+  String get dataSourcesSaveError => 'Não foi possível salvar. Tente de novo.';
+
+  @override
+  String dataSourcesMinutes(String count) {
+    return '${count} min';
+  }
+
+  @override
+  String dataSourcesHours(String count) {
+    return '${count} h';
+  }
+
+  @override
+  String get dataSourcesOneDay => '1 dia';
+
+  @override
+  String dataSourcesDays(String count) {
+    return '${count} dias';
+  }
 }

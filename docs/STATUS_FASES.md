@@ -1,6 +1,6 @@
 # Status das Fases
 
-**Última Atualização**: 2026-12-03  
+**Última Atualização**: 2026-12-08  
 **Canvas executivo**: [ops/EXECUTIVE_CANVAS.md](./ops/EXECUTIVE_CANVAS.md)  
 **Fase 16**: ✅ Completa (Finalização Completa Fases 1-15)  
 **Fase 52**: ✅ Completa (CI/CD + pipelines; build Android do CD com Java 17 fixo desde 2026-12-03)  
@@ -99,6 +99,7 @@ Legenda: ✅ pronto no código (com testes) · 🔄 1ª entrega no ar, com próx
 - **Gestão (UX)**: 🔄 curadoria no visual do `ManageScreen` (cabeçalho, números, fila, votação)
 - **Publicação no padrão Instagram, fase 1 (F15-publicacao-carrossel)**: ✅ até 10 fotos em carrossel na criação e no feed, formato 1:1/4:5/1,91:1 pela capa, reordenar e tirar, envio que funciona no navegador, legenda no lugar do título, dois toques para curtir
 - **Entrada no território (F14-entrada-por-bairro)**: ✅ entrada direta pelo bairro da localização, sem escolher nem aprovar; busca pelo nome sem GPS; primeira pessoa vê que é a primeira
+- **Território que já nasce com mapa (F14-semeadura-dados-abertos)**: 🔄 1ª entrega — fontes de dados abertos por território (ligadas por padrão, frequência própria, Gestão → Fontes de dados); OpenStreetMap semeia o mapa com sugestões; demais fontes "em breve"
 - **Auditoria de segurança, parte 1 (SEC-auditoria-2026-12)**: ✅ curadoria restrita ao próprio território; curadoria provisória sem poderes sobre outras pessoas; criação de território com login e limites; rotas internas só para administração
 - **Validação da curadoria (app + API)**: ✅ lugares sugeridos e alertas pendentes aprovados ou recusados na Gestão; lugar validado fica visível a visitantes
 - **Auditoria de segurança, parte 2 (SEC-auditoria-2026-12)**: ✅ limites por IP real e por conta no login; 2FA no banco com limite de tentativas; e-mail confirmado para publicar e vender; webhooks fechados sem segredo; sair encerra a sessão no servidor

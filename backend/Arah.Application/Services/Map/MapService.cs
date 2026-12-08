@@ -19,6 +19,7 @@ public sealed class MapService
     private readonly IMapEntityRelationRepository _relationRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly CacheInvalidationService? _cacheInvalidation;
+    private readonly DataSources.TerritoryDataSourceService? _dataSources;
 
     public MapService(
         IMapRepository mapRepository,
@@ -29,9 +30,11 @@ public sealed class MapService
         IUnitOfWork unitOfWork,
         MapEntityCacheService? mapEntityCache = null,
         UserBlockCacheService? userBlockCache = null,
-        CacheInvalidationService? cacheInvalidation = null)
+        CacheInvalidationService? cacheInvalidation = null,
+        DataSources.TerritoryDataSourceService? dataSources = null)
     {
         _mapRepository = mapRepository;
+        _dataSources = dataSources;
         _accessEvaluator = accessEvaluator;
         _auditLogger = auditLogger;
         _userBlockRepository = userBlockRepository;
@@ -59,6 +62,7 @@ public sealed class MapService
         var visibleEntities = blockedUserIds.Count == 0
             ? entities
             : entities.Where(entity => !blockedUserIds.Contains(entity.CreatedByUserId)).ToList();
+        visibleEntities = await WithoutDisabledSourcesAsync(territoryId, visibleEntities, cancellationToken);
 
         if (userId is null)
         {
@@ -75,6 +79,29 @@ public sealed class MapService
         return seesAll
             ? visibleEntities.ToList()
             : visibleEntities.Where(entity => IsVisibleToVisitor(entity, userId.Value)).ToList();
+    }
+
+    /// <summary>
+    /// Sugestões importadas de uma fonte que a curadoria desligou somem do mapa (continuam no banco
+    /// e voltam se a fonte for religada). O que já foi validado fica (passou a ser da comunidade), e o que
+    /// uma pessoa sugeriu e a fonte também tinha continua aparecendo.
+    /// </summary>
+    private async Task<IReadOnlyList<MapEntity>> WithoutDisabledSourcesAsync(
+        Guid territoryId,
+        IReadOnlyList<MapEntity> entities,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSources is null || entities.Count == 0)
+        {
+            return entities;
+        }
+
+        var hidden = await _dataSources.GetHiddenMapEntityIdsAsync(territoryId, cancellationToken);
+        return hidden.Count == 0
+            ? entities
+            : entities.Where(entity => entity.Status != MapEntityStatus.Suggested
+                || entity.CreatedByUserId != DataSources.TerritoryDataSourceService.SeedingUserId
+                || !hidden.Contains(entity.Id)).ToList();
     }
 
     /// <summary>
@@ -103,6 +130,7 @@ public sealed class MapService
         var visibleEntities = blockedUserIds.Count == 0
             ? entitiesPaged
             : entitiesPaged.Where(entity => !blockedUserIds.Contains(entity.CreatedByUserId)).ToList();
+        visibleEntities = await WithoutDisabledSourcesAsync(territoryId, visibleEntities, cancellationToken);
 
         IReadOnlyList<MapEntity> filtered;
         if (userId is null)

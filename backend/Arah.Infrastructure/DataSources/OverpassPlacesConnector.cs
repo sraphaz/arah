@@ -1,0 +1,228 @@
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
+using Arah.Application.Interfaces.DataSources;
+using Arah.Domain.DataSources;
+using Arah.Domain.Territories;
+using Microsoft.Extensions.Logging;
+
+namespace Arah.Infrastructure.DataSources;
+
+/// <summary>
+/// Lugares do OpenStreetMap pela Overpass API: cachoeiras, praias, mirantes, trilhas com nome,
+/// comércios, serviços e órgãos públicos, dentro do contorno do território (ou do raio, sem contorno).
+/// Só entram elementos com nome. Licença ODbL: o mapa do app já mostra "© OpenStreetMap contributors".
+/// </summary>
+public sealed class OverpassPlacesConnector : IPlacesSourceConnector
+{
+    /// <summary>Teto de pontos do contorno mandados na consulta (o resto é simplificado).</summary>
+    public const int MaxPolygonPoints = 200;
+
+    private const string EspacoNatural = "espaço natural";
+    private const string EspacoPublico = "espaço público";
+    private const string Estabelecimento = "estabelecimento";
+    private const string OrgaoGoverno = "órgão do governo";
+
+    private static readonly HashSet<string> NaturalValues = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "peak", "beach", "cave_entrance", "spring", "bay", "cliff", "rock", "hill", "volcano", "wetland", "valley"
+    };
+
+    private static readonly HashSet<string> GovernmentAmenities = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "townhall", "police", "fire_station", "post_office", "courthouse", "prison", "customs"
+    };
+
+    private static readonly HashSet<string> PublicAmenities = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "school", "kindergarten", "college", "university", "hospital", "clinic", "library", "place_of_worship",
+        "community_centre", "social_facility", "arts_centre", "public_bookcase", "marketplace", "bus_station", "ferry_terminal"
+    };
+
+    /// <summary>Amenidades que não são lugares para o mapa do território (mobiliário urbano, vagas...).</summary>
+    private static readonly HashSet<string> IgnoredAmenities = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "parking", "parking_space", "parking_entrance", "bicycle_parking", "motorcycle_parking", "bench", "waste_basket",
+        "waste_disposal", "recycling", "vending_machine", "telephone", "toilets", "shelter", "drinking_water", "atm",
+        "fountain", "clock", "grit_bin", "post_box", "charging_station", "taxi", "loading_dock", "hunting_stand"
+    };
+
+    private static readonly HashSet<string> PublicTourism = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "viewpoint", "attraction", "picnic_site", "information", "artwork"
+    };
+
+    private static readonly HashSet<string> BusinessTourism = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "hotel", "guest_house", "hostel", "motel", "camp_site", "caravan_site", "chalet", "apartment", "museum", "gallery", "theme_park", "zoo", "aquarium"
+    };
+
+    private static readonly HashSet<string> PublicLeisure = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "park", "playground", "pitch", "sports_centre", "stadium", "garden", "track", "dog_park", "common", "recreation_ground"
+    };
+
+    private readonly HttpClient _httpClient;
+    private readonly ILogger<OverpassPlacesConnector> _logger;
+
+    public OverpassPlacesConnector(HttpClient httpClient, ILogger<OverpassPlacesConnector> logger)
+    {
+        _httpClient = httpClient;
+        _logger = logger;
+    }
+
+    public string SourceCode => ExternalDataSourceCatalog.OpenStreetMap;
+
+    public async Task<IReadOnlyList<ExternalPlace>> FetchAsync(Territory territory, double defaultRadiusKm, CancellationToken cancellationToken)
+    {
+        var query = BuildQuery(territory, defaultRadiusKm);
+        using var content = new FormUrlEncodedContent(new[] { new KeyValuePair<string, string>("data", query) });
+        using var response = await _httpClient.PostAsync("interpreter", content, cancellationToken);
+        if (!response.IsSuccessStatusCode)
+        {
+            // 429/504 são comuns na instância pública: o serviço tenta de novo mais tarde.
+            _logger.LogWarning("Overpass HTTP {StatusCode} for territory {TerritoryId}", response.StatusCode, territory.Id);
+            throw new HttpRequestException($"Overpass API returned HTTP {(int)response.StatusCode}.");
+        }
+
+        await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
+        using var document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
+        return Parse(document.RootElement);
+    }
+
+    /// <summary>Consulta Overpass QL recortada pelo território (separada para teste).</summary>
+    public static string BuildQuery(Territory territory, double defaultRadiusKm)
+    {
+        string area;
+        if (territory.BoundaryPolygon is { Count: >= 3 } polygon)
+        {
+            var points = Simplify(polygon, MaxPolygonPoints);
+            var poly = string.Join(' ', points.Select(p =>
+                $"{p.Latitude.ToString("0.######", CultureInfo.InvariantCulture)} {p.Longitude.ToString("0.######", CultureInfo.InvariantCulture)}"));
+            area = $"(poly:\"{poly}\")";
+        }
+        else
+        {
+            var radiusMeters = (int)Math.Round((territory.RadiusKm ?? defaultRadiusKm) * 1000);
+            area = string.Create(CultureInfo.InvariantCulture,
+                $"(around:{radiusMeters},{territory.Latitude:0.######},{territory.Longitude:0.######})");
+        }
+
+        var sb = new StringBuilder();
+        sb.Append("[out:json][timeout:90];\n(\n");
+        foreach (var filter in new[]
+                 {
+                     "[\"waterway\"=\"waterfall\"]",
+                     "[\"natural\"]",
+                     "[\"tourism\"]",
+                     "[\"leisure\"~\"^(park|nature_reserve|playground|pitch|sports_centre|stadium|garden|recreation_ground)$\"]",
+                     "[\"amenity\"]",
+                     "[\"shop\"]",
+                     "[\"office\"=\"government\"]",
+                     "[\"boundary\"=\"protected_area\"]"
+                 })
+        {
+            sb.Append("  nwr").Append(filter).Append("[\"name\"]").Append(area).Append(";\n");
+        }
+
+        sb.Append(");\nout center tags 5000;");
+        return sb.ToString();
+    }
+
+    /// <summary>Lê a resposta da Overpass (elementos com tags e centro).</summary>
+    public static IReadOnlyList<ExternalPlace> Parse(JsonElement root)
+    {
+        var places = new List<ExternalPlace>();
+        if (!root.TryGetProperty("elements", out var elements) || elements.ValueKind != JsonValueKind.Array)
+        {
+            return places;
+        }
+
+        foreach (var element in elements.EnumerateArray())
+        {
+            if (!element.TryGetProperty("tags", out var tagsElement) || tagsElement.ValueKind != JsonValueKind.Object)
+                continue;
+
+            var tags = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var tag in tagsElement.EnumerateObject())
+            {
+                if (tag.Value.ValueKind == JsonValueKind.String)
+                    tags[tag.Name] = tag.Value.GetString()!;
+            }
+
+            var name = tags.GetValueOrDefault("name");
+            if (string.IsNullOrWhiteSpace(name))
+                continue;
+
+            var category = Categorize(tags);
+            if (category is null)
+                continue;
+
+            if (!TryGetPosition(element, out var lat, out var lng))
+                continue;
+
+            var type = element.TryGetProperty("type", out var t) ? t.GetString() : null;
+            var id = element.TryGetProperty("id", out var i) && i.TryGetInt64(out var idValue) ? idValue : 0;
+            if (type is null || id == 0)
+                continue;
+
+            places.Add(new ExternalPlace($"{type}/{id}", name.Trim(), category, lat, lng));
+        }
+
+        return places;
+    }
+
+    /// <summary>Categoria do mapa do Arah a partir das tags do OSM; nulo quando não é um lugar para o mapa.</summary>
+    public static string? Categorize(IReadOnlyDictionary<string, string> tags)
+    {
+        string? Tag(string key) => tags.TryGetValue(key, out var value) && !string.IsNullOrWhiteSpace(value) ? value : null;
+
+        if (Tag("waterway") == "waterfall") return EspacoNatural;
+        if (Tag("boundary") == "protected_area" || Tag("leisure") == "nature_reserve") return EspacoNatural;
+        if (Tag("natural") is { } natural && NaturalValues.Contains(natural)) return EspacoNatural;
+
+        if (Tag("office") == "government") return OrgaoGoverno;
+        if (Tag("amenity") is { } amenity)
+        {
+            if (IgnoredAmenities.Contains(amenity)) return null;
+            if (GovernmentAmenities.Contains(amenity)) return OrgaoGoverno;
+            if (PublicAmenities.Contains(amenity)) return EspacoPublico;
+            return Estabelecimento;
+        }
+
+        if (Tag("tourism") is { } tourism)
+        {
+            if (PublicTourism.Contains(tourism)) return EspacoPublico;
+            if (BusinessTourism.Contains(tourism)) return Estabelecimento;
+        }
+
+        if (Tag("leisure") is { } leisure && PublicLeisure.Contains(leisure)) return EspacoPublico;
+        if (Tag("shop") is not null) return Estabelecimento;
+
+        return null;
+    }
+
+    private static bool TryGetPosition(JsonElement element, out double lat, out double lng)
+    {
+        lat = lng = 0;
+        var source = element;
+        if (element.TryGetProperty("center", out var center) && center.ValueKind == JsonValueKind.Object)
+            source = center;
+
+        return source.TryGetProperty("lat", out var latElement) && latElement.TryGetDouble(out lat)
+               && source.TryGetProperty("lon", out var lonElement) && lonElement.TryGetDouble(out lng);
+    }
+
+    /// <summary>Reduz o contorno pegando pontos a passos iguais (a consulta tem limite de tamanho).</summary>
+    private static IReadOnlyList<TerritoryBoundaryPoint> Simplify(IReadOnlyList<TerritoryBoundaryPoint> polygon, int max)
+    {
+        if (polygon.Count <= max)
+            return polygon;
+
+        var step = (double)polygon.Count / max;
+        var result = new List<TerritoryBoundaryPoint>(max);
+        for (var k = 0; k < max; k++)
+            result.Add(polygon[(int)(k * step)]);
+        return result;
+    }
+}

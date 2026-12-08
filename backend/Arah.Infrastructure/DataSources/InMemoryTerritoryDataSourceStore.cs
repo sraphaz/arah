@@ -1,0 +1,67 @@
+using System.Collections.Concurrent;
+using Arah.Application.Interfaces.DataSources;
+using Arah.Domain.DataSources;
+
+namespace Arah.Infrastructure.DataSources;
+
+/// <summary>Fontes de dados por território em memória (desenvolvimento e testes).</summary>
+public sealed class InMemoryTerritoryDataSourceStore : ITerritoryDataSourceStore
+{
+    private readonly ConcurrentDictionary<(Guid TerritoryId, string Code), TerritoryDataSourceSetting> _settings = new();
+    private readonly ConcurrentDictionary<(Guid TerritoryId, string Code, string ExternalId), SeededMapEntityLink> _links = new();
+
+    private static string Key(string code) => code.Trim().ToLowerInvariant();
+
+    public Task<IReadOnlyList<TerritoryDataSourceSetting>> ListSettingsAsync(Guid territoryId, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<TerritoryDataSourceSetting>>(
+            _settings.Where(kv => kv.Key.TerritoryId == territoryId).Select(kv => kv.Value).ToList());
+
+    public Task<TerritoryDataSourceSetting?> GetSettingAsync(Guid territoryId, string sourceCode, CancellationToken cancellationToken) =>
+        Task.FromResult(_settings.TryGetValue((territoryId, Key(sourceCode)), out var setting) ? setting : null);
+
+    public Task UpsertSettingAsync(TerritoryDataSourceSetting setting, CancellationToken cancellationToken)
+    {
+        _settings[(setting.TerritoryId, Key(setting.SourceCode))] = setting;
+        return Task.CompletedTask;
+    }
+
+    public Task<IReadOnlySet<string>> ListExternalIdsAsync(Guid territoryId, string sourceCode, CancellationToken cancellationToken)
+    {
+        var code = Key(sourceCode);
+        IReadOnlySet<string> ids = _links.Keys
+            .Where(k => k.TerritoryId == territoryId && k.Code == code)
+            .Select(k => k.ExternalId)
+            .ToHashSet(StringComparer.Ordinal);
+        return Task.FromResult(ids);
+    }
+
+    public Task AddLinksAsync(IReadOnlyList<SeededMapEntityLink> links, CancellationToken cancellationToken)
+    {
+        foreach (var link in links)
+            _links.TryAdd((link.TerritoryId, Key(link.SourceCode), link.ExternalId), link);
+        return Task.CompletedTask;
+    }
+
+    public Task TouchLinksAsync(Guid territoryId, string sourceCode, IReadOnlyCollection<string> externalIds, DateTime seenAtUtc, CancellationToken cancellationToken)
+    {
+        var code = Key(sourceCode);
+        foreach (var id in externalIds)
+        {
+            var key = (territoryId, code, id);
+            if (_links.TryGetValue(key, out var link))
+                _links[key] = link with { LastSeenAtUtc = seenAtUtc };
+        }
+
+        return Task.CompletedTask;
+    }
+
+    public Task<IReadOnlySet<Guid>> ListMapEntityIdsAsync(Guid territoryId, IReadOnlyCollection<string> sourceCodes, CancellationToken cancellationToken)
+    {
+        var codes = sourceCodes.Select(Key).ToHashSet();
+        IReadOnlySet<Guid> ids = _links
+            .Where(kv => kv.Key.TerritoryId == territoryId && codes.Contains(kv.Key.Code))
+            .Select(kv => kv.Value.MapEntityId)
+            .ToHashSet();
+        return Task.FromResult(ids);
+    }
+}

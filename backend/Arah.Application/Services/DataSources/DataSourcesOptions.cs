@@ -1,0 +1,45 @@
+namespace Arah.Application.Services.DataSources;
+
+/// <summary>
+/// Semeadura de territórios com dados abertos (seção <c>DataSources</c> da configuração).
+/// </summary>
+public sealed class DataSourcesOptions
+{
+    public const string SectionName = "DataSources";
+
+    /// <summary>Desligado, nenhuma fonte roda sozinha (a tela de configurações continua funcionando).</summary>
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>De quanto em quanto tempo o agendador procura fontes vencidas.</summary>
+    public int TickMinutes { get; set; } = 15;
+
+    /// <summary>Quantas execuções (território × fonte) por passada: protege as APIs públicas.</summary>
+    public int MaxRunsPerTick { get; set; } = 3;
+
+    /// <summary>Teto de lugares novos por execução (evita encher o mapa de uma vez).</summary>
+    public int MaxPlacesPerRun { get; set; } = 1500;
+
+    /// <summary>Raio usado quando o território não tem contorno nem raio próprio.</summary>
+    public double DefaultRadiusKm { get; set; } = 3;
+
+    /// <summary>Dois lugares com nome parecido a menos disto viram um só.</summary>
+    public double DedupDistanceMeters { get; set; } = 50;
+
+    /// <summary>Endereço da Overpass API (instância pública por padrão).</summary>
+    public string OverpassBaseUrl { get; set; } = "https://overpass-api.de/api/";
+
+    /// <summary>Identificação nas consultas (regra de uso das instâncias públicas).</summary>
+    public string UserAgent { get; set; } = "ArahPlatform/1.0 (territory-seeding; contact@arah.local)";
+
+    public int TimeoutSeconds { get; set; } = 120;
+
+    public DataSourcesOptions Validate()
+    {
+        if (TickMinutes < 1) throw new InvalidOperationException("DataSources:TickMinutes must be >= 1.");
+        if (MaxRunsPerTick < 1) throw new InvalidOperationException("DataSources:MaxRunsPerTick must be >= 1.");
+        if (MaxPlacesPerRun < 1) throw new InvalidOperationException("DataSources:MaxPlacesPerRun must be >= 1.");
+        if (DefaultRadiusKm <= 0) throw new InvalidOperationException("DataSources:DefaultRadiusKm must be > 0.");
+        if (DedupDistanceMeters < 0) throw new InvalidOperationException("DataSources:DedupDistanceMeters must be >= 0.");
+        return this;
+    }
+}

@@ -9,6 +9,14 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — território que já nasce com mapa: fontes de dados abertos por território (2026-12-08)
+
+- Cada fonte de dados abertos vira uma funcionalidade do território: nasce ligada, com frequência própria (padrão, mínimo e máximo). Catálogo com 14 fontes (OpenStreetMap, Overture, Foursquare, Cadastur, IBGE CNEFE, CNUC, CNPJ, MapBiomas, GBIF, Wikidata, INMET, INPE Queimadas, Defesa Civil, Open-Meteo).
+- Primeiro conector: OpenStreetMap pela Overpass API. Lugares com nome dentro do território (cachoeiras, praias, mirantes, comércios, pousadas, escolas, órgãos públicos) entram no mapa como sugestão pública; moradores confirmam e a curadoria valida ou rejeita. Lugar já existente (até 50 m e nome parecido) não duplica; rejeitado não volta.
+- A curadoria liga/desliga, ajusta a frequência e pede "atualizar agora" (`GET/PATCH/POST api/v1/territories/{id}/data-sources`). Fonte desligada esconde as próprias sugestões (validadas ficam). Alertas oficiais de risco só a administração desliga. As demais fontes aparecem como "em breve".
+- Agendador único (`DataSourceSyncWorker`, a cada 15 min; também no `POST internal/jobs/run`): roda poucas fontes vencidas por passada, com espera dobrada em caso de falha. Configuração na seção `DataSources`.
+- App: Gestão → **Fontes de dados**. Tabelas `territory_data_sources` e `seeded_map_entity_links` (migração `AddTerritoryDataSources`).
+- Spec `F14-semeadura-dados-abertos`; testes `TerritoryDataSourceServiceTests`, `OverpassPlacesConnectorTests` e `territory_data_sources_test.dart`.
 ### Adicionado — publicar como no Instagram: carrossel de até 10 fotos (2026-12-08)
 
 - Tela Publicar com a mídia primeiro: até 10 fotos de uma vez (galeria) ou pela câmera, prévia em carrossel no formato do post (1:1, 4:5 ou 1,91:1; a capa decide até a pessoa trocar), fila para reordenar arrastando e tirar fotos, capa marcada.

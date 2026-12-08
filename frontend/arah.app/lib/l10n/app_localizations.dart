@@ -10268,6 +10268,156 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Você'**
   String get territoryFinanceYou;
+
+  /// No description provided for @dataSourcesTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fontes de dados'**
+  String get dataSourcesTitle;
+
+  /// No description provided for @dataSourcesManageHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mapa e alertas vindos de dados abertos'**
+  String get dataSourcesManageHint;
+
+  /// No description provided for @dataSourcesLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'O território já nasce com o que existe em dados abertos. Lugares entram no mapa como sugestão, para os moradores confirmarem. Cada fonte vem ligada; desligue o que não faz sentido aqui.'**
+  String get dataSourcesLead;
+
+  /// No description provided for @dataSourcesKindAlerts.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alertas'**
+  String get dataSourcesKindAlerts;
+
+  /// No description provided for @dataSourcesKindPlaces.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lugares'**
+  String get dataSourcesKindPlaces;
+
+  /// No description provided for @dataSourcesKindReference.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dados oficiais'**
+  String get dataSourcesKindReference;
+
+  /// No description provided for @dataSourcesKindKnowledge.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conhecimento'**
+  String get dataSourcesKindKnowledge;
+
+  /// No description provided for @dataSourcesComingSoon.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em breve'**
+  String get dataSourcesComingSoon;
+
+  /// No description provided for @dataSourcesNeverRun.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda não atualizada'**
+  String get dataSourcesNeverRun;
+
+  /// No description provided for @dataSourcesLastRun.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualizada em {date} · {count} novos'**
+  String dataSourcesLastRun(String date, String count);
+
+  /// No description provided for @dataSourcesLastError.
+  ///
+  /// In pt, this message translates to:
+  /// **'A última atualização falhou; tentamos de novo em breve.'**
+  String get dataSourcesLastError;
+
+  /// No description provided for @dataSourcesEvery.
+  ///
+  /// In pt, this message translates to:
+  /// **'A cada {interval}'**
+  String dataSourcesEvery(String interval);
+
+  /// No description provided for @dataSourcesFrequency.
+  ///
+  /// In pt, this message translates to:
+  /// **'Frequência de atualização'**
+  String get dataSourcesFrequency;
+
+  /// No description provided for @dataSourcesDefault.
+  ///
+  /// In pt, this message translates to:
+  /// **'Padrão ({interval})'**
+  String dataSourcesDefault(String interval);
+
+  /// No description provided for @dataSourcesRunNow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualizar agora'**
+  String get dataSourcesRunNow;
+
+  /// No description provided for @dataSourcesRunDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pronto: {count} lugares novos no mapa.'**
+  String dataSourcesRunDone(String count);
+
+  /// No description provided for @dataSourcesLicense.
+  ///
+  /// In pt, this message translates to:
+  /// **'Licença: {license}'**
+  String dataSourcesLicense(String license);
+
+  /// No description provided for @dataSourcesAdminOnly.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alerta oficial de risco: só a administração da plataforma pode desligar.'**
+  String get dataSourcesAdminOnly;
+
+  /// No description provided for @dataSourcesComingSoonDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda sem conector. A sua escolha fica guardada e vale quando a fonte chegar.'**
+  String get dataSourcesComingSoonDetail;
+
+  /// No description provided for @dataSourcesLoadError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar as fontes.'**
+  String get dataSourcesLoadError;
+
+  /// No description provided for @dataSourcesSaveError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível salvar. Tente de novo.'**
+  String get dataSourcesSaveError;
+
+  /// No description provided for @dataSourcesMinutes.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} min'**
+  String dataSourcesMinutes(String count);
+
+  /// No description provided for @dataSourcesHours.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} h'**
+  String dataSourcesHours(String count);
+
+  /// No description provided for @dataSourcesOneDay.
+  ///
+  /// In pt, this message translates to:
+  /// **'1 dia'**
+  String get dataSourcesOneDay;
+
+  /// No description provided for @dataSourcesDays.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} dias'**
+  String dataSourcesDays(String count);
 }
 
 class _AppLocalizationsDelegate

@@ -1,0 +1,462 @@
+using System.Globalization;
+using System.Text;
+using Arah.Application.Interfaces;
+using Arah.Application.Interfaces.DataSources;
+using Arah.Domain.DataSources;
+using Arah.Domain.Membership;
+using Arah.Domain.Territories;
+using Arah.Modules.Map.Application.Interfaces;
+using Arah.Modules.Map.Domain;
+
+namespace Arah.Application.Services.DataSources;
+
+/// <summary>Uma fonte como a tela de configurações do território mostra.</summary>
+public sealed record TerritoryDataSourceView(
+    ExternalDataSource Source,
+    bool Enabled,
+    bool EnabledIsDefault,
+    int RefreshMinutes,
+    bool RefreshIsDefault,
+    DateTime? LastRunAtUtc,
+    DateTime? NextRunAtUtc,
+    string? LastStatus,
+    string? LastError,
+    int LastItemCount,
+    bool CanToggle);
+
+/// <summary>Resultado de uma execução de fonte.</summary>
+public sealed record DataSourceRunResult(int Fetched, int Added, int Matched, int AlreadyKnown);
+
+/// <summary>
+/// Fontes de dados abertos por território: cada fonte é uma funcionalidade que nasce ligada e
+/// tem frequência própria. A curadoria liga, desliga e ajusta a frequência; o agendador roda as
+/// que venceram. Lugares importados entram no mapa como sugestão (status Suggested) e passam pelo
+/// fluxo de sempre: moradores confirmam, a curadoria valida ou rejeita. Um lugar rejeitado nunca
+/// volta, porque o identificador externo fica guardado.
+/// </summary>
+public sealed class TerritoryDataSourceService
+{
+    /// <summary>Autor dos pontos importados (não é uma pessoa; não existe na tabela de usuários).</summary>
+    public static readonly Guid SeedingUserId = Guid.Parse("00000000-0000-0000-0000-0000da7a5eed");
+
+    private const int MaxErrorLength = 500;
+
+    private readonly ITerritoryDataSourceStore _store;
+    private readonly ITerritoryRepository _territories;
+    private readonly IMapRepository _map;
+    private readonly IReadOnlyDictionary<string, IPlacesSourceConnector> _connectors;
+    private readonly AccessEvaluator _access;
+    private readonly IAuditLogger _audit;
+    private readonly IUnitOfWork _unitOfWork;
+    private readonly DataSourcesOptions _options;
+    private readonly MapEntityCacheService? _mapCache;
+    private readonly CacheInvalidationService? _cacheInvalidation;
+
+    public TerritoryDataSourceService(
+        ITerritoryDataSourceStore store,
+        ITerritoryRepository territories,
+        IMapRepository map,
+        IEnumerable<IPlacesSourceConnector> connectors,
+        AccessEvaluator access,
+        IAuditLogger audit,
+        IUnitOfWork unitOfWork,
+        DataSourcesOptions? options = null,
+        MapEntityCacheService? mapCache = null,
+        CacheInvalidationService? cacheInvalidation = null)
+    {
+        _store = store;
+        _territories = territories;
+        _map = map;
+        _connectors = connectors.ToDictionary(c => c.SourceCode, StringComparer.OrdinalIgnoreCase);
+        _access = access;
+        _audit = audit;
+        _unitOfWork = unitOfWork;
+        _options = options ?? new DataSourcesOptions();
+        _mapCache = mapCache;
+        _cacheInvalidation = cacheInvalidation;
+    }
+
+    /// <summary>Fontes do território com a configuração de fato (curadoria).</summary>
+    public async Task<CommunityResult<IReadOnlyList<TerritoryDataSourceView>>> ListAsync(
+        Guid userId, Guid territoryId, CancellationToken cancellationToken)
+    {
+        var denied = await CheckCuratorAsync(userId, territoryId, cancellationToken);
+        if (denied is not null)
+            return CommunityResult<IReadOnlyList<TerritoryDataSourceView>>.Fail(denied.Value.Error, denied.Value.Message);
+
+        var isAdmin = await _access.IsSystemAdminAsync(userId, cancellationToken);
+        var settings = (await _store.ListSettingsAsync(territoryId, cancellationToken))
+            .ToDictionary(s => s.SourceCode, StringComparer.OrdinalIgnoreCase);
+        var views = ExternalDataSourceCatalog.All
+            .Select(source => ToView(source, settings.GetValueOrDefault(source.Code), isAdmin))
+            .ToList();
+        return CommunityResult<IReadOnlyList<TerritoryDataSourceView>>.Ok(views);
+    }
+
+    /// <summary>
+    /// Liga/desliga a fonte e ajusta a frequência. <paramref name="refreshMinutes"/> nulo não muda;
+    /// zero volta ao padrão da fonte; fora dos limites da fonte é inválido.
+    /// </summary>
+    public async Task<CommunityResult<TerritoryDataSourceView>> UpdateAsync(
+        Guid userId,
+        Guid territoryId,
+        string sourceCode,
+        bool? enabled,
+        int? refreshMinutes,
+        CancellationToken cancellationToken)
+    {
+        var denied = await CheckCuratorAsync(userId, territoryId, cancellationToken);
+        if (denied is not null)
+            return CommunityResult<TerritoryDataSourceView>.Fail(denied.Value.Error, denied.Value.Message);
+
+        var source = ExternalDataSourceCatalog.Find(sourceCode);
+        if (source is null)
+            return CommunityResult<TerritoryDataSourceView>.Fail(CommunityError.NotFound, "Data source not found.");
+
+        var isAdmin = await _access.IsSystemAdminAsync(userId, cancellationToken);
+        var now = DateTime.UtcNow;
+        var current = await _store.GetSettingAsync(territoryId, source.Code, cancellationToken)
+            ?? TerritoryDataSourceSetting.Default(territoryId, source.Code, now);
+        var next = current;
+
+        if (enabled is { } on && on != current.IsEnabled(source))
+        {
+            if (source.AdminOnlyToggle && !isAdmin)
+                return CommunityResult<TerritoryDataSourceView>.Fail(
+                    CommunityError.Forbidden, "Official risk alerts can only be turned off by the platform administration.");
+
+            next = next with { Enabled = on };
+            // Religada e nunca rodou (ou atrasada): roda na próxima passada do agendador.
+            if (on && (next.NextRunAtUtc is null || next.NextRunAtUtc > now))
+                next = next with { NextRunAtUtc = now };
+        }
+
+        if (refreshMinutes is { } minutes)
+        {
+            if (minutes == 0)
+            {
+                next = next with { RefreshMinutes = null };
+            }
+            else
+            {
+                var asked = TimeSpan.FromMinutes(minutes);
+                if (minutes < 0 || asked < source.MinRefresh || asked > source.MaxRefresh)
+                    return CommunityResult<TerritoryDataSourceView>.Fail(
+                        CommunityError.Invalid,
+                        $"Refresh must be between {(int)source.MinRefresh.TotalMinutes} and {(int)source.MaxRefresh.TotalMinutes} minutes.");
+                next = next with { RefreshMinutes = minutes };
+            }
+
+            // A próxima execução segue a frequência nova a partir da última.
+            if (next.LastRunAtUtc is { } last)
+                next = next with { NextRunAtUtc = last + next.EffectiveRefresh(source) };
+        }
+
+        if (next != current)
+        {
+            next = next with { UpdatedAtUtc = now, UpdatedByUserId = userId };
+            await _store.UpsertSettingAsync(next, cancellationToken);
+            await _audit.LogAsync(
+                new Models.AuditEntry($"datasource.updated.{source.Code}", userId, territoryId, territoryId, now),
+                cancellationToken);
+            await _unitOfWork.CommitAsync(cancellationToken);
+            InvalidateMap(territoryId);
+        }
+
+        return CommunityResult<TerritoryDataSourceView>.Ok(ToView(source, next, isAdmin));
+    }
+
+    /// <summary>"Atualizar agora" na tela de configurações (curadoria).</summary>
+    public async Task<CommunityResult<TerritoryDataSourceView>> RunNowAsync(
+        Guid userId, Guid territoryId, string sourceCode, CancellationToken cancellationToken)
+    {
+        var denied = await CheckCuratorAsync(userId, territoryId, cancellationToken);
+        if (denied is not null)
+            return CommunityResult<TerritoryDataSourceView>.Fail(denied.Value.Error, denied.Value.Message);
+
+        var source = ExternalDataSourceCatalog.Find(sourceCode);
+        if (source is null)
+            return CommunityResult<TerritoryDataSourceView>.Fail(CommunityError.NotFound, "Data source not found.");
+        if (!source.Available || !_connectors.ContainsKey(source.Code))
+            return CommunityResult<TerritoryDataSourceView>.Fail(CommunityError.Conflict, "This data source is not available yet.");
+
+        var setting = await _store.GetSettingAsync(territoryId, source.Code, cancellationToken)
+            ?? TerritoryDataSourceSetting.Default(territoryId, source.Code, DateTime.UtcNow);
+        if (!setting.IsEnabled(source))
+            return CommunityResult<TerritoryDataSourceView>.Fail(CommunityError.Conflict, "This data source is turned off for the territory.");
+
+        var territory = (await _territories.GetByIdAsync(territoryId, cancellationToken))!;
+        var after = await RunAsync(territory, source, setting, userId, DateTime.UtcNow, cancellationToken);
+        var isAdmin = await _access.IsSystemAdminAsync(userId, cancellationToken);
+        return CommunityResult<TerritoryDataSourceView>.Ok(ToView(source, after, isAdmin));
+    }
+
+    /// <summary>
+    /// Passada do agendador: roda as fontes ligadas e vencidas dos territórios ativos, as mais
+    /// atrasadas primeiro, até <see cref="DataSourcesOptions.MaxRunsPerTick"/>. Devolve quantas rodaram.
+    /// </summary>
+    public async Task<int> RunDueAsync(DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        if (!_options.Enabled)
+            return 0;
+
+        var runnable = ExternalDataSourceCatalog.All
+            .Where(source => source.Available && _connectors.ContainsKey(source.Code))
+            .ToList();
+        if (runnable.Count == 0)
+            return 0;
+
+        var due = new List<(Territory Territory, ExternalDataSource Source, TerritoryDataSourceSetting Setting, DateTime DueAt)>();
+        foreach (var territory in await _territories.ListByStatusAsync(TerritoryStatus.Active, cancellationToken))
+        {
+            var settings = (await _store.ListSettingsAsync(territory.Id, cancellationToken))
+                .ToDictionary(s => s.SourceCode, StringComparer.OrdinalIgnoreCase);
+            foreach (var source in runnable)
+            {
+                var setting = settings.GetValueOrDefault(source.Code)
+                    ?? TerritoryDataSourceSetting.Default(territory.Id, source.Code, nowUtc);
+                if (!setting.IsEnabled(source))
+                    continue;
+
+                // Nunca rodou: vence na hora (território novo já nasce com mapa).
+                var dueAt = setting.NextRunAtUtc ?? DateTime.MinValue;
+                if (dueAt <= nowUtc)
+                    due.Add((territory, source, setting, dueAt));
+            }
+        }
+
+        var ran = 0;
+        foreach (var item in due.OrderBy(d => d.DueAt).Take(_options.MaxRunsPerTick))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            await RunAsync(item.Territory, item.Source, item.Setting, SeedingUserId, nowUtc, cancellationToken);
+            ran++;
+        }
+
+        return ran;
+    }
+
+    /// <summary>Pontos do mapa que devem sumir: sugestões ainda não validadas de fontes desligadas.</summary>
+    public async Task<IReadOnlySet<Guid>> GetHiddenMapEntityIdsAsync(Guid territoryId, CancellationToken cancellationToken)
+    {
+        var settings = await _store.ListSettingsAsync(territoryId, cancellationToken);
+        var disabled = settings
+            .Select(s => (Setting: s, Source: ExternalDataSourceCatalog.Find(s.SourceCode)))
+            .Where(x => x.Source is not null && !x.Setting.IsEnabled(x.Source))
+            .Select(x => x.Source!.Code)
+            .ToList();
+        if (disabled.Count == 0)
+            return new HashSet<Guid>();
+        return await _store.ListMapEntityIdsAsync(territoryId, disabled, cancellationToken);
+    }
+
+    private async Task<TerritoryDataSourceSetting> RunAsync(
+        Territory territory,
+        ExternalDataSource source,
+        TerritoryDataSourceSetting setting,
+        Guid actorUserId,
+        DateTime nowUtc,
+        CancellationToken cancellationToken)
+    {
+        var interval = setting.EffectiveRefresh(source);
+        TerritoryDataSourceSetting after;
+        try
+        {
+            var result = await SeedPlacesAsync(territory, source, nowUtc, cancellationToken);
+            after = setting with
+            {
+                LastRunAtUtc = nowUtc,
+                NextRunAtUtc = nowUtc + interval + Jitter(territory.Id, interval),
+                LastStatus = TerritoryDataSourceSetting.StatusOk,
+                LastError = null,
+                LastItemCount = result.Added,
+                ConsecutiveFailures = 0
+            };
+            await _audit.LogAsync(
+                new Models.AuditEntry($"datasource.run.{source.Code}", actorUserId, territory.Id, territory.Id, nowUtc),
+                cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // Falhou: tenta de novo mais cedo, dobrando a espera a cada falha, sem passar da frequência normal.
+            var failures = setting.ConsecutiveFailures + 1;
+            var backoff = TimeSpan.FromMinutes(Math.Min(interval.TotalMinutes, 30 * Math.Pow(2, Math.Min(failures - 1, 10))));
+            var message = ex.Message.Length > MaxErrorLength ? ex.Message[..MaxErrorLength] : ex.Message;
+            after = setting with
+            {
+                LastRunAtUtc = nowUtc,
+                NextRunAtUtc = nowUtc + backoff,
+                LastStatus = TerritoryDataSourceSetting.StatusError,
+                LastError = message,
+                ConsecutiveFailures = failures
+            };
+        }
+
+        after = after with { UpdatedAtUtc = nowUtc };
+        await _store.UpsertSettingAsync(after, cancellationToken);
+        await _unitOfWork.CommitAsync(cancellationToken);
+        return after;
+    }
+
+    private async Task<DataSourceRunResult> SeedPlacesAsync(
+        Territory territory, ExternalDataSource source, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        var connector = _connectors[source.Code];
+        var fetched = await connector.FetchAsync(territory, _options.DefaultRadiusKm, cancellationToken);
+
+        var known = await _store.ListExternalIdsAsync(territory.Id, source.Code, cancellationToken);
+        var existing = (await _map.ListByTerritoryAsync(territory.Id, cancellationToken)).ToList();
+
+        var seen = new List<string>();
+        var links = new List<SeededMapEntityLink>();
+        var added = 0;
+        var matched = 0;
+        var alreadyKnown = 0;
+
+        foreach (var place in fetched)
+        {
+            if (string.IsNullOrWhiteSpace(place.ExternalId) || string.IsNullOrWhiteSpace(place.Name))
+                continue;
+            if (!TerritoryGeometry.Contains(territory, place.Latitude, place.Longitude, _options.DefaultRadiusKm))
+                continue;
+
+            // Já importado (ou rejeitado pela curadoria): só marca que a fonte ainda tem.
+            if (known.Contains(place.ExternalId))
+            {
+                seen.Add(place.ExternalId);
+                alreadyKnown++;
+                continue;
+            }
+
+            // Já existe no mapa (alguém sugeriu, ou outra fonte trouxe): liga sem duplicar.
+            var twin = FindTwin(existing, place, _options.DedupDistanceMeters);
+            if (twin is not null)
+            {
+                links.Add(new SeededMapEntityLink(territory.Id, source.Code, place.ExternalId, twin.Id, nowUtc, nowUtc));
+                matched++;
+                continue;
+            }
+
+            if (added >= _options.MaxPlacesPerRun)
+                continue;
+
+            var name = place.Name.Trim();
+            if (name.Length > 200) name = name[..200];
+            var entity = new MapEntity(
+                Guid.NewGuid(),
+                territory.Id,
+                SeedingUserId,
+                name,
+                place.Category,
+                place.Latitude,
+                place.Longitude,
+                MapEntityStatus.Suggested,
+                MapEntityVisibility.Public,
+                0,
+                nowUtc);
+            await _map.AddAsync(entity, cancellationToken);
+            existing.Add(entity);
+            links.Add(new SeededMapEntityLink(territory.Id, source.Code, place.ExternalId, entity.Id, nowUtc, nowUtc));
+            added++;
+        }
+
+        if (added > 0)
+        {
+            await _unitOfWork.CommitAsync(cancellationToken);
+            InvalidateMap(territory.Id);
+        }
+
+        // Depois do commit dos pontos: se cair aqui, a próxima execução casa pelo nome e posição.
+        if (links.Count > 0)
+            await _store.AddLinksAsync(links, cancellationToken);
+        if (seen.Count > 0)
+            await _store.TouchLinksAsync(territory.Id, source.Code, seen, nowUtc, cancellationToken);
+
+        return new DataSourceRunResult(fetched.Count, added, matched, alreadyKnown);
+    }
+
+    /// <summary>Ponto do mapa que é o mesmo lugar: perto e com nome igual ou um contendo o outro.</summary>
+    public static MapEntity? FindTwin(IEnumerable<MapEntity> existing, ExternalPlace place, double maxDistanceMeters)
+    {
+        var key = NameKey(place.Name);
+        if (key.Length == 0)
+            return null;
+
+        foreach (var entity in existing)
+        {
+            var distanceMeters = TerritoryGeometry.DistanceKm(entity.Latitude, entity.Longitude, place.Latitude, place.Longitude) * 1000;
+            if (distanceMeters > maxDistanceMeters)
+                continue;
+
+            var other = NameKey(entity.Name);
+            if (other == key)
+                return entity;
+            if (other.Length >= 4 && key.Length >= 4 && (other.Contains(key, StringComparison.Ordinal) || key.Contains(other, StringComparison.Ordinal)))
+                return entity;
+        }
+
+        return null;
+    }
+
+    /// <summary>Nome sem acento, caixa, pontuação nem espaços ("Cachoeira do Sonho!" → "cachoeiradosonho").</summary>
+    public static string NameKey(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            return string.Empty;
+        var decomposed = name.Trim().ToLowerInvariant().Normalize(NormalizationForm.FormD);
+        var builder = new StringBuilder(decomposed.Length);
+        foreach (var c in decomposed)
+        {
+            if (CharUnicodeInfo.GetUnicodeCategory(c) == UnicodeCategory.NonSpacingMark)
+                continue;
+            if (char.IsLetterOrDigit(c))
+                builder.Append(c);
+        }
+
+        return builder.ToString();
+    }
+
+    /// <summary>Atraso fixo por território (até 10% do intervalo, no máximo 1 h) para não consultar tudo junto.</summary>
+    public static TimeSpan Jitter(Guid territoryId, TimeSpan interval)
+    {
+        var maxMinutes = (int)Math.Min(60, interval.TotalMinutes / 10);
+        if (maxMinutes <= 0)
+            return TimeSpan.Zero;
+        var bytes = territoryId.ToByteArray();
+        var seed = BitConverter.ToUInt16(bytes, 0);
+        return TimeSpan.FromMinutes(seed % (maxMinutes + 1));
+    }
+
+    private TerritoryDataSourceView ToView(ExternalDataSource source, TerritoryDataSourceSetting? setting, bool isAdmin)
+    {
+        var s = setting ?? TerritoryDataSourceSetting.Default(Guid.Empty, source.Code, DateTime.UtcNow);
+        return new TerritoryDataSourceView(
+            source,
+            s.IsEnabled(source),
+            s.Enabled is null,
+            (int)s.EffectiveRefresh(source).TotalMinutes,
+            s.RefreshMinutes is null,
+            s.LastRunAtUtc,
+            s.NextRunAtUtc,
+            s.LastStatus,
+            s.LastError,
+            s.LastItemCount,
+            !source.AdminOnlyToggle || isAdmin);
+    }
+
+    private async Task<(CommunityError Error, string Message)?> CheckCuratorAsync(
+        Guid userId, Guid territoryId, CancellationToken cancellationToken)
+    {
+        var territory = await _territories.GetByIdAsync(territoryId, cancellationToken);
+        if (territory is null)
+            return (CommunityError.NotFound, "Territory not found.");
+        var isCurator = await _access.HasCapabilityAsync(userId, territoryId, MembershipCapabilityType.Curator, cancellationToken);
+        return isCurator ? null : (CommunityError.Forbidden, "Only the territory curation can manage data sources.");
+    }
+
+    private void InvalidateMap(Guid territoryId)
+    {
+        _mapCache?.InvalidateTerritoryEntities(territoryId);
+        _cacheInvalidation?.InvalidateMapEntityCache(territoryId);
+    }
+}

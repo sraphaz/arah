@@ -136,6 +136,15 @@ class ModerationScreen extends ConsumerWidget {
       ),
       const SizedBox(height: ArahSpace.sm),
       ArahListItem(
+        key: const ValueKey('curation-data-sources'),
+        leading: const ArahIconTile(symbol: 'travel_explore', tone: ArahTone.water, size: 38),
+        title: l10n.dataSourcesTitle,
+        subtitle: l10n.dataSourcesManageHint,
+        trailing: const ArahChevron(),
+        onTap: () => context.push('/territory-data-sources'),
+      ),
+      const SizedBox(height: ArahSpace.sm),
+      ArahListItem(
         leading: const ArahIconTile(symbol: 'place', tone: ArahTone.canopy, size: 38),
         title: l10n.validationsTitle,
         subtitle: l10n.validationsManageHint,

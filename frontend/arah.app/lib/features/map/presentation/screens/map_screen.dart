@@ -20,6 +20,7 @@ import '../../../territories/data/repositories/territories_repository.dart';
 import '../../../territories/presentation/providers/territories_list_provider.dart';
 import '../providers/map_pins_provider.dart';
 import '../../data/models/map_pin.dart';
+import '../../domain/map_auto_center.dart';
 import '../../domain/map_categories.dart';
 import '../widgets/map_place_details_view.dart';
 import '../../domain/territory_geo.dart';
@@ -49,32 +50,19 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   /// Esperando o toque que marca onde fica o lugar sugerido.
   bool _picking = false;
 
-  /// A pessoa já mexeu no mapa: os dados que chegam depois não puxam a câmera de volta.
-  bool _userMovedMap = false;
-
-  /// Para qual estado (território, contorno, pontos) a câmera já foi posta no lugar.
-  String? _centeredFor;
+  /// Câmera no território quando os dados chegam, sem passar por cima da pessoa.
+  final MapAutoCenter _autoCenter = MapAutoCenter();
 
   /// O detalhe do território falhou uma vez (ex.: sessão ainda carregando ao abrir direto no mapa).
   String? _detailRetriedFor;
 
-  /// Abrindo o mapa direto (link ou recarregar a página), o território e os pontos chegam depois do
-  /// mapa: sem isso ele ficava no Brasil inteiro. Põe a câmera no território quando os dados chegam,
-  /// enquanto a pessoa ainda não mexeu no mapa.
   void _centerWhenDataArrives(String? territoryId, GeoPosition? geo, List<MapPin>? pins, TerritoryDetail? detail) {
-    if (territoryId == null || territoryId.isEmpty) return;
-    // Trocou de território: volta a centralizar no novo.
-    if (_centeredFor != null && !_centeredFor!.startsWith('$territoryId-')) _userMovedMap = false;
-    if (_userMovedMap) return;
     final hasPins = pins != null && pins.isNotEmpty;
-    if (detail == null && !hasPins) return;
-    final key = '$territoryId-${detail != null}-$hasPins';
-    if (_centeredFor == key) return;
-    _centeredFor = key;
+    if (!_autoCenter.shouldCenter(territoryId: territoryId, hasDetail: detail != null, hasPins: hasPins)) return;
     final center = _initialCenter(geo, pins, detail);
     final zoom = _initialZoom(geo, pins, detail);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _userMovedMap) return;
+      if (!mounted || _autoCenter.hasUserMoved) return;
       try {
         _mapController.move(center, zoom);
       } catch (_) {
@@ -144,7 +132,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                       flags: InteractiveFlag.all,
                     ),
                     onPositionChanged: (_, hasGesture) {
-                      if (hasGesture) _userMovedMap = true;
+                      if (hasGesture) _autoCenter.userMoved();
                     },
                     onTap: (_, point) => _picking
                         ? _onPickedPoint(context, point, territoryId)
@@ -251,7 +239,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                         ? null
                         : () {
                             // Escolha da pessoa: os dados que chegarem depois não tiram a câmera daqui.
-                            _userMovedMap = true;
+                            _autoCenter.userMoved();
                             _mapController.move(LatLng(geo.latitude, geo.longitude), _territoryZoom);
                           },
                   ),
@@ -569,10 +557,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final l10n = AppLocalizations.of(context)!;
     switch (pin.pinType.toLowerCase()) {
       case 'entity':
-        // O tipo do lugar (cachoeira, hospedagem...) e, se ainda não foi confirmado, "a confirmar".
-        final kind = pin.kind?.trim().toLowerCase();
-        final label = kind == null || kind.isEmpty ? l10n.mapEntity : l10n.mapPlaceKind(kind);
-        return (pin.status ?? '').toUpperCase() == 'SUGGESTED' ? '$label · ${l10n.mapPlaceToConfirm}' : label;
+        return mapEntitySubtitle(l10n, pin);
       case 'post':
         return l10n.mapPost;
       case 'event':

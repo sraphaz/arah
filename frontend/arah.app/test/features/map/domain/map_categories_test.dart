@@ -77,4 +77,13 @@ void main() {
     expect(pt.mapPlaceKind('qualquer'), 'Lugar no mapa');
     expect(pt.mapPlaceToConfirm, 'a confirmar');
   });
+
+  test('folha do pin: tipo do lugar e "a confirmar" enquanto é sugestão', () {
+    final pt = lookupAppLocalizations(const Locale('pt'));
+    MapPin entity(String? kind, String status) => MapPin(
+        pinType: 'entity', latitude: -22.59, longitude: -46.53, title: 't', kind: kind, status: status);
+    expect(mapEntitySubtitle(pt, entity('peak', 'SUGGESTED')), 'Pico / morro · a confirmar');
+    expect(mapEntitySubtitle(pt, entity('lodging', 'VALIDATED')), 'Hospedagem');
+    expect(mapEntitySubtitle(pt, entity(null, 'VALIDATED')), pt.mapEntity);
+  });
 }

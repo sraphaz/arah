@@ -1,28 +1,32 @@
-Araponga – Licença Comunitária e Territorial (LCT) v0.1
+Arah — resumo da licença em português
 
-Copyright (c) 2026 – Contribuidores do Araponga
+ATENÇÃO: este texto é só um resumo para facilitar a leitura e NÃO tem valor
+legal. A licença que vale é a GNU Affero General Public License, versão 3
+(AGPL-3.0-only), cujo texto oficial, em inglês, está no arquivo LICENSE.
 
-É concedida permissão para usar, copiar, modificar e distribuir este software
-para fins não extrativos, comunitários e regenerativos, desde que sejam
-respeitadas as seguintes condições:
+Copyright (C) 2025-2026 Raphael de Souza Oliveira Silva
 
-1. Este software pode ser utilizado livremente por indivíduos, comunidades,
-   cooperativas, instituições educacionais e organizações sem fins lucrativos.
+O que a licença permite
+- Usar o Arah para qualquer finalidade, inclusive comercial.
+- Estudar o código, modificá-lo e redistribuí-lo, com ou sem modificações.
 
-2. O uso comercial é permitido somente se:
-   a) o uso beneficiar diretamente os territórios e comunidades envolvidas; e
-   b) quaisquer modificações no código-fonte forem disponibilizadas
-      publicamente; e
-   c) os dados gerados pelas comunidades não forem extraídos, vendidos ou
-      utilizados para vigilância, perfilamento ou publicidade.
+O que a licença exige
+- Quem distribuir o Arah, original ou modificado, precisa entregar também o
+  código-fonte, sob a mesma licença AGPL-3.0, mantendo os avisos de direitos
+  autorais e de licença.
+- Quem colocar uma versão MODIFICADA do Arah para outras pessoas usarem pela
+  internet (como serviço, site ou app) precisa oferecer a essas pessoas o
+  código-fonte dessa versão, também sob a AGPL-3.0 (seção 13 da licença).
+- Obras derivadas do Arah também ficam sob a AGPL-3.0.
 
-3. Este software NÃO pode ser utilizado para:
-   a) vigilância, policiamento ou fins militares;
-   b) práticas extrativas de dados;
-   c) atividades que causem danos às comunidades, aos territórios ou aos
-      ecossistemas.
+O que a licença não dá
+- Nenhuma garantia: o software é fornecido "como está".
+- Nenhum direito sobre o nome Arah, o logotipo ou outras marcas do projeto
+  (veja TRADEMARKS.md).
 
-4. Qualquer trabalho derivado deve preservar esta licença e seus princípios.
+Licença comercial
+- Quem precisar usar o Arah sem as obrigações da AGPL-3.0 pode pedir uma
+  licença comercial ao titular: rapha.sos@gmail.com.
 
-O SOFTWARE É FORNECIDO "NO ESTADO EM QUE SE ENCONTRA", SEM GARANTIAS DE QUALQUER
-TIPO, EXPRESSAS OU IMPLÍCITAS.
+Texto oficial: LICENSE (e https://www.gnu.org/licenses/agpl-3.0.html).
+Traduções não oficiais: https://www.gnu.org/licenses/translations.html

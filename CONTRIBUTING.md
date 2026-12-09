@@ -112,6 +112,15 @@ Consulte o guia completo em [Design & Coerência](https://Arah.eco.br/design/).
 - **[Índice da Documentação](./docs/00_INDEX.md)** - Navegação completa
 - **[Backlog API](./docs/backlog-api/README.md)** - 29 fases planejadas
 
+## Licença das contribuições
+
+O Arah é distribuído sob a [GNU AGPL-3.0](LICENSE) e o titular também oferece licenças comerciais (veja [COPYRIGHT.md](COPYRIGHT.md)). Para que isso continue possível, ao enviar uma contribuição (código, documentação, design ou outro material) você declara que:
+
+1. a contribuição é de sua autoria, ou você tem o direito de enviá-la; e
+2. concede ao titular do projeto, Raphael de Souza Oliveira Silva, uma licença mundial, gratuita, não exclusiva, perpétua e irrevogável para usar, modificar, sublicenciar e distribuir a contribuição, inclusive sob outras licenças além da AGPL-3.0.
+
+Você continua dono da sua contribuição e pode usá-la como quiser. Marque os commits com `git commit -s` (linha `Signed-off-by`) para registrar essa concordância.
+
 ## Reportando problemas de segurança
 
 Consulte o [SECURITY.md](SECURITY.md) para detalhes de divulgação responsável.

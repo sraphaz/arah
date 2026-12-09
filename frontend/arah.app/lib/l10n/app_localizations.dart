@@ -10437,6 +10437,18 @@ abstract class AppLocalizations {
   /// **'Dados: © OpenStreetMap contributors'**
   String get mapPlaceDataCredit;
 
+  /// No description provided for @mapPlaceKind.
+  ///
+  /// In pt, this message translates to:
+  /// **'{kind, select, waterfall{Cachoeira} beach{Praia} peak{Pico / morro} viewpoint{Mirante} nature{Área natural} park{Parque / praça} camping{Camping} lodging{Hospedagem} food{Comer e beber} shop{Comércio} health{Saúde} school{Escola} worship{Templo / igreja} government{Órgão público} bank{Banco} fuel{Posto de combustível} attraction{Atração turística} sport{Esporte e lazer} service{Serviço} other{Lugar no mapa}}'**
+  String mapPlaceKind(String kind);
+
+  /// No description provided for @mapPlaceToConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'a confirmar'**
+  String get mapPlaceToConfirm;
+
   /// No description provided for @mapFilterNature.
   ///
   /// In pt, this message translates to:

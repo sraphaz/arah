@@ -1966,6 +1966,15 @@
   "dataSourcesDays": "{count} days",
   "mapPlaceCopied": "Copied",
   "mapPlaceDataCredit": "Data: © OpenStreetMap contributors",
+  "mapPlaceKind": "{kind, select, waterfall{Waterfall} beach{Beach} peak{Peak / hill} viewpoint{Viewpoint} nature{Natural area} park{Park / square} camping{Camping} lodging{Lodging} food{Food and drink} shop{Shop} health{Health} school{School} worship{Place of worship} government{Public office} bank{Bank} fuel{Gas station} attraction{Tourist attraction} sport{Sports and leisure} service{Service} other{Place on the map}}",
+  "@mapPlaceKind": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "mapPlaceToConfirm": "to be confirmed",
   "mapFilterNature": "Nature",
   "mapFilterFood": "Food",
   "mapFilterLodging": "Lodging",

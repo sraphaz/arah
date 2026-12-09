@@ -80,3 +80,11 @@ List<MapPin> filterPinsByCategory(List<MapPin> pins, MapCategory? category) =>
 
 /// Grupo escolhido nos chips do mapa (nulo = todos).
 final mapCategoryFilterProvider = StateProvider<MapCategory?>((ref) => null);
+
+/// Subtítulo de um lugar na folha do pin: o tipo (Cachoeira, Hospedagem...) e, enquanto é sugestão,
+/// "a confirmar". Sem tipo conhecido, o texto genérico de ponto no mapa.
+String mapEntitySubtitle(AppLocalizations l10n, MapPin pin) {
+  final kind = pin.kind?.trim().toLowerCase();
+  final label = kind == null || kind.isEmpty ? l10n.mapEntity : l10n.mapPlaceKind(kind);
+  return (pin.status ?? '').toUpperCase() == 'SUGGESTED' ? '$label · ${l10n.mapPlaceToConfirm}' : label;
+}

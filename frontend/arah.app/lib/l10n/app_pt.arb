@@ -2022,6 +2022,15 @@
   "@dataSourcesDays": {"placeholders": {"count": {"type": "String"}}},
   "mapPlaceCopied": "Copiado",
   "mapPlaceDataCredit": "Dados: © OpenStreetMap contributors",
+  "mapPlaceKind": "{kind, select, waterfall{Cachoeira} beach{Praia} peak{Pico / morro} viewpoint{Mirante} nature{Área natural} park{Parque / praça} camping{Camping} lodging{Hospedagem} food{Comer e beber} shop{Comércio} health{Saúde} school{Escola} worship{Templo / igreja} government{Órgão público} bank{Banco} fuel{Posto de combustível} attraction{Atração turística} sport{Esporte e lazer} service{Serviço} other{Lugar no mapa}}",
+  "@mapPlaceKind": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "mapPlaceToConfirm": "a confirmar",
   "mapFilterNature": "Natureza",
   "mapFilterFood": "Comer",
   "mapFilterLodging": "Hospedagem",

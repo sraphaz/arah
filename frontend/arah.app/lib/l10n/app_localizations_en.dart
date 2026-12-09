@@ -5615,6 +5615,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mapPlaceDataCredit => 'Data: © OpenStreetMap contributors';
 
   @override
+  String mapPlaceKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'waterfall': 'Waterfall',
+        'beach': 'Beach',
+        'peak': 'Peak / hill',
+        'viewpoint': 'Viewpoint',
+        'nature': 'Natural area',
+        'park': 'Park / square',
+        'camping': 'Camping',
+        'lodging': 'Lodging',
+        'food': 'Food and drink',
+        'shop': 'Shop',
+        'health': 'Health',
+        'school': 'School',
+        'worship': 'Place of worship',
+        'government': 'Public office',
+        'bank': 'Bank',
+        'fuel': 'Gas station',
+        'attraction': 'Tourist attraction',
+        'sport': 'Sports and leisure',
+        'service': 'Service',
+        'other': 'Place on the map',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mapPlaceToConfirm => 'to be confirmed';
+
+  @override
   String get mapFilterNature => 'Nature';
 
   @override

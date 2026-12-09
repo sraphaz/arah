@@ -20,6 +20,7 @@ import '../../../territories/data/repositories/territories_repository.dart';
 import '../../../territories/presentation/providers/territories_list_provider.dart';
 import '../providers/map_pins_provider.dart';
 import '../../data/models/map_pin.dart';
+import '../../domain/map_auto_center.dart';
 import '../../domain/map_categories.dart';
 import '../widgets/map_place_details_view.dart';
 import '../../domain/territory_geo.dart';
@@ -49,6 +50,27 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   /// Esperando o toque que marca onde fica o lugar sugerido.
   bool _picking = false;
 
+  /// Câmera no território quando os dados chegam, sem passar por cima da pessoa.
+  final MapAutoCenter _autoCenter = MapAutoCenter();
+
+  /// O detalhe do território falhou uma vez (ex.: sessão ainda carregando ao abrir direto no mapa).
+  String? _detailRetriedFor;
+
+  void _centerWhenDataArrives(String? territoryId, GeoPosition? geo, List<MapPin>? pins, TerritoryDetail? detail) {
+    final hasPins = pins != null && pins.isNotEmpty;
+    if (!_autoCenter.shouldCenter(territoryId: territoryId, hasDetail: detail != null, hasPins: hasPins)) return;
+    final center = _initialCenter(geo, pins, detail);
+    final zoom = _initialZoom(geo, pins, detail);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _autoCenter.hasUserMoved) return;
+      try {
+        _mapController.move(center, zoom);
+      } catch (_) {
+        // Mapa ainda não montado: o centro inicial da próxima construção resolve.
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -67,6 +89,13 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final territoryDetail = territoryDetailAsync.valueOrNull;
     final initialCenter = _initialCenter(geo, pinsAsync.valueOrNull, territoryDetail);
     final initialZoom = _initialZoom(geo, pinsAsync.valueOrNull, territoryDetail);
+    if (territoryDetailAsync.hasError && territoryId != null && _detailRetriedFor != territoryId) {
+      _detailRetriedFor = territoryId;
+      Future<void>.delayed(const Duration(seconds: 2), () {
+        if (mounted) ref.invalidate(territoryDetailProvider(territoryId));
+      });
+    }
+    _centerWhenDataArrives(territoryId, geo, pinsAsync.valueOrNull, territoryDetail);
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
     // Sugestões feitas agora são entidades: só entram quando o filtro mostra tudo.
@@ -102,6 +131,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                     interactionOptions: const InteractionOptions(
                       flags: InteractiveFlag.all,
                     ),
+                    onPositionChanged: (_, hasGesture) {
+                      if (hasGesture) _autoCenter.userMoved();
+                    },
                     onTap: (_, point) => _picking
                         ? _onPickedPoint(context, point, territoryId)
                         : _handleMapTap(context, point, pins, territoryId),
@@ -205,10 +237,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                     active: geo != null,
                     onPressed: geo == null
                         ? null
-                        : () => _mapController.move(
-                              LatLng(geo.latitude, geo.longitude),
-                              _territoryZoom,
-                            ),
+                        : () {
+                            // Escolha da pessoa: os dados que chegarem depois não tiram a câmera daqui.
+                            _autoCenter.userMoved();
+                            _mapController.move(LatLng(geo.latitude, geo.longitude), _territoryZoom);
+                          },
                   ),
                 ),
                 Positioned(
@@ -524,7 +557,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final l10n = AppLocalizations.of(context)!;
     switch (pin.pinType.toLowerCase()) {
       case 'entity':
-        return l10n.mapEntity;
+        return mapEntitySubtitle(l10n, pin);
       case 'post':
         return l10n.mapPost;
       case 'event':

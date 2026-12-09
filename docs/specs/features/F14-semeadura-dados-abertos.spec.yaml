@@ -1,5 +1,5 @@
 id: F14-semeadura-dados-abertos
-version: "1.3.0"
+version: "1.4.0"
 title: "FASE14 — Território que já nasce com mapa (fontes de dados abertos por território)"
 owner: backend
 status: active
@@ -104,6 +104,16 @@ acceptance:
   - id: AC-F14S-19
     when: "O mapa mostra lugares de grupos diferentes"
     then: "Cada grupo do filtro tem uma cor própria (pin preenchido, ícone escuro); o ícone do chip usa a mesma cor dos pins do grupo"
+    status: automated
+    evidence: "frontend/arah.app/test/features/map/domain/map_categories_test.dart"
+  - id: AC-F14S-20
+    when: "O mapa é aberto direto (link ou recarregar) e o contorno ou os pontos chegam depois"
+    then: "A câmera vai para o território quando eles chegam, uma vez por chegada, nunca por cima de gesto ou do botão de localização; trocar de território começa de novo; detalhe do território que falha tenta de novo uma vez"
+    status: automated
+    evidence: "frontend/arah.app/test/features/map/domain/map_auto_center_test.dart"
+  - id: AC-F14S-21
+    when: "A pessoa toca num lugar do mapa"
+    then: "A folha diz o tipo do lugar (Cachoeira, Pico / morro, Hospedagem...) e 'a confirmar' enquanto é sugestão"
     status: automated
     evidence: "frontend/arah.app/test/features/map/domain/map_categories_test.dart"
 

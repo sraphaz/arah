@@ -9,6 +9,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — mapa abre no território e folha do pin diz o tipo do lugar (2026-12-08)
+
+- Abrindo o mapa direto (link ou recarregar a página), ele ficava no Brasil inteiro e sem o contorno: o território e os pontos chegavam depois do mapa. Agora a câmera vai para o território quando os dados chegam (se a pessoa ainda não mexeu no mapa), e o detalhe do território tenta de novo uma vez se falhar.
+- A folha do pin dizia "Estabelecimento / ponto no mapa" até para cachoeira e morro. Agora mostra o tipo (Cachoeira, Pico / morro, Hospedagem, Comer e beber...) e "a confirmar" enquanto o lugar é sugestão.
+
 ### Adicionado — mapa com cores por tipo e detalhes do lugar ao tocar no pin (2026-12-08)
 
 - Cada grupo do filtro do mapa tem uma cor própria (natureza verde, água ciano, comer amarelo, hospedagem roxo, compras azul, saúde vermelho, serviços cinza, passeios rosa), como no Google Maps: o pin é preenchido com a cor e o ícone fica escuro; o ícone do chip usa a mesma cor. Tokens `mapNature`…`mapTours` em `design-system/tokens/app.tokens.json`.

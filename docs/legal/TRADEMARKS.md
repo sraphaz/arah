@@ -3,7 +3,7 @@
 O nome **Arah** e o logotipo do Arah são marcas de Raphael de Souza Oliveira
 Silva. Os pedidos de registro no INPI estão em preparação ou andamento.
 
-A licença do código ([`LICENSE`](LICENSE), AGPL-3.0) cobre o software. Ela
+A licença do código ([`LICENSE`](../../LICENSE), AGPL-3.0) cobre o software. Ela
 **não** dá direito de usar a marca. Esta política diz o que pode e o que
 depende de autorização.
 
@@ -12,9 +12,9 @@ depende de autorização.
 - Dizer, de forma verdadeira, que um produto ou serviço usa ou foi feito a
   partir do Arah (por exemplo, "baseado no Arah").
 - Falar do Arah em artigos, aulas, estudos, notícias e resenhas.
-- Usar o nome em forks e contribuições enquanto o código continuar sendo o
-  do projeto, sem modificações relevantes, e sem dar a entender que é a
-  versão oficial.
+- Redistribuir cópias **sem nenhuma modificação** do código oficial com o
+  nome Arah, sem dar a entender que você é o projeto oficial.
+- Usar o nome em contribuições enviadas ao repositório oficial.
 
 ## Depende de autorização por escrito
 
@@ -26,8 +26,9 @@ depende de autorização.
 
 ## Forks
 
-Quem publicar uma versão modificada deve dar a ela outro nome e outro
-logotipo. Isso protege as comunidades e os territórios que usam o Arah: quem
+Qualquer versão modificada, por menor que seja a modificação, deve usar
+outro nome e outro logotipo, salvo autorização por escrito. Pode dizer que é
+"baseada no Arah". Isso protege as comunidades e os territórios que usam o Arah: quem
 vê o nome sabe que está diante da versão oficial, com as regras de privacidade
 e de governança do projeto.
 

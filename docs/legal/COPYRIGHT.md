@@ -11,8 +11,8 @@ andamento.
 Este programa é software livre: você pode redistribuí-lo e/ou modificá-lo nos
 termos da **GNU Affero General Public License, versão 3** (somente a versão 3,
 `AGPL-3.0-only`), publicada pela Free Software Foundation. O texto oficial está
-em [`LICENSE`](LICENSE). Um resumo em português, sem valor legal, está em
-[`LICENSE.pt-BR`](LICENSE.pt-BR).
+em [`LICENSE`](../../LICENSE). Um resumo em português, sem valor legal, está em
+[`LICENSE.pt-BR`](../../LICENSE.pt-BR).
 
 Este programa é distribuído na esperança de que seja útil, mas SEM NENHUMA
 GARANTIA; sem mesmo a garantia implícita de COMERCIALIZAÇÃO ou de ADEQUAÇÃO A

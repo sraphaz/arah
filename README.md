@@ -409,9 +409,9 @@ O código do Arah é software livre, distribuído sob a **GNU Affero General Pub
 
 - Texto oficial: [`LICENSE`](LICENSE)
 - Resumo em português, sem valor legal: [`LICENSE.pt-BR`](LICENSE.pt-BR)
-- Direitos autorais e licença comercial: [`COPYRIGHT.md`](COPYRIGHT.md)
-- Uso do nome e do logotipo: [`TRADEMARKS.md`](TRADEMARKS.md)
+- Direitos autorais e licença comercial: [`docs/legal/COPYRIGHT.md`](docs/legal/COPYRIGHT.md)
+- Uso do nome e do logotipo: [`docs/legal/TRADEMARKS.md`](docs/legal/TRADEMARKS.md)
 
-Quem rodar uma versão modificada do Arah como serviço precisa oferecer o código dessa versão aos usuários. A licença não dá direito de usar a marca Arah.
+Quem rodar uma versão modificada do Arah como serviço precisa oferecer o código-fonte correspondente aos usuários que interagem com ela pela rede. A licença não dá direito de usar a marca Arah.
 
 Arah canta para avisar, proteger e comunicar. Que esta plataforma faça o mesmo.

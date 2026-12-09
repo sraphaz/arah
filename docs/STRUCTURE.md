@@ -12,7 +12,7 @@ A documentação está centralizada em `/docs/` com a seguinte estrutura:
 ├── CONTRIBUTING.md           # Guia de contribuição
 ├── CODE_OF_CONDUCT.md        # Código de conduta
 ├── SECURITY.md               # Política de segurança
-├── LICENSE                   # Licença MIT
+├── LICENSE                   # Licença AGPL-3.0-only
 └── LICENSE.pt-BR             # Licença em português
 ```
 

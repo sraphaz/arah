@@ -41,7 +41,7 @@ public static class SwaggerExtensions
                 "Esta API expõe recursos de território, feed comunitário, entidades do mapa e saúde do território. " +
                 "O objetivo do MVP é viabilizar cadastro, visualização e curadoria comunitária com segurança e governança mínima.",
             Contact = new OpenApiContact { Name = "Arah (maintainers)" },
-            License = new OpenApiLicense { Name = "MIT" }
+            License = new OpenApiLicense { Name = "AGPL-3.0-only", Url = new Uri("https://www.gnu.org/licenses/agpl-3.0.html") }
         });
 
         options.SwaggerDoc("v2", new OpenApiInfo
@@ -53,7 +53,7 @@ public static class SwaggerExtensions
                 "O frontend pode consumir via aplicação BFF (Arah.Api.Bff), que é uma aplicação separada que encaminha para esta API. " +
                 "Base path: /api/v2/journeys.",
             Contact = new OpenApiContact { Name = "Arah (maintainers)" },
-            License = new OpenApiLicense { Name = "MIT" }
+            License = new OpenApiLicense { Name = "AGPL-3.0-only", Url = new Uri("https://www.gnu.org/licenses/agpl-3.0.html") }
         });
     }
 

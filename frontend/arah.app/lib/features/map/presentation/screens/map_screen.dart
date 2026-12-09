@@ -249,10 +249,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                     active: geo != null,
                     onPressed: geo == null
                         ? null
-                        : () => _mapController.move(
-                              LatLng(geo.latitude, geo.longitude),
-                              _territoryZoom,
-                            ),
+                        : () {
+                            // Escolha da pessoa: os dados que chegarem depois não tiram a câmera daqui.
+                            _userMovedMap = true;
+                            _mapController.move(LatLng(geo.latitude, geo.longitude), _territoryZoom);
+                          },
                   ),
                 ),
                 Positioned(

@@ -1,6 +1,6 @@
 # Índice gerado — docs
 
-> Gerado em **2026-12-09** por `scripts/agents/generate-docs-index.ps1`. Não editar manualmente.
+> Gerado em **2026-12-11** por `scripts/agents/generate-docs-index.ps1`. Não editar manualmente.
 > Exclui stubs `status: deprecated` na raiz (ver `_archive/`).
 
 | Documento | Owner | Updated |
@@ -488,7 +488,9 @@
 | [REVIEW](docs/handoff/territorial-expansion/REVIEW.md) | - | - |
 | [INCIDENT_PLAYBOOK](docs/INCIDENT_PLAYBOOK.md) | - | - |
 | [INCIDENT_RESPONSE](docs/INCIDENT_RESPONSE.md) | - | - |
+| [COPYRIGHT](docs/legal/COPYRIGHT.md) | - | - |
 | [TI0-PARECER-WORLD-MONITOR](docs/legal/TI0-PARECER-WORLD-MONITOR.md) | - | - |
+| [TRADEMARKS](docs/legal/TRADEMARKS.md) | - | - |
 | [LGPD_COMPLIANCE](docs/LGPD_COMPLIANCE.md) | - | - |
 | [LICOES_APRENDIDAS](docs/LICOES_APRENDIDAS.md) | - | - |
 | [LOGS_MONITORAMENTO_ARQUITETURA](docs/LOGS_MONITORAMENTO_ARQUITETURA.md) | - | - |

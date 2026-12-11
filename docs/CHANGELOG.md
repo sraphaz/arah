@@ -9,6 +9,13 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Alterado — licença AGPL-3.0, direitos autorais e política de marca (2026-12-09)
+
+- A licença passa a ser a GNU AGPL-3.0 (`AGPL-3.0-only`), no lugar do par contraditório MIT (`LICENSE`) e "Licença Comunitária e Territorial" (`LICENSE.pt-BR`). Quem oferecer uma versão modificada do Arah como serviço pela rede precisa oferecer o código-fonte correspondente aos usuários dessa versão (seção 13).
+- Titular identificado: Raphael de Souza Oliveira Silva (`docs/legal/COPYRIGHT.md`), com opção de licença comercial.
+- `LICENSE.pt-BR` vira um resumo em português sem valor legal; `docs/legal/TRADEMARKS.md` define o uso do nome e do logotipo Arah; `CONTRIBUTING.md` ganha a seção "Licença das contribuições".
+- Metadados de licença da API (Swagger e `openapi.json` do devportal) e `docs/STRUCTURE.md` passam de MIT para AGPL-3.0-only.
+
 ### Corrigido — mapa abre no território e folha do pin diz o tipo do lugar (2026-12-08)
 
 - Abrindo o mapa direto (link ou recarregar a página), ele ficava no Brasil inteiro e sem o contorno: o território e os pontos chegavam depois do mapa. Agora a câmera vai para o território quando os dados chegam (se a pessoa ainda não mexeu no mapa), e o detalhe do território tenta de novo uma vez se falhar.

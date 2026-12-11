@@ -403,9 +403,15 @@ O conteúdo estático do Developer Portal vive em `frontend/devportal` e é publ
 
 ## Licença
 
-Este projeto é distribuído sob uma **licença aberta orientada à comunidade e ao território**.
+Copyright (C) 2025-2026 Raphael de Souza Oliveira Silva.
 
-- Versão oficial (EN): `LICENSE`
-- Versão em português (PT-BR): `LICENSE.pt-BR`
+O código do Arah é software livre, distribuído sob a **GNU Affero General Public License v3.0** (`AGPL-3.0-only`):
+
+- Texto oficial: [`LICENSE`](LICENSE)
+- Resumo em português, sem valor legal: [`LICENSE.pt-BR`](LICENSE.pt-BR)
+- Direitos autorais e licença comercial: [`docs/legal/COPYRIGHT.md`](docs/legal/COPYRIGHT.md)
+- Uso do nome e do logotipo: [`docs/legal/TRADEMARKS.md`](docs/legal/TRADEMARKS.md)
+
+Quem rodar uma versão modificada do Arah como serviço precisa oferecer o código-fonte correspondente aos usuários que interagem com ela pela rede. A licença não dá direito de usar a marca Arah.
 
 Arah canta para avisar, proteger e comunicar. Que esta plataforma faça o mesmo.

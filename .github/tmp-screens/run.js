@@ -112,7 +112,7 @@ function partsOf(buf, contentType) {
   };
   const tapText = async (text, opts = {}) => {
     const loc = page.getByText(text, { exact: opts.exact ?? false }).first();
-    await loc.click({ timeout: 10000 });
+    await loc.click({ timeout: 10000, force: true });
   };
   const dump = async () =>
     console.log((await page.evaluate(() => document.body.innerText)).slice(0, 800));
@@ -125,7 +125,7 @@ function partsOf(buf, contentType) {
     await dump();
 
     const chooser = page.waitForEvent('filechooser', { timeout: 10000 });
-    await page.getByRole('button', { name: /Escolher fotos/ }).first().click();
+    await page.getByText(/Escolher fotos/).first().click({ force: true });
     const fc = await chooser;
     await fc.setFiles([1, 2, 3, 4, 5].map((i) => `${ARTS}/arte-${i}.png`));
     await page.waitForTimeout(3000);
@@ -148,7 +148,7 @@ function partsOf(buf, contentType) {
     await page.waitForTimeout(800);
 
     const caption = page.getByRole('textbox').first();
-    await caption.click();
+    await caption.click({ force: true });
     await page.keyboard.type(
       'Hoje fundamos o Território de Socorro no Arah! Assembleia sábado, 20/12, às 10h, na Praça da Matriz. Traga a vizinhança. #territoriodesocorro',
       { delay: 5 },
@@ -159,7 +159,7 @@ function partsOf(buf, contentType) {
     await shot('05-legenda');
     await dump();
 
-    await page.getByRole('button', { name: /^Publicar/ }).last().click();
+    await page.getByText('Publicar', { exact: true }).first().click({ force: true });
     await page.waitForTimeout(5000);
     await shot('06-depois-de-publicar');
     await dump();

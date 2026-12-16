@@ -2,6 +2,8 @@ name: tmp telas publicacao
 on:
   push:
     branches: [tmp/telas-publicacao]
+permissions:
+  contents: write
 jobs:
   screens:
     runs-on: ubuntu-latest
@@ -33,8 +35,10 @@ jobs:
           (python3 -m http.server 4173 --bind 127.0.0.1 --directory ../build/web >/dev/null 2>&1 &)
           sleep 2
           node ${{ github.workspace }}/.github/tmp-screens/run.js all
-      - uses: actions/upload-artifact@v4
+      - name: Guardar telas na branch
         if: always()
-        with:
-          name: telas
-          path: screens
+        working-directory: .
+        run: |
+          mkdir -p .github/tmp-screens/out && cp screens/*.png .github/tmp-screens/out/ || true
+          git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
+          git add .github/tmp-screens/out && git commit -m "tmp: telas [skip ci]" && git push || true

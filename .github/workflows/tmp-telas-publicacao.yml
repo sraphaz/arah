@@ -41,4 +41,4 @@ jobs:
         run: |
           mkdir -p .github/tmp-screens/out && cp screens/*.png .github/tmp-screens/out/ || true
           git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
-          git add .github/tmp-screens/out && git commit -m "tmp: telas [skip ci]" && git push || true
+          git add -f .github/tmp-screens/out && git commit -m "tmp: telas [skip ci]" && git push || true

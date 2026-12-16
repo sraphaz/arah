@@ -159,10 +159,28 @@ function partsOf(buf, contentType) {
     await shot('05-legenda');
     await dump();
 
-    await page.getByText('Publicar', { exact: true }).first().click({ force: true });
+    await page.getByText('Publicar no território').first().click({ force: true });
     await page.waitForTimeout(5000);
     await shot('06-depois-de-publicar');
     await dump();
+    // Pode voltar à aba Feed, se ficou na tela de publicar.
+    if (!(await page.evaluate(() => document.body.innerText.includes('Hoje fundamos')))) {
+      await page.getByText('Feed', { exact: true }).last().click({ force: true });
+      await page.waitForTimeout(2500);
+    }
+    await shot('07-feed-carrossel');
+    await page.mouse.move(330, 420);
+    await page.mouse.down();
+    await page.mouse.move(40, 420, { steps: 12 });
+    await page.mouse.up();
+    await page.waitForTimeout(900);
+    await shot('08-feed-foto-2');
+    await page.mouse.dblclick(195, 420);
+    await page.waitForTimeout(400);
+    await shot('09-dois-toques-curtir');
+    await page.waitForTimeout(1500);
+    await shot('10-curtido');
+    console.log('publicado', JSON.stringify({ ...published, mediaIds: published && published.mediaIds }));
   } catch (e) {
     console.log('ERRO', e.message);
     await shot('zz-erro');

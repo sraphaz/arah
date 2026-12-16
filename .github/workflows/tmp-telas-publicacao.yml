@@ -1,0 +1,40 @@
+name: tmp telas publicacao
+on:
+  push:
+    branches: [tmp/telas-publicacao]
+jobs:
+  screens:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend/arah.app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.27.x'
+          channel: 'stable'
+          cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: flutter pub get
+      - run: flutter build web
+      - working-directory: frontend/arah.app/e2e
+        run: npm ci && npx playwright install --with-deps chromium
+      - name: Capturar telas
+        working-directory: frontend/arah.app/e2e
+        env:
+          HELPERS: ${{ github.workspace }}/frontend/arah.app/e2e/tests/support/onboarding_helpers.js
+          PW: ${{ github.workspace }}/frontend/arah.app/e2e/node_modules/@playwright/test
+          ARTS: ${{ github.workspace }}/.github/tmp-screens
+          OUT: ${{ github.workspace }}/screens
+        run: |
+          (python3 -m http.server 4173 --bind 127.0.0.1 --directory ../build/web >/dev/null 2>&1 &)
+          sleep 2
+          node ${{ github.workspace }}/.github/tmp-screens/run.js all
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: telas
+          path: screens

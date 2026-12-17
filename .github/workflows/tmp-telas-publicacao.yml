@@ -32,13 +32,19 @@ jobs:
           ARTS: ${{ github.workspace }}/.github/tmp-screens
           OUT: ${{ github.workspace }}/screens
         run: |
-          (python3 -m http.server 4173 --bind 127.0.0.1 --directory ../build/web >/dev/null 2>&1 &)
-          sleep 2
-          node ${{ github.workspace }}/.github/tmp-screens/run.js all
+          W=${{ github.workspace }}
+          for modo in atual corrigida; do
+            (python3 $W/.github/tmp-screens/serve.py ../build/web $W/infrastructure/gcp-free/deploy-web-hosting.py $modo 4173 &)
+            sleep 2
+            echo "=== CSP $modo ==="
+            OUT=$W/screens/$modo node $W/.github/tmp-screens/run.js stop2 || true
+            pkill -f serve.py || true
+            sleep 1
+          done
       - name: Guardar telas na branch
         if: always()
         working-directory: .
         run: |
-          mkdir -p .github/tmp-screens/out && cp screens/*.png .github/tmp-screens/out/ || true
+          mkdir -p .github/tmp-screens/out && cp -r screens/* .github/tmp-screens/out/ || true
           git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
           git add -f .github/tmp-screens/out && git commit -m "tmp: telas [skip ci]" && git push || true

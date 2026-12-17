@@ -49,6 +49,11 @@ acceptance:
     then: "o carrossel monta com as fotos escolhidas (o seletor da web não limita: ficam as primeiras 10, com aviso); foto que não abre (ex.: HEIC) fica de fora com aviso próprio, sem derrubar as outras e sem a mensagem de permissão; seletor que recusa o limite tenta de novo sem ele"
     status: covered
     covered_by: "frontend/arah.app/test/features/feed/composer/create_post_screen_test.dart; frontend/arah.app/e2e/tests/composer-photos.smoke.spec.js"
+  - id: AC-F15-8
+    when: "O post não tem título escrito pela pessoa (o título veio da legenda)"
+    then: "o card no feed e na tela do post mostra só a legenda, sem repetir o começo em negrito; título escrito pela pessoa continua aparecendo acima da legenda"
+    status: covered
+    covered_by: "frontend/arah.app/test/features/feed/composer/feed_post_card_title_test.dart; frontend/arah.app/test/features/feed/composer/post_draft_test.dart"
 
 harness:
   commands:

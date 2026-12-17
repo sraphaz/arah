@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/design_system.dart';
 import '../../../../core/network/api_exception.dart';
+import '../../../../core/providers/current_territory_name_provider.dart';
 import '../../../../core/providers/territory_provider.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../core/widgets/app_snackbar.dart';
@@ -84,6 +85,9 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen> {
               ],
             ),
           ),
+          if (state.disabled)
+            Expanded(child: _MarketDisabled(territoryName: ref.watch(currentTerritoryNameProvider)))
+          else
           Expanded(
             child: _tab == _MarketTab.search
                 ? _SearchTab(
@@ -108,6 +112,28 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen> {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// Mercado desligado no território: explica e leva às funções do território, onde a curadoria liga.
+class _MarketDisabled extends StatelessWidget {
+  const _MarketDisabled({required this.territoryName});
+
+  final String? territoryName;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final name = territoryName;
+    return ArahPageMessage(
+      child: ArahEmptyState(
+        symbol: 'storefront',
+        title: name == null || name.isEmpty ? l10n.marketDisabledTitle : l10n.marketDisabledTitleIn(name),
+        description: l10n.marketDisabledBody,
+        actionLabel: l10n.marketDisabledAction,
+        onAction: () => context.push('/territory-features'),
       ),
     );
   }

@@ -320,7 +320,12 @@ class BffClient {
             e.type == DioExceptionType.receiveTimeout ||
             e.type == DioExceptionType.sendTimeout
         ? 'Timeout ao conectar'
-        : (e.message ?? 'Erro de rede');
+        : e.type == DioExceptionType.badResponse
+            // A mensagem do Dio para status HTTP é um parágrafo técnico em inglês: não chega à tela.
+            ? (statusCode == 404
+                ? 'Não encontramos o que você procurou. Tente de novo mais tarde.'
+                : 'Não foi possível concluir agora. Tente de novo.')
+            : (e.message ?? 'Erro de rede');
     final exception = ApiException(
       message,
       statusCode: statusCode,

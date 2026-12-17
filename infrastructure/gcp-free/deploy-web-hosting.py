@@ -29,7 +29,9 @@ CSP = "; ".join([
     "font-src 'self' data: https://fonts.gstatic.com https://www.gstatic.com",
     "img-src 'self' data: blob: https:",
     "media-src 'self' data: blob: https:",
-    "connect-src 'self' https: wss:",
+    # blob:/data: — o app lê as fotos escolhidas na galeria por um endereço blob: (XFile.readAsBytes);
+    # sem isso o navegador bloqueia a leitura e nenhuma foto entra no post.
+    "connect-src 'self' https: wss: blob: data:",
     "frame-src https://accounts.google.com https://apis.google.com https://*.firebaseapp.com",
     "worker-src 'self' blob:",
     "manifest-src 'self'",

@@ -31,6 +31,8 @@ if [ -n "${WEB:-}" ]; then
   for h in content-security-policy x-frame-options x-content-type-options referrer-policy permissions-policy; do
     echo "$H" | grep -qi "^$h:" && ok "web: $h" || ko "web sem $h"
   done
+  # Sem blob: em connect-src o navegador não deixa o app ler a foto escolhida na galeria.
+  echo "$H" | grep -i "^content-security-policy:" | grep -qE "connect-src [^;]*blob:" && ok "web: CSP lê fotos (blob:)" || ko "web: CSP sem blob: em connect-src"
 fi
 code=$(curl -s -o /dev/null -w '%{http_code}' -X DELETE -H "Authorization: Bearer $TOKEN" "$API/api/v1/users/me")
 case "$code" in 200|202|204) ok "conta de teste excluída";; *) ko "exclusão da conta de teste ($code)";; esac

@@ -31,6 +31,11 @@ acceptance:
     then: "com PostEditingDisabled no território, editar post é recusado; imagem e áudio no chat exigem ChatMediaImagesEnabled e ChatMediaAudioEnabled além da configuração de mídia, e vídeo não vai no chat"
     status: covered
     covered_by: "FullyQualifiedName~PostEditServiceTests.EditPostAsync_WhenTheTerritoryTurnedEditingOff_IsRefused|FullyQualifiedName~ChatMediaFlagsTests"
+  - id: AC-F55A-5
+    when: "O Mercado está desligado no território (o carrinho responde 404)"
+    then: "a tela do Mercado explica que ainda não está ativo no território e leva às funções do território, sem mostrar o erro técnico; um 4xx sem texto da API nunca chega à tela como a mensagem crua do cliente HTTP"
+    status: covered
+    covered_by: "frontend/arah.app/test/features/marketplace/presentation/marketplace_screen_test.dart; frontend/arah.app/test/core/network/bff_client_error_message_test.dart"
 
 harness:
   commands:

@@ -2069,6 +2069,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get marketNotice => 'Local economy: buy from people who live here.';
 
   @override
+  String get marketDisabledTitle => 'The Market isn\'t active here yet';
+
+  @override
+  String marketDisabledTitleIn(String name) {
+    return 'The Market isn\'t active in $name yet';
+  }
+  @override
+  String get marketDisabledBody => 'Territory curators turn the Market on in the territory\'s features. Once it\'s on, local stores show up here.';
+
+  @override
+  String get marketDisabledAction => 'See territory features';
+
+
+  @override
   String get subscriptionsLead => 'Recurring support that keeps the community infrastructure alive and independent.';
 
   @override

@@ -38,13 +38,15 @@ public sealed class InMemoryIntelligenceStore : IIntelligenceStore
             return Task.FromResult(_quota.TryGetValue((providerKey.ToLowerInvariant(), day), out var n) ? n : 0);
     }
 
-    public Task<int> AddQuotaUsageAsync(string providerKey, DateOnly day, int calls, CancellationToken cancellationToken)
+    public Task<(bool Reserved, int Used)> TryReserveQuotaAsync(string providerKey, DateOnly day, int calls, int limit, CancellationToken cancellationToken)
     {
         lock (_lock)
         {
             var key = (providerKey.ToLowerInvariant(), day);
-            _quota[key] = (_quota.TryGetValue(key, out var n) ? n : 0) + calls;
-            return Task.FromResult(_quota[key]);
+            var used = _quota.TryGetValue(key, out var n) ? n : 0;
+            if (used + calls > limit) return Task.FromResult((false, used));
+            _quota[key] = used + calls;
+            return Task.FromResult((true, used + calls));
         }
     }
 

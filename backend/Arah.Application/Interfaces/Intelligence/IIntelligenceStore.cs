@@ -20,10 +20,17 @@ public interface IIntelligenceStore
     /// <summary>Chamadas já feitas ao provedor no dia (UTC).</summary>
     Task<int> GetQuotaUsageAsync(string providerKey, DateOnly day, CancellationToken cancellationToken);
 
-    /// <summary>Soma chamadas ao dia e devolve o total.</summary>
-    Task<int> AddQuotaUsageAsync(string providerKey, DateOnly day, int calls, CancellationToken cancellationToken);
+    /// <summary>
+    /// Reserva <paramref name="calls"/> chamadas no dia se o total couber em <paramref name="limit"/>,
+    /// numa operação só (duas instâncias ao mesmo tempo nunca passam do teto). Devolve se reservou e o
+    /// total do dia depois da tentativa.
+    /// </summary>
+    Task<(bool Reserved, int Used)> TryReserveQuotaAsync(string providerKey, DateOnly day, int calls, int limit, CancellationToken cancellationToken);
 
-    /// <summary>Desligamento de emergência gravado (além do da configuração).</summary>
+    /// <summary>
+    /// Desligamento de emergência gravado (além do da configuração). Vale para todas as instâncias só
+    /// com o Postgres; em memória, só para o processo que recebeu o pedido.
+    /// </summary>
     Task<bool> IsEmergencyOffAsync(CancellationToken cancellationToken);
 
     Task SetEmergencyOffAsync(bool off, Guid? changedByUserId, CancellationToken cancellationToken);

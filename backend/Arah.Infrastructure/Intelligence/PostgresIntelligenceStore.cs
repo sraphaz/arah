@@ -6,7 +6,8 @@ namespace Arah.Infrastructure.Intelligence;
 
 /// <summary>
 /// Inteligência territorial no Postgres (tabelas da migração AddIntelligenceFoundation). Lida só por
-/// SQL; o modelo do EF não muda.
+/// SQL; o modelo do EF não muda. Cota e desligamento de emergência ficam no banco, então valem para
+/// todas as instâncias da API.
 /// </summary>
 public sealed class PostgresIntelligenceStore : IIntelligenceStore
 {
@@ -97,22 +98,27 @@ public sealed class PostgresIntelligenceStore : IIntelligenceStore
         return await command.ExecuteScalarAsync(cancellationToken) is int calls ? calls : 0;
     }
 
-    public async Task<int> AddQuotaUsageAsync(string providerKey, DateOnly day, int calls, CancellationToken cancellationToken)
+    public async Task<(bool Reserved, int Used)> TryReserveQuotaAsync(string providerKey, DateOnly day, int calls, int limit, CancellationToken cancellationToken)
     {
         await using var connection = await OpenAsync(cancellationToken);
-        // Atômico entre instâncias: soma no próprio banco.
+        // Confere o teto e soma numa instrução só: o UPDATE do conflito só acontece se couber (e a linha
+        // nova só entra se couber), então instâncias concorrentes nunca passam do teto.
         await using var command = new NpgsqlCommand(
             """
             INSERT INTO provider_quota_ledger ("ProviderKey", "Day", "Calls", "UpdatedAtUtc")
-            VALUES (@provider, @day, @calls, now())
+            SELECT @provider, @day, @calls, now() WHERE @calls <= @limit
             ON CONFLICT ("ProviderKey", "Day")
             DO UPDATE SET "Calls" = provider_quota_ledger."Calls" + EXCLUDED."Calls", "UpdatedAtUtc" = now()
+                WHERE provider_quota_ledger."Calls" + EXCLUDED."Calls" <= @limit
             RETURNING "Calls";
             """, connection);
         command.Parameters.AddWithValue("provider", providerKey.ToLowerInvariant());
         command.Parameters.AddWithValue("day", day);
         command.Parameters.AddWithValue("calls", calls);
-        return (int)(await command.ExecuteScalarAsync(cancellationToken))!;
+        command.Parameters.AddWithValue("limit", limit);
+        if (await command.ExecuteScalarAsync(cancellationToken) is int used)
+            return (true, used);
+        return (false, await GetQuotaUsageAsync(providerKey, day, cancellationToken));
     }
 
     public async Task<bool> IsEmergencyOffAsync(CancellationToken cancellationToken)

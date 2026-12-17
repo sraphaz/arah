@@ -95,11 +95,11 @@ public sealed class IntelligenceIngestionTests
         var provider = new CountingProvider(() => new[] { Draft("a"), Draft("b"), Draft("bad", new[] { 9.0, 9.0, 1.0, 1.0 }) });
         var service = new SignalIngestionService(new[] { provider }, store, Options());
 
-        var first = await service.IngestAsync(WorldMonitorApi.Key, Now, CancellationToken.None);
+        var first = await service.IngestAsync(WorldMonitorApi.Key, CancellationToken.None);
         Assert.Equal(IngestOutcome.Done, first.Outcome);
         Assert.Equal((3, 2, 0, 1), (first.Fetched, first.Stored, first.Duplicates, first.Rejected));
 
-        var second = await service.IngestAsync(WorldMonitorApi.Key, Now, CancellationToken.None);
+        var second = await service.IngestAsync(WorldMonitorApi.Key, CancellationToken.None);
         Assert.Equal((0, 2), (second.Stored, second.Duplicates));
         Assert.Equal(2, (await store.ListSignalsAsync(10, CancellationToken.None)).Count);
     }
@@ -109,21 +109,23 @@ public sealed class IntelligenceIngestionTests
     {
         var store = new InMemoryIntelligenceStore();
         var provider = new CountingProvider(() => new[] { Draft("a") }, callsPerFetch: 2);
-        var service = new SignalIngestionService(new[] { provider }, store, Options(quota: 5));
+        var now = Now;
+        var service = new SignalIngestionService(new[] { provider }, store, Options(quota: 5), clock: () => now);
 
-        var r1 = await service.IngestAsync(WorldMonitorApi.Key, Now, CancellationToken.None); // 2/5
+        var r1 = await service.IngestAsync(WorldMonitorApi.Key, CancellationToken.None); // 2/5
         Assert.False(r1.QuotaAlarm);
-        var r2 = await service.IngestAsync(WorldMonitorApi.Key, Now, CancellationToken.None); // 4/5 = 80%
+        var r2 = await service.IngestAsync(WorldMonitorApi.Key, CancellationToken.None); // 4/5 = 80%
         Assert.True(r2.QuotaAlarm);
         Assert.Equal(4, r2.QuotaUsed);
 
-        var r3 = await service.IngestAsync(WorldMonitorApi.Key, Now, CancellationToken.None); // 4+2 > 5: bloqueia antes
+        var r3 = await service.IngestAsync(WorldMonitorApi.Key, CancellationToken.None); // 4+2 > 5: bloqueia antes
         Assert.Equal(IngestOutcome.QuotaExhausted, r3.Outcome);
         Assert.Equal(2, provider.Fetches);
         Assert.Equal(4, await store.GetQuotaUsageAsync(WorldMonitorApi.Key, DateOnly.FromDateTime(Now), CancellationToken.None));
 
-        // Outro dia, cota nova.
-        var nextDay = await service.IngestAsync(WorldMonitorApi.Key, Now.AddDays(1), CancellationToken.None);
+        // Outro dia (o relógio é lido na hora da decisão), cota nova.
+        now = Now.AddDays(1);
+        var nextDay = await service.IngestAsync(WorldMonitorApi.Key, CancellationToken.None);
         Assert.Equal(IngestOutcome.Done, nextDay.Outcome);
     }
 
@@ -134,20 +136,20 @@ public sealed class IntelligenceIngestionTests
         var provider = new CountingProvider(() => new[] { Draft("a") });
         var service = new SignalIngestionService(new[] { provider }, store, Options());
 
-        await service.SetEmergencyOffAsync(true, Guid.NewGuid(), Now, CancellationToken.None);
-        var off = await service.IngestAsync(WorldMonitorApi.Key, Now, CancellationToken.None);
+        await service.SetEmergencyOffAsync(true, Guid.NewGuid(), CancellationToken.None);
+        var off = await service.IngestAsync(WorldMonitorApi.Key, CancellationToken.None);
         Assert.Equal(IngestOutcome.EmergencyOff, off.Outcome);
         Assert.Equal(0, provider.Fetches);
         Assert.Equal(0, off.QuotaUsed);
 
-        await service.SetEmergencyOffAsync(false, Guid.NewGuid(), Now, CancellationToken.None);
-        Assert.Equal(IngestOutcome.Done, (await service.IngestAsync(WorldMonitorApi.Key, Now, CancellationToken.None)).Outcome);
+        await service.SetEmergencyOffAsync(false, Guid.NewGuid(), CancellationToken.None);
+        Assert.Equal(IngestOutcome.Done, (await service.IngestAsync(WorldMonitorApi.Key, CancellationToken.None)).Outcome);
 
         // Pela configuração também.
         var byConfig = Options();
         byConfig.EmergencyOff = true;
         var configured = new SignalIngestionService(new[] { provider }, new InMemoryIntelligenceStore(), byConfig);
-        Assert.Equal(IngestOutcome.EmergencyOff, (await configured.IngestAsync(WorldMonitorApi.Key, Now, CancellationToken.None)).Outcome);
+        Assert.Equal(IngestOutcome.EmergencyOff, (await configured.IngestAsync(WorldMonitorApi.Key, CancellationToken.None)).Outcome);
     }
 
     [Fact]
@@ -162,7 +164,7 @@ public sealed class IntelligenceIngestionTests
         });
         var service = new SignalIngestionService(new[] { provider }, store, Options());
 
-        var result = await service.IngestAsync(WorldMonitorApi.Key, Now, CancellationToken.None);
+        var result = await service.IngestAsync(WorldMonitorApi.Key, CancellationToken.None);
         Assert.Equal(IngestOutcome.EmergencyOff, result.Outcome);
         Assert.Equal(0, result.Stored);
         Assert.Empty(await store.ListSignalsAsync(10, CancellationToken.None));
@@ -173,7 +175,7 @@ public sealed class IntelligenceIngestionTests
     {
         var provider = new CountingProvider(() => new[] { Draft("a") });
         var service = new SignalIngestionService(new[] { provider }, new InMemoryIntelligenceStore(), new IntelligenceOptions());
-        var result = await service.IngestAsync(WorldMonitorApi.Key, Now, CancellationToken.None);
+        var result = await service.IngestAsync(WorldMonitorApi.Key, CancellationToken.None);
         Assert.Equal(IngestOutcome.Disabled, result.Outcome);
         Assert.Equal(0, provider.Fetches);
     }
@@ -184,7 +186,7 @@ public sealed class IntelligenceIngestionTests
         var store = new InMemoryIntelligenceStore();
         var service = new SignalIngestionService(new ISignalProvider[] { new WorldMonitorFixtureProvider(ContractFixtures) }, store, Options());
 
-        var result = await service.IngestAsync(WorldMonitorApi.Key, Now, CancellationToken.None);
+        var result = await service.IngestAsync(WorldMonitorApi.Key, CancellationToken.None);
         Assert.Equal(IngestOutcome.Done, result.Outcome);
         Assert.Equal(2, result.Stored);
 
@@ -196,7 +198,7 @@ public sealed class IntelligenceIngestionTests
         Assert.Contains("\"Polygon\"", flood.GeometryJson);
         Assert.Contains(signals, s => s.Category == "clima" && s.Severity == "watch");
 
-        var health = await service.ProbeHealthAsync(Now, CancellationToken.None);
+        var health = await service.ProbeHealthAsync(CancellationToken.None);
         Assert.Equal(ProviderHealthStatus.Healthy, health[WorldMonitorApi.Key].Status);
     }
 
@@ -275,5 +277,73 @@ public sealed class IntelligenceIngestionTests
         // Fora da área, nada entra.
         var far = await provider.FetchAsync(new GeoBoundingBox(10, 10, 11, 11), CancellationToken.None);
         Assert.Empty(far.Signals);
+    }
+
+    // AC-TI-101-2: item ruim não derruba o lote e conta como rejeitado, pelo caminho provedor → ingestão.
+    [Fact]
+    public async Task AcTi1012_BadItemsFromTheProvider_AreCountedAsRejected_AndValidSiblingsAreKept()
+    {
+        var dir = Directory.CreateTempSubdirectory("wm-bad-").FullName;
+        await File.WriteAllTextAsync(Path.Combine(dir, "natural-disasters.gdacs-socorro.json"), """
+            {
+              "attributionText": "dados via World Monitor · fonte: GDACS",
+              "events": [
+                { "externalId": "OK-1", "sourceName": "GDACS", "title": "Enchente", "severity": "alerta",
+                  "geometry": { "type": "Polygon", "bbox": [-46.6, -22.65, -46.5, -22.55] } },
+                { "sourceName": "GDACS", "title": "Sem id", "geometry": { "bbox": [-46.6, -22.65, -46.5, -22.55] } },
+                { "externalId": "BAD-BBOX", "title": "bbox com texto", "geometry": { "bbox": ["x", -22.65, -46.5, -22.55] } },
+                { "externalId": "NO-AREA", "title": "sem geometria" },
+                { "externalId": "BACKWARDS", "title": "termina antes", "startsAt": "2026-01-15T00:00:00Z", "expiresAt": "2026-01-14T00:00:00Z",
+                  "geometry": { "bbox": [-46.6, -22.65, -46.5, -22.55] } },
+                { "externalId": "FAR", "title": "longe", "geometry": { "bbox": [10, 10, 11, 11] } },
+                "não é objeto",
+                { "externalId": "INMET-1", "sourceName": "INMET", "title": "Chuva", "geometry": { "type": "Point", "coordinates": [-46.53, -22.59] } }
+              ]
+            }
+            """);
+        var store = new InMemoryIntelligenceStore();
+        var service = new SignalIngestionService(new ISignalProvider[] { new WorldMonitorFixtureProvider(dir) }, store, Options());
+
+        var result = await service.IngestAsync(WorldMonitorApi.Key, CancellationToken.None);
+
+        Assert.Equal(IngestOutcome.Done, result.Outcome);
+        Assert.Equal(2, result.Stored);   // OK-1 e INMET-1
+        Assert.Equal(5, result.Rejected); // sem id, bbox com texto, sem área, termina antes, não é objeto
+        Assert.Equal(7, result.Fetched);  // o de longe (área válida fora da busca) nem entra
+        var signals = await store.ListSignalsAsync(10, CancellationToken.None);
+        // Cada sinal leva a atribuição da própria fonte, não a da resposta.
+        Assert.Equal("dados via World Monitor · fonte: INMET", Assert.Single(signals, s => s.ExternalId == "INMET-1").Attribution);
+        Assert.Equal("dados via World Monitor · fonte: GDACS", Assert.Single(signals, s => s.ExternalId == "OK-1").Attribution);
+    }
+
+    // AC-TI-101-2: id maior que a coluna é recusado (nunca cortado, para não juntar ids diferentes).
+    [Fact]
+    public void AcTi1012_TooLongExternalId_IsRejected()
+    {
+        Assert.Null(SignalNormalizer.Normalize("p", Draft(new string('i', SignalNormalizer.MaxExternalId + 1)), "x", Now, out var why));
+        Assert.Equal("id externo longo demais", why);
+        Assert.NotNull(SignalNormalizer.Normalize("p", Draft(new string('i', SignalNormalizer.MaxExternalId)), "x", Now, out _));
+    }
+
+    // AC-TI-101-3: separador dentro de um campo não junta dois eventos diferentes no hash.
+    [Fact]
+    public void AcTi1013_Hash_DoesNotMergeFieldsThatContainTheSeparator()
+    {
+        var area = new GeoBoundingBox(-46.6, -22.65, -46.5, -22.55);
+        Assert.NotEqual(
+            SignalNormalizer.ContentHash("p", "a|b", "c", null, "t", null, area),
+            SignalNormalizer.ContentHash("p", "a", "b|c", null, "t", null, area));
+    }
+
+    // AC-TI-102-3: duas instâncias reservando ao mesmo tempo nunca passam do teto.
+    [Fact]
+    public async Task AcTi1023_ConcurrentReservations_NeverExceedTheCap()
+    {
+        var store = new InMemoryIntelligenceStore();
+        var day = DateOnly.FromDateTime(Now);
+        var results = await Task.WhenAll(Enumerable.Range(0, 50).Select(_ =>
+            Task.Run(() => store.TryReserveQuotaAsync("p", day, 2, 15, CancellationToken.None))));
+        Assert.Equal(7, results.Count(r => r.Reserved));
+        Assert.Equal(14, await store.GetQuotaUsageAsync("p", day, CancellationToken.None));
     }
 }

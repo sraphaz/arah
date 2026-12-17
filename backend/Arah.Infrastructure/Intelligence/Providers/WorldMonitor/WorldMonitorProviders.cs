@@ -61,8 +61,17 @@ public sealed class WorldMonitorFixtureProvider : ISignalProvider
             : new ProviderHealth(ProviderHealthStatus.Unhealthy, $"fixtures não encontradas em {_directory}", DateTime.UtcNow);
     }
 
-    internal static bool Overlaps(SignalDraft d, GeoBoundingBox area) =>
-        d.BoundingBox is { Length: 4 } b && b[0] <= area.East && b[2] >= area.West && b[1] <= area.North && b[3] >= area.South;
+    /// <summary>
+    /// Deixa de fora só o que tem área válida e fora da área buscada. Sem área ou com área inválida o
+    /// rascunho segue, para a ingestão contar como rejeitado.
+    /// </summary>
+    internal static bool Overlaps(SignalDraft d, GeoBoundingBox area)
+    {
+        if (d.BoundingBox is not { Length: 4 } b) return true;
+        var box = new GeoBoundingBox(b[0], b[1], b[2], b[3]);
+        if (!box.IsValid) return true;
+        return box.West <= area.East && box.East >= area.West && box.South <= area.North && box.North >= area.South;
+    }
 }
 
 /// <summary>

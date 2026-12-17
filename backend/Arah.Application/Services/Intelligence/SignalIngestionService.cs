@@ -28,10 +28,10 @@ public sealed record IngestResult(
     bool QuotaAlarm);
 
 /// <summary>
-/// Busca sinais nos provedores ligados, normaliza, descarta repetidos e grava. Antes de cada chamada
-/// confere o desligamento de emergência e a cota do dia (bloqueia antes de passar do teto; alarme a
-/// partir de <see cref="IntelligenceOptions.QuotaAlarmRatio"/>). Nada aqui publica: os sinais só ficam
-/// guardados para a revisão humana (TI-2).
+/// Busca sinais nos provedores ligados, normaliza, descarta repetidos e grava. Antes de cada busca
+/// confere o desligamento de emergência e reserva a cota do dia numa operação só (nunca passa do
+/// teto; alarme a partir de <see cref="IntelligenceOptions.QuotaAlarmRatio"/>). Nada aqui publica: os
+/// sinais só ficam guardados para a revisão humana (TI-2).
 /// </summary>
 public sealed class SignalIngestionService
 {
@@ -39,20 +39,26 @@ public sealed class SignalIngestionService
     private readonly IIntelligenceStore _store;
     private readonly IntelligenceOptions _options;
     private readonly IAuditLogger? _audit;
+    private readonly IUnitOfWork? _unitOfWork;
     private readonly ILogger<SignalIngestionService>? _logger;
+    private readonly Func<DateTime> _clock;
 
     public SignalIngestionService(
         IEnumerable<ISignalProvider> providers,
         IIntelligenceStore store,
         IntelligenceOptions options,
         IAuditLogger? audit = null,
-        ILogger<SignalIngestionService>? logger = null)
+        IUnitOfWork? unitOfWork = null,
+        ILogger<SignalIngestionService>? logger = null,
+        Func<DateTime>? clock = null)
     {
         _providers = providers.ToList();
         _store = store;
         _options = options;
         _audit = audit;
+        _unitOfWork = unitOfWork;
         _logger = logger;
+        _clock = clock ?? (() => DateTime.UtcNow);
     }
 
     /// <summary>Desligado pela configuração ou pelo botão de emergência gravado.</summary>
@@ -60,76 +66,39 @@ public sealed class SignalIngestionService
         _options.EmergencyOff || await _store.IsEmergencyOffAsync(ct);
 
     /// <summary>Uma passada: cada provedor ligado, um de cada vez.</summary>
-    public async Task<IReadOnlyList<IngestResult>> IngestAllAsync(DateTime nowUtc, CancellationToken ct)
+    public async Task<IReadOnlyList<IngestResult>> IngestAllAsync(CancellationToken ct)
     {
         var results = new List<IngestResult>();
         foreach (var provider in _providers)
-            results.Add(await IngestAsync(provider.Key, nowUtc, ct));
+            results.Add(await IngestAsync(provider.Key, ct));
         return results;
     }
 
-    public async Task<IngestResult> IngestAsync(string providerKey, DateTime nowUtc, CancellationToken ct)
+    public async Task<IngestResult> IngestAsync(string providerKey, CancellationToken ct)
     {
         var limit = _options.DailyQuotaFor(providerKey);
-        var day = DateOnly.FromDateTime(nowUtc);
         var provider = _providers.FirstOrDefault(p => string.Equals(p.Key, providerKey, StringComparison.OrdinalIgnoreCase));
-
         if (!_options.Enabled || provider is null || !IsProviderEnabled(providerKey))
             return Skipped(providerKey, IngestOutcome.Disabled, 0, limit);
 
+        // O dia da cota é lido aqui, na hora da decisão (não no começo da passada).
+        var day = DateOnly.FromDateTime(_clock());
         if (await IsEmergencyOffAsync(ct))
             return Skipped(providerKey, IngestOutcome.EmergencyOff, await _store.GetQuotaUsageAsync(providerKey, day, ct), limit);
 
-        // Bloqueio preventivo: a próxima busca passaria do teto.
-        var calls = Math.Max(1, provider.CallsPerFetch);
-        var used = await _store.GetQuotaUsageAsync(providerKey, day, ct);
-        if (used + calls > limit)
-        {
-            _logger?.LogWarning("Inteligência: cota do dia esgotada para {Provider} ({Used}/{Limit})", providerKey, used, limit);
-            return Skipped(providerKey, IngestOutcome.QuotaExhausted, used, limit) with { QuotaAlarm = true };
-        }
+        var quota = await ReserveQuotaAsync(provider, day, limit, ct);
+        if (!quota.Reserved)
+            return Skipped(providerKey, IngestOutcome.QuotaExhausted, quota.Used, limit) with { QuotaAlarm = true };
 
-        used = await _store.AddQuotaUsageAsync(providerKey, day, calls, ct);
-        var alarm = used >= Math.Ceiling(limit * _options.QuotaAlarmRatio);
-        if (alarm)
-            _logger?.LogWarning("Inteligência: {Provider} usou {Used} de {Limit} chamadas hoje", providerKey, used, limit);
+        var batch = await FetchAsync(provider, ct);
+        if (batch is null)
+            return new IngestResult(providerKey, IngestOutcome.ProviderFailed, 0, 0, 0, 0, quota.Used, limit, quota.Alarm);
 
-        SignalBatch batch;
-        try
-        {
-            batch = await provider.FetchAsync(Area(), ct);
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            _logger?.LogError(ex, "Inteligência: falha ao buscar sinais em {Provider}", providerKey);
-            await _store.RecordProviderHealthAsync(providerKey, new ProviderHealth(ProviderHealthStatus.Unhealthy, ex.Message, nowUtc), ct);
-            return new IngestResult(providerKey, IngestOutcome.ProviderFailed, 0, 0, 0, 0, used, limit, alarm);
-        }
-
-        int stored = 0, duplicates = 0, rejected = 0;
-        foreach (var draft in batch.Signals)
-        {
-            // O botão de emergência corta no meio da gravação também.
-            if (await IsEmergencyOffAsync(ct))
-                return new IngestResult(providerKey, IngestOutcome.EmergencyOff, batch.Signals.Count, stored, duplicates, rejected, used, limit, alarm);
-
-            var signal = SignalNormalizer.Normalize(providerKey, draft, batch.Attribution, nowUtc, out var reason);
-            if (signal is null)
-            {
-                rejected++;
-                _logger?.LogInformation("Inteligência: sinal {Id} de {Provider} descartado ({Reason})", draft.ExternalId, providerKey, reason);
-                continue;
-            }
-
-            if (await _store.TryAddSignalAsync(signal, ct)) stored++;
-            else duplicates++;
-        }
-
-        return new IngestResult(providerKey, IngestOutcome.Done, batch.Signals.Count, stored, duplicates, rejected, used, limit, alarm);
+        return await StoreAsync(provider.Key, batch, ct) with { QuotaUsed = quota.Used, QuotaLimit = limit, QuotaAlarm = quota.Alarm };
     }
 
     /// <summary>Confere a saúde de cada provedor ligado e grava (não conta na cota).</summary>
-    public async Task<IReadOnlyDictionary<string, ProviderHealth>> ProbeHealthAsync(DateTime nowUtc, CancellationToken ct)
+    public async Task<IReadOnlyDictionary<string, ProviderHealth>> ProbeHealthAsync(CancellationToken ct)
     {
         var result = new Dictionary<string, ProviderHealth>(StringComparer.OrdinalIgnoreCase);
         foreach (var provider in _providers.Where(p => IsProviderEnabled(p.Key)))
@@ -141,7 +110,7 @@ public sealed class SignalIngestionService
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                health = new ProviderHealth(ProviderHealthStatus.Unhealthy, ex.Message, nowUtc);
+                health = new ProviderHealth(ProviderHealthStatus.Unhealthy, ex.Message, _clock());
             }
 
             await _store.RecordProviderHealthAsync(provider.Key, health, ct);
@@ -151,13 +120,68 @@ public sealed class SignalIngestionService
         return result;
     }
 
-    /// <summary>Liga ou desliga o botão de emergência (fica gravado e vale para todas as instâncias).</summary>
-    public async Task SetEmergencyOffAsync(bool off, Guid actorUserId, DateTime nowUtc, CancellationToken ct)
+    /// <summary>
+    /// Liga ou desliga o botão de emergência e grava a auditoria (com commit: a decisão nunca fica sem
+    /// registro). Com o Postgres vale para todas as instâncias.
+    /// </summary>
+    public async Task SetEmergencyOffAsync(bool off, Guid actorUserId, CancellationToken ct)
     {
         await _store.SetEmergencyOffAsync(off, actorUserId, ct);
         if (_audit is not null)
-            await _audit.LogAsync(new AuditEntry(off ? "intelligence.emergency_off" : "intelligence.emergency_on", actorUserId, Guid.Empty, Guid.Empty, nowUtc), ct);
+        {
+            await _audit.LogAsync(new AuditEntry(off ? "intelligence.emergency_off" : "intelligence.emergency_on", actorUserId, Guid.Empty, Guid.Empty, _clock()), ct);
+            if (_unitOfWork is not null) await _unitOfWork.CommitAsync(ct);
+        }
+
         _logger?.LogWarning("Inteligência: emergência {State} por {User}", off ? "LIGADA (ingestão parada)" : "desligada", actorUserId);
+    }
+
+    private async Task<(bool Reserved, int Used, bool Alarm)> ReserveQuotaAsync(ISignalProvider provider, DateOnly day, int limit, CancellationToken ct)
+    {
+        var (reserved, used) = await _store.TryReserveQuotaAsync(provider.Key, day, Math.Max(1, provider.CallsPerFetch), limit, ct);
+        var alarm = !reserved || used >= Math.Ceiling(limit * _options.QuotaAlarmRatio);
+        if (!reserved)
+            _logger?.LogWarning("Inteligência: cota do dia esgotada para {Provider} ({Used}/{Limit})", provider.Key, used, limit);
+        else if (alarm)
+            _logger?.LogWarning("Inteligência: {Provider} usou {Used} de {Limit} chamadas hoje", provider.Key, used, limit);
+        return (reserved, used, alarm);
+    }
+
+    /// <summary>A busca no provedor; falha vira saúde ruim gravada e resultado <c>null</c>.</summary>
+    private async Task<SignalBatch?> FetchAsync(ISignalProvider provider, CancellationToken ct)
+    {
+        try
+        {
+            return await provider.FetchAsync(Area(), ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger?.LogError(ex, "Inteligência: falha ao buscar sinais em {Provider}", provider.Key);
+            await _store.RecordProviderHealthAsync(provider.Key, new ProviderHealth(ProviderHealthStatus.Unhealthy, ex.Message, _clock()), ct);
+            return null;
+        }
+    }
+
+    /// <summary>Normaliza e grava um por um; o botão de emergência corta antes do próximo sinal.</summary>
+    private async Task<IngestResult> StoreAsync(string providerKey, SignalBatch batch, CancellationToken ct)
+    {
+        int stored = 0, duplicates = 0, rejected = 0;
+        var outcome = IngestOutcome.Done;
+        foreach (var draft in batch.Signals)
+        {
+            if (await IsEmergencyOffAsync(ct)) { outcome = IngestOutcome.EmergencyOff; break; }
+
+            var signal = SignalNormalizer.Normalize(providerKey, draft, batch.Attribution, _clock(), out var reason);
+            if (signal is null)
+            {
+                rejected++;
+                _logger?.LogInformation("Inteligência: sinal {Id} de {Provider} descartado ({Reason})", draft.ExternalId, providerKey, reason);
+            }
+            else if (await _store.TryAddSignalAsync(signal, ct)) stored++;
+            else duplicates++;
+        }
+
+        return new IngestResult(providerKey, outcome, batch.Signals.Count, stored, duplicates, rejected, 0, 0, false);
     }
 
     private bool IsProviderEnabled(string key) =>

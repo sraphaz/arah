@@ -12,7 +12,7 @@ intent: |
 acceptance:
   - id: AC-TI-102-1
     when: "Uma busca é feita"
-    then: "conta as chamadas que faz (CallsPerFetch) no ledger diário do provedor (soma atômica no Postgres)"
+    then: "reserva as chamadas que faz (CallsPerFetch) no ledger diário do provedor antes de buscar; o dia é o do relógio na hora da decisão"
     status: covered
     covered_by: "FullyQualifiedName~Arah.Tests.Intelligence.IntelligenceIngestionTests.Quota_Counts_AlarmsAt80Percent_AndBlocksBeforeTheCap"
   - id: AC-TI-102-2
@@ -22,19 +22,19 @@ acceptance:
     covered_by: "FullyQualifiedName~Arah.Tests.Intelligence.IntelligenceIngestionTests.Quota_Counts_AlarmsAt80Percent_AndBlocksBeforeTheCap"
   - id: AC-TI-102-3
     when: "A próxima busca passaria do teto do dia"
-    then: "é bloqueada antes da chamada; no dia seguinte (UTC) a cota recomeça"
+    then: "é bloqueada antes da chamada, também com instâncias concorrentes (conferir e somar é uma operação só no banco); no dia seguinte (UTC) a cota recomeça"
     status: covered
-    covered_by: "FullyQualifiedName~Arah.Tests.Intelligence.IntelligenceIngestionTests.Quota_Counts_AlarmsAt80Percent_AndBlocksBeforeTheCap"
+    covered_by: "FullyQualifiedName~Arah.Tests.Intelligence.IntelligenceIngestionTests.Quota_Counts_AlarmsAt80Percent_AndBlocksBeforeTheCap|FullyQualifiedName~Arah.Tests.Intelligence.IntelligenceIngestionTests.AcTi1023_ConcurrentReservations_NeverExceedTheCap"
   - id: AC-TI-102-4
     when: "O desligamento de emergência é ligado (POST /api/v1/admin/intelligence/emergency-off, SystemAdmin, ou Intelligence:EmergencyOff)"
-    then: "nenhuma busca acontece nem gasta cota; se apertado durante uma ingestão, ela para antes do próximo sinal; a decisão é auditada"
+    then: "nenhuma busca acontece nem gasta cota; se apertado durante uma ingestão, ela para antes do próximo sinal; a rota exige SystemAdmin (401/403) e o campo off (400 sem ele); a decisão é auditada com commit nas duas direções; vale para todas as instâncias com Persistence:Provider=Postgres (em memória, só para o processo)"
     status: covered
-    covered_by: "FullyQualifiedName~Arah.Tests.Intelligence.IntelligenceIngestionTests.EmergencyOff_StopsIngestionRightAway_WithoutSpendingQuota|FullyQualifiedName~Arah.Tests.Intelligence.IntelligenceIngestionTests.EmergencyOff_PressedDuringAnIngestion_StopsBeforeTheNextSignal"
+    covered_by: "FullyQualifiedName~Arah.Tests.Intelligence.IntelligenceIngestionTests.EmergencyOff_StopsIngestionRightAway_WithoutSpendingQuota|FullyQualifiedName~Arah.Tests.Intelligence.IntelligenceIngestionTests.EmergencyOff_PressedDuringAnIngestion_StopsBeforeTheNextSignal|FullyQualifiedName~Arah.Tests.Api.AdminIntelligenceApiTests.AcTi1024_OnlySystemAdmins_AndTheSwitchIsAuditedBothWays"
 
 harness:
   commands:
     - "dotnet build Arah.sln --configuration Release"
-    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~Arah.Tests.Intelligence"
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~Arah.Tests.Intelligence|FullyQualifiedName~AdminIntelligenceApiTests\""
   agents:
     - backend
 
@@ -43,6 +43,7 @@ links:
     - docs/backlog-api/TI1.md
   tests:
     - "FullyQualifiedName~Arah.Tests.Intelligence.IntelligenceIngestionTests"
+    - "FullyQualifiedName~Arah.Tests.Api.AdminIntelligenceApiTests"
 
 guardrails:
   - no-secrets-in-repo

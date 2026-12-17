@@ -35,9 +35,8 @@ public sealed class IntelligenceIngestionWorker : BackgroundService, IRecurringJ
         if (!_options.Enabled) return;
         using var scope = _scopeFactory.CreateScope();
         var service = scope.ServiceProvider.GetRequiredService<SignalIngestionService>();
-        var now = DateTime.UtcNow;
-        await service.ProbeHealthAsync(now, cancellationToken);
-        foreach (var r in await service.IngestAllAsync(now, cancellationToken))
+        await service.ProbeHealthAsync(cancellationToken);
+        foreach (var r in await service.IngestAllAsync(cancellationToken))
         {
             if (r.Outcome == IngestOutcome.Disabled) continue;
             _logger.LogInformation(

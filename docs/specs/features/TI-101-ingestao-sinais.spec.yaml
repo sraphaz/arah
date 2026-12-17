@@ -17,15 +17,15 @@ acceptance:
     status: covered
     covered_by: "FullyQualifiedName~Arah.Tests.Intelligence.IntelligenceIngestionTests.Normalizer_RejectsBadGeometry_MapsSeverity_AndKeepsAStableHash|FullyQualifiedName~Arah.Tests.Intelligence.IntelligenceIngestionTests.FixtureProvider_EndToEnd_IngestsTheSocorroSamples"
   - id: AC-TI-101-2
-    when: "O sinal não tem id, título ou área, ou a área é inválida, ou termina antes de começar"
-    then: "é descartado e contado como rejeitado, sem interromper os outros"
+    when: "O sinal não tem id, título ou área, a área é inválida, o id passa de 200 caracteres, termina antes de começar, ou o item da resposta nem é um objeto"
+    then: "é descartado e contado como rejeitado, sem interromper os outros do mesmo lote (o id nunca é cortado)"
     status: covered
-    covered_by: "FullyQualifiedName~Arah.Tests.Intelligence.IntelligenceIngestionTests.Normalizer_RejectsBadGeometry_MapsSeverity_AndKeepsAStableHash|FullyQualifiedName~Arah.Tests.Intelligence.IntelligenceIngestionTests.Ingest_StoresNormalized_AndDropsDuplicatesOnTheNextRun"
+    covered_by: "FullyQualifiedName~Arah.Tests.Intelligence.IntelligenceIngestionTests.AcTi1012_BadItemsFromTheProvider_AreCountedAsRejected_AndValidSiblingsAreKept|FullyQualifiedName~Arah.Tests.Intelligence.IntelligenceIngestionTests.AcTi1012_TooLongExternalId_IsRejected|FullyQualifiedName~Arah.Tests.Intelligence.IntelligenceIngestionTests.Normalizer_RejectsBadGeometry_MapsSeverity_AndKeepsAStableHash"
   - id: AC-TI-101-3
     when: "O mesmo evento chega de novo (mesmo provedor e id, ou mesmo hash)"
-    then: "não é gravado outra vez e conta como repetido (chaves únicas no Postgres)"
+    then: "não é gravado outra vez e conta como repetido (chaves únicas no Postgres); o hash codifica cada campo com o tamanho, para um separador dentro de um valor não juntar eventos diferentes"
     status: covered
-    covered_by: "FullyQualifiedName~Arah.Tests.Intelligence.IntelligenceIngestionTests.Ingest_StoresNormalized_AndDropsDuplicatesOnTheNextRun"
+    covered_by: "FullyQualifiedName~Arah.Tests.Intelligence.IntelligenceIngestionTests.Ingest_StoresNormalized_AndDropsDuplicatesOnTheNextRun|FullyQualifiedName~Arah.Tests.Intelligence.IntelligenceIngestionTests.AcTi1013_Hash_DoesNotMergeFieldsThatContainTheSeparator"
   - id: AC-TI-101-4
     when: "A inteligência está com a configuração padrão"
     then: "nada é buscado: Intelligence:Enabled nasce false e cada provedor precisa ser ligado"

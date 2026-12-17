@@ -27,12 +27,14 @@ public static class WorldMonitorMapper
             if (!root.TryGetProperty(listName, out var list) || list.ValueKind != JsonValueKind.Array) continue;
             foreach (var item in list.EnumerateArray())
             {
-                var draft = MapItem(item);
-                if (draft is null) continue;
+                // Item malformado não derruba o lote: vira um rascunho sem id, que a ingestão conta como rejeitado.
+                var draft = (item.ValueKind == JsonValueKind.Object ? TryMapItem(item) : null) ?? Malformed;
+                // Atribuição da própria fonte do item; a da resposta só quando o item não diz a fonte.
                 draft = draft with
                 {
-                    Attribution = rootAttribution
-                        ?? (draft.SourceName is { } src ? $"{AttributionPrefix} · fonte: {src}" : AttributionPrefix),
+                    Attribution = draft.SourceName is { } src
+                        ? $"{AttributionPrefix} · fonte: {src}"
+                        : rootAttribution ?? AttributionPrefix,
                 };
                 drafts.Add(draft);
                 if (!string.IsNullOrWhiteSpace(draft.SourceName)) sources.Add(draft.SourceName!);
@@ -40,8 +42,9 @@ public static class WorldMonitorMapper
         }
 
         // Texto canônico (attribution.md): "dados via World Monitor · fonte: {SourceName}".
-        var attribution = rootAttribution
-            ?? (sources.Count > 0 ? $"{AttributionPrefix} · fonte: {string.Join(", ", sources)}" : AttributionPrefix);
+        var attribution = sources.Count > 0
+            ? $"{AttributionPrefix} · fonte: {string.Join(", ", sources)}"
+            : rootAttribution ?? AttributionPrefix;
         return new SignalBatch(drafts, attribution);
     }
 
@@ -58,10 +61,26 @@ public static class WorldMonitorMapper
         return new ProviderHealth(mapped, status.Length == 0 ? "sem status" : status, nowUtc);
     }
 
-    private static SignalDraft? MapItem(JsonElement item)
+    /// <summary>Rascunho de um item que não pôde ser lido (o normalizador recusa por falta de id).</summary>
+    private static readonly SignalDraft Malformed =
+        new(string.Empty, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
+
+    private static SignalDraft? TryMapItem(JsonElement item)
     {
-        var id = Str(item, "externalId");
-        if (id is null) return null;
+        try
+        {
+            return MapItem(item);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or FormatException)
+        {
+            return null;
+        }
+    }
+
+    private static SignalDraft MapItem(JsonElement item)
+    {
+        // Sem id o rascunho segue (vazio) para ser contado como rejeitado na ingestão.
+        var id = Str(item, "externalId") ?? string.Empty;
 
         double[]? bbox = null;
         string? geometryJson = null;
@@ -109,7 +128,9 @@ public static class WorldMonitorMapper
     private static double[]? BoundingBox(JsonElement geometry)
     {
         if (geometry.TryGetProperty("bbox", out var bbox) && bbox.ValueKind == JsonValueKind.Array && bbox.GetArrayLength() == 4)
-            return bbox.EnumerateArray().Select(v => v.GetDouble()).ToArray();
+            return bbox.EnumerateArray().All(v => v.ValueKind == JsonValueKind.Number)
+                ? bbox.EnumerateArray().Select(v => v.GetDouble()).ToArray()
+                : null; // bbox com valor que não é número: sem área (o normalizador recusa)
 
         if (!geometry.TryGetProperty("coordinates", out var coords)) return null;
         double w = double.MaxValue, s = double.MaxValue, e = double.MinValue, n = double.MinValue;

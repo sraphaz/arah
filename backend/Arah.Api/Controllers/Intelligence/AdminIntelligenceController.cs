@@ -44,7 +44,8 @@ public sealed class AdminIntelligenceController : ControllerBase
 
     public sealed record IntelligenceStatusResponse(bool Enabled, bool EmergencyOff, IReadOnlyList<ProviderStatus> Providers, IReadOnlyList<SignalSummary> LatestSignals);
 
-    public sealed record EmergencyOffRequest(bool Off);
+    /// <summary>Corpo do botão: <c>off</c> é obrigatório (ausente não vira <c>false</c>).</summary>
+    public sealed record EmergencyOffRequest(bool? Off);
 
     /// <summary>Situação da ingestão (configuração, cota, saúde e os 20 sinais mais recentes).</summary>
     [HttpGet]
@@ -76,13 +77,15 @@ public sealed class AdminIntelligenceController : ControllerBase
     [HttpPost("emergency-off")]
     [EnableRateLimiting("write")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    public async Task<IActionResult> SetEmergencyOff([FromBody] EmergencyOffRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> SetEmergencyOff([FromBody] EmergencyOffRequest? request, CancellationToken cancellationToken)
     {
         var denied = await RequireAdminAsync(cancellationToken);
         if (denied.Result is not null) return denied.Result;
-        await _ingestion.SetEmergencyOffAsync(request.Off, denied.UserId, DateTime.UtcNow, cancellationToken);
+        if (request?.Off is not { } off) return BadRequest(new { error = "off (true ou false) é obrigatório." });
+        await _ingestion.SetEmergencyOffAsync(off, denied.UserId, cancellationToken);
         return NoContent();
     }
 

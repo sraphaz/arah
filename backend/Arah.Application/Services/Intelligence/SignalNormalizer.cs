@@ -16,6 +16,9 @@ public static class SignalNormalizer
     public const int MaxSummary = 1000;
     public const int MaxGeometryJson = 20_000;
 
+    /// <summary>Tamanho da coluna do id externo: maior que isso é recusado (cortar juntaria ids diferentes).</summary>
+    public const int MaxExternalId = 200;
+
     /// <summary>Severidades conhecidas (pt e en) para a escala comum.</summary>
     private static readonly Dictionary<string, string> Severities = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -32,6 +35,7 @@ public static class SignalNormalizer
         rejectedBecause = null;
         var externalId = draft.ExternalId?.Trim();
         if (string.IsNullOrEmpty(externalId)) { rejectedBecause = "sem id externo"; return null; }
+        if (externalId.Length > MaxExternalId) { rejectedBecause = "id externo longo demais"; return null; }
 
         var title = Clip(draft.Title, MaxTitle);
         if (title is null) { rejectedBecause = "sem título"; return null; }
@@ -79,17 +83,23 @@ public static class SignalNormalizer
 
     /// <summary>
     /// Hash do conteúdo que identifica o evento (não da busca): provedor, id, categoria, perigo, título,
-    /// início e área arredondada. Números em cultura invariante, para o hash não mudar com o servidor.
+    /// início e área arredondada. Cada campo vai com o tamanho na frente, para um separador dentro de um
+    /// valor não juntar dois eventos diferentes; números em cultura invariante.
     /// </summary>
     public static string ContentHash(
         string providerKey, string externalId, string category, string? hazard, string title, DateTime? startsAtUtc, GeoBoundingBox area)
     {
         static string N(double v) => Math.Round(v, 4).ToString("0.####", System.Globalization.CultureInfo.InvariantCulture);
-        var canonical = string.Join('|',
+        var fields = new[]
+        {
             providerKey.ToLowerInvariant(), externalId, category, hazard ?? "", title.ToLowerInvariant(),
             startsAtUtc?.ToString("yyyy-MM-ddTHH:mmZ", System.Globalization.CultureInfo.InvariantCulture) ?? "",
-            N(area.West), N(area.South), N(area.East), N(area.North));
-        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(canonical))).ToLowerInvariant();
+            N(area.West), N(area.South), N(area.East), N(area.North),
+        };
+        var canonical = new StringBuilder();
+        foreach (var f in fields)
+            canonical.Append(f.Length.ToString(System.Globalization.CultureInfo.InvariantCulture)).Append(':').Append(f).Append(';');
+        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(canonical.ToString()))).ToLowerInvariant();
     }
 
     private static string? Clip(string? value, int max)

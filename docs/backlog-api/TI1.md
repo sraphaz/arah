@@ -42,10 +42,10 @@ Domínio + adapter + persistência **sem UI**: a plataforma passa a receber, nor
 
 - **Núcleo agnóstico**: `Arah.Domain/Intelligence` (`ExternalSignal`, área, saúde) e as portas `ISignalProvider` e `IIntelligenceStore` em `Arah.Application/Interfaces/Intelligence`.
 - **Normalização** (`SignalNormalizer`): área válida, título e id obrigatórios, tamanhos limitados, severidade na escala comum (`info`, `watch`, `warning`, `emergency`), datas em UTC, atribuição de cada sinal e hash SHA-256 estável do conteúdo.
-- **Ingestão** (`SignalIngestionService`): dedup por provedor+id e por hash; cota diária por provedor com alarme e bloqueio preventivo; desligamento de emergência gravado (vale para todas as instâncias) ou pela configuração; saúde dos provedores.
+- **Ingestão** (`SignalIngestionService`): dedup por provedor+id e por hash; cota diária por provedor com alarme e bloqueio preventivo; desligamento de emergência gravado (com o Postgres vale para todas as instâncias; em memória, só para o processo) ou pela configuração; a cota é reservada antes de buscar numa operação só, então instâncias concorrentes não passam do teto; saúde dos provedores.
 - **World Monitor** (`Infrastructure/Intelligence/Providers/WorldMonitor`): respostas gravadas da TI-0 (vão no build; teste confere que são iguais às de `docs/contracts`) ou REST com `X-WorldMonitor-Key`.
 - **Postgres** (migração `AddIntelligenceFoundation`): `external_signals`, `provider_quota_ledger`, `intelligence_policies`, `signal_providers`.
-- **Rotina** `IntelligenceIngestionWorker` (a cada `Intelligence:IngestMinutes`) e **admin** `GET /api/v1/admin/intelligence` e `POST /api/v1/admin/intelligence/emergency-off` (SystemAdmin).
+- **Rotina** `IntelligenceIngestionWorker` (a cada `Intelligence:IngestMinutes`) e **admin** `GET /api/v1/admin/intelligence` e `POST /api/v1/admin/intelligence/emergency-off` (SystemAdmin; `off` obrigatório; auditado com commit).
 
 Configuração (tudo desligado por padrão):
 

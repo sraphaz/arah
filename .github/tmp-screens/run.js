@@ -49,6 +49,8 @@ function partsOf(buf, contentType) {
   });
   if (process.env.LOCAL) await context.route(/fonts\.gstatic\.com|accounts\.google\.com|fonts\.googleapis\.com/, (route) => route.fulfill({ status: 404, body: '' }));
   const page = await context.newPage();
+  page.on('console', (m) => { const t = m.text(); if (/Foto|foto|Codec|codec|decode|Error|rror/.test(t)) console.log('[console]', t.slice(0, 400)); });
+  page.on('pageerror', (e) => console.log('[pageerror]', String(e).slice(0, 400)));
   await H.grantOnboardingGeolocation(context, BASE);
   await H.mockTileServer(context);
   await H.mockShellFeedBff(page);
@@ -132,6 +134,7 @@ function partsOf(buf, contentType) {
     await shot('02-prevalia-4x5');
     await dump();
     if (STEP === 'stop2') return;
+    console.log('texto após escolher:', (await page.evaluate(() => document.body.innerText)).slice(0, 300));
 
     // Desliza a prévia para a segunda foto.
     await page.mouse.move(330, 300);

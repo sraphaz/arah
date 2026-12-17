@@ -37,7 +37,7 @@ jobs:
             (python3 $W/.github/tmp-screens/serve.py ../build/web $W/infrastructure/gcp-free/deploy-web-hosting.py $modo 4173 &)
             sleep 2
             echo "=== CSP $modo ==="
-            OUT=$W/screens/$modo node $W/.github/tmp-screens/run.js stop2 || true
+            OUT=$W/screens/$modo timeout 240 node $W/.github/tmp-screens/run.js stop2 || true
             pkill -f serve.py || true
             sleep 1
           done

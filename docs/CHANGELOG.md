@@ -9,6 +9,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — fotos da galeria no app web e Mercado desligado (2026-12-17)
+
+- **Fotos no app web**: a CSP do site (auditoria de 08/12) não liberava `blob:` em `connect-src`, que é como o navegador entrega o arquivo escolhido na galeria; a leitura era bloqueada e o app avisava "foto(s) não abriram (formato não suportado)" para fotos PNG/JPEG comuns. `connect-src` passa a liberar `blob:` e `data:`; o teste de fumaça confere (F15, AC-F15-9).
+- **Mercado desligado**: em território com o Mercado desligado o carrinho responde 404 e a tela mostrava a mensagem técnica do cliente HTTP, em inglês. Agora a tela explica que o Mercado ainda não está ativo no território e leva às funções do território, onde a curadoria liga. "Minha loja" trata o 404 como "sem loja". Qualquer 4xx sem texto da API vira mensagem curta em português em vez do texto do Dio (F55, AC-F55A-5).
+
 ### Segurança — System.Text.Json corrigido no Arah.Api (2026-12-16)
 
 - O `Serilog.AspNetCore` 10 trazia o `System.Text.Json` 10.0.0, com dois alertas altos (GHSA-jhxf-6qff-p2jg e GHSA-mr7c-36pq-2g89). O `Arah.Api` passa a fixar a 10.0.16; `dotnet list package --vulnerable` volta a ficar limpo. O lockfile do `Arah.Infrastructure` foi regenerado e voltou a bater com o projeto (SkiaSharp no lugar do ImageSharp).

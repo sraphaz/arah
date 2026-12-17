@@ -22,6 +22,7 @@ class MarketplaceState {
     this.balanceLoadFailed = false,
     this.error,
     this.query = '',
+    this.disabled = false,
   });
 
   final List<MarketplaceSearchItem> items;
@@ -38,6 +39,9 @@ class MarketplaceState {
   final Object? error;
   final String query;
 
+  /// O Mercado está desligado no território: a tela explica em vez de mostrar erro.
+  final bool disabled;
+
   MarketplaceState copyWith({
     List<MarketplaceSearchItem>? items,
     Map<String, dynamic>? cart,
@@ -51,6 +55,7 @@ class MarketplaceState {
     bool? balanceLoadFailed,
     Object? error,
     String? query,
+    bool? disabled,
     bool clearError = false,
     bool clearSellerBalance = false,
   }) {
@@ -68,6 +73,7 @@ class MarketplaceState {
       balanceLoadFailed: balanceLoadFailed ?? this.balanceLoadFailed,
       error: clearError ? null : (error ?? this.error),
       query: query ?? this.query,
+      disabled: disabled ?? this.disabled,
     );
   }
 }
@@ -91,7 +97,9 @@ class MarketplaceNotifier extends StateNotifier<MarketplaceState> {
     try {
       final items = await _repo.search(territoryId: territoryId, query: query);
       final cart = await _repo.getCart(territoryId);
-      state = state.copyWith(items: items, cart: cart, isLoading: false);
+      state = state.copyWith(items: items, cart: cart, isLoading: false, disabled: false);
+    } on MarketplaceDisabledException {
+      state = state.copyWith(items: const [], isLoading: false, disabled: true);
     } catch (e) {
       state = state.copyWith(error: e, isLoading: false);
     }
@@ -123,6 +131,7 @@ class MarketplaceNotifier extends StateNotifier<MarketplaceState> {
         myProducts: store == null ? const [] : state.myProducts,
         isStoreLoading: false,
         query: state.query,
+        disabled: state.disabled,
       );
       if (store != null) {
         await Future.wait([loadMyProducts(), loadSellerBalance()]);

@@ -5,6 +5,12 @@ import '../models/seller_balance.dart';
 import '../models/store_item.dart';
 import '../models/store_product.dart';
 
+/// O Mercado está desligado neste território (a API responde 404 nas rotas do carrinho).
+/// A curadoria liga em Funções do território.
+class MarketplaceDisabledException implements Exception {
+  const MarketplaceDisabledException();
+}
+
 class MarketplaceRepository {
   MarketplaceRepository({required BffClient client}) : _client = client;
 
@@ -63,11 +69,18 @@ class MarketplaceRepository {
   }
 
   Future<Map<String, dynamic>> getCart(String territoryId) async {
-    final response = await _client.get(
-      'marketplace-v1',
-      'cart',
-      queryParameters: {'territoryId': territoryId},
-    );
+    final BffResponse response;
+    try {
+      response = await _client.get(
+        'marketplace-v1',
+        'cart',
+        queryParameters: {'territoryId': territoryId},
+      );
+    } on ApiException catch (e) {
+      // 404 no carrinho = Mercado desligado no território (não é erro para mostrar cru).
+      if (e.statusCode == 404) throw const MarketplaceDisabledException();
+      rethrow;
+    }
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw ApiException('HTTP ${response.statusCode}', statusCode: response.statusCode);
     }
@@ -75,12 +88,18 @@ class MarketplaceRepository {
   }
 
   Future<MyStore?> getMyStore(String territoryId) async {
-    final response = await _client.get(
-      'marketplace-v1',
-      'stores/me',
-      queryParameters: {'territoryId': territoryId},
-    );
-    if (response.statusCode == 404) return null;
+    final BffResponse response;
+    try {
+      response = await _client.get(
+        'marketplace-v1',
+        'stores/me',
+        queryParameters: {'territoryId': territoryId},
+      );
+    } on ApiException catch (e) {
+      // 404: a pessoa ainda não tem loja (ou o Mercado está desligado). O cliente lança no 404.
+      if (e.statusCode == 404) return null;
+      rethrow;
+    }
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw ApiException('HTTP ${response.statusCode}', statusCode: response.statusCode);
     }

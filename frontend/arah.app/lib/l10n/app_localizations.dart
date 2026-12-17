@@ -3956,6 +3956,30 @@ abstract class AppLocalizations {
   /// **'Economia local do território: compre de quem mora aqui.'**
   String get marketNotice;
 
+  /// No description provided for @marketDisabledTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O Mercado ainda não está ativo aqui'**
+  String get marketDisabledTitle;
+
+  /// No description provided for @marketDisabledTitleIn.
+  ///
+  /// In pt, this message translates to:
+  /// **'O Mercado ainda não está ativo em {name}'**
+  String marketDisabledTitleIn(String name);
+
+  /// No description provided for @marketDisabledBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem cuida do território liga o Mercado nas funções do território. Quando estiver ligado, as lojas de quem mora aqui aparecem nesta tela.'**
+  String get marketDisabledBody;
+
+  /// No description provided for @marketDisabledAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver funções do território'**
+  String get marketDisabledAction;
+
   /// No description provided for @subscriptionsLead.
   ///
   /// In pt, this message translates to:

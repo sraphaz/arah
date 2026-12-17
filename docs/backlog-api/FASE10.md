@@ -759,5 +759,6 @@ Feature: Upload de Mídia
 - Tela Publicar com a mídia primeiro: até 10 fotos de uma vez ou pela câmera, carrossel no formato do post (1:1, 4:5, 1,91:1, a capa decide), reordenar e tirar, recorte real antes do envio (até 1080 px), envio por bytes (corrige o navegador), legenda no lugar do título.
 - Feed com carrossel (contador 1/N, bolinhas) no formato da primeira foto, e dois toques para curtir.
 - Post sem título escrito mostra só a legenda no card (o título tirado da legenda não é repetido); a API segue recebendo título (AC-F15-8, 2026-12-16).
+- App web publicado: a CSP libera `blob:`/`data:` em `connect-src` para o app ler as fotos escolhidas na galeria (AC-F15-9, 2026-12-17).
 - Validação: `post_draft_test.dart`, `post_carousel_test.dart`, `create_post_screen_test.dart` e o pixel parity do feed.
 - Próximas fases: enquadramento, filtros, texto alternativo, pessoas e local (fase 2); vídeo no carrossel, 20 itens, grade no perfil, #hashtags e @menções (fase 3).

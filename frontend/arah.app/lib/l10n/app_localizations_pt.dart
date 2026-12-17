@@ -2077,6 +2077,20 @@ class AppLocalizationsPt extends AppLocalizations {
   String get marketNotice => 'Economia local do território: compre de quem mora aqui.';
 
   @override
+  String get marketDisabledTitle => 'O Mercado ainda não está ativo aqui';
+
+  @override
+  String marketDisabledTitleIn(String name) {
+    return 'O Mercado ainda não está ativo em $name';
+  }
+  @override
+  String get marketDisabledBody => 'Quem cuida do território liga o Mercado nas funções do território. Quando estiver ligado, as lojas de quem mora aqui aparecem nesta tela.';
+
+  @override
+  String get marketDisabledAction => 'Ver funções do território';
+
+
+  @override
   String get subscriptionsLead => 'Apoio recorrente que mantém a infraestrutura comunitária viva e independente.';
 
   @override

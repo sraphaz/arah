@@ -54,6 +54,11 @@ acceptance:
     then: "o card no feed e na tela do post mostra só a legenda, sem repetir o começo em negrito; título escrito pela pessoa continua aparecendo acima da legenda"
     status: covered
     covered_by: "frontend/arah.app/test/features/feed/composer/feed_post_card_title_test.dart; frontend/arah.app/test/features/feed/composer/post_draft_test.dart"
+  - id: AC-F15-9
+    when: "No app web publicado (com a CSP do piloto), a pessoa escolhe fotos da galeria"
+    then: "as fotos são lidas e entram no post: a CSP libera blob: e data: em connect-src, que é como o navegador entrega o arquivo escolhido"
+    status: covered
+    covered_by: "infrastructure/gcp-free/deploy-web-hosting.py; teste de fumaça (smoke-test.sh) confere a CSP"
 
 harness:
   commands:

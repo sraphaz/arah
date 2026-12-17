@@ -49,6 +49,7 @@ public sealed class TerritoryFoundingService
     private readonly TerritoryFoundingOptions _options;
     private readonly ResidencyGeoOptions _geo;
     private readonly CacheInvalidationService? _cacheInvalidation;
+    private readonly IFeatureFlagService? _featureFlags;
 
     public TerritoryFoundingService(
         ITerritoryFoundingRepository foundings,
@@ -63,7 +64,8 @@ public sealed class TerritoryFoundingService
         IUnitOfWork unitOfWork,
         TerritoryFoundingOptions? options = null,
         ResidencyGeoOptions? geo = null,
-        CacheInvalidationService? cacheInvalidation = null)
+        CacheInvalidationService? cacheInvalidation = null,
+        IFeatureFlagService? featureFlags = null)
     {
         _foundings = foundings;
         _territories = territories;
@@ -78,6 +80,7 @@ public sealed class TerritoryFoundingService
         _options = options ?? new TerritoryFoundingOptions();
         _geo = geo ?? new ResidencyGeoOptions();
         _cacheInvalidation = cacheInvalidation;
+        _featureFlags = featureFlags;
     }
 
     public async Task<CommunityResult<TerritoryFoundingStatus>> GetStatusAsync(Guid userId, Guid territoryId, CancellationToken ct)
@@ -151,6 +154,7 @@ public sealed class TerritoryFoundingService
             await _capabilities.AddAsync(
                 new MembershipCapability(capabilityId, membership.Id, MembershipCapabilityType.Curator, now, null, null, FounderCapabilityReason),
                 ct);
+            TurnOnDefaultFeatures(territoryId);
             await _auditLogger.LogAsync(new AuditEntry("territory.founded", userId, territoryId, membership.Id, now), ct);
             await NotifyAdminsAsync(territory, userId, now, ct);
             await _unitOfWork.CommitAsync(ct);
@@ -164,6 +168,21 @@ public sealed class TerritoryFoundingService
 
         _cacheInvalidation?.InvalidateMembershipCache(userId, territoryId);
         return CommunityResult<TerritoryFoundingStatus>.Ok(await StatusAsync(userId, territory, ct));
+    }
+
+    /// <summary>
+    /// O território nasce com o básico ligado (mercado, eventos, avisos, fotos, conexões), para quem chega
+    /// não encontrar telas de "desligado". Soma ao que já estiver ligado; nada é desligado aqui. Grava junto
+    /// com a fundação (mesmo commit).
+    /// </summary>
+    private void TurnOnDefaultFeatures(Guid territoryId)
+    {
+        if (_featureFlags is null) return;
+        var flags = _featureFlags.GetEnabledFlags(territoryId)
+            .Concat(_options.EffectiveDefaultFeatures)
+            .Distinct()
+            .ToList();
+        _featureFlags.SetEnabledFlags(territoryId, flags);
     }
 
     private async Task<TerritoryFoundingStatus> StatusAsync(Guid userId, Territory territory, CancellationToken ct)

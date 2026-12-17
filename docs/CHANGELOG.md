@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Alterado — território fundado já nasce com o básico ligado (2026-12-17)
+
+- Ao fundar um território, a API liga avisos, eventos, mercado, fotos nas publicações e conexões entre moradores, para quem chega não encontrar telas de "desligado" (Socorro nasceu com o Mercado desligado). Soma ao que já estivesse ligado e grava junto com a fundação. A lista é configurável (`TerritoryFounding__DefaultFeatures__0=MarketplaceEnabled`, ...); sem valor vale a padrão. Chat e acesso remoto continuam a critério da curadoria em Funções do território. Territórios já fundados não mudam (F14, AC-F14F-8).
+
 ### Corrigido — fotos da galeria no app web e Mercado desligado (2026-12-17)
 
 - **Fotos no app web**: a CSP do site (auditoria de 08/12) não liberava `blob:` em `connect-src`, que é como o navegador entrega o arquivo escolhido na galeria; a leitura era bloqueada e o app avisava "foto(s) não abriram (formato não suportado)" para fotos PNG/JPEG comuns. `connect-src` passa a liberar `blob:` e `data:`; o teste de fumaça confere (F15, AC-F15-9).

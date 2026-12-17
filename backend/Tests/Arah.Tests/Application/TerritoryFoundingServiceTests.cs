@@ -1,5 +1,6 @@
 using Arah.Application.Interfaces;
 using Arah.Application.Interfaces.Geo;
+using Arah.Application.Models;
 using Arah.Application.Services;
 using Arah.Domain.Membership;
 using Arah.Domain.Territories;
@@ -36,7 +37,8 @@ public sealed class TerritoryFoundingServiceTests
         InMemoryDataStore Data,
         InMemoryTerritoryMembershipRepository Memberships,
         InMemoryMembershipCapabilityRepository Capabilities,
-        Territory Territory);
+        Territory Territory,
+        InMemoryFeatureFlagService Flags);
 
     private static Fixture Create(TerritoryFoundingOptions? options = null)
     {
@@ -47,6 +49,7 @@ public sealed class TerritoryFoundingServiceTests
         shared.Territories.Add(territory);
         var memberships = new InMemoryTerritoryMembershipRepository(shared);
         var capabilities = new InMemoryMembershipCapabilityRepository(shared);
+        var flags = new InMemoryFeatureFlagService();
         var service = new TerritoryFoundingService(
             new InMemoryTerritoryFoundingRepository(shared),
             new InMemoryTerritoryRepository(shared),
@@ -58,8 +61,9 @@ public sealed class TerritoryFoundingServiceTests
             new InMemoryAuditLogger(data),
             new InMemoryOutbox(data),
             new InMemoryUnitOfWork(),
-            options ?? new TerritoryFoundingOptions { ResidentGoal = 2, MaxDays = 90 });
-        return new Fixture(service, shared, data, memberships, capabilities, territory);
+            options ?? new TerritoryFoundingOptions { ResidentGoal = 2, MaxDays = 90 },
+            featureFlags: flags);
+        return new Fixture(service, shared, data, memberships, capabilities, territory, flags);
     }
 
     private static async Task AddVerifiedResidentAsync(Fixture f, Guid userId)
@@ -431,5 +435,45 @@ public sealed class TerritoryFoundingServiceTests
 
         await repo.RemoveAsync(territoryId, successorCapability, ct);
         Assert.Null(await repo.GetAsync(territoryId, ct));
+    }
+
+    [Fact]
+    public async Task Founding_TurnsOnTheBasics_SoNewcomersDontHitSwitchedOffScreens()
+    {
+        var f = Create();
+        var ct = CancellationToken.None;
+        var other = Guid.NewGuid();
+        f.Flags.SetEnabledFlags(other, new[] { FeatureFlag.ChatEnabled });
+
+        // Recusada (fora do território): nada muda.
+        await f.Service.FoundAsync(Guid.NewGuid(), f.Territory.Id, -23.25, -44.9, ct);
+        Assert.Empty(f.Flags.GetEnabledFlags(f.Territory.Id));
+
+        var founded = await f.Service.FoundAsync(Guid.NewGuid(), f.Territory.Id, InsideFarFromCenterLat, InsideFarFromCenterLng, ct);
+        Assert.True(founded.IsSuccess, founded.Message);
+
+        var on = f.Flags.GetEnabledFlags(f.Territory.Id);
+        Assert.Equal(TerritoryFoundingOptions.BuiltInDefaultFeatures.OrderBy(x => x), on);
+        Assert.Contains(FeatureFlag.MarketplaceEnabled, on);
+        Assert.DoesNotContain(FeatureFlag.ChatEnabled, on); // chat fica a critério da curadoria
+        Assert.Equal(new[] { FeatureFlag.ChatEnabled }, f.Flags.GetEnabledFlags(other)); // outro território intacto
+    }
+
+    [Fact]
+    public async Task Founding_UsesTheDeployList_AndKeepsWhatWasAlreadyOn()
+    {
+        var f = Create(new TerritoryFoundingOptions
+        {
+            ResidentGoal = 2,
+            DefaultFeatures = new[] { FeatureFlag.MarketplaceEnabled, FeatureFlag.ChatEnabled },
+        });
+        f.Flags.SetEnabledFlags(f.Territory.Id, new[] { FeatureFlag.RemoteAccessToTerritoryEnabled });
+
+        var founded = await f.Service.FoundAsync(Guid.NewGuid(), f.Territory.Id, InsideFarFromCenterLat, InsideFarFromCenterLng, CancellationToken.None);
+        Assert.True(founded.IsSuccess, founded.Message);
+
+        Assert.Equal(
+            new[] { FeatureFlag.MarketplaceEnabled, FeatureFlag.ChatEnabled, FeatureFlag.RemoteAccessToTerritoryEnabled }.OrderBy(x => x),
+            f.Flags.GetEnabledFlags(f.Territory.Id));
     }
 }

@@ -1,0 +1,53 @@
+id: TI-101-ingestao-sinais
+version: "0.1.0"
+title: "TI-101 — Ingestão, normalização e deduplicação de sinais externos"
+owner: backend
+status: active
+phase: TI-1
+
+intent: |
+  A plataforma recebe sinais de provedores externos por uma porta agnóstica (ADR-023), confere
+  geometria e campos, normaliza e descarta repetidos, sem publicar nada: os sinais ficam guardados
+  para a revisão humana da TI-2. Territory não ganha lógica de inteligência.
+
+acceptance:
+  - id: AC-TI-101-1
+    when: "Um provedor devolve sinais com área válida"
+    then: "o sinal é gravado normalizado (categoria e severidade na escala comum, datas em UTC, tamanhos limitados, atribuição do próprio sinal) com hash de conteúdo estável"
+    status: covered
+    covered_by: "FullyQualifiedName~Arah.Tests.Intelligence.IntelligenceIngestionTests.Normalizer_RejectsBadGeometry_MapsSeverity_AndKeepsAStableHash|FullyQualifiedName~Arah.Tests.Intelligence.IntelligenceIngestionTests.FixtureProvider_EndToEnd_IngestsTheSocorroSamples"
+  - id: AC-TI-101-2
+    when: "O sinal não tem id, título ou área, ou a área é inválida, ou termina antes de começar"
+    then: "é descartado e contado como rejeitado, sem interromper os outros"
+    status: covered
+    covered_by: "FullyQualifiedName~Arah.Tests.Intelligence.IntelligenceIngestionTests.Normalizer_RejectsBadGeometry_MapsSeverity_AndKeepsAStableHash|FullyQualifiedName~Arah.Tests.Intelligence.IntelligenceIngestionTests.Ingest_StoresNormalized_AndDropsDuplicatesOnTheNextRun"
+  - id: AC-TI-101-3
+    when: "O mesmo evento chega de novo (mesmo provedor e id, ou mesmo hash)"
+    then: "não é gravado outra vez e conta como repetido (chaves únicas no Postgres)"
+    status: covered
+    covered_by: "FullyQualifiedName~Arah.Tests.Intelligence.IntelligenceIngestionTests.Ingest_StoresNormalized_AndDropsDuplicatesOnTheNextRun"
+  - id: AC-TI-101-4
+    when: "A inteligência está com a configuração padrão"
+    then: "nada é buscado: Intelligence:Enabled nasce false e cada provedor precisa ser ligado"
+    status: covered
+    covered_by: "FullyQualifiedName~Arah.Tests.Intelligence.IntelligenceIngestionTests.Disabled_ByDefault_NeverCallsTheProvider"
+
+harness:
+  commands:
+    - "dotnet build Arah.sln --configuration Release"
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~Arah.Tests.Intelligence"
+  agents:
+    - backend
+
+links:
+  docs:
+    - docs/backlog-api/TI1.md
+    - docs/architecture/adrs/ADR-023-intelligence-provider-abstraction.md
+  tests:
+    - "FullyQualifiedName~Arah.Tests.Intelligence.IntelligenceIngestionTests"
+
+guardrails:
+  - territory-first
+  - no-secrets-in-repo
+  - sync-docs-on-behavior-change
+  - human-review-before-publish

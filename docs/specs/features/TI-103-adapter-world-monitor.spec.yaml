@@ -1,0 +1,47 @@
+id: TI-103-adapter-world-monitor
+version: "0.1.0"
+title: "TI-103 — Adaptador World Monitor (fixtures por padrão, REST opcional)"
+owner: backend
+status: active
+phase: TI-1
+
+intent: |
+  O World Monitor é o primeiro provedor e vive só na Infrastructure (ADR-023/024). Por padrão lê as
+  respostas gravadas da TI-0, sem rede; a API de verdade só entra com modo rest, URL e chave
+  configurados fora do repositório. O CI nunca chama o World Monitor.
+
+acceptance:
+  - id: AC-TI-103-1
+    when: "O adaptador lê as respostas do contrato (desastres e clima)"
+    then: "converte eventos e observações em rascunhos com área (Polygon pelo bbox, Point como ponto), confiança e a atribuição canônica de cada fonte"
+    status: covered
+    covered_by: "FullyQualifiedName~Arah.Tests.Intelligence.IntelligenceIngestionTests.Mapper_ReadsTheContractFixtures_WithPerSourceAttributionAndArea"
+  - id: AC-TI-103-2
+    when: "A configuração não tem modo rest com URL e chave"
+    then: "o provedor registrado é o das respostas gravadas (que vão no build, idênticas às de docs/contracts/world-monitor)"
+    status: covered
+    covered_by: "FullyQualifiedName~Arah.Tests.Intelligence.IntelligenceIngestionTests.Registration_UsesTheRecordedResponses_UnlessRestIsFullyConfigured|FullyQualifiedName~Arah.Tests.Intelligence.IntelligenceIngestionTests.ShippedFixtures_AreTheSameAsTheTi0Contract"
+  - id: AC-TI-103-3
+    when: "O modo rest está configurado"
+    then: "cada busca chama os endpoints de desastres e clima com o cabeçalho X-WorldMonitor-Key e a área, e a saúde vem de /api/health?compact=1"
+    status: covered
+    covered_by: "FullyQualifiedName~Arah.Tests.Intelligence.IntelligenceIngestionTests.RestProvider_SendsTheKeyHeaderAndArea_AndMapsTheResponses"
+
+harness:
+  commands:
+    - "dotnet build Arah.sln --configuration Release"
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~Arah.Tests.Intelligence"
+  agents:
+    - backend
+
+links:
+  docs:
+    - docs/backlog-api/TI1.md
+    - docs/contracts/world-monitor/README.md
+    - docs/architecture/adrs/ADR-024-world-monitor-rest-mvp-mcp-agents.md
+  tests:
+    - "FullyQualifiedName~Arah.Tests.Intelligence.IntelligenceIngestionTests"
+
+guardrails:
+  - no-secrets-in-repo
+  - sync-docs-on-behavior-change

@@ -1,0 +1,113 @@
+using System.Globalization;
+using System.Net.Http.Headers;
+using Arah.Application.Interfaces.Intelligence;
+using Arah.Domain.Intelligence;
+
+namespace Arah.Infrastructure.Intelligence.Providers.WorldMonitor;
+
+/// <summary>Chave e caminhos do World Monitor (contrato fixado em <c>docs/contracts/world-monitor</c>).</summary>
+public static class WorldMonitorApi
+{
+    public const string Key = "world-monitor";
+    public const string AuthHeader = "X-WorldMonitor-Key";
+    public const string HealthPath = "api/health?compact=1";
+
+    /// <summary>Endpoints da ingestão do MVP (REST).</summary>
+    public static readonly string[] SignalPaths =
+    {
+        "api/natural-disasters/v1/get-natural-disasters",
+        "api/climate/v1/get-climate-data",
+    };
+
+    public static string WithArea(string path, GeoBoundingBox area) =>
+        string.Create(CultureInfo.InvariantCulture, $"{path}?bbox={area.West},{area.South},{area.East},{area.North}");
+}
+
+/// <summary>
+/// World Monitor lido das respostas gravadas (fixtures). É o modo padrão: nenhuma chamada de rede,
+/// útil no CI e para demonstrar o fluxo antes do contrato com o fornecedor.
+/// </summary>
+public sealed class WorldMonitorFixtureProvider : ISignalProvider
+{
+    private readonly string _directory;
+
+    public WorldMonitorFixtureProvider(string directory) => _directory = directory;
+
+    public string Key => WorldMonitorApi.Key;
+
+    public int CallsPerFetch => 1;
+
+    public async Task<SignalBatch> FetchAsync(GeoBoundingBox area, CancellationToken cancellationToken)
+    {
+        var drafts = new List<SignalDraft>();
+        var attributions = new List<string>();
+        foreach (var file in new[] { "natural-disasters.gdacs-socorro.json", "climate.sample.json" })
+        {
+            var path = Path.Combine(_directory, file);
+            if (!File.Exists(path)) continue;
+            var batch = WorldMonitorMapper.Map(await File.ReadAllTextAsync(path, cancellationToken));
+            drafts.AddRange(batch.Signals.Where(d => Overlaps(d, area)));
+            attributions.Add(batch.Attribution);
+        }
+
+        return new SignalBatch(drafts, attributions.FirstOrDefault() ?? WorldMonitorMapper.AttributionPrefix);
+    }
+
+    public async Task<ProviderHealth> CheckHealthAsync(CancellationToken cancellationToken)
+    {
+        var path = Path.Combine(_directory, "health.json");
+        return File.Exists(path)
+            ? WorldMonitorMapper.MapHealth(await File.ReadAllTextAsync(path, cancellationToken), DateTime.UtcNow)
+            : new ProviderHealth(ProviderHealthStatus.Unhealthy, $"fixtures não encontradas em {_directory}", DateTime.UtcNow);
+    }
+
+    internal static bool Overlaps(SignalDraft d, GeoBoundingBox area) =>
+        d.BoundingBox is { Length: 4 } b && b[0] <= area.East && b[2] >= area.West && b[1] <= area.North && b[3] >= area.South;
+}
+
+/// <summary>
+/// World Monitor pela API REST (cabeçalho <c>X-WorldMonitor-Key</c>). Só é registrado com
+/// <c>Mode=rest</c>, <c>BaseUrl</c> e <c>ApiKey</c> configurados; o CI nunca o usa.
+/// </summary>
+public sealed class WorldMonitorRestProvider : ISignalProvider
+{
+    private readonly HttpClient _http;
+
+    public WorldMonitorRestProvider(HttpClient http) => _http = http;
+
+    public string Key => WorldMonitorApi.Key;
+
+    public int CallsPerFetch => WorldMonitorApi.SignalPaths.Length;
+
+    public static void Configure(HttpClient client, string baseUrl, string apiKey)
+    {
+        client.BaseAddress = new Uri(baseUrl.EndsWith('/') ? baseUrl : baseUrl + "/");
+        client.DefaultRequestHeaders.Add(WorldMonitorApi.AuthHeader, apiKey);
+        client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+        client.Timeout = TimeSpan.FromSeconds(20);
+    }
+
+    public async Task<SignalBatch> FetchAsync(GeoBoundingBox area, CancellationToken cancellationToken)
+    {
+        var drafts = new List<SignalDraft>();
+        var attributions = new List<string>();
+        foreach (var path in WorldMonitorApi.SignalPaths)
+        {
+            using var response = await _http.GetAsync(WorldMonitorApi.WithArea(path, area), cancellationToken);
+            response.EnsureSuccessStatusCode();
+            var batch = WorldMonitorMapper.Map(await response.Content.ReadAsStringAsync(cancellationToken));
+            drafts.AddRange(batch.Signals.Where(d => WorldMonitorFixtureProvider.Overlaps(d, area)));
+            attributions.Add(batch.Attribution);
+        }
+
+        return new SignalBatch(drafts, attributions.FirstOrDefault() ?? WorldMonitorMapper.AttributionPrefix);
+    }
+
+    public async Task<ProviderHealth> CheckHealthAsync(CancellationToken cancellationToken)
+    {
+        using var response = await _http.GetAsync(WorldMonitorApi.HealthPath, cancellationToken);
+        if (!response.IsSuccessStatusCode)
+            return new ProviderHealth(ProviderHealthStatus.Unhealthy, $"HTTP {(int)response.StatusCode}", DateTime.UtcNow);
+        return WorldMonitorMapper.MapHealth(await response.Content.ReadAsStringAsync(cancellationToken), DateTime.UtcNow);
+    }
+}

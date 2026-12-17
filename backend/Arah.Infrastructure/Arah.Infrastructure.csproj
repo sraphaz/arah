@@ -40,4 +40,8 @@
     <ProjectReference Include="..\Arah.Domain\Arah.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Respostas gravadas do World Monitor (cópia de docs/contracts/world-monitor/fixtures, conferida por teste). -->
+    <None Include="Intelligence\Providers\WorldMonitor\Fixtures\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Inteligência Territorial, TI-1 (1ª entrega) (2026-12-17)
+
+- Base para receber sinais externos (alertas de clima, desastres) sem publicar nada: porta agnóstica de provedor (ADR-023), normalização com hash estável, deduplicação, cota diária por provedor com alarme em 80% e bloqueio antes do teto, desligamento de emergência gravado (vale para todas as instâncias) e saúde dos provedores. O World Monitor é o 1º provedor: por padrão lê as respostas gravadas da TI-0 (zero chamada real no CI); REST só com `Mode=rest`, URL e chave em segredo. Postgres: migração `AddIntelligenceFoundation`. Admin: `GET /api/v1/admin/intelligence` e `POST /api/v1/admin/intelligence/emergency-off` (SystemAdmin). Tudo desligado por padrão (`Intelligence__Enabled`). Specs TI-101, TI-102 e TI-103.
+
 ### Alterado — território fundado já nasce com o básico ligado (2026-12-17)
 
 - Ao fundar um território, a API liga avisos, eventos, mercado, fotos nas publicações e conexões entre moradores, para quem chega não encontrar telas de "desligado" (Socorro nasceu com o Mercado desligado). Soma ao que já estivesse ligado e grava junto com a fundação. A lista é configurável (`TerritoryFounding__DefaultFeatures__0=MarketplaceEnabled`, ...); sem valor vale a padrão. Chat e acesso remoto continuam a critério da curadoria em Funções do território. Territórios já fundados não mudam (F14, AC-F14F-8).

@@ -105,3 +105,10 @@ String titleFromCaption(String caption, {int max = 80}) {
   final space = cut.lastIndexOf(' ');
   return '${(space > max ~/ 2 ? cut.substring(0, space) : cut).trimRight()}…';
 }
+
+/// O título foi tirado da legenda (a pessoa não escreveu um)? Aí ele só repetiria o começo do
+/// texto, então o card mostra só a legenda, como no Instagram.
+bool isTitleFromCaption(String title, String? caption) {
+  if (caption == null || caption.trim().isEmpty) return false;
+  return title.trim() == titleFromCaption(caption);
+}

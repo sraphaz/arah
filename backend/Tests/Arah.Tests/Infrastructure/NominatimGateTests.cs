@@ -18,7 +18,9 @@ public sealed class NominatimGateTests
     [Fact]
     public async Task SamePoint_IsFetchedOnce_AcrossConcurrentMisses()
     {
-        var gate = Gate();
+        // O teste é sobre pedir uma vez só, não sobre o prazo: com a suíte inteira rodando em paralelo
+        // o pool de threads pode atrasar as continuações além dos 10 s padrão, e quem esperava caía no prazo.
+        var gate = Gate(maxWait: TimeSpan.FromMinutes(2));
         var calls = 0;
         async Task<string?> Fetch(CancellationToken ct)
         {

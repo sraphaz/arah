@@ -8,6 +8,7 @@ import '../../../../core/widgets/arah_role_badge.dart';
 import '../../../../core/widgets/arah_tap_target.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../composer/post_carousel.dart';
+import '../composer/post_draft.dart';
 
 enum FeedPostType {
   general,
@@ -116,6 +117,7 @@ class FeedPostCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final showTitle = title.trim().isNotEmpty && !isTitleFromCaption(title, content);
     final isAlert = type == FeedPostType.alert;
     final accent = isAlert ? AppDesignTokens.warning : _colorForType(type);
     final isResidentAuthor = authorRole != null &&
@@ -255,10 +257,11 @@ class FeedPostCard extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CssLineHeightText(title,
-                  style: ArahType.postTitle),
+              if (showTitle)
+                CssLineHeightText(title,
+                    style: ArahType.postTitle),
               if (content?.isNotEmpty ?? false) ...[
-                const SizedBox(height: 6),
+                if (showTitle) const SizedBox(height: 6),
                 CssLineHeightText(
                   content!,
                   style: ArahType.postBody,

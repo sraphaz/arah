@@ -9,6 +9,14 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Segurança — System.Text.Json corrigido no Arah.Api (2026-12-16)
+
+- O `Serilog.AspNetCore` 10 trazia o `System.Text.Json` 10.0.0, com dois alertas altos (GHSA-jhxf-6qff-p2jg e GHSA-mr7c-36pq-2g89). O `Arah.Api` passa a fixar a 10.0.16; `dotnet list package --vulnerable` volta a ficar limpo. O lockfile do `Arah.Infrastructure` foi regenerado e voltou a bater com o projeto (SkiaSharp no lugar do ImageSharp).
+
+### Corrigido — post sem título não repete a legenda (2026-12-16)
+
+- Quando a pessoa não escreve título, o app ainda manda à API a primeira linha da legenda como título, mas o card no feed e na tela do post passa a mostrar só a legenda, como no Instagram. Antes, a mesma frase aparecia duas vezes (em negrito e no texto). Título escrito pela pessoa continua aparecendo (F15-publicacao-carrossel, AC-F15-8).
+
 ### Alterado — licença AGPL-3.0, direitos autorais e política de marca (2026-12-09)
 
 - A licença passa a ser a GNU AGPL-3.0 (`AGPL-3.0-only`), no lugar do par contraditório MIT (`LICENSE`) e "Licença Comunitária e Territorial" (`LICENSE.pt-BR`). Quem oferecer uma versão modificada do Arah como serviço pela rede precisa oferecer o código-fonte correspondente aos usuários dessa versão (seção 13).

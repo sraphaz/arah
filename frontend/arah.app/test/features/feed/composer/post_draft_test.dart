@@ -78,4 +78,12 @@ void main() {
     expect(title.length, lessThanOrEqualTo(81));
     expect(title.endsWith('…'), isTrue);
   });
+
+  test('título tirado da legenda é reconhecido; título escrito pela pessoa não', () {
+    const caption = 'Hoje fundamos o Território de Socorro no Arah! Assembleia sábado, 20/12, às 10h, na Praça da Matriz.';
+    expect(isTitleFromCaption(titleFromCaption(caption), caption), isTrue);
+    expect(isTitleFromCaption('Fundação de Socorro', caption), isFalse);
+    expect(isTitleFromCaption('Qualquer', null), isFalse);
+    expect(isTitleFromCaption('Qualquer', '  '), isFalse);
+  });
 }

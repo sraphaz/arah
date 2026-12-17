@@ -25,6 +25,7 @@ using Arah.Infrastructure.Outbox;
 using Arah.Infrastructure.Postgres;
 using Arah.Infrastructure.Geo;
 using Arah.Infrastructure.DataSources;
+using Arah.Infrastructure.Intelligence;
 using Arah.Infrastructure.Security;
 using Arah.Infrastructure.Shared.Postgres;
 using Arah.Application;
@@ -444,6 +445,7 @@ public static class ServiceCollectionExtensions
         services.AddRecurringJob<Arah.Infrastructure.Email.EmailQueueWorker>(backgroundJobs);
         services.AddRecurringJob<Arah.Infrastructure.Email.EventReminderWorker>(backgroundJobs);
         services.AddRecurringJob<Arah.Infrastructure.Background.DataSourceSyncWorker>(backgroundJobs);
+        services.AddRecurringJob<Arah.Infrastructure.Background.IntelligenceIngestionWorker>(backgroundJobs);
 
         // Manter ArahDbContext temporariamente para compatibilidade (será removido na Fase 6)
         services.AddDbContext<ArahDbContext>(options =>
@@ -529,6 +531,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<Arah.Application.Interfaces.IObservabilityLogger, InMemoryObservabilityLogger>();
         services.AddGeoIntegrationServices(configuration);
         services.AddDataSourceServices(configuration);
+        // Inteligência territorial (TI-1): desligada por padrão; World Monitor pelas respostas gravadas.
+        services.AddIntelligenceServices(configuration);
         services.AddSingleton<ITokenService, JwtTokenService>();
         // Login social: confere o ID token do Firebase Authentication (Auth:Firebase:ProjectId).
         services.Configure<FirebaseAuthOptions>(configuration.GetSection(FirebaseAuthOptions.SectionName));

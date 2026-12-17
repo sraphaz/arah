@@ -12,15 +12,16 @@ public sealed class NominatimGateTests
 {
     private const string Ok = "{\"display_name\":\"Camburi\"}";
 
+    // Prazo de espera folgado por padrão: com a suíte inteira em paralelo o pool de threads pode atrasar
+    // as continuações por vários segundos, e com o prazo de produção (10 s) quem espera desistia e o teste
+    // falhava sem relação com o que testa. Só o teste do prazo usa um prazo curto, explícito.
     private static NominatimRequestGate Gate(TimeSpan? interval = null, TimeSpan? maxWait = null, Func<DateTime>? clock = null) =>
-        new(interval ?? TimeSpan.Zero, TimeSpan.FromHours(24), maxWait ?? TimeSpan.FromSeconds(10), clock);
+        new(interval ?? TimeSpan.Zero, TimeSpan.FromHours(24), maxWait ?? TimeSpan.FromMinutes(2), clock);
 
     [Fact]
     public async Task SamePoint_IsFetchedOnce_AcrossConcurrentMisses()
     {
-        // O teste é sobre pedir uma vez só, não sobre o prazo: com a suíte inteira rodando em paralelo
-        // o pool de threads pode atrasar as continuações além dos 10 s padrão, e quem esperava caía no prazo.
-        var gate = Gate(maxWait: TimeSpan.FromMinutes(2));
+        var gate = Gate();
         var calls = 0;
         async Task<string?> Fetch(CancellationToken ct)
         {

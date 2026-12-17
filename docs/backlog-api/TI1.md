@@ -5,7 +5,7 @@
 **Trilha**: Inteligência Territorial  
 **Depende de**: TI-0 (fixtures; jurídico pode seguir em paralelo)  
 **Ancora fases**: [FASE44](./FASE44.md) (integrações), baseline [FASE4](./FASE4.md)  
-**Status**: ⏳ Pendente  
+**Status**: 🔄 1ª entrega (2026-12-17) — ingestão, normalização, dedup, cota, emergência e adaptador World Monitor (fixtures; REST opcional); specs [TI-101](../specs/features/TI-101-ingestao-sinais.spec.yaml), [TI-102](../specs/features/TI-102-cota-emergencia.spec.yaml), [TI-103](../specs/features/TI-103-adapter-world-monitor.spec.yaml)  
 **Handoff**: [Handoff de Desenvolvimento](../handoff/inteligencia-territorial/Inteligencia%20Territorial%20-%20Handoff%20de%20Desenvolvimento.dc.html) · [Integração WM](../handoff/inteligencia-territorial/Inteligencia%20Territorial%20-%20Integracao%20World%20Monitor.dc.html)
 
 ---
@@ -30,13 +30,34 @@ Domínio + adapter + persistência **sem UI**: a plataforma passa a receber, nor
 
 ## Critérios de aceite
 
-- [ ] Sinal do mock persiste normalizado e deduplicado (geometria válida, hash estável)
-- [ ] Quota conta; bloqueio preventivo no teto; alarme 80%
-- [ ] `emergencyOff` corta ingestão em menos de 1 min
-- [ ] Zero chamada real ao WM em CI
-- [ ] Territory permanece sem lógica social/de inteligência
+- [x] Sinal do mock persiste normalizado e deduplicado (geometria válida, hash estável) — TI-101
+- [x] Quota conta; bloqueio preventivo no teto; alarme 80% — TI-102
+- [x] `emergencyOff` corta ingestão em menos de 1 min (na hora, antes do próximo sinal) — TI-102
+- [x] Zero chamada real ao WM em CI (fixtures por padrão; REST só com modo, URL e chave) — TI-103
+- [x] Territory permanece sem lógica social/de inteligência
 
 ---
+
+## O que entrou na 1ª entrega (2026-12-17)
+
+- **Núcleo agnóstico**: `Arah.Domain/Intelligence` (`ExternalSignal`, área, saúde) e as portas `ISignalProvider` e `IIntelligenceStore` em `Arah.Application/Interfaces/Intelligence`.
+- **Normalização** (`SignalNormalizer`): área válida, título e id obrigatórios, tamanhos limitados, severidade na escala comum (`info`, `watch`, `warning`, `emergency`), datas em UTC, atribuição de cada sinal e hash SHA-256 estável do conteúdo.
+- **Ingestão** (`SignalIngestionService`): dedup por provedor+id e por hash; cota diária por provedor com alarme e bloqueio preventivo; desligamento de emergência gravado (com o Postgres vale para todas as instâncias; em memória, só para o processo) ou pela configuração; a cota é reservada antes de buscar numa operação só, então instâncias concorrentes não passam do teto; saúde dos provedores.
+- **World Monitor** (`Infrastructure/Intelligence/Providers/WorldMonitor`): respostas gravadas da TI-0 (vão no build; teste confere que são iguais às de `docs/contracts`) ou REST com `X-WorldMonitor-Key`.
+- **Postgres** (migração `AddIntelligenceFoundation`): `external_signals`, `provider_quota_ledger`, `intelligence_policies`, `signal_providers`.
+- **Rotina** `IntelligenceIngestionWorker` (a cada `Intelligence:IngestMinutes`) e **admin** `GET /api/v1/admin/intelligence` e `POST /api/v1/admin/intelligence/emergency-off` (SystemAdmin; `off` obrigatório; auditado com commit).
+
+Configuração (tudo desligado por padrão):
+
+```
+Intelligence__Enabled=true
+Intelligence__Providers__world-monitor__Enabled=true
+Intelligence__Providers__world-monitor__Mode=fixture   # ou rest (com BaseUrl e ApiKey em segredo)
+Intelligence__DefaultDailyQuota=200
+Intelligence__QuotaAlarmRatio=0.8
+```
+
+**Fica para a próxima entrega da TI-1**: flags por território (`INTELLIGENCE`, `INTELLIGENCE_CATEGORY_*`), que entram junto com a caixa da curadoria (TI-2), quando há o que mostrar; o rollup do ledger (hoje a cota já é por dia); e o job de drift do contrato (TI-701).
 
 ## Referências
 

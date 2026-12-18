@@ -13,6 +13,7 @@ import '../../../founding/presentation/founding_providers.dart';
 import '../../../membership/presentation/providers/residency_requests_provider.dart';
 import '../../data/models/work_item.dart';
 import '../providers/moderation_provider.dart';
+import '../widgets/signal_decision_sheet.dart';
 
 /// Gestão do território (`ManageScreen` do UI kit): quem é curador, números
 /// do território, a fila de curadoria com aprovar/recusar e o atalho para
@@ -259,10 +260,14 @@ class ModerationScreen extends ConsumerWidget {
           item: item,
           dateLabel: dateFormat.format(item.createdAtUtc.toLocal()),
           onApprove: item.isPending && _canDecide(item)
-              ? () => _decide(context, notifier, item, 'APPROVED')
+              ? () => item.isSignalReview
+                  ? _decideSignal(context, notifier, item, 'APPROVE')
+                  : _decide(context, notifier, item, 'APPROVED')
               : null,
           onReject: item.isPending && _canDecide(item)
-              ? () => _decide(context, notifier, item, 'REJECTED')
+              ? () => item.isSignalReview
+                  ? _decideSignal(context, notifier, item, 'REJECT')
+                  : _decide(context, notifier, item, 'REJECTED')
               : null,
           onDownload: item.isPending &&
                   item.isResidencyVerification &&
@@ -276,7 +281,39 @@ class ModerationScreen extends ConsumerWidget {
   }
 
   bool _canDecide(WorkItem item) =>
-      item.isModerationCase || item.isResidencyVerification || item.isTerritoryProposal;
+      item.isModerationCase || item.isResidencyVerification || item.isTerritoryProposal || item.isSignalReview;
+
+  /// Sinal externo: a folha pede ajuste, justificativa e validade; aprovar publica no território.
+  Future<void> _decideSignal(
+    BuildContext context,
+    ModerationNotifier notifier,
+    WorkItem item,
+    String preset,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    final decision = await SignalDecisionSheet.show(context, item, preset);
+    if (decision == null || !context.mounted) return;
+    try {
+      await notifier.decideSignal(
+        item,
+        outcome: decision.outcome,
+        notes: decision.notes,
+        title: decision.title,
+        summary: decision.summary,
+        severity: decision.severity,
+        validUntilUtc: decision.validUntilUtc,
+      );
+      if (context.mounted) {
+        showSuccessSnackBar(context, decision.outcome == 'REJECT' ? l10n.decisionRegistered : l10n.signalPublished);
+      }
+    } catch (e) {
+      if (!context.mounted) return;
+      final message = e is ApiException && e.statusCode == 409
+          ? l10n.signalAlreadyReviewed
+          : e is ApiException ? e.userMessage : l10n.errorDecideItem;
+      showErrorSnackBar(context, message);
+    }
+  }
 
   Future<void> _decide(
     BuildContext context,
@@ -334,7 +371,7 @@ class _WorkItemCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final tone = item.isModerationCase
+    final tone = item.isModerationCase || item.isSignalReview
         ? ArahTone.alert
         : item.isResidencyVerification
             ? ArahTone.event
@@ -343,7 +380,9 @@ class _WorkItemCard extends StatelessWidget {
                 : ArahTone.canopy;
     final symbol = item.isModerationCase
         ? 'flag'
-        : item.isResidencyVerification
+        : item.isSignalReview
+            ? 'warning'
+            : item.isResidencyVerification
             ? 'how_to_reg'
             : item.isTerritoryProposal
                 ? 'map'
@@ -351,13 +390,22 @@ class _WorkItemCard extends StatelessWidget {
     final kind = _typeLabel(l10n, item);
     final target = _reportTargetLabel(l10n, item.reportTargetType);
     final label = item.reportTargetLabel;
-    final title = item.isTerritoryProposal
+    final title = item.isSignalReview
+        ? (item.signalTitle ?? kind)
+        : item.isTerritoryProposal
         ? l10n.territoryProposalTitle(label ?? '')
         : target != null && label != null
             ? l10n.moderationReportTitle(target, label)
             : target ?? (item.subjectType.isNotEmpty ? item.subjectType : kind);
     final reason = item.reportReason;
+    final validUntil = item.signalExpiresAtUtc;
     final sub = [
+      if (item.isSignalReview) signalSeverityLabel(l10n, item.signalSeverity),
+      if (item.isSignalReview && item.signalScore != null) l10n.signalScore('${item.signalScore}'),
+      if (item.isSignalReview)
+        validUntil == null
+            ? l10n.signalNoValidity
+            : l10n.signalValidUntil(DateFormat('dd/MM HH:mm').format(validUntil.toLocal())),
       if (item.isTerritoryProposal && item.proposalPlace != null) l10n.territoryProposalPlace(item.proposalPlace!),
       if (reason != null) l10n.moderationReportReason(_reasonLabel(l10n, reason)),
       if (item.evidenceId != null) l10n.moderationEvidenceSuffix,
@@ -385,6 +433,18 @@ class _WorkItemCard extends StatelessWidget {
                     )),
                     const SizedBox(height: ArahSpace.xxs),
                     Text(sub, style: context.type.small),
+                    if (item.isSignalReview && item.signalAttribution != null) ...[
+                      const SizedBox(height: ArahSpace.xxs),
+                      Text(l10n.signalSource(item.signalAttribution!), style: context.type.small),
+                    ],
+                    if (item.isSignalReview && item.signalScoreParts.isNotEmpty) ...[
+                      const SizedBox(height: ArahSpace.xxs),
+                      Text(
+                        item.signalScoreParts.map((p) => '${p.$1} ${p.$2}').join(' · '),
+                        key: const Key('signal-score-parts'),
+                        style: context.type.small,
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -469,6 +529,7 @@ class _WorkItemCard extends StatelessWidget {
     if (item.isModerationCase) return l10n.moderationCaseTypeLabel;
     if (item.isResidencyVerification) return l10n.residencyVerificationTypeLabel;
     if (item.isTerritoryProposal) return l10n.territoryProposalTypeLabel;
+    if (item.isSignalReview) return l10n.signalReviewTypeLabel;
     return item.type;
   }
 

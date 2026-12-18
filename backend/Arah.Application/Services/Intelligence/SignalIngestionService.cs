@@ -25,7 +25,8 @@ public sealed record IngestResult(
     int Rejected,
     int QuotaUsed,
     int QuotaLimit,
-    bool QuotaAlarm);
+    bool QuotaAlarm,
+    int ReviewsOpened = 0);
 
 /// <summary>
 /// Busca sinais nos provedores ligados, normaliza, descarta repetidos e grava. Antes de cada busca
@@ -42,6 +43,7 @@ public sealed class SignalIngestionService
     private readonly IUnitOfWork? _unitOfWork;
     private readonly ILogger<SignalIngestionService>? _logger;
     private readonly Func<DateTime> _clock;
+    private readonly SignalAssessmentService? _assessment;
 
     public SignalIngestionService(
         IEnumerable<ISignalProvider> providers,
@@ -50,8 +52,10 @@ public sealed class SignalIngestionService
         IAuditLogger? audit = null,
         IUnitOfWork? unitOfWork = null,
         ILogger<SignalIngestionService>? logger = null,
-        Func<DateTime>? clock = null)
+        Func<DateTime>? clock = null,
+        SignalAssessmentService? assessment = null)
     {
+        _assessment = assessment;
         _providers = providers.ToList();
         _store = store;
         _options = options;
@@ -167,6 +171,7 @@ public sealed class SignalIngestionService
     {
         int stored = 0, duplicates = 0, rejected = 0;
         var outcome = IngestOutcome.Done;
+        var added = new List<ExternalSignal>();
         foreach (var draft in batch.Signals)
         {
             if (await IsEmergencyOffAsync(ct)) { outcome = IngestOutcome.EmergencyOff; break; }
@@ -177,11 +182,13 @@ public sealed class SignalIngestionService
                 rejected++;
                 _logger?.LogInformation("Inteligência: sinal {Id} de {Provider} descartado ({Reason})", draft.ExternalId, providerKey, reason);
             }
-            else if (await _store.TryAddSignalAsync(signal, ct)) stored++;
+            else if (await _store.TryAddSignalAsync(signal, ct)) { stored++; added.Add(signal); }
             else duplicates++;
         }
 
-        return new IngestResult(providerKey, outcome, batch.Signals.Count, stored, duplicates, rejected, 0, 0, false);
+        // Sinais novos vão para a correlação com os territórios (TI-2): os relevantes abrem item na fila.
+        var opened = _assessment is null || added.Count == 0 ? 0 : await _assessment.AssessAsync(added, ct);
+        return new IngestResult(providerKey, outcome, batch.Signals.Count, stored, duplicates, rejected, 0, 0, false, opened);
     }
 
     private bool IsProviderEnabled(string key) =>

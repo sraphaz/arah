@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Inteligência Territorial, TI-2 e TI-3 (2026-12-18)
+
+- **Fila da curadoria (TI-2)**: cada sinal externo novo é correlacionado com os territórios que têm a flag `INTELLIGENCEENABLED` ligada (Funções do território). A nota é determinística e vem em parcelas: gravidade, confiança da fonte e área no território. Com nota ≥ 40 e ainda válido, o sinal abre um item `SignalReview` na Moderação. A curadoria aprova, ajusta (título, resumo, gravidade, validade) ou recusa; ajustar e recusar exigem justificativa; vencido não aprova; a segunda decisão recebe 409. A varredura tira da fila o que venceu e marca o que passou do prazo. Tudo auditado com o retrato da política.
+- **Alerta publicado (TI-3)**: aprovar publica um post de alerta no feed, com ponto no mapa, bloco de fonte obrigatório e validade. A notificação `intelligence.alert` respeita a preferência "alertas". A linha do tempo só acrescenta registros; a curadoria publica atualizações e encerra; vencido sai do feed e do mapa. Jornada BFF `intelligence` e tela do alerta no app (aberta pelo post). Publicação automática por categoria (`Intelligence:AutoPublishCategories`) existe, mas vem vazia.
+- Migração `AddSignalTerritoryMatches` (`signal_territory_matches`, `alert_updates`). Specs TI-201 e TI-301.
+
 ### Adicionado — Inteligência Territorial, TI-1 (1ª entrega) (2026-12-17)
 
 - Base para receber sinais externos (alertas de clima, desastres) sem publicar nada: porta agnóstica de provedor (ADR-023), normalização com hash estável, deduplicação, cota diária por provedor reservada antes de buscar (conferir e somar numa operação só, mesmo com várias instâncias), alarme em 80% e bloqueio antes do teto, desligamento de emergência gravado e auditado (com o Postgres vale para todas as instâncias) e saúde dos provedores. Item malformado da resposta não derruba o lote: conta como rejeitado. O World Monitor é o 1º provedor: por padrão lê as respostas gravadas da TI-0 (zero chamada real no CI); REST só com `Mode=rest`, URL e chave em segredo. Postgres: migração `AddIntelligenceFoundation`. Admin: `GET /api/v1/admin/intelligence` e `POST /api/v1/admin/intelligence/emergency-off` (SystemAdmin). Tudo desligado por padrão (`Intelligence__Enabled`). Specs TI-101, TI-102 e TI-103.

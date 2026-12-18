@@ -162,6 +162,21 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
         territoryId: widget.territoryId,
         interactive: interactive,
       ),
+      // Alerta da inteligência territorial: detalhe com a fonte e a linha do tempo.
+      if (FeedItemView(item).isIntelligenceAlert) ...[
+        const SizedBox(height: ArahSpace.md),
+        ArahButton(
+          key: const Key('open-intelligence-alert'),
+          label: l10n.intelligenceOpenAlert,
+          symbol: 'verified',
+          kind: ArahButtonKind.ghost,
+          expand: true,
+          onPressed: () => context.push(Uri(
+            path: '/intelligence/alert',
+            queryParameters: {'postId': FeedItemView(item).postId},
+          ).toString()),
+        ),
+      ],
       const SizedBox(height: 22),
       ArahEyebrow(total == 1 ? l10n.commentsOne : l10n.commentsCount('$total')),
       const SizedBox(height: 14),

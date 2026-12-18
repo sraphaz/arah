@@ -9027,6 +9027,252 @@ abstract class AppLocalizations {
   /// **'Proposta de território'**
   String get territoryProposalTypeLabel;
 
+  /// No description provided for @signalScore.
+  ///
+  /// In pt, this message translates to:
+  /// **'nota {score}'**
+  String signalScore(String score);
+
+  /// No description provided for @signalReviewTypeLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sinal externo'**
+  String get signalReviewTypeLabel;
+
+  /// No description provided for @signalNoValidity.
+  ///
+  /// In pt, this message translates to:
+  /// **'sem validade informada'**
+  String get signalNoValidity;
+
+  /// No description provided for @signalValidUntil.
+  ///
+  /// In pt, this message translates to:
+  /// **'válido até {date}'**
+  String signalValidUntil(String date);
+
+  /// No description provided for @signalSource.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fonte: {source}'**
+  String signalSource(String source);
+
+  /// No description provided for @signalPublished.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alerta publicado no território'**
+  String get signalPublished;
+
+  /// No description provided for @signalAlreadyReviewed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esse sinal já foi decidido por outra pessoa da curadoria'**
+  String get signalAlreadyReviewed;
+
+  /// No description provided for @signalDecisionTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Decidir sinal'**
+  String get signalDecisionTitle;
+
+  /// No description provided for @signalApprove.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aprovar'**
+  String get signalApprove;
+
+  /// No description provided for @signalAdjust.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ajustar'**
+  String get signalAdjust;
+
+  /// No description provided for @signalTitleLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Título'**
+  String get signalTitleLabel;
+
+  /// No description provided for @signalSummaryLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Resumo'**
+  String get signalSummaryLabel;
+
+  /// No description provided for @signalSeverityLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gravidade'**
+  String get signalSeverityLabel;
+
+  /// No description provided for @signalSeverityInfo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Informativo'**
+  String get signalSeverityInfo;
+
+  /// No description provided for @signalSeverityWatch.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atenção'**
+  String get signalSeverityWatch;
+
+  /// No description provided for @signalSeverityWarning.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alerta'**
+  String get signalSeverityWarning;
+
+  /// No description provided for @signalSeverityEmergency.
+  ///
+  /// In pt, this message translates to:
+  /// **'Emergência'**
+  String get signalSeverityEmergency;
+
+  /// No description provided for @signalValidFor.
+  ///
+  /// In pt, this message translates to:
+  /// **'O sinal veio sem validade. Vale por:'**
+  String get signalValidFor;
+
+  /// No description provided for @signalHours.
+  ///
+  /// In pt, this message translates to:
+  /// **'{hours} h'**
+  String signalHours(String hours);
+
+  /// No description provided for @signalNotesOptional.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comentário (opcional)'**
+  String get signalNotesOptional;
+
+  /// No description provided for @signalNotesRequired.
+  ///
+  /// In pt, this message translates to:
+  /// **'Justificativa (obrigatória)'**
+  String get signalNotesRequired;
+
+  /// No description provided for @signalJustificationRequired.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreva a justificativa'**
+  String get signalJustificationRequired;
+
+  /// No description provided for @signalPublish.
+  ///
+  /// In pt, this message translates to:
+  /// **'Publicar no território'**
+  String get signalPublish;
+
+  /// No description provided for @intelligenceAlertTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alerta do território'**
+  String get intelligenceAlertTitle;
+
+  /// No description provided for @intelligenceAlertLoadError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar o alerta'**
+  String get intelligenceAlertLoadError;
+
+  /// No description provided for @intelligenceAlertNotFound.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alerta não encontrado'**
+  String get intelligenceAlertNotFound;
+
+  /// No description provided for @intelligenceUpdateAdded.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualização publicada'**
+  String get intelligenceUpdateAdded;
+
+  /// No description provided for @intelligenceAddUpdate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar atualização'**
+  String get intelligenceAddUpdate;
+
+  /// No description provided for @intelligenceUpdateHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que mudou?'**
+  String get intelligenceUpdateHint;
+
+  /// No description provided for @intelligenceResolve.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encerrar o alerta (some do feed e do mapa)'**
+  String get intelligenceResolve;
+
+  /// No description provided for @intelligenceActive.
+  ///
+  /// In pt, this message translates to:
+  /// **'No ar'**
+  String get intelligenceActive;
+
+  /// No description provided for @intelligenceEnded.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encerrado'**
+  String get intelligenceEnded;
+
+  /// No description provided for @intelligenceAutoPublished.
+  ///
+  /// In pt, this message translates to:
+  /// **'Publicado automaticamente'**
+  String get intelligenceAutoPublished;
+
+  /// No description provided for @intelligenceTimeline.
+  ///
+  /// In pt, this message translates to:
+  /// **'LINHA DO TEMPO'**
+  String get intelligenceTimeline;
+
+  /// No description provided for @intelligenceKindPublished.
+  ///
+  /// In pt, this message translates to:
+  /// **'Publicado'**
+  String get intelligenceKindPublished;
+
+  /// No description provided for @intelligenceKindUpdate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualização'**
+  String get intelligenceKindUpdate;
+
+  /// No description provided for @intelligenceKindResolved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encerrado'**
+  String get intelligenceKindResolved;
+
+  /// No description provided for @intelligenceKindExpired.
+  ///
+  /// In pt, this message translates to:
+  /// **'Venceu'**
+  String get intelligenceKindExpired;
+
+  /// No description provided for @intelligenceOpenAlert.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver alerta, fonte e atualizações'**
+  String get intelligenceOpenAlert;
+
+  /// No description provided for @featureIntelligence.
+  ///
+  /// In pt, this message translates to:
+  /// **'Inteligência territorial'**
+  String get featureIntelligence;
+
+  /// No description provided for @featureIntelligenceDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alertas de fontes externas (clima, desastres) chegam à curadoria para aprovar antes de publicar'**
+  String get featureIntelligenceDetail;
+
   /// No description provided for @wellnessActionError.
   ///
   /// In pt, this message translates to:

@@ -1,41 +1,46 @@
 id: TI-201-signal-review
-version: "0.1.1"
+version: "0.2.0"
 title: "TI-201 — Revisão humana de sinal externo (SignalReview)"
 owner: backend
-status: draft
+status: active
 phase: TI-2
 
 intent: |
   Nenhum sinal externo alcança a comunidade sem decisão humana registrada,
-  exceto categorias da allowlist objetiva definida na política do território
-  (desligada por padrão). Reusa a fila WorkItem existente.
+  exceto categorias da allowlist objetiva da política (desligada por padrão).
+  Reusa a fila WorkItem existente (tipo SignalReview).
 
 acceptance:
   - id: AC-TI-201-1
-    when: "Quando um sinal em estado Assessed tem relevância >= corte da política e a flag INTELLIGENCE está ativa"
-    then: "o sistema abre WorkItem tipo SignalReview com fonte, confiança, freshness e score em parcelas"
-    status: pending
+    when: "Um sinal novo toca a área de um território com a flag INTELLIGENCEENABLED e tem nota >= Intelligence:ReviewThreshold (40) e ainda vale"
+    then: "o sistema grava a correlação e abre WorkItem SignalReview com fonte, confiança, validade e a nota em parcelas (gravidade, confiança da fonte, área no território); território sem a flag não recebe nada"
+    status: covered
+    covered_by: "FullyQualifiedName~Arah.Tests.Api.SignalReviewHttpIntegrationTests.ReviewThenPublish_EndToEnd|FullyQualifiedName~Arah.Tests.Api.SignalReviewHttpIntegrationTests.TerritoryWithoutTheFlag_GetsNoReview|FullyQualifiedName~Arah.Tests.Intelligence.SignalReviewDomainTests.Correlation_CoversTheTerritory_AndScoreIsDeterministicWithParts"
   - id: AC-TI-201-2
-    when: "Quando o revisor submete outcome approve|adjust|reject"
-    then: "reject e adjust exigem justificativa; a decisão fica auditada com ator e policySnapshot"
-    status: pending
+    when: "A curadoria submete APPROVE, ADJUST ou REJECT"
+    then: "ADJUST e REJECT exigem justificativa (400 sem); quem não é da curadoria recebe 403; a decisão fica auditada com ator e o retrato da política (corte, validade, versão da nota)"
+    status: covered
+    covered_by: "FullyQualifiedName~Arah.Tests.Intelligence.SignalReviewDomainTests.AcTi2012_JustificationRequired_ForAdjustAndReject|FullyQualifiedName~Arah.Tests.Api.SignalReviewHttpIntegrationTests.ReviewThenPublish_EndToEnd"
   - id: AC-TI-201-3
-    when: "Quando o sinal está stale ou expired"
-    then: "o sistema bloqueia aprovação (invariante de domínio)"
-    status: pending
+    when: "O sinal está vencido ou velho demais (Intelligence:StaleAfterHours sem validade)"
+    then: "aprovar e ajustar são bloqueados (400); a varredura tira da fila o item que venceu esperando (cancelado, situação Expired)"
+    status: covered
+    covered_by: "FullyQualifiedName~Arah.Tests.Intelligence.SignalReviewDomainTests.AcTi2013_Freshness_ExpiredStaleAndFresh|FullyQualifiedName~Arah.Tests.Intelligence.SignalReviewDomainTests.AcTi2013_StaleOrExpiredCannotBeApproved_AndPublishingNeedsValidity|FullyQualifiedName~Arah.Tests.Api.SignalReviewHttpIntegrationTests.NoValidity_NeedsAdjustWithValidity_AndExpiredLeavesTheQueue"
   - id: AC-TI-201-4
-    when: "Quando chega segunda decisão para o mesmo sinal com Idempotency-Key distinta ou repetida"
-    then: "a segunda decisão retorna 409 already_reviewed; a primeira permanece"
-    status: pending
+    when: "Chega uma segunda decisão para o mesmo sinal"
+    then: "retorna 409 already_reviewed e a primeira permanece (a gravação só acontece se a situação ainda é InReview)"
+    status: covered
+    covered_by: "FullyQualifiedName~Arah.Tests.Api.SignalReviewHttpIntegrationTests.ReviewThenPublish_EndToEnd|FullyQualifiedName~Arah.Tests.Api.SignalReviewHttpIntegrationTests.NoValidity_NeedsAdjustWithValidity_AndExpiredLeavesTheQueue"
   - id: AC-TI-201-5
-    when: "Quando o sistema tenta promover o sinal a Published após SignalReview"
-    then: "Publicação exige PublicationDecision humana ou allowlist objetiva com selo de autopublicação"
-    status: pending
+    when: "O sinal é promovido a publicado"
+    then: "só com a decisão humana de aprovar/ajustar (PublicationDecision) ou pela allowlist Intelligence:AutoPublishCategories (vazia por padrão), com selo de autopublicação"
+    status: covered
+    covered_by: "FullyQualifiedName~Arah.Tests.Api.SignalReviewHttpIntegrationTests.ReviewThenPublish_EndToEnd"
 
 harness:
   commands:
     - "dotnet build Arah.sln --configuration Release"
-    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~Intelligence"
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~Arah.Tests.Intelligence|FullyQualifiedName~SignalReviewHttpIntegrationTests\""
   agents:
     - backend
     - spec-steward
@@ -47,17 +52,12 @@ links:
   handoff:
     - docs/handoff/inteligencia-territorial/Inteligencia Territorial - Handoff de Desenvolvimento.dc.html
     - docs/handoff/inteligencia-territorial/Inteligencia Territorial - Roadmap e Backlog.dc.html
-  # Planejado em TI-2 (ainda não implementado — status draft / AC pending).
-  # Ao implementar: promover status→covered com covered_by e criar as classes abaixo.
   tests:
-    - "FullyQualifiedName~SignalReviewDomainTests (AC-TI-201-1, AC-TI-201-2, AC-TI-201-3, AC-TI-201-5)"
-    - "FullyQualifiedName~SignalReviewHttpIntegrationTests (AC-TI-201-4 409 already_reviewed; AC-TI-201-2 HTTP)"
+    - "FullyQualifiedName~Arah.Tests.Intelligence.SignalReviewDomainTests"
+    - "FullyQualifiedName~Arah.Tests.Api.SignalReviewHttpIntegrationTests"
 
 guardrails:
   - territory-first
   - no-secrets-in-repo
   - sync-docs-on-behavior-change
   - human-review-before-publish
-
-blocked_by:
-  - TI-1

@@ -39,4 +39,33 @@ public interface IIntelligenceStore
     Task RecordProviderHealthAsync(string providerKey, ProviderHealth health, CancellationToken cancellationToken);
 
     Task<IReadOnlyDictionary<string, ProviderHealth>> ListProviderHealthAsync(CancellationToken cancellationToken);
+
+    Task<ExternalSignal?> GetSignalAsync(Guid id, CancellationToken cancellationToken);
+
+    /// <summary>Grava a correlação sinal-território; <c>false</c> se o par já existe.</summary>
+    Task<bool> TryAddMatchAsync(SignalTerritoryMatch match, CancellationToken cancellationToken);
+
+    Task<SignalTerritoryMatch?> GetMatchAsync(Guid id, CancellationToken cancellationToken);
+
+    Task<SignalTerritoryMatch?> GetMatchByWorkItemAsync(Guid workItemId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Grava a nova situação só se a atual ainda é <paramref name="expectedStatus"/> (duas decisões ao
+    /// mesmo tempo: só a primeira grava). Devolve se gravou.
+    /// </summary>
+    Task<bool> TryUpdateMatchAsync(SignalTerritoryMatch match, SignalMatchStatus expectedStatus, CancellationToken cancellationToken);
+
+    /// <summary>Correlações ainda na fila da curadoria (para a varredura de validade e prazo).</summary>
+    Task<IReadOnlyList<SignalTerritoryMatch>> ListMatchesInReviewAsync(int limit, CancellationToken cancellationToken);
+
+    /// <summary>Correlações do território nas situações pedidas (mais recentes primeiro).</summary>
+    Task<IReadOnlyList<SignalTerritoryMatch>> ListMatchesByTerritoryAsync(Guid territoryId, IReadOnlyCollection<SignalMatchStatus> statuses, int limit, CancellationToken cancellationToken);
+
+    /// <summary>Alertas publicados ainda no ar, de todos os territórios (para a varredura de validade).</summary>
+    Task<IReadOnlyList<SignalTerritoryMatch>> ListPublishedMatchesAsync(int limit, CancellationToken cancellationToken);
+
+    /// <summary>Acrescenta um registro à linha do tempo do alerta (nunca edita).</summary>
+    Task AddAlertUpdateAsync(AlertUpdate update, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<AlertUpdate>> ListAlertUpdatesAsync(Guid matchId, CancellationToken cancellationToken);
 }

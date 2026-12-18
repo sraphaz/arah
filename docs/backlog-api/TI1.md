@@ -5,7 +5,7 @@
 **Trilha**: Inteligência Territorial  
 **Depende de**: TI-0 (fixtures; jurídico pode seguir em paralelo)  
 **Ancora fases**: [FASE44](./FASE44.md) (integrações), baseline [FASE4](./FASE4.md)  
-**Status**: 🔄 1ª entrega (2026-12-17) — ingestão, normalização, dedup, cota, emergência e adaptador World Monitor (fixtures; REST opcional); specs [TI-101](../specs/features/TI-101-ingestao-sinais.spec.yaml), [TI-102](../specs/features/TI-102-cota-emergencia.spec.yaml), [TI-103](../specs/features/TI-103-adapter-world-monitor.spec.yaml)  
+**Status**: ✅ Entregue (1ª entrega 2026-12-17; flag por território 2026-12-18) — ingestão, normalização, dedup, cota, emergência e adaptador World Monitor (fixtures; REST opcional); specs [TI-101](../specs/features/TI-101-ingestao-sinais.spec.yaml), [TI-102](../specs/features/TI-102-cota-emergencia.spec.yaml), [TI-103](../specs/features/TI-103-adapter-world-monitor.spec.yaml)  
 **Handoff**: [Handoff de Desenvolvimento](../handoff/inteligencia-territorial/Inteligencia%20Territorial%20-%20Handoff%20de%20Desenvolvimento.dc.html) · [Integração WM](../handoff/inteligencia-territorial/Inteligencia%20Territorial%20-%20Integracao%20World%20Monitor.dc.html)
 
 ---
@@ -57,7 +57,7 @@ Intelligence__DefaultDailyQuota=200
 Intelligence__QuotaAlarmRatio=0.8
 ```
 
-**Fica para a próxima entrega da TI-1**: flags por território (`INTELLIGENCE`, `INTELLIGENCE_CATEGORY_*`), que entram junto com a caixa da curadoria (TI-2), quando há o que mostrar; o rollup do ledger (hoje a cota já é por dia); e o job de drift do contrato (TI-701).
+**Complemento (2026-12-18)**: a flag por território entrou como `INTELLIGENCEENABLED` (Funções do território), junto com a TI-2. Flags por categoria não entraram: a allowlist de publicação automática por categoria (`Intelligence:AutoPublishCategories`) cobre o caso. O ledger já é por dia (sem rollup necessário); o drift do contrato fica na TI-701.
 
 ## Referências
 

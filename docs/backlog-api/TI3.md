@@ -5,7 +5,7 @@
 **Trilha**: Inteligência Territorial  
 **Depende de**: [TI2](./TI2.md)  
 **Ancora fases**: [FASE24](./FASE24.md) (saúde/alertas), alertas/feed/mapa existentes  
-**Status**: ⏳ Pendente
+**Status**: ✅ Entregue (2026-12-18) — alerta no feed e no mapa com bloco de fonte, notificação por preferência, linha do tempo e encerramento; spec [TI-301](../specs/features/TI-301-publicacao-alerta.spec.yaml)
 
 ---
 
@@ -29,14 +29,26 @@ O ciclo chega à comunidade: brief territorial, alerta enriquecido, mapa, feed e
 
 ## Critérios de aceite
 
-- [ ] Publicar gera alerta + post ALERT + notificação por preferência
-- [ ] Bloco de fonte em 100% dos alertas derivados de provedor
-- [ ] Publicar sem validade → bloqueio; stale bloqueia publicação
-- [ ] Timeline registra updates (não edita in-place)
-- [ ] Cenário Socorro passos 1–7 end-to-end com seed
-- [ ] Push FCM pendente: in-app + feed aceitos como entrega
+- [x] Publicar gera alerta + post ALERT + notificação por preferência
+- [x] Bloco de fonte em 100% dos alertas derivados de provedor
+- [x] Publicar sem validade → bloqueio; stale bloqueia publicação
+- [x] Timeline registra updates (não edita in-place)
+- [x] Cenário Socorro de ponta a ponta (teste `SignalReviewHttpIntegrationTests`: sinal → fila → ajuste → alerta no feed/mapa → notificação → atualização → encerramento)
+- [x] Push FCM pendente: in-app + feed aceitos como entrega
 
 ---
+
+## O que entrou (2026-12-18)
+
+- **Publicação** (`IntelligencePublisher`): post `Alert` no feed com âncora no mapa (centro da área do sinal), tags `alerta` e `inteligencia`, título e gravidade ajustados pela curadoria, validade e o **bloco de fonte** (`Fonte: {atribuição} — {link}`). Sem validade não publica.
+- **Notificação** `intelligence.alert` para as pessoas do território; o despacho respeita a preferência "alertas".
+- **Linha do tempo** (`alert_updates`): só acrescenta (`Published`, `Update`, `Resolved`, `Expired`).
+- **Jornada BFF** `intelligence`: `GET {territoryId}/intelligence/alerts`, `GET .../alerts/{id}` (com a linha do tempo) e `POST .../alerts/{id}/updates` (curadoria; `resolved` encerra).
+- **Encerramento**: o alerta sai do feed e do mapa quando a curadoria encerra ou quando vence (varredura).
+- **Allowlist** `Intelligence:AutoPublishCategories` (vazia por padrão): publica sem revisão, com selo "Publicado automaticamente".
+- **App**: tela do alerta (gravidade, validade, resumo, bloco de fonte, linha do tempo; curadoria adiciona atualização e encerra), aberta pelo post do feed ("Ver alerta, fonte e atualizações").
+
+O "editor de brief" é o ajuste na decisão (título, resumo, gravidade, validade); não há entidade `territorial_briefs` separada. Preferências: usa a de alertas que já existe.
 
 ## Referências
 

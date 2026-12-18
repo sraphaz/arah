@@ -4842,6 +4842,137 @@ class AppLocalizationsPt extends AppLocalizations {
   String get territoryProposalTypeLabel => 'Proposta de território';
 
   @override
+  String signalScore(String score) {
+    return 'nota $score';
+  }
+  @override
+  String get signalReviewTypeLabel => 'Sinal externo';
+
+  @override
+  String get signalNoValidity => 'sem validade informada';
+
+  @override
+  String signalValidUntil(String date) {
+    return 'válido até $date';
+  }
+  @override
+  String signalSource(String source) {
+    return 'Fonte: $source';
+  }
+  @override
+  String get signalPublished => 'Alerta publicado no território';
+
+  @override
+  String get signalAlreadyReviewed => 'Esse sinal já foi decidido por outra pessoa da curadoria';
+
+  @override
+  String get signalDecisionTitle => 'Decidir sinal';
+
+  @override
+  String get signalApprove => 'Aprovar';
+
+  @override
+  String get signalAdjust => 'Ajustar';
+
+  @override
+  String get signalTitleLabel => 'Título';
+
+  @override
+  String get signalSummaryLabel => 'Resumo';
+
+  @override
+  String get signalSeverityLabel => 'Gravidade';
+
+  @override
+  String get signalSeverityInfo => 'Informativo';
+
+  @override
+  String get signalSeverityWatch => 'Atenção';
+
+  @override
+  String get signalSeverityWarning => 'Alerta';
+
+  @override
+  String get signalSeverityEmergency => 'Emergência';
+
+  @override
+  String get signalValidFor => 'O sinal veio sem validade. Vale por:';
+
+  @override
+  String signalHours(String hours) {
+    return '$hours h';
+  }
+  @override
+  String get signalNotesOptional => 'Comentário (opcional)';
+
+  @override
+  String get signalNotesRequired => 'Justificativa (obrigatória)';
+
+  @override
+  String get signalJustificationRequired => 'Escreva a justificativa';
+
+  @override
+  String get signalPublish => 'Publicar no território';
+
+  @override
+  String get intelligenceAlertTitle => 'Alerta do território';
+
+  @override
+  String get intelligenceAlertLoadError => 'Não foi possível carregar o alerta';
+
+  @override
+  String get intelligenceAlertNotFound => 'Alerta não encontrado';
+
+  @override
+  String get intelligenceUpdateAdded => 'Atualização publicada';
+
+  @override
+  String get intelligenceAddUpdate => 'Adicionar atualização';
+
+  @override
+  String get intelligenceUpdateHint => 'O que mudou?';
+
+  @override
+  String get intelligenceResolve => 'Encerrar o alerta (some do feed e do mapa)';
+
+  @override
+  String get intelligenceActive => 'No ar';
+
+  @override
+  String get intelligenceEnded => 'Encerrado';
+
+  @override
+  String get intelligenceAutoPublished => 'Publicado automaticamente';
+
+  @override
+  String get intelligenceTimeline => 'LINHA DO TEMPO';
+
+  @override
+  String get intelligenceKindPublished => 'Publicado';
+
+  @override
+  String get intelligenceKindUpdate => 'Atualização';
+
+  @override
+  String get intelligenceKindResolved => 'Encerrado';
+
+  @override
+  String get intelligenceKindExpired => 'Venceu';
+
+  @override
+  String get intelligenceOpenAlert => 'Ver alerta, fonte e atualizações';
+
+  @override
+  String get featureIntelligence => 'Inteligência territorial';
+
+  @override
+  String get featureIntelligenceDetail => 'Alertas de fontes externas (clima, desastres) chegam à curadoria para aprovar antes de publicar';
+
+
+
+
+
+  @override
   String get wellnessActionError => 'Não deu certo. Tente de novo.';
 
   @override

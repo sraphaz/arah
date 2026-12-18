@@ -117,6 +117,29 @@ class ModerationNotifier extends StateNotifier<ModerationState> {
     await refresh();
   }
 
+  /// Decide um sinal externo (aprovar publica no território).
+  Future<void> decideSignal(
+    WorkItem item, {
+    required String outcome,
+    String? notes,
+    String? title,
+    String? summary,
+    String? severity,
+    DateTime? validUntilUtc,
+  }) async {
+    await _repo.decideSignalReview(
+      territoryId: _requireTerritoryId(),
+      workItemId: item.id,
+      outcome: outcome,
+      notes: notes,
+      title: title,
+      summary: summary,
+      severity: severity,
+      validUntilUtc: validUntilUtc,
+    );
+    await refresh();
+  }
+
   Future<int> downloadEvidence(WorkItem item) async {
     final territoryId = _requireTerritoryId();
     final evidenceId = item.evidenceId;

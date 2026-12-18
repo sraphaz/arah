@@ -25,6 +25,24 @@ public sealed class IntelligenceOptions
 
     public static readonly double[] PilotArea = { -46.75, -22.75, -46.35, -22.45 };
 
+    /// <summary>Nota mínima (0 a 100) para o sinal abrir item na fila da curadoria (TI-2).</summary>
+    public int ReviewThreshold { get; set; } = 40;
+
+    /// <summary>Sinal sem validade informada fica velho demais para aprovar depois destas horas.</summary>
+    public int StaleAfterHours { get; set; } = 24;
+
+    /// <summary>Prazo para a curadoria decidir; depois disso o item é marcado como atrasado.</summary>
+    public int ReviewSlaHours { get; set; } = 6;
+
+    /// <summary>
+    /// Categorias publicadas sem revisão humana (allowlist objetiva, com selo de autopublicação). Vazia
+    /// por padrão: tudo passa pela curadoria.
+    /// </summary>
+    public string[] AutoPublishCategories { get; set; } = Array.Empty<string>();
+
+    /// <summary>Usuário de sistema que abre os itens de revisão e encerra os vencidos.</summary>
+    public static readonly Guid SystemUserId = Guid.Parse("00000000-0000-0000-0000-00000000a1e7");
+
     /// <summary>Provedores por chave (ex.: <c>world-monitor</c>).</summary>
     public Dictionary<string, IntelligenceProviderOptions> Providers { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 

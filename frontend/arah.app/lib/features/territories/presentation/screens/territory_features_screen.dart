@@ -20,8 +20,8 @@ class TerritoryFeature {
   final String Function(AppLocalizations) detail;
 }
 
-/// Recursos que fazem sentido para a curadoria decidir, na ordem da tela. Território novo nasce
-/// sem nenhum ligado: sem esta tela, mercado, chat e conexões ficavam inacessíveis pelo app.
+/// Recursos que fazem sentido para a curadoria decidir, na ordem da tela. Território novo nasce com o
+/// básico ligado (avisos, eventos, mercado, fotos e conexões); o resto a curadoria liga aqui.
 final territoryFeatureList = <TerritoryFeature>[
   TerritoryFeature('MARKETPLACEENABLED', 'storefront', ArahTone.water,
       (l) => l.featureMarketplace, (l) => l.featureMarketplaceDetail),
@@ -35,6 +35,8 @@ final territoryFeatureList = <TerritoryFeature>[
   TerritoryFeature('CONNECTIONSENABLED', 'group', ArahTone.event,
       (l) => l.featureConnections, (l) => l.featureConnectionsDetail),
   TerritoryFeature('ALERTPOSTS', 'warning', ArahTone.alert, (l) => l.featureAlertPosts, (l) => l.featureAlertPostsDetail),
+  TerritoryFeature('INTELLIGENCEENABLED', 'verified', ArahTone.alert,
+      (l) => l.featureIntelligence, (l) => l.featureIntelligenceDetail),
   TerritoryFeature('EVENTPOSTS', 'event', ArahTone.event, (l) => l.featureEventPosts, (l) => l.featureEventPostsDetail),
   TerritoryFeature('MEDIAIMAGESENABLED', 'photo_camera', ArahTone.neutral,
       (l) => l.featureImages, (l) => l.featureImagesDetail),

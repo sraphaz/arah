@@ -9,6 +9,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — Login com Google no app web (2026-12-18)
+
+- No navegador, "Entrar com Google" quebrava com "Null check operator used on a null value": o build web não trazia a configuração do Firebase. Agora o app web lê a configuração do próprio Firebase Hosting (`/__/firebase/init.json`, servido quando o projeto tem um app web registrado) e entra com o popup do Firebase (sem client ID no build). Sem Firebase configurado, a tela diz que o login com Google está indisponível em vez de quebrar.
+- Pré-requisito no projeto: um app web registrado no Firebase (`infrastructure/gcp-free/README.md`).
+
 ### Adicionado — Inteligência Territorial: política do território, contrato do provedor e demonstração (2026-12-18)
 
 - **Política por território (TI-202)**: cada território escolhe as categorias que entram (clima, desastres, infraestrutura, deslocamento, saúde, notícias, outros), a nota mínima para ir à fila, o prazo da curadoria, a partir de que gravidade as pessoas são avisadas e quais categorias publicam sem revisão. Categorias sensíveis nunca publicam sozinhas. Sem política gravada vale o modelo do piloto. Todo mundo vê; a curadoria muda; cada mudança fica no histórico com o antes e o depois. Tela "Política da inteligência" no app (Funções do território → Inteligência).

@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
@@ -52,19 +53,40 @@ class AuthRepository {
 
   /// Login com Google: Google Sign-In → Firebase Auth → BFF auth/social (externalId = Firebase UID).
   Future<AuthSession?> loginWithGoogle() async {
-    final googleSignIn = GoogleSignIn(
-      scopes: ['email', 'profile'],
-      clientId: config.googleSignInClientId,
-    );
-    final account = await googleSignIn.signIn();
-    if (account == null) return null;
+    // Sem Firebase configurado (build sem as variáveis), diz isso em vez de quebrar.
+    if (Firebase.apps.isEmpty) {
+      throw ApiException('Login com Google indisponível nesta versão. Entre com e-mail.');
+    }
 
-    final auth = await account.authentication;
-    final credential = GoogleAuthProvider.credential(
-      accessToken: auth.accessToken,
-      idToken: auth.idToken,
-    );
-    final userCredential = await FirebaseAuth.instance.signInWithCredential(credential);
+    final UserCredential userCredential;
+    if (kIsWeb) {
+      // Navegador: popup do próprio Firebase (não precisa de client ID no build).
+      final provider = GoogleAuthProvider()
+        ..addScope('email')
+        ..addScope('profile')
+        ..setCustomParameters({'prompt': 'select_account'});
+      try {
+        userCredential = await FirebaseAuth.instance.signInWithPopup(provider);
+      } on FirebaseAuthException catch (e) {
+        // Fechou o popup ou abriu outro: não é erro.
+        if (e.code == 'popup-closed-by-user' || e.code == 'cancelled-popup-request') return null;
+        rethrow;
+      }
+    } else {
+      final googleSignIn = GoogleSignIn(
+        scopes: ['email', 'profile'],
+        clientId: config.googleSignInClientId,
+      );
+      final account = await googleSignIn.signIn();
+      if (account == null) return null;
+
+      final auth = await account.authentication;
+      final credential = GoogleAuthProvider.credential(
+        accessToken: auth.accessToken,
+        idToken: auth.idToken,
+      );
+      userCredential = await FirebaseAuth.instance.signInWithCredential(credential);
+    }
     final firebaseUser = userCredential.user;
     if (firebaseUser == null) throw ApiException('Firebase não retornou usuário');
 

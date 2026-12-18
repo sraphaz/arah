@@ -191,6 +191,8 @@ python3 deploy-web-hosting.py "$PROJECT_ID" <url-do-zip>  # ou uma release espec
 python3 deploy-web-hosting.py "$PROJECT_ID" --site <site>  # outro site do mesmo projeto
 ```
 
+**Login com Google no navegador**: o app web lê a configuração do Firebase do próprio Hosting (`https://<PROJECT_ID>.web.app/__/firebase/init.json`) e entra pelo popup do Firebase. Para isso o projeto precisa de um app web registrado no Firebase (console do Firebase → Configurações do projeto → Seus apps → Web; `firebase-public-config.sh` mostra o `FIREBASE_WEB_APP_ID`) e do provedor Google ligado em Authentication. Os domínios `<PROJECT_ID>.web.app` e `<PROJECT_ID>.firebaseapp.com` já vêm autorizados.
+
 O plano Spark do Hosting cobre 10 GB de armazenamento e 360 MB/dia de transferência; o piloto fica bem abaixo disso.
 
 ## Limites e riscos conhecidos

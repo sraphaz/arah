@@ -32,7 +32,9 @@ void main() async {
 Future<void> _runApp() async {
   try {
     // Configuração do build (--dart-define) quando houver; senão, os arquivos da plataforma.
-    await Firebase.initializeApp(options: FirebaseConfig.currentPlatform());
+    // No navegador, sem configuração no build, usa a do Firebase Hosting (login com Google precisa dela).
+    final options = FirebaseConfig.currentPlatform() ?? await FirebaseConfig.webFromHosting();
+    await Firebase.initializeApp(options: options);
   } catch (_) {
     // Firebase não configurado (ex.: Web sem options, ou google-services.json ausente).
   }

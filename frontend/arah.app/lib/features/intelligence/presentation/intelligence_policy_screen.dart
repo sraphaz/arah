@@ -367,9 +367,9 @@ class _History extends StatelessWidget {
         if (changes.isEmpty)
           ArahSettingsRow(symbol: 'pending_actions', tone: ArahTone.neutral, label: l10n.intelligencePolicyNoChanges)
         else
-          for (final c in changes)
+          for (final (i, c) in changes.indexed)
             ArahSettingsRow(
-              key: const ValueKey('policy-change'),
+              key: ValueKey('policy-change-$i'),
               symbol: 'pending_actions',
               tone: ArahTone.neutral,
               label: date.format(c.changedAt),

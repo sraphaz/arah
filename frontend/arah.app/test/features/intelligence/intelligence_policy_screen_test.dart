@@ -113,7 +113,7 @@ void main() {
     expect(find.byKey(const Key('policy-save')), findsNothing);
     final toggle = tester.widget<Switch>(find.byKey(const ValueKey('policy-category-switch-clima')));
     expect(toggle.onChanged, isNull);
-    await tester.scrollUntilVisible(find.byKey(const ValueKey('policy-change')), 200, scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('policy-change-')), 200, scrollable: find.byType(Scrollable).first);
     expect(find.textContaining('nota mínima 40 → 70'), findsOneWidget);
     expect(find.byKey(const Key('run-scenario')), findsNothing);
   });

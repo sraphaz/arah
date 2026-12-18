@@ -80,6 +80,13 @@ public sealed class PostEditService
             return Result<CommunityPost>.Failure("Only the post author can edit the post.");
         }
 
+        // Alerta de inteligência (TI-3): muda só pela linha do tempo, que acrescenta sem reescrever
+        // (e o bloco de fonte não pode sumir). Editar o post por aqui quebraria essas duas regras.
+        if (post.ReferenceType == Arah.Application.Services.Intelligence.IntelligencePublisher.ReferenceType)
+        {
+            return Result<CommunityPost>.Failure("Intelligence alerts change only through their timeline (alert updates), not by editing the post.");
+        }
+
         // O território pode travar a edição de posts (FeatureFlag.PostEditingDisabled).
         if (_featureFlags.IsEnabled(post.TerritoryId, FeatureFlag.PostEditingDisabled))
         {

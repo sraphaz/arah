@@ -45,6 +45,7 @@ namespace Arah.Infrastructure.Postgres.Migrations
                 CREATE INDEX IF NOT EXISTS "IX_signal_territory_matches_status" ON signal_territory_matches ("Status", "CreatedAtUtc");
                 CREATE UNIQUE INDEX IF NOT EXISTS "UX_signal_territory_matches_work_item" ON signal_territory_matches ("WorkItemId") WHERE "WorkItemId" IS NOT NULL;
                 CREATE INDEX IF NOT EXISTS "IX_signal_territory_matches_territory" ON signal_territory_matches ("TerritoryId", "Status");
+                CREATE INDEX IF NOT EXISTS "IX_signal_territory_matches_post" ON signal_territory_matches ("PublishedPostId") WHERE "PublishedPostId" IS NOT NULL;
 
                 -- Linha do tempo do alerta publicado (TI-3): só acrescenta, nunca edita.
                 CREATE TABLE IF NOT EXISTS alert_updates (

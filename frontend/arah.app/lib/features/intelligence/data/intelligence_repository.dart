@@ -89,12 +89,16 @@ class IntelligenceRepository {
     return TerritorialAlert.fromJson(data);
   }
 
-  /// O alerta de um post do feed (a lista traz o post de cada alerta).
+  /// O alerta de um post do feed, direto pela API (não depende da lista dos recentes).
   Future<TerritorialAlert?> byPost(String territoryId, String postId) async {
-    for (final a in await list(territoryId)) {
-      if (a.postId == postId) return get(territoryId, a.id);
+    try {
+      final response = await _client.get('intelligence', '$territoryId/intelligence/alerts/by-post/$postId');
+      final data = response.data;
+      return data is Map<String, dynamic> ? TerritorialAlert.fromJson(data) : null;
+    } on ApiException catch (e) {
+      if (e.statusCode == 404) return null;
+      rethrow;
     }
-    return null;
   }
 
   /// Curadoria acrescenta uma atualização; [resolved] encerra o alerta.

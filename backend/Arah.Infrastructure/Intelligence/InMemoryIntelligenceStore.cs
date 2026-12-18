@@ -127,11 +127,19 @@ public sealed class InMemoryIntelligenceStore : IIntelligenceStore
                 .OrderByDescending(m => m.DecidedAtUtc ?? m.CreatedAtUtc).Take(Math.Max(0, limit)).ToList());
     }
 
-    public Task<IReadOnlyList<SignalTerritoryMatch>> ListPublishedMatchesAsync(int limit, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<SignalTerritoryMatch>> ListMatchesByStatusAsync(IReadOnlyCollection<SignalMatchStatus> statuses, DateTime? validUntilAtOrBefore, int limit, CancellationToken cancellationToken)
     {
         lock (_lock)
-            return Task.FromResult<IReadOnlyList<SignalTerritoryMatch>>(
-                _matches.Where(m => m.Status == SignalMatchStatus.Published).Take(Math.Max(0, limit)).ToList());
+            return Task.FromResult<IReadOnlyList<SignalTerritoryMatch>>(_matches
+                .Where(m => statuses.Contains(m.Status)
+                    && (validUntilAtOrBefore is null || m.ValidUntilUtc is null || m.ValidUntilUtc <= validUntilAtOrBefore))
+                .OrderBy(m => m.ValidUntilUtc ?? DateTime.MinValue).ThenBy(m => m.CreatedAtUtc)
+                .Take(Math.Max(0, limit)).ToList());
+    }
+
+    public Task<SignalTerritoryMatch?> GetMatchByPostAsync(Guid postId, CancellationToken cancellationToken)
+    {
+        lock (_lock) return Task.FromResult(_matches.FirstOrDefault(m => m.PublishedPostId == postId));
     }
 
     public Task AddAlertUpdateAsync(AlertUpdate update, CancellationToken cancellationToken)

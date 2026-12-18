@@ -150,6 +150,20 @@ public sealed class SignalReviewHttpIntegrationTests
         Assert.False(alert.AutoPublished);
         var detailUrl = $"api/v1/territories/{territory.Id}/intelligence/alerts/{alert.Id}";
         Assert.Equal("Published", Assert.Single((await client.GetFromJsonAsync<AlertView>(detailUrl))!.Timeline).Kind);
+        // Do post do feed para o alerta, direto (o post tem o mesmo id do alerta).
+        Assert.Equal(alert.Id, (await client.GetFromJsonAsync<AlertView>($"api/v1/territories/{territory.Id}/intelligence/alerts/by-post/{view.PublishedPostId}"))!.Id);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"api/v1/territories/{territory.Id}/intelligence/alerts/by-post/{Guid.NewGuid()}")).StatusCode);
+
+        // O post do alerta não se edita nem se apaga pelo feed: muda só pela linha do tempo.
+        using (var scope = factory.Services.CreateScope())
+        {
+            var edits = scope.ServiceProvider.GetRequiredService<Arah.Application.Services.PostEditService>();
+            var edit = await edits.EditPostAsync(view.PublishedPostId!.Value, (await scope.ServiceProvider.GetRequiredService<IFeedRepository>().GetPostAsync(view.PublishedPostId.Value, CancellationToken.None))!.AuthorUserId,
+                "outro", "sem fonte", null, null, CancellationToken.None);
+            Assert.False(edit.IsSuccess);
+        }
+
+        Assert.Equal(HttpStatusCode.Conflict, (await client.DeleteAsync($"api/v1/feed/{view.PublishedPostId}?territoryId={territory.Id}")).StatusCode);
 
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", common);
         Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsJsonAsync($"{detailUrl}/updates", new { text = "oi" })).StatusCode);
@@ -212,5 +226,31 @@ public sealed class SignalReviewHttpIntegrationTests
         var signal = Signal("OFF-1", DateTime.UtcNow.AddHours(5));
         await scope.ServiceProvider.GetRequiredService<IIntelligenceStore>().TryAddSignalAsync(signal, CancellationToken.None);
         Assert.Equal(0, await scope.ServiceProvider.GetRequiredService<SignalAssessmentService>().AssessAsync(new[] { signal }, CancellationToken.None));
+    }
+
+    // AC-TI-301-1: publicação que parou no meio (decisão gravada, post não) é retomada pela varredura, sem duplicar.
+    [Fact]
+    public async Task StrandedPublication_IsResumedOnce_WithoutDuplicates()
+    {
+        var (factory, client, territory) = await SetupAsync();
+        using var _ = factory;
+        using var __ = client;
+        using var scope = factory.Services.CreateScope();
+        var store = scope.ServiceProvider.GetRequiredService<IIntelligenceStore>();
+        var signal = Signal("ST-1", DateTime.UtcNow.AddHours(4));
+        await store.TryAddSignalAsync(signal, CancellationToken.None);
+        var decidedAt = DateTime.UtcNow.AddMinutes(-10);
+        var match = new SignalTerritoryMatch(Guid.NewGuid(), signal.Id, territory.Id, 80, Array.Empty<ScorePart>(), SignalMatchStatus.Approved,
+            null, decidedAt, Guid.NewGuid(), decidedAt, null, null, null, null, null, null, null, signal.ExpiresAtUtc);
+        Assert.True(await store.TryAddMatchAsync(match, CancellationToken.None));
+
+        var sweep = scope.ServiceProvider.GetRequiredService<SignalReviewSweepService>();
+        Assert.Equal(1, (await sweep.SweepAsync(CancellationToken.None)).PublicationsResumed);
+        Assert.Equal(0, (await sweep.SweepAsync(CancellationToken.None)).PublicationsResumed);
+
+        var stored = await store.GetMatchAsync(match.Id, CancellationToken.None);
+        Assert.Equal(SignalMatchStatus.Published, stored!.Status);
+        Assert.Equal(match.Id, stored.PublishedPostId);
+        Assert.NotNull(await scope.ServiceProvider.GetRequiredService<IFeedRepository>().GetPostAsync(match.Id, CancellationToken.None));
     }
 }

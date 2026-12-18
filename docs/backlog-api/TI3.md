@@ -45,6 +45,7 @@ O ciclo chega à comunidade: brief territorial, alerta enriquecido, mapa, feed e
 - **Linha do tempo** (`alert_updates`): só acrescenta (`Published`, `Update`, `Resolved`, `Expired`).
 - **Jornada BFF** `intelligence`: `GET {territoryId}/intelligence/alerts`, `GET .../alerts/{id}` (com a linha do tempo) e `POST .../alerts/{id}/updates` (curadoria; `resolved` encerra).
 - **Encerramento**: o alerta sai do feed e do mapa quando a curadoria encerra ou quando vence (varredura).
+- **Publicação segura**: o post do alerta tem o mesmo id do alerta e é gravado (com mapa, auditoria e notificação) antes de o alerta virar "publicado"; se algo parar no meio, a varredura retoma sem duplicar. O post do alerta não se edita nem se apaga pelo feed (só pela linha do tempo). O app abre o alerta pelo post com `GET .../alerts/by-post/{postId}`.
 - **Allowlist** `Intelligence:AutoPublishCategories` (vazia por padrão): publica sem revisão, com selo "Publicado automaticamente".
 - **App**: tela do alerta (gravidade, validade, resumo, bloco de fonte, linha do tempo; curadoria adiciona atualização e encerra), aberta pelo post do feed ("Ver alerta, fonte e atualizações").
 

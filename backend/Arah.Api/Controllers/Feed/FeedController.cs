@@ -791,6 +791,12 @@ public sealed class FeedController : ControllerBase
             return BadRequest(new { error = "Only the post author can delete the post." });
         }
 
+        // Alerta de inteligência (TI-3) não some por aqui: a curadoria encerra pela linha do tempo.
+        if (post.ReferenceType == Arah.Application.Services.Intelligence.IntelligencePublisher.ReferenceType)
+        {
+            return Conflict(new { error = "alert_post", message = "Intelligence alerts are ended through their timeline (resolve), not deleted." });
+        }
+
         // Deletar mídias associadas
         await _mediaAttachmentRepository.DeleteByOwnerAsync(MediaOwnerType.Post, id, cancellationToken);
 

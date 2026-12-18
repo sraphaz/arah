@@ -61,8 +61,15 @@ public interface IIntelligenceStore
     /// <summary>Correlações do território nas situações pedidas (mais recentes primeiro).</summary>
     Task<IReadOnlyList<SignalTerritoryMatch>> ListMatchesByTerritoryAsync(Guid territoryId, IReadOnlyCollection<SignalMatchStatus> statuses, int limit, CancellationToken cancellationToken);
 
-    /// <summary>Alertas publicados ainda no ar, de todos os territórios (para a varredura de validade).</summary>
-    Task<IReadOnlyList<SignalTerritoryMatch>> ListPublishedMatchesAsync(int limit, CancellationToken cancellationToken);
+    /// <summary>
+    /// Correlações de todos os territórios nas situações pedidas, para as varreduras. Com
+    /// <paramref name="validUntilAtOrBefore"/>, só as que já venceram (o filtro vem antes do limite,
+    /// para que os vencidos não fiquem escondidos atrás dos que ainda valem). Mais antigas primeiro.
+    /// </summary>
+    Task<IReadOnlyList<SignalTerritoryMatch>> ListMatchesByStatusAsync(IReadOnlyCollection<SignalMatchStatus> statuses, DateTime? validUntilAtOrBefore, int limit, CancellationToken cancellationToken);
+
+    /// <summary>Correlação cujo alerta virou o post informado (abre o alerta a partir do feed).</summary>
+    Task<SignalTerritoryMatch?> GetMatchByPostAsync(Guid postId, CancellationToken cancellationToken);
 
     /// <summary>Acrescenta um registro à linha do tempo do alerta (nunca edita).</summary>
     Task AddAlertUpdateAsync(AlertUpdate update, CancellationToken cancellationToken);

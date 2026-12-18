@@ -112,27 +112,35 @@ public sealed class IntelligencePublisher : ISignalPublisher
         if (autoPublished) content.AppendLine("Publicado automaticamente pela política do território.");
         content.AppendLine().Append(SourceBlock(signal));
 
-        var post = new CommunityPost(Guid.NewGuid(), decided.TerritoryId, decidedByUserId, title, Truncate(content.ToString(), 4000),
-            PostType.Alert, PostVisibility.Public, PostStatus.Published, null, now,
-            referenceType: ReferenceType, referenceId: decided.Id,
-            tags: new[] { "alerta", "inteligencia", signal.Category });
-        await _feed.AddPostAsync(post, ct);
-        if (_anchors is not null)
+        // O post tem o mesmo id do alerta: se uma publicação anterior gravou o post e parou antes de
+        // marcar o alerta, publicar de novo encontra o post e só conclui (sem duplicar nem notificar de novo).
+        var postId = decided.Id;
+        if (await _feed.GetPostAsync(postId, ct) is null)
         {
-            var (lat, lon) = ((signal.Area.South + signal.Area.North) / 2, (signal.Area.West + signal.Area.East) / 2);
-            await _anchors.AddAsync(new[] { new PostGeoAnchor(Guid.NewGuid(), post.Id, lat, lon, Arah.Application.Common.Constants.Posts.PostAnchorType, now) }, ct);
+            var post = new CommunityPost(postId, decided.TerritoryId, decidedByUserId, title, Truncate(content.ToString(), 4000),
+                PostType.Alert, PostVisibility.Public, PostStatus.Published, null, now,
+                referenceType: ReferenceType, referenceId: decided.Id,
+                tags: new[] { "alerta", "inteligencia", signal.Category });
+            await _feed.AddPostAsync(post, ct);
+            if (_anchors is not null)
+            {
+                var (lat, lon) = ((signal.Area.South + signal.Area.North) / 2, (signal.Area.West + signal.Area.East) / 2);
+                await _anchors.AddAsync(new[] { new PostGeoAnchor(Guid.NewGuid(), postId, lat, lon, Arah.Application.Common.Constants.Posts.PostAnchorType, now) }, ct);
+            }
+
+            if (_audit is not null)
+                await _audit.LogAsync(new AuditEntry("intelligence.alert.published", decidedByUserId, decided.TerritoryId, decided.Id, now), ct);
+            await NotifyAsync(decided.TerritoryId, decided.Id, postId, title, summary, now, ct);
+            // Post, mapa, auditoria e notificação gravados juntos ANTES de marcar o alerta como publicado.
+            if (_unitOfWork is not null) await _unitOfWork.CommitAsync(ct);
+            _cache?.InvalidateFeedCache(decided.TerritoryId);
         }
 
-        var published = decided with { Status = SignalMatchStatus.Published, PublishedPostId = post.Id };
+        var published = decided with { Status = SignalMatchStatus.Published, PublishedPostId = postId };
         if (!await _store.TryUpdateMatchAsync(published, decided.Status, ct)) return null;
 
         await _store.AddAlertUpdateAsync(new AlertUpdate(Guid.NewGuid(), decided.Id, decided.TerritoryId, AlertUpdateKind.Published,
             autoPublished ? "Publicado automaticamente pela política do território." : "Publicado pela curadoria.", decidedByUserId, now), ct);
-        if (_audit is not null)
-            await _audit.LogAsync(new AuditEntry("intelligence.alert.published", decidedByUserId, decided.TerritoryId, decided.Id, now), ct);
-        await NotifyAsync(decided.TerritoryId, decided.Id, post.Id, title, summary, now, ct);
-        if (_unitOfWork is not null) await _unitOfWork.CommitAsync(ct);
-        _cache?.InvalidateFeedCache(decided.TerritoryId);
         return published;
     }
 
@@ -153,6 +161,13 @@ public sealed class IntelligencePublisher : ISignalPublisher
         if (match is null || match.TerritoryId != territoryId || match.Status is not (SignalMatchStatus.Published or SignalMatchStatus.Ended))
             return null;
         return await ViewAsync(match, withTimeline: true, ct);
+    }
+
+    /// <summary>Alerta a partir do post do feed (sem depender da lista dos recentes).</summary>
+    public async Task<TerritorialAlertView?> GetByPostAsync(Guid territoryId, Guid postId, CancellationToken ct)
+    {
+        var match = await _store.GetMatchByPostAsync(postId, ct);
+        return match is null ? null : await GetAsync(territoryId, match.Id, ct);
     }
 
     /// <summary>
@@ -181,12 +196,37 @@ public sealed class IntelligencePublisher : ISignalPublisher
         return AlertUpdateStatus.Done;
     }
 
+    /// <summary>
+    /// Retoma publicações que pararam no meio (decisão gravada, alerta não publicado): publica de novo
+    /// (o post não duplica) ou, se a validade já passou, marca como vencido. Devolve quantas retomou.
+    /// </summary>
+    public async Task<int> ResumeStrandedAsync(TimeSpan olderThan, CancellationToken ct)
+    {
+        var now = _clock();
+        var resumed = 0;
+        foreach (var match in await _store.ListMatchesByStatusAsync(new[] { SignalMatchStatus.Approved, SignalMatchStatus.Adjusted }, null, 200, ct))
+        {
+            if (match.DecidedAtUtc is { } decidedAt && now - decidedAt < olderThan) continue; // pode estar publicando agora
+            var signal = await _store.GetSignalAsync(match.SignalId, ct);
+            if (signal is null || match.ValidUntilUtc is not { } until || until <= now)
+            {
+                await _store.TryUpdateMatchAsync(match with { Status = SignalMatchStatus.Expired }, match.Status, ct);
+                continue;
+            }
+
+            if (await PublishAsync(match, signal, match.DecidedByUserId ?? IntelligenceOptions.SystemUserId, ct) is not null) resumed++;
+        }
+
+        return resumed;
+    }
+
     /// <summary>Encerra os alertas vencidos (varredura). Devolve quantos encerrou.</summary>
     public async Task<int> EndExpiredAsync(CancellationToken ct)
     {
         var now = _clock();
         var ended = 0;
-        foreach (var match in await _store.ListPublishedMatchesAsync(500, ct))
+        // O filtro de vencidos vem do banco antes do limite: vencidos não ficam atrás dos que ainda valem.
+        foreach (var match in await _store.ListMatchesByStatusAsync(new[] { SignalMatchStatus.Published }, now, 500, ct))
         {
             if (match.ValidUntilUtc is { } until && until > now) continue;
             if (!await EndAsync(match, now, ct)) continue;
@@ -202,11 +242,15 @@ public sealed class IntelligencePublisher : ISignalPublisher
 
     private async Task<bool> EndAsync(SignalTerritoryMatch match, DateTime now, CancellationToken ct)
     {
-        if (!await _store.TryUpdateMatchAsync(match with { Status = SignalMatchStatus.Ended }, SignalMatchStatus.Published, ct))
-            return false;
+        // Tira o post do feed e do mapa e grava ANTES de marcar o alerta como encerrado: se parar no
+        // meio, o alerta continua no ar e a próxima tentativa (ou a varredura) termina o serviço.
         if (match.PublishedPostId is { } postId)
+        {
             await _feed.UpdateStatusAsync(postId, PostStatus.Hidden, ct);
-        return true;
+            if (_unitOfWork is not null) await _unitOfWork.CommitAsync(ct);
+        }
+
+        return await _store.TryUpdateMatchAsync(match with { Status = SignalMatchStatus.Ended }, SignalMatchStatus.Published, ct);
     }
 
     private async Task<TerritorialAlertView?> ViewAsync(SignalTerritoryMatch m, bool withTimeline, CancellationToken ct)

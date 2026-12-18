@@ -50,6 +50,18 @@ public sealed class TerritoryIntelligenceAlertsController : ControllerBase
         return await _alerts.GetAsync(territoryId, alertId, cancellationToken) is { } view ? Ok(view) : NotFound();
     }
 
+    /// <summary>Detalhe a partir do post do feed (o alerta que virou aquele post).</summary>
+    [HttpGet("by-post/{postId:guid}")]
+    [ProducesResponseType(typeof(TerritorialAlertView), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetByPost(Guid territoryId, Guid postId, CancellationToken cancellationToken)
+    {
+        var user = await _currentUserAccessor.GetAsync(Request, cancellationToken);
+        if (user.Status != TokenStatus.Valid || user.User is null) return Unauthorized();
+        return await _alerts.GetByPostAsync(territoryId, postId, cancellationToken) is { } view ? Ok(view) : NotFound();
+    }
+
     /// <summary>Curadoria acrescenta uma atualização; <c>resolved=true</c> encerra o alerta.</summary>
     [HttpPost("{alertId:guid}/updates")]
     [EnableRateLimiting("write")]

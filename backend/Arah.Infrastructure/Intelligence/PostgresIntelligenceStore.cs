@@ -263,14 +263,24 @@ public sealed class PostgresIntelligenceStore : IIntelligenceStore
         return await ReadMatchesAsync(command, cancellationToken);
     }
 
-    public async Task<IReadOnlyList<SignalTerritoryMatch>> ListPublishedMatchesAsync(int limit, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<SignalTerritoryMatch>> ListMatchesByStatusAsync(IReadOnlyCollection<SignalMatchStatus> statuses, DateTime? validUntilAtOrBefore, int limit, CancellationToken cancellationToken)
     {
         await using var connection = await OpenAsync(cancellationToken);
         await using var command = new NpgsqlCommand(
-            $"""SELECT {MatchColumns} FROM signal_territory_matches WHERE "Status" = 'Published' LIMIT @limit;""", connection);
+            $"""
+            SELECT {MatchColumns} FROM signal_territory_matches
+            WHERE "Status" = ANY(@statuses)
+              AND (@before::timestamptz IS NULL OR "ValidUntilUtc" IS NULL OR "ValidUntilUtc" <= @before::timestamptz)
+            ORDER BY "ValidUntilUtc" NULLS FIRST, "CreatedAtUtc" LIMIT @limit;
+            """, connection);
+        command.Parameters.AddWithValue("statuses", statuses.Select(x => x.ToString()).ToArray());
+        command.Parameters.Add(new NpgsqlParameter("before", NpgsqlTypes.NpgsqlDbType.TimestampTz) { Value = (object?)validUntilAtOrBefore ?? DBNull.Value });
         command.Parameters.AddWithValue("limit", Math.Max(0, limit));
         return await ReadMatchesAsync(command, cancellationToken);
     }
+
+    public Task<SignalTerritoryMatch?> GetMatchByPostAsync(Guid postId, CancellationToken cancellationToken) =>
+        ReadMatchAsync("\"PublishedPostId\" = @key", postId, cancellationToken);
 
     public async Task AddAlertUpdateAsync(AlertUpdate u, CancellationToken cancellationToken)
     {

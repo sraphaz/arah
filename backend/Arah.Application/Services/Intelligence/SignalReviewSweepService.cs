@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Arah.Application.Services.Intelligence;
 
-public sealed record SignalSweepResult(int Expired, int Overdue, int AlertsEnded = 0);
+public sealed record SignalSweepResult(int Expired, int Overdue, int AlertsEnded = 0, int PublicationsResumed = 0);
 
 /// <summary>
 /// Varredura da fila de sinais (TI-2): o sinal que venceu antes da decisão sai da fila (item
@@ -77,7 +77,9 @@ public sealed class SignalReviewSweepService
         if (_unitOfWork is not null && (expired > 0 || overdue > 0)) await _unitOfWork.CommitAsync(ct);
         // Alertas publicados que venceram saem do feed e do mapa (TI-3).
         var ended = _publisher is null ? 0 : await _publisher.EndExpiredAsync(ct);
-        return new SignalSweepResult(expired, overdue, ended);
+        // Publicações que pararam no meio (decisão gravada, post não) são retomadas sem duplicar.
+        var resumed = _publisher is null ? 0 : await _publisher.ResumeStrandedAsync(TimeSpan.FromMinutes(2), ct);
+        return new SignalSweepResult(expired, overdue, ended, resumed);
     }
 
     private async Task<bool> ExpireAsync(SignalTerritoryMatch match, DateTime now, CancellationToken ct)

@@ -13,9 +13,9 @@ intent: |
 acceptance:
   - id: AC-TI-301-1
     when: "A curadoria aprova ou ajusta um sinal com validade"
-    then: "o sistema publica um post Alert (título/gravidade ajustados), com âncora no mapa, tags alerta e inteligencia, e enfileira a notificação intelligence.alert para as pessoas do território (o despacho respeita a preferência 'alertas')"
+    then: "o sistema publica um post Alert (título/gravidade ajustados), com âncora no mapa, tags alerta e inteligencia, e enfileira a notificação intelligence.alert para as pessoas do território (o despacho respeita a preferência 'alertas'); publicação interrompida é retomada pela varredura sem duplicar"
     status: covered
-    covered_by: "FullyQualifiedName~Arah.Tests.Api.SignalReviewHttpIntegrationTests.ReviewThenPublish_EndToEnd"
+    covered_by: "FullyQualifiedName~Arah.Tests.Api.SignalReviewHttpIntegrationTests.ReviewThenPublish_EndToEnd|FullyQualifiedName~Arah.Tests.Api.SignalReviewHttpIntegrationTests.StrandedPublication_IsResumedOnce_WithoutDuplicates"
   - id: AC-TI-301-2
     when: "Um alerta derivado de provedor é publicado ou lido"
     then: "o conteúdo do post e a jornada trazem o bloco de fonte (atribuição do provedor e o link da fonte)"
@@ -28,7 +28,7 @@ acceptance:
     covered_by: "FullyQualifiedName~Arah.Tests.Api.SignalReviewHttpIntegrationTests.NoValidity_NeedsAdjustWithValidity_AndExpiredLeavesTheQueue|FullyQualifiedName~Arah.Tests.Intelligence.SignalReviewDomainTests.AcTi2013_StaleOrExpiredCannotBeApproved_AndPublishingNeedsValidity"
   - id: AC-TI-301-4
     when: "A curadoria acrescenta uma atualização ou encerra o alerta"
-    then: "a linha do tempo só acrescenta registros (Published, Update, Resolved/Expired), o alerta original não é editado; encerrar tira o post do feed e do mapa; depois de encerrado, 409; quem não é da curadoria recebe 403"
+    then: "a linha do tempo só acrescenta registros (Published, Update, Resolved/Expired), o alerta original não é editado (o post do alerta recusa edição e exclusão pelo feed); encerrar tira o post do feed e do mapa; depois de encerrado, 409; quem não é da curadoria recebe 403"
     status: covered
     covered_by: "FullyQualifiedName~Arah.Tests.Api.SignalReviewHttpIntegrationTests.ReviewThenPublish_EndToEnd"
 

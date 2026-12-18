@@ -508,6 +508,7 @@ public static class BffJourneyRegistry
             {
                 new("{territoryId}/intelligence/alerts", "GET", "Alertas da inteligência territorial no ar e encerrados recentes, cada um com o bloco de fonte (sourceBlock), gravidade, validade e o post no feed."),
                 new("{territoryId}/intelligence/alerts/{alertId}", "GET", "Detalhe do alerta com a linha do tempo (publicado, atualizações, encerrado/vencido)."),
+                new("{territoryId}/intelligence/alerts/by-post/{postId}", "GET", "Detalhe do alerta a partir do post do feed (o post do alerta tem o mesmo id do alerta)."),
                 new("{territoryId}/intelligence/alerts/{alertId}/updates", "POST", "Curadoria acrescenta uma atualização (o alerta não é editado). Corpo: text (até 1000), resolved (encerra o alerta). 409 se já encerrado."),
             },
             [Stays] = new List<JourneyEndpoint>

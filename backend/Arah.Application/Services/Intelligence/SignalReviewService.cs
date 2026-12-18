@@ -36,6 +36,7 @@ public sealed class SignalReviewService
     private readonly IUnitOfWork? _unitOfWork;
     private readonly ISignalPublisher? _publisher;
     private readonly Func<DateTime> _clock;
+    private readonly IntelligencePolicyService _policies;
 
     public SignalReviewService(
         IIntelligenceStore store,
@@ -45,8 +46,10 @@ public sealed class SignalReviewService
         IAuditLogger? audit = null,
         IUnitOfWork? unitOfWork = null,
         ISignalPublisher? publisher = null,
-        Func<DateTime>? clock = null)
+        Func<DateTime>? clock = null,
+        IntelligencePolicyService? policies = null)
     {
+        _policies = policies ?? new IntelligencePolicyService(store, options);
         _store = store;
         _workItems = workItems;
         _access = access;
@@ -89,7 +92,7 @@ public sealed class SignalReviewService
         if (SignalReviewRules.Validate(outcome, justification, adjustment, freshness, signal.ExpiresAtUtc is not null, now) is { } why)
             return new SignalReviewResult(SignalReviewStatus.Invalid, why, match);
 
-        var decided = Decided(match, outcome, curatorUserId, justification, adjustment, freshness, now) with
+        var decided = Decided(match, outcome, curatorUserId, justification, adjustment, freshness, now, await _policies.GetAsync(territoryId, ct)) with
         {
             ValidUntilUtc = (outcome == SignalReviewOutcome.Adjust ? adjustment?.ValidUntilUtc : null) ?? signal.ExpiresAtUtc,
         };
@@ -149,11 +152,14 @@ public sealed class SignalReviewService
 
     private SignalTerritoryMatch Decided(
         SignalTerritoryMatch match, SignalReviewOutcome outcome, Guid curatorUserId, string? justification,
-        SignalAdjustment? adjustment, SignalFreshness freshness, DateTime now)
+        SignalAdjustment? adjustment, SignalFreshness freshness, DateTime now, TerritoryIntelligencePolicy territoryPolicy)
     {
+        // Retrato da política na hora da decisão: mudanças depois não retroagem sobre ela.
         var policy = JsonSerializer.Serialize(new
         {
-            reviewThreshold = _options.ReviewThreshold,
+            reviewThreshold = territoryPolicy.ReviewThreshold,
+            enabledCategories = territoryPolicy.EnabledCategories,
+            autoPublishCategories = territoryPolicy.AutoPublishCategories,
             staleAfterHours = _options.StaleAfterHours,
             scoringVersion = SignalReviewRules.ScoringVersion,
             score = match.Score,

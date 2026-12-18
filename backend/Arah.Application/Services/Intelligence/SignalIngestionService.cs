@@ -26,7 +26,11 @@ public sealed record IngestResult(
     int QuotaUsed,
     int QuotaLimit,
     bool QuotaAlarm,
-    int ReviewsOpened = 0);
+    int ReviewsOpened = 0)
+{
+    /// <summary>TI-701: a resposta do provedor saiu do formato combinado nesta busca.</summary>
+    public bool ContractDrift { get; init; }
+}
 
 /// <summary>
 /// Busca sinais nos provedores ligados, normaliza, descarta repetidos e grava. Antes de cada busca
@@ -188,7 +192,23 @@ public sealed class SignalIngestionService
 
         // Sinais novos vão para a correlação com os territórios (TI-2): os relevantes abrem item na fila.
         var opened = _assessment is null || added.Count == 0 ? 0 : await _assessment.AssessAsync(added, ct);
-        return new IngestResult(providerKey, outcome, batch.Signals.Count, stored, duplicates, rejected, 0, 0, false, opened);
+
+        // TI-701: formato da resposta mudou (aviso do adaptador) ou a maior parte veio ilegível.
+        var drift = batch.ContractWarning is not null || ProviderContract.IsDrift(batch.Signals.Count, rejected);
+        var detail = batch.ContractWarning
+            ?? (drift ? $"{rejected} de {batch.Signals.Count} itens não puderam ser lidos" : null);
+        await _store.RecordProviderRunAsync(new ProviderRun(providerKey, _clock(), batch.Signals.Count, stored, duplicates, rejected, drift, detail), ct);
+        if (drift)
+        {
+            _logger?.LogWarning("Inteligência: contrato de {Provider} parece ter mudado ({Detail})", providerKey, detail);
+            if (_audit is not null)
+            {
+                await _audit.LogAsync(new AuditEntry("intelligence.provider.drift", IntelligenceOptions.SystemUserId, Guid.Empty, Guid.Empty, _clock()), ct);
+                if (_unitOfWork is not null) await _unitOfWork.CommitAsync(ct);
+            }
+        }
+
+        return new IngestResult(providerKey, outcome, batch.Signals.Count, stored, duplicates, rejected, 0, 0, false, opened) { ContractDrift = drift };
     }
 
     private bool IsProviderEnabled(string key) =>

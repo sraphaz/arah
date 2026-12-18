@@ -1821,6 +1821,128 @@
   "intelligenceOpenAlert": "Ver alerta, fonte e atualizações",
   "featureIntelligence": "Inteligência territorial",
   "featureIntelligenceDetail": "Alertas de fontes externas (clima, desastres) chegam à curadoria para aprovar antes de publicar",
+  "intelligencePolicyTitle": "Política da inteligência",
+  "intelligencePolicyLead": "Alertas de fontes externas (clima, desastres) passam pela curadoria antes de chegar a todo mundo. Aqui o território decide o que entra, em quanto tempo a curadoria decide e quem é avisado.",
+  "intelligencePolicyLoadError": "Não foi possível carregar a política.",
+  "intelligencePolicyReadOnly": "Só a curadoria muda a política. Você vê como ela está.",
+  "intelligencePolicyDefault": "Usando o modelo do piloto (ainda não ajustada pelo território).",
+  "intelligencePolicyCategories": "O que entra",
+  "intelligencePolicyCategoriesHint": "Categoria desligada é ignorada: nem chega à fila.",
+  "intelligenceCategoryClima": "Clima",
+  "intelligenceCategoryDesastre": "Desastres",
+  "intelligenceCategoryInfraestrutura": "Infraestrutura (água, luz, estradas)",
+  "intelligenceCategoryDeslocamento": "Deslocamento e trânsito",
+  "intelligenceCategorySaude": "Saúde",
+  "intelligenceCategoryNoticias": "Notícias",
+  "intelligenceCategoryOutros": "Outros",
+  "intelligenceCategorySensitive": "Sensível: sempre passa pela curadoria",
+  "intelligencePolicyQueue": "Fila da curadoria",
+  "intelligencePolicyThresholdHint": "Sinais com nota menor ficam registrados, mas não pedem decisão.",
+  "intelligencePolicySla": "Prazo para decidir",
+  "intelligencePolicyNotify": "Avisar as pessoas a partir de",
+  "intelligencePolicyNotifyHint": "Abaixo disso, o alerta aparece no feed e no mapa, sem notificação.",
+  "intelligencePolicyAuto": "Publicar sem revisão",
+  "intelligencePolicyAutoHint": "Publica na hora, com o selo \"publicado automaticamente\". Use só para fontes oficiais e objetivas.",
+  "intelligencePolicyAutoEmpty": "Nenhuma categoria ligada pode publicar sozinha.",
+  "intelligencePolicySave": "Salvar política",
+  "intelligencePolicySaved": "Política salva.",
+  "intelligencePolicySaveError": "Não foi possível salvar a política.",
+  "intelligencePolicyHistory": "Mudanças",
+  "intelligencePolicyNoChanges": "Nenhuma mudança ainda.",
+  "intelligenceOpsTitle": "Operação (administração)",
+  "intelligenceOpsEmergency": "Desligamento de emergência",
+  "intelligenceOpsEmergencyDetail": "Para a busca de sinais em todas as instâncias, na hora.",
+  "intelligenceOpsIngestOff": "A busca de sinais está desligada na configuração do servidor.",
+  "intelligenceOpsNeverRun": "ainda não buscou",
+  "intelligenceOpsLoadError": "Não foi possível ler a situação dos provedores.",
+  "intelligenceScenario": "Gerar sinais de demonstração",
+  "intelligenceScenarioDetail": "Cria 3 sinais fictícios sobre o território e manda para a fila, para testar o fluxo inteiro. A fonte diz que são fictícios.",
+  "intelligenceVerifiedAlerts": "Alertas verificados",
+  "intelligenceVerifiedAlertsHint": "De fontes externas, aprovados pela curadoria.",
+  "featureIntelligencePolicyDetail": "O que entra, prazo da curadoria e quem é avisado",
+  "intelligencePolicyThreshold": "Nota mínima: {value}",
+  "@intelligencePolicyThreshold": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "intelligencePolicyMinutes": "{value} min",
+  "@intelligencePolicyMinutes": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "intelligencePolicyHours": "{value} h",
+  "@intelligencePolicyHours": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "intelligenceChangeThreshold": "nota mínima {value}",
+  "@intelligenceChangeThreshold": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "intelligenceChangeSla": "prazo {value}",
+  "@intelligenceChangeSla": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "intelligenceChangeNotify": "avisar a partir de {value}",
+  "@intelligenceChangeNotify": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "intelligenceChangeCategories": "categorias: {value}",
+  "@intelligenceChangeCategories": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "intelligenceChangeAuto": "sem revisão: {value}",
+  "@intelligenceChangeAuto": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "intelligenceOpsQuota": "cota de hoje {value}",
+  "@intelligenceOpsQuota": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "intelligenceOpsLastRun": "última busca {value}",
+  "@intelligenceOpsLastRun": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "intelligenceOpsDrift": "O formato da resposta mudou: {value}",
+  "@intelligenceOpsDrift": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "intelligenceScenarioDone": "{value} sinais de demonstração na fila da curadoria.",
+  "@intelligenceScenarioDone": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+
+
+
+
+
+
+
+
+
+
+
 
 
 

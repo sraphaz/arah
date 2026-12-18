@@ -9291,6 +9291,312 @@ abstract class AppLocalizations {
   /// **'Alertas de fontes externas (clima, desastres) chegam à curadoria para aprovar antes de publicar'**
   String get featureIntelligenceDetail;
 
+  /// No description provided for @intelligencePolicyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Política da inteligência'**
+  String get intelligencePolicyTitle;
+
+  /// No description provided for @intelligencePolicyLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alertas de fontes externas (clima, desastres) passam pela curadoria antes de chegar a todo mundo. Aqui o território decide o que entra, em quanto tempo a curadoria decide e quem é avisado.'**
+  String get intelligencePolicyLead;
+
+  /// No description provided for @intelligencePolicyLoadError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar a política.'**
+  String get intelligencePolicyLoadError;
+
+  /// No description provided for @intelligencePolicyReadOnly.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só a curadoria muda a política. Você vê como ela está.'**
+  String get intelligencePolicyReadOnly;
+
+  /// No description provided for @intelligencePolicyDefault.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usando o modelo do piloto (ainda não ajustada pelo território).'**
+  String get intelligencePolicyDefault;
+
+  /// No description provided for @intelligencePolicyCategories.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que entra'**
+  String get intelligencePolicyCategories;
+
+  /// No description provided for @intelligencePolicyCategoriesHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Categoria desligada é ignorada: nem chega à fila.'**
+  String get intelligencePolicyCategoriesHint;
+
+  /// No description provided for @intelligenceCategoryClima.
+  ///
+  /// In pt, this message translates to:
+  /// **'Clima'**
+  String get intelligenceCategoryClima;
+
+  /// No description provided for @intelligenceCategoryDesastre.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desastres'**
+  String get intelligenceCategoryDesastre;
+
+  /// No description provided for @intelligenceCategoryInfraestrutura.
+  ///
+  /// In pt, this message translates to:
+  /// **'Infraestrutura (água, luz, estradas)'**
+  String get intelligenceCategoryInfraestrutura;
+
+  /// No description provided for @intelligenceCategoryDeslocamento.
+  ///
+  /// In pt, this message translates to:
+  /// **'Deslocamento e trânsito'**
+  String get intelligenceCategoryDeslocamento;
+
+  /// No description provided for @intelligenceCategorySaude.
+  ///
+  /// In pt, this message translates to:
+  /// **'Saúde'**
+  String get intelligenceCategorySaude;
+
+  /// No description provided for @intelligenceCategoryNoticias.
+  ///
+  /// In pt, this message translates to:
+  /// **'Notícias'**
+  String get intelligenceCategoryNoticias;
+
+  /// No description provided for @intelligenceCategoryOutros.
+  ///
+  /// In pt, this message translates to:
+  /// **'Outros'**
+  String get intelligenceCategoryOutros;
+
+  /// No description provided for @intelligenceCategorySensitive.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sensível: sempre passa pela curadoria'**
+  String get intelligenceCategorySensitive;
+
+  /// No description provided for @intelligencePolicyQueue.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fila da curadoria'**
+  String get intelligencePolicyQueue;
+
+  /// No description provided for @intelligencePolicyThresholdHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sinais com nota menor ficam registrados, mas não pedem decisão.'**
+  String get intelligencePolicyThresholdHint;
+
+  /// No description provided for @intelligencePolicySla.
+  ///
+  /// In pt, this message translates to:
+  /// **'Prazo para decidir'**
+  String get intelligencePolicySla;
+
+  /// No description provided for @intelligencePolicyNotify.
+  ///
+  /// In pt, this message translates to:
+  /// **'Avisar as pessoas a partir de'**
+  String get intelligencePolicyNotify;
+
+  /// No description provided for @intelligencePolicyNotifyHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abaixo disso, o alerta aparece no feed e no mapa, sem notificação.'**
+  String get intelligencePolicyNotifyHint;
+
+  /// No description provided for @intelligencePolicyAuto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Publicar sem revisão'**
+  String get intelligencePolicyAuto;
+
+  /// No description provided for @intelligencePolicyAutoHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Publica na hora, com o selo "publicado automaticamente". Use só para fontes oficiais e objetivas.'**
+  String get intelligencePolicyAutoHint;
+
+  /// No description provided for @intelligencePolicyAutoEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma categoria ligada pode publicar sozinha.'**
+  String get intelligencePolicyAutoEmpty;
+
+  /// No description provided for @intelligencePolicySave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar política'**
+  String get intelligencePolicySave;
+
+  /// No description provided for @intelligencePolicySaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Política salva.'**
+  String get intelligencePolicySaved;
+
+  /// No description provided for @intelligencePolicySaveError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível salvar a política.'**
+  String get intelligencePolicySaveError;
+
+  /// No description provided for @intelligencePolicyHistory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mudanças'**
+  String get intelligencePolicyHistory;
+
+  /// No description provided for @intelligencePolicyNoChanges.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma mudança ainda.'**
+  String get intelligencePolicyNoChanges;
+
+  /// No description provided for @intelligenceOpsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Operação (administração)'**
+  String get intelligenceOpsTitle;
+
+  /// No description provided for @intelligenceOpsEmergency.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desligamento de emergência'**
+  String get intelligenceOpsEmergency;
+
+  /// No description provided for @intelligenceOpsEmergencyDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para a busca de sinais em todas as instâncias, na hora.'**
+  String get intelligenceOpsEmergencyDetail;
+
+  /// No description provided for @intelligenceOpsIngestOff.
+  ///
+  /// In pt, this message translates to:
+  /// **'A busca de sinais está desligada na configuração do servidor.'**
+  String get intelligenceOpsIngestOff;
+
+  /// No description provided for @intelligenceOpsNeverRun.
+  ///
+  /// In pt, this message translates to:
+  /// **'ainda não buscou'**
+  String get intelligenceOpsNeverRun;
+
+  /// No description provided for @intelligenceOpsLoadError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível ler a situação dos provedores.'**
+  String get intelligenceOpsLoadError;
+
+  /// No description provided for @intelligenceScenario.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gerar sinais de demonstração'**
+  String get intelligenceScenario;
+
+  /// No description provided for @intelligenceScenarioDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cria 3 sinais fictícios sobre o território e manda para a fila, para testar o fluxo inteiro. A fonte diz que são fictícios.'**
+  String get intelligenceScenarioDetail;
+
+  /// No description provided for @intelligenceVerifiedAlerts.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alertas verificados'**
+  String get intelligenceVerifiedAlerts;
+
+  /// No description provided for @intelligenceVerifiedAlertsHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'De fontes externas, aprovados pela curadoria.'**
+  String get intelligenceVerifiedAlertsHint;
+
+  /// No description provided for @featureIntelligencePolicyDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que entra, prazo da curadoria e quem é avisado'**
+  String get featureIntelligencePolicyDetail;
+
+  /// No description provided for @intelligencePolicyThreshold.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nota mínima: {value}'**
+  String intelligencePolicyThreshold(String value);
+
+  /// No description provided for @intelligencePolicyMinutes.
+  ///
+  /// In pt, this message translates to:
+  /// **'{value} min'**
+  String intelligencePolicyMinutes(String value);
+
+  /// No description provided for @intelligencePolicyHours.
+  ///
+  /// In pt, this message translates to:
+  /// **'{value} h'**
+  String intelligencePolicyHours(String value);
+
+  /// No description provided for @intelligenceChangeThreshold.
+  ///
+  /// In pt, this message translates to:
+  /// **'nota mínima {value}'**
+  String intelligenceChangeThreshold(String value);
+
+  /// No description provided for @intelligenceChangeSla.
+  ///
+  /// In pt, this message translates to:
+  /// **'prazo {value}'**
+  String intelligenceChangeSla(String value);
+
+  /// No description provided for @intelligenceChangeNotify.
+  ///
+  /// In pt, this message translates to:
+  /// **'avisar a partir de {value}'**
+  String intelligenceChangeNotify(String value);
+
+  /// No description provided for @intelligenceChangeCategories.
+  ///
+  /// In pt, this message translates to:
+  /// **'categorias: {value}'**
+  String intelligenceChangeCategories(String value);
+
+  /// No description provided for @intelligenceChangeAuto.
+  ///
+  /// In pt, this message translates to:
+  /// **'sem revisão: {value}'**
+  String intelligenceChangeAuto(String value);
+
+  /// No description provided for @intelligenceOpsQuota.
+  ///
+  /// In pt, this message translates to:
+  /// **'cota de hoje {value}'**
+  String intelligenceOpsQuota(String value);
+
+  /// No description provided for @intelligenceOpsLastRun.
+  ///
+  /// In pt, this message translates to:
+  /// **'última busca {value}'**
+  String intelligenceOpsLastRun(String value);
+
+  /// No description provided for @intelligenceOpsDrift.
+  ///
+  /// In pt, this message translates to:
+  /// **'O formato da resposta mudou: {value}'**
+  String intelligenceOpsDrift(String value);
+
+  /// No description provided for @intelligenceScenarioDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'{value} sinais de demonstração na fila da curadoria.'**
+  String intelligenceScenarioDone(String value);
+
   /// No description provided for @wellnessActionError.
   ///
   /// In pt, this message translates to:

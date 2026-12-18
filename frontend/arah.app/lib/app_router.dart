@@ -11,6 +11,7 @@ import 'core/widgets/arah_loading_indicator.dart';
 import 'features/payments/presentation/receiving_account_screen.dart';
 import 'features/membership/presentation/screens/residency_requests_screen.dart';
 import 'features/intelligence/presentation/intelligence_alert_screen.dart';
+import 'features/intelligence/presentation/intelligence_policy_screen.dart';
 import 'features/territories/presentation/screens/territory_features_screen.dart';
 import 'features/territories/presentation/screens/territory_data_sources_screen.dart';
 import 'features/curation/presentation/curation_validations_screen.dart';
@@ -296,6 +297,11 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       _fadeRoute(
         path: '/residency-requests',
         builder: (_, __) => const ResidencyRequestsScreen(),
+      ),
+      _fadeRoute(
+        // Política da inteligência do território (curadoria ajusta; todo mundo vê).
+        path: '/intelligence/policy',
+        builder: (_, __) => const IntelligencePolicyScreen(),
       ),
       _fadeRoute(
         // Alerta da inteligência territorial: /intelligence/alert?id=... ou ?postId=... (do post no feed).

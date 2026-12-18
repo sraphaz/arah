@@ -25,18 +25,22 @@ public sealed class IntelligenceOptions
 
     public static readonly double[] PilotArea = { -46.75, -22.75, -46.35, -22.45 };
 
-    /// <summary>Nota mínima (0 a 100) para o sinal abrir item na fila da curadoria (TI-2).</summary>
+    /// <summary>Nota mínima padrão (0 a 100) para o sinal abrir item na fila (território sem política gravada).</summary>
     public int ReviewThreshold { get; set; } = 40;
 
     /// <summary>Sinal sem validade informada fica velho demais para aprovar depois destas horas.</summary>
     public int StaleAfterHours { get; set; } = 24;
 
-    /// <summary>Prazo para a curadoria decidir; depois disso o item é marcado como atrasado.</summary>
-    public int ReviewSlaHours { get; set; } = 6;
+    /// <summary>
+    /// Prazo padrão para a curadoria decidir (território sem política gravada); depois disso o item é
+    /// marcado como atrasado. Cada território ajusta o seu na política (TI-202). Modelo do piloto: 1 h.
+    /// </summary>
+    public int ReviewSlaHours { get; set; } = 1;
 
     /// <summary>
-    /// Categorias publicadas sem revisão humana (allowlist objetiva, com selo de autopublicação). Vazia
-    /// por padrão: tudo passa pela curadoria.
+    /// Categorias publicadas sem revisão humana no território que ainda não gravou política (allowlist
+    /// objetiva, com selo). Vazia por padrão: tudo passa pela curadoria. Categorias sensíveis
+    /// (deslocamento, saúde, notícias) são ignoradas aqui também.
     /// </summary>
     public string[] AutoPublishCategories { get; set; } = Array.Empty<string>();
 

@@ -38,7 +38,8 @@ public sealed class AdminIntelligenceController : ControllerBase
         _options = options;
     }
 
-    public sealed record ProviderStatus(string Key, bool Enabled, int QuotaUsedToday, int DailyQuota, string? Health, string? HealthDetail, DateTime? CheckedAtUtc);
+    public sealed record ProviderStatus(string Key, bool Enabled, int QuotaUsedToday, int DailyQuota, string? Health, string? HealthDetail, DateTime? CheckedAtUtc,
+        DateTime? LastRunAtUtc = null, int LastFetched = 0, int LastStored = 0, int LastRejected = 0, bool ContractDrift = false, string? DriftDetail = null);
 
     public sealed record SignalSummary(Guid Id, string Provider, string Category, string Severity, string Title, string Attribution, DateTime? StartsAtUtc, DateTime? ExpiresAtUtc, DateTime ReceivedAtUtc);
 
@@ -63,8 +64,11 @@ public sealed class AdminIntelligenceController : ControllerBase
         foreach (var (key, p) in _options.Providers)
         {
             health.TryGetValue(key, out var h);
+            // TI-701: a última busca diz se a resposta saiu do formato combinado.
+            var run = await _store.GetProviderRunAsync(key, cancellationToken);
             providers.Add(new ProviderStatus(key, p.Enabled, await _store.GetQuotaUsageAsync(key, day, cancellationToken),
-                _options.DailyQuotaFor(key), h?.Status.ToString(), h?.Detail, h?.CheckedAtUtc));
+                _options.DailyQuotaFor(key), h?.Status.ToString(), h?.Detail, h?.CheckedAtUtc,
+                run?.RanAtUtc, run?.Fetched ?? 0, run?.Stored ?? 0, run?.Rejected ?? 0, run?.ContractDrift ?? false, run?.DriftDetail));
         }
 
         var signals = (await _store.ListSignalsAsync(20, cancellationToken))

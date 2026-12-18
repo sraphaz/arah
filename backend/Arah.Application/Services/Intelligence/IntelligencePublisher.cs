@@ -67,6 +67,8 @@ public sealed class IntelligencePublisher : ISignalPublisher
     private readonly CacheInvalidationService? _cache;
     private readonly Func<DateTime> _clock;
 
+    private readonly IntelligencePolicyService? _policies;
+
     public IntelligencePublisher(
         IIntelligenceStore store,
         IFeedRepository feed,
@@ -77,8 +79,10 @@ public sealed class IntelligencePublisher : ISignalPublisher
         IAuditLogger? audit = null,
         IUnitOfWork? unitOfWork = null,
         CacheInvalidationService? cache = null,
-        Func<DateTime>? clock = null)
+        Func<DateTime>? clock = null,
+        IntelligencePolicyService? policies = null)
     {
+        _policies = policies;
         _store = store;
         _feed = feed;
         _anchors = anchors;
@@ -131,7 +135,10 @@ public sealed class IntelligencePublisher : ISignalPublisher
 
             if (_audit is not null)
                 await _audit.LogAsync(new AuditEntry("intelligence.alert.published", decidedByUserId, decided.TerritoryId, decided.Id, now), ct);
-            await NotifyAsync(decided.TerritoryId, decided.Id, postId, title, summary, now, ct);
+            // Avisa as pessoas só a partir da gravidade mínima da política (sem ansiedade); abaixo, só feed e mapa.
+            var policy = _policies is null ? null : await _policies.GetAsync(decided.TerritoryId, ct);
+            if (policy is null || policy.Notifies(severity))
+                await NotifyAsync(decided.TerritoryId, decided.Id, postId, title, summary, now, ct);
             // Post, mapa, auditoria e notificação gravados juntos ANTES de marcar o alerta como publicado.
             if (_unitOfWork is not null) await _unitOfWork.CommitAsync(ct);
             _cache?.InvalidateFeedCache(decided.TerritoryId);

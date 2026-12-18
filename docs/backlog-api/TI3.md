@@ -51,6 +51,12 @@ O ciclo chega à comunidade: brief territorial, alerta enriquecido, mapa, feed e
 
 O "editor de brief" é o ajuste na decisão (título, resumo, gravidade, validade); não há entidade `territorial_briefs` separada. Preferências: usa a de alertas que já existe.
 
+## Cenário de demonstração e alertas verificados (2026-12-18)
+
+- `POST /api/v1/territories/{id}/intelligence/scenario` (só administração): três sinais fictícios (chuva forte com 6 h, enchente com 12 h, deslizamento sem validade) em cima do território, com a fonte "dados fictícios de demonstração · fonte: Arah", passam pela correlação, pela política e pela fila. Cobre os passos 1–7 do cenário Socorro no piloto sem depender do fornecedor: sinal → fila → decisão (inclusive informar validade) → alerta no feed e no mapa → aviso → atualização → encerramento.
+- A notificação respeita a gravidade mínima da política do território; abaixo dela o alerta vai só ao feed e ao mapa.
+- App: a tela **Alertas** mostra os alertas verificados (ativos e encerrados) do território, para todo mundo.
+
 ## Referências
 
 - [REALINHAMENTO_INTELIGENCIA_TERRITORIAL](./REALINHAMENTO_INTELIGENCIA_TERRITORIAL.md)

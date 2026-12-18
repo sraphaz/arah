@@ -28,7 +28,8 @@ public sealed record SignalDraft(
 /// Resposta de uma busca: os rascunhos e o texto de atribuição que o provedor exige (o de cada
 /// rascunho, quando houver, vale mais).
 /// </summary>
-public sealed record SignalBatch(IReadOnlyList<SignalDraft> Signals, string Attribution);
+/// <param name="ContractWarning">O adaptador viu a resposta fora do formato combinado (TI-701), ou null.</param>
+public sealed record SignalBatch(IReadOnlyList<SignalDraft> Signals, string Attribution, string? ContractWarning = null);
 
 /// <summary>
 /// Porta de um provedor de sinais externos (ADR-023). A Application não conhece URL, cabeçalho nem

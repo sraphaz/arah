@@ -9,6 +9,9 @@ public sealed class InMemoryIntelligenceStore : IIntelligenceStore
     private readonly object _lock = new();
     private readonly List<ExternalSignal> _signals = new();
     private readonly HashSet<Guid> _assessed = new();
+    private readonly Dictionary<Guid, TerritoryIntelligencePolicy> _policies = new();
+    private readonly List<IntelligencePolicyChange> _policyChanges = new();
+    private readonly Dictionary<string, ProviderRun> _runs = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<(string, DateOnly), int> _quota = new();
     private readonly Dictionary<string, ProviderHealth> _health = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<SignalTerritoryMatch> _matches = new();
@@ -175,5 +178,39 @@ public sealed class InMemoryIntelligenceStore : IIntelligenceStore
     {
         lock (_lock)
             return Task.FromResult<IReadOnlyList<AlertUpdate>>(_updates.Where(u => u.MatchId == matchId).OrderBy(u => u.CreatedAtUtc).ToList());
+    }
+
+    public Task<TerritoryIntelligencePolicy?> GetPolicyAsync(Guid territoryId, CancellationToken cancellationToken)
+    {
+        lock (_lock) return Task.FromResult(_policies.TryGetValue(territoryId, out var p) ? p : null);
+    }
+
+    public Task UpsertPolicyAsync(TerritoryIntelligencePolicy policy, IntelligencePolicyChange change, CancellationToken cancellationToken)
+    {
+        lock (_lock)
+        {
+            _policies[policy.TerritoryId] = policy;
+            _policyChanges.Add(change);
+        }
+
+        return Task.CompletedTask;
+    }
+
+    public Task<IReadOnlyList<IntelligencePolicyChange>> ListPolicyChangesAsync(Guid territoryId, int limit, CancellationToken cancellationToken)
+    {
+        lock (_lock)
+            return Task.FromResult<IReadOnlyList<IntelligencePolicyChange>>(_policyChanges
+                .Where(c => c.TerritoryId == territoryId).OrderByDescending(c => c.ChangedAtUtc).Take(Math.Max(0, limit)).ToList());
+    }
+
+    public Task RecordProviderRunAsync(ProviderRun run, CancellationToken cancellationToken)
+    {
+        lock (_lock) _runs[run.ProviderKey] = run;
+        return Task.CompletedTask;
+    }
+
+    public Task<ProviderRun?> GetProviderRunAsync(string providerKey, CancellationToken cancellationToken)
+    {
+        lock (_lock) return Task.FromResult(_runs.TryGetValue(providerKey, out var r) ? r : null);
     }
 }

@@ -48,3 +48,27 @@ public enum ProviderHealthStatus
 }
 
 public sealed record ProviderHealth(ProviderHealthStatus Status, string? Detail, DateTime CheckedAtUtc);
+
+/// <summary>
+/// Resumo da última busca de um provedor (TI-701). <see cref="ContractDrift"/> liga quando a maior parte
+/// do que veio não pôde ser lida: sinal de que o formato da resposta mudou do lado do provedor.
+/// </summary>
+public sealed record ProviderRun(
+    string ProviderKey,
+    DateTime RanAtUtc,
+    int Fetched,
+    int Stored,
+    int Duplicates,
+    int Rejected,
+    bool ContractDrift,
+    string? DriftDetail);
+
+public static class ProviderContract
+{
+    /// <summary>A partir desta fração de itens recusados (com ao menos <see cref="MinItemsForDrift"/> itens), é quebra de contrato.</summary>
+    public const double DriftRejectRatio = 0.5;
+    public const int MinItemsForDrift = 3;
+
+    public static bool IsDrift(int fetched, int rejected) =>
+        fetched >= MinItemsForDrift && rejected >= Math.Ceiling(fetched * DriftRejectRatio);
+}

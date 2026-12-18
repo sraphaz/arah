@@ -87,4 +87,19 @@ public interface IIntelligenceStore
     Task AddAlertUpdateAsync(AlertUpdate update, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<AlertUpdate>> ListAlertUpdatesAsync(Guid matchId, CancellationToken cancellationToken);
+
+    /// <summary>Política gravada do território, ou null (usa o modelo).</summary>
+    Task<TerritoryIntelligencePolicy?> GetPolicyAsync(Guid territoryId, CancellationToken cancellationToken);
+
+    /// <summary>Grava a política e acrescenta o registro da mudança, juntos.</summary>
+    Task UpsertPolicyAsync(TerritoryIntelligencePolicy policy, IntelligencePolicyChange change, CancellationToken cancellationToken);
+
+    /// <summary>Mudanças da política, mais recentes primeiro.</summary>
+    Task<IReadOnlyList<IntelligencePolicyChange>> ListPolicyChangesAsync(Guid territoryId, int limit, CancellationToken cancellationToken);
+
+    /// <summary>Grava o resumo da última busca do provedor (TI-701: contrato quebrado aparece aqui).</summary>
+    Task RecordProviderRunAsync(ProviderRun run, CancellationToken cancellationToken);
+
+    /// <summary>Resumo da última busca do provedor, ou null.</summary>
+    Task<ProviderRun?> GetProviderRunAsync(string providerKey, CancellationToken cancellationToken);
 }

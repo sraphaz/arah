@@ -12,6 +12,12 @@ public static class WorldMonitorApi
     public const string AuthHeader = "X-WorldMonitor-Key";
     public const string HealthPath = "api/health?compact=1";
 
+    /// <summary>
+    /// Versão do contrato que o adaptador lê (TI-701). Igual à <c>info.version</c> de
+    /// docs/contracts/world-monitor/openapi.snapshot.yaml; o teste de contrato confere as duas.
+    /// </summary>
+    public const string ContractVersion = "0.0.0-ti0-stub";
+
     /// <summary>Endpoints da ingestão do MVP (REST).</summary>
     public static readonly string[] SignalPaths =
     {
@@ -41,6 +47,7 @@ public sealed class WorldMonitorFixtureProvider : ISignalProvider
     {
         var drafts = new List<SignalDraft>();
         var attributions = new List<string>();
+        var warnings = new List<string>();
         foreach (var file in new[] { "natural-disasters.gdacs-socorro.json", "climate.sample.json" })
         {
             var path = Path.Combine(_directory, file);
@@ -48,9 +55,11 @@ public sealed class WorldMonitorFixtureProvider : ISignalProvider
             var batch = WorldMonitorMapper.Map(await File.ReadAllTextAsync(path, cancellationToken));
             drafts.AddRange(batch.Signals.Where(d => Overlaps(d, area)));
             attributions.Add(batch.Attribution);
+            if (batch.ContractWarning is { } w) warnings.Add($"{file}: {w}");
         }
 
-        return new SignalBatch(drafts, attributions.FirstOrDefault() ?? WorldMonitorMapper.AttributionPrefix);
+        return new SignalBatch(drafts, attributions.FirstOrDefault() ?? WorldMonitorMapper.AttributionPrefix,
+            warnings.Count == 0 ? null : string.Join("; ", warnings));
     }
 
     public async Task<ProviderHealth> CheckHealthAsync(CancellationToken cancellationToken)
@@ -100,6 +109,7 @@ public sealed class WorldMonitorRestProvider : ISignalProvider
     {
         var drafts = new List<SignalDraft>();
         var attributions = new List<string>();
+        var warnings = new List<string>();
         foreach (var path in WorldMonitorApi.SignalPaths)
         {
             using var response = await _http.GetAsync(WorldMonitorApi.WithArea(path, area), cancellationToken);
@@ -107,9 +117,11 @@ public sealed class WorldMonitorRestProvider : ISignalProvider
             var batch = WorldMonitorMapper.Map(await response.Content.ReadAsStringAsync(cancellationToken));
             drafts.AddRange(batch.Signals.Where(d => WorldMonitorFixtureProvider.Overlaps(d, area)));
             attributions.Add(batch.Attribution);
+            if (batch.ContractWarning is { } w) warnings.Add($"{path}: {w}");
         }
 
-        return new SignalBatch(drafts, attributions.FirstOrDefault() ?? WorldMonitorMapper.AttributionPrefix);
+        return new SignalBatch(drafts, attributions.FirstOrDefault() ?? WorldMonitorMapper.AttributionPrefix,
+            warnings.Count == 0 ? null : string.Join("; ", warnings));
     }
 
     public async Task<ProviderHealth> CheckHealthAsync(CancellationToken cancellationToken)

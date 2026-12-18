@@ -1,0 +1,41 @@
+id: TI-701-contrato-provedor
+version: "0.1.0"
+title: "TI-701 — Contrato do World Monitor: teste das respostas gravadas e aviso de quebra de formato"
+owner: backend
+status: active
+phase: TI-1
+
+intent: |
+  O CI confere que as respostas gravadas (docs/contracts/world-monitor) seguem o formato que o
+  adaptador lê e que o pin de versão do adaptador bate com o snapshot. Em produção, cada busca grava
+  um resumo; resposta fora do formato (sem as listas combinadas, ou a maior parte ilegível) vira aviso
+  de quebra de contrato no painel da administração, com log e auditoria.
+
+acceptance:
+  - id: AC-TI-701-1
+    when: "O CI roda"
+    then: "toda resposta gravada é lida sem aviso, todo item vira sinal válido e WorldMonitorApi.ContractVersion é igual ao info.version do snapshot"
+    status: covered
+    covered_by: "FullyQualifiedName~Arah.Tests.Intelligence.IntelligencePolicyAndContractTests.AcTi7011_Fixtures_MatchTheContract_AndThePinMatchesTheSnapshot"
+  - id: AC-TI-701-2
+    when: "O provedor responde fora do formato (sem 'events' nem 'observations', ou metade ou mais dos itens ilegível com 3 ou mais itens)"
+    then: "a busca grava ContractDrift com o detalhe; o painel mostra o aviso; a próxima busca no formato certo limpa o aviso"
+    status: covered
+    covered_by: "FullyQualifiedName~Arah.Tests.Intelligence.IntelligencePolicyAndContractTests.AcTi7012_ChangedResponseShape_IsRecordedAsContractDrift"
+
+harness:
+  commands:
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~IntelligencePolicyAndContractTests\""
+  agents:
+    - backend
+
+links:
+  docs:
+    - docs/contracts/world-monitor/README.md
+    - docs/backlog-api/TI1.md
+  tests:
+    - "FullyQualifiedName~Arah.Tests.Intelligence.IntelligencePolicyAndContractTests"
+
+guardrails:
+  - no-secrets-in-repo
+  - sync-docs-on-behavior-change

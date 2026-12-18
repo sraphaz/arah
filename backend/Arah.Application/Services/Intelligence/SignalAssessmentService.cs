@@ -30,6 +30,7 @@ public sealed class SignalAssessmentService
     private readonly IUnitOfWork? _unitOfWork;
     private readonly Func<DateTime> _clock;
     private readonly ISignalPublisher? _publisher;
+    private readonly IntelligencePolicyService _policies;
 
     public SignalAssessmentService(
         IIntelligenceStore store,
@@ -40,8 +41,10 @@ public sealed class SignalAssessmentService
         IAuditLogger? audit = null,
         IUnitOfWork? unitOfWork = null,
         Func<DateTime>? clock = null,
-        ISignalPublisher? publisher = null)
+        ISignalPublisher? publisher = null,
+        IntelligencePolicyService? policies = null)
     {
+        _policies = policies ?? new IntelligencePolicyService(store, options);
         _publisher = publisher;
         _store = store;
         _territories = territories;
@@ -58,17 +61,23 @@ public sealed class SignalAssessmentService
     /// depois de gravar os itens da fila: se algo parar no meio, <see cref="AssessPendingAsync"/>
     /// refaz a avaliação (a correlação não duplica e o item que faltou é recriado com o mesmo id).
     /// </summary>
-    public async Task<int> AssessAsync(IReadOnlyList<ExternalSignal> signals, CancellationToken ct)
+    /// <param name="onlyTerritoryId">Só este território (cenário de demonstração); sem ele, todos os que têm a função ligada.</param>
+    public async Task<int> AssessAsync(IReadOnlyList<ExternalSignal> signals, CancellationToken ct, Guid? onlyTerritoryId = null)
     {
         if (signals.Count == 0) return 0;
         var territories = (await _territories.ListByStatusAsync(TerritoryStatus.Active, ct))
             .Where(t => _flags.IsEnabled(t.Id, FeatureFlag.IntelligenceEnabled))
+            .Where(t => onlyTerritoryId is null || t.Id == onlyTerritoryId)
             .ToList();
+
+        // A política de cada território (categorias, nota mínima, publicação automática), lida uma vez.
+        var policies = new Dictionary<Guid, TerritoryIntelligencePolicy>();
+        foreach (var t in territories) policies[t.Id] = await _policies.GetAsync(t.Id, ct);
 
         var opened = 0;
         foreach (var signal in signals)
             foreach (var territory in territories)
-                if (await AssessAsync(signal, territory, ct)) opened++;
+                if (await AssessAsync(signal, territory, policies[territory.Id], ct)) opened++;
 
         if (_unitOfWork is not null) await _unitOfWork.CommitAsync(ct);
         var now = _clock();
@@ -84,8 +93,11 @@ public sealed class SignalAssessmentService
         return pending.Count == 0 ? 0 : await AssessAsync(pending, ct);
     }
 
-    private async Task<bool> AssessAsync(ExternalSignal signal, Territory territory, CancellationToken ct)
+    private async Task<bool> AssessAsync(ExternalSignal signal, Territory territory, TerritoryIntelligencePolicy policy, CancellationToken ct)
     {
+        // Categoria desligada na política do território: o sinal não entra (nem na fila).
+        if (!policy.IsCategoryEnabled(signal.Category)) return false;
+
         var area = SignalReviewRules.TerritoryArea(territory.Latitude, territory.Longitude,
             territory.BoundaryPolygon?.Select(p => (p.Latitude, p.Longitude)).ToList(), territory.RadiusKm);
         if (SignalReviewRules.Coverage(signal.Area, area) is not { } coverage) return false;
@@ -94,14 +106,13 @@ public sealed class SignalAssessmentService
         var parts = SignalReviewRules.Score(signal, coverage);
         var score = SignalReviewRules.Total(parts);
         var fresh = SignalReviewRules.Freshness(signal, now, TimeSpan.FromHours(_options.StaleAfterHours)) == SignalFreshness.Fresh;
-        var review = fresh && score >= _options.ReviewThreshold;
+        var review = fresh && score >= policy.ReviewThreshold;
 
         var match = new SignalTerritoryMatch(Guid.NewGuid(), signal.Id, territory.Id, score, parts,
             review ? SignalMatchStatus.InReview : SignalMatchStatus.BelowThreshold, null, now);
 
         // Allowlist objetiva (desligada por padrão): publica sem revisão, com selo, se o sinal tem validade.
-        if (review && _publisher is not null && signal.ExpiresAtUtc is not null &&
-            _options.AutoPublishCategories.Contains(signal.Category, StringComparer.OrdinalIgnoreCase))
+        if (review && _publisher is not null && signal.ExpiresAtUtc is not null && policy.AutoPublishes(signal.Category))
         {
             var approved = match with
             {
@@ -109,7 +120,7 @@ public sealed class SignalAssessmentService
                 DecidedByUserId = IntelligenceOptions.SystemUserId,
                 DecidedAtUtc = now,
                 Justification = "Categoria na lista de publicação automática da política.",
-                PolicySnapshotJson = JsonSerializer.Serialize(new { autoPublishCategories = _options.AutoPublishCategories, score }),
+                PolicySnapshotJson = JsonSerializer.Serialize(new { autoPublishCategories = policy.AutoPublishCategories, reviewThreshold = policy.ReviewThreshold, score }),
                 ValidUntilUtc = signal.ExpiresAtUtc,
             };
             // Se a publicação parar no meio, a varredura retoma (o alerta fica Approved até publicar).

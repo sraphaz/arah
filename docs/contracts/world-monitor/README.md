@@ -29,7 +29,7 @@ Todos os payloads são **sintéticos** (plausíveis para o piloto Socorro-SP). N
 ## Regras
 
 1. CI e testes de contrato leem estes arquivos — **nunca** `api.worldmonitor.app` em pipeline.
-2. Drift check futuro (TI-701): comparar pin em `openapi.snapshot.yaml` com `worldmonitor.app/openapi.yaml` quando houver rede autorizada fora do CI unitário.
+2. TI-701: o teste `IntelligencePolicyAndContractTests` confere estas respostas e o pin (`info.version` = `WorldMonitorApi.ContractVersion`); em produção, a quebra de formato aparece no painel da administração. Ao atualizar o snapshot, mude os dois juntos. Comparar com `worldmonitor.app/openapi.yaml` continua manual (rede autorizada fora do CI).
 3. Atribuição: ver [attribution.md](./attribution.md).
 
 ## Referências

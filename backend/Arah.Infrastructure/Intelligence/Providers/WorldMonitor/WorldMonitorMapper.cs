@@ -21,10 +21,16 @@ public static class WorldMonitorMapper
         var drafts = new List<SignalDraft>();
         var sources = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
 
+        // Raiz que não é objeto ([] ou null): fora do formato combinado.
+        if (root.ValueKind != JsonValueKind.Object)
+            return new SignalBatch(Array.Empty<SignalDraft>(), AttributionPrefix, "a resposta não é um objeto JSON (o formato pode ter mudado)");
+
         var rootAttribution = Str(root, "attributionText");
+        var anyList = false;
         foreach (var listName in new[] { "events", "observations" })
         {
             if (!root.TryGetProperty(listName, out var list) || list.ValueKind != JsonValueKind.Array) continue;
+            anyList = true;
             foreach (var item in list.EnumerateArray())
             {
                 // Item malformado não derruba o lote: vira um rascunho sem id, que a ingestão conta como rejeitado.
@@ -45,7 +51,9 @@ public static class WorldMonitorMapper
         var attribution = sources.Count > 0
             ? $"{AttributionPrefix} · fonte: {string.Join(", ", sources)}"
             : rootAttribution ?? AttributionPrefix;
-        return new SignalBatch(drafts, attribution);
+        // Sem nenhuma das listas combinadas, a resposta mudou de formato: avisa em vez de parecer "nada novo".
+        var warning = anyList ? null : "resposta sem a lista 'events' nem 'observations' (o formato pode ter mudado)";
+        return new SignalBatch(drafts, attribution, warning);
     }
 
     public static ProviderHealth MapHealth(string json, DateTime nowUtc)

@@ -25,6 +25,7 @@ public sealed class SignalReviewSweepService
     private readonly ILogger<SignalReviewSweepService>? _logger;
     private readonly Func<DateTime> _clock;
     private readonly IntelligencePublisher? _publisher;
+    private readonly IntelligencePolicyService _policies;
 
     public SignalReviewSweepService(
         IIntelligenceStore store,
@@ -34,8 +35,10 @@ public sealed class SignalReviewSweepService
         IUnitOfWork? unitOfWork = null,
         ILogger<SignalReviewSweepService>? logger = null,
         Func<DateTime>? clock = null,
-        IntelligencePublisher? publisher = null)
+        IntelligencePublisher? publisher = null,
+        IntelligencePolicyService? policies = null)
     {
+        _policies = policies ?? new IntelligencePolicyService(store, options);
         _publisher = publisher;
         _store = store;
         _workItems = workItems;
@@ -52,6 +55,7 @@ public sealed class SignalReviewSweepService
         var now = _clock();
         // Por páginas: os itens ainda válidos no começo da fila não escondem os de trás.
         (DateTime, Guid)? cursor = null;
+        var slaByTerritory = new Dictionary<Guid, TimeSpan>(); // prazo da curadoria de cada território (política)
         for (var page = 0; page < 40; page++)
         {
             var batch = await _store.ListMatchesInReviewAsync(cursor, 250, ct);
@@ -59,6 +63,8 @@ public sealed class SignalReviewSweepService
             cursor = (batch[^1].CreatedAtUtc, batch[^1].Id);
             foreach (var match in batch)
             {
+                if (!slaByTerritory.TryGetValue(match.TerritoryId, out var sla))
+                    slaByTerritory[match.TerritoryId] = sla = TimeSpan.FromMinutes((await _policies.GetAsync(match.TerritoryId, ct)).ReviewSlaMinutes);
                 var signal = await _store.GetSignalAsync(match.SignalId, ct);
                 var freshness = signal is null
                     ? SignalFreshness.Expired
@@ -68,13 +74,13 @@ public sealed class SignalReviewSweepService
                 {
                     if (await ExpireAsync(match, now, ct)) expired++;
                 }
-                else if (match.SlaAlertedAtUtc is null && now - match.CreatedAtUtc > TimeSpan.FromHours(_options.ReviewSlaHours))
+                else if (match.SlaAlertedAtUtc is null && now - match.CreatedAtUtc > sla)
                 {
                     if (await _store.TryUpdateMatchAsync(match with { SlaAlertedAtUtc = now }, SignalMatchStatus.InReview, ct))
                     {
                         overdue++;
-                        _logger?.LogWarning("Inteligência: sinal {Match} no território {Territory} sem decisão há mais de {Hours} h",
-                            match.Id, match.TerritoryId, _options.ReviewSlaHours);
+                        _logger?.LogWarning("Inteligência: sinal {Match} no território {Territory} sem decisão há mais de {Minutes} min",
+                            match.Id, match.TerritoryId, (int)sla.TotalMinutes);
                         if (_audit is not null)
                             await _audit.LogAsync(new AuditEntry("intelligence.review.overdue", IntelligenceOptions.SystemUserId, match.TerritoryId, match.Id, now), ct);
                     }

@@ -1,0 +1,55 @@
+id: TI-202-politica-territorio
+version: "0.1.0"
+title: "TI-202 — Política de inteligência por território (categorias, fila, prazo, aviso, publicação automática)"
+owner: backend
+status: active
+phase: TI-2
+
+intent: |
+  Cada território decide, numa política própria (modelo em TI0-POLITICA-PUBLICACAO-MODELO.md), quais
+  categorias de sinal entram, a nota mínima para ir à fila, o prazo da curadoria, a gravidade mínima
+  para avisar as pessoas e quais categorias objetivas publicam sem revisão. Todo mundo vê; a curadoria
+  muda; toda mudança fica registrada com o antes e o depois e não retroage sobre decisões gravadas.
+
+acceptance:
+  - id: AC-TI-202-1
+    when: "O território ainda não gravou política"
+    then: "vale o modelo do piloto: clima e desastre ligados, nota 40, prazo de 60 min, avisa a partir de 'alerta' (warning), sem publicação automática"
+    status: covered
+    covered_by: "FullyQualifiedName~Arah.Tests.Intelligence.IntelligencePolicyAndContractTests.AcTi2021_Default_FollowsThePilotModel|FullyQualifiedName~Arah.Tests.Api.IntelligencePolicyHttpIntegrationTests.Policy_ReadByAll_ChangedByCuration_WithHistory"
+  - id: AC-TI-202-2
+    when: "A curadoria grava a política"
+    then: "categoria desligada não entra na fila; abaixo da nota mínima fica BelowThreshold; categoria da publicação automática publica com selo; abaixo da gravidade mínima o alerta vai ao feed e ao mapa sem notificação; categorias sensíveis (deslocamento, saúde, notícias, outros) nunca publicam sozinhas (400)"
+    status: covered
+    covered_by: "FullyQualifiedName~Arah.Tests.Intelligence.IntelligencePolicyAndContractTests.AcTi2022_AutoPublish_RefusesSensitiveOrDisabledCategories|FullyQualifiedName~Arah.Tests.Intelligence.IntelligencePolicyAndContractTests.AcTi2022_Validate_Limits|FullyQualifiedName~Arah.Tests.Api.IntelligencePolicyHttpIntegrationTests.Policy_DrivesTheQueue_AutoPublish_AndNotifications"
+  - id: AC-TI-202-3
+    when: "Alguém tenta mudar a política"
+    then: "só a curadoria muda (403 para os demais; ligar publicação automática exige curadoria confirmada); todo mundo lê; cada mudança acrescenta um registro com antes e depois e é auditada"
+    status: covered
+    covered_by: "FullyQualifiedName~Arah.Tests.Api.IntelligencePolicyHttpIntegrationTests.Policy_ReadByAll_ChangedByCuration_WithHistory"
+  - id: AC-TI-202-4
+    when: "A administração roda o cenário de demonstração"
+    then: "três sinais fictícios (fonte 'dados fictícios de demonstração') passam pela correlação e pela fila do território; 409 com a função desligada; 403 para quem não é administração"
+    status: covered
+    covered_by: "FullyQualifiedName~Arah.Tests.Api.IntelligencePolicyHttpIntegrationTests.Scenario_CreatesFictitiousSignals_ThroughTheSameQueue|FullyQualifiedName~Arah.Tests.Api.IntelligencePolicyHttpIntegrationTests.Policy_ReadByAll_ChangedByCuration_WithHistory"
+
+harness:
+  commands:
+    - "dotnet build Arah.sln --configuration Release"
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~IntelligencePolicy\""
+  agents:
+    - backend
+    - flutter
+
+links:
+  docs:
+    - docs/backlog-api/TI0-POLITICA-PUBLICACAO-MODELO.md
+    - docs/backlog-api/TI2.md
+  tests:
+    - "FullyQualifiedName~Arah.Tests.Intelligence.IntelligencePolicyAndContractTests"
+    - "FullyQualifiedName~Arah.Tests.Api.IntelligencePolicyHttpIntegrationTests"
+
+guardrails:
+  - territory-first
+  - sync-docs-on-behavior-change
+  - human-review-before-publish

@@ -4969,6 +4969,186 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get featureIntelligenceDetail => 'Alerts from external sources (weather, disasters) reach curators for approval before publishing';
 
+  @override
+  String get intelligencePolicyTitle => 'Intelligence policy';
+
+  @override
+  String get intelligencePolicyLead => 'Alerts from external sources (weather, disasters) go through the curators before reaching everyone, except for categories the territory chooses to publish without review. Here the territory decides what comes in, how fast curators decide and who gets notified.';
+
+  @override
+  String get intelligencePolicyLoadError => 'Couldn\'t load the policy.';
+
+  @override
+  String get intelligencePolicyReadOnly => 'Only curators change the policy. You can see how it is set.';
+
+  @override
+  String get intelligencePolicyDefault => 'Using the pilot model (not adjusted by the territory yet).';
+
+  @override
+  String get intelligencePolicyCategories => 'What comes in';
+
+  @override
+  String get intelligencePolicyCategoriesHint => 'A category that is off is ignored: it never reaches the queue.';
+
+  @override
+  String get intelligenceCategoryClima => 'Weather';
+
+  @override
+  String get intelligenceCategoryDesastre => 'Disasters';
+
+  @override
+  String get intelligenceCategoryInfraestrutura => 'Infrastructure (water, power, roads)';
+
+  @override
+  String get intelligenceCategoryDeslocamento => 'Displacement and traffic';
+
+  @override
+  String get intelligenceCategorySaude => 'Health';
+
+  @override
+  String get intelligenceCategoryNoticias => 'News';
+
+  @override
+  String get intelligenceCategoryOutros => 'Other';
+
+  @override
+  String get intelligenceCategorySensitive => 'Sensitive: always reviewed by curators';
+
+  @override
+  String get intelligencePolicyQueue => 'Curators\' queue';
+
+  @override
+  String get intelligencePolicyThresholdHint => 'Signals below this score are recorded but don\'t ask for a decision.';
+
+  @override
+  String get intelligencePolicySla => 'Time to decide';
+
+  @override
+  String get intelligencePolicyNotify => 'Notify people from';
+
+  @override
+  String get intelligencePolicyNotifyHint => 'Below this, the alert shows in the feed and on the map, without a notification.';
+
+  @override
+  String get intelligencePolicyAuto => 'Publish without review';
+
+  @override
+  String get intelligencePolicyAutoHint => 'Publishes right away, labelled "published automatically". Use only for official, objective sources.';
+
+  @override
+  String get intelligencePolicyAutoEmpty => 'No enabled category can publish on its own.';
+
+  @override
+  String get intelligencePolicySave => 'Save policy';
+
+  @override
+  String get intelligencePolicySaved => 'Policy saved.';
+
+  @override
+  String get intelligencePolicySaveError => 'Couldn\'t save the policy.';
+
+  @override
+  String get intelligencePolicyHistory => 'Changes';
+
+  @override
+  String get intelligencePolicyNoChanges => 'No changes yet.';
+
+  @override
+  String get intelligenceOpsTitle => 'Operations (admin)';
+
+  @override
+  String get intelligenceOpsEmergency => 'Emergency off';
+
+  @override
+  String get intelligenceOpsEmergencyDetail => 'Stops fetching signals on every instance, right away.';
+
+  @override
+  String get intelligenceOpsIngestOff => 'Signal fetching is turned off in the server configuration.';
+
+  @override
+  String get intelligenceOpsNeverRun => 'hasn\'t fetched yet';
+
+  @override
+  String get intelligenceOpsLoadError => 'Couldn\'t read the providers\' status.';
+
+  @override
+  String get intelligenceScenario => 'Create demo signals';
+
+  @override
+  String get intelligenceScenarioDetail => 'Creates 3 fictitious signals over the territory and sends them to the queue, to test the whole flow. The source says they are fictitious.';
+
+  @override
+  String get intelligenceVerifiedAlerts => 'Verified alerts';
+
+  @override
+  String get intelligenceVerifiedAlertsHint => 'From external sources: approved by curators or published automatically under the territory policy (labelled).';
+
+  @override
+  String get intelligenceVerifiedAlertsLoadError => 'Couldn\'t load the verified alerts. Tap to try again.';
+
+  @override
+  String get featureIntelligencePolicyDetail => 'What comes in, curators\' deadline and who gets notified';
+
+  @override
+  String intelligencePolicyThreshold(String value) {
+    return 'Minimum score: $value';
+  }
+  @override
+  String intelligencePolicyMinutes(String value) {
+    return '$value min';
+  }
+  @override
+  String intelligencePolicyHours(String value) {
+    return '$value h';
+  }
+  @override
+  String intelligenceChangeThreshold(String value) {
+    return 'minimum score $value';
+  }
+  @override
+  String intelligenceChangeSla(String value) {
+    return 'deadline $value';
+  }
+  @override
+  String intelligenceChangeNotify(String value) {
+    return 'notify from $value';
+  }
+  @override
+  String intelligenceChangeCategories(String value) {
+    return 'categories: $value';
+  }
+  @override
+  String intelligenceChangeAuto(String value) {
+    return 'without review: $value';
+  }
+  @override
+  String intelligenceOpsQuota(String value) {
+    return 'today\'s quota $value';
+  }
+  @override
+  String intelligenceOpsLastRun(String value) {
+    return 'last fetch $value';
+  }
+  @override
+  String intelligenceOpsDrift(String value) {
+    return 'The response format changed: $value';
+  }
+  @override
+  String intelligenceScenarioDone(String value) {
+    return '$value demo signals in the curators\' queue.';
+  }
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

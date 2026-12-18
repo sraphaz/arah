@@ -78,6 +78,10 @@ Detalhe e ameaças: [Agentes e Salvaguardas](../handoff/inteligencia-territorial
 
 ---
 
+## Implementação (2026-12-18)
+
+A política por território está implementada ([TI-202](../specs/features/TI-202-politica-territorio.spec.yaml)): o território sem política gravada usa este modelo; a curadoria ajusta na tela "Política da inteligência". Diferenças: categorias com chave sem acento (`clima`, `desastre`, `infraestrutura`, `deslocamento`, `saude`, `noticias`, `outros`); a publicação automática é ligada por categoria na própria política (sem flag separada); a gravidade mínima para avisar usa `warning` (= "alerta").
+
 ## Mudança de política
 
 - Alterações **não retroagem** sobre `PublicationDecision` já gravadas.

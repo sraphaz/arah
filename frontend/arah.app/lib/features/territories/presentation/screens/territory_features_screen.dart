@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/design_system.dart';
 import '../../../../core/widgets/arah_loading_indicator.dart';
@@ -129,6 +130,23 @@ class _TerritoryFeaturesScreenState extends ConsumerState<TerritoryFeaturesScree
                   ),
               ],
             ),
+            // Inteligência ligada: a política (o que entra, prazo, quem é avisado) fica a um toque.
+            if (enabled.contains('INTELLIGENCEENABLED')) ...[
+              const SizedBox(height: ArahSpace.lg),
+              ArahSettingsGroup(
+                title: l10n.featureIntelligence,
+                children: [
+                  ArahSettingsRow(
+                    key: const ValueKey('open-intelligence-policy'),
+                    symbol: 'tune',
+                    tone: ArahTone.alert,
+                    label: l10n.intelligencePolicyTitle,
+                    detail: l10n.featureIntelligencePolicyDetail,
+                    onTap: () => context.push('/intelligence/policy'),
+                  ),
+                ],
+              ),
+            ],
           ],
         );
       },

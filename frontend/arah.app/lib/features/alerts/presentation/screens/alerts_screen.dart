@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/territory_provider.dart';
 import '../../../../core/widgets/app_snackbar.dart';
+import '../../../../core/widgets/arah_loading_indicator.dart';
 import '../../../../core/design_system.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../intelligence/data/intelligence_repository.dart';
+import '../../../moderation/presentation/widgets/signal_decision_sheet.dart';
 import '../providers/alerts_provider.dart';
 
 /// Alertas de saúde/comunidade do território (requer morador ou curador na API).
@@ -39,7 +43,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
         tooltip: l10n.reportAlert,
         child: const Icon(Icons.add),
       ),
-      body: _buildBody(context, state, notifier),
+      body: _buildBody(context, state, notifier, territoryId),
     );
   }
 
@@ -94,45 +98,107 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
     );
   }
 
-  Widget _buildBody(BuildContext context, AlertsState state, AlertsNotifier notifier) {
+  Widget _buildBody(BuildContext context, AlertsState state, AlertsNotifier notifier, String territoryId) {
     final l10n = AppLocalizations.of(context)!;
-    if (state.isLoading && state.items.isEmpty) {
-      return const ArahListSkeleton();
+    Future<void> refresh() async {
+      ref.invalidate(territoryIntelligenceAlertsProvider(territoryId));
+      await notifier.refresh();
     }
 
-    if (state.error != null && state.items.isEmpty) {
+    final dateFormat = DateFormat.yMd(Localizations.localeOf(context).toLanguageTag()).add_Hm();
+    final Widget community;
+    if (state.isLoading && state.items.isEmpty) {
+      community = const Padding(padding: EdgeInsets.all(ArahSpace.lg), child: Center(child: ArahLoadingIndicator()));
+    } else if (state.error != null && state.items.isEmpty) {
       final error = state.error;
-      return ArahPageMessage(
-        onRefresh: notifier.refresh,
-        child: ArahEmptyState(
-          symbol: 'lock',
-          tone: ArahTone.alert,
-          title: error is ApiException ? error.userMessage : l10n.errorLoadAlerts,
-          description: l10n.alertsRequireResidency,
-          actionLabel: l10n.tryAgain,
-          onAction: notifier.refresh,
+      community = ArahEmptyState(
+        symbol: 'lock',
+        tone: ArahTone.alert,
+        title: error is ApiException ? error.userMessage : l10n.errorLoadAlerts,
+        description: l10n.alertsRequireResidency,
+        actionLabel: l10n.tryAgain,
+        onAction: notifier.refresh,
+      );
+    } else if (state.items.isEmpty) {
+      community = ArahEmptyState(symbol: 'notifications', title: l10n.noAlertsActive);
+    } else {
+      community = Column(
+        children: [
+          for (final alert in state.items)
+            ArahListItem(
+              leading: const ArahIconTile(symbol: 'warning', tone: ArahTone.alert),
+              title: alert.title,
+              subtitle: alert.description,
+              meta: dateFormat.format(alert.createdAtUtc.toLocal()),
+            ),
+        ],
+      );
+    }
+
+    return ArahPageList(
+      onRefresh: refresh,
+      children: [
+        // Alertas verificados (inteligência territorial): aparecem para todo mundo, mesmo quem não é morador.
+        _VerifiedAlerts(territoryId: territoryId),
+        community,
+      ],
+    );
+  }
+}
+
+/// Alertas de fontes externas aprovados pela curadoria (os encerrados aparecem apagados).
+final territoryIntelligenceAlertsProvider = FutureProvider.autoDispose.family<List<TerritorialAlert>, String>(
+    (ref, territoryId) => ref.watch(intelligenceRepositoryProvider).list(territoryId));
+
+class _VerifiedAlerts extends ConsumerWidget {
+  const _VerifiedAlerts({required this.territoryId});
+
+  final String territoryId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final async = ref.watch(territoryIntelligenceAlertsProvider(territoryId));
+    // Falha ao carregar: diz e deixa tentar de novo (não confunde com "nenhum alerta").
+    if (async.hasError && !async.hasValue) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: ArahSpace.lg),
+        child: ArahListItem(
+          key: const Key('verified-alerts-error'),
+          leading: const ArahIconTile(symbol: 'warning', tone: ArahTone.alert),
+          title: l10n.intelligenceVerifiedAlerts,
+          subtitle: l10n.intelligenceVerifiedAlertsLoadError,
+          onTap: () => ref.invalidate(territoryIntelligenceAlertsProvider(territoryId)),
         ),
       );
     }
 
-    if (state.items.isEmpty) {
-      return ArahPageMessage(
-        onRefresh: notifier.refresh,
-        child: ArahEmptyState(symbol: 'notifications', title: l10n.noAlertsActive),
-      );
-    }
-
-    final dateFormat = DateFormat('dd/MM/yyyy HH:mm');
-    return ArahPageList(
-      onRefresh: notifier.refresh,
+    final alerts = async.valueOrNull ?? const [];
+    // Carregando, ou sem alertas verificados (ou função desligada): a seção não aparece.
+    if (alerts.isEmpty) return const SizedBox.shrink();
+    return Column(
+      key: const Key('verified-alerts'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final alert in state.items)
-          ArahListItem(
-            leading: const ArahIconTile(symbol: 'warning', tone: ArahTone.alert),
-            title: alert.title,
-            subtitle: alert.description,
-            meta: dateFormat.format(alert.createdAtUtc.toLocal()),
+        Text(l10n.intelligenceVerifiedAlerts, style: context.type.title),
+        Text(l10n.intelligenceVerifiedAlertsHint, style: context.type.small),
+        const SizedBox(height: ArahSpace.sm),
+        for (final a in alerts)
+          Opacity(
+            opacity: a.isActive ? 1 : 0.55,
+            child: ArahListItem(
+              key: ValueKey('verified-alert-${a.id}'),
+              leading: ArahIconTile(symbol: 'verified', tone: a.isActive ? ArahTone.alert : ArahTone.neutral),
+              title: a.title,
+              subtitle: '${signalSeverityLabel(l10n, a.severity)} · ${a.isActive ? l10n.intelligenceActive : l10n.intelligenceEnded}',
+              meta: a.sourceBlock,
+              onTap: () => context.push(Uri(
+                path: '/intelligence/alert',
+                queryParameters: {'id': a.id, 'territoryId': territoryId},
+              ).toString()),
+            ),
           ),
+        const SizedBox(height: ArahSpace.lg),
       ],
     );
   }

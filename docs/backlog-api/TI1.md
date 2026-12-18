@@ -57,7 +57,9 @@ Intelligence__DefaultDailyQuota=200
 Intelligence__QuotaAlarmRatio=0.8
 ```
 
-**Complemento (2026-12-18)**: a flag por território entrou como `INTELLIGENCEENABLED` (Funções do território), junto com a TI-2. Flags por categoria (ligar/desligar categorias no território) **não entraram** e seguem pendentes; `Intelligence:AutoPublishCategories` é outra coisa: só escolhe categorias que podem pular a revisão humana (vazia por padrão), e as demais continuam indo para a fila. O ledger já é por dia (sem rollup necessário); o drift do contrato fica na TI-701.
+**Complemento (2026-12-18)**: a flag por território entrou como `INTELLIGENCEENABLED` (Funções do território), junto com a TI-2. Categorias por território entraram na política do território ([TI-202](../specs/features/TI-202-politica-territorio.spec.yaml), tela "Política da inteligência"), em vez de uma flag por categoria. O ledger já é por dia (sem rollup necessário).
+
+**TI-701 (2026-12-18)** — [spec](../specs/features/TI-701-contrato-provedor.spec.yaml): o CI confere as respostas gravadas contra o formato que o adaptador lê e o pin de versão (`WorldMonitorApi.ContractVersion` = `info.version` do snapshot). Cada busca grava um resumo (`signal_provider_runs`); resposta sem as listas combinadas, ou com metade ou mais dos itens ilegível, vira aviso de quebra de contrato no painel da administração (app: Política da inteligência → Operação), com log e auditoria. A comparação com a OpenAPI completa do fornecedor continua manual, quando houver contrato e rede autorizada.
 
 ## Referências
 

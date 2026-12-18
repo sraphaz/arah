@@ -420,6 +420,8 @@ public static class BffJourneyRegistry
             [Admin] = new List<JourneyEndpoint>
             {
                 new("seed", "POST", "Executa seed (admin). Requer role admin."),
+                new("intelligence", "GET", "Inteligência territorial: ingestão, cota, saúde e última busca de cada provedor (quebra de contrato, TI-701) e os sinais recentes."),
+                new("intelligence/emergency-off", "POST", "Desligamento de emergência da ingestão. Body: off (obrigatório)."),
                 new("subscription-plans", "GET", "Planos de assinatura (admin)."),
                 new("system-configs", "GET", "Configurações de sistema."),
                 new("cache-metrics", "GET", "Métricas de cache."),
@@ -508,6 +510,9 @@ public static class BffJourneyRegistry
             {
                 new("{territoryId}/intelligence/alerts", "GET", "Alertas da inteligência territorial no ar e encerrados recentes, cada um com o bloco de fonte (sourceBlock), gravidade, validade e o post no feed."),
                 new("{territoryId}/intelligence/alerts/{alertId}", "GET", "Detalhe do alerta com a linha do tempo (publicado, atualizações, encerrado/vencido)."),
+                new("{territoryId}/intelligence/policy", "GET", "Política de inteligência do território (categorias, nota mínima, prazo, gravidade para avisar, publicação automática), catálogo, histórico de mudanças, viewerCanEdit e viewerCanRunScenario."),
+                new("{territoryId}/intelligence/policy", "PUT", "Curadoria troca a política inteira. 400 com o motivo; 403 sem curadoria (ou provisória ligando publicação automática)."),
+                new("{territoryId}/intelligence/scenario", "POST", "Cenário de demonstração (só administração): três sinais fictícios passam pela correlação e pela fila. 409 com a função desligada."),
                 new("{territoryId}/intelligence/alerts/by-post/{postId}", "GET", "Detalhe do alerta a partir do post do feed (o post do alerta tem o mesmo id do alerta)."),
                 new("{territoryId}/intelligence/alerts/{alertId}/updates", "POST", "Curadoria acrescenta uma atualização (o alerta não é editado). Corpo: text (até 1000), resolved (encerra o alerta). 409 se já encerrado."),
             },

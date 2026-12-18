@@ -4977,6 +4977,186 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get featureIntelligenceDetail => 'Alertas de fontes externas (clima, desastres) chegam à curadoria para aprovar antes de publicar';
 
+  @override
+  String get intelligencePolicyTitle => 'Política da inteligência';
+
+  @override
+  String get intelligencePolicyLead => 'Alertas de fontes externas (clima, desastres) passam pela curadoria antes de chegar a todo mundo, exceto as categorias que o território escolher publicar sem revisão. Aqui o território decide o que entra, em quanto tempo a curadoria decide e quem é avisado.';
+
+  @override
+  String get intelligencePolicyLoadError => 'Não foi possível carregar a política.';
+
+  @override
+  String get intelligencePolicyReadOnly => 'Só a curadoria muda a política. Você vê como ela está.';
+
+  @override
+  String get intelligencePolicyDefault => 'Usando o modelo do piloto (ainda não ajustada pelo território).';
+
+  @override
+  String get intelligencePolicyCategories => 'O que entra';
+
+  @override
+  String get intelligencePolicyCategoriesHint => 'Categoria desligada é ignorada: nem chega à fila.';
+
+  @override
+  String get intelligenceCategoryClima => 'Clima';
+
+  @override
+  String get intelligenceCategoryDesastre => 'Desastres';
+
+  @override
+  String get intelligenceCategoryInfraestrutura => 'Infraestrutura (água, luz, estradas)';
+
+  @override
+  String get intelligenceCategoryDeslocamento => 'Deslocamento e trânsito';
+
+  @override
+  String get intelligenceCategorySaude => 'Saúde';
+
+  @override
+  String get intelligenceCategoryNoticias => 'Notícias';
+
+  @override
+  String get intelligenceCategoryOutros => 'Outros';
+
+  @override
+  String get intelligenceCategorySensitive => 'Sensível: sempre passa pela curadoria';
+
+  @override
+  String get intelligencePolicyQueue => 'Fila da curadoria';
+
+  @override
+  String get intelligencePolicyThresholdHint => 'Sinais com nota menor ficam registrados, mas não pedem decisão.';
+
+  @override
+  String get intelligencePolicySla => 'Prazo para decidir';
+
+  @override
+  String get intelligencePolicyNotify => 'Avisar as pessoas a partir de';
+
+  @override
+  String get intelligencePolicyNotifyHint => 'Abaixo disso, o alerta aparece no feed e no mapa, sem notificação.';
+
+  @override
+  String get intelligencePolicyAuto => 'Publicar sem revisão';
+
+  @override
+  String get intelligencePolicyAutoHint => 'Publica na hora, com o selo "publicado automaticamente". Use só para fontes oficiais e objetivas.';
+
+  @override
+  String get intelligencePolicyAutoEmpty => 'Nenhuma categoria ligada pode publicar sozinha.';
+
+  @override
+  String get intelligencePolicySave => 'Salvar política';
+
+  @override
+  String get intelligencePolicySaved => 'Política salva.';
+
+  @override
+  String get intelligencePolicySaveError => 'Não foi possível salvar a política.';
+
+  @override
+  String get intelligencePolicyHistory => 'Mudanças';
+
+  @override
+  String get intelligencePolicyNoChanges => 'Nenhuma mudança ainda.';
+
+  @override
+  String get intelligenceOpsTitle => 'Operação (administração)';
+
+  @override
+  String get intelligenceOpsEmergency => 'Desligamento de emergência';
+
+  @override
+  String get intelligenceOpsEmergencyDetail => 'Para a busca de sinais em todas as instâncias, na hora.';
+
+  @override
+  String get intelligenceOpsIngestOff => 'A busca de sinais está desligada na configuração do servidor.';
+
+  @override
+  String get intelligenceOpsNeverRun => 'ainda não buscou';
+
+  @override
+  String get intelligenceOpsLoadError => 'Não foi possível ler a situação dos provedores.';
+
+  @override
+  String get intelligenceScenario => 'Gerar sinais de demonstração';
+
+  @override
+  String get intelligenceScenarioDetail => 'Cria 3 sinais fictícios sobre o território e manda para a fila, para testar o fluxo inteiro. A fonte diz que são fictícios.';
+
+  @override
+  String get intelligenceVerifiedAlerts => 'Alertas verificados';
+
+  @override
+  String get intelligenceVerifiedAlertsHint => 'De fontes externas: aprovados pela curadoria ou publicados automaticamente pela política do território (com selo).';
+
+  @override
+  String get intelligenceVerifiedAlertsLoadError => 'Não foi possível carregar os alertas verificados. Toque para tentar de novo.';
+
+  @override
+  String get featureIntelligencePolicyDetail => 'O que entra, prazo da curadoria e quem é avisado';
+
+  @override
+  String intelligencePolicyThreshold(String value) {
+    return 'Nota mínima: $value';
+  }
+  @override
+  String intelligencePolicyMinutes(String value) {
+    return '$value min';
+  }
+  @override
+  String intelligencePolicyHours(String value) {
+    return '$value h';
+  }
+  @override
+  String intelligenceChangeThreshold(String value) {
+    return 'nota mínima $value';
+  }
+  @override
+  String intelligenceChangeSla(String value) {
+    return 'prazo $value';
+  }
+  @override
+  String intelligenceChangeNotify(String value) {
+    return 'avisar a partir de $value';
+  }
+  @override
+  String intelligenceChangeCategories(String value) {
+    return 'categorias: $value';
+  }
+  @override
+  String intelligenceChangeAuto(String value) {
+    return 'sem revisão: $value';
+  }
+  @override
+  String intelligenceOpsQuota(String value) {
+    return 'cota de hoje $value';
+  }
+  @override
+  String intelligenceOpsLastRun(String value) {
+    return 'última busca $value';
+  }
+  @override
+  String intelligenceOpsDrift(String value) {
+    return 'O formato da resposta mudou: $value';
+  }
+  @override
+  String intelligenceScenarioDone(String value) {
+    return '$value sinais de demonstração na fila da curadoria.';
+  }
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

@@ -78,7 +78,7 @@ Legenda: ✅ pronto no código (com testes) · 🔄 1ª entrega no ar, com próx
 - 🔴 **FASE54** — configuração humana do piloto (variáveis do deploy, armazenamento, Firebase, domínio).
 - 🔴 **FASE55** — monetização: Asaas pronto e simulado até as chaves entrarem no deploy; subcontas de quem recebe.
 - 🔴 **FASE62.b–c** — conformidade fiscal depois do KYC comercial (62.0 e 62.a ✅).
-- 🟢 **Trilha TI** — Inteligência Territorial: TI-0 (docs e contratos) ✅, TI-1 ✅, TI-2 (fila da curadoria) ✅ e TI-3 (alerta publicado com fonte) ✅ — MVP completo.
+- 🟢 **Trilha TI** — Inteligência Territorial: TI-0 (docs e contratos) ✅, TI-1 ✅ (com TI-701, contrato do provedor), TI-2 (fila da curadoria e política por território) ✅ e TI-3 (alerta publicado com fonte, cenário de demonstração) ✅ — MVP completo.
 - 🔄 **Funções da comunidade** — próximas entregas de compra coletiva, hospedagem, demandas, trocas, entregas e carteira (pagamento pelo app, matching, rotas).
 
 ## O que está no app hoje
@@ -236,8 +236,8 @@ Trilha **transversal** (não substitui numeração FASE*). Âncoras: FASE23, FAS
 | ID | Nome | Prioridade | Status | Documentação |
 |----|------|------------|--------|--------------|
 | TI-0 | Pesquisa e contratos | 🔴 P0 | 🟡 Docs/contratos ✅ · jurídico pending | [TI0.md](./backlog-api/TI0.md) |
-| TI-1 | Fundação + adapter WM | 🔴 P0 | ✅ ingestão, dedup, cota, emergência, adapter (fixtures/REST), flag por território | [TI1.md](./backlog-api/TI1.md) · specs TI-101/102/103 |
-| TI-2 | Intelligence Inbox | 🔴 P0 | ✅ correlação, nota em parcelas, fila SignalReview, decisão (409 na 2ª), varredura · spec TI-201 | [TI2.md](./backlog-api/TI2.md) · [spec](./specs/features/TI-201-signal-review.spec.yaml) |
+| TI-1 | Fundação + adapter WM | 🔴 P0 | ✅ ingestão, dedup, cota, emergência, adapter (fixtures/REST), flag por território, contrato e quebra de formato (TI-701) | [TI1.md](./backlog-api/TI1.md) · specs TI-101/102/103 |
+| TI-2 | Intelligence Inbox | 🔴 P0 | ✅ correlação, nota em parcelas, fila SignalReview, decisão (409 na 2ª), varredura, política por território · specs TI-201/202 | [TI2.md](./backlog-api/TI2.md) · [spec](./specs/features/TI-201-signal-review.spec.yaml) |
 | TI-3 | Publicação territorial | 🔴 P0 | ✅ alerta no feed/mapa com fonte, notificação por preferência, linha do tempo, encerramento · spec TI-301 | [TI3.md](./backlog-api/TI3.md) |
 | TI-4 | Participação comunitária | 🟡 P1 | ⏳ Pendente | [TI4.md](./backlog-api/TI4.md) |
 | TI-5 | Governança e ação | 🟡 P1 | ⏳ Pendente | [TI5.md](./backlog-api/TI5.md) |

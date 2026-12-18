@@ -194,6 +194,134 @@ public sealed class PostgresIntelligenceStore : IIntelligenceStore
         return result;
     }
 
+    public async Task<TerritoryIntelligencePolicy?> GetPolicyAsync(Guid territoryId, CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        await using var command = new NpgsqlCommand(
+            """
+            SELECT "EnabledCategories", "ReviewThreshold", "ReviewSlaMinutes", "MinNotifySeverity", "AutoPublishCategories", "UpdatedAtUtc", "UpdatedByUserId"
+            FROM territory_intelligence_policies WHERE "TerritoryId" = @territory;
+            """, connection);
+        command.Parameters.AddWithValue("territory", territoryId);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken)) return null;
+        return new TerritoryIntelligencePolicy(territoryId,
+            reader.GetFieldValue<string[]>(0), reader.GetInt32(1), reader.GetInt32(2), reader.GetString(3),
+            reader.GetFieldValue<string[]>(4), DateTime.SpecifyKind(reader.GetDateTime(5), DateTimeKind.Utc), reader.GetGuid(6));
+    }
+
+    public async Task<bool> TryReplacePolicyAsync(TerritoryIntelligencePolicy policy, IntelligencePolicyChange change, DateTime? expectedUpdatedAtUtc, CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        await using var tx = await connection.BeginTransactionAsync(cancellationToken);
+        // Sem política ainda: só insere se ninguém inseriu antes. Com política: só troca a que foi lida.
+        var sql = expectedUpdatedAtUtc is null
+            ? """
+              INSERT INTO territory_intelligence_policies ("TerritoryId", "EnabledCategories", "ReviewThreshold", "ReviewSlaMinutes",
+                  "MinNotifySeverity", "AutoPublishCategories", "UpdatedAtUtc", "UpdatedByUserId")
+              VALUES (@territory, @enabled, @threshold, @sla, @severity, @auto, @at, @by)
+              ON CONFLICT ("TerritoryId") DO NOTHING;
+              """
+            : """
+              UPDATE territory_intelligence_policies SET "EnabledCategories" = @enabled, "ReviewThreshold" = @threshold,
+                  "ReviewSlaMinutes" = @sla, "MinNotifySeverity" = @severity, "AutoPublishCategories" = @auto,
+                  "UpdatedAtUtc" = @at, "UpdatedByUserId" = @by
+              WHERE "TerritoryId" = @territory AND "UpdatedAtUtc" = @expected;
+              """;
+        await using (var command = new NpgsqlCommand(sql, connection, tx))
+        {
+            if (expectedUpdatedAtUtc is { } expected)
+                command.Parameters.Add(new NpgsqlParameter("expected", NpgsqlTypes.NpgsqlDbType.TimestampTz) { Value = expected });
+            command.Parameters.AddWithValue("territory", policy.TerritoryId);
+            command.Parameters.AddWithValue("enabled", policy.EnabledCategories.ToArray());
+            command.Parameters.AddWithValue("threshold", policy.ReviewThreshold);
+            command.Parameters.AddWithValue("sla", policy.ReviewSlaMinutes);
+            command.Parameters.AddWithValue("severity", policy.MinNotifySeverity);
+            command.Parameters.AddWithValue("auto", policy.AutoPublishCategories.ToArray());
+            command.Parameters.AddWithValue("at", policy.UpdatedAtUtc ?? change.ChangedAtUtc);
+            command.Parameters.AddWithValue("by", policy.UpdatedByUserId ?? change.ChangedByUserId);
+            if (await command.ExecuteNonQueryAsync(cancellationToken) == 0)
+            {
+                await tx.RollbackAsync(cancellationToken);
+                return false;
+            }
+        }
+
+        await using (var command = new NpgsqlCommand(
+            """
+            INSERT INTO territory_intelligence_policy_changes ("Id", "TerritoryId", "ChangedByUserId", "ChangedAtUtc", "BeforeJson", "AfterJson")
+            VALUES (@id, @territory, @by, @at, @before, @after);
+            """, connection, tx))
+        {
+            command.Parameters.AddWithValue("id", change.Id);
+            command.Parameters.AddWithValue("territory", change.TerritoryId);
+            command.Parameters.AddWithValue("by", change.ChangedByUserId);
+            command.Parameters.AddWithValue("at", change.ChangedAtUtc);
+            command.Parameters.AddWithValue("before", change.BeforeJson);
+            command.Parameters.AddWithValue("after", change.AfterJson);
+            await command.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await tx.CommitAsync(cancellationToken);
+        return true;
+    }
+
+    public async Task<IReadOnlyList<IntelligencePolicyChange>> ListPolicyChangesAsync(Guid territoryId, int limit, CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        await using var command = new NpgsqlCommand(
+            """
+            SELECT "Id", "ChangedByUserId", "ChangedAtUtc", "BeforeJson", "AfterJson" FROM territory_intelligence_policy_changes
+            WHERE "TerritoryId" = @territory ORDER BY "ChangedAtUtc" DESC LIMIT @limit;
+            """, connection);
+        command.Parameters.AddWithValue("territory", territoryId);
+        command.Parameters.AddWithValue("limit", Math.Max(0, limit));
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        var result = new List<IntelligencePolicyChange>();
+        while (await reader.ReadAsync(cancellationToken))
+            result.Add(new IntelligencePolicyChange(reader.GetGuid(0), territoryId, reader.GetGuid(1),
+                DateTime.SpecifyKind(reader.GetDateTime(2), DateTimeKind.Utc), reader.GetString(3), reader.GetString(4)));
+        return result;
+    }
+
+    public async Task RecordProviderRunAsync(ProviderRun run, CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        await using var command = new NpgsqlCommand(
+            """
+            INSERT INTO signal_provider_runs ("ProviderKey", "RanAtUtc", "Fetched", "Stored", "Duplicates", "Rejected", "ContractDrift", "DriftDetail")
+            VALUES (@provider, @at, @fetched, @stored, @duplicates, @rejected, @drift, @detail)
+            ON CONFLICT ("ProviderKey") DO UPDATE SET "RanAtUtc" = EXCLUDED."RanAtUtc", "Fetched" = EXCLUDED."Fetched",
+                "Stored" = EXCLUDED."Stored", "Duplicates" = EXCLUDED."Duplicates", "Rejected" = EXCLUDED."Rejected",
+                "ContractDrift" = EXCLUDED."ContractDrift", "DriftDetail" = EXCLUDED."DriftDetail"
+            WHERE signal_provider_runs."RanAtUtc" <= EXCLUDED."RanAtUtc";
+            """, connection);
+        command.Parameters.AddWithValue("provider", run.ProviderKey.ToLowerInvariant());
+        command.Parameters.AddWithValue("at", run.RanAtUtc);
+        command.Parameters.AddWithValue("fetched", run.Fetched);
+        command.Parameters.AddWithValue("stored", run.Stored);
+        command.Parameters.AddWithValue("duplicates", run.Duplicates);
+        command.Parameters.AddWithValue("rejected", run.Rejected);
+        command.Parameters.AddWithValue("drift", run.ContractDrift);
+        command.Parameters.AddWithValue("detail", (object?)Clip(run.DriftDetail, 500) ?? DBNull.Value);
+        await command.ExecuteNonQueryAsync(cancellationToken);
+    }
+
+    public async Task<ProviderRun?> GetProviderRunAsync(string providerKey, CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        await using var command = new NpgsqlCommand(
+            """
+            SELECT "RanAtUtc", "Fetched", "Stored", "Duplicates", "Rejected", "ContractDrift", "DriftDetail"
+            FROM signal_provider_runs WHERE "ProviderKey" = @provider;
+            """, connection);
+        command.Parameters.AddWithValue("provider", providerKey.ToLowerInvariant());
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken)) return null;
+        return new ProviderRun(providerKey, DateTime.SpecifyKind(reader.GetDateTime(0), DateTimeKind.Utc), reader.GetInt32(1),
+            reader.GetInt32(2), reader.GetInt32(3), reader.GetInt32(4), reader.GetBoolean(5), reader.IsDBNull(6) ? null : reader.GetString(6));
+    }
+
     private const string MatchColumns =
         """
         "Id", "SignalId", "TerritoryId", "Score", "ScorePartsJson", "Status", "WorkItemId", "CreatedAtUtc",

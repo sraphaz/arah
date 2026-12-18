@@ -48,6 +48,14 @@ Curadores enxergam e decidem: correlação geográfica, score de relevância exp
 
 `TerritorialImpactAssessment` como entidade própria não entrou: a nota em parcelas e a correlação cumprem o papel no MVP.
 
+## Política do território (2026-12-18)
+
+- Spec [TI-202](../specs/features/TI-202-politica-territorio.spec.yaml). Tabela `territory_intelligence_policies` e histórico `territory_intelligence_policy_changes` (antes e depois, só acrescentado).
+- `GET/PUT /api/v1/territories/{id}/intelligence/policy`: categorias ligadas, nota mínima, prazo da curadoria (15 min a 24 h), gravidade mínima para avisar, categorias que publicam sem revisão. Sem política gravada vale o modelo do piloto (clima e desastre, nota 40, 60 min, avisa a partir de "alerta", sem publicação automática).
+- Categorias sensíveis (deslocamento, saúde, notícias, outros) nunca publicam sozinhas; ligar publicação automática exige curadoria confirmada (não a provisória da fundação).
+- A correlação, a varredura (prazo) e a publicação (aviso) leem a política do território; a decisão guarda o retrato dela.
+- App: tela **Política da inteligência** (Funções do território → Inteligência), com o histórico; quem não é da curadoria vê sem mudar.
+
 ## Referências
 
 - [REALINHAMENTO_INTELIGENCIA_TERRITORIAL](./REALINHAMENTO_INTELIGENCIA_TERRITORIAL.md)

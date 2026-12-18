@@ -9,6 +9,15 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Inteligência Territorial: política do território, contrato do provedor e demonstração (2026-12-18)
+
+- **Política por território (TI-202)**: cada território escolhe as categorias que entram (clima, desastres, infraestrutura, deslocamento, saúde, notícias, outros), a nota mínima para ir à fila, o prazo da curadoria, a partir de que gravidade as pessoas são avisadas e quais categorias publicam sem revisão. Categorias sensíveis nunca publicam sozinhas. Sem política gravada vale o modelo do piloto. Todo mundo vê; a curadoria muda; cada mudança fica no histórico com o antes e o depois. Tela "Política da inteligência" no app (Funções do território → Inteligência).
+- **Contrato do provedor (TI-701)**: o CI confere as respostas gravadas do World Monitor e o pin de versão. Em produção, resposta fora do formato vira aviso de quebra de contrato no painel da administração (com log e auditoria).
+- **Operação no app**: a administração vê a saúde, a cota e a última busca de cada provedor, liga o desligamento de emergência e gera sinais de demonstração (fictícios, com a fonte dizendo isso) para testar o fluxo inteiro no território.
+- **Alertas verificados** na tela de Alertas, para todo mundo.
+- Migração `AddTerritoryIntelligencePolicy`. Specs TI-202 e TI-701.
+- O prazo padrão da curadoria passa de 6 h para 1 h (modelo do piloto).
+
 ### Adicionado — Inteligência Territorial, TI-2 e TI-3 (2026-12-18)
 
 - **Fila da curadoria (TI-2)**: cada sinal externo novo é correlacionado com os territórios que têm a flag `INTELLIGENCEENABLED` ligada (Funções do território). A nota é determinística e vem em parcelas: gravidade, confiança da fonte e área no território. Com nota ≥ 40 e ainda válido, o sinal abre um item `SignalReview` na Moderação. A curadoria aprova, ajusta (título, resumo, gravidade, validade) ou recusa; ajustar e recusar exigem justificativa; vencido não aprova; a segunda decisão recebe 409. A varredura tira da fila o que venceu e marca o que passou do prazo. Tudo auditado com o retrato da política.

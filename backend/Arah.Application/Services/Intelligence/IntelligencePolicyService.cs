@@ -76,28 +76,46 @@ public sealed class IntelligencePolicyService
         if (IntelligencePolicyRules.Validate(enabled, request.ReviewThreshold, request.ReviewSlaMinutes, severity, auto) is { } reason)
             return new PolicyUpdateResult(PolicyUpdateStatus.Invalid, reason, null);
 
-        var before = await GetAsync(territoryId, ct);
-        // Ligar publicação sem revisão afeta todo o território: só curadoria plena (não a provisória da fundação).
-        var addsAuto = auto.Except(before.AutoPublishCategories, StringComparer.OrdinalIgnoreCase).Any();
-        if (addsAuto && (_access is null || !await _access.HasFullCapabilityAsync(userId, territoryId, MembershipCapabilityType.Curator, ct)))
-            return new PolicyUpdateResult(PolicyUpdateStatus.Forbidden, "publicação automática exige curadoria confirmada", null);
-
-        var now = _clock();
-        var after = new TerritoryIntelligencePolicy(territoryId, enabled, request.ReviewThreshold, request.ReviewSlaMinutes, severity, auto, now, userId);
-        // A política e o registro da mudança (antes e depois) gravam juntos.
-        var change = new IntelligencePolicyChange(Guid.NewGuid(), territoryId, userId, now,
-            JsonSerializer.Serialize(Snapshot(before), Json), JsonSerializer.Serialize(Snapshot(after), Json));
-        await _store.UpsertPolicyAsync(after, change, ct);
-
-        if (_audit is not null)
+        // Troca otimista: lê a política, confere a permissão contra ela e só grava se ninguém mudou no meio.
+        // Se mudou, relê e confere de novo (o histórico registra o antecessor de verdade).
+        for (var attempt = 0; attempt < 3; attempt++)
         {
-            await _audit.LogAsync(new AuditEntry("intelligence.policy.updated", userId, territoryId, change.Id, now), ct);
-            if (_unitOfWork is not null) await _unitOfWork.CommitAsync(ct);
+            var stored = await _store.GetPolicyAsync(territoryId, ct);
+            var before = stored ?? Default(territoryId);
+            // Ligar publicação sem revisão afeta todo o território: só curadoria plena (não a provisória da fundação).
+            var addsAuto = auto.Except(before.AutoPublishCategories, StringComparer.OrdinalIgnoreCase).Any();
+            if (addsAuto && (_access is null || !await _access.HasFullCapabilityAsync(userId, territoryId, MembershipCapabilityType.Curator, ct)))
+                return new PolicyUpdateResult(PolicyUpdateStatus.Forbidden, "publicação automática exige curadoria confirmada", null);
+
+            var now = _clock();
+            if (stored?.UpdatedAtUtc is { } previous && now <= previous) now = previous.AddTicks(10); // versão sempre avança
+            var after = new TerritoryIntelligencePolicy(territoryId, enabled, request.ReviewThreshold, request.ReviewSlaMinutes, severity, auto, now, userId);
+            var change = new IntelligencePolicyChange(Guid.NewGuid(), territoryId, userId, now,
+                JsonSerializer.Serialize(Snapshot(before), Json), JsonSerializer.Serialize(Snapshot(after), Json));
+            // A política e o registro da mudança (antes e depois) gravam juntos, numa transação.
+            if (!await _store.TryReplacePolicyAsync(after, change, stored?.UpdatedAtUtc, ct)) continue;
+
+            // O registro da mudança acima é o histórico oficial. A auditoria geral é um espelho gravado depois
+            // (outra base); se falhar, a mudança já valeu e não é desfeita nem vira erro para quem pediu.
+            if (_audit is not null)
+            {
+                try
+                {
+                    await _audit.LogAsync(new AuditEntry("intelligence.policy.updated", userId, territoryId, change.Id, now), CancellationToken.None);
+                    if (_unitOfWork is not null) await _unitOfWork.CommitAsync(CancellationToken.None);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    // Sem ação: o histórico da política já registra quem, quando, o antes e o depois.
+                    _ = ex;
+                }
+            }
+
+            return new PolicyUpdateResult(PolicyUpdateStatus.Done, null, after);
         }
 
-        return new PolicyUpdateResult(PolicyUpdateStatus.Done, null, after);
+        return new PolicyUpdateResult(PolicyUpdateStatus.Invalid, "a política mudou enquanto você editava; recarregue e tente de novo", null);
     }
-
     private static object Snapshot(TerritoryIntelligencePolicy p) => new
     {
         p.EnabledCategories,

@@ -368,7 +368,7 @@ class _History extends StatelessWidget {
           ArahSettingsRow(symbol: 'pending_actions', tone: ArahTone.neutral, label: l10n.intelligencePolicyNoChanges)
         else
           for (final (i, c) in changes.indexed)
-            ArahSettingsRow(
+            _DetailRow(
               key: ValueKey('policy-change-$i'),
               symbol: 'pending_actions',
               tone: ArahTone.neutral,
@@ -422,7 +422,7 @@ class _Operations extends ConsumerWidget {
                 if (!status.enabled)
                   ArahSettingsRow(symbol: 'block', tone: ArahTone.neutral, label: l10n.intelligenceOpsIngestOff),
                 for (final p in status.providers)
-                  ArahSettingsRow(
+                  _DetailRow(
                     key: ValueKey('ops-provider-${p.key}'),
                     symbol: p.contractDrift ? 'warning' : 'sync',
                     tone: p.contractDrift || p.health == 'Unhealthy' ? ArahTone.alert : ArahTone.canopy,
@@ -463,6 +463,40 @@ class _Operations extends ConsumerWidget {
           onPressed: running ? null : onRunScenario,
         ),
       ],
+    );
+  }
+}
+
+/// Linha com o texto inteiro (várias linhas): histórico e situação dos provedores não cabem em uma.
+class _DetailRow extends StatelessWidget {
+  const _DetailRow({super.key, required this.symbol, required this.tone, required this.label, required this.detail});
+
+  final String symbol;
+  final ArahTone tone;
+  final String label;
+  final String detail;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: ArahSpace.md, vertical: ArahSpace.sm),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ArahIconTile(symbol: symbol, tone: tone, size: 34),
+          const SizedBox(width: ArahSpace.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: context.type.body),
+                const SizedBox(height: ArahSpace.xxs),
+                Text(detail, style: context.type.small),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

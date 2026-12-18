@@ -21,11 +21,15 @@ public static class WorldMonitorMapper
         var drafts = new List<SignalDraft>();
         var sources = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
 
+        // Raiz que não é objeto ([] ou null): fora do formato combinado.
+        if (root.ValueKind != JsonValueKind.Object)
+            return new SignalBatch(Array.Empty<SignalDraft>(), AttributionPrefix, "a resposta não é um objeto JSON (o formato pode ter mudado)");
+
         var rootAttribution = Str(root, "attributionText");
         var anyList = false;
         foreach (var listName in new[] { "events", "observations" })
         {
-            if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty(listName, out var list) || list.ValueKind != JsonValueKind.Array) continue;
+            if (!root.TryGetProperty(listName, out var list) || list.ValueKind != JsonValueKind.Array) continue;
             anyList = true;
             foreach (var item in list.EnumerateArray())
             {

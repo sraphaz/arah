@@ -210,21 +210,28 @@ public sealed class PostgresIntelligenceStore : IIntelligenceStore
             reader.GetFieldValue<string[]>(4), DateTime.SpecifyKind(reader.GetDateTime(5), DateTimeKind.Utc), reader.GetGuid(6));
     }
 
-    public async Task UpsertPolicyAsync(TerritoryIntelligencePolicy policy, IntelligencePolicyChange change, CancellationToken cancellationToken)
+    public async Task<bool> TryReplacePolicyAsync(TerritoryIntelligencePolicy policy, IntelligencePolicyChange change, DateTime? expectedUpdatedAtUtc, CancellationToken cancellationToken)
     {
         await using var connection = await OpenAsync(cancellationToken);
         await using var tx = await connection.BeginTransactionAsync(cancellationToken);
-        await using (var command = new NpgsqlCommand(
-            """
-            INSERT INTO territory_intelligence_policies ("TerritoryId", "EnabledCategories", "ReviewThreshold", "ReviewSlaMinutes",
-                "MinNotifySeverity", "AutoPublishCategories", "UpdatedAtUtc", "UpdatedByUserId")
-            VALUES (@territory, @enabled, @threshold, @sla, @severity, @auto, @at, @by)
-            ON CONFLICT ("TerritoryId") DO UPDATE SET "EnabledCategories" = EXCLUDED."EnabledCategories",
-                "ReviewThreshold" = EXCLUDED."ReviewThreshold", "ReviewSlaMinutes" = EXCLUDED."ReviewSlaMinutes",
-                "MinNotifySeverity" = EXCLUDED."MinNotifySeverity", "AutoPublishCategories" = EXCLUDED."AutoPublishCategories",
-                "UpdatedAtUtc" = EXCLUDED."UpdatedAtUtc", "UpdatedByUserId" = EXCLUDED."UpdatedByUserId";
-            """, connection, tx))
+        // Sem política ainda: só insere se ninguém inseriu antes. Com política: só troca a que foi lida.
+        var sql = expectedUpdatedAtUtc is null
+            ? """
+              INSERT INTO territory_intelligence_policies ("TerritoryId", "EnabledCategories", "ReviewThreshold", "ReviewSlaMinutes",
+                  "MinNotifySeverity", "AutoPublishCategories", "UpdatedAtUtc", "UpdatedByUserId")
+              VALUES (@territory, @enabled, @threshold, @sla, @severity, @auto, @at, @by)
+              ON CONFLICT ("TerritoryId") DO NOTHING;
+              """
+            : """
+              UPDATE territory_intelligence_policies SET "EnabledCategories" = @enabled, "ReviewThreshold" = @threshold,
+                  "ReviewSlaMinutes" = @sla, "MinNotifySeverity" = @severity, "AutoPublishCategories" = @auto,
+                  "UpdatedAtUtc" = @at, "UpdatedByUserId" = @by
+              WHERE "TerritoryId" = @territory AND "UpdatedAtUtc" = @expected;
+              """;
+        await using (var command = new NpgsqlCommand(sql, connection, tx))
         {
+            if (expectedUpdatedAtUtc is { } expected)
+                command.Parameters.Add(new NpgsqlParameter("expected", NpgsqlTypes.NpgsqlDbType.TimestampTz) { Value = expected });
             command.Parameters.AddWithValue("territory", policy.TerritoryId);
             command.Parameters.AddWithValue("enabled", policy.EnabledCategories.ToArray());
             command.Parameters.AddWithValue("threshold", policy.ReviewThreshold);
@@ -233,7 +240,11 @@ public sealed class PostgresIntelligenceStore : IIntelligenceStore
             command.Parameters.AddWithValue("auto", policy.AutoPublishCategories.ToArray());
             command.Parameters.AddWithValue("at", policy.UpdatedAtUtc ?? change.ChangedAtUtc);
             command.Parameters.AddWithValue("by", policy.UpdatedByUserId ?? change.ChangedByUserId);
-            await command.ExecuteNonQueryAsync(cancellationToken);
+            if (await command.ExecuteNonQueryAsync(cancellationToken) == 0)
+            {
+                await tx.RollbackAsync(cancellationToken);
+                return false;
+            }
         }
 
         await using (var command = new NpgsqlCommand(
@@ -252,6 +263,7 @@ public sealed class PostgresIntelligenceStore : IIntelligenceStore
         }
 
         await tx.CommitAsync(cancellationToken);
+        return true;
     }
 
     public async Task<IReadOnlyList<IntelligencePolicyChange>> ListPolicyChangesAsync(Guid territoryId, int limit, CancellationToken cancellationToken)
@@ -281,7 +293,8 @@ public sealed class PostgresIntelligenceStore : IIntelligenceStore
             VALUES (@provider, @at, @fetched, @stored, @duplicates, @rejected, @drift, @detail)
             ON CONFLICT ("ProviderKey") DO UPDATE SET "RanAtUtc" = EXCLUDED."RanAtUtc", "Fetched" = EXCLUDED."Fetched",
                 "Stored" = EXCLUDED."Stored", "Duplicates" = EXCLUDED."Duplicates", "Rejected" = EXCLUDED."Rejected",
-                "ContractDrift" = EXCLUDED."ContractDrift", "DriftDetail" = EXCLUDED."DriftDetail";
+                "ContractDrift" = EXCLUDED."ContractDrift", "DriftDetail" = EXCLUDED."DriftDetail"
+            WHERE signal_provider_runs."RanAtUtc" <= EXCLUDED."RanAtUtc";
             """, connection);
         command.Parameters.AddWithValue("provider", run.ProviderKey.ToLowerInvariant());
         command.Parameters.AddWithValue("at", run.RanAtUtc);

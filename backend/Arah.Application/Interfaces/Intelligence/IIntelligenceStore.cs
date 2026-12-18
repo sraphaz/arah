@@ -91,8 +91,12 @@ public interface IIntelligenceStore
     /// <summary>Política gravada do território, ou null (usa o modelo).</summary>
     Task<TerritoryIntelligencePolicy?> GetPolicyAsync(Guid territoryId, CancellationToken cancellationToken);
 
-    /// <summary>Grava a política e acrescenta o registro da mudança, juntos.</summary>
-    Task UpsertPolicyAsync(TerritoryIntelligencePolicy policy, IntelligencePolicyChange change, CancellationToken cancellationToken);
+    /// <summary>
+    /// Grava a política e acrescenta o registro da mudança, juntos, só se a política gravada ainda é a
+    /// lida (<paramref name="expectedUpdatedAtUtc"/>; null = ainda não havia política). Devolve false se
+    /// outra mudança chegou antes (nada é gravado).
+    /// </summary>
+    Task<bool> TryReplacePolicyAsync(TerritoryIntelligencePolicy policy, IntelligencePolicyChange change, DateTime? expectedUpdatedAtUtc, CancellationToken cancellationToken);
 
     /// <summary>Mudanças da política, mais recentes primeiro.</summary>
     Task<IReadOnlyList<IntelligencePolicyChange>> ListPolicyChangesAsync(Guid territoryId, int limit, CancellationToken cancellationToken);

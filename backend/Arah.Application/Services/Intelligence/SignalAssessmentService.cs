@@ -95,6 +95,14 @@ public sealed class SignalAssessmentService
 
     private async Task<bool> AssessAsync(ExternalSignal signal, Territory territory, TerritoryIntelligencePolicy policy, CancellationToken ct)
     {
+        // Sinal de demonstração só vale para o território que o pediu (está no id), mesmo na avaliação refeita.
+        if (IntelligenceScenarioService.TargetTerritory(signal) is { } target && target != territory.Id) return false;
+
+        // Correlação que já existe (avaliação refeita): só conserta o que ficou pela metade, antes de
+        // olhar a política de hoje (que pode ter mudado desde a primeira avaliação).
+        if (await _store.GetMatchByPairAsync(signal.Id, territory.Id, ct) is { } existing)
+            return await RepairAsync(signal, territory, existing, ct);
+
         // Categoria desligada na política do território: o sinal não entra (nem na fila).
         if (!policy.IsCategoryEnabled(signal.Category)) return false;
 
@@ -139,26 +147,33 @@ public sealed class SignalAssessmentService
             match = match with { WorkItemId = item.Id };
         }
 
-        // O mesmo sinal para o mesmo território só entra uma vez. Se a correlação já existe mas o item
-        // da fila não chegou a ser gravado (avaliação interrompida), recria o item com o mesmo id.
-        if (!await _store.TryAddMatchAsync(match, ct))
-        {
-            var existing = await _store.GetMatchByPairAsync(signal.Id, territory.Id, ct);
-            if (existing is not { Status: SignalMatchStatus.InReview, WorkItemId: { } missingId }
-                || await _workItems.GetByIdAsync(missingId, ct) is not null)
-                return false;
-            item = new WorkItem(missingId, WorkItemType.SignalReview, WorkItemStatus.RequiresHumanReview, territory.Id,
-                IntelligenceOptions.SystemUserId, existing.CreatedAtUtc, requiredSystemPermission: null, requiredCapability: MembershipCapabilityType.Curator,
-                subjectType: SubjectType, subjectId: existing.Id, payloadJson: Payload(signal, existing.Score, existing.ScoreParts), outcome: WorkItemOutcome.None,
-                completedAtUtc: null, completedByUserId: null, completionNotes: null);
-            match = existing;
-        }
-
+        // O mesmo sinal para o mesmo território só entra uma vez (outra avaliação ao mesmo tempo ganhou).
+        if (!await _store.TryAddMatchAsync(match, ct)) return false;
         if (item is null) return false;
 
         await _workItems.AddAsync(item, ct);
         if (_audit is not null)
             await _audit.LogAsync(new AuditEntry("intelligence.review.opened", IntelligenceOptions.SystemUserId, territory.Id, match.Id, now), ct);
+        return true;
+    }
+
+    /// <summary>
+    /// Correlação já gravada: se está na fila mas o item não chegou a ser gravado (avaliação
+    /// interrompida), recria o item com o mesmo id. Publicação parada no meio é retomada pela varredura.
+    /// </summary>
+    private async Task<bool> RepairAsync(ExternalSignal signal, Territory territory, SignalTerritoryMatch existing, CancellationToken ct)
+    {
+        if (existing is not { Status: SignalMatchStatus.InReview, WorkItemId: { } missingId }
+            || await _workItems.GetByIdAsync(missingId, ct) is not null)
+            return false;
+
+        var item = new WorkItem(missingId, WorkItemType.SignalReview, WorkItemStatus.RequiresHumanReview, territory.Id,
+            IntelligenceOptions.SystemUserId, existing.CreatedAtUtc, requiredSystemPermission: null, requiredCapability: MembershipCapabilityType.Curator,
+            subjectType: SubjectType, subjectId: existing.Id, payloadJson: Payload(signal, existing.Score, existing.ScoreParts), outcome: WorkItemOutcome.None,
+            completedAtUtc: null, completedByUserId: null, completionNotes: null);
+        await _workItems.AddAsync(item, ct);
+        if (_audit is not null)
+            await _audit.LogAsync(new AuditEntry("intelligence.review.opened", IntelligenceOptions.SystemUserId, territory.Id, existing.Id, _clock()), ct);
         return true;
     }
 

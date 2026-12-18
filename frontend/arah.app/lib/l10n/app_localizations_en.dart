@@ -4973,7 +4973,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get intelligencePolicyTitle => 'Intelligence policy';
 
   @override
-  String get intelligencePolicyLead => 'Alerts from external sources (weather, disasters) go through the curators before reaching everyone. Here the territory decides what comes in, how fast curators decide and who gets notified.';
+  String get intelligencePolicyLead => 'Alerts from external sources (weather, disasters) go through the curators before reaching everyone, except for categories the territory chooses to publish without review. Here the territory decides what comes in, how fast curators decide and who gets notified.';
 
   @override
   String get intelligencePolicyLoadError => 'Couldn\'t load the policy.';
@@ -5081,7 +5081,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get intelligenceVerifiedAlerts => 'Verified alerts';
 
   @override
-  String get intelligenceVerifiedAlertsHint => 'From external sources, approved by curators.';
+  String get intelligenceVerifiedAlertsHint => 'From external sources: approved by curators or published automatically under the territory policy (labelled).';
+
+  @override
+  String get intelligenceVerifiedAlertsLoadError => 'Couldn\'t load the verified alerts. Tap to try again.';
 
   @override
   String get featureIntelligencePolicyDetail => 'What comes in, curators\' deadline and who gets notified';

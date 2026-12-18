@@ -158,8 +158,23 @@ class _VerifiedAlerts extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final alerts = ref.watch(territoryIntelligenceAlertsProvider(territoryId)).valueOrNull ?? const [];
-    // Sem alertas verificados (ou função desligada), a seção não aparece.
+    final async = ref.watch(territoryIntelligenceAlertsProvider(territoryId));
+    // Falha ao carregar: diz e deixa tentar de novo (não confunde com "nenhum alerta").
+    if (async.hasError && !async.hasValue) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: ArahSpace.lg),
+        child: ArahListItem(
+          key: const Key('verified-alerts-error'),
+          leading: const ArahIconTile(symbol: 'warning', tone: ArahTone.alert),
+          title: l10n.intelligenceVerifiedAlerts,
+          subtitle: l10n.intelligenceVerifiedAlertsLoadError,
+          onTap: () => ref.invalidate(territoryIntelligenceAlertsProvider(territoryId)),
+        ),
+      );
+    }
+
+    final alerts = async.valueOrNull ?? const [];
+    // Carregando, ou sem alertas verificados (ou função desligada): a seção não aparece.
     if (alerts.isEmpty) return const SizedBox.shrink();
     return Column(
       key: const Key('verified-alerts'),

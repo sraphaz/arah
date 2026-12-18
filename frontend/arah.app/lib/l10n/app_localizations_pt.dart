@@ -4981,7 +4981,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get intelligencePolicyTitle => 'Política da inteligência';
 
   @override
-  String get intelligencePolicyLead => 'Alertas de fontes externas (clima, desastres) passam pela curadoria antes de chegar a todo mundo. Aqui o território decide o que entra, em quanto tempo a curadoria decide e quem é avisado.';
+  String get intelligencePolicyLead => 'Alertas de fontes externas (clima, desastres) passam pela curadoria antes de chegar a todo mundo, exceto as categorias que o território escolher publicar sem revisão. Aqui o território decide o que entra, em quanto tempo a curadoria decide e quem é avisado.';
 
   @override
   String get intelligencePolicyLoadError => 'Não foi possível carregar a política.';
@@ -5089,7 +5089,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get intelligenceVerifiedAlerts => 'Alertas verificados';
 
   @override
-  String get intelligenceVerifiedAlertsHint => 'De fontes externas, aprovados pela curadoria.';
+  String get intelligenceVerifiedAlertsHint => 'De fontes externas: aprovados pela curadoria ou publicados automaticamente pela política do território (com selo).';
+
+  @override
+  String get intelligenceVerifiedAlertsLoadError => 'Não foi possível carregar os alertas verificados. Toque para tentar de novo.';
 
   @override
   String get featureIntelligencePolicyDetail => 'O que entra, prazo da curadoria e quem é avisado';

@@ -9300,7 +9300,7 @@ abstract class AppLocalizations {
   /// No description provided for @intelligencePolicyLead.
   ///
   /// In pt, this message translates to:
-  /// **'Alertas de fontes externas (clima, desastres) passam pela curadoria antes de chegar a todo mundo. Aqui o território decide o que entra, em quanto tempo a curadoria decide e quem é avisado.'**
+  /// **'Alertas de fontes externas (clima, desastres) passam pela curadoria antes de chegar a todo mundo, exceto as categorias que o território escolher publicar sem revisão. Aqui o território decide o que entra, em quanto tempo a curadoria decide e quem é avisado.'**
   String get intelligencePolicyLead;
 
   /// No description provided for @intelligencePolicyLoadError.
@@ -9516,8 +9516,14 @@ abstract class AppLocalizations {
   /// No description provided for @intelligenceVerifiedAlertsHint.
   ///
   /// In pt, this message translates to:
-  /// **'De fontes externas, aprovados pela curadoria.'**
+  /// **'De fontes externas: aprovados pela curadoria ou publicados automaticamente pela política do território (com selo).'**
   String get intelligenceVerifiedAlertsHint;
+
+  /// No description provided for @intelligenceVerifiedAlertsLoadError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar os alertas verificados. Toque para tentar de novo.'**
+  String get intelligenceVerifiedAlertsLoadError;
 
   /// No description provided for @featureIntelligencePolicyDetail.
   ///

@@ -193,11 +193,15 @@ public sealed class SignalIngestionService
         // Sinais novos vão para a correlação com os territórios (TI-2): os relevantes abrem item na fila.
         var opened = _assessment is null || added.Count == 0 ? 0 : await _assessment.AssessAsync(added, ct);
 
-        // TI-701: formato da resposta mudou (aviso do adaptador) ou a maior parte veio ilegível.
-        var drift = batch.ContractWarning is not null || ProviderContract.IsDrift(batch.Signals.Count, rejected);
+        // TI-701: formato da resposta mudou (aviso do adaptador) ou a maior parte veio ilegível. Se a
+        // leitura parou no meio (emergência), só o aviso do adaptador conta: sem ele, não grava nada,
+        // para não apagar um aviso anterior com uma leitura incompleta.
+        var complete = outcome == IngestOutcome.Done;
+        var drift = batch.ContractWarning is not null || (complete && ProviderContract.IsDrift(batch.Signals.Count, rejected));
         var detail = batch.ContractWarning
             ?? (drift ? $"{rejected} de {batch.Signals.Count} itens não puderam ser lidos" : null);
-        await _store.RecordProviderRunAsync(new ProviderRun(providerKey, _clock(), batch.Signals.Count, stored, duplicates, rejected, drift, detail), ct);
+        if (complete || drift)
+            await _store.RecordProviderRunAsync(new ProviderRun(providerKey, _clock(), batch.Signals.Count, stored, duplicates, rejected, drift, detail), ct);
         if (drift)
         {
             _logger?.LogWarning("Inteligência: contrato de {Provider} parece ter mudado ({Detail})", providerKey, detail);

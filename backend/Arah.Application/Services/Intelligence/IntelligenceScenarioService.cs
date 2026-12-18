@@ -48,6 +48,13 @@ public sealed class IntelligenceScenarioService
         _clock = clock ?? (() => DateTime.UtcNow);
     }
 
+    /// <summary>Território de um sinal de demonstração (está no id), ou null para os sinais de verdade.</summary>
+    public static Guid? TargetTerritory(ExternalSignal signal) =>
+        signal.ProviderKey == ProviderKey && signal.ExternalId.StartsWith("demo-", StringComparison.Ordinal)
+        && signal.ExternalId.Length >= 37 && Guid.TryParseExact(signal.ExternalId.Substring(5, 32), "N", out var id)
+            ? id
+            : null;
+
     public async Task<bool> CanRunAsync(Guid userId, CancellationToken ct) =>
         _access is not null && await _access.IsSystemAdminAsync(userId, ct);
 
@@ -59,7 +66,9 @@ public sealed class IntelligenceScenarioService
         if (!_flags.IsEnabled(territoryId, FeatureFlag.IntelligenceEnabled)) return new ScenarioResult(ScenarioStatus.FeatureOff, 0, 0, 0);
 
         var now = _clock();
-        var run = now.ToString("yyyyMMddHHmmss");
+        // O território vai no id: qualquer avaliação desses sinais (inclusive a refeita pela rotina) só os
+        // correlaciona com ele. O resto do id é único por execução.
+        var run = $"{territoryId:N}-{Guid.NewGuid():N}";
         var (lat, lon) = (territory.Latitude, territory.Longitude);
         double[] Box(double half) => new[] { lon - half, lat - half, lon + half, lat + half };
         var place = territory.Name;

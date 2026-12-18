@@ -185,15 +185,17 @@ public sealed class InMemoryIntelligenceStore : IIntelligenceStore
         lock (_lock) return Task.FromResult(_policies.TryGetValue(territoryId, out var p) ? p : null);
     }
 
-    public Task UpsertPolicyAsync(TerritoryIntelligencePolicy policy, IntelligencePolicyChange change, CancellationToken cancellationToken)
+    public Task<bool> TryReplacePolicyAsync(TerritoryIntelligencePolicy policy, IntelligencePolicyChange change, DateTime? expectedUpdatedAtUtc, CancellationToken cancellationToken)
     {
         lock (_lock)
         {
+            var current = _policies.TryGetValue(policy.TerritoryId, out var p) ? p.UpdatedAtUtc : null;
+            if (current != expectedUpdatedAtUtc) return Task.FromResult(false);
             _policies[policy.TerritoryId] = policy;
             _policyChanges.Add(change);
         }
 
-        return Task.CompletedTask;
+        return Task.FromResult(true);
     }
 
     public Task<IReadOnlyList<IntelligencePolicyChange>> ListPolicyChangesAsync(Guid territoryId, int limit, CancellationToken cancellationToken)
@@ -205,7 +207,13 @@ public sealed class InMemoryIntelligenceStore : IIntelligenceStore
 
     public Task RecordProviderRunAsync(ProviderRun run, CancellationToken cancellationToken)
     {
-        lock (_lock) _runs[run.ProviderKey] = run;
+        lock (_lock)
+        {
+            // Uma busca mais antiga (outra instância) não apaga o resumo de uma mais nova.
+            if (!_runs.TryGetValue(run.ProviderKey, out var stored) || stored.RanAtUtc <= run.RanAtUtc)
+                _runs[run.ProviderKey] = run;
+        }
+
         return Task.CompletedTask;
     }
 

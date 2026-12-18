@@ -90,6 +90,8 @@ public sealed class IntelligencePolicyAndContractTests
     {
         Assert.NotNull(WorldMonitorMapper.Map("""{ "data": { "items": [] } }""").ContractWarning);
         Assert.Null(WorldMonitorMapper.Map("""{ "events": [] }""").ContractWarning);
+        Assert.NotNull(WorldMonitorMapper.Map("[]").ContractWarning);
+        Assert.NotNull(WorldMonitorMapper.Map("null").ContractWarning);
         Assert.False(ProviderContract.IsDrift(2, 2)); // poucos itens: não conclui nada
         Assert.True(ProviderContract.IsDrift(4, 2));
         Assert.False(ProviderContract.IsDrift(4, 1));
@@ -116,5 +118,51 @@ public sealed class IntelligencePolicyAndContractTests
         File.Copy(Path.Combine(Contracts, "fixtures", "natural-disasters.gdacs-socorro.json"), Path.Combine(dir, "natural-disasters.gdacs-socorro.json"), overwrite: true);
         Assert.False((await service.IngestAsync(WorldMonitorApi.Key, CancellationToken.None)).ContractDrift);
         Assert.False((await store.GetProviderRunAsync(WorldMonitorApi.Key, CancellationToken.None))!.ContractDrift);
+    }
+
+    // AC-TI-202-3: troca otimista — quem leu uma versão velha não sobrescreve (nem registra o antecessor errado).
+    [Fact]
+    public async Task AcTi2023_StaleReplacement_IsRefused()
+    {
+        var store = new InMemoryIntelligenceStore();
+        var territory = Guid.NewGuid();
+        var user = Guid.NewGuid();
+        var t1 = new DateTime(2026, 12, 18, 10, 0, 0, DateTimeKind.Utc);
+        IntelligencePolicyChange Change(DateTime at) => new(Guid.NewGuid(), territory, user, at, "{}", "{}");
+        TerritoryIntelligencePolicy Policy(int threshold, DateTime at) =>
+            IntelligencePolicyRules.Default(territory) with { ReviewThreshold = threshold, UpdatedAtUtc = at, UpdatedByUserId = user };
+
+        Assert.True(await store.TryReplacePolicyAsync(Policy(50, t1), Change(t1), null, CancellationToken.None));
+        // Os dois leram "sem política": o segundo perde.
+        Assert.False(await store.TryReplacePolicyAsync(Policy(60, t1.AddMinutes(1)), Change(t1.AddMinutes(1)), null, CancellationToken.None));
+        Assert.True(await store.TryReplacePolicyAsync(Policy(70, t1.AddMinutes(2)), Change(t1.AddMinutes(2)), t1, CancellationToken.None));
+        // Leu a versão t1, mas já está em t1+2min.
+        Assert.False(await store.TryReplacePolicyAsync(Policy(80, t1.AddMinutes(3)), Change(t1.AddMinutes(3)), t1, CancellationToken.None));
+
+        Assert.Equal(70, (await store.GetPolicyAsync(territory, CancellationToken.None))!.ReviewThreshold);
+        Assert.Equal(2, (await store.ListPolicyChangesAsync(territory, 10, CancellationToken.None)).Count);
+    }
+
+    // TI-701: uma busca mais antiga (outra instância) não apaga o resumo de uma mais nova.
+    [Fact]
+    public async Task OlderProviderRun_DoesNotReplaceANewerOne()
+    {
+        var store = new InMemoryIntelligenceStore();
+        var t = new DateTime(2026, 12, 18, 10, 0, 0, DateTimeKind.Utc);
+        await store.RecordProviderRunAsync(new ProviderRun("world-monitor", t.AddMinutes(5), 4, 0, 0, 4, true, "quebrou"), CancellationToken.None);
+        await store.RecordProviderRunAsync(new ProviderRun("world-monitor", t, 4, 4, 0, 0, false, null), CancellationToken.None);
+        Assert.True((await store.GetProviderRunAsync("world-monitor", CancellationToken.None))!.ContractDrift);
+    }
+
+    // AC-TI-202-4: sinal de demonstração carrega o território no id.
+    [Fact]
+    public void ScenarioSignals_CarryTheirTerritory()
+    {
+        var territory = Guid.NewGuid();
+        ExternalSignal Make(string provider, string id) => new(Guid.NewGuid(), provider, id, "h", "clima", null, "watch", "t", null, null, null,
+            "a", null, new GeoBoundingBox(0, 0, 1, 1), null, Array.Empty<string>(), null, null, null, DateTime.UtcNow);
+        Assert.Equal(territory, IntelligenceScenarioService.TargetTerritory(Make(IntelligenceScenarioService.ProviderKey, $"demo-{territory:N}-{Guid.NewGuid():N}-chuva")));
+        Assert.Null(IntelligenceScenarioService.TargetTerritory(Make("world-monitor", $"demo-{territory:N}-x")));
+        Assert.Null(IntelligenceScenarioService.TargetTerritory(Make(IntelligenceScenarioService.ProviderKey, "demo-nao-e-guid")));
     }
 }

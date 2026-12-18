@@ -1822,7 +1822,7 @@
   "featureIntelligence": "Inteligência territorial",
   "featureIntelligenceDetail": "Alertas de fontes externas (clima, desastres) chegam à curadoria para aprovar antes de publicar",
   "intelligencePolicyTitle": "Política da inteligência",
-  "intelligencePolicyLead": "Alertas de fontes externas (clima, desastres) passam pela curadoria antes de chegar a todo mundo. Aqui o território decide o que entra, em quanto tempo a curadoria decide e quem é avisado.",
+  "intelligencePolicyLead": "Alertas de fontes externas (clima, desastres) passam pela curadoria antes de chegar a todo mundo, exceto as categorias que o território escolher publicar sem revisão. Aqui o território decide o que entra, em quanto tempo a curadoria decide e quem é avisado.",
   "intelligencePolicyLoadError": "Não foi possível carregar a política.",
   "intelligencePolicyReadOnly": "Só a curadoria muda a política. Você vê como ela está.",
   "intelligencePolicyDefault": "Usando o modelo do piloto (ainda não ajustada pelo território).",
@@ -1858,7 +1858,8 @@
   "intelligenceScenario": "Gerar sinais de demonstração",
   "intelligenceScenarioDetail": "Cria 3 sinais fictícios sobre o território e manda para a fila, para testar o fluxo inteiro. A fonte diz que são fictícios.",
   "intelligenceVerifiedAlerts": "Alertas verificados",
-  "intelligenceVerifiedAlertsHint": "De fontes externas, aprovados pela curadoria.",
+  "intelligenceVerifiedAlertsHint": "De fontes externas: aprovados pela curadoria ou publicados automaticamente pela política do território (com selo).",
+  "intelligenceVerifiedAlertsLoadError": "Não foi possível carregar os alertas verificados. Toque para tentar de novo.",
   "featureIntelligencePolicyDetail": "O que entra, prazo da curadoria e quem é avisado",
   "intelligencePolicyThreshold": "Nota mínima: {value}",
   "@intelligencePolicyThreshold": {

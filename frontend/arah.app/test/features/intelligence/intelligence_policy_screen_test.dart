@@ -1,3 +1,4 @@
+import 'package:arah_app/core/design_system.dart';
 import 'package:arah_app/core/providers/territory_provider.dart';
 import 'package:arah_app/features/intelligence/data/intelligence_policy_repository.dart';
 import 'package:arah_app/features/intelligence/presentation/intelligence_policy_screen.dart';
@@ -81,22 +82,21 @@ void main() {
     await tester.scrollUntilVisible(find.byKey(const ValueKey('policy-auto-desastre')), 200, scrollable: list);
     // Nada mudou ainda: salvar fica desligado.
     await tester.scrollUntilVisible(find.byKey(const Key('policy-save')), 200, scrollable: list);
-    await tester.tap(find.byKey(const Key('policy-save')));
-    await tester.pumpAndSettle();
-    expect(repo.saved, isNull);
+    expect(tester.widget<ArahButton>(find.byKey(const Key('policy-save'))).onPressed, isNull);
 
+    // Os controles são acionados direto (sem depender de onde a rolagem parou).
     await tester.scrollUntilVisible(find.byKey(const ValueKey('policy-category-switch-desastre')), -200, scrollable: list);
-    await tester.tap(find.byKey(const ValueKey('policy-category-switch-desastre')));
+    tester.widget<Switch>(find.byKey(const ValueKey('policy-category-switch-desastre'))).onChanged!(false);
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(find.byKey(const ValueKey('policy-sla-30')), 200, scrollable: list);
-    await tester.tap(find.byKey(const ValueKey('policy-sla-30')));
+    tester.widget<ArahChip>(find.byKey(const ValueKey('policy-sla-30'))).onTap!();
     await tester.pumpAndSettle();
     // A publicação sozinha de "desastre" saiu junto com a categoria.
     await tester.scrollUntilVisible(find.byKey(const ValueKey('policy-auto-clima')), 200, scrollable: list);
     expect(find.byKey(const ValueKey('policy-auto-desastre')), findsNothing);
     await tester.scrollUntilVisible(find.byKey(const Key('policy-save')), 200, scrollable: list);
-    await tester.tap(find.byKey(const Key('policy-save')));
+    tester.widget<ArahButton>(find.byKey(const Key('policy-save'))).onPressed!();
     await tester.pumpAndSettle();
 
     final json = repo.saved!.toJson();
@@ -150,10 +150,7 @@ void main() {
     expect(find.textContaining('O formato da resposta mudou: resposta sem a lista'), findsOneWidget);
     await tester.scrollUntilVisible(find.byKey(const Key('run-scenario')), 200, scrollable: list);
     expect(find.byKey(const ValueKey('ops-emergency')), findsOneWidget);
-    // Folga para o botão não ficar colado na borda de baixo.
-    await tester.drag(list, const Offset(0, -300));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('run-scenario')));
+    tester.widget<ArahButton>(find.byKey(const Key('run-scenario'))).onPressed!();
     await tester.pumpAndSettle();
     expect(repo.scenarios, 1);
     expect(find.text('3 sinais de demonstração na fila da curadoria.'), findsOneWidget);

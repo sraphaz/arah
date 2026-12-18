@@ -4834,6 +4834,146 @@ class AppLocalizationsEn extends AppLocalizations {
   String get territoryProposalTypeLabel => 'Territory proposal';
 
   @override
+  String signalScore(String score) {
+    return 'score $score';
+  }
+  @override
+  String get signalReviewTypeLabel => 'External signal';
+
+  @override
+  String get signalNoValidity => 'no expiry given';
+
+  @override
+  String signalValidUntil(String date) {
+    return 'valid until $date';
+  }
+  @override
+  String signalSource(String source) {
+    return 'Source: $source';
+  }
+  @override
+  String get signalPublished => 'Alert published in the territory';
+
+  @override
+  String get signalAlreadyReviewed => 'Someone else on the curation team already decided this signal';
+
+  @override
+  String get signalDecisionTitle => 'Decide signal';
+
+  @override
+  String get signalApprove => 'Approve';
+
+  @override
+  String get signalAdjust => 'Adjust';
+
+  @override
+  String get signalTitleLabel => 'Title';
+
+  @override
+  String get signalSummaryLabel => 'Summary';
+
+  @override
+  String get signalSeverityLabel => 'Severity';
+
+  @override
+  String get signalSeverityInfo => 'Info';
+
+  @override
+  String get signalSeverityWatch => 'Watch';
+
+  @override
+  String get signalSeverityWarning => 'Warning';
+
+  @override
+  String get signalSeverityEmergency => 'Emergency';
+
+  @override
+  String get signalValidFor => 'The signal has no expiry. Valid for:';
+
+  @override
+  String signalHours(String hours) {
+    return '$hours h';
+  }
+  @override
+  String get signalNotesOptional => 'Comment (optional)';
+
+  @override
+  String get signalNotesRequired => 'Justification (required)';
+
+  @override
+  String get signalJustificationRequired => 'Write the justification';
+
+  @override
+  String get signalKeepValidity => 'Keep';
+
+  @override
+  String get signalTextRequired => 'Don\'t leave the title or the summary blank';
+
+  @override
+  String get signalValidForAdjust => 'Validity:';
+
+  @override
+  String get signalPublish => 'Publish in the territory';
+
+  @override
+  String get intelligenceAlertTitle => 'Territory alert';
+
+  @override
+  String get intelligenceAlertLoadError => 'Couldn\'t load the alert';
+
+  @override
+  String get intelligenceAlertNotFound => 'Alert not found';
+
+  @override
+  String get intelligenceUpdateAdded => 'Update published';
+
+  @override
+  String get intelligenceAddUpdate => 'Add update';
+
+  @override
+  String get intelligenceUpdateHint => 'What changed?';
+
+  @override
+  String get intelligenceResolve => 'End the alert (removes it from feed and map)';
+
+  @override
+  String get intelligenceActive => 'Active';
+
+  @override
+  String get intelligenceEnded => 'Ended';
+
+  @override
+  String get intelligenceAutoPublished => 'Auto-published';
+
+  @override
+  String get intelligenceTimeline => 'TIMELINE';
+
+  @override
+  String get intelligenceKindPublished => 'Published';
+
+  @override
+  String get intelligenceKindUpdate => 'Update';
+
+  @override
+  String get intelligenceKindResolved => 'Ended';
+
+  @override
+  String get intelligenceKindExpired => 'Expired';
+
+  @override
+  String get intelligenceOpenAlert => 'See alert, source and updates';
+
+  @override
+  String get featureIntelligence => 'Territorial intelligence';
+
+  @override
+  String get featureIntelligenceDetail => 'Alerts from external sources (weather, disasters) reach curators for approval before publishing';
+
+
+
+
+
+  @override
   String get wellnessActionError => 'That did not work. Try again.';
 
   @override

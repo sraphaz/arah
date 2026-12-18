@@ -1,0 +1,52 @@
+id: TI-301-publicacao-alerta
+version: "0.1.0"
+title: "TI-301 — Publicação do alerta territorial (feed, mapa, notificação, linha do tempo)"
+owner: backend
+status: active
+phase: TI-3
+
+intent: |
+  O sinal aprovado chega à comunidade como alerta: post do tipo Alert no feed com âncora no mapa,
+  bloco de fonte obrigatório, notificação por preferência e linha do tempo que só acrescenta.
+  A curadoria atualiza e encerra; o alerta sai do feed e do mapa quando vence.
+
+acceptance:
+  - id: AC-TI-301-1
+    when: "A curadoria aprova ou ajusta um sinal com validade"
+    then: "o sistema publica um post Alert (título/gravidade ajustados), com âncora no mapa, tags alerta e inteligencia, e enfileira a notificação intelligence.alert para as pessoas do território (o despacho respeita a preferência 'alertas'); publicação interrompida é retomada pela varredura sem duplicar"
+    status: covered
+    covered_by: "FullyQualifiedName~Arah.Tests.Api.SignalReviewHttpIntegrationTests.ReviewThenPublish_EndToEnd|FullyQualifiedName~Arah.Tests.Api.SignalReviewHttpIntegrationTests.StrandedPublication_IsResumedOnce_WithoutDuplicates"
+  - id: AC-TI-301-2
+    when: "Um alerta derivado de provedor é publicado ou lido"
+    then: "o conteúdo do post e a jornada trazem o bloco de fonte (atribuição do provedor e o link da fonte)"
+    status: covered
+    covered_by: "FullyQualifiedName~Arah.Tests.Api.SignalReviewHttpIntegrationTests.ReviewThenPublish_EndToEnd"
+  - id: AC-TI-301-3
+    when: "O sinal não tem validade"
+    then: "aprovar é bloqueado (400) até a curadoria ajustar informando até quando vale; vencido não publica"
+    status: covered
+    covered_by: "FullyQualifiedName~Arah.Tests.Api.SignalReviewHttpIntegrationTests.NoValidity_NeedsAdjustWithValidity_AndExpiredLeavesTheQueue|FullyQualifiedName~Arah.Tests.Intelligence.SignalReviewDomainTests.AcTi2013_StaleOrExpiredCannotBeApproved_AndPublishingNeedsValidity"
+  - id: AC-TI-301-4
+    when: "A curadoria acrescenta uma atualização ou encerra o alerta"
+    then: "a linha do tempo só acrescenta registros (Published, Update, Resolved/Expired), o alerta original não é editado (o post do alerta recusa edição e exclusão pelo feed); encerrar tira o post do feed e do mapa; depois de encerrado, 409; quem não é da curadoria recebe 403"
+    status: covered
+    covered_by: "FullyQualifiedName~Arah.Tests.Api.SignalReviewHttpIntegrationTests.ReviewThenPublish_EndToEnd"
+
+harness:
+  commands:
+    - "dotnet build Arah.sln --configuration Release"
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~Arah.Tests.Intelligence|FullyQualifiedName~SignalReviewHttpIntegrationTests\""
+  agents:
+    - backend
+    - flutter
+
+links:
+  docs:
+    - docs/backlog-api/TI3.md
+  tests:
+    - "FullyQualifiedName~Arah.Tests.Api.SignalReviewHttpIntegrationTests"
+
+guardrails:
+  - territory-first
+  - sync-docs-on-behavior-change
+  - human-review-before-publish

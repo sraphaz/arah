@@ -42,6 +42,11 @@ public static class IntelligenceServiceCollectionExtensions
         else
             services.AddSingleton<IIntelligenceStore, InMemoryIntelligenceStore>();
 
+        services.AddScoped<IntelligencePublisher>();
+        services.AddScoped<ISignalPublisher>(sp => sp.GetRequiredService<IntelligencePublisher>());
+        services.AddScoped<SignalAssessmentService>();
+        services.AddScoped<SignalReviewService>();
+        services.AddScoped<SignalReviewSweepService>();
         services.AddScoped<SignalIngestionService>();
         return services;
     }

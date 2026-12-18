@@ -8,8 +8,11 @@ public sealed class InMemoryIntelligenceStore : IIntelligenceStore
 {
     private readonly object _lock = new();
     private readonly List<ExternalSignal> _signals = new();
+    private readonly HashSet<Guid> _assessed = new();
     private readonly Dictionary<(string, DateOnly), int> _quota = new();
     private readonly Dictionary<string, ProviderHealth> _health = new(StringComparer.OrdinalIgnoreCase);
+    private readonly List<SignalTerritoryMatch> _matches = new();
+    private readonly List<AlertUpdate> _updates = new();
     private bool _emergencyOff;
 
     public Task<bool> TryAddSignalAsync(ExternalSignal signal, CancellationToken cancellationToken)
@@ -72,5 +75,105 @@ public sealed class InMemoryIntelligenceStore : IIntelligenceStore
         lock (_lock)
             return Task.FromResult<IReadOnlyDictionary<string, ProviderHealth>>(
                 new Dictionary<string, ProviderHealth>(_health, StringComparer.OrdinalIgnoreCase));
+    }
+
+    public Task<ExternalSignal?> GetSignalAsync(Guid id, CancellationToken cancellationToken)
+    {
+        lock (_lock) return Task.FromResult(_signals.FirstOrDefault(s => s.Id == id));
+    }
+
+    public Task<bool> TryAddMatchAsync(SignalTerritoryMatch match, CancellationToken cancellationToken)
+    {
+        lock (_lock)
+        {
+            if (_matches.Any(m => m.SignalId == match.SignalId && m.TerritoryId == match.TerritoryId)) return Task.FromResult(false);
+            _matches.Add(match);
+            return Task.FromResult(true);
+        }
+    }
+
+    public Task<SignalTerritoryMatch?> GetMatchAsync(Guid id, CancellationToken cancellationToken)
+    {
+        lock (_lock) return Task.FromResult(_matches.FirstOrDefault(m => m.Id == id));
+    }
+
+    public Task<SignalTerritoryMatch?> GetMatchByWorkItemAsync(Guid workItemId, CancellationToken cancellationToken)
+    {
+        lock (_lock) return Task.FromResult(_matches.FirstOrDefault(m => m.WorkItemId == workItemId));
+    }
+
+    public Task<bool> TryUpdateMatchAsync(SignalTerritoryMatch match, SignalMatchStatus expectedStatus, CancellationToken cancellationToken)
+    {
+        lock (_lock)
+        {
+            var i = _matches.FindIndex(m => m.Id == match.Id);
+            if (i < 0 || _matches[i].Status != expectedStatus) return Task.FromResult(false);
+            _matches[i] = match;
+            return Task.FromResult(true);
+        }
+    }
+
+    public Task<IReadOnlyList<SignalTerritoryMatch>> ListMatchesInReviewAsync((DateTime CreatedAtUtc, Guid Id)? after, int limit, CancellationToken cancellationToken)
+    {
+        lock (_lock)
+            return Task.FromResult<IReadOnlyList<SignalTerritoryMatch>>(_matches
+                .Where(m => m.Status == SignalMatchStatus.InReview)
+                .Where(m => after is null || m.CreatedAtUtc > after.Value.CreatedAtUtc
+                    || (m.CreatedAtUtc == after.Value.CreatedAtUtc && m.Id.CompareTo(after.Value.Id) > 0))
+                .OrderBy(m => m.CreatedAtUtc).ThenBy(m => m.Id).Take(Math.Max(0, limit)).ToList());
+    }
+
+    public Task<SignalTerritoryMatch?> GetMatchByPairAsync(Guid signalId, Guid territoryId, CancellationToken cancellationToken)
+    {
+        lock (_lock) return Task.FromResult(_matches.FirstOrDefault(m => m.SignalId == signalId && m.TerritoryId == territoryId));
+    }
+
+    public Task<IReadOnlyList<ExternalSignal>> ListUnassessedSignalsAsync(DateTime receivedAfterUtc, int limit, CancellationToken cancellationToken)
+    {
+        lock (_lock)
+            return Task.FromResult<IReadOnlyList<ExternalSignal>>(_signals
+                .Where(s => !_assessed.Contains(s.Id) && s.ReceivedAtUtc > receivedAfterUtc)
+                .OrderBy(s => s.ReceivedAtUtc).Take(Math.Max(0, limit)).ToList());
+    }
+
+    public Task MarkSignalAssessedAsync(Guid signalId, DateTime assessedAtUtc, CancellationToken cancellationToken)
+    {
+        lock (_lock) _assessed.Add(signalId);
+        return Task.CompletedTask;
+    }
+
+    public Task<IReadOnlyList<SignalTerritoryMatch>> ListMatchesByTerritoryAsync(Guid territoryId, IReadOnlyCollection<SignalMatchStatus> statuses, int limit, CancellationToken cancellationToken)
+    {
+        lock (_lock)
+            return Task.FromResult<IReadOnlyList<SignalTerritoryMatch>>(_matches
+                .Where(m => m.TerritoryId == territoryId && statuses.Contains(m.Status))
+                .OrderByDescending(m => m.DecidedAtUtc ?? m.CreatedAtUtc).Take(Math.Max(0, limit)).ToList());
+    }
+
+    public Task<IReadOnlyList<SignalTerritoryMatch>> ListMatchesByStatusAsync(IReadOnlyCollection<SignalMatchStatus> statuses, DateTime? validUntilAtOrBefore, int limit, CancellationToken cancellationToken)
+    {
+        lock (_lock)
+            return Task.FromResult<IReadOnlyList<SignalTerritoryMatch>>(_matches
+                .Where(m => statuses.Contains(m.Status)
+                    && (validUntilAtOrBefore is null || m.ValidUntilUtc is null || m.ValidUntilUtc <= validUntilAtOrBefore))
+                .OrderBy(m => m.ValidUntilUtc ?? DateTime.MinValue).ThenBy(m => m.CreatedAtUtc)
+                .Take(Math.Max(0, limit)).ToList());
+    }
+
+    public Task<SignalTerritoryMatch?> GetMatchByPostAsync(Guid postId, CancellationToken cancellationToken)
+    {
+        lock (_lock) return Task.FromResult(_matches.FirstOrDefault(m => m.PublishedPostId == postId));
+    }
+
+    public Task AddAlertUpdateAsync(AlertUpdate update, CancellationToken cancellationToken)
+    {
+        lock (_lock) _updates.Add(update);
+        return Task.CompletedTask;
+    }
+
+    public Task<IReadOnlyList<AlertUpdate>> ListAlertUpdatesAsync(Guid matchId, CancellationToken cancellationToken)
+    {
+        lock (_lock)
+            return Task.FromResult<IReadOnlyList<AlertUpdate>>(_updates.Where(u => u.MatchId == matchId).OrderBy(u => u.CreatedAtUtc).ToList());
     }
 }

@@ -110,6 +110,9 @@ public static class BffJourneyRegistry
     public const string GroupBuys = "group-buys";
     /// <summary>Hospedagem (api/v1/stays): anunciar, pedir estadia, aceitar, recusar e cancelar.</summary>
     public const string Stays = "stays";
+
+    /// <summary>Jornada da inteligência territorial (TI-3): alertas com fonte, detalhe com linha do tempo, atualizações da curadoria.</summary>
+    public const string Intelligence = "intelligence";
     /// <summary>Entregas entre vizinhos (api/v1/deliveries): entregadores, pedir, aceitar, retirar e entregar.</summary>
     public const string Deliveries = "deliveries";
 
@@ -128,7 +131,7 @@ public static class BffJourneyRegistry
     /// aceita pela API (POST, PUT, PATCH, DELETE 2xx) descarta o cache inteiro, para a leitura seguinte já
     /// trazer o que acabou de ser gravado (ver <c>JourneyProxyMiddleware</c>).
     /// </remarks>
-    public static IReadOnlyList<string> NonCacheableJourneys { get; } = new[] { Auth, Reports, Blocks, Notifications, EventsV1, People, JoinRequests, Coupons, Analytics, Demands, GroupBuys, Stays, Deliveries, CommunityWallet, Wellness };
+    public static IReadOnlyList<string> NonCacheableJourneys { get; } = new[] { Auth, Reports, Blocks, Notifications, EventsV1, People, JoinRequests, Coupons, Analytics, Demands, GroupBuys, Stays, Deliveries, CommunityWallet, Wellness, Intelligence };
 
     /// <summary>Mapeamento jornada → path base na API (sem barra inicial). Jornadas v2: api/v2/journeys/&lt;nome&gt;; v1: api/v1/...</summary>
     public static readonly IReadOnlyDictionary<string, string> JourneyToApiPathBase =
@@ -167,6 +170,7 @@ public static class BffJourneyRegistry
             [Demands] = "api/v1/demands",
             [GroupBuys] = "api/v1/group-buys",
             [Stays] = "api/v1/stays",
+            [Intelligence] = "api/v1/territories",
             [Wellness] = "api/v1/wellness",
             [Deliveries] = "api/v1/deliveries",
             [CommunityWallet] = "api/v1/community-wallet"
@@ -383,6 +387,7 @@ public static class BffJourneyRegistry
             {
                 new("{territoryId}/work-items", "GET", "Work items de moderação do território."),
                 new("{territoryId}/territory-proposals/{workItemId}/decide", "POST", "A curadoria do território-mãe aprova (APPROVED) ou recusa (REJECTED) uma proposta de território desenhada no mapa. Corpo: outcome, notes."),
+                new("{territoryId}/intelligence/reviews/{workItemId}/decide", "POST", "A curadoria decide um sinal externo (TI-2): APPROVE, ADJUST ou REJECT. Corpo: outcome, notes (justificativa, obrigatória para ajustar e recusar), title, summary, severity, validUntilUtc. Aprovar publica o alerta (TI-3). Segunda decisão: 409 already_reviewed."),
                 new("{territoryId}/moderation/cases", "GET", "Casos de moderação do território."),
                 new("{territoryId}/evidences", "GET", "Evidências do território.")
             },
@@ -498,6 +503,13 @@ public static class BffJourneyRegistry
                 new("{groupBuyId}/participation", "DELETE", "Sai da compra (aberta e no prazo)."),
                 new("{groupBuyId}/confirm", "POST", "Fecha a compra (quem organizou); quem entrou é avisado com o preço."),
                 new("{groupBuyId}/cancel", "POST", "Cancela a compra (quem organizou); quem entrou é avisado.")
+            },
+            [Intelligence] = new List<JourneyEndpoint>
+            {
+                new("{territoryId}/intelligence/alerts", "GET", "Alertas da inteligência territorial no ar e encerrados recentes, cada um com o bloco de fonte (sourceBlock), gravidade, validade e o post no feed."),
+                new("{territoryId}/intelligence/alerts/{alertId}", "GET", "Detalhe do alerta com a linha do tempo (publicado, atualizações, encerrado/vencido)."),
+                new("{territoryId}/intelligence/alerts/by-post/{postId}", "GET", "Detalhe do alerta a partir do post do feed (o post do alerta tem o mesmo id do alerta)."),
+                new("{territoryId}/intelligence/alerts/{alertId}/updates", "POST", "Curadoria acrescenta uma atualização (o alerta não é editado). Corpo: text (até 1000), resolved (encerra o alerta). 409 se já encerrado."),
             },
             [Stays] = new List<JourneyEndpoint>
             {
@@ -737,6 +749,7 @@ public static class BffJourneyRegistry
         Demands,
         GroupBuys,
         Stays,
+        Intelligence,
         Deliveries,
         CommunityWallet,
         Wellness

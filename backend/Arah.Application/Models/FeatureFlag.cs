@@ -35,5 +35,11 @@ public enum FeatureFlag
     /// Trava a edição de posts no território: ligado, quem publicou não pode mais editar (só apagar e publicar
     /// de novo). Desligado (padrão), editar funciona como sempre.
     /// </summary>
-    PostEditingDisabled = 18
+    PostEditingDisabled = 18,
+
+    /// <summary>
+    /// Inteligência territorial: sinais externos (clima, desastres) que tocam o território vão para a
+    /// fila da curadoria (TI-2). Desligado, o território não recebe nada.
+    /// </summary>
+    IntelligenceEnabled = 19
 }

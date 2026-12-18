@@ -72,6 +72,35 @@ class ModerationRepository {
     );
   }
 
+  /// A curadoria decide um sinal externo: APPROVE, ADJUST ou REJECT. [notes] é a justificativa
+  /// (obrigatória para ajustar e recusar); os outros campos são os ajustes. 409 se já foi decidido.
+  Future<void> decideSignalReview({
+    required String territoryId,
+    required String workItemId,
+    required String outcome,
+    String? notes,
+    String? title,
+    String? summary,
+    String? severity,
+    DateTime? validUntilUtc,
+  }) async {
+    final response = await _client.post(
+      'moderation',
+      '$territoryId/intelligence/reviews/$workItemId/decide',
+      body: {
+        'outcome': outcome,
+        if (notes != null && notes.isNotEmpty) 'notes': notes,
+        if (title != null && title.isNotEmpty) 'title': title,
+        if (summary != null && summary.isNotEmpty) 'summary': summary,
+        if (severity != null && severity.isNotEmpty) 'severity': severity,
+        if (validUntilUtc != null) 'validUntilUtc': validUntilUtc.toUtc().toIso8601String(),
+      },
+    );
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw ApiException('HTTP ${response.statusCode}', statusCode: response.statusCode);
+    }
+  }
+
   Future<List<int>> downloadEvidence({
     required String territoryId,
     required String evidenceId,

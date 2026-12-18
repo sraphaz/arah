@@ -112,12 +112,12 @@ public sealed class NominatimGateTests
         // O primeiro pedido segura a fila (um Nominatim que não responde ao cancelamento).
         var slow = gate.GetAsync("a", _ => release.Task, CancellationToken.None);
         // O segundo fica na fila e desiste no prazo, sem esperar o primeiro terminar.
-        var watch = Stopwatch.StartNew();
+        // (Sem medir tempo: em CI carregado o relógio engana. O primeiro só termina quando liberado,
+        // então ele ainda estar pendente prova que o segundo não esperou por ele.)
         var queued = await gate.GetAsync("b", _ => Task.FromResult<string?>(Ok), CancellationToken.None);
-        watch.Stop();
 
         Assert.Null(queued);
-        Assert.True(watch.ElapsedMilliseconds < 2000, $"esperou {watch.ElapsedMilliseconds} ms");
+        Assert.False(slow.IsCompleted);
 
         release.SetResult(Ok);
         Assert.Equal(Ok, await slow);

@@ -1757,6 +1757,74 @@
   "territoryProposalPlace": "Desenhado no mapa em {place}",
   "@territoryProposalPlace": {"placeholders": {"place": {"type": "String"}}},
   "territoryProposalTypeLabel": "Proposta de território",
+  "signalScore": "nota {score}",
+  "@signalScore": {
+    "placeholders": {
+      "score": {}
+    }
+  },
+  "signalReviewTypeLabel": "Sinal externo",
+  "signalNoValidity": "sem validade informada",
+  "signalValidUntil": "válido até {date}",
+  "@signalValidUntil": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "signalSource": "Fonte: {source}",
+  "@signalSource": {
+    "placeholders": {
+      "source": {}
+    }
+  },
+  "signalPublished": "Alerta publicado no território",
+  "signalAlreadyReviewed": "Esse sinal já foi decidido por outra pessoa da curadoria",
+  "signalDecisionTitle": "Decidir sinal",
+  "signalApprove": "Aprovar",
+  "signalAdjust": "Ajustar",
+  "signalTitleLabel": "Título",
+  "signalSummaryLabel": "Resumo",
+  "signalSeverityLabel": "Gravidade",
+  "signalSeverityInfo": "Informativo",
+  "signalSeverityWatch": "Atenção",
+  "signalSeverityWarning": "Alerta",
+  "signalSeverityEmergency": "Emergência",
+  "signalValidFor": "O sinal veio sem validade. Vale por:",
+  "signalHours": "{hours} h",
+  "@signalHours": {
+    "placeholders": {
+      "hours": {}
+    }
+  },
+  "signalNotesOptional": "Comentário (opcional)",
+  "signalNotesRequired": "Justificativa (obrigatória)",
+  "signalJustificationRequired": "Escreva a justificativa",
+  "signalKeepValidity": "Manter",
+  "signalTextRequired": "Não deixe o título nem o resumo em branco",
+  "signalValidForAdjust": "Validade:",
+  "signalPublish": "Publicar no território",
+  "intelligenceAlertTitle": "Alerta do território",
+  "intelligenceAlertLoadError": "Não foi possível carregar o alerta",
+  "intelligenceAlertNotFound": "Alerta não encontrado",
+  "intelligenceUpdateAdded": "Atualização publicada",
+  "intelligenceAddUpdate": "Adicionar atualização",
+  "intelligenceUpdateHint": "O que mudou?",
+  "intelligenceResolve": "Encerrar o alerta (some do feed e do mapa)",
+  "intelligenceActive": "No ar",
+  "intelligenceEnded": "Encerrado",
+  "intelligenceAutoPublished": "Publicado automaticamente",
+  "intelligenceTimeline": "LINHA DO TEMPO",
+  "intelligenceKindPublished": "Publicado",
+  "intelligenceKindUpdate": "Atualização",
+  "intelligenceKindResolved": "Encerrado",
+  "intelligenceKindExpired": "Venceu",
+  "intelligenceOpenAlert": "Ver alerta, fonte e atualizações",
+  "featureIntelligence": "Inteligência territorial",
+  "featureIntelligenceDetail": "Alertas de fontes externas (clima, desastres) chegam à curadoria para aprovar antes de publicar",
+
+
+
+
   "wellnessActionError": "Não deu certo. Tente de novo.",
   "wellnessActiveLabel": "Visível para o território",
   "wellnessAddress": "Endereço ou referência",

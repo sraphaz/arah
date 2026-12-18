@@ -45,6 +45,27 @@ class WorkItem {
   /// Proposta de território desenhada no mapa dentro deste território (a curadoria aprova ou recusa).
   bool get isTerritoryProposal => type.toUpperCase() == 'TERRITORYPROPOSAL';
 
+  /// Sinal externo (inteligência territorial) esperando a decisão da curadoria: aprovar, ajustar ou recusar.
+  bool get isSignalReview => type.toUpperCase() == 'SIGNALREVIEW';
+
+  /// Sinal: título, resumo, gravidade (info, watch, warning, emergency), fonte e validade.
+  String? get signalTitle => _payloadText('title');
+  String? get signalSummary => _payloadText('summary');
+  String get signalSeverity => _payloadText('severity') ?? 'info';
+  String? get signalAttribution => _payloadText('attribution');
+  DateTime? get signalExpiresAtUtc => DateTime.tryParse(_payloadText('expiresAtUtc') ?? '');
+  int? get signalScore => int.tryParse(_payloadText('score') ?? '');
+
+  /// Parcelas da nota (rótulo e pontos), na ordem em que a API manda.
+  List<(String, int)> get signalScoreParts {
+    final parts = _payload?['scoreParts'];
+    if (parts is! List) return const [];
+    return [
+      for (final p in parts.whereType<Map<String, dynamic>>())
+        (p['label']?.toString() ?? '', (p['points'] as num?)?.toInt() ?? 0),
+    ];
+  }
+
   /// Cidade e UF da proposta de território.
   String? get proposalPlace {
     final city = _payloadText('city');

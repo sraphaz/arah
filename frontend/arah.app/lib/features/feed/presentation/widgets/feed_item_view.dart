@@ -21,6 +21,11 @@ class FeedItemView {
   String? get title => _post?['title']?.toString();
   String get content => _post?['content']?.toString() ?? '';
   String? get type => _post?['type']?.toString();
+
+  List<String> get tags => (_post?['tags'] as List?)?.map((t) => t.toString()).toList() ?? const [];
+
+  /// Post de alerta publicado pela inteligência territorial (tem detalhe com fonte e linha do tempo).
+  bool get isIntelligenceAlert => (type ?? '').toUpperCase() == 'ALERT' && tags.contains('inteligencia');
   DateTime? get createdAt =>
       DateTime.tryParse(_post?['createdAtUtc']?.toString() ?? '');
 

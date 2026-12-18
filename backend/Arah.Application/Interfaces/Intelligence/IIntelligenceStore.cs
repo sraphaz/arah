@@ -39,4 +39,52 @@ public interface IIntelligenceStore
     Task RecordProviderHealthAsync(string providerKey, ProviderHealth health, CancellationToken cancellationToken);
 
     Task<IReadOnlyDictionary<string, ProviderHealth>> ListProviderHealthAsync(CancellationToken cancellationToken);
+
+    Task<ExternalSignal?> GetSignalAsync(Guid id, CancellationToken cancellationToken);
+
+    /// <summary>Grava a correlação sinal-território; <c>false</c> se o par já existe.</summary>
+    Task<bool> TryAddMatchAsync(SignalTerritoryMatch match, CancellationToken cancellationToken);
+
+    Task<SignalTerritoryMatch?> GetMatchAsync(Guid id, CancellationToken cancellationToken);
+
+    Task<SignalTerritoryMatch?> GetMatchByWorkItemAsync(Guid workItemId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Grava a nova situação só se a atual ainda é <paramref name="expectedStatus"/> (duas decisões ao
+    /// mesmo tempo: só a primeira grava). Devolve se gravou.
+    /// </summary>
+    Task<bool> TryUpdateMatchAsync(SignalTerritoryMatch match, SignalMatchStatus expectedStatus, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Correlações ainda na fila da curadoria (para a varredura de validade e prazo), mais antigas
+    /// primeiro, por páginas: passe a última (criação, id) da página anterior para seguir adiante.
+    /// </summary>
+    Task<IReadOnlyList<SignalTerritoryMatch>> ListMatchesInReviewAsync((DateTime CreatedAtUtc, Guid Id)? after, int limit, CancellationToken cancellationToken);
+
+    /// <summary>Correlação de um sinal com um território (para reparar uma avaliação interrompida).</summary>
+    Task<SignalTerritoryMatch?> GetMatchByPairAsync(Guid signalId, Guid territoryId, CancellationToken cancellationToken);
+
+    /// <summary>Sinais recebidos depois de <paramref name="receivedAfterUtc"/> ainda sem avaliação concluída.</summary>
+    Task<IReadOnlyList<ExternalSignal>> ListUnassessedSignalsAsync(DateTime receivedAfterUtc, int limit, CancellationToken cancellationToken);
+
+    /// <summary>Marca o sinal como avaliado (correlações e itens da fila gravados).</summary>
+    Task MarkSignalAssessedAsync(Guid signalId, DateTime assessedAtUtc, CancellationToken cancellationToken);
+
+    /// <summary>Correlações do território nas situações pedidas (mais recentes primeiro).</summary>
+    Task<IReadOnlyList<SignalTerritoryMatch>> ListMatchesByTerritoryAsync(Guid territoryId, IReadOnlyCollection<SignalMatchStatus> statuses, int limit, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Correlações de todos os territórios nas situações pedidas, para as varreduras. Com
+    /// <paramref name="validUntilAtOrBefore"/>, só as que já venceram (o filtro vem antes do limite,
+    /// para que os vencidos não fiquem escondidos atrás dos que ainda valem). Mais antigas primeiro.
+    /// </summary>
+    Task<IReadOnlyList<SignalTerritoryMatch>> ListMatchesByStatusAsync(IReadOnlyCollection<SignalMatchStatus> statuses, DateTime? validUntilAtOrBefore, int limit, CancellationToken cancellationToken);
+
+    /// <summary>Correlação cujo alerta virou o post informado (abre o alerta a partir do feed).</summary>
+    Task<SignalTerritoryMatch?> GetMatchByPostAsync(Guid postId, CancellationToken cancellationToken);
+
+    /// <summary>Acrescenta um registro à linha do tempo do alerta (nunca edita).</summary>
+    Task AddAlertUpdateAsync(AlertUpdate update, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<AlertUpdate>> ListAlertUpdatesAsync(Guid matchId, CancellationToken cancellationToken);
 }

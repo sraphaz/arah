@@ -239,6 +239,8 @@ public sealed class OutboxDispatcherWorker : BackgroundService, IRecurringJob
                     "comment.created" => preferences.NotificationPreferences.CommentsEnabled,
                     "event.created" => preferences.NotificationPreferences.EventsEnabled,
                     "alert.created" => preferences.NotificationPreferences.AlertsEnabled,
+                    // Alerta da inteligência territorial (TI-3): mesma preferência dos alertas.
+                    "intelligence.alert" => preferences.NotificationPreferences.AlertsEnabled,
                     "marketplace.inquiry" => preferences.NotificationPreferences.MarketplaceEnabled,
                     "report.created" => preferences.NotificationPreferences.ModerationEnabled,
                     "membership.request" => preferences.NotificationPreferences.MembershipRequestsEnabled,

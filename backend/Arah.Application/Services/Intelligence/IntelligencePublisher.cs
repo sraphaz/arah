@@ -28,7 +28,10 @@ public sealed record TerritorialAlertView(
     DateTime? StartsAtUtc,
     DateTime? ValidUntilUtc,
     DateTime? PublishedAtUtc,
-    IReadOnlyList<AlertUpdate> Timeline);
+    IReadOnlyList<AlertTimelineEntryView> Timeline);
+
+/// <summary>Registro da linha do tempo como a comunidade vê: o tipo vai como texto e sem o id de quem escreveu.</summary>
+public sealed record AlertTimelineEntryView(string Kind, string Text, DateTime CreatedAtUtc);
 
 public enum AlertUpdateStatus
 {
@@ -225,7 +228,7 @@ public sealed class IntelligencePublisher : ISignalPublisher
             signal.StartsAtUtc,
             m.ValidUntilUtc,
             m.DecidedAtUtc,
-            timeline);
+            timeline.Select(u => new AlertTimelineEntryView(u.Kind.ToString(), u.Text, u.CreatedAtUtc)).ToList());
     }
 
     private async Task NotifyAsync(Guid territoryId, Guid alertId, Guid postId, string title, string? summary, DateTime now, CancellationToken ct)

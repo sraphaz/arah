@@ -6,6 +6,7 @@ import 'package:arah_app/features/founding/presentation/founding_providers.dart'
 import 'package:arah_app/features/moderation/data/models/work_item.dart';
 import 'package:arah_app/features/moderation/presentation/providers/moderation_provider.dart';
 import 'package:arah_app/features/moderation/presentation/screens/moderation_screen.dart';
+import 'package:arah_app/features/moderation/presentation/widgets/signal_decision_sheet.dart';
 import 'package:arah_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -73,6 +74,21 @@ Widget _app(List<WorkItem> items) => ProviderScope(
       ),
     );
 
+/// Abre a folha de decisão direto, sem depender da posição do card na tela.
+Widget _sheetHost(WorkItem item, String preset, void Function(SignalDecision?) onResult) => MaterialApp(
+      locale: const Locale('pt'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: Builder(
+          builder: (context) => TextButton(
+            onPressed: () async => onResult(await SignalDecisionSheet.show(context, item, preset)),
+            child: const Text('abrir'),
+          ),
+        ),
+      ),
+    );
+
 void main() {
   setUp(_FakeModerationNotifier.decisions.clear);
 
@@ -87,39 +103,36 @@ void main() {
   });
 
   testWidgets('recusar pede justificativa antes de enviar', (tester) async {
-    await tester.pumpWidget(_app([_signal(expires: '2026-12-19T10:00:00Z')]));
+    SignalDecision? result;
+    await tester.pumpWidget(_sheetHost(_signal(expires: '2026-12-19T10:00:00Z'), 'REJECT', (d) => result = d));
+    await tester.tap(find.text('abrir'));
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('Rejeitar').first);
-    await tester.tap(find.text('Rejeitar').first);
-    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('signal-submit')));
     await tester.pumpAndSettle();
     expect(find.text('Escreva a justificativa'), findsOneWidget);
-    expect(_FakeModerationNotifier.decisions, isEmpty);
+    expect(result, isNull);
 
     await tester.enterText(find.byKey(const Key('signal-notes')), 'Fora da área do território');
     await tester.tap(find.byKey(const Key('signal-submit')));
     await tester.pumpAndSettle();
-    expect(_FakeModerationNotifier.decisions.single['outcome'], 'REJECT');
-    expect(_FakeModerationNotifier.decisions.single['notes'], 'Fora da área do território');
+    expect(result!.outcome, 'REJECT');
+    expect(result!.notes, 'Fora da área do território');
   });
 
   testWidgets('sinal sem validade: aprovar vira ajuste com a validade escolhida', (tester) async {
-    await tester.pumpWidget(_app([_signal()]));
+    SignalDecision? result;
+    await tester.pumpWidget(_sheetHost(_signal(), 'APPROVE', (d) => result = d));
+    await tester.tap(find.text('abrir'));
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('Aprovar').first);
-    await tester.tap(find.text('Aprovar').first);
-    await tester.pumpAndSettle();
     expect(find.text('O sinal veio sem validade. Vale por:'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('signal-notes')), 'Vale até amanhã');
     await tester.ensureVisible(find.byKey(const Key('signal-submit')));
     await tester.tap(find.byKey(const Key('signal-submit')));
     await tester.pumpAndSettle();
 
-    final d = _FakeModerationNotifier.decisions.single;
-    expect(d['outcome'], 'ADJUST');
-    expect(d['validUntil'], isA<DateTime>());
+    expect(result!.outcome, 'ADJUST');
+    expect(result!.validUntilUtc, isNotNull);
   });
 }

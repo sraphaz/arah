@@ -34,6 +34,7 @@ class TerritorialAlert {
     this.autoPublished = false,
     this.validUntil,
     this.timeline = const [],
+    this.viewerCanUpdate = false,
   });
 
   factory TerritorialAlert.fromJson(Map<String, dynamic> json) => TerritorialAlert(
@@ -51,10 +52,14 @@ class TerritorialAlert {
             .whereType<Map<String, dynamic>>()
             .map(AlertTimelineEntry.fromJson)
             .toList(),
+        viewerCanUpdate: json['viewerCanUpdate'] == true,
       );
 
   final String id;
   final String? postId;
+
+  /// A API diz se quem vê é da curadoria do território (mesma regra de quem pode atualizar).
+  final bool viewerCanUpdate;
   final String title;
   final String? summary;
   final String severity;

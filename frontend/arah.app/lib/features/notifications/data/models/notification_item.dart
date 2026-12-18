@@ -144,6 +144,14 @@ class NotificationItem {
         };
       case 'wallet':
         return kind == 'wallet.credited' ? '/wallet/credits' : '/wallet';
+      case 'intelligence':
+        // Alerta da inteligência territorial: abre o detalhe no território do alerta.
+        final alertId = q('alertId');
+        final territoryId = q('territoryId');
+        if (alertId == null) return null;
+        return territoryId == null
+            ? '/intelligence/alert?id=$alertId'
+            : '/intelligence/alert?id=$alertId&territoryId=$territoryId';
       case 'demand':
         final demandId = d['demandId']?.trim();
         return demandId == null || demandId.isEmpty

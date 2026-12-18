@@ -77,7 +77,12 @@ public sealed class SignalReviewService
         if (match is null || signal is null)
             return new SignalReviewResult(SignalReviewStatus.NotFound);
         if (match.IsDecided || item.Status is WorkItemStatus.Completed or WorkItemStatus.Cancelled)
+        {
+            // A primeira decisão vale. Se ela parou no meio (decisão gravada, item ainda aberto ou
+            // alerta não publicado), conserta agora, para o item não ficar preso na fila.
+            await RepairAsync(match, item, signal, ct);
             return new SignalReviewResult(SignalReviewStatus.AlreadyReviewed, "already_reviewed", match);
+        }
 
         var now = _clock();
         var freshness = SignalReviewRules.Freshness(signal, now, TimeSpan.FromHours(_options.StaleAfterHours));
@@ -101,9 +106,45 @@ public sealed class SignalReviewService
 
         // Aprovar ou ajustar é a decisão humana de publicar (PublicationDecision).
         if (outcome != SignalReviewOutcome.Reject && _publisher is not null)
-            decided = await _publisher.PublishAsync(decided, signal, curatorUserId, ct) ?? decided;
+        {
+            if (await _publisher.PublishAsync(decided, signal, curatorUserId, ct) is { } published)
+                return new SignalReviewResult(SignalReviewStatus.Done, null, published);
+
+            // Não publicou: a validade acabou no meio do caminho (o alerta não vai ao ar) ou outra
+            // tentativa concluiu. Diz o que houve em vez de devolver sucesso sem post.
+            var current = await _store.GetMatchAsync(match.Id, ct) ?? decided;
+            if (current.Status is SignalMatchStatus.Approved or SignalMatchStatus.Adjusted
+                && current.ValidUntilUtc is { } until && until <= _clock())
+            {
+                await _store.TryUpdateMatchAsync(current with { Status = SignalMatchStatus.Expired }, current.Status, ct);
+                return new SignalReviewResult(SignalReviewStatus.Invalid, "a validade terminou antes de publicar", current);
+            }
+
+            return new SignalReviewResult(SignalReviewStatus.Done, null, current);
+        }
 
         return new SignalReviewResult(SignalReviewStatus.Done, null, decided);
+    }
+
+    /// <summary>Fecha o item da fila conforme a decisão já gravada e retoma a publicação pendente.</summary>
+    private async Task RepairAsync(SignalTerritoryMatch match, WorkItem item, ExternalSignal signal, CancellationToken ct)
+    {
+        if (!match.IsDecided) return;
+        var now = _clock();
+        if (item.Status is not (WorkItemStatus.Completed or WorkItemStatus.Cancelled))
+        {
+            var by = match.DecidedByUserId ?? IntelligenceOptions.SystemUserId;
+            if (match.Status == SignalMatchStatus.Expired)
+                item.Cancel(by, "O sinal venceu antes da decisão.", now);
+            else
+                item.Complete(match.Status == SignalMatchStatus.Rejected ? WorkItemOutcome.Rejected : WorkItemOutcome.Approved,
+                    by, match.Justification, now);
+            await _workItems.UpdateAsync(item, ct);
+            if (_unitOfWork is not null) await _unitOfWork.CommitAsync(ct);
+        }
+
+        if (match.Status is SignalMatchStatus.Approved or SignalMatchStatus.Adjusted && _publisher is not null)
+            await _publisher.PublishAsync(match, signal, match.DecidedByUserId ?? IntelligenceOptions.SystemUserId, ct);
     }
 
     private SignalTerritoryMatch Decided(

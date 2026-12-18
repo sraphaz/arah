@@ -53,14 +53,17 @@ public sealed class SignalAssessmentService
         _clock = clock ?? (() => DateTime.UtcNow);
     }
 
-    /// <summary>Avalia os sinais novos; devolve quantos itens de revisão abriu.</summary>
+    /// <summary>
+    /// Avalia os sinais; devolve quantos itens de revisão abriu. Só marca o sinal como avaliado
+    /// depois de gravar os itens da fila: se algo parar no meio, <see cref="AssessPendingAsync"/>
+    /// refaz a avaliação (a correlação não duplica e o item que faltou é recriado com o mesmo id).
+    /// </summary>
     public async Task<int> AssessAsync(IReadOnlyList<ExternalSignal> signals, CancellationToken ct)
     {
         if (signals.Count == 0) return 0;
         var territories = (await _territories.ListByStatusAsync(TerritoryStatus.Active, ct))
             .Where(t => _flags.IsEnabled(t.Id, FeatureFlag.IntelligenceEnabled))
             .ToList();
-        if (territories.Count == 0) return 0;
 
         var opened = 0;
         foreach (var signal in signals)
@@ -68,7 +71,17 @@ public sealed class SignalAssessmentService
                 if (await AssessAsync(signal, territory, ct)) opened++;
 
         if (_unitOfWork is not null) await _unitOfWork.CommitAsync(ct);
+        var now = _clock();
+        foreach (var signal in signals)
+            await _store.MarkSignalAssessedAsync(signal.Id, now, ct);
         return opened;
+    }
+
+    /// <summary>Refaz a avaliação de sinais recentes que ficaram sem avaliação concluída (varredura).</summary>
+    public async Task<int> AssessPendingAsync(CancellationToken ct)
+    {
+        var pending = await _store.ListUnassessedSignalsAsync(_clock().AddHours(-48), 200, ct);
+        return pending.Count == 0 ? 0 : await AssessAsync(pending, ct);
     }
 
     private async Task<bool> AssessAsync(ExternalSignal signal, Territory territory, CancellationToken ct)
@@ -99,6 +112,7 @@ public sealed class SignalAssessmentService
                 PolicySnapshotJson = JsonSerializer.Serialize(new { autoPublishCategories = _options.AutoPublishCategories, score }),
                 ValidUntilUtc = signal.ExpiresAtUtc,
             };
+            // Se a publicação parar no meio, a varredura retoma (o alerta fica Approved até publicar).
             if (!await _store.TryAddMatchAsync(approved, ct)) return false;
             await _publisher.PublishAsync(approved, signal, IntelligenceOptions.SystemUserId, ct);
             return false;
@@ -114,8 +128,21 @@ public sealed class SignalAssessmentService
             match = match with { WorkItemId = item.Id };
         }
 
-        // O mesmo sinal para o mesmo território só entra uma vez.
-        if (!await _store.TryAddMatchAsync(match, ct)) return false;
+        // O mesmo sinal para o mesmo território só entra uma vez. Se a correlação já existe mas o item
+        // da fila não chegou a ser gravado (avaliação interrompida), recria o item com o mesmo id.
+        if (!await _store.TryAddMatchAsync(match, ct))
+        {
+            var existing = await _store.GetMatchByPairAsync(signal.Id, territory.Id, ct);
+            if (existing is not { Status: SignalMatchStatus.InReview, WorkItemId: { } missingId }
+                || await _workItems.GetByIdAsync(missingId, ct) is not null)
+                return false;
+            item = new WorkItem(missingId, WorkItemType.SignalReview, WorkItemStatus.RequiresHumanReview, territory.Id,
+                IntelligenceOptions.SystemUserId, existing.CreatedAtUtc, requiredSystemPermission: null, requiredCapability: MembershipCapabilityType.Curator,
+                subjectType: SubjectType, subjectId: existing.Id, payloadJson: Payload(signal, existing.Score, existing.ScoreParts), outcome: WorkItemOutcome.None,
+                completedAtUtc: null, completedByUserId: null, completionNotes: null);
+            match = existing;
+        }
+
         if (item is null) return false;
 
         await _workItems.AddAsync(item, ct);

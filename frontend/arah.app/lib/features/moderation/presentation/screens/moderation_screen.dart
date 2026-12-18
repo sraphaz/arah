@@ -405,7 +405,7 @@ class _WorkItemCard extends StatelessWidget {
       if (item.isSignalReview)
         validUntil == null
             ? l10n.signalNoValidity
-            : l10n.signalValidUntil(DateFormat('dd/MM HH:mm').format(validUntil.toLocal())),
+            : l10n.signalValidUntil(DateFormat.yMd(Localizations.localeOf(context).toLanguageTag()).add_Hm().format(validUntil.toLocal())),
       if (item.isTerritoryProposal && item.proposalPlace != null) l10n.territoryProposalPlace(item.proposalPlace!),
       if (reason != null) l10n.moderationReportReason(_reasonLabel(l10n, reason)),
       if (item.evidenceId != null) l10n.moderationEvidenceSuffix,

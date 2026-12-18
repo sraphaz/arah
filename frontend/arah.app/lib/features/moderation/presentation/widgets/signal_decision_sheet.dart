@@ -60,7 +60,8 @@ class _SignalDecisionSheetState extends State<SignalDecisionSheet> {
   late final _summary = TextEditingController(text: widget.item.signalSummary ?? '');
   final _notes = TextEditingController();
   late String _severity = widget.item.signalSeverity;
-  int _validHours = 24;
+  /// Horas de validade escolhidas; 0 = manter a validade do sinal (só quando ele tem uma).
+  late int _validHours = _needsValidity ? 24 : 0;
   String? _error;
 
   bool get _needsValidity => widget.item.signalExpiresAtUtc == null;
@@ -87,6 +88,11 @@ class _SignalDecisionSheetState extends State<SignalDecisionSheet> {
       return;
     }
     final adjusting = outcome == 'ADJUST';
+    // Título e resumo não podem ser apagados no ajuste: a API manteria o texto original.
+    if (adjusting && (_title.text.trim().isEmpty || (_summary.text.trim().isEmpty && (widget.item.signalSummary ?? '').isNotEmpty))) {
+      setState(() => _error = l10n.signalTextRequired);
+      return;
+    }
     String? changed(TextEditingController c, String? original) {
       final v = c.text.trim();
       return v.isEmpty || v == (original ?? '') ? null : v;
@@ -98,7 +104,7 @@ class _SignalDecisionSheetState extends State<SignalDecisionSheet> {
       title: adjusting ? changed(_title, widget.item.signalTitle) : null,
       summary: adjusting ? changed(_summary, widget.item.signalSummary) : null,
       severity: adjusting && _severity != widget.item.signalSeverity ? _severity : null,
-      validUntilUtc: adjusting && _needsValidity ? DateTime.now().toUtc().add(Duration(hours: _validHours)) : null,
+      validUntilUtc: adjusting && _validHours > 0 ? DateTime.now().toUtc().add(Duration(hours: _validHours)) : null,
     ));
   }
 
@@ -158,12 +164,14 @@ class _SignalDecisionSheetState extends State<SignalDecisionSheet> {
                 onChanged: (v) => setState(() => _severity = v ?? _severity),
               ),
             ],
-            if (_needsValidity && _outcome != 'REJECT') ...[
+            // Sem validade do sinal: escolher é obrigatório. Com validade: no ajuste dá para trocar.
+            if ((_needsValidity && _outcome != 'REJECT') || (!_needsValidity && adjusting)) ...[
               const SizedBox(height: ArahSpace.md),
-              Text(l10n.signalValidFor, style: context.type.small),
+              Text(_needsValidity ? l10n.signalValidFor : l10n.signalValidForAdjust, style: context.type.small),
               const SizedBox(height: ArahSpace.xs),
               ArahSegmented<int>(
                 options: [
+                  if (!_needsValidity) (0, l10n.signalKeepValidity, 'schedule', ArahTone.neutral),
                   (6, l10n.signalHours('6'), 'schedule', ArahTone.neutral),
                   (24, l10n.signalHours('24'), 'schedule', ArahTone.neutral),
                   (72, l10n.signalHours('72'), 'schedule', ArahTone.neutral),

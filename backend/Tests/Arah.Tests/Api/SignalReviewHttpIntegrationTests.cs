@@ -30,7 +30,7 @@ public sealed class SignalReviewHttpIntegrationTests
 
     private sealed record TimelineView(string Kind, string Text);
 
-    private sealed record AlertView(Guid Id, Guid? PostId, string Title, string Status, string SourceBlock, bool AutoPublished, List<TimelineView> Timeline);
+    private sealed record AlertView(Guid Id, Guid? PostId, string Title, string Status, string SourceBlock, bool AutoPublished, List<TimelineView> Timeline, bool ViewerCanUpdate);
 
     private static async Task<(ApiFactory Factory, HttpClient Client, Territory Territory)> SetupAsync()
     {
@@ -99,6 +99,9 @@ public sealed class SignalReviewHttpIntegrationTests
             Assert.True(payload.RootElement.GetProperty("score").GetInt32() >= 40);
         }
 
+        // O "concluir" genérico da fila não serve para sinal (fecharia sem decisão nem publicação).
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync($"api/v1/territories/{territory.Id}/work-items/{item.Id}/complete", new { outcome = "APPROVED" })).StatusCode);
+
         // Recusar e ajustar sem justificativa: 400. Quem não é da curadoria: 403.
         Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync(Decide(territory, item.Id), new { outcome = "REJECT" })).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync(Decide(territory, item.Id), new { outcome = "ADJUST", title = "x" })).StatusCode);
@@ -149,7 +152,9 @@ public sealed class SignalReviewHttpIntegrationTests
         Assert.StartsWith("Fonte: ", alert.SourceBlock);
         Assert.False(alert.AutoPublished);
         var detailUrl = $"api/v1/territories/{territory.Id}/intelligence/alerts/{alert.Id}";
-        Assert.Equal("Published", Assert.Single((await client.GetFromJsonAsync<AlertView>(detailUrl))!.Timeline).Kind);
+        var detail = (await client.GetFromJsonAsync<AlertView>(detailUrl))!;
+        Assert.Equal("Published", Assert.Single(detail.Timeline).Kind);
+        Assert.True(detail.ViewerCanUpdate); // a curadoria vê o botão de atualizar
         // Do post do feed para o alerta, direto (o post tem o mesmo id do alerta).
         Assert.Equal(alert.Id, (await client.GetFromJsonAsync<AlertView>($"api/v1/territories/{territory.Id}/intelligence/alerts/by-post/{view.PublishedPostId}"))!.Id);
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"api/v1/territories/{territory.Id}/intelligence/alerts/by-post/{Guid.NewGuid()}")).StatusCode);
@@ -167,6 +172,7 @@ public sealed class SignalReviewHttpIntegrationTests
 
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", common);
         Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsJsonAsync($"{detailUrl}/updates", new { text = "oi" })).StatusCode);
+        Assert.False((await client.GetFromJsonAsync<AlertView>(detailUrl))!.ViewerCanUpdate);
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", admin);
         Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync($"{detailUrl}/updates", new { text = " " })).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsJsonAsync($"{detailUrl}/updates", new { text = "Defesa Civil interditou a ponte." })).StatusCode);

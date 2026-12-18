@@ -4904,6 +4904,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signalJustificationRequired => 'Write the justification';
 
   @override
+  String get signalKeepValidity => 'Keep';
+
+  @override
+  String get signalTextRequired => 'Don\'t leave the title or the summary blank';
+
+  @override
+  String get signalValidForAdjust => 'Validity:';
+
+  @override
   String get signalPublish => 'Publish in the territory';
 
   @override

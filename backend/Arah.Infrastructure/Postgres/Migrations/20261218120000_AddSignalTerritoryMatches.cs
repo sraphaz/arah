@@ -45,6 +45,8 @@ namespace Arah.Infrastructure.Postgres.Migrations
                 CREATE INDEX IF NOT EXISTS "IX_signal_territory_matches_status" ON signal_territory_matches ("Status", "CreatedAtUtc");
                 CREATE UNIQUE INDEX IF NOT EXISTS "UX_signal_territory_matches_work_item" ON signal_territory_matches ("WorkItemId") WHERE "WorkItemId" IS NOT NULL;
                 CREATE INDEX IF NOT EXISTS "IX_signal_territory_matches_territory" ON signal_territory_matches ("TerritoryId", "Status");
+                ALTER TABLE external_signals ADD COLUMN IF NOT EXISTS "AssessedAtUtc" timestamp with time zone NULL;
+                CREATE INDEX IF NOT EXISTS "IX_external_signals_unassessed" ON external_signals ("ReceivedAtUtc") WHERE "AssessedAtUtc" IS NULL;
                 CREATE INDEX IF NOT EXISTS "IX_signal_territory_matches_post" ON signal_territory_matches ("PublishedPostId") WHERE "PublishedPostId" IS NOT NULL;
 
                 -- Linha do tempo do alerta publicado (TI-3): só acrescenta, nunca edita.
@@ -66,7 +68,7 @@ namespace Arah.Infrastructure.Postgres.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.Sql("DROP TABLE IF EXISTS alert_updates; DROP TABLE IF EXISTS signal_territory_matches;");
+            migrationBuilder.Sql("DROP TABLE IF EXISTS alert_updates; DROP TABLE IF EXISTS signal_territory_matches; ALTER TABLE external_signals DROP COLUMN IF EXISTS \"AssessedAtUtc\";");
         }
     }
 }

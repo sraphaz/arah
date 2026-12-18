@@ -47,7 +47,7 @@ public sealed class TerritoryIntelligenceAlertsController : ControllerBase
     {
         var user = await _currentUserAccessor.GetAsync(Request, cancellationToken);
         if (user.Status != TokenStatus.Valid || user.User is null) return Unauthorized();
-        return await _alerts.GetAsync(territoryId, alertId, cancellationToken) is { } view ? Ok(view) : NotFound();
+        return await _alerts.GetAsync(territoryId, alertId, cancellationToken, user.User.Id) is { } view ? Ok(view) : NotFound();
     }
 
     /// <summary>Detalhe a partir do post do feed (o alerta que virou aquele post).</summary>
@@ -59,7 +59,7 @@ public sealed class TerritoryIntelligenceAlertsController : ControllerBase
     {
         var user = await _currentUserAccessor.GetAsync(Request, cancellationToken);
         if (user.Status != TokenStatus.Valid || user.User is null) return Unauthorized();
-        return await _alerts.GetByPostAsync(territoryId, postId, cancellationToken) is { } view ? Ok(view) : NotFound();
+        return await _alerts.GetByPostAsync(territoryId, postId, cancellationToken, user.User.Id) is { } view ? Ok(view) : NotFound();
     }
 
     /// <summary>Curadoria acrescenta uma atualização; <c>resolved=true</c> encerra o alerta.</summary>

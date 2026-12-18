@@ -57,7 +57,7 @@ Intelligence__DefaultDailyQuota=200
 Intelligence__QuotaAlarmRatio=0.8
 ```
 
-**Complemento (2026-12-18)**: a flag por território entrou como `INTELLIGENCEENABLED` (Funções do território), junto com a TI-2. Flags por categoria não entraram: a allowlist de publicação automática por categoria (`Intelligence:AutoPublishCategories`) cobre o caso. O ledger já é por dia (sem rollup necessário); o drift do contrato fica na TI-701.
+**Complemento (2026-12-18)**: a flag por território entrou como `INTELLIGENCEENABLED` (Funções do território), junto com a TI-2. Flags por categoria (ligar/desligar categorias no território) **não entraram** e seguem pendentes; `Intelligence:AutoPublishCategories` é outra coisa: só escolhe categorias que podem pular a revisão humana (vazia por padrão), e as demais continuam indo para a fila. O ledger já é por dia (sem rollup necessário); o drift do contrato fica na TI-701.
 
 ## Referências
 

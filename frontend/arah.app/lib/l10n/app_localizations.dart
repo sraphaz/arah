@@ -9159,6 +9159,24 @@ abstract class AppLocalizations {
   /// **'Escreva a justificativa'**
   String get signalJustificationRequired;
 
+  /// No description provided for @signalKeepValidity.
+  ///
+  /// In pt, this message translates to:
+  /// **'Manter'**
+  String get signalKeepValidity;
+
+  /// No description provided for @signalTextRequired.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deixe o título nem o resumo em branco'**
+  String get signalTextRequired;
+
+  /// No description provided for @signalValidForAdjust.
+  ///
+  /// In pt, this message translates to:
+  /// **'Validade:'**
+  String get signalValidForAdjust;
+
   /// No description provided for @signalPublish.
   ///
   /// In pt, this message translates to:

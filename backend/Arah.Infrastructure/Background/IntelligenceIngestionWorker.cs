@@ -39,6 +39,10 @@ public sealed class IntelligenceIngestionWorker : BackgroundService, IRecurringJ
         if (sweep.Expired > 0 || sweep.Overdue > 0 || sweep.AlertsEnded > 0 || sweep.PublicationsResumed > 0)
             _logger.LogInformation("Inteligência: {Expired} itens vencidos saíram da fila, {Overdue} atrasados, {Ended} alertas encerrados, {Resumed} publicações retomadas",
                 sweep.Expired, sweep.Overdue, sweep.AlertsEnded, sweep.PublicationsResumed);
+        // Sinais que ficaram sem avaliação concluída (ciclo interrompido) voltam a ser avaliados.
+        var reassessed = await scope.ServiceProvider.GetRequiredService<SignalAssessmentService>().AssessPendingAsync(cancellationToken);
+        if (reassessed > 0)
+            _logger.LogInformation("Inteligência: {Reviews} itens de revisão abertos ao refazer avaliações interrompidas", reassessed);
         var service = scope.ServiceProvider.GetRequiredService<SignalIngestionService>();
         await service.ProbeHealthAsync(cancellationToken);
         foreach (var r in await service.IngestAllAsync(cancellationToken))

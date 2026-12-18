@@ -55,8 +55,20 @@ public interface IIntelligenceStore
     /// </summary>
     Task<bool> TryUpdateMatchAsync(SignalTerritoryMatch match, SignalMatchStatus expectedStatus, CancellationToken cancellationToken);
 
-    /// <summary>Correlações ainda na fila da curadoria (para a varredura de validade e prazo).</summary>
-    Task<IReadOnlyList<SignalTerritoryMatch>> ListMatchesInReviewAsync(int limit, CancellationToken cancellationToken);
+    /// <summary>
+    /// Correlações ainda na fila da curadoria (para a varredura de validade e prazo), mais antigas
+    /// primeiro, por páginas: passe a última (criação, id) da página anterior para seguir adiante.
+    /// </summary>
+    Task<IReadOnlyList<SignalTerritoryMatch>> ListMatchesInReviewAsync((DateTime CreatedAtUtc, Guid Id)? after, int limit, CancellationToken cancellationToken);
+
+    /// <summary>Correlação de um sinal com um território (para reparar uma avaliação interrompida).</summary>
+    Task<SignalTerritoryMatch?> GetMatchByPairAsync(Guid signalId, Guid territoryId, CancellationToken cancellationToken);
+
+    /// <summary>Sinais recebidos depois de <paramref name="receivedAfterUtc"/> ainda sem avaliação concluída.</summary>
+    Task<IReadOnlyList<ExternalSignal>> ListUnassessedSignalsAsync(DateTime receivedAfterUtc, int limit, CancellationToken cancellationToken);
+
+    /// <summary>Marca o sinal como avaliado (correlações e itens da fila gravados).</summary>
+    Task MarkSignalAssessedAsync(Guid signalId, DateTime assessedAtUtc, CancellationToken cancellationToken);
 
     /// <summary>Correlações do território nas situações pedidas (mais recentes primeiro).</summary>
     Task<IReadOnlyList<SignalTerritoryMatch>> ListMatchesByTerritoryAsync(Guid territoryId, IReadOnlyCollection<SignalMatchStatus> statuses, int limit, CancellationToken cancellationToken);

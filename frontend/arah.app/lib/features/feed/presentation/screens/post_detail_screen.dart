@@ -173,7 +173,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
           expand: true,
           onPressed: () => context.push(Uri(
             path: '/intelligence/alert',
-            queryParameters: {'postId': FeedItemView(item).postId},
+            queryParameters: {'postId': FeedItemView(item).postId, 'territoryId': widget.territoryId},
           ).toString()),
         ),
       ],

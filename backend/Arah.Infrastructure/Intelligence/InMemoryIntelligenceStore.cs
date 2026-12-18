@@ -8,6 +8,7 @@ public sealed class InMemoryIntelligenceStore : IIntelligenceStore
 {
     private readonly object _lock = new();
     private readonly List<ExternalSignal> _signals = new();
+    private readonly HashSet<Guid> _assessed = new();
     private readonly Dictionary<(string, DateOnly), int> _quota = new();
     private readonly Dictionary<string, ProviderHealth> _health = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<SignalTerritoryMatch> _matches = new();
@@ -112,11 +113,33 @@ public sealed class InMemoryIntelligenceStore : IIntelligenceStore
         }
     }
 
-    public Task<IReadOnlyList<SignalTerritoryMatch>> ListMatchesInReviewAsync(int limit, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<SignalTerritoryMatch>> ListMatchesInReviewAsync((DateTime CreatedAtUtc, Guid Id)? after, int limit, CancellationToken cancellationToken)
     {
         lock (_lock)
-            return Task.FromResult<IReadOnlyList<SignalTerritoryMatch>>(
-                _matches.Where(m => m.Status == SignalMatchStatus.InReview).OrderBy(m => m.CreatedAtUtc).Take(Math.Max(0, limit)).ToList());
+            return Task.FromResult<IReadOnlyList<SignalTerritoryMatch>>(_matches
+                .Where(m => m.Status == SignalMatchStatus.InReview)
+                .Where(m => after is null || m.CreatedAtUtc > after.Value.CreatedAtUtc
+                    || (m.CreatedAtUtc == after.Value.CreatedAtUtc && m.Id.CompareTo(after.Value.Id) > 0))
+                .OrderBy(m => m.CreatedAtUtc).ThenBy(m => m.Id).Take(Math.Max(0, limit)).ToList());
+    }
+
+    public Task<SignalTerritoryMatch?> GetMatchByPairAsync(Guid signalId, Guid territoryId, CancellationToken cancellationToken)
+    {
+        lock (_lock) return Task.FromResult(_matches.FirstOrDefault(m => m.SignalId == signalId && m.TerritoryId == territoryId));
+    }
+
+    public Task<IReadOnlyList<ExternalSignal>> ListUnassessedSignalsAsync(DateTime receivedAfterUtc, int limit, CancellationToken cancellationToken)
+    {
+        lock (_lock)
+            return Task.FromResult<IReadOnlyList<ExternalSignal>>(_signals
+                .Where(s => !_assessed.Contains(s.Id) && s.ReceivedAtUtc > receivedAfterUtc)
+                .OrderBy(s => s.ReceivedAtUtc).Take(Math.Max(0, limit)).ToList());
+    }
+
+    public Task MarkSignalAssessedAsync(Guid signalId, DateTime assessedAtUtc, CancellationToken cancellationToken)
+    {
+        lock (_lock) _assessed.Add(signalId);
+        return Task.CompletedTask;
     }
 
     public Task<IReadOnlyList<SignalTerritoryMatch>> ListMatchesByTerritoryAsync(Guid territoryId, IReadOnlyCollection<SignalMatchStatus> statuses, int limit, CancellationToken cancellationToken)

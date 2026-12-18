@@ -4912,6 +4912,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get signalJustificationRequired => 'Escreva a justificativa';
 
   @override
+  String get signalKeepValidity => 'Manter';
+
+  @override
+  String get signalTextRequired => 'Não deixe o título nem o resumo em branco';
+
+  @override
+  String get signalValidForAdjust => 'Validade:';
+
+  @override
   String get signalPublish => 'Publicar no território';
 
   @override

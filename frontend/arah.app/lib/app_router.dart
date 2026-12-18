@@ -303,6 +303,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => IntelligenceAlertScreen(
           alertId: state.uri.queryParameters['id'],
           postId: state.uri.queryParameters['postId'],
+          territoryId: state.uri.queryParameters['territoryId'],
         ),
       ),
       _fadeRoute(

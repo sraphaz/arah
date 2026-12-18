@@ -28,7 +28,8 @@ public sealed record TerritorialAlertView(
     DateTime? StartsAtUtc,
     DateTime? ValidUntilUtc,
     DateTime? PublishedAtUtc,
-    IReadOnlyList<AlertTimelineEntryView> Timeline);
+    IReadOnlyList<AlertTimelineEntryView> Timeline,
+    bool ViewerCanUpdate = false);
 
 /// <summary>Registro da linha do tempo como a comunidade vê: o tipo vai como texto e sem o id de quem escreveu.</summary>
 public sealed record AlertTimelineEntryView(string Kind, string Text, DateTime CreatedAtUtc);
@@ -155,19 +156,22 @@ public sealed class IntelligencePublisher : ISignalPublisher
         return list;
     }
 
-    public async Task<TerritorialAlertView?> GetAsync(Guid territoryId, Guid alertId, CancellationToken ct)
+    /// <summary>Detalhe com a linha do tempo; <c>ViewerCanUpdate</c> diz se quem vê é da curadoria (a mesma regra das atualizações).</summary>
+    public async Task<TerritorialAlertView?> GetAsync(Guid territoryId, Guid alertId, CancellationToken ct, Guid? viewerUserId = null)
     {
         var match = await _store.GetMatchAsync(alertId, ct);
         if (match is null || match.TerritoryId != territoryId || match.Status is not (SignalMatchStatus.Published or SignalMatchStatus.Ended))
             return null;
-        return await ViewAsync(match, withTimeline: true, ct);
+        var view = await ViewAsync(match, withTimeline: true, ct);
+        if (view is null || viewerUserId is not { } viewer || _access is null) return view;
+        return view with { ViewerCanUpdate = await _access.HasCapabilityAsync(viewer, territoryId, MembershipCapabilityType.Curator, ct) };
     }
 
     /// <summary>Alerta a partir do post do feed (sem depender da lista dos recentes).</summary>
-    public async Task<TerritorialAlertView?> GetByPostAsync(Guid territoryId, Guid postId, CancellationToken ct)
+    public async Task<TerritorialAlertView?> GetByPostAsync(Guid territoryId, Guid postId, CancellationToken ct, Guid? viewerUserId = null)
     {
         var match = await _store.GetMatchByPostAsync(postId, ct);
-        return match is null ? null : await GetAsync(territoryId, match.Id, ct);
+        return match is null ? null : await GetAsync(territoryId, match.Id, ct, viewerUserId);
     }
 
     /// <summary>

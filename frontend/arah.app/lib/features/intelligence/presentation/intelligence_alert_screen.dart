@@ -8,7 +8,6 @@ import '../../../core/providers/territory_provider.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/arah_loading_indicator.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../membership/presentation/providers/membership_provider.dart';
 import '../../moderation/presentation/widgets/signal_decision_sheet.dart';
 import '../data/intelligence_repository.dart';
 
@@ -24,19 +23,20 @@ final intelligenceAlertProvider =
 /// Detalhe do alerta da inteligência territorial: gravidade, validade, resumo, o bloco de fonte
 /// (sempre) e a linha do tempo. A curadoria acrescenta atualizações e encerra.
 class IntelligenceAlertScreen extends ConsumerWidget {
-  const IntelligenceAlertScreen({super.key, this.alertId, this.postId});
+  const IntelligenceAlertScreen({super.key, this.alertId, this.postId, this.territoryId});
 
   final String? alertId;
   final String? postId;
 
+  /// Território do alerta (do post ou da notificação); sem ele, o território selecionado.
+  final String? territoryId;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final territoryId = ref.watch(selectedTerritoryIdValueProvider) ?? '';
+    final territoryId = this.territoryId ?? ref.watch(selectedTerritoryIdValueProvider) ?? '';
     final key = (territoryId: territoryId, alertId: alertId, postId: postId);
     final async = ref.watch(intelligenceAlertProvider(key));
-    final role = ref.watch(membershipProvider).membership?.role ?? 'VISITOR';
-    final isCurator = ArahRoleBadge.kindFrom(role) == ArahRoleKind.curator;
 
     final Widget body = async.when(
       loading: () => const ArahPageMessage(child: ArahLoadingIndicator()),
@@ -52,7 +52,7 @@ class IntelligenceAlertScreen extends ConsumerWidget {
           ? ArahPageMessage(child: ArahEmptyState(symbol: 'warning', title: l10n.intelligenceAlertNotFound))
           : _AlertBody(
               alert: alert,
-              canUpdate: isCurator && alert.isActive,
+              canUpdate: alert.viewerCanUpdate && alert.isActive,
               onUpdate: (text, resolved) async {
                 try {
                   await ref.read(intelligenceRepositoryProvider).addUpdate(territoryId, alert.id, text, resolved: resolved);

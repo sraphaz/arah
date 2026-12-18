@@ -239,13 +239,54 @@ public sealed class PostgresIntelligenceStore : IIntelligenceStore
         return await command.ExecuteNonQueryAsync(cancellationToken) == 1;
     }
 
-    public async Task<IReadOnlyList<SignalTerritoryMatch>> ListMatchesInReviewAsync(int limit, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<SignalTerritoryMatch>> ListMatchesInReviewAsync((DateTime CreatedAtUtc, Guid Id)? after, int limit, CancellationToken cancellationToken)
     {
         await using var connection = await OpenAsync(cancellationToken);
         await using var command = new NpgsqlCommand(
-            $"""SELECT {MatchColumns} FROM signal_territory_matches WHERE "Status" = 'InReview' ORDER BY "CreatedAtUtc" LIMIT @limit;""", connection);
+            $"""
+            SELECT {MatchColumns} FROM signal_territory_matches
+            WHERE "Status" = 'InReview' AND (@hasAfter = false OR ("CreatedAtUtc", "Id") > (@afterAt, @afterId))
+            ORDER BY "CreatedAtUtc", "Id" LIMIT @limit;
+            """, connection);
+        command.Parameters.AddWithValue("hasAfter", after.HasValue);
+        command.Parameters.Add(new NpgsqlParameter("afterAt", NpgsqlTypes.NpgsqlDbType.TimestampTz) { Value = after?.CreatedAtUtc ?? DateTime.UnixEpoch });
+        command.Parameters.AddWithValue("afterId", after?.Id ?? Guid.Empty);
         command.Parameters.AddWithValue("limit", Math.Max(0, limit));
         return await ReadMatchesAsync(command, cancellationToken);
+    }
+
+    public async Task<SignalTerritoryMatch?> GetMatchByPairAsync(Guid signalId, Guid territoryId, CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        await using var command = new NpgsqlCommand(
+            $"""SELECT {MatchColumns} FROM signal_territory_matches WHERE "SignalId" = @signal AND "TerritoryId" = @territory;""", connection);
+        command.Parameters.AddWithValue("signal", signalId);
+        command.Parameters.AddWithValue("territory", territoryId);
+        return (await ReadMatchesAsync(command, cancellationToken)).FirstOrDefault();
+    }
+
+    public async Task<IReadOnlyList<ExternalSignal>> ListUnassessedSignalsAsync(DateTime receivedAfterUtc, int limit, CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        await using var command = new NpgsqlCommand(
+            $"""
+            SELECT {SignalColumns} FROM external_signals
+            WHERE "AssessedAtUtc" IS NULL AND "ReceivedAtUtc" > @after
+            ORDER BY "ReceivedAtUtc" LIMIT @limit;
+            """, connection);
+        command.Parameters.Add(new NpgsqlParameter("after", NpgsqlTypes.NpgsqlDbType.TimestampTz) { Value = receivedAfterUtc });
+        command.Parameters.AddWithValue("limit", Math.Max(0, limit));
+        return await ReadSignalsAsync(command, cancellationToken);
+    }
+
+    public async Task MarkSignalAssessedAsync(Guid signalId, DateTime assessedAtUtc, CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        await using var command = new NpgsqlCommand(
+            """UPDATE external_signals SET "AssessedAtUtc" = @at WHERE "Id" = @id;""", connection);
+        command.Parameters.AddWithValue("id", signalId);
+        command.Parameters.Add(new NpgsqlParameter("at", NpgsqlTypes.NpgsqlDbType.TimestampTz) { Value = assessedAtUtc });
+        await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
     public async Task<IReadOnlyList<SignalTerritoryMatch>> ListMatchesByTerritoryAsync(Guid territoryId, IReadOnlyCollection<SignalMatchStatus> statuses, int limit, CancellationToken cancellationToken)

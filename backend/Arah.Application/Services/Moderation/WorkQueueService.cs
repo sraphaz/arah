@@ -94,6 +94,13 @@ public sealed class WorkQueueService
             return OperationResult.Failure("Work item not found.");
         }
 
+        // Revisão de sinal (TI-2) tem decisão própria (justificativa, validade, publicação do alerta):
+        // concluir pelo caminho genérico fecharia o item sem registrar a decisão nem publicar.
+        if (item.Type == WorkItemType.SignalReview)
+        {
+            return OperationResult.Failure("Signal reviews are decided at /api/v1/territories/{territoryId}/intelligence/reviews/{workItemId}/decide.");
+        }
+
         try
         {
             var now = DateTime.UtcNow;

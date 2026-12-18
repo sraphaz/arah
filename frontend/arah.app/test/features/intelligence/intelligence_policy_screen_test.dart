@@ -77,22 +77,25 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Sensível: sempre passa pela curadoria'), findsOneWidget);
-    expect(find.byKey(const ValueKey('policy-auto-desastre')), findsOneWidget);
+    final list = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('policy-auto-desastre')), 200, scrollable: list);
     // Nada mudou ainda: salvar fica desligado.
-    await tester.ensureVisible(find.byKey(const Key('policy-save')));
+    await tester.scrollUntilVisible(find.byKey(const Key('policy-save')), 200, scrollable: list);
     await tester.tap(find.byKey(const Key('policy-save')));
     await tester.pumpAndSettle();
     expect(repo.saved, isNull);
 
-    await tester.ensureVisible(find.byKey(const ValueKey('policy-category-switch-desastre')));
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('policy-category-switch-desastre')), -200, scrollable: list);
     await tester.tap(find.byKey(const ValueKey('policy-category-switch-desastre')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('policy-auto-desastre')), findsNothing);
 
-    await tester.ensureVisible(find.byKey(const ValueKey('policy-sla-30')));
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('policy-sla-30')), 200, scrollable: list);
     await tester.tap(find.byKey(const ValueKey('policy-sla-30')));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const Key('policy-save')));
+    // A publicação sozinha de "desastre" saiu junto com a categoria.
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('policy-auto-clima')), 200, scrollable: list);
+    expect(find.byKey(const ValueKey('policy-auto-desastre')), findsNothing);
+    await tester.scrollUntilVisible(find.byKey(const Key('policy-save')), 200, scrollable: list);
     await tester.tap(find.byKey(const Key('policy-save')));
     await tester.pumpAndSettle();
 
@@ -110,7 +113,7 @@ void main() {
     expect(find.byKey(const Key('policy-save')), findsNothing);
     final toggle = tester.widget<Switch>(find.byKey(const ValueKey('policy-category-switch-clima')));
     expect(toggle.onChanged, isNull);
-    await tester.scrollUntilVisible(find.byKey(const ValueKey('policy-change')), 200);
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('policy-change')), 200, scrollable: find.byType(Scrollable).first);
     expect(find.textContaining('nota mínima 40 → 70'), findsOneWidget);
     expect(find.byKey(const Key('run-scenario')), findsNothing);
   });
@@ -142,9 +145,14 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(find.byKey(const Key('run-scenario')), 200);
+    final list = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('ops-provider-world-monitor')), 200, scrollable: list);
     expect(find.textContaining('O formato da resposta mudou: resposta sem a lista'), findsOneWidget);
+    await tester.scrollUntilVisible(find.byKey(const Key('run-scenario')), 200, scrollable: list);
     expect(find.byKey(const ValueKey('ops-emergency')), findsOneWidget);
+    // Folga para o botão não ficar colado na borda de baixo.
+    await tester.drag(list, const Offset(0, -300));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('run-scenario')));
     await tester.pumpAndSettle();
     expect(repo.scenarios, 1);

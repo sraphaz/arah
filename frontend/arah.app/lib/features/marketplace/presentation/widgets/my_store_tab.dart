@@ -10,6 +10,7 @@ import '../../../../core/providers/territory_provider.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/arah_loading_indicator.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/utils/status_words.dart';
 import '../../data/models/store_product.dart';
 import '../providers/marketplace_provider.dart';
 import 'store_activity_section.dart';
@@ -221,7 +222,7 @@ class _MyStoreTabState extends ConsumerState<MyStoreTab> {
                             child: Text(
                               isActive && territory != null && territory.isNotEmpty
                                   ? l10n.storeActiveIn(territory)
-                                  : l10n.statusLabel(store.status),
+                                  : l10n.statusLabel(statusWord(l10n, store.status)),
                               style: context.type.small.copyWith(
                                 color: isActive ? ArahColors.canopy : null,
                               ),

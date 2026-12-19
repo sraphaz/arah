@@ -70,7 +70,12 @@ class AuthRepository {
       } on FirebaseAuthException catch (e) {
         // Fechou o popup ou abriu outro: não é erro.
         if (e.code == 'popup-closed-by-user' || e.code == 'cancelled-popup-request') return null;
-        rethrow;
+        // Navegador bloqueou a janela: antes nada aparecia (ou aparecia o código do Firebase).
+        if (e.code == 'popup-blocked') {
+          throw ApiException('O navegador bloqueou a janela do Google. Permita pop-ups para este site e toque de novo em Entrar com Google.');
+        }
+        if (e.code == 'network-request-failed') throw ApiException('Erro de rede ao falar com o Google');
+        throw ApiException('Não foi possível entrar com o Google agora. Tente de novo ou entre com e-mail.');
       }
     } else {
       final googleSignIn = GoogleSignIn(

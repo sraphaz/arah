@@ -151,6 +151,8 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       if (location == '/reset-password') return null;
       // Confirmação do e-mail pelo link: também abre com ou sem sessão.
       if (location == '/confirm-email') return null;
+      // Termos e privacidade: quem ainda não tem conta precisa poder ler antes de se cadastrar.
+      if (location == '/legal/terms' || location == '/legal/privacy') return null;
       if (auth.isLoading) return null;
       if (!hasToken) {
         if (location == '/login') return null;

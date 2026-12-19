@@ -96,6 +96,7 @@ class _TerritoryDataSourcesScreenState extends ConsumerState<TerritoryDataSource
       error: (e, _) => ArahPageMessage(
         child: ArahEmptyState(
           symbol: 'warning',
+          tone: ArahTone.alert,
           title: e is ApiException ? e.userMessage : l10n.dataSourcesLoadError,
           actionLabel: l10n.tryAgain,
           onAction: () => ref.invalidate(territoryDataSourcesProvider(territoryId)),
@@ -119,6 +120,11 @@ class _TerritoryDataSourcesScreenState extends ConsumerState<TerritoryDataSource
             padding: const EdgeInsets.all(ArahSpace.page),
             children: [
               Text(l10n.dataSourcesLead, style: context.type.bodySm),
+              if (sources.isEmpty) ...[
+                const SizedBox(height: ArahSpace.xxl),
+                // Sem fonte nenhuma a tela ficava só com o parágrafo de cima.
+                ArahEmptyState(symbol: 'travel_explore', title: l10n.dataSourcesEmptyTitle, description: l10n.dataSourcesEmptyHint),
+              ],
               for (final (kind, symbol, tone) in _kinds)
                 if (sources.any((s) => s.kind == kind)) ...[
                   const SizedBox(height: ArahSpace.lg),

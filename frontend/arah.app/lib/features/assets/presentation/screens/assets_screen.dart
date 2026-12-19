@@ -201,12 +201,13 @@ class AssetsScreen extends ConsumerWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
           Padding(
-            padding: const EdgeInsets.all(AppConstants.spacingLg),
-            child: Text(
-              state.error is ApiException
+            padding: const EdgeInsets.only(top: AppConstants.spacing3xl),
+            child: ArahErrorState(
+              message: state.error is ApiException
                   ? (state.error as ApiException).userMessage
                   : l10n.errorLoadAssets,
-              textAlign: TextAlign.center,
+              retryLabel: l10n.tryAgain,
+              onRetry: () => ref.read(assetsProvider.notifier).refresh(),
             ),
           ),
         ],

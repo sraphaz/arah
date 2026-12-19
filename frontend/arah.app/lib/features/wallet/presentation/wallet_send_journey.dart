@@ -84,14 +84,17 @@ class _WalletSendJourneyState extends ConsumerState<WalletSendJourney> {
     final l10n = AppLocalizations.of(context)!;
     final linked = widget.territoryId?.trim();
     final territoryId = linked != null && linked.isNotEmpty ? linked : ref.watch(selectedTerritoryIdValueProvider) ?? '';
-    final summary = ref.watch(walletSummaryProvider(territoryId)).valueOrNull ?? WalletSummary(territoryId: territoryId);
+    final summaryAsync = ref.watch(walletSummaryProvider(territoryId));
+    // Sem o saldo carregado não dá para escolher valor: "Disponível 0" e "passa do saldo" seriam falsos.
+    final summaryReady = summaryAsync.hasValue;
+    final summary = summaryAsync.valueOrNull ?? WalletSummary(territoryId: territoryId);
     final symbol = summary.currencySymbol;
     final limits = summary.limits;
     final presets = limits.transferPresets;
     final amount = _amountChosen ?? (presets.isNotEmpty ? presets[presets.length > 1 ? 1 : 0] : 0).clamp(0, limits.maxTransfer);
     final overBalance = amount > summary.balance;
     final canContinue = switch (_step) {
-      0 => amount > 0 && amount <= limits.maxTransfer && !overBalance,
+      0 => summaryReady && amount > 0 && amount <= limits.maxTransfer && !overBalance,
       1 => _to != null,
       _ => true,
     };
@@ -111,6 +114,18 @@ class _WalletSendJourneyState extends ConsumerState<WalletSendJourney> {
             ? null
             : () => _step < 2 ? setState(() => _step += 1) : _send(territoryId, summary, amount),
         child: switch (_step) {
+          0 when !summaryReady => summaryAsync.hasError
+              ? ArahErrorState(
+                  message: summaryAsync.error is ApiException
+                      ? (summaryAsync.error as ApiException).userMessage
+                      : l10n.errorLoad,
+                  retryLabel: l10n.tryAgain,
+                  onRetry: () => ref.invalidate(walletSummaryProvider(territoryId)),
+                )
+              : const Padding(
+                  padding: EdgeInsets.all(ArahSpace.xl),
+                  child: Center(child: ArahLoadingIndicator()),
+                ),
           0 => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

@@ -111,11 +111,12 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
       community = const Padding(padding: EdgeInsets.all(ArahSpace.lg), child: Center(child: ArahLoadingIndicator()));
     } else if (state.error != null && state.items.isEmpty) {
       final error = state.error;
+      // Só fala de residência quando a API recusou por permissão; com o servidor fora é um erro comum.
+      final forbidden = error is ApiException && error.isForbidden;
       community = ArahEmptyState(
-        symbol: 'lock',
+        symbol: forbidden ? 'lock' : 'warning',
         tone: ArahTone.alert,
-        title: error is ApiException ? error.userMessage : l10n.errorLoadAlerts,
-        description: l10n.alertsRequireResidency,
+        title: forbidden ? l10n.alertsRequireResidency : (error is ApiException ? error.userMessage : l10n.errorLoadAlerts),
         actionLabel: l10n.tryAgain,
         onAction: notifier.refresh,
       );

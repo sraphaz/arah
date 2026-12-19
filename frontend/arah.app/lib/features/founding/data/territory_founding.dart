@@ -38,6 +38,9 @@ class TerritoryFounding {
   bool get isFounding => phase == 'Founding';
   bool get isElectionDue => phase == 'ElectionDue';
 
+  /// Alguém já fundou (ou o território já passou da fundação): não dá mais para fundar.
+  bool get isTaken => !canFound && !isOpen;
+
   static TerritoryFounding? fromJson(Object? json) {
     if (json is! Map) return null;
     int number(Object? v) => v is num ? v.toInt() : int.tryParse(v?.toString() ?? '') ?? 0;

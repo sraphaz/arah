@@ -6,6 +6,7 @@ import 'core/providers/theme_mode_provider.dart';
 import 'core/services/device_registration_listener.dart';
 import 'core/config/brand_config.dart';
 import 'core/theme/app_theme.dart';
+import 'core/widgets/arah_wide_frame.dart';
 import 'l10n/app_localizations.dart';
 
 class ArahApp extends ConsumerWidget {
@@ -24,6 +25,7 @@ class ArahApp extends ConsumerWidget {
         darkTheme: AppTheme.dark,
         themeMode: themeMode,
         routerConfig: router,
+        builder: (context, child) => ArahWideFrame(child: child ?? const SizedBox.shrink()),
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,

@@ -177,7 +177,7 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
     } on ApiException catch (e) {
       if (mounted) showErrorSnackBar(context, e.userMessage);
     } catch (e) {
-      if (mounted) showErrorSnackBar(context, e.toString());
+      if (mounted) showErrorSnackBar(context, e is ApiException ? e.userMessage : ApiException.genericMessage);
     } finally {
       if (mounted) {
         setState(() {

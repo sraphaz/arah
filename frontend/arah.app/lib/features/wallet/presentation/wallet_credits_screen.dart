@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/design_system.dart';
+import '../../../core/network/api_exception.dart';
 import '../../../core/providers/territory_provider.dart';
 import '../../../core/utils/money.dart';
 import '../../../l10n/app_localizations.dart';
@@ -20,7 +21,8 @@ class WalletCreditsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final territoryId = ref.watch(selectedTerritoryIdValueProvider) ?? '';
-    final summary = ref.watch(walletSummaryProvider(territoryId)).valueOrNull ?? WalletSummary(territoryId: territoryId);
+    final summaryAsync = ref.watch(walletSummaryProvider(territoryId));
+    final summary = summaryAsync.valueOrNull ?? WalletSummary(territoryId: territoryId);
     final credits = ref.watch(walletCreditsProvider(territoryId));
     final notifier = ref.read(walletCreditsProvider(territoryId).notifier);
     final symbol = summary.currencySymbol;
@@ -40,6 +42,7 @@ class WalletCreditsScreen extends ConsumerWidget {
         gap: ArahSpace.md,
         children: [
           Text(l10n.walletCreditsLead(summary.currencyName), style: context.type.bodySm),
+          if (summaryAsync.hasValue)
           ArahCard(
             child: Row(
               children: [
@@ -68,6 +71,13 @@ class WalletCreditsScreen extends ConsumerWidget {
             Text(l10n.walletCapReached, style: context.type.caption, textAlign: TextAlign.center),
           if (credits.isLoading && credits.items.isEmpty)
             const Center(child: CircularProgressIndicator())
+          else if (credits.error != null && credits.items.isEmpty)
+            // Falha ao carregar não é "nenhum crédito ainda".
+            ArahErrorState(
+              message: credits.error is ApiException ? (credits.error as ApiException).userMessage : l10n.errorLoad,
+              retryLabel: l10n.tryAgain,
+              onRetry: notifier.refresh,
+            )
           else if (credits.items.isEmpty)
             ArahEmptyState(symbol: 'volunteer_activism', title: l10n.walletNoCredits, description: l10n.walletNoCreditsHint)
           else

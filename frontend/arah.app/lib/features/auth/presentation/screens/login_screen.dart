@@ -108,7 +108,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       setState(() => _checkEmailLoading = false);
       showErrorSnackBar(
         context,
-        e is ApiException ? e.userMessage : e.toString(),
+        e is ApiException ? e.userMessage : ApiException.genericMessage,
       );
       return;
     }
@@ -130,7 +130,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (auth.hasError && mounted) {
       final msg = auth.error is ApiException
           ? (auth.error! as ApiException).userMessage
-          : auth.error.toString();
+          : ApiException.genericMessage;
       showErrorSnackBar(context, msg);
     } else if (auth.valueOrNull != null) {
       context.go('/onboarding');
@@ -145,7 +145,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _forgotLoading = false);
-      showErrorSnackBar(context, e is ApiException ? e.userMessage : e.toString());
+      showErrorSnackBar(context, e is ApiException ? e.userMessage : ApiException.genericMessage);
       return;
     }
     if (!mounted) return;
@@ -161,7 +161,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (auth.hasError) {
       final msg = auth.error is ApiException
           ? (auth.error! as ApiException).userMessage
-          : auth.error.toString();
+          : ApiException.genericMessage;
       showErrorSnackBar(context, msg);
     } else if (auth.valueOrNull?.accessToken.isNotEmpty ?? false) {
       context.go('/onboarding');
@@ -181,7 +181,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (auth.hasError && mounted) {
       final msg = auth.error is ApiException
           ? (auth.error! as ApiException).userMessage
-          : auth.error.toString();
+          : ApiException.genericMessage;
       showErrorSnackBar(context, msg);
     } else if (auth.valueOrNull != null) {
       showSuccessSnackBar(
@@ -597,6 +597,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
             : Text(l10n.signUp),
+      ),
+      const SizedBox(height: AppConstants.spacingMd),
+      // Quem cria a conta precisa poder ler os termos antes (abrem sem login).
+      Text(l10n.signUpAgreeLead, textAlign: TextAlign.center, style: context.type.caption),
+      Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          TextButton(onPressed: () => context.push('/legal/terms'), child: Text(l10n.termsOfUse)),
+          TextButton(onPressed: () => context.push('/legal/privacy'), child: Text(l10n.privacyPolicy)),
+        ],
       ),
     ];
   }

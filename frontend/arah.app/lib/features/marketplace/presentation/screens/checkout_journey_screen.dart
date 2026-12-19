@@ -5,11 +5,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/utils/money.dart';
 import '../../../../core/config/constants.dart';
+import '../../../../core/design_system.dart';
 import '../../../../core/network/api_exception.dart';
-import '../../../../core/theme/app_design_tokens.dart';
 import '../../../../core/theme/arah_motion.dart';
 import '../../../../core/widgets/app_snackbar.dart';
-import '../../../../core/widgets/arah_card.dart';
 import '../../../../core/widgets/arah_journey_shell.dart';
 import '../../../../core/widgets/arah_pix_pay.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -239,11 +238,12 @@ class _CheckoutJourneyScreenState extends ConsumerState<CheckoutJourneyScreen> {
       totalSteps: _totalSteps,
       onClose: _close,
       onBack: _step > 0 && _step < 3 ? () => setState(() => _step -= 1) : null,
-      primaryActionLabel: primaryLabel,
+      // Sacola vazia: em vez de um "Continuar" desligado, leva de volta ao Mercado.
+      primaryActionLabel: _step == 0 && items.isEmpty ? l10n.checkoutBackToMarket : primaryLabel,
       onPrimaryAction: _submitting
           ? null
-          : (_step == 0 && items.isEmpty ? null : _onPrimary),
-      primaryEnabled: !_submitting && (_step > 0 || items.isNotEmpty),
+          : (_step == 0 && items.isEmpty ? () => context.go('/marketplace') : _onPrimary),
+      primaryEnabled: !_submitting,
       primaryLoading: _submitting,
       secondaryActionLabel: _step == 3 ? l10n.pixCopyCode : null,
       onSecondaryAction: _step == 3 ? _copyPix : null,
@@ -319,9 +319,9 @@ class _BagStep extends StatelessWidget {
     final colors = context.appColors;
     final theme = Theme.of(context);
     if (items.isEmpty) {
-      return Text(
-        l10n.checkoutEmptyCart,
-        style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+      return Padding(
+        padding: const EdgeInsets.only(top: ArahSpace.xxl),
+        child: ArahEmptyState(symbol: 'storefront', title: l10n.checkoutEmptyCartTitle, description: l10n.checkoutEmptyCart),
       );
     }
     return Column(

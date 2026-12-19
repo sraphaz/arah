@@ -29,6 +29,7 @@ class ModerationScreen extends ConsumerWidget {
     final state = ref.watch(moderationProvider);
     final notifier = ref.read(moderationProvider.notifier);
     final residencyRequests = ref.watch(pendingResidencyRequestsCountProvider);
+    final residencyRequestsFailed = ref.watch(residencyRequestsProvider.select((s) => s.error != null && s.items.isEmpty));
 
     if (territoryId == null || territoryId.isEmpty) {
       return ArahPage(
@@ -121,9 +122,12 @@ class ModerationScreen extends ConsumerWidget {
       ArahListItem(
         leading: const ArahIconTile(symbol: 'how_to_reg', tone: ArahTone.event, size: 38),
         title: l10n.residencyRequestsTitle,
-        subtitle: residencyRequests > 0
-            ? l10n.residencyRequestsWaiting('$residencyRequests')
-            : l10n.residencyRequestsEmpty,
+        // Falha ao carregar não vira "nenhum pedido": a curadoria acharia que não há ninguém esperando.
+        subtitle: residencyRequestsFailed
+            ? l10n.residencyRequestsLoadFailed
+            : residencyRequests > 0
+                ? l10n.residencyRequestsWaiting('$residencyRequests')
+                : l10n.residencyRequestsEmpty,
         unread: residencyRequests > 0,
         trailing: const ArahChevron(),
         onTap: () => context.push('/residency-requests'),

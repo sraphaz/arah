@@ -435,6 +435,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signUp => 'Create account';
 
   @override
+  String get signUpAgreeLead => 'By creating an account, you agree to:';
+
+  @override
   String get signUpSubtitle => 'Fill in your details to create an account';
 
   @override
@@ -644,6 +647,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String statusLabel(String status) {
     return 'Status: $status';
   }
+  @override
+  String get statusWordActive => 'Active';
+
+  @override
+  String get statusWordPending => 'Pending';
+
+  @override
+  String get statusWordCanceled => 'Canceled';
+
+  @override
+  String get statusWordExpired => 'Expired';
+
+  @override
+  String get statusWordPaused => 'Paused';
+
+  @override
+  String get statusWordInactive => 'Inactive';
+
+  @override
+  String get statusWordPastDue => 'Payment overdue';
+
+  @override
+  String get statusWordSuspended => 'Suspended';
+
+  @override
+  String get statusWordClosed => 'Closed';
+
+  @override
+  String get statusWordOpen => 'Open';
+
 
   @override
   String checkoutWithCount(int count) {
@@ -1467,6 +1500,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get checkoutEmptyCart =>
       'Your bag is empty. Go back to Marketplace to add items.';
+
+  @override
+  String get checkoutEmptyCartTitle => 'Your bag is empty';
+
+  @override
+  String get checkoutBackToMarket => 'Go to the market';
 
   @override
   String get checkoutQuantity => 'Quantity';
@@ -2705,6 +2744,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get validationsEmpty => 'Nothing waiting for review.';
 
   @override
+  String get validationsRefresh => 'Refresh';
+
+  @override
   String get validationsLoadError => 'Could not load what is waiting for review.';
 
   @override
@@ -2917,6 +2959,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get residencyRequestsEmpty => 'No requests waiting.';
+
+  @override
+  String get residencyRequestsLoadFailed => 'Couldn\'t check the requests right now.';
 
   @override
   String get residencyRequestsEmptyHint => 'When someone asks to become a resident and the request reaches you, it shows up here.';
@@ -4658,6 +4703,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String foundingTaken(String territory) {
     return 'Someone already founded ${territory}. Ask to live here through the residency confirmation.';
   }
+  @override
+  String foundingTakenTitle(String territory) {
+    return '$territory has already been founded';
+  }
+
 
   @override
   String get foundingDisabled => 'Territory founding is turned off right now.';
@@ -4681,11 +4731,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String foundingPointUntil(String goal, String days) {
-    return 'Provisional curation lasts until the territory has ${goal} residents or for ${days} days.';
+    return 'Provisional curation lasts until the territory has ${goal} or for ${days}.';
   }
 
   @override
   String get foundingPointElection => 'Then residents elect the curators. Until then, you keep looking after it.';
+
+  @override
+  String get foundingOneResident => '1 resident';
+
+  @override
+  String foundingResidentsCount(String value) {
+    return '$value residents';
+  }
+  @override
+  String get foundingOneDay => '1 day';
+
+  @override
+  String foundingDaysCount(String value) {
+    return '$value days';
+  }
+
 
   @override
   String get foundingNotForYou => 'You cannot found this territory (for example, if you already live in another one).';
@@ -4708,7 +4774,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String foundingWelcomeBody(String goal, String days) {
-    return 'Now invite the people who live here. You look after curation until we reach ${goal} residents or for ${days} days; then the community elects who looks after it.';
+    return 'Now invite the people who live here. You look after curation until we reach ${goal} or for ${days}; then the community elects who looks after it.';
   }
 
   @override
@@ -5980,6 +6046,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String territoryFinanceTeamLead(String max) {
     return 'Residents appointed by the curators to look after the territory finances. Up to ${max} people.';
   }
+  @override
+  String get territoryFinanceTeamLeadNoMax => 'Residents appointed by the curators to look after the territory\'s finances.';
+
 
   @override
   String get territoryFinanceTeamEmpty => 'No one on the finance team yet.';
@@ -6029,6 +6098,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dataSourcesLead => 'The territory starts with what open data already knows. Places arrive on the map as suggestions for residents to confirm. Every source starts on; turn off what doesn\'t fit here.';
+
+  @override
+  String get dataSourcesEmptyTitle => 'No data sources for this territory';
+
+  @override
+  String get dataSourcesEmptyHint => 'When there is open data about this area (places, alerts, references), it shows up here for the curators to turn on or off.';
 
   @override
   String get dataSourcesKindAlerts => 'Alerts';

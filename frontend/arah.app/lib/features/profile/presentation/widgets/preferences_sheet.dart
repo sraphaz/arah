@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/network/api_exception.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/config/constants.dart';
@@ -172,7 +173,7 @@ class _PreferencesSheetState extends ConsumerState<PreferencesSheet> {
       ref.invalidate(mePreferencesProvider);
       if (context.mounted) showSuccessSnackBar(context, AppLocalizations.of(context)!.profileUpdated);
     } catch (e) {
-      if (context.mounted) showErrorSnackBar(context, e.toString());
+      if (context.mounted) showErrorSnackBar(context, e is ApiException ? e.userMessage : ApiException.genericMessage);
     } finally {
       if (context.mounted) setState(() => _saving = false);
     }

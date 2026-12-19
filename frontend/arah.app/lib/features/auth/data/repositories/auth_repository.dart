@@ -187,10 +187,36 @@ class AuthRepository {
       await secureStorage.writeTokenExpiry(
         DateTime.now().add(Duration(seconds: expiresIn)).toIso8601String(),
       );
+      lastRefreshWasTransient = false;
       return AuthSession(user: user, accessToken: token);
-    } catch (_) {
+    } catch (e) {
+      // Outra aba (ou janela) do mesmo navegador pode ter renovado primeiro: o refresh token é de uso
+      // único e fica no mesmo armazenamento. Nesse caso a sessão continua, com os tokens que ela gravou.
+      final adopted = await _adoptRotatedSession(refreshToken);
+      if (adopted != null) {
+        lastRefreshWasTransient = false;
+        return adopted;
+      }
+      // Sem rede, servidor acordando ou instável: não é fim de sessão.
+      final status = e is ApiException ? e.statusCode : null;
+      lastRefreshWasTransient = status == null || status >= 500 || status == 429 || status == 408;
       return null;
     }
+  }
+
+  /// Se a última renovação falhou por motivo passageiro (rede, 5xx), e não porque a sessão acabou.
+  bool lastRefreshWasTransient = false;
+
+  /// Tokens gravados por outra aba depois que esta leu o refresh token [used].
+  Future<AuthSession?> _adoptRotatedSession(String used) async {
+    // Dá tempo de a outra aba terminar de gravar.
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    final current = await secureStorage.readRefreshToken();
+    if (current == null || current.isEmpty || current == used) return null;
+    final token = await secureStorage.readAccessToken();
+    final expiry = DateTime.tryParse(await secureStorage.readTokenExpiry() ?? '');
+    if (token == null || token.isEmpty || expiry == null || !DateTime.now().isBefore(expiry)) return null;
+    return AuthSession(accessToken: token, user: null);
   }
 
   /// Restaura sessão a partir do storage (token ainda válido ou refresh).
@@ -204,6 +230,9 @@ class AuthRepository {
       }
       final refreshed = await refresh();
       if (refreshed != null) return refreshed;
+      // Servidor fora ou sem rede ao abrir o app: mantém a sessão; a próxima chamada tenta renovar de novo.
+      // (Antes saía da conta só porque a API demorou a acordar.)
+      if (lastRefreshWasTransient) return AuthSession(accessToken: token, user: null);
     }
     await logout();
     return null;

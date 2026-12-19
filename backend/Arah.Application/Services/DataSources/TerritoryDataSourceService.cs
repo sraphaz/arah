@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Globalization;
 using System.Text;
 using Arah.Application.Interfaces;
@@ -544,6 +545,29 @@ public sealed class TerritoryDataSourceService
         await _store.AddAlertsAsync(records, cancellationToken);
         InvalidateFeed(territory.Id);
         return new DataSourceRunResult(fetched.Count, created, merged, fetched.Count - fresh.Count);
+    }
+
+    private static readonly ConcurrentDictionary<Guid, DateTime> LastExpirySweepUtc = new();
+
+    /// <summary>De quanto em quanto tempo, no máximo, a leitura do feed confere alertas vencidos.</summary>
+    internal static readonly TimeSpan ExpirySweepInterval = TimeSpan.FromMinutes(5);
+
+    /// <summary>
+    /// Tira do feed e do mapa os alertas oficiais já vencidos do território, sem esperar a próxima
+    /// sincronização da fonte. Chamado ao abrir o feed (no máximo a cada <see cref="ExpirySweepInterval"/>
+    /// por território): onde o servidor dorme entre acessos, a sincronização agendada pode passar dias sem
+    /// rodar e o aviso vencido ficava no feed como se valesse.
+    /// </summary>
+    public async Task<bool> HideExpiredAlertsAsync(Guid territoryId, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        if (_feed is null || _alertConnectors.Count == 0)
+            return false;
+        if (LastExpirySweepUtc.TryGetValue(territoryId, out var last) && nowUtc - last < ExpirySweepInterval)
+            return false;
+        LastExpirySweepUtc[territoryId] = nowUtc;
+        foreach (var sourceCode in _alertConnectors.Keys)
+            await HideAlertPostsAsync(territoryId, sourceCode, nowUtc, cancellationToken);
+        return true;
     }
 
     /// <summary>Tira do feed e do mapa os alertas da fonte: vencidos, ou todos (fonte desligada).</summary>

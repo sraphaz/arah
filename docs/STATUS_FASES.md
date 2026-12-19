@@ -113,6 +113,7 @@ Legenda: ✅ pronto no código (com testes) · 🔄 1ª entrega no ar, com próx
 - **Mapa (UX)**: 🔄 mapa interativo escuro no estilo do `MapCanvas` do handoff; mapa colaborativo (sugerir lugar e confirmar que existe)
 - **Mensagens diretas (app + API)**: ✅ caixa de entrada, abrir conversa pelo ⋯ de post/comentário, flag por território, bloqueio e quem pode receber; lido ao abrir e ponto de não lida sem bloqueados
 - **Perfil de outra pessoa (app)**: ✅ perfil público com números e interesses, mensagem, conexão, denunciar e bloquear; aberto pelo feed, comentários, eventos e menu ⋯
+- **Sessão web e alertas oficiais**: ✅ sessão sobrevive a várias abas e a falha passageira de renovação; alerta oficial vencido sai do feed ao abrir; Métricas só com posts no ar
 - **Pente fino de telas (app)**: ✅ 58 telas revisadas com servidor fora e território vazio; erro não aparece mais como vazio, mensagens sem termo técnico, termos abertos antes do cadastro, coluna centralizada no computador
 - **Conexões (FASE49, app + API)**: ✅ pedidos recebidos, conexões e pedidos enviados com nome; aceitar, recusar, cancelar e desfazer; bloquear encerra a conexão e os pedidos; lista de bloqueados vem da API; busca e sugestões só nos territórios da pessoa e sem bloqueados; "só amigos de amigos" e a visibilidade das conexões no perfil valem de fato
 - **Conversa e conta (UX onda 3)**: 🔄 detalhe do post com comentários na tela, chat em balões, caixa de entrada de DMs em páginas, Salvos (no servidor, iguais em qualquer aparelho) e Configurações

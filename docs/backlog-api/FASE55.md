@@ -86,6 +86,11 @@ Implementar o modelo de receita **open-core**: morador nunca paga; comerciantes 
 
 ---
 
+## Entrada de loja e lugar do mapa (2026-12-19)
+
+- Jornada "Abrir minha loja" (app `/open-store-journey`): começo (do zero ou lugar do mapa), dados, como receber, revisão.
+- `PlaceClaimService` + `IPlaceClaimStore` (`place_claims`): quem tem loja pede um lugar; a curadoria confirma (`approve`) ou recusa; índice único garante um dono confirmado por lugar. Rotas em `PlaceClaimsController`.
+
 ## Implementação v0 (código)
 
 | Componente | Caminho |

@@ -9,6 +9,13 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Entrada de loja em quatro passos e "esta loja é minha" (2026-12-19)
+
+- **Abrir minha loja** virou uma jornada: por onde começar (do zero ou a partir de um lugar do mapa), dados e contatos da loja (WhatsApp, telefone, Instagram), como receber (combinar pelo chat ou pelo app, sem mensalidade) e revisão. No fim: loja no ar, "Cadastrar primeiro produto" e, para quem escolheu receber pelo app, "Configurar recebimento".
+- **Lugar do mapa → loja**: escolhendo um lugar importado das fontes abertas, nome, telefone e descrição vêm preenchidos e o pedido vai para a curadoria. Na folha do lugar no mapa, "É o seu comércio?" pede o lugar (ou leva a abrir a loja); confirmado, mostra "Loja na Arah". Em Minha loja, a linha "Lugar no mapa" mostra o pedido.
+- **Curadoria**: tela "Lojas no mapa" (Perfil) para confirmar ou recusar. Um lugar tem no máximo uma loja confirmada.
+- **API**: `api/v1/territories/{id}/place-claims` (POST pedir; GET curadoria; GET `me`; POST `{claimId}/approve|reject`; GET `places/{mapEntityId}`), tabela `place_claims` (migração `20261219200000_AddPlaceClaims`, SQL puro). BFF `territories/{id}/place-claims...`, fora do cache.
+
 ### Corrigido — Sessão no navegador, alerta vencido e Métricas (2026-12-19)
 
 - **Sessão não cai mais com várias abas**: o refresh token é de uso único e fica no armazenamento do navegador; quando outra aba da mesma conta renova primeiro, esta espera e passa a usar a sessão nova em vez de sair e revogar a renovação da outra. Sair da conta de propósito continua encerrando a sessão em todas as abas. Falha passageira ao renovar (sem rede, servidor acordando, 5xx) não tira a pessoa da conta nem ao abrir o app.

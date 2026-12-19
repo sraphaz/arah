@@ -59,6 +59,11 @@ acceptance:
     status: covered
     covered_by: "FullyQualifiedName~MerchantsAndWalletsControllerTests|FullyQualifiedName~MerchantsController"
 
+  - id: AC-55-14
+    then: "Quem tem loja pede um lugar do mapa; só a curadoria confirma; um lugar tem no máximo uma loja confirmada"
+    status: covered
+    covered_by: "FullyQualifiedName~PlaceClaimService"
+
 harness:
   commands:
     - "dotnet build Arah.sln --configuration Release"

@@ -90,13 +90,9 @@ class AuthStateNotifier extends AsyncNotifier<AuthSession?> {
   Future<String?> _refresh() async {
     final generation = _sessionGeneration;
     bool stillCurrent() => generation == _sessionGeneration;
-    final repository = ref.read(authRepositoryProvider);
-    final session = await repository.refresh(stillCurrent: stillCurrent);
-    if (session == null && repository.lastRefreshWasTransient && stillCurrent()) {
-      // Falha passageira: devolve o token atual. O pedido é refeito uma vez e, se falhar de novo,
-      // mostra o erro sem tirar a pessoa da conta.
-      return state.valueOrNull?.accessToken;
-    }
+    final session = await ref.read(authRepositoryProvider).refresh(stillCurrent: stillCurrent);
+    // Falha passageira (repository.lastRefreshWasTransient): devolve null e o BffClient trata o 401 como
+    // erro comum, sem sair da conta.
     if (session == null || session.accessToken.isEmpty || !stillCurrent()) return null;
     final user = state.valueOrNull?.user ?? session.user;
     state = AsyncData(AuthSession(user: user, accessToken: session.accessToken));

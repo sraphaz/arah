@@ -1,16 +1,26 @@
+import 'dart:convert';
+
 import 'package:arah_app/core/config/app_config.dart';
 import 'package:arah_app/core/storage/secure_storage_service.dart';
 import 'package:arah_app/features/auth/data/repositories/auth_repository.dart';
+import 'package:arah_app/features/auth/presentation/providers/auth_state_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+/// JWT só com o `sub` (o app lê sem validar assinatura).
+String _jwt(String sub) =>
+    'h.${base64Url.encode(utf8.encode('{"sub":"$sub"}')).replaceAll('=', '')}.s';
 
 /// Armazenamento compartilhado entre "abas": [rotateAfterFirstRead] simula outra aba renovando
 /// a sessão logo depois que esta leu o refresh token.
 class _SharedStorage extends SecureStorageService {
-  _SharedStorage({this.rotateAfterFirstRead = false});
+  _SharedStorage({this.rotateAfterFirstRead = false, this.otherTabUser = 'u1'});
 
   final bool rotateAfterFirstRead;
+
+  /// Conta com que a outra aba gravou a sessão nova.
+  final String otherTabUser;
   String refresh = 'refresh-antigo';
-  String access = 'acesso-vencido';
+  String access = _jwt('u1');
   String expiry = DateTime.now().subtract(const Duration(minutes: 30)).toIso8601String();
   int refreshReads = 0;
   int clears = 0;
@@ -21,7 +31,7 @@ class _SharedStorage extends SecureStorageService {
     final value = refresh;
     if (rotateAfterFirstRead && refreshReads == 1) {
       refresh = 'refresh-novo';
-      access = 'acesso-novo';
+      access = _jwt(otherTabUser);
       expiry = DateTime.now().add(const Duration(minutes: 15)).toIso8601String();
     }
     return value;
@@ -47,8 +57,16 @@ void main() {
 
     final session = await _repo(storage).refresh();
 
-    expect(session?.accessToken, 'acesso-novo');
+    expect(jwtSubject(session?.accessToken), 'u1');
     expect(storage.clears, 0);
+  });
+
+  test('outra aba entrou com OUTRA conta: não adota a sessão dela', () async {
+    final storage = _SharedStorage(rotateAfterFirstRead: true, otherTabUser: 'u2');
+
+    final session = await _repo(storage).refresh();
+
+    expect(session, isNull);
   });
 
   test('sem rede ao renovar: falha passageira, não fim de sessão', () async {
@@ -64,7 +82,7 @@ void main() {
 
     final session = await _repo(storage).restoreSession();
 
-    expect(session?.accessToken, 'acesso-vencido');
+    expect(jwtSubject(session?.accessToken), 'u1');
     expect(storage.clears, 0);
   });
 }

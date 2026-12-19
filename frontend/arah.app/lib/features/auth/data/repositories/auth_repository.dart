@@ -8,6 +8,7 @@ import '../../../../core/config/app_config.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/network/bff_client.dart';
 import '../../../../core/storage/secure_storage_service.dart';
+import '../../presentation/providers/auth_state_provider.dart' show jwtSubject;
 import '../models/auth_models.dart';
 
 /// Repositório de autenticação: login (social/dev), refresh, logout.
@@ -170,6 +171,9 @@ class AuthRepository {
   /// [stillCurrent]: chamado antes de gravar; se a sessão mudou nesse meio-tempo (logout, outra
   /// conta), nada é gravado e devolve null.
   Future<AuthSession?> refresh({bool Function()? stillCurrent}) async {
+    // Dono da sessão antes de renovar (lido antes do refresh token): só adotamos tokens de outra aba
+    // se forem da mesma conta.
+    final owner = jwtSubject(await secureStorage.readAccessToken());
     final refreshToken = await secureStorage.readRefreshToken();
     if (refreshToken == null || refreshToken.isEmpty) return null;
     try {
@@ -192,7 +196,7 @@ class AuthRepository {
     } catch (e) {
       // Outra aba (ou janela) do mesmo navegador pode ter renovado primeiro: o refresh token é de uso
       // único e fica no mesmo armazenamento. Nesse caso a sessão continua, com os tokens que ela gravou.
-      final adopted = await _adoptRotatedSession(refreshToken);
+      final adopted = await _adoptRotatedSession(refreshToken, owner);
       if (adopted != null) {
         lastRefreshWasTransient = false;
         return adopted;
@@ -208,7 +212,7 @@ class AuthRepository {
   bool lastRefreshWasTransient = false;
 
   /// Tokens gravados por outra aba depois que esta leu o refresh token [used].
-  Future<AuthSession?> _adoptRotatedSession(String used) async {
+  Future<AuthSession?> _adoptRotatedSession(String used, String? owner) async {
     // Dá tempo de a outra aba terminar de gravar.
     await Future<void>.delayed(const Duration(milliseconds: 400));
     final current = await secureStorage.readRefreshToken();
@@ -216,6 +220,8 @@ class AuthRepository {
     final token = await secureStorage.readAccessToken();
     final expiry = DateTime.tryParse(await secureStorage.readTokenExpiry() ?? '');
     if (token == null || token.isEmpty || expiry == null || !DateTime.now().isBefore(expiry)) return null;
+    // Outra aba entrou com outra conta: não é renovação desta sessão.
+    if (owner == null || jwtSubject(token) != owner) return null;
     return AuthSession(accessToken: token, user: null);
   }
 

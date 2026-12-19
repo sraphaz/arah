@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../config/app_config.dart';
 import '../network/bff_client.dart';
 import '../geo/geo_location_provider.dart';
+import '../../features/auth/data/repositories/auth_repository.dart';
 import '../../features/auth/presentation/providers/auth_state_provider.dart';
 import 'territory_provider.dart';
 
@@ -21,5 +22,6 @@ final bffClientProvider = Provider<BffClient>((ref) {
       ref.read(authStateProvider.notifier).logout();
     },
     onRefreshToken: () => ref.read(authStateProvider.notifier).refreshAccessToken(),
+    isRefreshTransient: () => ref.read(authRepositoryProvider).lastRefreshWasTransient,
   );
 });

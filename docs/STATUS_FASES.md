@@ -237,7 +237,7 @@ Trilha **transversal** (não substitui numeração FASE*). Âncoras: FASE23, FAS
 |----|------|------------|--------|--------------|
 | TI-0 | Pesquisa e contratos | 🔴 P0 | 🟡 Docs/contratos ✅ · jurídico pending | [TI0.md](./backlog-api/TI0.md) |
 | TI-1 | Fundação + adapter WM | 🔴 P0 | ✅ ingestão, dedup, cota, emergência, adapter (fixtures/REST), flag por território, contrato e quebra de formato (TI-701) | [TI1.md](./backlog-api/TI1.md) · specs TI-101/102/103 |
-| TI-2 | Intelligence Inbox | 🔴 P0 | ✅ correlação, nota em parcelas, fila SignalReview, decisão (409 na 2ª), varredura, política por território · specs TI-201/202 | [TI2.md](./backlog-api/TI2.md) · [spec](./specs/features/TI-201-signal-review.spec.yaml) |
+| TI-2 | Intelligence Inbox | 🔴 P0 | ✅ correlação, nota em parcelas, fila SignalReview, decisão (409 na 2ª), varredura, política por território · specs TI-201/202 (ajuste visual 19/12, sem mudança de status) | [TI2.md](./backlog-api/TI2.md) · [spec](./specs/features/TI-201-signal-review.spec.yaml) |
 | TI-3 | Publicação territorial | 🔴 P0 | ✅ alerta no feed/mapa com fonte, notificação por preferência, linha do tempo, encerramento · spec TI-301 | [TI3.md](./backlog-api/TI3.md) |
 | TI-4 | Participação comunitária | 🟡 P1 | ⏳ Pendente | [TI4.md](./backlog-api/TI4.md) |
 | TI-5 | Governança e ação | 🟡 P1 | ⏳ Pendente | [TI5.md](./backlog-api/TI5.md) |

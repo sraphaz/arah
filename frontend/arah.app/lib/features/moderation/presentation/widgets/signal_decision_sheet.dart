@@ -169,15 +169,25 @@ class _SignalDecisionSheetState extends State<SignalDecisionSheet> {
               const SizedBox(height: ArahSpace.md),
               Text(_needsValidity ? l10n.signalValidFor : l10n.signalValidForAdjust, style: context.type.small),
               const SizedBox(height: ArahSpace.xs),
-              ArahSegmented<int>(
-                options: [
-                  if (!_needsValidity) (0, l10n.signalKeepValidity, 'schedule', ArahTone.neutral),
-                  (6, l10n.signalHours('6'), 'schedule', ArahTone.neutral),
-                  (24, l10n.signalHours('24'), 'schedule', ArahTone.neutral),
-                  (72, l10n.signalHours('72'), 'schedule', ArahTone.neutral),
+              // Fichas que quebram linha: quatro opções lado a lado cortavam o "Manter".
+              Wrap(
+                spacing: ArahSpace.xs,
+                runSpacing: ArahSpace.xs,
+                children: [
+                  for (final (hours, label) in [
+                    if (!_needsValidity) (0, l10n.signalKeepValidity),
+                    (6, l10n.signalHours('6')),
+                    (24, l10n.signalHours('24')),
+                    (72, l10n.signalHours('72')),
+                  ])
+                    ArahChip(
+                      key: ValueKey('signal-valid-$hours'),
+                      label: label,
+                      symbol: 'schedule',
+                      active: _validHours == hours,
+                      onTap: () => setState(() => _validHours = hours),
+                    ),
                 ],
-                value: _validHours,
-                onChanged: (v) => setState(() => _validHours = v),
               ),
             ],
             const SizedBox(height: ArahSpace.md),

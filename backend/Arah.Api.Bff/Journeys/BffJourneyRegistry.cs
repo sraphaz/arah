@@ -289,6 +289,8 @@ public static class BffJourneyRegistry
                 new("{id}/place-claims/{claimId}/reject", "POST", "Curadoria recusa o pedido."),
                 new("{id}/place-claims/places/{mapEntityId}", "GET", "Loja confirmada do lugar (mapa: Loja na Arah). 404 se não há. Fora do cache."),
                 new("{id}/market-fees", "GET", "Taxas públicas do Mercado no território (por tipo de item) e divisão da taxa; vender não exige assinatura. Sem login. Fora do cache."),
+                new("{id}/market-demo", "GET", "Se quem pede pode criar os dados de demonstração do Mercado (administração). Fora do cache."),
+                new("{id}/market-demo", "POST", "Administração: liga o Mercado, taxa 8%, prazo de reclamação de 7 dias, e cria lojas, produtos, evento e votação fictícios (\"(demonstração)\"). Não duplica."),
                 new("{id}/founding", "GET", "Fundação do território: fase (Open|Founding|ElectionDue|Established), moradores, meta, prazo, fundadora e se eu posso fundar. Fora do cache."),
                 new("{id}/founding", "POST", "Funda o território com a localização (latitude, longitude dentro do contorno): moradora verificada e curadoria provisória. 409 se já há fundadora ou curadoria."),
                 new("{id}/finance", "GET", "Finanças do território para a gestão financeira: vendas pagas, taxa, divisão e saldo. Query: days. 403 para quem não é da gestão. Fora do cache."),

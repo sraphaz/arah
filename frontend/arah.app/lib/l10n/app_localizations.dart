@@ -4484,6 +4484,30 @@ abstract class AppLocalizations {
   /// **'É o seu comércio? Abra sua loja aqui'**
   String get placeIsYours;
 
+  /// No description provided for @marketDemoCreate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar dados de demonstração'**
+  String get marketDemoCreate;
+
+  /// No description provided for @marketDemoCreated.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dados de demonstração criados: {stores} lojas fictícias, um evento e uma votação.'**
+  String marketDemoCreated(String stores);
+
+  /// No description provided for @marketDemoAlready.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os dados de demonstração já estavam aqui.'**
+  String get marketDemoAlready;
+
+  /// No description provided for @marketDemoError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível criar os dados de demonstração.'**
+  String get marketDemoError;
+
   /// No description provided for @storeActiveIn.
   ///
   /// In pt, this message translates to:

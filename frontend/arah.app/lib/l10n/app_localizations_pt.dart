@@ -724,7 +724,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get statusWordTrialing => 'Em período de teste';
 
-
   @override
   String checkoutWithCount(int count) {
     return 'Checkout ($count)';
@@ -956,8 +955,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String connectionRemoveConfirm(String value) {
     return 'Desfazer a conexão com $value? Vocês podem se conectar de novo depois.';
   }
-
-
 
   @override
   String get errorAccept => 'Erro ao aceitar.';
@@ -1970,10 +1967,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get composerAspectLandscape => 'Paisagem';
 
-
-
-
-
   @override
   String get mediaPhoto => 'Foto';
 
@@ -2202,12 +2195,10 @@ class AppLocalizationsPt extends AppLocalizations {
     return 'Sem mensalidade. Taxa só sobre venda confirmada pelo app, descontada no repasse: ${list}.';
   }
 
-
   @override
   String saleFeeLine(String status, String fee) {
     return '${status} · taxa ${fee}';
   }
-
 
   @override
   String storeFeeDetail(String percent) {
@@ -2359,12 +2350,18 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get placeIsYours => 'É o seu comércio? Abra sua loja aqui';
 
+  @override
+  String get marketDemoCreate => 'Criar dados de demonstração';
 
+  @override
+  String marketDemoCreated(String stores) {
+    return 'Dados de demonstração criados: ${stores} lojas fictícias, um evento e uma votação.';
+  }
+  @override
+  String get marketDemoAlready => 'Os dados de demonstração já estavam aqui.';
 
-
-
-
-
+  @override
+  String get marketDemoError => 'Não foi possível criar os dados de demonstração.';
 
   @override
   String storeActiveIn(String territory) {
@@ -2437,7 +2434,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get marketDisabledAction => 'Ver funções do território';
 
-
   @override
   String get subscriptionsLead => 'Apoio recorrente que mantém a infraestrutura comunitária viva e independente.';
 
@@ -2475,7 +2471,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get policyLoadError => 'Não foi possível carregar o documento.';
-
 
   @override
   String get policyGateTitle => 'Antes de continuar';
@@ -2814,7 +2809,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get noRatingsYet => 'Ainda sem avaliações.';
 
-
   @override
   String starsLabel(String count) {
     return '${count} estrelas';
@@ -3097,10 +3091,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get entryNearby => 'Perto de você';
-
-
-
-
 
   @override
   String validationConfirmations(int count) {
@@ -4974,7 +4964,6 @@ class AppLocalizationsPt extends AppLocalizations {
     return '$territory já foi fundado';
   }
 
-
   @override
   String get foundingDisabled => 'A fundação de territórios está desligada no momento.';
 
@@ -5017,7 +5006,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String foundingDaysCount(String value) {
     return '$value dias';
   }
-
 
   @override
   String get foundingNotForYou => 'Você não pode fundar este território (por exemplo, se já mora em outro).';
@@ -5626,34 +5614,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get intelligenceHealthUnknown => 'Sem informação';
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   @override
   String get wellnessActionError => 'Não deu certo. Tente de novo.';
@@ -6314,7 +6274,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
   @override
   String get territoryFinanceTeamLeadNoMax => 'Moradores nomeados pela curadoria para cuidar das finanças do território.';
-
 
   @override
   String get territoryFinanceTeamEmpty => 'Ninguém na gestão financeira ainda.';

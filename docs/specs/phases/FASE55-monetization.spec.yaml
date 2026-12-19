@@ -74,6 +74,10 @@ acceptance:
     then: "Quem tem loja pede um lugar do mapa; só a curadoria confirma; um lugar tem no máximo uma loja confirmada"
     status: covered
     covered_by: "FullyQualifiedName~PlaceClaimService"
+  - id: AC-55-16
+    then: "Dados de demonstração do Mercado só pela administração, todos marcados (demonstração), sem duplicar"
+    status: covered
+    covered_by: "FullyQualifiedName~MarketDemoScenarioService"
 
 harness:
   commands:

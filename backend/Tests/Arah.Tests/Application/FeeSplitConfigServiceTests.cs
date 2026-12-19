@@ -109,5 +109,7 @@ public sealed class FeeSplitConfigServiceTests
             await f.Service.SetAsync(resident, f.TerritoryId, 40m, 30m, 30m, CancellationToken.None));
         Assert.Equal(FeeSplitChangeOutcome.Invalid,
             await f.Service.SetAsync(curator, f.TerritoryId, 40m, 30m, 40m, CancellationToken.None));
+        Assert.Equal(FeeSplitChangeOutcome.Invalid,
+            await f.Service.SetAsync(curator, f.TerritoryId, 33.333m, 33.333m, 33.334m, CancellationToken.None));
     }
 }

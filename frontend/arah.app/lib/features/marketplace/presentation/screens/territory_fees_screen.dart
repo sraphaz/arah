@@ -110,17 +110,20 @@ class _FeesFormState extends ConsumerState<_FeesForm> {
     final l10n = AppLocalizations.of(context)!;
     final repo = ref.read(marketFeesRepositoryProvider);
     setState(() => _saving = true);
+    var splitSaved = false;
     try {
-      await repo.updateRates(
-        widget.territoryId,
-        productPercent: _product.text.trim().isEmpty ? null : _parse(_product),
-        servicePercent: _service.text.trim().isEmpty ? null : _parse(_service),
-      );
+      // A divisão primeiro: se ela for recusada (piso da plataforma, soma), a taxa não muda.
       await repo.updateSplit(
         widget.territoryId,
         implementer: _parse(_implementer)!,
         territoryFund: _parse(_fund)!,
         platform: _parse(_platform)!,
+      );
+      splitSaved = true;
+      await repo.updateRates(
+        widget.territoryId,
+        productPercent: _product.text.trim().isEmpty ? null : _parse(_product),
+        servicePercent: _service.text.trim().isEmpty ? null : _parse(_service),
       );
       if (!mounted) return;
       setState(() => _saving = false);
@@ -129,6 +132,8 @@ class _FeesFormState extends ConsumerState<_FeesForm> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
+      // Mostra o que ficou valendo de fato (a divisão pode ter sido salva e a taxa não).
+      if (splitSaved) ref.invalidate(marketFeesProvider(widget.territoryId));
       final floor = e is ApiException && e.code == 'platform_floor';
       showErrorSnackBar(
         context,

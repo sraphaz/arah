@@ -70,7 +70,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Salvar'));
     await tester.pumpAndSettle();
-    expect(repo.calls, ['rates 8.0 null', 'split 35.0 35.0 30.0']);
+    expect(repo.calls, ['split 35.0 35.0 30.0', 'rates 8.0 null']);
   });
 
   testWidgets('quem não é da curadoria só lê', (tester) async {

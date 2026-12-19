@@ -1,4 +1,5 @@
 using Arah.Application.Common;
+using Arah.Domain.Financial;
 using Arah.Application.Interfaces;
 using Arah.Modules.Marketplace.Application.Interfaces;
 using Arah.Modules.Marketplace.Domain;
@@ -64,8 +65,20 @@ public sealed class TransactionQuoteService
             return Result<TransactionQuoteResult>.Failure("Checkout amounts are not finalized.");
         }
 
+        // Pedido pago (ou estornado): a divisão é a da hora do pagamento, como no estorno e no consolidado
+        // (a curadoria pode ter mudado depois; nunca retroage). Pedido ainda aberto: a divisão de agora.
         var atUtc = DateTimeOffset.UtcNow;
-        var rule = await _feeSplitRules.GetActiveAsync(
+        FeeSplitRule? rule = null;
+        if (checkout.Status is CheckoutStatus.Paid or CheckoutStatus.Refunded)
+        {
+            rule = await _feeSplitRules.GetActiveAsync(
+                checkout.TerritoryId,
+                DefaultRevenueType,
+                new DateTimeOffset(DateTime.SpecifyKind(checkout.UpdatedAtUtc, DateTimeKind.Utc)),
+                cancellationToken);
+        }
+
+        rule ??= await _feeSplitRules.GetActiveAsync(
             checkout.TerritoryId,
             DefaultRevenueType,
             atUtc,

@@ -55,7 +55,7 @@ class IntelligenceAlertPanel extends StatelessWidget {
             children: [
               Text(
                 '${signalSeverityLabel(l10n, alert.severity)} · ${alertValidityLabel(context, alert)}',
-                style: context.type.body.withWeight(FontWeight.w600),
+                style: context.type.body.copyWith(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: ArahSpace.xxs),
               // Publicado sem revisão: o selo continua no feed (o texto gerado sai do post).
@@ -67,7 +67,7 @@ class IntelligenceAlertPanel extends StatelessWidget {
               const SizedBox(height: ArahSpace.xs),
               Row(
                 children: [
-                  Text(l10n.intelligenceSeeAlert, style: context.type.small.withWeight(FontWeight.w600)),
+                  Text(l10n.intelligenceSeeAlert, style: context.type.small.copyWith(fontWeight: FontWeight.w600)),
                   const SizedBox(width: ArahSpace.xxs),
                   const ArahChevron(),
                 ],

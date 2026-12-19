@@ -579,7 +579,7 @@ class _ScorePartsState extends State<_ScoreParts> {
           onTap: () => setState(() => _open = !_open),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: ArahSpace.xxs),
-            child: Text(l10n.intelligenceScoreHow, style: context.type.small.withWeight(FontWeight.w600)),
+            child: Text(l10n.intelligenceScoreHow, style: context.type.small.copyWith(fontWeight: FontWeight.w600)),
           ),
         ),
         if (_open)

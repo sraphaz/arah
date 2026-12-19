@@ -2142,6 +2142,52 @@ class AppLocalizationsPt extends AppLocalizations {
   String get storeBenefitLocalBody => 'Compradores e vendedores do mesmo território.';
 
   @override
+  String get storeBenefitNoFeeTitle => 'Sem mensalidade';
+
+  @override
+  String get storeBenefitNoFeeBody => 'Você só paga uma taxa quando vende pelo app.';
+
+  @override
+  String get storeFeeTitle => 'Taxa do Mercado';
+
+  @override
+  String get storeFeeDetailNoRate => 'Sem mensalidade: taxa só sobre venda confirmada pelo app, descontada no repasse.';
+
+  @override
+  String storeFeeSplit(String fund, String implementer, String platform) {
+    return 'Da taxa, ${fund}% vai para o fundo do território, ${implementer}% para quem implanta a Arah aqui e ${platform}% para a plataforma.';
+  }
+  @override
+  String get storeFeeOffApp => 'Venda combinada pelo chat e paga por fora não tem taxa.';
+
+  @override
+  String get feeItemProducts => 'Produtos';
+
+  @override
+  String get feeItemServices => 'Serviços';
+
+  @override
+  String feePerUnit(String amount) {
+    return '${amount} por unidade';
+  }
+  @override
+  String storeFeeDetailList(String list) {
+    return 'Sem mensalidade. Taxa só sobre venda confirmada pelo app, descontada no repasse: ${list}.';
+  }
+
+
+  @override
+  String saleFeeLine(String status, String fee) {
+    return '${status} · taxa ${fee}';
+  }
+
+
+  @override
+  String storeFeeDetail(String percent) {
+    return 'Sem mensalidade: ${percent}% de cada venda confirmada pelo app, descontado no repasse.';
+  }
+
+  @override
   String get openMyStore => 'Abrir minha loja';
 
   @override

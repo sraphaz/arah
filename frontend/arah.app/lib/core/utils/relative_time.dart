@@ -36,8 +36,10 @@ String dayTimeLabel(BuildContext context, DateTime? at, {DateTime? now}) {
   final local = at.toLocal();
   final current = (now ?? DateTime.now()).toLocal();
   final time = DateFormat.Hm(locale).format(local);
-  final day = DateTime(local.year, local.month, local.day);
-  final today = DateTime(current.year, current.month, current.day);
+  // Datas de calendário em UTC: em mudança de horário de verão, meia-noite a meia-noite pode ter 23 h
+  // e a diferença em dias truncaria "amanhã" para "hoje".
+  final day = DateTime.utc(local.year, local.month, local.day);
+  final today = DateTime.utc(current.year, current.month, current.day);
   final days = day.difference(today).inDays;
   if (days == 0) return l10n.timeToday(time);
   if (days == 1) return l10n.timeTomorrow(time);

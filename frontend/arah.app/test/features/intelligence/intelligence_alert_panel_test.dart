@@ -18,6 +18,10 @@ void main() {
         'Publicado automaticamente pela política do território.\nFonte: dados via World Monitor · fonte: GDACS — https://gdacs.org';
     expect(alertPostSummary(content), 'Nível do rio subindo.');
     expect(alertPostSummary('Só texto.'), 'Só texto.');
+    // Com o resumo do alerta, usa ele (uma linha começando com "Fonte:" no resumo não some).
+    expect(alertPostSummary(content, summary: 'Fonte: Defesa Civil.\nEvite a ponte.'), 'Fonte: Defesa Civil.\nEvite a ponte.');
+    // Sem resumo e só com as linhas geradas: fica vazio (o painel mostra o resto).
+    expect(alertPostSummary('Gravidade: alerta\nFonte: GDACS'), '');
   });
 
   testWidgets('datas: "há 20 min", "hoje 19:29", "amanhã", "ontem"', (tester) async {

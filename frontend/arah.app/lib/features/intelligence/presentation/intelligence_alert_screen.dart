@@ -292,6 +292,8 @@ class _AreaMap extends StatelessWidget {
                 ),
               ],
             ),
+            // Atribuição visível, como pede a política de uso dos mapas do OpenStreetMap.
+            SimpleAttributionWidget(source: Text(AppLocalizations.of(context)!.openStreetMapAttribution)),
           ],
         ),
       ),

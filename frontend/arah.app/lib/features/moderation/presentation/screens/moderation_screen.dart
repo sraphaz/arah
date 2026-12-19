@@ -438,7 +438,7 @@ class _WorkItemCard extends StatelessWidget {
                     ],
                     if (item.isSignalReview && item.signalScoreParts.isNotEmpty) ...[
                       const SizedBox(height: ArahSpace.xxs),
-                      _ScoreParts(parts: item.signalScoreParts),
+                      _ScoreParts(key: ValueKey('score-${item.id}'), parts: item.signalScoreParts),
                     ],
                   ],
                 ),
@@ -557,7 +557,7 @@ class _WorkItemCard extends StatelessWidget {
 
 /// Parcelas da nota do sinal, abertas só quando a curadoria quer ver o cálculo.
 class _ScoreParts extends StatefulWidget {
-  const _ScoreParts({required this.parts});
+  const _ScoreParts({super.key, required this.parts});
 
   final List<(String, int)> parts;
 
@@ -577,9 +577,14 @@ class _ScorePartsState extends State<_ScoreParts> {
         InkWell(
           key: const Key('signal-score-toggle'),
           onTap: () => setState(() => _open = !_open),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: ArahSpace.xxs),
-            child: Text(l10n.intelligenceScoreHow, style: context.type.small.copyWith(fontWeight: FontWeight.w600)),
+          child: ConstrainedBox(
+            // Alvo de toque de 44 px.
+            constraints: const BoxConstraints(minHeight: ArahSpace.touch),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              widthFactor: 1,
+              child: Text(l10n.intelligenceScoreHow, style: context.type.small.copyWith(fontWeight: FontWeight.w600)),
+            ),
           ),
         ),
         if (_open)

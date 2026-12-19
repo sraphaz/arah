@@ -10,20 +10,22 @@ import '../../data/intelligence_repository.dart';
 /// cartão do alerta mostra essas informações no painel, então tira do texto para não repetir.
 final _generatedLine = RegExp(r'^(Gravidade:|Fonte:|Publicado automaticamente|— https?://)', caseSensitive: false);
 
-/// Texto do post sem as linhas geradas pela publicação (só o resumo do alerta).
-String alertPostSummary(String content) {
-  final kept = content.split('\n').where((line) => !_generatedLine.hasMatch(line.trim())).join('\n').trim();
-  return kept.isEmpty ? content.trim() : kept;
+/// Texto do post para o cartão do alerta: o resumo do próprio alerta quando há; sem ele, o texto do
+/// post sem as linhas geradas pela publicação (que o painel já mostra). Pode ficar vazio.
+String alertPostSummary(String content, {String? summary}) {
+  if (summary != null && summary.trim().isNotEmpty) return summary.trim();
+  return content.split('\n').where((line) => !_generatedLine.hasMatch(line.trim())).join('\n').trim();
 }
 
 /// "Vale até hoje 20:27" ou "Encerrado ontem 18:00".
 String alertValidityLabel(BuildContext context, TerritorialAlert alert) {
   final l10n = AppLocalizations.of(context)!;
   if (!alert.isActive) {
-    // A lista não traz a linha do tempo: sem a hora real do encerramento, não inventa uma (a validade
-    // pode ser depois do encerramento pela curadoria).
-    if (alert.timeline.isEmpty) return l10n.intelligenceEnded;
-    return l10n.intelligenceEndedAt(dayTimeLabel(context, alert.timeline.last.createdAt));
+    // A hora do fim só vem de um registro de fim (encerrado ou vencido). A lista não traz a linha do
+    // tempo, e um registro de publicação ou atualização não é o fim: sem ele, não inventa hora.
+    final end = alert.timeline.where((e) => e.kind == 'Resolved' || e.kind == 'Expired').lastOrNull;
+    if (end == null) return l10n.intelligenceEnded;
+    return l10n.intelligenceEndedAt(dayTimeLabel(context, end.createdAt));
   }
   return alert.validUntil == null ? l10n.intelligenceActive : l10n.intelligenceValidUntil(dayTimeLabel(context, alert.validUntil));
 }

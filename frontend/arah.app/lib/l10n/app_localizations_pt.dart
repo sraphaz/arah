@@ -5216,8 +5216,13 @@ class AppLocalizationsPt extends AppLocalizations {
   }
   @override
   String intelligencePolicySummaryQueue(String value) {
-    return 'A curadoria decide em até $value; sinais com nota menor só ficam registrados.';
+    return 'A curadoria decide em até $value.';
   }
+  @override
+  String intelligencePolicySummaryThreshold(String value) {
+    return 'Pedem decisão os sinais com nota a partir de $value; os de nota menor só ficam registrados.';
+  }
+
   @override
   String intelligencePolicySummaryNotify(String value) {
     return 'Avisa as pessoas a partir de $value; abaixo disso, só no feed e no mapa.';

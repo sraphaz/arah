@@ -79,7 +79,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final l10n = AppLocalizations.of(context)!;
     // Sempre priorizar o território atualmente selecionado para que a alternância no Explorar
     // reflita no mapa e apenas um contorno seja exibido por vez.
-    final territoryId = ref.watch(selectedTerritoryIdValueProvider) ?? widget.territoryId;
+    // Aberto num ponto (ex.: alerta de um território), o mapa carrega aquele território, não o selecionado.
+    final focusTerritory = widget.focus != null ? widget.territoryId : null;
+    final territoryId = focusTerritory ?? ref.watch(selectedTerritoryIdValueProvider) ?? widget.territoryId;
     final geo = ref.watch(geoLocationStateProvider);
     final pinsFilter = ref.watch(mapPinsFilterProvider);
     final pinsAsync = ref.watch(mapPinsProvider(MapPinsQuery(

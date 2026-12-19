@@ -9726,8 +9726,14 @@ abstract class AppLocalizations {
   /// No description provided for @intelligencePolicySummaryQueue.
   ///
   /// In pt, this message translates to:
-  /// **'A curadoria decide em até {value}; sinais com nota menor só ficam registrados.'**
+  /// **'A curadoria decide em até {value}.'**
   String intelligencePolicySummaryQueue(String value);
+
+  /// No description provided for @intelligencePolicySummaryThreshold.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedem decisão os sinais com nota a partir de {value}; os de nota menor só ficam registrados.'**
+  String intelligencePolicySummaryThreshold(String value);
 
   /// No description provided for @intelligencePolicySummaryNotify.
   ///

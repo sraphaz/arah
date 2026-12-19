@@ -70,7 +70,7 @@ class FeedItemCard extends ConsumerWidget {
       authorAvatarUrl: view.authorAvatarUrl,
       authorAvatarColor: view.authorAvatarColor,
       timeLabel: view.timeLabel(context),
-      content: alert == null ? view.content : alertPostSummary(view.content),
+      content: alert == null ? view.content : alertPostSummary(view.content, summary: alert.summary),
       panel: alert == null
           ? null
           : IntelligenceAlertPanel(

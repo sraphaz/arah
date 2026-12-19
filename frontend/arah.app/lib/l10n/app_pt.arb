@@ -1998,12 +1998,19 @@
       "value": {}
     }
   },
-  "intelligencePolicySummaryQueue": "A curadoria decide em até {value}; sinais com nota menor só ficam registrados.",
+  "intelligencePolicySummaryQueue": "A curadoria decide em até {value}.",
   "@intelligencePolicySummaryQueue": {
     "placeholders": {
       "value": {}
     }
   },
+  "intelligencePolicySummaryThreshold": "Pedem decisão os sinais com nota a partir de {value}; os de nota menor só ficam registrados.",
+  "@intelligencePolicySummaryThreshold": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+
   "intelligencePolicySummaryNotify": "Avisa as pessoas a partir de {value}; abaixo disso, só no feed e no mapa.",
   "@intelligencePolicySummaryNotify": {
     "placeholders": {

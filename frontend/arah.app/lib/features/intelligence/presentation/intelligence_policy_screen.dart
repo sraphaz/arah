@@ -386,6 +386,7 @@ class _PolicySummary extends StatelessWidget {
     final auto = policy.categories.where((c) => policy.autoPublishCategories.contains(c.key)).map((c) => c.key).toList();
     final lines = [
       ('category', l10n.intelligencePolicySummaryCategories(enabled.isEmpty ? '—' : names(enabled))),
+      ('rule', l10n.intelligencePolicySummaryThreshold('${policy.reviewThreshold}')),
       ('schedule', l10n.intelligencePolicySummaryQueue(_slaLabel(l10n, policy.reviewSlaMinutes))),
       ('notifications', l10n.intelligencePolicySummaryNotify(signalSeverityLabel(l10n, policy.minNotifySeverity))),
       ('auto_awesome', auto.isEmpty ? l10n.intelligencePolicySummaryNoAuto : l10n.intelligencePolicySummaryAuto(names(auto))),

@@ -5208,8 +5208,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
   @override
   String intelligencePolicySummaryQueue(String value) {
-    return 'Curators decide within $value; lower-scoring signals are only recorded.';
+    return 'Curators decide within $value.';
   }
+  @override
+  String intelligencePolicySummaryThreshold(String value) {
+    return 'Signals scoring $value or more ask for a decision; lower ones are only recorded.';
+  }
+
   @override
   String intelligencePolicySummaryNotify(String value) {
     return 'Notifies people from $value; below that, only in the feed and on the map.';

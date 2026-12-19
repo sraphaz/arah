@@ -51,46 +51,54 @@ public sealed class ConnectionService
         if (requesterUserId == targetUserId)
             return Result<UserConnection>.Failure("Não é possível enviar solicitação para si mesmo.");
 
-        var exists = await _connectionRepository.ExistsAsync(requesterUserId, targetUserId, cancellationToken);
-        if (exists)
-            return Result<UserConnection>.Failure("Já existe uma conexão ou solicitação entre os usuários.");
-
-        var blocked = await _userBlockRepository.GetBlockedUserIdsAsync(targetUserId, cancellationToken);
-        if (blocked.Contains(requesterUserId))
+        // Bloqueio vale nos dois sentidos: quem bloqueou também não pede conexão a quem bloqueou.
+        if (await IsBlockedEitherWayAsync(requesterUserId, targetUserId, cancellationToken))
             return Result<UserConnection>.Failure("Não é possível enviar solicitação para este usuário.");
+
+        var between = await _connectionRepository.ListBetweenAsync(requesterUserId, targetUserId, cancellationToken);
+        var active = between.FirstOrDefault(c => c.IsActive);
+        if (active is not null)
+        {
+            if (active.Status == ConnectionStatus.Pending && active.RequesterUserId == targetUserId)
+                return Result<UserConnection>.Failure("Essa pessoa já te mandou um pedido de conexão. Aceite em Conexões.");
+            return Result<UserConnection>.Failure("Já existe uma conexão ou solicitação entre os usuários.");
+        }
 
         var targetPrivacy = await _privacyRepository.GetByUserIdAsync(targetUserId, cancellationToken);
         var settings = targetPrivacy ?? ConnectionPrivacySettings.CreateDefault(targetUserId, DateTime.UtcNow);
         if (settings.WhoCanAddMe == ConnectionRequestPolicy.Disabled)
             return Result<UserConnection>.Failure("Este usuário não aceita novas conexões.");
 
-        if (settings.WhoCanAddMe == ConnectionRequestPolicy.ResidentsOnly)
+        if (settings.WhoCanAddMe == ConnectionRequestPolicy.ResidentsOnly
+            && !await ShareTerritoryAsync(requesterUserId, targetUserId, cancellationToken))
+            return Result<UserConnection>.Failure("Este usuário só aceita solicitações de moradores do mesmo território.");
+
+        // "Só amigos de amigos": quem pede precisa ter ao menos uma conexão aceita em comum com a pessoa.
+        // (Antes exigia que a pessoa já tivesse adicionado quem pede, o que nunca acontece: ninguém passava.)
+        if (settings.WhoCanAddMe == ConnectionRequestPolicy.ConnectionsOnly
+            && !await HaveMutualConnectionAsync(requesterUserId, targetUserId, cancellationToken))
+            return Result<UserConnection>.Failure("Este usuário só aceita solicitações de amigos de amigos.");
+
+        var now = DateTime.UtcNow;
+        UserConnection connection;
+        // Pedido recusado, cancelado ou conexão desfeita não impede um pedido novo. A tabela guarda um
+        // registro por par e direção, então reabre o registro antigo em vez de inserir outro.
+        var ended = between
+            .Where(c => !c.IsActive)
+            .OrderByDescending(c => c.RequesterUserId == requesterUserId)
+            .ThenByDescending(c => c.UpdatedAtUtc)
+            .FirstOrDefault();
+        if (ended is not null)
         {
-            var requesterMemberships = await _membershipRepository.ListByUserAsync(requesterUserId, cancellationToken);
-            var targetMemberships = await _membershipRepository.ListByUserAsync(targetUserId, cancellationToken);
-            var requesterTerritoryIds = requesterMemberships.Select(m => m.TerritoryId).ToHashSet();
-            var shareTerritory = targetMemberships.Any(m => requesterTerritoryIds.Contains(m.TerritoryId));
-            if (!shareTerritory)
-                return Result<UserConnection>.Failure("Este usuário só aceita solicitações de moradores do mesmo território.");
+            ended.Reopen(requesterUserId, targetUserId, territoryId, now);
+            await _connectionRepository.UpdateAsync(ended, cancellationToken);
+            connection = ended;
         }
-
-        if (settings.WhoCanAddMe == ConnectionRequestPolicy.ConnectionsOnly)
+        else
         {
-            var targetAccepted = await _connectionRepository.GetAcceptedConnectionsAsync(targetUserId, cancellationToken);
-            var targetAlreadyAddedRequester = targetAccepted.Any(c =>
-                c.RequesterUserId == targetUserId && c.TargetUserId == requesterUserId);
-            if (!targetAlreadyAddedRequester)
-                return Result<UserConnection>.Failure("Este usuário só aceita solicitações de pessoas que ele já adicionou.");
+            connection = UserConnection.CreatePending(Guid.NewGuid(), requesterUserId, targetUserId, territoryId, now);
+            await _connectionRepository.AddAsync(connection, cancellationToken);
         }
-
-        var connection = UserConnection.CreatePending(
-            Guid.NewGuid(),
-            requesterUserId,
-            targetUserId,
-            territoryId,
-            DateTime.UtcNow);
-
-        await _connectionRepository.AddAsync(connection, cancellationToken);
 
         // O aviso vai para o outbox, que só é gravado no commit: publicar antes de gravar (no Postgres,
         // publicar depois deixava a mensagem do outbox sem salvar e o aviso nunca chegava).
@@ -100,7 +108,7 @@ public sealed class ConnectionService
                 requesterUserId,
                 targetUserId,
                 territoryId,
-                DateTime.UtcNow),
+                now),
             cancellationToken);
         await _unitOfWork.CommitAsync(cancellationToken);
 
@@ -122,8 +130,20 @@ public sealed class ConnectionService
         if (connection.Status != ConnectionStatus.Pending)
             return Result<UserConnection>.Failure("A solicitação não está pendente.");
 
+        // Um bloqueio feito depois do pedido derruba o pedido; aceitar não pode ressuscitá-lo.
+        if (await IsBlockedEitherWayAsync(connection.RequesterUserId, userId, cancellationToken))
+            return Result<UserConnection>.Failure("Não é possível aceitar a solicitação deste usuário.");
+
         connection.Accept(DateTime.UtcNow);
         await _connectionRepository.UpdateAsync(connection, cancellationToken);
+
+        // Pedidos cruzados (A pediu B e B pediu A ao mesmo tempo): o outro pedido perde o sentido.
+        var between = await _connectionRepository.ListBetweenAsync(connection.RequesterUserId, userId, cancellationToken);
+        foreach (var other in between.Where(c => c.Id != connection.Id && c.IsActive))
+        {
+            other.End(DateTime.UtcNow);
+            await _connectionRepository.UpdateAsync(other, cancellationToken);
+        }
 
         await _eventBus.PublishAsync(
             new ConnectionAcceptedEvent(
@@ -171,22 +191,102 @@ public sealed class ConnectionService
         if (connection.RequesterUserId != userId && connection.TargetUserId != userId)
             return OperationResult.Failure("Apenas as partes da conexão podem removê-la.");
 
-        if (connection.Status != ConnectionStatus.Accepted)
-            return OperationResult.Failure("Apenas conexões aceitas podem ser removidas.");
+        if (connection.Status == ConnectionStatus.Pending)
+        {
+            // Pedido ainda sem resposta: só quem pediu pode desistir (quem recebeu recusa).
+            if (connection.RequesterUserId != userId)
+                return OperationResult.Failure("Para não aceitar um pedido recebido, use recusar.");
+            connection.Cancel(DateTime.UtcNow);
+        }
+        else if (connection.Status == ConnectionStatus.Accepted)
+        {
+            connection.Remove(DateTime.UtcNow);
+        }
+        else
+        {
+            return OperationResult.Failure("Esta conexão já foi encerrada.");
+        }
 
-        connection.Remove(DateTime.UtcNow);
         await _connectionRepository.UpdateAsync(connection, cancellationToken);
         await _unitOfWork.CommitAsync(cancellationToken);
 
         return OperationResult.Success();
     }
 
-    public Task<IReadOnlyList<UserConnection>> GetConnectionsAsync(
+    /// <summary>
+    /// Conexões que estão valendo (pendentes e aceitas). Recusadas, canceladas e desfeitas são histórico
+    /// interno: não aparecem na lista (e quem pediu não fica sabendo que foi recusado).
+    /// </summary>
+    public async Task<IReadOnlyList<UserConnection>> GetConnectionsAsync(
         Guid userId,
         ConnectionStatus? status,
         CancellationToken cancellationToken)
     {
-        return _connectionRepository.GetConnectionsAsync(userId, status, cancellationToken);
+        if (status is not null and not ConnectionStatus.Pending and not ConnectionStatus.Accepted)
+            return Array.Empty<UserConnection>();
+
+        var items = await _connectionRepository.GetConnectionsAsync(userId, status, cancellationToken);
+        return items.Where(c => c.IsActive).ToList();
+    }
+
+    /// <summary>
+    /// Encerra tudo o que está valendo entre as duas pessoas (conexão aceita e pedidos pendentes, nos dois
+    /// sentidos). Usado quando uma bloqueia a outra. Não grava: quem chama faz o commit.
+    /// </summary>
+    public async Task<int> EndAllBetweenAsync(Guid userId1, Guid userId2, CancellationToken cancellationToken)
+    {
+        var between = await _connectionRepository.ListBetweenAsync(userId1, userId2, cancellationToken);
+        var ended = 0;
+        foreach (var c in between.Where(c => c.IsActive))
+        {
+            c.End(DateTime.UtcNow);
+            await _connectionRepository.UpdateAsync(c, cancellationToken);
+            ended++;
+        }
+        return ended;
+    }
+
+    /// <summary>
+    /// Quantas conexões a pessoa mostra a quem está vendo o perfil, respeitando "mostrar conexões no perfil"
+    /// e "quem pode ver minhas conexões". Null quando não deve aparecer.
+    /// </summary>
+    public async Task<int?> GetVisibleConnectionCountAsync(
+        Guid ownerUserId,
+        Guid? viewerUserId,
+        CancellationToken cancellationToken)
+    {
+        var count = await _connectionRepository.GetConnectionCountAsync(ownerUserId, ConnectionStatus.Accepted, cancellationToken);
+        if (viewerUserId == ownerUserId)
+            return count;
+
+        var privacy = await _privacyRepository.GetByUserIdAsync(ownerUserId, cancellationToken)
+            ?? ConnectionPrivacySettings.CreateDefault(ownerUserId, DateTime.UtcNow);
+        if (!privacy.ShowConnectionsInProfile || viewerUserId is null)
+            return null;
+
+        var viewer = viewerUserId.Value;
+        if (await IsBlockedEitherWayAsync(ownerUserId, viewer, cancellationToken))
+            return null;
+
+        var allowed = privacy.WhoCanSeeMyConnections switch
+        {
+            ConnectionVisibility.Everyone => true,
+            ConnectionVisibility.TerritoryMembers => await ShareTerritoryAsync(ownerUserId, viewer, cancellationToken),
+            ConnectionVisibility.MyConnections => await AreConnectedAsync(ownerUserId, viewer, cancellationToken),
+            _ => false,
+        };
+        return allowed ? count : null;
+    }
+
+    /// <summary>Nome de exibição de cada pessoa (para a lista de conexões mostrar quem é quem).</summary>
+    public async Task<IReadOnlyDictionary<Guid, string>> GetDisplayNamesAsync(
+        IReadOnlyCollection<Guid> userIds,
+        CancellationToken cancellationToken)
+    {
+        if (userIds.Count == 0)
+            return new Dictionary<Guid, string>();
+        var users = await _userRepository.ListByIdsAsync(userIds, cancellationToken);
+        return users.ToDictionary(u => u.Id, u => u.DisplayName);
     }
 
     public Task<IReadOnlyList<UserConnection>> GetPendingRequestsAsync(Guid userId, CancellationToken cancellationToken)
@@ -196,7 +296,8 @@ public sealed class ConnectionService
 
     /// <summary>
     /// Busca usuários por nome de exibição, opcionalmente restrita a um território e papel (Resident/Visitor).
-    /// Exclui o próprio usuário e pessoas já conectadas ou com solicitação pendente.
+    /// Só alcança pessoas de territórios em que quem busca também está (sem território: qualquer um dos seus).
+    /// Exclui o próprio usuário, quem já é conexão ou tem pedido pendente, e bloqueios nos dois sentidos.
     /// </summary>
     public async Task<IReadOnlyList<User>> SearchUsersAsync(
         Guid currentUserId,
@@ -208,42 +309,38 @@ public sealed class ConnectionService
         bool excludeConnections = true)
     {
         var effectiveLimit = Math.Clamp(limit, 1, DefaultSearchLimit);
-        IReadOnlyCollection<Guid>? restrictToUserIds = null;
 
-        if (territoryId.HasValue)
-        {
-            var memberIds = await _membershipRepository.ListUserIdsByTerritoryAsync(territoryId.Value, role, cancellationToken);
-            restrictToUserIds = excludeConnections
-                ? memberIds.Where(id => id != currentUserId).ToList()
-                : memberIds.ToList();
+        var reachable = await ReachableUserIdsAsync(currentUserId, territoryId, role, cancellationToken);
+        if (reachable.Count == 0)
+            return Array.Empty<User>();
 
-            // Território sem ninguém que sirva: nada a buscar (lista vazia não é "todo mundo").
-            if (restrictToUserIds.Count == 0)
-            {
-                return Array.Empty<User>();
-            }
-        }
+        var hidden = await BlockedEitherWayAsync(currentUserId, cancellationToken);
 
-        var users = await _userRepository.SearchByDisplayNameAsync(query, restrictToUserIds, effectiveLimit * 2, cancellationToken);
-
-        // Busca de diretório (ex.: candidatos de uma eleição): todo membro do
-        // território conta, inclusive a própria pessoa e quem já é conexão.
+        // Busca de diretório (ex.: candidatos de uma eleição): todo membro do território conta,
+        // inclusive a própria pessoa e quem já é conexão; bloqueios continuam de fora.
         if (!excludeConnections && territoryId.HasValue)
         {
-            return users.Take(effectiveLimit).ToList();
+            var directory = reachable.Where(id => !hidden.Contains(id)).ToList();
+            if (directory.Count == 0) return Array.Empty<User>();
+            var found = await _userRepository.SearchByDisplayNameAsync(query, directory, effectiveLimit, cancellationToken);
+            return found.Take(effectiveLimit).ToList();
         }
 
-        var excludeIds = new HashSet<Guid> { currentUserId };
-        var existing = await _connectionRepository.GetConnectionsAsync(currentUserId, null, cancellationToken);
-        foreach (var c in existing)
-            excludeIds.Add(c.GetOtherUserId(currentUserId));
+        var excludeIds = await ActiveConnectionUserIdsAsync(currentUserId, cancellationToken);
+        excludeIds.Add(currentUserId);
+        excludeIds.UnionWith(hidden);
 
-        return users.Where(u => !excludeIds.Contains(u.Id)).Take(effectiveLimit).ToList();
+        var candidates = reachable.Where(id => !excludeIds.Contains(id)).ToList();
+        if (candidates.Count == 0)
+            return Array.Empty<User>();
+
+        var users = await _userRepository.SearchByDisplayNameAsync(query, candidates, effectiveLimit, cancellationToken);
+        return users.Take(effectiveLimit).ToList();
     }
 
     /// <summary>
-    /// Retorna sugestões de conexão: membros do território (ou todos) que ainda não são conexões do usuário.
-    /// Ordena por "amigos em comum" quando possível (mesmo território).
+    /// Sugestões de conexão: pessoas do território (ou dos seus territórios) que ainda não são conexões,
+    /// com quem tem mais amigos em comum primeiro.
     /// </summary>
     public async Task<IReadOnlyList<User>> GetSuggestionsAsync(
         Guid currentUserId,
@@ -252,31 +349,108 @@ public sealed class ConnectionService
         CancellationToken cancellationToken)
     {
         var effectiveLimit = Math.Clamp(limit, 1, DefaultSuggestionsLimit);
-        IReadOnlyList<Guid> candidateIds;
 
+        var reachable = await ReachableUserIdsAsync(currentUserId, territoryId, null, cancellationToken);
+        if (reachable.Count == 0)
+            return Array.Empty<User>();
+
+        var excludeIds = await ActiveConnectionUserIdsAsync(currentUserId, cancellationToken);
+        excludeIds.Add(currentUserId);
+        excludeIds.UnionWith(await BlockedEitherWayAsync(currentUserId, cancellationToken));
+
+        var candidates = reachable.Where(id => !excludeIds.Contains(id)).ToList();
+        if (candidates.Count == 0)
+            return Array.Empty<User>();
+
+        // Amigos em comum: conexões aceitas das minhas conexões.
+        var mine = await AcceptedUserIdsAsync(currentUserId, cancellationToken);
+        var mutualCount = new Dictionary<Guid, int>();
+        foreach (var friend in mine.Take(50))
+        {
+            foreach (var fof in await AcceptedUserIdsAsync(friend, cancellationToken))
+                mutualCount[fof] = mutualCount.GetValueOrDefault(fof) + 1;
+        }
+
+        var ordered = candidates
+            .OrderByDescending(id => mutualCount.GetValueOrDefault(id))
+            .Take(effectiveLimit)
+            .ToList();
+        var users = await _userRepository.ListByIdsAsync(ordered, cancellationToken);
+        var byId = users.ToDictionary(u => u.Id);
+        return ordered.Where(byId.ContainsKey).Select(id => byId[id]).ToList();
+    }
+
+    private async Task<IReadOnlyList<Guid>> ReachableUserIdsAsync(
+        Guid currentUserId,
+        Guid? territoryId,
+        MembershipRole? role,
+        CancellationToken cancellationToken)
+    {
+        var myMemberships = await _membershipRepository.ListByUserAsync(currentUserId, cancellationToken);
+        var myTerritories = myMemberships.Select(m => m.TerritoryId).ToHashSet();
+
+        IEnumerable<Guid> territories;
         if (territoryId.HasValue)
         {
-            candidateIds = await _membershipRepository.ListUserIdsByTerritoryAsync(territoryId.Value, null, cancellationToken);
+            // Não dá para listar gente de um território em que você não está.
+            if (!myTerritories.Contains(territoryId.Value))
+                return Array.Empty<Guid>();
+            territories = new[] { territoryId.Value };
         }
         else
         {
-            var connections = await _connectionRepository.GetAcceptedConnectionsAsync(currentUserId, cancellationToken);
-            var connectedIds = connections.Select(c => c.GetOtherUserId(currentUserId)).ToHashSet();
-            connectedIds.Add(currentUserId);
-            var allUsers = await _userRepository.SearchByDisplayNameAsync(null, null, 500, cancellationToken);
-            candidateIds = allUsers.Where(u => !connectedIds.Contains(u.Id)).Select(u => u.Id).ToList();
+            territories = myTerritories;
         }
 
-        var excludeIds = new HashSet<Guid> { currentUserId };
-        var existing = await _connectionRepository.GetConnectionsAsync(currentUserId, null, cancellationToken);
-        foreach (var c in existing)
-            excludeIds.Add(c.GetOtherUserId(currentUserId));
+        var ids = new HashSet<Guid>();
+        foreach (var t in territories)
+            ids.UnionWith(await _membershipRepository.ListUserIdsByTerritoryAsync(t, role, cancellationToken));
+        return ids.ToList();
+    }
 
-        var suggestedIds = candidateIds.Where(id => !excludeIds.Contains(id)).Take(effectiveLimit * 2).ToList();
-        if (suggestedIds.Count == 0)
-            return Array.Empty<User>();
+    private async Task<HashSet<Guid>> ActiveConnectionUserIdsAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var existing = await _connectionRepository.GetConnectionsAsync(userId, null, cancellationToken);
+        return existing.Where(c => c.IsActive).Select(c => c.GetOtherUserId(userId)).ToHashSet();
+    }
 
-        var users = await _userRepository.ListByIdsAsync(suggestedIds, cancellationToken);
-        return users.Take(effectiveLimit).ToList();
+    private async Task<HashSet<Guid>> AcceptedUserIdsAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var accepted = await _connectionRepository.GetAcceptedConnectionsAsync(userId, cancellationToken);
+        return accepted.Select(c => c.GetOtherUserId(userId)).ToHashSet();
+    }
+
+    private async Task<HashSet<Guid>> BlockedEitherWayAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var ids = (await _userBlockRepository.GetBlockedUserIdsAsync(userId, cancellationToken)).ToHashSet();
+        ids.UnionWith(await _userBlockRepository.GetBlockerUserIdsAsync(userId, cancellationToken));
+        return ids;
+    }
+
+    private async Task<bool> IsBlockedEitherWayAsync(Guid a, Guid b, CancellationToken cancellationToken)
+    {
+        return await _userBlockRepository.ExistsAsync(a, b, cancellationToken)
+            || await _userBlockRepository.ExistsAsync(b, a, cancellationToken);
+    }
+
+    private async Task<bool> ShareTerritoryAsync(Guid a, Guid b, CancellationToken cancellationToken)
+    {
+        var aTerritories = (await _membershipRepository.ListByUserAsync(a, cancellationToken)).Select(m => m.TerritoryId).ToHashSet();
+        var bMemberships = await _membershipRepository.ListByUserAsync(b, cancellationToken);
+        return bMemberships.Any(m => aTerritories.Contains(m.TerritoryId));
+    }
+
+    private async Task<bool> AreConnectedAsync(Guid a, Guid b, CancellationToken cancellationToken)
+    {
+        var between = await _connectionRepository.ListBetweenAsync(a, b, cancellationToken);
+        return between.Any(c => c.Status == ConnectionStatus.Accepted);
+    }
+
+    private async Task<bool> HaveMutualConnectionAsync(Guid a, Guid b, CancellationToken cancellationToken)
+    {
+        var aFriends = await AcceptedUserIdsAsync(a, cancellationToken);
+        if (aFriends.Count == 0) return false;
+        var bFriends = await AcceptedUserIdsAsync(b, cancellationToken);
+        return aFriends.Overlaps(bFriends);
     }
 }

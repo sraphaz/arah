@@ -834,6 +834,57 @@ class AppLocalizationsPt extends AppLocalizations {
   String get activeConnection => 'Conexão ativa';
 
   @override
+  String get connectionsReceivedSection => 'Pedidos recebidos';
+
+  @override
+  String get connectionsSentSection => 'Pedidos enviados';
+
+  @override
+  String get connectionsFriendsSection => 'Suas conexões';
+
+  @override
+  String get connectionIncomingSubtitle => 'Quer se conectar com você';
+
+  @override
+  String get connectionSentSubtitle => 'Aguardando resposta';
+
+  @override
+  String get connectionAccept => 'Aceitar';
+
+  @override
+  String get connectionDecline => 'Recusar';
+
+  @override
+  String get connectionCancelRequest => 'Cancelar pedido';
+
+  @override
+  String get connectionRemove => 'Desfazer conexão';
+
+  @override
+  String get connectionKeep => 'Manter';
+
+  @override
+  String get connectionCancelled => 'Pedido cancelado.';
+
+  @override
+  String get connectionRemoved => 'Conexão desfeita.';
+
+  @override
+  String connectionSince(String value) {
+    return 'Conectados desde $value';
+  }
+  @override
+  String connectionCancelConfirm(String value) {
+    return 'Cancelar o pedido de conexão para $value?';
+  }
+  @override
+  String connectionRemoveConfirm(String value) {
+    return 'Desfazer a conexão com $value? Vocês podem se conectar de novo depois.';
+  }
+
+
+
+  @override
   String get errorAccept => 'Erro ao aceitar.';
 
   @override
@@ -2316,7 +2367,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get privacyAddResidents => 'Só moradores';
 
   @override
-  String get privacyAddConnections => 'Só quem eu já adicionei';
+  String get privacyAddConnections => 'Só amigos de amigos';
 
   @override
   String get privacyAddNobody => 'Ninguém';

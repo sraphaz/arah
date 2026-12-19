@@ -1,5 +1,6 @@
 using Arah.Application.Interfaces;
 using Arah.Modules.Moderation.Application.Interfaces;
+using Arah.Domain.Connections;
 using Arah.Modules.Moderation.Domain.Moderation;
 
 namespace Arah.Application.Services;
@@ -11,19 +12,22 @@ public sealed class UserBlockService
     private readonly IAuditLogger _auditLogger;
     private readonly IUnitOfWork _unitOfWork;
     private readonly UserBlockCacheService? _cacheService;
+    private readonly IUserConnectionRepository? _connectionRepository;
 
     public UserBlockService(
         IUserBlockRepository blockRepository,
         IUserRepository userRepository,
         IAuditLogger auditLogger,
         IUnitOfWork unitOfWork,
-        UserBlockCacheService? cacheService = null)
+        UserBlockCacheService? cacheService = null,
+        IUserConnectionRepository? connectionRepository = null)
     {
         _blockRepository = blockRepository;
         _userRepository = userRepository;
         _auditLogger = auditLogger;
         _unitOfWork = unitOfWork;
         _cacheService = cacheService;
+        _connectionRepository = connectionRepository;
     }
 
     public async Task<(bool created, string? error, UserBlock? block)> BlockAsync(
@@ -51,6 +55,18 @@ public sealed class UserBlockService
         var block = new UserBlock(blockerUserId, blockedUserId, DateTime.UtcNow);
         await _blockRepository.AddAsync(block, cancellationToken);
 
+        // Bloquear encerra o que estiver valendo entre as duas pessoas: conexão aceita e pedidos pendentes,
+        // nos dois sentidos. Antes a conexão continuava de pé (e o pedido podia ser aceito depois).
+        if (_connectionRepository is not null)
+        {
+            var between = await _connectionRepository.ListBetweenAsync(blockerUserId, blockedUserId, cancellationToken);
+            foreach (var connection in between.Where(c => c.IsActive))
+            {
+                connection.End(DateTime.UtcNow);
+                await _connectionRepository.UpdateAsync(connection, cancellationToken);
+            }
+        }
+
         await _auditLogger.LogAsync(
             new Models.AuditEntry("user.blocked", blockerUserId, Guid.Empty, blockedUserId, DateTime.UtcNow),
             cancellationToken);
@@ -61,6 +77,25 @@ public sealed class UserBlockService
         _cacheService?.InvalidateBlock(blockerUserId, blockedUserId);
 
         return (true, null, block);
+    }
+
+    /// <summary>
+    /// Pessoas que este usuário bloqueou, com o nome, mais recentes primeiro. É a fonte da tela
+    /// "Contas bloqueadas" (antes a lista ficava só no aparelho e se perdia ao trocar de celular).
+    /// </summary>
+    public async Task<IReadOnlyList<(Guid UserId, string DisplayName, DateTime BlockedAtUtc)>> ListBlockedAsync(
+        Guid blockerUserId,
+        CancellationToken cancellationToken)
+    {
+        var blocks = await _blockRepository.ListByBlockerAsync(blockerUserId, cancellationToken);
+        if (blocks.Count == 0)
+            return Array.Empty<(Guid UserId, string DisplayName, DateTime BlockedAtUtc)>();
+
+        var users = await _userRepository.ListByIdsAsync(blocks.Select(b => b.BlockedUserId).ToList(), cancellationToken);
+        var names = users.ToDictionary(u => u.Id, u => u.DisplayName);
+        return blocks
+            .Select(b => (UserId: b.BlockedUserId, DisplayName: names.GetValueOrDefault(b.BlockedUserId) ?? string.Empty, BlockedAtUtc: b.CreatedAtUtc))
+            .ToList();
     }
 
     public async Task UnblockAsync(

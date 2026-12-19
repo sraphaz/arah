@@ -1640,6 +1640,96 @@ abstract class AppLocalizations {
   /// **'Conexão ativa'**
   String get activeConnection;
 
+  /// No description provided for @connectionsReceivedSection.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedidos recebidos'**
+  String get connectionsReceivedSection;
+
+  /// No description provided for @connectionsSentSection.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedidos enviados'**
+  String get connectionsSentSection;
+
+  /// No description provided for @connectionsFriendsSection.
+  ///
+  /// In pt, this message translates to:
+  /// **'Suas conexões'**
+  String get connectionsFriendsSection;
+
+  /// No description provided for @connectionIncomingSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quer se conectar com você'**
+  String get connectionIncomingSubtitle;
+
+  /// No description provided for @connectionSentSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aguardando resposta'**
+  String get connectionSentSubtitle;
+
+  /// No description provided for @connectionAccept.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aceitar'**
+  String get connectionAccept;
+
+  /// No description provided for @connectionDecline.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recusar'**
+  String get connectionDecline;
+
+  /// No description provided for @connectionCancelRequest.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar pedido'**
+  String get connectionCancelRequest;
+
+  /// No description provided for @connectionRemove.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desfazer conexão'**
+  String get connectionRemove;
+
+  /// No description provided for @connectionKeep.
+  ///
+  /// In pt, this message translates to:
+  /// **'Manter'**
+  String get connectionKeep;
+
+  /// No description provided for @connectionCancelled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedido cancelado.'**
+  String get connectionCancelled;
+
+  /// No description provided for @connectionRemoved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conexão desfeita.'**
+  String get connectionRemoved;
+
+  /// No description provided for @connectionSince.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conectados desde {value}'**
+  String connectionSince(String value);
+
+  /// No description provided for @connectionCancelConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar o pedido de conexão para {value}?'**
+  String connectionCancelConfirm(String value);
+
+  /// No description provided for @connectionRemoveConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desfazer a conexão com {value}? Vocês podem se conectar de novo depois.'**
+  String connectionRemoveConfirm(String value);
+
   /// No description provided for @errorAccept.
   ///
   /// In pt, this message translates to:
@@ -4404,7 +4494,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyAddConnections.
   ///
   /// In pt, this message translates to:
-  /// **'Só quem eu já adicionei'**
+  /// **'Só amigos de amigos'**
   String get privacyAddConnections;
 
   /// No description provided for @privacyAddNobody.

@@ -171,6 +171,14 @@ class _PersonBody extends ConsumerWidget {
                     value: '${stats.placesConfirmed}',
                     label: l10n.personStatPlaces),
               ),
+              if (stats.connections != null) ...[
+                const SizedBox(width: 10),
+                Expanded(
+                  child: ArahStatCard(
+                      value: '${stats.connections}',
+                      label: l10n.profileStatConnections),
+                ),
+              ],
             ],
           ),
         ],

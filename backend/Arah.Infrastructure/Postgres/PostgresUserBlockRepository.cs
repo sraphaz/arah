@@ -64,4 +64,24 @@ public sealed class PostgresUserBlockRepository : IUserBlockRepository
 
         return blocked.AsReadOnly();
     }
+
+    public async Task<IReadOnlyCollection<Guid>> GetBlockerUserIdsAsync(Guid blockedUserId, CancellationToken cancellationToken)
+    {
+        var blockers = await _dbContext.UserBlocks
+            .AsNoTracking()
+            .Where(block => block.BlockedUserId == blockedUserId)
+            .Select(block => block.BlockerUserId)
+            .ToListAsync(cancellationToken);
+        return blockers.AsReadOnly();
+    }
+
+    public async Task<IReadOnlyList<UserBlock>> ListByBlockerAsync(Guid blockerUserId, CancellationToken cancellationToken)
+    {
+        var records = await _dbContext.UserBlocks
+            .AsNoTracking()
+            .Where(block => block.BlockerUserId == blockerUserId)
+            .OrderByDescending(block => block.CreatedAtUtc)
+            .ToListAsync(cancellationToken);
+        return records.Select(r => new UserBlock(r.BlockerUserId, r.BlockedUserId, r.CreatedAtUtc)).ToList();
+    }
 }

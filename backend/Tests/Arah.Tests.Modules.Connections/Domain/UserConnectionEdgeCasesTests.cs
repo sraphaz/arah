@@ -113,4 +113,51 @@ public sealed class UserConnectionEdgeCasesTests
         var removed = UserConnection.FromPersistence(id, UserA, UserB, ConnectionStatus.Removed, null, now, now, now, now, now);
         Assert.Equal(ConnectionStatus.Removed, removed.Status);
     }
+
+    [Fact]
+    public void Cancel_WhenPending_EndsAsRemoved()
+    {
+        var c = UserConnection.CreatePending(Guid.NewGuid(), UserA, UserB, null, DateTime.UtcNow);
+        c.Cancel(DateTime.UtcNow);
+        Assert.Equal(ConnectionStatus.Removed, c.Status);
+        Assert.False(c.IsActive);
+        Assert.Throws<InvalidOperationException>(() => c.Cancel(DateTime.UtcNow));
+    }
+
+    [Fact]
+    public void End_WhenAcceptedOrPending_EndsAndIsIdempotent()
+    {
+        var c = UserConnection.CreatePending(Guid.NewGuid(), UserA, UserB, null, DateTime.UtcNow);
+        c.Accept(DateTime.UtcNow);
+        c.End(DateTime.UtcNow);
+        Assert.Equal(ConnectionStatus.Removed, c.Status);
+        c.End(DateTime.UtcNow);
+        Assert.Equal(ConnectionStatus.Removed, c.Status);
+    }
+
+    [Fact]
+    public void Reopen_AfterReject_BecomesPendingAgain_AndCanFlipDirection()
+    {
+        var c = UserConnection.CreatePending(Guid.NewGuid(), UserA, UserB, TerritoryId, DateTime.UtcNow.AddDays(-1));
+        c.Reject(DateTime.UtcNow.AddDays(-1));
+        var now = DateTime.UtcNow;
+
+        c.Reopen(UserB, UserA, null, now);
+
+        Assert.Equal(ConnectionStatus.Pending, c.Status);
+        Assert.Equal(UserB, c.RequesterUserId);
+        Assert.Equal(UserA, c.TargetUserId);
+        Assert.Null(c.TerritoryId);
+        Assert.Null(c.RespondedAtUtc);
+        Assert.Equal(now, c.RequestedAtUtc);
+    }
+
+    [Fact]
+    public void Reopen_WhenActiveOrOtherPair_Throws()
+    {
+        var c = UserConnection.CreatePending(Guid.NewGuid(), UserA, UserB, null, DateTime.UtcNow);
+        Assert.Throws<InvalidOperationException>(() => c.Reopen(UserA, UserB, null, DateTime.UtcNow));
+        c.Reject(DateTime.UtcNow);
+        Assert.Throws<ArgumentException>(() => c.Reopen(UserA, Guid.NewGuid(), null, DateTime.UtcNow));
+    }
 }

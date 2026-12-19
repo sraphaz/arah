@@ -315,6 +315,39 @@
   "connectionRequestIncoming": "Solicitação recebida",
   "connectionRequestOutgoing": "Solicitação enviada",
   "activeConnection": "Conexão ativa",
+  "connectionsReceivedSection": "Pedidos recebidos",
+  "connectionsSentSection": "Pedidos enviados",
+  "connectionsFriendsSection": "Suas conexões",
+  "connectionIncomingSubtitle": "Quer se conectar com você",
+  "connectionSentSubtitle": "Aguardando resposta",
+  "connectionAccept": "Aceitar",
+  "connectionDecline": "Recusar",
+  "connectionCancelRequest": "Cancelar pedido",
+  "connectionRemove": "Desfazer conexão",
+  "connectionKeep": "Manter",
+  "connectionCancelled": "Pedido cancelado.",
+  "connectionRemoved": "Conexão desfeita.",
+  "connectionSince": "Conectados desde {value}",
+  "@connectionSince": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "connectionCancelConfirm": "Cancelar o pedido de conexão para {value}?",
+  "@connectionCancelConfirm": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "connectionRemoveConfirm": "Desfazer a conexão com {value}? Vocês podem se conectar de novo depois.",
+  "@connectionRemoveConfirm": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+
+
+
   "errorAccept": "Erro ao aceitar.",
   "errorReject": "Erro ao rejeitar.",
   "errorRemove": "Erro ao remover.",
@@ -865,7 +898,7 @@
   "privacyWhoCanAddMe": "Quem pode me adicionar",
   "privacyAddAnyone": "Qualquer pessoa",
   "privacyAddResidents": "Só moradores",
-  "privacyAddConnections": "Só quem eu já adicionei",
+  "privacyAddConnections": "Só amigos de amigos",
   "privacyAddNobody": "Ninguém",
   "privacyWhoCanSee": "Quem vê minhas conexões",
   "privacySeeOnlyMe": "Só eu",

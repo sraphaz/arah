@@ -164,4 +164,116 @@ public sealed class ConnectionServiceTests
         Assert.Contains(asDirectory, u => u.Id == friend.Id);
         Assert.Contains(self, u => u.Id == me.Id);
     }
+
+    private static async Task<Guid> ConnectAsync(ConnectionService service, Guid a, Guid b)
+    {
+        var req = await service.RequestConnectionAsync(a, b, null, CancellationToken.None);
+        Assert.True(req.IsSuccess, req.Error);
+        var acc = await service.AcceptConnectionAsync(req.Value!.Id, b, CancellationToken.None);
+        Assert.True(acc.IsSuccess, acc.Error);
+        return req.Value.Id;
+    }
+
+    [Fact]
+    public async Task ConnectionsOnly_AllowsFriendsOfFriends_AndRefusesStrangers()
+    {
+        var dataStore = new InMemoryDataStore();
+        var sharedStore = new InMemorySharedStore();
+        var service = CreateService(dataStore, sharedStore);
+        var target = sharedStore.Users[0].Id;
+        var mutual = sharedStore.Users[1].Id;
+        var stranger = sharedStore.Users[2].Id;
+        var friendOfFriend = TestIds.TestUserId1;
+
+        var settings = ConnectionPrivacySettings.CreateDefault(target, DateTime.UtcNow);
+        settings.Update(whoCanAddMe: ConnectionRequestPolicy.ConnectionsOnly);
+        dataStore.ConnectionPrivacySettings.Add(settings);
+
+        await ConnectAsync(service, mutual, target);
+        await ConnectAsync(service, friendOfFriend, mutual);
+
+        var refused = await service.RequestConnectionAsync(stranger, target, null, CancellationToken.None);
+        var allowed = await service.RequestConnectionAsync(friendOfFriend, target, null, CancellationToken.None);
+
+        Assert.False(refused.IsSuccess);
+        Assert.Contains("amigos de amigos", refused.Error);
+        Assert.True(allowed.IsSuccess, allowed.Error);
+    }
+
+    [Fact]
+    public async Task CrossedRequests_AcceptingOneEndsTheOther()
+    {
+        var dataStore = new InMemoryDataStore();
+        var sharedStore = new InMemorySharedStore();
+        var service = CreateService(dataStore, sharedStore);
+        var a = sharedStore.Users[0].Id;
+        var b = sharedStore.Users[1].Id;
+
+        var first = await service.RequestConnectionAsync(a, b, null, CancellationToken.None);
+        // Pedido no sentido contrário com um já pendente: avisa para aceitar em vez de duplicar.
+        var crossed = await service.RequestConnectionAsync(b, a, null, CancellationToken.None);
+        Assert.False(crossed.IsSuccess);
+        Assert.Contains("Aceite", crossed.Error);
+
+        await service.AcceptConnectionAsync(first.Value!.Id, b, CancellationToken.None);
+        var list = await service.GetConnectionsAsync(a, null, CancellationToken.None);
+        Assert.Single(list);
+    }
+
+    [Fact]
+    public async Task VisibleConnectionCount_FollowsProfileSettings()
+    {
+        var dataStore = new InMemoryDataStore();
+        var sharedStore = new InMemorySharedStore();
+        var service = CreateService(dataStore, sharedStore);
+        var owner = sharedStore.Users[0].Id;
+        var friend = sharedStore.Users[1].Id;
+        var stranger = sharedStore.Users[2].Id;
+        await ConnectAsync(service, friend, owner);
+
+        // Padrão: só conexões veem.
+        Assert.Equal(1, await service.GetVisibleConnectionCountAsync(owner, owner, CancellationToken.None));
+        Assert.Equal(1, await service.GetVisibleConnectionCountAsync(owner, friend, CancellationToken.None));
+        Assert.Null(await service.GetVisibleConnectionCountAsync(owner, stranger, CancellationToken.None));
+        Assert.Null(await service.GetVisibleConnectionCountAsync(owner, null, CancellationToken.None));
+
+        var settings = ConnectionPrivacySettings.CreateDefault(owner, DateTime.UtcNow);
+        settings.Update(whoCanSeeMyConnections: ConnectionVisibility.Everyone);
+        dataStore.ConnectionPrivacySettings.Add(settings);
+        Assert.Equal(1, await service.GetVisibleConnectionCountAsync(owner, stranger, CancellationToken.None));
+
+        settings.Update(showConnectionsInProfile: false);
+        Assert.Null(await service.GetVisibleConnectionCountAsync(owner, friend, CancellationToken.None));
+        Assert.Equal(1, await service.GetVisibleConnectionCountAsync(owner, owner, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task UserBlockService_Block_EndsConnectionAndHidesFromSuggestions()
+    {
+        var dataStore = new InMemoryDataStore();
+        var sharedStore = new InMemorySharedStore();
+        var service = CreateService(dataStore, sharedStore);
+        var connectionRepo = new InMemoryUserConnectionRepository(dataStore);
+        var blockService = new Arah.Application.Services.UserBlockService(
+            new InMemoryUserBlockRepository(dataStore),
+            new InMemoryUserRepository(sharedStore),
+            new InMemoryAuditLogger(dataStore),
+            new InMemoryUnitOfWork(),
+            cacheService: null,
+            connectionRepository: connectionRepo);
+        var me = sharedStore.Users[0];
+        var other = sharedStore.Users[1];
+        await ConnectAsync(service, me.Id, other.Id);
+
+        var (created, error, _) = await blockService.BlockAsync(other.Id, me.Id, CancellationToken.None);
+        Assert.True(created, error);
+
+        Assert.Empty(await service.GetConnectionsAsync(me.Id, null, CancellationToken.None));
+        Assert.Empty(await service.GetConnectionsAsync(other.Id, null, CancellationToken.None));
+
+        var listed = await blockService.ListBlockedAsync(other.Id, CancellationToken.None);
+        var entry = Assert.Single(listed);
+        Assert.Equal(me.Id, entry.UserId);
+        Assert.Equal(me.DisplayName, entry.DisplayName);
+    }
 }

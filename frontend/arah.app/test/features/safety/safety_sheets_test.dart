@@ -26,6 +26,12 @@ class _FakeSafetyRepository implements SafetyRepository {
   @override
   Future<void> unblockUser(String userId) async => unblocked.add(userId);
 
+  /// O que a API devolve em GET blocks/users.
+  List<({String userId, String displayName})> remote = const [];
+
+  @override
+  Future<List<({String userId, String displayName})>> listBlockedUsers() async => remote;
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -175,5 +181,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(repo.unblocked, ['u9']);
     expect(find.text('Você não bloqueou ninguém.'), findsOneWidget);
+  });
+
+  test('lista de bloqueados vem da API e substitui a cópia do aparelho', () async {
+    SharedPreferences.setMockInitialValues({
+      blockedUsersKeyFor('me'):
+          '[{"userId":"velho","displayName":"Desbloqueado em outro celular"}]',
+    });
+    final repo = _FakeSafetyRepository()
+      ..remote = const [(userId: 'u7', displayName: 'Bloqueado no outro celular')];
+    final container = ProviderContainer(overrides: [
+      safetyRepositoryProvider.overrideWithValue(repo),
+      currentUserIdProvider.overrideWithValue('me'),
+    ]);
+    addTearDown(container.dispose);
+
+    container.read(blockedUsersProvider);
+    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(Duration.zero);
+    await container.read(blockedUsersProvider.notifier).sync();
+
+    expect(container.read(blockedUserIdsProvider), {'u7'});
+    expect(container.read(blockedUsersProvider).single.displayName, 'Bloqueado no outro celular');
   });
 }

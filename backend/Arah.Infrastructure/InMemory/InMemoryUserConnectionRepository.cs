@@ -60,6 +60,14 @@ public sealed class InMemoryUserConnectionRepository : IUserConnectionRepository
         return Task.FromResult(exists);
     }
 
+    public Task<IReadOnlyList<UserConnection>> ListBetweenAsync(Guid userId1, Guid userId2, CancellationToken cancellationToken)
+    {
+        IReadOnlyList<UserConnection> list = _dataStore.UserConnections.Where(x =>
+            (x.RequesterUserId == userId1 && x.TargetUserId == userId2) ||
+            (x.RequesterUserId == userId2 && x.TargetUserId == userId1)).ToList();
+        return Task.FromResult(list);
+    }
+
     public Task<UserConnection> AddAsync(UserConnection connection, CancellationToken cancellationToken)
     {
         _dataStore.UserConnections.Add(connection);

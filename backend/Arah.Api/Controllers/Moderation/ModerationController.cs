@@ -442,6 +442,24 @@ public sealed class ModerationController : ControllerBase
     }
 
     /// <summary>
+    /// Lista quem a pessoa bloqueou (para a tela "Contas bloqueadas" valer em qualquer aparelho).
+    /// </summary>
+    [HttpGet("blocks/users")]
+    [ProducesResponseType(typeof(IEnumerable<BlockedUserResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<IEnumerable<BlockedUserResponse>>> ListBlockedUsers(CancellationToken cancellationToken)
+    {
+        var userContext = await _currentUserAccessor.GetAsync(Request, cancellationToken);
+        if (userContext.Status != TokenStatus.Valid || userContext.User is null)
+        {
+            return Unauthorized();
+        }
+
+        var blocked = await _userBlockService.ListBlockedAsync(userContext.User.Id, cancellationToken);
+        return Ok(blocked.Select(b => new BlockedUserResponse(b.UserId, b.DisplayName, b.BlockedAtUtc)));
+    }
+
+    /// <summary>
     /// Remove o bloqueio de um usuário.
     /// </summary>
     [HttpDelete("blocks/users/{userId:guid}")]

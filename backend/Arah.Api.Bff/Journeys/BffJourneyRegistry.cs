@@ -264,7 +264,7 @@ public static class BffJourneyRegistry
                 new("request", "POST", "Envia solicitação de conexão. Body: targetUserId. Query: territoryId."),
                 new("{connectionId}/accept", "POST", "Aceita solicitação de conexão."),
                 new("{connectionId}/reject", "POST", "Rejeita solicitação."),
-                new("{connectionId}", "DELETE", "Remove conexão.")
+                new("{connectionId}", "DELETE", "Desfaz conexão aceita ou cancela pedido enviado.")
             },
             [Territories] = new List<JourneyEndpoint>
             {
@@ -460,6 +460,7 @@ public static class BffJourneyRegistry
             },
             [Blocks] = new List<JourneyEndpoint>
             {
+                new("users", "GET", "Lista quem o usuário bloqueou (nome e data)."),
                 new("users/{userId}", "POST", "Bloqueia um usuário."),
                 new("users/{userId}", "DELETE", "Desbloqueia um usuário.")
             },

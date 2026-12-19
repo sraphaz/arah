@@ -1,23 +1,33 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/providers/app_providers.dart';
+import '../../../auth/presentation/providers/auth_state_provider.dart';
 import '../../../../core/providers/territory_provider.dart';
 import '../../data/models/connection_item.dart';
 import '../../data/models/connection_user.dart';
 import '../../data/repositories/connections_repository.dart';
+import 'connection_privacy_provider.dart';
 
 class ConnectionsState {
   const ConnectionsState({
     this.accepted = const [],
-    this.pending = const [],
+    this.incoming = const [],
+    this.outgoing = const [],
     this.isLoading = false,
     this.error,
   });
 
+  /// Conexões aceitas.
   final List<ConnectionItem> accepted;
-  final List<ConnectionItem> pending;
+
+  /// Pedidos que chegaram e esperam resposta.
+  final List<ConnectionItem> incoming;
+
+  /// Pedidos enviados ainda sem resposta (dá para cancelar).
+  final List<ConnectionItem> outgoing;
   final bool isLoading;
   final Object? error;
+
+  bool get isEmpty => accepted.isEmpty && incoming.isEmpty && outgoing.isEmpty;
 }
 
 class ConnectionsNotifier extends StateNotifier<ConnectionsState> {
@@ -27,24 +37,30 @@ class ConnectionsNotifier extends StateNotifier<ConnectionsState> {
 
   final Ref _ref;
 
-  ConnectionsRepository get _repository =>
-      ConnectionsRepository(client: _ref.read(bffClientProvider));
+  ConnectionsRepository get _repository => _ref.read(connectionsRepositoryProvider);
 
   Future<void> refresh() async {
     state = ConnectionsState(
       accepted: state.accepted,
-      pending: state.pending,
+      incoming: state.incoming,
+      outgoing: state.outgoing,
       isLoading: true,
-      error: null,
     );
     try {
-      final territoryId = _ref.read(selectedTerritoryIdValueProvider);
-      final accepted = await _repository.listConnections(
-        territoryId: territoryId,
-        status: 'Accepted',
+      // Conexões são da pessoa, não do território: lista todas (aceitas e pendentes).
+      final items = await _repository.listConnections();
+      final me = _ref.read(currentUserIdProvider);
+      int byName(ConnectionItem a, ConnectionItem b) =>
+          (a.otherDisplayName ?? '').toLowerCase().compareTo((b.otherDisplayName ?? '').toLowerCase());
+      int newest(ConnectionItem a, ConnectionItem b) =>
+          (b.requestedAt ?? DateTime(0)).compareTo(a.requestedAt ?? DateTime(0));
+      bool incomingFor(ConnectionItem c) =>
+          c.direction != null ? c.isIncoming : c.targetUserId == me;
+      state = ConnectionsState(
+        accepted: items.where((c) => c.isAccepted).toList()..sort(byName),
+        incoming: items.where((c) => c.isPending && incomingFor(c)).toList()..sort(newest),
+        outgoing: items.where((c) => c.isPending && !incomingFor(c)).toList()..sort(newest),
       );
-      final pending = await _repository.listPending();
-      state = ConnectionsState(accepted: accepted, pending: pending);
     } catch (e) {
       state = ConnectionsState(error: e);
     }
@@ -60,6 +76,7 @@ class ConnectionsNotifier extends StateNotifier<ConnectionsState> {
     await refresh();
   }
 
+  /// Desfaz uma conexão aceita ou cancela um pedido enviado (mesmo endpoint).
   Future<void> remove(String connectionId) async {
     await _repository.remove(connectionId);
     await refresh();

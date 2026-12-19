@@ -828,6 +828,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String get activeConnection => 'Active connection';
 
   @override
+  String get connectionsReceivedSection => 'Requests received';
+
+  @override
+  String get connectionsSentSection => 'Requests sent';
+
+  @override
+  String get connectionsFriendsSection => 'Your connections';
+
+  @override
+  String get connectionIncomingSubtitle => 'Wants to connect with you';
+
+  @override
+  String get connectionSentSubtitle => 'Waiting for a reply';
+
+  @override
+  String get connectionAccept => 'Accept';
+
+  @override
+  String get connectionDecline => 'Decline';
+
+  @override
+  String get connectionCancelRequest => 'Cancel request';
+
+  @override
+  String get connectionRemove => 'Remove connection';
+
+  @override
+  String get connectionKeep => 'Keep';
+
+  @override
+  String get connectionCancelled => 'Request cancelled.';
+
+  @override
+  String get connectionRemoved => 'Connection removed.';
+
+  @override
+  String connectionSince(String value) {
+    return 'Connected since $value';
+  }
+  @override
+  String connectionCancelConfirm(String value) {
+    return 'Cancel your connection request to $value?';
+  }
+  @override
+  String connectionRemoveConfirm(String value) {
+    return 'Remove your connection with $value? You can connect again later.';
+  }
+
+
+
+  @override
   String get errorAccept => 'Error accepting.';
 
   @override
@@ -2308,7 +2359,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyAddResidents => 'Residents only';
 
   @override
-  String get privacyAddConnections => 'Only people I added';
+  String get privacyAddConnections => 'Only friends of friends';
 
   @override
   String get privacyAddNobody => 'No one';

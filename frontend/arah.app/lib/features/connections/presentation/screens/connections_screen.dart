@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../core/config/constants.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/design_system.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../auth/presentation/providers/auth_state_provider.dart';
 import '../../data/models/connection_item.dart';
 import '../../data/models/connection_user.dart';
 import '../providers/connections_provider.dart';
@@ -63,11 +66,11 @@ class ConnectionsScreen extends ConsumerWidget {
 
   Widget _buildBody(BuildContext context, ConnectionsState state, ConnectionsNotifier notifier) {
     final l10n = AppLocalizations.of(context)!;
-    if (state.isLoading && state.accepted.isEmpty && state.pending.isEmpty) {
+    if (state.isLoading && state.isEmpty) {
       return const ArahListSkeleton();
     }
 
-    if (state.error != null && state.accepted.isEmpty && state.pending.isEmpty) {
+    if (state.error != null && state.isEmpty) {
       final error = state.error;
       return ArahPageMessage(
         child: ArahErrorState(
@@ -78,7 +81,7 @@ class ConnectionsScreen extends ConsumerWidget {
       );
     }
 
-    if (state.accepted.isEmpty && state.pending.isEmpty) {
+    if (state.isEmpty) {
       return ArahPageMessage(
         child: ArahEmptyState(
           symbol: 'group',
@@ -92,14 +95,22 @@ class ConnectionsScreen extends ConsumerWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(ArahSpace.page, ArahSpace.xs, ArahSpace.page, 96),
       children: [
-        if (state.pending.isNotEmpty) ...[
-          ArahSectionHeader(title: l10n.pending),
-          ...state.pending.map((item) => _ConnectionTile(item: item, notifier: notifier, isPending: true)),
-          const SizedBox(height: AppConstants.spacingLg),
+        if (state.incoming.isNotEmpty) ...[
+          ArahSectionHeader(title: '${l10n.connectionsReceivedSection} · ${state.incoming.length}'),
+          for (final item in state.incoming)
+            _ConnectionTile(item: item, notifier: notifier, kind: _TileKind.incoming),
+          const SizedBox(height: ArahSpace.lg),
         ],
         if (state.accepted.isNotEmpty) ...[
-          if (state.pending.isNotEmpty) ArahSectionHeader(title: l10n.connections),
-          ...state.accepted.map((item) => _ConnectionTile(item: item, notifier: notifier)),
+          ArahSectionHeader(title: '${l10n.connectionsFriendsSection} · ${state.accepted.length}'),
+          for (final item in state.accepted)
+            _ConnectionTile(item: item, notifier: notifier, kind: _TileKind.accepted),
+          const SizedBox(height: ArahSpace.lg),
+        ],
+        if (state.outgoing.isNotEmpty) ...[
+          ArahSectionHeader(title: '${l10n.connectionsSentSection} · ${state.outgoing.length}'),
+          for (final item in state.outgoing)
+            _ConnectionTile(item: item, notifier: notifier, kind: _TileKind.outgoing),
         ],
       ],
     );
@@ -236,11 +247,7 @@ class _ConnectionSearchSheetState extends ConsumerState<_ConnectionSearchSheet> 
                       itemBuilder: (context, index) {
                         final user = _results[index];
                         return ListTile(
-                          leading: CircleAvatar(
-                            child: Text(
-                              user.displayName.isNotEmpty ? user.displayName[0].toUpperCase() : '?',
-                            ),
-                          ),
+                          leading: ArahAvatar(name: user.displayName, size: 40),
                           title: Text(user.displayName),
                           trailing: FilledButton.tonal(
                             onPressed: () => widget.onRequest(user.id),
@@ -257,83 +264,139 @@ class _ConnectionSearchSheetState extends ConsumerState<_ConnectionSearchSheet> 
   }
 }
 
-class _ConnectionTile extends StatelessWidget {
+enum _TileKind { incoming, outgoing, accepted }
+
+/// Uma pessoa na lista: nome e inicial, o que está acontecendo e a ação que cabe.
+class _ConnectionTile extends ConsumerStatefulWidget {
   const _ConnectionTile({
     required this.item,
     required this.notifier,
-    this.isPending = false,
+    required this.kind,
   });
 
   final ConnectionItem item;
   final ConnectionsNotifier notifier;
-  final bool isPending;
+  final _TileKind kind;
+
+  @override
+  ConsumerState<_ConnectionTile> createState() => _ConnectionTileState();
+}
+
+class _ConnectionTileState extends ConsumerState<_ConnectionTile> {
+  bool _busy = false;
+
+  Future<void> _run(Future<void> Function() action, String fallbackError, {String? done}) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await action();
+      if (mounted && done != null) showSuccessSnackBar(context, done);
+    } catch (e) {
+      if (mounted) {
+        showErrorSnackBar(context, e is ApiException ? e.userMessage : fallbackError);
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<bool> _confirm(String message, String confirmLabel) async {
+    final l10n = AppLocalizations.of(context)!;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        content: Text(message),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.connectionKeep)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(confirmLabel)),
+        ],
+      ),
+    );
+    return ok == true;
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Card(
-      margin: const EdgeInsets.only(bottom: AppConstants.spacingSm),
-      child: ListTile(
-        leading: CircleAvatar(child: Text(item.isIncoming ? '←' : '→')),
-        title: Text(
-          isPending
-              ? (item.isIncoming ? l10n.connectionRequestIncoming : l10n.connectionRequestOutgoing)
-              : l10n.activeConnection,
+    final item = widget.item;
+    final me = ref.watch(currentUserIdProvider);
+    final otherId = item.otherIdFor(me);
+    final rawName = item.otherDisplayName?.trim() ?? '';
+    final name = rawName.isNotEmpty ? rawName : l10n.someone;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+
+    final String subtitle;
+    switch (widget.kind) {
+      case _TileKind.incoming:
+        subtitle = l10n.connectionIncomingSubtitle;
+      case _TileKind.outgoing:
+        subtitle = l10n.connectionSentSubtitle;
+      case _TileKind.accepted:
+        final since = item.respondedAt ?? item.requestedAt;
+        subtitle = since == null
+            ? l10n.activeConnection
+            : l10n.connectionSince(DateFormat.yMMMM(locale).format(since.toLocal()));
+    }
+
+    final Widget? trailing = switch (widget.kind) {
+      _TileKind.incoming => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ArahButton(
+              label: l10n.connectionDecline,
+              kind: ArahButtonKind.ghost,
+              size: ArahButtonSize.sm,
+              onPressed: _busy
+                  ? null
+                  : () => _run(() => widget.notifier.reject(item.id), l10n.errorReject),
+            ),
+            const SizedBox(width: ArahSpace.xs),
+            ArahButton(
+              label: l10n.connectionAccept,
+              size: ArahButtonSize.sm,
+              loading: _busy,
+              onPressed: _busy
+                  ? null
+                  : () => _run(() => widget.notifier.accept(item.id), l10n.errorAccept),
+            ),
+          ],
         ),
-        subtitle: Text(l10n.statusLabel(item.status)),
-        trailing: isPending && item.isIncoming
-            ? Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.check),
-                    onPressed: () async {
-                      try {
-                        await notifier.accept(item.id);
-                      } catch (e) {
-                        if (context.mounted) {
-                          showErrorSnackBar(
-                            context,
-                            e is ApiException ? e.userMessage : l10n.errorAccept,
-                          );
-                        }
-                      }
-                    },
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.close),
-                    onPressed: () async {
-                      try {
-                        await notifier.reject(item.id);
-                      } catch (e) {
-                        if (context.mounted) {
-                          showErrorSnackBar(
-                            context,
-                            e is ApiException ? e.userMessage : l10n.errorReject,
-                          );
-                        }
-                      }
-                    },
-                  ),
-                ],
-              )
-            : !isPending
-                ? IconButton(
-                    icon: const Icon(Icons.person_remove_outlined),
-                    onPressed: () async {
-                      try {
-                        await notifier.remove(item.id);
-                      } catch (e) {
-                        if (context.mounted) {
-                          showErrorSnackBar(
-                            context,
-                            e is ApiException ? e.userMessage : l10n.errorRemove,
-                          );
-                        }
-                      }
-                    },
-                  )
-                : null,
+      _TileKind.outgoing => ArahButton(
+          label: l10n.connectionCancelRequest,
+          kind: ArahButtonKind.secondary,
+          size: ArahButtonSize.sm,
+          loading: _busy,
+          onPressed: _busy
+              ? null
+              : () async {
+                  if (!await _confirm(l10n.connectionCancelConfirm(name), l10n.connectionCancelRequest)) return;
+                  await _run(() => widget.notifier.remove(item.id), l10n.errorRemove,
+                      done: l10n.connectionCancelled);
+                },
+        ),
+      _TileKind.accepted => IconButton(
+          tooltip: l10n.connectionRemove,
+          icon: ArahMaterialSymbol('close', size: 20, color: context.appColors.onSurfaceVariant),
+          onPressed: _busy
+              ? null
+              : () async {
+                  if (!await _confirm(l10n.connectionRemoveConfirm(name), l10n.connectionRemove)) return;
+                  await _run(() => widget.notifier.remove(item.id), l10n.errorRemove,
+                      done: l10n.connectionRemoved);
+                },
+        ),
+    };
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: ArahSpace.sm),
+      child: ArahListItem(
+        leading: ArahAvatar(name: name, size: 44),
+        title: name,
+        subtitle: subtitle,
+        trailing: trailing,
+        onTap: otherId.isEmpty
+            ? null
+            : () => context.push('/people/$otherId?name=${Uri.encodeQueryComponent(name)}'),
       ),
     );
   }

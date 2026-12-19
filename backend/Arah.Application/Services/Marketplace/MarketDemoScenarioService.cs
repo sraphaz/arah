@@ -119,12 +119,14 @@ public sealed class MarketDemoScenarioService
 
         var now = _clock();
 
-        // Mercado ligado (mantém as outras funções já ligadas).
+        // Mercado ligado (mantém as outras funções já ligadas). Grava e confirma já, como a tela de funções
+        // do território faz: no piloto o Mercado não ficou ligado quando a gravação ia junto com o resto.
         var flags = _flags.GetEnabledFlags(territoryId).ToList();
         if (!flags.Contains(FeatureFlag.MarketplaceEnabled))
         {
             flags.Add(FeatureFlag.MarketplaceEnabled);
             _flags.SetEnabledFlags(territoryId, flags);
+            await _unitOfWork.CommitAsync(cancellationToken);
         }
 
         // Taxa de 8% só onde o território ainda não definiu a sua.

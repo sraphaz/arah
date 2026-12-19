@@ -11,9 +11,12 @@ import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/arah_loading_indicator.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/utils/status_words.dart';
+import '../../data/models/market_fees.dart';
 import '../../data/models/store_product.dart';
+import '../providers/market_fees_provider.dart';
 import '../providers/marketplace_provider.dart';
 import '../../data/place_claims.dart';
+import 'market_fee_text.dart';
 import 'place_picker.dart';
 import 'store_activity_section.dart';
 import '../../../fiscal/presentation/merchant_fiscal_providers.dart';
@@ -132,6 +135,7 @@ class _MyStoreTabState extends ConsumerState<MyStoreTab> {
       ('sell', l10n.storeBenefitListTitle, l10n.storeBenefitListBody),
       ('account_balance_wallet', l10n.storeBenefitPixTitle, l10n.storeBenefitPixBody),
       ('verified_user', l10n.storeBenefitLocalTitle, l10n.storeBenefitLocalBody),
+      ('savings', l10n.storeBenefitNoFeeTitle, l10n.storeBenefitNoFeeBody),
     ];
     return [
       ArahCard(
@@ -282,6 +286,7 @@ class _MyStoreTabState extends ConsumerState<MyStoreTab> {
               onChanged: (value) => _setPayments(value),
             ),
           ),
+          if (territoryId != null && territoryId.isNotEmpty) _FeeRow(territoryId: territoryId),
           _FiscalRow(storeId: store.id),
           ArahSettingsRow(
             symbol: 'account_balance_wallet',
@@ -458,6 +463,65 @@ class _ProductRow extends StatelessWidget {
 }
 
 /// Cadastro fiscal da loja em Minha loja: aparece quando o território exige ou quando já foi enviado.
+/// Taxa do Mercado no território: sem mensalidade, só sobre venda confirmada pelo app.
+/// Toque abre a divisão da taxa. Sem resposta do servidor, a linha não aparece.
+class _FeeRow extends ConsumerWidget {
+  const _FeeRow({required this.territoryId});
+
+  final String territoryId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final fees = ref.watch(marketFeesProvider(territoryId)).valueOrNull;
+    if (fees == null) return const SizedBox.shrink();
+    return ArahSettingsRow(
+      symbol: 'percent',
+      tone: ArahTone.canopy,
+      label: l10n.storeFeeTitle,
+      detail: marketFeeSentence(context, fees),
+      onTap: () => _explain(context, fees),
+    );
+  }
+
+  void _explain(BuildContext context, MarketFees fees) {
+    final l10n = AppLocalizations.of(context)!;
+    final lang = Localizations.localeOf(context).languageCode;
+    final sentence = marketFeeSentence(context, fees);
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(ArahSpace.page, 0, ArahSpace.page, ArahSpace.xl),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.storeFeeTitle, style: ctx.type.cardTitle),
+              const SizedBox(height: ArahSpace.md),
+              Text(sentence, style: ctx.type.body),
+              if (fees.hasSplit) ...[
+                const SizedBox(height: ArahSpace.sm),
+                Text(
+                  l10n.storeFeeSplit(
+                    percentLabel(fees.territoryFundPercent!, languageCode: lang),
+                    percentLabel(fees.implementerPercent!, languageCode: lang),
+                    percentLabel(fees.platformPercent!, languageCode: lang),
+                  ),
+                  style: ctx.type.body,
+                ),
+              ],
+              const SizedBox(height: ArahSpace.sm),
+              Text(l10n.storeFeeOffApp, style: ctx.type.small),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Lugar do mapa ligado à loja: o pedido mais recente e o que a curadoria decidiu. Toque abre a escolha
 /// do lugar (sem pedido ou recusado). Sem resposta do servidor, a linha não aparece.
 class _PlaceClaimRow extends ConsumerWidget {

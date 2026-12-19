@@ -4,6 +4,7 @@ class SellerSale {
     required this.id,
     required this.netAmountInCents,
     required this.grossAmountInCents,
+    this.platformFeeInCents = 0,
     required this.currency,
     required this.status,
     required this.createdAt,
@@ -12,6 +13,9 @@ class SellerSale {
   final String id;
   final int netAmountInCents;
   final int grossAmountInCents;
+
+  /// Taxa da Arah nesta venda, descontada no repasse.
+  final int platformFeeInCents;
   final String currency;
 
   /// Pending | ReadyForPayout | ProcessingPayout | Paid | Failed | Canceled
@@ -29,6 +33,7 @@ class SellerSale {
       id: id,
       netAmountInCents: _cents(json['netAmountInCents']),
       grossAmountInCents: _cents(json['grossAmountInCents']),
+      platformFeeInCents: _cents(json['platformFeeInCents']),
       currency: json['currency']?.toString() ?? 'BRL',
       status: json['status']?.toString() ?? '',
       createdAt: DateTime.tryParse(json['createdAtUtc']?.toString() ?? '') ??

@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — Repasse só depois da venda confirmada; taxa cobrada uma vez (2026-12-19)
+
+- **Taxa cobrada duas vezes**: o total do pedido somava a taxa ao preço e o repasse também a descontava de quem vende. Agora quem compra paga o preço anunciado e a taxa sai só da parte da loja.
+- **Venda pendente ficava presa**: com prazo de retenção no território, a venda paga nunca saía de "aguardando liberação". Agora ela fica confirmada quando passa o prazo para reclamar sem estorno, ou na hora em que quem comprou toca **"Recebi o pedido"**, e entra no próximo repasse.
+- **Minhas compras** (Perfil): compras pagas com a loja, o valor e o botão "Recebi o pedido". API `POST api/v1/transactions/{id}/confirm-received` (só quem comprou) e `GET api/v1/users/me/purchases` com `storeName` e `awaitingReceipt`.
+
 ### Corrigido — Sessão no navegador, alerta vencido e Métricas (2026-12-19)
 
 - **Sessão não cai mais com várias abas**: o refresh token é de uso único e fica no armazenamento do navegador; quando outra aba da mesma conta renova primeiro, esta espera e passa a usar a sessão nova em vez de sair e revogar a renovação da outra. Sair da conta de propósito continua encerrando a sessão em todas as abas. Falha passageira ao renovar (sem rede, servidor acordando, 5xx) não tira a pessoa da conta nem ao abrir o app.

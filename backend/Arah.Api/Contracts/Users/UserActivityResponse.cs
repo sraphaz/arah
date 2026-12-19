@@ -26,13 +26,17 @@ public sealed record UserEventActivityResponse(
     string Status,
     DateTime CreatedAtUtc);
 
+/// <param name="AwaitingReceipt">A venda ainda espera "recebi o pedido" (ou o fim do prazo de reclamação).</param>
 public sealed record UserPurchaseActivityResponse(
     Guid Id,
     Guid TerritoryId,
     decimal TotalAmount,
     string Currency,
     string Status,
-    DateTime CreatedAtUtc);
+    DateTime CreatedAtUtc,
+    Guid? StoreId = null,
+    string? StoreName = null,
+    bool AwaitingReceipt = false);
 
 public sealed record UserSaleActivityResponse(
     Guid Id,

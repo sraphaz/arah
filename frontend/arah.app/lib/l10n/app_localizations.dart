@@ -1034,6 +1034,60 @@ abstract class AppLocalizations {
   /// **'Assinaturas'**
   String get subscriptions;
 
+  /// No description provided for @purchasesTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Minhas compras'**
+  String get purchasesTitle;
+
+  /// No description provided for @purchasesEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você ainda não comprou pelo app.'**
+  String get purchasesEmpty;
+
+  /// No description provided for @purchasesLoadError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar suas compras.'**
+  String get purchasesLoadError;
+
+  /// No description provided for @purchaseReceivedButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recebi o pedido'**
+  String get purchaseReceivedButton;
+
+  /// No description provided for @purchaseReceivedHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirme quando receber. Se não confirmar, a compra conta como recebida depois do prazo para reclamar.'**
+  String get purchaseReceivedHint;
+
+  /// No description provided for @purchaseReceivedDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recebido'**
+  String get purchaseReceivedDone;
+
+  /// No description provided for @purchaseReceivedThanks.
+  ///
+  /// In pt, this message translates to:
+  /// **'Obrigado! A loja recebe o pagamento no próximo repasse.'**
+  String get purchaseReceivedThanks;
+
+  /// No description provided for @purchaseReceivedError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível confirmar agora.'**
+  String get purchaseReceivedError;
+
+  /// No description provided for @purchaseStoreFallback.
+  ///
+  /// In pt, this message translates to:
+  /// **'Loja do Mercado'**
+  String get purchaseStoreFallback;
+
   /// No description provided for @connections.
   ///
   /// In pt, this message translates to:

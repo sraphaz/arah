@@ -58,6 +58,9 @@ public sealed record TransactionConfirmPaymentResponse(
     DateTime PaidAtUtc,
     bool AlreadyPaid);
 
+/// <summary>"Recebi o pedido": released = a venda foi confirmada agora (false se já estava liberada, paga ou estornada).</summary>
+public sealed record TransactionConfirmReceivedResponse(Guid TransactionId, bool Released);
+
 public sealed record ConsolidatedPayoutLineResponse(string Recipient, decimal Amount);
 
 public sealed record ConsolidatedPayoutResponse(

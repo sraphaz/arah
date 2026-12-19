@@ -59,6 +59,16 @@ acceptance:
     status: covered
     covered_by: "FullyQualifiedName~MerchantsAndWalletsControllerTests|FullyQualifiedName~MerchantsController"
 
+  - id: AC-55-12
+    then: "Venda paga fica pendente até o prazo de reclamação do território (RetentionPeriodDays) ou até o comprador confirmar o recebimento; só então entra no repasse"
+    status: covered
+    covered_by: "FullyQualifiedName~SellerSaleConfirmation"
+
+  - id: AC-55-13
+    then: "Quem compra paga o preço anunciado; a taxa sai só da parte de quem vende (não é somada ao total do pedido)"
+    status: covered
+    covered_by: "FullyQualifiedName~MarketplaceServiceTests"
+
 harness:
   commands:
     - "dotnet build Arah.sln --configuration Release"
@@ -69,6 +79,7 @@ harness:
     - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~TerritoryPayoutsController"
     - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~FeeSplitRule"
     - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~MerchantsAndWalletsControllerTests"
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~SellerSaleConfirmation"
   agents:
     - backend
     - spec-steward

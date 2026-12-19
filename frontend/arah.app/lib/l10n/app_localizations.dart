@@ -4118,6 +4118,30 @@ abstract class AppLocalizations {
   /// **'Venda combinada pelo chat e paga por fora não tem taxa.'**
   String get storeFeeOffApp;
 
+  /// No description provided for @feeItemProducts.
+  ///
+  /// In pt, this message translates to:
+  /// **'Produtos'**
+  String get feeItemProducts;
+
+  /// No description provided for @feeItemServices.
+  ///
+  /// In pt, this message translates to:
+  /// **'Serviços'**
+  String get feeItemServices;
+
+  /// No description provided for @feePerUnit.
+  ///
+  /// In pt, this message translates to:
+  /// **'{amount} por unidade'**
+  String feePerUnit(String amount);
+
+  /// No description provided for @storeFeeDetailList.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem mensalidade. Taxa só sobre venda confirmada pelo app, descontada no repasse: {list}.'**
+  String storeFeeDetailList(String list);
+
   /// No description provided for @saleFeeLine.
   ///
   /// In pt, this message translates to:

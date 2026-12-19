@@ -853,6 +853,10 @@
     }
   },
   "storeFeeOffApp": "Venda combinada pelo chat e paga por fora não tem taxa.",
+  "feeItemProducts": "Produtos",
+  "feeItemServices": "Serviços",
+  "feePerUnit": "{amount} por unidade",
+  "@feePerUnit": {"placeholders": {"amount": {"type": "String"}}},
   "saleFeeLine": "{status} · taxa {fee}",
   "@saleFeeLine": {"placeholders": {"status": {"type": "String"}, "fee": {"type": "String"}}},
 
@@ -1071,6 +1075,9 @@
       "name": {}
     }
   },
+  "storeFeeDetailList": "Sem mensalidade. Taxa só sobre venda confirmada pelo app, descontada no repasse: {list}.",
+  "@storeFeeDetailList": {"placeholders": {"list": {"type": "String"}}},
+
   "entryFirstTitle": "Você é a primeira pessoa do Arah em {name}",
   "@entryFirstTitle": {
     "placeholders": {

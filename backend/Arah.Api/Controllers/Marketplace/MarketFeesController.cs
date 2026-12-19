@@ -42,7 +42,7 @@ public sealed class MarketFeesController : ControllerBase
                     f.ItemType.ToString().ToUpperInvariant(),
                     f.Mode.ToString().ToUpperInvariant(),
                     f.Percent,
-                    f.FixedAmountInCents,
+                    f.FixedAmount,
                     f.Currency))
                 .ToList(),
             overview.Split is null

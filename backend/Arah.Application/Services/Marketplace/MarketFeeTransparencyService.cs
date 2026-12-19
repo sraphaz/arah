@@ -4,7 +4,8 @@ using Arah.Modules.Marketplace.Domain;
 namespace Arah.Application.Services;
 
 /// <summary>Taxa de um tipo de item no território, como o vendedor e o comprador a leem.</summary>
-public sealed record MarketFeeEntry(ItemType ItemType, PlatformFeeMode Mode, decimal? Percent, long? FixedAmountInCents, string? Currency);
+/// <remarks>Percent em pontos percentuais (8 = 8%); FixedAmount por unidade, na moeda, com a precisão gravada (o checkout multiplica pela quantidade).</remarks>
+public sealed record MarketFeeEntry(ItemType ItemType, PlatformFeeMode Mode, decimal? Percent, decimal? FixedAmount, string? Currency);
 
 /// <summary>Como a taxa se divide entre implementador local, fundo do território e plataforma.</summary>
 public sealed record MarketFeeSplit(decimal ImplementerPercent, decimal TerritoryFundPercent, decimal PlatformPercent);
@@ -48,8 +49,7 @@ public sealed class MarketFeeTransparencyService
     {
         // FeeValue em fração (0,08 = 8%); exposto em pontos percentuais.
         PlatformFeeMode.Percentage => new MarketFeeEntry(
-            config.ItemType, config.FeeMode, Math.Round(config.FeeValue * 100m, 2, MidpointRounding.ToEven), null, config.Currency),
-        _ => new MarketFeeEntry(
-            config.ItemType, config.FeeMode, null, (long)Math.Round(config.FeeValue * 100m, 0, MidpointRounding.ToEven), config.Currency)
+            config.ItemType, config.FeeMode, config.FeeValue * 100m, null, config.Currency),
+        _ => new MarketFeeEntry(config.ItemType, config.FeeMode, null, config.FeeValue, config.Currency)
     };
 }

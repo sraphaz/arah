@@ -158,22 +158,44 @@ void main() {
     expect(find.textContaining('Aguardando liberação · taxa'), findsOneWidget);
   });
 
+  testWidgets('taxas diferentes por tipo aparecem uma a uma', (tester) async {
+    const state = MarketplaceState(
+      myStore: MyStore(id: 's1', territoryId: 't1', displayName: 'Peixaria da Marta', status: 'ACTIVE'),
+    );
+    await tester.pumpWidget(_app(state, extra: [
+      selectedTerritoryIdValueProvider.overrideWithValue('t1'),
+      marketFeesProvider.overrideWith((ref, id) async => const MarketFees(fees: [
+            MarketFee(itemType: 'PRODUCT', isPercentage: true, percent: 8),
+            MarketFee(itemType: 'SERVICE', isPercentage: false, fixedAmount: 2.5),
+          ])),
+      storeSalesProvider.overrideWith((ref, id) async => const []),
+      receivedInquiriesProvider.overrideWith((ref, id) async => const []),
+    ]));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Produtos: 8% · Serviços:'), findsOneWidget);
+    expect(find.textContaining('por unidade'), findsOneWidget);
+  });
+
   test('percentLabel usa vírgula em português e ponto em inglês', () {
     expect(percentLabel(8), '8');
     expect(percentLabel(7.5), '7,5');
     expect(percentLabel(7.5, languageCode: 'en'), '7.5');
+    expect(percentLabel(8.25), '8,25');
+    expect(percentLabel(8.2), '8,2');
   });
 
   test('MarketFees lê taxas, divisão e assinatura', () {
     final fees = MarketFees.fromJson({
       'fees': [
         {'itemType': 'PRODUCT', 'mode': 'PERCENTAGE', 'percent': 8, 'currency': 'BRL'},
-        {'itemType': 'SERVICE', 'mode': 'FIXED', 'fixedAmountInCents': 250},
+        {'itemType': 'SERVICE', 'mode': 'FIXED', 'fixedAmount': 2.505},
       ],
       'split': {'implementerPercent': 40, 'territoryFundPercent': 30, 'platformPercent': 30},
       'subscriptionRequired': false,
     });
-    expect(fees.productPercent, 8);
+    expect(fees.uniformPercent, isNull);
+    expect(fees.fees.last.fixedAmount, 2.505);
     expect(fees.hasSplit, isTrue);
     expect(fees.subscriptionRequired, isFalse);
     expect(MarketFees.fromJson(null).fees, isEmpty);

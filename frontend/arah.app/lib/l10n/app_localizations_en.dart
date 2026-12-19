@@ -2153,6 +2153,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeFeeOffApp => 'Sales arranged in chat and paid outside the app have no fee.';
 
   @override
+  String get feeItemProducts => 'Products';
+
+  @override
+  String get feeItemServices => 'Services';
+
+  @override
+  String feePerUnit(String amount) {
+    return '${amount} per unit';
+  }
+  @override
+  String storeFeeDetailList(String list) {
+    return 'No monthly fee. A fee only on sales confirmed in the app, taken from your payout: ${list}.';
+  }
+
+
+  @override
   String saleFeeLine(String status, String fee) {
     return '${status} · fee ${fee}';
   }

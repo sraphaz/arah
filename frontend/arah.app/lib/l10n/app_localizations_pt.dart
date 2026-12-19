@@ -2161,6 +2161,22 @@ class AppLocalizationsPt extends AppLocalizations {
   String get storeFeeOffApp => 'Venda combinada pelo chat e paga por fora não tem taxa.';
 
   @override
+  String get feeItemProducts => 'Produtos';
+
+  @override
+  String get feeItemServices => 'Serviços';
+
+  @override
+  String feePerUnit(String amount) {
+    return '${amount} por unidade';
+  }
+  @override
+  String storeFeeDetailList(String list) {
+    return 'Sem mensalidade. Taxa só sobre venda confirmada pelo app, descontada no repasse: ${list}.';
+  }
+
+
+  @override
   String saleFeeLine(String status, String fee) {
     return '${status} · taxa ${fee}';
   }

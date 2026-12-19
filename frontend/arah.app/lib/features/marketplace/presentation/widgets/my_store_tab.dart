@@ -15,6 +15,7 @@ import '../../data/models/market_fees.dart';
 import '../../data/models/store_product.dart';
 import '../providers/market_fees_provider.dart';
 import '../providers/marketplace_provider.dart';
+import 'market_fee_text.dart';
 import 'store_activity_section.dart';
 import '../../../fiscal/presentation/merchant_fiscal_providers.dart';
 import '../../../fiscal/presentation/merchant_fiscal_screen.dart';
@@ -459,22 +460,19 @@ class _FeeRow extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final fees = ref.watch(marketFeesProvider(territoryId)).valueOrNull;
     if (fees == null) return const SizedBox.shrink();
-    final lang = Localizations.localeOf(context).languageCode;
-    final percent = fees.productPercent;
     return ArahSettingsRow(
       symbol: 'percent',
       tone: ArahTone.canopy,
       label: l10n.storeFeeTitle,
-      detail: percent == null
-          ? l10n.storeFeeDetailNoRate
-          : l10n.storeFeeDetail(percentLabel(percent, languageCode: lang)),
-      onTap: () => _explain(context, fees, lang),
+      detail: marketFeeSentence(context, fees),
+      onTap: () => _explain(context, fees),
     );
   }
 
-  void _explain(BuildContext context, MarketFees fees, String lang) {
+  void _explain(BuildContext context, MarketFees fees) {
     final l10n = AppLocalizations.of(context)!;
-    final percent = fees.productPercent;
+    final lang = Localizations.localeOf(context).languageCode;
+    final sentence = marketFeeSentence(context, fees);
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -487,12 +485,7 @@ class _FeeRow extends ConsumerWidget {
             children: [
               Text(l10n.storeFeeTitle, style: ctx.type.cardTitle),
               const SizedBox(height: ArahSpace.md),
-              Text(
-                percent == null
-                    ? l10n.storeFeeDetailNoRate
-                    : l10n.storeFeeDetail(percentLabel(percent, languageCode: lang)),
-                style: ctx.type.body,
-              ),
+              Text(sentence, style: ctx.type.body),
               if (fees.hasSplit) ...[
                 const SizedBox(height: ArahSpace.sm),
                 Text(

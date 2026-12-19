@@ -4,7 +4,7 @@ class MarketFee {
     required this.itemType,
     required this.isPercentage,
     this.percent,
-    this.fixedAmountInCents,
+    this.fixedAmount,
     this.currency = 'BRL',
   });
 
@@ -14,7 +14,8 @@ class MarketFee {
 
   /// Pontos percentuais (8 = 8%).
   final double? percent;
-  final int? fixedAmountInCents;
+  /// Valor fixo por unidade, na moeda (sem arredondar: o checkout multiplica pela quantidade).
+  final double? fixedAmount;
   final String currency;
 
   static MarketFee? fromJson(Object? json) {
@@ -22,12 +23,12 @@ class MarketFee {
     final type = json['itemType']?.toString().toUpperCase() ?? '';
     if (type.isEmpty) return null;
     final percent = json['percent'];
-    final fixed = json['fixedAmountInCents'];
+    final fixed = json['fixedAmount'];
     return MarketFee(
       itemType: type,
       isPercentage: (json['mode']?.toString().toUpperCase() ?? 'PERCENTAGE') == 'PERCENTAGE',
       percent: percent is num ? percent.toDouble() : null,
-      fixedAmountInCents: fixed is num ? fixed.toInt() : null,
+      fixedAmount: fixed is num ? fixed.toDouble() : null,
       currency: json['currency']?.toString() ?? 'BRL',
     );
   }
@@ -50,12 +51,11 @@ class MarketFees {
   final double? implementerPercent;
   final bool subscriptionRequired;
 
-  /// Taxa percentual dos produtos, se o território cobra por percentual.
-  double? get productPercent {
-    for (final fee in fees) {
-      if (fee.itemType == 'PRODUCT' && fee.isPercentage) return fee.percent;
-    }
-    return null;
+  /// Percentual único, quando toda taxa do território é percentual e igual (o caso comum); senão nulo.
+  double? get uniformPercent {
+    if (fees.isEmpty || fees.any((f) => !f.isPercentage || f.percent == null)) return null;
+    final first = fees.first.percent!;
+    return fees.every((f) => f.percent == first) ? first : null;
   }
 
   bool get hasSplit => platformPercent != null && territoryFundPercent != null && implementerPercent != null;
@@ -76,10 +76,13 @@ class MarketFees {
   }
 }
 
-/// "8" para 8.0 e "7,5" para 7.5 (vírgula em português, ponto nos demais idiomas).
+/// "8", "7,5" e "8,25": até duas casas, sem zeros no fim (vírgula em português, ponto nos demais).
 String percentLabel(double value, {String languageCode = 'pt'}) {
-  final rounded = (value * 10).round() / 10;
+  final rounded = (value * 100).round() / 100;
   if (rounded % 1 == 0) return rounded.toStringAsFixed(0);
-  final text = rounded.toStringAsFixed(1);
+  var text = rounded.toStringAsFixed(2);
+  while (text.endsWith('0')) {
+    text = text.substring(0, text.length - 1);
+  }
   return languageCode == 'pt' ? text.replaceAll('.', ',') : text;
 }

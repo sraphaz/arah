@@ -1,7 +1,7 @@
 namespace Arah.Api.Contracts.Marketplace;
 
-/// <summary>Taxa de um tipo de item: PERCENTAGE (percent, em pontos percentuais) ou FIXED (fixedAmountInCents).</summary>
-public sealed record MarketFeeEntryResponse(string ItemType, string Mode, decimal? Percent, long? FixedAmountInCents, string? Currency);
+/// <summary>Taxa de um tipo de item: PERCENTAGE (percent, em pontos percentuais) ou FIXED (fixedAmount por unidade, na moeda, sem arredondar).</summary>
+public sealed record MarketFeeEntryResponse(string ItemType, string Mode, decimal? Percent, decimal? FixedAmount, string? Currency);
 
 /// <summary>Divisão da taxa em pontos percentuais (soma 100).</summary>
 public sealed record MarketFeeSplitResponse(decimal ImplementerPercent, decimal TerritoryFundPercent, decimal PlatformPercent);

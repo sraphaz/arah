@@ -27,9 +27,9 @@ public sealed class MarketFeeTransparencyServiceTests
         var (data, service) = Create();
         var now = DateTime.UtcNow;
         data.PlatformFeeConfigs.Add(new PlatformFeeConfig(Guid.NewGuid(), Territory, ItemType.Product, PlatformFeeMode.Percentage,
-            0.08m, "BRL", true, now, now));
+            0.0825m, "BRL", true, now, now));
         data.PlatformFeeConfigs.Add(new PlatformFeeConfig(Guid.NewGuid(), Territory, ItemType.Service, PlatformFeeMode.Fixed,
-            2.5m, "BRL", true, now, now));
+            2.505m, "BRL", true, now, now));
         data.PlatformFeeConfigs.Add(new PlatformFeeConfig(Guid.NewGuid(), Territory, ItemType.Service, PlatformFeeMode.Percentage,
             0.20m, "BRL", false, now, now));
         data.FeeSplitRules.Add(new FeeSplitRule(Guid.NewGuid(), Territory, TransactionQuoteService.DefaultRevenueType,
@@ -39,11 +39,11 @@ public sealed class MarketFeeTransparencyServiceTests
 
         Assert.Equal(2, overview.Fees.Count);
         var product = Assert.Single(overview.Fees, f => f.ItemType == ItemType.Product);
-        Assert.Equal(8m, product.Percent);
-        Assert.Null(product.FixedAmountInCents);
+        Assert.Equal(8.25m, product.Percent);
+        Assert.Null(product.FixedAmount);
         var service2 = Assert.Single(overview.Fees, f => f.ItemType == ItemType.Service);
         Assert.Equal(PlatformFeeMode.Fixed, service2.Mode);
-        Assert.Equal(250, service2.FixedAmountInCents);
+        Assert.Equal(2.505m, service2.FixedAmount);
         Assert.NotNull(overview.Split);
         Assert.Equal(30m, overview.Split!.PlatformPercent);
     }

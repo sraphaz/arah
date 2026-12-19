@@ -8,6 +8,7 @@ import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/arah_list_skeleton.dart';
 import '../../../../core/widgets/arah_app_bar.dart';
 import '../../../../core/widgets/arah_empty_state.dart';
+import '../../../../core/widgets/arah_error_state.dart';
 import '../../../../core/widgets/arah_scaffold.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../data/models/asset_item.dart';

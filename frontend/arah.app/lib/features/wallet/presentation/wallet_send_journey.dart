@@ -7,6 +7,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/providers/territory_provider.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/arah_journey_shell.dart';
+import '../../../core/widgets/arah_loading_indicator.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/wallet.dart';
 import 'wallet_providers.dart';

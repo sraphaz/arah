@@ -159,7 +159,6 @@ public static class ServiceCollectionExtensions
         services.AddScoped<InquiryService>();
         services.AddScoped<PlatformFeeService>();
         services.AddScoped<MarketFeeTransparencyService>();
-
         services.AddScoped<MarketDemoScenarioService>();
         services.AddScoped<CartService>();
         services.AddScoped<UserPreferencesService>();

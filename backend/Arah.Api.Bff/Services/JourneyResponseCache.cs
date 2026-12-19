@@ -143,7 +143,6 @@ public sealed class JourneyResponseCache : IJourneyResponseCache
         "/seller-balance/me/transactions",
         // Taxas do Mercado: a curadoria muda e quem vende precisa ver a taxa nova na hora.
         "/market-fees",
-
         // Dados de demonstração: depende de quem pede.
         "/market-demo",
         // Conversa: mensagem nova precisa aparecer na hora para os dois lados.

@@ -104,7 +104,6 @@ public sealed class JourneyResponseCacheTests
     [InlineData("territories/00000000-0000-0000-0000-000000000001/seller-balance/me")]
     [InlineData("territories/00000000-0000-0000-0000-000000000001/seller-balance/me/transactions")]
     [InlineData("territories/00000000-0000-0000-0000-000000000001/market-fees")]
-
     [InlineData("territories/00000000-0000-0000-0000-000000000001/market-demo")]
     [InlineData("territories/00000000-0000-0000-0000-000000000001/founding")]
     [InlineData("territories/00000000-0000-0000-0000-000000000001/finance?days=30")]

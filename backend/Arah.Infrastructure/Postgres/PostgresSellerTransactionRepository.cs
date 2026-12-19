@@ -81,7 +81,18 @@ public sealed class PostgresSellerTransactionRepository : ISellerTransactionRepo
 
     public Task UpdateAsync(SellerTransaction transaction, CancellationToken cancellationToken)
     {
-        _dbContext.SellerTransactions.Update(transaction.ToRecord());
+        // A leitura deixa o registro rastreado pelo contexto: atualizar com um registro novo de mesma chave
+        // daria conflito de identidade. Copia os valores para o rastreado; sem ele, anexa como antes.
+        var record = transaction.ToRecord();
+        var tracked = _dbContext.SellerTransactions.Local.FirstOrDefault(r => r.Id == record.Id);
+        if (tracked is null)
+        {
+            _dbContext.SellerTransactions.Update(record);
+        }
+        else
+        {
+            _dbContext.Entry(tracked).CurrentValues.SetValues(record);
+        }
         return Task.CompletedTask;
     }
 }

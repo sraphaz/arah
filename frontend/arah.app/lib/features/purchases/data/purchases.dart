@@ -56,13 +56,22 @@ class PurchasesRepository {
 
   final BffClient _client;
 
-  /// GET me/purchases — compras pagas, mais recentes primeiro.
+  /// Páginas lidas no máximo (50 compras cada): cobre o histórico de quem compra muito sem travar a tela.
+  static const int maxPages = 20;
+
+  /// GET me/purchases — compras pagas, mais recentes primeiro, página por página.
   Future<List<Purchase>> list() async {
-    final response = await _client.get('me', 'purchases', queryParameters: {'pageNumber': 1, 'pageSize': 50});
-    final data = response.data;
-    final items = data is Map<String, dynamic> ? data['items'] : data;
-    if (items is! List) return const [];
-    return items.map(Purchase.fromJson).whereType<Purchase>().toList();
+    final all = <Purchase>[];
+    for (var page = 1; page <= maxPages; page++) {
+      final response = await _client.get('me', 'purchases', queryParameters: {'pageNumber': page, 'pageSize': 50});
+      final data = response.data;
+      final items = data is Map<String, dynamic> ? data['items'] : data;
+      if (items is! List) break;
+      all.addAll(items.map(Purchase.fromJson).whereType<Purchase>());
+      final hasNext = data is Map<String, dynamic> && data['hasNextPage'] == true;
+      if (!hasNext || items.isEmpty) break;
+    }
+    return all;
   }
 
   /// POST marketplace-v1/transactions/{id}/confirm-received — a venda entra no próximo repasse.

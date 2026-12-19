@@ -719,7 +719,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get statusWordTrialing => 'In trial';
 
-
   @override
   String checkoutWithCount(int count) {
     return 'Checkout ($count)';
@@ -950,8 +949,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String connectionRemoveConfirm(String value) {
     return 'Remove your connection with $value? You can connect again later.';
   }
-
-
 
   @override
   String get errorAccept => 'Error accepting.';
@@ -1962,10 +1959,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get composerAspectLandscape => 'Landscape';
 
-
-
-
-
   @override
   String get mediaPhoto => 'Photo';
 
@@ -2246,12 +2239,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
 
 
-
   @override
   String saleFeeLine(String status, String fee) {
     return '${status} · fee ${fee}';
   }
-
 
   @override
   String storeFeeDetail(String percent) {
@@ -2403,12 +2394,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get placeIsYours => 'Is this your business? Open your store here';
 
+  @override
+  String get marketDemoCreate => 'Create demo data';
 
+  @override
+  String marketDemoCreated(String stores) {
+    return 'Demo data created: ${stores} fictional stores, an event and a vote.';
+  }
+  @override
+  String get marketDemoAlready => 'The demo data was already here.';
 
-
-
-
-
+  @override
+  String get marketDemoError => 'Couldn\'t create the demo data.';
 
   @override
   String storeActiveIn(String territory) {
@@ -2481,7 +2478,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get marketDisabledAction => 'See territory features';
 
-
   @override
   String get subscriptionsLead => 'Recurring support that keeps the community infrastructure alive and independent.';
 
@@ -2519,7 +2515,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get policyLoadError => 'Could not load the document.';
-
 
   @override
   String get policyGateTitle => 'Before you continue';
@@ -2858,7 +2853,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get noRatingsYet => 'No reviews yet.';
 
-
   @override
   String starsLabel(String count) {
     return '${count} stars';
@@ -3141,10 +3135,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get entryNearby => 'Near you';
-
-
-
-
 
   @override
   String validationConfirmations(int count) {
@@ -5018,7 +5008,6 @@ class AppLocalizationsEn extends AppLocalizations {
     return '$territory has already been founded';
   }
 
-
   @override
   String get foundingDisabled => 'Territory founding is turned off right now.';
 
@@ -5061,7 +5050,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String foundingDaysCount(String value) {
     return '$value days';
   }
-
 
   @override
   String get foundingNotForYou => 'You cannot found this territory (for example, if you already live in another one).';
@@ -5670,34 +5658,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get intelligenceHealthUnknown => 'Unknown';
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   @override
   String get wellnessActionError => 'That did not work. Try again.';
@@ -6358,7 +6318,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
   @override
   String get territoryFinanceTeamLeadNoMax => 'Residents appointed by the curators to look after the territory\'s finances.';
-
 
   @override
   String get territoryFinanceTeamEmpty => 'No one on the finance team yet.';

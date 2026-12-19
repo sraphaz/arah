@@ -101,6 +101,10 @@ Implementar o modelo de receita **open-core**: morador nunca paga; vender não e
 - Jornada "Abrir minha loja" (app `/open-store-journey`): começo (do zero ou lugar do mapa), dados, como receber, revisão.
 - `PlaceClaimService` + `IPlaceClaimStore` (`place_claims`): quem tem loja pede um lugar; a curadoria confirma (`approve`) ou recusa; índice único garante um dono confirmado por lugar. Rotas em `PlaceClaimsController`.
 
+## Demonstração do Mercado (2026-12-19)
+
+- `MarketDemoScenarioService` (`POST territories/{id}/market-demo`, administração): Mercado ligado, taxa 8% e retenção de 7 dias se faltarem, 4 lojas/11 itens/feira/votação fictícios com "(demonstração)". Idempotente pelo nome.
+
 ## Taxa e divisão por território (2026-12-19)
 
 - `FeeSplitConfigService`: curadoria eleita (`HasFullCapabilityAsync`) ou administração muda a divisão; nova `FeeSplitRule` com `effectiveFrom = agora` e a anterior com `supersededAt = agora` (trava por território). Piso `FeeSplit:MinPlatformSharePercent` (padrão 20) só para a curadoria.

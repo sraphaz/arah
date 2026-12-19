@@ -855,6 +855,9 @@
   "osReviewTitle": "Tudo certo?",
   "osReviewPlace": "Lugar no mapa: {name} (a curadoria confirma)",
   "@osReviewPlace": {"placeholders": {"name": {"type": "String"}}},
+  "marketDemoCreate": "Criar dados de demonstração",
+  "marketDemoCreated": "Dados de demonstração criados: {stores} lojas fictícias, um evento e uma votação.",
+  "@marketDemoCreated": {"placeholders": {"stores": {"type": "String"}}},
   "storeActiveIn": "Loja ativa em {territory}",
   "@storeActiveIn": {"placeholders": {"territory": {"type": "String"}}},
   "storeDetailsTitle": "Dados da loja",
@@ -893,6 +896,9 @@
   "@feePerUnit": {"placeholders": {"amount": {"type": "String"}}},
   "saleFeeLine": "{status} · taxa {fee}",
   "@saleFeeLine": {"placeholders": {"status": {"type": "String"}, "fee": {"type": "String"}}},
+
+  "marketDemoAlready": "Os dados de demonstração já estavam aqui.",
+  "marketDemoError": "Não foi possível criar os dados de demonstração.",
 
   "marketDisabledBody": "Quem cuida do território liga o Mercado nas funções do território. Quando estiver ligado, as lojas de quem mora aqui aparecem nesta tela.",
   "marketDisabledAction": "Ver funções do território",

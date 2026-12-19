@@ -283,7 +283,6 @@ public static class BffJourneyRegistry
                 new("{id}/seller-balance/me", "GET", "Saldo do vendedor no território (pendente / pronto / pago). Fora do cache."),
                 new("{id}/seller-balance/me/transactions", "GET", "Vendas do vendedor no território, mais recentes primeiro. Fora do cache."),
                 new("{id}/market-fees", "GET", "Taxas públicas do Mercado no território (por tipo de item) e divisão da taxa; vender não exige assinatura. Sem login. Fora do cache."),
-
                 new("{id}/market-demo", "GET", "Se quem pede pode criar os dados de demonstração do Mercado (administração). Fora do cache."),
                 new("{id}/market-demo", "POST", "Administração: liga o Mercado, taxa 8%, prazo de reclamação de 7 dias, e cria lojas, produtos, evento e votação fictícios (\"(demonstração)\"). Não duplica."),
                 new("{id}/founding", "GET", "Fundação do território: fase (Open|Founding|ElectionDue|Established), moradores, meta, prazo, fundadora e se eu posso fundar. Fora do cache."),

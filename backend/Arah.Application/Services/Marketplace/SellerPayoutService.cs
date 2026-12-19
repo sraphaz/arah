@@ -557,6 +557,107 @@ public sealed class SellerPayoutService
     }
 
     /// <summary>
+    /// Libera para o repasse as vendas que ficaram confirmadas: passou o prazo de retenção do território
+    /// (o prazo para reclamar) sem estorno. Antes, uma venda que ficava pendente na hora do pagamento
+    /// nunca era reavaliada. A taxa já está descontada (o repasse usa o líquido).
+    /// </summary>
+    public async Task<int> ReleaseMaturedSalesAsync(Guid territoryId, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        var config = await _payoutConfigRepository.GetActiveAsync(territoryId, cancellationToken);
+        if (config is null || !config.IsActive)
+        {
+            return 0;
+        }
+
+        var cutoff = nowUtc.AddDays(-config.RetentionPeriodDays);
+        var candidates = (await _sellerTransactionRepository.GetByStatusAsync(territoryId, SellerTransactionStatus.Pending, cancellationToken))
+            .Where(t => t.CreatedAtUtc <= cutoff)
+            .ToList();
+        if (candidates.Count == 0)
+        {
+            return 0;
+        }
+
+        // Mesma trava do estorno: um estorno em andamento termina antes; relida a lista, a venda estornada não sai.
+        await using var held = await _locks.AcquireAsync(candidates.Select(t => ResourceLockKeys.Checkout(t.CheckoutId)).ToList(), cancellationToken);
+        var ids = candidates.Select(t => t.Id).ToHashSet();
+        var fresh = (await _sellerTransactionRepository.GetByStatusAsync(territoryId, SellerTransactionStatus.Pending, cancellationToken))
+            .Where(t => ids.Contains(t.Id) && t.CreatedAtUtc <= cutoff)
+            .ToList();
+
+        var released = 0;
+        foreach (var transaction in fresh)
+        {
+            if (await MoveSaleToReadyAsync(transaction, cancellationToken))
+            {
+                released++;
+            }
+        }
+
+        if (released > 0)
+        {
+            await _unitOfWork.CommitAsync(cancellationToken);
+        }
+
+        return released;
+    }
+
+    /// <summary>
+    /// O comprador confirma que recebeu o pedido: a venda fica confirmada na hora e entra no próximo repasse,
+    /// sem esperar o prazo. Só quem comprou; idempotente (venda já liberada, paga ou estornada não muda).
+    /// </summary>
+    public async Task<ConfirmReceivedOutcome> ConfirmReceivedAsync(Guid checkoutId, Guid buyerUserId, CancellationToken cancellationToken)
+    {
+        await using var held = await _locks.AcquireAsync(new[] { ResourceLockKeys.Checkout(checkoutId) }, cancellationToken);
+
+        var checkout = await _checkoutRepository.GetByIdAsync(checkoutId, cancellationToken);
+        if (checkout is null || checkout.BuyerUserId != buyerUserId)
+        {
+            return ConfirmReceivedOutcome.NotFound;
+        }
+
+        if (checkout.Status != CheckoutStatus.Paid)
+        {
+            return ConfirmReceivedOutcome.NotPaid;
+        }
+
+        var transaction = await _sellerTransactionRepository.GetByCheckoutIdAsync(checkoutId, cancellationToken);
+        if (transaction is null)
+        {
+            return ConfirmReceivedOutcome.NotFound;
+        }
+
+        if (transaction.Status != SellerTransactionStatus.Pending)
+        {
+            return ConfirmReceivedOutcome.AlreadySettled;
+        }
+
+        if (!await MoveSaleToReadyAsync(transaction, cancellationToken))
+        {
+            return ConfirmReceivedOutcome.AlreadySettled;
+        }
+
+        await _unitOfWork.CommitAsync(cancellationToken);
+        return ConfirmReceivedOutcome.Released;
+    }
+
+    private async Task<bool> MoveSaleToReadyAsync(SellerTransaction transaction, CancellationToken cancellationToken)
+    {
+        var balance = await _sellerBalanceRepository.GetByTerritoryAndSellerAsync(
+            transaction.TerritoryId, transaction.SellerUserId, cancellationToken);
+        if (balance is null || balance.PendingAmountInCents < transaction.NetAmountInCents)
+        {
+            return false;
+        }
+
+        transaction.MarkAsReadyForPayout();
+        balance.MoveToReadyForPayout(transaction.NetAmountInCents);
+        await _sellerTransactionRepository.UpdateAsync(transaction, cancellationToken);
+        await _sellerBalanceRepository.UpdateAsync(balance, cancellationToken);
+        return true;
+    }
+
+    /// <summary>
     /// Processa payouts pendentes para um território (chamado por background job ou manualmente).
     /// </summary>
     public async Task<OperationResult<int>> ProcessPendingPayoutsAsync(
@@ -569,6 +670,9 @@ public sealed class SellerPayoutService
         {
             return OperationResult<int>.Success(0); // Nenhum payout processado
         }
+
+        // Vendas que passaram do prazo de reclamação entram neste repasse.
+        await ReleaseMaturedSalesAsync(territoryId, DateTime.UtcNow, cancellationToken);
 
         // Buscar transações prontas para payout
         var candidates = await _sellerTransactionRepository.GetReadyForPayoutAsync(
@@ -964,4 +1068,20 @@ public sealed class SellerPayoutService
 
         return OperationResult.Success();
     }
+}
+
+/// <summary>Resultado de "recebi o pedido".</summary>
+public enum ConfirmReceivedOutcome
+{
+    /// <summary>Venda confirmada agora: entra no próximo repasse.</summary>
+    Released,
+
+    /// <summary>Já estava liberada, paga ou estornada.</summary>
+    AlreadySettled,
+
+    /// <summary>Pedido não existe ou não é de quem pediu.</summary>
+    NotFound,
+
+    /// <summary>Pedido ainda não foi pago.</summary>
+    NotPaid
 }

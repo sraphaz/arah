@@ -510,6 +510,33 @@ class AppLocalizationsPt extends AppLocalizations {
   String get subscriptions => 'Assinaturas';
 
   @override
+  String get purchasesTitle => 'Minhas compras';
+
+  @override
+  String get purchasesEmpty => 'Você ainda não comprou pelo app.';
+
+  @override
+  String get purchasesLoadError => 'Não foi possível carregar suas compras.';
+
+  @override
+  String get purchaseReceivedButton => 'Recebi o pedido';
+
+  @override
+  String get purchaseReceivedHint => 'Confirme quando receber. Se não confirmar, a compra conta como recebida depois do prazo para reclamar.';
+
+  @override
+  String get purchaseReceivedDone => 'Recebido';
+
+  @override
+  String get purchaseReceivedThanks => 'Obrigado! A loja recebe o pagamento no próximo repasse.';
+
+  @override
+  String get purchaseReceivedError => 'Não foi possível confirmar agora.';
+
+  @override
+  String get purchaseStoreFallback => 'Loja do Mercado';
+
+  @override
   String get connections => 'Conexões';
 
   @override

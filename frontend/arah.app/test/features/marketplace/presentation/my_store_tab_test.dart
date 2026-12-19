@@ -2,6 +2,7 @@ import 'package:arah_app/core/providers/current_territory_name_provider.dart';
 import 'package:arah_app/core/providers/territory_provider.dart';
 import 'package:arah_app/features/marketplace/data/models/market_fees.dart';
 import 'package:arah_app/features/marketplace/data/models/store_activity.dart';
+import 'package:arah_app/features/marketplace/data/place_claims.dart';
 import 'package:arah_app/features/marketplace/presentation/providers/market_fees_provider.dart';
 import 'package:arah_app/features/marketplace/presentation/widgets/store_activity_section.dart';
 import 'package:arah_app/features/marketplace/data/models/seller_balance.dart';
@@ -139,6 +140,7 @@ void main() {
             ),
           ]),
       receivedInquiriesProvider.overrideWith((ref, id) async => const []),
+      myPlaceClaimsProvider.overrideWith((ref, id) async => const []),
     ]));
     await tester.pumpAndSettle();
 
@@ -170,6 +172,7 @@ void main() {
           ])),
       storeSalesProvider.overrideWith((ref, id) async => const []),
       receivedInquiriesProvider.overrideWith((ref, id) async => const []),
+      myPlaceClaimsProvider.overrideWith((ref, id) async => const []),
     ]));
     await tester.pumpAndSettle();
 

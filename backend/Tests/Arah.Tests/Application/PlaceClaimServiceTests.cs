@@ -38,7 +38,7 @@ public sealed class PlaceClaimServiceTests
             CacheTestHelper.CreateDistributedCacheService());
         var territoryId = Guid.NewGuid();
         var map = new InMemoryMapRepository(data);
-        var place = new MapEntity(Guid.NewGuid(), territoryId, Guid.Empty, "Padaria do Largo (demo)", "padaria", -22.59, -46.53,
+        var place = new MapEntity(Guid.NewGuid(), territoryId, Guid.NewGuid(), "Padaria do Largo (demo)", "estabelecimento", -22.59, -46.53,
             MapEntityStatus.Suggested, MapEntityVisibility.Public, 0, DateTime.UtcNow);
         await map.AddAsync(place, CancellationToken.None);
         var service = new PlaceClaimService(new PlaceClaimMemory(), map, new InMemoryStoreRepository(data), users, access);

@@ -13,7 +13,7 @@ import '../../data/place_claims.dart';
 
 /// Lugares do mapa (estabelecimentos importados ou sugeridos) para ligar à loja, com busca pelo nome.
 class PlacePicker extends ConsumerWidget {
-  const PlacePicker({required this.query, required this.selectedId, required this.onQuery, required this.onPick});
+  const PlacePicker({super.key, required this.query, required this.selectedId, required this.onQuery, required this.onPick});
 
   final String query;
   final String? selectedId;

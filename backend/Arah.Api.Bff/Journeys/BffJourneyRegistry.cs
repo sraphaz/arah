@@ -282,6 +282,8 @@ public static class BffJourneyRegistry
                 new("{id}/seller-balance/me", "GET", "Saldo do vendedor no território (pendente / pronto / pago). Fora do cache."),
                 new("{id}/seller-balance/me/transactions", "GET", "Vendas do vendedor no território, mais recentes primeiro. Fora do cache."),
                 new("{id}/market-fees", "GET", "Taxas públicas do Mercado no território (por tipo de item) e divisão da taxa; vender não exige assinatura. Sem login. Fora do cache."),
+                new("{id}/market-fees/split", "PUT", "Curadoria eleita ou administração muda a divisão da taxa. Body: implementerPercent, territoryFundPercent, platformPercent (soma 100; plataforma ≥ piso FeeSplit:MinPlatformSharePercent para a curadoria). Vale de agora em diante."),
+                new("{id}/market-fees/rates", "PUT", "Curadoria eleita ou administração muda a taxa percentual. Body: productPercent, servicePercent (0 a 50; nulo mantém)."),
                 new("{id}/founding", "GET", "Fundação do território: fase (Open|Founding|ElectionDue|Established), moradores, meta, prazo, fundadora e se eu posso fundar. Fora do cache."),
                 new("{id}/founding", "POST", "Funda o território com a localização (latitude, longitude dentro do contorno): moradora verificada e curadoria provisória. 409 se já há fundadora ou curadoria."),
                 new("{id}/finance", "GET", "Finanças do território para a gestão financeira: vendas pagas, taxa, divisão e saldo. Query: days. 403 para quem não é da gestão. Fora do cache."),

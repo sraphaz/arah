@@ -25,7 +25,7 @@ public sealed class PostgresFeeSplitRuleRepository : IFeeSplitRuleRepository
                 r.TerritoryId == territoryId &&
                 r.RevenueType.ToLower() == normalizedRevenueType &&
                 r.EffectiveFromUtc <= atUtc &&
-                r.SupersededAtUtc == null)
+                (r.SupersededAtUtc == null || r.SupersededAtUtc > atUtc))
             .OrderByDescending(r => r.EffectiveFromUtc)
             .ToListAsync(cancellationToken);
 

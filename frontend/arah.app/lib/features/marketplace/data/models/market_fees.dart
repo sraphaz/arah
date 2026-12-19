@@ -43,6 +43,8 @@ class MarketFees {
     this.territoryFundPercent,
     this.implementerPercent,
     this.subscriptionRequired = false,
+    this.minPlatformPercent = 20,
+    this.canEdit = false,
   });
 
   final List<MarketFee> fees;
@@ -50,6 +52,20 @@ class MarketFees {
   final double? territoryFundPercent;
   final double? implementerPercent;
   final bool subscriptionRequired;
+
+  /// Piso da parte da plataforma quando a curadoria muda a divisão.
+  final double minPlatformPercent;
+
+  /// Quem pede pode mudar a taxa e a divisão (curadoria eleita ou administração).
+  final bool canEdit;
+
+  /// Percentual de um tipo (PRODUCT | SERVICE), se for cobrado por percentual.
+  double? percentFor(String itemType) {
+    for (final fee in fees) {
+      if (fee.itemType == itemType && fee.isPercentage) return fee.percent;
+    }
+    return null;
+  }
 
   /// Percentual único, quando toda taxa do território é percentual e igual (o caso comum); senão nulo.
   double? get uniformPercent {
@@ -72,6 +88,8 @@ class MarketFees {
       territoryFundPercent: split is Map<String, dynamic> ? _num(split['territoryFundPercent']) : null,
       implementerPercent: split is Map<String, dynamic> ? _num(split['implementerPercent']) : null,
       subscriptionRequired: json['subscriptionRequired'] == true,
+      minPlatformPercent: _num(json['minPlatformPercent']) ?? 20,
+      canEdit: json['canEdit'] == true,
     );
   }
 }

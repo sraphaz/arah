@@ -245,6 +245,13 @@ class _ProfileBody extends ConsumerWidget {
               tone: ArahTone.alert,
               onTap: () => context.push('/moderation'),
             ),
+          if (ArahRoleBadge.kindFrom(role) == ArahRoleKind.curator)
+            ArahToolTile(
+              symbol: 'percent',
+              label: l10n.territoryFeesTitle,
+              tone: ArahTone.alert,
+              onTap: () => context.push('/territory-fees'),
+            ),
           ArahToolTile(
             symbol: 'bookmark',
             label: l10n.saved,

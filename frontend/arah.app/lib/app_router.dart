@@ -9,6 +9,7 @@ import 'core/providers/territory_provider.dart';
 import 'core/theme/arah_motion.dart';
 import 'core/widgets/arah_scaffold.dart';
 import 'core/widgets/arah_loading_indicator.dart';
+import 'features/marketplace/presentation/screens/territory_fees_screen.dart';
 import 'features/payments/presentation/receiving_account_screen.dart';
 import 'features/membership/presentation/screens/residency_requests_screen.dart';
 import 'features/intelligence/presentation/intelligence_alert_screen.dart';
@@ -498,6 +499,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       _fadeRoute(
         path: '/subscriptions',
         builder: (_, __) => const SubscriptionsScreen(),
+      ),
+      _fadeRoute(
+        path: '/territory-fees',
+        builder: (_, __) => const TerritoryFeesScreen(),
       ),
       _fadeRoute(
         path: '/notifications',

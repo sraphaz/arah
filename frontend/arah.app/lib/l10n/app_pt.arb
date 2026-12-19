@@ -1084,6 +1084,18 @@
       "name": {}
     }
   },
+  "territoryFeesTitle": "Taxa e divisão",
+  "territoryFeesLead": "Quanto a Arah fica de cada venda confirmada pelo app neste território e para onde vai. Mudanças valem para pedidos novos.",
+  "territoryFeesRatesTitle": "Taxa por venda",
+  "territoryFeesProductPercent": "Produtos (%)",
+  "territoryFeesServicePercent": "Serviços (%)",
+  "territoryFeesSplitTitle": "Divisão da taxa",
+  "territoryFeesImplementer": "Implementador local (%)",
+  "territoryFeesFund": "Fundo do território (%)",
+  "territoryFeesPlatform": "Plataforma (%)",
+  "territoryFeesSum": "Soma: {total}% (precisa dar 100%)",
+  "@territoryFeesSum": {"placeholders": {"total": {"type": "String"}}},
+
   "entryFirstBody": "Ninguém se cadastrou como morador aqui ainda. Ao entrar, este lugar passa a existir no Arah. Se você mora aqui, pode fundar o território e convidar seus vizinhos.",
   "entryEnterButton": "Entrar em {name}",
   "@entryEnterButton": {
@@ -1091,6 +1103,9 @@
       "name": {}
     }
   },
+  "territoryFeesFloor": "A parte da plataforma não pode ficar abaixo de {min}%.",
+  "@territoryFeesFloor": {"placeholders": {"min": {"type": "String"}}},
+
   "entryNotHere": "Não é aqui? Buscar outro lugar",
   "entrySearchTitle": "Onde você está?",
   "entrySearchLeadNoLocation": "Não conseguimos sua localização. Busque seu bairro ou sua cidade pelo nome.",
@@ -1105,6 +1120,12 @@
       "name": {}
     }
   },
+  "territoryFeesSave": "Salvar",
+  "territoryFeesSaved": "Taxa e divisão salvas. Valem para os pedidos novos.",
+  "territoryFeesSaveError": "Não foi possível salvar.",
+  "territoryFeesLoadError": "Não foi possível carregar a taxa.",
+  "territoryFeesReadOnly": "Só a curadoria eleita muda a taxa e a divisão.",
+
   "entryCity": "Cidade",
   "entryError": "Não foi possível entrar agora. Tente de novo.",
   "entryNearby": "Perto de você",

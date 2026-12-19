@@ -4142,6 +4142,102 @@ abstract class AppLocalizations {
   /// **'Sem mensalidade. Taxa só sobre venda confirmada pelo app, descontada no repasse: {list}.'**
   String storeFeeDetailList(String list);
 
+  /// No description provided for @territoryFeesTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Taxa e divisão'**
+  String get territoryFeesTitle;
+
+  /// No description provided for @territoryFeesLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quanto a Arah fica de cada venda confirmada pelo app neste território e para onde vai. Mudanças valem para pedidos novos.'**
+  String get territoryFeesLead;
+
+  /// No description provided for @territoryFeesRatesTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Taxa por venda'**
+  String get territoryFeesRatesTitle;
+
+  /// No description provided for @territoryFeesProductPercent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Produtos (%)'**
+  String get territoryFeesProductPercent;
+
+  /// No description provided for @territoryFeesServicePercent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Serviços (%)'**
+  String get territoryFeesServicePercent;
+
+  /// No description provided for @territoryFeesSplitTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Divisão da taxa'**
+  String get territoryFeesSplitTitle;
+
+  /// No description provided for @territoryFeesImplementer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Implementador local (%)'**
+  String get territoryFeesImplementer;
+
+  /// No description provided for @territoryFeesFund.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fundo do território (%)'**
+  String get territoryFeesFund;
+
+  /// No description provided for @territoryFeesPlatform.
+  ///
+  /// In pt, this message translates to:
+  /// **'Plataforma (%)'**
+  String get territoryFeesPlatform;
+
+  /// No description provided for @territoryFeesSum.
+  ///
+  /// In pt, this message translates to:
+  /// **'Soma: {total}% (precisa dar 100%)'**
+  String territoryFeesSum(String total);
+
+  /// No description provided for @territoryFeesFloor.
+  ///
+  /// In pt, this message translates to:
+  /// **'A parte da plataforma não pode ficar abaixo de {min}%.'**
+  String territoryFeesFloor(String min);
+
+  /// No description provided for @territoryFeesSave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar'**
+  String get territoryFeesSave;
+
+  /// No description provided for @territoryFeesSaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Taxa e divisão salvas. Valem para os pedidos novos.'**
+  String get territoryFeesSaved;
+
+  /// No description provided for @territoryFeesSaveError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível salvar.'**
+  String get territoryFeesSaveError;
+
+  /// No description provided for @territoryFeesLoadError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar a taxa.'**
+  String get territoryFeesLoadError;
+
+  /// No description provided for @territoryFeesReadOnly.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só a curadoria eleita muda a taxa e a divisão.'**
+  String get territoryFeesReadOnly;
+
   /// No description provided for @saleFeeLine.
   ///
   /// In pt, this message translates to:

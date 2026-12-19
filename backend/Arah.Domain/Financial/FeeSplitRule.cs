@@ -44,8 +44,9 @@ public sealed class FeeSplitRule
     public DateTimeOffset EffectiveFromUtc { get; }
     public DateTimeOffset? SupersededAtUtc { get; private set; }
 
+    /// <summary>Valia em <paramref name="atUtc"/>: já começou e ainda não tinha sido substituída naquela hora.</summary>
     public bool IsActiveAt(DateTimeOffset atUtc) =>
-        EffectiveFromUtc <= atUtc && SupersededAtUtc is null;
+        EffectiveFromUtc <= atUtc && (SupersededAtUtc is null || atUtc < SupersededAtUtc);
 
     public void Supersede(DateTimeOffset supersededAtUtc)
     {

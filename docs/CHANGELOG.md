@@ -9,6 +9,13 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Taxa e divisão configuráveis por território (2026-12-19)
+
+- **Tela "Taxa e divisão"** (Perfil, curadoria): a curadoria eleita ou a administração muda a taxa de produtos e serviços (0 a 50%) e a divisão entre implementador local, fundo do território e plataforma. Quem não pode mudar vê só a leitura.
+- **Nunca retroage**: a divisão nova vale a partir de agora; a anterior fica guardada com a data em que deixou de valer e continua valendo para pedidos já pagos (estorno e consolidado usam a da época). Antes, uma regra substituída deixava de valer até para o passado.
+- **Piso da plataforma**: a curadoria não põe a parte da plataforma abaixo de `FeeSplit:MinPlatformSharePercent` (padrão 20%); a administração não tem piso.
+- **API**: `PUT api/v1/territories/{id}/market-fees/split` e `.../market-fees/rates`; `GET .../market-fees` traz `minPlatformPercent` e `canEdit`. `PUT api/v1/platform-fees` recusa percentual acima de 50% ou valor negativo.
+
 ### Alterado — Vender sem assinatura, taxa só sobre a venda (2026-12-19)
 
 - **Receber pelo app não exige mais plano pago**: a loja liga "receber pelo app" só com o cadastro fiscal em dia (quando o território exige). A Arah fica com uma taxa sobre a venda confirmada, descontada no repasse; venda combinada pelo chat e paga por fora continua sem taxa. O gate comercial (`MarketplaceAdvanced`) saiu.

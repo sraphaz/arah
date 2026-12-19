@@ -93,12 +93,19 @@ public sealed class RefundService
             return Result<TransactionRefundResult>.Failure("Checkout amounts are not finalized.");
         }
 
+        // A divisão é a que valia quando o pedido foi pago (a curadoria pode ter mudado depois: nunca retroage);
+        // sem regra naquela hora, a vigente agora.
         var atUtc = DateTimeOffset.UtcNow;
         var rule = await _feeSplitRules.GetActiveAsync(
-            checkout.TerritoryId,
-            TransactionQuoteService.DefaultRevenueType,
-            atUtc,
-            cancellationToken);
+                checkout.TerritoryId,
+                TransactionQuoteService.DefaultRevenueType,
+                new DateTimeOffset(DateTime.SpecifyKind(checkout.UpdatedAtUtc, DateTimeKind.Utc)),
+                cancellationToken)
+            ?? await _feeSplitRules.GetActiveAsync(
+                checkout.TerritoryId,
+                TransactionQuoteService.DefaultRevenueType,
+                atUtc,
+                cancellationToken);
 
         if (rule is null)
         {

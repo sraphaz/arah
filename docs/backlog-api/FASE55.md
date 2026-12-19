@@ -89,6 +89,13 @@ Implementar o modelo de receita **open-core**: morador nunca paga; vender não e
 
 ---
 
+## Taxa e divisão por território (2026-12-19)
+
+- `FeeSplitConfigService`: curadoria eleita (`HasFullCapabilityAsync`) ou administração muda a divisão; nova `FeeSplitRule` com `effectiveFrom = agora` e a anterior com `supersededAt = agora` (trava por território). Piso `FeeSplit:MinPlatformSharePercent` (padrão 20) só para a curadoria.
+- `FeeSplitRule.IsActiveAt` passou a considerar a data de substituição (vale para o passado); `RefundService` usa a regra da hora do pagamento.
+- Rotas: `PUT territories/{id}/market-fees/split`, `PUT territories/{id}/market-fees/rates` (0 a 50%).
+- Votação da mudança pela comunidade (FASE56) continua pendente.
+
 ## Implementação v0 (código)
 
 | Componente | Caminho |

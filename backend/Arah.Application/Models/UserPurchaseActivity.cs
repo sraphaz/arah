@@ -6,4 +6,7 @@ public sealed record UserPurchaseActivity(
     decimal TotalAmount,
     string Currency,
     string Status,
-    DateTime CreatedAtUtc);
+    DateTime CreatedAtUtc,
+    Guid? StoreId = null,
+    string? StoreName = null,
+    bool AwaitingReceipt = false);

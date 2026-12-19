@@ -21,6 +21,7 @@ public sealed class TransactionsController : ControllerBase
     private readonly ICheckoutRepository _checkouts;
     private readonly IStoreRepository _stores;
     private readonly AccessEvaluator _access;
+    private readonly SellerPayoutService _sellerPayouts;
 
     public TransactionsController(
         TransactionQuoteService quotes,
@@ -29,7 +30,8 @@ public sealed class TransactionsController : ControllerBase
         CurrentUserAccessor currentUserAccessor,
         ICheckoutRepository checkouts,
         IStoreRepository stores,
-        AccessEvaluator access)
+        AccessEvaluator access,
+        SellerPayoutService sellerPayouts)
     {
         _quotes = quotes;
         _refunds = refunds;
@@ -38,6 +40,7 @@ public sealed class TransactionsController : ControllerBase
         _checkouts = checkouts;
         _stores = stores;
         _access = access;
+        _sellerPayouts = sellerPayouts;
     }
 
     /// <summary>Quem pode agir sobre o pedido.</summary>
@@ -266,6 +269,34 @@ public sealed class TransactionsController : ControllerBase
             confirm.GatewayPaymentId,
             confirm.PaidAtUtc,
             confirm.AlreadyPaid));
+    }
+
+    /// <summary>
+    /// Quem comprou confirma que recebeu o pedido: a venda fica confirmada e entra no próximo repasse sem
+    /// esperar o prazo de reclamação. Só o comprador; repetir não muda nada. 409 se o pedido não foi pago.
+    /// </summary>
+    [HttpPost("{transactionId:guid}/confirm-received")]
+    [ProducesResponseType(typeof(TransactionConfirmReceivedResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<TransactionConfirmReceivedResponse>> ConfirmReceived(
+        Guid transactionId,
+        CancellationToken cancellationToken)
+    {
+        var user = await _currentUserAccessor.GetAsync(Request, cancellationToken);
+        if (user.Status != TokenStatus.Valid || user.User is null)
+        {
+            return Unauthorized();
+        }
+
+        var outcome = await _sellerPayouts.ConfirmReceivedAsync(transactionId, user.User.Id, cancellationToken);
+        return outcome switch
+        {
+            ConfirmReceivedOutcome.NotFound => NotFound(new { error = "Transaction not found." }),
+            ConfirmReceivedOutcome.NotPaid => Conflict(new { error = "Transaction is not paid." }),
+            _ => Ok(new TransactionConfirmReceivedResponse(transactionId, outcome == ConfirmReceivedOutcome.Released))
+        };
     }
 
     private static PaymentMethod ParsePaymentMethod(string? method) =>

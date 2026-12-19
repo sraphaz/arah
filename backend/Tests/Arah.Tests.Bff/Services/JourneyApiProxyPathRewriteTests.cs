@@ -137,6 +137,14 @@ public sealed class JourneyApiProxyPathRewriteTests
     }
 
     [Fact]
+    public void BuildForwardUri_MarketplaceV1ConfirmReceived_RequestsApiV1Transactions()
+    {
+        var id = "00000000-0000-0000-0000-000000000001";
+        var uri = JourneyApiProxy.BuildForwardUri(BaseUrl, $"marketplace-v1/transactions/{id}/confirm-received");
+        Assert.Equal($"https://api.example.com/api/v1/transactions/{id}/confirm-received", uri);
+    }
+
+    [Fact]
     public void BuildForwardUri_AdminSeed_RequestsApiV1AdminSeed()
     {
         var uri = JourneyApiProxy.BuildForwardUri(BaseUrl, "admin/seed");

@@ -227,6 +227,12 @@ class _ProfileBody extends ConsumerWidget {
             onTap: () => context.push('/membership'),
           ),
           ArahToolTile(
+            symbol: 'shopping_basket',
+            label: l10n.purchasesTitle,
+            tone: ArahTone.event,
+            onTap: () => context.push('/purchases'),
+          ),
+          ArahToolTile(
             symbol: 'card_membership',
             label: l10n.subscriptions,
             tone: ArahTone.event,

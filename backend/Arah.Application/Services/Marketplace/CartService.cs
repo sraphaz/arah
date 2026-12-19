@@ -343,7 +343,9 @@ public sealed class CartService
                     var unitPrice = storeItem.PriceAmount ?? 0m;
                     var lineSubtotal = unitPrice * item.Quantity;
                     var platformFeeLine = await CalculatePlatformFeeAsync(territoryId, storeItem.Type, lineSubtotal, item.Quantity, cancellationToken);
-                    var lineTotal = lineSubtotal + platformFeeLine;
+                    // Quem compra paga o preço anunciado; a taxa sai da parte de quem vende, no repasse
+                    // (antes era somada ao total e também descontada do vendedor: a taxa era cobrada duas vezes).
+                    var lineTotal = lineSubtotal;
 
                     checkoutItems.Add(new CheckoutItem(
                         Guid.NewGuid(),
@@ -362,7 +364,7 @@ public sealed class CartService
                     platformFeeTotal += platformFeeLine;
                 }
 
-                var total = subtotal + platformFeeTotal;
+                var total = subtotal;
                 checkout.SetTotals(subtotal, platformFeeTotal, total, DateTime.UtcNow);
 
                 await _checkoutRepository.AddAsync(checkout, cancellationToken);

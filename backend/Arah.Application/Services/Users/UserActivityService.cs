@@ -17,19 +17,22 @@ public sealed class UserActivityService
     private readonly ICheckoutRepository _checkoutRepository;
     private readonly IEventParticipationRepository _participationRepository;
     private readonly IStoreRepository _storeRepository;
+    private readonly ISellerTransactionRepository? _sellerTransactions;
 
     public UserActivityService(
         IFeedRepository feedRepository,
         ITerritoryEventRepository eventRepository,
         ICheckoutRepository checkoutRepository,
         IEventParticipationRepository participationRepository,
-        IStoreRepository storeRepository)
+        IStoreRepository storeRepository,
+        ISellerTransactionRepository? sellerTransactions = null)
     {
         _feedRepository = feedRepository;
         _eventRepository = eventRepository;
         _checkoutRepository = checkoutRepository;
         _participationRepository = participationRepository;
         _storeRepository = storeRepository;
+        _sellerTransactions = sellerTransactions;
     }
 
     /// <summary>
@@ -104,19 +107,39 @@ public sealed class UserActivityService
     {
         var checkouts = await _checkoutRepository.ListByUserAsync(userId, cancellationToken);
 
-        var purchases = checkouts
+        var page = checkouts
             .Where(c => c.Status == Arah.Modules.Marketplace.Domain.CheckoutStatus.Paid)
             .OrderByDescending(c => c.CreatedAtUtc)
             .Skip(pagination.Skip)
             .Take(pagination.Take)
-            .Select(c => new UserPurchaseActivity(
+            .ToList();
+
+        // Nome da loja e se a compra ainda espera "recebi o pedido" (venda pendente de confirmação).
+        var stores = page.Count == 0
+            ? new Dictionary<Guid, string>()
+            : (await _storeRepository.ListByIdsAsync(page.Select(c => c.StoreId).Distinct().ToList(), cancellationToken))
+                .ToDictionary(st => st.Id, st => st.DisplayName);
+        var purchases = new List<UserPurchaseActivity>(page.Count);
+        foreach (var c in page)
+        {
+            var awaitingReceipt = false;
+            if (_sellerTransactions is not null)
+            {
+                var sale = await _sellerTransactions.GetByCheckoutIdAsync(c.Id, cancellationToken);
+                awaitingReceipt = sale?.Status == Arah.Modules.Marketplace.Domain.SellerTransactionStatus.Pending;
+            }
+
+            purchases.Add(new UserPurchaseActivity(
                 c.Id,
                 c.TerritoryId,
                 c.TotalAmount ?? 0,
                 c.Currency,
                 c.Status.ToString(),
-                c.CreatedAtUtc))
-            .ToList();
+                c.CreatedAtUtc,
+                c.StoreId,
+                stores.TryGetValue(c.StoreId, out var storeName) ? storeName : null,
+                awaitingReceipt));
+        }
 
         const int maxInt32 = int.MaxValue;
         var count = checkouts.Count(c => c.Status == Arah.Modules.Marketplace.Domain.CheckoutStatus.Paid);

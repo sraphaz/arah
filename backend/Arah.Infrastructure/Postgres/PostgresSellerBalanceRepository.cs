@@ -47,7 +47,18 @@ public sealed class PostgresSellerBalanceRepository : ISellerBalanceRepository
 
     public Task UpdateAsync(SellerBalance balance, CancellationToken cancellationToken)
     {
-        _dbContext.SellerBalances.Update(balance.ToRecord());
+        // A leitura deixa o registro rastreado pelo contexto: atualizar com um registro novo de mesma chave
+        // daria conflito de identidade. Copia os valores para o rastreado; sem ele, anexa como antes.
+        var record = balance.ToRecord();
+        var tracked = _dbContext.SellerBalances.Local.FirstOrDefault(r => r.Id == record.Id);
+        if (tracked is null)
+        {
+            _dbContext.SellerBalances.Update(record);
+        }
+        else
+        {
+            _dbContext.Entry(tracked).CurrentValues.SetValues(record);
+        }
         return Task.CompletedTask;
     }
 }

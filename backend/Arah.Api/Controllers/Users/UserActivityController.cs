@@ -220,7 +220,10 @@ public sealed class UserActivityController : ControllerBase
             activity.TotalAmount,
             activity.Currency,
             activity.Status,
-            activity.CreatedAtUtc);
+            activity.CreatedAtUtc,
+            activity.StoreId,
+            activity.StoreName,
+            activity.AwaitingReceipt);
     }
 
     private static UserSaleActivityResponse ToSaleResponse(Application.Models.UserSaleActivity activity)

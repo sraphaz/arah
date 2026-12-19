@@ -146,10 +146,6 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
   }
 }
 
-/// Alertas de fontes externas aprovados pela curadoria (os encerrados aparecem apagados).
-final territoryIntelligenceAlertsProvider = FutureProvider.autoDispose.family<List<TerritorialAlert>, String>(
-    (ref, territoryId) => ref.watch(intelligenceRepositoryProvider).list(territoryId));
-
 class _VerifiedAlerts extends ConsumerWidget {
   const _VerifiedAlerts({required this.territoryId});
 

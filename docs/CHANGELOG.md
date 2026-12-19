@@ -9,6 +9,17 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Melhorado — Telas da Inteligência Territorial (2026-12-19)
+
+- **Alerta no feed**: o post do alerta verificado ganha um painel com gravidade, até quando vale ("vale até hoje 20:27"), a fonte e "Ver alerta"; o texto fica só com o resumo.
+- **Fila da curadoria**: o sinal mostra "vale até hoje 20:27 · há 20 min", a nota num selo e as parcelas só quando pedidas ("Como a nota foi calculada").
+- **Alerta no mapa**: o detalhe mostra a área do alerta num mapa pequeno e "Ver no mapa" abre o mapa centralizado nela (`/map?lat=&lon=`). A API devolve a área (`area`) no alerta.
+- **Encerrar separado de atualizar**: atualizar é só o texto; encerrar é um botão próprio, com confirmação.
+- **Política para quem não é da curadoria**: em frases ("Entram: Clima, Desastres…"), sem interruptores parados.
+- **Salvar política** só aparece quando há mudança, preso embaixo, com Descartar.
+- **Operação em português** (Saudável, Instável, Fora do ar) e o aviso de formato mudado em destaque.
+- Datas relativas ("há 20 min", "hoje 19:29", "ontem 18:00") na linha do tempo, no histórico e na fila.
+
 ### Corrigido — Rótulos cortados nas listas de ajustes e validade do sinal (2026-12-19)
 
 - Linhas de ajuste com detalhe e interruptor (Recursos do território, Política da inteligência, Operação) quebravam o rótulo no meio da palavra ("Inteligên/cia"). Agora o rótulo fica em cima e o detalhe embaixo, em até duas linhas.

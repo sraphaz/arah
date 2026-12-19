@@ -30,7 +30,9 @@ public sealed class SignalReviewHttpIntegrationTests
 
     private sealed record TimelineView(string Kind, string Text);
 
-    private sealed record AlertView(Guid Id, Guid? PostId, string Title, string Status, string SourceBlock, bool AutoPublished, List<TimelineView> Timeline, bool ViewerCanUpdate);
+    private sealed record AreaView(double West, double South, double East, double North, double CenterLatitude, double CenterLongitude);
+
+    private sealed record AlertView(Guid Id, Guid? PostId, string Title, string Status, string SourceBlock, bool AutoPublished, List<TimelineView> Timeline, bool ViewerCanUpdate, AreaView? Area);
 
     private static async Task<(ApiFactory Factory, HttpClient Client, Territory Territory)> SetupAsync()
     {
@@ -155,6 +157,9 @@ public sealed class SignalReviewHttpIntegrationTests
         var detail = (await client.GetFromJsonAsync<AlertView>(detailUrl))!;
         Assert.Equal("Published", Assert.Single(detail.Timeline).Kind);
         Assert.True(detail.ViewerCanUpdate); // a curadoria vê o botão de atualizar
+        Assert.NotNull(detail.Area); // onde o alerta vale, para o mapa
+        Assert.Equal(-22.595, detail.Area!.CenterLatitude, 3);
+        Assert.Equal(-46.54, detail.Area.CenterLongitude, 3);
         // Do post do feed para o alerta, direto (o post tem o mesmo id do alerta).
         Assert.Equal(alert.Id, (await client.GetFromJsonAsync<AlertView>($"api/v1/territories/{territory.Id}/intelligence/alerts/by-post/{view.PublishedPostId}"))!.Id);
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"api/v1/territories/{territory.Id}/intelligence/alerts/by-post/{Guid.NewGuid()}")).StatusCode);

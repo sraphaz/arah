@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../intelligence/data/intelligence_repository.dart';
+import '../../../intelligence/presentation/widgets/intelligence_alert_panel.dart';
 import '../../../profile/presentation/person_route.dart';
 import '../../domain/feed_interaction.dart';
 import '../providers/feed_provider.dart';
@@ -49,6 +51,16 @@ class FeedItemCard extends ConsumerWidget {
     FeedNotifier notifier() =>
         ref.read(feedNotifierProvider(territoryId).notifier);
 
+    // Alerta verificado (inteligência territorial): o post ganha o painel com gravidade, validade e
+    // fonte, e o texto fica só com o resumo. Enquanto os alertas não chegam, mostra o post como veio.
+    TerritorialAlert? alert;
+    if (view.isIntelligenceAlert && territoryId.isNotEmpty) {
+      final alerts = ref.watch(territoryIntelligenceAlertsProvider(territoryId)).valueOrNull ?? const [];
+      for (final a in alerts) {
+        if (a.postId == postId) alert = a;
+      }
+    }
+
     return FeedPostCard(
       title: title,
       authorName: view.authorName ?? title,
@@ -58,7 +70,16 @@ class FeedItemCard extends ConsumerWidget {
       authorAvatarUrl: view.authorAvatarUrl,
       authorAvatarColor: view.authorAvatarColor,
       timeLabel: view.timeLabel(context),
-      content: view.content,
+      content: alert == null ? view.content : alertPostSummary(view.content),
+      panel: alert == null
+          ? null
+          : IntelligenceAlertPanel(
+              alert: alert,
+              onOpen: () => context.push(Uri(
+                path: '/intelligence/alert',
+                queryParameters: {'id': alert!.id, 'territoryId': territoryId},
+              ).toString()),
+            ),
       type: FeedPostCard.typeFromString(view.type),
       visibilityLabel: view.visibilityLabel(context),
       likeCount: counts.likes,

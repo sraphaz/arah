@@ -29,7 +29,15 @@ public sealed record TerritorialAlertView(
     DateTime? ValidUntilUtc,
     DateTime? PublishedAtUtc,
     IReadOnlyList<AlertTimelineEntryView> Timeline,
-    bool ViewerCanUpdate = false);
+    bool ViewerCanUpdate = false,
+    AlertAreaView? Area = null);
+
+/// <summary>Onde o alerta vale (retângulo do sinal): o app desenha no mapa e centraliza nele.</summary>
+public sealed record AlertAreaView(double West, double South, double East, double North)
+{
+    public double CenterLatitude => (South + North) / 2;
+    public double CenterLongitude => (West + East) / 2;
+}
 
 /// <summary>Registro da linha do tempo como a comunidade vê: o tipo vai como texto e sem o id de quem escreveu.</summary>
 public sealed record AlertTimelineEntryView(string Kind, string Text, DateTime CreatedAtUtc);
@@ -283,7 +291,8 @@ public sealed class IntelligencePublisher : ISignalPublisher
             signal.StartsAtUtc,
             m.ValidUntilUtc,
             m.DecidedAtUtc,
-            timeline.Select(u => new AlertTimelineEntryView(u.Kind.ToString(), u.Text, u.CreatedAtUtc)).ToList());
+            timeline.Select(u => new AlertTimelineEntryView(u.Kind.ToString(), u.Text, u.CreatedAtUtc)).ToList(),
+            Area: signal.Area.IsValid ? new AlertAreaView(signal.Area.West, signal.Area.South, signal.Area.East, signal.Area.North) : null);
     }
 
     private async Task NotifyAsync(Guid territoryId, Guid alertId, Guid postId, string title, string? summary, DateTime now, CancellationToken ct)

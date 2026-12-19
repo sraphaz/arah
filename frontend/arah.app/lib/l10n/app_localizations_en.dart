@@ -5137,6 +5137,120 @@ class AppLocalizationsEn extends AppLocalizations {
   String intelligenceScenarioDone(String value) {
     return '$value demo signals in the curators\' queue.';
   }
+  @override
+  String get timeJustNow => 'just now';
+
+  @override
+  String timeAgoMinutes(String value) {
+    return '$value min ago';
+  }
+  @override
+  String timeAgoHours(String value) {
+    return '$value h ago';
+  }
+  @override
+  String timeToday(String value) {
+    return 'today $value';
+  }
+  @override
+  String timeTomorrow(String value) {
+    return 'tomorrow $value';
+  }
+  @override
+  String timeYesterday(String value) {
+    return 'yesterday $value';
+  }
+  @override
+  String intelligenceValidUntil(String value) {
+    return 'valid until $value';
+  }
+  @override
+  String intelligenceEndedAt(String value) {
+    return 'ended $value';
+  }
+  @override
+  String get intelligenceSeeAlert => 'See alert';
+
+  @override
+  String get intelligenceSeeOnMap => 'See on the map';
+
+  @override
+  String get intelligenceEndAlert => 'End alert';
+
+  @override
+  String get intelligenceEndConfirmTitle => 'End this alert?';
+
+  @override
+  String get intelligenceEndConfirmBody => 'The alert leaves the feed and the map and gets no more updates. The timeline is kept.';
+
+  @override
+  String get intelligenceEndConfirm => 'End';
+
+  @override
+  String get intelligenceEndNote => 'Ended by the curators.';
+
+  @override
+  String get intelligenceAlertEnded => 'Alert ended.';
+
+  @override
+  String get intelligenceScoreHow => 'How the score was computed';
+
+  @override
+  String intelligenceScoreBadge(String value) {
+    return 'score $value';
+  }
+  @override
+  String get intelligencePolicySummaryTitle => 'How it works here';
+
+  @override
+  String intelligencePolicySummaryCategories(String value) {
+    return 'Coming in: $value.';
+  }
+  @override
+  String intelligencePolicySummaryQueue(String value) {
+    return 'Curators decide within $value; lower-scoring signals are only recorded.';
+  }
+  @override
+  String intelligencePolicySummaryNotify(String value) {
+    return 'Notifies people from $value; below that, only in the feed and on the map.';
+  }
+  @override
+  String intelligencePolicySummaryAuto(String value) {
+    return 'Published without review (labelled): $value.';
+  }
+  @override
+  String get intelligencePolicySummaryNoAuto => 'Nothing is published without the curators.';
+
+  @override
+  String get intelligencePolicyUnsaved => 'Unsaved changes';
+
+  @override
+  String get intelligencePolicyDiscard => 'Discard';
+
+  @override
+  String get intelligenceHealthHealthy => 'Healthy';
+
+  @override
+  String get intelligenceHealthDegraded => 'Unstable';
+
+  @override
+  String get intelligenceHealthUnhealthy => 'Down';
+
+  @override
+  String get intelligenceHealthUnknown => 'Unknown';
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

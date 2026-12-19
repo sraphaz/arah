@@ -20,6 +20,27 @@ class AlertTimelineEntry {
   final DateTime createdAt;
 }
 
+/// Onde o alerta vale (retângulo), para o mapa.
+class AlertArea {
+  const AlertArea({required this.west, required this.south, required this.east, required this.north});
+
+  static AlertArea? fromJson(Object? json) {
+    if (json is! Map) return null;
+    double? d(String k) => (json[k] as num?)?.toDouble();
+    final w = d('west'), s = d('south'), e = d('east'), n = d('north');
+    if (w == null || s == null || e == null || n == null) return null;
+    return AlertArea(west: w, south: s, east: e, north: n);
+  }
+
+  final double west;
+  final double south;
+  final double east;
+  final double north;
+
+  double get centerLatitude => (south + north) / 2;
+  double get centerLongitude => (west + east) / 2;
+}
+
 /// Alerta da inteligência territorial: sempre com o bloco de fonte.
 class TerritorialAlert {
   const TerritorialAlert({
@@ -35,6 +56,7 @@ class TerritorialAlert {
     this.validUntil,
     this.timeline = const [],
     this.viewerCanUpdate = false,
+    this.area,
   });
 
   factory TerritorialAlert.fromJson(Map<String, dynamic> json) => TerritorialAlert(
@@ -53,7 +75,11 @@ class TerritorialAlert {
             .map(AlertTimelineEntry.fromJson)
             .toList(),
         viewerCanUpdate: json['viewerCanUpdate'] == true,
+        area: AlertArea.fromJson(json['area']),
       );
+
+  /// Onde vale (null se o sinal não trouxe área).
+  final AlertArea? area;
 
   final String id;
   final String? postId;
@@ -115,3 +141,7 @@ class IntelligenceRepository {
 
 final intelligenceRepositoryProvider =
     Provider<IntelligenceRepository>((ref) => IntelligenceRepository(ref.watch(bffClientProvider)));
+
+/// Alertas verificados do território (ativos e encerrados). O feed usa para montar o cartão do alerta.
+final territoryIntelligenceAlertsProvider = FutureProvider.autoDispose.family<List<TerritorialAlert>, String>(
+    (ref, territoryId) => ref.watch(intelligenceRepositoryProvider).list(territoryId));

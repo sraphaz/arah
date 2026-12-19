@@ -6,6 +6,7 @@ import '../../../../core/design_system.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../intelligence/data/intelligence_repository.dart';
 import '../../../profile/presentation/person_route.dart';
 import '../../../safety/presentation/providers/safety_providers.dart';
 import '../../../safety/presentation/widgets/safety_sheets.dart';
@@ -162,8 +163,11 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
         territoryId: widget.territoryId,
         interactive: interactive,
       ),
-      // Alerta da inteligência territorial: detalhe com a fonte e a linha do tempo.
-      if (FeedItemView(item).isIntelligenceAlert) ...[
+      // Alerta da inteligência territorial: o cartão já traz o painel com "Ver alerta"; o botão fica
+      // só enquanto a lista dos alertas não chegou (ou não trouxe este).
+      if (FeedItemView(item).isIntelligenceAlert &&
+          !(ref.watch(territoryIntelligenceAlertsProvider(widget.territoryId)).valueOrNull ?? const [])
+              .any((a) => a.postId == FeedItemView(item).postId)) ...[
         const SizedBox(height: ArahSpace.md),
         ArahButton(
           key: const Key('open-intelligence-alert'),

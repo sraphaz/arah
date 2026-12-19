@@ -57,8 +57,6 @@ public sealed class UserBlockService
         var block = new UserBlock(blockerUserId, blockedUserId, DateTime.UtcNow);
         await _blockRepository.AddAsync(block, cancellationToken);
 
-        }
-
         await _auditLogger.LogAsync(
             new Models.AuditEntry("user.blocked", blockerUserId, Guid.Empty, blockedUserId, DateTime.UtcNow),
             cancellationToken);

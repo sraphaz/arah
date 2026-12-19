@@ -220,6 +220,8 @@
   "noItemsFound": "No items found.",
   "noQueueItems": "No items in this queue.",
   "noAlertsActive": "No active alerts",
+  "noAlertsActiveHint": "When there is heavy rain, a water outage or another risk in the territory, the warning shows up here. Saw something? Tap Report alert.",
+  "noEventsHint": "Clean-up, fair, community talk: tap New event to invite your neighbours.",
   "reportAlert": "Report alert",
   "chooseTerritoryForAlerts": "Choose a territory to see alerts.",
   "pending": "Pending",

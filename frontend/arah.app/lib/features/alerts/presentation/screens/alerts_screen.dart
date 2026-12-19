@@ -38,10 +38,10 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
 
     return ArahPage(
       title: l10n.alertsTitle,
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showCreateDialog(context),
-        tooltip: l10n.reportAlert,
-        child: const Icon(Icons.add),
+        icon: const Icon(Icons.add),
+        label: Text(l10n.reportAlert),
       ),
       body: _buildBody(context, state, notifier, territoryId),
     );
@@ -121,7 +121,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
         onAction: notifier.refresh,
       );
     } else if (state.items.isEmpty) {
-      community = ArahEmptyState(symbol: 'notifications', title: l10n.noAlertsActive);
+      community = ArahEmptyState(symbol: 'notifications', title: l10n.noAlertsActive, description: l10n.noAlertsActiveHint);
     } else {
       community = Column(
         children: [

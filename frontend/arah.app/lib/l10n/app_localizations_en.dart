@@ -629,6 +629,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noAlertsActive => 'No active alerts';
 
   @override
+  String get noAlertsActiveHint => 'When there is heavy rain, a water outage or another risk in the territory, the warning shows up here. Saw something? Tap Report alert.';
+
+  @override
+  String get noEventsHint => 'Clean-up, fair, community talk: tap New event to invite your neighbours.';
+
+  @override
   String get reportAlert => 'Report alert';
 
   @override

@@ -89,7 +89,7 @@ class EventsScreen extends ConsumerWidget {
     if (state.items.isEmpty) {
       return ArahPageMessage(
         onRefresh: notifier.refresh,
-        child: ArahEmptyState(symbol: 'event', title: l10n.noEvents),
+        child: ArahEmptyState(symbol: 'event', title: l10n.noEvents, description: l10n.noEventsHint),
       );
     }
 

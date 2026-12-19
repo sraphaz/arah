@@ -1268,6 +1268,18 @@ abstract class AppLocalizations {
   /// **'Nenhum alerta ativo'**
   String get noAlertsActive;
 
+  /// No description provided for @noAlertsActiveHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quando houver chuva forte, falta de água ou outro risco no território, o aviso aparece aqui. Viu algo? Toque em Reportar alerta.'**
+  String get noAlertsActiveHint;
+
+  /// No description provided for @noEventsHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mutirão, feira, roda de conversa: toque em Novo evento para chamar os vizinhos.'**
+  String get noEventsHint;
+
   /// No description provided for @reportAlert.
   ///
   /// In pt, this message translates to:

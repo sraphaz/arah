@@ -633,6 +633,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get noAlertsActive => 'Nenhum alerta ativo';
 
   @override
+  String get noAlertsActiveHint => 'Quando houver chuva forte, falta de água ou outro risco no território, o aviso aparece aqui. Viu algo? Toque em Reportar alerta.';
+
+  @override
+  String get noEventsHint => 'Mutirão, feira, roda de conversa: toque em Novo evento para chamar os vizinhos.';
+
+  @override
   String get reportAlert => 'Reportar alerta';
 
   @override

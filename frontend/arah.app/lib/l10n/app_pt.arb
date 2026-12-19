@@ -220,6 +220,8 @@
   "noItemsFound": "Nenhum item encontrado.",
   "noQueueItems": "Nenhum item nesta fila.",
   "noAlertsActive": "Nenhum alerta ativo",
+  "noAlertsActiveHint": "Quando houver chuva forte, falta de água ou outro risco no território, o aviso aparece aqui. Viu algo? Toque em Reportar alerta.",
+  "noEventsHint": "Mutirão, feira, roda de conversa: toque em Novo evento para chamar os vizinhos.",
   "reportAlert": "Reportar alerta",
   "chooseTerritoryForAlerts": "Escolha um território para ver alertas.",
   "pending": "Pendentes",

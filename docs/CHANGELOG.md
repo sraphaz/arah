@@ -20,6 +20,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - **Login com Google no navegador**: janela bloqueada pelo navegador agora explica o que fazer.
 - **Situações em português** (Assinatura, Loja): "Ativa", "Cancelada"… em vez de `ACTIVE`.
 - **Computador**: em tela larga o app fica numa coluna centralizada, sem esticar botões de ponta a ponta.
+- **No piloto**: Carteira sem saldo deixa "Enviar" desligado; Alertas e Eventos vazios explicam o que aparece ali e como começar; o botão de reportar alerta tem nome.
 
 ### Corrigido — Integridade das conexões e do bloqueio (2026-12-19)
 

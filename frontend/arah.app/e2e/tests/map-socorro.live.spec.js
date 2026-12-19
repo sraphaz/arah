@@ -35,9 +35,11 @@ function pointsLabel(count) {
 
 async function tapText(page, text) {
   const target = page.getByText(text, { exact: true }).first();
-  await target.waitFor({ state: 'visible', timeout: 20000 });
-  const box = await target.boundingBox();
-  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+  await target.waitFor({ state: 'attached', timeout: 20000 });
+  // Em tela larga o app fica numa coluna centralizada (ArahWideFrame) e a fileira de filtros rola:
+  // um chip fora da coluna não recebe toque por coordenada. O clique no nó de acessibilidade aciona o
+  // toque do Flutter onde quer que o chip esteja na fileira.
+  await target.dispatchEvent('click');
 }
 
 async function shot(page, name) {
@@ -50,7 +52,7 @@ async function shot(page, name) {
 
 test.skip(!FIXTURE_PATH, 'Só no workflow data-sources-live (precisa de ARAH_SOCORRO_FIXTURE).');
 
-// Tela larga: todos os chips de filtro cabem sem rolar a fileira (o mapa do celular rola com o dedo).
+// Tela larga (coluna centralizada do ArahWideFrame); os chips são acionados pelo nó de acessibilidade.
 test.use({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, isMobile: false, hasTouch: true });
 
 test('Socorro ao vivo: pins reais com ícone por tipo e filtros do mapa', async ({ context, page, baseURL }) => {

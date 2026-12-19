@@ -4205,7 +4205,7 @@ abstract class AppLocalizations {
   /// No description provided for @territoryFeesLead.
   ///
   /// In pt, this message translates to:
-  /// **'Quanto a Arah fica de cada venda confirmada pelo app neste território e para onde vai. Mudanças valem para pedidos novos.'**
+  /// **'Quanto a Arah fica de cada venda confirmada pelo app neste território e para onde vai. A taxa nova vale para pedidos feitos depois de salvar; a divisão nova vale para pagamentos a partir de agora (pedidos já pagos ficam com a divisão da época).'**
   String get territoryFeesLead;
 
   /// No description provided for @territoryFeesRatesTitle.
@@ -4271,7 +4271,7 @@ abstract class AppLocalizations {
   /// No description provided for @territoryFeesSaved.
   ///
   /// In pt, this message translates to:
-  /// **'Taxa e divisão salvas. Valem para os pedidos novos.'**
+  /// **'Salvo. A taxa vale para pedidos novos e a divisão para pagamentos a partir de agora.'**
   String get territoryFeesSaved;
 
   /// No description provided for @territoryFeesSaveError.

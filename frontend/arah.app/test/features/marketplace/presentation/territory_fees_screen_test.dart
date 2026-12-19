@@ -76,6 +76,21 @@ void main() {
     expect(repo.calls, ['split 35.0 35.0 30.0', 'rates 8.0 null']);
   });
 
+  testWidgets('mudar só a taxa não reenvia a divisão', (tester) async {
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repo = _FakeRepo();
+    await tester.pumpWidget(_app(_fees, repo));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.widgetWithText(TextField, '8'), '7');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Salvar'));
+    await tester.pumpAndSettle();
+    expect(repo.calls, ['rates 7.0 null']);
+  });
+
   testWidgets('quem não é da curadoria só lê', (tester) async {
     await tester.pumpWidget(_app(
       const MarketFees(

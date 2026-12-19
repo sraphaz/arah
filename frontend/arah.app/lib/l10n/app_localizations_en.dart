@@ -2197,7 +2197,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get territoryFeesTitle => 'Fee and split';
 
   @override
-  String get territoryFeesLead => 'How much Arah keeps from each sale confirmed in the app in this territory and where it goes. Changes apply to new orders.';
+  String get territoryFeesLead => 'How much Arah keeps from each sale confirmed in the app in this territory and where it goes. A new fee applies to orders placed after saving; a new split applies to payments from now on (orders already paid keep the split of their time).';
 
   @override
   String get territoryFeesRatesTitle => 'Fee per sale';
@@ -2232,7 +2232,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get territoryFeesSave => 'Save';
 
   @override
-  String get territoryFeesSaved => 'Fee and split saved. They apply to new orders.';
+  String get territoryFeesSaved => 'Saved. The fee applies to new orders and the split to payments from now on.';
 
   @override
   String get territoryFeesSaveError => 'Couldn\'t save.';

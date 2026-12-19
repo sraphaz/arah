@@ -112,14 +112,21 @@ class _FeesFormState extends ConsumerState<_FeesForm> {
     setState(() => _saving = true);
     var splitSaved = false;
     try {
-      // A divisão primeiro: se ela for recusada (piso da plataforma, soma), a taxa não muda.
-      await repo.updateSplit(
-        widget.territoryId,
-        implementer: _parse(_implementer)!,
-        territoryFund: _parse(_fund)!,
-        platform: _parse(_platform)!,
-      );
-      splitSaved = true;
+      // A divisão primeiro, e só se mudou: se ela for recusada (piso da plataforma, soma), a taxa não muda;
+      // mudar só a taxa não reenvia uma divisão que a curadoria não poderia gravar (ex.: definida pela administração).
+      final f = widget.fees;
+      final splitChanged = _parse(_implementer) != f.implementerPercent ||
+          _parse(_fund) != f.territoryFundPercent ||
+          _parse(_platform) != f.platformPercent;
+      if (splitChanged) {
+        await repo.updateSplit(
+          widget.territoryId,
+          implementer: _parse(_implementer)!,
+          territoryFund: _parse(_fund)!,
+          platform: _parse(_platform)!,
+        );
+        splitSaved = true;
+      }
       await repo.updateRates(
         widget.territoryId,
         productPercent: _product.text.trim().isEmpty ? null : _parse(_product),

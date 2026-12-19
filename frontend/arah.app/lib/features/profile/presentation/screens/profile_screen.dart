@@ -120,6 +120,8 @@ class _ProfileBody extends ConsumerWidget {
     final role = membership?.role ?? 'VISITOR';
     final isVisitor =
         ArahRoleBadge.kindFrom(role) == ArahRoleKind.visitor;
+    // Curadoria é capacidade (isCurator), não papel: o papel da API é VISITOR ou RESIDENT.
+    final isCurator = (membership?.isCurator ?? false) || ArahRoleBadge.kindFrom(role) == ArahRoleKind.curator;
     // Lista viva (atualiza ao editar no sheet); o perfil é o valor inicial.
     final interests =
         ref.watch(meInterestsProvider).valueOrNull ?? profile.interests;
@@ -244,21 +246,21 @@ class _ProfileBody extends ConsumerWidget {
             tone: ArahTone.event,
             onTap: () => context.push('/notifications'),
           ),
-          if (ArahRoleBadge.kindFrom(role) == ArahRoleKind.curator)
+          if (isCurator)
             ArahToolTile(
               symbol: 'shield_person',
               label: l10n.moderation,
               tone: ArahTone.alert,
               onTap: () => context.push('/moderation'),
             ),
-          if (ArahRoleBadge.kindFrom(role) == ArahRoleKind.curator)
+          if (isCurator)
             ArahToolTile(
               symbol: 'storefront',
               label: l10n.placeClaimsTitle,
               tone: ArahTone.alert,
               onTap: () => context.push('/place-claims'),
             ),
-          if (ArahRoleBadge.kindFrom(role) == ArahRoleKind.curator)
+          if (isCurator)
             ArahToolTile(
               symbol: 'percent',
               label: l10n.territoryFeesTitle,

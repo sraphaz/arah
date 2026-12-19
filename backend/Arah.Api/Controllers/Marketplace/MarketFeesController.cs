@@ -128,17 +128,7 @@ public sealed class MarketFeesController : ControllerBase
             return BadRequest(new { error = "Percent must be between 0 and 50.", code = "fee_out_of_range" });
         }
 
-        if (request.ProductPercent is { } product)
-        {
-            await _fees.UpsertFeeConfigAsync(territoryId, Arah.Modules.Marketplace.Domain.ItemType.Product,
-                Arah.Modules.Marketplace.Domain.PlatformFeeMode.Percentage, product / 100m, "BRL", true, cancellationToken);
-        }
-
-        if (request.ServicePercent is { } service)
-        {
-            await _fees.UpsertFeeConfigAsync(territoryId, Arah.Modules.Marketplace.Domain.ItemType.Service,
-                Arah.Modules.Marketplace.Domain.PlatformFeeMode.Percentage, service / 100m, "BRL", true, cancellationToken);
-        }
+        await _fees.UpsertPercentRatesAsync(territoryId, request.ProductPercent / 100m, request.ServicePercent / 100m, cancellationToken);
 
         return Ok(await BuildAsync(territoryId, cancellationToken));
     }

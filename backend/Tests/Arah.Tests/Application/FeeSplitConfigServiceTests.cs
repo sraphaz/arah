@@ -112,4 +112,26 @@ public sealed class FeeSplitConfigServiceTests
         Assert.Equal(FeeSplitChangeOutcome.Invalid,
             await f.Service.SetAsync(curator, f.TerritoryId, 33.333m, 33.333m, 33.334m, CancellationToken.None));
     }
+
+    [Fact]
+    public async Task HugeValues_AreInvalid_NotAnOverflow()
+    {
+        var f = Create();
+        var curator = await CuratorAsync(f);
+
+        Assert.Equal(FeeSplitChangeOutcome.Invalid,
+            await f.Service.SetAsync(curator, f.TerritoryId, decimal.MaxValue, 1m, 0m, CancellationToken.None));
+    }
+
+    [Fact]
+    public void ZeroPlatform_SplitNeverGoesNegative_AndSumsToTheFee()
+    {
+        var rule = new FeeSplitRule(Guid.NewGuid(), Guid.NewGuid(), TransactionQuoteService.DefaultRevenueType,
+            50m, 50m, 0m, DateTimeOffset.UtcNow);
+
+        var lines = FeeSplitCalculator.Build(0.03m, rule);
+
+        Assert.All(lines, l => Assert.True(l.Amount >= 0));
+        Assert.Equal(0.03m, lines.Sum(l => l.Amount));
+    }
 }

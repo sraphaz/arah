@@ -82,7 +82,7 @@ public sealed class FeeSplitConfigService
 
         // O banco guarda duas casas (numeric(5,2)): mais casas virariam uma soma diferente de 100 ao ler.
         static bool TwoDecimals(decimal v) => decimal.Round(v, 2) == v;
-        if (implementerPercent < 0 || territoryFundPercent < 0 || platformPercent < 0 ||
+        if (implementerPercent is < 0 or > 100 || territoryFundPercent is < 0 or > 100 || platformPercent is < 0 or > 100 ||
             !TwoDecimals(implementerPercent) || !TwoDecimals(territoryFundPercent) || !TwoDecimals(platformPercent) ||
             implementerPercent + territoryFundPercent + platformPercent != 100m)
         {

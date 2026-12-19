@@ -7,6 +7,7 @@ class MembershipInfo {
     this.residencyVerification,
     this.lastGeoVerifiedAt,
     this.lastDocumentVerifiedAt,
+    this.isCurator = false,
   });
 
   factory MembershipInfo.fromJson(Map<String, dynamic> json) {
@@ -21,6 +22,7 @@ class MembershipInfo {
       lastDocumentVerifiedAt: DateTime.tryParse(
               json['lastDocumentVerifiedAtUtc']?.toString() ?? '')
           ?.toLocal(),
+      isCurator: json['isCurator'] == true,
     );
   }
 
@@ -31,6 +33,10 @@ class MembershipInfo {
   final String? residencyVerification;
   final DateTime? lastGeoVerifiedAt;
   final DateTime? lastDocumentVerifiedAt;
+
+  /// Curadoria do território (capacidade, não papel; a administração também conta). Só mostra as ferramentas:
+  /// a API confere a permissão em cada ação.
+  final bool isCurator;
 
   /// As flags da API ("GeoVerified, DocumentVerified") mandam: ao mudar de
   /// residência a API zera as flags e mantém as datas antigas, que servem só

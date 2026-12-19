@@ -2205,7 +2205,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get territoryFeesTitle => 'Taxa e divisão';
 
   @override
-  String get territoryFeesLead => 'Quanto a Arah fica de cada venda confirmada pelo app neste território e para onde vai. Mudanças valem para pedidos novos.';
+  String get territoryFeesLead => 'Quanto a Arah fica de cada venda confirmada pelo app neste território e para onde vai. A taxa nova vale para pedidos feitos depois de salvar; a divisão nova vale para pagamentos a partir de agora (pedidos já pagos ficam com a divisão da época).';
 
   @override
   String get territoryFeesRatesTitle => 'Taxa por venda';
@@ -2240,7 +2240,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get territoryFeesSave => 'Salvar';
 
   @override
-  String get territoryFeesSaved => 'Taxa e divisão salvas. Valem para os pedidos novos.';
+  String get territoryFeesSaved => 'Salvo. A taxa vale para pedidos novos e a divisão para pagamentos a partir de agora.';
 
   @override
   String get territoryFeesSaveError => 'Não foi possível salvar.';

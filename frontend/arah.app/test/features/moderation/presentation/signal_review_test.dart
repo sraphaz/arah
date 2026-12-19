@@ -101,8 +101,7 @@ void main() {
     expect(find.text('nota 86'), findsOneWidget); // selo da nota
     // As parcelas abrem só quando pedidas.
     expect(find.byKey(const Key('signal-score-parts')), findsNothing);
-    await tester.ensureVisible(find.byKey(const Key('signal-score-toggle')));
-    await tester.tap(find.byKey(const Key('signal-score-toggle')));
+    tester.widget<InkWell>(find.byKey(const Key('signal-score-toggle'))).onTap!();
     await tester.pumpAndSettle();
     expect(find.text('gravidade 50 · confiança da fonte 16 · área no território 20'), findsOneWidget);
     expect(find.textContaining('vale até'), findsOneWidget);

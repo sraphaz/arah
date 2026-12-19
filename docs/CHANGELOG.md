@@ -15,6 +15,13 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - **Venda pendente ficava presa**: com prazo de retenção no território, a venda paga nunca saía de "aguardando liberação". Agora ela fica confirmada quando passa o prazo para reclamar sem estorno, ou na hora em que quem comprou toca **"Recebi o pedido"**, e entra no próximo repasse.
 - **Minhas compras** (Perfil): compras pagas com a loja, o valor e o botão "Recebi o pedido". API `POST api/v1/transactions/{id}/confirm-received` (só quem comprou) e `GET api/v1/users/me/purchases` com `storeName` e `awaitingReceipt`.
 
+### Adicionado — Entrada de loja em quatro passos e "esta loja é minha" (2026-12-19)
+
+- **Abrir minha loja** virou uma jornada: por onde começar (do zero ou a partir de um lugar do mapa), dados e contatos da loja (WhatsApp, telefone, Instagram), como receber (combinar pelo chat ou pelo app, sem mensalidade) e revisão. No fim: loja no ar, "Cadastrar primeiro produto" e, para quem escolheu receber pelo app, "Configurar recebimento".
+- **Lugar do mapa → loja**: escolhendo um lugar importado das fontes abertas, nome, telefone e descrição vêm preenchidos e o pedido vai para a curadoria. Na folha do lugar no mapa, "É o seu comércio?" pede o lugar (ou leva a abrir a loja); confirmado, mostra "Loja na Arah". Em Minha loja, a linha "Lugar no mapa" mostra o pedido.
+- **Curadoria**: tela "Lojas no mapa" (Perfil) para confirmar ou recusar. Um lugar tem no máximo uma loja confirmada.
+- **API**: `api/v1/territories/{id}/place-claims` (POST pedir; GET curadoria; GET `me`; POST `{claimId}/approve|reject`; GET `places/{mapEntityId}`), tabela `place_claims` (migração `20261219200000_AddPlaceClaims`, SQL puro). BFF `territories/{id}/place-claims...`, fora do cache.
+
 ### Adicionado — Taxa e divisão configuráveis por território (2026-12-19)
 
 - **Tela "Taxa e divisão"** (Perfil, curadoria): a curadoria eleita ou a administração muda a taxa de produtos e serviços (0 a 50%) e a divisão entre implementador local, fundo do território e plataforma. Quem não pode mudar vê só a leitura.

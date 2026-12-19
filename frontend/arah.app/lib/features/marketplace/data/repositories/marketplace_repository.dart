@@ -110,7 +110,12 @@ class MarketplaceRepository {
     required String territoryId,
     required String displayName,
     String? description,
+    String? phone,
+    String? whatsapp,
+    String? instagram,
   }) async {
+    final hasContact = [phone, whatsapp, instagram].any((v) => v != null && v.trim().isNotEmpty);
+    String? clean(String? v) => v == null || v.trim().isEmpty ? null : v.trim();
     final response = await _client.post(
       'marketplace-v1',
       'stores',
@@ -119,6 +124,13 @@ class MarketplaceRepository {
         'displayName': displayName,
         'description': description,
         'contactVisibility': 'PUBLIC',
+        if (hasContact)
+          'contact': {
+            'phone': clean(phone),
+            'whatsapp': clean(whatsapp),
+            'instagram': clean(instagram),
+            'preferredContactMethod': clean(whatsapp) != null ? 'whatsapp' : (clean(phone) != null ? 'phone' : null),
+          },
       },
     );
     if (response.statusCode < 200 || response.statusCode >= 300) {

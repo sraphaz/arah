@@ -213,6 +213,9 @@ class MarketplaceNotifier extends StateNotifier<MarketplaceState> {
   Future<void> saveMyStore({
     required String displayName,
     String? description,
+    String? phone,
+    String? whatsapp,
+    String? instagram,
   }) async {
     final territoryId = _ref.read(selectedTerritoryIdValueProvider);
     if (territoryId == null || territoryId.isEmpty) return;
@@ -221,6 +224,9 @@ class MarketplaceNotifier extends StateNotifier<MarketplaceState> {
       territoryId: territoryId,
       displayName: displayName,
       description: description,
+      phone: phone,
+      whatsapp: whatsapp,
+      instagram: instagram,
     );
     state = state.copyWith(myStore: store);
     await Future.wait([loadMyProducts(), loadSellerBalance()]);

@@ -70,6 +70,10 @@ acceptance:
     status: covered
     covered_by: "FullyQualifiedName~MarketplaceServiceTests"
 
+  - id: AC-55-14
+    then: "Quem tem loja pede um lugar do mapa; só a curadoria confirma; um lugar tem no máximo uma loja confirmada"
+    status: covered
+    covered_by: "FullyQualifiedName~PlaceClaimService"
   - id: AC-55-15
     then: "Curadoria eleita ou administração muda taxa e divisão por território; vale de agora em diante (pedidos pagos mantêm a regra da época); curadoria respeita o piso da plataforma"
     status: covered

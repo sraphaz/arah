@@ -253,6 +253,13 @@ class _ProfileBody extends ConsumerWidget {
             ),
           if (ArahRoleBadge.kindFrom(role) == ArahRoleKind.curator)
             ArahToolTile(
+              symbol: 'storefront',
+              label: l10n.placeClaimsTitle,
+              tone: ArahTone.alert,
+              onTap: () => context.push('/place-claims'),
+            ),
+          if (ArahRoleBadge.kindFrom(role) == ArahRoleKind.curator)
+            ArahToolTile(
               symbol: 'percent',
               label: l10n.territoryFeesTitle,
               tone: ArahTone.alert,

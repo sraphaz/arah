@@ -834,6 +834,27 @@
   "storeFeeDetail": "Sem mensalidade: {percent}% de cada venda confirmada pelo app, descontado no repasse.",
   "@storeFeeDetail": {"placeholders": {"percent": {"type": "String"}}},
   "openMyStore": "Abrir minha loja",
+  "osStartTitle": "Por onde começar?",
+  "osStartEligibility": "Para abrir uma loja você precisa ser morador confirmado do território.",
+  "osFromScratch": "Começar do zero",
+  "osFromScratchBody": "Você preenche o nome e os contatos.",
+  "osFromMap": "Meu comércio já está no mapa",
+  "osFromMapBody": "Escolha o lugar: nome e contatos vêm preenchidos e a curadoria confirma que é seu.",
+  "osSearchPlaces": "Buscar lugar pelo nome",
+  "osNoPlaces": "Nenhum lugar com esse nome no mapa.",
+  "osPlacesError": "Não foi possível carregar os lugares do mapa.",
+  "osDetailsTitle": "Sua loja",
+  "osWhatsapp": "WhatsApp",
+  "osPhone": "Telefone",
+  "osInstagram": "Instagram",
+  "osReceiveTitle": "Como você quer receber?",
+  "osReceiveChat": "Combinar pelo chat",
+  "osReceiveChatBody": "Quem compra fala com você e paga por fora. Sem taxa e sem cadastro.",
+  "osReceiveApp": "Receber pelo app",
+  "osReceiveAppBody": "Pix pelo app, com comprovante e repasse. Pede dados fiscais e conta de recebimento; sem mensalidade.",
+  "osReviewTitle": "Tudo certo?",
+  "osReviewPlace": "Lugar no mapa: {name} (a curadoria confirma)",
+  "@osReviewPlace": {"placeholders": {"name": {"type": "String"}}},
   "storeActiveIn": "Loja ativa em {territory}",
   "@storeActiveIn": {"placeholders": {"territory": {"type": "String"}}},
   "storeDetailsTitle": "Dados da loja",
@@ -861,6 +882,10 @@
       "name": {}
     }
   },
+  "osDoneTitle": "Sua loja está no ar!",
+  "osDoneBody": "Ela já aparece no Mercado do território.",
+  "osDoneClaim": "Pedimos à curadoria para confirmar que {name} é seu.",
+  "@osDoneClaim": {"placeholders": {"name": {"type": "String"}}},
   "storeFeeOffApp": "Venda combinada pelo chat e paga por fora não tem taxa.",
   "feeItemProducts": "Produtos",
   "feeItemServices": "Serviços",
@@ -1084,6 +1109,13 @@
       "name": {}
     }
   },
+  "osDoneClaimFailed": "Não deu para pedir o lugar agora. Você pode pedir de novo em Minha loja.",
+  "osFirstProduct": "Cadastrar primeiro produto",
+  "osSetupReceiving": "Configurar recebimento",
+  "osLater": "Agora não",
+  "placeClaimRowTitle": "Lugar no mapa",
+  "placeClaimPendingDetail": "{name}: esperando a curadoria",
+  "@placeClaimPendingDetail": {"placeholders": {"name": {"type": "String"}}},
   "storeFeeDetailList": "Sem mensalidade. Taxa só sobre venda confirmada pelo app, descontada no repasse: {list}.",
   "@storeFeeDetailList": {"placeholders": {"list": {"type": "String"}}},
 
@@ -1093,6 +1125,8 @@
       "name": {}
     }
   },
+  "placeClaimApprovedDetail": "{name}: confirmado",
+  "@placeClaimApprovedDetail": {"placeholders": {"name": {"type": "String"}}},
   "territoryFeesTitle": "Taxa e divisão",
   "territoryFeesLead": "Quanto a Arah fica de cada venda confirmada pelo app neste território e para onde vai. Mudanças valem para pedidos novos.",
   "territoryFeesRatesTitle": "Taxa por venda",
@@ -1112,6 +1146,8 @@
       "name": {}
     }
   },
+  "placeClaimRejectedDetail": "{name}: não confirmado",
+  "@placeClaimRejectedDetail": {"placeholders": {"name": {"type": "String"}}},
   "territoryFeesFloor": "A parte da plataforma não pode ficar abaixo de {min}%.",
   "@territoryFeesFloor": {"placeholders": {"min": {"type": "String"}}},
 
@@ -1129,6 +1165,14 @@
       "name": {}
     }
   },
+  "placeClaimNoneDetail": "Ligue sua loja a um lugar do mapa",
+  "placeClaimsTitle": "Lojas no mapa",
+  "placeClaimsEmpty": "Nenhum pedido esperando.",
+  "placeClaimsLoadError": "Não foi possível carregar os pedidos.",
+  "placeClaimApprove": "Confirmar",
+  "placeClaimReject": "Recusar",
+  "placeClaimLine": "{store} · pedido de {person}",
+  "@placeClaimLine": {"placeholders": {"store": {"type": "String"}, "person": {"type": "String"}}},
   "territoryFeesSave": "Salvar",
   "territoryFeesSaved": "Taxa e divisão salvas. Valem para os pedidos novos.",
   "territoryFeesSaveError": "Não foi possível salvar.",
@@ -1804,12 +1848,22 @@
       "value": {}
     }
   },
+  "placeClaimDecided": "Pedido decidido.",
+  "placeClaimDecideError": "Não foi possível decidir agora.",
+  "placeClaimTaken": "Este lugar já tem uma loja confirmada.",
+  "placeClaimNeedsStore": "Abra sua loja antes de pedir o lugar.",
+  "placeStoreOnArah": "Loja na Arah: {name}",
+  "@placeStoreOnArah": {"placeholders": {"name": {"type": "String"}}},
+
   "foundingTakenTitle": "{territory} já foi fundado",
   "@foundingTakenTitle": {
     "placeholders": {
       "territory": {}
     }
   },
+  "placeStoreSeeMarket": "Ver no Mercado",
+  "placeIsYours": "É o seu comércio? Abra sua loja aqui",
+
 
   "foundingOneDay": "1 dia",
   "foundingDaysCount": "{value} dias",

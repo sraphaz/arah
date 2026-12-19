@@ -96,6 +96,11 @@ Implementar o modelo de receita **open-core**: morador nunca paga; vender não e
 - **Taxa uma vez só**: o total do pedido é o preço dos itens; a taxa sai do líquido de quem vende (antes também era somada ao total pago pelo comprador).
 - `GET api/v1/users/me/purchases` traz `storeId`, `storeName` e `awaitingReceipt` (BFF `me/purchases`, fora do cache); app "Minhas compras" no Perfil.
 
+## Entrada de loja e lugar do mapa (2026-12-19)
+
+- Jornada "Abrir minha loja" (app `/open-store-journey`): começo (do zero ou lugar do mapa), dados, como receber, revisão.
+- `PlaceClaimService` + `IPlaceClaimStore` (`place_claims`): quem tem loja pede um lugar; a curadoria confirma (`approve`) ou recusa; índice único garante um dono confirmado por lugar. Rotas em `PlaceClaimsController`.
+
 ## Taxa e divisão por território (2026-12-19)
 
 - `FeeSplitConfigService`: curadoria eleita (`HasFullCapabilityAsync`) ou administração muda a divisão; nova `FeeSplitRule` com `effectiveFrom = agora` e a anterior com `supersededAt = agora` (trava por território). Piso `FeeSplit:MinPlatformSharePercent` (padrão 20) só para a curadoria.

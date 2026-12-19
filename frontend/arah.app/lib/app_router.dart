@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:latlong2/latlong.dart';
 
 import 'core/config/app_config.dart';
 import 'core/design_system_gallery_screen.dart';
@@ -205,7 +206,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: '/map',
         builder: (_, state) {
           final territoryId = state.uri.queryParameters['territoryId'];
-          return MapScreen(territoryId: territoryId);
+          // ?lat=&lon=: abre centralizado num ponto (ex.: área de um alerta).
+          final lat = double.tryParse(state.uri.queryParameters['lat'] ?? '');
+          final lon = double.tryParse(state.uri.queryParameters['lon'] ?? '');
+          return MapScreen(territoryId: territoryId, focus: lat != null && lon != null ? LatLng(lat, lon) : null);
         },
       ),
       _fadeRoute(

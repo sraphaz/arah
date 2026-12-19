@@ -57,6 +57,10 @@ O "editor de brief" é o ajuste na decisão (título, resumo, gravidade, validad
 - A notificação respeita a gravidade mínima da política do território; abaixo dela o alerta vai só ao feed e ao mapa.
 - App: a tela **Alertas** mostra os alertas verificados (ativos e encerrados) do território, para todo mundo.
 
+## Telas (2026-12-19)
+
+Painel do alerta no cartão do feed; detalhe com mapa da área e "Ver no mapa"; encerrar com confirmação, separado de atualizar; datas relativas. A resposta do alerta traz `area` (oeste, sul, leste, norte e o centro).
+
 ## Referências
 
 - [REALINHAMENTO_INTELIGENCIA_TERRITORIAL](./REALINHAMENTO_INTELIGENCIA_TERRITORIAL.md)

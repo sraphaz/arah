@@ -1933,6 +1933,116 @@
       "value": {}
     }
   },
+  "timeJustNow": "agora",
+  "timeAgoMinutes": "há {value} min",
+  "@timeAgoMinutes": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "timeAgoHours": "há {value} h",
+  "@timeAgoHours": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "timeToday": "hoje {value}",
+  "@timeToday": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "timeTomorrow": "amanhã {value}",
+  "@timeTomorrow": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "timeYesterday": "ontem {value}",
+  "@timeYesterday": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "intelligenceValidUntil": "vale até {value}",
+  "@intelligenceValidUntil": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "intelligenceEndedAt": "encerrado {value}",
+  "@intelligenceEndedAt": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "intelligenceSeeAlert": "Ver alerta",
+  "intelligenceSeeOnMap": "Ver no mapa",
+  "intelligenceEndAlert": "Encerrar alerta",
+  "intelligenceEndConfirmTitle": "Encerrar este alerta?",
+  "intelligenceEndConfirmBody": "O alerta sai do feed e do mapa e não recebe mais atualizações. A linha do tempo continua guardada.",
+  "intelligenceEndConfirm": "Encerrar",
+  "intelligenceEndNote": "Encerrado pela curadoria.",
+  "intelligenceAlertEnded": "Alerta encerrado.",
+  "intelligenceScoreHow": "Como a nota foi calculada",
+  "intelligenceScoreBadge": "nota {value}",
+  "@intelligenceScoreBadge": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "intelligencePolicySummaryTitle": "Como funciona aqui",
+  "intelligencePolicySummaryCategories": "Entram: {value}.",
+  "@intelligencePolicySummaryCategories": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "intelligencePolicySummaryQueue": "A curadoria decide em até {value}.",
+  "@intelligencePolicySummaryQueue": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "intelligencePolicySummaryThreshold": "Pedem decisão os sinais com nota a partir de {value}; os de nota menor só ficam registrados.",
+  "@intelligencePolicySummaryThreshold": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+
+  "intelligencePolicySummaryNotify": "Avisa as pessoas a partir de {value}; abaixo disso, só no feed e no mapa.",
+  "@intelligencePolicySummaryNotify": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "intelligencePolicySummaryAuto": "Publicam sem revisão (com selo): {value}.",
+  "@intelligencePolicySummaryAuto": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "intelligencePolicySummaryNoAuto": "Nada publica sem a curadoria.",
+  "intelligencePolicyUnsaved": "Mudanças não salvas",
+  "intelligencePolicyDiscard": "Descartar",
+  "intelligenceHealthHealthy": "Saudável",
+  "intelligenceHealthDegraded": "Instável",
+  "intelligenceHealthUnhealthy": "Fora do ar",
+  "intelligenceHealthUnknown": "Sem informação",
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

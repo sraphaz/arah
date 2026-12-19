@@ -35,10 +35,13 @@ const double _territoryZoom = 13.0;
 /// Tela de mapa com pins do território (entidades, posts, eventos, etc.).
 /// Usa flutter_map + OpenStreetMap; opcionalmente configurável para tiles Mapbox.
 class MapScreen extends ConsumerStatefulWidget {
-  const MapScreen({super.key, this.territoryId});
+  const MapScreen({super.key, this.territoryId, this.focus});
 
   /// Território a exibir; se null, usa o território selecionado.
   final String? territoryId;
+
+  /// Ponto para abrir centralizado (ex.: "Ver no mapa" de um alerta); sem ele, o território.
+  final LatLng? focus;
 
   @override
   ConsumerState<MapScreen> createState() => _MapScreenState();
@@ -76,7 +79,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final l10n = AppLocalizations.of(context)!;
     // Sempre priorizar o território atualmente selecionado para que a alternância no Explorar
     // reflita no mapa e apenas um contorno seja exibido por vez.
-    final territoryId = ref.watch(selectedTerritoryIdValueProvider) ?? widget.territoryId;
+    // Aberto num ponto (ex.: alerta de um território), o mapa carrega aquele território, não o selecionado.
+    final focusTerritory = widget.focus != null ? widget.territoryId : null;
+    final territoryId = focusTerritory ?? ref.watch(selectedTerritoryIdValueProvider) ?? widget.territoryId;
     final geo = ref.watch(geoLocationStateProvider);
     final pinsFilter = ref.watch(mapPinsFilterProvider);
     final pinsAsync = ref.watch(mapPinsProvider(MapPinsQuery(
@@ -294,6 +299,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   /// território: antes o mapa abria onde a pessoa estava, longe do território que ela foi ver, sem
   /// contorno nem pontos à vista.
   LatLng _initialCenter(GeoPosition? geo, List<MapPin>? pins, TerritoryDetail? territoryDetail) {
+    if (widget.focus != null) return widget.focus!;
     if (territoryDetail != null) {
       if (geo != null && isInsideTerritory(territoryDetail, geo.latitude, geo.longitude)) {
         return LatLng(geo.latitude, geo.longitude);
@@ -344,6 +350,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   }
 
   double _initialZoom(GeoPosition? geo, List<MapPin>? pins, TerritoryDetail? territoryDetail) {
+    if (widget.focus != null) return 15; // ponto de um alerta: mais perto
     if (territoryDetail != null) return _territoryZoom;
     if (pins != null && pins.isNotEmpty) return _territoryZoom;
     if (geo != null) return _territoryZoom;

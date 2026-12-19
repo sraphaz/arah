@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/design_system.dart';
+import '../../../../core/utils/relative_time.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/current_territory_name_provider.dart';
 import '../../../../core/providers/territory_provider.dart';
@@ -399,17 +400,15 @@ class _WorkItemCard extends StatelessWidget {
             : target ?? (item.subjectType.isNotEmpty ? item.subjectType : kind);
     final reason = item.reportReason;
     final validUntil = item.signalExpiresAtUtc;
+    // Sinal: gravidade, até quando vale ("hoje 20:27") e há quanto tempo chegou ("há 20 min").
     final sub = [
       if (item.isSignalReview) signalSeverityLabel(l10n, item.signalSeverity),
-      if (item.isSignalReview && item.signalScore != null) l10n.signalScore('${item.signalScore}'),
       if (item.isSignalReview)
-        validUntil == null
-            ? l10n.signalNoValidity
-            : l10n.signalValidUntil(DateFormat.yMd(Localizations.localeOf(context).toLanguageTag()).add_Hm().format(validUntil.toLocal())),
+        validUntil == null ? l10n.signalNoValidity : l10n.intelligenceValidUntil(dayTimeLabel(context, validUntil)),
       if (item.isTerritoryProposal && item.proposalPlace != null) l10n.territoryProposalPlace(item.proposalPlace!),
       if (reason != null) l10n.moderationReportReason(_reasonLabel(l10n, reason)),
       if (item.evidenceId != null) l10n.moderationEvidenceSuffix,
-      dateLabel,
+      item.isSignalReview ? relativeAgoLabel(context, item.createdAtUtc) : dateLabel,
     ].join(' · ');
 
     return ArahCard(
@@ -439,15 +438,17 @@ class _WorkItemCard extends StatelessWidget {
                     ],
                     if (item.isSignalReview && item.signalScoreParts.isNotEmpty) ...[
                       const SizedBox(height: ArahSpace.xxs),
-                      Text(
-                        item.signalScoreParts.map((p) => '${p.$1} ${p.$2}').join(' · '),
-                        key: const Key('signal-score-parts'),
-                        style: context.type.small,
-                      ),
+                      _ScoreParts(key: ValueKey('score-${item.id}'), parts: item.signalScoreParts),
                     ],
                   ],
                 ),
               ),
+              if (item.isSignalReview && item.isPending && item.signalScore != null)
+                ArahBadge(
+                  l10n.intelligenceScoreBadge('${item.signalScore}'),
+                  key: const Key('signal-score-badge'),
+                  tone: ArahTone.alert,
+                ),
               if (!item.isPending)
                 ArahBadge(
                   _statusLabel(l10n, item.status),
@@ -551,5 +552,48 @@ class _WorkItemCard extends StatelessWidget {
       default:
         return status;
     }
+  }
+}
+
+/// Parcelas da nota do sinal, abertas só quando a curadoria quer ver o cálculo.
+class _ScoreParts extends StatefulWidget {
+  const _ScoreParts({super.key, required this.parts});
+
+  final List<(String, int)> parts;
+
+  @override
+  State<_ScoreParts> createState() => _ScorePartsState();
+}
+
+class _ScorePartsState extends State<_ScoreParts> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        InkWell(
+          key: const Key('signal-score-toggle'),
+          onTap: () => setState(() => _open = !_open),
+          child: ConstrainedBox(
+            // Alvo de toque de 44 px.
+            constraints: const BoxConstraints(minHeight: ArahSpace.touch),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              widthFactor: 1,
+              child: Text(l10n.intelligenceScoreHow, style: context.type.small.copyWith(fontWeight: FontWeight.w600)),
+            ),
+          ),
+        ),
+        if (_open)
+          Text(
+            widget.parts.map((p) => '${p.$1} ${p.$2}').join(' · '),
+            key: const Key('signal-score-parts'),
+            style: context.type.small,
+          ),
+      ],
+    );
   }
 }

@@ -9603,6 +9603,192 @@ abstract class AppLocalizations {
   /// **'{value} sinais de demonstração na fila da curadoria.'**
   String intelligenceScenarioDone(String value);
 
+  /// No description provided for @timeJustNow.
+  ///
+  /// In pt, this message translates to:
+  /// **'agora'**
+  String get timeJustNow;
+
+  /// No description provided for @timeAgoMinutes.
+  ///
+  /// In pt, this message translates to:
+  /// **'há {value} min'**
+  String timeAgoMinutes(String value);
+
+  /// No description provided for @timeAgoHours.
+  ///
+  /// In pt, this message translates to:
+  /// **'há {value} h'**
+  String timeAgoHours(String value);
+
+  /// No description provided for @timeToday.
+  ///
+  /// In pt, this message translates to:
+  /// **'hoje {value}'**
+  String timeToday(String value);
+
+  /// No description provided for @timeTomorrow.
+  ///
+  /// In pt, this message translates to:
+  /// **'amanhã {value}'**
+  String timeTomorrow(String value);
+
+  /// No description provided for @timeYesterday.
+  ///
+  /// In pt, this message translates to:
+  /// **'ontem {value}'**
+  String timeYesterday(String value);
+
+  /// No description provided for @intelligenceValidUntil.
+  ///
+  /// In pt, this message translates to:
+  /// **'vale até {value}'**
+  String intelligenceValidUntil(String value);
+
+  /// No description provided for @intelligenceEndedAt.
+  ///
+  /// In pt, this message translates to:
+  /// **'encerrado {value}'**
+  String intelligenceEndedAt(String value);
+
+  /// No description provided for @intelligenceSeeAlert.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver alerta'**
+  String get intelligenceSeeAlert;
+
+  /// No description provided for @intelligenceSeeOnMap.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver no mapa'**
+  String get intelligenceSeeOnMap;
+
+  /// No description provided for @intelligenceEndAlert.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encerrar alerta'**
+  String get intelligenceEndAlert;
+
+  /// No description provided for @intelligenceEndConfirmTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encerrar este alerta?'**
+  String get intelligenceEndConfirmTitle;
+
+  /// No description provided for @intelligenceEndConfirmBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'O alerta sai do feed e do mapa e não recebe mais atualizações. A linha do tempo continua guardada.'**
+  String get intelligenceEndConfirmBody;
+
+  /// No description provided for @intelligenceEndConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encerrar'**
+  String get intelligenceEndConfirm;
+
+  /// No description provided for @intelligenceEndNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encerrado pela curadoria.'**
+  String get intelligenceEndNote;
+
+  /// No description provided for @intelligenceAlertEnded.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alerta encerrado.'**
+  String get intelligenceAlertEnded;
+
+  /// No description provided for @intelligenceScoreHow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como a nota foi calculada'**
+  String get intelligenceScoreHow;
+
+  /// No description provided for @intelligenceScoreBadge.
+  ///
+  /// In pt, this message translates to:
+  /// **'nota {value}'**
+  String intelligenceScoreBadge(String value);
+
+  /// No description provided for @intelligencePolicySummaryTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como funciona aqui'**
+  String get intelligencePolicySummaryTitle;
+
+  /// No description provided for @intelligencePolicySummaryCategories.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entram: {value}.'**
+  String intelligencePolicySummaryCategories(String value);
+
+  /// No description provided for @intelligencePolicySummaryQueue.
+  ///
+  /// In pt, this message translates to:
+  /// **'A curadoria decide em até {value}.'**
+  String intelligencePolicySummaryQueue(String value);
+
+  /// No description provided for @intelligencePolicySummaryThreshold.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedem decisão os sinais com nota a partir de {value}; os de nota menor só ficam registrados.'**
+  String intelligencePolicySummaryThreshold(String value);
+
+  /// No description provided for @intelligencePolicySummaryNotify.
+  ///
+  /// In pt, this message translates to:
+  /// **'Avisa as pessoas a partir de {value}; abaixo disso, só no feed e no mapa.'**
+  String intelligencePolicySummaryNotify(String value);
+
+  /// No description provided for @intelligencePolicySummaryAuto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Publicam sem revisão (com selo): {value}.'**
+  String intelligencePolicySummaryAuto(String value);
+
+  /// No description provided for @intelligencePolicySummaryNoAuto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada publica sem a curadoria.'**
+  String get intelligencePolicySummaryNoAuto;
+
+  /// No description provided for @intelligencePolicyUnsaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mudanças não salvas'**
+  String get intelligencePolicyUnsaved;
+
+  /// No description provided for @intelligencePolicyDiscard.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descartar'**
+  String get intelligencePolicyDiscard;
+
+  /// No description provided for @intelligenceHealthHealthy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Saudável'**
+  String get intelligenceHealthHealthy;
+
+  /// No description provided for @intelligenceHealthDegraded.
+  ///
+  /// In pt, this message translates to:
+  /// **'Instável'**
+  String get intelligenceHealthDegraded;
+
+  /// No description provided for @intelligenceHealthUnhealthy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fora do ar'**
+  String get intelligenceHealthUnhealthy;
+
+  /// No description provided for @intelligenceHealthUnknown.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem informação'**
+  String get intelligenceHealthUnknown;
+
   /// No description provided for @wellnessActionError.
   ///
   /// In pt, this message translates to:

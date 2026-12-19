@@ -5145,6 +5145,125 @@ class AppLocalizationsPt extends AppLocalizations {
   String intelligenceScenarioDone(String value) {
     return '$value sinais de demonstração na fila da curadoria.';
   }
+  @override
+  String get timeJustNow => 'agora';
+
+  @override
+  String timeAgoMinutes(String value) {
+    return 'há $value min';
+  }
+  @override
+  String timeAgoHours(String value) {
+    return 'há $value h';
+  }
+  @override
+  String timeToday(String value) {
+    return 'hoje $value';
+  }
+  @override
+  String timeTomorrow(String value) {
+    return 'amanhã $value';
+  }
+  @override
+  String timeYesterday(String value) {
+    return 'ontem $value';
+  }
+  @override
+  String intelligenceValidUntil(String value) {
+    return 'vale até $value';
+  }
+  @override
+  String intelligenceEndedAt(String value) {
+    return 'encerrado $value';
+  }
+  @override
+  String get intelligenceSeeAlert => 'Ver alerta';
+
+  @override
+  String get intelligenceSeeOnMap => 'Ver no mapa';
+
+  @override
+  String get intelligenceEndAlert => 'Encerrar alerta';
+
+  @override
+  String get intelligenceEndConfirmTitle => 'Encerrar este alerta?';
+
+  @override
+  String get intelligenceEndConfirmBody => 'O alerta sai do feed e do mapa e não recebe mais atualizações. A linha do tempo continua guardada.';
+
+  @override
+  String get intelligenceEndConfirm => 'Encerrar';
+
+  @override
+  String get intelligenceEndNote => 'Encerrado pela curadoria.';
+
+  @override
+  String get intelligenceAlertEnded => 'Alerta encerrado.';
+
+  @override
+  String get intelligenceScoreHow => 'Como a nota foi calculada';
+
+  @override
+  String intelligenceScoreBadge(String value) {
+    return 'nota $value';
+  }
+  @override
+  String get intelligencePolicySummaryTitle => 'Como funciona aqui';
+
+  @override
+  String intelligencePolicySummaryCategories(String value) {
+    return 'Entram: $value.';
+  }
+  @override
+  String intelligencePolicySummaryQueue(String value) {
+    return 'A curadoria decide em até $value.';
+  }
+  @override
+  String intelligencePolicySummaryThreshold(String value) {
+    return 'Pedem decisão os sinais com nota a partir de $value; os de nota menor só ficam registrados.';
+  }
+
+  @override
+  String intelligencePolicySummaryNotify(String value) {
+    return 'Avisa as pessoas a partir de $value; abaixo disso, só no feed e no mapa.';
+  }
+  @override
+  String intelligencePolicySummaryAuto(String value) {
+    return 'Publicam sem revisão (com selo): $value.';
+  }
+  @override
+  String get intelligencePolicySummaryNoAuto => 'Nada publica sem a curadoria.';
+
+  @override
+  String get intelligencePolicyUnsaved => 'Mudanças não salvas';
+
+  @override
+  String get intelligencePolicyDiscard => 'Descartar';
+
+  @override
+  String get intelligenceHealthHealthy => 'Saudável';
+
+  @override
+  String get intelligenceHealthDegraded => 'Instável';
+
+  @override
+  String get intelligenceHealthUnhealthy => 'Fora do ar';
+
+  @override
+  String get intelligenceHealthUnknown => 'Sem informação';
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

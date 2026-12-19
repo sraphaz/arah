@@ -1,15 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 import '../../../core/design_system.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/providers/territory_provider.dart';
+import '../../../core/utils/relative_time.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/arah_loading_indicator.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../moderation/presentation/widgets/signal_decision_sheet.dart';
 import '../data/intelligence_policy_repository.dart';
+
+String _healthLabel(AppLocalizations l10n, String? health) => switch (health) {
+      'Healthy' => l10n.intelligenceHealthHealthy,
+      'Degraded' => l10n.intelligenceHealthDegraded,
+      'Unhealthy' => l10n.intelligenceHealthUnhealthy,
+      _ => l10n.intelligenceHealthUnknown,
+    };
 
 /// Prazos oferecidos para a curadoria decidir (minutos).
 const _slaPresets = <int>[30, 60, 120, 360, 1440];
@@ -167,19 +174,27 @@ class _PolicyForm extends StatelessWidget {
       onChanged(draft.copyWith(autoPublishCategories: auto));
     }
 
-    return ListView(
+    // Quem não é da curadoria: a política em frases (os interruptores parados confundiam).
+    if (!edit) {
+      return ListView(
+        padding: const EdgeInsets.all(ArahSpace.page),
+        children: [
+          Text(l10n.intelligencePolicyLead, style: context.type.bodySm),
+          const SizedBox(height: ArahSpace.lg),
+          _PolicySummary(policy: saved),
+          const SizedBox(height: ArahSpace.lg),
+          _History(changes: saved.changes),
+          const SizedBox(height: ArahSpace.xl),
+        ],
+      );
+    }
+
+    final list = ListView(
       padding: const EdgeInsets.all(ArahSpace.page),
       children: [
         Text(l10n.intelligencePolicyLead, style: context.type.bodySm),
         const SizedBox(height: ArahSpace.md),
-        if (!edit)
-          ArahNotice(
-            key: const Key('policy-read-only'),
-            symbol: 'visibility',
-            tone: ArahTone.neutral,
-            child: Text(l10n.intelligencePolicyReadOnly, style: context.type.small),
-          )
-        else if (saved.isDefault)
+        if (saved.isDefault)
           ArahNotice(
             symbol: 'tune',
             tone: ArahTone.water,
@@ -308,18 +323,6 @@ class _PolicyForm extends StatelessWidget {
           child: Text(l10n.intelligencePolicyAutoHint, style: context.type.small),
         ),
 
-        if (edit) ...[
-          const SizedBox(height: ArahSpace.lg),
-          ArahButton(
-            key: const Key('policy-save'),
-            label: l10n.intelligencePolicySave,
-            symbol: 'check',
-            expand: true,
-            loading: saving,
-            onPressed: dirty && !saving ? () => onSave(draft) : null,
-          ),
-        ],
-
         const SizedBox(height: ArahSpace.lg),
         _History(changes: saved.changes),
 
@@ -329,6 +332,87 @@ class _PolicyForm extends StatelessWidget {
         ],
         const SizedBox(height: ArahSpace.xl),
       ],
+    );
+
+    // Salvar aparece só quando há mudança, preso embaixo (com Descartar).
+    return Column(
+      children: [
+        Expanded(child: list),
+        if (dirty)
+          ArahCard(
+            key: const Key('policy-save-bar'),
+            padding: const EdgeInsets.fromLTRB(ArahSpace.page, ArahSpace.sm, ArahSpace.page, ArahSpace.md),
+            child: SafeArea(
+              top: false,
+              child: Row(
+                children: [
+                  Expanded(child: Text(l10n.intelligencePolicyUnsaved, style: context.type.small)),
+                  ArahButton(
+                    key: const Key('policy-discard'),
+                    label: l10n.intelligencePolicyDiscard,
+                    kind: ArahButtonKind.ghost,
+                    size: ArahButtonSize.sm,
+                    onPressed: saving ? null : () => onChanged(saved),
+                  ),
+                  const SizedBox(width: ArahSpace.sm),
+                  ArahButton(
+                    key: const Key('policy-save'),
+                    label: l10n.intelligencePolicySave,
+                    symbol: 'check',
+                    size: ArahButtonSize.sm,
+                    loading: saving,
+                    onPressed: saving ? null : () => onSave(draft),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// A política em frases, para quem não é da curadoria.
+class _PolicySummary extends StatelessWidget {
+  const _PolicySummary({required this.policy});
+
+  final IntelligencePolicy policy;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    String names(Iterable<String> keys) => keys.map((k) => intelligenceCategoryLabel(l10n, k)).join(', ');
+    final enabled = policy.categories.where((c) => policy.enabledCategories.contains(c.key)).map((c) => c.key);
+    final auto = policy.categories.where((c) => policy.autoPublishCategories.contains(c.key)).map((c) => c.key).toList();
+    final lines = [
+      ('category', l10n.intelligencePolicySummaryCategories(enabled.isEmpty ? '—' : names(enabled))),
+      ('rule', l10n.intelligencePolicySummaryThreshold('${policy.reviewThreshold}')),
+      ('schedule', l10n.intelligencePolicySummaryQueue(_slaLabel(l10n, policy.reviewSlaMinutes))),
+      ('notifications', l10n.intelligencePolicySummaryNotify(signalSeverityLabel(l10n, policy.minNotifySeverity))),
+      ('auto_awesome', auto.isEmpty ? l10n.intelligencePolicySummaryNoAuto : l10n.intelligencePolicySummaryAuto(names(auto))),
+    ];
+    return ArahCard(
+      key: const Key('policy-read-only'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.intelligencePolicySummaryTitle, style: context.type.title),
+          const SizedBox(height: ArahSpace.sm),
+          for (final (symbol, text) in lines)
+            Padding(
+              padding: const EdgeInsets.only(bottom: ArahSpace.sm),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ArahIconTile(symbol: symbol, tone: ArahTone.neutral, size: 30),
+                  const SizedBox(width: ArahSpace.md),
+                  Expanded(child: Text(text, style: context.type.bodySm)),
+                ],
+              ),
+            ),
+          Text(l10n.intelligencePolicyReadOnly, style: context.type.small),
+        ],
+      ),
     );
   }
 }
@@ -342,7 +426,6 @@ class _History extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final date = DateFormat.yMd(Localizations.localeOf(context).toLanguageTag()).add_Hm();
     String list(Object? v) => (v as List? ?? const []).map((e) => intelligenceCategoryLabel(l10n, '$e')).join(', ');
     String summary(IntelligencePolicyChange c) {
       final b = c.before, a = c.after;
@@ -372,7 +455,7 @@ class _History extends StatelessWidget {
               key: ValueKey('policy-change-$i'),
               symbol: 'pending_actions',
               tone: ArahTone.neutral,
-              label: date.format(c.changedAt),
+              label: relativeAgoLabel(context, c.changedAt),
               detail: summary(c),
             ),
       ],
@@ -390,7 +473,6 @@ class _Operations extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final date = DateFormat.yMd(Localizations.localeOf(context).toLanguageTag()).add_Hm();
     final ops = ref.watch(intelligenceOpsProvider);
 
     Future<void> setEmergency(bool off) async {
@@ -426,14 +508,24 @@ class _Operations extends ConsumerWidget {
                     key: ValueKey('ops-provider-${p.key}'),
                     symbol: p.contractDrift ? 'warning' : 'sync',
                     tone: p.contractDrift || p.health == 'Unhealthy' ? ArahTone.alert : ArahTone.canopy,
-                    label: '${p.key}${p.health == null ? '' : ' · ${p.health}'}',
+                    label: '${p.key} · ${_healthLabel(l10n, p.health)}',
                     detail: [
                       l10n.intelligenceOpsQuota('${p.quotaUsedToday}/${p.dailyQuota}'),
                       p.lastRunAt == null
                           ? l10n.intelligenceOpsNeverRun
-                          : l10n.intelligenceOpsLastRun('${date.format(p.lastRunAt!)} (${p.lastStored}/${p.lastFetched})'),
-                      if (p.contractDrift) l10n.intelligenceOpsDrift(p.driftDetail ?? '—'),
+                          : l10n.intelligenceOpsLastRun('${relativeAgoLabel(context, p.lastRunAt)} (${p.lastStored}/${p.lastFetched})'),
                     ].join(' · '),
+                  ),
+                // Formato da resposta mudou: aviso em destaque, não perdido no meio do texto.
+                for (final p in status.providers.where((p) => p.contractDrift))
+                  Padding(
+                    key: ValueKey('ops-drift-${p.key}'),
+                    padding: const EdgeInsets.fromLTRB(ArahSpace.md, 0, ArahSpace.md, ArahSpace.sm),
+                    child: ArahNotice(
+                      symbol: 'warning',
+                      tone: ArahTone.alert,
+                      child: Text('${p.key}: ${l10n.intelligenceOpsDrift(p.driftDetail ?? '—')}', style: context.type.small),
+                    ),
                   ),
                 ArahSettingsRow(
                   symbol: 'shield',

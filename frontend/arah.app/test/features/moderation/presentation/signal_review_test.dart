@@ -98,8 +98,14 @@ void main() {
 
     expect(find.text('Enchente no Rio do Peixe'), findsOneWidget);
     expect(find.text('Fonte: dados via World Monitor · fonte: GDACS'), findsOneWidget);
+    expect(find.text('nota 86'), findsOneWidget); // selo da nota
+    // As parcelas abrem só quando pedidas.
+    expect(find.byKey(const Key('signal-score-parts')), findsNothing);
+    expect(tester.getSize(find.byKey(const Key('signal-score-toggle'))).height, greaterThanOrEqualTo(44));
+    tester.widget<InkWell>(find.byKey(const Key('signal-score-toggle'))).onTap!();
+    await tester.pumpAndSettle();
     expect(find.text('gravidade 50 · confiança da fonte 16 · área no território 20'), findsOneWidget);
-    expect(find.textContaining('nota 86'), findsOneWidget);
+    expect(find.textContaining('vale até'), findsOneWidget);
   });
 
   testWidgets('recusar pede justificativa antes de enviar', (tester) async {

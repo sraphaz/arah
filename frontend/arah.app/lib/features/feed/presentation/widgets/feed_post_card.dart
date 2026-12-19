@@ -52,7 +52,11 @@ class FeedPostCard extends StatelessWidget {
     this.onSavePressed,
     this.onTap,
     this.onAuthorTap,
+    this.panel,
   });
+
+  /// Bloco extra abaixo do texto (ex.: o painel do alerta verificado).
+  final Widget? panel;
 
   final String title;
   final String authorName;
@@ -266,6 +270,10 @@ class FeedPostCard extends StatelessWidget {
                   content!,
                   style: ArahType.postBody,
                 ),
+              ],
+              if (panel != null) ...[
+                const SizedBox(height: 12),
+                panel!,
               ],
               if (mediaUrls.isNotEmpty) ...[
                 const SizedBox(height: 13),

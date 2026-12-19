@@ -80,9 +80,8 @@ void main() {
     expect(find.text('Sensível: sempre passa pela curadoria'), findsOneWidget);
     final list = find.byType(Scrollable).first;
     await tester.scrollUntilVisible(find.byKey(const ValueKey('policy-auto-desastre')), 200, scrollable: list);
-    // Nada mudou ainda: salvar fica desligado.
-    await tester.scrollUntilVisible(find.byKey(const Key('policy-save')), 200, scrollable: list);
-    expect(tester.widget<ArahButton>(find.byKey(const Key('policy-save'))).onPressed, isNull);
+    // Nada mudou ainda: a barra de salvar não aparece.
+    expect(find.byKey(const Key('policy-save-bar')), findsNothing);
 
     // Os controles são acionados direto (sem depender de onde a rolagem parou).
     await tester.scrollUntilVisible(find.byKey(const ValueKey('policy-category-switch-desastre')), -200, scrollable: list);
@@ -95,7 +94,8 @@ void main() {
     // A publicação sozinha de "desastre" saiu junto com a categoria.
     await tester.scrollUntilVisible(find.byKey(const ValueKey('policy-auto-clima')), 200, scrollable: list);
     expect(find.byKey(const ValueKey('policy-auto-desastre')), findsNothing);
-    await tester.scrollUntilVisible(find.byKey(const Key('policy-save')), 200, scrollable: list);
+    // Com mudança, a barra presa embaixo aparece.
+    expect(find.byKey(const Key('policy-save-bar')), findsOneWidget);
     tester.widget<ArahButton>(find.byKey(const Key('policy-save'))).onPressed!();
     await tester.pumpAndSettle();
 
@@ -105,14 +105,16 @@ void main() {
     expect(json['reviewSlaMinutes'], 30);
   });
 
-  testWidgets('quem não é da curadoria vê a política sem poder mudar, com o histórico', (tester) async {
+  testWidgets('quem não é da curadoria vê a política em frases, com o histórico', (tester) async {
     await tester.pumpWidget(_app(_FakeRepo(), _policy(edit: false)));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('policy-read-only')), findsOneWidget);
+    expect(find.text('Entram: Clima, Desastres.'), findsOneWidget);
+    expect(find.textContaining('Publicam sem revisão (com selo): Desastres'), findsOneWidget);
+    // Sem controles para quem não pode mudar.
+    expect(find.byType(Switch), findsNothing);
     expect(find.byKey(const Key('policy-save')), findsNothing);
-    final toggle = tester.widget<Switch>(find.byKey(const ValueKey('policy-category-switch-clima')));
-    expect(toggle.onChanged, isNull);
     await tester.scrollUntilVisible(find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('policy-change-')), 200, scrollable: find.byType(Scrollable).first);
     expect(find.textContaining('nota mínima 40 → 70'), findsOneWidget);
     expect(find.byKey(const Key('run-scenario')), findsNothing);
@@ -147,6 +149,8 @@ void main() {
 
     final list = find.byType(Scrollable).first;
     await tester.scrollUntilVisible(find.byKey(const ValueKey('ops-provider-world-monitor')), 200, scrollable: list);
+    expect(find.textContaining('world-monitor · Saudável'), findsOneWidget);
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('ops-drift-world-monitor')), 200, scrollable: list);
     expect(find.textContaining('O formato da resposta mudou: resposta sem a lista'), findsOneWidget);
     await tester.scrollUntilVisible(find.byKey(const Key('run-scenario')), 200, scrollable: list);
     expect(find.byKey(const ValueKey('ops-emergency')), findsOneWidget);

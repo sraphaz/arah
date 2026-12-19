@@ -2137,6 +2137,155 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openMyStore => 'Open my store';
 
   @override
+  String get osStartTitle => 'Where do you start?';
+
+  @override
+  String get osStartEligibility => 'To open a store you need to be a confirmed resident of the territory.';
+
+  @override
+  String get osFromScratch => 'Start from scratch';
+
+  @override
+  String get osFromScratchBody => 'You fill in the name and contacts.';
+
+  @override
+  String get osFromMap => 'My business is already on the map';
+
+  @override
+  String get osFromMapBody => 'Pick the place: name and contacts come filled in and the curators confirm it\'s yours.';
+
+  @override
+  String get osSearchPlaces => 'Search a place by name';
+
+  @override
+  String get osNoPlaces => 'No place with that name on the map.';
+
+  @override
+  String get osPlacesError => 'Couldn\'t load the places on the map.';
+
+  @override
+  String get osDetailsTitle => 'Your store';
+
+  @override
+  String get osWhatsapp => 'WhatsApp';
+
+  @override
+  String get osPhone => 'Phone';
+
+  @override
+  String get osInstagram => 'Instagram';
+
+  @override
+  String get osReceiveTitle => 'How do you want to get paid?';
+
+  @override
+  String get osReceiveChat => 'Arrange in chat';
+
+  @override
+  String get osReceiveChatBody => 'Buyers talk to you and pay outside the app. No fee, nothing to fill in.';
+
+  @override
+  String get osReceiveApp => 'Get paid in the app';
+
+  @override
+  String get osReceiveAppBody => 'Pix in the app, with receipt and payout. Needs tax details and a payout account; no monthly fee.';
+
+  @override
+  String get osReviewTitle => 'All set?';
+
+  @override
+  String osReviewPlace(String name) {
+    return 'Place on the map: ${name} (curators confirm)';
+  }
+  @override
+  String get osDoneTitle => 'Your store is live!';
+
+  @override
+  String get osDoneBody => 'It already shows in the territory Market.';
+
+  @override
+  String osDoneClaim(String name) {
+    return 'We asked the curators to confirm ${name} is yours.';
+  }
+  @override
+  String get osDoneClaimFailed => 'Couldn\'t request the place now. You can try again in My store.';
+
+  @override
+  String get osFirstProduct => 'Add first product';
+
+  @override
+  String get osSetupReceiving => 'Set up payouts';
+
+  @override
+  String get osLater => 'Not now';
+
+  @override
+  String get placeClaimRowTitle => 'Place on the map';
+
+  @override
+  String placeClaimPendingDetail(String name) {
+    return '${name}: waiting for curators';
+  }
+  @override
+  String placeClaimApprovedDetail(String name) {
+    return '${name}: confirmed';
+  }
+  @override
+  String placeClaimRejectedDetail(String name) {
+    return '${name}: not confirmed';
+  }
+  @override
+  String get placeClaimNoneDetail => 'Link your store to a place on the map';
+
+  @override
+  String get placeClaimsTitle => 'Stores on the map';
+
+  @override
+  String get placeClaimsEmpty => 'No requests waiting.';
+
+  @override
+  String get placeClaimsLoadError => 'Couldn\'t load the requests.';
+
+  @override
+  String get placeClaimApprove => 'Confirm';
+
+  @override
+  String get placeClaimReject => 'Decline';
+
+  @override
+  String placeClaimLine(String store, String person) {
+    return '${store} · requested by ${person}';
+  }
+  @override
+  String get placeClaimDecided => 'Request decided.';
+
+  @override
+  String get placeClaimDecideError => 'Couldn\'t decide right now.';
+
+  @override
+  String get placeClaimTaken => 'This place already has a confirmed store.';
+
+  @override
+  String get placeClaimNeedsStore => 'Open your store before requesting the place.';
+
+  @override
+  String placeStoreOnArah(String name) {
+    return 'Store on Arah: ${name}';
+  }
+  @override
+  String get placeStoreSeeMarket => 'See in the Market';
+
+  @override
+  String get placeIsYours => 'Is this your business? Open your store here';
+
+
+
+
+
+
+
+
+  @override
   String storeActiveIn(String territory) {
     return 'Store open in ${territory}';
   }

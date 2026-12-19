@@ -2145,6 +2145,155 @@ class AppLocalizationsPt extends AppLocalizations {
   String get openMyStore => 'Abrir minha loja';
 
   @override
+  String get osStartTitle => 'Por onde começar?';
+
+  @override
+  String get osStartEligibility => 'Para abrir uma loja você precisa ser morador confirmado do território.';
+
+  @override
+  String get osFromScratch => 'Começar do zero';
+
+  @override
+  String get osFromScratchBody => 'Você preenche o nome e os contatos.';
+
+  @override
+  String get osFromMap => 'Meu comércio já está no mapa';
+
+  @override
+  String get osFromMapBody => 'Escolha o lugar: nome e contatos vêm preenchidos e a curadoria confirma que é seu.';
+
+  @override
+  String get osSearchPlaces => 'Buscar lugar pelo nome';
+
+  @override
+  String get osNoPlaces => 'Nenhum lugar com esse nome no mapa.';
+
+  @override
+  String get osPlacesError => 'Não foi possível carregar os lugares do mapa.';
+
+  @override
+  String get osDetailsTitle => 'Sua loja';
+
+  @override
+  String get osWhatsapp => 'WhatsApp';
+
+  @override
+  String get osPhone => 'Telefone';
+
+  @override
+  String get osInstagram => 'Instagram';
+
+  @override
+  String get osReceiveTitle => 'Como você quer receber?';
+
+  @override
+  String get osReceiveChat => 'Combinar pelo chat';
+
+  @override
+  String get osReceiveChatBody => 'Quem compra fala com você e paga por fora. Sem taxa e sem cadastro.';
+
+  @override
+  String get osReceiveApp => 'Receber pelo app';
+
+  @override
+  String get osReceiveAppBody => 'Pix pelo app, com comprovante e repasse. Pede dados fiscais e conta de recebimento; sem mensalidade.';
+
+  @override
+  String get osReviewTitle => 'Tudo certo?';
+
+  @override
+  String osReviewPlace(String name) {
+    return 'Lugar no mapa: ${name} (a curadoria confirma)';
+  }
+  @override
+  String get osDoneTitle => 'Sua loja está no ar!';
+
+  @override
+  String get osDoneBody => 'Ela já aparece no Mercado do território.';
+
+  @override
+  String osDoneClaim(String name) {
+    return 'Pedimos à curadoria para confirmar que ${name} é seu.';
+  }
+  @override
+  String get osDoneClaimFailed => 'Não deu para pedir o lugar agora. Você pode pedir de novo em Minha loja.';
+
+  @override
+  String get osFirstProduct => 'Cadastrar primeiro produto';
+
+  @override
+  String get osSetupReceiving => 'Configurar recebimento';
+
+  @override
+  String get osLater => 'Agora não';
+
+  @override
+  String get placeClaimRowTitle => 'Lugar no mapa';
+
+  @override
+  String placeClaimPendingDetail(String name) {
+    return '${name}: esperando a curadoria';
+  }
+  @override
+  String placeClaimApprovedDetail(String name) {
+    return '${name}: confirmado';
+  }
+  @override
+  String placeClaimRejectedDetail(String name) {
+    return '${name}: não confirmado';
+  }
+  @override
+  String get placeClaimNoneDetail => 'Ligue sua loja a um lugar do mapa';
+
+  @override
+  String get placeClaimsTitle => 'Lojas no mapa';
+
+  @override
+  String get placeClaimsEmpty => 'Nenhum pedido esperando.';
+
+  @override
+  String get placeClaimsLoadError => 'Não foi possível carregar os pedidos.';
+
+  @override
+  String get placeClaimApprove => 'Confirmar';
+
+  @override
+  String get placeClaimReject => 'Recusar';
+
+  @override
+  String placeClaimLine(String store, String person) {
+    return '${store} · pedido de ${person}';
+  }
+  @override
+  String get placeClaimDecided => 'Pedido decidido.';
+
+  @override
+  String get placeClaimDecideError => 'Não foi possível decidir agora.';
+
+  @override
+  String get placeClaimTaken => 'Este lugar já tem uma loja confirmada.';
+
+  @override
+  String get placeClaimNeedsStore => 'Abra sua loja antes de pedir o lugar.';
+
+  @override
+  String placeStoreOnArah(String name) {
+    return 'Loja na Arah: ${name}';
+  }
+  @override
+  String get placeStoreSeeMarket => 'Ver no Mercado';
+
+  @override
+  String get placeIsYours => 'É o seu comércio? Abra sua loja aqui';
+
+
+
+
+
+
+
+
+  @override
   String storeActiveIn(String territory) {
     return 'Loja ativa em ${territory}';
   }

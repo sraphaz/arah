@@ -13,6 +13,8 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../core/utils/status_words.dart';
 import '../../data/models/store_product.dart';
 import '../providers/marketplace_provider.dart';
+import '../../data/place_claims.dart';
+import 'place_picker.dart';
 import 'store_activity_section.dart';
 import '../../../fiscal/presentation/merchant_fiscal_providers.dart';
 import '../../../fiscal/presentation/merchant_fiscal_screen.dart';
@@ -172,7 +174,13 @@ class _MyStoreTabState extends ConsumerState<MyStoreTab> {
         const SizedBox(height: ArahSpace.md),
       ],
       const SizedBox(height: ArahSpace.md),
-      ..._form(context, action: l10n.openMyStore),
+      ArahButton(
+        label: l10n.openMyStore,
+        symbol: 'add_business',
+        size: ArahButtonSize.lg,
+        expand: true,
+        onPressed: () => context.push('/open-store-journey'),
+      ),
     ];
   }
 
@@ -326,6 +334,13 @@ class _MyStoreTabState extends ConsumerState<MyStoreTab> {
           products: widget.state.myProducts,
         ),
       ],
+      if (territoryId != null && territoryId.isNotEmpty) ...[
+        const SizedBox(height: ArahSpace.xl),
+        ArahSettingsGroup(
+          title: l10n.placeClaimsTitle,
+          children: [_PlaceClaimRow(territoryId: territoryId)],
+        ),
+      ],
       const SizedBox(height: ArahSpace.xl),
       ArahSectionLabel(l10n.storeDetailsTitle, symbol: 'edit'),
       const SizedBox(height: ArahSpace.md),
@@ -443,6 +458,36 @@ class _ProductRow extends StatelessWidget {
 }
 
 /// Cadastro fiscal da loja em Minha loja: aparece quando o território exige ou quando já foi enviado.
+/// Lugar do mapa ligado à loja: o pedido mais recente e o que a curadoria decidiu. Toque abre a escolha
+/// do lugar (sem pedido ou recusado). Sem resposta do servidor, a linha não aparece.
+class _PlaceClaimRow extends ConsumerWidget {
+  const _PlaceClaimRow({required this.territoryId});
+
+  final String territoryId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final claims = ref.watch(myPlaceClaimsProvider(territoryId)).valueOrNull;
+    if (claims == null) return const SizedBox.shrink();
+    final latest = claims.isEmpty ? null : claims.first;
+    final detail = switch (latest) {
+      null => l10n.placeClaimNoneDetail,
+      final c when c.isApproved => l10n.placeClaimApprovedDetail(c.placeName),
+      final c when c.isPending => l10n.placeClaimPendingDetail(c.placeName),
+      final c => l10n.placeClaimRejectedDetail(c.placeName),
+    };
+    final canClaim = latest == null || (!latest.isApproved && !latest.isPending);
+    return ArahSettingsRow(
+      symbol: 'place',
+      tone: latest?.isApproved == true ? ArahTone.canopy : ArahTone.water,
+      label: l10n.placeClaimRowTitle,
+      detail: detail,
+      onTap: canClaim ? () => showPlaceClaimSheet(context, territoryId) : null,
+    );
+  }
+}
+
 class _FiscalRow extends ConsumerWidget {
   const _FiscalRow({required this.storeId});
 

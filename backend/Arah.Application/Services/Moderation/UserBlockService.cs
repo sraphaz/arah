@@ -49,22 +49,14 @@ public sealed class UserBlockService
         var exists = await _blockRepository.ExistsAsync(blockerUserId, blockedUserId, cancellationToken);
         if (exists)
         {
+            // Bloqueio antigo (de antes desta regra) ou cuja limpeza falhou: refaz a limpeza.
+            await EndConnectionsAsync(blockerUserId, blockedUserId, cancellationToken);
             return (false, null, null);
         }
 
         var block = new UserBlock(blockerUserId, blockedUserId, DateTime.UtcNow);
         await _blockRepository.AddAsync(block, cancellationToken);
 
-        // Bloquear encerra o que estiver valendo entre as duas pessoas: conexão aceita e pedidos pendentes,
-        // nos dois sentidos. Antes a conexão continuava de pé (e o pedido podia ser aceito depois).
-        if (_connectionRepository is not null)
-        {
-            var between = await _connectionRepository.ListBetweenAsync(blockerUserId, blockedUserId, cancellationToken);
-            foreach (var connection in between.Where(c => c.IsActive))
-            {
-                connection.End(DateTime.UtcNow);
-                await _connectionRepository.UpdateAsync(connection, cancellationToken);
-            }
         }
 
         await _auditLogger.LogAsync(
@@ -76,7 +68,28 @@ public sealed class UserBlockService
         // Invalidate cache when block is created
         _cacheService?.InvalidateBlock(blockerUserId, blockedUserId);
 
+        // Só depois de o bloqueio estar gravado: se esta parte falhar, a conexão continua de pé mas
+        // pedir/aceitar já recusam, e bloquear de novo refaz a limpeza (nunca some conexão sem bloqueio).
+        await EndConnectionsAsync(blockerUserId, blockedUserId, cancellationToken);
+
         return (true, null, block);
+    }
+
+    /// <summary>
+    /// Encerra conexão aceita e pedidos pendentes entre as duas pessoas, nos dois sentidos.
+    /// </summary>
+    private async Task EndConnectionsAsync(Guid blockerUserId, Guid blockedUserId, CancellationToken cancellationToken)
+    {
+        if (_connectionRepository is null) return;
+        var between = await _connectionRepository.ListBetweenAsync(blockerUserId, blockedUserId, cancellationToken);
+        var active = between.Where(c => c.IsActive).ToList();
+        if (active.Count == 0) return;
+        foreach (var connection in active)
+        {
+            connection.End(DateTime.UtcNow);
+            await _connectionRepository.UpdateAsync(connection, cancellationToken);
+        }
+        await _unitOfWork.CommitAsync(cancellationToken);
     }
 
     /// <summary>

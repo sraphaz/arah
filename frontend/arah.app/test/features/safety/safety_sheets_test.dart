@@ -204,4 +204,22 @@ void main() {
     expect(container.read(blockedUserIdsProvider), {'u7'});
     expect(container.read(blockedUsersProvider).single.displayName, 'Bloqueado no outro celular');
   });
+
+  test('aparelho novo (sem cópia) busca os bloqueados na API ao abrir', () async {
+    SharedPreferences.setMockInitialValues({});
+    final repo = _FakeSafetyRepository()
+      ..remote = const [(userId: 'u8', displayName: 'Bloqueado antes')];
+    final container = ProviderContainer(overrides: [
+      safetyRepositoryProvider.overrideWithValue(repo),
+      currentUserIdProvider.overrideWithValue('me'),
+    ]);
+    addTearDown(container.dispose);
+
+    container.read(blockedUsersProvider);
+    for (var i = 0; i < 5; i++) {
+      await Future<void>.delayed(Duration.zero);
+    }
+
+    expect(container.read(blockedUserIdsProvider), {'u8'});
+  });
 }

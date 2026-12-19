@@ -77,14 +77,16 @@ class BlockedUsersNotifier extends StateNotifier<List<BlockedUser>> {
     try {
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString(blockedUsersKeyFor(owner));
-      if (raw == null) return;
-      final stored = (jsonDecode(raw) as List)
-          .map(BlockedUser.fromJson)
-          .whereType<BlockedUser>();
-      // Junta com o que entrou enquanto lia (um bloqueio feito nesse meio-tempo
-      // não pode sumir).
-      final known = _current.map((u) => u.userId).toSet();
-      _publish([..._current, ...stored.where((u) => !known.contains(u.userId))]);
+      // Sem cópia no aparelho (instalação nova, outro celular): segue para a API.
+      if (raw != null) {
+        final stored = (jsonDecode(raw) as List)
+            .map(BlockedUser.fromJson)
+            .whereType<BlockedUser>();
+        // Junta com o que entrou enquanto lia (um bloqueio feito nesse meio-tempo
+        // não pode sumir).
+        final known = _current.map((u) => u.userId).toSet();
+        _publish([..._current, ...stored.where((u) => !known.contains(u.userId))]);
+      }
     } catch (_) {
       // Sem armazenamento ou conteúdo inválido: começa vazio.
     }

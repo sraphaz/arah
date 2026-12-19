@@ -154,6 +154,15 @@ public sealed class ConnectionService
             cancellationToken);
         await _unitOfWork.CommitAsync(cancellationToken);
 
+        // Bloqueio gravado enquanto este aceite corria: a checagem lá em cima já passou e o aceite
+        // pode ter sobrescrito a limpeza do bloqueio. Confere de novo depois de gravar e desfaz.
+        if (await IsBlockedEitherWayAsync(connection.RequesterUserId, userId, cancellationToken))
+        {
+            await EndAllBetweenAsync(connection.RequesterUserId, userId, cancellationToken);
+            await _unitOfWork.CommitAsync(cancellationToken);
+            return Result<UserConnection>.Failure("Não é possível aceitar a solicitação deste usuário.");
+        }
+
         return Result<UserConnection>.Success(connection);
     }
 

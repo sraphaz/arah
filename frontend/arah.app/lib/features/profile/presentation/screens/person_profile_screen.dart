@@ -268,6 +268,8 @@ class _PersonActionsState extends ConsumerState<_PersonActions> {
             if (!mounted) return;
             // Na volta, o pedido pode ter sido aceito ou recusado.
             ref.invalidate(personConnectionProvider(widget.userId));
+            // Virou conexão: o número de conexões pode passar a aparecer.
+            ref.invalidate(personStatsProvider(widget.userId));
           },
         ),
       _ => ArahButton(

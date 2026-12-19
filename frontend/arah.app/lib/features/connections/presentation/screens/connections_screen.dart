@@ -98,19 +98,19 @@ class ConnectionsScreen extends ConsumerWidget {
         if (state.incoming.isNotEmpty) ...[
           ArahSectionHeader(title: '${l10n.connectionsReceivedSection} · ${state.incoming.length}'),
           for (final item in state.incoming)
-            _ConnectionTile(item: item, notifier: notifier, kind: _TileKind.incoming),
+            _ConnectionTile(key: ValueKey(item.id), item: item, notifier: notifier, kind: _TileKind.incoming),
           const SizedBox(height: ArahSpace.lg),
         ],
         if (state.accepted.isNotEmpty) ...[
           ArahSectionHeader(title: '${l10n.connectionsFriendsSection} · ${state.accepted.length}'),
           for (final item in state.accepted)
-            _ConnectionTile(item: item, notifier: notifier, kind: _TileKind.accepted),
+            _ConnectionTile(key: ValueKey(item.id), item: item, notifier: notifier, kind: _TileKind.accepted),
           const SizedBox(height: ArahSpace.lg),
         ],
         if (state.outgoing.isNotEmpty) ...[
           ArahSectionHeader(title: '${l10n.connectionsSentSection} · ${state.outgoing.length}'),
           for (final item in state.outgoing)
-            _ConnectionTile(item: item, notifier: notifier, kind: _TileKind.outgoing),
+            _ConnectionTile(key: ValueKey(item.id), item: item, notifier: notifier, kind: _TileKind.outgoing),
         ],
       ],
     );
@@ -269,6 +269,7 @@ enum _TileKind { incoming, outgoing, accepted }
 /// Uma pessoa na lista: nome e inicial, o que está acontecendo e a ação que cabe.
 class _ConnectionTile extends ConsumerStatefulWidget {
   const _ConnectionTile({
+    super.key,
     required this.item,
     required this.notifier,
     required this.kind,

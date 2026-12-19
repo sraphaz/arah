@@ -185,12 +185,13 @@ public sealed class ConnectionServiceTests
         var stranger = sharedStore.Users[2].Id;
         var friendOfFriend = TestIds.TestUserId1;
 
+        // A rede existe antes de a pessoa restringir quem pode pedir.
+        await ConnectAsync(service, mutual, target);
+        await ConnectAsync(service, friendOfFriend, mutual);
+
         var settings = ConnectionPrivacySettings.CreateDefault(target, DateTime.UtcNow);
         settings.Update(whoCanAddMe: ConnectionRequestPolicy.ConnectionsOnly);
         dataStore.ConnectionPrivacySettings.Add(settings);
-
-        await ConnectAsync(service, mutual, target);
-        await ConnectAsync(service, friendOfFriend, mutual);
 
         var refused = await service.RequestConnectionAsync(stranger, target, null, CancellationToken.None);
         var allowed = await service.RequestConnectionAsync(friendOfFriend, target, null, CancellationToken.None);
@@ -275,5 +276,29 @@ public sealed class ConnectionServiceTests
         var entry = Assert.Single(listed);
         Assert.Equal(me.Id, entry.UserId);
         Assert.Equal(me.DisplayName, entry.DisplayName);
+    }
+
+    [Fact]
+    public async Task UserBlockService_BlockingAgain_EndsConnectionLeftFromOldBlock()
+    {
+        var dataStore = new InMemoryDataStore();
+        var sharedStore = new InMemorySharedStore();
+        var service = CreateService(dataStore, sharedStore);
+        var me = sharedStore.Users[0];
+        var other = sharedStore.Users[1];
+        await ConnectAsync(service, me.Id, other.Id);
+        // Bloqueio gravado do jeito antigo, sem desfazer a conexão.
+        dataStore.UserBlocks.Add(new Arah.Modules.Moderation.Domain.Moderation.UserBlock(other.Id, me.Id, DateTime.UtcNow));
+
+        var blockService = new Arah.Application.Services.UserBlockService(
+            new InMemoryUserBlockRepository(dataStore),
+            new InMemoryUserRepository(sharedStore),
+            new InMemoryAuditLogger(dataStore),
+            new InMemoryUnitOfWork(),
+            cacheService: null,
+            connectionRepository: new InMemoryUserConnectionRepository(dataStore));
+        await blockService.BlockAsync(other.Id, me.Id, CancellationToken.None);
+
+        Assert.Empty(await service.GetConnectionsAsync(me.Id, null, CancellationToken.None));
     }
 }

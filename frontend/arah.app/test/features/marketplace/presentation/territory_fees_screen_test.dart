@@ -53,6 +53,10 @@ const _fees = MarketFees(
 
 void main() {
   testWidgets('curadoria muda a divisão; soma diferente de 100 não salva', (tester) async {
+    // Tela alta: o formulário inteiro fica construído (a lista é preguiçosa).
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     final repo = _FakeRepo();
     await tester.pumpWidget(_app(_fees, repo));
     await tester.pumpAndSettle();
@@ -61,7 +65,6 @@ void main() {
     await tester.enterText(fund, '35');
     await tester.pumpAndSettle();
     expect(find.text('Soma: 105% (precisa dar 100%)'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Salvar'), 200, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('Salvar'));
     await tester.pumpAndSettle();
     expect(repo.calls, isEmpty);

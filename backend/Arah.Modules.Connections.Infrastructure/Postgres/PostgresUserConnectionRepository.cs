@@ -75,6 +75,17 @@ public sealed class PostgresUserConnectionRepository : IUserConnectionRepository
                 cancellationToken);
     }
 
+    public async Task<IReadOnlyList<UserConnection>> ListBetweenAsync(Guid userId1, Guid userId2, CancellationToken cancellationToken)
+    {
+        var records = await _db.UserConnections
+            .AsNoTracking()
+            .Where(c =>
+                (c.RequesterUserId == userId1 && c.TargetUserId == userId2) ||
+                (c.RequesterUserId == userId2 && c.TargetUserId == userId1))
+            .ToListAsync(cancellationToken);
+        return records.Select(MapToDomain).ToList();
+    }
+
     public Task<UserConnection> AddAsync(UserConnection connection, CancellationToken cancellationToken)
     {
         var record = MapToRecord(connection);
@@ -86,6 +97,11 @@ public sealed class PostgresUserConnectionRepository : IUserConnectionRepository
     {
         var record = await _db.UserConnections.FirstOrDefaultAsync(c => c.Id == connection.Id, cancellationToken);
         if (record is null) return;
+        // Reabrir um pedido pode inverter quem pediu e mudar o território.
+        record.RequesterUserId = connection.RequesterUserId;
+        record.TargetUserId = connection.TargetUserId;
+        record.TerritoryId = connection.TerritoryId;
+        record.RequestedAtUtc = connection.RequestedAtUtc;
         record.Status = (int)connection.Status;
         record.RespondedAtUtc = connection.RespondedAtUtc;
         record.RemovedAtUtc = connection.RemovedAtUtc;

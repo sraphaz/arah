@@ -11,7 +11,7 @@ public enum ConnectionRequestPolicy
     /// <summary>Apenas moradores podem me adicionar.</summary>
     ResidentsOnly = 1,
 
-    /// <summary>Apenas pessoas que eu já adicionei podem me adicionar.</summary>
+    /// <summary>Apenas amigos de amigos: quem pede precisa ter ao menos uma conexão aceita em comum comigo.</summary>
     ConnectionsOnly = 2,
 
     /// <summary>Ninguém pode me adicionar.</summary>

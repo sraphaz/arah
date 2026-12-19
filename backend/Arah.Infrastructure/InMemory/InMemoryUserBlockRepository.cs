@@ -53,4 +53,23 @@ public sealed class InMemoryUserBlockRepository : IUserBlockRepository
 
         return Task.FromResult<IReadOnlyCollection<Guid>>(blocked);
     }
+
+    public Task<IReadOnlyCollection<Guid>> GetBlockerUserIdsAsync(Guid blockedUserId, CancellationToken cancellationToken)
+    {
+        var blockers = _dataStore.UserBlocks
+            .Where(block => block.BlockedUserId == blockedUserId)
+            .Select(block => block.BlockerUserId)
+            .ToList()
+            .AsReadOnly();
+        return Task.FromResult<IReadOnlyCollection<Guid>>(blockers);
+    }
+
+    public Task<IReadOnlyList<UserBlock>> ListByBlockerAsync(Guid blockerUserId, CancellationToken cancellationToken)
+    {
+        IReadOnlyList<UserBlock> list = _dataStore.UserBlocks
+            .Where(block => block.BlockerUserId == blockerUserId)
+            .OrderByDescending(block => block.CreatedAtUtc)
+            .ToList();
+        return Task.FromResult(list);
+    }
 }

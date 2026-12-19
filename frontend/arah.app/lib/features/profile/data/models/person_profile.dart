@@ -50,6 +50,7 @@ class PersonStats {
     this.eventsParticipated = 0,
     this.territoriesMember = 0,
     this.placesConfirmed = 0,
+    this.connections,
   });
 
   final int postsCreated;
@@ -57,6 +58,10 @@ class PersonStats {
   final int eventsParticipated;
   final int territoriesMember;
   final int placesConfirmed;
+
+  /// Quantas conexões a pessoa tem. Só vem se ela mostra as conexões no perfil
+  /// e quem está vendo pode ver (Privacidade das conexões).
+  final int? connections;
 
   static PersonStats fromJson(Object? json) {
     if (json is! Map) return const PersonStats();
@@ -67,6 +72,7 @@ class PersonStats {
       eventsParticipated: n('eventsParticipated'),
       territoriesMember: n('territoriesMember'),
       placesConfirmed: n('entitiesConfirmed'),
+      connections: (json['connections'] as num?)?.toInt(),
     );
   }
 }

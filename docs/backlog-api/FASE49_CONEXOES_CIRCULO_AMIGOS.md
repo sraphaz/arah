@@ -1,8 +1,8 @@
 # FASE 49: Conexões e Círculo de Amigos
 
-**Versão**: 1.1  
+**Versão**: 1.2  
 **Data**: 2026-01-28  
-**Status**: 🚧 MVP implementado (2026-02-02) — solicitações, aceitar/rejeitar/remover, listagem, integração Feed, feature flag por território, busca, sugestões, privacidade. Notificações in-app para solicitação recebida e conexão aceita. Testes de integração: fluxo de notificação (Application) e API (ConnectionsController + Outbox).  
+**Status**: 🚧 MVP implementado (2026-02-02) — solicitações, aceitar/rejeitar/remover, listagem, integração Feed, feature flag por território, busca, sugestões, privacidade. Notificações in-app para solicitação recebida e conexão aceita. Testes de integração: fluxo de notificação (Application) e API (ConnectionsController + Outbox). **Revisão de integridade (2026-12-19)**: ver seção abaixo.  
 **Prioridade**: Alta  
 **Duração Estimada**: 21 dias  
 **Dependências**: Fase 3 (Feed), Fase 11 (Notificações)
@@ -845,6 +845,22 @@ public class ConnectionCacheService
 - ✅ Zero breaking changes no feed existente
 
 ---
+
+## 🔒 Revisão de integridade (2026-12-19)
+
+| Achado | Correção |
+|---|---|
+| Bloquear não desfazia a conexão nem os pedidos; o pedido podia ser aceito depois | `UserBlockService.BlockAsync` encerra tudo que está valendo entre as duas pessoas; pedir e aceitar checam bloqueio nos dois sentidos |
+| Bloqueios listados só no aparelho | `GET api/v1/blocks/users` (nome e data); o app sincroniza |
+| Recusado/desfeito impedia novo pedido para sempre; lista devolvia recusados | Novo pedido reabre o registro encerrado; lista só com pendentes e aceitas |
+| Sem como cancelar pedido enviado | `DELETE connections/{id}` cancela pendente (só quem pediu) |
+| "Só quem eu já adicionei" era impossível de cumprir | Passa a ser "só amigos de amigos" (conexão aceita em comum) |
+| Busca/sugestões sem território varriam toda a base; diretório sem checar membership; bloqueados apareciam | Alcance restrito aos territórios de quem busca; diretório exige ser do território; bloqueados fora |
+| "Quem pode ver minhas conexões" e "Mostrar no perfil" não faziam nada | Decidem `connections` em `GET users/{id}/profile/stats` |
+| Pedidos cruzados A→B e B→A | Pedir a quem já pediu orienta a aceitar; aceitar encerra o duplicado |
+| Lista no app sem nome, status em inglês, enviado como "ativa" | `otherUserId`/`otherDisplayName` na API e tela em três seções |
+
+Fica como está: a feature flag `ConnectionsEnabled` só é checada quando o pedido informa o território.
 
 ## 🚀 Próximos Passos (Futuro)
 

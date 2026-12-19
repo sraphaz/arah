@@ -9,6 +9,18 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — Integridade das conexões e do bloqueio (2026-12-19)
+
+- **Bloquear encerra a conexão**: bloquear alguém desfaz a conexão e derruba os pedidos pendentes nos dois sentidos. Antes a conexão continuava de pé e um pedido podia ser aceito depois do bloqueio. Pedir e aceitar conexão passam a checar bloqueio nos dois sentidos.
+- **Contas bloqueadas em qualquer aparelho**: `GET api/v1/blocks/users` lista quem a pessoa bloqueou, com nome e data; o app sincroniza a lista (antes ela ficava só no celular onde o bloqueio foi feito).
+- **Pedido recusado ou conexão desfeita não trava mais o par**: dá para pedir de novo (o registro antigo é reaberto). A lista não mostra recusados nem desfeitos, e quem pediu não fica sabendo que foi recusado.
+- **Cancelar pedido enviado**: `DELETE api/v1/connections/{id}` cancela o pedido ainda sem resposta (só quem pediu); continua desfazendo conexão aceita.
+- **Pedidos cruzados**: pedir a quem já te pediu avisa para aceitar; aceitar encerra um pedido duplicado no sentido contrário.
+- **"Só amigos de amigos"**: a opção de quem pode me adicionar exigia algo que nunca acontecia (ninguém conseguia pedir). Agora vale para quem tem ao menos uma conexão em comum.
+- **Busca e sugestões sem varrer a plataforma**: só alcançam pessoas dos territórios de quem busca, nunca quem está bloqueado (nos dois sentidos); a busca de diretório exige ser do território. Sugestões vêm com quem tem mais amigos em comum primeiro.
+- **Privacidade que vale**: "Mostrar conexões no perfil" e "Quem pode ver minhas conexões" passam a decidir se o número de conexões aparece no perfil público (`connections` em `profile/stats`).
+- **Tela de Conexões**: nome e inicial de cada pessoa, seções "Pedidos recebidos", "Suas conexões" e "Pedidos enviados", aceitar/recusar, cancelar pedido e desfazer conexão com confirmação, toque abre o perfil. A API devolve `otherUserId` e `otherDisplayName`. Sem status cru em inglês e sem pedido enviado aparecendo como "Conexão ativa".
+
 ### Melhorado — Telas da Inteligência Territorial (2026-12-19)
 
 - **Alerta no feed**: o post do alerta verificado ganha um painel com gravidade, até quando vale ("vale até hoje 20:27"), a fonte e "Ver alerta"; o texto fica só com o resumo.

@@ -133,7 +133,8 @@ public sealed class ConnectionsController : ControllerBase
     }
 
     /// <summary>
-    /// Remove uma conexão aceita (qualquer uma das partes pode remover).
+    /// Desfaz uma conexão aceita (qualquer uma das partes) ou cancela um pedido enviado e ainda
+    /// sem resposta (só quem pediu).
     /// </summary>
     [HttpDelete("{connectionId:guid}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -159,6 +160,34 @@ public sealed class ConnectionsController : ControllerBase
         return Ok(new { connectionId, status = "Removed" });
     }
 
+    private async Task<List<ConnectionItemResponse>> ToResponsesAsync(
+        IReadOnlyList<UserConnection> list,
+        Guid currentUserId,
+        CancellationToken cancellationToken)
+    {
+        var names = await _connectionService.GetDisplayNamesAsync(
+            list.Select(c => c.GetOtherUserId(currentUserId)).Distinct().ToList(),
+            cancellationToken);
+        return list.Select(c =>
+        {
+            var other = c.GetOtherUserId(currentUserId);
+            return new ConnectionItemResponse(
+                c.Id,
+                c.RequesterUserId,
+                c.TargetUserId,
+                c.Status.ToString(),
+                c.TerritoryId,
+                c.RequestedAtUtc,
+                c.RespondedAtUtc,
+                c.RemovedAtUtc,
+                c.CreatedAtUtc,
+                c.UpdatedAtUtc,
+                currentUserId == c.TargetUserId ? "Incoming" : "Outgoing",
+                other,
+                names.GetValueOrDefault(other));
+        }).ToList();
+    }
+
     /// <summary>
     /// Lista conexões do usuário (aceitas, pendentes, etc.).
     /// </summary>
@@ -180,18 +209,7 @@ public sealed class ConnectionsController : ControllerBase
 
         var list = await _connectionService.GetConnectionsAsync(userContext.User.Id, filter, cancellationToken);
 
-        var items = list.Select(c => new ConnectionItemResponse(
-            c.Id,
-            c.RequesterUserId,
-            c.TargetUserId,
-            c.Status.ToString(),
-            c.TerritoryId,
-            c.RequestedAtUtc,
-            c.RespondedAtUtc,
-            c.RemovedAtUtc,
-            c.CreatedAtUtc,
-            c.UpdatedAtUtc,
-            userContext.User.Id == c.TargetUserId ? "Incoming" : "Outgoing")).ToList();
+        var items = await ToResponsesAsync(list, userContext.User.Id, cancellationToken);
 
         if (territoryId.HasValue)
         {
@@ -215,18 +233,7 @@ public sealed class ConnectionsController : ControllerBase
             return Unauthorized();
 
         var list = await _connectionService.GetPendingRequestsAsync(userContext.User.Id, cancellationToken);
-        var items = list.Select(c => new ConnectionItemResponse(
-            c.Id,
-            c.RequesterUserId,
-            c.TargetUserId,
-            c.Status.ToString(),
-            c.TerritoryId,
-            c.RequestedAtUtc,
-            c.RespondedAtUtc,
-            c.RemovedAtUtc,
-            c.CreatedAtUtc,
-            c.UpdatedAtUtc,
-            "Incoming")).ToList();
+        var items = await ToResponsesAsync(list, userContext.User.Id, cancellationToken);
 
         return Ok(items);
     }
@@ -383,4 +390,6 @@ public sealed record ConnectionItemResponse(
     DateTime? RemovedAtUtc,
     DateTime CreatedAtUtc,
     DateTime UpdatedAtUtc,
-    string Direction);
+    string Direction,
+    Guid OtherUserId,
+    string? OtherDisplayName);

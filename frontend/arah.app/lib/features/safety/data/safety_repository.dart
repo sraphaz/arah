@@ -91,6 +91,22 @@ class SafetyRepository {
     await client.post('blocks', 'users/${Uri.encodeComponent(userId)}');
   }
 
+  /// GET blocks/users: quem esta conta bloqueou, com o nome. Vale em qualquer
+  /// aparelho (antes a lista ficava só no celular onde o bloqueio foi feito).
+  Future<List<({String userId, String displayName})>> listBlockedUsers() async {
+    final response = await client.get('blocks', 'users');
+    final data = response.data;
+    if (data is! List) return const [];
+    return [
+      for (final item in data.whereType<Map<String, dynamic>>())
+        if ((item['userId']?.toString() ?? '').isNotEmpty)
+          (
+            userId: item['userId'].toString(),
+            displayName: item['displayName']?.toString() ?? '',
+          ),
+    ];
+  }
+
   /// DELETE blocks/users/{userId}.
   Future<void> unblockUser(String userId) async {
     await client.delete('blocks', 'users/${Uri.encodeComponent(userId)}');

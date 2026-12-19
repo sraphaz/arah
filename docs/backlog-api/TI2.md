@@ -55,6 +55,7 @@ Curadores enxergam e decidem: correlação geográfica, score de relevância exp
 - Categorias sensíveis (deslocamento, saúde, notícias, outros) nunca publicam sozinhas; ligar publicação automática exige curadoria confirmada (não a provisória da fundação).
 - A correlação, a varredura (prazo) e a publicação (aviso) leem a política do território; a decisão guarda o retrato dela.
 - App: tela **Política da inteligência** (Funções do território → Inteligência), com o histórico; quem não é da curadoria vê sem mudar.
+- 2026-12-19: rótulos das linhas de ajuste não quebram mais no meio da palavra; a validade na decisão do sinal virou fichas ("Manter" não corta). Sem mudança de comportamento.
 
 ## Referências
 

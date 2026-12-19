@@ -27,7 +27,7 @@ public sealed class SavedStoreItemsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<IEnumerable<SavedStoreItemResponse>>> List(
         CancellationToken cancellationToken,
-        [FromQuery] int pageSize = 100)
+        [FromQuery] int pageSize = SavedStoreItemService.MaxSaved)
     {
         var userContext = await _currentUserAccessor.GetAsync(Request, cancellationToken);
         if (userContext.Status != TokenStatus.Valid || userContext.User is null)
@@ -44,6 +44,7 @@ public sealed class SavedStoreItemsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Save([FromRoute] Guid itemId, CancellationToken cancellationToken)
     {
         var userContext = await _currentUserAccessor.GetAsync(Request, cancellationToken);
@@ -51,7 +52,12 @@ public sealed class SavedStoreItemsController : ControllerBase
             return Unauthorized();
 
         var outcome = await _service.SaveAsync(userContext.User.Id, itemId, cancellationToken);
-        return outcome == SaveStoreItemOutcome.ItemNotFound ? NotFound() : NoContent();
+        return outcome switch
+        {
+            SaveStoreItemOutcome.ItemNotFound => NotFound(),
+            SaveStoreItemOutcome.LimitReached => Conflict(new { error = $"Você já tem {SavedStoreItemService.MaxSaved} itens salvos. Tire alguns para salvar outros." }),
+            _ => NoContent(),
+        };
     }
 
     /// <summary>Tira dos salvos.</summary>

@@ -2029,6 +2029,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get marketItemUnavailable => 'Unavailable now';
 
   @override
+  String get productOtherTerritory => 'This product is from another territory. To buy it, switch to its territory in Explore.';
+
+  @override
   String get savedRemove => 'Remove from saved';
 
   @override

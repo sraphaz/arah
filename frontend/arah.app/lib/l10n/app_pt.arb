@@ -780,6 +780,7 @@
   "marketItemUnsaved": "Tirado dos salvos.",
   "marketItemSaveError": "Não foi possível salvar agora.",
   "marketItemUnavailable": "Indisponível agora",
+  "productOtherTerritory": "Este produto é de outro território. Para comprar, troque para o território dele em Explorar.",
   "savedRemove": "Remover dos salvos",
   "settingsAccount": "Conta",
   "settingsPreferences": "Preferências",

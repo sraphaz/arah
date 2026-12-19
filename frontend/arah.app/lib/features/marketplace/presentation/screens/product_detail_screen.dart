@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/design_system.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/app_providers.dart';
+import '../../../../core/providers/territory_provider.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../core/utils/relative_time.dart';
 import '../../../../core/widgets/app_snackbar.dart';
@@ -93,6 +94,10 @@ class ProductDetailScreen extends ConsumerWidget {
         currency: item.currency, locale: moneyLocaleOf(context));
     final ratings = ref.watch(itemRatingsProvider(item.id));
     final isSaved = ref.watch(isItemSavedProvider(item.id));
+    final selectedTerritory = ref.watch(selectedTerritoryIdValueProvider);
+    final otherTerritory = item.territoryId != null &&
+        selectedTerritory != null &&
+        item.territoryId != selectedTerritory;
 
     return ArahPage(
       title: l10n.productDetailTitle,
@@ -175,12 +180,19 @@ class ProductDetailScreen extends ConsumerWidget {
             Text(item.description, style: context.type.body),
           ],
           const SizedBox(height: ArahSpace.xl),
-          ArahButton(
-            label: item.isSoldOut ? l10n.productSoldOut : l10n.addToCartAction,
-            symbol: 'add_shopping_cart',
-            expand: true,
-            onPressed: item.isSoldOut ? null : () => _addToCart(context, ref),
-          ),
+          // Produto de outro território (aberto pelos Salvos): a sacola é por território.
+          if (otherTerritory)
+            ArahNotice(
+              symbol: 'storefront',
+              child: Text(l10n.productOtherTerritory, style: context.type.bodySm),
+            )
+          else
+            ArahButton(
+              label: item.isSoldOut ? l10n.productSoldOut : l10n.addToCartAction,
+              symbol: 'add_shopping_cart',
+              expand: true,
+              onPressed: item.isSoldOut ? null : () => _addToCart(context, ref),
+            ),
           const SizedBox(height: ArahSpace.sm),
           ArahButton(
             label: l10n.askSeller,

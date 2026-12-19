@@ -21,6 +21,9 @@ public enum SaveStoreItemOutcome
 {
     Saved,
     ItemNotFound,
+
+    /// <summary>Já tem <see cref="SavedStoreItemService.MaxSaved"/> itens salvos.</summary>
+    LimitReached,
 }
 
 /// <summary>
@@ -29,28 +32,42 @@ public enum SaveStoreItemOutcome
 /// </summary>
 public sealed class SavedStoreItemService
 {
-    public const int MaxPageSize = 100;
+    /// <summary>Teto de itens salvos por pessoa; a lista inteira cabe numa resposta.</summary>
     public const int MaxSaved = 500;
+    public const int MaxPageSize = MaxSaved;
 
     private readonly ISavedStoreItemStore _store;
     private readonly IStoreItemRepository _items;
     private readonly IStoreRepository _stores;
+    private readonly TerritoryFeatureFlagGuard? _featureGuard;
 
-    public SavedStoreItemService(ISavedStoreItemStore store, IStoreItemRepository items, IStoreRepository stores)
+    public SavedStoreItemService(
+        ISavedStoreItemStore store,
+        IStoreItemRepository items,
+        IStoreRepository stores,
+        TerritoryFeatureFlagGuard? featureGuard = null)
     {
         _store = store;
         _items = items;
         _stores = stores;
+        _featureGuard = featureGuard;
     }
+
+    /// <summary>Mercado desligado no território: o item não aparece (como na busca e no detalhe).</summary>
+    private bool MarketplaceOff(Guid territoryId) =>
+        _featureGuard is not null && _featureGuard.EnsureMarketplaceEnabled(territoryId).IsFailure;
 
     public async Task<SaveStoreItemOutcome> SaveAsync(Guid userId, Guid itemId, CancellationToken cancellationToken)
     {
         var item = await _items.GetByIdAsync(itemId, cancellationToken);
-        if (item is null || item.Status == ItemStatus.Archived)
+        if (item is null || item.Status == ItemStatus.Archived || MarketplaceOff(item.TerritoryId))
             return SaveStoreItemOutcome.ItemNotFound;
         var store = await _stores.GetByIdAsync(item.StoreId, cancellationToken);
         if (store is null || store.Status == StoreStatus.Archived)
             return SaveStoreItemOutcome.ItemNotFound;
+        var existing = await _store.ListAsync(userId, 0, MaxSaved, cancellationToken);
+        if (existing.Count >= MaxSaved && existing.All(e => e.ItemId != itemId))
+            return SaveStoreItemOutcome.LimitReached;
 
         await _store.SaveAsync(userId, itemId, item.TerritoryId, DateTime.UtcNow, cancellationToken);
         return SaveStoreItemOutcome.Saved;
@@ -73,7 +90,8 @@ public sealed class SavedStoreItemService
         var result = new List<SavedStoreItemSummary>();
         foreach (var entry in entries)
         {
-            if (!items.TryGetValue(entry.ItemId, out var item) || item.Status == ItemStatus.Archived)
+            if (!items.TryGetValue(entry.ItemId, out var item) || item.Status == ItemStatus.Archived
+                || MarketplaceOff(item.TerritoryId))
                 continue;
             if (!stores.TryGetValue(item.StoreId, out var store))
             {

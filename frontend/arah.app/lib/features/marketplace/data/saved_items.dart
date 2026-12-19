@@ -16,6 +16,7 @@ class SavedMarketItem {
     required this.available,
     required this.savedAt,
     this.unit,
+    this.territoryId,
   });
 
   factory SavedMarketItem.fromJson(Map<String, dynamic> json) => SavedMarketItem(
@@ -27,6 +28,7 @@ class SavedMarketItem {
         unit: json['unit']?.toString(),
         available: json['available'] != false,
         savedAt: DateTime.tryParse(json['savedAtUtc']?.toString() ?? '') ?? DateTime.now(),
+        territoryId: json['territoryId']?.toString(),
       );
 
   final String itemId;
@@ -39,6 +41,7 @@ class SavedMarketItem {
   /// Falso quando o item esgotou ou a loja pausou: continua salvo, mas não dá para comprar agora.
   final bool available;
   final DateTime savedAt;
+  final String? territoryId;
 
   /// Para abrir a página do produto a partir dos salvos.
   MarketplaceSearchItem toSearchItem() => MarketplaceSearchItem(
@@ -48,6 +51,9 @@ class SavedMarketItem {
         priceAmount: priceAmount ?? 0,
         currency: currency,
         storeName: storeName,
+        // Indisponível (esgotado ou loja pausada) abre como esgotado: sem "Adicionar à sacola".
+        stockQuantity: available ? null : 0,
+        territoryId: territoryId,
       );
 }
 
@@ -57,8 +63,11 @@ class SavedItemsRepository {
 
   final BffClient _client;
 
+  /// Mesmo teto do servidor: todos os salvos vêm de uma vez (o marcador de cada produto depende disso).
+  static const maxItems = 500;
+
   Future<List<SavedMarketItem>> list() async {
-    final response = await _client.get('me', 'saved-items', queryParameters: {'pageSize': 100});
+    final response = await _client.get('me', 'saved-items', queryParameters: {'pageSize': maxItems});
     final data = response.data;
     if (data is! List) return const [];
     return [
@@ -94,12 +103,26 @@ class SavedItemsNotifier extends StateNotifier<AsyncValue<List<SavedMarketItem>>
 
   final SavedItemsRepository Function() _repository;
 
+  /// Marcado (item) ou desmarcado (null) enquanto a carga corria: vale sobre o que veio do servidor.
+  final Map<String, SavedMarketItem?> _touched = {};
+  bool _loading = false;
+
   Future<void> load() async {
+    _loading = true;
     try {
-      final items = await _repository().list();
+      var items = await _repository().list();
+      if (_touched.isNotEmpty) {
+        items = [
+          for (final t in _touched.values) if (t != null && !items.any((i) => i.itemId == t.itemId)) t,
+          ...items.where((i) => !_touched.containsKey(i.itemId) || _touched[i.itemId] != null),
+        ];
+      }
       if (mounted) state = AsyncData(items);
     } catch (e, st) {
       if (mounted) state = AsyncError(e, st);
+    } finally {
+      _loading = false;
+      _touched.clear();
     }
   }
 
@@ -107,20 +130,18 @@ class SavedItemsNotifier extends StateNotifier<AsyncValue<List<SavedMarketItem>>
   Future<void> toggle(MarketplaceSearchItem item) async {
     final before = state.valueOrNull ?? const <SavedMarketItem>[];
     final saved = before.any((i) => i.itemId == item.id);
-    state = AsyncData(saved
-        ? before.where((i) => i.itemId != item.id).toList()
-        : [
-            SavedMarketItem(
-              itemId: item.id,
-              title: item.title,
-              storeName: item.storeName,
-              priceAmount: item.priceAmount,
-              currency: item.currency,
-              available: !item.isSoldOut,
-              savedAt: DateTime.now(),
-            ),
-            ...before,
-          ]);
+    final entry = SavedMarketItem(
+      itemId: item.id,
+      title: item.title,
+      storeName: item.storeName,
+      priceAmount: item.priceAmount,
+      currency: item.currency,
+      available: !item.isSoldOut,
+      savedAt: DateTime.now(),
+      territoryId: item.territoryId,
+    );
+    if (_loading) _touched[item.id] = saved ? null : entry;
+    state = AsyncData(saved ? before.where((i) => i.itemId != item.id).toList() : [entry, ...before]);
     try {
       if (saved) {
         await _repository().remove(item.id);

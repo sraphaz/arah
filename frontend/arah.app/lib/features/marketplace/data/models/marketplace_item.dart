@@ -8,6 +8,7 @@ class MarketplaceSearchItem {
     required this.storeName,
     this.primaryImageUrl,
     this.stockQuantity,
+    this.territoryId,
   });
 
   factory MarketplaceSearchItem.fromJson(Map<String, dynamic> json) {
@@ -23,6 +24,7 @@ class MarketplaceSearchItem {
       storeName: store['name']?.toString() ?? store['ownerDisplayName']?.toString() ?? 'Loja',
       primaryImageUrl: media['primaryImageUrl']?.toString(),
       stockQuantity: (item['stockQuantity'] as num?)?.toInt(),
+      territoryId: item['territoryId']?.toString(),
     );
   }
 
@@ -38,4 +40,7 @@ class MarketplaceSearchItem {
   final int? stockQuantity;
 
   bool get isSoldOut => stockQuantity == 0;
+
+  /// Território do produto, quando conhecido (ex.: aberto pelos Salvos).
+  final String? territoryId;
 }

@@ -2037,6 +2037,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get marketItemUnavailable => 'Indisponível agora';
 
   @override
+  String get productOtherTerritory => 'Este produto é de outro território. Para comprar, troque para o território dele em Explorar.';
+
+  @override
   String get savedRemove => 'Remover dos salvos';
 
   @override

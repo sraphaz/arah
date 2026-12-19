@@ -3884,6 +3884,12 @@ abstract class AppLocalizations {
   /// **'Indisponível agora'**
   String get marketItemUnavailable;
 
+  /// No description provided for @productOtherTerritory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este produto é de outro território. Para comprar, troque para o território dele em Explorar.'**
+  String get productOtherTerritory;
+
   /// No description provided for @savedRemove.
   ///
   /// In pt, this message translates to:

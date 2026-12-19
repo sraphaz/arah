@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — Mercado da demonstração aparece na hora (2026-12-19)
+
+- Criar os dados de demonstração limpa o cache das funções do território: o Mercado ligado aparece na hora, sem esperar 5 minutos.
+
 ### Corrigido — Repasse só depois da venda confirmada; taxa cobrada uma vez (2026-12-19)
 
 - **Taxa cobrada duas vezes**: o total do pedido somava a taxa ao preço e o repasse também a descontava de quem vende. Agora quem compra paga o preço anunciado e a taxa sai só da parte da loja.

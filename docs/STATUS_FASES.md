@@ -48,7 +48,7 @@ Legenda: ✅ pronto no código (com testes) · 🔄 1ª entrega no ar, com próx
 
 **Entrada de loja (FASE55, app + API)**: ✅ jornada de quatro passos para abrir a loja, a partir do zero ou de um lugar do mapa; "esta loja é minha" com confirmação da curadoria e "Loja na Arah" no mapa  
 **Vender sem assinatura (FASE55, app + API)**: ✅ receber pelo app só exige o cadastro fiscal; a taxa vale só para venda confirmada, é pública por território (`territories/{id}/market-fees`) e aparece em cada venda  
-**Demonstração do Mercado (FASE55, app + API)**: ✅ a administração cria, num território, lojas, produtos, feira e votação fictícios marcados "(demonstração)"  
+**Demonstração do Mercado (FASE55, app + API)**: ✅ (Mercado aparece na hora) a administração cria, num território, lojas, produtos, feira e votação fictícios marcados "(demonstração)"  
 **Taxa e divisão por território (FASE55/56, app + API)**: ✅ curadoria eleita ou administração muda a taxa e a divisão; vale de agora em diante, com piso para a plataforma  
 **Mercado: estoque e e-mails (FASE55)**: ✅ estoque opcional por produto (segura unidades de pedidos não pagos por `Marketplace__CheckoutHoldMinutes`), e-mail de pedido só após o pagamento, links pelo `BaseUrl` do deploy  
 **Sessões persistentes (FASE5)**: ✅ com Postgres, as sessões ficam no banco (deploy e várias instâncias não derrubam o login); trocar a senha ou excluir a conta encerra todas  

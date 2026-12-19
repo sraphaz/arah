@@ -1,5 +1,7 @@
+import 'package:arah_app/features/auth/presentation/providers/auth_state_provider.dart';
 import 'package:arah_app/features/marketplace/data/models/item_feedback.dart';
 import 'package:arah_app/features/marketplace/data/models/marketplace_item.dart';
+import 'package:arah_app/features/marketplace/data/saved_items.dart';
 import 'package:arah_app/features/marketplace/data/repositories/item_feedback_repository.dart';
 import 'package:arah_app/features/marketplace/presentation/screens/product_detail_screen.dart';
 import 'package:arah_app/l10n/app_localizations.dart';
@@ -61,6 +63,25 @@ class _FakeFeedbackRepository implements ItemFeedbackRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class _FakeSavedItems implements SavedItemsRepository {
+  final saved = <String>[];
+  final removed = <String>[];
+
+  @override
+  Future<List<SavedMarketItem>> list() async => const [];
+
+  @override
+  Future<void> save(String itemId) async => saved.add(itemId);
+
+  @override
+  Future<void> remove(String itemId) async => removed.add(itemId);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+final _savedItems = _FakeSavedItems();
+
 const _item = MarketplaceSearchItem(
   id: 'i1',
   title: 'Peixe do dia',
@@ -76,7 +97,11 @@ Future<_FakeFeedbackRepository> _pump(WidgetTester tester) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(ProviderScope(
-    overrides: [itemFeedbackRepositoryProvider.overrideWithValue(repo)],
+    overrides: [
+      itemFeedbackRepositoryProvider.overrideWithValue(repo),
+      savedItemsRepositoryProvider.overrideWithValue(_savedItems),
+      currentUserIdProvider.overrideWithValue('me'),
+    ],
     child: const MaterialApp(
       locale: Locale('pt'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -157,5 +182,19 @@ void main() {
     expect(find.text('Tem entrega na Barra?'), findsOneWidget);
     expect(find.text('A loja respondeu: Tem sim, às sextas.'), findsOneWidget);
     expect(find.text('Esperando a resposta da loja.'), findsOneWidget);
+  });
+
+  testWidgets('marcador salva e tira o produto dos salvos', (tester) async {
+    await _pump(tester);
+
+    await tester.tap(find.byTooltip('Salvar'));
+    await tester.pumpAndSettle();
+    expect(_savedItems.saved, contains('i1'));
+    expect(find.byTooltip('Tirar dos salvos'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Tirar dos salvos'));
+    await tester.pumpAndSettle();
+    expect(_savedItems.removed, contains('i1'));
+    expect(find.byTooltip('Salvar'), findsOneWidget);
   });
 }

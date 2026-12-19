@@ -3845,8 +3845,44 @@ abstract class AppLocalizations {
   /// No description provided for @savedMarketEmpty.
   ///
   /// In pt, this message translates to:
-  /// **'Os itens do mercado que você salvar vão aparecer aqui.'**
+  /// **'Toque no marcador de um produto do Mercado para guardar e ver depois.'**
   String get savedMarketEmpty;
+
+  /// No description provided for @marketItemSave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar'**
+  String get marketItemSave;
+
+  /// No description provided for @marketItemUnsave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar dos salvos'**
+  String get marketItemUnsave;
+
+  /// No description provided for @marketItemSaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvo. Está em Perfil › Salvos › Mercado.'**
+  String get marketItemSaved;
+
+  /// No description provided for @marketItemUnsaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirado dos salvos.'**
+  String get marketItemUnsaved;
+
+  /// No description provided for @marketItemSaveError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível salvar agora.'**
+  String get marketItemSaveError;
+
+  /// No description provided for @marketItemUnavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Indisponível agora'**
+  String get marketItemUnavailable;
 
   /// No description provided for @savedRemove.
   ///

@@ -176,6 +176,7 @@ public sealed class JourneyResponseCache : IJourneyResponseCache
         "me/interests",
         // Salvos: o marcador muda a lista na hora.
         "me/saved-posts",
+        "me/saved-items",
         // Conta de recebimento: dados financeiros, sempre do servidor.
         "me/receiving-account",
         // Conexões: aceitar, remover e a privacidade mudam a lista na hora.

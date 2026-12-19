@@ -2016,7 +2016,25 @@ class AppLocalizationsPt extends AppLocalizations {
   String get savedEmptyHint => 'Toque no marcador de um post para guardá-lo aqui.';
 
   @override
-  String get savedMarketEmpty => 'Os itens do mercado que você salvar vão aparecer aqui.';
+  String get savedMarketEmpty => 'Toque no marcador de um produto do Mercado para guardar e ver depois.';
+
+  @override
+  String get marketItemSave => 'Salvar';
+
+  @override
+  String get marketItemUnsave => 'Tirar dos salvos';
+
+  @override
+  String get marketItemSaved => 'Salvo. Está em Perfil › Salvos › Mercado.';
+
+  @override
+  String get marketItemUnsaved => 'Tirado dos salvos.';
+
+  @override
+  String get marketItemSaveError => 'Não foi possível salvar agora.';
+
+  @override
+  String get marketItemUnavailable => 'Indisponível agora';
 
   @override
   String get savedRemove => 'Remover dos salvos';

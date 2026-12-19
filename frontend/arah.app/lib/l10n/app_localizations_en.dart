@@ -2011,6 +2011,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savedMarketEmpty => 'Market items you save will show up here.';
 
   @override
+  String get marketItemSave => 'Save';
+
+  @override
+  String get marketItemUnsave => 'Remove from saved';
+
+  @override
+  String get marketItemSaved => 'Saved. Find it in Profile › Saved › Market.';
+
+  @override
+  String get marketItemUnsaved => 'Removed from saved.';
+
+  @override
+  String get marketItemSaveError => 'Couldn\'t save right now.';
+
+  @override
+  String get marketItemUnavailable => 'Unavailable now';
+
+  @override
   String get savedRemove => 'Remove from saved';
 
   @override

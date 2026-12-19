@@ -9,6 +9,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Salvos do Mercado (2026-12-19)
+
+- **Salvar produto do Mercado**: marcador na página do produto; a aba Mercado de Salvos (antes sempre vazia) lista os itens com loja, preço e "Indisponível agora" quando esgotou ou a loja pausou. Item ou loja arquivados saem da lista.
+- **API**: `GET/PUT/DELETE api/v1/users/me/saved-items[/{itemId}]` (BFF `me/saved-items`, fora do cache); tabela `saved_store_items` (migração `20261219120000_AddSavedStoreItems`, SQL puro).
+
 ### Corrigido — Pente fino: telas de erro, vazio e entrada (2026-12-19)
 
 - **Mensagens sem detalhe técnico**: sem conexão o app não fala mais de "BFF" nem de `localhost`; resposta ilegível não mostra "HTTP 200"; 403 sem texto da API diz "Você não tem permissão" (antes falava de localização para qualquer recusa); texto de exceção nunca chega à tela.

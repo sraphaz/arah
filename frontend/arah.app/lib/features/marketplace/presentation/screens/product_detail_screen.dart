@@ -12,6 +12,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../data/models/item_feedback.dart';
 import '../../data/models/marketplace_item.dart';
 import '../../data/repositories/item_feedback_repository.dart';
+import '../../data/saved_items.dart';
 import '../providers/marketplace_provider.dart';
 import '../widgets/product_cover.dart';
 
@@ -91,9 +92,33 @@ class ProductDetailScreen extends ConsumerWidget {
     final price = formatMoney(item.priceAmount,
         currency: item.currency, locale: moneyLocaleOf(context));
     final ratings = ref.watch(itemRatingsProvider(item.id));
+    final isSaved = ref.watch(isItemSavedProvider(item.id));
 
     return ArahPage(
       title: l10n.productDetailTitle,
+      actions: [
+        // Salvar para ver depois (aba Mercado de Salvos).
+        IconButton(
+          tooltip: isSaved ? l10n.marketItemUnsave : l10n.marketItemSave,
+          icon: ArahMaterialSymbol(
+            isSaved ? 'bookmark' : 'bookmark_border',
+            size: 22,
+            color: isSaved ? ArahColors.canopy : context.appColors.onSurfaceVariant,
+          ),
+          onPressed: () async {
+            try {
+              await ref.read(savedItemsProvider.notifier).toggle(item);
+              if (context.mounted) {
+                showSuccessSnackBar(context, isSaved ? l10n.marketItemUnsaved : l10n.marketItemSaved);
+              }
+            } catch (e) {
+              if (context.mounted) {
+                showErrorSnackBar(context, e is ApiException ? e.userMessage : l10n.marketItemSaveError);
+              }
+            }
+          },
+        ),
+      ],
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
             ArahSpace.page, ArahSpace.xs, ArahSpace.page, ArahSpace.xxl),

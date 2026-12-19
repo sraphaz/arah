@@ -601,8 +601,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       const SizedBox(height: AppConstants.spacingMd),
       // Quem cria a conta precisa poder ler os termos antes (abrem sem login).
       Text(l10n.signUpAgreeLead, textAlign: TextAlign.center, style: context.type.caption),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+      // Wrap: em tela estreita (ou fonte grande) os dois links descem de linha em vez de estourar.
+      Wrap(
+        alignment: WrapAlignment.center,
         children: [
           TextButton(onPressed: () => context.push('/legal/terms'), child: Text(l10n.termsOfUse)),
           TextButton(onPressed: () => context.push('/legal/privacy'), child: Text(l10n.privacyPolicy)),

@@ -243,6 +243,9 @@
   "statusWordSuspended": "Suspended",
   "statusWordClosed": "Closed",
   "statusWordOpen": "Open",
+  "statusWordArchived": "Archived",
+  "statusWordUnpaid": "Unpaid",
+  "statusWordTrialing": "In trial",
 
   "checkoutWithCount": "Checkout ({count})",
   "@checkoutWithCount": {

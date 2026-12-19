@@ -1376,6 +1376,24 @@ abstract class AppLocalizations {
   /// **'Aberta'**
   String get statusWordOpen;
 
+  /// No description provided for @statusWordArchived.
+  ///
+  /// In pt, this message translates to:
+  /// **'Arquivada'**
+  String get statusWordArchived;
+
+  /// No description provided for @statusWordUnpaid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não paga'**
+  String get statusWordUnpaid;
+
+  /// No description provided for @statusWordTrialing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em período de teste'**
+  String get statusWordTrialing;
+
   /// No description provided for @checkoutWithCount.
   ///
   /// In pt, this message translates to:

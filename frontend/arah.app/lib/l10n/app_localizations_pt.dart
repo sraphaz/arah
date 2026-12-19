@@ -688,6 +688,15 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get statusWordOpen => 'Aberta';
 
+  @override
+  String get statusWordArchived => 'Arquivada';
+
+  @override
+  String get statusWordUnpaid => 'Não paga';
+
+  @override
+  String get statusWordTrialing => 'Em período de teste';
+
 
   @override
   String checkoutWithCount(int count) {

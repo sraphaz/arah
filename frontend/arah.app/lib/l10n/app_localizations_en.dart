@@ -683,6 +683,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get statusWordOpen => 'Open';
 
+  @override
+  String get statusWordArchived => 'Archived';
+
+  @override
+  String get statusWordUnpaid => 'Unpaid';
+
+  @override
+  String get statusWordTrialing => 'In trial';
+
 
   @override
   String checkoutWithCount(int count) {

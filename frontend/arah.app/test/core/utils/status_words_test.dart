@@ -8,6 +8,7 @@ void main() {
     expect(statusWord(l10n, 'ACTIVE'), 'Ativa');
     expect(statusWord(l10n, 'past_due'), 'Pagamento atrasado');
     expect(statusWord(l10n, 'Cancelled'), 'Cancelada');
+    expect(statusWord(l10n, 'ARCHIVED'), 'Arquivada');
     expect(statusWord(l10n, 'SOMETHING_NEW'), 'SOMETHING NEW');
   });
 }

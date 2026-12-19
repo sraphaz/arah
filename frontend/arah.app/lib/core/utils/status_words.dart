@@ -15,6 +15,9 @@ String statusWord(AppLocalizations l10n, String? raw) {
     'SUSPENDED' => l10n.statusWordSuspended,
     'CLOSED' => l10n.statusWordClosed,
     'OPEN' => l10n.statusWordOpen,
+    'ARCHIVED' => l10n.statusWordArchived,
+    'UNPAID' => l10n.statusWordUnpaid,
+    'TRIALING' || 'TRIAL' => l10n.statusWordTrialing,
     _ => (raw ?? '').replaceAll('_', ' '),
   };
 }

@@ -243,6 +243,9 @@
   "statusWordSuspended": "Suspensa",
   "statusWordClosed": "Fechada",
   "statusWordOpen": "Aberta",
+  "statusWordArchived": "Arquivada",
+  "statusWordUnpaid": "Não paga",
+  "statusWordTrialing": "Em período de teste",
 
   "checkoutWithCount": "Checkout ({count})",
   "@checkoutWithCount": {

@@ -17,6 +17,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ### Adicionado — Salvos do Mercado (2026-12-19)
 
+- **Marcador do produto preenchido quando salvo** (antes ficava só o contorno) e comparação de território sem diferenciar maiúsculas.
 - **Salvar produto do Mercado**: marcador na página do produto; a aba Mercado de Salvos (antes sempre vazia) lista os itens com loja, preço e "Indisponível agora" quando esgotou ou a loja pausou. Item ou loja arquivados saem da lista.
 - **API**: `GET/PUT/DELETE api/v1/users/me/saved-items[/{itemId}]` (BFF `me/saved-items`, fora do cache); tabela `saved_store_items` (migração `20261219120000_AddSavedStoreItems`, SQL puro).
 

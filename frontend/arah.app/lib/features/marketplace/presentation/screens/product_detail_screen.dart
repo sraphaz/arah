@@ -97,7 +97,7 @@ class ProductDetailScreen extends ConsumerWidget {
     final selectedTerritory = ref.watch(selectedTerritoryIdValueProvider);
     final otherTerritory = item.territoryId != null &&
         selectedTerritory != null &&
-        item.territoryId != selectedTerritory;
+        item.territoryId!.toLowerCase() != selectedTerritory.toLowerCase();
 
     return ArahPage(
       title: l10n.productDetailTitle,
@@ -108,6 +108,8 @@ class ProductDetailScreen extends ConsumerWidget {
           icon: ArahMaterialSymbol(
             isSaved ? 'bookmark' : 'bookmark_border',
             size: 22,
+            // Preenchido quando salvo (o símbolo sozinho é só contorno), como no card do feed.
+            fill: isSaved ? 1 : 0,
             color: isSaved ? ArahColors.canopy : context.appColors.onSurfaceVariant,
           ),
           onPressed: () async {

@@ -22,10 +22,12 @@ class BffClient {
     this.longitude,
     this.onUnauthorized,
     this.onRefreshToken,
+    this.isRefreshTransient,
   }) : _dio = _createDio(
           '${config.bffBaseUrl.replaceAll(RegExp(r'/$'), '')}/api/v2/journeys/',
           onUnauthorized,
           onRefreshToken,
+          isRefreshTransient,
         );
 
   final AppConfig config;
@@ -38,6 +40,10 @@ class BffClient {
   /// Renova o acesso com o refresh token e devolve o novo token (null se não deu).
   /// O token de acesso dura 1 h: sem isso, o primeiro pedido depois de 1 h de uso deslogava.
   final Future<String?> Function()? onRefreshToken;
+
+  /// Se a renovação que acabou de falhar foi passageira (sem rede, servidor fora): aí o 401 vira erro
+  /// comum, sem tirar a pessoa da conta.
+  final bool Function()? isRefreshTransient;
 
   final Dio _dio;
 
@@ -52,6 +58,7 @@ class BffClient {
     String baseUrl,
     void Function()? onUnauthorized,
     Future<String?> Function()? onRefreshToken,
+    bool Function()? isRefreshTransient,
   ) {
     final dio = Dio(BaseOptions(
       baseUrl: baseUrl,
@@ -96,6 +103,8 @@ class BffClient {
                 return handler.next(retryError);
               }
             }
+            // Não renovou por falha passageira: a sessão continua; o pedido falha como erro comum.
+            if (isRefreshTransient?.call() == true) return handler.next(error);
           }
           onUnauthorized?.call();
         }

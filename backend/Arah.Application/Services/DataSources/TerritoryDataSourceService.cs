@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Globalization;
 using System.Text;
 using Arah.Application.Interfaces;
@@ -455,6 +456,21 @@ public sealed class TerritoryDataSourceService
     private async Task<DataSourceRunResult> PublishAlertsAsync(
         Territory territory, ExternalDataSource source, DateTime nowUtc, CancellationToken cancellationToken)
     {
+        var gate = AlertGate(territory.Id);
+        await gate.WaitAsync(cancellationToken);
+        try
+        {
+            return await PublishAlertsCoreAsync(territory, source, nowUtc, cancellationToken);
+        }
+        finally
+        {
+            gate.Release();
+        }
+    }
+
+    private async Task<DataSourceRunResult> PublishAlertsCoreAsync(
+        Territory territory, ExternalDataSource source, DateTime nowUtc, CancellationToken cancellationToken)
+    {
         await HideAlertPostsAsync(territory.Id, source.Code, nowUtc, cancellationToken);
 
         var connector = _alertConnectors[source.Code];
@@ -545,6 +561,58 @@ public sealed class TerritoryDataSourceService
         InvalidateFeed(territory.Id);
         return new DataSourceRunResult(fetched.Count, created, merged, fetched.Count - fresh.Count);
     }
+
+    private static readonly ConcurrentDictionary<Guid, DateTime> LastExpirySweepUtc = new();
+
+    /// <summary>De quanto em quanto tempo, no máximo, a leitura do feed confere alertas vencidos.</summary>
+    internal static readonly TimeSpan ExpirySweepInterval = TimeSpan.FromMinutes(5);
+
+    /// <summary>
+    /// Tira do feed e do mapa os alertas oficiais já vencidos do território, sem esperar a próxima
+    /// sincronização da fonte. Chamado ao abrir o feed (no máximo a cada <see cref="ExpirySweepInterval"/>
+    /// por território): onde o servidor dorme entre acessos, a sincronização agendada pode passar dias sem
+    /// rodar e o aviso vencido ficava no feed como se valesse.
+    /// </summary>
+    public async Task<bool> HideExpiredAlertsAsync(Guid territoryId, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        if (_feed is null || _alertConnectors.Count == 0)
+            return false;
+        // Reserva atômica: duas aberturas simultâneas do feed não fazem a conferência duas vezes.
+        while (true)
+        {
+            if (LastExpirySweepUtc.TryGetValue(territoryId, out var last))
+            {
+                if (nowUtc - last < ExpirySweepInterval)
+                    return false;
+                if (LastExpirySweepUtc.TryUpdate(territoryId, nowUtc, last))
+                    break;
+            }
+            else if (LastExpirySweepUtc.TryAdd(territoryId, nowUtc))
+            {
+                break;
+            }
+        }
+
+        // Mesma trava da publicação de alertas: a conferência não esconde um post em que a sincronização
+        // acabou de juntar um aviso novo ainda válido.
+        var gate = AlertGate(territoryId);
+        await gate.WaitAsync(cancellationToken);
+        try
+        {
+            foreach (var sourceCode in _alertConnectors.Keys)
+                await HideAlertPostsAsync(territoryId, sourceCode, nowUtc, cancellationToken);
+        }
+        finally
+        {
+            gate.Release();
+        }
+        return true;
+    }
+
+    private static readonly ConcurrentDictionary<Guid, SemaphoreSlim> AlertGates = new();
+
+    /// <summary>Uma escrita de alertas por território de cada vez (nesta instância).</summary>
+    private static SemaphoreSlim AlertGate(Guid territoryId) => AlertGates.GetOrAdd(territoryId, _ => new SemaphoreSlim(1, 1));
 
     /// <summary>Tira do feed e do mapa os alertas da fonte: vencidos, ou todos (fonte desligada).</summary>
     private async Task HideAlertPostsAsync(Guid territoryId, string sourceCode, DateTime? expiredBeforeUtc, CancellationToken cancellationToken)

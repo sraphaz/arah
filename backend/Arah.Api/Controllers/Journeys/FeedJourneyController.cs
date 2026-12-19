@@ -23,17 +23,23 @@ public sealed class FeedJourneyController : ControllerBase
     private readonly CurrentUserAccessor _currentUserAccessor;
     private readonly TerritoryService _territoryService;
     private readonly IGeoConvergenceBypassService _geoBypass;
+    private readonly Arah.Application.Services.DataSources.TerritoryDataSourceService? _dataSources;
+    private readonly ILogger<FeedJourneyController>? _logger;
 
     public FeedJourneyController(
         IFeedJourneyService feedJourneyService,
         CurrentUserAccessor currentUserAccessor,
         TerritoryService territoryService,
-        IGeoConvergenceBypassService geoBypass)
+        IGeoConvergenceBypassService geoBypass,
+        Arah.Application.Services.DataSources.TerritoryDataSourceService? dataSources = null,
+        ILogger<FeedJourneyController>? logger = null)
     {
         _feedJourneyService = feedJourneyService;
         _currentUserAccessor = currentUserAccessor;
         _territoryService = territoryService;
         _geoBypass = geoBypass;
+        _dataSources = dataSources;
+        _logger = logger;
     }
 
     /// <summary>
@@ -90,6 +96,20 @@ public sealed class FeedJourneyController : ControllerBase
         }
 
         pageSize = Math.Clamp(pageSize, 1, 100);
+
+        // Alertas oficiais vencidos saem antes de montar o feed (melhor esforço: falha aqui não impede o feed).
+        if (_dataSources is not null && pageNumber <= 1)
+        {
+            try
+            {
+                await _dataSources.HideExpiredAlertsAsync(territoryId, DateTime.UtcNow, cancellationToken);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger?.LogWarning(ex, "Falha ao esconder alertas vencidos do território {TerritoryId}", territoryId);
+            }
+        }
+
         var response = await _feedJourneyService.GetTerritoryFeedAsync(
             territoryId,
             userContext.User?.Id,

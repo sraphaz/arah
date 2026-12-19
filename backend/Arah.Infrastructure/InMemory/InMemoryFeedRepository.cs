@@ -180,7 +180,9 @@ public sealed class InMemoryFeedRepository : IFeedRepository
         CancellationToken cancellationToken)
     {
         var posts = _dataStore.Posts
-            .Where(post => post.TerritoryId == territoryId)
+            .Where(post => post.TerritoryId == territoryId
+                && post.Status != PostStatus.Hidden
+                && post.Status != PostStatus.Rejected)
             .OrderByDescending(post => post.CreatedAtUtc)
             .Skip(skip)
             .Take(take)

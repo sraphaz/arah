@@ -443,6 +443,24 @@ public sealed class TerritoryDataSourceServiceTests
     }
 
     [Fact]
+    public async Task Alerts_Expired_LeaveTheFeed_WhenTheFeedOpens_EvenWithoutAScheduledRun()
+    {
+        var f = new Fixture(withAlerts: true);
+        var now = DateTime.UtcNow;
+        f.Weather.Alerts.Add(Alert("inmet:9", "Aviso de tempestade — perigo potencial", now.AddHours(2)));
+        await f.Service.RunDueAsync(now, CancellationToken.None);
+        Assert.Equal(PostStatus.Published, Assert.Single(await f.AlertPostsAsync()).Status);
+
+        // Ninguém sincronizou de novo; o feed é aberto depois do vencimento.
+        var swept = await f.Service.HideExpiredAlertsAsync(TerritoryA, now.AddHours(3), CancellationToken.None);
+
+        Assert.True(swept);
+        Assert.Equal(PostStatus.Hidden, Assert.Single(await f.AlertPostsAsync()).Status);
+        // Logo em seguida não confere de novo (não pesa a cada abertura do feed).
+        Assert.False(await f.Service.HideExpiredAlertsAsync(TerritoryA, now.AddHours(3).AddMinutes(1), CancellationToken.None));
+    }
+
+    [Fact]
     public async Task Alerts_TurningTheSourceOff_HidesItsAlertsInForce()
     {
         var f = new Fixture(withAlerts: true);

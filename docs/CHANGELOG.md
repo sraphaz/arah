@@ -9,6 +9,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — Rótulos cortados nas listas de ajustes e validade do sinal (2026-12-19)
+
+- Linhas de ajuste com detalhe e interruptor (Recursos do território, Política da inteligência, Operação) quebravam o rótulo no meio da palavra ("Inteligên/cia"). Agora o rótulo fica em cima e o detalhe embaixo, em até duas linhas.
+- Na decisão de um sinal, a escolha da validade cortava "Manter"; virou fichas que quebram linha.
+
 ### Corrigido — Login com Google no app web (2026-12-18)
 
 - No navegador, "Entrar com Google" quebrava com "Null check operator used on a null value": o build web não trazia a configuração do Firebase. Agora o app web lê a configuração do próprio Firebase Hosting (`/__/firebase/init.json`, servido quando o projeto tem um app web registrado) e entra com o popup do Firebase (sem client ID no build). Sem Firebase configurado, a tela diz que o login com Google está indisponível em vez de quebrar.

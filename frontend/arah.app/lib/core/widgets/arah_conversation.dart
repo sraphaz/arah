@@ -394,26 +394,31 @@ class ArahSettingsRow extends StatelessWidget {
               children: [
                 ArahIconTile(symbol: symbol, tone: tone, size: 34),
                 const SizedBox(width: 14),
+                // Rótulo em cima e detalhe embaixo: lado a lado, com um interruptor à direita, o rótulo
+                // ficava estreito e quebrava no meio da palavra ("Inteligên/cia").
                 Expanded(
-                  child: Text(
-                    label,
-                    style: context.type.itemTitle
-                        .withWeight(FontWeight.w500)
-                        .copyWith(color: colors.onSurface),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        label,
+                        style: context.type.itemTitle
+                            .withWeight(FontWeight.w500)
+                            .copyWith(color: colors.onSurface),
+                      ),
+                      if (detail != null && detail!.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          detail!,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.type.small,
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-                if (detail != null && detail!.isNotEmpty) ...[
-                  const SizedBox(width: ArahSpace.sm),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 140),
-                    child: Text(
-                      detail!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.type.small,
-                    ),
-                  ),
-                ],
                 const SizedBox(width: ArahSpace.sm),
                 trailing ?? (onTap != null ? const ArahChevron() : const SizedBox()),
               ],

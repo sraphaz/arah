@@ -89,6 +89,13 @@ Implementar o modelo de receita **open-core**: morador nunca paga; vender não e
 
 ---
 
+## Venda confirmada e repasse (2026-12-19)
+
+- **Venda confirmada** = pedido pago e (a) passou o prazo de reclamação do território (`TerritoryPayoutConfig.RetentionPeriodDays`, proposta 7 dias) sem estorno, ou (b) quem comprou tocou "Recebi o pedido" (`POST api/v1/transactions/{id}/confirm-received`, só o comprador, idempotente; BFF `marketplace-v1/transactions/{id}/confirm-received`).
+- `SellerPayoutService.ReleaseMaturedSalesAsync` move as vendas vencidas para "pronto para repasse"; o `PayoutProcessingWorker` roda a cada ciclo para todo território com configuração ativa (antes uma venda que ficava pendente na hora do pagamento nunca era reavaliada).
+- **Taxa uma vez só**: o total do pedido é o preço dos itens; a taxa sai do líquido de quem vende (antes também era somada ao total pago pelo comprador).
+- `GET api/v1/users/me/purchases` traz `storeId`, `storeName` e `awaitingReceipt` (BFF `me/purchases`, fora do cache); app "Minhas compras" no Perfil.
+
 ## Entrada de loja e lugar do mapa (2026-12-19)
 
 - Jornada "Abrir minha loja" (app `/open-store-journey`): começo (do zero ou lugar do mapa), dados, como receber, revisão.

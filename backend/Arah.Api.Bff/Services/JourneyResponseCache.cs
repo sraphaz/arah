@@ -193,6 +193,8 @@ public sealed class JourneyResponseCache : IJourneyResponseCache
         // Salvos: o marcador muda a lista na hora.
         "me/saved-posts",
         "me/saved-items",
+        // Compras: "recebi o pedido" muda o estado na hora.
+        "me/purchases",
         // Conta de recebimento: dados financeiros, sempre do servidor.
         "me/receiving-account",
         // Conexões: aceitar, remover e a privacidade mudam a lista na hora.

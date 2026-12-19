@@ -15,6 +15,7 @@ import 'features/payments/presentation/receiving_account_screen.dart';
 import 'features/membership/presentation/screens/residency_requests_screen.dart';
 import 'features/intelligence/presentation/intelligence_alert_screen.dart';
 import 'features/intelligence/presentation/intelligence_policy_screen.dart';
+import 'features/purchases/presentation/purchases_screen.dart';
 import 'features/territories/presentation/screens/territory_features_screen.dart';
 import 'features/territories/presentation/screens/territory_data_sources_screen.dart';
 import 'features/curation/presentation/curation_validations_screen.dart';
@@ -511,6 +512,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       _fadeRoute(
         path: '/place-claims',
         builder: (_, __) => const PlaceClaimsScreen(),
+      ),
+      _fadeRoute(
+        path: '/purchases',
+        builder: (_, __) => const PurchasesScreen(),
       ),
       _fadeRoute(
         path: '/notifications',

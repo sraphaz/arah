@@ -70,9 +70,18 @@ public sealed class PayoutProcessingWorker : BackgroundService, IRecurringJob
             try
             {
                 var config = await payoutConfigRepository.GetActiveAsync(territory.Id, cancellationToken);
-                if (config is null || !config.IsActive || !config.AutoPayoutEnabled)
+                if (config is null || !config.IsActive)
                 {
-                    continue; // Território sem configuração ativa ou payout automático desabilitado
+                    continue; // Território sem configuração ativa
+                }
+
+                // Venda que passou do prazo de reclamação fica confirmada (vai para "pronto para repasse")
+                // mesmo fora do dia do repasse e com o repasse automático desligado.
+                await payoutService.ReleaseMaturedSalesAsync(territory.Id, DateTime.UtcNow, cancellationToken);
+
+                if (!config.AutoPayoutEnabled)
+                {
+                    continue; // Payout automático desabilitado
                 }
 
                 // Verificar se é hora de processar baseado na frequência

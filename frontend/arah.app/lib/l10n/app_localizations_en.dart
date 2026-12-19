@@ -507,6 +507,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subscriptions => 'Subscriptions';
 
   @override
+  String get purchasesTitle => 'My purchases';
+
+  @override
+  String get purchasesEmpty => 'You haven\'t bought anything in the app yet.';
+
+  @override
+  String get purchasesLoadError => 'Couldn\'t load your purchases.';
+
+  @override
+  String get purchaseReceivedButton => 'I got my order';
+
+  @override
+  String get purchaseReceivedHint => 'Confirm when it arrives. If you don\'t, the order counts as received after the complaint window.';
+
+  @override
+  String get purchaseReceivedDone => 'Received';
+
+  @override
+  String get purchaseReceivedThanks => 'Thanks! The store gets paid in the next payout.';
+
+  @override
+  String get purchaseReceivedError => 'Couldn\'t confirm right now.';
+
+  @override
+  String get purchaseStoreFallback => 'Market store';
+
+  @override
   String get connections => 'Connections';
 
   @override

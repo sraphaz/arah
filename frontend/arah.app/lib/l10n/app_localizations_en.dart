@@ -2134,6 +2134,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeBenefitLocalBody => 'Buyers and sellers from the same territory.';
 
   @override
+  String get storeBenefitNoFeeTitle => 'No monthly fee';
+
+  @override
+  String get storeBenefitNoFeeBody => 'You only pay a fee when you sell through the app.';
+
+  @override
+  String get storeFeeTitle => 'Market fee';
+
+  @override
+  String get storeFeeDetailNoRate => 'No monthly fee: a fee only on sales confirmed in the app, taken from your payout.';
+
+  @override
+  String storeFeeSplit(String fund, String implementer, String platform) {
+    return 'Of the fee, ${fund}% goes to the territory fund, ${implementer}% to whoever runs Arah here and ${platform}% to the platform.';
+  }
+  @override
+  String get storeFeeOffApp => 'Sales arranged in chat and paid outside the app have no fee.';
+
+  @override
+  String saleFeeLine(String status, String fee) {
+    return '${status} · fee ${fee}';
+  }
+
+
+  @override
+  String storeFeeDetail(String percent) {
+    return 'No monthly fee: ${percent}% of each sale confirmed in the app, taken from your payout.';
+  }
+
+  @override
   String get openMyStore => 'Open my store';
 
   @override

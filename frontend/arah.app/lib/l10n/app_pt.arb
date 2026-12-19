@@ -816,6 +816,14 @@
   "storeBenefitPixBody": "O pagamento acontece no próprio app.",
   "storeBenefitLocalTitle": "Confiança local",
   "storeBenefitLocalBody": "Compradores e vendedores do mesmo território.",
+  "storeBenefitNoFeeTitle": "Sem mensalidade",
+  "storeBenefitNoFeeBody": "Você só paga uma taxa quando vende pelo app.",
+  "storeFeeTitle": "Taxa do Mercado",
+  "storeFeeDetailNoRate": "Sem mensalidade: taxa só sobre venda confirmada pelo app, descontada no repasse.",
+  "storeFeeSplit": "Da taxa, {fund}% vai para o fundo do território, {implementer}% para quem implanta a Arah aqui e {platform}% para a plataforma.",
+  "@storeFeeSplit": {"placeholders": {"fund": {"type": "String"}, "implementer": {"type": "String"}, "platform": {"type": "String"}}},
+  "storeFeeDetail": "Sem mensalidade: {percent}% de cada venda confirmada pelo app, descontado no repasse.",
+  "@storeFeeDetail": {"placeholders": {"percent": {"type": "String"}}},
   "openMyStore": "Abrir minha loja",
   "storeActiveIn": "Loja ativa em {territory}",
   "@storeActiveIn": {"placeholders": {"territory": {"type": "String"}}},
@@ -844,6 +852,10 @@
       "name": {}
     }
   },
+  "storeFeeOffApp": "Venda combinada pelo chat e paga por fora não tem taxa.",
+  "saleFeeLine": "{status} · taxa {fee}",
+  "@saleFeeLine": {"placeholders": {"status": {"type": "String"}, "fee": {"type": "String"}}},
+
   "marketDisabledBody": "Quem cuida do território liga o Mercado nas funções do território. Quando estiver ligado, as lojas de quem mora aqui aparecem nesta tela.",
   "marketDisabledAction": "Ver funções do território",
 

@@ -4082,6 +4082,54 @@ abstract class AppLocalizations {
   /// **'Compradores e vendedores do mesmo território.'**
   String get storeBenefitLocalBody;
 
+  /// No description provided for @storeBenefitNoFeeTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem mensalidade'**
+  String get storeBenefitNoFeeTitle;
+
+  /// No description provided for @storeBenefitNoFeeBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você só paga uma taxa quando vende pelo app.'**
+  String get storeBenefitNoFeeBody;
+
+  /// No description provided for @storeFeeTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Taxa do Mercado'**
+  String get storeFeeTitle;
+
+  /// No description provided for @storeFeeDetailNoRate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem mensalidade: taxa só sobre venda confirmada pelo app, descontada no repasse.'**
+  String get storeFeeDetailNoRate;
+
+  /// No description provided for @storeFeeSplit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Da taxa, {fund}% vai para o fundo do território, {implementer}% para quem implanta a Arah aqui e {platform}% para a plataforma.'**
+  String storeFeeSplit(String fund, String implementer, String platform);
+
+  /// No description provided for @storeFeeOffApp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Venda combinada pelo chat e paga por fora não tem taxa.'**
+  String get storeFeeOffApp;
+
+  /// No description provided for @saleFeeLine.
+  ///
+  /// In pt, this message translates to:
+  /// **'{status} · taxa {fee}'**
+  String saleFeeLine(String status, String fee);
+
+  /// No description provided for @storeFeeDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem mensalidade: {percent}% de cada venda confirmada pelo app, descontado no repasse.'**
+  String storeFeeDetail(String percent);
+
   /// No description provided for @openMyStore.
   ///
   /// In pt, this message translates to:

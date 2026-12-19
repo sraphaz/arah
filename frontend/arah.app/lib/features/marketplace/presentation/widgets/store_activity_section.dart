@@ -83,7 +83,12 @@ class StoreActivitySection extends ConsumerWidget {
                           leading: ArahIconTile(symbol: 'shopping_basket', tone: tone),
                           title: formatMoney(sale.netAmountInCents / 100.0,
                               currency: sale.currency, locale: locale),
-                          subtitle: label,
+                          subtitle: sale.platformFeeInCents > 0
+                              ? l10n.saleFeeLine(
+                                  label,
+                                  formatMoney(sale.platformFeeInCents / 100.0,
+                                      currency: sale.currency, locale: locale))
+                              : label,
                           meta: relativeTimeLabel(context, sale.createdAt),
                           tone: ArahCardTone.outline,
                         );

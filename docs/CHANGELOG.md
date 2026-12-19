@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Alterado — Vender sem assinatura, taxa só sobre a venda (2026-12-19)
+
+- **Receber pelo app não exige mais plano pago**: a loja liga "receber pelo app" só com o cadastro fiscal em dia (quando o território exige). A Arah fica com uma taxa sobre a venda confirmada, descontada no repasse; venda combinada pelo chat e paga por fora continua sem taxa. O gate comercial (`MarketplaceAdvanced`) saiu.
+- **Taxa pública**: `GET api/v1/territories/{id}/market-fees` (sem login; BFF `territories/{id}/market-fees`, fora do cache) mostra a taxa por tipo de item e a divisão entre implementador, fundo do território e plataforma.
+- **No app**: "Abra sua loja" mostra "Sem mensalidade"; em Minha loja, a linha "Taxa do Mercado" diz quanto é e, tocando, como a taxa se divide; cada venda mostra a taxa descontada.
+
 ### Corrigido — Sessão no navegador, alerta vencido e Métricas (2026-12-19)
 
 - **Sessão não cai mais com várias abas**: o refresh token é de uso único e fica no armazenamento do navegador; quando outra aba da mesma conta renova primeiro, esta espera e passa a usar a sessão nova em vez de sair e revogar a renovação da outra. Sair da conta de propósito continua encerrando a sessão em todas as abas. Falha passageira ao renovar (sem rede, servidor acordando, 5xx) não tira a pessoa da conta nem ao abrir o app.

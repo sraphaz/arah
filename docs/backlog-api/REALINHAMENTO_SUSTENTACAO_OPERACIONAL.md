@@ -100,7 +100,7 @@ Modelo **Core + instâncias** (gerenciada/soberana): provisionamento, deploy, sa
 | Fase / domínio | O que muda | Tipo |
 |----------------|------------|------|
 | Marketplace / checkout (F6) | Taxa, split visível e repasse no checkout | Alterada |
-| Minha loja | Exige assinatura comercial (plano Loja/Pro) para vender | Alterada |
+| Minha loja | Vender e receber pelo app sem assinatura; taxa só sobre venda confirmada (2026-12-19); planos são extras opcionais | Alterada |
 | Carteira / Moeda (F22) | Ledger de taxas, split por regra, payouts automáticos | Ampliada → F55 |
 | Assinaturas (F15) | Reposicionada: billing comercial + apoio recorrente | Alterada |
 | Governança (F14) | Novo objeto: proposta/votação de taxas e splits | Ampliada → F56 |

@@ -51,7 +51,25 @@ void main() {
 
     expect(find.textContaining('Emergência · vale até'), findsOneWidget);
     expect(find.text('Fonte: dados via World Monitor · fonte: GDACS'), findsOneWidget);
+    expect(find.byKey(const Key('alert-panel-auto')), findsNothing);
     await tester.tap(find.text('Ver alerta'));
     expect(opened, isTrue);
+  });
+
+  testWidgets('publicado sem revisão mantém o selo; encerrado sem linha do tempo não inventa hora', (tester) async {
+    final alert = TerritorialAlert.fromJson({
+      'id': 'a2',
+      'title': 'Chuva forte',
+      'severity': 'watch',
+      'status': 'ended',
+      'autoPublished': true,
+      'sourceBlock': 'Fonte: Open-Meteo',
+      'validUntilUtc': DateTime.now().add(const Duration(hours: 5)).toUtc().toIso8601String(),
+    });
+    await tester.pumpWidget(_host((_) => IntelligenceAlertPanel(alert: alert, onOpen: () {})));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('alert-panel-auto')), findsOneWidget);
+    expect(find.text('Atenção · Encerrado'), findsOneWidget);
   });
 }

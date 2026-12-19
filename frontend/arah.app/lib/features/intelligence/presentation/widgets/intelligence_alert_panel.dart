@@ -20,8 +20,10 @@ String alertPostSummary(String content) {
 String alertValidityLabel(BuildContext context, TerritorialAlert alert) {
   final l10n = AppLocalizations.of(context)!;
   if (!alert.isActive) {
-    final end = alert.timeline.isEmpty ? alert.validUntil : alert.timeline.last.createdAt;
-    return l10n.intelligenceEndedAt(dayTimeLabel(context, end));
+    // A lista não traz a linha do tempo: sem a hora real do encerramento, não inventa uma (a validade
+    // pode ser depois do encerramento pela curadoria).
+    if (alert.timeline.isEmpty) return l10n.intelligenceEnded;
+    return l10n.intelligenceEndedAt(dayTimeLabel(context, alert.timeline.last.createdAt));
   }
   return alert.validUntil == null ? l10n.intelligenceActive : l10n.intelligenceValidUntil(dayTimeLabel(context, alert.validUntil));
 }
@@ -56,6 +58,11 @@ class IntelligenceAlertPanel extends StatelessWidget {
                 style: context.type.body.withWeight(FontWeight.w600),
               ),
               const SizedBox(height: ArahSpace.xxs),
+              // Publicado sem revisão: o selo continua no feed (o texto gerado sai do post).
+              if (alert.autoPublished) ...[
+                ArahBadge(l10n.intelligenceAutoPublished, key: const Key('alert-panel-auto'), tone: ArahTone.neutral, symbol: 'auto_awesome'),
+                const SizedBox(height: ArahSpace.xxs),
+              ],
               Text(alert.sourceBlock, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.type.small),
               const SizedBox(height: ArahSpace.xs),
               Row(

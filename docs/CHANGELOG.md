@@ -12,6 +12,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 ### Corrigido — Mercado da demonstração aparece na hora (2026-12-19)
 
 - Criar os dados de demonstração limpa o cache das funções do território: o Mercado ligado aparece na hora, sem esperar 5 minutos.
+- **Mapa sem pontos com contas sem e-mail**: o contexto compartilhado tratava o e-mail do usuário como obrigatório; ler uma conta sem e-mail (as de demonstração, ou quem entrou sem e-mail) quebrava a lista de pontos do mapa e o seletor de lugar da loja. Agora o e-mail é opcional ali também, como no banco e no domínio.
 
 ### Corrigido — Repasse só depois da venda confirmada; taxa cobrada uma vez (2026-12-19)
 

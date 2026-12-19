@@ -182,7 +182,8 @@ public sealed class SharedDbContext : DbContext
             entity.ToTable("users");
             entity.HasKey(u => u.Id);
             entity.Property(u => u.DisplayName).HasMaxLength(200).IsRequired();
-            entity.Property(u => u.Email).HasMaxLength(320).IsRequired();
+            // E-mail é opcional (contas por telefone/documento e contas de demonstração): igual ao ArahDbContext.
+            entity.Property(u => u.Email).HasMaxLength(320);
             entity.Property(u => u.AuthProvider).HasMaxLength(80).IsRequired();
             entity.Property(u => u.ExternalId).HasMaxLength(160).IsRequired();
             entity.Property(u => u.TwoFactorSecret).HasMaxLength(500);

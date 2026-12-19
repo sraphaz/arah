@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../../marketplace/presentation/widgets/place_store_badge.dart';
 import '../../../../core/config/constants.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/widgets/app_snackbar.dart';
@@ -472,6 +473,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               ),
               if (showsDetails)
                 MapPlaceDetailsView(territoryId: territoryId, entityId: pin.entityId!),
+              if (showsDetails)
+                PlaceStoreBadge(territoryId: territoryId, entityId: pin.entityId!, placeName: pin.title),
               if (_canConfirm(pin) && territoryId != null) ...[
                 const SizedBox(height: ArahSpace.lg),
                 ArahButton(

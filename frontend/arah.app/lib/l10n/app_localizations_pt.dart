@@ -724,7 +724,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get statusWordTrialing => 'Em período de teste';
 
-
   @override
   String checkoutWithCount(int count) {
     return 'Checkout ($count)';
@@ -956,8 +955,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String connectionRemoveConfirm(String value) {
     return 'Desfazer a conexão com $value? Vocês podem se conectar de novo depois.';
   }
-
-
 
   @override
   String get errorAccept => 'Erro ao aceitar.';
@@ -1970,10 +1967,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get composerAspectLandscape => 'Paisagem';
 
-
-
-
-
   @override
   String get mediaPhoto => 'Foto';
 
@@ -2202,12 +2195,10 @@ class AppLocalizationsPt extends AppLocalizations {
     return 'Sem mensalidade. Taxa só sobre venda confirmada pelo app, descontada no repasse: ${list}.';
   }
 
-
   @override
   String saleFeeLine(String status, String fee) {
     return '${status} · taxa ${fee}';
   }
-
 
   @override
   String storeFeeDetail(String percent) {
@@ -2216,6 +2207,148 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get openMyStore => 'Abrir minha loja';
+
+  @override
+  String get osStartTitle => 'Por onde começar?';
+
+  @override
+  String get osStartEligibility => 'Para abrir uma loja você precisa ser morador confirmado do território.';
+
+  @override
+  String get osFromScratch => 'Começar do zero';
+
+  @override
+  String get osFromScratchBody => 'Você preenche o nome e os contatos.';
+
+  @override
+  String get osFromMap => 'Meu comércio já está no mapa';
+
+  @override
+  String get osFromMapBody => 'Escolha o lugar: nome e contatos vêm preenchidos e a curadoria confirma que é seu.';
+
+  @override
+  String get osSearchPlaces => 'Buscar lugar pelo nome';
+
+  @override
+  String get osNoPlaces => 'Nenhum lugar com esse nome no mapa.';
+
+  @override
+  String get osPlacesError => 'Não foi possível carregar os lugares do mapa.';
+
+  @override
+  String get osDetailsTitle => 'Sua loja';
+
+  @override
+  String get osWhatsapp => 'WhatsApp';
+
+  @override
+  String get osPhone => 'Telefone';
+
+  @override
+  String get osInstagram => 'Instagram';
+
+  @override
+  String get osReceiveTitle => 'Como você quer receber?';
+
+  @override
+  String get osReceiveChat => 'Combinar pelo chat';
+
+  @override
+  String get osReceiveChatBody => 'Quem compra fala com você e paga por fora. Sem taxa e sem cadastro.';
+
+  @override
+  String get osReceiveApp => 'Receber pelo app';
+
+  @override
+  String get osReceiveAppBody => 'Pix pelo app, com comprovante e repasse. Pede dados fiscais e conta de recebimento; sem mensalidade.';
+
+  @override
+  String get osReviewTitle => 'Tudo certo?';
+
+  @override
+  String osReviewPlace(String name) {
+    return 'Lugar no mapa: ${name} (a curadoria confirma)';
+  }
+  @override
+  String get osDoneTitle => 'Sua loja está no ar!';
+
+  @override
+  String get osDoneBody => 'Ela já aparece no Mercado do território.';
+
+  @override
+  String osDoneClaim(String name) {
+    return 'Pedimos à curadoria para confirmar que ${name} é seu.';
+  }
+  @override
+  String get osDoneClaimFailed => 'Não deu para pedir o lugar agora. Você pode pedir de novo em Minha loja.';
+
+  @override
+  String get osFirstProduct => 'Cadastrar primeiro produto';
+
+  @override
+  String get osSetupReceiving => 'Configurar recebimento';
+
+  @override
+  String get osLater => 'Agora não';
+
+  @override
+  String get placeClaimRowTitle => 'Lugar no mapa';
+
+  @override
+  String placeClaimPendingDetail(String name) {
+    return '${name}: esperando a curadoria';
+  }
+  @override
+  String placeClaimApprovedDetail(String name) {
+    return '${name}: confirmado';
+  }
+  @override
+  String placeClaimRejectedDetail(String name) {
+    return '${name}: não confirmado';
+  }
+  @override
+  String get placeClaimNoneDetail => 'Ligue sua loja a um lugar do mapa';
+
+  @override
+  String get placeClaimsTitle => 'Lojas no mapa';
+
+  @override
+  String get placeClaimsEmpty => 'Nenhum pedido esperando.';
+
+  @override
+  String get placeClaimsLoadError => 'Não foi possível carregar os pedidos.';
+
+  @override
+  String get placeClaimApprove => 'Confirmar';
+
+  @override
+  String get placeClaimReject => 'Recusar';
+
+  @override
+  String placeClaimLine(String store, String person) {
+    return '${store} · pedido de ${person}';
+  }
+  @override
+  String get placeClaimDecided => 'Pedido decidido.';
+
+  @override
+  String get placeClaimDecideError => 'Não foi possível decidir agora.';
+
+  @override
+  String get placeClaimTaken => 'Este lugar já tem uma loja confirmada.';
+
+  @override
+  String get placeClaimNeedsStore => 'Abra sua loja antes de pedir o lugar.';
+
+  @override
+  String placeStoreOnArah(String name) {
+    return 'Loja na Arah: ${name}';
+  }
+  @override
+  String get placeStoreSeeMarket => 'Ver no Mercado';
+
+  @override
+  String get placeIsYours => 'É o seu comércio? Abra sua loja aqui';
 
   @override
   String get marketDemoCreate => 'Criar dados de demonstração';
@@ -2229,7 +2362,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get marketDemoError => 'Não foi possível criar os dados de demonstração.';
-
 
   @override
   String storeActiveIn(String territory) {
@@ -2302,7 +2434,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get marketDisabledAction => 'Ver funções do território';
 
-
   @override
   String get subscriptionsLead => 'Apoio recorrente que mantém a infraestrutura comunitária viva e independente.';
 
@@ -2340,7 +2471,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get policyLoadError => 'Não foi possível carregar o documento.';
-
 
   @override
   String get policyGateTitle => 'Antes de continuar';
@@ -2679,7 +2809,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get noRatingsYet => 'Ainda sem avaliações.';
 
-
   @override
   String starsLabel(String count) {
     return '${count} estrelas';
@@ -2962,10 +3091,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get entryNearby => 'Perto de você';
-
-
-
-
 
   @override
   String validationConfirmations(int count) {
@@ -4839,7 +4964,6 @@ class AppLocalizationsPt extends AppLocalizations {
     return '$territory já foi fundado';
   }
 
-
   @override
   String get foundingDisabled => 'A fundação de territórios está desligada no momento.';
 
@@ -4882,7 +5006,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String foundingDaysCount(String value) {
     return '$value dias';
   }
-
 
   @override
   String get foundingNotForYou => 'Você não pode fundar este território (por exemplo, se já mora em outro).';
@@ -5491,34 +5614,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get intelligenceHealthUnknown => 'Sem informação';
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   @override
   String get wellnessActionError => 'Não deu certo. Tente de novo.';
@@ -6179,7 +6274,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
   @override
   String get territoryFinanceTeamLeadNoMax => 'Moradores nomeados pela curadoria para cuidar das finanças do território.';
-
 
   @override
   String get territoryFinanceTeamEmpty => 'Ninguém na gestão financeira ainda.';

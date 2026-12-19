@@ -4214,6 +4214,276 @@ abstract class AppLocalizations {
   /// **'Abrir minha loja'**
   String get openMyStore;
 
+  /// No description provided for @osStartTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Por onde começar?'**
+  String get osStartTitle;
+
+  /// No description provided for @osStartEligibility.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para abrir uma loja você precisa ser morador confirmado do território.'**
+  String get osStartEligibility;
+
+  /// No description provided for @osFromScratch.
+  ///
+  /// In pt, this message translates to:
+  /// **'Começar do zero'**
+  String get osFromScratch;
+
+  /// No description provided for @osFromScratchBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você preenche o nome e os contatos.'**
+  String get osFromScratchBody;
+
+  /// No description provided for @osFromMap.
+  ///
+  /// In pt, this message translates to:
+  /// **'Meu comércio já está no mapa'**
+  String get osFromMap;
+
+  /// No description provided for @osFromMapBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha o lugar: nome e contatos vêm preenchidos e a curadoria confirma que é seu.'**
+  String get osFromMapBody;
+
+  /// No description provided for @osSearchPlaces.
+  ///
+  /// In pt, this message translates to:
+  /// **'Buscar lugar pelo nome'**
+  String get osSearchPlaces;
+
+  /// No description provided for @osNoPlaces.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum lugar com esse nome no mapa.'**
+  String get osNoPlaces;
+
+  /// No description provided for @osPlacesError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar os lugares do mapa.'**
+  String get osPlacesError;
+
+  /// No description provided for @osDetailsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua loja'**
+  String get osDetailsTitle;
+
+  /// No description provided for @osWhatsapp.
+  ///
+  /// In pt, this message translates to:
+  /// **'WhatsApp'**
+  String get osWhatsapp;
+
+  /// No description provided for @osPhone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Telefone'**
+  String get osPhone;
+
+  /// No description provided for @osInstagram.
+  ///
+  /// In pt, this message translates to:
+  /// **'Instagram'**
+  String get osInstagram;
+
+  /// No description provided for @osReceiveTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como você quer receber?'**
+  String get osReceiveTitle;
+
+  /// No description provided for @osReceiveChat.
+  ///
+  /// In pt, this message translates to:
+  /// **'Combinar pelo chat'**
+  String get osReceiveChat;
+
+  /// No description provided for @osReceiveChatBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem compra fala com você e paga por fora. Sem taxa e sem cadastro.'**
+  String get osReceiveChatBody;
+
+  /// No description provided for @osReceiveApp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Receber pelo app'**
+  String get osReceiveApp;
+
+  /// No description provided for @osReceiveAppBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pix pelo app, com comprovante e repasse. Pede dados fiscais e conta de recebimento; sem mensalidade.'**
+  String get osReceiveAppBody;
+
+  /// No description provided for @osReviewTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tudo certo?'**
+  String get osReviewTitle;
+
+  /// No description provided for @osReviewPlace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lugar no mapa: {name} (a curadoria confirma)'**
+  String osReviewPlace(String name);
+
+  /// No description provided for @osDoneTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua loja está no ar!'**
+  String get osDoneTitle;
+
+  /// No description provided for @osDoneBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ela já aparece no Mercado do território.'**
+  String get osDoneBody;
+
+  /// No description provided for @osDoneClaim.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedimos à curadoria para confirmar que {name} é seu.'**
+  String osDoneClaim(String name);
+
+  /// No description provided for @osDoneClaimFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para pedir o lugar agora. Você pode pedir de novo em Minha loja.'**
+  String get osDoneClaimFailed;
+
+  /// No description provided for @osFirstProduct.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cadastrar primeiro produto'**
+  String get osFirstProduct;
+
+  /// No description provided for @osSetupReceiving.
+  ///
+  /// In pt, this message translates to:
+  /// **'Configurar recebimento'**
+  String get osSetupReceiving;
+
+  /// No description provided for @osLater.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agora não'**
+  String get osLater;
+
+  /// No description provided for @placeClaimRowTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lugar no mapa'**
+  String get placeClaimRowTitle;
+
+  /// No description provided for @placeClaimPendingDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name}: esperando a curadoria'**
+  String placeClaimPendingDetail(String name);
+
+  /// No description provided for @placeClaimApprovedDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name}: confirmado'**
+  String placeClaimApprovedDetail(String name);
+
+  /// No description provided for @placeClaimRejectedDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name}: não confirmado'**
+  String placeClaimRejectedDetail(String name);
+
+  /// No description provided for @placeClaimNoneDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ligue sua loja a um lugar do mapa'**
+  String get placeClaimNoneDetail;
+
+  /// No description provided for @placeClaimsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lojas no mapa'**
+  String get placeClaimsTitle;
+
+  /// No description provided for @placeClaimsEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum pedido esperando.'**
+  String get placeClaimsEmpty;
+
+  /// No description provided for @placeClaimsLoadError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar os pedidos.'**
+  String get placeClaimsLoadError;
+
+  /// No description provided for @placeClaimApprove.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmar'**
+  String get placeClaimApprove;
+
+  /// No description provided for @placeClaimReject.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recusar'**
+  String get placeClaimReject;
+
+  /// No description provided for @placeClaimLine.
+  ///
+  /// In pt, this message translates to:
+  /// **'{store} · pedido de {person}'**
+  String placeClaimLine(String store, String person);
+
+  /// No description provided for @placeClaimDecided.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedido decidido.'**
+  String get placeClaimDecided;
+
+  /// No description provided for @placeClaimDecideError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível decidir agora.'**
+  String get placeClaimDecideError;
+
+  /// No description provided for @placeClaimTaken.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este lugar já tem uma loja confirmada.'**
+  String get placeClaimTaken;
+
+  /// No description provided for @placeClaimNeedsStore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abra sua loja antes de pedir o lugar.'**
+  String get placeClaimNeedsStore;
+
+  /// No description provided for @placeStoreOnArah.
+  ///
+  /// In pt, this message translates to:
+  /// **'Loja na Arah: {name}'**
+  String placeStoreOnArah(String name);
+
+  /// No description provided for @placeStoreSeeMarket.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver no Mercado'**
+  String get placeStoreSeeMarket;
+
+  /// No description provided for @placeIsYours.
+  ///
+  /// In pt, this message translates to:
+  /// **'É o seu comércio? Abra sua loja aqui'**
+  String get placeIsYours;
+
   /// No description provided for @marketDemoCreate.
   ///
   /// In pt, this message translates to:

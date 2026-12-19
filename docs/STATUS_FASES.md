@@ -45,6 +45,8 @@ Legenda: ✅ pronto no código (com testes) · 🔄 1ª entrega no ar, com próx
 **Primeiro acesso no app (piloto)**: ✅ permissões de localização/notificação declaradas, lista de territórios sem GPS, voltar funcionando  
 **Moeda (UX)**: ✅ valores em reais no formato do idioma (R$ 18,00)  
 **Venda confirmada e repasse (FASE55, app + API)**: ✅ a venda entra no repasse depois do prazo para reclamar ou quando quem comprou toca "Recebi o pedido" (Minhas compras); a taxa sai uma vez só, da parte da loja  
+
+**Entrada de loja (FASE55, app + API)**: ✅ jornada de quatro passos para abrir a loja, a partir do zero ou de um lugar do mapa; "esta loja é minha" com confirmação da curadoria e "Loja na Arah" no mapa  
 **Vender sem assinatura (FASE55, app + API)**: ✅ receber pelo app só exige o cadastro fiscal; a taxa vale só para venda confirmada, é pública por território (`territories/{id}/market-fees`) e aparece em cada venda  
 **Demonstração do Mercado (FASE55, app + API)**: ✅ a administração cria, num território, lojas, produtos, feira e votação fictícios marcados "(demonstração)"  
 **Mercado: estoque e e-mails (FASE55)**: ✅ estoque opcional por produto (segura unidades de pedidos não pagos por `Marketplace__CheckoutHoldMinutes`), e-mail de pedido só após o pagamento, links pelo `BaseUrl` do deploy  
@@ -132,6 +134,8 @@ Legenda: ✅ pronto no código (com testes) · 🔄 1ª entrega no ar, com próx
 - **Mercado (UX)**: 🔄 busca em grade e seletor em blocos do `MarketScreen`; detalhe do produto com avaliações e perguntar ao vendedor (com a resposta da loja)
 - **Minha loja (UX)**: 🔄 convite para abrir e painel da loja no visual do `StoreScreen`; vendas e perguntas recebidas
 - **Venda confirmada e repasse (FASE55, app + API)**: ✅ a venda entra no repasse depois do prazo para reclamar ou quando quem comprou toca "Recebi o pedido" (Minhas compras); a taxa sai uma vez só, da parte da loja
+
+- **Entrada de loja (FASE55, app + API)**: ✅ jornada de quatro passos para abrir a loja, a partir do zero ou de um lugar do mapa; "esta loja é minha" com confirmação da curadoria e "Loja na Arah" no mapa
 - **Vender sem assinatura (FASE55, app + API)**: ✅ receber pelo app só exige o cadastro fiscal; a taxa vale só para venda confirmada, é pública por território (`territories/{id}/market-fees`) e aparece em cada venda
 - **Demonstração do Mercado (FASE55, app + API)**: ✅ a administração cria, num território, lojas, produtos, feira e votação fictícios marcados "(demonstração)"
 - **Mercado: estoque e e-mails (FASE55)**: ✅ estoque opcional por produto (segura unidades de pedidos não pagos por `Marketplace__CheckoutHoldMinutes`), e-mail de pedido só após o pagamento, links pelo `BaseUrl` do deploy

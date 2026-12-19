@@ -96,6 +96,11 @@ Implementar o modelo de receita **open-core**: morador nunca paga; vender não e
 - **Taxa uma vez só**: o total do pedido é o preço dos itens; a taxa sai do líquido de quem vende (antes também era somada ao total pago pelo comprador).
 - `GET api/v1/users/me/purchases` traz `storeId`, `storeName` e `awaitingReceipt` (BFF `me/purchases`, fora do cache); app "Minhas compras" no Perfil.
 
+## Entrada de loja e lugar do mapa (2026-12-19)
+
+- Jornada "Abrir minha loja" (app `/open-store-journey`): começo (do zero ou lugar do mapa), dados, como receber, revisão.
+- `PlaceClaimService` + `IPlaceClaimStore` (`place_claims`): quem tem loja pede um lugar; a curadoria confirma (`approve`) ou recusa; índice único garante um dono confirmado por lugar. Rotas em `PlaceClaimsController`.
+
 ## Demonstração do Mercado (2026-12-19)
 
 - `MarketDemoScenarioService` (`POST territories/{id}/market-demo`, administração): Mercado ligado, taxa 8% e retenção de 7 dias se faltarem, 4 lojas/11 itens/feira/votação fictícios com "(demonstração)". Idempotente pelo nome.

@@ -209,6 +209,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<PushNotificationService>();
         services.AddScoped<SavedPostService>();
         services.AddScoped<Arah.Application.Services.Users.SavedStoreItemService>();
+        services.AddScoped<PlaceClaimService>();
         services.AddScoped<DemandService>();
         services.AddScoped<GroupBuyService>();
         services.AddScoped<StayService>();
@@ -559,6 +560,9 @@ public static class ServiceCollectionExtensions
             // Salvos do Mercado (aba Mercado de Salvos).
             services.AddSingleton<Arah.Application.Interfaces.ISavedStoreItemStore>(_ =>
                 new Arah.Infrastructure.Postgres.PostgresSavedStoreItemStore(configuration.GetConnectionString("Postgres")!));
+            // "Esta loja é minha": pedidos de lugar do mapa para a curadoria confirmar.
+            services.AddSingleton<Arah.Application.Interfaces.IPlaceClaimStore>(_ =>
+                new Arah.Infrastructure.Postgres.PostgresPlaceClaimStore(configuration.GetConnectionString("Postgres")!));
         }
         else
         {
@@ -567,6 +571,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<Arah.Application.Interfaces.IUserSecurityStateStore, UserSecurityStateMemory>();
             services.AddSingleton<Arah.Application.Interfaces.ILoginAttemptStore, LoginAttemptMemory>();
             services.AddSingleton<Arah.Application.Interfaces.ISavedStoreItemStore, Arah.Application.Services.Users.SavedStoreItemMemory>();
+            services.AddSingleton<Arah.Application.Interfaces.IPlaceClaimStore, PlaceClaimMemory>();
         }
         services.AddSingleton<Arah.Infrastructure.Security.ISecretsService, Arah.Infrastructure.Security.EnvironmentSecretsService>();
 

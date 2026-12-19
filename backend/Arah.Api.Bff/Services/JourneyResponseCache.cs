@@ -123,8 +123,22 @@ public sealed class JourneyResponseCache : IJourneyResponseCache
             if (pathOnly.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
                 return false;
         }
+        foreach (var segment in NeverCachedSegments)
+        {
+            if (pathOnly.Contains(segment, StringComparison.OrdinalIgnoreCase))
+                return false;
+        }
         return true;
     }
+
+    /// <summary>
+    /// Trechos de caminho com id no meio ou no fim: pedidos de "esta loja é minha" (lista da curadoria,
+    /// meus pedidos e a loja confirmada de um lugar) mudam a cada decisão e precisam aparecer na hora.
+    /// </summary>
+    private static readonly string[] NeverCachedSegments =
+    {
+        "/place-claims"
+    };
 
     /// <summary>
     /// GETs que mudam logo após uma ação do próprio usuário (aceite de termos) ou que são

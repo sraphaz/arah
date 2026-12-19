@@ -11,8 +11,8 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ### Corrigido — Sessão no navegador, alerta vencido e Métricas (2026-12-19)
 
-- **Sessão não cai mais com várias abas**: o refresh token é de uso único e fica no armazenamento do navegador; quando outra aba renova primeiro, esta passa a usar a sessão nova em vez de sair (e não derruba mais a outra aba ao sair). Falha passageira ao renovar (sem rede, servidor acordando, 5xx) não tira a pessoa da conta nem ao abrir o app.
-- **Alerta oficial vencido sai do feed ao abrir o feed**: não depende mais de a sincronização agendada rodar (no piloto o servidor dorme entre acessos e o aviso do INMET "válido até 11/12" seguia no feed). Conferência no máximo a cada 5 minutos por território.
+- **Sessão não cai mais com várias abas**: o refresh token é de uso único e fica no armazenamento do navegador; quando outra aba da mesma conta renova primeiro, esta espera e passa a usar a sessão nova em vez de sair e revogar a renovação da outra. Sair da conta de propósito continua encerrando a sessão em todas as abas. Falha passageira ao renovar (sem rede, servidor acordando, 5xx) não tira a pessoa da conta nem ao abrir o app.
+- **Alerta oficial vencido sai do feed ao abrir o feed**: não depende mais de a sincronização agendada rodar (no piloto o servidor dorme entre acessos e o aviso do INMET "válido até 11/12" seguia no feed). Conferência no máximo a cada 5 minutos por território, também antes de calcular as Métricas; escondidos e recusados ficam fora antes de paginar o feed.
 - **Métricas contam só posts no ar**: alertas vencidos e posts escondidos ou removidos não entram mais no total.
 
 ### Corrigido — Pente fino: telas de erro, vazio e entrada (2026-12-19)

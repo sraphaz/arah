@@ -210,7 +210,11 @@ public sealed class PostgresFeedRepository : IFeedRepository
     {
         var records = await _dbContext.CommunityPosts
             .AsNoTracking()
-            .Where(post => post.TerritoryId == territoryId)
+            // Escondidos e recusados nunca aparecem no feed: fora antes de paginar, para não ocupar
+            // lugar na página (ex.: alertas oficiais vencidos escondidos ao abrir o feed).
+            .Where(post => post.TerritoryId == territoryId
+                && post.Status != PostStatus.Hidden
+                && post.Status != PostStatus.Rejected)
             .OrderByDescending(post => post.CreatedAtUtc)
             .Skip(skip)
             .Take(take)

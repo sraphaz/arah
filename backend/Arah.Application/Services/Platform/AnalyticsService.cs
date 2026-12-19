@@ -21,6 +21,7 @@ public sealed class AnalyticsService
     private readonly IUserRepository _userRepository;
     private readonly IStoreRepository _storeRepository;
     private readonly IStoreItemRepository _itemRepository;
+    private readonly DataSources.TerritoryDataSourceService? _dataSources;
 
     public AnalyticsService(
         ITerritoryRepository territoryRepository,
@@ -31,7 +32,8 @@ public sealed class AnalyticsService
         ISellerTransactionRepository sellerTransactionRepository,
         IUserRepository userRepository,
         IStoreRepository storeRepository,
-        IStoreItemRepository itemRepository)
+        IStoreItemRepository itemRepository,
+        DataSources.TerritoryDataSourceService? dataSources = null)
     {
         _territoryRepository = territoryRepository;
         _membershipRepository = membershipRepository;
@@ -42,6 +44,7 @@ public sealed class AnalyticsService
         _userRepository = userRepository;
         _storeRepository = storeRepository;
         _itemRepository = itemRepository;
+        _dataSources = dataSources;
     }
 
     /// <summary>
@@ -58,6 +61,10 @@ public sealed class AnalyticsService
         {
             return null;
         }
+
+        // Alertas oficiais vencidos saem antes de contar (a mesma conferência de quando o feed abre).
+        if (_dataSources is not null)
+            await _dataSources.HideExpiredAlertsAsync(territoryId, DateTime.UtcNow, cancellationToken);
 
         // Contar posts
         var posts = await _feedRepository.ListByTerritoryAsync(territoryId, cancellationToken);

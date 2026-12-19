@@ -49,7 +49,9 @@ class _SharedStorage extends SecureStorageService {
 
 // Porta fechada: a renovação falha sem resposta do servidor.
 AuthRepository _repo(SecureStorageService storage) =>
-    AuthRepository(config: const AppConfig(bffBaseUrl: 'http://127.0.0.1:9'), secureStorage: storage);
+    AuthRepository(config: const AppConfig(bffBaseUrl: 'http://127.0.0.1:9'), secureStorage: storage)
+      ..adoptAttempts = 2
+      ..adoptPollInterval = const Duration(milliseconds: 10);
 
 void main() {
   test('outra aba renovou primeiro: esta aba usa a sessão nova em vez de sair', () async {
@@ -84,5 +86,16 @@ void main() {
 
     expect(jwtSubject(session?.accessToken), 'u1');
     expect(storage.clears, 0);
+  });
+
+  test('falha passageira seguida de saída em outra aba: não fica marcada como passageira', () async {
+    final storage = _SharedStorage();
+    final repo = _repo(storage);
+    await repo.refresh();
+    expect(repo.lastRefreshWasTransient, isTrue);
+
+    storage.refresh = '';
+    expect(await repo.refresh(), isNull);
+    expect(repo.lastRefreshWasTransient, isFalse);
   });
 }

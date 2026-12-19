@@ -1,6 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
@@ -173,6 +173,8 @@ class AuthRepository {
   Future<AuthSession?> refresh({bool Function()? stillCurrent}) async {
     // Dono da sessão antes de renovar (lido antes do refresh token): só adotamos tokens de outra aba
     // se forem da mesma conta.
+    // Cada tentativa começa sem marca de "passageira" (sem credenciais não é falha passageira).
+    lastRefreshWasTransient = false;
     final owner = jwtSubject(await secureStorage.readAccessToken());
     final refreshToken = await secureStorage.readRefreshToken();
     if (refreshToken == null || refreshToken.isEmpty) return null;
@@ -211,12 +213,23 @@ class AuthRepository {
   /// Se a última renovação falhou por motivo passageiro (rede, 5xx), e não porque a sessão acabou.
   bool lastRefreshWasTransient = false;
 
+  /// Quantas vezes conferir se outra aba gravou a sessão nova, e de quanto em quanto tempo.
+  @visibleForTesting
+  int adoptAttempts = 10;
+  @visibleForTesting
+  Duration adoptPollInterval = const Duration(milliseconds: 500);
+
   /// Tokens gravados por outra aba depois que esta leu o refresh token [used].
   Future<AuthSession?> _adoptRotatedSession(String used, String? owner) async {
-    // Dá tempo de a outra aba terminar de gravar.
-    await Future<void>.delayed(const Duration(milliseconds: 400));
-    final current = await secureStorage.readRefreshToken();
-    if (current == null || current.isEmpty || current == used) return null;
+    // A resposta da outra aba pode demorar: espera ela gravar (até ~5 s) antes de desistir.
+    String? current;
+    for (var attempt = 0; attempt < adoptAttempts; attempt++) {
+      await Future<void>.delayed(adoptPollInterval);
+      current = await secureStorage.readRefreshToken();
+      if (current == null || current.isEmpty) return null;
+      if (current != used) break;
+    }
+    if (current == null || current == used) return null;
     final token = await secureStorage.readAccessToken();
     final expiry = DateTime.tryParse(await secureStorage.readTokenExpiry() ?? '');
     if (token == null || token.isEmpty || expiry == null || !DateTime.now().isBefore(expiry)) return null;

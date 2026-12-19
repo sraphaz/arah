@@ -2,6 +2,7 @@ import 'package:arah_app/features/auth/presentation/providers/auth_state_provide
 import 'package:arah_app/features/feed/data/saved_posts_repository.dart';
 import 'package:arah_app/features/feed/presentation/providers/saved_posts_provider.dart';
 import 'package:arah_app/features/feed/presentation/screens/saved_screen.dart';
+import 'package:arah_app/features/marketplace/data/saved_items.dart';
 import 'package:arah_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,6 +42,17 @@ class _FakeSavedRepo implements SavedPostsRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class _FakeSavedItems implements SavedItemsRepository {
+  _FakeSavedItems(this.items);
+  final List<SavedMarketItem> items;
+
+  @override
+  Future<List<SavedMarketItem>> list() async => items;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 Widget _app(ProviderContainer container) => UncontrolledProviderScope(
       container: container,
       child: const MaterialApp(
@@ -54,10 +66,12 @@ Widget _app(ProviderContainer container) => UncontrolledProviderScope(
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  ProviderContainer containerFor(String? userId, {SavedPostsRepository? repo}) => ProviderContainer(
+  ProviderContainer containerFor(String? userId, {SavedPostsRepository? repo, List<SavedMarketItem> items = const []}) =>
+      ProviderContainer(
         overrides: [
           currentUserIdProvider.overrideWithValue(userId),
           savedPostsRepositoryProvider.overrideWithValue(repo ?? _FakeSavedRepo()),
+          savedItemsRepositoryProvider.overrideWithValue(_FakeSavedItems(items)),
         ],
       );
 
@@ -240,5 +254,29 @@ void main() {
 
     expect(container.read(savedPostsProvider).map((p) => p.postId), ['b']);
     expect(repo.saved, ['b']);
+  });
+
+  testWidgets('aba Mercado mostra os itens salvos com loja, preço e indisponível', (tester) async {
+    final container = containerFor('u1', items: [
+      SavedMarketItem(
+        itemId: 'i1',
+        title: 'Robalo',
+        storeName: 'Peixaria da Marta',
+        priceAmount: 45,
+        currency: 'BRL',
+        available: false,
+        savedAt: DateTime.utc(2026, 12, 10),
+      ),
+    ]);
+    addTearDown(container.dispose);
+    await tester.pumpWidget(_app(container));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Mercado'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Robalo'), findsOneWidget);
+    expect(find.textContaining('Peixaria da Marta'), findsOneWidget);
+    expect(find.textContaining('Indisponível agora'), findsOneWidget);
   });
 }

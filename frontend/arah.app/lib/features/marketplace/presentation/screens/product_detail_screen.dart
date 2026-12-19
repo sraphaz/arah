@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/design_system.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/app_providers.dart';
+import '../../../../core/providers/territory_provider.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../core/utils/relative_time.dart';
 import '../../../../core/widgets/app_snackbar.dart';
@@ -12,6 +13,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../data/models/item_feedback.dart';
 import '../../data/models/marketplace_item.dart';
 import '../../data/repositories/item_feedback_repository.dart';
+import '../../data/saved_items.dart';
 import '../providers/marketplace_provider.dart';
 import '../widgets/product_cover.dart';
 
@@ -91,9 +93,37 @@ class ProductDetailScreen extends ConsumerWidget {
     final price = formatMoney(item.priceAmount,
         currency: item.currency, locale: moneyLocaleOf(context));
     final ratings = ref.watch(itemRatingsProvider(item.id));
+    final isSaved = ref.watch(isItemSavedProvider(item.id));
+    final selectedTerritory = ref.watch(selectedTerritoryIdValueProvider);
+    final otherTerritory = item.territoryId != null &&
+        selectedTerritory != null &&
+        item.territoryId != selectedTerritory;
 
     return ArahPage(
       title: l10n.productDetailTitle,
+      actions: [
+        // Salvar para ver depois (aba Mercado de Salvos).
+        IconButton(
+          tooltip: isSaved ? l10n.marketItemUnsave : l10n.marketItemSave,
+          icon: ArahMaterialSymbol(
+            isSaved ? 'bookmark' : 'bookmark_border',
+            size: 22,
+            color: isSaved ? ArahColors.canopy : context.appColors.onSurfaceVariant,
+          ),
+          onPressed: () async {
+            try {
+              await ref.read(savedItemsProvider.notifier).toggle(item);
+              if (context.mounted) {
+                showSuccessSnackBar(context, isSaved ? l10n.marketItemUnsaved : l10n.marketItemSaved);
+              }
+            } catch (e) {
+              if (context.mounted) {
+                showErrorSnackBar(context, e is ApiException ? e.userMessage : l10n.marketItemSaveError);
+              }
+            }
+          },
+        ),
+      ],
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
             ArahSpace.page, ArahSpace.xs, ArahSpace.page, ArahSpace.xxl),
@@ -150,12 +180,19 @@ class ProductDetailScreen extends ConsumerWidget {
             Text(item.description, style: context.type.body),
           ],
           const SizedBox(height: ArahSpace.xl),
-          ArahButton(
-            label: item.isSoldOut ? l10n.productSoldOut : l10n.addToCartAction,
-            symbol: 'add_shopping_cart',
-            expand: true,
-            onPressed: item.isSoldOut ? null : () => _addToCart(context, ref),
-          ),
+          // Produto de outro território (aberto pelos Salvos): a sacola é por território.
+          if (otherTerritory)
+            ArahNotice(
+              symbol: 'storefront',
+              child: Text(l10n.productOtherTerritory, style: context.type.bodySm),
+            )
+          else
+            ArahButton(
+              label: item.isSoldOut ? l10n.productSoldOut : l10n.addToCartAction,
+              symbol: 'add_shopping_cart',
+              expand: true,
+              onPressed: item.isSoldOut ? null : () => _addToCart(context, ref),
+            ),
           const SizedBox(height: ArahSpace.sm),
           ArahButton(
             label: l10n.askSeller,

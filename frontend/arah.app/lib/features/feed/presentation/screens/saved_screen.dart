@@ -3,7 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/design_system.dart';
+import '../../../../core/network/api_exception.dart';
+import '../../../../core/utils/money.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../marketplace/data/saved_items.dart';
+import '../../../marketplace/presentation/screens/product_detail_screen.dart';
 import '../providers/saved_posts_provider.dart';
 import '../widgets/feed_item_view.dart';
 
@@ -28,13 +32,7 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
 
     final Widget content;
     if (_tab == _SavedTab.market) {
-      content = ArahPageMessage(
-        child: ArahEmptyState(
-          symbol: 'storefront',
-          title: l10n.savedEmpty,
-          description: l10n.savedMarketEmpty,
-        ),
-      );
+      content = _marketContent(context, l10n);
     } else if (saved.isEmpty) {
       content = ArahPageMessage(
         child: ArahEmptyState(
@@ -90,6 +88,51 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
           Expanded(child: content),
         ],
       ),
+    );
+  }
+
+  /// Aba Mercado: itens guardados pelo marcador da página do produto.
+  Widget _marketContent(BuildContext context, AppLocalizations l10n) {
+    final saved = ref.watch(savedItemsProvider);
+    if (saved.isLoading && !saved.hasValue) {
+      return const ArahListSkeleton();
+    }
+    if (saved.hasError && !saved.hasValue) {
+      final error = saved.error;
+      return ArahPageMessage(
+        child: ArahErrorState(
+          message: error is ApiException ? error.userMessage : l10n.errorLoad,
+          retryLabel: l10n.tryAgain,
+          onRetry: () => ref.read(savedItemsProvider.notifier).load(),
+        ),
+      );
+    }
+    final items = saved.valueOrNull ?? const <SavedMarketItem>[];
+    if (items.isEmpty) {
+      return ArahPageMessage(
+        child: ArahEmptyState(
+          symbol: 'storefront',
+          title: l10n.savedEmpty,
+          description: l10n.savedMarketEmpty,
+        ),
+      );
+    }
+    return ArahPageList(
+      children: [
+        for (final item in items)
+          ArahListItem(
+            title: item.title,
+            leading: ArahAvatar(name: item.storeName.isNotEmpty ? item.storeName : item.title, size: 42),
+            subtitle: [
+              if (item.storeName.isNotEmpty) item.storeName,
+              if (item.priceAmount != null) formatMoney(item.priceAmount!, currency: item.currency, locale: moneyLocaleOf(context)),
+              if (!item.available) l10n.marketItemUnavailable,
+            ].join(' · '),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => ProductDetailScreen(item: item.toSearchItem())),
+            ),
+          ),
+      ],
     );
   }
 }

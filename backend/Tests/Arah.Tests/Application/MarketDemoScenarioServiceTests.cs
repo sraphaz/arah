@@ -38,7 +38,6 @@ public sealed class MarketDemoScenarioServiceTests
         var service = new MarketDemoScenarioService(
             new InMemoryTerritoryRepository(shared),
             users,
-            memberships,
             new InMemoryStoreRepository(data),
             new InMemoryStoreItemRepository(data),
             new InMemoryTerritoryEventRepository(data),
@@ -67,6 +66,10 @@ public sealed class MarketDemoScenarioServiceTests
         Assert.Equal(4, stores.Count);
         Assert.All(f.Data.StoreItems.Where(i => stores.Any(s => s.Id == i.StoreId)), i => Assert.Contains(MarketDemoScenarioService.Marker, i.Title));
         Assert.Contains(f.Data.PlatformFeeConfigs, c => c.TerritoryId == TerritoryB && c.ItemType == ItemType.Product && c.FeeValue == 0.08m);
+
+        // Contas de demonstração não viram moradores (não mexem na fundação do território).
+        Assert.Empty((await new InMemoryTerritoryMembershipRepository(f.Shared).ListResidentUserIdsAsync(TerritoryB, CancellationToken.None))
+            .Where(id => f.Data.TerritoryStores.Any(s => s.OwnerUserId == id)));
 
         var again = await f.Service.RunAsync(f.Admin, TerritoryB, CancellationToken.None);
         Assert.Equal(MarketDemoStatus.AlreadyThere, again.Status);

@@ -17,7 +17,8 @@ public sealed record MarketDemoResult(MarketDemoStatus Status, int Stores, int I
 /// Cenário de demonstração do Mercado num território (só a administração roda): liga o Mercado, define a
 /// taxa (8%), o prazo de reclamação do repasse (7 dias), e cria lojas, produtos, um evento e uma votação
 /// fictícios. Tudo leva "(demonstração)" no nome e as pessoas são contas de demonstração sem login
-/// (provedor "demo"), para ninguém confundir com comércio ou gente de verdade. Rodar de novo não duplica.
+/// (provedor "demo") e sem vínculo de morador, para ninguém confundir com comércio ou gente de verdade e
+/// para não mexer na fundação nem na curadoria do território. Rodar de novo não duplica.
 /// </summary>
 public sealed class MarketDemoScenarioService
 {
@@ -61,7 +62,6 @@ public sealed class MarketDemoScenarioService
 
     private readonly ITerritoryRepository _territories;
     private readonly IUserRepository _users;
-    private readonly ITerritoryMembershipRepository _memberships;
     private readonly IStoreRepository _stores;
     private readonly IStoreItemRepository _items;
     private readonly ITerritoryEventRepository _events;
@@ -76,7 +76,6 @@ public sealed class MarketDemoScenarioService
     public MarketDemoScenarioService(
         ITerritoryRepository territories,
         IUserRepository users,
-        ITerritoryMembershipRepository memberships,
         IStoreRepository stores,
         IStoreItemRepository items,
         ITerritoryEventRepository events,
@@ -90,7 +89,6 @@ public sealed class MarketDemoScenarioService
     {
         _territories = territories;
         _users = users;
-        _memberships = memberships;
         _stores = stores;
         _items = items;
         _events = events;
@@ -159,8 +157,7 @@ public sealed class MarketDemoScenarioService
             firstOwner ??= ownerId;
             await _users.AddAsync(new User(ownerId, demo.Owner, null, null, $"DEMO-{ownerId:N}"[..17], null, null,
                 DemoProvider, $"demo-{ownerId:N}", now), cancellationToken);
-            await _memberships.AddAsync(new TerritoryMembership(Guid.NewGuid(), ownerId, territoryId, MembershipRole.Resident,
-                ResidencyVerification.GeoVerified, now, null, now), cancellationToken);
+            // Sem vínculo de morador: as contas de demonstração não contam para a fundação nem para votações.
 
             var store = new Store(Guid.NewGuid(), territoryId, ownerId, demo.Name, demo.Description, StoreStatus.Active, false,
                 StoreContactVisibility.Public, null, demo.Whatsapp, null, null, null, "whatsapp", now, now);

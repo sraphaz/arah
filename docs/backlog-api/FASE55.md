@@ -13,7 +13,9 @@
 
 ## Objetivo
 
-Implementar o modelo de receita **open-core**: morador nunca paga; comerciantes assinam plano comercial; transações geram taxa com split transparente; payouts automáticos via Carteira Aratá.
+Implementar o modelo de receita **open-core**: morador nunca paga; vender não exige assinatura — a Arah fica com uma taxa só sobre a venda confirmada pelo app, descontada no repasse; planos pagos são extras opcionais; split transparente; payouts automáticos via Carteira Aratá.
+
+> **Mudança 2026-12-19 — cobrança só depois de vender**: o gate comercial (`CommercialStoreGateService`, exigência de `MarketplaceAdvanced` para ligar "receber pelo app") foi removido. Continua o gate fiscal (`MerchantFiscalGate`). Taxas públicas em `GET api/v1/territories/{id}/market-fees` (sem login; BFF `territories/{id}/market-fees`, fora do cache). Proposta completa: repasse só após venda confirmada (prazo de 7 dias sem reclamação ou confirmação do comprador) e plano Loja+ opcional (taxa menor, cobrado só em mês com venda).
 
 **Amplia**: FASE15 (reposicionada como billing comercial), FASE6/7 (checkout + payout), FASE22 (moeda/carteira).
 
@@ -22,9 +24,10 @@ Implementar o modelo de receita **open-core**: morador nunca paga; comerciantes 
 ## Princípios
 
 1. Morador nunca paga pelo app comunitário
-2. Núcleo aberto — receita por operação, não paywall
-3. Transparência: taxa e split antes e depois do pagamento
-4. Split prioriza implementador local e fundo do território
+2. Comércio não paga para começar: taxa só sobre venda confirmada, sem mensalidade obrigatória
+3. Núcleo aberto — receita por operação, não paywall
+4. Transparência: taxa e split antes e depois do pagamento
+5. Split prioriza implementador local e fundo do território
 
 ---
 
@@ -99,7 +102,7 @@ Implementar o modelo de receita **open-core**: morador nunca paga; comerciantes 
 |------------|---------|
 | `FeeSplitRule` | `backend/Arah.Domain/Financial/FeeSplitRule.cs` |
 | Quote / receipt | `TransactionQuoteService`, `TransactionsController` |
-| Gate comercial | `CommercialStoreGateService` → `StoreService.SetPaymentsEnabled` |
+| Taxas públicas | `MarketFeeTransparencyService`, `MarketFeesController` (`GET territories/{id}/market-fees`); gate comercial removido em 2026-12-19 |
 | Seed split | `FeeSplitRuleBootstrapHostedService` (40/30/30 por território) |
 | Plano LOJA (InMemory) | `InMemoryDataStore` — território B |
 

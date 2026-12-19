@@ -96,7 +96,7 @@ flowchart LR
 2. Formulário: tipo (MEI/CNPJ), documento, razão social, município, regime.  
 3. PixKey + (futuro) conta payout.  
 4. Status: `Draft → Submitted → Approved | Rejected`.  
-5. Só com `Approved` + assinatura comercial: `paymentsEnabled` / publicar items.  
+5. Só com `Approved`: `paymentsEnabled` / publicar items (assinatura comercial deixou de ser exigida em 2026-12-19).  
 6. Pós-venda (62.b): ver NF emitida / pendente; baixar PDF/XML.
 
 ### 4.3 Comprador — checkout

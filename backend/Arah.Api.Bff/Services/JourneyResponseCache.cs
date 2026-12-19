@@ -141,6 +141,8 @@ public sealed class JourneyResponseCache : IJourneyResponseCache
         // Saldo e vendas da minha loja mudam a cada pagamento.
         "/seller-balance/me",
         "/seller-balance/me/transactions",
+        // Taxas do Mercado: a curadoria muda e quem vende precisa ver a taxa nova na hora.
+        "/market-fees",
         // Conversa: mensagem nova precisa aparecer na hora para os dois lados.
         "/messages",
         // Fundação do território: muda quando alguém funda ou um morador entra.

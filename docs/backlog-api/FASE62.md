@@ -51,7 +51,7 @@ Sem confundir **taxa open-core** com **tributo**; sem misturar FASE61 (capital/i
 | `MerchantFiscalProfile` | storeId, taxIdType (CPF\|CNPJ), taxId, legalName, cnae?, municipalityIbge, taxRegime, kycStatus, verifiedAt |
 | Extensão `Store` | `PixKey?` (sem dados em Territory) |
 
-**Gate** (se binding BR `Active`): publicar/vender exige `kycStatus = Approved` **e** assinatura comercial (`CommercialStoreGate`).
+**Gate** (se binding BR `Active`): publicar/vender exige `kycStatus = Approved` (a assinatura comercial deixou de ser exigida em 2026-12-19; cobrança só sobre venda confirmada).
 
 ---
 

@@ -1,19 +1,20 @@
 id: FASE55-monetization
-version: "0.1.0"
+version: "0.2.0"
 title: "FASE55 — Monetização open-core (billing, split, Aratá)"
 owner: backend
 status: active
 phase: FASE55
 
 intent: |
-  Receita open-core: planos comerciais por território, quote com taxa/split transparente
-  antes do pagamento, carteira Aratá e payouts — morador nunca paga pelo núcleo comunitário.
+  Receita open-core: taxa só sobre venda confirmada pelo app (descontada no repasse), quote com
+  taxa/split transparente antes do pagamento, carteira Aratá e payouts — morador nunca paga pelo
+  núcleo comunitário e vender não exige assinatura (planos pagos são extras opcionais).
 
 acceptance:
   - id: AC-55-1
-    then: "Comércio sem assinatura ativa não publica/vende items no marketplace"
+    then: "Receber pelo app não exige assinatura; a taxa do território é pública (GET /territories/{id}/market-fees) e só vale para venda confirmada"
     status: covered
-    covered_by: "FullyQualifiedName~CommercialStoreGate|FullyQualifiedName~StoreService"
+    covered_by: "FullyQualifiedName~MarketFeeTransparency|FullyQualifiedName~MarketFeesController|FullyQualifiedName~MerchantFiscalGateConsumers"
   - id: AC-55-2
     then: "POST /transactions/{id}/quote retorna grossAmount, feeAmount e split antes do PIX"
     status: covered
@@ -80,6 +81,7 @@ harness:
     - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~FeeSplitRule"
     - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~MerchantsAndWalletsControllerTests"
     - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~SellerSaleConfirmation"
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~MarketFee"
   agents:
     - backend
     - spec-steward

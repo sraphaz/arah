@@ -144,6 +144,12 @@ public sealed class PlatformFeesController : ControllerBase
             return BadRequest(new { error = "Invalid feeMode." });
         }
 
+        // Percentual em fração (0,08 = 8%), no máximo 50%; valor fixo não negativo.
+        if (request.FeeValue < 0 || (feeMode == PlatformFeeMode.Percentage && request.FeeValue > 0.5m))
+        {
+            return BadRequest(new { error = "feeValue out of range (percentage 0–0.5, fixed ≥ 0).", code = "fee_out_of_range" });
+        }
+
         var userContext = await _currentUserAccessor.GetAsync(Request, cancellationToken);
         if (userContext.Status != TokenStatus.Valid || userContext.User is null)
         {

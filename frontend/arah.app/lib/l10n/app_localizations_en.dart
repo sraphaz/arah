@@ -2186,6 +2186,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String storeFeeDetailList(String list) {
     return 'No monthly fee. A fee only on sales confirmed in the app, taken from your payout: ${list}.';
   }
+  @override
+  String get territoryFeesTitle => 'Fee and split';
+
+  @override
+  String get territoryFeesLead => 'How much Arah keeps from each sale confirmed in the app in this territory and where it goes. A new fee applies to orders placed after saving; a new split applies to payments from now on (orders already paid keep the split of their time).';
+
+  @override
+  String get territoryFeesRatesTitle => 'Fee per sale';
+
+  @override
+  String get territoryFeesProductPercent => 'Products (%)';
+
+  @override
+  String get territoryFeesServicePercent => 'Services (%)';
+
+  @override
+  String get territoryFeesSplitTitle => 'Fee split';
+
+  @override
+  String get territoryFeesImplementer => 'Local implementer (%)';
+
+  @override
+  String get territoryFeesFund => 'Territory fund (%)';
+
+  @override
+  String get territoryFeesPlatform => 'Platform (%)';
+
+  @override
+  String territoryFeesSum(String total) {
+    return 'Total: ${total}% (must be 100%)';
+  }
+  @override
+  String territoryFeesFloor(String min) {
+    return 'The platform share can\'t go below ${min}%.';
+  }
+  @override
+  String get territoryFeesSave => 'Save';
+
+  @override
+  String get territoryFeesSaved => 'Saved. The fee applies to new orders and the split to payments from now on.';
+
+  @override
+  String get territoryFeesSaveError => 'Couldn\'t save.';
+
+  @override
+  String get territoryFeesLoadError => 'Couldn\'t load the fee.';
+
+  @override
+  String get territoryFeesReadOnly => 'Only the elected curators change the fee and split.';
+
+
+
 
   @override
   String saleFeeLine(String status, String fee) {

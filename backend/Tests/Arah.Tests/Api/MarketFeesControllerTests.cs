@@ -23,6 +23,7 @@ public sealed class MarketFeesControllerTests
         var body = await response.Content.ReadFromJsonAsync<MarketFeesResponse>();
         Assert.NotNull(body);
         Assert.False(body!.SubscriptionRequired);
+        Assert.False(body.CanEdit);
     }
 
     [Fact]
@@ -34,5 +35,20 @@ public sealed class MarketFeesControllerTests
         var response = await client.GetAsync($"api/v1/territories/{Guid.NewGuid()}/market-fees");
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task ChangingTheSplitOrRates_RequiresLogin()
+    {
+        using var factory = new ApiFactory();
+        using var client = factory.CreateClient();
+
+        var split = await client.PutAsJsonAsync($"api/v1/territories/{ActiveTerritoryId}/market-fees/split",
+            new UpdateMarketFeeSplitRequest(40m, 30m, 30m));
+        var rates = await client.PutAsJsonAsync($"api/v1/territories/{ActiveTerritoryId}/market-fees/rates",
+            new UpdateMarketFeeRatesRequest(8m, null));
+
+        Assert.Equal(HttpStatusCode.Unauthorized, split.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, rates.StatusCode);
     }
 }

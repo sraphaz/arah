@@ -49,6 +49,7 @@ Legenda: ✅ pronto no código (com testes) · 🔄 1ª entrega no ar, com próx
 **Entrada de loja (FASE55, app + API)**: ✅ jornada de quatro passos para abrir a loja, a partir do zero ou de um lugar do mapa; "esta loja é minha" com confirmação da curadoria e "Loja na Arah" no mapa  
 **Vender sem assinatura (FASE55, app + API)**: ✅ receber pelo app só exige o cadastro fiscal; a taxa vale só para venda confirmada, é pública por território (`territories/{id}/market-fees`) e aparece em cada venda  
 **Demonstração do Mercado (FASE55, app + API)**: ✅ a administração cria, num território, lojas, produtos, feira e votação fictícios marcados "(demonstração)"  
+**Taxa e divisão por território (FASE55/56, app + API)**: ✅ curadoria eleita ou administração muda a taxa e a divisão; vale de agora em diante, com piso para a plataforma  
 **Mercado: estoque e e-mails (FASE55)**: ✅ estoque opcional por produto (segura unidades de pedidos não pagos por `Marketplace__CheckoutHoldMinutes`), e-mail de pedido só após o pagamento, links pelo `BaseUrl` do deploy  
 **Sessões persistentes (FASE5)**: ✅ com Postgres, as sessões ficam no banco (deploy e várias instâncias não derrubam o login); trocar a senha ou excluir a conta encerra todas  
 **Links abrem o app (FASE13, app)**: 🔄 App Links e Universal Links pelo domínio de `APP_LINK_HOST`; o CD configura Android e iOS e gera o site com os arquivos de associação (artefato `arah-app-web`); falta criar as variáveis, publicar o site e conferir no aparelho ([guia](./ops/APP_LINKS.md))  
@@ -138,6 +139,7 @@ Legenda: ✅ pronto no código (com testes) · 🔄 1ª entrega no ar, com próx
 - **Entrada de loja (FASE55, app + API)**: ✅ jornada de quatro passos para abrir a loja, a partir do zero ou de um lugar do mapa; "esta loja é minha" com confirmação da curadoria e "Loja na Arah" no mapa
 - **Vender sem assinatura (FASE55, app + API)**: ✅ receber pelo app só exige o cadastro fiscal; a taxa vale só para venda confirmada, é pública por território (`territories/{id}/market-fees`) e aparece em cada venda
 - **Demonstração do Mercado (FASE55, app + API)**: ✅ a administração cria, num território, lojas, produtos, feira e votação fictícios marcados "(demonstração)"
+- **Taxa e divisão por território (FASE55/56, app + API)**: ✅ curadoria eleita ou administração muda a taxa e a divisão; vale de agora em diante, com piso para a plataforma
 - **Mercado: estoque e e-mails (FASE55)**: ✅ estoque opcional por produto (segura unidades de pedidos não pagos por `Marketplace__CheckoutHoldMinutes`), e-mail de pedido só após o pagamento, links pelo `BaseUrl` do deploy
 - **Segurança do mercado (FASE55)**: ✅ transações só para comprador, loja ou administrador; estorno devolve o dinheiro no provedor antes do ledger; desligar 2FA exige código; consolidado de repasses só para administrador
 - **Dinheiro sem corrida (FASE55)**: ✅ um estorno por cobrança de cada vez (mercado e bem-estar), repasse e estorno do mesmo pedido nunca juntos, pagamento que chega com o pedido já cancelado é devolvido em vez de sobrescrever o cancelamento

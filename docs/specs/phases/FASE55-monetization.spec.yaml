@@ -78,6 +78,10 @@ acceptance:
     then: "Dados de demonstração do Mercado só pela administração, todos marcados (demonstração), sem duplicar"
     status: covered
     covered_by: "FullyQualifiedName~MarketDemoScenarioService"
+  - id: AC-55-15
+    then: "Curadoria eleita ou administração muda taxa e divisão por território; vale de agora em diante (pedidos pagos mantêm a regra da época); curadoria respeita o piso da plataforma"
+    status: covered
+    covered_by: "FullyQualifiedName~FeeSplitConfigService|FullyQualifiedName~MarketFeesController|FullyQualifiedName~FeeSplitRule"
 
 harness:
   commands:

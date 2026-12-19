@@ -8,7 +8,8 @@ public sealed record MembershipDetailResponse(
     string ResidencyVerification,
     DateTime? LastGeoVerifiedAtUtc,
     DateTime? LastDocumentVerifiedAtUtc,
-    DateTime CreatedAtUtc
+    DateTime CreatedAtUtc,
+    bool IsCurator = false
 );
 
 public sealed record MyMembershipsResponse(

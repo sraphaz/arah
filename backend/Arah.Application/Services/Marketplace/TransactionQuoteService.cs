@@ -1,4 +1,5 @@
 using Arah.Application.Common;
+using Arah.Domain.Financial;
 using Arah.Application.Interfaces;
 using Arah.Modules.Marketplace.Application.Interfaces;
 using Arah.Modules.Marketplace.Domain;
@@ -41,12 +42,16 @@ public sealed class TransactionQuoteService
     private readonly ICheckoutRepository _checkoutRepository;
     private readonly IFeeSplitRuleRepository _feeSplitRules;
 
+    private readonly ISellerTransactionRepository? _sellerTransactions;
+
     public TransactionQuoteService(
         ICheckoutRepository checkoutRepository,
-        IFeeSplitRuleRepository feeSplitRules)
+        IFeeSplitRuleRepository feeSplitRules,
+        ISellerTransactionRepository? sellerTransactions = null)
     {
         _checkoutRepository = checkoutRepository;
         _feeSplitRules = feeSplitRules;
+        _sellerTransactions = sellerTransactions;
     }
 
     public async Task<Result<TransactionQuoteResult>> QuoteAsync(
@@ -64,8 +69,29 @@ public sealed class TransactionQuoteService
             return Result<TransactionQuoteResult>.Failure("Checkout amounts are not finalized.");
         }
 
+        // Pedido pago (ou estornado): a divisão é a da hora do pagamento, como no estorno e no consolidado
+        // (a curadoria pode ter mudado depois; nunca retroage). Pedido ainda aberto: a divisão de agora.
         var atUtc = DateTimeOffset.UtcNow;
-        var rule = await _feeSplitRules.GetActiveAsync(
+        FeeSplitRule? rule = null;
+        if (checkout.Status is CheckoutStatus.Paid or CheckoutStatus.Refunded)
+        {
+            // Hora do pagamento: a venda registrada no pagamento não muda depois (o UpdatedAt do pedido muda
+            // no estorno). Sem a venda, o UpdatedAt (que no pedido pago é a hora do pagamento).
+            var paidAt = checkout.UpdatedAtUtc;
+            if (_sellerTransactions is not null &&
+                await _sellerTransactions.GetByCheckoutIdAsync(checkout.Id, cancellationToken) is { } sale)
+            {
+                paidAt = sale.CreatedAtUtc;
+            }
+
+            rule = await _feeSplitRules.GetActiveAsync(
+                checkout.TerritoryId,
+                DefaultRevenueType,
+                new DateTimeOffset(DateTime.SpecifyKind(paidAt, DateTimeKind.Utc)),
+                cancellationToken);
+        }
+
+        rule ??= await _feeSplitRules.GetActiveAsync(
             checkout.TerritoryId,
             DefaultRevenueType,
             atUtc,

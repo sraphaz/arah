@@ -11,6 +11,7 @@ import 'core/widgets/arah_scaffold.dart';
 import 'core/widgets/arah_loading_indicator.dart';
 import 'features/marketplace/presentation/screens/open_store_journey_screen.dart';
 import 'features/marketplace/presentation/screens/place_claims_screen.dart';
+import 'features/marketplace/presentation/screens/territory_fees_screen.dart';
 import 'features/payments/presentation/receiving_account_screen.dart';
 import 'features/membership/presentation/screens/residency_requests_screen.dart';
 import 'features/intelligence/presentation/intelligence_alert_screen.dart';
@@ -512,6 +513,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       _fadeRoute(
         path: '/place-claims',
         builder: (_, __) => const PlaceClaimsScreen(),
+      ),
+      _fadeRoute(
+        path: '/territory-fees',
+        builder: (_, __) => const TerritoryFeesScreen(),
       ),
       _fadeRoute(
         path: '/purchases',

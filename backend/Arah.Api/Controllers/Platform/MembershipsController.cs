@@ -423,6 +423,12 @@ public sealed class MembershipsController : ControllerBase
             return NotFound();
         }
 
+        // Curadoria é capacidade, não papel: o papel continua VISITOR/RESIDENT. O app usa isCurator para
+        // mostrar as ferramentas da curadoria (a API confere a permissão de novo em cada ação).
+        var isCurator = await _accessEvaluator.HasCapabilityAsync(
+                userContext.User.Id, territoryId, MembershipCapabilityType.Curator, cancellationToken)
+            || await _accessEvaluator.IsSystemAdminAsync(userContext.User.Id, cancellationToken);
+
         var response = new MembershipDetailResponse(
             membership.Id,
             membership.UserId,
@@ -431,7 +437,8 @@ public sealed class MembershipsController : ControllerBase
             membership.ResidencyVerification.ToString().ToUpperInvariant(),
             membership.LastGeoVerifiedAtUtc,
             membership.LastDocumentVerifiedAtUtc,
-            membership.CreatedAtUtc);
+            membership.CreatedAtUtc,
+            isCurator);
 
         return Ok(response);
     }

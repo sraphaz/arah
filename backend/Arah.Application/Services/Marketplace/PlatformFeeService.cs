@@ -40,6 +40,40 @@ public sealed class PlatformFeeService
         return new PagedResult<PlatformFeeConfig>(configs, pagination.PageNumber, pagination.PageSize, totalCount);
     }
 
+    /// <summary>
+    /// Taxa percentual de produtos e serviços numa gravação só (as duas mudam juntas ou nenhuma muda).
+    /// Nulo mantém o tipo como está. Percentual em fração (0,08 = 8%).
+    /// </summary>
+    public async Task UpsertPercentRatesAsync(
+        Guid territoryId,
+        decimal? productFraction,
+        decimal? serviceFraction,
+        CancellationToken cancellationToken)
+    {
+        var now = DateTime.UtcNow;
+        foreach (var (type, value) in new[] { (ItemType.Product, productFraction), (ItemType.Service, serviceFraction) })
+        {
+            if (value is not { } fraction)
+            {
+                continue;
+            }
+
+            var existing = await _configRepository.GetActiveAsync(territoryId, type, cancellationToken);
+            if (existing is null)
+            {
+                await _configRepository.AddAsync(new PlatformFeeConfig(Guid.NewGuid(), territoryId, type, PlatformFeeMode.Percentage,
+                    fraction, "BRL", true, now, now), cancellationToken);
+            }
+            else
+            {
+                existing.Update(PlatformFeeMode.Percentage, fraction, existing.Currency ?? "BRL", true, now);
+                await _configRepository.UpdateAsync(existing, cancellationToken);
+            }
+        }
+
+        await _unitOfWork.CommitAsync(cancellationToken);
+    }
+
     public async Task<PlatformFeeConfig> UpsertFeeConfigAsync(
         Guid territoryId,
         ItemType itemType,

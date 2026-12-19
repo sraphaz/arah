@@ -2194,6 +2194,58 @@ class AppLocalizationsPt extends AppLocalizations {
   String storeFeeDetailList(String list) {
     return 'Sem mensalidade. Taxa só sobre venda confirmada pelo app, descontada no repasse: ${list}.';
   }
+  @override
+  String get territoryFeesTitle => 'Taxa e divisão';
+
+  @override
+  String get territoryFeesLead => 'Quanto a Arah fica de cada venda confirmada pelo app neste território e para onde vai. A taxa nova vale para pedidos feitos depois de salvar; a divisão nova vale para pagamentos a partir de agora (pedidos já pagos ficam com a divisão da época).';
+
+  @override
+  String get territoryFeesRatesTitle => 'Taxa por venda';
+
+  @override
+  String get territoryFeesProductPercent => 'Produtos (%)';
+
+  @override
+  String get territoryFeesServicePercent => 'Serviços (%)';
+
+  @override
+  String get territoryFeesSplitTitle => 'Divisão da taxa';
+
+  @override
+  String get territoryFeesImplementer => 'Implementador local (%)';
+
+  @override
+  String get territoryFeesFund => 'Fundo do território (%)';
+
+  @override
+  String get territoryFeesPlatform => 'Plataforma (%)';
+
+  @override
+  String territoryFeesSum(String total) {
+    return 'Soma: ${total}% (precisa dar 100%)';
+  }
+  @override
+  String territoryFeesFloor(String min) {
+    return 'A parte da plataforma não pode ficar abaixo de ${min}%.';
+  }
+  @override
+  String get territoryFeesSave => 'Salvar';
+
+  @override
+  String get territoryFeesSaved => 'Salvo. A taxa vale para pedidos novos e a divisão para pagamentos a partir de agora.';
+
+  @override
+  String get territoryFeesSaveError => 'Não foi possível salvar.';
+
+  @override
+  String get territoryFeesLoadError => 'Não foi possível carregar a taxa.';
+
+  @override
+  String get territoryFeesReadOnly => 'Só a curadoria eleita muda a taxa e a divisão.';
+
+
+
 
   @override
   String saleFeeLine(String status, String fee) {

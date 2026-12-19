@@ -160,6 +160,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<PlatformFeeService>();
         services.AddScoped<MarketFeeTransparencyService>();
         services.AddScoped<MarketDemoScenarioService>();
+        services.AddScoped<FeeSplitConfigService>();
         services.AddScoped<CartService>();
         services.AddScoped<UserPreferencesService>();
         services.AddScoped<UserProfileService>();
@@ -604,6 +605,12 @@ public static class ServiceCollectionExtensions
         var territoryFinance = configuration.GetSection(TerritoryFinanceOptions.SectionName).Get<TerritoryFinanceOptions>() ?? new TerritoryFinanceOptions();
         territoryFinance.Validate();
         services.AddSingleton(territoryFinance);
+        var feeSplit = configuration.GetSection(FeeSplitOptions.SectionName).Get<FeeSplitOptions>() ?? new FeeSplitOptions();
+        if (feeSplit.MinPlatformSharePercent is < 0 or > 100)
+        {
+            throw new InvalidOperationException("FeeSplit:MinPlatformSharePercent must be between 0 and 100.");
+        }
+        services.AddSingleton(feeSplit);
         services.AddSingleton(configuration.GetSection(ResidencyGeoOptions.SectionName).Get<ResidencyGeoOptions>() ?? new ResidencyGeoOptions());
 
         // Media Storage Factory

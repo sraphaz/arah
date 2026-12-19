@@ -16,6 +16,18 @@ public static class FeeSplitCalculator
     {
         var implementer = RoundBankers(feeAmount * rule.ImplementerSharePercent / 100m);
         var territoryFund = RoundBankers(feeAmount * rule.TerritoryFundSharePercent / 100m);
+
+        // Com a plataforma em zero (ou quase), os dois arredondamentos para cima podem passar da taxa
+        // (50/50/0 sobre 0,03 dá 0,02 + 0,02): o centavo a mais sai do fundo e, se preciso, do implementador,
+        // para nenhuma linha ficar negativa e a soma continuar igual à taxa.
+        var excess = implementer + territoryFund - feeAmount;
+        if (excess > 0)
+        {
+            var fromFund = Math.Min(excess, territoryFund);
+            territoryFund -= fromFund;
+            implementer -= Math.Min(excess - fromFund, implementer);
+        }
+
         var platform = RoundBankers(feeAmount - implementer - territoryFund);
 
         return new[]

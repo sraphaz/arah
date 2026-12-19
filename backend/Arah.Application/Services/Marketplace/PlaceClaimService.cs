@@ -95,8 +95,8 @@ public sealed class PlaceClaimService
 
         var claim = new PlaceClaim(Guid.NewGuid(), territoryId, mapEntityId, userId, store.Id, PlaceClaimStatus.Pending,
             _clock(), null, null);
-        await _claims.AddAsync(claim, cancellationToken);
-        return (PlaceClaimOutcome.Created, claim);
+        var saved = await _claims.AddAsync(claim, cancellationToken);
+        return saved.Id == claim.Id ? (PlaceClaimOutcome.Created, saved) : (PlaceClaimOutcome.AlreadyPending, saved);
     }
 
     public Task<bool> IsCuratorAsync(Guid userId, Guid territoryId, CancellationToken cancellationToken) =>
@@ -178,6 +178,10 @@ public sealed class PlaceClaimService
             ? null
             : new PlaceStoreLink(store.Id, store.DisplayName);
     }
+
+    /// <summary>O pedido com os nomes (lugar, loja, pessoa).</summary>
+    public async Task<PlaceClaimView> ViewAsync(PlaceClaim claim, CancellationToken cancellationToken) =>
+        (await ViewsAsync(new[] { claim }, cancellationToken))[0];
 
     private async Task<IReadOnlyList<PlaceClaimView>> ViewsAsync(IReadOnlyList<PlaceClaim> claims, CancellationToken cancellationToken)
     {

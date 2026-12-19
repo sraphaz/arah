@@ -25,7 +25,9 @@ public sealed record PlaceClaim(
 
 public interface IPlaceClaimStore
 {
-    Task AddAsync(PlaceClaim claim, CancellationToken cancellationToken);
+    /// <summary>Grava o pedido e devolve o que ficou gravado: se outro pedido aberto igual (mesmo lugar e pessoa) chegou
+    /// junto, devolve aquele.</summary>
+    Task<PlaceClaim> AddAsync(PlaceClaim claim, CancellationToken cancellationToken);
 
     Task<PlaceClaim?> GetAsync(Guid claimId, CancellationToken cancellationToken);
 

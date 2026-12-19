@@ -13,7 +13,7 @@ public sealed class PostgresPlaceClaimStore : IPlaceClaimStore
 
     public PostgresPlaceClaimStore(string connectionString) => _connectionString = connectionString;
 
-    public async Task AddAsync(PlaceClaim claim, CancellationToken cancellationToken)
+    public async Task<PlaceClaim> AddAsync(PlaceClaim claim, CancellationToken cancellationToken)
     {
         await using var connection = new NpgsqlConnection(_connectionString);
         await connection.OpenAsync(cancellationToken);
@@ -33,10 +33,20 @@ public sealed class PostgresPlaceClaimStore : IPlaceClaimStore
         try
         {
             await command.ExecuteNonQueryAsync(cancellationToken);
+            return claim;
         }
         catch (PostgresException e) when (e.SqlState == PostgresErrorCodes.UniqueViolation)
         {
-            // Pedido aberto igual chegou junto: fica o primeiro.
+            // Pedido aberto igual chegou junto: fica o primeiro, e é ele que volta.
+            var open = await QueryAsync(
+                $"SELECT {Columns} FROM place_claims WHERE \"MapEntityId\" = @place AND \"ClaimantUserId\" = @claimant AND \"Status\" = 1;",
+                p =>
+                {
+                    p.AddWithValue("place", claim.MapEntityId);
+                    p.AddWithValue("claimant", claim.ClaimantUserId);
+                },
+                cancellationToken);
+            return open.FirstOrDefault() ?? throw new InvalidOperationException("Place claim conflict without an open claim.", e);
         }
     }
 
@@ -62,7 +72,7 @@ public sealed class PostgresPlaceClaimStore : IPlaceClaimStore
             cancellationToken);
 
     public Task<IReadOnlyList<PlaceClaim>> ListByPlaceAsync(Guid mapEntityId, CancellationToken cancellationToken) =>
-        QueryAsync($"SELECT {Columns} FROM place_claims WHERE \"MapEntityId\" = @place ORDER BY \"CreatedAtUtc\", \"Id\" LIMIT 100;",
+        QueryAsync($"SELECT {Columns} FROM place_claims WHERE \"MapEntityId\" = @place ORDER BY \"CreatedAtUtc\", \"Id\";",
             p => p.AddWithValue("place", mapEntityId), cancellationToken);
 
     public Task<IReadOnlyList<PlaceClaim>> ListByClaimantAsync(Guid claimantUserId, Guid territoryId, CancellationToken cancellationToken) =>

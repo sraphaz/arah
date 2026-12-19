@@ -238,7 +238,12 @@ class _OpenStoreJourneyScreenState extends ConsumerState<OpenStoreJourneyScreen>
           title: l10n.osFromScratch,
           body: l10n.osFromScratchBody,
           selected: !_fromMap,
-          onTap: () => setState(() => _fromMap = false),
+          onTap: () => setState(() {
+            // Do zero: esquece o lugar escolhido (não manda pedido de lugar nem mostra na revisão).
+            _fromMap = false;
+            _placeId = null;
+            _placeName = null;
+          }),
         ),
         const SizedBox(height: ArahSpace.md),
         _option(

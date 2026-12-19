@@ -9,10 +9,20 @@ public sealed class PlaceClaimMemory : IPlaceClaimStore
     private readonly ConcurrentDictionary<Guid, PlaceClaim> _claims = new();
     private readonly object _gate = new();
 
-    public Task AddAsync(PlaceClaim claim, CancellationToken cancellationToken)
+    public Task<PlaceClaim> AddAsync(PlaceClaim claim, CancellationToken cancellationToken)
     {
-        _claims[claim.Id] = claim;
-        return Task.CompletedTask;
+        lock (_gate)
+        {
+            var open = _claims.Values.FirstOrDefault(c => c.MapEntityId == claim.MapEntityId &&
+                c.ClaimantUserId == claim.ClaimantUserId && c.Status == PlaceClaimStatus.Pending);
+            if (open is not null)
+            {
+                return Task.FromResult(open);
+            }
+
+            _claims[claim.Id] = claim;
+            return Task.FromResult(claim);
+        }
     }
 
     public Task<PlaceClaim?> GetAsync(Guid claimId, CancellationToken cancellationToken) =>

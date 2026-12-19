@@ -51,7 +51,7 @@ public sealed class PlaceClaimsController : ControllerBase
                 return Conflict(new { error = "This place already has a confirmed store.", code = "place_taken" });
         }
 
-        var view = (await _service.ListMineAsync(userId.Value, territoryId, cancellationToken)).First(v => v.Claim.Id == claim!.Id);
+        var view = await _service.ViewAsync(claim!, cancellationToken);
         return outcome == PlaceClaimOutcome.Created
             ? StatusCode(StatusCodes.Status201Created, ToResponse(view))
             : Ok(ToResponse(view));

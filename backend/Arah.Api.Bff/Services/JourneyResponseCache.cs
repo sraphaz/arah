@@ -141,6 +141,8 @@ public sealed class JourneyResponseCache : IJourneyResponseCache
         // Saldo e vendas da minha loja mudam a cada pagamento.
         "/seller-balance/me",
         "/seller-balance/me/transactions",
+        // Dados de demonstração: depende de quem pede.
+        "/market-demo",
         // Conversa: mensagem nova precisa aparecer na hora para os dois lados.
         "/messages",
         // Fundação do território: muda quando alguém funda ou um morador entra.

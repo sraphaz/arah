@@ -86,6 +86,10 @@ Implementar o modelo de receita **open-core**: morador nunca paga; comerciantes 
 
 ---
 
+## Demonstração do Mercado (2026-12-19)
+
+- `MarketDemoScenarioService` (`POST territories/{id}/market-demo`, administração): Mercado ligado, taxa 8% e retenção de 7 dias se faltarem, 4 lojas/11 itens/feira/votação fictícios com "(demonstração)". Idempotente pelo nome.
+
 ## Implementação v0 (código)
 
 | Componente | Caminho |

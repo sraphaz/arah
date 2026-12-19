@@ -2145,6 +2145,20 @@ class AppLocalizationsPt extends AppLocalizations {
   String get openMyStore => 'Abrir minha loja';
 
   @override
+  String get marketDemoCreate => 'Criar dados de demonstração';
+
+  @override
+  String marketDemoCreated(String stores) {
+    return 'Dados de demonstração criados: ${stores} lojas fictícias, um evento e uma votação.';
+  }
+  @override
+  String get marketDemoAlready => 'Os dados de demonstração já estavam aqui.';
+
+  @override
+  String get marketDemoError => 'Não foi possível criar os dados de demonstração.';
+
+
+  @override
   String storeActiveIn(String territory) {
     return 'Loja ativa em ${territory}';
   }

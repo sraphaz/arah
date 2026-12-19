@@ -2137,6 +2137,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openMyStore => 'Open my store';
 
   @override
+  String get marketDemoCreate => 'Create demo data';
+
+  @override
+  String marketDemoCreated(String stores) {
+    return 'Demo data created: ${stores} fictional stores, an event and a vote.';
+  }
+  @override
+  String get marketDemoAlready => 'The demo data was already here.';
+
+  @override
+  String get marketDemoError => 'Couldn\'t create the demo data.';
+
+
+  @override
   String storeActiveIn(String territory) {
     return 'Store open in ${territory}';
   }

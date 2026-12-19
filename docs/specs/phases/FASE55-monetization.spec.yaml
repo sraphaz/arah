@@ -59,6 +59,11 @@ acceptance:
     status: covered
     covered_by: "FullyQualifiedName~MerchantsAndWalletsControllerTests|FullyQualifiedName~MerchantsController"
 
+  - id: AC-55-16
+    then: "Dados de demonstração do Mercado só pela administração, todos marcados (demonstração), sem duplicar"
+    status: covered
+    covered_by: "FullyQualifiedName~MarketDemoScenarioService"
+
 harness:
   commands:
     - "dotnet build Arah.sln --configuration Release"

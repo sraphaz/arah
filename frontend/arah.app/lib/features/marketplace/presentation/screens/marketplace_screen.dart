@@ -12,6 +12,7 @@ import '../../../../core/widgets/arah_loading_indicator.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../data/models/marketplace_item.dart';
 import '../providers/marketplace_provider.dart';
+import '../widgets/market_demo_button.dart';
 import '../widgets/product_cover.dart';
 import 'product_detail_screen.dart';
 import '../widgets/my_store_tab.dart';
@@ -85,8 +86,10 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen> {
               ],
             ),
           ),
-          if (state.disabled)
-            Expanded(child: _MarketDisabled(territoryName: ref.watch(currentTerritoryNameProvider)))
+          if (state.disabled) ...[
+            Expanded(child: _MarketDisabled(territoryName: ref.watch(currentTerritoryNameProvider))),
+            MarketDemoButton(territoryId: territoryId),
+          ]
           else
           Expanded(
             child: _tab == _MarketTab.search

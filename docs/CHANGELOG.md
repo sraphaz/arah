@@ -9,6 +9,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Dados de demonstração do Mercado (2026-12-19)
+
+- **"Criar dados de demonstração"** (Mercado desligado, só a administração): liga o Mercado no território, define taxa de 8% e prazo de reclamação de 7 dias (onde ainda não havia), e cria quatro lojas, onze itens, uma feira e uma votação fictícios, todos com "(demonstração)" no nome; as donas são contas de demonstração sem login (provedor `demo`). Rodar de novo não duplica.
+- **API**: `GET/POST api/v1/territories/{id}/market-demo` (BFF `territories/{id}/market-demo`, fora do cache).
+
 ### Corrigido — Sessão no navegador, alerta vencido e Métricas (2026-12-19)
 
 - **Sessão não cai mais com várias abas**: o refresh token é de uso único e fica no armazenamento do navegador; quando outra aba da mesma conta renova primeiro, esta espera e passa a usar a sessão nova em vez de sair e revogar a renovação da outra. Sair da conta de propósito continua encerrando a sessão em todas as abas. Falha passageira ao renovar (sem rede, servidor acordando, 5xx) não tira a pessoa da conta nem ao abrir o app.

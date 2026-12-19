@@ -817,6 +817,9 @@
   "storeBenefitLocalTitle": "Confiança local",
   "storeBenefitLocalBody": "Compradores e vendedores do mesmo território.",
   "openMyStore": "Abrir minha loja",
+  "marketDemoCreate": "Criar dados de demonstração",
+  "marketDemoCreated": "Dados de demonstração criados: {stores} lojas fictícias, um evento e uma votação.",
+  "@marketDemoCreated": {"placeholders": {"stores": {"type": "String"}}},
   "storeActiveIn": "Loja ativa em {territory}",
   "@storeActiveIn": {"placeholders": {"territory": {"type": "String"}}},
   "storeDetailsTitle": "Dados da loja",
@@ -844,6 +847,9 @@
       "name": {}
     }
   },
+  "marketDemoAlready": "Os dados de demonstração já estavam aqui.",
+  "marketDemoError": "Não foi possível criar os dados de demonstração.",
+
   "marketDisabledBody": "Quem cuida do território liga o Mercado nas funções do território. Quando estiver ligado, as lojas de quem mora aqui aparecem nesta tela.",
   "marketDisabledAction": "Ver funções do território",
 

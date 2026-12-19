@@ -141,6 +141,9 @@ public sealed class JourneyResponseCache : IJourneyResponseCache
         // Saldo e vendas da minha loja mudam a cada pagamento.
         "/seller-balance/me",
         "/seller-balance/me/transactions",
+        // Taxas do Mercado: a curadoria muda e quem vende precisa ver a taxa nova na hora.
+        "/market-fees",
+
         // Dados de demonstração: depende de quem pede.
         "/market-demo",
         // Conversa: mensagem nova precisa aparecer na hora para os dois lados.
@@ -179,6 +182,8 @@ public sealed class JourneyResponseCache : IJourneyResponseCache
         // Salvos: o marcador muda a lista na hora.
         "me/saved-posts",
         "me/saved-items",
+        // Compras: "recebi o pedido" muda o estado na hora.
+        "me/purchases",
         // Conta de recebimento: dados financeiros, sempre do servidor.
         "me/receiving-account",
         // Conexões: aceitar, remover e a privacidade mudam a lista na hora.

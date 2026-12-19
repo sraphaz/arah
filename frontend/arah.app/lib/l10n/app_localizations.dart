@@ -1034,6 +1034,60 @@ abstract class AppLocalizations {
   /// **'Assinaturas'**
   String get subscriptions;
 
+  /// No description provided for @purchasesTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Minhas compras'**
+  String get purchasesTitle;
+
+  /// No description provided for @purchasesEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você ainda não comprou pelo app.'**
+  String get purchasesEmpty;
+
+  /// No description provided for @purchasesLoadError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar suas compras.'**
+  String get purchasesLoadError;
+
+  /// No description provided for @purchaseReceivedButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recebi o pedido'**
+  String get purchaseReceivedButton;
+
+  /// No description provided for @purchaseReceivedHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirme quando receber. Se não confirmar, a compra conta como recebida depois do prazo para reclamar.'**
+  String get purchaseReceivedHint;
+
+  /// No description provided for @purchaseReceivedDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recebido'**
+  String get purchaseReceivedDone;
+
+  /// No description provided for @purchaseReceivedThanks.
+  ///
+  /// In pt, this message translates to:
+  /// **'Obrigado! A loja recebe o pagamento no próximo repasse.'**
+  String get purchaseReceivedThanks;
+
+  /// No description provided for @purchaseReceivedError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível confirmar agora.'**
+  String get purchaseReceivedError;
+
+  /// No description provided for @purchaseStoreFallback.
+  ///
+  /// In pt, this message translates to:
+  /// **'Loja do Mercado'**
+  String get purchaseStoreFallback;
+
   /// No description provided for @connections.
   ///
   /// In pt, this message translates to:
@@ -4081,6 +4135,78 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Compradores e vendedores do mesmo território.'**
   String get storeBenefitLocalBody;
+
+  /// No description provided for @storeBenefitNoFeeTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem mensalidade'**
+  String get storeBenefitNoFeeTitle;
+
+  /// No description provided for @storeBenefitNoFeeBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você só paga uma taxa quando vende pelo app.'**
+  String get storeBenefitNoFeeBody;
+
+  /// No description provided for @storeFeeTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Taxa do Mercado'**
+  String get storeFeeTitle;
+
+  /// No description provided for @storeFeeDetailNoRate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem mensalidade: taxa só sobre venda confirmada pelo app, descontada no repasse.'**
+  String get storeFeeDetailNoRate;
+
+  /// No description provided for @storeFeeSplit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Da taxa, {fund}% vai para o fundo do território, {implementer}% para quem implanta a Arah aqui e {platform}% para a plataforma.'**
+  String storeFeeSplit(String fund, String implementer, String platform);
+
+  /// No description provided for @storeFeeOffApp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Venda combinada pelo chat e paga por fora não tem taxa.'**
+  String get storeFeeOffApp;
+
+  /// No description provided for @feeItemProducts.
+  ///
+  /// In pt, this message translates to:
+  /// **'Produtos'**
+  String get feeItemProducts;
+
+  /// No description provided for @feeItemServices.
+  ///
+  /// In pt, this message translates to:
+  /// **'Serviços'**
+  String get feeItemServices;
+
+  /// No description provided for @feePerUnit.
+  ///
+  /// In pt, this message translates to:
+  /// **'{amount} por unidade'**
+  String feePerUnit(String amount);
+
+  /// No description provided for @storeFeeDetailList.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem mensalidade. Taxa só sobre venda confirmada pelo app, descontada no repasse: {list}.'**
+  String storeFeeDetailList(String list);
+
+  /// No description provided for @saleFeeLine.
+  ///
+  /// In pt, this message translates to:
+  /// **'{status} · taxa {fee}'**
+  String saleFeeLine(String status, String fee);
+
+  /// No description provided for @storeFeeDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem mensalidade: {percent}% de cada venda confirmada pelo app, descontado no repasse.'**
+  String storeFeeDetail(String percent);
 
   /// No description provided for @openMyStore.
   ///

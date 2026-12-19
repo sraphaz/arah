@@ -143,7 +143,6 @@ public static class ServiceCollectionExtensions
         services.AddScoped<UserBlockService>();
         services.AddScoped<FeatureFlagService>();
         services.AddScoped<StoreService>();
-        services.AddScoped<CommercialStoreGateService>();
         services.AddScoped<TransactionQuoteService>();
         services.AddScoped<RefundService>();
         services.AddScoped<PaymentService>();
@@ -159,6 +158,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<StoreItemService>();
         services.AddScoped<InquiryService>();
         services.AddScoped<PlatformFeeService>();
+        services.AddScoped<MarketFeeTransparencyService>();
+
         services.AddScoped<MarketDemoScenarioService>();
         services.AddScoped<CartService>();
         services.AddScoped<UserPreferencesService>();

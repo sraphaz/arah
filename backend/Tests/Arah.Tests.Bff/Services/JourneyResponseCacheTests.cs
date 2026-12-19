@@ -77,6 +77,7 @@ public sealed class JourneyResponseCacheTests
     [InlineData("me/interests")]
     [InlineData("me/saved-posts")]
     [InlineData("me/saved-items")]
+    [InlineData("me/purchases")]
     [InlineData("me/receiving-account")]
     [InlineData("connections")]
     [InlineData("connections?status=Accepted")]
@@ -102,6 +103,8 @@ public sealed class JourneyResponseCacheTests
     [InlineData("marketplace-v1/inquiries/me")]
     [InlineData("territories/00000000-0000-0000-0000-000000000001/seller-balance/me")]
     [InlineData("territories/00000000-0000-0000-0000-000000000001/seller-balance/me/transactions")]
+    [InlineData("territories/00000000-0000-0000-0000-000000000001/market-fees")]
+
     [InlineData("territories/00000000-0000-0000-0000-000000000001/market-demo")]
     [InlineData("territories/00000000-0000-0000-0000-000000000001/founding")]
     [InlineData("territories/00000000-0000-0000-0000-000000000001/finance?days=30")]

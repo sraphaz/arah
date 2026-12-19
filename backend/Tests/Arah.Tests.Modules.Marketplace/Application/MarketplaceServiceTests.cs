@@ -389,7 +389,8 @@ public sealed class MarketplaceServiceTests
         var createdCheckout = checkout.Value.Checkouts[0].Checkout;
         Assert.Equal(60m, createdCheckout.ItemsSubtotalAmount);
         Assert.Equal(3m, createdCheckout.PlatformFeeAmount);
-        Assert.Equal(63m, createdCheckout.TotalAmount);
+        // Quem compra paga o preço; a taxa sai do repasse de quem vende.
+        Assert.Equal(60m, createdCheckout.TotalAmount);
     }
 
     [Fact]

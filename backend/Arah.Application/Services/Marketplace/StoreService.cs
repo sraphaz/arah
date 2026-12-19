@@ -15,7 +15,6 @@ public sealed class StoreService
     private readonly MembershipAccessRules _accessRules;
     private readonly IUnitOfWork _unitOfWork;
     private readonly CacheInvalidationService? _cacheInvalidation;
-    private readonly CommercialStoreGateService? _commercialGate;
     private readonly Arah.Application.Services.Fiscal.MerchantFiscalGate? _fiscalGate;
 
     public StoreService(
@@ -25,7 +24,6 @@ public sealed class StoreService
         MembershipAccessRules accessRules,
         IUnitOfWork unitOfWork,
         CacheInvalidationService? cacheInvalidation = null,
-        CommercialStoreGateService? commercialGate = null,
         Arah.Application.Services.Fiscal.MerchantFiscalGate? fiscalGate = null)
     {
         _storeRepository = storeRepository;
@@ -34,7 +32,6 @@ public sealed class StoreService
         _accessRules = accessRules;
         _unitOfWork = unitOfWork;
         _cacheInvalidation = cacheInvalidation;
-        _commercialGate = commercialGate;
         _fiscalGate = fiscalGate;
     }
 
@@ -248,18 +245,8 @@ public sealed class StoreService
             return Result<Store>.Failure(fiscalBlock);
         }
 
-        if (enabled && _commercialGate is not null)
-        {
-            var blockReason = await _commercialGate.GetCommerceBlockReasonAsync(
-                store.OwnerUserId,
-                store.TerritoryId,
-                cancellationToken);
-            if (blockReason is not null)
-            {
-                return Result<Store>.Failure(blockReason);
-            }
-        }
-
+        // Receber pelo app não depende de assinatura: a Arah só cobra a taxa sobre a venda confirmada,
+        // descontada no repasse. Planos pagos são extras opcionais (ver FASE55, cobrança após venda).
         store.SetPaymentsEnabled(enabled, DateTime.UtcNow);
         await _storeRepository.UpdateAsync(store, cancellationToken);
         await _unitOfWork.CommitAsync(cancellationToken);

@@ -6,6 +6,7 @@ import '../../../../core/network/api_exception.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/utils/status_words.dart';
 import '../../data/models/subscription_models.dart';
 import '../providers/subscriptions_provider.dart';
 
@@ -257,7 +258,7 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
           tone: ArahCardTone.highlight,
           leading: const ArahIconTile(symbol: 'verified', size: 40),
           title: l10n.mySubscription,
-          subtitle: currentPlan?.name ?? l10n.statusLabel(mine!.status),
+          subtitle: currentPlan?.name ?? l10n.statusLabel(statusWord(l10n, mine!.status)),
           trailing: ArahButton(
             label: l10n.cancelSubscription,
             kind: ArahButtonKind.ghost,

@@ -59,6 +59,16 @@ class _ChatConversationScreenState extends ConsumerState<ChatConversationScreen>
     final Widget messages;
     if (state.isLoading && state.messages.isEmpty) {
       messages = const Center(child: CircularProgressIndicator());
+    } else if (state.error != null && state.messages.isEmpty) {
+      // Falha ao carregar não é conversa vazia: "Diga olá" esconderia mensagens que existem.
+      final error = state.error;
+      messages = ArahPageMessage(
+        child: ArahErrorState(
+          message: error is ApiException ? error.userMessage : l10n.errorLoadConversations,
+          retryLabel: l10n.tryAgain,
+          onRetry: () => ref.read(chatConversationProvider(widget.conversationId).notifier).refresh(),
+        ),
+      );
     } else if (state.messages.isEmpty) {
       messages = ArahPageMessage(
         child: ArahEmptyState(symbol: 'forum', title: l10n.chatEmpty),

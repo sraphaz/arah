@@ -148,7 +148,8 @@ class _BalanceCard extends ConsumerWidget {
                 label: l10n.walletSend,
                 symbol: 'north_east',
                 size: ArahButtonSize.sm,
-                onPressed: () => context.push('/wallet/send'),
+                // Sem saldo não há o que enviar: o botão fica desligado (antes abria e dizia "passa do saldo").
+                onPressed: summary.balance > 0 ? () => context.push('/wallet/send') : null,
               ),
               ArahButton(
                 label: l10n.walletReceive,

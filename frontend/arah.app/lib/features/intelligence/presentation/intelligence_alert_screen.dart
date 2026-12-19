@@ -49,6 +49,7 @@ class IntelligenceAlertScreen extends ConsumerWidget {
       error: (e, _) => ArahPageMessage(
         child: ArahEmptyState(
           symbol: 'warning',
+          tone: ArahTone.alert,
           title: e is ApiException ? e.userMessage : l10n.intelligenceAlertLoadError,
           actionLabel: l10n.tryAgain,
           onAction: () => ref.invalidate(intelligenceAlertProvider(key)),

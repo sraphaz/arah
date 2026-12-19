@@ -32,6 +32,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Checkout'), findsOneWidget);
-    expect(find.textContaining('sacola está vazia'), findsOneWidget);
+    expect(find.text('Sua sacola está vazia'), findsOneWidget);
+    // Sacola vazia leva de volta ao Mercado.
+    expect(find.text('Ir ao Mercado'), findsOneWidget);
   });
 }

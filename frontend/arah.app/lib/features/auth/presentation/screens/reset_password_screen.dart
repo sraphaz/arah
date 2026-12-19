@@ -64,7 +64,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
       });
       showErrorSnackBar(
         context,
-        invalid ? l10n.resetPasswordInvalid : (e is ApiException ? e.userMessage : e.toString()),
+        invalid ? l10n.resetPasswordInvalid : (e is ApiException ? e.userMessage : ApiException.genericMessage),
       );
       return;
     }
@@ -81,7 +81,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
       await ref.read(authRepositoryProvider).forgotPassword(email);
       if (mounted) showSuccessSnackBar(context, l10n.forgotPasswordSent);
     } catch (e) {
-      if (mounted) showErrorSnackBar(context, e is ApiException ? e.userMessage : e.toString());
+      if (mounted) showErrorSnackBar(context, e is ApiException ? e.userMessage : ApiException.genericMessage);
     }
   }
 

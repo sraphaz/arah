@@ -200,7 +200,11 @@ class _TerritoryFinanceScreenState extends ConsumerState<TerritoryFinanceScreen>
     return [
       const SizedBox(height: ArahSpace.sm),
       ArahSectionHeader(title: l10n.territoryFinanceTeam),
-      Text(l10n.territoryFinanceTeamLead('${team.maxManagers}'), style: context.type.bodySm),
+      // Sem limite informado não mostra "Até 0 pessoas".
+      Text(
+        team.maxManagers > 0 ? l10n.territoryFinanceTeamLead('${team.maxManagers}') : l10n.territoryFinanceTeamLeadNoMax,
+        style: context.type.bodySm,
+      ),
       if (team.managers.isEmpty)
         ArahNotice(symbol: 'group', child: Text(l10n.territoryFinanceTeamEmpty))
       else

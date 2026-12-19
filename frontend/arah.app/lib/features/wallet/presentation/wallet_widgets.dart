@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/design_system.dart';
+import '../../../core/network/api_exception.dart';
 import '../../../core/utils/money.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/wallet.dart';
@@ -105,7 +106,11 @@ class _WalletRecipientPickerState extends ConsumerState<WalletRecipientPicker> {
             padding: EdgeInsets.all(ArahSpace.lg),
             child: Center(child: CircularProgressIndicator()),
           ),
-          error: (_, __) => Text(l10n.errorLoad, style: context.type.caption),
+          error: (e, _) => ArahErrorState(
+                message: e is ApiException ? e.userMessage : l10n.errorLoad,
+                retryLabel: l10n.tryAgain,
+                onRetry: () => ref.invalidate(walletRecipientsProvider((territoryId: widget.territoryId, query: _query))),
+              ),
           data: (people) {
             final list = [
               if (selected != null && !people.any((p) => p.userId == selected.userId)) selected,

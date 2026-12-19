@@ -11,6 +11,7 @@ import '../../../core/widgets/app_snackbar.dart';
 import '../../../features/auth/presentation/providers/auth_state_provider.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/wallet.dart';
+import '../../profile/presentation/providers/me_profile_provider.dart';
 import 'wallet_providers.dart';
 import 'wallet_widgets.dart';
 
@@ -32,8 +33,11 @@ class WalletReceiveScreen extends ConsumerWidget {
     final territoryId = ref.watch(selectedTerritoryIdValueProvider) ?? '';
     final territoryName = ref.watch(currentTerritoryNameProvider) ?? '';
     final userId = ref.watch(currentUserIdProvider) ?? '';
-    final name = ref.watch(authStateProvider).valueOrNull?.user?.displayName ?? '';
-    final summary = ref.watch(walletSummaryProvider(territoryId)).valueOrNull ?? WalletSummary(territoryId: territoryId);
+    // Sessão restaurada não traz o usuário: o nome vem do perfil.
+    final sessionName = ref.watch(authStateProvider).valueOrNull?.user?.displayName ?? '';
+    final name = sessionName.isNotEmpty ? sessionName : (ref.watch(meProfileProvider).valueOrNull?.displayName ?? '');
+    final summaryAsync = ref.watch(walletSummaryProvider(territoryId));
+    final summary = summaryAsync.valueOrNull ?? WalletSummary(territoryId: territoryId);
     final link = walletReceiveLink(territoryId: territoryId, userId: userId, name: name);
     final colors = context.appColors;
 
@@ -80,7 +84,8 @@ class WalletReceiveScreen extends ConsumerWidget {
                 WalletReviewRow(
                   symbol: 'account_balance_wallet',
                   label: l10n.walletCurrentBalance,
-                  value: formatArata(context, summary.balance, symbol: summary.currencySymbol),
+                  // Saldo que não carregou não aparece como zero.
+                  value: summaryAsync.hasValue ? formatArata(context, summary.balance, symbol: summary.currencySymbol) : '—',
                 ),
               ],
             ),

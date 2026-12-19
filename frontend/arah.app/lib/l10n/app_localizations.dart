@@ -890,6 +890,12 @@ abstract class AppLocalizations {
   /// **'Criar conta'**
   String get signUp;
 
+  /// No description provided for @signUpAgreeLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao criar a conta, você concorda com:'**
+  String get signUpAgreeLead;
+
   /// No description provided for @signUpSubtitle.
   ///
   /// In pt, this message translates to:
@@ -1262,6 +1268,18 @@ abstract class AppLocalizations {
   /// **'Nenhum alerta ativo'**
   String get noAlertsActive;
 
+  /// No description provided for @noAlertsActiveHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quando houver chuva forte, falta de água ou outro risco no território, o aviso aparece aqui. Viu algo? Toque em Reportar alerta.'**
+  String get noAlertsActiveHint;
+
+  /// No description provided for @noEventsHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mutirão, feira, roda de conversa: toque em Novo evento para chamar os vizinhos.'**
+  String get noEventsHint;
+
   /// No description provided for @reportAlert.
   ///
   /// In pt, this message translates to:
@@ -1297,6 +1315,84 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Status: {status}'**
   String statusLabel(String status);
+
+  /// No description provided for @statusWordActive.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ativa'**
+  String get statusWordActive;
+
+  /// No description provided for @statusWordPending.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pendente'**
+  String get statusWordPending;
+
+  /// No description provided for @statusWordCanceled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelada'**
+  String get statusWordCanceled;
+
+  /// No description provided for @statusWordExpired.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vencida'**
+  String get statusWordExpired;
+
+  /// No description provided for @statusWordPaused.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pausada'**
+  String get statusWordPaused;
+
+  /// No description provided for @statusWordInactive.
+  ///
+  /// In pt, this message translates to:
+  /// **'Inativa'**
+  String get statusWordInactive;
+
+  /// No description provided for @statusWordPastDue.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pagamento atrasado'**
+  String get statusWordPastDue;
+
+  /// No description provided for @statusWordSuspended.
+  ///
+  /// In pt, this message translates to:
+  /// **'Suspensa'**
+  String get statusWordSuspended;
+
+  /// No description provided for @statusWordClosed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechada'**
+  String get statusWordClosed;
+
+  /// No description provided for @statusWordOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aberta'**
+  String get statusWordOpen;
+
+  /// No description provided for @statusWordArchived.
+  ///
+  /// In pt, this message translates to:
+  /// **'Arquivada'**
+  String get statusWordArchived;
+
+  /// No description provided for @statusWordUnpaid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não paga'**
+  String get statusWordUnpaid;
+
+  /// No description provided for @statusWordTrialing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em período de teste'**
+  String get statusWordTrialing;
 
   /// No description provided for @checkoutWithCount.
   ///
@@ -2857,6 +2953,18 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Sua sacola está vazia. Volte ao Mercado para adicionar itens.'**
   String get checkoutEmptyCart;
+
+  /// No description provided for @checkoutEmptyCartTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua sacola está vazia'**
+  String get checkoutEmptyCartTitle;
+
+  /// No description provided for @checkoutBackToMarket.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ir ao Mercado'**
+  String get checkoutBackToMarket;
 
   /// No description provided for @checkoutQuantity.
   ///
@@ -5140,6 +5248,12 @@ abstract class AppLocalizations {
   /// **'Nada esperando validação.'**
   String get validationsEmpty;
 
+  /// No description provided for @validationsRefresh.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualizar'**
+  String get validationsRefresh;
+
   /// No description provided for @validationsLoadError.
   ///
   /// In pt, this message translates to:
@@ -5505,6 +5619,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Nenhum pedido esperando.'**
   String get residencyRequestsEmpty;
+
+  /// No description provided for @residencyRequestsLoadFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível conferir os pedidos agora.'**
+  String get residencyRequestsLoadFailed;
 
   /// No description provided for @residencyRequestsEmptyHint.
   ///
@@ -8727,6 +8847,12 @@ abstract class AppLocalizations {
   /// **'Alguém já fundou {territory}. Peça para morar aqui pela confirmação de residência.'**
   String foundingTaken(String territory);
 
+  /// No description provided for @foundingTakenTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'{territory} já foi fundado'**
+  String foundingTakenTitle(String territory);
+
   /// No description provided for @foundingDisabled.
   ///
   /// In pt, this message translates to:
@@ -8766,7 +8892,7 @@ abstract class AppLocalizations {
   /// No description provided for @foundingPointUntil.
   ///
   /// In pt, this message translates to:
-  /// **'A curadoria provisória vale até o território ter {goal} moradores ou por {days} dias.'**
+  /// **'A curadoria provisória vale até o território ter {goal} ou por {days}.'**
   String foundingPointUntil(String goal, String days);
 
   /// No description provided for @foundingPointElection.
@@ -8774,6 +8900,30 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Depois, os moradores elegem a curadoria. Até lá, você segue cuidando.'**
   String get foundingPointElection;
+
+  /// No description provided for @foundingOneResident.
+  ///
+  /// In pt, this message translates to:
+  /// **'1 morador'**
+  String get foundingOneResident;
+
+  /// No description provided for @foundingResidentsCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{value} moradores'**
+  String foundingResidentsCount(String value);
+
+  /// No description provided for @foundingOneDay.
+  ///
+  /// In pt, this message translates to:
+  /// **'1 dia'**
+  String get foundingOneDay;
+
+  /// No description provided for @foundingDaysCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{value} dias'**
+  String foundingDaysCount(String value);
 
   /// No description provided for @foundingNotForYou.
   ///
@@ -8808,7 +8958,7 @@ abstract class AppLocalizations {
   /// No description provided for @foundingWelcomeBody.
   ///
   /// In pt, this message translates to:
-  /// **'Agora convide quem mora aqui. Você cuida da curadoria até chegarmos a {goal} moradores ou por {days} dias; depois, a comunidade elege quem cuida.'**
+  /// **'Agora convide quem mora aqui. Você cuida da curadoria até chegarmos a {goal} ou por {days}; depois, a comunidade elege quem cuida.'**
   String foundingWelcomeBody(String goal, String days);
 
   /// No description provided for @foundingProgress.
@@ -11079,6 +11229,12 @@ abstract class AppLocalizations {
   /// **'Moradores nomeados pela curadoria para cuidar das finanças do território. Até {max} pessoas.'**
   String territoryFinanceTeamLead(String max);
 
+  /// No description provided for @territoryFinanceTeamLeadNoMax.
+  ///
+  /// In pt, this message translates to:
+  /// **'Moradores nomeados pela curadoria para cuidar das finanças do território.'**
+  String get territoryFinanceTeamLeadNoMax;
+
   /// No description provided for @territoryFinanceTeamEmpty.
   ///
   /// In pt, this message translates to:
@@ -11168,6 +11324,18 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'O território já nasce com o que existe em dados abertos. Lugares entram no mapa como sugestão, para os moradores confirmarem. Cada fonte vem ligada; desligue o que não faz sentido aqui.'**
   String get dataSourcesLead;
+
+  /// No description provided for @dataSourcesEmptyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma fonte de dados para este território'**
+  String get dataSourcesEmptyTitle;
+
+  /// No description provided for @dataSourcesEmptyHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quando houver dados abertos sobre esta região (lugares, alertas, referências), eles aparecem aqui para a curadoria ligar ou desligar.'**
+  String get dataSourcesEmptyHint;
 
   /// No description provided for @dataSourcesKindAlerts.
   ///

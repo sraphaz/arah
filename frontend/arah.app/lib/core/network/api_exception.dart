@@ -34,21 +34,43 @@ class ApiException implements Exception {
   };
 
   /// Mensagem para exibir ao usuário. Em 4xx, prefere [serverError] da API quando existir, para não suprimir o erro real.
+  /// Nunca mostra detalhe técnico (código HTTP, nome de exceção, endereço do servidor).
   String get userMessage {
     if (isUnauthorized) return 'Sessão expirada. Faça login novamente.';
     if (isRateLimited) return 'Muitas tentativas. Tente em alguns minutos.';
     // 4xx (exceto 401): mostrar mensagem da API (serverError) quando existir, senão fallback genérico
     if (statusCode != null && statusCode! >= 400 && statusCode! < 500) {
       if (serverError != null && serverError!.trim().isNotEmpty) return _knownErrors[serverError!] ?? serverError!;
-      if (isForbidden) return 'Sua localização está fora do território observado.';
+      if (isForbidden) return 'Você não tem permissão para fazer isso.';
+      if (statusCode == 404) return 'Não encontramos o que você procurava.';
+      return genericMessage;
     }
-    if (statusCode != null && statusCode! >= 500) return 'Erro no servidor. Tente mais tarde.';
-    // Erro de rede (sem status HTTP): CORS, BFF inacessível ou conexão recusada (comum no Flutter Web).
-    if (statusCode == null && (message.contains('rede') || message.toLowerCase().contains('network') || message.toLowerCase().contains('connection'))) {
-      return 'Não foi possível conectar ao servidor. Verifique se o BFF está em execução (ex.: http://localhost:5001) e tente novamente.';
+    if (statusCode != null && statusCode! >= 500) return serverDownMessage;
+    // Erro de rede (sem status HTTP): sem internet, servidor inacessível ou conexão recusada.
+    final lower = message.toLowerCase();
+    if (statusCode == null &&
+        (message.contains('rede') || lower.contains('network') || lower.contains('connection') || lower.contains('xmlhttprequest') || lower.contains('socket'))) {
+      return offlineMessage;
     }
+    // Resposta 2xx que o app não conseguiu ler (formato inesperado).
+    if (statusCode != null && statusCode! < 400) return unreadableMessage;
     final raw = serverError ?? message;
-    return _knownErrors[raw] ?? raw;
+    if (raw.startsWith('Resposta inválida')) return unreadableMessage;
+    final known = _knownErrors[raw];
+    if (known != null) return known;
+    return looksTechnical(raw) ? genericMessage : raw;
+  }
+
+  static const offlineMessage = 'Sem conexão com o Arah. Confira sua internet e tente de novo.';
+  static const serverDownMessage = 'O Arah está instável agora. Tente de novo em instantes.';
+  static const unreadableMessage = 'Não conseguimos ler a resposta do servidor. Tente de novo.';
+  static const genericMessage = 'Algo deu errado. Tente de novo.';
+
+  /// Texto que só faz sentido para quem programa (não deve chegar à tela).
+  static bool looksTechnical(String text) {
+    final t = text.trim();
+    if (t.isEmpty) return true;
+    return RegExp(r'^HTTP \d+|Exception|Error:|subtype|Null check|type .* is not|localhost|BFF|stack', caseSensitive: false).hasMatch(t);
   }
 
   @override

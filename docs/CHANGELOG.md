@@ -9,6 +9,19 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — Pente fino: telas de erro, vazio e entrada (2026-12-19)
+
+- **Mensagens sem detalhe técnico**: sem conexão o app não fala mais de "BFF" nem de `localhost`; resposta ilegível não mostra "HTTP 200"; 403 sem texto da API diz "Você não tem permissão" (antes falava de localização para qualquer recusa); texto de exceção nunca chega à tela.
+- **Erro que parecia vazio**: a conversa mostra erro com "Tentar de novo" em vez de "Diga olá"; enviar Aratá não mostra "Disponível 0" nem "passa do saldo" sem o saldo carregado; receber mostra "—" no saldo e o nome vem do perfil; créditos mostram erro em vez de "Nenhum crédito ainda"; a Gestão diz que não conseguiu conferir os pedidos para morar em vez de "Nenhum pedido esperando".
+- **Ícones de erro**: cadeado só quando é falta de permissão (Governança, Alertas); o aviso de erro fica sempre com o mesmo tom.
+- **Telas que faltavam**: Fontes de dados sem fonte ganha estado vazio; Recursos do território e Dar crédito ganham "Tentar de novo"; Lugares para validar vazio mostra "Atualizar"; sacola vazia leva ao Mercado.
+- **Fundar o território**: quando alguém já fundou, a tela diz isso e leva a confirmar residência (antes dizia "ninguém mora aqui" e "alguém já fundou" juntos); "1 morador" e "1 dia" no singular.
+- **Termos e privacidade antes da conta**: abrem sem login e aparecem no cadastro.
+- **Login com Google no navegador**: janela bloqueada pelo navegador agora explica o que fazer.
+- **Situações em português** (Assinatura, Loja): "Ativa", "Cancelada"… em vez de `ACTIVE`.
+- **Computador**: em tela larga o app fica numa coluna centralizada, sem esticar botões de ponta a ponta.
+- **No piloto**: Carteira sem saldo deixa "Enviar" desligado; Alertas e Eventos vazios explicam o que aparece ali e como começar; o botão de reportar alerta tem nome.
+
 ### Corrigido — Integridade das conexões e do bloqueio (2026-12-19)
 
 - **Bloquear encerra a conexão**: bloquear alguém desfaz a conexão e derruba os pedidos pendentes nos dois sentidos. Antes a conexão continuava de pé e um pedido podia ser aceito depois do bloqueio. Pedir e aceitar conexão passam a checar bloqueio nos dois sentidos.

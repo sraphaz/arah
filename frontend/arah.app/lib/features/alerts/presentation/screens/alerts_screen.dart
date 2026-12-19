@@ -38,10 +38,10 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
 
     return ArahPage(
       title: l10n.alertsTitle,
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showCreateDialog(context),
-        tooltip: l10n.reportAlert,
-        child: const Icon(Icons.add),
+        icon: const Icon(Icons.add),
+        label: Text(l10n.reportAlert),
       ),
       body: _buildBody(context, state, notifier, territoryId),
     );
@@ -111,16 +111,17 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
       community = const Padding(padding: EdgeInsets.all(ArahSpace.lg), child: Center(child: ArahLoadingIndicator()));
     } else if (state.error != null && state.items.isEmpty) {
       final error = state.error;
+      // Só fala de residência quando a API recusou por permissão; com o servidor fora é um erro comum.
+      final forbidden = error is ApiException && error.isForbidden;
       community = ArahEmptyState(
-        symbol: 'lock',
+        symbol: forbidden ? 'lock' : 'warning',
         tone: ArahTone.alert,
-        title: error is ApiException ? error.userMessage : l10n.errorLoadAlerts,
-        description: l10n.alertsRequireResidency,
+        title: forbidden ? l10n.alertsRequireResidency : (error is ApiException ? error.userMessage : l10n.errorLoadAlerts),
         actionLabel: l10n.tryAgain,
         onAction: notifier.refresh,
       );
     } else if (state.items.isEmpty) {
-      community = ArahEmptyState(symbol: 'notifications', title: l10n.noAlertsActive);
+      community = ArahEmptyState(symbol: 'notifications', title: l10n.noAlertsActive, description: l10n.noAlertsActiveHint);
     } else {
       community = Column(
         children: [

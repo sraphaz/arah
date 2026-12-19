@@ -115,15 +115,18 @@ class _FoundingJourneyScreenState extends ConsumerState<FoundingJourneyScreen> {
         onClose: _close,
         onBack: _step == 1 && !_sending ? () => setState(() => _step = 0) : null,
         primaryActionLabel: switch (_step) {
+          // Já fundado por outra pessoa: o caminho é pedir para morar.
+          0 when founding.isTaken => l10n.confirmResidency,
           0 => l10n.continueButton,
           1 => l10n.foundingUseLocation,
           _ => l10n.foundingGoToTerritory,
         },
         primaryLoading: _sending,
-        primaryEnabled: !_sending && (_step != 0 || founding.canFound),
+        primaryEnabled: !_sending && (_step != 0 || founding.canFound || founding.isTaken),
         onPrimaryAction: _sending
             ? null
             : switch (_step) {
+                0 when founding.isTaken => () => context.go('/residency-journey'),
                 0 => founding.canFound ? () => setState(() => _step = 1) : null,
                 1 => () => _found(territoryId, territoryName),
                 _ => () => context.go('/home'),
@@ -154,10 +157,23 @@ class _Intro extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    // Território que já tem quem fundou: não diz "ninguém mora aqui" nem "seja a primeira pessoa".
+    if (founding.isTaken) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l10n.foundingTakenTitle(territoryName), style: context.type.title),
+          const SizedBox(height: ArahSpace.lg),
+          const Center(child: ArahIconTile(symbol: 'groups', tone: ArahTone.canopy, size: 72)),
+          const SizedBox(height: ArahSpace.lg),
+          Text(l10n.foundingTaken(territoryName), style: context.type.bodySm, textAlign: TextAlign.center),
+        ],
+      );
+    }
     final points = [
       ('my_location', l10n.foundingPointLocation),
       ('verified_user', l10n.foundingPointCurator),
-      ('groups', l10n.foundingPointUntil('${founding.residentGoal}', '${founding.foundingDays}')),
+      ('groups', l10n.foundingPointUntil(foundingResidentsLabel(l10n, founding.residentGoal), foundingDaysLabel(l10n, founding.foundingDays))),
       ('how_to_vote', l10n.foundingPointElection),
     ];
     return Column(
@@ -187,7 +203,7 @@ class _Intro extends StatelessWidget {
             symbol: 'warning',
             tone: ArahTone.alert,
             child: Text(
-              founding.isOpen ? l10n.foundingNotForYou : l10n.foundingTaken(territoryName),
+              l10n.foundingNotForYou,
               style: context.type.bodySm,
             ),
           ),
@@ -242,7 +258,7 @@ class _Welcome extends StatelessWidget {
         Text(l10n.foundingWelcomeTitle(territoryName), style: context.type.title, textAlign: TextAlign.center),
         const SizedBox(height: ArahSpace.sm),
         Text(
-          l10n.foundingWelcomeBody('${founding.residentGoal}', '${founding.foundingDays}'),
+          l10n.foundingWelcomeBody(foundingResidentsLabel(l10n, founding.residentGoal), foundingDaysLabel(l10n, founding.foundingDays)),
           style: context.type.bodySm,
           textAlign: TextAlign.center,
         ),
@@ -250,3 +266,11 @@ class _Welcome extends StatelessWidget {
     );
   }
 }
+
+/// "1 morador" ou "N moradores" (singular quando a meta é 1).
+String foundingResidentsLabel(AppLocalizations l10n, int count) =>
+    count == 1 ? l10n.foundingOneResident : l10n.foundingResidentsCount('$count');
+
+/// "1 dia" ou "N dias".
+String foundingDaysLabel(AppLocalizations l10n, int count) =>
+    count == 1 ? l10n.foundingOneDay : l10n.foundingDaysCount('$count');

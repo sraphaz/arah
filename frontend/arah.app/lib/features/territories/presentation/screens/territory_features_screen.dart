@@ -101,6 +101,7 @@ class _TerritoryFeaturesScreenState extends ConsumerState<TerritoryFeaturesScree
       error: (e, _) => ArahPageMessage(
         child: ArahEmptyState(
           symbol: 'warning',
+          tone: ArahTone.alert,
           title: e is ApiException ? e.userMessage : l10n.featuresLoadError,
           actionLabel: l10n.tryAgain,
           onAction: () => ref.invalidate(territoryFeaturesProvider(territoryId)),

@@ -64,6 +64,7 @@ class _CurationValidationsScreenState extends ConsumerState<CurationValidationsS
       error: (e, _) => ArahPageMessage(
         child: ArahEmptyState(
           symbol: 'warning',
+          tone: ArahTone.alert,
           title: e is ApiException ? e.userMessage : l10n.validationsLoadError,
           actionLabel: l10n.tryAgain,
           onAction: () => ref.invalidate(pendingValidationsProvider(territoryId)),
@@ -84,7 +85,8 @@ class _CurationValidationsScreenState extends ConsumerState<CurationValidationsS
                       symbol: 'check_circle',
                       title: l10n.validationsEmpty,
                       description: l10n.validationsLead,
-                      actionLabel: l10n.tryAgain,
+                      // Lista vazia não é erro: "Atualizar", não "Tentar de novo" (puxar para baixo também atualiza).
+                      actionLabel: l10n.validationsRefresh,
                       onAction: () => ref.invalidate(pendingValidationsProvider(territoryId)),
                     ),
                   ),

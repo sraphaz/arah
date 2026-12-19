@@ -107,6 +107,7 @@ class _IntelligencePolicyScreenState extends ConsumerState<IntelligencePolicyScr
       error: (e, _) => ArahPageMessage(
         child: ArahEmptyState(
           symbol: 'warning',
+          tone: ArahTone.alert,
           title: e is ApiException ? e.userMessage : l10n.intelligencePolicyLoadError,
           actionLabel: l10n.tryAgain,
           onAction: () => ref.invalidate(intelligencePolicyProvider(territoryId)),

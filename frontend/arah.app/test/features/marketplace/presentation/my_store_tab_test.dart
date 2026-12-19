@@ -93,6 +93,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Loja ativa em Camburi'), findsNothing);
-    expect(find.text('Status: PAUSED'), findsOneWidget);
+    expect(find.text('Status: Pausada'), findsOneWidget);
   });
 }

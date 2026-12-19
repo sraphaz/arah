@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/network/api_exception.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/config/constants.dart';
@@ -36,7 +37,7 @@ class _InterestsSheetState extends ConsumerState<InterestsSheet> {
       _tagController.clear();
       if (mounted) showSuccessSnackBar(context, AppLocalizations.of(context)!.interestAdded);
     } catch (e) {
-      if (mounted) showErrorSnackBar(context, e.toString());
+      if (mounted) showErrorSnackBar(context, e is ApiException ? e.userMessage : ApiException.genericMessage);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -50,7 +51,7 @@ class _InterestsSheetState extends ConsumerState<InterestsSheet> {
       ref.invalidate(meInterestsProvider);
       if (mounted) showSuccessSnackBar(context, AppLocalizations.of(context)!.interestRemoved);
     } catch (e) {
-      if (mounted) showErrorSnackBar(context, e.toString());
+      if (mounted) showErrorSnackBar(context, e is ApiException ? e.userMessage : ApiException.genericMessage);
     } finally {
       if (mounted) setState(() => _loading = false);
     }

@@ -88,7 +88,8 @@ class GovernanceScreen extends ConsumerWidget {
       return ArahPageMessage(
         onRefresh: notifier.refresh,
         child: ArahEmptyState(
-          symbol: 'lock',
+          // Cadeado só quando é falta de permissão; servidor fora é aviso comum.
+          symbol: error is ApiException && error.isForbidden ? 'lock' : 'warning',
           tone: ArahTone.alert,
           title: error is ApiException ? error.userMessage : l10n.errorLoadVotings,
           actionLabel: l10n.tryAgain,

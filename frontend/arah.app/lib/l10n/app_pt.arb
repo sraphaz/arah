@@ -152,6 +152,7 @@
   "passwordHint": "Digite sua senha",
   "enterPassword": "Digite sua senha para entrar",
   "signUp": "Criar conta",
+  "signUpAgreeLead": "Ao criar a conta, você concorda com:",
   "signUpSubtitle": "Preencha os dados para criar sua conta",
   "confirmPassword": "Confirmar senha",
   "confirmPasswordHint": "Repita a senha",
@@ -219,6 +220,8 @@
   "noItemsFound": "Nenhum item encontrado.",
   "noQueueItems": "Nenhum item nesta fila.",
   "noAlertsActive": "Nenhum alerta ativo",
+  "noAlertsActiveHint": "Quando houver chuva forte, falta de água ou outro risco no território, o aviso aparece aqui. Viu algo? Toque em Reportar alerta.",
+  "noEventsHint": "Mutirão, feira, roda de conversa: toque em Novo evento para chamar os vizinhos.",
   "reportAlert": "Reportar alerta",
   "chooseTerritoryForAlerts": "Escolha um território para ver alertas.",
   "pending": "Pendentes",
@@ -230,6 +233,20 @@
       "status": {"type": "String"}
     }
   },
+  "statusWordActive": "Ativa",
+  "statusWordPending": "Pendente",
+  "statusWordCanceled": "Cancelada",
+  "statusWordExpired": "Vencida",
+  "statusWordPaused": "Pausada",
+  "statusWordInactive": "Inativa",
+  "statusWordPastDue": "Pagamento atrasado",
+  "statusWordSuspended": "Suspensa",
+  "statusWordClosed": "Fechada",
+  "statusWordOpen": "Aberta",
+  "statusWordArchived": "Arquivada",
+  "statusWordUnpaid": "Não paga",
+  "statusWordTrialing": "Em período de teste",
+
   "checkoutWithCount": "Checkout ({count})",
   "@checkoutWithCount": {
     "placeholders": {
@@ -567,6 +584,8 @@
   "checkoutJourneyTitle": "Checkout",
   "checkoutBagTitle": "Sua sacola",
   "checkoutEmptyCart": "Sua sacola está vazia. Volte ao Mercado para adicionar itens.",
+  "checkoutEmptyCartTitle": "Sua sacola está vazia",
+  "checkoutBackToMarket": "Ir ao Mercado",
   "checkoutQuantity": "Quantidade",
   "checkoutFulfillmentTitle": "Como receber",
   "checkoutFulfillmentSubtitle": "Escolha retirada no território ou entrega combinada com a loja.",
@@ -1016,6 +1035,7 @@
   "validationsLead": "Moradores sugerem lugares e avisam de alertas. Aprovar um lugar o torna oficial e visível para todos; aprovar um alerta o publica no feed quando o território mostra alertas no feed.",
   "validationsManageHint": "Lugares sugeridos no mapa e alertas",
   "validationsEmpty": "Nada esperando validação.",
+  "validationsRefresh": "Atualizar",
   "validationsLoadError": "Não foi possível carregar o que espera validação.",
   "validationsPlaces": "Lugares sugeridos",
   "validationsAlerts": "Alertas",
@@ -1107,6 +1127,7 @@
   "residencyRequestsTitle": "Pedidos para morar",
   "residencyRequestsLead": "Quem pediu para ser morador e chegou até você. Aprovar torna a pessoa moradora do território.",
   "residencyRequestsEmpty": "Nenhum pedido esperando.",
+  "residencyRequestsLoadFailed": "Não foi possível conferir os pedidos agora.",
   "residencyRequestsEmptyHint": "Quando alguém pedir para morar e o pedido chegar a você, ele aparece aqui.",
   "residencyRequestAsked": "pedido · {time}",
   "@residencyRequestAsked": {"placeholders": {"time": {"type": "String"}}},
@@ -1717,9 +1738,31 @@
   "foundingIntroLead": "Ninguém mora aqui no Arah ainda. Quem funda abre o caminho para os vizinhos.",
   "foundingPointLocation": "Você confirma pela localização que está dentro do território.",
   "foundingPointCurator": "Sua residência fica verificada e você cuida da curadoria provisória: aprova os próximos moradores e a moderação.",
-  "foundingPointUntil": "A curadoria provisória vale até o território ter {goal} moradores ou por {days} dias.",
+  "foundingPointUntil": "A curadoria provisória vale até o território ter {goal} ou por {days}.",
   "@foundingPointUntil": {"placeholders": {"goal": {"type": "String"}, "days": {"type": "String"}}},
   "foundingPointElection": "Depois, os moradores elegem a curadoria. Até lá, você segue cuidando.",
+  "foundingOneResident": "1 morador",
+  "foundingResidentsCount": "{value} moradores",
+  "@foundingResidentsCount": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "foundingTakenTitle": "{territory} já foi fundado",
+  "@foundingTakenTitle": {
+    "placeholders": {
+      "territory": {}
+    }
+  },
+
+  "foundingOneDay": "1 dia",
+  "foundingDaysCount": "{value} dias",
+  "@foundingDaysCount": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+
   "foundingNotForYou": "Você não pode fundar este território (por exemplo, se já mora em outro).",
   "foundingConfirmTitle": "Confirme que você está aqui",
   "foundingConfirmLead": "Vamos usar sua localização uma vez para conferir que você está em {territory}.",
@@ -1727,7 +1770,7 @@
   "foundingPrivacy": "Sua localização exata não fica visível para ninguém.",
   "foundingWelcomeTitle": "Você fundou {territory}!",
   "@foundingWelcomeTitle": {"placeholders": {"territory": {"type": "String"}}},
-  "foundingWelcomeBody": "Agora convide quem mora aqui. Você cuida da curadoria até chegarmos a {goal} moradores ou por {days} dias; depois, a comunidade elege quem cuida.",
+  "foundingWelcomeBody": "Agora convide quem mora aqui. Você cuida da curadoria até chegarmos a {goal} ou por {days}; depois, a comunidade elege quem cuida.",
   "@foundingWelcomeBody": {"placeholders": {"goal": {"type": "String"}, "days": {"type": "String"}}},
   "foundingProgress": "{count} de {goal} moradores",
   "@foundingProgress": {"placeholders": {"count": {"type": "String"}, "goal": {"type": "String"}}},
@@ -2334,6 +2377,8 @@
   "dataSourcesTitle": "Fontes de dados",
   "dataSourcesManageHint": "Mapa e alertas vindos de dados abertos",
   "dataSourcesLead": "O território já nasce com o que existe em dados abertos. Lugares entram no mapa como sugestão, para os moradores confirmarem. Cada fonte vem ligada; desligue o que não faz sentido aqui.",
+  "dataSourcesEmptyTitle": "Nenhuma fonte de dados para este território",
+  "dataSourcesEmptyHint": "Quando houver dados abertos sobre esta região (lugares, alertas, referências), eles aparecem aqui para a curadoria ligar ou desligar.",
   "dataSourcesKindAlerts": "Alertas",
   "dataSourcesKindPlaces": "Lugares",
   "dataSourcesKindReference": "Dados oficiais",
@@ -2374,6 +2419,8 @@
       }
     }
   },
+  "territoryFinanceTeamLeadNoMax": "Moradores nomeados pela curadoria para cuidar das finanças do território.",
+
   "mapPlaceToConfirm": "a confirmar",
   "mapFilterNature": "Natureza",
   "mapFilterFood": "Comer",

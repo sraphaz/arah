@@ -438,6 +438,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get signUp => 'Criar conta';
 
   @override
+  String get signUpAgreeLead => 'Ao criar a conta, você concorda com:';
+
+  @override
   String get signUpSubtitle => 'Preencha os dados para criar sua conta';
 
   @override
@@ -630,6 +633,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get noAlertsActive => 'Nenhum alerta ativo';
 
   @override
+  String get noAlertsActiveHint => 'Quando houver chuva forte, falta de água ou outro risco no território, o aviso aparece aqui. Viu algo? Toque em Reportar alerta.';
+
+  @override
+  String get noEventsHint => 'Mutirão, feira, roda de conversa: toque em Novo evento para chamar os vizinhos.';
+
+  @override
   String get reportAlert => 'Reportar alerta';
 
   @override
@@ -649,6 +658,45 @@ class AppLocalizationsPt extends AppLocalizations {
   String statusLabel(String status) {
     return 'Status: $status';
   }
+  @override
+  String get statusWordActive => 'Ativa';
+
+  @override
+  String get statusWordPending => 'Pendente';
+
+  @override
+  String get statusWordCanceled => 'Cancelada';
+
+  @override
+  String get statusWordExpired => 'Vencida';
+
+  @override
+  String get statusWordPaused => 'Pausada';
+
+  @override
+  String get statusWordInactive => 'Inativa';
+
+  @override
+  String get statusWordPastDue => 'Pagamento atrasado';
+
+  @override
+  String get statusWordSuspended => 'Suspensa';
+
+  @override
+  String get statusWordClosed => 'Fechada';
+
+  @override
+  String get statusWordOpen => 'Aberta';
+
+  @override
+  String get statusWordArchived => 'Arquivada';
+
+  @override
+  String get statusWordUnpaid => 'Não paga';
+
+  @override
+  String get statusWordTrialing => 'Em período de teste';
+
 
   @override
   String checkoutWithCount(int count) {
@@ -1474,6 +1522,12 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get checkoutEmptyCart =>
       'Sua sacola está vazia. Volte ao Mercado para adicionar itens.';
+
+  @override
+  String get checkoutEmptyCartTitle => 'Sua sacola está vazia';
+
+  @override
+  String get checkoutBackToMarket => 'Ir ao Mercado';
 
   @override
   String get checkoutQuantity => 'Quantidade';
@@ -2713,6 +2767,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get validationsEmpty => 'Nada esperando validação.';
 
   @override
+  String get validationsRefresh => 'Atualizar';
+
+  @override
   String get validationsLoadError => 'Não foi possível carregar o que espera validação.';
 
   @override
@@ -2925,6 +2982,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get residencyRequestsEmpty => 'Nenhum pedido esperando.';
+
+  @override
+  String get residencyRequestsLoadFailed => 'Não foi possível conferir os pedidos agora.';
 
   @override
   String get residencyRequestsEmptyHint => 'Quando alguém pedir para morar e o pedido chegar a você, ele aparece aqui.';
@@ -4666,6 +4726,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String foundingTaken(String territory) {
     return 'Alguém já fundou ${territory}. Peça para morar aqui pela confirmação de residência.';
   }
+  @override
+  String foundingTakenTitle(String territory) {
+    return '$territory já foi fundado';
+  }
+
 
   @override
   String get foundingDisabled => 'A fundação de territórios está desligada no momento.';
@@ -4689,11 +4754,27 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String foundingPointUntil(String goal, String days) {
-    return 'A curadoria provisória vale até o território ter ${goal} moradores ou por ${days} dias.';
+    return 'A curadoria provisória vale até o território ter ${goal} ou por ${days}.';
   }
 
   @override
   String get foundingPointElection => 'Depois, os moradores elegem a curadoria. Até lá, você segue cuidando.';
+
+  @override
+  String get foundingOneResident => '1 morador';
+
+  @override
+  String foundingResidentsCount(String value) {
+    return '$value moradores';
+  }
+  @override
+  String get foundingOneDay => '1 dia';
+
+  @override
+  String foundingDaysCount(String value) {
+    return '$value dias';
+  }
+
 
   @override
   String get foundingNotForYou => 'Você não pode fundar este território (por exemplo, se já mora em outro).';
@@ -4716,7 +4797,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String foundingWelcomeBody(String goal, String days) {
-    return 'Agora convide quem mora aqui. Você cuida da curadoria até chegarmos a ${goal} moradores ou por ${days} dias; depois, a comunidade elege quem cuida.';
+    return 'Agora convide quem mora aqui. Você cuida da curadoria até chegarmos a ${goal} ou por ${days}; depois, a comunidade elege quem cuida.';
   }
 
   @override
@@ -5988,6 +6069,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String territoryFinanceTeamLead(String max) {
     return 'Moradores nomeados pela curadoria para cuidar das finanças do território. Até ${max} pessoas.';
   }
+  @override
+  String get territoryFinanceTeamLeadNoMax => 'Moradores nomeados pela curadoria para cuidar das finanças do território.';
+
 
   @override
   String get territoryFinanceTeamEmpty => 'Ninguém na gestão financeira ainda.';
@@ -6037,6 +6121,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get dataSourcesLead => 'O território já nasce com o que existe em dados abertos. Lugares entram no mapa como sugestão, para os moradores confirmarem. Cada fonte vem ligada; desligue o que não faz sentido aqui.';
+
+  @override
+  String get dataSourcesEmptyTitle => 'Nenhuma fonte de dados para este território';
+
+  @override
+  String get dataSourcesEmptyHint => 'Quando houver dados abertos sobre esta região (lugares, alertas, referências), eles aparecem aqui para a curadoria ligar ou desligar.';
 
   @override
   String get dataSourcesKindAlerts => 'Alertas';

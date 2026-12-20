@@ -8,6 +8,7 @@ using Arah.Modules.Assets.Domain;
 using Arah.Modules.Assets.Application.Interfaces;
 using Arah.Modules.Map.Application.Interfaces;
 using Arah.Modules.Map.Domain;
+using Arah.Modules.Moderation.Application.Interfaces;
 
 namespace Arah.Application.Services.Projects;
 
@@ -151,8 +152,10 @@ public sealed class TerritoryProjectService
         IVotingRepository votings,
         INaturalAssetRepository naturalAssets,
         IHealthAlertRepository alerts,
-        Func<DateTime>? clock = null)
+        Func<DateTime>? clock = null,
+        IUserBlockRepository? blocks = null)
     {
+        _blocks = blocks;
         _store = store;
         _access = access;
         _users = users;
@@ -1150,6 +1153,8 @@ public sealed class TerritoryProjectService
     }
 
     /// <summary>Quem pode ver o alvo de um vínculo, pelas regras do domínio de origem.</summary>
+    private readonly IUserBlockRepository? _blocks;
+
     private enum LinkAudience
     {
         Everyone = 0,
@@ -1160,21 +1165,23 @@ public sealed class TerritoryProjectService
     }
 
     /// <summary>Território, título e público do alvo de um vínculo; nulo se não existe.</summary>
-    private async Task<(Guid TerritoryId, string Title, LinkAudience Audience)?> ResolveTargetAsync(
+    private async Task<(Guid TerritoryId, string Title, LinkAudience Audience, Guid? OwnerUserId)?> ResolveTargetAsync(
         ProjectLinkKind kind, Guid targetId, CancellationToken cancellationToken)
     {
         switch (kind)
         {
             case ProjectLinkKind.Event:
                 var evt = await _events.GetByIdAsync(targetId, cancellationToken);
-                return evt is null ? null : (evt.TerritoryId, evt.Title, LinkAudience.Everyone);
+                return evt is null ? null : (evt.TerritoryId, evt.Title, LinkAudience.Everyone, null);
             case ProjectLinkKind.Demand:
                 var demand = await _demands.GetByIdAsync(targetId, cancellationToken);
-                return demand is null ? null : (demand.TerritoryId, demand.Title,
-                    demand.Visibility == DemandVisibility.ResidentsOnly ? LinkAudience.Residents : LinkAudience.Members);
+                // Pedido cancelado some da lista de pedidos; aqui também fica indisponível.
+                return demand is null || demand.Status == DemandStatus.Cancelled ? null : (demand.TerritoryId, demand.Title,
+                    demand.Visibility == DemandVisibility.ResidentsOnly ? LinkAudience.Residents : LinkAudience.Members,
+                    demand.CreatedByUserId);
             case ProjectLinkKind.GroupBuy:
                 var groupBuy = await _groupBuys.GetByIdAsync(targetId, cancellationToken);
-                return groupBuy is null ? null : (groupBuy.TerritoryId, groupBuy.Title, LinkAudience.Members);
+                return groupBuy is null ? null : (groupBuy.TerritoryId, groupBuy.Title, LinkAudience.Members, groupBuy.OrganizerUserId);
             case ProjectLinkKind.Voting:
                 var voting = await _votings.GetByIdAsync(targetId, cancellationToken);
                 return voting is null ? null : (voting.TerritoryId, voting.Title, voting.Visibility switch
@@ -1182,19 +1189,19 @@ public sealed class TerritoryProjectService
                     VotingVisibility.AllMembers => LinkAudience.Members,
                     VotingVisibility.ResidentsOnly => LinkAudience.Residents,
                     _ => LinkAudience.Curators
-                });
+                }, null);
             case ProjectLinkKind.NaturalAsset:
                 var asset = await _naturalAssets.GetByIdAsync(targetId, cancellationToken);
                 return asset is null ? null : (asset.TerritoryId, asset.Name,
-                    asset.Status == NaturalAssetStatus.Published ? LinkAudience.Everyone : LinkAudience.Curators);
+                    asset.Status == NaturalAssetStatus.Published ? LinkAudience.Everyone : LinkAudience.Curators, null);
             case ProjectLinkKind.Place:
                 var place = await _map.GetByIdAsync(targetId, cancellationToken);
                 return place is null || place.Status == MapEntityStatus.Rejected ? null : (place.TerritoryId, place.Name,
-                    place.Visibility == MapEntityVisibility.ResidentsOnly ? LinkAudience.Residents : LinkAudience.Everyone);
+                    place.Visibility == MapEntityVisibility.ResidentsOnly ? LinkAudience.Residents : LinkAudience.Everyone, null);
             case ProjectLinkKind.Alert:
                 var alert = await _alerts.GetByIdAsync(targetId, cancellationToken);
                 return alert is null ? null : (alert.TerritoryId, alert.Title,
-                    alert.Status == HealthAlertStatus.Validated ? LinkAudience.Everyone : LinkAudience.Curators);
+                    alert.Status == HealthAlertStatus.Validated ? LinkAudience.Everyone : LinkAudience.Curators, null);
             default:
                 return null;
         }
@@ -1224,6 +1231,7 @@ public sealed class TerritoryProjectService
         bool? viewerIsResident = null;
         bool? viewerIsCurator = null;
         bool? viewerIsMember = null;
+        HashSet<Guid>? blockedByViewer = null;
         foreach (var link in project.Links)
         {
             var target = await ResolveTargetAsync(link.Kind, link.TargetId, cancellationToken);
@@ -1248,6 +1256,13 @@ public sealed class TerritoryProjectService
                 {
                     available = viewerIsCurator.Value;
                 }
+            }
+
+            // Como nos pedidos e compras coletivas: quem bloqueou (ou foi bloqueado por) quem criou não vê o título.
+            if (available && target!.Value.OwnerUserId is { } owner && viewerUserId is { } blockViewer && _blocks is not null)
+            {
+                blockedByViewer ??= (await _blocks.GetBlockedUserIdsAsync(blockViewer, cancellationToken)).ToHashSet();
+                if (blockedByViewer.Contains(owner)) available = false;
             }
 
             links.Add(new ProjectLinkView(link, available ? target!.Value.Title : null, available));

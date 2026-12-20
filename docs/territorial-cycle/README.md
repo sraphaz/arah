@@ -151,8 +151,8 @@ depende de texto parecido) e limitações, e uma ação recomendada com destino 
 
 Exemplos de regras da 1ª entrega:
 
-- **Pedidos parecidos** (3+ pedidos abertos com a mesma palavra principal no título em 30 dias) → "Organizar
-  uma compra coletiva" ou "Criar um projeto".
+- **Pedidos parecidos** (pedidos abertos de 3+ pessoas diferentes com a mesma palavra principal no título) →
+  "Organizar uma compra coletiva" ou "Criar um projeto".
 - **Pedido com oferta compatível** (pedido aberto e oferta ativa com a mesma palavra principal) → "Responder
   ao pedido".
 - **Projeto com necessidades em aberto** → "Contribuir com o projeto".

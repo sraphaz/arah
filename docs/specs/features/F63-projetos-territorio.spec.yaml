@@ -56,7 +56,8 @@ acceptance:
     covered_by: "FullyQualifiedName~TerritoryProjectServiceTests.CommunityFundProject_WaitsForTheCuratorship_WhoApprovesOrRejects"
   - id: AC-F63-9
     then: "o app mostra Projetos em Serviços → Seu território: lista com filtros, criar, detalhe com etapas, necessidades, contribuições, pessoas, vínculos, linha do tempo, concluir e cancelar"
-    status: pending
+    status: manual
+    evidence: "frontend/arah.app/test/features/projects/projects_test.dart"
 
 harness:
   commands:
@@ -74,6 +75,8 @@ links:
     - "FullyQualifiedName~TerritoryProjectServiceTests"
     - "FullyQualifiedName~TerritoryProjectsApiTests"
     - "FullyQualifiedName~TerritoryProjectStorageTests"
+    # App (fora do harness, que não tem Flutter; roda no job Flutter do CI)
+    - "frontend/arah.app/test/features/projects/projects_test.dart"
 
 guardrails:
   - territory-first

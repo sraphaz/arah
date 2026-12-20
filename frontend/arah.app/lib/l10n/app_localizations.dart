@@ -2612,6 +2612,912 @@ abstract class AppLocalizations {
   /// **'Vida no território'**
   String get servicesCategoryLife;
 
+  /// No description provided for @servicesCategoryYourTerritory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu território'**
+  String get servicesCategoryYourTerritory;
+
+  /// No description provided for @projectsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Projetos'**
+  String get projectsTitle;
+
+  /// No description provided for @projectsLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Iniciativas de quem mora aqui para cuidar do território: quem faz, o que falta e o que já mudou.'**
+  String get projectsLead;
+
+  /// No description provided for @projectsTabActive.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em andamento'**
+  String get projectsTabActive;
+
+  /// No description provided for @projectsTabDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Concluídos'**
+  String get projectsTabDone;
+
+  /// No description provided for @projectsTabMine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Meus'**
+  String get projectsTabMine;
+
+  /// No description provided for @projectFilterAll.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todos'**
+  String get projectFilterAll;
+
+  /// No description provided for @projectCreate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar projeto'**
+  String get projectCreate;
+
+  /// No description provided for @projectOnlyResidents.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só moradores verificados criam projetos. Você pode participar e contribuir.'**
+  String get projectOnlyResidents;
+
+  /// No description provided for @projectsEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum projeto por aqui ainda.'**
+  String get projectsEmpty;
+
+  /// No description provided for @projectsEmptyMine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você ainda não participa de nenhum projeto.'**
+  String get projectsEmptyMine;
+
+  /// No description provided for @projectsEmptyHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Que tal começar um? Uma margem de rio, uma horta, um mutirão.'**
+  String get projectsEmptyHint;
+
+  /// No description provided for @projectCategoryRegeneration.
+  ///
+  /// In pt, this message translates to:
+  /// **'Regeneração'**
+  String get projectCategoryRegeneration;
+
+  /// No description provided for @projectCategoryCare.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cuidado'**
+  String get projectCategoryCare;
+
+  /// No description provided for @projectCategoryCommunity.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comunidade'**
+  String get projectCategoryCommunity;
+
+  /// No description provided for @projectCategoryEconomy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Economia local'**
+  String get projectCategoryEconomy;
+
+  /// No description provided for @projectCategoryCulture.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cultura'**
+  String get projectCategoryCulture;
+
+  /// No description provided for @projectCategoryEducation.
+  ///
+  /// In pt, this message translates to:
+  /// **'Educação'**
+  String get projectCategoryEducation;
+
+  /// No description provided for @projectCategoryInfrastructure.
+  ///
+  /// In pt, this message translates to:
+  /// **'Infraestrutura'**
+  String get projectCategoryInfrastructure;
+
+  /// No description provided for @projectCategoryOther.
+  ///
+  /// In pt, this message translates to:
+  /// **'Outro'**
+  String get projectCategoryOther;
+
+  /// No description provided for @projectStatusProposed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aguardando decisão'**
+  String get projectStatusProposed;
+
+  /// No description provided for @projectStatusActive.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em andamento'**
+  String get projectStatusActive;
+
+  /// No description provided for @projectStatusCompleted.
+  ///
+  /// In pt, this message translates to:
+  /// **'Concluído'**
+  String get projectStatusCompleted;
+
+  /// No description provided for @projectStatusCancelled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelado'**
+  String get projectStatusCancelled;
+
+  /// No description provided for @projectStatusArchived.
+  ///
+  /// In pt, this message translates to:
+  /// **'Arquivado'**
+  String get projectStatusArchived;
+
+  /// No description provided for @projectOriginPersonal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pessoal'**
+  String get projectOriginPersonal;
+
+  /// No description provided for @projectOriginOrganization.
+  ///
+  /// In pt, this message translates to:
+  /// **'Organização'**
+  String get projectOriginOrganization;
+
+  /// No description provided for @projectOriginCommunity.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comunitário'**
+  String get projectOriginCommunity;
+
+  /// No description provided for @projectRoleLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Responsável'**
+  String get projectRoleLead;
+
+  /// No description provided for @projectRoleCollaborator.
+  ///
+  /// In pt, this message translates to:
+  /// **'Colaborador'**
+  String get projectRoleCollaborator;
+
+  /// No description provided for @projectRoleParticipant.
+  ///
+  /// In pt, this message translates to:
+  /// **'Participante'**
+  String get projectRoleParticipant;
+
+  /// No description provided for @projectNeedMaterial.
+  ///
+  /// In pt, this message translates to:
+  /// **'Material'**
+  String get projectNeedMaterial;
+
+  /// No description provided for @projectNeedTool.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ferramenta'**
+  String get projectNeedTool;
+
+  /// No description provided for @projectNeedService.
+  ///
+  /// In pt, this message translates to:
+  /// **'Serviço'**
+  String get projectNeedService;
+
+  /// No description provided for @projectNeedKnowledge.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conhecimento'**
+  String get projectNeedKnowledge;
+
+  /// No description provided for @projectNeedTransport.
+  ///
+  /// In pt, this message translates to:
+  /// **'Transporte'**
+  String get projectNeedTransport;
+
+  /// No description provided for @projectNeedVolunteers.
+  ///
+  /// In pt, this message translates to:
+  /// **'Voluntários'**
+  String get projectNeedVolunteers;
+
+  /// No description provided for @projectNeedOther.
+  ///
+  /// In pt, this message translates to:
+  /// **'Outro'**
+  String get projectNeedOther;
+
+  /// No description provided for @projectLinkEvent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Evento'**
+  String get projectLinkEvent;
+
+  /// No description provided for @projectLinkDemand.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedido ou oferta'**
+  String get projectLinkDemand;
+
+  /// No description provided for @projectLinkGroupBuy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compra coletiva'**
+  String get projectLinkGroupBuy;
+
+  /// No description provided for @projectLinkVoting.
+  ///
+  /// In pt, this message translates to:
+  /// **'Votação'**
+  String get projectLinkVoting;
+
+  /// No description provided for @projectLinkNaturalAsset.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recurso natural'**
+  String get projectLinkNaturalAsset;
+
+  /// No description provided for @projectLinkPlace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lugar do mapa'**
+  String get projectLinkPlace;
+
+  /// No description provided for @projectLinkAlert.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alerta'**
+  String get projectLinkAlert;
+
+  /// No description provided for @projectLinkUnavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não está mais disponível'**
+  String get projectLinkUnavailable;
+
+  /// No description provided for @projectUpdateCreated.
+  ///
+  /// In pt, this message translates to:
+  /// **'Projeto criado'**
+  String get projectUpdateCreated;
+
+  /// No description provided for @projectUpdateCreatedProposed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Projeto proposto à curadoria'**
+  String get projectUpdateCreatedProposed;
+
+  /// No description provided for @projectUpdateCompleted.
+  ///
+  /// In pt, this message translates to:
+  /// **'Projeto concluído'**
+  String get projectUpdateCompleted;
+
+  /// No description provided for @projectUpdateCancelled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Projeto cancelado'**
+  String get projectUpdateCancelled;
+
+  /// No description provided for @projectUpdateArchived.
+  ///
+  /// In pt, this message translates to:
+  /// **'Projeto arquivado'**
+  String get projectUpdateArchived;
+
+  /// No description provided for @projectUpdateApproved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Curadoria aprovou o projeto'**
+  String get projectUpdateApproved;
+
+  /// No description provided for @projectUpdateRejected.
+  ///
+  /// In pt, this message translates to:
+  /// **'Curadoria recusou o projeto'**
+  String get projectUpdateRejected;
+
+  /// No description provided for @projectNewTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Novo projeto'**
+  String get projectNewTitle;
+
+  /// No description provided for @projectNewLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conte o que quer mudar no território. Etapas, necessidades e pessoas você organiza depois.'**
+  String get projectNewLead;
+
+  /// No description provided for @projectTitleLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome do projeto'**
+  String get projectTitleLabel;
+
+  /// No description provided for @projectObjectiveLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Objetivo'**
+  String get projectObjectiveLabel;
+
+  /// No description provided for @projectObjectiveHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que vai existir quando o projeto acabar?'**
+  String get projectObjectiveHint;
+
+  /// No description provided for @projectJustificationLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Por que agora? (opcional)'**
+  String get projectJustificationLabel;
+
+  /// No description provided for @projectCategoryLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Do que se trata'**
+  String get projectCategoryLabel;
+
+  /// No description provided for @projectOriginLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'De quem é'**
+  String get projectOriginLabel;
+
+  /// No description provided for @projectOrganizationLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome da organização'**
+  String get projectOrganizationLabel;
+
+  /// No description provided for @projectFundLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedir recursos do fundo do território'**
+  String get projectFundLabel;
+
+  /// No description provided for @projectFundHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'A curadoria decide antes do projeto começar. Nenhum dinheiro é movimentado pelo app por enquanto.'**
+  String get projectFundHelp;
+
+  /// No description provided for @projectFundNoteLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que pede ao fundo'**
+  String get projectFundNoteLabel;
+
+  /// No description provided for @projectResidentsOnly.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só moradores veem'**
+  String get projectResidentsOnly;
+
+  /// No description provided for @projectPropose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Propor à curadoria'**
+  String get projectPropose;
+
+  /// No description provided for @projectPublish.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar projeto'**
+  String get projectPublish;
+
+  /// No description provided for @projectFormRequired.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dê um nome (3+ letras) e um objetivo (10+ letras).'**
+  String get projectFormRequired;
+
+  /// No description provided for @projectOrganizationRequired.
+  ///
+  /// In pt, this message translates to:
+  /// **'Diga o nome da organização.'**
+  String get projectOrganizationRequired;
+
+  /// No description provided for @projectCreated.
+  ///
+  /// In pt, this message translates to:
+  /// **'Projeto criado.'**
+  String get projectCreated;
+
+  /// No description provided for @projectCreatedProposed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Projeto enviado para a curadoria decidir.'**
+  String get projectCreatedProposed;
+
+  /// No description provided for @projectActionError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu certo. Tente de novo.'**
+  String get projectActionError;
+
+  /// No description provided for @projectNotFound.
+  ///
+  /// In pt, this message translates to:
+  /// **'Projeto não encontrado.'**
+  String get projectNotFound;
+
+  /// No description provided for @projectErrorDependency.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conclua antes a etapa de que esta depende.'**
+  String get projectErrorDependency;
+
+  /// No description provided for @projectErrorLastLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'O projeto precisa de outra pessoa responsável antes de você sair.'**
+  String get projectErrorLastLead;
+
+  /// No description provided for @projectErrorStale.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alguém mudou o projeto agora. Ele foi atualizado; tente de novo.'**
+  String get projectErrorStale;
+
+  /// No description provided for @projectErrorAlreadyOffered.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já ofereceu para esta necessidade.'**
+  String get projectErrorAlreadyOffered;
+
+  /// No description provided for @projectErrorOtherTerritory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Isso é de outro território.'**
+  String get projectErrorOtherTerritory;
+
+  /// No description provided for @projectErrorForbidden.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você não pode fazer isso neste projeto.'**
+  String get projectErrorForbidden;
+
+  /// No description provided for @projectProposedNotice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este projeto pede recursos do fundo e aguarda a decisão da curadoria.'**
+  String get projectProposedNotice;
+
+  /// No description provided for @projectProposedCurator.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pede recursos do fundo: a curadoria aprova ou recusa (com motivo). Nenhum valor é movimentado.'**
+  String get projectProposedCurator;
+
+  /// No description provided for @projectApprove.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aprovar'**
+  String get projectApprove;
+
+  /// No description provided for @projectReject.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recusar'**
+  String get projectReject;
+
+  /// No description provided for @projectReasonLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Motivo'**
+  String get projectReasonLabel;
+
+  /// No description provided for @projectDecided.
+  ///
+  /// In pt, this message translates to:
+  /// **'Decisão registrada.'**
+  String get projectDecided;
+
+  /// No description provided for @projectJoin.
+  ///
+  /// In pt, this message translates to:
+  /// **'Participar'**
+  String get projectJoin;
+
+  /// No description provided for @projectJoined.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você entrou no projeto.'**
+  String get projectJoined;
+
+  /// No description provided for @projectLeave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair do projeto'**
+  String get projectLeave;
+
+  /// No description provided for @projectSave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar'**
+  String get projectSave;
+
+  /// No description provided for @projectSaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvo.'**
+  String get projectSaved;
+
+  /// No description provided for @projectFundRequested.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pede recursos do fundo do território.'**
+  String get projectFundRequested;
+
+  /// No description provided for @projectSteps.
+  ///
+  /// In pt, this message translates to:
+  /// **'Etapas'**
+  String get projectSteps;
+
+  /// No description provided for @projectAddStep.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova etapa'**
+  String get projectAddStep;
+
+  /// No description provided for @projectStepTitleLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que fazer'**
+  String get projectStepTitleLabel;
+
+  /// No description provided for @projectStepsEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma etapa ainda.'**
+  String get projectStepsEmpty;
+
+  /// No description provided for @projectMilestone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marco'**
+  String get projectMilestone;
+
+  /// No description provided for @projectStepDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Etapa concluída.'**
+  String get projectStepDone;
+
+  /// No description provided for @projectNeeds.
+  ///
+  /// In pt, this message translates to:
+  /// **'Do que precisa'**
+  String get projectNeeds;
+
+  /// No description provided for @projectAddNeed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova necessidade'**
+  String get projectAddNeed;
+
+  /// No description provided for @projectNeedKindQuestion.
+  ///
+  /// In pt, this message translates to:
+  /// **'Do que o projeto precisa?'**
+  String get projectNeedKindQuestion;
+
+  /// No description provided for @projectNeedTitleLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'O quê'**
+  String get projectNeedTitleLabel;
+
+  /// No description provided for @projectNeedQuantityLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quantidade'**
+  String get projectNeedQuantityLabel;
+
+  /// No description provided for @projectNeedUnitLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Unidade (opcional)'**
+  String get projectNeedUnitLabel;
+
+  /// No description provided for @projectNeedsEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma necessidade registrada.'**
+  String get projectNeedsEmpty;
+
+  /// No description provided for @projectNeedCovered.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atendida'**
+  String get projectNeedCovered;
+
+  /// No description provided for @projectNeedCancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover'**
+  String get projectNeedCancel;
+
+  /// No description provided for @projectOffer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Posso ajudar'**
+  String get projectOffer;
+
+  /// No description provided for @projectOfferGeneral.
+  ///
+  /// In pt, this message translates to:
+  /// **'Oferecer outra ajuda'**
+  String get projectOfferGeneral;
+
+  /// No description provided for @projectOfferDescriptionLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que você oferece'**
+  String get projectOfferDescriptionLabel;
+
+  /// No description provided for @projectOfferSend.
+  ///
+  /// In pt, this message translates to:
+  /// **'Oferecer'**
+  String get projectOfferSend;
+
+  /// No description provided for @projectOfferSent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Oferta enviada ao projeto.'**
+  String get projectOfferSent;
+
+  /// No description provided for @projectContributions.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contribuições'**
+  String get projectContributions;
+
+  /// No description provided for @projectContributionOffered.
+  ///
+  /// In pt, this message translates to:
+  /// **'oferecida'**
+  String get projectContributionOffered;
+
+  /// No description provided for @projectContributionConfirmed.
+  ///
+  /// In pt, this message translates to:
+  /// **'confirmada'**
+  String get projectContributionConfirmed;
+
+  /// No description provided for @projectContributionDeclined.
+  ///
+  /// In pt, this message translates to:
+  /// **'recusada'**
+  String get projectContributionDeclined;
+
+  /// No description provided for @projectContributionWithdrawn.
+  ///
+  /// In pt, this message translates to:
+  /// **'retirada'**
+  String get projectContributionWithdrawn;
+
+  /// No description provided for @projectConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmar'**
+  String get projectConfirm;
+
+  /// No description provided for @projectConfirmed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contribuição confirmada.'**
+  String get projectConfirmed;
+
+  /// No description provided for @projectDecline.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recusar'**
+  String get projectDecline;
+
+  /// No description provided for @projectWithdraw.
+  ///
+  /// In pt, this message translates to:
+  /// **'Retirar'**
+  String get projectWithdraw;
+
+  /// No description provided for @projectPeople.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pessoas'**
+  String get projectPeople;
+
+  /// No description provided for @projectLinks.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ligado a'**
+  String get projectLinks;
+
+  /// No description provided for @projectAddLink.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ligar'**
+  String get projectAddLink;
+
+  /// No description provided for @projectAddLinkLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Eventos (como o mutirão) e pedidos ou ofertas do território.'**
+  String get projectAddLinkLead;
+
+  /// No description provided for @projectAddLinkEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum evento ou pedido aberto para ligar.'**
+  String get projectAddLinkEmpty;
+
+  /// No description provided for @projectLinksEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada ligado ainda.'**
+  String get projectLinksEmpty;
+
+  /// No description provided for @projectTimeline.
+  ///
+  /// In pt, this message translates to:
+  /// **'Linha do tempo'**
+  String get projectTimeline;
+
+  /// No description provided for @projectAddUpdate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Registrar'**
+  String get projectAddUpdate;
+
+  /// No description provided for @projectUpdateTextLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que aconteceu'**
+  String get projectUpdateTextLabel;
+
+  /// No description provided for @projectEvidenceLinkLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Link da evidência (foto, documento — opcional)'**
+  String get projectEvidenceLinkLabel;
+
+  /// No description provided for @projectClose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encerrar'**
+  String get projectClose;
+
+  /// No description provided for @projectCloseLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao concluir, registre o resultado e o que a comunidade aprendeu: vira memória do território.'**
+  String get projectCloseLead;
+
+  /// No description provided for @projectComplete.
+  ///
+  /// In pt, this message translates to:
+  /// **'Concluir projeto'**
+  String get projectComplete;
+
+  /// No description provided for @projectOutcomeLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Resultado alcançado'**
+  String get projectOutcomeLabel;
+
+  /// No description provided for @projectLearningsLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que aprendemos (opcional)'**
+  String get projectLearningsLabel;
+
+  /// No description provided for @projectCompleted.
+  ///
+  /// In pt, this message translates to:
+  /// **'Projeto concluído.'**
+  String get projectCompleted;
+
+  /// No description provided for @projectCancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar projeto'**
+  String get projectCancel;
+
+  /// No description provided for @projectCancelled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Projeto cancelado.'**
+  String get projectCancelled;
+
+  /// No description provided for @projectPeopleCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} pessoas'**
+  String projectPeopleCount(String count);
+
+  /// No description provided for @projectStepsProgress.
+  ///
+  /// In pt, this message translates to:
+  /// **'{done} de {total} etapas'**
+  String projectStepsProgress(String done, String total);
+
+  /// No description provided for @projectOpenNeeds.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} necessidades em aberto'**
+  String projectOpenNeeds(String count);
+
+  /// No description provided for @projectUpdateStepDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Etapa concluída: {step}'**
+  String projectUpdateStepDone(String step);
+
+  /// No description provided for @projectUpdateContribution.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contribuição confirmada: {what}'**
+  String projectUpdateContribution(String what);
+
+  /// No description provided for @projectWhy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Por quê: {why}'**
+  String projectWhy(String why);
+
+  /// No description provided for @projectFundRequestedNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pede ao fundo do território: {note}'**
+  String projectFundRequestedNote(String note);
+
+  /// No description provided for @projectOutcome.
+  ///
+  /// In pt, this message translates to:
+  /// **'Resultado: {outcome}'**
+  String projectOutcome(String outcome);
+
+  /// No description provided for @projectLearnings.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aprendizado: {learnings}'**
+  String projectLearnings(String learnings);
+
+  /// No description provided for @projectClosedReason.
+  ///
+  /// In pt, this message translates to:
+  /// **'Motivo: {reason}'**
+  String projectClosedReason(String reason);
+
+  /// No description provided for @projectOfferFor.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ajudar com: {need}'**
+  String projectOfferFor(String need);
+
+  /// No description provided for @projectNeedProgress.
+  ///
+  /// In pt, this message translates to:
+  /// **'{covered} de {total} {unit}'**
+  String projectNeedProgress(String covered, String total, String unit);
+
   /// No description provided for @servicesCategoryTools.
   ///
   /// In pt, this message translates to:

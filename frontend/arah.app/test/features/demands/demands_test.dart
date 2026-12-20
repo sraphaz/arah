@@ -338,8 +338,8 @@ void main() {
   });
 
   testWidgets('Serviços → Trocas abre a lista e "Propor uma troca" abre o formulário', (tester) async {
-    // Tela alta: o hub inteiro cabe sem rolar.
-    tester.view.physicalSize = const Size(1200, 3600);
+    // Tela alta: o hub inteiro cabe sem rolar (com a seção "Seu território" no topo).
+    tester.view.physicalSize = const Size(1200, 4500);
     tester.view.devicePixelRatio = 1.5;
     addTearDown(tester.view.reset);
     final repo = _FakeDemands();

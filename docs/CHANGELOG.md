@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Projetos do Território no app (FASE63, 2026-12-20)
+
+- Serviços ganha a seção **Seu território** no topo, com **Projetos**: em andamento, concluídos e meus, filtro por categoria, criar (pessoal, de organização ou comunitário, com pedido ao fundo), participar, etapas (tocar conclui), necessidades com andamento, "Posso ajudar", confirmar ou recusar contribuições, ligar evento (mutirão) ou pedido/oferta, linha do tempo com evidência, concluir com resultado e aprendizado, cancelar e decisão da curadoria.
+
 ### Adicionado — Projetos do Território: API (FASE63, 2026-12-20)
 
 - `api/v1/territories/{id}/projects`: morador verificado cria; lista por situação e categoria (só moradores veem os "só moradores"; proposto só para a curadoria e quem participa); entrar e sair; papéis; marcos e tarefas com dependência; necessidades e contribuições voluntárias (confirmar soma na necessidade); vínculos com evento, pedido, compra coletiva, votação, recurso natural, lugar e alerta do mesmo território; linha do tempo com notas e evidências; concluir com resultado e aprendizado, cancelar, arquivar.

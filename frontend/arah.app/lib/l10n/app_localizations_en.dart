@@ -1331,6 +1331,483 @@ class AppLocalizationsEn extends AppLocalizations {
   String get servicesCategoryLife => 'Life in the territory';
 
   @override
+  String get servicesCategoryYourTerritory => 'Your territory';
+
+  @override
+  String get projectsTitle => 'Projects';
+
+  @override
+  String get projectsLead => 'Initiatives by the people who live here to care for the territory: who does it, what is missing and what has changed.';
+
+  @override
+  String get projectsTabActive => 'Ongoing';
+
+  @override
+  String get projectsTabDone => 'Done';
+
+  @override
+  String get projectsTabMine => 'Mine';
+
+  @override
+  String get projectFilterAll => 'All';
+
+  @override
+  String get projectCreate => 'Start a project';
+
+  @override
+  String get projectOnlyResidents => 'Only verified residents start projects. You can join and contribute.';
+
+  @override
+  String get projectsEmpty => 'No projects here yet.';
+
+  @override
+  String get projectsEmptyMine => 'You are not in any project yet.';
+
+  @override
+  String get projectsEmptyHint => 'Why not start one? A riverbank, a garden, a work party.';
+
+  @override
+  String get projectCategoryRegeneration => 'Regeneration';
+
+  @override
+  String get projectCategoryCare => 'Care';
+
+  @override
+  String get projectCategoryCommunity => 'Community';
+
+  @override
+  String get projectCategoryEconomy => 'Local economy';
+
+  @override
+  String get projectCategoryCulture => 'Culture';
+
+  @override
+  String get projectCategoryEducation => 'Education';
+
+  @override
+  String get projectCategoryInfrastructure => 'Infrastructure';
+
+  @override
+  String get projectCategoryOther => 'Other';
+
+  @override
+  String get projectStatusProposed => 'Awaiting decision';
+
+  @override
+  String get projectStatusActive => 'Ongoing';
+
+  @override
+  String get projectStatusCompleted => 'Done';
+
+  @override
+  String get projectStatusCancelled => 'Cancelled';
+
+  @override
+  String get projectStatusArchived => 'Archived';
+
+  @override
+  String get projectOriginPersonal => 'Personal';
+
+  @override
+  String get projectOriginOrganization => 'Organization';
+
+  @override
+  String get projectOriginCommunity => 'Community';
+
+  @override
+  String get projectRoleLead => 'Lead';
+
+  @override
+  String get projectRoleCollaborator => 'Collaborator';
+
+  @override
+  String get projectRoleParticipant => 'Participant';
+
+  @override
+  String get projectNeedMaterial => 'Material';
+
+  @override
+  String get projectNeedTool => 'Tool';
+
+  @override
+  String get projectNeedService => 'Service';
+
+  @override
+  String get projectNeedKnowledge => 'Knowledge';
+
+  @override
+  String get projectNeedTransport => 'Transport';
+
+  @override
+  String get projectNeedVolunteers => 'Volunteers';
+
+  @override
+  String get projectNeedOther => 'Other';
+
+  @override
+  String get projectLinkEvent => 'Event';
+
+  @override
+  String get projectLinkDemand => 'Request or offer';
+
+  @override
+  String get projectLinkGroupBuy => 'Group buy';
+
+  @override
+  String get projectLinkVoting => 'Vote';
+
+  @override
+  String get projectLinkNaturalAsset => 'Natural resource';
+
+  @override
+  String get projectLinkPlace => 'Map place';
+
+  @override
+  String get projectLinkAlert => 'Alert';
+
+  @override
+  String get projectLinkUnavailable => 'No longer available';
+
+  @override
+  String get projectUpdateCreated => 'Project started';
+
+  @override
+  String get projectUpdateCreatedProposed => 'Project proposed to the curators';
+
+  @override
+  String get projectUpdateCompleted => 'Project completed';
+
+  @override
+  String get projectUpdateCancelled => 'Project cancelled';
+
+  @override
+  String get projectUpdateArchived => 'Project archived';
+
+  @override
+  String get projectUpdateApproved => 'Curators approved the project';
+
+  @override
+  String get projectUpdateRejected => 'Curators declined the project';
+
+  @override
+  String get projectNewTitle => 'New project';
+
+  @override
+  String get projectNewLead => 'Tell us what you want to change in the territory. You organize steps, needs and people afterwards.';
+
+  @override
+  String get projectTitleLabel => 'Project name';
+
+  @override
+  String get projectObjectiveLabel => 'Goal';
+
+  @override
+  String get projectObjectiveHint => 'What will exist when the project is done?';
+
+  @override
+  String get projectJustificationLabel => 'Why now? (optional)';
+
+  @override
+  String get projectCategoryLabel => 'What it is about';
+
+  @override
+  String get projectOriginLabel => 'Whose it is';
+
+  @override
+  String get projectOrganizationLabel => 'Organization name';
+
+  @override
+  String get projectFundLabel => 'Ask for territory fund resources';
+
+  @override
+  String get projectFundHelp => 'The curators decide before the project starts. No money moves through the app for now.';
+
+  @override
+  String get projectFundNoteLabel => 'What you ask the fund for';
+
+  @override
+  String get projectResidentsOnly => 'Residents only';
+
+  @override
+  String get projectPropose => 'Propose to the curators';
+
+  @override
+  String get projectPublish => 'Create project';
+
+  @override
+  String get projectFormRequired => 'Give it a name (3+ letters) and a goal (10+ letters).';
+
+  @override
+  String get projectOrganizationRequired => 'Tell us the organization name.';
+
+  @override
+  String get projectCreated => 'Project created.';
+
+  @override
+  String get projectCreatedProposed => 'Project sent to the curators to decide.';
+
+  @override
+  String get projectActionError => 'That did not work. Try again.';
+
+  @override
+  String get projectNotFound => 'Project not found.';
+
+  @override
+  String get projectErrorDependency => 'Finish the step this one depends on first.';
+
+  @override
+  String get projectErrorLastLead => 'The project needs another lead before you leave.';
+
+  @override
+  String get projectErrorStale => 'Someone just changed the project. It was refreshed; try again.';
+
+  @override
+  String get projectErrorAlreadyOffered => 'You already offered for this need.';
+
+  @override
+  String get projectErrorOtherTerritory => 'That belongs to another territory.';
+
+  @override
+  String get projectErrorForbidden => 'You can\'t do that in this project.';
+
+  @override
+  String get projectProposedNotice => 'This project asks for fund resources and awaits the curators\' decision.';
+
+  @override
+  String get projectProposedCurator => 'Asks for fund resources: curators approve or decline (with a reason). No money moves.';
+
+  @override
+  String get projectApprove => 'Approve';
+
+  @override
+  String get projectReject => 'Decline';
+
+  @override
+  String get projectReasonLabel => 'Reason';
+
+  @override
+  String get projectDecided => 'Decision recorded.';
+
+  @override
+  String get projectJoin => 'Join';
+
+  @override
+  String get projectJoined => 'You joined the project.';
+
+  @override
+  String get projectLeave => 'Leave project';
+
+  @override
+  String get projectSave => 'Save';
+
+  @override
+  String get projectSaved => 'Saved.';
+
+  @override
+  String get projectFundRequested => 'Asks for territory fund resources.';
+
+  @override
+  String get projectSteps => 'Steps';
+
+  @override
+  String get projectAddStep => 'New step';
+
+  @override
+  String get projectStepTitleLabel => 'What to do';
+
+  @override
+  String get projectStepsEmpty => 'No steps yet.';
+
+  @override
+  String get projectMilestone => 'Milestone';
+
+  @override
+  String get projectStepDone => 'Step done.';
+
+  @override
+  String get projectNeeds => 'What it needs';
+
+  @override
+  String get projectAddNeed => 'New need';
+
+  @override
+  String get projectNeedKindQuestion => 'What does the project need?';
+
+  @override
+  String get projectNeedTitleLabel => 'What';
+
+  @override
+  String get projectNeedQuantityLabel => 'Quantity';
+
+  @override
+  String get projectNeedUnitLabel => 'Unit (optional)';
+
+  @override
+  String get projectNeedsEmpty => 'No needs yet.';
+
+  @override
+  String get projectNeedCovered => 'Covered';
+
+  @override
+  String get projectNeedCancel => 'Remove';
+
+  @override
+  String get projectOffer => 'I can help';
+
+  @override
+  String get projectOfferGeneral => 'Offer other help';
+
+  @override
+  String get projectOfferDescriptionLabel => 'What you offer';
+
+  @override
+  String get projectOfferSend => 'Offer';
+
+  @override
+  String get projectOfferSent => 'Offer sent to the project.';
+
+  @override
+  String get projectContributions => 'Contributions';
+
+  @override
+  String get projectContributionOffered => 'offered';
+
+  @override
+  String get projectContributionConfirmed => 'confirmed';
+
+  @override
+  String get projectContributionDeclined => 'declined';
+
+  @override
+  String get projectContributionWithdrawn => 'withdrawn';
+
+  @override
+  String get projectConfirm => 'Confirm';
+
+  @override
+  String get projectConfirmed => 'Contribution confirmed.';
+
+  @override
+  String get projectDecline => 'Decline';
+
+  @override
+  String get projectWithdraw => 'Withdraw';
+
+  @override
+  String get projectPeople => 'People';
+
+  @override
+  String get projectLinks => 'Linked to';
+
+  @override
+  String get projectAddLink => 'Link';
+
+  @override
+  String get projectAddLinkLead => 'Events (like the work party) and requests or offers in the territory.';
+
+  @override
+  String get projectAddLinkEmpty => 'No event or open request to link.';
+
+  @override
+  String get projectLinksEmpty => 'Nothing linked yet.';
+
+  @override
+  String get projectTimeline => 'Timeline';
+
+  @override
+  String get projectAddUpdate => 'Record';
+
+  @override
+  String get projectUpdateTextLabel => 'What happened';
+
+  @override
+  String get projectEvidenceLinkLabel => 'Evidence link (photo, document — optional)';
+
+  @override
+  String get projectClose => 'Close';
+
+  @override
+  String get projectCloseLead => 'When you finish, record the outcome and what the community learned: it becomes territory memory.';
+
+  @override
+  String get projectComplete => 'Complete project';
+
+  @override
+  String get projectOutcomeLabel => 'Outcome';
+
+  @override
+  String get projectLearningsLabel => 'What we learned (optional)';
+
+  @override
+  String get projectCompleted => 'Project completed.';
+
+  @override
+  String get projectCancel => 'Cancel project';
+
+  @override
+  String get projectCancelled => 'Project cancelled.';
+
+  @override
+  String projectPeopleCount(String count) {
+    return '${count} people';
+  }
+  @override
+  String projectStepsProgress(String done, String total) {
+    return '${done} of ${total} steps';
+  }
+  @override
+  String projectOpenNeeds(String count) {
+    return '${count} open needs';
+  }
+  @override
+  String projectUpdateStepDone(String step) {
+    return 'Step done: ${step}';
+  }
+  @override
+  String projectUpdateContribution(String what) {
+    return 'Contribution confirmed: ${what}';
+  }
+  @override
+  String projectWhy(String why) {
+    return 'Why: ${why}';
+  }
+  @override
+  String projectFundRequestedNote(String note) {
+    return 'Asks the territory fund for: ${note}';
+  }
+  @override
+  String projectOutcome(String outcome) {
+    return 'Outcome: ${outcome}';
+  }
+  @override
+  String projectLearnings(String learnings) {
+    return 'Learned: ${learnings}';
+  }
+  @override
+  String projectClosedReason(String reason) {
+    return 'Reason: ${reason}';
+  }
+  @override
+  String projectOfferFor(String need) {
+    return 'Help with: ${need}';
+  }
+  @override
+  String projectNeedProgress(String covered, String total, String unit) {
+    return '${covered} of ${total} ${unit}';
+  }
+
+
+
+
+
+
+
+
+
+
+
+
+  @override
   String get servicesCategoryTools => 'Territory tools';
 
   @override

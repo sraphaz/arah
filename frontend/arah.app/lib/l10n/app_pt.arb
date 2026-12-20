@@ -517,6 +517,147 @@
   "servicesCategoryTerritoryServices": "Serviços territoriais",
   "servicesCategoryGovernance": "Governança",
   "servicesCategoryLife": "Vida no território",
+  "servicesCategoryYourTerritory": "Seu território",
+  "projectsTitle": "Projetos",
+  "projectsLead": "Iniciativas de quem mora aqui para cuidar do território: quem faz, o que falta e o que já mudou.",
+  "projectsTabActive": "Em andamento",
+  "projectsTabDone": "Concluídos",
+  "projectsTabMine": "Meus",
+  "projectFilterAll": "Todos",
+  "projectCreate": "Criar projeto",
+  "projectOnlyResidents": "Só moradores verificados criam projetos. Você pode participar e contribuir.",
+  "projectsEmpty": "Nenhum projeto por aqui ainda.",
+  "projectsEmptyMine": "Você ainda não participa de nenhum projeto.",
+  "projectsEmptyHint": "Que tal começar um? Uma margem de rio, uma horta, um mutirão.",
+  "projectCategoryRegeneration": "Regeneração",
+  "projectCategoryCare": "Cuidado",
+  "projectCategoryCommunity": "Comunidade",
+  "projectCategoryEconomy": "Economia local",
+  "projectCategoryCulture": "Cultura",
+  "projectCategoryEducation": "Educação",
+  "projectCategoryInfrastructure": "Infraestrutura",
+  "projectCategoryOther": "Outro",
+  "projectStatusProposed": "Aguardando decisão",
+  "projectStatusActive": "Em andamento",
+  "projectStatusCompleted": "Concluído",
+  "projectStatusCancelled": "Cancelado",
+  "projectStatusArchived": "Arquivado",
+  "projectOriginPersonal": "Pessoal",
+  "projectOriginOrganization": "Organização",
+  "projectOriginCommunity": "Comunitário",
+  "projectRoleLead": "Responsável",
+  "projectRoleCollaborator": "Colaborador",
+  "projectRoleParticipant": "Participante",
+  "projectNeedMaterial": "Material",
+  "projectNeedTool": "Ferramenta",
+  "projectNeedService": "Serviço",
+  "projectNeedKnowledge": "Conhecimento",
+  "projectNeedTransport": "Transporte",
+  "projectNeedVolunteers": "Voluntários",
+  "projectNeedOther": "Outro",
+  "projectLinkEvent": "Evento",
+  "projectLinkDemand": "Pedido ou oferta",
+  "projectLinkGroupBuy": "Compra coletiva",
+  "projectLinkVoting": "Votação",
+  "projectLinkNaturalAsset": "Recurso natural",
+  "projectLinkPlace": "Lugar do mapa",
+  "projectLinkAlert": "Alerta",
+  "projectLinkUnavailable": "Não está mais disponível",
+  "projectUpdateCreated": "Projeto criado",
+  "projectUpdateCreatedProposed": "Projeto proposto à curadoria",
+  "projectUpdateCompleted": "Projeto concluído",
+  "projectUpdateCancelled": "Projeto cancelado",
+  "projectUpdateArchived": "Projeto arquivado",
+  "projectUpdateApproved": "Curadoria aprovou o projeto",
+  "projectUpdateRejected": "Curadoria recusou o projeto",
+  "projectNewTitle": "Novo projeto",
+  "projectNewLead": "Conte o que quer mudar no território. Etapas, necessidades e pessoas você organiza depois.",
+  "projectTitleLabel": "Nome do projeto",
+  "projectObjectiveLabel": "Objetivo",
+  "projectObjectiveHint": "O que vai existir quando o projeto acabar?",
+  "projectJustificationLabel": "Por que agora? (opcional)",
+  "projectCategoryLabel": "Do que se trata",
+  "projectOriginLabel": "De quem é",
+  "projectOrganizationLabel": "Nome da organização",
+  "projectFundLabel": "Pedir recursos do fundo do território",
+  "projectFundHelp": "A curadoria decide antes do projeto começar. Nenhum dinheiro é movimentado pelo app por enquanto.",
+  "projectFundNoteLabel": "O que pede ao fundo",
+  "projectResidentsOnly": "Só moradores veem",
+  "projectPropose": "Propor à curadoria",
+  "projectPublish": "Criar projeto",
+  "projectFormRequired": "Dê um nome (3+ letras) e um objetivo (10+ letras).",
+  "projectOrganizationRequired": "Diga o nome da organização.",
+  "projectCreated": "Projeto criado.",
+  "projectCreatedProposed": "Projeto enviado para a curadoria decidir.",
+  "projectActionError": "Não deu certo. Tente de novo.",
+  "projectNotFound": "Projeto não encontrado.",
+  "projectErrorDependency": "Conclua antes a etapa de que esta depende.",
+  "projectErrorLastLead": "O projeto precisa de outra pessoa responsável antes de você sair.",
+  "projectErrorStale": "Alguém mudou o projeto agora. Ele foi atualizado; tente de novo.",
+  "projectErrorAlreadyOffered": "Você já ofereceu para esta necessidade.",
+  "projectErrorOtherTerritory": "Isso é de outro território.",
+  "projectErrorForbidden": "Você não pode fazer isso neste projeto.",
+  "projectProposedNotice": "Este projeto pede recursos do fundo e aguarda a decisão da curadoria.",
+  "projectProposedCurator": "Pede recursos do fundo: a curadoria aprova ou recusa (com motivo). Nenhum valor é movimentado.",
+  "projectApprove": "Aprovar",
+  "projectReject": "Recusar",
+  "projectReasonLabel": "Motivo",
+  "projectDecided": "Decisão registrada.",
+  "projectJoin": "Participar",
+  "projectJoined": "Você entrou no projeto.",
+  "projectLeave": "Sair do projeto",
+  "projectSave": "Salvar",
+  "projectSaved": "Salvo.",
+  "projectFundRequested": "Pede recursos do fundo do território.",
+  "projectSteps": "Etapas",
+  "projectAddStep": "Nova etapa",
+  "projectStepTitleLabel": "O que fazer",
+  "projectStepsEmpty": "Nenhuma etapa ainda.",
+  "projectMilestone": "Marco",
+  "projectStepDone": "Etapa concluída.",
+  "projectNeeds": "Do que precisa",
+  "projectAddNeed": "Nova necessidade",
+  "projectNeedKindQuestion": "Do que o projeto precisa?",
+  "projectNeedTitleLabel": "O quê",
+  "projectNeedQuantityLabel": "Quantidade",
+  "projectNeedUnitLabel": "Unidade (opcional)",
+  "projectNeedsEmpty": "Nenhuma necessidade registrada.",
+  "projectNeedCovered": "Atendida",
+  "projectNeedCancel": "Remover",
+  "projectOffer": "Posso ajudar",
+  "projectOfferGeneral": "Oferecer outra ajuda",
+  "projectOfferDescriptionLabel": "O que você oferece",
+  "projectOfferSend": "Oferecer",
+  "projectOfferSent": "Oferta enviada ao projeto.",
+  "projectContributions": "Contribuições",
+  "projectContributionOffered": "oferecida",
+  "projectContributionConfirmed": "confirmada",
+  "projectContributionDeclined": "recusada",
+  "projectContributionWithdrawn": "retirada",
+  "projectConfirm": "Confirmar",
+  "projectConfirmed": "Contribuição confirmada.",
+  "projectDecline": "Recusar",
+  "projectWithdraw": "Retirar",
+  "projectPeople": "Pessoas",
+  "projectLinks": "Ligado a",
+  "projectAddLink": "Ligar",
+  "projectAddLinkLead": "Eventos (como o mutirão) e pedidos ou ofertas do território.",
+  "projectAddLinkEmpty": "Nenhum evento ou pedido aberto para ligar.",
+  "projectLinksEmpty": "Nada ligado ainda.",
+  "projectTimeline": "Linha do tempo",
+  "projectAddUpdate": "Registrar",
+  "projectUpdateTextLabel": "O que aconteceu",
+  "projectEvidenceLinkLabel": "Link da evidência (foto, documento — opcional)",
+  "projectClose": "Encerrar",
+  "projectCloseLead": "Ao concluir, registre o resultado e o que a comunidade aprendeu: vira memória do território.",
+  "projectComplete": "Concluir projeto",
+  "projectOutcomeLabel": "Resultado alcançado",
+  "projectLearningsLabel": "O que aprendemos (opcional)",
+  "projectCompleted": "Projeto concluído.",
+  "projectCancel": "Cancelar projeto",
+  "projectCancelled": "Projeto cancelado.",
+  "projectPeopleCount": "{count} pessoas",
+  "@projectPeopleCount": {"placeholders": {"count": {"type": "String"}}},
   "servicesCategoryTools": "Ferramentas do território",
   "statusLive": "No ar",
   "statusSoon": "Em breve",
@@ -542,7 +683,9 @@
     "placeholders": {
       "territoryName": {}
     }
-  },
+  },  "projectStepsProgress": "{done} de {total} etapas",
+  "@projectStepsProgress": {"placeholders": {"done": {"type": "String"}, "total": {"type": "String"}}},
+
   "visitorBannerSubtitle": "Confirme residência para ver posts e votar.",
   "visitorBannerCta": "Confirme residência para votar e ver conteúdo de moradores",
   "territoryMembershipHint": "Você participa como morador ou visitante.",
@@ -562,7 +705,9 @@
     "placeholders": {
       "territory": {"type": "String"}
     }
-  },
+  },  "projectOpenNeeds": "{count} necessidades em aberto",
+  "@projectOpenNeeds": {"placeholders": {"count": {"type": "String"}}},
+
   "residencyJourneyPresenceSubtitle": "Moradores acessam conteúdo restrito, votam e participam da gestão.",
   "residencyJourneyPresenceTitle": "Presença no território",
   "residencyJourneyPresenceHint": "Confirmada por GPS · privada",
@@ -671,7 +816,9 @@
     "placeholders": {
       "service": {"type": "String"}
     }
-  },
+  },  "projectUpdateStepDone": "Etapa concluída: {step}",
+  "@projectUpdateStepDone": {"placeholders": {"step": {"type": "String"}}},
+
   "comingSoonNotifyTitle": "Acompanhe o progresso",
   "comingSoonNotifyMessage": "Quando estiver no ar, você encontra aqui no hub Serviços. Sem pressa, com cuidado coletivo.",
   "comingSoonUnderstood": "Entendi",
@@ -718,7 +865,9 @@
     "placeholders": {
       "max": {}
     }
-  },
+  },  "projectUpdateContribution": "Contribuição confirmada: {what}",
+  "@projectUpdateContribution": {"placeholders": {"what": {"type": "String"}}},
+
   "composerReorderHint": "Arraste para mudar a ordem. A primeira foto é a capa.",
   "composerAddMore": "Adicionar",
   "composerAspect": "Formato",
@@ -727,19 +876,25 @@
     "placeholders": {
       "max": {}
     }
-  },
+  },  "projectWhy": "Por quê: {why}",
+  "@projectWhy": {"placeholders": {"why": {"type": "String"}}},
+
   "composerUnreadablePhotos": "{count} foto(s) não abriram (formato não suportado, como HEIC). Escolha outras.",
   "@composerUnreadablePhotos": {
     "placeholders": {
       "count": {}
     }
-  },
+  },  "projectFundRequestedNote": "Pede ao fundo do território: {note}",
+  "@projectFundRequestedNote": {"placeholders": {"note": {"type": "String"}}},
+
   "composerUploading": "Enviando fotos ({progress})…",
   "@composerUploading": {
     "placeholders": {
       "progress": {}
     }
-  },
+  },  "projectOutcome": "Resultado: {outcome}",
+  "@projectOutcome": {"placeholders": {"outcome": {"type": "String"}}},
+
   "caption": "Legenda",
   "captionHint": "Escreva uma legenda…",
   "informCaption": "Escreva uma legenda",
@@ -750,7 +905,9 @@
     "placeholders": {
       "position": {}
     }
-  },
+  },  "projectLearnings": "Aprendizado: {learnings}",
+  "@projectLearnings": {"placeholders": {"learnings": {"type": "String"}}},
+
   "composerRemovePhoto": "Tirar foto",
   "composerCover": "Capa",
   "composerAspectSquare": "Quadrado",
@@ -884,7 +1041,9 @@
     "placeholders": {
       "name": {}
     }
-  },
+  },  "projectClosedReason": "Motivo: {reason}",
+  "@projectClosedReason": {"placeholders": {"reason": {"type": "String"}}},
+
   "osDoneTitle": "Sua loja está no ar!",
   "osDoneBody": "Ela já aparece no Mercado do território.",
   "osDoneClaim": "Pedimos à curadoria para confirmar que {name} é seu.",
@@ -1114,7 +1273,9 @@
     "placeholders": {
       "name": {}
     }
-  },
+  },  "projectOfferFor": "Ajudar com: {need}",
+  "@projectOfferFor": {"placeholders": {"need": {"type": "String"}}},
+
   "osDoneClaimFailed": "Não deu para pedir o lugar agora. Você pode pedir de novo em Minha loja.",
   "osFirstProduct": "Cadastrar primeiro produto",
   "osSetupReceiving": "Configurar recebimento",
@@ -1130,7 +1291,9 @@
     "placeholders": {
       "name": {}
     }
-  },
+  },  "projectNeedProgress": "{covered} de {total} {unit}",
+  "@projectNeedProgress": {"placeholders": {"covered": {"type": "String"}, "total": {"type": "String"}, "unit": {"type": "String"}}},
+
   "placeClaimApprovedDetail": "{name}: confirmado",
   "@placeClaimApprovedDetail": {"placeholders": {"name": {"type": "String"}}},
   "territoryFeesTitle": "Taxa e divisão",

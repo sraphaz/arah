@@ -78,6 +78,18 @@ class ServicesHubScreen extends ConsumerWidget {
 
   List<_ServiceCategory> _buildCategories(AppLocalizations l10n, {bool showFinance = false}) {
     return [
+      // Ciclo territorial (FASE63+): perceber, decidir, realizar e aprender juntos, num lugar só.
+      _ServiceCategory(
+        title: l10n.servicesCategoryYourTerritory,
+        symbol: 'forest',
+        items: [
+          _ServiceItem(
+            title: l10n.projectsTitle,
+            symbol: 'forest',
+            route: '/projects',
+          ),
+        ],
+      ),
       _ServiceCategory(
         title: l10n.servicesCategoryTools,
         symbol: 'handyman',

@@ -23,7 +23,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    // Ciclo territorial no topo: Projetos (FASE63).
+    expect(find.text('Seu território'), findsOneWidget);
+    expect(find.text('Projetos'), findsOneWidget);
     expect(find.text('Ferramentas do território'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Mercado'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.text('Mercado'), findsOneWidget);
 
     // Itens "Em breve" ficam abaixo do fold no ListView lazy — rola até achar.

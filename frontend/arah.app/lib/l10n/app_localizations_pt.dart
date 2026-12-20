@@ -1338,6 +1338,483 @@ class AppLocalizationsPt extends AppLocalizations {
   String get servicesCategoryLife => 'Vida no território';
 
   @override
+  String get servicesCategoryYourTerritory => 'Seu território';
+
+  @override
+  String get projectsTitle => 'Projetos';
+
+  @override
+  String get projectsLead => 'Iniciativas de quem mora aqui para cuidar do território: quem faz, o que falta e o que já mudou.';
+
+  @override
+  String get projectsTabActive => 'Em andamento';
+
+  @override
+  String get projectsTabDone => 'Concluídos';
+
+  @override
+  String get projectsTabMine => 'Meus';
+
+  @override
+  String get projectFilterAll => 'Todos';
+
+  @override
+  String get projectCreate => 'Criar projeto';
+
+  @override
+  String get projectOnlyResidents => 'Só moradores verificados criam projetos. Você pode participar e contribuir.';
+
+  @override
+  String get projectsEmpty => 'Nenhum projeto por aqui ainda.';
+
+  @override
+  String get projectsEmptyMine => 'Você ainda não participa de nenhum projeto.';
+
+  @override
+  String get projectsEmptyHint => 'Que tal começar um? Uma margem de rio, uma horta, um mutirão.';
+
+  @override
+  String get projectCategoryRegeneration => 'Regeneração';
+
+  @override
+  String get projectCategoryCare => 'Cuidado';
+
+  @override
+  String get projectCategoryCommunity => 'Comunidade';
+
+  @override
+  String get projectCategoryEconomy => 'Economia local';
+
+  @override
+  String get projectCategoryCulture => 'Cultura';
+
+  @override
+  String get projectCategoryEducation => 'Educação';
+
+  @override
+  String get projectCategoryInfrastructure => 'Infraestrutura';
+
+  @override
+  String get projectCategoryOther => 'Outro';
+
+  @override
+  String get projectStatusProposed => 'Aguardando decisão';
+
+  @override
+  String get projectStatusActive => 'Em andamento';
+
+  @override
+  String get projectStatusCompleted => 'Concluído';
+
+  @override
+  String get projectStatusCancelled => 'Cancelado';
+
+  @override
+  String get projectStatusArchived => 'Arquivado';
+
+  @override
+  String get projectOriginPersonal => 'Pessoal';
+
+  @override
+  String get projectOriginOrganization => 'Organização';
+
+  @override
+  String get projectOriginCommunity => 'Comunitário';
+
+  @override
+  String get projectRoleLead => 'Responsável';
+
+  @override
+  String get projectRoleCollaborator => 'Colaborador';
+
+  @override
+  String get projectRoleParticipant => 'Participante';
+
+  @override
+  String get projectNeedMaterial => 'Material';
+
+  @override
+  String get projectNeedTool => 'Ferramenta';
+
+  @override
+  String get projectNeedService => 'Serviço';
+
+  @override
+  String get projectNeedKnowledge => 'Conhecimento';
+
+  @override
+  String get projectNeedTransport => 'Transporte';
+
+  @override
+  String get projectNeedVolunteers => 'Voluntários';
+
+  @override
+  String get projectNeedOther => 'Outro';
+
+  @override
+  String get projectLinkEvent => 'Evento';
+
+  @override
+  String get projectLinkDemand => 'Pedido ou oferta';
+
+  @override
+  String get projectLinkGroupBuy => 'Compra coletiva';
+
+  @override
+  String get projectLinkVoting => 'Votação';
+
+  @override
+  String get projectLinkNaturalAsset => 'Recurso natural';
+
+  @override
+  String get projectLinkPlace => 'Lugar do mapa';
+
+  @override
+  String get projectLinkAlert => 'Alerta';
+
+  @override
+  String get projectLinkUnavailable => 'Não está mais disponível';
+
+  @override
+  String get projectUpdateCreated => 'Projeto criado';
+
+  @override
+  String get projectUpdateCreatedProposed => 'Projeto proposto à curadoria';
+
+  @override
+  String get projectUpdateCompleted => 'Projeto concluído';
+
+  @override
+  String get projectUpdateCancelled => 'Projeto cancelado';
+
+  @override
+  String get projectUpdateArchived => 'Projeto arquivado';
+
+  @override
+  String get projectUpdateApproved => 'Curadoria aprovou o projeto';
+
+  @override
+  String get projectUpdateRejected => 'Curadoria recusou o projeto';
+
+  @override
+  String get projectNewTitle => 'Novo projeto';
+
+  @override
+  String get projectNewLead => 'Conte o que quer mudar no território. Etapas, necessidades e pessoas você organiza depois.';
+
+  @override
+  String get projectTitleLabel => 'Nome do projeto';
+
+  @override
+  String get projectObjectiveLabel => 'Objetivo';
+
+  @override
+  String get projectObjectiveHint => 'O que vai existir quando o projeto acabar?';
+
+  @override
+  String get projectJustificationLabel => 'Por que agora? (opcional)';
+
+  @override
+  String get projectCategoryLabel => 'Do que se trata';
+
+  @override
+  String get projectOriginLabel => 'De quem é';
+
+  @override
+  String get projectOrganizationLabel => 'Nome da organização';
+
+  @override
+  String get projectFundLabel => 'Pedir recursos do fundo do território';
+
+  @override
+  String get projectFundHelp => 'A curadoria decide antes do projeto começar. Nenhum dinheiro é movimentado pelo app por enquanto.';
+
+  @override
+  String get projectFundNoteLabel => 'O que pede ao fundo';
+
+  @override
+  String get projectResidentsOnly => 'Só moradores veem';
+
+  @override
+  String get projectPropose => 'Propor à curadoria';
+
+  @override
+  String get projectPublish => 'Criar projeto';
+
+  @override
+  String get projectFormRequired => 'Dê um nome (3+ letras) e um objetivo (10+ letras).';
+
+  @override
+  String get projectOrganizationRequired => 'Diga o nome da organização.';
+
+  @override
+  String get projectCreated => 'Projeto criado.';
+
+  @override
+  String get projectCreatedProposed => 'Projeto enviado para a curadoria decidir.';
+
+  @override
+  String get projectActionError => 'Não deu certo. Tente de novo.';
+
+  @override
+  String get projectNotFound => 'Projeto não encontrado.';
+
+  @override
+  String get projectErrorDependency => 'Conclua antes a etapa de que esta depende.';
+
+  @override
+  String get projectErrorLastLead => 'O projeto precisa de outra pessoa responsável antes de você sair.';
+
+  @override
+  String get projectErrorStale => 'Alguém mudou o projeto agora. Ele foi atualizado; tente de novo.';
+
+  @override
+  String get projectErrorAlreadyOffered => 'Você já ofereceu para esta necessidade.';
+
+  @override
+  String get projectErrorOtherTerritory => 'Isso é de outro território.';
+
+  @override
+  String get projectErrorForbidden => 'Você não pode fazer isso neste projeto.';
+
+  @override
+  String get projectProposedNotice => 'Este projeto pede recursos do fundo e aguarda a decisão da curadoria.';
+
+  @override
+  String get projectProposedCurator => 'Pede recursos do fundo: a curadoria aprova ou recusa (com motivo). Nenhum valor é movimentado.';
+
+  @override
+  String get projectApprove => 'Aprovar';
+
+  @override
+  String get projectReject => 'Recusar';
+
+  @override
+  String get projectReasonLabel => 'Motivo';
+
+  @override
+  String get projectDecided => 'Decisão registrada.';
+
+  @override
+  String get projectJoin => 'Participar';
+
+  @override
+  String get projectJoined => 'Você entrou no projeto.';
+
+  @override
+  String get projectLeave => 'Sair do projeto';
+
+  @override
+  String get projectSave => 'Salvar';
+
+  @override
+  String get projectSaved => 'Salvo.';
+
+  @override
+  String get projectFundRequested => 'Pede recursos do fundo do território.';
+
+  @override
+  String get projectSteps => 'Etapas';
+
+  @override
+  String get projectAddStep => 'Nova etapa';
+
+  @override
+  String get projectStepTitleLabel => 'O que fazer';
+
+  @override
+  String get projectStepsEmpty => 'Nenhuma etapa ainda.';
+
+  @override
+  String get projectMilestone => 'Marco';
+
+  @override
+  String get projectStepDone => 'Etapa concluída.';
+
+  @override
+  String get projectNeeds => 'Do que precisa';
+
+  @override
+  String get projectAddNeed => 'Nova necessidade';
+
+  @override
+  String get projectNeedKindQuestion => 'Do que o projeto precisa?';
+
+  @override
+  String get projectNeedTitleLabel => 'O quê';
+
+  @override
+  String get projectNeedQuantityLabel => 'Quantidade';
+
+  @override
+  String get projectNeedUnitLabel => 'Unidade (opcional)';
+
+  @override
+  String get projectNeedsEmpty => 'Nenhuma necessidade registrada.';
+
+  @override
+  String get projectNeedCovered => 'Atendida';
+
+  @override
+  String get projectNeedCancel => 'Remover';
+
+  @override
+  String get projectOffer => 'Posso ajudar';
+
+  @override
+  String get projectOfferGeneral => 'Oferecer outra ajuda';
+
+  @override
+  String get projectOfferDescriptionLabel => 'O que você oferece';
+
+  @override
+  String get projectOfferSend => 'Oferecer';
+
+  @override
+  String get projectOfferSent => 'Oferta enviada ao projeto.';
+
+  @override
+  String get projectContributions => 'Contribuições';
+
+  @override
+  String get projectContributionOffered => 'oferecida';
+
+  @override
+  String get projectContributionConfirmed => 'confirmada';
+
+  @override
+  String get projectContributionDeclined => 'recusada';
+
+  @override
+  String get projectContributionWithdrawn => 'retirada';
+
+  @override
+  String get projectConfirm => 'Confirmar';
+
+  @override
+  String get projectConfirmed => 'Contribuição confirmada.';
+
+  @override
+  String get projectDecline => 'Recusar';
+
+  @override
+  String get projectWithdraw => 'Retirar';
+
+  @override
+  String get projectPeople => 'Pessoas';
+
+  @override
+  String get projectLinks => 'Ligado a';
+
+  @override
+  String get projectAddLink => 'Ligar';
+
+  @override
+  String get projectAddLinkLead => 'Eventos (como o mutirão) e pedidos ou ofertas do território.';
+
+  @override
+  String get projectAddLinkEmpty => 'Nenhum evento ou pedido aberto para ligar.';
+
+  @override
+  String get projectLinksEmpty => 'Nada ligado ainda.';
+
+  @override
+  String get projectTimeline => 'Linha do tempo';
+
+  @override
+  String get projectAddUpdate => 'Registrar';
+
+  @override
+  String get projectUpdateTextLabel => 'O que aconteceu';
+
+  @override
+  String get projectEvidenceLinkLabel => 'Link da evidência (foto, documento — opcional)';
+
+  @override
+  String get projectClose => 'Encerrar';
+
+  @override
+  String get projectCloseLead => 'Ao concluir, registre o resultado e o que a comunidade aprendeu: vira memória do território.';
+
+  @override
+  String get projectComplete => 'Concluir projeto';
+
+  @override
+  String get projectOutcomeLabel => 'Resultado alcançado';
+
+  @override
+  String get projectLearningsLabel => 'O que aprendemos (opcional)';
+
+  @override
+  String get projectCompleted => 'Projeto concluído.';
+
+  @override
+  String get projectCancel => 'Cancelar projeto';
+
+  @override
+  String get projectCancelled => 'Projeto cancelado.';
+
+  @override
+  String projectPeopleCount(String count) {
+    return '${count} pessoas';
+  }
+  @override
+  String projectStepsProgress(String done, String total) {
+    return '${done} de ${total} etapas';
+  }
+  @override
+  String projectOpenNeeds(String count) {
+    return '${count} necessidades em aberto';
+  }
+  @override
+  String projectUpdateStepDone(String step) {
+    return 'Etapa concluída: ${step}';
+  }
+  @override
+  String projectUpdateContribution(String what) {
+    return 'Contribuição confirmada: ${what}';
+  }
+  @override
+  String projectWhy(String why) {
+    return 'Por quê: ${why}';
+  }
+  @override
+  String projectFundRequestedNote(String note) {
+    return 'Pede ao fundo do território: ${note}';
+  }
+  @override
+  String projectOutcome(String outcome) {
+    return 'Resultado: ${outcome}';
+  }
+  @override
+  String projectLearnings(String learnings) {
+    return 'Aprendizado: ${learnings}';
+  }
+  @override
+  String projectClosedReason(String reason) {
+    return 'Motivo: ${reason}';
+  }
+  @override
+  String projectOfferFor(String need) {
+    return 'Ajudar com: ${need}';
+  }
+  @override
+  String projectNeedProgress(String covered, String total, String unit) {
+    return '${covered} de ${total} ${unit}';
+  }
+
+
+
+
+
+
+
+
+
+
+
+
+  @override
   String get servicesCategoryTools => 'Ferramentas do território';
 
   @override

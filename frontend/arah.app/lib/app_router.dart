@@ -29,6 +29,8 @@ import 'features/deliveries/presentation/deliveries_screen.dart';
 import 'features/founding/presentation/founding_journey_screen.dart';
 import 'features/deliveries/presentation/delivery_detail_screen.dart';
 import 'features/demands/presentation/demands_screen.dart';
+import 'features/projects/presentation/project_detail_screen.dart';
+import 'features/projects/presentation/projects_screen.dart';
 import 'features/demands/presentation/trades_screen.dart';
 import 'features/metrics/presentation/metrics_screen.dart';
 import 'features/territory_finance/presentation/territory_finance_screen.dart';
@@ -108,7 +110,7 @@ String initialLocationFor(Uri base) {
       return '/marketplace';
     case 'events' || 'alerts' || 'marketplace' || 'reset-password' || 'confirm-email' || 'wallet':
       return '/${segments.join('/')}$query';
-    case 'chat' || 'group-buys' || 'stays' || 'deliveries' || 'demands' || 'people':
+    case 'chat' || 'group-buys' || 'stays' || 'deliveries' || 'demands' || 'people' || 'projects':
       return segments.length > 1 ? '/$first/${segments[1]}' : '/$first';
     default:
       return '/';
@@ -455,6 +457,14 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       _fadeRoute(
         path: '/demands',
         builder: (_, __) => const DemandsScreen(),
+      ),
+      _fadeRoute(
+        path: '/projects',
+        builder: (_, __) => const ProjectsScreen(),
+      ),
+      _fadeRoute(
+        path: '/projects/:projectId',
+        builder: (_, state) => ProjectDetailScreen(projectId: state.pathParameters['projectId'] ?? ''),
       ),
       _fadeRoute(
         path: '/demands/:demandId',

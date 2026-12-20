@@ -1,6 +1,7 @@
 using Arah.Application.Interfaces;
 using Arah.Application.Services;
 using Arah.Application.Services.Projects;
+using Arah.Domain.Demands;
 using Arah.Domain.Events;
 using Arah.Domain.Membership;
 using Arah.Domain.Projects;
@@ -24,6 +25,7 @@ public sealed class TerritoryProjectServiceTests
         InMemoryMembershipCapabilityRepository Capabilities,
         InMemoryUserRepository Users,
         TerritoryProjectMemory Store,
+        InMemorySharedStore Shared,
         Guid TerritoryId);
 
     private static Fixture Create()
@@ -51,7 +53,7 @@ public sealed class TerritoryProjectServiceTests
             new InMemoryVotingRepository(shared),
             new InMemoryNaturalAssetRepository(data),
             new InMemoryHealthAlertRepository(data));
-        return new Fixture(service, data, memberships, capabilities, users, store, Guid.NewGuid());
+        return new Fixture(service, data, memberships, capabilities, users, store, shared, Guid.NewGuid());
     }
 
     private static async Task<Guid> PersonAsync(Fixture f, string name, MembershipRole? role, ResidencyVerification verification = ResidencyVerification.GeoVerified)
@@ -366,5 +368,34 @@ public sealed class TerritoryProjectServiceTests
         Assert.Equal(3, stored!.Participants.Count);
         // Gravar com versão antiga não passa.
         Assert.False(await f.Store.SaveAsync(stored, stored.Version - 1, Ct));
+    }
+
+    [Fact]
+    public async Task HiddenProjects_StayHiddenThroughActions_AndRestrictedLinksHideTheirTitle()
+    {
+        var f = Create();
+        var ana = await ResidentAsync(f, "Ana");
+        var visitor = await PersonAsync(f, "Visitante", MembershipRole.Visitor);
+        var residentsOnly = await CreatedAsync(f, ana, Input(visibility: ProjectVisibility.ResidentsOnly));
+
+        // Sair de um projeto que não vê não devolve o projeto (nem como "sem mudança").
+        Assert.Equal(ProjectError.NotFound, (await f.Service.LeaveAsync(visitor, f.TerritoryId, residentsOnly.Id, Ct)).Error);
+        Assert.Equal(ProjectError.NotFound, (await f.Service.WithdrawContributionAsync(visitor, f.TerritoryId, residentsOnly.Id, Guid.NewGuid(), Ct)).Error);
+
+        var open = await CreatedAsync(f, ana);
+        var neighborsOnly = new Demand(Guid.NewGuid(), f.TerritoryId, ana, DemandKind.Item, "Pedido só para vizinhos", "", null, null, null,
+            DemandVisibility.ResidentsOnly, DemandStatus.Active, null, DateTime.UtcNow, DateTime.UtcNow);
+        await new InMemoryDemandRepository(f.Shared).AddAsync(neighborsOnly, Ct);
+        await f.Service.AddLinkAsync(ana, f.TerritoryId, open.Id, ProjectLinkKind.Demand, neighborsOnly.Id, Ct);
+
+        var asVisitor = await f.Service.GetAsync(visitor, f.TerritoryId, open.Id, Ct);
+        var asAnonymous = await f.Service.GetAsync(null, f.TerritoryId, open.Id, Ct);
+        var asResident = await f.Service.GetAsync(ana, f.TerritoryId, open.Id, Ct);
+
+        var hidden = Assert.Single(asVisitor.Project!.Links);
+        Assert.False(hidden.Available);
+        Assert.Null(hidden.Title);
+        Assert.Null(Assert.Single(asAnonymous.Project!.Links).Title);
+        Assert.Equal("Pedido só para vizinhos", Assert.Single(asResident.Project!.Links).Title);
     }
 }

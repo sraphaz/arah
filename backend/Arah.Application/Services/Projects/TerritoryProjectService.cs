@@ -1098,10 +1098,10 @@ public sealed class TerritoryProjectService
             if (available && target!.Value.Audience != LinkAudience.Everyone)
             {
                 // O título segue a regra de quem pode ver do domínio de origem (ex.: pedido "só moradores").
-                viewerIsCurator ??= viewerUserId is { } c && await IsCuratorAsync(c, project.TerritoryId, cancellationToken);
+                viewerIsCurator ??= viewerUserId is { } linkViewer && await IsCuratorAsync(linkViewer, project.TerritoryId, cancellationToken);
                 if (target.Value.Audience == LinkAudience.Residents)
                 {
-                    viewerIsResident ??= viewerUserId is { } r && await _access.IsResidentAsync(r, project.TerritoryId, cancellationToken);
+                    viewerIsResident ??= viewerUserId is { } linkResident && await _access.IsResidentAsync(linkResident, project.TerritoryId, cancellationToken);
                     available = viewerIsResident.Value || viewerIsCurator.Value;
                 }
                 else

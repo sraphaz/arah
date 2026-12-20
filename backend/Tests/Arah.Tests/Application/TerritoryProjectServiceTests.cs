@@ -144,11 +144,15 @@ public sealed class TerritoryProjectServiceTests
         var anonymous = await f.Service.ListAsync(null, f.TerritoryId, null, null, 0, 20, Ct);
         var proposedForResident = await f.Service.ListAsync(ana, f.TerritoryId, new[] { ProjectStatus.Proposed }, null, 0, 20, Ct);
         var proposedForCurator = await f.Service.ListAsync(curator, f.TerritoryId, new[] { ProjectStatus.Proposed }, null, 0, 20, Ct);
+        var bia = await ResidentAsync(f, "Bia");
+        var proposedForOtherResident = await f.Service.ListAsync(bia, f.TerritoryId, new[] { ProjectStatus.Proposed }, null, 0, 20, Ct);
 
         Assert.Equal(1, forVisitor.Total);
         Assert.Equal(1, anonymous.Total);
         Assert.Equal(2, forResident.Total);
-        Assert.Equal(0, proposedForResident.Total);
+        // Fora da curadoria, a lista de propostos traz só os que a pessoa lidera.
+        Assert.Equal(proposed.Id, Assert.Single(proposedForResident.Items).Project.Id);
+        Assert.Equal(0, proposedForOtherResident.Total);
         Assert.Equal(proposed.Id, Assert.Single(proposedForCurator.Items).Project.Id);
         Assert.Equal(ProjectStatus.Proposed, proposed.Status);
         // A proponente vê o proposto pelos "meus projetos" e pelo detalhe.

@@ -28,7 +28,7 @@ acceptance:
     when: "Quando um membro entra ou sai do projeto"
     then: "entra como participante (uma vez só, repetir não duplica); sai quando quiser; o último responsável não pode sair; responsável promove a colaborador ou responsável e retira participantes"
     status: covered
-    covered_by: "FullyQualifiedName~TerritoryProjectServiceTests.Members_JoinOnce_Leave_AndTheLastLeadStays"
+    covered_by: "FullyQualifiedName~TerritoryProjectServiceTests.Members_JoinOnce_Leave_AndTheLastLeadStays|FullyQualifiedName~TerritoryProjectsApiTests.Lead_OrganizesThroughHttp"
   - id: AC-F63-4
     when: "Quando o responsável organiza etapas e tarefas"
     then: "cria marcos e tarefas com ordem, prazo, responsável e dependência de outra etapa do mesmo projeto; não conclui etapa cuja dependência está aberta (409); quem recebeu a tarefa também pode concluí-la; cada conclusão entra na linha do tempo"
@@ -48,7 +48,7 @@ acceptance:
     when: "Quando o projeto registra atividade, evidência e encerramento"
     then: "nota e evidência entram na linha do tempo e não se apagam; concluir exige resultado e aceita aprendizado; cancelar exige motivo; curadoria arquiva encerrados; edição concorrente com versão antiga dá 409"
     status: covered
-    covered_by: "FullyQualifiedName~TerritoryProjectServiceTests.Timeline_Evidence_Completion_AndStaleVersion|FullyQualifiedName~TerritoryProjectServiceTests.ConcurrentJoins_BothLand_BecauseStaleWritesAreRetried|FullyQualifiedName~TerritoryProjectStorageTests"
+    covered_by: "FullyQualifiedName~TerritoryProjectServiceTests.Timeline_Evidence_Completion_AndStaleVersion|FullyQualifiedName~TerritoryProjectServiceTests.StaleWrite_IsRetriedOnTheNewState_AndNoJoinIsLost|FullyQualifiedName~TerritoryProjectStorageTests"
   - id: AC-F63-8
     when: "Quando um projeto comunitário pede recursos do fundo"
     then: "fica proposto até a curadoria eleita ou a administração aprovar (vira ativo) ou recusar com motivo (vira cancelado); ninguém mais decide; a decisão entra na linha do tempo; nenhum valor é movimentado"
@@ -68,11 +68,11 @@ acceptance:
     when: "Quando a administração cria a demonstração do Rio do Peixe"
     then: "alertas confirmados, pedidos parecidos de mudas, oferta do viveiro, mutirão, projeto de mata ciliar com etapas, necessidades, contribuições e vínculos, projeto concluído com aprendizado e viveiro que pede o fundo aparecem marcados \"(demonstração)\"; só a administração cria; não duplica; a Visão do território mostra o ciclo"
     status: covered
-    covered_by: "FullyQualifiedName~TerritoryCycleDemoServiceTests"
+    covered_by: "FullyQualifiedName~TerritoryCycleDemoServiceTests|FullyQualifiedName~TerritoryInsightsApiTests"
 
 harness:
   commands:
-    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~TerritoryProject"
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~TerritoryProject|FullyQualifiedName~TerritoryCycleDemo"
   agents:
     - backend
     - flutter

@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart';
+
 import '../../../core/design_system.dart';
 import '../../../l10n/app_localizations.dart';
 
@@ -137,6 +139,6 @@ String projectUpdateSymbol(String kind) => switch (kind) {
       _ => 'chat',
     };
 
-/// Quantidade sem ",0" quando é inteira.
-String projectQuantity(double value) =>
-    value == value.roundToDouble() ? value.toStringAsFixed(0) : value.toStringAsFixed(2).replaceAll('.', ',');
+/// Quantidade no formato do idioma, sem casas decimais quando é inteira.
+String projectQuantity(double value, String locale) =>
+    NumberFormat.decimalPatternDigits(locale: locale, decimalDigits: value == value.roundToDouble() ? 0 : 2).format(value);

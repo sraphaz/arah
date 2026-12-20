@@ -1596,6 +1596,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get projectsEmptyHint => 'Que tal começar um? Uma margem de rio, uma horta, um mutirão.';
 
   @override
+  String projectsMore(String count) {
+    return 'Ver mais (${count})';
+  }
+
+  @override
   String get projectCategoryRegeneration => 'Regeneração';
 
   @override
@@ -1942,6 +1947,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get projectTimeline => 'Linha do tempo';
+
+  @override
+  String projectTimelineAll(String count) {
+    return 'Ver tudo (${count})';
+  }
 
   @override
   String get projectAddUpdate => 'Registrar';

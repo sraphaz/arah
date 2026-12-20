@@ -42,13 +42,19 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     final key = _key();
     if (key == null || _busy) return;
     final l10n = AppLocalizations.of(context)!;
+    // O container vive além da tela: se a pessoa sair antes da resposta, as listas ainda se atualizam.
+    final container = ProviderScope.containerOf(context, listen: false);
     setState(() => _busy = true);
     try {
       await action(key.territoryId);
-      ref.invalidate(projectDetailProvider(key));
-      ref.invalidate(projectsListProvider);
+      container.invalidate(projectDetailProvider(key));
+      container.invalidate(projectsListProvider);
       if (mounted && success != null) showSuccessSnackBar(context, success);
     } catch (e) {
+      // Outra pessoa mudou o projeto agora: recarrega para a próxima tentativa partir do estado novo.
+      if (e is ApiException && (e.code == 'stale_version' || e.code == 'busy')) {
+        container.invalidate(projectDetailProvider(key));
+      }
       if (mounted) showErrorSnackBar(context, _errorMessage(l10n, e));
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -160,7 +166,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
           loading: _busy,
           onPressed: _busy ? null : () => _run((t) => repo.join(t, project.id), success: l10n.projectJoined),
         ),
-      if (project.isParticipant && !project.isLead && !project.isClosed)
+      if (project.isParticipant && !project.isClosed && (!project.isLead || project.participants.where((p) => p.role == 'Lead').length > 1))
         ArahButton(
           label: l10n.projectLeave,
           symbol: 'logout',
@@ -451,6 +457,7 @@ class _NeedsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final repo = ref.read(projectsRepositoryProvider);
+    final myUserId = ref.watch(currentUserIdProvider);
     final canOffer = project.isActive && (project.isParticipant || project.canJoin);
     return _Section(
       title: l10n.projectNeeds,
@@ -474,7 +481,7 @@ class _NeedsSection extends ConsumerWidget {
                         children: [
                           Text(need.title, style: context.type.itemTitle),
                           Text(
-                            l10n.projectNeedProgress(projectQuantity(need.coveredQuantity), projectQuantity(need.quantity), need.unit ?? ''),
+                            l10n.projectNeedProgress(projectQuantity(need.coveredQuantity, l10n.localeName), projectQuantity(need.quantity, l10n.localeName), need.unit ?? ''),
                             style: context.type.small,
                           ),
                         ],
@@ -523,7 +530,7 @@ class _NeedsSection extends ConsumerWidget {
               leading: const ArahIconTile(symbol: 'volunteer_activism', tone: ArahTone.canopy),
               title: c.description,
               subtitle: '${c.displayName} · ${_contributionStatus(l10n, c.status)}',
-              trailing: c.isOffered && project.canManage
+              trailing: c.isOffered && project.canManage && c.userId != myUserId
                   ? Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -541,7 +548,7 @@ class _NeedsSection extends ConsumerWidget {
                         ),
                       ],
                     )
-                  : (c.isOffered && !project.canManage
+                  : (c.isOffered && c.userId == myUserId
                       ? ArahButton(
                           label: l10n.projectWithdraw,
                           kind: ArahButtonKind.ghost,
@@ -675,7 +682,7 @@ class _LinksSection extends ConsumerWidget {
   }
 }
 
-class _TimelineSection extends ConsumerWidget {
+class _TimelineSection extends ConsumerStatefulWidget {
   const _TimelineSection({required this.project, required this.busy, required this.onRun});
 
   final ProjectDetail project;
@@ -683,7 +690,18 @@ class _TimelineSection extends ConsumerWidget {
   final _Runner onRun;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_TimelineSection> createState() => _TimelineSectionState();
+}
+
+class _TimelineSectionState extends ConsumerState<_TimelineSection> {
+  static const _firstPage = 30;
+  bool _all = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final project = widget.project;
+    final busy = widget.busy;
+    final onRun = widget.onRun;
     final l10n = AppLocalizations.of(context)!;
     final canWrite = project.isParticipant && (project.isActive || project.status == 'Completed');
     return _Section(
@@ -703,12 +721,18 @@ class _TimelineSection extends ConsumerWidget {
             }
           : null,
       children: [
-        for (final u in project.updates.take(30))
+        for (final u in _all ? project.updates : project.updates.take(_firstPage))
           ArahListItem(
             leading: ArahIconTile(symbol: projectUpdateSymbol(u.kind), tone: u.kind == 'Evidence' ? ArahTone.water : ArahTone.neutral),
             title: projectUpdateText(l10n, u.kind, u.text),
             subtitle: '${u.authorName} · ${relativeTimeLabel(context, u.createdAt)}'
                 '${u.evidenceUrl != null ? ' · ${u.evidenceUrl}' : ''}',
+          ),
+        if (!_all && project.updates.length > _firstPage)
+          ArahButton(
+            label: l10n.projectTimelineAll('${project.updates.length}'),
+            kind: ArahButtonKind.ghost,
+            onPressed: () => setState(() => _all = true),
           ),
       ],
     );

@@ -104,6 +104,8 @@ void main() {
     expect(initialLocationFor(Uri.parse('https://app.arah.example/#/home')), '/');
     expect(initialLocationFor(Uri.parse('https://app.arah.example/events/e1')), '/events');
     expect(initialLocationFor(Uri.parse('https://app.arah.example/orders/o1')), '/marketplace');
+    expect(initialLocationFor(Uri.parse('https://app.arah.example/insights')), '/insights');
+    expect(initialLocationFor(Uri.parse('https://app.arah.example/projects/p1')), '/projects/p1');
     expect(initialLocationFor(Uri.parse('https://app.arah.example/stays/s1')), '/stays/s1');
     expect(initialLocationFor(Uri.parse('https://app.arah.example/whatever')), '/');
   });

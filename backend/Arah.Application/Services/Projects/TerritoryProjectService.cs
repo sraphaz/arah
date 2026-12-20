@@ -81,6 +81,9 @@ public sealed record ProjectLinkView(ProjectLink Link, string? Title, bool Avail
 
 public sealed record ProjectUpdateView(ProjectUpdate Update, string AuthorName);
 
+/// <summary>Resultado da saída de uma conta excluída: projetos mudados, cancelados e os que ainda faltam (tentar de novo).</summary>
+public sealed record ProjectRetirement(int Changed, int Cancelled, int Unfinished);
+
 /// <summary>Projetos para os Insights: amostra dos ativos e totais exatos por situação.</summary>
 public sealed record ProjectInsightSource(
     IReadOnlyList<TerritoryProject> Active,
@@ -176,12 +179,23 @@ public sealed class TerritoryProjectService
     {
         var isResident = viewerUserId is { } v && await _access.IsResidentAsync(v, territoryId, cancellationToken);
         var isCurator = viewerUserId is { } c && await IsCuratorAsync(c, territoryId, cancellationToken);
-        var wanted = (statuses is { Count: > 0 } ? statuses : new[] { ProjectStatus.Active })
+        var requested = statuses is { Count: > 0 } ? statuses : new[] { ProjectStatus.Active };
+        var wanted = requested
             .Where(s => s != ProjectStatus.Proposed || isCurator)
             .Distinct()
             .ToList();
         if (wanted.Count == 0)
         {
+            // Quem não é da curadoria pedindo só os propostos vê os que ela mesma propôs.
+            if (viewerUserId is { } proposer && requested.Contains(ProjectStatus.Proposed))
+            {
+                var own = (await _store.ListByParticipantAsync(proposer, territoryId, cancellationToken))
+                    .Where(p => p.Status == ProjectStatus.Proposed && p.IsLead(proposer)
+                        && (category is null || p.Category == category))
+                    .ToList();
+                return (own.Skip(Math.Max(0, skip)).Take(Math.Clamp(take, 1, 50)).Select(p => Summary(p, proposer)).ToList(), own.Count);
+            }
+
             return (Array.Empty<ProjectSummaryView>(), 0);
         }
 
@@ -509,7 +523,8 @@ public sealed class TerritoryProjectService
                 return Task.FromResult(Fail(ProjectError.NotFound, "step_not_found"));
             }
 
-            if (!project.IsLead(userId) && step.AssigneeUserId != userId)
+            // Quem recebeu a tarefa só a muda enquanto está no projeto.
+            if (!project.IsLead(userId) && (step.AssigneeUserId != userId || project.ParticipantOf(userId) is null))
             {
                 return Task.FromResult(Fail(ProjectError.Forbidden, "leads_or_assignee_only"));
             }
@@ -555,7 +570,7 @@ public sealed class TerritoryProjectService
             var invalid = Text(input.Title, 3, 140, "title")
                 ?? Check(input.Description is null || input.Description.Trim().Length <= 1000, "description_too_long")
                 ?? Check(Enum.IsDefined(input.Kind), "invalid_enum")
-                ?? Check(input.Quantity > 0 && input.Quantity <= 1_000_000, "invalid_quantity")
+                ?? Check(decimal.Round(input.Quantity, 2) > 0 && input.Quantity <= 1_000_000, "invalid_quantity")
                 ?? Check(input.Unit is null || input.Unit.Trim().Length <= 30, "unit_too_long")
                 ?? Check(project.Needs.Count < MaxNeeds, "too_many_needs");
             if (invalid is not null)
@@ -624,7 +639,7 @@ public sealed class TerritoryProjectService
             }
 
             var invalid = Text(description, 3, 1000, "description")
-                ?? Check(quantity is null || (quantity > 0 && quantity <= 1_000_000), "invalid_quantity")
+                ?? Check(quantity is null || (decimal.Round(quantity.Value, 2) > 0 && quantity <= 1_000_000), "invalid_quantity")
                 ?? Check(project.Contributions.Count < MaxContributions, "too_many_contributions");
             if (invalid is not null)
             {
@@ -685,6 +700,12 @@ public sealed class TerritoryProjectService
                 return Task.FromResult(Fail(ProjectError.Conflict, "already_decided"));
             }
 
+            if (confirm && project.ParticipantOf(contribution.UserId) is null && project.Participants.Count >= MaxParticipants)
+            {
+                // Confirmar põe a pessoa no projeto: sem vaga, não confirma pela metade.
+                return Task.FromResult(Fail(ProjectError.Conflict, "too_many_participants"));
+            }
+
             contribution.Status = confirm ? ProjectContributionStatus.Confirmed : ProjectContributionStatus.Declined;
             contribution.DecidedAtUtc = now;
             if (!confirm)
@@ -694,14 +715,15 @@ public sealed class TerritoryProjectService
 
             if (contribution.NeedId is { } needId && project.Needs.FirstOrDefault(n => n.Id == needId) is { } need)
             {
-                need.CoveredQuantity += contribution.Quantity ?? need.Quantity - need.CoveredQuantity;
+                // Sem quantidade: cobre o que faltava (nunca diminui o que já estava coberto).
+                need.CoveredQuantity += contribution.Quantity ?? Math.Max(0, need.Quantity - need.CoveredQuantity);
                 if (need.CoveredQuantity >= need.Quantity && need.Status == ProjectNeedStatus.Open)
                 {
                     need.Status = ProjectNeedStatus.Covered;
                 }
             }
 
-            if (project.ParticipantOf(contribution.UserId) is null && project.Participants.Count < MaxParticipants)
+            if (project.ParticipantOf(contribution.UserId) is null)
             {
                 project.Participants.Add(new ProjectParticipant { UserId = contribution.UserId, Role = ProjectRole.Participant, JoinedAtUtc = now });
             }
@@ -944,16 +966,18 @@ public sealed class TerritoryProjectService
     /// passa para quem está há mais tempo (colaboradores primeiro); se não sobrou ninguém, o projeto em andamento é
     /// cancelado. A linha do tempo fica (o nome da conta é anonimizado à parte). Devolve (saídas, cancelados).
     /// </summary>
-    public async Task<(int Left, int Cancelled)> RetireAccountAsync(Guid userId, CancellationToken cancellationToken)
+    public async Task<ProjectRetirement> RetireAccountAsync(Guid userId, CancellationToken cancellationToken)
     {
-        int left = 0, cancelled = 0;
+        int left = 0, cancelled = 0, unfinished = 0;
         foreach (var listed in await _store.ListInvolvingAsync(userId, cancellationToken))
         {
-            for (var attempt = 0; attempt < SaveAttempts; attempt++)
+            var done = false;
+            for (var attempt = 0; attempt < SaveAttempts && !done; attempt++)
             {
                 var project = await _store.GetAsync(listed.Id, cancellationToken);
                 if (project is null)
                 {
+                    done = true;
                     break;
                 }
 
@@ -968,14 +992,16 @@ public sealed class TerritoryProjectService
                     changed = true;
                 }
 
+                // Tarefas atribuídas à pessoa ficam sem responsável mesmo que ela já tenha saído do projeto antes.
+                foreach (var step in project.Steps.Where(x => x.AssigneeUserId == userId))
+                {
+                    step.AssigneeUserId = null;
+                    changed = true;
+                }
+
                 if (project.ParticipantOf(userId) is { } me)
                 {
                     project.Participants.Remove(me);
-                    foreach (var step in project.Steps.Where(x => x.AssigneeUserId == userId))
-                    {
-                        step.AssigneeUserId = null;
-                    }
-
                     if (me.Role == ProjectRole.Lead && project.Participants.All(x => x.Role != ProjectRole.Lead))
                     {
                         var heir = project.Participants
@@ -999,6 +1025,7 @@ public sealed class TerritoryProjectService
 
                 if (!changed)
                 {
+                    done = true;
                     break;
                 }
 
@@ -1007,12 +1034,15 @@ public sealed class TerritoryProjectService
                 {
                     left++;
                     if (wasCancelled) cancelled++;
-                    break;
+                    done = true;
                 }
             }
+
+            // Edições simultâneas venceram as tentativas: a exclusão da conta precisa tentar de novo.
+            if (!done) unfinished++;
         }
 
-        return (left, cancelled);
+        return new ProjectRetirement(left, cancelled, unfinished);
     }
 
     // ---------------------------------------------------------------- apoio
@@ -1123,8 +1153,10 @@ public sealed class TerritoryProjectService
     private enum LinkAudience
     {
         Everyone = 0,
-        Residents = 1,
-        Curators = 2
+        /// <summary>Membros do território com conta (pedidos, compras coletivas e votações não aparecem para quem é de fora).</summary>
+        Members = 1,
+        Residents = 2,
+        Curators = 3
     }
 
     /// <summary>Território, título e público do alvo de um vínculo; nulo se não existe.</summary>
@@ -1139,15 +1171,15 @@ public sealed class TerritoryProjectService
             case ProjectLinkKind.Demand:
                 var demand = await _demands.GetByIdAsync(targetId, cancellationToken);
                 return demand is null ? null : (demand.TerritoryId, demand.Title,
-                    demand.Visibility == DemandVisibility.ResidentsOnly ? LinkAudience.Residents : LinkAudience.Everyone);
+                    demand.Visibility == DemandVisibility.ResidentsOnly ? LinkAudience.Residents : LinkAudience.Members);
             case ProjectLinkKind.GroupBuy:
                 var groupBuy = await _groupBuys.GetByIdAsync(targetId, cancellationToken);
-                return groupBuy is null ? null : (groupBuy.TerritoryId, groupBuy.Title, LinkAudience.Everyone);
+                return groupBuy is null ? null : (groupBuy.TerritoryId, groupBuy.Title, LinkAudience.Members);
             case ProjectLinkKind.Voting:
                 var voting = await _votings.GetByIdAsync(targetId, cancellationToken);
                 return voting is null ? null : (voting.TerritoryId, voting.Title, voting.Visibility switch
                 {
-                    VotingVisibility.AllMembers => LinkAudience.Everyone,
+                    VotingVisibility.AllMembers => LinkAudience.Members,
                     VotingVisibility.ResidentsOnly => LinkAudience.Residents,
                     _ => LinkAudience.Curators
                 });
@@ -1191,6 +1223,7 @@ public sealed class TerritoryProjectService
         var links = new List<ProjectLinkView>(project.Links.Count);
         bool? viewerIsResident = null;
         bool? viewerIsCurator = null;
+        bool? viewerIsMember = null;
         foreach (var link in project.Links)
         {
             var target = await ResolveTargetAsync(link.Kind, link.TargetId, cancellationToken);
@@ -1200,7 +1233,13 @@ public sealed class TerritoryProjectService
             {
                 // O título segue a regra de quem pode ver do domínio de origem (ex.: pedido "só moradores").
                 viewerIsCurator ??= viewerUserId is { } linkViewer && await IsCuratorAsync(linkViewer, project.TerritoryId, cancellationToken);
-                if (target.Value.Audience == LinkAudience.Residents)
+                if (target.Value.Audience == LinkAudience.Members)
+                {
+                    viewerIsMember ??= viewerUserId is { } linkMember
+                        && await _access.GetRoleAsync(linkMember, project.TerritoryId, cancellationToken) is not null;
+                    available = viewerIsMember.Value || viewerIsCurator.Value;
+                }
+                else if (target.Value.Audience == LinkAudience.Residents)
                 {
                     viewerIsResident ??= viewerUserId is { } linkResident && await _access.IsResidentAsync(linkResident, project.TerritoryId, cancellationToken);
                     available = viewerIsResident.Value || viewerIsCurator.Value;

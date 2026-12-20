@@ -26,6 +26,7 @@ public sealed class TerritoryProjectServiceTests
         InMemoryUserRepository Users,
         TerritoryProjectMemory Store,
         InMemorySharedStore Shared,
+        AccessEvaluator Access,
         Guid TerritoryId);
 
     private static Fixture Create()
@@ -53,7 +54,7 @@ public sealed class TerritoryProjectServiceTests
             new InMemoryVotingRepository(shared),
             new InMemoryNaturalAssetRepository(data),
             new InMemoryHealthAlertRepository(data));
-        return new Fixture(service, data, memberships, capabilities, users, store, shared, Guid.NewGuid());
+        return new Fixture(service, data, memberships, capabilities, users, store, shared, access, Guid.NewGuid());
     }
 
     private static async Task<Guid> PersonAsync(Fixture f, string name, MembershipRole? role, ResidencyVerification verification = ResidencyVerification.GeoVerified)
@@ -351,21 +352,69 @@ public sealed class TerritoryProjectServiceTests
         Assert.Equal("Sem recursos no fundo este ano", no.Project.Project.CloseReason);
     }
 
+    /// <summary>Na primeira gravação, outra pessoa entra no projeto antes (grava por fora): força a versão velha.</summary>
+    private sealed class RacingStore : ITerritoryProjectStore
+    {
+        private readonly TerritoryProjectMemory _inner;
+        private readonly Guid _intruder;
+        private bool _raced;
+
+        public RacingStore(TerritoryProjectMemory inner, Guid intruder)
+        {
+            _inner = inner;
+            _intruder = intruder;
+        }
+
+        public int Saves { get; private set; }
+
+        public Task AddAsync(TerritoryProject project, CancellationToken cancellationToken) => _inner.AddAsync(project, cancellationToken);
+
+        public Task<TerritoryProject?> GetAsync(Guid projectId, CancellationToken cancellationToken) => _inner.GetAsync(projectId, cancellationToken);
+
+        public async Task<bool> SaveAsync(TerritoryProject project, int expectedVersion, CancellationToken cancellationToken)
+        {
+            Saves++;
+            if (!_raced)
+            {
+                _raced = true;
+                var other = (await _inner.GetAsync(project.Id, cancellationToken))!;
+                other.Participants.Add(new ProjectParticipant { UserId = _intruder, Role = ProjectRole.Participant, JoinedAtUtc = DateTime.UtcNow });
+                Assert.True(await _inner.SaveAsync(other, other.Version, cancellationToken));
+            }
+
+            return await _inner.SaveAsync(project, expectedVersion, cancellationToken);
+        }
+
+        public Task<(IReadOnlyList<TerritoryProject> Items, int Total)> ListAsync(Guid territoryId, TerritoryProjectQuery query, CancellationToken cancellationToken) =>
+            _inner.ListAsync(territoryId, query, cancellationToken);
+
+        public Task<IReadOnlyList<TerritoryProject>> ListByParticipantAsync(Guid userId, Guid territoryId, CancellationToken cancellationToken) =>
+            _inner.ListByParticipantAsync(userId, territoryId, cancellationToken);
+
+        public Task<IReadOnlyList<TerritoryProject>> ListInvolvingAsync(Guid userId, CancellationToken cancellationToken) =>
+            _inner.ListInvolvingAsync(userId, cancellationToken);
+    }
+
     [Fact]
-    public async Task ConcurrentJoins_BothLand_BecauseStaleWritesAreRetried()
+    public async Task StaleWrite_IsRetriedOnTheNewState_AndNoJoinIsLost()
     {
         var f = Create();
         var ana = await ResidentAsync(f, "Ana");
         var bia = await ResidentAsync(f, "Bia");
         var caio = await ResidentAsync(f, "Caio");
         var project = await CreatedAsync(f, ana);
+        var racing = new RacingStore(f.Store, caio);
+        var service = new TerritoryProjectService(racing, f.Access, f.Users, new InMemoryMapRepository(f.Data),
+            new InMemoryTerritoryEventRepository(f.Data), new InMemoryDemandRepository(f.Shared), new InMemoryGroupBuyRepository(f.Shared),
+            new InMemoryVotingRepository(f.Shared), new InMemoryNaturalAssetRepository(f.Data), new InMemoryHealthAlertRepository(f.Data));
 
-        await Task.WhenAll(
-            f.Service.JoinAsync(bia, f.TerritoryId, project.Id, Ct),
-            f.Service.JoinAsync(caio, f.TerritoryId, project.Id, Ct));
+        var joined = await service.JoinAsync(bia, f.TerritoryId, project.Id, Ct);
 
-        var stored = await f.Store.GetAsync(project.Id, Ct);
-        Assert.Equal(3, stored!.Participants.Count);
+        Assert.True(joined.Succeeded);
+        Assert.Equal(2, racing.Saves);
+        var stored = (await f.Store.GetAsync(project.Id, Ct))!;
+        Assert.Contains(stored.Participants, p => p.UserId == bia);
+        Assert.Contains(stored.Participants, p => p.UserId == caio);
         // Gravar com versão antiga não passa.
         Assert.False(await f.Store.SaveAsync(stored, stored.Version - 1, Ct));
     }
@@ -426,10 +475,11 @@ public sealed class TerritoryProjectServiceTests
         Assert.Equal("Levo duas enxadas", Assert.Single(export.Projects.Single(p => p.Id == biaProject.Id).MyContributions).Description);
         Assert.Contains(export.Projects.Single(p => p.Id == shared.Id).MyUpdates, u => u.Text == "Começamos");
 
-        var (left, cancelled) = await f.Service.RetireAccountAsync(ana, Ct);
+        var retired = await f.Service.RetireAccountAsync(ana, Ct);
 
-        Assert.Equal(3, left);
-        Assert.Equal(1, cancelled);
+        Assert.Equal(3, retired.Changed);
+        Assert.Equal(1, retired.Cancelled);
+        Assert.Equal(0, retired.Unfinished);
         var sharedAfter = (await f.Store.GetAsync(shared.Id, Ct))!;
         Assert.DoesNotContain(sharedAfter.Participants, p => p.UserId == ana);
         // A responsabilidade passa para quem colaborava.
@@ -441,6 +491,6 @@ public sealed class TerritoryProjectServiceTests
         Assert.Equal(ProjectContributionStatus.Withdrawn, Assert.Single(biaAfter.Contributions).Status);
         Assert.Equal(ProjectStatus.Active, biaAfter.Status);
         // Rodar de novo não muda mais nada.
-        Assert.Equal((0, 0), await f.Service.RetireAccountAsync(ana, Ct));
+        Assert.Equal(new ProjectRetirement(0, 0, 0), await f.Service.RetireAccountAsync(ana, Ct));
     }
 }

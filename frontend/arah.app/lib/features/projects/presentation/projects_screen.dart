@@ -26,6 +26,9 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
   String _tab = 'Active';
   String? _category;
 
+  /// Páginas carregadas (50 por página); volta a 1 ao trocar de aba ou filtro.
+  int _pages = 1;
+
   Future<void> _create(String territoryId) async {
     final created = await showCreateProjectSheet(context, territoryId: territoryId);
     if (created == null || !mounted) return;
@@ -45,11 +48,12 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
     }
 
     final membership = ref.watch(membershipProvider).membership;
-    final isResident = membership?.isResident ?? false;
+    // Criar exige morador com residência verificada (o servidor confere o mesmo).
+    final isResident = (membership?.isResident ?? false) && (membership?.isVerified ?? false);
     // A curadoria precisa achar os comunitários que pedem o fundo para decidir.
     final isCurator = membership?.isCurator ?? false;
     final tab = !isCurator && _tab == 'Proposed' ? 'Active' : _tab;
-    final key = (territoryId: territoryId, mine: tab == 'mine', status: tab == 'mine' ? 'Active' : tab, category: _category);
+    final key = (territoryId: territoryId, mine: tab == 'mine', status: tab == 'mine' ? 'Active' : tab, category: _category, pages: _pages);
     final async = ref.watch(projectsListProvider(key));
 
     final header = <Widget>[
@@ -62,7 +66,10 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
           if (isCurator) ('Proposed', l10n.projectsTabPending, 'how_to_vote', ArahTone.alert),
         ],
         value: tab,
-        onChanged: (v) => setState(() => _tab = v),
+        onChanged: (v) => setState(() {
+          _tab = v;
+          _pages = 1;
+        }),
       ),
       if (tab != 'mine')
         Wrap(
@@ -72,13 +79,19 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
             ChoiceChip(
               label: Text(l10n.projectFilterAll),
               selected: _category == null,
-              onSelected: (_) => setState(() => _category = null),
+              onSelected: (_) => setState(() {
+                _category = null;
+                _pages = 1;
+              }),
             ),
             for (final category in projectCategories)
               ChoiceChip(
                 label: Text(projectCategoryLabel(l10n, category)),
                 selected: _category == category,
-                onSelected: (_) => setState(() => _category = category),
+                onSelected: (_) => setState(() {
+                  _category = category;
+                  _pages = 1;
+                }),
               ),
           ],
         ),
@@ -106,21 +119,28 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
           ),
         ],
       ),
-      data: (items) => ArahPageList(
+      data: (page) => ArahPageList(
         onRefresh: () async {
           ref.invalidate(projectsListProvider(key));
           await ref.read(projectsListProvider(key).future);
         },
         children: [
           ...header,
-          if (items.isEmpty)
+          if (page.items.isEmpty)
             ArahEmptyState(
               symbol: 'forest',
               title: tab == 'mine' ? l10n.projectsEmptyMine : l10n.projectsEmpty,
               description: isResident && tab != 'mine' ? l10n.projectsEmptyHint : null,
             )
-          else
-            for (final project in items) ProjectCard(project: project),
+          else ...[
+            for (final project in page.items) ProjectCard(project: project),
+            if (page.hasMore)
+              ArahButton(
+                label: l10n.projectsMore('${page.total - page.items.length}'),
+                kind: ArahButtonKind.secondary,
+                onPressed: () => setState(() => _pages++),
+              ),
+          ],
         ],
       ),
     );

@@ -80,4 +80,42 @@ public sealed class TerritoryProjectsApiTests
         var elsewhere = await client.GetAsync($"api/v1/territories/{Guid.NewGuid()}/projects/{project.Id}");
         Assert.Equal(HttpStatusCode.NotFound, elsewhere.StatusCode);
     }
+
+    [Fact]
+    public async Task Lead_OrganizesThroughHttp()
+    {
+        using var factory = new ApiFactory();
+        using var client = factory.CreateClient();
+        var token = await AuthTestHelper.LoginForTokenAsync(client, "google", "projects-lead-http");
+        AuthTestHelper.SetupAuthenticatedClient(client, token);
+        var profile = await client.GetFromJsonAsync<UserProfileResponse>("api/v1/users/me/profile");
+        var territoryId = Guid.NewGuid();
+        factory.GetSharedStore().Memberships.Add(new TerritoryMembership(
+            Guid.NewGuid(), profile!.Id, territoryId, MembershipRole.Resident, ResidencyVerification.GeoVerified,
+            DateTime.UtcNow, null, DateTime.UtcNow));
+        var created = await (await client.PostAsJsonAsync($"api/v1/territories/{territoryId}/projects", Request()))
+            .Content.ReadFromJsonAsync<ProjectDetailResponse>();
+        var path = $"api/v1/territories/{territoryId}/projects/{created!.Id}";
+
+        var step = await client.PostAsJsonAsync($"{path}/steps", new AddProjectStepRequest("Juntar as mudas", "Milestone", null, null, null));
+        var stepId = (await step.Content.ReadFromJsonAsync<ProjectDetailResponse>())!.Steps.Single().Id;
+        var done = await client.PostAsJsonAsync($"{path}/steps/{stepId}/status", new SetProjectStepStatusRequest("Done"));
+        var badStatus = await client.PostAsJsonAsync($"{path}/steps/{stepId}/status", new SetProjectStepStatusRequest("Talvez"));
+        var lastLead = await client.PostAsync($"{path}/leave", null);
+        var note = await client.PostAsJsonAsync($"{path}/updates", new AddProjectUpdateRequest("Note", "Começamos o mapeamento", null));
+        var missingLink = await client.PostAsJsonAsync($"{path}/links", new AddProjectLinkRequest("Event", Guid.NewGuid()));
+        var notCurator = await client.PostAsJsonAsync($"{path}/decision", new DecideProjectRequest(true, null));
+        var complete = await client.PostAsJsonAsync($"{path}/complete", new CompleteProjectRequest("Mudas plantadas", "Plantar nas chuvas"));
+
+        Assert.Equal(HttpStatusCode.OK, step.StatusCode);
+        Assert.Equal("Done", (await done.Content.ReadFromJsonAsync<ProjectDetailResponse>())!.Steps.Single().Status);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, badStatus.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, lastLead.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, note.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, missingLink.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, notCurator.StatusCode);
+        var completed = await complete.Content.ReadFromJsonAsync<ProjectDetailResponse>();
+        Assert.Equal("Completed", completed!.Status);
+        Assert.Equal("Plantar nas chuvas", completed.Learnings);
+    }
 }

@@ -61,9 +61,9 @@ class _FakeProjects extends Fake implements ProjectsRepository {
   final calls = <String>[];
 
   @override
-  Future<List<ProjectSummary>> list(String territoryId, {String? status, String? category}) async {
+  Future<ProjectsPage> list(String territoryId, {String? status, String? category, int skip = 0}) async {
     calls.add('list:$status:${category ?? ''}');
-    return [
+    return ProjectsPage(items: [
       ProjectSummary(
         id: 'p1',
         title: detail.title,
@@ -79,7 +79,7 @@ class _FakeProjects extends Fake implements ProjectsRepository {
         stepsDone: 1,
         updatedAt: DateTime.now(),
       ),
-    ];
+    ], total: 1);
   }
 
   @override
@@ -140,7 +140,7 @@ Widget _app(_FakeProjects repo, {required String initial, String role = 'RESIDEN
       currentUserIdProvider.overrideWithValue('me'),
       membershipProvider.overrideWith((ref) => _FakeMembershipNotifier(
             ref,
-            MembershipInfo(id: 'm1', userId: 'me', territoryId: 't1', role: role, isCurator: curator),
+            MembershipInfo(id: 'm1', userId: 'me', territoryId: 't1', role: role, isCurator: curator, residencyVerification: 'GeoVerified'),
           )),
     ],
     child: MaterialApp.router(

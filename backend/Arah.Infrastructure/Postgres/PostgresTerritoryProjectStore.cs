@@ -113,7 +113,7 @@ public sealed class PostgresTerritoryProjectStore : ITerritoryProjectStore
             """
             SELECT "Document"::text, "Version" FROM territory_projects
             WHERE "TerritoryId" = @territory AND @user = ANY("ParticipantIds")
-            ORDER BY "UpdatedAtUtc" DESC, "Id" LIMIT 100;
+            ORDER BY "UpdatedAtUtc" DESC, "Id" LIMIT 200;
             """,
             p =>
             {

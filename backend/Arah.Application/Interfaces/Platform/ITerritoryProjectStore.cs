@@ -27,7 +27,7 @@ public interface ITerritoryProjectStore
     Task<(IReadOnlyList<TerritoryProject> Items, int Total)> ListAsync(
         Guid territoryId, TerritoryProjectQuery query, CancellationToken cancellationToken);
 
-    /// <summary>Projetos do território em que a pessoa participa (qualquer papel), mais recentes primeiro.</summary>
+    /// <summary>Projetos do território em que a pessoa participa (qualquer papel), mais recentes primeiro, até 200.</summary>
     Task<IReadOnlyList<TerritoryProject>> ListByParticipantAsync(Guid userId, Guid territoryId, CancellationToken cancellationToken);
 
     /// <summary>

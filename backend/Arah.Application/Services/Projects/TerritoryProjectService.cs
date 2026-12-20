@@ -81,6 +81,14 @@ public sealed record ProjectLinkView(ProjectLink Link, string? Title, bool Avail
 
 public sealed record ProjectUpdateView(ProjectUpdate Update, string AuthorName);
 
+/// <summary>Projetos para os Insights: amostra dos ativos e totais exatos por situação.</summary>
+public sealed record ProjectInsightSource(
+    IReadOnlyList<TerritoryProject> Active,
+    int ActiveTotal,
+    int CompletedTotal,
+    IReadOnlyList<TerritoryProject>? Proposed,
+    int? ProposedTotal);
+
 /// <summary>Resumo de lista: o que a pessoa precisa para escolher abrir.</summary>
 public sealed record ProjectSummaryView(
     TerritoryProject Project,
@@ -201,18 +209,32 @@ public sealed class TerritoryProjectService
         return ProjectResult.Ok(await DetailAsync(project, viewerUserId, cancellationToken));
     }
 
-    /// <summary>Projetos que o read model dos Insights pode considerar para quem vê (FASE64).</summary>
-    public async Task<IReadOnlyList<TerritoryProject>> ListForInsightsAsync(
-        Guid? viewerUserId, Guid territoryId, CancellationToken cancellationToken)
+    /// <summary>
+    /// O que o read model dos Insights (FASE64) pode considerar para quem vê: os totais por situação vêm do filtro
+    /// inteiro (não de uma página); a lista de ativos traz até <paramref name="activeSample"/> projetos para olhar
+    /// necessidades e categorias. Propostos só para a curadoria (senão nulos).
+    /// </summary>
+    public async Task<ProjectInsightSource> ListForInsightsAsync(
+        Guid? viewerUserId, Guid territoryId, CancellationToken cancellationToken, int activeSample = 100)
     {
         var isResident = viewerUserId is { } v && await _access.IsResidentAsync(v, territoryId, cancellationToken);
         var isCurator = viewerUserId is { } c && await IsCuratorAsync(c, territoryId, cancellationToken);
-        var statuses = isCurator
-            ? new[] { ProjectStatus.Proposed, ProjectStatus.Active, ProjectStatus.Completed }
-            : new[] { ProjectStatus.Active, ProjectStatus.Completed };
-        var (items, _) = await _store.ListAsync(
-            territoryId, new TerritoryProjectQuery(statuses, null, isResident || isCurator, 0, 100), cancellationToken);
-        return items;
+        var residents = isResident || isCurator;
+        var (active, activeTotal) = await _store.ListAsync(
+            territoryId, new TerritoryProjectQuery(new[] { ProjectStatus.Active }, null, residents, 0, activeSample), cancellationToken);
+        var (_, completedTotal) = await _store.ListAsync(
+            territoryId, new TerritoryProjectQuery(new[] { ProjectStatus.Completed }, null, residents, 0, 1), cancellationToken);
+        IReadOnlyList<TerritoryProject>? proposed = null;
+        int? proposedTotal = null;
+        if (isCurator)
+        {
+            var (items, total) = await _store.ListAsync(
+                territoryId, new TerritoryProjectQuery(new[] { ProjectStatus.Proposed }, null, true, 0, 5), cancellationToken);
+            proposed = items;
+            proposedTotal = total;
+        }
+
+        return new ProjectInsightSource(active, activeTotal, completedTotal, proposed, proposedTotal);
     }
 
     // ---------------------------------------------------------------- criar e editar

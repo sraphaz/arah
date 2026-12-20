@@ -568,6 +568,7 @@
   "projectsTabActive": "Em andamento",
   "projectsTabDone": "Concluídos",
   "projectsTabMine": "Meus",
+  "projectsTabPending": "Decidir",
   "projectFilterAll": "Todos",
   "projectCreate": "Criar projeto",
   "projectOnlyResidents": "Só moradores verificados criam projetos. Você pode participar e contribuir.",

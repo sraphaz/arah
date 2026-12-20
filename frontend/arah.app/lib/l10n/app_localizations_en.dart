@@ -1513,6 +1513,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get projectsTabMine => 'Mine';
 
   @override
+  String get projectsTabPending => 'To decide';
+
+  @override
   String get projectFilterAll => 'All';
 
   @override

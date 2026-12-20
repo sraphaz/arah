@@ -1520,6 +1520,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get projectsTabMine => 'Meus';
 
   @override
+  String get projectsTabPending => 'Decidir';
+
+  @override
   String get projectFilterAll => 'Todos';
 
   @override

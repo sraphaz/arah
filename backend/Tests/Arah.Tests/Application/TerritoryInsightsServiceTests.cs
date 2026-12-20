@@ -69,7 +69,7 @@ public sealed class TerritoryInsightsServiceTests
         var projects = new TerritoryProjectService(new TerritoryProjectMemory(), access, users, new InMemoryMapRepository(data), events,
             demands, groupBuys, votings, naturalAssets, alerts);
         var insights = new TerritoryInsightsService(access, demands, groupBuys, new InMemoryStoreRepository(data), events, naturalAssets,
-            alerts, votings, projects);
+            alerts, votings, projects, new InMemoryUserBlockRepository(data));
         return new Fixture(insights, projects, shared, data, memberships, capabilities, users, Guid.NewGuid());
     }
 
@@ -183,7 +183,28 @@ public sealed class TerritoryInsightsServiceTests
         Assert.Equal(0, Indicator(forVisitor, "economy", "open_needs"));
         Assert.Equal(0, Indicator(forVisitor, "community", "active_projects"));
         Assert.Equal(0, Indicator(anonymous, "community", "active_projects"));
+        // Pedidos são do território: quem não é membro não os vê, então o número é indisponível, não zero.
+        Assert.Null(Indicator(anonymous, "economy", "open_needs"));
         Assert.Null(Indicator(forResident, "nature", "natural_assets"));
+        // Propostos só aparecem para a curadoria.
+        Assert.DoesNotContain(forResident.Dimensions.Single(d => d.Key == "governance").Indicators, i => i.Key == "proposed_projects");
+    }
+
+    [Fact]
+    public async Task DemandsFromSomeoneTheViewerBlocked_AreLeftOut()
+    {
+        var f = Create();
+        var ana = await PersonAsync(f, "Ana");
+        var bia = await PersonAsync(f, "Bia");
+        await DemandAsync(f, f.TerritoryId, ana, "Preciso de mudas nativas");
+        await DemandAsync(f, f.TerritoryId, bia, "Preciso de lenha");
+        await new InMemoryUserBlockRepository(f.Data).AddAsync(new Arah.Modules.Moderation.Domain.Moderation.UserBlock(bia, ana, DateTime.UtcNow), Ct);
+
+        var forBia = await f.Insights.GetAsync(bia, f.TerritoryId, Ct);
+        var forAna = await f.Insights.GetAsync(ana, f.TerritoryId, Ct);
+
+        Assert.Equal(1, Indicator(forBia, "economy", "open_needs"));
+        Assert.Equal(2, Indicator(forAna, "economy", "open_needs"));
     }
 
     [Theory]

@@ -11,6 +11,7 @@ using Arah.Modules.Assets.Application.Interfaces;
 using Arah.Modules.Assets.Domain;
 using Arah.Modules.Marketplace.Application.Interfaces;
 using Arah.Modules.Marketplace.Domain;
+using Arah.Modules.Moderation.Application.Interfaces;
 
 namespace Arah.Application.Services.Insights;
 
@@ -45,7 +46,8 @@ public sealed record TerritoryInsightsView(
 /// <summary>
 /// Insights do Território (FASE64, ADR-026): read model calculado na hora sobre os módulos existentes, sem copiar
 /// dados. Cada fonte que falha vira indicador indisponível; dado de outro território nunca entra; pedido, projeto
-/// e votação "só moradores" ficam fora para quem não mora. Nenhuma regra age: só sugere.
+/// e votação "só moradores" ficam fora para quem não mora; pedidos e compras coletivas só para membros e nunca de
+/// quem a pessoa bloqueou (as regras dos módulos de origem). Nenhuma regra age: só sugere.
 /// </summary>
 public sealed class TerritoryInsightsService
 {
@@ -77,6 +79,7 @@ public sealed class TerritoryInsightsService
     private readonly IHealthAlertRepository _alerts;
     private readonly IVotingRepository _votings;
     private readonly TerritoryProjectService _projects;
+    private readonly IUserBlockRepository _blocks;
     private readonly Func<DateTime> _clock;
 
     public TerritoryInsightsService(
@@ -89,6 +92,7 @@ public sealed class TerritoryInsightsService
         IHealthAlertRepository alerts,
         IVotingRepository votings,
         TerritoryProjectService projects,
+        IUserBlockRepository blocks,
         Func<DateTime>? clock = null)
     {
         _access = access;
@@ -100,6 +104,7 @@ public sealed class TerritoryInsightsService
         _alerts = alerts;
         _votings = votings;
         _projects = projects;
+        _blocks = blocks;
         _clock = clock ?? (() => DateTime.UtcNow);
     }
 
@@ -107,16 +112,26 @@ public sealed class TerritoryInsightsService
     {
         var now = _clock();
         var isResident = viewerUserId is { } v && await _access.IsResidentAsync(v, territoryId, cancellationToken);
+        // Pedidos e compras coletivas seguem as regras dos seus módulos: só membros veem, e nunca de quem a pessoa bloqueou.
+        var isMember = viewerUserId is { } m && await _access.GetRoleAsync(m, territoryId, cancellationToken) is not null;
+        var blocked = viewerUserId is { } b
+            ? await TryAsync(async () => (await _blocks.GetBlockedUserIdsAsync(b, cancellationToken)).ToHashSet())
+            : new HashSet<Guid>();
+        // Sem a lista de bloqueios não dá para respeitar o bloqueio: pedidos e compras ficam indisponíveis.
+        var canReadPeople = isMember && blocked is not null;
+        var blockedIds = blocked ?? new HashSet<Guid>();
 
-        var demands = await TryAsync(async () =>
+        var demands = !canReadPeople ? null : await TryAsync(async () =>
             (await _demands.ListByTerritoryAsync(territoryId, new[] { DemandStatus.Active }, 0, SourceLimit, cancellationToken))
             .Concat(await _demands.ListByTerritoryAsync(territoryId, new[] { DemandStatus.Active }, 0, SourceLimit, cancellationToken,
                 direction: DemandDirection.Trade))
-            .Where(d => d.TerritoryId == territoryId && (isResident || d.Visibility == DemandVisibility.Public))
+            .Where(d => d.TerritoryId == territoryId
+                && (d.CreatedByUserId == viewerUserId
+                    || ((isResident || d.Visibility == DemandVisibility.Public) && !blockedIds.Contains(d.CreatedByUserId))))
             .GroupBy(d => d.Id).Select(g => g.First())
             .ToList());
-        var groupBuys = await TryAsync(async () =>
-            (await _groupBuys.ListOpenByTerritoryAsync(territoryId, Array.Empty<Guid>(), 0, SourceLimit, cancellationToken))
+        var groupBuys = !canReadPeople ? null : await TryAsync(async () =>
+            (await _groupBuys.ListOpenByTerritoryAsync(territoryId, blockedIds.ToList(), 0, SourceLimit, cancellationToken))
             .Where(g => g.TerritoryId == territoryId && g.IsJoinable(now)).ToList());
         var stores = await TryAsync(async () =>
             (await _stores.ListByTerritoryAsync(territoryId, cancellationToken))
@@ -124,8 +139,7 @@ public sealed class TerritoryInsightsService
         var events = await TryAsync(async () =>
             (await _events.ListByTerritoryAsync(territoryId, now, now.AddDays(30), EventStatus.Scheduled, cancellationToken))
             .Where(e => e.TerritoryId == territoryId).ToList());
-        var projects = await TryAsync(async () =>
-            (await _projects.ListForInsightsAsync(viewerUserId, territoryId, cancellationToken)).ToList());
+        var projects = await TryAsync(() => _projects.ListForInsightsAsync(viewerUserId, territoryId, cancellationToken));
         var naturalAssets = await TryAsync(() =>
             _naturalAssets.CountAsync(territoryId, NaturalAssetStatus.Published, null, cancellationToken));
         var alerts = await TryAsync(async () =>
@@ -137,7 +151,15 @@ public sealed class TerritoryInsightsService
                 && (x.Visibility == VotingVisibility.AllMembers || (isResident && x.Visibility == VotingVisibility.ResidentsOnly)))
             .ToList());
 
-        var activeProjects = projects?.Where(p => p.Status == ProjectStatus.Active).ToList();
+        var activeProjects = projects?.Active.Where(p => p.Status == ProjectStatus.Active).ToList();
+        // Mais ativos do que a amostra lida: os números tirados da amostra são "ao menos".
+        var sampled = projects is not null && projects.ActiveTotal > projects.Active.Count;
+        var governance = new List<InsightIndicator> { Count("open_votings", votings?.Count) };
+        if (projects?.ProposedTotal is { } proposedTotal)
+        {
+            governance.Add(new InsightIndicator("proposed_projects", proposedTotal, false));
+        }
+
         var dimensions = new List<InsightDimension>
         {
             new("economy", new[]
@@ -150,22 +172,20 @@ public sealed class TerritoryInsightsService
             }),
             new("community", new[]
             {
-                Count("active_projects", activeProjects?.Count),
-                Count("completed_projects", projects?.Count(p => p.Status == ProjectStatus.Completed)),
-                Count("open_project_needs", activeProjects?.Sum(p => p.Needs.Count(n => n.Status == ProjectNeedStatus.Open))),
+                new InsightIndicator("active_projects", projects?.ActiveTotal, false),
+                new InsightIndicator("completed_projects", projects?.CompletedTotal, false),
+                new InsightIndicator("open_project_needs",
+                    activeProjects?.Sum(p => p.Needs.Count(n => n.Status == ProjectNeedStatus.Open)), sampled),
                 Count("upcoming_events", events?.Count)
             }),
             new("nature", new[]
             {
                 Count("natural_assets", naturalAssets),
                 Count("active_alerts", alerts?.Count),
-                Count("care_projects", activeProjects?.Count(p => p.Category is ProjectCategory.Regeneration or ProjectCategory.Care))
+                new InsightIndicator("care_projects",
+                    activeProjects?.Count(p => p.Category is ProjectCategory.Regeneration or ProjectCategory.Care), sampled)
             }),
-            new("governance", new[]
-            {
-                Count("open_votings", votings?.Count),
-                Count("proposed_projects", projects?.Count(p => p.Status == ProjectStatus.Proposed))
-            })
+            new("governance", governance)
         };
 
         var insights = new List<TerritoryInsight>();
@@ -200,13 +220,13 @@ public sealed class TerritoryInsightsService
                 null));
         }
 
-        var proposed = projects?.Where(p => p.Status == ProjectStatus.Proposed).ToList();
+        var proposed = projects?.Proposed;
         if (proposed is { Count: > 0 })
         {
             // Só a curadoria recebe projetos propostos (ListForInsightsAsync filtra).
             insights.Add(new TerritoryInsight(
                 "pending-project-approval", "governance", "high", null,
-                Facts(("count", proposed.Count.ToString(CultureInfo.InvariantCulture))),
+                Facts(("count", (projects!.ProposedTotal ?? proposed.Count).ToString(CultureInfo.InvariantCulture))),
                 proposed.Take(MaxEvidence).Select(p => new InsightReference("Project", p.Id, p.Title)).ToList(),
                 "decide_project",
                 new InsightReference("Project", proposed[0].Id, proposed[0].Title)));

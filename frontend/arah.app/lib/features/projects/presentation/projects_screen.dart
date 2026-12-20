@@ -44,8 +44,12 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
       );
     }
 
-    final isResident = ref.watch(membershipProvider).membership?.isResident ?? false;
-    final key = (territoryId: territoryId, mine: _tab == 'mine', status: _tab == 'mine' ? 'Active' : _tab, category: _category);
+    final membership = ref.watch(membershipProvider).membership;
+    final isResident = membership?.isResident ?? false;
+    // A curadoria precisa achar os comunitários que pedem o fundo para decidir.
+    final isCurator = membership?.isCurator ?? false;
+    final tab = !isCurator && _tab == 'Proposed' ? 'Active' : _tab;
+    final key = (territoryId: territoryId, mine: tab == 'mine', status: tab == 'mine' ? 'Active' : tab, category: _category);
     final async = ref.watch(projectsListProvider(key));
 
     final header = <Widget>[
@@ -55,11 +59,12 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
           ('Active', l10n.projectsTabActive, 'forest', ArahTone.canopy),
           ('Completed', l10n.projectsTabDone, 'task_alt', ArahTone.water),
           ('mine', l10n.projectsTabMine, 'person', ArahTone.event),
+          if (isCurator) ('Proposed', l10n.projectsTabPending, 'how_to_vote', ArahTone.alert),
         ],
-        value: _tab,
+        value: tab,
         onChanged: (v) => setState(() => _tab = v),
       ),
-      if (_tab != 'mine')
+      if (tab != 'mine')
         Wrap(
           spacing: ArahSpace.xs,
           runSpacing: ArahSpace.xs,
@@ -111,8 +116,8 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
           if (items.isEmpty)
             ArahEmptyState(
               symbol: 'forest',
-              title: _tab == 'mine' ? l10n.projectsEmptyMine : l10n.projectsEmpty,
-              description: isResident && _tab != 'mine' ? l10n.projectsEmptyHint : null,
+              title: tab == 'mine' ? l10n.projectsEmptyMine : l10n.projectsEmpty,
+              description: isResident && tab != 'mine' ? l10n.projectsEmptyHint : null,
             )
           else
             for (final project in items) ProjectCard(project: project),

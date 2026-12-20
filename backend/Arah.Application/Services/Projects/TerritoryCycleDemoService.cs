@@ -243,7 +243,7 @@ public sealed class TerritoryCycleDemoService
                 new ProjectParticipant { UserId = lia, Role = ProjectRole.Participant, JoinedAtUtc = now.AddMonths(-3) } },
             Updates = { Update(ProjectUpdateKind.Created, ze, "active", now.AddMonths(-3)),
                 Update(ProjectUpdateKind.StatusChanged, ze, "completed", now.AddMonths(-2)) }
-        }, cancellationToken);
+        });
 
         // 9. O viveiro comunitário pede o fundo: espera a decisão da curadoria (nenhum valor é movimentado).
         await AddProjectAsync(new TerritoryProject

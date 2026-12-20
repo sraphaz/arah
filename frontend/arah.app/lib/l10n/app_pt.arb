@@ -2576,5 +2576,6 @@
   "createGroupTrade": "Trocar e vender",
   "createProposal": "Proposta comunitária",
   "createTrade": "Troca",
-  "createSell": "Vender no mercado"
+  "createSell": "Vender no mercado",
+  "createIntentEvent": "Evento"
 }

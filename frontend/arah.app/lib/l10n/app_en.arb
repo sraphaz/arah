@@ -2283,5 +2283,6 @@
   "createGroupTrade": "Trade and sell",
   "createProposal": "Community proposal",
   "createTrade": "Trade",
-  "createSell": "Sell at the market"
+  "createSell": "Sell at the market",
+  "createIntentEvent": "Event"
 }

@@ -6604,7 +6604,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createGroupTrade => 'Trade and sell';
 
   @override
-  String get createEvent => 'Event';
+  String get createIntentEvent => 'Event';
 
   @override
   String get createProposal => 'Community proposal';

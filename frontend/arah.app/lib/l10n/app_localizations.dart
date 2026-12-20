@@ -12267,11 +12267,11 @@ abstract class AppLocalizations {
   /// **'Trocar e vender'**
   String get createGroupTrade;
 
-  /// No description provided for @createEvent.
+  /// No description provided for @createIntentEvent.
   ///
   /// In pt, this message translates to:
   /// **'Evento'**
-  String get createEvent;
+  String get createIntentEvent;
 
   /// No description provided for @createProposal.
   ///

@@ -6612,7 +6612,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get createGroupTrade => 'Trocar e vender';
 
   @override
-  String get createEvent => 'Evento';
+  String get createIntentEvent => 'Evento';
 
   @override
   String get createProposal => 'Proposta comunitária';

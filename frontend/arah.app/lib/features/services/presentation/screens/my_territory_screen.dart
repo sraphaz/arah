@@ -110,7 +110,7 @@ class MyTerritoryScreen extends ConsumerWidget {
           leading: const ArahIconTile(symbol: 'apps'),
           title: l10n.allFeaturesTitle,
           subtitle: l10n.allFeaturesHint,
-          trailing: const ArahMaterialSymbol('chevron_right', size: 20),
+          trailing: const ArahChevron(),
           onTap: () => context.push('/services'),
         ),
       ],
@@ -156,7 +156,7 @@ class _NeedsYou extends ConsumerWidget {
               subtitle: e.locationLabel?.isNotEmpty == true
                   ? '${l10n.needsYouEventMeta} · ${e.locationLabel}'
                   : l10n.needsYouEventMeta,
-              trailing: const ArahMaterialSymbol('chevron_right', size: 20),
+              trailing: const ArahChevron(),
               onTap: () => context.push('/events$tq'),
             ),
           ),
@@ -167,7 +167,7 @@ class _NeedsYou extends ConsumerWidget {
               leading: const ArahIconTile(symbol: 'how_to_vote', tone: ArahTone.alert),
               title: v.title,
               subtitle: l10n.needsYouVotingMeta,
-              trailing: const ArahMaterialSymbol('chevron_right', size: 20),
+              trailing: const ArahChevron(),
               onTap: () => context.push('/governance$tq'),
             ),
           ),

@@ -72,7 +72,7 @@ class CreateIntentSheet extends StatelessWidget {
       (CreateIntent.ask, 'volunteer_activism', l10n.createAskTitle, l10n.createAskHint, ArahTone.water),
     ];
     final organize = <(CreateIntent, String, String)>[
-      (CreateIntent.event, 'event', l10n.createEvent),
+      (CreateIntent.event, 'event', l10n.createIntentEvent),
       (CreateIntent.proposal, 'how_to_vote', l10n.createProposal),
     ];
     final trade = <(CreateIntent, String, String)>[
@@ -129,7 +129,7 @@ class CreateIntentSheet extends StatelessWidget {
                   leading: ArahIconTile(symbol: symbol, tone: tone),
                   title: title,
                   subtitle: hint,
-                  trailing: const ArahMaterialSymbol('chevron_right', size: 20),
+                  trailing: const ArahChevron(),
                   onTap: () => onSelect(intent),
                 ),
               ),

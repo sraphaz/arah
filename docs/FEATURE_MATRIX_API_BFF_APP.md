@@ -71,6 +71,7 @@ O **BFF** expõe tudo sob `/api/v2/journeys/<jornada>/<path>` e faz proxy para a
 | **Community-wallet** (carteira territorial) | ✅ | ✅ | ✅ | App: saldo, enviar, receber por QR, créditos da curadoria e ajustes da moeda. |
 | **Wellness** (bem-estar) | ✅ | ✅ | ✅ | App: espaços, serviços, horários, agendar e pagar, avaliações. |
 | **Projects** (projetos do território, FASE63) | ✅ | ✅ | ✅ | App: Serviços → Seu território → Projetos: lista, criar, participar, etapas, necessidades e contribuições, ligar evento ou pedido, linha do tempo, concluir, decisão da curadoria. |
+| **Insights** (visão do território, FASE64) | ✅ | ✅ | ✅ | App: Serviços → Seu território → Visão do território; números por dimensão e sugestões com evidência. |
 | **Admin** (seed, cache-metrics, configs, merchant-fiscal-profiles) | ✅ | ✅ | ➖ | Uso administrativo; não no app usuário. |
 
 Resumo rápido:

@@ -1334,6 +1334,170 @@ class AppLocalizationsEn extends AppLocalizations {
   String get servicesCategoryYourTerritory => 'Your territory';
 
   @override
+  String get insightsTitle => 'Territory view';
+
+  @override
+  String get insightsLead => 'What Ará knows about the territory right now, from requests, offers, projects, events, nature and decisions — and what you can do with it.';
+
+  @override
+  String get insightsSuggestions => 'What you can do';
+
+  @override
+  String get insightsNone => 'No suggestions for now.';
+
+  @override
+  String get insightsNoneHint => 'When requests repeat, projects need help or decisions are open, it shows up here.';
+
+  @override
+  String get insightsMethod => 'How it works: simple public rules over the territory\'s data, no score or ranking. A "—" means the source is unavailable; a "+" means at least that many. No suggestion acts on its own.';
+
+  @override
+  String get insightsUnavailable => '—';
+
+  @override
+  String get insightsDimEconomy => 'Local economy';
+
+  @override
+  String get insightsDimCommunity => 'Community';
+
+  @override
+  String get insightsDimNature => 'Nature and regeneration';
+
+  @override
+  String get insightsDimGovernance => 'Governance';
+
+  @override
+  String get insightsOpenNeeds => 'Open requests';
+
+  @override
+  String get insightsOpenOffers => 'Neighbor offers';
+
+  @override
+  String get insightsOpenTrades => 'Open trades';
+
+  @override
+  String get insightsOpenGroupBuys => 'Open group buys';
+
+  @override
+  String get insightsActiveStores => 'Market stores';
+
+  @override
+  String get insightsActiveProjects => 'Ongoing projects';
+
+  @override
+  String get insightsCompletedProjects => 'Completed projects';
+
+  @override
+  String get insightsOpenProjectNeeds => 'Open project needs';
+
+  @override
+  String get insightsUpcomingEvents => 'Events in the next 30 days';
+
+  @override
+  String get insightsNaturalAssets => 'Natural resources on the map';
+
+  @override
+  String get insightsActiveAlerts => 'Confirmed alerts';
+
+  @override
+  String get insightsCareProjects => 'Regeneration and care projects';
+
+  @override
+  String get insightsOpenVotings => 'Open votes';
+
+  @override
+  String get insightsProposedProjects => 'Projects awaiting decision';
+
+  @override
+  String get insightSimilarNeedsWhy => 'Several people need the same thing: together they buy better or solve it with a project.';
+
+  @override
+  String get insightNeedMeetsOfferWhy => 'Someone in the territory offers something close to what another person asked for.';
+
+  @override
+  String get insightProjectNeedsHelpWhy => 'The project listed what is missing. Whoever has it can help.';
+
+  @override
+  String get insightAlertsWhy => 'Confirmed alerts call for care. A project organizes who does what.';
+
+  @override
+  String get insightOpenDecisionWhy => 'The community is deciding. Your voice counts.';
+
+  @override
+  String get insightPendingApprovalWhy => 'A community project asking for the fund awaits the curators.';
+
+  @override
+  String get insightEvidence => 'Based on';
+
+  @override
+  String get insightConfidenceHigh => 'High confidence: direct count of the data.';
+
+  @override
+  String get insightConfidenceMedium => 'Medium confidence: depends on an approximate comparison.';
+
+  @override
+  String get insightLimitText => 'Limitation: compares title words; it may group different things with the same name.';
+
+  @override
+  String get insightLimitAlerts => 'Limitation: alerts are not grouped by place yet.';
+
+  @override
+  String get insightActionGroupBuy => 'Organize a group buy';
+
+  @override
+  String get insightActionCreateProject => 'Start a project';
+
+  @override
+  String get insightActionAnswer => 'See the request';
+
+  @override
+  String get insightActionContribute => 'Contribute to the project';
+
+  @override
+  String get insightActionDecide => 'Decide the project';
+
+  @override
+  String get insightActionVote => 'Take part in the decision';
+
+  @override
+  String get insightActionOpen => 'Open';
+
+  @override
+  String insightsUpdated(String when) {
+    return 'Updated ${when}';
+  }
+  @override
+  String insightSimilarNeeds(String count, String keyword) {
+    return '${count} similar requests: "${keyword}"';
+  }
+  @override
+  String insightNeedMeetsOffer(String keyword) {
+    return 'A request and an offer match: "${keyword}"';
+  }
+  @override
+  String insightProjectNeedsHelp(String project, String needs) {
+    return '${project} needs: ${needs}';
+  }
+  @override
+  String insightAlerts(String count) {
+    return '${count} confirmed alerts in the territory';
+  }
+  @override
+  String insightOpenDecision(String count) {
+    return '${count} open votes';
+  }
+  @override
+  String insightPendingApproval(String count) {
+    return '${count} projects awaiting the curators';
+  }
+
+
+
+
+
+
+
+  @override
   String get projectsTitle => 'Projects';
 
   @override

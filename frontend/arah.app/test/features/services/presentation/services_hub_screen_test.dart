@@ -23,8 +23,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Ciclo territorial no topo: Projetos (FASE63).
+    // Ciclo territorial no topo: Visão do território (FASE64) e Projetos (FASE63).
     expect(find.text('Seu território'), findsOneWidget);
+    expect(find.text('Visão do território'), findsOneWidget);
     expect(find.text('Projetos'), findsOneWidget);
     expect(find.text('Ferramentas do território'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Mercado'), 200, scrollable: find.byType(Scrollable).first);

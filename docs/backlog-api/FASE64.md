@@ -3,7 +3,7 @@
 **Prioridade**: 🟢 P1 (ciclo territorial — Compreender)  
 **Depende de**: [FASE63](./FASE63.md) (projetos como fonte), FASE17, FASE19, FASE25 (métricas), TI-3  
 **Spec**: [F64-insights-territorio](../specs/features/F64-insights-territorio.spec.yaml) · **ADR**: [ADR-026](../architecture/adrs/ADR-026-ciclo-territorial-projetos-insights.md)  
-**Status**: ⏳ Pendente (Onda 2)
+**Status**: 🔄 1ª entrega (Onda 2): painel, regras do catálogo, API `territories/{id}/insights`, BFF e app
 
 ---
 
@@ -32,6 +32,19 @@ Visão consolidada e acionável do território, calculada sobre os módulos exis
 | `pending-project-approval` | projeto comunitário aguardando decisão (só para a curadoria) | Decidir o projeto | alta |
 
 Regras novas entram no catálogo com teste. Nenhuma regra age sozinha.
+
+## Primeira entrega
+
+- `TerritoryInsightsService` lê na hora pedidos/ofertas/trocas, compras coletivas, lojas, eventos dos próximos 30 dias, projetos, recursos naturais publicados, alertas confirmados e votações abertas, só do território e só o que quem vê pode ver.
+- Fonte que falha vira indicador indisponível (`value: null`); leitura limitada a 200 linhas por fonte (`capped`).
+- "Pedidos parecidos" exige 3+ pessoas diferentes (uma pessoa repetindo não é padrão).
+- App: Serviços → Seu território → Visão do território, com sugestões (evidência, confiança, limitação, ação) e números por dimensão.
+
+## Próximas entregas
+
+- Tendências por período quando houver histórico suficiente.
+- Agrupar alertas por lugar (depende de geolocalização dos alertas, TI-4).
+- Regras configuráveis por território e "não mostrar esta sugestão" (Onda 3, motor de oportunidades).
 
 ## Critérios de aceite
 

@@ -1,7 +1,7 @@
 # Ciclo territorial — da percepção ao aprendizado
 
 **Data**: 2026-12-20  
-**Status**: Onda 0 (discovery) ✅ · Onda 1 (Projetos) 🔄 · Onda 2 (Insights) 🔄 · Ondas 3–5 ⏳  
+**Status**: Onda 0 (discovery) ✅ · Onda 1 (Projetos) ✅ em PR · Onda 2 (Insights) 🔄 1ª entrega em PR · Ondas 3–5 ⏳  
 **Specs**: [F63-projetos-territorio](../specs/features/F63-projetos-territorio.spec.yaml) · [F64-insights-territorio](../specs/features/F64-insights-territorio.spec.yaml)  
 **ADR**: [ADR-026](../architecture/adrs/ADR-026-ciclo-territorial-projetos-insights.md)  
 **Fases**: [FASE63 — Projetos do Território](../backlog-api/FASE63.md) · [FASE64 — Insights do Território](../backlog-api/FASE64.md)

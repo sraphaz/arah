@@ -29,6 +29,7 @@ import 'features/deliveries/presentation/deliveries_screen.dart';
 import 'features/founding/presentation/founding_journey_screen.dart';
 import 'features/deliveries/presentation/delivery_detail_screen.dart';
 import 'features/demands/presentation/demands_screen.dart';
+import 'features/insights/presentation/territory_insights_screen.dart';
 import 'features/projects/presentation/project_detail_screen.dart';
 import 'features/projects/presentation/projects_screen.dart';
 import 'features/demands/presentation/trades_screen.dart';
@@ -457,6 +458,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       _fadeRoute(
         path: '/demands',
         builder: (_, __) => const DemandsScreen(),
+      ),
+      _fadeRoute(
+        path: '/insights',
+        builder: (_, __) => const TerritoryInsightsScreen(),
       ),
       _fadeRoute(
         path: '/projects',

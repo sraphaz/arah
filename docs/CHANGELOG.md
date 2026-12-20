@@ -9,6 +9,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Insights do Território (FASE64, 2026-12-20)
+
+- `api/v1/territories/{id}/insights` e **Visão do território** no app (Serviços → Seu território): economia local, comunidade, natureza e regeneração e governança com números reais das fontes; fonte que não responde aparece como "—", nunca zero.
+- Sugestões por regras públicas: pedidos parecidos de 3+ pessoas (compra coletiva ou projeto), pedido que combina com uma oferta, projeto com necessidade em aberto, alertas confirmados que pedem cuidado, votação aberta e projeto esperando a curadoria. Cada uma mostra as evidências, a confiança, a limitação e a ação. Nenhuma age sozinha; sem placar nem ranking.
+
 ### Adicionado — Projetos do Território no app (FASE63, 2026-12-20)
 
 - Serviços ganha a seção **Seu território** no topo, com **Projetos**: em andamento, concluídos e meus, filtro por categoria, criar (pessoal, de organização ou comunitário, com pedido ao fundo), participar, etapas (tocar conclui), necessidades com andamento, "Posso ajudar", confirmar ou recusar contribuições, ligar evento (mutirão) ou pedido/oferta, linha do tempo com evidência, concluir com resultado e aprendizado, cancelar e decisão da curadoria.

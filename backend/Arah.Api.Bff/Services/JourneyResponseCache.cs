@@ -139,7 +139,9 @@ public sealed class JourneyResponseCache : IJourneyResponseCache
     {
         "/place-claims",
         // Projetos do território: dependem de quem vê (papel, visibilidade) e mudam a cada ação.
-        "/projects"
+        "/projects",
+        // Insights do território: dependem de quem vê (morador, curadoria) e são calculados na hora.
+        "/insights"
     };
 
     /// <summary>

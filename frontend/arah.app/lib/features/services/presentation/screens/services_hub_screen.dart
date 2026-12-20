@@ -84,6 +84,11 @@ class ServicesHubScreen extends ConsumerWidget {
         symbol: 'forest',
         items: [
           _ServiceItem(
+            title: l10n.insightsTitle,
+            symbol: 'eco',
+            route: '/insights',
+          ),
+          _ServiceItem(
             title: l10n.projectsTitle,
             symbol: 'forest',
             route: '/projects',

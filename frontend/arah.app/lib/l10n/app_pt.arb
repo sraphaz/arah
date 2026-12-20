@@ -518,6 +518,51 @@
   "servicesCategoryGovernance": "Governança",
   "servicesCategoryLife": "Vida no território",
   "servicesCategoryYourTerritory": "Seu território",
+  "insightsTitle": "Visão do território",
+  "insightsLead": "O que o Ará sabe do território agora, juntando pedidos, ofertas, projetos, eventos, natureza e decisões — e o que dá para fazer com isso.",
+  "insightsSuggestions": "O que dá para fazer",
+  "insightsNone": "Nenhuma sugestão por enquanto.",
+  "insightsNoneHint": "Quando pedidos se repetem, projetos precisam de ajuda ou há decisões abertas, aparece aqui.",
+  "insightsMethod": "Como funciona: regras públicas e simples sobre os dados do território, sem placar nem ranking. Número com \"—\" é fonte indisponível; com \"+\", há pelo menos isso. Nenhuma sugestão age sozinha.",
+  "insightsUnavailable": "—",
+  "insightsDimEconomy": "Economia local",
+  "insightsDimCommunity": "Comunidade",
+  "insightsDimNature": "Natureza e regeneração",
+  "insightsDimGovernance": "Governança",
+  "insightsOpenNeeds": "Pedidos abertos",
+  "insightsOpenOffers": "Ofertas de vizinhos",
+  "insightsOpenTrades": "Trocas abertas",
+  "insightsOpenGroupBuys": "Compras coletivas abertas",
+  "insightsActiveStores": "Lojas no Mercado",
+  "insightsActiveProjects": "Projetos em andamento",
+  "insightsCompletedProjects": "Projetos concluídos",
+  "insightsOpenProjectNeeds": "Necessidades de projetos em aberto",
+  "insightsUpcomingEvents": "Eventos nos próximos 30 dias",
+  "insightsNaturalAssets": "Recursos naturais no mapa",
+  "insightsActiveAlerts": "Alertas confirmados",
+  "insightsCareProjects": "Projetos de regeneração e cuidado",
+  "insightsOpenVotings": "Votações abertas",
+  "insightsProposedProjects": "Projetos aguardando decisão",
+  "insightSimilarNeedsWhy": "Várias pessoas precisam da mesma coisa: juntas compram melhor ou resolvem com um projeto.",
+  "insightNeedMeetsOfferWhy": "Alguém do território oferece algo parecido com o que outra pessoa pediu.",
+  "insightProjectNeedsHelpWhy": "O projeto registrou o que falta. Quem tem pode ajudar.",
+  "insightAlertsWhy": "Alertas confirmados pedem cuidado. Um projeto organiza quem faz o quê.",
+  "insightOpenDecisionWhy": "A comunidade está decidindo. Sua voz conta.",
+  "insightPendingApprovalWhy": "Projeto comunitário que pede o fundo espera a curadoria.",
+  "insightEvidence": "Com base em",
+  "insightConfidenceHigh": "Confiança alta: contagem direta dos dados.",
+  "insightConfidenceMedium": "Confiança média: depende de comparação aproximada.",
+  "insightLimitText": "Limitação: compara palavras dos títulos; pode juntar coisas diferentes com o mesmo nome.",
+  "insightLimitAlerts": "Limitação: ainda não agrupa os alertas por lugar.",
+  "insightActionGroupBuy": "Organizar uma compra coletiva",
+  "insightActionCreateProject": "Criar um projeto",
+  "insightActionAnswer": "Ver o pedido",
+  "insightActionContribute": "Contribuir com o projeto",
+  "insightActionDecide": "Decidir o projeto",
+  "insightActionVote": "Participar da decisão",
+  "insightActionOpen": "Abrir",
+  "insightsUpdated": "Atualizado {when}",
+  "@insightsUpdated": {"placeholders": {"when": {"type": "String"}}},
   "projectsTitle": "Projetos",
   "projectsLead": "Iniciativas de quem mora aqui para cuidar do território: quem faz, o que falta e o que já mudou.",
   "projectsTabActive": "Em andamento",
@@ -1314,7 +1359,9 @@
     "placeholders": {
       "name": {}
     }
-  },
+  },  "insightSimilarNeeds": "{count} pedidos parecidos: \"{keyword}\"",
+  "@insightSimilarNeeds": {"placeholders": {"count": {"type": "String"}, "keyword": {"type": "String"}}},
+
   "placeClaimRejectedDetail": "{name}: não confirmado",
   "@placeClaimRejectedDetail": {"placeholders": {"name": {"type": "String"}}},
   "territoryFeesFloor": "A parte da plataforma não pode ficar abaixo de {min}%.",
@@ -1333,7 +1380,9 @@
     "placeholders": {
       "name": {}
     }
-  },
+  },  "insightNeedMeetsOffer": "Pedido e oferta combinam: \"{keyword}\"",
+  "@insightNeedMeetsOffer": {"placeholders": {"keyword": {"type": "String"}}},
+
   "placeClaimNoneDetail": "Ligue sua loja a um lugar do mapa",
   "placeClaimsTitle": "Lojas no mapa",
   "placeClaimsEmpty": "Nenhum pedido esperando.",
@@ -2016,7 +2065,9 @@
     "placeholders": {
       "value": {}
     }
-  },
+  },  "insightProjectNeedsHelp": "{project} precisa de: {needs}",
+  "@insightProjectNeedsHelp": {"placeholders": {"project": {"type": "String"}, "needs": {"type": "String"}}},
+
   "placeClaimDecided": "Pedido decidido.",
   "placeClaimDecideError": "Não foi possível decidir agora.",
   "placeClaimTaken": "Este lugar já tem uma loja confirmada.",
@@ -2029,7 +2080,9 @@
     "placeholders": {
       "territory": {}
     }
-  },
+  },  "insightAlerts": "{count} alertas confirmados no território",
+  "@insightAlerts": {"placeholders": {"count": {"type": "String"}}},
+
   "placeStoreSeeMarket": "Ver no Mercado",
   "placeIsYours": "É o seu comércio? Abra sua loja aqui",
 
@@ -2040,7 +2093,9 @@
     "placeholders": {
       "value": {}
     }
-  },
+  },  "insightOpenDecision": "{count} votações abertas",
+  "@insightOpenDecision": {"placeholders": {"count": {"type": "String"}}},
+
 
   "foundingNotForYou": "Você não pode fundar este território (por exemplo, se já mora em outro).",
   "foundingConfirmTitle": "Confirme que você está aqui",
@@ -2117,7 +2172,9 @@
     "placeholders": {
       "score": {}
     }
-  },
+  },  "insightPendingApproval": "{count} projetos esperando a curadoria",
+  "@insightPendingApproval": {"placeholders": {"count": {"type": "String"}}},
+
   "signalReviewTypeLabel": "Sinal externo",
   "signalNoValidity": "sem validade informada",
   "signalValidUntil": "válido até {date}",

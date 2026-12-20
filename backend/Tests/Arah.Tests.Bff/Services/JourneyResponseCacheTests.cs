@@ -111,6 +111,7 @@ public sealed class JourneyResponseCacheTests
     [InlineData("territories/00000000-0000-0000-0000-000000000001/place-claims/me")]
     [InlineData("territories/00000000-0000-0000-0000-000000000001/place-claims/places/00000000-0000-0000-0000-000000000002")]
     [InlineData("territories/00000000-0000-0000-0000-000000000001/projects")]
+    [InlineData("territories/00000000-0000-0000-0000-000000000001/insights")]
     [InlineData("territories/00000000-0000-0000-0000-000000000001/projects/me")]
     [InlineData("territories/00000000-0000-0000-0000-000000000001/projects/00000000-0000-0000-0000-000000000002")]
     [InlineData("territories/00000000-0000-0000-0000-000000000001/finance?days=30")]

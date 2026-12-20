@@ -5,6 +5,9 @@ import 'package:latlong2/latlong.dart';
 
 import 'core/config/app_config.dart';
 import 'core/design_system_gallery_screen.dart';
+import 'core/design_system.dart';
+import 'l10n/app_localizations.dart';
+import 'features/services/presentation/screens/services_hub_screen.dart';
 import 'core/providers/territory_provider.dart';
 import 'core/theme/arah_motion.dart';
 import 'core/widgets/arah_scaffold.dart';
@@ -337,6 +340,14 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       _fadeRoute(
         path: '/territory-finance',
         builder: (_, __) => const TerritoryFinanceScreen(),
+      ),
+      _fadeRoute(
+        // Diretório completo, aberto do fim de "Meu Território" (ADR-026).
+        path: '/services',
+        builder: (context, __) => ArahPage(
+          title: AppLocalizations.of(context)!.allFeaturesTitle,
+          body: const ServicesHubScreen(),
+        ),
       ),
       _fadeRoute(
         path: '/metrics',

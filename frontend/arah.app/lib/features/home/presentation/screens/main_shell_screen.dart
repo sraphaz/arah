@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/geo/geo_location_provider.dart';
 import '../../../../core/providers/main_shell_tab_provider.dart';
+import '../../../../core/providers/territory_provider.dart';
 import '../../../../core/theme/app_design_tokens.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/handoff_paint.dart';
@@ -16,9 +17,11 @@ import '../../../explore/presentation/screens/explore_screen.dart';
 import '../../../feed/presentation/screens/create_post_screen.dart';
 import '../../../feed/presentation/screens/feed_screen.dart';
 import '../../../profile/presentation/screens/profile_screen.dart';
-import '../../../services/presentation/screens/services_hub_screen.dart';
+import '../../../services/presentation/screens/my_territory_screen.dart';
+import '../widgets/create_intent_sheet.dart';
 
-/// Shell principal (ADR-021): Feed · Explorar · Publicar · Serviços · Perfil.
+/// Shell principal (ADR-026, redesign B): Feed · Explorar · Criar · Território · Perfil.
+/// O botão central abre a folha de intenção; "Compartilhar" abre o compositor (aba 2).
 /// TopBar: território + Mensagens + Notificações.
 class MainShellScreen extends ConsumerStatefulWidget {
   const MainShellScreen({super.key});
@@ -43,7 +46,7 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
         FeedScreen(onGoToCreatePost: () => _setTab(2)),
         const ExploreScreen(),
         CreatePostScreen(onSuccess: () => _setTab(0)),
-        const ServicesHubScreen(),
+        const MyTerritoryScreen(),
         const ProfileScreen(),
       ];
 
@@ -76,7 +79,7 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
                     title: Text(switch (currentIndex) {
                       1 => l10n.explore,
                       2 => l10n.post,
-                      3 => l10n.servicesHubTitle,
+                      3 => l10n.myTerritoryTitle,
                       _ => l10n.profile,
                     }),
                   ),
@@ -96,12 +99,22 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
         ),
         bottomNavigationBar: _MainShellBottomNav(
           currentIndex: currentIndex,
-          onSelect: _setTab,
+          onSelect: (index) {
+            if (index != 2) {
+              _setTab(index);
+              return;
+            }
+            showCreateIntentSheet(
+              context,
+              onShare: () => _setTab(2),
+              territoryId: ref.read(selectedTerritoryIdValueProvider),
+            );
+          },
           labels: (
             feed: 'Feed',
             explore: l10n.explore,
-            post: l10n.post,
-            services: l10n.services,
+            post: l10n.navCreate,
+            services: l10n.navTerritory,
             profile: l10n.profile,
           ),
         ),
@@ -133,7 +146,7 @@ class _MainShellBottomNav extends StatelessWidget {
       _NavItem(index: 0, label: labels.feed, symbol: 'eco'),
       _NavItem(index: 1, label: labels.explore, symbol: 'explore'),
       _NavItem(index: 2, label: labels.post, symbol: 'add', isCenter: true),
-      _NavItem(index: 3, label: labels.services, symbol: 'grid_view'),
+      _NavItem(index: 3, label: labels.services, symbol: 'forest'),
       _NavItem(index: 4, label: labels.profile, symbol: 'person'),
     ];
 

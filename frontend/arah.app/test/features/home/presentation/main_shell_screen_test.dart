@@ -1,7 +1,9 @@
 import 'package:arah_app/core/geo/geo_location_provider.dart';
 import 'package:arah_app/core/providers/territory_provider.dart';
 import 'package:arah_app/core/theme/app_theme.dart';
+import 'package:arah_app/features/events/presentation/providers/territory_events_provider.dart';
 import 'package:arah_app/features/feed/presentation/providers/feed_provider.dart';
+import 'package:arah_app/features/governance/presentation/providers/governance_provider.dart';
 import 'package:arah_app/features/home/presentation/screens/main_shell_screen.dart';
 import 'package:arah_app/features/membership/data/models/membership_info.dart';
 import 'package:arah_app/features/membership/presentation/providers/membership_provider.dart';
@@ -41,6 +43,14 @@ class _FakeNotificationsNotifier extends NotificationsNotifier {
 
   @override
   Future<void> loadPage(int pageNumber, {required bool append}) async {}
+}
+
+class _FakeEventsNotifier extends TerritoryEventsNotifier {
+  _FakeEventsNotifier(Ref ref) : super(ref, null);
+}
+
+class _FakeGovernanceNotifier extends GovernanceNotifier {
+  _FakeGovernanceNotifier(Ref ref) : super(ref, null);
 }
 
 Widget _buildApp() {
@@ -86,6 +96,8 @@ Widget _buildApp() {
       ),
       geoLocationStateProvider
           .overrideWith((ref) => _FakeGeoLocationNotifier()),
+      territoryEventsProvider('t1').overrideWith((ref) => _FakeEventsNotifier(ref)),
+      governanceProvider('t1').overrideWith((ref) => _FakeGovernanceNotifier(ref)),
       feedNotifierProvider('t1')
           .overrideWith((ref) => _FakeFeedNotifier(ref, items)),
       membershipProvider.overrideWith(
@@ -140,11 +152,55 @@ void main() {
     expect(find.text('Camburi'), findsOneWidget);
     expect(find.text('Feed'), findsOneWidget);
     expect(find.text('Explorar'), findsOneWidget);
-    expect(find.text('Publicar'), findsOneWidget);
-    expect(find.text('Serviços'), findsOneWidget);
+    expect(find.text('Criar'), findsOneWidget);
+    expect(find.text('Território'), findsOneWidget);
     expect(find.text('Perfil'), findsOneWidget);
     expect(find.text('Você é visitante de Camburi'), findsOneWidget);
     expect(
         find.text('Mutirão de limpeza no costão neste sábado'), findsOneWidget);
+  });
+
+  testWidgets('Criar abre a folha de intenção e Compartilhar leva ao compositor',
+      (tester) async {
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    await tester.pumpWidget(_buildApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Criar'));
+    await tester.pumpAndSettle();
+    expect(find.text('O que você quer fazer?'), findsOneWidget);
+    expect(find.text('Oferecer algo'), findsOneWidget);
+    expect(find.text('Pedir algo'), findsOneWidget);
+
+    await tester.tap(find.text('Compartilhar um momento'));
+    await tester.pumpAndSettle();
+    expect(find.text('O que você quer fazer?'), findsNothing);
+    // Aba de publicação ativa: o título da seção é "Publicar".
+    expect(find.text('Publicar'), findsOneWidget);
+  });
+
+  testWidgets('Território mostra Meu Território com intenções e diretório no fim',
+      (tester) async {
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    await tester.pumpWidget(_buildApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Território'));
+    await tester.pumpAndSettle();
+    expect(find.text('Meu Território'), findsOneWidget);
+    expect(find.text('Precisa de você'), findsOneWidget);
+    expect(find.text('Nada pedindo ajuda agora'), findsOneWidget);
   });
 }

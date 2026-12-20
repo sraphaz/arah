@@ -45,7 +45,18 @@ public sealed record CommunityExportData
     public IReadOnlyList<WellnessOfferingExportData> WellnessOfferings { get; init; } = Array.Empty<WellnessOfferingExportData>();
     public IReadOnlyList<WellnessBookingExportData> WellnessBookings { get; init; } = Array.Empty<WellnessBookingExportData>();
     public IReadOnlyList<WellnessReviewExportData> WellnessReviews { get; init; } = Array.Empty<WellnessReviewExportData>();
+
+    /// <summary>Projetos do território (FASE63) em que a pessoa aparece, com o papel, as contribuições e o que ela escreveu.</summary>
+    public IReadOnlyList<ProjectExportData> Projects { get; init; } = Array.Empty<ProjectExportData>();
 }
+
+public sealed record ProjectExportData(
+    Guid Id, Guid TerritoryId, string Title, string Objective, string Status, bool CreatedByMe, string? MyRole,
+    IReadOnlyList<ProjectContributionExportData> MyContributions, IReadOnlyList<ProjectUpdateExportData> MyUpdates, DateTime CreatedAtUtc);
+
+public sealed record ProjectContributionExportData(Guid Id, string Description, decimal? Quantity, string Status, DateTime CreatedAtUtc);
+
+public sealed record ProjectUpdateExportData(Guid Id, string Kind, string Text, string? EvidenceUrl, DateTime CreatedAtUtc);
 
 public sealed record WellnessSpaceExportData(
     Guid Id, Guid TerritoryId, string Name, string Description, string Address, IReadOnlyList<string> Categories,

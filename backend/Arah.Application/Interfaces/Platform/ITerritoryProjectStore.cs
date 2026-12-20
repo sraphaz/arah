@@ -29,4 +29,10 @@ public interface ITerritoryProjectStore
 
     /// <summary>Projetos do território em que a pessoa participa (qualquer papel), mais recentes primeiro.</summary>
     Task<IReadOnlyList<TerritoryProject>> ListByParticipantAsync(Guid userId, Guid territoryId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Todos os projetos, em qualquer território, em que a pessoa aparece: criou, participa, ofereceu contribuição ou
+    /// escreveu na linha do tempo. Sem limite (exportação e exclusão de conta, LGPD).
+    /// </summary>
+    Task<IReadOnlyList<TerritoryProject>> ListInvolvingAsync(Guid userId, CancellationToken cancellationToken);
 }

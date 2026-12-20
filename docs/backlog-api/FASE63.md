@@ -22,8 +22,8 @@ resultado e do aprendizado. Contexto: [ciclo territorial](../territorial-cycle/R
 | 63.2 | Serviço com regras de acesso, governança proporcional e concorrência | ✅ |
 | 63.3 | API `api/v1/territories/{id}/projects` + BFF | ✅ |
 | 63.4 | App: Seu território → Projetos (lista, criar, detalhe, etapas, necessidades, contribuições, pessoas, vínculos, linha do tempo, encerrar) | ✅ |
-| 63.6 | Exportação e exclusão de conta (LGPD) levam os projetos da pessoa | ⏳ |
-| 63.5 | Demonstração em Socorro (Rio do Peixe) com dados marcados "(demonstração)" | ⏳ |
+| 63.6 | Exportação e exclusão de conta (LGPD) levam os projetos da pessoa | ✅ |
+| 63.5 | Demonstração em Socorro (Rio do Peixe) com dados marcados "(demonstração)" | ✅ (`POST territories/{id}/cycle-demo`, botão da administração na Visão do território) |
 
 ## Fora desta fase
 

@@ -163,6 +163,7 @@ public sealed class JourneyResponseCache : IJourneyResponseCache
         "/market-fees",
         // Dados de demonstração: depende de quem pede.
         "/market-demo",
+        "/cycle-demo",
         // Conversa: mensagem nova precisa aparecer na hora para os dois lados.
         "/messages",
         // Fundação do território: muda quando alguém funda ou um morador entra.

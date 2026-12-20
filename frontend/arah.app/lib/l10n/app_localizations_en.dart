@@ -1463,6 +1463,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insightActionOpen => 'Open';
 
   @override
+  String get cycleDemoCreate => 'Create the Rio do Peixe demo';
+
+  @override
+  String get cycleDemoDone => 'Demo created: alerts, requests, work party and projects for Rio do Peixe.';
+
+  @override
+  String get cycleDemoAlready => 'The Rio do Peixe demo was already here.';
+
+  @override
   String insightsUpdated(String when) {
     return 'Updated ${when}';
   }

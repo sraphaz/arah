@@ -59,6 +59,17 @@ acceptance:
     status: manual
     evidence: "frontend/arah.app/test/features/projects/projects_test.dart"
 
+  - id: AC-F63-10
+    when: "Quando a pessoa exporta os dados ou exclui a conta (LGPD)"
+    then: "a exportação lista todo projeto em que ela aparece (criou, participa, contribuiu ou escreveu) com papel, contribuições e textos dela; a exclusão a tira de todos, retira ofertas em aberto, passa a responsabilidade a quem colabora (ou cancela o projeto que ficou sem ninguém) e não muda nada se rodar de novo"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryProjectServiceTests.AccountDeletion_LeavesEveryProject_PassesTheLead_AndTheExportListsWhatWasMine"
+  - id: AC-F63-11
+    when: "Quando a administração cria a demonstração do Rio do Peixe"
+    then: "alertas confirmados, pedidos parecidos de mudas, oferta do viveiro, mutirão, projeto de mata ciliar com etapas, necessidades, contribuições e vínculos, projeto concluído com aprendizado e viveiro que pede o fundo aparecem marcados \"(demonstração)\"; só a administração cria; não duplica; a Visão do território mostra o ciclo"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryCycleDemoServiceTests"
+
 harness:
   commands:
     - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~TerritoryProject"

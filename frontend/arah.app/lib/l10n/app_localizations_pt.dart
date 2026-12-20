@@ -1470,6 +1470,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get insightActionOpen => 'Abrir';
 
   @override
+  String get cycleDemoCreate => 'Criar demonstração do Rio do Peixe';
+
+  @override
+  String get cycleDemoDone => 'Demonstração criada: alertas, pedidos, mutirão e projetos do Rio do Peixe.';
+
+  @override
+  String get cycleDemoAlready => 'A demonstração do Rio do Peixe já estava aqui.';
+
+  @override
   String insightsUpdated(String when) {
     return 'Atualizado ${when}';
   }

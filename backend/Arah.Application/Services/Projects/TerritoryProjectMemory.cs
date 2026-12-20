@@ -81,4 +81,20 @@ public sealed class TerritoryProjectMemory : ITerritoryProjectStore
             return Task.FromResult(mine);
         }
     }
+
+    public Task<IReadOnlyList<TerritoryProject>> ListInvolvingAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        lock (_gate)
+        {
+            IReadOnlyList<TerritoryProject> involving = _documents.Values
+                .Select(TerritoryProjectJson.Deserialize)
+                .Where(p => p.CreatedByUserId == userId
+                    || p.Participants.Any(x => x.UserId == userId)
+                    || p.Contributions.Any(x => x.UserId == userId)
+                    || p.Updates.Any(x => x.AuthorUserId == userId))
+                .OrderBy(p => p.CreatedAtUtc)
+                .ToList();
+            return Task.FromResult(involving);
+        }
+    }
 }

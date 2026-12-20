@@ -2876,6 +2876,24 @@ abstract class AppLocalizations {
   /// **'Abrir'**
   String get insightActionOpen;
 
+  /// No description provided for @cycleDemoCreate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar demonstração do Rio do Peixe'**
+  String get cycleDemoCreate;
+
+  /// No description provided for @cycleDemoDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Demonstração criada: alertas, pedidos, mutirão e projetos do Rio do Peixe.'**
+  String get cycleDemoDone;
+
+  /// No description provided for @cycleDemoAlready.
+  ///
+  /// In pt, this message translates to:
+  /// **'A demonstração do Rio do Peixe já estava aqui.'**
+  String get cycleDemoAlready;
+
   /// No description provided for @insightsUpdated.
   ///
   /// In pt, this message translates to:

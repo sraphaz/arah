@@ -398,4 +398,49 @@ public sealed class TerritoryProjectServiceTests
         Assert.Null(Assert.Single(asAnonymous.Project!.Links).Title);
         Assert.Equal("Pedido só para vizinhos", Assert.Single(asResident.Project!.Links).Title);
     }
+
+    [Fact]
+    public async Task AccountDeletion_LeavesEveryProject_PassesTheLead_AndTheExportListsWhatWasMine()
+    {
+        var f = Create();
+        var ana = await ResidentAsync(f, "Ana");
+        var bia = await ResidentAsync(f, "Bia");
+        var caio = await ResidentAsync(f, "Caio");
+        var shared = await CreatedAsync(f, ana);
+        var alone = await CreatedAsync(f, ana);
+        var biaProject = await CreatedAsync(f, bia);
+        await f.Service.JoinAsync(bia, f.TerritoryId, shared.Id, Ct);
+        await f.Service.JoinAsync(caio, f.TerritoryId, shared.Id, Ct);
+        await f.Service.SetRoleAsync(ana, f.TerritoryId, shared.Id, caio, ProjectRole.Collaborator, Ct);
+        await f.Service.AddUpdateAsync(ana, f.TerritoryId, shared.Id, ProjectUpdateKind.Note, "Começamos", null, Ct);
+        var withNeed = await f.Service.AddNeedAsync(bia, f.TerritoryId, biaProject.Id,
+            new AddNeedInput(ProjectNeedKind.Tool, "Enxadas", null, 3, null), Ct);
+        await f.Service.OfferContributionAsync(ana, f.TerritoryId, biaProject.Id, withNeed.Project!.Project.Needs[0].Id, "Levo duas enxadas", 2, Ct);
+
+        // A exportação lista tudo em que a pessoa aparece, antes da exclusão.
+        var exporter = new CommunityDataExporter(f.Memberships, new InMemoryReceivingAccountRepository(f.Shared),
+            new InMemoryDemandRepository(f.Shared), new InMemoryGroupBuyRepository(f.Shared), new InMemoryStayRepository(f.Shared),
+            new InMemoryDeliveryRepository(f.Shared), projects: f.Store);
+        var export = await exporter.ExportAsync(ana, Ct);
+        Assert.Equal(3, export.Projects.Count);
+        Assert.Equal("Levo duas enxadas", Assert.Single(export.Projects.Single(p => p.Id == biaProject.Id).MyContributions).Description);
+        Assert.Contains(export.Projects.Single(p => p.Id == shared.Id).MyUpdates, u => u.Text == "Começamos");
+
+        var (left, cancelled) = await f.Service.RetireAccountAsync(ana, Ct);
+
+        Assert.Equal(3, left);
+        Assert.Equal(1, cancelled);
+        var sharedAfter = (await f.Store.GetAsync(shared.Id, Ct))!;
+        Assert.DoesNotContain(sharedAfter.Participants, p => p.UserId == ana);
+        // A responsabilidade passa para quem colaborava.
+        Assert.Equal(ProjectRole.Lead, sharedAfter.ParticipantOf(caio)!.Role);
+        var aloneAfter = (await f.Store.GetAsync(alone.Id, Ct))!;
+        Assert.Equal(ProjectStatus.Cancelled, aloneAfter.Status);
+        Assert.Empty(aloneAfter.Participants);
+        var biaAfter = (await f.Store.GetAsync(biaProject.Id, Ct))!;
+        Assert.Equal(ProjectContributionStatus.Withdrawn, Assert.Single(biaAfter.Contributions).Status);
+        Assert.Equal(ProjectStatus.Active, biaAfter.Status);
+        // Rodar de novo não muda mais nada.
+        Assert.Equal((0, 0), await f.Service.RetireAccountAsync(ana, Ct));
+    }
 }

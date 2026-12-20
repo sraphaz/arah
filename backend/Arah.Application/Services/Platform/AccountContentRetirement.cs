@@ -25,7 +25,9 @@ public sealed record AccountContentRetirementSummary(
     int StoresPaused = 0,
     int StoreItemsArchived = 0,
     int OrdersCanceled = 0,
-    int EventsCanceled = 0)
+    int EventsCanceled = 0,
+    int ProjectsLeft = 0,
+    int ProjectsCancelled = 0)
 {
     /// <summary>Algo ficou aberto (ex.: um horário que não pôde ser cancelado agora): a exclusão deve tentar de novo.</summary>
     public bool HasUnfinished => (Wellness?.Unfinished ?? 0) > 0;
@@ -61,6 +63,7 @@ public sealed class AccountContentRetirement
     private readonly ICheckoutRepository? _checkouts;
     private readonly ITerritoryEventRepository? _events;
     private readonly EventsService? _eventsService;
+    private readonly Arah.Application.Services.Projects.TerritoryProjectService? _projects;
 
     public AccountContentRetirement(
         ITerritoryMembershipRepository memberships,
@@ -80,8 +83,10 @@ public sealed class AccountContentRetirement
         IStoreItemRepository? storeItems = null,
         ICheckoutRepository? checkouts = null,
         ITerritoryEventRepository? events = null,
-        EventsService? eventsService = null)
+        EventsService? eventsService = null,
+        Arah.Application.Services.Projects.TerritoryProjectService? projects = null)
     {
+        _projects = projects;
         _stores = stores;
         _storeItems = storeItems;
         _checkouts = checkouts;
@@ -211,10 +216,13 @@ public sealed class AccountContentRetirement
         // De novo no fim: um cadastro fiscal enviado enquanto a exclusão rodava também não pode sobrar.
         if (_fiscalProfiles is not null) await _fiscalProfiles.DeleteByOwnerAsync(userId, ct);
 
+        // Projetos do território (FASE63): sai de todos, retira ofertas e passa a responsabilidade adiante.
+        var (projectsLeft, projectsCancelled) = _projects is null ? (0, 0) : await _projects.RetireAccountAsync(userId, ct);
+
         return new AccountContentRetirementSummary(
             hadAccount, demandsCancelled, offersWithdrawn, groupBuysCancelled, groupBuysLeft,
             listingsPaused, stayRequestsCancelled, deliveriesCancelled, deliveriesReleased, couriersPaused, wellness,
-            storesPaused, itemsArchived, ordersCanceled, eventsCanceled);
+            storesPaused, itemsArchived, ordersCanceled, eventsCanceled, projectsLeft, projectsCancelled);
     }
 
     private async Task<(int StoresPaused, int ItemsArchived, int OrdersCanceled)> RetireMarketplaceAsync(Guid userId, CancellationToken ct)

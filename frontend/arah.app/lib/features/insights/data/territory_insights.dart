@@ -128,6 +128,20 @@ class InsightsRepository {
     final response = await _client.get('territories', '${Uri.encodeComponent(territoryId)}/insights');
     return TerritoryInsights.fromJson(response.data);
   }
+
+  /// Se quem pede pode criar a demonstração do Rio do Peixe (administração).
+  Future<bool> canRunCycleDemo(String territoryId) async {
+    final response = await _client.get('territories', '${Uri.encodeComponent(territoryId)}/cycle-demo');
+    final data = response.data;
+    return data is Map<String, dynamic> && data['canRun'] == true;
+  }
+
+  /// Cria o cenário; devolve `Done` ou `AlreadyThere`.
+  Future<String> runCycleDemo(String territoryId) async {
+    final response = await _client.post('territories', '${Uri.encodeComponent(territoryId)}/cycle-demo');
+    final data = response.data;
+    return data is Map<String, dynamic> ? data['status']?.toString() ?? '' : '';
+  }
 }
 
 final insightsRepositoryProvider = Provider<InsightsRepository>(
@@ -137,3 +151,12 @@ final insightsRepositoryProvider = Provider<InsightsRepository>(
 final territoryInsightsProvider = FutureProvider.autoDispose.family<TerritoryInsights, String>(
   (ref, territoryId) => ref.watch(insightsRepositoryProvider).get(territoryId),
 );
+
+/// Administração vê o botão da demonstração; erro (sem login, rede) vira "não".
+final canRunCycleDemoProvider = FutureProvider.autoDispose.family<bool, String>((ref, territoryId) async {
+  try {
+    return await ref.watch(insightsRepositoryProvider).canRunCycleDemo(territoryId);
+  } catch (_) {
+    return false;
+  }
+});

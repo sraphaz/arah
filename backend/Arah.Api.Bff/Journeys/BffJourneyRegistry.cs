@@ -288,6 +288,8 @@ public static class BffJourneyRegistry
                 new("{id}/place-claims/{claimId}/approve", "POST", "Curadoria confirma o dono do lugar. 409 se já decidido ou se o lugar já tem loja."),
                 new("{id}/place-claims/{claimId}/reject", "POST", "Curadoria recusa o pedido."),
                 new("{id}/place-claims/places/{mapEntityId}", "GET", "Loja confirmada do lugar (mapa: Loja na Arah). 404 se não há. Fora do cache."),
+                new("{id}/cycle-demo", "GET", "Se quem pede pode criar a demonstração do ciclo territorial (administração). Fora do cache."),
+                new("{id}/cycle-demo", "POST", "Administração: cria o cenário do Rio do Peixe (alertas, pedidos e oferta de mudas, mutirão, projeto de mata ciliar, projeto concluído e viveiro que pede o fundo), tudo \"(demonstração)\". Não duplica."),
                 new("{id}/insights", "GET", "Insights do território (FASE64): indicadores por dimensão (economy, community, nature, governance; valor nulo = indisponível) e sugestões com regra, evidência, confiança e ação. Sem login: só o público. Fora do cache."),
                 new("{id}/projects", "GET", "Projetos do território (FASE63). Query: status (Active padrão; Proposed só curadoria; vírgulas), category, skip, take. Só moradores veem os \"só moradores\". Fora do cache."),
                 new("{id}/projects/me", "GET", "Projetos em que participo. Fora do cache."),

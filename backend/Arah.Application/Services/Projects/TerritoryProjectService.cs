@@ -936,6 +936,85 @@ public sealed class TerritoryProjectService
             return Done();
         }, cancellationToken);
 
+    // ---------------------------------------------------------------- exclusão de conta (LGPD)
+
+    /// <summary>
+    /// Exclusão de conta: a pessoa sai de todos os projetos (em qualquer território), as ofertas de contribuição em
+    /// aberto são retiradas e as tarefas dela ficam sem responsável. Se era a única responsável, a responsabilidade
+    /// passa para quem está há mais tempo (colaboradores primeiro); se não sobrou ninguém, o projeto em andamento é
+    /// cancelado. A linha do tempo fica (o nome da conta é anonimizado à parte). Devolve (saídas, cancelados).
+    /// </summary>
+    public async Task<(int Left, int Cancelled)> RetireAccountAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        int left = 0, cancelled = 0;
+        foreach (var listed in await _store.ListInvolvingAsync(userId, cancellationToken))
+        {
+            for (var attempt = 0; attempt < SaveAttempts; attempt++)
+            {
+                var project = await _store.GetAsync(listed.Id, cancellationToken);
+                if (project is null)
+                {
+                    break;
+                }
+
+                var now = _clock();
+                var version = project.Version;
+                var changed = false;
+                var wasCancelled = false;
+                foreach (var offer in project.Contributions.Where(c => c.UserId == userId && c.Status == ProjectContributionStatus.Offered))
+                {
+                    offer.Status = ProjectContributionStatus.Withdrawn;
+                    offer.DecidedAtUtc = now;
+                    changed = true;
+                }
+
+                if (project.ParticipantOf(userId) is { } me)
+                {
+                    project.Participants.Remove(me);
+                    foreach (var step in project.Steps.Where(x => x.AssigneeUserId == userId))
+                    {
+                        step.AssigneeUserId = null;
+                    }
+
+                    if (me.Role == ProjectRole.Lead && project.Participants.All(x => x.Role != ProjectRole.Lead))
+                    {
+                        var heir = project.Participants
+                            .OrderBy(x => x.Role == ProjectRole.Collaborator ? 0 : 1)
+                            .ThenBy(x => x.JoinedAtUtc)
+                            .FirstOrDefault();
+                        if (heir is not null)
+                        {
+                            heir.Role = ProjectRole.Lead;
+                        }
+                        else if (!project.IsClosed)
+                        {
+                            Close(project, ProjectStatus.Cancelled, "account_deleted", now);
+                            project.Updates.Add(NewUpdate(ProjectUpdateKind.StatusChanged, userId, "cancelled", null, now));
+                            wasCancelled = true;
+                        }
+                    }
+
+                    changed = true;
+                }
+
+                if (!changed)
+                {
+                    break;
+                }
+
+                project.UpdatedAtUtc = now;
+                if (await _store.SaveAsync(project, version, cancellationToken))
+                {
+                    left++;
+                    if (wasCancelled) cancelled++;
+                    break;
+                }
+            }
+        }
+
+        return (left, cancelled);
+    }
+
     // ---------------------------------------------------------------- apoio
 
     private readonly record struct Step(ProjectError Error, string? Code, bool Changed);

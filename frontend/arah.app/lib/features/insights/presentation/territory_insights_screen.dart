@@ -6,6 +6,7 @@ import '../../../core/design_system.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/providers/territory_provider.dart';
 import '../../../core/utils/relative_time.dart';
+import '../../../core/widgets/app_snackbar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/territory_insights.dart';
 
@@ -50,6 +51,7 @@ class TerritoryInsightsScreen extends ConsumerWidget {
             for (final insight in view.insights) _InsightCard(insight: insight),
           for (final dimension in view.dimensions) _DimensionCard(dimension: dimension),
           ArahNotice(symbol: 'rule', tone: ArahTone.neutral, child: Text(l10n.insightsMethod, style: context.type.small)),
+          if (ref.watch(canRunCycleDemoProvider(territoryId)).valueOrNull ?? false) _CycleDemoButton(territoryId: territoryId),
         ],
       ),
     );
@@ -236,6 +238,48 @@ class _InsightCard extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// Administração: cria o cenário fictício do Rio do Peixe (alertas, pedidos, mutirão e projetos "(demonstração)").
+class _CycleDemoButton extends ConsumerStatefulWidget {
+  const _CycleDemoButton({required this.territoryId});
+
+  final String territoryId;
+
+  @override
+  ConsumerState<_CycleDemoButton> createState() => _CycleDemoButtonState();
+}
+
+class _CycleDemoButtonState extends ConsumerState<_CycleDemoButton> {
+  bool _running = false;
+
+  Future<void> _run() async {
+    final l10n = AppLocalizations.of(context)!;
+    setState(() => _running = true);
+    try {
+      final status = await ref.read(insightsRepositoryProvider).runCycleDemo(widget.territoryId);
+      if (!mounted) return;
+      showSuccessSnackBar(context, status == 'AlreadyThere' ? l10n.cycleDemoAlready : l10n.cycleDemoDone);
+      ref.invalidate(territoryInsightsProvider(widget.territoryId));
+    } catch (e) {
+      if (mounted) showErrorSnackBar(context, e is ApiException ? e.userMessage : l10n.errorLoad);
+    } finally {
+      if (mounted) setState(() => _running = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return ArahButton(
+      label: l10n.cycleDemoCreate,
+      symbol: 'water',
+      kind: ArahButtonKind.secondary,
+      expand: true,
+      loading: _running,
+      onPressed: _running ? null : _run,
     );
   }
 }

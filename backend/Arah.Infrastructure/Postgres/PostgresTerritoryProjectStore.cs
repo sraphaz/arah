@@ -122,6 +122,24 @@ public sealed class PostgresTerritoryProjectStore : ITerritoryProjectStore
             },
             cancellationToken);
 
+    public Task<IReadOnlyList<TerritoryProject>> ListInvolvingAsync(Guid userId, CancellationToken cancellationToken) =>
+        QueryAsync(
+            """
+            SELECT "Document"::text, "Version" FROM territory_projects
+            WHERE @user = ANY("ParticipantIds")
+               OR "Document"->>'createdByUserId' = @userText
+               OR "Document" @> jsonb_build_object('contributions', jsonb_build_array(jsonb_build_object('userId', @userText)))
+               OR "Document" @> jsonb_build_object('updates', jsonb_build_array(jsonb_build_object('authorUserId', @userText)))
+            ORDER BY "CreatedAtUtc", "Id";
+            """,
+            p =>
+            {
+                p.AddWithValue("user", userId);
+                // O documento guarda o id como texto em minúsculas (System.Text.Json, formato "D").
+                p.AddWithValue("userText", userId.ToString("D"));
+            },
+            cancellationToken);
+
     private static void Bind(NpgsqlParameterCollection p, TerritoryProject project, int version)
     {
         p.AddWithValue("id", project.Id);

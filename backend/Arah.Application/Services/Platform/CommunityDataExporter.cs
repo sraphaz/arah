@@ -21,6 +21,7 @@ public sealed class CommunityDataExporter
     private readonly ICommunityWalletRepository? _wallets;
     private readonly IMerchantFiscalProfileRepository? _fiscalProfiles;
     private readonly IWellnessRepository? _wellness;
+    private readonly ITerritoryProjectStore? _projects;
 
     public CommunityDataExporter(
         ITerritoryMembershipRepository memberships,
@@ -31,8 +32,10 @@ public sealed class CommunityDataExporter
         IDeliveryRepository deliveries,
         ICommunityWalletRepository? wallets = null,
         IMerchantFiscalProfileRepository? fiscalProfiles = null,
-        IWellnessRepository? wellness = null)
+        IWellnessRepository? wellness = null,
+        ITerritoryProjectStore? projects = null)
     {
+        _projects = projects;
         _wellness = wellness;
         _fiscalProfiles = fiscalProfiles;
         _wallets = wallets;
@@ -140,8 +143,18 @@ public sealed class CommunityDataExporter
             ? Array.Empty<Arah.Domain.Fiscal.MerchantFiscalProfile>()
             : await _fiscalProfiles.ListByOwnerAsync(userId, ct);
 
+        var projects = _projects is null ? Array.Empty<Arah.Domain.Projects.TerritoryProject>() : await _projects.ListInvolvingAsync(userId, ct);
+
         return new CommunityExportData
         {
+            Projects = projects.Select(p => new ProjectExportData(
+                p.Id, p.TerritoryId, p.Title, p.Objective, p.Status.ToString(), p.CreatedByUserId == userId,
+                p.ParticipantOf(userId)?.Role.ToString(),
+                p.Contributions.Where(c => c.UserId == userId)
+                    .Select(c => new ProjectContributionExportData(c.Id, c.Description, c.Quantity, c.Status.ToString(), c.CreatedAtUtc)).ToList(),
+                p.Updates.Where(u => u.AuthorUserId == userId)
+                    .Select(u => new ProjectUpdateExportData(u.Id, u.Kind.ToString(), u.Text, u.EvidenceUrl, u.CreatedAtUtc)).ToList(),
+                p.CreatedAtUtc)).ToList(),
             WellnessSpaces = wellnessSpaces,
             WellnessOfferings = wellnessOfferings,
             WellnessBookings = wellnessBookings.Select(b => new WellnessBookingExportData(b.Id, b.TerritoryId, b.OfferingId, b.SessionId,

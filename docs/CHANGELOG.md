@@ -9,6 +9,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Projetos: LGPD e demonstração do Rio do Peixe (FASE63, 2026-12-20)
+
+- **Exportar dados** traz os projetos em que a pessoa aparece (papel, contribuições e o que escreveu). **Excluir a conta** a tira de todos os projetos, retira as ofertas em aberto e passa a responsabilidade a quem colabora; projeto que fica sem ninguém é cancelado.
+- **Demonstração do ciclo** (`territories/{id}/cycle-demo`, só administração, botão na Visão do território): alertas na margem do Rio do Peixe, pedidos de mudas, oferta de um viveiro, mutirão de plantio, projeto de mata ciliar com etapas, necessidades e contribuições, uma limpeza de nascente concluída com aprendizado e um viveiro comunitário pedindo o fundo — tudo "(demonstração)".
+
 ### Adicionado — Insights do Território (FASE64, 2026-12-20)
 
 - `api/v1/territories/{id}/insights` e **Visão do território** no app (Serviços → Seu território): economia local, comunidade, natureza e regeneração e governança com números reais das fontes; fonte que não responde aparece como "—", nunca zero.

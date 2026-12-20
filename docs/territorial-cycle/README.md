@@ -102,7 +102,8 @@ Legenda: ✅ pronto · 🔄 parcial · ⏳ planejado em outra fase · ❌ não e
 ```
 
 - **Escrita**: um serviço por domínio (`TerritoryProjectService`), store por SQL no padrão do
-  `PostgresPlaceClaimStore` (migração SQL, sem mudar o modelo do EF) e versão em memória para testes e dev.
+  `PostgresPlaceClaimStore` (migração SQL, sem mudar o modelo do EF; agregado em `jsonb` com versão) e versão
+  em memória para testes e dev.
 - **Leitura agregada**: `TerritoryInsightsService` monta um read model na hora, a partir dos repositórios
   existentes, com cache curto do BFF. Sem banco especializado, sem fila, sem microserviço. Se o custo crescer,
   o próximo passo é materializar por evento de domínio (outbox já existe), não antes.

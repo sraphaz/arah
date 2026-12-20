@@ -1,8 +1,8 @@
 id: F63-projetos-territorio
-version: "0.1.0"
+version: "0.2.0"
 title: "FASE63 — Projetos do Território (iniciativas que produzem resultado no território)"
 owner: backend
-status: draft
+status: active
 phase: FASE63
 
 intent: |
@@ -17,35 +17,43 @@ acceptance:
   - id: AC-F63-1
     when: "Quando alguém cria um projeto"
     then: "só morador verificado do território consegue (403 para os outros); quem cria vira responsável; projeto pessoal, de organização ou comunitário sem fundo nasce ativo; comunitário com pedido ao fundo nasce proposto"
-    status: pending
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryProjectServiceTests.OnlyVerifiedResidents_Create_AndTheCreatorLeads|FullyQualifiedName~TerritoryProjectsApiTests"
   - id: AC-F63-2
     when: "Quando a lista de projetos do território é pedida"
     then: "traz só projetos daquele território; projeto só para moradores não aparece para quem não mora; proposto só aparece para os responsáveis e a curadoria; filtra por situação e categoria; paginada"
-    status: pending
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryProjectServiceTests.Listing_RespectsTerritory_Visibility_AndProposedOnlyForCuration"
   - id: AC-F63-3
     when: "Quando um membro entra ou sai do projeto"
     then: "entra como participante (uma vez só, repetir não duplica); sai quando quiser; o último responsável não pode sair; responsável promove a colaborador ou responsável e retira participantes"
-    status: pending
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryProjectServiceTests.Members_JoinOnce_Leave_AndTheLastLeadStays"
   - id: AC-F63-4
     when: "Quando o responsável organiza etapas e tarefas"
     then: "cria marcos e tarefas com ordem, prazo, responsável e dependência de outra etapa do mesmo projeto; não conclui etapa cuja dependência está aberta (409); quem recebeu a tarefa também pode concluí-la; cada conclusão entra na linha do tempo"
-    status: pending
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryProjectServiceTests.Steps_RespectDependencies_AndTheAssigneeCanFinishTheTask"
   - id: AC-F63-5
     when: "Quando o projeto registra necessidades e recebe contribuições"
     then: "necessidade tem tipo, quantidade e unidade; membro oferece contribuição; responsável confirma ou recusa; quem ofereceu retira; confirmar soma na quantidade atendida e a necessidade fica atendida ao chegar na quantidade"
-    status: pending
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryProjectServiceTests.Contributions_AreOffered_Confirmed_AndCoverTheNeed"
   - id: AC-F63-6
     when: "Quando o responsável vincula algo ao projeto"
     then: "aceita evento, pedido/oferta/troca, compra coletiva, votação, recurso natural, lugar do mapa e alerta que existam e sejam do mesmo território (404 se não existe, 422 se é de outro território); vínculo repetido não duplica"
-    status: pending
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryProjectServiceTests.Links_OnlyAcceptExistingTargets_FromTheSameTerritory"
   - id: AC-F63-7
     when: "Quando o projeto registra atividade, evidência e encerramento"
     then: "nota e evidência entram na linha do tempo e não se apagam; concluir exige resultado e aceita aprendizado; cancelar exige motivo; curadoria arquiva encerrados; edição concorrente com versão antiga dá 409"
-    status: pending
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryProjectServiceTests.Timeline_Evidence_Completion_AndStaleVersion|FullyQualifiedName~TerritoryProjectServiceTests.ConcurrentJoins_BothLand_BecauseStaleWritesAreRetried|FullyQualifiedName~TerritoryProjectStorageTests"
   - id: AC-F63-8
     when: "Quando um projeto comunitário pede recursos do fundo"
     then: "fica proposto até a curadoria eleita ou a administração aprovar (vira ativo) ou recusar com motivo (vira cancelado); ninguém mais decide; a decisão entra na linha do tempo; nenhum valor é movimentado"
-    status: pending
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryProjectServiceTests.CommunityFundProject_WaitsForTheCuratorship_WhoApprovesOrRejects"
   - id: AC-F63-9
     then: "o app mostra Projetos em Serviços → Seu território: lista com filtros, criar, detalhe com etapas, necessidades, contribuições, pessoas, vínculos, linha do tempo, concluir e cancelar"
     status: pending
@@ -62,7 +70,10 @@ links:
     - docs/backlog-api/FASE63.md
     - docs/territorial-cycle/README.md
     - docs/architecture/adrs/ADR-026-ciclo-territorial-projetos-insights.md
-  tests: []
+  tests:
+    - "FullyQualifiedName~TerritoryProjectServiceTests"
+    - "FullyQualifiedName~TerritoryProjectsApiTests"
+    - "FullyQualifiedName~TerritoryProjectStorageTests"
 
 guardrails:
   - territory-first

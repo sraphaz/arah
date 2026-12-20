@@ -70,6 +70,7 @@ O **BFF** expõe tudo sob `/api/v2/journeys/<jornada>/<path>` e faz proxy para a
 | **Deliveries** (entregas entre vizinhos) | ✅ | ✅ | ✅ | App: entregadores, pedir, aceitar, retirar, entregar. |
 | **Community-wallet** (carteira territorial) | ✅ | ✅ | ✅ | App: saldo, enviar, receber por QR, créditos da curadoria e ajustes da moeda. |
 | **Wellness** (bem-estar) | ✅ | ✅ | ✅ | App: espaços, serviços, horários, agendar e pagar, avaliações. |
+| **Projects** (projetos do território, FASE63) | ✅ | ✅ | ⏳ | API e BFF (`territories/{id}/projects`); app na próxima entrega (Serviços → Seu território). |
 | **Admin** (seed, cache-metrics, configs, merchant-fiscal-profiles) | ✅ | ✅ | ➖ | Uso administrativo; não no app usuário. |
 
 Resumo rápido:

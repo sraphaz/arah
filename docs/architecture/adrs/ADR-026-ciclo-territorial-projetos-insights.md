@@ -35,8 +35,12 @@ Ver [ciclo territorial](../../territorial-cycle/README.md).
 
 ## Consequências
 
-- Uma tabela por conceito do projeto (`territory_projects`, `territory_project_participants`, `_steps`,
-  `_needs`, `_contributions`, `_links`, `_updates`). Concorrência por versão no projeto.
+- Uma tabela, `territory_projects`: o agregado (pessoas, etapas, necessidades, contribuições, vínculos,
+  linha do tempo) vai num documento `jsonb`; situação, categoria, visibilidade, datas, versão e ids dos
+  participantes ficam em colunas para filtrar. Toda mudança grava com a versão lida (concorrência otimista,
+  nova tentativa automática nas ações que não dependem do que a pessoa viu). Limites por projeto (500
+  pessoas, 200 etapas, 100 necessidades, 1000 entradas na linha do tempo) mantêm o documento pequeno; se
+  algum crescer além disso, a parte sai para tabela própria sem mudar o contrato.
 - Vínculo pode ficar apontando para algo removido depois; a leitura trata o alvo ausente como indisponível.
 - Insights custam N consultas por pedido; aceitável no tamanho do piloto. Se medir lentidão, materializar
   por evento de domínio (outbox existente), não antes.

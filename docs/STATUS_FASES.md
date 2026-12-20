@@ -41,7 +41,7 @@ Legenda: ✅ pronto no código (com testes) · 🔄 1ª entrega no ar, com próx
 
 **Identidade visual**: 🟡 conceito 04 Território Vivo aprovado; ativos e pipeline atualizados, validação de CI e aparelhos pendente. Sem alteração de status de fases funcionais.  
 
-**Ciclo territorial (FASE63/64)**: 🔄 Onda 0 ✅ — [matriz, arquitetura e ondas](./territorial-cycle/README.md); Projetos do Território (FASE63) e Insights (FASE64) a seguir  
+**Ciclo territorial (FASE63/64)**: 🔄 Onda 0 ✅ — [matriz, arquitetura e ondas](./territorial-cycle/README.md); **Projetos do Território (FASE63, API)** ✅ criar, participar, etapas, necessidades e contribuições, vínculos, linha do tempo, encerrar e aprovação proporcional; app e Insights (FASE64) a seguir  
 **Como testar o piloto (README)**: ✅ APK mais recente, instalação no Android, conta e feedback  
 **Primeiro acesso no app (piloto)**: ✅ permissões de localização/notificação declaradas, lista de territórios sem GPS, voltar funcionando  
 **Moeda (UX)**: ✅ valores em reais no formato do idioma (R$ 18,00)  

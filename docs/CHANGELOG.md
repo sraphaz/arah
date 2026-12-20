@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Projetos do Território: API (FASE63, 2026-12-20)
+
+- `api/v1/territories/{id}/projects`: morador verificado cria; lista por situação e categoria (só moradores veem os "só moradores"; proposto só para a curadoria e quem participa); entrar e sair; papéis; marcos e tarefas com dependência; necessidades e contribuições voluntárias (confirmar soma na necessidade); vínculos com evento, pedido, compra coletiva, votação, recurso natural, lugar e alerta do mesmo território; linha do tempo com notas e evidências; concluir com resultado e aprendizado, cancelar, arquivar.
+- Governança proporcional: só o projeto comunitário que pede o fundo espera a curadoria eleita aprovar ou recusar. Nenhum valor é movimentado.
+- Agregado em `territory_projects` (jsonb, versão para edição simultânea). BFF: jornada `territories` documentada, fora do cache.
+
 ### Adicionado — Ciclo territorial: Onda 0 (2026-12-20)
 
 - [Ciclo territorial](./territorial-cycle/README.md): matriz de capacidades existentes × necessárias, arquitetura-alvo, modelo de domínio dos Projetos, Insights, hub "Seu território", ondas revisadas, riscos e cenário de Socorro.

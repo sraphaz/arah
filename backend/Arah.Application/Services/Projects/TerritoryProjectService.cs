@@ -1,6 +1,10 @@
 using Arah.Application.Interfaces;
+using Arah.Domain.Demands;
+using Arah.Domain.Governance;
+using Arah.Domain.Health;
 using Arah.Domain.Membership;
 using Arah.Domain.Projects;
+using Arah.Modules.Assets.Domain;
 using Arah.Modules.Assets.Application.Interfaces;
 using Arah.Modules.Map.Application.Interfaces;
 using Arah.Modules.Map.Domain;
@@ -346,7 +350,7 @@ public sealed class TerritoryProjectService
 
             project.Participants.Add(new ProjectParticipant { UserId = userId, Role = ProjectRole.Participant, JoinedAtUtc = now });
             return Done();
-        }, requireVisible: true, cancellationToken);
+        }, cancellationToken);
 
     public Task<ProjectResult> LeaveAsync(Guid userId, Guid territoryId, Guid projectId, CancellationToken cancellationToken) =>
         MutateAsync(userId, territoryId, projectId, (project, _) =>
@@ -369,7 +373,7 @@ public sealed class TerritoryProjectService
             }
 
             return Task.FromResult(Done());
-        }, requireVisible: false, cancellationToken);
+        }, cancellationToken);
 
     /// <summary>Responsável muda o papel de alguém do projeto. Não deixa o projeto sem responsável.</summary>
     public Task<ProjectResult> SetRoleAsync(
@@ -400,7 +404,7 @@ public sealed class TerritoryProjectService
 
             target.Role = role;
             return Task.FromResult(Done());
-        }, requireVisible: false, cancellationToken);
+        }, cancellationToken);
 
     public Task<ProjectResult> RemoveParticipantAsync(
         Guid userId, Guid territoryId, Guid projectId, Guid targetUserId, CancellationToken cancellationToken) =>
@@ -429,7 +433,7 @@ public sealed class TerritoryProjectService
             }
 
             return Task.FromResult(Done());
-        }, requireVisible: false, cancellationToken);
+        }, cancellationToken);
 
     // ---------------------------------------------------------------- etapas
 
@@ -465,7 +469,7 @@ public sealed class TerritoryProjectService
                 Status = ProjectStepStatus.Open
             });
             return Task.FromResult(Done());
-        }, requireVisible: false, cancellationToken);
+        }, cancellationToken);
 
     /// <summary>Responsável ou quem recebeu a tarefa muda a situação. Concluir exige a dependência concluída.</summary>
     public Task<ProjectResult> SetStepStatusAsync(
@@ -512,7 +516,7 @@ public sealed class TerritoryProjectService
             }
 
             return Task.FromResult(Done());
-        }, requireVisible: false, cancellationToken);
+        }, cancellationToken);
 
     // ---------------------------------------------------------------- necessidades e contribuições
 
@@ -549,7 +553,7 @@ public sealed class TerritoryProjectService
                 CreatedAtUtc = now
             });
             return Task.FromResult(Done());
-        }, requireVisible: false, cancellationToken);
+        }, cancellationToken);
 
     public Task<ProjectResult> CancelNeedAsync(
         Guid userId, Guid territoryId, Guid projectId, Guid needId, CancellationToken cancellationToken) =>
@@ -580,7 +584,7 @@ public sealed class TerritoryProjectService
             }
 
             return Task.FromResult(Done());
-        }, requireVisible: false, cancellationToken);
+        }, cancellationToken);
 
     /// <summary>Membro oferece contribuição (para uma necessidade aberta ou em geral). Uma oferta aberta por necessidade.</summary>
     public Task<ProjectResult> OfferContributionAsync(
@@ -635,7 +639,7 @@ public sealed class TerritoryProjectService
                 CreatedAtUtc = now
             });
             return Done();
-        }, requireVisible: true, cancellationToken);
+        }, cancellationToken);
 
     /// <summary>Responsável confirma (soma na necessidade e a pessoa entra no projeto) ou recusa uma oferta.</summary>
     public Task<ProjectResult> DecideContributionAsync(
@@ -682,7 +686,7 @@ public sealed class TerritoryProjectService
 
             project.Updates.Add(NewUpdate(ProjectUpdateKind.ContributionConfirmed, userId, contribution.Description, null, now));
             return Task.FromResult(Done());
-        }, requireVisible: false, cancellationToken);
+        }, cancellationToken);
 
     public Task<ProjectResult> WithdrawContributionAsync(
         Guid userId, Guid territoryId, Guid projectId, Guid contributionId, CancellationToken cancellationToken) =>
@@ -702,7 +706,7 @@ public sealed class TerritoryProjectService
             contribution.Status = ProjectContributionStatus.Withdrawn;
             contribution.DecidedAtUtc = now;
             return Task.FromResult(Done());
-        }, requireVisible: false, cancellationToken);
+        }, cancellationToken);
 
     // ---------------------------------------------------------------- vínculos
 
@@ -751,7 +755,7 @@ public sealed class TerritoryProjectService
                 CreatedAtUtc = now
             });
             return Done();
-        }, requireVisible: false, cancellationToken);
+        }, cancellationToken);
 
     public Task<ProjectResult> RemoveLinkAsync(
         Guid userId, Guid territoryId, Guid projectId, Guid linkId, CancellationToken cancellationToken) =>
@@ -765,7 +769,7 @@ public sealed class TerritoryProjectService
 
             var removed = project.Links.RemoveAll(l => l.Id == linkId);
             return Task.FromResult(Done(changed: removed > 0));
-        }, requireVisible: false, cancellationToken);
+        }, cancellationToken);
 
     // ---------------------------------------------------------------- linha do tempo e encerramento
 
@@ -796,7 +800,7 @@ public sealed class TerritoryProjectService
 
             project.Updates.Add(NewUpdate(kind, userId, text.Trim(), Clean(evidenceUrl), now));
             return Task.FromResult(Done());
-        }, requireVisible: false, cancellationToken);
+        }, cancellationToken);
 
     public Task<ProjectResult> CompleteAsync(
         Guid userId, Guid territoryId, Guid projectId, string outcome, string? learnings, CancellationToken cancellationToken) =>
@@ -825,7 +829,7 @@ public sealed class TerritoryProjectService
             project.Learnings = Clean(learnings);
             project.Updates.Add(NewUpdate(ProjectUpdateKind.StatusChanged, userId, "completed", null, now));
             return Task.FromResult(Done());
-        }, requireVisible: false, cancellationToken);
+        }, cancellationToken);
 
     public Task<ProjectResult> CancelAsync(
         Guid userId, Guid territoryId, Guid projectId, string reason, CancellationToken cancellationToken) =>
@@ -850,7 +854,7 @@ public sealed class TerritoryProjectService
             Close(project, ProjectStatus.Cancelled, reason.Trim(), now);
             project.Updates.Add(NewUpdate(ProjectUpdateKind.StatusChanged, userId, "cancelled", null, now));
             return Task.FromResult(Done());
-        }, requireVisible: false, cancellationToken);
+        }, cancellationToken);
 
     /// <summary>Curadoria eleita (ou administração) aprova ou recusa o comunitário que pede o fundo.</summary>
     public Task<ProjectResult> DecideAsync(
@@ -889,7 +893,7 @@ public sealed class TerritoryProjectService
             }
 
             return Done();
-        }, requireVisible: false, cancellationToken);
+        }, cancellationToken);
 
     /// <summary>Curadoria arquiva projeto encerrado (sai das listas; continua consultável pelo link).</summary>
     public Task<ProjectResult> ArchiveAsync(Guid userId, Guid territoryId, Guid projectId, CancellationToken cancellationToken) =>
@@ -908,7 +912,7 @@ public sealed class TerritoryProjectService
             project.Status = ProjectStatus.Archived;
             project.Updates.Add(NewUpdate(ProjectUpdateKind.StatusChanged, userId, "archived", null, now));
             return Done();
-        }, requireVisible: false, cancellationToken);
+        }, cancellationToken);
 
     // ---------------------------------------------------------------- apoio
 
@@ -919,7 +923,7 @@ public sealed class TerritoryProjectService
     private static Step Fail(ProjectError error, string code) => new(error, code, false);
 
     /// <summary>
-    /// Carrega, aplica e grava com a versão lida. Se outra gravação chegou antes, recarrega e tenta de novo
+    /// Carrega, confere que quem pede vê o projeto, aplica e grava com a versão lida. Se outra gravação chegou antes, recarrega e tenta de novo
     /// (a regra roda outra vez sobre o estado novo).
     /// </summary>
     private async Task<ProjectResult> MutateAsync(
@@ -927,14 +931,13 @@ public sealed class TerritoryProjectService
         Guid territoryId,
         Guid projectId,
         Func<TerritoryProject, DateTime, Task<Step>> apply,
-        bool requireVisible,
         CancellationToken cancellationToken)
     {
         for (var attempt = 0; attempt < SaveAttempts; attempt++)
         {
             var project = await _store.GetAsync(projectId, cancellationToken);
-            if (project is null || project.TerritoryId != territoryId
-                || (requireVisible && !await CanSeeAsync(project, userId, cancellationToken)))
+            // Quem não vê o projeto não descobre nada dele por uma ação (nem por uma resposta "sem mudança").
+            if (project is null || project.TerritoryId != territoryId || !await CanSeeAsync(project, userId, cancellationToken))
             {
                 return ProjectResult.Fail(ProjectError.NotFound, "not_found");
             }
@@ -1015,33 +1018,50 @@ public sealed class TerritoryProjectService
         return place is not null && place.TerritoryId == territoryId && place.Status != MapEntityStatus.Rejected;
     }
 
-    /// <summary>Território e título do alvo de um vínculo; nulo se não existe.</summary>
-    private async Task<(Guid TerritoryId, string Title)?> ResolveTargetAsync(
+    /// <summary>Quem pode ver o alvo de um vínculo, pelas regras do domínio de origem.</summary>
+    private enum LinkAudience
+    {
+        Everyone = 0,
+        Residents = 1,
+        Curators = 2
+    }
+
+    /// <summary>Território, título e público do alvo de um vínculo; nulo se não existe.</summary>
+    private async Task<(Guid TerritoryId, string Title, LinkAudience Audience)?> ResolveTargetAsync(
         ProjectLinkKind kind, Guid targetId, CancellationToken cancellationToken)
     {
         switch (kind)
         {
             case ProjectLinkKind.Event:
                 var evt = await _events.GetByIdAsync(targetId, cancellationToken);
-                return evt is null ? null : (evt.TerritoryId, evt.Title);
+                return evt is null ? null : (evt.TerritoryId, evt.Title, LinkAudience.Everyone);
             case ProjectLinkKind.Demand:
                 var demand = await _demands.GetByIdAsync(targetId, cancellationToken);
-                return demand is null ? null : (demand.TerritoryId, demand.Title);
+                return demand is null ? null : (demand.TerritoryId, demand.Title,
+                    demand.Visibility == DemandVisibility.ResidentsOnly ? LinkAudience.Residents : LinkAudience.Everyone);
             case ProjectLinkKind.GroupBuy:
                 var groupBuy = await _groupBuys.GetByIdAsync(targetId, cancellationToken);
-                return groupBuy is null ? null : (groupBuy.TerritoryId, groupBuy.Title);
+                return groupBuy is null ? null : (groupBuy.TerritoryId, groupBuy.Title, LinkAudience.Everyone);
             case ProjectLinkKind.Voting:
                 var voting = await _votings.GetByIdAsync(targetId, cancellationToken);
-                return voting is null ? null : (voting.TerritoryId, voting.Title);
+                return voting is null ? null : (voting.TerritoryId, voting.Title, voting.Visibility switch
+                {
+                    VotingVisibility.AllMembers => LinkAudience.Everyone,
+                    VotingVisibility.ResidentsOnly => LinkAudience.Residents,
+                    _ => LinkAudience.Curators
+                });
             case ProjectLinkKind.NaturalAsset:
                 var asset = await _naturalAssets.GetByIdAsync(targetId, cancellationToken);
-                return asset is null ? null : (asset.TerritoryId, asset.Name);
+                return asset is null ? null : (asset.TerritoryId, asset.Name,
+                    asset.Status == NaturalAssetStatus.Published ? LinkAudience.Everyone : LinkAudience.Curators);
             case ProjectLinkKind.Place:
                 var place = await _map.GetByIdAsync(targetId, cancellationToken);
-                return place is null || place.Status == MapEntityStatus.Rejected ? null : (place.TerritoryId, place.Name);
+                return place is null || place.Status == MapEntityStatus.Rejected ? null : (place.TerritoryId, place.Name,
+                    place.Visibility == MapEntityVisibility.ResidentsOnly ? LinkAudience.Residents : LinkAudience.Everyone);
             case ProjectLinkKind.Alert:
                 var alert = await _alerts.GetByIdAsync(targetId, cancellationToken);
-                return alert is null ? null : (alert.TerritoryId, alert.Title);
+                return alert is null ? null : (alert.TerritoryId, alert.Title,
+                    alert.Status == HealthAlertStatus.Validated ? LinkAudience.Everyone : LinkAudience.Curators);
             default:
                 return null;
         }
@@ -1068,11 +1088,28 @@ public sealed class TerritoryProjectService
         string Name(Guid id) => users.TryGetValue(id, out var name) ? name : string.Empty;
 
         var links = new List<ProjectLinkView>(project.Links.Count);
+        bool? viewerIsResident = null;
+        bool? viewerIsCurator = null;
         foreach (var link in project.Links)
         {
             var target = await ResolveTargetAsync(link.Kind, link.TargetId, cancellationToken);
             // Alvo removido ou movido de território: o vínculo fica, como indisponível.
             var available = target is not null && target.Value.TerritoryId == project.TerritoryId;
+            if (available && target!.Value.Audience != LinkAudience.Everyone)
+            {
+                // O título segue a regra de quem pode ver do domínio de origem (ex.: pedido "só moradores").
+                viewerIsCurator ??= viewerUserId is { } c && await IsCuratorAsync(c, project.TerritoryId, cancellationToken);
+                if (target.Value.Audience == LinkAudience.Residents)
+                {
+                    viewerIsResident ??= viewerUserId is { } r && await _access.IsResidentAsync(r, project.TerritoryId, cancellationToken);
+                    available = viewerIsResident.Value || viewerIsCurator.Value;
+                }
+                else
+                {
+                    available = viewerIsCurator.Value;
+                }
+            }
+
             links.Add(new ProjectLinkView(link, available ? target!.Value.Title : null, available));
         }
 

@@ -24,7 +24,7 @@ Visão consolidada e acionável do território, calculada sobre os módulos exis
 
 | Regra | Gatilho | Ação | Confiança |
 |---|---|---|---|
-| `similar-needs` | 3+ pedidos abertos com a mesma palavra principal no título | Organizar compra coletiva / criar projeto | média (texto) |
+| `similar-needs` | pedidos abertos de 3+ pessoas diferentes com a mesma palavra principal no título (sem janela de tempo: só os abertos contam) | Organizar compra coletiva / criar projeto | média (texto) |
 | `need-meets-offer` | pedido aberto e oferta ativa com a mesma palavra principal | Responder ao pedido | média (texto) |
 | `project-needs-help` | projeto ativo com necessidade em aberto | Contribuir com o projeto | alta |
 | `alerts-call-for-care` | 2+ alertas ativos | Criar projeto de cuidado | média |

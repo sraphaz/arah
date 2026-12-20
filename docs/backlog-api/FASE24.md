@@ -372,8 +372,8 @@ Implementar sistema completo de **saúde territorial e monitoramento** que:
 ### Semana 3-4: Ações Territoriais
 
 #### 24.5 Sistema de Ações Territoriais
-**Estimativa**: 40 horas (5 dias)  
-**Status**: ❌ Não implementado
+**Estimativa**: 0 h nesta fase (transferida)  
+**Status**: ➡️ Transferida para a [FASE63 — Projetos do Território](./FASE63.md) (ADR-026). A ação territorial é um projeto de categoria regeneração ou cuidado; o checklist abaixo fica só como referência histórica e **não** deve ser implementado como domínio separado.
 
 **Tarefas**:
 - [ ] Criar enum `TerritoryActionType`:
@@ -507,7 +507,7 @@ Implementar sistema completo de **saúde territorial e monitoramento** que:
 - [ ] Integrar todos os serviços com `ContributionService` (Fase 42):
   - [ ] `HealthObservationService` → contribuição ao criar/confirmar
   - [ ] `SensorDeviceService` → contribuição ao confirmar leitura
-  - [ ] `TerritoryActionService` → contribuição ao participar/organizar
+  - [ ] Projetos do Território (FASE63) → contribuição ao participar/organizar (antes `TerritoryActionService`)
   - [ ] `WasteCollectionService` → contribuição ao reportar coleta
   - [ ] `TreePlantingService` → contribuição ao reportar plantio
 - [ ] Preparar integração com `CurrencyMintService` (Fase 22):
@@ -532,11 +532,11 @@ Implementar sistema completo de **saúde territorial e monitoramento** que:
 | Observações de Saúde | 32h | ❌ Pendente | 🔴 Alta |
 | Sistema de Sensores | 32h | ❌ Pendente | 🔴 Alta |
 | Indicadores de Saúde | 24h | ❌ Pendente | 🔴 Alta |
-| Ações Territoriais | 40h | ❌ Pendente | 🔴 Alta |
+| Ações Territoriais | 0h (→ FASE63) | ➡️ Transferida | — |
 | Coleta de Resíduos | 16h | ❌ Pendente | 🟡 Média |
 | Plantio | 16h | ❌ Pendente | 🟡 Média |
 | Integração Gamificação/Moeda | 16h | ❌ Pendente | 🔴 Alta |
-| **Total** | **232h (~40 dias)** | | |
+| **Total** | **192h (~34 dias)** | | |
 
 > **Nota de esforço**: a tarefa 24.0 amplia a fase (~+32h). Duração nominal no índice pode permanecer “35d” até replanejamento formal da onda; o escopo hídrico é **obrigatório** para o diferencial de cuidado da água.
 

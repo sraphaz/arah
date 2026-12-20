@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using Arah.Application.Interfaces;
 using Arah.Domain.Demands;
 using Arah.Domain.Events;
@@ -17,7 +19,8 @@ public sealed record CycleDemoResult(CycleDemoStatus Status, int Projects, int D
 /// alertas confirmados na margem, pedidos parecidos de mudas e a oferta de um viveiro, o mutirão de plantio, o projeto de
 /// mata ciliar com etapas, necessidades e contribuições, um projeto já concluído com aprendizado e um projeto comunitário
 /// que pede o fundo. Tudo leva "(demonstração)" e as pessoas são contas de demonstração sem login e sem vínculo de
-/// morador. Não duplica: rodar de novo não cria nada.
+/// morador. Cada registro tem um id fixo derivado do território: rodar de novo só cria o que faltar (uma execução que
+/// parou no meio se completa) e duas execuções ao mesmo tempo esbarram na chave do banco em vez de duplicar.
 /// </summary>
 public sealed class TerritoryCycleDemoService
 {
@@ -73,13 +76,9 @@ public sealed class TerritoryCycleDemoService
             return new CycleDemoResult(CycleDemoStatus.NotFound, 0, 0, 0, false);
         }
 
-        var allStatuses = Enum.GetValues<ProjectStatus>();
-        var (existing, _) = await _projects.ListAsync(territoryId,
-            new TerritoryProjectQuery(allStatuses, null, true, 0, 100), cancellationToken);
-        if (existing.Any(p => p.Title == ProjectTitle))
-        {
-            return new CycleDemoResult(CycleDemoStatus.AlreadyThere, 0, 0, 0, false);
-        }
+        var created = 0;
+        var projectsCreated = 0;
+        Guid Id(string label) => DemoId(territoryId, label);
 
         var now = _clock();
         var lat = territory.Latitude;
@@ -87,9 +86,14 @@ public sealed class TerritoryCycleDemoService
 
         async Task<Guid> PersonAsync(string name)
         {
-            var id = Guid.NewGuid();
-            await _users.AddAsync(new User(id, $"{name} {Marker}", null, null, $"DEMO-{id:N}"[..17], null, null, DemoProvider, $"demo-{id:N}", now),
-                cancellationToken);
+            var id = Id("person:" + name);
+            if (await _users.GetByIdAsync(id, cancellationToken) is null)
+            {
+                await _users.AddAsync(new User(id, $"{name} {Marker}", null, null, $"DEMO-{id:N}"[..17], null, null, DemoProvider, $"demo-{id:N}", now),
+                    cancellationToken);
+                created++;
+            }
+
             return id;
         }
 
@@ -100,15 +104,21 @@ public sealed class TerritoryCycleDemoService
         var viveiro = await PersonAsync("Viveiro Mata Viva");
 
         // 1–2. Observações da margem, já confirmadas pela curadoria.
-        var litter = new HealthAlert(Guid.NewGuid(), territoryId, ze, $"Lixo acumulado na margem do Rio do Peixe {Marker}",
+        var litter = new HealthAlert(Id("alert:litter"), territoryId, ze, $"Lixo acumulado na margem do Rio do Peixe {Marker}",
             "Sacos e garrafas presos nas raízes depois da última cheia.", HealthAlertStatus.Validated, now.AddDays(-12));
-        var erosion = new HealthAlert(Guid.NewGuid(), territoryId, lia, $"Barranco cedendo perto da ponte {Marker}",
+        var erosion = new HealthAlert(Id("alert:erosion"), territoryId, lia, $"Barranco cedendo perto da ponte {Marker}",
             "A margem sem mata está desmoronando a cada chuva forte.", HealthAlertStatus.Validated, now.AddDays(-9));
-        await _alerts.AddAsync(litter, cancellationToken);
-        await _alerts.AddAsync(erosion, cancellationToken);
+        foreach (var alert in new[] { litter, erosion })
+        {
+            if (await _alerts.GetByIdAsync(alert.Id, cancellationToken) is null)
+            {
+                await _alerts.AddAsync(alert, cancellationToken);
+                created++;
+            }
+        }
 
         // Pedidos parecidos (a Visão do território sugere juntar) e a oferta de um viveiro.
-        Demand Need(Guid who, string title, int daysAgo) => new(Guid.NewGuid(), territoryId, who, DemandKind.Item, title,
+        Demand Need(Guid who, string title, int daysAgo) => new(Id("demand:" + title), territoryId, who, DemandKind.Item, title,
             "Pedido fictício para demonstrar o app.", "mudas", null, null, DemandVisibility.Public, DemandStatus.Active, null,
             now.AddDays(-daysAgo), now.AddDays(-daysAgo));
         var needs = new[]
@@ -117,19 +127,31 @@ public sealed class TerritoryCycleDemoService
             Need(caio, $"Mudas de ingá para plantar na beira do rio {Marker}", 4),
             Need(ze, $"Preciso de mudas para o quintal {Marker}", 2)
         };
-        foreach (var need in needs) await _demands.AddAsync(need, cancellationToken);
-        var nurseryOffer = new Demand(Guid.NewGuid(), territoryId, viveiro, DemandKind.Item, $"Ofereço mudas nativas do viveiro {Marker}",
+        var nurseryOffer = new Demand(Id("demand:nursery-offer"), territoryId, viveiro, DemandKind.Item, $"Ofereço mudas nativas do viveiro {Marker}",
             "Ipê, ingá, aroeira e pitanga. Oferta fictícia para demonstrar o app.", "mudas", null, null, DemandVisibility.Public,
             DemandStatus.Active, null, now.AddDays(-3), now.AddDays(-3), DemandDirection.Offer);
-        await _demands.AddAsync(nurseryOffer, cancellationToken);
+        foreach (var demand in needs.Append(nurseryOffer))
+        {
+            if (await _demands.GetByIdAsync(demand.Id, cancellationToken) is null)
+            {
+                await _demands.AddAsync(demand, cancellationToken);
+                created++;
+            }
+        }
 
         // 8. O mutirão é um evento comum do território.
         var saturday = now.Date.AddDays(((int)DayOfWeek.Saturday - (int)now.DayOfWeek + 7) % 7 + 7).AddHours(11); // 8h em Brasília
-        var mutirao = new TerritoryEvent(Guid.NewGuid(), territoryId, $"Mutirão de plantio no Rio do Peixe {Marker}",
+        var mutirao = new TerritoryEvent(Id("event:mutirao"), territoryId, $"Mutirão de plantio no Rio do Peixe {Marker}",
             "Plantio das mudas na margem, perto da ponte. Leve chapéu, água e luvas. Evento fictício para demonstrar o app.",
             saturday, saturday.AddHours(4), lat, lon, $"Margem do Rio do Peixe {Marker}", marta, MembershipRole.Resident,
             EventStatus.Scheduled, now, now);
-        await _events.AddAsync(mutirao, cancellationToken);
+        var eventCreated = false;
+        if (await _events.GetByIdAsync(mutirao.Id, cancellationToken) is null)
+        {
+            await _events.AddAsync(mutirao, cancellationToken);
+            eventCreated = true;
+            created++;
+        }
 
         await _unitOfWork.CommitAsync(cancellationToken);
 
@@ -148,7 +170,7 @@ public sealed class TerritoryCycleDemoService
             Quantity = 1, Unit = "viagem", CoveredQuantity = 0, Status = ProjectNeedStatus.Open, CreatedAtUtc = now.AddDays(-8) };
         var project = new TerritoryProject
         {
-            Id = Guid.NewGuid(),
+            Id = Id("project:mata-ciliar"),
             TerritoryId = territoryId,
             Title = ProjectTitle,
             Objective = "Replantar 300 m da margem do Rio do Peixe com mudas nativas para segurar o barranco e trazer a sombra de volta.",
@@ -197,12 +219,12 @@ public sealed class TerritoryCycleDemoService
                 Update(ProjectUpdateKind.ContributionConfirmed, marta, "Levo 4 enxadas", now.AddDays(-1))
             }
         };
-        await _projects.AddAsync(project, cancellationToken);
+        await AddProjectAsync(project);
 
         // 12. Um cuidado anterior, concluído, com o que a comunidade aprendeu.
-        await _projects.AddAsync(new TerritoryProject
+        await AddProjectAsync(new TerritoryProject
         {
-            Id = Guid.NewGuid(),
+            Id = Id("project:nascente"),
             TerritoryId = territoryId,
             Title = $"Limpeza da nascente do Bairro Alto {Marker}",
             Objective = "Retirar o lixo da nascente e cercar a área para o gado não pisotear.",
@@ -224,9 +246,9 @@ public sealed class TerritoryCycleDemoService
         }, cancellationToken);
 
         // 9. O viveiro comunitário pede o fundo: espera a decisão da curadoria (nenhum valor é movimentado).
-        await _projects.AddAsync(new TerritoryProject
+        await AddProjectAsync(new TerritoryProject
         {
-            Id = Guid.NewGuid(),
+            Id = Id("project:viveiro"),
             TerritoryId = territoryId,
             Title = $"Viveiro comunitário de mudas nativas {Marker}",
             Objective = "Produzir as mudas no próprio território para os próximos plantios da margem.",
@@ -243,9 +265,34 @@ public sealed class TerritoryCycleDemoService
             Version = 1,
             Participants = { new ProjectParticipant { UserId = lia, Role = ProjectRole.Lead, JoinedAtUtc = now.AddDays(-1) } },
             Updates = { Update(ProjectUpdateKind.Created, lia, "proposed", now.AddDays(-1)) }
-        }, cancellationToken);
+        });
 
-        return new CycleDemoResult(CycleDemoStatus.Done, 3, needs.Length + 1, 2, true);
+        return created == 0
+            ? new CycleDemoResult(CycleDemoStatus.AlreadyThere, 0, 0, 0, false)
+            : new CycleDemoResult(CycleDemoStatus.Done, projectsCreated, needs.Length + 1, 2, eventCreated);
+
+        async Task AddProjectAsync(TerritoryProject demoProject)
+        {
+            if (await _projects.GetAsync(demoProject.Id, cancellationToken) is not null) return;
+            try
+            {
+                await _projects.AddAsync(demoProject, cancellationToken);
+                projectsCreated++;
+                created++;
+            }
+            catch (Exception) when (!cancellationToken.IsCancellationRequested)
+            {
+                // Outra execução gravou o mesmo projeto agora (chave repetida): fica o dela. Qualquer outro erro volta.
+                if (await _projects.GetAsync(demoProject.Id, cancellationToken) is null) throw;
+            }
+        }
+    }
+
+    /// <summary>Id fixo de um registro da demonstração no território (o mesmo a cada execução).</summary>
+    public static Guid DemoId(Guid territoryId, string label)
+    {
+        var bytes = SHA256.HashData(Encoding.UTF8.GetBytes($"arah-cycle-demo:{territoryId:N}:{label}"));
+        return new Guid(bytes.AsSpan(0, 16));
     }
 
     private static ProjectUpdate Update(ProjectUpdateKind kind, Guid author, string text, DateTime at) => new()

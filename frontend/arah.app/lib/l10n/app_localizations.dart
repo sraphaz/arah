@@ -3008,6 +3008,12 @@ abstract class AppLocalizations {
   /// **'Que tal começar um? Uma margem de rio, uma horta, um mutirão.'**
   String get projectsEmptyHint;
 
+  /// No description provided for @projectsMore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver mais ({count})'**
+  String projectsMore(String count);
+
   /// No description provided for @projectCategoryRegeneration.
   ///
   /// In pt, this message translates to:
@@ -3703,6 +3709,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Linha do tempo'**
   String get projectTimeline;
+
+  /// No description provided for @projectTimelineAll.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver tudo ({count})'**
+  String projectTimelineAll(String count);
 
   /// No description provided for @projectAddUpdate.
   ///

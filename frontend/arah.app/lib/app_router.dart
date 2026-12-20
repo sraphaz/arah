@@ -113,6 +113,8 @@ String initialLocationFor(Uri base) {
       return '/${segments.join('/')}$query';
     case 'chat' || 'group-buys' || 'stays' || 'deliveries' || 'demands' || 'people' || 'projects':
       return segments.length > 1 ? '/$first/${segments[1]}' : '/$first';
+    case 'insights':
+      return '/insights';
     default:
       return '/';
   }

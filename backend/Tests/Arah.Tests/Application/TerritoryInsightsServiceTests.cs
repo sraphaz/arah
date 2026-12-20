@@ -211,6 +211,7 @@ public sealed class TerritoryInsightsServiceTests
     [InlineData("Preciso de MUDAS nativas!", new[] { "muda", "nativa" })]
     [InlineData("Ofereço serviço de poda", new[] { "poda" })]
     [InlineData("Água do poço", new[] { "agua", "poco" })]
+    [InlineData("Poda nos bairros", new[] { "poda" })]
     public void Keywords_AreNormalized_WithoutFillerWords(string title, string[] expected)
     {
         Assert.Equal(expected.OrderBy(x => x), TerritoryInsightsService.Keywords(title).OrderBy(x => x));

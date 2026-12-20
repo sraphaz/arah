@@ -121,18 +121,28 @@ public sealed class TerritoryInsightsService
         var canReadPeople = isMember && blocked is not null;
         var blockedIds = blocked ?? new HashSet<Guid>();
 
+        // A leitura de cada fonte tem limite: se alguma página veio cheia, os números tirados dela são "ao menos".
+        var demandsCapped = false;
         var demands = !canReadPeople ? null : await TryAsync(async () =>
-            (await _demands.ListByTerritoryAsync(territoryId, new[] { DemandStatus.Active }, 0, SourceLimit, cancellationToken))
-            .Concat(await _demands.ListByTerritoryAsync(territoryId, new[] { DemandStatus.Active }, 0, SourceLimit, cancellationToken,
-                direction: DemandDirection.Trade))
-            .Where(d => d.TerritoryId == territoryId
-                && (d.CreatedByUserId == viewerUserId
-                    || ((isResident || d.Visibility == DemandVisibility.Public) && !blockedIds.Contains(d.CreatedByUserId))))
-            .GroupBy(d => d.Id).Select(g => g.First())
-            .ToList());
+        {
+            var needsAndOffers = await _demands.ListByTerritoryAsync(territoryId, new[] { DemandStatus.Active }, 0, SourceLimit, cancellationToken);
+            var trades = await _demands.ListByTerritoryAsync(territoryId, new[] { DemandStatus.Active }, 0, SourceLimit, cancellationToken,
+                direction: DemandDirection.Trade);
+            demandsCapped = needsAndOffers.Count >= SourceLimit || trades.Count >= SourceLimit;
+            return needsAndOffers.Concat(trades)
+                .Where(d => d.TerritoryId == territoryId
+                    && (d.CreatedByUserId == viewerUserId
+                        || ((isResident || d.Visibility == DemandVisibility.Public) && !blockedIds.Contains(d.CreatedByUserId))))
+                .GroupBy(d => d.Id).Select(g => g.First())
+                .ToList();
+        });
+        var groupBuysCapped = false;
         var groupBuys = !canReadPeople ? null : await TryAsync(async () =>
-            (await _groupBuys.ListOpenByTerritoryAsync(territoryId, blockedIds.ToList(), 0, SourceLimit, cancellationToken))
-            .Where(g => g.TerritoryId == territoryId && g.IsJoinable(now)).ToList());
+        {
+            var open = await _groupBuys.ListOpenByTerritoryAsync(territoryId, blockedIds.ToList(), 0, SourceLimit, cancellationToken);
+            groupBuysCapped = open.Count >= SourceLimit;
+            return open.Where(g => g.TerritoryId == territoryId && g.IsJoinable(now)).ToList();
+        });
         var stores = await TryAsync(async () =>
             (await _stores.ListByTerritoryAsync(territoryId, cancellationToken))
             .Where(s => s.TerritoryId == territoryId && s.Status == StoreStatus.Active).ToList());
@@ -145,10 +155,16 @@ public sealed class TerritoryInsightsService
         var alerts = await TryAsync(async () =>
             (await _alerts.ListByTerritoryAsync(territoryId, cancellationToken))
             .Where(a => a.TerritoryId == territoryId && a.Status == HealthAlertStatus.Validated).ToList());
-        var votings = await TryAsync(async () =>
+        // Votações como o módulo de origem mostra: só para quem é membro (com conta), abertas ou com o início já chegado,
+        // e nunca depois do prazo (lá não se vota mais).
+        var votings = !isMember ? null : await TryAsync(async () =>
             (await _votings.ListByTerritoryAsync(territoryId, VotingStatus.Open, null, cancellationToken))
+            .Concat((await _votings.ListByTerritoryAsync(territoryId, VotingStatus.Draft, null, cancellationToken))
+                .Where(x => x.StartsAtUtc is { } starts && starts <= now))
             .Where(x => x.TerritoryId == territoryId
+                && (x.EndsAtUtc is null || x.EndsAtUtc > now)
                 && (x.Visibility == VotingVisibility.AllMembers || (isResident && x.Visibility == VotingVisibility.ResidentsOnly)))
+            .GroupBy(x => x.Id).Select(g => g.First())
             .ToList());
 
         var activeProjects = projects?.Active.Where(p => p.Status == ProjectStatus.Active).ToList();
@@ -164,10 +180,10 @@ public sealed class TerritoryInsightsService
         {
             new("economy", new[]
             {
-                Count("open_needs", demands?.Count(d => d.Direction == DemandDirection.Need)),
-                Count("open_offers", demands?.Count(d => d.Direction == DemandDirection.Offer)),
-                Count("open_trades", demands?.Count(d => d.Direction == DemandDirection.Trade)),
-                Count("open_group_buys", groupBuys?.Count),
+                new InsightIndicator("open_needs", demands?.Count(d => d.Direction == DemandDirection.Need), demandsCapped),
+                new InsightIndicator("open_offers", demands?.Count(d => d.Direction == DemandDirection.Offer), demandsCapped),
+                new InsightIndicator("open_trades", demands?.Count(d => d.Direction == DemandDirection.Trade), demandsCapped),
+                new InsightIndicator("open_group_buys", groupBuys?.Count, groupBuysCapped),
                 Count("active_stores", stores?.Count)
             }),
             new("community", new[]
@@ -248,8 +264,10 @@ public sealed class TerritoryInsightsService
 
         return builder.ToString()
             .Split(' ', StringSplitOptions.RemoveEmptyEntries)
-            .Where(w => w.Length >= 4 && !StopWords.Contains(w) && !w.All(char.IsDigit))
+            .Where(w => w.Length >= 4 && !w.All(char.IsDigit))
             .Select(Singular)
+            // Depois do singular: "bairros" vira "bairro", que é palavra de enchimento.
+            .Where(w => !StopWords.Contains(w))
             .ToHashSet(StringComparer.Ordinal);
     }
 

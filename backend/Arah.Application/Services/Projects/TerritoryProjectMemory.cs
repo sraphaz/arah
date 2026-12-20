@@ -76,7 +76,7 @@ public sealed class TerritoryProjectMemory : ITerritoryProjectStore
                 .Select(TerritoryProjectJson.Deserialize)
                 .Where(p => p.TerritoryId == territoryId && p.Participants.Any(x => x.UserId == userId))
                 .OrderByDescending(p => p.UpdatedAtUtc)
-                .Take(100)
+                .Take(200)
                 .ToList();
             return Task.FromResult(mine);
         }

@@ -27,10 +27,11 @@ public sealed record AccountContentRetirementSummary(
     int OrdersCanceled = 0,
     int EventsCanceled = 0,
     int ProjectsLeft = 0,
-    int ProjectsCancelled = 0)
+    int ProjectsCancelled = 0,
+    int ProjectsUnfinished = 0)
 {
     /// <summary>Algo ficou aberto (ex.: um horário que não pôde ser cancelado agora): a exclusão deve tentar de novo.</summary>
-    public bool HasUnfinished => (Wellness?.Unfinished ?? 0) > 0;
+    public bool HasUnfinished => (Wellness?.Unfinished ?? 0) > 0 || ProjectsUnfinished > 0;
 }
 
 /// <summary>
@@ -217,12 +218,14 @@ public sealed class AccountContentRetirement
         if (_fiscalProfiles is not null) await _fiscalProfiles.DeleteByOwnerAsync(userId, ct);
 
         // Projetos do território (FASE63): sai de todos, retira ofertas e passa a responsabilidade adiante.
-        var (projectsLeft, projectsCancelled) = _projects is null ? (0, 0) : await _projects.RetireAccountAsync(userId, ct);
+        var projects = _projects is null
+            ? new Arah.Application.Services.Projects.ProjectRetirement(0, 0, 0)
+            : await _projects.RetireAccountAsync(userId, ct);
 
         return new AccountContentRetirementSummary(
             hadAccount, demandsCancelled, offersWithdrawn, groupBuysCancelled, groupBuysLeft,
             listingsPaused, stayRequestsCancelled, deliveriesCancelled, deliveriesReleased, couriersPaused, wellness,
-            storesPaused, itemsArchived, ordersCanceled, eventsCanceled, projectsLeft, projectsCancelled);
+            storesPaused, itemsArchived, ordersCanceled, eventsCanceled, projects.Changed, projects.Cancelled, projects.Unfinished);
     }
 
     private async Task<(int StoresPaused, int ItemsArchived, int OrdersCanceled)> RetireMarketplaceAsync(Guid userId, CancellationToken ct)

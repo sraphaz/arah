@@ -352,6 +352,16 @@ class ProjectDetail {
   }
 }
 
+/// Uma ou mais páginas da lista e o total do filtro (para "ver mais").
+class ProjectsPage {
+  const ProjectsPage({required this.items, required this.total});
+
+  final List<ProjectSummary> items;
+  final int total;
+
+  bool get hasMore => items.length < total;
+}
+
 /// Projetos do território (jornada `territories` do BFF → api/v1/territories/{id}/projects).
 class ProjectsRepository {
   ProjectsRepository({required BffClient client}) : _client = client;
@@ -363,17 +373,23 @@ class ProjectsRepository {
 
   String _project(String territoryId, String projectId) => '${_base(territoryId)}/${Uri.encodeComponent(projectId)}';
 
-  /// GET projects — ativos (ou `status`, ex. `Completed`) e por categoria.
-  Future<List<ProjectSummary>> list(String territoryId, {String? status, String? category}) async {
+  static const pageSize = 50;
+
+  /// GET projects — ativos (ou `status`, ex. `Completed`) e por categoria, uma página e o total do filtro.
+  Future<ProjectsPage> list(String territoryId, {String? status, String? category, int skip = 0}) async {
     final response = await _client.get(_journey, _base(territoryId), queryParameters: {
       if (status != null) 'status': status,
       if (category != null) 'category': category,
-      'take': 50,
+      'skip': skip,
+      'take': pageSize,
     });
     final data = response.data;
-    final items = data is Map<String, dynamic> ? data['items'] : null;
-    if (items is! List) return const [];
-    return items.map(ProjectSummary.fromJson).whereType<ProjectSummary>().toList();
+    if (data is! Map<String, dynamic>) return const ProjectsPage(items: [], total: 0);
+    final items = data['items'] is List ? data['items'] as List : const [];
+    return ProjectsPage(
+      items: items.map(ProjectSummary.fromJson).whereType<ProjectSummary>().toList(),
+      total: (data['total'] as num?)?.toInt() ?? items.length,
+    );
   }
 
   /// GET projects/me — projetos em que participo.

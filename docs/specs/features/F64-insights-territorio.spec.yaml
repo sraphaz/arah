@@ -1,0 +1,53 @@
+id: F64-insights-territorio
+version: "0.1.0"
+title: "FASE64 — Insights do Território (visão consolidada e acionável)"
+owner: backend
+status: draft
+phase: FASE64
+
+intent: |
+  Uma visão do território que junta o que os módulos já sabem — economia local, comunidade,
+  natureza e governança — sem copiar dados nem trocar a fonte de verdade, e que transforma
+  padrões em sugestões de ação com evidência, confiança e limitações à vista. Dado que não
+  existe aparece como insuficiente; não há placar universal de saúde do território.
+
+acceptance:
+  - id: AC-F64-1
+    when: "Quando a visão do território é pedida"
+    then: "traz as quatro dimensões com contagens reais das fontes (pedidos, ofertas, compras coletivas, lojas, eventos, projetos, recursos naturais, alertas, votações) e a hora da leitura; fonte sem dado aparece como insuficiente, nunca como zero inventado"
+    status: pending
+  - id: AC-F64-2
+    then: "cada insight traz o que foi identificado, por que importa, evidências com referência às entidades de origem, confiança e limitação, data e ação recomendada com destino"
+    status: pending
+  - id: AC-F64-3
+    when: "Quando há 3 ou mais pedidos abertos parecidos"
+    then: "aparece o insight de compra coletiva com os pedidos como evidência"
+    status: pending
+  - id: AC-F64-4
+    when: "Quando um projeto ativo tem necessidade em aberto"
+    then: "aparece o insight de contribuir com o projeto, apontando para ele"
+    status: pending
+  - id: AC-F64-5
+    then: "dados de outro território nunca entram; projeto ou pedido só para moradores não entra na visão de quem não mora"
+    status: pending
+  - id: AC-F64-6
+    then: "o app mostra Visão do território em Serviços → Seu território, com as dimensões, os insights e o toque que leva à ação"
+    status: pending
+
+harness:
+  commands:
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~TerritoryInsights"
+  agents:
+    - backend
+    - flutter
+
+links:
+  docs:
+    - docs/backlog-api/FASE64.md
+    - docs/territorial-cycle/README.md
+  tests: []
+
+guardrails:
+  - territory-first
+  - no-merge-automatic
+  - sync-docs-on-behavior-change

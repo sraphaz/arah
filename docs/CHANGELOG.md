@@ -9,6 +9,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Ciclo territorial: Onda 0 (2026-12-20)
+
+- [Ciclo territorial](./territorial-cycle/README.md): matriz de capacidades existentes × necessárias, arquitetura-alvo, modelo de domínio dos Projetos, Insights, hub "Seu território", ondas revisadas, riscos e cenário de Socorro.
+- [ADR-026](./architecture/adrs/ADR-026-ciclo-territorial-projetos-insights.md), specs [F63](./specs/features/F63-projetos-territorio.spec.yaml) e [F64](./specs/features/F64-insights-territorio.spec.yaml), fases [FASE63](./backlog-api/FASE63.md) e [FASE64](./backlog-api/FASE64.md). A ação territorial da FASE24 passa a ser um projeto.
+
 ### Corrigido — Mercado da demonstração aparece na hora (2026-12-19)
 
 - Criar os dados de demonstração limpa o cache das funções do território: o Mercado ligado aparece na hora, sem esperar 5 minutos.

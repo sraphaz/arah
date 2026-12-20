@@ -62,3 +62,9 @@ adrs:
     file: docs/architecture/adrs/ADR-025-territorial-expansion-managed-cells.md
     spec_id: territorial-expansion
     date: 2026-12-05
+  - id: ADR-026
+    title: "Ciclo territorial — Projetos como domínio próprio e Insights como read model"
+    status: proposed
+    file: docs/architecture/adrs/ADR-026-ciclo-territorial-projetos-insights.md
+    spec_id: F63-projetos-territorio
+    date: 2026-12-20

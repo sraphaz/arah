@@ -122,6 +122,10 @@ labels:
     color: 214D37
     description: Trilha TI — Inteligência Territorial (paralela às FASE*)
 
+  - name: wave/CT
+    color: 2E7D32
+    description: Ciclo territorial — Projetos, Insights, cooperação, regeneração e memória (FASE63+)
+
   - name: priority/P0
     color: B60205
     description: Prioridade P0

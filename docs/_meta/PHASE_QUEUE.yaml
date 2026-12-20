@@ -239,3 +239,25 @@ queue:
     kind: track
     frente: inteligencia-territorial
     blocked_by: [FASE53, TI-6, FASE59]
+
+  - id: FASE63
+    title: "FASE63 — Projetos do Território"
+    area: area/backend
+    doc: docs/backlog-api/FASE63.md
+    spec_id: F63-projetos-territorio
+    priority: P1
+    wave: CT
+    kind: track
+    frente: ciclo-territorial
+    blocked_by: []
+
+  - id: FASE64
+    title: "FASE64 — Insights do Território"
+    area: area/backend
+    doc: docs/backlog-api/FASE64.md
+    spec_id: F64-insights-territorio
+    priority: P1
+    wave: CT
+    kind: track
+    frente: ciclo-territorial
+    blocked_by: [FASE63]

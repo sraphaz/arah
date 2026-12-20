@@ -10,6 +10,8 @@
 
 > **Trilha TI (2026-07)**: alertas enriquecidos, confirmação comunitária, mutirões a partir de sinal e memória territorial ganham implementação via **TI-3…TI-6** (World Monitor + revisão humana). Observações/sensores locais desta fase **complementam** (não substituem) sinais externos. Ver [REALINHAMENTO_INTELIGENCIA_TERRITORIAL](./REALINHAMENTO_INTELIGENCIA_TERRITORIAL.md) · [TI3](./TI3.md)–[TI6](./TI6.md).
 >
+> **Projetos do Território (2026-12)**: a ação territorial (`TERRITORY_ACTION`, "Semana 3-4: Ações Territoriais") passa a ser um **projeto** da [FASE63](./FASE63.md) (categoria regeneração/cuidado). Ver [ADR-026](../architecture/adrs/ADR-026-ciclo-territorial-projetos-insights.md).
+>
 > **Corpos d'água (2026-08)**: rios, córregos, nascentes e fontes são **entidades curáveis do território** (não campos de `Territory`). Fundação documentada em [CORPOS_DAGUA_TERRITORIO](./CORPOS_DAGUA_TERRITORIO.md); implementação canônica na tarefa **24.0** abaixo. Spec draft: [`water-bodies-curation`](../specs/features/water-bodies-curation.spec.yaml).
 
 ---

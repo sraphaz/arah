@@ -2648,6 +2648,12 @@ abstract class AppLocalizations {
   /// **'Meus'**
   String get projectsTabMine;
 
+  /// No description provided for @projectsTabPending.
+  ///
+  /// In pt, this message translates to:
+  /// **'Decidir'**
+  String get projectsTabPending;
+
   /// No description provided for @projectFilterAll.
   ///
   /// In pt, this message translates to:

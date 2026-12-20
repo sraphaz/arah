@@ -128,7 +128,7 @@ class _FakeProjects extends Fake implements ProjectsRepository {
   }
 }
 
-Widget _app(_FakeProjects repo, {required String initial, String role = 'RESIDENT'}) {
+Widget _app(_FakeProjects repo, {required String initial, String role = 'RESIDENT', bool curator = false}) {
   final router = GoRouter(initialLocation: initial, routes: [
     GoRoute(path: '/projects', builder: (_, __) => const ProjectsScreen()),
     GoRoute(path: '/projects/:id', builder: (_, s) => ProjectDetailScreen(projectId: s.pathParameters['id']!)),
@@ -140,7 +140,7 @@ Widget _app(_FakeProjects repo, {required String initial, String role = 'RESIDEN
       currentUserIdProvider.overrideWithValue('me'),
       membershipProvider.overrideWith((ref) => _FakeMembershipNotifier(
             ref,
-            MembershipInfo(id: 'm1', userId: 'me', territoryId: 't1', role: role),
+            MembershipInfo(id: 'm1', userId: 'me', territoryId: 't1', role: role, isCurator: curator),
           )),
     ],
     child: MaterialApp.router(
@@ -195,6 +195,26 @@ void main() {
 
     expect(find.text('Criar projeto'), findsNothing);
     expect(find.textContaining('Só moradores verificados criam projetos'), findsOneWidget);
+  });
+
+  testWidgets('Curadoria acha os projetos que pedem o fundo na aba Decidir', (tester) async {
+    _tallView(tester);
+    final repo = _FakeProjects(_detail());
+    await tester.pumpWidget(_app(repo, initial: '/projects', curator: true));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Decidir'));
+    await tester.pumpAndSettle();
+    expect(repo.calls, contains('list:Proposed:'));
+  });
+
+  testWidgets('Sem curadoria, a aba Decidir não aparece', (tester) async {
+    _tallView(tester);
+    final repo = _FakeProjects(_detail());
+    await tester.pumpWidget(_app(repo, initial: '/projects'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Decidir'), findsNothing);
   });
 
   testWidgets('Detalhe: responsável vê necessidades, confirma contribuição e conclui com resultado', (tester) async {

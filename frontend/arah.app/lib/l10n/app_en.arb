@@ -505,6 +505,7 @@
   "projectsTabActive": "Ongoing",
   "projectsTabDone": "Done",
   "projectsTabMine": "Mine",
+  "projectsTabPending": "To decide",
   "projectFilterAll": "All",
   "projectCreate": "Start a project",
   "projectOnlyResidents": "Only verified residents start projects. You can join and contribute.",

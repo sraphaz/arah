@@ -71,6 +71,7 @@ public sealed class MarketDemoScenarioService
     private readonly IFeatureFlagService _flags;
     private readonly AccessEvaluator _access;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly FeatureFlagCacheService? _flagCache;
     private readonly Func<DateTime> _clock;
 
     public MarketDemoScenarioService(
@@ -85,7 +86,8 @@ public sealed class MarketDemoScenarioService
         IFeatureFlagService flags,
         AccessEvaluator access,
         IUnitOfWork unitOfWork,
-        Func<DateTime>? clock = null)
+        Func<DateTime>? clock = null,
+        FeatureFlagCacheService? flagCache = null)
     {
         _territories = territories;
         _users = users;
@@ -98,6 +100,7 @@ public sealed class MarketDemoScenarioService
         _flags = flags;
         _access = access;
         _unitOfWork = unitOfWork;
+        _flagCache = flagCache;
         _clock = clock ?? (() => DateTime.UtcNow);
     }
 
@@ -116,12 +119,14 @@ public sealed class MarketDemoScenarioService
 
         var now = _clock();
 
-        // Mercado ligado (mantém as outras funções já ligadas).
+        // Mercado ligado (mantém as outras funções já ligadas). Grava e confirma já, como a tela de funções
+        // do território faz: no piloto o Mercado não ficou ligado quando a gravação ia junto com o resto.
         var flags = _flags.GetEnabledFlags(territoryId).ToList();
         if (!flags.Contains(FeatureFlag.MarketplaceEnabled))
         {
             flags.Add(FeatureFlag.MarketplaceEnabled);
             _flags.SetEnabledFlags(territoryId, flags);
+            await _unitOfWork.CommitAsync(cancellationToken);
         }
 
         // Taxa de 8% só onde o território ainda não definiu a sua.
@@ -200,6 +205,13 @@ public sealed class MarketDemoScenarioService
         }
 
         await _unitOfWork.CommitAsync(cancellationToken);
+
+        // O Mercado ligado aparece na hora (sem esperar o cache das funções do território vencer).
+        if (_flagCache is not null)
+        {
+            await _flagCache.InvalidateFlagsAsync(territoryId, cancellationToken);
+        }
+
         var anything = storesCreated > 0 || eventCreated || votingCreated;
         return new MarketDemoResult(anything ? MarketDemoStatus.Done : MarketDemoStatus.AlreadyThere,
             storesCreated, itemsCreated, eventCreated, votingCreated);

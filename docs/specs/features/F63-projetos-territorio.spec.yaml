@@ -72,7 +72,7 @@ acceptance:
 
 harness:
   commands:
-    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~TerritoryProject|FullyQualifiedName~TerritoryCycleDemo"
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~TerritoryProject|FullyQualifiedName~TerritoryCycleDemo\""
   agents:
     - backend
     - flutter

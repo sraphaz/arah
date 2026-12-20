@@ -570,6 +570,11 @@ public static class ServiceCollectionExtensions
             // Projetos do território (FASE63): o agregado em jsonb, com versão.
             services.AddSingleton<Arah.Application.Interfaces.ITerritoryProjectStore>(_ =>
                 new Arah.Infrastructure.Postgres.PostgresTerritoryProjectStore(configuration.GetConnectionString("Postgres")!));
+            // Onda 3: condições das ofertas, sugestões dispensadas e regras por território.
+            services.AddSingleton<Arah.Application.Interfaces.IDemandOfferTermsStore>(_ =>
+                new Arah.Infrastructure.Postgres.PostgresDemandOfferTermsStore(configuration.GetConnectionString("Postgres")!));
+            services.AddSingleton<Arah.Application.Interfaces.IInsightPreferenceStore>(_ =>
+                new Arah.Infrastructure.Postgres.PostgresInsightPreferenceStore(configuration.GetConnectionString("Postgres")!));
         }
         else
         {
@@ -580,6 +585,8 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<Arah.Application.Interfaces.ISavedStoreItemStore, Arah.Application.Services.Users.SavedStoreItemMemory>();
             services.AddSingleton<Arah.Application.Interfaces.IPlaceClaimStore, PlaceClaimMemory>();
             services.AddSingleton<Arah.Application.Interfaces.ITerritoryProjectStore, Arah.Application.Services.Projects.TerritoryProjectMemory>();
+            services.AddSingleton<Arah.Application.Interfaces.IDemandOfferTermsStore, Arah.Application.Services.Cooperation.DemandOfferTermsMemory>();
+            services.AddSingleton<Arah.Application.Interfaces.IInsightPreferenceStore, Arah.Application.Services.Cooperation.InsightPreferenceMemory>();
         }
         services.AddSingleton<Arah.Infrastructure.Security.ISecretsService, Arah.Infrastructure.Security.EnvironmentSecretsService>();
 

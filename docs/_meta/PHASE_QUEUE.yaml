@@ -261,3 +261,14 @@ queue:
     kind: track
     frente: ciclo-territorial
     blocked_by: [FASE63]
+
+  - id: FASE65
+    title: "FASE65 — Recursos, capacidades e oportunidades de cooperação"
+    area: area/backend
+    doc: docs/backlog-api/FASE65.md
+    spec_id: F65-cooperacao-recursos
+    priority: P1
+    wave: CT
+    kind: track
+    frente: ciclo-territorial
+    blocked_by: [FASE63, FASE64]

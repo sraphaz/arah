@@ -1,6 +1,7 @@
 using Arah.Application.Interfaces;
 using Arah.Application.Services;
 using Arah.Application.Services.Insights;
+using Arah.Application.Services.Cooperation;
 using Arah.Application.Services.Projects;
 using Arah.Domain.Demands;
 using Arah.Domain.Governance;
@@ -47,7 +48,7 @@ public sealed class TerritoryInsightsServiceTests
         InMemoryUserRepository Users,
         Guid TerritoryId);
 
-    private static Fixture Create(bool naturalAssetsDown = false)
+    private static Fixture Create(bool naturalAssetsDown = false, Arah.Application.Interfaces.IInsightPreferenceStore? preferences = null)
     {
         var shared = new InMemorySharedStore();
         var data = new InMemoryDataStore();
@@ -69,7 +70,7 @@ public sealed class TerritoryInsightsServiceTests
         var projects = new TerritoryProjectService(new TerritoryProjectMemory(), access, users, new InMemoryMapRepository(data), events,
             demands, groupBuys, votings, naturalAssets, alerts);
         var insights = new TerritoryInsightsService(access, demands, groupBuys, new InMemoryStoreRepository(data), events, naturalAssets,
-            alerts, votings, projects, new InMemoryUserBlockRepository(data));
+            alerts, votings, projects, new InMemoryUserBlockRepository(data), preferences);
         return new Fixture(insights, projects, shared, data, memberships, capabilities, users, Guid.NewGuid());
     }
 
@@ -205,6 +206,49 @@ public sealed class TerritoryInsightsServiceTests
 
         Assert.Equal(1, Indicator(forBia, "economy", "open_needs"));
         Assert.Equal(2, Indicator(forAna, "economy", "open_needs"));
+    }
+
+    [Fact]
+    public async Task ProjectNeedMatchingAnOffer_IsSuggested_UntilLinked_DismissedOrSwitchedOff()
+    {
+        var preferences = new InsightPreferenceMemory();
+        var f = Create(preferences: preferences);
+        var ana = await PersonAsync(f, "Ana");
+        var dani = await PersonAsync(f, "Dani");
+        var bia = await PersonAsync(f, "Bia");
+        var created = await f.Projects.CreateAsync(ana, f.TerritoryId, new CreateProjectInput(
+            "Horta da escola (demonstração)", "Uma horta que alimenta a merenda.", null, ProjectCategory.Community,
+            ProjectOrigin.Personal, null, false, null, ProjectVisibility.Public, null, null, null), Ct);
+        var projectId = created.Project!.Project.Id;
+        await f.Projects.AddNeedAsync(ana, f.TerritoryId, projectId, new AddNeedInput(ProjectNeedKind.Tool, "Enxadas para a horta", null, 4, null), Ct);
+        await DemandAsync(f, f.TerritoryId, dani, "Empresto enxadas e rastelos", DemandDirection.Offer);
+
+        var view = await f.Insights.GetAsync(bia, f.TerritoryId, Ct);
+        var match = Assert.Single(view.Insights, i => i.Rule == "project-need-meets-offer");
+        Assert.Equal("connect_offer", match.Action);
+        Assert.Equal(projectId, match.ActionTarget!.Id);
+        Assert.StartsWith("project-need-meets-offer:", match.Key);
+        Assert.Equal(match.Key, TerritoryInsightsService.KeyOf(match));
+
+        // Dispensada por uma pessoa, some só para ela.
+        Assert.False(await f.Insights.DismissAsync(bia, f.TerritoryId, "qualquer-coisa", Ct));
+        Assert.True(await f.Insights.DismissAsync(bia, f.TerritoryId, match.Key, Ct));
+        Assert.DoesNotContain((await f.Insights.GetAsync(bia, f.TerritoryId, Ct)).Insights, i => i.Key == match.Key);
+        Assert.Contains((await f.Insights.GetAsync(ana, f.TerritoryId, Ct)).Insights, i => i.Key == match.Key);
+
+        // Só a curadoria eleita desliga a regra no território; desligada, some para todos.
+        Assert.False(await f.Insights.SetRuleAsync(ana, f.TerritoryId, "project-need-meets-offer", false, Ct));
+        Assert.Null(await f.Insights.SetRuleAsync(ana, f.TerritoryId, "regra-inventada", false, Ct));
+        var curator = await PersonAsync(f, "Curadora");
+        var membership = await f.Memberships.GetByUserAndTerritoryAsync(curator, f.TerritoryId, Ct);
+        await f.Capabilities.AddAsync(new MembershipCapability(Guid.NewGuid(), membership!.Id, MembershipCapabilityType.Curator,
+            DateTime.UtcNow, null, null, "teste"), Ct);
+        Assert.True(await f.Insights.SetRuleAsync(curator, f.TerritoryId, "project-need-meets-offer", false, Ct));
+        Assert.DoesNotContain((await f.Insights.GetAsync(ana, f.TerritoryId, Ct)).Insights, i => i.Rule == "project-need-meets-offer");
+        var (rules, canEdit) = await f.Insights.GetRulesAsync(curator, f.TerritoryId, Ct);
+        Assert.True(canEdit);
+        Assert.False(rules.Single(r => r.Rule == "project-need-meets-offer").Enabled);
+        Assert.False((await f.Insights.GetRulesAsync(ana, f.TerritoryId, Ct)).CanEdit);
     }
 
     [Theory]

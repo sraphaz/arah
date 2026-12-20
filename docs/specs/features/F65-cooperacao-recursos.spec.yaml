@@ -1,0 +1,60 @@
+id: F65-cooperacao-recursos
+version: "0.1.0"
+title: "FASE65 — Recursos, capacidades e oportunidades de cooperação (Onda 3)"
+owner: backend
+status: active
+phase: FASE65
+
+intent: |
+  O que as pessoas oferecem ao território vira um inventário vivo e voluntário: a oferta
+  ("ofereço") diz como fica disponível — vender, compartilhar, emprestar, doar ou bem comum — e
+  em que condições, e sai quando a pessoa retira. Um motor de oportunidades simples, público e
+  configurável aponta onde uma necessidade de projeto encontra algo oferecido. Cada pessoa pode
+  dispensar uma sugestão; a curadoria pode desligar uma regra no território. Nada é inventariado
+  sem a pessoa oferecer.
+
+acceptance:
+  - id: AC-F65-1
+    when: "Quando alguém publica uma oferta"
+    then: "pode dizer o modo (vender, compartilhar, emprestar, doar, bem comum) e as condições (até 500); só vender tem preço (400 nos outros); modo e condições só valem para oferta; a lista e o detalhe mostram o modo"
+    status: covered
+    covered_by: "FullyQualifiedName~DemandsApiTests.Offers_CarryTheirMode_AndOnlySalesHaveAPrice"
+  - id: AC-F65-2
+    when: "Quando uma necessidade em aberto de um projeto ativo combina com uma oferta do território ainda não ligada"
+    then: "a Visão do território sugere ligar a oferta ao projeto, com as duas evidências, confiança média e a limitação de comparar texto"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryInsightsServiceTests.ProjectNeedMatchingAnOffer_IsSuggested_UntilLinked_DismissedOrSwitchedOff"
+  - id: AC-F65-3
+    when: "Quando a pessoa dispensa uma sugestão ou a curadoria desliga uma regra"
+    then: "a sugestão some só para quem dispensou (chave estável por regra e evidências); a regra desligada some para todos no território; só a curadoria eleita ou a administração desliga; regra desconhecida dá 404"
+    status: covered
+    covered_by: "FullyQualifiedName~TerritoryInsightsServiceTests.ProjectNeedMatchingAnOffer_IsSuggested_UntilLinked_DismissedOrSwitchedOff"
+  - id: AC-F65-4
+    then: "exportar dados traz as condições das ofertas da pessoa; excluir a conta apaga as condições e as sugestões dispensadas"
+    status: manual
+    evidence: "backend/Arah.Application/Services/Platform/AccountContentRetirement.cs e CommunityDataExporter.cs (OfferTerms)"
+  - id: AC-F65-5
+    then: "o app mostra o modo da oferta ao publicar (preço só para vender) e no pedido; a Visão do território tem 'Não mostrar' e, para a curadoria, as regras de sugestão"
+    status: manual
+    evidence: "frontend/arah.app/test/features/insights/territory_insights_test.dart"
+
+harness:
+  commands:
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~TerritoryInsights|FullyQualifiedName~DemandsApiTests"
+  agents:
+    - backend
+    - flutter
+
+links:
+  docs:
+    - docs/backlog-api/FASE65.md
+    - docs/territorial-cycle/README.md
+  tests:
+    - "FullyQualifiedName~TerritoryInsightsServiceTests"
+    - "FullyQualifiedName~DemandsApiTests"
+    - "frontend/arah.app/test/features/insights/territory_insights_test.dart"
+
+guardrails:
+  - territory-first
+  - no-merge-automatic
+  - sync-docs-on-behavior-change

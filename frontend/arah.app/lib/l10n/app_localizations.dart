@@ -2876,6 +2876,90 @@ abstract class AppLocalizations {
   /// **'Abrir'**
   String get insightActionOpen;
 
+  /// No description provided for @insightActionConnect.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver o projeto'**
+  String get insightActionConnect;
+
+  /// No description provided for @insightDismiss.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não mostrar'**
+  String get insightDismiss;
+
+  /// No description provided for @insightDismissed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta sugestão não aparece mais para você.'**
+  String get insightDismissed;
+
+  /// No description provided for @insightRulesTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Regras de sugestão'**
+  String get insightRulesTitle;
+
+  /// No description provided for @insightRulesLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'A curadoria escolhe quais sugestões aparecem no território. Desligada, a regra some para todos.'**
+  String get insightRulesLead;
+
+  /// No description provided for @insightRuleSimilarNeeds.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedidos parecidos'**
+  String get insightRuleSimilarNeeds;
+
+  /// No description provided for @insightRuleNeedMeetsOffer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedido que combina com oferta'**
+  String get insightRuleNeedMeetsOffer;
+
+  /// No description provided for @insightRuleProjectNeedsHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Projeto precisando de ajuda'**
+  String get insightRuleProjectNeedsHelp;
+
+  /// No description provided for @insightRuleProjectNeedMeetsOffer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Necessidade de projeto que combina com oferta'**
+  String get insightRuleProjectNeedMeetsOffer;
+
+  /// No description provided for @insightRuleAlerts.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alertas que pedem cuidado'**
+  String get insightRuleAlerts;
+
+  /// No description provided for @insightRuleOpenDecision.
+  ///
+  /// In pt, this message translates to:
+  /// **'Votação aberta'**
+  String get insightRuleOpenDecision;
+
+  /// No description provided for @insightRulePendingApproval.
+  ///
+  /// In pt, this message translates to:
+  /// **'Projeto esperando a curadoria'**
+  String get insightRulePendingApproval;
+
+  /// No description provided for @insightProjectNeedMeetsOffer.
+  ///
+  /// In pt, this message translates to:
+  /// **'"{need}" pode vir de: {offer}'**
+  String insightProjectNeedMeetsOffer(String need, String offer);
+
+  /// No description provided for @insightProjectNeedMeetsOfferWhy.
+  ///
+  /// In pt, this message translates to:
+  /// **'O projeto {project} precisa disso e alguém do território oferece. Quem cuida do projeto pode ligar a oferta e combinar.'**
+  String insightProjectNeedMeetsOfferWhy(String project);
+
   /// No description provided for @cycleDemoCreate.
   ///
   /// In pt, this message translates to:
@@ -7833,6 +7917,66 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Só moradores veem'**
   String get demandResidentsOnly;
+
+  /// No description provided for @offerModeSell.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vender'**
+  String get offerModeSell;
+
+  /// No description provided for @offerModeShare.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compartilhar'**
+  String get offerModeShare;
+
+  /// No description provided for @offerModeLend.
+  ///
+  /// In pt, this message translates to:
+  /// **'Emprestar'**
+  String get offerModeLend;
+
+  /// No description provided for @offerModeDonate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Doar'**
+  String get offerModeDonate;
+
+  /// No description provided for @offerModeCommons.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bem comum'**
+  String get offerModeCommons;
+
+  /// No description provided for @offerModeQuestion.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como fica disponível?'**
+  String get offerModeQuestion;
+
+  /// No description provided for @offerModeCommonsHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bem comum é do território: não tem dono nem preço (uma trilha, uma nascente, uma biblioteca comunitária).'**
+  String get offerModeCommonsHelp;
+
+  /// No description provided for @offerConditionsLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Condições (opcional)'**
+  String get offerConditionsLabel;
+
+  /// No description provided for @offerConditionsHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ex.: devolver em 3 dias, retirar no local'**
+  String get offerConditionsHint;
+
+  /// No description provided for @offerConditionsLine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Condições: {conditions}'**
+  String offerConditionsLine(String conditions);
 
   /// No description provided for @demandPublish.
   ///

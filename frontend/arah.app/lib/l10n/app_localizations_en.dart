@@ -1463,6 +1463,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insightActionOpen => 'Open';
 
   @override
+  String get insightActionConnect => 'See the project';
+
+  @override
+  String get insightDismiss => 'Don\'t show';
+
+  @override
+  String get insightDismissed => 'This suggestion won\'t show for you anymore.';
+
+  @override
+  String get insightRulesTitle => 'Suggestion rules';
+
+  @override
+  String get insightRulesLead => 'The curators choose which suggestions appear in the territory. Switched off, a rule disappears for everyone.';
+
+  @override
+  String get insightRuleSimilarNeeds => 'Similar requests';
+
+  @override
+  String get insightRuleNeedMeetsOffer => 'Request matching an offer';
+
+  @override
+  String get insightRuleProjectNeedsHelp => 'Project needing help';
+
+  @override
+  String get insightRuleProjectNeedMeetsOffer => 'Project need matching an offer';
+
+  @override
+  String get insightRuleAlerts => 'Alerts calling for care';
+
+  @override
+  String get insightRuleOpenDecision => 'Open vote';
+
+  @override
+  String get insightRulePendingApproval => 'Project awaiting the curators';
+
+  @override
+  String insightProjectNeedMeetsOffer(String need, String offer) {
+    return '"${need}" could come from: ${offer}';
+  }
+  @override
+  String insightProjectNeedMeetsOfferWhy(String project) {
+    return 'The project ${project} needs this and someone in the territory offers it. The project lead can link the offer and arrange it.';
+  }
+
+
+  @override
   String get cycleDemoCreate => 'Create the Rio do Peixe demo';
 
   @override
@@ -4151,6 +4197,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get demandResidentsOnly => 'Residents only';
+
+  @override
+  String get offerModeSell => 'Sell';
+
+  @override
+  String get offerModeShare => 'Share';
+
+  @override
+  String get offerModeLend => 'Lend';
+
+  @override
+  String get offerModeDonate => 'Give away';
+
+  @override
+  String get offerModeCommons => 'Commons';
+
+  @override
+  String get offerModeQuestion => 'How is it available?';
+
+  @override
+  String get offerModeCommonsHelp => 'Commons belong to the territory: no owner and no price (a trail, a spring, a community library).';
+
+  @override
+  String get offerConditionsLabel => 'Conditions (optional)';
+
+  @override
+  String get offerConditionsHint => 'E.g. return within 3 days, pick up on site';
+
+  @override
+  String offerConditionsLine(String conditions) {
+    return 'Conditions: ${conditions}';
+  }
 
   @override
   String get demandPublish => 'Publish request';

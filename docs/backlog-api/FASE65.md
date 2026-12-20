@@ -1,0 +1,45 @@
+# Fase 65: Recursos, capacidades e oportunidades de cooperação (Onda 3)
+
+**Prioridade**: 🟢 P1 (ciclo territorial — Perceber e Realizar)  
+**Depende de**: [FASE19](./FASE19.md) (ofertas), [FASE63](./FASE63.md), [FASE64](./FASE64.md)  
+**Spec**: [F65-cooperacao-recursos](../specs/features/F65-cooperacao-recursos.spec.yaml) · **ADR**: [ADR-026](../architecture/adrs/ADR-026-ciclo-territorial-projetos-insights.md)  
+**Status**: 🔄 1ª entrega
+
+---
+
+## Decisão: o inventário é a oferta que já existe
+
+O "ofereço" da FASE19 já é a forma voluntária de a pessoa dizer o que tem para o território. Em vez de um cadastro de
+patrimônio (que viraria vigilância), a oferta ganha **modo** e **condições**, guardados ao lado do pedido
+(`demand_offer_terms`, sem mudar o modelo do pedido):
+
+| Modo | Significa | Preço |
+|---|---|---|
+| Vender | troca por dinheiro | sim |
+| Compartilhar | uso junto, sem sair de quem tem | não |
+| Emprestar | sai e volta | não |
+| Doar | sai e não volta | não |
+| Bem comum | não é de ninguém (trilha, nascente, biblioteca comunitária) | não, nunca |
+
+Retirar a oferta é cancelar o pedido (fluxo existente). Habilidades e voluntariado entram como oferta de serviço em modo
+doar ou compartilhar.
+
+## Motor de oportunidades (1ª entrega)
+
+- Regra nova `project-need-meets-offer`: necessidade em aberto de projeto ativo ↔ oferta do território com a mesma
+  palavra principal, ainda não ligada ao projeto. Ação: ver o projeto (quem cuida liga a oferta).
+- Toda sugestão tem **chave estável** (regra + evidências). A pessoa dispensa e ela não volta para ela
+  (`insight_dismissals`).
+- A curadoria eleita liga ou desliga cada regra no território (`territory_insight_rules`).
+- Sem IA nesta entrega. Quando entrar (TI), sugere com a mesma forma (evidência, confiança, limitação) e as mesmas
+  chaves de dispensa e regra.
+
+## Próximas entregas
+
+- Ofertas de serviço com disponibilidade (dias e horários).
+- Sugerir contribuição a quem ofereceu (hoje a sugestão vai para quem lê a Visão; quem cuida do projeto liga).
+- Bens comuns no mapa (ligar a oferta "bem comum" a um lugar ou recurso natural).
+
+## Critérios de aceite
+
+Ver AC-F65-1…5 na spec.

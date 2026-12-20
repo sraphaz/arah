@@ -10,9 +10,9 @@ public sealed record InsightDimensionResponse(string Key, IReadOnlyList<InsightI
 public sealed record InsightReferenceResponse(string Kind, Guid Id, string Title);
 
 /// <summary>
-/// Rule: similar-needs | need-meets-offer | project-needs-help | alerts-call-for-care | open-decision |
-/// pending-project-approval. Confidence: high | medium. Action: create_group_buy | create_project | answer_demand |
-/// contribute_project | join_voting | decide_project.
+/// Rule: similar-needs | need-meets-offer | project-needs-help | project-need-meets-offer | alerts-call-for-care |
+/// open-decision | pending-project-approval. Confidence: high | medium. Action: create_group_buy | create_project |
+/// answer_demand | contribute_project | connect_offer | join_voting | decide_project. Key: chave estável para dispensar.
 /// </summary>
 public sealed record TerritoryInsightResponse(
     string Rule,
@@ -22,7 +22,16 @@ public sealed record TerritoryInsightResponse(
     IReadOnlyDictionary<string, string> Facts,
     IReadOnlyList<InsightReferenceResponse> Evidence,
     string Action,
-    InsightReferenceResponse? ActionTarget);
+    InsightReferenceResponse? ActionTarget,
+    string Key);
+
+public sealed record DismissInsightRequest(string Key);
+
+public sealed record InsightRuleResponse(string Rule, bool Enabled);
+
+public sealed record InsightRulesResponse(IReadOnlyList<InsightRuleResponse> Rules, bool CanEdit);
+
+public sealed record SetInsightRuleRequest(bool Enabled);
 
 public sealed record TerritoryInsightsResponse(
     DateTime GeneratedAtUtc,

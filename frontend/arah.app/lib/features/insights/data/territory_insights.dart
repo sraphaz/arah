@@ -48,7 +48,11 @@ class TerritoryInsight {
     required this.action,
     this.limitation,
     this.actionTarget,
+    this.key = '',
   });
+
+  /// Chave estável para dispensar a sugestão.
+  final String key;
 
   /// similar-needs | need-meets-offer | project-needs-help | alerts-call-for-care | open-decision | pending-project-approval
   final String rule;
@@ -107,6 +111,7 @@ class TerritoryInsights {
                 .toList(),
             action: i['action']?.toString() ?? '',
             actionTarget: InsightReference.fromJson(i['actionTarget']),
+            key: i['key']?.toString() ?? '',
           );
         })
         .toList();
@@ -118,6 +123,14 @@ class TerritoryInsights {
   }
 }
 
+/// Regras de sugestão do território: regra → ligada.
+class InsightRules {
+  const InsightRules({required this.rules, required this.canEdit});
+
+  final Map<String, bool> rules;
+  final bool canEdit;
+}
+
 /// Insights do território (jornada `territories` → api/v1/territories/{id}/insights).
 class InsightsRepository {
   InsightsRepository({required BffClient client}) : _client = client;
@@ -127,6 +140,30 @@ class InsightsRepository {
   Future<TerritoryInsights> get(String territoryId) async {
     final response = await _client.get('territories', '${Uri.encodeComponent(territoryId)}/insights');
     return TerritoryInsights.fromJson(response.data);
+  }
+
+  /// Dispensa a sugestão para mim (ela não volta).
+  Future<void> dismiss(String territoryId, String key) async {
+    await _client.post('territories', '${Uri.encodeComponent(territoryId)}/insights/dismiss', body: {'key': key});
+  }
+
+  /// Regras do território (ligadas ou não) e se eu posso mudar.
+  Future<InsightRules> rules(String territoryId) async {
+    final response = await _client.get('territories', '${Uri.encodeComponent(territoryId)}/insights/rules');
+    final data = response.data is Map<String, dynamic> ? response.data as Map<String, dynamic> : const <String, dynamic>{};
+    final list = data['rules'] is List ? data['rules'] as List : const [];
+    return InsightRules(
+      canEdit: data['canEdit'] == true,
+      rules: {
+        for (final r in list.whereType<Map<String, dynamic>>())
+          if ((r['rule']?.toString() ?? '').isNotEmpty) r['rule'].toString(): r['enabled'] == true,
+      },
+    );
+  }
+
+  Future<void> setRule(String territoryId, String rule, {required bool enabled}) async {
+    await _client.put('territories', '${Uri.encodeComponent(territoryId)}/insights/rules/${Uri.encodeComponent(rule)}',
+        body: {'enabled': enabled});
   }
 
   /// Se quem pede pode criar a demonstração do Rio do Peixe (administração).
@@ -158,5 +195,13 @@ final canRunCycleDemoProvider = FutureProvider.autoDispose.family<bool, String>(
     return await ref.watch(insightsRepositoryProvider).canRunCycleDemo(territoryId);
   } catch (_) {
     return false;
+  }
+});
+
+final insightRulesProvider = FutureProvider.autoDispose.family<InsightRules?, String>((ref, territoryId) async {
+  try {
+    return await ref.watch(insightsRepositoryProvider).rules(territoryId);
+  } catch (_) {
+    return null;
   }
 });

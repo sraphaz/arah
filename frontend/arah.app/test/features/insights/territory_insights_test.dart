@@ -8,12 +8,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 class _FakeInsights extends Fake implements InsightsRepository {
-  _FakeInsights(this.view);
+  _FakeInsights(this.view, {this.rulesView});
 
   final TerritoryInsights view;
+  final InsightRules? rulesView;
+  final calls = <String>[];
 
   @override
   Future<TerritoryInsights> get(String territoryId) async => view;
+
+  @override
+  Future<void> dismiss(String territoryId, String key) async => calls.add('dismiss:$key');
+
+  @override
+  Future<InsightRules> rules(String territoryId) async => rulesView ?? (throw UnimplementedError());
+
+  @override
+  Future<void> setRule(String territoryId, String rule, {required bool enabled}) async => calls.add('rule:$rule:$enabled');
 }
 
 void main() {
@@ -88,5 +99,60 @@ void main() {
     await tester.tap(find.text('Organizar uma compra coletiva'));
     await tester.pumpAndSettle();
     expect(find.text('compras coletivas'), findsOneWidget);
+  });
+
+  testWidgets('Onda 3: necessidade do projeto que combina com oferta, "Não mostrar" e regras da curadoria', (tester) async {
+    tester.view.physicalSize = const Size(1200, 4200);
+    tester.view.devicePixelRatio = 1.5;
+    addTearDown(tester.view.reset);
+    final view = TerritoryInsights.fromJson({
+      'generatedAtUtc': DateTime.now().toUtc().toIso8601String(),
+      'dimensions': const [],
+      'insights': [
+        {
+          'rule': 'project-need-meets-offer',
+          'dimension': 'community',
+          'confidence': 'medium',
+          'limitation': 'text_similarity',
+          'facts': {'project': 'Horta da escola', 'need': 'Enxadas para a horta', 'offer': 'Empresto enxadas'},
+          'evidence': [
+            {'kind': 'Project', 'id': 'p1', 'title': 'Horta da escola'},
+            {'kind': 'Demand', 'id': 'd9', 'title': 'Empresto enxadas'},
+          ],
+          'action': 'connect_offer',
+          'actionTarget': {'kind': 'Project', 'id': 'p1', 'title': 'Horta da escola'},
+          'key': 'project-need-meets-offer:abc',
+        },
+      ],
+    });
+    final repo = _FakeInsights(view, rulesView: const InsightRules(rules: {'similar-needs': true, 'project-need-meets-offer': true}, canEdit: true));
+    final router = GoRouter(initialLocation: '/insights', routes: [
+      GoRoute(path: '/insights', builder: (_, __) => const TerritoryInsightsScreen()),
+    ]);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        insightsRepositoryProvider.overrideWithValue(repo),
+        selectedTerritoryIdValueProvider.overrideWithValue('t1'),
+      ],
+      child: MaterialApp.router(
+        locale: const Locale('pt'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('"Enxadas para a horta" pode vir de: Empresto enxadas'), findsOneWidget);
+    expect(find.text('Ver o projeto'), findsOneWidget);
+    expect(find.text('Regras de sugestão'), findsOneWidget);
+
+    await tester.tap(find.text('Não mostrar'));
+    await tester.pumpAndSettle();
+    expect(repo.calls, contains('dismiss:project-need-meets-offer:abc'));
+
+    await tester.tap(find.text('Pedidos parecidos'));
+    await tester.pumpAndSettle();
+    expect(repo.calls, contains('rule:similar-needs:false'));
   });
 }

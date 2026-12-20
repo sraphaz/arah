@@ -181,7 +181,7 @@ Sem dado na fonte, a dimensão aparece como "sem dados suficientes".
 | 0 | Esta página, ADR-026, specs F63/F64, fases, issues | — | ✅ |
 | 1 | Projetos: criar, descobrir, participar, etapas e tarefas, necessidades e contribuições, vínculos (evento, pedido, compra coletiva, votação, recurso natural, lugar, alerta), linha do tempo com evidências, concluir com resultado e aprendizado, aprovação proporcional | Demands, Events, Votings, Assets, Map | FASE63 / F63 |
 | 2 | Insights: painel por dimensão, insights determinísticos com evidência e ação, navegação contextual | Onda 1 (projetos como fonte) | FASE64 / F64 |
-| 3 | Recursos e capacidades: disponibilidade voluntária (comercializável, compartilhável, emprestável, doável, bem comum), retirada da oferta, motor de oportunidades configurável e contestável | Demands (Offer), Mercado, Assets | FASE65 (a criar) |
+| 3 | Recursos e capacidades: disponibilidade voluntária (comercializável, compartilhável, emprestável, doável, bem comum), retirada da oferta, motor de oportunidades configurável e contestável | Demands (Offer), Mercado, Assets | [FASE65](../backlog-api/FASE65.md) / F65 — 1ª entrega |
 | 4 | Regeneração e impacto: observações ambientais (TI-4/FASE24), histórico por recurso natural, projetos regenerativos ligados ao recurso, indicadores de resultado | TI-4, FASE24 24.0 | FASE24 + TI-4 |
 | 5 | Memória e governança: memória territorial (TI-6) alimentada pelos projetos, conhecimento com consentimento, planos e prioridades, decisão → execução, prestação de contas | TI-6, FASE61 (fundo) | TI-6 + FASE61 |
 

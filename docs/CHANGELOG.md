@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Onda 3: recursos e oportunidades de cooperação (FASE65, 2026-12-20)
+
+- **Ofertas com modo e condições**: ao publicar um "ofereço", a pessoa diz se é para vender, compartilhar, emprestar, doar ou se é bem comum, e as condições de uso. Só vender tem preço. Modo e condições aparecem na lista e no detalhe; vão na exportação e saem com a exclusão da conta.
+- **Oportunidade de cooperação**: a Visão do território aponta quando uma necessidade de projeto combina com algo oferecido no território.
+- **"Não mostrar"** em cada sugestão (só para quem dispensou) e **regras de sugestão** que a curadoria eleita liga ou desliga no território.
+
 ### Adicionado — Projetos: LGPD e demonstração do Rio do Peixe (FASE63, 2026-12-20)
 
 - **Exportar dados** traz os projetos em que a pessoa aparece (papel, contribuições e o que escreveu). **Excluir a conta** a tira de todos os projetos, retira as ofertas em aberto e passa a responsabilidade a quem colabora; projeto que fica sem ninguém é cancelado.

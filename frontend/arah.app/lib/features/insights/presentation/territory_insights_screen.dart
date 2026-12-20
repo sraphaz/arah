@@ -48,9 +48,11 @@ class TerritoryInsightsScreen extends ConsumerWidget {
           if (view.insights.isEmpty)
             ArahEmptyState(symbol: 'eco', title: l10n.insightsNone, description: l10n.insightsNoneHint)
           else
-            for (final insight in view.insights) _InsightCard(insight: insight),
+            for (final insight in view.insights) _InsightCard(insight: insight, territoryId: territoryId),
           for (final dimension in view.dimensions) _DimensionCard(dimension: dimension),
           ArahNotice(symbol: 'rule', tone: ArahTone.neutral, child: Text(l10n.insightsMethod, style: context.type.small)),
+          if (ref.watch(insightRulesProvider(territoryId)).valueOrNull case final rules? when rules.canEdit)
+            _RulesCard(territoryId: territoryId, rules: rules),
           if (ref.watch(canRunCycleDemoProvider(territoryId)).valueOrNull ?? false) _CycleDemoButton(territoryId: territoryId),
         ],
       ),
@@ -139,10 +141,11 @@ class _DimensionCard extends StatelessWidget {
   }
 }
 
-class _InsightCard extends StatelessWidget {
-  const _InsightCard({required this.insight});
+class _InsightCard extends ConsumerWidget {
+  const _InsightCard({required this.insight, required this.territoryId});
 
   final TerritoryInsight insight;
+  final String territoryId;
 
   (String, String) _texts(AppLocalizations l10n) => switch (insight.rule) {
         'similar-needs' => (
@@ -153,6 +156,10 @@ class _InsightCard extends StatelessWidget {
         'project-needs-help' => (
             l10n.insightProjectNeedsHelp(insight.fact('project'), insight.fact('needs')),
             l10n.insightProjectNeedsHelpWhy,
+          ),
+        'project-need-meets-offer' => (
+            l10n.insightProjectNeedMeetsOffer(insight.fact('need'), insight.fact('offer')),
+            l10n.insightProjectNeedMeetsOfferWhy(insight.fact('project')),
           ),
         'alerts-call-for-care' => (l10n.insightAlerts(insight.fact('count')), l10n.insightAlertsWhy),
         'open-decision' => (l10n.insightOpenDecision(insight.fact('count')), l10n.insightOpenDecisionWhy),
@@ -167,6 +174,7 @@ class _InsightCard extends StatelessWidget {
       'create_project' => (l10n.insightActionCreateProject, '/projects'),
       'answer_demand' => (l10n.insightActionAnswer, target == null ? '/demands' : '/demands/${target.id}'),
       'contribute_project' => (l10n.insightActionContribute, target == null ? '/projects' : '/projects/${target.id}'),
+      'connect_offer' => (l10n.insightActionConnect, target == null ? '/projects' : '/projects/${target.id}'),
       'decide_project' => (l10n.insightActionDecide, target == null ? '/projects' : '/projects/${target.id}'),
       'join_voting' => (l10n.insightActionVote, '/governance'),
       _ => (l10n.insightActionOpen, null),
@@ -188,8 +196,19 @@ class _InsightCard extends StatelessWidget {
         _ => insight.limitation,
       };
 
+  Future<void> _dismiss(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      await ref.read(insightsRepositoryProvider).dismiss(territoryId, insight.key);
+      ref.invalidate(territoryInsightsProvider(territoryId));
+      if (context.mounted) showSuccessSnackBar(context, l10n.insightDismissed);
+    } catch (e) {
+      if (context.mounted) showErrorSnackBar(context, e is ApiException ? e.userMessage : l10n.errorLoad);
+    }
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final (title, why) = _texts(l10n);
     final (actionLabel, route) = _action(l10n);
@@ -236,6 +255,16 @@ class _InsightCard extends StatelessWidget {
             const SizedBox(height: ArahSpace.md),
             ArahButton(label: actionLabel, symbol: 'arrow_forward', expand: true, onPressed: () => context.push(route)),
           ],
+          if (insight.key.isNotEmpty)
+            Align(
+              alignment: Alignment.centerRight,
+              child: ArahButton(
+                label: l10n.insightDismiss,
+                kind: ArahButtonKind.ghost,
+                size: ArahButtonSize.sm,
+                onPressed: () => _dismiss(context, ref),
+              ),
+            ),
         ],
       ),
     );
@@ -280,6 +309,55 @@ class _CycleDemoButtonState extends ConsumerState<_CycleDemoButton> {
       expand: true,
       loading: _running,
       onPressed: _running ? null : _run,
+    );
+  }
+}
+
+String _ruleLabel(AppLocalizations l10n, String rule) => switch (rule) {
+      'similar-needs' => l10n.insightRuleSimilarNeeds,
+      'need-meets-offer' => l10n.insightRuleNeedMeetsOffer,
+      'project-needs-help' => l10n.insightRuleProjectNeedsHelp,
+      'project-need-meets-offer' => l10n.insightRuleProjectNeedMeetsOffer,
+      'alerts-call-for-care' => l10n.insightRuleAlerts,
+      'open-decision' => l10n.insightRuleOpenDecision,
+      'pending-project-approval' => l10n.insightRulePendingApproval,
+      _ => rule,
+    };
+
+/// Curadoria: liga ou desliga cada regra de sugestão no território.
+class _RulesCard extends ConsumerWidget {
+  const _RulesCard({required this.territoryId, required this.rules});
+
+  final String territoryId;
+  final InsightRules rules;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    return ArahCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l10n.insightRulesTitle, style: context.type.itemTitle),
+          const SizedBox(height: ArahSpace.xxs),
+          Text(l10n.insightRulesLead, style: context.type.small),
+          for (final entry in rules.rules.entries)
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              value: entry.value,
+              title: Text(_ruleLabel(l10n, entry.key), style: context.type.bodySm),
+              onChanged: (enabled) async {
+                try {
+                  await ref.read(insightsRepositoryProvider).setRule(territoryId, entry.key, enabled: enabled);
+                  ref.invalidate(insightRulesProvider(territoryId));
+                  ref.invalidate(territoryInsightsProvider(territoryId));
+                } catch (e) {
+                  if (context.mounted) showErrorSnackBar(context, e is ApiException ? e.userMessage : l10n.errorLoad);
+                }
+              },
+            ),
+        ],
+      ),
     );
   }
 }

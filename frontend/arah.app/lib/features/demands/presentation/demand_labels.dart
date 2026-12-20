@@ -83,3 +83,14 @@ int? parseCents(String text) {
 
 /// Campo de valor opcional: vazio vale; preenchido precisa ser um valor de verdade.
 bool isValidOptionalAmount(String text) => text.trim().isEmpty || parseCents(text) != null;
+
+/// Modos de uma oferta (Onda 3): como fica disponível para o território.
+const demandOfferModes = ['Sell', 'Share', 'Lend', 'Donate', 'Commons'];
+
+String demandOfferModeLabel(AppLocalizations l10n, String mode) => switch (mode) {
+      'Share' => l10n.offerModeShare,
+      'Lend' => l10n.offerModeLend,
+      'Donate' => l10n.offerModeDonate,
+      'Commons' => l10n.offerModeCommons,
+      _ => l10n.offerModeSell,
+    };

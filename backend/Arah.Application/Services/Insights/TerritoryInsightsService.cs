@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Security.Cryptography;
 using System.Text;
 using Arah.Application.Interfaces;
 using Arah.Application.Services.Projects;
@@ -36,7 +37,11 @@ public sealed record TerritoryInsight(
     IReadOnlyDictionary<string, string> Facts,
     IReadOnlyList<InsightReference> Evidence,
     string Action,
-    InsightReference? ActionTarget);
+    InsightReference? ActionTarget,
+    string Key = "");
+
+/// <summary>Uma regra do catálogo e se está ligada no território.</summary>
+public sealed record InsightRuleState(string Rule, bool Enabled);
 
 public sealed record TerritoryInsightsView(
     DateTime GeneratedAtUtc,
@@ -61,6 +66,13 @@ public sealed class TerritoryInsightsService
     public const int AlertsThreshold = 2;
 
     private const int MaxInsightsPerRule = 3;
+
+    /// <summary>Catálogo público das regras (FASE64 e Onda 3). A curadoria pode desligar qualquer uma no território.</summary>
+    public static readonly IReadOnlyList<string> Rules = new[]
+    {
+        "similar-needs", "need-meets-offer", "project-needs-help", "project-need-meets-offer",
+        "alerts-call-for-care", "open-decision", "pending-project-approval"
+    };
     private const int MaxEvidence = 5;
 
     private static readonly HashSet<string> StopWords = new(StringComparer.Ordinal)
@@ -80,6 +92,7 @@ public sealed class TerritoryInsightsService
     private readonly IVotingRepository _votings;
     private readonly TerritoryProjectService _projects;
     private readonly IUserBlockRepository _blocks;
+    private readonly IInsightPreferenceStore? _preferences;
     private readonly Func<DateTime> _clock;
 
     public TerritoryInsightsService(
@@ -93,6 +106,7 @@ public sealed class TerritoryInsightsService
         IVotingRepository votings,
         TerritoryProjectService projects,
         IUserBlockRepository blocks,
+        IInsightPreferenceStore? preferences = null,
         Func<DateTime>? clock = null)
     {
         _access = access;
@@ -105,6 +119,7 @@ public sealed class TerritoryInsightsService
         _votings = votings;
         _projects = projects;
         _blocks = blocks;
+        _preferences = preferences;
         _clock = clock ?? (() => DateTime.UtcNow);
     }
 
@@ -198,6 +213,10 @@ public sealed class TerritoryInsightsService
         if (activeProjects is not null)
         {
             insights.AddRange(ProjectsNeedingHelp(activeProjects));
+            if (demands is not null)
+            {
+                insights.AddRange(ProjectNeedMeetsOffer(activeProjects, demands));
+            }
         }
 
         if (alerts is { Count: >= AlertsThreshold })
@@ -232,7 +251,67 @@ public sealed class TerritoryInsightsService
                 new InsightReference("Project", proposed[0].Id, proposed[0].Title)));
         }
 
-        return new TerritoryInsightsView(now, dimensions, insights);
+        // Cada sugestão tem uma chave estável (regra + evidências): a pessoa dispensa e ela não volta; a curadoria
+        // desliga a regra e ela some para todo o território.
+        var keyed = insights.Select(i => i with { Key = KeyOf(i) }).ToList();
+        if (_preferences is { } preferences)
+        {
+            var disabled = await TryAsync(() => preferences.ListDisabledRulesAsync(territoryId, cancellationToken)) ?? new HashSet<string>();
+            var dismissed = viewerUserId is { } who
+                ? await TryAsync(() => preferences.ListDismissedAsync(who, territoryId, cancellationToken)) ?? new HashSet<string>()
+                : new HashSet<string>();
+            keyed = keyed.Where(i => !disabled.Contains(i.Rule) && !dismissed.Contains(i.Key)).ToList();
+        }
+
+        return new TerritoryInsightsView(now, dimensions, keyed);
+    }
+
+    /// <summary>A pessoa dispensa uma sugestão (não volta para ela). Falso se a chave não tem o formato de uma sugestão.</summary>
+    public async Task<bool> DismissAsync(Guid userId, Guid territoryId, string key, CancellationToken cancellationToken)
+    {
+        if (_preferences is null || string.IsNullOrWhiteSpace(key) || key.Length > 120 || !Rules.Any(r => key.StartsWith(r + ":", StringComparison.Ordinal)))
+        {
+            return false;
+        }
+
+        await _preferences.DismissAsync(userId, territoryId, key, _clock(), cancellationToken);
+        return true;
+    }
+
+    /// <summary>O catálogo com o que está ligado no território e se quem pede pode mudar (curadoria eleita ou administração).</summary>
+    public async Task<(IReadOnlyList<InsightRuleState> Rules, bool CanEdit)> GetRulesAsync(
+        Guid? viewerUserId, Guid territoryId, CancellationToken cancellationToken)
+    {
+        var disabled = _preferences is null ? new HashSet<string>() : await _preferences.ListDisabledRulesAsync(territoryId, cancellationToken);
+        var canEdit = _preferences is not null && viewerUserId is { } v
+            && await _access.HasFullCapabilityAsync(v, territoryId, Arah.Domain.Membership.MembershipCapabilityType.Curator, cancellationToken);
+        return (Rules.Select(r => new InsightRuleState(r, !disabled.Contains(r))).ToList(), canEdit);
+    }
+
+    /// <summary>Curadoria eleita (ou administração) liga ou desliga uma regra no território. Nulo: regra desconhecida.</summary>
+    public async Task<bool?> SetRuleAsync(Guid userId, Guid territoryId, string rule, bool enabled, CancellationToken cancellationToken)
+    {
+        if (!Rules.Contains(rule))
+        {
+            return null;
+        }
+
+        if (_preferences is null
+            || !await _access.HasFullCapabilityAsync(userId, territoryId, Arah.Domain.Membership.MembershipCapabilityType.Curator, cancellationToken))
+        {
+            return false;
+        }
+
+        await _preferences.SetRuleEnabledAsync(territoryId, rule, enabled, userId, _clock(), cancellationToken);
+        return true;
+    }
+
+    /// <summary>Chave estável da sugestão: regra e as evidências que a sustentam (mudou a evidência, é outra sugestão).</summary>
+    public static string KeyOf(TerritoryInsight insight)
+    {
+        var ids = string.Join(",", insight.Evidence.Select(e => e.Id.ToString("N")).OrderBy(x => x, StringComparer.Ordinal));
+        var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(ids)))[..16].ToLowerInvariant();
+        return $"{insight.Rule}:{hash}";
     }
 
     /// <summary>Palavras que caracterizam um título: minúsculas, sem acento, 4+ letras, sem palavras de enchimento.</summary>
@@ -314,6 +393,35 @@ public sealed class TerritoryInsightsService
                 new[] { new InsightReference("Project", x.Project.Id, x.Project.Title) },
                 "contribute_project",
                 new InsightReference("Project", x.Project.Id, x.Project.Title)));
+
+    /// <summary>
+    /// Onda 3 — oportunidade de cooperação: uma necessidade em aberto de um projeto combina com algo que alguém do território
+    /// oferece. Sugere ao projeto ligar a oferta (e a quem oferece, contribuir). Ofertas já ligadas ao projeto não contam.
+    /// </summary>
+    private static IEnumerable<TerritoryInsight> ProjectNeedMeetsOffer(IReadOnlyList<TerritoryProject> activeProjects, IReadOnlyList<Demand> demands)
+    {
+        var offers = demands.Where(d => d.Direction == DemandDirection.Offer).Select(d => (Offer: d, Keywords: Keywords(d.Title))).ToList();
+        if (offers.Count == 0) yield break;
+        var found = 0;
+        foreach (var project in activeProjects.OrderByDescending(p => p.UpdatedAtUtc))
+        {
+            var linked = project.Links.Select(l => l.TargetId).ToHashSet();
+            foreach (var need in project.Needs.Where(n => n.Status == ProjectNeedStatus.Open))
+            {
+                var keywords = Keywords(need.Title);
+                var match = offers.FirstOrDefault(o => !linked.Contains(o.Offer.Id) && o.Keywords.Overlaps(keywords));
+                if (match.Offer is null) continue;
+                yield return new TerritoryInsight(
+                    "project-need-meets-offer", "community", "medium", "text_similarity",
+                    Facts(("project", project.Title), ("need", need.Title), ("offer", match.Offer.Title)),
+                    new[] { new InsightReference("Project", project.Id, project.Title), new InsightReference("Demand", match.Offer.Id, match.Offer.Title) },
+                    "connect_offer",
+                    new InsightReference("Project", project.Id, project.Title));
+                if (++found >= MaxInsightsPerRule) yield break;
+                break;
+            }
+        }
+    }
 
     private static InsightIndicator Count(string key, int? value) =>
         new(key, value, value is >= SourceLimit);

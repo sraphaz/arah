@@ -64,6 +64,8 @@ public sealed class AccountContentRetirement
     private readonly ITerritoryEventRepository? _events;
     private readonly EventsService? _eventsService;
     private readonly Arah.Application.Services.Projects.TerritoryProjectService? _projects;
+    private readonly IDemandOfferTermsStore? _offerTerms;
+    private readonly IInsightPreferenceStore? _insightPreferences;
 
     public AccountContentRetirement(
         ITerritoryMembershipRepository memberships,
@@ -84,9 +86,13 @@ public sealed class AccountContentRetirement
         ICheckoutRepository? checkouts = null,
         ITerritoryEventRepository? events = null,
         EventsService? eventsService = null,
-        Arah.Application.Services.Projects.TerritoryProjectService? projects = null)
+        Arah.Application.Services.Projects.TerritoryProjectService? projects = null,
+        IDemandOfferTermsStore? offerTerms = null,
+        IInsightPreferenceStore? insightPreferences = null)
     {
         _projects = projects;
+        _offerTerms = offerTerms;
+        _insightPreferences = insightPreferences;
         _stores = stores;
         _storeItems = storeItems;
         _checkouts = checkouts;
@@ -218,6 +224,9 @@ public sealed class AccountContentRetirement
 
         // Projetos do território (FASE63): sai de todos, retira ofertas e passa a responsabilidade adiante.
         var (projectsLeft, projectsCancelled) = _projects is null ? (0, 0) : await _projects.RetireAccountAsync(userId, ct);
+        // Condições das ofertas e sugestões dispensadas (Onda 3) saem com a conta.
+        if (_offerTerms is not null) await _offerTerms.DeleteByOwnerAsync(userId, ct);
+        if (_insightPreferences is not null) await _insightPreferences.DeleteByUserAsync(userId, ct);
 
         return new AccountContentRetirementSummary(
             hadAccount, demandsCancelled, offersWithdrawn, groupBuysCancelled, groupBuysLeft,

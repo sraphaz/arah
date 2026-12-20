@@ -1470,6 +1470,52 @@ class AppLocalizationsPt extends AppLocalizations {
   String get insightActionOpen => 'Abrir';
 
   @override
+  String get insightActionConnect => 'Ver o projeto';
+
+  @override
+  String get insightDismiss => 'Não mostrar';
+
+  @override
+  String get insightDismissed => 'Esta sugestão não aparece mais para você.';
+
+  @override
+  String get insightRulesTitle => 'Regras de sugestão';
+
+  @override
+  String get insightRulesLead => 'A curadoria escolhe quais sugestões aparecem no território. Desligada, a regra some para todos.';
+
+  @override
+  String get insightRuleSimilarNeeds => 'Pedidos parecidos';
+
+  @override
+  String get insightRuleNeedMeetsOffer => 'Pedido que combina com oferta';
+
+  @override
+  String get insightRuleProjectNeedsHelp => 'Projeto precisando de ajuda';
+
+  @override
+  String get insightRuleProjectNeedMeetsOffer => 'Necessidade de projeto que combina com oferta';
+
+  @override
+  String get insightRuleAlerts => 'Alertas que pedem cuidado';
+
+  @override
+  String get insightRuleOpenDecision => 'Votação aberta';
+
+  @override
+  String get insightRulePendingApproval => 'Projeto esperando a curadoria';
+
+  @override
+  String insightProjectNeedMeetsOffer(String need, String offer) {
+    return '"${need}" pode vir de: ${offer}';
+  }
+  @override
+  String insightProjectNeedMeetsOfferWhy(String project) {
+    return 'O projeto ${project} precisa disso e alguém do território oferece. Quem cuida do projeto pode ligar a oferta e combinar.';
+  }
+
+
+  @override
   String get cycleDemoCreate => 'Criar demonstração do Rio do Peixe';
 
   @override
@@ -4159,6 +4205,38 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get demandResidentsOnly => 'Só moradores veem';
+
+  @override
+  String get offerModeSell => 'Vender';
+
+  @override
+  String get offerModeShare => 'Compartilhar';
+
+  @override
+  String get offerModeLend => 'Emprestar';
+
+  @override
+  String get offerModeDonate => 'Doar';
+
+  @override
+  String get offerModeCommons => 'Bem comum';
+
+  @override
+  String get offerModeQuestion => 'Como fica disponível?';
+
+  @override
+  String get offerModeCommonsHelp => 'Bem comum é do território: não tem dono nem preço (uma trilha, uma nascente, uma biblioteca comunitária).';
+
+  @override
+  String get offerConditionsLabel => 'Condições (opcional)';
+
+  @override
+  String get offerConditionsHint => 'Ex.: devolver em 3 dias, retirar no local';
+
+  @override
+  String offerConditionsLine(String conditions) {
+    return 'Condições: ${conditions}';
+  }
 
   @override
   String get demandPublish => 'Publicar pedido';

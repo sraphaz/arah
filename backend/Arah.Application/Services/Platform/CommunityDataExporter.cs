@@ -22,6 +22,7 @@ public sealed class CommunityDataExporter
     private readonly IMerchantFiscalProfileRepository? _fiscalProfiles;
     private readonly IWellnessRepository? _wellness;
     private readonly ITerritoryProjectStore? _projects;
+    private readonly IDemandOfferTermsStore? _offerTerms;
 
     public CommunityDataExporter(
         ITerritoryMembershipRepository memberships,
@@ -33,9 +34,11 @@ public sealed class CommunityDataExporter
         ICommunityWalletRepository? wallets = null,
         IMerchantFiscalProfileRepository? fiscalProfiles = null,
         IWellnessRepository? wellness = null,
-        ITerritoryProjectStore? projects = null)
+        ITerritoryProjectStore? projects = null,
+        IDemandOfferTermsStore? offerTerms = null)
     {
         _projects = projects;
+        _offerTerms = offerTerms;
         _wellness = wellness;
         _fiscalProfiles = fiscalProfiles;
         _wallets = wallets;
@@ -145,8 +148,11 @@ public sealed class CommunityDataExporter
 
         var projects = _projects is null ? Array.Empty<Arah.Domain.Projects.TerritoryProject>() : await _projects.ListInvolvingAsync(userId, ct);
 
+        var offerTerms = _offerTerms is null ? Array.Empty<DemandOfferTerms>() : await _offerTerms.ListByOwnerAsync(userId, ct);
+
         return new CommunityExportData
         {
+            OfferTerms = offerTerms.Select(t => new OfferTermsExportData(t.DemandId, t.Mode.ToString(), t.Conditions, t.CreatedAtUtc)).ToList(),
             Projects = projects.Select(p => new ProjectExportData(
                 p.Id, p.TerritoryId, p.Title, p.Objective, p.Status.ToString(), p.CreatedByUserId == userId,
                 p.ParticipantOf(userId)?.Role.ToString(),

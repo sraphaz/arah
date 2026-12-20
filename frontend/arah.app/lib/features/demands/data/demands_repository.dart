@@ -42,6 +42,8 @@ class DemandsRepository {
     String visibility = 'Public',
     String direction = 'Need',
     String? wants,
+    String? offerMode,
+    String? conditions,
   }) async {
     final response = await _client.post(_journey, '', body: {
       'territoryId': territoryId,
@@ -54,6 +56,8 @@ class DemandsRepository {
       'visibility': visibility,
       'direction': direction,
       if (wants != null && wants.trim().isNotEmpty) 'wants': wants.trim(),
+      if (offerMode != null) 'offerMode': offerMode,
+      if (conditions != null && conditions.trim().isNotEmpty) 'conditions': conditions.trim(),
     });
     _ensure(response.statusCode);
     return _detail(response.data, response.statusCode);

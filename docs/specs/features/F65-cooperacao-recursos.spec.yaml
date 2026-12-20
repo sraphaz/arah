@@ -40,7 +40,7 @@ acceptance:
 
 harness:
   commands:
-    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~TerritoryInsights|FullyQualifiedName~DemandsApiTests"
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~TerritoryInsights|FullyQualifiedName~DemandsApiTests|FullyQualifiedName~CooperationTables\""
   agents:
     - backend
     - flutter

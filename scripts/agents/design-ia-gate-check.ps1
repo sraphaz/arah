@@ -3,8 +3,9 @@
 .SYNOPSIS
   Gate leve de regressão de IA do app Flutter (APP-DS-13).
 .DESCRIPTION
-  Verifica contratos estruturais do shell alinhados ao ADR-021 / UI kit:
-  - MainShell com aba Serviços (não Notificações na 4ª posição)
+  Verifica contratos estruturais do shell alinhados ao ADR-021 / ADR-026 / UI kit:
+  - MainShell com aba Meu Território (ADR-026; não Notificações na 4ª posição)
+  - Botão central abre a folha de intenção (Criar)
   - ArahTopBar presente e ações de chat/notificações
   - Hub Serviços e JourneyShell existem
   - Primária premium floresta (canopy) ativa
@@ -37,7 +38,7 @@ function Assert-FileMatches {
     }
 }
 
-# 4ª aba do shell: IndexedStack alimentado por _buildScreens com ServicesHubScreen
+# 4ª aba do shell: IndexedStack alimentado por _buildScreens com MyTerritoryScreen (ADR-026)
 Assert-FileMatches `
     -RelPath "$AppRoot/lib/features/home/presentation/screens/main_shell_screen.dart" `
     -Pattern '(?s)IndexedStack\([\s\S]*?children:\s*_buildScreens\(\)' `
@@ -45,13 +46,24 @@ Assert-FileMatches `
 
 Assert-FileMatches `
     -RelPath "$AppRoot/lib/features/home/presentation/screens/main_shell_screen.dart" `
-    -Pattern '(?s)_buildScreens\(\)[\s\S]*?const\s+ServicesHubScreen\(\)' `
-    -Hint 'ServicesHubScreen deve estar em _buildScreens (ADR-021)'
+    -Pattern '(?s)_buildScreens\(\)[\s\S]*?const\s+MyTerritoryScreen\(\)' `
+    -Hint 'MyTerritoryScreen deve estar em _buildScreens (ADR-026)'
 
 Assert-FileMatches `
     -RelPath "$AppRoot/lib/features/home/presentation/screens/main_shell_screen.dart" `
-    -Pattern '(?s)bottomNavigationBar:\s*_MainShellBottomNav\([\s\S]*?services:\s*l10n\.services' `
-    -Hint 'bottom-nav canônica com label Serviços (l10n.services)'
+    -Pattern '(?s)bottomNavigationBar:\s*_MainShellBottomNav\([\s\S]*?post:\s*l10n\.navCreate[\s\S]*?services:\s*l10n\.navTerritory' `
+    -Hint 'bottom-nav canônica Criar/Território (ADR-026)'
+
+Assert-FileMatches `
+    -RelPath "$AppRoot/lib/features/home/presentation/screens/main_shell_screen.dart" `
+    -Pattern 'showCreateIntentSheet\(' `
+    -Hint 'botão central abre a folha de intenção (ADR-026)'
+
+# Diretório completo continua acessível em /services (ADR-026)
+Assert-FileMatches `
+    -RelPath "$AppRoot/lib/app_router.dart" `
+    -Pattern "path:\s*'/services'[\s\S]*?ServicesHubScreen\(\)" `
+    -Hint 'rota /services com o diretório completo'
 
 Assert-FileMatches `
     -RelPath "$AppRoot/lib/features/home/presentation/screens/main_shell_screen.dart" `
@@ -108,7 +120,7 @@ Assert-FileMatches `
 if ($failures.Count -gt 0) {
     Write-Warning "design-ia-gate-check: $($failures.Count) falha(s) de contrato de IA:"
     $failures | ForEach-Object { Write-Warning "  $_" }
-    Write-Error 'design-ia-gate-check FALHOU — shell/IA divergiu do ADR-021'
+    Write-Error 'design-ia-gate-check FALHOU — shell/IA divergiu do ADR-021/ADR-026'
     exit 1
 }
 

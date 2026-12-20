@@ -2284,5 +2284,17 @@
   "createProposal": "Community proposal",
   "createTrade": "Trade",
   "createSell": "Sell at the market",
-  "createIntentEvent": "Event"
+  "createIntentEvent": "Event",
+  "feedCtxEvent": "Event",
+  "feedCtxVoting": "Vote",
+  "feedCtxGroupBuy": "Group buy",
+  "feedCtxNeed": "Request",
+  "feedCtxOffer": "Offer",
+  "feedCtxTrade": "Trade",
+  "feedCtxActParticipate": "Join",
+  "feedCtxActVote": "Vote",
+  "feedCtxActJoinBuy": "Join the buy",
+  "feedCtxActHelp": "I can help",
+  "feedCtxActInterest": "I am interested",
+  "feedCtxActTrade": "Propose a trade"
 }

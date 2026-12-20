@@ -12290,6 +12290,78 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Vender no mercado'**
   String get createSell;
+
+  /// No description provided for @feedCtxEvent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Evento'**
+  String get feedCtxEvent;
+
+  /// No description provided for @feedCtxVoting.
+  ///
+  /// In pt, this message translates to:
+  /// **'Votação'**
+  String get feedCtxVoting;
+
+  /// No description provided for @feedCtxGroupBuy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compra coletiva'**
+  String get feedCtxGroupBuy;
+
+  /// No description provided for @feedCtxNeed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedido'**
+  String get feedCtxNeed;
+
+  /// No description provided for @feedCtxOffer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Oferta'**
+  String get feedCtxOffer;
+
+  /// No description provided for @feedCtxTrade.
+  ///
+  /// In pt, this message translates to:
+  /// **'Troca'**
+  String get feedCtxTrade;
+
+  /// No description provided for @feedCtxActParticipate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Participar'**
+  String get feedCtxActParticipate;
+
+  /// No description provided for @feedCtxActVote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Votar'**
+  String get feedCtxActVote;
+
+  /// No description provided for @feedCtxActJoinBuy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrar na compra'**
+  String get feedCtxActJoinBuy;
+
+  /// No description provided for @feedCtxActHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Posso ajudar'**
+  String get feedCtxActHelp;
+
+  /// No description provided for @feedCtxActInterest.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tenho interesse'**
+  String get feedCtxActInterest;
+
+  /// No description provided for @feedCtxActTrade.
+  ///
+  /// In pt, this message translates to:
+  /// **'Propor troca'**
+  String get feedCtxActTrade;
 }
 
 class _AppLocalizationsDelegate

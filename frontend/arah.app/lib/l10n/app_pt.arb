@@ -2577,5 +2577,17 @@
   "createProposal": "Proposta comunitária",
   "createTrade": "Troca",
   "createSell": "Vender no mercado",
-  "createIntentEvent": "Evento"
+  "createIntentEvent": "Evento",
+  "feedCtxEvent": "Evento",
+  "feedCtxVoting": "Votação",
+  "feedCtxGroupBuy": "Compra coletiva",
+  "feedCtxNeed": "Pedido",
+  "feedCtxOffer": "Oferta",
+  "feedCtxTrade": "Troca",
+  "feedCtxActParticipate": "Participar",
+  "feedCtxActVote": "Votar",
+  "feedCtxActJoinBuy": "Entrar na compra",
+  "feedCtxActHelp": "Posso ajudar",
+  "feedCtxActInterest": "Tenho interesse",
+  "feedCtxActTrade": "Propor troca"
 }

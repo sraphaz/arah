@@ -13,9 +13,11 @@ import '../../../../core/widgets/shimmer_skeleton.dart';
 import '../../../../core/providers/territory_provider.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../territories/presentation/widgets/territory_selector.dart';
+import '../providers/feed_context_provider.dart';
 import '../providers/feed_provider.dart';
 import '../../../safety/presentation/providers/safety_providers.dart';
 import '../../../safety/presentation/widgets/safety_sheets.dart';
+import '../widgets/feed_context_card.dart';
 import '../widgets/feed_item_card.dart';
 import '../widgets/feed_item_view.dart';
 import '../widgets/visitor_banner.dart';
@@ -327,6 +329,13 @@ class _FeedListState extends ConsumerState<_FeedList> {
               onAction: widget.onGoToCreatePost,
             ),
           ),
+          // Território sem posts ainda: o que já acontece nele aparece aqui.
+          if (widget.filterType == null || widget.filterType!.isEmpty)
+            for (final ctx in ref.watch(feedContextItemsProvider(widget.territoryId)))
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
+                child: FeedContextCard(item: ctx),
+              ),
           if (hasMore || isLoadingMore)
             Padding(
               padding:
@@ -343,6 +352,29 @@ class _FeedListState extends ConsumerState<_FeedList> {
         ],
       );
     }
+    // Cartões contextuais (ADR-026): eventos, votações, compras coletivas e
+    // pedidos do território entre as publicações — depois do 2º post e a cada
+    // 3 posts; os que sobrarem vão no fim. Com filtro ativo, só publicações.
+    final filter = widget.filterType;
+    final contextItems = filter == null || filter.isEmpty
+        ? ref.watch(feedContextItemsProvider(widget.territoryId))
+        : const <FeedContextItem>[];
+    FeedContextItem? contextAfter(int index) {
+      if (contextItems.isEmpty) return null;
+      final isLast = index == items.length - 1;
+      if (index < 1) return isLast ? contextItems.first : null;
+      if ((index - 1) % 3 == 0) {
+        final slot = (index - 1) ~/ 3;
+        return slot < contextItems.length ? contextItems[slot] : null;
+      }
+      return null;
+    }
+
+    final usedSlots = items.isEmpty ? 0 : ((items.length - 2) ~/ 3) + 1;
+    final leftover = items.length < 2
+        ? contextItems.skip(items.isEmpty ? 0 : 1).toList()
+        : contextItems.skip(usedSlots).toList();
+
     return ListView(
       controller: widget.scrollController,
       physics: const AlwaysScrollableScrollPhysics(),
@@ -350,13 +382,27 @@ class _FeedListState extends ConsumerState<_FeedList> {
       padding: EdgeInsets.fromLTRB(
           18, 0, 18, 8 + MediaQuery.paddingOf(context).bottom),
       children: [
-        for (var index = 0; index < items.length; index += 1)
+        for (var index = 0; index < items.length; index += 1) ...[
           _buildAnimatedCard(
             context,
             item: items[index] as Map<String, dynamic>?,
             index: index,
-            isLast: index == items.length - 1,
+            isLast: index == items.length - 1 && contextAfter(index) == null,
           ),
+          if (contextAfter(index) case final ctx?)
+            Padding(
+              padding: EdgeInsets.only(
+                  top: index == items.length - 1 ? 12 : 0,
+                  bottom: index == items.length - 1 ? 0 : 12),
+              child: FeedContextCard(item: ctx),
+            ),
+        ],
+        if (!hasMore && !isLoadingMore)
+          for (final ctx in leftover)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: FeedContextCard(item: ctx),
+            ),
         const SizedBox(height: 14),
         if (!hasMore &&
             !isLoadingMore &&

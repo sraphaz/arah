@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Cartões contextuais no feed (2026-12-20)
+
+- App: o feed intercala cartões de eventos próximos, votações abertas, compras coletivas e pedidos/ofertas/trocas do território (depois do 2º post e a cada 3 posts), cada um com o tipo, um bloco de domínio (data, progresso) e a ação com verbo próprio (Participar, Votar, Entrar na compra, Posso ajudar, Tenho interesse, Propor troca). Com filtro ativo, só publicações. Feed vazio mostra o que já acontece no território (ADR-026).
+
 ### Alterado — Navegação território vivo, onda 1 (2026-12-20)
 
 - App: bottom-nav Feed · Explorar · Criar · Território · Perfil (ADR-026). O botão central abre a folha "O que você quer fazer?" (compartilhar, oferecer, pedir, evento, proposta, troca, vender), cada opção levando à jornada existente.

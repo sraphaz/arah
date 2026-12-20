@@ -8,6 +8,7 @@ using Arah.Domain.Projects;
 using Arah.Domain.Users;
 using Arah.Infrastructure.InMemory;
 using Arah.Infrastructure.Shared.InMemory;
+using Arah.Modules.Moderation.Domain.Moderation;
 using Arah.Tests.TestHelpers;
 using Xunit;
 
@@ -53,7 +54,9 @@ public sealed class TerritoryProjectServiceTests
             new InMemoryGroupBuyRepository(shared),
             new InMemoryVotingRepository(shared),
             new InMemoryNaturalAssetRepository(data),
-            new InMemoryHealthAlertRepository(data));
+            new InMemoryHealthAlertRepository(data),
+            null,
+            new InMemoryUserBlockRepository(data));
         return new Fixture(service, data, memberships, capabilities, users, store, shared, access, Guid.NewGuid());
     }
 
@@ -446,6 +449,30 @@ public sealed class TerritoryProjectServiceTests
         Assert.Null(hidden.Title);
         Assert.Null(Assert.Single(asAnonymous.Project!.Links).Title);
         Assert.Equal("Pedido só para vizinhos", Assert.Single(asResident.Project!.Links).Title);
+    }
+
+    [Fact]
+    public async Task LinkedDemands_FollowTheSourceRules_BlocksAndCancellationHideTheTitle()
+    {
+        var f = Create();
+        var ana = await ResidentAsync(f, "Ana");
+        var bia = await ResidentAsync(f, "Bia");
+        var caio = await ResidentAsync(f, "Caio");
+        var project = await CreatedAsync(f, ana);
+        var demands = new InMemoryDemandRepository(f.Shared);
+        var request = new Demand(Guid.NewGuid(), f.TerritoryId, ana, DemandKind.Item, "Carrinho de mão emprestado", "", null, null, null,
+            DemandVisibility.Public, DemandStatus.Active, null, DateTime.UtcNow, DateTime.UtcNow);
+        await demands.AddAsync(request, Ct);
+        await f.Service.AddLinkAsync(ana, f.TerritoryId, project.Id, ProjectLinkKind.Demand, request.Id, Ct);
+
+        // Bia bloqueou Ana: como na lista de pedidos, o título do pedido dela não aparece para Bia.
+        await new InMemoryUserBlockRepository(f.Data).AddAsync(new UserBlock(bia, ana, DateTime.UtcNow), Ct);
+        Assert.Null(Assert.Single((await f.Service.GetAsync(bia, f.TerritoryId, project.Id, Ct)).Project!.Links).Title);
+        Assert.Equal("Carrinho de mão emprestado", Assert.Single((await f.Service.GetAsync(caio, f.TerritoryId, project.Id, Ct)).Project!.Links).Title);
+
+        // Pedido cancelado fica indisponível para todos.
+        request.Cancel(DateTime.UtcNow); // o repositório em memória guarda a mesma instância
+        Assert.False(Assert.Single((await f.Service.GetAsync(caio, f.TerritoryId, project.Id, Ct)).Project!.Links).Available);
     }
 
     [Fact]

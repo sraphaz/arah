@@ -23,6 +23,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 - `design/redesign-territorio-vivo/`: protótipo navegável comparando o app atual (19 capturas reais da build web) com três direções de redesign (A conservadora, B equilibrada, C transformadora), 15 telas, três estados de território em Socorro, fluxo demonstrativo do Rio do Peixe, avaliação heurística e estratégia incremental. Somente design; nenhum código do app foi alterado. Aguarda aprovação da direção visual.
 
+### Documentação — Prints de fotos e carrossel (2026-12-21)
+
+- `design/redesign-territorio-vivo/entregas/onda-3-fotos/`: telas com fotos (feed, projetos, eventos, mercado, produto) da build `main-c66ff98`, com dados e ilustrações fictícios.
+
 ### Adicionado — Fotos em eventos, produtos e cartões do feed; Projeto no feed (2026-12-21)
 
 - Eventos: anexar fotos ao criar (a primeira é a capa; a API já aceitava `coverMediaId`/`additionalMediaIds`), capa no cartão da lista e carrossel no detalhe.

@@ -180,7 +180,7 @@ void main() {
     expect(find.text('Publicar'), findsOneWidget);
   });
 
-  testWidgets('Território mostra Meu Território com intenções e diretório no fim',
+  testWidgets('Território mostra o território vivo, a lupa e o diretório no fim',
       (tester) async {
     tester.view.physicalSize = const Size(780, 1688);
     tester.view.devicePixelRatio = 2;
@@ -195,13 +195,11 @@ void main() {
     await tester.tap(find.text('Território'));
     await tester.pumpAndSettle();
     expect(find.text('Meu Território'), findsOneWidget);
-    expect(find.text('Precisa de você'), findsOneWidget);
     expect(find.text('Nada pedindo ajuda agora'), findsOneWidget);
-    // Intenções em chips (e repetidas como seções).
-    for (final intent in ['Cooperar', 'Trocar e comprar', 'Cuidar', 'Participar']) {
-      expect(find.text(intent), findsWidgets);
-    }
-    // Diretório completo no fim.
+    expect(find.byKey(const ValueKey('shell-search')), findsOneWidget);
+    // Sem grades de atalhos: as funções ficam na busca e no diretório, no fim.
+    expect(find.text('Cooperar'), findsNothing);
+    expect(find.byKey(const ValueKey('my-territory-search')), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Todas as funcionalidades'),
       400,

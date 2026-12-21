@@ -23,6 +23,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 - `design/redesign-territorio-vivo/`: protótipo navegável comparando o app atual (19 capturas reais da build web) com três direções de redesign (A conservadora, B equilibrada, C transformadora), 15 telas, três estados de território em Socorro, fluxo demonstrativo do Rio do Peixe, avaliação heurística e estratégia incremental. Somente design; nenhum código do app foi alterado. Aguarda aprovação da direção visual.
 
+### Adicionado — Spec FASE63 Projetos do território (2026-12-20)
+
+- `docs/specs/features/F63-projetos-territorio.spec.yaml` (draft) e `docs/backlog-api/FASE63.md`: modelo de domínio, API, BFF, app, 19 critérios de aceite e cinco decisões a confirmar (D1–D5). Onda 3 da alternativa B (ADR-026).
+
 ### Corrigido — Mercado da demonstração aparece na hora (2026-12-19)
 
 - Criar os dados de demonstração limpa o cache das funções do território: o Mercado ligado aparece na hora, sem esperar 5 minutos.

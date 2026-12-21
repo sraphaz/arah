@@ -38,14 +38,16 @@ Benchmark (detalhes no documento "Arah — Modelo econômico"): marketplaces bra
    | Venda no mercado, hospedagem, bem-estar, compra coletiva por loja | 3% | 0–10% (padrão 4%) |
    | Compra coletiva entre moradores sem lucro | 0% | 0% |
    | Assinatura Loja+ (R$ 40/mês; plataforma cai para 1,5% nas vendas da loja) | R$ 30 | R$ 10 |
-   | Licença institucional (prefeituras, empresas, órgãos) | 80% | 20% |
+   | Assinatura institucional (prefeituras, empresas, órgãos; contrato de serviço) | 80% | 20% |
    | Uso extra (IA, mídia acima da cota) | 100% | 0% |
    | Instância dedicada (contrato) | 100% | 0% |
    | Patrocínio de projeto / doação ao território | 0% | 100% |
    | Apoio ao Arah (Sponsors, Pix) | 100% | 0% |
+   | Licença comercial do software para operadores (versões futuras; ADR-028, não vigente) | contrato próprio | 0% |
 
 7. **Nunca**: anúncio pago, destaque pago, venda de dados, cobrança do morador.
 8. **Transições**: transações já registradas mantêm a regra vigente na data; a nova vale a partir da migração.
+9. **Separação em relação ao ADR-028** (licenciamento comunitário e comercial, PR #684): licença do software, assinatura institucional, taxas do marketplace e fundos dos territórios são fontes distintas, sem dupla incidência. A eventual base de royalties de operadores comerciais exclui o GMV dos comerciantes, as camadas deste ADR e os valores dos fundos. O nome "assinatura institucional" evita confusão com a licença do software.
 
 ## Consequências
 
@@ -77,4 +79,5 @@ Venda R$ 100 (padrão)
 - [Spec F66-modelo-economico](../../specs/features/F66-modelo-economico.spec.yaml) · [FASE66](../../backlog-api/FASE66.md)
 - [FASE55](../../backlog-api/FASE55.md) · [FASE56](../../backlog-api/FASE56.md) · [FASE57](../../backlog-api/FASE57.md) · [FASE60](../../backlog-api/FASE60.md)
 - [ADR-025](./ADR-025-territorial-expansion-managed-cells.md)
+- ADR-028 — licenciamento comunitário e comercial (PR #684, proposta)
 - [ADR Registry](../ADR-REGISTRY.yaml)

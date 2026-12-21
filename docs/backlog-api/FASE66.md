@@ -24,7 +24,7 @@ Garantir a receita mínima da plataforma em todo território, separar a camada d
 |---|---|---|
 | 1 | Duas camadas, padrões sem configuração, curadoria limitada a 0–10%, fim da linha `implementer` (vai ao fundo), migração sem efeito retroativo | AC-1 a AC-6 |
 | 2 | Parceiro (cadastro, convite, vínculo confirmado pela loja, 12 meses, lista pública), razão do fundo, painel de transparência | AC-7 a AC-10 |
-| 3 | Hospedagem, bem-estar e compra coletiva na mesma regra; Loja+; licença institucional, patrocínio e doação | AC-11 a AC-13 |
+| 3 | Hospedagem, bem-estar e compra coletiva na mesma regra; Loja+; assinatura institucional, patrocínio e doação | AC-11 a AC-13 |
 
 ## Achados que motivam a fase (2026-12-21)
 

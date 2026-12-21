@@ -7,6 +7,9 @@ using Arah.Application.Services.Media;
 using Arah.Domain.Demands;
 using Arah.Domain.Media;
 using Microsoft.AspNetCore.Mvc;
+using DemandOfferTerms = Arah.Application.Interfaces.DemandOfferTerms;
+using IDemandOfferTermsStore = Arah.Application.Interfaces.IDemandOfferTermsStore;
+using OfferMode = Arah.Application.Interfaces.OfferMode;
 
 namespace Arah.Api.Controllers;
 
@@ -23,12 +26,15 @@ public sealed class DemandsController : ControllerBase
     private readonly DemandService _demandService;
     private readonly CurrentUserAccessor _currentUserAccessor;
     private readonly EntityMediaService _media;
+    private readonly IDemandOfferTermsStore _terms;
 
-    public DemandsController(DemandService demandService, CurrentUserAccessor currentUserAccessor, EntityMediaService media)
+    public DemandsController(DemandService demandService, CurrentUserAccessor currentUserAccessor, EntityMediaService media,
+        IDemandOfferTermsStore terms)
     {
         _demandService = demandService;
         _currentUserAccessor = currentUserAccessor;
         _media = media;
+        _terms = terms;
     }
 
     /// <summary>
@@ -72,8 +78,10 @@ public sealed class DemandsController : ControllerBase
         var mineOnly = string.Equals(scope, "mine", StringComparison.OrdinalIgnoreCase);
         var page = await _demandService.ListAsync(
             userId.Value, territoryId, mineOnly, kindFilter, pageNumber, pageSize, cancellationToken, directionFilter);
-        var media = await _media.ListAsync(MediaOwnerType.Demand, page.Items.Select(i => i.Demand.Id).ToList(), cancellationToken);
-        return Ok(new ListDemandsResponse(page.Items.Select(i => ToResponse(i, media)).ToList(), page.HasMore));
+        var ids = page.Items.Select(i => i.Demand.Id).ToList();
+        var media = await _media.ListAsync(MediaOwnerType.Demand, ids, cancellationToken);
+        var terms = await _terms.GetManyAsync(ids, cancellationToken);
+        return Ok(new ListDemandsResponse(page.Items.Select(i => ToResponse(i, media, terms)).ToList(), page.HasMore));
     }
 
     /// <summary>Abre um pedido (só moradores).</summary>
@@ -99,12 +107,47 @@ public sealed class DemandsController : ControllerBase
             (!Enum.TryParse(request.Visibility, ignoreCase: true, out visibility) || !Enum.IsDefined(visibility)))
             return BadRequest(new { error = "Invalid visibility." });
 
+        // Onda 3: como a oferta fica disponível. Só vender tem preço; bem comum não se vende.
+        OfferMode? offerMode = null;
+        if (!string.IsNullOrWhiteSpace(request.OfferMode))
+        {
+            if (postDirection != DemandDirection.Offer)
+                return BadRequest(new { error = "Only offers have an offer mode." });
+            var name = Enum.GetNames<OfferMode>().FirstOrDefault(n => string.Equals(n, request.OfferMode.Trim(), StringComparison.OrdinalIgnoreCase));
+            if (name is null) return BadRequest(new { error = "Invalid offer mode." });
+            offerMode = Enum.Parse<OfferMode>(name);
+        }
+
+        var conditions = string.IsNullOrWhiteSpace(request.Conditions) ? null : request.Conditions.Trim();
+        if (conditions is not null && postDirection != DemandDirection.Offer)
+            return BadRequest(new { error = "Only offers have conditions." });
+        if (conditions is { Length: > 500 })
+            return BadRequest(new { error = "Conditions must have at most 500 characters." });
+        if (offerMode is not null && offerMode != OfferMode.Sell && request.BudgetCents is not null)
+            return BadRequest(new { error = "Only sale offers have a price." });
+
         var created = await _demandService.CreateAsync(
             userId.Value,
             new CreateDemandInput(request.TerritoryId, kind, request.Title ?? string.Empty, request.Description,
                 request.Category, request.BudgetCents, request.NeededByUtc, visibility, postDirection, request.Wants),
             cancellationToken);
         if (!created.IsSuccess) return Failure(created.Error!.Value, created.Message);
+
+        if (offerMode is not null || conditions is not null)
+        {
+            try
+            {
+                await _terms.UpsertAsync(new DemandOfferTerms(created.Value!.Id, userId.Value, offerMode ?? OfferMode.Sell, conditions,
+                    created.Value.CreatedAtUtc), CancellationToken.None);
+            }
+            catch
+            {
+                // Sem as condições, a oferta não pode ficar no ar (empréstimo ou doação apareceria sem o modo):
+                // cancela o que acabou de ser criado e devolve o erro; tentar de novo cria a oferta inteira.
+                await _demandService.CancelAsync(userId.Value, created.Value!.Id, CancellationToken.None);
+                throw;
+            }
+        }
 
         var detail = await _demandService.GetAsync(userId.Value, created.Value!.Id, cancellationToken);
         return CreatedAtAction(nameof(Get), new { demandId = created.Value.Id }, await DetailAsync(detail.Value!, cancellationToken));
@@ -223,21 +266,25 @@ public sealed class DemandsController : ControllerBase
 
     private async Task<DemandDetailResponse> DetailAsync(DemandDetail detail, CancellationToken cancellationToken)
     {
-        var media = await _media.ListAsync(MediaOwnerType.Demand, new[] { detail.Summary.Demand.Id }, cancellationToken);
-        return ToResponse(detail, media);
+        var ids = new[] { detail.Summary.Demand.Id };
+        var media = await _media.ListAsync(MediaOwnerType.Demand, ids, cancellationToken);
+        var terms = await _terms.GetManyAsync(ids, cancellationToken);
+        return ToResponse(detail, media, terms);
     }
 
     private static DemandResponse ToResponse(
         DemandSummary summary,
-        IReadOnlyDictionary<Guid, IReadOnlyList<EntityMediaItem>> media)
+        IReadOnlyDictionary<Guid, IReadOnlyList<EntityMediaItem>> media,
+        IReadOnlyDictionary<Guid, DemandOfferTerms> terms)
     {
         var d = summary.Demand;
+        terms.TryGetValue(d.Id, out var offerTerms);
         return new DemandResponse(
             d.Id, d.TerritoryId, d.Kind.ToString(), d.Title, d.Description, d.Category, d.BudgetCents, d.NeededByUtc,
             d.Visibility.ToString(), d.Status.ToString(), d.AcceptedOfferId,
             new DemandPersonResponse(d.CreatedByUserId, summary.CreatorDisplayName),
             summary.OpenOfferCount, summary.IsMine, summary.MyOfferStatus?.ToString(), d.CreatedAtUtc, d.Direction.ToString(),
-            MediaItemResponse.For(media, d.Id), d.Wants);
+            MediaItemResponse.For(media, d.Id), d.Wants, offerTerms?.Mode.ToString(), offerTerms?.Conditions);
     }
 
     /// <summary>Só o nome exato (Need ou Offer), sem números nem combinações.</summary>
@@ -250,8 +297,9 @@ public sealed class DemandsController : ControllerBase
 
     private static DemandDetailResponse ToResponse(
         DemandDetail detail,
-        IReadOnlyDictionary<Guid, IReadOnlyList<EntityMediaItem>> media) => new(
-        ToResponse(detail.Summary, media),
+        IReadOnlyDictionary<Guid, IReadOnlyList<EntityMediaItem>> media,
+        IReadOnlyDictionary<Guid, DemandOfferTerms> terms) => new(
+        ToResponse(detail.Summary, media, terms),
         detail.Offers.Select(v => new DemandOfferResponse(
             v.Offer.Id, v.Offer.DemandId, new DemandPersonResponse(v.Offer.OfferedByUserId, v.OffererDisplayName),
             v.Offer.Message, v.Offer.PriceCents, v.Offer.Availability, v.Offer.Status.ToString(), v.IsMine, v.Offer.CreatedAtUtc))

@@ -2564,5 +2564,16 @@
   "@insightsUpdated": {"placeholders": {"when": {"type": "String"}}},
   "myTerritoryInsightsHint": "Territory numbers and suggestions",
   "searchKwInsights": "overview insights numbers indicators suggestions",
-  "insightOpenDecisionOne": "1 open vote"
+  "insightOpenDecisionOne": "1 open vote",
+  "offerConditionsHint": "E.g. return within 3 days, pick up on site",
+  "offerConditionsLabel": "Conditions (optional)",
+  "offerConditionsLine": "Conditions: {conditions}",
+  "@offerConditionsLine": {"placeholders": {"conditions": {"type": "String"}}},
+  "offerModeCommons": "Commons",
+  "offerModeCommonsHelp": "Commons belong to the territory: no owner and no price (a trail, a spring, a community library).",
+  "offerModeDonate": "Give away",
+  "offerModeLend": "Lend",
+  "offerModeQuestion": "How is it available?",
+  "offerModeSell": "Sell",
+  "offerModeShare": "Share"
 }

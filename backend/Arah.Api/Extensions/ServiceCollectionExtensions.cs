@@ -570,9 +570,13 @@ public static class ServiceCollectionExtensions
                 new Arah.Infrastructure.Postgres.PostgresPlaceClaimStore(configuration.GetConnectionString("Postgres")!));
             // Projetos do território (FASE63).
             services.AddSingleton<IProjectRepository>(_ =>
-                new Arah.Infrastructure.Postgres.PostgresProjectRepository(configuration.GetConnectionString("Postgres")!));            // Insights do Território (FASE64): sugestões dispensadas e regras desligadas.
+                new Arah.Infrastructure.Postgres.PostgresProjectRepository(configuration.GetConnectionString("Postgres")!));
+            // Insights do Território (FASE64): sugestões dispensadas e regras desligadas.
             services.AddSingleton<Arah.Application.Interfaces.IInsightPreferenceStore>(_ =>
                 new Arah.Infrastructure.Postgres.PostgresInsightPreferenceStore(configuration.GetConnectionString("Postgres")!));
+            // Cooperação (FASE65): modo e condições das ofertas.
+            services.AddSingleton<Arah.Application.Interfaces.IDemandOfferTermsStore>(_ =>
+                new Arah.Infrastructure.Postgres.PostgresDemandOfferTermsStore(configuration.GetConnectionString("Postgres")!));
         }
         else
         {
@@ -584,6 +588,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<Arah.Application.Interfaces.IPlaceClaimStore, PlaceClaimMemory>();
             services.AddSingleton<IProjectRepository, Arah.Infrastructure.Shared.InMemory.InMemoryProjectRepository>();
             services.AddSingleton<Arah.Application.Interfaces.IInsightPreferenceStore, Arah.Application.Services.Insights.InsightPreferenceMemory>();
+            services.AddSingleton<Arah.Application.Interfaces.IDemandOfferTermsStore, Arah.Application.Services.Cooperation.DemandOfferTermsMemory>();
         }
         services.AddSingleton<Arah.Infrastructure.Security.ISecretsService, Arah.Infrastructure.Security.EnvironmentSecretsService>();
 

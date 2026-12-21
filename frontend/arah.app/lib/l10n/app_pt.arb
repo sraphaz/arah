@@ -2857,5 +2857,16 @@
   "@insightsUpdated": {"placeholders": {"when": {"type": "String"}}},
   "myTerritoryInsightsHint": "Números do território e sugestões do que fazer",
   "searchKwInsights": "visão insights números indicadores sugestões resumo",
-  "insightOpenDecisionOne": "1 votação aberta"
+  "insightOpenDecisionOne": "1 votação aberta",
+  "offerConditionsHint": "Ex.: devolver em 3 dias, retirar no local",
+  "offerConditionsLabel": "Condições (opcional)",
+  "offerConditionsLine": "Condições: {conditions}",
+  "@offerConditionsLine": {"placeholders": {"conditions": {"type": "String"}}},
+  "offerModeCommons": "Bem comum",
+  "offerModeCommonsHelp": "Bem comum é do território: não tem dono nem preço (uma trilha, uma nascente, uma biblioteca comunitária).",
+  "offerModeDonate": "Doar",
+  "offerModeLend": "Emprestar",
+  "offerModeQuestion": "Como fica disponível?",
+  "offerModeSell": "Vender",
+  "offerModeShare": "Compartilhar"
 }

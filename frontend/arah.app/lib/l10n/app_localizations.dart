@@ -13771,6 +13771,66 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'1 votação aberta'**
   String get insightOpenDecisionOne;
+
+  /// No description provided for @offerConditionsHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ex.: devolver em 3 dias, retirar no local'**
+  String get offerConditionsHint;
+
+  /// No description provided for @offerConditionsLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Condições (opcional)'**
+  String get offerConditionsLabel;
+
+  /// No description provided for @offerConditionsLine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Condições: {conditions}'**
+  String offerConditionsLine(String conditions);
+
+  /// No description provided for @offerModeCommons.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bem comum'**
+  String get offerModeCommons;
+
+  /// No description provided for @offerModeCommonsHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bem comum é do território: não tem dono nem preço (uma trilha, uma nascente, uma biblioteca comunitária).'**
+  String get offerModeCommonsHelp;
+
+  /// No description provided for @offerModeDonate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Doar'**
+  String get offerModeDonate;
+
+  /// No description provided for @offerModeLend.
+  ///
+  /// In pt, this message translates to:
+  /// **'Emprestar'**
+  String get offerModeLend;
+
+  /// No description provided for @offerModeQuestion.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como fica disponível?'**
+  String get offerModeQuestion;
+
+  /// No description provided for @offerModeSell.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vender'**
+  String get offerModeSell;
+
+  /// No description provided for @offerModeShare.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compartilhar'**
+  String get offerModeShare;
 }
 
 class _AppLocalizationsDelegate

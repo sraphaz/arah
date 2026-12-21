@@ -64,6 +64,7 @@ public sealed class AccountContentRetirement
     private readonly EventsService? _eventsService;
     private readonly ProjectService? _projects;
     private readonly IInsightPreferenceStore? _insightPreferences;
+    private readonly IDemandOfferTermsStore? _offerTerms;
 
     public AccountContentRetirement(
         ITerritoryMembershipRepository memberships,
@@ -85,10 +86,12 @@ public sealed class AccountContentRetirement
         ITerritoryEventRepository? events = null,
         EventsService? eventsService = null,
         ProjectService? projects = null,
-        IInsightPreferenceStore? insightPreferences = null)
+        IInsightPreferenceStore? insightPreferences = null,
+        IDemandOfferTermsStore? offerTerms = null)
     {
         _projects = projects;
         _insightPreferences = insightPreferences;
+        _offerTerms = offerTerms;
         _stores = stores;
         _storeItems = storeItems;
         _checkouts = checkouts;
@@ -224,6 +227,9 @@ public sealed class AccountContentRetirement
 
         // De novo no fim: um cadastro fiscal enviado enquanto a exclusão rodava também não pode sobrar.
         if (_fiscalProfiles is not null) await _fiscalProfiles.DeleteByOwnerAsync(userId, ct);
+
+        // Condições das ofertas (modo e uso) saem com a conta.
+        if (_offerTerms is not null) await _offerTerms.DeleteByOwnerAsync(userId, ct);
 
         return new AccountContentRetirementSummary(
             hadAccount, demandsCancelled, offersWithdrawn, groupBuysCancelled, groupBuysLeft,

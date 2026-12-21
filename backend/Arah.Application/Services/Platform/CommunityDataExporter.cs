@@ -22,6 +22,7 @@ public sealed class CommunityDataExporter
     private readonly IMerchantFiscalProfileRepository? _fiscalProfiles;
     private readonly IWellnessRepository? _wellness;
     private readonly IProjectRepository? _projects;
+    private readonly IDemandOfferTermsStore? _offerTerms;
 
     public CommunityDataExporter(
         ITerritoryMembershipRepository memberships,
@@ -33,9 +34,11 @@ public sealed class CommunityDataExporter
         ICommunityWalletRepository? wallets = null,
         IMerchantFiscalProfileRepository? fiscalProfiles = null,
         IWellnessRepository? wellness = null,
-        IProjectRepository? projects = null)
+        IProjectRepository? projects = null,
+        IDemandOfferTermsStore? offerTerms = null)
     {
         _projects = projects;
+        _offerTerms = offerTerms;
         _wellness = wellness;
         _fiscalProfiles = fiscalProfiles;
         _wallets = wallets;
@@ -145,9 +148,12 @@ public sealed class CommunityDataExporter
 
         var projects = await ExportProjectsAsync(userId, ct);
 
+        var offerTerms = _offerTerms is null ? Array.Empty<DemandOfferTerms>() : await _offerTerms.ListByOwnerAsync(userId, ct);
+
         return new CommunityExportData
         {
             Projects = projects,
+            OfferTerms = offerTerms.Select(t => new OfferTermsExportData(t.DemandId, t.Mode.ToString(), t.Conditions, t.CreatedAtUtc)).ToList(),
             WellnessSpaces = wellnessSpaces,
             WellnessOfferings = wellnessOfferings,
             WellnessBookings = wellnessBookings.Select(b => new WellnessBookingExportData(b.Id, b.TerritoryId, b.OfferingId, b.SessionId,

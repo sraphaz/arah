@@ -76,4 +76,39 @@ public sealed class DemandsApiTests
         Assert.Equal(2, all!.Items.Count);
         Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
     }
+
+    [Fact]
+    public async Task Offers_CarryTheirMode_AndOnlySalesHaveAPrice()
+    {
+        using var factory = new ApiFactory();
+        using var client = factory.CreateClient();
+        var token = await AuthTestHelper.LoginForTokenAsync(client, "google", "demands-offer-mode");
+        AuthTestHelper.SetupAuthenticatedClient(client, token);
+        var profile = await client.GetFromJsonAsync<UserProfileResponse>("api/v1/users/me/profile");
+        var territoryId = Guid.NewGuid();
+        factory.GetSharedStore().Memberships.Add(new TerritoryMembership(
+            Guid.NewGuid(), profile!.Id, territoryId, MembershipRole.Resident, ResidencyVerification.GeoVerified,
+            DateTime.UtcNow, null, DateTime.UtcNow));
+
+        var commonsWithPrice = await client.PostAsJsonAsync("api/v1/demands",
+            new CreateDemandRequest(territoryId, "Item", "Trilha da cachoeira", null, null, 1000, null, "Public", "Offer", null, "Commons"));
+        var modeOnNeed = await client.PostAsJsonAsync("api/v1/demands",
+            new CreateDemandRequest(territoryId, "Item", "Escada", null, null, null, null, "Public", "Need", null, "Lend"));
+        var badMode = await client.PostAsJsonAsync("api/v1/demands",
+            new CreateDemandRequest(territoryId, "Item", "Escada", null, null, null, null, "Public", "Offer", null, "Rent"));
+        var lend = await client.PostAsJsonAsync("api/v1/demands",
+            new CreateDemandRequest(territoryId, "Item", "Empresto escada de 6 degraus", null, null, null, null, "Public", "Offer", null,
+                "Lend", "Devolver em até 3 dias"));
+
+        Assert.Equal(HttpStatusCode.BadRequest, commonsWithPrice.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, modeOnNeed.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, badMode.StatusCode);
+        Assert.Equal(HttpStatusCode.Created, lend.StatusCode);
+        var detail = await lend.Content.ReadFromJsonAsync<DemandDetailResponse>();
+        Assert.Equal("Lend", detail!.Demand.OfferMode);
+        Assert.Equal("Devolver em até 3 dias", detail.Demand.Conditions);
+
+        var list = await client.GetFromJsonAsync<ListDemandsResponse>($"api/v1/demands?territoryId={territoryId}&scope=open&direction=Offer");
+        Assert.Equal("Lend", Assert.Single(list!.Items).OfferMode);
+    }
 }

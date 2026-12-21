@@ -7457,4 +7457,36 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get insightOpenDecisionOne => '1 votação aberta';
+
+  @override
+  String get offerConditionsHint => 'Ex.: devolver em 3 dias, retirar no local';
+
+  @override
+  String get offerConditionsLabel => 'Condições (opcional)';
+
+  @override
+  String offerConditionsLine(String conditions) {
+    return 'Condições: ${conditions}';
+  }
+
+  @override
+  String get offerModeCommons => 'Bem comum';
+
+  @override
+  String get offerModeCommonsHelp => 'Bem comum é do território: não tem dono nem preço (uma trilha, uma nascente, uma biblioteca comunitária).';
+
+  @override
+  String get offerModeDonate => 'Doar';
+
+  @override
+  String get offerModeLend => 'Emprestar';
+
+  @override
+  String get offerModeQuestion => 'Como fica disponível?';
+
+  @override
+  String get offerModeSell => 'Vender';
+
+  @override
+  String get offerModeShare => 'Compartilhar';
 }

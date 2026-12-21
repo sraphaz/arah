@@ -14,6 +14,15 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - App: tela "Buscar" (`/search`), aberta pela lupa na barra do território (Feed) e no topo de Explorar e Território. Sem texto, mostra o diretório de funções; com texto, acha funções (pelo nome e por palavras próximas, como "carona" → Entregas) e o que está acontecendo no território: projetos, próximos eventos, votações abertas, pedidos, ofertas, trocas e produtos do mercado, com quem criou e o tipo. Sem acento e sem diferença de maiúsculas. O toque abre o próprio item.
 - Ícone `search` entra no subconjunto de Material Symbols; o coletor de `tool/gen_material_symbols.py` passa a achar ícones em tuplas de opções (`'nome', ArahTone.`).
 
+### Adicionado — Projetos na LGPD (FASE63) (2026-12-21)
+
+- Exportação de dados: os projetos em que a pessoa aparece (criou, participa, segue ou ofereceu ajuda), com o papel e as ofertas de ajuda dela.
+- Exclusão de conta: retira as ofertas de ajuda em aberto, deixa de seguir e sai dos projetos; se era a única organização, a participação mais antiga passa a organizar, e sem mais ninguém o projeto aberto é encerrado. Substitui a parte de LGPD do PR #663 (fechado), agora sobre o `Project` da main.
+
+### Corrigido — Evento por id (2026-12-21)
+
+- O redirecionamento de links mandava `/events/{id}` e `/events/new` para a agenda, então o cartão do feed e "Criar → Evento" caíam na lista. Agora abrem o evento e o formulário (links de e-mail para um evento também).
+
 ### Alterado — Refinamentos da B, parte 1 (2026-12-21)
 
 - Criar: cada intenção abre o formulário dela — Oferecer e Pedir abrem a folha de pedido/oferta já no modo certo, Troca abre a folha de troca, Evento abre `/events/new`, Vender abre o cadastro de produto; publicado, o pedido abre direto.

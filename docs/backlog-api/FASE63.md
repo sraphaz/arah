@@ -92,5 +92,6 @@ Mapa: o projeto pode ter **local** (`ProjectLocation`: latitude, longitude e nom
 2. **Integrações e transparência**: ligações com evento/post/asset, orçamento, evidências, indicadores, aprendizados, histórico, avisos (AC 9–12).
 3. **BFF + matriz** (AC 14).
 4. **App** — parte 1 ✅: lista, detalhe, oferecer, criar, Meu Território (com testes de widget); fotos ✅ (API + app); parte 2: feed ✅, smoke ✅ e mapa ✅ (local do projeto).
+5. **LGPD** ✅: exportação dos projetos em que a pessoa aparece (`CommunityExportData.Projects`) e exclusão de conta (`ProjectService.RetireAccountAsync`: retira ofertas de ajuda com aviso à organização, deixa de seguir, passa a organização à participação mais antiga ou encerra o projeto sem mais ninguém; seguro para repetir). Substitui a parte LGPD do PR #663, fechado na reconciliação.
 
 Cada onda é um PR com `Spec-Id: F63-projetos-territorio`.

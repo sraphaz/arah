@@ -64,7 +64,7 @@
       this.st = { likes: {}, saves: {}, commits: {}, filter: 'all' };
       this.stack = []; this.sheet = null; this.toast = null;
       this.el.addEventListener('click', (e) => this.click(e));
-      this.el.addEventListener('input', (e) => { if (e.target.dataset.act !== 'dirsearch') return; this.st.dir = true; this.st.dirq = e.target.value; this.keep(); this.render(); const i = this.el.querySelector('[data-act=dirsearch]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } });
+      this.el.addEventListener('input', (e) => { if (e.target.dataset.act !== 'dirsearch') return; this.st.dir = true; this.st.dirq = e.target.value.replace(/[^\p{L}\p{N} -]/gu, '').slice(0, 40); this.keep(); this.render(); const i = this.el.querySelector('[data-act=dirsearch]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } });
     }
     open(screen) {
       this.sheet = null; this.st.intent = null;
@@ -103,7 +103,8 @@
       if (this.v === 'antes') return;
       const t = e.target.closest('[data-go],[data-tab],[data-back],[data-sheet],[data-close],[data-intent],[data-act],[data-filter],[data-layer],[data-pin],[data-ptab],[data-cf],[data-offer],[data-toast]');
       if (!t || !this.el.contains(t)) return;
-      const d = t.dataset;
+      // Identificadores vindos do DOM: só letras, números, hífen e sublinhado.
+      const d = Object.fromEntries(Object.entries(t.dataset).map(([k, v]) => [k, k === 'toast' ? v : String(v).replace(/[^\w-]/g, '')]));
       if (d.act === 'dirsearch') return;
       e.stopPropagation();
       if ('toast' in d) return this.say(d.toast);

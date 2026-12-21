@@ -44,7 +44,7 @@ Future<ProjectLocation?> showProjectPlaceSheet(BuildContext context) async {
     builder: (_) => const _ProjectPlaceSheet(),
   );
   if (pin == null) return null;
-  return ProjectLocation(latitude: pin.latitude, longitude: pin.longitude, label: pin.title);
+  return ProjectLocation(latitude: pin.latitude, longitude: pin.longitude, label: projectPlaceLabel(pin.title));
 }
 
 class _ProjectPlaceSheet extends StatefulWidget {
@@ -511,4 +511,15 @@ class ProjectPlaceField extends StatelessWidget {
           : (enabled ? const ArahChevron() : null),
     );
   }
+}
+
+/// O nome do lugar guardado no projeto tem até [kProjectPlaceLabelMax] letras (a API recusa mais).
+const kProjectPlaceLabelMax = 120;
+
+String? projectPlaceLabel(String? name) {
+  final trimmed = name?.trim();
+  if (trimmed == null || trimmed.isEmpty) return null;
+  final chars = trimmed.characters;
+  if (chars.length <= kProjectPlaceLabelMax) return trimmed;
+  return '${chars.take(kProjectPlaceLabelMax - 1).toString().trimRight()}…';
 }

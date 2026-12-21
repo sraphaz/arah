@@ -4,6 +4,7 @@ using Arah.Application.Models;
 using Arah.Modules.Assets.Application.Interfaces;
 using Arah.Modules.Assets.Domain;
 using Arah.Domain.Feed;
+using Arah.Domain.Projects;
 using Arah.Modules.Map.Domain;
 
 namespace Arah.Application.Services;
@@ -302,9 +303,18 @@ public sealed class MapPinsService
         if (await _memberships.GetByUserAndTerritoryAsync(userId.Value, territoryId, cancellationToken) is null)
             return new List<MapPin>();
 
-        var projects = await _projects.ListByTerritoryAsync(territoryId, 0, ProjectPinsLimit, cancellationToken);
-        return projects
-            .Where(p => p.IsOpen && !p.HiddenByModeration && p.Location is not null)
+        // O limite vale para os projetos que entram no mapa, não para a página lida:
+        // percorre o território em páginas até juntar o limite (ou ler o teto de páginas).
+        var eligible = new List<Project>();
+        for (var page = 0; page < ProjectPinsMaxPages && eligible.Count < ProjectPinsLimit; page++)
+        {
+            var batch = await _projects.ListByTerritoryAsync(territoryId, page * ProjectPinsLimit, ProjectPinsLimit, cancellationToken);
+            eligible.AddRange(batch.Where(p => p.IsOpen && !p.HiddenByModeration && p.Location is not null));
+            if (batch.Count < ProjectPinsLimit) break;
+        }
+
+        return eligible
+            .Take(ProjectPinsLimit)
             .Select(p => new MapPin(
                 "project",
                 p.Location!.Latitude,
@@ -322,6 +332,9 @@ public sealed class MapPinsService
 
     /// <summary>Até quantos projetos do território entram no mapa.</summary>
     public const int ProjectPinsLimit = 200;
+
+    /// <summary>Teto de páginas lidas para achar projetos com local (protege territórios muito grandes).</summary>
+    public const int ProjectPinsMaxPages = 10;
 
     private static List<MapPin> BuildEventPins(IEnumerable<EventSummary> events)
     {

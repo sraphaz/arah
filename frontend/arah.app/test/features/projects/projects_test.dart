@@ -14,6 +14,7 @@ import 'package:arah_app/features/membership/presentation/providers/membership_p
 import 'package:arah_app/features/projects/data/project.dart';
 import 'package:arah_app/features/projects/data/projects_repository.dart';
 import 'package:arah_app/features/projects/presentation/project_detail_screen.dart';
+import 'package:arah_app/features/projects/presentation/project_sheets.dart';
 import 'package:arah_app/features/projects/presentation/projects_providers.dart';
 import 'package:arah_app/features/projects/presentation/projects_screen.dart';
 import 'package:arah_app/l10n/app_localizations.dart';
@@ -427,5 +428,13 @@ void main() {
     expect(find.text('Margem nas Lavras'), findsOneWidget);
     expect(find.text('Aparece no mapa'), findsOneWidget);
     expect(find.byKey(const ValueKey('project-place-clear')), findsNothing);
+  });
+
+  test('nome de lugar longo cabe no limite do projeto', () {
+    expect(projectPlaceLabel('  Praça  '), 'Praça');
+    expect(projectPlaceLabel(''), isNull);
+    final long = projectPlaceLabel('a' * 200)!;
+    expect(long.characters.length, kProjectPlaceLabelMax);
+    expect(long.endsWith('…'), isTrue);
   });
 }

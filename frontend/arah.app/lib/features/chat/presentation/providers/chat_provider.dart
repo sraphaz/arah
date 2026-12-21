@@ -322,9 +322,10 @@ class ChatConversationNotifier extends StateNotifier<ChatConversationState> {
     }
   }
 
-  Future<void> send(String text) async {
-    if (text.trim().isEmpty) return;
-    final message = await _repo.sendMessage(conversationId: conversationId, text: text.trim());
+  /// Envia texto, foto ou os dois. A foto sobe antes e vai pelo id ([mediaId]).
+  Future<void> send(String text, {String? mediaId}) async {
+    if (text.trim().isEmpty && mediaId == null) return;
+    final message = await _repo.sendMessage(conversationId: conversationId, text: text.trim(), mediaId: mediaId);
     if (mounted) state = ChatConversationState(messages: [...state.messages, message]);
     // Prévia e ordem da caixa de entrada acompanham a mensagem nova.
     if (_ref.exists(chatListProvider)) {

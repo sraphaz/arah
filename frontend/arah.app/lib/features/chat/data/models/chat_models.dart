@@ -32,15 +32,18 @@ class ChatMessage {
     required this.text,
     required this.senderUserId,
     required this.createdAtUtc,
+    this.mediaUrl,
   });
 
   factory ChatMessage.fromJson(Map<String, dynamic> json) {
+    final mediaUrl = json['mediaUrl']?.toString() ?? '';
     return ChatMessage(
       id: json['id']?.toString() ?? '',
       text: json['text']?.toString() ?? '',
       senderUserId: json['senderUserId']?.toString() ?? '',
       createdAtUtc: DateTime.tryParse(json['createdAtUtc']?.toString() ?? '') ??
           DateTime.now().toUtc(),
+      mediaUrl: mediaUrl.isEmpty ? null : mediaUrl,
     );
   }
 
@@ -48,6 +51,9 @@ class ChatMessage {
   final String text;
   final String senderUserId;
   final DateTime createdAtUtc;
+
+  /// Foto da mensagem (a API aceita uma por mensagem); a mensagem pode ser só a foto.
+  final String? mediaUrl;
 }
 
 /// Conversa direta (DM) na caixa de entrada (GET chat/direct).

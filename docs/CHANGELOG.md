@@ -9,6 +9,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Foto no chat (2026-12-21)
+
+- App: botão de anexar foto na conversa (galeria ou câmera), prévia antes de enviar com opção de tirar, foto no balão com visualizador em tela cheia.
+- API: mensagem só com foto passa a valer (tipo `Media`, sem texto); sem foto, o texto continua obrigatório. Na caixa de entrada, a prévia de uma mensagem só com foto é "📷".
+
 ### Adicionado — Cartões contextuais no feed (2026-12-20)
 
 - App: o feed intercala cartões de eventos próximos, votações abertas, compras coletivas e pedidos/ofertas/trocas do território (depois do 2º post e a cada 3 posts), cada um com o tipo, um bloco de domínio (data, progresso) e a ação com verbo próprio (Participar, Votar, Entrar na compra, Posso ajudar, Tenho interesse, Propor troca). Com filtro ativo, só publicações. Feed vazio mostra o que já acontece no território (ADR-026).

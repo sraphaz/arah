@@ -690,7 +690,9 @@ public sealed class ChatService
         Guid? mediaId,
         CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(text))
+        // Foto sozinha também é mensagem (vira do tipo Media); sem foto, o texto é obrigatório.
+        var hasMedia = mediaId.HasValue && mediaId.Value != Guid.Empty;
+        if (string.IsNullOrWhiteSpace(text) && !hasMedia)
         {
             return OperationResult<ChatMessage>.Failure("Message text is required.");
         }
@@ -725,7 +727,9 @@ public sealed class ChatService
             }
         }
 
-        var message = BuildTextMessage(conversationId, userId, text);
+        var message = string.IsNullOrWhiteSpace(text)
+            ? BuildMediaMessage(conversationId, userId)
+            : BuildTextMessage(conversationId, userId, text);
         await _messageRepository.AddAsync(message, cancellationToken);
 
         // Criar MediaAttachment se mídia foi fornecida
@@ -856,6 +860,22 @@ public sealed class ChatService
         return null;
     }
 
+    /// <summary>Prévia de mensagem só com foto na caixa de entrada.</summary>
+    public const string MediaPreview = "📷";
+
+    private static ChatMessage BuildMediaMessage(Guid conversationId, Guid userId) =>
+        new(
+            Guid.NewGuid(),
+            conversationId,
+            userId,
+            MessageContentType.Media,
+            text: null,
+            payloadJson: null,
+            DateTime.UtcNow,
+            editedAtUtc: null,
+            deletedAtUtc: null,
+            deletedByUserId: null);
+
     private static ChatMessage BuildTextMessage(Guid conversationId, Guid userId, string text)
     {
         return new ChatMessage(
@@ -901,8 +921,9 @@ public sealed class ChatService
         // Atualizar stats (upsert)
         var existingStats = await _statsRepository.GetAsync(conversationId, cancellationToken);
         var newCount = (existingStats?.MessageCount ?? 0) + 1;
+        // Só foto: a prévia da caixa de entrada mostra o ícone (independe do idioma).
         var preview = message.Text is null
-            ? null
+            ? (message.ContentType == MessageContentType.Media ? MediaPreview : null)
             : (message.Text.Length <= 200 ? message.Text : message.Text[..200]);
 
         await _statsRepository.UpsertAsync(

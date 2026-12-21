@@ -2,6 +2,7 @@ using Arah.Application.Models;
 using Arah.Application.Services;
 using Arah.Application.Services.Media;
 using Arah.Domain.Chat;
+using Arah.Domain.Media;
 using Arah.Infrastructure.InMemory;
 using Arah.Infrastructure.Shared.InMemory;
 using Arah.Modules.Moderation.Domain.Moderation;
@@ -345,5 +346,27 @@ public sealed class ChatGroupParticipantsTests
         await blocks.RemoveAsync(Curator, Resident, CancellationToken.None);
         var ok = await chat.AddParticipantAsync(group.Id, Resident, Curator, CancellationToken.None);
         Assert.True(ok.IsSuccess, ok.Error);
+    }
+
+    [Fact]
+    public async Task PhotoAlone_IsAMessage_ButEmptyTextWithoutPhotoIsNot()
+    {
+        var s = Create();
+        var conversation = (await s.Chat.OpenDirectAsync(TerritoryId, Resident, Curator, CancellationToken.None)).Value!;
+        var photo = new MediaAsset(
+            Guid.NewGuid(), Resident, MediaType.Image, "image/jpeg", "chat/foto.jpg", 2048, 800, 600, "sum", DateTime.UtcNow, null, null);
+        await new InMemoryMediaAssetRepository(s.Data).AddAsync(photo, CancellationToken.None);
+
+        var withPhoto = await s.Chat.SendTextMessageAsync(conversation.Id, Resident, "", photo.Id, CancellationToken.None);
+        var empty = await s.Chat.SendTextMessageAsync(conversation.Id, Resident, "  ", null, CancellationToken.None);
+
+        Assert.True(withPhoto.IsSuccess, withPhoto.Error);
+        Assert.Equal(MessageContentType.Media, withPhoto.Value!.ContentType);
+        Assert.Null(withPhoto.Value.Text);
+        Assert.True(empty.IsFailure);
+        var attachments = await new InMemoryMediaAttachmentRepository(s.Data).ListByMediaAssetIdAsync(photo.Id, CancellationToken.None);
+        Assert.Contains(attachments, a => a.OwnerType == MediaOwnerType.ChatMessage && a.OwnerId == withPhoto.Value.Id);
+        var inbox = await s.Chat.ListDirectAsync(TerritoryId, Curator, CancellationToken.None);
+        Assert.Equal(ChatService.MediaPreview, Assert.Single(inbox).LastPreview);
     }
 }

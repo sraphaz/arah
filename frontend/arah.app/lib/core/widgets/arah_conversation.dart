@@ -256,11 +256,15 @@ class ArahMessageBubble extends StatelessWidget {
     required this.text,
     required this.mine,
     this.time,
+    this.media,
   });
 
   final String text;
   final bool mine;
   final String? time;
+
+  /// Foto da mensagem, acima do texto (a moldura arredondada é de quem chama).
+  final Widget? media;
 
   @override
   Widget build(BuildContext context) {
@@ -296,7 +300,11 @@ class ArahMessageBubble extends StatelessWidget {
             crossAxisAlignment:
                 mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
             children: [
-              Text(text, style: context.type.bubble.copyWith(color: fg)),
+              if (media != null) ...[
+                media!,
+                if (text.isNotEmpty) const SizedBox(height: ArahSpace.xs),
+              ],
+              if (text.isNotEmpty) Text(text, style: context.type.bubble.copyWith(color: fg)),
               if (time != null && time!.isNotEmpty) ...[
                 const SizedBox(height: 3),
                 Text(

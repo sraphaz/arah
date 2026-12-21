@@ -1,9 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers/app_providers.dart';
+import '../demands/data/demand.dart';
 import '../demands/presentation/demands_providers.dart';
+import '../events/presentation/providers/territory_events_provider.dart';
 import '../home/presentation/providers/territory_attention_providers.dart';
 import '../marketplace/data/repositories/marketplace_repository.dart';
+import '../projects/data/project.dart';
 import '../projects/presentation/projects_providers.dart';
 
 /// Tipo de um resultado de busca no território.
@@ -57,6 +60,9 @@ bool matchesSearch(String query, Iterable<String?> texts) {
 /// Mínimo de letras para buscar conteúdo do território.
 const kSearchMinChars = 2;
 
+/// Páginas lidas por fonte (a busca filtra no app; o mercado busca no servidor).
+const kSearchMaxPages = 3;
+
 typedef TerritorySearchKey = ({String territoryId, String query});
 
 /// Busca no que está acontecendo no território: projetos, próximos eventos, votações abertas,
@@ -78,9 +84,15 @@ final territorySearchProvider =
 
   final results = await Future.wait([
     safe(() async {
-      final page = await ref.watch(projectsRepositoryProvider).list(tid, filter: 'near');
+      final repo = ref.watch(projectsRepositoryProvider);
+      final all = <Project>[];
+      for (var n = 1; n <= kSearchMaxPages; n++) {
+        final page = await repo.list(tid, filter: 'near', page: n);
+        all.addAll(page.items);
+        if (!page.hasMore) break;
+      }
       return [
-        for (final p in page.items)
+        for (final p in all)
           if (matchesSearch(q, [p.title, p.goal, p.creatorName]))
             SearchHit(
               kind: SearchHitKind.project,
@@ -93,7 +105,16 @@ final territorySearchProvider =
       ];
     }),
     safe(() async {
-      final events = await ref.watch(upcomingEventsProvider(tid).future);
+      // Mais eventos que os dez de "Precisa de você": a busca precisa achar os de daqui a semanas.
+      final now = DateTime.now().toUtc();
+      final page = await ref.watch(eventsRepositoryProvider).getTerritoryEvents(
+            territoryId: tid,
+            pageNumber: 1,
+            pageSize: 50,
+            from: now,
+            status: 'Scheduled',
+          );
+      final events = page.items.where((e) => !e.isCancelled);
       return [
         for (final e in events)
           if (matchesSearch(q, [e.title, e.description, e.locationLabel, e.createdByDisplayName]))
@@ -122,9 +143,18 @@ final territorySearchProvider =
       ];
     }),
     safe(() async {
-      final page = await ref.watch(demandsRepositoryProvider).list(tid);
+      // Pedidos e ofertas vêm sem trocas: as trocas são outra lista no servidor.
+      final repo = ref.watch(demandsRepositoryProvider);
+      final all = <Demand>[];
+      for (final direction in <String?>[null, 'Trade']) {
+        for (var n = 1; n <= kSearchMaxPages; n++) {
+          final page = await repo.list(tid, page: n, direction: direction);
+          all.addAll(page.items);
+          if (!page.hasMore) break;
+        }
+      }
       return [
-        for (final d in page.items)
+        for (final d in all)
           if (matchesSearch(q, [d.title, d.description, d.category, d.wants, d.creatorName]))
             SearchHit(
               kind: switch (d.direction.toLowerCase()) {

@@ -123,7 +123,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       key: const ValueKey('search-clear'),
                       tooltip: l10n.searchClear,
                       onPressed: _clear,
-                      icon: const ArahMaterialSymbol('close', size: 20),
+                      icon: const ArahMaterialSymbol('close', size: 20, color: AppDesignTokens.onSurfaceSubtle),
                     ),
             ),
           ),

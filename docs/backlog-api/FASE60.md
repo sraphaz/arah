@@ -10,7 +10,7 @@
 
 ---
 
-> **Revisão (2026-12-21)**: a [ADR-027](../architecture/adrs/ADR-027-modelo-economico-duas-camadas.md) (proposta) substitui o implementador por **parceiros locais**. Se aprovada, esta fase vira a visão leve do **painel do parceiro** no app. Ver [FASE66](./FASE66.md).
+> **Revisão (2026-12-21)**: a [ADR-027](../architecture/adrs/ADR-027-modelo-economico-duas-camadas.md) (aceita em 2026-12-21) substitui o implementador por **parceiros locais**. Com a aprovação, esta fase vira a visão leve do **painel do parceiro** no app. Ver [FASE66](./FASE66.md).
 
 
 ## Objetivo

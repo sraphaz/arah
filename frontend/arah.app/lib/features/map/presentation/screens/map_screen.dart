@@ -572,6 +572,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         return l10n.mapPost;
       case 'event':
         return l10n.mapEvent;
+      case 'project':
+        return l10n.mapProject;
       case 'asset':
         final subtype = pin.assetSubtype?.trim().toLowerCase();
         final type = pin.assetType?.trim().toLowerCase();
@@ -619,6 +621,8 @@ String mapPinSymbol(String type) {
       return 'article';
     case 'event':
       return 'event';
+    case 'project':
+      return 'handshake';
     case 'asset':
       return 'inventory_2';
     case 'media':

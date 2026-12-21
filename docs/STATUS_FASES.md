@@ -39,7 +39,7 @@ Legenda: ✅ pronto no código (com testes) · 🔄 1ª entrega no ar, com próx
 
 ## Prioridade atual
 
-**Redesign território vivo**: ✅ alternativa B aprovada (2026-12-20); protótipo comparativo e prints das ondas 1 a 3 (inclusive fotos e carrossel) em `design/redesign-territorio-vivo/`; ondas seguintes em [FASE63](backlog-api/FASE63.md) e ADR-026.  
+**Redesign território vivo**: ✅ alternativa B aprovada (2026-12-20); protótipo comparativo e prints das ondas 1 a 3 (inclusive fotos e carrossel) em `design/redesign-territorio-vivo/`; ondas seguintes em [FASE63](backlog-api/FASE63.md) e ADR-026. Refinamentos pós-benchmark em proposta, aguardando aprovação (`entregas/refinamentos-benchmark/`).  
 **Identidade visual**: 🟡 conceito 04 Território Vivo aprovado; ativos e pipeline atualizados, validação de CI e aparelhos pendente. Sem alteração de status de fases funcionais.  
 
 **Como testar o piloto (README)**: ✅ APK mais recente, instalação no Android, conta e feedback  
@@ -89,8 +89,8 @@ Legenda: ✅ pronto no código (com testes) · 🔄 1ª entrega no ar, com próx
 - 🟢 **Redesign território vivo** — proposta e protótipo comparativo em `design/redesign-territorio-vivo/`; alternativa B aprovada (ADR-026), implementação em ondas.
 
 
-- 🟡 **FASE63** — Projetos do território (redesign B, ADR-026): spec ativa (D1–D5 confirmadas); onda 1 (backend núcleo + BFF) e onda 2 (app: lista, detalhe, oferecer, propor, Meu Território) entregues, com fotos e cartão no feed; feed e mapa na próxima onda.
-- 📝 **FASE66** — Modelo econômico (ADR-027, proposta): plataforma 3% garantida + território 0–10% (padrão 4%), parceiro local no lugar do implementador. Corrige taxa zero em território sem configuração e a parte de 40% sem destinatário. Aguarda decisão D1–D4.
+- 🟡 **FASE63** — Projetos do território (redesign B, ADR-026): spec ativa (D1–D5 confirmadas); onda 1 (backend núcleo + BFF) e onda 2 (app: lista, detalhe, oferecer, propor, Meu Território) entregues, com fotos, cartão no feed, camada no mapa e LGPD (exportação e exclusão de conta).
+- 🟡 **FASE66** — Modelo econômico (ADR-027, aceita): plataforma 4% garantida + território 0–10% (padrão 3%), parceiro local no lugar do implementador. Corrige taxa zero em território sem configuração e a parte de 40% sem destinatário. Aguarda decisão D1–D4.
 - 🔄 **Funções da comunidade** — próximas entregas de compra coletiva, hospedagem, demandas, trocas, entregas e carteira (pagamento pelo app, matching, rotas).
 
 ## O que está no app hoje
@@ -244,7 +244,7 @@ Legenda: ✅ pronto no código (com testes) · 🔄 1ª entrega no ar, com próx
 | 60 | App do implementador | ⏳ Pendente | [FASE60.md](./backlog-api/FASE60.md) |
 | 61 | Capital territorial | ⏳ Pendente | [FASE61.md](./backlog-api/FASE61.md) |
 | 62 | Conformidade fiscal e KYC comercial (BR) | 🟡 62.0 e 62.a ✅ · 62.b–c pendentes | [FASE62.md](./backlog-api/FASE62.md) · [spec](./specs/phases/FASE62-fiscal-kyc-br.spec.yaml) |
-| 66 | Modelo econômico em duas camadas e parceiro local | 📝 Proposta (ADR-027) | [FASE66.md](./backlog-api/FASE66.md) · [spec](./specs/features/F66-modelo-economico.spec.yaml) |
+| 66 | Modelo econômico em duas camadas e parceiro local | ✅ Aprovada, a implementar (ADR-027) | [FASE66.md](./backlog-api/FASE66.md) · [spec](./specs/features/F66-modelo-economico.spec.yaml) |
 
 A antiga Fase 29 (Banco de Sementes) é hoje a [Fase 48](./backlog-api/FASE48.md). As fases 32–41, 45–47 e 49 são conceituais ([FASES_31_44_CONCEITUAIS](./FASES_31_44_CONCEITUAIS.md)). O roadmap de 2025 usava outra numeração; o mapeamento antigo está no [arquivo](./_archive/analyses/MAPEAMENTO_FASES_ATUALIZADO.md).
 

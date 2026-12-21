@@ -184,7 +184,7 @@ class _NeedsYou extends ConsumerWidget {
                   ? '${l10n.needsYouEventMeta} · ${e.locationLabel}'
                   : l10n.needsYouEventMeta,
               trailing: const ArahChevron(),
-              onTap: () => context.push('/events$tq'),
+              onTap: () => context.push('/events/${e.id}$tq'),
             ),
           ),
         for (final v in votings)
@@ -195,7 +195,7 @@ class _NeedsYou extends ConsumerWidget {
               title: v.title,
               subtitle: l10n.needsYouVotingMeta,
               trailing: const ArahChevron(),
-              onTap: () => context.push('/governance$tq'),
+              onTap: () => context.push('/governance/votings/${v.id}$tq'),
             ),
           ),
       ],

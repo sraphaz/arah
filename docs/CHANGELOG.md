@@ -9,16 +9,43 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
-### Proposto — Modelo econômico em duas camadas (2026-12-21)
+### Decidido — Modelo econômico em duas camadas (2026-12-21)
 
-- ADR-027 (proposta), spec `F66-modelo-economico` e [FASE66](./backlog-api/FASE66.md): toda receita com camada da plataforma garantida (3%, global) e camada do território (0–10%, padrão 4%, curadoria); parceiro local (vários por território, metade da camada do território dos negócios que trouxe, por 12 meses) no lugar do implementador; tabela pública de todas as fontes (vendas, Loja+, assinatura institucional, uso extra, patrocínio, doação, apoio), separada do licenciamento do software proposto no ADR-028.
+- ADR-027 (aceita pelo fundador), spec `F66-modelo-economico` e [FASE66](./backlog-api/FASE66.md): toda receita com camada da plataforma garantida (4%, global) e camada do território (0–10%, padrão 3%, curadoria); total padrão para a loja continua 7%; parceiro local (vários por território, metade da camada do território dos negócios que trouxe, por 12 meses) no lugar do implementador; tabela pública de todas as fontes (vendas, Loja+, assinatura institucional, uso extra, patrocínio, doação, apoio), separada do licenciamento do software proposto no ADR-028.
 - Registra três falhas do modelo atual: território sem configuração cobra 0%, curadoria pode zerar a taxa (o piso de 20% é sobre a taxa) e 40% de cada taxa vão para o implementador, que não existe. Somente documentação; o código muda nas ondas da FASE66 após aprovação.
 - FASE55 (princípio 5), FASE57 e FASE60 anotadas como afetadas.
+
+### Adicionado — Projetos na LGPD (FASE63) (2026-12-21)
+
+- Exportação de dados: os projetos em que a pessoa aparece (criou, participa, segue ou ofereceu ajuda), com o papel e as ofertas de ajuda dela.
+- Exclusão de conta: retira as ofertas de ajuda em aberto, deixa de seguir e sai dos projetos; se era a única organização, a participação mais antiga passa a organizar, e sem mais ninguém o projeto aberto é encerrado. Substitui a parte de LGPD do PR #663 (fechado), agora sobre o `Project` da main.
+
+### Corrigido — Evento por id (2026-12-21)
+
+- O redirecionamento de links mandava `/events/{id}` e `/events/new` para a agenda, então o cartão do feed e "Criar → Evento" caíam na lista. Agora abrem o evento e o formulário (links de e-mail para um evento também).
+
+### Alterado — Refinamentos da B, parte 1 (2026-12-21)
+
+- Criar: cada intenção abre o formulário dela — Oferecer e Pedir abrem a folha de pedido/oferta já no modo certo, Troca abre a folha de troca, Evento abre `/events/new`, Vender abre o cadastro de produto; publicado, o pedido abre direto.
+- Cartões do feed e "Precisa de você": evento abre o próprio evento (`/events/:id`) e votação abre a própria votação (`/governance/votings/:id`, com atalho "Ver todas as votações"), sem passar pela lista.
+- Cartões do feed mostram quem está por trás (avatar e "Fulano organiza / pede / oferece / propõe troca", "Proposto por").
+- Contraste: `fg3` (texto sutil) passa de #6B7164 para #7E8577 (4,55:1 sobre `card`, AA).
+
+### Design — Refinamentos da B após benchmark (2026-12-21)
+
+- Quadros comparativos (main × proposta) e plano em `design/redesign-territorio-vivo/entregas/refinamentos-benchmark/`: Meu Território vivo, diretório pesquisável, Criar direto no formulário, cartões com autor e destino na entidade, projeto com "O que falta" no topo, contraste de `fg3` e reconciliação dos PRs paralelos (#659–#665). Só proposta; app sem mudança.
+- Prints da onda 4 (foto no chat, projeto com lugar, filtro e pino de Projetos no mapa) em `design/redesign-territorio-vivo/entregas/onda-4-chat-mapa/`.
+
+### Adicionado — Projetos no mapa (FASE63) (2026-12-21)
+
+- API: local opcional do projeto (latitude, longitude e nome) ao propor ou por `PUT/DELETE api/v1/projects/{id}/location` (organização); migração `20261221180000_AddProjectLocation`.
+- `map/pins`: tipo `project` para projetos abertos com local, só para quem é do território.
+- App: "Onde acontece" ao propor e no detalhe (escolha entre os lugares do mapa); filtro "Projetos" no mapa e toque que abre o projeto.
 
 ### Adicionado — Foto no chat (2026-12-21)
 
 - App: botão de anexar foto na conversa (galeria ou câmera), prévia antes de enviar com opção de tirar, foto no balão com visualizador em tela cheia.
-- API: mensagem só com foto passa a valer (tipo `Media`, sem texto); sem foto, o texto continua obrigatório. Na caixa de entrada, a prévia de uma mensagem só com foto é "📷".
+- API: mensagem só com foto passa a valer (tipo `Media`, sem texto); sem foto, o texto continua obrigatório. Na caixa de entrada, a prévia de uma mensagem só com foto é "📷" (só com áudio, "🎤").
 
 ### Adicionado — Cartões contextuais no feed (2026-12-20)
 

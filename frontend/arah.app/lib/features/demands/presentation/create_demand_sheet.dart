@@ -12,24 +12,32 @@ import 'demand_labels.dart';
 import 'demands_providers.dart';
 
 /// Abre o formulário de novo pedido; devolve o pedido criado (ou null).
-Future<DemandDetail?> showCreateDemandSheet(BuildContext context, {required String territoryId, bool trade = false}) {
+Future<DemandDetail?> showCreateDemandSheet(
+  BuildContext context, {
+  required String territoryId,
+  bool trade = false,
+  String? initialDirection,
+}) {
   return showModalBottomSheet<DemandDetail>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     // Sem arrastar para fechar: enquanto publica, fechar não pode parecer que cancelou.
     enableDrag: false,
-    builder: (_) => CreateDemandSheet(territoryId: territoryId, trade: trade),
+    builder: (_) => CreateDemandSheet(territoryId: territoryId, trade: trade, initialDirection: initialDirection),
   );
 }
 
 class CreateDemandSheet extends ConsumerStatefulWidget {
-  const CreateDemandSheet({super.key, required this.territoryId, this.trade = false});
+  const CreateDemandSheet({super.key, required this.territoryId, this.trade = false, this.initialDirection});
 
   final String territoryId;
 
   /// Trocas (FASE20): o que dá e o que quer em troca, sem dinheiro.
   final bool trade;
+
+  /// 'Need' ou 'Offer': vem de "Criar" (pedir ou oferecer) já no modo certo.
+  final String? initialDirection;
 
   @override
   ConsumerState<CreateDemandSheet> createState() => _CreateDemandSheetState();
@@ -45,7 +53,7 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
   String _kind = 'Service';
 
   /// `Need` (procuro), `Offer` (ofereço) ou `Trade` (troco, quando aberto pelas Trocas).
-  late String _direction = widget.trade ? 'Trade' : 'Need';
+  late String _direction = widget.trade ? 'Trade' : (widget.initialDirection == 'Offer' ? 'Offer' : 'Need');
   bool _residentsOnly = false;
   bool _saving = false;
 

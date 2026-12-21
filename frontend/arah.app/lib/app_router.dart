@@ -44,6 +44,7 @@ import 'features/auth/presentation/screens/reset_password_screen.dart';
 import 'features/auth/presentation/providers/auth_state_provider.dart';
 import 'features/home/presentation/screens/main_shell_screen.dart';
 import 'features/map/presentation/screens/map_screen.dart';
+import 'features/events/presentation/screens/event_link_screen.dart';
 import 'features/events/presentation/screens/events_screen.dart';
 import 'features/connections/presentation/screens/connection_privacy_screen.dart';
 import 'features/connections/presentation/screens/connections_screen.dart';
@@ -126,7 +127,8 @@ String? deepLinkRedirect(Uri uri) {
   final segments = uri.pathSegments.where((s) => s.isNotEmpty).toList();
   if (segments.length < 2) return null;
   return switch (segments.first) {
-    'events' => '/events',
+    // `/events/{id}` e `/events/new` são telas (EventLinkScreen, formulário); só o que for além disso cai na agenda.
+    'events' => segments.length == 2 ? null : '/events',
     'alerts' => '/alerts',
     'orders' => '/marketplace',
     _ => null,
@@ -231,6 +233,17 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
       _fadeRoute(
+        path: '/events/new',
+        builder: (_, state) => EventCreateLinkScreen(territoryId: state.uri.queryParameters['territoryId']),
+      ),
+      _fadeRoute(
+        path: '/events/:eventId',
+        builder: (_, state) => EventLinkScreen(
+          eventId: state.pathParameters['eventId'] ?? '',
+          territoryId: state.uri.queryParameters['territoryId'],
+        ),
+      ),
+      _fadeRoute(
         path: '/connections',
         builder: (_, __) => const ConnectionsScreen(),
       ),
@@ -292,6 +305,13 @@ final goRouterProvider = Provider<GoRouter>((ref) {
             territoryId: ref.watch(selectedTerritoryIdValueProvider) ?? '',
             initialType: state.uri.queryParameters['type'],
           ),
+        ),
+      ),
+      _fadeRoute(
+        path: '/governance/votings/:votingId',
+        builder: (_, state) => GovernanceScreen(
+          territoryId: state.uri.queryParameters['territoryId'],
+          focusVotingId: state.pathParameters['votingId'],
         ),
       ),
       _fadeRoute(

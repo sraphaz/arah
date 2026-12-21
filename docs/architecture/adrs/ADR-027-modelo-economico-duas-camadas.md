@@ -1,8 +1,8 @@
 # ADR-027: Modelo econômico em duas camadas (plataforma garantida + território) e parceiro local no lugar do implementador
 
-**Status**: proposed  
+**Status**: accepted  
 **Data**: 2026-12-21  
-**Autor**: Solutions Architect (agente) · decisão humana pendente  
+**Autor**: Solutions Architect (agente) · decisão humana: aprovada pelo fundador em 2026-12-21 (plataforma 4% + território 3%)  
 **Spec-Id**: F66-modelo-economico  
 **LikeC4 view**: —  
 **Substitui**: princípio 5 da [FASE55](../../backlog-api/FASE55.md) ("split prioriza implementador local") e o papel de implementador das [FASE57](../../backlog-api/FASE57.md) e [FASE60](../../backlog-api/FASE60.md)
@@ -25,9 +25,9 @@ Benchmark (detalhes no documento "Arah — Modelo econômico"): marketplaces bra
 ## Decisão
 
 1. **Toda receita tem duas camadas públicas:**
-   - **Plataforma**: percentual global, padrão **3%** sobre a venda, alterado só pela administração da plataforma, com aviso público de 60 dias; a curadoria não tem acesso a ele.
-   - **Território**: percentual por território, **0% a 10%**, padrão **4%**, definido pela curadoria eleita.
-2. **Território sem configuração usa os padrões** (3% + 4%). Nenhuma venda paga fora da regra sai com taxa zero, salvo as exceções explícitas da tabela de fontes.
+   - **Plataforma**: percentual global, padrão **4%** sobre a venda, alterado só pela administração da plataforma, com aviso público de 60 dias; a curadoria não tem acesso a ele.
+   - **Território**: percentual por território, **0% a 10%**, padrão **3%**, definido pela curadoria eleita.
+2. **Território sem configuração usa os padrões** (4% + 3%). Nenhuma venda paga fora da regra sai com taxa zero, salvo as exceções explícitas da tabela de fontes.
 3. **Parceiro local substitui o implementador.** Vários por território, sem exclusividade. Recebe **metade da camada do território** dos negócios que trouxe, por **12 meses** a partir do vínculo; o lojista confirma e pode desfazer o vínculo. Sem override sobre outros parceiros. Sem parceiro, a camada do território vai **inteira para o fundo**.
 4. **Fundo do território** com razão próprio por território; uso proposto pela curadoria e votado por moradores. Até o território ter pessoa jurídica própria, a plataforma guarda o saldo em conta separada (sujeito a validação jurídica e contábil).
 5. **Custo do pagamento** (Pix, cartão) é cobrado a preço de custo, separado das duas camadas, pago por quem vende.
@@ -35,9 +35,9 @@ Benchmark (detalhes no documento "Arah — Modelo econômico"): marketplaces bra
 
    | Fonte | Plataforma | Território |
    | --- | --- | --- |
-   | Venda no mercado, hospedagem, bem-estar, compra coletiva por loja | 3% | 0–10% (padrão 4%) |
+   | Venda no mercado, hospedagem, bem-estar, compra coletiva por loja | 4% | 0–10% (padrão 3%) |
    | Compra coletiva entre moradores sem lucro | 0% | 0% |
-   | Assinatura Loja+ (R$ 40/mês; plataforma cai para 1,5% nas vendas da loja) | R$ 30 | R$ 10 |
+   | Assinatura Loja+ (R$ 40/mês; plataforma cai para a metade, 2%, nas vendas da loja; formato em revisão, ver D5 da spec) | R$ 30 | R$ 10 |
    | Assinatura institucional (prefeituras, empresas, órgãos; contrato de serviço) | 80% | 20% |
    | Uso extra (IA, mídia acima da cota) | 100% | 0% |
    | Instância dedicada (contrato) | 100% | 0% |
@@ -48,6 +48,10 @@ Benchmark (detalhes no documento "Arah — Modelo econômico"): marketplaces bra
 7. **Nunca**: anúncio pago, destaque pago, venda de dados, cobrança do morador.
 8. **Transições**: transações já registradas mantêm a regra vigente na data; a nova vale a partir da migração.
 9. **Separação em relação ao ADR-028** (licenciamento comunitário e comercial, PR #684): licença do software, assinatura institucional, taxas do marketplace e fundos dos territórios são fontes distintas, sem dupla incidência. A eventual base de royalties de operadores comerciais exclui o GMV dos comerciantes, as camadas deste ADR e os valores dos fundos. O nome "assinatura institucional" evita confusão com a licença do software.
+
+## Por que 4% + 3%
+
+A projeção de viabilidade comparou 3% + 4% com 4% + 3%, com o mesmo total de 7% para a loja. Com 4%, a plataforma cobre custos e retirada com cerca de 13 territórios maduros, em vez de 17, e aguenta melhor um ritmo de expansão mais lento. Cada território maduro recebe menos (3% em vez de 4%), mas passa a contar com uma plataforma sustentável. Projeções são hipóteses de planejamento; os pilotos ainda não geram receita.
 
 ## Consequências
 
@@ -66,10 +70,10 @@ Benchmark (detalhes no documento "Arah — Modelo econômico"): marketplaces bra
 
 ```
 Venda R$ 100 (padrão)
-├── Plataforma 3% ............................ R$ 3,00 (garantido)
-├── Território 4% ............................ R$ 4,00
-│   ├── com parceiro: parceiro R$ 2,00 + fundo R$ 2,00 (12 meses)
-│   └── sem parceiro: fundo R$ 4,00
+├── Plataforma 4% ............................ R$ 4,00 (garantido)
+├── Território 3% ............................ R$ 3,00
+│   ├── com parceiro: parceiro R$ 1,50 + fundo R$ 1,50 (12 meses)
+│   └── sem parceiro: fundo R$ 3,00
 ├── Custo do pagamento (Pix/cartão, a custo) . separado
 └── Loja recebe o restante
 ```

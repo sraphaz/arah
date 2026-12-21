@@ -20,7 +20,7 @@ abstract final class ArahColors {
   /// texto secundário
   static const Color fg2 = Color(0xFFA6AC9E);
   /// texto sutil
-  static const Color fg3 = Color(0xFF6B7164);
+  static const Color fg3 = Color(0xFF7E8577);
   /// acento verde
   static const Color canopy = Color(0xFFA6D6B9);
   static const Color canopySolid = Color(0xFF81C784);

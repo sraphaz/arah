@@ -14,10 +14,15 @@ import 'create_voting_screen.dart';
 import 'voting_labels.dart';
 
 /// Governança: votações do território (BFF governance/{territoryId}/votings).
+///
+/// Com [focusVotingId] (`/governance/votings/:id`, vindo de um cartão), mostra
+/// só aquela votação e um atalho para as outras; se ela não estiver na lista,
+/// mostra todas.
 class GovernanceScreen extends ConsumerWidget {
-  const GovernanceScreen({super.key, this.territoryId});
+  const GovernanceScreen({super.key, this.territoryId, this.focusVotingId});
 
   final String? territoryId;
+  final String? focusVotingId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -39,9 +44,10 @@ class GovernanceScreen extends ConsumerWidget {
 
     final state = ref.watch(governanceProvider(effectiveTerritoryId));
     final notifier = ref.read(governanceProvider(effectiveTerritoryId).notifier);
+    final focused = focusVotingId != null && state.votings.any((v) => v.id == focusVotingId);
 
     return ArahPage(
-      title: l10n.governance,
+      title: focused ? l10n.feedCtxVoting : l10n.governance,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openCreate(context, effectiveTerritoryId, null),
         icon: const Icon(Icons.how_to_vote_outlined),
@@ -50,11 +56,12 @@ class GovernanceScreen extends ConsumerWidget {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _StatusFilterBar(
-            selected: state.statusFilter,
-            onSelected: notifier.setStatusFilter,
-          ),
-          Expanded(child: _buildBody(context, ref, state, notifier)),
+          if (!focused)
+            _StatusFilterBar(
+              selected: state.statusFilter,
+              onSelected: notifier.setStatusFilter,
+            ),
+          Expanded(child: _buildBody(context, ref, state, notifier, focused: focused)),
         ],
       ),
     );
@@ -75,8 +82,9 @@ class GovernanceScreen extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     GovernanceState state,
-    GovernanceNotifier notifier,
-  ) {
+    GovernanceNotifier notifier, {
+    bool focused = false,
+  }) {
     final l10n = AppLocalizations.of(context)!;
 
     if (state.isLoading && state.votings.isEmpty) {
@@ -129,7 +137,7 @@ class GovernanceScreen extends ConsumerWidget {
             tone: ArahTone.neutral,
             child: Text(l10n.residentsOnlyVoteNotice, style: context.type.bodySm),
           ),
-        for (final voting in state.votings)
+        for (final voting in focused ? state.votings.where((v) => v.id == focusVotingId) : state.votings)
           _VotingCard(
             territoryId: notifier.territoryId ?? '',
             voting: voting,
@@ -167,6 +175,16 @@ class GovernanceScreen extends ConsumerWidget {
                 }
               }
             },
+          ),
+        if (focused)
+          ArahListItem(
+            key: const ValueKey('governance-see-all'),
+            leading: const ArahIconTile(symbol: 'how_to_vote', tone: ArahTone.alert),
+            title: l10n.votingsSeeAll,
+            trailing: const ArahChevron(),
+            onTap: () => Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
+              builder: (_) => GovernanceScreen(territoryId: notifier.territoryId),
+            )),
           ),
       ],
     );

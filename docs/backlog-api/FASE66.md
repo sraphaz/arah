@@ -2,7 +2,7 @@
 
 **Prioridade**: 🔴 P0 (onda 1) · 🟡 P1 (ondas 2 e 3)  
 **Depende de**: FASE55, FASE62  
-**Status**: 📝 Proposta (ADR-027 `proposed`)  
+**Status**: ✅ Aprovada para implementação (ADR-027 `accepted`, 2026-12-21)  
 **Spec**: [F66-modelo-economico](../specs/features/F66-modelo-economico.spec.yaml) · **ADR**: [ADR-027](../architecture/adrs/ADR-027-modelo-economico-duas-camadas.md)
 
 ---
@@ -13,8 +13,8 @@ Garantir a receita mínima da plataforma em todo território, separar a camada d
 
 ## Regra
 
-- **Plataforma**: 3% da venda, global, só a administração altera (aviso de 60 dias).
-- **Território**: 0% a 10% (padrão 4%), curadoria eleita.
+- **Plataforma**: 4% da venda, global, só a administração altera (aviso de 60 dias).
+- **Território**: 0% a 10% (padrão 3%), curadoria eleita.
 - **Parceiro local**: metade da camada do território dos negócios que trouxe, por 12 meses; sem parceiro, tudo ao fundo.
 - **Custo do pagamento**: à parte, a preço de custo, pago por quem vende.
 

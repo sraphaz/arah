@@ -4,6 +4,7 @@ using Arah.Application.Models;
 using Arah.Modules.Assets.Application.Interfaces;
 using Arah.Modules.Assets.Domain;
 using Arah.Domain.Feed;
+using Arah.Domain.Projects;
 using Arah.Modules.Map.Domain;
 
 namespace Arah.Application.Services;
@@ -21,6 +22,8 @@ public sealed class MapPinsService
     private readonly ITerritoryAssetRepository _assetRepository;
     private readonly IAssetGeoAnchorRepository _assetGeoAnchorRepository;
     private readonly IPostGeoAnchorRepository _postGeoAnchorRepository;
+    private readonly IProjectRepository? _projects;
+    private readonly ITerritoryMembershipRepository? _memberships;
 
     public MapPinsService(
         MapService mapService,
@@ -29,8 +32,12 @@ public sealed class MapPinsService
         TerritoryAssetService assetService,
         ITerritoryAssetRepository assetRepository,
         IAssetGeoAnchorRepository assetGeoAnchorRepository,
-        IPostGeoAnchorRepository postGeoAnchorRepository)
+        IPostGeoAnchorRepository postGeoAnchorRepository,
+        IProjectRepository? projects = null,
+        ITerritoryMembershipRepository? memberships = null)
     {
+        _projects = projects;
+        _memberships = memberships;
         _mapService = mapService;
         _feedService = feedService;
         _eventsService = eventsService;
@@ -102,6 +109,11 @@ public sealed class MapPinsService
                 cancellationToken);
 
             pins.AddRange(BuildEventPins(events));
+        }
+
+        if (filters.Projects)
+        {
+            pins.AddRange(await BuildProjectPinsAsync(territoryId, userId, cancellationToken));
         }
 
         return pins;
@@ -177,6 +189,11 @@ public sealed class MapPinsService
                 cancellationToken);
 
             pins.AddRange(BuildEventPins(eventsPaged.Items));
+        }
+
+        if (filters.Projects)
+        {
+            pins.AddRange(await BuildProjectPinsAsync(territoryId, userId, cancellationToken));
         }
 
         var ordered = pins.OrderBy(p => p.PinType).ToList();
@@ -278,6 +295,46 @@ public sealed class MapPinsService
 
         return pins;
     }
+
+    /// <summary>Projetos abertos com local, só para quem é do território (a mesma regra do projeto).</summary>
+    private async Task<List<MapPin>> BuildProjectPinsAsync(Guid territoryId, Guid? userId, CancellationToken cancellationToken)
+    {
+        if (_projects is null || _memberships is null || userId is null) return new List<MapPin>();
+        if (await _memberships.GetByUserAndTerritoryAsync(userId.Value, territoryId, cancellationToken) is null)
+            return new List<MapPin>();
+
+        // O limite vale para os projetos que entram no mapa, não para a página lida:
+        // percorre o território em páginas até juntar o limite (ou ler o teto de páginas).
+        var eligible = new List<Project>();
+        for (var page = 0; page < ProjectPinsMaxPages && eligible.Count < ProjectPinsLimit; page++)
+        {
+            var batch = await _projects.ListByTerritoryAsync(territoryId, page * ProjectPinsLimit, ProjectPinsLimit, cancellationToken);
+            eligible.AddRange(batch.Where(p => p.IsOpen && !p.HiddenByModeration && p.Location is not null));
+            if (batch.Count < ProjectPinsLimit) break;
+        }
+
+        return eligible
+            .Take(ProjectPinsLimit)
+            .Select(p => new MapPin(
+                "project",
+                p.Location!.Latitude,
+                p.Location.Longitude,
+                p.Title,
+                null,
+                null,
+                null,
+                null,
+                null,
+                p.Status.ToString().ToUpperInvariant(),
+                ProjectId: p.Id))
+            .ToList();
+    }
+
+    /// <summary>Até quantos projetos do território entram no mapa.</summary>
+    public const int ProjectPinsLimit = 200;
+
+    /// <summary>Teto de páginas lidas para achar projetos com local (protege territórios muito grandes).</summary>
+    public const int ProjectPinsMaxPages = 10;
 
     private static List<MapPin> BuildEventPins(IEnumerable<EventSummary> events)
     {

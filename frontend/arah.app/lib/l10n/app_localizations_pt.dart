@@ -7023,6 +7023,37 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get mapFilterProjects => 'Projetos';
+
+  @override
+  String get mapProject => 'Projeto do território';
+
+  @override
+  String get projectPlaceLabel => 'Onde acontece (opcional)';
+
+  @override
+  String get projectPlaceChoose => 'Escolher o lugar';
+
+  @override
+  String get projectPlaceHint => 'Com lugar, o projeto aparece no mapa';
+
+  @override
+  String get projectPlaceOnMap => 'Aparece no mapa';
+
+  @override
+  String get projectPlaceUnnamed => 'Lugar no mapa';
+
+  @override
+  String get projectPlaceRemove => 'Tirar o lugar';
+
+  @override
+  String get projectPlaceTitle => 'Onde o projeto acontece';
+
+  @override
+  String get projectPlaceLead => 'Escolha um dos lugares do mapa do território.';
+
+  @override
+  String get projectPlaceSaved => 'Lugar salvo. O projeto aparece no mapa.';
   String get chatAttachPhoto => 'Anexar foto';
 
   @override
@@ -7036,4 +7067,38 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get chatPhotoRemove => 'Tirar a foto';
+
+  @override
+  String feedCtxByOrganizes(String name) {
+    return '${name} organiza';
+  }
+
+  @override
+  String feedCtxByAsks(String name) {
+    return '${name} pede';
+  }
+
+  @override
+  String feedCtxByOffers(String name) {
+    return '${name} oferece';
+  }
+
+  @override
+  String feedCtxByTrades(String name) {
+    return '${name} propõe troca';
+  }
+
+  @override
+  String feedCtxByProposes(String name) {
+    return 'Proposto por ${name}';
+  }
+
+  @override
+  String get eventLinkMissing => 'Este evento não está mais na agenda.';
+
+  @override
+  String get eventsSeeAgenda => 'Ver a agenda';
+
+  @override
+  String get votingsSeeAll => 'Ver todas as votações';
 }

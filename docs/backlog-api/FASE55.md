@@ -27,7 +27,7 @@ Implementar o modelo de receita **open-core**: morador nunca paga; vender não e
 2. Comércio não paga para começar: taxa só sobre venda confirmada, sem mensalidade obrigatória
 3. Núcleo aberto — receita por operação, não paywall
 4. Transparência: taxa e split antes e depois do pagamento
-5. ~~Split prioriza implementador local e fundo do território~~ — substituído pela [ADR-027](../architecture/adrs/ADR-027-modelo-economico-duas-camadas.md) (proposta): camada da plataforma garantida (3%) + camada do território (0–10%), com parceiro local no lugar do implementador ([FASE66](./FASE66.md))
+5. ~~Split prioriza implementador local e fundo do território~~ — substituído pela [ADR-027](../architecture/adrs/ADR-027-modelo-economico-duas-camadas.md) (aceita em 2026-12-21): camada da plataforma garantida (3%) + camada do território (0–10%), com parceiro local no lugar do implementador ([FASE66](./FASE66.md))
 
 ---
 

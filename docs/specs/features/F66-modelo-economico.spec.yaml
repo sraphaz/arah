@@ -8,12 +8,13 @@ phase: FASE66
 intent: |
   Garantir a receita mínima da plataforma em todo território, dar ao território uma camada própria
   e transparente, e trocar o implementador (sem destinatário) por parceiros locais que ganham pelos
-  negócios que trazem. Decisão em ADR-027 (proposta).
+  negócios que trazem. Decisão em ADR-027 (aceita em 2026-12-21: plataforma 4% + território 3%).
 
 decisions_pending:
   - id: D1
-    question: "Valores padrão: plataforma 3%, território 4% (0–10%), parceiro 50% da camada do território por 12 meses, Loja+ R$ 40 com plataforma em 1,5%"
-    status: open
+    question: "Valores padrão das duas camadas e do parceiro"
+    decision: "Plataforma 4% (global) e território 0% a 10%, padrão 3%. Parceiro recebe 50% da camada do território dos negócios que trouxe, por 12 meses. Aprovado pelo fundador em 2026-12-21."
+    status: decided
   - id: D2
     question: "CNPJ da plataforma e conta de recebimento no provedor"
     status: open
@@ -23,12 +24,14 @@ decisions_pending:
   - id: D4
     question: "Período sem camada da plataforma para lojas novas (sim/não, limite)"
     status: open
+  - id: D5
+    question: "Formato do Loja+: desconto na camada da plataforma (metade, 2%) ou ferramentas sem desconto"
+    status: open
 
 acceptance:
-  # Onda 1 — garantir a plataforma e corrigir a divisão
   - id: AC-1
     when: "Quando uma venda é cotada num território sem configuração de taxa"
-    then: "o sistema deve aplicar os padrões globais (plataforma 3% + território 4%) e nunca taxa zero"
+    then: "o sistema deve aplicar os padrões globais (plataforma 4% + território 3%) e nunca taxa zero"
     status: pending
   - id: AC-2
     when: "Quando a curadoria altera a taxa do território"
@@ -74,7 +77,7 @@ acceptance:
     status: pending
   - id: AC-12
     when: "Quando a loja tem Loja+ ativa"
-    then: "a camada da plataforma nas vendas dela deve ser 1,5% e a mensalidade dividida R$ 30 plataforma / R$ 10 território"
+    then: "a camada da plataforma nas vendas dela deve ser a metade da padrão (2%) e a mensalidade dividida R$ 30 plataforma / R$ 10 território"
     status: pending
   - id: AC-13
     when: "Quando uma compra coletiva é organizada por morador sem lucro"

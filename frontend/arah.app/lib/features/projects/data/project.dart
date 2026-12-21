@@ -15,6 +15,25 @@ DateTime? _date(Object? v) => DateTime.tryParse(v?.toString() ?? '');
 List<Map<String, dynamic>> _maps(Object? v) =>
     v is List ? v.whereType<Map>().map((m) => Map<String, dynamic>.from(m)).toList() : const [];
 
+/// Onde o projeto acontece (põe o projeto no mapa).
+class ProjectLocation {
+  const ProjectLocation({required this.latitude, required this.longitude, this.label});
+
+  final double latitude;
+  final double longitude;
+  final String? label;
+
+  static ProjectLocation? fromJson(Object? raw) {
+    if (raw is! Map) return null;
+    final lat = raw['latitude'];
+    final lng = raw['longitude'];
+    if (lat is! num || lng is! num) return null;
+    return ProjectLocation(latitude: lat.toDouble(), longitude: lng.toDouble(), label: _text(raw['label']));
+  }
+
+  Map<String, dynamic> toJson() => {'latitude': latitude, 'longitude': longitude, if (label != null) 'label': label};
+}
+
 /// Uma etapa: `Planned`, `Now` ou `Done`.
 class ProjectStep {
   const ProjectStep({required this.title, required this.status});
@@ -54,6 +73,7 @@ class Project {
     this.steps = const [],
     this.createdAt,
     this.media = const [],
+    this.location,
   });
 
   final String id;
@@ -80,6 +100,9 @@ class Project {
   final List<MediaItem> media;
 
   String? get coverUrl => mediaCoverUrl(media);
+
+  /// Onde acontece; sem local, o projeto não aparece no mapa.
+  final ProjectLocation? location;
 
   bool get isForming => status == 'Forming';
   bool get isOpen => status == 'Forming' || status == 'Active';
@@ -110,6 +133,7 @@ class Project {
       steps: _maps(json['steps']).map(ProjectStep.fromJson).whereType<ProjectStep>().toList(),
       createdAt: _date(json['createdAtUtc']),
       media: MediaItem.listFrom(json['media']),
+      location: ProjectLocation.fromJson(json['location']),
     );
   }
 }

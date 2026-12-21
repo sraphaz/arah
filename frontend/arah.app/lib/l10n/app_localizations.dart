@@ -12981,6 +12981,71 @@ abstract class AppLocalizations {
   /// **'A primeira foto vira a capa. Até {count}.'**
   String mediaPhotosLimit(int count);
 
+  /// No description provided for @mapFilterProjects.
+  ///
+  /// In pt, this message translates to:
+  /// **'Projetos'**
+  String get mapFilterProjects;
+
+  /// No description provided for @mapProject.
+  ///
+  /// In pt, this message translates to:
+  /// **'Projeto do território'**
+  String get mapProject;
+
+  /// No description provided for @projectPlaceLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Onde acontece (opcional)'**
+  String get projectPlaceLabel;
+
+  /// No description provided for @projectPlaceChoose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher o lugar'**
+  String get projectPlaceChoose;
+
+  /// No description provided for @projectPlaceHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Com lugar, o projeto aparece no mapa'**
+  String get projectPlaceHint;
+
+  /// No description provided for @projectPlaceOnMap.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aparece no mapa'**
+  String get projectPlaceOnMap;
+
+  /// No description provided for @projectPlaceUnnamed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lugar no mapa'**
+  String get projectPlaceUnnamed;
+
+  /// No description provided for @projectPlaceRemove.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar o lugar'**
+  String get projectPlaceRemove;
+
+  /// No description provided for @projectPlaceTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Onde o projeto acontece'**
+  String get projectPlaceTitle;
+
+  /// No description provided for @projectPlaceLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha um dos lugares do mapa do território.'**
+  String get projectPlaceLead;
+
+  /// No description provided for @projectPlaceSaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lugar salvo. O projeto aparece no mapa.'**
+  String get projectPlaceSaved;
   /// No description provided for @chatAttachPhoto.
   ///
   /// In pt, this message translates to:
@@ -13010,6 +13075,54 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Tirar a foto'**
   String get chatPhotoRemove;
+
+  /// No description provided for @feedCtxByOrganizes.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} organiza'**
+  String feedCtxByOrganizes(String name);
+
+  /// No description provided for @feedCtxByAsks.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} pede'**
+  String feedCtxByAsks(String name);
+
+  /// No description provided for @feedCtxByOffers.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} oferece'**
+  String feedCtxByOffers(String name);
+
+  /// No description provided for @feedCtxByTrades.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} propõe troca'**
+  String feedCtxByTrades(String name);
+
+  /// No description provided for @feedCtxByProposes.
+  ///
+  /// In pt, this message translates to:
+  /// **'Proposto por {name}'**
+  String feedCtxByProposes(String name);
+
+  /// No description provided for @eventLinkMissing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este evento não está mais na agenda.'**
+  String get eventLinkMissing;
+
+  /// No description provided for @eventsSeeAgenda.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver a agenda'**
+  String get eventsSeeAgenda;
+
+  /// No description provided for @votingsSeeAll.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver todas as votações'**
+  String get votingsSeeAll;
 }
 
 class _AppLocalizationsDelegate

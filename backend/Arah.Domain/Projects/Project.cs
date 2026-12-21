@@ -1,5 +1,24 @@
 namespace Arah.Domain.Projects;
 
+/// <summary>Onde o projeto acontece (para o mapa). Nome curto, ex.: "Margem do Rio do Peixe, nas Lavras".</summary>
+public sealed record ProjectLocation(double Latitude, double Longitude, string? Label)
+{
+    public const int MaxLabelLength = 120;
+
+    /// <summary>Valida coordenadas e nome; devolve a versão limpa.</summary>
+    public static ProjectLocation Valid(double latitude, double longitude, string? label)
+    {
+        if (double.IsNaN(latitude) || latitude < -90 || latitude > 90)
+            throw new ArgumentException("Latitude must be between -90 and 90.", nameof(latitude));
+        if (double.IsNaN(longitude) || longitude < -180 || longitude > 180)
+            throw new ArgumentException("Longitude must be between -180 and 180.", nameof(longitude));
+        var clean = string.IsNullOrWhiteSpace(label) ? null : label.Trim();
+        if (clean is { Length: > MaxLabelLength })
+            throw new ArgumentException($"Location label must have up to {MaxLabelLength} characters.", nameof(label));
+        return new ProjectLocation(latitude, longitude, clean);
+    }
+}
+
 /// <summary>Uma etapa do projeto (sem prazo nem responsável: não é gerenciador corporativo).</summary>
 public sealed record ProjectStep(string Title, ProjectStepStatus Status)
 {
@@ -33,7 +52,8 @@ public sealed class Project
         IEnumerable<ProjectStep>? steps,
         bool hiddenByModeration,
         DateTime createdAtUtc,
-        DateTime updatedAtUtc)
+        DateTime updatedAtUtc,
+        ProjectLocation? location = null)
     {
         if (id == Guid.Empty) throw new ArgumentException("Id is required.", nameof(id));
         if (territoryId == Guid.Empty) throw new ArgumentException("Territory is required.", nameof(territoryId));
@@ -52,6 +72,7 @@ public sealed class Project
         HiddenByModeration = hiddenByModeration;
         CreatedAtUtc = createdAtUtc;
         UpdatedAtUtc = updatedAtUtc;
+        Location = location is null ? null : ProjectLocation.Valid(location.Latitude, location.Longitude, location.Label);
     }
 
     public Guid Id { get; }
@@ -66,6 +87,9 @@ public sealed class Project
     public DateTime CreatedAtUtc { get; }
     public DateTime UpdatedAtUtc { get; private set; }
 
+    /// <summary>Onde acontece; sem local, o projeto não aparece no mapa.</summary>
+    public ProjectLocation? Location { get; private set; }
+
     /// <summary>Aberto a participação e contribuições.</summary>
     public bool IsOpen => Status is ProjectStatus.Forming or ProjectStatus.Active;
 
@@ -78,6 +102,13 @@ public sealed class Project
         Title = validTitle;
         Goal = validGoal;
         Area = area;
+        UpdatedAtUtc = nowUtc;
+    }
+
+    /// <summary>Define ou tira (null) o local do projeto.</summary>
+    public void SetLocation(ProjectLocation? location, DateTime nowUtc)
+    {
+        Location = location is null ? null : ProjectLocation.Valid(location.Latitude, location.Longitude, location.Label);
         UpdatedAtUtc = nowUtc;
     }
 

@@ -72,7 +72,7 @@ Avisos (padrão `DemandNotificationEvent`): ativação, novo compromisso, compro
 
 Projeto é dono de mídia (`MediaOwnerType.Project`, rota `api/v1/media/owners/project/{id}`): até 10 itens e 1 vídeo, a primeira foto é a capa. Só a organização troca, enquanto o projeto está em formação ou em andamento (`ProjectMediaOwnerResolver`). Lista e detalhe trazem o campo `media`. No app: fotos ao propor, capa no cartão, carrossel no detalhe e "Pôr fotos"/"Editar fotos" para a organização (mesmos componentes de pedidos e compras coletivas).
 
-Mapa: a camada "Projetos" depende de o projeto ter lugar (ligação com lugar/asset, onda 2 da spec "Integrações"); até lá o projeto não aparece no mapa.
+Mapa: o projeto pode ter **local** (`ProjectLocation`: latitude, longitude e nome; migração `20261221180000_AddProjectLocation`). Ao propor ou depois, a organização escolhe um dos lugares do mapa do território (`PUT/DELETE {id}/location`). `map/pins` ganha o tipo `project` (abertos, com local, só para quem é do território), e o app mostra a camada "Projetos" com filtro próprio e toque que abre o projeto.
 
 ## BFF
 
@@ -91,6 +91,7 @@ Mapa: a camada "Projetos" depende de o projeto ter lugar (ligação com lugar/as
 1. **Backend núcleo** ✅ (PR desta onda): agregado, participantes, etapas, necessidades, compromissos, histórico e avisos; InMemory + Postgres (SQL, migração `20261221120000_AddTerritoryProjects`); controller; jornada BFF `projects`; testes de serviço (AC 1–8, 13, 14).
 2. **Integrações e transparência**: ligações com evento/post/asset, orçamento, evidências, indicadores, aprendizados, histórico, avisos (AC 9–12).
 3. **BFF + matriz** (AC 14).
-4. **App** — parte 1 ✅: lista, detalhe, oferecer, criar, Meu Território (com testes de widget); fotos ✅ (API + app); parte 2: feed ✅ e smoke ✅; mapa junto com o lugar do projeto (onda 2).
+4. **App** — parte 1 ✅: lista, detalhe, oferecer, criar, Meu Território (com testes de widget); fotos ✅ (API + app); parte 2: feed ✅, smoke ✅ e mapa ✅ (local do projeto).
+5. **LGPD** ✅: exportação dos projetos em que a pessoa aparece (`CommunityExportData.Projects`) e exclusão de conta (`ProjectService.RetireAccountAsync`: retira ofertas de ajuda com aviso à organização, deixa de seguir, passa a organização à participação mais antiga ou encerra o projeto sem mais ninguém; seguro para repetir). Substitui a parte LGPD do PR #663, fechado na reconciliação.
 
 Cada onda é um PR com `Spec-Id: F63-projetos-territorio`.

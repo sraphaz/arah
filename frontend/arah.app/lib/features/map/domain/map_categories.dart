@@ -7,7 +7,7 @@ import '../data/models/map_pin.dart';
 
 /// Grupos de filtro do mapa (chips no topo, como no Google Maps). Cada lugar entra num grupo pelo
 /// tipo específico (`kind`, vindo da API: cachoeira, comida, hospedagem...).
-enum MapCategory { nature, food, lodging, shopping, health, services, tours, alerts, events }
+enum MapCategory { nature, food, lodging, shopping, health, services, tours, alerts, events, projects }
 
 /// Como cada grupo aparece no chip: ícone, cor e nome.
 class MapCategoryStyle {
@@ -35,6 +35,7 @@ final mapCategoryStyles = <MapCategoryStyle>[
   MapCategoryStyle(MapCategory.tours, 'star', ArahTone.event, (l) => l.mapFilterTours, 'attraction'),
   MapCategoryStyle(MapCategory.alerts, 'warning', ArahTone.alert, (l) => l.mapFilterAlerts, 'alert'),
   MapCategoryStyle(MapCategory.events, 'event', ArahTone.event, (l) => l.mapFilterEvents, 'event'),
+  MapCategoryStyle(MapCategory.projects, 'handshake', ArahTone.canopy, (l) => l.mapFilterProjects, 'project'),
 ];
 
 /// Tipo específico → grupo do filtro.
@@ -70,6 +71,8 @@ MapCategory? mapCategoryOf(MapPin pin) {
       return MapCategory.alerts;
     case 'event':
       return MapCategory.events;
+    case 'project':
+      return MapCategory.projects;
   }
   return _kindCategory[pin.visualType.toLowerCase()];
 }

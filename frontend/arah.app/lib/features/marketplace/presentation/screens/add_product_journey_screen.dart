@@ -69,6 +69,15 @@ class _AddProductJourneyScreenState
     if (_isEdit) {
       _loadingEdit = true;
       WidgetsBinding.instance.addPostFrameCallback((_) => _loadExisting());
+    } else {
+      // Aberto direto de "Criar → Vender", sem passar pelo Mercado: a loja ainda não foi carregada.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final market = ref.read(marketplaceProvider);
+        if (market.myStore == null && !market.isStoreLoading) {
+          ref.read(marketplaceProvider.notifier).loadMyStore();
+        }
+      });
     }
   }
 
@@ -302,9 +311,10 @@ class _AddProductJourneyScreenState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final store = ref.watch(marketplaceProvider).myStore;
+    final market = ref.watch(marketplaceProvider);
+    final store = market.myStore;
 
-    if (_loadingEdit) {
+    if (_loadingEdit || (store == null && !_isEdit && market.isStoreLoading)) {
       return const Scaffold(body: Center(child: ArahLoadingIndicator()));
     }
 

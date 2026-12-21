@@ -9,6 +9,13 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Alterado — Refinamentos da B, parte 1 (2026-12-21)
+
+- Criar: cada intenção abre o formulário dela — Oferecer e Pedir abrem a folha de pedido/oferta já no modo certo, Troca abre a folha de troca, Evento abre `/events/new`, Vender abre o cadastro de produto; publicado, o pedido abre direto.
+- Cartões do feed e "Precisa de você": evento abre o próprio evento (`/events/:id`) e votação abre a própria votação (`/governance/votings/:id`, com atalho "Ver todas as votações"), sem passar pela lista.
+- Cartões do feed mostram quem está por trás (avatar e "Fulano organiza / pede / oferece / propõe troca", "Proposto por").
+- Contraste: `fg3` (texto sutil) passa de #6B7164 para #7E8577 (4,55:1 sobre `card`, AA).
+
 ### Design — Refinamentos da B após benchmark (2026-12-21)
 
 - Quadros comparativos (main × proposta) e plano em `design/redesign-territorio-vivo/entregas/refinamentos-benchmark/`: Meu Território vivo, diretório pesquisável, Criar direto no formulário, cartões com autor e destino na entidade, projeto com "O que falta" no topo, contraste de `fg3` e reconciliação dos PRs paralelos (#659–#665). Só proposta; app sem mudança.

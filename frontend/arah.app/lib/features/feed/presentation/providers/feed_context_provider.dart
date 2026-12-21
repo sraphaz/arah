@@ -23,6 +23,7 @@ class FeedContextItem {
     this.progress,
     this.progressLabel,
     this.imageUrl,
+    this.authorName,
   });
 
   final FeedContextKind kind;
@@ -38,6 +39,9 @@ class FeedContextItem {
 
   /// Capa da entidade (primeira foto), quando houver.
   final String? imageUrl;
+
+  /// Quem organiza, pede, oferece ou propõe (aparece com avatar no cartão).
+  final String? authorName;
 }
 
 /// Itens contextuais do território: próximos eventos, votações abertas,
@@ -57,7 +61,8 @@ final feedContextItemsProvider =
             subtitle: e.locationLabel,
             date: e.startsAtUtc.toLocal(),
             imageUrl: e.coverUrl,
-            route: '/events?$tq',
+            authorName: e.createdByDisplayName,
+            route: '/events/${e.id}?$tq',
           ))
       .toList();
 
@@ -68,7 +73,7 @@ final feedContextItemsProvider =
             id: v.id,
             title: v.title,
             subtitle: v.description.isEmpty ? null : v.description,
-            route: '/governance?$tq',
+            route: '/governance/votings/${v.id}?$tq',
           ))
       .toList();
 
@@ -81,7 +86,7 @@ final feedContextItemsProvider =
             kind: FeedContextKind.groupBuy,
             id: g.id,
             title: g.title,
-            subtitle: g.organizerName.isEmpty ? null : g.organizerName,
+            authorName: g.organizerName,
             progress: (g.totalQuantity / g.goalQuantity).clamp(0, 1).toDouble(),
             progressLabel: '${g.totalQuantity}/${g.goalQuantity} ${g.unit}',
             imageUrl: mediaCoverUrl(g.media),
@@ -102,7 +107,8 @@ final feedContextItemsProvider =
             },
             id: d.id,
             title: d.title,
-            subtitle: d.creatorName.isEmpty ? null : d.creatorName,
+            subtitle: d.description.isEmpty ? null : d.description,
+            authorName: d.creatorName,
             imageUrl: mediaCoverUrl(d.media),
             route: '/demands/${d.id}',
           ))
@@ -118,6 +124,7 @@ final feedContextItemsProvider =
             subtitle: p.goal.isEmpty ? null : p.goal,
             progress: p.steps.isEmpty ? null : p.progressPercent / 100,
             imageUrl: p.coverUrl,
+            authorName: p.creatorName,
             route: '/projects/${p.id}',
           ))
       .toList();

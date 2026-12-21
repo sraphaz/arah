@@ -9,7 +9,8 @@ import '../providers/feed_context_provider.dart';
 
 /// Cartão contextual do feed (ADR-026): mesma moldura dos posts, com o tipo
 /// da entidade, um bloco de domínio (data, progresso) e a ação de participar
-/// com verbo próprio. O toque leva à jornada que já existe.
+/// com verbo próprio. Mostra quem está por trás (avatar e nome) e o toque
+/// abre a própria entidade (evento, votação, projeto…), não a lista.
 class FeedContextCard extends StatelessWidget {
   const FeedContextCard({super.key, required this.item});
 
@@ -34,6 +35,7 @@ class FeedContextCard extends StatelessWidget {
     final subtitle = item.subtitle;
     final progress = item.progress;
     final image = item.imageUrl;
+    final author = item.authorName;
 
     return ArahCard(
       key: ValueKey('feed-context-${item.kind.name}-${item.id}'),
@@ -44,6 +46,24 @@ class FeedContextCard extends StatelessWidget {
         children: [
           ArahBadge(label, tone: tone, symbol: symbol),
           const SizedBox(height: ArahSpace.md),
+          if (author != null && author.trim().isNotEmpty) ...[
+            Row(
+              key: ValueKey('feed-context-author-${item.id}'),
+              children: [
+                ArahAvatar(name: author, size: 24),
+                const SizedBox(width: ArahSpace.sm),
+                Expanded(
+                  child: Text(
+                    feedContextAuthorLine(l10n, item.kind, author.trim()),
+                    style: context.type.meta,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: ArahSpace.sm),
+          ],
           if (image != null) ...[
             ClipRRect(
               key: ValueKey('feed-context-image-${item.id}'),
@@ -99,3 +119,13 @@ class FeedContextCard extends StatelessWidget {
     );
   }
 }
+
+/// "Fulano organiza", "Fulana pede"… — quem está por trás do cartão.
+String feedContextAuthorLine(AppLocalizations l10n, FeedContextKind kind, String name) => switch (kind) {
+      FeedContextKind.event || FeedContextKind.groupBuy => l10n.feedCtxByOrganizes(name),
+      FeedContextKind.need => l10n.feedCtxByAsks(name),
+      FeedContextKind.offer => l10n.feedCtxByOffers(name),
+      FeedContextKind.trade => l10n.feedCtxByTrades(name),
+      FeedContextKind.project => l10n.feedCtxByProposes(name),
+      FeedContextKind.voting => name,
+    };

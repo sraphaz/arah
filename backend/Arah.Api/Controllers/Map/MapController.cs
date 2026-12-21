@@ -303,7 +303,8 @@ public sealed class MapController : ControllerBase
             pin.Status,
             pin.AssetType,
             pin.AssetSubtype,
-            pin.Kind);
+            pin.Kind,
+            pin.ProjectId);
 
     private static IReadOnlyList<string>? ParseCsv(string? raw)
     {

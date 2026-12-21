@@ -21,6 +21,8 @@ public sealed class MapPinsService
     private readonly ITerritoryAssetRepository _assetRepository;
     private readonly IAssetGeoAnchorRepository _assetGeoAnchorRepository;
     private readonly IPostGeoAnchorRepository _postGeoAnchorRepository;
+    private readonly IProjectRepository? _projects;
+    private readonly ITerritoryMembershipRepository? _memberships;
 
     public MapPinsService(
         MapService mapService,
@@ -29,8 +31,12 @@ public sealed class MapPinsService
         TerritoryAssetService assetService,
         ITerritoryAssetRepository assetRepository,
         IAssetGeoAnchorRepository assetGeoAnchorRepository,
-        IPostGeoAnchorRepository postGeoAnchorRepository)
+        IPostGeoAnchorRepository postGeoAnchorRepository,
+        IProjectRepository? projects = null,
+        ITerritoryMembershipRepository? memberships = null)
     {
+        _projects = projects;
+        _memberships = memberships;
         _mapService = mapService;
         _feedService = feedService;
         _eventsService = eventsService;
@@ -102,6 +108,11 @@ public sealed class MapPinsService
                 cancellationToken);
 
             pins.AddRange(BuildEventPins(events));
+        }
+
+        if (filters.Projects)
+        {
+            pins.AddRange(await BuildProjectPinsAsync(territoryId, userId, cancellationToken));
         }
 
         return pins;
@@ -177,6 +188,11 @@ public sealed class MapPinsService
                 cancellationToken);
 
             pins.AddRange(BuildEventPins(eventsPaged.Items));
+        }
+
+        if (filters.Projects)
+        {
+            pins.AddRange(await BuildProjectPinsAsync(territoryId, userId, cancellationToken));
         }
 
         var ordered = pins.OrderBy(p => p.PinType).ToList();
@@ -278,6 +294,34 @@ public sealed class MapPinsService
 
         return pins;
     }
+
+    /// <summary>Projetos abertos com local, só para quem é do território (a mesma regra do projeto).</summary>
+    private async Task<List<MapPin>> BuildProjectPinsAsync(Guid territoryId, Guid? userId, CancellationToken cancellationToken)
+    {
+        if (_projects is null || _memberships is null || userId is null) return new List<MapPin>();
+        if (await _memberships.GetByUserAndTerritoryAsync(userId.Value, territoryId, cancellationToken) is null)
+            return new List<MapPin>();
+
+        var projects = await _projects.ListByTerritoryAsync(territoryId, 0, ProjectPinsLimit, cancellationToken);
+        return projects
+            .Where(p => p.IsOpen && !p.HiddenByModeration && p.Location is not null)
+            .Select(p => new MapPin(
+                "project",
+                p.Location!.Latitude,
+                p.Location.Longitude,
+                p.Title,
+                null,
+                null,
+                null,
+                null,
+                null,
+                p.Status.ToString().ToUpperInvariant(),
+                ProjectId: p.Id))
+            .ToList();
+    }
+
+    /// <summary>Até quantos projetos do território entram no mapa.</summary>
+    public const int ProjectPinsLimit = 200;
 
     private static List<MapPin> BuildEventPins(IEnumerable<EventSummary> events)
     {

@@ -9,7 +9,8 @@ public readonly record struct MapPinFilters(
     bool Alerts,
     bool Posts,
     bool Media,
-    bool Events)
+    bool Events,
+    bool Projects = false)
 {
     /// <summary>
     /// Interpreta a lista CSV de tipos. Vazio/ausente habilita todos os tipos.
@@ -23,14 +24,15 @@ public readonly record struct MapPinFilters(
             Alerts: typeSet.Contains("alert"),
             Posts: typeSet.Contains("post"),
             Media: typeSet.Contains("media"),
-            Events: typeSet.Contains("event"));
+            Events: typeSet.Contains("event"),
+            Projects: typeSet.Contains("project"));
     }
 
     private static IReadOnlyCollection<string> ParseTypes(string? types)
     {
         if (string.IsNullOrWhiteSpace(types))
         {
-            return new HashSet<string>(new[] { "post", "media", "entity", "alert", "asset", "event" });
+            return new HashSet<string>(new[] { "post", "media", "entity", "alert", "asset", "event", "project" });
         }
 
         return new HashSet<string>(

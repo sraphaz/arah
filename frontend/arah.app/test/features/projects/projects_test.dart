@@ -3,6 +3,8 @@ import 'dart:typed_data';
 import 'package:arah_app/core/network/api_exception.dart';
 import 'package:arah_app/core/providers/territory_provider.dart';
 import 'package:arah_app/core/theme/app_theme.dart';
+import 'package:arah_app/features/map/data/models/map_pin.dart';
+import 'package:arah_app/features/map/presentation/providers/map_pins_provider.dart';
 import 'package:arah_app/features/media/data/media_item.dart';
 import 'package:arah_app/features/media/data/repositories/media_repository.dart';
 import 'package:arah_app/features/media/presentation/media_draft.dart';
@@ -72,6 +74,12 @@ class _FakeProjects implements ProjectsRepository {
   }
 
   @override
+  Future<ProjectDetail> setLocation(String projectId, ProjectLocation? location) async {
+    calls.add('location:$projectId:${location?.label ?? '-'}:${location?.latitude ?? ''}');
+    return detail!;
+  }
+
+  @override
   Future<ProjectDetail> join(String projectId) async {
     calls.add('join:$projectId');
     return detail!;
@@ -134,6 +142,9 @@ const _need = ProjectNeed(id: 'n1', title: 'Mudas nativas', kind: 'Material', re
 
 Widget _app(_FakeProjects repo, Widget home, {String role = 'RESIDENT'}) => ProviderScope(
       overrides: [
+        mapPinsProvider.overrideWith((ref, query) async => const [
+              MapPin(pinType: 'entity', latitude: -22.59, longitude: -46.53, title: 'Ponte das Lavras', entityId: 'e1'),
+            ]),
         projectsRepositoryProvider.overrideWithValue(repo),
         selectedTerritoryIdValueProvider.overrideWithValue('t1'),
         membershipProvider.overrideWith((ref) => _FakeMembershipNotifier(
@@ -369,5 +380,52 @@ void main() {
     media.calls.clear();
     await container.read(projectsActionsProvider).saveMedia('p1', draft);
     expect(media.calls, isEmpty, reason: 'sem mudança, não chama a API');
+  });
+
+  test('local do projeto vem da API (e sem coordenadas não há local)', () {
+    final p = Project.fromJson({
+      'id': 'p1',
+      'title': 'Horta',
+      'location': {'latitude': -22.59, 'longitude': -46.53, 'label': 'Escola'},
+    })!;
+    expect(p.location!.label, 'Escola');
+    expect(p.location!.toJson(), {'latitude': -22.59, 'longitude': -46.53, 'label': 'Escola'});
+    expect(Project.fromJson({'id': 'p2', 'title': 'X', 'location': {'label': 'sem'}})!.location, isNull);
+  });
+
+  testWidgets('a organização escolhe onde o projeto acontece', (tester) async {
+    _tall(tester);
+    final repo = _FakeProjects(detail: ProjectDetail(project: _project(participant: true, organizer: true)));
+    await tester.pumpWidget(_app(repo, const ProjectDetailScreen(projectId: 'p1')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Escolher o lugar'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('project-place')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ponte das Lavras'));
+    await tester.pumpAndSettle();
+
+    expect(repo.calls, contains('location:p1:Ponte das Lavras:-22.59'));
+  });
+
+  testWidgets('visitante vê o lugar, sem trocar', (tester) async {
+    _tall(tester);
+    final located = Project(
+      id: 'p1',
+      territoryId: 't1',
+      title: 'Mata ciliar',
+      goal: 'Replantar',
+      area: 'Regeneration',
+      status: 'Active',
+      creatorName: 'Joana',
+      location: const ProjectLocation(latitude: -22.59, longitude: -46.53, label: 'Margem nas Lavras'),
+    );
+    final repo = _FakeProjects(detail: ProjectDetail(project: located));
+    await tester.pumpWidget(_app(repo, const ProjectDetailScreen(projectId: 'p1'), role: 'VISITOR'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Margem nas Lavras'), findsOneWidget);
+    expect(find.text('Aparece no mapa'), findsOneWidget);
+    expect(find.byKey(const ValueKey('project-place-clear')), findsNothing);
   });
 }

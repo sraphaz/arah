@@ -12,6 +12,9 @@ String? mapPinDeepLink(MapPin pin, {String? territoryId}) {
   switch (pin.pinType.toLowerCase()) {
     case 'event':
       return hasTid ? '/events?territoryId=$territoryId' : '/events';
+    case 'project':
+      final projectId = pin.projectId;
+      return projectId == null || projectId.isEmpty ? '/projects' : '/projects/$projectId';
     case 'asset':
       return '/assets';
     case 'alert':

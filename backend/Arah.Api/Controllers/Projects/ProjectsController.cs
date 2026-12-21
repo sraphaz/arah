@@ -76,7 +76,9 @@ public sealed class ProjectsController : ControllerBase
 
         var result = await _projects.CreateAsync(
             userId.Value,
-            new CreateProjectInput(request.TerritoryId, request.Title ?? string.Empty, request.Goal ?? string.Empty, area, steps),
+            new CreateProjectInput(
+                request.TerritoryId, request.Title ?? string.Empty, request.Goal ?? string.Empty, area, steps,
+                request.Location is null ? null : new ProjectLocation(request.Location.Latitude, request.Location.Longitude, request.Location.Label)),
             cancellationToken);
         if (!result.IsSuccess) return Failure(result.Error!.Value, result.Message);
 
@@ -127,6 +129,19 @@ public sealed class ProjectsController : ControllerBase
     [EnableRateLimiting("write")]
     public Task<IActionResult> Unfollow(Guid projectId, CancellationToken cancellationToken) =>
         DetailAsync((u, ct) => _projects.SetFollowingAsync(u, projectId, false, ct), cancellationToken);
+
+    /// <summary>Define onde o projeto acontece; com local, ele aparece no mapa (organização).</summary>
+    [HttpPut("{projectId:guid}/location")]
+    [EnableRateLimiting("write")]
+    public Task<IActionResult> SetLocation(Guid projectId, [FromBody] ProjectLocationRequest request, CancellationToken cancellationToken) =>
+        DetailAsync((u, ct) => _projects.SetLocationAsync(
+            u, projectId, new ProjectLocation(request.Latitude, request.Longitude, request.Label), ct), cancellationToken);
+
+    /// <summary>Tira o local (o projeto sai do mapa) (organização).</summary>
+    [HttpDelete("{projectId:guid}/location")]
+    [EnableRateLimiting("write")]
+    public Task<IActionResult> ClearLocation(Guid projectId, CancellationToken cancellationToken) =>
+        DetailAsync((u, ct) => _projects.SetLocationAsync(u, projectId, null, ct), cancellationToken);
 
     /// <summary>Troca as etapas (organização).</summary>
     [HttpPut("{projectId:guid}/steps")]
@@ -297,7 +312,8 @@ public sealed class ProjectsController : ControllerBase
             summary.ParticipantCount, summary.OpenNeedCount, summary.ProgressPercent,
             summary.IsParticipant, summary.IsOrganizer, summary.IsFollowing,
             p.Steps.Select(s => new ProjectStepResponse(s.Title, s.Status.ToString())).ToList(),
-            p.CreatedAtUtc, p.UpdatedAtUtc, MediaItemResponse.For(media, p.Id));
+            p.CreatedAtUtc, p.UpdatedAtUtc, MediaItemResponse.For(media, p.Id),
+            p.Location is null ? null : new ProjectLocationResponse(p.Location.Latitude, p.Location.Longitude, p.Location.Label));
     }
 
     private static ProjectDetailResponse ToResponse(

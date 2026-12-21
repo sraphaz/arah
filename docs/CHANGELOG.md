@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Projetos no mapa (FASE63) (2026-12-21)
+
+- API: local opcional do projeto (latitude, longitude e nome) ao propor ou por `PUT/DELETE api/v1/projects/{id}/location` (organização); migração `20261221180000_AddProjectLocation`.
+- `map/pins`: tipo `project` para projetos abertos com local, só para quem é do território.
+- App: "Onde acontece" ao propor e no detalhe (escolha entre os lugares do mapa); filtro "Projetos" no mapa e toque que abre o projeto.
+
 ### Adicionado — Cartões contextuais no feed (2026-12-20)
 
 - App: o feed intercala cartões de eventos próximos, votações abertas, compras coletivas e pedidos/ofertas/trocas do território (depois do 2º post e a cada 3 posts), cada um com o tipo, um bloco de domínio (data, progresso) e a ação com verbo próprio (Participar, Votar, Entrar na compra, Posso ajudar, Tenho interesse, Propor troca). Com filtro ativo, só publicações. Feed vazio mostra o que já acontece no território (ADR-026).

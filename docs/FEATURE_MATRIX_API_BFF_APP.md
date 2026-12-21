@@ -65,7 +65,7 @@ O **BFF** expõe tudo sob `/api/v2/journeys/<jornada>/<path>` e faz proxy para a
 | **Coupons** (validar cupom) | ✅ | ✅ | ✅ | App: cupom validado antes de assinar. |
 | **Analytics** (números do território) | ✅ | ✅ | ✅ | App: métricas dos últimos 30 dias. |
 | **Demands** (demandas, ofertas e trocas) | ✅ | ✅ | ✅ | App: pedir, oferecer, trocar, escolher, concluir; fotos e vídeo. |
-| **Projects** (projetos do território, FASE63) | ✅ | ✅ | 🟡 | App: lista (Perto · Participo), detalhe com etapas e o que falta, oferecer ajuda, propor (Criar → Projeto), organização acrescenta necessidades e confirma ajuda; "Precisa de você" em Meu Território. Feed e mapa na próxima onda. |
+| **Projects** (projetos do território, FASE63) | ✅ | ✅ | 🟡 | App: lista (Perto · Participo), detalhe com etapas e o que falta, oferecer ajuda, propor (Criar → Projeto), organização acrescenta necessidades e confirma ajuda; "Precisa de você" em Meu Território. Fotos, cartão no feed e camada no mapa (local do projeto). |
 | **Group-buys** (compra coletiva) | ✅ | ✅ | ✅ | App: rodadas com meta e faixas, entrar, fechar, cancelar. |
 | **Stays** (hospedagem) | ✅ | ✅ | ✅ | App: anunciar, reservar em três passos, aceitar, check-in e check-out. |
 | **Deliveries** (entregas entre vizinhos) | ✅ | ✅ | ✅ | App: entregadores, pedir, aceitar, retirar, entregar. |

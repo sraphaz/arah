@@ -7021,4 +7021,37 @@ class AppLocalizationsPt extends AppLocalizations {
   String mediaPhotosLimit(int count) {
     return 'A primeira foto vira a capa. Até ${count}.';
   }
+
+  @override
+  String get mapFilterProjects => 'Projetos';
+
+  @override
+  String get mapProject => 'Projeto do território';
+
+  @override
+  String get projectPlaceLabel => 'Onde acontece (opcional)';
+
+  @override
+  String get projectPlaceChoose => 'Escolher o lugar';
+
+  @override
+  String get projectPlaceHint => 'Com lugar, o projeto aparece no mapa';
+
+  @override
+  String get projectPlaceOnMap => 'Aparece no mapa';
+
+  @override
+  String get projectPlaceUnnamed => 'Lugar no mapa';
+
+  @override
+  String get projectPlaceRemove => 'Tirar o lugar';
+
+  @override
+  String get projectPlaceTitle => 'Onde o projeto acontece';
+
+  @override
+  String get projectPlaceLead => 'Escolha um dos lugares do mapa do território.';
+
+  @override
+  String get projectPlaceSaved => 'Lugar salvo. O projeto aparece no mapa.';
 }

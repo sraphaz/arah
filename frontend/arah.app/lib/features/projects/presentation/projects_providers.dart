@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers/app_providers.dart';
 import '../../media/presentation/media_draft.dart';
+import '../../map/presentation/providers/map_pins_provider.dart';
 import '../../media/presentation/media_providers.dart';
 import '../data/project.dart';
 import '../data/projects_repository.dart';
@@ -55,8 +56,12 @@ class ProjectsActions {
     required String goal,
     String area = 'Other',
     List<ProjectStep> steps = const [],
+    ProjectLocation? location,
   }) =>
-      _after(_repo.create(territoryId: territoryId, title: title, goal: goal, area: area, steps: steps));
+      _after(_repo.create(territoryId: territoryId, title: title, goal: goal, area: area, steps: steps, location: location));
+
+  Future<ProjectDetail> setLocation(String projectId, ProjectLocation? location) =>
+      _after(_repo.setLocation(projectId, location));
 
   Future<ProjectDetail> join(String projectId) => _after(_repo.join(projectId));
 
@@ -105,6 +110,8 @@ class ProjectsActions {
     _ref.invalidate(projectCommitmentsProvider(projectId));
     _ref.invalidate(projectsListProvider);
     _ref.invalidate(projectsNeedingHelpProvider);
+    // Local novo ou retirado: o mapa mostra o projeto no lugar certo.
+    _ref.invalidate(mapPinsProvider);
   }
 }
 

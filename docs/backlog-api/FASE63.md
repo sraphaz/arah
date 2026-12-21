@@ -1,10 +1,10 @@
 # Fase 63: Projetos do território
 
-**Spec**: [`F63-projetos-territorio`](../specs/features/F63-projetos-territorio.spec.yaml) (draft — decisões D1–D5 a confirmar)
+**Spec**: [`F63-projetos-territorio`](../specs/features/F63-projetos-territorio.spec.yaml) (active — decisões D1–D5 confirmadas em 2026-12-20)
 **Origem**: alternativa B aprovada em 2026-12-20 ([ADR-026](../architecture/adrs/ADR-026-navegacao-territorio-vivo.md), [proposta](../../design/redesign-territorio-vivo/PROPOSTA.md) §8, onda 3)
 **Depende de**: F14 (membros e moderação), F10 (mídia), eventos, F19 (demandas — padrão de implementação)
 **Relaciona-se com**: FASE56 (transparência), FASE61 (capital territorial — dinheiro fica lá), F24 (saúde do território — observações que viram projeto)
-**Status**: ⏳ Spec em revisão
+**Status**: 🔄 Em implementação
 
 ---
 

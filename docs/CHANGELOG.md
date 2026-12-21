@@ -25,7 +25,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ### Adicionado — Spec FASE63 Projetos do território (2026-12-20)
 
-- `docs/specs/features/F63-projetos-territorio.spec.yaml` (draft) e `docs/backlog-api/FASE63.md`: modelo de domínio, API, BFF, app, 19 critérios de aceite e cinco decisões a confirmar (D1–D5). Onda 3 da alternativa B (ADR-026).
+- `docs/specs/features/F63-projetos-territorio.spec.yaml` e `docs/backlog-api/FASE63.md`: modelo de domínio, API, BFF, app, 19 critérios de aceite e as decisões D1–D5 confirmadas. Onda 3 da alternativa B (ADR-026).
 
 ### Corrigido — Mercado da demonstração aparece na hora (2026-12-19)
 

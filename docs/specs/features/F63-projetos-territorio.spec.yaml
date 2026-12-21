@@ -1,8 +1,8 @@
 id: F63-projetos-territorio
-version: "0.1.0"
+version: "1.0.0"
 title: "FASE63 — Projetos do território (juntar pessoas, recursos e etapas em torno de algo concreto)"
 owner: backend
-status: draft
+status: active
 phase: FASE63
 
 intent: |
@@ -16,23 +16,23 @@ intent: |
   nesta fase (doações e fundo ficam com a FASE61).
   Origem: alternativa B aprovada (ADR-026, design/redesign-territorio-vivo/PROPOSTA.md §8, onda 3).
 
-# Decisões propostas — a confirmar com o humano (clarify) antes de virar `active`.
+# Decisões confirmadas pelo humano em 2026-12-20 (clarify).
 decisions:
   - id: D1
     question: "Quem pode propor um projeto?"
-    proposal: "Qualquer morador verificado do território. O projeto nasce 'em formação' e fica ativo quando 3 pessoas aderem (número fixo nesta fase)."
+    decision: "Qualquer morador verificado do território. O projeto nasce 'em formação' e fica ativo quando 3 pessoas aderem (número fixo nesta fase)."
   - id: D2
     question: "Precisa de aprovação da curadoria?"
-    proposal: "Não. Curadoria pode ocultar ou encerrar um projeto pela moderação que já existe (F14), com motivo registrado."
+    decision: "Não. Curadoria pode ocultar ou encerrar um projeto pela moderação que já existe (F14), com motivo registrado."
   - id: D3
     question: "O que visitantes podem fazer?"
-    proposal: "Ver, seguir e oferecer ajuda. Só moradores aderem como participantes e organizam."
+    decision: "Ver, seguir e oferecer ajuda. Só moradores aderem como participantes e organizam."
   - id: D4
     question: "Orçamento envolve dinheiro?"
-    proposal: "Só transparência: orçamento declarado por item, gastos com comprovante (foto/PDF) e valor arrecadado declarado. Sem pagamento nem custódia."
+    decision: "Só transparência: orçamento declarado por item, gastos com comprovante (foto/PDF) e valor arrecadado declarado. Sem pagamento nem custódia."
   - id: D5
     question: "Indicadores de impacto são calculados?"
-    proposal: "Não. São declarados por quem organiza, com unidade e um texto de método obrigatório ('como medimos')."
+    decision: "Não. São declarados por quem organiza, com unidade e um texto de método obrigatório ('como medimos')."
 
 # Critérios: 1–5 domínio e permissões · 6–8 compromissos · 9–12 integrações e transparência · 13–14 listagem e BFF · 15–19 app.
 acceptance:

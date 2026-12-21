@@ -41,7 +41,7 @@ jobs:
               [ -z "$ref" ] && continue
               if [ ! -e "$ref" ]; then echo "$f → $ref não existe"; fail=1; fi
             done
-            for img in $(grep -oE "url\('?[^)'\"]+" "$f" | sed -E "s/url\('?//" | grep -v '^data:' | sort -u); do
+            for img in $(grep -oE "url\([^)]+\)" "$f" | sed -E "s/^url\(//; s/\)$//; s/^[\"']//; s/[\"']$//" | grep -v ':' | sort -u); do
               [ -e "$img" ] || { echo "$f → $img (CSS) não existe"; fail=1; }
             done
           done

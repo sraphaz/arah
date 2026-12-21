@@ -93,6 +93,9 @@
       this.el.innerHTML = `<div class="scr ph v${this.v} ${G.mark ? 'marknew' : ''}"><div class="sbar"><span>9:41</span><i>●●● ▲ ▮</i></div>${fullMap && !['loading','error'].includes(this.U) ? `<div class="view" style="padding:0;overflow:hidden">${html}</div>` : `<div class="view">${html}</div>`}${nav}${sheet}${this.toast ? `<div class="toast" role="status">${UI.ms('check_circle', 'f c-canopy')}<span class="sp"></span></div>` : ''}</div>`;
       // O texto do aviso entra como texto, nunca como HTML.
       if (this.toast) this.el.querySelector('.toast .sp').textContent = this.toast;
+      // A busca digitada volta como valor e texto, nunca como HTML.
+      const q = this.st.dirq || ''; const inp = this.el.querySelector('[data-act=dirsearch]'); if (inp) inp.value = q;
+      const none = this.el.querySelector('[data-dirnone]'); if (none) none.textContent = `Nada com “${q.trim()}”.`;
       const view = this.el.querySelector('.view'); if (view && this.keepScroll) { view.scrollTop = this.keepScroll; this.keepScroll = 0; view.style.animation = 'none'; }
     }
     renderBefore() {
@@ -196,7 +199,7 @@
   }
 
   // Controles
-  $('#screenSel').addEventListener('change', (e) => { G.screen = e.target.value; save(); renderStage(); });
+  $('#screenSel').addEventListener('change', (e) => { const v = e.target.value; if (!SCREENS.some(([id]) => id === v)) return; G.screen = v; save(); renderStage(); });
   $('#verSeg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; G.ver = b.dataset.v; if (G.cmp === G.ver) G.cmp = G.ver === 'antes' ? 'B' : 'antes'; save(); renderControls(); renderStage(); });
   $('#cmpSeg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; G.cmp = b.dataset.v; save(); renderControls(); renderStage(); });
   $('#modeSeg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; G.mode = b.dataset.mode; save(); renderControls(); renderStage(); });

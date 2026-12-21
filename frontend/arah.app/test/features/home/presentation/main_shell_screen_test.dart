@@ -1,9 +1,8 @@
 import 'package:arah_app/core/geo/geo_location_provider.dart';
 import 'package:arah_app/core/providers/territory_provider.dart';
 import 'package:arah_app/core/theme/app_theme.dart';
-import 'package:arah_app/features/events/presentation/providers/territory_events_provider.dart';
 import 'package:arah_app/features/feed/presentation/providers/feed_provider.dart';
-import 'package:arah_app/features/governance/presentation/providers/governance_provider.dart';
+import 'package:arah_app/features/home/presentation/providers/territory_attention_providers.dart';
 import 'package:arah_app/features/home/presentation/screens/main_shell_screen.dart';
 import 'package:arah_app/features/membership/data/models/membership_info.dart';
 import 'package:arah_app/features/membership/presentation/providers/membership_provider.dart';
@@ -43,14 +42,6 @@ class _FakeNotificationsNotifier extends NotificationsNotifier {
 
   @override
   Future<void> loadPage(int pageNumber, {required bool append}) async {}
-}
-
-class _FakeEventsNotifier extends TerritoryEventsNotifier {
-  _FakeEventsNotifier(Ref ref) : super(ref, null);
-}
-
-class _FakeGovernanceNotifier extends GovernanceNotifier {
-  _FakeGovernanceNotifier(Ref ref) : super(ref, null);
 }
 
 Widget _buildApp() {
@@ -96,8 +87,8 @@ Widget _buildApp() {
       ),
       geoLocationStateProvider
           .overrideWith((ref) => _FakeGeoLocationNotifier()),
-      territoryEventsProvider('t1').overrideWith((ref) => _FakeEventsNotifier(ref)),
-      governanceProvider('t1').overrideWith((ref) => _FakeGovernanceNotifier(ref)),
+      upcomingEventsProvider('t1').overrideWith((ref) async => const []),
+      openVotingsProvider('t1').overrideWith((ref) async => const []),
       feedNotifierProvider('t1')
           .overrideWith((ref) => _FakeFeedNotifier(ref, items)),
       membershipProvider.overrideWith(
@@ -202,5 +193,19 @@ void main() {
     expect(find.text('Meu Território'), findsOneWidget);
     expect(find.text('Precisa de você'), findsOneWidget);
     expect(find.text('Nada pedindo ajuda agora'), findsOneWidget);
+    // Intenções em chips (e repetidas como seções).
+    for (final intent in ['Cooperar', 'Trocar e comprar', 'Cuidar', 'Participar']) {
+      expect(find.text(intent), findsWidgets);
+    }
+    // Diretório completo no fim.
+    await tester.scrollUntilVisible(
+      find.text('Todas as funcionalidades'),
+      400,
+      scrollable: find.descendant(
+        of: find.byKey(const ValueKey('my-territory-list')),
+        matching: find.byType(Scrollable),
+      ).first,
+    );
+    expect(find.text('Todas as funcionalidades'), findsOneWidget);
   });
 }

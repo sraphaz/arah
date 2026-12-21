@@ -6591,7 +6591,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get createShareTitle => 'Compartilhar um momento';
 
   @override
-  String get createShareHint => 'Foto, vídeo ou texto';
+  String get createShareHint => 'Foto ou texto';
 
   @override
   String get createOfferTitle => 'Oferecer algo';

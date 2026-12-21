@@ -6583,7 +6583,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createShareTitle => 'Share a moment';
 
   @override
-  String get createShareHint => 'Photo, video or text';
+  String get createShareHint => 'Photo or text';
 
   @override
   String get createOfferTitle => 'Offer something';

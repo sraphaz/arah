@@ -6,8 +6,7 @@ import '../../../../core/design_system.dart';
 import '../../../../core/providers/current_territory_name_provider.dart';
 import '../../../../core/providers/territory_provider.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../events/presentation/providers/territory_events_provider.dart';
-import '../../../governance/presentation/providers/governance_provider.dart';
+import '../../../home/presentation/providers/territory_attention_providers.dart';
 
 /// Aba "Meu Território" (redesign B, ADR-026): substitui o hub de Serviços.
 ///
@@ -119,6 +118,8 @@ class MyTerritoryScreen extends ConsumerWidget {
 }
 
 /// "Precisa de você": próximos eventos e votações abertas do território.
+/// Mostra o que carregou mesmo se uma das fontes falhar; o vazio só aparece
+/// quando as duas responderam sem nada.
 class _NeedsYou extends ConsumerWidget {
   const _NeedsYou({required this.territoryId, required this.tq});
 
@@ -128,21 +129,29 @@ class _NeedsYou extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final now = DateTime.now().toUtc();
-    final events = ref
-        .watch(territoryEventsProvider(territoryId))
-        .items
-        .where((e) => e.startsAtUtc.isAfter(now) && e.status.toLowerCase() != 'cancelled')
-        .take(2)
-        .toList();
-    final votings = ref
-        .watch(governanceProvider(territoryId))
-        .votings
-        .where((v) => v.status.toLowerCase() == 'open')
-        .take(2)
-        .toList();
+    final eventsAsync = ref.watch(upcomingEventsProvider(territoryId));
+    final votingsAsync = ref.watch(openVotingsProvider(territoryId));
+    final events = (eventsAsync.valueOrNull ?? const []).take(2).toList();
+    final votings = (votingsAsync.valueOrNull ?? const []).take(2).toList();
 
     if (events.isEmpty && votings.isEmpty) {
+      if (eventsAsync.isLoading || votingsAsync.isLoading) {
+        return const SizedBox(
+          key: ValueKey('needs-you-loading'),
+          height: 2 * 72,
+          child: ArahListSkeleton(itemCount: 2),
+        );
+      }
+      if (eventsAsync.hasError || votingsAsync.hasError) {
+        return ArahErrorState(
+          key: const ValueKey('needs-you-error'),
+          message: l10n.errorLoad,
+          onRetry: () {
+            ref.invalidate(upcomingEventsProvider(territoryId));
+            ref.invalidate(openVotingsProvider(territoryId));
+          },
+        );
+      }
       return _NeedsYouEmpty(onAction: () => context.push('/demands'));
     }
     return Column(

@@ -12228,7 +12228,7 @@ abstract class AppLocalizations {
   /// No description provided for @createShareHint.
   ///
   /// In pt, this message translates to:
-  /// **'Foto, vídeo ou texto'**
+  /// **'Foto ou texto'**
   String get createShareHint;
 
   /// No description provided for @createOfferTitle.

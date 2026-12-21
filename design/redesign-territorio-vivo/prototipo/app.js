@@ -2,6 +2,7 @@
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const SAFE_ID = /^[A-Za-z0-9_-]{0,40}$/;
   const SCREENS = [['feed', '1. Feed territorial'], ['post', '2. Detalhe de publicação'], ['explorar', '3. Explorar'], ['mapa', '4. Mapa e descoberta'], ['criar', '5. Criação unificada'], ['territorio', '6. Meu Território'], ['insights', '7. Insights do território'], ['projetos', '8. Projetos do território'], ['projeto', '9. Detalhe de projeto'], ['cooperacao', '10. Oportunidades de cooperação'], ['economia', '11. Economia local'], ['saude', '12. Saúde e regeneração'], ['governanca', '13. Governança comunitária'], ['memoria', '14. Memória territorial'], ['perfil', '15. Perfil comunitário']];
   const VERS = [['antes', 'Antes'], ['A', 'A · Conservadora'], ['B', 'B · Equilibrada'], ['C', 'C · Transformadora']];
   const UISTATES = [['normal', 'Normal'], ['loading', 'Carregando'], ['error', 'Erro'], ['visitante', 'Visitante']];
@@ -108,11 +109,12 @@
       if (this.v === 'antes') return;
       const t = e.target.closest('[data-go],[data-tab],[data-back],[data-sheet],[data-close],[data-intent],[data-act],[data-filter],[data-layer],[data-pin],[data-ptab],[data-cf],[data-offer],[data-toast]');
       if (!t || !this.el.contains(t)) return;
-      // Identificadores vindos do DOM: só letras, números, hífen e sublinhado.
-      const d = Object.fromEntries(Object.entries(t.dataset).map(([k, v]) => [k, k === 'toast' ? v : String(v).replace(/[^\w-]/g, '')]));
+      // Identificadores aceitos só por lista branca (regex ancorada); o aviso vai à parte, como texto.
+      const d = {};
+      for (const [k, v] of Object.entries(t.dataset)) { if (k !== 'toast' && SAFE_ID.test(v)) d[k] = v; else if (k !== 'toast') d[k] = ''; }
       if (d.act === 'dirsearch') return;
       e.stopPropagation();
-      if ('toast' in d) return this.say(d.toast);
+      if ('toast' in t.dataset) return this.say(t.dataset.toast);
       if ('close' in d) { this.sheet = null; this.st.intent = null; this.keep(); return this.render(); }
       if ('intent' in d) { this.st.intent = d.intent || null; return this.render(); }
       if ('offer' in d) { this.st.offerSel = { ...(this.st.offerSel || {}), [d.offer]: !(this.st.offerSel || {})[d.offer] }; return this.render(); }

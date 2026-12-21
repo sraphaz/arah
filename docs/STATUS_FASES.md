@@ -86,6 +86,7 @@ Legenda: ✅ pronto no código (com testes) · 🔄 1ª entrega no ar, com próx
 - 🔴 **FASE55** — monetização: Asaas pronto e simulado até as chaves entrarem no deploy; subcontas de quem recebe.
 - 🔴 **FASE62.b–c** — conformidade fiscal depois do KYC comercial (62.0 e 62.a ✅).
 - 🟢 **Trilha TI** — Inteligência Territorial: TI-0 (docs e contratos) ✅, TI-1 ✅ (com TI-701, contrato do provedor), TI-2 (fila da curadoria e política por território) ✅ e TI-3 (alerta publicado com fonte, cenário de demonstração) ✅ — MVP completo.
+- 🟢 **Site público** — novo site estático em `site/` publicado pelo GitHub Pages (spec `site-institucional`); DevPortal e wiki descontinuados como site.
 - 🟢 **Redesign território vivo** — proposta e protótipo comparativo em `design/redesign-territorio-vivo/`; alternativa B aprovada (ADR-026), implementação em ondas.
 
 

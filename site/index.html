@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arah — onde vizinhos se ajudam, compram perto e cuidam juntos do lugar</title>
+<meta name="description" content="Um app simples para quem mora no mesmo bairro ou cidade: peça e ofereça ajuda, compre do vizinho e decida junto o que muda. Grátis para quem mora e sem anúncios.">
+<link rel="canonical" href="https://sraphaz.github.io/arah/">
+<link rel="icon" href="assets/img/arah-icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0E2117">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Arah">
+<meta property="og:title" content="Arah — onde vizinhos se ajudam, compram perto e cuidam juntos do lugar">
+<meta property="og:description" content="Um app simples para quem mora no mesmo bairro ou cidade: peça e ofereça ajuda, compre do vizinho e decida junto o que muda. Grátis para quem mora e sem anúncios.">
+<meta property="og:url" content="https://sraphaz.github.io/arah/">
+<meta property="og:image" content="https://sraphaz.github.io/arah/assets/img/compartilhar.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Sora";src:url("assets/fonts/Sora.ttf") format("truetype");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Geist";src:url("assets/fonts/Geist.ttf") format("truetype");font-weight:100 900;font-display:swap}
+body{margin:0;background:#F5F4EF}
+a{color:#2B6246}a:hover{color:#1E4A34}
+.w{max-width:1200px;margin:0 auto;padding-left:clamp(20px,5vw,48px);padding-right:clamp(20px,5vw,48px);box-sizing:border-box}
+.eb{font-family:"Geist",sans-serif;font-size:14px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;margin:0}
+.h1{font-family:"Sora",sans-serif;font-weight:700;letter-spacing:-2px;line-height:1.03;margin:0}
+.h2{font-family:"Sora",sans-serif;font-weight:700;font-size:clamp(32px,3.8vw,50px);letter-spacing:-1.4px;line-height:1.06;margin:0}
+.h3{font-family:"Sora",sans-serif;font-weight:600;font-size:23px;letter-spacing:-.4px;line-height:1.2;margin:0}
+.lead{font-size:clamp(19px,1.6vw,21px);line-height:1.55;margin:0}
+.t{font-size:18px;line-height:1.55;margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;font-family:"Geist",sans-serif;font-weight:600;font-size:17px;text-decoration:none;box-sizing:border-box}
+.b1{background:#2B6246;color:#fff}.b1:hover{background:#1E4A34;color:#fff}
+.b2{background:#fff;color:#10170F;border:1px solid #D5DBD0}.b2:hover{border-color:#2B6246;color:#10170F}
+.bl{background:#A6D6B9;color:#0E1F12}.bl:hover{background:#BCE2CB;color:#0E1F12}
+.bg{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.3)}.bg:hover{color:#fff;background:rgba(255,255,255,.18)}
+.nav a{color:#E6EBE0;text-decoration:none;font-size:16px}.nav a:hover{color:#fff}
+.navl a{color:#33402F;text-decoration:none;font-size:16px}.navl a:hover{color:#10170F}
+.phone{width:300px;max-width:76vw;aspect-ratio:390/844;border-radius:44px;border:8px solid #1A1D17;background:#0E100D;overflow:hidden;box-shadow:0 40px 90px rgba(14,33,23,.28);flex-shrink:0}
+.phone img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.shot{border-radius:24px;border:6px solid #1A1D17;background:#0E100D;overflow:hidden;aspect-ratio:390/470;box-shadow:0 24px 50px rgba(14,33,23,.18)}
+.shot img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.card{background:#fff;border-radius:28px;border:1px solid #E3E7DE}
+.chk{display:flex;align-items:center;gap:8px}
+.faq details{border-top:1px solid #DDE2D7}.faq details:last-child{border-bottom:1px solid #DDE2D7}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:24px;min-height:44px;padding:24px 0;font-family:"Sora",sans-serif;font-weight:600;font-size:21px;color:#10170F}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-family:"Geist",sans-serif;font-weight:400;font-size:30px;line-height:1;color:#2B6246;flex-shrink:0}
+.faq details[open] summary::after{content:"−"}
+.faq details p{margin:0 0 26px;max-width:720px;font-size:18px;line-height:1.6;color:#3B4738}
+.faq summary:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid #E8A06A;outline-offset:3px;border-radius:10px}
+.soon{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:999px;background:#FBEBDD;color:#8A4A1A;font-family:"Geist",sans-serif;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;vertical-align:middle}
+.hero-bg{background-image:linear-gradient(90deg,rgba(11,12,10,.88) 0%,rgba(11,12,10,.66) 42%,rgba(11,12,10,.2) 70%,rgba(11,12,10,.35) 100%),linear-gradient(180deg,rgba(11,12,10,.5) 0%,rgba(11,12,10,0) 25%,rgba(11,12,10,0) 75%,rgba(11,12,10,.6) 100%),url("assets/img/aquarela-araponga.jpg");background-size:cover;background-position:center 40%}
+.forest-bg{background-image:linear-gradient(180deg,rgba(14,33,23,.9),rgba(14,33,23,.78)),url("assets/img/aquarela-mata.jpg");background-size:cover;background-position:center}
+@media (max-width:860px){.navx{order:3;width:100%;overflow-x:auto;gap:22px!important;padding:2px 0 6px;white-space:nowrap}.hide-sm{display:none!important}.sec{padding-top:72px!important;padding-bottom:72px!important}.hero-bg{background-image:linear-gradient(180deg,rgba(11,12,10,.82) 0%,rgba(11,12,10,.72) 55%,rgba(11,12,10,.85) 100%),url("assets/img/aquarela-araponga.jpg");background-position:62% 30%}}
+@media (prefers-reduced-motion:no-preference){.rise{animation:rise .9s cubic-bezier(.16,1,.3,1) both}@keyframes rise{from{opacity:0;transform:translateY(16px)}}}
+</style>
+</head>
+<body>
+<div style="font-family:'Geist',ui-sans-serif,system-ui,sans-serif;color:#10170F;background:#F5F4EF;width:100%;overflow:hidden">
+<section class="hero-bg" style="color:#F2F4EE">
+<header class="w" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px;padding-top:22px;padding-bottom:22px">
+  <a href="index.html" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#F2F4EE"><img src="assets/img/arah-icon.svg" alt="" style="width:34px;height:34px;filter:brightness(1.9) saturate(.8)"><span style="font-family:'Sora',sans-serif;font-weight:700;font-size:24px;letter-spacing:-.5px">Arah</span></a>
+  <nav class="nav navx" aria-label="Principal" style="display:flex;gap:30px"><a href="index.html#como">Como funciona</a><a href="vender.html">Para quem vende</a><a href="instituicoes.html">Prefeituras e instituições</a><a href="sobre.html">Sobre</a></nav>
+  <a class="btn bg" href="https://arah-piloto.web.app" style="min-height:44px;padding:0 20px;font-size:15px">Entrar</a>
+</header>
+  <div class="w hero-pad" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:56px;padding-top:48px;padding-bottom:96px">
+    <div class="rise" style="flex:1 1 540px;max-width:660px;min-width:0">
+      <p class="eb" style="color:#C6E3D2">Seu território, vivo</p>
+      <h1 class="h1" style="margin-top:22px;font-size:clamp(42px,5.4vw,72px);color:#fff">Onde vizinhos se ajudam, compram perto e cuidam juntos do lugar.</h1>
+      <p class="lead" style="margin-top:26px;color:#E3E8DC;max-width:560px">Um app simples para quem mora no mesmo bairro ou cidade. Pergunte, ofereça, compre do vizinho e decida junto o que muda.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:36px">
+        <a class="btn bl" href="https://arah-piloto.web.app">Encontrar meu bairro <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn bg" href="#como">Ver como funciona</a>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px 26px;margin-top:36px;font-size:16px;font-weight:500;color:#E3E8DC"><span class="chk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A6D6B9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Grátis para quem mora</span><span class="chk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A6D6B9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Sem anúncios</span><span class="chk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A6D6B9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Funciona no navegador</span></div>
+    </div>
+    <div class="rise" style="flex:0 0 auto;margin:0 auto"><div class="phone"><img src="assets/img/tela-feed-projeto.jpg" alt="Feed do app Arah em Socorro, com o cartão de um projeto de replantio na margem do rio"></div></div>
+  </div>
+</section>
+
+<section id="como" class="w sec" style="padding-top:128px;padding-bottom:112px">
+  <div style="max-width:720px">
+    <p class="eb" style="color:#2B6246">Como funciona</p>
+    <h2 class="h2" style="margin-top:18px">Tudo o que acontece perto de você, num lugar só.</h2>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,500px),1fr));gap:20px;margin-top:56px">
+      <article class="card" style="padding:28px 28px 0;display:flex;flex-direction:column;gap:12px;overflow:hidden">
+        <h3 class="h3">Peça e ofereça ajuda</h3>
+        <p class="t" style="color:#4A5548">Uma carona, uma ferramenta, uma indicação. Quem mora perto responde.</p>
+        <div class="shot" style="margin-top:14px;margin-bottom:-6px;border-bottom:0;border-radius:24px 24px 0 0"><img src="assets/img/tela-feed-pedido.jpg" alt="Feed com um pedido de carona e o botão Posso ajudar" style="object-position:center 72%"></div>
+      </article>
+      <article class="card" style="padding:28px 28px 0;display:flex;flex-direction:column;gap:12px;overflow:hidden">
+        <h3 class="h3">Compre de quem mora perto</h3>
+        <p class="t" style="color:#4A5548">A padaria, o sítio e o ateliê do bairro, com foto e preço.</p>
+        <div class="shot" style="margin-top:14px;margin-bottom:-6px;border-bottom:0;border-radius:24px 24px 0 0"><img src="assets/img/tela-mercado.jpg" alt="Mercado do território com mel e pão de produtores locais" style="object-position:center top"></div>
+      </article>
+      <article class="card" style="padding:28px 28px 0;display:flex;flex-direction:column;gap:12px;overflow:hidden">
+        <h3 class="h3">Faça junto</h3>
+        <p class="t" style="color:#4A5548">Uma ideia vira projeto. O que falta fica à vista, e cada um ajuda com o que pode.</p>
+        <div class="shot" style="margin-top:14px;margin-bottom:-6px;border-bottom:0;border-radius:24px 24px 0 0"><img src="assets/img/tela-projeto-o-que-falta.jpg" alt="Projeto mostrando o que falta: mudas e carona, com o botão Oferecer ajuda" style="object-position:center 82%"></div>
+      </article>
+      <article class="card" style="padding:28px 28px 0;display:flex;flex-direction:column;gap:12px;overflow:hidden">
+        <h3 class="h3">Veja tudo no mapa</h3>
+        <p class="t" style="color:#4A5548">Lugares, eventos, projetos e avisos do seu bairro, perto de você.</p>
+        <div class="shot" style="margin-top:14px;margin-bottom:-6px;border-bottom:0;border-radius:24px 24px 0 0"><img src="assets/img/tela-mapa.jpg" alt="Mapa de Socorro com o pino de um projeto e o botão Ver detalhes" style="object-position:center 100%"></div>
+      </article>
+  </div>
+  <p style="margin:24px 0 0;font-size:14px;color:#4A5548">Telas reais do app, com dados e ilustrações de exemplo.</p>
+</section>
+
+<section style="background:#EBEEE6">
+  <div class="w sec" style="padding-top:104px;padding-bottom:104px">
+    <h2 class="h2">Comece em três passos.</h2>
+    <ol style="list-style:none;margin:48px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:40px 48px">
+      <li style="display:flex;flex-direction:column;gap:14px">
+        <span style="width:48px;height:48px;border-radius:50%;background:#2B6246;color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-weight:700;font-size:20px">1</span>
+        <h3 class="h3">Encontre seu bairro</h3>
+        <p class="t" style="color:#4A5548">Abra o Arah. Ele mostra o lugar onde você está, já com mapa e comércios.</p>
+      </li>
+      <li style="display:flex;flex-direction:column;gap:14px">
+        <span style="width:48px;height:48px;border-radius:50%;background:#2B6246;color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-weight:700;font-size:20px">2</span>
+        <h3 class="h3">Diga oi</h3>
+        <p class="t" style="color:#4A5548">Apresente-se. Quem mora ali confirma o endereço para publicar e votar.</p>
+      </li>
+      <li style="display:flex;flex-direction:column;gap:14px">
+        <span style="width:48px;height:48px;border-radius:50%;background:#2B6246;color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-weight:700;font-size:20px">3</span>
+        <h3 class="h3">Participe</h3>
+        <p class="t" style="color:#4A5548">Peça, ofereça, compre e vote. O seu lugar começa a responder.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="forest-bg" style="color:#fff">
+  <div class="w sec" style="padding-top:120px;padding-bottom:120px">
+    <p class="eb" style="color:#A6D6B9">Por que é diferente</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:40px 56px;margin-top:40px">
+      <div><p style="margin:0;font-family:'Sora',sans-serif;font-weight:700;font-size:clamp(26px,2.6vw,34px);letter-spacing:-.8px;color:#fff;line-height:1.12">Grátis para quem mora.</p><p class="t" style="margin-top:12px;color:#D2DCCD">Sempre. Para usar, publicar, participar e votar.</p></div>
+      <div><p style="margin:0;font-family:'Sora',sans-serif;font-weight:700;font-size:clamp(26px,2.6vw,34px);letter-spacing:-.8px;color:#fff;line-height:1.12">Sem anúncios.</p><p class="t" style="margin-top:12px;color:#D2DCCD">Ninguém compra a sua atenção, e seus dados não são vendidos.</p></div>
+      <div><p style="margin:0;font-family:'Sora',sans-serif;font-weight:700;font-size:clamp(26px,2.6vw,34px);letter-spacing:-.8px;color:#fff;line-height:1.12">Quem mora decide.</p><p class="t" style="margin-top:12px;color:#D2DCCD">As regras do bairro são escolhidas pelos moradores, à vista de todos.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="territorios" class="w sec" style="padding-top:120px;padding-bottom:64px">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px">
+    <div style="max-width:640px"><p class="eb" style="color:#2B6246">Onde já está</p><h2 class="h2" style="margin-top:18px">Começando por onde a gente vive.</h2></div>
+    <p class="t" style="color:#4A5548;max-width:400px">Socorro e Camburi são os primeiros lugares abertos. Entre, use e ajude a melhorar o Arah.</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;margin-top:48px">
+      <article style="padding:34px;border-radius:28px;background:linear-gradient(160deg,#1E2A21,#131712);color:#F2F4EE;min-height:300px;display:flex;flex-direction:column">
+        <span style="align-self:flex-start;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.12);color:#C6E3D2;font-size:14px;font-weight:600">Circuito das Águas</span>
+        <h3 style="margin:26px 0 0;font-family:'Sora',sans-serif;font-weight:700;font-size:40px;letter-spacing:-1.2px">Socorro <span style="color:#B9BFB1;font-weight:600;font-size:24px">SP</span></h3>
+        <p class="t" style="margin-top:10px;color:#C9CFC1">Rios, cachoeiras e produtores rurais. O primeiro lugar aberto no Arah.</p>
+        <a class="btn" href="https://arah-piloto.web.app" style="margin-top:auto;align-self:flex-start;background:#A6D6B9;color:#0E1F12">Entrar em Socorro</a>
+      </article>
+      <article style="padding:34px;border-radius:28px;background:linear-gradient(160deg,#1A2629,#121716);color:#F2F4EE;min-height:300px;display:flex;flex-direction:column">
+        <span style="align-self:flex-start;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.12);color:#BFE6EE;font-size:14px;font-weight:600">Litoral Norte</span>
+        <h3 style="margin:26px 0 0;font-family:'Sora',sans-serif;font-weight:700;font-size:40px;letter-spacing:-1.2px">Camburi <span style="color:#B9BFB1;font-weight:600;font-size:24px">SP</span></h3>
+        <p class="t" style="margin-top:10px;color:#C9CFC1">Vila caiçara entre a mata e o mar, com pesca artesanal e vida em comunidade.</p>
+        <a class="btn" href="https://arah-piloto.web.app" style="margin-top:auto;align-self:flex-start;background:#8FD3E0;color:#0C1E22">Entrar em Camburi</a>
+      </article>
+      <article style="padding:34px;border-radius:28px;border:2px dashed #A9B5A3;min-height:300px;display:flex;flex-direction:column;box-sizing:border-box">
+        <span style="width:52px;height:52px;border-radius:16px;background:#E2F1E8;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2B6246" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+        <h3 style="margin:26px 0 0;font-family:'Sora',sans-serif;font-weight:700;font-size:32px;letter-spacing:-1px">O seu bairro</h3>
+        <p class="t" style="margin-top:10px;color:#4A5548">Ainda não chegou aí? Você pode abrir o seu. Ele já começa com o mapa e os lugares da região.</p>
+        <a class="btn b2" href="https://arah-piloto.web.app" style="margin-top:auto;align-self:flex-start">Abrir no meu bairro</a>
+      </article>
+  </div>
+</section>
+
+<section class="w" style="padding-bottom:120px">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:20px">
+    <a href="vender.html" class="card" style="display:flex;flex-direction:column;gap:14px;padding:40px;text-decoration:none;color:#10170F">
+      <p class="eb" style="color:#2B6246">Tem um negócio?</p>
+      <p class="h3" style="font-size:30px;letter-spacing:-.8px">Venda para quem mora perto e pague só quando vender.</p>
+      <span style="margin-top:12px;display:inline-flex;align-items:center;gap:8px;font-weight:600;color:#2B6246">Para quem vende <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <a href="instituicoes.html" class="card" style="display:flex;flex-direction:column;gap:14px;padding:40px;text-decoration:none;color:#10170F">
+      <p class="eb" style="color:#2B6246">É de uma prefeitura ou instituição?</p>
+      <p class="h3" style="font-size:30px;letter-spacing:-.8px">Fale com a cidade onde ela já está conversando.</p>
+      <span style="margin-top:12px;display:inline-flex;align-items:center;gap:8px;font-weight:600;color:#2B6246">Prefeituras e instituições <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+  </div>
+</section>
+
+<section id="duvidas" style="background:#fff">
+  <div class="w sec" style="padding-top:120px;padding-bottom:120px;display:flex;flex-wrap:wrap;gap:40px 72px">
+    <div style="flex:1 1 300px;max-width:380px"><p class="eb" style="color:#2B6246">Dúvidas</p><h2 class="h2" style="margin-top:18px">Perguntas que todo mundo faz.</h2></div>
+    <div class="faq" style="flex:1 1 560px;min-width:0">
+      <details open><summary>É grátis mesmo?</summary><p>Para quem mora, sempre. Entrar, publicar, participar e votar não custam nada.</p></details>
+      <details><summary>Então como o Arah se mantém?</summary><p>Quem vende pelo app paga uma taxa pequena, só quando a venda se confirma. Prefeituras e instituições pagam uma assinatura. Não há anúncios.</p></details>
+      <details><summary>Quem vê o que eu publico?</summary><p>Quem participa do seu bairro. Sua localização exata não aparece para ninguém, e as conversas entre moradores são só deles.</p></details>
+      <details><summary>Preciso instalar alguma coisa?</summary><p>Não. O Arah funciona no navegador do celular ou do computador.</p></details>
+      <details><summary>Meu bairro não está no Arah. E agora?</summary><p>Você pode abrir o seu. Ele já começa com o mapa e os lugares da região, e os moradores completam o resto.</p></details>
+    </div>
+  </div>
+</section>
+
+<section style="background:#0E2117;color:#F2F4EE">
+  <div class="w sec" style="padding-top:112px;padding-bottom:112px;text-align:center;display:flex;flex-direction:column;align-items:center">
+    <h2 class="h2" style="max-width:760px;color:#fff">Pronto para conhecer quem mora perto?</h2>
+    <p class="lead" style="margin-top:20px;color:#C9D3C4;max-width:560px">Grátis para quem mora. No navegador, sem instalar nada.</p>
+    <a class="btn bl" href="https://arah-piloto.web.app" style="margin-top:36px">Encontrar meu bairro <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+</section>
+<footer id="contato" style="background:#0B0C0A;color:#B9BFB1;font-size:16px">
+  <div class="w" style="padding-top:64px;padding-bottom:48px;display:flex;flex-wrap:wrap;gap:40px;justify-content:space-between">
+    <div style="max-width:340px"><a href="index.html" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#F2F4EE"><img src="assets/img/arah-icon.svg" alt="" style="width:34px;height:34px;filter:brightness(1.9) saturate(.8)"><span style="font-family:'Sora',sans-serif;font-weight:700;font-size:24px;letter-spacing:-.5px">Arah</span></a><p style="margin:16px 0 0;line-height:1.55">Onde vizinhos se ajudam, compram perto e cuidam juntos do lugar.</p></div>
+    <div style="display:flex;flex-wrap:wrap;gap:56px"><div style="display:flex;flex-direction:column;gap:12px"><span style="color:#F2F4EE;font-weight:600">Arah</span><a href="index.html#como" style="text-decoration:none;color:#B9BFB1">Como funciona</a><a href="vender.html" style="text-decoration:none;color:#B9BFB1">Para quem vende</a><a href="instituicoes.html" style="text-decoration:none;color:#B9BFB1">Prefeituras e instituições</a><a href="sobre.html" style="text-decoration:none;color:#B9BFB1">Sobre o Arah</a></div><div style="display:flex;flex-direction:column;gap:12px"><span style="color:#F2F4EE;font-weight:600">Participe</span><a href="vender.html#parceiro" style="text-decoration:none;color:#B9BFB1">Seja parceiro local</a><a rel="noopener" href="https://github.com/sponsors/sraphaz" style="text-decoration:none;color:#B9BFB1">Apoiar</a><a rel="noopener" href="https://github.com/sraphaz/arah" style="text-decoration:none;color:#B9BFB1">Código no GitHub</a><a href="sobre.html#investir" style="text-decoration:none;color:#B9BFB1">Investir</a></div><div style="display:flex;flex-direction:column;gap:12px"><span style="color:#F2F4EE;font-weight:600">Contato</span><a href="mailto:rapha.sos@gmail.com" style="text-decoration:none;color:#B9BFB1">rapha.sos@gmail.com</a><a rel="noopener" href="https://github.com/sraphaz/arah/issues" style="text-decoration:none;color:#B9BFB1">Falar pelo GitHub</a></div></div>
+    <p style="width:100%;margin:8px 0 0;padding-top:24px;border-top:1px solid rgba(255,255,255,.08);font-size:14px">© 2026 Arah · Código disponível no GitHub · versões atuais sob a licença AGPL-3.0</p>
+  </div>
+</footer>
+</div>
+</body>
+</html>

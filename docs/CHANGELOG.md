@@ -9,6 +9,13 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Site público novo no GitHub Pages (2026-12-21)
+
+- `site/`: site institucional estático em quatro páginas (início, para quem vende, prefeituras e instituições, sobre) e 404, com as telas reais do redesign B, aquarelas do design system, fontes locais e metadados para busca e compartilhamento. Texto curto em português simples; 7% para quem vende, com comparação sem citar empresas; nada de projeções, termos de investimento ou detalhes fiscais. Spec `site-institucional`.
+- Workflow `site-pages.yml`: confere links e imagens locais em PR e publica `site/` no Pages a cada push em `main`.
+- Descontinuados como site público: DevPortal e wiki (`devportal-pages.yml` removido; `wiki-pages.yml` segue só com build e testes). O conteúdo técnico continua no repositório.
+- `.github/FUNDING.yml`: botão "Sponsor" do repositório aponta para o GitHub Sponsors do mantenedor; o "Apoiar" do site também.
+
 ### Decidido — Modelo econômico em duas camadas (2026-12-21)
 
 - ADR-027 (aceita pelo fundador), spec `F66-modelo-economico` e [FASE66](./backlog-api/FASE66.md): toda receita com camada da plataforma garantida (4%, global) e camada do território (0–10%, padrão 3%, curadoria); total padrão para a loja continua 7%; parceiro local (vários por território, metade da camada do território dos negócios que trouxe, por 12 meses) no lugar do implementador; tabela pública de todas as fontes (vendas, Loja+, assinatura institucional, uso extra, patrocínio, doação, apoio), separada do licenciamento do software proposto no ADR-028.

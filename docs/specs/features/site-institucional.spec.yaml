@@ -1,0 +1,54 @@
+id: site-institucional
+version: "1.0.0"
+title: "Site público do Arah (GitHub Pages)"
+owner: design
+status: active
+phase: null
+
+intent: |
+  Um site curto e simples que explique o Arah para quem mora, quem vende e instituições,
+  sem prometer o que não existe e sem expor material interno (projeções, termos de investimento,
+  estratégia fiscal). Substitui o DevPortal e a wiki como site público.
+
+acceptance:
+  - id: AC-1
+    then: "o site tem quatro páginas estáticas (início, vender, instituições, sobre) e uma 404, sem dependência de build"
+    status: manual
+    evidence: "site/*.html"
+  - id: AC-2
+    then: "todo link e imagem local existe; nenhum resto do design (/_blob/, .dc.html) fica no HTML"
+    status: manual
+    evidence: ".github/workflows/site-pages.yml (job check)"
+  - id: AC-3
+    then: "texto em português simples; taxa para quem vende comunicada como 7% na venda confirmada, sem citar concorrentes pelo nome"
+    status: manual
+    evidence: "site/vender.html"
+  - id: AC-4
+    then: "nenhum número de projeção, termo de investimento ou detalhe fiscal interno aparece no site"
+    status: manual
+    evidence: "revisão do PR"
+  - id: AC-5
+    then: "páginas com descrição, título, imagem de compartilhamento, contraste mínimo 4,5:1, texto alternativo nas imagens e um h1 por página"
+    status: manual
+    evidence: "site/*.html; auditoria registrada no PR"
+  - id: AC-6
+    when: "Quando há push em main alterando site/"
+    then: "o workflow site-pages publica site/ no GitHub Pages; o deploy do DevPortal e da wiki deixa de existir"
+    status: manual
+    evidence: ".github/workflows/site-pages.yml"
+
+harness:
+  commands: []
+  scripts: []
+  agents:
+    - design
+
+links:
+  docs:
+    - "docs/CHANGELOG.md"
+  tests: []
+  handoff: []
+
+guardrails:
+  - no-merge-automatic
+  - sync-docs-on-behavior-change

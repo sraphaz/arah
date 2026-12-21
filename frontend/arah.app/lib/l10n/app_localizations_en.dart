@@ -7005,4 +7005,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String eventPhotosTooMany(int count) {
     return 'Up to ${count} photos per event. Remove some to continue.';
   }
+
+  @override
+  String get mediaPhotosTitle => 'Photos';
+
+  @override
+  String mediaPhotosLimit(int count) {
+    return 'The first photo becomes the cover. Up to ${count}.';
+  }
 }

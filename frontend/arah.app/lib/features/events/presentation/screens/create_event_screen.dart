@@ -168,13 +168,12 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
               decoration: InputDecoration(labelText: l10n.eventLocationLabel),
             ),
             const SizedBox(height: AppConstants.spacingMd),
-            Text(l10n.eventPhotosLabel, style: Theme.of(context).textTheme.bodySmall),
-            const SizedBox(height: AppConstants.spacingSm),
             MediaPickerField(
               key: const ValueKey('event-photos'),
               draft: _media,
               enabled: !_submitting,
               allowVideo: false,
+              maxItems: kMaxEventPhotos,
             ),
             const SizedBox(height: AppConstants.spacingLg),
             FilledButton(

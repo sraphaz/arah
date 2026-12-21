@@ -309,13 +309,23 @@ class _VideoPlayerViewState extends State<_VideoPlayerView> {
 /// Campo do formulário: miniaturas com remover e "usar como capa", e o botão de adicionar
 /// (fotos da galeria, um vídeo, ou tirar foto).
 class MediaPickerField extends StatefulWidget {
-  const MediaPickerField({super.key, required this.draft, this.enabled = true, this.allowVideo = true, this.picker});
+  const MediaPickerField({
+    super.key,
+    required this.draft,
+    this.enabled = true,
+    this.allowVideo = true,
+    this.maxItems = kMaxMediaItems,
+    this.picker,
+  });
 
   final MediaDraft draft;
   final bool enabled;
 
   /// Sem vídeo (ex.: eventos, que guardam só fotos): a opção "Vídeo" não aparece.
   final bool allowVideo;
+
+  /// Limite deste formulário (ex.: eventos guardam até 6 fotos); nunca acima de [kMaxMediaItems].
+  final int maxItems;
 
   /// Para testes.
   final ImagePicker? picker;
@@ -368,6 +378,11 @@ class _MediaPickerFieldState extends State<MediaPickerField> {
     }
     final bytes = keepBytes ? await file.readAsBytes() : null;
     if (!mounted) return;
+    // Conferido de novo depois da leitura: duas escolhas seguidas não passam do limite do formulário.
+    if (widget.draft.items.length >= widget.maxItems) {
+      showErrorSnackBar(context, l10n.mediaPhotosLimit(widget.maxItems));
+      return;
+    }
     final rejection = widget.draft.add(
       MediaDraftItem.local(fileName: file.name, mimeType: mime, bytes: bytes, filePath: file.path),
       sizeBytes: size,
@@ -404,13 +419,14 @@ class _MediaPickerFieldState extends State<MediaPickerField> {
     try {
       switch (choice) {
         case 'photos':
-          final room = kMaxMediaItems - draft.items.length;
+          final room = widget.maxItems - draft.items.length;
           if (room <= 0) {
             showErrorSnackBar(context, l10n.mediaTooMany);
             return;
           }
           final files = await _picker.pickMultiImage(imageQuality: 85, maxWidth: 2400);
-          for (final file in files) {
+          if (files.length > room && mounted) showErrorSnackBar(context, l10n.mediaPhotosLimit(widget.maxItems));
+          for (final file in files.take(room)) {
             if (!mounted) return;
             await _addFile(file, video: false);
           }
@@ -422,6 +438,10 @@ class _MediaPickerFieldState extends State<MediaPickerField> {
           final file = await _picker.pickVideo(source: ImageSource.gallery, maxDuration: const Duration(minutes: 3));
           if (file != null && mounted) await _addFile(file, video: true);
         case 'camera':
+          if (draft.items.length >= widget.maxItems) {
+            showErrorSnackBar(context, l10n.mediaPhotosLimit(widget.maxItems));
+            return;
+          }
           final file = await _picker.pickImage(source: ImageSource.camera, imageQuality: 85, maxWidth: 2400);
           if (file != null && mounted) await _addFile(file, video: false);
       }
@@ -439,15 +459,18 @@ class _MediaPickerFieldState extends State<MediaPickerField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l10n.mediaSectionTitle, style: context.type.label),
+        Text(widget.allowVideo ? l10n.mediaSectionTitle : l10n.mediaPhotosTitle, style: context.type.label),
         const SizedBox(height: ArahSpace.xxs),
-        Text(l10n.mediaSectionHint, style: context.type.meta.copyWith(color: context.appColors.onSurfaceVariant)),
+        Text(
+          widget.allowVideo ? l10n.mediaSectionHint : l10n.mediaPhotosLimit(widget.maxItems),
+          style: context.type.meta.copyWith(color: context.appColors.onSurfaceVariant),
+        ),
         const SizedBox(height: ArahSpace.sm),
         SizedBox(
           height: 84,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            itemCount: items.length + (widget.draft.isFull ? 0 : 1),
+            itemCount: items.length + (widget.draft.isFull || items.length >= widget.maxItems ? 0 : 1),
             separatorBuilder: (_, __) => const SizedBox(width: ArahSpace.sm),
             itemBuilder: (context, i) {
               if (i == items.length) {

@@ -92,7 +92,8 @@ void main() {
     expect(find.text('Novo evento'), findsWidgets);
     expect(find.text('Título do evento'), findsOneWidget);
     expect(find.text('Início'), findsOneWidget);
-    expect(find.text('Fotos do evento: até 6, a primeira é a capa'), findsOneWidget);
+    expect(find.text('Fotos'), findsOneWidget);
+    expect(find.text('A primeira foto vira a capa. Até 6.'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Criar'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.text('Criar'), findsOneWidget);
   });

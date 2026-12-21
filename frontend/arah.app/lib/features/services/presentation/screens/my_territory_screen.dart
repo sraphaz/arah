@@ -7,6 +7,7 @@ import '../../../../core/providers/current_territory_name_provider.dart';
 import '../../../../core/providers/territory_provider.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../home/presentation/providers/territory_attention_providers.dart';
+import '../../../projects/presentation/projects_providers.dart';
 
 /// Aba "Meu Território" (redesign B, ADR-026): substitui o hub de Serviços.
 ///
@@ -44,6 +45,7 @@ class MyTerritoryScreen extends ConsumerWidget {
         _Item(l10n.serviceWellness, 'self_improvement', '/wellness'),
       ]),
       _Intent(l10n.intentParticipate, 'how_to_vote', ArahTone.event, [
+        _Item(l10n.projectsTitle, 'forest', '/projects'),
         _Item(l10n.governance, 'how_to_vote', '/governance$tq'),
         _Item(l10n.events, 'event', '/events$tq'),
         _Item(l10n.serviceMetrics, 'monitoring', '/metrics'),
@@ -117,7 +119,8 @@ class MyTerritoryScreen extends ConsumerWidget {
   }
 }
 
-/// "Precisa de você": próximos eventos e votações abertas do território.
+/// "Precisa de você": projetos com necessidades em aberto, próximos eventos e
+/// votações abertas do território.
 /// Mostra o que carregou mesmo se uma das fontes falhar; o vazio só aparece
 /// quando as duas responderam sem nada.
 class _NeedsYou extends ConsumerWidget {
@@ -131,11 +134,13 @@ class _NeedsYou extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final eventsAsync = ref.watch(upcomingEventsProvider(territoryId));
     final votingsAsync = ref.watch(openVotingsProvider(territoryId));
+    final projectsAsync = ref.watch(projectsNeedingHelpProvider(territoryId));
     final events = (eventsAsync.valueOrNull ?? const []).take(2).toList();
     final votings = (votingsAsync.valueOrNull ?? const []).take(2).toList();
+    final projects = (projectsAsync.valueOrNull ?? const []).take(1).toList();
 
-    if (events.isEmpty && votings.isEmpty) {
-      if (eventsAsync.isLoading || votingsAsync.isLoading) {
+    if (events.isEmpty && votings.isEmpty && projects.isEmpty) {
+      if (eventsAsync.isLoading || votingsAsync.isLoading || projectsAsync.isLoading) {
         return const SizedBox(
           key: ValueKey('needs-you-loading'),
           height: 2 * 72,
@@ -157,6 +162,18 @@ class _NeedsYou extends ConsumerWidget {
     }
     return Column(
       children: [
+        for (final p in projects)
+          Padding(
+            padding: const EdgeInsets.only(bottom: ArahSpace.sm),
+            child: ArahListItem(
+              key: ValueKey('needs-you-project-${p.id}'),
+              leading: const ArahIconTile(symbol: 'forest', tone: ArahTone.canopy),
+              title: p.title,
+              subtitle: l10n.needsYouProjectMeta(p.openNeedCount),
+              trailing: const ArahChevron(),
+              onTap: () => context.push('/projects/${p.id}'),
+            ),
+          ),
         for (final e in events)
           Padding(
             padding: const EdgeInsets.only(bottom: ArahSpace.sm),

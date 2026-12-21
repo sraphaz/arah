@@ -19,7 +19,7 @@ Widget _app({required VoidCallback onShare}) {
         ),
       ),
     ),
-    for (final path in ['/demands', '/events', '/governance/new', '/trades', '/marketplace'])
+    for (final path in ['/demands', '/events', '/projects', '/governance/new', '/trades', '/marketplace'])
       GoRoute(path: path, builder: (_, state) => dest(state)),
   ]);
   return MaterialApp.router(
@@ -36,6 +36,7 @@ void main() {
     (CreateIntent.offer, 'rota:/demands'),
     (CreateIntent.ask, 'rota:/demands'),
     (CreateIntent.event, 'rota:/events?territoryId=t1'),
+    (CreateIntent.project, 'rota:/projects?create=1'),
     (CreateIntent.proposal, 'rota:/governance/new'),
     (CreateIntent.trade, 'rota:/trades'),
     (CreateIntent.sell, 'rota:/marketplace'),

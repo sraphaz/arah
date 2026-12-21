@@ -85,6 +85,6 @@ Avisos (padrão `DemandNotificationEvent`): ativação, novo compromisso, compro
 1. **Backend núcleo** ✅ (PR desta onda): agregado, participantes, etapas, necessidades, compromissos, histórico e avisos; InMemory + Postgres (SQL, migração `20261221120000_AddTerritoryProjects`); controller; jornada BFF `projects`; testes de serviço (AC 1–8, 13, 14).
 2. **Integrações e transparência**: ligações com evento/post/asset, orçamento, evidências, indicadores, aprendizados, histórico, avisos (AC 9–12).
 3. **BFF + matriz** (AC 14).
-4. **App**: lista, detalhe, oferecer, criar, Meu Território, feed, mapa; testes de widget e smoke (AC 15–19), com as telas da jornada no PR.
+4. **App** — parte 1 ✅: lista, detalhe, oferecer, criar, Meu Território (com testes de widget); parte 2: feed, mapa e smoke (AC 15–19), com as telas da jornada no PR.
 
 Cada onda é um PR com `Spec-Id: F63-projetos-territorio`.

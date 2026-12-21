@@ -6650,4 +6650,339 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get feedCtxActTrade => 'Propose a trade';
+
+  @override
+  String get createProject => 'Project';
+
+  @override
+  String needsYouProjectMeta(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      one: 'Project · 1 open need',
+      other: 'Project · ${count} open needs',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get projectsTitle => 'Projects';
+
+  @override
+  String get projectsLead => 'Neighbours\' projects to care for the territory. Join, follow or offer what you have.';
+
+  @override
+  String get projectsTabNear => 'Nearby';
+
+  @override
+  String get projectsTabMine => 'Mine';
+
+  @override
+  String get projectsEmptyNear => 'No projects here yet.';
+
+  @override
+  String get projectsEmptyNearHint => 'A garden, a work party, a course: start with three people.';
+
+  @override
+  String get projectsEmptyMine => 'You are not in any project yet.';
+
+  @override
+  String get projectPropose => 'Propose a project';
+
+  @override
+  String get projectProposeFirst => 'Propose the first one';
+
+  @override
+  String get projectOnlyResidentsPropose => 'Only residents propose and join. Everyone can follow and offer help.';
+
+  @override
+  String get projectOnlyResidents => 'Only residents can do this.';
+
+  @override
+  String get projectConflict => 'This has changed. Refresh and try again.';
+
+  @override
+  String get projectNotFound => 'Project not found.';
+
+  @override
+  String get projectActionError => 'That didn\'t work. Try again.';
+
+  @override
+  String get projectTitle => 'Project';
+
+  @override
+  String get projectProposeTitle => 'Propose a project';
+
+  @override
+  String get projectProposeLead => 'Say what you want to do and why. Needs are added later, in the project.';
+
+  @override
+  String get projectTitleLabel => 'Project name';
+
+  @override
+  String get projectGoalLabel => 'Goal';
+
+  @override
+  String get projectAreaLabel => 'Area';
+
+  @override
+  String get projectStepsLabel => 'Steps';
+
+  @override
+  String get projectStepsHint => 'One per line. The first is the current one.';
+
+  @override
+  String get projectFormingNotice => 'The project starts as forming and begins when three residents join.';
+
+  @override
+  String get projectCreated => 'Project proposed.';
+
+  @override
+  String get projectAreaRegeneration => 'Regeneration';
+
+  @override
+  String get projectAreaFood => 'Food';
+
+  @override
+  String get projectAreaCare => 'Care';
+
+  @override
+  String get projectAreaCulture => 'Culture';
+
+  @override
+  String get projectAreaKnowledge => 'Knowledge';
+
+  @override
+  String get projectAreaInfrastructure => 'Infrastructure';
+
+  @override
+  String get projectAreaOther => 'Other';
+
+  @override
+  String get projectStatusForming => 'Forming';
+
+  @override
+  String get projectStatusActive => 'Active';
+
+  @override
+  String get projectStatusCompleted => 'Completed';
+
+  @override
+  String get projectStatusClosed => 'Closed';
+
+  @override
+  String get projectNeedMaterial => 'Material';
+
+  @override
+  String get projectNeedTool => 'Tool';
+
+  @override
+  String get projectNeedPeople => 'People';
+
+  @override
+  String get projectNeedTransport => 'Transport';
+
+  @override
+  String get projectNeedKnowledge => 'Knowledge';
+
+  @override
+  String get projectNeedOther => 'Other';
+
+  @override
+  String get projectCommitmentOffered => 'Offered';
+
+  @override
+  String get projectCommitmentConfirmed => 'Confirmed';
+
+  @override
+  String get projectCommitmentFulfilled => 'Fulfilled';
+
+  @override
+  String get projectCommitmentWithdrawn => 'Withdrawn';
+
+  @override
+  String projectPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      one: '1 person',
+      other: '${count} people',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String projectOpenNeeds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      one: '1 open need',
+      other: '${count} open needs',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String projectMissingPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      one: '1 more person needed to start.',
+      other: '${count} more people needed to start.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String projectProgress(int percent) {
+    return '${percent}% of the steps';
+  }
+
+  @override
+  String projectStepsDone(int done, int total) {
+    return '${done} of ${total} steps done';
+  }
+
+  @override
+  String projectNowStep(String step) {
+    return 'Now: ${step}';
+  }
+
+  @override
+  String projectProposedBy(String name) {
+    return 'Proposed by ${name}';
+  }
+
+  @override
+  String projectOrganizerName(String name) {
+    return '${name} · organizer';
+  }
+
+  @override
+  String get projectYouParticipate => 'You\'re in';
+
+  @override
+  String get projectJoin => 'Join';
+
+  @override
+  String get projectJoined => 'You joined the project.';
+
+  @override
+  String get projectLeave => 'Leave project';
+
+  @override
+  String get projectLastOrganizer => 'The only organizer can\'t leave: hand it over first.';
+
+  @override
+  String get projectFollow => 'Follow';
+
+  @override
+  String get projectFollowing => 'Following';
+
+  @override
+  String get projectStepsTitle => 'Steps';
+
+  @override
+  String get projectStepDone => 'Done';
+
+  @override
+  String get projectStepNow => 'Now';
+
+  @override
+  String get projectStepPlanned => 'Later';
+
+  @override
+  String get projectNeedsTitle => 'What\'s needed';
+
+  @override
+  String get projectNeedsEmpty => 'No open needs right now.';
+
+  @override
+  String get projectNeedsEmptyOrganizer => 'Say what the project needs: material, tools, people, transport, know-how.';
+
+  @override
+  String projectNeedProgress(String count, String goal, String unit) {
+    return '${count} of ${goal} ${unit}';
+  }
+
+  @override
+  String get projectNeedCovered => 'Covered. Thank you!';
+
+  @override
+  String projectNeedMissing(String count, String unit) {
+    return '${count} ${unit} still needed';
+  }
+
+  @override
+  String projectYouOffered(String quantity, String unit, String status) {
+    return 'You offered ${quantity} ${unit} · ${status}';
+  }
+
+  @override
+  String get projectWithdraw => 'Withdraw';
+
+  @override
+  String get projectWithdrawn => 'You withdrew your offer.';
+
+  @override
+  String get projectOfferHelp => 'Offer help';
+
+  @override
+  String get projectOfferHelpTitle => 'Offer help';
+
+  @override
+  String get projectQuantityLabel => 'Quantity';
+
+  @override
+  String get projectQuantityInvalid => 'Enter a quantity above zero.';
+
+  @override
+  String get projectNoteLabel => 'Note (optional)';
+
+  @override
+  String get projectNoteHint => 'When and how you deliver';
+
+  @override
+  String get projectOfferPrivacy => 'Only you and the organizers see your offer.';
+
+  @override
+  String get projectHelpOffered => 'Help offered. The organizers will confirm.';
+
+  @override
+  String get projectAlreadyOffered => 'You already offered help for this need.';
+
+  @override
+  String get projectAddNeed => 'Add a need';
+
+  @override
+  String get projectNeedTitleLabel => 'What the project needs';
+
+  @override
+  String get projectUnitLabel => 'Unit';
+
+  @override
+  String get projectUnitHint => 'seedlings, hours, people';
+
+  @override
+  String get projectHelpOfferedTitle => 'Help offered';
+
+  @override
+  String projectCommitmentLine(String name, String quantity, String unit, String need) {
+    return '${name}: ${quantity} ${unit} · ${need}';
+  }
+
+  @override
+  String get projectConfirm => 'Confirm';
+
+  @override
+  String get projectMarkFulfilled => 'Fulfilled';
+
+  @override
+  String get projectThanked => 'Marked as fulfilled.';
+
+  @override
+  String get projectPeopleTitle => 'Who\'s in';
+
+  @override
+  String get projectHistoryTitle => 'History';
 }

@@ -23,6 +23,13 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 - `design/redesign-territorio-vivo/`: protótipo navegável comparando o app atual (19 capturas reais da build web) com três direções de redesign (A conservadora, B equilibrada, C transformadora), 15 telas, três estados de território em Socorro, fluxo demonstrativo do Rio do Peixe, avaliação heurística e estratégia incremental. Somente design; nenhum código do app foi alterado. Aguarda aprovação da direção visual.
 
+### Adicionado — Projetos do território no app (FASE63, onda 2) (2026-12-21)
+
+- App: `/projects` com Perto e Participo; morador propõe (nome, objetivo, área e etapas — a primeira é a de agora), visitante vê o aviso. Criar → Projeto abre o formulário.
+- Detalhe: situação, quantas pessoas faltam para começar, etapas com progresso, o que falta em cada necessidade, participar, sair, seguir, oferecer ajuda (quantidade e recado, visível só para a organização) e desistir.
+- Organização: acrescenta necessidades, confirma a ajuda oferecida e marca como cumprida.
+- Meu Território: "Projetos" em Participar e projeto com necessidades em aberto em "Precisa de você".
+
 ### Adicionado — Projetos do território, backend (FASE63, onda 1) (2026-12-20)
 
 - API `api/v1/projects`: morador propõe (nasce em formação e fica ativo com 3 participantes), participa e sai (o último organizador não sai); todos os membros seguem e oferecem ajuda às necessidades; a organização edita, troca etapas, cuida das necessidades e confirma ou marca compromissos como cumpridos; quem ofereceu desiste. Compromissos visíveis só para quem ofereceu e a organização; um compromisso em aberto por pessoa e necessidade.

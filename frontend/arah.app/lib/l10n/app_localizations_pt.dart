@@ -6658,4 +6658,339 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get feedCtxActTrade => 'Propor troca';
+
+  @override
+  String get createProject => 'Projeto';
+
+  @override
+  String needsYouProjectMeta(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      one: 'Projeto · 1 necessidade em aberto',
+      other: 'Projeto · ${count} necessidades em aberto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get projectsTitle => 'Projetos';
+
+  @override
+  String get projectsLead => 'Projetos de vizinhos para cuidar do território. Participe, siga ou ofereça o que você tem.';
+
+  @override
+  String get projectsTabNear => 'Perto';
+
+  @override
+  String get projectsTabMine => 'Participo';
+
+  @override
+  String get projectsEmptyNear => 'Nenhum projeto por aqui ainda.';
+
+  @override
+  String get projectsEmptyNearHint => 'Uma horta, um mutirão, um curso: comece com três pessoas.';
+
+  @override
+  String get projectsEmptyMine => 'Você ainda não participa de nenhum projeto.';
+
+  @override
+  String get projectPropose => 'Propor um projeto';
+
+  @override
+  String get projectProposeFirst => 'Propor o primeiro';
+
+  @override
+  String get projectOnlyResidentsPropose => 'Só moradores propõem e participam. Todos podem seguir e oferecer ajuda.';
+
+  @override
+  String get projectOnlyResidents => 'Só moradores podem fazer isso.';
+
+  @override
+  String get projectConflict => 'Isso já mudou. Atualize e tente de novo.';
+
+  @override
+  String get projectNotFound => 'Projeto não encontrado.';
+
+  @override
+  String get projectActionError => 'Não deu certo agora. Tente de novo.';
+
+  @override
+  String get projectTitle => 'Projeto';
+
+  @override
+  String get projectProposeTitle => 'Propor um projeto';
+
+  @override
+  String get projectProposeLead => 'Diga o que quer fazer e para quê. As necessidades entram depois, no próprio projeto.';
+
+  @override
+  String get projectTitleLabel => 'Nome do projeto';
+
+  @override
+  String get projectGoalLabel => 'Objetivo';
+
+  @override
+  String get projectAreaLabel => 'Área';
+
+  @override
+  String get projectStepsLabel => 'Etapas';
+
+  @override
+  String get projectStepsHint => 'Uma por linha. A primeira é a de agora.';
+
+  @override
+  String get projectFormingNotice => 'O projeto nasce em formação e começa quando três moradores participarem.';
+
+  @override
+  String get projectCreated => 'Projeto proposto.';
+
+  @override
+  String get projectAreaRegeneration => 'Regeneração';
+
+  @override
+  String get projectAreaFood => 'Alimento';
+
+  @override
+  String get projectAreaCare => 'Cuidado';
+
+  @override
+  String get projectAreaCulture => 'Cultura';
+
+  @override
+  String get projectAreaKnowledge => 'Saberes';
+
+  @override
+  String get projectAreaInfrastructure => 'Infraestrutura';
+
+  @override
+  String get projectAreaOther => 'Outro';
+
+  @override
+  String get projectStatusForming => 'Em formação';
+
+  @override
+  String get projectStatusActive => 'Em andamento';
+
+  @override
+  String get projectStatusCompleted => 'Concluído';
+
+  @override
+  String get projectStatusClosed => 'Encerrado';
+
+  @override
+  String get projectNeedMaterial => 'Material';
+
+  @override
+  String get projectNeedTool => 'Ferramenta';
+
+  @override
+  String get projectNeedPeople => 'Pessoas';
+
+  @override
+  String get projectNeedTransport => 'Transporte';
+
+  @override
+  String get projectNeedKnowledge => 'Saber';
+
+  @override
+  String get projectNeedOther => 'Outro';
+
+  @override
+  String get projectCommitmentOffered => 'Oferecido';
+
+  @override
+  String get projectCommitmentConfirmed => 'Confirmado';
+
+  @override
+  String get projectCommitmentFulfilled => 'Cumprido';
+
+  @override
+  String get projectCommitmentWithdrawn => 'Retirado';
+
+  @override
+  String projectPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      one: '1 pessoa',
+      other: '${count} pessoas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String projectOpenNeeds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      one: '1 necessidade em aberto',
+      other: '${count} necessidades em aberto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String projectMissingPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      one: 'Falta 1 pessoa para o projeto começar.',
+      other: 'Faltam ${count} pessoas para o projeto começar.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String projectProgress(int percent) {
+    return '${percent}% das etapas';
+  }
+
+  @override
+  String projectStepsDone(int done, int total) {
+    return '${done} de ${total} etapas concluídas';
+  }
+
+  @override
+  String projectNowStep(String step) {
+    return 'Agora: ${step}';
+  }
+
+  @override
+  String projectProposedBy(String name) {
+    return 'Proposto por ${name}';
+  }
+
+  @override
+  String projectOrganizerName(String name) {
+    return '${name} · organiza';
+  }
+
+  @override
+  String get projectYouParticipate => 'Você participa';
+
+  @override
+  String get projectJoin => 'Participar';
+
+  @override
+  String get projectJoined => 'Você agora participa do projeto.';
+
+  @override
+  String get projectLeave => 'Sair do projeto';
+
+  @override
+  String get projectLastOrganizer => 'Quem organiza sozinho não sai: passe a organização antes.';
+
+  @override
+  String get projectFollow => 'Seguir';
+
+  @override
+  String get projectFollowing => 'Seguindo';
+
+  @override
+  String get projectStepsTitle => 'Etapas';
+
+  @override
+  String get projectStepDone => 'Concluída';
+
+  @override
+  String get projectStepNow => 'Agora';
+
+  @override
+  String get projectStepPlanned => 'Depois';
+
+  @override
+  String get projectNeedsTitle => 'O que falta';
+
+  @override
+  String get projectNeedsEmpty => 'Nenhuma necessidade aberta agora.';
+
+  @override
+  String get projectNeedsEmptyOrganizer => 'Diga do que o projeto precisa: material, ferramenta, gente, transporte, saber.';
+
+  @override
+  String projectNeedProgress(String count, String goal, String unit) {
+    return '${count} de ${goal} ${unit}';
+  }
+
+  @override
+  String get projectNeedCovered => 'Coberto. Obrigado!';
+
+  @override
+  String projectNeedMissing(String count, String unit) {
+    return 'Faltam ${count} ${unit}';
+  }
+
+  @override
+  String projectYouOffered(String quantity, String unit, String status) {
+    return 'Você ofereceu ${quantity} ${unit} · ${status}';
+  }
+
+  @override
+  String get projectWithdraw => 'Desistir';
+
+  @override
+  String get projectWithdrawn => 'Você desistiu da oferta.';
+
+  @override
+  String get projectOfferHelp => 'Oferecer ajuda';
+
+  @override
+  String get projectOfferHelpTitle => 'Oferecer ajuda';
+
+  @override
+  String get projectQuantityLabel => 'Quantidade';
+
+  @override
+  String get projectQuantityInvalid => 'Informe uma quantidade maior que zero.';
+
+  @override
+  String get projectNoteLabel => 'Recado (opcional)';
+
+  @override
+  String get projectNoteHint => 'Quando e como você entrega';
+
+  @override
+  String get projectOfferPrivacy => 'Só você e a organização veem o que você ofereceu.';
+
+  @override
+  String get projectHelpOffered => 'Ajuda oferecida. A organização vai confirmar.';
+
+  @override
+  String get projectAlreadyOffered => 'Você já ofereceu ajuda nessa necessidade.';
+
+  @override
+  String get projectAddNeed => 'Acrescentar necessidade';
+
+  @override
+  String get projectNeedTitleLabel => 'Do que o projeto precisa';
+
+  @override
+  String get projectUnitLabel => 'Unidade';
+
+  @override
+  String get projectUnitHint => 'mudas, horas, pessoas';
+
+  @override
+  String get projectHelpOfferedTitle => 'Ajuda oferecida';
+
+  @override
+  String projectCommitmentLine(String name, String quantity, String unit, String need) {
+    return '${name}: ${quantity} ${unit} · ${need}';
+  }
+
+  @override
+  String get projectConfirm => 'Confirmar';
+
+  @override
+  String get projectMarkFulfilled => 'Cumprido';
+
+  @override
+  String get projectThanked => 'Marcado como cumprido.';
+
+  @override
+  String get projectPeopleTitle => 'Quem está junto';
+
+  @override
+  String get projectHistoryTitle => 'Histórico';
 }

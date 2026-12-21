@@ -10,6 +10,7 @@ import 'package:arah_app/features/membership/presentation/providers/membership_p
 import 'package:arah_app/features/notifications/data/models/notification_item.dart';
 import 'package:arah_app/features/notifications/presentation/providers/notifications_provider.dart';
 import 'package:arah_app/features/territories/presentation/providers/territories_list_provider.dart';
+import 'package:arah_app/features/projects/presentation/projects_providers.dart';
 import 'package:arah_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -90,6 +91,7 @@ Widget _buildApp() {
           .overrideWith((ref) => _FakeGeoLocationNotifier()),
       upcomingEventsProvider('t1').overrideWith((ref) async => const []),
       openVotingsProvider('t1').overrideWith((ref) async => const []),
+      projectsNeedingHelpProvider('t1').overrideWith((ref) async => const []),
       feedContextItemsProvider('t1').overrideWith((ref) => const []),
       feedNotifierProvider('t1')
           .overrideWith((ref) => _FakeFeedNotifier(ref, items)),

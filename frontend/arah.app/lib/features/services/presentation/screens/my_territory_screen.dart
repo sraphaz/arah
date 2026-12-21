@@ -146,6 +146,7 @@ class _NeedsYou extends ConsumerWidget {
         return ArahErrorState(
           key: const ValueKey('needs-you-error'),
           message: l10n.errorLoad,
+          retryLabel: l10n.tryAgain,
           onRetry: () {
             ref.invalidate(upcomingEventsProvider(territoryId));
             ref.invalidate(openVotingsProvider(territoryId));

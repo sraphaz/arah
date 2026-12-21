@@ -19,6 +19,8 @@ final upcomingEventsProvider =
         pageNumber: 1,
         pageSize: 10,
         from: now,
+        // Cancelados ficam de fora antes da paginação.
+        status: 'Scheduled',
       );
   return page.items.where((e) => !e.isCancelled && e.startsAtUtc.isAfter(now)).toList();
 });

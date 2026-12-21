@@ -64,7 +64,7 @@
       this.st = { likes: {}, saves: {}, commits: {}, filter: 'all' };
       this.stack = []; this.sheet = null; this.toast = null;
       this.el.addEventListener('click', (e) => this.click(e));
-      this.el.addEventListener('input', (e) => { if (e.target.dataset.act === 'dirsearch') { this.st.dir = true; } });
+      this.el.addEventListener('input', (e) => { if (e.target.dataset.act !== 'dirsearch') return; this.st.dir = true; this.st.dirq = e.target.value; this.keep(); this.render(); const i = this.el.querySelector('[data-act=dirsearch]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } });
     }
     open(screen) {
       this.sheet = null; this.st.intent = null;
@@ -95,7 +95,7 @@
     }
     renderBefore() {
       const [imgs, note] = BEFORE[G.screen] || [['01-feed'], ''];
-      this.el.innerHTML = `<div class="scr cap"><div class="capimgs" tabindex="0" aria-label="Capturas do app atual">${imgs.map((i) => `<img src="captures/${i}.jpg" alt="Captura do app atual: ${i}" loading="lazy">`).join('')}<div class="cnote">${note}</div></div></div>`;
+      this.el.innerHTML = `<div class="scr cap"><div class="capimgs" tabindex="0" aria-label="Capturas do app atual">${imgs.map((i) => `<img src="captures/${esc(i)}.jpg" alt="Captura do app atual" loading="lazy">`).join('')}<div class="cnote">${esc(note)}</div></div></div>`;
     }
     say(t) { this.toast = t; this.render(); clearTimeout(this.tt); this.tt = setTimeout(() => { this.toast = null; this.keep(); this.render(); }, 2200); }
     keep() { const v = this.el.querySelector('.view'); this.keepScroll = v ? v.scrollTop : 0; }
@@ -110,7 +110,7 @@
       if ('close' in d) { this.sheet = null; this.st.intent = null; this.keep(); return this.render(); }
       if ('intent' in d) { this.st.intent = d.intent || null; return this.render(); }
       if ('offer' in d) { this.st.offerSel = { ...(this.st.offerSel || {}), [d.offer]: !(this.st.offerSel || {})[d.offer] }; return this.render(); }
-      if ('sheet' in d) { this.keep(); this.sheet = d.sheet; this.st.intent = d.p || null; if (d.go) this.push(d.go); return this.render(); }
+      if ('sheet' in d) { this.keep(); if (d.go) this.push(d.go, d.id); this.sheet = d.sheet; this.st.intent = d.p || null; return this.render(); }
       if ('tab' in d) { this.stack = [{ s: d.tab, p: {} }]; this.sheet = null; syncSel(this, d.tab === 'territorio' && this.v === 'C' ? null : d.tab); return this.render(); }
       if ('back' in d) { if (this.stack.length > 1) this.stack.pop(); syncSel(this, this.cur.s); return this.render(); }
       if ('filter' in d) { this.st.filter = d.filter; return this.render(); }

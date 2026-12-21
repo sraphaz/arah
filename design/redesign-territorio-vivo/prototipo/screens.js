@@ -101,8 +101,11 @@ window.S = (() => {
   }
   function directory(ctx) {
     const open = ctx.st.dir;
-    const items = D.cats.map(([c, it]) => `<div class="meta" style="padding:10px 16px 4px">${c}</div>${it.map(([n, i, s]) => `<button class="li" style="padding:9px 16px;${s === 'soon' ? 'opacity:.55' : ''}" ${s === 'soon' ? 'aria-disabled="true"' : ''} data-toast="${s === 'soon' ? n + ' ainda não está disponível' : 'Abriria: ' + n}"><span class="itile" style="width:32px;height:32px">${ms(i)}</span><span class="sp">${n}</span>${s === 'soon' ? '<span class="meta">Em breve</span>' : ms('chevron_right', 'muted')}</button>`).join('')}`).join('');
-    return `<div class="sec" style="margin-top:28px"><h2>Todas as funcionalidades</h2><button class="link" data-act="dir">${open ? 'Fechar' : 'Mostrar'}</button></div><div class="pad"><div class="input">${ms('search')}<input placeholder="Buscar uma funcionalidade" aria-label="Buscar funcionalidade" data-act="dirsearch"></div></div>${open ? `<div class="list">${items}</div>` : `<p class="meta pad" style="margin-top:8px">24 funcionalidades · 18 no ar · as que ainda não existem ficam no fim, sem ocupar espaço de destaque.</p>`}`;
+    const q = (ctx.st.dirq || '').trim().toLowerCase();
+    const norm = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const cats = D.cats.map(([c, it]) => [c, it.filter(([n]) => !q || norm(n).includes(norm(q)))]).filter(([, it]) => it.length);
+    const items = cats.map(([c, it]) => `<div class="meta" style="padding:10px 16px 4px">${c}</div>${it.map(([n, i, s]) => `<button class="li" style="padding:9px 16px;${s === 'soon' ? 'opacity:.55' : ''}" ${s === 'soon' ? 'aria-disabled="true"' : ''} data-toast="${s === 'soon' ? n + ' ainda não está disponível' : 'Abriria: ' + n}"><span class="itile" style="width:32px;height:32px">${ms(i)}</span><span class="sp">${n}</span>${s === 'soon' ? '<span class="meta">Em breve</span>' : ms('chevron_right', 'muted')}</button>`).join('')}`).join('');
+    return `<div class="sec" style="margin-top:28px"><h2>Todas as funcionalidades</h2><button class="link" data-act="dir">${open ? 'Fechar' : 'Mostrar'}</button></div><div class="pad"><div class="input">${ms('search')}<input placeholder="Buscar uma funcionalidade" aria-label="Buscar funcionalidade" data-act="dirsearch" value="${(ctx.st.dirq || '').replace(/[&<>"']/g, '')}"></div></div>${open ? (items ? `<div class="list">${items}</div>` : `<p class="meta pad" style="margin-top:8px">Nada com “${q.replace(/[&<>"']/g, '')}”.</p>`) : `<p class="meta pad" style="margin-top:8px">24 funcionalidades · 18 no ar · as que ainda não existem ficam no fim, sem ocupar espaço de destaque.</p>`}`;
   }
 
   // ---------- Insights ----------

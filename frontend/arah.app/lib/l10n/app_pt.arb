@@ -2767,5 +2767,16 @@
   "projectNeedsSummary": "{covered} de {total} atendidas",
   "@projectNeedsSummary": {"placeholders": {"covered": {"type": "int"}, "total": {"type": "int"}}},
   "projectCollaborators": "{count, plural, =1{1 pessoa colabora} other{{count} pessoas colaboram}}",
-  "@projectCollaborators": {"placeholders": {"count": {"type": "int"}}}
+  "@projectCollaborators": {"placeholders": {"count": {"type": "int"}}},
+  "myTerritorySearchTitle": "Procurar no território",
+  "myTerritorySearchHint": "Funções, projetos, pedidos, produtos",
+  "myTerritoryThisWeek": "Esta semana",
+  "myTerritoryAgenda": "Agenda",
+  "myTerritoryOpportunities": "Oportunidades",
+  "myTerritorySeeAll": "Ver todas",
+  "myTerritoryMadeNearby": "Feito aqui perto",
+  "myTerritoryToKnow": "Para saber",
+  "myTerritoryProjectNeedsYou": "Projeto · precisa de você",
+  "myTerritoryProposedWith": "Proposto por {name} · {count} participando",
+  "@myTerritoryProposedWith": {"placeholders": {"name": {"type": "String"}, "count": {"type": "int"}}}
 }

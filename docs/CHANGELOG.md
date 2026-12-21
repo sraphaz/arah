@@ -12,7 +12,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 ### Adicionado — Site público novo no GitHub Pages (2026-12-21)
 
 - `site/`: site institucional estático em quatro páginas (início, para quem vende, prefeituras e instituições, sobre) e 404, com as telas reais do redesign B, aquarelas do design system, fontes locais e metadados para busca e compartilhamento. Texto curto em português simples; 7% para quem vende, com comparação sem citar empresas; nada de projeções, termos de investimento ou detalhes fiscais. Spec `site-institucional`.
-- Workflow `site-pages.yml`: confere links e imagens locais em PR e publica `site/` no Pages a cada push em `main`.
+- Workflow `site-pages.yml` (envio e deploy em jobs separados): confere links e imagens locais em PR e publica `site/` no Pages a cada push em `main`.
 - Descontinuados como site público: DevPortal e wiki (`devportal-pages.yml` removido; `wiki-pages.yml` segue só com build e testes). O conteúdo técnico continua no repositório.
 - `.github/FUNDING.yml`: botão "Sponsor" do repositório aponta para o GitHub Sponsors do mantenedor; o "Apoiar" do site também.
 ### Alterado — Meu Território vivo (2026-12-21)

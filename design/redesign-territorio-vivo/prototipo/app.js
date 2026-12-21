@@ -1,6 +1,7 @@
 // Apresentação: escolha de tela, versão, comparação lado a lado e cenário.
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const SCREENS = [['feed', '1. Feed territorial'], ['post', '2. Detalhe de publicação'], ['explorar', '3. Explorar'], ['mapa', '4. Mapa e descoberta'], ['criar', '5. Criação unificada'], ['territorio', '6. Meu Território'], ['insights', '7. Insights do território'], ['projetos', '8. Projetos do território'], ['projeto', '9. Detalhe de projeto'], ['cooperacao', '10. Oportunidades de cooperação'], ['economia', '11. Economia local'], ['saude', '12. Saúde e regeneração'], ['governanca', '13. Governança comunitária'], ['memoria', '14. Memória territorial'], ['perfil', '15. Perfil comunitário']];
   const VERS = [['antes', 'Antes'], ['A', 'A · Conservadora'], ['B', 'B · Equilibrada'], ['C', 'C · Transformadora']];
   const UISTATES = [['normal', 'Normal'], ['loading', 'Carregando'], ['error', 'Erro'], ['visitante', 'Visitante']];
@@ -44,7 +45,17 @@
   };
 
   const G = { screen: 'feed', ver: 'B', mode: 'one', cmp: 'antes', sc: 1, mark: true, ui: 'normal' };
-  try { Object.assign(G, JSON.parse(localStorage.getItem('ara-proto') || '{}')); } catch (e) {}
+  try {
+    const saved = JSON.parse(localStorage.getItem('ara-proto') || '{}');
+    // Só valores conhecidos voltam do armazenamento local.
+    if (SCREENS.some(([id]) => id === saved.screen)) G.screen = saved.screen;
+    if (VERS.some(([id]) => id === saved.ver)) G.ver = saved.ver;
+    if (VERS.some(([id]) => id === saved.cmp)) G.cmp = saved.cmp;
+    if (saved.mode === 'one' || saved.mode === 'two') G.mode = saved.mode;
+    if ([0, 1, 2].includes(saved.sc)) G.sc = saved.sc;
+    if (UISTATES.some(([id]) => id === saved.ui)) G.ui = saved.ui;
+    if (typeof saved.mark === 'boolean') G.mark = saved.mark;
+  } catch (e) {}
   const save = () => { try { localStorage.setItem('ara-proto', JSON.stringify(G)); } catch (e) {} };
 
   class Phone {
@@ -79,7 +90,7 @@
       const fullMap = (s === 'mapa') || (s === 'explorar' && this.v === 'C');
       const nav = isRoot || this.v === 'C' && s === 'explorar' ? UI.nav({ v: this.v, tab: this.tabOf(s) }) : '';
       const sheet = this.sheet ? `<div class="scrim" data-close></div><div class="sheet ph" role="dialog" aria-label="Painel">${this.sheet === 'criar' ? S.criarSheet(ctx) : this.sheet === 'offer' ? S.offerSheet(ctx) : S.terrSheet(ctx)}</div>` : '';
-      this.el.innerHTML = `<div class="scr ph v${this.v} ${G.mark ? 'marknew' : ''}"><div class="sbar"><span>9:41</span><i>●●● ▲ ▮</i></div>${fullMap && !['loading','error'].includes(this.U) ? `<div class="view" style="padding:0;overflow:hidden">${html}</div>` : `<div class="view">${html}</div>`}${nav}${sheet}${this.toast ? `<div class="toast" role="status">${UI.ms('check_circle', 'f c-canopy')}<span class="sp">${this.toast}</span></div>` : ''}</div>`;
+      this.el.innerHTML = `<div class="scr ph v${this.v} ${G.mark ? 'marknew' : ''}"><div class="sbar"><span>9:41</span><i>●●● ▲ ▮</i></div>${fullMap && !['loading','error'].includes(this.U) ? `<div class="view" style="padding:0;overflow:hidden">${html}</div>` : `<div class="view">${html}</div>`}${nav}${sheet}${this.toast ? `<div class="toast" role="status">${UI.ms('check_circle', 'f c-canopy')}<span class="sp">${esc(this.toast)}</span></div>` : ''}</div>`;
       const view = this.el.querySelector('.view'); if (view && this.keepScroll) { view.scrollTop = this.keepScroll; this.keepScroll = 0; view.style.animation = 'none'; }
     }
     renderBefore() {

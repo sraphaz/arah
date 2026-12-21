@@ -12962,6 +12962,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Fotos do evento (a primeira é a capa)'**
   String get eventPhotosLabel;
+
+  /// No description provided for @eventPhotosTooMany.
+  ///
+  /// In pt, this message translates to:
+  /// **'Até {count} fotos por evento. Tire algumas para continuar.'**
+  String eventPhotosTooMany(int count);
 }
 
 class _AppLocalizationsDelegate

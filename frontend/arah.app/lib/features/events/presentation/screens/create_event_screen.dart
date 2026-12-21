@@ -14,6 +14,9 @@ import '../../../media/presentation/media_widgets.dart';
 import '../providers/territory_events_provider.dart';
 
 /// Formulário de criação de evento no território ativo (BFF events/create-event).
+/// Limite de fotos por evento na API (1 capa + 5 adicionais).
+const int kMaxEventPhotos = 6;
+
 class CreateEventScreen extends ConsumerStatefulWidget {
   const CreateEventScreen({super.key, required this.territoryId});
 
@@ -70,6 +73,12 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
     }
     if (_endsAt != null && _endsAt!.isBefore(_startsAt!)) {
       showErrorSnackBar(context, l10n.eventEndBeforeStart);
+      return;
+    }
+
+    // A API aceita até 6 fotos por evento (1 capa + 5): avisa antes de enviar qualquer arquivo.
+    if (_media.items.length > kMaxEventPhotos) {
+      showErrorSnackBar(context, l10n.eventPhotosTooMany(kMaxEventPhotos));
       return;
     }
 

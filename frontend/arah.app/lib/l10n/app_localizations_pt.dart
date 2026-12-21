@@ -7007,5 +7007,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get feedCtxActProject => 'Ver o que falta';
 
   @override
-  String get eventPhotosLabel => 'Fotos do evento (a primeira é a capa)';
+  String get eventPhotosLabel => 'Fotos do evento: até 6, a primeira é a capa';
+
+  @override
+  String eventPhotosTooMany(int count) {
+    return 'Até ${count} fotos por evento. Tire algumas para continuar.';
+  }
 }

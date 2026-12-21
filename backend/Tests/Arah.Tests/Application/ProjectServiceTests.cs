@@ -440,7 +440,8 @@ public sealed class ProjectServiceTests
         var again = await f.Service.RetireAccountAsync(helper, CancellationToken.None);
 
         Assert.Equal(1, first.CommitmentsWithdrawn);
-        Assert.Contains(f.Bus.Events, e => e.Kind == ProjectNotificationKind.CommitmentWithdrawn);
+        var notice = Assert.Single(f.Bus.Events, e => e.Kind == ProjectNotificationKind.CommitmentWithdrawn);
+        Assert.Equal(creator, notice.RecipientUserId);
         Assert.Equal(new ProjectRetirementSummary(0, 0, 0, 0), again);
         var stored = await f.Repository.GetByIdAsync(project.Id, CancellationToken.None);
         Assert.True(stored!.IsOpen);

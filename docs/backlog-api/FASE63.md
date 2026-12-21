@@ -72,6 +72,8 @@ Avisos (padrão `DemandNotificationEvent`): ativação, novo compromisso, compro
 
 Projeto é dono de mídia (`MediaOwnerType.Project`, rota `api/v1/media/owners/project/{id}`): até 10 itens e 1 vídeo, a primeira foto é a capa. Só a organização troca, enquanto o projeto está em formação ou em andamento (`ProjectMediaOwnerResolver`). Lista e detalhe trazem o campo `media`. No app: fotos ao propor, capa no cartão, carrossel no detalhe e "Pôr fotos"/"Editar fotos" para a organização (mesmos componentes de pedidos e compras coletivas).
 
+Mapa: a camada "Projetos" depende de o projeto ter lugar (ligação com lugar/asset, onda 2 da spec "Integrações"); até lá o projeto não aparece no mapa.
+
 ## BFF
 
 `BffJourneyRegistry.Projects = "projects"` → `api/v1/projects`. O item do feed (`territory-feed`) não muda nesta fase: o app compõe o cartão Projeto como faz com eventos e votações (PR #667).
@@ -89,6 +91,6 @@ Projeto é dono de mídia (`MediaOwnerType.Project`, rota `api/v1/media/owners/p
 1. **Backend núcleo** ✅ (PR desta onda): agregado, participantes, etapas, necessidades, compromissos, histórico e avisos; InMemory + Postgres (SQL, migração `20261221120000_AddTerritoryProjects`); controller; jornada BFF `projects`; testes de serviço (AC 1–8, 13, 14).
 2. **Integrações e transparência**: ligações com evento/post/asset, orçamento, evidências, indicadores, aprendizados, histórico, avisos (AC 9–12).
 3. **BFF + matriz** (AC 14).
-4. **App** — parte 1 ✅: lista, detalhe, oferecer, criar, Meu Território (com testes de widget); fotos ✅ (API + app); parte 2: feed, mapa e smoke (AC 15–19), com as telas da jornada no PR.
+4. **App** — parte 1 ✅: lista, detalhe, oferecer, criar, Meu Território (com testes de widget); fotos ✅ (API + app); parte 2: feed ✅ e smoke ✅; mapa junto com o lugar do projeto (onda 2).
 
 Cada onda é um PR com `Spec-Id: F63-projetos-territorio`.

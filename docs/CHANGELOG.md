@@ -23,6 +23,14 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 - `design/redesign-territorio-vivo/`: protótipo navegável comparando o app atual (19 capturas reais da build web) com três direções de redesign (A conservadora, B equilibrada, C transformadora), 15 telas, três estados de território em Socorro, fluxo demonstrativo do Rio do Peixe, avaliação heurística e estratégia incremental. Somente design; nenhum código do app foi alterado. Aguarda aprovação da direção visual.
 
+### Adicionado — Fotos em eventos, produtos e cartões do feed; Projeto no feed (2026-12-21)
+
+- Eventos: anexar fotos ao criar (a primeira é a capa; a API já aceitava `coverMediaId`/`additionalMediaIds`), capa no cartão da lista e carrossel no detalhe.
+- Mercado: a busca (`marketplace/search`) passa a trazer as fotos dos produtos — antes vinha sempre sem imagem; a página do produto mostra carrossel quando há mais de uma foto.
+- Feed: cartões contextuais mostram a capa (evento, compra coletiva, pedido/oferta/troca, projeto); novo cartão **Projeto** com "Ver o que falta" para projetos com necessidades em aberto.
+- `MediaPickerField(allowVideo: false)` para quem guarda só fotos.
+- Smoke Playwright `projects.smoke.spec.js`: Território → projeto → oferecer ajuda.
+
 ### Adicionado — Fotos nos projetos (FASE63) (2026-12-21)
 
 - API: projeto é dono de mídia (`media/owners/project/{id}`), até 10 itens e 1 vídeo; só a organização troca, com o projeto em formação ou em andamento. Lista e detalhe trazem `media`.

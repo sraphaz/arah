@@ -50,8 +50,12 @@ class _FakeEventsRepository implements EventsRepository {
     double? latitude,
     double? longitude,
     String? locationLabel,
+    String? coverMediaId,
+    List<String> additionalMediaIds = const [],
   }) async {
     lastArgs = {
+      'coverMediaId': coverMediaId,
+      'additionalMediaIds': additionalMediaIds,
       'territoryId': territoryId,
       'title': title,
       'startsAtUtc': startsAtUtc,
@@ -114,5 +118,36 @@ void main() {
     // Após criar, a lista é recarregada e passa a conter o evento criado.
     expect(container.read(territoryEventsProvider('t1')).items.single.title,
         'Feira comunitária');
+  });
+
+  test('a primeira foto vira capa do evento e as outras, adicionais', () async {
+    final fake = _FakeEventsRepository();
+    final container = ProviderContainer(
+      overrides: [eventsRepositoryProvider.overrideWithValue(fake)],
+    );
+    addTearDown(container.dispose);
+
+    await container.read(territoryEventsProvider('t1').notifier).createEvent(
+      title: 'Mutirão na margem',
+      startsAtUtc: DateTime.utc(2027, 1, 9, 11),
+      mediaIds: const ['m1', 'm2', 'm3'],
+    );
+
+    expect(fake.lastArgs!['coverMediaId'], 'm1');
+    expect(fake.lastArgs!['additionalMediaIds'], ['m2', 'm3']);
+  });
+
+  test('fotos do evento vêm da jornada (capa primeiro)', () {
+    final e = EventItem.fromJson({
+      'event': {'id': 'e1', 'territoryId': 't1', 'title': 'Feira', 'startsAtUtc': '2027-01-09T11:00:00Z', 'endsAtUtc': '2027-01-09T14:00:00Z', 'status': 'Scheduled'},
+      'media': [
+        {'url': 'https://x/capa.jpg', 'type': 'IMAGE'},
+        {'url': 'https://x/2.jpg', 'type': 'IMAGE'},
+        {'url': '', 'type': 'IMAGE'},
+      ],
+    });
+    expect(e.media.map((m) => m.url), ['https://x/capa.jpg', 'https://x/2.jpg']);
+    expect(e.coverUrl, 'https://x/capa.jpg');
+    expect(e.withParticipation('CONFIRMED').media, hasLength(2), reason: 'a troca de participação mantém as fotos');
   });
 }

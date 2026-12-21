@@ -369,4 +369,31 @@ void main() {
     expect(find.text('Mutirão de plantio na margem'), findsNothing);
     expect(find.text('Adubo orgânico'), findsNothing);
   });
+
+  testWidgets('cartão de projeto mostra a capa e leva ao que falta', (tester) async {
+    tester.view.physicalSize = const Size(780, 4000);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(_buildApp(
+      items: const [],
+      contextItems: const [
+        FeedContextItem(
+          kind: FeedContextKind.project,
+          id: 'pr1',
+          title: 'Mata ciliar do Rio do Peixe',
+          subtitle: 'Replantar a margem',
+          progress: 0.33,
+          imageUrl:
+              'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+          route: '/projects/pr1',
+        ),
+      ],
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Projeto'), findsOneWidget);
+    expect(find.text('Ver o que falta'), findsOneWidget);
+    expect(find.byKey(const ValueKey('feed-context-image-pr1')), findsOneWidget);
+  });
 }

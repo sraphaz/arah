@@ -1,3 +1,5 @@
+import '../../../media/data/media_item.dart';
+
 /// Evento do território (BFF events/territory-events). Alinhado a EventItemJourneyDto.
 class EventItem {
   const EventItem({
@@ -15,6 +17,7 @@ class EventItem {
     this.createdByUserId,
     this.participants,
     this.userParticipationStatus,
+    this.media = const [],
   });
 
   final String id;
@@ -33,6 +36,11 @@ class EventItem {
   final String? createdByUserId;
   final EventParticipantsSummary? participants;
   final String? userParticipationStatus; // NONE | INTERESTED | CONFIRMED
+
+  /// Fotos do evento: a capa primeiro, depois as adicionais.
+  final List<MediaItem> media;
+
+  String? get coverUrl => mediaCoverUrl(media);
 
   /// A API manda `CANCELED` (EventStatus.Canceled); aceita as duas grafias.
   bool get isCancelled {
@@ -85,6 +93,7 @@ class EventItem {
         participants: participants ?? this.participants,
         userParticipationStatus:
             userParticipationStatus ?? this.userParticipationStatus,
+        media: media,
       );
 
   factory EventItem.fromJson(Map<String, dynamic> json) {
@@ -117,7 +126,22 @@ class EventItem {
           ? EventParticipantsSummary.fromJson(participantsJson)
           : null,
       userParticipationStatus: userPart?['status'] as String?,
+      media: _media(json['media']),
     );
+  }
+
+  /// `media` da jornada: [{url, type: IMAGE|VIDEO}] (sem id; a URL serve de chave).
+  static List<MediaItem> _media(Object? raw) {
+    if (raw is! List) return const [];
+    return [
+      for (final m in raw)
+        if (m is Map && (m['url']?.toString() ?? '').isNotEmpty)
+          MediaItem(
+            id: m['url'].toString(),
+            url: m['url'].toString(),
+            isVideo: m['type']?.toString().toUpperCase() == 'VIDEO',
+          ),
+    ];
   }
 }
 

@@ -6991,4 +6991,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get projectAddPhotos => 'Add photos';
+
+  @override
+  String get feedCtxProject => 'Project';
+
+  @override
+  String get feedCtxActProject => 'See what\'s needed';
+
+  @override
+  String get eventPhotosLabel => 'Event photos (the first is the cover)';
 }

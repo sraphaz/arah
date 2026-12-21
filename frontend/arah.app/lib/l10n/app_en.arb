@@ -2406,5 +2406,8 @@
   "projectPeopleTitle": "Who's in",
   "projectHistoryTitle": "History",
   "projectPhotosLabel": "Photos: the place, the before and the progress",
-  "projectAddPhotos": "Add photos"
+  "projectAddPhotos": "Add photos",
+  "feedCtxProject": "Project",
+  "feedCtxActProject": "See what's needed",
+  "eventPhotosLabel": "Event photos (the first is the cover)"
 }

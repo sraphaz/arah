@@ -63,6 +63,8 @@ class EventsRepository {
     double? latitude,
     double? longitude,
     String? locationLabel,
+    String? coverMediaId,
+    List<String> additionalMediaIds = const [],
   }) async {
     final response = await _client.post(
       'events',
@@ -76,6 +78,8 @@ class EventsRepository {
         if (latitude != null) 'latitude': latitude,
         if (longitude != null) 'longitude': longitude,
         if (locationLabel != null && locationLabel.isNotEmpty) 'locationLabel': locationLabel,
+        if (coverMediaId != null) 'coverMediaId': coverMediaId,
+        if (additionalMediaIds.isNotEmpty) 'additionalMediaIds': additionalMediaIds,
       },
     );
     final data = response.data;

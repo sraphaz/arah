@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../demands/presentation/demands_providers.dart';
 import '../../../group_buys/presentation/group_buys_providers.dart';
 import '../../../home/presentation/providers/territory_attention_providers.dart';
+import '../../../media/data/media_item.dart';
+import '../../../projects/presentation/projects_providers.dart';
 
 /// Tipos de cartão contextual no feed (ADR-026, redesign B): entidades que já
 /// existem em outras jornadas e passam a aparecer entre as publicações.
-enum FeedContextKind { event, voting, groupBuy, need, offer, trade }
+enum FeedContextKind { event, voting, groupBuy, need, offer, trade, project }
 
 /// Resumo de uma entidade para o cartão contextual. O cartão só mostra e leva
 /// à jornada da entidade; não duplica a regra de negócio dela.
@@ -20,6 +22,7 @@ class FeedContextItem {
     this.date,
     this.progress,
     this.progressLabel,
+    this.imageUrl,
   });
 
   final FeedContextKind kind;
@@ -32,6 +35,9 @@ class FeedContextItem {
   /// 0..1 (compra coletiva).
   final double? progress;
   final String? progressLabel;
+
+  /// Capa da entidade (primeira foto), quando houver.
+  final String? imageUrl;
 }
 
 /// Itens contextuais do território: próximos eventos, votações abertas,
@@ -50,6 +56,7 @@ final feedContextItemsProvider =
             title: e.title,
             subtitle: e.locationLabel,
             date: e.startsAtUtc.toLocal(),
+            imageUrl: e.coverUrl,
             route: '/events?$tq',
           ))
       .toList();
@@ -77,6 +84,7 @@ final feedContextItemsProvider =
             subtitle: g.organizerName.isEmpty ? null : g.organizerName,
             progress: (g.totalQuantity / g.goalQuantity).clamp(0, 1).toDouble(),
             progressLabel: '${g.totalQuantity}/${g.goalQuantity} ${g.unit}',
+            imageUrl: mediaCoverUrl(g.media),
             route: '/group-buys/${g.id}',
           ))
       .toList();
@@ -95,12 +103,27 @@ final feedContextItemsProvider =
             id: d.id,
             title: d.title,
             subtitle: d.creatorName.isEmpty ? null : d.creatorName,
+            imageUrl: mediaCoverUrl(d.media),
             route: '/demands/${d.id}',
           ))
       .toList();
 
-  // Intercala os domínios: evento, pedido, votação, compra coletiva, …
-  final lanes = [events, demands, votings, groupBuys];
+  // Projetos com necessidades em aberto (FASE63): o cartão leva ao "o que falta".
+  final projects = (ref.watch(projectsNeedingHelpProvider(territoryId)).valueOrNull ?? const [])
+      .take(1)
+      .map((p) => FeedContextItem(
+            kind: FeedContextKind.project,
+            id: p.id,
+            title: p.title,
+            subtitle: p.goal.isEmpty ? null : p.goal,
+            progress: p.steps.isEmpty ? null : p.progressPercent / 100,
+            imageUrl: p.coverUrl,
+            route: '/projects/${p.id}',
+          ))
+      .toList();
+
+  // Intercala os domínios: projeto, evento, pedido, votação, compra coletiva, …
+  final lanes = [projects, events, demands, votings, groupBuys];
   final out = <FeedContextItem>[];
   for (var i = 0; lanes.any((l) => i < l.length); i++) {
     for (final lane in lanes) {

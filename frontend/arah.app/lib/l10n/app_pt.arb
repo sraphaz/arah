@@ -2699,5 +2699,8 @@
   "projectPeopleTitle": "Quem está junto",
   "projectHistoryTitle": "Histórico",
   "projectPhotosLabel": "Fotos: o lugar, o antes e o andamento",
-  "projectAddPhotos": "Pôr fotos"
+  "projectAddPhotos": "Pôr fotos",
+  "feedCtxProject": "Projeto",
+  "feedCtxActProject": "Ver o que falta",
+  "eventPhotosLabel": "Fotos do evento (a primeira é a capa)"
 }

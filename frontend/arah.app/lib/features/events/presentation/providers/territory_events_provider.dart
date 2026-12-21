@@ -93,6 +93,7 @@ class TerritoryEventsNotifier extends StateNotifier<TerritoryEventsState> {
     required DateTime startsAtUtc,
     DateTime? endsAtUtc,
     String? locationLabel,
+    List<String> mediaIds = const [],
   }) async {
     final tid = territoryId ?? '';
     if (tid.isEmpty) {
@@ -105,6 +106,9 @@ class TerritoryEventsNotifier extends StateNotifier<TerritoryEventsState> {
       startsAtUtc: startsAtUtc,
       endsAtUtc: endsAtUtc,
       locationLabel: locationLabel,
+      // A primeira foto é a capa; as outras vão como adicionais.
+      coverMediaId: mediaIds.isEmpty ? null : mediaIds.first,
+      additionalMediaIds: mediaIds.length > 1 ? mediaIds.sublist(1) : const [],
     );
     _ref.invalidate(upcomingEventsProvider(tid));
     await loadPage(1, append: false);

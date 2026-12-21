@@ -63,6 +63,7 @@ void main() {
           visibility: 'Public',
           status: 'Open',
           createdAtUtc: DateTime.now().toUtc(),
+          updatedAtUtc: DateTime.now().toUtc(),
         ),
       ],
     ));

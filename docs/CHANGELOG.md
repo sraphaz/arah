@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — Evento por id (2026-12-21)
+
+- O redirecionamento de links mandava `/events/{id}` e `/events/new` para a agenda, então o cartão do feed e "Criar → Evento" caíam na lista. Agora abrem o evento e o formulário (links de e-mail para um evento também).
+
 ### Alterado — Refinamentos da B, parte 1 (2026-12-21)
 
 - Criar: cada intenção abre o formulário dela — Oferecer e Pedir abrem a folha de pedido/oferta já no modo certo, Troca abre a folha de troca, Evento abre `/events/new`, Vender abre o cadastro de produto; publicado, o pedido abre direto.

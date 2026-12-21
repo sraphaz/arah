@@ -2718,5 +2718,10 @@
   "projectPlaceRemove": "Tirar o lugar",
   "projectPlaceTitle": "Onde o projeto acontece",
   "projectPlaceLead": "Escolha um dos lugares do mapa do território.",
-  "projectPlaceSaved": "Lugar salvo. O projeto aparece no mapa."
+  "projectPlaceSaved": "Lugar salvo. O projeto aparece no mapa.",
+  "chatAttachPhoto": "Anexar foto",
+  "chatPickPhoto": "Escolher da galeria",
+  "chatPhoto": "Foto",
+  "chatPhotoReady": "Foto pronta. Escreva algo, se quiser, e envie.",
+  "chatPhotoRemove": "Tirar a foto"
 }

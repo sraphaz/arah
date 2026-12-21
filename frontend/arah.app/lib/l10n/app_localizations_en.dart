@@ -7046,4 +7046,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get projectPlaceSaved => 'Place saved. The project shows on the map.';
+  String get chatAttachPhoto => 'Attach photo';
+
+  @override
+  String get chatPickPhoto => 'Choose from gallery';
+
+  @override
+  String get chatPhoto => 'Photo';
+
+  @override
+  String get chatPhotoReady => 'Photo ready. Add a message if you like, then send.';
+
+  @override
+  String get chatPhotoRemove => 'Remove photo';
 }

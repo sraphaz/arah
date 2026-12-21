@@ -197,7 +197,7 @@ public sealed class ChatController : ControllerBase
         var result = await _chatService.SendTextMessageAsync(
             conversationId,
             userContext.User.Id,
-            request.Text,
+            request.Text ?? string.Empty,
             request.MediaId,
             cancellationToken);
 

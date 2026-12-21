@@ -14,6 +14,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - API: local opcional do projeto (latitude, longitude e nome) ao propor ou por `PUT/DELETE api/v1/projects/{id}/location` (organização); migração `20261221180000_AddProjectLocation`.
 - `map/pins`: tipo `project` para projetos abertos com local, só para quem é do território.
 - App: "Onde acontece" ao propor e no detalhe (escolha entre os lugares do mapa); filtro "Projetos" no mapa e toque que abre o projeto.
+### Adicionado — Foto no chat (2026-12-21)
+
+- App: botão de anexar foto na conversa (galeria ou câmera), prévia antes de enviar com opção de tirar, foto no balão com visualizador em tela cheia.
+- API: mensagem só com foto passa a valer (tipo `Media`, sem texto); sem foto, o texto continua obrigatório. Na caixa de entrada, a prévia de uma mensagem só com foto é "📷".
 
 ### Adicionado — Cartões contextuais no feed (2026-12-20)
 

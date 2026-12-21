@@ -7,6 +7,8 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../media/presentation/media_draft.dart';
+import '../../map/data/models/map_pin.dart';
+import '../../marketplace/presentation/widgets/place_picker.dart';
 import '../../media/presentation/media_widgets.dart';
 import '../data/project.dart';
 import 'project_labels.dart';
@@ -31,6 +33,54 @@ Future<T?> _sheet<T>(BuildContext context, Widget child) => showModalBottomSheet
       enableDrag: false,
       builder: (_) => child,
     );
+
+/// Escolher onde o projeto acontece entre os lugares do mapa do território.
+Future<ProjectLocation?> showProjectPlaceSheet(BuildContext context) async {
+  final pin = await showModalBottomSheet<MapPin>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    builder: (_) => const _ProjectPlaceSheet(),
+  );
+  if (pin == null) return null;
+  return ProjectLocation(latitude: pin.latitude, longitude: pin.longitude, label: projectPlaceLabel(pin.title));
+}
+
+class _ProjectPlaceSheet extends StatefulWidget {
+  const _ProjectPlaceSheet();
+
+  @override
+  State<_ProjectPlaceSheet> createState() => _ProjectPlaceSheetState();
+}
+
+class _ProjectPlaceSheetState extends State<_ProjectPlaceSheet> {
+  String _query = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: ListView(
+        shrinkWrap: true,
+        padding: const EdgeInsets.fromLTRB(ArahSpace.page, 0, ArahSpace.page, ArahSpace.xl),
+        children: [
+          Text(l10n.projectPlaceTitle, style: context.type.cardTitle),
+          const SizedBox(height: ArahSpace.xs),
+          Text(l10n.projectPlaceLead, style: context.type.bodySm),
+          const SizedBox(height: ArahSpace.md),
+          PlacePicker(
+            query: _query,
+            selectedId: null,
+            onQuery: (v) => setState(() => _query = v),
+            onPick: (pin) => Navigator.of(context).pop(pin),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 /// Propor um projeto; devolve o projeto criado (ou null).
 Future<ProjectDetail?> showCreateProjectSheet(BuildContext context, {required String territoryId}) =>
@@ -78,6 +128,7 @@ class _CreateProjectSheetState extends ConsumerState<CreateProjectSheet> {
   final _goal = TextEditingController();
   final _steps = TextEditingController();
   final _media = MediaDraft();
+  ProjectLocation? _location;
   String _area = 'Regeneration';
   bool _saving = false;
 
@@ -110,6 +161,7 @@ class _CreateProjectSheetState extends ConsumerState<CreateProjectSheet> {
             goal: _goal.text,
             area: _area,
             steps: _parsedSteps,
+            location: _location,
           );
       // As fotos sobem depois do projeto criado; se falharem, o projeto fica e a pessoa é avisada.
       var mediaFailed = false;
@@ -190,6 +242,18 @@ class _CreateProjectSheetState extends ConsumerState<CreateProjectSheet> {
           ),
         ),
         const SizedBox(height: ArahSpace.sm),
+        Text(l10n.projectPlaceLabel, style: context.type.caption),
+        const SizedBox(height: ArahSpace.xs),
+        ProjectPlaceField(
+          location: _location,
+          enabled: !_saving,
+          onPick: () async {
+            final picked = await showProjectPlaceSheet(context);
+            if (picked != null && mounted) setState(() => _location = picked);
+          },
+          onClear: () => setState(() => _location = null),
+        ),
+        const SizedBox(height: ArahSpace.md),
         Text(l10n.projectPhotosLabel, style: context.type.caption),
         const SizedBox(height: ArahSpace.xs),
         MediaPickerField(draft: _media, enabled: !_saving),
@@ -415,4 +479,47 @@ class _AddNeedSheetState extends ConsumerState<AddNeedSheet> {
       ],
     );
   }
+}
+
+
+/// O local escolhido (ou o convite a escolher), com "tirar".
+class ProjectPlaceField extends StatelessWidget {
+  const ProjectPlaceField({super.key, required this.location, required this.onPick, this.onClear, this.enabled = true});
+
+  final ProjectLocation? location;
+  final VoidCallback onPick;
+  final VoidCallback? onClear;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final place = location;
+    return ArahListItem(
+      key: const ValueKey('project-place'),
+      leading: ArahIconTile(symbol: 'place', tone: place == null ? ArahTone.neutral : ArahTone.canopy),
+      title: place == null ? l10n.projectPlaceChoose : (place.label ?? l10n.projectPlaceUnnamed),
+      subtitle: place == null ? l10n.projectPlaceHint : l10n.projectPlaceOnMap,
+      onTap: enabled ? onPick : null,
+      trailing: place != null && onClear != null
+          ? IconButton(
+              key: const ValueKey('project-place-clear'),
+              tooltip: l10n.projectPlaceRemove,
+              onPressed: enabled ? onClear : null,
+              icon: ArahMaterialSymbol('close', size: 20, color: context.appColors.onSurface),
+            )
+          : (enabled ? const ArahChevron() : null),
+    );
+  }
+}
+
+/// O nome do lugar guardado no projeto tem até [kProjectPlaceLabelMax] letras (a API recusa mais).
+const kProjectPlaceLabelMax = 120;
+
+String? projectPlaceLabel(String? name) {
+  final trimmed = name?.trim();
+  if (trimmed == null || trimmed.isEmpty) return null;
+  final chars = trimmed.characters;
+  if (chars.length <= kProjectPlaceLabelMax) return trimmed;
+  return '${chars.take(kProjectPlaceLabelMax - 1).toString().trimRight()}…';
 }

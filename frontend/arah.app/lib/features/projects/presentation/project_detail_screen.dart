@@ -81,6 +81,16 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
         Text(p.title, style: context.type.title),
         if (p.goal.isNotEmpty) Text(p.goal, style: context.type.body),
         if (p.creatorName.isNotEmpty) Text(l10n.projectProposedBy(p.creatorName), style: context.type.caption),
+        if (p.location != null || (p.isOrganizer && p.isOpen))
+          ProjectPlaceField(
+            location: p.location,
+            enabled: p.isOrganizer && p.isOpen && !_busy,
+            onPick: () async {
+              final picked = await showProjectPlaceSheet(context);
+              if (picked != null) await _run((a) => a.setLocation(p.id, picked), success: l10n.projectPlaceSaved);
+            },
+            onClear: p.isOrganizer && p.isOpen ? () => _run((a) => a.setLocation(p.id, null)) : null,
+          ),
         if (detail.missingParticipants > 0)
           ArahNotice(
             key: const ValueKey('project-forming'),

@@ -14,7 +14,8 @@ namespace Arah.Infrastructure.Postgres;
 public sealed class PostgresProjectRepository : IProjectRepository
 {
     private const string ProjectColumns =
-        "\"Id\", \"TerritoryId\", \"CreatedByUserId\", \"Title\", \"Goal\", \"Area\", \"Status\", \"Steps\", \"HiddenByModeration\", \"CreatedAtUtc\", \"UpdatedAtUtc\"";
+        "\"Id\", \"TerritoryId\", \"CreatedByUserId\", \"Title\", \"Goal\", \"Area\", \"Status\", \"Steps\", \"HiddenByModeration\", \"CreatedAtUtc\", \"UpdatedAtUtc\", " +
+        "\"Latitude\", \"Longitude\", \"LocationLabel\"";
 
     private const string NeedColumns = "\"Id\", \"ProjectId\", \"Title\", \"Kind\", \"Requested\", \"Unit\", \"Order\"";
 
@@ -31,7 +32,7 @@ public sealed class PostgresProjectRepository : IProjectRepository
         ExecuteAsync(
             $"""
             INSERT INTO projects ({ProjectColumns})
-            VALUES (@id, @territory, @creator, @title, @goal, @area, @status, @steps, @hidden, @created, @updated);
+            VALUES (@id, @territory, @creator, @title, @goal, @area, @status, @steps, @hidden, @created, @updated, @lat, @lng, @label);
             """,
             p => BindProject(p, project),
             cancellationToken);
@@ -44,7 +45,8 @@ public sealed class PostgresProjectRepository : IProjectRepository
         ExecuteAsync(
             """
             UPDATE projects SET "Title" = @title, "Goal" = @goal, "Area" = @area, "Status" = @status,
-                "Steps" = @steps, "HiddenByModeration" = @hidden, "UpdatedAtUtc" = @updated
+                "Steps" = @steps, "HiddenByModeration" = @hidden, "UpdatedAtUtc" = @updated,
+                "Latitude" = @lat, "Longitude" = @lng, "LocationLabel" = @label
             WHERE "Id" = @id;
             """,
             p => BindProject(p, project),
@@ -327,6 +329,9 @@ public sealed class PostgresProjectRepository : IProjectRepository
         p.AddWithValue("hidden", project.HiddenByModeration);
         p.AddWithValue("created", Utc(project.CreatedAtUtc));
         p.AddWithValue("updated", Utc(project.UpdatedAtUtc));
+        p.AddWithValue("lat", NpgsqlDbType.Double, (object?)project.Location?.Latitude ?? DBNull.Value);
+        p.AddWithValue("lng", NpgsqlDbType.Double, (object?)project.Location?.Longitude ?? DBNull.Value);
+        p.AddWithValue("label", NpgsqlDbType.Varchar, (object?)project.Location?.Label ?? DBNull.Value);
     }
 
     private static void BindNeed(NpgsqlParameterCollection p, ProjectNeed need)
@@ -347,7 +352,10 @@ public sealed class PostgresProjectRepository : IProjectRepository
             r.GetGuid(0), r.GetGuid(1), r.GetGuid(2), r.GetString(3), r.GetString(4),
             (ProjectArea)r.GetInt16(5), (ProjectStatus)r.GetInt16(6),
             steps.Select(s => new ProjectStep(s.Title, (ProjectStepStatus)s.Status)),
-            r.GetBoolean(8), Utc(r.GetDateTime(9)), Utc(r.GetDateTime(10)));
+            r.GetBoolean(8), Utc(r.GetDateTime(9)), Utc(r.GetDateTime(10)),
+            r.IsDBNull(11) || r.IsDBNull(12)
+                ? null
+                : new ProjectLocation(r.GetDouble(11), r.GetDouble(12), r.IsDBNull(13) ? null : r.GetString(13)));
     }
 
     private static ProjectNeed ReadNeed(NpgsqlDataReader r) =>

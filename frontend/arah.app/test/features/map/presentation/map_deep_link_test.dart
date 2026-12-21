@@ -20,6 +20,19 @@ void main() {
       expect(mapPinDeepLink(_pin('EVENT')), '/events');
     });
 
+    test('project pin opens the project detail', () {
+      final pin = MapPin.fromJson({
+        'pinType': 'project',
+        'latitude': -22.59,
+        'longitude': -46.53,
+        'title': 'Mata ciliar',
+        'projectId': 'p1',
+      });
+      expect(pin.projectId, 'p1');
+      expect(mapPinDeepLink(pin, territoryId: 't1'), '/projects/p1');
+      expect(mapPinDeepLink(_pin('project')), '/projects');
+    });
+
     test('asset pin links to /assets', () {
       expect(mapPinDeepLink(_pin('asset')), '/assets');
     });

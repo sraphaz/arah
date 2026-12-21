@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using Arah.Api.Contracts.Map;
 using Arah.Api.Contracts.Projects;
 using Arah.Api.Contracts.Users;
 using Arah.Domain.Membership;
@@ -115,5 +116,38 @@ public sealed class ProjectsApiTests
         Assert.Single(organizerView!.Items);
         Assert.Equal("Offered", organizerView.Items[0].Status);
         Assert.Equal(new[] { projectId }, mine!.Items.Select(p => p.Id));
+    }
+
+    [Fact]
+    public async Task ProjectWithLocation_ShowsOnTheMap_ForTerritoryMembersOnly()
+    {
+        using var factory = new ApiFactory();
+        var (resident, residentId) = await SignedInAsync(factory, "projects-map-resident");
+        var (outsider, _) = await SignedInAsync(factory, "projects-map-outsider");
+        using var _r = resident;
+        using var _o = outsider;
+        var territoryId = Guid.NewGuid();
+        Member(factory, residentId, territoryId, MembershipRole.Resident);
+
+        var created = await resident.PostAsJsonAsync("api/v1/projects",
+            new CreateProjectRequest(territoryId, "Mata ciliar", "Replantar a margem", "Regeneration", null,
+                new ProjectLocationRequest(-22.59, -46.53, "Margem nas Lavras")));
+        var detail = await created.Content.ReadFromJsonAsync<ProjectDetailResponse>();
+        var projectId = detail!.Project.Id;
+        var badLocation = await resident.PutAsJsonAsync($"api/v1/projects/{projectId}/location", new ProjectLocationRequest(120, 0, null));
+
+        var pins = await resident.GetFromJsonAsync<List<MapPinResponse>>($"api/v1/map/pins?territoryId={territoryId}&types=project");
+        var outsiderPins = await outsider.GetFromJsonAsync<List<MapPinResponse>>($"api/v1/map/pins?territoryId={territoryId}&types=project");
+        var cleared = await resident.DeleteAsync($"api/v1/projects/{projectId}/location");
+        var afterClear = await resident.GetFromJsonAsync<List<MapPinResponse>>($"api/v1/map/pins?territoryId={territoryId}&types=project");
+
+        Assert.Equal("Margem nas Lavras", detail.Project.Location!.Label);
+        Assert.Equal(HttpStatusCode.BadRequest, badLocation.StatusCode);
+        var pin = Assert.Single(pins!);
+        Assert.Equal("project", pin.PinType);
+        Assert.Equal(projectId, pin.ProjectId);
+        Assert.Empty(outsiderPins!);
+        Assert.Equal(HttpStatusCode.OK, cleared.StatusCode);
+        Assert.Empty(afterClear!);
     }
 }

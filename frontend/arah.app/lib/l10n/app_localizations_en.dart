@@ -7015,6 +7015,37 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get mapFilterProjects => 'Projects';
+
+  @override
+  String get mapProject => 'Territory project';
+
+  @override
+  String get projectPlaceLabel => 'Where it happens (optional)';
+
+  @override
+  String get projectPlaceChoose => 'Choose the place';
+
+  @override
+  String get projectPlaceHint => 'With a place, the project shows on the map';
+
+  @override
+  String get projectPlaceOnMap => 'Shows on the map';
+
+  @override
+  String get projectPlaceUnnamed => 'Place on the map';
+
+  @override
+  String get projectPlaceRemove => 'Remove place';
+
+  @override
+  String get projectPlaceTitle => 'Where the project happens';
+
+  @override
+  String get projectPlaceLead => 'Pick one of the places on the territory map.';
+
+  @override
+  String get projectPlaceSaved => 'Place saved. The project shows on the map.';
   String get chatAttachPhoto => 'Attach photo';
 
   @override

@@ -14,10 +14,16 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Quadros comparativos (main × proposta) e plano em `design/redesign-territorio-vivo/entregas/refinamentos-benchmark/`: Meu Território vivo, diretório pesquisável, Criar direto no formulário, cartões com autor e destino na entidade, projeto com "O que falta" no topo, contraste de `fg3` e reconciliação dos PRs paralelos (#659–#665). Só proposta; app sem mudança.
 - Prints da onda 4 (foto no chat, projeto com lugar, filtro e pino de Projetos no mapa) em `design/redesign-territorio-vivo/entregas/onda-4-chat-mapa/`.
 
+### Adicionado — Projetos no mapa (FASE63) (2026-12-21)
+
+- API: local opcional do projeto (latitude, longitude e nome) ao propor ou por `PUT/DELETE api/v1/projects/{id}/location` (organização); migração `20261221180000_AddProjectLocation`.
+- `map/pins`: tipo `project` para projetos abertos com local, só para quem é do território.
+- App: "Onde acontece" ao propor e no detalhe (escolha entre os lugares do mapa); filtro "Projetos" no mapa e toque que abre o projeto.
+
 ### Adicionado — Foto no chat (2026-12-21)
 
 - App: botão de anexar foto na conversa (galeria ou câmera), prévia antes de enviar com opção de tirar, foto no balão com visualizador em tela cheia.
-- API: mensagem só com foto passa a valer (tipo `Media`, sem texto); sem foto, o texto continua obrigatório. Na caixa de entrada, a prévia de uma mensagem só com foto é "📷".
+- API: mensagem só com foto passa a valer (tipo `Media`, sem texto); sem foto, o texto continua obrigatório. Na caixa de entrada, a prévia de uma mensagem só com foto é "📷" (só com áudio, "🎤").
 
 ### Adicionado — Cartões contextuais no feed (2026-12-20)
 

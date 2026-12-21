@@ -526,6 +526,8 @@ public static class BffJourneyRegistry
                 new("{projectId}/participants/me", "DELETE", "Sai do projeto (o último organizador não sai)."),
                 new("{projectId}/followers/me", "POST", "Segue o projeto (visitantes também)."),
                 new("{projectId}/followers/me", "DELETE", "Deixa de seguir."),
+                new("{projectId}/location", "PUT", "Define onde o projeto acontece (latitude, longitude, label); com local, aparece no mapa (organização)."),
+                new("{projectId}/location", "DELETE", "Tira o local (organização)."),
                 new("{projectId}/steps", "PUT", "Troca as etapas (organização)."),
                 new("{projectId}/needs", "POST", "Acrescenta uma necessidade (organização)."),
                 new("{projectId}/needs/{needId}", "PATCH", "Edita uma necessidade (organização)."),

@@ -67,13 +67,13 @@ class _FakeMembershipNotifier extends MembershipNotifier {
   Future<void> refresh() async {}
 }
 
-Voting _voting({String status = 'Open', String visibility = 'AllMembers'}) =>
+Voting _voting({String status = 'Open', String visibility = 'AllMembers', String id = 'v1', String title = 'Horário do silêncio'}) =>
     Voting(
-      id: 'v1',
+      id: id,
       territoryId: 't1',
       createdByUserId: 'u1',
       type: 'CommunityPolicy',
-      title: 'Horário do silêncio',
+      title: title,
       description: 'Definir horário.',
       options: const ['22h', '23h'],
       visibility: visibility,
@@ -83,7 +83,7 @@ Voting _voting({String status = 'Open', String visibility = 'AllMembers'}) =>
     );
 
 void main() {
-  Widget buildApp(List<Voting> votings, {String role = 'RESIDENT'}) {
+  Widget buildApp(List<Voting> votings, {String role = 'RESIDENT', String? focus}) {
     return ProviderScope(
       overrides: [
         governanceRepositoryProvider
@@ -98,7 +98,7 @@ void main() {
         locale: const Locale('pt'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const GovernanceScreen(territoryId: 't1'),
+        home: GovernanceScreen(territoryId: 't1', focusVotingId: focus),
       ),
     );
   }
@@ -185,5 +185,29 @@ void main() {
 
     expect(find.text('Pesca artesanal e feira'), findsOneWidget);
     expect(find.textContaining('Eleição'), findsOneWidget);
+  });
+
+  testWidgets('vinda de um cartão, mostra só a votação e o atalho para as outras', (tester) async {
+    await tester.pumpWidget(buildApp(
+      [_voting(), _voting(id: 'v2', title: 'Iluminação da praça')],
+      focus: 'v2',
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Iluminação da praça'), findsOneWidget);
+    expect(find.text('Horário do silêncio'), findsNothing);
+    expect(find.byKey(const ValueKey('governance-see-all')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('governance-see-all')));
+    await tester.pumpAndSettle();
+    expect(find.text('Horário do silêncio'), findsOneWidget);
+  });
+
+  testWidgets('votação do cartão que sumiu: mostra todas', (tester) async {
+    await tester.pumpWidget(buildApp([_voting()], focus: 'nao-existe'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Horário do silêncio'), findsOneWidget);
+    expect(find.byKey(const ValueKey('governance-see-all')), findsNothing);
   });
 }

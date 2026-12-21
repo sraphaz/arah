@@ -7067,4 +7067,38 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get chatPhotoRemove => 'Tirar a foto';
+
+  @override
+  String feedCtxByOrganizes(String name) {
+    return '${name} organiza';
+  }
+
+  @override
+  String feedCtxByAsks(String name) {
+    return '${name} pede';
+  }
+
+  @override
+  String feedCtxByOffers(String name) {
+    return '${name} oferece';
+  }
+
+  @override
+  String feedCtxByTrades(String name) {
+    return '${name} propõe troca';
+  }
+
+  @override
+  String feedCtxByProposes(String name) {
+    return 'Proposto por ${name}';
+  }
+
+  @override
+  String get eventLinkMissing => 'Este evento não está mais na agenda.';
+
+  @override
+  String get eventsSeeAgenda => 'Ver a agenda';
+
+  @override
+  String get votingsSeeAll => 'Ver todas as votações';
 }

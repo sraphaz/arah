@@ -396,4 +396,36 @@ void main() {
     expect(find.text('Ver o que falta'), findsOneWidget);
     expect(find.byKey(const ValueKey('feed-context-image-pr1')), findsOneWidget);
   });
+
+  testWidgets('cartão contextual mostra quem organiza', (tester) async {
+    tester.view.physicalSize = const Size(780, 4000);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(_buildApp(
+      items: const [],
+      contextItems: [
+        FeedContextItem(
+          kind: FeedContextKind.event,
+          id: 'e1',
+          title: 'Mutirão de plantio na margem',
+          date: DateTime(2026, 12, 27, 8),
+          authorName: 'Associação Amigos do Rio',
+          route: '/events/e1?territoryId=t1',
+        ),
+        const FeedContextItem(
+          kind: FeedContextKind.need,
+          id: 'd1',
+          title: 'Carona para as mudas',
+          authorName: 'Joana Prado',
+          route: '/demands/d1',
+        ),
+      ],
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Associação Amigos do Rio organiza'), findsOneWidget);
+    expect(find.text('Joana Prado pede'), findsOneWidget);
+    expect(find.byKey(const ValueKey('feed-context-author-e1')), findsOneWidget);
+  });
 }

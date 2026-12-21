@@ -13075,6 +13075,54 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Tirar a foto'**
   String get chatPhotoRemove;
+
+  /// No description provided for @feedCtxByOrganizes.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} organiza'**
+  String feedCtxByOrganizes(String name);
+
+  /// No description provided for @feedCtxByAsks.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} pede'**
+  String feedCtxByAsks(String name);
+
+  /// No description provided for @feedCtxByOffers.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} oferece'**
+  String feedCtxByOffers(String name);
+
+  /// No description provided for @feedCtxByTrades.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} propõe troca'**
+  String feedCtxByTrades(String name);
+
+  /// No description provided for @feedCtxByProposes.
+  ///
+  /// In pt, this message translates to:
+  /// **'Proposto por {name}'**
+  String feedCtxByProposes(String name);
+
+  /// No description provided for @eventLinkMissing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este evento não está mais na agenda.'**
+  String get eventLinkMissing;
+
+  /// No description provided for @eventsSeeAgenda.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver a agenda'**
+  String get eventsSeeAgenda;
+
+  /// No description provided for @votingsSeeAll.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver todas as votações'**
+  String get votingsSeeAll;
 }
 
 class _AppLocalizationsDelegate

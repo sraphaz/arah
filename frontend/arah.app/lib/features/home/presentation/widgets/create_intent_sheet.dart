@@ -3,13 +3,15 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/design_system.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../demands/presentation/create_demand_sheet.dart';
 
 /// Ação central "Criar" (redesign B, ADR-026): a pessoa diz o que quer fazer
 /// antes de cair num formulário. As três intenções principais vêm primeiro;
 /// organizar e trocar ficam num segundo nível (revelação progressiva).
 ///
-/// Cada opção leva a uma jornada que já existe; [onShare] abre o compositor
-/// de publicação da própria aba.
+/// Cada opção abre direto o formulário dela (oferta, pedido, troca, evento,
+/// projeto, proposta, produto); sem território escolhido, cai na lista da
+/// jornada, que pede o território. [onShare] abre o compositor da própria aba.
 Future<void> showCreateIntentSheet(
   BuildContext context, {
   required VoidCallback onShare,
@@ -45,17 +47,43 @@ void _open(
       onShare();
     case CreateIntent.offer:
     case CreateIntent.ask:
-      context.push('/demands');
+      if (tid.isEmpty) {
+        context.push('/demands');
+      } else {
+        _openDemandForm(context, tid, direction: intent == CreateIntent.offer ? 'Offer' : 'Need');
+      }
     case CreateIntent.event:
-      context.push(tid.isEmpty ? '/events' : '/events?territoryId=$tid');
+      if (tid.isEmpty) {
+        context.push('/events');
+      } else {
+        context.push('/events/new?territoryId=$tid');
+      }
     case CreateIntent.project:
       context.push('/projects?create=1');
     case CreateIntent.proposal:
       context.push('/governance/new');
     case CreateIntent.trade:
-      context.push('/trades');
+      if (tid.isEmpty) {
+        context.push('/trades');
+      } else {
+        _openDemandForm(context, tid, trade: true);
+      }
     case CreateIntent.sell:
-      context.push('/marketplace');
+      context.push('/add-product-journey');
+  }
+}
+
+/// Formulário de pedido, oferta ou troca direto da folha "Criar"; publicado,
+/// abre o que acabou de ser criado.
+Future<void> _openDemandForm(BuildContext context, String territoryId, {String? direction, bool trade = false}) async {
+  final created = await showCreateDemandSheet(
+    context,
+    territoryId: territoryId,
+    trade: trade,
+    initialDirection: direction,
+  );
+  if (created != null && context.mounted) {
+    context.push('/demands/${created.demand.id}');
   }
 }
 

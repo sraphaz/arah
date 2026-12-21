@@ -2,6 +2,7 @@ import 'package:arah_app/core/theme/app_theme.dart';
 import 'package:arah_app/features/home/presentation/widgets/create_intent_sheet.dart';
 import 'package:arah_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
@@ -19,27 +20,31 @@ Widget _app({required VoidCallback onShare}) {
         ),
       ),
     ),
-    for (final path in ['/demands', '/events', '/projects', '/governance/new', '/trades', '/marketplace'])
+    for (final path in ['/demands', '/events', '/events/new', '/projects', '/governance/new', '/trades', '/add-product-journey'])
       GoRoute(path: path, builder: (_, state) => dest(state)),
   ]);
-  return MaterialApp.router(
-    theme: AppTheme.dark,
-    locale: const Locale('pt'),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    routerConfig: router,
+  return ProviderScope(
+    child: MaterialApp.router(
+      theme: AppTheme.dark,
+      locale: const Locale('pt'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      routerConfig: router,
+    ),
   );
 }
 
 void main() {
+  // Cada intenção abre o formulário dela: rota de formulário ou a folha de
+  // pedido/oferta/troca já no modo certo (sem passar pela lista).
   const cases = <(CreateIntent, String)>[
-    (CreateIntent.offer, 'rota:/demands'),
-    (CreateIntent.ask, 'rota:/demands'),
-    (CreateIntent.event, 'rota:/events?territoryId=t1'),
+    (CreateIntent.offer, 'Nova oferta'),
+    (CreateIntent.ask, 'Novo pedido'),
+    (CreateIntent.event, 'rota:/events/new?territoryId=t1'),
     (CreateIntent.project, 'rota:/projects?create=1'),
     (CreateIntent.proposal, 'rota:/governance/new'),
-    (CreateIntent.trade, 'rota:/trades'),
-    (CreateIntent.sell, 'rota:/marketplace'),
+    (CreateIntent.trade, 'Nova troca'),
+    (CreateIntent.sell, 'rota:/add-product-journey'),
   ];
 
   for (final (intent, expected) in cases) {

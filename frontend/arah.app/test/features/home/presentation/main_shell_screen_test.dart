@@ -1,11 +1,7 @@
 import 'package:arah_app/core/geo/geo_location_provider.dart';
 import 'package:arah_app/core/providers/territory_provider.dart';
 import 'package:arah_app/core/theme/app_theme.dart';
-<<<<<<< HEAD
-=======
-import 'package:arah_app/features/events/presentation/providers/territory_events_provider.dart';
 import 'package:arah_app/features/feed/presentation/providers/feed_context_provider.dart';
->>>>>>> a238044 (feat(app): cartões contextuais no feed (eventos, votações, compras coletivas, pedidos))
 import 'package:arah_app/features/feed/presentation/providers/feed_provider.dart';
 import 'package:arah_app/features/home/presentation/providers/territory_attention_providers.dart';
 import 'package:arah_app/features/home/presentation/screens/main_shell_screen.dart';
@@ -92,14 +88,9 @@ Widget _buildApp() {
       ),
       geoLocationStateProvider
           .overrideWith((ref) => _FakeGeoLocationNotifier()),
-<<<<<<< HEAD
       upcomingEventsProvider('t1').overrideWith((ref) async => const []),
       openVotingsProvider('t1').overrideWith((ref) async => const []),
-=======
-      territoryEventsProvider('t1').overrideWith((ref) => _FakeEventsNotifier(ref)),
       feedContextItemsProvider('t1').overrideWith((ref) => const []),
-      governanceProvider('t1').overrideWith((ref) => _FakeGovernanceNotifier(ref)),
->>>>>>> a238044 (feat(app): cartões contextuais no feed (eventos, votações, compras coletivas, pedidos))
       feedNotifierProvider('t1')
           .overrideWith((ref) => _FakeFeedNotifier(ref, items)),
       membershipProvider.overrideWith(

@@ -1,5 +1,6 @@
 using Arah.Api.Contracts.Chat;
 using Arah.Api.Security;
+using Arah.Application.Interfaces;
 using Arah.Application.Services;
 using Arah.Domain.Chat;
 using Arah.Domain.Media;
@@ -16,12 +17,15 @@ public sealed class ChatController : ControllerBase
     private readonly CurrentUserAccessor _currentUserAccessor;
     private readonly ChatService _chatService;
     private readonly MediaService _mediaService;
+    private readonly IUserRepository? _users;
 
     public ChatController(
         CurrentUserAccessor currentUserAccessor,
         ChatService chatService,
-        MediaService mediaService)
+        MediaService mediaService,
+        IUserRepository? users = null)
     {
+        _users = users;
         _currentUserAccessor = currentUserAccessor;
         _chatService = chatService;
         _mediaService = mediaService;
@@ -162,11 +166,13 @@ public sealed class ChatController : ControllerBase
             return BadRequest(new { error = result.Error });
         }
 
+        // Nome de quem enviou: em canais e grupos há várias pessoas na conversa.
+        var names = await SenderNamesAsync(result.Value.Select(m => m.SenderUserId), cancellationToken);
         var items = new List<MessageResponse>();
         foreach (var msg in result.Value)
         {
             var mediaUrl = await LoadMediaUrlForMessageAsync(msg.Id, cancellationToken);
-            items.Add(ToMessageResponse(msg, mediaUrl));
+            items.Add(ToMessageResponse(msg, mediaUrl, names.GetValueOrDefault(msg.SenderUserId)));
         }
         DateTime? nextAt = null;
         Guid? nextId = null;
@@ -361,7 +367,15 @@ public sealed class ChatController : ControllerBase
             c.DisabledAtUtc);
     }
 
-    private static MessageResponse ToMessageResponse(ChatMessage m, string? mediaUrl = null)
+    private async Task<IReadOnlyDictionary<Guid, string>> SenderNamesAsync(IEnumerable<Guid> userIds, CancellationToken cancellationToken)
+    {
+        var ids = userIds.Distinct().ToList();
+        if (_users is null || ids.Count == 0) return new Dictionary<Guid, string>();
+        var users = await _users.ListByIdsAsync(ids, cancellationToken);
+        return users.ToDictionary(u => u.Id, u => u.DisplayName);
+    }
+
+    private static MessageResponse ToMessageResponse(ChatMessage m, string? mediaUrl = null, string? senderName = null)
     {
         return new MessageResponse(
             m.Id,
@@ -372,7 +386,8 @@ public sealed class ChatController : ControllerBase
             m.CreatedAtUtc,
             m.EditedAtUtc,
             mediaUrl,
-            mediaUrl != null);
+            mediaUrl != null,
+            senderName);
     }
 
     private async Task<string?> LoadMediaUrlForMessageAsync(Guid messageId, CancellationToken cancellationToken)

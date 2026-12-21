@@ -2763,5 +2763,9 @@
   "searchKwAlerts": "alerta aviso risco chuva",
   "searchKwWellness": "bem-estar yoga terapia saúde meditação",
   "searchKwWallet": "carteira dinheiro pagar saldo pix",
-  "searchKwChat": "chat conversa mensagem canal grupo"
+  "searchKwChat": "chat conversa mensagem canal grupo",
+  "projectNeedsSummary": "{covered} de {total} atendidas",
+  "@projectNeedsSummary": {"placeholders": {"covered": {"type": "int"}, "total": {"type": "int"}}},
+  "projectCollaborators": "{count, plural, =1{1 pessoa colabora} other{{count} pessoas colaboram}}",
+  "@projectCollaborators": {"placeholders": {"count": {"type": "int"}}}
 }

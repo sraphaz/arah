@@ -46,6 +46,7 @@ import 'features/home/presentation/screens/main_shell_screen.dart';
 import 'features/map/presentation/screens/map_screen.dart';
 import 'features/events/data/models/event_item.dart';
 import 'features/events/presentation/screens/event_link_screen.dart';
+import 'features/insights/presentation/territory_insights_screen.dart';
 import 'features/search/search_screen.dart';
 import 'features/events/presentation/screens/events_screen.dart';
 import 'features/connections/presentation/screens/connection_privacy_screen.dart';
@@ -245,6 +246,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           territoryId: state.uri.queryParameters['territoryId'],
           initial: state.extra is EventItem ? state.extra! as EventItem : null,
         ),
+      ),
+      _fadeRoute(
+        path: '/insights',
+        builder: (_, __) => const TerritoryInsightsScreen(),
       ),
       _fadeRoute(
         path: '/search',

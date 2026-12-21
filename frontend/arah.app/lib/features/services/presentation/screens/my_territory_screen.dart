@@ -99,6 +99,15 @@ class MyTerritoryScreen extends ConsumerWidget {
         ),
         const SizedBox(height: ArahSpace.sm),
         ArahListItem(
+          key: const ValueKey('my-territory-insights'),
+          leading: const ArahIconTile(symbol: 'monitoring', tone: ArahTone.event),
+          title: l10n.insightsTitle,
+          subtitle: l10n.myTerritoryInsightsHint,
+          trailing: const ArahChevron(),
+          onTap: () => context.push('/insights'),
+        ),
+        const SizedBox(height: ArahSpace.sm),
+        ArahListItem(
           key: const ValueKey('my-territory-all-features'),
           leading: const ArahIconTile(symbol: 'apps'),
           title: l10n.allFeaturesTitle,

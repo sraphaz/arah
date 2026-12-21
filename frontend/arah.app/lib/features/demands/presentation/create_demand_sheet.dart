@@ -83,7 +83,9 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
       showErrorSnackBar(context, l10n.tradeWantsRequired);
       return;
     }
-    if (!widget.trade && !isValidOptionalAmount(_budget.text)) {
+    // Preço só vale onde o campo aparece (pedido ou oferta de venda); nos outros modos ele fica de fora.
+    final hasPrice = !widget.trade && !(_direction == 'Offer' && _offerMode != 'Sell');
+    if (hasPrice && !isValidOptionalAmount(_budget.text)) {
       showErrorSnackBar(context, l10n.demandInvalidAmount);
       return;
     }

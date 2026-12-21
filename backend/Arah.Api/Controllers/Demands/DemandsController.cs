@@ -135,8 +135,18 @@ public sealed class DemandsController : ControllerBase
 
         if (offerMode is not null || conditions is not null)
         {
-            await _terms.UpsertAsync(new DemandOfferTerms(created.Value!.Id, userId.Value, offerMode ?? OfferMode.Sell, conditions,
-                created.Value.CreatedAtUtc), cancellationToken);
+            try
+            {
+                await _terms.UpsertAsync(new DemandOfferTerms(created.Value!.Id, userId.Value, offerMode ?? OfferMode.Sell, conditions,
+                    created.Value.CreatedAtUtc), CancellationToken.None);
+            }
+            catch
+            {
+                // Sem as condições, a oferta não pode ficar no ar (empréstimo ou doação apareceria sem o modo):
+                // cancela o que acabou de ser criado e devolve o erro; tentar de novo cria a oferta inteira.
+                await _demandService.CancelAsync(userId.Value, created.Value!.Id, CancellationToken.None);
+                throw;
+            }
         }
 
         var detail = await _demandService.GetAsync(userId.Value, created.Value!.Id, cancellationToken);

@@ -99,6 +99,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('search-empty')), findsOneWidget);
+    expect(find.text('Nada no território com “xyzw”.'), findsOneWidget);
     expect(find.text('Nenhuma função com esse nome.'), findsOneWidget);
   });
 }

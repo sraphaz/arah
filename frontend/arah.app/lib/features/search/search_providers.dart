@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/providers/app_providers.dart';
 import '../demands/data/demand.dart';
 import '../demands/presentation/demands_providers.dart';
+import '../events/data/models/event_item.dart';
 import '../events/presentation/providers/territory_events_provider.dart';
 import '../home/presentation/providers/territory_attention_providers.dart';
 import '../marketplace/data/repositories/marketplace_repository.dart';
@@ -37,11 +38,12 @@ class SearchHit {
   final Object? payload;
 }
 
-/// Minúsculas e sem acento: "Mutirão" acha "mutirao" e vice-versa.
+/// Minúsculas e sem acento: "Mutirão" acha "mutirao" e vice-versa. Tira também os acentos que
+/// vêm separados da letra (texto colado pode trazer "a" + til combinante).
 String normalizeSearch(String text) {
   const from = 'áàâãäéèêëíìîïóòôõöúùûüçñ';
   const to = 'aaaaaeeeeiiiiooooouuuucn';
-  final lower = text.toLowerCase();
+  final lower = text.toLowerCase().replaceAll(RegExp('[\u0300-\u036f]'), '');
   final out = StringBuffer();
   for (final ch in lower.split('')) {
     final i = from.indexOf(ch);
@@ -49,6 +51,10 @@ String normalizeSearch(String text) {
   }
   return out.toString();
 }
+
+/// Repositório do mercado para a busca (sobrescrito nos testes).
+final searchMarketplaceRepositoryProvider =
+    Provider<MarketplaceRepository>((ref) => MarketplaceRepository(client: ref.watch(bffClientProvider)));
 
 /// Todas as palavras da busca aparecem em algum dos textos.
 bool matchesSearch(String query, Iterable<String?> texts) {
@@ -107,14 +113,19 @@ final territorySearchProvider =
     safe(() async {
       // Mais eventos que os dez de "Precisa de você": a busca precisa achar os de daqui a semanas.
       final now = DateTime.now().toUtc();
-      final page = await ref.watch(eventsRepositoryProvider).getTerritoryEvents(
-            territoryId: tid,
-            pageNumber: 1,
-            pageSize: 50,
-            from: now,
-            status: 'Scheduled',
-          );
-      final events = page.items.where((e) => !e.isCancelled);
+      final repo = ref.watch(eventsRepositoryProvider);
+      final events = <EventItem>[];
+      for (var n = 1; n <= kSearchMaxPages; n++) {
+        final page = await repo.getTerritoryEvents(
+          territoryId: tid,
+          pageNumber: n,
+          pageSize: 50,
+          from: now,
+          status: 'Scheduled',
+        );
+        events.addAll(page.items.where((e) => !e.isCancelled));
+        if (!page.hasMore) break;
+      }
       return [
         for (final e in events)
           if (matchesSearch(q, [e.title, e.description, e.locationLabel, e.createdByDisplayName]))
@@ -125,6 +136,8 @@ final territorySearchProvider =
               subtitle: e.locationLabel,
               author: e.createdByDisplayName,
               route: '/events/${e.id}?territoryId=$tid',
+              // A tela do evento recebe o próprio evento: ele pode não estar nas listas curtas dela.
+              payload: e,
             ),
       ];
     }),
@@ -171,8 +184,16 @@ final territorySearchProvider =
       ];
     }),
     safe(() async {
-      final items = await MarketplaceRepository(client: ref.watch(bffClientProvider))
-          .search(territoryId: tid, query: q, pageSize: 10);
+      // O servidor compara sem tirar acento: além da busca dele, a primeira página do mercado é
+      // filtrada aqui (assim "cafe" acha "Café").
+      final repo = ref.watch(searchMarketplaceRepositoryProvider);
+      final byServer = await repo.search(territoryId: tid, query: q, pageSize: 10);
+      final recent = await repo.search(territoryId: tid, pageSize: 50);
+      final seen = <String>{};
+      final items = [
+        for (final m in [...byServer, ...recent.where((m) => matchesSearch(q, [m.title, m.description, m.storeName]))])
+          if (seen.add(m.id)) m,
+      ];
       return [
         for (final m in items)
           SearchHit(

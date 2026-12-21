@@ -207,6 +207,8 @@ class _HitRow extends StatelessWidget {
           final payload = hit.payload;
           if (payload is MarketplaceSearchItem) {
             Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ProductDetailScreen(item: payload)));
+          } else if (payload != null) {
+            context.push(hit.route, extra: payload);
           } else {
             context.push(hit.route);
           }

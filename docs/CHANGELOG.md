@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Design — Refinamentos da B após benchmark (2026-12-21)
+
+- Quadros comparativos (main × proposta) e plano em `design/redesign-territorio-vivo/entregas/refinamentos-benchmark/`: Meu Território vivo, diretório pesquisável, Criar direto no formulário, cartões com autor e destino na entidade, projeto com "O que falta" no topo, contraste de `fg3` e reconciliação dos PRs paralelos (#659–#665). Só proposta; app sem mudança.
+
 ### Adicionado — Foto no chat (2026-12-21)
 
 - App: botão de anexar foto na conversa (galeria ou câmera), prévia antes de enviar com opção de tirar, foto no balão com visualizador em tela cheia.

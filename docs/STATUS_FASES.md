@@ -39,7 +39,7 @@ Legenda: ✅ pronto no código (com testes) · 🔄 1ª entrega no ar, com próx
 
 ## Prioridade atual
 
-**Redesign território vivo**: ✅ alternativa B aprovada (2026-12-20); protótipo comparativo e prints das ondas 1 a 3 (inclusive fotos e carrossel) em `design/redesign-territorio-vivo/`; ondas seguintes em [FASE63](backlog-api/FASE63.md) e ADR-026.  
+**Redesign território vivo**: ✅ alternativa B aprovada (2026-12-20); protótipo comparativo e prints das ondas 1 a 3 (inclusive fotos e carrossel) em `design/redesign-territorio-vivo/`; ondas seguintes em [FASE63](backlog-api/FASE63.md) e ADR-026. Refinamentos pós-benchmark em proposta, aguardando aprovação (`entregas/refinamentos-benchmark/`).  
 **Identidade visual**: 🟡 conceito 04 Território Vivo aprovado; ativos e pipeline atualizados, validação de CI e aparelhos pendente. Sem alteração de status de fases funcionais.  
 
 **Como testar o piloto (README)**: ✅ APK mais recente, instalação no Android, conta e feedback  

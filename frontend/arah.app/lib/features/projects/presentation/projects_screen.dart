@@ -163,7 +163,7 @@ class ProjectCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (cover != null)
-            MediaCover(key: ValueKey('project-cover-${project.id}'), url: cover, size: 56)
+            MediaCover(key: ValueKey('project-cover-${project.id}'), url: cover, size: 42)
           else
             ArahIconTile(symbol: projectAreaSymbol(project.area), tone: projectAreaTone(project.area)),
           const SizedBox(width: ArahSpace.md),

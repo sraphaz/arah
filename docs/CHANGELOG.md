@@ -19,6 +19,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - App: aba "Meu Território" no lugar do hub de Serviços — o que precisa de você (eventos próximos e votações abertas), intenções (cooperar, trocar e comprar, cuidar, participar) e o diretório completo em `/services`.
 - UI kit e smoke do e2e acompanham os novos rótulos.
 
+### Adicionado — Proposta de redesign “território vivo” (2026-12-20)
+
+- `design/redesign-territorio-vivo/`: protótipo navegável comparando o app atual (19 capturas reais da build web) com três direções de redesign (A conservadora, B equilibrada, C transformadora), 15 telas, três estados de território em Socorro, fluxo demonstrativo do Rio do Peixe, avaliação heurística e estratégia incremental. Somente design; nenhum código do app foi alterado. Aguarda aprovação da direção visual.
+
 ### Corrigido — Mercado da demonstração aparece na hora (2026-12-19)
 
 - Criar os dados de demonstração limpa o cache das funções do território: o Mercado ligado aparece na hora, sem esperar 5 minutos.

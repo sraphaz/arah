@@ -2,7 +2,12 @@
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const SAFE_ID = /^[A-Za-z0-9_-]{0,40}$/;
+  // Texto vindo do DOM é reconstruído caractere a caractere a partir de tabelas fixas:
+  // o que sai daqui nunca carrega HTML, venha o que vier da página.
+  const charTable = (chars) => Object.fromEntries(Array.from(chars).map((c) => [c, c]));
+  const ID_CHARS = charTable('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-');
+  const TEXT_CHARS = charTable('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -áàâãéêíóôõúüçÁÀÂÃÉÊÍÓÔÕÚÜÇ');
+  const rebuild = (v, table) => Array.from(String(v ?? '')).slice(0, 40).map((c) => (Object.prototype.hasOwnProperty.call(table, c) ? table[c] : '')).join('');
   const SCREENS = [['feed', '1. Feed territorial'], ['post', '2. Detalhe de publicação'], ['explorar', '3. Explorar'], ['mapa', '4. Mapa e descoberta'], ['criar', '5. Criação unificada'], ['territorio', '6. Meu Território'], ['insights', '7. Insights do território'], ['projetos', '8. Projetos do território'], ['projeto', '9. Detalhe de projeto'], ['cooperacao', '10. Oportunidades de cooperação'], ['economia', '11. Economia local'], ['saude', '12. Saúde e regeneração'], ['governanca', '13. Governança comunitária'], ['memoria', '14. Memória territorial'], ['perfil', '15. Perfil comunitário']];
   const VERS = [['antes', 'Antes'], ['A', 'A · Conservadora'], ['B', 'B · Equilibrada'], ['C', 'C · Transformadora']];
   const UISTATES = [['normal', 'Normal'], ['loading', 'Carregando'], ['error', 'Erro'], ['visitante', 'Visitante']];
@@ -65,7 +70,7 @@
       this.st = { likes: {}, saves: {}, commits: {}, filter: 'all' };
       this.stack = []; this.sheet = null; this.toast = null;
       this.el.addEventListener('click', (e) => this.click(e));
-      this.el.addEventListener('input', (e) => { if (e.target.dataset.act !== 'dirsearch') return; this.st.dir = true; this.st.dirq = e.target.value.replace(/[^\p{L}\p{N} -]/gu, '').slice(0, 40); this.keep(); this.render(); const i = this.el.querySelector('[data-act=dirsearch]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } });
+      this.el.addEventListener('input', (e) => { if (e.target.dataset.act !== 'dirsearch') return; this.st.dir = true; this.st.dirq = rebuild(e.target.value, TEXT_CHARS); this.keep(); this.render(); const i = this.el.querySelector('[data-act=dirsearch]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } });
     }
     open(screen) {
       this.sheet = null; this.st.intent = null;
@@ -109,9 +114,9 @@
       if (this.v === 'antes') return;
       const t = e.target.closest('[data-go],[data-tab],[data-back],[data-sheet],[data-close],[data-intent],[data-act],[data-filter],[data-layer],[data-pin],[data-ptab],[data-cf],[data-offer],[data-toast]');
       if (!t || !this.el.contains(t)) return;
-      // Identificadores aceitos só por lista branca (regex ancorada); o aviso vai à parte, como texto.
+      // Identificadores reconstruídos pela tabela fixa; o aviso vai à parte, como texto.
       const d = {};
-      for (const [k, v] of Object.entries(t.dataset)) { if (k !== 'toast' && SAFE_ID.test(v)) d[k] = v; else if (k !== 'toast') d[k] = ''; }
+      for (const [k, v] of Object.entries(t.dataset)) { if (k !== 'toast') d[rebuild(k, ID_CHARS)] = rebuild(v, ID_CHARS); }
       if (d.act === 'dirsearch') return;
       e.stopPropagation();
       if ('toast' in t.dataset) return this.say(t.dataset.toast);

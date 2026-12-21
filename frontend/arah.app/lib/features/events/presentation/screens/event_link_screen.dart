@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/design_system.dart';
 import '../../../../core/providers/territory_provider.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../home/presentation/providers/territory_attention_providers.dart';
 import '../providers/territory_events_provider.dart';
 import 'create_event_screen.dart';
 import 'event_detail_screen.dart';
@@ -26,10 +27,13 @@ class EventLinkScreen extends ConsumerWidget {
       return ArahPage(title: l10n.events, body: ArahEmptyState(symbol: 'event', title: l10n.chooseTerritory));
     }
     final state = ref.watch(territoryEventsProvider(tid));
-    for (final item in state.items) {
+    // Os cartões vêm dos próximos eventos (filtrados por data e status); a lista do território
+    // começa pelos mais antigos e pode não ter o evento na 1ª página: procura nas duas.
+    final upcoming = ref.watch(upcomingEventsProvider(tid));
+    for (final item in [...state.items, ...?upcoming.valueOrNull]) {
       if (item.id == eventId) return EventDetailScreen(territoryId: tid, event: item);
     }
-    if (state.isLoading || (state.items.isEmpty && state.error == null)) {
+    if (state.isLoading || upcoming.isLoading) {
       return ArahPage(title: l10n.events, body: const ArahListSkeleton(itemCount: 3));
     }
     return ArahPage(
@@ -58,6 +62,9 @@ class EventCreateLinkScreen extends ConsumerWidget {
     if (tid.isEmpty) {
       return ArahPage(title: l10n.events, body: ArahEmptyState(symbol: 'event', title: l10n.chooseTerritory));
     }
+    // Sem a agenda por baixo, ninguém mais segura a lista do território (autoDispose) enquanto o
+    // formulário cria o evento: observar aqui a mantém viva até o fim.
+    ref.watch(territoryEventsProvider(tid));
     return CreateEventScreen(territoryId: tid);
   }
 }

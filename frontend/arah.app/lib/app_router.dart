@@ -127,7 +127,8 @@ String? deepLinkRedirect(Uri uri) {
   final segments = uri.pathSegments.where((s) => s.isNotEmpty).toList();
   if (segments.length < 2) return null;
   return switch (segments.first) {
-    'events' => '/events',
+    // `/events/{id}` e `/events/new` são telas (EventLinkScreen, formulário); só o que for além disso cai na agenda.
+    'events' => segments.length == 2 ? null : '/events',
     'alerts' => '/alerts',
     'orders' => '/marketplace',
     _ => null,

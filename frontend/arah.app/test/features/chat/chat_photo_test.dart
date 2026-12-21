@@ -8,6 +8,7 @@ import 'package:arah_app/features/chat/presentation/screens/chat_conversation_sc
 import 'package:arah_app/features/media/data/media_item.dart';
 import 'package:arah_app/features/media/data/repositories/media_repository.dart';
 import 'package:arah_app/features/media/presentation/media_providers.dart';
+import 'package:arah_app/features/media/presentation/media_widgets.dart';
 import 'package:arah_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -104,15 +105,19 @@ void main() {
   });
 
   testWidgets('foto recebida aparece no balão', (tester) async {
+    final semantics = tester.ensureSemantics();
+    addTearDown(semantics.dispose);
     await tester.pumpWidget(_app(_FakeChat(), _FakeMedia()));
     await tester.pumpAndSettle();
 
     final bubble = find.byKey(const ValueKey('chat-message-m1'));
     expect(bubble, findsOneWidget);
-    expect(find.descendant(of: bubble, matching: find.bySemanticsLabel('Foto')), findsOneWidget);
+    expect(find.descendant(of: bubble, matching: find.byType(MediaImage)), findsOneWidget);
   });
 
   testWidgets('anexar foto, ver a prévia e enviar só a foto', (tester) async {
+    final semantics = tester.ensureSemantics();
+    addTearDown(semantics.dispose);
     final chat = _FakeChat();
     final media = _FakeMedia();
     await tester.pumpWidget(_app(chat, media));

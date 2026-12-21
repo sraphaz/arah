@@ -23,6 +23,12 @@ public interface IProjectRepository
     /// <summary>Ids dos projetos do território em que a pessoa participa, que segue ou em que ofereceu ajuda.</summary>
     Task<IReadOnlyCollection<Guid>> ListProjectIdsForUserAsync(Guid territoryId, Guid userId, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Ids dos projetos, em qualquer território, que a pessoa criou, em que participa, que segue ou em que
+    /// ofereceu ajuda (exportação e exclusão de conta, LGPD).
+    /// </summary>
+    Task<IReadOnlyCollection<Guid>> ListProjectIdsInvolvingUserAsync(Guid userId, CancellationToken cancellationToken);
+
     /// <summary>Grava a participação se ainda não existir. Devolve se gravou.</summary>
     Task<bool> TryAddParticipantAsync(ProjectParticipant participant, CancellationToken cancellationToken);
     Task<bool> RemoveParticipantAsync(Guid projectId, Guid userId, CancellationToken cancellationToken);

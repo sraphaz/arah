@@ -58,6 +58,19 @@ public sealed class InMemoryProjectRepository : IProjectRepository
         }
     }
 
+    public Task<IReadOnlyCollection<Guid>> ListProjectIdsInvolvingUserAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            var ids = _store.Projects.Where(p => p.CreatedByUserId == userId).Select(p => p.Id)
+                .Concat(_store.ProjectParticipants.Where(x => x.UserId == userId).Select(x => x.ProjectId))
+                .Concat(_store.ProjectFollowers.Where(x => x.UserId == userId).Select(x => x.ProjectId))
+                .Concat(_store.ProjectCommitments.Where(x => x.UserId == userId).Select(x => x.ProjectId))
+                .ToHashSet();
+            return Task.FromResult<IReadOnlyCollection<Guid>>(ids);
+        }
+    }
+
     public Task<IReadOnlyCollection<Guid>> ListProjectIdsForUserAsync(Guid territoryId, Guid userId, CancellationToken cancellationToken)
     {
         lock (Gate)

@@ -9,6 +9,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Projetos na LGPD (FASE63) (2026-12-21)
+
+- Exportação de dados: os projetos em que a pessoa aparece (criou, participa, segue ou ofereceu ajuda), com o papel e as ofertas de ajuda dela.
+- Exclusão de conta: retira as ofertas de ajuda em aberto, deixa de seguir e sai dos projetos; se era a única organização, a participação mais antiga passa a organizar, e sem mais ninguém o projeto aberto é encerrado. Substitui a parte de LGPD do PR #663 (fechado), agora sobre o `Project` da main.
+
 ### Adicionado — Projetos no mapa (FASE63) (2026-12-21)
 
 - API: local opcional do projeto (latitude, longitude e nome) ao propor ou por `PUT/DELETE api/v1/projects/{id}/location` (organização); migração `20261221180000_AddProjectLocation`.

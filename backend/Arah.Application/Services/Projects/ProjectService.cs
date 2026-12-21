@@ -57,6 +57,12 @@ public sealed record ProjectDetail(
 public sealed record ProjectPage(IReadOnlyList<ProjectSummary> Items, bool HasMore);
 
 /// <summary>
+/// O que a exclusão de conta fez nos projetos: de quantos a pessoa saiu, quantos passaram a outra
+/// organização, quantos foram encerrados (ela era a única pessoa) e quantas ofertas de ajuda foram retiradas.
+/// </summary>
+public sealed record ProjectRetirementSummary(int Left, int HandedOver, int Closed, int CommitmentsWithdrawn);
+
+/// <summary>
 /// Projetos do território (FASE63). Morador propõe; o projeto nasce em formação e fica ativo
 /// com <see cref="Project.ParticipantsToActivate"/> participantes. Vizinhos (visitantes também)
 /// seguem e oferecem ajuda às necessidades; a organização confirma e marca como cumprido.
@@ -252,6 +258,62 @@ public sealed class ProjectService
         }
 
         return CommunityResult<ProjectDetail>.Ok(await DetailAsync(userId, project, cancellationToken));
+    }
+
+    /// <summary>
+    /// Exclusão de conta (LGPD): retira as ofertas de ajuda em aberto, deixa de seguir e sai de todos os
+    /// projetos. Se era a única organização, a participação mais antiga passa a organizar; sem mais ninguém,
+    /// o projeto aberto é encerrado. O que a pessoa escreveu no projeto continua, como nos eventos.
+    /// </summary>
+    public async Task<ProjectRetirementSummary> RetireAccountAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        int left = 0, handed = 0, closed = 0, withdrawn = 0;
+        var now = DateTime.UtcNow;
+        var open = new[] { ProjectCommitmentStatus.Offered, ProjectCommitmentStatus.Confirmed };
+        foreach (var projectId in await _projects.ListProjectIdsInvolvingUserAsync(userId, cancellationToken))
+        {
+            var project = await _projects.GetByIdAsync(projectId, cancellationToken);
+            if (project is null) continue;
+
+            foreach (var c in (await _projects.ListCommitmentsAsync(projectId, cancellationToken)).Where(c => c.UserId == userId && c.IsOpen))
+            {
+                if (await _projects.TryChangeCommitmentStatusAsync(c.Id, open, ProjectCommitmentStatus.Withdrawn, now, cancellationToken))
+                    withdrawn++;
+            }
+
+            await _projects.RemoveFollowerAsync(projectId, userId, cancellationToken);
+
+            var participants = await _projects.ListParticipantsAsync(projectId, cancellationToken);
+            var me = participants.FirstOrDefault(p => p.UserId == userId);
+            if (me is null) continue;
+
+            var others = participants.Where(p => p.UserId != userId).OrderBy(p => p.JoinedAtUtc).ToList();
+            var lastOrganizer = me.Role == ProjectRole.Organizer && !others.Any(p => p.Role == ProjectRole.Organizer);
+            await _projects.RemoveParticipantAsync(projectId, userId, cancellationToken);
+            left++;
+
+            if (!lastOrganizer) continue;
+            if (others.Count > 0)
+            {
+                var next = others[0];
+                await _projects.RemoveParticipantAsync(projectId, next.UserId, cancellationToken);
+                await _projects.TryAddParticipantAsync(next with { Role = ProjectRole.Organizer }, cancellationToken);
+                await _projects.AddHistoryAsync(
+                    new ProjectHistoryEntry(Guid.NewGuid(), projectId, next.UserId, "Organização passou adiante", now), cancellationToken);
+                handed++;
+            }
+            else if (project.IsOpen)
+            {
+                project.Close(now);
+                await _projects.UpdateAsync(project, cancellationToken);
+                await _projects.AddHistoryAsync(
+                    new ProjectHistoryEntry(Guid.NewGuid(), projectId, userId, "Projeto encerrado", now), cancellationToken);
+                closed++;
+            }
+        }
+
+        await _unitOfWork.CommitAsync(cancellationToken);
+        return new ProjectRetirementSummary(left, handed, closed, withdrawn);
     }
 
     /// <summary>Segue (ou deixa de seguir) o projeto. Qualquer membro, visitantes inclusive.</summary>

@@ -98,6 +98,22 @@ public sealed class PostgresProjectRepository : IProjectRepository
         return ids.ToHashSet();
     }
 
+    public async Task<IReadOnlyCollection<Guid>> ListProjectIdsInvolvingUserAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var ids = await QueryAsync(
+            """
+            SELECT p."Id" FROM projects p
+            WHERE p."CreatedByUserId" = @user OR
+                EXISTS (SELECT 1 FROM project_participants x WHERE x."ProjectId" = p."Id" AND x."UserId" = @user) OR
+                EXISTS (SELECT 1 FROM project_followers x WHERE x."ProjectId" = p."Id" AND x."UserId" = @user) OR
+                EXISTS (SELECT 1 FROM project_commitments x WHERE x."ProjectId" = p."Id" AND x."UserId" = @user);
+            """,
+            p => p.AddWithValue("user", userId),
+            r => r.GetGuid(0),
+            cancellationToken);
+        return ids.ToHashSet();
+    }
+
     public async Task<bool> TryAddParticipantAsync(ProjectParticipant participant, CancellationToken cancellationToken) =>
         await ExecuteAsync(
             """

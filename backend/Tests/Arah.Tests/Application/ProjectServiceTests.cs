@@ -60,7 +60,8 @@ public sealed class ProjectServiceTests
         ProjectService Service,
         InMemoryTerritoryMembershipRepository Memberships,
         CapturingEventBus Bus,
-        Guid TerritoryId);
+        Guid TerritoryId,
+        InMemoryProjectRepository Repository);
 
     private static Fixture Create(OrderLog? log = null)
     {
@@ -76,9 +77,9 @@ public sealed class ProjectServiceTests
         var bus = new CapturingEventBus();
         IEventBus eventBus = log is null ? bus : new LoggingEventBus(log);
         IUnitOfWork unitOfWork = log is null ? new InMemoryUnitOfWork() : new LoggingUnitOfWork(log);
-        var service = new ProjectService(
-            new InMemoryProjectRepository(shared), memberships, access, users, unitOfWork, eventBus);
-        return new Fixture(service, memberships, bus, Guid.NewGuid());
+        var repository = new InMemoryProjectRepository(shared);
+        var service = new ProjectService(repository, memberships, access, users, unitOfWork, eventBus);
+        return new Fixture(service, memberships, bus, Guid.NewGuid(), repository);
     }
 
     private static async Task<Guid> MemberAsync(Fixture f, MembershipRole role)
@@ -374,5 +375,53 @@ public sealed class ProjectServiceTests
         await f.Service.JoinAsync(fourth, project.Id, CancellationToken.None);
 
         Assert.Equal(3, f.Bus.Events.Count(e => e.Kind == ProjectNotificationKind.Activated));
+    }
+
+    [Fact]
+    public async Task AccountDeletion_HandsOrganizationOver_WithdrawsHelp_AndExportsInvolvement()
+    {
+        var f = Create();
+        var creator = await MemberAsync(f, MembershipRole.Resident);
+        var neighbor = await MemberAsync(f, MembershipRole.Resident);
+        var helper = await MemberAsync(f, MembershipRole.Visitor);
+        var project = await ProjectAsync(f, creator);
+        Assert.True((await f.Service.JoinAsync(neighbor, project.Id, CancellationToken.None)).IsSuccess);
+        var needId = await NeedAsync(f, creator, project.Id);
+        Assert.True((await f.Service.CommitAsync(creator, project.Id, needId, 3, "levo de carro", CancellationToken.None)).IsSuccess);
+        Assert.True((await f.Service.CommitAsync(helper, project.Id, needId, 2, null, CancellationToken.None)).IsSuccess);
+
+        var exporter = new CommunityDataExporter(
+            new InMemoryTerritoryMembershipRepository(new InMemorySharedStore()), null!, null!, null!, null!, null!, projects: f.Repository);
+        var mine = await exporter.ExportProjectsAsync(creator, CancellationToken.None);
+        var exported = Assert.Single(mine);
+        Assert.True(exported.CreatedByMe);
+        Assert.Equal(nameof(ProjectRole.Organizer), exported.MyRole);
+        Assert.Equal(3, Assert.Single(exported.MyCommitments).Quantity);
+
+        var summary = await f.Service.RetireAccountAsync(creator, CancellationToken.None);
+
+        Assert.Equal(new ProjectRetirementSummary(Left: 1, HandedOver: 1, Closed: 0, CommitmentsWithdrawn: 1), summary);
+        var participants = await f.Repository.ListParticipantsAsync(project.Id, CancellationToken.None);
+        var next = Assert.Single(participants);
+        Assert.Equal(neighbor, next.UserId);
+        Assert.Equal(ProjectRole.Organizer, next.Role);
+        var commitments = await f.Repository.ListCommitmentsAsync(project.Id, CancellationToken.None);
+        Assert.Equal(ProjectCommitmentStatus.Withdrawn, commitments.Single(c => c.UserId == creator).Status);
+        Assert.Equal(ProjectCommitmentStatus.Offered, commitments.Single(c => c.UserId == helper).Status);
+    }
+
+    [Fact]
+    public async Task AccountDeletion_ClosesOpenProject_WhenNobodyElseIsIn()
+    {
+        var f = Create();
+        var creator = await MemberAsync(f, MembershipRole.Resident);
+        var project = await ProjectAsync(f, creator);
+
+        var summary = await f.Service.RetireAccountAsync(creator, CancellationToken.None);
+
+        Assert.Equal(1, summary.Closed);
+        var stored = await f.Repository.GetByIdAsync(project.Id, CancellationToken.None);
+        Assert.Equal(ProjectStatus.Closed, stored!.Status);
+        Assert.Empty(await f.Repository.ListParticipantsAsync(project.Id, CancellationToken.None));
     }
 }

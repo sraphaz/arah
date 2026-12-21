@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — Busca sem repetir pedido (2026-12-21)
+
+- Um pedido que venha nas duas consultas (pedidos/ofertas e trocas) aparece uma vez só na busca.
+
 ### Decidido — Modelo econômico em duas camadas (2026-12-21)
 
 - ADR-027 (aceita pelo fundador), spec `F66-modelo-economico` e [FASE66](./backlog-api/FASE66.md): toda receita com camada da plataforma garantida (4%, global) e camada do território (0–10%, padrão 3%, curadoria); total padrão para a loja continua 7%; parceiro local (vários por território, metade da camada do território dos negócios que trouxe, por 12 meses) no lugar do implementador; tabela pública de todas as fontes (vendas, Loja+, assinatura institucional, uso extra, patrocínio, doação, apoio), separada do licenciamento do software proposto no ADR-028.

@@ -34,8 +34,8 @@ decisions:
     question: "Indicadores de impacto são calculados?"
     proposal: "Não. São declarados por quem organiza, com unidade e um texto de método obrigatório ('como medimos')."
 
+# Critérios: 1–5 domínio e permissões · 6–8 compromissos · 9–12 integrações e transparência · 13–14 listagem e BFF · 15–19 app.
 acceptance:
-  # Domínio e permissões
   - id: AC-F63-1
     when: "Quando alguém propõe um projeto"
     then: "só morador verificado do território consegue (403 para os outros); o projeto nasce com status Forming, quem propôs vira organizador e participante, e título, objetivo e território são obrigatórios"
@@ -55,7 +55,6 @@ acceptance:
   - id: AC-F63-5
     then: "uma necessidade tem título, tipo (Material, Ferramenta, Pessoas, Transporte, Conhecimento, Outro), quantidade pedida, unidade e quantidade comprometida, derivada dos compromissos em aberto ou cumpridos"
     status: pending
-  # Contribuir e assumir compromisso
   - id: AC-F63-6
     when: "Quando alguém oferece ajuda a uma necessidade"
     then: "cria um compromisso (quantidade, observação opcional) em estado Offered; visitante também pode; organizadores são avisados; a mesma pessoa tem no máximo um compromisso em aberto por necessidade (409)"
@@ -67,7 +66,6 @@ acceptance:
   - id: AC-F63-8
     then: "cada compromisso só é visto pela pessoa que ofereceu e pelos organizadores; o público vê só as quantidades agregadas"
     status: pending
-  # Integrações com entidades existentes
   - id: AC-F63-9
     when: "Quando um organizador liga um evento ao projeto"
     then: "o TerritoryEvent passa a ter projectId opcional; o projeto mostra o próximo evento ligado; confirmar presença continua na jornada de eventos"
@@ -82,7 +80,6 @@ acceptance:
   - id: AC-F63-12
     then: "indicadores de impacto têm nome, valor, unidade e método (texto obrigatório); evidências são mídias com legenda e data"
     status: pending
-  # Listagem e descoberta
   - id: AC-F63-13
     when: "Quando a lista de projetos do território é pedida"
     then: "retorna paginado, com filtros near (todos do território, por distância quando houver coordenada), featured (mais participantes ativos nos últimos 30 dias) e mine (participo, sigo ou ofereci); projetos ocultos pela moderação não aparecem"
@@ -90,7 +87,6 @@ acceptance:
   - id: AC-F63-14
     then: "o BFF expõe a jornada projects (api/v1/projects) pelo BffJourneyRegistry, e a matriz API × BFF × App é atualizada"
     status: pending
-  # App
   - id: AC-F63-15
     then: "o app mostra Projetos em Meu Território (projeto em destaque + lista com abas Perto, Em destaque, Participo) e no mapa como camada; o detalhe mostra objetivo, progresso, etapas, necessidades com Oferecer, próximo encontro, orçamento, evidências, impacto com método e aprendizados"
     status: pending

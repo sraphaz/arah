@@ -28,7 +28,7 @@
 - **Pedido ao espaço**: o serviço de outro profissional num espaço aberto fica **pendente** até quem cuida do espaço aceitar (`spaces/{id}/requests`, `offerings/{id}/space-decision`). Antes do aceite, o profissional não abre horários ali; recusado, escolhe outro lugar; trocar de espaço refaz o pedido. Avisos `wellness.space_request|space_approved|space_rejected`. `Wellness:RequireSpaceApproval=false` aceita na hora.
 - **Horários que se repetem**: abrir e repetir toda semana (`sessions/batch`, até `Wellness:MaxRecurringWeeks`), na mesma hora local do fuso configurado; semanas que cruzam com outro horário ou passam do limite ficam de fora e são contadas.
 - **Avaliações**: quem participou avalia (1 a 5 e comentário) depois do atendimento e até `Wellness:ReviewWindowDays`; uma por agendamento (índice único); média e quantidade no serviço; avaliações de quem a pessoa bloqueou não aparecem.
-- **Fotos e vídeo** de espaços e serviços (dono troca; `media/owners/wellness-space|wellness-offering`).
+- **Fotos e vídeo** de espaços e serviços (dono troca; `media/owners/wellness-space|wellness-offering`; projetos usam o mesmo mecanismo, `media/owners/project`, na FASE63).
 - **LGPD**: exportação inclui espaços, serviços, agendamentos e avaliações; excluir a conta pausa espaços e serviços, cancela horários futuros como profissional (todos reembolsados) e vagas futuras como participante (reembolso pelo prazo) e apaga as avaliações.
 - **Fica para depois**: mapa dos espaços, pacotes (várias sessões), várias vagas num agendamento, taxa por território e locação de sala com preço próprio do espaço.
 

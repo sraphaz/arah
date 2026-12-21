@@ -6,6 +6,8 @@ import '../../../core/design_system.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../media/presentation/media_draft.dart';
+import '../../media/presentation/media_widgets.dart';
 import '../data/project.dart';
 import 'project_labels.dart';
 import 'projects_providers.dart';
@@ -75,6 +77,7 @@ class _CreateProjectSheetState extends ConsumerState<CreateProjectSheet> {
   final _title = TextEditingController();
   final _goal = TextEditingController();
   final _steps = TextEditingController();
+  final _media = MediaDraft();
   String _area = 'Regeneration';
   bool _saving = false;
 
@@ -83,6 +86,7 @@ class _CreateProjectSheetState extends ConsumerState<CreateProjectSheet> {
     _title.dispose();
     _goal.dispose();
     _steps.dispose();
+    _media.dispose();
     super.dispose();
   }
 
@@ -107,8 +111,19 @@ class _CreateProjectSheetState extends ConsumerState<CreateProjectSheet> {
             area: _area,
             steps: _parsedSteps,
           );
+      // As fotos sobem depois do projeto criado; se falharem, o projeto fica e a pessoa é avisada.
+      var mediaFailed = false;
+      try {
+        await ref.read(projectsActionsProvider).saveMedia(created.project.id, _media);
+      } catch (_) {
+        mediaFailed = true;
+      }
       if (!mounted) return;
-      showSuccessSnackBar(context, l10n.projectCreated);
+      if (mediaFailed) {
+        showErrorSnackBar(context, l10n.mediaSaveFailed);
+      } else {
+        showSuccessSnackBar(context, l10n.projectCreated);
+      }
       Navigator.of(context).pop(created);
     } catch (e) {
       if (!mounted) return;
@@ -175,6 +190,10 @@ class _CreateProjectSheetState extends ConsumerState<CreateProjectSheet> {
           ),
         ),
         const SizedBox(height: ArahSpace.sm),
+        Text(l10n.projectPhotosLabel, style: context.type.caption),
+        const SizedBox(height: ArahSpace.xs),
+        MediaPickerField(draft: _media, enabled: !_saving),
+        const SizedBox(height: ArahSpace.md),
         ArahNotice(
           symbol: 'groups',
           tone: ArahTone.neutral,

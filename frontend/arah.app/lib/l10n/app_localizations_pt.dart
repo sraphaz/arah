@@ -6993,4 +6993,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get projectHistoryTitle => 'Histórico';
+
+  @override
+  String get projectPhotosLabel => 'Fotos: o lugar, o antes e o andamento';
+
+  @override
+  String get projectAddPhotos => 'Pôr fotos';
 }

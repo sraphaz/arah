@@ -2,6 +2,7 @@ using Arah.Application.Interfaces.Media;
 using Arah.Application.Services;
 using Arah.Application.Services.Media;
 using Arah.Domain.Media;
+using Arah.Domain.Projects;
 using Arah.Domain.Stays;
 using Arah.Infrastructure.InMemory;
 using Arah.Infrastructure.Shared.InMemory;
@@ -146,5 +147,35 @@ public sealed class EntityMediaServiceTests
 
         var guest = await f.Service.ReplaceAsync(MediaOwnerType.StayListing, listing.Id, Guid.NewGuid(), Array.Empty<Guid>(), CancellationToken.None);
         Assert.Equal(CommunityError.Forbidden, guest.Error);
+    }
+
+    [Fact]
+    public async Task Project_OnlyOrganizersChangePhotos_WhileTheProjectIsOpen()
+    {
+        var projects = new InMemoryProjectRepository(new InMemorySharedStore());
+        var organizer = Guid.NewGuid();
+        var participant = Guid.NewGuid();
+        var now = DateTime.UtcNow;
+        var project = new Project(
+            Guid.NewGuid(), Guid.NewGuid(), organizer, "Mata ciliar", "Replantar a margem", ProjectArea.Regeneration,
+            ProjectStatus.Active, null, false, now, now);
+        await projects.AddAsync(project, CancellationToken.None);
+        await projects.TryAddParticipantAsync(new ProjectParticipant(project.Id, organizer, ProjectRole.Organizer, now), CancellationToken.None);
+        await projects.TryAddParticipantAsync(new ProjectParticipant(project.Id, participant, ProjectRole.Participant, now), CancellationToken.None);
+        var f = Create(new ProjectMediaOwnerResolver(projects));
+        var before = await UploadAsync(f, organizer);
+        var after = await UploadAsync(f, organizer);
+
+        var ok = await f.Service.ReplaceAsync(MediaOwnerType.Project, project.Id, organizer, new[] { before, after }, CancellationToken.None);
+        var byParticipant = await f.Service.ReplaceAsync(MediaOwnerType.Project, project.Id, participant, Array.Empty<Guid>(), CancellationToken.None);
+        var listed = await f.Service.ListAsync(MediaOwnerType.Project, new[] { project.Id }, CancellationToken.None);
+        project.Complete(now);
+        await projects.UpdateAsync(project, CancellationToken.None);
+        var afterDone = await f.Service.ReplaceAsync(MediaOwnerType.Project, project.Id, organizer, new[] { after }, CancellationToken.None);
+
+        Assert.True(ok.IsSuccess, ok.Message);
+        Assert.Equal(new[] { before, after }, listed[project.Id].Select(m => m.Id));
+        Assert.Equal(CommunityError.Forbidden, byParticipant.Error);
+        Assert.Equal(CommunityError.Forbidden, afterDone.Error);
     }
 }

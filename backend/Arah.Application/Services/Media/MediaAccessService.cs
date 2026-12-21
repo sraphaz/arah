@@ -9,7 +9,8 @@ namespace Arah.Application.Services;
 /// Quem pode abrir uma mídia pelo id (auditoria 08/12, M5): quem enviou; participante ativo da conversa
 /// (mídia de chat); quem pode ver o post (publicado, ou o autor; "só moradores" exige ser morador do
 /// território); demais donos (foto de perfil, evento, anúncio, demanda, hospedagem, compra coletiva,
-/// bem-estar) são conteúdo listado para quem está logado. Mídia sem dono (rascunho) só para quem enviou.
+/// bem-estar) são conteúdo listado para quem está logado; foto de projeto, para quem é do território do projeto
+/// (a mesma regra do projeto). Mídia sem dono (rascunho) só para quem enviou.
 /// </summary>
 public sealed class MediaAccessService
 {
@@ -22,6 +23,7 @@ public sealed class MediaAccessService
     private readonly IChatConversationParticipantRepository _participants;
     private readonly AccessEvaluator _access;
     private readonly IUserRepository? _users;
+    private readonly IProjectRepository? _projects;
 
     public MediaAccessService(
         IMediaAttachmentRepository attachments,
@@ -29,9 +31,11 @@ public sealed class MediaAccessService
         IChatMessageRepository messages,
         IChatConversationParticipantRepository participants,
         AccessEvaluator access,
-        IUserRepository? users = null)
+        IUserRepository? users = null,
+        IProjectRepository? projects = null)
     {
         _users = users;
+        _projects = projects;
         _attachments = attachments;
         _feed = feed;
         _messages = messages;
@@ -76,6 +80,15 @@ public sealed class MediaAccessService
                 // Mesma regra do feed: "só moradores" exige residência verificada.
                 return post.Visibility != PostVisibility.ResidentsOnly ||
                        await _access.IsResidentAsync(userId, post.TerritoryId, cancellationToken);
+            }
+
+            case MediaOwnerType.Project:
+            {
+                // Mesma regra do projeto: quem é do território vê, enquanto não está oculto pela moderação.
+                if (_projects is null) return false;
+                var project = await _projects.GetByIdAsync(attachment.OwnerId, cancellationToken);
+                if (project is null || project.HiddenByModeration) return false;
+                return await _access.GetRoleAsync(userId, project.TerritoryId, cancellationToken) is not null;
             }
 
             case MediaOwnerType.User:

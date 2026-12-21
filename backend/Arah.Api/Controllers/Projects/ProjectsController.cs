@@ -1,6 +1,9 @@
+using Arah.Api.Contracts.Media;
 using Arah.Api.Contracts.Projects;
 using Arah.Api.Security;
 using Arah.Application.Services;
+using Arah.Application.Services.Media;
+using Arah.Domain.Media;
 using Arah.Domain.Projects;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -19,11 +22,13 @@ public sealed class ProjectsController : ControllerBase
 {
     private readonly ProjectService _projects;
     private readonly CurrentUserAccessor _currentUserAccessor;
+    private readonly EntityMediaService _media;
 
-    public ProjectsController(ProjectService projects, CurrentUserAccessor currentUserAccessor)
+    public ProjectsController(ProjectService projects, CurrentUserAccessor currentUserAccessor, EntityMediaService media)
     {
         _projects = projects;
         _currentUserAccessor = currentUserAccessor;
+        _media = media;
     }
 
     /// <summary>Projetos do território. Query: territoryId, filter (near|featured|mine), pageNumber, pageSize (até 50).</summary>
@@ -47,7 +52,8 @@ public sealed class ProjectsController : ControllerBase
             return BadRequest(new { error = "Invalid filter." });
 
         var page = await _projects.ListAsync(userId.Value, territoryId, listFilter, pageNumber, pageSize, cancellationToken);
-        return Ok(new ListProjectsResponse(page.Items.Select(ToResponse).ToList(), page.HasMore));
+        var media = await _media.ListAsync(MediaOwnerType.Project, page.Items.Select(i => i.Project.Id).ToList(), cancellationToken);
+        return Ok(new ListProjectsResponse(page.Items.Select(i => ToResponse(i, media)).ToList(), page.HasMore));
     }
 
     /// <summary>Propõe um projeto (só moradores). Nasce em formação.</summary>
@@ -76,7 +82,7 @@ public sealed class ProjectsController : ControllerBase
 
         var detail = await _projects.GetAsync(userId.Value, result.Value!.Id, cancellationToken);
         return detail.IsSuccess
-            ? CreatedAtAction(nameof(Get), new { projectId = result.Value.Id }, ToResponse(detail.Value!))
+            ? CreatedAtAction(nameof(Get), new { projectId = result.Value.Id }, await ToResponseAsync(detail.Value!, cancellationToken))
             : Failure(detail.Error!.Value, detail.Message);
     }
 
@@ -204,7 +210,7 @@ public sealed class ProjectsController : ControllerBase
         var userId = await UserIdAsync(cancellationToken);
         if (userId is null) return Unauthorized();
         var result = await action(userId.Value, cancellationToken);
-        return result.IsSuccess ? Ok(ToResponse(result.Value!)) : Failure(result.Error!.Value, result.Message);
+        return result.IsSuccess ? Ok(await ToResponseAsync(result.Value!, cancellationToken)) : Failure(result.Error!.Value, result.Message);
     }
 
     private async Task<IActionResult> CommitmentAsync(
@@ -274,7 +280,15 @@ public sealed class ProjectsController : ControllerBase
         return ok;
     }
 
-    private static ProjectResponse ToResponse(ProjectSummary summary)
+    private async Task<ProjectDetailResponse> ToResponseAsync(ProjectDetail detail, CancellationToken cancellationToken)
+    {
+        var media = await _media.ListAsync(MediaOwnerType.Project, new[] { detail.Summary.Project.Id }, cancellationToken);
+        return ToResponse(detail, media);
+    }
+
+    private static ProjectResponse ToResponse(
+        ProjectSummary summary,
+        IReadOnlyDictionary<Guid, IReadOnlyList<EntityMediaItem>>? media = null)
     {
         var p = summary.Project;
         return new ProjectResponse(
@@ -283,11 +297,13 @@ public sealed class ProjectsController : ControllerBase
             summary.ParticipantCount, summary.OpenNeedCount, summary.ProgressPercent,
             summary.IsParticipant, summary.IsOrganizer, summary.IsFollowing,
             p.Steps.Select(s => new ProjectStepResponse(s.Title, s.Status.ToString())).ToList(),
-            p.CreatedAtUtc, p.UpdatedAtUtc);
+            p.CreatedAtUtc, p.UpdatedAtUtc, MediaItemResponse.For(media, p.Id));
     }
 
-    private static ProjectDetailResponse ToResponse(ProjectDetail detail) => new(
-        ToResponse(detail.Summary),
+    private static ProjectDetailResponse ToResponse(
+        ProjectDetail detail,
+        IReadOnlyDictionary<Guid, IReadOnlyList<EntityMediaItem>>? media) => new(
+        ToResponse(detail.Summary, media),
         detail.Needs.Select(n => new ProjectNeedResponse(
             n.Need.Id, n.Need.Title, n.Need.Kind.ToString(), n.Need.Requested, n.Committed, n.Need.Unit)).ToList(),
         detail.Participants.Select(p => new ProjectParticipantResponse(

@@ -6985,4 +6985,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get projectHistoryTitle => 'History';
+
+  @override
+  String get projectPhotosLabel => 'Photos: the place, the before and the progress';
+
+  @override
+  String get projectAddPhotos => 'Add photos';
 }

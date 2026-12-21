@@ -431,6 +431,8 @@ class _MediaPickerFieldState extends State<MediaPickerField> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final items = widget.draft.items;
+    // A capa é a primeira foto (vídeo não vira capa), a mesma regra de `mediaCoverUrl`.
+    final coverIndex = items.indexWhere((m) => !m.isVideo);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -465,10 +467,10 @@ class _MediaPickerFieldState extends State<MediaPickerField> {
               }
               return _DraftThumb(
                 item: items[i],
-                isCover: i == 0 && !items[i].isVideo,
+                isCover: i == coverIndex,
                 enabled: widget.enabled,
                 onRemove: () => widget.draft.removeAt(i),
-                onMakeCover: i == 0 || items[i].isVideo ? null : () => widget.draft.makeCover(i),
+                onMakeCover: i == coverIndex || items[i].isVideo ? null : () => widget.draft.makeCover(i),
               );
             },
           ),

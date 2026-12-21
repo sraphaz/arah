@@ -345,7 +345,7 @@ public static class BffJourneyRegistry
                 new("{id}", "GET", "Download de mídia por Id."),
                 new("{id}/info", "GET", "Info da mídia por Id."),
                 new("{id}", "DELETE", "Remove mídia."),
-                new("owners/{owner}/{ownerId}", "PUT", "Troca as fotos e vídeos de um pedido/oferta (demand), hospedagem (stay-listing) ou compra coletiva (group-buy).")
+                new("owners/{owner}/{ownerId}", "PUT", "Troca as fotos e vídeos de um pedido/oferta (demand), hospedagem (stay-listing) ou compra coletiva (group-buy), espaço/oferta de bem-estar ou projeto (project).")
             },
             [SubscriptionPlans] = new List<JourneyEndpoint>
             {

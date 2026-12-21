@@ -1,6 +1,12 @@
+import 'dart:typed_data';
+
 import 'package:arah_app/core/network/api_exception.dart';
 import 'package:arah_app/core/providers/territory_provider.dart';
 import 'package:arah_app/core/theme/app_theme.dart';
+import 'package:arah_app/features/media/data/media_item.dart';
+import 'package:arah_app/features/media/data/repositories/media_repository.dart';
+import 'package:arah_app/features/media/presentation/media_draft.dart';
+import 'package:arah_app/features/media/presentation/media_providers.dart';
 import 'package:arah_app/features/membership/data/models/membership_info.dart';
 import 'package:arah_app/features/membership/presentation/providers/membership_provider.dart';
 import 'package:arah_app/features/projects/data/project.dart';
@@ -22,6 +28,25 @@ class _FakeMembershipNotifier extends MembershipNotifier {
   Future<void> refresh() async {}
 }
 
+class _FakeMedia implements MediaRepository {
+  final calls = <String>[];
+
+  @override
+  Future<String> uploadFile({required String fileName, required String mimeType, String? filePath, List<int>? bytes}) async {
+    calls.add('upload:$fileName');
+    return 'm-$fileName';
+  }
+
+  @override
+  Future<List<MediaItem>> replaceOwnerMedia(String owner, String ownerId, List<String> mediaIds) async {
+    calls.add('put:$owner:$ownerId:${mediaIds.join(',')}');
+    return [for (final id in mediaIds) MediaItem(id: id, url: _png)];
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 class _FakeProjects implements ProjectsRepository {
   _FakeProjects({this.near = const [], this.mine = const [], this.detail, this.commitmentsList = const [], this.commitError});
 
@@ -38,8 +63,13 @@ class _FakeProjects implements ProjectsRepository {
     return ProjectPage(items: filter == 'mine' ? mine : near);
   }
 
+  var gets = 0;
+
   @override
-  Future<ProjectDetail> get(String projectId) async => detail!;
+  Future<ProjectDetail> get(String projectId) async {
+    gets++;
+    return detail!;
+  }
 
   @override
   Future<ProjectDetail> join(String projectId) async {
@@ -67,7 +97,11 @@ class _FakeProjects implements ProjectsRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+const _png =
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+
 Project _project({
+  List<MediaItem> media = const [],
   String id = 'p1',
   String status = 'Active',
   int people = 4,
@@ -88,6 +122,7 @@ Project _project({
       progressPercent: 33,
       isParticipant: participant,
       isOrganizer: organizer,
+      media: media,
       steps: const [
         ProjectStep(title: 'Limpeza da margem', status: 'Done'),
         ProjectStep(title: 'Plantio', status: 'Now'),
@@ -265,5 +300,74 @@ void main() {
     await tester.tap(find.text('Confirmar'));
     await tester.pumpAndSettle();
     expect(repo.calls, contains('confirm:c1'));
+  });
+
+  test('fotos do projeto: a capa é a primeira foto, não o vídeo', () {
+    final p = Project.fromJson({
+      'id': 'p1',
+      'title': 'Horta',
+      'media': [
+        {'id': 'v', 'url': 'https://x/v.mp4', 'type': 'Video'},
+        {'id': 'f', 'url': 'https://x/f.jpg', 'type': 'Image'},
+      ],
+    })!;
+    expect(p.media, hasLength(2));
+    expect(p.coverUrl, 'https://x/f.jpg');
+    expect(Project.fromJson({'id': 'p2', 'title': 'Sem foto'})!.coverUrl, isNull);
+  });
+
+  testWidgets('com fotos, a lista mostra a capa e o detalhe o carrossel', (tester) async {
+    _tall(tester);
+    const photos = [MediaItem(id: 'm1', url: _png), MediaItem(id: 'm2', url: _png)];
+    final repo = _FakeProjects(
+      near: [_project(media: photos)],
+      detail: ProjectDetail(project: _project(media: photos), needs: const [_need]),
+    );
+    await tester.pumpWidget(_app(repo, const ProjectsScreen()));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('project-cover-p1')), findsOneWidget);
+
+    await tester.pumpWidget(_app(repo, const ProjectDetailScreen(projectId: 'p1')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('project-gallery')), findsOneWidget);
+    expect(find.byKey(const ValueKey('project-photos')), findsNothing, reason: 'só a organização troca as fotos');
+  });
+
+  testWidgets('a organização põe fotos no projeto', (tester) async {
+    _tall(tester);
+    final repo = _FakeProjects(detail: ProjectDetail(project: _project(participant: true, organizer: true)));
+    await tester.pumpWidget(_app(repo, const ProjectDetailScreen(projectId: 'p1')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('project-gallery')), findsNothing);
+    expect(find.text('Pôr fotos'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('project-photos')));
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsOneWidget);
+  });
+
+  test('fotos do projeto vão para o dono "project" e o detalhe recarrega', () async {
+    final repo = _FakeProjects(detail: ProjectDetail(project: _project(organizer: true)));
+    final media = _FakeMedia();
+    final container = ProviderContainer(overrides: [
+      projectsRepositoryProvider.overrideWithValue(repo),
+      mediaRepositoryProvider.overrideWithValue(media),
+    ]);
+    addTearDown(container.dispose);
+    final sub = container.listen(projectDetailProvider('p1'), (_, __) {});
+    addTearDown(sub.close);
+    await container.read(projectDetailProvider('p1').future);
+    final draft = MediaDraft()
+      ..add(MediaDraftItem.local(fileName: 'margem.jpg', mimeType: 'image/jpeg', bytes: Uint8List(4)));
+
+    await container.read(projectsActionsProvider).saveMedia('p1', draft);
+    await container.read(projectDetailProvider('p1').future);
+
+    expect(media.calls, ['upload:margem.jpg', 'put:project:p1:m-margem.jpg']);
+    expect(repo.gets, 2, reason: 'o detalhe é lido de novo com as fotos');
+
+    media.calls.clear();
+    await container.read(projectsActionsProvider).saveMedia('p1', draft);
+    expect(media.calls, isEmpty, reason: 'sem mudança, não chama a API');
   });
 }

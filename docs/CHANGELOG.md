@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Design — Prints da parte 1 e da busca (2026-12-21)
+
+- `design/redesign-territorio-vivo/entregas/refino-parte-1/` e `entregas/busca/` (dados fictícios, imagens ilustrativas).
+
 ### Corrigido — Busca sem repetir pedido (2026-12-21)
 
 - Um pedido que venha nas duas consultas (pedidos/ofertas e trocas) aparece uma vez só na busca.

@@ -14,6 +14,8 @@ import '../../data/models/item_feedback.dart';
 import '../../data/models/marketplace_item.dart';
 import '../../data/repositories/item_feedback_repository.dart';
 import '../../data/saved_items.dart';
+import '../../../media/data/media_item.dart';
+import '../../../media/presentation/media_widgets.dart';
 import '../providers/marketplace_provider.dart';
 import '../widgets/product_cover.dart';
 
@@ -130,13 +132,20 @@ class ProductDetailScreen extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(
             ArahSpace.page, ArahSpace.xs, ArahSpace.page, ArahSpace.xxl),
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(ArahRadius.card),
-            child: SizedBox(
-              height: 200,
-              child: ProductCover(url: item.primaryImageUrl, iconSize: 48),
+          // Mais de uma foto: carrossel com visualizador; uma ou nenhuma: a capa.
+          if (item.allImageUrls.length > 1)
+            MediaGallery(
+              key: const ValueKey('product-gallery'),
+              media: [for (final url in item.allImageUrls) MediaItem(id: url, url: url)],
+            )
+          else
+            ClipRRect(
+              borderRadius: BorderRadius.circular(ArahRadius.card),
+              child: SizedBox(
+                height: 200,
+                child: ProductCover(url: item.primaryImageUrl, iconSize: 48),
+              ),
             ),
-          ),
           const SizedBox(height: ArahSpace.lg),
           Text(item.title, style: context.type.displaySm),
           const SizedBox(height: ArahSpace.sm),

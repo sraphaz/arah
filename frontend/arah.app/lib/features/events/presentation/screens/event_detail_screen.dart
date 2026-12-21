@@ -8,6 +8,7 @@ import '../../../../core/network/api_exception.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_state_provider.dart';
+import '../../../media/presentation/media_widgets.dart';
 import '../../../profile/presentation/person_route.dart';
 import '../../data/models/event_item.dart';
 import '../providers/territory_events_provider.dart';
@@ -103,6 +104,10 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> {
         padding: const EdgeInsets.fromLTRB(
             ArahSpace.page, ArahSpace.xs, ArahSpace.page, ArahSpace.xxl),
         children: [
+          if (event.media.isNotEmpty) ...[
+            MediaGallery(key: const ValueKey('event-gallery'), media: event.media),
+            const SizedBox(height: ArahSpace.lg),
+          ],
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

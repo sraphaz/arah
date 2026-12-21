@@ -2406,5 +2406,10 @@
   "projectPeopleTitle": "Who's in",
   "projectHistoryTitle": "History",
   "projectPhotosLabel": "Photos: the place, the before and the progress",
-  "projectAddPhotos": "Add photos"
+  "projectAddPhotos": "Add photos",
+  "feedCtxProject": "Project",
+  "feedCtxActProject": "See what's needed",
+  "eventPhotosLabel": "Event photos: up to 6, the first is the cover",
+  "eventPhotosTooMany": "Up to {count} photos per event. Remove some to continue.",
+  "@eventPhotosTooMany": {"placeholders": {"count": {"type": "int"}}}
 }

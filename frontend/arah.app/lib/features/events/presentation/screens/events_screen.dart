@@ -8,6 +8,7 @@ import '../../../../core/providers/current_territory_name_provider.dart';
 import '../../../../core/providers/territory_provider.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../media/presentation/media_widgets.dart';
 import '../../data/models/event_item.dart';
 import '../providers/territory_events_provider.dart';
 import 'create_event_screen.dart';
@@ -154,68 +155,82 @@ class _EventCard extends StatelessWidget {
     // Datas no idioma do app ("DEZ", "qui"), não no padrão do Intl.
     final locale = Localizations.localeOf(context).toLanguageTag();
 
+    final cover = item.coverUrl;
     return ArahCard(
       glow: true,
       onTap: onOpen,
       padding: const EdgeInsets.all(14),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ArahDateBadge(
-            day: DateFormat('dd', locale).format(start),
-            month: DateFormat.MMM(locale).format(start).replaceAll('.', ''),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(item.title, style: context.type.title),
-                if (item.description != null &&
-                    item.description!.isNotEmpty) ...[
-                  const SizedBox(height: 5),
-                  Text(
-                    item.description!,
-                    style: context.type.bodySm,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
+          if (cover != null) ...[
+            ClipRRect(
+              key: ValueKey('event-cover-${item.id}'),
+              borderRadius: BorderRadius.circular(ArahRadius.icon),
+              child: AspectRatio(aspectRatio: 16 / 9, child: MediaImage(url: cover)),
+            ),
+            const SizedBox(height: ArahSpace.md),
+          ],
+          Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ArahDateBadge(
+              day: DateFormat('dd', locale).format(start),
+              month: DateFormat.MMM(locale).format(start).replaceAll('.', ''),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(item.title, style: context.type.title),
+                  if (item.description != null &&
+                      item.description!.isNotEmpty) ...[
+                    const SizedBox(height: 5),
+                    Text(
+                      item.description!,
+                      style: context.type.bodySm,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                  const SizedBox(height: ArahSpace.sm),
+                  ArahMetaRow(items: [
+                    ('schedule', DateFormat('EEE · HH:mm', locale).format(start)),
+                    ('place', item.locationLabel ?? ''),
+                  ]),
+                  const SizedBox(height: 11),
+                  Row(
+                    children: [
+                      if (item.isCancelled)
+                        ArahChip(
+                          label: l10n.eventCancelledChip,
+                          symbol: 'block',
+                          tone: ArahTone.danger,
+                          active: true,
+                        )
+                      else if (confirmed)
+                        ArahChip(
+                          label: l10n.eventConfirmed,
+                          symbol: 'check_circle',
+                          active: true,
+                        )
+                      else
+                        ArahButton(
+                          label: l10n.eventParticipate,
+                          size: ArahButtonSize.sm,
+                          symbol: 'event_available',
+                          onPressed: () => onParticipate(item, 'CONFIRMED'),
+                        ),
+                      const Spacer(),
+                      if (going != null)
+                        Text(l10n.eventGoing('$going'), style: context.type.caption),
+                    ],
                   ),
                 ],
-                const SizedBox(height: ArahSpace.sm),
-                ArahMetaRow(items: [
-                  ('schedule', DateFormat('EEE · HH:mm', locale).format(start)),
-                  ('place', item.locationLabel ?? ''),
-                ]),
-                const SizedBox(height: 11),
-                Row(
-                  children: [
-                    if (item.isCancelled)
-                      ArahChip(
-                        label: l10n.eventCancelledChip,
-                        symbol: 'block',
-                        tone: ArahTone.danger,
-                        active: true,
-                      )
-                    else if (confirmed)
-                      ArahChip(
-                        label: l10n.eventConfirmed,
-                        symbol: 'check_circle',
-                        active: true,
-                      )
-                    else
-                      ArahButton(
-                        label: l10n.eventParticipate,
-                        size: ArahButtonSize.sm,
-                        symbol: 'event_available',
-                        onPressed: () => onParticipate(item, 'CONFIRMED'),
-                      ),
-                    const Spacer(),
-                    if (going != null)
-                      Text(l10n.eventGoing('$going'), style: context.type.caption),
-                  ],
-                ),
-              ],
+              ),
             ),
+          ],
           ),
         ],
       ),

@@ -12944,6 +12944,30 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Pôr fotos'**
   String get projectAddPhotos;
+
+  /// No description provided for @feedCtxProject.
+  ///
+  /// In pt, this message translates to:
+  /// **'Projeto'**
+  String get feedCtxProject;
+
+  /// No description provided for @feedCtxActProject.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver o que falta'**
+  String get feedCtxActProject;
+
+  /// No description provided for @eventPhotosLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fotos do evento (a primeira é a capa)'**
+  String get eventPhotosLabel;
+
+  /// No description provided for @eventPhotosTooMany.
+  ///
+  /// In pt, this message translates to:
+  /// **'Até {count} fotos por evento. Tire algumas para continuar.'**
+  String eventPhotosTooMany(int count);
 }
 
 class _AppLocalizationsDelegate

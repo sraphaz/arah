@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/design_system.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../media/presentation/media_widgets.dart';
 import '../providers/feed_context_provider.dart';
 
 /// Cartão contextual do feed (ADR-026): mesma moldura dos posts, com o tipo
@@ -24,6 +25,7 @@ class FeedContextCard extends StatelessWidget {
       FeedContextKind.need => (l10n.feedCtxNeed, 'volunteer_activism', ArahTone.water, l10n.feedCtxActHelp, 'volunteer_activism'),
       FeedContextKind.offer => (l10n.feedCtxOffer, 'redeem', ArahTone.canopy, l10n.feedCtxActInterest, 'redeem'),
       FeedContextKind.trade => (l10n.feedCtxTrade, 'handshake', ArahTone.canopy, l10n.feedCtxActTrade, 'handshake'),
+      FeedContextKind.project => (l10n.feedCtxProject, 'forest', ArahTone.canopy, l10n.feedCtxActProject, 'volunteer_activism'),
     };
     void open() => context.push(item.route);
 
@@ -31,6 +33,7 @@ class FeedContextCard extends StatelessWidget {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final subtitle = item.subtitle;
     final progress = item.progress;
+    final image = item.imageUrl;
 
     return ArahCard(
       key: ValueKey('feed-context-${item.kind.name}-${item.id}'),
@@ -41,6 +44,14 @@ class FeedContextCard extends StatelessWidget {
         children: [
           ArahBadge(label, tone: tone, symbol: symbol),
           const SizedBox(height: ArahSpace.md),
+          if (image != null) ...[
+            ClipRRect(
+              key: ValueKey('feed-context-image-${item.id}'),
+              borderRadius: BorderRadius.circular(ArahRadius.icon),
+              child: AspectRatio(aspectRatio: 16 / 9, child: MediaImage(url: image)),
+            ),
+            const SizedBox(height: ArahSpace.md),
+          ],
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

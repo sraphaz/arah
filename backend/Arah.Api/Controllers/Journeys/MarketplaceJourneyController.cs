@@ -1,3 +1,5 @@
+using Arah.Application.Services.Media;
+using Arah.Domain.Media;
 using Arah.Api;
 using Arah.Api.Contracts.Journeys.Common;
 using Arah.Api.Contracts.Journeys.Marketplace;
@@ -23,15 +25,18 @@ public sealed class MarketplaceJourneyController : ControllerBase
     private readonly MarketplaceSearchService _searchService;
     private readonly CartService _cartService;
     private readonly CurrentUserAccessor _currentUserAccessor;
+    private readonly EntityMediaService _media;
 
     public MarketplaceJourneyController(
         MarketplaceSearchService searchService,
         CartService cartService,
-        CurrentUserAccessor currentUserAccessor)
+        CurrentUserAccessor currentUserAccessor,
+        EntityMediaService media)
     {
         _searchService = searchService;
         _cartService = cartService;
         _currentUserAccessor = currentUserAccessor;
+        _media = media;
     }
 
     /// <summary>
@@ -77,7 +82,10 @@ public sealed class MarketplaceJourneyController : ControllerBase
         var combined = result.Value;
         var storeById = combined.Stores.ToDictionary(s => s.Store.Id, s => s.Store);
 
-        var items = combined.Items.Select(r => ToItemJourney(r, storeById)).ToList();
+        // Fotos dos itens da página numa leitura só (antes a busca vinha sempre sem imagem).
+        var media = await _media.ListAsync(
+            MediaOwnerType.StoreItem, combined.Items.Select(r => r.Item.Id).ToList(), cancellationToken);
+        var items = combined.Items.Select(r => ToItemJourney(r, storeById, media)).ToList();
         var stores = combined.Stores.Select(s => ToStoreSummary(s.Store)).ToList();
 
         const int maxInt32 = int.MaxValue;
@@ -192,7 +200,10 @@ public sealed class MarketplaceJourneyController : ControllerBase
         return Ok(response);
     }
 
-    private static MarketplaceItemJourneyDto ToItemJourney(ItemSearchResult r, Dictionary<Guid, Store> storeById)
+    private static MarketplaceItemJourneyDto ToItemJourney(
+        ItemSearchResult r,
+        Dictionary<Guid, Store> storeById,
+        IReadOnlyDictionary<Guid, IReadOnlyList<EntityMediaItem>> mediaByItem)
     {
         var item = r.Item;
         storeById.TryGetValue(item.StoreId, out var store);
@@ -212,7 +223,11 @@ public sealed class MarketplaceJourneyController : ControllerBase
             item.Currency,
             item.Unit,
             item.Status.ToString().ToUpperInvariant());
-        var media = new MarketplaceItemMediaDto(null, Array.Empty<string>());
+        // A primeira foto é a principal; as demais seguem em ImageUrls (como em api/v1/items).
+        var photos = mediaByItem.TryGetValue(item.Id, out var found)
+            ? found.Where(m => m.Type == MediaType.Image).Select(m => m.Url).ToList()
+            : new List<string>();
+        var media = new MarketplaceItemMediaDto(photos.FirstOrDefault(), photos.Skip(1).ToList());
         var availability = new MarketplaceAvailabilityDto(true, null);
         return new MarketplaceItemJourneyDto(itemSummary, storeSummary, media, availability);
     }

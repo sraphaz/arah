@@ -309,10 +309,13 @@ class _VideoPlayerViewState extends State<_VideoPlayerView> {
 /// Campo do formulário: miniaturas com remover e "usar como capa", e o botão de adicionar
 /// (fotos da galeria, um vídeo, ou tirar foto).
 class MediaPickerField extends StatefulWidget {
-  const MediaPickerField({super.key, required this.draft, this.enabled = true, this.picker});
+  const MediaPickerField({super.key, required this.draft, this.enabled = true, this.allowVideo = true, this.picker});
 
   final MediaDraft draft;
   final bool enabled;
+
+  /// Sem vídeo (ex.: eventos, que guardam só fotos): a opção "Vídeo" não aparece.
+  final bool allowVideo;
 
   /// Para testes.
   final ImagePicker? picker;
@@ -384,7 +387,7 @@ class _MediaPickerFieldState extends State<MediaPickerField> {
           children: [
             for (final (value, label, symbol) in [
               ('photos', l10n.mediaPickPhotos, 'image'),
-              ('video', l10n.mediaPickVideo, 'movie'),
+              if (widget.allowVideo) ('video', l10n.mediaPickVideo, 'movie'),
               ('camera', l10n.mediaTakePhoto, 'photo_camera'),
             ])
               ListTile(

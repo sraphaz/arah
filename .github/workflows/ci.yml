@@ -158,7 +158,7 @@ jobs:
       - name: Install Playwright browser
         working-directory: frontend/arah.app/e2e
         run: npx playwright install --with-deps chromium
-      - name: Run login + onboarding + main shell feed smoke
+      - name: Run login + onboarding + main shell feed + projects smoke
         working-directory: frontend/arah.app/e2e
         run: npm run test:smoke
       - name: Upload Playwright artifacts

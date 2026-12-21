@@ -8,9 +8,15 @@ import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/arah_app_bar.dart';
 import '../../../../core/widgets/arah_scaffold.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../media/presentation/media_draft.dart';
+import '../../../media/presentation/media_providers.dart';
+import '../../../media/presentation/media_widgets.dart';
 import '../providers/territory_events_provider.dart';
 
 /// Formulário de criação de evento no território ativo (BFF events/create-event).
+/// Limite de fotos por evento na API (1 capa + 5 adicionais).
+const int kMaxEventPhotos = 6;
+
 class CreateEventScreen extends ConsumerStatefulWidget {
   const CreateEventScreen({super.key, required this.territoryId});
 
@@ -25,6 +31,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
   final _titleController = TextEditingController();
   final _descController = TextEditingController();
   final _locationController = TextEditingController();
+  final _media = MediaDraft();
 
   DateTime? _startsAt;
   DateTime? _endsAt;
@@ -35,6 +42,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
     _titleController.dispose();
     _descController.dispose();
     _locationController.dispose();
+    _media.dispose();
     super.dispose();
   }
 
@@ -68,14 +76,33 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
       return;
     }
 
+    // A API aceita até 6 fotos por evento (1 capa + 5): avisa antes de enviar qualquer arquivo.
+    if (_media.items.length > kMaxEventPhotos) {
+      showErrorSnackBar(context, l10n.eventPhotosTooMany(kMaxEventPhotos));
+      return;
+    }
+
     setState(() => _submitting = true);
     try {
+      // As fotos sobem antes: o evento nasce com a capa. O que já subiu não sobe de novo se der erro.
+      final repo = ref.read(mediaRepositoryProvider);
+      final mediaIds = <String>[];
+      for (final item in _media.items) {
+        item.uploadedId ??= await repo.uploadFile(
+          fileName: item.fileName,
+          mimeType: item.mimeType,
+          bytes: item.bytes,
+          filePath: item.bytes == null ? item.filePath : null,
+        );
+        mediaIds.add(item.uploadedId!);
+      }
       await ref.read(territoryEventsProvider(widget.territoryId).notifier).createEvent(
             title: _titleController.text.trim(),
             description: _descController.text.trim(),
             startsAtUtc: _startsAt!,
             endsAtUtc: _endsAt,
             locationLabel: _locationController.text.trim(),
+            mediaIds: mediaIds,
           );
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
@@ -139,6 +166,15 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
             TextFormField(
               controller: _locationController,
               decoration: InputDecoration(labelText: l10n.eventLocationLabel),
+            ),
+            const SizedBox(height: AppConstants.spacingMd),
+            Text(l10n.eventPhotosLabel, style: Theme.of(context).textTheme.bodySmall),
+            const SizedBox(height: AppConstants.spacingSm),
+            MediaPickerField(
+              key: const ValueKey('event-photos'),
+              draft: _media,
+              enabled: !_submitting,
+              allowVideo: false,
             ),
             const SizedBox(height: AppConstants.spacingLg),
             FilledButton(

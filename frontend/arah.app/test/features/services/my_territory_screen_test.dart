@@ -4,6 +4,8 @@ import 'package:arah_app/core/theme/app_theme.dart';
 import 'package:arah_app/features/events/data/models/event_item.dart';
 import 'package:arah_app/features/governance/data/models/voting.dart';
 import 'package:arah_app/features/home/presentation/providers/territory_attention_providers.dart';
+import 'package:arah_app/features/projects/data/project.dart';
+import 'package:arah_app/features/projects/presentation/projects_providers.dart';
 import 'package:arah_app/features/services/presentation/screens/my_territory_screen.dart';
 import 'package:arah_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -13,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 Widget _app({
   required Future<List<EventItem>> Function() events,
   required Future<List<Voting>> Function() votings,
+  Future<List<Project>> Function()? projects,
 }) {
   return ProviderScope(
     overrides: [
@@ -20,6 +23,7 @@ Widget _app({
       currentTerritoryNameProvider.overrideWith((ref) => 'Socorro'),
       upcomingEventsProvider('t1').overrideWith((ref) => events()),
       openVotingsProvider('t1').overrideWith((ref) => votings()),
+      projectsNeedingHelpProvider('t1').overrideWith((ref) => projects == null ? Future.value(const <Project>[]) : projects()),
     ],
     child: MaterialApp(
       theme: AppTheme.dark,
@@ -114,5 +118,34 @@ void main() {
 
     expect(find.text('Feira de trocas'), findsOneWidget);
     expect(find.byKey(const ValueKey('needs-you-error')), findsNothing);
+  });
+
+  testWidgets('Precisa de você traz projeto com necessidades em aberto', (tester) async {
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(_app(
+      events: () async => const [],
+      votings: () async => const [],
+      projects: () async => const [
+        Project(
+          id: 'p1',
+          territoryId: 't1',
+          title: 'Mata ciliar do Rio do Peixe',
+          goal: 'Replantar a margem',
+          area: 'Regeneration',
+          status: 'Active',
+          creatorName: 'Joana',
+          openNeedCount: 2,
+        ),
+      ],
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('needs-you-project-p1')), findsOneWidget);
+    expect(find.text('Mata ciliar do Rio do Peixe'), findsOneWidget);
+    expect(find.text('Projeto · 2 necessidades em aberto'), findsOneWidget);
+    expect(find.text('Projetos'), findsWidgets);
   });
 }

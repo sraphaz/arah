@@ -31,7 +31,7 @@ Future<void> showCreateIntentSheet(
 }
 
 /// Intenções da folha "Criar".
-enum CreateIntent { share, offer, ask, event, proposal, trade, sell }
+enum CreateIntent { share, offer, ask, event, project, proposal, trade, sell }
 
 void _open(
   BuildContext context,
@@ -48,6 +48,8 @@ void _open(
       context.push('/demands');
     case CreateIntent.event:
       context.push(tid.isEmpty ? '/events' : '/events?territoryId=$tid');
+    case CreateIntent.project:
+      context.push('/projects?create=1');
     case CreateIntent.proposal:
       context.push('/governance/new');
     case CreateIntent.trade:
@@ -73,6 +75,7 @@ class CreateIntentSheet extends StatelessWidget {
     ];
     final organize = <(CreateIntent, String, String)>[
       (CreateIntent.event, 'event', l10n.createIntentEvent),
+      (CreateIntent.project, 'forest', l10n.createProject),
       (CreateIntent.proposal, 'how_to_vote', l10n.createProposal),
     ];
     final trade = <(CreateIntent, String, String)>[

@@ -35,6 +35,8 @@ import 'features/demands/presentation/demands_screen.dart';
 import 'features/demands/presentation/trades_screen.dart';
 import 'features/metrics/presentation/metrics_screen.dart';
 import 'features/territory_finance/presentation/territory_finance_screen.dart';
+import 'features/projects/presentation/project_detail_screen.dart';
+import 'features/projects/presentation/projects_screen.dart';
 import 'features/profile/presentation/screens/person_profile_screen.dart';
 import 'features/auth/presentation/screens/login_screen.dart';
 import 'features/auth/presentation/screens/confirm_email_screen.dart';
@@ -462,6 +464,14 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       _fadeRoute(
         path: '/trades',
         builder: (_, __) => const TradesScreen(),
+      ),
+      _fadeRoute(
+        path: '/projects',
+        builder: (_, state) => ProjectsScreen(openCreate: state.uri.queryParameters['create'] == '1'),
+      ),
+      _fadeRoute(
+        path: '/projects/:projectId',
+        builder: (_, state) => ProjectDetailScreen(projectId: state.pathParameters['projectId'] ?? ''),
       ),
       _fadeRoute(
         path: '/demands',

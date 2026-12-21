@@ -58,6 +58,8 @@ def used_names(known):
         names.update(re.findall(r"MaterialSymbols\.([a-z0-9_]+)", dart.read_text(encoding='utf-8')))
         # Componentes do design system recebem o nome como parâmetro.
         names.update(re.findall(r"\b(?:symbol|symbolEnd|icon|iconEnd)\s*:\s*'([a-z0-9_]+)'", dart.read_text(encoding='utf-8')))
+        # Opções em tupla (rótulo, ícone, tom), como as do ArahSegmented.
+        names.update(re.findall(r"'([a-z0-9_]+)',\s*ArahTone\.", dart.read_text(encoding='utf-8')))
     return sorted(n for n in names if n in known)
 
 

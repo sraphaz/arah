@@ -90,7 +90,9 @@
       const fullMap = (s === 'mapa') || (s === 'explorar' && this.v === 'C');
       const nav = isRoot || this.v === 'C' && s === 'explorar' ? UI.nav({ v: this.v, tab: this.tabOf(s) }) : '';
       const sheet = this.sheet ? `<div class="scrim" data-close></div><div class="sheet ph" role="dialog" aria-label="Painel">${this.sheet === 'criar' ? S.criarSheet(ctx) : this.sheet === 'offer' ? S.offerSheet(ctx) : S.terrSheet(ctx)}</div>` : '';
-      this.el.innerHTML = `<div class="scr ph v${this.v} ${G.mark ? 'marknew' : ''}"><div class="sbar"><span>9:41</span><i>●●● ▲ ▮</i></div>${fullMap && !['loading','error'].includes(this.U) ? `<div class="view" style="padding:0;overflow:hidden">${html}</div>` : `<div class="view">${html}</div>`}${nav}${sheet}${this.toast ? `<div class="toast" role="status">${UI.ms('check_circle', 'f c-canopy')}<span class="sp">${esc(this.toast)}</span></div>` : ''}</div>`;
+      this.el.innerHTML = `<div class="scr ph v${this.v} ${G.mark ? 'marknew' : ''}"><div class="sbar"><span>9:41</span><i>●●● ▲ ▮</i></div>${fullMap && !['loading','error'].includes(this.U) ? `<div class="view" style="padding:0;overflow:hidden">${html}</div>` : `<div class="view">${html}</div>`}${nav}${sheet}${this.toast ? `<div class="toast" role="status">${UI.ms('check_circle', 'f c-canopy')}<span class="sp"></span></div>` : ''}</div>`;
+      // O texto do aviso entra como texto, nunca como HTML.
+      if (this.toast) this.el.querySelector('.toast .sp').textContent = this.toast;
       const view = this.el.querySelector('.view'); if (view && this.keepScroll) { view.scrollTop = this.keepScroll; this.keepScroll = 0; view.style.animation = 'none'; }
     }
     renderBefore() {

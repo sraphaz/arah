@@ -14,6 +14,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - A aba deixa de ser um catálogo de atalhos por intenção e passa a mostrar o território: o projeto que precisa de ajuda (foto, quem propôs, até duas necessidades com progresso), "Esta semana" (eventos com capa e quem organiza, votações), "Oportunidades" (pedidos e ofertas com a pessoa), "Feito aqui perto" (produtos do mercado) e "Para saber" (alertas). Cada fonte que falha fica de fora; o vazio aparece só quando tudo respondeu sem nada.
 - As funções saem da tela: "Procurar no território" (busca) e "Todas as funcionalidades" no fim, além da lupa no topo.
 
+### Alterado — Refinamentos da B, parte 2 (2026-12-21)
+
+- Projeto: quem propôs aparece com avatar e, logo abaixo, quem colabora (até cinco rostos e "N pessoas colaboram"); "O que falta" vem antes das etapas, com "N de M atendidas".
+- Mapa: "Projetos" entra na legenda.
+- Chat: mensagens de canal e grupo trazem o nome de quem enviou (`senderDisplayName` em `MessageResponse`); o app mostra o nome no começo de cada sequência de outra pessoa (na conversa direta, o nome já é o título).
+
 ### Design — Prints da parte 1 e da busca (2026-12-21)
 
 - `design/redesign-territorio-vivo/entregas/refino-parte-1/` e `entregas/busca/` (dados fictícios, imagens ilustrativas).

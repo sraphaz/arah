@@ -39,6 +39,7 @@ class _FakeChat implements ChatRepository {
       id: 'm1',
       text: '',
       senderUserId: 'other',
+      senderName: 'Dona Lúcia',
       createdAtUtc: DateTime.utc(2026, 12, 21, 10),
       mediaUrl: _pngUrl,
     ),
@@ -82,7 +83,7 @@ class _FakeMedia implements MediaRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-Widget _app(_FakeChat chat, _FakeMedia media) => ProviderScope(
+Widget _app(_FakeChat chat, _FakeMedia media, {String title = 'Joana'}) => ProviderScope(
       overrides: [
         chatRepositoryProvider.overrideWithValue(chat),
         mediaRepositoryProvider.overrideWithValue(media),
@@ -92,7 +93,7 @@ Widget _app(_FakeChat chat, _FakeMedia media) => ProviderScope(
         locale: const Locale('pt'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: ChatConversationScreen(conversationId: 'c1', title: 'Joana', picker: _FakePicker()),
+        home: ChatConversationScreen(conversationId: 'c1', title: title, picker: _FakePicker()),
       ),
     );
 
@@ -147,5 +148,24 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('chat-photo-remove')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('chat-photo-preview')), findsNothing);
+  });
+
+  testWidgets('em canal, o nome de quem enviou aparece', (tester) async {
+    await tester.pumpWidget(_app(_FakeChat(), _FakeMedia(), title: 'Conselho de Moradores'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('chat-sender-m1')), findsOneWidget);
+    expect(find.text('Dona Lúcia'), findsOneWidget);
+  });
+
+  testWidgets('na conversa direta, o nome já é o título', (tester) async {
+    await tester.pumpWidget(_app(_FakeChat(), _FakeMedia(), title: 'Dona Lúcia'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('chat-sender-m1')), findsNothing);
+  });
+
+  test('nome de quem enviou vem da API', () {
+    final m = ChatMessage.fromJson({'id': 'x', 'text': 'oi', 'senderUserId': 'u', 'senderDisplayName': ' Ana '});
+    expect(m.senderName, 'Ana');
+    expect(ChatMessage.fromJson({'id': 'y', 'text': 'oi'}).senderName, isNull);
   });
 }

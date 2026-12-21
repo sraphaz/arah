@@ -437,4 +437,28 @@ void main() {
     expect(long.characters.length, kProjectPlaceLabelMax);
     expect(long.endsWith('…'), isTrue);
   });
+
+  testWidgets('quem colabora e o que falta aparecem antes das etapas', (tester) async {
+    _tall(tester);
+    final repo = _FakeProjects(
+      detail: ProjectDetail(
+        project: _project(),
+        needs: const [_need],
+        participants: const [
+          ProjectParticipant(userId: 'u1', displayName: 'Joana Prado', isOrganizer: true),
+          ProjectParticipant(userId: 'u2', displayName: 'Seu Antônio', isOrganizer: false),
+          ProjectParticipant(userId: 'u3', displayName: 'Ana Ribeiro', isOrganizer: false),
+        ],
+      ),
+    );
+    await tester.pumpWidget(_app(repo, const ProjectDetailScreen(projectId: 'p1')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('project-collaborators')), findsOneWidget);
+    expect(find.text('3 pessoas colaboram'), findsOneWidget);
+    expect(find.text('0 de 1 atendidas'), findsOneWidget);
+    final needsY = tester.getTopLeft(find.text('O que falta')).dy;
+    final stepsY = tester.getTopLeft(find.text('Etapas')).dy;
+    expect(needsY, lessThan(stepsY));
+  });
 }

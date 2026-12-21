@@ -13339,6 +13339,17 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Proposto por {name} · {count} participando'**
   String myTerritoryProposedWith(String name, int count);
+  /// No description provided for @projectNeedsSummary.
+  ///
+  /// In pt, this message translates to:
+  /// **'{covered} de {total} atendidas'**
+  String projectNeedsSummary(int covered, int total);
+
+  /// No description provided for @projectCollaborators.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 pessoa colabora} other{{count} pessoas colaboram}}'**
+  String projectCollaborators(int count);
 }
 
 class _AppLocalizationsDelegate

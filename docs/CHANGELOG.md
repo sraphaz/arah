@@ -16,6 +16,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Cartões do feed mostram quem está por trás (avatar e "Fulano organiza / pede / oferece / propõe troca", "Proposto por").
 - Contraste: `fg3` (texto sutil) passa de #6B7164 para #7E8577 (4,55:1 sobre `card`, AA).
 
+### Design — Refinamentos da B após benchmark (2026-12-21)
+
+- Quadros comparativos (main × proposta) e plano em `design/redesign-territorio-vivo/entregas/refinamentos-benchmark/`: Meu Território vivo, diretório pesquisável, Criar direto no formulário, cartões com autor e destino na entidade, projeto com "O que falta" no topo, contraste de `fg3` e reconciliação dos PRs paralelos (#659–#665). Só proposta; app sem mudança.
+- Prints da onda 4 (foto no chat, projeto com lugar, filtro e pino de Projetos no mapa) em `design/redesign-territorio-vivo/entregas/onda-4-chat-mapa/`.
+
 ### Adicionado — Projetos no mapa (FASE63) (2026-12-21)
 
 - API: local opcional do projeto (latitude, longitude e nome) ao propor ou por `PUT/DELETE api/v1/projects/{id}/location` (organização); migração `20261221180000_AddProjectLocation`.

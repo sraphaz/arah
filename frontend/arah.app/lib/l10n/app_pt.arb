@@ -2856,5 +2856,6 @@
   "insightsUpdated": "Atualizado {when}",
   "@insightsUpdated": {"placeholders": {"when": {"type": "String"}}},
   "myTerritoryInsightsHint": "Números do território e sugestões do que fazer",
-  "searchKwInsights": "visão insights números indicadores sugestões resumo"
+  "searchKwInsights": "visão insights números indicadores sugestões resumo",
+  "insightOpenDecisionOne": "1 votação aberta"
 }

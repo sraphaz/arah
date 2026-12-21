@@ -7446,4 +7446,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchKwInsights => 'overview insights numbers indicators suggestions';
+
+  @override
+  String get insightOpenDecisionOne => '1 open vote';
 }

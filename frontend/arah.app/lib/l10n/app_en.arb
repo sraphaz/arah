@@ -2563,5 +2563,6 @@
   "insightsUpdated": "Updated {when}",
   "@insightsUpdated": {"placeholders": {"when": {"type": "String"}}},
   "myTerritoryInsightsHint": "Territory numbers and suggestions",
-  "searchKwInsights": "overview insights numbers indicators suggestions"
+  "searchKwInsights": "overview insights numbers indicators suggestions",
+  "insightOpenDecisionOne": "1 open vote"
 }

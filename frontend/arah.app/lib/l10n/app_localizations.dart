@@ -13765,6 +13765,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'visão insights números indicadores sugestões resumo'**
   String get searchKwInsights;
+
+  /// No description provided for @insightOpenDecisionOne.
+  ///
+  /// In pt, this message translates to:
+  /// **'1 votação aberta'**
+  String get insightOpenDecisionOne;
 }
 
 class _AppLocalizationsDelegate

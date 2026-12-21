@@ -196,10 +196,10 @@ public sealed class TerritoryInsightsService
         // Mais abertos do que a amostra lida: os números tirados da amostra são "ao menos".
         var sampled = projects?.Sampled ?? false;
         var governance = new List<InsightIndicator> { Count("open_votings", votings?.Count) };
-        if (projects is not null)
+        if (isMember)
         {
-            // Projetos em formação: esperando gente para começar.
-            governance.Add(new InsightIndicator("proposed_projects", projects.FormingTotal, projects.Capped));
+            // Projetos em formação: esperando gente para começar. Fonte que falhou aparece como indisponível.
+            governance.Add(new InsightIndicator("proposed_projects", projects?.FormingTotal, projects?.Capped ?? false));
         }
 
         var dimensions = new List<InsightDimension>
@@ -270,11 +270,14 @@ public sealed class TerritoryInsightsService
         var keyed = insights.Select(i => i with { Key = KeyOf(i) }).ToList();
         if (_preferences is { } preferences)
         {
-            var disabled = await TryAsync(() => preferences.ListDisabledRulesAsync(territoryId, cancellationToken)) ?? new HashSet<string>();
+            var disabled = await TryAsync(() => preferences.ListDisabledRulesAsync(territoryId, cancellationToken));
             var dismissed = viewerUserId is { } who
-                ? await TryAsync(() => preferences.ListDismissedAsync(who, territoryId, cancellationToken)) ?? new HashSet<string>()
+                ? await TryAsync(() => preferences.ListDismissedAsync(who, territoryId, cancellationToken))
                 : new HashSet<string>();
-            keyed = keyed.Where(i => !disabled.Contains(i.Rule) && !dismissed.Contains(i.Key)).ToList();
+            // Sem saber o que foi desligado ou dispensado, não mostra sugestões (melhor nenhuma que uma que a pessoa já tirou).
+            keyed = disabled is null || dismissed is null
+                ? new List<TerritoryInsight>()
+                : keyed.Where(i => !disabled.Contains(i.Rule) && !dismissed.Contains(i.Key)).ToList();
         }
 
         return new TerritoryInsightsView(now, dimensions, keyed);
@@ -476,8 +479,9 @@ public sealed class TerritoryInsightsService
         }
     }
 
+    /// <summary>Contagem exata (fonte lida inteira ou contada no banco): nunca marcada como "ou mais".</summary>
     private static InsightIndicator Count(string key, int? value) =>
-        new(key, value, value is >= SourceLimit);
+        new(key, value, false);
 
     private static IReadOnlyDictionary<string, string> Facts(params (string Key, string Value)[] facts) =>
         facts.ToDictionary(f => f.Key, f => f.Value);

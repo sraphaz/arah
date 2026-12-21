@@ -39,6 +39,8 @@ class TerritoryInsightsScreen extends ConsumerWidget {
         gap: ArahSpace.lg,
         onRefresh: () async {
           ref.invalidate(territoryInsightsProvider(territoryId));
+          // As regras também: se a leitura delas falhou antes, os controles da curadoria voltam.
+          ref.invalidate(insightRulesProvider(territoryId));
           await ref.read(territoryInsightsProvider(territoryId).future);
         },
         children: [
@@ -161,7 +163,7 @@ class _InsightCard extends ConsumerWidget {
             l10n.insightProjectNeedMeetsOfferWhy(insight.fact('project')),
           ),
         'alerts-call-for-care' => (l10n.insightAlerts(insight.fact('count')), l10n.insightAlertsWhy),
-        'open-decision' => (l10n.insightOpenDecision(insight.fact('count')), l10n.insightOpenDecisionWhy),
+        'open-decision' => (insight.fact('count') == '1' ? l10n.insightOpenDecisionOne : l10n.insightOpenDecision(insight.fact('count')), l10n.insightOpenDecisionWhy),
         'pending-project-approval' => (l10n.insightPendingApproval(insight.fact('count')), l10n.insightPendingApprovalWhy),
         _ => (insight.rule, ''),
       };
@@ -238,7 +240,8 @@ class _InsightCard extends ConsumerWidget {
               children: [
                 for (final ref in insight.evidence)
                   ArahChip(
-                    label: ref.title,
+                    // Títulos longos (alertas têm até 200 letras) não podem estourar o cartão no celular.
+                    label: ref.title.characters.length > 40 ? '${ref.title.characters.take(39)}…' : ref.title,
                     onTap: _referenceRoute(ref) == null ? null : () => context.push(_referenceRoute(ref)!),
                   ),
               ],

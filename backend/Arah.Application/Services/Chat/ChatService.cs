@@ -718,6 +718,7 @@ public sealed class ChatService
         }
 
         // Validar mídia se fornecida
+        MediaType? mediaType = null;
         if (mediaId.HasValue && mediaId.Value != Guid.Empty)
         {
             var mediaError = await ValidateChatMediaAsync(mediaId.Value, userId, conversation, cancellationToken);
@@ -725,6 +726,8 @@ public sealed class ChatService
             {
                 return OperationResult<ChatMessage>.Failure(mediaError);
             }
+
+            mediaType = (await _mediaAssetRepository.GetByIdAsync(mediaId.Value, cancellationToken))?.MediaType;
         }
 
         var message = string.IsNullOrWhiteSpace(text)
@@ -735,7 +738,7 @@ public sealed class ChatService
         // Criar MediaAttachment se mídia foi fornecida
         await PersistMessageMediaAttachmentAsync(mediaId, message.Id, cancellationToken);
 
-        await UpdateConversationStatsAsync(conversationId, message, userId, cancellationToken);
+        await UpdateConversationStatsAsync(conversationId, message, userId, cancellationToken, MediaPreviewFor(mediaType));
 
         await _unitOfWork.CommitAsync(cancellationToken);
         return OperationResult<ChatMessage>.Success(message);
@@ -863,6 +866,16 @@ public sealed class ChatService
     /// <summary>Prévia de mensagem só com foto na caixa de entrada.</summary>
     public const string MediaPreview = "📷";
 
+    /// <summary>Prévia de mensagem só com áudio na caixa de entrada.</summary>
+    public const string AudioPreview = "🎤";
+
+    private static string? MediaPreviewFor(MediaType? type) => type switch
+    {
+        MediaType.Image => MediaPreview,
+        MediaType.Audio => AudioPreview,
+        _ => null,
+    };
+
     private static ChatMessage BuildMediaMessage(Guid conversationId, Guid userId) =>
         new(
             Guid.NewGuid(),
@@ -916,14 +929,15 @@ public sealed class ChatService
         Guid conversationId,
         ChatMessage message,
         Guid userId,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        string? mediaPreview = null)
     {
         // Atualizar stats (upsert)
         var existingStats = await _statsRepository.GetAsync(conversationId, cancellationToken);
         var newCount = (existingStats?.MessageCount ?? 0) + 1;
-        // Só foto: a prévia da caixa de entrada mostra o ícone (independe do idioma).
+        // Só foto ou só áudio: a prévia da caixa de entrada mostra o ícone (independe do idioma).
         var preview = message.Text is null
-            ? (message.ContentType == MessageContentType.Media ? MediaPreview : null)
+            ? (message.ContentType == MessageContentType.Media ? mediaPreview : null)
             : (message.Text.Length <= 200 ? message.Text : message.Text[..200]);
 
         await _statsRepository.UpsertAsync(

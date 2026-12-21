@@ -46,6 +46,8 @@ class _ChatConversationScreenState extends ConsumerState<ChatConversationScreen>
   }
 
   Future<void> _pickPhoto() async {
+    // Enquanto envia, a foto em curso não troca (o id enviado tem de ser o da prévia).
+    if (_sending) return;
     final l10n = AppLocalizations.of(context)!;
     final source = await showModalBottomSheet<ImageSource>(
       context: context,
@@ -74,7 +76,7 @@ class _ChatConversationScreenState extends ConsumerState<ChatConversationScreen>
       if (file == null) return;
       final bytes = await file.readAsBytes();
       final mime = (file.mimeType ?? '').trim().isNotEmpty ? file.mimeType!.trim() : guessMediaMime(file.name, video: false);
-      if (!mounted) return;
+      if (!mounted || _sending) return;
       setState(() {
         _photo = (name: file.name, mime: mime, bytes: bytes);
         _uploadedPhotoId = null;
@@ -87,7 +89,9 @@ class _ChatConversationScreenState extends ConsumerState<ChatConversationScreen>
   Future<void> _send() async {
     if (_sending) return;
     final photo = _photo;
-    if (_controller.text.trim().isEmpty && photo == null) return;
+    // O texto é lido antes do envio da foto: o que for digitado durante o upload fica para a próxima mensagem.
+    final text = _controller.text;
+    if (text.trim().isEmpty && photo == null) return;
     setState(() => _sending = true);
     try {
       String? mediaId;
@@ -98,8 +102,9 @@ class _ChatConversationScreenState extends ConsumerState<ChatConversationScreen>
               bytes: photo.bytes,
             );
       }
-      await ref.read(chatConversationProvider(widget.conversationId).notifier).send(_controller.text, mediaId: mediaId);
-      _controller.clear();
+      await ref.read(chatConversationProvider(widget.conversationId).notifier).send(text, mediaId: mediaId);
+      // Só limpa se ninguém digitou nada novo enquanto enviava.
+      if (_controller.text == text) _controller.clear();
       if (mounted) {
         setState(() {
           _photo = null;

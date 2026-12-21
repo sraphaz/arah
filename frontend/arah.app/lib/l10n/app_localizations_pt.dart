@@ -7181,4 +7181,20 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get searchKwChat => 'chat conversa mensagem canal grupo';
+
+  @override
+  String projectNeedsSummary(int covered, int total) {
+    return '${covered} de ${total} atendidas';
+  }
+
+  @override
+  String projectCollaborators(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      one: '1 pessoa colabora',
+      other: '${count} pessoas colaboram',
+    );
+    return '$_temp0';
+  }
 }

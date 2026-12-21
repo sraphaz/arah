@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Cooperação: modo e condições das ofertas (FASE65) (2026-12-21)
+
+- Ao oferecer, a pessoa diz como fica disponível — vender, compartilhar, emprestar, doar ou bem comum — e as condições de uso (opcional). Só vender tem preço. Aparece na lista e no detalhe do pedido.
+- API: `offerMode` e `conditions` ao criar oferta e na resposta; tabela `demand_offer_terms` (migração `20261222110000_AddDemandOfferTerms`); exportação de dados e exclusão de conta incluem as condições.
+- Substitui a parte de cooperação do PR #665 (fechado na reconciliação), sem os arquivos de projetos paralelos.
+
 ### Alterado — Meu Território vivo (2026-12-21)
 
 - A aba deixa de ser um catálogo de atalhos por intenção e passa a mostrar o território: o projeto que precisa de ajuda (foto, quem propôs, até duas necessidades com progresso), "Esta semana" (eventos com capa e quem organiza, votações), "Oportunidades" (pedidos e ofertas com a pessoa), "Feito aqui perto" (produtos do mercado) e "Para saber" (alertas). Cada fonte que falha fica de fora; o vazio aparece só quando tudo respondeu sem nada.

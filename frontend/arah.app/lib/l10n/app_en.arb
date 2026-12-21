@@ -2485,5 +2485,16 @@
   "myTerritoryToKnow": "Good to know",
   "myTerritoryProjectNeedsYou": "Project · needs you",
   "myTerritoryProposedWith": "Proposed by {name} · {count} taking part",
-  "@myTerritoryProposedWith": {"placeholders": {"name": {"type": "String"}, "count": {"type": "int"}}}
+  "@myTerritoryProposedWith": {"placeholders": {"name": {"type": "String"}, "count": {"type": "int"}}},
+  "offerConditionsHint": "E.g. return within 3 days, pick up on site",
+  "offerConditionsLabel": "Conditions (optional)",
+  "offerConditionsLine": "Conditions: {conditions}",
+  "@offerConditionsLine": {"placeholders": {"conditions": {"type": "String"}}},
+  "offerModeCommons": "Commons",
+  "offerModeCommonsHelp": "Commons belong to the territory: no owner and no price (a trail, a spring, a community library).",
+  "offerModeDonate": "Give away",
+  "offerModeLend": "Lend",
+  "offerModeQuestion": "How is it available?",
+  "offerModeSell": "Sell",
+  "offerModeShare": "Share"
 }

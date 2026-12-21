@@ -2778,5 +2778,16 @@
   "myTerritoryToKnow": "Para saber",
   "myTerritoryProjectNeedsYou": "Projeto · precisa de você",
   "myTerritoryProposedWith": "Proposto por {name} · {count} participando",
-  "@myTerritoryProposedWith": {"placeholders": {"name": {"type": "String"}, "count": {"type": "int"}}}
+  "@myTerritoryProposedWith": {"placeholders": {"name": {"type": "String"}, "count": {"type": "int"}}},
+  "offerConditionsHint": "Ex.: devolver em 3 dias, retirar no local",
+  "offerConditionsLabel": "Condições (opcional)",
+  "offerConditionsLine": "Condições: {conditions}",
+  "@offerConditionsLine": {"placeholders": {"conditions": {"type": "String"}}},
+  "offerModeCommons": "Bem comum",
+  "offerModeCommonsHelp": "Bem comum é do território: não tem dono nem preço (uma trilha, uma nascente, uma biblioteca comunitária).",
+  "offerModeDonate": "Doar",
+  "offerModeLend": "Emprestar",
+  "offerModeQuestion": "Como fica disponível?",
+  "offerModeSell": "Vender",
+  "offerModeShare": "Compartilhar"
 }

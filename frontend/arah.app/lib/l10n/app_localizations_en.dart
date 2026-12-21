@@ -7221,4 +7221,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String myTerritoryProposedWith(String name, int count) {
     return 'Proposed by ${name} · ${count} taking part';
   }
+
+  @override
+  String get offerConditionsHint => 'E.g. return within 3 days, pick up on site';
+
+  @override
+  String get offerConditionsLabel => 'Conditions (optional)';
+
+  @override
+  String offerConditionsLine(String conditions) {
+    return 'Conditions: ${conditions}';
+  }
+
+  @override
+  String get offerModeCommons => 'Commons';
+
+  @override
+  String get offerModeCommonsHelp => 'Commons belong to the territory: no owner and no price (a trail, a spring, a community library).';
+
+  @override
+  String get offerModeDonate => 'Give away';
+
+  @override
+  String get offerModeLend => 'Lend';
+
+  @override
+  String get offerModeQuestion => 'How is it available?';
+
+  @override
+  String get offerModeSell => 'Sell';
+
+  @override
+  String get offerModeShare => 'Share';
 }

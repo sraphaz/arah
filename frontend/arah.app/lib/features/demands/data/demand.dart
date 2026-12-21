@@ -23,10 +23,18 @@ class Demand {
     this.createdAt,
     this.media = const [],
     this.wants,
+    this.offerMode,
+    this.conditions,
   });
 
   /// Em trocas: o que a pessoa quer em troca.
   final String? wants;
+
+  /// Em ofertas (Onda 3): `Sell`, `Share`, `Lend`, `Donate` ou `Commons` (bem comum). Nulo: venda/combinar.
+  final String? offerMode;
+
+  /// Em ofertas: condições de uso (devolver em 3 dias, retirar no local...).
+  final String? conditions;
 
   final String id;
   final String territoryId;
@@ -94,6 +102,8 @@ class Demand {
       createdAt: DateTime.tryParse(json['createdAtUtc']?.toString() ?? ''),
       media: MediaItem.listFrom(json['media']),
       wants: _text(json['wants']),
+      offerMode: _text(json['offerMode']),
+      conditions: _text(json['conditions']),
     );
   }
 }

@@ -90,6 +90,7 @@ Legenda: ✅ pronto no código (com testes) · 🔄 1ª entrega no ar, com próx
 
 
 - 🟡 **FASE63** — Projetos do território (redesign B, ADR-026): spec ativa (D1–D5 confirmadas); onda 1 (backend núcleo + BFF) e onda 2 (app: lista, detalhe, oferecer, propor, Meu Território) entregues, com fotos, cartão no feed, camada no mapa e LGPD (exportação e exclusão de conta).
+- 🟡 **FASE65** — Cooperação: modo (vender, compartilhar, emprestar, doar, bem comum) e condições das ofertas.
 - 🟡 **FASE66** — Modelo econômico (ADR-027, aceita): plataforma 4% garantida + território 0–10% (padrão 3%), parceiro local no lugar do implementador. Corrige taxa zero em território sem configuração e a parte de 40% sem destinatário. Aguarda decisão D1–D4.
 - 🔄 **Funções da comunidade** — próximas entregas de compra coletiva, hospedagem, demandas, trocas, entregas e carteira (pagamento pelo app, matching, rotas).
 

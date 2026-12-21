@@ -188,7 +188,12 @@ class DemandCard extends StatelessWidget {
                   spacing: ArahSpace.xs,
                   runSpacing: ArahSpace.xs,
                   children: [
-                    if (demand.isOffer) ArahBadge(l10n.demandOfferBadge, tone: ArahTone.canopy, symbol: 'volunteer_activism'),
+                    if (demand.isOffer)
+                      ArahBadge(
+                        demand.offerMode == null ? l10n.demandOfferBadge : demandOfferModeLabel(l10n, demand.offerMode!),
+                        tone: ArahTone.canopy,
+                        symbol: 'volunteer_activism',
+                      ),
                     if (demand.isMine || !demand.isOpen) ArahBadge(statusText, tone: statusTone),
                     if (demand.isMine)
                       ArahBadge(

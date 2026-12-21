@@ -288,6 +288,20 @@ class _DemandHeader extends StatelessWidget {
             const SizedBox(height: ArahSpace.sm),
             TradeWantsLine(wants: wants),
           ],
+          if (demand.isOffer && (demand.offerMode != null || demand.conditions != null)) ...[
+            const SizedBox(height: ArahSpace.sm),
+            ArahNotice(
+              symbol: 'volunteer_activism',
+              tone: ArahTone.canopy,
+              child: Text(
+                [
+                  if (demand.offerMode != null) demandOfferModeLabel(l10n, demand.offerMode!),
+                  if (demand.conditions != null) l10n.offerConditionsLine(demand.conditions!),
+                ].join(' · '),
+                style: context.type.bodySm,
+              ),
+            ),
+          ],
           if (demand.description.isNotEmpty) ...[
             const SizedBox(height: ArahSpace.md),
             Text(demand.description, style: context.type.body),

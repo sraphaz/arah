@@ -48,7 +48,12 @@ public sealed record CommunityExportData
 
     /// <summary>Projetos do território (FASE63) em que a pessoa aparece: o papel, se segue e as ofertas de ajuda dela.</summary>
     public IReadOnlyList<ProjectExportData> Projects { get; init; } = Array.Empty<ProjectExportData>();
+
+    /// <summary>Condições das ofertas da pessoa (modo e condições de uso).</summary>
+    public IReadOnlyList<OfferTermsExportData> OfferTerms { get; init; } = Array.Empty<OfferTermsExportData>();
 }
+
+public sealed record OfferTermsExportData(Guid DemandId, string Mode, string? Conditions, DateTime CreatedAtUtc);
 
 public sealed record ProjectExportData(
     Guid Id, Guid TerritoryId, string Title, string Goal, string Status, bool CreatedByMe, string? MyRole, bool Following,

@@ -3,6 +3,7 @@ using Arah.Domain.Chat;
 using Arah.Domain.Feed;
 using Arah.Domain.Media;
 using Arah.Domain.Membership;
+using Arah.Domain.Projects;
 using Arah.Infrastructure.InMemory;
 using Xunit;
 
@@ -15,7 +16,8 @@ namespace Arah.Tests.Application;
 public sealed class MediaAccessTests
 {
     private sealed record Fixture(MediaAccessService Service, InMemoryDataStore Data, InMemorySharedStore Shared,
-        InMemoryMediaAttachmentRepository Attachments, InMemoryTerritoryMembershipRepository Memberships);
+        InMemoryMediaAttachmentRepository Attachments, InMemoryTerritoryMembershipRepository Memberships,
+        InMemoryProjectRepository Projects);
 
     private static Fixture Create()
     {
@@ -30,14 +32,16 @@ public sealed class MediaAccessTests
             new MembershipAccessRules(memberships, new InMemoryMembershipSettingsRepository(shared), users, new InMemoryFeatureFlagService()),
             CacheTestHelper.CreateDistributedCacheService());
         var attachments = new InMemoryMediaAttachmentRepository(data);
+        var projects = new InMemoryProjectRepository(shared);
         var service = new MediaAccessService(
             attachments,
             new InMemoryFeedRepository(data),
             new InMemoryChatMessageRepository(data),
             new InMemoryChatConversationParticipantRepository(data),
             evaluator,
-            users);
-        return new Fixture(service, data, shared, attachments, memberships);
+            users,
+            projects);
+        return new Fixture(service, data, shared, attachments, memberships, projects);
     }
 
     private static MediaAsset Asset(Guid uploader) =>
@@ -150,5 +154,34 @@ public sealed class MediaAccessTests
 
         avatar.Delete(ana, DateTime.UtcNow);
         Assert.False(await f.Service.CanViewAsync(avatar, ana, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task ProjectMedia_IsVisibleToTerritoryMembers_WhileTheProjectIsVisible()
+    {
+        var f = Create();
+        var ct = CancellationToken.None;
+        var organizer = Guid.NewGuid();
+        var neighbor = Guid.NewGuid();
+        var territory = Guid.NewGuid();
+        var now = DateTime.UtcNow;
+        await f.Memberships.AddAsync(new TerritoryMembership(
+            Guid.NewGuid(), neighbor, territory, MembershipRole.Visitor, ResidencyVerification.None, null, null, now), ct);
+        var project = new Project(
+            Guid.NewGuid(), territory, organizer, "Horta da escola", "Canteiros para a merenda", ProjectArea.Food,
+            ProjectStatus.Active, null, false, now, now);
+        await f.Projects.AddAsync(project, ct);
+        var hidden = new Project(
+            Guid.NewGuid(), territory, organizer, "Oculto", "Oculto pela moderação", ProjectArea.Other,
+            ProjectStatus.Active, null, true, now, now);
+        await f.Projects.AddAsync(hidden, ct);
+        var photo = Asset(organizer);
+        var hiddenPhoto = Asset(organizer);
+        await Attach(f, photo, MediaOwnerType.Project, project.Id);
+        await Attach(f, hiddenPhoto, MediaOwnerType.Project, hidden.Id);
+
+        Assert.True(await f.Service.CanViewAsync(photo, neighbor, ct));
+        Assert.False(await f.Service.CanViewAsync(photo, Guid.NewGuid(), ct));
+        Assert.False(await f.Service.CanViewAsync(hiddenPhoto, neighbor, ct));
     }
 }

@@ -53,5 +53,8 @@ public enum MediaOwnerType
     /// <summary>
     /// Serviço de bem-estar (FASE51)
     /// </summary>
-    WellnessOffering = 10
+    WellnessOffering = 10,
+
+    /// <summary>Projeto do território (FASE63): fotos do lugar, do antes e do andamento.</summary>
+    Project = 11
 }

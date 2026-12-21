@@ -6,6 +6,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/utils/relative_time.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../media/presentation/media_widgets.dart';
 import '../../membership/presentation/providers/membership_provider.dart';
 import '../data/project.dart';
 import 'project_labels.dart';
@@ -68,6 +69,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
       onRefresh: () => ref.refresh(projectDetailProvider(widget.projectId).future),
       gap: ArahSpace.md,
       children: [
+        if (p.media.isNotEmpty) MediaGallery(key: const ValueKey('project-gallery'), media: p.media),
         Row(
           children: [
             ArahIconTile(symbol: projectAreaSymbol(p.area), tone: projectAreaTone(p.area)),
@@ -160,6 +162,21 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
             onPressed: _busy
                 ? null
                 : () => _run((a) => a.leave(p.id), conflict: l10n.projectLastOrganizer),
+          ),
+        if (p.isOrganizer)
+          ArahButton(
+            key: const ValueKey('project-photos'),
+            label: p.media.isEmpty ? l10n.projectAddPhotos : l10n.mediaEdit,
+            symbol: 'add_a_photo',
+            kind: ArahButtonKind.secondary,
+            size: ArahButtonSize.sm,
+            onPressed: _busy
+                ? null
+                : () => showEditMediaSheet(
+                      context,
+                      initial: p.media,
+                      onSave: (draft) => ref.read(projectsActionsProvider).saveMedia(p.id, draft),
+                    ),
           ),
         ArahButton(
           key: const ValueKey('project-follow'),

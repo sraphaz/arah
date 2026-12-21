@@ -12932,6 +12932,18 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Histórico'**
   String get projectHistoryTitle;
+
+  /// No description provided for @projectPhotosLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fotos: o lugar, o antes e o andamento'**
+  String get projectPhotosLabel;
+
+  /// No description provided for @projectAddPhotos.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pôr fotos'**
+  String get projectAddPhotos;
 }
 
 class _AppLocalizationsDelegate

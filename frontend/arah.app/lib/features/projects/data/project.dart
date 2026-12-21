@@ -1,6 +1,8 @@
 /// Projetos do território (FASE63) — modelos da jornada `projects` do BFF.
 library;
 
+import '../../media/data/media_item.dart';
+
 String? _text(Object? v) {
   final s = v?.toString().trim();
   return s == null || s.isEmpty ? null : s;
@@ -51,6 +53,7 @@ class Project {
     this.isFollowing = false,
     this.steps = const [],
     this.createdAt,
+    this.media = const [],
   });
 
   final String id;
@@ -72,6 +75,11 @@ class Project {
   final bool isFollowing;
   final List<ProjectStep> steps;
   final DateTime? createdAt;
+
+  /// Fotos e vídeo, na ordem; a primeira foto é a capa.
+  final List<MediaItem> media;
+
+  String? get coverUrl => mediaCoverUrl(media);
 
   bool get isForming => status == 'Forming';
   bool get isOpen => status == 'Forming' || status == 'Active';
@@ -101,6 +109,7 @@ class Project {
       isFollowing: json['isFollowing'] == true,
       steps: _maps(json['steps']).map(ProjectStep.fromJson).whereType<ProjectStep>().toList(),
       createdAt: _date(json['createdAtUtc']),
+      media: MediaItem.listFrom(json['media']),
     );
   }
 }

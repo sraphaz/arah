@@ -2,6 +2,7 @@ using Arah.Application.Interfaces;
 using Arah.Domain.Demands;
 using Arah.Domain.GroupBuys;
 using Arah.Domain.Media;
+using Arah.Domain.Projects;
 
 namespace Arah.Application.Services.Media;
 
@@ -20,6 +21,26 @@ public sealed class DemandMediaOwnerResolver : IMediaOwnerResolver
         return demand is null
             ? null
             : new MediaOwnerAccess(demand.TerritoryId, demand.CreatedByUserId == userId && demand.Status == DemandStatus.Active);
+    }
+}
+
+/// <summary>Quem organiza troca as fotos enquanto o projeto está em formação ou em andamento.</summary>
+public sealed class ProjectMediaOwnerResolver : IMediaOwnerResolver
+{
+    private readonly IProjectRepository _projects;
+
+    public ProjectMediaOwnerResolver(IProjectRepository projects) => _projects = projects;
+
+    public MediaOwnerType OwnerType => MediaOwnerType.Project;
+
+    public async Task<MediaOwnerAccess?> ResolveAsync(Guid ownerId, Guid userId, CancellationToken cancellationToken)
+    {
+        var project = await _projects.GetByIdAsync(ownerId, cancellationToken);
+        if (project is null || project.HiddenByModeration) return null;
+        if (!project.IsOpen) return new MediaOwnerAccess(project.TerritoryId, false);
+        var participants = await _projects.ListParticipantsAsync(project.Id, cancellationToken);
+        var isOrganizer = participants.Any(p => p.UserId == userId && p.Role == ProjectRole.Organizer);
+        return new MediaOwnerAccess(project.TerritoryId, isOrganizer);
     }
 }
 

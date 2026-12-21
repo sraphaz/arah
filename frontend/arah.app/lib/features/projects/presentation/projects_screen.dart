@@ -6,6 +6,7 @@ import '../../../core/design_system.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/providers/territory_provider.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../media/presentation/media_widgets.dart';
 import '../../membership/presentation/providers/membership_provider.dart';
 import '../data/project.dart';
 import 'project_labels.dart';
@@ -154,13 +155,17 @@ class ProjectCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final (statusText, statusTone) = projectStatusLabel(l10n, project.status);
     final current = project.currentStep;
+    final cover = project.coverUrl;
     return ArahCard(
       onTap: onTap,
       padding: const EdgeInsets.all(ArahSpace.lg),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ArahIconTile(symbol: projectAreaSymbol(project.area), tone: projectAreaTone(project.area)),
+          if (cover != null)
+            MediaCover(key: ValueKey('project-cover-${project.id}'), url: cover, size: 56)
+          else
+            ArahIconTile(symbol: projectAreaSymbol(project.area), tone: projectAreaTone(project.area)),
           const SizedBox(width: ArahSpace.md),
           Expanded(
             child: Column(

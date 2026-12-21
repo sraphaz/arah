@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers/app_providers.dart';
+import '../../media/presentation/media_draft.dart';
+import '../../media/presentation/media_providers.dart';
 import '../data/project.dart';
 import '../data/projects_repository.dart';
 
@@ -78,6 +80,13 @@ class ProjectsActions {
 
   Future<ProjectCommitment> withdraw(String projectId, String commitmentId) =>
       _afterCommitment(projectId, _repo.withdraw(projectId, commitmentId));
+
+  /// Envia as fotos novas do projeto (só a organização) e atualiza detalhe e listas.
+  Future<void> saveMedia(String projectId, MediaDraft draft) async {
+    if (!draft.changed) return;
+    final saved = await draft.save(_ref.read(mediaRepositoryProvider), 'project', projectId);
+    if (saved != null) _refresh(projectId);
+  }
 
   Future<ProjectDetail> _after(Future<ProjectDetail> action) async {
     final detail = await action;

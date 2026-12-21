@@ -1,6 +1,7 @@
 import 'package:arah_app/core/network/api_exception.dart';
 import 'package:arah_app/core/providers/territory_provider.dart';
 import 'package:arah_app/core/theme/app_theme.dart';
+import 'package:arah_app/features/media/data/media_item.dart';
 import 'package:arah_app/features/membership/data/models/membership_info.dart';
 import 'package:arah_app/features/membership/presentation/providers/membership_provider.dart';
 import 'package:arah_app/features/projects/data/project.dart';
@@ -67,7 +68,11 @@ class _FakeProjects implements ProjectsRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+const _png =
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+
 Project _project({
+  List<MediaItem> media = const [],
   String id = 'p1',
   String status = 'Active',
   int people = 4,
@@ -88,6 +93,7 @@ Project _project({
       progressPercent: 33,
       isParticipant: participant,
       isOrganizer: organizer,
+      media: media,
       steps: const [
         ProjectStep(title: 'Limpeza da margem', status: 'Done'),
         ProjectStep(title: 'Plantio', status: 'Now'),
@@ -265,5 +271,49 @@ void main() {
     await tester.tap(find.text('Confirmar'));
     await tester.pumpAndSettle();
     expect(repo.calls, contains('confirm:c1'));
+  });
+
+  test('fotos do projeto: a capa é a primeira foto, não o vídeo', () {
+    final p = Project.fromJson({
+      'id': 'p1',
+      'title': 'Horta',
+      'media': [
+        {'id': 'v', 'url': 'https://x/v.mp4', 'type': 'Video'},
+        {'id': 'f', 'url': 'https://x/f.jpg', 'type': 'Image'},
+      ],
+    })!;
+    expect(p.media, hasLength(2));
+    expect(p.coverUrl, 'https://x/f.jpg');
+    expect(Project.fromJson({'id': 'p2', 'title': 'Sem foto'})!.coverUrl, isNull);
+  });
+
+  testWidgets('com fotos, a lista mostra a capa e o detalhe o carrossel', (tester) async {
+    _tall(tester);
+    const photos = [MediaItem(id: 'm1', url: _png), MediaItem(id: 'm2', url: _png)];
+    final repo = _FakeProjects(
+      near: [_project(media: photos)],
+      detail: ProjectDetail(project: _project(media: photos), needs: const [_need]),
+    );
+    await tester.pumpWidget(_app(repo, const ProjectsScreen()));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('project-cover-p1')), findsOneWidget);
+
+    await tester.pumpWidget(_app(repo, const ProjectDetailScreen(projectId: 'p1')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('project-gallery')), findsOneWidget);
+    expect(find.byKey(const ValueKey('project-photos')), findsNothing, reason: 'só a organização troca as fotos');
+  });
+
+  testWidgets('a organização põe fotos no projeto', (tester) async {
+    _tall(tester);
+    final repo = _FakeProjects(detail: ProjectDetail(project: _project(participant: true, organizer: true)));
+    await tester.pumpWidget(_app(repo, const ProjectDetailScreen(projectId: 'p1')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('project-gallery')), findsNothing);
+    expect(find.text('Pôr fotos'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('project-photos')));
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsOneWidget);
   });
 }

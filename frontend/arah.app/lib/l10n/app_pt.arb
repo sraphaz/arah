@@ -2697,5 +2697,7 @@
   "projectMarkFulfilled": "Cumprido",
   "projectThanked": "Marcado como cumprido.",
   "projectPeopleTitle": "Quem está junto",
-  "projectHistoryTitle": "Histórico"
+  "projectHistoryTitle": "Histórico",
+  "projectPhotosLabel": "Fotos: o lugar, o antes e o andamento",
+  "projectAddPhotos": "Pôr fotos"
 }

@@ -224,6 +224,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<Arah.Application.Services.Media.IMediaOwnerResolver, Arah.Application.Services.Media.GroupBuyMediaOwnerResolver>();
         services.AddScoped<Arah.Application.Services.Media.IMediaOwnerResolver, Arah.Application.Services.Media.WellnessSpaceMediaOwnerResolver>();
         services.AddScoped<Arah.Application.Services.Media.IMediaOwnerResolver, Arah.Application.Services.Media.WellnessOfferingMediaOwnerResolver>();
+        services.AddScoped<Arah.Application.Services.Media.IMediaOwnerResolver, Arah.Application.Services.Media.ProjectMediaOwnerResolver>();
         services.AddScoped<Arah.Application.Services.Media.EntityMediaService>();
         services.AddScoped<Arah.Application.Services.Notifications.NotificationConfigService>();
         services.AddScoped<SystemPermissionService>();

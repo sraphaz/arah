@@ -23,6 +23,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 - `design/redesign-territorio-vivo/`: protótipo navegável comparando o app atual (19 capturas reais da build web) com três direções de redesign (A conservadora, B equilibrada, C transformadora), 15 telas, três estados de território em Socorro, fluxo demonstrativo do Rio do Peixe, avaliação heurística e estratégia incremental. Somente design; nenhum código do app foi alterado. Aguarda aprovação da direção visual.
 
+### Adicionado — Fotos nos projetos (FASE63) (2026-12-21)
+
+- API: projeto é dono de mídia (`media/owners/project/{id}`), até 10 itens e 1 vídeo; só a organização troca, com o projeto em formação ou em andamento. Lista e detalhe trazem `media`.
+- App: fotos ao propor, capa no cartão da lista, carrossel no detalhe e "Pôr fotos"/"Editar fotos" para a organização.
+
 ### Adicionado — Projetos do território no app (FASE63, onda 2) (2026-12-21)
 
 - App: `/projects` com Perto e Participo; morador propõe (nome, objetivo, área e etapas — a primeira é a de agora), visitante vê o aviso. Criar → Projeto abre o formulário.

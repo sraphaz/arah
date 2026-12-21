@@ -2404,5 +2404,7 @@
   "projectMarkFulfilled": "Fulfilled",
   "projectThanked": "Marked as fulfilled.",
   "projectPeopleTitle": "Who's in",
-  "projectHistoryTitle": "History"
+  "projectHistoryTitle": "History",
+  "projectPhotosLabel": "Photos: the place, the before and the progress",
+  "projectAddPhotos": "Add photos"
 }

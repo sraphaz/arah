@@ -1,3 +1,5 @@
+using Arah.Api.Contracts.Media;
+
 namespace Arah.Api.Contracts.Projects;
 
 /// <summary>Uma etapa. Status: Planned | Now | Done.</summary>
@@ -27,7 +29,7 @@ public sealed record ProjectPersonResponse(Guid UserId, string DisplayName);
 
 public sealed record ProjectStepResponse(string Title, string Status);
 
-/// <summary>Um projeto na lista (e no detalhe).</summary>
+/// <summary>Um projeto na lista (e no detalhe). Media: fotos na ordem; a primeira é a capa.</summary>
 public sealed record ProjectResponse(
     Guid Id,
     Guid TerritoryId,
@@ -44,7 +46,8 @@ public sealed record ProjectResponse(
     bool IsFollowing,
     IReadOnlyList<ProjectStepResponse> Steps,
     DateTime CreatedAtUtc,
-    DateTime UpdatedAtUtc);
+    DateTime UpdatedAtUtc,
+    IReadOnlyList<MediaItemResponse>? Media = null);
 
 public sealed record ListProjectsResponse(IReadOnlyList<ProjectResponse> Items, bool HasMore);
 

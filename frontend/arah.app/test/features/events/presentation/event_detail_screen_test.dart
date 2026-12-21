@@ -3,6 +3,7 @@ import 'package:arah_app/features/events/data/models/event_item.dart';
 import 'package:arah_app/features/events/data/repositories/events_repository.dart';
 import 'package:arah_app/features/events/presentation/providers/territory_events_provider.dart';
 import 'package:arah_app/features/events/presentation/screens/event_detail_screen.dart';
+import 'package:arah_app/features/events/presentation/screens/event_link_screen.dart';
 import 'package:arah_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -61,7 +62,7 @@ EventItem _event({String? owner}) => EventItem(
       userParticipationStatus: 'NONE',
     );
 
-Future<_FakeEventsRepository> _pump(WidgetTester tester, EventItem event, {String? me}) async {
+Future<_FakeEventsRepository> _pump(WidgetTester tester, EventItem event, {String? me, Widget? home}) async {
   final repo = _FakeEventsRepository(event);
   tester.view.physicalSize = const Size(800, 2400);
   tester.view.devicePixelRatio = 1;
@@ -75,7 +76,7 @@ Future<_FakeEventsRepository> _pump(WidgetTester tester, EventItem event, {Strin
       locale: const Locale('pt'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: EventDetailScreen(territoryId: 't1', event: event),
+      home: home ?? EventDetailScreen(territoryId: 't1', event: event),
     ),
   ));
   await tester.pumpAndSettle();
@@ -131,5 +132,17 @@ void main() {
 
     expect(repo.calls, ['cancel']);
     expect(find.text('Este evento foi cancelado.'), findsOneWidget);
+  });
+
+  testWidgets('link do cartão abre o próprio evento', (tester) async {
+    await _pump(tester, _event(), me: 'u1', home: const EventLinkScreen(eventId: 'e1', territoryId: 't1'));
+    expect(find.text('Mutirão na praia'), findsOneWidget);
+    expect(find.text('Organizado por Conselho'), findsOneWidget);
+  });
+
+  testWidgets('link de evento que saiu da agenda oferece a agenda', (tester) async {
+    await _pump(tester, _event(), me: 'u1', home: const EventLinkScreen(eventId: 'outro', territoryId: 't1'));
+    expect(find.byKey(const ValueKey('event-link-missing')), findsOneWidget);
+    expect(find.text('Ver a agenda'), findsOneWidget);
   });
 }

@@ -2723,5 +2723,18 @@
   "chatPickPhoto": "Escolher da galeria",
   "chatPhoto": "Foto",
   "chatPhotoReady": "Foto pronta. Escreva algo, se quiser, e envie.",
-  "chatPhotoRemove": "Tirar a foto"
+  "chatPhotoRemove": "Tirar a foto",
+  "feedCtxByOrganizes": "{name} organiza",
+  "@feedCtxByOrganizes": {"placeholders": {"name": {"type": "String"}}},
+  "feedCtxByAsks": "{name} pede",
+  "@feedCtxByAsks": {"placeholders": {"name": {"type": "String"}}},
+  "feedCtxByOffers": "{name} oferece",
+  "@feedCtxByOffers": {"placeholders": {"name": {"type": "String"}}},
+  "feedCtxByTrades": "{name} propõe troca",
+  "@feedCtxByTrades": {"placeholders": {"name": {"type": "String"}}},
+  "feedCtxByProposes": "Proposto por {name}",
+  "@feedCtxByProposes": {"placeholders": {"name": {"type": "String"}}},
+  "eventLinkMissing": "Este evento não está mais na agenda.",
+  "eventsSeeAgenda": "Ver a agenda",
+  "votingsSeeAll": "Ver todas as votações"
 }

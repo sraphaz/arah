@@ -86,7 +86,7 @@
   --premium-line-hi:   rgba(255,255,255,0.13);
   --premium-fg:        #F2F4EE;
   --premium-fg2:       #A6AC9E; /* muted */
-  --premium-fg3:       #6B7164; /* subtle */
+  --premium-fg3:       #7E8577; /* subtle (AA 4,5:1 sobre card) */
   --premium-canopy:    #A6D6B9; /* accent on dark */
   --premium-canopy-solid:#81C784;
   --premium-green-grad:linear-gradient(150deg, #93D29C 0%, #6FB98C 100%); /* @kind color */

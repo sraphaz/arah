@@ -202,13 +202,13 @@
 
   // Controles
   $('#screenSel').addEventListener('change', (e) => { const v = e.target.value; if (!SCREENS.some(([id]) => id === v)) return; G.screen = v; save(); renderStage(); });
-  $('#verSeg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; G.ver = b.dataset.v; if (G.cmp === G.ver) G.cmp = G.ver === 'antes' ? 'B' : 'antes'; save(); renderControls(); renderStage(); });
-  $('#cmpSeg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; G.cmp = b.dataset.v; save(); renderControls(); renderStage(); });
-  $('#modeSeg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; G.mode = b.dataset.mode; save(); renderControls(); renderStage(); });
-  $('#scSeg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; G.sc = +b.dataset.i; save(); renderControls(); phones.forEach((p) => p.render()); renderNotes(); });
-  $('#controls').addEventListener('click', (e) => { const b = e.target.closest('#uiSeg button'); if (!b) return; G.ui = b.dataset.u; save(); renderControls(); phones.forEach((p) => p.render()); });
+  $('#verSeg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const v = VERS.find(([id]) => id === b.dataset.v); if (!v) return; G.ver = v[0]; if (G.cmp === G.ver) G.cmp = G.ver === 'antes' ? 'B' : 'antes'; save(); renderControls(); renderStage(); });
+  $('#cmpSeg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const v = VERS.find(([id]) => id === b.dataset.v); if (!v) return; G.cmp = v[0]; save(); renderControls(); renderStage(); });
+  $('#modeSeg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const m = ['one', 'two'].find((x) => x === b.dataset.mode); if (!m) return; G.mode = m; save(); renderControls(); renderStage(); });
+  $('#scSeg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const i = Number.parseInt(b.dataset.i, 10); if (!(i >= 0 && i < D.SC.length)) return; G.sc = i; save(); renderControls(); phones.forEach((p) => p.render()); renderNotes(); });
+  $('#controls').addEventListener('click', (e) => { const b = e.target.closest('#uiSeg button'); if (!b) return; const u = UISTATES.find(([id]) => id === b.dataset.u); if (!u) return; G.ui = u[0]; save(); renderControls(); phones.forEach((p) => p.render()); });
   $('#markNew').addEventListener('change', (e) => { G.mark = e.target.checked; save(); phones.forEach((p) => p.render()); });
-  $('#views').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; showView(b.dataset.view); });
+  $('#views').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; showView(['proto', 'flow', 'eval', 'diag'].find((x) => x === b.dataset.view) || 'proto'); });
   function showView(v) {
     document.querySelectorAll('#views button').forEach((x) => x.classList.toggle('on', x.dataset.view === v));
     $('#controls').hidden = v !== 'proto'; $('#main').hidden = v !== 'proto';

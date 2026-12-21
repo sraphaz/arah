@@ -36,7 +36,7 @@ jobs:
           done
           fail=0
           for f in *.html; do
-            for ref in $(grep -oE '(src|href)="[^"#:]+' "$f" | sed -E 's/^(src|href)="//' | sort -u); do
+            for ref in $(grep -oE '(src|href)="[^"#]+' "$f" | sed -E 's/^(src|href)="//' | grep -v ':' | sort -u); do
               case "$ref" in /arah/*) ref="${ref#/arah/}";; esac
               [ -z "$ref" ] && continue
               if [ ! -e "$ref" ]; then echo "$f → $ref não existe"; fail=1; fi

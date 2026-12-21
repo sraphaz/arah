@@ -5,13 +5,19 @@ namespace Arah.Api.Contracts.Projects;
 /// <summary>Uma etapa. Status: Planned | Now | Done.</summary>
 public sealed record ProjectStepRequest(string Title, string? Status);
 
+/// <summary>Onde o projeto acontece (para o mapa).</summary>
+public sealed record ProjectLocationRequest(double Latitude, double Longitude, string? Label);
+
+public sealed record ProjectLocationResponse(double Latitude, double Longitude, string? Label);
+
 /// <summary>Propor um projeto. Area: Regeneration | Food | Care | Culture | Knowledge | Infrastructure | Other.</summary>
 public sealed record CreateProjectRequest(
     Guid TerritoryId,
     string Title,
     string Goal,
     string? Area,
-    IReadOnlyList<ProjectStepRequest>? Steps);
+    IReadOnlyList<ProjectStepRequest>? Steps,
+    ProjectLocationRequest? Location = null);
 
 /// <summary>Editar título, objetivo e área.</summary>
 public sealed record UpdateProjectRequest(string Title, string Goal, string? Area);
@@ -47,7 +53,8 @@ public sealed record ProjectResponse(
     IReadOnlyList<ProjectStepResponse> Steps,
     DateTime CreatedAtUtc,
     DateTime UpdatedAtUtc,
-    IReadOnlyList<MediaItemResponse>? Media = null);
+    IReadOnlyList<MediaItemResponse>? Media = null,
+    ProjectLocationResponse? Location = null);
 
 public sealed record ListProjectsResponse(IReadOnlyList<ProjectResponse> Items, bool HasMore);
 

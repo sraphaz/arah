@@ -36,6 +36,7 @@ class ProjectsRepository {
     required String goal,
     String area = 'Other',
     List<ProjectStep> steps = const [],
+    ProjectLocation? location,
   }) async {
     final response = await _client.post(_journey, '', body: {
       'territoryId': territoryId,
@@ -43,7 +44,18 @@ class ProjectsRepository {
       'goal': goal.trim(),
       'area': area,
       'steps': [for (final s in steps) s.toJson()],
+      if (location != null) 'location': location.toJson(),
     });
+    _ensure(response.statusCode);
+    return _detail(response.data, response.statusCode);
+  }
+
+  /// PUT projects/{id}/location — onde acontece (organização). Null tira o local.
+  Future<ProjectDetail> setLocation(String projectId, ProjectLocation? location) async {
+    final path = '${_id(projectId)}/location';
+    final response = location == null
+        ? await _client.delete(_journey, path)
+        : await _client.put(_journey, path, body: location.toJson());
     _ensure(response.statusCode);
     return _detail(response.data, response.statusCode);
   }

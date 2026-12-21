@@ -15,4 +15,5 @@ public sealed record MapPinResponse(
     string? Status,
     string? AssetType = null,
     string? AssetSubtype = null,
-    string? Kind = null);
+    string? Kind = null,
+    Guid? ProjectId = null);

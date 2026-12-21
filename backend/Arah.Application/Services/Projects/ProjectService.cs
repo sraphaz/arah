@@ -10,7 +10,8 @@ public sealed record CreateProjectInput(
     string Title,
     string Goal,
     ProjectArea Area,
-    IReadOnlyList<ProjectStep>? Steps = null);
+    IReadOnlyList<ProjectStep>? Steps = null,
+    ProjectLocation? Location = null);
 
 /// <summary>Dados de uma necessidade.</summary>
 public sealed record ProjectNeedInput(string Title, ProjectNeedKind Kind, int Requested, string? Unit);
@@ -108,7 +109,7 @@ public sealed class ProjectService
         {
             project = new Project(
                 Guid.NewGuid(), input.TerritoryId, userId, input.Title, input.Goal, input.Area, ProjectStatus.Forming,
-                input.Steps, false, now, now);
+                input.Steps, false, now, now, input.Location);
         }
         catch (ArgumentException ex)
         {
@@ -277,6 +278,16 @@ public sealed class ProjectService
             project.Edit(title, goal, area, DateTime.UtcNow);
             await _projects.UpdateAsync(project, cancellationToken);
             return "Dados do projeto editados";
+        }, cancellationToken);
+
+    /// <summary>Define ou tira (null) o local do projeto, que o põe no mapa (organização).</summary>
+    public Task<CommunityResult<ProjectDetail>> SetLocationAsync(
+        Guid userId, Guid projectId, ProjectLocation? location, CancellationToken cancellationToken) =>
+        AsOrganizerAsync(userId, projectId, async project =>
+        {
+            project.SetLocation(location, DateTime.UtcNow);
+            await _projects.UpdateAsync(project, cancellationToken);
+            return location is null ? "Local retirado" : "Local definido";
         }, cancellationToken);
 
     /// <summary>Troca a lista de etapas (organização).</summary>

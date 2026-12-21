@@ -37,6 +37,7 @@ void main() {
     expect(mapCategoryOf(_pin('entity', kind: 'health')), MapCategory.health);
     expect(mapCategoryOf(_pin('alert')), MapCategory.alerts);
     expect(mapCategoryOf(_pin('event')), MapCategory.events);
+    expect(mapCategoryOf(_pin('project')), MapCategory.projects);
     expect(mapCategoryOf(_pin('asset', subtype: 'river')), MapCategory.nature);
     expect(mapCategoryOf(_pin('entity')), isNull);
   });

@@ -1,4 +1,4 @@
-/// Pin do mapa (entidade, post, evento, asset, alerta). Alinhado à API map/pins.
+/// Pin do mapa (entidade, post, evento, asset, alerta, projeto). Alinhado à API map/pins.
 class MapPin {
   const MapPin({
     required this.pinType,
@@ -13,6 +13,7 @@ class MapPin {
     this.assetType,
     this.assetSubtype,
     this.kind,
+    this.projectId,
   });
 
   final String pinType;
@@ -29,6 +30,9 @@ class MapPin {
 
   /// Tipo específico do lugar (cachoeira, comida, hospedagem...): ícone e filtro do mapa.
   final String? kind;
+
+  /// Projeto do território (pinType `project`, FASE63).
+  final String? projectId;
 
   /// Chave visual: subtype hídrico > tipo do lugar > type do asset > pinType genérico.
   String get visualType {
@@ -58,6 +62,7 @@ class MapPin {
       assetType: json['assetType'] as String?,
       assetSubtype: json['assetSubtype'] as String?,
       kind: json['kind'] as String?,
+      projectId: guidToString(json['projectId']),
     );
   }
 }

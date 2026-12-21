@@ -13123,6 +13123,162 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Ver todas as votações'**
   String get votingsSeeAll;
+
+  /// No description provided for @searchTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Buscar'**
+  String get searchTitle;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Projetos, eventos, pedidos, produtos, funções…'**
+  String get searchHint;
+
+  /// No description provided for @searchClear.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpar a busca'**
+  String get searchClear;
+
+  /// No description provided for @searchTypeMore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Digite mais uma letra para buscar no território.'**
+  String get searchTypeMore;
+
+  /// No description provided for @searchInTerritory.
+  ///
+  /// In pt, this message translates to:
+  /// **'No território'**
+  String get searchInTerritory;
+
+  /// No description provided for @searchFunctions.
+  ///
+  /// In pt, this message translates to:
+  /// **'Funções'**
+  String get searchFunctions;
+
+  /// No description provided for @searchAllFunctions.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todas as funções'**
+  String get searchAllFunctions;
+
+  /// No description provided for @searchNoFunctions.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma função com esse nome.'**
+  String get searchNoFunctions;
+
+  /// No description provided for @searchNothingFound.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada no território com “{query}”.'**
+  String searchNothingFound(String query);
+
+  /// No description provided for @searchProduct.
+  ///
+  /// In pt, this message translates to:
+  /// **'Produto'**
+  String get searchProduct;
+
+  /// No description provided for @searchOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Buscar'**
+  String get searchOpen;
+
+  /// No description provided for @searchKwProjects.
+  ///
+  /// In pt, this message translates to:
+  /// **'projeto mutirão regeneração horta ajudar voluntário'**
+  String get searchKwProjects;
+
+  /// No description provided for @searchKwEvents.
+  ///
+  /// In pt, this message translates to:
+  /// **'evento agenda encontro festa reunião oficina'**
+  String get searchKwEvents;
+
+  /// No description provided for @searchKwDemands.
+  ///
+  /// In pt, this message translates to:
+  /// **'pedido oferta ajuda serviço emprestar preciso ofereço demanda'**
+  String get searchKwDemands;
+
+  /// No description provided for @searchKwTrades.
+  ///
+  /// In pt, this message translates to:
+  /// **'troca trocar escambo'**
+  String get searchKwTrades;
+
+  /// No description provided for @searchKwMarket.
+  ///
+  /// In pt, this message translates to:
+  /// **'mercado loja produto comprar vender feira'**
+  String get searchKwMarket;
+
+  /// No description provided for @searchKwGroupBuy.
+  ///
+  /// In pt, this message translates to:
+  /// **'compra coletiva grupo juntos'**
+  String get searchKwGroupBuy;
+
+  /// No description provided for @searchKwDeliveries.
+  ///
+  /// In pt, this message translates to:
+  /// **'entrega carona frete levar transporte'**
+  String get searchKwDeliveries;
+
+  /// No description provided for @searchKwHosting.
+  ///
+  /// In pt, this message translates to:
+  /// **'hospedagem quarto casa pousada'**
+  String get searchKwHosting;
+
+  /// No description provided for @searchKwGovernance.
+  ///
+  /// In pt, this message translates to:
+  /// **'votação votar proposta governança conselho decisão'**
+  String get searchKwGovernance;
+
+  /// No description provided for @searchKwMap.
+  ///
+  /// In pt, this message translates to:
+  /// **'mapa lugar onde trilha mirante'**
+  String get searchKwMap;
+
+  /// No description provided for @searchKwAssets.
+  ///
+  /// In pt, this message translates to:
+  /// **'rio nascente água recurso natureza mata'**
+  String get searchKwAssets;
+
+  /// No description provided for @searchKwAlerts.
+  ///
+  /// In pt, this message translates to:
+  /// **'alerta aviso risco chuva'**
+  String get searchKwAlerts;
+
+  /// No description provided for @searchKwWellness.
+  ///
+  /// In pt, this message translates to:
+  /// **'bem-estar yoga terapia saúde meditação'**
+  String get searchKwWellness;
+
+  /// No description provided for @searchKwWallet.
+  ///
+  /// In pt, this message translates to:
+  /// **'carteira dinheiro pagar saldo pix'**
+  String get searchKwWallet;
+
+  /// No description provided for @searchKwChat.
+  ///
+  /// In pt, this message translates to:
+  /// **'chat conversa mensagem canal grupo'**
+  String get searchKwChat;
 }
 
 class _AppLocalizationsDelegate

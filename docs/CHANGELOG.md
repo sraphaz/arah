@@ -9,6 +9,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Busca do território (2026-12-21)
+
+- App: tela "Buscar" (`/search`), aberta pela lupa na barra do território (Feed) e no topo de Explorar e Território. Sem texto, mostra o diretório de funções; com texto, acha funções (pelo nome e por palavras próximas, como "carona" → Entregas) e o que está acontecendo no território: projetos, próximos eventos, votações abertas, pedidos, ofertas, trocas e produtos do mercado, com quem criou e o tipo. Sem acento e sem diferença de maiúsculas. O toque abre o próprio item.
+- Ícone `search` entra no subconjunto de Material Symbols; o coletor de `tool/gen_material_symbols.py` passa a achar ícones em tuplas de opções (`'nome', ArahTone.`).
+
 ### Alterado — Refinamentos da B, parte 1 (2026-12-21)
 
 - Criar: cada intenção abre o formulário dela — Oferecer e Pedir abrem a folha de pedido/oferta já no modo certo, Troca abre a folha de troca, Evento abre `/events/new`, Vender abre o cadastro de produto; publicado, o pedido abre direto.

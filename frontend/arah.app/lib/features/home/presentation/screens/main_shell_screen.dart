@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/geo/geo_location_provider.dart';
 import '../../../../core/providers/main_shell_tab_provider.dart';
@@ -76,6 +77,17 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
                 else
                   ArahAppBar(
                     showBack: false,
+                    // Busca do território à mão em Explorar e em Território (no Feed, na barra do território).
+                    actions: currentIndex == 1 || currentIndex == 3
+                        ? [
+                            IconButton(
+                              key: const ValueKey('shell-search'),
+                              tooltip: l10n.searchOpen,
+                              onPressed: () => context.push('/search'),
+                              icon: const ArahMaterialSymbol('search', size: 24, color: AppDesignTokens.onSurfaceSubtle),
+                            ),
+                          ]
+                        : null,
                     title: Text(switch (currentIndex) {
                       1 => l10n.explore,
                       2 => l10n.post,

@@ -45,6 +45,7 @@ import 'features/auth/presentation/providers/auth_state_provider.dart';
 import 'features/home/presentation/screens/main_shell_screen.dart';
 import 'features/map/presentation/screens/map_screen.dart';
 import 'features/events/presentation/screens/event_link_screen.dart';
+import 'features/search/search_screen.dart';
 import 'features/events/presentation/screens/events_screen.dart';
 import 'features/connections/presentation/screens/connection_privacy_screen.dart';
 import 'features/connections/presentation/screens/connections_screen.dart';
@@ -241,6 +242,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           eventId: state.pathParameters['eventId'] ?? '',
           territoryId: state.uri.queryParameters['territoryId'],
         ),
+      ),
+      _fadeRoute(
+        path: '/search',
+        builder: (_, state) => SearchScreen(initialQuery: state.uri.queryParameters['q'] ?? ''),
       ),
       _fadeRoute(
         path: '/connections',

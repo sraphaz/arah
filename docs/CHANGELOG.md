@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — Busca sem repetir pedido (2026-12-21)
+
+- Um pedido que venha nas duas consultas (pedidos/ofertas e trocas) aparece uma vez só na busca.
+
 ### Adicionado — Busca do território (2026-12-21)
 
 - App: tela "Buscar" (`/search`), aberta pela lupa na barra do território (Feed) e no topo de Explorar e Território. Sem texto, mostra o diretório de funções; com texto, acha funções (pelo nome e por palavras próximas, como "carona" → Entregas) e o que está acontecendo no território: projetos, próximos eventos, votações abertas, pedidos, ofertas, trocas e produtos do mercado, com quem criou e o tipo. Sem acento e sem diferença de maiúsculas. O toque abre o próprio item.

@@ -166,8 +166,10 @@ final territorySearchProvider =
           if (!page.hasMore) break;
         }
       }
+      // Um pedido que venha nas duas listas aparece uma vez só.
+      final seen = <String>{};
       return [
-        for (final d in all)
+        for (final d in all.where((d) => seen.add(d.id)))
           if (matchesSearch(q, [d.title, d.description, d.category, d.wants, d.creatorName]))
             SearchHit(
               kind: switch (d.direction.toLowerCase()) {

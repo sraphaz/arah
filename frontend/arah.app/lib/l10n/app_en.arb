@@ -2470,5 +2470,16 @@
   "searchKwAlerts": "alert warning risk rain",
   "searchKwWellness": "wellness yoga therapy meditation",
   "searchKwWallet": "wallet money pay balance",
-  "searchKwChat": "chat message channel group"
+  "searchKwChat": "chat message channel group",
+  "myTerritorySearchTitle": "Search the territory",
+  "myTerritorySearchHint": "Features, projects, requests, products",
+  "myTerritoryThisWeek": "This week",
+  "myTerritoryAgenda": "Calendar",
+  "myTerritoryOpportunities": "Opportunities",
+  "myTerritorySeeAll": "See all",
+  "myTerritoryMadeNearby": "Made nearby",
+  "myTerritoryToKnow": "Good to know",
+  "myTerritoryProjectNeedsYou": "Project · needs you",
+  "myTerritoryProposedWith": "Proposed by {name} · {count} taking part",
+  "@myTerritoryProposedWith": {"placeholders": {"name": {"type": "String"}, "count": {"type": "int"}}}
 }

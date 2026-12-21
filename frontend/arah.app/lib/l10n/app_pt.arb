@@ -2763,5 +2763,16 @@
   "searchKwAlerts": "alerta aviso risco chuva",
   "searchKwWellness": "bem-estar yoga terapia saúde meditação",
   "searchKwWallet": "carteira dinheiro pagar saldo pix",
-  "searchKwChat": "chat conversa mensagem canal grupo"
+  "searchKwChat": "chat conversa mensagem canal grupo",
+  "myTerritorySearchTitle": "Procurar no território",
+  "myTerritorySearchHint": "Funções, projetos, pedidos, produtos",
+  "myTerritoryThisWeek": "Esta semana",
+  "myTerritoryAgenda": "Agenda",
+  "myTerritoryOpportunities": "Oportunidades",
+  "myTerritorySeeAll": "Ver todas",
+  "myTerritoryMadeNearby": "Feito aqui perto",
+  "myTerritoryToKnow": "Para saber",
+  "myTerritoryProjectNeedsYou": "Projeto · precisa de você",
+  "myTerritoryProposedWith": "Proposto por {name} · {count} participando",
+  "@myTerritoryProposedWith": {"placeholders": {"name": {"type": "String"}, "count": {"type": "int"}}}
 }

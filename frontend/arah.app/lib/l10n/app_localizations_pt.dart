@@ -7181,4 +7181,36 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get searchKwChat => 'chat conversa mensagem canal grupo';
+
+  @override
+  String get myTerritorySearchTitle => 'Procurar no território';
+
+  @override
+  String get myTerritorySearchHint => 'Funções, projetos, pedidos, produtos';
+
+  @override
+  String get myTerritoryThisWeek => 'Esta semana';
+
+  @override
+  String get myTerritoryAgenda => 'Agenda';
+
+  @override
+  String get myTerritoryOpportunities => 'Oportunidades';
+
+  @override
+  String get myTerritorySeeAll => 'Ver todas';
+
+  @override
+  String get myTerritoryMadeNearby => 'Feito aqui perto';
+
+  @override
+  String get myTerritoryToKnow => 'Para saber';
+
+  @override
+  String get myTerritoryProjectNeedsYou => 'Projeto · precisa de você';
+
+  @override
+  String myTerritoryProposedWith(String name, int count) {
+    return 'Proposto por ${name} · ${count} participando';
+  }
 }

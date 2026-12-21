@@ -13279,6 +13279,66 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'chat conversa mensagem canal grupo'**
   String get searchKwChat;
+
+  /// No description provided for @myTerritorySearchTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Procurar no território'**
+  String get myTerritorySearchTitle;
+
+  /// No description provided for @myTerritorySearchHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Funções, projetos, pedidos, produtos'**
+  String get myTerritorySearchHint;
+
+  /// No description provided for @myTerritoryThisWeek.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta semana'**
+  String get myTerritoryThisWeek;
+
+  /// No description provided for @myTerritoryAgenda.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agenda'**
+  String get myTerritoryAgenda;
+
+  /// No description provided for @myTerritoryOpportunities.
+  ///
+  /// In pt, this message translates to:
+  /// **'Oportunidades'**
+  String get myTerritoryOpportunities;
+
+  /// No description provided for @myTerritorySeeAll.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver todas'**
+  String get myTerritorySeeAll;
+
+  /// No description provided for @myTerritoryMadeNearby.
+  ///
+  /// In pt, this message translates to:
+  /// **'Feito aqui perto'**
+  String get myTerritoryMadeNearby;
+
+  /// No description provided for @myTerritoryToKnow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para saber'**
+  String get myTerritoryToKnow;
+
+  /// No description provided for @myTerritoryProjectNeedsYou.
+  ///
+  /// In pt, this message translates to:
+  /// **'Projeto · precisa de você'**
+  String get myTerritoryProjectNeedsYou;
+
+  /// No description provided for @myTerritoryProposedWith.
+  ///
+  /// In pt, this message translates to:
+  /// **'Proposto por {name} · {count} participando'**
+  String myTerritoryProposedWith(String name, int count);
 }
 
 class _AppLocalizationsDelegate

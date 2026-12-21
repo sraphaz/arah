@@ -7173,4 +7173,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchKwChat => 'chat message channel group';
+
+  @override
+  String get myTerritorySearchTitle => 'Search the territory';
+
+  @override
+  String get myTerritorySearchHint => 'Features, projects, requests, products';
+
+  @override
+  String get myTerritoryThisWeek => 'This week';
+
+  @override
+  String get myTerritoryAgenda => 'Calendar';
+
+  @override
+  String get myTerritoryOpportunities => 'Opportunities';
+
+  @override
+  String get myTerritorySeeAll => 'See all';
+
+  @override
+  String get myTerritoryMadeNearby => 'Made nearby';
+
+  @override
+  String get myTerritoryToKnow => 'Good to know';
+
+  @override
+  String get myTerritoryProjectNeedsYou => 'Project · needs you';
+
+  @override
+  String myTerritoryProposedWith(String name, int count) {
+    return 'Proposed by ${name} · ${count} taking part';
+  }
 }

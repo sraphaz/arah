@@ -137,7 +137,9 @@ public sealed class JourneyResponseCache : IJourneyResponseCache
     /// </summary>
     private static readonly string[] NeverCachedSegments =
     {
-        "/place-claims"
+        "/place-claims",
+        // Insights do território: dependem de quem vê (membro, curadoria) e são calculados na hora.
+        "/insights"
     };
 
     /// <summary>

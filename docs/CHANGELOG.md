@@ -9,6 +9,18 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Insights do Território sobre os projetos da main (FASE64) (2026-12-21)
+
+- API `territories/{id}/insights` (visão por dimensão e sugestões com evidência), `insights/dismiss` e `insights/rules` (curadoria liga/desliga regras); BFF fora do cache; migração `20261222100000_AddInsightPreferences` (sugestões dispensadas e regras por território).
+- Os projetos vêm do `Project` da main (FASE63) pelo `IProjectRepository`: abertos, concluídos, em formação, necessidades ainda não cobertas pelos compromissos. Sai a regra `pending-project-approval` e a demonstração do ciclo. Substitui o PR #662 (domínio paralelo).
+- App: tela "Visão do território" (`/insights`), aberta por Meu Território e pela busca.
+
+### Adicionado — Site público novo no GitHub Pages (2026-12-21)
+
+- `site/`: site institucional estático em quatro páginas (início, para quem vende, prefeituras e instituições, sobre) e 404, com as telas reais do redesign B, aquarelas do design system, fontes locais e metadados para busca e compartilhamento. Texto curto em português simples; 7% para quem vende, com comparação sem citar empresas; nada de projeções, termos de investimento ou detalhes fiscais. Spec `site-institucional`.
+- Workflow `site-pages.yml` (envio e deploy em jobs separados): confere links e imagens locais em PR e publica `site/` no Pages a cada push em `main`.
+- Descontinuados como site público: DevPortal e wiki (`devportal-pages.yml` removido; `wiki-pages.yml` segue só com build e testes). O conteúdo técnico continua no repositório.
+- `.github/FUNDING.yml`: botão "Sponsor" do repositório aponta para o GitHub Sponsors do mantenedor; o "Apoiar" do site também.
 ### Adicionado — Cooperação: modo e condições das ofertas (FASE65) (2026-12-21)
 
 - Ao oferecer, a pessoa diz como fica disponível — vender, compartilhar, emprestar, doar ou bem comum — e as condições de uso (opcional). Só vender tem preço. Aparece na lista e no detalhe do pedido.

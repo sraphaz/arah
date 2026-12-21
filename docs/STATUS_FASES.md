@@ -86,10 +86,12 @@ Legenda: ✅ pronto no código (com testes) · 🔄 1ª entrega no ar, com próx
 - 🔴 **FASE55** — monetização: Asaas pronto e simulado até as chaves entrarem no deploy; subcontas de quem recebe.
 - 🔴 **FASE62.b–c** — conformidade fiscal depois do KYC comercial (62.0 e 62.a ✅).
 - 🟢 **Trilha TI** — Inteligência Territorial: TI-0 (docs e contratos) ✅, TI-1 ✅ (com TI-701, contrato do provedor), TI-2 (fila da curadoria e política por território) ✅ e TI-3 (alerta publicado com fonte, cenário de demonstração) ✅ — MVP completo.
+- 🟢 **Site público** — novo site estático em `site/` publicado pelo GitHub Pages (spec `site-institucional`); DevPortal e wiki descontinuados como site.
 - 🟢 **Redesign território vivo** — proposta e protótipo comparativo em `design/redesign-territorio-vivo/`; alternativa B aprovada (ADR-026), implementação em ondas.
 
 
 - 🟡 **FASE63** — Projetos do território (redesign B, ADR-026): spec ativa (D1–D5 confirmadas); onda 1 (backend núcleo + BFF) e onda 2 (app: lista, detalhe, oferecer, propor, Meu Território) entregues, com fotos, cartão no feed, camada no mapa e LGPD (exportação e exclusão de conta).
+- 🟡 **FASE64** — Insights do Território: 1ª entrega reconciliada com os projetos da main (API, BFF, app `/insights`); regras com dispensa por pessoa e ligar/desligar pela curadoria.
 - 🟡 **FASE65** — Cooperação: modo (vender, compartilhar, emprestar, doar, bem comum) e condições das ofertas.
 - 🟡 **FASE66** — Modelo econômico (ADR-027, aceita): plataforma 4% garantida + território 0–10% (padrão 3%), parceiro local no lugar do implementador. Corrige taxa zero em território sem configuração e a parte de 40% sem destinatário. Aguarda decisão D1–D4.
 - 🔄 **Funções da comunidade** — próximas entregas de compra coletiva, hospedagem, demandas, trocas, entregas e carteira (pagamento pelo app, matching, rotas).

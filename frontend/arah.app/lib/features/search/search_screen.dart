@@ -29,6 +29,7 @@ List<SearchFunction> searchFunctions(AppLocalizations l10n, String territoryId) 
   final tq = territoryId.isEmpty ? '' : '?territoryId=$territoryId';
   return [
     SearchFunction(l10n.projectsTitle, 'forest', '/projects', l10n.searchKwProjects, ArahTone.canopy),
+    SearchFunction(l10n.insightsTitle, 'monitoring', '/insights', l10n.searchKwInsights, ArahTone.event),
     SearchFunction(l10n.events, 'event', '/events$tq', l10n.searchKwEvents, ArahTone.event),
     SearchFunction(l10n.serviceDemands, 'swap_horiz', '/demands', l10n.searchKwDemands, ArahTone.water),
     SearchFunction(l10n.serviceTrades, 'handshake', '/trades', l10n.searchKwTrades, ArahTone.water),

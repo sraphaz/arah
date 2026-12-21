@@ -29,7 +29,7 @@ class _FakePicker extends ImagePicker {
     CameraDevice preferredCameraDevice = CameraDevice.rear,
     bool requestFullMetadata = true,
   }) async =>
-      XFile.fromData(_png, mimeType: 'image/png', name: 'margem.png');
+      XFile.fromData(_png, mimeType: 'image/png', name: 'margem.png', path: 'margem.png');
 }
 
 class _FakeChat implements ChatRepository {
@@ -105,8 +105,6 @@ void main() {
   });
 
   testWidgets('foto recebida aparece no balão', (tester) async {
-    final semantics = tester.ensureSemantics();
-    addTearDown(semantics.dispose);
     await tester.pumpWidget(_app(_FakeChat(), _FakeMedia()));
     await tester.pumpAndSettle();
 
@@ -117,7 +115,6 @@ void main() {
 
   testWidgets('anexar foto, ver a prévia e enviar só a foto', (tester) async {
     final semantics = tester.ensureSemantics();
-    addTearDown(semantics.dispose);
     final chat = _FakeChat();
     final media = _FakeMedia();
     await tester.pumpWidget(_app(chat, media));
@@ -136,6 +133,7 @@ void main() {
     expect(chat.sent, ['|photo-1']);
     expect(find.byKey(const ValueKey('chat-photo-preview')), findsNothing);
     expect(find.byKey(const ValueKey('chat-message-m2')), findsOneWidget);
+    semantics.dispose();
   });
 
   testWidgets('tirar a foto antes de enviar', (tester) async {

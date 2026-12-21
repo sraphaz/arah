@@ -78,7 +78,7 @@ class _ChatConversationScreenState extends ConsumerState<ChatConversationScreen>
       final mime = (file.mimeType ?? '').trim().isNotEmpty ? file.mimeType!.trim() : guessMediaMime(file.name, video: false);
       if (!mounted || _sending) return;
       setState(() {
-        _photo = (name: file.name, mime: mime, bytes: bytes);
+        _photo = (name: file.name.isEmpty ? 'foto.jpg' : file.name, mime: mime, bytes: bytes);
         _uploadedPhotoId = null;
       });
     } catch (_) {

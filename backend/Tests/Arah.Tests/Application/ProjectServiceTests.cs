@@ -187,12 +187,14 @@ public sealed class ProjectServiceTests
         var neighborConfirms = await f.Service.ConfirmCommitmentAsync(neighbor, project.Id, commitment.Id, CancellationToken.None);
         var otherWithdraws = await f.Service.WithdrawCommitmentAsync(other, project.Id, commitment.Id, CancellationToken.None);
         var confirmed = await f.Service.ConfirmCommitmentAsync(creator, project.Id, commitment.Id, CancellationToken.None);
+        // O repositório em memória devolve a mesma instância; o estado é conferido logo após cada passo.
+        var statusAfterConfirm = confirmed.Value!.Commitment.Status;
         var fulfilled = await f.Service.FulfillCommitmentAsync(creator, project.Id, commitment.Id, CancellationToken.None);
         var lateWithdraw = await f.Service.WithdrawCommitmentAsync(neighbor, project.Id, commitment.Id, CancellationToken.None);
 
         Assert.Equal(CommunityError.Forbidden, neighborConfirms.Error);
         Assert.Equal(CommunityError.NotFound, otherWithdraws.Error);
-        Assert.Equal(ProjectCommitmentStatus.Confirmed, confirmed.Value!.Commitment.Status);
+        Assert.Equal(ProjectCommitmentStatus.Confirmed, statusAfterConfirm);
         Assert.Equal(ProjectCommitmentStatus.Fulfilled, fulfilled.Value!.Commitment.Status);
         Assert.Equal(CommunityError.Conflict, lateWithdraw.Error);
         Assert.Contains(f.Bus.Events, e => e.Kind == ProjectNotificationKind.CommitmentFulfilled && e.RecipientUserId == neighbor);

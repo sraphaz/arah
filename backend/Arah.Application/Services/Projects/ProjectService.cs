@@ -205,11 +205,13 @@ public sealed class ProjectService
             {
                 await _projects.UpdateAsync(project, cancellationToken);
                 await HistoryAsync(project.Id, userId, "Projeto ativo", cancellationToken);
-                await _unitOfWork.CommitAsync(cancellationToken);
                 foreach (var p in participants)
                 {
                     await NotifyAsync(p.UserId, ProjectNotificationKind.Activated, project, null, cancellationToken);
                 }
+
+                // Os avisos vão para o outbox, que só é gravado no commit: publicar antes de confirmar.
+                await _unitOfWork.CommitAsync(cancellationToken);
             }
             else
             {
@@ -349,13 +351,15 @@ public sealed class ProjectService
 
         if (!await _projects.TryAddCommitmentAsync(commitment, cancellationToken))
             return CommunityResult<ProjectCommitmentView>.Fail(CommunityError.Conflict, "You already offered help for this need.");
-        await _unitOfWork.CommitAsync(cancellationToken);
 
         foreach (var organizer in await OrganizersAsync(project.Id, cancellationToken))
         {
             if (organizer != userId)
                 await NotifyAsync(organizer, ProjectNotificationKind.CommitmentOffered, project, need.Title, cancellationToken);
         }
+
+        // Os avisos vão para o outbox, que só é gravado no commit.
+        await _unitOfWork.CommitAsync(cancellationToken);
 
         var names = await NamesAsync(new[] { userId }, cancellationToken);
         return CommunityResult<ProjectCommitmentView>.Ok(new ProjectCommitmentView(commitment, names.GetValueOrDefault(userId) ?? string.Empty, true));
@@ -423,7 +427,6 @@ public sealed class ProjectService
         var now = DateTime.UtcNow;
         if (!await _projects.TryChangeCommitmentStatusAsync(commitment.Id, from, to, now, cancellationToken))
             return CommunityResult<ProjectCommitmentView>.Fail(CommunityError.Conflict, "This commitment can no longer change.");
-        await _unitOfWork.CommitAsync(cancellationToken);
 
         var need = await _projects.GetNeedAsync(commitment.NeedId, cancellationToken);
         if (organizerOnly)
@@ -436,6 +439,9 @@ public sealed class ProjectService
             foreach (var organizer in organizers.Where(o => o != userId))
                 await NotifyAsync(organizer, kind, project, need?.Title, cancellationToken);
         }
+
+        // Os avisos vão para o outbox, que só é gravado no commit.
+        await _unitOfWork.CommitAsync(cancellationToken);
 
         var updated = await _projects.GetCommitmentAsync(commitment.Id, cancellationToken) ?? commitment;
         var names = await NamesAsync(new[] { updated.UserId }, cancellationToken);

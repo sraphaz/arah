@@ -1,5 +1,6 @@
 using Arah.Application.Events;
 using Arah.Application.Services;
+using Arah.Application.Interfaces;
 using Arah.Domain.Membership;
 using Arah.Domain.Projects;
 using Arah.Infrastructure.InMemory;
@@ -27,13 +28,41 @@ public sealed class ProjectServiceTests
         }
     }
 
+    /// <summary>Anota a ordem entre avisos publicados e commits (o outbox só é gravado no commit).</summary>
+    private sealed class OrderLog
+    {
+        public List<string> Steps { get; } = new();
+    }
+
+    private sealed class LoggingUnitOfWork : IUnitOfWork
+    {
+        private readonly OrderLog _log;
+        public LoggingUnitOfWork(OrderLog log) => _log = log;
+        public Task CommitAsync(CancellationToken cancellationToken) { _log.Steps.Add("commit"); return Task.CompletedTask; }
+        public Task BeginTransactionAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+        public Task RollbackAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+        public Task<bool> HasActiveTransactionAsync(CancellationToken cancellationToken) => Task.FromResult(false);
+    }
+
+    private sealed class LoggingEventBus : IEventBus
+    {
+        private readonly OrderLog _log;
+        public LoggingEventBus(OrderLog log) => _log = log;
+        public Task PublishAsync<TEvent>(TEvent appEvent, CancellationToken cancellationToken)
+            where TEvent : IAppEvent
+        {
+            if (appEvent is ProjectNotificationEvent e) _log.Steps.Add("notify:" + e.Kind);
+            return Task.CompletedTask;
+        }
+    }
+
     private sealed record Fixture(
         ProjectService Service,
         InMemoryTerritoryMembershipRepository Memberships,
         CapturingEventBus Bus,
         Guid TerritoryId);
 
-    private static Fixture Create()
+    private static Fixture Create(OrderLog? log = null)
     {
         var shared = new InMemorySharedStore();
         var memberships = new InMemoryTerritoryMembershipRepository(shared);
@@ -45,8 +74,10 @@ public sealed class ProjectServiceTests
             new MembershipAccessRules(memberships, new InMemoryMembershipSettingsRepository(shared), users, new InMemoryFeatureFlagService()),
             CacheTestHelper.CreateDistributedCacheService());
         var bus = new CapturingEventBus();
+        IEventBus eventBus = log is null ? bus : new LoggingEventBus(log);
+        IUnitOfWork unitOfWork = log is null ? new InMemoryUnitOfWork() : new LoggingUnitOfWork(log);
         var service = new ProjectService(
-            new InMemoryProjectRepository(shared), memberships, access, users, new InMemoryUnitOfWork(), bus);
+            new InMemoryProjectRepository(shared), memberships, access, users, unitOfWork, eventBus);
         return new Fixture(service, memberships, bus, Guid.NewGuid());
     }
 
@@ -264,5 +295,25 @@ public sealed class ProjectServiceTests
 
         Assert.Single(near.Items);
         Assert.Empty(mine.Items);
+    }
+
+    [Fact]
+    public async Task Notifications_ArePublishedBeforeTheCommit_SoTheOutboxIsSaved()
+    {
+        var log = new OrderLog();
+        var f = Create(log);
+        var creator = await MemberAsync(f, MembershipRole.Resident);
+        var project = await ProjectAsync(f, creator);
+        var needId = await NeedAsync(f, creator, project.Id);
+        var neighbor = await MemberAsync(f, MembershipRole.Resident);
+        log.Steps.Clear();
+
+        var commit = await f.Service.CommitAsync(neighbor, project.Id, needId, 2, null, CancellationToken.None);
+        var offeredSteps = log.Steps.ToList();
+        log.Steps.Clear();
+        await f.Service.ConfirmCommitmentAsync(creator, project.Id, commit.Value!.Commitment.Id, CancellationToken.None);
+
+        Assert.Equal(new[] { "notify:CommitmentOffered", "commit" }, offeredSteps);
+        Assert.Equal(new[] { "notify:CommitmentConfirmed", "commit" }, log.Steps);
     }
 }

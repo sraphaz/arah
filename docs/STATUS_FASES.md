@@ -39,7 +39,7 @@ Legenda: ✅ pronto no código (com testes) · 🔄 1ª entrega no ar, com próx
 
 ## Prioridade atual
 
-**Redesign território vivo**: ✅ alternativa B aprovada (2026-12-20); protótipo comparativo e prints da onda 1 em `design/redesign-territorio-vivo/`; ondas seguintes na FASE63 (Projetos) e na ADR-026.  
+**Redesign território vivo**: ✅ alternativa B aprovada (2026-12-20); protótipo comparativo e prints da onda 1 em `design/redesign-territorio-vivo/`; ondas seguintes em [FASE63](backlog-api/FASE63.md) e ADR-026.  
 **Identidade visual**: 🟡 conceito 04 Território Vivo aprovado; ativos e pipeline atualizados, validação de CI e aparelhos pendente. Sem alteração de status de fases funcionais.  
 
 **Como testar o piloto (README)**: ✅ APK mais recente, instalação no Android, conta e feedback  
@@ -87,6 +87,8 @@ Legenda: ✅ pronto no código (com testes) · 🔄 1ª entrega no ar, com próx
 - 🔴 **FASE62.b–c** — conformidade fiscal depois do KYC comercial (62.0 e 62.a ✅).
 - 🟢 **Trilha TI** — Inteligência Territorial: TI-0 (docs e contratos) ✅, TI-1 ✅ (com TI-701, contrato do provedor), TI-2 (fila da curadoria e política por território) ✅ e TI-3 (alerta publicado com fonte, cenário de demonstração) ✅ — MVP completo.
 - 🟢 **Redesign território vivo** — proposta e protótipo comparativo em `design/redesign-territorio-vivo/`; alternativa B aprovada (ADR-026), implementação em ondas.
+
+- 🟡 **FASE63** — Projetos do território (redesign B, ADR-026): spec ativa (D1–D5 confirmadas); implementação em ondas.
 - 🔄 **Funções da comunidade** — próximas entregas de compra coletiva, hospedagem, demandas, trocas, entregas e carteira (pagamento pelo app, matching, rotas).
 
 ## O que está no app hoje

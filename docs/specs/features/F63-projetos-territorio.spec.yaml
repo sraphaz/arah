@@ -1,0 +1,126 @@
+id: F63-projetos-territorio
+version: "1.0.0"
+title: "FASE63 — Projetos do território (juntar pessoas, recursos e etapas em torno de algo concreto)"
+owner: backend
+status: active
+phase: FASE63
+
+intent: |
+  Moradores propõem projetos do território (ex.: recompor a mata ciliar do Rio do Peixe),
+  dizem do que precisam e acompanham o que foi feito. Vizinhos descobrem o projeto no
+  feed, no mapa ou em Meu Território, oferecem ajuda (ferramentas, mudas, tempo,
+  transporte) e assumem compromissos. O projeto mostra etapas, próximo encontro,
+  orçamento declarado com comprovantes, evidências e aprendizados.
+  Não é um gerenciador de projetos corporativo: sem prazos por tarefa, sem
+  responsáveis obrigatórios, sem gráfico de Gantt. Dinheiro não passa pelo projeto
+  nesta fase (doações e fundo ficam com a FASE61).
+  Origem: alternativa B aprovada (ADR-026, design/redesign-territorio-vivo/PROPOSTA.md §8, onda 3).
+
+# Decisões confirmadas pelo humano em 2026-12-20 (clarify).
+decisions:
+  - id: D1
+    question: "Quem pode propor um projeto?"
+    decision: "Qualquer morador verificado do território. O projeto nasce 'em formação' e fica ativo quando 3 pessoas aderem (número fixo nesta fase)."
+  - id: D2
+    question: "Precisa de aprovação da curadoria?"
+    decision: "Não. Curadoria pode ocultar ou encerrar um projeto pela moderação que já existe (F14), com motivo registrado."
+  - id: D3
+    question: "O que visitantes podem fazer?"
+    decision: "Ver, seguir e oferecer ajuda. Só moradores aderem como participantes e organizam."
+  - id: D4
+    question: "Orçamento envolve dinheiro?"
+    decision: "Só transparência: orçamento declarado por item, gastos com comprovante (foto/PDF) e valor arrecadado declarado. Sem pagamento nem custódia."
+  - id: D5
+    question: "Indicadores de impacto são calculados?"
+    decision: "Não. São declarados por quem organiza, com unidade e um texto de método obrigatório ('como medimos')."
+
+# Critérios: 1–5 domínio e permissões · 6–8 compromissos · 9–12 integrações e transparência · 13–14 listagem e BFF · 15–19 app.
+acceptance:
+  - id: AC-F63-1
+    when: "Quando alguém propõe um projeto"
+    then: "só morador verificado do território consegue (403 para os outros); o projeto nasce com status Forming, quem propôs vira organizador e participante, e título, objetivo e território são obrigatórios"
+    status: pending
+  - id: AC-F63-2
+    when: "Quando o número de participantes de um projeto Forming chega a 3"
+    then: "o status passa a Active e os participantes são avisados"
+    status: pending
+  - id: AC-F63-3
+    when: "Quando alguém adere a um projeto"
+    then: "precisa ser morador do território (403 para visitante); aderir duas vezes é idempotente; sair remove a participação, exceto do último organizador (409)"
+    status: pending
+  - id: AC-F63-4
+    when: "Quando um organizador edita etapas, necessidades, próximo encontro, orçamento, evidências, indicadores ou aprendizados"
+    then: "só organizadores conseguem (403 para os outros); cada alteração fica no histórico do projeto com autor e data"
+    status: pending
+  - id: AC-F63-5
+    then: "uma necessidade tem título, tipo (Material, Ferramenta, Pessoas, Transporte, Conhecimento, Outro), quantidade pedida, unidade e quantidade comprometida, derivada dos compromissos em aberto ou cumpridos"
+    status: pending
+  - id: AC-F63-6
+    when: "Quando alguém oferece ajuda a uma necessidade"
+    then: "cria um compromisso (quantidade, observação opcional) em estado Offered; visitante também pode; organizadores são avisados; a mesma pessoa tem no máximo um compromisso em aberto por necessidade (409)"
+    status: pending
+  - id: AC-F63-7
+    when: "Quando um organizador confirma, quem ofereceu desiste ou o organizador marca como cumprido"
+    then: "o compromisso vai para Confirmed, Withdrawn ou Fulfilled; a quantidade comprometida da necessidade é recalculada; as duas pessoas são avisadas"
+    status: pending
+  - id: AC-F63-8
+    then: "cada compromisso só é visto pela pessoa que ofereceu e pelos organizadores; o público vê só as quantidades agregadas"
+    status: pending
+  - id: AC-F63-9
+    when: "Quando um organizador liga um evento ao projeto"
+    then: "o TerritoryEvent passa a ter projectId opcional; o projeto mostra o próximo evento ligado; confirmar presença continua na jornada de eventos"
+    status: pending
+  - id: AC-F63-10
+    when: "Quando uma publicação (CommunityPost) ou um recurso do território (TerritoryAsset) é ligado ao projeto"
+    then: "o projeto lista a origem (ex.: a observação que deu início) e a publicação mostra o projeto ligado"
+    status: pending
+  - id: AC-F63-11
+    then: "orçamento: itens com valor declarado, gastos com comprovante (mídia F10) e total arrecadado declarado; o público vê totais e comprovantes; nada de pagamento"
+    status: pending
+  - id: AC-F63-12
+    then: "indicadores de impacto têm nome, valor, unidade e método (texto obrigatório); evidências são mídias com legenda e data"
+    status: pending
+  - id: AC-F63-13
+    when: "Quando a lista de projetos do território é pedida"
+    then: "retorna paginado, com filtros near (todos do território, por distância quando houver coordenada), featured (mais participantes ativos nos últimos 30 dias) e mine (participo, sigo ou ofereci); projetos ocultos pela moderação não aparecem"
+    status: pending
+  - id: AC-F63-14
+    then: "o BFF expõe a jornada projects (api/v1/projects) pelo BffJourneyRegistry, e a matriz API × BFF × App é atualizada"
+    status: pending
+  - id: AC-F63-15
+    then: "o app mostra Projetos em Meu Território (projeto em destaque + lista com abas Perto, Em destaque, Participo) e no mapa como camada; o detalhe mostra objetivo, progresso, etapas, necessidades com Oferecer, próximo encontro, orçamento, evidências, impacto com método e aprendizados"
+    status: pending
+  - id: AC-F63-16
+    when: "Quando a pessoa toca em Oferecer"
+    then: "abre a folha 'Como você pode ajudar?' com as necessidades em aberto; Assumir compromisso cria os compromissos e mostra a confirmação; a tela do projeto passa a mostrar 'Você participa'"
+    status: pending
+  - id: AC-F63-17
+    then: "o feed ganha o cartão contextual Projeto (progresso, participantes, necessidades abertas, ações Conhecer e Contribuir) e o cartão Resultado quando uma etapa é concluída com evidência"
+    status: pending
+  - id: AC-F63-18
+    then: "Criar ganha a intenção 'Projeto' (nome, objetivo, origem opcional); um projeto Forming mostra quantas pessoas faltam e o botão 'Quero ajudar a começar'"
+    status: pending
+  - id: AC-F63-19
+    then: "estados vazio, carregando, erro e visitante (sem aderir; pode oferecer) existem em todas as telas de projeto; todos os textos estão em pt e en"
+    status: pending
+
+harness:
+  commands:
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~Project"
+  agents:
+    - backend
+    - flutter
+
+links:
+  docs:
+    - docs/backlog-api/FASE63.md
+    - docs/architecture/adrs/ADR-026-navegacao-territorio-vivo.md
+    - design/redesign-territorio-vivo/PROPOSTA.md
+  tests: []
+  handoff:
+    - design/redesign-territorio-vivo/prototipo/
+
+guardrails:
+  - territory-first
+  - no-merge-automatic
+  - sync-docs-on-behavior-change

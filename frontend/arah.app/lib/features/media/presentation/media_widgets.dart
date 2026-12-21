@@ -368,7 +368,7 @@ class _MediaPickerFieldState extends State<MediaPickerField> {
 
   Future<void> _addFile(XFile file, {required bool video}) async {
     final l10n = AppLocalizations.of(context)!;
-    final mime = (file.mimeType ?? '').trim().isNotEmpty ? file.mimeType!.trim() : _guessMime(file.name, video: video);
+    final mime = (file.mimeType ?? '').trim().isNotEmpty ? file.mimeType!.trim() : guessMediaMime(file.name, video: video);
     final size = await file.length();
     // Fotos: bytes para a miniatura. Vídeos no celular: só o caminho (podem ser grandes).
     final keepBytes = !video || kIsWeb;
@@ -598,7 +598,8 @@ class _ThumbAction extends StatelessWidget {
       );
 }
 
-String _guessMime(String name, {required bool video}) {
+/// Tipo do arquivo pelo nome, quando o seletor não informa.
+String guessMediaMime(String name, {required bool video}) {
   final lower = name.toLowerCase();
   if (lower.endsWith('.png')) return 'image/png';
   if (lower.endsWith('.webp')) return 'image/webp';

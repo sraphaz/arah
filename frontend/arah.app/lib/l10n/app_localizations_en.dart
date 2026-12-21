@@ -7013,4 +7013,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String mediaPhotosLimit(int count) {
     return 'The first photo becomes the cover. Up to ${count}.';
   }
+
+  @override
+  String get chatAttachPhoto => 'Attach photo';
+
+  @override
+  String get chatPickPhoto => 'Choose from gallery';
+
+  @override
+  String get chatPhoto => 'Photo';
+
+  @override
+  String get chatPhotoReady => 'Photo ready. Add a message if you like, then send.';
+
+  @override
+  String get chatPhotoRemove => 'Remove photo';
 }

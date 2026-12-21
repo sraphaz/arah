@@ -7021,4 +7021,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String mediaPhotosLimit(int count) {
     return 'A primeira foto vira a capa. Até ${count}.';
   }
+
+  @override
+  String get chatAttachPhoto => 'Anexar foto';
+
+  @override
+  String get chatPickPhoto => 'Escolher da galeria';
+
+  @override
+  String get chatPhoto => 'Foto';
+
+  @override
+  String get chatPhotoReady => 'Foto pronta. Escreva algo, se quiser, e envie.';
+
+  @override
+  String get chatPhotoRemove => 'Tirar a foto';
 }

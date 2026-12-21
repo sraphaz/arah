@@ -2707,5 +2707,10 @@
   "@eventPhotosTooMany": {"placeholders": {"count": {"type": "int"}}},
   "mediaPhotosTitle": "Fotos",
   "mediaPhotosLimit": "A primeira foto vira a capa. Até {count}.",
-  "@mediaPhotosLimit": {"placeholders": {"count": {"type": "int"}}}
+  "@mediaPhotosLimit": {"placeholders": {"count": {"type": "int"}}},
+  "chatAttachPhoto": "Anexar foto",
+  "chatPickPhoto": "Escolher da galeria",
+  "chatPhoto": "Foto",
+  "chatPhotoReady": "Foto pronta. Escreva algo, se quiser, e envie.",
+  "chatPhotoRemove": "Tirar a foto"
 }

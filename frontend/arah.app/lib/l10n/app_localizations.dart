@@ -12980,6 +12980,36 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'A primeira foto vira a capa. Até {count}.'**
   String mediaPhotosLimit(int count);
+
+  /// No description provided for @chatAttachPhoto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Anexar foto'**
+  String get chatAttachPhoto;
+
+  /// No description provided for @chatPickPhoto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher da galeria'**
+  String get chatPickPhoto;
+
+  /// No description provided for @chatPhoto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foto'**
+  String get chatPhoto;
+
+  /// No description provided for @chatPhotoReady.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foto pronta. Escreva algo, se quiser, e envie.'**
+  String get chatPhotoReady;
+
+  /// No description provided for @chatPhotoRemove.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar a foto'**
+  String get chatPhotoRemove;
 }
 
 class _AppLocalizationsDelegate

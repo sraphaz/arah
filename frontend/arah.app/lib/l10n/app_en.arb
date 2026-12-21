@@ -2414,5 +2414,10 @@
   "@eventPhotosTooMany": {"placeholders": {"count": {"type": "int"}}},
   "mediaPhotosTitle": "Photos",
   "mediaPhotosLimit": "The first photo becomes the cover. Up to {count}.",
-  "@mediaPhotosLimit": {"placeholders": {"count": {"type": "int"}}}
+  "@mediaPhotosLimit": {"placeholders": {"count": {"type": "int"}}},
+  "chatAttachPhoto": "Attach photo",
+  "chatPickPhoto": "Choose from gallery",
+  "chatPhoto": "Photo",
+  "chatPhotoReady": "Photo ready. Add a message if you like, then send.",
+  "chatPhotoRemove": "Remove photo"
 }

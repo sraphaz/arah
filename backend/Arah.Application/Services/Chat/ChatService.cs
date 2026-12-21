@@ -690,7 +690,9 @@ public sealed class ChatService
         Guid? mediaId,
         CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(text))
+        // Foto sozinha também é mensagem (vira do tipo Media); sem foto, o texto é obrigatório.
+        var hasMedia = mediaId.HasValue && mediaId.Value != Guid.Empty;
+        if (string.IsNullOrWhiteSpace(text) && !hasMedia)
         {
             return OperationResult<ChatMessage>.Failure("Message text is required.");
         }
@@ -716,6 +718,7 @@ public sealed class ChatService
         }
 
         // Validar mídia se fornecida
+        MediaType? mediaType = null;
         if (mediaId.HasValue && mediaId.Value != Guid.Empty)
         {
             var mediaError = await ValidateChatMediaAsync(mediaId.Value, userId, conversation, cancellationToken);
@@ -723,15 +726,19 @@ public sealed class ChatService
             {
                 return OperationResult<ChatMessage>.Failure(mediaError);
             }
+
+            mediaType = (await _mediaAssetRepository.GetByIdAsync(mediaId.Value, cancellationToken))?.MediaType;
         }
 
-        var message = BuildTextMessage(conversationId, userId, text);
+        var message = string.IsNullOrWhiteSpace(text)
+            ? BuildMediaMessage(conversationId, userId)
+            : BuildTextMessage(conversationId, userId, text);
         await _messageRepository.AddAsync(message, cancellationToken);
 
         // Criar MediaAttachment se mídia foi fornecida
         await PersistMessageMediaAttachmentAsync(mediaId, message.Id, cancellationToken);
 
-        await UpdateConversationStatsAsync(conversationId, message, userId, cancellationToken);
+        await UpdateConversationStatsAsync(conversationId, message, userId, cancellationToken, MediaPreviewFor(mediaType));
 
         await _unitOfWork.CommitAsync(cancellationToken);
         return OperationResult<ChatMessage>.Success(message);
@@ -856,6 +863,32 @@ public sealed class ChatService
         return null;
     }
 
+    /// <summary>Prévia de mensagem só com foto na caixa de entrada.</summary>
+    public const string MediaPreview = "📷";
+
+    /// <summary>Prévia de mensagem só com áudio na caixa de entrada.</summary>
+    public const string AudioPreview = "🎤";
+
+    private static string? MediaPreviewFor(MediaType? type) => type switch
+    {
+        MediaType.Image => MediaPreview,
+        MediaType.Audio => AudioPreview,
+        _ => null,
+    };
+
+    private static ChatMessage BuildMediaMessage(Guid conversationId, Guid userId) =>
+        new(
+            Guid.NewGuid(),
+            conversationId,
+            userId,
+            MessageContentType.Media,
+            text: null,
+            payloadJson: null,
+            DateTime.UtcNow,
+            editedAtUtc: null,
+            deletedAtUtc: null,
+            deletedByUserId: null);
+
     private static ChatMessage BuildTextMessage(Guid conversationId, Guid userId, string text)
     {
         return new ChatMessage(
@@ -896,13 +929,15 @@ public sealed class ChatService
         Guid conversationId,
         ChatMessage message,
         Guid userId,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        string? mediaPreview = null)
     {
         // Atualizar stats (upsert)
         var existingStats = await _statsRepository.GetAsync(conversationId, cancellationToken);
         var newCount = (existingStats?.MessageCount ?? 0) + 1;
+        // Só foto ou só áudio: a prévia da caixa de entrada mostra o ícone (independe do idioma).
         var preview = message.Text is null
-            ? null
+            ? (message.ContentType == MessageContentType.Media ? mediaPreview : null)
             : (message.Text.Length <= 200 ? message.Text : message.Text[..200]);
 
         await _statsRepository.UpsertAsync(

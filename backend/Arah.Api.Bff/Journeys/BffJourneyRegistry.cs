@@ -425,7 +425,7 @@ public static class BffJourneyRegistry
                 new("direct", "POST", "Abre (ou devolve) a conversa direta. Body: territoryId, userId."),
                 new("conversations/{conversationId}", "GET", "Detalhe da conversa."),
                 new("conversations/{conversationId}/messages", "GET", "Mensagens da conversa. Query: pageNumber, pageSize."),
-                new("conversations/{conversationId}/messages", "POST", "Envia mensagem. Body: content."),
+                new("conversations/{conversationId}/messages", "POST", "Envia mensagem. Body: text e mediaId (uma foto, opcional; só a foto também vale)."),
                 new("conversations/{conversationId}/participants", "GET", "Participantes da conversa."),
                 new("conversations/{conversationId}/participants", "POST", "Adiciona participante."),
                 new("conversations/{conversationId}/read", "POST", "Marca como lida.")

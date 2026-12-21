@@ -60,11 +60,12 @@ class ChatRepository {
   Future<ChatMessage> sendMessage({
     required String conversationId,
     required String text,
+    String? mediaId,
   }) async {
     final response = await _client.post(
       'chat',
       'conversations/$conversationId/messages',
-      body: {'text': text},
+      body: {'text': text, if (mediaId != null) 'mediaId': mediaId},
     );
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw ApiException('HTTP ${response.statusCode}', statusCode: response.statusCode);

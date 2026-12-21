@@ -1,0 +1,101 @@
+id: F66-modelo-economico
+version: "0.1.0"
+title: "Modelo econômico em duas camadas e parceiro local"
+owner: backend
+status: draft
+phase: FASE66
+
+intent: |
+  Garantir a receita mínima da plataforma em todo território, dar ao território uma camada própria
+  e transparente, e trocar o implementador (sem destinatário) por parceiros locais que ganham pelos
+  negócios que trazem. Decisão em ADR-027 (aceita em 2026-12-21: plataforma 4% + território 3%).
+
+decisions_pending:
+  - id: D1
+    question: "Valores padrão das duas camadas e do parceiro"
+    decision: "Plataforma 4% (global) e território 0% a 10%, padrão 3%. Parceiro recebe 50% da camada do território dos negócios que trouxe, por 12 meses. Aprovado pelo fundador em 2026-12-21."
+    status: decided
+  - id: D2
+    question: "CNPJ da plataforma e conta de recebimento no provedor"
+    status: open
+  - id: D3
+    question: "Guarda do fundo do território pela plataforma até haver pessoa jurídica local (parecer jurídico e contábil)"
+    status: open
+  - id: D4
+    question: "Período sem camada da plataforma para lojas novas (sim/não, limite)"
+    status: open
+  - id: D5
+    question: "Formato do Loja+: desconto na camada da plataforma (metade, 2%) ou ferramentas sem desconto"
+    status: open
+
+acceptance:
+  - id: AC-1
+    when: "Quando uma venda é cotada num território sem configuração de taxa"
+    then: "o sistema deve aplicar os padrões globais (plataforma 4% + território 3%) e nunca taxa zero"
+    status: pending
+  - id: AC-2
+    when: "Quando a curadoria altera a taxa do território"
+    then: "o sistema deve aceitar só 0% a 10% na camada do território e recusar qualquer alteração da camada da plataforma com 403"
+    status: pending
+  - id: AC-3
+    when: "Quando a administração altera a camada da plataforma"
+    then: "o sistema deve registrar a vigência futura (mínimo 60 dias) e aplicá-la a todos os territórios na data"
+    status: pending
+  - id: AC-4
+    when: "Quando uma venda é paga"
+    then: "o split registrado deve ter as linhas platform, territory_fund e (se houver vínculo ativo) partner, somando a taxa total; nenhuma linha implementer"
+    status: pending
+  - id: AC-5
+    when: "Quando existem transações registradas antes da migração"
+    then: "o sistema deve manter nelas a regra e o split originais"
+    status: pending
+  - id: AC-6
+    when: "Quando alguém consulta territories/{id}/market-fees"
+    then: "a resposta pública deve trazer platformPercent, territoryPercent, partnerShareOfTerritoryPercent e a data da última mudança"
+    status: pending
+  # Onda 2 — parceiro local e fundo
+  - id: AC-7
+    when: "Quando um parceiro convida uma loja e o dono da loja confirma"
+    then: "o sistema deve criar o vínculo com validade de 12 meses e listá-lo publicamente no território"
+    status: pending
+  - id: AC-8
+    when: "Quando o dono da loja desfaz o vínculo ou ele vence"
+    then: "as vendas seguintes devem mandar a camada inteira do território para o fundo"
+    status: pending
+  - id: AC-9
+    when: "Quando um curador que é parceiro participa de decisão sobre loja que ele atende"
+    then: "o sistema deve impedir o voto dele naquela decisão"
+    status: pending
+  - id: AC-10
+    when: "Quando alguém abre o painel de transparência do território"
+    then: "o sistema deve mostrar arrecadação do mês por camada, saldo do fundo, usos aprovados e a lista de parceiros"
+    status: pending
+  # Onda 3 — completar as fontes
+  - id: AC-11
+    when: "Quando hospedagem, bem-estar ou compra coletiva por loja têm pagamento pelo app"
+    then: "a cotação deve usar a mesma regra de duas camadas"
+    status: pending
+  - id: AC-12
+    when: "Quando a loja tem Loja+ ativa"
+    then: "a camada da plataforma nas vendas dela deve ser a metade da padrão (2%) e a mensalidade dividida R$ 30 plataforma / R$ 10 território"
+    status: pending
+  - id: AC-13
+    when: "Quando uma compra coletiva é organizada por morador sem lucro"
+    then: "nenhuma das duas camadas deve ser cobrada; só o custo do pagamento"
+    status: pending
+
+harness:
+  commands:
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~FeeSplit"
+  scripts: []
+  agents:
+    - backend
+    - solutions-architect
+
+links:
+  adr: docs/architecture/adrs/ADR-027-modelo-economico-duas-camadas.md
+  phase: docs/backlog-api/FASE66.md
+  supersedes:
+    - "FASE55 princípio 5 (split prioriza implementador)"
+    - "FASE57 Cockpit do implementador (vira painel do parceiro)"
+    - "FASE60 App do implementador (vira painel do parceiro)"

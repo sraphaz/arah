@@ -181,6 +181,7 @@
 | [ADR-024-world-monitor-rest-mvp-mcp-agents](docs/architecture/adrs/ADR-024-world-monitor-rest-mvp-mcp-agents.md) | - | - |
 | [ADR-025-territorial-expansion-managed-cells](docs/architecture/adrs/ADR-025-territorial-expansion-managed-cells.md) | - | - |
 | [ADR-026-navegacao-territorio-vivo](docs/architecture/adrs/ADR-026-navegacao-territorio-vivo.md) | - | - |
+| [ADR-027-modelo-economico-duas-camadas](docs/architecture/adrs/ADR-027-modelo-economico-duas-camadas.md) | - | - |
 | [README](docs/architecture/adrs/README.md) | - | - |
 | [README](docs/architecture/diagrams/README.md) | - | - |
 | [Kanban sem título 1](docs/archive/Kanban sem título 1.md) | - | - |
@@ -321,6 +322,7 @@
 | [FASE61](docs/backlog-api/FASE61.md) | - | - |
 | [FASE62](docs/backlog-api/FASE62.md) | - | - |
 | [FASE63](docs/backlog-api/FASE63.md) | - | - |
+| [FASE66](docs/backlog-api/FASE66.md) | - | - |
 | [FASE7](docs/backlog-api/FASE7.md) | - | - |
 | [FASE8](docs/backlog-api/FASE8.md) | - | - |
 | [FASE9](docs/backlog-api/FASE9.md) | - | - |

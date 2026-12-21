@@ -10,6 +10,9 @@
 
 ---
 
+> **Revisão (2026-12-21)**: a [ADR-027](../architecture/adrs/ADR-027-modelo-economico-duas-camadas.md) (aceita em 2026-12-21) substitui o implementador por **parceiros locais**. Com a aprovação, esta fase vira a visão leve do **painel do parceiro** no app. Ver [FASE66](./FASE66.md).
+
+
 ## Objetivo
 
 Visão **leve** no app mobile para implementadores: repasse do mês, alertas de onboarding, atalho ao painel de transparência e saúde básica da rede — sem replicar o cockpit web.

@@ -130,4 +130,20 @@ void main() {
     final hits = await c.read(territorySearchProvider((territoryId: 't1', query: 'cafe')).future);
     expect(hits.where((h) => h.kind == SearchHitKind.product).map((h) => h.title), ['Café do sítio']);
   });
+
+  test('pedido que vem nas duas listas aparece uma vez', () async {
+    final c = _container(projects: _Projects(), demands: _SameDemand());
+    final hits = await c.read(territorySearchProvider((territoryId: 't1', query: 'carona')).future);
+    expect(hits.where((h) => h.id == 'd1'), hasLength(1));
+  });
+}
+
+class _SameDemand implements DemandsRepository {
+  @override
+  Future<DemandPage> list(String territoryId, {bool mine = false, int page = 1, String? direction}) async => DemandPage(
+        items: [Demand(id: 'd1', territoryId: territoryId, kind: 'Item', title: 'Carona para as mudas', creatorId: 'u1')],
+      );
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

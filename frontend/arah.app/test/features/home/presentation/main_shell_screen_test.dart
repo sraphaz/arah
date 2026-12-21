@@ -1,6 +1,7 @@
 import 'package:arah_app/core/geo/geo_location_provider.dart';
 import 'package:arah_app/core/providers/territory_provider.dart';
 import 'package:arah_app/core/theme/app_theme.dart';
+import 'package:arah_app/features/feed/presentation/providers/feed_context_provider.dart';
 import 'package:arah_app/features/feed/presentation/providers/feed_provider.dart';
 import 'package:arah_app/features/home/presentation/providers/territory_attention_providers.dart';
 import 'package:arah_app/features/home/presentation/screens/main_shell_screen.dart';
@@ -89,6 +90,7 @@ Widget _buildApp() {
           .overrideWith((ref) => _FakeGeoLocationNotifier()),
       upcomingEventsProvider('t1').overrideWith((ref) async => const []),
       openVotingsProvider('t1').overrideWith((ref) async => const []),
+      feedContextItemsProvider('t1').overrideWith((ref) => const []),
       feedNotifierProvider('t1')
           .overrideWith((ref) => _FakeFeedNotifier(ref, items)),
       membershipProvider.overrideWith(

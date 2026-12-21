@@ -6622,4 +6622,40 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get createSell => 'Vender no mercado';
+
+  @override
+  String get feedCtxEvent => 'Evento';
+
+  @override
+  String get feedCtxVoting => 'Votação';
+
+  @override
+  String get feedCtxGroupBuy => 'Compra coletiva';
+
+  @override
+  String get feedCtxNeed => 'Pedido';
+
+  @override
+  String get feedCtxOffer => 'Oferta';
+
+  @override
+  String get feedCtxTrade => 'Troca';
+
+  @override
+  String get feedCtxActParticipate => 'Participar';
+
+  @override
+  String get feedCtxActVote => 'Votar';
+
+  @override
+  String get feedCtxActJoinBuy => 'Entrar na compra';
+
+  @override
+  String get feedCtxActHelp => 'Posso ajudar';
+
+  @override
+  String get feedCtxActInterest => 'Tenho interesse';
+
+  @override
+  String get feedCtxActTrade => 'Propor troca';
 }

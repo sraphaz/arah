@@ -11,7 +11,7 @@
 **Onboarding parity mobile**: ✅ CI `0,46%` (limite 1%); mapa porta o `MapCanvas` do handoff
 **MainShell + Feed parity mobile**: ✅ visualmente no nível do handoff; gate com limite global de 3% + limites por região (top bar, filtros, banner, primeiro post, barra inferior)  
 **Design system do app**: ✅ tokens gerados de `design-system/tokens`, tema, componentes e `ArahPage`; gate contra estilo à mão ([DESIGN_SYSTEM_APP](./frontend/flutter/DESIGN_SYSTEM_APP.md))  
-**Abas principais (ADR-026)**: ✅ Feed, Explorar, Criar (folha de intenção), Território (Meu Território: precisa de você, intenções e diretório completo em /services) e Perfil  
+**Abas principais (ADR-026)**: ✅ Feed, Explorar, Criar (folha de intenção), Território (Meu Território: precisa de você, intenções e diretório completo em /services) e Perfil; o feed intercala cartões de eventos, votações, compras coletivas e pedidos/ofertas/trocas do território  
 **Assinaturas (UX)**: 🔄 planos em cards e "Apoiar o território" do `SubscriptionsScreen`; cupom validado antes de assinar  
 **Mercado (UX)**: 🔄 busca em grade e seletor em blocos do `MarketScreen`; detalhe do produto com avaliações e perguntar ao vendedor (com a resposta da loja)  
 **Fundação de territórios (FASE14, app + API)**: 🔄 1ª entrega. A primeira pessoa dentro do contorno funda o território (residência verificada e curadoria provisória até o mínimo de moradores ou o prazo, configuráveis). A conferência de residência usa o contorno do IBGE, e há um território por município. Ao fechar, a eleição de curadoria dá a curadoria aos mais votados e encerra a fundação. O território fundado já nasce com avisos, eventos, mercado, fotos e conexões ligados  
@@ -165,7 +165,7 @@ Legenda: ✅ pronto no código (com testes) · 🔄 1ª entrega no ar, com próx
 - **Login parity mobile**: ✅ CI `0,70%` (limite 1%)
 - **Onboarding parity mobile**: ✅ CI `0,46%` (limite 1%); mapa porta o `MapCanvas` do handoff
 - **MainShell + Feed parity mobile**: ✅ visualmente no nível do handoff; gate com limite global de 3% + limites por região (top bar, filtros, banner, primeiro post, barra inferior)
-- **Abas principais (ADR-026)**: ✅ Feed, Explorar, Criar (folha de intenção), Território (Meu Território: precisa de você, intenções e diretório completo em /services) e Perfil
+- **Abas principais (ADR-026)**: ✅ Feed, Explorar, Criar (folha de intenção), Território (Meu Território: precisa de você, intenções e diretório completo em /services) e Perfil; o feed intercala cartões de eventos, votações, compras coletivas e pedidos/ofertas/trocas do território
 - **Telas secundárias (UX onda 1)**: 🔄 fundo do tema, cabeçalho de voltar do handoff, textos e estados vazios; ondas 2 (telas principais) e 3 (funcionalidades que faltam) pendentes
 - **Configurações (app)**: ✅ editar perfil com foto, idioma do app (pt/en), privacidade das conexões, LGPD e termos
 

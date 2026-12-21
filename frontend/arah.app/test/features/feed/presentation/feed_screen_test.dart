@@ -1,5 +1,6 @@
 import 'package:arah_app/core/providers/territory_provider.dart';
 import 'package:arah_app/core/theme/app_theme.dart';
+import 'package:arah_app/features/feed/presentation/providers/feed_context_provider.dart';
 import 'package:arah_app/features/feed/presentation/providers/feed_provider.dart';
 import 'package:arah_app/features/feed/presentation/screens/feed_screen.dart';
 import 'package:arah_app/features/membership/data/models/membership_info.dart';
@@ -30,6 +31,7 @@ class _FakeMembershipNotifier extends MembershipNotifier {
 }
 
 Widget _buildApp({
+  List<FeedContextItem> contextItems = const [],
   MediaQueryData? mediaQuery,
   List<dynamic>? items,
   bool hasMore = false,
@@ -119,6 +121,7 @@ Widget _buildApp({
           ),
         ],
       ),
+      feedContextItemsProvider('t1').overrideWith((ref) => contextItems),
       feedNotifierProvider('t1').overrideWith(
         (ref) => _FakeFeedNotifier(ref, feedItems, hasMore: hasMore),
       ),
@@ -292,5 +295,78 @@ void main() {
 
     expect(find.byIcon(Icons.more_horiz), findsOneWidget);
     expect(find.text('Alerta'), findsOneWidget);
+  });
+
+  testWidgets('FeedScreen intercala cartões contextuais com verbo próprio',
+      (tester) async {
+    // Viewport alto para todos os itens estarem montados e comparáveis.
+    tester.view.physicalSize = const Size(780, 12000);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+
+    Map<String, dynamic> post(int n) => {
+          'post': {
+            'id': 'p$n',
+            'title': 'Publicação $n',
+            'content': 'Texto $n',
+            'type': 'general',
+            'visibility': 'Public',
+            'createdAtUtc': DateTime.now()
+                .toUtc()
+                .subtract(Duration(hours: n))
+                .toIso8601String(),
+          },
+          'counts': {'likes': 0, 'comments': 0, 'shares': 0},
+          'userInteractions': {'liked': false, 'shared': false},
+          'metadata': {'canDelete': false},
+          'author': {
+            'displayName': 'Vizinha $n',
+            'handle': 'vizinha$n',
+            'membership': 'MORADOR',
+          },
+          'media': <dynamic>[],
+        };
+
+    await tester.pumpWidget(_buildApp(
+      items: [for (var n = 1; n <= 6; n++) post(n)],
+      contextItems: [
+        FeedContextItem(
+          kind: FeedContextKind.event,
+          id: 'e1',
+          title: 'Mutirão de plantio na margem',
+          subtitle: 'Ponte Velha',
+          date: DateTime(2026, 12, 27, 8),
+          route: '/events?territoryId=t1',
+        ),
+        const FeedContextItem(
+          kind: FeedContextKind.groupBuy,
+          id: 'g1',
+          title: 'Adubo orgânico',
+          progress: 0.7,
+          progressLabel: '21/30 sacos',
+          route: '/group-buys/g1',
+        ),
+      ],
+    ));
+    await tester.pumpAndSettle();
+
+    double y(String text) => tester.getTopLeft(find.text(text)).dy;
+
+    // 1º cartão entre a 2ª e a 3ª publicação; 2º entre a 5ª e a 6ª.
+    expect(y('Mutirão de plantio na margem'), greaterThan(y('Publicação 2')));
+    expect(y('Mutirão de plantio na margem'), lessThan(y('Publicação 3')));
+    expect(y('Adubo orgânico'), greaterThan(y('Publicação 5')));
+    expect(y('Adubo orgânico'), lessThan(y('Publicação 6')));
+
+    expect(find.text('Evento'), findsOneWidget);
+    expect(find.text('Participar'), findsOneWidget);
+    expect(find.text('Entrar na compra'), findsOneWidget);
+    expect(find.text('21/30 sacos'), findsOneWidget);
+
+    // Com filtro ativo, só publicações.
+    await tester.tap(find.text('Vizinhança').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Mutirão de plantio na margem'), findsNothing);
+    expect(find.text('Adubo orgânico'), findsNothing);
   });
 }

@@ -6614,4 +6614,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get createSell => 'Sell at the market';
+
+  @override
+  String get feedCtxEvent => 'Event';
+
+  @override
+  String get feedCtxVoting => 'Vote';
+
+  @override
+  String get feedCtxGroupBuy => 'Group buy';
+
+  @override
+  String get feedCtxNeed => 'Request';
+
+  @override
+  String get feedCtxOffer => 'Offer';
+
+  @override
+  String get feedCtxTrade => 'Trade';
+
+  @override
+  String get feedCtxActParticipate => 'Join';
+
+  @override
+  String get feedCtxActVote => 'Vote';
+
+  @override
+  String get feedCtxActJoinBuy => 'Join the buy';
+
+  @override
+  String get feedCtxActHelp => 'I can help';
+
+  @override
+  String get feedCtxActInterest => 'I am interested';
+
+  @override
+  String get feedCtxActTrade => 'Propose a trade';
 }

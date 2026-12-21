@@ -1,7 +1,7 @@
 id: site-institucional
 version: "1.0.0"
 title: "Site público do Arah (GitHub Pages)"
-owner: design
+owner: web
 status: active
 phase: null
 
@@ -41,7 +41,7 @@ harness:
   commands: []
   scripts: []
   agents:
-    - design
+    - web
 
 links:
   docs:

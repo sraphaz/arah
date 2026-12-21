@@ -18,6 +18,6 @@ a:focus-visible{outline:3px solid #E8A06A;outline-offset:3px}
 <p>O site do Arah mudou. A wiki e o portal antigos foram descontinuados; o código e a documentação técnica estão no GitHub.</p>
 <a id="inicio" href="/">Ir para o início</a>
 </main>
-<script>if(location.pathname.indexOf('/arah/')===0)document.getElementById('inicio').href='/arah/';</script>
+<script>if(/\.github\.io$/.test(location.hostname))document.getElementById('inicio').href='/arah/';</script>
 </body>
 </html>

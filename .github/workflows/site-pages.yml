@@ -20,7 +20,8 @@ permissions:
 
 concurrency:
   group: site-pages-${{ github.ref }}
-  cancel-in-progress: true
+  # Em main não cancela um deploy em andamento; em PR, cancela execuções antigas.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
@@ -47,6 +48,24 @@ jobs:
           done
           if grep -l '/_blob/\|\.dc\.html' *.html; then echo "restos do design no HTML"; fail=1; fi
           exit $fail
+      - name: Verificar âncoras (#id) dos links internos
+        run: |
+          python3 - <<'PY'
+          import re, glob, os, sys
+          os.chdir('site')
+          ids = {f: set(re.findall(r'\bid="([^"]+)"', open(f, encoding='utf-8').read())) for f in glob.glob('*.html')}
+          bad = []
+          for f in ids:
+              for href in re.findall(r'href="([^"]*#[^"]+)"', open(f, encoding='utf-8').read()):
+                  if ':' in href:
+                      continue
+                  page, frag = href.split('#', 1)
+                  page = page or f
+                  if page not in ids or frag not in ids[page]:
+                      bad.append(f'{f} → {href}')
+          print('\n'.join(bad) or 'âncoras ok')
+          sys.exit(1 if bad else 0)
+          PY
 
   deploy:
     needs: check

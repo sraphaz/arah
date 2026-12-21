@@ -24,6 +24,8 @@ import '../../../search/search_providers.dart';
 
 /// Pedidos e ofertas em aberto de outras pessoas, para "Oportunidades". Falha vira lista vazia.
 final territoryOpportunitiesProvider = FutureProvider.autoDispose.family<List<Demand>, String>((ref, territoryId) async {
+  // Recarrega quando um pedido muda (a aba fica viva no IndexedStack do shell).
+  ref.watch(demandsRevisionProvider);
   try {
     final page = await ref.watch(demandsRepositoryProvider).list(territoryId);
     return page.items.where((d) => d.isOpen && !d.isMine).take(3).toList();
@@ -46,7 +48,10 @@ final territoryProductsProvider =
 final territoryOpenAlertsProvider = FutureProvider.autoDispose.family<List<AlertItem>, String>((ref, territoryId) async {
   try {
     final items = await ref.watch(alertsRepositoryProvider).listAlerts(territoryId: territoryId);
-    return items.where((a) => a.status.toUpperCase() != 'RESOLVED' && a.status.toUpperCase() != 'CLOSED').take(2).toList();
+    // Estados do alerta: PENDING, VALIDATED, REJECTED. Rejeitado não é aviso; validado vem primeiro.
+    final live = items.where((a) => a.status.toUpperCase() != 'REJECTED').toList()
+      ..sort((a, b) => (a.status.toUpperCase() == 'VALIDATED' ? 0 : 1).compareTo(b.status.toUpperCase() == 'VALIDATED' ? 0 : 1));
+    return live.take(2).toList();
   } catch (_) {
     return const [];
   }

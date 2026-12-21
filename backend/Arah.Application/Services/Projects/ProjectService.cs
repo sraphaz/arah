@@ -148,16 +148,25 @@ public sealed class ProjectService
         }
         else
         {
-            // Destaques e "meus" ordenam em memória sobre o território (limite de varredura).
-            var all = await _projects.ListByTerritoryAsync(territoryId, 0, ScanLimit, cancellationToken);
             IEnumerable<Project> ordered;
             if (filter == ProjectListFilter.Mine)
             {
+                // "Meus" parte dos projetos da pessoa, sem depender do limite de varredura do território.
                 var mine = await _projects.ListProjectIdsForUserAsync(territoryId, userId, cancellationToken);
-                ordered = all.Where(p => mine.Contains(p.Id));
+                var projects = new List<Project>();
+                foreach (var id in mine)
+                {
+                    var project = await _projects.GetByIdAsync(id, cancellationToken);
+                    if (project is not null && project.TerritoryId == territoryId && !project.HiddenByModeration)
+                        projects.Add(project);
+                }
+
+                ordered = projects.OrderByDescending(p => p.UpdatedAtUtc).ThenBy(p => p.Id);
             }
             else
             {
+                // Destaques ordenam em memória os abertos do território (limite de varredura).
+                var all = await _projects.ListByTerritoryAsync(territoryId, 0, ScanLimit, cancellationToken);
                 var open = all.Where(p => p.IsOpen).ToList();
                 var recent = await _projects.CountRecentParticipantsAsync(
                     open.Select(p => p.Id).ToList(), DateTime.UtcNow.AddDays(-30), cancellationToken);
@@ -201,9 +210,11 @@ public sealed class ProjectService
         if (await _projects.TryAddParticipantAsync(new ProjectParticipant(project.Id, userId, ProjectRole.Participant, now), cancellationToken))
         {
             var participants = await _projects.ListParticipantsAsync(project.Id, cancellationToken);
-            if (participants.Count >= Project.ParticipantsToActivate && project.Activate(now))
+            if (participants.Count >= Project.ParticipantsToActivate
+                && await _projects.TryActivateAsync(project.Id, now, cancellationToken))
             {
-                await _projects.UpdateAsync(project, cancellationToken);
+                // A escrita condicional garante que só esta entrada ativa e avisa.
+                project.Activate(now);
                 await HistoryAsync(project.Id, userId, "Projeto ativo", cancellationToken);
                 foreach (var p in participants)
                 {
@@ -315,10 +326,9 @@ public sealed class ProjectService
             var need = await _projects.GetNeedAsync(needId, cancellationToken);
             if (need is null || need.ProjectId != project.Id)
                 throw new KeyNotFoundException("Need not found.");
-            var commitments = await _projects.ListCommitmentsAsync(project.Id, cancellationToken);
-            if (commitments.Any(c => c.NeedId == needId && c.IsOpen))
+            // A remoção só acontece sem compromisso em aberto, na mesma escrita.
+            if (!await _projects.RemoveNeedAsync(needId, cancellationToken))
                 throw new InvalidOperationException("This need has open commitments.");
-            await _projects.RemoveNeedAsync(needId, cancellationToken);
             return Trim($"Necessidade removida: {need.Title}");
         }, cancellationToken);
 

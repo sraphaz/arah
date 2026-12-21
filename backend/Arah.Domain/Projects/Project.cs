@@ -72,8 +72,11 @@ public sealed class Project
     public void Edit(string title, string goal, ProjectArea area, DateTime nowUtc)
     {
         if (!Enum.IsDefined(area)) throw new ArgumentException("Invalid area.", nameof(area));
-        Title = ValidTitle(title);
-        Goal = ValidGoal(goal);
+        // Valida tudo antes de mudar: uma recusa não deixa o projeto pela metade.
+        var validTitle = ValidTitle(title);
+        var validGoal = ValidGoal(goal);
+        Title = validTitle;
+        Goal = validGoal;
         Area = area;
         UpdatedAtUtc = nowUtc;
     }

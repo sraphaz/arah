@@ -34,6 +34,15 @@ public sealed class InMemoryProjectRepository : IProjectRepository
         return Task.CompletedTask;
     }
 
+    public Task<bool> TryActivateAsync(Guid projectId, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            var project = _store.Projects.FirstOrDefault(p => p.Id == projectId);
+            return Task.FromResult(project is not null && project.Activate(nowUtc));
+        }
+    }
+
     public Task<IReadOnlyList<Project>> ListByTerritoryAsync(Guid territoryId, int skip, int take, CancellationToken cancellationToken)
     {
         lock (Gate)
@@ -162,7 +171,11 @@ public sealed class InMemoryProjectRepository : IProjectRepository
 
     public Task<bool> RemoveNeedAsync(Guid needId, CancellationToken cancellationToken)
     {
-        lock (Gate) return Task.FromResult(_store.ProjectNeeds.RemoveAll(n => n.Id == needId) > 0);
+        lock (Gate)
+        {
+            if (_store.ProjectCommitments.Any(c => c.NeedId == needId && c.IsOpen)) return Task.FromResult(false);
+            return Task.FromResult(_store.ProjectNeeds.RemoveAll(n => n.Id == needId) > 0);
+        }
     }
 
     public Task<ProjectNeed?> GetNeedAsync(Guid needId, CancellationToken cancellationToken)

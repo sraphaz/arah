@@ -50,6 +50,17 @@ public sealed class PostgresProjectRepository : IProjectRepository
             p => BindProject(p, project),
             cancellationToken);
 
+    public async Task<bool> TryActivateAsync(Guid projectId, DateTime nowUtc, CancellationToken cancellationToken) =>
+        // Forming = 1 → Active = 2; entre entradas simultâneas, só uma muda a linha.
+        await ExecuteAsync(
+            """UPDATE projects SET "Status" = 2, "UpdatedAtUtc" = @now WHERE "Id" = @id AND "Status" = 1;""",
+            p =>
+            {
+                p.AddWithValue("id", projectId);
+                p.AddWithValue("now", Utc(nowUtc));
+            },
+            cancellationToken) == 1;
+
     public Task<IReadOnlyList<Project>> ListByTerritoryAsync(Guid territoryId, int skip, int take, CancellationToken cancellationToken) =>
         QueryProjectsAsync(
             $"""
@@ -204,7 +215,14 @@ public sealed class PostgresProjectRepository : IProjectRepository
             cancellationToken);
 
     public async Task<bool> RemoveNeedAsync(Guid needId, CancellationToken cancellationToken) =>
-        await ExecuteAsync("DELETE FROM project_needs WHERE \"Id\" = @id;", p => p.AddWithValue("id", needId), cancellationToken) == 1;
+        // Uma instrução só: não apaga se houver compromisso em aberto (Offered = 1, Confirmed = 2).
+        await ExecuteAsync(
+            """
+            DELETE FROM project_needs n WHERE n."Id" = @id
+              AND NOT EXISTS (SELECT 1 FROM project_commitments c WHERE c."NeedId" = n."Id" AND c."Status" IN (1, 2));
+            """,
+            p => p.AddWithValue("id", needId),
+            cancellationToken) == 1;
 
     public async Task<ProjectNeed?> GetNeedAsync(Guid needId, CancellationToken cancellationToken) =>
         (await QueryAsync($"SELECT {NeedColumns} FROM project_needs WHERE \"Id\" = @id;",

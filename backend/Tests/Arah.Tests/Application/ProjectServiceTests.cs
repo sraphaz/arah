@@ -316,4 +316,63 @@ public sealed class ProjectServiceTests
         Assert.Equal(new[] { "notify:CommitmentOffered", "commit" }, offeredSteps);
         Assert.Equal(new[] { "notify:CommitmentConfirmed", "commit" }, log.Steps);
     }
+
+    [Fact]
+    public async Task List_PagesNear_AndMineIncludesFollowedProjects_AndFeaturedOnlyOpen()
+    {
+        var f = Create();
+        var creator = await MemberAsync(f, MembershipRole.Resident);
+        var first = await ProjectAsync(f, creator);
+        var second = await ProjectAsync(f, creator);
+        var visitor = await MemberAsync(f, MembershipRole.Visitor);
+        await f.Service.SetFollowingAsync(visitor, first.Id, true, CancellationToken.None);
+
+        var page1 = await f.Service.ListAsync(visitor, f.TerritoryId, ProjectListFilter.Near, 1, 1, CancellationToken.None);
+        var page2 = await f.Service.ListAsync(visitor, f.TerritoryId, ProjectListFilter.Near, 2, 1, CancellationToken.None);
+        var mine = await f.Service.ListAsync(visitor, f.TerritoryId, ProjectListFilter.Mine, 1, 20, CancellationToken.None);
+        var featured = await f.Service.ListAsync(visitor, f.TerritoryId, ProjectListFilter.Featured, 1, 20, CancellationToken.None);
+        var outsider = await f.Service.ListAsync(Guid.NewGuid(), f.TerritoryId, ProjectListFilter.Near, 1, 20, CancellationToken.None);
+
+        Assert.True(page1.HasMore);
+        Assert.False(page2.HasMore);
+        Assert.Equal(
+            new[] { first.Id, second.Id }.OrderBy(x => x),
+            page1.Items.Concat(page2.Items).Select(s => s.Project.Id).OrderBy(x => x));
+        Assert.Equal(new[] { first.Id }, mine.Items.Select(s => s.Project.Id));
+        Assert.True(mine.Items[0].IsFollowing);
+        Assert.Equal(2, featured.Items.Count);
+        Assert.All(featured.Items, s => Assert.True(s.Project.IsOpen));
+        Assert.Empty(outsider.Items);
+    }
+
+    [Fact]
+    public async Task Edit_WithInvalidGoal_LeavesTheTitleUntouched()
+    {
+        var f = Create();
+        var creator = await MemberAsync(f, MembershipRole.Resident);
+        var project = await ProjectAsync(f, creator);
+
+        var result = await f.Service.EditAsync(creator, project.Id, "Outro nome", new string('x', 5000), ProjectArea.Food, CancellationToken.None);
+        var detail = await f.Service.GetAsync(creator, project.Id, CancellationToken.None);
+
+        Assert.Equal(CommunityError.Invalid, result.Error);
+        Assert.Equal("Mutirão do Rio do Peixe", detail.Value!.Summary.Project.Title);
+    }
+
+    [Fact]
+    public async Task Activation_HappensOnce_EvenIfTheThirdJoinIsRepeated()
+    {
+        var f = Create();
+        var creator = await MemberAsync(f, MembershipRole.Resident);
+        var project = await ProjectAsync(f, creator);
+        var second = await MemberAsync(f, MembershipRole.Resident);
+        var third = await MemberAsync(f, MembershipRole.Resident);
+        var fourth = await MemberAsync(f, MembershipRole.Resident);
+
+        await f.Service.JoinAsync(second, project.Id, CancellationToken.None);
+        await f.Service.JoinAsync(third, project.Id, CancellationToken.None);
+        await f.Service.JoinAsync(fourth, project.Id, CancellationToken.None);
+
+        Assert.Equal(3, f.Bus.Events.Count(e => e.Kind == ProjectNotificationKind.Activated));
+    }
 }

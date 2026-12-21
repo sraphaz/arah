@@ -14,6 +14,9 @@ public interface IProjectRepository
     /// <summary>Grava título, objetivo, área, status, etapas e moderação.</summary>
     Task UpdateAsync(Project project, CancellationToken cancellationToken);
 
+    /// <summary>Formação → ativo numa escrita condicional: entre entradas simultâneas, só uma ativa.</summary>
+    Task<bool> TryActivateAsync(Guid projectId, DateTime nowUtc, CancellationToken cancellationToken);
+
     /// <summary>Projetos visíveis do território (não ocultos), atualizados mais recentemente primeiro.</summary>
     Task<IReadOnlyList<Project>> ListByTerritoryAsync(Guid territoryId, int skip, int take, CancellationToken cancellationToken);
 
@@ -37,6 +40,7 @@ public interface IProjectRepository
 
     Task AddNeedAsync(ProjectNeed need, CancellationToken cancellationToken);
     Task UpdateNeedAsync(ProjectNeed need, CancellationToken cancellationToken);
+    /// <summary>Remove a necessidade só se não houver compromisso em aberto (Offered/Confirmed); devolve se removeu.</summary>
     Task<bool> RemoveNeedAsync(Guid needId, CancellationToken cancellationToken);
     Task<ProjectNeed?> GetNeedAsync(Guid needId, CancellationToken cancellationToken);
     Task<IReadOnlyList<ProjectNeed>> ListNeedsAsync(Guid projectId, CancellationToken cancellationToken);

@@ -66,7 +66,7 @@ public sealed class ProjectsController : ControllerBase
         if (!string.IsNullOrWhiteSpace(request.Area) && !TryName(request.Area, out area))
             return BadRequest(new { error = "Invalid area." });
         if (!TrySteps(request.Steps, out var steps))
-            return BadRequest(new { error = "Invalid step status." });
+            return BadRequest(new { error = "Invalid steps." });
 
         var result = await _projects.CreateAsync(
             userId.Value,
@@ -128,7 +128,7 @@ public sealed class ProjectsController : ControllerBase
     public Task<IActionResult> ReplaceSteps(Guid projectId, [FromBody] ReplaceProjectStepsRequest request, CancellationToken cancellationToken)
     {
         if (!TrySteps(request.Steps, out var steps))
-            return Task.FromResult<IActionResult>(BadRequest(new { error = "Invalid step status." }));
+            return Task.FromResult<IActionResult>(BadRequest(new { error = "Invalid steps." }));
         return DetailAsync((u, ct) => _projects.ReplaceStepsAsync(u, projectId, steps, ct), cancellationToken);
     }
 
@@ -245,6 +245,13 @@ public sealed class ProjectsController : ControllerBase
         var list = new List<ProjectStep>();
         foreach (var step in requests ?? Array.Empty<ProjectStepRequest>())
         {
+            // Etapa nula no JSON ("steps": [null]) é pedido inválido, não erro do servidor.
+            if (step is null)
+            {
+                steps = Array.Empty<ProjectStep>();
+                return false;
+            }
+
             var status = ProjectStepStatus.Planned;
             if (!string.IsNullOrWhiteSpace(step.Status) && !TryName(step.Status, out status))
             {

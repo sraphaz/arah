@@ -91,7 +91,9 @@ test('Território leva ao projeto e o visitante oferece ajuda a uma necessidade'
 
   await tapCenter(page, page.getByText(/Oferecer ajuda/).first());
   await expect(body).toContainText('Só você e a organização veem o que você ofereceu.');
-  await tapCenter(page, page.getByText(/Oferecer ajuda/).last());
+  // Espera a folha terminar de subir: um toque durante a animação cai fora do botão.
+  await page.waitForTimeout(1000);
+  await tapCenter(page, page.getByRole('button', { name: /Oferecer ajuda/ }).last());
 
   await expect.poll(() => offers.length).toBe(1);
   expect(offers[0]).toMatchObject({ quantity: 1 });

@@ -378,6 +378,11 @@ class _MediaPickerFieldState extends State<MediaPickerField> {
     }
     final bytes = keepBytes ? await file.readAsBytes() : null;
     if (!mounted) return;
+    // Conferido de novo depois da leitura: duas escolhas seguidas não passam do limite do formulário.
+    if (widget.draft.items.length >= widget.maxItems) {
+      showErrorSnackBar(context, l10n.mediaPhotosLimit(widget.maxItems));
+      return;
+    }
     final rejection = widget.draft.add(
       MediaDraftItem.local(fileName: file.name, mimeType: mime, bytes: bytes, filePath: file.path),
       sizeBytes: size,

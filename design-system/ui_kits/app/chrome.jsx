@@ -58,13 +58,13 @@ const topIconBtn = {
 const iconBtn = topIconBtn;
 window.iconBtn = iconBtn;
 
-// Bottom nav — 5 tabs. Center "Publicar" is an elevated gradient action.
+// Bottom nav — 5 tabs (ADR-026). Center "Criar" is an elevated gradient action.
 function BottomNav({ active, onNav }) {
   const tabs = [
     { id: 'feed', icon: 'eco', label: 'Feed' },
     { id: 'explore', icon: 'explore', label: 'Explorar' },
-    { id: 'post', icon: 'add', label: 'Publicar', center: true },
-    { id: 'services', icon: 'grid_view', label: 'Serviços' },
+    { id: 'post', icon: 'add', label: 'Criar', center: true },
+    { id: 'services', icon: 'forest', label: 'Território' },
     { id: 'profile', icon: 'person', label: 'Perfil' },
   ];
   return (

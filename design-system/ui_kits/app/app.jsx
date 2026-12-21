@@ -131,7 +131,7 @@ function App() {
   }
 
   // ---- Main shell tabs ----
-  const titles = { explore: 'Explorar', post: 'Publicar', services: 'Serviços do território', profile: 'Perfil' };
+  const titles = { explore: 'Explorar', post: 'Publicar', services: 'Meu Território', profile: 'Perfil' };
   let body, header;
   if (tab === 'feed') {
     header = { kind: 'territory' };

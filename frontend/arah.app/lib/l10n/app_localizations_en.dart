@@ -6521,4 +6521,97 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mapFilterEvents => 'Events';
+
+  @override
+  String get navCreate => 'Create';
+
+  @override
+  String get navTerritory => 'Territory';
+
+  @override
+  String get myTerritoryTitle => 'My Territory';
+
+  @override
+  String get myTerritoryIntroPrefix => 'What is happening in ';
+
+  @override
+  String get myTerritoryIntroSuffix => ' and how you can help.';
+
+  @override
+  String get myTerritoryIntro => 'What is happening in the territory and how you can help.';
+
+  @override
+  String get intentCooperate => 'Cooperate';
+
+  @override
+  String get intentTrade => 'Trade and buy';
+
+  @override
+  String get intentCare => 'Care';
+
+  @override
+  String get intentParticipate => 'Participate';
+
+  @override
+  String get needsYouTitle => 'Needs you';
+
+  @override
+  String get needsYouEmptyTitle => 'Nothing needs help right now';
+
+  @override
+  String get needsYouEmptyText => 'Ask or offer something: neighbours reply.';
+
+  @override
+  String get needsYouAskOrOffer => 'Ask or offer';
+
+  @override
+  String get needsYouEventMeta => 'Event · confirm attendance';
+
+  @override
+  String get needsYouVotingMeta => 'Open voting · your vote counts';
+
+  @override
+  String get allFeaturesTitle => 'All features';
+
+  @override
+  String get allFeaturesHint => 'The full directory, to go straight to what you need.';
+
+  @override
+  String get createSheetTitle => 'What do you want to do?';
+
+  @override
+  String get createShareTitle => 'Share a moment';
+
+  @override
+  String get createShareHint => 'Photo or text';
+
+  @override
+  String get createOfferTitle => 'Offer something';
+
+  @override
+  String get createOfferHint => 'Give, lend or offer what you do';
+
+  @override
+  String get createAskTitle => 'Ask for something';
+
+  @override
+  String get createAskHint => 'Neighbours reply';
+
+  @override
+  String get createGroupOrganize => 'Organize';
+
+  @override
+  String get createGroupTrade => 'Trade and sell';
+
+  @override
+  String get createIntentEvent => 'Event';
+
+  @override
+  String get createProposal => 'Community proposal';
+
+  @override
+  String get createTrade => 'Trade';
+
+  @override
+  String get createSell => 'Sell at the market';
 }

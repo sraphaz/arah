@@ -1,0 +1,143 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/design_system.dart';
+import '../../../../l10n/app_localizations.dart';
+
+/// Ação central "Criar" (redesign B, ADR-026): a pessoa diz o que quer fazer
+/// antes de cair num formulário. As três intenções principais vêm primeiro;
+/// organizar e trocar ficam num segundo nível (revelação progressiva).
+///
+/// Cada opção leva a uma jornada que já existe; [onShare] abre o compositor
+/// de publicação da própria aba.
+Future<void> showCreateIntentSheet(
+  BuildContext context, {
+  required VoidCallback onShare,
+  String? territoryId,
+}) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    builder: (sheetContext) => CreateIntentSheet(
+      territoryId: territoryId,
+      onSelect: (intent) {
+        Navigator.of(sheetContext).pop();
+        _open(context, intent, onShare: onShare, territoryId: territoryId);
+      },
+    ),
+  );
+}
+
+/// Intenções da folha "Criar".
+enum CreateIntent { share, offer, ask, event, proposal, trade, sell }
+
+void _open(
+  BuildContext context,
+  CreateIntent intent, {
+  required VoidCallback onShare,
+  String? territoryId,
+}) {
+  final tid = territoryId ?? '';
+  switch (intent) {
+    case CreateIntent.share:
+      onShare();
+    case CreateIntent.offer:
+    case CreateIntent.ask:
+      context.push('/demands');
+    case CreateIntent.event:
+      context.push(tid.isEmpty ? '/events' : '/events?territoryId=$tid');
+    case CreateIntent.proposal:
+      context.push('/governance/new');
+    case CreateIntent.trade:
+      context.push('/trades');
+    case CreateIntent.sell:
+      context.push('/marketplace');
+  }
+}
+
+class CreateIntentSheet extends StatelessWidget {
+  const CreateIntentSheet({super.key, required this.onSelect, this.territoryId});
+
+  final ValueChanged<CreateIntent> onSelect;
+  final String? territoryId;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final primary = <(CreateIntent, String, String, String, ArahTone)>[
+      (CreateIntent.share, 'photo_camera', l10n.createShareTitle, l10n.createShareHint, ArahTone.canopy),
+      (CreateIntent.offer, 'redeem', l10n.createOfferTitle, l10n.createOfferHint, ArahTone.alert),
+      (CreateIntent.ask, 'volunteer_activism', l10n.createAskTitle, l10n.createAskHint, ArahTone.water),
+    ];
+    final organize = <(CreateIntent, String, String)>[
+      (CreateIntent.event, 'event', l10n.createIntentEvent),
+      (CreateIntent.proposal, 'how_to_vote', l10n.createProposal),
+    ];
+    final trade = <(CreateIntent, String, String)>[
+      (CreateIntent.trade, 'handshake', l10n.createTrade),
+      (CreateIntent.sell, 'storefront', l10n.createSell),
+    ];
+
+    Widget group(String title, List<(CreateIntent, String, String)> items) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(ArahSpace.page, ArahSpace.lg, ArahSpace.page, 0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: context.type.meta),
+            const SizedBox(height: ArahSpace.sm),
+            Wrap(
+              spacing: ArahSpace.sm,
+              runSpacing: ArahSpace.sm,
+              children: [
+                for (final (intent, symbol, label) in items)
+                  ArahChip(
+                    key: ValueKey('create-intent-${intent.name}'),
+                    label: label,
+                    symbol: symbol,
+                    onTap: () => onSelect(intent),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
+
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.only(bottom: ArahSpace.xl),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(ArahSpace.page, 0, ArahSpace.page, ArahSpace.md),
+              child: Semantics(
+                header: true,
+                child: Text(l10n.createSheetTitle, style: context.type.section),
+              ),
+            ),
+            for (final (intent, symbol, title, hint, tone) in primary)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(ArahSpace.page, 0, ArahSpace.page, ArahSpace.sm),
+                child: ArahListItem(
+                  key: ValueKey('create-intent-${intent.name}'),
+                  leading: ArahIconTile(symbol: symbol, tone: tone),
+                  title: title,
+                  subtitle: hint,
+                  trailing: const ArahChevron(),
+                  onTap: () => onSelect(intent),
+                ),
+              ),
+            group(l10n.createGroupOrganize, organize),
+            group(l10n.createGroupTrade, trade),
+          ],
+        ),
+      ),
+    );
+  }
+}

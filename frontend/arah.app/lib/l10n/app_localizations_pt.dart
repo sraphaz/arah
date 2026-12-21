@@ -6529,4 +6529,97 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get mapFilterEvents => 'Eventos';
+
+  @override
+  String get navCreate => 'Criar';
+
+  @override
+  String get navTerritory => 'Território';
+
+  @override
+  String get myTerritoryTitle => 'Meu Território';
+
+  @override
+  String get myTerritoryIntroPrefix => 'O que está acontecendo em ';
+
+  @override
+  String get myTerritoryIntroSuffix => ' e como você pode ajudar.';
+
+  @override
+  String get myTerritoryIntro => 'O que está acontecendo no território e como você pode ajudar.';
+
+  @override
+  String get intentCooperate => 'Cooperar';
+
+  @override
+  String get intentTrade => 'Trocar e comprar';
+
+  @override
+  String get intentCare => 'Cuidar';
+
+  @override
+  String get intentParticipate => 'Participar';
+
+  @override
+  String get needsYouTitle => 'Precisa de você';
+
+  @override
+  String get needsYouEmptyTitle => 'Nada pedindo ajuda agora';
+
+  @override
+  String get needsYouEmptyText => 'Peça ou ofereça algo: os vizinhos respondem.';
+
+  @override
+  String get needsYouAskOrOffer => 'Pedir ou oferecer';
+
+  @override
+  String get needsYouEventMeta => 'Evento · confirme presença';
+
+  @override
+  String get needsYouVotingMeta => 'Votação aberta · seu voto conta';
+
+  @override
+  String get allFeaturesTitle => 'Todas as funcionalidades';
+
+  @override
+  String get allFeaturesHint => 'O diretório completo, para ir direto ao que procura.';
+
+  @override
+  String get createSheetTitle => 'O que você quer fazer?';
+
+  @override
+  String get createShareTitle => 'Compartilhar um momento';
+
+  @override
+  String get createShareHint => 'Foto ou texto';
+
+  @override
+  String get createOfferTitle => 'Oferecer algo';
+
+  @override
+  String get createOfferHint => 'Doar, emprestar ou oferecer o que você faz';
+
+  @override
+  String get createAskTitle => 'Pedir algo';
+
+  @override
+  String get createAskHint => 'Os vizinhos respondem';
+
+  @override
+  String get createGroupOrganize => 'Organizar';
+
+  @override
+  String get createGroupTrade => 'Trocar e vender';
+
+  @override
+  String get createIntentEvent => 'Evento';
+
+  @override
+  String get createProposal => 'Proposta comunitária';
+
+  @override
+  String get createTrade => 'Troca';
+
+  @override
+  String get createSell => 'Vender no mercado';
 }

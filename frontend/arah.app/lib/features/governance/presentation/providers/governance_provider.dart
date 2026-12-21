@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/providers/app_providers.dart';
 import '../../data/models/voting.dart';
 import '../../data/repositories/governance_repository.dart';
+import '../../../home/presentation/providers/territory_attention_providers.dart';
 
 final governanceRepositoryProvider = Provider<GovernanceRepository>((ref) {
   return GovernanceRepository(client: ref.watch(bffClientProvider));
@@ -104,6 +105,7 @@ class GovernanceNotifier extends StateNotifier<GovernanceState> {
     final tid = territoryId ?? '';
     if (tid.isEmpty) return;
     await _repo.closeVoting(territoryId: tid, votingId: voting.id);
+    _ref.invalidate(openVotingsProvider(tid));
     await load();
   }
 
@@ -129,6 +131,7 @@ class GovernanceNotifier extends StateNotifier<GovernanceState> {
       endsAtUtc: endsAtUtc,
       candidates: candidates,
     );
+    _ref.invalidate(openVotingsProvider(tid));
     await load();
     return created;
   }

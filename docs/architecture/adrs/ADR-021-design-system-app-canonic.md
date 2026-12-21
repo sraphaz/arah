@@ -26,7 +26,7 @@ A análise `docs/design/ANALISE_DESIGN_VS_APP_FLUTTER.md` (APP-DS-01) mostrou m�
    - Seções de navegação / IA em `docs/frontend/flutter/24_FLUTTER_FRONTEND_PLAN.md`
    - `design/app_wireframe_v2.pdf`
 
-4. **Bottom-nav canônica**: Feed · Explorar · Publicar · Serviços · Perfil
+4. **Bottom-nav canônica**: Feed · Explorar · Publicar · Serviços · Perfil — *substituída pelo [ADR-026](./ADR-026-navegacao-territorio-vivo.md): Feed · Explorar · Criar · Território · Perfil*
 
 5. **TopBar canônica**: território (indicador) + Mensagens + Notificações
 

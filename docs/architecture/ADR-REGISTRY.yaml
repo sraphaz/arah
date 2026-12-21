@@ -62,3 +62,9 @@ adrs:
     file: docs/architecture/adrs/ADR-025-territorial-expansion-managed-cells.md
     spec_id: territorial-expansion
     date: 2026-12-05
+  - id: ADR-026
+    title: "Navegação território vivo (redesign B)"
+    status: accepted
+    file: docs/architecture/adrs/ADR-026-navegacao-territorio-vivo.md
+    spec_id: app-ux-handoff
+    date: 2026-12-20

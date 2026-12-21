@@ -64,7 +64,12 @@ test('publicar: escolher várias fotos da galeria no navegador monta o carrossel
   await tapOnboardingContinue(page);
   await waitForFeed(page);
 
-  await tapTextCenter(page, page.getByText('Publicar', { exact: true }).last());
+  // ADR-026: o botão central abre a folha de intenção; "Compartilhar um momento" abre o compositor.
+  await tapTextCenter(page, page.getByText('Criar', { exact: true }).last());
+  // O item da folha junta título e dica num rótulo só de acessibilidade.
+  const share = page.getByText(/Compartilhar um momento/).first();
+  await expect(share).toBeVisible({ timeout: 20000 });
+  await tapTextCenter(page, share);
   const choose = page.getByText('Escolher fotos', { exact: true }).first();
   await expect(choose).toBeVisible({ timeout: 20000 });
 

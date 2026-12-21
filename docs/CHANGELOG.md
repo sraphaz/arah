@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Alterado — Navegação território vivo, onda 1 (2026-12-20)
+
+- App: bottom-nav Feed · Explorar · Criar · Território · Perfil (ADR-026). O botão central abre a folha "O que você quer fazer?" (compartilhar, oferecer, pedir, evento, proposta, troca, vender), cada opção levando à jornada existente.
+- App: aba "Meu Território" no lugar do hub de Serviços — o que precisa de você (eventos próximos e votações abertas), intenções (cooperar, trocar e comprar, cuidar, participar) e o diretório completo em `/services`.
+- UI kit e smoke do e2e acompanham os novos rótulos.
+
 ### Corrigido — Mercado da demonstração aparece na hora (2026-12-19)
 
 - Criar os dados de demonstração limpa o cache das funções do território: o Mercado ligado aparece na hora, sem esperar 5 minutos.

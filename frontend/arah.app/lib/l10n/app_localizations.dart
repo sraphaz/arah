@@ -12104,6 +12104,192 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Eventos'**
   String get mapFilterEvents;
+
+  /// No description provided for @navCreate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar'**
+  String get navCreate;
+
+  /// No description provided for @navTerritory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Território'**
+  String get navTerritory;
+
+  /// No description provided for @myTerritoryTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Meu Território'**
+  String get myTerritoryTitle;
+
+  /// No description provided for @myTerritoryIntroPrefix.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que está acontecendo em '**
+  String get myTerritoryIntroPrefix;
+
+  /// No description provided for @myTerritoryIntroSuffix.
+  ///
+  /// In pt, this message translates to:
+  /// **' e como você pode ajudar.'**
+  String get myTerritoryIntroSuffix;
+
+  /// No description provided for @myTerritoryIntro.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que está acontecendo no território e como você pode ajudar.'**
+  String get myTerritoryIntro;
+
+  /// No description provided for @intentCooperate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cooperar'**
+  String get intentCooperate;
+
+  /// No description provided for @intentTrade.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar e comprar'**
+  String get intentTrade;
+
+  /// No description provided for @intentCare.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cuidar'**
+  String get intentCare;
+
+  /// No description provided for @intentParticipate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Participar'**
+  String get intentParticipate;
+
+  /// No description provided for @needsYouTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Precisa de você'**
+  String get needsYouTitle;
+
+  /// No description provided for @needsYouEmptyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada pedindo ajuda agora'**
+  String get needsYouEmptyTitle;
+
+  /// No description provided for @needsYouEmptyText.
+  ///
+  /// In pt, this message translates to:
+  /// **'Peça ou ofereça algo: os vizinhos respondem.'**
+  String get needsYouEmptyText;
+
+  /// No description provided for @needsYouAskOrOffer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedir ou oferecer'**
+  String get needsYouAskOrOffer;
+
+  /// No description provided for @needsYouEventMeta.
+  ///
+  /// In pt, this message translates to:
+  /// **'Evento · confirme presença'**
+  String get needsYouEventMeta;
+
+  /// No description provided for @needsYouVotingMeta.
+  ///
+  /// In pt, this message translates to:
+  /// **'Votação aberta · seu voto conta'**
+  String get needsYouVotingMeta;
+
+  /// No description provided for @allFeaturesTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todas as funcionalidades'**
+  String get allFeaturesTitle;
+
+  /// No description provided for @allFeaturesHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'O diretório completo, para ir direto ao que procura.'**
+  String get allFeaturesHint;
+
+  /// No description provided for @createSheetTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que você quer fazer?'**
+  String get createSheetTitle;
+
+  /// No description provided for @createShareTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compartilhar um momento'**
+  String get createShareTitle;
+
+  /// No description provided for @createShareHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foto ou texto'**
+  String get createShareHint;
+
+  /// No description provided for @createOfferTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Oferecer algo'**
+  String get createOfferTitle;
+
+  /// No description provided for @createOfferHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Doar, emprestar ou oferecer o que você faz'**
+  String get createOfferHint;
+
+  /// No description provided for @createAskTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedir algo'**
+  String get createAskTitle;
+
+  /// No description provided for @createAskHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os vizinhos respondem'**
+  String get createAskHint;
+
+  /// No description provided for @createGroupOrganize.
+  ///
+  /// In pt, this message translates to:
+  /// **'Organizar'**
+  String get createGroupOrganize;
+
+  /// No description provided for @createGroupTrade.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar e vender'**
+  String get createGroupTrade;
+
+  /// No description provided for @createIntentEvent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Evento'**
+  String get createIntentEvent;
+
+  /// No description provided for @createProposal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Proposta comunitária'**
+  String get createProposal;
+
+  /// No description provided for @createTrade.
+  ///
+  /// In pt, this message translates to:
+  /// **'Troca'**
+  String get createTrade;
+
+  /// No description provided for @createSell.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vender no mercado'**
+  String get createSell;
 }
 
 class _AppLocalizationsDelegate

@@ -35,8 +35,8 @@ test('main shell opens on the visitor feed with canonical navigation and filters
   await expect(appShell).toContainText('Camburi');
   await expect(appShell).toContainText('Feed');
   await expect(appShell).toContainText('Explorar');
-  await expect(appShell).toContainText('Publicar');
-  await expect(appShell).toContainText('Serviços');
+  await expect(appShell).toContainText('Criar');
+  await expect(appShell).toContainText('Território');
   await expect(appShell).toContainText('Perfil');
   await expect(appShell).toContainText('Você é visitante de Camburi');
   await expect(appShell).toContainText(

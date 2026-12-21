@@ -18,6 +18,7 @@ Decisões arquiteturais registradas pelo **Solutions Architect** e revisadas em 
 | ADR-022 | Convenção de sinalização de erros (Result, nullable, exceptions) | accepted | [ADR-022-convencao-sinalizacao-de-erros.md](./ADR-022-convencao-sinalizacao-de-erros.md) |
 | ADR-023 | Abstração de provedor de inteligência (SignalProvider) | accepted | [ADR-023-intelligence-provider-abstraction.md](./ADR-023-intelligence-provider-abstraction.md) |
 | ADR-024 | World Monitor — REST no MVP, MCP para agentes | accepted | [ADR-024-world-monitor-rest-mvp-mcp-agents.md](./ADR-024-world-monitor-rest-mvp-mcp-agents.md) |
+| ADR-026 | Navegação território vivo (redesign B) | accepted | [ADR-026-navegacao-territorio-vivo.md](./ADR-026-navegacao-territorio-vivo.md) |
 
 Índice machine-readable: [ADR-REGISTRY.yaml](../ADR-REGISTRY.yaml)
 

@@ -4,6 +4,7 @@ import '../../../../core/config/constants.dart';
 import '../../../../core/providers/app_providers.dart';
 import '../../data/models/event_item.dart';
 import '../../data/repositories/events_repository.dart';
+import '../../../home/presentation/providers/territory_attention_providers.dart';
 
 final eventsRepositoryProvider = Provider<EventsRepository>((ref) {
   return EventsRepository(client: ref.watch(bffClientProvider));
@@ -105,6 +106,7 @@ class TerritoryEventsNotifier extends StateNotifier<TerritoryEventsState> {
       endsAtUtc: endsAtUtc,
       locationLabel: locationLabel,
     );
+    _ref.invalidate(upcomingEventsProvider(tid));
     await loadPage(1, append: false);
     return created;
   }
@@ -142,6 +144,7 @@ class TerritoryEventsNotifier extends StateNotifier<TerritoryEventsState> {
   /// Cancela o evento (quem criou ou a curadoria).
   Future<void> cancel(EventItem item) async {
     await _repo.cancel(item.id);
+    _ref.invalidate(upcomingEventsProvider(item.territoryId));
     if (mounted) _replace((byId(item.id) ?? item).copyWith(status: 'CANCELED'));
   }
 }

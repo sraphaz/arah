@@ -50,19 +50,21 @@ Regras-chave: ativa com 3 participantes (D1); compromisso único em aberto por p
 
 | Método | Rota | Quem |
 |---|---|---|
-| GET | `/territories/{tid}/projects?filter=near\|featured\|mine&page=` | membro ou visitante |
-| POST | `/territories/{tid}/projects` | morador verificado |
-| GET | `/projects/{id}` | membro ou visitante (oculto → 404) |
-| PATCH | `/projects/{id}` (título, objetivo, área, capa, local) | organizador |
-| POST/DELETE | `/projects/{id}/participants/me` | morador |
-| POST/DELETE | `/projects/{id}/followers/me` | qualquer membro |
-| PUT | `/projects/{id}/steps` · `/needs` · `/budget` · `/indicators` · `/learnings` | organizador |
-| POST | `/projects/{id}/evidence` | organizador |
-| POST | `/projects/{id}/needs/{needId}/commitments` | membro (inclui visitante) |
-| POST | `/projects/{id}/commitments/{cid}/confirm` · `/fulfill` | organizador |
-| POST | `/projects/{id}/commitments/{cid}/withdraw` | quem ofereceu |
-| GET | `/projects/{id}/commitments` | organizador (todos) · demais (só os seus) |
-| POST | `/projects/{id}/links/event/{eventId}` · `/post/{postId}` · `/asset/{assetId}` | organizador |
+| GET | `?territoryId=&filter=near\|featured\|mine&pageNumber=&pageSize=` | membro ou visitante |
+| POST | `` (corpo com `territoryId`) | morador verificado |
+| GET | `/{id}` | membro ou visitante (oculto → 404) |
+| PATCH | `/{id}` (título, objetivo, área) | organizador |
+| POST/DELETE | `/{id}/participants/me` | morador |
+| POST/DELETE | `/{id}/followers/me` | qualquer membro |
+| PUT | `/{id}/steps` | organizador |
+| POST · PATCH · DELETE | `/{id}/needs` · `/{id}/needs/{needId}` | organizador |
+| POST | `/{id}/needs/{needId}/commitments` | membro (inclui visitante) |
+| POST | `/{id}/commitments/{cid}/confirm` · `/fulfill` | organizador |
+| POST | `/{id}/commitments/{cid}/withdraw` | quem ofereceu |
+| GET | `/{id}/commitments` | organizador (todos) · demais (só os seus) |
+| *(onda 2)* | `/{id}/budget` · `/indicators` · `/learnings` · `/evidence` · `/links/...` | organizador |
+
+Rotas relativas a `api/v1/projects`, no mesmo formato de `api/v1/demands` (território na query ou no corpo).
 
 Avisos (padrão `DemandNotificationEvent`): ativação, novo compromisso, compromisso confirmado/cumprido/retirado, nova etapa concluída (seguidores).
 
@@ -80,7 +82,7 @@ Avisos (padrão `DemandNotificationEvent`): ativação, novo compromisso, compro
 
 ## Ondas de entrega (PRs)
 
-1. **Backend núcleo**: agregado, participantes, etapas, necessidades e compromissos; InMemory + Postgres + migração; controller; testes de serviço e API (AC 1–8, 13).
+1. **Backend núcleo** ✅ (PR desta onda): agregado, participantes, etapas, necessidades, compromissos, histórico e avisos; InMemory + Postgres (SQL, migração `20261221120000_AddTerritoryProjects`); controller; jornada BFF `projects`; testes de serviço (AC 1–8, 13, 14).
 2. **Integrações e transparência**: ligações com evento/post/asset, orçamento, evidências, indicadores, aprendizados, histórico, avisos (AC 9–12).
 3. **BFF + matriz** (AC 14).
 4. **App**: lista, detalhe, oferecer, criar, Meu Território, feed, mapa; testes de widget e smoke (AC 15–19), com as telas da jornada no PR.

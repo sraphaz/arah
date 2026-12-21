@@ -106,6 +106,8 @@ public static class BffJourneyRegistry
     public const string Analytics = "analytics";
     /// <summary>Demandas e ofertas (api/v1/demands): pedir o que precisa e responder aos vizinhos.</summary>
     public const string Demands = "demands";
+    /// <summary>Projetos do território (api/v1/projects, FASE63): propor, participar, oferecer ajuda e acompanhar.</summary>
+    public const string Projects = "projects";
     /// <summary>Compra coletiva (api/v1/group-buys): entrar, sair, fechar e cancelar.</summary>
     public const string GroupBuys = "group-buys";
     /// <summary>Hospedagem (api/v1/stays): anunciar, pedir estadia, aceitar, recusar e cancelar.</summary>
@@ -131,7 +133,7 @@ public static class BffJourneyRegistry
     /// aceita pela API (POST, PUT, PATCH, DELETE 2xx) descarta o cache inteiro, para a leitura seguinte já
     /// trazer o que acabou de ser gravado (ver <c>JourneyProxyMiddleware</c>).
     /// </remarks>
-    public static IReadOnlyList<string> NonCacheableJourneys { get; } = new[] { Auth, Reports, Blocks, Notifications, EventsV1, People, JoinRequests, Coupons, Analytics, Demands, GroupBuys, Stays, Deliveries, CommunityWallet, Wellness, Intelligence };
+    public static IReadOnlyList<string> NonCacheableJourneys { get; } = new[] { Auth, Reports, Blocks, Notifications, EventsV1, People, JoinRequests, Coupons, Analytics, Demands, Projects, GroupBuys, Stays, Deliveries, CommunityWallet, Wellness, Intelligence };
 
     /// <summary>Mapeamento jornada → path base na API (sem barra inicial). Jornadas v2: api/v2/journeys/&lt;nome&gt;; v1: api/v1/...</summary>
     public static readonly IReadOnlyDictionary<string, string> JourneyToApiPathBase =
@@ -168,6 +170,7 @@ public static class BffJourneyRegistry
             [Coupons] = "api/v1/coupons",
             [Analytics] = "api/v1/analytics",
             [Demands] = "api/v1/demands",
+            [Projects] = "api/v1/projects",
             [GroupBuys] = "api/v1/group-buys",
             [Stays] = "api/v1/stays",
             [Intelligence] = "api/v1/territories",
@@ -513,6 +516,26 @@ public static class BffJourneyRegistry
                 new("{demandId}/offers/{offerId}/decline", "POST", "Recusa a oferta."),
                 new("{demandId}/offers/{offerId}/withdraw", "POST", "Quem ofereceu desiste.")
             },
+            [Projects] = new List<JourneyEndpoint>
+            {
+                new("", "GET", "Projetos do território. Query: territoryId, filter (near|featured|mine), pageNumber, pageSize. Resposta com hasMore."),
+                new("", "POST", "Propõe um projeto (só moradores): territoryId, title, goal, area, steps. Nasce em formação."),
+                new("{projectId}", "GET", "Detalhe: etapas, necessidades com o quanto falta, participantes, meus compromissos e histórico."),
+                new("{projectId}", "PATCH", "Edita título, objetivo e área (organização)."),
+                new("{projectId}/participants/me", "POST", "Participa (só moradores). Com 3 participantes o projeto fica ativo."),
+                new("{projectId}/participants/me", "DELETE", "Sai do projeto (o último organizador não sai)."),
+                new("{projectId}/followers/me", "POST", "Segue o projeto (visitantes também)."),
+                new("{projectId}/followers/me", "DELETE", "Deixa de seguir."),
+                new("{projectId}/steps", "PUT", "Troca as etapas (organização)."),
+                new("{projectId}/needs", "POST", "Acrescenta uma necessidade (organização)."),
+                new("{projectId}/needs/{needId}", "PATCH", "Edita uma necessidade (organização)."),
+                new("{projectId}/needs/{needId}", "DELETE", "Tira uma necessidade sem compromissos em aberto (organização)."),
+                new("{projectId}/needs/{needId}/commitments", "POST", "Oferece ajuda: quantity, note. 409 se já tem compromisso em aberto nessa necessidade."),
+                new("{projectId}/commitments", "GET", "Compromissos: todos para a organização; os seus para os demais."),
+                new("{projectId}/commitments/{commitmentId}/confirm", "POST", "Organização confirma."),
+                new("{projectId}/commitments/{commitmentId}/fulfill", "POST", "Organização marca como cumprido."),
+                new("{projectId}/commitments/{commitmentId}/withdraw", "POST", "Quem ofereceu desiste.")
+            },
             [GroupBuys] = new List<JourneyEndpoint>
             {
                 new("", "GET", "Compras coletivas abertas do território ou as minhas. Query: territoryId, scope (open|mine), pageNumber, pageSize. Resposta com hasMore."),
@@ -769,6 +792,7 @@ public static class BffJourneyRegistry
         Coupons,
         Analytics,
         Demands,
+        Projects,
         GroupBuys,
         Stays,
         Intelligence,

@@ -14,6 +14,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Exportação de dados: os projetos em que a pessoa aparece (criou, participa, segue ou ofereceu ajuda), com o papel e as ofertas de ajuda dela.
 - Exclusão de conta: retira as ofertas de ajuda em aberto, deixa de seguir e sai dos projetos; se era a única organização, a participação mais antiga passa a organizar, e sem mais ninguém o projeto aberto é encerrado. Substitui a parte de LGPD do PR #663 (fechado), agora sobre o `Project` da main.
 
+### Corrigido — Evento por id (2026-12-21)
+
+- O redirecionamento de links mandava `/events/{id}` e `/events/new` para a agenda, então o cartão do feed e "Criar → Evento" caíam na lista. Agora abrem o evento e o formulário (links de e-mail para um evento também).
+
 ### Alterado — Refinamentos da B, parte 1 (2026-12-21)
 
 - Criar: cada intenção abre o formulário dela — Oferecer e Pedir abrem a folha de pedido/oferta já no modo certo, Troca abre a folha de troca, Evento abre `/events/new`, Vender abre o cadastro de produto; publicado, o pedido abre direto.

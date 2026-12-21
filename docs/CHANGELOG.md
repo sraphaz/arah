@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Insights do Território sobre os projetos da main (FASE64) (2026-12-21)
+
+- API `territories/{id}/insights` (visão por dimensão e sugestões com evidência), `insights/dismiss` e `insights/rules` (curadoria liga/desliga regras); BFF fora do cache; migração `20261222100000_AddInsightPreferences` (sugestões dispensadas e regras por território).
+- Os projetos vêm do `Project` da main (FASE63) pelo `IProjectRepository`: abertos, concluídos, em formação, necessidades ainda não cobertas pelos compromissos. Sai a regra `pending-project-approval` e a demonstração do ciclo. Substitui o PR #662 (domínio paralelo).
+- App: tela "Visão do território" (`/insights`), aberta por Meu Território e pela busca.
+
 ### Alterado — Meu Território vivo (2026-12-21)
 
 - A aba deixa de ser um catálogo de atalhos por intenção e passa a mostrar o território: o projeto que precisa de ajuda (foto, quem propôs, até duas necessidades com progresso), "Esta semana" (eventos com capa e quem organiza, votações), "Oportunidades" (pedidos e ofertas com a pessoa), "Feito aqui perto" (produtos do mercado) e "Para saber" (alertas). Cada fonte que falha fica de fora; o vazio aparece só quando tudo respondeu sem nada.

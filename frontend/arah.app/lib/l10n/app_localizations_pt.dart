@@ -7229,4 +7229,229 @@ class AppLocalizationsPt extends AppLocalizations {
   String myTerritoryProposedWith(String name, int count) {
     return 'Proposto por ${name} · ${count} participando';
   }
+
+  @override
+  String get cycleDemoAlready => 'A demonstração do Rio do Peixe já estava aqui.';
+
+  @override
+  String get cycleDemoCreate => 'Criar demonstração do Rio do Peixe';
+
+  @override
+  String get cycleDemoDone => 'Demonstração criada: alertas, pedidos, mutirão e projetos do Rio do Peixe.';
+
+  @override
+  String get insightActionAnswer => 'Ver o pedido';
+
+  @override
+  String get insightActionConnect => 'Ver o projeto';
+
+  @override
+  String get insightActionContribute => 'Contribuir com o projeto';
+
+  @override
+  String get insightActionCreateProject => 'Criar um projeto';
+
+  @override
+  String get insightActionDecide => 'Decidir o projeto';
+
+  @override
+  String get insightActionGroupBuy => 'Organizar uma compra coletiva';
+
+  @override
+  String get insightActionOpen => 'Abrir';
+
+  @override
+  String get insightActionVote => 'Participar da decisão';
+
+  @override
+  String insightAlerts(String count) {
+    return '${count} alertas confirmados no território';
+  }
+
+  @override
+  String get insightAlertsWhy => 'Alertas confirmados pedem cuidado. Um projeto organiza quem faz o quê.';
+
+  @override
+  String get insightConfidenceHigh => 'Confiança alta: contagem direta dos dados.';
+
+  @override
+  String get insightConfidenceMedium => 'Confiança média: depende de comparação aproximada.';
+
+  @override
+  String get insightDismiss => 'Não mostrar';
+
+  @override
+  String get insightDismissed => 'Esta sugestão não aparece mais para você.';
+
+  @override
+  String get insightEvidence => 'Com base em';
+
+  @override
+  String get insightLimitAlerts => 'Limitação: ainda não agrupa os alertas por lugar.';
+
+  @override
+  String get insightLimitText => 'Limitação: compara palavras dos títulos; pode juntar coisas diferentes com o mesmo nome.';
+
+  @override
+  String insightNeedMeetsOffer(String keyword) {
+    return 'Pedido e oferta combinam: "${keyword}"';
+  }
+
+  @override
+  String get insightNeedMeetsOfferWhy => 'Alguém do território oferece algo parecido com o que outra pessoa pediu.';
+
+  @override
+  String insightOpenDecision(String count) {
+    return '${count} votações abertas';
+  }
+
+  @override
+  String get insightOpenDecisionWhy => 'A comunidade está decidindo. Sua voz conta.';
+
+  @override
+  String insightPendingApproval(String count) {
+    return '${count} projetos esperando a curadoria';
+  }
+
+  @override
+  String get insightPendingApprovalWhy => 'Projeto comunitário que pede o fundo espera a curadoria.';
+
+  @override
+  String insightProjectNeedMeetsOffer(String need, String offer) {
+    return '"${need}" pode vir de: ${offer}';
+  }
+
+  @override
+  String insightProjectNeedMeetsOfferWhy(String project) {
+    return 'O projeto ${project} precisa disso e alguém do território oferece. Quem cuida do projeto pode ligar a oferta e combinar.';
+  }
+
+  @override
+  String insightProjectNeedsHelp(String project, String needs) {
+    return '${project} precisa de: ${needs}';
+  }
+
+  @override
+  String get insightProjectNeedsHelpWhy => 'O projeto registrou o que falta. Quem tem pode ajudar.';
+
+  @override
+  String get insightRuleAlerts => 'Alertas que pedem cuidado';
+
+  @override
+  String get insightRuleNeedMeetsOffer => 'Pedido que combina com oferta';
+
+  @override
+  String get insightRuleOpenDecision => 'Votação aberta';
+
+  @override
+  String get insightRulePendingApproval => 'Projeto esperando a curadoria';
+
+  @override
+  String get insightRuleProjectNeedMeetsOffer => 'Necessidade de projeto que combina com oferta';
+
+  @override
+  String get insightRuleProjectNeedsHelp => 'Projeto precisando de ajuda';
+
+  @override
+  String get insightRuleSimilarNeeds => 'Pedidos parecidos';
+
+  @override
+  String get insightRulesLead => 'A curadoria escolhe quais sugestões aparecem no território. Desligada, a regra some para todos.';
+
+  @override
+  String get insightRulesTitle => 'Regras de sugestão';
+
+  @override
+  String insightSimilarNeeds(String count, String keyword) {
+    return '${count} pedidos parecidos: "${keyword}"';
+  }
+
+  @override
+  String get insightSimilarNeedsWhy => 'Várias pessoas precisam da mesma coisa: juntas compram melhor ou resolvem com um projeto.';
+
+  @override
+  String get insightsActiveAlerts => 'Alertas confirmados';
+
+  @override
+  String get insightsActiveProjects => 'Projetos em andamento';
+
+  @override
+  String get insightsActiveStores => 'Lojas no Mercado';
+
+  @override
+  String get insightsCareProjects => 'Projetos de regeneração e cuidado';
+
+  @override
+  String get insightsCompletedProjects => 'Projetos concluídos';
+
+  @override
+  String get insightsDimCommunity => 'Comunidade';
+
+  @override
+  String get insightsDimEconomy => 'Economia local';
+
+  @override
+  String get insightsDimGovernance => 'Governança';
+
+  @override
+  String get insightsDimNature => 'Natureza e regeneração';
+
+  @override
+  String get insightsLead => 'O que o Ará sabe do território agora, juntando pedidos, ofertas, projetos, eventos, natureza e decisões — e o que dá para fazer com isso.';
+
+  @override
+  String get insightsMethod => 'Como funciona: regras públicas e simples sobre os dados do território, sem placar nem ranking. Número com "—" é fonte indisponível; com "+", há pelo menos isso. Nenhuma sugestão age sozinha.';
+
+  @override
+  String get insightsNaturalAssets => 'Recursos naturais no mapa';
+
+  @override
+  String get insightsNone => 'Nenhuma sugestão por enquanto.';
+
+  @override
+  String get insightsNoneHint => 'Quando pedidos se repetem, projetos precisam de ajuda ou há decisões abertas, aparece aqui.';
+
+  @override
+  String get insightsOpenGroupBuys => 'Compras coletivas abertas';
+
+  @override
+  String get insightsOpenNeeds => 'Pedidos abertos';
+
+  @override
+  String get insightsOpenOffers => 'Ofertas de vizinhos';
+
+  @override
+  String get insightsOpenProjectNeeds => 'Necessidades de projetos em aberto';
+
+  @override
+  String get insightsOpenTrades => 'Trocas abertas';
+
+  @override
+  String get insightsOpenVotings => 'Votações abertas';
+
+  @override
+  String get insightsProposedProjects => 'Projetos em formação';
+
+  @override
+  String get insightsSuggestions => 'O que dá para fazer';
+
+  @override
+  String get insightsTitle => 'Visão do território';
+
+  @override
+  String get insightsUnavailable => '—';
+
+  @override
+  String get insightsUpcomingEvents => 'Eventos nos próximos 30 dias';
+
+  @override
+  String insightsUpdated(String when) {
+    return 'Atualizado ${when}';
+  }
+
+  @override
+  String get myTerritoryInsightsHint => 'Números do território e sugestões do que fazer';
+
+  @override
+  String get searchKwInsights => 'visão insights números indicadores sugestões resumo';
 }

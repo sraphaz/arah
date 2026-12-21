@@ -32,8 +32,9 @@ as imagens são ilustrações e não fotos de Socorro.
   nos cartões não mostram pessoa.
 - **Contraste (ponto 8).** `fg3` (#6B7164) sobre `card` (#191B17) dá 3,45:1, abaixo do AA (4,5:1)
   para texto pequeno; é usado em metadados. Proposta: #7E8577 (4,55:1). `fg2` passa (7,45:1).
-- **Ícone de busca.** O subconjunto de Material Symbols não tem `search`; a maquete usa `travel_explore`.
-  Na implementação, entra `search` no subconjunto (`tool/gen_material_symbols.py`).
+- **Ícone de busca.** O subconjunto de Material Symbols não tem `search` (hoje a busca usa `Icons.search`
+  do Material Icons); a maquete usa `travel_explore`. Na implementação, entra `search` no subconjunto
+  (`tool/gen_material_symbols.py`) para manter um só estilo de ícone.
 - **Fotos reais (ponto 8).** O app já aceita fotos em projetos, eventos, produtos e chat; o que falta é
   conteúdo real. As capturas continuam marcando ilustração como ilustração.
 

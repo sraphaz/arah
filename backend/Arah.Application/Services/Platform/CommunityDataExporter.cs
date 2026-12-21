@@ -21,6 +21,7 @@ public sealed class CommunityDataExporter
     private readonly ICommunityWalletRepository? _wallets;
     private readonly IMerchantFiscalProfileRepository? _fiscalProfiles;
     private readonly IWellnessRepository? _wellness;
+    private readonly IProjectRepository? _projects;
 
     public CommunityDataExporter(
         ITerritoryMembershipRepository memberships,
@@ -31,8 +32,10 @@ public sealed class CommunityDataExporter
         IDeliveryRepository deliveries,
         ICommunityWalletRepository? wallets = null,
         IMerchantFiscalProfileRepository? fiscalProfiles = null,
-        IWellnessRepository? wellness = null)
+        IWellnessRepository? wellness = null,
+        IProjectRepository? projects = null)
     {
+        _projects = projects;
         _wellness = wellness;
         _fiscalProfiles = fiscalProfiles;
         _wallets = wallets;
@@ -140,8 +143,11 @@ public sealed class CommunityDataExporter
             ? Array.Empty<Arah.Domain.Fiscal.MerchantFiscalProfile>()
             : await _fiscalProfiles.ListByOwnerAsync(userId, ct);
 
+        var projects = await ExportProjectsAsync(userId, ct);
+
         return new CommunityExportData
         {
+            Projects = projects,
             WellnessSpaces = wellnessSpaces,
             WellnessOfferings = wellnessOfferings,
             WellnessBookings = wellnessBookings.Select(b => new WellnessBookingExportData(b.Id, b.TerritoryId, b.OfferingId, b.SessionId,
@@ -178,5 +184,28 @@ public sealed class CommunityDataExporter
             all.AddRange(batch);
             if (batch.Count < Batch) return all;
         }
+    }
+
+    /// <summary>Projetos em que a pessoa aparece (parte da exportação de dados, LGPD).</summary>
+    public async Task<IReadOnlyList<ProjectExportData>> ExportProjectsAsync(Guid userId, CancellationToken ct)
+    {
+        if (_projects is null) return Array.Empty<ProjectExportData>();
+        var result = new List<ProjectExportData>();
+        foreach (var id in await _projects.ListProjectIdsInvolvingUserAsync(userId, ct))
+        {
+            var project = await _projects.GetByIdAsync(id, ct);
+            if (project is null) continue;
+            var me = (await _projects.ListParticipantsAsync(id, ct)).FirstOrDefault(p => p.UserId == userId);
+            var commitments = (await _projects.ListCommitmentsAsync(id, ct))
+                .Where(c => c.UserId == userId)
+                .Select(c => new ProjectCommitmentExportData(c.Id, c.NeedId, c.Quantity, c.Note, c.Status.ToString(), c.CreatedAtUtc))
+                .ToList();
+            result.Add(new ProjectExportData(
+                project.Id, project.TerritoryId, project.Title, project.Goal, project.Status.ToString(),
+                project.CreatedByUserId == userId, me?.Role.ToString(),
+                await _projects.IsFollowingAsync(id, userId, ct), commitments, project.CreatedAtUtc));
+        }
+
+        return result.OrderBy(p => p.CreatedAtUtc).ToList();
     }
 }

@@ -1,0 +1,87 @@
+name: Site público (GitHub Pages)
+
+# Publica o site institucional estático de site/ no GitHub Pages.
+# Substitui o deploy do DevPortal + wiki (descontinuados, ver spec site-institucional).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - '.github/workflows/site-pages.yml'
+  pull_request:
+    paths:
+      - 'site/**'
+      - '.github/workflows/site-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-pages-${{ github.ref }}
+  # Em main não cancela um deploy em andamento; em PR, cancela execuções antigas.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verificar links e imagens locais
+        run: |
+          set -e
+          cd site
+          for f in index.html vender.html instituicoes.html sobre.html 404.html; do
+            test -f "$f" || { echo "faltando $f"; exit 1; }
+          done
+          fail=0
+          for f in *.html; do
+            for ref in $(grep -oE '(src|href)="[^"#]+' "$f" | sed -E 's/^(src|href)="//' | grep -v ':' | sort -u); do
+              case "$ref" in /arah/*) ref="${ref#/arah/}";; esac
+              [ -z "$ref" ] && continue
+              if [ ! -e "$ref" ]; then echo "$f → $ref não existe"; fail=1; fi
+            done
+            for img in $(grep -oE "url\([^)]+\)" "$f" | sed -E "s/^url\(//; s/\)$//; s/^[\"']//; s/[\"']$//" | grep -v ':' | sort -u); do
+              [ -e "$img" ] || { echo "$f → $img (CSS) não existe"; fail=1; }
+            done
+          done
+          if grep -l '/_blob/\|\.dc\.html' *.html; then echo "restos do design no HTML"; fail=1; fi
+          exit $fail
+      - name: Verificar âncoras (#id) dos links internos
+        run: |
+          python3 - <<'PY'
+          import re, glob, os, sys
+          os.chdir('site')
+          ids = {f: set(re.findall(r'\bid="([^"]+)"', open(f, encoding='utf-8').read())) for f in glob.glob('*.html')}
+          bad = []
+          for f in ids:
+              for href in re.findall(r'href="([^"]*#[^"]+)"', open(f, encoding='utf-8').read()):
+                  if ':' in href:
+                      continue
+                  page, frag = href.split('#', 1)
+                  page = page or f
+                  if page not in ids or frag not in ids[page]:
+                      bad.append(f'{f} → {href}')
+          print('\n'.join(bad) or 'âncoras ok')
+          sys.exit(1 if bad else 0)
+          PY
+
+  deploy:
+    needs: check
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

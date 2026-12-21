@@ -15,6 +15,13 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Workflow `site-pages.yml`: confere links e imagens locais em PR e publica `site/` no Pages a cada push em `main`.
 - Descontinuados como site público: DevPortal e wiki (`devportal-pages.yml` removido; `wiki-pages.yml` segue só com build e testes). O conteúdo técnico continua no repositório.
 - `.github/FUNDING.yml`: botão "Sponsor" do repositório aponta para o GitHub Sponsors do mantenedor; o "Apoiar" do site também.
+### Design — Prints da parte 1 e da busca (2026-12-21)
+
+- `design/redesign-territorio-vivo/entregas/refino-parte-1/` e `entregas/busca/` (dados fictícios, imagens ilustrativas).
+
+### Corrigido — Busca sem repetir pedido (2026-12-21)
+
+- Um pedido que venha nas duas consultas (pedidos/ofertas e trocas) aparece uma vez só na busca.
 
 ### Decidido — Modelo econômico em duas camadas (2026-12-21)
 

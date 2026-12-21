@@ -23,7 +23,7 @@ window.PAGES = (() => {
     el.innerHTML = `<h1>Do rio ao mutirão: o mesmo caminho, hoje e depois</h1><p class="lead">Uma moradora vê o Rio do Peixe turvo, descobre o projeto de mata ciliar, oferece ferramentas, vai ao mutirão e depois vê o resultado. Território no estado maduro.</p>
       <p>Hoje o app cobre 1 dos 10 passos (confirmar presença em evento). Nas alternativas, todos os 10 acontecem sem sair do fluxo; a diferença entre A, B e C é como se chega e quanto o mapa participa.</p>
       <div class="gap24" style="height:20px"></div><div class="fsteps" id="fsteps">${STEPS.map((s, i) => `<button data-i="${i}" class="${i === fi ? 'on' : ''}"><b>${i + 1}</b><span>${s[0]}</span></button>`).join('')}</div><div class="row" style="gap:8px;margin:12px 0 20px"><button class="btn sec2" id="fprev">${ms('arrow_back')}Anterior</button><button class="btn" id="fnext">Próximo${ms('arrow_forward')}</button><span class="meta" id="fpos"></span></div><div class="fphones" id="fphones"></div>`;
-    $('#fsteps').addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) { fi = +b.dataset.i; flowStep(); } });
+    $('#fsteps').addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (!b) return; const k = STEPS.findIndex((_, n) => String(n) === b.dataset.i); if (k >= 0) { fi = k; flowStep(); } });
     $('#fprev').onclick = () => { fi = Math.max(0, fi - 1); flowStep(); };
     $('#fnext').onclick = () => { fi = Math.min(STEPS.length - 1, fi + 1); flowStep(); };
     if (!window.__fk) { window.__fk = 1; addEventListener('keydown', (e) => { if ($('#flowPage').hidden || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return; if (e.key === 'ArrowRight') $('#fnext').click(); if (e.key === 'ArrowLeft') $('#fprev').click(); }); }

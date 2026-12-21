@@ -12968,6 +12968,18 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Até {count} fotos por evento. Tire algumas para continuar.'**
   String eventPhotosTooMany(int count);
+
+  /// No description provided for @mediaPhotosTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fotos'**
+  String get mediaPhotosTitle;
+
+  /// No description provided for @mediaPhotosLimit.
+  ///
+  /// In pt, this message translates to:
+  /// **'A primeira foto vira a capa. Até {count}.'**
+  String mediaPhotosLimit(int count);
 }
 
 class _AppLocalizationsDelegate

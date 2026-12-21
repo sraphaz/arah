@@ -2411,5 +2411,8 @@
   "feedCtxActProject": "See what's needed",
   "eventPhotosLabel": "Event photos: up to 6, the first is the cover",
   "eventPhotosTooMany": "Up to {count} photos per event. Remove some to continue.",
-  "@eventPhotosTooMany": {"placeholders": {"count": {"type": "int"}}}
+  "@eventPhotosTooMany": {"placeholders": {"count": {"type": "int"}}},
+  "mediaPhotosTitle": "Photos",
+  "mediaPhotosLimit": "The first photo becomes the cover. Up to {count}.",
+  "@mediaPhotosLimit": {"placeholders": {"count": {"type": "int"}}}
 }

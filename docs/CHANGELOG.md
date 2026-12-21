@@ -28,7 +28,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Eventos: anexar fotos ao criar (a primeira é a capa; a API já aceitava `coverMediaId`/`additionalMediaIds`), capa no cartão da lista e carrossel no detalhe.
 - Mercado: a busca (`marketplace/search`) passa a trazer as fotos dos produtos — antes vinha sempre sem imagem; a página do produto mostra carrossel quando há mais de uma foto.
 - Feed: cartões contextuais mostram a capa (evento, compra coletiva, pedido/oferta/troca, projeto); novo cartão **Projeto** com "Ver o que falta" para projetos com necessidades em aberto.
-- `MediaPickerField(allowVideo: false)` para quem guarda só fotos.
+- `MediaPickerField(allowVideo: false, maxItems: …)` para quem guarda só fotos e tem limite próprio (eventos: até 6); o texto do campo mostra o limite e a escolha da galeria para nele.
 - Smoke Playwright `projects.smoke.spec.js`: Território → projeto → oferecer ajuda.
 
 ### Adicionado — Fotos nos projetos (FASE63) (2026-12-21)

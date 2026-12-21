@@ -146,6 +146,7 @@ void main() {
     expect(find.byKey(const ValueKey('needs-you-project-p1')), findsOneWidget);
     expect(find.text('Mata ciliar do Rio do Peixe'), findsOneWidget);
     expect(find.text('Projeto · 2 necessidades em aberto'), findsOneWidget);
-    expect(find.text('Projetos'), findsWidgets);
+    await tester.scrollUntilVisible(find.text('Projetos'), 300, scrollable: find.byType(Scrollable).first);
+    expect(find.text('Projetos'), findsOneWidget);
   });
 }

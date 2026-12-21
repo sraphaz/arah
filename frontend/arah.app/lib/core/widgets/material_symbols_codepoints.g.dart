@@ -110,7 +110,6 @@ abstract final class MaterialSymbols {
   static const IconData person = IconData(0xe7fd, fontFamily: kMaterialSymbolsFamily);
   static const IconData phishing = IconData(0xead7, fontFamily: kMaterialSymbolsFamily);
   static const IconData photo_camera = IconData(0xe3b0, fontFamily: kMaterialSymbolsFamily);
-  static const IconData pin = IconData(0xf045, fontFamily: kMaterialSymbolsFamily);
   static const IconData place = IconData(0xe0c8, fontFamily: kMaterialSymbolsFamily);
   static const IconData play_lesson = IconData(0xf047, fontFamily: kMaterialSymbolsFamily);
   static const IconData post = IconData(0xe705, fontFamily: kMaterialSymbolsFamily);
@@ -128,6 +127,7 @@ abstract final class MaterialSymbols {
   static const IconData savings = IconData(0xe2eb, fontFamily: kMaterialSymbolsFamily);
   static const IconData schedule = IconData(0xe192, fontFamily: kMaterialSymbolsFamily);
   static const IconData school = IconData(0xe80c, fontFamily: kMaterialSymbolsFamily);
+  static const IconData search = IconData(0xe8b6, fontFamily: kMaterialSymbolsFamily);
   static const IconData self_improvement = IconData(0xea78, fontFamily: kMaterialSymbolsFamily);
   static const IconData sell = IconData(0xe54e, fontFamily: kMaterialSymbolsFamily);
   static const IconData send = IconData(0xe163, fontFamily: kMaterialSymbolsFamily);
@@ -276,7 +276,6 @@ abstract final class MaterialSymbols {
     'person': person,
     'phishing': phishing,
     'photo_camera': photo_camera,
-    'pin': pin,
     'place': place,
     'play_lesson': play_lesson,
     'post': post,
@@ -294,6 +293,7 @@ abstract final class MaterialSymbols {
     'savings': savings,
     'schedule': schedule,
     'school': school,
+    'search': search,
     'self_improvement': self_improvement,
     'sell': sell,
     'send': send,

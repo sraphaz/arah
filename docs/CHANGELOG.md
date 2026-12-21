@@ -15,6 +15,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Registra três falhas do modelo atual: território sem configuração cobra 0%, curadoria pode zerar a taxa (o piso de 20% é sobre a taxa) e 40% de cada taxa vão para o implementador, que não existe. Somente documentação; o código muda nas ondas da FASE66 após aprovação.
 - FASE55 (princípio 5), FASE57 e FASE60 anotadas como afetadas.
 
+### Adicionado — Busca do território (2026-12-21)
+
+- App: tela "Buscar" (`/search`), aberta pela lupa na barra do território (Feed) e no topo de Explorar e Território. Sem texto, mostra o diretório de funções; com texto, acha funções (pelo nome e por palavras próximas, como "carona" → Entregas) e o que está acontecendo no território: projetos, próximos eventos, votações abertas, pedidos, ofertas, trocas e produtos do mercado, com quem criou e o tipo. Sem acento e sem diferença de maiúsculas. O toque abre o próprio item.
+- Ícone `search` entra no subconjunto de Material Symbols; o coletor de `tool/gen_material_symbols.py` passa a achar ícones em tuplas de opções (`'nome', ArahTone.`).
+
 ### Adicionado — Projetos na LGPD (FASE63) (2026-12-21)
 
 - Exportação de dados: os projetos em que a pessoa aparece (criou, participa, segue ou ofereceu ajuda), com o papel e as ofertas de ajuda dela.

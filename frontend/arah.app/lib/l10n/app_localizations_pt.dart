@@ -7101,4 +7101,84 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get votingsSeeAll => 'Ver todas as votações';
+
+  @override
+  String get searchTitle => 'Buscar';
+
+  @override
+  String get searchHint => 'Projetos, eventos, pedidos, produtos, funções…';
+
+  @override
+  String get searchClear => 'Limpar a busca';
+
+  @override
+  String get searchTypeMore => 'Digite mais uma letra para buscar no território.';
+
+  @override
+  String get searchInTerritory => 'No território';
+
+  @override
+  String get searchFunctions => 'Funções';
+
+  @override
+  String get searchAllFunctions => 'Todas as funções';
+
+  @override
+  String get searchNoFunctions => 'Nenhuma função com esse nome.';
+
+  @override
+  String searchNothingFound(String query) {
+    return 'Nada no território com “${query}”.';
+  }
+
+  @override
+  String get searchProduct => 'Produto';
+
+  @override
+  String get searchOpen => 'Buscar';
+
+  @override
+  String get searchKwProjects => 'projeto mutirão regeneração horta ajudar voluntário';
+
+  @override
+  String get searchKwEvents => 'evento agenda encontro festa reunião oficina';
+
+  @override
+  String get searchKwDemands => 'pedido oferta ajuda serviço emprestar preciso ofereço demanda';
+
+  @override
+  String get searchKwTrades => 'troca trocar escambo';
+
+  @override
+  String get searchKwMarket => 'mercado loja produto comprar vender feira';
+
+  @override
+  String get searchKwGroupBuy => 'compra coletiva grupo juntos';
+
+  @override
+  String get searchKwDeliveries => 'entrega carona frete levar transporte';
+
+  @override
+  String get searchKwHosting => 'hospedagem quarto casa pousada';
+
+  @override
+  String get searchKwGovernance => 'votação votar proposta governança conselho decisão';
+
+  @override
+  String get searchKwMap => 'mapa lugar onde trilha mirante';
+
+  @override
+  String get searchKwAssets => 'rio nascente água recurso natureza mata';
+
+  @override
+  String get searchKwAlerts => 'alerta aviso risco chuva';
+
+  @override
+  String get searchKwWellness => 'bem-estar yoga terapia saúde meditação';
+
+  @override
+  String get searchKwWallet => 'carteira dinheiro pagar saldo pix';
+
+  @override
+  String get searchKwChat => 'chat conversa mensagem canal grupo';
 }

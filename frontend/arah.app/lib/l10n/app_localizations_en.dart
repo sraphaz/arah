@@ -7093,4 +7093,84 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get votingsSeeAll => 'See all votes';
+
+  @override
+  String get searchTitle => 'Search';
+
+  @override
+  String get searchHint => 'Projects, events, requests, products, features…';
+
+  @override
+  String get searchClear => 'Clear search';
+
+  @override
+  String get searchTypeMore => 'Type one more letter to search the territory.';
+
+  @override
+  String get searchInTerritory => 'In the territory';
+
+  @override
+  String get searchFunctions => 'Features';
+
+  @override
+  String get searchAllFunctions => 'All features';
+
+  @override
+  String get searchNoFunctions => 'No feature with that name.';
+
+  @override
+  String searchNothingFound(String query) {
+    return 'Nothing in the territory matching “${query}”.';
+  }
+
+  @override
+  String get searchProduct => 'Product';
+
+  @override
+  String get searchOpen => 'Search';
+
+  @override
+  String get searchKwProjects => 'project volunteer help garden';
+
+  @override
+  String get searchKwEvents => 'event calendar meeting party workshop';
+
+  @override
+  String get searchKwDemands => 'request offer help service lend need';
+
+  @override
+  String get searchKwTrades => 'swap trade barter';
+
+  @override
+  String get searchKwMarket => 'market store product buy sell';
+
+  @override
+  String get searchKwGroupBuy => 'group buy together';
+
+  @override
+  String get searchKwDeliveries => 'delivery ride lift transport';
+
+  @override
+  String get searchKwHosting => 'stay room house lodging';
+
+  @override
+  String get searchKwGovernance => 'vote proposal governance council';
+
+  @override
+  String get searchKwMap => 'map place where trail';
+
+  @override
+  String get searchKwAssets => 'river spring water resource nature';
+
+  @override
+  String get searchKwAlerts => 'alert warning risk rain';
+
+  @override
+  String get searchKwWellness => 'wellness yoga therapy meditation';
+
+  @override
+  String get searchKwWallet => 'wallet money pay balance';
+
+  @override
+  String get searchKwChat => 'chat message channel group';
 }

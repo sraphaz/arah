@@ -106,6 +106,14 @@ class ArahTopBar extends ConsumerWidget {
             ),
             const SizedBox(width: 10 - _hitInset),
             _TopIconButton(
+              key: const ValueKey('top-bar-search'),
+              tooltip: l10n.searchOpen,
+              symbol: 'search',
+              showBadge: false,
+              onPressed: () => context.push('/search'),
+            ),
+            const SizedBox(width: 10 - 2 * _hitInset),
+            _TopIconButton(
               tooltip: l10n.chat,
               symbol: 'forum',
               showBadge: hasUnreadChat,
@@ -131,6 +139,7 @@ const double _hitInset = (_hitSize - 40) / 2;
 
 class _TopIconButton extends StatelessWidget {
   const _TopIconButton({
+    super.key,
     required this.tooltip,
     required this.symbol,
     required this.showBadge,

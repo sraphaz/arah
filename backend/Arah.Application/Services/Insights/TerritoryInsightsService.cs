@@ -130,7 +130,12 @@ public sealed class TerritoryInsightsService
         var now = _clock();
         var isResident = viewerUserId is { } v && await _access.IsResidentAsync(v, territoryId, cancellationToken);
         // Pedidos e compras coletivas seguem as regras dos seus módulos: só membros veem, e nunca de quem a pessoa bloqueou.
-        var isMember = viewerUserId is { } m && await _access.GetRoleAsync(m, territoryId, cancellationToken) is not null;
+        var role = viewerUserId is { } m ? await _access.GetRoleAsync(m, territoryId, cancellationToken) : null;
+        var isMember = role is not null;
+        // Mesmas regras de quem vota (VotingService.CanVoteAsync): "só moradores" pelo papel; "só curadoria" pela capacidade.
+        var votesAsResident = role == Arah.Domain.Membership.MembershipRole.Resident;
+        var votesAsCurator = viewerUserId is { } c && isMember
+            && await _access.HasCapabilityAsync(c, territoryId, Arah.Domain.Membership.MembershipCapabilityType.Curator, cancellationToken);
         var blocked = viewerUserId is { } b
             ? await TryAsync(async () => (await _blocks.GetBlockedUserIdsAsync(b, cancellationToken)).ToHashSet())
             : new HashSet<Guid>();
@@ -181,7 +186,9 @@ public sealed class TerritoryInsightsService
                 .Where(x => x.StartsAtUtc is { } starts && starts <= now))
             .Where(x => x.TerritoryId == territoryId
                 && (x.EndsAtUtc is null || x.EndsAtUtc > now)
-                && (x.Visibility == VotingVisibility.AllMembers || (isResident && x.Visibility == VotingVisibility.ResidentsOnly)))
+                && (x.Visibility == VotingVisibility.AllMembers
+                    || (votesAsResident && x.Visibility == VotingVisibility.ResidentsOnly)
+                    || (votesAsCurator && x.Visibility == VotingVisibility.CuratorsOnly)))
             .GroupBy(x => x.Id).Select(g => g.First())
             .ToList());
 
@@ -420,7 +427,8 @@ public sealed class TerritoryInsightsService
             open.Count,
             all.Count(p => p.Status == ProjectStatus.Completed),
             all.Count(p => p.Status == ProjectStatus.Forming),
-            open.Count > snapshots.Count,
+            // Amostra menor que os abertos, ou página da fonte cheia (abertos antigos podem ter ficado de fora).
+            open.Count > snapshots.Count || all.Count >= SourceLimit,
             all.Count >= SourceLimit);
     }
 

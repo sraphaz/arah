@@ -1,5 +1,7 @@
 # Status das Fases
 
+**Licenciamento (ADR-028)**: proposta documental `commercial-licensing` (L0), direção de produto autorizada; auditoria IP, termos/CLA, versão de corte e implementação financeira pendentes. AGPL atual e direitos legados intactos. [Roteiro](legal/COMMERCIAL_OPERATIONS.md) · [Gates](legal/IP_AUDIT.md). Conciliação com ADR-027/F66 no PR #679.
+
 **Última Atualização**: 2026-12-08  
 **Canvas executivo**: [ops/EXECUTIVE_CANVAS.md](./ops/EXECUTIVE_CANVAS.md)  
 **Fase 16**: ✅ Completa (Finalização Completa Fases 1-15)  

@@ -20,6 +20,10 @@ Decisões arquiteturais registradas pelo **Solutions Architect** e revisadas em 
 | ADR-024 | World Monitor — REST no MVP, MCP para agentes | accepted | [ADR-024-world-monitor-rest-mvp-mcp-agents.md](./ADR-024-world-monitor-rest-mvp-mcp-agents.md) |
 | ADR-026 | Navegação território vivo (redesign B) | accepted | [ADR-026-navegacao-territorio-vivo.md](./ADR-026-navegacao-territorio-vivo.md) |
 
+| ADR-028 | Licenciamento comunitário e comercial das versões futuras | proposed | [ADR-028-licenciamento-comunitario-comercial.md](./ADR-028-licenciamento-comunitario-comercial.md) |
+
+ADR-027 está reservado na proposta [#679](https://github.com/sraphaz/arah/pull/679); preservar ambas as entradas ao reconciliar o registry.
+
 Índice machine-readable: [ADR-REGISTRY.yaml](../ADR-REGISTRY.yaml)
 
 ## Registrar nova ADR

@@ -9,6 +9,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Documentação — Licenciamento comunitário/comercial (2026-12-21)
+
+- ADR-028 proposta, spec `commercial-licensing`, política futura, minutas, checklist de titularidade/compatibilidade e fluxo CLA. Mantém AGPL-3.0-only e direitos legados; nenhum contrato, tarifa ou cobrança ativada.
+- Operação comercial proposta: separar royalties por operador/versão/contrato, serviços institucionais, GMV, fundo e parceiros; incluir novas hipóteses no simulador e conciliar com proposta ADR-027/F66 (#679). Ativação e implementação dependem de gates IP e CI.
+
 ### Alterado — Refinamentos da B, parte 1 (2026-12-21)
 
 - Criar: cada intenção abre o formulário dela — Oferecer e Pedir abrem a folha de pedido/oferta já no modo certo, Troca abre a folha de troca, Evento abre `/events/new`, Vender abre o cadastro de produto; publicado, o pedido abre direto.

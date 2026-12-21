@@ -23,6 +23,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 - `design/redesign-territorio-vivo/`: protótipo navegável comparando o app atual (19 capturas reais da build web) com três direções de redesign (A conservadora, B equilibrada, C transformadora), 15 telas, três estados de território em Socorro, fluxo demonstrativo do Rio do Peixe, avaliação heurística e estratégia incremental. Somente design; nenhum código do app foi alterado. Aguarda aprovação da direção visual.
 
+### Adicionado — Projetos do território, backend (FASE63, onda 1) (2026-12-20)
+
+- API `api/v1/projects`: morador propõe (nasce em formação e fica ativo com 3 participantes), participa e sai (o último organizador não sai); todos os membros seguem e oferecem ajuda às necessidades; a organização edita, troca etapas, cuida das necessidades e confirma ou marca compromissos como cumpridos; quem ofereceu desiste. Compromissos visíveis só para quem ofereceu e a organização; um compromisso em aberto por pessoa e necessidade.
+- Avisos de ativação e de compromissos pelo outbox; histórico das mudanças no detalhe.
+- InMemory e Postgres (SQL, migração `20261221120000_AddTerritoryProjects`); jornada BFF `projects`.
+
 ### Adicionado — Spec FASE63 Projetos do território (2026-12-20)
 
 - `docs/specs/features/F63-projetos-territorio.spec.yaml` e `docs/backlog-api/FASE63.md`: modelo de domínio, API, BFF, app, 19 critérios de aceite e as decisões D1–D5 confirmadas. Onda 3 da alternativa B (ADR-026).

@@ -88,7 +88,8 @@ Legenda: ✅ pronto no código (com testes) · 🔄 1ª entrega no ar, com próx
 - 🟢 **Trilha TI** — Inteligência Territorial: TI-0 (docs e contratos) ✅, TI-1 ✅ (com TI-701, contrato do provedor), TI-2 (fila da curadoria e política por território) ✅ e TI-3 (alerta publicado com fonte, cenário de demonstração) ✅ — MVP completo.
 - 🟢 **Redesign território vivo** — proposta e protótipo comparativo em `design/redesign-territorio-vivo/`; alternativa B aprovada (ADR-026), implementação em ondas.
 
-- 🟡 **FASE63** — Projetos do território (redesign B, ADR-026): spec ativa (D1–D5 confirmadas); implementação em ondas.
+
+- 🟡 **FASE63** — Projetos do território (redesign B, ADR-026): spec ativa (D1–D5 confirmadas); onda 1 (backend núcleo + BFF) entregue; app na próxima onda.
 - 🔄 **Funções da comunidade** — próximas entregas de compra coletiva, hospedagem, demandas, trocas, entregas e carteira (pagamento pelo app, matching, rotas).
 
 ## O que está no app hoje

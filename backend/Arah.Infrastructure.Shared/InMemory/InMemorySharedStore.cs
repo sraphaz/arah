@@ -5,6 +5,7 @@ using Arah.Domain.Stays;
 using Arah.Domain.Governance;
 using Arah.Domain.Membership;
 using Arah.Domain.Policies;
+using Arah.Domain.Projects;
 using Arah.Domain.Social.JoinRequests;
 using Arah.Domain.Territories;
 using Arah.Domain.Users;
@@ -213,6 +214,12 @@ public sealed class InMemorySharedStore
         UserInterests = new List<UserInterest>();
         SavedPosts = new List<SavedPost>();
         Demands = new List<Demand>();
+        Projects = new List<Project>();
+        ProjectParticipants = new List<ProjectParticipant>();
+        ProjectFollowers = new List<ProjectFollower>();
+        ProjectNeeds = new List<ProjectNeed>();
+        ProjectCommitments = new List<ProjectCommitment>();
+        ProjectHistory = new List<ProjectHistoryEntry>();
         DemandOffers = new List<DemandOffer>();
         GroupBuys = new List<GroupBuy>();
         GroupBuyParticipants = new List<GroupBuyParticipant>();
@@ -250,6 +257,14 @@ public sealed class InMemorySharedStore
     public List<UserInterest> UserInterests { get; }
     public List<SavedPost> SavedPosts { get; }
     public List<Demand> Demands { get; }
+
+    /// <summary>Projetos do território (FASE63).</summary>
+    public List<Project> Projects { get; }
+    public List<ProjectParticipant> ProjectParticipants { get; }
+    public List<ProjectFollower> ProjectFollowers { get; }
+    public List<ProjectNeed> ProjectNeeds { get; }
+    public List<ProjectCommitment> ProjectCommitments { get; }
+    public List<ProjectHistoryEntry> ProjectHistory { get; }
     public List<DemandOffer> DemandOffers { get; }
     public List<GroupBuy> GroupBuys { get; }
     public List<GroupBuyParticipant> GroupBuyParticipants { get; }

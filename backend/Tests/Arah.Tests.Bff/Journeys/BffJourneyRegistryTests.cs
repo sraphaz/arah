@@ -77,6 +77,7 @@ public sealed class BffJourneyRegistryTests
     [InlineData("coupons", "api/v1/coupons")]
     [InlineData("analytics", "api/v1/analytics")]
     [InlineData("demands", "api/v1/demands")]
+    [InlineData("projects", "api/v1/projects")]
     [InlineData("group-buys", "api/v1/group-buys")]
     [InlineData("stays", "api/v1/stays")]
     [InlineData("deliveries", "api/v1/deliveries")]

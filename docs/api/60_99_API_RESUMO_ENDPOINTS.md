@@ -20,7 +20,7 @@
 - `DELETE /api/v1/users/me` - Excluir conta
 
 ### Funções da comunidade (1ª entrega)
-- `/api/v1/demands` · `/api/v1/group-buys` · `/api/v1/stays` · `/api/v1/deliveries` · `/api/v1/community-wallet` · `/api/v1/wellness` · `/api/v1/coupons` · `/api/v1/analytics`
+- `/api/v1/demands` · `/api/v1/projects` · `/api/v1/group-buys` · `/api/v1/stays` · `/api/v1/deliveries` · `/api/v1/community-wallet` · `/api/v1/wellness` · `/api/v1/coupons` · `/api/v1/analytics`
 - `/api/v1/territories/{territoryId}/finance` - Equipe financeira do território
 
 ### Territórios

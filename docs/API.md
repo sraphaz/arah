@@ -54,6 +54,7 @@
 | Área | Rota base |
 |------|-----------|
 | Demandas e ofertas | `/api/v1/demands` |
+| Projetos do território (FASE63) | `/api/v1/projects` |
 | Compras coletivas | `/api/v1/group-buys` |
 | Hospedagem | `/api/v1/stays` |
 | Entregas entre vizinhos | `/api/v1/deliveries` |

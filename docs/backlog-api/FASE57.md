@@ -10,6 +10,9 @@
 
 ---
 
+> **Revisão (2026-12-21)**: a [ADR-027](../architecture/adrs/ADR-027-modelo-economico-duas-camadas.md) (proposta) substitui o implementador por **parceiros locais** (vários por território, ganho sobre os negócios que trazem). Se aprovada, esta fase vira um **painel do parceiro** (minhas lojas, convites, recebimentos), sem operação de instância. Ver [FASE66](./FASE66.md).
+
+
 ## Objetivo
 
 Painel web para implementadores gerenciarem territórios, comércios, receita/repasses, onboarding e operações — superfície principal de gestão da rede.

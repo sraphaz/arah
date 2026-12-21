@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Proposto — Modelo econômico em duas camadas (2026-12-21)
+
+- ADR-027 (proposta), spec `F66-modelo-economico` e [FASE66](./backlog-api/FASE66.md): toda receita com camada da plataforma garantida (3%, global) e camada do território (0–10%, padrão 4%, curadoria); parceiro local (vários por território, metade da camada do território dos negócios que trouxe, por 12 meses) no lugar do implementador; tabela pública de todas as fontes (vendas, Loja+, licença institucional, uso extra, patrocínio, doação, apoio).
+- Registra três falhas do modelo atual: território sem configuração cobra 0%, curadoria pode zerar a taxa (o piso de 20% é sobre a taxa) e 40% de cada taxa vão para o implementador, que não existe. Somente documentação; o código muda nas ondas da FASE66 após aprovação.
+- FASE55 (princípio 5), FASE57 e FASE60 anotadas como afetadas.
+
 ### Adicionado — Foto no chat (2026-12-21)
 
 - App: botão de anexar foto na conversa (galeria ou câmera), prévia antes de enviar com opção de tirar, foto no balão com visualizador em tela cheia.

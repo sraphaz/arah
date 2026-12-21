@@ -1,9 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../demands/presentation/demands_providers.dart';
-import '../../../events/presentation/providers/territory_events_provider.dart';
-import '../../../governance/presentation/providers/governance_provider.dart';
 import '../../../group_buys/presentation/group_buys_providers.dart';
+import '../../../home/presentation/providers/territory_attention_providers.dart';
 
 /// Tipos de cartão contextual no feed (ADR-026, redesign B): entidades que já
 /// existem em outras jornadas e passam a aparecer entre as publicações.
@@ -41,13 +40,9 @@ class FeedContextItem {
 final feedContextItemsProvider =
     Provider.autoDispose.family<List<FeedContextItem>, String>((ref, territoryId) {
   if (territoryId.isEmpty) return const [];
-  final now = DateTime.now().toUtc();
   final tq = 'territoryId=$territoryId';
 
-  final events = ref
-      .watch(territoryEventsProvider(territoryId))
-      .items
-      .where((e) => e.startsAtUtc.isAfter(now) && e.status.toLowerCase() != 'cancelled')
+  final events = (ref.watch(upcomingEventsProvider(territoryId)).valueOrNull ?? const [])
       .take(2)
       .map((e) => FeedContextItem(
             kind: FeedContextKind.event,
@@ -59,10 +54,7 @@ final feedContextItemsProvider =
           ))
       .toList();
 
-  final votings = ref
-      .watch(governanceProvider(territoryId))
-      .votings
-      .where((v) => v.status.toLowerCase() == 'open')
+  final votings = (ref.watch(openVotingsProvider(territoryId)).valueOrNull ?? const [])
       .take(1)
       .map((v) => FeedContextItem(
             kind: FeedContextKind.voting,

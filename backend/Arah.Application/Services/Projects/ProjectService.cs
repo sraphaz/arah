@@ -275,43 +275,48 @@ public sealed class ProjectService
             var project = await _projects.GetByIdAsync(projectId, cancellationToken);
             if (project is null) continue;
 
+            // Ofertas de ajuda em aberto: retiradas, com o mesmo aviso à organização de quando a pessoa retira.
             foreach (var c in (await _projects.ListCommitmentsAsync(projectId, cancellationToken)).Where(c => c.UserId == userId && c.IsOpen))
             {
-                if (await _projects.TryChangeCommitmentStatusAsync(c.Id, open, ProjectCommitmentStatus.Withdrawn, now, cancellationToken))
-                    withdrawn++;
+                if (!await _projects.TryChangeCommitmentStatusAsync(c.Id, open, ProjectCommitmentStatus.Withdrawn, now, cancellationToken))
+                    continue;
+                withdrawn++;
+                var need = await _projects.GetNeedAsync(c.NeedId, cancellationToken);
+                foreach (var organizer in (await OrganizersAsync(projectId, cancellationToken)).Where(o => o != userId))
+                    await NotifyAsync(organizer, ProjectNotificationKind.CommitmentWithdrawn, project, need?.Title, cancellationToken);
             }
 
             await _projects.RemoveFollowerAsync(projectId, userId, cancellationToken);
 
-            var participants = await _projects.ListParticipantsAsync(projectId, cancellationToken);
-            var me = participants.FirstOrDefault(p => p.UserId == userId);
-            if (me is null) continue;
-
-            var others = participants.Where(p => p.UserId != userId).OrderBy(p => p.JoinedAtUtc).ToList();
-            var lastOrganizer = me.Role == ProjectRole.Organizer && !others.Any(p => p.Role == ProjectRole.Organizer);
-            await _projects.RemoveParticipantAsync(projectId, userId, cancellationToken);
-            left++;
-
-            if (!lastOrganizer) continue;
-            if (others.Count > 0)
+            // Cada escrita vale sozinha: primeiro passa a organização adiante, depois sai. Se a exclusão parar no
+            // meio, a próxima tentativa refaz o que faltou (o projeto continua na lista por quem criou ou participa).
+            var others = (await _projects.ListParticipantsAsync(projectId, cancellationToken))
+                .Where(p => p.UserId != userId)
+                .OrderBy(p => p.JoinedAtUtc)
+                .ToList();
+            if (others.Count > 0 && !others.Any(p => p.Role == ProjectRole.Organizer))
             {
-                var next = others[0];
-                await _projects.RemoveParticipantAsync(projectId, next.UserId, cancellationToken);
-                await _projects.TryAddParticipantAsync(next with { Role = ProjectRole.Organizer }, cancellationToken);
-                await _projects.AddHistoryAsync(
-                    new ProjectHistoryEntry(Guid.NewGuid(), projectId, next.UserId, "Organização passou adiante", now), cancellationToken);
-                handed++;
+                if (await _projects.PromoteToOrganizerAsync(projectId, others[0].UserId, cancellationToken))
+                {
+                    await HistoryAsync(projectId, others[0].UserId, "Organização passou adiante", cancellationToken);
+                    handed++;
+                }
             }
-            else if (project.IsOpen)
+
+            var wasIn = await _projects.RemoveParticipantAsync(projectId, userId, cancellationToken);
+            if (wasIn) left++;
+
+            // Sem mais ninguém, o projeto que a pessoa criou ou de que participava é encerrado.
+            if (others.Count == 0 && project.IsOpen && (wasIn || project.CreatedByUserId == userId))
             {
                 project.Close(now);
                 await _projects.UpdateAsync(project, cancellationToken);
-                await _projects.AddHistoryAsync(
-                    new ProjectHistoryEntry(Guid.NewGuid(), projectId, userId, "Projeto encerrado", now), cancellationToken);
+                await HistoryAsync(projectId, userId, "Projeto encerrado", cancellationToken);
                 closed++;
             }
         }
 
+        // Os avisos vão para o outbox, que só é gravado no commit.
         await _unitOfWork.CommitAsync(cancellationToken);
         return new ProjectRetirementSummary(left, handed, closed, withdrawn);
     }

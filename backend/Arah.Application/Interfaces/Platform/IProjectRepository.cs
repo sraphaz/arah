@@ -32,6 +32,9 @@ public interface IProjectRepository
     /// <summary>Grava a participação se ainda não existir. Devolve se gravou.</summary>
     Task<bool> TryAddParticipantAsync(ProjectParticipant participant, CancellationToken cancellationToken);
     Task<bool> RemoveParticipantAsync(Guid projectId, Guid userId, CancellationToken cancellationToken);
+
+    /// <summary>Passa uma participação a organizar (numa escrita só, sem remover). Devolve se mudou.</summary>
+    Task<bool> PromoteToOrganizerAsync(Guid projectId, Guid userId, CancellationToken cancellationToken);
     Task<IReadOnlyList<ProjectParticipant>> ListParticipantsAsync(Guid projectId, CancellationToken cancellationToken);
 
     /// <summary>Participantes por projeto.</summary>

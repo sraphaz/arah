@@ -424,4 +424,25 @@ public sealed class ProjectServiceTests
         Assert.Equal(ProjectStatus.Closed, stored!.Status);
         Assert.Empty(await f.Repository.ListParticipantsAsync(project.Id, CancellationToken.None));
     }
+
+    [Fact]
+    public async Task AccountDeletion_OfAHelper_WarnsTheOrganizers_AndIsSafeToRepeat()
+    {
+        var f = Create();
+        var creator = await MemberAsync(f, MembershipRole.Resident);
+        var helper = await MemberAsync(f, MembershipRole.Visitor);
+        var project = await ProjectAsync(f, creator);
+        var needId = await NeedAsync(f, creator, project.Id);
+        Assert.True((await f.Service.CommitAsync(helper, project.Id, needId, 2, null, CancellationToken.None)).IsSuccess);
+        f.Bus.Events.Clear();
+
+        var first = await f.Service.RetireAccountAsync(helper, CancellationToken.None);
+        var again = await f.Service.RetireAccountAsync(helper, CancellationToken.None);
+
+        Assert.Equal(1, first.CommitmentsWithdrawn);
+        Assert.Contains(f.Bus.Events, e => e.Kind == ProjectNotificationKind.CommitmentWithdrawn);
+        Assert.Equal(new ProjectRetirementSummary(0, 0, 0, 0), again);
+        var stored = await f.Repository.GetByIdAsync(project.Id, CancellationToken.None);
+        Assert.True(stored!.IsOpen);
+    }
 }

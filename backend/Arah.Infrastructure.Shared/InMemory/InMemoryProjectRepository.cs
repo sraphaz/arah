@@ -104,6 +104,17 @@ public sealed class InMemoryProjectRepository : IProjectRepository
         }
     }
 
+    public Task<bool> PromoteToOrganizerAsync(Guid projectId, Guid userId, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            var i = _store.ProjectParticipants.FindIndex(x => x.ProjectId == projectId && x.UserId == userId);
+            if (i < 0 || _store.ProjectParticipants[i].Role == ProjectRole.Organizer) return Task.FromResult(false);
+            _store.ProjectParticipants[i] = _store.ProjectParticipants[i] with { Role = ProjectRole.Organizer };
+            return Task.FromResult(true);
+        }
+    }
+
     public Task<IReadOnlyList<ProjectParticipant>> ListParticipantsAsync(Guid projectId, CancellationToken cancellationToken)
     {
         lock (Gate)

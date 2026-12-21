@@ -139,6 +139,17 @@ public sealed class PostgresProjectRepository : IProjectRepository
             },
             cancellationToken) == 1;
 
+    public async Task<bool> PromoteToOrganizerAsync(Guid projectId, Guid userId, CancellationToken cancellationToken) =>
+        await ExecuteAsync(
+            "UPDATE project_participants SET \"Role\" = @role WHERE \"ProjectId\" = @project AND \"UserId\" = @user AND \"Role\" <> @role;",
+            p =>
+            {
+                p.AddWithValue("project", projectId);
+                p.AddWithValue("user", userId);
+                p.AddWithValue("role", (short)ProjectRole.Organizer);
+            },
+            cancellationToken) == 1;
+
     public Task<IReadOnlyList<ProjectParticipant>> ListParticipantsAsync(Guid projectId, CancellationToken cancellationToken) =>
         QueryAsync(
             """

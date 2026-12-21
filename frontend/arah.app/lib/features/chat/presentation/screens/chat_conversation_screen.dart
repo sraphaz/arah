@@ -160,7 +160,14 @@ class _ChatConversationScreenState extends ConsumerState<ChatConversationScreen>
               currentUserId.isNotEmpty &&
               msg.senderUserId == currentUserId;
           final url = msg.mediaUrl;
-          return ArahMessageBubble(
+          // Em canal e grupo, o nome aparece no começo de cada sequência de quem não sou eu
+          // (na conversa direta, o nome já é o título).
+          final name = msg.senderName;
+          final showName = !isMine &&
+              name != null &&
+              name != widget.title &&
+              (index == 0 || state.messages[index - 1].senderUserId != msg.senderUserId);
+          final bubble = ArahMessageBubble(
             key: ValueKey('chat-message-${msg.id}'),
             text: msg.text,
             mine: isMine,
@@ -178,6 +185,18 @@ class _ChatConversationScreenState extends ConsumerState<ChatConversationScreen>
                       ),
                     ),
                   ),
+          );
+          if (!showName) return bubble;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                key: ValueKey('chat-sender-${msg.id}'),
+                padding: const EdgeInsets.only(left: ArahSpace.xs, top: ArahSpace.sm, bottom: 2),
+                child: Text(name, style: context.type.meta),
+              ),
+              bubble,
+            ],
           );
         },
       );

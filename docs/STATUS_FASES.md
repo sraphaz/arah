@@ -39,7 +39,7 @@ Legenda: ✅ pronto no código (com testes) · 🔄 1ª entrega no ar, com próx
 
 ## Prioridade atual
 
-**Redesign território vivo**: ✅ alternativa B aprovada (2026-12-20); protótipo comparativo e prints das ondas 1 a 3 (inclusive fotos e carrossel) em `design/redesign-territorio-vivo/`; ondas seguintes em [FASE63](backlog-api/FASE63.md) e ADR-026. Refinamentos pós-benchmark (`entregas/refinamentos-benchmark/`): parte 1 entregue (Criar → formulário, cartões → entidade, autoria, contraste) e busca do território.  
+**Redesign território vivo**: ✅ alternativa B aprovada (2026-12-20); protótipo comparativo e prints das ondas 1 a 3 (inclusive fotos e carrossel) em `design/redesign-territorio-vivo/`; ondas seguintes em [FASE63](backlog-api/FASE63.md) e ADR-026. Refinamentos pós-benchmark (`entregas/refinamentos-benchmark/`): parte 1 entregue (Criar → formulário, cartões → entidade, autoria, contraste), busca do território e parte 2 (projeto com quem colabora e o que falta no topo; remetente no canal; Projetos na legenda do mapa).  
 **Identidade visual**: 🟡 conceito 04 Território Vivo aprovado; ativos e pipeline atualizados, validação de CI e aparelhos pendente. Sem alteração de status de fases funcionais.  
 
 **Como testar o piloto (README)**: ✅ APK mais recente, instalação no Android, conta e feedback  

@@ -80,7 +80,16 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
         ),
         Text(p.title, style: context.type.title),
         if (p.goal.isNotEmpty) Text(p.goal, style: context.type.body),
-        if (p.creatorName.isNotEmpty) Text(l10n.projectProposedBy(p.creatorName), style: context.type.caption),
+        if (p.creatorName.isNotEmpty)
+          Row(
+            key: const ValueKey('project-creator'),
+            children: [
+              ArahAvatar(name: p.creatorName, size: 28),
+              const SizedBox(width: ArahSpace.sm),
+              Expanded(child: Text(l10n.projectProposedBy(p.creatorName), style: context.type.bodySm)),
+            ],
+          ),
+        if (detail.participants.length > 1) _Collaborators(people: detail.participants.map((x) => x.displayName).toList()),
         if (p.location != null || (p.isOrganizer && p.isOpen))
           ProjectPlaceField(
             location: p.location,
@@ -99,13 +108,14 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
             child: Text(l10n.projectMissingPeople(detail.missingParticipants), style: context.type.bodySm),
           ),
         _actions(l10n, detail, isResident),
-        if (p.steps.isNotEmpty) ...[
-          ArahSectionLabel(l10n.projectStepsTitle, symbol: 'flag'),
-          ProjectProgressBar(value: p.progressPercent / 100, label: l10n.projectProgress(p.progressPercent)),
-          Text(l10n.projectStepsDone(doneSteps, p.steps.length), style: context.type.caption),
-          for (final step in p.steps) _StepRow(step: step),
-        ],
+        // O que falta vem antes das etapas: é onde a pessoa pode ajudar agora.
         ArahSectionLabel(l10n.projectNeedsTitle, symbol: 'volunteer_activism'),
+        if (detail.needs.isNotEmpty)
+          Text(
+            l10n.projectNeedsSummary(detail.needs.where((n) => n.isCovered).length, detail.needs.length),
+            key: const ValueKey('project-needs-summary'),
+            style: context.type.caption,
+          ),
         if (detail.needs.isEmpty)
           Text(p.isOrganizer ? l10n.projectNeedsEmptyOrganizer : l10n.projectNeedsEmpty, style: context.type.bodySm)
         else
@@ -120,6 +130,12 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
             onPressed: () => showAddNeedSheet(context, projectId: p.id),
           ),
         if (p.isOrganizer) _OrganizerCommitments(projectId: p.id, needs: detail.needs, busy: _busy, run: _run),
+        if (p.steps.isNotEmpty) ...[
+          ArahSectionLabel(l10n.projectStepsTitle, symbol: 'flag'),
+          ProjectProgressBar(value: p.progressPercent / 100, label: l10n.projectProgress(p.progressPercent)),
+          Text(l10n.projectStepsDone(doneSteps, p.steps.length), style: context.type.caption),
+          for (final step in p.steps) _StepRow(step: step),
+        ],
         ArahSectionLabel(l10n.projectPeopleTitle, symbol: 'groups'),
         Wrap(
           spacing: ArahSpace.xs,
@@ -265,6 +281,38 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// Quem colabora, logo abaixo de quem propôs: até cinco rostos e quantas pessoas.
+class _Collaborators extends StatelessWidget {
+  const _Collaborators({required this.people});
+
+  final List<String> people;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final shown = people.take(5).toList();
+    const size = 26.0;
+    const step = 18.0;
+    return Row(
+      key: const ValueKey('project-collaborators'),
+      children: [
+        SizedBox(
+          width: size + step * (shown.length - 1),
+          height: size,
+          child: Stack(
+            children: [
+              for (var i = 0; i < shown.length; i++)
+                Positioned(left: step * i, child: ArahAvatar(name: shown[i], size: size)),
+            ],
+          ),
+        ),
+        const SizedBox(width: ArahSpace.sm),
+        Expanded(child: Text(l10n.projectCollaborators(people.length), style: context.type.bodySm)),
+      ],
     );
   }
 }

@@ -2470,5 +2470,9 @@
   "searchKwAlerts": "alert warning risk rain",
   "searchKwWellness": "wellness yoga therapy meditation",
   "searchKwWallet": "wallet money pay balance",
-  "searchKwChat": "chat message channel group"
+  "searchKwChat": "chat message channel group",
+  "projectNeedsSummary": "{covered} of {total} covered",
+  "@projectNeedsSummary": {"placeholders": {"covered": {"type": "int"}, "total": {"type": "int"}}},
+  "projectCollaborators": "{count, plural, =1{1 person is helping} other{{count} people are helping}}",
+  "@projectCollaborators": {"placeholders": {"count": {"type": "int"}}}
 }

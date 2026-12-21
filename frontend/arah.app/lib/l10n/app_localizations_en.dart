@@ -7175,6 +7175,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchKwChat => 'chat message channel group';
 
   @override
+  String projectNeedsSummary(int covered, int total) {
+    return '${covered} of ${total} covered';
+  }
+
+  @override
+  String projectCollaborators(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      one: '1 person is helping',
+      other: '${count} people are helping',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get myTerritorySearchTitle => 'Search the territory';
 
   @override
@@ -7204,18 +7220,5 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String myTerritoryProposedWith(String name, int count) {
     return 'Proposed by ${name} · ${count} taking part';
-  String projectNeedsSummary(int covered, int total) {
-    return '${covered} of ${total} covered';
-  }
-
-  @override
-  String projectCollaborators(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      one: '1 person is helping',
-      other: '${count} people are helping',
-    );
-    return '$_temp0';
   }
 }

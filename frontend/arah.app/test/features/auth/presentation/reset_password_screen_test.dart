@@ -102,7 +102,7 @@ void main() {
         '/reset-password?token=a.b.c&email=x%40y.z');
     expect(initialLocationFor(Uri.parse('https://app.arah.example/')), '/');
     expect(initialLocationFor(Uri.parse('https://app.arah.example/#/home')), '/');
-    expect(initialLocationFor(Uri.parse('https://app.arah.example/events/e1')), '/events');
+    expect(initialLocationFor(Uri.parse('https://app.arah.example/events/e1')), '/events/e1');
     expect(initialLocationFor(Uri.parse('https://app.arah.example/orders/o1')), '/marketplace');
     expect(initialLocationFor(Uri.parse('https://app.arah.example/stays/s1')), '/stays/s1');
     expect(initialLocationFor(Uri.parse('https://app.arah.example/whatever')), '/');

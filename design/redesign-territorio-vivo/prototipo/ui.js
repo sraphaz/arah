@@ -1,6 +1,7 @@
 // Componentes compartilhados entre as alternativas A, B e C.
 window.UI = (() => {
   const { P } = D;
+  const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   const ms = (name, cls = '') => `<span class="ms ${cls}" aria-hidden="true">${name}</span>`;
   const av = (k, cls = '') => { const p = P[k] || P.ana; return `<span class="av ${cls}" style="background:${p.c}">${p.i}</span>`; };
   const tag = (txt, tone = '', ic = '') => `<span class="tag ${tone ? 't-' + tone : ''}">${ic ? ms(ic) : ''}${txt}</span>`;
@@ -116,5 +117,5 @@ window.UI = (() => {
     const pts = vals.map((v, i) => `${(i * w).toFixed(1)},${(h - v / max * (h - 4) - 2).toFixed(1)}`).join(' ');
     return `<svg viewBox="0 0 100 ${h}" preserveAspectRatio="none" style="width:100%;height:${h}px;display:block" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
   }
-  return { ms, av, tag, NEW, lv, vis, KIND, post, nav, topbar, appbar, pins, PINS, empty, spark, domainBlock };
+  return { esc, ms, av, tag, NEW, lv, vis, KIND, post, nav, topbar, appbar, pins, PINS, empty, spark, domainBlock };
 })();

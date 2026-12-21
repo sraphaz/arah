@@ -267,6 +267,23 @@ class _HeroProject extends ConsumerWidget {
     final cover = p.coverUrl;
     void open() => context.push('/projects/${p.id}');
 
+    // Rótulo explícito: o cartão inteiro é um botão que leva ao projeto (leitor de tela e testes).
+    return Semantics(
+      container: true,
+      button: true,
+      label: '${l10n.feedCtxProject}: ${p.title}',
+      child: _heroCard(context, l10n, p, needs, cover, open),
+    );
+  }
+
+  Widget _heroCard(
+    BuildContext context,
+    AppLocalizations l10n,
+    Project p,
+    List<ProjectNeed> needs,
+    String? cover,
+    VoidCallback open,
+  ) {
     return ArahCard(
       key: ValueKey('needs-you-project-${p.id}'),
       onTap: open,

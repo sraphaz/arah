@@ -84,7 +84,10 @@ test('Território leva ao projeto e o visitante oferece ajuda a uma necessidade'
 
   await tapCenter(page, page.getByText('Território', { exact: true }).last());
   // O projeto em destaque é um cartão tocável: o nome dele está no rótulo do botão.
-  await tapCenter(page, page.getByRole('button', { name: /Mata ciliar do rio/ }).first());
+  await tapCenter(
+    page,
+    page.getByRole('button', { name: /Mata ciliar do rio/ }).or(page.getByRole('button', { name: /Ver o que falta/ })).first(),
+  );
 
   const body = page.locator('body');
   await expect(body).toContainText('O que falta');

@@ -1,6 +1,6 @@
 # Índice gerado — docs
 
-> Gerado em **2026-12-20** por `scripts/agents/generate-docs-index.ps1`. Não editar manualmente.
+> Gerado em **2026-12-21** por `scripts/agents/generate-docs-index.ps1`. Não editar manualmente.
 > Exclui stubs `status: deprecated` na raiz (ver `_archive/`).
 
 | Documento | Owner | Updated |
@@ -180,6 +180,7 @@
 | [ADR-023-intelligence-provider-abstraction](docs/architecture/adrs/ADR-023-intelligence-provider-abstraction.md) | - | - |
 | [ADR-024-world-monitor-rest-mvp-mcp-agents](docs/architecture/adrs/ADR-024-world-monitor-rest-mvp-mcp-agents.md) | - | - |
 | [ADR-025-territorial-expansion-managed-cells](docs/architecture/adrs/ADR-025-territorial-expansion-managed-cells.md) | - | - |
+| [ADR-026-navegacao-territorio-vivo](docs/architecture/adrs/ADR-026-navegacao-territorio-vivo.md) | - | - |
 | [README](docs/architecture/adrs/README.md) | - | - |
 | [README](docs/architecture/diagrams/README.md) | - | - |
 | [Kanban sem título 1](docs/archive/Kanban sem título 1.md) | - | - |

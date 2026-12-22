@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Docs — Titularidade afirmada no licenciamento (2026-12-22)
+
+- `IP_AUDIT.md` passa a declarar o titular e o histórico de autoria (todas as contribuições humanas são do titular); IP-01 e IP-02 concluídos. Pendências restantes tratam só de material de terceiros e da ativação (IP-03…IP-09).
+
 ### Docs — ADR-029: ciclo territorial sobre o `Project` existente (2026-12-22)
 
 - Registra a reconciliação: um só domínio de projetos, Insights como read model, termos de oferta ao lado do pedido. Fecha o ponto 9 do benchmark.

@@ -182,6 +182,7 @@
 | [ADR-025-territorial-expansion-managed-cells](docs/architecture/adrs/ADR-025-territorial-expansion-managed-cells.md) | - | - |
 | [ADR-026-navegacao-territorio-vivo](docs/architecture/adrs/ADR-026-navegacao-territorio-vivo.md) | - | - |
 | [ADR-027-modelo-economico-duas-camadas](docs/architecture/adrs/ADR-027-modelo-economico-duas-camadas.md) | - | - |
+| [ADR-028-licenciamento-comunitario-comercial](docs/architecture/adrs/ADR-028-licenciamento-comunitario-comercial.md) | - | - |
 | [ADR-029-ciclo-territorial-sobre-projetos](docs/architecture/adrs/ADR-029-ciclo-territorial-sobre-projetos.md) | - | - |
 | [README](docs/architecture/adrs/README.md) | - | - |
 | [README](docs/architecture/diagrams/README.md) | - | - |
@@ -495,7 +496,11 @@
 | [REVIEW](docs/handoff/territorial-expansion/REVIEW.md) | - | - |
 | [INCIDENT_PLAYBOOK](docs/INCIDENT_PLAYBOOK.md) | - | - |
 | [INCIDENT_RESPONSE](docs/INCIDENT_RESPONSE.md) | - | - |
+| [COMMERCIAL_OPERATIONS](docs/legal/COMMERCIAL_OPERATIONS.md) | - | - |
+| [CONTRIBUTOR_AGREEMENT](docs/legal/CONTRIBUTOR_AGREEMENT.md) | - | - |
 | [COPYRIGHT](docs/legal/COPYRIGHT.md) | - | - |
+| [IP_AUDIT](docs/legal/IP_AUDIT.md) | - | - |
+| [LICENSING_TRANSITION](docs/legal/LICENSING_TRANSITION.md) | - | - |
 | [TI0-PARECER-WORLD-MONITOR](docs/legal/TI0-PARECER-WORLD-MONITOR.md) | - | - |
 | [TRADEMARKS](docs/legal/TRADEMARKS.md) | - | - |
 | [LGPD_COMPLIANCE](docs/LGPD_COMPLIANCE.md) | - | - |

@@ -1,6 +1,6 @@
 # ADR-028: Licenciamento comunitário e comercial das versões futuras
 
-**Status**: proposed (direção de produto autorizada; ativação jurídica ainda não aprovada)  
+**Status**: accepted (direção aprovada pelo fundador em 2026-12-22; ativação jurídica depende dos gates IP-01…IP-09 e de revisão jurídica)  
 **Data**: 2026-12-21  
 **Autor**: proposta de arquitetura para revisão humana  
 **Spec-Id**: commercial-licensing

@@ -1,0 +1,88 @@
+id: commercial-licensing
+version: "0.1.0"
+title: "Licenciamento comunitário e exploração comercial de versões futuras"
+owner: backend
+status: draft
+phase: null
+
+intent: |
+  Preservar uso comunitário, direitos AGPL já concedidos e autonomia de dados.
+  Viabilizar receitas contratuais por exploração do próprio software em releases futuros,
+  somente após autorização e validação jurídica. Não realizar cobrança no escopo L0.
+
+acceptance:
+  - id: AC-1
+    when: "Uma versão legada publicada sob AGPL é usada inclusive comercialmente em conformidade com a licença"
+    then: "O sistema não exige licença comercial, não cobra royalty e não reduz direitos sobre essa versão."
+    status: pending
+  - id: AC-2
+    when: "Uma comunidade instala uma versão futura abrangida pelo regime comunitário"
+    then: "Inicializa e opera o núcleo local sem chave externa, registro, pagamento ou conexão com Core obrigatória."
+    status: pending
+  - id: AC-3
+    when: "Um morador, agricultor, vendedor ou organização utiliza o sistema para bens e serviços próprios"
+    then: "Não é classificado como operador comercial apenas por vender ou receber recursos."
+    status: pending
+  - id: AC-4
+    when: "Um operador oferece versão futura abrangida como SaaS, white-label ou revenda remunerada"
+    then: "A classificação é revisável com fundamento e referência de versão; somente contrato aceito e ativo gera demonstrativos."
+    status: pending
+  - id: AC-5
+    when: "Um release futuro é proposto para mudança de licença"
+    then: "Exige prova IP-01 a IP-08 e aprovação humana do licenciante, versão e vigência; preserva releases antigos e obrigações de terceiros."
+    status: pending
+  - id: AC-6
+    when: "Um contrato ativo gera competência mensal"
+    then: "Aplica a única base contratada versionada, exclui GMV, pass-through e valores de terceiros, aplica créditos e arredondamento e não duplica receitas."
+    status: pending
+  - id: AC-7
+    when: "Um demonstrativo é reprocessado, pago, estornado ou contestado"
+    then: "Ledger/registro idempotente e auditável separa competência, caixa, créditos, estornos e saldo; correções são rastreáveis."
+    status: pending
+  - id: AC-8
+    when: "Um contrato expira, é contestado ou encerrado"
+    then: "Preserva acesso aos dados e exportação e direitos adquiridos; eventual suspensão de serviço pago segue prazo de cura e revisão humana sem kill switch."
+    status: pending
+  - id: AC-9
+    when: "Um administrador consulta relatórios de operador"
+    then: "Dados de contratos e cobrança são isolados por escopo e permissões; relatórios públicos não exibem PII, receita sensível ou comunicações dos moradores."
+    status: pending
+  - id: AC-10
+    when: "Uma contribuição é proposta para a versão restritiva"
+    then: "Verifica autorização expressa compatível de cada titular relevante e origem de terceiros sem presumir cessão pelo commit, registrando só identificador opaco no Git."
+    status: pending
+  - id: AC-11
+    when: "A simulação financeira inclui licenciamento comercial"
+    then: "Receita inicial é zero sem contrato; entradas e saídas de royalties, serviços, GMV, fundo e parceiro ficam separadas; há cenários de sensibilidade."
+    status: pending
+  - id: AC-12
+    when: "Uma instância comercial é registrada ou paga uma licença"
+    then: "Não ganha direitos de marca, dados, moderação ou controle territorial automaticamente."
+    status: pending
+
+harness:
+  commands:
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release"
+  scripts: []
+  agents:
+    - backend
+
+links:
+  docs:
+    - docs/architecture/adrs/ADR-028-licenciamento-comunitario-comercial.md
+    - docs/legal/LICENSING_TRANSITION.md
+    - docs/legal/IP_AUDIT.md
+    - docs/legal/CONTRIBUTOR_AGREEMENT.md
+    - docs/legal/COMMERCIAL_OPERATIONS.md
+  tests: []
+  handoff:
+    - docs/handoff/territorial-expansion/BUSINESS.md
+
+guardrails:
+  - territory-first
+  - no-merge-automatic
+  - sync-docs-on-behavior-change
+  - preserve-prior-license-rights
+  - no-compulsory-phone-home
+  - no-commercial-fee-for-community-use
+  - no-payments-before-legal-gates

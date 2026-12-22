@@ -414,4 +414,6 @@ O código do Arah é software livre, distribuído sob a **GNU Affero General Pub
 
 Quem rodar uma versão modificada do Arah como serviço precisa oferecer o código-fonte correspondente aos usuários que interagem com ela pela rede. A licença não dá direito de usar a marca Arah.
 
+**Transição planejada (ainda não vigente):** o projeto está preparando um modelo de código disponível (fair-code) para versões futuras, com uso comunitário gratuito e remuneração da exploração comercial da plataforma por operadores independentes. A AGPL atual e os direitos das versões anteriores permanecem inalterados. Consulte [política e minutas](docs/legal/LICENSING_TRANSITION.md), [auditoria](docs/legal/IP_AUDIT.md) e [operação comercial](docs/legal/COMMERCIAL_OPERATIONS.md).
+
 Arah canta para avisar, proteger e comunicar. Que esta plataforma faça o mesmo.

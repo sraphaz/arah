@@ -32,6 +32,10 @@ outro nome e outro logotipo, salvo autorização por escrito. Pode dizer que é
 vê o nome sabe que está diante da versão oficial, com as regras de privacidade
 e de governança do projeto.
 
+## Relação com o licenciamento comercial futuro
+
+Permissão de uso da marca e licença do código são instrumentos independentes. A eventual licença comercial para uma versão futura não concede automaticamente uso de marca, afiliação oficial, controle territorial ou acesso a dados. A política não restringe direitos de software sob AGPL nem impede referência factual. Consulte [LICENSING_TRANSITION.md](LICENSING_TRANSITION.md). Alterações de política de marca e autorização comercial dependem de titularidade e revisão jurídica.
+
 ## Contato
 
 Pedidos de autorização: rapha.sos@gmail.com.

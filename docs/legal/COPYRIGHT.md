@@ -25,6 +25,10 @@ Quem quiser usar o Arah sem as obrigações da AGPL-3.0 (por exemplo, oferecer
 uma versão modificada como serviço sem publicar o código) pode pedir uma
 licença comercial ao titular: rapha.sos@gmail.com.
 
+## Transição futura de licenciamento
+
+A política vigente permanece AGPL-3.0-only, com licença comercial opcional nos termos acima. Há uma [proposta de licenciamento comunitário e comercial](LICENSING_TRANSITION.md), autorizada como direção de produto, mas sem concessão ou restrição jurídica nova neste PR. Versões existentes sob AGPL continuam regidas por essa licença, inclusive usos comerciais em conformidade. O [checklist de titularidade e compatibilidade](IP_AUDIT.md) e a revisão jurídica são gates de ativação. Veja também a [proposta de acordo de contribuição](CONTRIBUTOR_AGREEMENT.md).
+
 ## Marca
 
 A licença do código **não** dá direito de usar o nome **Arah**, o logotipo ou

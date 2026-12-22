@@ -73,6 +73,7 @@ adrs:
     status: accepted
     file: docs/architecture/adrs/ADR-027-modelo-economico-duas-camadas.md
     spec_id: F66-modelo-economico
+    date: 2026-12-21
   - id: ADR-028
     title: "Licenciamento comunitário e comercial das versões futuras"
     status: accepted

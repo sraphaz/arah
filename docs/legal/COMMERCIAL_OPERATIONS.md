@@ -30,10 +30,10 @@ Contrato de suporte/hospedagem não equivale a licença de software. Lojista usu
 
 Usar valores editáveis e mutuamente exclusivos por contrato, sem tratar projeção como receita comprovada:
 
-- `g_t`: GMV da operação oficial no mês t; `p_t` e `q_t`: taxa efetiva da plataforma e do território; `gplus_t`: parte do GMV coberta por Loja+;
+- `g_t`: GMV da operação oficial no mês t; `p_t`: taxa da plataforma antes do desconto Loja+; `q_t`: taxa efetiva do território; `gplus_t`: parte do GMV coberta por Loja+;
 - `a_t`: assinaturas líquidas destinadas à plataforma; `s_t`: serviços institucionais/infra/uso adicional líquidos de pass-through; `c_t`: receita de licenciamento comercial.
 - `licenca_j(t)` = **uma** modalidade por contrato ativo e versão elegível: `max(0, receita_elegivel_j − estornos_j) × royalty_j`, ou `territorios_ativos_j × preco_territorio_j`, ou `anuidade_j / 12` para competência (caixa conforme cronograma de pagamentos). Descontar créditos contratados; sem faturar AGPL.
-- `receita_plataforma_t = g_t × p_t − descontos_loja_t + a_t + s_t + soma(licenca_j(t))`. Subtrair impostos/infra/moderação/segurança/suporte/estornos provisionados para resultado operacional. Contabilizar caixa recebido separadamente de competência.
+- `receita_plataforma_t = g_t × p_t − descontos_loja_t + a_t + s_t + soma(licenca_j(t))`. `descontos_loja_t` é a soma, por transação, do desconto Loja+ em pontos sobre o GMV coberto (`gplus_t`); não usar `p_t` já descontado nesta fórmula, para não contar o desconto duas vezes. Subtrair impostos/infra/moderação/segurança/suporte/estornos provisionados para resultado operacional. Contabilizar caixa recebido separadamente de competência.
 - `alocacao_local_bruta_t = g_t × q_t` (por transação com regra vigente); `parceiro_t = soma(parcela_local_elegivel × 0,5)` por vínculo válido nos 12 meses; `fundo_liquido_t = alocacao_local_bruta_t − parceiro_t + repasses_institucionais/Loja+_ao_fundo + doacoes_fundo − estornos/ajustes`. Mostrar saldo liquidado e valores a repassar separadamente.
 - Defaults para novo licenciamento: **zero operadores e zero receita**, pois ainda não há contratos. Comparar base sem licenças, adesão lenta, churn, crescimento inferior, tickets pequenos/tarifa real, receita institucional zero, e capacidade de suporte. Adicionar inadimplência, contratação escalonada, cancelamentos e capital de giro.
 - Não presumir tabela tributária única, classificação contábil ou taxa PSP. Validar com contrato/contabilidade, inclusive faturamento de royalties e repasses de terceiros; não publicar hipóteses privadas dos fundadores.
@@ -51,9 +51,9 @@ Entidades propostas no control plane: Operator (identidade empresarial/contato),
 ## Ondas de entrega
 
 - L0 **este PR**: política futura, auditoria, minuta, spec, ADR, integração documental.
-- L1 **gates IP-01…IP-08**: resolver titularidade/terceiros, revisão de contrato, decidir licenciante e versão de corte, comunicar política e aprovar PR final com LICENSE e metadados.
+- L1 **gates IP-01…IP-08** (lançar a licença nova das versões futuras): resolver titularidade/terceiros, revisão de contrato, decidir licenciante e versão de corte, comunicar política e aprovar PR final com LICENSE e metadados.
 - L2 **sandbox**: registry de versões/classes/operadores, painel administrativo e state machine; sem cobrança; testes de autorização, autonomia offline, direitos legados e privacidade.
-- L3 **contratos e faturamento**: emitir após IP-09 e aceite humano; preço/base configuráveis e versionados; reconciliação financeira, documentos fiscais, telemetria opt-in, revisão de segurança e testes E2E.
+- L3 **contratos e faturamento**: emitir só após IP-09 (ativação comercial) e aceite humano; preço/base configuráveis e versionados; reconciliação financeira, documentos fiscais, telemetria opt-in, revisão de segurança e testes E2E.
 - L4 **expandir**: validação real de receita e custo em Socorro/Camburi; acompanhamento de conversões, churn, fundo líquido, contribuição por operador, sem publicar dados sensíveis.
 
 Spec: [commercial-licensing](../specs/features/commercial-licensing.spec.yaml).

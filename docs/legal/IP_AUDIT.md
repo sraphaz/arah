@@ -28,7 +28,9 @@
 
 Não adicionar à planilha pública CPF, contratos assinados, documentos pessoais, termos de trabalho ou informações empresariais sigilosas. Registrar no Git apenas status e identificadores opacos de evidências.
 
-## Roteiro e gates (todos obrigatórios para ativação)
+## Roteiro e gates
+
+IP-01…IP-08 são obrigatórios para lançar a licença das versões futuras (onda L1 em [COMMERCIAL_OPERATIONS](COMMERCIAL_OPERATIONS.md)). IP-09 é obrigatório antes de qualquer contrato ou cobrança (onda L3). A ativação comercial completa exige os nove.
 
 - [ ] **IP-01** inventariar todos os commits, branches/releases, contribuições e titulares, inclusive coautoria e conteúdo gerado com ferramentas externas; revisar permissões de uso de outputs e material incorporado.
 - [ ] **IP-02** comprovar titularidade de todo código a relicenciar; obter anuência expressa de titulares que faltarem ou substituir/segregar o material; revisar contratos de trabalho e prestação de serviços. Não inferir titularidade por CODEOWNERS, login ou registro unilateral.

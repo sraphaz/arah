@@ -2,7 +2,7 @@
 
 **Status:** proposta de processo e minuta, não acordo vigente.
 
-Enquanto a AGPL for vigente, as contribuições seguem os termos atuais. Um PR, um commit assinado ou um DCO (Developer Certificate of Origin) não equivalem a autorização específica de relicenciamento comercial.
+Enquanto a AGPL for vigente, as contribuições seguem os termos atuais, incluindo a licença ao titular descrita em [CONTRIBUTING.md](../../CONTRIBUTING.md#licença-das-contribuições) (uso, sublicenciamento e distribuição inclusive sob outras licenças, registrada com `git commit -s`). **Ponto em aberto para a revisão jurídica:** se essa declaração basta para relicenciamento comercial de cada contribuição já recebida, ou se é preciso autorização específica. Até o parecer, cada contribuição de terceiros fica como pendente no inventário IP-01/IP-02, sem presumir nem negar a autorização.
 
 ## Fluxo prospectivo
 

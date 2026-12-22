@@ -51,7 +51,7 @@ Entidades propostas no control plane: Operator (identidade empresarial/contato),
 ## Ondas de entrega
 
 - L0 **este PR**: política futura, auditoria, minuta, spec, ADR, integração documental.
-- L1 **gates IP-01…IP-08** (lançar a licença nova das versões futuras): resolver titularidade/terceiros, revisão de contrato, decidir licenciante e versão de corte, comunicar política e aprovar PR final com LICENSE e metadados.
+- L1 **itens IP-03…IP-08** (lançar a licença nova das versões futuras): resolver licenças de terceiros, revisão de contrato, decidir versão de corte, comunicar política e aprovar PR final com LICENSE e metadados.
 - L2 **sandbox**: registry de versões/classes/operadores, painel administrativo e state machine; sem cobrança; testes de autorização, autonomia offline, direitos legados e privacidade.
 - L3 **contratos e faturamento**: emitir só após IP-09 (ativação comercial) e aceite humano; preço/base configuráveis e versionados; reconciliação financeira, documentos fiscais, telemetria opt-in, revisão de segurança e testes E2E.
 - L4 **expandir**: validação real de receita e custo em Socorro/Camburi; acompanhamento de conversões, churn, fundo líquido, contribuição por operador, sem publicar dados sensíveis.

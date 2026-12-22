@@ -2,7 +2,7 @@
 
 **Status:** proposta de processo e minuta, não acordo vigente.
 
-Enquanto a AGPL for vigente, as contribuições seguem os termos atuais, incluindo a licença ao titular descrita em [CONTRIBUTING.md](../../CONTRIBUTING.md#licença-das-contribuições) (uso, sublicenciamento e distribuição inclusive sob outras licenças, registrada com `git commit -s`). **Ponto em aberto para a revisão jurídica:** se essa declaração basta para relicenciamento comercial de cada contribuição já recebida, ou se é preciso autorização específica. Até o parecer, cada contribuição de terceiros fica como pendente no inventário IP-01/IP-02, sem presumir nem negar a autorização.
+Até hoje todas as contribuições humanas ao repositório são do titular. Contribuições de terceiros seguem a licença ao titular descrita em [CONTRIBUTING.md](../../CONTRIBUTING.md#licença-das-contribuições) (uso, sublicenciamento e distribuição, inclusive sob outras licenças, registrada com `git commit -s`). O CLA abaixo formaliza isso para quando houver contribuidores externos.
 
 ## Fluxo prospectivo
 
@@ -22,4 +22,4 @@ Enquanto a AGPL for vigente, as contribuições seguem os termos atuais, incluin
 - Autoria permanece com o contribuinte, respeitados direitos morais e terceiros. Declaração de direitos limitados ao que de fato possui; não exigir que atribua direito que não possui.
 - Regras de patente, garantias, responsabilidade, tratamento de dados, vigência, direito aplicável e aceitação eletrônica a definir com assessoria jurídica.
 
-A assinatura do CLA só será exigida após política publicada e mecanismo aprovado; não ativar check obrigatório nesta PR. A verificação de titularidade de código legado é gate independente. Referência: [IP_AUDIT.md](IP_AUDIT.md).
+A assinatura do CLA só será exigida após política publicada e mecanismo aprovado; não ativar check obrigatório nesta PR. O código existente é do titular (ver IP_AUDIT). Referência: [IP_AUDIT.md](IP_AUDIT.md).

@@ -29,7 +29,7 @@ O critério é a exploração econômica **do software**, e não o simples fato 
 
 ## Minuta de condições comunitárias (NÃO É LICENÇA VIGENTE)
 
-Texto-base para revisão jurídica, cuja publicação como licença dependerá da cadeia de titularidade e do checklist de ativação:
+Texto-base para revisão jurídica, cuja publicação como licença dependerá do checklist de ativação:
 
 1. **Objeto e concessão.** O titular identificado na versão futura poderá conceder, sem royalties, autorização não exclusiva, mundial e não transferível por sublicença (redistribuição direta sob os mesmos termos), para copiar, executar, estudar, modificar e redistribuir o código abrangido por essa versão para os usos comunitários definidos acima. As versões anteriores e componentes de terceiros mantêm suas licenças.
 2. **Redistribuição.** Preservar avisos de copyright, texto integral da licença daquela versão, alterações relevantes e atribuições de terceiros. Disponibilizar código-fonte correspondente das modificações abrangidas aos destinatários e aos usuários pela rede quando redistribuído ou operado como serviço comunitário, com os meios de compilação necessários. Nenhuma transferência de titularidade de dados ou direitos sobre a comunidade.
@@ -43,7 +43,7 @@ Não publicar este texto como LICENSE; ainda faltam cláusulas completas, revis�
 
 ## Minuta de termos comerciais (NÃO VIGENTE)
 
-Contrato firmado com o titular ou pessoa jurídica comprovadamente autorizada. Prever:
+Contrato firmado com o titular ou pessoa jurídica por ele autorizada. Prever:
 
 - identificação do licenciante, operador, versão/artefatos licenciados, escopo de uso, territórios/instâncias autorizados e vigência;
 - modalidades de remuneração negociadas: percentual sobre receita elegível da exploração do software, valor por território/instância ativa ou assinatura comercial anual. Escolher uma base contratual; não acumular automaticamente;
@@ -54,7 +54,7 @@ Contrato firmado com o titular ou pessoa jurídica comprovadamente autorizada. P
 - suspensão apenas de serviços comerciais contratados conforme devido processo, nunca dados pessoais, alertas comunitários, federação ou direitos anteriores AGPL; portabilidade e exportação;
 - proteção de dados, responsabilidade, garantias, término, foro e legislação aplicável, todos a revisar juridicamente.
 
-Não há tabela de royalties aprovada. Não emitir cobrança nem contrato vinculante sem validar titularidade, CNPJ/recebedor, tributação, consentimento e publicação da licença aplicável à versão.
+Não há tabela de royalties aprovada. Não emitir cobrança nem contrato vinculante sem validar CNPJ/recebedor, tributação, consentimento e publicação da licença aplicável à versão.
 
 ## Ativação e processo
 

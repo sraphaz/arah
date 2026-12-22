@@ -29,7 +29,7 @@ acceptance:
     status: pending
   - id: AC-5
     when: "Um release futuro é proposto para mudança de licença"
-    then: "Exige prova IP-01 a IP-08 e aprovação humana do licenciante, versão e vigência; preserva releases antigos e obrigações de terceiros."
+    then: "Exige IP-03 a IP-08 concluídos e aprovação do titular sobre versão e vigência; preserva releases antigos e obrigações de terceiros."
     status: pending
   - id: AC-6
     when: "Um contrato ativo gera competência mensal"
@@ -49,7 +49,7 @@ acceptance:
     status: pending
   - id: AC-10
     when: "Uma contribuição é proposta para a versão restritiva"
-    then: "Verifica autorização expressa compatível de cada titular relevante e origem de terceiros sem presumir cessão pelo commit, registrando só identificador opaco no Git."
+    then: "Para contribuições de terceiros, verifica a autorização prevista no CONTRIBUTING/CLA e a origem de material de terceiros, registrando só identificador opaco no Git."
     status: pending
   - id: AC-11
     when: "A simulação financeira inclui licenciamento comercial"

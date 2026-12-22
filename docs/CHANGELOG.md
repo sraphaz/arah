@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Docs — ADR-029: ciclo territorial sobre o `Project` existente (2026-12-22)
+
+- Registra a reconciliação: um só domínio de projetos, Insights como read model, termos de oferta ao lado do pedido. Fecha o ponto 9 do benchmark.
+
 ### Adicionado — Insights do Território sobre os projetos da main (FASE64) (2026-12-21)
 
 - API `territories/{id}/insights` (visão por dimensão e sugestões com evidência), `insights/dismiss` e `insights/rules` (curadoria liga/desliga regras); BFF fora do cache; migração `20261222100000_AddInsightPreferences` (sugestões dispensadas e regras por território).

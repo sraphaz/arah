@@ -74,3 +74,9 @@ adrs:
     file: docs/architecture/adrs/ADR-027-modelo-economico-duas-camadas.md
     spec_id: F66-modelo-economico
     date: 2026-12-21
+  - id: ADR-029
+    title: "Ciclo territorial sobre o Project existente (Insights e termos de oferta)"
+    status: accepted
+    file: docs/architecture/adrs/ADR-029-ciclo-territorial-sobre-projetos.md
+    spec_id: F64-insights-territorio
+    date: 2026-12-22

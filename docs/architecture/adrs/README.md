@@ -19,6 +19,8 @@ Decisões arquiteturais registradas pelo **Solutions Architect** e revisadas em 
 | ADR-023 | Abstração de provedor de inteligência (SignalProvider) | accepted | [ADR-023-intelligence-provider-abstraction.md](./ADR-023-intelligence-provider-abstraction.md) |
 | ADR-024 | World Monitor — REST no MVP, MCP para agentes | accepted | [ADR-024-world-monitor-rest-mvp-mcp-agents.md](./ADR-024-world-monitor-rest-mvp-mcp-agents.md) |
 | ADR-026 | Navegação território vivo (redesign B) | accepted | [ADR-026-navegacao-territorio-vivo.md](./ADR-026-navegacao-territorio-vivo.md) |
+| ADR-027 | Modelo econômico em duas camadas e parceiro local | accepted | [ADR-027-modelo-economico-duas-camadas.md](./ADR-027-modelo-economico-duas-camadas.md) |
+| ADR-029 | Ciclo territorial sobre o Project existente (Insights e termos de oferta) | accepted | [ADR-029-ciclo-territorial-sobre-projetos.md](./ADR-029-ciclo-territorial-sobre-projetos.md) |
 
 Índice machine-readable: [ADR-REGISTRY.yaml](../ADR-REGISTRY.yaml)
 

@@ -4,7 +4,7 @@ Origem: benchmark independente (Hoplr, Nextdoor, Olio, Karrot, Go Vocal, Decidim
 confrontado com as capturas e o código da `main`. A direção B continua; estes são
 refinamentos incrementais sobre o que já está integrado, sem trocar o design system.
 
-**Situação: proposta para aprovação. Nada aqui mudou o app.**
+**Situação: aprovado e entregue (ver "Situação final" no fim).**
 
 Cada quadro mostra, à esquerda, prints reais da `main` (entregas anteriores) e, à direita,
 a maquete do refinamento. **Pessoas, números, produtos e imagens das maquetes são fictícios**;
@@ -46,7 +46,7 @@ Eles criam um segundo domínio de projetos (`TerritoryProject`, `TerritoryProjec
 o `Project` já integrado (#669, #670, #672, #677), inclusive com enums de mesmo nome
 (`ProjectStatus`, `ProjectRole`…) no mesmo namespace `Arah.Domain.Projects`.
 
-Proposta (aguarda decisão):
+Resultado (aprovado e concluído em 2026-12-21/22, ver [ADR-029](../../../../docs/architecture/adrs/ADR-029-ciclo-territorial-sobre-projetos.md)):
 
 1. **Projetos (#660, #661, #663):** fechar como substituídos pelo `Project` da `main`. Levar para a `main`
    só o que ela não tem: exportação LGPD e retirada de conteúdo dos projetos
@@ -55,13 +55,20 @@ Proposta (aguarda decisão):
    manter o serviço de insights, as preferências (`IInsightPreferenceStore`) e os testes.
 3. **Cooperação (#665):** refazer sobre a `main` sem os arquivos de projetos; manter modos de oferta
    (`IDemandOfferTermsStore`), oportunidades e regras por território.
-4. **Docs (#659):** a `main` já tem `ADR-026-navegacao-territorio-vivo`; o ADR do ciclo territorial
-   recebe o próximo número livre. A spec F63 da `main` prevalece; F64 e F65 entram.
+4. **Docs (#659):** a `main` já tem `ADR-026-navegacao-territorio-vivo`; o ciclo territorial ficou
+   registrado na ADR-029. A spec F63 da `main` prevalece; F64 e F65 entram.
 
-## Ordem sugerida depois da aprovação
+## Ordem seguida
 
 1. Sem mudança estrutural: intenções → formulários; cartões → entidade (rota por id de evento e votação);
    autoria nos cartões; `fg3` com contraste AA.
 2. Projeto: "O que falta" e colaboradores antes das etapas.
 3. Estrutural: Meu Território vivo e diretório pesquisável.
 4. Reconciliação dos PRs paralelos, um PR por domínio.
+
+## Situação final
+
+Todos os pontos foram entregues: #680 e #682 (parte 1), #688 (parte 2), #683/#685 (busca), #689 (Meu Território vivo),
+#681 (LGPD de projetos), #690 (Insights), #691 (Cooperação). #659, #660, #661, #662, #663 e #665 foram fechados como
+substituídos. Fotos reais (ponto 8) dependem de conteúdo do piloto. Prints em `../refino-parte-1`, `../busca` e
+`../parte-2-territorio-insights-cooperacao`.

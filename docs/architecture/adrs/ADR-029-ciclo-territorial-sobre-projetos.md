@@ -22,8 +22,9 @@ jornadas no app.
 1. **Um só domínio de projetos.** O `Project` da `main` é o projeto do território. Nada de `TerritoryProject`.
    LGPD (exportação e retirada de conta) foi levada para ele (#681).
 2. **Insights do Território são um read model** calculado sob demanda sobre `IProjectRepository` e os
-   repositórios já existentes (pedidos, eventos, votações, mercado, recursos naturais, alertas), com cache curto
-   no BFF. Regras determinísticas e públicas; cada insight traz evidência, confiança e limitação. Leituras
+   repositórios já existentes (pedidos, eventos, votações, mercado, recursos naturais, alertas). O BFF
+   não guarda cache dessa rota (`/insights` está entre os segmentos nunca cacheados), porque a resposta
+   depende do usuário e das preferências dele. Regras determinísticas e públicas; cada insight traz evidência, confiança e limitação. Leituras
    com falha ou amostradas são declaradas, nunca preenchidas com zero. Sem placar de saúde do território (#690).
 3. **Preferências de insight** (dispensar uma sugestão, desligar uma regra) ficam num store próprio
    (`IInsightPreferenceStore`, tabela por SQL, sem mudar o modelo do EF), apagado na retirada de conta.
@@ -36,7 +37,7 @@ jornadas no app.
 ## Consequências
 
 - Uma jornada de projeto no app; Insights e Cooperação a reutilizam (cartões, mapa, busca, Meu Território).
-- Insights custam algumas consultas por pedido; aceitável no piloto. Se medir lentidão, materializar por evento
+- Cada abertura da Visão do território recalcula o read model (algumas consultas, amostradas por página); aceitável no piloto. Se medir lentidão, materializar por evento
   de domínio (outbox existente).
 - Termos de oferta podem faltar para pedidos antigos; a leitura trata ausência como "sem modo informado".
 - A demonstração do Rio do Peixe dos PRs antigos não foi portada; as capturas usam dados fictícios marcados.

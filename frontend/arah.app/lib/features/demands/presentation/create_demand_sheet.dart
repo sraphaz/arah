@@ -49,6 +49,10 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
   final _category = TextEditingController();
   final _budget = TextEditingController();
   final _wants = TextEditingController();
+  final _conditions = TextEditingController();
+
+  /// Em ofertas (Onda 3): como fica disponível. Só vender tem preço.
+  String _offerMode = 'Sell';
   final _media = MediaDraft();
   String _kind = 'Service';
 
@@ -64,6 +68,7 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
     _category.dispose();
     _budget.dispose();
     _wants.dispose();
+    _conditions.dispose();
     _media.dispose();
     super.dispose();
   }
@@ -78,7 +83,9 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
       showErrorSnackBar(context, l10n.tradeWantsRequired);
       return;
     }
-    if (!widget.trade && !isValidOptionalAmount(_budget.text)) {
+    // Preço só vale onde o campo aparece (pedido ou oferta de venda); nos outros modos ele fica de fora.
+    final hasPrice = !widget.trade && !(_direction == 'Offer' && _offerMode != 'Sell');
+    if (hasPrice && !isValidOptionalAmount(_budget.text)) {
       showErrorSnackBar(context, l10n.demandInvalidAmount);
       return;
     }
@@ -91,10 +98,12 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
             title: _title.text.trim(),
             description: _description.text,
             category: _category.text,
-            budgetCents: widget.trade ? null : parseCents(_budget.text),
+            budgetCents: widget.trade || (_direction == 'Offer' && _offerMode != 'Sell') ? null : parseCents(_budget.text),
             visibility: _residentsOnly ? 'ResidentsOnly' : 'Public',
             direction: _direction,
             wants: widget.trade ? _wants.text.trim() : null,
+            offerMode: _direction == 'Offer' ? _offerMode : null,
+            conditions: _direction == 'Offer' ? _conditions.text : null,
           );
       // As fotos sobem depois do pedido criado; se falharem, o pedido fica e a pessoa é avisada.
       var mediaFailed = false;
@@ -199,7 +208,37 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
               maxLength: 60,
               decoration: InputDecoration(labelText: l10n.demandCategoryLabel),
             ),
-            if (!widget.trade)
+            if (_direction == 'Offer') ...[
+              Text(l10n.offerModeQuestion, style: context.type.label),
+              const SizedBox(height: ArahSpace.xs),
+              Wrap(
+                spacing: ArahSpace.xs,
+                runSpacing: ArahSpace.xs,
+                children: [
+                  for (final mode in demandOfferModes)
+                    ChoiceChip(
+                      label: Text(demandOfferModeLabel(l10n, mode)),
+                      selected: _offerMode == mode,
+                      onSelected: _saving ? null : (_) => setState(() => _offerMode = mode),
+                    ),
+                ],
+              ),
+              if (_offerMode == 'Commons') ...[
+                const SizedBox(height: ArahSpace.xs),
+                Text(l10n.offerModeCommonsHelp, style: context.type.small),
+              ],
+              const SizedBox(height: ArahSpace.sm),
+              TextField(
+                controller: _conditions,
+                enabled: !_saving,
+                maxLength: 500,
+                minLines: 1,
+                maxLines: 3,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(labelText: l10n.offerConditionsLabel, hintText: l10n.offerConditionsHint),
+              ),
+            ],
+            if (!widget.trade && !(_direction == 'Offer' && _offerMode != 'Sell'))
               TextField(
                 controller: _budget,
                 enabled: !_saving,

@@ -25,7 +25,8 @@ public sealed record AccountContentRetirementSummary(
     int StoresPaused = 0,
     int StoreItemsArchived = 0,
     int OrdersCanceled = 0,
-    int EventsCanceled = 0)
+    int EventsCanceled = 0,
+    ProjectRetirementSummary? Projects = null)
 {
     /// <summary>Algo ficou aberto (ex.: um horário que não pôde ser cancelado agora): a exclusão deve tentar de novo.</summary>
     public bool HasUnfinished => (Wellness?.Unfinished ?? 0) > 0;
@@ -61,6 +62,9 @@ public sealed class AccountContentRetirement
     private readonly ICheckoutRepository? _checkouts;
     private readonly ITerritoryEventRepository? _events;
     private readonly EventsService? _eventsService;
+    private readonly ProjectService? _projects;
+    private readonly IInsightPreferenceStore? _insightPreferences;
+    private readonly IDemandOfferTermsStore? _offerTerms;
 
     public AccountContentRetirement(
         ITerritoryMembershipRepository memberships,
@@ -80,8 +84,14 @@ public sealed class AccountContentRetirement
         IStoreItemRepository? storeItems = null,
         ICheckoutRepository? checkouts = null,
         ITerritoryEventRepository? events = null,
-        EventsService? eventsService = null)
+        EventsService? eventsService = null,
+        ProjectService? projects = null,
+        IInsightPreferenceStore? insightPreferences = null,
+        IDemandOfferTermsStore? offerTerms = null)
     {
+        _projects = projects;
+        _insightPreferences = insightPreferences;
+        _offerTerms = offerTerms;
         _stores = stores;
         _storeItems = storeItems;
         _checkouts = checkouts;
@@ -208,13 +218,23 @@ public sealed class AccountContentRetirement
         // Eventos futuros que a pessoa organiza são cancelados (a mesma regra de quem cancela pelo app).
         var eventsCanceled = await CancelFutureEventsAsync(userId, ct);
 
+        // Projetos (FASE63): retira as ofertas de ajuda, deixa de seguir e sai; a organização passa adiante
+        // ou, sem mais ninguém, o projeto é encerrado.
+        var projects = _projects is null ? null : await _projects.RetireAccountAsync(userId, ct);
+
+        // Sugestões dispensadas (Insights) saem com a conta.
+        if (_insightPreferences is not null) await _insightPreferences.DeleteByUserAsync(userId, ct);
+
         // De novo no fim: um cadastro fiscal enviado enquanto a exclusão rodava também não pode sobrar.
         if (_fiscalProfiles is not null) await _fiscalProfiles.DeleteByOwnerAsync(userId, ct);
+
+        // Condições das ofertas (modo e uso) saem com a conta.
+        if (_offerTerms is not null) await _offerTerms.DeleteByOwnerAsync(userId, ct);
 
         return new AccountContentRetirementSummary(
             hadAccount, demandsCancelled, offersWithdrawn, groupBuysCancelled, groupBuysLeft,
             listingsPaused, stayRequestsCancelled, deliveriesCancelled, deliveriesReleased, couriersPaused, wellness,
-            storesPaused, itemsArchived, ordersCanceled, eventsCanceled);
+            storesPaused, itemsArchived, ordersCanceled, eventsCanceled, projects);
     }
 
     private async Task<(int StoresPaused, int ItemsArchived, int OrdersCanceled)> RetireMarketplaceAsync(Guid userId, CancellationToken ct)

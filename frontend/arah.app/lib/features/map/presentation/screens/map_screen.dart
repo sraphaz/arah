@@ -694,6 +694,7 @@ class _MapLegend extends StatelessWidget {
       ('event', 'event', l10n.mapLegendEvents),
       ('alert', 'warning', l10n.mapLegendAlerts),
       ('post', 'article', l10n.mapLegendPosts),
+      ('project', 'handshake', l10n.mapFilterProjects),
     ];
     return ArahMapGlass(
       child: Column(

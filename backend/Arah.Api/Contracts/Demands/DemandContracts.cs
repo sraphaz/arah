@@ -2,7 +2,11 @@
 
 namespace Arah.Api.Contracts.Demands;
 
-/// <summary>Abrir um pedido. Kind: Item | Service. Visibility: Public | ResidentsOnly. Direction: Need | Offer | Trade (troca: Wants obrigatório, sem valor).</summary>
+/// <summary>
+/// Abrir um pedido. Kind: Item | Service. Visibility: Public | ResidentsOnly. Direction: Need | Offer | Trade (troca: Wants
+/// obrigatório, sem valor). Só para oferta (Offer): OfferMode Sell | Share | Lend | Donate | Commons (sem modo = Sell; só
+/// Sell tem preço) e Conditions (condições de uso, até 500).
+/// </summary>
 public sealed record CreateDemandRequest(
     Guid TerritoryId,
     string Kind,
@@ -13,7 +17,9 @@ public sealed record CreateDemandRequest(
     DateTime? NeededByUtc,
     string? Visibility,
     string? Direction = null,
-    string? Wants = null);
+    string? Wants = null,
+    string? OfferMode = null,
+    string? Conditions = null);
 
 /// <summary>Responder a um pedido. Sem preço = de graça ou a combinar.</summary>
 public sealed record CreateDemandOfferRequest(string Message, long? PriceCents, string? Availability);
@@ -41,7 +47,9 @@ public sealed record DemandResponse(
     DateTime CreatedAtUtc,
     string Direction = "Need",
     IReadOnlyList<MediaItemResponse>? Media = null,
-    string? Wants = null);
+    string? Wants = null,
+    string? OfferMode = null,
+    string? Conditions = null);
 
 /// <summary>Uma oferta (só quem pediu e quem ofereceu veem).</summary>
 public sealed record DemandOfferResponse(

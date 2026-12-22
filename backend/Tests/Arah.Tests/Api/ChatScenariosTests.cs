@@ -45,6 +45,9 @@ public sealed class ChatScenariosTests
             $"api/v1/chat/conversations/{publicChannel.Id}/messages?limit=10");
         Assert.NotNull(messages);
         Assert.Contains(messages!.Messages, m => m.Text == "Olá canal público");
+        // Em canal há várias pessoas: a mensagem traz o nome de quem enviou.
+        var mine = messages.Messages.First(m => m.Text == "Olá canal público");
+        Assert.Equal(user.DisplayName, mine.SenderDisplayName);
     }
 
     [Fact]

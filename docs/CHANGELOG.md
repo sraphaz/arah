@@ -13,6 +13,62 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 - ADR-028 proposta, spec `commercial-licensing`, política futura, minutas, checklist de titularidade/compatibilidade e fluxo CLA. Mantém AGPL-3.0-only e direitos legados; nenhum contrato, tarifa ou cobrança ativada.
 - Operação comercial proposta: separar royalties por operador/versão/contrato, serviços institucionais, GMV, fundo e parceiros; incluir novas hipóteses no simulador e conciliar com proposta ADR-027/F66 (#679). Ativação e implementação dependem de gates IP e CI.
+### Adicionado — Insights do Território sobre os projetos da main (FASE64) (2026-12-21)
+
+- API `territories/{id}/insights` (visão por dimensão e sugestões com evidência), `insights/dismiss` e `insights/rules` (curadoria liga/desliga regras); BFF fora do cache; migração `20261222100000_AddInsightPreferences` (sugestões dispensadas e regras por território).
+- Os projetos vêm do `Project` da main (FASE63) pelo `IProjectRepository`: abertos, concluídos, em formação, necessidades ainda não cobertas pelos compromissos. Sai a regra `pending-project-approval` e a demonstração do ciclo. Substitui o PR #662 (domínio paralelo).
+- App: tela "Visão do território" (`/insights`), aberta por Meu Território e pela busca.
+
+### Adicionado — Site público novo no GitHub Pages (2026-12-21)
+
+- `site/`: site institucional estático em quatro páginas (início, para quem vende, prefeituras e instituições, sobre) e 404, com as telas reais do redesign B, aquarelas do design system, fontes locais e metadados para busca e compartilhamento. Texto curto em português simples; 7% para quem vende, com comparação sem citar empresas; nada de projeções, termos de investimento ou detalhes fiscais. Spec `site-institucional`.
+- Workflow `site-pages.yml` (envio e deploy em jobs separados): confere links e imagens locais em PR e publica `site/` no Pages a cada push em `main`.
+- Descontinuados como site público: DevPortal e wiki (`devportal-pages.yml` removido; `wiki-pages.yml` segue só com build e testes). O conteúdo técnico continua no repositório.
+- `.github/FUNDING.yml`: botão "Sponsor" do repositório aponta para o GitHub Sponsors do mantenedor; o "Apoiar" do site também.
+### Adicionado — Cooperação: modo e condições das ofertas (FASE65) (2026-12-21)
+
+- Ao oferecer, a pessoa diz como fica disponível — vender, compartilhar, emprestar, doar ou bem comum — e as condições de uso (opcional). Só vender tem preço. Aparece na lista e no detalhe do pedido.
+- API: `offerMode` e `conditions` ao criar oferta e na resposta; tabela `demand_offer_terms` (migração `20261222110000_AddDemandOfferTerms`); exportação de dados e exclusão de conta incluem as condições.
+- Substitui a parte de cooperação do PR #665 (fechado na reconciliação), sem os arquivos de projetos paralelos.
+
+### Alterado — Meu Território vivo (2026-12-21)
+
+- A aba deixa de ser um catálogo de atalhos por intenção e passa a mostrar o território: o projeto que precisa de ajuda (foto, quem propôs, até duas necessidades com progresso), "Esta semana" (eventos com capa e quem organiza, votações), "Oportunidades" (pedidos e ofertas com a pessoa), "Feito aqui perto" (produtos do mercado) e "Para saber" (alertas). Cada fonte que falha fica de fora; o vazio aparece só quando tudo respondeu sem nada.
+- As funções saem da tela: "Procurar no território" (busca) e "Todas as funcionalidades" no fim, além da lupa no topo.
+
+### Alterado — Refinamentos da B, parte 2 (2026-12-21)
+
+- Projeto: quem propôs aparece com avatar e, logo abaixo, quem colabora (até cinco rostos e "N pessoas colaboram"); "O que falta" vem antes das etapas, com "N de M atendidas".
+- Mapa: "Projetos" entra na legenda.
+- Chat: mensagens de canal e grupo trazem o nome de quem enviou (`senderDisplayName` em `MessageResponse`); o app mostra o nome no começo de cada sequência de outra pessoa (na conversa direta, o nome já é o título).
+
+### Design — Prints da parte 2, Meu Território vivo, Visão do território e Cooperação (2026-12-21)
+
+- `design/redesign-territorio-vivo/entregas/parte-2-territorio-insights-cooperacao/` (dados fictícios, imagens ilustrativas).
+
+### Design — Prints da parte 1 e da busca (2026-12-21)
+
+- `design/redesign-territorio-vivo/entregas/refino-parte-1/` e `entregas/busca/` (dados fictícios, imagens ilustrativas).
+
+### Corrigido — Busca sem repetir pedido (2026-12-21)
+
+- Um pedido que venha nas duas consultas (pedidos/ofertas e trocas) aparece uma vez só na busca.
+
+### Decidido — Modelo econômico em duas camadas (2026-12-21)
+
+- ADR-027 (aceita pelo fundador), spec `F66-modelo-economico` e [FASE66](./backlog-api/FASE66.md): toda receita com camada da plataforma garantida (4%, global) e camada do território (0–10%, padrão 3%, curadoria); total padrão para a loja continua 7%; parceiro local (vários por território, metade da camada do território dos negócios que trouxe, por 12 meses) no lugar do implementador; tabela pública de todas as fontes (vendas, Loja+, assinatura institucional, uso extra, patrocínio, doação, apoio), separada do licenciamento do software proposto no ADR-028.
+- Registra três falhas do modelo atual: território sem configuração cobra 0%, curadoria pode zerar a taxa (o piso de 20% é sobre a taxa) e 40% de cada taxa vão para o implementador, que não existe. Somente documentação; o código muda nas ondas da FASE66 após aprovação.
+- FASE55 (princípio 5), FASE57 e FASE60 anotadas como afetadas.
+
+### Adicionado — Busca do território (2026-12-21)
+
+- App: tela "Buscar" (`/search`), aberta pela lupa na barra do território (Feed) e no topo de Explorar e Território. Sem texto, mostra o diretório de funções; com texto, acha funções (pelo nome e por palavras próximas, como "carona" → Entregas) e o que está acontecendo no território: projetos, próximos eventos, votações abertas, pedidos, ofertas, trocas e produtos do mercado, com quem criou e o tipo. Sem acento e sem diferença de maiúsculas. O toque abre o próprio item.
+- Ícone `search` entra no subconjunto de Material Symbols; o coletor de `tool/gen_material_symbols.py` passa a achar ícones em tuplas de opções (`'nome', ArahTone.`).
+
+### Adicionado — Projetos na LGPD (FASE63) (2026-12-21)
+
+- Exportação de dados: os projetos em que a pessoa aparece (criou, participa, segue ou ofereceu ajuda), com o papel e as ofertas de ajuda dela.
+- Exclusão de conta: retira as ofertas de ajuda em aberto, deixa de seguir e sai dos projetos; se era a única organização, a participação mais antiga passa a organizar, e sem mais ninguém o projeto aberto é encerrado. Substitui a parte de LGPD do PR #663 (fechado), agora sobre o `Project` da main.
 
 ### Corrigido — Evento por id (2026-12-21)
 

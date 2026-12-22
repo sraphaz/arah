@@ -133,6 +133,8 @@ class DemandsActions {
     String visibility = 'Public',
     String direction = 'Need',
     String? wants,
+    String? offerMode,
+    String? conditions,
   }) =>
       _after(_repo.create(
         territoryId: territoryId,
@@ -144,6 +146,8 @@ class DemandsActions {
         visibility: visibility,
         direction: direction,
         wants: wants,
+        offerMode: offerMode,
+        conditions: conditions,
       ));
 
   Future<DemandDetail> offer(String demandId, {required String message, int? priceCents, String? availability}) =>
@@ -173,8 +177,14 @@ class DemandsActions {
     _ref.invalidate(demandDetailProvider(detail.demand.id));
     // Todas as listas (abertas, minhas e cada filtro) se atualizam.
     _ref.invalidate(demandsListProvider);
+    // Quem mostra pedidos fora das listas (Meu Território) observa esta revisão.
+    _ref.read(demandsRevisionProvider.notifier).state++;
     return detail;
   }
 }
+
+/// Muda a cada pedido criado, oferecido, aceito ou concluído: telas que guardam pedidos
+/// fora de [demandsListProvider] observam isto para recarregar.
+final demandsRevisionProvider = StateProvider<int>((ref) => 0);
 
 final demandsActionsProvider = Provider<DemandsActions>((ref) => DemandsActions(ref));

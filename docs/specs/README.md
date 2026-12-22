@@ -73,6 +73,8 @@ Ver [SDD_AND_HARNESS.md](../_meta/SDD_AND_HARNESS.md) e `scripts/harness/run-har
 | [FASE61-territorial-capital.spec.yaml](./phases/FASE61-territorial-capital.spec.yaml) | FASE61 | draft |
 | [playwright-e2e-mock-bff.spec.yaml](./features/playwright-e2e-mock-bff.spec.yaml) | feature | draft |
 | [F63-projetos-territorio.spec.yaml](./features/F63-projetos-territorio.spec.yaml) | FASE63 | active |
+| [F64-insights-territorio.spec.yaml](./features/F64-insights-territorio.spec.yaml) | FASE64 | active |
+| [F65-cooperacao-recursos.spec.yaml](./features/F65-cooperacao-recursos.spec.yaml) | FASE65 | active |
 | [operability.spec.yaml](./platform/operability.spec.yaml) | plataforma | active |
 | [agent-operation.spec.yaml](./harness/agent-operation.spec.yaml) | harness | active |
 

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sraphaz.github.io/arah/sitemap.xml

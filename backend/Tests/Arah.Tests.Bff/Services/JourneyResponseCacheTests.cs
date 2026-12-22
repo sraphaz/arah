@@ -107,6 +107,8 @@ public sealed class JourneyResponseCacheTests
     [InlineData("territories/00000000-0000-0000-0000-000000000001/market-demo")]
     [InlineData("territories/00000000-0000-0000-0000-000000000001/founding")]
     [InlineData("territories/00000000-0000-0000-0000-000000000001/place-claims")]
+    [InlineData("territories/00000000-0000-0000-0000-000000000001/insights")]
+    [InlineData("territories/00000000-0000-0000-0000-000000000001/insights/rules")]
     [InlineData("territories/00000000-0000-0000-0000-000000000001/place-claims?status=all")]
     [InlineData("territories/00000000-0000-0000-0000-000000000001/place-claims/me")]
     [InlineData("territories/00000000-0000-0000-0000-000000000001/place-claims/places/00000000-0000-0000-0000-000000000002")]

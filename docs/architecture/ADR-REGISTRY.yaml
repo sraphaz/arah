@@ -68,6 +68,11 @@ adrs:
     file: docs/architecture/adrs/ADR-026-navegacao-territorio-vivo.md
     spec_id: app-ux-handoff
     date: 2026-12-20
+  - id: ADR-027
+    title: "Modelo econômico em duas camadas e parceiro local"
+    status: accepted
+    file: docs/architecture/adrs/ADR-027-modelo-economico-duas-camadas.md
+    spec_id: F66-modelo-economico
   - id: ADR-028
     title: "Licenciamento comunitário e comercial das versões futuras"
     status: proposed

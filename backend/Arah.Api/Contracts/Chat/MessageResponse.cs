@@ -9,5 +9,6 @@ public sealed record MessageResponse(
     DateTime CreatedAtUtc,
     DateTime? EditedAtUtc,
     string? MediaUrl = null,
-    bool HasMedia = false);
+    bool HasMedia = false,
+    string? SenderDisplayName = null);
 

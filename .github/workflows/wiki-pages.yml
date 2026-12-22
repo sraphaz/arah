@@ -1,7 +1,7 @@
 name: Build, Test & Deploy Wiki to GitHub Pages
 
 on:
-  # Wiki é deployado junto com DevPortal no workflow devportal-pages.yml
+  # Wiki descontinuada como site público (spec site-institucional); aqui só build e testes.
   # Este workflow roda apenas para CI (testes) em PRs
   pull_request:
     branches:

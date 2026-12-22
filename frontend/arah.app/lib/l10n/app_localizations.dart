@@ -13123,6 +13123,714 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Ver todas as votações'**
   String get votingsSeeAll;
+
+  /// No description provided for @searchTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Buscar'**
+  String get searchTitle;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Projetos, eventos, pedidos, produtos, funções…'**
+  String get searchHint;
+
+  /// No description provided for @searchClear.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpar a busca'**
+  String get searchClear;
+
+  /// No description provided for @searchTypeMore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Digite mais uma letra para buscar no território.'**
+  String get searchTypeMore;
+
+  /// No description provided for @searchInTerritory.
+  ///
+  /// In pt, this message translates to:
+  /// **'No território'**
+  String get searchInTerritory;
+
+  /// No description provided for @searchFunctions.
+  ///
+  /// In pt, this message translates to:
+  /// **'Funções'**
+  String get searchFunctions;
+
+  /// No description provided for @searchAllFunctions.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todas as funções'**
+  String get searchAllFunctions;
+
+  /// No description provided for @searchNoFunctions.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma função com esse nome.'**
+  String get searchNoFunctions;
+
+  /// No description provided for @searchNothingFound.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada no território com “{query}”.'**
+  String searchNothingFound(String query);
+
+  /// No description provided for @searchProduct.
+  ///
+  /// In pt, this message translates to:
+  /// **'Produto'**
+  String get searchProduct;
+
+  /// No description provided for @searchOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Buscar'**
+  String get searchOpen;
+
+  /// No description provided for @searchKwProjects.
+  ///
+  /// In pt, this message translates to:
+  /// **'projeto mutirão regeneração horta ajudar voluntário'**
+  String get searchKwProjects;
+
+  /// No description provided for @searchKwEvents.
+  ///
+  /// In pt, this message translates to:
+  /// **'evento agenda encontro festa reunião oficina'**
+  String get searchKwEvents;
+
+  /// No description provided for @searchKwDemands.
+  ///
+  /// In pt, this message translates to:
+  /// **'pedido oferta ajuda serviço emprestar preciso ofereço demanda'**
+  String get searchKwDemands;
+
+  /// No description provided for @searchKwTrades.
+  ///
+  /// In pt, this message translates to:
+  /// **'troca trocar escambo'**
+  String get searchKwTrades;
+
+  /// No description provided for @searchKwMarket.
+  ///
+  /// In pt, this message translates to:
+  /// **'mercado loja produto comprar vender feira'**
+  String get searchKwMarket;
+
+  /// No description provided for @searchKwGroupBuy.
+  ///
+  /// In pt, this message translates to:
+  /// **'compra coletiva grupo juntos'**
+  String get searchKwGroupBuy;
+
+  /// No description provided for @searchKwDeliveries.
+  ///
+  /// In pt, this message translates to:
+  /// **'entrega carona frete levar transporte'**
+  String get searchKwDeliveries;
+
+  /// No description provided for @searchKwHosting.
+  ///
+  /// In pt, this message translates to:
+  /// **'hospedagem quarto casa pousada'**
+  String get searchKwHosting;
+
+  /// No description provided for @searchKwGovernance.
+  ///
+  /// In pt, this message translates to:
+  /// **'votação votar proposta governança conselho decisão'**
+  String get searchKwGovernance;
+
+  /// No description provided for @searchKwMap.
+  ///
+  /// In pt, this message translates to:
+  /// **'mapa lugar onde trilha mirante'**
+  String get searchKwMap;
+
+  /// No description provided for @searchKwAssets.
+  ///
+  /// In pt, this message translates to:
+  /// **'rio nascente água recurso natureza mata'**
+  String get searchKwAssets;
+
+  /// No description provided for @searchKwAlerts.
+  ///
+  /// In pt, this message translates to:
+  /// **'alerta aviso risco chuva'**
+  String get searchKwAlerts;
+
+  /// No description provided for @searchKwWellness.
+  ///
+  /// In pt, this message translates to:
+  /// **'bem-estar yoga terapia saúde meditação'**
+  String get searchKwWellness;
+
+  /// No description provided for @searchKwWallet.
+  ///
+  /// In pt, this message translates to:
+  /// **'carteira dinheiro pagar saldo pix'**
+  String get searchKwWallet;
+
+  /// No description provided for @searchKwChat.
+  ///
+  /// In pt, this message translates to:
+  /// **'chat conversa mensagem canal grupo'**
+  String get searchKwChat;
+
+  /// No description provided for @projectNeedsSummary.
+  ///
+  /// In pt, this message translates to:
+  /// **'{covered} de {total} atendidas'**
+  String projectNeedsSummary(int covered, int total);
+
+  /// No description provided for @projectCollaborators.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 pessoa colabora} other{{count} pessoas colaboram}}'**
+  String projectCollaborators(int count);
+
+  /// No description provided for @myTerritorySearchTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Procurar no território'**
+  String get myTerritorySearchTitle;
+
+  /// No description provided for @myTerritorySearchHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Funções, projetos, pedidos, produtos'**
+  String get myTerritorySearchHint;
+
+  /// No description provided for @myTerritoryThisWeek.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta semana'**
+  String get myTerritoryThisWeek;
+
+  /// No description provided for @myTerritoryAgenda.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agenda'**
+  String get myTerritoryAgenda;
+
+  /// No description provided for @myTerritoryOpportunities.
+  ///
+  /// In pt, this message translates to:
+  /// **'Oportunidades'**
+  String get myTerritoryOpportunities;
+
+  /// No description provided for @myTerritorySeeAll.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver todas'**
+  String get myTerritorySeeAll;
+
+  /// No description provided for @myTerritoryMadeNearby.
+  ///
+  /// In pt, this message translates to:
+  /// **'Feito aqui perto'**
+  String get myTerritoryMadeNearby;
+
+  /// No description provided for @myTerritoryToKnow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para saber'**
+  String get myTerritoryToKnow;
+
+  /// No description provided for @myTerritoryProjectNeedsYou.
+  ///
+  /// In pt, this message translates to:
+  /// **'Projeto · precisa de você'**
+  String get myTerritoryProjectNeedsYou;
+
+  /// No description provided for @myTerritoryProposedWith.
+  ///
+  /// In pt, this message translates to:
+  /// **'Proposto por {name} · {count} participando'**
+  String myTerritoryProposedWith(String name, int count);
+
+  /// No description provided for @cycleDemoAlready.
+  ///
+  /// In pt, this message translates to:
+  /// **'A demonstração do Rio do Peixe já estava aqui.'**
+  String get cycleDemoAlready;
+
+  /// No description provided for @cycleDemoCreate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar demonstração do Rio do Peixe'**
+  String get cycleDemoCreate;
+
+  /// No description provided for @cycleDemoDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Demonstração criada: alertas, pedidos, mutirão e projetos do Rio do Peixe.'**
+  String get cycleDemoDone;
+
+  /// No description provided for @insightActionAnswer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver o pedido'**
+  String get insightActionAnswer;
+
+  /// No description provided for @insightActionConnect.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver o projeto'**
+  String get insightActionConnect;
+
+  /// No description provided for @insightActionContribute.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contribuir com o projeto'**
+  String get insightActionContribute;
+
+  /// No description provided for @insightActionCreateProject.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar um projeto'**
+  String get insightActionCreateProject;
+
+  /// No description provided for @insightActionDecide.
+  ///
+  /// In pt, this message translates to:
+  /// **'Decidir o projeto'**
+  String get insightActionDecide;
+
+  /// No description provided for @insightActionGroupBuy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Organizar uma compra coletiva'**
+  String get insightActionGroupBuy;
+
+  /// No description provided for @insightActionOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir'**
+  String get insightActionOpen;
+
+  /// No description provided for @insightActionVote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Participar da decisão'**
+  String get insightActionVote;
+
+  /// No description provided for @insightAlerts.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} alertas confirmados no território'**
+  String insightAlerts(String count);
+
+  /// No description provided for @insightAlertsWhy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alertas confirmados pedem cuidado. Um projeto organiza quem faz o quê.'**
+  String get insightAlertsWhy;
+
+  /// No description provided for @insightConfidenceHigh.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confiança alta: contagem direta dos dados.'**
+  String get insightConfidenceHigh;
+
+  /// No description provided for @insightConfidenceMedium.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confiança média: depende de comparação aproximada.'**
+  String get insightConfidenceMedium;
+
+  /// No description provided for @insightDismiss.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não mostrar'**
+  String get insightDismiss;
+
+  /// No description provided for @insightDismissed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta sugestão não aparece mais para você.'**
+  String get insightDismissed;
+
+  /// No description provided for @insightEvidence.
+  ///
+  /// In pt, this message translates to:
+  /// **'Com base em'**
+  String get insightEvidence;
+
+  /// No description provided for @insightLimitAlerts.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limitação: ainda não agrupa os alertas por lugar.'**
+  String get insightLimitAlerts;
+
+  /// No description provided for @insightLimitText.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limitação: compara palavras dos títulos; pode juntar coisas diferentes com o mesmo nome.'**
+  String get insightLimitText;
+
+  /// No description provided for @insightNeedMeetsOffer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedido e oferta combinam: "{keyword}"'**
+  String insightNeedMeetsOffer(String keyword);
+
+  /// No description provided for @insightNeedMeetsOfferWhy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alguém do território oferece algo parecido com o que outra pessoa pediu.'**
+  String get insightNeedMeetsOfferWhy;
+
+  /// No description provided for @insightOpenDecision.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} votações abertas'**
+  String insightOpenDecision(String count);
+
+  /// No description provided for @insightOpenDecisionWhy.
+  ///
+  /// In pt, this message translates to:
+  /// **'A comunidade está decidindo. Sua voz conta.'**
+  String get insightOpenDecisionWhy;
+
+  /// No description provided for @insightPendingApproval.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} projetos esperando a curadoria'**
+  String insightPendingApproval(String count);
+
+  /// No description provided for @insightPendingApprovalWhy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Projeto comunitário que pede o fundo espera a curadoria.'**
+  String get insightPendingApprovalWhy;
+
+  /// No description provided for @insightProjectNeedMeetsOffer.
+  ///
+  /// In pt, this message translates to:
+  /// **'"{need}" pode vir de: {offer}'**
+  String insightProjectNeedMeetsOffer(String need, String offer);
+
+  /// No description provided for @insightProjectNeedMeetsOfferWhy.
+  ///
+  /// In pt, this message translates to:
+  /// **'O projeto {project} precisa disso e alguém do território oferece. Quem cuida do projeto pode ligar a oferta e combinar.'**
+  String insightProjectNeedMeetsOfferWhy(String project);
+
+  /// No description provided for @insightProjectNeedsHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'{project} precisa de: {needs}'**
+  String insightProjectNeedsHelp(String project, String needs);
+
+  /// No description provided for @insightProjectNeedsHelpWhy.
+  ///
+  /// In pt, this message translates to:
+  /// **'O projeto registrou o que falta. Quem tem pode ajudar.'**
+  String get insightProjectNeedsHelpWhy;
+
+  /// No description provided for @insightRuleAlerts.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alertas que pedem cuidado'**
+  String get insightRuleAlerts;
+
+  /// No description provided for @insightRuleNeedMeetsOffer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedido que combina com oferta'**
+  String get insightRuleNeedMeetsOffer;
+
+  /// No description provided for @insightRuleOpenDecision.
+  ///
+  /// In pt, this message translates to:
+  /// **'Votação aberta'**
+  String get insightRuleOpenDecision;
+
+  /// No description provided for @insightRulePendingApproval.
+  ///
+  /// In pt, this message translates to:
+  /// **'Projeto esperando a curadoria'**
+  String get insightRulePendingApproval;
+
+  /// No description provided for @insightRuleProjectNeedMeetsOffer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Necessidade de projeto que combina com oferta'**
+  String get insightRuleProjectNeedMeetsOffer;
+
+  /// No description provided for @insightRuleProjectNeedsHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Projeto precisando de ajuda'**
+  String get insightRuleProjectNeedsHelp;
+
+  /// No description provided for @insightRuleSimilarNeeds.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedidos parecidos'**
+  String get insightRuleSimilarNeeds;
+
+  /// No description provided for @insightRulesLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'A curadoria escolhe quais sugestões aparecem no território. Desligada, a regra some para todos.'**
+  String get insightRulesLead;
+
+  /// No description provided for @insightRulesTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Regras de sugestão'**
+  String get insightRulesTitle;
+
+  /// No description provided for @insightSimilarNeeds.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} pedidos parecidos: "{keyword}"'**
+  String insightSimilarNeeds(String count, String keyword);
+
+  /// No description provided for @insightSimilarNeedsWhy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Várias pessoas precisam da mesma coisa: juntas compram melhor ou resolvem com um projeto.'**
+  String get insightSimilarNeedsWhy;
+
+  /// No description provided for @insightsActiveAlerts.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alertas confirmados'**
+  String get insightsActiveAlerts;
+
+  /// No description provided for @insightsActiveProjects.
+  ///
+  /// In pt, this message translates to:
+  /// **'Projetos em andamento'**
+  String get insightsActiveProjects;
+
+  /// No description provided for @insightsActiveStores.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lojas no Mercado'**
+  String get insightsActiveStores;
+
+  /// No description provided for @insightsCareProjects.
+  ///
+  /// In pt, this message translates to:
+  /// **'Projetos de regeneração e cuidado'**
+  String get insightsCareProjects;
+
+  /// No description provided for @insightsCompletedProjects.
+  ///
+  /// In pt, this message translates to:
+  /// **'Projetos concluídos'**
+  String get insightsCompletedProjects;
+
+  /// No description provided for @insightsDimCommunity.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comunidade'**
+  String get insightsDimCommunity;
+
+  /// No description provided for @insightsDimEconomy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Economia local'**
+  String get insightsDimEconomy;
+
+  /// No description provided for @insightsDimGovernance.
+  ///
+  /// In pt, this message translates to:
+  /// **'Governança'**
+  String get insightsDimGovernance;
+
+  /// No description provided for @insightsDimNature.
+  ///
+  /// In pt, this message translates to:
+  /// **'Natureza e regeneração'**
+  String get insightsDimNature;
+
+  /// No description provided for @insightsLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que o Ará sabe do território agora, juntando pedidos, ofertas, projetos, eventos, natureza e decisões — e o que dá para fazer com isso.'**
+  String get insightsLead;
+
+  /// No description provided for @insightsMethod.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como funciona: regras públicas e simples sobre os dados do território, sem placar nem ranking. Número com "—" é fonte indisponível; com "+", há pelo menos isso. Nenhuma sugestão age sozinha.'**
+  String get insightsMethod;
+
+  /// No description provided for @insightsNaturalAssets.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recursos naturais no mapa'**
+  String get insightsNaturalAssets;
+
+  /// No description provided for @insightsNone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma sugestão por enquanto.'**
+  String get insightsNone;
+
+  /// No description provided for @insightsNoneHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quando pedidos se repetem, projetos precisam de ajuda ou há decisões abertas, aparece aqui.'**
+  String get insightsNoneHint;
+
+  /// No description provided for @insightsOpenGroupBuys.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compras coletivas abertas'**
+  String get insightsOpenGroupBuys;
+
+  /// No description provided for @insightsOpenNeeds.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedidos abertos'**
+  String get insightsOpenNeeds;
+
+  /// No description provided for @insightsOpenOffers.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ofertas de vizinhos'**
+  String get insightsOpenOffers;
+
+  /// No description provided for @insightsOpenProjectNeeds.
+  ///
+  /// In pt, this message translates to:
+  /// **'Necessidades de projetos em aberto'**
+  String get insightsOpenProjectNeeds;
+
+  /// No description provided for @insightsOpenTrades.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocas abertas'**
+  String get insightsOpenTrades;
+
+  /// No description provided for @insightsOpenVotings.
+  ///
+  /// In pt, this message translates to:
+  /// **'Votações abertas'**
+  String get insightsOpenVotings;
+
+  /// No description provided for @insightsProposedProjects.
+  ///
+  /// In pt, this message translates to:
+  /// **'Projetos aguardando decisão'**
+  String get insightsProposedProjects;
+
+  /// No description provided for @insightsSuggestions.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que dá para fazer'**
+  String get insightsSuggestions;
+
+  /// No description provided for @insightsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Visão do território'**
+  String get insightsTitle;
+
+  /// No description provided for @insightsUnavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'—'**
+  String get insightsUnavailable;
+
+  /// No description provided for @insightsUpcomingEvents.
+  ///
+  /// In pt, this message translates to:
+  /// **'Eventos nos próximos 30 dias'**
+  String get insightsUpcomingEvents;
+
+  /// No description provided for @insightsUpdated.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualizado {when}'**
+  String insightsUpdated(String when);
+
+  /// No description provided for @myTerritoryInsightsHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Números do território e sugestões do que fazer'**
+  String get myTerritoryInsightsHint;
+
+  /// No description provided for @searchKwInsights.
+  ///
+  /// In pt, this message translates to:
+  /// **'visão insights números indicadores sugestões resumo'**
+  String get searchKwInsights;
+
+  /// No description provided for @insightOpenDecisionOne.
+  ///
+  /// In pt, this message translates to:
+  /// **'1 votação aberta'**
+  String get insightOpenDecisionOne;
+
+  /// No description provided for @offerConditionsHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ex.: devolver em 3 dias, retirar no local'**
+  String get offerConditionsHint;
+
+  /// No description provided for @offerConditionsLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Condições (opcional)'**
+  String get offerConditionsLabel;
+
+  /// No description provided for @offerConditionsLine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Condições: {conditions}'**
+  String offerConditionsLine(String conditions);
+
+  /// No description provided for @offerModeCommons.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bem comum'**
+  String get offerModeCommons;
+
+  /// No description provided for @offerModeCommonsHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bem comum é do território: não tem dono nem preço (uma trilha, uma nascente, uma biblioteca comunitária).'**
+  String get offerModeCommonsHelp;
+
+  /// No description provided for @offerModeDonate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Doar'**
+  String get offerModeDonate;
+
+  /// No description provided for @offerModeLend.
+  ///
+  /// In pt, this message translates to:
+  /// **'Emprestar'**
+  String get offerModeLend;
+
+  /// No description provided for @offerModeQuestion.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como fica disponível?'**
+  String get offerModeQuestion;
+
+  /// No description provided for @offerModeSell.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vender'**
+  String get offerModeSell;
+
+  /// No description provided for @offerModeShare.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compartilhar'**
+  String get offerModeShare;
 }
 
 class _AppLocalizationsDelegate

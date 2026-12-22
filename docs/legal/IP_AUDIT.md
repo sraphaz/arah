@@ -5,9 +5,10 @@
 
 ## Titular
 
-O Arah, incluindo código, documentação, design e demais materiais deste repositório, é de autoria e titularidade de
-**Raphael de Souza Oliveira Silva**, conforme [COPYRIGHT.md](COPYRIGHT.md). É ele quem licencia o software, sob a
-AGPL-3.0-only vigente e sob a licença comercial, e quem decide a licença das versões futuras.
+O Arah, isto é, o código, a documentação, o design e os demais materiais originais deste repositório, é de autoria e
+titularidade de **Raphael de Souza Oliveira Silva**, conforme [COPYRIGHT.md](COPYRIGHT.md). É ele quem licencia o software, sob a
+AGPL-3.0-only vigente e sob a licença comercial, e quem decide a licença das versões futuras. Materiais de terceiros incluídos no repositório (por exemplo, fontes
+como Sora, sob SIL OFL 1.1, e dependências) continuam com seus autores e licenças; o inventário deles é o IP-03.
 
 ## Histórico de contribuições (levantado em 2026-12-22)
 

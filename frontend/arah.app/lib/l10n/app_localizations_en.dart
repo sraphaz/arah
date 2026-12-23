@@ -4193,6 +4193,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get demandFilterMaxValue => 'Up to';
 
   @override
+  String get demandFilterDeadline => 'Deadline';
+
+  @override
+  String get demandFilterAnyDeadline => 'Any';
+
+  @override
+  String demandFilterWithinDays(String days) {
+    return 'Next $days days';
+  }
+
+  @override
+  String get demandNeededByLabel => 'Needed by when? (optional)';
+
+  @override
+  String get demandNoDeadline => 'No deadline';
+
+  @override
   String get demandFilterApply => 'Show results';
 
   @override

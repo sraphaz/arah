@@ -1,9 +1,10 @@
 import '../../media/data/media_item.dart';
 
-/// Busca nos pedidos abertos: categoria (nome igual, sem diferenciar maiúsculas) e valor máximo em centavos.
-typedef DemandsFilter = ({String? category, int? maxBudgetCents});
+/// Busca nos pedidos abertos: categoria (nome igual, sem diferenciar maiúsculas), valor máximo em centavos e
+/// prazo nos próximos dias.
+typedef DemandsFilter = ({String? category, int? maxBudgetCents, int? withinDays});
 
-const DemandsFilter noDemandsFilter = (category: null, maxBudgetCents: null);
+const DemandsFilter noDemandsFilter = (category: null, maxBudgetCents: null, withinDays: null);
 
 /// Pedido do território (GET demands): "procuro uma coisa ou um serviço".
 class Demand {

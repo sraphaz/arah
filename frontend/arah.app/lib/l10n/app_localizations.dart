@@ -7894,6 +7894,36 @@ abstract class AppLocalizations {
   /// **'Valor até'**
   String get demandFilterMaxValue;
 
+  /// No description provided for @demandFilterDeadline.
+  ///
+  /// In pt, this message translates to:
+  /// **'Prazo'**
+  String get demandFilterDeadline;
+
+  /// No description provided for @demandFilterAnyDeadline.
+  ///
+  /// In pt, this message translates to:
+  /// **'Qualquer'**
+  String get demandFilterAnyDeadline;
+
+  /// No description provided for @demandFilterWithinDays.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próximos {days} dias'**
+  String demandFilterWithinDays(String days);
+
+  /// No description provided for @demandNeededByLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Precisa até quando? (opcional)'**
+  String get demandNeededByLabel;
+
+  /// No description provided for @demandNoDeadline.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem prazo'**
+  String get demandNoDeadline;
+
   /// No description provided for @demandFilterApply.
   ///
   /// In pt, this message translates to:

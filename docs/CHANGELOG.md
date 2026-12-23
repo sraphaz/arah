@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Demandas: prazo no pedido e no filtro (FASE19) (2026-12-23)
+
+- Ao pedir, dá para dizer até quando precisa (opcional; vale até o fim do dia escolhido). Em "Filtrar", o prazo entra ao lado de categoria e valor: qualquer, próximos 7 ou próximos 30 dias. Fecha os filtros de busca da FASE19.
+
 ### Adicionado — Demandas: filtrar por categoria e valor no app (FASE19) (2026-12-23)
 
 - Em Demandas, "Filtrar" abre a escolha de categoria e "valor até"; o que foi escolhido aparece no próprio botão e pode ser limpo. Vale para os abertos, junto com Tudo/Demandas/Ofertas. O filtro por prazo fica para quando o formulário pedir a data (a API já aceita).

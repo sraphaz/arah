@@ -4201,6 +4201,23 @@ class AppLocalizationsPt extends AppLocalizations {
   String get demandFilterMaxValue => 'Valor até';
 
   @override
+  String get demandFilterDeadline => 'Prazo';
+
+  @override
+  String get demandFilterAnyDeadline => 'Qualquer';
+
+  @override
+  String demandFilterWithinDays(String days) {
+    return 'Próximos $days dias';
+  }
+
+  @override
+  String get demandNeededByLabel => 'Precisa até quando? (opcional)';
+
+  @override
+  String get demandNoDeadline => 'Sem prazo';
+
+  @override
   String get demandFilterApply => 'Ver resultados';
 
   @override

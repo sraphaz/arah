@@ -31,7 +31,7 @@ class _DemandsScreenState extends ConsumerState<DemandsScreen> {
   /// Filtro dos abertos: null = tudo, `Need` = pedidos, `Offer` = ofertas (as abas do handoff).
   String? _direction;
 
-  /// Categoria e valor escolhidos em "Filtrar"; vale só para os abertos.
+  /// Categoria, valor e prazo escolhidos em "Filtrar"; vale só para os abertos.
   DemandsFilter _filter = noDemandsFilter;
 
   Future<void> _openFilter() async {

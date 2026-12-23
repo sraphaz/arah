@@ -43,7 +43,7 @@ class _FakeDemands implements DemandsRepository {
   @override
   Future<DemandPage> list(String territoryId, {bool mine = false, int page = 1, String? direction, DemandsFilter filter = noDemandsFilter}) async {
     calls.add('list:${mine ? 'mine' : 'open'}:$page${direction == null ? '' : ':$direction'}');
-    if (filter != noDemandsFilter) calls.add('filter:${filter.category}:${filter.maxBudgetCents}');
+    if (filter != noDemandsFilter) calls.add('filter:${filter.category}:${filter.maxBudgetCents}:${filter.withinDays}');
     final items = (mine ? this.mine : open)
         .where((d) => filter.category == null || d.category == filter.category)
         .toList();
@@ -52,6 +52,28 @@ class _FakeDemands implements DemandsRepository {
 
   @override
   Future<DemandDetail> get(String demandId) async => detail!;
+
+  DateTime? createdNeededBy;
+
+  @override
+  Future<DemandDetail> create({
+    required String territoryId,
+    required String kind,
+    required String title,
+    String? description,
+    String? category,
+    int? budgetCents,
+    DateTime? neededBy,
+    String visibility = 'Public',
+    String direction = 'Need',
+    String? wants,
+    String? offerMode,
+    String? conditions,
+  }) async {
+    calls.add('create:$title');
+    createdNeededBy = neededBy;
+    return detail!;
+  }
 
   @override
   Future<DemandDetail> accept(String demandId, String offerId) async {
@@ -288,11 +310,12 @@ void main() {
     final repo = DemandsRepository(client: client);
 
     await repo.list('t1');
-    await repo.list('t1', filter: (category: 'Horta', maxBudgetCents: 5090));
+    await repo.list('t1', filter: (category: 'Horta', maxBudgetCents: 5090, withinDays: 7));
 
-    expect(client.queries.first!.keys, isNot(anyOf(contains('category'), contains('maxBudgetCents'))));
+    expect(client.queries.first!.keys, isNot(anyOf(contains('category'), contains('maxBudgetCents'), contains('neededWithinDays'))));
     expect(client.queries.last, containsPair('category', 'Horta'));
     expect(client.queries.last, containsPair('maxBudgetCents', 5090));
+    expect(client.queries.last, containsPair('neededWithinDays', 7));
   });
 
   testWidgets('Filtrar busca por categoria e valor, mostra a escolha e limpa', (tester) async {
@@ -310,11 +333,12 @@ void main() {
 
     await tester.enterText(find.widgetWithText(TextField, 'Categoria'), ' Horta ');
     await tester.enterText(find.widgetWithText(TextField, 'Valor até'), '50,90');
+    await tester.tap(find.text('Próximos 7 dias'));
     await tester.tap(find.text('Ver resultados'));
     await tester.pumpAndSettle();
-    expect(repo.calls, contains('filter:Horta:5090'));
+    expect(repo.calls, contains('filter:Horta:5090:7'));
     expect(find.text('Nada com esses filtros.'), findsOneWidget);
-    expect(find.textContaining('Horta · Até'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^Horta · Até .* · Próximos 7 dias$')), findsOneWidget);
 
     // Reabre com a escolha preenchida; limpar volta à lista inteira.
     await tester.tap(find.textContaining('Horta · Até'));
@@ -446,6 +470,46 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.textContaining('quer: ferramenta'), findsOneWidget);
+  });
+
+  testWidgets('pedido pode ter prazo, até o fim do dia escolhido; oferta não pede prazo', (tester) async {
+    tester.view.physicalSize = const Size(1200, 3600);
+    tester.view.devicePixelRatio = 1.5;
+    addTearDown(tester.view.reset);
+    final repo = _FakeDemands(detail: DemandDetail(demand: _demand(mine: true)));
+    await tester.pumpWidget(_app(
+      repo,
+      Scaffold(
+        body: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showCreateDemandSheet(context, territoryId: 't1'),
+            child: const Text('abrir'),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('abrir'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sem prazo'), findsOneWidget);
+
+    await tester.tap(find.text('Ofereço'));
+    await tester.pumpAndSettle();
+    expect(find.text('Precisa até quando? (opcional)'), findsNothing);
+    await tester.tap(find.text('Procuro'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.widgetWithText(TextField, 'O que você procura?'), 'Escada');
+    await tester.tap(find.text('Precisa até quando? (opcional)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sem prazo'), findsNothing);
+
+    await tester.tap(find.text('Publicar pedido'));
+    await tester.pumpAndSettle();
+    expect(repo.calls, contains('create:Escada'));
+    final today = DateTime.now();
+    expect(repo.createdNeededBy, DateTime(today.year, today.month, today.day, 23, 59, 59));
   });
 
   testWidgets('ao escolher Ofereço, o formulário vira "Nova oferta" e publica oferta', (tester) async {

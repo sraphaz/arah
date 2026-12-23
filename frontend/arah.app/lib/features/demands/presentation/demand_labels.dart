@@ -44,6 +44,10 @@ String demandInterestedLabel(AppLocalizations l10n, int count) => switch (count)
 String centsLabel(BuildContext context, int cents) =>
     formatMoney(cents / 100, locale: moneyLocaleOf(context));
 
+/// Dia no formato do idioma do app ("12/12/2026").
+String demandDateLabel(BuildContext context, DateTime date) =>
+    DateFormat.yMd(Localizations.localeOf(context).toLanguageTag()).format(date.toLocal());
+
 /// Orçamento e prazo em uma linha ("Até R$ 50,00 · Precisa até 12/12").
 String demandTermsLine(BuildContext context, Demand demand) {
   final l10n = AppLocalizations.of(context)!;
@@ -54,18 +58,21 @@ String demandTermsLine(BuildContext context, Demand demand) {
           ? l10n.demandOfferPriceTerms(centsLabel(context, demand.budgetCents!))
           : l10n.demandBudget(centsLabel(context, demand.budgetCents!)),
     if (demand.neededBy != null)
-      l10n.demandNeededBy(DateFormat.yMd(Localizations.localeOf(context).toLanguageTag()).format(demand.neededBy!.toLocal())),
+      l10n.demandNeededBy(demandDateLabel(context, demand.neededBy!)),
     if (demand.category != null) demand.category!,
   ];
   return parts.join(' · ');
 }
 
-/// Os filtros escolhidos em uma linha ("Horta · Até R$ 50,00").
-String demandsFilterLabel(BuildContext context, DemandsFilter filter) => [
-      if (filter.category != null) filter.category!,
-      if (filter.maxBudgetCents != null)
-        AppLocalizations.of(context)!.demandBudget(centsLabel(context, filter.maxBudgetCents!)),
-    ].join(' · ');
+/// Os filtros escolhidos em uma linha ("Horta · Até R$ 50,00 · Próximos 7 dias").
+String demandsFilterLabel(BuildContext context, DemandsFilter filter) {
+  final l10n = AppLocalizations.of(context)!;
+  return [
+    if (filter.category != null) filter.category!,
+    if (filter.maxBudgetCents != null) l10n.demandBudget(centsLabel(context, filter.maxBudgetCents!)),
+    if (filter.withinDays != null) l10n.demandFilterWithinDays('${filter.withinDays}'),
+  ].join(' · ');
+}
 
 /// Valor digitado ("50", "50,90", "1.234,50", "R\$ 20") em centavos; null se vazio
 /// ou inválido (letras, sinal de menos, mais de um separador decimal...).

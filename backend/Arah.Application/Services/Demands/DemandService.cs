@@ -1,5 +1,6 @@
 ﻿using Arah.Application.Events;
 using Arah.Application.Interfaces;
+using Arah.Application.Models;
 using Arah.Domain.Demands;
 using Arah.Domain.Membership;
 using Arah.Modules.Moderation.Application.Interfaces;
@@ -116,7 +117,8 @@ public sealed class DemandService
         int pageNumber,
         int pageSize,
         CancellationToken cancellationToken,
-        DemandDirection? direction = null)
+        DemandDirection? direction = null,
+        DemandSearch? search = null)
     {
         var size = Math.Clamp(pageSize, 1, MaxPageSize);
         var skip = ((long)Math.Max(pageNumber, 1) - 1) * size;
@@ -128,7 +130,7 @@ public sealed class DemandService
         if (mineOnly)
         {
             // Uma a mais diz se há próxima página.
-            var mine = await _demands.ListByCreatorAsync(territoryId, userId, kind, (int)skip, size + 1, cancellationToken, direction);
+            var mine = await _demands.ListByCreatorAsync(territoryId, userId, kind, (int)skip, size + 1, cancellationToken, direction, search);
             var minePage = mine.Take(size).ToList();
             return new DemandPage(await SummarizeAsync(userId, minePage, cancellationToken), mine.Count > size);
         }
@@ -145,9 +147,9 @@ public sealed class DemandService
         var rawOffset = 0;
         while (visible.Count < needed)
         {
-            // Tipo e direção filtram no banco; só a visibilidade (moradores, bloqueios) fica aqui.
+            // Tipo, direção e busca filtram no banco; só a visibilidade (moradores, bloqueios) fica aqui.
             var batch = await _demands.ListByTerritoryAsync(
-                territoryId, statuses, rawOffset, ScanBatchSize, cancellationToken, kind, direction);
+                territoryId, statuses, rawOffset, ScanBatchSize, cancellationToken, kind, direction, search);
             rawOffset += batch.Count;
             visible.AddRange(batch.Where(viewer.CanSee));
             if (batch.Count < ScanBatchSize)

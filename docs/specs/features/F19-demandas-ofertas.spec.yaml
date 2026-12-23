@@ -1,5 +1,5 @@
 id: F19-demandas-ofertas
-version: "1.1.0"
+version: "1.2.0"
 title: "FASE19 — Demandas e ofertas (pedir ao território e responder aos vizinhos)"
 owner: backend
 status: active
@@ -50,6 +50,11 @@ acceptance:
     then: "a oferta aparece na lista com o filtro Ofertas (e some no filtro Demandas); responder é dizer que tem interesse, sem preço; quem ofereceu escolhe com quem combinar pelo mesmo fluxo; os avisos usam o texto de oferta"
     status: covered
     covered_by: "FullyQualifiedName~DemandServiceTests.Offers_AreListedApart_AndInterestNotifiesWithOfferWording|FullyQualifiedName~DemandsApiTests.List_FiltersByDirection_OffersApartFromNeeds"
+  - id: AC-F19-9
+    when: "Quando a lista é pedida com categoria, prazo (dias) ou faixa de valor"
+    then: "só vem o que atende a todos os filtros; pedido sem prazo ou sem valor fica de fora quando esse filtro é usado; faixa invertida, valor negativo ou prazo fora de 1 a 365 dias devolve 400"
+    status: covered
+    covered_by: "FullyQualifiedName~DemandServiceTests.Search_|FullyQualifiedName~DemandsApiTests.List_FiltersByCategoryDeadlineAndBudget_AndRejectsInvalidFilters"
 
 harness:
   commands:

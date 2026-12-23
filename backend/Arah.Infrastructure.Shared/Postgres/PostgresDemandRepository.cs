@@ -1,5 +1,7 @@
 using Arah.Application.Interfaces;
+using Arah.Application.Models;
 using Arah.Domain.Demands;
+using Arah.Infrastructure.Shared.Postgres.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace Arah.Infrastructure.Shared.Postgres;
@@ -34,13 +36,16 @@ public sealed class PostgresDemandRepository : IDemandRepository
         int take,
         CancellationToken cancellationToken,
         DemandKind? kind = null,
-        DemandDirection? direction = null)
+        DemandDirection? direction = null,
+        DemandSearch? search = null)
     {
         var statusList = statuses.ToList();
-        var records = await _dbContext.Demands
+        var query = _dbContext.Demands
             .AsNoTracking()
             .Where(d => d.TerritoryId == territoryId && statusList.Contains(d.Status))
-            .Where(d => (kind == null || d.Kind == kind) && (direction == null ? d.Direction != DemandDirection.Trade : d.Direction == direction))
+            .Where(d => (kind == null || d.Kind == kind) && (direction == null ? d.Direction != DemandDirection.Trade : d.Direction == direction));
+
+        var records = await ApplySearch(query, search)
             .OrderByDescending(d => d.CreatedAtUtc)
             .ThenBy(d => d.Id)
             .Skip(skip)
@@ -56,7 +61,8 @@ public sealed class PostgresDemandRepository : IDemandRepository
         int skip,
         int take,
         CancellationToken cancellationToken,
-        DemandDirection? direction = null)
+        DemandDirection? direction = null,
+        DemandSearch? search = null)
     {
         var query = _dbContext.Demands
             .AsNoTracking()
@@ -70,13 +76,31 @@ public sealed class PostgresDemandRepository : IDemandRepository
             ? query.Where(d => d.Direction != DemandDirection.Trade)
             : query.Where(d => d.Direction == direction);
 
-        var records = await query
+        var records = await ApplySearch(query, search)
             .OrderByDescending(d => d.CreatedAtUtc)
             .ThenBy(d => d.Id)
             .Skip(skip)
             .Take(take)
             .ToListAsync(cancellationToken);
         return records.Select(r => r.ToDomain()).ToList();
+    }
+
+    /// <summary>A regra de <see cref="DemandSearch.Matches"/> em SQL.</summary>
+    private static IQueryable<DemandRecord> ApplySearch(IQueryable<DemandRecord> query, DemandSearch? search)
+    {
+        if (search is null) return query;
+
+        if (search.Category is { } category)
+        {
+            var lowered = category.ToLowerInvariant();
+            query = query.Where(d => d.Category != null && d.Category.ToLower() == lowered);
+        }
+
+        if (search.NeededFromUtc is { } from) query = query.Where(d => d.NeededByUtc >= from);
+        if (search.NeededUntilUtc is { } until) query = query.Where(d => d.NeededByUtc <= until);
+        if (search.MinBudgetCents is { } min) query = query.Where(d => d.BudgetCents >= min);
+        if (search.MaxBudgetCents is { } max) query = query.Where(d => d.BudgetCents <= max);
+        return query;
     }
 
     public async Task<bool> TryChangeStatusAsync(

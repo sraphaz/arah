@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.RateLimiting;
 ﻿using Arah.Api.Contracts.Demands;
 using Arah.Api.Contracts.Media;
 using Arah.Api.Security;
+using Arah.Application.Models;
 using Arah.Application.Services;
 using Arah.Application.Services.Media;
 using Arah.Domain.Demands;
@@ -40,7 +41,8 @@ public sealed class DemandsController : ControllerBase
     /// <summary>
     /// Pedidos abertos do território, mais recentes primeiro (<c>scope=mine</c>: os meus, de todo status).
     /// Query: territoryId, scope (open|mine), kind (Item|Service), direction (Need|Offer|Trade: procuro|ofereço|troco; sem direção, pedidos e ofertas),
-    /// pageNumber, pageSize (até 50).
+    /// category (igual, sem diferenciar maiúsculas), neededWithinDays (1 a 365), minBudgetCents, maxBudgetCents
+    /// (pedido sem prazo ou sem valor fica de fora quando o filtro é usado), pageNumber, pageSize (até 50).
     /// </summary>
     [HttpGet]
     [ProducesResponseType(typeof(ListDemandsResponse), StatusCodes.Status200OK)]
@@ -52,6 +54,10 @@ public sealed class DemandsController : ControllerBase
         [FromQuery] string? scope = null,
         [FromQuery] string? kind = null,
         [FromQuery] string? direction = null,
+        [FromQuery] string? category = null,
+        [FromQuery] int? neededWithinDays = null,
+        [FromQuery] long? minBudgetCents = null,
+        [FromQuery] long? maxBudgetCents = null,
         [FromQuery] int pageNumber = 1,
         [FromQuery] int pageSize = 20)
     {
@@ -75,9 +81,12 @@ public sealed class DemandsController : ControllerBase
             directionFilter = parsedDirection;
         }
 
+        var (search, searchError) = DemandSearch.Create(category, neededWithinDays, minBudgetCents, maxBudgetCents, DateTime.UtcNow);
+        if (searchError is not null) return BadRequest(new { error = searchError });
+
         var mineOnly = string.Equals(scope, "mine", StringComparison.OrdinalIgnoreCase);
         var page = await _demandService.ListAsync(
-            userId.Value, territoryId, mineOnly, kindFilter, pageNumber, pageSize, cancellationToken, directionFilter);
+            userId.Value, territoryId, mineOnly, kindFilter, pageNumber, pageSize, cancellationToken, directionFilter, search);
         var ids = page.Items.Select(i => i.Demand.Id).ToList();
         var media = await _media.ListAsync(MediaOwnerType.Demand, ids, cancellationToken);
         var terms = await _terms.GetManyAsync(ids, cancellationToken);

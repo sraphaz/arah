@@ -9,6 +9,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Prints das jornadas principais no CI (2026-12-23)
+
+- O CI publica o artefato `jornadas-<run>`: com a suíte verde, são 15 telas do app em tamanho de celular (login, feed, publicação, Criar, Explorar, Meu Território, perfil, mapa, eventos, mercado, votações, projetos, projeto, notificações e chat), com BFF simulada e dados fictícios.
+- Cada print só sai depois de a tela mostrar o esperado e sem estado de erro; se faltar uma jornada, o CI falha, o artefato fica incompleto (ou ausente, se nada chegou a rodar) e o diagnóstico vai em `jornadas-falha-<run>`. Comando local: `npm run test:prints`.
+
 ### Design — Prints da FASE66 onda 1 (2026-12-23)
 
 - `design/redesign-territorio-vivo/entregas/fase66-taxa-duas-camadas/` (dados fictícios); frase de abertura da tela "Taxa e divisão" no modelo de duas camadas.

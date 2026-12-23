@@ -1,0 +1,83 @@
+const { test, expect } = require('@playwright/test');
+const {
+  activateFlutterSemantics,
+  grantOnboardingGeolocation,
+  mockShellFeedBff,
+  mockTileServer,
+  seedAuthenticatedSession,
+  waitForFeed,
+} = require('./support/onboarding_helpers');
+const { ERROR_TEXT, printJourney } = require('./support/journey_prints');
+const { mockProjects } = require('./support/projects_mock');
+
+// Prints das jornadas principais: a evidência de UI de cada entrega. O CI publica a pasta
+// `prints-jornadas/` como artefato. BFF simulada e pessoas, lojas e lugares fictícios.
+
+const openRoute = (route) => (page) =>
+  page.evaluate((hash) => { window.location.hash = hash; }, `#${route}`);
+
+const openTab = (label) => async (page) => {
+  const box = await page.getByText(label, { exact: true }).last().boundingBox();
+  if (!box) throw new Error(`Aba sem área de toque: ${label}`);
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+};
+
+const SIGNED_IN_JOURNEYS = [
+  { name: '02-feed', open: () => {}, expected: ['Você é visitante de Camburi', 'Mutirão de limpeza no costão'] },
+  { name: '03-publicacao', open: openRoute('/post?territoryId=t1&postId=p1'), expected: ['12 COMENTÁRIOS', 'Vou levar mudas de pitanga'] },
+  { name: '04-criar', open: openTab('Criar'), expected: ['Compartilhar um momento'] },
+  { name: '05-explorar', open: openTab('Explorar'), expected: ['Trocar de território'] },
+  { name: '06-meu-territorio', open: openTab('Território'), expected: ['Mata ciliar do rio'] },
+  { name: '07-perfil', open: openTab('Perfil'), expected: ['Ana Ribeiro'] },
+  { name: '08-mapa', open: openRoute('/map'), expected: ['6 pontos'] },
+  { name: '09-eventos', open: openRoute('/events'), expected: ['Roda de conversa sobre água', 'Presença confirmada'] },
+  { name: '10-mercado', open: openRoute('/marketplace'), expected: ['Robalo fresco da manhã', 'R$ 45,00'] },
+  { name: '11-votacoes', open: openRoute('/governance?territoryId=t1'), expected: ['Horário da feira de sábado', 'Representante de águas'] },
+  { name: '12-projetos', open: openRoute('/projects'), expected: ['Mata ciliar do rio'] },
+  { name: '13-projeto', open: openRoute('/projects/p1'), expected: ['O que falta', '136 de 200 mudas'] },
+  { name: '14-notificacoes', open: openRoute('/notifications'), expected: ['Novo alerta no seu território', 'Lembrete de evento'] },
+  { name: '15-chat', open: openRoute('/chat/ch1'), expected: ['Confirmado o mutirão de sábado?'] },
+];
+
+async function enterTerritory({ context, page, baseURL }) {
+  await grantOnboardingGeolocation(context, baseURL);
+  await mockTileServer(context);
+  await mockShellFeedBff(page);
+  await mockProjects(page);
+  await seedAuthenticatedSession(page);
+  await waitForFeed(page);
+}
+
+test('o reconhecimento de erro pega os estados de erro do app e não os textos comuns', () => {
+  for (const text of ['Não foi possível carregar conexões.', 'Erro ao carregar.', 'Tentar de novo', 'Sessão expirada. Faça login novamente.']) {
+    expect(text).toMatch(ERROR_TEXT);
+  }
+  for (const text of ['Nenhuma conversa ainda.', 'Terreno na beira do rio', 'Confirme residência para ver posts e votar.']) {
+    expect(text).not.toMatch(ERROR_TEXT);
+  }
+});
+
+test('tela com estado de erro não vira print', async ({ context, page, baseURL }) => {
+  test.setTimeout(60000);
+  await enterTerritory({ context, page, baseURL });
+  await page.route('**/events/territory-events**', (route) => route.fulfill({ status: 500, body: '{}' }));
+
+  await openRoute('/events')(page);
+  await expect(page.locator('body')).toContainText('Tentar de novo', { timeout: 15000 });
+  await expect(printJourney(page, { name: 'tela-com-erro', expected: ['Eventos'] })).rejects.toThrow(/Tentar de novo/);
+});
+
+test('print 01-login', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await activateFlutterSemantics(page);
+  await printJourney(page, { name: '01-login', expected: ['Entrar com Google', 'Entrar com e-mail'] });
+});
+
+for (const { name, open, expected } of SIGNED_IN_JOURNEYS) {
+  test(`print ${name}`, async ({ context, page, baseURL }) => {
+    test.setTimeout(60000);
+    await enterTerritory({ context, page, baseURL });
+    await open(page);
+    await printJourney(page, { name, expected });
+  });
+}

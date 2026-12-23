@@ -199,6 +199,7 @@ jobs:
         working-directory: frontend/arah.app/e2e
         run: npm ci
       - name: Install Playwright browser
+        id: browser
         working-directory: frontend/arah.app/e2e
         run: npx playwright install --with-deps chromium
       - name: Run login + onboarding + main shell feed pixel parity
@@ -212,6 +213,29 @@ jobs:
         if: always()
         with:
           name: playwright-auth-onboarding-pixel-parity-${{ github.run_id }}
+          path: |
+            frontend/arah.app/e2e/playwright-report
+            frontend/arah.app/e2e/test-results
+          if-no-files-found: warn
+      # Evidência de UI de cada entrega. Roda depois do upload do pixel parity: um novo
+      # `playwright test` apaga o relatório e os resultados da execução anterior.
+      - name: Prints das jornadas principais
+        id: prints
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        working-directory: frontend/arah.app/e2e
+        run: npm run test:prints
+      - name: Publicar prints das jornadas
+        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        with:
+          name: jornadas-${{ github.run_id }}
+          path: frontend/arah.app/e2e/prints-jornadas
+          if-no-files-found: error
+      - name: Publicar evidência de falha dos prints
+        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.prints.outcome == 'failure' }}
+        with:
+          name: jornadas-falha-${{ github.run_id }}
           path: |
             frontend/arah.app/e2e/playwright-report
             frontend/arah.app/e2e/test-results

@@ -1,5 +1,5 @@
 id: playwright-e2e-mock-bff
-version: "0.1.0"
+version: "0.2.0"
 title: "Playwright e2e para paridade do app com o UI kit e o handoff"
 owner: flutter
 status: draft
@@ -45,6 +45,11 @@ acceptance:
     when: "Quando a spec e a futura suíte são consultadas por humanos ou CI"
     then: "elas referenciam explicitamente `design-system/handoff/Especificacao-Arah.html` e `design-system/ui_kits/app/` como fontes de verdade para telas, jornadas e baselines"
     status: pending
+  - id: AC-6
+    when: "Quando o CI roda num PR ou em `main`"
+    then: "um artefato traz um print de cada jornada principal do app, com BFF simulada e dados fictícios, tirado só depois de a tela mostrar o esperado e sem estado de erro; jornada sem print falha o job"
+    status: covered
+    covered_by: "npm run test:prints (frontend/arah.app/e2e/tests/journeys.prints.spec.js)"
 
 harness:
   commands:
@@ -66,7 +71,8 @@ links:
     - frontend/arah.app/docs/CI_CD_AND_TESTS.md
     - docs/ops/PLATFORM_STATE.md
     - AGENTS.md
-  tests: []
+  tests:
+    - frontend/arah.app/e2e/tests/journeys.prints.spec.js
   handoff: []
 
 guardrails:

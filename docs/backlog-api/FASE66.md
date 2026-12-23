@@ -2,7 +2,7 @@
 
 **Prioridade**: 🔴 P0 (onda 1) · 🟡 P1 (ondas 2 e 3)  
 **Depende de**: FASE55, FASE62  
-**Status**: ✅ Aprovada para implementação (ADR-027 `accepted`, 2026-12-21)  
+**Status**: 🟡 Onda 1 entregue (2026-12-23); ondas 2 e 3 pendentes · ADR-027 `accepted`, 2026-12-21  
 **Spec**: [F66-modelo-economico](../specs/features/F66-modelo-economico.spec.yaml) · **ADR**: [ADR-027](../architecture/adrs/ADR-027-modelo-economico-duas-camadas.md)
 
 ---
@@ -35,3 +35,12 @@ Garantir a receita mínima da plataforma em todo território, separar a camada d
 ## Decisões pendentes
 
 D1 valores · D2 CNPJ da plataforma · D3 guarda do fundo · D4 período sem taxa da plataforma para lojas novas (ver spec).
+
+## Onda 1 — entregue (2026-12-23)
+
+- Camada da plataforma em `platform_layer_rates` (4% a partir da migração), com vigência; `GET/POST api/v1/market-fees/platform` (POST só administração, aviso mínimo de 60 dias).
+- Camada do território = configuração percentual do território (0 a 10%, padrão 3% sem configuração). A migração converte a taxa antiga (que era a total) tirando os 4% e limitando a 0–10%, para manter a taxa total quando possível.
+- Pedido criado a partir da migração: taxa = plataforma + território; divisão = plataforma (4% da venda) + fundo do território (o resto). Sem linha de implementador. Pedidos anteriores continuam com a divisão por regra.
+- `PUT market-fees/split` responde 403 (`split_replaced_by_layers`); `GET market-fees` traz `platformPercent`, `territoryPercent`, `territoryMaxPercent`, `partnerShareOfTerritoryPercent`, `lastChangedAtUtc` e a mudança agendada.
+- App: tela "Taxa e divisão" e explicação da taxa na loja mostram as duas camadas; a curadoria edita só a parte do território.
+

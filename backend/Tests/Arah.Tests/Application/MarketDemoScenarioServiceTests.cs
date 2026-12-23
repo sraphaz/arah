@@ -65,7 +65,7 @@ public sealed class MarketDemoScenarioServiceTests
         var stores = f.Data.TerritoryStores.Where(s => s.TerritoryId == TerritoryB && s.DisplayName.Contains(MarketDemoScenarioService.Marker)).ToList();
         Assert.Equal(4, stores.Count);
         Assert.All(f.Data.StoreItems.Where(i => stores.Any(s => s.Id == i.StoreId)), i => Assert.Contains(MarketDemoScenarioService.Marker, i.Title));
-        Assert.Contains(f.Data.PlatformFeeConfigs, c => c.TerritoryId == TerritoryB && c.ItemType == ItemType.Product && c.FeeValue == 0.08m);
+        Assert.Contains(f.Data.PlatformFeeConfigs, c => c.TerritoryId == TerritoryB && c.ItemType == ItemType.Product && c.FeeValue == 0.03m);
 
         // Contas de demonstração não viram moradores (não mexem na fundação do território).
         Assert.Empty((await new InMemoryTerritoryMembershipRepository(f.Shared).ListResidentUserIdsAsync(TerritoryB, CancellationToken.None))

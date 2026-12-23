@@ -2575,5 +2575,18 @@
   "offerModeLend": "Lend",
   "offerModeQuestion": "How is it available?",
   "offerModeSell": "Sell",
-  "offerModeShare": "Share"
+  "offerModeShare": "Share",
+  "feeLayersSplit": "Of each sale, {platform}% goes to Arah (the same in every territory) and {territory}% goes to the territory fund.",
+  "@feeLayersSplit": {"placeholders": {"platform": {"type": "String"}, "territory": {"type": "String"}}},
+  "feeLayersScheduled": "Notice: Arah's share changes to {percent}% on {date}.",
+  "@feeLayersScheduled": {"placeholders": {"percent": {"type": "String"}, "date": {"type": "String"}}},
+  "territoryFeesLayerTitle": "Territory share (goes to the fund)",
+  "territoryFeesLayerHint": "From 0 to {max}% per sale, on top of Arah's share ({platform}%), which is the same in every territory and is not changed here.",
+  "@territoryFeesLayerHint": {"placeholders": {"max": {"type": "String"}, "platform": {"type": "String"}}},
+  "territoryFeesLayerTotal": "Total fee for products: {total}%",
+  "@territoryFeesLayerTotal": {"placeholders": {"total": {"type": "String"}}},
+  "territoryFeesLayersSaved": "Saved. It applies to orders placed from now on.",
+  "territoryFeesLayersReadOnly": "Only the elected curators change the territory share.",
+  "feeLayersSplitFixed": "Of each sale, {platform}% goes to Arah (the same in every territory) and the rest of the fee goes to the territory fund.",
+  "@feeLayersSplitFixed": {"placeholders": {"platform": {"type": "String"}}}
 }

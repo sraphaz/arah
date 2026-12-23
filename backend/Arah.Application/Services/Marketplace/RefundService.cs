@@ -31,6 +31,7 @@ public sealed class RefundService
     private readonly IResourceLock _locks;
     private readonly ICheckoutItemRepository? _checkoutItems;
     private readonly IStoreItemRepository? _storeItems;
+    private readonly MarketFeeLayers? _feeLayers;
 
     /// <summary>Mensagem quando o provedor não devolveu o dinheiro: nada mudou, dá para tentar de novo.</summary>
     public const string ProviderRefundFailed = "The payment provider did not refund the buyer. Nothing changed; try again.";
@@ -42,8 +43,10 @@ public sealed class RefundService
         IPaymentProvider? paymentProvider = null,
         ICheckoutItemRepository? checkoutItems = null,
         IStoreItemRepository? storeItems = null,
-        IResourceLock? locks = null)
+        IResourceLock? locks = null,
+        MarketFeeLayers? feeLayers = null)
     {
+        _feeLayers = feeLayers;
         _locks = locks ?? NoResourceLock.Instance;
         _checkoutItems = checkoutItems;
         _storeItems = storeItems;
@@ -96,7 +99,8 @@ public sealed class RefundService
         // A divisão é a que valia quando o pedido foi pago (a curadoria pode ter mudado depois: nunca retroage);
         // sem regra naquela hora, a vigente agora.
         var atUtc = DateTimeOffset.UtcNow;
-        var rule = await _feeSplitRules.GetActiveAsync(
+        var layeredPlatformPercent = await TransactionQuoteService.LayeredPlatformPercentAsync(_feeLayers, checkout, cancellationToken);
+        var rule = layeredPlatformPercent is not null ? null : await _feeSplitRules.GetActiveAsync(
                 checkout.TerritoryId,
                 TransactionQuoteService.DefaultRevenueType,
                 new DateTimeOffset(DateTime.SpecifyKind(checkout.UpdatedAtUtc, DateTimeKind.Utc)),
@@ -107,7 +111,7 @@ public sealed class RefundService
                 atUtc,
                 cancellationToken);
 
-        if (rule is null)
+        if (rule is null && layeredPlatformPercent is null)
         {
             return Result<TransactionRefundResult>.Failure("No active fee split rule for territory.");
         }
@@ -153,7 +157,9 @@ public sealed class RefundService
         var gross = checkout.ItemsSubtotalAmount.Value;
         var fee = checkout.PlatformFeeAmount.Value;
         var net = FeeSplitCalculator.RoundBankers(gross - fee);
-        var reversedSplit = FeeSplitCalculator.Reverse(FeeSplitCalculator.Build(fee, rule));
+        var reversedSplit = FeeSplitCalculator.Reverse(layeredPlatformPercent is { } platformPercent
+            ? FeeSplitCalculator.BuildLayered(fee, gross, platformPercent)
+            : FeeSplitCalculator.Build(fee, rule!));
 
         return Result<TransactionRefundResult>.Success(new TransactionRefundResult(
             checkout.Id,
@@ -163,7 +169,7 @@ public sealed class RefundService
             -fee,
             -net,
             reversedSplit,
-            rule.Id,
+            rule?.Id ?? Guid.Empty,
             atUtc));
     }
 

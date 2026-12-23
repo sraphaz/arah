@@ -12,9 +12,9 @@ import '../../data/models/market_fees.dart';
 import '../providers/market_fees_provider.dart';
 import '../widgets/market_fee_text.dart';
 
-/// Taxa e divisão do território: quanto a Arah fica de cada venda confirmada pelo app e como a taxa se
-/// divide entre implementador local, fundo do território e plataforma. A curadoria eleita (ou a
-/// administração) muda; vale para pedidos novos. Os demais veem só a leitura.
+/// Taxa do território: quanto sai de cada venda confirmada pelo app e para onde vai. No modelo de duas camadas
+/// (FASE66), a parte do Arah é igual em todo território e a curadoria eleita muda só a parte do território (0 a
+/// 10%), que vai ao fundo. No modelo antigo, a curadoria muda a taxa e a divisão. Os demais veem só a leitura.
 class TerritoryFeesScreen extends ConsumerWidget {
   const TerritoryFeesScreen({super.key});
 
@@ -72,8 +72,11 @@ class _FeesFormState extends ConsumerState<_FeesForm> {
   void initState() {
     super.initState();
     final f = widget.fees;
-    _product = TextEditingController(text: _text(f.percentFor('PRODUCT')));
-    _service = TextEditingController(text: _text(f.percentFor('SERVICE')));
+    // Duas camadas: os campos são a parte do território; no modelo antigo, a taxa inteira.
+    _product = TextEditingController(
+        text: _text(f.hasLayers ? f.territoryPercentFor('PRODUCT') : f.percentFor('PRODUCT')));
+    _service = TextEditingController(
+        text: _text(f.hasLayers ? f.territoryPercentFor('SERVICE') : f.percentFor('SERVICE')));
     _implementer = TextEditingController(text: _text(f.implementerPercent ?? 40));
     _fund = TextEditingController(text: _text(f.territoryFundPercent ?? 30));
     _platform = TextEditingController(text: _text(f.platformPercent ?? 30));
@@ -98,13 +101,16 @@ class _FeesFormState extends ConsumerState<_FeesForm> {
     return values.every((v) => v != null && v >= 0) && (_sum - 100).abs() < 0.001;
   }
 
+  double get _rateMax => widget.fees.hasLayers ? widget.fees.territoryMaxPercent : 50;
+
   bool _rateValid(TextEditingController c) {
     if (c.text.trim().isEmpty) return true;
     final v = _parse(c);
-    return v != null && v >= 0 && v <= 50;
+    return v != null && v >= 0 && v <= _rateMax;
   }
 
-  bool get _valid => _splitValid && _rateValid(_product) && _rateValid(_service);
+  bool get _valid =>
+      (widget.fees.hasLayers || _splitValid) && _rateValid(_product) && _rateValid(_service);
 
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context)!;
@@ -115,9 +121,10 @@ class _FeesFormState extends ConsumerState<_FeesForm> {
       // A divisão primeiro, e só se mudou: se ela for recusada (piso da plataforma, soma), a taxa não muda;
       // mudar só a taxa não reenvia uma divisão que a curadoria não poderia gravar (ex.: definida pela administração).
       final f = widget.fees;
-      final splitChanged = _parse(_implementer) != f.implementerPercent ||
-          _parse(_fund) != f.territoryFundPercent ||
-          _parse(_platform) != f.platformPercent;
+      final splitChanged = !f.hasLayers &&
+          (_parse(_implementer) != f.implementerPercent ||
+              _parse(_fund) != f.territoryFundPercent ||
+              _parse(_platform) != f.platformPercent);
       if (splitChanged) {
         await repo.updateSplit(
           widget.territoryId,
@@ -135,7 +142,7 @@ class _FeesFormState extends ConsumerState<_FeesForm> {
       if (!mounted) return;
       setState(() => _saving = false);
       ref.invalidate(marketFeesProvider(widget.territoryId));
-      showSuccessSnackBar(context, l10n.territoryFeesSaved);
+      showSuccessSnackBar(context, widget.fees.hasLayers ? l10n.territoryFeesLayersSaved : l10n.territoryFeesSaved);
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
@@ -168,6 +175,8 @@ class _FeesFormState extends ConsumerState<_FeesForm> {
     final fees = widget.fees;
     final lang = Localizations.localeOf(context).languageCode;
     final edit = fees.canEdit;
+    final layersText = marketFeeLayersText(context, fees);
+    if (fees.hasLayers) return _layers(context, l10n, fees, lang, edit, layersText!);
     return ListView(
       padding: const EdgeInsets.all(ArahSpace.page),
       children: [
@@ -208,6 +217,63 @@ class _FeesFormState extends ConsumerState<_FeesForm> {
           const SizedBox(height: ArahSpace.sm),
           Text(l10n.territoryFeesSum(percentLabel(_sum, languageCode: lang)), style: context.type.small),
           Text(l10n.territoryFeesFloor(percentLabel(fees.minPlatformPercent, languageCode: lang)), style: context.type.small),
+          const SizedBox(height: ArahSpace.lg),
+          ArahButton(
+            label: l10n.territoryFeesSave,
+            symbol: 'check',
+            expand: true,
+            loading: _saving,
+            onPressed: _valid && !_saving ? _save : null,
+          ),
+        ],
+      ],
+    );
+  }
+
+  /// Modelo de duas camadas: a frase da taxa, a divisão (Arah + fundo) e, para a curadoria, só a parte do território.
+  Widget _layers(BuildContext context, AppLocalizations l10n, MarketFees fees, String lang, bool edit, String layersText) {
+    final product = _parse(_product);
+    return ListView(
+      padding: const EdgeInsets.all(ArahSpace.page),
+      children: [
+        Text(l10n.territoryFeesLead, style: context.type.body),
+        const SizedBox(height: ArahSpace.md),
+        ArahCard(
+          tone: ArahCardTone.outline,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(marketFeeSentence(context, fees), style: context.type.bodySm),
+              const SizedBox(height: ArahSpace.sm),
+              Text(layersText, style: context.type.bodySm),
+            ],
+          ),
+        ),
+        if (!edit) ...[
+          const SizedBox(height: ArahSpace.md),
+          Text(l10n.territoryFeesLayersReadOnly, style: context.type.small),
+        ] else ...[
+          const SizedBox(height: ArahSpace.xl),
+          ArahSectionLabel(l10n.territoryFeesLayerTitle, symbol: 'percent'),
+          const SizedBox(height: ArahSpace.sm),
+          Text(
+            l10n.territoryFeesLayerHint(
+              percentLabel(fees.territoryMaxPercent, languageCode: lang),
+              percentLabel(fees.platformLayerPercent!, languageCode: lang),
+            ),
+            style: context.type.small,
+          ),
+          const SizedBox(height: ArahSpace.md),
+          _field(l10n.territoryFeesProductPercent, _product),
+          const SizedBox(height: ArahSpace.md),
+          _field(l10n.territoryFeesServicePercent, _service),
+          if (product != null) ...[
+            const SizedBox(height: ArahSpace.sm),
+            Text(
+              l10n.territoryFeesLayerTotal(percentLabel(product + fees.platformLayerPercent!, languageCode: lang)),
+              style: context.type.small,
+            ),
+          ],
           const SizedBox(height: ArahSpace.lg),
           ArahButton(
             label: l10n.territoryFeesSave,

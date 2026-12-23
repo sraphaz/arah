@@ -21,6 +21,7 @@ public sealed class CartService
     private readonly IUnitOfWork _unitOfWork;
     private readonly Arah.Application.Services.Fiscal.MerchantFiscalGate? _fiscalGate;
     private readonly MarketplaceOptions _options;
+    private readonly MarketFeeLayers? _feeLayers;
 
     public CartService(
         ICartRepository cartRepository,
@@ -35,9 +36,11 @@ public sealed class CartService
         IUnitOfWork unitOfWork,
         IServiceProvider? serviceProvider = null,
         Arah.Application.Services.Fiscal.MerchantFiscalGate? fiscalGate = null,
-        MarketplaceOptions? options = null)
+        MarketplaceOptions? options = null,
+        MarketFeeLayers? feeLayers = null)
     {
         _options = options ?? new MarketplaceOptions();
+        _feeLayers = feeLayers;
         _cartRepository = cartRepository;
         _cartItemRepository = cartItemRepository;
         _itemRepository = itemRepository;
@@ -337,12 +340,32 @@ public sealed class CartService
                 var checkoutItems = new List<CheckoutItem>();
                 decimal subtotal = 0;
                 decimal platformFeeTotal = 0;
+                // Modelo de duas camadas (FASE66): a camada da plataforma vigente quando o pedido nasce.
+                var platformPercent = _feeLayers is null
+                    ? null
+                    : await _feeLayers.PlatformPercentAtAsync(new DateTimeOffset(DateTime.SpecifyKind(checkout.CreatedAtUtc, DateTimeKind.Utc)), cancellationToken);
 
+                var lineFees = new List<decimal>();
+                foreach (var (item, storeItem) in purchasable)
+                {
+                    var unitSubtotal = (storeItem.PriceAmount ?? 0m) * item.Quantity;
+                    lineFees.Add(await CalculatePlatformFeeAsync(territoryId, storeItem.Type, unitSubtotal, item.Quantity, platformPercent, cancellationToken));
+                }
+
+                if (platformPercent is not null)
+                {
+                    // Duas camadas: taxa do pedido arredondada no centavo uma vez (somar antes de arredondar não zera
+                    // taxas pequenas) e repartida entre as linhas em centavos, com a sobra na maior linha: linhas e
+                    // pedido batem com a divisão, o consolidado e o estorno.
+                    lineFees = FeeSplitCalculator.AllocateCents(lineFees);
+                }
+
+                var lineIndex = 0;
                 foreach (var (item, storeItem) in purchasable)
                 {
                     var unitPrice = storeItem.PriceAmount ?? 0m;
                     var lineSubtotal = unitPrice * item.Quantity;
-                    var platformFeeLine = await CalculatePlatformFeeAsync(territoryId, storeItem.Type, lineSubtotal, item.Quantity, cancellationToken);
+                    var platformFeeLine = lineFees[lineIndex++];
                     // Quem compra paga o preço anunciado; a taxa sai da parte de quem vende, no repasse
                     // (antes era somada ao total e também descontada do vendedor: a taxa era cobrada duas vezes).
                     var lineTotal = lineSubtotal;
@@ -445,9 +468,16 @@ public sealed class CartService
         ItemType itemType,
         decimal lineSubtotal,
         int quantity,
+        decimal? platformPercent,
         CancellationToken cancellationToken)
     {
         var config = await _platformFeeConfigRepository.GetActiveAsync(territoryId, itemType, cancellationToken);
+        if (platformPercent is { } percent && _feeLayers is not null)
+        {
+            // Plataforma + território; território sem configuração usa o padrão (nunca taxa zero).
+            return _feeLayers.LineFee(percent, config, lineSubtotal, quantity);
+        }
+
         if (config is null)
         {
             return 0m;

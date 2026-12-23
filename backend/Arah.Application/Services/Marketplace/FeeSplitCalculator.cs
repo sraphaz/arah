@@ -38,6 +38,51 @@ public static class FeeSplitCalculator
         };
     }
 
+    /// <summary>
+    /// Divisão no modelo de duas camadas (FASE66): a plataforma fica com o percentual dela sobre a venda (nunca mais
+    /// que a taxa); o resto da taxa é a camada do território, que vai ao fundo. Sem linha de implementador.
+    /// </summary>
+    public static IReadOnlyList<FeeSplitLine> BuildLayered(decimal feeAmount, decimal grossAmount, decimal platformPercent)
+    {
+        var platform = RoundBankers(grossAmount * platformPercent / 100m);
+        platform = Math.Max(0m, Math.Min(platform, feeAmount));
+        var territoryFund = RoundBankers(feeAmount - platform);
+
+        return new[]
+        {
+            new FeeSplitLine(TerritoryFund, territoryFund),
+            new FeeSplitLine(Platform, platform),
+        };
+    }
+
+    /// <summary>
+    /// Arredonda a soma no centavo uma vez e reparte entre as linhas pelo maior resto: cada linha recebe seus centavos
+    /// inteiros e os centavos que faltam vão às linhas com a maior fração. A soma das linhas é exatamente o total
+    /// arredondado e nenhuma linha fica negativa.
+    /// </summary>
+    public static List<decimal> AllocateCents(IReadOnlyList<decimal> lines)
+    {
+        if (lines.Count == 0)
+        {
+            return new List<decimal>();
+        }
+
+        var totalCents = (long)(RoundBankers(lines.Sum()) * 100m);
+        var floors = lines.Select(l => Math.Floor(Math.Max(0m, l) * 100m)).ToList();
+        var remaining = totalCents - (long)floors.Sum();
+        var order = lines
+            .Select((l, i) => (Index: i, Fraction: Math.Max(0m, l) * 100m - floors[i]))
+            .OrderByDescending(x => x.Fraction)
+            .ThenBy(x => x.Index)
+            .ToList();
+        for (var k = 0; remaining > 0 && order.Count > 0; k++, remaining--)
+        {
+            floors[order[k % order.Count].Index] += 1;
+        }
+
+        return floors.Select(c => c / 100m).ToList();
+    }
+
     /// <summary>Nega cada linha do split (usado no estorno — AC-55-6).</summary>
     public static IReadOnlyList<FeeSplitLine> Reverse(IReadOnlyList<FeeSplitLine> split) =>
         split.Select(l => new FeeSplitLine(l.Recipient, -l.Amount)).ToList();

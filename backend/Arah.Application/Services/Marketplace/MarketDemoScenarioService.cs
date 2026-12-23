@@ -129,13 +129,13 @@ public sealed class MarketDemoScenarioService
             await _unitOfWork.CommitAsync(cancellationToken);
         }
 
-        // Taxa de 8% só onde o território ainda não definiu a sua.
+        // Camada do território (FASE66): o padrão de 3% só onde o território ainda não definiu a sua.
         var configured = await _fees.ListActiveAsync(territoryId, cancellationToken);
         foreach (var type in new[] { ItemType.Product, ItemType.Service })
         {
             if (!configured.Any(c => c.ItemType == type))
             {
-                await _fees.UpsertFeeConfigAsync(territoryId, type, PlatformFeeMode.Percentage, 0.08m, "BRL", true, cancellationToken);
+                await _fees.UpsertFeeConfigAsync(territoryId, type, PlatformFeeMode.Percentage, 0.03m, "BRL", true, cancellationToken);
             }
         }
 

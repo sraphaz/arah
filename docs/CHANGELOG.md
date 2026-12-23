@@ -9,6 +9,13 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Taxa do Mercado em duas camadas, onda 1 (FASE66) (2026-12-23)
+
+- Plataforma 4% (global, com vigência e aviso de 60 dias) + território 0–10% (padrão 3%, vai ao fundo). Território sem configuração nunca cobra zero; pedidos novos sem linha de implementador; pedidos antigos mantêm a divisão da época.
+- Migração `20261223120000_AddPlatformFeeLayer` converte a taxa antiga de cada território em camada do território.
+- API: `market-fees` com as camadas, `market-fees/platform` (GET público, POST administração); `market-fees/split` passa a 403. App mostra e edita só a parte do território.
+- ADR-027: a linha da licença comercial passa a refletir a dupla licença vigente (ADR-028).
+
 ### Docs — Licenciamento revisado: open source com licença comercial (2026-12-23)
 
 - ADR-028 revisada: o Arah segue open source (AGPL-3.0-only) com licença comercial opcional; a BSL 1.1 (volta a AGPL em 4 anos) fica como plano de contingência, não ativado. Substitui a licença própria fair-code de 2026-12-21.

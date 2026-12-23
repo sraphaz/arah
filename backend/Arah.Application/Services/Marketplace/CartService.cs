@@ -372,6 +372,13 @@ public sealed class CartService
                 }
 
                 var total = subtotal;
+                // Duas camadas: a taxa do pedido arredondada no centavo uma vez só (somar as linhas antes de arredondar
+                // não zera taxas pequenas), para o total, a divisão, o consolidado e o estorno baterem.
+                if (platformPercent is not null)
+                {
+                    platformFeeTotal = FeeSplitCalculator.RoundBankers(platformFeeTotal);
+                }
+
                 checkout.SetTotals(subtotal, platformFeeTotal, total, DateTime.UtcNow);
 
                 await _checkoutRepository.AddAsync(checkout, cancellationToken);

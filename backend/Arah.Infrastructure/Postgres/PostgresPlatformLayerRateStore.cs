@@ -49,4 +49,34 @@ public sealed class PostgresPlatformLayerRateStore : IPlatformLayerRateStore
         command.Parameters.AddWithValue("by", (object?)rate.CreatedByUserId ?? DBNull.Value);
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
+
+    public async Task<bool> TryAddWhenNonePendingAsync(PlatformLayerRate rate, DateTimeOffset nowUtc, CancellationToken cancellationToken)
+    {
+        await using var connection = new NpgsqlConnection(_connectionString);
+        await connection.OpenAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        // Trava a tabela contra outras gravações até o fim da transação: a conferência e a gravação ficam atômicas.
+        await using (var lockCommand = new NpgsqlCommand("LOCK TABLE platform_layer_rates IN SHARE ROW EXCLUSIVE MODE;", connection, transaction))
+        {
+            await lockCommand.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await using var command = new NpgsqlCommand(
+            """
+            INSERT INTO platform_layer_rates ("Id", "Percent", "EffectiveFromUtc", "CreatedAtUtc", "CreatedByUserId")
+            SELECT @id, @percent, @from, @created, @by
+            WHERE NOT EXISTS (SELECT 1 FROM platform_layer_rates WHERE "EffectiveFromUtc" > @now);
+            """,
+            connection,
+            transaction);
+        command.Parameters.AddWithValue("id", rate.Id);
+        command.Parameters.AddWithValue("percent", rate.Percent);
+        command.Parameters.AddWithValue("from", rate.EffectiveFromUtc.UtcDateTime);
+        command.Parameters.AddWithValue("created", rate.CreatedAtUtc.UtcDateTime);
+        command.Parameters.AddWithValue("by", (object?)rate.CreatedByUserId ?? DBNull.Value);
+        command.Parameters.AddWithValue("now", nowUtc.UtcDateTime);
+        var inserted = await command.ExecuteNonQueryAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return inserted == 1;
+    }
 }

@@ -16,4 +16,10 @@ public interface IPlatformLayerRateStore
     Task<IReadOnlyList<PlatformLayerRate>> ListAsync(CancellationToken cancellationToken);
 
     Task AddAsync(PlatformLayerRate rate, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Grava a mudança só se não houver outra já anunciada (vigência depois de <paramref name="nowUtc"/>), de forma
+    /// atômica: duas chamadas ao mesmo tempo não gravam duas. Falso se já havia uma.
+    /// </summary>
+    Task<bool> TryAddWhenNonePendingAsync(PlatformLayerRate rate, DateTimeOffset nowUtc, CancellationToken cancellationToken);
 }

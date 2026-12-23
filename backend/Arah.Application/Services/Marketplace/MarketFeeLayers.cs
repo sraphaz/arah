@@ -95,7 +95,7 @@ public sealed class MarketFeeLayers
             _ => lineSubtotal * Options.TerritoryDefaultPercent / 100m
         };
 
-        return FeeSplitCalculator.RoundBankers(platform + territory);
+        return platform + territory;
     }
 
     /// <summary>Agenda uma nova camada da plataforma (só a administração chama; o controller confere).</summary>
@@ -118,14 +118,10 @@ public sealed class MarketFeeLayers
         }
 
         // Uma mudança anunciada por vez: a próxima só depois que a anterior valer (o aviso público fica completo).
-        if (await ScheduledAsync(cancellationToken) is not null)
-        {
-            return (PlatformLayerScheduleOutcome.ChangeAlreadyPending, null);
-        }
-
         var rate = new PlatformLayerRate(Guid.NewGuid(), percent, effectiveFromUtc.ToUniversalTime(), now, adminUserId);
-        await _store.AddAsync(rate, cancellationToken);
-        return (PlatformLayerScheduleOutcome.Scheduled, rate);
+        return await _store.TryAddWhenNonePendingAsync(rate, now, cancellationToken)
+            ? (PlatformLayerScheduleOutcome.Scheduled, rate)
+            : (PlatformLayerScheduleOutcome.ChangeAlreadyPending, null);
     }
 }
 
@@ -164,5 +160,19 @@ public sealed class PlatformLayerRateMemory : IPlatformLayerRateStore
         }
 
         return Task.CompletedTask;
+    }
+
+    public Task<bool> TryAddWhenNonePendingAsync(PlatformLayerRate rate, DateTimeOffset nowUtc, CancellationToken cancellationToken)
+    {
+        lock (_gate)
+        {
+            if (_rates.Any(r => r.EffectiveFromUtc > nowUtc))
+            {
+                return Task.FromResult(false);
+            }
+
+            _rates.Add(rate);
+            return Task.FromResult(true);
+        }
     }
 }

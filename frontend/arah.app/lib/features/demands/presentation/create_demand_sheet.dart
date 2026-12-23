@@ -59,6 +59,9 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
   /// `Need` (procuro), `Offer` (ofereço) ou `Trade` (troco, quando aberto pelas Trocas).
   late String _direction = widget.trade ? 'Trade' : (widget.initialDirection == 'Offer' ? 'Offer' : 'Need');
   bool _residentsOnly = false;
+
+  /// Em pedidos: até quando precisa (fim do dia escolhido); null = sem prazo.
+  DateTime? _neededBy;
   bool _saving = false;
 
   @override
@@ -71,6 +74,23 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
     _conditions.dispose();
     _media.dispose();
     super.dispose();
+  }
+
+  bool get _asksDeadline => _direction == 'Need';
+
+  Future<void> _pickNeededBy() async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final saved = _neededBy;
+    final picked = await showDatePicker(
+      context: context,
+      // Formulário aberto de um dia para o outro: a data guardada pode já ter passado.
+      initialDate: saved == null || saved.isBefore(today) ? today : saved,
+      firstDate: today,
+      lastDate: today.add(const Duration(days: 365)),
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _neededBy = DateTime(picked.year, picked.month, picked.day, 23, 59, 59));
   }
 
   Future<void> _publish() async {
@@ -99,6 +119,7 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
             description: _description.text,
             category: _category.text,
             budgetCents: widget.trade || (_direction == 'Offer' && _offerMode != 'Sell') ? null : parseCents(_budget.text),
+            neededBy: _asksDeadline ? _neededBy : null,
             visibility: _residentsOnly ? 'ResidentsOnly' : 'Public',
             direction: _direction,
             wants: widget.trade ? _wants.text.trim() : null,
@@ -248,6 +269,22 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
                   prefixText: 'R\$ ',
                 ),
               ),
+            if (_asksDeadline) ...[
+              const SizedBox(height: ArahSpace.md),
+              ArahListItem(
+                leading: const ArahIconTile(symbol: 'event_available', tone: ArahTone.event, size: 36),
+                title: l10n.demandNeededByLabel,
+                subtitle: _neededBy == null ? l10n.demandNoDeadline : demandDateLabel(context, _neededBy!),
+                trailing: _neededBy == null
+                    ? Text(l10n.groupBuyPickDate, style: context.type.caption)
+                    : IconButton(
+                        tooltip: l10n.clear,
+                        onPressed: _saving ? null : () => setState(() => _neededBy = null),
+                        icon: ArahMaterialSymbol('close', size: 20, color: context.appColors.primary),
+                      ),
+                onTap: _saving ? null : _pickNeededBy,
+              ),
+            ],
             const SizedBox(height: ArahSpace.sm),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,

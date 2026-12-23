@@ -28,6 +28,9 @@ class _DemandFilterSheetState extends State<DemandFilterSheet> {
   late final _category = TextEditingController(text: widget.current.category ?? '');
   late final _maxValue = TextEditingController(text: _reais(widget.current.maxBudgetCents));
 
+  /// Prazo nos próximos dias; null = qualquer.
+  late int? _withinDays = widget.current.withinDays;
+
   /// O valor digitado não é um número: o aviso fica no próprio campo.
   bool _invalidValue = false;
 
@@ -55,6 +58,7 @@ class _DemandFilterSheetState extends State<DemandFilterSheet> {
     Navigator.of(context).pop<DemandsFilter>((
       category: category.isEmpty ? null : category,
       maxBudgetCents: parseCents(_maxValue.text),
+      withinDays: _withinDays,
     ));
   }
 
@@ -85,6 +89,21 @@ class _DemandFilterSheetState extends State<DemandFilterSheet> {
               prefixText: 'R\$ ',
               errorText: _invalidValue ? l10n.demandInvalidAmount : null,
             ),
+          ),
+          const SizedBox(height: ArahSpace.lg),
+          Text(l10n.demandFilterDeadline, style: context.type.label),
+          const SizedBox(height: ArahSpace.xs),
+          Wrap(
+            spacing: ArahSpace.xs,
+            runSpacing: ArahSpace.xs,
+            children: [
+              for (final days in const [null, 7, 30])
+                ChoiceChip(
+                  label: Text(days == null ? l10n.demandFilterAnyDeadline : l10n.demandFilterWithinDays('$days')),
+                  selected: _withinDays == days,
+                  onSelected: (_) => setState(() => _withinDays = days),
+                ),
+            ],
           ),
           const SizedBox(height: ArahSpace.lg),
           ArahButton(label: l10n.demandFilterApply, symbol: 'search', expand: true, onPressed: _apply),

@@ -18,6 +18,7 @@ class DemandsRepository {
       if (direction != null) 'direction': direction,
       if (filter.category != null) 'category': filter.category,
       if (filter.maxBudgetCents != null) 'maxBudgetCents': filter.maxBudgetCents,
+      if (filter.withinDays != null) 'neededWithinDays': filter.withinDays,
       'pageNumber': page,
       'pageSize': pageSize,
     });

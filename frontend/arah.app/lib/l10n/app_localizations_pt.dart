@@ -7523,4 +7523,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String feeLayersSplitFixed(String platform) {
     return 'De cada venda, ${platform}% ficam com o Arah (igual em todo território) e o restante da taxa vai para o fundo do território.';
   }
+
+  @override
+  String get territoryFeesLayersLead => 'Quanto sai de cada venda confirmada pelo app neste território e para onde vai. Mudanças valem para pedidos feitos depois de salvar; pedidos anteriores ficam como foram cobrados.';
 }

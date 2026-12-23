@@ -13879,6 +13879,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'De cada venda, {platform}% ficam com o Arah (igual em todo território) e o restante da taxa vai para o fundo do território.'**
   String feeLayersSplitFixed(String platform);
+
+  /// No description provided for @territoryFeesLayersLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quanto sai de cada venda confirmada pelo app neste território e para onde vai. Mudanças valem para pedidos feitos depois de salvar; pedidos anteriores ficam como foram cobrados.'**
+  String get territoryFeesLayersLead;
 }
 
 class _AppLocalizationsDelegate

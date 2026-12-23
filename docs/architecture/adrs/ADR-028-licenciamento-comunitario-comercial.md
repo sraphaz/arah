@@ -12,7 +12,8 @@ publicado sob AGPL-3.0-only. Em 2026-12-21 foi proposta uma licença própria de
 versões futuras, com royalties para operadores comerciais. Na revisão de 2026-12-23 o titular decidiu manter o Arah
 open source:
 
-- a AGPL já obriga quem oferece o Arah como serviço a publicar as alterações, e o titular já pode vender licença
+- a AGPL já obriga quem oferece uma versão modificada do Arah como serviço a disponibilizar o código dessas
+  alterações aos usuários que a acessam pela rede, e o titular já pode vender licença
   comercial a quem não quer essa obrigação;
 - ser open source pesa para o público do Arah (comunidades, povos tradicionais, prefeituras, universidades, editais);
 - hoje não há terceiro explorando o Arah comercialmente, e a receita esperada vem da operação oficial (ADR-027);
@@ -21,7 +22,7 @@ open source:
 ## Decisão
 
 1. **Regime vigente: dupla licença.** O Arah é open source sob AGPL-3.0-only. Quem quiser usar o Arah sem as
-   obrigações da AGPL (versão fechada, white-label, integração sem abrir o código) contrata uma licença comercial com
+   obrigações da AGPL (versão modificada fechada, inclusive com marca própria, ou integração sem abrir o código) contrata uma licença comercial com
    o titular. Ver [COPYRIGHT.md](../../legal/COPYRIGHT.md).
 2. Moradores, comunidades, comerciantes e instituições que usam a operação oficial não precisam de licença; pagam,
    quando houver, serviços e taxas da ADR-027. Licença, serviços, taxas e fundo continuam separados.

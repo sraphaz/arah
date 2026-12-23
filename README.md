@@ -414,6 +414,6 @@ O Arah é **open source** (software livre), distribuído sob a **GNU Affero Gene
 
 Quem rodar uma versão modificada do Arah como serviço precisa oferecer o código-fonte correspondente aos usuários que interagem com ela pela rede. A licença não dá direito de usar a marca Arah.
 
-**Licença comercial:** quem quiser usar o Arah sem as obrigações da AGPL (versão fechada, white-label) pode contratar uma licença comercial com o titular; veja [`COPYRIGHT.md`](docs/legal/COPYRIGHT.md).
+**Licença comercial:** quem quiser usar o Arah sem as obrigações da AGPL (por exemplo, uma versão modificada fechada) pode contratar uma licença comercial com o titular; veja [`COPYRIGHT.md`](docs/legal/COPYRIGHT.md).
 
 Arah canta para avisar, proteger e comunicar. Que esta plataforma faça o mesmo.

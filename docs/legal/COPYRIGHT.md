@@ -25,13 +25,14 @@ O Arah tem dupla licença. Além da AGPL-3.0, o titular oferece licença comerci
 obrigações da AGPL, por exemplo:
 
 - oferecer uma versão modificada como serviço sem publicar o código;
-- distribuir uma versão fechada ou com marca própria (white-label);
+- distribuir uma versão modificada sem o código-fonte, inclusive com marca própria (white-label). Distribuir com
+  marca própria cumprindo a AGPL não exige licença comercial (o uso da marca Arah segue [TRADEMARKS.md](TRADEMARKS.md));
 - integrar o Arah a um produto sem abrir o código desse produto.
 
 Contato: rapha.sos@gmail.com.
 
-Não precisam de licença comercial: moradores, comunidades, comerciantes e instituições que usam o Arah, nem quem
-roda ou modifica o Arah cumprindo a AGPL.
+Não precisam de licença comercial: moradores, comunidades, comerciantes e instituições que usam a operação oficial
+do Arah, nem quem roda, modifica ou distribui o Arah cumprindo a AGPL.
 
 ## Plano de contingência
 

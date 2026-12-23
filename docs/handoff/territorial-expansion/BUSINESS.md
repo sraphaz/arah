@@ -12,7 +12,7 @@ Núcleo comunitário gratuito para moradores (F55); receitas comerciais por assi
 
 ## Licenciamento (ADR-028)
 
-O Arah é open source (AGPL-3.0-only) com licença comercial opcional para quem não quer as obrigações da AGPL; a modalidade soberana usa a AGPL normalmente. Uma BSL 1.1 fica como [plano de contingência](../../legal/LICENSING_TRANSITION.md), não ativada. Preços e taxas seguem a [ADR-027](../../architecture/adrs/ADR-027-modelo-economico-duas-camadas.md). As seções abaixo descrevem a proposta anterior/seed histórico, não preço aprovado.
+O Arah é open source (AGPL-3.0-only) com licença comercial opcional para quem não quer as obrigações da AGPL; a modalidade soberana usa a AGPL normalmente. Uma BSL 1.1 fica como [plano de contingência](../../legal/LICENSING_TRANSITION.md), não ativada. O novo modelo de preços e taxas da [ADR-027](../../architecture/adrs/ADR-027-modelo-economico-duas-camadas.md) (FASE66) ainda depende de implementação; até lá vale o que está no sistema. As seções abaixo descrevem a proposta anterior/seed histórico, não preço aprovado.
 
 ## Implementadores
 Arah fornece tecnologia, segurança, distribuição e suporte. Implementador articula, forma, convida e acompanha, não é dono de dados ou da comunidade. Curadoria/governança decide regras e fundação F14. Operação infra/financeira segregada. Mandato com escopo, vigência, elegibilidade, formação, validação local, responsabilidades, remuneração, conflitos, prestação de contas, revogação/sucessão e recurso. Equipe de apoio com grants limitados; sem SystemAdmin ou residência automática. Contratos de suporte e SLA distintos por modalidade.

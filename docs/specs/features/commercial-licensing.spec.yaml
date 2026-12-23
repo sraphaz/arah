@@ -1,68 +1,40 @@
 id: commercial-licensing
-version: "0.1.0"
-title: "Licenciamento comunitário e exploração comercial de versões futuras"
+version: "0.2.0"
+title: "Licenciamento: open source (AGPL-3.0) com licença comercial e plano BSL"
 owner: backend
 status: draft
 phase: null
 
 intent: |
-  Preservar uso comunitário, direitos AGPL já concedidos e autonomia de dados.
-  Viabilizar receitas contratuais por exploração do próprio software em releases futuros,
-  somente após autorização e validação jurídica. Não realizar cobrança no escopo L0.
+  Manter o Arah open source (AGPL-3.0-only) com licença comercial opcional do titular.
+  Guardar a BSL 1.1 como plano de contingência, sem ativação automática.
+  Nenhuma cobrança de licença é feita pelo software; licenças comerciais são contratos fora do app.
 
 acceptance:
   - id: AC-1
-    when: "Uma versão legada publicada sob AGPL é usada inclusive comercialmente em conformidade com a licença"
-    then: "O sistema não exige licença comercial, não cobra royalty e não reduz direitos sobre essa versão."
+    when: "Uma versão publicada sob AGPL é usada, inclusive comercialmente, conforme a licença"
+    then: "Nada no sistema exige licença comercial, cobra royalty ou reduz direitos sobre essa versão."
     status: pending
   - id: AC-2
-    when: "Uma comunidade instala uma versão futura abrangida pelo regime comunitário"
-    then: "Inicializa e opera o núcleo local sem chave externa, registro, pagamento ou conexão com Core obrigatória."
+    when: "Uma comunidade instala e opera a própria instância"
+    then: "O núcleo inicializa e funciona sem chave externa, registro, pagamento ou conexão obrigatória com o Core."
     status: pending
   - id: AC-3
-    when: "Um morador, agricultor, vendedor ou organização utiliza o sistema para bens e serviços próprios"
-    then: "Não é classificado como operador comercial apenas por vender ou receber recursos."
+    when: "Um morador, agricultor, vendedor ou organização usa o sistema para bens e serviços próprios"
+    then: "Não é tratado como licenciado comercial por vender ou receber recursos."
     status: pending
   - id: AC-4
-    when: "Um operador oferece versão futura abrangida como SaaS, white-label ou revenda remunerada"
-    then: "A classificação é revisável com fundamento e referência de versão; somente contrato aceito e ativo gera demonstrativos."
+    when: "O plano BSL é ativado pelo titular"
+    then: "Só versões novas mudam de licença, com Change Date de 4 anos para AGPL-3.0, checklist do IP_AUDIT concluído e versões AGPL anteriores preservadas."
     status: pending
   - id: AC-5
-    when: "Um release futuro é proposto para mudança de licença"
-    then: "Exige IP-03 a IP-08 concluídos e aprovação do titular sobre versão e vigência; preserva releases antigos e obrigações de terceiros."
-    status: pending
-  - id: AC-6
-    when: "Um contrato ativo gera competência mensal"
-    then: "Aplica a única base contratada versionada, exclui GMV, pass-through e valores de terceiros, aplica créditos e arredondamento e não duplica receitas."
-    status: pending
-  - id: AC-7
-    when: "Um demonstrativo é reprocessado, pago, estornado ou contestado"
-    then: "Ledger/registro idempotente e auditável separa competência, caixa, créditos, estornos e saldo; correções são rastreáveis."
-    status: pending
-  - id: AC-8
-    when: "Um contrato expira, é contestado ou encerrado"
-    then: "Preserva acesso aos dados e exportação e direitos adquiridos; eventual suspensão de serviço pago segue prazo de cura e revisão humana sem kill switch."
-    status: pending
-  - id: AC-9
-    when: "Um administrador consulta relatórios de operador"
-    then: "Dados de contratos e cobrança são isolados por escopo e permissões; relatórios públicos não exibem PII, receita sensível ou comunicações dos moradores."
-    status: pending
-  - id: AC-10
-    when: "Uma contribuição é proposta para a versão restritiva"
-    then: "Para contribuições de terceiros, verifica a autorização prevista no CONTRIBUTING/CLA e a origem de material de terceiros, registrando só identificador opaco no Git."
-    status: pending
-  - id: AC-11
-    when: "A simulação financeira inclui licenciamento comercial"
-    then: "Receita inicial é zero sem contrato; entradas e saídas de royalties, serviços, GMV, fundo e parceiro ficam separadas; há cenários de sensibilidade."
-    status: pending
-  - id: AC-12
-    when: "Uma instância comercial é registrada ou paga uma licença"
-    then: "Não ganha direitos de marca, dados, moderação ou controle territorial automaticamente."
+    when: "Uma licença comercial é contratada"
+    then: "Não concede automaticamente uso de marca, dados, moderação ou controle territorial."
     status: pending
 
 harness:
   commands:
-    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release"
+    - "python3 scripts/agents/check_doc_links.py"
   scripts: []
   agents:
     - backend
@@ -70,10 +42,9 @@ harness:
 links:
   docs:
     - docs/architecture/adrs/ADR-028-licenciamento-comunitario-comercial.md
+    - docs/legal/COPYRIGHT.md
     - docs/legal/LICENSING_TRANSITION.md
     - docs/legal/IP_AUDIT.md
-    - docs/legal/CONTRIBUTOR_AGREEMENT.md
-    - docs/legal/COMMERCIAL_OPERATIONS.md
   tests: []
   handoff:
     - docs/handoff/territorial-expansion/BUSINESS.md
@@ -85,4 +56,3 @@ guardrails:
   - preserve-prior-license-rights
   - no-compulsory-phone-home
   - no-commercial-fee-for-community-use
-  - no-payments-before-legal-gates

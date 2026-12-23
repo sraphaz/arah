@@ -10,9 +10,9 @@ Modalidades propostas, não preços ou contratos aprovados:
 
 Núcleo comunitário gratuito para moradores (F55); receitas comerciais por assinatura Loja/Pro, taxa transacional, consumo, hospedagem dedicada e integrações. Patrocínios/doações separados. Sem venda de dados/atenção. Confirmar licença e termos antes de prometer modalidade open-source comercial.
 
-## Transição de licenciamento (proposta ADR-028)
+## Licenciamento (ADR-028)
 
-A modalidade soberana continua livre para versões AGPL em seus termos atuais. Para versões futuras, a direção é uso comunitário gratuito e licenciamento remunerado da exploração comercial do software, separado da venda de bens próprios e dos serviços gerenciados. O [ADR-028](../../architecture/adrs/ADR-028-licenciamento-comunitario-comercial.md) e a [operação comercial](../../legal/COMMERCIAL_OPERATIONS.md) especificam o novo eixo, os gates jurídicos e fórmulas. Não cobrar nem relicenciar antes da ativação; não restringir dados, boot ou federação. A revisão das taxas, Loja+, formas de remuneração do parceiro e fundo é insumo da proposta ADR-027/F66 [#679](https://github.com/sraphaz/arah/pull/679), ainda não implementada. As seções abaixo descrevem a proposta anterior/seed histórico, não preço aprovado ou novo modelo.
+O Arah é open source (AGPL-3.0-only) com licença comercial opcional para quem não quer as obrigações da AGPL; a modalidade soberana usa a AGPL normalmente. Uma BSL 1.1 fica como [plano de contingência](../../legal/LICENSING_TRANSITION.md), não ativada. Preços e taxas seguem a [ADR-027](../../architecture/adrs/ADR-027-modelo-economico-duas-camadas.md). As seções abaixo descrevem a proposta anterior/seed histórico, não preço aprovado.
 
 ## Implementadores
 Arah fornece tecnologia, segurança, distribuição e suporte. Implementador articula, forma, convida e acompanha, não é dono de dados ou da comunidade. Curadoria/governança decide regras e fundação F14. Operação infra/financeira segregada. Mandato com escopo, vigência, elegibilidade, formação, validação local, responsabilidades, remuneração, conflitos, prestação de contas, revogação/sucessão e recurso. Equipe de apoio com grants limitados; sem SystemAdmin ou residência automática. Contratos de suporte e SLA distintos por modalidade.

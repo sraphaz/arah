@@ -20,10 +20,10 @@ Decisões arquiteturais registradas pelo **Solutions Architect** e revisadas em 
 | ADR-024 | World Monitor — REST no MVP, MCP para agentes | accepted | [ADR-024-world-monitor-rest-mvp-mcp-agents.md](./ADR-024-world-monitor-rest-mvp-mcp-agents.md) |
 | ADR-026 | Navegação território vivo (redesign B) | accepted | [ADR-026-navegacao-territorio-vivo.md](./ADR-026-navegacao-territorio-vivo.md) |
 | ADR-027 | Modelo econômico em duas camadas e parceiro local | accepted | [ADR-027-modelo-economico-duas-camadas.md](./ADR-027-modelo-economico-duas-camadas.md) |
-| ADR-028 | Licenciamento comunitário e comercial das versões futuras | accepted | [ADR-028-licenciamento-comunitario-comercial.md](./ADR-028-licenciamento-comunitario-comercial.md) |
+| ADR-028 | Licenciamento: open source (AGPL-3.0) com licença comercial; BSL como plano de contingência | accepted | [ADR-028-licenciamento-comunitario-comercial.md](./ADR-028-licenciamento-comunitario-comercial.md) |
 | ADR-029 | Ciclo territorial sobre o Project existente (Insights e termos de oferta) | accepted | [ADR-029-ciclo-territorial-sobre-projetos.md](./ADR-029-ciclo-territorial-sobre-projetos.md) |
 
-A ADR-028 foi aceita como direção pelo fundador em 2026-12-22; as minutas não estão vigentes até os itens IP-03…IP-09 do checklist. Taxas, Loja+, fundo e parceiro ainda serão conciliados com a ADR-027 em PR próprio.
+A ADR-028 foi revisada em 2026-12-23: o Arah segue open source (AGPL-3.0) com licença comercial opcional; a BSL 1.1 fica como plano de contingência.
 
 Índice machine-readable: [ADR-REGISTRY.yaml](../ADR-REGISTRY.yaml)
 

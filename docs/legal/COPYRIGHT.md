@@ -8,7 +8,7 @@ andamento.
 
 ## Licença do código
 
-Este programa é software livre: você pode redistribuí-lo e/ou modificá-lo nos
+O Arah é **open source** e software livre: você pode redistribuí-lo e/ou modificá-lo nos
 termos da **GNU Affero General Public License, versão 3** (somente a versão 3,
 `AGPL-3.0-only`), publicada pela Free Software Foundation. O texto oficial está
 em [`LICENSE`](../../LICENSE). Um resumo em português, sem valor legal, está em
@@ -21,13 +21,23 @@ detalhes.
 
 ## Licença comercial
 
-Quem quiser usar o Arah sem as obrigações da AGPL-3.0 (por exemplo, oferecer
-uma versão modificada como serviço sem publicar o código) pode pedir uma
-licença comercial ao titular: rapha.sos@gmail.com.
+O Arah tem dupla licença. Além da AGPL-3.0, o titular oferece licença comercial a quem quiser usar o Arah sem as
+obrigações da AGPL, por exemplo:
 
-## Transição futura de licenciamento
+- oferecer uma versão modificada como serviço sem publicar o código;
+- distribuir uma versão fechada ou com marca própria (white-label);
+- integrar o Arah a um produto sem abrir o código desse produto.
 
-A política vigente permanece AGPL-3.0-only, com licença comercial opcional nos termos acima. Há uma [proposta de licenciamento comunitário e comercial](LICENSING_TRANSITION.md), autorizada como direção de produto, mas sem concessão ou restrição jurídica nova neste PR. Versões existentes sob AGPL continuam regidas por essa licença, inclusive usos comerciais em conformidade. O [checklist de titularidade e compatibilidade](IP_AUDIT.md) e a revisão jurídica são gates de ativação. Veja também a [proposta de acordo de contribuição](CONTRIBUTOR_AGREEMENT.md).
+Contato: rapha.sos@gmail.com.
+
+Não precisam de licença comercial: moradores, comunidades, comerciantes e instituições que usam o Arah, nem quem
+roda ou modifica o Arah cumprindo a AGPL.
+
+## Plano de contingência
+
+Se houver motivo concreto, versões futuras podem passar a usar a Business Source License 1.1, voltando a AGPL-3.0
+quatro anos após cada publicação. Não está ativado. Versões publicadas sob AGPL continuam AGPL. Ver
+[LICENSING_TRANSITION.md](LICENSING_TRANSITION.md).
 
 ## Marca
 

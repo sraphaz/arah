@@ -1,4 +1,5 @@
 ﻿using Arah.Application.Events;
+using Arah.Application.Models;
 using Arah.Application.Services;
 using Arah.Domain.Demands;
 using Arah.Domain.Membership;
@@ -301,6 +302,61 @@ public sealed class DemandServiceTests
         await f.Blocks.AddAsync(new UserBlock(creator, blockedNeighbor, DateTime.UtcNow), CancellationToken.None);
         Assert.Equal(CommunityError.Forbidden, (await OfferAsync(f, blockedNeighbor, demand.Id)).Error);
         Assert.Empty(f.Bus.Events);
+    }
+
+    private static async Task PostAsync(Fixture f, Guid creator, string title, string? category, long? budgetCents, DateTime? neededByUtc)
+    {
+        var result = await f.Service.CreateAsync(
+            creator,
+            new CreateDemandInput(f.TerritoryId, DemandKind.Service, title, null, category, budgetCents, neededByUtc, DemandVisibility.Public),
+            CancellationToken.None);
+        Assert.True(result.IsSuccess, result.Message);
+    }
+
+    private static async Task<string[]> SearchTitlesAsync(
+        Fixture f, Guid userId, bool mine = false, string? category = null, int? days = null, long? min = null, long? max = null)
+    {
+        var (search, error) = DemandSearch.Create(category, days, min, max, DateTime.UtcNow);
+        Assert.Null(error);
+        var page = await f.Service.ListAsync(userId, f.TerritoryId, mine, null, 1, 20, CancellationToken.None, search: search);
+        return page.Items.Select(i => i.Demand.Title).OrderBy(t => t, StringComparer.Ordinal).ToArray();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Search_FiltersByCategoryDeadlineAndBudget(bool mine)
+    {
+        var f = Create();
+        var creator = await MemberAsync(f, MembershipRole.Resident);
+        var now = DateTime.UtcNow;
+        await PostAsync(f, creator, "Bicicleta", "Consertos", 5_000, now.AddDays(3));
+        await PostAsync(f, creator, "Cerca", "Consertos", 20_000, now.AddDays(20));
+        await PostAsync(f, creator, "Mudas", "Horta", null, null);
+        await PostAsync(f, creator, "Atrasado", "Horta", 1_000, now.AddDays(-5));
+
+        Assert.Equal(new[] { "Bicicleta", "Cerca" }, await SearchTitlesAsync(f, creator, mine, category: " consertos "));
+        Assert.Equal(new[] { "Bicicleta" }, await SearchTitlesAsync(f, creator, mine, days: 7));
+        Assert.Equal(new[] { "Bicicleta", "Cerca" }, await SearchTitlesAsync(f, creator, mine, days: 30));
+        Assert.Equal(new[] { "Atrasado", "Bicicleta" }, await SearchTitlesAsync(f, creator, mine, max: 5_000));
+        Assert.Equal(new[] { "Cerca" }, await SearchTitlesAsync(f, creator, mine, min: 5_001));
+        Assert.Equal(new[] { "Bicicleta" }, await SearchTitlesAsync(f, creator, mine, category: "Consertos", days: 7, max: 10_000));
+        Assert.Equal(4, (await SearchTitlesAsync(f, creator, mine)).Length);
+    }
+
+    [Fact]
+    public void Search_RejectsInvalidRanges_AndNoFilterMeansNoSearch()
+    {
+        var now = DateTime.UtcNow;
+
+        var (none, noError) = DemandSearch.Create("  ", null, null, null, now);
+        Assert.Null(none);
+        Assert.Null(noError);
+        Assert.NotNull(DemandSearch.Create(new string('a', Demand.MaxCategoryLength + 1), null, null, null, now).Error);
+        Assert.NotNull(DemandSearch.Create(null, 0, null, null, now).Error);
+        Assert.NotNull(DemandSearch.Create(null, DemandSearch.MaxNeededWithinDays + 1, null, null, now).Error);
+        Assert.NotNull(DemandSearch.Create(null, null, -1, null, now).Error);
+        Assert.NotNull(DemandSearch.Create(null, null, 200, 100, now).Error);
     }
 
     [Fact]

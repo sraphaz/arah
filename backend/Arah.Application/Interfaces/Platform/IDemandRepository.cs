@@ -1,3 +1,4 @@
+using Arah.Application.Models;
 using Arah.Domain.Demands;
 
 namespace Arah.Application.Interfaces;
@@ -13,7 +14,7 @@ public interface IDemandRepository
     Task<Demand?> GetByIdAsync(Guid demandId, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Pedidos do território com os status pedidos (tipo e direção opcionais, filtrados no banco), mais recentes primeiro.
+    /// Pedidos do território com os status pedidos (tipo, direção e busca opcionais, filtrados no banco), mais recentes primeiro.
     /// Sem direção: pedidos e ofertas; trocas só com <c>direction = Trade</c> (têm tela própria).
     /// </summary>
     Task<IReadOnlyList<Demand>> ListByTerritoryAsync(
@@ -23,9 +24,10 @@ public interface IDemandRepository
         int take,
         CancellationToken cancellationToken,
         DemandKind? kind = null,
-        DemandDirection? direction = null);
+        DemandDirection? direction = null,
+        DemandSearch? search = null);
 
-    /// <summary>Pedidos feitos pela pessoa no território (tipo e direção opcionais; sem direção, sem trocas), mais recentes primeiro.</summary>
+    /// <summary>Pedidos feitos pela pessoa no território (tipo, direção e busca opcionais; sem direção, sem trocas), mais recentes primeiro.</summary>
     Task<IReadOnlyList<Demand>> ListByCreatorAsync(
         Guid territoryId,
         Guid userId,
@@ -33,7 +35,8 @@ public interface IDemandRepository
         int skip,
         int take,
         CancellationToken cancellationToken,
-        DemandDirection? direction = null);
+        DemandDirection? direction = null,
+        DemandSearch? search = null);
 
     /// <summary>
     /// Muda o status do pedido só se ele estiver num dos status de origem. Ao ir para

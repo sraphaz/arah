@@ -78,6 +78,40 @@ public sealed class DemandsApiTests
     }
 
     [Fact]
+    public async Task List_FiltersByCategoryDeadlineAndBudget_AndRejectsInvalidFilters()
+    {
+        using var factory = new ApiFactory();
+        using var client = factory.CreateClient();
+        var token = await AuthTestHelper.LoginForTokenAsync(client, "google", "demands-search");
+        AuthTestHelper.SetupAuthenticatedClient(client, token);
+        var profile = await client.GetFromJsonAsync<UserProfileResponse>("api/v1/users/me/profile");
+        var territoryId = Guid.NewGuid();
+        factory.GetSharedStore().Memberships.Add(new TerritoryMembership(
+            Guid.NewGuid(), profile!.Id, territoryId, MembershipRole.Resident, ResidencyVerification.GeoVerified,
+            DateTime.UtcNow, null, DateTime.UtcNow));
+
+        var soon = await client.PostAsJsonAsync("api/v1/demands",
+            new CreateDemandRequest(territoryId, "Service", "Conserto de bicicleta", null, "Consertos", 5_000, DateTime.UtcNow.AddDays(3), "Public"));
+        var open = await client.PostAsJsonAsync("api/v1/demands",
+            new CreateDemandRequest(territoryId, "Item", "Mudas nativas", null, "Horta", null, null, "Public"));
+        Assert.Equal(HttpStatusCode.Created, soon.StatusCode);
+        Assert.Equal(HttpStatusCode.Created, open.StatusCode);
+
+        var baseUrl = $"api/v1/demands?territoryId={territoryId}";
+        var byCategory = await client.GetFromJsonAsync<ListDemandsResponse>($"{baseUrl}&category=horta");
+        var combined = await client.GetFromJsonAsync<ListDemandsResponse>($"{baseUrl}&category=consertos&neededWithinDays=7&minBudgetCents=1000&maxBudgetCents=5000");
+        var tooCheap = await client.GetFromJsonAsync<ListDemandsResponse>($"{baseUrl}&maxBudgetCents=4999");
+
+        Assert.Equal("Mudas nativas", Assert.Single(byCategory!.Items).Title);
+        Assert.Equal("Conserto de bicicleta", Assert.Single(combined!.Items).Title);
+        Assert.Empty(tooCheap!.Items);
+        foreach (var invalid in new[] { "neededWithinDays=0", "minBudgetCents=-1", "minBudgetCents=200&maxBudgetCents=100" })
+        {
+            Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync($"{baseUrl}&{invalid}")).StatusCode);
+        }
+    }
+
+    [Fact]
     public async Task Offers_CarryTheirMode_AndOnlySalesHaveAPrice()
     {
         using var factory = new ApiFactory();

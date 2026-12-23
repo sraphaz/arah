@@ -510,7 +510,7 @@ public static class BffJourneyRegistry
             },
             [Demands] = new List<JourneyEndpoint>
             {
-                new("", "GET", "Pedidos do território. Query: territoryId, scope (open|mine), kind (Item|Service), pageNumber, pageSize. Resposta com hasMore."),
+                new("", "GET", "Pedidos do território. Query: territoryId, scope (open|mine), kind (Item|Service), direction (Need|Offer|Trade), category, neededWithinDays, minBudgetCents, maxBudgetCents, pageNumber, pageSize. Resposta com hasMore."),
                 new("", "POST", "Abre um pedido (só moradores): territoryId, kind, title, description, category, budgetCents, neededByUtc, visibility."),
                 new("{demandId}", "GET", "Detalhe com as ofertas que a pessoa pode ver (todas para quem pediu; a sua para quem ofereceu)."),
                 new("{demandId}/cancel", "POST", "Cancela o pedido (quem pediu)."),

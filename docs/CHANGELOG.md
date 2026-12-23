@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Demandas: filtros por categoria, prazo e valor, na API (FASE19) (2026-12-23)
+
+- `GET /api/v1/demands` (e a jornada `demands` do BFF) aceita `category`, `neededWithinDays` (1 a 365), `minBudgetCents` e `maxBudgetCents`, combináveis com os filtros que já existiam; valor inválido devolve 400. Pedido sem prazo ou sem valor fica de fora quando o filtro correspondente é usado. A tela do app vem na próxima entrega.
+
 ### Adicionado — Prints das jornadas principais no CI (2026-12-23)
 
 - O CI publica o artefato `jornadas-<run>`: com a suíte verde, são 15 telas do app em tamanho de celular (login, feed, publicação, Criar, Explorar, Meu Território, perfil, mapa, eventos, mercado, votações, projetos, projeto, notificações e chat), com BFF simulada e dados fictícios.

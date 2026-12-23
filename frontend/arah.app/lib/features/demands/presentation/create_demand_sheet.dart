@@ -81,9 +81,11 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
   Future<void> _pickNeededBy() async {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
+    final saved = _neededBy;
     final picked = await showDatePicker(
       context: context,
-      initialDate: _neededBy ?? today,
+      // Formulário aberto de um dia para o outro: a data guardada pode já ter passado.
+      initialDate: saved == null || saved.isBefore(today) ? today : saved,
       firstDate: today,
       lastDate: today.add(const Duration(days: 365)),
     );

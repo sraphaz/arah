@@ -82,6 +82,11 @@ public sealed class MarketFeeLayersTests
 
         var order = FeeSplitCalculator.AllocateCents(new[] { 1.3993m, 0.7m });
         Assert.Equal(2.10m, order.Sum());
+
+        // Muitas linhas que arredondariam para cima: a soma continua sendo o total arredondado uma vez.
+        var many = FeeSplitCalculator.AllocateCents(Enumerable.Repeat(0.015m, 10).ToList());
+        Assert.Equal(0.15m, many.Sum());
+        Assert.All(many, l => Assert.True(l >= 0));
     }
 }
 

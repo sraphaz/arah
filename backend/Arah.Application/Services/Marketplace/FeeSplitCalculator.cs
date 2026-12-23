@@ -56,30 +56,31 @@ public static class FeeSplitCalculator
     }
 
     /// <summary>
-    /// Arredonda a soma no centavo uma vez e reparte entre as linhas em centavos (cada uma arredondada, a sobra na
-    /// maior), de modo que a soma das linhas seja exatamente o total arredondado.
+    /// Arredonda a soma no centavo uma vez e reparte entre as linhas pelo maior resto: cada linha recebe seus centavos
+    /// inteiros e os centavos que faltam vão às linhas com a maior fração. A soma das linhas é exatamente o total
+    /// arredondado e nenhuma linha fica negativa.
     /// </summary>
     public static List<decimal> AllocateCents(IReadOnlyList<decimal> lines)
     {
-        var result = lines.Select(RoundBankers).ToList();
-        if (result.Count == 0)
+        if (lines.Count == 0)
         {
-            return result;
+            return new List<decimal>();
         }
 
-        var diff = RoundBankers(lines.Sum()) - result.Sum();
-        if (diff != 0)
+        var totalCents = (long)(RoundBankers(lines.Sum()) * 100m);
+        var floors = lines.Select(l => Math.Floor(Math.Max(0m, l) * 100m)).ToList();
+        var remaining = totalCents - (long)floors.Sum();
+        var order = lines
+            .Select((l, i) => (Index: i, Fraction: Math.Max(0m, l) * 100m - floors[i]))
+            .OrderByDescending(x => x.Fraction)
+            .ThenBy(x => x.Index)
+            .ToList();
+        for (var k = 0; remaining > 0 && order.Count > 0; k++, remaining--)
         {
-            var largest = 0;
-            for (var i = 1; i < result.Count; i++)
-            {
-                if (result[i] > result[largest]) largest = i;
-            }
-
-            result[largest] = Math.Max(0m, result[largest] + diff);
+            floors[order[k % order.Count].Index] += 1;
         }
 
-        return result;
+        return floors.Select(c => c / 100m).ToList();
     }
 
     /// <summary>Nega cada linha do split (usado no estorno — AC-55-6).</summary>

@@ -33,26 +33,32 @@ acceptance:
     when: "Quando uma venda é cotada num território sem configuração de taxa"
     then: "o sistema deve aplicar os padrões globais (plataforma 4% + território 3%) e nunca taxa zero"
     status: covered
+    covered_by: "FullyQualifiedName~MarketFeeLayersTests.LineFee_WithoutTerritoryConfig_UsesFourPlusThree_NeverZero"
   - id: AC-2
     when: "Quando a curadoria altera a taxa do território"
     then: "o sistema deve aceitar só 0% a 10% na camada do território e recusar qualquer alteração da camada da plataforma com 403"
     status: covered
+    covered_by: "FullyQualifiedName~MarketFeesControllerTests.Admin_CannotSetTheTerritoryLayerAboveTen_NorEditTheOldSplit"
   - id: AC-3
     when: "Quando a administração altera a camada da plataforma"
     then: "o sistema deve registrar a vigência futura (mínimo 60 dias) e aplicá-la a todos os territórios na data"
     status: covered
+    covered_by: "FullyQualifiedName~MarketFeeLayersTests.Schedule_NeedsSixtyDaysNotice_AndAValidPercent_ThenAppliesFromTheDate"
   - id: AC-4
     when: "Quando uma venda é paga"
     then: "o split registrado deve ter as linhas platform, territory_fund e (se houver vínculo ativo) partner, somando a taxa total; nenhuma linha implementer"
     status: covered
+    covered_by: "FullyQualifiedName~TransactionsControllerTests.Quote_NewOrder_SplitsPlatformAndTerritoryFund_WithoutImplementer_OldOrderKeepsTheOldRule"
   - id: AC-5
     when: "Quando existem transações registradas antes da migração"
     then: "o sistema deve manter nelas a regra e o split originais"
     status: covered
+    covered_by: "FullyQualifiedName~TransactionsControllerTests.Quote_NewOrder_SplitsPlatformAndTerritoryFund_WithoutImplementer_OldOrderKeepsTheOldRule"
   - id: AC-6
     when: "Quando alguém consulta territories/{id}/market-fees"
     then: "a resposta pública deve trazer platformPercent, territoryPercent, partnerShareOfTerritoryPercent e a data da última mudança"
     status: covered
+    covered_by: "FullyQualifiedName~MarketFeesControllerTests.MarketFees_ShowTheTwoLayers_WithDefaultsWhenTheTerritoryConfiguredNothing"
   # Onda 2 — parceiro local e fundo
   - id: AC-7
     when: "Quando um parceiro convida uma loja e o dono da loja confirma"

@@ -121,9 +121,10 @@ class _FeesFormState extends ConsumerState<_FeesForm> {
       // A divisão primeiro, e só se mudou: se ela for recusada (piso da plataforma, soma), a taxa não muda;
       // mudar só a taxa não reenvia uma divisão que a curadoria não poderia gravar (ex.: definida pela administração).
       final f = widget.fees;
-      final splitChanged = !f.hasLayers && _parse(_implementer) != f.implementerPercent ||
-          _parse(_fund) != f.territoryFundPercent ||
-          _parse(_platform) != f.platformPercent;
+      final splitChanged = !f.hasLayers &&
+          (_parse(_implementer) != f.implementerPercent ||
+              _parse(_fund) != f.territoryFundPercent ||
+              _parse(_platform) != f.platformPercent);
       if (splitChanged) {
         await repo.updateSplit(
           widget.territoryId,

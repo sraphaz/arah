@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../demands/data/demand.dart';
 import '../../../demands/presentation/demands_providers.dart';
 import '../../../group_buys/presentation/group_buys_providers.dart';
 import '../../../home/presentation/providers/territory_attention_providers.dart';
@@ -95,7 +96,7 @@ final feedContextItemsProvider =
       .toList();
 
   final demands = ref
-      .watch(demandsListProvider((territoryId: territoryId, mine: false, direction: null)))
+      .watch(demandsListProvider((territoryId: territoryId, mine: false, direction: null, filter: noDemandsFilter)))
       .items
       .where((d) => d.isOpen && !d.isMine)
       .take(2)

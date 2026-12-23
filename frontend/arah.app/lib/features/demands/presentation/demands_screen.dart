@@ -13,6 +13,7 @@ import '../../media/data/media_item.dart';
 import '../../media/presentation/media_widgets.dart';
 import '../data/demand.dart';
 import 'create_demand_sheet.dart';
+import 'demand_filter_sheet.dart';
 import 'demand_labels.dart';
 import 'demands_providers.dart';
 
@@ -29,6 +30,15 @@ class _DemandsScreenState extends ConsumerState<DemandsScreen> {
 
   /// Filtro dos abertos: null = tudo, `Need` = pedidos, `Offer` = ofertas (as abas do handoff).
   String? _direction;
+
+  /// Categoria e valor escolhidos em "Filtrar"; vale só para os abertos.
+  DemandsFilter _filter = noDemandsFilter;
+
+  Future<void> _openFilter() async {
+    final chosen = await showDemandFilterSheet(context, current: _filter);
+    if (chosen == null || !mounted) return;
+    setState(() => _filter = chosen);
+  }
 
   Future<void> _ask(String territoryId) async {
     final created = await showCreateDemandSheet(context, territoryId: territoryId);
@@ -50,9 +60,10 @@ class _DemandsScreenState extends ConsumerState<DemandsScreen> {
     }
 
     final isResident = ref.watch(membershipProvider).membership?.isResident ?? false;
-    final key = (territoryId: territoryId, mine: _mine, direction: _mine ? null : _direction);
+    final key = (territoryId: territoryId, mine: _mine, direction: _mine ? null : _direction, filter: _mine ? noDemandsFilter : _filter);
     final state = ref.watch(demandsListProvider(key));
     final notifier = ref.read(demandsListProvider(key).notifier);
+    final filtered = key.filter != noDemandsFilter;
     // Atualizar falhou com a lista já na tela: avisa e mantém o que estava.
     ref.listen(demandsListProvider(key), (previous, next) {
       if (next.error != null && next.items.isNotEmpty && previous?.error == null && !next.isLoading) {
@@ -73,6 +84,7 @@ class _DemandsScreenState extends ConsumerState<DemandsScreen> {
       if (!_mine)
         Wrap(
           spacing: ArahSpace.xs,
+          runSpacing: ArahSpace.xs,
           children: [
             for (final (value, label) in [(null, l10n.demandFilterAll), ('Need', l10n.demandFilterNeeds), ('Offer', l10n.demandFilterOffers)])
               ChoiceChip(
@@ -80,6 +92,13 @@ class _DemandsScreenState extends ConsumerState<DemandsScreen> {
                 selected: _direction == value,
                 onSelected: (_) => setState(() => _direction = value),
               ),
+            FilterChip(
+              avatar: ArahMaterialSymbol('tune', size: 18, color: context.appColors.primary),
+              showCheckmark: false,
+              label: Text(filtered ? demandsFilterLabel(context, _filter) : l10n.demandFilterOpen),
+              selected: filtered,
+              onSelected: (_) => _openFilter(),
+            ),
           ],
         ),
       if (isResident)
@@ -114,8 +133,8 @@ class _DemandsScreenState extends ConsumerState<DemandsScreen> {
           if (state.items.isEmpty)
             ArahEmptyState(
               symbol: 'volunteer_activism',
-              title: _mine ? l10n.demandsEmptyMine : l10n.demandsEmptyOpen,
-              description: _mine ? null : l10n.demandsEmptyOpenHint,
+              title: _mine ? l10n.demandsEmptyMine : (filtered ? l10n.demandsEmptyFiltered : l10n.demandsEmptyOpen),
+              description: _mine ? null : (filtered ? l10n.demandsEmptyFilteredHint : l10n.demandsEmptyOpenHint),
             ),
           for (final demand in state.items)
             DemandCard(demand: demand, onTap: () => context.push('/demands/${demand.id}')),

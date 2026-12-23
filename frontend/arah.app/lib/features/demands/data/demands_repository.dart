@@ -11,11 +11,13 @@ class DemandsRepository {
   static const pageSize = 20;
 
   /// GET demands — abertos do território ou os meus (`mine: true`).
-  Future<DemandPage> list(String territoryId, {bool mine = false, int page = 1, String? direction}) async {
+  Future<DemandPage> list(String territoryId, {bool mine = false, int page = 1, String? direction, DemandsFilter filter = noDemandsFilter}) async {
     final response = await _client.get(_journey, '', queryParameters: {
       'territoryId': territoryId,
       'scope': mine ? 'mine' : 'open',
       if (direction != null) 'direction': direction,
+      if (filter.category != null) 'category': filter.category,
+      if (filter.maxBudgetCents != null) 'maxBudgetCents': filter.maxBudgetCents,
       'pageNumber': page,
       'pageSize': pageSize,
     });

@@ -1,4 +1,5 @@
 import 'package:arah_app/features/territory_finance/presentation/territory_finance_screen.dart';
+import 'package:arah_app/core/network/bff_client.dart';
 import 'package:arah_app/core/providers/current_territory_name_provider.dart';
 import 'package:arah_app/core/providers/territory_provider.dart';
 import 'package:arah_app/features/demands/data/demand.dart';
@@ -40,9 +41,12 @@ class _FakeDemands implements DemandsRepository {
   final calls = <String>[];
 
   @override
-  Future<DemandPage> list(String territoryId, {bool mine = false, int page = 1, String? direction}) async {
+  Future<DemandPage> list(String territoryId, {bool mine = false, int page = 1, String? direction, DemandsFilter filter = noDemandsFilter}) async {
     calls.add('list:${mine ? 'mine' : 'open'}:$page${direction == null ? '' : ':$direction'}');
-    final items = mine ? this.mine : open;
+    if (filter != noDemandsFilter) calls.add('filter:${filter.category}:${filter.maxBudgetCents}');
+    final items = (mine ? this.mine : open)
+        .where((d) => filter.category == null || d.category == filter.category)
+        .toList();
     return DemandPage(items: direction == null ? items : items.where((d) => d.direction == direction).toList());
   }
 
@@ -59,6 +63,20 @@ class _FakeDemands implements DemandsRepository {
   Future<DemandDetail> offer(String demandId, {required String message, int? priceCents, String? availability}) async {
     calls.add('offer:$message:$priceCents:$availability');
     return detail!;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _QueryClient implements BffClient {
+  final queries = <Map<String, dynamic>?>[];
+
+  @override
+  Future<BffResponse> get(String journey, String pathAndQuery,
+      {String? sessionIdOverride, Map<String, dynamic>? queryParameters}) async {
+    queries.add(queryParameters);
+    return BffResponse(statusCode: 200, data: const {'items': [], 'hasMore': false});
   }
 
   @override
@@ -265,6 +283,49 @@ void main() {
     expect(find.text('Ofereço aulas de violão'), findsOneWidget);
   });
 
+  test('filtros vão na consulta só quando escolhidos', () async {
+    final client = _QueryClient();
+    final repo = DemandsRepository(client: client);
+
+    await repo.list('t1');
+    await repo.list('t1', filter: (category: 'Horta', maxBudgetCents: 5090));
+
+    expect(client.queries.first!.keys, isNot(anyOf(contains('category'), contains('maxBudgetCents'))));
+    expect(client.queries.last, containsPair('category', 'Horta'));
+    expect(client.queries.last, containsPair('maxBudgetCents', 5090));
+  });
+
+  testWidgets('Filtrar busca por categoria e valor, mostra a escolha e limpa', (tester) async {
+    final repo = _FakeDemands(open: [_demand()]);
+    await tester.pumpWidget(_app(repo, const DemandsScreen()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Filtrar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Limpar'), findsNothing);
+    await tester.enterText(find.widgetWithText(TextField, 'Valor até'), '12a');
+    await tester.tap(find.text('Ver resultados'));
+    await tester.pump();
+    expect(find.textContaining('Valor inválido'), findsOneWidget); // avisa e não fecha
+
+    await tester.enterText(find.widgetWithText(TextField, 'Categoria'), ' Horta ');
+    await tester.enterText(find.widgetWithText(TextField, 'Valor até'), '50,90');
+    await tester.tap(find.text('Ver resultados'));
+    await tester.pumpAndSettle();
+    expect(repo.calls, contains('filter:Horta:5090'));
+    expect(find.text('Nada com esses filtros.'), findsOneWidget);
+    expect(find.textContaining('Horta · Até'), findsOneWidget);
+
+    // Reabre com a escolha preenchida; limpar volta à lista inteira.
+    await tester.tap(find.textContaining('Horta · Até'));
+    await tester.pumpAndSettle();
+    expect(find.text('50,90'), findsOneWidget);
+    await tester.tap(find.text('Limpar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Conserto de bicicleta'), findsOneWidget);
+    expect(find.text('Filtrar'), findsOneWidget);
+  });
+
   testWidgets('em uma oferta, o vizinho diz que tem interesse (sem preço)', (tester) async {
     final repo = _FakeDemands(detail: DemandDetail(demand: _demand(direction: 'Offer', title: 'Ofereço aulas de violão')));
     await tester.pumpWidget(_app(repo, const DemandDetailScreen(demandId: 'o1')));
@@ -408,7 +469,7 @@ class _FlakyDemands extends _FakeDemands {
   _FlakyDemands() : super(open: [_demand()]);
 
   @override
-  Future<DemandPage> list(String territoryId, {bool mine = false, int page = 1, String? direction}) async {
+  Future<DemandPage> list(String territoryId, {bool mine = false, int page = 1, String? direction, DemandsFilter filter = noDemandsFilter}) async {
     if (page > 1) throw Exception('offline');
     return DemandPage(items: open, hasMore: true);
   }

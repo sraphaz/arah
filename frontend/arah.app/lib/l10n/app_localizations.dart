@@ -7864,6 +7864,54 @@ abstract class AppLocalizations {
   /// **'Ofertas'**
   String get demandFilterOffers;
 
+  /// No description provided for @demandFilterOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Filtrar'**
+  String get demandFilterOpen;
+
+  /// No description provided for @demandFilterTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Filtrar demandas'**
+  String get demandFilterTitle;
+
+  /// No description provided for @demandFilterCategory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Categoria'**
+  String get demandFilterCategory;
+
+  /// No description provided for @demandFilterCategoryHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como está no pedido, ex.: Horta'**
+  String get demandFilterCategoryHint;
+
+  /// No description provided for @demandFilterMaxValue.
+  ///
+  /// In pt, this message translates to:
+  /// **'Valor até'**
+  String get demandFilterMaxValue;
+
+  /// No description provided for @demandFilterApply.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver resultados'**
+  String get demandFilterApply;
+
+  /// No description provided for @demandsEmptyFiltered.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada com esses filtros.'**
+  String get demandsEmptyFiltered;
+
+  /// No description provided for @demandsEmptyFilteredHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mude ou limpe os filtros para ver mais.'**
+  String get demandsEmptyFilteredHint;
+
   /// No description provided for @demandOfferBadge.
   ///
   /// In pt, this message translates to:

@@ -60,6 +60,13 @@ String demandTermsLine(BuildContext context, Demand demand) {
   return parts.join(' · ');
 }
 
+/// Os filtros escolhidos em uma linha ("Horta · Até R$ 50,00").
+String demandsFilterLabel(BuildContext context, DemandsFilter filter) => [
+      if (filter.category != null) filter.category!,
+      if (filter.maxBudgetCents != null)
+        AppLocalizations.of(context)!.demandBudget(centsLabel(context, filter.maxBudgetCents!)),
+    ].join(' · ');
+
 /// Valor digitado ("50", "50,90", "1.234,50", "R\$ 20") em centavos; null se vazio
 /// ou inválido (letras, sinal de menos, mais de um separador decimal...).
 int? parseCents(String text) {

@@ -47,7 +47,7 @@ class _TradesScreenState extends ConsumerState<TradesScreen> {
     }
 
     final isResident = ref.watch(membershipProvider).membership?.isResident ?? false;
-    final key = (territoryId: territoryId, mine: _mine, direction: 'Trade');
+    final key = (territoryId: territoryId, mine: _mine, direction: 'Trade', filter: noDemandsFilter);
     final state = ref.watch(demandsListProvider(key));
     final notifier = ref.read(demandsListProvider(key).notifier);
     ref.listen(demandsListProvider(key), (previous, next) {

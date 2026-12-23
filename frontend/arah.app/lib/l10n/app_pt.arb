@@ -2879,5 +2879,7 @@
   "territoryFeesLayerTotal": "Taxa total de produtos: {total}%",
   "@territoryFeesLayerTotal": {"placeholders": {"total": {"type": "String"}}},
   "territoryFeesLayersSaved": "Salvo. Vale para pedidos feitos a partir de agora.",
-  "territoryFeesLayersReadOnly": "Só a curadoria eleita muda a parte do território."
+  "territoryFeesLayersReadOnly": "Só a curadoria eleita muda a parte do território.",
+  "feeLayersSplitFixed": "Da taxa, {platform}% ficam com o Arah (igual em todo território) e o valor fixo por unidade vai para o fundo do território.",
+  "@feeLayersSplitFixed": {"placeholders": {"platform": {"type": "String"}}}
 }

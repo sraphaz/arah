@@ -22,9 +22,10 @@ public sealed record MarketFeeEntry(
 public sealed record MarketFeeSplit(decimal ImplementerPercent, decimal TerritoryFundPercent, decimal PlatformPercent);
 
 /// <summary>Camadas da taxa (FASE66), em pontos percentuais sobre a venda.</summary>
+/// <remarks>TerritoryPercent é nula quando a camada do território de produtos é um valor fixo por unidade.</remarks>
 public sealed record MarketFeeLayersView(
     decimal PlatformPercent,
-    decimal TerritoryPercent,
+    decimal? TerritoryPercent,
     decimal TerritoryMaxPercent,
     decimal PartnerShareOfTerritoryPercent,
     DateTimeOffset? LastChangedAtUtc,
@@ -110,7 +111,7 @@ public sealed class MarketFeeTransparencyService
         var scheduled = await layers.ScheduledAsync(cancellationToken);
         return new MarketFeeOverview(entries, null, new MarketFeeLayersView(
             platform,
-            layers.TerritoryPercentFor(productConfig is { FeeMode: PlatformFeeMode.Percentage } ? productConfig : null),
+            productConfig is { FeeMode: PlatformFeeMode.Fixed } ? null : layers.TerritoryPercentFor(productConfig),
             layers.Options.TerritoryMaxPercent,
             layers.Options.PartnerShareOfTerritoryPercent,
             lastChange,

@@ -12,9 +12,14 @@ String marketFeeList(BuildContext context, MarketFees fees) {
   final locale = moneyLocaleOf(context);
   String label(MarketFee fee) {
     final type = fee.itemType == 'SERVICE' ? l10n.feeItemServices : l10n.feeItemProducts;
+    final perUnit = l10n.feePerUnit(formatMoney(fee.fixedAmount ?? 0, currency: fee.currency, locale: locale));
+    // Duas camadas com parte do território fixa: a taxa é a parte do Arah (percentual) mais o valor por unidade.
+    final platform = fees.platformLayerPercent;
     final value = fee.isPercentage
         ? '${percentLabel(fee.percent ?? 0, languageCode: lang)}%'
-        : l10n.feePerUnit(formatMoney(fee.fixedAmount ?? 0, currency: fee.currency, locale: locale));
+        : platform != null
+            ? '${percentLabel(platform, languageCode: lang)}% + $perUnit'
+            : perUnit;
     return '$type: $value';
   }
 
@@ -38,10 +43,11 @@ String? marketFeeLayersText(BuildContext context, MarketFees fees) {
   if (!fees.hasLayers) return null;
   final l10n = AppLocalizations.of(context)!;
   final lang = Localizations.localeOf(context).languageCode;
-  final text = l10n.feeLayersSplit(
-    percentLabel(fees.platformLayerPercent!, languageCode: lang),
-    percentLabel(fees.territoryLayerPercent!, languageCode: lang),
-  );
+  final platform = percentLabel(fees.platformLayerPercent!, languageCode: lang);
+  final territory = fees.territoryLayerPercent;
+  final text = territory == null
+      ? l10n.feeLayersSplitFixed(platform)
+      : l10n.feeLayersSplit(platform, percentLabel(territory, languageCode: lang));
   final next = fees.scheduledPlatformPercent;
   final from = fees.scheduledPlatformFrom;
   if (next == null || from == null) return text;

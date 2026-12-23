@@ -7510,4 +7510,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get territoryFeesLayersReadOnly => 'Only the elected curators change the territory share.';
+
+  @override
+  String feeLayersSplitFixed(String platform) {
+    return 'Of the fee, ${platform}% goes to Arah (the same in every territory) and the fixed amount per unit goes to the territory fund.';
+  }
 }

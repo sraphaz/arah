@@ -7518,4 +7518,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get territoryFeesLayersReadOnly => 'Só a curadoria eleita muda a parte do território.';
+
+  @override
+  String feeLayersSplitFixed(String platform) {
+    return 'Da taxa, ${platform}% ficam com o Arah (igual em todo território) e o valor fixo por unidade vai para o fundo do território.';
+  }
 }

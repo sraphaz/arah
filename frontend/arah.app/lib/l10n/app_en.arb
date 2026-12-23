@@ -2586,5 +2586,7 @@
   "territoryFeesLayerTotal": "Total fee for products: {total}%",
   "@territoryFeesLayerTotal": {"placeholders": {"total": {"type": "String"}}},
   "territoryFeesLayersSaved": "Saved. It applies to orders placed from now on.",
-  "territoryFeesLayersReadOnly": "Only the elected curators change the territory share."
+  "territoryFeesLayersReadOnly": "Only the elected curators change the territory share.",
+  "feeLayersSplitFixed": "Of the fee, {platform}% goes to Arah (the same in every territory) and the fixed amount per unit goes to the territory fund.",
+  "@feeLayersSplitFixed": {"placeholders": {"platform": {"type": "String"}}}
 }

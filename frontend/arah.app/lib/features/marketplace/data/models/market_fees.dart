@@ -72,7 +72,7 @@ class MarketFees {
   /// Modelo de duas camadas (FASE66): parte do Arah, igual em todo território (pontos sobre a venda).
   final double? platformLayerPercent;
 
-  /// Parte do território (produtos), que vai ao fundo do território.
+  /// Parte do território (produtos), que vai ao fundo do território; nula se for valor fixo por unidade.
   final double? territoryLayerPercent;
 
   /// Teto da parte do território.
@@ -82,8 +82,9 @@ class MarketFees {
   final double? scheduledPlatformPercent;
   final DateTime? scheduledPlatformFrom;
 
-  /// A taxa já é plataforma + território (sem divisão editável).
-  bool get hasLayers => platformLayerPercent != null && territoryLayerPercent != null;
+  /// A taxa já é plataforma + território (sem divisão editável). A parte do território pode ser nula quando
+  /// é um valor fixo por unidade.
+  bool get hasLayers => platformLayerPercent != null;
 
   /// Parte do território de um tipo (PRODUCT | SERVICE), se for percentual.
   double? territoryPercentFor(String itemType) {

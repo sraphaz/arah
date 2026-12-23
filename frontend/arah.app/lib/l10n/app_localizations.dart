@@ -13873,6 +13873,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Só a curadoria eleita muda a parte do território.'**
   String get territoryFeesLayersReadOnly;
+
+  /// No description provided for @feeLayersSplitFixed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Da taxa, {platform}% ficam com o Arah (igual em todo território) e o valor fixo por unidade vai para o fundo do território.'**
+  String feeLayersSplitFixed(String platform);
 }
 
 class _AppLocalizationsDelegate

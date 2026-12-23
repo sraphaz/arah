@@ -58,4 +58,29 @@ public sealed class MarketFeeTransparencyServiceTests
         Assert.Empty(overview.Fees);
         Assert.Null(overview.Split);
     }
+
+    [Fact] // FASE66: parte do território fixa aparece como fixa, junto da parte do Arah (sem percentual inventado)
+    public async Task Layers_WithFixedTerritoryFee_ShowPlatformPercentAndFixedAmount_WithoutInventedTerritoryPercent()
+    {
+        var data = new InMemoryDataStore();
+        var fees = new PlatformFeeService(new InMemoryPlatformFeeConfigRepository(data), new InMemoryUnitOfWork());
+        var service = new MarketFeeTransparencyService(fees, new InMemoryFeeSplitRuleRepository(data),
+            new MarketFeeLayers(new PlatformLayerRateMemory()));
+        var now = DateTime.UtcNow;
+        data.PlatformFeeConfigs.Add(new PlatformFeeConfig(Guid.NewGuid(), Territory, ItemType.Product, PlatformFeeMode.Fixed,
+            2m, "BRL", true, now, now));
+
+        var overview = await service.GetAsync(Territory, DateTimeOffset.UtcNow, CancellationToken.None);
+
+        Assert.NotNull(overview.Layers);
+        Assert.Null(overview.Layers!.TerritoryPercent);
+        Assert.Equal(4m, overview.Layers.PlatformPercent);
+        var product = Assert.Single(overview.Fees, f => f.ItemType == ItemType.Product);
+        Assert.Equal(PlatformFeeMode.Fixed, product.Mode);
+        Assert.Equal(2m, product.FixedAmount);
+        Assert.Equal(4m, product.PlatformPercent);
+        var service2 = Assert.Single(overview.Fees, f => f.ItemType == ItemType.Service);
+        Assert.Equal(7m, service2.Percent);
+    }
 }
+

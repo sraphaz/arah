@@ -149,7 +149,13 @@ public sealed class PlatformFeesController : ControllerBase
         }
 
         // Camada do território (FASE66): percentual em fração (0,03 = 3%), no máximo o teto (10%); fixo não negativo.
-        var maxFraction = (_layers?.Options.TerritoryMaxPercent ?? 50m) / 100m;
+        var layered = _layers is not null && await _layers.PlatformPercentAtAsync(DateTimeOffset.UtcNow, cancellationToken) is not null;
+        if (layered && feeMode != PlatformFeeMode.Percentage)
+        {
+            return BadRequest(new { error = "The territory layer is a percentage of the sale.", code = "territory_layer_is_percentage" });
+        }
+
+        var maxFraction = (layered ? _layers!.Options.TerritoryMaxPercent : 50m) / 100m;
         if (request.FeeValue < 0 || (feeMode == PlatformFeeMode.Percentage && request.FeeValue > maxFraction))
         {
             return BadRequest(new { error = $"feeValue out of range (percentage 0–{maxFraction}, fixed ≥ 0).", code = "fee_out_of_range" });

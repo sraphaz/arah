@@ -21,6 +21,8 @@ public sealed class MarketFeeLayersTests
         Assert.Equal(4m, layers.LineFee(4m, Config(PlatformFeeMode.Percentage, 0m), 100m, 1));
         Assert.Equal(14m, layers.LineFee(4m, Config(PlatformFeeMode.Percentage, 0.10m), 100m, 1));
         Assert.Equal(4m + 1.5m * 2, layers.LineFee(4m, Config(PlatformFeeMode.Fixed, 1.5m), 100m, 2));
+        // Arredondada no centavo: R$ 19,99 × 7% = 1,3993 → 1,40.
+        Assert.Equal(1.40m, layers.LineFee(4m, null, 19.99m, 1));
     }
 
     [Fact]
@@ -43,12 +45,16 @@ public sealed class MarketFeeLayersTests
             (await layers.ScheduleAsync(Guid.NewGuid(), 5m, now.AddDays(59), CancellationToken.None)).Outcome);
         Assert.Equal(PlatformLayerScheduleOutcome.OutOfRange,
             (await layers.ScheduleAsync(Guid.NewGuid(), 11m, now.AddDays(60), CancellationToken.None)).Outcome);
+        Assert.Equal(PlatformLayerScheduleOutcome.OutOfRange,
+            (await layers.ScheduleAsync(Guid.NewGuid(), 0m, now.AddDays(60), CancellationToken.None)).Outcome);
         Assert.Equal(PlatformLayerScheduleOutcome.Scheduled,
             (await layers.ScheduleAsync(Guid.NewGuid(), 5m, now.AddDays(60), CancellationToken.None)).Outcome);
 
         Assert.Equal(4m, await layers.PlatformPercentAtAsync(now.AddDays(59), CancellationToken.None));
         Assert.Equal(5m, await layers.PlatformPercentAtAsync(now.AddDays(60), CancellationToken.None));
         Assert.Equal(5m, (await layers.ScheduledAsync(CancellationToken.None))!.Percent);
+        Assert.Equal(PlatformLayerScheduleOutcome.ChangeAlreadyPending,
+            (await layers.ScheduleAsync(Guid.NewGuid(), 6m, now.AddDays(90), CancellationToken.None)).Outcome);
     }
 
     [Fact] // AC-F66-4

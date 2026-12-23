@@ -637,7 +637,7 @@ public static class ServiceCollectionExtensions
         // Taxa do Mercado em duas camadas (FASE66, ADR-027).
         var marketFeeLayers = configuration.GetSection(MarketFeeLayersOptions.SectionName).Get<MarketFeeLayersOptions>() ?? new MarketFeeLayersOptions();
         if (marketFeeLayers.TerritoryDefaultPercent < 0 || marketFeeLayers.TerritoryDefaultPercent > marketFeeLayers.TerritoryMaxPercent ||
-            marketFeeLayers.PlatformDefaultPercent < 0 || marketFeeLayers.PlatformDefaultPercent > marketFeeLayers.PlatformMaxPercent)
+            marketFeeLayers.PlatformDefaultPercent <= 0 || marketFeeLayers.PlatformDefaultPercent > marketFeeLayers.PlatformMaxPercent)
         {
             throw new InvalidOperationException("MarketFees: default percentages must be within their limits.");
         }

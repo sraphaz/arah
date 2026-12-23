@@ -7484,7 +7484,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String feeLayersSplit(String platform, String territory) {
-    return 'Of the fee, ${platform}% goes to Arah (the same in every territory) and ${territory}% goes to the territory fund.';
+    return 'Of each sale, ${platform}% goes to Arah (the same in every territory) and ${territory}% goes to the territory fund.';
   }
 
   @override
@@ -7513,6 +7513,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String feeLayersSplitFixed(String platform) {
-    return 'Of the fee, ${platform}% goes to Arah (the same in every territory) and the fixed amount per unit goes to the territory fund.';
+    return 'Of each sale, ${platform}% goes to Arah (the same in every territory) and the rest of the fee goes to the territory fund.';
   }
 }

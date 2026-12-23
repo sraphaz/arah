@@ -13835,7 +13835,7 @@ abstract class AppLocalizations {
   /// No description provided for @feeLayersSplit.
   ///
   /// In pt, this message translates to:
-  /// **'Da taxa, {platform}% ficam com o Arah (igual em todo território) e {territory}% vão para o fundo do território.'**
+  /// **'De cada venda, {platform}% ficam com o Arah (igual em todo território) e {territory}% vão para o fundo do território.'**
   String feeLayersSplit(String platform, String territory);
 
   /// No description provided for @feeLayersScheduled.
@@ -13877,7 +13877,7 @@ abstract class AppLocalizations {
   /// No description provided for @feeLayersSplitFixed.
   ///
   /// In pt, this message translates to:
-  /// **'Da taxa, {platform}% ficam com o Arah (igual em todo território) e o valor fixo por unidade vai para o fundo do território.'**
+  /// **'De cada venda, {platform}% ficam com o Arah (igual em todo território) e o restante da taxa vai para o fundo do território.'**
   String feeLayersSplitFixed(String platform);
 }
 

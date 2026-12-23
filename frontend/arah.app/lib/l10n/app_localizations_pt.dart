@@ -7492,7 +7492,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String feeLayersSplit(String platform, String territory) {
-    return 'Da taxa, ${platform}% ficam com o Arah (igual em todo território) e ${territory}% vão para o fundo do território.';
+    return 'De cada venda, ${platform}% ficam com o Arah (igual em todo território) e ${territory}% vão para o fundo do território.';
   }
 
   @override
@@ -7521,6 +7521,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String feeLayersSplitFixed(String platform) {
-    return 'Da taxa, ${platform}% ficam com o Arah (igual em todo território) e o valor fixo por unidade vai para o fundo do território.';
+    return 'De cada venda, ${platform}% ficam com o Arah (igual em todo território) e o restante da taxa vai para o fundo do território.';
   }
 }

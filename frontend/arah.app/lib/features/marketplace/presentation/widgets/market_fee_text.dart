@@ -44,7 +44,9 @@ String? marketFeeLayersText(BuildContext context, MarketFees fees) {
   final l10n = AppLocalizations.of(context)!;
   final lang = Localizations.localeOf(context).languageCode;
   final platform = percentLabel(fees.platformLayerPercent!, languageCode: lang);
-  final territory = fees.territoryLayerPercent;
+  // Uma parte do território só quando produtos e serviços têm a mesma (e percentual); senão, "o restante".
+  final shares = fees.fees.map((f) => f.isPercentage ? f.territoryPercent : null).toSet();
+  final territory = shares.length == 1 ? shares.first : null;
   final text = territory == null
       ? l10n.feeLayersSplitFixed(platform)
       : l10n.feeLayersSplit(platform, percentLabel(territory, languageCode: lang));

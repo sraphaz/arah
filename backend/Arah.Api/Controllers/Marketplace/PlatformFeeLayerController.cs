@@ -42,6 +42,7 @@ public sealed class PlatformFeeLayerController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<PlatformFeeLayerResponse>> Schedule(
         [FromBody] SchedulePlatformFeeRequest request,
         CancellationToken cancellationToken)
@@ -62,8 +63,13 @@ public sealed class PlatformFeeLayerController : ControllerBase
         {
             PlatformLayerScheduleOutcome.OutOfRange => BadRequest(new
             {
-                error = $"Percent must be between 0 and {_layers.Options.PlatformMaxPercent}, with up to two decimals.",
+                error = $"Percent must be above 0 and at most {_layers.Options.PlatformMaxPercent}, with up to two decimals.",
                 code = "platform_fee_out_of_range"
+            }),
+            PlatformLayerScheduleOutcome.ChangeAlreadyPending => Conflict(new
+            {
+                error = "A platform fee change is already announced; schedule the next one after it takes effect.",
+                code = "platform_fee_change_pending"
             }),
             PlatformLayerScheduleOutcome.NoticeTooShort => BadRequest(new
             {

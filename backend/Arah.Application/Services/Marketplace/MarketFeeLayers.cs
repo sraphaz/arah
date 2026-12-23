@@ -32,7 +32,8 @@ public enum PlatformLayerScheduleOutcome
 {
     Scheduled,
     OutOfRange,
-    NoticeTooShort
+    NoticeTooShort,
+    ChangeAlreadyPending
 }
 
 /// <summary>
@@ -94,7 +95,7 @@ public sealed class MarketFeeLayers
             _ => lineSubtotal * Options.TerritoryDefaultPercent / 100m
         };
 
-        return platform + territory;
+        return FeeSplitCalculator.RoundBankers(platform + territory);
     }
 
     /// <summary>Agenda uma nova camada da plataforma (só a administração chama; o controller confere).</summary>
@@ -104,7 +105,8 @@ public sealed class MarketFeeLayers
         DateTimeOffset effectiveFromUtc,
         CancellationToken cancellationToken)
     {
-        if (percent < 0 || percent > Options.PlatformMaxPercent || decimal.Round(percent, 2) != percent)
+        // A plataforma nunca fica em zero (com o território em 0%, a venda sairia sem taxa nenhuma).
+        if (percent <= 0 || percent > Options.PlatformMaxPercent || decimal.Round(percent, 2) != percent)
         {
             return (PlatformLayerScheduleOutcome.OutOfRange, null);
         }
@@ -113,6 +115,12 @@ public sealed class MarketFeeLayers
         if (effectiveFromUtc < now.AddDays(Options.PlatformChangeNoticeDays))
         {
             return (PlatformLayerScheduleOutcome.NoticeTooShort, null);
+        }
+
+        // Uma mudança anunciada por vez: a próxima só depois que a anterior valer (o aviso público fica completo).
+        if (await ScheduledAsync(cancellationToken) is not null)
+        {
+            return (PlatformLayerScheduleOutcome.ChangeAlreadyPending, null);
         }
 
         var rate = new PlatformLayerRate(Guid.NewGuid(), percent, effectiveFromUtc.ToUniversalTime(), now, adminUserId);

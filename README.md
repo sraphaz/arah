@@ -405,7 +405,7 @@ O conteúdo estático do Developer Portal vive em `frontend/devportal` e é publ
 
 Copyright (C) 2025-2026 Raphael de Souza Oliveira Silva.
 
-O código do Arah é software livre, distribuído sob a **GNU Affero General Public License v3.0** (`AGPL-3.0-only`):
+O Arah é **open source** (software livre), distribuído sob a **GNU Affero General Public License v3.0** (`AGPL-3.0-only`):
 
 - Texto oficial: [`LICENSE`](LICENSE)
 - Resumo em português, sem valor legal: [`LICENSE.pt-BR`](LICENSE.pt-BR)
@@ -414,6 +414,6 @@ O código do Arah é software livre, distribuído sob a **GNU Affero General Pub
 
 Quem rodar uma versão modificada do Arah como serviço precisa oferecer o código-fonte correspondente aos usuários que interagem com ela pela rede. A licença não dá direito de usar a marca Arah.
 
-**Transição planejada (ainda não vigente):** o projeto está preparando um modelo de código disponível (fair-code) para versões futuras, com uso comunitário gratuito e remuneração da exploração comercial da plataforma por operadores independentes. A AGPL atual e os direitos das versões anteriores permanecem inalterados. Consulte [política e minutas](docs/legal/LICENSING_TRANSITION.md), [auditoria](docs/legal/IP_AUDIT.md) e [operação comercial](docs/legal/COMMERCIAL_OPERATIONS.md).
+**Licença comercial:** quem quiser usar o Arah sem as obrigações da AGPL (por exemplo, uma versão modificada fechada) pode contratar uma licença comercial com o titular; veja [`COPYRIGHT.md`](docs/legal/COPYRIGHT.md).
 
 Arah canta para avisar, proteger e comunicar. Que esta plataforma faça o mesmo.

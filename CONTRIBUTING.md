@@ -15,7 +15,7 @@ Antes de contribuir, leia o [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Esperamos 
 
 ## Licenciamento e proveniência
 
-O código atual permanece AGPL-3.0-only. Informe origem, licença e autorização de materiais de terceiros e não envie código/ativos sem direitos para fazê-lo. Para a futura transição comunitário/comercial, existe uma [proposta de CLA e fluxo de autorização](docs/legal/CONTRIBUTOR_AGREEMENT.md), ainda não vigente. Um commit/PR não constitui cessão de direitos nem anuência retroativa. A ativação exige [auditoria de titularidade](docs/legal/IP_AUDIT.md) e publicação de termos aprovados.
+O Arah é open source sob AGPL-3.0-only, com licença comercial opcional do titular. Informe origem, licença e autorização de materiais de terceiros e não envie código/ativos sem direitos para fazê-lo. Ao contribuir, vale a [licença das contribuições](#licença-das-contribuições) abaixo.
 
 ## ⚠️ Regras de Documentação - OBRIGATÓRIO
 

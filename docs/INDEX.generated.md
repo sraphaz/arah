@@ -496,8 +496,6 @@
 | [REVIEW](docs/handoff/territorial-expansion/REVIEW.md) | - | - |
 | [INCIDENT_PLAYBOOK](docs/INCIDENT_PLAYBOOK.md) | - | - |
 | [INCIDENT_RESPONSE](docs/INCIDENT_RESPONSE.md) | - | - |
-| [COMMERCIAL_OPERATIONS](docs/legal/COMMERCIAL_OPERATIONS.md) | - | - |
-| [CONTRIBUTOR_AGREEMENT](docs/legal/CONTRIBUTOR_AGREEMENT.md) | - | - |
 | [COPYRIGHT](docs/legal/COPYRIGHT.md) | - | - |
 | [IP_AUDIT](docs/legal/IP_AUDIT.md) | - | - |
 | [LICENSING_TRANSITION](docs/legal/LICENSING_TRANSITION.md) | - | - |

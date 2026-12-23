@@ -75,11 +75,11 @@ adrs:
     spec_id: F66-modelo-economico
     date: 2026-12-21
   - id: ADR-028
-    title: "Licenciamento comunitário e comercial das versões futuras"
+    title: "Licenciamento: open source (AGPL-3.0) com licença comercial; BSL como plano de contingência"
     status: accepted
     file: docs/architecture/adrs/ADR-028-licenciamento-comunitario-comercial.md
     spec_id: commercial-licensing
-    date: 2026-12-21
+    date: 2026-12-23
   - id: ADR-029
     title: "Ciclo territorial sobre o Project existente (Insights e termos de oferta)"
     status: accepted

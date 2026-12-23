@@ -9,6 +9,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Docs — Licenciamento revisado: open source com licença comercial (2026-12-23)
+
+- ADR-028 revisada: o Arah segue open source (AGPL-3.0-only) com licença comercial opcional; a BSL 1.1 (volta a AGPL em 4 anos) fica como plano de contingência, não ativado. Substitui a licença própria fair-code de 2026-12-21.
+- Removidos `CONTRIBUTOR_AGREEMENT.md` e `COMMERCIAL_OPERATIONS.md`; `LICENSING_TRANSITION.md`, `IP_AUDIT.md`, `COPYRIGHT.md`, README e spec `commercial-licensing` simplificados.
+
 ### Docs — Titularidade afirmada no licenciamento (2026-12-22)
 
 - `IP_AUDIT.md` passa a declarar o titular e o histórico de autoria (todas as contribuições humanas são do titular); IP-01 e IP-02 concluídos. Pendências restantes tratam só de material de terceiros e da ativação (IP-03…IP-09).

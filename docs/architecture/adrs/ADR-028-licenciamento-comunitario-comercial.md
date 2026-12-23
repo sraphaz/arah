@@ -1,56 +1,58 @@
-# ADR-028: Licenciamento comunitário e comercial das versões futuras
+# ADR-028: Licenciamento — open source (AGPL-3.0) com licença comercial; BSL como plano de contingência
 
-**Status**: accepted (direção aprovada pelo fundador em 2026-12-22; ativação depende dos itens pendentes IP-03…IP-09 do [checklist](../../legal/IP_AUDIT.md))  
-**Data**: 2026-12-21  
-**Autor**: proposta de arquitetura para revisão humana  
+**Status**: accepted  
+**Data**: 2026-12-21 · revisada em 2026-12-23  
+**Autor**: Raphael de Souza Oliveira Silva (titular), com apoio de agentes  
 **Spec-Id**: commercial-licensing
 
 ## Contexto
 
-A licença AGPL-3.0-only atual permite exploração comercial mediante suas condições; não garante royalties ao titular. O Arah deseja preservar comunidade autônoma, código acessível e colaboração, e remunerar quem cria e mantém a tecnologia quando terceiros monetizam o próprio software. ADR-025 separa operação managed-shared, dedicated e sovereign; o PR #679 (ADR-027) propõe duas camadas da economia oficial. A nova fonte de receita é separada do GMV e dos fundos.
+O Arah é de autoria e titularidade de Raphael de Souza Oliveira Silva ([IP_AUDIT](../../legal/IP_AUDIT.md)) e é
+publicado sob AGPL-3.0-only. Em 2026-12-21 foi proposta uma licença própria de "código disponível" (fair-code) para
+versões futuras, com royalties para operadores comerciais. Na revisão de 2026-12-23 o titular decidiu manter o Arah
+open source:
+
+- a AGPL já obriga quem oferece uma versão modificada do Arah como serviço a disponibilizar o código dessas
+  alterações aos usuários que a acessam pela rede, e o titular já pode vender licença
+  comercial a quem não quer essa obrigação;
+- ser open source pesa para o público do Arah (comunidades, povos tradicionais, prefeituras, universidades, editais);
+- hoje não há terceiro explorando o Arah comercialmente, e a receita esperada vem da operação oficial (ADR-027);
+- uma licença escrita do zero é cara de revisar e cria zonas cinzentas que afastam comunidades.
 
 ## Decisão
 
-1. Para versões futuras, preparar regime **source-available/fair-code** com licença comunitária gratuita e contrato/licença comercial alternativa para exploração econômica do software. Acesso ao app e comércio de bens/serviços próprios não constituem licenciamento comercial do operador.
-2. Não modificar ou adicionar restrições à AGPL; preservar todos os direitos de versões anteriores. O titular, autor do código, licencia as versões futuras; componentes de terceiros mantêm suas licenças, após revisão de compatibilidade e revisão jurídica do texto.
-3. Registrar versão/regime imutável, modalidade de implantação, operador e contrato no Core para serviços contratados. Classificação, aceite e eventual cobrança são contratuais e auditáveis; não acoplar a autorização de licença ao login, boot, dados, governança do território, ou federação. Instalações comunitárias não exigem contato obrigatório.
-4. Separar licenciamento, serviço de hospedagem, assinatura institucional, taxas do marketplace e repasses/fundos; sem incidência dupla automática. Política de marca permanece distinta (referência factual permitida).
-5. Adotar CLA prospectivo explícito e processo de evidência de autorizações privadas. Não presumir cessão em commits anteriores. Não declarar restrição comercial como Open Source OSI.
-6. L0 é documentação e spec. L1 é aprovação de novo release/licença após gates; L2/L3 estabelecem registry e cobrança em PRs separados, primeiro em sandbox. Não ativar licença, alterar tarifa vigente ou emitir cobrança neste PR.
+1. **Regime vigente: dupla licença.** O Arah é open source sob AGPL-3.0-only. Quem quiser usar o Arah sem as
+   obrigações da AGPL (versão modificada fechada, inclusive com marca própria, ou integração sem abrir o código) contrata uma licença comercial com
+   o titular. Ver [COPYRIGHT.md](../../legal/COPYRIGHT.md).
+2. Moradores, comunidades, comerciantes e instituições que usam a operação oficial não precisam de licença; pagam,
+   quando houver, serviços e taxas da ADR-027. Licença, serviços, taxas e fundo continuam separados.
+3. **Plano de contingência: BSL 1.1**, só ativado por decisão do titular diante de um gatilho concreto: empresa
+   revendendo o Arah como serviço sem contratar licença, exigência de investidor/parceiro, ou proposta comercial que
+   dependa disso. Parâmetros em [LICENSING_TRANSITION.md](../../legal/LICENSING_TRANSITION.md): uso comunitário e
+   interno liberados, venda do Arah como serviço/produto para terceiros exige licença comercial, e cada versão volta a
+   AGPL-3.0 quatro anos após publicada.
+4. Versões já publicadas sob AGPL continuam AGPL para sempre. Nenhuma versão terá trava remota, chave obrigatória ou
+   telemetria compulsória.
+5. Contribuições de terceiros seguem a licença ao titular do [CONTRIBUTING.md](../../../CONTRIBUTING.md), que já
+   permite a dupla licença.
 
 ## Consequências
 
-+ Preserva autonomia e potencial de contribuição comunitária; receita contratual por operadores de versões futuras.  
-+ Limites claros entre comércio local, exploração da plataforma e marca.  
-− Mudança deixa de ser Open Source OSI no material restrito; pode reduzir adesão, contribuições e compatibilidade. Forks de versões AGPL podem competir legalmente. Não há receita garantida.  
-− Necessidade de inventariar licenças de terceiros, contratos, processo de cobrança e revisão fiscal. Componentes de terceiros incompatíveis ficam sob a licença original ou são substituídos.
++ O Arah pode se apresentar como open source; nenhuma barreira para comunidades e instituições.  
++ Licença comercial disponível desde já, sem depender de etapas jurídicas novas.  
++ Proteção extra pronta, com licença conhecida, se o risco aparecer.  
+− A AGPL permite exploração comercial por quem cumpre suas condições; não há royalty obrigatório.  
+− Se a BSL for ativada, as versões novas deixam de ser open source até a data de mudança.
 
 ## Alternativas
 
-- Manter AGPL e comercializar serviços/dupla licença apenas para dispensar obrigações: é o fallback compatível, mas não tem royalty obrigatório para uso comercial conforme AGPL.
-- Anexar cláusula de royalties à AGPL: rejeitado (incompatível com AGPL §§7/10).
-- BSL com conversão automática para Open Source: candidata avaliada; não escolhida como padrão por liberar versões antigas após prazo, embora possa ser revista.
-- Fechar código ou exigir chave remota: rejeitado por contrariar transparência/autonomia. A opção comercial não exige restringir dados ou impedir auto-hospedagem comunitária.
-
-## Diagrama
-
-```mermaid
-flowchart TD
-  R[Release identificado por versão, digest e regime] --> A[Versão AGPL legada]
-  R --> N[Versão futura: licença comunitária ou comercial]
-  A --> F[Direitos AGPL preservados]
-  N --> C[Uso comunitário gratuito]
-  N --> O[Operador comercial]
-  O --> K[Contrato e cobrança separada]
-  C --> T[Territórios autônomos]
-  K --> T
-```
+- **Licença própria fair-code com royalties** (versão de 2026-12-21 desta ADR): substituída por esta revisão.
+- **Elastic License 2.0 / Sustainable Use License**: sem retorno ao open source; preterida pela BSL.
+- **Cláusula de royalties dentro da AGPL**: incompatível com a AGPL (§§ 7 e 10).
+- **Fechar o código ou exigir chave remota**: contraria a autonomia das comunidades.
 
 ## Referências
 
-- [Política e minutas](../../legal/LICENSING_TRANSITION.md)
-- [Titularidade e licenças de terceiros](../../legal/IP_AUDIT.md)
-- [CLA](../../legal/CONTRIBUTOR_AGREEMENT.md)
-- [Operação comercial](../../legal/COMMERCIAL_OPERATIONS.md)
-- [Spec](../../specs/features/commercial-licensing.spec.yaml)
-- [ADR Registry](../ADR-REGISTRY.yaml)
+- [COPYRIGHT.md](../../legal/COPYRIGHT.md) · [LICENSING_TRANSITION.md](../../legal/LICENSING_TRANSITION.md) · [IP_AUDIT.md](../../legal/IP_AUDIT.md)
+- [ADR-027 — Modelo econômico](./ADR-027-modelo-economico-duas-camadas.md)
+- [OSI — Open Source Definition](https://opensource.org/osd) · [BSL 1.1](https://mariadb.com/bsl11/)

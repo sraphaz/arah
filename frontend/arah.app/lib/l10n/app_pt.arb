@@ -2881,5 +2881,6 @@
   "territoryFeesLayersSaved": "Salvo. Vale para pedidos feitos a partir de agora.",
   "territoryFeesLayersReadOnly": "Só a curadoria eleita muda a parte do território.",
   "feeLayersSplitFixed": "De cada venda, {platform}% ficam com o Arah (igual em todo território) e o restante da taxa vai para o fundo do território.",
-  "@feeLayersSplitFixed": {"placeholders": {"platform": {"type": "String"}}}
+  "@feeLayersSplitFixed": {"placeholders": {"platform": {"type": "String"}}},
+  "territoryFeesLayersLead": "Quanto sai de cada venda confirmada pelo app neste território e para onde vai. Mudanças valem para pedidos feitos depois de salvar; pedidos anteriores ficam como foram cobrados."
 }

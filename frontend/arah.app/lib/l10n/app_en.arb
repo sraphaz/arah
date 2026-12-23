@@ -2588,5 +2588,6 @@
   "territoryFeesLayersSaved": "Saved. It applies to orders placed from now on.",
   "territoryFeesLayersReadOnly": "Only the elected curators change the territory share.",
   "feeLayersSplitFixed": "Of each sale, {platform}% goes to Arah (the same in every territory) and the rest of the fee goes to the territory fund.",
-  "@feeLayersSplitFixed": {"placeholders": {"platform": {"type": "String"}}}
+  "@feeLayersSplitFixed": {"placeholders": {"platform": {"type": "String"}}},
+  "territoryFeesLayersLead": "How much each sale confirmed in the app pays in this territory and where it goes. Changes apply to orders placed after saving; earlier orders stay as they were charged."
 }

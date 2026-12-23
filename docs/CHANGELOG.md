@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Design — Prints da FASE66 onda 1 (2026-12-23)
+
+- `design/redesign-territorio-vivo/entregas/fase66-taxa-duas-camadas/` (dados fictícios); frase de abertura da tela "Taxa e divisão" no modelo de duas camadas.
+
 ### Adicionado — Taxa do Mercado em duas camadas, onda 1 (FASE66) (2026-12-23)
 
 - Plataforma 4% (global, com vigência e aviso de 60 dias) + território 0–10% (padrão 3%, vai ao fundo). Território sem configuração nunca cobra zero; pedidos novos sem linha de implementador; pedidos antigos mantêm a divisão da época.

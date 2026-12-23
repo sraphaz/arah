@@ -236,7 +236,7 @@ class _FeesFormState extends ConsumerState<_FeesForm> {
     return ListView(
       padding: const EdgeInsets.all(ArahSpace.page),
       children: [
-        Text(l10n.territoryFeesLead, style: context.type.body),
+        Text(l10n.territoryFeesLayersLead, style: context.type.body),
         const SizedBox(height: ArahSpace.md),
         ArahCard(
           tone: ArahCardTone.outline,

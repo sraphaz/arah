@@ -7515,4 +7515,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String feeLayersSplitFixed(String platform) {
     return 'Of each sale, ${platform}% goes to Arah (the same in every territory) and the rest of the fee goes to the territory fund.';
   }
+
+  @override
+  String get territoryFeesLayersLead => 'How much each sale confirmed in the app pays in this territory and where it goes. Changes apply to orders placed after saving; earlier orders stay as they were charged.';
 }

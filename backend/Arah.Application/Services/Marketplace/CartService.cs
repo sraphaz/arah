@@ -345,11 +345,27 @@ public sealed class CartService
                     ? null
                     : await _feeLayers.PlatformPercentAtAsync(new DateTimeOffset(DateTime.SpecifyKind(checkout.CreatedAtUtc, DateTimeKind.Utc)), cancellationToken);
 
+                var lineFees = new List<decimal>();
+                foreach (var (item, storeItem) in purchasable)
+                {
+                    var unitSubtotal = (storeItem.PriceAmount ?? 0m) * item.Quantity;
+                    lineFees.Add(await CalculatePlatformFeeAsync(territoryId, storeItem.Type, unitSubtotal, item.Quantity, platformPercent, cancellationToken));
+                }
+
+                if (platformPercent is not null)
+                {
+                    // Duas camadas: taxa do pedido arredondada no centavo uma vez (somar antes de arredondar não zera
+                    // taxas pequenas) e repartida entre as linhas em centavos, com a sobra na maior linha: linhas e
+                    // pedido batem com a divisão, o consolidado e o estorno.
+                    lineFees = FeeSplitCalculator.AllocateCents(lineFees);
+                }
+
+                var lineIndex = 0;
                 foreach (var (item, storeItem) in purchasable)
                 {
                     var unitPrice = storeItem.PriceAmount ?? 0m;
                     var lineSubtotal = unitPrice * item.Quantity;
-                    var platformFeeLine = await CalculatePlatformFeeAsync(territoryId, storeItem.Type, lineSubtotal, item.Quantity, platformPercent, cancellationToken);
+                    var platformFeeLine = lineFees[lineIndex++];
                     // Quem compra paga o preço anunciado; a taxa sai da parte de quem vende, no repasse
                     // (antes era somada ao total e também descontada do vendedor: a taxa era cobrada duas vezes).
                     var lineTotal = lineSubtotal;
@@ -372,13 +388,6 @@ public sealed class CartService
                 }
 
                 var total = subtotal;
-                // Duas camadas: a taxa do pedido arredondada no centavo uma vez só (somar as linhas antes de arredondar
-                // não zera taxas pequenas), para o total, a divisão, o consolidado e o estorno baterem.
-                if (platformPercent is not null)
-                {
-                    platformFeeTotal = FeeSplitCalculator.RoundBankers(platformFeeTotal);
-                }
-
                 checkout.SetTotals(subtotal, platformFeeTotal, total, DateTime.UtcNow);
 
                 await _checkoutRepository.AddAsync(checkout, cancellationToken);

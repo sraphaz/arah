@@ -71,4 +71,17 @@ public sealed class MarketFeeLayersTests
         Assert.Equal(0.03m, capped.Sum(l => l.Amount));
         Assert.True(capped.All(l => l.Amount >= 0));
     }
+
+    [Fact]
+    public void AllocateCents_RoundsTheOrderOnce_AndLinesAddUpToIt()
+    {
+        // Três linhas de 0,004 somam 0,012 → 0,01: nenhuma taxa pequena some, e as linhas batem com o pedido.
+        var lines = FeeSplitCalculator.AllocateCents(new[] { 0.004m, 0.004m, 0.004m });
+        Assert.Equal(0.01m, lines.Sum());
+        Assert.All(lines, l => Assert.Equal(l, decimal.Round(l, 2)));
+
+        var order = FeeSplitCalculator.AllocateCents(new[] { 1.3993m, 0.7m });
+        Assert.Equal(2.10m, order.Sum());
+    }
 }
+

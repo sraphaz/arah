@@ -55,6 +55,33 @@ public static class FeeSplitCalculator
         };
     }
 
+    /// <summary>
+    /// Arredonda a soma no centavo uma vez e reparte entre as linhas em centavos (cada uma arredondada, a sobra na
+    /// maior), de modo que a soma das linhas seja exatamente o total arredondado.
+    /// </summary>
+    public static List<decimal> AllocateCents(IReadOnlyList<decimal> lines)
+    {
+        var result = lines.Select(RoundBankers).ToList();
+        if (result.Count == 0)
+        {
+            return result;
+        }
+
+        var diff = RoundBankers(lines.Sum()) - result.Sum();
+        if (diff != 0)
+        {
+            var largest = 0;
+            for (var i = 1; i < result.Count; i++)
+            {
+                if (result[i] > result[largest]) largest = i;
+            }
+
+            result[largest] = Math.Max(0m, result[largest] + diff);
+        }
+
+        return result;
+    }
+
     /// <summary>Nega cada linha do split (usado no estorno — AC-55-6).</summary>
     public static IReadOnlyList<FeeSplitLine> Reverse(IReadOnlyList<FeeSplitLine> split) =>
         split.Select(l => new FeeSplitLine(l.Recipient, -l.Amount)).ToList();

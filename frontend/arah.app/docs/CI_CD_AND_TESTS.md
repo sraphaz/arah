@@ -83,7 +83,7 @@ npm test
 
 - **Smoke:** `npm test` (login + onboarding + MainShell/Feed), `npm run test:smoke:onboarding` ou `npm run test:smoke:feed`
 - **Pixel parity:** `npm run test:pixel-parity` (login + onboarding + MainShell/Feed, sobre o build web padrão do Flutter), `npm run test:pixel-parity:onboarding` ou `npm run test:pixel-parity:feed`
-- **Prints das jornadas:** `npm run test:prints` (sobre o build web padrão do Flutter); saem em `frontend/arah.app/e2e/prints-jornadas/`
+- **Prints das jornadas:** usam a build web padrão, não a de `--web-renderer html` acima. Em `frontend/arah.app`, rode `flutter build web` e depois `(cd e2e && npm run test:prints)`; os prints saem em `frontend/arah.app/e2e/prints-jornadas/`
 - **Relatório HTML local:** `frontend/arah.app/e2e/playwright-report/`
 - **Artefatos de falha locais:** `frontend/arah.app/e2e/test-results/`
 

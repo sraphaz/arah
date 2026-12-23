@@ -577,6 +577,9 @@ public static class ServiceCollectionExtensions
             // Cooperação (FASE65): modo e condições das ofertas.
             services.AddSingleton<Arah.Application.Interfaces.IDemandOfferTermsStore>(_ =>
                 new Arah.Infrastructure.Postgres.PostgresDemandOfferTermsStore(configuration.GetConnectionString("Postgres")!));
+            // Camada da plataforma (FASE66).
+            services.AddSingleton<Arah.Application.Interfaces.IPlatformLayerRateStore>(_ =>
+                new Arah.Infrastructure.Postgres.PostgresPlatformLayerRateStore(configuration.GetConnectionString("Postgres")!));
         }
         else
         {
@@ -589,6 +592,10 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<IProjectRepository, Arah.Infrastructure.Shared.InMemory.InMemoryProjectRepository>();
             services.AddSingleton<Arah.Application.Interfaces.IInsightPreferenceStore, Arah.Application.Services.Insights.InsightPreferenceMemory>();
             services.AddSingleton<Arah.Application.Interfaces.IDemandOfferTermsStore, Arah.Application.Services.Cooperation.DemandOfferTermsMemory>();
+            // Em memória, o modelo de duas camadas vale desde a subida (como a migração no banco).
+            var feeLayersStartUtc = DateTimeOffset.UtcNow;
+            services.AddSingleton<Arah.Application.Interfaces.IPlatformLayerRateStore>(sp =>
+                new PlatformLayerRateMemory(sp.GetRequiredService<MarketFeeLayersOptions>(), feeLayersStartUtc));
         }
         services.AddSingleton<Arah.Infrastructure.Security.ISecretsService, Arah.Infrastructure.Security.EnvironmentSecretsService>();
 
@@ -627,6 +634,15 @@ public static class ServiceCollectionExtensions
             throw new InvalidOperationException("FeeSplit:MinPlatformSharePercent must be between 0 and 100.");
         }
         services.AddSingleton(feeSplit);
+        // Taxa do Mercado em duas camadas (FASE66, ADR-027).
+        var marketFeeLayers = configuration.GetSection(MarketFeeLayersOptions.SectionName).Get<MarketFeeLayersOptions>() ?? new MarketFeeLayersOptions();
+        if (marketFeeLayers.TerritoryDefaultPercent < 0 || marketFeeLayers.TerritoryDefaultPercent > marketFeeLayers.TerritoryMaxPercent ||
+            marketFeeLayers.PlatformDefaultPercent < 0 || marketFeeLayers.PlatformDefaultPercent > marketFeeLayers.PlatformMaxPercent)
+        {
+            throw new InvalidOperationException("MarketFees: default percentages must be within their limits.");
+        }
+        services.AddSingleton(marketFeeLayers);
+        services.AddSingleton(sp => new MarketFeeLayers(sp.GetRequiredService<Arah.Application.Interfaces.IPlatformLayerRateStore>(), marketFeeLayers));
         services.AddSingleton(configuration.GetSection(ResidencyGeoOptions.SectionName).Get<ResidencyGeoOptions>() ?? new ResidencyGeoOptions());
 
         // Media Storage Factory

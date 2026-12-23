@@ -30,7 +30,8 @@ public sealed class TransactionsControllerTests
             itemsSubtotalAmount: 100m,
             platformFeeAmount: 10m,
             totalAmount: 110m,
-            createdAtUtc: DateTime.UtcNow,
+            // Pedido de antes do modelo de duas camadas (que, no modo em memória, vale desde a subida da API).
+            createdAtUtc: DateTime.UtcNow.AddDays(-1),
             updatedAtUtc: DateTime.UtcNow));
     }
 
@@ -75,7 +76,8 @@ public sealed class TransactionsControllerTests
             itemsSubtotalAmount: 100m,
             platformFeeAmount: 10m,
             totalAmount: 110m,
-            createdAtUtc: DateTime.UtcNow,
+            // Pedido de antes do modelo de duas camadas (que, no modo em memória, vale desde a subida da API).
+            createdAtUtc: DateTime.UtcNow.AddDays(-1),
             updatedAtUtc: DateTime.UtcNow));
     }
 
@@ -355,4 +357,28 @@ public sealed class TransactionsControllerTests
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
+
+    [Fact] // AC-F66-4, AC-F66-5
+    public async Task Quote_NewOrder_SplitsPlatformAndTerritoryFund_WithoutImplementer_OldOrderKeepsTheOldRule()
+    {
+        using var factory = new ApiFactory();
+        using var client = await AdminClientAsync(factory);
+        var newOrder = Guid.NewGuid();
+        factory.GetDataStore().Checkouts.Add(new Checkout(newOrder, TestIds.Territory1, Guid.NewGuid(), Guid.NewGuid(),
+            CheckoutStatus.Created, "BRL", 100m, 7m, 100m, DateTime.UtcNow.AddMinutes(1), DateTime.UtcNow.AddMinutes(1)));
+        var oldOrder = Guid.NewGuid();
+        SeedCheckout(factory.GetDataStore(), oldOrder, CheckoutStatus.Created);
+
+        var fresh = await (await client.PostAsync($"api/v1/transactions/{newOrder}/quote", null)).Content.ReadFromJsonAsync<TransactionQuoteResponse>();
+        var legacy = await (await client.PostAsync($"api/v1/transactions/{oldOrder}/quote", null)).Content.ReadFromJsonAsync<TransactionQuoteResponse>();
+
+        Assert.Equal(2, fresh!.Split.Count);
+        Assert.Equal(4m, fresh.Split.First(s => s.Recipient == "platform").Amount);
+        Assert.Equal(3m, fresh.Split.First(s => s.Recipient == "territory_fund").Amount);
+        Assert.DoesNotContain(fresh.Split, s => s.Recipient == "implementer");
+        Assert.Equal(Guid.Empty, fresh.FeeSplitRuleId);
+        Assert.Equal(3, legacy!.Split.Count);
+        Assert.Equal(4m, legacy.Split.First(s => s.Recipient == "implementer").Amount);
+    }
 }
+

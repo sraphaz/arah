@@ -21,14 +21,17 @@ public sealed class MarketFeesController : ControllerBase
     private readonly FeeSplitConfigService _split;
     private readonly CurrentUserAccessor _currentUserAccessor;
     private readonly PlatformFeeService _fees;
+    private readonly MarketFeeLayers? _layers;
 
     public MarketFeesController(
         MarketFeeTransparencyService service,
         ITerritoryRepository territories,
         FeeSplitConfigService split,
         CurrentUserAccessor currentUserAccessor,
-        PlatformFeeService fees)
+        PlatformFeeService fees,
+        MarketFeeLayers? layers = null)
     {
+        _layers = layers;
         _service = service;
         _territories = territories;
         _split = split;
@@ -77,6 +80,17 @@ public sealed class MarketFeesController : ControllerBase
             return NotFound();
         }
 
+        // Modelo de duas camadas (FASE66): a divisão não é mais editável. A camada da plataforma é global (só a
+        // administração, com aviso) e a do território vai ao fundo; a curadoria muda só a do território (/rates).
+        if (_layers is not null && await _layers.PlatformPercentAtAsync(DateTimeOffset.UtcNow, cancellationToken) is not null)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new
+            {
+                error = "The fee split is no longer editable: the platform layer is global and the territory layer goes to the territory fund. Use /rates for the territory layer.",
+                code = "split_replaced_by_layers"
+            });
+        }
+
         var outcome = await _split.SetAsync(user.User.Id, territoryId,
             request.ImplementerPercent, request.TerritoryFundPercent, request.PlatformPercent, cancellationToken);
         return outcome switch
@@ -123,9 +137,13 @@ public sealed class MarketFeesController : ControllerBase
             return StatusCode(StatusCodes.Status403Forbidden);
         }
 
-        if (request.ProductPercent is < 0 or > 50 || request.ServicePercent is < 0 or > 50)
+        // Duas camadas: a curadoria muda só a do território, de 0 ao teto (10%). Modelo antigo: 0 a 50.
+        var max = _layers is not null && await _layers.PlatformPercentAtAsync(DateTimeOffset.UtcNow, cancellationToken) is not null
+            ? _layers.Options.TerritoryMaxPercent
+            : 50m;
+        if (request.ProductPercent < 0 || request.ProductPercent > max || request.ServicePercent < 0 || request.ServicePercent > max)
         {
-            return BadRequest(new { error = "Percent must be between 0 and 50.", code = "fee_out_of_range" });
+            return BadRequest(new { error = $"Percent must be between 0 and {max}.", code = "fee_out_of_range", max });
         }
 
         await _fees.UpsertPercentRatesAsync(territoryId, request.ProductPercent / 100m, request.ServicePercent / 100m, cancellationToken);
@@ -150,13 +168,22 @@ public sealed class MarketFeesController : ControllerBase
                     f.Mode.ToString().ToUpperInvariant(),
                     f.Percent,
                     f.FixedAmount,
-                    f.Currency))
+                    f.Currency,
+                    f.TerritoryPercent,
+                    f.PlatformPercent))
                 .ToList(),
             overview.Split is null
                 ? null
                 : new MarketFeeSplitResponse(overview.Split.ImplementerPercent, overview.Split.TerritoryFundPercent, overview.Split.PlatformPercent),
             SubscriptionRequired: false,
             MinPlatformPercent: _split.MinPlatformSharePercent,
-            CanEdit: canEdit);
+            CanEdit: canEdit,
+            PlatformPercent: overview.Layers?.PlatformPercent,
+            TerritoryPercent: overview.Layers?.TerritoryPercent,
+            TerritoryMaxPercent: overview.Layers?.TerritoryMaxPercent,
+            PartnerShareOfTerritoryPercent: overview.Layers?.PartnerShareOfTerritoryPercent,
+            LastChangedAtUtc: overview.Layers?.LastChangedAtUtc,
+            ScheduledPlatformPercent: overview.Layers?.ScheduledPlatformPercent,
+            ScheduledPlatformFromUtc: overview.Layers?.ScheduledPlatformFromUtc);
     }
 }

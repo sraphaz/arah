@@ -6,6 +6,7 @@ class MarketFee {
     this.percent,
     this.fixedAmount,
     this.currency = 'BRL',
+    this.territoryPercent,
   });
 
   /// PRODUCT | SERVICE
@@ -17,6 +18,9 @@ class MarketFee {
   /// Valor fixo por unidade, na moeda (sem arredondar: o checkout multiplica pela quantidade).
   final double? fixedAmount;
   final String currency;
+
+  /// Camada do território deste tipo (modelo de duas camadas), em pontos; nula no modelo antigo ou se for fixa.
+  final double? territoryPercent;
 
   static MarketFee? fromJson(Object? json) {
     if (json is! Map<String, dynamic>) return null;
@@ -30,6 +34,7 @@ class MarketFee {
       percent: percent is num ? percent.toDouble() : null,
       fixedAmount: fixed is num ? fixed.toDouble() : null,
       currency: json['currency']?.toString() ?? 'BRL',
+      territoryPercent: json['territoryPercent'] is num ? (json['territoryPercent'] as num).toDouble() : null,
     );
   }
 }
@@ -45,6 +50,11 @@ class MarketFees {
     this.subscriptionRequired = false,
     this.minPlatformPercent = 20,
     this.canEdit = false,
+    this.platformLayerPercent,
+    this.territoryLayerPercent,
+    this.territoryMaxPercent = 10,
+    this.scheduledPlatformPercent,
+    this.scheduledPlatformFrom,
   });
 
   final List<MarketFee> fees;
@@ -58,6 +68,30 @@ class MarketFees {
 
   /// Quem pede pode mudar a taxa e a divisão (curadoria eleita ou administração).
   final bool canEdit;
+
+  /// Modelo de duas camadas (FASE66): parte do Arah, igual em todo território (pontos sobre a venda).
+  final double? platformLayerPercent;
+
+  /// Parte do território (produtos), que vai ao fundo do território.
+  final double? territoryLayerPercent;
+
+  /// Teto da parte do território.
+  final double territoryMaxPercent;
+
+  /// Próxima parte do Arah, já anunciada, e quando passa a valer.
+  final double? scheduledPlatformPercent;
+  final DateTime? scheduledPlatformFrom;
+
+  /// A taxa já é plataforma + território (sem divisão editável).
+  bool get hasLayers => platformLayerPercent != null && territoryLayerPercent != null;
+
+  /// Parte do território de um tipo (PRODUCT | SERVICE), se for percentual.
+  double? territoryPercentFor(String itemType) {
+    for (final fee in fees) {
+      if (fee.itemType == itemType && fee.isPercentage) return fee.territoryPercent;
+    }
+    return null;
+  }
 
   /// Percentual de um tipo (PRODUCT | SERVICE), se for cobrado por percentual.
   double? percentFor(String itemType) {
@@ -90,6 +124,11 @@ class MarketFees {
       subscriptionRequired: json['subscriptionRequired'] == true,
       minPlatformPercent: _num(json['minPlatformPercent']) ?? 20,
       canEdit: json['canEdit'] == true,
+      platformLayerPercent: _num(json['platformPercent']),
+      territoryLayerPercent: _num(json['territoryPercent']),
+      territoryMaxPercent: _num(json['territoryMaxPercent']) ?? 10,
+      scheduledPlatformPercent: _num(json['scheduledPlatformPercent']),
+      scheduledPlatformFrom: DateTime.tryParse(json['scheduledPlatformFromUtc']?.toString() ?? '')?.toLocal(),
     );
   }
 }

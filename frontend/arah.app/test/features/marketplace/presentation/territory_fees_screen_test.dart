@@ -105,4 +105,61 @@ void main() {
     expect(find.text('Só a curadoria eleita muda a taxa e a divisão.'), findsOneWidget);
     expect(find.text('Salvar'), findsNothing);
   });
+
+  // FASE66: duas camadas — a curadoria muda só a parte do território (0 a 10%); sem divisão.
+  const layered = MarketFees(
+    fees: [
+      MarketFee(itemType: 'PRODUCT', isPercentage: true, percent: 7, territoryPercent: 3),
+      MarketFee(itemType: 'SERVICE', isPercentage: true, percent: 7, territoryPercent: 3),
+    ],
+    platformLayerPercent: 4,
+    territoryLayerPercent: 3,
+    canEdit: true,
+  );
+
+  testWidgets('duas camadas: curadoria muda a parte do território, sem divisão, até 10%', (tester) async {
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repo = _FakeRepo();
+    await tester.pumpWidget(_app(layered, repo));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('4% ficam com o Arah'), findsOneWidget);
+    expect(find.text('Implementador local (%)'), findsNothing);
+    expect(find.text('Taxa total de produtos: 7%'), findsOneWidget);
+
+    await tester.enterText(find.widgetWithText(TextField, '3').first, '11');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Salvar'));
+    await tester.pumpAndSettle();
+    expect(repo.calls, isEmpty);
+
+    await tester.enterText(find.widgetWithText(TextField, '11'), '5');
+    await tester.pumpAndSettle();
+    expect(find.text('Taxa total de produtos: 9%'), findsOneWidget);
+    await tester.tap(find.text('Salvar'));
+    await tester.pumpAndSettle();
+    expect(repo.calls, ['rates 5.0 3.0']);
+  });
+
+  test('lê as camadas da resposta', () {
+    final fees = MarketFees.fromJson({
+      'fees': [
+        {'itemType': 'PRODUCT', 'mode': 'PERCENTAGE', 'percent': 7, 'territoryPercent': 3, 'platformPercent': 4},
+      ],
+      'split': null,
+      'platformPercent': 4,
+      'territoryPercent': 3,
+      'territoryMaxPercent': 10,
+      'scheduledPlatformPercent': 5,
+      'scheduledPlatformFromUtc': '2027-03-01T00:00:00Z',
+    });
+    expect(fees.hasLayers, isTrue);
+    expect(fees.hasSplit, isFalse);
+    expect(fees.territoryPercentFor('PRODUCT'), 3);
+    expect(fees.scheduledPlatformPercent, 5);
+    expect(fees.scheduledPlatformFrom, isNotNull);
+  });
 }
+

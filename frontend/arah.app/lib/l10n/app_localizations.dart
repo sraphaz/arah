@@ -13831,6 +13831,48 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Compartilhar'**
   String get offerModeShare;
+
+  /// No description provided for @feeLayersSplit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Da taxa, {platform}% ficam com o Arah (igual em todo território) e {territory}% vão para o fundo do território.'**
+  String feeLayersSplit(String platform, String territory);
+
+  /// No description provided for @feeLayersScheduled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aviso: a parte do Arah passa a {percent}% em {date}.'**
+  String feeLayersScheduled(String percent, String date);
+
+  /// No description provided for @territoryFeesLayerTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Parte do território (vai ao fundo)'**
+  String get territoryFeesLayerTitle;
+
+  /// No description provided for @territoryFeesLayerHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'De 0 a {max}% por venda, somada à parte do Arah ({platform}%), que é igual em todo território e não muda aqui.'**
+  String territoryFeesLayerHint(String max, String platform);
+
+  /// No description provided for @territoryFeesLayerTotal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Taxa total de produtos: {total}%'**
+  String territoryFeesLayerTotal(String total);
+
+  /// No description provided for @territoryFeesLayersSaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvo. Vale para pedidos feitos a partir de agora.'**
+  String get territoryFeesLayersSaved;
+
+  /// No description provided for @territoryFeesLayersReadOnly.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só a curadoria eleita muda a parte do território.'**
+  String get territoryFeesLayersReadOnly;
 }
 
 class _AppLocalizationsDelegate

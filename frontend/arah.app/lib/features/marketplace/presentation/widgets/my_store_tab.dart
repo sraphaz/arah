@@ -501,7 +501,10 @@ class _FeeRow extends ConsumerWidget {
               Text(l10n.storeFeeTitle, style: ctx.type.cardTitle),
               const SizedBox(height: ArahSpace.md),
               Text(sentence, style: ctx.type.body),
-              if (fees.hasSplit) ...[
+              if (marketFeeLayersText(context, fees) case final layers?) ...[
+                const SizedBox(height: ArahSpace.sm),
+                Text(layers, style: ctx.type.body),
+              ] else if (fees.hasSplit) ...[
                 const SizedBox(height: ArahSpace.sm),
                 Text(
                   l10n.storeFeeSplit(

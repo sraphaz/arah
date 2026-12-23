@@ -38,6 +38,23 @@ public static class FeeSplitCalculator
         };
     }
 
+    /// <summary>
+    /// Divisão no modelo de duas camadas (FASE66): a plataforma fica com o percentual dela sobre a venda (nunca mais
+    /// que a taxa); o resto da taxa é a camada do território, que vai ao fundo. Sem linha de implementador.
+    /// </summary>
+    public static IReadOnlyList<FeeSplitLine> BuildLayered(decimal feeAmount, decimal grossAmount, decimal platformPercent)
+    {
+        var platform = RoundBankers(grossAmount * platformPercent / 100m);
+        platform = Math.Max(0m, Math.Min(platform, feeAmount));
+        var territoryFund = RoundBankers(feeAmount - platform);
+
+        return new[]
+        {
+            new FeeSplitLine(TerritoryFund, territoryFund),
+            new FeeSplitLine(Platform, platform),
+        };
+    }
+
     /// <summary>Nega cada linha do split (usado no estorno — AC-55-6).</summary>
     public static IReadOnlyList<FeeSplitLine> Reverse(IReadOnlyList<FeeSplitLine> split) =>
         split.Select(l => new FeeSplitLine(l.Recipient, -l.Amount)).ToList();

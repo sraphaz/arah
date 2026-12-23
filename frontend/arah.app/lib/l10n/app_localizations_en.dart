@@ -7481,4 +7481,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offerModeShare => 'Share';
+
+  @override
+  String feeLayersSplit(String platform, String territory) {
+    return 'Of the fee, ${platform}% goes to Arah (the same in every territory) and ${territory}% goes to the territory fund.';
+  }
+
+  @override
+  String feeLayersScheduled(String percent, String date) {
+    return 'Notice: Arah\'s share changes to ${percent}% on ${date}.';
+  }
+
+  @override
+  String get territoryFeesLayerTitle => 'Territory share (goes to the fund)';
+
+  @override
+  String territoryFeesLayerHint(String max, String platform) {
+    return 'From 0 to ${max}% per sale, on top of Arah\'s share (${platform}%), which is the same in every territory and is not changed here.';
+  }
+
+  @override
+  String territoryFeesLayerTotal(String total) {
+    return 'Total fee for products: ${total}%';
+  }
+
+  @override
+  String get territoryFeesLayersSaved => 'Saved. It applies to orders placed from now on.';
+
+  @override
+  String get territoryFeesLayersReadOnly => 'Only the elected curators change the territory share.';
 }

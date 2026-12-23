@@ -7489,4 +7489,33 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get offerModeShare => 'Compartilhar';
+
+  @override
+  String feeLayersSplit(String platform, String territory) {
+    return 'Da taxa, ${platform}% ficam com o Arah (igual em todo território) e ${territory}% vão para o fundo do território.';
+  }
+
+  @override
+  String feeLayersScheduled(String percent, String date) {
+    return 'Aviso: a parte do Arah passa a ${percent}% em ${date}.';
+  }
+
+  @override
+  String get territoryFeesLayerTitle => 'Parte do território (vai ao fundo)';
+
+  @override
+  String territoryFeesLayerHint(String max, String platform) {
+    return 'De 0 a ${max}% por venda, somada à parte do Arah (${platform}%), que é igual em todo território e não muda aqui.';
+  }
+
+  @override
+  String territoryFeesLayerTotal(String total) {
+    return 'Taxa total de produtos: ${total}%';
+  }
+
+  @override
+  String get territoryFeesLayersSaved => 'Salvo. Vale para pedidos feitos a partir de agora.';
+
+  @override
+  String get territoryFeesLayersReadOnly => 'Só a curadoria eleita muda a parte do território.';
 }

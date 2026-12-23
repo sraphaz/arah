@@ -2868,5 +2868,16 @@
   "offerModeLend": "Emprestar",
   "offerModeQuestion": "Como fica disponível?",
   "offerModeSell": "Vender",
-  "offerModeShare": "Compartilhar"
+  "offerModeShare": "Compartilhar",
+  "feeLayersSplit": "Da taxa, {platform}% ficam com o Arah (igual em todo território) e {territory}% vão para o fundo do território.",
+  "@feeLayersSplit": {"placeholders": {"platform": {"type": "String"}, "territory": {"type": "String"}}},
+  "feeLayersScheduled": "Aviso: a parte do Arah passa a {percent}% em {date}.",
+  "@feeLayersScheduled": {"placeholders": {"percent": {"type": "String"}, "date": {"type": "String"}}},
+  "territoryFeesLayerTitle": "Parte do território (vai ao fundo)",
+  "territoryFeesLayerHint": "De 0 a {max}% por venda, somada à parte do Arah ({platform}%), que é igual em todo território e não muda aqui.",
+  "@territoryFeesLayerHint": {"placeholders": {"max": {"type": "String"}, "platform": {"type": "String"}}},
+  "territoryFeesLayerTotal": "Taxa total de produtos: {total}%",
+  "@territoryFeesLayerTotal": {"placeholders": {"total": {"type": "String"}}},
+  "territoryFeesLayersSaved": "Salvo. Vale para pedidos feitos a partir de agora.",
+  "territoryFeesLayersReadOnly": "Só a curadoria eleita muda a parte do território."
 }

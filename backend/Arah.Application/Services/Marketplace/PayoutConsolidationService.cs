@@ -26,11 +26,14 @@ public sealed class PayoutConsolidationService
 {
     private readonly ICheckoutRepository _checkoutRepository;
     private readonly IFeeSplitRuleRepository _feeSplitRules;
+    private readonly MarketFeeLayers? _feeLayers;
 
     public PayoutConsolidationService(
         ICheckoutRepository checkoutRepository,
-        IFeeSplitRuleRepository feeSplitRules)
+        IFeeSplitRuleRepository feeSplitRules,
+        MarketFeeLayers? feeLayers = null)
     {
+        _feeLayers = feeLayers;
         _checkoutRepository = checkoutRepository;
         _feeSplitRules = feeSplitRules;
     }
@@ -64,6 +67,21 @@ public sealed class PayoutConsolidationService
 
         foreach (var checkout in paid)
         {
+            if (await TransactionQuoteService.LayeredPlatformPercentAsync(_feeLayers, checkout, cancellationToken) is { } platformPercent)
+            {
+                currency = checkout.Currency;
+                var layeredFee = checkout.PlatformFeeAmount!.Value;
+                var layeredGross = checkout.ItemsSubtotalAmount!.Value;
+                totalGross += layeredGross;
+                totalFee += layeredFee;
+                foreach (var line in FeeSplitCalculator.BuildLayered(layeredFee, layeredGross, platformPercent))
+                {
+                    accumulator[line.Recipient] = accumulator.GetValueOrDefault(line.Recipient) + line.Amount;
+                }
+
+                continue;
+            }
+
             var rule = await _feeSplitRules.GetActiveAsync(
                 territoryId,
                 TransactionQuoteService.DefaultRevenueType,

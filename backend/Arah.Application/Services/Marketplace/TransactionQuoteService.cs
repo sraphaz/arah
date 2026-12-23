@@ -43,12 +43,15 @@ public sealed class TransactionQuoteService
     private readonly IFeeSplitRuleRepository _feeSplitRules;
 
     private readonly ISellerTransactionRepository? _sellerTransactions;
+    private readonly MarketFeeLayers? _feeLayers;
 
     public TransactionQuoteService(
         ICheckoutRepository checkoutRepository,
         IFeeSplitRuleRepository feeSplitRules,
-        ISellerTransactionRepository? sellerTransactions = null)
+        ISellerTransactionRepository? sellerTransactions = null,
+        MarketFeeLayers? feeLayers = null)
     {
+        _feeLayers = feeLayers;
         _checkoutRepository = checkoutRepository;
         _feeSplitRules = feeSplitRules;
         _sellerTransactions = sellerTransactions;
@@ -67,6 +70,18 @@ public sealed class TransactionQuoteService
         if (checkout.ItemsSubtotalAmount is null || checkout.PlatformFeeAmount is null || checkout.TotalAmount is null)
         {
             return Result<TransactionQuoteResult>.Failure("Checkout amounts are not finalized.");
+        }
+
+        var gross = checkout.ItemsSubtotalAmount.Value;
+        var fee = checkout.PlatformFeeAmount.Value;
+        var net = FeeSplitCalculator.RoundBankers(gross - fee);
+
+        // Pedido do modelo de duas camadas (FASE66): plataforma vigente quando o pedido nasceu, resto ao fundo.
+        if (await LayeredPlatformPercentAsync(_feeLayers, checkout, cancellationToken) is { } platformPercent)
+        {
+            return Result<TransactionQuoteResult>.Success(new TransactionQuoteResult(
+                checkout.Id, checkout.TerritoryId, checkout.StoreId, checkout.Currency, gross, fee, net,
+                FeeSplitCalculator.BuildLayered(fee, gross, platformPercent), Guid.Empty, DateTimeOffset.UtcNow));
         }
 
         // Pedido pago (ou estornado): a divisão é a da hora do pagamento, como no estorno e no consolidado
@@ -102,9 +117,6 @@ public sealed class TransactionQuoteService
             return Result<TransactionQuoteResult>.Failure("No active fee split rule for territory.");
         }
 
-        var gross = checkout.ItemsSubtotalAmount.Value;
-        var fee = checkout.PlatformFeeAmount.Value;
-        var net = FeeSplitCalculator.RoundBankers(gross - fee);
         var split = FeeSplitCalculator.Build(fee, rule);
 
         return Result<TransactionQuoteResult>.Success(new TransactionQuoteResult(
@@ -119,6 +131,19 @@ public sealed class TransactionQuoteService
             rule.Id,
             atUtc));
     }
+
+    /// <summary>
+    /// Percentual da plataforma se o pedido nasceu no modelo de duas camadas; nulo para pedidos antigos (divisão
+    /// por regra). Compartilhado com estorno e consolidado.
+    /// </summary>
+    internal static async Task<decimal?> LayeredPlatformPercentAsync(
+        MarketFeeLayers? layers,
+        Checkout checkout,
+        CancellationToken cancellationToken) =>
+        layers is null
+            ? null
+            : await layers.PlatformPercentAtAsync(
+                new DateTimeOffset(DateTime.SpecifyKind(checkout.CreatedAtUtc, DateTimeKind.Utc)), cancellationToken);
 
     public async Task<Result<TransactionReceiptResult>> GetReceiptAsync(
         Guid transactionId,

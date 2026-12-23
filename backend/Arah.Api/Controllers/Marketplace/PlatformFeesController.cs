@@ -19,11 +19,15 @@ public sealed class PlatformFeesController : ControllerBase
     private readonly CurrentUserAccessor _currentUserAccessor;
     private readonly AccessEvaluator _accessEvaluator;
 
+    private readonly MarketFeeLayers? _layers;
+
     public PlatformFeesController(
         PlatformFeeService platformFeeService,
         CurrentUserAccessor currentUserAccessor,
-        AccessEvaluator accessEvaluator)
+        AccessEvaluator accessEvaluator,
+        MarketFeeLayers? layers = null)
     {
+        _layers = layers;
         _platformFeeService = platformFeeService;
         _currentUserAccessor = currentUserAccessor;
         _accessEvaluator = accessEvaluator;
@@ -144,10 +148,11 @@ public sealed class PlatformFeesController : ControllerBase
             return BadRequest(new { error = "Invalid feeMode." });
         }
 
-        // Percentual em fração (0,08 = 8%), no máximo 50%; valor fixo não negativo.
-        if (request.FeeValue < 0 || (feeMode == PlatformFeeMode.Percentage && request.FeeValue > 0.5m))
+        // Camada do território (FASE66): percentual em fração (0,03 = 3%), no máximo o teto (10%); fixo não negativo.
+        var maxFraction = (_layers?.Options.TerritoryMaxPercent ?? 50m) / 100m;
+        if (request.FeeValue < 0 || (feeMode == PlatformFeeMode.Percentage && request.FeeValue > maxFraction))
         {
-            return BadRequest(new { error = "feeValue out of range (percentage 0–0.5, fixed ≥ 0).", code = "fee_out_of_range" });
+            return BadRequest(new { error = $"feeValue out of range (percentage 0–{maxFraction}, fixed ≥ 0).", code = "fee_out_of_range" });
         }
 
         var userContext = await _currentUserAccessor.GetAsync(Request, cancellationToken);

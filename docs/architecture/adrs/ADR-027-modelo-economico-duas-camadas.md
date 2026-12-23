@@ -43,7 +43,7 @@ Benchmark (detalhes no documento "Arah — Modelo econômico"): marketplaces bra
    | Instância dedicada (contrato) | 100% | 0% |
    | Patrocínio de projeto / doação ao território | 0% | 100% |
    | Apoio ao Arah (Sponsors, Pix) | 100% | 0% |
-   | Licença comercial do software para operadores (versões futuras; ADR-028, não vigente) | contrato próprio | 0% |
+   | Licença comercial do software (dupla licença AGPL + comercial; ADR-028) | contrato próprio | 0% |
 
 7. **Nunca**: anúncio pago, destaque pago, venda de dados, cobrança do morador.
 8. **Transições**: transações já registradas mantêm a regra vigente na data; a nova vale a partir da migração.

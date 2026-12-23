@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../core/utils/money.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -29,4 +30,21 @@ String marketFeeSentence(BuildContext context, MarketFees fees) {
     return l10n.storeFeeDetail(percentLabel(uniform, languageCode: Localizations.localeOf(context).languageCode));
   }
   return l10n.storeFeeDetailList(marketFeeList(context, fees));
+}
+
+/// Como a taxa se divide no modelo de duas camadas, com o aviso de mudança da parte do Arah, se houver.
+/// Nulo quando o território ainda está no modelo antigo.
+String? marketFeeLayersText(BuildContext context, MarketFees fees) {
+  if (!fees.hasLayers) return null;
+  final l10n = AppLocalizations.of(context)!;
+  final lang = Localizations.localeOf(context).languageCode;
+  final text = l10n.feeLayersSplit(
+    percentLabel(fees.platformLayerPercent!, languageCode: lang),
+    percentLabel(fees.territoryLayerPercent!, languageCode: lang),
+  );
+  final next = fees.scheduledPlatformPercent;
+  final from = fees.scheduledPlatformFrom;
+  if (next == null || from == null) return text;
+  final date = DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).format(from);
+  return '$text ${l10n.feeLayersScheduled(percentLabel(next, languageCode: lang), date)}';
 }

@@ -4186,6 +4186,30 @@ class AppLocalizationsPt extends AppLocalizations {
   String get demandFilterOffers => 'Ofertas';
 
   @override
+  String get demandFilterOpen => 'Filtrar';
+
+  @override
+  String get demandFilterTitle => 'Filtrar demandas';
+
+  @override
+  String get demandFilterCategory => 'Categoria';
+
+  @override
+  String get demandFilterCategoryHint => 'Como está no pedido, ex.: Horta';
+
+  @override
+  String get demandFilterMaxValue => 'Valor até';
+
+  @override
+  String get demandFilterApply => 'Ver resultados';
+
+  @override
+  String get demandsEmptyFiltered => 'Nada com esses filtros.';
+
+  @override
+  String get demandsEmptyFilteredHint => 'Mude ou limpe os filtros para ver mais.';
+
+  @override
   String get demandOfferBadge => 'Oferta';
 
   @override

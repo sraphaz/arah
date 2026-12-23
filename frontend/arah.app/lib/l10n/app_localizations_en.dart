@@ -4178,6 +4178,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get demandFilterOffers => 'Offers';
 
   @override
+  String get demandFilterOpen => 'Filter';
+
+  @override
+  String get demandFilterTitle => 'Filter requests';
+
+  @override
+  String get demandFilterCategory => 'Category';
+
+  @override
+  String get demandFilterCategoryHint => 'As written in the request, e.g. Garden';
+
+  @override
+  String get demandFilterMaxValue => 'Up to';
+
+  @override
+  String get demandFilterApply => 'Show results';
+
+  @override
+  String get demandsEmptyFiltered => 'Nothing matches these filters.';
+
+  @override
+  String get demandsEmptyFilteredHint => 'Change or clear the filters to see more.';
+
+  @override
   String get demandOfferBadge => 'Offer';
 
   @override

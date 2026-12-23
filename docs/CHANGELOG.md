@@ -9,6 +9,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Demandas: filtrar por categoria e valor no app (FASE19) (2026-12-23)
+
+- Em Demandas, "Filtrar" abre a escolha de categoria e "valor até"; o que foi escolhido aparece no próprio botão e pode ser limpo. Vale para os abertos, junto com Tudo/Demandas/Ofertas. O filtro por prazo fica para quando o formulário pedir a data (a API já aceita).
+- Prints das jornadas: entram Demandas e o filtro (17 telas).
+
 ### Adicionado — Demandas: filtros por categoria, prazo e valor, na API (FASE19) (2026-12-23)
 
 - `GET /api/v1/demands` (e a jornada `demands` do BFF) aceita `category`, `neededWithinDays` (1 a 365), `minBudgetCents` e `maxBudgetCents`, combináveis com os filtros que já existiam; valor inválido devolve 400. Pedido sem prazo ou sem valor fica de fora quando o filtro correspondente é usado. A tela do app vem na próxima entrega.

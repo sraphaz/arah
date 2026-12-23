@@ -1,5 +1,5 @@
 id: F19-demandas-ofertas
-version: "1.2.0"
+version: "1.3.0"
 title: "FASE19 — Demandas e ofertas (pedir ao território e responder aos vizinhos)"
 owner: backend
 status: active
@@ -55,6 +55,11 @@ acceptance:
     then: "só vem o que atende a todos os filtros; pedido sem prazo ou sem valor fica de fora quando esse filtro é usado; faixa invertida, valor negativo ou prazo fora de 1 a 365 dias devolve 400"
     status: covered
     covered_by: "FullyQualifiedName~DemandServiceTests.Search_|FullyQualifiedName~DemandsApiTests.List_FiltersByCategoryDeadlineAndBudget_AndRejectsInvalidFilters"
+  - id: AC-F19-10
+    when: "Quando a pessoa toca em Filtrar nos pedidos abertos e escolhe categoria ou valor máximo"
+    then: "a lista vem filtrada, a escolha aparece no botão, pode ser limpa, e valor inválido avisa no campo sem fechar"
+    status: covered
+    covered_by: "flutter test test/features/demands/demands_test.dart"
 
 harness:
   commands:

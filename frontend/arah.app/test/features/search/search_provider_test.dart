@@ -53,7 +53,7 @@ class _EndlessDemands implements DemandsRepository {
   final calls = <String>[];
 
   @override
-  Future<DemandPage> list(String territoryId, {bool mine = false, int page = 1, String? direction}) async {
+  Future<DemandPage> list(String territoryId, {bool mine = false, int page = 1, String? direction, DemandsFilter filter = noDemandsFilter}) async {
     calls.add('${direction ?? 'open'}:$page');
     return DemandPage(
       items: [
@@ -140,7 +140,7 @@ void main() {
 
 class _SameDemand implements DemandsRepository {
   @override
-  Future<DemandPage> list(String territoryId, {bool mine = false, int page = 1, String? direction}) async => DemandPage(
+  Future<DemandPage> list(String territoryId, {bool mine = false, int page = 1, String? direction, DemandsFilter filter = noDemandsFilter}) async => DemandPage(
         items: [Demand(id: 'd1', territoryId: territoryId, kind: 'Item', title: 'Carona para as mudas', creatorId: 'u1')],
       );
 

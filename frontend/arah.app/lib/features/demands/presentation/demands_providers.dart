@@ -53,7 +53,7 @@ class DemandsListState {
 }
 
 /// `direction`: null = pedidos e ofertas; `Need` = só pedidos; `Offer` = só ofertas; `Trade` = trocas (abertas ou minhas).
-typedef DemandsListKey = ({String territoryId, bool mine, String? direction});
+typedef DemandsListKey = ({String territoryId, bool mine, String? direction, DemandsFilter filter});
 
 class DemandsListNotifier extends StateNotifier<DemandsListState> {
   DemandsListNotifier(this._repo, this.key) : super(const DemandsListState(isLoading: true)) {
@@ -70,7 +70,7 @@ class DemandsListNotifier extends StateNotifier<DemandsListState> {
     final generation = ++_generation;
     state = state.copyWith(isLoading: true, isLoadingMore: false, loadMoreFailed: false, error: null);
     try {
-      final page = await _repo.list(key.territoryId, mine: key.mine, direction: key.direction);
+      final page = await _repo.list(key.territoryId, mine: key.mine, direction: key.direction, filter: key.filter);
       if (!mounted || generation != _generation) return;
       state = DemandsListState(items: page.items, hasMore: page.hasMore, pagesLoaded: 1);
     } catch (e) {
@@ -85,7 +85,7 @@ class DemandsListNotifier extends StateNotifier<DemandsListState> {
     final next = state.pagesLoaded + 1;
     state = state.copyWith(isLoadingMore: true, loadMoreFailed: false, error: state.error);
     try {
-      final page = await _repo.list(key.territoryId, mine: key.mine, page: next, direction: key.direction);
+      final page = await _repo.list(key.territoryId, mine: key.mine, page: next, direction: key.direction, filter: key.filter);
       if (!mounted || generation != _generation) return;
       final seen = state.items.map((d) => d.id).toSet();
       state = state.copyWith(

@@ -8,6 +8,7 @@ const {
   waitForFeed,
 } = require('./support/onboarding_helpers');
 const { ERROR_TEXT, printJourney } = require('./support/journey_prints');
+const { mockDemands } = require('./support/demands_mock');
 const { mockProjects } = require('./support/projects_mock');
 
 // Prints das jornadas principais: a evidência de UI de cada entrega. O CI publica a pasta
@@ -16,19 +17,26 @@ const { mockProjects } = require('./support/projects_mock');
 const openRoute = (route) => (page) =>
   page.evaluate((hash) => { window.location.hash = hash; }, `#${route}`);
 
-const openTab = (label) => async (page) => {
-  const box = await page.getByText(label, { exact: true }).last().boundingBox();
-  if (!box) throw new Error(`Aba sem área de toque: ${label}`);
+const tapLabel = (label) => async (page) => {
+  const target = page.getByText(label, { exact: true }).last();
+  await target.waitFor({ state: 'attached', timeout: 15000 });
+  const box = await target.boundingBox();
+  if (!box) throw new Error(`Texto sem área de toque: ${label}`);
   await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+};
+
+const openDemandFilter = async (page) => {
+  await openRoute('/demands')(page);
+  await tapLabel('Filtrar')(page);
 };
 
 const SIGNED_IN_JOURNEYS = [
   { name: '02-feed', open: () => {}, expected: ['Você é visitante de Camburi', 'Mutirão de limpeza no costão'] },
   { name: '03-publicacao', open: openRoute('/post?territoryId=t1&postId=p1'), expected: ['12 COMENTÁRIOS', 'Vou levar mudas de pitanga'] },
-  { name: '04-criar', open: openTab('Criar'), expected: ['Compartilhar um momento'] },
-  { name: '05-explorar', open: openTab('Explorar'), expected: ['Trocar de território'] },
-  { name: '06-meu-territorio', open: openTab('Território'), expected: ['Mata ciliar do rio'] },
-  { name: '07-perfil', open: openTab('Perfil'), expected: ['Ana Ribeiro'] },
+  { name: '04-criar', open: tapLabel('Criar'), expected: ['Compartilhar um momento'] },
+  { name: '05-explorar', open: tapLabel('Explorar'), expected: ['Trocar de território'] },
+  { name: '06-meu-territorio', open: tapLabel('Território'), expected: ['Mata ciliar do rio'] },
+  { name: '07-perfil', open: tapLabel('Perfil'), expected: ['Ana Ribeiro'] },
   { name: '08-mapa', open: openRoute('/map'), expected: ['6 pontos'] },
   { name: '09-eventos', open: openRoute('/events'), expected: ['Roda de conversa sobre água', 'Presença confirmada'] },
   { name: '10-mercado', open: openRoute('/marketplace'), expected: ['Robalo fresco da manhã', 'R$ 45,00'] },
@@ -37,6 +45,8 @@ const SIGNED_IN_JOURNEYS = [
   { name: '13-projeto', open: openRoute('/projects/p1'), expected: ['O que falta', '136 de 200 mudas'] },
   { name: '14-notificacoes', open: openRoute('/notifications'), expected: ['Novo alerta no seu território', 'Lembrete de evento'] },
   { name: '15-chat', open: openRoute('/chat/ch1'), expected: ['Confirmado o mutirão de sábado?'] },
+  { name: '16-demandas', open: openRoute('/demands'), expected: ['Mudas nativas para a margem', 'Filtrar'] },
+  { name: '17-demandas-filtro', open: openDemandFilter, expected: ['Filtrar demandas', 'Ver resultados'] },
 ];
 
 async function enterTerritory({ context, page, baseURL }) {
@@ -44,6 +54,7 @@ async function enterTerritory({ context, page, baseURL }) {
   await mockTileServer(context);
   await mockShellFeedBff(page);
   await mockProjects(page);
+  await mockDemands(page);
   await seedAuthenticatedSession(page);
   await waitForFeed(page);
 }

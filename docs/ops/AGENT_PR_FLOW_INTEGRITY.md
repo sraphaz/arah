@@ -53,7 +53,7 @@ flowchart TB
   subgraph merge_path["Merge"]
     CI --> READY{pr-ready?}
     CODE --> READY
-    READY -->|label ready-for-merge| HUM[Merge humano]
+    READY -->|label ready-for-merge| HUM[Merge humano, salvo exceção explícita]
   end
 
   subgraph backlog["Backlog"]

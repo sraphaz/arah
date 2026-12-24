@@ -8,7 +8,7 @@
 
 ## Objetivo
 
-Transformar o repo `sraphaz/arah` em **operável por agentes**: humano define intenção e aprova merge; agentes executam, testam e documentam via PR.
+Transformar o repo `sraphaz/arah` em **operável por agentes**: humano define intenção e aprova merge, salvo [exceção explícita](../../AGENTS.md#exceções-ao-merge-humano); agentes executam, testam e documentam via PR.
 
 Esta infraestrutura **precede** a FASE52 (CI/CD) e os épicos de sustentação (F52–61).
 

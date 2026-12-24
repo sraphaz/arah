@@ -10,11 +10,11 @@
 ## 1. O modelo em uma frase
 
 **Humano define a intenção e aprova o merge; agentes executam, testam, documentam e abrem PR.**
-Nenhum agente mescla em `main`. Tudo passa por spec (fases S0+), gates de CI e pareceres de domínio.
+Nenhum agente mescla em `main`, salvo [exceção explícita](../../AGENTS.md#exceções-ao-merge-humano). Tudo passa por spec (fases S0+), gates de CI e pareceres de domínio.
 
 ```
 Intenção (issue/label) → Orquestrador roteia → Agente + skills → PR
-→ Gates (QA/Security/Design/SDD) + PR Steward (bots) → ready-for-merge → Merge humano → next-phase
+→ Gates (QA/Security/Design/SDD) + PR Steward (bots) → ready-for-merge → Merge humano (salvo exceção explícita) → next-phase
 ```
 
 ---

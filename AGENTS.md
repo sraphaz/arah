@@ -23,7 +23,7 @@ completa em `docs/ops/AGENT_OPERATION.md`.
 ## Fluxo
 
 ```
-Intenção (humano) → Orquestrador → Agente + skills → PR → CI + PR Steward → ready-for-merge → Merge (humano) → next-phase
+Intenção (humano) → Orquestrador → Agente + skills → PR → CI + PR Steward → ready-for-merge → Merge (humano, salvo exceção) → next-phase
 ```
 
 **Regra obrigatória — bots**: todo apontamento de bot (CodeRabbit, Dependabot, CodeQL, etc.) deve ser resolvido ou respondido antes do merge. O `pr-steward` só aplica `ready-for-merge` com CI verde e sem pendências.
@@ -81,6 +81,8 @@ Skills do Cursor (descoberta sob demanda) em [`.cursor/skills/`](.cursor/skills/
 ### Exceções ao merge humano
 
 O merge em `main` é humano, salvo exceção que o titular (`@sraphaz`) tenha explicitado por escrito, dizendo quem mergeia e quais PRs. Sem exceção que cubra o PR, o agente para em `ready-for-merge`. Exceção não dispensa CI verde nem apontamentos resolvidos ou respondidos, e não vale para produção.
+
+Nenhuma exceção cobre PR que mude as regras de merge ou as permissões de agentes (`AGENTS.md`, `.cursorrules`, `.agents/`, `docs/ops/AGENT_*`): esse merge é sempre do titular.
 
 Exceções em vigor:
 

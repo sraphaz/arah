@@ -11,7 +11,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ### Alterado — Merge humano, salvo exceções explicitadas (2026-12-24)
 
-- `AGENTS.md` passa a listar as exceções ao merge humano em `main`, sempre dadas por escrito pelo titular. CI verde e apontamentos tratados continuam obrigatórios; produção fica fora.
+- `AGENTS.md` passa a listar as exceções ao merge humano em `main`, sempre dadas por escrito pelo titular. CI verde e apontamentos tratados continuam obrigatórios; produção e mudanças nas próprias regras de merge ficam fora.
 
 ### Adicionado — Demandas: prazo no pedido e no filtro (FASE19) (2026-12-23)
 

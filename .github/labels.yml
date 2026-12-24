@@ -6,10 +6,6 @@ labels:
     color: 0E8A16
     description: Tarefa operada por agente
 
-  - name: ready-for-merge
-    color: 0E8A16
-    description: PR aprovado pelo steward; merge humano
-
   - name: epic/phase
     color: 7057ff
     description: Épico de fase do roadmap (FASE1–61)

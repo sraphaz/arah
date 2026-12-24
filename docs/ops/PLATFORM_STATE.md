@@ -72,10 +72,10 @@ Este documento é a **fonte de verdade** para o README e para agentes. Níveis d
 |---------|--------|-----|
 | 29 agentes + 24 skills (contagem via `arah-agents.ps1 validate`) | ✅ | [AGENTS.md](../../AGENTS.md) |
 | Contexto Cursor em camadas (PR 14: `.cursorrules` ~4 KB + rules escopadas) | ✅ | [AGENT_OPERATION.md](./AGENT_OPERATION.md#pr-14--contexto-em-camadas--comunicação-passiva-otimização-de-consumo-de-api-2026-07-02) |
-| Comunicação passiva entre agentes (hook sem followup; CI autoritativo) | ✅ | `.cursor/hooks/domain-review.ps1` |
+| Comunicação passiva entre agentes (hook local sem followup) | ✅ | `.cursor/hooks/domain-review.ps1` |
 | Orquestrador + checklists conduta | ✅ | [AGENT_OPERATION.md](./AGENT_OPERATION.md) |
-| PR Steward (bots → merge humano) | ✅ | `agents-pr-steward.yml` |
-| next-phase (fila PHASE_QUEUE) | ✅ | [PHASE_QUEUE.yaml](../_meta/PHASE_QUEUE.yaml) |
+| Conferência de PR (`bot-review`, `pr-ready`; manual, sem etiqueta) | ✅ | [AGENT_PR_FLOW_INTEGRITY.md](./AGENT_PR_FLOW_INTEGRITY.md) |
+| next-phase (fila PHASE_QUEUE, manual) | ✅ | [PHASE_QUEUE.yaml](../_meta/PHASE_QUEUE.yaml) |
 | GitHub Project v2 (board ondas) | 🟡 | `github-project bootstrap` · [GITHUB_PROJECT_MANAGEMENT.md](./GITHUB_PROJECT_MANAGEMENT.md) |
 | Harness agentes | ✅ | [specs/harness/agent-operation.spec.yaml](../specs/harness/agent-operation.spec.yaml) |
 

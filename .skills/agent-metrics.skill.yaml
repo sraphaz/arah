@@ -2,7 +2,7 @@ id: agent-metrics
 name: Agent Metrics
 description: |
   Mede a efetividade da operação por agentes: PRs por origem, tempo abertura →
-  ready-for-merge, apontamentos de bot por PR e pareceres de domínio publicados.
+  merge, apontamentos de bot por PR e pareceres de domínio publicados.
   Sem medição não há calibração de autonomia.
 # Ferramenta de operador (CLI), não acionada por coreografia de paths.
 activation: [cli]
@@ -13,6 +13,5 @@ run:
 sources:
   - GitHub PRs (gh CLI)
   - comentários arah-domain-consult
-  - eventos de label ready-for-merge
 guardrails:
   - read_only

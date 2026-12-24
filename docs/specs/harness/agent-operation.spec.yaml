@@ -1,5 +1,5 @@
 id: agent-operation-harness
-version: "1.1.0"
+version: "1.2.0"
 title: "Harness de operação por agentes"
 owner: docs-steward
 status: active
@@ -13,11 +13,11 @@ acceptance:
   - id: AC-AG-1
     then: "validate-manifests.ps1 passa (contagem dinâmica de agentes/skills — nunca hardcode)"
   - id: AC-AG-2
-    then: "agents.yml posta ativação + artifact agent-activity.json"
+    then: "agents.yml, em issues, posta ativação + artifact agent-activity.json; não comenta em PR"
   - id: AC-AG-3
     then: "Cada agente operacional tem checklist em .agents/checklists/"
   - id: AC-AG-4
-    then: "pr-steward exige resolução de bots antes de ready-for-merge"
+    then: "bot-review e pr-ready só dizem pronto com checks concluídos e threads de bots resolvidas; sem resposta do GitHub, falham"
   - id: AC-AG-5
     then: "next-phase.ps1 respeita PHASE_QUEUE.yaml"
   - id: AC-AG-6

@@ -13,6 +13,17 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 - Ao pedir, dá para dizer até quando precisa (opcional; vale até o fim do dia escolhido). Em "Filtrar", o prazo entra ao lado de categoria e valor: qualquer, próximos 7 ou próximos 30 dias. Fecha os filtros de busca da FASE19.
 
+### Removido — Robôs que comentavam no PR sem verificar (2026-12-24)
+
+- PR Steward e etiqueta `ready-for-merge`: o workflow rodava sem credencial, não lia o PR e marcou como prontos os 199 PRs de 26/10 a 24/12. Sai também a resposta automática a apontamentos, que só conhecia três textos fixos.
+- Orquestrador, pareceres de domínio e grafo deixam de comentar em PR (cerca de 12 comentários de texto fixo por PR). O `agents.yml` continua em issues. `next-phase` continua como comando manual.
+- `bot-review` e `pr-ready`: falham se o GitHub não responder e não dizem "pronto" com check pendente ou ausente.
+
+### Corrigido — Orquestrador em issues sem regra de coreografia (2026-12-24)
+
+- Com um agente só, os nomes eram colados (`flutterspec-steward`) e a execução quebrava (#706).
+- O grafo de agentes gravava chaves em ordem aleatória, e o aviso de "artefato defasado" nunca saía; agora a ordem é fixa e o grafo foi regenerado.
+
 ### Adicionado — Demandas: filtrar por categoria e valor no app (FASE19) (2026-12-23)
 
 - Em Demandas, "Filtrar" abre a escolha de categoria e "valor até"; o que foi escolhido aparece no próprio botão e pode ser limpo. Vale para os abertos, junto com Tudo/Demandas/Ofertas. O filtro por prazo fica para quando o formulário pedir a data (a API já aceita).

@@ -81,6 +81,7 @@ acceptance:
     then: "cabem até 3 fotos, sem vídeo (400); só quem ofereceu troca, enquanto a oferta espera resposta (403); só quem pediu e quem ofereceu veem, também pelo id da mídia; se as fotos falharem, a oferta fica e a pessoa é avisada"
     status: covered
     covered_by: "FullyQualifiedName~EntityMediaServiceTests.DemandOffer_OnlyWhoOffered_UpToThreePhotos_WhileItWaits|FullyQualifiedName~MediaAccessTests.DemandOfferMedia_OnlyWhoAskedAndWhoOffered"
+    evidence: "frontend/arah.app/test/features/demands/demands_test.dart (grupo AC-F19-14: envio, falha e edição)"
 
 harness:
   commands:

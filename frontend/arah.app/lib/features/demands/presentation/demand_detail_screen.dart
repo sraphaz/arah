@@ -35,9 +35,6 @@ class _DemandDetailScreenState extends ConsumerState<DemandDetailScreen> {
   /// Fotos escolhidas no formulário de oferta.
   MediaDraft _offerPhotos = MediaDraft();
 
-  /// As fotos da oferta recém-criada ainda estão subindo: editar agora trocaria uma lista pela outra.
-  bool _sendingPhotos = false;
-
   @override
   void dispose() {
     // Com uma oferta sendo enviada, quem descarta as fotos é o envio, que continua sem a tela.
@@ -90,20 +87,23 @@ class _DemandDetailScreenState extends ConsumerState<DemandDetailScreen> {
       () async => sent = await actions.offer(demand.id, message: message, priceCents: priceCents, availability: availability),
       demand.isTrade ? l10n.tradeProposalSent : (demand.isOffer ? l10n.demandInterestSent : l10n.demandOfferSent),
     );
+    if (sent == null || _offerPhotos.items.isEmpty) return;
     final offer = sent?.myOpenOffer;
-    if (offer == null || _offerPhotos.items.isEmpty) return;
+    if (offer == null) {
+      // A oferta já foi respondida antes de as fotos subirem.
+      if (mounted) showErrorSnackBar(context, l10n.mediaSaveFailed);
+      return;
+    }
 
     // Uma oferta nova na mesma tela começa sem fotos.
     final photos = _offerPhotos;
     _offerPhotos = MediaDraft();
-    if (mounted) setState(() => _sendingPhotos = true);
     try {
       await actions.saveOfferMedia(demand.id, offer.id, photos);
     } catch (_) {
       if (mounted) showErrorSnackBar(context, l10n.mediaSaveFailed);
     } finally {
       photos.dispose();
-      if (mounted) setState(() => _sendingPhotos = false);
     }
   }
 
@@ -122,6 +122,7 @@ class _DemandDetailScreenState extends ConsumerState<DemandDetailScreen> {
     final l10n = AppLocalizations.of(context)!;
     final async = ref.watch(demandDetailProvider(widget.demandId));
     final repo = ref.read(demandsActionsProvider);
+    final sendingPhotos = ref.watch(offerPhotosSendingProvider);
 
     final body = async.when(
       loading: () => const Center(child: CircularProgressIndicator()),
@@ -255,7 +256,7 @@ class _DemandDetailScreenState extends ConsumerState<DemandDetailScreen> {
                         symbol: 'add_a_photo',
                         kind: ArahButtonKind.secondary,
                         size: ArahButtonSize.sm,
-                        onPressed: _busy || _sendingPhotos
+                        onPressed: _busy || sendingPhotos.contains(myOffer.id)
                             ? null
                             : () => showEditMediaSheet(
                                   context,

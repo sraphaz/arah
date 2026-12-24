@@ -476,30 +476,53 @@ void main() {
     expect(media.calls, ['upload:roda.jpg', 'put:demand-offer:o9:new']);
   });
 
-  testWidgets('AC-F19-14: enquanto as fotos da oferta sobem, não dá para abrir a edição delas', (tester) async {
-    final upload = Completer<String>();
-    final media = _FakeMedia(upload: upload.future);
-    final repo = _FakeDemands(detail: DemandDetail(demand: _demand()))
-      ..afterOffer = DemandDetail(demand: _demand(myOffer: 'Pending'), offers: const [
-        DemandOffer(id: 'o9', demandId: 'd1', offererId: 'me', message: 'Conserto', isMine: true),
-      ]);
-    await tester.pumpWidget(_app(repo, const DemandDetailScreen(demandId: 'd1'), media: media));
-    await tester.pumpAndSettle();
-    tester.widget<MediaPickerField>(find.byType(MediaPickerField)).draft.add(
-        MediaDraftItem.local(fileName: 'roda.png', mimeType: 'image/png', bytes: UriData.parse(_png).contentAsBytes()));
-    await tester.enterText(find.widgetWithText(TextField, 'O que você oferece'), 'Conserto');
-    await tester.ensureVisible(find.text('Enviar oferta'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Enviar oferta'));
-    await tester.pumpAndSettle();
+  group('AC-F19-14: fotos junto com a oferta', () {
+    /// Pedido de um vizinho em que a pessoa oferece com uma foto; devolve a API de mídia falsa.
+    Future<_FakeMedia> offerWithPhoto(WidgetTester tester, Completer<String> upload) async {
+      final media = _FakeMedia(upload: upload.future);
+      final repo = _FakeDemands(detail: DemandDetail(demand: _demand()))
+        ..afterOffer = DemandDetail(demand: _demand(myOffer: 'Pending'), offers: const [
+          DemandOffer(id: 'o9', demandId: 'd1', offererId: 'me', message: 'Conserto', isMine: true),
+        ]);
+      await tester.pumpWidget(_app(repo, const DemandDetailScreen(demandId: 'd1'), media: media));
+      await tester.pumpAndSettle();
+      tester.widget<MediaPickerField>(find.byType(MediaPickerField)).draft.add(
+          MediaDraftItem.local(fileName: 'roda.png', mimeType: 'image/png', bytes: UriData.parse(_png).contentAsBytes()));
+      await tester.enterText(find.widgetWithText(TextField, 'O que você oferece'), 'Conserto');
+      await tester.ensureVisible(find.text('Enviar oferta'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Enviar oferta'));
+      await tester.pumpAndSettle();
+      return media;
+    }
 
-    ArahButton photosButton() => tester.widget<ArahButton>(find.widgetWithText(ArahButton, 'Fotos'));
-    expect(photosButton().onPressed, isNull);
+    ArahButton photosButton(WidgetTester tester) =>
+        tester.widget<ArahButton>(find.widgetWithText(ArahButton, 'Fotos'));
 
-    upload.complete('new');
-    await tester.pumpAndSettle();
-    expect(media.calls, ['upload:roda.png', 'put:demand-offer:o9:new']);
-    expect(photosButton().onPressed, isNotNull);
+    testWidgets('enquanto sobem, não dá para abrir a edição delas', (tester) async {
+      final upload = Completer<String>();
+      final media = await offerWithPhoto(tester, upload);
+      expect(photosButton(tester).onPressed, isNull);
+
+      upload.complete('new');
+      await tester.pumpAndSettle();
+      expect(media.calls, ['upload:roda.png', 'put:demand-offer:o9:new']);
+      expect(photosButton(tester).onPressed, isNotNull);
+    });
+
+    testWidgets('se falharem, a oferta fica, a pessoa é avisada e pode tentar de novo', (tester) async {
+      final upload = Completer<String>();
+      await offerWithPhoto(tester, upload);
+
+      upload.completeError(Exception('sem rede'));
+      await tester.pumpAndSettle();
+      // O aviso espera o de "Oferta enviada." sair.
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      expect(find.text('Salvo, mas as fotos não subiram. Tente de novo editando.'), findsOneWidget);
+      expect(find.text('Sua oferta'.toUpperCase()), findsOneWidget);
+      expect(photosButton(tester).onPressed, isNotNull);
+    });
   });
 
   test('oferta retirada por outra pessoa não diz "você desistiu"', () {

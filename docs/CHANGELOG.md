@@ -13,9 +13,29 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 - "Próximos 7 dias" e "Próximos 30 dias" (`neededWithinDays` na API) mostravam também pedidos vencidos há até um dia. Agora só entra o que ainda não venceu.
 
+### Corrigido — Gates que davam verde sem verificar (2026-12-24)
+
+- Spec Harness: filtro de teste com aspas escapadas chegava errado ao `dotnet test` e 20 dos 59 comandos rodavam zero testes contando como ok. Agora o filtro chega certo, e comando em que nenhum teste passa falha. Script que sai com erro (inclusive `.sh`) também falha.
+- Spec Harness não recompila o mesmo projeto nem repete comando igual; a spec SEC roda só os testes que cita, já que a suíte inteira roda no CI.
+- Gate de segredos usa o gitleaks, commit a commit e na resolução de merges; o anterior não via chave AWS, chave privada nem token do GitHub. Sem gitleaks instalado, ou sem a base para comparar, o gate falha em vez de passar. O PR não consegue liberar o próprio segredo: exceções só valem quando já estão na base.
+- Auditoria de dependências falha se o `dotnet list` não conseguir rodar.
+- GitHub Sync: a etapa final usava sintaxe que não existe no PowerShell e quebrava a execução semanal; o mesmo trecho foi corrigido no Project board sync.
+- `scripts/harness/tests/run-harness.tests.ps1` prova que esses casos ficam vermelhos.
+
 ### Adicionado — Demandas: prazo no pedido e no filtro (FASE19) (2026-12-23)
 
 - Ao pedir, dá para dizer até quando precisa (opcional; vale até o fim do dia escolhido). Em "Filtrar", o prazo entra ao lado de categoria e valor: qualquer, próximos 7 ou próximos 30 dias. O filtro por raio, também previsto na FASE19, continua pendente.
+
+### Removido — Robôs que comentavam no PR sem verificar (2026-12-24)
+
+- PR Steward e etiqueta `ready-for-merge`: o workflow rodava sem credencial, não lia o PR e marcou como prontos os 199 PRs de 26/10 a 24/12. Sai também a resposta automática a apontamentos, que só conhecia três textos fixos.
+- Orquestrador, pareceres de domínio e grafo deixam de comentar em PR (cerca de 12 comentários de texto fixo por PR). O `agents.yml` continua em issues. `next-phase` continua como comando manual.
+- `bot-review` e `pr-ready`: falham se o GitHub não responder e não dizem "pronto" com check pendente ou ausente.
+
+### Corrigido — Orquestrador em issues sem regra de coreografia (2026-12-24)
+
+- Com um agente só, os nomes eram colados (`flutterspec-steward`) e a execução quebrava (#706).
+- O grafo de agentes gravava chaves em ordem aleatória, e o aviso de "artefato defasado" nunca saía; agora a ordem é fixa e o grafo foi regenerado.
 
 ### Adicionado — Demandas: filtrar por categoria e valor no app (FASE19) (2026-12-23)
 
@@ -489,7 +509,6 @@ Correções da auditoria de 08/12 (spec `SEC-auditoria-2026-12`), parte 3:
 - Conceito 04 aprovado: marcador territorial e asa-folha. Matriz SVG, variantes e seis estudos preservados.
 - Ativos de login, cabeçalhos, watermark, PWA, favicon, portal, wiki e DevPortal derivados da mesma forma; geração de ícones nativos no pipeline.
 - Sem mudanças funcionais ou nos tokens semânticos. Validação de CI e aparelhos ainda pendente.
-
 
 ### Corrigido — escolher território no primeiro acesso (app) (2026-12-05)
 

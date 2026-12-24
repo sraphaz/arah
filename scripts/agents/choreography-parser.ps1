@@ -40,7 +40,7 @@ function Parse-ChoreographyRules {
                 } elseif ($chunk -match '(?ms)^        skills:\s*\n((?:          - .+\r?\n?)+)') {
                     $skills = [regex]::Matches($Matches[1], '^\s+-\s+(\S+)', 'Multiline') | ForEach-Object { $_.Groups[1].Value }
                 }
-                $agents += @{
+                $agents += [ordered]@{
                     id       = $aid
                     type     = $type
                     kind     = $type
@@ -52,7 +52,7 @@ function Parse-ChoreographyRules {
         # Inclui a regra mesmo sem paths: assim export/choreograph/validate a
         # enxergam e o check "regra sem paths" do validador pode dispará-la (uma
         # regra que sumia silenciosamente esconderia parse quebrado).
-        $rules += @{ id = $ruleId; when = $when; paths = @($paths); agents = @($agents) }
+        $rules += [ordered]@{ id = $ruleId; when = $when; paths = @($paths); agents = @($agents) }
     }
     return $rules
 }

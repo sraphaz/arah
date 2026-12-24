@@ -1,15 +1,10 @@
 id: pr-steward
 name: PR Steward (Review & Merge)
 description: |
-  Triagem de PRs, resolução obrigatória de apontamentos de bots, gate SDD/harness,
-  checklist de merge e handoff para próxima fase após merge.
+  Papel de quem confere um PR antes do merge: apontamentos de bots, gate SDD/harness e
+  checklist. Não roda sozinho no CI; use os comandos bot-review e pr-ready.
 triggers:
-  - pull_request:opened
-  - pull_request:synchronize
-  - pull_request_review:submitted
-  - issue_comment:created
-  - push:branch=main
-  - workflow_dispatch
+  - manual
 scope:
   paths:
     - .github/**
@@ -21,7 +16,6 @@ scope:
   may_code: true
 skills:
   - address-bot-review
-  - respond-bot-review
   - code-review
   - run-tests
   - spec-validate
@@ -47,8 +41,7 @@ rules:
   - Sempre resolver ou responder explicitamente cada apontamento de bot antes de merge.
   - Nunca ignorar comment thread aberta de bot em arquivo alterado pelo PR.
   - Verificar Spec-Id e workflow spec-harness quando paths SDD/Core alterados.
-  - Merge em main continua humano; steward posta ready-for-merge quando gates OK.
-  - Após merge em main, dispara next-phase se fila PHASE_QUEUE tiver item desbloqueado.
+  - Merge em main continua humano.
 guardrails:
   no_merge: true
   require_ci: true

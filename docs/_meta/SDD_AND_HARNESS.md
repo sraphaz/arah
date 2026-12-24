@@ -50,6 +50,9 @@ Tornar o repositório **governável** (specs como contrato) e **produtivo** (har
 
 - Alteração em `docs/specs/` → `validate-specs` obrigatório
 - Alteração de código sem spec `active` para a fase → warning em `sync-docs-check` (features críticas)
+- Comando `dotnet test` só conta como evidência se pelo menos um teste passar: filtro que não
+  acha teste, ou que só acha testes ignorados, deixa o harness vermelho.
+- Script (`.ps1` ou `.sh`) que sai com código diferente de zero deixa o harness vermelho.
 - Specs `draft` (spec-before-code): o harness valida estrutura (agents, guardrails, links),
   mas **pula** `scripts`/`commands` — passam a executar quando a spec vira `active`
 

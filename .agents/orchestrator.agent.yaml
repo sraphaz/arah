@@ -3,7 +3,6 @@ name: Orquestrador
 description: Roteia intenções para agentes especializados; não altera código de produto.
 triggers:
   - issue:labeled
-  - pull_request:opened
   - manual
 scope:
   paths: []
@@ -24,7 +23,6 @@ routing:
   area/security: security
   area/planning: planner
   area/pr-review: pr-steward
-  ready-for-merge: pr-steward
 co_route:
   docs/specs/**: spec-steward
   scripts/harness/**: spec-steward

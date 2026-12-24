@@ -103,7 +103,8 @@ foreach ($rule in $rules) {
 }
 
 if ($routePrimary -and $routePrimary -ne 'orchestrator' -and $operational -notcontains $routePrimary) {
-    $operational = @($routePrimary) + $operational | Select-Object -Unique
+    # @() externo: com um item só, Select-Object devolve texto e o += abaixo concatenaria nomes.
+    $operational = @(@($routePrimary) + $operational | Select-Object -Unique)
 }
 foreach ($c in $routeCo) {
     if ($c -and $operational -notcontains $c) { $operational += $c }

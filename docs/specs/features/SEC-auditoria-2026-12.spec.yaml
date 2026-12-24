@@ -1,5 +1,5 @@
 id: SEC-auditoria-2026-12
-version: "1.0.0"
+version: "1.0.1"
 title: "Correções da auditoria de integridade e segurança (dez/2026)"
 owner: backend
 status: active
@@ -82,7 +82,8 @@ acceptance:
 
 harness:
   commands:
-    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release"
+    # Só os testes citados nos critérios; a suíte inteira já roda no CI (build-test).
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~ModerationCaseServiceTests|FullyQualifiedName~TerritoryFoundingServiceTests|FullyQualifiedName~RateLimitPartitionTests|FullyQualifiedName~TwoFactorChallengeTests|FullyQualifiedName~ApiScenariosTests|FullyQualifiedName~TerritoryEntryServiceTests|FullyQualifiedName~NeighborhoodQuotaTests|FullyQualifiedName~NominatimGateTests|FullyQualifiedName~MediaAccessTests|FullyQualifiedName~MediaControllerTests|FullyQualifiedName~EmailConfirmationTests|FullyQualifiedName~SubscriptionWebhookSignatureTests|FullyQualifiedName~CacheMetricsController|FullyQualifiedName~MediaStorageConfigIntegrationTests|FullyQualifiedName~SessionRevocationTests|FullyQualifiedName~MediaContentSniffingTests|FullyQualifiedName~ChatGroupParticipantsTests\""
     - "dotnet test backend/Tests/Arah.Tests.Modules.Moderation/Arah.Tests.Modules.Moderation.csproj --configuration Release"
   agents:
     - backend

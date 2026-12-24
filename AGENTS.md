@@ -23,10 +23,10 @@ completa em `docs/ops/AGENT_OPERATION.md`.
 ## Fluxo
 
 ```
-Intenção (humano) → Orquestrador → Agente + skills → PR → CI + PR Steward → ready-for-merge → Merge (humano) → next-phase
+Intenção (humano) → Agente + skills → PR → CI + gates + revisores → apontamentos respondidos → Merge (humano)
 ```
 
-**Regra obrigatória — bots**: todo apontamento de bot (CodeRabbit, Dependabot, CodeQL, etc.) deve ser resolvido ou respondido antes do merge. O `pr-steward` só aplica `ready-for-merge` com CI verde e sem pendências.
+**Regra obrigatória — bots**: todo apontamento de bot (CodeRabbit, Codex, Dependabot, CodeQL, etc.) deve ser resolvido ou respondido antes do merge, inclusive os que vêm só no corpo da revisão. Nenhum robô marca o PR como pronto: confira com `arah-agents.ps1 pr-ready` e leia as revisões.
 
 ## Catálogo de agentes
 
@@ -40,7 +40,7 @@ Roteamento e co-ativação: [`.agents/orchestrator.agent.yaml`](.agents/orchestr
 
 ## Skills
 
-Catálogo executável em [`.skills/`](.skills/) (25 skills: run-tests, open-pr, sync-docs, spec-validate, harness-run, register-adr, architecture-review, craft-review, next-phase, address-bot-review, etc.), invocáveis via:
+Catálogo executável em [`.skills/`](.skills/) (24 skills: run-tests, open-pr, sync-docs, spec-validate, harness-run, register-adr, architecture-review, craft-review, next-phase, address-bot-review, etc.), invocáveis via:
 
 ```powershell
 ./scripts/agents/invoke-skill.ps1 -Skill <nome> [args]
@@ -52,7 +52,7 @@ Skills do Cursor (descoberta sob demanda) em [`.cursor/skills/`](.cursor/skills/
 ## Comunicação entre agentes (modelo passivo)
 
 - **Local (Cursor)**: hook `stop` ([.cursor/hooks.json](.cursor/hooks.json)) grava pareceres de domínio em `.cursor/domain-review.md` — sem `followup_message`, sem turnos extras de modelo. A rule escopada [.cursor/rules/domain-agents-autonomy.mdc](.cursor/rules/domain-agents-autonomy.mdc) instrui o agente a ler o parecer quando tocar código de domínio.
-- **CI (PR)**: [agents.yml](.github/workflows/agents.yml) publica os pareceres como comentários (`post-domain-consult.ps1 -PostComment`) em todo `opened`/`synchronize` — esta é a instância autoritativa.
+- **Issues**: [agents.yml](.github/workflows/agents.yml) roteia a issue e publica o checklist do agente. Em PR ele não roda; ver [AGENT_PR_FLOW_INTEGRITY.md](docs/ops/AGENT_PR_FLOW_INTEGRITY.md).
 - **Definition of Done**: [docs/governance/DEFINITION_OF_DONE.md](docs/governance/DEFINITION_OF_DONE.md).
 
 ## Cursor Cloud — instruções específicas

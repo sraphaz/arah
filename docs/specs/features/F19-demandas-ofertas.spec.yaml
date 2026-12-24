@@ -1,5 +1,5 @@
 id: F19-demandas-ofertas
-version: "1.4.1"
+version: "1.5.0"
 title: "FASE19 — Demandas e ofertas (pedir ao território e responder aos vizinhos)"
 owner: backend
 status: active
@@ -9,7 +9,8 @@ intent: |
   O morador pede ao território o que precisa (uma coisa ou um serviço) e os vizinhos
   respondem com ofertas. Quem pediu escolhe uma; a conversa acontece nas mensagens
   diretas. Primeira entrega: pedido, ofertas, escolha, cancelamento e conclusão, com
-  avisos. Pagamento com escrow e negociação dentro da oferta ficam para depois.
+  avisos. Quem pediu também pode fazer uma contraproposta de valor ou de prazo dentro da
+  oferta. Pagamento com escrow fica para depois.
 
 acceptance:
   - id: AC-F19-1
@@ -65,6 +66,11 @@ acceptance:
     then: "pode dizer até quando precisa (opcional, vale até o fim do dia escolhido); em oferta e troca o prazo não aparece"
     status: covered
     covered_by: "flutter test test/features/demands/demands_test.dart"
+  - id: AC-F19-12
+    when: "Quando quem pediu faz uma contraproposta (valor, \"quando\" ou os dois) numa oferta em aberto"
+    then: "só uma espera resposta por vez (409) e ela não muda até ser respondida; responder a uma que já saiu devolve 409; quem ofereceu aceita (a oferta vale com os novos termos, o pedido fica combinado e as outras são recusadas) ou recusa (a oferta continua em aberto como estava); os dois lados são avisados; em ofertas e trocas não se negocia valor (400); com bloqueio entre as pessoas não se negocia (403)"
+    status: covered
+    covered_by: "FullyQualifiedName~DemandServiceTests.Counter_|FullyQualifiedName~DemandsApiTests.Counter_ProposedByWhoAsked_AndAcceptedByWhoOffered"
 
 harness:
   commands:

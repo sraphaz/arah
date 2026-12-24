@@ -313,6 +313,9 @@ public static class SharedMappers
         Message = offer.Message,
         PriceCents = offer.PriceCents,
         Availability = offer.Availability,
+        CounterId = offer.OpenCounter?.Id,
+        CounterPriceCents = offer.OpenCounter?.PriceCents,
+        CounterAvailability = offer.OpenCounter?.Availability,
         Status = offer.Status,
         CreatedAtUtc = offer.CreatedAtUtc,
         UpdatedAtUtc = offer.UpdatedAtUtc
@@ -320,7 +323,10 @@ public static class SharedMappers
 
     public static DemandOffer ToDomain(this DemandOfferRecord record) =>
         new(record.Id, record.DemandId, record.OfferedByUserId, record.Message, record.PriceCents,
-            record.Availability, record.Status, record.CreatedAtUtc, record.UpdatedAtUtc);
+            record.Availability, record.Status, record.CreatedAtUtc, record.UpdatedAtUtc,
+            record.CounterId is { } counterId
+                ? new DemandCounterProposal(counterId, record.CounterPriceCents, record.CounterAvailability)
+                : null);
 
     public static SavedPostRecord ToRecord(this SavedPost savedPost) => new()
     {

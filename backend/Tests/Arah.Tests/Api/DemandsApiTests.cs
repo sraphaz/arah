@@ -145,4 +145,53 @@ public sealed class DemandsApiTests
         var list = await client.GetFromJsonAsync<ListDemandsResponse>($"api/v1/demands?territoryId={territoryId}&scope=open&direction=Offer");
         Assert.Equal("Lend", Assert.Single(list!.Items).OfferMode);
     }
+
+    [Fact]
+    public async Task Counter_ProposedByWhoAsked_AndAcceptedByWhoOffered()
+    {
+        using var factory = new ApiFactory();
+        var territoryId = Guid.NewGuid();
+        using var creator = await ResidentAsync(factory, "demands-counter-creator", territoryId);
+        using var offerer = await ResidentAsync(factory, "demands-counter-offerer", territoryId);
+        var created = await creator.PostAsJsonAsync("api/v1/demands",
+            new CreateDemandRequest(territoryId, "Service", "Conserto de bicicleta", null, null, null, null, "Public"));
+        var demandUrl = $"api/v1/demands/{(await created.Content.ReadFromJsonAsync<DemandDetailResponse>())!.Demand.Id}";
+        var offered = await offerer.PostAsJsonAsync($"{demandUrl}/offers", new CreateDemandOfferRequest("Conserto hoje", 4_000, "hoje"));
+        var offerId = Assert.Single((await offered.Content.ReadFromJsonAsync<DemandDetailResponse>())!.Offers).Id;
+        var counterUrl = $"{demandUrl}/offers/{offerId}/counter";
+
+        var empty = await creator.PostAsJsonAsync(counterUrl, new CreateCounterProposalRequest(null, null));
+        var fromOfferer = await offerer.PostAsJsonAsync(counterUrl, new CreateCounterProposalRequest(3_000, null));
+        var proposed = await creator.PostAsJsonAsync(counterUrl, new CreateCounterProposalRequest(3_000, "sábado"));
+        var again = await creator.PostAsJsonAsync(counterUrl, new CreateCounterProposalRequest(2_000, null));
+
+        Assert.Equal(HttpStatusCode.BadRequest, empty.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, fromOfferer.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, proposed.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, again.StatusCode);
+        var waiting = Assert.Single((await offerer.GetFromJsonAsync<DemandDetailResponse>(demandUrl))!.Offers);
+        Assert.Equal((3_000L, "sábado"), (waiting.Counter!.PriceCents!.Value, waiting.Counter.Availability));
+
+        var accepted = await offerer.PostAsync($"{counterUrl}/{waiting.Counter.Id}/accept", null);
+        var declineLate = await offerer.PostAsync($"{counterUrl}/{waiting.Counter.Id}/decline", null);
+
+        Assert.Equal(HttpStatusCode.OK, accepted.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, declineLate.StatusCode);
+        var detail = await accepted.Content.ReadFromJsonAsync<DemandDetailResponse>();
+        Assert.Equal("Accepted", detail!.Demand.Status);
+        var final = Assert.Single(detail.Offers);
+        Assert.Equal((3_000L, "sábado", "Accepted"), (final.PriceCents!.Value, final.Availability, final.Status));
+        Assert.Null(final.Counter);
+    }
+
+    private static async Task<HttpClient> ResidentAsync(ApiFactory factory, string externalId, Guid territoryId)
+    {
+        var client = factory.CreateClient();
+        AuthTestHelper.SetupAuthenticatedClient(client, await AuthTestHelper.LoginForTokenAsync(client, "google", externalId));
+        var profile = await client.GetFromJsonAsync<UserProfileResponse>("api/v1/users/me/profile");
+        factory.GetSharedStore().Memberships.Add(new TerritoryMembership(
+            Guid.NewGuid(), profile!.Id, territoryId, MembershipRole.Resident, ResidencyVerification.GeoVerified,
+            DateTime.UtcNow, null, DateTime.UtcNow));
+        return client;
+    }
 }

@@ -40,6 +40,8 @@ class _DemandCounterSheetState extends State<DemandCounterSheet> {
   }
 
   void _send() {
+    // Segundo toque enquanto a folha fecha: não pode fechar também a tela de baixo.
+    if (ModalRoute.of(context)?.isCurrent != true) return;
     final l10n = AppLocalizations.of(context)!;
     final validPrice = isValidOptionalAmount(_price.text);
     // Repetir o que já está na oferta não muda nada.

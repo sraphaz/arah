@@ -303,10 +303,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(repo.calls.where((c) => c.startsWith('counter')), isEmpty);
 
+    // Dois toques seguidos enviam uma vez e fecham só a folha.
     await tester.enterText(find.widgetWithText(TextField, 'Novo valor'), '30');
     await tester.tap(find.text('Enviar contraproposta'));
+    await tester.tap(find.text('Enviar contraproposta'), warnIfMissed: false);
     await tester.pumpAndSettle();
-    expect(repo.calls, contains('counter:o1:3000:null'));
+    expect(repo.calls.where((c) => c.startsWith('counter')), ['counter:o1:3000:null']);
+    expect(find.byType(DemandDetailScreen), findsOneWidget);
   });
 
   testWidgets('AC-F19-13: em troca, a contraproposta não tem valor', (tester) async {

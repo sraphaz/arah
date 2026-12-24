@@ -9,6 +9,15 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — Gates que davam verde sem verificar (2026-12-24)
+
+- Spec Harness: filtro de teste com aspas escapadas chegava errado ao `dotnet test` e 20 dos 59 comandos rodavam zero testes contando como ok. Agora o filtro chega certo, e comando em que nenhum teste passa falha. Script que sai com erro (inclusive `.sh`) também falha.
+- Spec Harness não recompila o mesmo projeto nem repete comando igual; a spec SEC roda só os testes que cita, já que a suíte inteira roda no CI.
+- Gate de segredos usa o gitleaks, commit a commit; o anterior não via chave AWS, chave privada nem token do GitHub. Sem gitleaks instalado, ou sem a base para comparar, o gate falha em vez de passar.
+- Auditoria de dependências falha se o `dotnet list` não conseguir rodar.
+- GitHub Sync: a etapa final usava sintaxe que não existe no PowerShell e quebrava a execução semanal; o mesmo trecho foi corrigido no Project board sync.
+- `scripts/harness/tests/run-harness.tests.ps1` prova que esses casos ficam vermelhos.
+
 ### Adicionado — Demandas: prazo no pedido e no filtro (FASE19) (2026-12-23)
 
 - Ao pedir, dá para dizer até quando precisa (opcional; vale até o fim do dia escolhido). Em "Filtrar", o prazo entra ao lado de categoria e valor: qualquer, próximos 7 ou próximos 30 dias. Fecha os filtros de busca da FASE19.

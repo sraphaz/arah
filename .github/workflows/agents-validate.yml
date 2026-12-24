@@ -13,6 +13,7 @@ on:
       - 'docs/_meta/**'
       - 'docs/ops/AGENT_GRAPH.md'
       - '.github/workflows/agents-validate.yml'
+      - '.github/actions/install-gitleaks/**'
       - '.github/workflows/agents.yml'
   push:
     branches: [main]
@@ -27,6 +28,7 @@ on:
       - 'docs/_meta/**'
       - 'docs/ops/AGENT_GRAPH.md'
       - '.github/workflows/agents-validate.yml'
+      - '.github/actions/install-gitleaks/**'
       - '.github/workflows/agents.yml'
 
 permissions:
@@ -62,6 +64,11 @@ jobs:
       - name: Tooling tests (yaml-lite, choreography-parser, craft-review)
         shell: pwsh
         run: ./scripts/agents/tests/agent-graph.tests.ps1
+      - name: Install gitleaks
+        uses: ./.github/actions/install-gitleaks
+      - name: Harness tests (falso verde, código de saída, segredos)
+        shell: pwsh
+        run: ./scripts/harness/tests/run-harness.tests.ps1
       - name: MCP tests (globToRegex, gating por evento)
         run: node scripts/agents/tests/mcp.test.mjs
 

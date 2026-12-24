@@ -125,8 +125,19 @@ public sealed class InMemoryDemandRepository : IDemandRepository
     public Task<bool> TryProposeCounterAsync(Guid offerId, DemandCounterProposal counter, DateTime nowUtc, CancellationToken cancellationToken) =>
         ChangeOffer(offerId, offer => offer.TryPropose(counter, nowUtc));
 
-    public Task<bool> TryAcceptCounterAsync(Guid offerId, Guid counterId, DateTime nowUtc, CancellationToken cancellationToken) =>
-        ChangeOffer(offerId, offer => offer.TryAcceptCounter(counterId, nowUtc));
+    public Task<bool> TrySelectOfferAsync(Guid demandId, Guid offerId, Guid? counterId, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        lock (_store.Demands)
+        {
+            var demand = _store.Demands.FirstOrDefault(d => d.Id == demandId);
+            return ChangeOffer(offerId, offer =>
+                demand is not null &&
+                offer.DemandId == demandId &&
+                offer.CanBeChosen(counterId) &&
+                demand.TryMove(new[] { DemandStatus.Active }, DemandStatus.Accepted, offerId, nowUtc) &&
+                offer.TryChoose(counterId, nowUtc));
+        }
+    }
 
     public Task<bool> TryDeclineCounterAsync(Guid offerId, Guid counterId, DateTime nowUtc, CancellationToken cancellationToken) =>
         ChangeOffer(offerId, offer => offer.TryDeclineCounter(counterId, nowUtc));

@@ -31,6 +31,7 @@ public sealed class DemandServiceTests
 
     private sealed record Fixture(
         DemandService Service,
+        InMemoryDemandRepository Repository,
         InMemoryTerritoryMembershipRepository Memberships,
         InMemoryUserBlockRepository Blocks,
         CapturingEventBus Bus,
@@ -50,9 +51,10 @@ public sealed class DemandServiceTests
             CacheTestHelper.CreateDistributedCacheService());
         var blocks = new InMemoryUserBlockRepository(data);
         var bus = new CapturingEventBus();
+        var repository = new InMemoryDemandRepository(shared);
         var service = new DemandService(
-            new InMemoryDemandRepository(shared), memberships, access, users, blocks, new InMemoryUnitOfWork(), bus);
-        return new Fixture(service, memberships, blocks, bus, Guid.NewGuid());
+            repository, memberships, access, users, blocks, new InMemoryUnitOfWork(), bus);
+        return new Fixture(service, repository, memberships, blocks, bus, Guid.NewGuid());
     }
 
     private static async Task<Guid> MemberAsync(Fixture f, MembershipRole role)
@@ -284,6 +286,27 @@ public sealed class DemandServiceTests
         // Desistência e aceite ao mesmo tempo: só um muda a oferta pendente.
         Assert.True(await repo.TryChangeOfferStatusAsync(offer.Id, DemandOfferStatus.Pending, DemandOfferStatus.Withdrawn, now, CancellationToken.None));
         Assert.False(await repo.TryChangeOfferStatusAsync(offer.Id, DemandOfferStatus.Pending, DemandOfferStatus.Accepted, now, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task SelectOffer_ChangesDemandAndOfferTogether_OrNothing()
+    {
+        var f = Create();
+        var creator = await MemberAsync(f, MembershipRole.Resident);
+        var demand = await DemandAsync(f, creator);
+        var ana = (await OfferAsync(f, await MemberAsync(f, MembershipRole.Resident), demand.Id)).Value!;
+        var bia = (await OfferAsync(f, await MemberAsync(f, MembershipRole.Resident), demand.Id)).Value!;
+        var now = DateTime.UtcNow;
+
+        // Contraproposta que não é a que espera resposta: nem a oferta nem o pedido mudam.
+        Assert.False(await f.Repository.TrySelectOfferAsync(demand.Id, ana.Id, Guid.NewGuid(), now, CancellationToken.None));
+        Assert.Equal((DemandStatus.Active, DemandOfferStatus.Pending), (demand.Status, ana.Status));
+
+        Assert.True(await f.Repository.TrySelectOfferAsync(demand.Id, ana.Id, null, now, CancellationToken.None));
+        // O pedido já fechou: a segunda oferta continua como estava, sem passar por escolhida.
+        Assert.False(await f.Repository.TrySelectOfferAsync(demand.Id, bia.Id, null, now, CancellationToken.None));
+        Assert.Equal((DemandStatus.Accepted, ana.Id), (demand.Status, demand.AcceptedOfferId!.Value));
+        Assert.Equal((DemandOfferStatus.Accepted, DemandOfferStatus.Pending), (ana.Status, bia.Status));
     }
 
     [Fact]

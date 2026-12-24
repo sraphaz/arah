@@ -242,7 +242,7 @@ public sealed class DemandService
 
     /// <summary>
     /// Quem pediu escolhe a oferta; as outras ofertas em aberto são recusadas. A oferta só vira
-    /// escolhida se ainda estiver pendente, e o pedido só vira combinado se ainda estiver aberto:
+    /// escolhida se ainda estiver pendente e o pedido ainda estiver aberto, numa gravação só:
     /// de duas ações simultâneas (dois aceites, aceite e desistência, aceite e cancelamento), uma perde com 409.
     /// </summary>
     public async Task<CommunityResult<DemandDetail>> AcceptOfferAsync(
@@ -257,27 +257,14 @@ public sealed class DemandService
             return CommunityResult<DemandDetail>.Fail(error.Value.Error, error.Value.Message);
         }
 
-        var conflict = CommunityResult<DemandDetail>.Fail(CommunityError.Conflict, "This offer can no longer be accepted.");
-        if (demand!.Status != DemandStatus.Active || offer!.Status != DemandOfferStatus.Pending)
-        {
-            return conflict;
-        }
-
         var now = DateTime.UtcNow;
-        if (!await _demands.TryChangeOfferStatusAsync(offer.Id, DemandOfferStatus.Pending, DemandOfferStatus.Accepted, now, cancellationToken))
+        if (!await _demands.TrySelectOfferAsync(demandId, offer!.Id, null, now, cancellationToken))
         {
-            return conflict;
+            return CommunityResult<DemandDetail>.Fail(CommunityError.Conflict, "This offer can no longer be accepted.");
         }
 
-        if (!await _demands.TryChangeStatusAsync(demandId, new[] { DemandStatus.Active }, DemandStatus.Accepted, offer.Id, now, cancellationToken))
-        {
-            // Outro aceite (ou o cancelamento) chegou antes: a oferta volta a ficar pendente.
-            await _demands.TryChangeOfferStatusAsync(offer.Id, DemandOfferStatus.Accepted, DemandOfferStatus.Pending, now, cancellationToken);
-            return conflict;
-        }
-
-        await NotifyAsync(offer.OfferedByUserId, DemandNotificationKind.OfferAccepted, demand, cancellationToken);
-        await DeclineOtherOffersAsync(demand, offer.Id, now, cancellationToken);
+        await NotifyAsync(offer.OfferedByUserId, DemandNotificationKind.OfferAccepted, demand!, cancellationToken);
+        await DeclineOtherOffersAsync(demand!, offer.Id, now, cancellationToken);
         await _unitOfWork.CommitAsync(cancellationToken);
         return await FreshDetailAsync(userId, demandId, cancellationToken);
     }
@@ -360,18 +347,10 @@ public sealed class DemandService
             return CommunityResult<DemandDetail>.Fail(CommunityError.Forbidden, "You cannot negotiate with this person.");
         }
 
-        var conflict = CommunityResult<DemandDetail>.Fail(CommunityError.Conflict, "This counter-proposal can no longer be accepted.");
         var now = DateTime.UtcNow;
-        if (demand.Status != DemandStatus.Active || !await _demands.TryAcceptCounterAsync(offer.Id, counterId, now, cancellationToken))
+        if (!await _demands.TrySelectOfferAsync(demandId, offer.Id, counterId, now, cancellationToken))
         {
-            return conflict;
-        }
-
-        if (!await _demands.TryChangeStatusAsync(demandId, new[] { DemandStatus.Active }, DemandStatus.Accepted, offer.Id, now, cancellationToken))
-        {
-            // Quem pediu escolheu outra oferta ou cancelou antes: o pedido não reabre, então esta fica recusada.
-            await _demands.TryChangeOfferStatusAsync(offer.Id, DemandOfferStatus.Accepted, DemandOfferStatus.Declined, now, cancellationToken);
-            return conflict;
+            return CommunityResult<DemandDetail>.Fail(CommunityError.Conflict, "This counter-proposal can no longer be accepted.");
         }
 
         await NotifyAsync(demand.CreatedByUserId, DemandNotificationKind.CounterAccepted, demand, cancellationToken);
@@ -394,7 +373,8 @@ public sealed class DemandService
             return CommunityResult<DemandDetail>.Fail(CommunityError.NotFound, "Offer not found.");
         }
 
-        if (!await _demands.TryDeclineCounterAsync(offer.Id, counterId, DateTime.UtcNow, cancellationToken))
+        if (demand.Status != DemandStatus.Active ||
+            !await _demands.TryDeclineCounterAsync(offer.Id, counterId, DateTime.UtcNow, cancellationToken))
         {
             return CommunityResult<DemandDetail>.Fail(CommunityError.Conflict, "This counter-proposal is no longer waiting.");
         }

@@ -76,16 +76,24 @@ public sealed class DemandOffer
         return true;
     }
 
-    /// <summary>Aceita a contraproposta: a oferta passa a valer com os novos termos e fica escolhida.</summary>
-    public bool TryAcceptCounter(Guid counterId, DateTime nowUtc)
+    /// <summary>Se a oferta pode ser escolhida: em aberto e, com contraproposta, sendo ela a que espera resposta.</summary>
+    public bool CanBeChosen(Guid? counterId) =>
+        Status == DemandOfferStatus.Pending && (counterId is null || counterId == _counter?.Id);
+
+    /// <summary>A oferta fica escolhida: com os termos da contraproposta, se for por ela, ou com os de antes.</summary>
+    public bool TryChoose(Guid? counterId, DateTime nowUtc)
     {
-        if (OpenCounter is not { } counter || counter.Id != counterId)
+        if (!CanBeChosen(counterId))
         {
             return false;
         }
 
-        PriceCents = counter.PriceCents ?? PriceCents;
-        Availability = counter.Availability ?? Availability;
+        if (counterId is not null)
+        {
+            PriceCents = _counter!.PriceCents ?? PriceCents;
+            Availability = _counter.Availability ?? Availability;
+        }
+
         _counter = null;
         Status = DemandOfferStatus.Accepted;
         UpdatedAtUtc = nowUtc;

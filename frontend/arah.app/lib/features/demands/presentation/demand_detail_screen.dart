@@ -9,6 +9,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../safety/presentation/widgets/safety_sheets.dart';
 import '../../media/presentation/media_widgets.dart';
 import '../data/demand.dart';
+import 'demand_counter_sheet.dart';
 import 'demand_labels.dart';
 import 'demands_providers.dart';
 import 'trades_screen.dart' show TradeWantsLine;
@@ -38,6 +39,8 @@ class _DemandDetailScreenState extends ConsumerState<DemandDetailScreen> {
       showSuccessSnackBar(context, successMessage);
     } catch (e) {
       if (mounted) showErrorSnackBar(context, e is ApiException ? e.userMessage : l10n.demandActionError);
+      // Alguém mudou o pedido antes (409): mostra como ele está agora.
+      if (mounted && e is ApiException && e.statusCode == 409) ref.invalidate(demandDetailProvider(widget.demandId));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -59,6 +62,16 @@ class _DemandDetailScreenState extends ConsumerState<DemandDetailScreen> {
     );
     if (ok != true || !mounted) return;
     await _run(() => ref.read(demandsActionsProvider).cancel(demand.id), l10n.demandCancelledMsg);
+  }
+
+  Future<void> _counter(Demand demand, DemandOffer offer) async {
+    final l10n = AppLocalizations.of(context)!;
+    final counter = await showDemandCounterSheet(context, offer: offer, withPrice: demand.direction == 'Need');
+    if (counter == null || !mounted) return;
+    await _run(
+      () => ref.read(demandsActionsProvider).proposeCounter(demand.id, offer.id, counter),
+      l10n.demandCounterSentMsg,
+    );
   }
 
   @override
@@ -137,6 +150,14 @@ class _DemandDetailScreenState extends ConsumerState<DemandDetailScreen> {
                               ? null
                               : () => _run(() => repo.accept(demand.id, offer.id), l10n.demandAcceptedMsg),
                         ),
+                        if (offer.counter == null)
+                          ArahButton(
+                            label: l10n.demandCounter,
+                            symbol: 'edit',
+                            kind: ArahButtonKind.secondary,
+                            size: ArahButtonSize.sm,
+                            onPressed: _busy ? null : () => _counter(demand, offer),
+                          ),
                         ArahButton(
                           label: l10n.demandDecline,
                           kind: ArahButtonKind.ghost,
@@ -165,7 +186,26 @@ class _DemandDetailScreenState extends ConsumerState<DemandDetailScreen> {
                 _OfferCard(
                   offer: myOffer,
                   showPrice: !demand.isTrade,
+                  counterFrom: demand.creatorName,
                   actions: [
+                    if (myOffer.counter case final counter? when demand.isOpen) ...[
+                      ArahButton(
+                        label: l10n.demandCounterAccept,
+                        symbol: 'handshake',
+                        size: ArahButtonSize.sm,
+                        onPressed: _busy
+                            ? null
+                            : () => _run(() => repo.acceptCounter(demand.id, myOffer.id, counter.id), l10n.demandCounterAcceptedMsg),
+                      ),
+                      ArahButton(
+                        label: l10n.demandCounterDecline,
+                        kind: ArahButtonKind.secondary,
+                        size: ArahButtonSize.sm,
+                        onPressed: _busy
+                            ? null
+                            : () => _run(() => repo.declineCounter(demand.id, myOffer.id, counter.id), l10n.demandCounterDeclinedMsg),
+                      ),
+                    ],
                     if (myOffer.isPending)
                       ArahButton(
                         label: l10n.demandWithdraw,
@@ -313,12 +353,15 @@ class _DemandHeader extends StatelessWidget {
 }
 
 class _OfferCard extends StatelessWidget {
-  const _OfferCard({required this.offer, required this.actions, this.showPrice = true});
+  const _OfferCard({required this.offer, required this.actions, this.showPrice = true, this.counterFrom});
 
   final DemandOffer offer;
 
   /// Em trocas não há preço.
   final bool showPrice;
+
+  /// Quem fez a contraproposta, para quem ofereceu; null quando quem vê é quem propôs.
+  final String? counterFrom;
   final List<Widget> actions;
 
   @override
@@ -352,6 +395,19 @@ class _OfferCard extends StatelessWidget {
           ),
           const SizedBox(height: ArahSpace.sm),
           Text(offer.message, style: context.type.bodySm),
+          if (offer.counter case final counter?) ...[
+            const SizedBox(height: ArahSpace.md),
+            ArahNotice(
+              symbol: 'swap_horiz',
+              tone: ArahTone.water,
+              child: Text(
+                counterFrom == null
+                    ? l10n.demandCounterWaiting(demandCounterTerms(context, counter))
+                    : l10n.demandCounterReceived(counterFrom!, demandCounterTerms(context, counter)),
+                style: context.type.bodySm,
+              ),
+            ),
+          ],
           if (actions.isNotEmpty) ...[
             const SizedBox(height: ArahSpace.md),
             Wrap(spacing: ArahSpace.sm, runSpacing: ArahSpace.sm, children: actions),

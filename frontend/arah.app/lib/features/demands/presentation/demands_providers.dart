@@ -161,6 +161,15 @@ class DemandsActions {
 
   Future<DemandDetail> withdraw(String demandId, String offerId) => _after(_repo.withdraw(demandId, offerId));
 
+  Future<DemandDetail> proposeCounter(String demandId, String offerId, DemandCounter counter) =>
+      _after(_repo.proposeCounter(demandId, offerId, counter));
+
+  Future<DemandDetail> acceptCounter(String demandId, String offerId, String counterId) =>
+      _after(_repo.acceptCounter(demandId, offerId, counterId));
+
+  Future<DemandDetail> declineCounter(String demandId, String offerId, String counterId) =>
+      _after(_repo.declineCounter(demandId, offerId, counterId));
+
   Future<DemandDetail> cancel(String demandId) => _after(_repo.cancel(demandId));
 
   Future<DemandDetail> fulfill(String demandId) => _after(_repo.fulfill(demandId));

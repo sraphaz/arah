@@ -82,6 +82,24 @@ class _FakeDemands implements DemandsRepository {
   }
 
   @override
+  Future<DemandDetail> proposeCounter(String demandId, String offerId, DemandCounter counter) async {
+    calls.add('counter:$offerId:${counter.priceCents}:${counter.availability}');
+    return detail!;
+  }
+
+  @override
+  Future<DemandDetail> acceptCounter(String demandId, String offerId, String counterId) async {
+    calls.add('counter-accept:$offerId:$counterId');
+    return detail!;
+  }
+
+  @override
+  Future<DemandDetail> declineCounter(String demandId, String offerId, String counterId) async {
+    calls.add('counter-decline:$offerId:$counterId');
+    return detail!;
+  }
+
+  @override
   Future<DemandDetail> offer(String demandId, {required String message, int? priceCents, String? availability}) async {
     calls.add('offer:$message:$priceCents:$availability');
     return detail!;
@@ -251,6 +269,101 @@ void main() {
     await tester.tap(find.text('Escolher'));
     await tester.pumpAndSettle();
     expect(repo.calls, contains('accept:o1'));
+  });
+
+  test('contraproposta vem da API só com identificador', () {
+    DemandOffer offer(Object? counter) => DemandOffer.fromJson({'id': 'o1', 'message': 'Conserto', 'counter': counter})!;
+    expect(offer({'id': 'c1', 'priceCents': 3000, 'availability': null}).counter?.priceCents, 3000);
+    expect(offer(null).counter, isNull);
+    expect(offer(const <String, Object?>{}).counter, isNull);
+  });
+
+  testWidgets('AC-F19-13: quem pediu faz contraproposta só do que muda', (tester) async {
+    final repo = _FakeDemands(
+      detail: DemandDetail(demand: _demand(mine: true), offers: const [
+        DemandOffer(id: 'o1', demandId: 'd1', offererId: 'u3', offererName: 'Seu Tião', message: 'Conserto', priceCents: 4000, availability: 'hoje'),
+      ]),
+    );
+    await tester.pumpWidget(_app(repo, const DemandDetailScreen(demandId: 'd1')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Contrapropor'));
+    await tester.tap(find.text('Contrapropor'));
+    await tester.pumpAndSettle();
+
+    // Nada, valor inválido ou o mesmo valor da oferta: avisa e não envia.
+    await tester.tap(find.text('Enviar contraproposta'));
+    await tester.pumpAndSettle();
+    expect(find.text('Diga o que muda.'), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextField, 'Novo valor'), 'abc');
+    await tester.tap(find.text('Enviar contraproposta'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Valor inválido'), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextField, 'Novo valor'), '40');
+    await tester.tap(find.text('Enviar contraproposta'));
+    await tester.pumpAndSettle();
+    expect(repo.calls.where((c) => c.startsWith('counter')), isEmpty);
+
+    await tester.enterText(find.widgetWithText(TextField, 'Novo valor'), '30');
+    await tester.tap(find.text('Enviar contraproposta'));
+    await tester.pumpAndSettle();
+    expect(repo.calls, contains('counter:o1:3000:null'));
+  });
+
+  testWidgets('AC-F19-13: em troca, a contraproposta não tem valor', (tester) async {
+    final repo = _FakeDemands(
+      detail: DemandDetail(demand: _demand(mine: true, direction: 'Trade', wants: 'Mudas'), offers: const [
+        DemandOffer(id: 'o1', demandId: 'd1', offererId: 'u3', offererName: 'Seu Tião', message: 'Dou mudas'),
+      ]),
+    );
+    await tester.pumpWidget(_app(repo, const DemandDetailScreen(demandId: 'd1')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Contrapropor'));
+    await tester.tap(find.text('Contrapropor'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Novo valor'), findsNothing);
+    await tester.enterText(find.widgetWithText(TextField, 'Quando seria melhor'), 'sábado');
+    await tester.tap(find.text('Enviar contraproposta'));
+    await tester.pumpAndSettle();
+    expect(repo.calls, contains('counter:o1:null:sábado'));
+  });
+
+  testWidgets('AC-F19-13: contraproposta esperando resposta aparece e não se repete', (tester) async {
+    final repo = _FakeDemands(
+      detail: DemandDetail(demand: _demand(mine: true), offers: const [
+        DemandOffer(
+          id: 'o1', demandId: 'd1', offererId: 'u3', offererName: 'Seu Tião', message: 'Conserto', priceCents: 4000,
+          counter: DemandCounter(id: 'c1', availability: 'sábado'),
+        ),
+      ]),
+    );
+    await tester.pumpWidget(_app(repo, const DemandDetailScreen(demandId: 'd1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Sua contraproposta: sábado. Esperando resposta.'), findsOneWidget);
+    expect(find.text('Contrapropor'), findsNothing);
+    expect(find.text('Escolher'), findsOneWidget);
+  });
+
+  testWidgets('AC-F19-13: quem ofereceu aceita ou mantém como está', (tester) async {
+    final repo = _FakeDemands(
+      detail: DemandDetail(demand: _demand(myOffer: 'Pending'), offers: const [
+        DemandOffer(
+          id: 'o1', demandId: 'd1', offererId: 'me', offererName: 'Eu', message: 'Conserto', priceCents: 4000, isMine: true,
+          counter: DemandCounter(id: 'c1', availability: 'sábado'),
+        ),
+      ]),
+    );
+    await tester.pumpWidget(_app(repo, const DemandDetailScreen(demandId: 'd1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Contraproposta de Dona Marta: sábado'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Aceitar contraproposta'));
+    await tester.tap(find.text('Aceitar contraproposta'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Manter como está'));
+    await tester.tap(find.text('Manter como está'));
+    await tester.pumpAndSettle();
+    expect(repo.calls, containsAllInOrder(['counter-accept:o1:c1', 'counter-decline:o1:c1']));
   });
 
   testWidgets('vizinho oferece num pedido aberto', (tester) async {

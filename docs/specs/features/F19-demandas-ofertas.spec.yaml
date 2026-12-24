@@ -1,5 +1,5 @@
 id: F19-demandas-ofertas
-version: "1.5.0"
+version: "1.6.0"
 title: "FASE19 — Demandas e ofertas (pedir ao território e responder aos vizinhos)"
 owner: backend
 status: active
@@ -71,6 +71,11 @@ acceptance:
     then: "só uma espera resposta por vez (409) e ela não muda até ser respondida; responder a uma que já saiu devolve 409; quem ofereceu aceita (a oferta vale com os novos termos, o pedido fica combinado e as outras são recusadas) ou recusa (a oferta continua em aberto como estava); os dois lados são avisados; em ofertas e trocas não se negocia valor (400); com bloqueio entre as pessoas não se negocia (403)"
     status: covered
     covered_by: "FullyQualifiedName~DemandServiceTests.Counter_|FullyQualifiedName~DemandsApiTests.Counter_ProposedByWhoAsked_AndAcceptedByWhoOffered"
+  - id: AC-F19-13
+    when: "Quando quem pediu toca em Contrapropor numa oferta em aberto"
+    then: "diz só o que muda (valor inválido, igual ao da oferta ou nada preenchido avisa no campo e não envia); enquanto espera resposta, a contraproposta aparece na oferta e não dá para fazer outra; quem ofereceu aceita ou mantém como está"
+    status: covered
+    covered_by: "flutter test test/features/demands/demands_test.dart"
 
 harness:
   commands:

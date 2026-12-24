@@ -47,6 +47,7 @@ const SIGNED_IN_JOURNEYS = [
   { name: '15-chat', open: openRoute('/chat/ch1'), expected: ['Confirmado o mutirão de sábado?'] },
   { name: '16-demandas', open: openRoute('/demands'), expected: ['Mudas nativas para a margem', 'Filtrar'] },
   { name: '17-demandas-filtro', open: openDemandFilter, expected: ['Filtrar demandas', 'Ver resultados'] },
+  { name: '18-demanda-contraproposta', open: openRoute('/demands/d3'), expected: ['Poda da mangueira do quintal', 'Sua contraproposta'] },
 ];
 
 async function enterTerritory({ context, page, baseURL }) {

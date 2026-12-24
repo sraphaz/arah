@@ -88,15 +88,28 @@ class DemandsRepository {
 
   Future<DemandDetail> withdraw(String demandId, String offerId) => _offerAction(demandId, offerId, 'withdraw');
 
+  /// POST demands/{id}/offers/{offerId}/counter — contraproposta de quem pediu; o que for nulo não muda.
+  Future<DemandDetail> proposeCounter(String demandId, String offerId, DemandCounter counter) =>
+      _offerAction(demandId, offerId, 'counter', body: {
+        if (counter.priceCents != null) 'priceCents': counter.priceCents,
+        if (counter.availability != null) 'availability': counter.availability,
+      });
+
+  Future<DemandDetail> acceptCounter(String demandId, String offerId, String counterId) =>
+      _offerAction(demandId, offerId, 'counter/${Uri.encodeComponent(counterId)}/accept');
+
+  Future<DemandDetail> declineCounter(String demandId, String offerId, String counterId) =>
+      _offerAction(demandId, offerId, 'counter/${Uri.encodeComponent(counterId)}/decline');
+
   Future<DemandDetail> cancel(String demandId) => _action(demandId, 'cancel');
 
   Future<DemandDetail> fulfill(String demandId) => _action(demandId, 'fulfill');
 
-  Future<DemandDetail> _offerAction(String demandId, String offerId, String action) => _action(
-      demandId, 'offers/${Uri.encodeComponent(offerId)}/$action');
+  Future<DemandDetail> _offerAction(String demandId, String offerId, String action, {Map<String, dynamic>? body}) =>
+      _action(demandId, 'offers/${Uri.encodeComponent(offerId)}/$action', body: body);
 
-  Future<DemandDetail> _action(String demandId, String path) async {
-    final response = await _client.post(_journey, '${Uri.encodeComponent(demandId)}/$path');
+  Future<DemandDetail> _action(String demandId, String path, {Map<String, dynamic>? body}) async {
+    final response = await _client.post(_journey, '${Uri.encodeComponent(demandId)}/$path', body: body);
     _ensure(response.statusCode);
     return _detail(response.data, response.statusCode);
   }

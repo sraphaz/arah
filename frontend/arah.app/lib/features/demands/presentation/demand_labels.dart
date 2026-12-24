@@ -64,6 +64,12 @@ String demandTermsLine(BuildContext context, Demand demand) {
   return parts.join(' · ');
 }
 
+/// O que a contraproposta muda, em uma linha ("R$ 30,00 · sábado de manhã").
+String demandCounterTerms(BuildContext context, DemandCounter counter) => [
+      if (counter.priceCents != null) centsLabel(context, counter.priceCents!),
+      if (counter.availability != null) counter.availability!,
+    ].join(' · ');
+
 /// Os filtros escolhidos em uma linha ("Horta · Até R$ 50,00 · Próximos 7 dias").
 String demandsFilterLabel(BuildContext context, DemandsFilter filter) {
   final l10n = AppLocalizations.of(context)!;

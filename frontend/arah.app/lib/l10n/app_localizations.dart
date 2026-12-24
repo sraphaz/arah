@@ -6856,6 +6856,96 @@ abstract class AppLocalizations {
   /// **'Você desistiu da oferta.'**
   String get demandWithdrawnMsg;
 
+  /// No description provided for @demandCounter.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contrapropor'**
+  String get demandCounter;
+
+  /// No description provided for @demandCounterTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fazer contraproposta'**
+  String get demandCounterTitle;
+
+  /// No description provided for @demandCounterHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Diga a {name} o valor ou o dia que seria melhor. O que ficar em branco não muda.'**
+  String demandCounterHint(String name);
+
+  /// No description provided for @demandCounterWhenHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Diga a {name} quando seria melhor.'**
+  String demandCounterWhenHint(String name);
+
+  /// No description provided for @demandCounterPriceLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Novo valor'**
+  String get demandCounterPriceLabel;
+
+  /// No description provided for @demandCounterWhenLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quando seria melhor'**
+  String get demandCounterWhenLabel;
+
+  /// No description provided for @demandCounterSend.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar contraproposta'**
+  String get demandCounterSend;
+
+  /// No description provided for @demandCounterNothing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Diga o que muda.'**
+  String get demandCounterNothing;
+
+  /// No description provided for @demandCounterWaiting.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua contraproposta: {terms}. Esperando resposta.'**
+  String demandCounterWaiting(String terms);
+
+  /// No description provided for @demandCounterReceived.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contraproposta de {name}: {terms}'**
+  String demandCounterReceived(String name, String terms);
+
+  /// No description provided for @demandCounterAccept.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aceitar contraproposta'**
+  String get demandCounterAccept;
+
+  /// No description provided for @demandCounterDecline.
+  ///
+  /// In pt, this message translates to:
+  /// **'Manter como está'**
+  String get demandCounterDecline;
+
+  /// No description provided for @demandCounterSentMsg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contraproposta enviada.'**
+  String get demandCounterSentMsg;
+
+  /// No description provided for @demandCounterAcceptedMsg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Está combinado. Acertem os detalhes por mensagem.'**
+  String get demandCounterAcceptedMsg;
+
+  /// No description provided for @demandCounterDeclinedMsg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contraproposta recusada. O que você ofereceu continua valendo.'**
+  String get demandCounterDeclinedMsg;
+
   /// No description provided for @offerStatusWithdrawnOther.
   ///
   /// In pt, this message translates to:

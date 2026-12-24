@@ -6,6 +6,7 @@
   Conta como pendente:
   - Threads inline NÃO resolvidas de bots de review (CodeRabbit, Bugbot, Codex, etc.)
   - Checks CI falhando ou ainda rodando
+  - Checks que rodam em todo PR e ainda não apareceram (ver $expectedChecks)
 
   Se o GitHub não responder, o script falha: sem dados não existe "pronto".
 
@@ -174,9 +175,12 @@ query($owner:String!,$name:String!,$n:Int!){
         } catch { }
     }
 
-    # Sem nenhum check o CI ainda não começou: também não está pronto.
-    $hasChecks = @($pr.statusCheckRollup | Where-Object { $_ }).Count -gt 0
-    $ciReady = ($hasChecks -and $failedChecks.Count -eq 0 -and $pendingChecks.Count -eq 0)
+    # Check que ainda não foi criado não aparece na lista. Estes rodam em todo PR
+    # (ci.yml e agents-gates.yml); se um job mudar de nome, atualize aqui.
+    $expectedChecks = @('build-test', 'Flutter app', 'Flutter Playwright smoke', 'gates')
+    $seenChecks = @($pr.statusCheckRollup | Where-Object { $_ } | ForEach-Object { if ($_.name) { $_.name } else { $_.context } })
+    $missingChecks = @($expectedChecks | Where-Object { $seenChecks -notcontains $_ })
+    $ciReady = ($missingChecks.Count -eq 0 -and $failedChecks.Count -eq 0 -and $pendingChecks.Count -eq 0)
     $botsPending = ($botItems.Count -gt 0)
 
     $result = [ordered]@{
@@ -188,6 +192,7 @@ query($owner:String!,$name:String!,$n:Int!){
         ignored_signal     = $ignoredSignal
         failed_checks      = $failedChecks
         pending_checks     = $pendingChecks
+        missing_checks     = $missingChecks
         ci_ready           = $ciReady
         bots_pending       = $botsPending
         ready              = ($ciReady -and -not $botsPending)
@@ -195,8 +200,8 @@ query($owner:String!,$name:String!,$n:Int!){
             "CI/checks falhando: $($failedChecks -join ', ')"
         } elseif ($pendingChecks.Count -gt 0) {
             "CI ainda rodando: $($pendingChecks -join ', ')"
-        } elseif (-not $hasChecks) {
-            'Nenhum check encontrado: o CI ainda não começou'
+        } elseif ($missingChecks.Count -gt 0) {
+            "CI ainda não começou: $($missingChecks -join ', ')"
         } elseif ($botsPending) {
             "$($botItems.Count) thread(s)/alerta(s) de bot de review — resolver/responder antes do merge (ignorados $ignoredSignal sinalizações Arah)"
         } else {

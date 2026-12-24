@@ -120,13 +120,15 @@ function Get-AuditReady {
     try { return (& (Join-Path $agentsDir 'address-bot-review.ps1') -PrNumber 1 -Json | Out-String | ConvertFrom-Json).ready }
     catch { return 'erro' }
 }
-$done = '{"name":"build","status":"COMPLETED","conclusion":"SUCCESS"}'
+$done = (@('build-test', 'Flutter app', 'Flutter Playwright smoke', 'gates') |
+    ForEach-Object { '{"name":"' + $_ + '","status":"COMPLETED","conclusion":"SUCCESS"}' }) -join ','
 try {
     Assert-Equal 'True' (Get-AuditReady -Checks "[$done]") 'CI verde e sem threads: pronto'
     Assert-Equal 'erro' (Get-AuditReady -Fail) 'gh sem credencial: erro, não pronto'
     Assert-Equal 'False' (Get-AuditReady) 'nenhum check: não pronto'
+    Assert-Equal 'False' (Get-AuditReady -Checks '[{"name":"gates","status":"COMPLETED","conclusion":"SUCCESS"}]') 'CI que ainda não apareceu na lista: não pronto'
     Assert-Equal 'False' (Get-AuditReady -Checks "[$done,{`"name`":`"flutter`",`"status`":`"IN_PROGRESS`",`"conclusion`":`"`"}]") 'check rodando: não pronto'
-    Assert-Equal 'False' (Get-AuditReady -Checks '[{"name":"build","status":"COMPLETED","conclusion":"FAILURE"}]') 'check vermelho: não pronto'
+    Assert-Equal 'False' (Get-AuditReady -Checks "[$done,{`"name`":`"harness`",`"status`":`"COMPLETED`",`"conclusion`":`"FAILURE`"}]") 'check vermelho: não pronto'
     Assert-Equal 'False' (Get-AuditReady -Checks "[$done]" -Threads '[{"isResolved":false,"comments":{"nodes":[{"author":{"login":"coderabbitai"},"body":"Bug aqui","path":"a.cs","url":"u"}]}}]') 'thread aberta: não pronto'
 } finally { Remove-Item function:global:gh -ErrorAction SilentlyContinue }
 

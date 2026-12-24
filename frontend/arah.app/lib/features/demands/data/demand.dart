@@ -114,6 +114,28 @@ class Demand {
   }
 }
 
+/// Contraproposta de quem pediu, esperando a resposta de quem ofereceu. O que vier nulo não muda na oferta.
+class DemandCounter {
+  const DemandCounter({this.id = '', this.priceCents, this.availability});
+
+  /// Vai na resposta (aceitar ou recusar); vazio enquanto a contraproposta não foi enviada.
+  final String id;
+
+  final int? priceCents;
+  final String? availability;
+
+  static DemandCounter? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final id = json['id']?.toString() ?? '';
+    if (id.isEmpty) return null;
+    return DemandCounter(
+      id: id,
+      priceCents: (json['priceCents'] as num?)?.toInt(),
+      availability: _text(json['availability']),
+    );
+  }
+}
+
 /// Oferta para um pedido (só quem pediu e quem ofereceu veem).
 class DemandOffer {
   const DemandOffer({
@@ -127,6 +149,7 @@ class DemandOffer {
     this.status = 'Pending',
     this.isMine = false,
     this.createdAt,
+    this.counter,
   });
 
   final String id;
@@ -143,6 +166,9 @@ class DemandOffer {
   final String status;
   final bool isMine;
   final DateTime? createdAt;
+
+  /// Contraproposta esperando resposta, se houver.
+  final DemandCounter? counter;
 
   bool get isPending => status == 'Pending';
 
@@ -162,6 +188,7 @@ class DemandOffer {
       status: json['status']?.toString() ?? 'Pending',
       isMine: json['isMine'] == true,
       createdAt: DateTime.tryParse(json['createdAtUtc']?.toString() ?? ''),
+      counter: DemandCounter.fromJson(json['counter']),
     );
   }
 }

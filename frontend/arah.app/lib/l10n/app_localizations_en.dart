@@ -3634,6 +3634,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String get demandWithdrawnMsg => 'You withdrew your offer.';
 
   @override
+  String get demandCounter => 'Counter-offer';
+
+  @override
+  String get demandCounterTitle => 'Make a counter-offer';
+
+  @override
+  String demandCounterHint(String name) {
+    return 'Tell $name what price or time would work better. Whatever you leave blank stays the same.';
+  }
+
+  @override
+  String demandCounterWhenHint(String name) {
+    return 'Tell $name when would work better.';
+  }
+
+  @override
+  String get demandCounterPriceLabel => 'New price';
+
+  @override
+  String get demandCounterWhenLabel => 'When would work better';
+
+  @override
+  String get demandCounterSend => 'Send counter-offer';
+
+  @override
+  String get demandCounterNothing => 'Say what changes.';
+
+  @override
+  String demandCounterWaiting(String terms) {
+    return 'Your counter-offer: $terms. Waiting for a reply.';
+  }
+
+  @override
+  String demandCounterReceived(String name, String terms) {
+    return 'Counter-offer from $name: $terms';
+  }
+
+  @override
+  String get demandCounterAccept => 'Accept counter-offer';
+
+  @override
+  String get demandCounterDecline => 'Keep as is';
+
+  @override
+  String get demandCounterSentMsg => 'Counter-offer sent.';
+
+  @override
+  String get demandCounterAcceptedMsg =>
+      'It is a deal. Settle the details by message.';
+
+  @override
+  String get demandCounterDeclinedMsg =>
+      'Counter-offer declined. What you offered still stands.';
+
+  @override
   String get offerStatusWithdrawnOther => 'Withdrawn';
 
   @override

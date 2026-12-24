@@ -9,9 +9,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
-### Alterado — Índice de docs vem no próprio PR (2026-12-24)
+### Adicionado — Demandas: contraproposta no app (FASE19) (2026-12-24)
 
-- O workflow `Agents Docs Index` deixa de gravar direto na `main` e passa a conferir o índice no PR; se faltar atualizar, falha e diz o comando. O índice perdeu a data de geração e ganhou ordem fixa, para o mesmo conteúdo gerar sempre o mesmo arquivo.
+- Quem pediu toca em "Contrapropor" numa oferta em aberto e diz outro valor, outro "quando", ou os dois. Em ofertas ("ofereço") e trocas, só o "quando".
+- Quem ofereceu vê a contraproposta na própria oferta e aceita (fica combinado) ou mantém como está.
+- Prints das jornadas: entra o pedido com contraproposta (18 telas).
 
 ### Adicionado — Demandas: contraproposta dentro da oferta, na API (FASE19) (2026-12-24)
 
@@ -27,6 +29,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 ### Alterado — Merge humano, salvo exceções explicitadas (2026-12-24)
 
 - `AGENTS.md` passa a listar as exceções ao merge humano em `main`, sempre dadas por escrito pelo titular. CI verde e apontamentos tratados continuam obrigatórios; produção e mudanças nas próprias regras de merge ficam fora.
+
+### Alterado — Índice de docs vem no próprio PR (2026-12-24)
+
+- O workflow `Agents Docs Index` deixa de gravar direto na `main` e passa a conferir o índice no PR; se faltar atualizar, falha e diz o comando. O índice perdeu a data de geração e ganhou ordem fixa, para o mesmo conteúdo gerar sempre o mesmo arquivo.
 
 ### Corrigido — Gates que davam verde sem verificar (2026-12-24)
 

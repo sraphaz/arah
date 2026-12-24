@@ -3642,6 +3642,61 @@ class AppLocalizationsPt extends AppLocalizations {
   String get demandWithdrawnMsg => 'Você desistiu da oferta.';
 
   @override
+  String get demandCounter => 'Contrapropor';
+
+  @override
+  String get demandCounterTitle => 'Fazer contraproposta';
+
+  @override
+  String demandCounterHint(String name) {
+    return 'Diga a $name o valor ou o dia que seria melhor. O que ficar em branco não muda.';
+  }
+
+  @override
+  String demandCounterWhenHint(String name) {
+    return 'Diga a $name quando seria melhor.';
+  }
+
+  @override
+  String get demandCounterPriceLabel => 'Novo valor';
+
+  @override
+  String get demandCounterWhenLabel => 'Quando seria melhor';
+
+  @override
+  String get demandCounterSend => 'Enviar contraproposta';
+
+  @override
+  String get demandCounterNothing => 'Diga o que muda.';
+
+  @override
+  String demandCounterWaiting(String terms) {
+    return 'Sua contraproposta: $terms. Esperando resposta.';
+  }
+
+  @override
+  String demandCounterReceived(String name, String terms) {
+    return 'Contraproposta de $name: $terms';
+  }
+
+  @override
+  String get demandCounterAccept => 'Aceitar contraproposta';
+
+  @override
+  String get demandCounterDecline => 'Manter como está';
+
+  @override
+  String get demandCounterSentMsg => 'Contraproposta enviada.';
+
+  @override
+  String get demandCounterAcceptedMsg =>
+      'Está combinado. Acertem os detalhes por mensagem.';
+
+  @override
+  String get demandCounterDeclinedMsg =>
+      'Contraproposta recusada. O que você ofereceu continua valendo.';
+
+  @override
   String get offerStatusWithdrawnOther => 'Retirada';
 
   @override

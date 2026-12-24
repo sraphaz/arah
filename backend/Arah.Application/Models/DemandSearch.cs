@@ -34,8 +34,8 @@ public sealed record DemandSearch(
         if (category is null && neededWithinDays is null && minBudgetCents is null && maxBudgetCents is null)
             return (null, null);
 
-        // Um dia de folga: o prazo "hoje" vale até o fim do dia em qualquer fuso do Brasil.
-        DateTime? from = neededWithinDays is null ? null : nowUtc.AddDays(-1);
+        // Só o que ainda não venceu. O app grava o prazo como o fim do dia escolhido, no fuso da pessoa.
+        DateTime? from = neededWithinDays is null ? null : nowUtc;
         DateTime? until = neededWithinDays is null ? null : nowUtc.AddDays(neededWithinDays.Value);
         return (new DemandSearch(category, from, until, minBudgetCents, maxBudgetCents), null);
     }

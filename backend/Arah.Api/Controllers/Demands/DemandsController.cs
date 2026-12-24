@@ -41,7 +41,7 @@ public sealed class DemandsController : ControllerBase
     /// <summary>
     /// Pedidos abertos do território, mais recentes primeiro (<c>scope=mine</c>: os meus, de todo status).
     /// Query: territoryId, scope (open|mine), kind (Item|Service), direction (Need|Offer|Trade: procuro|ofereço|troco; sem direção, pedidos e ofertas),
-    /// category (igual, sem diferenciar maiúsculas), neededWithinDays (1 a 365), minBudgetCents, maxBudgetCents
+    /// category (igual, sem diferenciar maiúsculas), neededWithinDays (1 a 365, só prazos ainda não vencidos), minBudgetCents, maxBudgetCents
     /// (pedido sem prazo ou sem valor fica de fora quando o filtro é usado), pageNumber, pageSize (até 50).
     /// </summary>
     [HttpGet]

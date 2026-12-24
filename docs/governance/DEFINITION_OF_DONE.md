@@ -19,12 +19,12 @@ abaixo. O objetivo é garantir que "está tudo funcionando" com **evidência**, 
 | 2 | Testes verdes | Log de `dotnet test` (inclui `Arah.Tests.Modules.*` das áreas tocadas) |
 | 3 | AC ↔ teste | Cada `acceptance.id` da spec tem teste que o cobre (ver §2) |
 | 4 | Teste de integração HTTP | Todo endpoint novo/alterado tem teste via `WebApplicationFactory` |
-| 5 | Parecer de domínio endereçado | `.cursor/domain-review.md` (local) e/ou comentário `arah-domain-consult` no PR |
+| 5 | Parecer de domínio endereçado | `.cursor/domain-review.md` (local) ou itens de "Validar" em `.agents/domain/` |
 | 6 | Doc-sync | CHANGELOG, STATUS_FASES, `docs/backlog-api/FASE*`, spec no **mesmo PR** |
 | 7 | Sem secrets / sem cor hardcoded / nomenclatura | Gate `code-review` + revisão QA |
 | 8 | Harness SDD verde (fases S0+) | Artifact `harness-report.json` |
 
-> Um item que não comprova os 8 gates **não** recebe `ready-for-merge`.
+> Um item que não comprova os 8 gates **não** deve ser mergeado.
 
 ---
 
@@ -47,7 +47,7 @@ Cada critério de aceite da spec (`docs/specs/**/*.spec.yaml`) deve ser rastreá
 "Evidência" = artefato verificável anexado ao PR ou à issue da fase:
 
 - Saída de `dotnet test` / `harness-report.json` (spec-harness).
-- Comentário(s) de parecer de domínio (`arah-domain-consult`) publicados no PR.
+- Seção "Pareceres endereçados" do PR, quando toca código de domínio.
 - Para fluxos com UI: screenshot ou gravação (PR template §📸).
 - Para E2E de infraestrutura (piloto): saída de `scripts/provision/verify-pilot-instance.ps1`.
 
@@ -60,10 +60,9 @@ Os agentes de domínio agem **a cada interação, sem acionamento manual**:
 - **Local (Cursor)**: hook `stop` (`.cursor/hooks.json`) executa
   `scripts/agents/domain-autoreview.ps1`, resolve a coreografia
   (`.agents/choreography.yaml`) e gera pareceres em `.cursor/domain-review.md`.
-- **CI (PR)**: `agents.yml` publica os pareceres como comentários
-  (`post-domain-consult.ps1 -PostComment`) em todo `opened`/`synchronize`.
+- **CI**: não publica pareceres em PR (desde 2026-12-24).
 
-Cada item de "Validar no PR" do parecer deve ser resolvido antes do merge (gate #5).
+Cada item de "Validar no PR" aplicável do parecer deve ser resolvido antes do merge (gate #5).
 
 ---
 
@@ -87,7 +86,7 @@ documentado; novos itens não podem reduzir a cobertura da área que tocam.
 - [ ] Build Release + testes verdes (com Arah.Tests.Modules.* afetados)
 - [ ] Cada AC da spec tem teste (unit + integração HTTP p/ endpoint)
 - [ ] Evidência anexada (test output / harness-report.json / screenshot)
-- [ ] Pareceres de domínio publicados e itens de "Validar" resolvidos
+- [ ] Itens de "Validar" dos domínios tocados resolvidos
 - [ ] Doc-sync no mesmo PR (CHANGELOG, STATUS_FASES, FASE*, spec)
 - [ ] Sem secrets; sem cor hardcoded; nomenclatura território/items
 ```

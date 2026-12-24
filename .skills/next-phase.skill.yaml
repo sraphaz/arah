@@ -1,6 +1,6 @@
 id: next-phase
 description: |
-  Após merge em main, abre issue Agent Task para a próxima fase desbloqueada em PHASE_QUEUE.yaml.
+  Abre issue Agent Task para a próxima fase desbloqueada em PHASE_QUEUE.yaml. Rodada à mão.
 inputs:
   dry_run: boolean
 run:

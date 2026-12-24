@@ -389,7 +389,7 @@ Implementar $($Item.title) conforme documento de fase e critérios de aceite.
 - [ ] ``run-tests`` passa na área afetada
 - [ ] ``sync-docs`` aplicado
 - [ ] Apontamentos de bots resolvidos no PR
-- [ ] Merge humano após ``ready-for-merge``
+- [ ] Merge humano com CI verde e apontamentos respondidos
 
 ### Guardrails
 - [ ] Sem merge automático

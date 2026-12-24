@@ -12,17 +12,18 @@ param(
 $ErrorActionPreference = 'Stop'
 $ScriptDir = $PSScriptRoot
 
-$auditJson = & (Join-Path $ScriptDir 'address-bot-review.ps1') -PrNumber $PrNumber -Json | Out-String
-$audit = ($auditJson -split "`n" | Where-Object { $_ -match '^\s*\{' }) -join "`n" | ConvertFrom-Json
+$audit = & (Join-Path $ScriptDir 'address-bot-review.ps1') -PrNumber $PrNumber -Json | Out-String | ConvertFrom-Json
 
 $gatesOk = $true
 try {
+    $global:LASTEXITCODE = 0
     & (Join-Path $ScriptDir 'run-gates.ps1') -Gate qa 2>&1 | Out-Null
+    if ($LASTEXITCODE -ne 0) { $gatesOk = $false }
 } catch {
     $gatesOk = $false
 }
 
-$ready = [bool]$audit.ready -and ($audit.failed_checks.Count -eq 0) -and (-not [bool]$audit.bots_pending)
+$ready = [bool]$audit.ready -and $gatesOk
 $result = [ordered]@{
     pr              = $PrNumber
     ci_ready        = $audit.ci_ready
@@ -32,11 +33,13 @@ $result = [ordered]@{
     gates_local     = $gatesOk
     ready_for_merge = $ready
     recommendation  = if ($ready) {
-        'Adicionar label ready-for-merge; humano pode mergear após revisão final.'
+        'CI verde e sem thread de bot aberta; confira o corpo das revisões antes do merge.'
     } elseif ($audit.bots_pending) {
         'Resolver threads inline de bots de review (CodeRabbit/Bugbot/…) antes do merge.'
+    } elseif (-not $audit.ci_ready) {
+        $audit.message
     } else {
-        'Corrigir checks falhos antes do merge.'
+        'Corrigir os gates locais (run-gates.ps1 -Gate qa) antes do merge.'
     }
 }
 

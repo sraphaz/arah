@@ -6,7 +6,7 @@
 
   Não injeta followup_message: o parecer é consumido pela rule escopada
   (.cursor/rules/domain-agents-autonomy.mdc) quando arquivos de domínio estão
-  em contexto, e pelo CI (agents.yml) que publica comentários no PR.
+  em contexto.
   Isso evita turnos extras de modelo a cada interação (custo de API).
 
   Fail-open: qualquer erro resulta em '{}' (não bloqueia nem interrompe o fluxo).

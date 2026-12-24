@@ -95,6 +95,43 @@ Assert-True (-not (Test-PhaseQueueItemEligibleForNextPhase -Item @{ id = 'TI-1' 
 Assert-True (-not (Test-PhaseQueueItemEligibleForNextPhase -Item @{ id = 'dod-retrofit'; kind = 'maintenance' })) 'maintenance não elegível'
 Assert-True (-not (Test-PhaseQueueItemEligibleForNextPhase -Item @{ id = 'doc-deflation-wave2' })) 'doc-* não elegível'
 
+Write-Host 'coreografia sem regra (#706)'
+$tmpRoute = Join-Path ([IO.Path]::GetTempPath()) ("arah-route-" + [guid]::NewGuid().ToString('N') + '.json')
+try {
+    '{"agent":"flutter","co_agents":["spec-steward"]}' | Set-Content $tmpRoute
+    $choreoOut = & (Join-Path $agentsDir 'choreograph-agents.ps1') -RouteFile $tmpRoute -Trigger 'issues:opened' -Json | Out-String | ConvertFrom-Json
+    Assert-Equal @('flutter', 'spec-steward') @($choreoOut.operational) 'agente principal e co-agente não são colados'
+} finally { Remove-Item $tmpRoute -ErrorAction SilentlyContinue }
+
+Write-Host 'address-bot-review: sem dados não existe pronto'
+$global:fakeGh = @{ fail = $false; checks = '[]'; threads = '[]' }
+function global:gh {
+    $line = $args -join ' '
+    $global:LASTEXITCODE = 0
+    if ($global:fakeGh.fail) { $global:LASTEXITCODE = 4; return }
+    if ($line -like 'repo view*') { return 'dono/repo' }
+    if ($line -like 'pr view*') { return '{"title":"t","state":"OPEN","statusCheckRollup":' + $global:fakeGh.checks + '}' }
+    if ($line -like 'api graphql*') { return '{"data":{"repository":{"pullRequest":{"reviewThreads":{"nodes":' + $global:fakeGh.threads + '}}}}}' }
+    return '[]'
+}
+function Get-AuditReady {
+    param([string]$Checks = '[]', [string]$Threads = '[]', [switch]$Fail)
+    $global:fakeGh = @{ fail = [bool]$Fail; checks = $Checks; threads = $Threads }
+    try { return (& (Join-Path $agentsDir 'address-bot-review.ps1') -PrNumber 1 -Json | Out-String | ConvertFrom-Json).ready }
+    catch { return 'erro' }
+}
+$done = (@('build-test', 'Flutter app', 'Flutter Playwright smoke', 'gates') |
+    ForEach-Object { '{"name":"' + $_ + '","status":"COMPLETED","conclusion":"SUCCESS"}' }) -join ','
+try {
+    Assert-Equal 'True' (Get-AuditReady -Checks "[$done]") 'CI verde e sem threads: pronto'
+    Assert-Equal 'erro' (Get-AuditReady -Fail) 'gh sem credencial: erro, não pronto'
+    Assert-Equal 'False' (Get-AuditReady) 'nenhum check: não pronto'
+    Assert-Equal 'False' (Get-AuditReady -Checks '[{"name":"gates","status":"COMPLETED","conclusion":"SUCCESS"}]') 'CI que ainda não apareceu na lista: não pronto'
+    Assert-Equal 'False' (Get-AuditReady -Checks "[$done,{`"name`":`"flutter`",`"status`":`"IN_PROGRESS`",`"conclusion`":`"`"}]") 'check rodando: não pronto'
+    Assert-Equal 'False' (Get-AuditReady -Checks "[$done,{`"name`":`"harness`",`"status`":`"COMPLETED`",`"conclusion`":`"FAILURE`"}]") 'check vermelho: não pronto'
+    Assert-Equal 'False' (Get-AuditReady -Checks "[$done]" -Threads '[{"isResolved":false,"comments":{"nodes":[{"author":{"login":"coderabbitai"},"body":"Bug aqui","path":"a.cs","url":"u"}]}}]') 'thread aberta: não pronto'
+} finally { Remove-Item function:global:gh -ErrorAction SilentlyContinue }
+
 Write-Host ''
 Write-Host "Resultado: $pass ok, $fail falha(s)"
 if ($fail -gt 0) { exit 1 }

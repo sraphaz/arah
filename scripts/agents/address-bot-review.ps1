@@ -5,7 +5,10 @@
 
   Conta como pendente:
   - Threads inline NÃO resolvidas de bots de review (CodeRabbit, Bugbot, Codex, etc.)
-  - Checks CI falhando
+  - Checks CI falhando ou ainda rodando
+  - Checks que rodam em todo PR e ainda não apareceram (ver $expectedChecks)
+
+  Se o GitHub não responder, o script falha: sem dados não existe "pronto".
 
   NÃO conta (ruído de sinalização Arah):
   - Comentários arah-domain-consult / arah-agent-activity / arah-orchestrator
@@ -46,8 +49,10 @@ function Test-ReviewBotAuthor {
 Push-Location $Root
 try {
     $repo = gh repo view --json nameWithOwner -q .nameWithOwner
+    if ($LASTEXITCODE -ne 0 -or -not $repo) { throw 'gh não conseguiu ler o repositório (credencial?): auditoria não rodou' }
     $owner, $name = $repo -split '/'
     $pr = gh pr view $PrNumber --json title,state,headRefName,baseRefName,statusCheckRollup | ConvertFrom-Json
+    if ($LASTEXITCODE -ne 0 -or -not $pr) { throw "gh não conseguiu ler o PR #${PrNumber}: auditoria não rodou" }
 
     $botItems = @()
     $ignoredSignal = 0
@@ -70,6 +75,7 @@ query($owner:String!,$name:String!,$n:Int!){
 }
 '@
     $threadsJson = gh api graphql -f query=$gq -F owner=$owner -F name=$name -F n=$PrNumber 2>$null
+    if ($LASTEXITCODE -ne 0) { $threadsJson = $null }
     if ($threadsJson) {
         $threadsData = $threadsJson | ConvertFrom-Json
         $nodes = @($threadsData.data.repository.pullRequest.reviewThreads.nodes)
@@ -96,6 +102,7 @@ query($owner:String!,$name:String!,$n:Int!){
     # Fallback: review comments da API REST se GraphQL falhar / vazio e ainda houver inline
     if ($botItems.Count -eq 0 -and -not $threadsJson) {
         $reviewComments = gh api "repos/$repo/pulls/$PrNumber/comments" --paginate 2>$null | ConvertFrom-Json
+        if ($LASTEXITCODE -ne 0) { throw 'gh não conseguiu ler os apontamentos: auditoria não rodou' }
         if (-not $reviewComments) { $reviewComments = @() }
         if ($reviewComments -isnot [array]) { $reviewComments = @($reviewComments) }
         foreach ($c in $reviewComments) {
@@ -115,6 +122,7 @@ query($owner:String!,$name:String!,$n:Int!){
 
     # Issue comments: só Dependabot/CodeRabbit com alerta acionável — nunca github-actions Arah
     $issueComments = gh api "repos/$repo/issues/$PrNumber/comments" --paginate 2>$null | ConvertFrom-Json
+    if ($LASTEXITCODE -ne 0) { throw 'gh não conseguiu ler os comentários: auditoria não rodou' }
     if (-not $issueComments) { $issueComments = @() }
     if ($issueComments -isnot [array]) { $issueComments = @($issueComments) }
     foreach ($c in $issueComments) {
@@ -137,8 +145,13 @@ query($owner:String!,$name:String!,$n:Int!){
     }
 
     $failedChecks = @()
+    $pendingChecks = @()
     if ($pr.statusCheckRollup) {
         foreach ($check in $pr.statusCheckRollup) {
+            if (($check.status -and $check.status -ne 'COMPLETED') -or $check.state -in @('PENDING', 'EXPECTED')) {
+                $pendingChecks += $(if ($check.name) { $check.name } else { $check.context })
+                continue
+            }
             if ($check.conclusion -and $check.conclusion -notin @('SUCCESS', 'NEUTRAL', 'SKIPPED')) {
                 $failedChecks += $check.name
             } elseif ($check.state -and $check.state -notin @('SUCCESS', 'SKIPPED')) {
@@ -162,7 +175,12 @@ query($owner:String!,$name:String!,$n:Int!){
         } catch { }
     }
 
-    $ciReady = ($failedChecks.Count -eq 0)
+    # Check que ainda não foi criado não aparece na lista. Estes rodam em todo PR
+    # (ci.yml e agents-gates.yml); se um job mudar de nome, atualize aqui.
+    $expectedChecks = @('build-test', 'Flutter app', 'Flutter Playwright smoke', 'gates')
+    $seenChecks = @($pr.statusCheckRollup | Where-Object { $_ } | ForEach-Object { if ($_.name) { $_.name } else { $_.context } })
+    $missingChecks = @($expectedChecks | Where-Object { $seenChecks -notcontains $_ })
+    $ciReady = ($missingChecks.Count -eq 0 -and $failedChecks.Count -eq 0 -and $pendingChecks.Count -eq 0)
     $botsPending = ($botItems.Count -gt 0)
 
     $result = [ordered]@{
@@ -173,11 +191,17 @@ query($owner:String!,$name:String!,$n:Int!){
         bot_items          = $botItems
         ignored_signal     = $ignoredSignal
         failed_checks      = $failedChecks
+        pending_checks     = $pendingChecks
+        missing_checks     = $missingChecks
         ci_ready           = $ciReady
         bots_pending       = $botsPending
         ready              = ($ciReady -and -not $botsPending)
-        message            = if (-not $ciReady) {
+        message            = if ($failedChecks.Count -gt 0) {
             "CI/checks falhando: $($failedChecks -join ', ')"
+        } elseif ($pendingChecks.Count -gt 0) {
+            "CI ainda rodando: $($pendingChecks -join ', ')"
+        } elseif ($missingChecks.Count -gt 0) {
+            "CI ainda não começou: $($missingChecks -join ', ')"
         } elseif ($botsPending) {
             "$($botItems.Count) thread(s)/alerta(s) de bot de review — resolver/responder antes do merge (ignorados $ignoredSignal sinalizações Arah)"
         } else {
@@ -194,6 +218,7 @@ query($owner:String!,$name:String!,$n:Int!){
 
     if ($failedChecks.Count -gt 0) { exit 2 }
     if ($botsPending) { exit 3 }
+    if (-not $ciReady) { exit 4 }
     exit 0
 } finally {
     Pop-Location

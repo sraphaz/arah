@@ -133,17 +133,17 @@ try {
         Add-Commit 'c.txt' 'versão do outro' 'outro lado'
         New-Branch 'merge-conflito'
         Add-Commit 'c.txt' 'versão daqui' 'este lado'
-        git -C $repo merge -q outro 2>&1 | Out-Null
+        git -C $repo merge -q outro | Out-Null
         Add-Commit 'c.txt' "token: $fake" 'merge com chave'
         Assert-True (-not (Test-Scan)) 'chave na resolução de conflito falha'
         New-Branch 'merge-limpo'
         Add-Commit 'd.txt' 'texto comum' 'este lado'
-        git -C $repo merge -q --no-commit --no-ff outro 2>&1 | Out-Null
+        git -C $repo merge -q --no-commit --no-ff outro | Out-Null
         Add-Commit 'd.txt' "token: $fake" 'merge com chave escondida'
         Assert-True (-not (Test-Scan)) 'chave posta em merge sem conflito falha'
         New-Branch 'merge-comum'
         Add-Commit 'd.txt' 'texto comum' 'este lado'
-        git -C $repo merge -q --no-ff -m 'merge comum' outro 2>&1 | Out-Null
+        git -C $repo merge -q --no-ff -m 'merge comum' outro | Out-Null
         Assert-True (Test-Scan) 'merge sem segredo passa'
 
         Assert-True (-not (Test-Scan -Base 'nao-existe')) 'base inexistente falha em vez de passar'

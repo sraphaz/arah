@@ -6,14 +6,14 @@
 - [ ] **Todo apontamento de bot** resolvido ou respondido explicitamente
 - [ ] CI verde (build, testes, Agents Gates, CodeQL, **spec-harness** se SDD)
 - [ ] **Spec-Id** presente e spec válida quando `Arah.Core` ou `docs/specs/` no PR
-- [ ] Label `ready-for-merge` só quando `pr-ready` passa
+- [ ] `pr-ready` passa e o corpo de cada revisão foi lido
 - [ ] **Merge continua humano** (`no_merge: true`)
 
 ### Skills
 1. `address-bot-review`
 2. `spec-validate` / `harness-run` (paths SDD/Core)
 3. `code-review` (orientativo)
-4. `next-phase` (após merge em `main`)
+4. `next-phase` (manual, após merge em `main`)
 
 ### Referência
 - [.agents/templates/bot-review-checklist.md](../templates/bot-review-checklist.md)

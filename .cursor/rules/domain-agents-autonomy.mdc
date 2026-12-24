@@ -8,8 +8,8 @@ alwaysApply: false
 
 Os agentes de domínio se comunicam de forma **passiva, por arquivo**: o hook `stop`
 (`.cursor/hooks.json` → `.cursor/hooks/domain-review.ps1`) grava os pareceres em
-`.cursor/domain-review.md` sem gerar turnos extras de modelo. No CI, os pareceres
-são publicados como comentários no PR (`agents.yml`).
+`.cursor/domain-review.md` sem gerar turnos extras de modelo. O CI não publica
+pareceres no PR.
 
 **Antes de concluir uma tarefa que tocou código de domínio**, leia
 `.cursor/domain-review.md` (se existir e for recente) e endereça os itens de

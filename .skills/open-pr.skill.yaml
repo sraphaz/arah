@@ -8,9 +8,9 @@ steps:
   - git checkout -b "agent/{id}-{slug}"
   - git push -u origin HEAD
   - gh pr create --title "{title}" --body-file .agents/templates/pr-body.md
-  - Preencher seção "Pareceres endereçados" (DomainId + evidência) após Orchestrate
-  - Resolver threads inline de review bots; sinalização Arah não bloqueia sozinha
+  - Preencher seção "Pareceres endereçados" (DomainId + evidência) se o PR toca código de domínio
+  - Resolver ou responder threads e corpo das revisões de bots
 guardrails:
   - never_push_main
   - require_issue_link
-  - require_pareceres_endereçados
+  - require_pareceres_endereçados_quando_dominio

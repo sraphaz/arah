@@ -95,15 +95,15 @@ Esta infraestrutura **precede** a FASE52 (CI/CD) e os épicos de sustentação (
 | Artefato | Caminho |
 |----------|---------|
 | Agente | [pr-steward.agent.yaml](../../.agents/pr-steward.agent.yaml) |
-| Workflow | [agents-pr-steward.yml](../../.github/workflows/agents-pr-steward.yml) |
+| Workflow | Removido em 2026-12-24: marcava todo PR como pronto ([por quê](AGENT_PR_FLOW_INTEGRITY.md)) |
 | Fila de fases | [PHASE_QUEUE.yaml](../_meta/PHASE_QUEUE.yaml) |
 | Checklist bots | [bot-review-checklist.md](../../.agents/templates/bot-review-checklist.md) |
 | Scripts | [address-bot-review.ps1](../../scripts/agents/address-bot-review.ps1), [pr-ready.ps1](../../scripts/agents/pr-ready.ps1), [post-pr-graph.ps1](../../scripts/agents/post-pr-graph.ps1), [next-phase.ps1](../../scripts/agents/next-phase.ps1) |
 | Skills | [address-bot-review.skill.yaml](../../.skills/address-bot-review.skill.yaml), [next-phase.skill.yaml](../../.skills/next-phase.skill.yaml) |
 
 **Comportamento:**
-- Em cada PR: audita bots, posta checklist, label `ready-for-merge` só se CI verde **e** zero apontamentos de bot.
-- Após push em `main`: `next-phase.ps1` abre issue `[Agent]` da próxima fase desbloqueada na fila.
+- Manual: `bot-review` e `pr-ready` conferem checks e threads; falham se o GitHub não responder ou se houver check pendente.
+- Manual: `next-phase` abre issue `[Agent]` da próxima fase desbloqueada na fila.
 - Merge continua **humano** (`guardrails.no_merge: true` no manifest), salvo [exceção explícita](../../AGENTS.md#exceções-ao-merge-humano).
 
 ### PR 9 — Visibilidade e conduta dos agentes
@@ -119,7 +119,7 @@ Esta infraestrutura **precede** a FASE52 (CI/CD) e os épicos de sustentação (
 | FASE52 smoke | [cd.yml](../../.github/workflows/cd.yml) job `smoke-test-api` |
 
 **Onde ver a ação do agente:**
-1. Comentário na issue/PR (`<!-- arah-agent-activity:{id} -->`)
+1. Comentário na issue (`<!-- arah-agent-activity:{id} -->`)
 2. Artifact no run do workflow **Agents Orchestrate**
 3. Step summary no CD (Release Agent)
 4. CLI: `arah-agents activate -Agent … -Issue N`
@@ -147,12 +147,10 @@ pwsh ./scripts/agents/tests/post-pr-graph.tests.ps1
 
 **Agent Graph**: formaliza o grafo operacional (agentes ↔ skills ↔ rules ↔ paths
 ↔ domínios ↔ specs ↔ harnesses ↔ guardrails ↔ workflows ↔ gates) como artefato
-auditável. Fonte inicial: `.agents/choreography.yaml`. No PR, o Orchestrate
-publica `<!-- arah-pr-graph -->` (`post-pr-graph.ps1`). Ver
+auditável. Fonte inicial: `.agents/choreography.yaml`. Ver
 [AGENT_GRAPH.md](AGENT_GRAPH.md).
 
-**Integridade do fluxo no PR** (publicação vs execução, filtro steward P0,
-pareceres endereçados, checklist dinâmico): [AGENT_PR_FLOW_INTEGRITY.md](AGENT_PR_FLOW_INTEGRITY.md) (v1.1).
+**O que roda no PR e o que conferir antes do merge**: [AGENT_PR_FLOW_INTEGRITY.md](AGENT_PR_FLOW_INTEGRITY.md).
 
 Labels GitHub (uma vez): `./scripts/agents/arah-agents.ps1 ensure-labels`
 
@@ -202,8 +200,8 @@ Labels GitHub (uma vez): `./scripts/agents/arah-agents.ps1 ensure-labels`
 | Domain agents (paths) | [.agents/domain/](../../.agents/domain/) — `scope.paths` + `autonomy: consult_post` |
 
 **Comportamento:**
-- Todo PR: regra `pr-always` aciona **qa** + **pr-steward**; com `-ExecuteAutonomy` no CI, skills das regras matched são invocadas.
-- PR com Marketplace → parecer `mercado-economia`; Core → `control-plane` + `architecture-review`.
+- Desde 2026-12-24 a coreografia não roda em PR; vale para issues e para o uso local.
+- Mudança em Marketplace → parecer `mercado-economia`; Core → `control-plane` + `architecture-review`.
 - Craft (projetar/desenvolver/testar): regras `craft-backend`/`craft-flutter`/`craft-web` acionam `backend`/`flutter`/`web` (e `solutions-architect` no backend) invocando `craft-review`; `qa` também invoca no `pr-always`.
 - `orchestrate` enriquece `route.json` com bloco `choreography` (regras + domínios).
 - CLI: `arah-agents choreograph`, `skill -Skill likec4-export`.
@@ -216,11 +214,10 @@ Labels GitHub (uma vez): `./scripts/agents/arah-agents.ps1 ensure-labels`
 | Autoreview | [domain-autoreview.ps1](../../scripts/agents/domain-autoreview.ps1) |
 | Rule (escopada por glob) | [.cursor/rules/domain-agents-autonomy.mdc](../../.cursor/rules/domain-agents-autonomy.mdc) |
 | Definition of Done | [docs/governance/DEFINITION_OF_DONE.md](../governance/DEFINITION_OF_DONE.md) |
-| CI publica pareceres | [agents.yml](../../.github/workflows/agents.yml) (step "Publish domain agent pareceres") |
 
 **Comportamento:**
 - **Local**: hook `stop` roda o autoreview sobre o `git diff` a cada interação; gera pareceres em `.cursor/domain-review.md` (idempotente por conjunto de mudanças). Desde o PR 14 **não injeta `followup_message`** — comunicação passiva por arquivo.
-- **CI**: em todo PR, os `domain_consults` da coreografia são publicados como comentários `arah-domain-consult` (não apenas listados).
+- **CI**: os pareceres deixaram de ser publicados em PR em 2026-12-24.
 - Cobertura de paths ampliada (Financial, Application/Services/Marketplace, Items) e matcher de glob corrigido para `**` em qualquer posição.
 
 ### PR 14 — Contexto em camadas + comunicação passiva (otimização de consumo de API) (2026-07-02)

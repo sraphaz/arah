@@ -223,8 +223,7 @@ $workflowRoles = @{
     'agents-validate.yml'   = 'Valida manifests de agentes/skills'
     'spec-harness.yml'      = 'Valida specs + roda harness SDD'
     'agents-gates.yml'      = 'Gates qa/security/release'
-    'agents-pr-steward.yml' = 'PR Steward: bots + ready-for-merge'
-    'agents.yml'            = 'Orquestração + pareceres de domínio'
+    'agents.yml'            = 'Roteamento de issues para agentes'
     'ci.yml'                = 'Build + testes'
 }
 $workflows = @()
@@ -238,9 +237,9 @@ if (Test-Path $WorkflowsDir) {
 # --- 9) ReviewGates ----------------------------------------------------------
 $reviewGates = @(
     [ordered]@{ id = 'ci';           kind = 'automated'; description = 'CI verde obrigatório (ci.yml + agents-gates.yml)' },
-    [ordered]@{ id = 'qa';           kind = 'automated'; description = 'QA ativado pela rule pr-always' },
+    [ordered]@{ id = 'qa';           kind = 'automated'; description = 'Gates de QA em agents-gates.yml' },
     [ordered]@{ id = 'bot-review';   kind = 'bot';       description = 'Apontamentos de bots resolvidos (CodeRabbit, CodeQL, ...)' },
-    [ordered]@{ id = 'pr-steward';   kind = 'automated'; description = 'Aplica ready-for-merge só com gates OK' },
+    [ordered]@{ id = 'pr-steward';   kind = 'manual';    description = 'Conferência antes do merge: bot-review e pr-ready' },
     [ordered]@{ id = 'human-review'; kind = 'human';     description = 'Merge humano obrigatório (guardrail no_merge)' }
 )
 

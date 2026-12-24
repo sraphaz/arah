@@ -20,7 +20,7 @@ Validação da estratégia vs mercado: [docs/ops/AGENT_STRATEGY_VALIDATION.md](.
 | [flutter.agent.yaml](flutter.agent.yaml) | Flutter | App mobile |
 | [web.agent.yaml](web.agent.yaml) | Web | Wiki, portal, devportal |
 | [qa.agent.yaml](qa.agent.yaml) | QA / Review | Qualidade em todo PR |
-| [pr-steward.agent.yaml](pr-steward.agent.yaml) | PR Steward | Bots, ready-for-merge, next-phase |
+| [pr-steward.agent.yaml](pr-steward.agent.yaml) | PR Steward | Conferência manual antes do merge (`bot-review`, `pr-ready`) |
 | [spec-steward.agent.yaml](spec-steward.agent.yaml) | Spec Steward | Specs SDD + harness |
 | [solutions-architect.agent.yaml](solutions-architect.agent.yaml) | Solutions Architect | ADRs, Clean Architecture, LikeC4 |
 | [release.agent.yaml](release.agent.yaml) | Release / DevOps | CI/CD, versões, IaC |

@@ -129,7 +129,7 @@ gh auth refresh -h github.com -s project,read:project
 ## Fluxo automático (agentes)
 
 ```
-PHASE_QUEUE.yaml → next-phase (pós-merge main) → Issue [Epic] + labels + milestone
+PHASE_QUEUE.yaml → next-phase (manual) → Issue [Epic] + labels + milestone
                 → pr-steward / planner → backlog-to-issue (fase específica)
                 → github-sync.yml (semanal) → phase-status.generated.json
                 → agents.yml (labels area/*) → roteamento de agentes

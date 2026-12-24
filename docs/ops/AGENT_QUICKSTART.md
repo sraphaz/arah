@@ -14,7 +14,7 @@ Nenhum agente mescla em `main`, salvo [exceção explícita](../../AGENTS.md#exc
 
 ```
 Intenção (issue/label) → Orquestrador roteia → Agente + skills → PR
-→ Gates (QA/Security/Design/SDD) + PR Steward (bots) → ready-for-merge → Merge humano (salvo exceção explícita) → next-phase
+→ CI + gates (QA/Security/Design/SDD) + revisores → apontamentos respondidos → Merge humano (salvo exceção explícita)
 ```
 
 ---
@@ -84,11 +84,11 @@ dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj
    `docs/backlog-api/FASE*.md` e a spec (skill `sync-docs`).
 6. **Abra o PR** com `Spec-Id: <id>` no corpo e o checklist do
    [DoD](../governance/DEFINITION_OF_DONE.md) preenchido.
-7. **No PR**: CI roda gates, publica pareceres de domínio como comentários e o `pr-steward`
-   audita bots (CodeRabbit, CodeQL, etc). Todo apontamento de bot deve ser **resolvido ou
-   respondido**. Só então o PR recebe `ready-for-merge`.
-8. **Merge é seu** (humano), salvo [exceção explícita](../../AGENTS.md#exceções-ao-merge-humano). Após merge em `main`, `next-phase` abre a issue da próxima fase
-   desbloqueada em `docs/_meta/PHASE_QUEUE.yaml`.
+7. **No PR**: o CI roda os gates e os revisores (CodeRabbit, Codex, CodeQL, etc.) comentam.
+   Todo apontamento deve ser **resolvido ou respondido**, inclusive os do corpo da revisão.
+   Confira com `./scripts/agents/arah-agents.ps1 pr-ready -PrNumber <N>`.
+8. **Merge é seu** (humano), salvo [exceção explícita](../../AGENTS.md#exceções-ao-merge-humano). Para abrir a issue da próxima fase desbloqueada em
+   `docs/_meta/PHASE_QUEUE.yaml`, rode `next-phase`.
 
 ---
 
@@ -144,8 +144,7 @@ powershell -NoProfile -File scripts/agents/domain-autoreview.ps1 -Force -Json
 
 | Onde | O quê |
 |------|-------|
-| Issue/PR | Comentário `## Agente acionado: …` (`<!-- arah-agent-activity:{id} -->`) |
-| PR | Pareceres `<!-- arah-domain-consult:{id} -->` |
+| Issue | Comentário `## Agente acionado: …` (`<!-- arah-agent-activity:{id} -->`) |
 | Actions → Agents Orchestrate | Artifact `agent-activity-{run_id}.json` |
 | Local | `.cursor/domain-review.md` (gerado pelo hook a cada interação) |
 
@@ -177,7 +176,7 @@ powershell -NoProfile -File scripts/agents/domain-autoreview.ps1 -Force -Json
 
 1. Adicione a fase em `docs/_meta/PHASE_QUEUE.yaml` (com `blocked_by`).
 2. Crie a spec em `docs/specs/phases/` **antes** de qualquer código (spec-before-code).
-3. `next-phase` abrirá a issue automaticamente quando desbloqueada.
+3. Rode `next-phase` para abrir a issue quando desbloqueada.
 
 ---
 

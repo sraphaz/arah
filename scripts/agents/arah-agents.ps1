@@ -467,7 +467,7 @@ Comandos:
   doc-deflate   Arquiva PR/RESUMO/ANALISE da raiz docs/ (wave 1)
   gates         Executa run-gates.ps1 (qa/security/release)
   bot-review    Audita apontamentos de bots em um PR (obrigatório antes merge)
-  pr-ready      Verifica CI + bots; indica ready-for-merge
+  pr-ready      Verifica CI (concluído e verde), threads de bots e gates locais
   pr-graph      Publica comentário <!-- arah-pr-graph --> (agentes/skills/domínios)
   next-phase    Abre issue [Agent] da próxima fase (PHASE_QUEUE.yaml)
   activate      Publica checklist de conduta do agente (issue/PR)

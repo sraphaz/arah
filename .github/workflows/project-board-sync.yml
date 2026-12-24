@@ -66,7 +66,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add .github/phase-status.generated.json
-          git diff --staged --quiet && exit 0
+          git diff --staged --quiet
+          if ($LASTEXITCODE -eq 0) { exit 0 }
           git commit -m "chore(ops): atualizar phase-status.generated.json"
           git pull --rebase origin main
           git push

@@ -27,7 +27,7 @@ pontos (coreografia path-based, pareceres de domínio autônomos, DoD com evidê
 | Guardrails automáticos | Kiro Hooks (test/lint/scan pós-ação) | Hook Cursor `stop` (domain-review) + `run-gates.ps1` (QA/Security/Design/SDD) + CI | ✅ Conforme e mais amplo (gates de design e nomenclatura de domínio) |
 | Orquestração 1 nível | Orquestrador → especialistas, sem hierarquia profunda | `orchestrator` roteia; coreografia co-ativa; consultivos não abrem PR | ✅ Conforme |
 | Permissão mínima | `tools`/paths restritos por subagente | `scope.paths` + `may_code` + `max_diff_files` por manifest | ✅ Conforme |
-| Quality gates pré-merge | CI verde + review humano + bots resolvidos | `pr-steward` exige CI + zero apontamentos de bot → `ready-for-merge`; merge humano | ✅ Conforme |
+| Quality gates pré-merge | CI verde + review humano + bots resolvidos | CI e gates + `pr-ready` manual; merge humano. A etiqueta automática saiu em 2026-12-24 por marcar todo PR como pronto | 🟡 Depende de quem mergeia |
 | Rastreabilidade AC ↔ teste | EARS + testes ligados ao requisito | DoD §2: `covered_by`/naming + harness `dotnet test --filter` + gate automático em `validate-specs.ps1` (DOD-09 ✅) | ✅ Conforme |
 | Specs como docs duráveis | "Specs outlive the code" | Specs permanecem em `docs/specs/` com status | ✅ Conforme (Arah é *spec-anchored*, não apenas *spec-first*) |
 | Cobertura de domínios | Especialista por domínio de negócio | 7 → **11 agentes de domínio** após esta revisão | ✅ Corrigido nesta revisão (ver §3) |
@@ -119,7 +119,7 @@ implementadas em 2026-07-02** (mesmo PR desta validação):
 ### P2 — operação e medição
 
 6. ✅ **Métricas de efetividade dos agentes**: skill `agent-metrics`
-   (`scripts/agents/agent-metrics.ps1`) — PRs por origem, tempo abertura→`ready-for-merge`,
+   (`scripts/agents/agent-metrics.ps1`) — PRs por origem, tempo abertura→merge,
    apontamentos de bot por PR, pareceres de domínio. Rodar mensalmente para calibrar autonomia.
 7. ✅ **Worktrees para tentativas paralelas**: skill `parallel-attempt`
    (`scripts/agents/parallel-attempt.ps1`) — best-of-N (2–5) em worktrees isolados;

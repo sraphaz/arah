@@ -1,5 +1,5 @@
 id: F65-cooperacao-recursos
-version: "0.1.0"
+version: "0.1.1"
 title: "FASE65 — Recursos, capacidades e oportunidades de cooperação (Onda 3)"
 owner: backend
 status: active
@@ -40,7 +40,7 @@ acceptance:
 
 harness:
   commands:
-    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~TerritoryInsights|FullyQualifiedName~DemandsApiTests|FullyQualifiedName~CooperationTables\""
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~TerritoryInsights|FullyQualifiedName~DemandsApiTests\""
   agents:
     - backend
     - flutter

@@ -99,7 +99,7 @@ $skillList
 ``$($manifestPath.Replace($Root + [IO.Path]::DirectorySeparatorChar, '').Replace('\', '/'))``
 
 ---
-_Visível via ``agents.yml`` — artifact ``agent-activity.json``. Merge continua humano._
+_Checklist publicado por script; nenhum modelo analisou esta issue ou PR. Merge continua humano._
 "@
 
 $result = [ordered]@{

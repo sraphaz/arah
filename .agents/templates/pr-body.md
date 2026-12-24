@@ -19,9 +19,9 @@
 - [ ] Sem secrets no diff
 - [ ] PR atômico (&lt; 40 arquivos salvo justificativa)
 
-## Pareceres endereçados (obrigatório)
+## Pareceres endereçados (se o PR toca código de domínio)
 
-<!-- Consumo explícito dos arah-domain-consult / Validar no PR. Sem esta seção o ciclo fica só em sinalização. -->
+<!-- Itens de "Validar" em .agents/domain/<id>.agent.yaml. Sem código de domínio, escreva N/A. -->
 
 | DomainId | Itens relevantes | Como foi atendido (commit / teste / N/A) |
 |----------|------------------|------------------------------------------|
@@ -29,7 +29,7 @@
 
 - [ ] Li os pareceres de domínio aplicáveis ao diff (ignorei domínios fora do escopo, ex.: TI em PR só de billing)
 - [ ] Checklists QA/Security revisados (gates automáticos + julgamento humano)
-- [ ] Threads inline de CodeRabbit/Bugbot resolvidas ou respondidas
+- [ ] Threads e corpo das revisões de CodeRabbit/Codex/Bugbot resolvidos ou respondidos
 
 ## Documentos atualizados
 

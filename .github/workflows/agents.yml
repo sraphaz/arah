@@ -3,8 +3,6 @@ name: Agents Orchestrate
 on:
   issues:
     types: [opened, labeled]
-  pull_request:
-    types: [opened, synchronize]
   workflow_dispatch:
     inputs:
       labels:
@@ -15,44 +13,28 @@ on:
 permissions:
   contents: read
   issues: write
-  pull-requests: write
 
 jobs:
   orchestrate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Collect changed files (PR)
-        if: github.event_name == 'pull_request'
-        id: pr_files
-        run: |
-          files=$(git diff --name-only "${{ github.event.pull_request.base.sha }}...HEAD" | tr '\n' ',' | sed 's/,$//')
-          echo "files=$files" >> "$GITHUB_OUTPUT"
 
       - name: Orchestrate routing
         id: route
         shell: pwsh
         env:
           MANUAL_LABELS: ${{ github.event_name == 'workflow_dispatch' && inputs.labels || '' }}
-          PR_FILES: ${{ steps.pr_files.outputs.files }}
         run: |
           $labels = @()
           if ($env:MANUAL_LABELS) {
             $labels = $env:MANUAL_LABELS -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ }
-          }
-          $changed = @()
-          if ($env:PR_FILES) {
-            $changed = $env:PR_FILES -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ }
           }
           $params = @{
             EventPath     = $env:GITHUB_EVENT_PATH
             Json          = $true
           }
           if ($labels.Count -gt 0) { $params.Labels = $labels }
-          if ($changed.Count -gt 0) { $params.ChangedFiles = $changed }
           & ./scripts/agents/arah-agents.ps1 orchestrate @params | Set-Content -Path route.json -Encoding utf8
           Get-Content route.json
 
@@ -63,14 +45,8 @@ jobs:
           GITHUB_RUN_ID: ${{ github.run_id }}
           GITHUB_SERVER_URL: ${{ github.server_url }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-          PR_FILES: ${{ steps.pr_files.outputs.files }}
         run: |
           $issue = [int]'${{ github.event.issue.number || 0 }}'
-          $pr = [int]'${{ github.event.pull_request.number || 0 }}'
-          $changed = @()
-          if ($env:PR_FILES) {
-            $changed = $env:PR_FILES -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ }
-          }
           $trigger = "${{ github.event_name }}:${{ github.event.action }}"
           $params = @{
             RouteFile  = 'route.json'
@@ -78,57 +54,7 @@ jobs:
             PostComment = $true
           }
           if ($issue -gt 0) { $params.IssueNumber = $issue }
-          if ($pr -gt 0) { $params.PrNumber = $pr }
-          if ($changed.Count -gt 0) { $params.ChangedFiles = $changed }
-          if ($pr -gt 0) { $params.ExecuteAutonomy = $true }
           & ./scripts/agents/run-agent-activation.ps1 @params
-
-      - name: Publish domain agent pareceres (PR)
-        if: github.event_name == 'pull_request'
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_FILES: ${{ steps.pr_files.outputs.files }}
-        run: |
-          $pr = [int]'${{ github.event.pull_request.number || 0 }}'
-          if ($pr -le 0) { Write-Host 'No PR number — skipping domain pareceres'; exit 0 }
-          if (-not (Test-Path 'route.json')) { Write-Host 'No route.json — skipping'; exit 0 }
-          $route = Get-Content route.json -Raw | ConvertFrom-Json
-          $domains = @()
-          if ($route.choreography -and $route.choreography.domain_consults) {
-            $domains = @($route.choreography.domain_consults)
-          }
-          if ($domains.Count -eq 0) { Write-Host 'No domain consults matched for this PR'; exit 0 }
-          $changed = @()
-          if ($env:PR_FILES) {
-            $changed = $env:PR_FILES -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ }
-          }
-          foreach ($d in $domains) {
-            Write-Host "Publishing domain parecer: $d"
-            & ./scripts/agents/post-domain-consult.ps1 -DomainId $d -PrNumber $pr -ChangedFiles $changed -Trigger 'choreography-ci' -PostComment
-          }
-
-      - name: Publish Agent Graph comment (PR)
-        if: github.event_name == 'pull_request'
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_FILES: ${{ steps.pr_files.outputs.files }}
-        run: |
-          $pr = [int]'${{ github.event.pull_request.number || 0 }}'
-          if ($pr -le 0) { Write-Host 'No PR number — skipping pr-graph'; exit 0 }
-          $changed = @()
-          if ($env:PR_FILES) {
-            $changed = $env:PR_FILES -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ }
-          }
-          $params = @{
-            PrNumber    = $pr
-            RouteFile   = 'route.json'
-            PostComment = $true
-            Json        = $true
-          }
-          if ($changed.Count -gt 0) { $params.ChangedFiles = $changed }
-          & ./scripts/agents/post-pr-graph.ps1 @params
 
       - name: Upload agent activity log
         uses: actions/upload-artifact@v4
@@ -202,70 +128,5 @@ jobs:
                 repo: context.repo.repo,
                 issue_number: context.payload.issue.number,
                 body: fullBody
-              });
-            }
-
-      - name: Comment routing on pull request
-        if: github.event_name == 'pull_request'
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const fs = require('fs');
-            const payload = JSON.parse(fs.readFileSync('route.json', 'utf8'));
-            const skills = (payload.skills || []).map(s => `\`${s}\``).join(', ') || '_nenhuma listada_';
-            const pathAgents = payload.path_agents || [];
-            let pathSection = '';
-            if (pathAgents.length > 0) {
-              pathSection = '\n**Agentes por paths alterados:**\n' + pathAgents
-                .map(p => `- \`${p.agent}\` (${(p.files || []).length} arquivo(s))`)
-                .join('\n');
-            }
-            const ch = payload.choreography || {};
-            let choreoSection = '';
-            if (ch.domain_consults && ch.domain_consults.length > 0) {
-              choreoSection += '\n**Pareceres de domínio:** ' + ch.domain_consults.map(d => `\`${d}\``).join(', ');
-            }
-            if (ch.matched_rules && ch.matched_rules.length > 0) {
-              choreoSection += '\n**Regras de coreografia:** ' + ch.matched_rules.map(r => `\`${r}\``).join(', ');
-            }
-            if (ch.operational && ch.operational.length > 0) {
-              choreoSection += '\n**Agentes co-ativados:** ' + ch.operational.map(d => `\`${d}\``).join(', ');
-            }
-            const body = [
-              '<!-- arah-orchestrator -->',
-              '## Orquestrador Arah — PR',
-              '',
-              `**Agente principal:** \`${payload.agent}\` — ${payload.agent_name}`,
-              `**Skills sugeridas:** ${skills}`,
-              pathSection,
-              choreoSection,
-              '',
-              '**QA agent** revisará este PR (checklist em `.agents/qa.agent.yaml`).',
-              '',
-              'Use [.agents/templates/pr-body.md](https://github.com/${{ github.repository }}/blob/main/.agents/templates/pr-body.md) no corpo do PR.',
-              '',
-              '---',
-              '_Automático via `agents.yml`._'
-            ].join('\n');
-
-            const { data: comments } = await github.rest.issues.listComments({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: context.payload.pull_request.number
-            });
-            const existing = comments.find(c => c.body && c.body.includes('<!-- arah-orchestrator -->'));
-            if (existing) {
-              await github.rest.issues.updateComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                comment_id: existing.id,
-                body
-              });
-            } else {
-              await github.rest.issues.createComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: context.payload.pull_request.number,
-                body
               });
             }

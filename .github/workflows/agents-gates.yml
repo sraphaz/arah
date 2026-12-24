@@ -49,6 +49,9 @@ jobs:
             python3 scripts/agents/design_gate_check.py "${changed[@]}"
           fi
 
+      - name: Install gitleaks
+        uses: ./.github/actions/install-gitleaks
+
       - name: Run agent gates
         id: gates
         shell: pwsh

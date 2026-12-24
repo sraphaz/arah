@@ -1,37 +1,24 @@
 name: Agents Docs Index
 
+# A main é protegida: o índice vem no próprio PR, e aqui só se confere.
 on:
-  schedule:
-    - cron: '0 6 * * 1'
-  workflow_dispatch:
-  push:
-    branches: [main]
+  pull_request:
     paths:
       - 'docs/**'
       - 'scripts/agents/generate-docs-index.ps1'
+      - '.github/workflows/agents-docs.yml'
+  workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
   doc-index:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Generate INDEX.generated.md
+        with:
+          persist-credentials: false
+      - name: Check docs/INDEX.generated.md
         shell: pwsh
-        run: ./scripts/agents/arah-agents.ps1 doc-index
-
-      - name: Commit index if changed
-        run: |
-          if git diff --quiet docs/INDEX.generated.md; then
-            echo "No index changes"
-            exit 0
-          fi
-          git config user.name "arah-docs-steward"
-          git config user.email "docs-steward@users.noreply.github.com"
-          git add docs/INDEX.generated.md
-          git commit -m "chore(docs): regenerate INDEX.generated.md [docs-steward]"
-          git push
+        run: ./scripts/agents/generate-docs-index.ps1 -Check

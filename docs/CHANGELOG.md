@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Alterado — Merge humano, salvo exceções explicitadas (2026-12-24)
+
+- `AGENTS.md` passa a listar as exceções ao merge humano em `main`, sempre dadas por escrito pelo titular. CI verde e apontamentos tratados continuam obrigatórios; produção e mudanças nas próprias regras de merge ficam fora.
+
 ### Corrigido — Gates que davam verde sem verificar (2026-12-24)
 
 - Spec Harness: filtro de teste com aspas escapadas chegava errado ao `dotnet test` e 20 dos 59 comandos rodavam zero testes contando como ok. Agora o filtro chega certo, e comando em que nenhum teste passa falha. Script que sai com erro (inclusive `.sh`) também falha.
@@ -505,7 +509,6 @@ Correções da auditoria de 08/12 (spec `SEC-auditoria-2026-12`), parte 3:
 - Conceito 04 aprovado: marcador territorial e asa-folha. Matriz SVG, variantes e seis estudos preservados.
 - Ativos de login, cabeçalhos, watermark, PWA, favicon, portal, wiki e DevPortal derivados da mesma forma; geração de ícones nativos no pipeline.
 - Sem mudanças funcionais ou nos tokens semânticos. Validação de CI e aparelhos ainda pendente.
-
 
 ### Corrigido — escolher território no primeiro acesso (app) (2026-12-05)
 

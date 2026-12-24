@@ -41,5 +41,5 @@
 
 ---
 
-**Merge**: requer aprovação humana. Agente não faz merge.
+**Merge**: requer aprovação humana. Agente não faz merge, salvo exceção explícita em `AGENTS.md`.
 **Fluxo**: ver [docs/ops/AGENT_PR_FLOW_INTEGRITY.md](../../docs/ops/AGENT_PR_FLOW_INTEGRITY.md).

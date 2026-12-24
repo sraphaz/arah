@@ -34,7 +34,7 @@ A auditoria de 26/10 a 24/12 (199 PRs) mostrou:
 2. Ler **as threads inline e o corpo de cada revisão**: parte dos apontamentos vem só no corpo.
 3. Corrigir ou responder cada apontamento e reler as réplicas antes de resolver a thread.
 4. Se o PR toca código de domínio, seguir os itens de "Validar" do agente em `.agents/domain/`.
-5. Merge humano.
+5. Merge humano, salvo [exceção explícita](../../AGENTS.md#exceções-ao-merge-humano).
 
 ```powershell
 ./scripts/agents/arah-agents.ps1 bot-review -PrNumber <N>   # threads abertas e checks

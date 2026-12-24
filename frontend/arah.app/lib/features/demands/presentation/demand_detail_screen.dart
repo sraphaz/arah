@@ -35,6 +35,9 @@ class _DemandDetailScreenState extends ConsumerState<DemandDetailScreen> {
   /// Fotos escolhidas no formulário de oferta.
   MediaDraft _offerPhotos = MediaDraft();
 
+  /// As fotos da oferta recém-criada ainda estão subindo: editar agora trocaria uma lista pela outra.
+  bool _sendingPhotos = false;
+
   @override
   void dispose() {
     // Com uma oferta sendo enviada, quem descarta as fotos é o envio, que continua sem a tela.
@@ -93,12 +96,14 @@ class _DemandDetailScreenState extends ConsumerState<DemandDetailScreen> {
     // Uma oferta nova na mesma tela começa sem fotos.
     final photos = _offerPhotos;
     _offerPhotos = MediaDraft();
+    if (mounted) setState(() => _sendingPhotos = true);
     try {
       await actions.saveOfferMedia(demand.id, offer.id, photos);
     } catch (_) {
       if (mounted) showErrorSnackBar(context, l10n.mediaSaveFailed);
     } finally {
       photos.dispose();
+      if (mounted) setState(() => _sendingPhotos = false);
     }
   }
 
@@ -250,7 +255,7 @@ class _DemandDetailScreenState extends ConsumerState<DemandDetailScreen> {
                         symbol: 'add_a_photo',
                         kind: ArahButtonKind.secondary,
                         size: ArahButtonSize.sm,
-                        onPressed: _busy
+                        onPressed: _busy || _sendingPhotos
                             ? null
                             : () => showEditMediaSheet(
                                   context,

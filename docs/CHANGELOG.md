@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — CI: escolha de ofertas testada num Postgres de verdade (FASE19) (2026-12-24)
+
+- O job `build-test` sobe um `postgres:16` descartável, aplica as migrações e roda `PostgresDemandRepositoryTests`: escolher uma oferta (com e sem contraproposta), pedido já fechado, falha entre as duas gravações, duas escolhas ao mesmo tempo e confirmação perdida. Sem `ARAH_TEST_POSTGRES`, esses testes são pulados.
+
 ### Adicionado — Demandas: fotos na oferta (FASE19) (2026-12-24)
 
 - Quem responde a um pedido, a uma oferta ou a uma troca pode mandar até 3 fotos junto. Dá para trocar enquanto a oferta espera resposta. Se as fotos falharem no envio, a oferta fica e a pessoa é avisada.

@@ -16,6 +16,21 @@ jobs:
     env:
       DOTNET_CLI_TELEMETRY_OPTOUT: 1
       DOTNET_NOLOGO: true
+    services:
+      # Banco descartável para os testes que precisam de um Postgres de verdade (a versão do staging).
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: arah
+          POSTGRES_PASSWORD: arah
+          POSTGRES_DB: arah_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U arah -d arah_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
 
     steps:
       - uses: actions/checkout@v4
@@ -40,6 +55,17 @@ jobs:
             --collect:"XPlat Code Coverage" \
             --results-directory:"${{ runner.temp }}/test-results" \
             -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=cobertura
+      - name: Testes com Postgres
+        # Só estes: os outros testes que leem a variável esperam o banco já migrado.
+        env:
+          ARAH_TEST_POSTGRES: Host=localhost;Port=5432;Database=arah_test;Username=arah;Password=arah
+        run: |
+          dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj \
+            --no-build \
+            --configuration Release \
+            --verbosity normal \
+            --filter "FullyQualifiedName~PostgresDemandRepositoryTests" \
+            -- RunConfiguration.TreatNoTestsAsError=true
       - name: Test BFF
         run: dotnet test backend/Tests/Arah.Tests.Bff/Arah.Tests.Bff.csproj --no-build --configuration Release --verbosity normal
       - name: Coverage summary

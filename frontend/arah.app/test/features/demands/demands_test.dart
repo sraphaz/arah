@@ -409,7 +409,7 @@ void main() {
     expect(repo.calls, contains('offer:Uma enxada e um ancinho:null:'));
   });
 
-  testWidgets('nova troca pede o que a pessoa quer em troca e não pede valor', (tester) async {
+  testWidgets('AC-F19-11: nova troca pede o que a pessoa quer em troca e não pede valor nem prazo', (tester) async {
     tester.view.physicalSize = const Size(1200, 3600);
     tester.view.devicePixelRatio = 1.5;
     addTearDown(tester.view.reset);
@@ -419,6 +419,7 @@ void main() {
     expect(find.text('O que você quer em troca?'), findsOneWidget);
     expect(find.text('Procuro'), findsNothing);
     expect(find.text('Quanto pode pagar (opcional)'), findsNothing);
+    expect(find.text('Precisa até quando? (opcional)'), findsNothing);
     expect(find.text('Publicar troca'), findsOneWidget);
   });
 
@@ -472,7 +473,7 @@ void main() {
     expect(find.textContaining('quer: ferramenta'), findsOneWidget);
   });
 
-  testWidgets('pedido pode ter prazo, até o fim do dia escolhido; oferta não pede prazo', (tester) async {
+  testWidgets('AC-F19-11: pedido pode ter prazo, até o fim do dia escolhido; oferta não pede prazo', (tester) async {
     tester.view.physicalSize = const Size(1200, 3600);
     tester.view.devicePixelRatio = 1.5;
     addTearDown(tester.view.reset);

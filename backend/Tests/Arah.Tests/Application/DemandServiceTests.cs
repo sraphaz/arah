@@ -345,6 +345,18 @@ public sealed class DemandServiceTests
     }
 
     [Fact]
+    public async Task Search_ByDeadline_LeavesOutWhatIsAlreadyOverdue()
+    {
+        var f = Create();
+        var creator = await MemberAsync(f, MembershipRole.Resident);
+        var now = DateTime.UtcNow;
+        await PostAsync(f, creator, "Venceu há uma hora", null, null, now.AddHours(-1));
+        await PostAsync(f, creator, "Vence daqui a uma hora", null, null, now.AddHours(1));
+
+        Assert.Equal(new[] { "Vence daqui a uma hora" }, await SearchTitlesAsync(f, creator, days: 7));
+    }
+
+    [Fact]
     public void Search_RejectsInvalidRanges_AndNoFilterMeansNoSearch()
     {
         var now = DateTime.UtcNow;

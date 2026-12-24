@@ -9,9 +9,13 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — Demandas: filtro por prazo sem pedidos vencidos (FASE19) (2026-12-24)
+
+- "Próximos 7 dias" e "Próximos 30 dias" (`neededWithinDays` na API) mostravam também pedidos vencidos há até um dia. Agora só entra o que ainda não venceu.
+
 ### Adicionado — Demandas: prazo no pedido e no filtro (FASE19) (2026-12-23)
 
-- Ao pedir, dá para dizer até quando precisa (opcional; vale até o fim do dia escolhido). Em "Filtrar", o prazo entra ao lado de categoria e valor: qualquer, próximos 7 ou próximos 30 dias. Fecha os filtros de busca da FASE19.
+- Ao pedir, dá para dizer até quando precisa (opcional; vale até o fim do dia escolhido). Em "Filtrar", o prazo entra ao lado de categoria e valor: qualquer, próximos 7 ou próximos 30 dias. O filtro por raio, também previsto na FASE19, continua pendente.
 
 ### Adicionado — Demandas: filtrar por categoria e valor no app (FASE19) (2026-12-23)
 

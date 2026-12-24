@@ -5,7 +5,7 @@
 **Depende de**: Fase 6 (Marketplace), Fase 7 (Pagamentos)  
 **Integra com**: Fase 20 (Trocas) - pode ser desenvolvido em paralelo  
 **Estimativa Total**: 120 horas  
-**Status**: 🔄 Em andamento — 1ª entrega em 2026-12-04 (spec [`F19-demandas-ofertas`](../specs/features/F19-demandas-ofertas.spec.yaml)): pedidos, ofertas, escolha, cancelamento, conclusão e avisos; conversa pelas mensagens diretas. 2ª entrega: ofertas ("ofereço") com interessados e os filtros Tudo/Demandas/Ofertas do handoff. 3ª entrega (2026-12-23): filtros por categoria, prazo e valor na API. Faltam pagamento (escrow/payout), negociação dentro da oferta e imagens. Prazo no formulário e filtros por categoria, valor e prazo no app em 2026-12-23  
+**Status**: 🔄 Em andamento — 1ª entrega em 2026-12-04 (spec [`F19-demandas-ofertas`](../specs/features/F19-demandas-ofertas.spec.yaml)): pedidos, ofertas, escolha, cancelamento, conclusão e avisos; conversa pelas mensagens diretas. 2ª entrega: ofertas ("ofereço") com interessados e os filtros Tudo/Demandas/Ofertas do handoff. 3ª entrega (2026-12-23): filtros por categoria, prazo e valor na API. Faltam pagamento (escrow/payout), negociação dentro da oferta, imagens e o filtro por raio. Prazo no formulário e filtros por categoria, valor e prazo no app em 2026-12-23  
 **Nota**: Renumerada de Fase 31 para Fase 19, priorizada de P1 para P0 (Onda 3: Economia Local)
 
 ---

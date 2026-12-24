@@ -184,30 +184,30 @@ public sealed class PostgresDemandRepository : IDemandRepository
         DateTime nowUtc,
         CancellationToken cancellationToken)
     {
-        var attempt = 0;
+        var commitSent = false;
         var strategy = _dbContext.Database.CreateExecutionStrategy();
         return await strategy.ExecuteAsync(async () =>
         {
-            attempt++;
             await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
             var selected = await ChooseOfferAsync(demandId, offerId, counterId, nowUtc, cancellationToken) &&
                            await TryChangeStatusAsync(
                                demandId, new[] { DemandStatus.Active }, DemandStatus.Accepted, offerId, nowUtc, cancellationToken);
             if (selected)
             {
+                commitSent = true;
                 await transaction.CommitAsync(cancellationToken);
                 return true;
             }
 
             await transaction.RollbackAsync(cancellationToken);
-            // Numa repetição, a tentativa anterior pode ter gravado sem que a confirmação chegasse: já está fechado.
-            return attempt > 1 && await IsSelectedAsync(demandId, offerId, cancellationToken);
+            // Repetição de uma tentativa que mandou gravar e perdeu a resposta: se gravou, quem fechou foi esta chamada.
+            return commitSent && await IsSelectedAsync(demandId, offerId, cancellationToken);
         });
     }
 
     private Task<bool> IsSelectedAsync(Guid demandId, Guid offerId, CancellationToken cancellationToken) =>
         _dbContext.Demands.AnyAsync(
-            d => d.Id == demandId && d.Status == DemandStatus.Accepted && d.AcceptedOfferId == offerId, cancellationToken);
+            d => d.Id == demandId && d.AcceptedOfferId == offerId, cancellationToken);
 
     private async Task<bool> ChooseOfferAsync(
         Guid demandId,

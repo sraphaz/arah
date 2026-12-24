@@ -77,9 +77,9 @@ public sealed class DemandOffer
     }
 
     /// <summary>Aceita a contraproposta: a oferta passa a valer com os novos termos e fica escolhida.</summary>
-    public bool TryAcceptCounter(DateTime nowUtc)
+    public bool TryAcceptCounter(Guid counterId, DateTime nowUtc)
     {
-        if (OpenCounter is not { } counter)
+        if (OpenCounter is not { } counter || counter.Id != counterId)
         {
             return false;
         }
@@ -93,9 +93,9 @@ public sealed class DemandOffer
     }
 
     /// <summary>Recusa a contraproposta: a oferta continua em aberto como estava.</summary>
-    public bool TryDeclineCounter(DateTime nowUtc)
+    public bool TryDeclineCounter(Guid counterId, DateTime nowUtc)
     {
-        if (OpenCounter is null)
+        if (OpenCounter?.Id != counterId)
         {
             return false;
         }

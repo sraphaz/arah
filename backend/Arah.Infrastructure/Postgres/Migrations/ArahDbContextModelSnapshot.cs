@@ -836,11 +836,11 @@ namespace Arah.Infrastructure.Postgres.Migrations
                         .HasMaxLength(120)
                         .HasColumnType("character varying(120)");
 
+                    b.Property<Guid?>("CounterId")
+                        .HasColumnType("uuid");
+
                     b.Property<long?>("CounterPriceCents")
                         .HasColumnType("bigint");
-
-                    b.Property<DateTime?>("CounterProposedAtUtc")
-                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");

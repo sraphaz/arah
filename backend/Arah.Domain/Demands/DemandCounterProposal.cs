@@ -6,20 +6,22 @@ namespace Arah.Domain.Demands;
 /// </summary>
 public sealed record DemandCounterProposal
 {
-    public DemandCounterProposal(long? priceCents, string? availability, DateTime proposedAtUtc)
+    public DemandCounterProposal(Guid id, long? priceCents, string? availability)
     {
+        if (id == Guid.Empty) throw new ArgumentException("Id is required.", nameof(id));
         DemandOffer.EnsurePrice(priceCents);
         Availability = DemandOffer.NormalizeAvailability(availability);
         if (priceCents is null && Availability is null)
             throw new ArgumentException("A counter-proposal needs a price or an availability.");
 
+        Id = id;
         PriceCents = priceCents;
-        ProposedAtUtc = proposedAtUtc;
     }
 
+    /// <summary>Quem responde diz a qual contraproposta: nunca aceita uma que não leu.</summary>
+    public Guid Id { get; }
     public long? PriceCents { get; }
     public string? Availability { get; }
-    public DateTime ProposedAtUtc { get; }
 
     /// <summary>Se aceitar esta contraproposta mudaria algo na oferta.</summary>
     public bool Changes(DemandOffer offer) =>

@@ -172,8 +172,8 @@ public sealed class DemandsApiTests
         var waiting = Assert.Single((await offerer.GetFromJsonAsync<DemandDetailResponse>(demandUrl))!.Offers);
         Assert.Equal((3_000L, "sábado"), (waiting.Counter!.PriceCents!.Value, waiting.Counter.Availability));
 
-        var accepted = await offerer.PostAsync($"{counterUrl}/accept", null);
-        var declineLate = await offerer.PostAsync($"{counterUrl}/decline", null);
+        var accepted = await offerer.PostAsync($"{counterUrl}/{waiting.Counter.Id}/accept", null);
+        var declineLate = await offerer.PostAsync($"{counterUrl}/{waiting.Counter.Id}/decline", null);
 
         Assert.Equal(HttpStatusCode.OK, accepted.StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, declineLate.StatusCode);

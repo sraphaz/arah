@@ -11,7 +11,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ### Adicionado — Demandas: contraproposta dentro da oferta, na API (FASE19) (2026-12-24)
 
-- Quem pediu propõe outro valor ou outro "quando" numa oferta em aberto (`POST /api/v1/demands/{id}/offers/{offerId}/counter`), uma contraproposta por vez. Quem ofereceu aceita (`counter/accept`: vale com os novos termos, o pedido fica combinado e as outras ofertas são recusadas) ou recusa (`counter/decline`: a oferta original continua em aberto). Os dois lados são avisados.
+- Quem pediu propõe outro valor ou outro "quando" numa oferta em aberto (`POST /api/v1/demands/{id}/offers/{offerId}/counter`), uma contraproposta por vez. Quem ofereceu aceita (`counter/{counterId}/accept`: vale com os novos termos, o pedido fica combinado e as outras ofertas são recusadas) ou recusa (`counter/{counterId}/decline`: a oferta original continua em aberto). A resposta diz a qual contraproposta se refere: uma tela antiga não aceita termos que a pessoa não leu. Os dois lados são avisados.
 - Valor só se negocia em pedidos; em ofertas ("ofereço") e trocas, só o "quando". Quem bloqueou, ou foi bloqueado, não negocia.
 - Migração `AddDemandOfferCounter`: três colunas opcionais em `demand_offers`. A tela do app vem na próxima entrega.
 

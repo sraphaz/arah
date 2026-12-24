@@ -68,7 +68,7 @@ acceptance:
     covered_by: "flutter test test/features/demands/demands_test.dart"
   - id: AC-F19-12
     when: "Quando quem pediu faz uma contraproposta (valor, \"quando\" ou os dois) numa oferta em aberto"
-    then: "só uma espera resposta por vez (409) e ela não muda até ser respondida; quem ofereceu aceita (a oferta vale com os novos termos, o pedido fica combinado e as outras são recusadas) ou recusa (a oferta continua em aberto como estava); os dois lados são avisados; em ofertas e trocas não se negocia valor (400); com bloqueio entre as pessoas não se negocia (403)"
+    then: "só uma espera resposta por vez (409) e ela não muda até ser respondida; responder a uma que já saiu devolve 409; quem ofereceu aceita (a oferta vale com os novos termos, o pedido fica combinado e as outras são recusadas) ou recusa (a oferta continua em aberto como estava); os dois lados são avisados; em ofertas e trocas não se negocia valor (400); com bloqueio entre as pessoas não se negocia (403)"
     status: covered
     covered_by: "FullyQualifiedName~DemandServiceTests.Counter_|FullyQualifiedName~DemandsApiTests.Counter_ProposedByWhoAsked_AndAcceptedByWhoOffered"
 

@@ -284,7 +284,7 @@ public sealed class DemandService
 
     /// <summary>
     /// Quem pediu propõe outro valor ou outro "quando" numa oferta em aberto. Uma contraproposta por vez:
-    /// enquanto ela espera resposta não muda, então quem ofereceu aceita exatamente o que leu.
+    /// enquanto ela espera resposta não muda, e a resposta diz a qual se refere, então quem ofereceu aceita o que leu.
     /// </summary>
     public async Task<CommunityResult<DemandDetail>> ProposeCounterAsync(
         Guid userId,
@@ -314,7 +314,7 @@ public sealed class DemandService
         DemandCounterProposal counter;
         try
         {
-            counter = new DemandCounterProposal(input.PriceCents, input.Availability, now);
+            counter = new DemandCounterProposal(Guid.NewGuid(), input.PriceCents, input.Availability);
         }
         catch (ArgumentException ex)
         {
@@ -346,6 +346,7 @@ public sealed class DemandService
         Guid userId,
         Guid demandId,
         Guid offerId,
+        Guid counterId,
         CancellationToken cancellationToken)
     {
         var (demand, offer) = await LoadOwnOfferAsync(userId, demandId, offerId, cancellationToken);
@@ -361,7 +362,7 @@ public sealed class DemandService
 
         var conflict = CommunityResult<DemandDetail>.Fail(CommunityError.Conflict, "This counter-proposal can no longer be accepted.");
         var now = DateTime.UtcNow;
-        if (demand.Status != DemandStatus.Active || !await _demands.TryAcceptCounterAsync(offer.Id, now, cancellationToken))
+        if (demand.Status != DemandStatus.Active || !await _demands.TryAcceptCounterAsync(offer.Id, counterId, now, cancellationToken))
         {
             return conflict;
         }
@@ -384,6 +385,7 @@ public sealed class DemandService
         Guid userId,
         Guid demandId,
         Guid offerId,
+        Guid counterId,
         CancellationToken cancellationToken)
     {
         var (demand, offer) = await LoadOwnOfferAsync(userId, demandId, offerId, cancellationToken);
@@ -392,9 +394,9 @@ public sealed class DemandService
             return CommunityResult<DemandDetail>.Fail(CommunityError.NotFound, "Offer not found.");
         }
 
-        if (!await _demands.TryDeclineCounterAsync(offer.Id, DateTime.UtcNow, cancellationToken))
+        if (!await _demands.TryDeclineCounterAsync(offer.Id, counterId, DateTime.UtcNow, cancellationToken))
         {
-            return CommunityResult<DemandDetail>.Fail(CommunityError.Conflict, "There is no counter-proposal waiting.");
+            return CommunityResult<DemandDetail>.Fail(CommunityError.Conflict, "This counter-proposal is no longer waiting.");
         }
 
         await NotifyAsync(demand.CreatedByUserId, DemandNotificationKind.CounterDeclined, demand, cancellationToken);

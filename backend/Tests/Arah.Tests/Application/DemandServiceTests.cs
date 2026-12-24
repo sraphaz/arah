@@ -353,10 +353,10 @@ public sealed class DemandServiceTests
         f.Bus.Events.Clear();
 
         Assert.Equal(CommunityError.NotFound,
-            (await f.Service.AcceptCounterAsync(creator, demand.Id, offer.Id, CancellationToken.None)).Error);
+            (await f.Service.AcceptCounterAsync(creator, demand.Id, offer.Id, offer.OpenCounter!.Id, CancellationToken.None)).Error);
         Assert.Equal(CommunityError.Conflict,
-            (await f.Service.AcceptCounterAsync(bia, demand.Id, other.Id, CancellationToken.None)).Error);
-        var accepted = await f.Service.AcceptCounterAsync(ana, demand.Id, offer.Id, CancellationToken.None);
+            (await f.Service.AcceptCounterAsync(bia, demand.Id, other.Id, offer.OpenCounter!.Id, CancellationToken.None)).Error);
+        var accepted = await f.Service.AcceptCounterAsync(ana, demand.Id, offer.Id, offer.OpenCounter!.Id, CancellationToken.None);
 
         Assert.True(accepted.IsSuccess, accepted.Message);
         Assert.Equal(DemandStatus.Accepted, accepted.Value!.Summary.Demand.Status);
@@ -379,17 +379,25 @@ public sealed class DemandServiceTests
         var demand = await DemandAsync(f, creator);
         var offer = (await OfferAsync(f, ana, demand.Id)).Value!;
         await CounterAsync(f, creator, offer);
+        var firstId = offer.OpenCounter!.Id;
         f.Bus.Events.Clear();
 
-        var declined = await f.Service.DeclineCounterAsync(ana, demand.Id, offer.Id, CancellationToken.None);
+        var declined = await f.Service.DeclineCounterAsync(ana, demand.Id, offer.Id, firstId, CancellationToken.None);
 
         var kept = Assert.Single(declined.Value!.Offers).Offer;
         Assert.Equal((4_000L, DemandOfferStatus.Pending), (kept.PriceCents!.Value, kept.Status));
         Assert.Null(kept.OpenCounter);
         Assert.Equal(DemandNotificationKind.CounterDeclined, Assert.Single(f.Bus.Events).Kind);
         Assert.Equal(CommunityError.Conflict,
-            (await f.Service.DeclineCounterAsync(ana, demand.Id, offer.Id, CancellationToken.None)).Error);
+            (await f.Service.DeclineCounterAsync(ana, demand.Id, offer.Id, firstId, CancellationToken.None)).Error);
         Assert.True((await CounterAsync(f, creator, offer, price: null, availability: "sábado")).IsSuccess);
+
+        // Uma tela aberta desde a primeira contraproposta não responde à segunda, que a pessoa não leu.
+        Assert.Equal(CommunityError.Conflict,
+            (await f.Service.AcceptCounterAsync(ana, demand.Id, offer.Id, firstId, CancellationToken.None)).Error);
+        Assert.Equal(CommunityError.Conflict,
+            (await f.Service.DeclineCounterAsync(ana, demand.Id, offer.Id, firstId, CancellationToken.None)).Error);
+        Assert.Equal("sábado", offer.OpenCounter!.Availability);
     }
 
     [Fact]
@@ -404,16 +412,17 @@ public sealed class DemandServiceTests
         var biaOffer = (await OfferAsync(f, bia, demand.Id)).Value!;
         await CounterAsync(f, creator, anaOffer);
         await CounterAsync(f, creator, biaOffer);
+        var biaCounterId = biaOffer.OpenCounter!.Id;
 
         await f.Blocks.AddAsync(new UserBlock(creator, ana, DateTime.UtcNow), CancellationToken.None);
         Assert.Equal(CommunityError.Forbidden,
-            (await f.Service.AcceptCounterAsync(ana, demand.Id, anaOffer.Id, CancellationToken.None)).Error);
+            (await f.Service.AcceptCounterAsync(ana, demand.Id, anaOffer.Id, anaOffer.OpenCounter!.Id, CancellationToken.None)).Error);
         // Quem pediu ainda pode escolher a oferta como estava, mesmo com contraproposta esperando.
         var chosen = await f.Service.AcceptOfferAsync(creator, demand.Id, biaOffer.Id, CancellationToken.None);
         Assert.Equal(4_000, chosen.Value!.Offers.Single(o => o.Offer.Id == biaOffer.Id).Offer.PriceCents);
 
         Assert.Equal(CommunityError.Conflict,
-            (await f.Service.AcceptCounterAsync(bia, demand.Id, biaOffer.Id, CancellationToken.None)).Error);
+            (await f.Service.AcceptCounterAsync(bia, demand.Id, biaOffer.Id, biaCounterId, CancellationToken.None)).Error);
     }
 
     [Theory]

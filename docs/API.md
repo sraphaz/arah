@@ -53,7 +53,7 @@
 
 | Área | Rota base |
 |------|-----------|
-| Demandas e ofertas (lista com filtros `kind`, `direction`, `category`, `neededWithinDays`, `minBudgetCents`, `maxBudgetCents`; contraproposta em `offers/{offerId}/counter`, `counter/accept` e `counter/decline`) | `/api/v1/demands` |
+| Demandas e ofertas (lista com filtros `kind`, `direction`, `category`, `neededWithinDays`, `minBudgetCents`, `maxBudgetCents`; contraproposta em `offers/{offerId}/counter`, `counter/{counterId}/accept` e `counter/{counterId}/decline`) | `/api/v1/demands` |
 | Projetos do território (FASE63) | `/api/v1/projects` |
 | Compras coletivas | `/api/v1/group-buys` |
 | Hospedagem | `/api/v1/stays` |

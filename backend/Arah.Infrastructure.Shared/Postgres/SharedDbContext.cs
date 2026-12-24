@@ -458,7 +458,6 @@ public sealed class SharedDbContext : DbContext
             entity.Property(o => o.Message).HasMaxLength(1000).IsRequired();
             entity.Property(o => o.Availability).HasMaxLength(120);
             entity.Property(o => o.CounterAvailability).HasMaxLength(120);
-            entity.Property(o => o.CounterProposedAtUtc).HasColumnType("timestamp with time zone");
             entity.Property(o => o.CreatedAtUtc).HasColumnType("timestamp with time zone");
             entity.Property(o => o.UpdatedAtUtc).HasColumnType("timestamp with time zone");
             entity.HasIndex(o => new { o.DemandId, o.CreatedAtUtc });

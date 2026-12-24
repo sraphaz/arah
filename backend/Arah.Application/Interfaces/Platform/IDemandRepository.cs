@@ -68,13 +68,13 @@ public interface IDemandRepository
     Task<bool> TryProposeCounterAsync(Guid offerId, DemandCounterProposal counter, DateTime nowUtc, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Aceita a contraproposta que espera resposta: na mesma gravação, os termos dela passam para a oferta
+    /// Aceita a contraproposta <paramref name="counterId"/>, se ainda for a que espera resposta: na mesma gravação, os termos dela passam para a oferta
     /// e a oferta fica escolhida. Devolve se mudou.
     /// </summary>
-    Task<bool> TryAcceptCounterAsync(Guid offerId, DateTime nowUtc, CancellationToken cancellationToken);
+    Task<bool> TryAcceptCounterAsync(Guid offerId, Guid counterId, DateTime nowUtc, CancellationToken cancellationToken);
 
-    /// <summary>Tira a contraproposta que espera resposta; a oferta continua em aberto. Devolve se mudou.</summary>
-    Task<bool> TryDeclineCounterAsync(Guid offerId, DateTime nowUtc, CancellationToken cancellationToken);
+    /// <summary>Tira a contraproposta <paramref name="counterId"/>, se ainda for a que espera resposta; a oferta continua em aberto. Devolve se mudou.</summary>
+    Task<bool> TryDeclineCounterAsync(Guid offerId, Guid counterId, DateTime nowUtc, CancellationToken cancellationToken);
 
     Task<DemandOffer?> GetOfferAsync(Guid offerId, CancellationToken cancellationToken);
 

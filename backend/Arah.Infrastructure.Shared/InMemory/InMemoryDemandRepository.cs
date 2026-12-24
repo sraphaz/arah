@@ -125,11 +125,11 @@ public sealed class InMemoryDemandRepository : IDemandRepository
     public Task<bool> TryProposeCounterAsync(Guid offerId, DemandCounterProposal counter, DateTime nowUtc, CancellationToken cancellationToken) =>
         ChangeOffer(offerId, offer => offer.TryPropose(counter, nowUtc));
 
-    public Task<bool> TryAcceptCounterAsync(Guid offerId, DateTime nowUtc, CancellationToken cancellationToken) =>
-        ChangeOffer(offerId, offer => offer.TryAcceptCounter(nowUtc));
+    public Task<bool> TryAcceptCounterAsync(Guid offerId, Guid counterId, DateTime nowUtc, CancellationToken cancellationToken) =>
+        ChangeOffer(offerId, offer => offer.TryAcceptCounter(counterId, nowUtc));
 
-    public Task<bool> TryDeclineCounterAsync(Guid offerId, DateTime nowUtc, CancellationToken cancellationToken) =>
-        ChangeOffer(offerId, offer => offer.TryDeclineCounter(nowUtc));
+    public Task<bool> TryDeclineCounterAsync(Guid offerId, Guid counterId, DateTime nowUtc, CancellationToken cancellationToken) =>
+        ChangeOffer(offerId, offer => offer.TryDeclineCounter(counterId, nowUtc));
 
     private Task<bool> ChangeOffer(Guid offerId, Func<DemandOffer, bool> change)
     {

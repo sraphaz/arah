@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Arah.Infrastructure.Postgres.Migrations
 {
     /// <summary>
-    /// Negociação dentro da oferta (FASE19): a contraproposta de quem pediu (valor, "quando consegue" e quando foi feita).
+    /// Negociação dentro da oferta (FASE19): a contraproposta de quem pediu (identificador, valor e "quando consegue").
     /// Colunas opcionais: a revisão anterior continua funcionando durante a troca.
     /// </summary>
     [DbContext(typeof(ArahDbContext))]
@@ -16,19 +16,18 @@ namespace Arah.Infrastructure.Postgres.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.AddColumn<Guid>(name: "CounterId", table: "demand_offers", type: "uuid", nullable: true);
             migrationBuilder.AddColumn<long>(name: "CounterPriceCents", table: "demand_offers", type: "bigint", nullable: true);
             migrationBuilder.AddColumn<string>(
                 name: "CounterAvailability", table: "demand_offers", type: "character varying(120)", maxLength: 120, nullable: true);
-            migrationBuilder.AddColumn<DateTime>(
-                name: "CounterProposedAtUtc", table: "demand_offers", type: "timestamp with time zone", nullable: true);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropColumn(name: "CounterProposedAtUtc", table: "demand_offers");
             migrationBuilder.DropColumn(name: "CounterAvailability", table: "demand_offers");
             migrationBuilder.DropColumn(name: "CounterPriceCents", table: "demand_offers");
+            migrationBuilder.DropColumn(name: "CounterId", table: "demand_offers");
         }
     }
 }

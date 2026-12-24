@@ -34,9 +34,9 @@ public sealed class DemandOfferRecord
     public string Message { get; set; } = string.Empty;
     public long? PriceCents { get; set; }
     public string? Availability { get; set; }
+    public Guid? CounterId { get; set; }
     public long? CounterPriceCents { get; set; }
     public string? CounterAvailability { get; set; }
-    public DateTime? CounterProposedAtUtc { get; set; }
     public DemandOfferStatus Status { get; set; }
     public DateTime CreatedAtUtc { get; set; }
     public DateTime UpdatedAtUtc { get; set; }

@@ -30,8 +30,8 @@ public sealed record CreateDemandOfferRequest(string Message, long? PriceCents, 
 /// </summary>
 public sealed record CreateCounterProposalRequest(long? PriceCents, string? Availability);
 
-/// <summary>Contraproposta esperando a resposta de quem ofereceu.</summary>
-public sealed record DemandCounterProposalResponse(long? PriceCents, string? Availability, DateTime ProposedAtUtc);
+/// <summary>Contraproposta esperando a resposta de quem ofereceu; o Id vai na rota de aceitar ou recusar.</summary>
+public sealed record DemandCounterProposalResponse(Guid Id, long? PriceCents, string? Availability);
 
 /// <summary>Quem pediu.</summary>
 public sealed record DemandPersonResponse(Guid UserId, string DisplayName);

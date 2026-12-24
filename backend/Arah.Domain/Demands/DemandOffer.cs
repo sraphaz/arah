@@ -18,20 +18,18 @@ public sealed class DemandOffer
         string? availability,
         DemandOfferStatus status,
         DateTime createdAtUtc,
-        DateTime updatedAtUtc)
+        DateTime updatedAtUtc,
+        DemandCounterProposal? counter = null)
     {
         if (id == Guid.Empty) throw new ArgumentException("Id is required.", nameof(id));
         if (demandId == Guid.Empty) throw new ArgumentException("Demand is required.", nameof(demandId));
         if (offeredByUserId == Guid.Empty) throw new ArgumentException("Offerer is required.", nameof(offeredByUserId));
 
         message = message?.Trim() ?? string.Empty;
-        availability = string.IsNullOrWhiteSpace(availability) ? null : availability.Trim();
+        availability = NormalizeAvailability(availability);
         if (message.Length == 0 || message.Length > MaxMessageLength)
             throw new ArgumentException($"Message must have 1 to {MaxMessageLength} characters.", nameof(message));
-        if (availability is { Length: > MaxAvailabilityLength })
-            throw new ArgumentException($"Availability must have at most {MaxAvailabilityLength} characters.", nameof(availability));
-        if (priceCents is < 0)
-            throw new ArgumentException("Price cannot be negative.", nameof(priceCents));
+        EnsurePrice(priceCents);
 
         Id = id;
         DemandId = demandId;
@@ -42,7 +40,10 @@ public sealed class DemandOffer
         Status = status;
         CreatedAtUtc = createdAtUtc;
         UpdatedAtUtc = updatedAtUtc;
+        _counter = counter;
     }
+
+    private DemandCounterProposal? _counter;
 
     public Guid Id { get; }
     public Guid DemandId { get; }
@@ -50,14 +51,73 @@ public sealed class DemandOffer
     public string Message { get; }
 
     /// <summary>Preço proposto em centavos; null quando é de graça ou a combinar.</summary>
-    public long? PriceCents { get; }
+    public long? PriceCents { get; private set; }
 
     /// <summary>Quando consegue (texto curto, ex.: "sábado de manhã").</summary>
-    public string? Availability { get; }
+    public string? Availability { get; private set; }
 
     public DemandOfferStatus Status { get; private set; }
     public DateTime CreatedAtUtc { get; }
     public DateTime UpdatedAtUtc { get; private set; }
+
+    /// <summary>Contraproposta de quem pediu, esperando resposta. Só existe enquanto a oferta está em aberto.</summary>
+    public DemandCounterProposal? OpenCounter => Status == DemandOfferStatus.Pending ? _counter : null;
+
+    /// <summary>Recebe uma contraproposta se a oferta estiver em aberto e não houver outra esperando resposta.</summary>
+    public bool TryPropose(DemandCounterProposal counter, DateTime nowUtc)
+    {
+        if (Status != DemandOfferStatus.Pending || _counter is not null)
+        {
+            return false;
+        }
+
+        _counter = counter;
+        UpdatedAtUtc = nowUtc;
+        return true;
+    }
+
+    /// <summary>Aceita a contraproposta: a oferta passa a valer com os novos termos e fica escolhida.</summary>
+    public bool TryAcceptCounter(DateTime nowUtc)
+    {
+        if (OpenCounter is not { } counter)
+        {
+            return false;
+        }
+
+        PriceCents = counter.PriceCents ?? PriceCents;
+        Availability = counter.Availability ?? Availability;
+        _counter = null;
+        Status = DemandOfferStatus.Accepted;
+        UpdatedAtUtc = nowUtc;
+        return true;
+    }
+
+    /// <summary>Recusa a contraproposta: a oferta continua em aberto como estava.</summary>
+    public bool TryDeclineCounter(DateTime nowUtc)
+    {
+        if (OpenCounter is null)
+        {
+            return false;
+        }
+
+        _counter = null;
+        UpdatedAtUtc = nowUtc;
+        return true;
+    }
+
+    internal static string? NormalizeAvailability(string? availability)
+    {
+        availability = string.IsNullOrWhiteSpace(availability) ? null : availability.Trim();
+        return availability is { Length: > MaxAvailabilityLength }
+            ? throw new ArgumentException($"Availability must have at most {MaxAvailabilityLength} characters.", nameof(availability))
+            : availability;
+    }
+
+    internal static void EnsurePrice(long? priceCents)
+    {
+        if (priceCents is < 0)
+            throw new ArgumentException("Price cannot be negative.", nameof(priceCents));
+    }
 
     /// <summary>
     /// Vai para <paramref name="to"/> se o status atual for <paramref name="from"/>

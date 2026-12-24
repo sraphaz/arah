@@ -304,6 +304,137 @@ public sealed class DemandServiceTests
         Assert.Empty(f.Bus.Events);
     }
 
+    private static Task<CommunityResult<DemandDetail>> CounterAsync(
+        Fixture f, Guid userId, DemandOffer offer, long? price = 3_000, string? availability = null) =>
+        f.Service.ProposeCounterAsync(userId, offer.DemandId, offer.Id, new CounterOfferInput(price, availability), CancellationToken.None);
+
+    [Fact]
+    public async Task Counter_OnlyWhoAsked_OneAtATime_AndOffererIsNotified()
+    {
+        var f = Create();
+        var creator = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await MemberAsync(f, MembershipRole.Resident);
+        var demand = await DemandAsync(f, creator);
+        var offer = (await OfferAsync(f, ana, demand.Id)).Value!;
+        f.Bus.Events.Clear();
+
+        Assert.Equal(CommunityError.Forbidden, (await CounterAsync(f, ana, offer)).Error);
+        // Nada a mudar, valor negativo ou texto longo demais não é contraproposta.
+        Assert.Equal(CommunityError.Invalid, (await CounterAsync(f, creator, offer, price: null, availability: " ")).Error);
+        Assert.Equal(CommunityError.Invalid, (await CounterAsync(f, creator, offer, price: 4_000, availability: "hoje")).Error);
+        Assert.Equal(CommunityError.Invalid, (await CounterAsync(f, creator, offer, price: -1)).Error);
+        Assert.Equal(CommunityError.Invalid,
+            (await CounterAsync(f, creator, offer, availability: new string('x', DemandOffer.MaxAvailabilityLength + 1))).Error);
+        Assert.Empty(f.Bus.Events);
+
+        var proposed = await CounterAsync(f, creator, offer);
+
+        Assert.True(proposed.IsSuccess, proposed.Message);
+        var seen = Assert.Single((await f.Service.GetAsync(ana, demand.Id, CancellationToken.None)).Value!.Offers).Offer;
+        Assert.Equal(3_000, seen.OpenCounter!.PriceCents);
+        // A oferta só muda quando quem ofereceu aceita.
+        Assert.Equal((4_000L, DemandOfferStatus.Pending), (seen.PriceCents!.Value, seen.Status));
+        var notice = Assert.Single(f.Bus.Events);
+        Assert.Equal((ana, DemandNotificationKind.CounterProposed), (notice.RecipientUserId, notice.Kind));
+        Assert.Equal(CommunityError.Conflict, (await CounterAsync(f, creator, offer, price: 2_000)).Error);
+    }
+
+    [Fact]
+    public async Task Counter_Accepted_ClosesTheDealWithTheNewTerms()
+    {
+        var f = Create();
+        var creator = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await MemberAsync(f, MembershipRole.Resident);
+        var bia = await MemberAsync(f, MembershipRole.Resident);
+        var demand = await DemandAsync(f, creator);
+        var offer = (await OfferAsync(f, ana, demand.Id)).Value!;
+        var other = (await OfferAsync(f, bia, demand.Id)).Value!;
+        await CounterAsync(f, creator, offer);
+        f.Bus.Events.Clear();
+
+        Assert.Equal(CommunityError.NotFound,
+            (await f.Service.AcceptCounterAsync(creator, demand.Id, offer.Id, CancellationToken.None)).Error);
+        Assert.Equal(CommunityError.Conflict,
+            (await f.Service.AcceptCounterAsync(bia, demand.Id, other.Id, CancellationToken.None)).Error);
+        var accepted = await f.Service.AcceptCounterAsync(ana, demand.Id, offer.Id, CancellationToken.None);
+
+        Assert.True(accepted.IsSuccess, accepted.Message);
+        Assert.Equal(DemandStatus.Accepted, accepted.Value!.Summary.Demand.Status);
+        Assert.Equal(offer.Id, accepted.Value.Summary.Demand.AcceptedOfferId);
+        var final = Assert.Single(accepted.Value.Offers).Offer;
+        // O "quando" não estava na contraproposta e continua o da oferta.
+        Assert.Equal((3_000L, "hoje", DemandOfferStatus.Accepted), (final.PriceCents!.Value, final.Availability, final.Status));
+        Assert.Null(final.OpenCounter);
+        Assert.Contains(f.Bus.Events, e => e.RecipientUserId == creator && e.Kind == DemandNotificationKind.CounterAccepted);
+        Assert.Contains(f.Bus.Events, e => e.RecipientUserId == bia && e.Kind == DemandNotificationKind.OfferDeclined);
+        Assert.Equal(2, f.Bus.Events.Count);
+    }
+
+    [Fact]
+    public async Task Counter_Declined_KeepsTheOfferOpen_AndAllowsAnother()
+    {
+        var f = Create();
+        var creator = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await MemberAsync(f, MembershipRole.Resident);
+        var demand = await DemandAsync(f, creator);
+        var offer = (await OfferAsync(f, ana, demand.Id)).Value!;
+        await CounterAsync(f, creator, offer);
+        f.Bus.Events.Clear();
+
+        var declined = await f.Service.DeclineCounterAsync(ana, demand.Id, offer.Id, CancellationToken.None);
+
+        var kept = Assert.Single(declined.Value!.Offers).Offer;
+        Assert.Equal((4_000L, DemandOfferStatus.Pending), (kept.PriceCents!.Value, kept.Status));
+        Assert.Null(kept.OpenCounter);
+        Assert.Equal(DemandNotificationKind.CounterDeclined, Assert.Single(f.Bus.Events).Kind);
+        Assert.Equal(CommunityError.Conflict,
+            (await f.Service.DeclineCounterAsync(ana, demand.Id, offer.Id, CancellationToken.None)).Error);
+        Assert.True((await CounterAsync(f, creator, offer, price: null, availability: "sábado")).IsSuccess);
+    }
+
+    [Fact]
+    public async Task Counter_CannotBeAccepted_AfterTheDemandCloses_OrABlock()
+    {
+        var f = Create();
+        var creator = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await MemberAsync(f, MembershipRole.Resident);
+        var bia = await MemberAsync(f, MembershipRole.Resident);
+        var demand = await DemandAsync(f, creator);
+        var anaOffer = (await OfferAsync(f, ana, demand.Id)).Value!;
+        var biaOffer = (await OfferAsync(f, bia, demand.Id)).Value!;
+        await CounterAsync(f, creator, anaOffer);
+        await CounterAsync(f, creator, biaOffer);
+
+        await f.Blocks.AddAsync(new UserBlock(creator, ana, DateTime.UtcNow), CancellationToken.None);
+        Assert.Equal(CommunityError.Forbidden,
+            (await f.Service.AcceptCounterAsync(ana, demand.Id, anaOffer.Id, CancellationToken.None)).Error);
+        // Quem pediu ainda pode escolher a oferta como estava, mesmo com contraproposta esperando.
+        var chosen = await f.Service.AcceptOfferAsync(creator, demand.Id, biaOffer.Id, CancellationToken.None);
+        Assert.Equal(4_000, chosen.Value!.Offers.Single(o => o.Offer.Id == biaOffer.Id).Offer.PriceCents);
+
+        Assert.Equal(CommunityError.Conflict,
+            (await f.Service.AcceptCounterAsync(bia, demand.Id, biaOffer.Id, CancellationToken.None)).Error);
+    }
+
+    [Theory]
+    [InlineData(DemandDirection.Offer)]
+    [InlineData(DemandDirection.Trade)]
+    public async Task Counter_InOffersAndTrades_NegotiatesOnlyWhen(DemandDirection direction)
+    {
+        var f = Create();
+        var creator = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await MemberAsync(f, MembershipRole.Resident);
+        var demand = (await f.Service.CreateAsync(
+            creator,
+            new CreateDemandInput(f.TerritoryId, DemandKind.Item, "Mudas nativas", null, null, null, null, DemandVisibility.Public,
+                direction, direction == DemandDirection.Trade ? "Ferramentas" : null),
+            CancellationToken.None)).Value!;
+        var offer = (await OfferAsync(f, ana, demand.Id, price: null)).Value!;
+
+        Assert.Equal(CommunityError.Invalid, (await CounterAsync(f, creator, offer, price: 1_000)).Error);
+        Assert.True((await CounterAsync(f, creator, offer, price: null, availability: "sábado")).IsSuccess);
+    }
+
     private static async Task PostAsync(Fixture f, Guid creator, string title, string? category, long? budgetCents, DateTime? neededByUtc)
     {
         var result = await f.Service.CreateAsync(
@@ -344,6 +475,7 @@ public sealed class DemandServiceTests
         Assert.Equal(4, (await SearchTitlesAsync(f, creator, mine)).Length);
     }
 
+    // AC-F19-9: prazo vencido fica de fora.
     [Fact]
     public async Task Search_ByDeadline_LeavesOutWhatIsAlreadyOverdue()
     {

@@ -119,10 +119,24 @@ public sealed class InMemoryDemandRepository : IDemandRepository
         DateTime nowUtc,
         CancellationToken cancellationToken)
     {
+        return ChangeOffer(offerId, offer => offer.TryMove(from, to, nowUtc));
+    }
+
+    public Task<bool> TryProposeCounterAsync(Guid offerId, DemandCounterProposal counter, DateTime nowUtc, CancellationToken cancellationToken) =>
+        ChangeOffer(offerId, offer => offer.TryPropose(counter, nowUtc));
+
+    public Task<bool> TryAcceptCounterAsync(Guid offerId, DateTime nowUtc, CancellationToken cancellationToken) =>
+        ChangeOffer(offerId, offer => offer.TryAcceptCounter(nowUtc));
+
+    public Task<bool> TryDeclineCounterAsync(Guid offerId, DateTime nowUtc, CancellationToken cancellationToken) =>
+        ChangeOffer(offerId, offer => offer.TryDeclineCounter(nowUtc));
+
+    private Task<bool> ChangeOffer(Guid offerId, Func<DemandOffer, bool> change)
+    {
         lock (_store.DemandOffers)
         {
             var offer = _store.DemandOffers.FirstOrDefault(o => o.Id == offerId);
-            return Task.FromResult(offer is not null && offer.TryMove(from, to, nowUtc));
+            return Task.FromResult(offer is not null && change(offer));
         }
     }
 

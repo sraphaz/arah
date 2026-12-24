@@ -15,7 +15,7 @@
 - Vizinhos respondem com uma oferta (no máximo uma em aberto por pedido); cada oferta só é vista por quem pediu e por quem ofereceu.
 - Quem pediu escolhe uma oferta: as outras são recusadas e todos são avisados; depois confirma que foi atendido. Também dá para recusar, desistir e cancelar.
 - A conversa acontece nas mensagens diretas. Pedidos de quem a pessoa bloqueou não aparecem.
-- **Próximas entregas**: pagamento com garantia (escrow) e negociação dentro da oferta.
+- **Próximas entregas**: a tela da contraproposta (quem pediu propõe outro valor ou outro "quando"; a API já aceita) e pagamento com garantia (escrow).
 
 O restante deste documento descreve a visão completa da funcionalidade; o que ainda não está no app aparece em **Próximas entregas** acima.
 

@@ -518,7 +518,10 @@ public static class BffJourneyRegistry
                 new("{demandId}/offers", "POST", "Faz uma oferta: message, priceCents, availability. 409 se já tem oferta em aberto."),
                 new("{demandId}/offers/{offerId}/accept", "POST", "Escolhe a oferta; as outras em aberto são recusadas."),
                 new("{demandId}/offers/{offerId}/decline", "POST", "Recusa a oferta."),
-                new("{demandId}/offers/{offerId}/withdraw", "POST", "Quem ofereceu desiste.")
+                new("{demandId}/offers/{offerId}/withdraw", "POST", "Quem ofereceu desiste."),
+                new("{demandId}/offers/{offerId}/counter", "POST", "Contraproposta (quem pediu): priceCents (só em pedidos), availability ou os dois. 409 se já há uma esperando."),
+                new("{demandId}/offers/{offerId}/counter/accept", "POST", "Quem ofereceu aceita: vale com os novos termos e o pedido fica combinado."),
+                new("{demandId}/offers/{offerId}/counter/decline", "POST", "Quem ofereceu recusa; a oferta continua em aberto.")
             },
             [Projects] = new List<JourneyEndpoint>
             {

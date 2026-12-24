@@ -159,6 +159,58 @@ public sealed class PostgresDemandRepository : IDemandRepository
         return changed == 1;
     }
 
+    public async Task<bool> TryProposeCounterAsync(
+        Guid offerId,
+        DemandCounterProposal counter,
+        DateTime nowUtc,
+        CancellationToken cancellationToken)
+    {
+        var changed = await _dbContext.DemandOffers
+            .Where(o => o.Id == offerId && o.Status == DemandOfferStatus.Pending && o.CounterProposedAtUtc == null)
+            .ExecuteUpdateAsync(
+                set => set
+                    .SetProperty(o => o.CounterPriceCents, counter.PriceCents)
+                    .SetProperty(o => o.CounterAvailability, counter.Availability)
+                    .SetProperty(o => o.CounterProposedAtUtc, (DateTime?)counter.ProposedAtUtc)
+                    .SetProperty(o => o.UpdatedAtUtc, nowUtc),
+                cancellationToken);
+        return changed == 1;
+    }
+
+    public async Task<bool> TryAcceptCounterAsync(Guid offerId, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        // Num UPDATE, o lado direito lê os valores de antes: os termos passam para a oferta e a contraproposta sai.
+        var changed = await WithOpenCounter(offerId)
+            .ExecuteUpdateAsync(
+                set => set
+                    .SetProperty(o => o.Status, DemandOfferStatus.Accepted)
+                    .SetProperty(o => o.PriceCents, o => o.CounterPriceCents ?? o.PriceCents)
+                    .SetProperty(o => o.Availability, o => o.CounterAvailability ?? o.Availability)
+                    .SetProperty(o => o.CounterPriceCents, (long?)null)
+                    .SetProperty(o => o.CounterAvailability, (string?)null)
+                    .SetProperty(o => o.CounterProposedAtUtc, (DateTime?)null)
+                    .SetProperty(o => o.UpdatedAtUtc, nowUtc),
+                cancellationToken);
+        return changed == 1;
+    }
+
+    public async Task<bool> TryDeclineCounterAsync(Guid offerId, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        var changed = await WithOpenCounter(offerId)
+            .ExecuteUpdateAsync(
+                set => set
+                    .SetProperty(o => o.CounterPriceCents, (long?)null)
+                    .SetProperty(o => o.CounterAvailability, (string?)null)
+                    .SetProperty(o => o.CounterProposedAtUtc, (DateTime?)null)
+                    .SetProperty(o => o.UpdatedAtUtc, nowUtc),
+                cancellationToken);
+        return changed == 1;
+    }
+
+    private IQueryable<DemandOfferRecord> WithOpenCounter(Guid offerId) =>
+        _dbContext.DemandOffers.Where(o =>
+            o.Id == offerId && o.Status == DemandOfferStatus.Pending && o.CounterProposedAtUtc != null);
+
     public async Task<DemandOffer?> GetOfferAsync(Guid offerId, CancellationToken cancellationToken)
     {
         var record = await _dbContext.DemandOffers.AsNoTracking().FirstOrDefaultAsync(o => o.Id == offerId, cancellationToken);

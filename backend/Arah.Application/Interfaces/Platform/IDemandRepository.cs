@@ -64,6 +64,18 @@ public interface IDemandRepository
         DateTime nowUtc,
         CancellationToken cancellationToken);
 
+    /// <summary>Grava a contraproposta só se a oferta estiver em aberto e sem outra esperando resposta. Devolve se gravou.</summary>
+    Task<bool> TryProposeCounterAsync(Guid offerId, DemandCounterProposal counter, DateTime nowUtc, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Aceita a contraproposta que espera resposta: na mesma gravação, os termos dela passam para a oferta
+    /// e a oferta fica escolhida. Devolve se mudou.
+    /// </summary>
+    Task<bool> TryAcceptCounterAsync(Guid offerId, DateTime nowUtc, CancellationToken cancellationToken);
+
+    /// <summary>Tira a contraproposta que espera resposta; a oferta continua em aberto. Devolve se mudou.</summary>
+    Task<bool> TryDeclineCounterAsync(Guid offerId, DateTime nowUtc, CancellationToken cancellationToken);
+
     Task<DemandOffer?> GetOfferAsync(Guid offerId, CancellationToken cancellationToken);
 
     /// <summary>Ofertas que a pessoa fez, em qualquer pedido e território, mais recentes primeiro.</summary>

@@ -1,5 +1,5 @@
 id: F19-demandas-ofertas
-version: "1.6.0"
+version: "1.7.0"
 title: "FASE19 — Demandas e ofertas (pedir ao território e responder aos vizinhos)"
 owner: backend
 status: active
@@ -76,6 +76,12 @@ acceptance:
     then: "diz só o que muda (valor inválido, igual ao da oferta ou nada preenchido avisa no campo e não envia); enquanto espera resposta, a contraproposta aparece na oferta e não dá para fazer outra; quem ofereceu aceita ou mantém como está"
     status: covered
     covered_by: "flutter test test/features/demands/demands_test.dart"
+  - id: AC-F19-14
+    when: "Quando quem responde manda fotos junto com a oferta"
+    then: "cabem até 3 fotos, sem vídeo (400); só quem ofereceu troca, enquanto a oferta espera resposta (403); só quem pediu e quem ofereceu veem, também pelo id da mídia; se as fotos falharem, a oferta fica e a pessoa é avisada"
+    status: covered
+    covered_by: "FullyQualifiedName~EntityMediaServiceTests.DemandOffer_OnlyWhoOffered_UpToThreePhotos_WhileItWaits|FullyQualifiedName~MediaAccessTests.DemandOfferMedia_OnlyWhoAskedAndWhoOffered"
+    evidence: "frontend/arah.app/test/features/demands/demands_test.dart (grupo AC-F19-14: envio, falha e edição)"
 
 harness:
   commands:

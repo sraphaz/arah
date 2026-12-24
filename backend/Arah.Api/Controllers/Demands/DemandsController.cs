@@ -321,7 +321,9 @@ public sealed class DemandsController : ControllerBase
         var ids = new[] { detail.Summary.Demand.Id };
         var media = await _media.ListAsync(MediaOwnerType.Demand, ids, cancellationToken);
         var terms = await _terms.GetManyAsync(ids, cancellationToken);
-        return ToResponse(detail, media, terms);
+        var offerMedia = await _media.ListAsync(
+            MediaOwnerType.DemandOffer, detail.Offers.Select(o => o.Offer.Id).ToList(), cancellationToken);
+        return ToResponse(detail, media, terms, offerMedia);
     }
 
     private static DemandResponse ToResponse(
@@ -350,11 +352,13 @@ public sealed class DemandsController : ControllerBase
     private static DemandDetailResponse ToResponse(
         DemandDetail detail,
         IReadOnlyDictionary<Guid, IReadOnlyList<EntityMediaItem>> media,
-        IReadOnlyDictionary<Guid, DemandOfferTerms> terms) => new(
+        IReadOnlyDictionary<Guid, DemandOfferTerms> terms,
+        IReadOnlyDictionary<Guid, IReadOnlyList<EntityMediaItem>> offerMedia) => new(
         ToResponse(detail.Summary, media, terms),
         detail.Offers.Select(v => new DemandOfferResponse(
             v.Offer.Id, v.Offer.DemandId, new DemandPersonResponse(v.Offer.OfferedByUserId, v.OffererDisplayName),
             v.Offer.Message, v.Offer.PriceCents, v.Offer.Availability, v.Offer.Status.ToString(), v.IsMine, v.Offer.CreatedAtUtc,
-            v.Offer.OpenCounter is { } c ? new DemandCounterProposalResponse(c.Id, c.PriceCents, c.Availability) : null))
+            v.Offer.OpenCounter is { } c ? new DemandCounterProposalResponse(c.Id, c.PriceCents, c.Availability) : null,
+            MediaItemResponse.For(offerMedia, v.Offer.Id)))
             .ToList());
 }

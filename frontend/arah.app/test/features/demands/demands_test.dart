@@ -1,4 +1,8 @@
+import 'dart:async';
+import 'dart:typed_data';
+
 import 'package:arah_app/features/territory_finance/presentation/territory_finance_screen.dart';
+import 'package:arah_app/core/design_system.dart';
 import 'package:arah_app/core/network/bff_client.dart';
 import 'package:arah_app/core/providers/current_territory_name_provider.dart';
 import 'package:arah_app/core/providers/territory_provider.dart';
@@ -11,6 +15,9 @@ import 'package:arah_app/features/demands/presentation/demands_providers.dart';
 import 'package:arah_app/features/demands/presentation/demands_screen.dart';
 import 'package:arah_app/features/demands/presentation/trades_screen.dart';
 import 'package:arah_app/features/media/data/media_item.dart';
+import 'package:arah_app/features/media/data/repositories/media_repository.dart';
+import 'package:arah_app/features/media/presentation/media_draft.dart';
+import 'package:arah_app/features/media/presentation/media_providers.dart';
 import 'package:arah_app/features/media/presentation/media_widgets.dart';
 import 'package:arah_app/features/membership/data/models/membership_info.dart';
 import 'package:arah_app/features/membership/presentation/providers/membership_provider.dart';
@@ -22,6 +29,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+
+/// PNG 1×1 em data URL (as telas de teste não acessam a rede).
+const _png =
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 
 class _FakeMembershipNotifier extends MembershipNotifier {
   _FakeMembershipNotifier(super.ref, MembershipInfo membership) {
@@ -38,6 +49,9 @@ class _FakeDemands implements DemandsRepository {
   final List<Demand> open;
   final List<Demand> mine;
   DemandDetail? detail;
+
+  /// Como o pedido fica depois de uma oferta (null: igual).
+  DemandDetail? afterOffer;
   final calls = <String>[];
 
   @override
@@ -102,7 +116,31 @@ class _FakeDemands implements DemandsRepository {
   @override
   Future<DemandDetail> offer(String demandId, {required String message, int? priceCents, String? availability}) async {
     calls.add('offer:$message:$priceCents:$availability');
-    return detail!;
+    return detail = afterOffer ?? detail!;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeMedia implements MediaRepository {
+  _FakeMedia({this.upload});
+
+  /// Quando presente, o envio só termina com ele.
+  final Future<String>? upload;
+  final calls = <String>[];
+
+  @override
+  Future<String> uploadFile({required String fileName, required String mimeType, String? filePath, List<int>? bytes}) async {
+    calls.add('upload:$fileName');
+    final pending = upload;
+    return pending == null ? 'new' : await pending;
+  }
+
+  @override
+  Future<List<MediaItem>> replaceOwnerMedia(String owner, String ownerId, List<String> mediaIds) async {
+    calls.add('put:$owner:$ownerId:${mediaIds.join(',')}');
+    return [for (final id in mediaIds) MediaItem(id: id, url: '')];
   }
 
   @override
@@ -152,8 +190,9 @@ Demand _demand({
       wants: wants,
     );
 
-Widget _app(_FakeDemands repo, Widget home, {String role = 'RESIDENT'}) => ProviderScope(
+Widget _app(_FakeDemands repo, Widget home, {String role = 'RESIDENT', MediaRepository? media}) => ProviderScope(
       overrides: [
+        if (media != null) mediaRepositoryProvider.overrideWithValue(media),
         demandsRepositoryProvider.overrideWithValue(repo),
         selectedTerritoryIdValueProvider.overrideWithValue('t1'),
         territoryFinanceTeamProvider.overrideWith((ref, id) async => null),
@@ -377,10 +416,113 @@ void main() {
     expect(find.text('Só quem pediu vê a sua oferta.'), findsOneWidget);
     await tester.enterText(find.widgetWithText(TextField, 'O que você oferece'), 'Conserto amanhã');
     await tester.enterText(find.widgetWithText(TextField, 'Preço (em branco: de graça ou a combinar)'), '35');
-    await tester.scrollUntilVisible(find.text('Enviar oferta'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.text('Enviar oferta'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Enviar oferta'));
     await tester.pumpAndSettle();
     expect(repo.calls, contains('offer:Conserto amanhã:3500:'));
+  });
+
+  testWidgets('AC-F19-14: a oferta mostra as fotos, e só quem ofereceu mexe nelas', (tester) async {
+    const photo = MediaItem(
+      id: 'm1',
+      url: _png,
+    );
+    DemandOffer offer({required bool mine}) => DemandOffer(
+        id: 'o1', demandId: 'd1', offererId: 'u3', offererName: 'Seu Tião', message: 'Conserto', isMine: mine, media: const [photo]);
+
+    await tester.pumpWidget(_app(
+        _FakeDemands(detail: DemandDetail(demand: _demand(mine: true), offers: [offer(mine: false)])),
+        const DemandDetailScreen(demandId: 'd1')));
+    await tester.pumpAndSettle();
+    expect(find.byType(MediaGallery), findsOneWidget);
+    expect(find.text('Fotos'), findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(_app(
+        _FakeDemands(detail: DemandDetail(demand: _demand(myOffer: 'Pending'), offers: [offer(mine: true)])),
+        const DemandDetailScreen(demandId: 'd1')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Fotos'));
+    await tester.tap(find.text('Fotos'));
+    await tester.pumpAndSettle();
+    expect(find.text('A primeira foto vira a capa. Até 3.'), findsOneWidget);
+  });
+
+  testWidgets('AC-F19-14: as fotos sobem depois da oferta e vão para ela', (tester) async {
+    final media = _FakeMedia();
+    final repo = _FakeDemands(
+      detail: DemandDetail(demand: _demand(), offers: const [
+        DemandOffer(id: 'o9', demandId: 'd1', offererId: 'me', message: 'Conserto', isMine: true),
+      ]),
+    );
+    late WidgetRef ref;
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        demandsRepositoryProvider.overrideWithValue(repo),
+        mediaRepositoryProvider.overrideWithValue(media),
+      ],
+      child: Consumer(builder: (_, r, __) {
+        ref = r;
+        return const SizedBox();
+      }),
+    ));
+    final draft = MediaDraft()
+      ..add(MediaDraftItem.local(fileName: 'roda.jpg', mimeType: 'image/jpeg', bytes: Uint8List.fromList([1, 2, 3])));
+    addTearDown(draft.dispose);
+
+    await ref.read(demandsActionsProvider).saveOfferMedia('d1', 'o9', draft);
+
+    expect(media.calls, ['upload:roda.jpg', 'put:demand-offer:o9:new']);
+  });
+
+  group('AC-F19-14: fotos junto com a oferta', () {
+    /// Pedido de um vizinho em que a pessoa oferece com uma foto; devolve a API de mídia falsa.
+    Future<_FakeMedia> offerWithPhoto(WidgetTester tester, Completer<String> upload) async {
+      final media = _FakeMedia(upload: upload.future);
+      final repo = _FakeDemands(detail: DemandDetail(demand: _demand()))
+        ..afterOffer = DemandDetail(demand: _demand(myOffer: 'Pending'), offers: const [
+          DemandOffer(id: 'o9', demandId: 'd1', offererId: 'me', message: 'Conserto', isMine: true),
+        ]);
+      await tester.pumpWidget(_app(repo, const DemandDetailScreen(demandId: 'd1'), media: media));
+      await tester.pumpAndSettle();
+      tester.widget<MediaPickerField>(find.byType(MediaPickerField)).draft.add(
+          MediaDraftItem.local(fileName: 'roda.png', mimeType: 'image/png', bytes: UriData.parse(_png).contentAsBytes()));
+      await tester.enterText(find.widgetWithText(TextField, 'O que você oferece'), 'Conserto');
+      await tester.ensureVisible(find.text('Enviar oferta'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Enviar oferta'));
+      await tester.pumpAndSettle();
+      return media;
+    }
+
+    ArahButton photosButton(WidgetTester tester) =>
+        tester.widget<ArahButton>(find.widgetWithText(ArahButton, 'Fotos'));
+
+    testWidgets('enquanto sobem, não dá para abrir a edição delas', (tester) async {
+      final upload = Completer<String>();
+      final media = await offerWithPhoto(tester, upload);
+      expect(photosButton(tester).onPressed, isNull);
+
+      upload.complete('new');
+      await tester.pumpAndSettle();
+      expect(media.calls, ['upload:roda.png', 'put:demand-offer:o9:new']);
+      expect(photosButton(tester).onPressed, isNotNull);
+    });
+
+    testWidgets('se falharem, a oferta fica, a pessoa é avisada e pode tentar de novo', (tester) async {
+      final upload = Completer<String>();
+      await offerWithPhoto(tester, upload);
+
+      upload.completeError(Exception('sem rede'));
+      await tester.pumpAndSettle();
+      // O aviso espera o de "Oferta enviada." sair.
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      expect(find.text('Salvo, mas as fotos não subiram. Tente de novo editando.'), findsOneWidget);
+      expect(find.text('Sua oferta'.toUpperCase()), findsOneWidget);
+      expect(photosButton(tester).onPressed, isNotNull);
+    });
   });
 
   test('oferta retirada por outra pessoa não diz "você desistiu"', () {
@@ -474,7 +616,8 @@ void main() {
     expect(find.text('Tenho interesse'), findsOneWidget);
     expect(find.widgetWithText(TextField, 'Preço (em branco: de graça ou a combinar)'), findsNothing);
     await tester.enterText(find.widgetWithText(TextField, 'O que você precisa'), 'Aulas para minha filha');
-    await tester.scrollUntilVisible(find.text('Enviar interesse'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.text('Enviar interesse'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Enviar interesse'));
     await tester.pumpAndSettle();
     expect(repo.calls, contains('offer:Aulas para minha filha:null:'));
@@ -483,7 +626,7 @@ void main() {
   testWidgets('pedido com foto mostra a capa na lista e a galeria no detalhe; quem pediu edita as fotos', (tester) async {
     const photo = MediaItem(
       id: 'm1',
-      url: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+      url: _png,
     );
     final repo = _FakeDemands(
       open: [_demand(media: const [photo])],
@@ -519,7 +662,8 @@ void main() {
     expect(find.textContaining('Publicado por Dona Marta'), findsOneWidget);
     expect(find.widgetWithText(TextField, 'Preço (em branco: de graça ou a combinar)'), findsNothing);
     await tester.enterText(find.widgetWithText(TextField, 'O que você oferece em troca'), 'Uma enxada e um ancinho');
-    await tester.scrollUntilVisible(find.text('Enviar proposta'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.text('Enviar proposta'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Enviar proposta'));
     await tester.pumpAndSettle();
     expect(repo.calls, contains('offer:Uma enxada e um ancinho:null:'));

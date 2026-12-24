@@ -13,6 +13,7 @@
 
 - Moradores verificados pedem ao território uma coisa ou um serviço (com fotos e vídeo) ou publicam uma oferta.
 - Vizinhos respondem com uma oferta (no máximo uma em aberto por pedido); cada oferta só é vista por quem pediu e por quem ofereceu.
+- A oferta pode levar até 3 fotos, que só quem pediu e quem ofereceu veem.
 - Quem pediu escolhe uma oferta: as outras são recusadas e todos são avisados; depois confirma que foi atendido. Também dá para recusar, desistir e cancelar.
 - A conversa acontece nas mensagens diretas. Pedidos de quem a pessoa bloqueou não aparecem.
 - Numa oferta em aberto, quem pediu pode fazer uma contraproposta por vez (outro valor ou outro "quando"; em ofertas e trocas, só o "quando"). Quem ofereceu aceita, e fica combinado com os novos termos, ou mantém como está.

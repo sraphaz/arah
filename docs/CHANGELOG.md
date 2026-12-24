@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Demandas: fotos na oferta (FASE19) (2026-12-24)
+
+- Quem responde a um pedido, a uma oferta ou a uma troca pode mandar até 3 fotos junto. Dá para trocar enquanto a oferta espera resposta. Se as fotos falharem no envio, a oferta fica e a pessoa é avisada.
+- Só quem pediu e quem ofereceu veem essas fotos, também ao abrir a mídia pelo id (`demand-offer` em `PUT api/v1/media/owners/{owner}/{id}`).
+- Prints das jornadas: entra a tela de oferecer num pedido (19 telas).
+
 ### Adicionado — Demandas: contraproposta no app (FASE19) (2026-12-24)
 
 - Quem pediu toca em "Contrapropor" numa oferta em aberto e diz outro valor, outro "quando", ou os dois. Em ofertas ("ofereço") e trocas, só o "quando".

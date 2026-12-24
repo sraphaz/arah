@@ -10,7 +10,7 @@ namespace Arah.Application.Services;
 /// (mídia de chat); quem pode ver o post (publicado, ou o autor; "só moradores" exige ser morador do
 /// território); demais donos (foto de perfil, evento, anúncio, demanda, hospedagem, compra coletiva,
 /// bem-estar) são conteúdo listado para quem está logado; foto de projeto, para quem é do território do projeto
-/// (a mesma regra do projeto). Mídia sem dono (rascunho) só para quem enviou.
+/// (a mesma regra do projeto); foto de oferta num pedido, só para quem pediu e quem ofereceu. Mídia sem dono (rascunho) só para quem enviou.
 /// </summary>
 public sealed class MediaAccessService
 {
@@ -24,6 +24,7 @@ public sealed class MediaAccessService
     private readonly AccessEvaluator _access;
     private readonly IUserRepository? _users;
     private readonly IProjectRepository? _projects;
+    private readonly IDemandRepository? _demands;
 
     public MediaAccessService(
         IMediaAttachmentRepository attachments,
@@ -32,8 +33,10 @@ public sealed class MediaAccessService
         IChatConversationParticipantRepository participants,
         AccessEvaluator access,
         IUserRepository? users = null,
-        IProjectRepository? projects = null)
+        IProjectRepository? projects = null,
+        IDemandRepository? demands = null)
     {
+        _demands = demands;
         _users = users;
         _projects = projects;
         _attachments = attachments;
@@ -89,6 +92,17 @@ public sealed class MediaAccessService
                 var project = await _projects.GetByIdAsync(attachment.OwnerId, cancellationToken);
                 if (project is null || project.HiddenByModeration) return false;
                 return await _access.GetRoleAsync(userId, project.TerritoryId, cancellationToken) is not null;
+            }
+
+            case MediaOwnerType.DemandOffer:
+            {
+                // Mesma regra da oferta: só quem pediu e quem ofereceu.
+                if (_demands is null) return false;
+                var offer = await _demands.GetOfferAsync(attachment.OwnerId, cancellationToken);
+                if (offer is null) return false;
+                if (offer.OfferedByUserId == userId) return true;
+                var demand = await _demands.GetByIdAsync(offer.DemandId, cancellationToken);
+                return demand?.CreatedByUserId == userId;
             }
 
             case MediaOwnerType.User:

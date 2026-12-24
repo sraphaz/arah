@@ -1,5 +1,6 @@
 using Arah.Application.Services;
 using Arah.Domain.Chat;
+using Arah.Domain.Demands;
 using Arah.Domain.Feed;
 using Arah.Domain.Media;
 using Arah.Domain.Membership;
@@ -17,7 +18,7 @@ public sealed class MediaAccessTests
 {
     private sealed record Fixture(MediaAccessService Service, InMemoryDataStore Data, InMemorySharedStore Shared,
         InMemoryMediaAttachmentRepository Attachments, InMemoryTerritoryMembershipRepository Memberships,
-        InMemoryProjectRepository Projects);
+        InMemoryProjectRepository Projects, InMemoryDemandRepository Demands);
 
     private static Fixture Create()
     {
@@ -33,6 +34,7 @@ public sealed class MediaAccessTests
             CacheTestHelper.CreateDistributedCacheService());
         var attachments = new InMemoryMediaAttachmentRepository(data);
         var projects = new InMemoryProjectRepository(shared);
+        var demands = new InMemoryDemandRepository(shared);
         var service = new MediaAccessService(
             attachments,
             new InMemoryFeedRepository(data),
@@ -40,8 +42,9 @@ public sealed class MediaAccessTests
             new InMemoryChatConversationParticipantRepository(data),
             evaluator,
             users,
-            projects);
-        return new Fixture(service, data, shared, attachments, memberships, projects);
+            projects,
+            demands);
+        return new Fixture(service, data, shared, attachments, memberships, projects, demands);
     }
 
     private static MediaAsset Asset(Guid uploader) =>
@@ -64,6 +67,26 @@ public sealed class MediaAccessTests
         var asset = Asset(ana);
         Assert.True(await f.Service.CanViewAsync(asset, ana, CancellationToken.None));
         Assert.False(await f.Service.CanViewAsync(asset, Guid.NewGuid(), CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task DemandOfferMedia_OnlyWhoAskedAndWhoOffered()
+    {
+        var f = Create();
+        var ct = CancellationToken.None;
+        var (creator, offerer) = (Guid.NewGuid(), Guid.NewGuid());
+        var now = DateTime.UtcNow;
+        var demand = new Demand(Guid.NewGuid(), Guid.NewGuid(), creator, DemandKind.Item, "Escada", "", null, null, null,
+            DemandVisibility.Public, DemandStatus.Active, null, now, now);
+        var offer = new DemandOffer(Guid.NewGuid(), demand.Id, offerer, "Empresto a minha", null, null, DemandOfferStatus.Pending, now, now);
+        await f.Demands.AddAsync(demand, ct);
+        await f.Demands.TryAddOfferAsync(offer, ct);
+        var asset = Asset(offerer);
+        await Attach(f, asset, MediaOwnerType.DemandOffer, offer.Id);
+
+        Assert.True(await f.Service.CanViewAsync(asset, offerer, ct));
+        Assert.True(await f.Service.CanViewAsync(asset, creator, ct));
+        Assert.False(await f.Service.CanViewAsync(asset, Guid.NewGuid(), ct));
     }
 
     [Fact]

@@ -24,6 +24,7 @@ public sealed class EntityMediaController : ControllerBase
         new Dictionary<string, MediaOwnerType>(StringComparer.OrdinalIgnoreCase)
         {
             ["demand"] = MediaOwnerType.Demand,
+            ["demand-offer"] = MediaOwnerType.DemandOffer,
             ["stay-listing"] = MediaOwnerType.StayListing,
             ["group-buy"] = MediaOwnerType.GroupBuy,
             ["wellness-space"] = MediaOwnerType.WellnessSpace,
@@ -41,8 +42,8 @@ public sealed class EntityMediaController : ControllerBase
     }
 
     /// <summary>
-    /// Troca as fotos e vídeos do dono (owner: demand, stay-listing, group-buy, wellness-space, wellness-offering ou project). Só quem é dono.
-    /// Até 10 itens e 1 vídeo por padrão (limites de mídia do território).
+    /// Troca as fotos e vídeos do dono (owner: demand, demand-offer, stay-listing, group-buy, wellness-space, wellness-offering ou project). Só quem é dono.
+    /// Até 10 itens e 1 vídeo por padrão (limites de mídia do território); em demand-offer (oferta num pedido), até 3 fotos.
     /// </summary>
     [HttpPut("{owner}/{ownerId:guid}")]
     [EnableRateLimiting("write")]

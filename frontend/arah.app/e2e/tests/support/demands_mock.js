@@ -42,13 +42,15 @@ const MY_DEMAND = {
   ],
 };
 
+const DETAILS = { d1: { demand: DEMANDS[0], offers: [] }, d3: MY_DEMAND };
+
 async function mockDemands(page) {
   await page.route('**/api/v2/journeys/demands**', (route) => {
-    const isDetail = /\/demands\/d3$/.test(new URL(route.request().url()).pathname);
+    const [, id] = /\/demands\/(\w+)$/.exec(new URL(route.request().url()).pathname) ?? [];
     return route.fulfill({
       status: 200,
       contentType: 'application/json; charset=utf-8',
-      body: JSON.stringify(isDetail ? MY_DEMAND : { items: DEMANDS, hasMore: false }),
+      body: JSON.stringify(DETAILS[id] ?? { items: DEMANDS, hasMore: false }),
     });
   });
 }

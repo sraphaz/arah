@@ -183,6 +183,25 @@ class DemandsActions {
     _ref.invalidate(demandsListProvider);
   }
 
+  /// Envia as fotos da oferta que a pessoa fez e espera o detalhe atualizado: só então dá para
+  /// editar de novo, já a partir das fotos salvas.
+  Future<void> saveOfferMedia(String demandId, String offerId, MediaDraft draft) async {
+    if (!draft.changed) return;
+    final sending = _ref.read(offerPhotosSendingProvider.notifier);
+    sending.state = {...sending.state, offerId};
+    try {
+      await draft.save(_ref.read(mediaRepositoryProvider), 'demand-offer', offerId);
+      try {
+        _ref.invalidate(demandDetailProvider(demandId));
+        await _ref.read(demandDetailProvider(demandId).future);
+      } catch (_) {
+        // As fotos já estão salvas; a tela mostra o próprio erro de carregamento, se estiver aberta.
+      }
+    } finally {
+      sending.state = sending.state.difference({offerId});
+    }
+  }
+
   Future<DemandDetail> _after(Future<DemandDetail> action) async {
     final detail = await action;
     _ref.invalidate(demandDetailProvider(detail.demand.id));
@@ -193,6 +212,10 @@ class DemandsActions {
     return detail;
   }
 }
+
+/// Ofertas com fotos subindo agora. Vale para o app todo: o envio continua se a tela fechar, e abrir a
+/// oferta de novo não pode deixar uma lista de fotos passar por cima da outra.
+final offerPhotosSendingProvider = StateProvider<Set<String>>((ref) => const {});
 
 /// Muda a cada pedido criado, oferecido, aceito ou concluído: telas que guardam pedidos
 /// fora de [demandsListProvider] observam isto para recarregar.

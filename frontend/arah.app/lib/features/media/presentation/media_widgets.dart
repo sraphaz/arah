@@ -614,20 +614,24 @@ Future<void> showEditMediaSheet(
   BuildContext context, {
   required List<MediaItem> initial,
   required Future<void> Function(MediaDraft draft) onSave,
+  int? maxPhotos,
 }) =>
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       enableDrag: false,
-      builder: (_) => _EditMediaSheet(initial: initial, onSave: onSave),
+      builder: (_) => _EditMediaSheet(initial: initial, onSave: onSave, maxPhotos: maxPhotos),
     );
 
 class _EditMediaSheet extends StatefulWidget {
-  const _EditMediaSheet({required this.initial, required this.onSave});
+  const _EditMediaSheet({required this.initial, required this.onSave, this.maxPhotos});
 
   final List<MediaItem> initial;
   final Future<void> Function(MediaDraft draft) onSave;
+
+  /// Só fotos, até este número; null aceita vídeo e o limite geral.
+  final int? maxPhotos;
 
   @override
   State<_EditMediaSheet> createState() => _EditMediaSheetState();
@@ -669,7 +673,12 @@ class _EditMediaSheetState extends State<_EditMediaSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            MediaPickerField(draft: _draft, enabled: !_saving),
+            MediaPickerField(
+              draft: _draft,
+              enabled: !_saving,
+              allowVideo: widget.maxPhotos == null,
+              maxItems: widget.maxPhotos ?? kMaxMediaItems,
+            ),
             const SizedBox(height: ArahSpace.lg),
             ArahButton(
               label: l10n.mediaSave,

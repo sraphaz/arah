@@ -8,8 +8,11 @@ namespace Arah.Application.Services.Media;
 /// <summary>Uma foto ou vídeo de um pedido, oferta, hospedagem ou compra coletiva.</summary>
 public sealed record EntityMediaItem(Guid Id, string Url, MediaType Type, string MimeType);
 
-/// <summary>Quem pode trocar as fotos de um dono e em que território ele vive.</summary>
-public sealed record MediaOwnerAccess(Guid TerritoryId, bool CanEdit);
+/// <summary>
+/// Quem pode trocar as fotos de um dono e em que território ele vive. Com <paramref name="MaxPhotos"/>, o dono
+/// aceita só fotos, até esse número (sem passar do limite do território).
+/// </summary>
+public sealed record MediaOwnerAccess(Guid TerritoryId, bool CanEdit, int? MaxPhotos = null);
 
 /// <summary>
 /// Cada funcionalidade diz quem é dono das suas fotos (quem pediu, quem hospeda, quem organiza).
@@ -81,7 +84,7 @@ public sealed class EntityMediaService
         var current = await _attachments.ListByOwnerAsync(ownerType, ownerId, cancellationToken);
         var attached = current.Select(a => a.MediaAssetId).ToHashSet();
 
-        var check = await ValidateAsync(access.TerritoryId, userId, ids, attached, cancellationToken);
+        var check = await ValidateAsync(access, userId, ids, attached, cancellationToken);
         if (check is not null)
             return CommunityResult<IReadOnlyList<EntityMediaItem>>.Fail(CommunityError.Invalid, check);
 
@@ -140,7 +143,7 @@ public sealed class EntityMediaService
 
     /// <summary>Mensagem do problema, ou null quando está tudo certo.</summary>
     private async Task<string?> ValidateAsync(
-        Guid territoryId,
+        MediaOwnerAccess access,
         Guid userId,
         IReadOnlyList<Guid> ids,
         IReadOnlySet<Guid> alreadyAttached,
@@ -148,7 +151,9 @@ public sealed class EntityMediaService
     {
         if (ids.Count == 0) return null;
 
-        var limits = await _config.GetEffectiveContentLimitsAsync(territoryId, MediaContentType.Marketplace, cancellationToken);
+        var limits = await _config.GetEffectiveContentLimitsAsync(access.TerritoryId, MediaContentType.Marketplace, cancellationToken);
+        if (access.MaxPhotos is { } maxPhotos && ids.Count > maxPhotos)
+            return $"Maximum {maxPhotos} photos.";
         if (ids.Count > limits.MaxMediaCount)
             return $"Maximum {limits.MaxMediaCount} photos or videos.";
 
@@ -162,6 +167,8 @@ public sealed class EntityMediaService
         var videos = assets.Where(a => a.MediaType == MediaType.Video).ToList();
         if (assets.Any(a => a.MediaType is not (MediaType.Image or MediaType.Video)))
             return "Only photos and videos are allowed here.";
+        if (access.MaxPhotos is not null && videos.Count > 0)
+            return "Only photos are allowed here.";
         if (images.Count > 0 && !limits.ImagesEnabled)
             return "Photos are not enabled in this territory.";
         if (videos.Count > 0 && !limits.VideosEnabled)

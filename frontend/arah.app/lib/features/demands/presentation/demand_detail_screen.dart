@@ -7,12 +7,16 @@ import '../../../core/utils/relative_time.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../safety/presentation/widgets/safety_sheets.dart';
+import '../../media/presentation/media_draft.dart';
 import '../../media/presentation/media_widgets.dart';
 import '../data/demand.dart';
 import 'demand_counter_sheet.dart';
 import 'demand_labels.dart';
 import 'demands_providers.dart';
 import 'trades_screen.dart' show TradeWantsLine;
+
+/// Quantas fotos cabem numa oferta (o mesmo limite da API).
+const int kMaxOfferPhotos = 3;
 
 /// Detalhe de um pedido. Quem pediu vê todas as ofertas e escolhe uma;
 /// quem não pediu oferece ou acompanha a própria oferta.
@@ -27,6 +31,16 @@ class DemandDetailScreen extends ConsumerStatefulWidget {
 
 class _DemandDetailScreenState extends ConsumerState<DemandDetailScreen> {
   bool _busy = false;
+
+  /// Fotos escolhidas no formulário de oferta.
+  MediaDraft _offerPhotos = MediaDraft();
+
+  @override
+  void dispose() {
+    // Com uma oferta sendo enviada, quem descarta as fotos é o envio, que continua sem a tela.
+    if (!_busy) _offerPhotos.dispose();
+    super.dispose();
+  }
 
   /// Roda uma ação e atualiza o detalhe e as listas.
   Future<void> _run(Future<DemandDetail> Function() action, String successMessage) async {
@@ -64,6 +78,35 @@ class _DemandDetailScreenState extends ConsumerState<DemandDetailScreen> {
     await _run(() => ref.read(demandsActionsProvider).cancel(demand.id), l10n.demandCancelledMsg);
   }
 
+  /// As fotos sobem depois da oferta criada; se falharem, a oferta fica e a pessoa é avisada.
+  Future<void> _sendOffer(Demand demand, String message, int? priceCents, String? availability) async {
+    final l10n = AppLocalizations.of(context)!;
+    final actions = ref.read(demandsActionsProvider);
+    DemandDetail? sent;
+    await _run(
+      () async => sent = await actions.offer(demand.id, message: message, priceCents: priceCents, availability: availability),
+      demand.isTrade ? l10n.tradeProposalSent : (demand.isOffer ? l10n.demandInterestSent : l10n.demandOfferSent),
+    );
+    if (sent == null || _offerPhotos.items.isEmpty) return;
+    final offer = sent?.myOpenOffer;
+    if (offer == null) {
+      // A oferta já foi respondida antes de as fotos subirem.
+      if (mounted) showErrorSnackBar(context, l10n.mediaSaveFailed);
+      return;
+    }
+
+    // Uma oferta nova na mesma tela começa sem fotos.
+    final photos = _offerPhotos;
+    _offerPhotos = MediaDraft();
+    try {
+      await actions.saveOfferMedia(demand.id, offer.id, photos);
+    } catch (_) {
+      if (mounted) showErrorSnackBar(context, l10n.mediaSaveFailed);
+    } finally {
+      photos.dispose();
+    }
+  }
+
   Future<void> _counter(Demand demand, DemandOffer offer) async {
     final l10n = AppLocalizations.of(context)!;
     final counter = await showDemandCounterSheet(context, offer: offer, withPrice: demand.direction == 'Need');
@@ -79,6 +122,7 @@ class _DemandDetailScreenState extends ConsumerState<DemandDetailScreen> {
     final l10n = AppLocalizations.of(context)!;
     final async = ref.watch(demandDetailProvider(widget.demandId));
     final repo = ref.read(demandsActionsProvider);
+    final sendingPhotos = ref.watch(offerPhotosSendingProvider);
 
     final body = async.when(
       loading: () => const Center(child: CircularProgressIndicator()),
@@ -206,6 +250,21 @@ class _DemandDetailScreenState extends ConsumerState<DemandDetailScreen> {
                             : () => _run(() => repo.declineCounter(demand.id, myOffer.id, counter.id), l10n.demandCounterDeclinedMsg),
                       ),
                     ],
+                    if (demand.isOpen && myOffer.isPending)
+                      ArahButton(
+                        label: l10n.mediaPhotosTitle,
+                        symbol: 'add_a_photo',
+                        kind: ArahButtonKind.secondary,
+                        size: ArahButtonSize.sm,
+                        onPressed: _busy || sendingPhotos.contains(myOffer.id)
+                            ? null
+                            : () => showEditMediaSheet(
+                                  context,
+                                  initial: myOffer.media,
+                                  maxPhotos: kMaxOfferPhotos,
+                                  onSave: (draft) => repo.saveOfferMedia(demand.id, myOffer.id, draft),
+                                ),
+                      ),
                     if (myOffer.isPending)
                       ArahButton(
                         label: l10n.demandWithdraw,
@@ -230,12 +289,8 @@ class _DemandDetailScreenState extends ConsumerState<DemandDetailScreen> {
                   busy: _busy,
                   interest: demand.isOffer,
                   trade: demand.isTrade,
-                  onSend: (message, priceCents, availability) => _run(
-                    () => repo.offer(demand.id, message: message, priceCents: priceCents, availability: availability),
-                    demand.isTrade
-                        ? l10n.tradeProposalSent
-                        : (demand.isOffer ? l10n.demandInterestSent : l10n.demandOfferSent),
-                  ),
+                  photos: _offerPhotos,
+                  onSend: (message, priceCents, availability) => _sendOffer(demand, message, priceCents, availability),
                 )
               else
                 ArahNotice(
@@ -395,6 +450,10 @@ class _OfferCard extends StatelessWidget {
           ),
           const SizedBox(height: ArahSpace.sm),
           Text(offer.message, style: context.type.bodySm),
+          if (offer.media.isNotEmpty) ...[
+            const SizedBox(height: ArahSpace.md),
+            MediaGallery(media: offer.media, height: 160),
+          ],
           if (offer.counter case final counter?) ...[
             const SizedBox(height: ArahSpace.md),
             ArahNotice(
@@ -420,9 +479,16 @@ class _OfferCard extends StatelessWidget {
 
 /// Formulário de oferta: o que oferece, preço (opcional) e quando consegue.
 class _OfferForm extends StatefulWidget {
-  const _OfferForm({required this.busy, required this.onSend, this.interest = false, this.trade = false});
+  const _OfferForm({
+    required this.busy,
+    required this.photos,
+    required this.onSend,
+    this.interest = false,
+    this.trade = false,
+  });
 
   final bool busy;
+  final MediaDraft photos;
 
   /// Resposta a uma oferta ("tenho interesse"): sem preço, só o recado e quando pode.
   final bool interest;
@@ -487,6 +553,7 @@ class _OfferFormState extends State<_OfferForm> {
             maxLength: 120,
             decoration: InputDecoration(labelText: l10n.demandOfferAvailabilityLabel),
           ),
+          MediaPickerField(draft: widget.photos, enabled: !widget.busy, allowVideo: false, maxItems: kMaxOfferPhotos),
           const SizedBox(height: ArahSpace.sm),
           ArahButton(
             label: widget.trade ? l10n.tradeProposalSend : (widget.interest ? l10n.demandInterestSend : l10n.demandOfferSend),

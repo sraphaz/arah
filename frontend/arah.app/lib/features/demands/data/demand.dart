@@ -150,6 +150,7 @@ class DemandOffer {
     this.isMine = false,
     this.createdAt,
     this.counter,
+    this.media = const [],
   });
 
   final String id;
@@ -170,6 +171,9 @@ class DemandOffer {
   /// Contraproposta esperando resposta, se houver.
   final DemandCounter? counter;
 
+  /// Fotos do que está sendo oferecido (até 3).
+  final List<MediaItem> media;
+
   bool get isPending => status == 'Pending';
 
   static DemandOffer? fromJson(Object? json) {
@@ -189,6 +193,7 @@ class DemandOffer {
       isMine: json['isMine'] == true,
       createdAt: DateTime.tryParse(json['createdAtUtc']?.toString() ?? ''),
       counter: DemandCounter.fromJson(json['counter']),
+      media: MediaItem.listFrom(json['media']),
     );
   }
 }

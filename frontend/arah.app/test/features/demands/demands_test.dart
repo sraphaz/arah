@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:arah_app/features/territory_finance/presentation/territory_finance_screen.dart';
 import 'package:arah_app/core/network/bff_client.dart';
 import 'package:arah_app/core/providers/current_territory_name_provider.dart';
@@ -11,6 +13,9 @@ import 'package:arah_app/features/demands/presentation/demands_providers.dart';
 import 'package:arah_app/features/demands/presentation/demands_screen.dart';
 import 'package:arah_app/features/demands/presentation/trades_screen.dart';
 import 'package:arah_app/features/media/data/media_item.dart';
+import 'package:arah_app/features/media/data/repositories/media_repository.dart';
+import 'package:arah_app/features/media/presentation/media_draft.dart';
+import 'package:arah_app/features/media/presentation/media_providers.dart';
 import 'package:arah_app/features/media/presentation/media_widgets.dart';
 import 'package:arah_app/features/membership/data/models/membership_info.dart';
 import 'package:arah_app/features/membership/presentation/providers/membership_provider.dart';
@@ -103,6 +108,25 @@ class _FakeDemands implements DemandsRepository {
   Future<DemandDetail> offer(String demandId, {required String message, int? priceCents, String? availability}) async {
     calls.add('offer:$message:$priceCents:$availability');
     return detail!;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeMedia implements MediaRepository {
+  final calls = <String>[];
+
+  @override
+  Future<String> uploadFile({required String fileName, required String mimeType, String? filePath, List<int>? bytes}) async {
+    calls.add('upload:$fileName');
+    return 'new';
+  }
+
+  @override
+  Future<List<MediaItem>> replaceOwnerMedia(String owner, String ownerId, List<String> mediaIds) async {
+    calls.add('put:$owner:$ownerId:${mediaIds.join(',')}');
+    return [for (final id in mediaIds) MediaItem(id: id, url: '')];
   }
 
   @override
@@ -381,6 +405,59 @@ void main() {
     await tester.tap(find.text('Enviar oferta'));
     await tester.pumpAndSettle();
     expect(repo.calls, contains('offer:Conserto amanhã:3500:'));
+  });
+
+  testWidgets('AC-F19-14: a oferta mostra as fotos, e só quem ofereceu mexe nelas', (tester) async {
+    const photo = MediaItem(
+      id: 'm1',
+      url: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+    );
+    DemandOffer offer({required bool mine}) => DemandOffer(
+        id: 'o1', demandId: 'd1', offererId: 'u3', offererName: 'Seu Tião', message: 'Conserto', isMine: mine, media: const [photo]);
+
+    await tester.pumpWidget(_app(
+        _FakeDemands(detail: DemandDetail(demand: _demand(mine: true), offers: [offer(mine: false)])),
+        const DemandDetailScreen(demandId: 'd1')));
+    await tester.pumpAndSettle();
+    expect(find.byType(MediaGallery), findsOneWidget);
+    expect(find.text('Fotos'), findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(_app(
+        _FakeDemands(detail: DemandDetail(demand: _demand(myOffer: 'Pending'), offers: [offer(mine: true)])),
+        const DemandDetailScreen(demandId: 'd1')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Fotos'));
+    await tester.tap(find.text('Fotos'));
+    await tester.pumpAndSettle();
+    expect(find.text('A primeira foto vira a capa. Até 3.'), findsOneWidget);
+  });
+
+  testWidgets('AC-F19-14: as fotos sobem depois da oferta e vão para ela', (tester) async {
+    final media = _FakeMedia();
+    final repo = _FakeDemands(
+      detail: DemandDetail(demand: _demand(), offers: const [
+        DemandOffer(id: 'o9', demandId: 'd1', offererId: 'me', message: 'Conserto', isMine: true),
+      ]),
+    );
+    late WidgetRef ref;
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        demandsRepositoryProvider.overrideWithValue(repo),
+        mediaRepositoryProvider.overrideWithValue(media),
+      ],
+      child: Consumer(builder: (_, r, __) {
+        ref = r;
+        return const SizedBox();
+      }),
+    ));
+    final draft = MediaDraft()
+      ..add(MediaDraftItem.local(fileName: 'roda.jpg', mimeType: 'image/jpeg', bytes: Uint8List.fromList([1, 2, 3])));
+    addTearDown(draft.dispose);
+
+    await ref.read(demandsActionsProvider).saveOfferMedia('d1', 'o9', draft);
+
+    expect(media.calls, ['upload:roda.jpg', 'put:demand-offer:o9:new']);
   });
 
   test('oferta retirada por outra pessoa não diz "você desistiu"', () {

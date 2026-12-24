@@ -71,7 +71,8 @@ public sealed record DemandOfferResponse(
     string Status,
     bool IsMine,
     DateTime CreatedAtUtc,
-    DemandCounterProposalResponse? Counter = null);
+    DemandCounterProposalResponse? Counter = null,
+    IReadOnlyList<MediaItemResponse>? Media = null);
 
 /// <summary>Detalhe do pedido com as ofertas que a pessoa pode ver.</summary>
 public sealed record DemandDetailResponse(DemandResponse Demand, IReadOnlyList<DemandOfferResponse> Offers);

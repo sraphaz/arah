@@ -1,6 +1,7 @@
 using Arah.Application.Interfaces.Media;
 using Arah.Application.Services;
 using Arah.Application.Services.Media;
+using Arah.Domain.Demands;
 using Arah.Domain.Media;
 using Arah.Domain.Projects;
 using Arah.Domain.Stays;
@@ -147,6 +148,37 @@ public sealed class EntityMediaServiceTests
 
         var guest = await f.Service.ReplaceAsync(MediaOwnerType.StayListing, listing.Id, Guid.NewGuid(), Array.Empty<Guid>(), CancellationToken.None);
         Assert.Equal(CommunityError.Forbidden, guest.Error);
+    }
+
+    [Fact]
+    public async Task DemandOffer_OnlyWhoOffered_UpToThreePhotos_WhileItWaits()
+    {
+        var demands = new InMemoryDemandRepository(new InMemorySharedStore());
+        var creator = Guid.NewGuid();
+        var offerer = Guid.NewGuid();
+        var now = DateTime.UtcNow;
+        var demand = new Demand(Guid.NewGuid(), Guid.NewGuid(), creator, DemandKind.Item, "Escada", "", null, null, null,
+            DemandVisibility.Public, DemandStatus.Active, null, now, now);
+        var offer = new DemandOffer(Guid.NewGuid(), demand.Id, offerer, "Empresto a minha", null, null, DemandOfferStatus.Pending, now, now);
+        await demands.AddAsync(demand, CancellationToken.None);
+        await demands.TryAddOfferAsync(offer, CancellationToken.None);
+        var f = Create(new DemandOfferMediaOwnerResolver(demands));
+        var photos = new List<Guid>();
+        for (var i = 0; i < 4; i++) photos.Add(await UploadAsync(f, offerer));
+        var video = await UploadAsync(f, offerer, MediaType.Video, "video/mp4");
+
+        Task<CommunityResult<IReadOnlyList<EntityMediaItem>>> Replace(Guid userId, params Guid[] ids) =>
+            f.Service.ReplaceAsync(MediaOwnerType.DemandOffer, offer.Id, userId, ids, CancellationToken.None);
+
+        Assert.Equal(CommunityError.Invalid, (await Replace(offerer, photos.ToArray())).Error);
+        Assert.Equal(CommunityError.Invalid, (await Replace(offerer, video)).Error);
+        Assert.Equal(CommunityError.Forbidden, (await Replace(creator)).Error);
+        // Para quem não participa, a oferta não existe.
+        Assert.Equal(CommunityError.NotFound, (await Replace(Guid.NewGuid())).Error);
+        Assert.Equal(3, (await Replace(offerer, photos.Take(3).ToArray())).Value!.Count);
+
+        await demands.TrySelectOfferAsync(demand.Id, offer.Id, null, now, CancellationToken.None);
+        Assert.Equal(CommunityError.Forbidden, (await Replace(offerer, photos[0])).Error);
     }
 
     [Fact]

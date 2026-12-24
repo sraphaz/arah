@@ -183,6 +183,14 @@ class DemandsActions {
     _ref.invalidate(demandsListProvider);
   }
 
+  /// Envia as fotos da oferta que a pessoa fez e atualiza o detalhe.
+  Future<void> saveOfferMedia(String demandId, String offerId, MediaDraft draft) async {
+    if (!draft.changed) return;
+    final saved = await draft.save(_ref.read(mediaRepositoryProvider), 'demand-offer', offerId);
+    if (saved == null) return;
+    _ref.invalidate(demandDetailProvider(demandId));
+  }
+
   Future<DemandDetail> _after(Future<DemandDetail> action) async {
     final detail = await action;
     _ref.invalidate(demandDetailProvider(detail.demand.id));

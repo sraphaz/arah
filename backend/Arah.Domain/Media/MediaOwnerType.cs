@@ -56,5 +56,8 @@ public enum MediaOwnerType
     WellnessOffering = 10,
 
     /// <summary>Projeto do território (FASE63): fotos do lugar, do antes e do andamento.</summary>
-    Project = 11
+    Project = 11,
+
+    /// <summary>Oferta de um vizinho para um pedido (FASE19): só quem pediu e quem ofereceu veem.</summary>
+    DemandOffer = 12
 }

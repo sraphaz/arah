@@ -48,6 +48,7 @@ const SIGNED_IN_JOURNEYS = [
   { name: '16-demandas', open: openRoute('/demands'), expected: ['Mudas nativas para a margem', 'Filtrar'] },
   { name: '17-demandas-filtro', open: openDemandFilter, expected: ['Filtrar demandas', 'Ver resultados'] },
   { name: '18-demanda-contraproposta', open: openRoute('/demands/d3'), expected: ['Poda da mangueira do quintal', 'Sua contraproposta'] },
+  { name: '19-demanda-oferecer', open: openRoute('/demands/d1'), expected: ['Conserto de bicicleta', 'Só quem pediu vê a sua oferta.', 'Fotos'] },
 ];
 
 async function enterTerritory({ context, page, baseURL }) {

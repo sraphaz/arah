@@ -24,6 +24,36 @@ public sealed class DemandMediaOwnerResolver : IMediaOwnerResolver
     }
 }
 
+/// <summary>
+/// Quem ofereceu mostra até 3 fotos na oferta enquanto ela espera resposta. Para os outros a oferta
+/// não existe (404): só quem pediu e quem ofereceu sabem dela.
+/// </summary>
+public sealed class DemandOfferMediaOwnerResolver : IMediaOwnerResolver
+{
+    public const int MaxPhotos = 3;
+
+    private readonly IDemandRepository _demands;
+
+    public DemandOfferMediaOwnerResolver(IDemandRepository demands) => _demands = demands;
+
+    public MediaOwnerType OwnerType => MediaOwnerType.DemandOffer;
+
+    public async Task<MediaOwnerAccess?> ResolveAsync(Guid ownerId, Guid userId, CancellationToken cancellationToken)
+    {
+        var offer = await _demands.GetOfferAsync(ownerId, cancellationToken);
+        var demand = offer is null ? null : await _demands.GetByIdAsync(offer.DemandId, cancellationToken);
+        if (offer is null || demand is null || (offer.OfferedByUserId != userId && demand.CreatedByUserId != userId))
+        {
+            return null;
+        }
+
+        var canEdit = offer.OfferedByUserId == userId &&
+                      offer.Status == DemandOfferStatus.Pending &&
+                      demand.Status == DemandStatus.Active;
+        return new MediaOwnerAccess(demand.TerritoryId, canEdit, MaxPhotos);
+    }
+}
+
 /// <summary>Quem organiza troca as fotos enquanto o projeto está em formação ou em andamento.</summary>
 public sealed class ProjectMediaOwnerResolver : IMediaOwnerResolver
 {

@@ -15,7 +15,7 @@ intent: |
 
 acceptance:
   - id: AC-F10M-1
-    when: "Quando o dono troca as fotos (PUT api/v1/media/owners/{demand|stay-listing|group-buy}/{id})"
+    when: "Quando o dono troca as fotos (PUT api/v1/media/owners/{demand|demand-offer|stay-listing|group-buy}/{id})"
     then: "a lista fica na ordem enviada, sem repetidos; lista vazia tira todas; as respostas de pedidos, hospedagens e compras trazem media, e os pedidos de estadia trazem a capa do anúncio"
     status: covered
     covered_by: "FullyQualifiedName~EntityMediaServiceTests.Owner_ReplacesPhotos_InOrder_AndListsComeBackInBatch"

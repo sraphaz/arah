@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
   Gera docs/INDEX.generated.md. Com -Check, só confere e falha se estiver desatualizado.

@@ -13,7 +13,16 @@ public enum DemandNotificationKind
     OfferDeclined,
 
     /// <summary>Para quem ofereceu: o pedido foi cancelado.</summary>
-    DemandCancelled
+    DemandCancelled,
+
+    /// <summary>Para quem ofereceu: quem pediu propôs outro valor ou outro "quando".</summary>
+    CounterProposed,
+
+    /// <summary>Para quem pediu: a contraproposta foi aceita e o pedido ficou combinado.</summary>
+    CounterAccepted,
+
+    /// <summary>Para quem pediu: a contraproposta foi recusada; a oferta continua em aberto.</summary>
+    CounterDeclined
 }
 
 /// <summary>Aviso para uma pessoa sobre um pedido (FASE19).</summary>

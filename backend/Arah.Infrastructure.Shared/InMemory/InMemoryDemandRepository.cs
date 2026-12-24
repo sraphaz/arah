@@ -119,10 +119,35 @@ public sealed class InMemoryDemandRepository : IDemandRepository
         DateTime nowUtc,
         CancellationToken cancellationToken)
     {
+        return ChangeOffer(offerId, offer => offer.TryMove(from, to, nowUtc));
+    }
+
+    public Task<bool> TryProposeCounterAsync(Guid offerId, DemandCounterProposal counter, DateTime nowUtc, CancellationToken cancellationToken) =>
+        ChangeOffer(offerId, offer => offer.TryPropose(counter, nowUtc));
+
+    public Task<bool> TrySelectOfferAsync(Guid demandId, Guid offerId, Guid? counterId, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        lock (_store.Demands)
+        {
+            var demand = _store.Demands.FirstOrDefault(d => d.Id == demandId);
+            return ChangeOffer(offerId, offer =>
+                demand is not null &&
+                offer.DemandId == demandId &&
+                offer.CanBeChosen(counterId) &&
+                demand.TryMove(new[] { DemandStatus.Active }, DemandStatus.Accepted, offerId, nowUtc) &&
+                offer.TryChoose(counterId, nowUtc));
+        }
+    }
+
+    public Task<bool> TryDeclineCounterAsync(Guid offerId, Guid counterId, DateTime nowUtc, CancellationToken cancellationToken) =>
+        ChangeOffer(offerId, offer => offer.TryDeclineCounter(counterId, nowUtc));
+
+    private Task<bool> ChangeOffer(Guid offerId, Func<DemandOffer, bool> change)
+    {
         lock (_store.DemandOffers)
         {
             var offer = _store.DemandOffers.FirstOrDefault(o => o.Id == offerId);
-            return Task.FromResult(offer is not null && offer.TryMove(from, to, nowUtc));
+            return Task.FromResult(offer is not null && change(offer));
         }
     }
 

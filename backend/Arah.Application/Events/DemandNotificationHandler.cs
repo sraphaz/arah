@@ -23,6 +23,12 @@ public sealed class DemandNotificationHandler : IEventHandler<DemandNotification
     {
         var (kind, title, body) = appEvent.Kind switch
         {
+            DemandNotificationKind.CounterProposed => (
+                "demand.counter.proposed", "Nova contraproposta", $"Quem publicou \"{appEvent.DemandTitle}\" propôs outras condições para você."),
+            DemandNotificationKind.CounterAccepted => (
+                "demand.counter.accepted", "Contraproposta aceita", $"Sua contraproposta em \"{appEvent.DemandTitle}\" foi aceita. Está combinado."),
+            DemandNotificationKind.CounterDeclined => (
+                "demand.counter.declined", "Contraproposta recusada", $"Sua contraproposta em \"{appEvent.DemandTitle}\" não foi aceita. As condições de antes continuam em aberto."),
             DemandNotificationKind.OfferReceived when appEvent.IsTradePost => (
                 "demand.offer.received", "Nova proposta de troca", $"Um vizinho propôs uma troca por \"{appEvent.DemandTitle}\"."),
             DemandNotificationKind.OfferAccepted when appEvent.IsTradePost => (

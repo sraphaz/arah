@@ -248,6 +248,49 @@ public sealed class DemandsController : ControllerBase
     public Task<ActionResult<DemandDetailResponse>> Withdraw(Guid demandId, Guid offerId, CancellationToken cancellationToken) =>
         RunAsync((userId, ct) => _demandService.WithdrawOfferAsync(userId, demandId, offerId, ct), cancellationToken);
 
+    /// <summary>Contraproposta numa oferta em aberto (quem pediu): priceCents (só em pedidos), availability ou os dois. Uma por vez.</summary>
+    [HttpPost("{demandId:guid}/offers/{offerId:guid}/counter")]
+    [EnableRateLimiting("write")]
+    [ProducesResponseType(typeof(DemandDetailResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public Task<ActionResult<DemandDetailResponse>> ProposeCounter(
+        Guid demandId,
+        Guid offerId,
+        [FromBody] CreateCounterProposalRequest request,
+        CancellationToken cancellationToken) =>
+        RunAsync((userId, ct) => _demandService.ProposeCounterAsync(
+            userId, demandId, offerId, new CounterOfferInput(request.PriceCents, request.Availability), ct), cancellationToken);
+
+    /// <summary>Aceita a contraproposta (quem ofereceu): vale com os novos termos e o pedido fica combinado.</summary>
+    [HttpPost("{demandId:guid}/offers/{offerId:guid}/counter/{counterId:guid}/accept")]
+    [EnableRateLimiting("write")]
+    [ProducesResponseType(typeof(DemandDetailResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public Task<ActionResult<DemandDetailResponse>> AcceptCounter(
+        Guid demandId,
+        Guid offerId,
+        Guid counterId,
+        CancellationToken cancellationToken) =>
+        RunAsync((userId, ct) => _demandService.AcceptCounterAsync(userId, demandId, offerId, counterId, ct), cancellationToken);
+
+    /// <summary>Recusa a contraproposta (quem ofereceu); a oferta continua em aberto como estava.</summary>
+    [HttpPost("{demandId:guid}/offers/{offerId:guid}/counter/{counterId:guid}/decline")]
+    [EnableRateLimiting("write")]
+    [ProducesResponseType(typeof(DemandDetailResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public Task<ActionResult<DemandDetailResponse>> DeclineCounter(
+        Guid demandId,
+        Guid offerId,
+        Guid counterId,
+        CancellationToken cancellationToken) =>
+        RunAsync((userId, ct) => _demandService.DeclineCounterAsync(userId, demandId, offerId, counterId, ct), cancellationToken);
+
     private async Task<ActionResult<DemandDetailResponse>> RunAsync(
         Func<Guid, CancellationToken, Task<CommunityResult<DemandDetail>>> action,
         CancellationToken cancellationToken)
@@ -311,6 +354,7 @@ public sealed class DemandsController : ControllerBase
         ToResponse(detail.Summary, media, terms),
         detail.Offers.Select(v => new DemandOfferResponse(
             v.Offer.Id, v.Offer.DemandId, new DemandPersonResponse(v.Offer.OfferedByUserId, v.OffererDisplayName),
-            v.Offer.Message, v.Offer.PriceCents, v.Offer.Availability, v.Offer.Status.ToString(), v.IsMine, v.Offer.CreatedAtUtc))
+            v.Offer.Message, v.Offer.PriceCents, v.Offer.Availability, v.Offer.Status.ToString(), v.IsMine, v.Offer.CreatedAtUtc,
+            v.Offer.OpenCounter is { } c ? new DemandCounterProposalResponse(c.Id, c.PriceCents, c.Availability) : null))
             .ToList());
 }

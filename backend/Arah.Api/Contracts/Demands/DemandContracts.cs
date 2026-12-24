@@ -24,6 +24,15 @@ public sealed record CreateDemandRequest(
 /// <summary>Responder a um pedido. Sem preço = de graça ou a combinar.</summary>
 public sealed record CreateDemandOfferRequest(string Message, long? PriceCents, string? Availability);
 
+/// <summary>
+/// Contraproposta de quem pediu para uma oferta em aberto: outro valor (só em pedidos), outro "quando" ou os dois.
+/// O campo que vier null continua como está na oferta.
+/// </summary>
+public sealed record CreateCounterProposalRequest(long? PriceCents, string? Availability);
+
+/// <summary>Contraproposta esperando a resposta de quem ofereceu; o Id vai na rota de aceitar ou recusar.</summary>
+public sealed record DemandCounterProposalResponse(Guid Id, long? PriceCents, string? Availability);
+
 /// <summary>Quem pediu.</summary>
 public sealed record DemandPersonResponse(Guid UserId, string DisplayName);
 
@@ -61,7 +70,8 @@ public sealed record DemandOfferResponse(
     string? Availability,
     string Status,
     bool IsMine,
-    DateTime CreatedAtUtc);
+    DateTime CreatedAtUtc,
+    DemandCounterProposalResponse? Counter = null);
 
 /// <summary>Detalhe do pedido com as ofertas que a pessoa pode ver.</summary>
 public sealed record DemandDetailResponse(DemandResponse Demand, IReadOnlyList<DemandOfferResponse> Offers);

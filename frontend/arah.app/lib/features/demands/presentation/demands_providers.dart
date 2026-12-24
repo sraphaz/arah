@@ -192,7 +192,8 @@ class DemandsActions {
     try {
       await draft.save(_ref.read(mediaRepositoryProvider), 'demand-offer', offerId);
       try {
-        await _ref.refresh(demandDetailProvider(demandId).future);
+        _ref.invalidate(demandDetailProvider(demandId));
+        await _ref.read(demandDetailProvider(demandId).future);
       } catch (_) {
         // As fotos já estão salvas; a tela mostra o próprio erro de carregamento, se estiver aberta.
       }

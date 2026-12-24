@@ -13,7 +13,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 - Spec Harness: filtro de teste com aspas escapadas chegava errado ao `dotnet test` e 20 dos 59 comandos rodavam zero testes contando como ok. Agora o filtro chega certo, e comando em que nenhum teste passa falha. Script que sai com erro (inclusive `.sh`) também falha.
 - Spec Harness não recompila o mesmo projeto nem repete comando igual; a spec SEC roda só os testes que cita, já que a suíte inteira roda no CI.
-- Gate de segredos usa o gitleaks, commit a commit; o anterior não via chave AWS, chave privada nem token do GitHub. Sem gitleaks instalado, ou sem a base para comparar, o gate falha em vez de passar.
+- Gate de segredos usa o gitleaks, commit a commit e na resolução de merges; o anterior não via chave AWS, chave privada nem token do GitHub. Sem gitleaks instalado, ou sem a base para comparar, o gate falha em vez de passar. O PR não consegue liberar o próprio segredo: exceções só valem quando já estão na base.
 - Auditoria de dependências falha se o `dotnet list` não conseguir rodar.
 - GitHub Sync: a etapa final usava sintaxe que não existe no PowerShell e quebrava a execução semanal; o mesmo trecho foi corrigido no Project board sync.
 - `scripts/harness/tests/run-harness.tests.ps1` prova que esses casos ficam vermelhos.

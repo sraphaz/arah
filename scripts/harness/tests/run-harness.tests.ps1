@@ -99,21 +99,54 @@ try {
         git -C $repo branch base
         Set-Content (Join-Path $repo 'a.txt') 'texto comum'
         git -C $repo add . ; git -C $repo commit -q -m limpo
-        $ok = $true
-        try { & $scan -BaseRef base -RepoPath $repo } catch { $ok = $false }
-        Assert-True $ok 'commit limpo passa'
+        function Test-Scan {
+            param([string]$Base = 'base')
+            try { & $scan -BaseRef $Base -RepoPath $repo; return $true } catch { return $false }
+        }
+        function New-Branch { param([string]$Name) git -C $repo checkout -q -b $Name base }
+        function Add-Commit {
+            param([string]$File, [string]$Text, [string]$Message)
+            Set-Content (Join-Path $repo $File) $Text
+            git -C $repo add . ; git -C $repo commit -q -m $Message
+        }
+        Assert-True (Test-Scan) 'commit limpo passa'
         # Montado em pedaços e sorteado aqui para não existir chave no repositório.
         $chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'.ToCharArray()
         $fake = 'gh' + 'p_' + (-join (1..36 | ForEach-Object { $chars | Get-Random }))
-        Set-Content (Join-Path $repo 'b.txt') "token: $fake"
-        git -C $repo add . ; git -C $repo commit -q -m 'com chave'
+
+        New-Branch 'removida'
+        Add-Commit 'b.txt' "token: $fake" 'com chave'
         git -C $repo rm -q b.txt ; git -C $repo commit -q -m 'chave removida'
-        $ok = $true
-        try { & $scan -BaseRef base -RepoPath $repo } catch { $ok = $false }
-        Assert-True (-not $ok) 'chave que entrou e saiu no mesmo PR falha'
-        $ok = $true
-        try { & $scan -BaseRef 'nao-existe' -RepoPath $repo } catch { $ok = $false }
-        Assert-True (-not $ok) 'base inexistente falha em vez de passar'
+        Assert-True (-not (Test-Scan)) 'chave que entrou e saiu no mesmo PR falha'
+
+        New-Branch 'excecao'
+        Add-Commit 'b.txt' "token: $fake # gitleaks:allow" 'exceção na linha'
+        Assert-True (-not (Test-Scan)) 'gitleaks:allow no PR não libera a chave'
+        $sha = git -C $repo rev-parse HEAD
+        Add-Commit '.gitleaksignore' "${sha}:b.txt:github-pat:1" 'exceção em arquivo'
+        Assert-True (-not (Test-Scan)) '.gitleaksignore do PR não libera a chave'
+        Add-Commit '.gitleaks.toml' "[allowlist]`npaths = ['.*']" 'regras próprias'
+        Assert-True (-not (Test-Scan)) '.gitleaks.toml do PR não troca as regras'
+
+        # Merge: conflito resolvido com uma chave, e chave posta num merge sem conflito.
+        git -C $repo checkout -q -b outro base
+        Add-Commit 'c.txt' 'versão do outro' 'outro lado'
+        New-Branch 'merge-conflito'
+        Add-Commit 'c.txt' 'versão daqui' 'este lado'
+        git -C $repo merge -q outro 2>&1 | Out-Null
+        Add-Commit 'c.txt' "token: $fake" 'merge com chave'
+        Assert-True (-not (Test-Scan)) 'chave na resolução de conflito falha'
+        New-Branch 'merge-limpo'
+        Add-Commit 'd.txt' 'texto comum' 'este lado'
+        git -C $repo merge -q --no-commit --no-ff outro 2>&1 | Out-Null
+        Add-Commit 'd.txt' "token: $fake" 'merge com chave escondida'
+        Assert-True (-not (Test-Scan)) 'chave posta em merge sem conflito falha'
+        New-Branch 'merge-comum'
+        Add-Commit 'd.txt' 'texto comum' 'este lado'
+        git -C $repo merge -q --no-ff -m 'merge comum' outro 2>&1 | Out-Null
+        Assert-True (Test-Scan) 'merge sem segredo passa'
+
+        Assert-True (-not (Test-Scan -Base 'nao-existe')) 'base inexistente falha em vez de passar'
     } else {
         Write-Warning 'gitleaks ausente: testes de segredos não rodaram'
         if ($env:CI) { Assert-True $false 'gitleaks precisa estar instalado no CI' }

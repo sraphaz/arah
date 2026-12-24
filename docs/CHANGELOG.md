@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Alterado — Índice de docs vem no próprio PR (2026-12-24)
+
+- O workflow `Agents Docs Index` deixa de gravar direto na `main` e passa a conferir o índice no PR; se faltar atualizar, falha e diz o comando. O índice perdeu a data de geração e ganhou ordem fixa, para o mesmo conteúdo gerar sempre o mesmo arquivo.
+
 ### Corrigido — Demandas: filtro por prazo sem pedidos vencidos (FASE19) (2026-12-24)
 
 - "Próximos 7 dias" e "Próximos 30 dias" (`neededWithinDays` na API) mostravam também pedidos vencidos há até um dia. Agora só entra o que ainda não venceu.

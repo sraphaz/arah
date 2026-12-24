@@ -57,7 +57,7 @@ Esta infraestrutura **precede** a FASE52 (CI/CD) e os épicos de sustentação (
 | Taxonomia | [DOC_TAXONOMY.md](../_meta/DOC_TAXONOMY.md) |
 | Arquivo legado | [docs/_archive/](../_archive/) |
 | Índice gerado | [INDEX.generated.md](../INDEX.generated.md) |
-| Workflow índice | [agents-docs.yml](../../.github/workflows/agents-docs.yml) |
+| Workflow índice | [agents-docs.yml](../../.github/workflows/agents-docs.yml) (confere no PR; não grava na `main`) |
 | Check sync | [sync-docs-check.ps1](../../scripts/agents/sync-docs-check.ps1) |
 
 ### PR 4 — Skills executáveis

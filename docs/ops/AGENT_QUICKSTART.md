@@ -10,11 +10,11 @@
 ## 1. O modelo em uma frase
 
 **Humano define a intenção e aprova o merge; agentes executam, testam, documentam e abrem PR.**
-Nenhum agente mescla em `main`. Tudo passa por spec (fases S0+), gates de CI e pareceres de domínio.
+Nenhum agente mescla em `main`, salvo [exceção explícita](../../AGENTS.md#exceções-ao-merge-humano). Tudo passa por spec (fases S0+), gates de CI e pareceres de domínio.
 
 ```
 Intenção (issue/label) → Orquestrador roteia → Agente + skills → PR
-→ CI + gates (QA/Security/Design/SDD) + revisores → apontamentos respondidos → Merge humano
+→ CI + gates (QA/Security/Design/SDD) + revisores → apontamentos respondidos → Merge humano (salvo exceção explícita)
 ```
 
 ---
@@ -87,7 +87,7 @@ dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj
 7. **No PR**: o CI roda os gates e os revisores (CodeRabbit, Codex, CodeQL, etc.) comentam.
    Todo apontamento deve ser **resolvido ou respondido**, inclusive os do corpo da revisão.
    Confira com `./scripts/agents/arah-agents.ps1 pr-ready -PrNumber <N>`.
-8. **Merge é seu** (humano). Para abrir a issue da próxima fase desbloqueada em
+8. **Merge é seu** (humano), salvo [exceção explícita](../../AGENTS.md#exceções-ao-merge-humano). Para abrir a issue da próxima fase desbloqueada em
    `docs/_meta/PHASE_QUEUE.yaml`, rode `next-phase`.
 
 ---
@@ -182,7 +182,7 @@ powershell -NoProfile -File scripts/agents/domain-autoreview.ps1 -Force -Json
 
 ## 9. Guardrails inegociáveis
 
-- **Nunca** merge automático em `main`.
+- **Nunca** merge automático em `main`, salvo [exceção explícita](../../AGENTS.md#exceções-ao-merge-humano).
 - **Nunca** secrets no diff.
 - **Nunca** cor hardcoded em UI (gate DSG-08 falha o PR).
 - Escopo por manifest: agente só toca os paths do seu `scope`.

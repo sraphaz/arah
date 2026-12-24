@@ -13,6 +13,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 - "Próximos 7 dias" e "Próximos 30 dias" (`neededWithinDays` na API) mostravam também pedidos vencidos há até um dia. Agora só entra o que ainda não venceu.
 
+### Alterado — Merge humano, salvo exceções explicitadas (2026-12-24)
+
+- `AGENTS.md` passa a listar as exceções ao merge humano em `main`, sempre dadas por escrito pelo titular. CI verde e apontamentos tratados continuam obrigatórios; produção e mudanças nas próprias regras de merge ficam fora.
+
 ### Corrigido — Gates que davam verde sem verificar (2026-12-24)
 
 - Spec Harness: filtro de teste com aspas escapadas chegava errado ao `dotnet test` e 20 dos 59 comandos rodavam zero testes contando como ok. Agora o filtro chega certo, e comando em que nenhum teste passa falha. Script que sai com erro (inclusive `.sh`) também falha.

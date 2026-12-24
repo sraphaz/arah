@@ -1,7 +1,7 @@
 # AGENTS.md — Manual de operação por agentes
 
-**Versão**: 2.0
-**Data**: 2026-07-02
+**Versão**: 2.1
+**Data**: 2026-12-24
 **Repo**: `sraphaz/arah`
 
 Fonte de verdade para agentes (Cursor, CI, `arah-agents`). Este arquivo contém o
@@ -13,7 +13,7 @@ completa em `docs/ops/AGENT_OPERATION.md`.
 
 ## Princípios
 
-1. **Humano comanda, agente executa** — intenção e merge são humanos; agentes propõem PRs.
+1. **Humano comanda, agente executa** — intenção e merge são humanos, salvo [exceção explícita](#exceções-ao-merge-humano); agentes propõem PRs.
 2. **Tudo via Pull Request** — sem commit direto em `main`.
 3. **Escopo mínimo** — cada agente só toca paths permitidos (`.agents/*.agent.yaml`).
 4. **Doc como código** — `sync-docs` no mesmo PR; doc desatualizada = bug.
@@ -23,7 +23,7 @@ completa em `docs/ops/AGENT_OPERATION.md`.
 ## Fluxo
 
 ```
-Intenção (humano) → Agente + skills → PR → CI + gates + revisores → apontamentos respondidos → Merge (humano)
+Intenção (humano) → Agente + skills → PR → CI + gates + revisores → apontamentos respondidos → Merge (humano, salvo exceção)
 ```
 
 **Regra obrigatória — bots**: todo apontamento de bot (CodeRabbit, Codex, Dependabot, CodeQL, etc.) deve ser resolvido ou respondido antes do merge, inclusive os que vêm só no corpo da revisão. Nenhum robô marca o PR como pronto: confira com `arah-agents.ps1 pr-ready` e leia as revisões.
@@ -75,8 +75,20 @@ Skills do Cursor (descoberta sob demanda) em [`.cursor/skills/`](.cursor/skills/
 - `docs/CHANGELOG.md`, `docs/STATUS_FASES.md`, fases em `docs/backlog-api/`, specs em `docs/specs/` quando aplicável.
 
 ### Guardrails
-- **Nunca** merge automático em `main`/prod. **Nunca** secrets no diff.
-- CI verde **e** apontamentos de bots resolvidos antes de merge (`pr-steward`).
+- **Nunca** merge automático em `main`, salvo [exceção explícita](#exceções-ao-merge-humano). **Nunca** em prod. **Nunca** secrets no diff.
+- CI verde **e** apontamentos de bots resolvidos antes de merge.
+
+### Exceções ao merge humano
+
+O merge em `main` é humano, salvo exceção que o titular (`@sraphaz`) tenha explicitado por escrito, dizendo quem mergeia e quais PRs. Sem exceção que cubra o PR, o agente deixa o PR pronto e avisa o titular. Exceção não dispensa CI verde nem apontamentos resolvidos ou respondidos, e não vale para produção.
+
+Nenhuma exceção cobre PR que mude as regras de merge ou as permissões de agentes (`AGENTS.md`, `.cursorrules`, `.agents/`, `docs/ops/AGENT_*`): esse merge é sempre do titular.
+
+Exceções em vigor:
+
+| Quem | O que pode mergear (squash) | Desde |
+|------|-----------------------------|-------|
+| Claude, na tarefa agendada de entrega do Ará | Os próprios PRs; Dependabot patch ou minor. Major, não | 2026-12-23 |
 
 ## Referências
 
@@ -90,5 +102,6 @@ Skills do Cursor (descoberta sob demanda) em [`.cursor/skills/`](.cursor/skills/
 
 ### Changelog
 
+- **2.1** (2026-12-24): Merge em `main` continua humano, salvo exceções explicitadas pelo titular, listadas em "Exceções ao merge humano".
 - **2.0** (2026-07-02): Enxugado para reduzir consumo de contexto (de ~15 KB para ~5 KB). Tabelas de SDD, coreografia, skills e visibilidade movidas para `docs/ops/AGENT_OPERATION.md`. Comunicação entre agentes passa a ser passiva (arquivo + CI), sem followups interativos.
 - **1.5** (2026-07-01): versão anterior completa.

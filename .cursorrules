@@ -45,7 +45,7 @@ Sem conflitos com `origin/main`. Nunca crie PR com build/testes quebrados.
 
 ## Guardrails
 
-- Nunca merge automático em `main`; tudo via PR; humano faz o merge.
+- Nunca merge automático em `main`; tudo via PR; humano faz o merge, salvo exceção explícita em `AGENTS.md`.
 - Nunca secrets no diff; nunca logar senhas/tokens/dados pessoais.
 - Apontamentos de bots (CodeRabbit, CodeQL, etc.) resolvidos antes do merge.
 

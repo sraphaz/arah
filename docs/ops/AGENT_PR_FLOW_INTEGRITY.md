@@ -162,7 +162,7 @@ Fecha o ciclo se a sessão **ler** pareceres, preencher **Pareceres endereçados
 4. Corrigir código / testes / docs.  
 5. Preencher **Pareceres endereçados** no corpo + postar comentário consolidado se útil.  
 6. Resolver threads inline.  
-7. `pr-ready` / label `ready-for-merge` → merge **humano**.  
+7. `pr-ready` / label `ready-for-merge` → merge **humano**, salvo [exceção explícita](../../AGENTS.md#exceções-ao-merge-humano).  
 8. Após merge: `next-phase` pode abrir a próxima FASE*.
 
 Comandos:

@@ -104,7 +104,7 @@ Esta infraestrutura **precede** a FASE52 (CI/CD) e os épicos de sustentação (
 **Comportamento:**
 - Em cada PR: audita bots, posta checklist, label `ready-for-merge` só se CI verde **e** zero apontamentos de bot.
 - Após push em `main`: `next-phase.ps1` abre issue `[Agent]` da próxima fase desbloqueada na fila.
-- Merge continua **humano** (`guardrails.no_merge: true` no manifest).
+- Merge continua **humano** (`guardrails.no_merge: true` no manifest), salvo [exceção explícita](../../AGENTS.md#exceções-ao-merge-humano).
 
 ### PR 9 — Visibilidade e conduta dos agentes
 
@@ -160,7 +160,7 @@ Labels GitHub (uma vez): `./scripts/agents/arah-agents.ps1 ensure-labels`
 
 ## Guardrails
 
-- Merge em `main` sempre humano
+- Merge em `main` humano, salvo [exceção explícita](../../AGENTS.md#exceções-ao-merge-humano)
 - CI verde obrigatório (`agents-gates.yml` + `ci.yml`)
 - Escopo por manifest (`max_diff_files`, paths)
 - Auditoria: plano + skills no corpo do PR

@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Alterado — Merge humano, salvo exceções explicitadas (2026-12-24)
+
+- `AGENTS.md` passa a listar as exceções ao merge humano em `main`, sempre dadas por escrito pelo titular. CI verde e apontamentos tratados continuam obrigatórios; produção fica fora.
+
 ### Adicionado — Demandas: prazo no pedido e no filtro (FASE19) (2026-12-23)
 
 - Ao pedir, dá para dizer até quando precisa (opcional; vale até o fim do dia escolhido). Em "Filtrar", o prazo entra ao lado de categoria e valor: qualquer, próximos 7 ou próximos 30 dias. Fecha os filtros de busca da FASE19.

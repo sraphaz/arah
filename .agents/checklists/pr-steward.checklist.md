@@ -7,7 +7,7 @@
 - [ ] CI verde (build, testes, Agents Gates, CodeQL, **spec-harness** se SDD)
 - [ ] **Spec-Id** presente e spec válida quando `Arah.Core` ou `docs/specs/` no PR
 - [ ] Label `ready-for-merge` só quando `pr-ready` passa
-- [ ] **Merge continua humano** (`no_merge: true`)
+- [ ] **Merge continua humano** (`no_merge: true`), salvo exceção explícita em `AGENTS.md`
 
 ### Skills
 1. `address-bot-review`

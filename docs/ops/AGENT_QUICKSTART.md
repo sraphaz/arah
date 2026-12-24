@@ -87,7 +87,7 @@ dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj
 7. **No PR**: CI roda gates, publica pareceres de domínio como comentários e o `pr-steward`
    audita bots (CodeRabbit, CodeQL, etc). Todo apontamento de bot deve ser **resolvido ou
    respondido**. Só então o PR recebe `ready-for-merge`.
-8. **Merge é seu** (humano). Após merge em `main`, `next-phase` abre a issue da próxima fase
+8. **Merge é seu** (humano), salvo [exceção explícita](../../AGENTS.md#exceções-ao-merge-humano). Após merge em `main`, `next-phase` abre a issue da próxima fase
    desbloqueada em `docs/_meta/PHASE_QUEUE.yaml`.
 
 ---
@@ -183,7 +183,7 @@ powershell -NoProfile -File scripts/agents/domain-autoreview.ps1 -Force -Json
 
 ## 9. Guardrails inegociáveis
 
-- **Nunca** merge automático em `main`.
+- **Nunca** merge automático em `main`, salvo [exceção explícita](../../AGENTS.md#exceções-ao-merge-humano).
 - **Nunca** secrets no diff.
 - **Nunca** cor hardcoded em UI (gate DSG-08 falha o PR).
 - Escopo por manifest: agente só toca os paths do seu `scope`.

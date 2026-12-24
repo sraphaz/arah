@@ -45,7 +45,9 @@ function Get-IndentedList {
         }
         if (-not $inList) { continue }
         if ($line -match "^$([regex]::Escape($itemPrefix))- `"(.+)`"$") {
-            $items += $Matches[1]
+            # Em YAML com aspas duplas, \" vira " e \\ vira \. Sem isso o filtro do
+            # dotnet test chega com barras e não acha teste nenhum.
+            $items += ($Matches[1] -replace '\\(["\\])', '$1')
             continue
         }
         if ($line -match "^$([regex]::Escape($itemPrefix))- '(.+)'$") {
@@ -127,26 +129,70 @@ function Resolve-AgentManifest {
     return $null
 }
 
+# Roda um script do repositório e falha também quando ele sai com código diferente
+# de zero (um .sh ou um "exit 1" em .ps1 não lança exceção sozinho).
+function Invoke-CheckedScript {
+    param([string]$Path, [hashtable]$Params = @{})
+    $global:LASTEXITCODE = 0
+    & $Path @Params | Out-Host
+    if ($LASTEXITCODE -ne 0) { throw "exit $LASTEXITCODE" }
+}
+
+# Um "dotnet test" só vale como evidência se algum teste passou: filtro que não
+# acha nada sai com código 0.
+function Assert-TestsRan {
+    param([string]$Output)
+    $passed = 0
+    foreach ($m in [regex]::Matches($Output, 'Passed!\s+-\s+Failed:\s+\d+,\s+Passed:\s+(\d+)')) {
+        $passed += [int]$m.Groups[1].Value
+    }
+    if ($passed -eq 0) { throw 'nenhum teste passou (filtro sem correspondência ou tudo ignorado)' }
+}
+
+$script:commandCache = @{}
+$script:builtProjects = @{}
+
 function Invoke-HarnessCommand {
     param([string]$Command)
     if ($Command -match '^(dotnet|npm|flutter)\s+') {
-        if ($Command -match 'dotnet\s+build') {
-            & (Join-Path $HarnessDir 'stop-arah-local-processes.ps1') | Out-Null
+        # O código não muda durante a execução: o mesmo comando vale para todas as specs.
+        if ($script:commandCache.ContainsKey($Command)) {
+            if ($script:commandCache[$Command]) { throw $script:commandCache[$Command] }
+            return
         }
-        Invoke-Expression $Command
-        if ($LASTEXITCODE -ne 0 -and $null -ne $LASTEXITCODE) { throw "exit $LASTEXITCODE" }
+        try {
+            if ($Command -match '^dotnet\s+build') {
+                & (Join-Path $HarnessDir 'stop-arah-local-processes.ps1') | Out-Null
+            }
+            $toRun = $Command
+            $buildKey = ''
+            if ($Command -match '^dotnet\s+test\s+(\S+\.csproj)\s+--configuration\s+(\S+)' -and $Command -notmatch '--no-build') {
+                $buildKey = "$($Matches[1])|$($Matches[2])"
+                if ($script:builtProjects.ContainsKey($buildKey)) { $toRun = "$Command --no-build" }
+            }
+            $env:DOTNET_CLI_UI_LANGUAGE = 'en'
+            $global:LASTEXITCODE = 0
+            Invoke-Expression $toRun | Tee-Object -Variable commandOutput | Out-Host
+            if ($LASTEXITCODE -ne 0) { throw "exit $LASTEXITCODE" }
+            if ($buildKey) { $script:builtProjects[$buildKey] = $true }
+            if ($Command -match '^dotnet\s+test\b') { Assert-TestsRan -Output ($commandOutput -join "`n") }
+            $script:commandCache[$Command] = ''
+        } catch {
+            $script:commandCache[$Command] = $_.Exception.Message
+            throw
+        }
         return
     }
     if ($Command -match '\.(ps1|sh|cmd)$') {
         $path = Join-Path $Root ($Command -replace '/', [IO.Path]::DirectorySeparatorChar)
         if (-not (Test-Path $path)) { throw "missing script $Command" }
-        & $path
+        Invoke-CheckedScript -Path $path
         return
     }
     $path = Join-Path $Root ($Command -replace '/', [IO.Path]::DirectorySeparatorChar)
     if (Test-Path $path) {
         if ($path -match '\.(md|html|yaml|yml|json|cs|csproj)$') { return }
-        & $path
+        Invoke-CheckedScript -Path $path
         return
     }
     throw "unsupported harness command: $Command"
@@ -154,7 +200,7 @@ function Invoke-HarnessCommand {
 
 # 1) Validate specs
 try {
-    & (Join-Path $HarnessDir 'validate-specs.ps1') | Out-Null
+    Invoke-CheckedScript -Path (Join-Path $HarnessDir 'validate-specs.ps1')
     Add-Step 'validate-specs' $true
 } catch {
     Add-Step 'validate-specs' $false $_.Exception.Message
@@ -162,7 +208,7 @@ try {
 
 # 2) Agent manifests
 try {
-    & (Join-Path $AgentsDir 'validate-manifests.ps1') | Out-Null
+    Invoke-CheckedScript -Path (Join-Path $AgentsDir 'validate-manifests.ps1')
     Add-Step 'validate-manifests' $true
 } catch {
     Add-Step 'validate-manifests' $false $_.Exception.Message
@@ -243,11 +289,8 @@ foreach ($file in $specFiles) {
             continue
         }
         try {
-            if ($rel -match 'agent-conduct-check\.ps1$') {
-                & $path -AllOperational | Out-Null
-            } else {
-                & $path | Out-Null
-            }
+            $scriptParams = if ($rel -match 'agent-conduct-check\.ps1$') { @{ AllOperational = $true } } else { @{} }
+            Invoke-CheckedScript -Path $path -Params $scriptParams
             Add-Step "script:$id" $true $rel
         } catch {
             Add-Step "script:$id" $false "$rel — $($_.Exception.Message)"
@@ -285,6 +328,9 @@ $report = [ordered]@{
 $outFile = Join-Path $Root 'harness-report.json'
 $jsonText = $report | ConvertTo-Json -Depth 6 -Compress:$false
 [System.IO.File]::WriteAllText($outFile, $jsonText, [System.Text.UTF8Encoding]::new($false))
+
+$failedSteps = @($results | Where-Object { -not $_.ok })
+foreach ($step in $failedSteps) { Write-Host "FALHOU $($step.step): $($step.detail)" }
 
 if ($Json) { $jsonText } else {
     Write-Output $jsonText

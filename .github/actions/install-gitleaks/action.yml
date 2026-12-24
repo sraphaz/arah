@@ -1,0 +1,18 @@
+name: Install gitleaks
+description: Baixa o gitleaks em versão fixa, confere o SHA-256 e põe no PATH (Linux x64).
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GITLEAKS_VERSION: 8.24.3
+        GITLEAKS_SHA256: 9991e0b2903da4c8f6122b5c3186448b927a5da4deef1fe45271c3793f4ee29c
+      run: |
+        set -euo pipefail
+        dir="$RUNNER_TEMP/gitleaks"
+        mkdir -p "$dir"
+        curl -fsSL --retry 3 -o "$dir/gitleaks.tar.gz" \
+          "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+        echo "${GITLEAKS_SHA256}  $dir/gitleaks.tar.gz" | sha256sum -c -
+        tar -xzf "$dir/gitleaks.tar.gz" -C "$dir" gitleaks
+        echo "$dir" >> "$GITHUB_PATH"

@@ -64,17 +64,12 @@ try {
             $sln = Get-ChildItem -Path $Root -Filter 'Arah.sln' | Select-Object -First 1
             if ($sln) {
                 dotnet list $sln.FullName package --vulnerable --include-transitive 2>&1 | Tee-Object -Variable out
+                if ($LASTEXITCODE -ne 0) { throw "dotnet list falhou (exit $LASTEXITCODE): a auditoria de dependências não rodou" }
                 if ($out -match 'has the following vulnerable') { throw 'Vulnerabilidades encontradas' }
             }
         }
         Invoke-Step 'secrets-scan' {
-            $patterns = @('api_key\s*=', 'password\s*=\s*[''"][^''"]+', 'secret\s*=\s*[''"]')
-            $hits = @()
-            foreach ($p in $patterns) {
-                $m = git diff "$BaseRef...HEAD" 2>$null | Select-String -Pattern $p -SimpleMatch:$false
-                if ($m) { $hits += $m }
-            }
-            if ($hits.Count -gt 0) { throw "Possível secret no diff ($($hits.Count) linha(s))" }
+            & (Join-Path $ScriptDir 'secrets-scan.ps1') -BaseRef $BaseRef
         }
     }
 

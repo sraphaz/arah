@@ -138,7 +138,10 @@ class _DemandDetailScreenState extends ConsumerState<DemandDetailScreen> {
         final demand = detail.demand;
         final myOffer = detail.myOpenOffer;
         return ArahPageList(
-          onRefresh: () => ref.refresh(demandDetailProvider(widget.demandId).future),
+          onRefresh: () {
+            ref.invalidate(tradeMatchesProvider(widget.demandId));
+            return ref.refresh(demandDetailProvider(widget.demandId).future);
+          },
           gap: ArahSpace.md,
           children: [
             _DemandHeader(demand: demand),

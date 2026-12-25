@@ -190,7 +190,7 @@ public sealed class DemandService
 
     /// <summary>
     /// Trocas abertas dos vizinhos que combinam com uma troca minha, as melhores primeiro (FASE20). Só o que a pessoa
-    /// pode ver e responder: sem bloqueio entre as duas e sem as que ela já respondeu. Troca fechada não tem sugestão.
+    /// pode ver e responder: sem bloqueio entre as duas e sem as que têm proposta dela (a não ser que tenha desistido). Troca fechada não tem sugestão.
     /// </summary>
     public async Task<CommunityResult<IReadOnlyList<TradeMatch>>> ListTradeMatchesAsync(
         Guid userId,
@@ -222,7 +222,8 @@ public sealed class DemandService
         {
             if (await AreBlockedAsync(userId, trade.CreatedByUserId, cancellationToken)) continue;
             var summary = (await SummarizeAsync(userId, new[] { trade }, cancellationToken))[0];
-            if (summary.MyOfferStatus is not null) continue;
+            // Quem desistiu da proposta pode propor de novo; quem já ouviu um não, não é convidado a insistir.
+            if (summary.MyOfferStatus is not (null or DemandOfferStatus.Withdrawn)) continue;
             matches.Add(new TradeMatch(summary, fit));
             if (matches.Count == MaxTradeMatches) break;
         }

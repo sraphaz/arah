@@ -731,6 +731,21 @@ void main() {
       expect(find.text('Hortaliças da horta'), findsOneWidget);
     });
 
+    testWidgets('puxar para atualizar busca de novo o que combina', (tester) async {
+      final repo = _FakeDemands(detail: DemandDetail(demand: mine));
+      await tester.pumpWidget(_app(repo, const DemandDetailScreen(demandId: 't1')));
+      await tester.pumpAndSettle();
+      expect(find.text('COMBINAM COM A SUA TROCA'), findsNothing);
+
+      repo.tradeMatches = [TradeMatch(trade: theirs, fit: TradeFit.givesWhatIWant)];
+      await tester.fling(find.text('Hortaliças da horta'), const Offset(0, 400), 1000);
+      await tester.pumpAndSettle();
+
+      expect(repo.calls.where((c) => c == 'matches:t1'), hasLength(2));
+      await tester.scrollUntilVisible(find.text('Dá o que você quer'), 200, scrollable: find.byType(Scrollable).first);
+      expect(find.text('Mel de jataí'), findsOneWidget);
+    });
+
     testWidgets('na troca de outra pessoa não busca', (tester) async {
       final repo = _FakeDemands(detail: DemandDetail(demand: theirs));
       await tester.pumpWidget(_app(repo, const DemandDetailScreen(demandId: 't2')));

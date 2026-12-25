@@ -673,15 +673,22 @@ public sealed class DemandServiceTests
         var mine = await TradeAsync(f, me, "Enxada", "Mudas de pitanga");
         var residentsOnly = await TradeAsync(f, neighbor, "Mudas de pitanga", "adubo", DemandVisibility.ResidentsOnly);
         var answered = await TradeAsync(f, neighbor, "Mudas de pitanga", "enxada");
+        var refused = await TradeAsync(f, neighbor, "Mudas de pitanga", "enxada");
+        var withdrawn = await TradeAsync(f, neighbor, "Mudas de pitanga", "enxada");
         var closed = await TradeAsync(f, neighbor, "Mudas de pitanga", "enxada");
         await TradeAsync(f, blockedByMe, "Mudas de pitanga", "enxada");
         await TradeAsync(f, blockedMe, "Mudas de pitanga", "enxada");
         await OfferAsync(f, me, answered.Id);
+        var no = await OfferAsync(f, me, refused.Id);
+        Assert.True((await f.Service.DeclineOfferAsync(neighbor, refused.Id, no.Value!.Id, CancellationToken.None)).IsSuccess);
+        var gaveUp = await OfferAsync(f, me, withdrawn.Id);
+        Assert.True((await f.Service.WithdrawOfferAsync(me, withdrawn.Id, gaveUp.Value!.Id, CancellationToken.None)).IsSuccess);
         await f.Service.CancelAsync(neighbor, closed.Id, CancellationToken.None);
 
         var matches = await f.Service.ListTradeMatchesAsync(me, mine.Id, CancellationToken.None);
 
-        Assert.Equal(residentsOnly.Id, Assert.Single(matches.Value!).Trade.Demand.Id);
+        // Desistir da própria proposta deixa propor de novo; as outras respondidas ficam de fora.
+        Assert.Equal(new[] { withdrawn.Id, residentsOnly.Id }, matches.Value!.Select(m => m.Trade.Demand.Id));
     }
 
     // AC-F20-6

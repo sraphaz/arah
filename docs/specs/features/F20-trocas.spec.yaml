@@ -39,7 +39,7 @@ acceptance:
     status: covered
     covered_by: "FullyQualifiedName~DemandServiceTests.TradeMatches_PutTheOnesThatServeBothFirst_AndSayWhy|FullyQualifiedName~DemandsApiTests.Matches_ShowTheNeighborTrade_OnlyToWhoPublished"
   - id: AC-F20-6
-    then: "ficam de fora trocas de quem está bloqueado (dos dois lados), as que a pessoa não pode ver e as que ela já respondeu; só quem publicou consulta (403); pedido ou oferta não tem combinação (400); troca fechada vem sem sugestão"
+    then: "ficam de fora trocas de quem está bloqueado (dos dois lados), as que a pessoa não pode ver e as que têm proposta dela, aberta, aceita ou recusada (quem desistiu pode propor de novo, então a troca volta); só quem publicou consulta (403); pedido ou oferta não tem combinação (400); troca fechada vem sem sugestão"
     status: covered
     covered_by: "FullyQualifiedName~DemandServiceTests.TradeMatches_LeaveOutWhatThePersonCannotSeeOrAlreadyAnswered|FullyQualifiedName~DemandServiceTests.TradeMatches_AreForWhoPublished_AndOnlyWhileTheTradeIsOpen"
   - id: AC-F20-7

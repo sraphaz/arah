@@ -486,6 +486,22 @@ public sealed class StayServiceTests
         Assert.Null((await Mark(host, null)).Value!.Listing.Location);
     }
 
+    // AC-F18-14
+    [Fact]
+    public async Task Location_ReadBeforeTheAccountLeft_IsNotWrittenBack()
+    {
+        var f = Create();
+        var listing = await HostAsync(f, await MemberAsync(f, MembershipRole.Resident));
+        var seen = listing.UpdatedAtUtc;
+
+        // Mesmo sem ponto para tirar, a saída da conta invalida o que foi lido antes.
+        await f.Repo.ClearLocationAsync(listing.Id, seen.AddSeconds(1), CancellationToken.None);
+
+        Assert.False(await f.Repo.TrySetLocationAsync(
+            listing.Id, StayLocation.Mark(-23.76, -45.63, 500), seen, seen.AddSeconds(2), CancellationToken.None));
+        Assert.Null((await f.Repo.GetListingAsync(listing.Id, CancellationToken.None))!.Location);
+    }
+
     // AC-F18-15
     [Fact]
     public async Task SearchByArea_UsesTheRegion_NeverTheExactPoint()
@@ -498,8 +514,8 @@ public sealed class StayServiceTests
         await HostAsync(f, host); // sem ponto: só na lista
         // Região sorteada longe do ponto de propósito.
         var region = new StayLocation(-23.7600, -45.6300, 500, -23.7640, -45.6300);
-        await f.Repo.SetLocationAsync(near.Id, region, DateTime.UtcNow, CancellationToken.None);
-        await f.Repo.SetLocationAsync(far.Id, StayLocation.Mark(-22.59, -46.52, 500), DateTime.UtcNow, CancellationToken.None);
+        await f.Repo.TrySetLocationAsync(near.Id, region, near.UpdatedAtUtc, DateTime.UtcNow, CancellationToken.None);
+        await f.Repo.TrySetLocationAsync(far.Id, StayLocation.Mark(-22.59, -46.52, 500), far.UpdatedAtUtc, DateTime.UtcNow, CancellationToken.None);
         async Task<IEnumerable<Guid>> SearchAsync(StayArea? area) =>
             (await f.Service.ListListingsAsync(ana, f.TerritoryId, false, 1, 20, CancellationToken.None, area)).Items.Select(i => i.Listing.Id);
 

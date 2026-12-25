@@ -22,6 +22,19 @@ public sealed class StayLocationTests
         Assert.True(distances.Count(d => d > 250) > 300, "os centros se juntam perto do ponto");
     }
 
+    [Theory]
+    [InlineData(180)]
+    [InlineData(-180)]
+    public void Region_NextToTheAntimeridian_StaysInTheValidRange(double longitude)
+    {
+        var regions = Enumerable.Range(0, 200).Select(_ => StayLocation.Mark(-17, longitude, 500).RegionLongitude).ToList();
+
+        Assert.All(regions, r => Assert.InRange(r, -180, 180));
+        // Dos dois lados do meridiano: a região atravessa, não fica presa na borda.
+        Assert.Contains(regions, r => r > 0);
+        Assert.Contains(regions, r => r < 0);
+    }
+
     [Fact]
     public void Area_NeedsTheFourSides_InOrder()
     {

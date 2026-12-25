@@ -44,21 +44,28 @@ public sealed class PostgresStayRepository : IStayRepository
         return changed == 1;
     }
 
-    public Task SetLocationAsync(Guid listingId, StayLocation? location, DateTime nowUtc, CancellationToken cancellationToken)
+    public async Task<bool> TrySetLocationAsync(
+        Guid listingId, StayLocation? location, DateTime seenUpdatedAtUtc, DateTime nowUtc, CancellationToken cancellationToken) =>
+        await WriteLocationAsync(
+            _dbContext.StayListings.Where(l => l.Id == listingId && l.UpdatedAtUtc == seenUpdatedAtUtc), location, nowUtc, cancellationToken) == 1;
+
+    public Task ClearLocationAsync(Guid listingId, DateTime nowUtc, CancellationToken cancellationToken) =>
+        WriteLocationAsync(_dbContext.StayListings.Where(l => l.Id == listingId), null, nowUtc, cancellationToken);
+
+    private static Task<int> WriteLocationAsync(
+        IQueryable<StayListingRecord> listing, StayLocation? location, DateTime nowUtc, CancellationToken cancellationToken)
     {
         var (latitude, longitude, radius) = (location?.Latitude, location?.Longitude, location?.RadiusMeters);
         var (regionLatitude, regionLongitude) = (location?.RegionLatitude, location?.RegionLongitude);
-        return _dbContext.StayListings
-            .Where(l => l.Id == listingId)
-            .ExecuteUpdateAsync(
-                set => set
-                    .SetProperty(l => l.Latitude, latitude)
-                    .SetProperty(l => l.Longitude, longitude)
-                    .SetProperty(l => l.RegionRadiusMeters, radius)
-                    .SetProperty(l => l.RegionLatitude, regionLatitude)
-                    .SetProperty(l => l.RegionLongitude, regionLongitude)
-                    .SetProperty(l => l.UpdatedAtUtc, nowUtc),
-                cancellationToken);
+        return listing.ExecuteUpdateAsync(
+            set => set
+                .SetProperty(l => l.Latitude, latitude)
+                .SetProperty(l => l.Longitude, longitude)
+                .SetProperty(l => l.RegionRadiusMeters, radius)
+                .SetProperty(l => l.RegionLatitude, regionLatitude)
+                .SetProperty(l => l.RegionLongitude, regionLongitude)
+                .SetProperty(l => l.UpdatedAtUtc, nowUtc),
+            cancellationToken);
     }
 
     public async Task UpdateListingAsync(StayListing listing, CancellationToken cancellationToken)

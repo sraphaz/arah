@@ -130,6 +130,7 @@ public sealed class StaysController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public Task<ActionResult<StayListingResponse>> SetLocation(
         Guid listingId, [FromBody] StayLocationRequest request, CancellationToken cancellationToken) =>
         SetLocationAsync(listingId, new StayPointInput(request.Latitude, request.Longitude, request.RadiusMeters), cancellationToken);
@@ -140,6 +141,7 @@ public sealed class StaysController : ControllerBase
     [ProducesResponseType(typeof(StayListingResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public Task<ActionResult<StayListingResponse>> RemoveLocation(Guid listingId, CancellationToken cancellationToken) =>
         SetLocationAsync(listingId, null, cancellationToken);
 

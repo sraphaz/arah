@@ -31,7 +31,8 @@ public sealed record StayLocation(double Latitude, double Longitude, int RadiusM
         var bearing = 2 * Math.PI * Random.Shared.NextDouble();
         var regionLatitude = latitude + distance * Math.Cos(bearing) / MetersPerDegree;
         var regionLongitude = longitude + distance * Math.Sin(bearing) / (MetersPerDegree * Math.Cos(latitude * Math.PI / 180));
-        return new StayLocation(latitude, longitude, radiusMeters, regionLatitude, regionLongitude);
+        // Do outro lado do meridiano 180 a longitude recomeça em -180: fora da faixa, nenhuma busca por área a acharia.
+        return new StayLocation(latitude, longitude, radiusMeters, regionLatitude, Math.IEEERemainder(regionLongitude, 360));
     }
 
     /// <summary>Marca de novo. O mesmo ponto com o mesmo raio mantém a região: salvar outra vez não dá outra pista.</summary>

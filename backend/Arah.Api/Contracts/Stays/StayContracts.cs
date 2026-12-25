@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Arah.Api.Contracts.Media;
 using Arah.Domain.Stays;
 
@@ -28,7 +29,10 @@ public sealed record StayListingStatusRequest(string? Status);
 public sealed record CreateStayRequestRequest(DateOnly CheckIn, DateOnly CheckOut, int Guests, string? Message);
 
 /// <summary>Marcar no mapa: o ponto exato e o raio da região que os outros veem (200 a 3000 metros; padrão 500).</summary>
-public sealed record StayLocationRequest(double Latitude, double Longitude, int RadiusMeters = StayLocation.DefaultRadiusMeters);
+public sealed record StayLocationRequest(
+    [property: JsonRequired] double Latitude,
+    [property: JsonRequired] double Longitude,
+    int RadiusMeters = StayLocation.DefaultRadiusMeters);
 
 /// <summary>
 /// Onde fica. Com <c>IsExact</c>, é o ponto. Sem, é o centro de um círculo de <c>RadiusMeters</c> que contém o ponto:

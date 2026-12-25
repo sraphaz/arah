@@ -171,7 +171,7 @@ public sealed class AccountContentRetirement
             foreach (var listing in listings)
             {
                 await _stayRepository.ClearBlocksAsync(listing.Id, ct);
-                if (listing.Location is not null) await _stayRepository.SetLocationAsync(listing.Id, null, DateTime.UtcNow, ct);
+                await _stayRepository.ClearLocationAsync(listing.Id, DateTime.UtcNow, ct);
             }
 
             foreach (var asHost in new[] { false, true })

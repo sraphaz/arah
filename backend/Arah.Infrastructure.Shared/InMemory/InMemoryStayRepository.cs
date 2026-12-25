@@ -50,11 +50,22 @@ public sealed class InMemoryStayRepository : IStayRepository
         }
     }
 
-    public Task SetLocationAsync(Guid listingId, StayLocation? location, DateTime nowUtc, CancellationToken cancellationToken)
+    public Task<bool> TrySetLocationAsync(
+        Guid listingId, StayLocation? location, DateTime seenUpdatedAtUtc, DateTime nowUtc, CancellationToken cancellationToken)
     {
         lock (Gate)
         {
-            _store.StayListings.FirstOrDefault(l => l.Id == listingId)?.SetLocation(location, nowUtc);
+            var listing = _store.StayListings.FirstOrDefault(l => l.Id == listingId && l.UpdatedAtUtc == seenUpdatedAtUtc);
+            listing?.SetLocation(location, nowUtc);
+            return Task.FromResult(listing is not null);
+        }
+    }
+
+    public Task ClearLocationAsync(Guid listingId, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            _store.StayListings.FirstOrDefault(l => l.Id == listingId)?.SetLocation(null, nowUtc);
         }
 
         return Task.CompletedTask;

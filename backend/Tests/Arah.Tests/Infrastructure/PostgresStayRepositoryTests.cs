@@ -151,7 +151,11 @@ public sealed class PostgresStayRepositoryTests
         await using (var context = PostgresDatabase.CreateSharedContext())
         {
             var repository = new PostgresStayRepository(context);
-            await repository.SetLocationAsync(listing.Id, location, DateTime.UtcNow, CancellationToken.None);
+            var seen = (await repository.GetListingAsync(listing.Id, CancellationToken.None))!.UpdatedAtUtc;
+            Assert.True(await repository.TrySetLocationAsync(listing.Id, location, seen, DateTime.UtcNow, CancellationToken.None));
+            // Quem leu antes não passa por cima: a primeira região sorteada fica.
+            Assert.False(await repository.TrySetLocationAsync(
+                listing.Id, location with { RegionLatitude = -23.7580 }, seen, DateTime.UtcNow, CancellationToken.None));
             // "listing" não sabe do ponto: gravar o resto não o apaga.
             await repository.UpdateListingAsync(listing, CancellationToken.None);
             await context.SaveChangesAsync();
@@ -165,7 +169,7 @@ public sealed class PostgresStayRepositoryTests
         Assert.Equal(location, (await saved.GetListingAsync(listing.Id, CancellationToken.None))!.Location);
         Assert.Single(await InAreaAsync(-23.7650, -23.7630));
         Assert.Empty(await InAreaAsync(-23.7610, -23.7590));
-        await saved.SetLocationAsync(listing.Id, null, DateTime.UtcNow, CancellationToken.None);
+        await saved.ClearLocationAsync(listing.Id, DateTime.UtcNow, CancellationToken.None);
         Assert.Null((await saved.GetListingAsync(listing.Id, CancellationToken.None))!.Location);
         Assert.Empty(await InAreaAsync(-24, -23));
     }

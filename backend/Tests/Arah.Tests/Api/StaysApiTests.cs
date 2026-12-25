@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using Arah.Api.Contracts.Stays;
 using Arah.Application.Interfaces;
 using Arah.Domain.Membership;
+using Arah.Domain.Stays;
 using Arah.Tests.TestHelpers;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -100,12 +101,22 @@ public sealed class StaysApiTests
         Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
         Assert.Equal(new StayLocationResponse(-23.762813, -45.636917, 500, true),
             (await marked.Content.ReadFromJsonAsync<StayListingResponse>())!.Location);
-        foreach (var path in new[] { url, list, $"{list}&south=-23.9&west=-45.8&north=-23.6&east=-45.5" })
+        // Sem um dos dois números não vale zero: o pedido é recusado e o ponto fica como estava.
+        Assert.Equal(HttpStatusCode.BadRequest, (await hostClient.PutAsJsonAsync($"{url}/location", new { latitude = -23.7 })).StatusCode);
+
+        StayLocation stored;
+        using (var scope = factory.Services.CreateScope())
         {
-            var body = await guestClient.GetStringAsync(path);
-            Assert.Contains("\"isExact\":false", body);
-            Assert.DoesNotContain("-23.762813", body);
-            Assert.DoesNotContain("-45.636917", body);
+            var listingId = Guid.Parse(url.Split('/')[^1]);
+            stored = (await scope.ServiceProvider.GetRequiredService<IStayRepository>().GetListingAsync(listingId, CancellationToken.None))!.Location!;
+        }
+
+        Assert.Equal((-23.762813, -45.636917), (stored.Latitude, stored.Longitude));
+        var region = new StayLocationResponse(stored.RegionLatitude, stored.RegionLongitude, 500, false);
+        Assert.Equal(region, (await guestClient.GetFromJsonAsync<StayListingResponse>(url))!.Location);
+        foreach (var path in new[] { list, $"{list}&south=-23.9&west=-45.8&north=-23.6&east=-45.5" })
+        {
+            Assert.Equal(region, Assert.Single((await guestClient.GetFromJsonAsync<ListStayListingsResponse>(path))!.Items).Location);
         }
 
         Assert.Empty((await guestClient.GetFromJsonAsync<ListStayListingsResponse>($"{list}&south=-22.9&west=-46.8&north=-22.6&east=-46.5"))!.Items);

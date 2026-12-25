@@ -195,6 +195,7 @@ public sealed class StayService
             return failure!;
         }
 
+        var seen = listing.UpdatedAtUtc;
         StayLocation? location = null;
         try
         {
@@ -210,7 +211,19 @@ public sealed class StayService
         }
 
         var now = DateTime.UtcNow;
-        await _stays.SetLocationAsync(listingId, location, now, cancellationToken);
+        if (!await _stays.TrySetLocationAsync(listingId, location, seen, now, cancellationToken))
+        {
+            // Mudou desde a leitura. Se foi este mesmo pedido noutra chamada, vale a região que ela sorteou; senão, a
+            // pessoa confere e tenta de novo (e quem saiu da conta não ganha o ponto de volta).
+            var fresh = await _stays.GetListingAsync(listingId, cancellationToken);
+            var same = fresh is not null && (point is null
+                ? fresh.Location is null
+                : fresh.Location is { } saved && (saved.Latitude, saved.Longitude, saved.RadiusMeters) == (point.Latitude, point.Longitude, point.RadiusMeters));
+            return same
+                ? CommunityResult<StayListingView>.Ok(await ViewAsync(userId, fresh!, cancellationToken))
+                : CommunityResult<StayListingView>.Fail(CommunityError.Conflict, "The stay changed in the meantime. Please try again.");
+        }
+
         listing.SetLocation(location, now);
         return CommunityResult<StayListingView>.Ok(await ViewAsync(userId, listing, cancellationToken));
     }

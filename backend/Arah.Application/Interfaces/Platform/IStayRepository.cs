@@ -44,8 +44,18 @@ public interface IStayRepository
     /// <summary>Muda só o status (pausar e reativar não sobrescrevem edições feitas em outro aparelho).</summary>
     Task<bool> SetListingStatusAsync(Guid listingId, StayListingStatus status, DateTime nowUtc, CancellationToken cancellationToken);
 
-    /// <summary>Grava só o ponto no mapa e a região dele; null tira.</summary>
-    Task SetLocationAsync(Guid listingId, StayLocation? location, DateTime nowUtc, CancellationToken cancellationToken);
+    /// <summary>
+    /// Grava só o ponto no mapa e a região dele (null tira), se a hospedagem ainda é a que foi lida, com
+    /// <paramref name="seenUpdatedAtUtc"/>. False se mudou no meio: nada é gravado.
+    /// </summary>
+    Task<bool> TrySetLocationAsync(
+        Guid listingId, StayLocation? location, DateTime seenUpdatedAtUtc, DateTime nowUtc, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Tira o ponto sem conferir nada (saída da conta). Vale também sem ponto: quem leu a hospedagem antes já não
+    /// consegue gravar um depois.
+    /// </summary>
+    Task ClearLocationAsync(Guid listingId, DateTime nowUtc, CancellationToken cancellationToken);
 
     /// <summary>Grava os dados editáveis da hospedagem (título, preço, regras, status...), menos o ponto no mapa.</summary>
     Task UpdateListingAsync(StayListing listing, CancellationToken cancellationToken);

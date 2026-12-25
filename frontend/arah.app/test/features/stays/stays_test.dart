@@ -752,6 +752,53 @@ void main() {
       expect(repo.calls, contains('request:2027-06-13:2027-06-16:3:'));
     });
 
+    testWidgets('datas procuradas que já passaram não entram na reserva', (tester) async {
+      final repo = _FakeRepo();
+      await tester.pumpWidget(_app(repo, StayRequestJourney(listing: _listing(), today: DateTime(2027, 6, 14), search: search)));
+      await tester.pumpAndSettle();
+      for (var step = 0; step < 2; step++) {
+        await tester.tap(find.text('Continuar'));
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.text('Enviar pedido'));
+      await tester.pumpAndSettle();
+      expect(repo.calls, contains('request:2027-06-15:2027-06-17:3:'));
+    });
+
+    testWidgets('período sem noites avisa e não busca com as datas antigas', (tester) async {
+      final repo = _FakeRepo();
+      await tester.pumpWidget(_app(repo, Scaffold(body: StaySearchSheet(today: DateTime(2027, 6, 1)))));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Qualquer data'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('13').first);
+      await tester.pump();
+      await tester.tap(find.text('13').first);
+      await tester.pump();
+      await tester.tap(find.text('Usar estas datas'));
+      await tester.pumpAndSettle();
+      expect(find.text('Escolha de 1 a 60 noites.'), findsOneWidget);
+      await tester.tap(find.text('Ver hospedagens'));
+      await tester.pumpAndSettle();
+      expect(find.byType(StaySearchSheet), findsOneWidget);
+    });
+
+    test('bloquear datas e aceitar pedido refazem a busca', () async {
+      final repo = _FakeRepo(listings: [_listing()]);
+      final container = ProviderContainer(overrides: [staysRepositoryProvider.overrideWithValue(repo)]);
+      addTearDown(container.dispose);
+      container.listen(stayListingsProvider((territoryId: 't1', mine: false)), (_, __) {});
+      int searches() => repo.calls.where((c) => c == 'list:all').length;
+      expect(searches(), 1);
+
+      await container.read(staysActionsProvider).block('l1', from: DateTime(2027, 6, 13), to: DateTime(2027, 6, 14));
+      await container.pump();
+      expect(searches(), 2);
+      await container.read(staysActionsProvider).accept('r1');
+      await container.pump();
+      expect(searches(), 3);
+    });
+
     testWidgets('se as datas procuradas não servem mais, sugere a primeira livre', (tester) async {
       final repo = _FakeRepo();
       final taken = _listing(booked: [StayBookedRange(checkIn: DateTime(2027, 6, 14), checkOut: DateTime(2027, 6, 15))]);

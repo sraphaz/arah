@@ -152,10 +152,13 @@ class _StaySearchSheetState extends ConsumerState<StaySearchSheet> {
               label: l10n.staySearchApply,
               symbol: 'search',
               expand: true,
-              onPressed: () {
-                ref.read(staySearchProvider.notifier).state = _search;
-                Navigator.of(context).pop();
-              },
+              // Com datas que não valem, buscar usaria as anteriores sem a pessoa perceber.
+              onPressed: _badDates
+                  ? null
+                  : () {
+                      ref.read(staySearchProvider.notifier).state = _search;
+                      Navigator.of(context).pop();
+                    },
             ),
           ],
         ),

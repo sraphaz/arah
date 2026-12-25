@@ -239,6 +239,10 @@ class ArahMapUserDot extends StatelessWidget {
 class ArahMapPinMarker extends StatelessWidget {
   const ArahMapPinMarker({super.key, required this.symbol, required this.color});
 
+  /// Girada, a ponta passa do quadrado de 34px: a gota sobe esse tanto e a ponta fica na base dele, que é onde
+  /// os mapas põem a coordenada.
+  static const double _tipOverhang = 6;
+
   final String symbol;
   final Color color;
 
@@ -249,30 +253,33 @@ class ArahMapPinMarker extends StatelessWidget {
     return SizedBox(
       width: 34,
       height: 34,
-      child: Transform.rotate(
-        angle: math.pi / 4,
-        child: Container(
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(17),
-              topRight: Radius.circular(17),
-              bottomRight: Radius.circular(2),
-              bottomLeft: Radius.circular(17),
-            ),
-            border: Border.all(color: ArahColors.mapPinRing, width: 1.5),
-            boxShadow: const [
-              BoxShadow(
-                color: HandoffColors.pinShadow,
-                offset: Offset(0, 6),
-                blurRadius: 11.256,
+      child: Transform.translate(
+        offset: const Offset(0, -_tipOverhang),
+        child: Transform.rotate(
+          angle: math.pi / 4,
+          child: Container(
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(17),
+                topRight: Radius.circular(17),
+                bottomRight: Radius.circular(2),
+                bottomLeft: Radius.circular(17),
               ),
-            ],
-          ),
-          alignment: Alignment.center,
-          child: Transform.rotate(
-            angle: -math.pi / 4,
-            child: ArahMaterialSymbol(symbol, size: 16, color: ArahColors.mapGlyph, fill: 1),
+              border: Border.all(color: ArahColors.mapPinRing, width: 1.5),
+              boxShadow: const [
+                BoxShadow(
+                  color: HandoffColors.pinShadow,
+                  offset: Offset(0, 6),
+                  blurRadius: 11.256,
+                ),
+              ],
+            ),
+            alignment: Alignment.center,
+            child: Transform.rotate(
+              angle: -math.pi / 4,
+              child: ArahMaterialSymbol(symbol, size: 16, color: ArahColors.mapGlyph, fill: 1),
+            ),
           ),
         ),
       ),

@@ -63,10 +63,11 @@ class _StayRequestJourneyState extends ConsumerState<StayRequestJourney> {
   final _message = TextEditingController();
   bool _sending = false;
 
-  /// A entrada procurada, se a hospedagem está livre e aceita essa quantidade de noites.
+  /// A entrada procurada, se ainda não passou e a hospedagem está livre e aceita essa quantidade de noites.
   DateTime? _searchedCheckIn() {
     final (checkIn, checkOut) = (widget.search.checkIn, widget.search.checkOut);
     if (checkIn == null || checkOut == null) return null;
+    if (checkIn.isBefore(DateUtils.dateOnly(widget.today ?? DateTime.now()))) return null;
     final fits = stayNightsBetween(checkIn, checkOut) >= widget.listing.minNights && widget.listing.isFree(checkIn, checkOut);
     return fits ? checkIn : null;
   }

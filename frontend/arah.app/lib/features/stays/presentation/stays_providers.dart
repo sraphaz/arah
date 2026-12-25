@@ -130,12 +130,14 @@ class StaysActions {
   Future<StayListing> unblock(String id, String blockId) => _afterCalendar(id, _repo.unblock(id, blockId));
 
   /// Relê a agenda também quando dá erro: a API pode ter gravado e só a resposta se perdido, ou o período
-  /// mudou noutro aparelho. As listas não mostram a agenda e não mudam.
+  /// mudou noutro aparelho. As buscas por data dependem da agenda e também são relidas.
   Future<StayListing> _afterCalendar(String id, Future<StayListing> action) async {
     try {
       return await action;
     } finally {
       _ref.invalidate(stayDetailProvider(id));
+      _ref.invalidate(stayListingsProvider);
+      _ref.invalidate(stayMapProvider);
     }
   }
 
@@ -158,6 +160,9 @@ class StaysActions {
     _ref.invalidate(stayDetailProvider(request.listingId));
     _ref.invalidate(stayRequestsProvider((territoryId: request.territoryId, mine: true)));
     _ref.invalidate(stayRequestsProvider((territoryId: request.territoryId, mine: false)));
+    // Aceitar, reservar ou cancelar muda o que está livre na busca por data.
+    _ref.invalidate(stayListingsProvider((territoryId: request.territoryId, mine: false)));
+    _ref.invalidate(stayMapProvider);
     return request;
   }
 

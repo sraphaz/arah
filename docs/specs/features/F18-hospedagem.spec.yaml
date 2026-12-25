@@ -1,5 +1,5 @@
 id: F18-hospedagem
-version: "1.6.0"
+version: "1.6.1"
 title: "FASE18 — Hospedagem no território (1ª entrega: anunciar, pedir, aprovar)"
 owner: backend
 status: active
@@ -82,7 +82,7 @@ acceptance:
     when: "Quando quem hospeda marca a hospedagem no mapa"
     then: "escolhe o ponto e o raio da região (200 a 3000 m, padrão 500); os outros recebem só um círculo que contém o ponto, com o centro sorteado uma vez e guardado; o ponto exato vai para quem hospeda e para o hóspede com estadia aceita, até a saída; editar o anúncio não muda o ponto; tirar do mapa não tira da lista; o ponto entra na exportação e sai com a conta"
     status: covered
-    covered_by: "FullyQualifiedName~StayServiceTests.ExactPoint_|FullyQualifiedName~StayServiceTests.Location_|FullyQualifiedName~StayLocationTests.Region_|FullyQualifiedName~StaysApiTests.Guests_NeverReceiveTheExactPoint_AndSearchByMapArea"
+    covered_by: "FullyQualifiedName~StayServiceTests.ExactPoint_|FullyQualifiedName~StayServiceTests.Location_|FullyQualifiedName~StayLocationTests.Region_|FullyQualifiedName~StaysApiTests.Guests_NeverReceiveTheExactPoint_AndSearchByMapArea|FullyQualifiedName~AccountDeletionCommunityTests"
   - id: AC-F18-15
     when: "Quando a lista é pedida com o pedaço do mapa que a pessoa está olhando"
     then: "vêm só as hospedagens com o centro da região ali (nunca pelo ponto exato, que daria para achar encolhendo a área); sem ponto, a hospedagem só aparece na lista sem área; área incompleta ou invertida devolve 400"
@@ -96,7 +96,7 @@ acceptance:
     evidence: "frontend/arah.app/test/features/stays/stays_test.dart, grupo AC-F18-16 (flutter test no job Flutter app), e os prints 23, 24 e 25 das jornadas"
   - id: AC-F18-17
     when: "Quando a lista é pedida com datas e número de pessoas"
-    then: "vêm só as hospedagens sem estadia aceita nem bloqueio em nenhuma das noites, que comportam o grupo e cujo mínimo de noites cabe no período; pedido esperando resposta não ocupa; saída e entrada no mesmo dia não se cruzam; só uma das datas, mais de 60 noites ou grupo fora de 1 a 30 devolve 400"
+    then: "vêm só as hospedagens sem estadia aceita nem bloqueio em nenhuma das noites, que comportam o grupo e cujo mínimo de noites cabe no período; pedido esperando resposta não ocupa; saída e entrada no mesmo dia não se cruzam; só uma das datas, mais de 60 noites ou grupo fora de 1 a 30 devolve 400, e entrada que já passou também (diria quando o lugar esteve ocupado)"
     status: covered
     covered_by: "FullyQualifiedName~StayServiceTests.SearchByDatesAndGuests_|FullyQualifiedName~StayServiceTests.Search_"
     evidence: "PostgresStayRepositoryTests.SearchByDates_LeavesOutStaysTakenOrBlocked_InAnyOfTheNights, no passo Testes com Postgres do CI"

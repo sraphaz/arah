@@ -230,6 +230,8 @@ public sealed class AccountDeletionCommunityTests
             Assert.Equal(2, community.GetProperty("groupBuys").GetArrayLength());
             Assert.Equal(1, community.GetProperty("stayListings").GetArrayLength());
             Assert.Equal(-23.76, community.GetProperty("stayListings")[0].GetProperty("latitude").GetDouble());
+            Assert.Equal(-45.63, community.GetProperty("stayListings")[0].GetProperty("longitude").GetDouble());
+            Assert.Equal(500, community.GetProperty("stayListings")[0].GetProperty("regionRadiusMeters").GetInt32());
             Assert.InRange(community.GetProperty("stayListings")[0].GetProperty("regionLatitude").GetDouble(), -23.77, -23.75);
             var blocked = Assert.Single(community.GetProperty("stayListings")[0].GetProperty("blocks").EnumerateArray());
             Assert.Equal(Today.AddDays(20).ToString("yyyy-MM-dd"), blocked.GetProperty("from").GetString());

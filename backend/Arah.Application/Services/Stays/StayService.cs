@@ -660,6 +660,15 @@ public sealed class StayService
             .ToDictionary(l => l.Id);
         var names = await NamesAsync(requests.SelectMany(r => new[] { r.HostUserId, r.GuestUserId }), cancellationToken);
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
+
+        // O que só o hóspede aceito vê exige a estadia ainda valendo depois de ler a hospedagem: cancelada no meio, ele
+        // receberia o ponto ou as instruções trocados depois do cancelamento.
+        var stillAccepted = new HashSet<Guid>();
+        foreach (var r in requests.Where(r => r.HostUserId != userId && r.CanSeeExactLocation(today)))
+        {
+            if ((await _stays.GetRequestAsync(r.Id, cancellationToken))?.CanSeeExactLocation(today) == true) stillAccepted.Add(r.Id);
+        }
+
         return requests.Select(r =>
         {
             var listing = listings.GetValueOrDefault(r.ListingId);
@@ -672,10 +681,10 @@ public sealed class StayService
                 r.HostUserId == userId,
                 // Instruções de chegada: quem hospeda sempre; o hóspede só com a estadia aceita, perto da data.
                 listing is not null && listing.CheckInInstructions.Length > 0 &&
-                (r.HostUserId == userId || r.CanSeeCheckInInstructions(today))
+                (r.HostUserId == userId || (r.CanSeeCheckInInstructions(today) && stillAccepted.Contains(r.Id)))
                     ? listing.CheckInInstructions
                     : null,
-                r.HostUserId == userId || r.CanSeeExactLocation(today) ? listing?.Location : null);
+                r.HostUserId == userId || stillAccepted.Contains(r.Id) ? listing?.Location : null);
         }).ToList();
     }
 

@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — Hospedagem e BFF: o que a busca e os logs revelavam (FASE18) (2026-12-25)
+
+- A busca por datas recusa entrada que já passou: antes dava para descobrir quando um lugar esteve ocupado no passado.
+- O ponto exato e as instruções de chegada só vão para o hóspede se a estadia ainda vale depois de ler a hospedagem.
+- Os logs do BFF não guardam mais os valores da consulta (datas, área do mapa, texto procurado), só os nomes e a paginação.
+
 ### Adicionado — Hospedagem: buscar por datas e pessoas (FASE18) (2026-12-25)
 
 - Em Explorar, na lista e no mapa, a pessoa escolhe entrada, saída e quantas pessoas e vê só o que está livre em todas as noites, comporta o grupo e aceita aquela quantidade de noites. A reserva já começa com o que ela procurou.
@@ -24,7 +30,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 ### Adicionado — Hospedagem no mapa: ponto, região aproximada e busca por área, na API (FASE18) (2026-12-25)
 
 - Quem hospeda marca o ponto no mapa e o tamanho da região que os outros veem, de 200 a 3000 m, com 500 de padrão (`PUT` e `DELETE /api/v1/stays/{id}/location`). Os outros recebem só um círculo que contém o ponto; o exato vai para o hóspede com estadia aceita, até a saída.
-- `GET /api/v1/stays` aceita `south`, `west`, `north` e `east`: só as hospedagens naquele pedaço do mapa. A busca olha a região, nunca o ponto exato.
+- `GET /api/v1/stays` aceita `south`, `west`, `north` e `east`: só as hospedagens com o centro da região naquele pedaço do mapa. O ponto exato nunca é consultado e pode estar um pouco fora da área.
 - Migração `AddStayLocation`: colunas opcionais em `stay_listings`. O ponto entra na exportação de dados e sai com a conta. O mapa no app vem na próxima entrega.
 
 ### Adicionado — Trocas: sugestão do que combina (FASE20) (2026-12-25)

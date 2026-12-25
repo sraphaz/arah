@@ -56,7 +56,7 @@ public sealed class StaysController : ControllerBase
         if (territoryId == Guid.Empty) return BadRequest(new { error = "territoryId is required." });
         var (area, areaError) = StayArea.Create(south, west, north, east);
         if (areaError is not null) return BadRequest(new { error = areaError });
-        var (search, searchError) = StaySearch.Create(area, checkIn, checkOut, guests);
+        var (search, searchError) = StaySearch.Create(area, checkIn, checkOut, guests, DateOnly.FromDateTime(DateTime.UtcNow));
         if (searchError is not null) return BadRequest(new { error = searchError });
         var page = await _service.ListListingsAsync(
             userId.Value, territoryId, string.Equals(scope, "mine", StringComparison.OrdinalIgnoreCase), pageNumber, pageSize, cancellationToken, search);

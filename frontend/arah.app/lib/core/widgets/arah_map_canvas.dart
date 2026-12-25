@@ -244,7 +244,8 @@ class ArahMapPinMarker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // border-radius: 50% 50% 50% 2px + rotate(45deg): a ponta fica embaixo.
+    // Gota do handoff (três cantos redondos e um de 2px, girada 45°), com a ponta para baixo: no CSS do
+    // handoff ela saía para o lado, e o pino não apontava o lugar.
     return SizedBox(
       width: 34,
       height: 34,
@@ -256,8 +257,8 @@ class ArahMapPinMarker extends StatelessWidget {
             borderRadius: const BorderRadius.only(
               topLeft: Radius.circular(17),
               topRight: Radius.circular(17),
-              bottomRight: Radius.circular(17),
-              bottomLeft: Radius.circular(2),
+              bottomRight: Radius.circular(2),
+              bottomLeft: Radius.circular(17),
             ),
             border: Border.all(color: ArahColors.mapPinRing, width: 1.5),
             boxShadow: const [

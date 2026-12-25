@@ -12,6 +12,7 @@ import '../data/stay.dart';
 import 'stay_listing_sheet.dart';
 import 'stay_request_card.dart';
 import 'stay_request_journey.dart';
+import 'stay_search.dart';
 import 'stay_widgets.dart';
 import 'stays_map_view.dart';
 import 'stays_providers.dart';
@@ -46,7 +47,7 @@ class _StaysScreenState extends ConsumerState<StaysScreen> {
       return;
     }
     if (!mounted) return;
-    final request = await openStayRequestJourney(context, full);
+    final request = await openStayRequestJourney(context, full, search: ref.read(staySearchProvider));
     if (request == null || !mounted) return;
     setState(() => _tab = StaysTab.trips);
   }
@@ -86,7 +87,10 @@ class _StaysScreenState extends ConsumerState<StaysScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(ArahSpace.page, ArahSpace.xs, ArahSpace.page, ArahSpace.md),
-              child: tabs,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [tabs, const SizedBox(height: ArahSpace.sm), const StaySearchBar()],
+              ),
             ),
             Expanded(
               child: StaysMapView(
@@ -102,13 +106,15 @@ class _StaysScreenState extends ConsumerState<StaysScreen> {
     }
     final header = <Widget>[Text(l10n.staysLead, style: context.type.bodySm), tabs];
 
+    // Com busca, lista vazia quer dizer outra coisa: nada livre, e não nada anunciado.
+    final searching = ref.watch(staySearchProvider) != noStaySearch;
     final body = switch (_tab) {
       StaysTab.explore => _ListingsList(
           key: const ValueKey('explore'),
           listKey: (territoryId: territoryId, mine: false),
-          header: header,
-          emptyTitle: l10n.staysEmptyExplore,
-          emptyHint: l10n.staysEmptyExploreHint,
+          header: [...header, const StaySearchBar()],
+          emptyTitle: searching ? l10n.staySearchEmpty : l10n.staysEmptyExplore,
+          emptyHint: searching ? l10n.staySearchEmptyHint : l10n.staysEmptyExploreHint,
           onBook: _book,
         ),
       StaysTab.trips => _RequestsList(

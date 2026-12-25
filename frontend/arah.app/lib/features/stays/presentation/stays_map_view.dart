@@ -237,7 +237,7 @@ class _StaysMapViewState extends ConsumerState<StaysMapView> {
       final text = hasMore
           ? l10n.stayMapMore
           : switch (count) {
-              0 => l10n.stayMapEmpty,
+              0 => ref.watch(staySearchProvider) == noStaySearch ? l10n.stayMapEmpty : l10n.stayMapEmptySearch,
               1 => l10n.stayMapOne,
               _ => l10n.stayMapCount('$count'),
             };

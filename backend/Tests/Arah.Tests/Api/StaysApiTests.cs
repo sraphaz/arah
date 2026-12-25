@@ -121,6 +121,9 @@ public sealed class StaysApiTests
 
         Assert.Empty((await guestClient.GetFromJsonAsync<ListStayListingsResponse>($"{list}&south=-22.9&west=-46.8&north=-22.6&east=-46.5"))!.Items);
         Assert.Equal(HttpStatusCode.BadRequest, (await guestClient.GetAsync($"{list}&south=-22.9")).StatusCode);
+        Assert.Single((await guestClient.GetFromJsonAsync<ListStayListingsResponse>($"{list}&checkIn=2027-06-01&checkOut=2027-06-04&guests=4"))!.Items);
+        Assert.Empty((await guestClient.GetFromJsonAsync<ListStayListingsResponse>($"{list}&guests=5"))!.Items);
+        Assert.Equal(HttpStatusCode.BadRequest, (await guestClient.GetAsync($"{list}&checkIn=2027-06-01")).StatusCode);
         Assert.Null((await (await hostClient.DeleteAsync($"{url}/location")).Content.ReadFromJsonAsync<StayListingResponse>())!.Location);
     }
 

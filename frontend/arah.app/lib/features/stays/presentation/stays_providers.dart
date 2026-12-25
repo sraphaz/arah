@@ -21,13 +21,21 @@ Future<PagedResult<T>> _paged<T>(Future<StayPage<T>> page) async {
   return (items: p.items, hasMore: p.hasMore);
 }
 
+/// O que a pessoa procura em Explorar. Vale para a lista, o mapa e a reserva, enquanto Hospedagem está aberta.
+final staySearchProvider = StateProvider.autoDispose<StaySearch>((ref) => noStaySearch);
+
 typedef StayListKey = ({String territoryId, bool mine});
 
 /// Hospedagens ativas do território (`mine: false`) ou as que eu hospedo (`mine: true`).
 final stayListingsProvider = StateNotifierProvider.autoDispose
     .family<StayListNotifier<StayListing>, StayListState<StayListing>, StayListKey>((ref, key) {
   final repo = ref.watch(staysRepositoryProvider);
-  return StayListNotifier<StayListing>((page) => _paged(repo.list(key.territoryId, mine: key.mine, page: page)), (l) => l.id);
+  // As minhas aparecem sempre, livres ou não.
+  final search = key.mine ? noStaySearch : ref.watch(staySearchProvider);
+  return StayListNotifier<StayListing>(
+    (page) => _paged(repo.list(key.territoryId, mine: key.mine, page: page, search: search)),
+    (l) => l.id,
+  );
 });
 
 /// Pedidos que fiz (`mine: false`) ou que recebi como quem hospeda (`mine: true`).
@@ -45,7 +53,7 @@ typedef StayMapKey = ({String territoryId, StayArea area});
 
 /// Hospedagens do território marcadas no pedaço do mapa que a pessoa está olhando.
 final stayMapProvider = FutureProvider.autoDispose.family<StayPage<StayListing>, StayMapKey>(
-  (ref, key) => ref.watch(staysRepositoryProvider).list(key.territoryId, area: key.area),
+  (ref, key) => ref.watch(staysRepositoryProvider).list(key.territoryId, area: key.area, search: ref.watch(staySearchProvider)),
 );
 
 /// Ações que sobrevivem à tela: listas e detalhe se atualizam mesmo que a pessoa já tenha saído.

@@ -100,7 +100,7 @@ class _StayPlacePickerState extends ConsumerState<StayPlacePicker> {
               const IgnorePointer(
                 child: Center(
                   child: Padding(
-                    padding: EdgeInsets.only(bottom: 34),
+                    padding: EdgeInsets.only(bottom: 48),
                     child: ArahMapPinMarker(symbol: 'cottage', color: ArahColors.canopy),
                   ),
                 ),

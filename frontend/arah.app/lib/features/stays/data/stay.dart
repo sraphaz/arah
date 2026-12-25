@@ -76,6 +76,11 @@ class StayBlock {
 /// O pedaço do mapa que a pessoa está olhando, como a API recebe.
 typedef StayArea = ({double south, double west, double north, double east});
 
+/// As datas e quantas pessoas. Uma pessoa cabe em qualquer lugar: sozinha, não filtra nada.
+typedef StaySearch = ({DateTime? checkIn, DateTime? checkOut, int guests});
+
+const StaySearch noStaySearch = (checkIn: null, checkOut: null, guests: 1);
+
 /// Onde fica a hospedagem. Para quem procura, [latitude] e [longitude] são o centro de uma região de
 /// [radiusMeters] sorteada em volta do lugar; o ponto exato ([isExact]) só vem da API para quem hospeda
 /// e para quem tem a estadia aceita.

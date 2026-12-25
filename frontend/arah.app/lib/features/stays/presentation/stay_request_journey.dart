@@ -11,9 +11,9 @@ import 'stay_widgets.dart';
 import 'stays_providers.dart';
 
 /// Abre a jornada de reserva (tela cheia). Devolve o pedido criado, ou null.
-Future<StayRequest?> openStayRequestJourney(BuildContext context, StayListing listing) {
+Future<StayRequest?> openStayRequestJourney(BuildContext context, StayListing listing, {StaySearch search = noStaySearch}) {
   return Navigator.of(context).push<StayRequest>(
-    MaterialPageRoute(fullscreenDialog: true, builder: (_) => StayRequestJourney(listing: listing)),
+    MaterialPageRoute(fullscreenDialog: true, builder: (_) => StayRequestJourney(listing: listing, search: search)),
   );
 }
 
@@ -36,9 +36,12 @@ DateTime? firstFreeCheckIn(StayListing listing, DateTime today, int nights) {
 /// Reserva em três passos, como o `ReservaJourney` do handoff: quando, quantas pessoas e revisão.
 /// Nesta entrega o pedido vai para quem hospeda aprovar; o pagamento é combinado direto com ela.
 class StayRequestJourney extends ConsumerStatefulWidget {
-  const StayRequestJourney({super.key, required this.listing, this.today});
+  const StayRequestJourney({super.key, required this.listing, this.today, this.search = noStaySearch});
 
   final StayListing listing;
+
+  /// O que a pessoa procurou: a reserva já começa com essas datas e pessoas, se servirem.
+  final StaySearch search;
 
   /// Para testes; padrão é hoje.
   final DateTime? today;
@@ -49,12 +52,24 @@ class StayRequestJourney extends ConsumerStatefulWidget {
 
 class _StayRequestJourneyState extends ConsumerState<StayRequestJourney> {
   int _step = 0;
-  late int _nights = widget.listing.minNights;
-  late final DateTime? _firstFree = firstFreeCheckIn(widget.listing, widget.today ?? DateTime.now(), _nights);
+  late final DateTime? _searched = _searchedCheckIn();
+  late int _nights = switch (_searched) {
+    final checkIn? => stayNightsBetween(checkIn, widget.search.checkOut!),
+    _ => widget.listing.minNights,
+  };
+  late final DateTime? _firstFree = _searched ?? firstFreeCheckIn(widget.listing, widget.today ?? DateTime.now(), _nights);
   late DateTime _checkIn = _firstFree ?? stayAddDays(widget.today ?? DateTime.now(), 1);
-  int _guests = 1;
+  late int _guests = widget.search.guests.clamp(1, widget.listing.maxGuests);
   final _message = TextEditingController();
   bool _sending = false;
+
+  /// A entrada procurada, se a hospedagem está livre e aceita essa quantidade de noites.
+  DateTime? _searchedCheckIn() {
+    final (checkIn, checkOut) = (widget.search.checkIn, widget.search.checkOut);
+    if (checkIn == null || checkOut == null) return null;
+    final fits = stayNightsBetween(checkIn, checkOut) >= widget.listing.minNights && widget.listing.isFree(checkIn, checkOut);
+    return fits ? checkIn : null;
+  }
 
   DateTime get _checkOut => stayAddDays(_checkIn, _nights);
   bool get _free => _firstFree != null && widget.listing.isFree(_checkIn, _checkOut);

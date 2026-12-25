@@ -4143,6 +4143,44 @@ class AppLocalizationsPt extends AppLocalizations {
   String get stayMapMore => 'Há mais hospedagens aqui. Aproxime o mapa para ver todas.';
 
   @override
+  String get staySearchCta => 'Quando e quantas pessoas?';
+
+  @override
+  String get staySearchDates => 'Usar estas datas';
+
+  @override
+  String get staySearchDatesHelp => 'Escolha a entrada e a saída';
+
+  @override
+  String get staySearchAnyDates => 'Qualquer data';
+
+  @override
+  String get staySearchBadDates => 'Escolha de 1 a 60 noites.';
+
+  @override
+  String get staySearchPerson => '1 pessoa';
+
+  @override
+  String staySearchPeople(String count) {
+    return '${count} pessoas';
+  }
+
+  @override
+  String get staySearchApply => 'Ver hospedagens';
+
+  @override
+  String get staySearchClear => 'Limpar a busca';
+
+  @override
+  String get staySearchEmpty => 'Nada livre para essa busca';
+
+  @override
+  String get staySearchEmptyHint => 'Mude as datas ou o número de pessoas.';
+
+  @override
+  String get stayMapEmptySearch => 'Nada livre aqui para essa busca. Mova o mapa ou mude as datas.';
+
+  @override
   String get stayWhere => 'Onde fica';
 
   @override

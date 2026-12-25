@@ -14,8 +14,9 @@ class StaysRepository {
   static const mapPageSize = 50;
 
   /// GET stays — ativas do território ou as minhas (`mine: true`). Com [area], só as marcadas naquele
-  /// pedaço do mapa.
-  Future<StayPage<StayListing>> list(String territoryId, {bool mine = false, int page = 1, StayArea? area}) async {
+  /// pedaço do mapa; com [search], só as livres nas datas e que comportam o grupo.
+  Future<StayPage<StayListing>> list(String territoryId, {bool mine = false, int page = 1, StayArea? area, StaySearch search = noStaySearch}) async {
+    final (checkIn, checkOut) = (search.checkIn, search.checkOut);
     final response = await _client.get(_journey, '', queryParameters: {
       'territoryId': territoryId,
       'scope': mine ? 'mine' : 'all',
@@ -27,6 +28,8 @@ class StaysRepository {
         'north': area.north,
         'east': area.east,
       },
+      if (checkIn != null && checkOut != null) ...{'checkIn': stayApiDate(checkIn), 'checkOut': stayApiDate(checkOut)},
+      if (search.guests > 1) 'guests': search.guests,
     });
     _ensure(response.statusCode);
     return StayPage.fromJson(response.data, StayListing.fromJson);

@@ -65,7 +65,7 @@ acceptance:
     then: "as noites aparecem ocupadas para todos e não recebem pedido nem reserva automática; só quem hospeda vê que é bloqueio e pode liberar; períodos que se cruzam viram um só; sair no dia em que o bloqueio começa ou entrar no dia em que ele termina não cruza"
     status: covered
     covered_by: "FullyQualifiedName~StayServiceTests.BlockedDates_|FullyQualifiedName~StaysApiTests.Host_BlocksAndFreesDates_AndGuestsOnlySeeThemTaken"
-    evidence: "PostgresStayRepositoryTests, no passo Agenda da hospedagem com Postgres do CI (o harness não tem banco)"
+    evidence: "PostgresStayRepositoryTests, no passo Testes com Postgres do CI (o harness não tem banco)"
   - id: AC-F18-12
     when: "Quando o período a bloquear não pode ser bloqueado"
     then: "com estadia aceita nas noites dá 409; fora dos próximos 365 dias, sem noites ou com mais de 365 dá 400; quem não hospeda recebe 403; pedido que já esperava resposta continua esperando, mas aceitar dá 409 enquanto o período estiver bloqueado"

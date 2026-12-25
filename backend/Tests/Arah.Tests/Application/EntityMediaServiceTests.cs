@@ -22,10 +22,16 @@ public sealed class EntityMediaServiceTests
     {
         public Dictionary<Guid, (Guid Territory, Guid Owner)> Owners { get; } = new();
 
+        /// <summary>Segura a resposta deste dono, como se a troca parasse logo depois de conferir a permissão.</summary>
+        public Dictionary<Guid, Task> Holds { get; } = new();
+
         public MediaOwnerType OwnerType => MediaOwnerType.Demand;
 
-        public Task<MediaOwnerAccess?> ResolveAsync(Guid ownerId, Guid userId, CancellationToken cancellationToken) =>
-            Task.FromResult(Owners.TryGetValue(ownerId, out var o) ? new MediaOwnerAccess(o.Territory, o.Owner == userId) : null);
+        public async Task<MediaOwnerAccess?> ResolveAsync(Guid ownerId, Guid userId, CancellationToken cancellationToken)
+        {
+            if (Holds.Remove(ownerId, out var hold)) await hold;
+            return Owners.TryGetValue(ownerId, out var o) ? new MediaOwnerAccess(o.Territory, o.Owner == userId) : null;
+        }
     }
 
     private sealed record Fixture(EntityMediaService Service, InMemoryMediaAssetRepository Assets, FakeOwner Owner);
@@ -42,7 +48,8 @@ public sealed class EntityMediaServiceTests
         var config = new TerritoryMediaConfigService(
             new InMemoryTerritoryMediaConfigRepository(data), new InMemoryFeatureFlagService(), unitOfWork, new InMemoryGlobalMediaLimits());
         var owner = new FakeOwner();
-        var service = new EntityMediaService(assets, attachments, storage.Object, config, unitOfWork, new IMediaOwnerResolver[] { owner }.Concat(extra));
+        var service = new EntityMediaService(assets, attachments, storage.Object, config, unitOfWork, new InMemoryMediaOwnerLock(),
+            new IMediaOwnerResolver[] { owner }.Concat(extra));
         return new Fixture(service, assets, owner);
     }
 
@@ -131,6 +138,33 @@ public sealed class EntityMediaServiceTests
         Assert.Equal(CommunityError.Invalid, tooMany.Error);
     }
 
+    [Fact] // AC-F10M-5
+    public async Task ChangesOfTheSameOwner_RunOneAtATime_AndTheLastListStays()
+    {
+        var f = Create();
+        var owner = Guid.NewGuid();
+        var (demand, otherDemand) = (Guid.NewGuid(), Guid.NewGuid());
+        f.Owner.Owners[demand] = (Guid.NewGuid(), owner);
+        f.Owner.Owners[otherDemand] = (Guid.NewGuid(), owner);
+        var (photo1, photo2, photo3) = (await UploadAsync(f, owner), await UploadAsync(f, owner), await UploadAsync(f, owner));
+        var release = new TaskCompletionSource();
+        f.Owner.Holds[demand] = release.Task;
+
+        var first = f.Service.ReplaceAsync(MediaOwnerType.Demand, demand, owner, new[] { photo1, photo2 }, CancellationToken.None);
+        var second = f.Service.ReplaceAsync(MediaOwnerType.Demand, demand, owner, new[] { photo3 }, CancellationToken.None);
+        var otherOwner = f.Service.ReplaceAsync(MediaOwnerType.Demand, otherDemand, owner, new[] { photo3 }, CancellationToken.None);
+
+        // A segunda espera a primeira; outro dono não espera ninguém.
+        Assert.True((await otherOwner).IsSuccess);
+        Assert.False(second.IsCompleted);
+
+        release.SetResult();
+        Assert.Equal(new[] { photo1, photo2 }, (await first).Value!.Select(m => m.Id));
+        Assert.Equal(new[] { photo3 }, (await second).Value!.Select(m => m.Id));
+        var listed = await f.Service.ListAsync(MediaOwnerType.Demand, new[] { demand }, CancellationToken.None);
+        Assert.Equal(new[] { photo3 }, listed[demand].Select(m => m.Id));
+    }
+
     [Fact]
     public async Task StayListing_OnlyTheHost_ChangesPhotos()
     {
@@ -150,7 +184,7 @@ public sealed class EntityMediaServiceTests
         Assert.Equal(CommunityError.Forbidden, guest.Error);
     }
 
-    [Fact]
+    [Fact] // AC-F19-14
     public async Task DemandOffer_OnlyWhoOffered_UpToThreePhotos_WhileItWaits()
     {
         var demands = new InMemoryDemandRepository(new InMemorySharedStore());

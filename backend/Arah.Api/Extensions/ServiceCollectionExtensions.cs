@@ -741,6 +741,7 @@ public static class ServiceCollectionExtensions
         // Media (ITerritoryMediaConfigRepository e IUserMediaPreferencesRepository já registrados no início do método)
         services.AddScoped<IMediaAssetRepository, PostgresMediaAssetRepository>();
         services.AddScoped<IMediaAttachmentRepository, PostgresMediaAttachmentRepository>();
+        services.AddScoped<IMediaOwnerLock, PostgresMediaOwnerLock>();
 
         // Subscriptions: registrado em Arah.Modules.Subscriptions.Infrastructure.SubscriptionsModule
 
@@ -845,6 +846,7 @@ public static class ServiceCollectionExtensions
         // Media (ITerritoryMediaConfigRepository e IUserMediaPreferencesRepository já registrados no início do método)
         services.AddSingleton<IMediaAssetRepository, InMemoryMediaAssetRepository>();
         services.AddSingleton<IMediaAttachmentRepository, InMemoryMediaAttachmentRepository>();
+        services.AddSingleton<IMediaOwnerLock, InMemoryMediaOwnerLock>();
         services.AddSingleton<IMediaStorageConfigRepository, InMemoryMediaStorageConfigRepository>();
 
         return services;

@@ -1,5 +1,5 @@
 id: F10-midia-comunitaria
-version: "1.0.0"
+version: "1.1.0"
 title: "FASE10 — Fotos e vídeos em pedidos, ofertas, hospedagens e compras coletivas"
 owner: backend
 status: active
@@ -32,6 +32,12 @@ acceptance:
     then: "formulários de pedido/oferta, hospedagem e compra coletiva têm o campo de fotos e vídeos (galeria, vídeo, câmera; remover; escolher a capa); se as fotos falharem, o resto fica salvo e a pessoa é avisada; detalhe mostra o carrossel e o dono edita as fotos depois"
     status: covered
     covered_by: "test/features/media/media_test.dart; test/features/demands/demands_test.dart"
+  - id: AC-F10M-5
+    when: "Quando duas trocas do mesmo dono chegam juntas, ou ele muda de estado (oferta escolhida, compra fechada) durante uma troca"
+    then: "uma espera a outra: vale a última lista inteira, nunca a soma das duas; a permissão é conferida com o dono travado, então nada é gravado depois que ele deixa de aceitar trocas"
+    status: covered
+    covered_by: "FullyQualifiedName~EntityMediaServiceTests.ChangesOfTheSameOwner_RunOneAtATime_AndTheLastListStays"
+    evidence: "PostgresMediaOwnerLockTests, no passo Testes com Postgres do CI (o harness não tem banco)"
 
 harness:
   commands:

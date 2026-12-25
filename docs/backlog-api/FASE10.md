@@ -750,6 +750,7 @@ Feature: Upload de Mídia
 - Spec: [`F10-midia-comunitaria`](../specs/features/F10-midia-comunitaria.spec.yaml).
 - Os donos novos (`MediaOwnerType.Demand`, `StayListing` e `GroupBuy`) usam a mesma tabela de anexos e os limites de `Marketplace` do território.
 - `PUT api/v1/media/owners/{owner}/{id}` troca a lista. Cada funcionalidade registra um `IMediaOwnerResolver` que diz quem é dono e em que território.
+- Uma troca por vez em cada dono (`IMediaOwnerLock`, 2026-12-25): a linha do dono fica travada enquanto a permissão é conferida e a lista é gravada. Um dono novo entra também em `PostgresMediaOwnerLock`; `PostgresMediaOwnerLockTests` falha se faltar.
 - Pendente de infra: armazenamento em nuvem (S3 ou Azure Blob) e CDN em produção. Hoje o armazenamento local serve `/media/...`.
 
 ## Extensão (2026-12-08): publicar como no Instagram — carrossel de até 10 fotos

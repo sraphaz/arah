@@ -79,6 +79,9 @@ public interface IStayRepository
     /// <summary>Libera um período bloqueado. <see cref="StayChangeOutcome.NotAllowed"/> quando ele não existe mais.</summary>
     Task<StayChangeOutcome> TryUnblockAsync(Guid listingId, Guid blockId, CancellationToken cancellationToken);
 
+    /// <summary>Apaga todos os períodos bloqueados da hospedagem, inclusive os que já passaram (exclusão de conta).</summary>
+    Task ClearBlocksAsync(Guid listingId, CancellationToken cancellationToken);
+
     Task<StayRequest?> GetRequestAsync(Guid requestId, CancellationToken cancellationToken);
 
     /// <summary>Pedidos que a pessoa fez (como hóspede) ou recebeu (como quem hospeda), mais recentes primeiro.</summary>

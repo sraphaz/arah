@@ -33,8 +33,7 @@ Push/PR → CI (Build + Testes + Security) → CD (Build Docker + Deploy)
    - Restore dependências
    - Build (Release)
    - Testes com code coverage
-   - Testes com Postgres: um `postgres:16` descartável e os testes que precisam de banco de verdade (`PostgresDemandRepositoryTests`). Localmente, rodam com `ARAH_TEST_POSTGRES` apontando para um banco vazio
-   - Agenda da hospedagem com Postgres: o mesmo banco e a mesma variável, para `PostgresStayRepositoryTests` (bloqueio e reserva ao mesmo tempo)
+   - Testes com Postgres: um `postgres:16` descartável e os testes que precisam de banco de verdade (`PostgresDemandRepositoryTests`, `PostgresMediaOwnerLockTests` e `PostgresStayRepositoryTests`). Localmente, rodam com `ARAH_TEST_POSTGRES` apontando para um banco vazio
    - Upload coverage para Codecov
    - Security scan (Trivy)
    - Upload resultados de segurança

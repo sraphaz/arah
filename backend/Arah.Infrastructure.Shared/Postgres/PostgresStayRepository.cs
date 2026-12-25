@@ -164,6 +164,15 @@ public sealed class PostgresStayRepository : IStayRepository
         return change.Outcome;
     }
 
+    public Task ClearBlocksAsync(Guid listingId, CancellationToken cancellationToken) =>
+        InTransactionAsync(async () =>
+        {
+            // Com a hospedagem travada, um bloqueio em andamento termina antes e sai junto.
+            await LockListingAsync(listingId, cancellationToken);
+            await _dbContext.StayBlocks.Where(b => b.ListingId == listingId).ExecuteDeleteAsync(cancellationToken);
+            return new StayChange(StayChangeOutcome.Done, null);
+        }, cancellationToken);
+
     public async Task<StayRequest?> GetRequestAsync(Guid requestId, CancellationToken cancellationToken)
     {
         var record = await _dbContext.StayRequests.AsNoTracking().FirstOrDefaultAsync(r => r.Id == requestId, cancellationToken);

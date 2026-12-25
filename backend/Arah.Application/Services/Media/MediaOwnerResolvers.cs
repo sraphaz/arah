@@ -42,7 +42,7 @@ public sealed class DemandOfferMediaOwnerResolver : IMediaOwnerResolver
     {
         var offer = await _demands.GetOfferAsync(ownerId, cancellationToken);
         var demand = offer is null ? null : await _demands.GetByIdAsync(offer.DemandId, cancellationToken);
-        if (offer is null || demand is null || (offer.OfferedByUserId != userId && demand.CreatedByUserId != userId))
+        if (offer is null || demand is null || !demand.IsOfferVisibleTo(offer, userId))
         {
             return null;
         }

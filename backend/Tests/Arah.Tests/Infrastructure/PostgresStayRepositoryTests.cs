@@ -3,47 +3,25 @@ using Arah.Domain.Stays;
 using Arah.Domain.Users;
 using Arah.Infrastructure.Shared.Postgres;
 using Arah.Infrastructure.Shared.Postgres.Entities;
-using Microsoft.EntityFrameworkCore;
 using Xunit;
-using ArahDbContext = Arah.Infrastructure.Postgres.ArahDbContext;
 
 namespace Arah.Tests.Infrastructure;
 
 /// <summary>
 /// Agenda da hospedagem (AC-F18-11 e AC-F18-12) num Postgres de verdade: bloqueio e reserva nunca ficam com as
-/// mesmas noites. Roda quando <c>ARAH_TEST_POSTGRES</c> traz uma connection string (no CI, o passo "Agenda da
-/// hospedagem com Postgres"); as migrações são aplicadas aqui.
+/// mesmas noites.
 /// </summary>
-public sealed class PostgresStayRepositoryTests : IClassFixture<PostgresStayRepositoryTests.MigratedDatabase>
+[Collection(PostgresDatabase.Collection)]
+public sealed class PostgresStayRepositoryTests
 {
-    private static readonly string? ConnectionString = Environment.GetEnvironmentVariable("ARAH_TEST_POSTGRES");
     private static readonly DateOnly From = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(10);
-
-    public sealed class MigratedDatabase : IAsyncLifetime
-    {
-        public async Task InitializeAsync()
-        {
-            if (string.IsNullOrWhiteSpace(ConnectionString)) return;
-            await using var context = new ArahDbContext(
-                new DbContextOptionsBuilder<ArahDbContext>().UseNpgsql(ConnectionString).Options);
-            await context.Database.MigrateAsync();
-        }
-
-        public Task DisposeAsync() => Task.CompletedTask;
-    }
-
-    private static SharedDbContext CreateContext() =>
-        // Com repetição, como na API: transação aberta fora da estratégia seria recusada.
-        new(new DbContextOptionsBuilder<SharedDbContext>()
-            .UseNpgsql(ConnectionString, npgsql => npgsql.EnableRetryOnFailure())
-            .Options);
 
     /// <summary>Uma hospedagem no ar e uma pessoa que pode se hospedar.</summary>
     private static async Task<(StayListing Listing, Guid GuestId)> ArrangeAsync()
     {
-        Skip.If(string.IsNullOrWhiteSpace(ConnectionString), "Sem ARAH_TEST_POSTGRES.");
+        PostgresDatabase.SkipIfMissing();
         var now = DateTime.UtcNow;
-        await using var context = CreateContext();
+        await using var context = PostgresDatabase.CreateSharedContext();
 
         Guid Person()
         {
@@ -71,7 +49,7 @@ public sealed class PostgresStayRepositoryTests : IClassFixture<PostgresStayRepo
 
     private static async Task<StayChangeOutcome> BlockAsync(StayListing listing, DateOnly from, DateOnly to)
     {
-        await using var context = CreateContext();
+        await using var context = PostgresDatabase.CreateSharedContext();
         return await new PostgresStayRepository(context)
             .TryBlockAsync(new StayBlock(Guid.NewGuid(), listing.Id, from, to, DateTime.UtcNow), CancellationToken.None);
     }
@@ -81,13 +59,13 @@ public sealed class PostgresStayRepositoryTests : IClassFixture<PostgresStayRepo
         var now = DateTime.UtcNow;
         var request = new StayRequest(Guid.NewGuid(), listing.Id, listing.TerritoryId, listing.HostUserId, guestId, checkIn, checkOut, 1, "",
             listing.NightlyPriceCents, StayRequestStatus.Accepted, now, now);
-        await using var context = CreateContext();
+        await using var context = PostgresDatabase.CreateSharedContext();
         return (await new PostgresStayRepository(context).TryCreateRequestAsync(request, _ => null, CancellationToken.None)).Outcome;
     }
 
     private static async Task<IReadOnlyList<StayBlock>> BlocksAsync(StayListing listing, DateOnly? fromDate = null)
     {
-        await using var context = CreateContext();
+        await using var context = PostgresDatabase.CreateSharedContext();
         return await new PostgresStayRepository(context).ListBlocksAsync(listing.Id, fromDate, CancellationToken.None);
     }
 
@@ -109,12 +87,28 @@ public sealed class PostgresStayRepositoryTests : IClassFixture<PostgresStayRepo
         Assert.Equal(blocks[1].Id, Assert.Single(await BlocksAsync(listing, From.AddDays(10))).Id);
         Assert.Equal(StayChangeOutcome.DatesTaken, await BookAsync(listing, guest, From.AddDays(4), From.AddDays(6)));
 
-        await using var context = CreateContext();
+        await using var context = PostgresDatabase.CreateSharedContext();
         var repository = new PostgresStayRepository(context);
         Assert.Equal(StayChangeOutcome.NotAllowed, await repository.TryUnblockAsync(Guid.NewGuid(), blocks[0].Id, CancellationToken.None));
         Assert.Equal(StayChangeOutcome.Done, await repository.TryUnblockAsync(listing.Id, blocks[0].Id, CancellationToken.None));
         Assert.Equal(StayChangeOutcome.NotAllowed, await repository.TryUnblockAsync(listing.Id, blocks[0].Id, CancellationToken.None));
         Assert.Equal(StayChangeOutcome.Done, await BookAsync(listing, guest, From.AddDays(4), From.AddDays(6)));
+    }
+
+    [SkippableFact]
+    public async Task ClearingTheCalendar_RemovesEveryPeriod_OfThatStayOnly()
+    {
+        var (listing, _) = await ArrangeAsync();
+        var (other, _) = await ArrangeAsync();
+        await BlockAsync(listing, From, From.AddDays(2));
+        await BlockAsync(listing, From.AddDays(5), From.AddDays(7));
+        await BlockAsync(other, From, From.AddDays(2));
+
+        await using var context = PostgresDatabase.CreateSharedContext();
+        await new PostgresStayRepository(context).ClearBlocksAsync(listing.Id, CancellationToken.None);
+
+        Assert.Empty(await BlocksAsync(listing));
+        Assert.Single(await BlocksAsync(other));
     }
 
     [SkippableFact]

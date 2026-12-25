@@ -170,10 +170,7 @@ public sealed class AccountContentRetirement
             // Os períodos bloqueados dizem quando a pessoa estava fora: saem junto, inclusive os que já passaram.
             foreach (var listing in listings)
             {
-                foreach (var block in await _stayRepository.ListBlocksAsync(listing.Id, null, ct))
-                {
-                    await _stayRepository.TryUnblockAsync(listing.Id, block.Id, ct);
-                }
+                await _stayRepository.ClearBlocksAsync(listing.Id, ct);
             }
 
             foreach (var asHost in new[] { false, true })

@@ -38,6 +38,7 @@ public sealed class EntityMediaService
     private readonly IMediaStorageService _storage;
     private readonly TerritoryMediaConfigService _config;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IMediaOwnerLock _ownerLock;
     private readonly IReadOnlyDictionary<MediaOwnerType, IMediaOwnerResolver> _resolvers;
 
     public EntityMediaService(
@@ -46,6 +47,7 @@ public sealed class EntityMediaService
         IMediaStorageService storage,
         TerritoryMediaConfigService config,
         IUnitOfWork unitOfWork,
+        IMediaOwnerLock ownerLock,
         IEnumerable<IMediaOwnerResolver> resolvers)
     {
         _assets = assets;
@@ -53,6 +55,7 @@ public sealed class EntityMediaService
         _storage = storage;
         _config = config;
         _unitOfWork = unitOfWork;
+        _ownerLock = ownerLock;
         _resolvers = resolvers.ToDictionary(r => r.OwnerType);
     }
 
@@ -62,7 +65,7 @@ public sealed class EntityMediaService
     /// <summary>
     /// Troca as fotos do dono pela lista, nesta ordem (a primeira é a capa). Lista vazia tira todas.
     /// Só quem é dono edita; fotos novas precisam ter sido enviadas pela própria pessoa,
-    /// as que já estavam ligadas podem ficar.
+    /// as que já estavam ligadas podem ficar. Duas trocas do mesmo dono nunca se somam: vale a última.
     /// </summary>
     public async Task<CommunityResult<IReadOnlyList<EntityMediaItem>>> ReplaceAsync(
         MediaOwnerType ownerType,
@@ -74,19 +77,38 @@ public sealed class EntityMediaService
         if (!_resolvers.TryGetValue(ownerType, out var resolver))
             return CommunityResult<IReadOnlyList<EntityMediaItem>>.Fail(CommunityError.NotFound, "Media owner not supported.");
 
+        var ids = mediaIds.Where(id => id != Guid.Empty).Distinct().ToList();
+        var problem = await _ownerLock.WhileLockedAsync(
+            ownerType, ownerId, () => CheckAndReplaceAsync(resolver, ownerId, userId, ids, cancellationToken), cancellationToken);
+        if (problem is not null)
+            return CommunityResult<IReadOnlyList<EntityMediaItem>>.Fail(problem.Value.Error, problem.Value.Message);
+
+        // Já sem a trava: a resposta é a lista que esta troca gravou, com o link de cada arquivo.
+        var items = await ItemsAsync(ids, cancellationToken);
+        return CommunityResult<IReadOnlyList<EntityMediaItem>>.Ok(ids.Where(items.ContainsKey).Select(id => items[id]).ToList());
+    }
+
+    /// <summary>Com o dono travado: confere a permissão e os arquivos e grava. Devolve o problema, ou null quando gravou.</summary>
+    private async Task<(CommunityError Error, string Message)?> CheckAndReplaceAsync(
+        IMediaOwnerResolver resolver,
+        Guid ownerId,
+        Guid userId,
+        IReadOnlyList<Guid> ids,
+        CancellationToken cancellationToken)
+    {
+        var ownerType = resolver.OwnerType;
         var access = await resolver.ResolveAsync(ownerId, userId, cancellationToken);
         if (access is null)
-            return CommunityResult<IReadOnlyList<EntityMediaItem>>.Fail(CommunityError.NotFound, "Owner not found.");
+            return (CommunityError.NotFound, "Owner not found.");
         if (!access.CanEdit)
-            return CommunityResult<IReadOnlyList<EntityMediaItem>>.Fail(CommunityError.Forbidden, "Only the owner can change the photos.");
+            return (CommunityError.Forbidden, "Only the owner can change the photos.");
 
-        var ids = mediaIds.Where(id => id != Guid.Empty).Distinct().ToList();
         var current = await _attachments.ListByOwnerAsync(ownerType, ownerId, cancellationToken);
         var attached = current.Select(a => a.MediaAssetId).ToHashSet();
 
         var check = await ValidateAsync(access, userId, ids, attached, cancellationToken);
         if (check is not null)
-            return CommunityResult<IReadOnlyList<EntityMediaItem>>.Fail(CommunityError.Invalid, check);
+            return (CommunityError.Invalid, check);
 
         await _attachments.DeleteByOwnerAsync(ownerType, ownerId, cancellationToken);
         var now = DateTime.UtcNow;
@@ -95,10 +117,7 @@ public sealed class EntityMediaService
             await _attachments.AddAsync(new MediaAttachment(Guid.NewGuid(), ids[i], ownerType, ownerId, i, now), cancellationToken);
         }
         await _unitOfWork.CommitAsync(cancellationToken);
-
-        var listed = await ListAsync(ownerType, new[] { ownerId }, cancellationToken);
-        return CommunityResult<IReadOnlyList<EntityMediaItem>>.Ok(
-            listed.TryGetValue(ownerId, out var items) ? items : Array.Empty<EntityMediaItem>());
+        return null;
     }
 
     /// <summary>As fotos de vários donos de uma vez (para listas), em ordem; quem não tem fotos fica de fora.</summary>
@@ -114,31 +133,31 @@ public sealed class EntityMediaService
         var attachments = await _attachments.ListByOwnersAsync(ownerType, distinctOwners, cancellationToken);
         if (attachments.Count == 0) return result;
 
-        var assets = (await _assets.ListByIdsAsync(attachments.Select(a => a.MediaAssetId).Distinct().ToList(), cancellationToken))
-            .Where(a => !a.IsDeleted)
-            .ToDictionary(a => a.Id);
-
-        var urls = new Dictionary<Guid, string>();
-        foreach (var asset in assets.Values)
-        {
-            urls[asset.Id] = await _storage.GetUrlAsync(asset.StorageKey, null, cancellationToken);
-        }
-
+        var items = await ItemsAsync(attachments.Select(a => a.MediaAssetId).Distinct().ToList(), cancellationToken);
         foreach (var group in attachments.GroupBy(a => a.OwnerId))
         {
-            var items = group
+            var ofOwner = group
                 .OrderBy(a => a.DisplayOrder)
-                .Where(a => assets.ContainsKey(a.MediaAssetId))
-                .Select(a =>
-                {
-                    var asset = assets[a.MediaAssetId];
-                    return new EntityMediaItem(asset.Id, urls[asset.Id], asset.MediaType, asset.MimeType);
-                })
+                .Where(a => items.ContainsKey(a.MediaAssetId))
+                .Select(a => items[a.MediaAssetId])
                 .ToList();
-            if (items.Count > 0) result[group.Key] = items;
+            if (ofOwner.Count > 0) result[group.Key] = ofOwner;
         }
 
         return result;
+    }
+
+    /// <summary>Cada arquivo com o seu link; os apagados ficam de fora.</summary>
+    private async Task<IReadOnlyDictionary<Guid, EntityMediaItem>> ItemsAsync(IReadOnlyCollection<Guid> mediaIds, CancellationToken cancellationToken)
+    {
+        var items = new Dictionary<Guid, EntityMediaItem>();
+        foreach (var asset in (await _assets.ListByIdsAsync(mediaIds, cancellationToken)).Where(a => !a.IsDeleted))
+        {
+            var url = await _storage.GetUrlAsync(asset.StorageKey, null, cancellationToken);
+            items[asset.Id] = new EntityMediaItem(asset.Id, url, asset.MediaType, asset.MimeType);
+        }
+
+        return items;
     }
 
     /// <summary>Mensagem do problema, ou null quando está tudo certo.</summary>

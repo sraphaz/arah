@@ -151,6 +151,16 @@ public sealed class InMemoryStayRepository : IStayRepository
         }
     }
 
+    public Task ClearBlocksAsync(Guid listingId, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            _store.StayBlocks.RemoveAll(b => b.ListingId == listingId);
+        }
+
+        return Task.CompletedTask;
+    }
+
     public Task<StayRequest?> GetRequestAsync(Guid requestId, CancellationToken cancellationToken)
     {
         lock (Gate)

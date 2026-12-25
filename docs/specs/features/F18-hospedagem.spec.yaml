@@ -74,9 +74,9 @@ acceptance:
     evidence: "PostgresStayRepositoryTests.BlockAndBookingAtOnce_OnlyOneTakesTheNights (bloqueio e reserva ao mesmo tempo)"
   - id: AC-F18-13
     when: "Quando quem hospeda abre a própria hospedagem no app"
-    then: "vê na agenda o que é estadia e o que é bloqueio, escolhe a primeira e a última noite em Bloquear datas e libera com um toque; se há estadia aceita nas noites, o app explica e não bloqueia; quem se hospeda só vê datas ocupadas"
-    status: covered
-    covered_by: "flutter test test/features/stays/stays_test.dart"
+    then: "vê na agenda o que é estadia e o que é bloqueio, escolhe a primeira e a última noite em Bloquear datas e libera com um toque; se há estadia aceita nas noites, o app explica e não bloqueia; se a resposta falha, a agenda é lida de novo; quem se hospeda só vê datas ocupadas"
+    status: manual
+    evidence: "frontend/arah.app/test/features/stays/stays_test.dart, grupo AC-F18-13 (flutter test no job Flutter app; o harness desta spec roda só dotnet)"
 
 harness:
   commands:

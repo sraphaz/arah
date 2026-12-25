@@ -76,9 +76,9 @@ StayRequest _request({bool host = false, String status = 'Pending', bool canChec
     );
 
 class _FakeRepo implements StaysRepository {
-  _FakeRepo({this.listings = const [], this.received = const [], this.blockError});
+  _FakeRepo({this.listings = const [], this.received = const [], this.calendarError});
 
-  final ApiException? blockError;
+  final ApiException? calendarError;
 
   final List<StayListing> listings;
   final List<StayRequest> received;
@@ -97,7 +97,10 @@ class _FakeRepo implements StaysRepository {
   }
 
   @override
-  Future<StayListing> get(String id) async => listings.first;
+  Future<StayListing> get(String id) async {
+    calls.add('get:$id');
+    return listings.first;
+  }
 
   @override
   Future<StayRequest> request(String listingId,
@@ -109,13 +112,14 @@ class _FakeRepo implements StaysRepository {
   @override
   Future<StayListing> block(String id, {required DateTime from, required DateTime to}) async {
     calls.add('block:$id:${stayApiDate(from)}:${stayApiDate(to)}');
-    if (blockError case final error?) throw error;
+    if (calendarError case final error?) throw error;
     return _listing(host: true);
   }
 
   @override
   Future<StayListing> unblock(String id, String blockId) async {
     calls.add('unblock:$id:$blockId');
+    if (calendarError case final error?) throw error;
     return _listing(host: true);
   }
 
@@ -451,11 +455,24 @@ void main() {
     });
 
     testWidgets('estadia aceita nas noites avisa e não bloqueia', (tester) async {
-      final repo = _FakeRepo(blockError: ApiException('HTTP 409', statusCode: 409));
+      final repo = _FakeRepo(calendarError: ApiException('HTTP 409', statusCode: 409));
       await tester.pumpWidget(section(repo, _listing(host: true, booked: [stay])));
       await tester.pumpAndSettle();
       await pickNights(tester, '15', '17');
       expect(find.textContaining('Já tem uma estadia aceita nessas noites.'), findsOneWidget);
+    });
+
+    test('com erro ao liberar, a agenda é lida de novo', () async {
+      final repo = _FakeRepo(listings: [_listing(host: true)], calendarError: ApiException('HTTP 404', statusCode: 404));
+      final container = ProviderContainer(overrides: [staysRepositoryProvider.overrideWithValue(repo)]);
+      addTearDown(container.dispose);
+      container.listen(stayDetailProvider('l1'), (_, __) {});
+      await container.read(stayDetailProvider('l1').future);
+
+      await expectLater(container.read(staysActionsProvider).unblock('l1', 'b1'), throwsA(isA<ApiException>()));
+
+      await container.read(stayDetailProvider('l1').future);
+      expect(repo.calls.where((c) => c == 'get:l1'), hasLength(2));
     });
 
     testWidgets('quem hospeda distingue o bloqueio e libera', (tester) async {

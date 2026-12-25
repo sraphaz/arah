@@ -146,7 +146,7 @@ public sealed class DemandsApiTests
         Assert.Equal("Lend", Assert.Single(list!.Items).OfferMode);
     }
 
-    [Fact]
+    [Fact] // AC-F19-12
     public async Task Counter_ProposedByWhoAsked_AndAcceptedByWhoOffered()
     {
         using var factory = new ApiFactory();

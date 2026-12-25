@@ -96,13 +96,11 @@ public sealed class MediaAccessService
 
             case MediaOwnerType.DemandOffer:
             {
-                // Mesma regra da oferta: só quem pediu e quem ofereceu.
                 if (_demands is null) return false;
                 var offer = await _demands.GetOfferAsync(attachment.OwnerId, cancellationToken);
                 if (offer is null) return false;
-                if (offer.OfferedByUserId == userId) return true;
                 var demand = await _demands.GetByIdAsync(offer.DemandId, cancellationToken);
-                return demand?.CreatedByUserId == userId;
+                return demand is not null && demand.IsOfferVisibleTo(offer, userId);
             }
 
             case MediaOwnerType.User:

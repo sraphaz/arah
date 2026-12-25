@@ -331,7 +331,7 @@ public sealed class DemandServiceTests
         Fixture f, Guid userId, DemandOffer offer, long? price = 3_000, string? availability = null) =>
         f.Service.ProposeCounterAsync(userId, offer.DemandId, offer.Id, new CounterOfferInput(price, availability), CancellationToken.None);
 
-    [Fact]
+    [Fact] // AC-F19-12
     public async Task Counter_OnlyWhoAsked_OneAtATime_AndOffererIsNotified()
     {
         var f = Create();
@@ -362,7 +362,7 @@ public sealed class DemandServiceTests
         Assert.Equal(CommunityError.Conflict, (await CounterAsync(f, creator, offer, price: 2_000)).Error);
     }
 
-    [Fact]
+    [Fact] // AC-F19-12
     public async Task Counter_Accepted_ClosesTheDealWithTheNewTerms()
     {
         var f = Create();
@@ -393,7 +393,7 @@ public sealed class DemandServiceTests
         Assert.Equal(2, f.Bus.Events.Count);
     }
 
-    [Fact]
+    [Fact] // AC-F19-12
     public async Task Counter_Declined_KeepsTheOfferOpen_AndAllowsAnother()
     {
         var f = Create();
@@ -423,7 +423,7 @@ public sealed class DemandServiceTests
         Assert.Equal("sábado", offer.OpenCounter!.Availability);
     }
 
-    [Fact]
+    [Fact] // AC-F19-12
     public async Task Counter_CannotBeAccepted_AfterTheDemandCloses_OrABlock()
     {
         var f = Create();
@@ -448,7 +448,7 @@ public sealed class DemandServiceTests
             (await f.Service.AcceptCounterAsync(bia, demand.Id, biaOffer.Id, biaCounterId, CancellationToken.None)).Error);
     }
 
-    [Theory]
+    [Theory] // AC-F19-12
     [InlineData(DemandDirection.Offer)]
     [InlineData(DemandDirection.Trade)]
     public async Task Counter_InOffersAndTrades_NegotiatesOnlyWhen(DemandDirection direction)

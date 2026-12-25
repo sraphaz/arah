@@ -568,7 +568,7 @@ public sealed class DemandService
             : (IReadOnlyCollection<Guid>)Array.Empty<Guid>();
         // Quem pediu não vê ofertas de quem bloqueou (inclusive as feitas antes do bloqueio).
         var offers = (await _demands.ListOffersAsync(demand.Id, cancellationToken))
-            .Where(o => isCreator ? !blocked.Contains(o.OfferedByUserId) : o.OfferedByUserId == userId)
+            .Where(o => demand.IsOfferVisibleTo(o, userId) && !blocked.Contains(o.OfferedByUserId))
             .ToList();
         var names = await NamesAsync(offers.Select(o => o.OfferedByUserId), cancellationToken);
         return new DemandDetail(

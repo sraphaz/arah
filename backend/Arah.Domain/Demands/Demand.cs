@@ -105,6 +105,10 @@ public sealed class Demand
     public DateTime CreatedAtUtc { get; }
     public DateTime UpdatedAtUtc { get; private set; }
 
+    /// <summary>Só quem pediu e quem ofereceu veem a oferta; para os outros, ela não existe.</summary>
+    public bool IsOfferVisibleTo(DemandOffer offer, Guid userId) =>
+        offer.DemandId == Id && (userId == CreatedByUserId || userId == offer.OfferedByUserId);
+
     /// <summary>
     /// Vai para <paramref name="to"/> se o status atual estiver em <paramref name="from"/>
     /// (usado pelos repositórios na troca atômica). Devolve se mudou.

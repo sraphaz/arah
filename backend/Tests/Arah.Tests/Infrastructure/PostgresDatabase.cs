@@ -1,3 +1,4 @@
+using System.Data.Common;
 using Arah.Domain.Demands;
 using Arah.Domain.Users;
 using Arah.Infrastructure.Shared.Postgres;
@@ -30,6 +31,25 @@ public sealed class PostgresDatabase : ICollectionFixture<PostgresDatabase.Migra
         }
 
         public Task DisposeAsync() => Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// O banco grava, mas a confirmação se perde uma vez: a estratégia de repetição tenta de novo. O que vier em
+    /// <paramref name="meanwhile"/> acontece entre uma tentativa e outra.
+    /// </summary>
+    public sealed class CommitReplyLostOnce(Func<Task>? meanwhile = null) : DbTransactionInterceptor
+    {
+        public int Commits { get; private set; }
+
+        public override async Task TransactionCommittedAsync(
+            DbTransaction transaction,
+            TransactionEndEventData eventData,
+            CancellationToken cancellationToken = default)
+        {
+            if (++Commits > 1) return;
+            if (meanwhile is not null) await meanwhile();
+            throw new TimeoutException("resposta perdida");
+        }
     }
 
     public static void SkipIfMissing() => Skip.If(string.IsNullOrWhiteSpace(ConnectionString), "Sem ARAH_TEST_POSTGRES.");

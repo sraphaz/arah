@@ -33,21 +33,6 @@ public sealed class PostgresDemandRepositoryTests
         }
     }
 
-    /// <summary>O banco grava, mas a confirmação se perde uma vez: a estratégia de repetição tenta de novo.</summary>
-    private sealed class CommitReplyLostOnce : DbTransactionInterceptor
-    {
-        public int Commits { get; private set; }
-
-        public override Task TransactionCommittedAsync(
-            DbTransaction transaction,
-            TransactionEndEventData eventData,
-            CancellationToken cancellationToken = default)
-        {
-            Commits++;
-            return Commits == 1 ? throw new TimeoutException("resposta perdida") : Task.CompletedTask;
-        }
-    }
-
     private sealed record Scenario(Guid DemandId, Guid OfferId, Guid CounterId, Guid OtherOfferId);
 
     private static async Task<bool> SelectAsync(Guid demandId, Guid offerId, Guid? counterId, params IInterceptor[] interceptors)
@@ -188,7 +173,7 @@ public sealed class PostgresDemandRepositoryTests
     public async Task LostCommitReply_IsRecognizedOnRetry_OnlyByWhoCommitted()
     {
         var scenario = await ArrangeAsync();
-        var lost = new CommitReplyLostOnce();
+        var lost = new PostgresDatabase.CommitReplyLostOnce();
 
         Assert.True(await SelectAsync(scenario.DemandId, scenario.OfferId, scenario.CounterId, lost));
 

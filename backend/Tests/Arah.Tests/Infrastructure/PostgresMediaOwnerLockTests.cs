@@ -4,6 +4,7 @@ using Arah.Application.Services;
 using Arah.Application.Services.Media;
 using Arah.Domain.Demands;
 using Arah.Domain.Media;
+using Arah.Domain.Projects;
 using Arah.Infrastructure;
 using Arah.Infrastructure.InMemory;
 using Arah.Infrastructure.Postgres;
@@ -23,19 +24,25 @@ namespace Arah.Tests.Infrastructure;
 [Collection(PostgresDatabase.Collection)]
 public sealed class PostgresMediaOwnerLockTests
 {
-    /// <summary>Segura uma troca logo depois de ela conferir a permissão, com o dono travado.</summary>
+    /// <summary>
+    /// Segura uma troca logo depois de ela conferir a permissão, com o dono travado. Nada espera para sempre: uma
+    /// falha no meio aparece no teste, em vez de pendurar o CI.
+    /// </summary>
     private sealed class Pause
     {
+        private static readonly TimeSpan Limit = TimeSpan.FromSeconds(20);
         private readonly TaskCompletionSource _reached = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private readonly TaskCompletionSource _resumed = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-        public Task Reached => _reached.Task;
+        /// <summary>Espera <paramref name="change"/> chegar à pausa, ou mostra por que ela falhou antes.</summary>
+        public async Task ReachedByAsync(Task change) => await await Task.WhenAny(_reached.Task, change).WaitAsync(Limit);
+
         public void Resume() => _resumed.SetResult();
 
         public Task HoldAsync()
         {
             _reached.SetResult();
-            return _resumed.Task;
+            return _resumed.Task.WaitAsync(Limit);
         }
     }
 
@@ -134,7 +141,7 @@ public sealed class PostgresMediaOwnerLockTests
         var pause = new Pause();
 
         var first = ReplaceAsync(offer, photos, pause);
-        await pause.Reached;
+        await pause.ReachedByAsync(first);
         var second = ReplaceAsync(offer, otherPhotos);
         await AssertWaitsAsync(second);
         pause.Resume();
@@ -151,7 +158,7 @@ public sealed class PostgresMediaOwnerLockTests
         var pause = new Pause();
 
         var change = ReplaceAsync(offer, photos, pause);
-        await pause.Reached;
+        await pause.ReachedByAsync(change);
         var choice = SelectAsync(demand, offer);
         await AssertWaitsAsync(choice);
         pause.Resume();
@@ -191,6 +198,46 @@ public sealed class PostgresMediaOwnerLockTests
 
         Assert.Equal(2, failure.Attempts);
         Assert.Equal(photos, await SavedPhotosAsync(offer));
+    }
+
+    [SkippableFact]
+    public async Task LostCommitReply_CountsAsSaved_EvenIfTheOfferIsChosenMeanwhile()
+    {
+        var (demand, offer, photos, _) = await ArrangeAsync();
+        var lost = new PostgresDatabase.CommitReplyLostOnce(meanwhile: () => SelectAsync(demand, offer));
+
+        var change = await ReplaceAsync(offer, photos, null, lost);
+
+        Assert.Equal(photos, change.Value!.Select(m => m.Id));
+        Assert.Equal(1, lost.Commits);
+        Assert.Equal(photos, await SavedPhotosAsync(offer));
+    }
+
+    [SkippableFact]
+    public async Task LeavingTheProject_WaitsForTheChange()
+    {
+        PostgresDatabase.SkipIfMissing();
+        var (organizer, now) = (Guid.NewGuid(), DateTime.UtcNow);
+        var projects = new PostgresProjectRepository(PostgresDatabase.ConnectionString!);
+        var project = new Project(Guid.NewGuid(), Guid.NewGuid(), organizer, "Mata ciliar", "Replantar a margem",
+            ProjectArea.Regeneration, ProjectStatus.Active, null, false, now, now);
+        await projects.AddAsync(project, CancellationToken.None);
+        await projects.TryAddParticipantAsync(new ProjectParticipant(project.Id, organizer, ProjectRole.Organizer, now), CancellationToken.None);
+        await using var context = PostgresDatabase.CreateArahContext();
+        var pause = new Pause();
+
+        var change = new PostgresMediaOwnerLock(context).WhileLockedAsync(MediaOwnerType.Project, project.Id, async () =>
+        {
+            await pause.HoldAsync();
+            return true;
+        }, CancellationToken.None);
+        await pause.ReachedByAsync(change);
+        var leaving = projects.RemoveParticipantAsync(project.Id, organizer, CancellationToken.None);
+        await AssertWaitsAsync(leaving);
+        pause.Resume();
+
+        Assert.True(await change);
+        Assert.True(await leaving);
     }
 
     /// <summary>Um tipo de dono novo, cuja tabela a trava não conhece, falha aqui.</summary>

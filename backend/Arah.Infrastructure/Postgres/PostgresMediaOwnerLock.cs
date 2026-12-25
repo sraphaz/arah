@@ -1,5 +1,6 @@
 using Arah.Application.Interfaces.Media;
 using Arah.Domain.Media;
+using Arah.Domain.Projects;
 using Microsoft.EntityFrameworkCore;
 
 namespace Arah.Infrastructure.Postgres;
@@ -22,24 +23,40 @@ public sealed class PostgresMediaOwnerLock : IMediaOwnerLock
         CancellationToken cancellationToken)
     {
         var retrying = false;
+        (long Transaction, T Result)? sent = null;
         var strategy = _dbContext.Database.CreateExecutionStrategy();
-        return await strategy.ExecuteAsync(async () =>
+        return await strategy.ExecuteAsync(async ct =>
         {
             // O que a tentativa anterior marcou para gravar não entra de novo nesta.
             if (retrying) _dbContext.ChangeTracker.Clear();
             retrying = true;
 
-            await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
+            await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
             foreach (var row in RowsToLock(ownerType, ownerId))
             {
-                await _dbContext.Database.ExecuteSqlInterpolatedAsync(row, cancellationToken);
+                await _dbContext.Database.ExecuteSqlInterpolatedAsync(row, ct);
+            }
+
+            // A tentativa anterior gravou e só a resposta do COMMIT se perdeu: vale o que ela fez.
+            if (sent is { } previous && await WasCommittedAsync(previous.Transaction, ct))
+            {
+                return previous.Result;
             }
 
             var result = await change();
-            await transaction.CommitAsync(cancellationToken);
+            sent = (await CurrentTransactionAsync(ct), result);
+            await transaction.CommitAsync(ct);
             return result;
-        });
+        }, cancellationToken);
     }
+
+    private Task<long> CurrentTransactionAsync(CancellationToken cancellationToken) =>
+        _dbContext.Database.SqlQuery<long>($"""SELECT txid_current() AS "Value" """).SingleAsync(cancellationToken);
+
+    private Task<bool> WasCommittedAsync(long transaction, CancellationToken cancellationToken) =>
+        _dbContext.Database
+            .SqlQuery<bool>($"""SELECT COALESCE(txid_status({transaction}), '') = 'committed' AS "Value" """)
+            .SingleAsync(cancellationToken);
 
     private static FormattableString[] RowsToLock(MediaOwnerType ownerType, Guid id) => ownerType switch
     {
@@ -55,7 +72,12 @@ public sealed class PostgresMediaOwnerLock : IMediaOwnerLock
         MediaOwnerType.GroupBuy => [$"""SELECT 1 FROM group_buys WHERE "Id" = {id} FOR UPDATE"""],
         MediaOwnerType.WellnessSpace => [$"""SELECT 1 FROM wellness_spaces WHERE "Id" = {id} FOR UPDATE"""],
         MediaOwnerType.WellnessOffering => [$"""SELECT 1 FROM wellness_offerings WHERE "Id" = {id} FOR UPDATE"""],
-        MediaOwnerType.Project => [$"""SELECT 1 FROM projects WHERE "Id" = {id} FOR UPDATE"""],
+        // Quem organiza fica noutra tabela, e sair do projeto não muda a linha dele.
+        MediaOwnerType.Project =>
+        [
+            $"""SELECT 1 FROM projects WHERE "Id" = {id} FOR UPDATE""",
+            $"""SELECT 1 FROM project_participants WHERE "ProjectId" = {id} AND "Role" = {(short)ProjectRole.Organizer} FOR SHARE""",
+        ],
         _ => throw new ArgumentOutOfRangeException(nameof(ownerType), ownerType, "No table is known for this media owner.")
     };
 }

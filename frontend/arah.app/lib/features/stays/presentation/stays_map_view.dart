@@ -6,6 +6,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../../../core/design_system.dart';
 import '../../../core/geo/geo_location_provider.dart';
+import '../../../core/theme/handoff_paint.dart' show ArahTextWeight;
 import '../../../core/widgets/arah_map_canvas.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../media/data/media_item.dart';

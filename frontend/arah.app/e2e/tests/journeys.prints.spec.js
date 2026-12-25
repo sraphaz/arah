@@ -20,9 +20,9 @@ const openRoute = (route) => (page) =>
 
 const tapLabel = (label) => async (page) => {
   const target = page.getByText(label, { exact: true }).last();
-  await target.waitFor({ state: 'attached', timeout: 15000 });
-  const box = await target.boundingBox();
-  if (!box) throw new Error(`Texto sem área de toque: ${label}`);
+  // Quando os dados chegam, o Flutter troca o elemento do mesmo texto: espera um que tenha lugar na tela.
+  let box = null;
+  await expect.poll(async () => (box = await target.boundingBox()), { timeout: 15000, message: `Texto sem área de toque: ${label}` }).not.toBeNull();
   await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
 };
 
@@ -49,6 +49,7 @@ const openStaysMap = async (page) => {
 // As datas mudam todo dia: o print fica só com as pessoas.
 const openStaySearch = async (page) => {
   await openRoute('/stays')(page);
+  await page.getByText('Reservar', { exact: true }).last().waitFor({ state: 'attached', timeout: 15000 });
   await tapLabel('Quando e quantas pessoas?')(page);
   const more = page.getByRole('button', { name: 'Mais pessoas' });
   await more.waitFor({ state: 'attached', timeout: 15000 });

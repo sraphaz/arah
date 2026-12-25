@@ -10,6 +10,7 @@ const {
 const { ERROR_TEXT, printJourney } = require('./support/journey_prints');
 const { mockDemands } = require('./support/demands_mock');
 const { mockProjects } = require('./support/projects_mock');
+const { mockStays } = require('./support/stays_mock');
 
 // Prints das jornadas principais: a evidência de UI de cada entrega. O CI publica a pasta
 // `prints-jornadas/` como artefato. BFF simulada e pessoas, lojas e lugares fictícios.
@@ -49,6 +50,8 @@ const SIGNED_IN_JOURNEYS = [
   { name: '17-demandas-filtro', open: openDemandFilter, expected: ['Filtrar demandas', 'Ver resultados'] },
   { name: '18-demanda-contraproposta', open: openRoute('/demands/d3'), expected: ['Poda da mangueira do quintal', 'Sua contraproposta'] },
   { name: '19-demanda-oferecer', open: openRoute('/demands/d1'), expected: ['Conserto de bicicleta', 'Só quem pediu vê a sua oferta.', 'Fotos'] },
+  { name: '20-hospedagem', open: openRoute('/stays'), expected: ['Casa caiçara à beira-mar', 'Reservar'] },
+  { name: '21-hospedagem-agenda', open: openRoute('/stays/h3'), expected: ['Quarto com janela para a mata', 'Bloqueado por você · 7 noites', 'Bloquear datas'] },
 ];
 
 async function enterTerritory({ context, page, baseURL }) {
@@ -57,6 +60,7 @@ async function enterTerritory({ context, page, baseURL }) {
   await mockShellFeedBff(page);
   await mockProjects(page);
   await mockDemands(page);
+  await mockStays(page);
   await seedAuthenticatedSession(page);
   await waitForFeed(page);
 }

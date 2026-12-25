@@ -1,5 +1,5 @@
 id: F18-hospedagem
-version: "1.2.0"
+version: "1.3.0"
 title: "FASE18 — Hospedagem no território (1ª entrega: anunciar, pedir, aprovar)"
 owner: backend
 status: active
@@ -72,6 +72,11 @@ acceptance:
     status: covered
     covered_by: "FullyQualifiedName~StayServiceTests.BlockingDates_KeepsAcceptedStays_AndHoldsPendingRequests|FullyQualifiedName~StayServiceTests.OnlyTheHost_BlocksDates_WithinTheCalendar"
     evidence: "PostgresStayRepositoryTests.BlockAndBookingAtOnce_OnlyOneTakesTheNights (bloqueio e reserva ao mesmo tempo)"
+  - id: AC-F18-13
+    when: "Quando quem hospeda abre a própria hospedagem no app"
+    then: "vê na agenda o que é estadia e o que é bloqueio, escolhe a primeira e a última noite em Bloquear datas e libera com um toque; se há estadia aceita nas noites, o app explica e não bloqueia; quem se hospeda só vê datas ocupadas"
+    status: covered
+    covered_by: "flutter test test/features/stays/stays_test.dart"
 
 harness:
   commands:

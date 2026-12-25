@@ -101,6 +101,17 @@ class StaysActions {
     return listing;
   }
 
+  Future<StayListing> block(String id, {required DateTime from, required DateTime to}) => _afterCalendar(_repo.block(id, from: from, to: to));
+
+  Future<StayListing> unblock(String id, String blockId) => _afterCalendar(_repo.unblock(id, blockId));
+
+  /// A agenda só aparece no detalhe: as listas não mudam.
+  Future<StayListing> _afterCalendar(Future<StayListing> action) async {
+    final listing = await action;
+    _ref.invalidate(stayDetailProvider(listing.id));
+    return listing;
+  }
+
   Future<StayRequest> request(String listingId,
           {required DateTime checkIn, required DateTime checkOut, required int guests, String? message}) =>
       _after(_repo.request(listingId, checkIn: checkIn, checkOut: checkOut, guests: guests, message: message));

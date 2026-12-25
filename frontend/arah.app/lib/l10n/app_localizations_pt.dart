@@ -4144,6 +4144,27 @@ class AppLocalizationsPt extends AppLocalizations {
   String get stayNoBooked => 'Nenhuma data ocupada.';
 
   @override
+  String get stayBlockDates => 'Bloquear datas';
+
+  @override
+  String get stayBlockHelp => 'Primeira e última noite bloqueadas';
+
+  @override
+  String get stayBlocked => 'Bloqueado por você';
+
+  @override
+  String get stayUnblock => 'Liberar';
+
+  @override
+  String get stayBlockedMsg => 'Datas bloqueadas. Para os vizinhos, elas aparecem ocupadas.';
+
+  @override
+  String get stayUnblockedMsg => 'Datas liberadas.';
+
+  @override
+  String get stayBlockConflict => 'Já tem uma estadia aceita nessas noites. Combine com o hóspede antes de bloquear.';
+
+  @override
   String get stayEdit => 'Editar hospedagem';
 
   @override

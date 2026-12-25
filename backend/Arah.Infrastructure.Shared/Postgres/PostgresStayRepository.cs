@@ -311,13 +311,23 @@ public sealed class PostgresStayRepository : IStayRepository
             return await work();
         }
 
+        (long Transaction, StayChange Change)? sent = null;
         var strategy = _dbContext.Database.CreateExecutionStrategy();
         return await strategy.ExecuteAsync(async () =>
         {
             await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
+
+            // A tentativa anterior gravou e só a resposta do COMMIT se perdeu: vale o que ela fez. Refazer veria a
+            // própria reserva como data ocupada, ou bloquearia de novo o que já foi liberado.
+            if (sent is { } previous && await WasCommittedAsync(previous.Transaction, cancellationToken))
+            {
+                return previous.Change;
+            }
+
             var change = await work();
             if (change.Outcome == StayChangeOutcome.Done)
             {
+                sent = (await CurrentTransactionAsync(cancellationToken), change);
                 await transaction.CommitAsync(cancellationToken);
             }
             else
@@ -328,6 +338,14 @@ public sealed class PostgresStayRepository : IStayRepository
             return change;
         });
     }
+
+    private Task<long> CurrentTransactionAsync(CancellationToken cancellationToken) =>
+        _dbContext.Database.SqlQuery<long>($"""SELECT txid_current() AS "Value" """).SingleAsync(cancellationToken);
+
+    private Task<bool> WasCommittedAsync(long transaction, CancellationToken cancellationToken) =>
+        _dbContext.Database
+            .SqlQuery<bool>($"""SELECT COALESCE(txid_status({transaction}), '') = 'committed' AS "Value" """)
+            .SingleAsync(cancellationToken);
 
     private async Task<StayListingStatus?> LockListingAsync(Guid listingId, CancellationToken cancellationToken)
     {

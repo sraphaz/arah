@@ -7,13 +7,18 @@ import 'package:arah_app/features/stays/data/stay.dart';
 import 'package:arah_app/features/stays/data/stays_repository.dart';
 import 'package:arah_app/features/stays/presentation/stay_calendar_section.dart';
 import 'package:arah_app/features/stays/presentation/stay_listing_sheet.dart';
+import 'package:arah_app/features/stays/presentation/stay_map.dart';
+import 'package:arah_app/features/stays/presentation/stay_place_picker.dart';
 import 'package:arah_app/features/stays/presentation/stay_request_card.dart';
 import 'package:arah_app/features/stays/presentation/stay_request_journey.dart';
 import 'package:arah_app/features/stays/presentation/stay_widgets.dart';
 import 'package:arah_app/features/stays/presentation/stays_providers.dart';
 import 'package:arah_app/features/stays/presentation/stays_screen.dart';
+import 'package:arah_app/features/territories/data/repositories/territories_repository.dart';
+import 'package:arah_app/features/territories/presentation/providers/territories_list_provider.dart';
 import 'package:arah_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -26,6 +31,14 @@ class _FakeMembershipNotifier extends MembershipNotifier {
   Future<void> refresh() async {}
 }
 
+/// Mapa sem rede: um quadradinho transparente no lugar das imagens.
+class _LocalTiles extends TileProvider {
+  @override
+  ImageProvider getImage(TileCoordinates coordinates, TileLayer options) => MemoryImage(TileProvider.transparentImage);
+}
+
+const _territory = TerritoryDetail(id: 't1', name: 'Camburi', latitude: -23.7628, longitude: -45.6369, radiusKm: 1.2);
+
 StayListing _listing({
   bool host = false,
   List<StayBookedRange> booked = const [],
@@ -33,6 +46,7 @@ StayListing _listing({
   int minNights = 2,
   int cleaning = 0,
   bool instant = false,
+  StayLocation? location,
 }) =>
     StayListing(
       id: 'l1',
@@ -50,9 +64,10 @@ StayListing _listing({
       blocks: blocks,
       cleaningFeeCents: cleaning,
       instantBook: instant,
+      location: location,
     );
 
-StayRequest _request({bool host = false, String status = 'Pending', bool canCheckIn = false, String? instructions}) => StayRequest(
+StayRequest _request({bool host = false, String status = 'Pending', bool canCheckIn = false, String? instructions, StayLocation? location}) => StayRequest(
       id: 'r1',
       listingId: 'l1',
       territoryId: 't1',
@@ -73,19 +88,40 @@ StayRequest _request({bool host = false, String status = 'Pending', bool canChec
       status: status,
       canCheckIn: canCheckIn,
       checkInInstructions: instructions,
+      location: location,
     );
 
 class _FakeRepo implements StaysRepository {
-  _FakeRepo({this.listings = const [], this.received = const [], this.calendarError});
+  _FakeRepo({this.listings = const [], this.received = const [], this.calendarError, this.locationError});
+
+  final ApiException? locationError;
 
   final ApiException? calendarError;
 
   final List<StayListing> listings;
   final List<StayRequest> received;
   final calls = <String>[];
+  final areas = <StayArea>[];
 
   @override
-  Future<StayPage<StayListing>> list(String territoryId, {bool mine = false, int page = 1}) async {
+  Future<StayListing> setLocation(String id, StayLocation point) async {
+    calls.add('setLocation:$id:${point.latitude}:${point.longitude}:${point.radiusMeters}');
+    if (locationError case final error?) throw error;
+    return _listing(host: true, location: point);
+  }
+
+  @override
+  Future<StayListing> removeLocation(String id) async {
+    calls.add('removeLocation:$id');
+    return _listing(host: true);
+  }
+
+  @override
+  Future<StayPage<StayListing>> list(String territoryId, {bool mine = false, int page = 1, StayArea? area}) async {
+    if (area != null) {
+      areas.add(area);
+      return StayPage(items: listings);
+    }
     calls.add('list:${mine ? 'mine' : 'all'}');
     return StayPage(items: listings.where((l) => l.isHost == mine).toList());
   }
@@ -163,6 +199,8 @@ Widget _app(_FakeRepo repo, Widget home, {String role = 'RESIDENT'}) => Provider
       overrides: [
         staysRepositoryProvider.overrideWithValue(repo),
         selectedTerritoryIdValueProvider.overrideWithValue('t1'),
+        stayTileProvider.overrideWithValue(_LocalTiles()),
+        territoryDetailProvider.overrideWith((ref, id) async => _territory),
         membershipProvider.overrideWith((ref) => _FakeMembershipNotifier(
               ref,
               MembershipInfo(id: 'm1', userId: 'me', territoryId: 't1', role: role),
@@ -492,6 +530,156 @@ void main() {
       expect(find.text('3 noites'), findsOneWidget);
       expect(find.textContaining('Bloque'), findsNothing);
       expect(find.text('Liberar'), findsNothing);
+    });
+  });
+
+  group('AC-F18-16: hospedagem no mapa', () {
+    const region = StayLocation(latitude: -23.7628, longitude: -45.6369, radiusMeters: 400);
+
+    Future<void> openMap(WidgetTester tester, _FakeRepo repo) async {
+      await tester.pumpWidget(_app(repo, const StaysScreen()));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mapa'));
+      await tester.pumpAndSettle();
+    }
+
+    test('o lugar vem da API, com ou sem o ponto exato', () {
+      final listing = StayListing.fromJson({
+        'id': 'l1',
+        'location': {'latitude': -23.76, 'longitude': -45.63, 'radiusMeters': 800, 'isExact': false},
+      })!;
+      expect(listing.location!.radiusMeters, 800);
+      expect(listing.location!.isExact, isFalse);
+      expect(StayListing.fromJson({'id': 'l1'})!.location, isNull);
+      expect(StayLocation.fromJson({'latitude': -23.76}), isNull);
+    });
+
+    testWidgets('abre buscando o que está na tela e o preço mostra a hospedagem', (tester) async {
+      final repo = _FakeRepo(listings: [_listing(location: region)]);
+      await openMap(tester, repo);
+
+      expect(repo.areas, hasLength(1));
+      expect(repo.areas.single.south, lessThan(region.latitude));
+      expect(repo.areas.single.north, greaterThan(region.latitude));
+      expect(find.text('1 hospedagem nesta área'), findsOneWidget);
+      expect(find.text('Buscar nesta área'), findsNothing);
+
+      await tester.tap(find.textContaining('180'));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+      expect(find.text('Casa caiçara à beira-mar'), findsOneWidget);
+      expect(find.text('Reservar'), findsOneWidget);
+    });
+
+    testWidgets('mover o mapa oferece buscar na área nova', (tester) async {
+      final repo = _FakeRepo(listings: [_listing(location: region)]);
+      await openMap(tester, repo);
+
+      await tester.drag(find.byType(FlutterMap), const Offset(-150, 0));
+      await tester.pumpAndSettle();
+      expect(repo.areas, hasLength(1));
+      await tester.tap(find.text('Buscar nesta área'));
+      await tester.pumpAndSettle();
+
+      expect(repo.areas, hasLength(2));
+      expect(repo.areas.last.west, greaterThan(repo.areas.first.west));
+      expect(find.text('Buscar nesta área'), findsNothing);
+
+      await tester.tap(find.text('Lista'));
+      await tester.pumpAndSettle();
+      expect(find.byType(FlutterMap), findsNothing);
+    });
+
+    testWidgets('área sem hospedagem diz o que fazer', (tester) async {
+      await openMap(tester, _FakeRepo());
+      expect(find.textContaining('Nenhuma hospedagem marcada aqui'), findsOneWidget);
+    });
+
+    testWidgets('quem hospeda escolhe o tamanho da região e o ponto', (tester) async {
+      tester.view.physicalSize = const Size(400, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      StayLocation? picked;
+      await tester.pumpWidget(_app(
+        _FakeRepo(),
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () async => picked = await pickStayPlace(context, territoryId: 't1'),
+            child: const Text('abrir'),
+          ),
+        ),
+      ));
+      await tester.tap(find.text('abrir'));
+      await tester.pumpAndSettle();
+      expect(find.text('Região mostrada: raio de 500 m'), findsOneWidget);
+
+      await tester.tap(find.byType(Slider));
+      await tester.pumpAndSettle();
+      expect(find.text('Região mostrada: raio de 1,6 km'), findsOneWidget);
+      await tester.tap(find.text('Usar este lugar'));
+      await tester.pumpAndSettle();
+
+      expect(picked!.radiusMeters, 1600);
+      expect(picked!.latitude, closeTo(_territory.latitude, 0.0001));
+      expect(picked!.longitude, closeTo(_territory.longitude, 0.0001));
+    });
+
+    Future<void> publishWithPlace(WidgetTester tester, _FakeRepo repo) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(_app(
+        repo,
+        Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(onPressed: () => showStayListingSheet(context, territoryId: 't1'), child: const Text('abrir')),
+          ),
+        ),
+      ));
+      await tester.tap(find.text('abrir'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.widgetWithText(TextField, 'Nome da hospedagem'), 'Quarto na vila');
+      await tester.enterText(find.widgetWithText(TextField, 'Preço por noite'), '90');
+      await tester.ensureVisible(find.text('Marcar no mapa'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Marcar no mapa'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Usar este lugar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Mudar o lugar'), findsOneWidget);
+      await tester.ensureVisible(find.text('Publicar hospedagem'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Publicar hospedagem'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('publicar com o lugar marcado manda o ponto depois do anúncio', (tester) async {
+      final repo = _FakeRepo();
+      await publishWithPlace(tester, repo);
+      expect(
+        repo.calls.where((c) => c.startsWith('save:') || c.startsWith('setLocation:')),
+        ['save:Quarto na vila:WholeHome:2:9000:1:0:false', 'setLocation:l1:-23.7628:-45.6369:500'],
+      );
+    });
+
+    testWidgets('se só o lugar falha, o anúncio fica salvo e a pessoa sabe', (tester) async {
+      final repo = _FakeRepo(locationError: ApiException('HTTP 500', statusCode: 500));
+      await publishWithPlace(tester, repo);
+      expect(find.textContaining('o lugar no mapa não'), findsOneWidget);
+      expect(find.text('Publicar hospedagem'), findsNothing);
+    });
+
+    testWidgets('o ponto exato aparece na viagem aceita, não no pedido recebido', (tester) async {
+      const exact = StayLocation(latitude: -23.7628, longitude: -45.6369, isExact: true);
+      Widget card(StayRequest request) =>
+          _app(_FakeRepo(), Scaffold(body: SingleChildScrollView(child: StayRequestCard(request: request))));
+      await tester.pumpWidget(card(_request(status: 'Accepted', location: exact)));
+      await tester.pumpAndSettle();
+      expect(find.byType(StayLocationMap), findsOneWidget);
+
+      await tester.pumpWidget(card(_request(host: true, status: 'Accepted', location: exact)));
+      await tester.pumpAndSettle();
+      expect(find.byType(StayLocationMap), findsNothing);
     });
   });
 }

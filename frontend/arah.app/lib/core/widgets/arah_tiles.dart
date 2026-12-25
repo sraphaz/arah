@@ -273,7 +273,8 @@ class ArahSegmented<T> extends StatelessWidget {
                   onTap: () => onChanged(v),
                   borderRadius: BorderRadius.circular(13),
                   child: Ink(
-                    padding: const EdgeInsets.all(12),
+                    // Lateral menor: com três opções, o rótulo cabe inteiro num celular estreito.
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
                     decoration: BoxDecoration(
                       color: v == value ? tone.dim : idleFill,
                       borderRadius: BorderRadius.circular(13),

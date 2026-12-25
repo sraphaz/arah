@@ -10,6 +10,7 @@ import '../../safety/presentation/widgets/safety_sheets.dart';
 import '../data/stay.dart';
 import 'stay_calendar_section.dart';
 import 'stay_listing_sheet.dart';
+import 'stay_map.dart';
 import 'stay_request_journey.dart';
 import 'stay_widgets.dart';
 import 'stays_providers.dart';
@@ -123,6 +124,17 @@ class _StayDetailScreenState extends ConsumerState<StayDetailScreen> {
             Text(l.houseRules, style: context.type.body),
           ],
           StayCalendarSection(listing: l),
+          if (l.location case final location?) ...[
+            ArahEyebrow(l10n.stayWhere),
+            StayLocationMap(location: location),
+            Text(
+              l.isHost
+                  ? l10n.stayRegionHost(stayRadiusText(context, location.radiusMeters))
+                  : l10n.stayRegionGuest(stayRadiusText(context, location.radiusMeters)),
+              style: context.type.caption,
+            ),
+          ] else if (l.isHost)
+            ArahNotice(symbol: 'map', tone: ArahTone.alert, child: Text(l10n.stayNoPlaceHost, style: context.type.bodySm)),
           if (l.isHost) ...[
             if (l.checkInInstructions != null && l.checkInInstructions!.isNotEmpty) ...[
               ArahEyebrow(l10n.stayInstructionsTitle),

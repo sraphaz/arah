@@ -10,13 +10,23 @@ class StaysRepository {
   static const _journey = 'stays';
   static const pageSize = 20;
 
-  /// GET stays — ativas do território ou as minhas (`mine: true`).
-  Future<StayPage<StayListing>> list(String territoryId, {bool mine = false, int page = 1}) async {
+  /// O máximo que a API devolve de uma vez, usado no mapa.
+  static const mapPageSize = 50;
+
+  /// GET stays — ativas do território ou as minhas (`mine: true`). Com [area], só as marcadas naquele
+  /// pedaço do mapa.
+  Future<StayPage<StayListing>> list(String territoryId, {bool mine = false, int page = 1, StayArea? area}) async {
     final response = await _client.get(_journey, '', queryParameters: {
       'territoryId': territoryId,
       'scope': mine ? 'mine' : 'all',
       'pageNumber': page,
-      'pageSize': pageSize,
+      'pageSize': area == null ? pageSize : mapPageSize,
+      if (area != null) ...{
+        'south': area.south,
+        'west': area.west,
+        'north': area.north,
+        'east': area.east,
+      },
     });
     _ensure(response.statusCode);
     return StayPage.fromJson(response.data, StayListing.fromJson);
@@ -68,6 +78,24 @@ class StaysRepository {
   /// PUT stays/{id}/status — pausa ou reativa, sem mandar o resto dos dados.
   Future<StayListing> setStatus(String id, {required bool active}) async {
     final response = await _client.put(_journey, '${Uri.encodeComponent(id)}/status', body: {'status': active ? 'Active' : 'Paused'});
+    _ensure(response.statusCode);
+    return _listing(response.data, response.statusCode);
+  }
+
+  /// PUT stays/{id}/location — marca o ponto e o tamanho da região que quem procura vê.
+  Future<StayListing> setLocation(String id, StayLocation point) async {
+    final response = await _client.put(_journey, '${Uri.encodeComponent(id)}/location', body: {
+      'latitude': point.latitude,
+      'longitude': point.longitude,
+      'radiusMeters': point.radiusMeters,
+    });
+    _ensure(response.statusCode);
+    return _listing(response.data, response.statusCode);
+  }
+
+  /// DELETE stays/{id}/location — tira do mapa; a hospedagem continua na lista.
+  Future<StayListing> removeLocation(String id) async {
+    final response = await _client.delete(_journey, '${Uri.encodeComponent(id)}/location');
     _ensure(response.statusCode);
     return _listing(response.data, response.statusCode);
   }

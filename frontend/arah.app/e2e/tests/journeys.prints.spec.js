@@ -31,6 +31,30 @@ const openDemandFilter = async (page) => {
   await tapLabel('Filtrar')(page);
 };
 
+// Pelo mapa: toca no preço e arrasta um pouco, para aparecer "Buscar nesta área".
+const openStaysMap = async (page) => {
+  await openRoute('/stays')(page);
+  await tapLabel('Mapa')(page);
+  const price = page.getByRole('button', { name: /^Casa caiçara à beira-mar, R/ });
+  await price.waitFor({ state: 'attached', timeout: 15000 });
+  const box = await price.boundingBox();
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+  await page.getByText('Reservar', { exact: true }).last().waitFor({ state: 'attached', timeout: 15000 });
+  await page.mouse.move(120, 420);
+  await page.mouse.down();
+  await page.mouse.move(150, 400, { steps: 6 });
+  await page.mouse.up();
+};
+
+const openStayPlace = async (page) => {
+  await openRoute('/stays/h3')(page);
+  await tapLabel('Editar hospedagem')(page);
+  await page.getByText('Mudar o lugar', { exact: true }).last().waitFor({ state: 'attached', timeout: 15000 });
+  await page.mouse.move(195, 500);
+  await page.mouse.wheel(0, 4000);
+  await tapLabel('Mudar o lugar')(page);
+};
+
 const SIGNED_IN_JOURNEYS = [
   { name: '02-feed', open: () => {}, expected: ['Você é visitante de Camburi', 'Mutirão de limpeza no costão'] },
   { name: '03-publicacao', open: openRoute('/post?territoryId=t1&postId=p1'), expected: ['12 COMENTÁRIOS', 'Vou levar mudas de pitanga'] },
@@ -53,6 +77,9 @@ const SIGNED_IN_JOURNEYS = [
   { name: '20-hospedagem', open: openRoute('/stays'), expected: ['Casa caiçara à beira-mar', 'Reservar'] },
   { name: '21-hospedagem-agenda', open: openRoute('/stays/h3'), expected: ['Quarto com janela para a mata', 'Bloqueado por você · 7 noites', 'Bloquear datas'] },
   { name: '22-troca-que-combina', open: openRoute('/demands/d4'), expected: ['Hortaliças da horta', 'Combinam com a sua troca'.toUpperCase(), 'Mel de jataí'] },
+  { name: '23-hospedagem-mapa', open: openStaysMap, expected: ['Buscar nesta área', 'Casa caiçara à beira-mar', 'Reservar'] },
+  { name: '24-hospedagem-regiao', open: openRoute('/stays/h1'), expected: ['Região aproximada, num raio de 500 m'] },
+  { name: '25-hospedagem-marcar-lugar', open: openStayPlace, expected: ['Região mostrada: raio de 500 m', 'Usar este lugar'] },
 ];
 
 async function enterTerritory({ context, page, baseURL }) {

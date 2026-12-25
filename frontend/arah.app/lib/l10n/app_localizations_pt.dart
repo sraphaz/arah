@@ -4120,7 +4120,81 @@ class AppLocalizationsPt extends AppLocalizations {
   String get stayRulesLabel => 'Regras da casa (opcional)';
 
   @override
-  String get stayPrivacyNote => 'O endereço não aparece: você combina a chegada com quem pediu.';
+  String get stayMapView => 'Mapa';
+
+  @override
+  String get stayListView => 'Lista';
+
+  @override
+  String get staySearchHere => 'Buscar nesta área';
+
+  @override
+  String get stayMapOne => '1 hospedagem nesta área';
+
+  @override
+  String stayMapCount(String count) {
+    return '${count} hospedagens nesta área';
+  }
+
+  @override
+  String get stayMapEmpty => 'Nenhuma hospedagem marcada aqui. Mova o mapa ou veja a lista.';
+
+  @override
+  String get stayMapMore => 'Há mais hospedagens aqui. Aproxime o mapa para ver todas.';
+
+  @override
+  String get stayWhere => 'Onde fica';
+
+  @override
+  String stayRegionGuest(String radius) {
+    return 'Região aproximada, num raio de ${radius}. O ponto exato aparece quando a estadia for aceita.';
+  }
+
+  @override
+  String stayRegionHost(String radius) {
+    return 'Só você vê o ponto exato. Quem procura vê uma região de ${radius} de raio.';
+  }
+
+  @override
+  String get stayNoPlaceHost => 'Sem lugar no mapa, esta hospedagem só aparece na lista. Marque o lugar em Editar.';
+
+  @override
+  String get stayPlaceLabel => 'Lugar no mapa';
+
+  @override
+  String get stayPlaceHint => 'Marque para quem busca pelo mapa encontrar a hospedagem.';
+
+  @override
+  String get stayMarkPlace => 'Marcar no mapa';
+
+  @override
+  String get stayChangePlace => 'Mudar o lugar';
+
+  @override
+  String get stayRemovePlace => 'Tirar do mapa';
+
+  @override
+  String get stayPickTitle => 'Onde fica a hospedagem';
+
+  @override
+  String get stayPickHint => 'Mova o mapa até o pino ficar no lugar.';
+
+  @override
+  String stayRadiusLabel(String radius) {
+    return 'Região mostrada: raio de ${radius}';
+  }
+
+  @override
+  String get stayRadiusHint => 'Quem procura vê um círculo deste tamanho, deslocado de propósito. O ponto exato só aparece para quem tiver a estadia aceita.';
+
+  @override
+  String get stayUsePoint => 'Usar este lugar';
+
+  @override
+  String get stayLocationFailed => 'A hospedagem foi salva, mas o lugar no mapa não. Tente de novo em Editar.';
+
+  @override
+  String get stayPrivacyNote => 'O ponto exato só aparece para quem tiver a estadia aceita. A chegada vocês combinam pela conversa.';
 
   @override
   String get stayPublish => 'Publicar hospedagem';

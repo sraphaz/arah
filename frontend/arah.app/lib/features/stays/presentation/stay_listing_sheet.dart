@@ -9,6 +9,8 @@ import '../../demands/presentation/demand_labels.dart' show parseCents;
 import '../../media/presentation/media_draft.dart';
 import '../../media/presentation/media_widgets.dart';
 import '../data/stay.dart';
+import 'stay_map.dart';
+import 'stay_place_picker.dart';
 import 'stay_widgets.dart';
 import 'stays_providers.dart';
 
@@ -52,6 +54,8 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
   late int _guests = widget.listing?.maxGuests ?? 2;
   late int _minNights = widget.listing?.minNights ?? 1;
   late final _media = MediaDraft(widget.listing?.media ?? const []);
+  late StayLocation? _place = widget.listing?.location;
+  bool _placeChanged = false;
   bool _saving = false;
 
   @override
@@ -61,6 +65,15 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
     }
     _media.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickPlace() async {
+    final place = await pickStayPlace(context, territoryId: widget.territoryId, initial: _place);
+    if (place == null || !mounted) return;
+    setState(() {
+      _place = place;
+      _placeChanged = true;
+    });
   }
 
   Future<void> _save() async {
@@ -88,7 +101,15 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
             instantBook: _instant,
             checkInInstructions: _instructions.text,
           );
-      // As fotos sobem depois do anúncio salvo; se falharem, o anúncio fica e a pessoa é avisada.
+      // O lugar e as fotos vão depois do anúncio salvo; se falharem, o anúncio fica e a pessoa é avisada.
+      var placeFailed = false;
+      if (_placeChanged) {
+        try {
+          await ref.read(staysActionsProvider).saveLocation(saved.id, _place);
+        } catch (_) {
+          placeFailed = true;
+        }
+      }
       var mediaFailed = false;
       try {
         await ref.read(staysActionsProvider).saveMedia(saved, _media);
@@ -96,8 +117,8 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
         mediaFailed = true;
       }
       if (!mounted) return;
-      if (mediaFailed) {
-        showErrorSnackBar(context, l10n.mediaSaveFailed);
+      if (placeFailed || mediaFailed) {
+        showErrorSnackBar(context, [if (placeFailed) l10n.stayLocationFailed, if (mediaFailed) l10n.mediaSaveFailed].join(' '));
       } else {
         showSuccessSnackBar(context, widget.listing == null ? l10n.stayCreated : l10n.staySaved);
       }
@@ -214,6 +235,41 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
                 decoration: InputDecoration(labelText: l10n.stayInstructionsLabel, alignLabelWithHint: true),
               ),
               Text(l10n.stayInstructionsHint, style: context.type.caption),
+              const SizedBox(height: ArahSpace.md),
+              Text(l10n.stayPlaceLabel, style: context.type.cardTitle),
+              const SizedBox(height: ArahSpace.xs),
+              if (_place case final place?) ...[
+                StayLocationMap(location: place, height: 140),
+                const SizedBox(height: ArahSpace.xs),
+                Text(l10n.stayRegionHost(stayRadiusText(context, place.radiusMeters)), style: context.type.caption),
+              ] else
+                Text(l10n.stayPlaceHint, style: context.type.caption),
+              const SizedBox(height: ArahSpace.sm),
+              Wrap(
+                spacing: ArahSpace.sm,
+                runSpacing: ArahSpace.sm,
+                children: [
+                  ArahButton(
+                    label: _place == null ? l10n.stayMarkPlace : l10n.stayChangePlace,
+                    symbol: 'place',
+                    kind: ArahButtonKind.secondary,
+                    size: ArahButtonSize.sm,
+                    onPressed: _saving ? null : _pickPlace,
+                  ),
+                  if (_place != null)
+                    ArahButton(
+                      label: l10n.stayRemovePlace,
+                      kind: ArahButtonKind.ghost,
+                      size: ArahButtonSize.sm,
+                      onPressed: _saving
+                          ? null
+                          : () => setState(() {
+                                _place = null;
+                                _placeChanged = true;
+                              }),
+                    ),
+                ],
+              ),
               const SizedBox(height: ArahSpace.sm),
               Text(l10n.stayPrivacyNote, style: context.type.caption),
               const SizedBox(height: ArahSpace.lg),

@@ -1,5 +1,5 @@
 id: F18-hospedagem
-version: "1.4.0"
+version: "1.5.0"
 title: "FASE18 — Hospedagem no território (1ª entrega: anunciar, pedir, aprovar)"
 owner: backend
 status: active
@@ -89,6 +89,11 @@ acceptance:
     status: covered
     covered_by: "FullyQualifiedName~StayServiceTests.SearchByArea_|FullyQualifiedName~StayLocationTests.Area_"
     evidence: "PostgresStayRepositoryTests.Location_IsSavedApartFromTheListing_AndTheAreaLooksAtTheRegion, no passo Testes com Postgres do CI"
+  - id: AC-F18-16
+    when: "Quando a pessoa procura ou anuncia uma hospedagem pelo mapa no app"
+    then: "o mapa abre no território, já buscando o que está na tela, com o preço da noite em cada lugar; tocar no preço abre o resumo com Reservar; mover o mapa oferece Buscar nesta área; quem hospeda marca o ponto e o raio no anúncio e, se só o lugar falha ao salvar, o anúncio fica e o app avisa; o ponto exato aparece na viagem aceita"
+    status: manual
+    evidence: "frontend/arah.app/test/features/stays/stays_test.dart, grupo AC-F18-16 (flutter test no job Flutter app), e os prints 23, 24 e 25 das jornadas"
 
 harness:
   commands:

@@ -4112,7 +4112,81 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stayRulesLabel => 'House rules (optional)';
 
   @override
-  String get stayPrivacyNote => 'The address is not shown: you arrange arrival with the guest.';
+  String get stayMapView => 'Map';
+
+  @override
+  String get stayListView => 'List';
+
+  @override
+  String get staySearchHere => 'Search this area';
+
+  @override
+  String get stayMapOne => '1 stay in this area';
+
+  @override
+  String stayMapCount(String count) {
+    return '${count} stays in this area';
+  }
+
+  @override
+  String get stayMapEmpty => 'No stays marked here. Move the map or see the list.';
+
+  @override
+  String get stayMapMore => 'There are more stays here. Zoom in to see them all.';
+
+  @override
+  String get stayWhere => 'Location';
+
+  @override
+  String stayRegionGuest(String radius) {
+    return 'Approximate area, within ${radius}. The exact spot is shown once your stay is accepted.';
+  }
+
+  @override
+  String stayRegionHost(String radius) {
+    return 'Only you see the exact spot. Guests see an area with a ${radius} radius.';
+  }
+
+  @override
+  String get stayNoPlaceHost => 'Without a place on the map, this stay only appears in the list. Mark it under Edit.';
+
+  @override
+  String get stayPlaceLabel => 'Place on the map';
+
+  @override
+  String get stayPlaceHint => 'Mark it so people searching the map can find your stay.';
+
+  @override
+  String get stayMarkPlace => 'Mark on the map';
+
+  @override
+  String get stayChangePlace => 'Change the place';
+
+  @override
+  String get stayRemovePlace => 'Remove from the map';
+
+  @override
+  String get stayPickTitle => 'Where the stay is';
+
+  @override
+  String get stayPickHint => 'Move the map until the pin is on the spot.';
+
+  @override
+  String stayRadiusLabel(String radius) {
+    return 'Area shown: ${radius} radius';
+  }
+
+  @override
+  String get stayRadiusHint => 'Guests see a circle this size, shifted on purpose. Only guests with an accepted stay see the exact spot.';
+
+  @override
+  String get stayUsePoint => 'Use this place';
+
+  @override
+  String get stayLocationFailed => 'The stay was saved, but its place on the map was not. Try again under Edit.';
+
+  @override
+  String get stayPrivacyNote => 'Only guests with an accepted stay see the exact spot. You arrange arrival by message.';
 
   @override
   String get stayPublish => 'Publish stay';

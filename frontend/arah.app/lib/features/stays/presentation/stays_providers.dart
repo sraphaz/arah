@@ -41,6 +41,13 @@ final stayDetailProvider = FutureProvider.autoDispose.family<StayListing, String
   (ref, id) => ref.watch(staysRepositoryProvider).get(id),
 );
 
+typedef StayMapKey = ({String territoryId, StayArea area});
+
+/// Hospedagens do território marcadas no pedaço do mapa que a pessoa está olhando.
+final stayMapProvider = FutureProvider.autoDispose.family<StayPage<StayListing>, StayMapKey>(
+  (ref, key) => ref.watch(staysRepositoryProvider).list(key.territoryId, area: key.area),
+);
+
 /// Ações que sobrevivem à tela: listas e detalhe se atualizam mesmo que a pessoa já tenha saído.
 class StaysActions {
   StaysActions(this._ref);
@@ -94,6 +101,14 @@ class StaysActions {
     _ref.invalidate(stayRequestsProvider);
   }
 
+  /// Marca o lugar no mapa ou, com [point] nulo, tira a hospedagem de lá.
+  Future<StayListing> saveLocation(String id, StayLocation? point) async {
+    final listing = point == null ? await _repo.removeLocation(id) : await _repo.setLocation(id, point);
+    _ref.invalidate(stayDetailProvider(listing.id));
+    _invalidateListings(listing.territoryId);
+    return listing;
+  }
+
   Future<StayListing> setStatus(String id, {required bool active}) async {
     final listing = await _repo.setStatus(id, active: active);
     _ref.invalidate(stayDetailProvider(listing.id));
@@ -141,6 +156,7 @@ class StaysActions {
   void _invalidateListings(String territoryId) {
     _ref.invalidate(stayListingsProvider((territoryId: territoryId, mine: true)));
     _ref.invalidate(stayListingsProvider((territoryId: territoryId, mine: false)));
+    _ref.invalidate(stayMapProvider);
   }
 }
 

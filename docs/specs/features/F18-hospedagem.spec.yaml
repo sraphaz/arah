@@ -1,5 +1,5 @@
 id: F18-hospedagem
-version: "1.3.0"
+version: "1.4.0"
 title: "FASE18 — Hospedagem no território (1ª entrega: anunciar, pedir, aprovar)"
 owner: backend
 status: active
@@ -12,7 +12,8 @@ intent: |
   qualquer das partes cancela antes da entrada. Estadias aceitas ocupam as noites na agenda e
   nunca se cruzam; quem hospeda também bloqueia períodos em que não recebe ninguém. O pagamento é combinado direto com quem hospeda (Pix ou dinheiro): a cobrança
   pela plataforma (escrow, split com limpeza e plataforma, liberação no check-in) entra quando o
-  gateway de pagamento estiver ligado em produção. Endereço não aparece.
+  gateway de pagamento estiver ligado em produção. O endereço não
+  aparece: quem hospeda pode marcar o ponto no mapa, e os outros veem só uma região em volta dele.
 
 acceptance:
   - id: AC-F18-1
@@ -77,6 +78,17 @@ acceptance:
     then: "vê na agenda o que é estadia e o que é bloqueio, escolhe a primeira e a última noite em Bloquear datas e libera com um toque; se há estadia aceita nas noites, o app explica e não bloqueia; se a resposta falha, a agenda é lida de novo; quem se hospeda só vê datas ocupadas"
     status: manual
     evidence: "frontend/arah.app/test/features/stays/stays_test.dart, grupo AC-F18-13 (flutter test no job Flutter app; o harness desta spec roda só dotnet)"
+  - id: AC-F18-14
+    when: "Quando quem hospeda marca a hospedagem no mapa"
+    then: "escolhe o ponto e o raio da região (200 a 3000 m, padrão 500); os outros recebem só um círculo que contém o ponto, com o centro sorteado uma vez e guardado; o ponto exato vai para quem hospeda e para o hóspede com estadia aceita, até a saída; editar o anúncio não muda o ponto; tirar do mapa não tira da lista; o ponto entra na exportação e sai com a conta"
+    status: covered
+    covered_by: "FullyQualifiedName~StayServiceTests.ExactPoint_|FullyQualifiedName~StayServiceTests.Location_|FullyQualifiedName~StayLocationTests.Region_|FullyQualifiedName~StaysApiTests.Guests_NeverReceiveTheExactPoint_AndSearchByMapArea"
+  - id: AC-F18-15
+    when: "Quando a lista é pedida com o pedaço do mapa que a pessoa está olhando"
+    then: "vêm só as hospedagens com o centro da região ali (nunca pelo ponto exato, que daria para achar encolhendo a área); sem ponto, a hospedagem só aparece na lista sem área; área incompleta ou invertida devolve 400"
+    status: covered
+    covered_by: "FullyQualifiedName~StayServiceTests.SearchByArea_|FullyQualifiedName~StayLocationTests.Area_"
+    evidence: "PostgresStayRepositoryTests.Location_IsSavedApartFromTheListing_AndTheAreaLooksAtTheRegion, no passo Testes com Postgres do CI"
 
 harness:
   commands:

@@ -1,5 +1,6 @@
 using System.Data.Common;
 using Arah.Application.Interfaces;
+using Arah.Application.Models;
 using Arah.Domain.Stays;
 using Arah.Domain.Users;
 using Arah.Infrastructure.Shared.Postgres;
@@ -140,6 +141,37 @@ public sealed class PostgresStayRepositoryTests
 
         // A reserva automática gravada não vira "datas ocupadas" por causa dela mesma.
         Assert.Equal(StayChangeOutcome.Done, await BookAsync(listing, guest, From, From.AddDays(3), new CommitReplyLostOnce()));
+    }
+
+    [SkippableFact] // AC-F18-15
+    public async Task Location_IsSavedApartFromTheListing_AndTheAreaLooksAtTheRegion()
+    {
+        var (listing, _) = await ArrangeAsync();
+        var location = new StayLocation(-23.7600, -45.6300, 800, -23.7640, -45.6300);
+        await using (var context = PostgresDatabase.CreateSharedContext())
+        {
+            var repository = new PostgresStayRepository(context);
+            var seen = (await repository.GetListingAsync(listing.Id, CancellationToken.None))!.UpdatedAtUtc;
+            Assert.True(await repository.TrySetLocationAsync(listing.Id, location, seen, DateTime.UtcNow, CancellationToken.None));
+            // Quem leu antes não passa por cima: a primeira região sorteada fica.
+            Assert.False(await repository.TrySetLocationAsync(
+                listing.Id, location with { RegionLatitude = -23.7580 }, seen, DateTime.UtcNow, CancellationToken.None));
+            // "listing" não sabe do ponto: gravar o resto não o apaga.
+            await repository.UpdateListingAsync(listing, CancellationToken.None);
+            await context.SaveChangesAsync();
+        }
+
+        await using var fresh = PostgresDatabase.CreateSharedContext();
+        var saved = new PostgresStayRepository(fresh);
+        Task<IReadOnlyList<StayListing>> InAreaAsync(double south, double north) => saved.ListActiveAsync(
+            listing.TerritoryId, Array.Empty<Guid>(), 0, 10, CancellationToken.None, new StayArea(south, -45.64, north, -45.62));
+
+        Assert.Equal(location, (await saved.GetListingAsync(listing.Id, CancellationToken.None))!.Location);
+        Assert.Single(await InAreaAsync(-23.7650, -23.7630));
+        Assert.Empty(await InAreaAsync(-23.7610, -23.7590));
+        await saved.ClearLocationAsync(listing.Id, DateTime.UtcNow, CancellationToken.None);
+        Assert.Null((await saved.GetListingAsync(listing.Id, CancellationToken.None))!.Location);
+        Assert.Empty(await InAreaAsync(-24, -23));
     }
 
     [SkippableFact]

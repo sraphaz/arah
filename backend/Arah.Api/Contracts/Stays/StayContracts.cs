@@ -1,4 +1,6 @@
+using System.Text.Json.Serialization;
 using Arah.Api.Contracts.Media;
+using Arah.Domain.Stays;
 
 namespace Arah.Api.Contracts.Stays;
 
@@ -25,6 +27,26 @@ public sealed record StayListingStatusRequest(string? Status);
 
 /// <summary>Pedir uma estadia: entrada e saída (datas, AAAA-MM-DD), pessoas e um recado.</summary>
 public sealed record CreateStayRequestRequest(DateOnly CheckIn, DateOnly CheckOut, int Guests, string? Message);
+
+/// <summary>Marcar no mapa: o ponto exato e o raio da região que os outros veem (200 a 3000 metros; padrão 500).</summary>
+public sealed record StayLocationRequest(
+    [property: JsonRequired] double Latitude,
+    [property: JsonRequired] double Longitude,
+    int RadiusMeters = StayLocation.DefaultRadiusMeters);
+
+/// <summary>
+/// Onde fica. Com <c>IsExact</c>, é o ponto. Sem, é o centro de um círculo de <c>RadiusMeters</c> que contém o ponto:
+/// o exato só vai para quem hospeda e, no pedido, para o hóspede com estadia aceita.
+/// </summary>
+public sealed record StayLocationResponse(double Latitude, double Longitude, int RadiusMeters, bool IsExact)
+{
+    public static StayLocationResponse? For(StayLocation? location, bool exact) => location switch
+    {
+        null => null,
+        _ when exact => new(location.Latitude, location.Longitude, location.RadiusMeters, true),
+        _ => new(location.RegionLatitude, location.RegionLongitude, location.RadiusMeters, false)
+    };
+}
 
 public sealed record StayPersonResponse(Guid UserId, string DisplayName);
 
@@ -59,7 +81,8 @@ public sealed record StayListingResponse(
     bool InstantBook,
     string? CheckInInstructions,
     IReadOnlyList<MediaItemResponse>? Media = null,
-    IReadOnlyList<StayBlockResponse>? Blocks = null);
+    IReadOnlyList<StayBlockResponse>? Blocks = null,
+    StayLocationResponse? Location = null);
 
 public sealed record ListStayListingsResponse(IReadOnlyList<StayListingResponse> Items, bool HasMore);
 
@@ -88,6 +111,7 @@ public sealed record StayRequestResponse(
     bool CanCheckIn,
     bool CanCheckOut,
     string? CheckInInstructions,
-    string? ListingCoverUrl = null);
+    string? ListingCoverUrl = null,
+    StayLocationResponse? Location = null);
 
 public sealed record ListStayRequestsResponse(IReadOnlyList<StayRequestResponse> Items, bool HasMore);

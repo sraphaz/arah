@@ -18,6 +18,11 @@ public sealed class StayListingRecord
     public long CleaningFeeCents { get; set; }
     public bool InstantBook { get; set; }
     public string CheckInInstructions { get; set; } = string.Empty;
+    public double? Latitude { get; set; }
+    public double? Longitude { get; set; }
+    public int? RegionRadiusMeters { get; set; }
+    public double? RegionLatitude { get; set; }
+    public double? RegionLongitude { get; set; }
     public StayListingStatus Status { get; set; }
     public DateTime CreatedAtUtc { get; set; }
     public DateTime UpdatedAtUtc { get; set; }

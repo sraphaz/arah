@@ -2590,6 +2590,12 @@ namespace Arah.Infrastructure.Postgres.Migrations
                     b.Property<int>("Kind")
                         .HasColumnType("integer");
 
+                    b.Property<double?>("Latitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("Longitude")
+                        .HasColumnType("double precision");
+
                     b.Property<int>("MaxGuests")
                         .HasColumnType("integer");
 
@@ -2598,6 +2604,15 @@ namespace Arah.Infrastructure.Postgres.Migrations
 
                     b.Property<long>("NightlyPriceCents")
                         .HasColumnType("bigint");
+
+                    b.Property<double?>("RegionLatitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("RegionLongitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<int?>("RegionRadiusMeters")
+                        .HasColumnType("integer");
 
                     b.Property<int>("Status")
                         .HasColumnType("integer");

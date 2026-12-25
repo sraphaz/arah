@@ -794,6 +794,11 @@ public static class SharedMappers
         CleaningFeeCents = listing.CleaningFeeCents,
         InstantBook = listing.InstantBook,
         CheckInInstructions = listing.CheckInInstructions,
+        Latitude = listing.Location?.Latitude,
+        Longitude = listing.Location?.Longitude,
+        RegionRadiusMeters = listing.Location?.RadiusMeters,
+        RegionLatitude = listing.Location?.RegionLatitude,
+        RegionLongitude = listing.Location?.RegionLongitude,
         Status = listing.Status,
         CreatedAtUtc = listing.CreatedAtUtc,
         UpdatedAtUtc = listing.UpdatedAtUtc
@@ -802,7 +807,14 @@ public static class SharedMappers
     public static StayListing ToDomain(this StayListingRecord record) =>
         new(record.Id, record.TerritoryId, record.HostUserId, record.Title, record.Description, record.Kind, record.MaxGuests,
             record.NightlyPriceCents, record.MinNights, record.HouseRules, record.Status, record.CreatedAtUtc, record.UpdatedAtUtc,
-            record.CleaningFeeCents, record.InstantBook, record.CheckInInstructions);
+            record.CleaningFeeCents, record.InstantBook, record.CheckInInstructions,
+            record is
+            {
+                Latitude: { } latitude, Longitude: { } longitude, RegionRadiusMeters: { } radius,
+                RegionLatitude: { } regionLatitude, RegionLongitude: { } regionLongitude
+            }
+                ? new StayLocation(latitude, longitude, radius, regionLatitude, regionLongitude)
+                : null);
 
     public static StayRequestRecord ToRecord(this StayRequest request) => new()
     {

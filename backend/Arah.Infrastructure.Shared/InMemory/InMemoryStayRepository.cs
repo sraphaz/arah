@@ -50,6 +50,27 @@ public sealed class InMemoryStayRepository : IStayRepository
         }
     }
 
+    public Task<bool> TrySetLocationAsync(
+        Guid listingId, StayLocation? location, DateTime seenUpdatedAtUtc, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            var listing = _store.StayListings.FirstOrDefault(l => l.Id == listingId && l.UpdatedAtUtc == seenUpdatedAtUtc);
+            listing?.SetLocation(location, nowUtc);
+            return Task.FromResult(listing is not null);
+        }
+    }
+
+    public Task ClearLocationAsync(Guid listingId, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            _store.StayListings.FirstOrDefault(l => l.Id == listingId)?.SetLocation(null, nowUtc);
+        }
+
+        return Task.CompletedTask;
+    }
+
     public Task UpdateListingAsync(StayListing listing, CancellationToken cancellationToken)
     {
         lock (Gate)
@@ -66,12 +87,16 @@ public sealed class InMemoryStayRepository : IStayRepository
         IReadOnlyCollection<Guid> excludedHostIds,
         int skip,
         int take,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        StayArea? area = null)
     {
         lock (Gate)
         {
             IReadOnlyList<StayListing> list = _store.StayListings
                 .Where(l => l.TerritoryId == territoryId && l.Status == StayListingStatus.Active && !excludedHostIds.Contains(l.HostUserId))
+                .Where(l => area is null || (l.Location is { } p &&
+                    p.RegionLatitude >= area.South && p.RegionLatitude <= area.North &&
+                    p.RegionLongitude >= area.West && p.RegionLongitude <= area.East))
                 .OrderByDescending(l => l.CreatedAtUtc)
                 .ThenBy(l => l.Id)
                 .Skip(skip)

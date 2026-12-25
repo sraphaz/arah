@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Arah.Api.Contracts.Media;
 using Arah.Api.Contracts.Stays;
 using Arah.Api.Security;
+using Arah.Application.Models;
 using Arah.Application.Services;
 using Arah.Application.Services.Media;
 using Arah.Domain.Media;
@@ -31,7 +32,7 @@ public sealed class StaysController : ControllerBase
         _media = media;
     }
 
-    /// <summary>Hospedagens ativas do território ou as minhas (<c>scope=mine</c>). Query: territoryId, scope, pageNumber, pageSize (até 50).</summary>
+    /// <summary>Hospedagens ativas do território ou as minhas (<c>scope=mine</c>). Query: territoryId, scope, pageNumber, pageSize (até 50) e, para buscar num pedaço do mapa, south, west, north e east (juntos).</summary>
     [HttpGet]
     [ProducesResponseType(typeof(ListStayListingsResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -40,14 +41,20 @@ public sealed class StaysController : ControllerBase
         [FromQuery] Guid territoryId,
         CancellationToken cancellationToken,
         [FromQuery] string? scope = null,
+        [FromQuery] double? south = null,
+        [FromQuery] double? west = null,
+        [FromQuery] double? north = null,
+        [FromQuery] double? east = null,
         [FromQuery] int pageNumber = 1,
         [FromQuery] int pageSize = 20)
     {
         var userId = await UserIdAsync(cancellationToken);
         if (userId is null) return Unauthorized();
         if (territoryId == Guid.Empty) return BadRequest(new { error = "territoryId is required." });
+        var (area, areaError) = StayArea.Create(south, west, north, east);
+        if (areaError is not null) return BadRequest(new { error = areaError });
         var page = await _service.ListListingsAsync(
-            userId.Value, territoryId, string.Equals(scope, "mine", StringComparison.OrdinalIgnoreCase), pageNumber, pageSize, cancellationToken);
+            userId.Value, territoryId, string.Equals(scope, "mine", StringComparison.OrdinalIgnoreCase), pageNumber, pageSize, cancellationToken, area);
         var media = await _media.ListAsync(MediaOwnerType.StayListing, page.Items.Select(i => i.Listing.Id).ToList(), cancellationToken);
         return Ok(new ListStayListingsResponse(page.Items.Select(i => ToResponse(i, media)).ToList(), page.HasMore));
     }
@@ -115,6 +122,28 @@ public sealed class StaysController : ControllerBase
         var result = await _service.SetListingStatusAsync(userId.Value, listingId, status, cancellationToken);
         return result.IsSuccess ? Ok(await ListingResponseAsync(result.Value!, cancellationToken)) : Failure(result.Error!.Value, result.Message);
     }
+
+    /// <summary>Marca ou muda o ponto no mapa e o tamanho da região que os outros veem (só quem hospeda).</summary>
+    [HttpPut("{listingId:guid}/location")]
+    [EnableRateLimiting("write")]
+    [ProducesResponseType(typeof(StayListingResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public Task<ActionResult<StayListingResponse>> SetLocation(
+        Guid listingId, [FromBody] StayLocationRequest request, CancellationToken cancellationToken) =>
+        SetLocationAsync(listingId, new StayPointInput(request.Latitude, request.Longitude, request.RadiusMeters), cancellationToken);
+
+    /// <summary>Tira a hospedagem do mapa (só quem hospeda). Ela continua na lista.</summary>
+    [HttpDelete("{listingId:guid}/location")]
+    [EnableRateLimiting("write")]
+    [ProducesResponseType(typeof(StayListingResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public Task<ActionResult<StayListingResponse>> RemoveLocation(Guid listingId, CancellationToken cancellationToken) =>
+        SetLocationAsync(listingId, null, cancellationToken);
 
     /// <summary>
     /// Bloqueia um período na agenda (só quem hospeda): as noites aparecem ocupadas e não recebem pedidos. Períodos
@@ -258,6 +287,15 @@ public sealed class StaysController : ControllerBase
         return result.IsSuccess ? Ok(await RequestResponseAsync(result.Value!, cancellationToken)) : Failure(result.Error!.Value, result.Message);
     }
 
+    private async Task<ActionResult<StayListingResponse>> SetLocationAsync(
+        Guid listingId, StayPointInput? point, CancellationToken cancellationToken)
+    {
+        var userId = await UserIdAsync(cancellationToken);
+        if (userId is null) return Unauthorized();
+        var result = await _service.SetLocationAsync(userId.Value, listingId, point, cancellationToken);
+        return result.IsSuccess ? Ok(await ListingResponseAsync(result.Value!, cancellationToken)) : Failure(result.Error!.Value, result.Message);
+    }
+
     private static bool TryInput(StayListingRequest request, out StayListingInput? input, out string? problem)
     {
         input = null;
@@ -324,7 +362,8 @@ public sealed class StaysController : ControllerBase
             // Instruções de chegada são privadas: no anúncio, só quem hospeda vê.
             v.IsHost ? l.CheckInInstructions : null,
             MediaItemResponse.For(media, l.Id),
-            v.Blocks?.Select(b => new StayBlockResponse(b.Id, b.From, b.To)).ToList());
+            v.Blocks?.Select(b => new StayBlockResponse(b.Id, b.From, b.To)).ToList(),
+            StayLocationResponse.For(l.Location, exact: v.IsHost));
     }
 
     private static StayRequestResponse ToResponse(StayRequestView v, IReadOnlyDictionary<Guid, IReadOnlyList<EntityMediaItem>> media)
@@ -338,6 +377,7 @@ public sealed class StaysController : ControllerBase
             r.Status.ToString(), r.CreatedAtUtc, r.CleaningFeeCents, r.CheckedInAtUtc, r.CheckedOutAtUtc,
             !v.IsHost && r.CanCheckIn(today), r.CanCheckOut(), v.CheckInInstructions,
             // A capa do anúncio, para o cartão da viagem.
-            MediaItemResponse.For(media, r.ListingId).FirstOrDefault(m => m.Type == nameof(MediaType.Image))?.Url);
+            MediaItemResponse.For(media, r.ListingId).FirstOrDefault(m => m.Type == nameof(MediaType.Image))?.Url,
+            StayLocationResponse.For(v.ExactLocation, exact: true));
     }
 }

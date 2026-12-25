@@ -58,7 +58,8 @@ public sealed class StayListing
         DateTime updatedAtUtc,
         long cleaningFeeCents = 0,
         bool instantBook = false,
-        string? checkInInstructions = null)
+        string? checkInInstructions = null,
+        StayLocation? location = null)
     {
         if (id == Guid.Empty) throw new ArgumentException("Id is required.", nameof(id));
         if (territoryId == Guid.Empty) throw new ArgumentException("Territory is required.", nameof(territoryId));
@@ -68,6 +69,7 @@ public sealed class StayListing
         TerritoryId = territoryId;
         HostUserId = hostUserId;
         CreatedAtUtc = createdAtUtc;
+        Location = location;
         Update(title, description, kind, maxGuests, nightlyPriceCents, minNights, houseRules, status, updatedAtUtc,
             cleaningFeeCents, instantBook, checkInInstructions);
     }
@@ -102,9 +104,19 @@ public sealed class StayListing
     /// </summary>
     public string CheckInInstructions { get; private set; } = string.Empty;
 
+    /// <summary>Onde fica, quando quem hospeda marcou no mapa. Tem gravação própria: editar o resto não mexe nele.</summary>
+    public StayLocation? Location { get; private set; }
+
     public StayListingStatus Status { get; private set; }
     public DateTime CreatedAtUtc { get; }
     public DateTime UpdatedAtUtc { get; private set; }
+
+    /// <summary>Marca, muda ou tira o ponto no mapa.</summary>
+    public void SetLocation(StayLocation? location, DateTime updatedAtUtc)
+    {
+        Location = location;
+        UpdatedAtUtc = updatedAtUtc;
+    }
 
     /// <summary>Pausa ou reativa sem mexer no resto.</summary>
     public void SetStatus(StayListingStatus status, DateTime updatedAtUtc)
@@ -278,6 +290,10 @@ public sealed class StayRequest
     /// </summary>
     public bool CanSeeCheckInInstructions(DateOnly today) =>
         Status == StayRequestStatus.Accepted && CheckedOutAtUtc is null && today >= CheckIn.AddDays(-2) && today <= CheckOut;
+
+    /// <summary>O ponto exato no mapa: estadia aceita, até a saída. Antes disso o hóspede vê só a região.</summary>
+    public bool CanSeeExactLocation(DateOnly today) =>
+        Status == StayRequestStatus.Accepted && CheckedOutAtUtc is null && today <= CheckOut;
 
     /// <summary>Check-in pelo app: aceita, a partir do dia da entrada (com um dia de folga de fuso), antes da saída.</summary>
     public bool CanCheckIn(DateOnly today) =>

@@ -87,7 +87,9 @@ public sealed class CommunityDataExporter
                 var blocks = await _stays.ListBlocksAsync(l.Id, null, ct);
                 listings.Add(new StayListingExportData(l.Id, l.TerritoryId, l.Title, l.Description, l.Kind.ToString(),
                     l.NightlyPriceCents, l.HouseRules, l.CheckInInstructions, l.Status.ToString(), l.CreatedAtUtc,
-                    blocks.Select(b => new StayBlockExportData(b.From, b.To, b.CreatedAtUtc)).ToList()));
+                    blocks.Select(b => new StayBlockExportData(b.From, b.To, b.CreatedAtUtc)).ToList(),
+                    l.Location?.Latitude, l.Location?.Longitude, l.Location?.RadiusMeters,
+                    l.Location?.RegionLatitude, l.Location?.RegionLongitude));
             }
 
             foreach (var asHost in new[] { false, true })

@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Hospedagem no mapa: ponto, região aproximada e busca por área, na API (FASE18) (2026-12-25)
+
+- Quem hospeda marca o ponto no mapa e o tamanho da região que os outros veem, de 200 a 3000 m, com 500 de padrão (`PUT` e `DELETE /api/v1/stays/{id}/location`). Os outros recebem só um círculo que contém o ponto; o exato vai para o hóspede com estadia aceita, até a saída.
+- `GET /api/v1/stays` aceita `south`, `west`, `north` e `east`: só as hospedagens naquele pedaço do mapa. A busca olha a região, nunca o ponto exato.
+- Migração `AddStayLocation`: colunas opcionais em `stay_listings`. O ponto entra na exportação de dados e sai com a conta. O mapa no app vem na próxima entrega.
+
 ### Adicionado — Trocas: sugestão do que combina (FASE20) (2026-12-25)
 
 - Quem publicou uma troca vê, no detalhe dela, até 5 trocas abertas dos vizinhos que combinam: primeiro as que servem para os dois lados, depois as que dão o que a pessoa quer e as que querem o que ela dá. Cada uma diz o motivo (`GET /api/v1/demands/{id}/matches`).

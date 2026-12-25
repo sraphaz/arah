@@ -9,6 +9,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../safety/presentation/widgets/safety_sheets.dart';
 import '../../media/presentation/media_widgets.dart';
 import '../data/stay.dart';
+import 'stay_map.dart';
 import 'stay_widgets.dart';
 import 'stays_providers.dart';
 
@@ -102,6 +103,13 @@ class _StayRequestCardState extends ConsumerState<StayRequestCard> {
           if (r.message.isNotEmpty) ...[
             const SizedBox(height: ArahSpace.xs),
             Text('“${r.message}”', style: context.type.bodySm),
+          ],
+          // Quem hospeda já sabe onde é; o ponto exato é para quem vai chegar.
+          if (r.location case final location? when !r.isHost && r.isAccepted) ...[
+            const SizedBox(height: ArahSpace.sm),
+            Text(l10n.stayWhere, style: context.type.cardTitle),
+            const SizedBox(height: ArahSpace.xs),
+            StayLocationMap(location: location, height: 140),
           ],
           if (r.checkInInstructions != null && r.checkInInstructions!.isNotEmpty) ...[
             const SizedBox(height: ArahSpace.sm),

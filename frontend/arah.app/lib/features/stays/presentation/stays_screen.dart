@@ -13,6 +13,7 @@ import 'stay_listing_sheet.dart';
 import 'stay_request_card.dart';
 import 'stay_request_journey.dart';
 import 'stay_widgets.dart';
+import 'stays_map_view.dart';
 import 'stays_providers.dart';
 
 enum StaysTab { explore, trips, hosting }
@@ -30,6 +31,9 @@ class StaysScreen extends ConsumerStatefulWidget {
 
 class _StaysScreenState extends ConsumerState<StaysScreen> {
   late StaysTab _tab = widget.initialTab;
+
+  /// Explorar pelo mapa em vez da lista.
+  bool _onMap = false;
 
   Future<void> _book(StayListing listing) async {
     final l10n = AppLocalizations.of(context)!;
@@ -65,18 +69,38 @@ class _StaysScreenState extends ConsumerState<StaysScreen> {
     }
 
     final isResident = ref.watch(membershipProvider).membership?.isResident ?? false;
-    final header = <Widget>[
-      Text(l10n.staysLead, style: context.type.bodySm),
-      ArahSegmented<StaysTab>(
-        options: [
-          (StaysTab.explore, l10n.staysTabExplore, 'cottage', ArahTone.event),
-          (StaysTab.trips, l10n.staysTabTrips, 'calendar_month', ArahTone.canopy),
-          (StaysTab.hosting, l10n.staysTabHosting, 'person', ArahTone.water),
-        ],
-        value: _tab,
-        onChanged: (v) => setState(() => _tab = v),
-      ),
-    ];
+    final tabs = ArahSegmented<StaysTab>(
+      options: [
+        (StaysTab.explore, l10n.staysTabExplore, 'cottage', ArahTone.event),
+        (StaysTab.trips, l10n.staysTabTrips, 'calendar_month', ArahTone.canopy),
+        (StaysTab.hosting, l10n.staysTabHosting, 'person', ArahTone.water),
+      ],
+      value: _tab,
+      onChanged: (v) => setState(() => _tab = v),
+    );
+    if (_tab == StaysTab.explore && _onMap) {
+      return ArahPage(
+        title: l10n.serviceHosting,
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(ArahSpace.page, ArahSpace.xs, ArahSpace.page, ArahSpace.md),
+              child: tabs,
+            ),
+            Expanded(
+              child: StaysMapView(
+                key: ValueKey(territoryId),
+                territoryId: territoryId,
+                onShowList: () => setState(() => _onMap = false),
+                onBook: _book,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    final header = <Widget>[Text(l10n.staysLead, style: context.type.bodySm), tabs];
 
     final body = switch (_tab) {
       StaysTab.explore => _ListingsList(
@@ -102,7 +126,13 @@ class _StaysScreenState extends ConsumerState<StaysScreen> {
         ),
     };
 
-    return ArahPage(title: l10n.serviceHosting, body: body);
+    return ArahPage(
+      title: l10n.serviceHosting,
+      body: body,
+      floatingActionButton: _tab == StaysTab.explore
+          ? ArahButton(label: l10n.stayMapView, symbol: 'map', onPressed: () => setState(() => _onMap = true))
+          : null,
+    );
   }
 }
 

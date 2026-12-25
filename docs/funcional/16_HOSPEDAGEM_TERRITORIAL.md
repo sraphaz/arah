@@ -12,6 +12,7 @@
 ## ✅ O que está no app hoje
 
 - Moradores verificados anunciam casa inteira, quarto, cama em quarto compartilhado ou camping, com preço por noite, limpeza, capacidade, mínimo de noites, regras e fotos. O endereço não aparece.
+- Dá para escolher pelo mapa: cada lugar com o preço da noite, e "Buscar nesta área" para procurar onde a pessoa está olhando. Quem hospeda marca o ponto e o tamanho da região; os outros veem só a região, e o ponto exato aparece para quem tem a estadia aceita.
 - Membros pedem uma estadia em três passos (quando, quantas pessoas, revisar). Com reserva automática e datas livres, o pedido já entra aceito; senão quem hospeda aceita ou recusa.
 - Noites aceitas nunca se cruzam, mesmo com pedidos e aceites ao mesmo tempo (trava no banco). Qualquer das partes cancela antes da entrada, liberando as noites.
 - As instruções de chegada ficam visíveis a partir de 2 dias antes; check-in e check-out pelo app, com aviso para a outra parte.

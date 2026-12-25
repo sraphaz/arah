@@ -7720,10 +7720,142 @@ abstract class AppLocalizations {
   /// **'Regras da casa (opcional)'**
   String get stayRulesLabel;
 
+  /// No description provided for @stayMapView.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mapa'**
+  String get stayMapView;
+
+  /// No description provided for @stayListView.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lista'**
+  String get stayListView;
+
+  /// No description provided for @staySearchHere.
+  ///
+  /// In pt, this message translates to:
+  /// **'Buscar nesta área'**
+  String get staySearchHere;
+
+  /// No description provided for @stayMapOne.
+  ///
+  /// In pt, this message translates to:
+  /// **'1 hospedagem nesta área'**
+  String get stayMapOne;
+
+  /// No description provided for @stayMapCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} hospedagens nesta área'**
+  String stayMapCount(String count);
+
+  /// No description provided for @stayMapEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma hospedagem marcada aqui. Mova o mapa ou veja a lista.'**
+  String get stayMapEmpty;
+
+  /// No description provided for @stayMapMore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Há mais hospedagens aqui. Aproxime o mapa para ver todas.'**
+  String get stayMapMore;
+
+  /// No description provided for @stayWhere.
+  ///
+  /// In pt, this message translates to:
+  /// **'Onde fica'**
+  String get stayWhere;
+
+  /// No description provided for @stayRegionGuest.
+  ///
+  /// In pt, this message translates to:
+  /// **'Região aproximada, num raio de {radius}. O ponto exato aparece quando a estadia for aceita.'**
+  String stayRegionGuest(String radius);
+
+  /// No description provided for @stayRegionHost.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só você vê o ponto exato. Quem procura vê uma região de {radius} de raio.'**
+  String stayRegionHost(String radius);
+
+  /// No description provided for @stayNoPlaceHost.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem lugar no mapa, esta hospedagem só aparece na lista. Marque o lugar em Editar.'**
+  String get stayNoPlaceHost;
+
+  /// No description provided for @stayPlaceLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lugar no mapa'**
+  String get stayPlaceLabel;
+
+  /// No description provided for @stayPlaceHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marque para quem busca pelo mapa encontrar a hospedagem.'**
+  String get stayPlaceHint;
+
+  /// No description provided for @stayMarkPlace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marcar no mapa'**
+  String get stayMarkPlace;
+
+  /// No description provided for @stayChangePlace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mudar o lugar'**
+  String get stayChangePlace;
+
+  /// No description provided for @stayRemovePlace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar do mapa'**
+  String get stayRemovePlace;
+
+  /// No description provided for @stayPickTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Onde fica a hospedagem'**
+  String get stayPickTitle;
+
+  /// No description provided for @stayPickHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mova o mapa até o pino ficar no lugar.'**
+  String get stayPickHint;
+
+  /// No description provided for @stayRadiusLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Região mostrada: raio de {radius}'**
+  String stayRadiusLabel(String radius);
+
+  /// No description provided for @stayRadiusHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem procura vê um círculo deste tamanho, deslocado de propósito. O ponto exato só aparece para quem tiver a estadia aceita.'**
+  String get stayRadiusHint;
+
+  /// No description provided for @stayUsePoint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usar este lugar'**
+  String get stayUsePoint;
+
+  /// No description provided for @stayLocationFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'A hospedagem foi salva, mas o lugar no mapa não. Tente de novo em Editar.'**
+  String get stayLocationFailed;
+
   /// No description provided for @stayPrivacyNote.
   ///
   /// In pt, this message translates to:
-  /// **'O endereço não aparece: você combina a chegada com quem pediu.'**
+  /// **'O ponto exato só aparece para quem tiver a estadia aceita. A chegada vocês combinam pela conversa.'**
   String get stayPrivacyNote;
 
   /// No description provided for @stayPublish.

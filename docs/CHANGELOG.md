@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Hospedagem no mapa, no app (FASE18) (2026-12-25)
+
+- Em Hospedagem, "Mapa" mostra cada lugar com o preço da noite. Tocar no preço abre o resumo com Reservar; ao mover o mapa aparece "Buscar nesta área", que procura só no pedaço que está na tela.
+- Quem hospeda marca o lugar no anúncio, movendo o mapa por baixo do pino, e escolhe o tamanho da região que os outros veem (raio de 200 m a 3 km). O detalhe mostra a região; quem tem a estadia aceita vê o ponto exato na viagem.
+- As três abas de Hospedagem cabem inteiras em celular estreito. Prints das jornadas: entram o mapa, a região no detalhe e marcar o lugar (25 telas).
+
 ### Adicionado — Hospedagem no mapa: ponto, região aproximada e busca por área, na API (FASE18) (2026-12-25)
 
 - Quem hospeda marca o ponto no mapa e o tamanho da região que os outros veem, de 200 a 3000 m, com 500 de padrão (`PUT` e `DELETE /api/v1/stays/{id}/location`). Os outros recebem só um círculo que contém o ponto; o exato vai para o hóspede com estadia aceita, até a saída.

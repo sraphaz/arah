@@ -73,6 +73,45 @@ class StayBlock {
   }
 }
 
+/// O pedaço do mapa que a pessoa está olhando, como a API recebe.
+typedef StayArea = ({double south, double west, double north, double east});
+
+/// Onde fica a hospedagem. Para quem procura, [latitude] e [longitude] são o centro de uma região de
+/// [radiusMeters] sorteada em volta do lugar; o ponto exato ([isExact]) só vem da API para quem hospeda
+/// e para quem tem a estadia aceita.
+class StayLocation {
+  const StayLocation({
+    required this.latitude,
+    required this.longitude,
+    this.radiusMeters = defaultRadius,
+    this.isExact = false,
+  });
+
+  /// Tamanhos de região que a API aceita, em metros.
+  static const minRadius = 200;
+  static const maxRadius = 3000;
+  static const defaultRadius = 500;
+
+  final double latitude;
+  final double longitude;
+  final int radiusMeters;
+  final bool isExact;
+
+  static StayLocation? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final latitude = json['latitude'];
+    final longitude = json['longitude'];
+    if (latitude is! num || longitude is! num) return null;
+    final radius = json['radiusMeters'];
+    return StayLocation(
+      latitude: latitude.toDouble(),
+      longitude: longitude.toDouble(),
+      radiusMeters: radius is num ? radius.toInt() : defaultRadius,
+      isExact: json['isExact'] == true,
+    );
+  }
+}
+
 class StayListing {
   const StayListing({
     required this.id,
@@ -94,7 +133,11 @@ class StayListing {
     this.booked = const [],
     this.blocks = const [],
     this.media = const [],
+    this.location,
   });
+
+  /// Onde fica, quando quem hospeda marcou no mapa.
+  final StayLocation? location;
 
   /// Fotos e vídeos do lugar (a primeira foto é a capa).
   final List<MediaItem> media;
@@ -169,6 +212,7 @@ class StayListing {
           if (StayBlock.fromJson(b) case final block?) block,
       ],
       media: MediaItem.listFrom(json['media']),
+      location: StayLocation.fromJson(json['location']),
     );
   }
 }
@@ -200,7 +244,11 @@ class StayRequest {
     this.canCheckOut = false,
     this.checkInInstructions,
     this.listingCoverUrl,
+    this.location,
   });
+
+  /// O ponto exato, só com a estadia aceita e até a saída.
+  final StayLocation? location;
 
   /// A capa do anúncio, para o cartão da viagem.
   final String? listingCoverUrl;
@@ -283,6 +331,7 @@ class StayRequest {
       canCheckOut: json['canCheckOut'] == true,
       checkInInstructions: json['checkInInstructions']?.toString(),
       listingCoverUrl: json['listingCoverUrl']?.toString(),
+      location: StayLocation.fromJson(json['location']),
     );
   }
 }

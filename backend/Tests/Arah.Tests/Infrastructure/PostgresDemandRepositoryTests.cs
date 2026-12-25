@@ -1,38 +1,18 @@
 using System.Data.Common;
 using Arah.Domain.Demands;
-using Arah.Domain.Users;
 using Arah.Infrastructure.Shared.Postgres;
-using Arah.Infrastructure.Shared.Postgres.Entities;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Xunit;
-using ArahDbContext = Arah.Infrastructure.Postgres.ArahDbContext;
 
 namespace Arah.Tests.Infrastructure;
 
 /// <summary>
-/// Escolher uma oferta (FASE19) num Postgres de verdade: pedido e oferta mudam juntos ou não mudam, com
-/// recusa, falha no meio, duas escolhas ao mesmo tempo e confirmação perdida.
-/// Roda quando <c>ARAH_TEST_POSTGRES</c> traz uma connection string (no CI, o passo "Testes com Postgres");
-/// as migrações são aplicadas aqui.
+/// Escolher uma oferta (AC-F19-5 e AC-F19-12) num Postgres de verdade: pedido e oferta mudam juntos ou não mudam,
+/// com recusa, falha no meio, duas escolhas ao mesmo tempo e confirmação perdida.
 /// </summary>
-public sealed class PostgresDemandRepositoryTests : IClassFixture<PostgresDemandRepositoryTests.MigratedDatabase>
+[Collection(PostgresDatabase.Collection)]
+public sealed class PostgresDemandRepositoryTests
 {
-    private static readonly string? ConnectionString = Environment.GetEnvironmentVariable("ARAH_TEST_POSTGRES");
-
-    public sealed class MigratedDatabase : IAsyncLifetime
-    {
-        public async Task InitializeAsync()
-        {
-            if (string.IsNullOrWhiteSpace(ConnectionString)) return;
-            await using var context = new ArahDbContext(
-                new DbContextOptionsBuilder<ArahDbContext>().UseNpgsql(ConnectionString).Options);
-            await context.Database.MigrateAsync();
-        }
-
-        public Task DisposeAsync() => Task.CompletedTask;
-    }
-
     /// <summary>A segunda gravação da escolha (o pedido) falha.</summary>
     private sealed class DemandUpdateFails : DbCommandInterceptor
     {
@@ -70,66 +50,29 @@ public sealed class PostgresDemandRepositoryTests : IClassFixture<PostgresDemand
 
     private sealed record Scenario(Guid DemandId, Guid OfferId, Guid CounterId, Guid OtherOfferId);
 
-    private static SharedDbContext CreateContext(params IInterceptor[] interceptors) =>
-        // Com repetição, como na API: transação aberta fora da estratégia seria recusada.
-        new(new DbContextOptionsBuilder<SharedDbContext>()
-            .UseNpgsql(ConnectionString, npgsql => npgsql.EnableRetryOnFailure())
-            .AddInterceptors(interceptors)
-            .Options);
-
     private static async Task<bool> SelectAsync(Guid demandId, Guid offerId, Guid? counterId, params IInterceptor[] interceptors)
     {
-        await using var context = CreateContext(interceptors);
+        await using var context = PostgresDatabase.CreateSharedContext(interceptors);
         return await new PostgresDemandRepository(context)
             .TrySelectOfferAsync(demandId, offerId, counterId, DateTime.UtcNow, CancellationToken.None);
     }
 
     private static async Task<(Demand Demand, DemandOffer Offer, DemandOffer Other)> ReadAsync(Scenario scenario)
     {
-        await using var context = CreateContext();
+        await using var context = PostgresDatabase.CreateSharedContext();
         var repository = new PostgresDemandRepository(context);
         return ((await repository.GetByIdAsync(scenario.DemandId, CancellationToken.None))!,
             (await repository.GetOfferAsync(scenario.OfferId, CancellationToken.None))!,
             (await repository.GetOfferAsync(scenario.OtherOfferId, CancellationToken.None))!);
     }
 
-    /// <summary>Um pedido aberto com duas ofertas de R$ 40, "hoje"; na primeira, uma contraproposta de R$ 30.</summary>
+    /// <summary>Um pedido aberto com duas ofertas; na primeira, de R$ 40, uma contraproposta de R$ 30.</summary>
     private static async Task<Scenario> ArrangeAsync()
     {
-        Skip.If(string.IsNullOrWhiteSpace(ConnectionString), "Sem ARAH_TEST_POSTGRES.");
-        var now = DateTime.UtcNow;
-        await using var context = CreateContext();
+        var (demand, offer, other) = await PostgresDatabase.AddDemandWithTwoOffersAsync();
+        await using var context = PostgresDatabase.CreateSharedContext();
         var repository = new PostgresDemandRepository(context);
-
-        UserRecord Person()
-        {
-            var id = Guid.NewGuid();
-            var person = new UserRecord
-            {
-                Id = id,
-                DisplayName = "Pessoa Teste",
-                AuthProvider = "teste",
-                ExternalId = id.ToString(),
-                IdentityVerificationStatus = UserIdentityVerificationStatus.Unverified,
-                CreatedAtUtc = now
-            };
-            context.Users.Add(person);
-            return person;
-        }
-
-        var (creator, offerer, otherOfferer) = (Person(), Person(), Person());
-        await context.SaveChangesAsync();
-
-        var demand = new Demand(Guid.NewGuid(), Guid.NewGuid(), creator.Id, DemandKind.Service, "Conserto de bicicleta", "", null, null, null,
-            DemandVisibility.Public, DemandStatus.Active, null, now, now);
-        await repository.AddAsync(demand, CancellationToken.None);
-        await context.SaveChangesAsync();
-
-        DemandOffer OfferFrom(UserRecord person) => new(
-            Guid.NewGuid(), demand.Id, person.Id, "Conserto hoje", 4_000, "hoje", DemandOfferStatus.Pending, now, now);
-        var (offer, other) = (OfferFrom(offerer), OfferFrom(otherOfferer));
-        Assert.True(await repository.TryAddOfferAsync(offer, CancellationToken.None));
-        Assert.True(await repository.TryAddOfferAsync(other, CancellationToken.None));
+        var now = DateTime.UtcNow;
 
         var counter = new DemandCounterProposal(Guid.NewGuid(), 3_000, null);
         Assert.True(await repository.TryProposeCounterAsync(offer.Id, counter, now, CancellationToken.None));
@@ -179,7 +122,7 @@ public sealed class PostgresDemandRepositoryTests : IClassFixture<PostgresDemand
     public async Task DeclinedCounter_LeavesTheOfferOpen_ForAnother()
     {
         var scenario = await ArrangeAsync();
-        await using var context = CreateContext();
+        await using var context = PostgresDatabase.CreateSharedContext();
         var repository = new PostgresDemandRepository(context);
         var now = DateTime.UtcNow;
 
@@ -197,7 +140,7 @@ public sealed class PostgresDemandRepositoryTests : IClassFixture<PostgresDemand
     public async Task ClosedDemand_UndoesTheOfferWrite()
     {
         var scenario = await ArrangeAsync();
-        await using (var context = CreateContext())
+        await using (var context = PostgresDatabase.CreateSharedContext())
         {
             Assert.True(await new PostgresDemandRepository(context).TryChangeStatusAsync(
                 scenario.DemandId, new[] { DemandStatus.Active }, DemandStatus.Cancelled, null, DateTime.UtcNow, CancellationToken.None));

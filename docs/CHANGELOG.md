@@ -9,6 +9,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — Fotos: uma troca por vez em cada dono (FASE10 e FASE19) (2026-12-25)
+
+- Duas trocas de fotos ao mesmo tempo no mesmo pedido, oferta, hospedagem, compra coletiva, espaço ou serviço de bem-estar ou projeto podiam somar as duas listas e passar do limite, ou dar erro 500 quando já havia fotos. Agora uma espera a outra, e vale a última lista inteira.
+- Uma troca em andamento não grava mais depois que o dono deixa de aceitar trocas (oferta escolhida, pedido ou compra fechados): a permissão é conferida com o dono travado, na transação que grava.
+
 ### Adicionado — CI: escolha de ofertas testada num Postgres de verdade (FASE19) (2026-12-24)
 
 - O job `build-test` sobe um `postgres:16` descartável, aplica as migrações e roda `PostgresDemandRepositoryTests`: escolher uma oferta (com e sem contraproposta), pedido já fechado, falha entre as duas gravações, duas escolhas ao mesmo tempo e confirmação perdida. Sem `ARAH_TEST_POSTGRES`, esses testes são pulados.

@@ -38,6 +38,7 @@ public sealed class EntityMediaService
     private readonly IMediaStorageService _storage;
     private readonly TerritoryMediaConfigService _config;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IMediaOwnerLock _ownerLock;
     private readonly IReadOnlyDictionary<MediaOwnerType, IMediaOwnerResolver> _resolvers;
 
     public EntityMediaService(
@@ -46,6 +47,7 @@ public sealed class EntityMediaService
         IMediaStorageService storage,
         TerritoryMediaConfigService config,
         IUnitOfWork unitOfWork,
+        IMediaOwnerLock ownerLock,
         IEnumerable<IMediaOwnerResolver> resolvers)
     {
         _assets = assets;
@@ -53,6 +55,7 @@ public sealed class EntityMediaService
         _storage = storage;
         _config = config;
         _unitOfWork = unitOfWork;
+        _ownerLock = ownerLock;
         _resolvers = resolvers.ToDictionary(r => r.OwnerType);
     }
 
@@ -62,7 +65,7 @@ public sealed class EntityMediaService
     /// <summary>
     /// Troca as fotos do dono pela lista, nesta ordem (a primeira é a capa). Lista vazia tira todas.
     /// Só quem é dono edita; fotos novas precisam ter sido enviadas pela própria pessoa,
-    /// as que já estavam ligadas podem ficar.
+    /// as que já estavam ligadas podem ficar. Duas trocas do mesmo dono nunca se somam: vale a última.
     /// </summary>
     public async Task<CommunityResult<IReadOnlyList<EntityMediaItem>>> ReplaceAsync(
         MediaOwnerType ownerType,
@@ -74,6 +77,19 @@ public sealed class EntityMediaService
         if (!_resolvers.TryGetValue(ownerType, out var resolver))
             return CommunityResult<IReadOnlyList<EntityMediaItem>>.Fail(CommunityError.NotFound, "Media owner not supported.");
 
+        return await _ownerLock.WhileLockedAsync(
+            ownerType, ownerId, () => ReplaceLockedAsync(resolver, ownerId, userId, mediaIds, cancellationToken), cancellationToken);
+    }
+
+    /// <summary>Com o dono travado: confere a permissão e os arquivos, grava e devolve a lista gravada.</summary>
+    private async Task<CommunityResult<IReadOnlyList<EntityMediaItem>>> ReplaceLockedAsync(
+        IMediaOwnerResolver resolver,
+        Guid ownerId,
+        Guid userId,
+        IReadOnlyCollection<Guid> mediaIds,
+        CancellationToken cancellationToken)
+    {
+        var ownerType = resolver.OwnerType;
         var access = await resolver.ResolveAsync(ownerId, userId, cancellationToken);
         if (access is null)
             return CommunityResult<IReadOnlyList<EntityMediaItem>>.Fail(CommunityError.NotFound, "Owner not found.");

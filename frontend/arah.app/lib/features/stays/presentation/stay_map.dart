@@ -42,8 +42,22 @@ class StayMapAttribution extends StatelessWidget {
   const StayMapAttribution({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      SimpleAttributionWidget(source: Text(AppLocalizations.of(context)!.openStreetMapAttribution));
+  Widget build(BuildContext context) => Align(
+        alignment: Alignment.bottomRight,
+        child: ColoredBox(
+          color: context.appColors.surface.withValues(alpha: 0.8),
+          child: Padding(
+            padding: const EdgeInsets.all(3),
+            // Com letra grande num mapa pequeno, o texto encolhe em vez de estourar a linha.
+            child: Text(
+              AppLocalizations.of(context)!.openStreetMapAttribution,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.type.caption,
+            ),
+          ),
+        ),
+      );
 }
 
 /// A região aproximada, em metros de verdade no mapa.

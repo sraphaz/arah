@@ -167,6 +167,15 @@ public sealed class AccountContentRetirement
                 if ((await _stays.SetListingStatusAsync(userId, listing.Id, StayListingStatus.Paused, ct)).IsSuccess) listingsPaused++;
             }
 
+            // Os períodos bloqueados dizem quando a pessoa estava fora: saem junto, inclusive os que já passaram.
+            foreach (var listing in listings)
+            {
+                foreach (var block in await _stayRepository.ListBlocksAsync(listing.Id, null, ct))
+                {
+                    await _stayRepository.TryUnblockAsync(listing.Id, block.Id, ct);
+                }
+            }
+
             foreach (var asHost in new[] { false, true })
             {
                 var requests = await AllAsync((skip, take) => _stayRepository.ListRequestsAsync(territoryId, userId, asHost, skip, take, ct));

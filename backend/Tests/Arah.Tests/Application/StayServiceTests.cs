@@ -324,6 +324,118 @@ public sealed class StayServiceTests
         Assert.All(results.Where(r => !r.IsSuccess), r => Assert.Equal(CommunityError.Conflict, r.Error));
     }
 
+    // AC-F18-11
+    [Fact]
+    public async Task BlockedDates_LookTaken_AndReceiveNoRequest_UntilFreed()
+    {
+        var f = Create();
+        var host = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await MemberAsync(f, MembershipRole.Visitor);
+        var listing = await HostAsync(f, host, Input(instant: true));
+        var from = Today.AddDays(10);
+
+        var blocked = await f.Service.BlockDatesAsync(host, listing.Id, from, from.AddDays(5), CancellationToken.None);
+
+        Assert.True(blocked.IsSuccess, blocked.Message);
+        var block = Assert.Single(blocked.Value!.Blocks!);
+        Assert.Equal((from, from.AddDays(5)), (block.From, block.To));
+
+        // Quem se hospeda vê as noites ocupadas, sem saber que foi bloqueio.
+        var seen = (await f.Service.GetListingAsync(ana, listing.Id, CancellationToken.None)).Value!;
+        Assert.Equal(new StayBookedRange(from, from.AddDays(5)), Assert.Single(seen.Booked));
+        Assert.Null(seen.Blocks);
+        Assert.Equal(CommunityError.Conflict,
+            (await f.Service.RequestAsync(ana, listing.Id, from.AddDays(4), from.AddDays(7), 1, null, CancellationToken.None)).Error);
+
+        var freed = await f.Service.UnblockDatesAsync(host, listing.Id, block.Id, CancellationToken.None);
+        Assert.Empty(freed.Value!.Booked);
+        Assert.Equal(CommunityError.NotFound, (await f.Service.UnblockDatesAsync(host, listing.Id, block.Id, CancellationToken.None)).Error);
+        Assert.True((await f.Service.RequestAsync(ana, listing.Id, from.AddDays(4), from.AddDays(7), 1, null, CancellationToken.None)).IsSuccess);
+    }
+
+    // AC-F18-11
+    [Fact]
+    public async Task BlockedDates_NeighborNightsStayFree_AndOverlappingPeriodsBecomeOne()
+    {
+        var f = Create();
+        var host = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await MemberAsync(f, MembershipRole.Visitor);
+        var listing = await HostAsync(f, host, Input(instant: true));
+        var from = Today.AddDays(10);
+
+        await f.Service.BlockDatesAsync(host, listing.Id, from, from.AddDays(3), CancellationToken.None);
+        await f.Service.BlockDatesAsync(host, listing.Id, from.AddDays(8), from.AddDays(10), CancellationToken.None);
+        // Repetir não duplica; esticar por cima dos dois junta tudo num período só.
+        var repeated = await f.Service.BlockDatesAsync(host, listing.Id, from, from.AddDays(3), CancellationToken.None);
+        Assert.Equal(2, repeated.Value!.Blocks!.Count);
+        var merged = await f.Service.BlockDatesAsync(host, listing.Id, from.AddDays(2), from.AddDays(9), CancellationToken.None);
+        var block = Assert.Single(merged.Value!.Blocks!);
+        Assert.Equal((from, from.AddDays(10)), (block.From, block.To));
+
+        // Sair no dia em que o bloqueio começa e entrar no dia em que ele termina não cruza.
+        Assert.True((await f.Service.RequestAsync(ana, listing.Id, from.AddDays(-2), from, 1, null, CancellationToken.None)).IsSuccess);
+        Assert.True((await f.Service.RequestAsync(ana, listing.Id, from.AddDays(10), from.AddDays(12), 1, null, CancellationToken.None)).IsSuccess);
+    }
+
+    // AC-F18-12
+    [Fact]
+    public async Task BlockingDates_KeepsAcceptedStays_AndHoldsPendingRequests()
+    {
+        var f = Create();
+        var host = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await MemberAsync(f, MembershipRole.Visitor);
+        var bia = await MemberAsync(f, MembershipRole.Visitor);
+        var listing = await HostAsync(f, host);
+        var from = Today.AddDays(10);
+        var accepted = await f.Service.RequestAsync(ana, listing.Id, from, from.AddDays(3), 1, null, CancellationToken.None);
+        await f.Service.AcceptAsync(host, accepted.Value!.Request.Id, CancellationToken.None);
+        var waiting = await f.Service.RequestAsync(bia, listing.Id, from.AddDays(5), from.AddDays(8), 1, null, CancellationToken.None);
+
+        // Noites de uma estadia aceita: primeiro se resolve com o hóspede.
+        Assert.Equal(CommunityError.Conflict,
+            (await f.Service.BlockDatesAsync(host, listing.Id, from.AddDays(2), from.AddDays(6), CancellationToken.None)).Error);
+
+        var blocked = await f.Service.BlockDatesAsync(host, listing.Id, from.AddDays(3), from.AddDays(6), CancellationToken.None);
+        Assert.Equal(
+            new[] { new StayBookedRange(from, from.AddDays(3)), new StayBookedRange(from.AddDays(3), from.AddDays(6)) },
+            blocked.Value!.Booked);
+
+        // O pedido que esperava continua esperando, mas só pode ser aceito depois de liberar.
+        Assert.Equal(CommunityError.Conflict, (await f.Service.AcceptAsync(host, waiting.Value!.Request.Id, CancellationToken.None)).Error);
+        Assert.Equal(StayRequestStatus.Pending,
+            (await f.Service.GetRequestAsync(bia, waiting.Value.Request.Id, CancellationToken.None)).Value!.Request.Status);
+        await f.Service.UnblockDatesAsync(host, listing.Id, Assert.Single(blocked.Value.Blocks!).Id, CancellationToken.None);
+        Assert.True((await f.Service.AcceptAsync(host, waiting.Value.Request.Id, CancellationToken.None)).IsSuccess);
+    }
+
+    // AC-F18-12
+    [Fact]
+    public async Task OnlyTheHost_BlocksDates_WithinTheCalendar()
+    {
+        var f = Create();
+        var host = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await MemberAsync(f, MembershipRole.Resident);
+        var listing = await HostAsync(f, host);
+        var other = await HostAsync(f, ana);
+        var from = Today.AddDays(10);
+        Task<CommunityResult<StayListingView>> Block(Guid who, DateOnly start, DateOnly end) =>
+            f.Service.BlockDatesAsync(who, listing.Id, start, end, CancellationToken.None);
+
+        Assert.Equal(CommunityError.Forbidden, (await Block(ana, from, from.AddDays(2))).Error);
+        Assert.Equal(CommunityError.NotFound, (await Block(Guid.NewGuid(), from, from.AddDays(2))).Error);
+        Assert.Equal(CommunityError.Invalid, (await Block(host, from, from)).Error);
+        Assert.Equal(CommunityError.Invalid, (await Block(host, from, from.AddDays(-1))).Error);
+        Assert.Equal(CommunityError.Invalid, (await Block(host, Today.AddDays(-5), from)).Error);
+        Assert.Equal(CommunityError.Invalid, (await Block(host, Today.AddDays(StayService.MaxDaysAhead + 5), Today.AddDays(StayService.MaxDaysAhead + 6))).Error);
+        Assert.Equal(CommunityError.Invalid, (await Block(host, from, from.AddDays(StayService.MaxBlockedNights + 1))).Error);
+
+        // Nem quem hospeda em outro lugar libera, nem o bloqueio de uma hospedagem sai pela outra.
+        var block = Assert.Single((await Block(host, from, from.AddDays(StayService.MaxBlockedNights))).Value!.Blocks!);
+        Assert.Equal(CommunityError.Forbidden, (await f.Service.UnblockDatesAsync(ana, listing.Id, block.Id, CancellationToken.None)).Error);
+        Assert.Equal(CommunityError.NotFound, (await f.Service.UnblockDatesAsync(ana, other.Id, block.Id, CancellationToken.None)).Error);
+        Assert.Single((await f.Service.GetListingAsync(host, listing.Id, CancellationToken.None)).Value!.Blocks!);
+    }
+
     [Fact]
     public async Task Requests_AreRefusedForThePastTooFarAheadOrAPausedStay()
     {

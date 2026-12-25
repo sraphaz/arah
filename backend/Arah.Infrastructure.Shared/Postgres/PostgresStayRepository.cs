@@ -1,13 +1,14 @@
 using Arah.Application.Interfaces;
 using Arah.Application.Models;
 using Arah.Domain.Stays;
+using Arah.Infrastructure.Shared.Postgres.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace Arah.Infrastructure.Shared.Postgres;
 
 /// <summary>
-/// Implementação Postgres de IStayRepository usando SharedDbContext. Pedir, aceitar, recusar e
-/// cancelar rodam numa transação própria que trava a hospedagem (SELECT ... FOR UPDATE), confere
+/// Implementação Postgres de IStayRepository usando SharedDbContext. Pedir, aceitar, recusar,
+/// cancelar e bloquear datas rodam numa transação própria que trava a hospedagem (SELECT ... FOR UPDATE), confere
 /// as datas e grava o pedido e o aviso no outbox juntos.
 /// </summary>
 public sealed class PostgresStayRepository : IStayRepository
@@ -106,6 +107,61 @@ public sealed class PostgresStayRepository : IStayRepository
             .Select(r => new { r.CheckIn, r.CheckOut })
             .ToListAsync(cancellationToken);
         return rows.Select(r => new StayBookedRange(r.CheckIn, r.CheckOut)).ToList();
+    }
+
+    public async Task<IReadOnlyList<StayBlock>> ListBlocksAsync(Guid listingId, DateOnly? fromDate, CancellationToken cancellationToken)
+    {
+        var query = _dbContext.StayBlocks.AsNoTracking().Where(b => b.ListingId == listingId);
+        if (fromDate is not null)
+        {
+            query = query.Where(b => b.To > fromDate.Value);
+        }
+
+        var records = await query.OrderBy(b => b.From).ToListAsync(cancellationToken);
+        return records.Select(b => b.ToDomain()).ToList();
+    }
+
+    public async Task<StayChangeOutcome> TryBlockAsync(StayBlock block, CancellationToken cancellationToken)
+    {
+        var change = await InTransactionAsync(async () =>
+        {
+            if (await LockListingAsync(block.ListingId, cancellationToken) is null)
+            {
+                return new StayChange(StayChangeOutcome.NotAllowed, null);
+            }
+
+            if (await HasStayAsync(block.ListingId, block.From, block.To, null, cancellationToken))
+            {
+                return new StayChange(StayChangeOutcome.DatesTaken, null);
+            }
+
+            var overlapping = Overlapping(block.ListingId, block.From, block.To);
+            var records = await overlapping.AsNoTracking().ToListAsync(cancellationToken);
+            await overlapping.ExecuteDeleteAsync(cancellationToken);
+            var merged = block.Merge(records.Select(b => b.ToDomain()).ToList());
+            await _dbContext.Database.ExecuteSqlInterpolatedAsync(
+                $"""
+                INSERT INTO stay_blocks ("Id", "ListingId", "From", "To", "CreatedAtUtc")
+                VALUES ({merged.Id}, {merged.ListingId}, {merged.From}, {merged.To}, {merged.CreatedAtUtc})
+                """,
+                cancellationToken);
+            return new StayChange(StayChangeOutcome.Done, null);
+        }, cancellationToken);
+        return change.Outcome;
+    }
+
+    public async Task<StayChangeOutcome> TryUnblockAsync(Guid listingId, Guid blockId, CancellationToken cancellationToken)
+    {
+        var change = await InTransactionAsync(async () =>
+        {
+            // Travada também aqui: liberar no meio de um bloqueio que junta períodos não se perde.
+            await LockListingAsync(listingId, cancellationToken);
+            var removed = await _dbContext.StayBlocks
+                .Where(b => b.Id == blockId && b.ListingId == listingId)
+                .ExecuteDeleteAsync(cancellationToken);
+            return new StayChange(removed == 0 ? StayChangeOutcome.NotAllowed : StayChangeOutcome.Done, null);
+        }, cancellationToken);
+        return change.Outcome;
     }
 
     public async Task<StayRequest?> GetRequestAsync(Guid requestId, CancellationToken cancellationToken)
@@ -272,7 +328,14 @@ public sealed class PostgresStayRepository : IStayRepository
         return rows.Count == 0 ? null : (StayListingStatus)rows[0];
     }
 
-    private Task<bool> TakenAsync(Guid listingId, DateOnly checkIn, DateOnly checkOut, Guid? exceptId, CancellationToken cancellationToken) =>
+    private async Task<bool> TakenAsync(Guid listingId, DateOnly checkIn, DateOnly checkOut, Guid? exceptId, CancellationToken cancellationToken) =>
+        await HasStayAsync(listingId, checkIn, checkOut, exceptId, cancellationToken) ||
+        await Overlapping(listingId, checkIn, checkOut).AnyAsync(cancellationToken);
+
+    private IQueryable<StayBlockRecord> Overlapping(Guid listingId, DateOnly from, DateOnly to) =>
+        _dbContext.StayBlocks.Where(b => b.ListingId == listingId && b.From < to && from < b.To);
+
+    private Task<bool> HasStayAsync(Guid listingId, DateOnly checkIn, DateOnly checkOut, Guid? exceptId, CancellationToken cancellationToken) =>
         _dbContext.StayRequests.AnyAsync(
             r => r.ListingId == listingId && r.Id != exceptId && r.Status == StayRequestStatus.Accepted &&
                  r.CheckIn < checkOut && checkIn < r.CheckOut,

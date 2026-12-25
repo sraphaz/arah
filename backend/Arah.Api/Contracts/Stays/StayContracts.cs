@@ -30,7 +30,16 @@ public sealed record StayPersonResponse(Guid UserId, string DisplayName);
 
 public sealed record StayBookedRangeResponse(DateOnly CheckIn, DateOnly CheckOut);
 
-/// <summary>Uma hospedagem como a pessoa vê. <c>Booked</c> traz só as datas ocupadas (vazio na lista).</summary>
+/// <summary>Bloquear um período: da noite de <c>From</c> até <c>To</c>, o primeiro dia livre (datas, AAAA-MM-DD).</summary>
+public sealed record BlockStayDatesRequest(DateOnly From, DateOnly To);
+
+/// <summary>Um período bloqueado por quem hospeda; <c>To</c> é o primeiro dia livre.</summary>
+public sealed record StayBlockResponse(Guid Id, DateOnly From, DateOnly To);
+
+/// <summary>
+/// Uma hospedagem como a pessoa vê. <c>Booked</c> traz só as datas ocupadas, por estadia ou por bloqueio
+/// (vazio na lista). <c>Blocks</c> diz quais são os bloqueios e só vem no detalhe, para quem hospeda.
+/// </summary>
 public sealed record StayListingResponse(
     Guid Id,
     Guid TerritoryId,
@@ -49,7 +58,8 @@ public sealed record StayListingResponse(
     long CleaningFeeCents,
     bool InstantBook,
     string? CheckInInstructions,
-    IReadOnlyList<MediaItemResponse>? Media = null);
+    IReadOnlyList<MediaItemResponse>? Media = null,
+    IReadOnlyList<StayBlockResponse>? Blocks = null);
 
 public sealed record ListStayListingsResponse(IReadOnlyList<StayListingResponse> Items, bool HasMore);
 

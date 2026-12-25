@@ -109,6 +109,48 @@ public sealed class InMemoryStayRepository : IStayRepository
         }
     }
 
+    public Task<IReadOnlyList<StayBlock>> ListBlocksAsync(Guid listingId, DateOnly? fromDate, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            IReadOnlyList<StayBlock> list = _store.StayBlocks
+                .Where(b => b.ListingId == listingId && (fromDate is null || b.To > fromDate))
+                .OrderBy(b => b.From)
+                .ToList();
+            return Task.FromResult(list);
+        }
+    }
+
+    public Task<StayChangeOutcome> TryBlockAsync(StayBlock block, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            if (_store.StayListings.All(l => l.Id != block.ListingId))
+            {
+                return Task.FromResult(StayChangeOutcome.NotAllowed);
+            }
+
+            if (HasStay(block.ListingId, block.From, block.To, exceptId: null))
+            {
+                return Task.FromResult(StayChangeOutcome.DatesTaken);
+            }
+
+            var overlapping = _store.StayBlocks.Where(b => b.ListingId == block.ListingId && b.Overlaps(block.From, block.To)).ToList();
+            _store.StayBlocks.RemoveAll(overlapping.Contains);
+            _store.StayBlocks.Add(block.Merge(overlapping));
+            return Task.FromResult(StayChangeOutcome.Done);
+        }
+    }
+
+    public Task<StayChangeOutcome> TryUnblockAsync(Guid listingId, Guid blockId, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            var removed = _store.StayBlocks.RemoveAll(b => b.Id == blockId && b.ListingId == listingId);
+            return Task.FromResult(removed == 0 ? StayChangeOutcome.NotAllowed : StayChangeOutcome.Done);
+        }
+    }
+
     public Task<StayRequest?> GetRequestAsync(Guid requestId, CancellationToken cancellationToken)
     {
         lock (Gate)
@@ -217,6 +259,10 @@ public sealed class InMemoryStayRepository : IStayRepository
     }
 
     private bool Taken(Guid listingId, DateOnly checkIn, DateOnly checkOut, Guid? exceptId) =>
+        HasStay(listingId, checkIn, checkOut, exceptId) ||
+        _store.StayBlocks.Any(b => b.ListingId == listingId && b.Overlaps(checkIn, checkOut));
+
+    private bool HasStay(Guid listingId, DateOnly checkIn, DateOnly checkOut, Guid? exceptId) =>
         _store.StayRequests.Any(r => r.ListingId == listingId && r.Id != exceptId &&
                                      r.Status == StayRequestStatus.Accepted && r.Overlaps(checkIn, checkOut));
 }

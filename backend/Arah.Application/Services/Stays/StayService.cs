@@ -20,12 +20,16 @@ public sealed record StayListingInput(
     bool InstantBook = false,
     string? CheckInInstructions = null);
 
-/// <summary>Uma hospedagem como a pessoa vê: com o nome de quem hospeda e as datas já ocupadas.</summary>
+/// <summary>
+/// Uma hospedagem como a pessoa vê: com o nome de quem hospeda e as noites ocupadas, por estadia ou por
+/// bloqueio, sem distinguir. <c>Blocks</c> diz quais são os bloqueios, só para quem hospeda.
+/// </summary>
 public sealed record StayListingView(
     StayListing Listing,
     string HostDisplayName,
     bool IsHost,
-    IReadOnlyList<StayBookedRange> Booked);
+    IReadOnlyList<StayBookedRange> Booked,
+    IReadOnlyList<StayBlock>? Blocks = null);
 
 /// <summary>Um pedido de estadia com os nomes das partes e o título da hospedagem.</summary>
 public sealed record StayRequestView(
@@ -45,7 +49,7 @@ public sealed record StayRequestPage(IReadOnlyList<StayRequestView> Items, bool 
 /// Hospedagem no território (FASE18), 1ª entrega. Morador verificado anuncia uma acomodação com
 /// preço por noite; membros do território pedem uma estadia com datas e número de pessoas; quem
 /// hospeda aceita ou recusa; qualquer das partes cancela. Estadias aceitas ocupam as noites na
-/// agenda. O pagamento é combinado direto com quem hospeda (Pix, dinheiro); a cobrança pela
+/// agenda, e quem hospeda também bloqueia períodos. O pagamento é combinado direto com quem hospeda (Pix, dinheiro); a cobrança pela
 /// plataforma entra quando o gateway de pagamento estiver ligado.
 /// </summary>
 public sealed class StayService
@@ -54,6 +58,9 @@ public sealed class StayService
 
     /// <summary>Até quantos dias à frente dá para pedir.</summary>
     public const int MaxDaysAhead = 365;
+
+    /// <summary>Até quantas noites cabem num bloqueio.</summary>
+    public const int MaxBlockedNights = 365;
 
     private const int MaxOffset = 5_000;
 
@@ -120,15 +127,10 @@ public sealed class StayService
         StayListingInput input,
         CancellationToken cancellationToken)
     {
-        var listing = await _stays.GetListingAsync(listingId, cancellationToken);
-        if (listing is null || !await CanSeeAsync(userId, listing, cancellationToken))
+        var (listing, failure) = await HostListingAsync(userId, listingId, cancellationToken);
+        if (listing is null)
         {
-            return CommunityResult<StayListingView>.Fail(CommunityError.NotFound, "Stay not found.");
-        }
-
-        if (listing.HostUserId != userId)
-        {
-            return CommunityResult<StayListingView>.Fail(CommunityError.Forbidden, "Only the host can edit.");
+            return failure!;
         }
 
         try
@@ -157,15 +159,10 @@ public sealed class StayService
         StayListingStatus status,
         CancellationToken cancellationToken)
     {
-        var listing = await _stays.GetListingAsync(listingId, cancellationToken);
-        if (listing is null || !await CanSeeAsync(userId, listing, cancellationToken))
+        var (listing, failure) = await HostListingAsync(userId, listingId, cancellationToken);
+        if (listing is null)
         {
-            return CommunityResult<StayListingView>.Fail(CommunityError.NotFound, "Stay not found.");
-        }
-
-        if (listing.HostUserId != userId)
-        {
-            return CommunityResult<StayListingView>.Fail(CommunityError.Forbidden, "Only the host can change the status.");
+            return failure!;
         }
 
         if (!Enum.IsDefined(status))
@@ -231,6 +228,61 @@ public sealed class StayService
     }
 
     /// <summary>
+    /// Deixa indisponíveis as noites de <paramref name="from"/> a <paramref name="to"/> (o primeiro dia livre).
+    /// Só quem hospeda. Noites com estadia aceita não podem ser bloqueadas; pedidos que esperam resposta
+    /// continuam na lista, mas não podem ser aceitos enquanto o período estiver bloqueado.
+    /// </summary>
+    public async Task<CommunityResult<StayListingView>> BlockDatesAsync(
+        Guid userId,
+        Guid listingId,
+        DateOnly from,
+        DateOnly to,
+        CancellationToken cancellationToken)
+    {
+        var (listing, failure) = await HostListingAsync(userId, listingId, cancellationToken);
+        if (listing is null)
+        {
+            return failure!;
+        }
+
+        if (!IsInBookingWindow(from))
+        {
+            return CommunityResult<StayListingView>.Fail(CommunityError.Invalid, $"The blocked period must start within the next {MaxDaysAhead} days.");
+        }
+
+        if (to <= from || to.DayNumber - from.DayNumber > MaxBlockedNights)
+        {
+            return CommunityResult<StayListingView>.Fail(CommunityError.Invalid, $"A blocked period must have 1 to {MaxBlockedNights} nights.");
+        }
+
+        var outcome = await _stays.TryBlockAsync(new StayBlock(Guid.NewGuid(), listingId, from, to, DateTime.UtcNow), cancellationToken);
+        return outcome switch
+        {
+            StayChangeOutcome.Done => CommunityResult<StayListingView>.Ok(await ViewAsync(userId, listing, cancellationToken)),
+            StayChangeOutcome.DatesTaken => CommunityResult<StayListingView>.Fail(CommunityError.Conflict, "There is an accepted stay on these dates."),
+            _ => CommunityResult<StayListingView>.Fail(CommunityError.NotFound, "Stay not found.")
+        };
+    }
+
+    /// <summary>Libera um período bloqueado. Só quem hospeda.</summary>
+    public async Task<CommunityResult<StayListingView>> UnblockDatesAsync(
+        Guid userId,
+        Guid listingId,
+        Guid blockId,
+        CancellationToken cancellationToken)
+    {
+        var (listing, failure) = await HostListingAsync(userId, listingId, cancellationToken);
+        if (listing is null)
+        {
+            return failure!;
+        }
+
+        return await _stays.TryUnblockAsync(listingId, blockId, cancellationToken) == StayChangeOutcome.Done
+            ? CommunityResult<StayListingView>.Ok(await ViewAsync(userId, listing, cancellationToken))
+            : CommunityResult<StayListingView>.Fail(CommunityError.NotFound, "Blocked period not found.");
+    }
+
+    /// <summary>
     /// Pede uma estadia. Precisa ser membro do território, não ser quem hospeda, não ter sido
     /// bloqueado por quem hospeda, respeitar o mínimo de noites e a capacidade, e as datas precisam
     /// estar livres. Quem hospeda é avisado.
@@ -265,9 +317,7 @@ public sealed class StayService
             return CommunityResult<StayRequestView>.Fail(CommunityError.Forbidden, "You cannot request this stay.");
         }
 
-        // Tolerância de um dia para quem está atrás do UTC (ex.: Brasil à noite).
-        var today = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1);
-        if (checkIn < today || checkIn > today.AddDays(MaxDaysAhead))
+        if (!IsInBookingWindow(checkIn))
         {
             return CommunityResult<StayRequestView>.Fail(CommunityError.Invalid, $"Check-in must be within the next {MaxDaysAhead} days.");
         }
@@ -500,13 +550,39 @@ public sealed class StayService
         return await GetRequestAsync(userId, requestId, cancellationToken);
     }
 
-    private async Task<StayListingView> ViewAsync(Guid userId, StayListing listing, CancellationToken cancellationToken, bool withBooked = true)
+    /// <summary>A hospedagem, se quem pede é quem hospeda; senão, a recusa (404 para quem nem a vê).</summary>
+    private async Task<(StayListing? Listing, CommunityResult<StayListingView>? Failure)> HostListingAsync(
+        Guid userId,
+        Guid listingId,
+        CancellationToken cancellationToken)
+    {
+        var listing = await _stays.GetListingAsync(listingId, cancellationToken);
+        if (listing is null || !await CanSeeAsync(userId, listing, cancellationToken))
+        {
+            return (null, CommunityResult<StayListingView>.Fail(CommunityError.NotFound, "Stay not found."));
+        }
+
+        return listing.HostUserId == userId
+            ? (listing, null)
+            : (null, CommunityResult<StayListingView>.Fail(CommunityError.Forbidden, "Only the host can change this stay."));
+    }
+
+    /// <summary>Ontem, no UTC: um dia de tolerância para quem está atrás dele (ex.: Brasil à noite).</summary>
+    private static DateOnly FirstOpenDay() => DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1);
+
+    private static bool IsInBookingWindow(DateOnly day) => day >= FirstOpenDay() && day <= FirstOpenDay().AddDays(MaxDaysAhead);
+
+    private async Task<StayListingView> ViewAsync(Guid userId, StayListing listing, CancellationToken cancellationToken)
     {
         var host = await _users.GetByIdAsync(listing.HostUserId, cancellationToken);
-        var booked = withBooked
-            ? await _stays.ListBookedAsync(listing.Id, DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1), cancellationToken)
-            : Array.Empty<StayBookedRange>();
-        return new StayListingView(listing, host?.DisplayName ?? string.Empty, listing.HostUserId == userId, booked);
+        var isHost = listing.HostUserId == userId;
+        var stays = await _stays.ListBookedAsync(listing.Id, FirstOpenDay(), cancellationToken);
+        var blocks = await _stays.ListBlocksAsync(listing.Id, FirstOpenDay(), cancellationToken);
+        var booked = stays
+            .Concat(blocks.Select(b => new StayBookedRange(b.From, b.To)))
+            .OrderBy(r => r.CheckIn)
+            .ToList();
+        return new StayListingView(listing, host?.DisplayName ?? string.Empty, isHost, booked, isHost ? blocks : null);
     }
 
     private async Task<StayRequestView> RequestViewAsync(Guid userId, StayRequest request, CancellationToken cancellationToken) =>

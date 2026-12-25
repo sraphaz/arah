@@ -12,7 +12,7 @@ public enum StayChangeOutcome
     /// <summary>O pedido ou a hospedagem não estava mais no estado esperado.</summary>
     NotAllowed,
 
-    /// <summary>As datas cruzam com uma estadia já aceita.</summary>
+    /// <summary>As datas cruzam com uma estadia já aceita ou com um período bloqueado por quem hospeda.</summary>
     DatesTaken,
 
     /// <summary>A pessoa já tem um pedido esperando resposta nesta hospedagem.</summary>
@@ -25,12 +25,12 @@ public enum StayChangeOutcome
 /// </summary>
 public sealed record StayChange(StayChangeOutcome Outcome, OutboxMessage? MessageToEnqueue);
 
-/// <summary>Uma estadia aceita, só com as datas (para mostrar a agenda sem expor quem vem).</summary>
+/// <summary>Noites ocupadas, só com as datas (para mostrar a agenda sem expor quem vem nem o que foi bloqueio).</summary>
 public sealed record StayBookedRange(DateOnly CheckIn, DateOnly CheckOut);
 
 /// <summary>
-/// Hospedagens do território e os pedidos de estadia (FASE18). Pedir, aceitar, recusar e cancelar
-/// travam a hospedagem, conferem as datas e gravam o aviso na mesma transação: dois pedidos
+/// Hospedagens do território e os pedidos de estadia (FASE18). Pedir, aceitar, recusar, cancelar e
+/// bloquear datas travam a hospedagem, conferem as datas e gravam o aviso na mesma transação: dois pedidos
 /// aceitos nunca ocupam as mesmas noites, e o aviso não se perde se o pedido cair no meio.
 /// </summary>
 public interface IStayRepository
@@ -64,6 +64,21 @@ public interface IStayRepository
     /// <summary>Estadias aceitas da hospedagem que ainda não terminaram em <paramref name="fromDate"/>.</summary>
     Task<IReadOnlyList<StayBookedRange>> ListBookedAsync(Guid listingId, DateOnly fromDate, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Períodos bloqueados por quem hospeda que ainda não terminaram em <paramref name="fromDate"/>
+    /// (todos, sem a data).
+    /// </summary>
+    Task<IReadOnlyList<StayBlock>> ListBlocksAsync(Guid listingId, DateOnly? fromDate, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Bloqueia o período se nenhuma estadia aceita o cruza (senão, <see cref="StayChangeOutcome.DatesTaken"/>).
+    /// Bloqueios que ele cruza viram um só (<see cref="StayBlock.Merge"/>).
+    /// </summary>
+    Task<StayChangeOutcome> TryBlockAsync(StayBlock block, CancellationToken cancellationToken);
+
+    /// <summary>Libera um período bloqueado. <see cref="StayChangeOutcome.NotAllowed"/> quando ele não existe mais.</summary>
+    Task<StayChangeOutcome> TryUnblockAsync(Guid listingId, Guid blockId, CancellationToken cancellationToken);
+
     Task<StayRequest?> GetRequestAsync(Guid requestId, CancellationToken cancellationToken);
 
     /// <summary>Pedidos que a pessoa fez (como hóspede) ou recebeu (como quem hospeda), mais recentes primeiro.</summary>
@@ -76,8 +91,8 @@ public interface IStayRepository
         CancellationToken cancellationToken);
 
     /// <summary>
-    /// Cria o pedido se a hospedagem estiver ativa, as datas não cruzarem com uma estadia aceita e a
-    /// pessoa não tiver outro pedido esperando resposta nela.
+    /// Cria o pedido se a hospedagem estiver ativa, as datas não cruzarem com uma estadia aceita nem com
+    /// um período bloqueado e a pessoa não tiver outro pedido esperando resposta nela.
     /// </summary>
     Task<StayChange> TryCreateRequestAsync(
         StayRequest request,

@@ -204,6 +204,7 @@ public sealed class AccountDeletionCommunityTests
 
             listingId = Ok(await stays.CreateListingAsync(s.Leaving, s.TerritoryId,
                 new StayListingInput("Quarto", "Com janela", StayKind.PrivateRoom, 2, 10000, 1, null, StayListingStatus.Active), ct)).Listing.Id;
+            Ok(await stays.BlockDatesAsync(s.Leaving, listingId, Today.AddDays(20), Today.AddDays(25), ct));
             var neighborListing = Ok(await stays.CreateListingAsync(s.Neighbor, s.TerritoryId,
                 new StayListingInput("Casa", "Perto do mar", StayKind.WholeHome, 4, 20000, 1, null, StayListingStatus.Active), ct)).Listing.Id;
             guestRequestId = Ok(await stays.RequestAsync(s.Leaving, neighborListing, Today.AddDays(10), Today.AddDays(12), 1, null, ct)).Request.Id;
@@ -227,6 +228,8 @@ public sealed class AccountDeletionCommunityTests
             Assert.Equal(1, community.GetProperty("demandOffers").GetArrayLength());
             Assert.Equal(2, community.GetProperty("groupBuys").GetArrayLength());
             Assert.Equal(1, community.GetProperty("stayListings").GetArrayLength());
+            var blocked = Assert.Single(community.GetProperty("stayListings")[0].GetProperty("blocks").EnumerateArray());
+            Assert.Equal(Today.AddDays(20).ToString("yyyy-MM-dd"), blocked.GetProperty("from").GetString());
             Assert.Equal(1, community.GetProperty("stayRequests").GetArrayLength());
             Assert.Equal(1, community.GetProperty("courierProfiles").GetArrayLength());
             Assert.Equal(2, community.GetProperty("deliveries").GetArrayLength());
@@ -250,6 +253,7 @@ public sealed class AccountDeletionCommunityTests
 
             var stayRepo = sp.GetRequiredService<IStayRepository>();
             Assert.Equal(StayListingStatus.Paused, (await stayRepo.GetListingAsync(listingId, ct))!.Status);
+            Assert.Empty(await stayRepo.ListBlocksAsync(listingId, null, ct));
             Assert.Equal(StayRequestStatus.Cancelled, (await stayRepo.GetRequestAsync(guestRequestId, ct))!.Status);
 
             var deliveryRepo = sp.GetRequiredService<IDeliveryRepository>();

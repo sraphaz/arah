@@ -66,6 +66,16 @@ jobs:
             --verbosity normal \
             --filter "FullyQualifiedName~PostgresDemandRepositoryTests" \
             -- RunConfiguration.TreatNoTestsAsError=true
+      - name: Agenda da hospedagem com Postgres
+        env:
+          ARAH_TEST_POSTGRES: Host=localhost;Port=5432;Database=arah_test;Username=arah;Password=arah
+        run: |
+          dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj \
+            --no-build \
+            --configuration Release \
+            --verbosity normal \
+            --filter "FullyQualifiedName~PostgresStayRepositoryTests" \
+            -- RunConfiguration.TreatNoTestsAsError=true
       - name: Test BFF
         run: dotnet test backend/Tests/Arah.Tests.Bff/Arah.Tests.Bff.csproj --no-build --configuration Release --verbosity normal
       - name: Coverage summary

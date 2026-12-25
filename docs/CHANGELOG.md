@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Hospedagem: bloquear datas na agenda, na API (FASE18) (2026-12-25)
+
+- Quem hospeda bloqueia um período (`POST /api/v1/stays/{id}/blocks`, com `from` e `to`, o primeiro dia livre) e libera depois (`DELETE .../blocks/{blockId}`). As noites aparecem ocupadas para todos e não recebem pedido nem reserva automática; que foi bloqueio, só quem hospeda vê (`blocks` no detalhe).
+- Noites com estadia aceita não podem ser bloqueadas (409). Pedido que esperava resposta continua na lista, mas só pode ser aceito depois de liberar. Períodos que se cruzam viram um só.
+- Migração `AddStayBlocks`: tabela nova `stay_blocks`. Os bloqueios entram na exportação de dados e são apagados com a conta. A tela do app vem na próxima entrega.
+
 ### Adicionado — CI: escolha de ofertas testada num Postgres de verdade (FASE19) (2026-12-24)
 
 - O job `build-test` sobe um `postgres:16` descartável, aplica as migrações e roda `PostgresDemandRepositoryTests`: escolher uma oferta (com e sem contraproposta), pedido já fechado, falha entre as duas gravações, duas escolhas ao mesmo tempo e confirmação perdida. Sem `ARAH_TEST_POSTGRES`, esses testes são pulados.

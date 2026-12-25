@@ -1,5 +1,5 @@
 id: F18-hospedagem
-version: "1.1.0"
+version: "1.2.0"
 title: "FASE18 — Hospedagem no território (1ª entrega: anunciar, pedir, aprovar)"
 owner: backend
 status: active
@@ -10,7 +10,7 @@ intent: |
   compartilhado ou camping) com preço por noite, capacidade, mínimo de noites e regras. Membros
   do território pedem uma estadia com datas e número de pessoas; quem hospeda aceita ou recusa;
   qualquer das partes cancela antes da entrada. Estadias aceitas ocupam as noites na agenda e
-  nunca se cruzam. O pagamento é combinado direto com quem hospeda (Pix ou dinheiro): a cobrança
+  nunca se cruzam; quem hospeda também bloqueia períodos em que não recebe ninguém. O pagamento é combinado direto com quem hospeda (Pix ou dinheiro): a cobrança
   pela plataforma (escrow, split com limpeza e plataforma, liberação no check-in) entra quando o
   gateway de pagamento estiver ligado em produção. Endereço não aparece.
 
@@ -60,6 +60,18 @@ acceptance:
     then: "pedido no passado, longe demais, sem noites ou em hospedagem pausada é recusado"
     status: covered
     covered_by: "FullyQualifiedName~StayServiceTests.Requests_AreRefusedForThePastTooFarAheadOrAPausedStay"
+  - id: AC-F18-11
+    when: "Quando quem hospeda bloqueia um período na agenda"
+    then: "as noites aparecem ocupadas para todos e não recebem pedido nem reserva automática; só quem hospeda vê que é bloqueio e pode liberar; períodos que se cruzam viram um só; sair no dia em que o bloqueio começa ou entrar no dia em que ele termina não cruza"
+    status: covered
+    covered_by: "FullyQualifiedName~StayServiceTests.BlockedDates_|FullyQualifiedName~StaysApiTests.Host_BlocksAndFreesDates_AndGuestsOnlySeeThemTaken"
+    evidence: "PostgresStayRepositoryTests, no passo Agenda da hospedagem com Postgres do CI (o harness não tem banco)"
+  - id: AC-F18-12
+    when: "Quando o período a bloquear não pode ser bloqueado"
+    then: "com estadia aceita nas noites dá 409; fora dos próximos 365 dias, sem noites ou com mais de 365 dá 400; quem não hospeda recebe 403; pedido que já esperava resposta continua esperando, mas aceitar dá 409 enquanto o período estiver bloqueado"
+    status: covered
+    covered_by: "FullyQualifiedName~StayServiceTests.BlockingDates_KeepsAcceptedStays_AndHoldsPendingRequests|FullyQualifiedName~StayServiceTests.OnlyTheHost_BlocksDates_WithinTheCalendar"
+    evidence: "PostgresStayRepositoryTests.BlockAndBookingAtOnce_OnlyOneTakesTheNights (bloqueio e reserva ao mesmo tempo)"
 
 harness:
   commands:

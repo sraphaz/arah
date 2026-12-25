@@ -436,6 +436,78 @@ public sealed class StayServiceTests
         Assert.Single((await f.Service.GetListingAsync(host, listing.Id, CancellationToken.None)).Value!.Blocks!);
     }
 
+    // AC-F18-14
+    [Fact]
+    public async Task ExactPoint_IsForTheHostAndTheAcceptedGuest_UntilCheckOut()
+    {
+        var f = Create();
+        var host = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await MemberAsync(f, MembershipRole.Visitor);
+        var listing = await HostAsync(f, host);
+        var point = new StayPointInput(-23.7628, -45.6369, 800);
+
+        var marked = await f.Service.SetLocationAsync(host, listing.Id, point, CancellationToken.None);
+
+        Assert.True(marked.IsSuccess, marked.Message);
+        Assert.Equal((-23.7628, -45.6369, 800), (marked.Value!.Listing.Location!.Latitude, marked.Value.Listing.Location.Longitude, marked.Value.Listing.Location.RadiusMeters));
+        var asked = await f.Service.RequestAsync(ana, listing.Id, Today, Today.AddDays(2), 1, null, CancellationToken.None);
+        Assert.Null(asked.Value!.ExactLocation);
+        await f.Service.AcceptAsync(host, asked.Value.Request.Id, CancellationToken.None);
+        async Task<StayLocation?> SeenByGuestAsync() =>
+            (await f.Service.GetRequestAsync(ana, asked.Value.Request.Id, CancellationToken.None)).Value!.ExactLocation;
+        Assert.Equal(-23.7628, (await SeenByGuestAsync())!.Latitude);
+        await f.Service.CheckInAsync(ana, asked.Value.Request.Id, CancellationToken.None);
+        await f.Service.CheckOutAsync(ana, asked.Value.Request.Id, CancellationToken.None);
+        Assert.Null(await SeenByGuestAsync());
+    }
+
+    // AC-F18-14
+    [Fact]
+    public async Task Location_IsOnlyTheHosts_SurvivesEdits_AndTheRegionIsNotDrawnAgain()
+    {
+        var f = Create();
+        var host = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await MemberAsync(f, MembershipRole.Resident);
+        var listing = await HostAsync(f, host);
+        var point = new StayPointInput(-23.7628, -45.6369, 500);
+        Task<CommunityResult<StayListingView>> Mark(Guid who, StayPointInput? p) => f.Service.SetLocationAsync(who, listing.Id, p, CancellationToken.None);
+
+        Assert.Equal(CommunityError.Forbidden, (await Mark(ana, point)).Error);
+        Assert.Equal(CommunityError.Invalid, (await Mark(host, point with { Latitude = 95 })).Error);
+        Assert.Equal(CommunityError.Invalid, (await Mark(host, point with { Latitude = double.NaN })).Error);
+        Assert.Equal(CommunityError.Invalid, (await Mark(host, point with { RadiusMeters = 100 })).Error);
+        Assert.Equal(CommunityError.Invalid, (await Mark(host, point with { RadiusMeters = 5_000 })).Error);
+
+        var first = (await Mark(host, point)).Value!.Listing.Location;
+        Assert.Equal(first, (await Mark(host, point)).Value!.Listing.Location);
+        var edited = await f.Service.UpdateListingAsync(host, listing.Id, Input(price: 30_000), CancellationToken.None);
+        Assert.Equal(first, edited.Value!.Listing.Location);
+        Assert.NotEqual(first, (await Mark(host, point with { RadiusMeters = 1_000 })).Value!.Listing.Location);
+        Assert.Null((await Mark(host, null)).Value!.Listing.Location);
+    }
+
+    // AC-F18-15
+    [Fact]
+    public async Task SearchByArea_UsesTheRegion_NeverTheExactPoint()
+    {
+        var f = Create();
+        var host = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await MemberAsync(f, MembershipRole.Visitor);
+        var near = await HostAsync(f, host);
+        var far = await HostAsync(f, host);
+        await HostAsync(f, host); // sem ponto: só na lista
+        // Região sorteada longe do ponto de propósito.
+        var region = new StayLocation(-23.7600, -45.6300, 500, -23.7640, -45.6300);
+        await f.Repo.SetLocationAsync(near.Id, region, DateTime.UtcNow, CancellationToken.None);
+        await f.Repo.SetLocationAsync(far.Id, StayLocation.Mark(-22.59, -46.52, 500), DateTime.UtcNow, CancellationToken.None);
+        async Task<IEnumerable<Guid>> SearchAsync(StayArea? area) =>
+            (await f.Service.ListListingsAsync(ana, f.TerritoryId, false, 1, 20, CancellationToken.None, area)).Items.Select(i => i.Listing.Id);
+
+        Assert.Equal(near.Id, Assert.Single(await SearchAsync(new StayArea(-23.7650, -45.64, -23.7630, -45.62))));
+        Assert.Empty(await SearchAsync(new StayArea(-23.7610, -45.64, -23.7590, -45.62)));
+        Assert.Equal(3, (await SearchAsync(null)).Count());
+    }
+
     [Fact]
     public async Task Requests_AreRefusedForThePastTooFarAheadOrAPausedStay()
     {

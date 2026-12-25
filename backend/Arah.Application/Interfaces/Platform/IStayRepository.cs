@@ -44,19 +44,24 @@ public interface IStayRepository
     /// <summary>Muda só o status (pausar e reativar não sobrescrevem edições feitas em outro aparelho).</summary>
     Task<bool> SetListingStatusAsync(Guid listingId, StayListingStatus status, DateTime nowUtc, CancellationToken cancellationToken);
 
-    /// <summary>Grava os dados editáveis da hospedagem (título, preço, regras, status...).</summary>
+    /// <summary>Grava só o ponto no mapa e a região dele; null tira.</summary>
+    Task SetLocationAsync(Guid listingId, StayLocation? location, DateTime nowUtc, CancellationToken cancellationToken);
+
+    /// <summary>Grava os dados editáveis da hospedagem (título, preço, regras, status...), menos o ponto no mapa.</summary>
     Task UpdateListingAsync(StayListing listing, CancellationToken cancellationToken);
 
     /// <summary>
     /// Hospedagens ativas do território, mais recentes primeiro, sem as de
-    /// <paramref name="excludedHostIds"/> (filtradas antes de paginar).
+    /// <paramref name="excludedHostIds"/> (filtradas antes de paginar). Com <paramref name="area"/>, só as que têm o
+    /// centro da região ali: filtrar pelo ponto exato deixaria encontrá-lo encolhendo a área.
     /// </summary>
     Task<IReadOnlyList<StayListing>> ListActiveAsync(
         Guid territoryId,
         IReadOnlyCollection<Guid> excludedHostIds,
         int skip,
         int take,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken,
+        StayArea? area = null);
 
     /// <summary>Hospedagens de quem hospeda no território (qualquer status).</summary>
     Task<IReadOnlyList<StayListing>> ListByHostAsync(Guid territoryId, Guid hostUserId, int skip, int take, CancellationToken cancellationToken);

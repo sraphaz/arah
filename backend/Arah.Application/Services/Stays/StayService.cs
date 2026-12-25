@@ -20,6 +20,9 @@ public sealed record StayListingInput(
     bool InstantBook = false,
     string? CheckInInstructions = null);
 
+/// <summary>O ponto no mapa e o raio, em metros, da região que os outros veem.</summary>
+public sealed record StayPointInput(double Latitude, double Longitude, int RadiusMeters);
+
 /// <summary>
 /// Uma hospedagem como a pessoa vê: com o nome de quem hospeda e as noites ocupadas, por estadia ou por
 /// bloqueio, sem distinguir. <c>Blocks</c> diz quais são os bloqueios, só para quem hospeda.
@@ -39,7 +42,8 @@ public sealed record StayRequestView(
     string HostDisplayName,
     string GuestDisplayName,
     bool IsHost,
-    string? CheckInInstructions = null);
+    string? CheckInInstructions = null,
+    StayLocation? ExactLocation = null);
 
 public sealed record StayListingPage(IReadOnlyList<StayListingView> Items, bool HasMore);
 
@@ -175,14 +179,54 @@ public sealed class StayService
         return CommunityResult<StayListingView>.Ok(await ViewAsync(userId, fresh!, cancellationToken));
     }
 
-    /// <summary>Hospedagens ativas do território (só membros) ou as minhas (as que hospedo).</summary>
+    /// <summary>
+    /// Marca, muda ou tira (null) o ponto no mapa. Só quem hospeda. Tem caminho próprio para uma edição do anúncio,
+    /// inclusive de um app antigo, não apagar o ponto.
+    /// </summary>
+    public async Task<CommunityResult<StayListingView>> SetLocationAsync(
+        Guid userId,
+        Guid listingId,
+        StayPointInput? point,
+        CancellationToken cancellationToken)
+    {
+        var (listing, failure) = await HostListingAsync(userId, listingId, cancellationToken);
+        if (listing is null)
+        {
+            return failure!;
+        }
+
+        StayLocation? location = null;
+        try
+        {
+            if (point is not null)
+            {
+                location = listing.Location?.Remark(point.Latitude, point.Longitude, point.RadiusMeters)
+                    ?? StayLocation.Mark(point.Latitude, point.Longitude, point.RadiusMeters);
+            }
+        }
+        catch (ArgumentException ex)
+        {
+            return CommunityResult<StayListingView>.Fail(CommunityError.Invalid, ex.Message);
+        }
+
+        var now = DateTime.UtcNow;
+        await _stays.SetLocationAsync(listingId, location, now, cancellationToken);
+        listing.SetLocation(location, now);
+        return CommunityResult<StayListingView>.Ok(await ViewAsync(userId, listing, cancellationToken));
+    }
+
+    /// <summary>
+    /// Hospedagens ativas do território (só membros) ou as minhas (as que hospedo). Com <paramref name="area"/>, só as
+    /// que têm a região naquele pedaço do mapa; nas minhas, a área não filtra.
+    /// </summary>
     public async Task<StayListingPage> ListListingsAsync(
         Guid userId,
         Guid territoryId,
         bool mineOnly,
         int pageNumber,
         int pageSize,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        StayArea? area = null)
     {
         var (skip, size) = Page(pageNumber, pageSize);
         if (skip is null)
@@ -204,7 +248,7 @@ public sealed class StayService
 
             // Quem a pessoa bloqueou não aparece para ela (filtrado antes de paginar).
             var blocked = await _blocks.GetBlockedUserIdsAsync(userId, cancellationToken);
-            rows = await _stays.ListActiveAsync(territoryId, blocked.ToList(), skip.Value, size + 1, cancellationToken);
+            rows = await _stays.ListActiveAsync(territoryId, blocked.ToList(), skip.Value, size + 1, cancellationToken, area);
         }
 
         var page = rows.Take(size).ToList();
@@ -617,7 +661,8 @@ public sealed class StayService
                 listing is not null && listing.CheckInInstructions.Length > 0 &&
                 (r.HostUserId == userId || r.CanSeeCheckInInstructions(today))
                     ? listing.CheckInInstructions
-                    : null);
+                    : null,
+                r.HostUserId == userId || r.CanSeeExactLocation(today) ? listing?.Location : null);
         }).ToList();
     }
 

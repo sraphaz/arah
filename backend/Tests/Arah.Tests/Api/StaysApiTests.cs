@@ -79,6 +79,40 @@ public sealed class StaysApiTests
         Assert.Empty((await guestClient.GetFromJsonAsync<StayListingResponse>(url))!.Booked);
     }
 
+    // AC-F18-14 e AC-F18-15
+    [Fact]
+    public async Task Guests_NeverReceiveTheExactPoint_AndSearchByMapArea()
+    {
+        using var factory = new ApiFactory();
+        using var hostClient = factory.CreateClient();
+        using var guestClient = factory.CreateClient();
+        var territoryId = Guid.NewGuid();
+        await JoinAsync(factory, hostClient, territoryId, "stay-map-host", MembershipRole.Resident);
+        await JoinAsync(factory, guestClient, territoryId, "stay-map-guest", MembershipRole.Visitor);
+        var created = await hostClient.PostAsJsonAsync("api/v1/stays", new StayListingRequest(
+            territoryId, "Casa caiçara", null, "WholeHome", 4, 18_000, 1, null, null));
+        var url = $"api/v1/stays/{(await created.Content.ReadFromJsonAsync<StayListingResponse>())!.Id}";
+        var list = $"api/v1/stays?territoryId={territoryId}";
+
+        var marked = await hostClient.PutAsJsonAsync($"{url}/location", new StayLocationRequest(-23.762813, -45.636917));
+        var refused = await guestClient.PutAsJsonAsync($"{url}/location", new StayLocationRequest(-23.7, -45.6));
+
+        Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
+        Assert.Equal(new StayLocationResponse(-23.762813, -45.636917, 500, true),
+            (await marked.Content.ReadFromJsonAsync<StayListingResponse>())!.Location);
+        foreach (var path in new[] { url, list, $"{list}&south=-23.9&west=-45.8&north=-23.6&east=-45.5" })
+        {
+            var body = await guestClient.GetStringAsync(path);
+            Assert.Contains("\"isExact\":false", body);
+            Assert.DoesNotContain("-23.762813", body);
+            Assert.DoesNotContain("-45.636917", body);
+        }
+
+        Assert.Empty((await guestClient.GetFromJsonAsync<ListStayListingsResponse>($"{list}&south=-22.9&west=-46.8&north=-22.6&east=-46.5"))!.Items);
+        Assert.Equal(HttpStatusCode.BadRequest, (await guestClient.GetAsync($"{list}&south=-22.9")).StatusCode);
+        Assert.Null((await (await hostClient.DeleteAsync($"{url}/location")).Content.ReadFromJsonAsync<StayListingResponse>())!.Location);
+    }
+
     private static async Task JoinAsync(ApiFactory factory, HttpClient client, Guid territoryId, string externalId, MembershipRole role)
     {
         var login = await AuthTestHelper.LoginAndGetResponseAsync(client, "google", externalId);

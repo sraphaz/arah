@@ -44,6 +44,23 @@ public sealed class PostgresStayRepository : IStayRepository
         return changed == 1;
     }
 
+    public Task SetLocationAsync(Guid listingId, StayLocation? location, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        var (latitude, longitude, radius) = (location?.Latitude, location?.Longitude, location?.RadiusMeters);
+        var (regionLatitude, regionLongitude) = (location?.RegionLatitude, location?.RegionLongitude);
+        return _dbContext.StayListings
+            .Where(l => l.Id == listingId)
+            .ExecuteUpdateAsync(
+                set => set
+                    .SetProperty(l => l.Latitude, latitude)
+                    .SetProperty(l => l.Longitude, longitude)
+                    .SetProperty(l => l.RegionRadiusMeters, radius)
+                    .SetProperty(l => l.RegionLatitude, regionLatitude)
+                    .SetProperty(l => l.RegionLongitude, regionLongitude)
+                    .SetProperty(l => l.UpdatedAtUtc, nowUtc),
+                cancellationToken);
+    }
+
     public async Task UpdateListingAsync(StayListing listing, CancellationToken cancellationToken)
     {
         var record = await _dbContext.StayListings.FirstOrDefaultAsync(l => l.Id == listing.Id, cancellationToken);
@@ -71,12 +88,21 @@ public sealed class PostgresStayRepository : IStayRepository
         IReadOnlyCollection<Guid> excludedHostIds,
         int skip,
         int take,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        StayArea? area = null)
     {
         var excluded = excludedHostIds.ToList();
-        var records = await _dbContext.StayListings
+        var query = _dbContext.StayListings
             .AsNoTracking()
-            .Where(l => l.TerritoryId == territoryId && l.Status == StayListingStatus.Active && !excluded.Contains(l.HostUserId))
+            .Where(l => l.TerritoryId == territoryId && l.Status == StayListingStatus.Active && !excluded.Contains(l.HostUserId));
+        if (area is not null)
+        {
+            query = query.Where(l =>
+                l.RegionLatitude >= area.South && l.RegionLatitude <= area.North &&
+                l.RegionLongitude >= area.West && l.RegionLongitude <= area.East);
+        }
+
+        var records = await query
             .OrderByDescending(l => l.CreatedAtUtc)
             .ThenBy(l => l.Id)
             .Skip(skip)

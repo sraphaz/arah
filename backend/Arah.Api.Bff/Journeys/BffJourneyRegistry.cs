@@ -7,6 +7,8 @@
 /// (<see cref="Arah.Bff.Services.JourneyApiProxy.ForwardedFor"/>): a API usa esse IP para os
 /// limites de uso de quem não está logado (com RateLimiting:TrustForwardedFor e o BFF em
 /// RateLimiting:TrustedProxies).
+/// Nos logs, a consulta de toda jornada aparece sem os valores, fora paginação, escopo e território
+/// (<see cref="Arah.Bff.Services.LogRedaction"/>): eles dizem onde a pessoa está e o que procura.
 /// </summary>
 public static class BffJourneyRegistry
 {
@@ -110,7 +112,7 @@ public static class BffJourneyRegistry
     public const string Projects = "projects";
     /// <summary>Compra coletiva (api/v1/group-buys): entrar, sair, fechar e cancelar.</summary>
     public const string GroupBuys = "group-buys";
-    /// <summary>Hospedagem (api/v1/stays): anunciar, pedir estadia, aceitar, recusar e cancelar.</summary>
+    /// <summary>Hospedagem (api/v1/stays): anunciar, marcar no mapa, buscar por área, datas e pessoas, pedir estadia, aceitar, recusar e cancelar.</summary>
     public const string Stays = "stays";
 
     /// <summary>Jornada da inteligência territorial (TI-3): alertas com fonte, detalhe com linha do tempo, atualizações da curadoria.</summary>

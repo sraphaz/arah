@@ -63,8 +63,8 @@ public sealed class JourneyProxyMiddleware
 
         // Sanitize user- and API-derived values before logging (log injection)
         var methodForLog = SanitizeForLog(method);
-        var pathForLog = SanitizeForLog(pathAndQuery);
-        var uriForLog = SanitizeForLog(forwardUri);
+        var pathForLog = SanitizeForLog(LogRedaction.Query(pathAndQuery));
+        var uriForLog = SanitizeForLog(LogRedaction.Query(forwardUri));
         var correlationIdForLog = SanitizeForLog(correlationId);
 
         if (opts.LogForwardToApi)

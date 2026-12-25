@@ -38,7 +38,7 @@ public sealed class BffRequestLoggingMiddleware
         var stopwatch = Stopwatch.StartNew();
         var method = context.Request.Method;
         var path = context.Request.Path.Value ?? "/";
-        var query = context.Request.QueryString.Value ?? "";
+        var query = LogRedaction.Query(context.Request.QueryString.Value);
         var correlationId = context.Items[CorrelationIdMiddleware.CorrelationIdItemKey]?.ToString() ?? "unknown";
         var contentLength = context.Request.ContentLength ?? 0;
 

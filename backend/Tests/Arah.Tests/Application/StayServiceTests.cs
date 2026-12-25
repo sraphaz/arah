@@ -463,6 +463,18 @@ public sealed class StayServiceTests
 
     // AC-F18-14
     [Fact]
+    public void ExactPoint_ExpiresOnTheDayAfterCheckOut_EvenIfNobodyRecordsIt()
+    {
+        var now = DateTime.UtcNow;
+        var request = new StayRequest(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(),
+            Today, Today.AddDays(2), 1, "", 18_000, StayRequestStatus.Accepted, now, now);
+
+        Assert.True(request.CanSeeExactLocation(Today.AddDays(2)));
+        Assert.False(request.CanSeeExactLocation(Today.AddDays(3)));
+    }
+
+    // AC-F18-14
+    [Fact]
     public async Task Location_IsOnlyTheHosts_SurvivesEdits_AndTheRegionIsNotDrawnAgain()
     {
         var f = Create();
@@ -557,14 +569,16 @@ public sealed class StayServiceTests
     [Fact]
     public void Search_RefusesHalfDatesTooManyNightsAndImpossibleGroups()
     {
-        Assert.Null(StaySearch.Create(null, null, null, null).Error);
-        Assert.Null(StaySearch.Create(null, Today, Today.AddDays(60), 30).Error);
-        Assert.NotNull(StaySearch.Create(null, Today, null, null).Error);
-        Assert.NotNull(StaySearch.Create(null, null, Today, null).Error);
-        Assert.NotNull(StaySearch.Create(null, Today, Today, null).Error);
-        Assert.NotNull(StaySearch.Create(null, Today, Today.AddDays(61), null).Error);
-        Assert.NotNull(StaySearch.Create(null, null, null, 0).Error);
-        Assert.NotNull(StaySearch.Create(null, null, null, 31).Error);
+        Assert.Null(StaySearch.Create(null, null, null, null, Today).Error);
+        Assert.Null(StaySearch.Create(null, Today, Today.AddDays(60), 30, Today).Error);
+        Assert.NotNull(StaySearch.Create(null, Today, null, null, Today).Error);
+        Assert.Null(StaySearch.Create(null, Today.AddDays(-1), Today.AddDays(1), null, Today).Error);
+        Assert.NotNull(StaySearch.Create(null, Today.AddDays(-2), Today.AddDays(1), null, Today).Error);
+        Assert.NotNull(StaySearch.Create(null, null, Today, null, Today).Error);
+        Assert.NotNull(StaySearch.Create(null, Today, Today, null, Today).Error);
+        Assert.NotNull(StaySearch.Create(null, Today, Today.AddDays(61), null, Today).Error);
+        Assert.NotNull(StaySearch.Create(null, null, null, 0, Today).Error);
+        Assert.NotNull(StaySearch.Create(null, null, null, 31, Today).Error);
     }
 
     [Fact]

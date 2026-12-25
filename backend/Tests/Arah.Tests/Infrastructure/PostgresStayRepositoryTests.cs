@@ -172,6 +172,26 @@ public sealed class PostgresStayRepositoryTests
     }
 
     [SkippableFact]
+    public async Task WaitingRequest_IsAcceptedOnlyAfterTheDatesAreFreed_AndThenChecksIn()
+    {
+        var (listing, guest) = await ArrangeAsync();
+        var now = DateTime.UtcNow;
+        var request = new StayRequest(Guid.NewGuid(), listing.Id, listing.TerritoryId, listing.HostUserId, guest, From, From.AddDays(2), 1, "",
+            listing.NightlyPriceCents, StayRequestStatus.Pending, now, now);
+        await using var context = PostgresDatabase.CreateSharedContext();
+        var repository = new PostgresStayRepository(context);
+        async Task<StayChangeOutcome> AcceptAsync() => (await repository.TryMoveRequestAsync(
+            request.Id, StayRequestStatus.Pending, StayRequestStatus.Accepted, now, _ => null, CancellationToken.None)).Outcome;
+        Assert.Equal(StayChangeOutcome.Done, (await repository.TryCreateRequestAsync(request, _ => null, CancellationToken.None)).Outcome);
+        await BlockAsync(listing, From.AddDays(1), From.AddDays(3));
+
+        Assert.Equal(StayChangeOutcome.DatesTaken, await AcceptAsync());
+        await repository.ClearBlocksAsync(listing.Id, CancellationToken.None);
+        Assert.Equal(StayChangeOutcome.Done, await AcceptAsync());
+        Assert.Equal(StayChangeOutcome.Done, (await repository.TryCheckInAsync(request.Id, now, _ => null, CancellationToken.None)).Outcome);
+    }
+
+    [SkippableFact]
     public async Task BlockAndBookingAtOnce_OnlyOneTakesTheNights()
     {
         var (listing, guest) = await ArrangeAsync();

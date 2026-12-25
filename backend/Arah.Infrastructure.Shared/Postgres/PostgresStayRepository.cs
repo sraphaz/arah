@@ -123,9 +123,9 @@ public sealed class PostgresStayRepository : IStayRepository
 
     public async Task<StayChangeOutcome> TryBlockAsync(StayBlock block, CancellationToken cancellationToken)
     {
-        var change = await InTransactionAsync(async () =>
+        var change = await InTransactionAsync(ListingRow(block.ListingId), async () =>
         {
-            if (await LockListingAsync(block.ListingId, cancellationToken) is null)
+            if (await ListingStatusAsync(block.ListingId, cancellationToken) is null)
             {
                 return new StayChange(StayChangeOutcome.NotAllowed, null);
             }
@@ -152,10 +152,9 @@ public sealed class PostgresStayRepository : IStayRepository
 
     public async Task<StayChangeOutcome> TryUnblockAsync(Guid listingId, Guid blockId, CancellationToken cancellationToken)
     {
-        var change = await InTransactionAsync(async () =>
+        // Travada também aqui: liberar no meio de um bloqueio que junta períodos não se perde.
+        var change = await InTransactionAsync(ListingRow(listingId), async () =>
         {
-            // Travada também aqui: liberar no meio de um bloqueio que junta períodos não se perde.
-            await LockListingAsync(listingId, cancellationToken);
             var removed = await _dbContext.StayBlocks
                 .Where(b => b.Id == blockId && b.ListingId == listingId)
                 .ExecuteDeleteAsync(cancellationToken);
@@ -165,10 +164,9 @@ public sealed class PostgresStayRepository : IStayRepository
     }
 
     public Task ClearBlocksAsync(Guid listingId, CancellationToken cancellationToken) =>
-        InTransactionAsync(async () =>
+        // Com a hospedagem travada, um bloqueio em andamento termina antes e sai junto.
+        InTransactionAsync(ListingRow(listingId), async () =>
         {
-            // Com a hospedagem travada, um bloqueio em andamento termina antes e sai junto.
-            await LockListingAsync(listingId, cancellationToken);
             await _dbContext.StayBlocks.Where(b => b.ListingId == listingId).ExecuteDeleteAsync(cancellationToken);
             return new StayChange(StayChangeOutcome.Done, null);
         }, cancellationToken);
@@ -202,10 +200,9 @@ public sealed class PostgresStayRepository : IStayRepository
         StayRequest request,
         Func<StayRequest, OutboxMessage?> buildNotification,
         CancellationToken cancellationToken) =>
-        InTransactionAsync(async () =>
+        InTransactionAsync(ListingRow(request.ListingId), async () =>
         {
-            var status = await LockListingAsync(request.ListingId, cancellationToken);
-            if (status != StayListingStatus.Active)
+            if (await ListingStatusAsync(request.ListingId, cancellationToken) != StayListingStatus.Active)
             {
                 return new StayChange(StayChangeOutcome.NotAllowed, null);
             }
@@ -242,7 +239,8 @@ public sealed class PostgresStayRepository : IStayRepository
         DateTime nowUtc,
         Func<StayRequest, OutboxMessage?> buildNotification,
         CancellationToken cancellationToken) =>
-        InTransactionAsync(async () =>
+        // Trava a hospedagem: dois aceites das mesmas noites nunca passam juntos.
+        InTransactionAsync(ListingRowOf(requestId), async () =>
         {
             var current = await GetRequestAsync(requestId, cancellationToken);
             if (current is null)
@@ -250,8 +248,6 @@ public sealed class PostgresStayRepository : IStayRepository
                 return new StayChange(StayChangeOutcome.NotAllowed, null);
             }
 
-            // Trava a hospedagem: dois aceites das mesmas noites nunca passam juntos.
-            await LockListingAsync(current.ListingId, cancellationToken);
             if (to == StayRequestStatus.Accepted &&
                 await TakenAsync(current.ListingId, current.CheckIn, current.CheckOut, current.Id, cancellationToken))
             {
@@ -274,7 +270,7 @@ public sealed class PostgresStayRepository : IStayRepository
         }, cancellationToken);
 
     public Task<StayChange> TryCheckInAsync(Guid requestId, DateTime nowUtc, Func<StayRequest, OutboxMessage?> buildNotification, CancellationToken cancellationToken) =>
-        InTransactionAsync(async () =>
+        InTransactionAsync(RequestRow(requestId), async () =>
         {
             var changed = await _dbContext.StayRequests
                 .Where(r => r.Id == requestId && r.Status == StayRequestStatus.Accepted && r.CheckedInAtUtc == null)
@@ -283,7 +279,7 @@ public sealed class PostgresStayRepository : IStayRepository
         }, cancellationToken);
 
     public Task<StayChange> TryCheckOutAsync(Guid requestId, DateTime nowUtc, Func<StayRequest, OutboxMessage?> buildNotification, CancellationToken cancellationToken) =>
-        InTransactionAsync(async () =>
+        InTransactionAsync(RequestRow(requestId), async () =>
         {
             var changed = await _dbContext.StayRequests
                 .Where(r => r.Id == requestId && r.Status == StayRequestStatus.Accepted && r.CheckedInAtUtc != null && r.CheckedOutAtUtc == null)
@@ -303,11 +299,18 @@ public sealed class PostgresStayRepository : IStayRepository
         return new StayChange(StayChangeOutcome.Done, null);
     }
 
-    /// <summary>Roda numa transação própria (ou na já aberta) e só confirma quando o desfecho é Done.</summary>
-    private async Task<StayChange> InTransactionAsync(Func<Task<StayChange>> work, CancellationToken cancellationToken)
+    /// <summary>
+    /// Roda numa transação própria (ou na já aberta), com <paramref name="rowToLock"/> travada, e só confirma
+    /// quando o desfecho é Done.
+    /// </summary>
+    private async Task<StayChange> InTransactionAsync(
+        FormattableString rowToLock,
+        Func<Task<StayChange>> work,
+        CancellationToken cancellationToken)
     {
         if (_dbContext.Database.CurrentTransaction is not null)
         {
+            await _dbContext.Database.ExecuteSqlInterpolatedAsync(rowToLock, cancellationToken);
             return await work();
         }
 
@@ -316,6 +319,8 @@ public sealed class PostgresStayRepository : IStayRepository
         return await strategy.ExecuteAsync(async () =>
         {
             await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
+            // Antes de conferir a tentativa anterior: se ela ainda estiver confirmando, a trava espera o fim.
+            await _dbContext.Database.ExecuteSqlInterpolatedAsync(rowToLock, cancellationToken);
 
             // A tentativa anterior gravou e só a resposta do COMMIT se perdeu: vale o que ela fez. Refazer veria a
             // própria reserva como data ocupada, ou bloquearia de novo o que já foi liberado.
@@ -347,13 +352,20 @@ public sealed class PostgresStayRepository : IStayRepository
             .SqlQuery<bool>($"""SELECT COALESCE(txid_status({transaction}), '') = 'committed' AS "Value" """)
             .SingleAsync(cancellationToken);
 
-    private async Task<StayListingStatus?> LockListingAsync(Guid listingId, CancellationToken cancellationToken)
-    {
-        var rows = await _dbContext.Database
-            .SqlQuery<int>($"""SELECT l."Status" AS "Value" FROM stay_listings l WHERE l."Id" = {listingId} FOR UPDATE""")
-            .ToListAsync(cancellationToken);
-        return rows.Count == 0 ? null : (StayListingStatus)rows[0];
-    }
+    private static FormattableString ListingRow(Guid listingId) =>
+        $"""SELECT 1 FROM stay_listings WHERE "Id" = {listingId} FOR UPDATE""";
+
+    private static FormattableString ListingRowOf(Guid requestId) =>
+        $"""SELECT 1 FROM stay_listings WHERE "Id" = (SELECT "ListingId" FROM stay_requests WHERE "Id" = {requestId}) FOR UPDATE""";
+
+    private static FormattableString RequestRow(Guid requestId) =>
+        $"""SELECT 1 FROM stay_requests WHERE "Id" = {requestId} FOR UPDATE""";
+
+    private Task<StayListingStatus?> ListingStatusAsync(Guid listingId, CancellationToken cancellationToken) =>
+        _dbContext.StayListings
+            .Where(l => l.Id == listingId)
+            .Select(l => (StayListingStatus?)l.Status)
+            .SingleOrDefaultAsync(cancellationToken);
 
     private async Task<bool> TakenAsync(Guid listingId, DateOnly checkIn, DateOnly checkOut, Guid? exceptId, CancellationToken cancellationToken) =>
         await HasStayAsync(listingId, checkIn, checkOut, exceptId, cancellationToken) ||

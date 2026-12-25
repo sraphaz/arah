@@ -95,7 +95,11 @@ public sealed record GroupBuyExportData(
 
 public sealed record StayListingExportData(
     Guid Id, Guid TerritoryId, string Title, string Description, string Kind, long NightlyPriceCents,
-    string HouseRules, string CheckInInstructions, string Status, DateTime CreatedAtUtc);
+    string HouseRules, string CheckInInstructions, string Status, DateTime CreatedAtUtc,
+    IReadOnlyList<StayBlockExportData> Blocks);
+
+/// <summary>Período que a pessoa bloqueou na agenda; <c>To</c> é o primeiro dia livre.</summary>
+public sealed record StayBlockExportData(DateOnly From, DateOnly To, DateTime CreatedAtUtc);
 
 public sealed record StayRequestExportData(
     Guid Id, Guid ListingId, string Role, DateOnly CheckIn, DateOnly CheckOut, int Guests, string Message,

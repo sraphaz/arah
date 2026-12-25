@@ -56,5 +56,19 @@ public sealed partial class ArahDbContext
                 .HasForeignKey(r => r.GuestUserId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
+
+        modelBuilder.Entity<StayBlockRecord>(entity =>
+        {
+            entity.ToTable("stay_blocks");
+            entity.HasKey(b => b.Id);
+            entity.Property(b => b.From).HasColumnType("date");
+            entity.Property(b => b.To).HasColumnType("date");
+            entity.Property(b => b.CreatedAtUtc).HasColumnType("timestamp with time zone");
+            entity.HasIndex(b => new { b.ListingId, b.From });
+            entity.HasOne<StayListingRecord>()
+                .WithMany()
+                .HasForeignKey(b => b.ListingId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
     }
 }

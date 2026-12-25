@@ -84,8 +84,10 @@ public sealed class CommunityDataExporter
 
             foreach (var l in await AllAsync((skip, take) => _stays.ListByHostAsync(territoryId, userId, skip, take, ct)))
             {
+                var blocks = await _stays.ListBlocksAsync(l.Id, null, ct);
                 listings.Add(new StayListingExportData(l.Id, l.TerritoryId, l.Title, l.Description, l.Kind.ToString(),
-                    l.NightlyPriceCents, l.HouseRules, l.CheckInInstructions, l.Status.ToString(), l.CreatedAtUtc));
+                    l.NightlyPriceCents, l.HouseRules, l.CheckInInstructions, l.Status.ToString(), l.CreatedAtUtc,
+                    blocks.Select(b => new StayBlockExportData(b.From, b.To, b.CreatedAtUtc)).ToList()));
             }
 
             foreach (var asHost in new[] { false, true })

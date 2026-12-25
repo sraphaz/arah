@@ -43,3 +43,13 @@ public sealed class StayRequestRecord
     public DateTime CreatedAtUtc { get; set; }
     public DateTime UpdatedAtUtc { get; set; }
 }
+
+/// <summary>Período bloqueado por quem hospeda (tabela stay_blocks, FASE18).</summary>
+public sealed class StayBlockRecord
+{
+    public Guid Id { get; set; }
+    public Guid ListingId { get; set; }
+    public DateOnly From { get; set; }
+    public DateOnly To { get; set; }
+    public DateTime CreatedAtUtc { get; set; }
+}

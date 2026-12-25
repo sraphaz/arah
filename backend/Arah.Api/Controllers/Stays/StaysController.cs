@@ -116,6 +116,42 @@ public sealed class StaysController : ControllerBase
         return result.IsSuccess ? Ok(await ListingResponseAsync(result.Value!, cancellationToken)) : Failure(result.Error!.Value, result.Message);
     }
 
+    /// <summary>
+    /// Bloqueia um período na agenda (só quem hospeda): as noites aparecem ocupadas e não recebem pedidos. Períodos
+    /// que se cruzam viram um só. 409 se há estadia aceita nas datas.
+    /// </summary>
+    [HttpPost("{listingId:guid}/blocks")]
+    [EnableRateLimiting("write")]
+    [ProducesResponseType(typeof(StayListingResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<StayListingResponse>> BlockDates(
+        Guid listingId,
+        [FromBody] BlockStayDatesRequest request,
+        CancellationToken cancellationToken)
+    {
+        var userId = await UserIdAsync(cancellationToken);
+        if (userId is null) return Unauthorized();
+        var result = await _service.BlockDatesAsync(userId.Value, listingId, request.From, request.To, cancellationToken);
+        return result.IsSuccess ? Ok(await ListingResponseAsync(result.Value!, cancellationToken)) : Failure(result.Error!.Value, result.Message);
+    }
+
+    /// <summary>Libera um período bloqueado (só quem hospeda).</summary>
+    [HttpDelete("{listingId:guid}/blocks/{blockId:guid}")]
+    [EnableRateLimiting("write")]
+    [ProducesResponseType(typeof(StayListingResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<StayListingResponse>> UnblockDates(Guid listingId, Guid blockId, CancellationToken cancellationToken)
+    {
+        var userId = await UserIdAsync(cancellationToken);
+        if (userId is null) return Unauthorized();
+        var result = await _service.UnblockDatesAsync(userId.Value, listingId, blockId, cancellationToken);
+        return result.IsSuccess ? Ok(await ListingResponseAsync(result.Value!, cancellationToken)) : Failure(result.Error!.Value, result.Message);
+    }
+
     /// <summary>Pede uma estadia. Quem hospeda é avisado; 409 se as datas já estão ocupadas ou já há um pedido seu esperando.</summary>
     [HttpPost("{listingId:guid}/requests")]
     [EnableRateLimiting("write")]
@@ -287,7 +323,8 @@ public sealed class StaysController : ControllerBase
             l.CleaningFeeCents, l.InstantBook,
             // Instruções de chegada são privadas: no anúncio, só quem hospeda vê.
             v.IsHost ? l.CheckInInstructions : null,
-            MediaItemResponse.For(media, l.Id));
+            MediaItemResponse.For(media, l.Id),
+            v.Blocks?.Select(b => new StayBlockResponse(b.Id, b.From, b.To)).ToList());
     }
 
     private static StayRequestResponse ToResponse(StayRequestView v, IReadOnlyDictionary<Guid, IReadOnlyList<EntityMediaItem>> media)

@@ -829,6 +829,9 @@ public static class SharedMappers
             record.Guests, record.Message, record.NightlyPriceCents, record.Status, record.CreatedAtUtc, record.UpdatedAtUtc,
             record.CleaningFeeCents, record.CheckedInAtUtc, record.CheckedOutAtUtc);
 
+    public static StayBlock ToDomain(this StayBlockRecord record) =>
+        new(record.Id, record.ListingId, record.From, record.To, record.CreatedAtUtc);
+
     public static CommunityLedgerEntryRecord ToRecord(this Arah.Domain.Wallets.CommunityLedgerEntry e) => new()
     {
         Id = e.Id,

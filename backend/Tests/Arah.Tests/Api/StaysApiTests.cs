@@ -1,7 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
 using Arah.Api.Contracts.Stays;
+using Arah.Application.Interfaces;
+using Arah.Domain.Membership;
 using Arah.Tests.TestHelpers;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace Arah.Tests.Api;
@@ -43,5 +46,47 @@ public sealed class StaysApiTests
         Assert.Equal(HttpStatusCode.BadRequest, combined.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
         Assert.Empty(requests!.Items);
+    }
+
+    // AC-F18-11
+    [Fact]
+    public async Task Host_BlocksAndFreesDates_AndGuestsOnlySeeThemTaken()
+    {
+        using var factory = new ApiFactory();
+        using var hostClient = factory.CreateClient();
+        using var guestClient = factory.CreateClient();
+        var territoryId = Guid.NewGuid();
+        await JoinAsync(factory, hostClient, territoryId, "stay-host", MembershipRole.Resident);
+        await JoinAsync(factory, guestClient, territoryId, "stay-guest", MembershipRole.Visitor);
+        var created = await hostClient.PostAsJsonAsync("api/v1/stays", new StayListingRequest(
+            territoryId, "Casa caiçara", null, "WholeHome", 4, 18_000, 1, null, null));
+        var url = $"api/v1/stays/{(await created.Content.ReadFromJsonAsync<StayListingResponse>())!.Id}";
+        var from = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(10);
+        var period = new BlockStayDatesRequest(from, from.AddDays(4));
+
+        var refused = await guestClient.PostAsJsonAsync($"{url}/blocks", period);
+        var blocked = await hostClient.PostAsJsonAsync($"{url}/blocks", period);
+
+        Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, blocked.StatusCode);
+        var block = Assert.Single((await blocked.Content.ReadFromJsonAsync<StayListingResponse>())!.Blocks!);
+        var seen = (await guestClient.GetFromJsonAsync<StayListingResponse>(url))!;
+        Assert.Equal(new StayBookedRangeResponse(period.From, period.To), Assert.Single(seen.Booked));
+        Assert.Null(seen.Blocks);
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await guestClient.DeleteAsync($"{url}/blocks/{block.Id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await hostClient.DeleteAsync($"{url}/blocks/{block.Id}")).StatusCode);
+        Assert.Empty((await guestClient.GetFromJsonAsync<StayListingResponse>(url))!.Booked);
+    }
+
+    private static async Task JoinAsync(ApiFactory factory, HttpClient client, Guid territoryId, string externalId, MembershipRole role)
+    {
+        var login = await AuthTestHelper.LoginAndGetResponseAsync(client, "google", externalId);
+        AuthTestHelper.SetupAuthenticatedClient(client, login.Token);
+        using var scope = factory.Services.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<ITerritoryMembershipRepository>().AddAsync(
+            new TerritoryMembership(Guid.NewGuid(), login.User.Id, territoryId, role,
+                role == MembershipRole.Resident ? ResidencyVerification.GeoVerified : ResidencyVerification.None, null, null, DateTime.UtcNow),
+            CancellationToken.None);
     }
 }

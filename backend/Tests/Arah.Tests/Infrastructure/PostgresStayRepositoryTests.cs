@@ -1,0 +1,209 @@
+using System.Data.Common;
+using Arah.Application.Interfaces;
+using Arah.Domain.Stays;
+using Arah.Domain.Users;
+using Arah.Infrastructure.Shared.Postgres;
+using Arah.Infrastructure.Shared.Postgres.Entities;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+using Xunit;
+
+namespace Arah.Tests.Infrastructure;
+
+/// <summary>
+/// Agenda da hospedagem (AC-F18-11 e AC-F18-12) num Postgres de verdade: bloqueio e reserva nunca ficam com as
+/// mesmas noites.
+/// </summary>
+[Collection(PostgresDatabase.Collection)]
+public sealed class PostgresStayRepositoryTests
+{
+    private static readonly DateOnly From = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(10);
+
+    /// <summary>
+    /// O banco grava, mas a confirmação se perde uma vez, e a estratégia de repetição tenta de novo.
+    /// <paramref name="meanwhile"/> roda entre as duas tentativas.
+    /// </summary>
+    private sealed class CommitReplyLostOnce(Func<Task>? meanwhile = null) : DbTransactionInterceptor
+    {
+        private bool _lost;
+
+        public override async Task TransactionCommittedAsync(
+            DbTransaction transaction,
+            TransactionEndEventData eventData,
+            CancellationToken cancellationToken = default)
+        {
+            if (_lost) return;
+            _lost = true;
+            if (meanwhile is not null) await meanwhile();
+            throw new TimeoutException("resposta perdida");
+        }
+    }
+
+    /// <summary>Uma hospedagem no ar e uma pessoa que pode se hospedar.</summary>
+    private static async Task<(StayListing Listing, Guid GuestId)> ArrangeAsync()
+    {
+        PostgresDatabase.SkipIfMissing();
+        var now = DateTime.UtcNow;
+        await using var context = PostgresDatabase.CreateSharedContext();
+
+        Guid Person()
+        {
+            var id = Guid.NewGuid();
+            context.Users.Add(new UserRecord
+            {
+                Id = id,
+                DisplayName = "Pessoa Teste",
+                AuthProvider = "teste",
+                ExternalId = id.ToString(),
+                IdentityVerificationStatus = UserIdentityVerificationStatus.Unverified,
+                CreatedAtUtc = now
+            });
+            return id;
+        }
+
+        var (host, guest) = (Person(), Person());
+        await context.SaveChangesAsync();
+        var listing = new StayListing(Guid.NewGuid(), Guid.NewGuid(), host, "Casa caiçara", "", StayKind.WholeHome, 4, 18_000, 1, "",
+            StayListingStatus.Active, now, now, instantBook: true);
+        await new PostgresStayRepository(context).AddListingAsync(listing, CancellationToken.None);
+        await context.SaveChangesAsync();
+        return (listing, guest);
+    }
+
+    private static async Task<StayChangeOutcome> BlockAsync(StayListing listing, DateOnly from, DateOnly to, params IInterceptor[] interceptors)
+    {
+        await using var context = PostgresDatabase.CreateSharedContext(interceptors);
+        return await new PostgresStayRepository(context)
+            .TryBlockAsync(new StayBlock(Guid.NewGuid(), listing.Id, from, to, DateTime.UtcNow), CancellationToken.None);
+    }
+
+    private static async Task<StayChangeOutcome> BookAsync(
+        StayListing listing,
+        Guid guestId,
+        DateOnly checkIn,
+        DateOnly checkOut,
+        params IInterceptor[] interceptors)
+    {
+        var now = DateTime.UtcNow;
+        var request = new StayRequest(Guid.NewGuid(), listing.Id, listing.TerritoryId, listing.HostUserId, guestId, checkIn, checkOut, 1, "",
+            listing.NightlyPriceCents, StayRequestStatus.Accepted, now, now);
+        await using var context = PostgresDatabase.CreateSharedContext(interceptors);
+        return (await new PostgresStayRepository(context).TryCreateRequestAsync(request, _ => null, CancellationToken.None)).Outcome;
+    }
+
+    private static async Task<IReadOnlyList<StayBlock>> BlocksAsync(StayListing listing, DateOnly? fromDate = null)
+    {
+        await using var context = PostgresDatabase.CreateSharedContext();
+        return await new PostgresStayRepository(context).ListBlocksAsync(listing.Id, fromDate, CancellationToken.None);
+    }
+
+    [SkippableFact]
+    public async Task OverlappingPeriods_BecomeOne_ThatCanBeFreed()
+    {
+        var (listing, guest) = await ArrangeAsync();
+        await BlockAsync(listing, From, From.AddDays(3));
+        await BlockAsync(listing, From.AddDays(8), From.AddDays(10));
+        // Encostado no último, mas sem cruzar: continua à parte.
+        await BlockAsync(listing, From.AddDays(10), From.AddDays(12));
+
+        Assert.Equal(StayChangeOutcome.Done, await BlockAsync(listing, From.AddDays(2), From.AddDays(9)));
+
+        var blocks = await BlocksAsync(listing);
+        Assert.Equal(
+            new[] { (From, From.AddDays(10)), (From.AddDays(10), From.AddDays(12)) },
+            blocks.Select(b => (b.From, b.To)));
+        Assert.Equal(blocks[1].Id, Assert.Single(await BlocksAsync(listing, From.AddDays(10))).Id);
+        Assert.Equal(StayChangeOutcome.DatesTaken, await BookAsync(listing, guest, From.AddDays(4), From.AddDays(6)));
+
+        await using var context = PostgresDatabase.CreateSharedContext();
+        var repository = new PostgresStayRepository(context);
+        Assert.Equal(StayChangeOutcome.NotAllowed, await repository.TryUnblockAsync(Guid.NewGuid(), blocks[0].Id, CancellationToken.None));
+        Assert.Equal(StayChangeOutcome.Done, await repository.TryUnblockAsync(listing.Id, blocks[0].Id, CancellationToken.None));
+        Assert.Equal(StayChangeOutcome.NotAllowed, await repository.TryUnblockAsync(listing.Id, blocks[0].Id, CancellationToken.None));
+        Assert.Equal(StayChangeOutcome.Done, await BookAsync(listing, guest, From.AddDays(4), From.AddDays(6)));
+    }
+
+    [SkippableFact]
+    public async Task LostCommitReply_KeepsWhatWasDone_InsteadOfDoingItAgain()
+    {
+        var (listing, guest) = await ArrangeAsync();
+
+        // Liberado noutro aparelho antes da nova tentativa: continua liberado.
+        var freedMeanwhile = new CommitReplyLostOnce(async () =>
+        {
+            await using var context = PostgresDatabase.CreateSharedContext();
+            var repository = new PostgresStayRepository(context);
+            var block = Assert.Single(await repository.ListBlocksAsync(listing.Id, null, CancellationToken.None));
+            Assert.Equal(StayChangeOutcome.Done, await repository.TryUnblockAsync(listing.Id, block.Id, CancellationToken.None));
+        });
+        Assert.Equal(StayChangeOutcome.Done, await BlockAsync(listing, From, From.AddDays(3), freedMeanwhile));
+        Assert.Empty(await BlocksAsync(listing));
+
+        // A reserva automática gravada não vira "datas ocupadas" por causa dela mesma.
+        Assert.Equal(StayChangeOutcome.Done, await BookAsync(listing, guest, From, From.AddDays(3), new CommitReplyLostOnce()));
+    }
+
+    [SkippableFact]
+    public async Task ClearingTheCalendar_RemovesEveryPeriod_OfThatStayOnly()
+    {
+        var (listing, _) = await ArrangeAsync();
+        var (other, _) = await ArrangeAsync();
+        await BlockAsync(listing, From, From.AddDays(2));
+        await BlockAsync(listing, From.AddDays(5), From.AddDays(7));
+        await BlockAsync(other, From, From.AddDays(2));
+
+        await using var context = PostgresDatabase.CreateSharedContext();
+        await new PostgresStayRepository(context).ClearBlocksAsync(listing.Id, CancellationToken.None);
+
+        Assert.Empty(await BlocksAsync(listing));
+        Assert.Single(await BlocksAsync(other));
+    }
+
+    [SkippableFact]
+    public async Task AcceptedStay_RefusesTheBlock_AndChangesNothing()
+    {
+        var (listing, guest) = await ArrangeAsync();
+        await BlockAsync(listing, From, From.AddDays(2));
+        Assert.Equal(StayChangeOutcome.Done, await BookAsync(listing, guest, From.AddDays(2), From.AddDays(4)));
+
+        Assert.Equal(StayChangeOutcome.DatesTaken, await BlockAsync(listing, From.AddDays(1), From.AddDays(3)));
+
+        var block = Assert.Single(await BlocksAsync(listing));
+        Assert.Equal((From, From.AddDays(2)), (block.From, block.To));
+    }
+
+    [SkippableFact]
+    public async Task WaitingRequest_IsAcceptedOnlyAfterTheDatesAreFreed_AndThenChecksIn()
+    {
+        var (listing, guest) = await ArrangeAsync();
+        var now = DateTime.UtcNow;
+        var request = new StayRequest(Guid.NewGuid(), listing.Id, listing.TerritoryId, listing.HostUserId, guest, From, From.AddDays(2), 1, "",
+            listing.NightlyPriceCents, StayRequestStatus.Pending, now, now);
+        await using var context = PostgresDatabase.CreateSharedContext();
+        var repository = new PostgresStayRepository(context);
+        async Task<StayChangeOutcome> AcceptAsync() => (await repository.TryMoveRequestAsync(
+            request.Id, StayRequestStatus.Pending, StayRequestStatus.Accepted, now, _ => null, CancellationToken.None)).Outcome;
+        Assert.Equal(StayChangeOutcome.Done, (await repository.TryCreateRequestAsync(request, _ => null, CancellationToken.None)).Outcome);
+        await BlockAsync(listing, From.AddDays(1), From.AddDays(3));
+
+        Assert.Equal(StayChangeOutcome.DatesTaken, await AcceptAsync());
+        await repository.ClearBlocksAsync(listing.Id, CancellationToken.None);
+        Assert.Equal(StayChangeOutcome.Done, await AcceptAsync());
+        Assert.Equal(StayChangeOutcome.Done, (await repository.TryCheckInAsync(request.Id, now, _ => null, CancellationToken.None)).Outcome);
+    }
+
+    [SkippableFact]
+    public async Task BlockAndBookingAtOnce_OnlyOneTakesTheNights()
+    {
+        var (listing, guest) = await ArrangeAsync();
+        for (var round = 0; round < 10; round++)
+        {
+            var from = From.AddDays(round * 5);
+
+            var outcomes = await Task.WhenAll(
+                BlockAsync(listing, from, from.AddDays(3)),
+                BookAsync(listing, guest, from.AddDays(1), from.AddDays(4)));
+
+            Assert.Equal(new[] { StayChangeOutcome.Done, StayChangeOutcome.DatesTaken }, outcomes.OrderBy(o => o));
+        }
+    }
+}

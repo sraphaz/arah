@@ -42,15 +42,26 @@ const MY_DEMAND = {
   ],
 };
 
-const DETAILS = { d1: { demand: DEMANDS[0], offers: [] }, d3: MY_DEMAND };
+// Minha troca, com as dos vizinhos que combinam com ela.
+const MY_TRADE = demand('d4', 'Ana Ribeiro', {
+  direction: 'Trade', kind: 'Item', title: 'Hortaliças da horta', description: 'Alface, couve e rúcula toda semana.', wants: 'mel ou ovos', isMine: true,
+});
+const MATCHES = [
+  { fit: 'Both', trade: demand('d5', 'Seu Tião', { direction: 'Trade', kind: 'Item', title: 'Mel de jataí', wants: 'hortaliças' }) },
+  { fit: 'GivesWhatIWant', trade: demand('d6', 'Joana Prado', { direction: 'Trade', kind: 'Item', title: 'Ovos caipiras', wants: 'ferramentas de jardim' }) },
+];
+
+const DETAILS = { d1: { demand: DEMANDS[0], offers: [] }, d3: MY_DEMAND, d4: { demand: MY_TRADE, offers: [] } };
 
 async function mockDemands(page) {
   await page.route('**/api/v2/journeys/demands**', (route) => {
-    const [, id] = /\/demands\/(\w+)$/.exec(new URL(route.request().url()).pathname) ?? [];
+    const { pathname } = new URL(route.request().url());
+    const [, id] = /\/demands\/(\w+)$/.exec(pathname) ?? [];
+    const list = { items: /\/matches$/.test(pathname) ? MATCHES : DEMANDS, hasMore: false };
     return route.fulfill({
       status: 200,
       contentType: 'application/json; charset=utf-8',
-      body: JSON.stringify(DETAILS[id] ?? { items: DEMANDS, hasMore: false }),
+      body: JSON.stringify(DETAILS[id] ?? list),
     });
   });
 }

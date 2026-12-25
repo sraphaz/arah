@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:arah_app/features/territory_finance/presentation/territory_finance_screen.dart';
 import 'package:arah_app/core/design_system.dart';
+import 'package:arah_app/core/network/api_exception.dart';
 import 'package:arah_app/core/network/bff_client.dart';
 import 'package:arah_app/core/providers/current_territory_name_provider.dart';
 import 'package:arah_app/core/providers/territory_provider.dart';
@@ -66,6 +67,15 @@ class _FakeDemands implements DemandsRepository {
 
   @override
   Future<DemandDetail> get(String demandId) async => detail!;
+
+  /// Null: a busca do que combina falha.
+  List<TradeMatch>? tradeMatches = const [];
+
+  @override
+  Future<List<TradeMatch>> matches(String tradeId) async {
+    calls.add('matches:$tradeId');
+    return tradeMatches ?? (throw ApiException('HTTP 500', statusCode: 500));
+  }
 
   DateTime? createdNeededBy;
 
@@ -667,6 +677,81 @@ void main() {
     await tester.tap(find.text('Enviar proposta'));
     await tester.pumpAndSettle();
     expect(repo.calls, contains('offer:Uma enxada e um ancinho:null:'));
+  });
+
+  group('AC-F20-7: trocas que combinam', () {
+    final mine = _demand(id: 't1', mine: true, direction: 'Trade', title: 'Hortaliças da horta', wants: 'mel');
+    final theirs = _demand(id: 't2', direction: 'Trade', title: 'Mel de jataí', wants: 'hortaliças');
+
+    test('vêm da API com o motivo, e motivo desconhecido fica de fora', () {
+      final trade = {'id': 't2', 'direction': 'Trade', 'title': 'Mel de jataí', 'wants': 'hortaliças'};
+      expect(TradeMatch.fromJson({'trade': trade, 'fit': 'GivesWhatIWant'})!.fit, TradeFit.givesWhatIWant);
+      expect(TradeMatch.fromJson({'trade': trade, 'fit': 'Outro'}), isNull);
+      expect(TradeMatch.fromJson({'fit': 'Both'}), isNull);
+    });
+
+    testWidgets('a minha troca mostra cada uma com o motivo, e tocar abre a troca', (tester) async {
+      final repo = _FakeDemands(detail: DemandDetail(demand: mine))
+        ..tradeMatches = [TradeMatch(trade: theirs, fit: TradeFit.both)];
+      final router = GoRouter(initialLocation: '/mine', routes: [
+        GoRoute(path: '/mine', builder: (_, __) => const DemandDetailScreen(demandId: 't1')),
+        GoRoute(path: '/demands/:id', builder: (_, state) => Text('troca ${state.pathParameters['id']}')),
+      ]);
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          demandsRepositoryProvider.overrideWithValue(repo),
+          selectedTerritoryIdValueProvider.overrideWithValue('t1'),
+        ],
+        child: MaterialApp.router(
+          locale: const Locale('pt'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      final card = find.text('Mel de jataí');
+      await tester.scrollUntilVisible(card, 200, scrollable: find.byType(Scrollable).first);
+      expect(find.text('COMBINAM COM A SUA TROCA'), findsOneWidget);
+      expect(find.text('Serve para os dois: dá o que você quer e quer o que você dá'), findsOneWidget);
+      await tester.ensureVisible(card);
+      await tester.pumpAndSettle();
+      await tester.tap(card);
+      await tester.pumpAndSettle();
+      expect(find.text('troca t2'), findsOneWidget);
+    });
+
+    testWidgets('se a busca falha, o resto da troca continua na tela', (tester) async {
+      final repo = _FakeDemands(detail: DemandDetail(demand: mine))..tradeMatches = null;
+      await tester.pumpWidget(_app(repo, const DemandDetailScreen(demandId: 't1')));
+      await tester.pumpAndSettle();
+      expect(repo.calls, contains('matches:t1'));
+      expect(find.text('COMBINAM COM A SUA TROCA'), findsNothing);
+      expect(find.text('Hortaliças da horta'), findsOneWidget);
+    });
+
+    testWidgets('puxar para atualizar busca de novo o que combina', (tester) async {
+      final repo = _FakeDemands(detail: DemandDetail(demand: mine));
+      await tester.pumpWidget(_app(repo, const DemandDetailScreen(demandId: 't1')));
+      await tester.pumpAndSettle();
+      expect(find.text('COMBINAM COM A SUA TROCA'), findsNothing);
+
+      repo.tradeMatches = [TradeMatch(trade: theirs, fit: TradeFit.givesWhatIWant)];
+      await tester.fling(find.text('Hortaliças da horta'), const Offset(0, 400), 1000);
+      await tester.pumpAndSettle();
+
+      expect(repo.calls.where((c) => c == 'matches:t1'), hasLength(2));
+      await tester.scrollUntilVisible(find.text('Dá o que você quer'), 200, scrollable: find.byType(Scrollable).first);
+      expect(find.text('Mel de jataí'), findsOneWidget);
+    });
+
+    testWidgets('na troca de outra pessoa não busca', (tester) async {
+      final repo = _FakeDemands(detail: DemandDetail(demand: theirs));
+      await tester.pumpWidget(_app(repo, const DemandDetailScreen(demandId: 't2')));
+      await tester.pumpAndSettle();
+      expect(repo.calls.where((c) => c.startsWith('matches:')), isEmpty);
+    });
   });
 
   testWidgets('AC-F19-11: nova troca pede o que a pessoa quer em troca e não pede valor nem prazo', (tester) async {

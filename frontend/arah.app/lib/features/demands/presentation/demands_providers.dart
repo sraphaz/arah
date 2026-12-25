@@ -113,6 +113,12 @@ final demandDetailProvider = FutureProvider.autoDispose.family<DemandDetail, Str
   (ref, demandId) => ref.watch(demandsRepositoryProvider).get(demandId),
 );
 
+/// Trocas dos vizinhos que combinam com uma troca minha. Recarrega quando a pessoa responde a uma delas.
+final tradeMatchesProvider = FutureProvider.autoDispose.family<List<TradeMatch>, String>((ref, tradeId) {
+  ref.watch(demandsRevisionProvider);
+  return ref.watch(demandsRepositoryProvider).matches(tradeId);
+});
+
 /// Ações sobre pedidos que sobrevivem à tela: a resposta pode chegar depois que a
 /// pessoa fechou o formulário ou voltou para a lista, e as listas e o detalhe
 /// ainda assim ficam atualizados.

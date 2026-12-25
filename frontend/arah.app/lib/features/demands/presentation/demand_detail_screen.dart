@@ -13,6 +13,7 @@ import '../data/demand.dart';
 import 'demand_counter_sheet.dart';
 import 'demand_labels.dart';
 import 'demands_providers.dart';
+import 'trade_matches_section.dart';
 import 'trades_screen.dart' show TradeWantsLine;
 
 /// Quantas fotos cabem numa oferta (o mesmo limite da API).
@@ -137,7 +138,10 @@ class _DemandDetailScreenState extends ConsumerState<DemandDetailScreen> {
         final demand = detail.demand;
         final myOffer = detail.myOpenOffer;
         return ArahPageList(
-          onRefresh: () => ref.refresh(demandDetailProvider(widget.demandId).future),
+          onRefresh: () {
+            ref.invalidate(tradeMatchesProvider(widget.demandId));
+            return ref.refresh(demandDetailProvider(widget.demandId).future);
+          },
           gap: ArahSpace.md,
           children: [
             _DemandHeader(demand: demand),
@@ -222,6 +226,7 @@ class _DemandDetailScreenState extends ConsumerState<DemandDetailScreen> {
                         ),
                     ],
                   ),
+              if (demand.isTrade && demand.isOpen) TradeMatchesSection(tradeId: demand.id),
             ] else ...[
               if (myOffer != null) ...[
                 ArahEyebrow(demand.isTrade

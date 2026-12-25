@@ -175,6 +175,26 @@ public sealed class DemandsController : ControllerBase
         return result.IsSuccess ? Ok(await DetailAsync(result.Value!, cancellationToken)) : Failure(result.Error!.Value, result.Message);
     }
 
+    /// <summary>Trocas abertas dos vizinhos que combinam com esta troca minha (até 5, as melhores primeiro). Só quem publicou.</summary>
+    [HttpGet("{demandId:guid}/matches")]
+    [ProducesResponseType(typeof(ListTradeMatchesResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ListTradeMatchesResponse>> Matches(Guid demandId, CancellationToken cancellationToken)
+    {
+        var userId = await UserIdAsync(cancellationToken);
+        if (userId is null) return Unauthorized();
+        var result = await _demandService.ListTradeMatchesAsync(userId.Value, demandId, cancellationToken);
+        if (!result.IsSuccess) return Failure(result.Error!.Value, result.Message);
+        var ids = result.Value!.Select(m => m.Trade.Demand.Id).ToList();
+        var media = await _media.ListAsync(MediaOwnerType.Demand, ids, cancellationToken);
+        var terms = await _terms.GetManyAsync(ids, cancellationToken);
+        return Ok(new ListTradeMatchesResponse(
+            result.Value!.Select(m => new TradeMatchResponse(ToResponse(m.Trade, media, terms), m.Fit.ToString())).ToList()));
+    }
+
     /// <summary>Cancela o pedido (quem pediu). Ofertas em aberto são recusadas.</summary>
     [HttpPost("{demandId:guid}/cancel")]
     [EnableRateLimiting("write")]

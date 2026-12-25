@@ -4572,6 +4572,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tradesEmptyMine => 'You have not proposed trades yet.';
 
   @override
+  String get tradeMatchesTitle => 'Good matches for your trade';
+
+  @override
+  String get tradeMatchBoth => 'Works both ways: gives what you want and wants what you give';
+
+  @override
+  String get tradeMatchGives => 'Gives what you want';
+
+  @override
+  String get tradeMatchWants => 'Wants what you give';
+
+  @override
   String get tradeOnlyResidents => 'Only residents publish trades. Visitors can propose.';
 
   @override

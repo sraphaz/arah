@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Trocas: sugestão do que combina (FASE20) (2026-12-25)
+
+- Quem publicou uma troca vê, no detalhe dela, até 5 trocas abertas dos vizinhos que combinam: primeiro as que servem para os dois lados, depois as que dão o que a pessoa quer e as que querem o que ela dá. Cada uma diz o motivo (`GET /api/v1/demands/{id}/matches`).
+- A comparação é pelas palavras do que cada um dá e quer, sem IA. Ficam de fora trocas de quem está bloqueado (dos dois lados), as só para moradores (para visitantes) e as que têm proposta da pessoa, a não ser que ela tenha desistido.
+- Prints das jornadas: entra a troca com o que combina (22 telas).
+
 ### Adicionado — Hospedagem: bloquear datas no app (FASE18) (2026-12-25)
 
 - Na própria hospedagem, quem hospeda toca em "Bloquear datas", escolhe a primeira e a última noite e pronto; "Liberar" desfaz. A agenda separa o que é estadia do que é bloqueio. Para os vizinhos, são só datas ocupadas.

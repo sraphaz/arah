@@ -52,6 +52,7 @@ const SIGNED_IN_JOURNEYS = [
   { name: '19-demanda-oferecer', open: openRoute('/demands/d1'), expected: ['Conserto de bicicleta', 'Só quem pediu vê a sua oferta.', 'Fotos'] },
   { name: '20-hospedagem', open: openRoute('/stays'), expected: ['Casa caiçara à beira-mar', 'Reservar'] },
   { name: '21-hospedagem-agenda', open: openRoute('/stays/h3'), expected: ['Quarto com janela para a mata', 'Bloqueado por você · 7 noites', 'Bloquear datas'] },
+  { name: '22-troca-que-combina', open: openRoute('/demands/d4'), expected: ['Hortaliças da horta', 'Combinam com a sua troca'.toUpperCase(), 'Mel de jataí'] },
 ];
 
 async function enterTerritory({ context, page, baseURL }) {

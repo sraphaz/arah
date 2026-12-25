@@ -4580,6 +4580,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tradesEmptyMine => 'Você ainda não propôs trocas.';
 
   @override
+  String get tradeMatchesTitle => 'Combinam com a sua troca';
+
+  @override
+  String get tradeMatchBoth => 'Serve para os dois: dá o que você quer e quer o que você dá';
+
+  @override
+  String get tradeMatchGives => 'Dá o que você quer';
+
+  @override
+  String get tradeMatchWants => 'Quer o que você dá';
+
+  @override
   String get tradeOnlyResidents => 'Só moradores publicam trocas. Visitantes podem propor.';
 
   @override

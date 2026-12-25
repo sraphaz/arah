@@ -1,5 +1,5 @@
 id: F20-trocas
-version: "1.0.0"
+version: "1.1.0"
 title: "FASE20 — Trocas comunitárias (1ª entrega): escambo sem dinheiro"
 owner: backend
 status: active
@@ -9,8 +9,9 @@ intent: |
   Moradores publicam o que dão e o que querem em troca; os vizinhos propõem o que oferecem; quem
   publicou escolhe a proposta e combina pela mensagem. Reaproveita o fluxo das Demandas (FASE19):
   uma troca é uma publicação com direção Trade, campo "quer" obrigatório e sem valor em dinheiro.
-  Fotos e vídeos valem como nos pedidos. Matching automático, eventos de troca, complemento em
-  moeda territorial e gamificação ficam para depois.
+  Fotos e vídeos valem como nos pedidos. Quem publicou vê as trocas dos vizinhos que combinam com a
+  sua. Aviso de combinação nova, eventos de troca, complemento em moeda territorial e gamificação
+  ficam para depois.
 
 acceptance:
   - id: AC-F20-1
@@ -32,6 +33,20 @@ acceptance:
     status: covered
     # Teste de app: roda no job Flutter do CI (o harness da spec só tem .NET), como na F19.
     covered_by: "frontend/arah.app/test/features/demands/demands_test.dart (Serviços → Trocas abre a lista e \"Propor uma troca\" abre o formulário; trocas: lista com \"quer\", proposta sem preço; nova troca pede o que a pessoa quer)"
+  - id: AC-F20-5
+    when: "Quando quem publicou uma troca abre as que combinam com ela"
+    then: "vêm até 5 trocas abertas de outras pessoas, comparadas pelas palavras do que cada uma dá e quer (sem acento, singular e plural iguais, a partir de 3 letras): primeiro as que servem para os dois, depois as que dão o que ela quer, depois as que querem o que ela dá, cada uma com o motivo"
+    status: covered
+    covered_by: "FullyQualifiedName~DemandServiceTests.TradeMatches_PutTheOnesThatServeBothFirst_AndSayWhy|FullyQualifiedName~DemandsApiTests.Matches_ShowTheNeighborTrade_OnlyToWhoPublished"
+  - id: AC-F20-6
+    then: "ficam de fora trocas de quem está bloqueado (dos dois lados), as que a pessoa não pode ver e as que têm proposta dela, aberta, aceita ou recusada (quem desistiu pode propor de novo, então a troca volta); só quem publicou consulta (403); pedido ou oferta não tem combinação (400); troca fechada vem sem sugestão"
+    status: covered
+    covered_by: "FullyQualifiedName~DemandServiceTests.TradeMatches_LeaveOutWhatThePersonCannotSeeOrAlreadyAnswered|FullyQualifiedName~DemandServiceTests.TradeMatches_AreForWhoPublished_AndOnlyWhileTheTradeIsOpen"
+  - id: AC-F20-7
+    when: "Quando a pessoa abre a própria troca no app"
+    then: "as trocas que combinam aparecem depois das propostas, com o motivo, e tocar abre a troca; sem combinação ou com erro na busca, a seção não aparece e o resto continua"
+    status: manual
+    evidence: "frontend/arah.app/test/features/demands/demands_test.dart, grupo AC-F20-7 (flutter test no job Flutter app; o harness desta spec roda só dotnet)"
 
 harness:
   commands:

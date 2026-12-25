@@ -77,5 +77,14 @@ public sealed record DemandOfferResponse(
 /// <summary>Detalhe do pedido com as ofertas que a pessoa pode ver.</summary>
 public sealed record DemandDetailResponse(DemandResponse Demand, IReadOnlyList<DemandOfferResponse> Offers);
 
+/// <summary>
+/// Uma troca que combina com a minha. <c>Fit</c>: Both (serve para os dois lados), GivesWhatIWant (dá o que eu
+/// quero) ou WantsWhatIGive (quer o que eu dou).
+/// </summary>
+public sealed record TradeMatchResponse(DemandResponse Trade, string Fit);
+
+/// <summary>As trocas que combinam, as melhores primeiro.</summary>
+public sealed record ListTradeMatchesResponse(IReadOnlyList<TradeMatchResponse> Items);
+
 /// <summary>Uma página de pedidos; <c>HasMore</c> diz se há próxima.</summary>
 public sealed record ListDemandsResponse(IReadOnlyList<DemandResponse> Items, bool HasMore);

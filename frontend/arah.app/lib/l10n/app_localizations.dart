@@ -8608,6 +8608,30 @@ abstract class AppLocalizations {
   /// **'Você ainda não propôs trocas.'**
   String get tradesEmptyMine;
 
+  /// No description provided for @tradeMatchesTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Combinam com a sua troca'**
+  String get tradeMatchesTitle;
+
+  /// No description provided for @tradeMatchBoth.
+  ///
+  /// In pt, this message translates to:
+  /// **'Serve para os dois: dá o que você quer e quer o que você dá'**
+  String get tradeMatchBoth;
+
+  /// No description provided for @tradeMatchGives.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dá o que você quer'**
+  String get tradeMatchGives;
+
+  /// No description provided for @tradeMatchWants.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quer o que você dá'**
+  String get tradeMatchWants;
+
   /// No description provided for @tradeOnlyResidents.
   ///
   /// In pt, this message translates to:

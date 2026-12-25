@@ -62,8 +62,9 @@ public interface IStayRepository
 
     /// <summary>
     /// Hospedagens ativas do território, mais recentes primeiro, sem as de
-    /// <paramref name="excludedHostIds"/> (filtradas antes de paginar). Com <paramref name="area"/>, só as que têm o
-    /// centro da região ali: filtrar pelo ponto exato deixaria encontrá-lo encolhendo a área.
+    /// <paramref name="excludedHostIds"/> (filtradas antes de paginar) e que servem para
+    /// <paramref name="search"/>. A área olha o centro da região: filtrar pelo ponto exato deixaria encontrá-lo
+    /// encolhendo a área. Com datas, saem as que têm estadia aceita ou bloqueio em alguma das noites.
     /// </summary>
     Task<IReadOnlyList<StayListing>> ListActiveAsync(
         Guid territoryId,
@@ -71,7 +72,7 @@ public interface IStayRepository
         int skip,
         int take,
         CancellationToken cancellationToken,
-        StayArea? area = null);
+        StaySearch? search = null);
 
     /// <summary>Hospedagens de quem hospeda no território (qualquer status).</summary>
     Task<IReadOnlyList<StayListing>> ListByHostAsync(Guid territoryId, Guid hostUserId, int skip, int take, CancellationToken cancellationToken);

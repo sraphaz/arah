@@ -20,9 +20,9 @@ const openRoute = (route) => (page) =>
 
 const tapLabel = (label) => async (page) => {
   const target = page.getByText(label, { exact: true }).last();
-  await target.waitFor({ state: 'attached', timeout: 15000 });
-  const box = await target.boundingBox();
-  if (!box) throw new Error(`Texto sem área de toque: ${label}`);
+  // Quando os dados chegam, o Flutter troca o elemento do mesmo texto: espera um que tenha lugar na tela.
+  let box = null;
+  await expect.poll(async () => (box = await target.boundingBox()), { timeout: 15000, message: `Texto sem área de toque: ${label}` }).not.toBeNull();
   await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
 };
 
@@ -44,6 +44,17 @@ const openStaysMap = async (page) => {
   await page.mouse.down();
   await page.mouse.move(150, 400, { steps: 6 });
   await page.mouse.up();
+};
+
+// As datas mudam todo dia: o print fica só com as pessoas.
+const openStaySearch = async (page) => {
+  await openRoute('/stays')(page);
+  await page.getByText('Reservar', { exact: true }).last().waitFor({ state: 'attached', timeout: 15000 });
+  await tapLabel('Quando e quantas pessoas?')(page);
+  const more = page.getByRole('button', { name: 'Mais pessoas' });
+  await more.waitFor({ state: 'attached', timeout: 15000 });
+  const box = await more.boundingBox();
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
 };
 
 const openStayPlace = async (page) => {
@@ -80,6 +91,7 @@ const SIGNED_IN_JOURNEYS = [
   { name: '23-hospedagem-mapa', open: openStaysMap, expected: ['Buscar nesta área', 'Casa caiçara à beira-mar', 'Reservar'] },
   { name: '24-hospedagem-regiao', open: openRoute('/stays/h1'), expected: ['Região aproximada, num raio de 500 m'] },
   { name: '25-hospedagem-marcar-lugar', open: openStayPlace, expected: ['Região mostrada: raio de 500 m', 'Usar este lugar'] },
+  { name: '26-hospedagem-busca', open: openStaySearch, expected: ['Quando você vem?', 'Qualquer data', 'Ver hospedagens'] },
 ];
 
 async function enterTerritory({ context, page, baseURL }) {

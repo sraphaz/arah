@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Hospedagem: buscar por datas e pessoas (FASE18) (2026-12-25)
+
+- Em Explorar, na lista e no mapa, a pessoa escolhe entrada, saída e quantas pessoas e vê só o que está livre em todas as noites, comporta o grupo e aceita aquela quantidade de noites. A reserva já começa com o que ela procurou.
+- `GET /api/v1/stays` aceita `checkIn`, `checkOut` e `guests`. Pedido que ainda espera resposta não ocupa as noites.
+- O pino do mapa aponta para baixo, no lugar certo; antes a ponta saía para o lado. Prints das jornadas: entra a busca (26 telas).
+
 ### Adicionado — Hospedagem no mapa, no app (FASE18) (2026-12-25)
 
 - Em Hospedagem, "Mapa" mostra cada lugar com o preço da noite. Tocar no preço abre o resumo com Reservar; ao mover o mapa aparece "Buscar nesta área", que procura só no pedaço que está na tela.

@@ -96,17 +96,32 @@ public sealed class PostgresStayRepository : IStayRepository
         int skip,
         int take,
         CancellationToken cancellationToken,
-        StayArea? area = null)
+        StaySearch? search = null)
     {
         var excluded = excludedHostIds.ToList();
         var query = _dbContext.StayListings
             .AsNoTracking()
             .Where(l => l.TerritoryId == territoryId && l.Status == StayListingStatus.Active && !excluded.Contains(l.HostUserId));
-        if (area is not null)
+        if (search?.Area is { } area)
         {
             query = query.Where(l =>
                 l.RegionLatitude >= area.South && l.RegionLatitude <= area.North &&
                 l.RegionLongitude >= area.West && l.RegionLongitude <= area.East);
+        }
+
+        if (search?.Guests is { } guests)
+        {
+            query = query.Where(l => l.MaxGuests >= guests);
+        }
+
+        if (search is { CheckIn: { } from, CheckOut: { } to })
+        {
+            var nights = search.Nights;
+            query = query.Where(l =>
+                l.MinNights <= nights &&
+                !_dbContext.StayRequests.Any(r =>
+                    r.ListingId == l.Id && r.Status == StayRequestStatus.Accepted && r.CheckIn < to && from < r.CheckOut) &&
+                !_dbContext.StayBlocks.Any(b => b.ListingId == l.Id && b.From < to && from < b.To));
         }
 
         var records = await query

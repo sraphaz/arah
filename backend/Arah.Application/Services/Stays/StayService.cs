@@ -229,8 +229,8 @@ public sealed class StayService
     }
 
     /// <summary>
-    /// Hospedagens ativas do território (só membros) ou as minhas (as que hospedo). Com <paramref name="area"/>, só as
-    /// que têm a região naquele pedaço do mapa; nas minhas, a área não filtra.
+    /// Hospedagens ativas do território (só membros) ou as minhas (as que hospedo). Com <paramref name="search"/>,
+    /// só as que servem: região naquele pedaço do mapa, noites livres e lugar para o grupo. Nas minhas, não filtra.
     /// </summary>
     public async Task<StayListingPage> ListListingsAsync(
         Guid userId,
@@ -239,7 +239,7 @@ public sealed class StayService
         int pageNumber,
         int pageSize,
         CancellationToken cancellationToken,
-        StayArea? area = null)
+        StaySearch? search = null)
     {
         var (skip, size) = Page(pageNumber, pageSize);
         if (skip is null)
@@ -261,7 +261,7 @@ public sealed class StayService
 
             // Quem a pessoa bloqueou não aparece para ela (filtrado antes de paginar).
             var blocked = await _blocks.GetBlockedUserIdsAsync(userId, cancellationToken);
-            rows = await _stays.ListActiveAsync(territoryId, blocked.ToList(), skip.Value, size + 1, cancellationToken, area);
+            rows = await _stays.ListActiveAsync(territoryId, blocked.ToList(), skip.Value, size + 1, cancellationToken, search);
         }
 
         var page = rows.Take(size).ToList();

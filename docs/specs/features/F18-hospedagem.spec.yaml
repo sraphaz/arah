@@ -1,5 +1,5 @@
 id: F18-hospedagem
-version: "1.5.0"
+version: "1.6.0"
 title: "FASE18 — Hospedagem no território (1ª entrega: anunciar, pedir, aprovar)"
 owner: backend
 status: active
@@ -94,6 +94,17 @@ acceptance:
     then: "o mapa abre no território, já buscando o que está na tela, com o preço da noite em cada lugar; tocar no preço abre o resumo com Reservar; mover o mapa oferece Buscar nesta área; quem hospeda marca o ponto e o raio no anúncio e, se só o lugar falha ao salvar, o anúncio fica e o app avisa; o ponto exato aparece na viagem aceita"
     status: manual
     evidence: "frontend/arah.app/test/features/stays/stays_test.dart, grupo AC-F18-16 (flutter test no job Flutter app), e os prints 23, 24 e 25 das jornadas"
+  - id: AC-F18-17
+    when: "Quando a lista é pedida com datas e número de pessoas"
+    then: "vêm só as hospedagens sem estadia aceita nem bloqueio em nenhuma das noites, que comportam o grupo e cujo mínimo de noites cabe no período; pedido esperando resposta não ocupa; saída e entrada no mesmo dia não se cruzam; só uma das datas, mais de 60 noites ou grupo fora de 1 a 30 devolve 400"
+    status: covered
+    covered_by: "FullyQualifiedName~StayServiceTests.SearchByDatesAndGuests_|FullyQualifiedName~StayServiceTests.Search_"
+    evidence: "PostgresStayRepositoryTests.SearchByDates_LeavesOutStaysTakenOrBlocked_InAnyOfTheNights, no passo Testes com Postgres do CI"
+  - id: AC-F18-18
+    when: "Quando a pessoa escolhe datas e pessoas em Explorar"
+    then: "a lista e o mapa mostram só o que serve, com a busca à vista e um toque para limpar; sem resultado, o app diz que nada está livre para a busca; a reserva começa com as datas e pessoas procuradas ou, se não servem mais, com a primeira data livre"
+    status: manual
+    evidence: "frontend/arah.app/test/features/stays/stays_test.dart, grupo AC-F18-18 (flutter test no job Flutter app), e o print 26 das jornadas"
 
 harness:
   commands:

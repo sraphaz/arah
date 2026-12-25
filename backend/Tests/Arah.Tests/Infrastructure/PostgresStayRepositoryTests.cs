@@ -164,7 +164,7 @@ public sealed class PostgresStayRepositoryTests
         await using var fresh = PostgresDatabase.CreateSharedContext();
         var saved = new PostgresStayRepository(fresh);
         Task<IReadOnlyList<StayListing>> InAreaAsync(double south, double north) => saved.ListActiveAsync(
-            listing.TerritoryId, Array.Empty<Guid>(), 0, 10, CancellationToken.None, new StayArea(south, -45.64, north, -45.62));
+            listing.TerritoryId, Array.Empty<Guid>(), 0, 10, CancellationToken.None, new StaySearch(new StayArea(south, -45.64, north, -45.62)));
 
         Assert.Equal(location, (await saved.GetListingAsync(listing.Id, CancellationToken.None))!.Location);
         Assert.Single(await InAreaAsync(-23.7650, -23.7630));
@@ -172,6 +172,26 @@ public sealed class PostgresStayRepositoryTests
         await saved.ClearLocationAsync(listing.Id, DateTime.UtcNow, CancellationToken.None);
         Assert.Null((await saved.GetListingAsync(listing.Id, CancellationToken.None))!.Location);
         Assert.Empty(await InAreaAsync(-24, -23));
+    }
+
+    [SkippableFact] // AC-F18-17
+    public async Task SearchByDates_LeavesOutStaysTakenOrBlocked_InAnyOfTheNights()
+    {
+        var (listing, guest) = await ArrangeAsync();
+        await BlockAsync(listing, From.AddDays(10), From.AddDays(12));
+        Assert.Equal(StayChangeOutcome.Done, await BookAsync(listing, guest, From, From.AddDays(3)));
+
+        await using var context = PostgresDatabase.CreateSharedContext();
+        var repository = new PostgresStayRepository(context);
+        async Task<int> FoundAsync(int from, int to, int? guests = null) => (await repository.ListActiveAsync(
+            listing.TerritoryId, Array.Empty<Guid>(), 0, 10, CancellationToken.None,
+            new StaySearch(null, From.AddDays(from), From.AddDays(to), guests))).Count;
+
+        Assert.Equal(0, await FoundAsync(2, 5));
+        Assert.Equal(0, await FoundAsync(11, 14));
+        Assert.Equal(1, await FoundAsync(3, 10)); // sai um, entra outro no mesmo dia
+        Assert.Equal(1, await FoundAsync(3, 10, listing.MaxGuests));
+        Assert.Equal(0, await FoundAsync(3, 10, listing.MaxGuests + 1));
     }
 
     [SkippableFact]

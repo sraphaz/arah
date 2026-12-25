@@ -517,11 +517,54 @@ public sealed class StayServiceTests
         await f.Repo.TrySetLocationAsync(near.Id, region, near.UpdatedAtUtc, DateTime.UtcNow, CancellationToken.None);
         await f.Repo.TrySetLocationAsync(far.Id, StayLocation.Mark(-22.59, -46.52, 500), far.UpdatedAtUtc, DateTime.UtcNow, CancellationToken.None);
         async Task<IEnumerable<Guid>> SearchAsync(StayArea? area) =>
-            (await f.Service.ListListingsAsync(ana, f.TerritoryId, false, 1, 20, CancellationToken.None, area)).Items.Select(i => i.Listing.Id);
+            (await f.Service.ListListingsAsync(ana, f.TerritoryId, false, 1, 20, CancellationToken.None, new StaySearch(area))).Items.Select(i => i.Listing.Id);
 
         Assert.Equal(near.Id, Assert.Single(await SearchAsync(new StayArea(-23.7650, -45.64, -23.7630, -45.62))));
         Assert.Empty(await SearchAsync(new StayArea(-23.7610, -45.64, -23.7590, -45.62)));
         Assert.Equal(3, (await SearchAsync(null)).Count());
+    }
+
+    // AC-F18-17
+    [Fact]
+    public async Task SearchByDatesAndGuests_BringsOnlyWhatCanBeBooked()
+    {
+        var f = Create();
+        var host = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await MemberAsync(f, MembershipRole.Visitor);
+        var bia = await MemberAsync(f, MembershipRole.Visitor);
+        var free = await HostAsync(f, host);
+        var taken = await HostAsync(f, host);
+        var blocked = await HostAsync(f, host);
+        var (from, to) = (Today.AddDays(20), Today.AddDays(23));
+        var asked = await f.Service.RequestAsync(ana, taken.Id, from.AddDays(2), from.AddDays(5), 1, null, CancellationToken.None);
+        async Task<Guid[]> SearchAsync(DateOnly? checkIn, DateOnly? checkOut, int? guests = null) =>
+            (await f.Service.ListListingsAsync(bia, f.TerritoryId, false, 1, 20, CancellationToken.None,
+                new StaySearch(null, checkIn, checkOut, guests))).Items.Select(i => i.Listing.Id).ToArray();
+
+        // Pedido que ainda espera resposta não ocupa as noites.
+        Assert.Equal(3, (await SearchAsync(from, to)).Length);
+        await f.Service.AcceptAsync(host, asked.Value!.Request.Id, CancellationToken.None);
+        await f.Service.BlockDatesAsync(host, blocked.Id, from, from.AddDays(1), CancellationToken.None);
+
+        Assert.Equal(free.Id, Assert.Single(await SearchAsync(from, to)));
+        Assert.Equal(3, (await SearchAsync(null, null)).Length);
+        Assert.Equal(3, (await SearchAsync(null, null, free.MaxGuests)).Length);
+        Assert.Empty(await SearchAsync(null, null, free.MaxGuests + 1));
+        Assert.Empty(await SearchAsync(from, from.AddDays(1)));
+    }
+
+    // AC-F18-17
+    [Fact]
+    public void Search_RefusesHalfDatesTooManyNightsAndImpossibleGroups()
+    {
+        Assert.Null(StaySearch.Create(null, null, null, null).Error);
+        Assert.Null(StaySearch.Create(null, Today, Today.AddDays(60), 30).Error);
+        Assert.NotNull(StaySearch.Create(null, Today, null, null).Error);
+        Assert.NotNull(StaySearch.Create(null, null, Today, null).Error);
+        Assert.NotNull(StaySearch.Create(null, Today, Today, null).Error);
+        Assert.NotNull(StaySearch.Create(null, Today, Today.AddDays(61), null).Error);
+        Assert.NotNull(StaySearch.Create(null, null, null, 0).Error);
+        Assert.NotNull(StaySearch.Create(null, null, null, 31).Error);
     }
 
     [Fact]

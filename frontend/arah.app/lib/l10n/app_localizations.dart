@@ -7762,6 +7762,78 @@ abstract class AppLocalizations {
   /// **'Há mais hospedagens aqui. Aproxime o mapa para ver todas.'**
   String get stayMapMore;
 
+  /// No description provided for @staySearchCta.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quando e quantas pessoas?'**
+  String get staySearchCta;
+
+  /// No description provided for @staySearchDates.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usar estas datas'**
+  String get staySearchDates;
+
+  /// No description provided for @staySearchDatesHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha a entrada e a saída'**
+  String get staySearchDatesHelp;
+
+  /// No description provided for @staySearchAnyDates.
+  ///
+  /// In pt, this message translates to:
+  /// **'Qualquer data'**
+  String get staySearchAnyDates;
+
+  /// No description provided for @staySearchBadDates.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha de 1 a 60 noites.'**
+  String get staySearchBadDates;
+
+  /// No description provided for @staySearchPerson.
+  ///
+  /// In pt, this message translates to:
+  /// **'1 pessoa'**
+  String get staySearchPerson;
+
+  /// No description provided for @staySearchPeople.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} pessoas'**
+  String staySearchPeople(String count);
+
+  /// No description provided for @staySearchApply.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver hospedagens'**
+  String get staySearchApply;
+
+  /// No description provided for @staySearchClear.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpar a busca'**
+  String get staySearchClear;
+
+  /// No description provided for @staySearchEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada livre para essa busca'**
+  String get staySearchEmpty;
+
+  /// No description provided for @staySearchEmptyHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mude as datas ou o número de pessoas.'**
+  String get staySearchEmptyHint;
+
+  /// No description provided for @stayMapEmptySearch.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada livre aqui para essa busca. Mova o mapa ou mude as datas.'**
+  String get stayMapEmptySearch;
+
   /// No description provided for @stayWhere.
   ///
   /// In pt, this message translates to:

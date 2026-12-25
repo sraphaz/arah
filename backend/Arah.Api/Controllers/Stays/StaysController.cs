@@ -32,7 +32,7 @@ public sealed class StaysController : ControllerBase
         _media = media;
     }
 
-    /// <summary>Hospedagens ativas do território ou as minhas (<c>scope=mine</c>). Query: territoryId, scope, pageNumber, pageSize (até 50) e, para buscar num pedaço do mapa, south, west, north e east (juntos).</summary>
+    /// <summary>Hospedagens ativas do território ou as minhas (<c>scope=mine</c>). Query: territoryId, scope, pageNumber, pageSize (até 50) e, para buscar num pedaço do mapa, south, west, north e east (juntos). Com checkIn e checkOut (AAAA-MM-DD, juntos) e guests, só as livres nessas noites e que comportam o grupo.</summary>
     [HttpGet]
     [ProducesResponseType(typeof(ListStayListingsResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -45,6 +45,9 @@ public sealed class StaysController : ControllerBase
         [FromQuery] double? west = null,
         [FromQuery] double? north = null,
         [FromQuery] double? east = null,
+        [FromQuery] DateOnly? checkIn = null,
+        [FromQuery] DateOnly? checkOut = null,
+        [FromQuery] int? guests = null,
         [FromQuery] int pageNumber = 1,
         [FromQuery] int pageSize = 20)
     {
@@ -53,8 +56,10 @@ public sealed class StaysController : ControllerBase
         if (territoryId == Guid.Empty) return BadRequest(new { error = "territoryId is required." });
         var (area, areaError) = StayArea.Create(south, west, north, east);
         if (areaError is not null) return BadRequest(new { error = areaError });
+        var (search, searchError) = StaySearch.Create(area, checkIn, checkOut, guests);
+        if (searchError is not null) return BadRequest(new { error = searchError });
         var page = await _service.ListListingsAsync(
-            userId.Value, territoryId, string.Equals(scope, "mine", StringComparison.OrdinalIgnoreCase), pageNumber, pageSize, cancellationToken, area);
+            userId.Value, territoryId, string.Equals(scope, "mine", StringComparison.OrdinalIgnoreCase), pageNumber, pageSize, cancellationToken, search);
         var media = await _media.ListAsync(MediaOwnerType.StayListing, page.Items.Select(i => i.Listing.Id).ToList(), cancellationToken);
         return Ok(new ListStayListingsResponse(page.Items.Select(i => ToResponse(i, media)).ToList(), page.HasMore));
     }

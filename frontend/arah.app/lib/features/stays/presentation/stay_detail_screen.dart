@@ -176,7 +176,7 @@ class _StayDetailScreenState extends ConsumerState<StayDetailScreen> {
               expand: true,
               onPressed: l.isActive
                   ? () async {
-                      final request = await openStayRequestJourney(context, l);
+                      final request = await openStayRequestJourney(context, l, search: ref.read(staySearchProvider));
                       if (request != null && context.mounted) context.push('/stays?tab=trips');
                     }
                   : null,

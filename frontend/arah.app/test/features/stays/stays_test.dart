@@ -11,6 +11,7 @@ import 'package:arah_app/features/stays/presentation/stay_map.dart';
 import 'package:arah_app/features/stays/presentation/stay_place_picker.dart';
 import 'package:arah_app/features/stays/presentation/stay_request_card.dart';
 import 'package:arah_app/features/stays/presentation/stay_request_journey.dart';
+import 'package:arah_app/features/stays/presentation/stay_search.dart';
 import 'package:arah_app/features/stays/presentation/stay_widgets.dart';
 import 'package:arah_app/features/stays/presentation/stays_providers.dart';
 import 'package:arah_app/features/stays/presentation/stays_screen.dart';
@@ -102,6 +103,7 @@ class _FakeRepo implements StaysRepository {
   final List<StayRequest> received;
   final calls = <String>[];
   final areas = <StayArea>[];
+  final searches = <StaySearch>[];
 
   @override
   Future<StayListing> setLocation(String id, StayLocation point) async {
@@ -117,7 +119,8 @@ class _FakeRepo implements StaysRepository {
   }
 
   @override
-  Future<StayPage<StayListing>> list(String territoryId, {bool mine = false, int page = 1, StayArea? area}) async {
+  Future<StayPage<StayListing>> list(String territoryId, {bool mine = false, int page = 1, StayArea? area, StaySearch search = noStaySearch}) async {
+    if (search != noStaySearch) searches.add(search);
     if (area != null) {
       areas.add(area);
       return StayPage(items: listings);
@@ -680,6 +683,134 @@ void main() {
       await tester.pumpWidget(card(_request(host: true, status: 'Accepted', location: exact)));
       await tester.pumpAndSettle();
       expect(find.byType(StayLocationMap), findsNothing);
+    });
+  });
+
+  group('AC-F18-18: buscar por datas e pessoas', () {
+    final search = (checkIn: DateTime(2027, 6, 13), checkOut: DateTime(2027, 6, 16), guests: 3);
+
+    testWidgets('escolher datas e pessoas filtra a lista e o mapa, e limpar desfaz', (tester) async {
+      final repo = _FakeRepo(listings: [_listing()]);
+      await tester.pumpWidget(_app(
+        repo,
+        Builder(
+          builder: (context) => Column(
+            children: [
+              TextButton(
+                onPressed: () => showStaySearchSheet(context, today: DateTime(2027, 6, 1)),
+                child: const Text('buscar'),
+              ),
+              const Expanded(child: StaysScreen()),
+            ],
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      expect(repo.searches, isEmpty);
+
+      await tester.tap(find.text('buscar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Qualquer data'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('13').first);
+      await tester.pump();
+      await tester.tap(find.text('16').first);
+      await tester.pump();
+      await tester.tap(find.text('Usar estas datas'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Mais pessoas'));
+      await tester.pump();
+      await tester.tap(find.byTooltip('Mais pessoas'));
+      await tester.pump();
+      await tester.tap(find.text('Ver hospedagens'));
+      await tester.pumpAndSettle();
+      expect(repo.searches, [search]);
+      expect(find.textContaining('3 pessoas'), findsOneWidget);
+
+      await tester.tap(find.text('Mapa'));
+      await tester.pumpAndSettle();
+      expect(repo.areas, hasLength(1));
+      expect(repo.searches, [search, search]);
+
+      await tester.tap(find.byTooltip('Limpar a busca'));
+      await tester.pumpAndSettle();
+      expect(repo.areas, hasLength(2));
+      expect(repo.searches, hasLength(2));
+      expect(find.text('Quando e quantas pessoas?'), findsOneWidget);
+    });
+
+    testWidgets('a reserva começa com o que a pessoa procurou', (tester) async {
+      final repo = _FakeRepo();
+      await tester.pumpWidget(_app(repo, StayRequestJourney(listing: _listing(), today: DateTime(2027, 6, 1), search: search)));
+      await tester.pumpAndSettle();
+      for (var step = 0; step < 2; step++) {
+        await tester.tap(find.text('Continuar'));
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.text('Enviar pedido'));
+      await tester.pumpAndSettle();
+      expect(repo.calls, contains('request:2027-06-13:2027-06-16:3:'));
+    });
+
+    testWidgets('datas procuradas que já passaram não entram na reserva', (tester) async {
+      final repo = _FakeRepo();
+      await tester.pumpWidget(_app(repo, StayRequestJourney(listing: _listing(), today: DateTime(2027, 6, 14), search: search)));
+      await tester.pumpAndSettle();
+      for (var step = 0; step < 2; step++) {
+        await tester.tap(find.text('Continuar'));
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.text('Enviar pedido'));
+      await tester.pumpAndSettle();
+      expect(repo.calls, contains('request:2027-06-15:2027-06-17:3:'));
+    });
+
+    testWidgets('período sem noites avisa e não busca com as datas antigas', (tester) async {
+      final repo = _FakeRepo();
+      await tester.pumpWidget(_app(repo, Scaffold(body: StaySearchSheet(today: DateTime(2027, 6, 1)))));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Qualquer data'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('13').first);
+      await tester.pump();
+      await tester.tap(find.text('13').first);
+      await tester.pump();
+      await tester.tap(find.text('Usar estas datas'));
+      await tester.pumpAndSettle();
+      expect(find.text('Escolha de 1 a 60 noites.'), findsOneWidget);
+      await tester.tap(find.text('Ver hospedagens'));
+      await tester.pumpAndSettle();
+      expect(find.byType(StaySearchSheet), findsOneWidget);
+    });
+
+    test('bloquear datas e aceitar pedido refazem a busca', () async {
+      final repo = _FakeRepo(listings: [_listing()]);
+      final container = ProviderContainer(overrides: [staysRepositoryProvider.overrideWithValue(repo)]);
+      addTearDown(container.dispose);
+      container.listen(stayListingsProvider((territoryId: 't1', mine: false)), (_, __) {});
+      int searches() => repo.calls.where((c) => c == 'list:all').length;
+      expect(searches(), 1);
+
+      await container.read(staysActionsProvider).block('l1', from: DateTime(2027, 6, 13), to: DateTime(2027, 6, 14));
+      await container.pump();
+      expect(searches(), 2);
+      await container.read(staysActionsProvider).accept('r1');
+      await container.pump();
+      expect(searches(), 3);
+    });
+
+    testWidgets('se as datas procuradas não servem mais, sugere a primeira livre', (tester) async {
+      final repo = _FakeRepo();
+      final taken = _listing(booked: [StayBookedRange(checkIn: DateTime(2027, 6, 14), checkOut: DateTime(2027, 6, 15))]);
+      await tester.pumpWidget(_app(repo, StayRequestJourney(listing: taken, today: DateTime(2027, 6, 1), search: search)));
+      await tester.pumpAndSettle();
+      for (var step = 0; step < 2; step++) {
+        await tester.tap(find.text('Continuar'));
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.text('Enviar pedido'));
+      await tester.pumpAndSettle();
+      expect(repo.calls, contains('request:2027-06-02:2027-06-04:3:'));
     });
   });
 }

@@ -4135,6 +4135,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stayMapMore => 'There are more stays here. Zoom in to see them all.';
 
   @override
+  String get staySearchCta => 'When and how many people?';
+
+  @override
+  String get staySearchDates => 'Use these dates';
+
+  @override
+  String get staySearchDatesHelp => 'Pick check-in and check-out';
+
+  @override
+  String get staySearchAnyDates => 'Any dates';
+
+  @override
+  String get staySearchBadDates => 'Pick 1 to 60 nights.';
+
+  @override
+  String get staySearchPerson => '1 person';
+
+  @override
+  String staySearchPeople(String count) {
+    return '${count} people';
+  }
+
+  @override
+  String get staySearchApply => 'See stays';
+
+  @override
+  String get staySearchClear => 'Clear search';
+
+  @override
+  String get staySearchEmpty => 'Nothing available for this search';
+
+  @override
+  String get staySearchEmptyHint => 'Change the dates or the number of people.';
+
+  @override
+  String get stayMapEmptySearch => 'Nothing available here for this search. Move the map or change the dates.';
+
+  @override
   String get stayWhere => 'Location';
 
   @override

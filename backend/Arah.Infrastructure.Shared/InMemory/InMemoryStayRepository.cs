@@ -88,13 +88,15 @@ public sealed class InMemoryStayRepository : IStayRepository
         int skip,
         int take,
         CancellationToken cancellationToken,
-        StayArea? area = null)
+        StaySearch? search = null)
     {
         lock (Gate)
         {
             IReadOnlyList<StayListing> list = _store.StayListings
                 .Where(l => l.TerritoryId == territoryId && l.Status == StayListingStatus.Active && !excludedHostIds.Contains(l.HostUserId))
-                .Where(l => area is null || (l.Location is { } p &&
+                .Where(l => search is null || search.Fits(l))
+                .Where(l => search is not { CheckIn: { } from, CheckOut: { } to } || !Taken(l.Id, from, to, exceptId: null))
+                .Where(l => search?.Area is not { } area || (l.Location is { } p &&
                     p.RegionLatitude >= area.South && p.RegionLatitude <= area.North &&
                     p.RegionLongitude >= area.West && p.RegionLongitude <= area.East))
                 .OrderByDescending(l => l.CreatedAtUtc)

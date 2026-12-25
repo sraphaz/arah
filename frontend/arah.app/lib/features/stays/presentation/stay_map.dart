@@ -48,7 +48,7 @@ class StayMapAttribution extends StatelessWidget {
           color: context.appColors.surface.withValues(alpha: 0.8),
           child: Padding(
             padding: const EdgeInsets.all(3),
-            // Com letra grande num mapa pequeno, o texto encolhe em vez de estourar a linha.
+            // Com letra grande num mapa pequeno, o texto é cortado em vez de estourar a linha.
             child: Text(
               AppLocalizations.of(context)!.openStreetMapAttribution,
               maxLines: 1,

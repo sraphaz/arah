@@ -7768,6 +7768,48 @@ abstract class AppLocalizations {
   /// **'Nenhuma data ocupada.'**
   String get stayNoBooked;
 
+  /// No description provided for @stayBlockDates.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bloquear datas'**
+  String get stayBlockDates;
+
+  /// No description provided for @stayBlockHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Primeira e última noite bloqueadas'**
+  String get stayBlockHelp;
+
+  /// No description provided for @stayBlocked.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bloqueado por você'**
+  String get stayBlocked;
+
+  /// No description provided for @stayUnblock.
+  ///
+  /// In pt, this message translates to:
+  /// **'Liberar'**
+  String get stayUnblock;
+
+  /// No description provided for @stayBlockedMsg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Datas bloqueadas. Para os vizinhos, elas aparecem ocupadas.'**
+  String get stayBlockedMsg;
+
+  /// No description provided for @stayUnblockedMsg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Datas liberadas.'**
+  String get stayUnblockedMsg;
+
+  /// No description provided for @stayBlockConflict.
+  ///
+  /// In pt, this message translates to:
+  /// **'Já tem uma estadia aceita nessas noites. Combine com o hóspede antes de bloquear.'**
+  String get stayBlockConflict;
+
   /// No description provided for @stayEdit.
   ///
   /// In pt, this message translates to:

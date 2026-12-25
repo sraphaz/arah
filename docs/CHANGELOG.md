@@ -9,6 +9,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Hospedagem: bloquear datas no app (FASE18) (2026-12-25)
+
+- Na própria hospedagem, quem hospeda toca em "Bloquear datas", escolhe a primeira e a última noite e pronto; "Liberar" desfaz. A agenda separa o que é estadia do que é bloqueio. Para os vizinhos, são só datas ocupadas.
+- Prints das jornadas: entram Hospedagem e a agenda de quem hospeda (21 telas).
+
 ### Adicionado — Hospedagem: bloquear datas na agenda, na API (FASE18) (2026-12-25)
 
 - Quem hospeda bloqueia um período (`POST /api/v1/stays/{id}/blocks`, com `from` e `to`, o primeiro dia livre) e libera depois (`DELETE .../blocks/{blockId}`). As noites aparecem ocupadas para todos e não recebem pedido nem reserva automática; que foi bloqueio, só quem hospeda vê (`blocks` no detalhe).

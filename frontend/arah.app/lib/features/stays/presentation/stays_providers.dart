@@ -101,6 +101,21 @@ class StaysActions {
     return listing;
   }
 
+  Future<StayListing> block(String id, {required DateTime from, required DateTime to}) =>
+      _afterCalendar(id, _repo.block(id, from: from, to: to));
+
+  Future<StayListing> unblock(String id, String blockId) => _afterCalendar(id, _repo.unblock(id, blockId));
+
+  /// Relê a agenda também quando dá erro: a API pode ter gravado e só a resposta se perdido, ou o período
+  /// mudou noutro aparelho. As listas não mostram a agenda e não mudam.
+  Future<StayListing> _afterCalendar(String id, Future<StayListing> action) async {
+    try {
+      return await action;
+    } finally {
+      _ref.invalidate(stayDetailProvider(id));
+    }
+  }
+
   Future<StayRequest> request(String listingId,
           {required DateTime checkIn, required DateTime checkOut, required int guests, String? message}) =>
       _after(_repo.request(listingId, checkIn: checkIn, checkOut: checkOut, guests: guests, message: message));

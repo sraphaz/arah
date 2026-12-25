@@ -28,7 +28,7 @@ String stayApiDate(DateTime d) => _apiDate(d);
 
 int _int(Object? v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
 
-/// Noites ocupadas por uma estadia aceita: [checkIn, checkOut).
+/// Noites ocupadas, por estadia aceita ou por bloqueio de quem hospeda: [checkIn, checkOut).
 class StayBookedRange {
   const StayBookedRange({required this.checkIn, required this.checkOut});
 
@@ -52,6 +52,27 @@ class StayBookedRange {
   }
 }
 
+/// Período que quem hospeda bloqueou: da noite de [from] até [to], o primeiro dia livre.
+class StayBlock {
+  const StayBlock({required this.id, required this.from, required this.to});
+
+  final String id;
+  final DateTime from;
+  final DateTime to;
+
+  /// A última noite bloqueada, que é o que a pessoa escolheu no calendário.
+  DateTime get lastNight => DateTime(to.year, to.month, to.day - 1);
+
+  static StayBlock? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final id = json['id']?.toString();
+    final from = _date(json['from']);
+    final to = _date(json['to']);
+    if (id == null || id.isEmpty || from == null || to == null) return null;
+    return StayBlock(id: id, from: from, to: to);
+  }
+}
+
 class StayListing {
   const StayListing({
     required this.id,
@@ -71,6 +92,7 @@ class StayListing {
     required this.hostName,
     this.isHost = false,
     this.booked = const [],
+    this.blocks = const [],
     this.media = const [],
   });
 
@@ -100,6 +122,13 @@ class StayListing {
   final String hostName;
   final bool isHost;
   final List<StayBookedRange> booked;
+
+  /// Os bloqueios que estão em [booked]; só vêm da API para quem hospeda.
+  final List<StayBlock> blocks;
+
+  /// O bloqueio que ocupa [range], ou null quando é uma estadia (ou quando a pessoa não hospeda).
+  StayBlock? blockOf(StayBookedRange range) =>
+      blocks.where((b) => b.from == range.checkIn && b.to == range.checkOut).firstOrNull;
 
   bool get isActive => status == 'Active';
 
@@ -134,6 +163,10 @@ class StayListing {
       booked: [
         for (final b in (json['booked'] is List ? json['booked'] as List : const []))
           if (StayBookedRange.fromJson(b) case final range?) range,
+      ],
+      blocks: [
+        for (final b in (json['blocks'] is List ? json['blocks'] as List : const []))
+          if (StayBlock.fromJson(b) case final block?) block,
       ],
       media: MediaItem.listFrom(json['media']),
     );

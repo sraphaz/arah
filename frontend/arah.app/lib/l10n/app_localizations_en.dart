@@ -4136,6 +4136,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stayNoBooked => 'No booked dates.';
 
   @override
+  String get stayBlockDates => 'Block dates';
+
+  @override
+  String get stayBlockHelp => 'First and last blocked nights';
+
+  @override
+  String get stayBlocked => 'Blocked by you';
+
+  @override
+  String get stayUnblock => 'Free up';
+
+  @override
+  String get stayBlockedMsg => 'Dates blocked. Neighbors see them as booked.';
+
+  @override
+  String get stayUnblockedMsg => 'Dates freed.';
+
+  @override
+  String get stayBlockConflict => 'There is an accepted stay on those nights. Talk to the guest before blocking them.';
+
+  @override
   String get stayEdit => 'Edit stay';
 
   @override

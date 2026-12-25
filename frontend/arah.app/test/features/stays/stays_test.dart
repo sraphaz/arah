@@ -1,9 +1,11 @@
+import 'package:arah_app/core/network/api_exception.dart';
 import 'package:arah_app/core/providers/territory_provider.dart';
 import 'package:arah_app/features/membership/data/models/membership_info.dart';
 import 'package:arah_app/features/membership/presentation/providers/membership_provider.dart';
 import 'package:arah_app/features/notifications/data/models/notification_item.dart';
 import 'package:arah_app/features/stays/data/stay.dart';
 import 'package:arah_app/features/stays/data/stays_repository.dart';
+import 'package:arah_app/features/stays/presentation/stay_calendar_section.dart';
 import 'package:arah_app/features/stays/presentation/stay_listing_sheet.dart';
 import 'package:arah_app/features/stays/presentation/stay_request_card.dart';
 import 'package:arah_app/features/stays/presentation/stay_request_journey.dart';
@@ -27,6 +29,7 @@ class _FakeMembershipNotifier extends MembershipNotifier {
 StayListing _listing({
   bool host = false,
   List<StayBookedRange> booked = const [],
+  List<StayBlock> blocks = const [],
   int minNights = 2,
   int cleaning = 0,
   bool instant = false,
@@ -44,6 +47,7 @@ StayListing _listing({
       hostName: host ? 'Eu' : 'Dona Marta',
       isHost: host,
       booked: booked,
+      blocks: blocks,
       cleaningFeeCents: cleaning,
       instantBook: instant,
     );
@@ -72,7 +76,9 @@ StayRequest _request({bool host = false, String status = 'Pending', bool canChec
     );
 
 class _FakeRepo implements StaysRepository {
-  _FakeRepo({this.listings = const [], this.received = const []});
+  _FakeRepo({this.listings = const [], this.received = const [], this.calendarError});
+
+  final ApiException? calendarError;
 
   final List<StayListing> listings;
   final List<StayRequest> received;
@@ -91,13 +97,30 @@ class _FakeRepo implements StaysRepository {
   }
 
   @override
-  Future<StayListing> get(String id) async => listings.first;
+  Future<StayListing> get(String id) async {
+    calls.add('get:$id');
+    return listings.first;
+  }
 
   @override
   Future<StayRequest> request(String listingId,
       {required DateTime checkIn, required DateTime checkOut, required int guests, String? message}) async {
     calls.add('request:${stayApiDate(checkIn)}:${stayApiDate(checkOut)}:$guests:$message');
     return _request();
+  }
+
+  @override
+  Future<StayListing> block(String id, {required DateTime from, required DateTime to}) async {
+    calls.add('block:$id:${stayApiDate(from)}:${stayApiDate(to)}');
+    if (calendarError case final error?) throw error;
+    return _listing(host: true);
+  }
+
+  @override
+  Future<StayListing> unblock(String id, String blockId) async {
+    calls.add('unblock:$id:$blockId');
+    if (calendarError case final error?) throw error;
+    return _listing(host: true);
   }
 
   @override
@@ -379,5 +402,96 @@ void main() {
     await tester.tap(find.text('Fazer check-in'));
     await tester.pumpAndSettle();
     expect(repo.calls, contains('checkin:r1'));
+  });
+
+  group('AC-F18-13: agenda de quem hospeda', () {
+    final stay = StayBookedRange(checkIn: DateTime(2027, 6, 3), checkOut: DateTime(2027, 6, 5));
+    final away = StayBookedRange(checkIn: DateTime(2027, 6, 10), checkOut: DateTime(2027, 6, 13));
+    final block = StayBlock(id: 'b1', from: away.checkIn, to: away.checkOut);
+
+    Widget section(_FakeRepo repo, StayListing listing) => _app(
+          repo,
+          Scaffold(body: SingleChildScrollView(child: StayCalendarSection(listing: listing, today: DateTime(2027, 6, 1)))),
+        );
+
+    Future<void> pickNights(WidgetTester tester, String first, String last) async {
+      await tester.tap(find.text('Bloquear datas'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(first).first);
+      await tester.pump();
+      await tester.tap(find.text(last).first);
+      await tester.pump();
+      await tester.tap(find.text('Bloquear datas').last);
+      await tester.pumpAndSettle();
+    }
+
+    test('os bloqueios vêm da API só para quem hospeda', () {
+      final json = {
+        'id': 'l1',
+        'booked': [
+          {'checkIn': '2027-06-03', 'checkOut': '2027-06-05'},
+          {'checkIn': '2027-06-10', 'checkOut': '2027-06-13'},
+        ],
+      };
+      final host = StayListing.fromJson({
+        ...json,
+        'blocks': [
+          {'id': 'b1', 'from': '2027-06-10', 'to': '2027-06-13'},
+        ],
+      })!;
+      expect(host.blockOf(host.booked.first), isNull);
+      expect(host.blockOf(host.booked.last)!.lastNight, DateTime(2027, 6, 12));
+      final guest = StayListing.fromJson(json)!;
+      expect(guest.blockOf(guest.booked.last), isNull);
+    });
+
+    testWidgets('bloquear manda o primeiro dia livre depois da última noite', (tester) async {
+      final repo = _FakeRepo();
+      await tester.pumpWidget(section(repo, _listing(host: true)));
+      await tester.pumpAndSettle();
+      await pickNights(tester, '15', '17');
+      expect(repo.calls, contains('block:l1:2027-06-15:2027-06-18'));
+      expect(find.textContaining('Datas bloqueadas.'), findsOneWidget);
+    });
+
+    testWidgets('estadia aceita nas noites avisa e não bloqueia', (tester) async {
+      final repo = _FakeRepo(calendarError: ApiException('HTTP 409', statusCode: 409));
+      await tester.pumpWidget(section(repo, _listing(host: true, booked: [stay])));
+      await tester.pumpAndSettle();
+      await pickNights(tester, '15', '17');
+      expect(find.textContaining('Já tem uma estadia aceita nessas noites.'), findsOneWidget);
+    });
+
+    test('com erro ao liberar, a agenda é lida de novo', () async {
+      final repo = _FakeRepo(listings: [_listing(host: true)], calendarError: ApiException('HTTP 404', statusCode: 404));
+      final container = ProviderContainer(overrides: [staysRepositoryProvider.overrideWithValue(repo)]);
+      addTearDown(container.dispose);
+      container.listen(stayDetailProvider('l1'), (_, __) {});
+      await container.read(stayDetailProvider('l1').future);
+
+      await expectLater(container.read(staysActionsProvider).unblock('l1', 'b1'), throwsA(isA<ApiException>()));
+
+      await container.read(stayDetailProvider('l1').future);
+      expect(repo.calls.where((c) => c == 'get:l1'), hasLength(2));
+    });
+
+    testWidgets('quem hospeda distingue o bloqueio e libera', (tester) async {
+      final repo = _FakeRepo();
+      await tester.pumpWidget(section(repo, _listing(host: true, booked: [stay, away], blocks: [block])));
+      await tester.pumpAndSettle();
+      expect(find.text('2 noites'), findsOneWidget);
+      expect(find.text('Bloqueado por você · 3 noites'), findsOneWidget);
+      await tester.tap(find.text('Liberar'));
+      await tester.pumpAndSettle();
+      expect(repo.calls, contains('unblock:l1:b1'));
+    });
+
+    testWidgets('quem se hospeda só vê as datas ocupadas', (tester) async {
+      await tester.pumpWidget(section(_FakeRepo(), _listing(booked: [stay, away])));
+      await tester.pumpAndSettle();
+      expect(find.text('3 noites'), findsOneWidget);
+      expect(find.textContaining('Bloque'), findsNothing);
+      expect(find.text('Liberar'), findsNothing);
+    });
   });
 }

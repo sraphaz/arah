@@ -8,6 +8,7 @@ import '../../../core/widgets/app_snackbar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../safety/presentation/widgets/safety_sheets.dart';
 import '../data/stay.dart';
+import 'stay_calendar_section.dart';
 import 'stay_listing_sheet.dart';
 import 'stay_request_journey.dart';
 import 'stay_widgets.dart';
@@ -121,16 +122,7 @@ class _StayDetailScreenState extends ConsumerState<StayDetailScreen> {
             ArahEyebrow(l10n.stayRules),
             Text(l.houseRules, style: context.type.body),
           ],
-          ArahEyebrow(l10n.stayBooked),
-          if (l.booked.isEmpty)
-            Text(l10n.stayNoBooked, style: context.type.bodySm)
-          else
-            for (final b in l.booked)
-              StayReviewRow(
-                symbol: 'calendar_month',
-                label: stayRange(context, b.checkIn, b.checkOut),
-                value: stayNightsText(l10n, stayNightsBetween(b.checkIn, b.checkOut)),
-              ),
+          StayCalendarSection(listing: l),
           if (l.isHost) ...[
             if (l.checkInInstructions != null && l.checkInInstructions!.isNotEmpty) ...[
               ArahEyebrow(l10n.stayInstructionsTitle),

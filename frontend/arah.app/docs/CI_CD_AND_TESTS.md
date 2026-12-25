@@ -12,7 +12,7 @@ Status atual (implementado) e como usar os artefatos.
 | Testes | ✅ `dotnet test` + cobertura | ✅ `flutter test --coverage` |
 | Browser smoke | — | ✅ Playwright (`flutter-playwright`) valida login + onboarding + MainShell/Feed web em viewport mobile |
 | Pixel parity | — | ✅ Playwright (`flutter-playwright-pixel-parity`) compara Flutter web vs handoff mobile e bloqueia regressões de login + onboarding + MainShell/Feed |
-| Prints das jornadas | — | ✅ Playwright (mesmo job do pixel parity) tira 19 telas das jornadas principais e publica o artefato `jornadas-<run>` |
+| Prints das jornadas | — | ✅ Playwright (mesmo job do pixel parity) tira 21 telas das jornadas principais e publica o artefato `jornadas-<run>` |
 | Cobertura | ✅ Codecov (flag `unittests`) | ✅ Codecov (flag `flutter`) |
 | Análise estática | — | ✅ `flutter analyze --no-fatal-infos` |
 | Segurança | ✅ Trivy (fs) | — (Trivy escaneia o repo) |

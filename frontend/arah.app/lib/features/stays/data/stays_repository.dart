@@ -72,6 +72,23 @@ class StaysRepository {
     return _listing(response.data, response.statusCode);
   }
 
+  /// POST stays/{id}/blocks — bloqueia as noites de [from] até [to] (o primeiro dia livre).
+  Future<StayListing> block(String id, {required DateTime from, required DateTime to}) async {
+    final response = await _client.post(_journey, '${Uri.encodeComponent(id)}/blocks', body: {
+      'from': stayApiDate(from),
+      'to': stayApiDate(to),
+    });
+    _ensure(response.statusCode);
+    return _listing(response.data, response.statusCode);
+  }
+
+  /// DELETE stays/{id}/blocks/{blockId} — libera um período bloqueado.
+  Future<StayListing> unblock(String id, String blockId) async {
+    final response = await _client.delete(_journey, '${Uri.encodeComponent(id)}/blocks/${Uri.encodeComponent(blockId)}');
+    _ensure(response.statusCode);
+    return _listing(response.data, response.statusCode);
+  }
+
   /// POST stays/{id}/requests — pede uma estadia.
   Future<StayRequest> request(String listingId,
       {required DateTime checkIn, required DateTime checkOut, required int guests, String? message}) async {

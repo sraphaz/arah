@@ -40,6 +40,9 @@ public sealed record DemandOfferView(DemandOffer Offer, string OffererDisplayNam
 /// <summary>Detalhe do pedido: as ofertas que a pessoa pode ver (todas para quem pediu; a sua para os outros).</summary>
 public sealed record DemandDetail(DemandSummary Summary, IReadOnlyList<DemandOfferView> Offers);
 
+/// <summary>Uma troca de outra pessoa que combina com a minha, e por quê.</summary>
+public sealed record TradeMatch(DemandSummary Trade, TradeFit Fit);
+
 /// <summary>Uma página de pedidos e se ainda há mais.</summary>
 public sealed record DemandPage(IReadOnlyList<DemandSummary> Items, bool HasMore);
 
@@ -51,6 +54,13 @@ public sealed record DemandPage(IReadOnlyList<DemandSummary> Items, bool HasMore
 public sealed class DemandService
 {
     public const int MaxPageSize = 50;
+
+    /// <summary>Quantas trocas que combinam a pessoa vê.</summary>
+    public const int MaxTradeMatches = 5;
+
+    /// <summary>Quantas trocas abertas, das mais recentes, são comparadas.</summary>
+    private const int TradesToCompare = 200;
+
     private const int ScanBatchSize = 100;
     private const int MaxOffset = 5_000;
 
@@ -176,6 +186,48 @@ public sealed class DemandService
         }
 
         return CommunityResult<DemandDetail>.Ok(await DetailAsync(userId, demand, cancellationToken));
+    }
+
+    /// <summary>
+    /// Trocas abertas dos vizinhos que combinam com uma troca minha, as melhores primeiro (FASE20). Só o que a pessoa
+    /// pode ver e responder: sem bloqueio entre as duas e sem as que ela já respondeu. Troca fechada não tem sugestão.
+    /// </summary>
+    public async Task<CommunityResult<IReadOnlyList<TradeMatch>>> ListTradeMatchesAsync(
+        Guid userId,
+        Guid demandId,
+        CancellationToken cancellationToken)
+    {
+        var (mine, error) = await LoadOwnDemandAsync(userId, demandId, cancellationToken);
+        if (error is not null)
+        {
+            return CommunityResult<IReadOnlyList<TradeMatch>>.Fail(error.Value.Error, error.Value.Message);
+        }
+
+        if (mine!.Direction != DemandDirection.Trade)
+        {
+            return CommunityResult<IReadOnlyList<TradeMatch>>.Fail(CommunityError.Invalid, "Only trades have matches.");
+        }
+
+        var matches = new List<TradeMatch>();
+        if (mine.Status != DemandStatus.Active)
+        {
+            return CommunityResult<IReadOnlyList<TradeMatch>>.Ok(matches);
+        }
+
+        var viewer = await ViewerAsync(userId, mine.TerritoryId, cancellationToken);
+        var open = await _demands.ListByTerritoryAsync(
+            mine.TerritoryId, new[] { DemandStatus.Active }, 0, TradesToCompare, cancellationToken, direction: DemandDirection.Trade);
+        var candidates = open.Where(t => t.CreatedByUserId != userId && viewer.CanSee(t));
+        foreach (var (trade, fit) in TradeMatching.Rank(mine, candidates))
+        {
+            if (await AreBlockedAsync(userId, trade.CreatedByUserId, cancellationToken)) continue;
+            var summary = (await SummarizeAsync(userId, new[] { trade }, cancellationToken))[0];
+            if (summary.MyOfferStatus is not null) continue;
+            matches.Add(new TradeMatch(summary, fit));
+            if (matches.Count == MaxTradeMatches) break;
+        }
+
+        return CommunityResult<IReadOnlyList<TradeMatch>>.Ok(matches);
     }
 
     /// <summary>

@@ -146,6 +146,29 @@ public sealed class DemandsApiTests
         Assert.Equal("Lend", Assert.Single(list!.Items).OfferMode);
     }
 
+    [Fact] // AC-F20-5
+    public async Task Matches_ShowTheNeighborTrade_OnlyToWhoPublished()
+    {
+        using var factory = new ApiFactory();
+        var territoryId = Guid.NewGuid();
+        using var me = await ResidentAsync(factory, "trades-me", territoryId);
+        using var neighbor = await ResidentAsync(factory, "trades-neighbor", territoryId);
+        async Task<Guid> PublishAsync(HttpClient client, string gives, string wants)
+        {
+            var created = await client.PostAsJsonAsync("api/v1/demands", new CreateDemandRequest(
+                territoryId, "Item", gives, null, null, null, null, "Public", "Trade", wants));
+            return (await created.Content.ReadFromJsonAsync<DemandDetailResponse>())!.Demand.Id;
+        }
+
+        var url = $"api/v1/demands/{await PublishAsync(me, "Hortaliças da horta", "Mel")}/matches";
+        var theirs = await PublishAsync(neighbor, "Mel de jataí", "Hortaliças");
+
+        var match = Assert.Single((await me.GetFromJsonAsync<ListTradeMatchesResponse>(url))!.Items);
+
+        Assert.Equal((theirs, "Both", "Hortaliças"), (match.Trade.Id, match.Fit, match.Trade.Wants));
+        Assert.Equal(HttpStatusCode.Forbidden, (await neighbor.GetAsync(url)).StatusCode);
+    }
+
     [Fact] // AC-F19-12
     public async Task Counter_ProposedByWhoAsked_AndAcceptedByWhoOffered()
     {

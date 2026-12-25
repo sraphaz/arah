@@ -13,6 +13,7 @@ import '../data/demand.dart';
 import 'demand_counter_sheet.dart';
 import 'demand_labels.dart';
 import 'demands_providers.dart';
+import 'trade_matches_section.dart';
 import 'trades_screen.dart' show TradeWantsLine;
 
 /// Quantas fotos cabem numa oferta (o mesmo limite da API).
@@ -222,6 +223,7 @@ class _DemandDetailScreenState extends ConsumerState<DemandDetailScreen> {
                         ),
                     ],
                   ),
+              if (demand.isTrade && demand.isOpen) TradeMatchesSection(tradeId: demand.id),
             ] else ...[
               if (myOffer != null) ...[
                 ArahEyebrow(demand.isTrade

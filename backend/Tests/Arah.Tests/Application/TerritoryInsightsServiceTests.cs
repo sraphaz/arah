@@ -260,6 +260,6 @@ public sealed class TerritoryInsightsServiceTests
     [InlineData("Poda nos bairros", new[] { "poda" })]
     public void Keywords_AreNormalized_WithoutFillerWords(string title, string[] expected)
     {
-        Assert.Equal(expected.OrderBy(x => x), TerritoryInsightsService.Keywords(title).OrderBy(x => x));
+        Assert.Equal(expected.OrderBy(x => x), Arah.Application.Common.TitleKeywords.Of(title).OrderBy(x => x));
     }
 }

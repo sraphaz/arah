@@ -624,4 +624,83 @@ public sealed class DemandServiceTests
         Assert.True(notice.IsTradePost);
         Assert.False(notice.IsOfferPost);
     }
+
+    private static async Task<Demand> TradeAsync(
+        Fixture f, Guid creator, string gives, string wants, DemandVisibility visibility = DemandVisibility.Public)
+    {
+        var result = await f.Service.CreateAsync(
+            creator,
+            new CreateDemandInput(f.TerritoryId, DemandKind.Item, gives, null, null, null, null, visibility, DemandDirection.Trade, wants),
+            CancellationToken.None);
+        Assert.True(result.IsSuccess, result.Message);
+        return result.Value!;
+    }
+
+    // AC-F20-5
+    [Fact]
+    public async Task TradeMatches_PutTheOnesThatServeBothFirst_AndSayWhy()
+    {
+        var f = Create();
+        var me = await MemberAsync(f, MembershipRole.Resident);
+        var neighbor = await MemberAsync(f, MembershipRole.Resident);
+        var mine = await TradeAsync(f, me, "Hortaliças da horta", "Mel ou ovos");
+        await TradeAsync(f, me, "Mel de casa", "Hortaliças"); // outra troca minha não é sugestão
+        await DemandAsync(f, neighbor); // nem um pedido
+        var wants = await TradeAsync(f, neighbor, "Cadeira de balanço", "hortaliça fresca");
+        var gives = await TradeAsync(f, neighbor, "Ovos caipiras", "ferramentas");
+        var both = await TradeAsync(f, neighbor, "Pote de mel", "Hortalicas e ervas");
+        await TradeAsync(f, neighbor, "Livros usados", "qualquer coisa");
+
+        var matches = await f.Service.ListTradeMatchesAsync(me, mine.Id, CancellationToken.None);
+
+        Assert.True(matches.IsSuccess, matches.Message);
+        Assert.Equal(
+            new[] { (both.Id, TradeFit.Both), (gives.Id, TradeFit.GivesWhatIWant), (wants.Id, TradeFit.WantsWhatIGive) },
+            matches.Value!.Select(m => (m.Trade.Demand.Id, m.Fit)));
+    }
+
+    // AC-F20-6
+    [Fact]
+    public async Task TradeMatches_LeaveOutWhatThePersonCannotSeeOrAlreadyAnswered()
+    {
+        var f = Create();
+        var me = await MemberAsync(f, MembershipRole.Resident);
+        var neighbor = await MemberAsync(f, MembershipRole.Resident);
+        var blockedByMe = await MemberAsync(f, MembershipRole.Resident);
+        var blockedMe = await MemberAsync(f, MembershipRole.Resident);
+        await f.Blocks.AddAsync(new UserBlock(me, blockedByMe, DateTime.UtcNow), CancellationToken.None);
+        await f.Blocks.AddAsync(new UserBlock(blockedMe, me, DateTime.UtcNow), CancellationToken.None);
+        var mine = await TradeAsync(f, me, "Enxada", "Mudas de pitanga");
+        var residentsOnly = await TradeAsync(f, neighbor, "Mudas de pitanga", "adubo", DemandVisibility.ResidentsOnly);
+        var answered = await TradeAsync(f, neighbor, "Mudas de pitanga", "enxada");
+        var closed = await TradeAsync(f, neighbor, "Mudas de pitanga", "enxada");
+        await TradeAsync(f, blockedByMe, "Mudas de pitanga", "enxada");
+        await TradeAsync(f, blockedMe, "Mudas de pitanga", "enxada");
+        await OfferAsync(f, me, answered.Id);
+        await f.Service.CancelAsync(neighbor, closed.Id, CancellationToken.None);
+
+        var matches = await f.Service.ListTradeMatchesAsync(me, mine.Id, CancellationToken.None);
+
+        Assert.Equal(residentsOnly.Id, Assert.Single(matches.Value!).Trade.Demand.Id);
+    }
+
+    // AC-F20-6
+    [Fact]
+    public async Task TradeMatches_AreForWhoPublished_AndOnlyWhileTheTradeIsOpen()
+    {
+        var f = Create();
+        var me = await MemberAsync(f, MembershipRole.Resident);
+        var neighbor = await MemberAsync(f, MembershipRole.Resident);
+        var mine = await TradeAsync(f, me, "Enxada", "Mudas de pitanga");
+        for (var i = 0; i < DemandService.MaxTradeMatches + 2; i++) await TradeAsync(f, neighbor, "Mudas de pitanga", "enxada");
+        var demand = await DemandAsync(f, me);
+
+        Assert.Equal(CommunityError.Forbidden, (await f.Service.ListTradeMatchesAsync(neighbor, mine.Id, CancellationToken.None)).Error);
+        Assert.Equal(CommunityError.Invalid, (await f.Service.ListTradeMatchesAsync(me, demand.Id, CancellationToken.None)).Error);
+        Assert.Equal(CommunityError.NotFound, (await f.Service.ListTradeMatchesAsync(me, Guid.NewGuid(), CancellationToken.None)).Error);
+        Assert.Equal(DemandService.MaxTradeMatches, (await f.Service.ListTradeMatchesAsync(me, mine.Id, CancellationToken.None)).Value!.Count);
+
+        await f.Service.CancelAsync(me, mine.Id, CancellationToken.None);
+        Assert.Empty((await f.Service.ListTradeMatchesAsync(me, mine.Id, CancellationToken.None)).Value!);
+    }
 }

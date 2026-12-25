@@ -33,6 +33,15 @@ class DemandsRepository {
     return _detail(response.data, response.statusCode);
   }
 
+  /// GET demands/{id}/matches — trocas dos vizinhos que combinam com a minha, as melhores primeiro.
+  Future<List<TradeMatch>> matches(String tradeId) async {
+    final response = await _client.get(_journey, '${Uri.encodeComponent(tradeId)}/matches');
+    _ensure(response.statusCode);
+    final data = response.data;
+    final items = data is Map && data['items'] is List ? data['items'] as List : const [];
+    return items.map(TradeMatch.fromJson).whereType<TradeMatch>().toList();
+  }
+
   /// POST demands — abre um pedido.
   Future<DemandDetail> create({
     required String territoryId,

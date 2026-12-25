@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
+using Arah.Application.Common;
 using Arah.Application.Interfaces;
 using Arah.Domain.Demands;
 using Arah.Domain.Events;
@@ -76,13 +77,6 @@ public sealed class TerritoryInsightsService
     /// <summary>Quantos projetos abertos têm as necessidades lidas (o resto entra só nas contagens).</summary>
     public const int ProjectSample = 50;
     private const int MaxEvidence = 5;
-
-    private static readonly HashSet<string> StopWords = new(StringComparer.Ordinal)
-    {
-        "para", "com", "sem", "uma", "umas", "uns", "por", "pelo", "pela", "que", "dos", "das", "nos", "nas", "meu", "minha",
-        "preciso", "precisa", "procuro", "procura", "quero", "alguem", "alguém", "ofereco", "ofereço", "tenho", "vendo", "faco",
-        "faço", "servico", "serviço", "ajuda", "urgente", "favor", "casa", "aqui", "bairro", "demonstracao", "demonstração"
-    };
 
     private readonly AccessEvaluator _access;
     private readonly IDemandRepository _demands;
@@ -331,35 +325,11 @@ public sealed class TerritoryInsightsService
         return $"{insight.Rule}:{hash}";
     }
 
-    /// <summary>Palavras que caracterizam um título: minúsculas, sem acento, 4+ letras, sem palavras de enchimento.</summary>
-    public static IReadOnlySet<string> Keywords(string title)
-    {
-        var normalized = title.ToLowerInvariant().Normalize(NormalizationForm.FormD);
-        var builder = new StringBuilder(normalized.Length);
-        foreach (var c in normalized)
-        {
-            if (CharUnicodeInfo.GetUnicodeCategory(c) == UnicodeCategory.NonSpacingMark) continue;
-            builder.Append(char.IsLetterOrDigit(c) ? c : ' ');
-        }
-
-        return builder.ToString()
-            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
-            .Where(w => w.Length >= 4 && !w.All(char.IsDigit))
-            .Select(Singular)
-            // Depois do singular: "bairros" vira "bairro", que é palavra de enchimento.
-            .Where(w => !StopWords.Contains(w))
-            .ToHashSet(StringComparer.Ordinal);
-    }
-
-    /// <summary>Plural simples do português ("mudas" e "muda" contam juntos).</summary>
-    private static string Singular(string word) =>
-        word.Length > 4 && word.EndsWith('s') && !word.EndsWith("ss", StringComparison.Ordinal) ? word[..^1] : word;
-
     private static IEnumerable<TerritoryInsight> SimilarNeeds(IReadOnlyList<Demand> demands)
     {
         var needs = demands.Where(d => d.Direction == DemandDirection.Need).ToList();
         return needs
-            .SelectMany(d => Keywords(d.Title).Select(k => (Keyword: k, Demand: d)))
+            .SelectMany(d => TitleKeywords.Of(d.Title).Select(k => (Keyword: k, Demand: d)))
             .GroupBy(x => x.Keyword)
             .Select(g => (Keyword: g.Key, Demands: g.Select(x => x.Demand).DistinctBy(d => d.Id).ToList()))
             // Pedidos de pessoas diferentes: uma pessoa pedindo três vezes não é padrão do território.
@@ -377,12 +347,12 @@ public sealed class TerritoryInsightsService
 
     private static IEnumerable<TerritoryInsight> NeedMeetsOffer(IReadOnlyList<Demand> demands)
     {
-        var offers = demands.Where(d => d.Direction == DemandDirection.Offer).Select(d => (Offer: d, Keywords: Keywords(d.Title))).ToList();
+        var offers = demands.Where(d => d.Direction == DemandDirection.Offer).Select(d => (Offer: d, Keywords: TitleKeywords.Of(d.Title))).ToList();
         var used = new HashSet<Guid>();
         foreach (var need in demands.Where(d => d.Direction == DemandDirection.Need).OrderByDescending(d => d.CreatedAtUtc))
         {
             if (used.Count / 2 >= MaxInsightsPerRule) yield break;
-            var keywords = Keywords(need.Title);
+            var keywords = TitleKeywords.Of(need.Title);
             var match = offers.FirstOrDefault(o =>
                 o.Offer.CreatedByUserId != need.CreatedByUserId && !used.Contains(o.Offer.Id) && o.Keywords.Overlaps(keywords));
             if (match.Offer is null) continue;
@@ -456,7 +426,7 @@ public sealed class TerritoryInsightsService
     /// </summary>
     private static IEnumerable<TerritoryInsight> ProjectNeedMeetsOffer(IReadOnlyList<ProjectSnapshot> activeProjects, IReadOnlyList<Demand> demands)
     {
-        var offers = demands.Where(d => d.Direction == DemandDirection.Offer).Select(d => (Offer: d, Keywords: Keywords(d.Title))).ToList();
+        var offers = demands.Where(d => d.Direction == DemandDirection.Offer).Select(d => (Offer: d, Keywords: TitleKeywords.Of(d.Title))).ToList();
         if (offers.Count == 0) yield break;
         var found = 0;
         foreach (var snapshot in activeProjects.OrderByDescending(p => p.Project.UpdatedAtUtc))
@@ -464,7 +434,7 @@ public sealed class TerritoryInsightsService
             var project = snapshot.Project;
             foreach (var need in snapshot.OpenNeeds)
             {
-                var keywords = Keywords(need.Title);
+                var keywords = TitleKeywords.Of(need.Title);
                 var match = offers.FirstOrDefault(o => o.Offer.CreatedByUserId != project.CreatedByUserId && o.Keywords.Overlaps(keywords));
                 if (match.Offer is null) continue;
                 yield return new TerritoryInsight(

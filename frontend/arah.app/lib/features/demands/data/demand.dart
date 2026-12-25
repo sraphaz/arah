@@ -227,6 +227,34 @@ class DemandDetail {
   }
 }
 
+/// Por que uma troca combina com a minha, como a API manda.
+enum TradeFit {
+  both('Both'),
+  givesWhatIWant('GivesWhatIWant'),
+  wantsWhatIGive('WantsWhatIGive');
+
+  const TradeFit(this.api);
+
+  final String api;
+}
+
+/// Uma troca de um vizinho que combina com a minha.
+class TradeMatch {
+  const TradeMatch({required this.trade, required this.fit});
+
+  final Demand trade;
+  final TradeFit fit;
+
+  /// Null quando falta a troca ou o motivo é um que este app ainda não conhece.
+  static TradeMatch? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final trade = Demand.fromJson(json['trade']);
+    final fit = TradeFit.values.where((f) => f.api == json['fit']).firstOrNull;
+    if (trade == null || fit == null) return null;
+    return TradeMatch(trade: trade, fit: fit);
+  }
+}
+
 /// Uma página de pedidos.
 class DemandPage {
   const DemandPage({this.items = const [], this.hasMore = false});

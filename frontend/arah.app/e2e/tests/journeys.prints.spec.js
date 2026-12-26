@@ -26,6 +26,17 @@ const tapLabel = (label) => async (page) => {
   await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
 };
 
+// Botões do fim da página: rola até eles estarem na tela. Longe dela, o Flutter nem os põe na página.
+const tapAtTheEnd = (label) => async (page) => {
+  await page.mouse.move(195, 500);
+  await expect(async () => {
+    await page.mouse.wheel(0, 4000);
+    const box = await page.getByText(label, { exact: true }).last().boundingBox({ timeout: 1000 });
+    expect(box.y + box.height).toBeLessThan(page.viewportSize().height);
+  }).toPass({ timeout: 15000 });
+  await tapLabel(label)(page);
+};
+
 const openDemandFilter = async (page) => {
   await openRoute('/demands')(page);
   await tapLabel('Filtrar')(page);
@@ -59,14 +70,8 @@ const openStaySearch = async (page) => {
 
 const openStayPlace = async (page) => {
   await openRoute('/stays/h3')(page);
-  await tapLabel('Editar hospedagem')(page);
-  await page.mouse.move(195, 500);
-  // O botão fica no fim do formulário e só entra na página quando a rolagem chega perto dele.
-  await expect(async () => {
-    await page.mouse.wheel(0, 4000);
-    await expect(page.getByText('Mudar o lugar', { exact: true }).last()).toBeAttached({ timeout: 1000 });
-  }).toPass({ timeout: 15000 });
-  await tapLabel('Mudar o lugar')(page);
+  await tapAtTheEnd('Editar hospedagem')(page);
+  await tapAtTheEnd('Mudar o lugar')(page);
 };
 
 const SIGNED_IN_JOURNEYS = [

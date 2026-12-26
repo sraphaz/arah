@@ -126,10 +126,20 @@ class StaysActions {
     return listing;
   }
 
+  /// Salva ou tira das salvas e só termina com o detalhe relido: antes disso o marcador ainda diria o contrário. Relê
+  /// também quando dá erro, porque a API pode ter gravado e só a resposta se perdido.
   Future<void> setFavorite(StayListing listing, {required bool favorite}) async {
-    await _repo.setFavorite(listing.id, favorite: favorite);
-    _ref.invalidate(stayDetailProvider(listing.id));
-    _ref.invalidate(stayFavoritesProvider(listing.territoryId));
+    try {
+      await _repo.setFavorite(listing.id, favorite: favorite);
+    } finally {
+      _ref.invalidate(stayDetailProvider(listing.id));
+      _ref.invalidate(stayFavoritesProvider(listing.territoryId));
+      try {
+        await _ref.read(stayDetailProvider(listing.id).future);
+      } catch (_) {
+        // A própria tela mostra que o detalhe não carregou.
+      }
+    }
   }
 
   Future<StayListing> setStatus(String id, {required bool active}) async {

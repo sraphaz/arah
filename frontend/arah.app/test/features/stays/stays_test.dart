@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:arah_app/core/network/api_exception.dart';
 import 'package:arah_app/core/providers/territory_provider.dart';
 import 'package:arah_app/features/membership/data/models/membership_info.dart';
@@ -113,14 +115,21 @@ class _FakeRepo implements StaysRepository {
   final favoriteIds = <String>{};
   ApiException? favoriteError;
 
+  /// Com [favoriteError]: a API gravou e só a resposta se perdeu.
+  bool favoriteReplyLost = false;
+
+  /// Segura a leitura do detalhe enquanto não completa.
+  Completer<void>? slowDetail;
+
   @override
   Future<StayPage<StayListing>> favorites(String territoryId, {int page = 1}) async =>
       StayPage(items: listings.where((l) => favoriteIds.contains(l.id)).toList());
 
   @override
   Future<void> setFavorite(String id, {required bool favorite}) async {
+    calls.add('favorite:$id:$favorite');
+    if (favoriteError == null || favoriteReplyLost) favorite ? favoriteIds.add(id) : favoriteIds.remove(id);
     if (favoriteError case final error?) throw error;
-    favorite ? favoriteIds.add(id) : favoriteIds.remove(id);
   }
 
   @override
@@ -156,6 +165,7 @@ class _FakeRepo implements StaysRepository {
   @override
   Future<StayListing> get(String id) async {
     calls.add('get:$id');
+    await slowDetail?.future;
     return favoriteIds.contains(id) ? _listing(favorite: true) : listings.first;
   }
 
@@ -733,6 +743,30 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byTooltip('Salvar hospedagem'), findsOneWidget);
       expect(find.byType(SnackBar), findsOneWidget);
+    });
+
+    testWidgets('com a resposta perdida, o marcador mostra o que ficou gravado', (tester) async {
+      final repo = _FakeRepo(listings: [_listing()])
+        ..favoriteError = ApiException('sem resposta')
+        ..favoriteReplyLost = true;
+      await openDetail(tester, repo);
+      await tester.tap(find.byTooltip('Salvar hospedagem'));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Tirar das salvas'), findsOneWidget);
+    });
+
+    testWidgets('dois toques com o detalhe demorando salvam uma vez só', (tester) async {
+      final repo = _FakeRepo(listings: [_listing()]);
+      await openDetail(tester, repo);
+      repo.slowDetail = Completer<void>();
+      for (var tap = 0; tap < 2; tap++) {
+        await tester.tap(find.byTooltip('Salvar hospedagem'));
+        await tester.pump();
+      }
+      repo.slowDetail!.complete();
+      await tester.pumpAndSettle();
+      expect(repo.calls.where((c) => c.startsWith('favorite:')), ['favorite:l1:true']);
+      expect(find.byTooltip('Tirar das salvas'), findsOneWidget);
     });
 
     testWidgets('quem hospeda não salva a própria', (tester) async {

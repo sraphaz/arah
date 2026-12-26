@@ -1,5 +1,5 @@
 id: F18-hospedagem
-version: "1.9.0"
+version: "1.10.0"
 title: "FASE18 — Hospedagem no território (1ª entrega: anunciar, pedir, aprovar)"
 owner: backend
 status: active
@@ -122,6 +122,11 @@ acceptance:
     status: covered
     covered_by: "FullyQualifiedName~StayFavoriteServiceTests|FullyQualifiedName~StaysApiTests.Favorite_|FullyQualifiedName~AccountDeletionCommunityTests"
     evidence: "PostgresStayRepositoryTests.Favorites_MarkedAtOnce_StayOnce_AndLeaveWithThePerson, no passo Testes com Postgres do CI"
+  - id: AC-F18-22
+    when: "Quando a pessoa salva uma hospedagem no app"
+    then: "o marcador no detalhe salva e tira, e mostra o que ficou gravado, mesmo se a resposta se perder; quem hospeda não tem o marcador na própria; em Explorar, Salvas mostra só as salvas do território, sem a busca nem o mapa"
+    status: manual
+    evidence: "frontend/arah.app/test/features/stays/stays_test.dart, grupo AC-F18-22 (flutter test no job Flutter app), e o print 27 das jornadas"
 
 harness:
   commands:

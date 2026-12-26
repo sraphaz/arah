@@ -4274,6 +4274,27 @@ class AppLocalizationsPt extends AppLocalizations {
   String get stayAmenityStepFree => 'Entrada sem degraus';
 
   @override
+  String get staySave => 'Salvar hospedagem';
+
+  @override
+  String get stayUnsave => 'Tirar das salvas';
+
+  @override
+  String get staySavedMsg => 'Hospedagem salva. Está em Explorar › Salvas.';
+
+  @override
+  String get stayUnsavedMsg => 'Hospedagem tirada das salvas.';
+
+  @override
+  String get staysSavedFilter => 'Salvas';
+
+  @override
+  String get staysEmptySaved => 'Nenhuma hospedagem salva';
+
+  @override
+  String get staysEmptySavedHint => 'Toque no marcador de uma hospedagem para guardar aqui. Só você vê.';
+
+  @override
   String get stayRules => 'Regras da casa';
 
   @override

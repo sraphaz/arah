@@ -37,6 +37,25 @@ class StaysRepository {
     return StayPage.fromJson(response.data, StayListing.fromJson);
   }
 
+  /// GET stays?scope=favorites — as que salvei no território, a última primeiro.
+  Future<StayPage<StayListing>> favorites(String territoryId, {int page = 1}) async {
+    final response = await _client.get(_journey, '', queryParameters: {
+      'territoryId': territoryId,
+      'scope': 'favorites',
+      'pageNumber': page,
+      'pageSize': pageSize,
+    });
+    _ensure(response.statusCode);
+    return StayPage.fromJson(response.data, StayListing.fromJson);
+  }
+
+  /// PUT ou DELETE stays/{id}/favorite — salva ou tira das salvas.
+  Future<void> setFavorite(String id, {required bool favorite}) async {
+    final path = '${Uri.encodeComponent(id)}/favorite';
+    final response = favorite ? await _client.put(_journey, path) : await _client.delete(_journey, path);
+    _ensure(response.statusCode);
+  }
+
   Future<StayListing> get(String id) async {
     final response = await _client.get(_journey, Uri.encodeComponent(id));
     _ensure(response.statusCode);

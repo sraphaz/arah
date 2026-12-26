@@ -38,6 +38,13 @@ final stayListingsProvider = StateNotifierProvider.autoDispose
   );
 });
 
+/// As que salvei no território, a última primeiro.
+final stayFavoritesProvider = StateNotifierProvider.autoDispose
+    .family<StayListNotifier<StayListing>, StayListState<StayListing>, String>((ref, territoryId) {
+  final repo = ref.watch(staysRepositoryProvider);
+  return StayListNotifier<StayListing>((page) => _paged(repo.favorites(territoryId, page: page)), (l) => l.id);
+});
+
 /// Pedidos que fiz (`mine: false`) ou que recebi como quem hospeda (`mine: true`).
 final stayRequestsProvider = StateNotifierProvider.autoDispose
     .family<StayListNotifier<StayRequest>, StayListState<StayRequest>, StayListKey>((ref, key) {
@@ -117,6 +124,22 @@ class StaysActions {
     _ref.invalidate(stayDetailProvider(listing.id));
     _invalidateListings(listing.territoryId);
     return listing;
+  }
+
+  /// Salva ou tira das salvas e só termina com o detalhe relido: antes disso o marcador ainda diria o contrário. Relê
+  /// também quando dá erro, porque a API pode ter gravado e só a resposta se perdido.
+  Future<void> setFavorite(StayListing listing, {required bool favorite}) async {
+    try {
+      await _repo.setFavorite(listing.id, favorite: favorite);
+    } finally {
+      _ref.invalidate(stayDetailProvider(listing.id));
+      _ref.invalidate(stayFavoritesProvider(listing.territoryId));
+      try {
+        await _ref.read(stayDetailProvider(listing.id).future);
+      } catch (_) {
+        // A própria tela mostra que o detalhe não carregou.
+      }
+    }
   }
 
   Future<StayListing> setStatus(String id, {required bool active}) async {

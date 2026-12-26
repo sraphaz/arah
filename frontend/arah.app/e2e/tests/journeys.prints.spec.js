@@ -68,6 +68,12 @@ const openStaySearch = async (page) => {
   await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
 };
 
+const openSavedStays = async (page) => {
+  await openRoute('/stays')(page);
+  await tapLabel('Salvas')(page);
+  await expect(page.getByText('Casa caiçara à beira-mar', { exact: true })).toHaveCount(0, { timeout: 15000 });
+};
+
 const openStayPlace = async (page) => {
   await openRoute('/stays/h3')(page);
   await tapAtTheEnd('Editar hospedagem')(page);
@@ -100,6 +106,7 @@ const SIGNED_IN_JOURNEYS = [
   { name: '24-hospedagem-regiao', open: openRoute('/stays/h1'), expected: ['O que o lugar tem'.toUpperCase(), 'Entrada sem degraus', 'Região aproximada, num raio de 500 m'] },
   { name: '25-hospedagem-marcar-lugar', open: openStayPlace, expected: ['Região mostrada: raio de 500 m', 'Usar este lugar'] },
   { name: '26-hospedagem-busca', open: openStaySearch, expected: ['Quando você vem?', 'Qualquer data', 'O lugar precisa ter', 'Aceita animais', 'Ver hospedagens'] },
+  { name: '27-hospedagem-salvas', open: openSavedStays, expected: ['Camping na mata', 'Salvas'] },
 ];
 
 async function enterTerritory({ context, page, baseURL }) {

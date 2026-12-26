@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/design_system.dart';
+import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/territory_provider.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../search/search_providers.dart' show searchMarketplaceRepositoryProvider;
@@ -14,16 +15,26 @@ String productPath(MarketplaceSearchItem item) =>
 
 typedef ProductLinkKey = ({String territoryId, String itemId, String query});
 
-/// O produto de um link, na busca do Mercado (que só traz o que está à venda).
+/// Páginas da busca lidas atrás do produto; com o nome atual, costuma bastar a primeira.
+const _pageSize = 50;
+const _maxPages = 10;
+
+/// O produto de um link. A busca do Mercado traz loja e fotos, mas não procura por id: pega o nome atual
+/// pelo id (o do link pode ter mudado) e segue as páginas até achar. `null` quando não está mais à venda.
 final productLinkProvider = FutureProvider.autoDispose.family<MarketplaceSearchItem?, ProductLinkKey>((ref, key) async {
   final repo = ref.watch(searchMarketplaceRepositoryProvider);
-  final byName = await repo.search(territoryId: key.territoryId, query: key.query, pageSize: 50);
-  for (final item in byName) {
-    if (item.id == key.itemId) return item;
+  var query = key.query;
+  try {
+    query = (await repo.getProduct(key.itemId)).title;
+  } on ApiException catch (e) {
+    if (e.statusCode == 404) return null;
   }
-  // O nome pode ter mudado depois do link.
-  for (final item in await repo.search(territoryId: key.territoryId, pageSize: 50)) {
-    if (item.id == key.itemId) return item;
+  for (var page = 1; page <= _maxPages; page++) {
+    final items = await repo.search(territoryId: key.territoryId, query: query, pageNumber: page, pageSize: _pageSize);
+    for (final item in items) {
+      if (item.id == key.itemId) return item;
+    }
+    if (items.length < _pageSize) break;
   }
   return null;
 });

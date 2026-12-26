@@ -1000,8 +1000,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorLoadAlerts => 'Could not load alerts.';
 
   @override
-  String get alertsRequireResidency =>
-      'Territory alerts require residency or curator role.';
+  String get alertsRequireResidency => 'Notices from neighbors are shown to confirmed residents.';
 
   @override
   String get filterAll => 'All';
@@ -1128,7 +1127,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appearance => 'Appearance';
 
   @override
-  String get governance => 'Governance';
+  String get governance => 'Votes';
 
   @override
   String get governanceSubtitle => 'Collective decisions of the territory.';
@@ -1315,8 +1314,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get services => 'Services';
 
   @override
-  String get servicesHubSubtitle =>
-      'Everything life in the territory needs — local economy, services, governance, and care for the place.';
+  String get servicesHubSubtitle => 'Everything life in the territory needs — local economy, services, decisions, and care for the place.';
 
   @override
   String get servicesCategoryEconomy => 'Local economy';
@@ -1325,7 +1323,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get servicesCategoryTerritoryServices => 'Territory services';
 
   @override
-  String get servicesCategoryGovernance => 'Governance';
+  String get servicesCategoryGovernance => 'Decisions';
 
   @override
   String get servicesCategoryLife => 'Life in the territory';
@@ -1396,8 +1394,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get visitorBannerSubtitle =>
-      'Confirm residency to see posts and vote.';
+  String get visitorBannerSubtitle => 'Confirm residency to vote and see everything.';
 
   @override
   String get visitorBannerCta =>
@@ -1975,7 +1972,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get servicesIntroPrefix => 'Everything life in ';
 
   @override
-  String get servicesIntroSuffix => ' needs: economy, services, governance and care for the place.';
+  String get servicesIntroSuffix => ' needs: economy, services, decisions and care for the place.';
 
   @override
   String get myAccount => 'My account';
@@ -3892,7 +3889,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupBuyInvalidDeadline => 'Choose a deadline between tomorrow and 180 days from now.';
 
   @override
-  String get staysLead => 'Stays with people from the territory. You ask, the host approves, and you arrange payment directly with them.';
+  String get staysLead => 'Stays with people from the territory. You ask, the host approves, and payment is arranged directly with that person: the app does not charge for the stay yet.';
 
   @override
   String get staysTabExplore => 'Explore';
@@ -5363,7 +5360,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String foundingBannerUntil(String date) {
-    return 'provisional curation until ${date}';
+    return 'you moderate until ${date}';
   }
 
   @override
@@ -5382,7 +5379,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get foundingBannerElectionFounder => 'The founding is over. Open the curators election in Governance.';
+  String get foundingBannerElectionFounder => 'The founding is over. Open the curators election in Votes.';
 
   @override
   String get foundingBannerElectionMember => 'The founding is over. Residents will elect who looks after curation.';
@@ -7651,7 +7648,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insightsDimEconomy => 'Local economy';
 
   @override
-  String get insightsDimGovernance => 'Governance';
+  String get insightsDimGovernance => 'Decisions';
 
   @override
   String get insightsDimNature => 'Nature and regeneration';
@@ -7786,4 +7783,210 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get territoryFeesLayersLead => 'How much each sale confirmed in the app pays in this territory and where it goes. Changes apply to orders placed after saving; earlier orders stay as they were charged.';
+
+  @override
+  String get officialAlertsSection => 'Official';
+
+  @override
+  String get officialAlertsSectionHint => 'From public agencies, while in force.';
+
+  @override
+  String get communityAlertsSection => 'From the community';
+
+  @override
+  String get communityAlertsEmpty => 'No notices from neighbors right now.';
+
+  @override
+  String get officialAlertWatch => 'Potential danger';
+
+  @override
+  String get officialAlertWarning => 'Danger';
+
+  @override
+  String get officialAlertEmergency => 'Extreme danger';
+
+  @override
+  String officialAlertUntil(String value) {
+    return 'In force until ${value}';
+  }
+
+  @override
+  String get officialAlertSeeFull => 'See full notice';
+
+  @override
+  String get officialAlertCallCivilDefense => 'Civil Defense 199';
+
+  @override
+  String get officialAlertCallFire => 'Fire Department 193';
+
+  @override
+  String officialAlertPhoneCopied(String number) {
+    return 'Number copied: ${number}';
+  }
+
+  @override
+  String get alertsUncheckedTitle => 'Could not check the official alerts';
+
+  @override
+  String alertsUncheckedBody(String sources) {
+    return 'No answer right now from: ${sources}. If there is danger, call Civil Defense: 199.';
+  }
+
+  @override
+  String get alertsUncheckedOffline => 'Check your connection and tap to try again. If there is danger, call Civil Defense: 199.';
+
+  @override
+  String get voteSecrecyNote => 'Nobody sees your choice in the app, only the totals. The system records who voted to prevent repeated votes. After voting, you cannot change it.';
+
+  @override
+  String get offerModeRequired => 'Choose how it is available: sell, lend, give...';
+
+  @override
+  String get walletCurrencyHelp => 'It is this territory\'s credit, to use among neighbors here.';
+
+  @override
+  String get shareAction => 'Share';
+
+  @override
+  String get shareLinkCopied => 'Link copied. Paste it on WhatsApp or anywhere you like.';
+
+  @override
+  String get inviteNeighbors => 'Invite neighbors';
+
+  @override
+  String get inviteNeighborsHint => 'Send the link to people who live here.';
+
+  @override
+  String inviteNeighborsText(String territory) {
+    return 'I am on Arah, the app of ${territory}. Join and let us take care of this place together:';
+  }
+
+  @override
+  String get joinTitle => 'You got an invitation';
+
+  @override
+  String joinLead(String territory) {
+    return 'Enter ${territory} to see what the neighbors are up to.';
+  }
+
+  @override
+  String joinContentLead(String territory) {
+    return 'What you were sent is in ${territory}. Enter as a visitor to see it.';
+  }
+
+  @override
+  String joinAction(String territory) {
+    return 'Enter ${territory}';
+  }
+
+  @override
+  String get joinNotNow => 'Not now';
+
+  @override
+  String get joinInvalid => 'This invitation no longer opens. Ask for another one.';
+
+  @override
+  String get joinFailed => 'Could not enter right now. Try again.';
+
+  @override
+  String get searchPlace => 'Place';
+
+  @override
+  String get searchAskNeighbors => 'Ask the neighbors';
+
+  @override
+  String get searchSuggestPlace => 'Suggest a place on the map';
+
+  @override
+  String distanceMeters(String value) {
+    return '${value} m';
+  }
+
+  @override
+  String distanceKm(String value) {
+    return '${value} km';
+  }
+
+  @override
+  String get createGroupWarn => 'Warn';
+
+  @override
+  String get createWarnDanger => 'Warn about a danger';
+
+  @override
+  String get createGroupBuy => 'Group purchase';
+
+  @override
+  String get productNoPhotoTitle => 'Publish without a photo?';
+
+  @override
+  String get productNoPhotoBody => 'Products with a photo appear first in the Market and help buyers decide.';
+
+  @override
+  String get productNoPhotoAdd => 'Add photo';
+
+  @override
+  String get productNoPhotoPublish => 'Publish anyway';
+
+  @override
+  String get productLinkMissing => 'This product is no longer for sale.';
+
+  @override
+  String get projectPublicOff => 'Show to people without an account';
+
+  @override
+  String get projectPublicOffHint => 'Creates a page anyone with the link can read.';
+
+  @override
+  String get projectPublicOn => 'Public page is on';
+
+  @override
+  String get projectPublicOnHint => 'Anyone with the link sees the project. Tap to turn it off.';
+
+  @override
+  String get projectPublicConfirmTitle => 'Open a public page?';
+
+  @override
+  String get projectPublicConfirmBody => 'Anyone with the link will see the title, goal, cover photo, steps and what is missing. Participants, offers and location are not shown. Check that the text and photo can be seen by everyone.';
+
+  @override
+  String get projectPublicConfirmAction => 'Open page';
+
+  @override
+  String get todayTitle => 'Today in the territory';
+
+  @override
+  String get todayProjectNeeds => 'Needs help';
+
+  @override
+  String mapClusterLabel(String count) {
+    return '${count} places together. Tap to zoom in.';
+  }
+
+  @override
+  String get welcomeStepsTitle => 'Start with something small';
+
+  @override
+  String get welcomeHello => 'Say hello';
+
+  @override
+  String get welcomeHelloHint => 'One line so neighbors know you arrived.';
+
+  @override
+  String get welcomeHelloText => 'Hi, neighbors! I just arrived here.';
+
+  @override
+  String get welcomeInterests => 'Choose interests';
+
+  @override
+  String get welcomeInterestsHint => 'To see first what suits you.';
+
+  @override
+  String get welcomePlace => 'Tell about a place you love';
+
+  @override
+  String get welcomePlaceHint => 'A photo and why it is special.';
+
+  @override
+  String get welcomePlaceText => 'A place here that I really like: ';
 }

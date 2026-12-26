@@ -35,6 +35,8 @@ public static class RateLimitingExtensions
             AddPartitionedPolicy(options, configuration, "feed", permitLimit: 100, queueLimit: 10);
             AddPartitionedPolicy(options, configuration, "read", permitLimit: 100, queueLimit: 10);
             AddPartitionedPolicy(options, configuration, "write", permitLimit: 30, queueLimit: 5);
+            // Páginas públicas: chegam pelo Hosting, então várias pessoas podem dividir o mesmo IP.
+            AddPartitionedPolicy(options, configuration, "public-page", permitLimit: 300, queueLimit: 0);
 
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             options.OnRejected = async (context, cancellationToken) =>

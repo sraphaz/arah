@@ -44,6 +44,6 @@ void main() {
     expect(find.text('Mapa do território'), findsOneWidget);
     expect(find.text('Ferramentas de Camburi'), findsOneWidget);
     expect(find.text('Eventos'), findsOneWidget);
-    expect(find.text('Governança'), findsOneWidget);
+    expect(find.text('Votações'), findsOneWidget);
   });
 }

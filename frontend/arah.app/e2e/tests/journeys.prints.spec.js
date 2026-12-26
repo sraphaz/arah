@@ -8,6 +8,7 @@ const {
   waitForFeed,
 } = require('./support/onboarding_helpers');
 const { ERROR_TEXT, printJourney } = require('./support/journey_prints');
+const { mockOfficialAlerts } = require('./support/alerts_mock');
 const { mockDemands } = require('./support/demands_mock');
 const { mockProjects } = require('./support/projects_mock');
 const { mockStays } = require('./support/stays_mock');
@@ -100,6 +101,8 @@ const SIGNED_IN_JOURNEYS = [
   { name: '24-hospedagem-regiao', open: openRoute('/stays/h1'), expected: ['O que o lugar tem'.toUpperCase(), 'Entrada sem degraus', 'Região aproximada, num raio de 500 m'] },
   { name: '25-hospedagem-marcar-lugar', open: openStayPlace, expected: ['Região mostrada: raio de 500 m', 'Usar este lugar'] },
   { name: '26-hospedagem-busca', open: openStaySearch, expected: ['Quando você vem?', 'Qualquer data', 'O lugar precisa ter', 'Aceita animais', 'Ver hospedagens'] },
+  { name: '30-convite', open: openRoute('/join?territoryId=t2'), expected: ['Você recebeu um convite', 'Entrar em Boiçucanga', 'Agora não'] },
+  { name: '31-busca-lugar', open: openRoute('/search?q=mirante'), expected: ['Mirante da Prainha', 'Lugar'] },
 ];
 
 async function enterTerritory({ context, page, baseURL }) {
@@ -117,7 +120,7 @@ test('o reconhecimento de erro pega os estados de erro do app e não os textos c
   for (const text of ['Não foi possível carregar conexões.', 'Erro ao carregar.', 'Tentar de novo', 'Sessão expirada. Faça login novamente.']) {
     expect(text).toMatch(ERROR_TEXT);
   }
-  for (const text of ['Nenhuma conversa ainda.', 'Terreno na beira do rio', 'Confirme residência para ver posts e votar.']) {
+  for (const text of ['Nenhuma conversa ainda.', 'Terreno na beira do rio', 'Confirme residência para votar e ver tudo.']) {
     expect(text).not.toMatch(ERROR_TEXT);
   }
 });
@@ -130,6 +133,40 @@ test('tela com estado de erro não vira print', async ({ context, page, baseURL 
   await openRoute('/events')(page);
   await expect(page.locator('body')).toContainText('Tentar de novo', { timeout: 15000 });
   await expect(printJourney(page, { name: 'tela-com-erro', expected: ['Eventos'] })).rejects.toThrow(/Tentar de novo/);
+});
+
+// Com aviso oficial em vigor: as três telas dizem o mesmo.
+for (const { name, open, expected } of [
+  { name: '27-feed-aviso-oficial', open: () => {}, expected: ['Aviso de onda de calor', 'Grande perigo', 'Ver completo'] },
+  { name: '28-alertas', open: openRoute('/alerts'), expected: ['Oficiais', 'Aviso de onda de calor', 'Defesa Civil 199'] },
+  { name: '29-territorio-com-alerta', open: tapLabel('Território'), expected: ['Aviso de onda de calor', 'Mata ciliar do rio'] },
+]) {
+  test(`print ${name}`, async ({ context, page, baseURL }) => {
+    test.setTimeout(60000);
+    await enterTerritory({ context, page, baseURL });
+    await mockOfficialAlerts(page);
+    await page.reload({ waitUntil: 'networkidle' });
+    await activateFlutterSemantics(page);
+    await open(page);
+    await printJourney(page, { name, expected });
+  });
+}
+
+// Primeira semana: convites no lugar dos três zeros.
+test('print 32-perfil-chegada', async ({ context, page, baseURL }) => {
+  test.setTimeout(60000);
+  await enterTerritory({ context, page, baseURL });
+  const json = (body) => ({ status: 200, contentType: 'application/json; charset=utf-8', body: JSON.stringify(body) });
+  await page.route('**/me/profile', (route) =>
+    route.request().method() === 'GET'
+      ? route.fulfill(json({ id: 'user-1', displayName: 'Téo Lima', interests: [], createdAtUtc: new Date().toISOString() }))
+      : route.fallback());
+  await page.route('**/me/profile/stats', (route) => route.fulfill(json({ postsCount: 0, connectionsCount: 0, interestsCount: 0 })));
+  await page.route('**/me/interests', (route) => (route.request().method() === 'GET' ? route.fulfill(json([])) : route.fallback()));
+  await page.reload({ waitUntil: 'networkidle' });
+  await activateFlutterSemantics(page);
+  await tapLabel('Perfil')(page);
+  await printJourney(page, { name: '32-perfil-chegada', expected: ['Dizer oi', 'Escolher interesses', 'Contar de um lugar querido'] });
 });
 
 test('print 01-login', async ({ page }) => {

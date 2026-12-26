@@ -138,6 +138,8 @@ class _BalanceCard extends ConsumerWidget {
             child: Text(formatArata(context, summary.balance, symbol: summary.currencySymbol), style: context.type.hero),
           ),
           Text('≈ ${formatArataInReais(context, summary.balance)}', style: context.type.caption),
+          const SizedBox(height: ArahSpace.xs),
+          Text(l10n.walletCurrencyHelp, style: context.type.small),
           const SizedBox(height: ArahSpace.lg),
           // Botões no tamanho do texto (como no handoff): em telas estreitas descem de linha em vez de cortar.
           Wrap(

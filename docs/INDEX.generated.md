@@ -393,6 +393,7 @@
 | [FASE64](docs/backlog-api/FASE64.md) | - | - |
 | [FASE65](docs/backlog-api/FASE65.md) | - | - |
 | [FASE66](docs/backlog-api/FASE66.md) | - | - |
+| [FASE67](docs/backlog-api/FASE67.md) | - | - |
 | [FASE7](docs/backlog-api/FASE7.md) | - | - |
 | [FASE8](docs/backlog-api/FASE8.md) | - | - |
 | [FASE9](docs/backlog-api/FASE9.md) | - | - |

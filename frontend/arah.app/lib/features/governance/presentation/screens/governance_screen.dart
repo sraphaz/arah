@@ -383,6 +383,16 @@ class _VotingCardState extends ConsumerState<_VotingCard> {
           ],
           if (canVote) ...[
             const SizedBox(height: ArahSpace.xs),
+            Row(
+              key: const Key('vote-secrecy-note'),
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ArahMaterialSymbol('lock', size: 16, color: context.appColors.onSurfaceVariant),
+                const SizedBox(width: ArahSpace.xs),
+                Expanded(child: Text(l10n.voteSecrecyNote, style: context.type.small)),
+              ],
+            ),
+            const SizedBox(height: ArahSpace.sm),
             ArahButton(
               label: _selectedOption == null ? l10n.chooseOption : l10n.confirmVote,
               symbol: 'how_to_vote',

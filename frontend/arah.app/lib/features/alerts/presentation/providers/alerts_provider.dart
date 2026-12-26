@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/app_providers.dart';
 import '../../../../core/providers/territory_provider.dart';
 import '../../data/models/alert_item.dart';
+import '../../data/models/official_alert.dart';
 import '../../data/repositories/alerts_repository.dart';
 
 class AlertsState {
@@ -60,4 +63,26 @@ final alertsProvider = StateNotifierProvider.autoDispose<AlertsNotifier, AlertsS
 
 final alertsRepositoryProvider = Provider<AlertsRepository>((ref) {
   return AlertsRepository(client: ref.watch(bffClientProvider));
+});
+
+/// De quanto em quanto tempo os alertas oficiais são lidos de novo com o app aberto.
+const officialAlertsRefresh = Duration(minutes: 5);
+
+/// Alertas oficiais em vigor: a mesma leitura para o feed, a tela Alertas e Meu Território. As abas ficam
+/// vivas no shell, então a leitura se renova sozinha: aviso novo entra e vencido sai sem reabrir o app.
+final officialAlertsProvider = FutureProvider.autoDispose.family<OfficialAlerts, String>((ref, territoryId) async {
+  var timer = Timer(officialAlertsRefresh, ref.invalidateSelf);
+  var disposed = false;
+  ref.onDispose(() {
+    disposed = true;
+    timer.cancel();
+  });
+  final alerts = await ref.watch(alertsRepositoryProvider).listOfficial(territoryId);
+  // Um alerta que vence antes da próxima leitura sai da tela na hora, não minutos depois.
+  final left = alerts.nextExpiry?.difference(DateTime.now());
+  if (!disposed && left != null && left < officialAlertsRefresh) {
+    timer.cancel();
+    timer = Timer(left + const Duration(seconds: 1), ref.invalidateSelf);
+  }
+  return alerts;
 });

@@ -54,7 +54,8 @@ public sealed record ProjectResponse(
     DateTime CreatedAtUtc,
     DateTime UpdatedAtUtc,
     IReadOnlyList<MediaItemResponse>? Media = null,
-    ProjectLocationResponse? Location = null);
+    ProjectLocationResponse? Location = null,
+    bool IsPublic = false);
 
 public sealed record ListProjectsResponse(IReadOnlyList<ProjectResponse> Items, bool HasMore);
 

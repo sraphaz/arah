@@ -51,8 +51,9 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
   final _wants = TextEditingController();
   final _conditions = TextEditingController();
 
-  /// Em ofertas (Onda 3): como fica disponível. Só vender tem preço.
-  String _offerMode = 'Sell';
+  /// Em ofertas (Onda 3): como fica disponível. Só vender tem preço. Começa sem escolha: "Oferecer
+  /// algo" também é doar e emprestar, então a pessoa diz qual é.
+  String? _offerMode;
   final _media = MediaDraft();
   String _kind = 'Service';
 
@@ -101,6 +102,10 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
     }
     if (widget.trade && _wants.text.trim().isEmpty) {
       showErrorSnackBar(context, l10n.tradeWantsRequired);
+      return;
+    }
+    if (_direction == 'Offer' && _offerMode == null) {
+      showErrorSnackBar(context, l10n.offerModeRequired);
       return;
     }
     // Preço só vale onde o campo aparece (pedido ou oferta de venda); nos outros modos ele fica de fora.

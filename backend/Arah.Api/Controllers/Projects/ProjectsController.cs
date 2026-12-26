@@ -143,6 +143,18 @@ public sealed class ProjectsController : ControllerBase
     public Task<IActionResult> ClearLocation(Guid projectId, CancellationToken cancellationToken) =>
         DetailAsync((u, ct) => _projects.SetLocationAsync(u, projectId, null, ct), cancellationToken);
 
+    /// <summary>Liga a página pública, que quem não tem conta pode ler (organização).</summary>
+    [HttpPut("{projectId:guid}/public-page")]
+    [EnableRateLimiting("write")]
+    public Task<IActionResult> OpenPublicPage(Guid projectId, CancellationToken cancellationToken) =>
+        DetailAsync((u, ct) => _projects.SetPublicAsync(u, projectId, true, ct), cancellationToken);
+
+    /// <summary>Desliga a página pública (organização).</summary>
+    [HttpDelete("{projectId:guid}/public-page")]
+    [EnableRateLimiting("write")]
+    public Task<IActionResult> ClosePublicPage(Guid projectId, CancellationToken cancellationToken) =>
+        DetailAsync((u, ct) => _projects.SetPublicAsync(u, projectId, false, ct), cancellationToken);
+
     /// <summary>Troca as etapas (organização).</summary>
     [HttpPut("{projectId:guid}/steps")]
     [EnableRateLimiting("write")]
@@ -313,7 +325,8 @@ public sealed class ProjectsController : ControllerBase
             summary.IsParticipant, summary.IsOrganizer, summary.IsFollowing,
             p.Steps.Select(s => new ProjectStepResponse(s.Title, s.Status.ToString())).ToList(),
             p.CreatedAtUtc, p.UpdatedAtUtc, MediaItemResponse.For(media, p.Id),
-            p.Location is null ? null : new ProjectLocationResponse(p.Location.Latitude, p.Location.Longitude, p.Location.Label));
+            p.Location is null ? null : new ProjectLocationResponse(p.Location.Latitude, p.Location.Longitude, p.Location.Label),
+            p.IsPublic);
     }
 
     private static ProjectDetailResponse ToResponse(

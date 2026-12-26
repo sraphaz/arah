@@ -6,5 +6,7 @@ class BrandConfig {
   static const String tagline = 'Território primeiro. Comunidade primeiro.';
   static const String description =
       'Plataforma digital comunitária orientada ao território.';
-  static const String siteUrl = 'https://arah.app';
+
+  /// Endereço do piloto. Quando o domínio definitivo sair, troque aqui ou defina `APP_SITE_URL` no build.
+  static const String siteUrl = 'https://arah-piloto.web.app';
 }

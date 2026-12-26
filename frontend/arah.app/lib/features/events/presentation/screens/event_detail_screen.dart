@@ -6,6 +6,8 @@ import 'package:intl/intl.dart';
 import '../../../../core/design_system.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/widgets/app_snackbar.dart';
+import '../../../../core/links/app_links.dart';
+import '../../../../core/links/share_link.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_state_provider.dart';
 import '../../../media/presentation/media_widgets.dart';
@@ -100,6 +102,13 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> {
 
     return ArahPage(
       title: l10n.events,
+      actions: [
+        if (!event.isCancelled)
+          ShareLinkButton(
+            text: '${event.title} · $when',
+            link: territoryLink(widget.territoryId, to: '/events/${event.id}?territoryId=${widget.territoryId}'),
+          ),
+      ],
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
             ArahSpace.page, ArahSpace.xs, ArahSpace.page, ArahSpace.xxl),

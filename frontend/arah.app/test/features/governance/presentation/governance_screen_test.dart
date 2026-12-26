@@ -108,7 +108,7 @@ void main() {
     await tester.pumpWidget(buildApp(const []));
     await tester.pumpAndSettle();
 
-    expect(find.text('Governança'), findsWidgets);
+    expect(find.text('Votações'), findsWidgets);
     expect(find.text('Nenhuma votação no momento.'), findsOneWidget);
   });
 
@@ -119,6 +119,8 @@ void main() {
 
     expect(find.text('Horário do silêncio'), findsOneWidget);
     expect(find.text('22h'), findsOneWidget);
+    // Antes de votar, diz quem vê a escolha.
+    expect(find.textContaining('Ninguém vê sua escolha no app'), findsOneWidget);
     // Opções como no UI kit: escolher antes de confirmar.
     expect(find.text('Escolha uma opção'), findsOneWidget);
     await tester.tap(find.text('22h'));

@@ -60,9 +60,12 @@ const openStaySearch = async (page) => {
 const openStayPlace = async (page) => {
   await openRoute('/stays/h3')(page);
   await tapLabel('Editar hospedagem')(page);
-  await page.getByText('Mudar o lugar', { exact: true }).last().waitFor({ state: 'attached', timeout: 15000 });
   await page.mouse.move(195, 500);
-  await page.mouse.wheel(0, 4000);
+  // O botão fica no fim do formulário e só entra na página quando a rolagem chega perto dele.
+  await expect(async () => {
+    await page.mouse.wheel(0, 4000);
+    await expect(page.getByText('Mudar o lugar', { exact: true }).last()).toBeAttached({ timeout: 1000 });
+  }).toPass({ timeout: 15000 });
   await tapLabel('Mudar o lugar')(page);
 };
 

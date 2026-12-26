@@ -21,6 +21,8 @@ namespace Arah.Api.Controllers;
 [Tags("Stays")]
 public sealed class StaysController : ControllerBase
 {
+    private static readonly string UnknownAmenity = $"amenities must be among {string.Join(", ", StayAmenityNames.List(StayAmenityNames.Every))}.";
+
     private readonly StayService _service;
     private readonly CurrentUserAccessor _currentUserAccessor;
     private readonly EntityMediaService _media;
@@ -32,7 +34,7 @@ public sealed class StaysController : ControllerBase
         _media = media;
     }
 
-    /// <summary>Hospedagens ativas do território ou as minhas (<c>scope=mine</c>). Query: territoryId, scope, pageNumber, pageSize (até 50) e, para buscar num pedaço do mapa, south, west, north e east (juntos). Com checkIn e checkOut (AAAA-MM-DD, juntos) e guests, só as livres nessas noites e que comportam o grupo.</summary>
+    /// <summary>Hospedagens ativas do território ou as minhas (<c>scope=mine</c>). Query: territoryId, scope, pageNumber, pageSize (até 50) e, para buscar num pedaço do mapa, south, west, north e east (juntos). Com checkIn e checkOut (AAAA-MM-DD, juntos) e guests, só as livres nessas noites e que comportam o grupo. Com amenities (nomes separados por vírgula, como Wifi,Kitchen), só as que têm todas.</summary>
     [HttpGet]
     [ProducesResponseType(typeof(ListStayListingsResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -48,6 +50,7 @@ public sealed class StaysController : ControllerBase
         [FromQuery] DateOnly? checkIn = null,
         [FromQuery] DateOnly? checkOut = null,
         [FromQuery] int? guests = null,
+        [FromQuery] string? amenities = null,
         [FromQuery] int pageNumber = 1,
         [FromQuery] int pageSize = 20)
     {
@@ -56,7 +59,9 @@ public sealed class StaysController : ControllerBase
         if (territoryId == Guid.Empty) return BadRequest(new { error = "territoryId is required." });
         var (area, areaError) = StayArea.Create(south, west, north, east);
         if (areaError is not null) return BadRequest(new { error = areaError });
-        var (search, searchError) = StaySearch.Create(area, checkIn, checkOut, guests, DateOnly.FromDateTime(DateTime.UtcNow));
+        if (!StayAmenityNames.TryCombine((amenities ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries), out var wanted))
+            return BadRequest(new { error = UnknownAmenity });
+        var (search, searchError) = StaySearch.Create(area, checkIn, checkOut, guests, DateOnly.FromDateTime(DateTime.UtcNow), wanted);
         if (searchError is not null) return BadRequest(new { error = searchError });
         var page = await _service.ListListingsAsync(
             userId.Value, territoryId, string.Equals(scope, "mine", StringComparison.OrdinalIgnoreCase), pageNumber, pageSize, cancellationToken, search);
@@ -318,9 +323,22 @@ public sealed class StaysController : ControllerBase
             return false;
         }
 
+        StayAmenities? amenities = null;
+        if (request.Amenities is not null)
+        {
+            if (!StayAmenityNames.TryCombine(request.Amenities, out var chosen))
+            {
+                problem = UnknownAmenity;
+                return false;
+            }
+
+            amenities = chosen;
+        }
+
         input = new StayListingInput(
             request.Title ?? string.Empty, request.Description, kind, request.MaxGuests, request.NightlyPriceCents,
-            request.MinNights, request.HouseRules, status, request.CleaningFeeCents, request.InstantBook, request.CheckInInstructions);
+            request.MinNights, request.HouseRules, status, request.CleaningFeeCents, request.InstantBook, request.CheckInInstructions,
+            amenities);
         return true;
     }
 
@@ -368,7 +386,8 @@ public sealed class StaysController : ControllerBase
             v.IsHost ? l.CheckInInstructions : null,
             MediaItemResponse.For(media, l.Id),
             v.Blocks?.Select(b => new StayBlockResponse(b.Id, b.From, b.To)).ToList(),
-            StayLocationResponse.For(l.Location, exact: v.IsHost));
+            StayLocationResponse.For(l.Location, exact: v.IsHost),
+            StayAmenityNames.List(l.Amenities));
     }
 
     private static StayRequestResponse ToResponse(StayRequestView v, IReadOnlyDictionary<Guid, IReadOnlyList<EntityMediaItem>> media)

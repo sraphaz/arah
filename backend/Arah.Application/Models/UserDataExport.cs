@@ -97,7 +97,7 @@ public sealed record StayListingExportData(
     Guid Id, Guid TerritoryId, string Title, string Description, string Kind, long NightlyPriceCents,
     string HouseRules, string CheckInInstructions, string Status, DateTime CreatedAtUtc,
     IReadOnlyList<StayBlockExportData> Blocks, double? Latitude, double? Longitude, int? RegionRadiusMeters,
-    double? RegionLatitude, double? RegionLongitude);
+    double? RegionLatitude, double? RegionLongitude, IReadOnlyList<string> Amenities);
 
 /// <summary>Período que a pessoa bloqueou na agenda; <c>To</c> é o primeiro dia livre.</summary>
 public sealed record StayBlockExportData(DateOnly From, DateOnly To, DateTime CreatedAtUtc);

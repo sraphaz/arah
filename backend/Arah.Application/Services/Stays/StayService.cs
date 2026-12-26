@@ -6,7 +6,7 @@ using Arah.Modules.Moderation.Application.Interfaces;
 
 namespace Arah.Application.Services;
 
-/// <summary>Dados editáveis de uma hospedagem.</summary>
+/// <summary>Dados editáveis de uma hospedagem. Sem <c>Amenities</c>, a edição mantém as que ela já tinha.</summary>
 public sealed record StayListingInput(
     string Title,
     string? Description,
@@ -18,7 +18,8 @@ public sealed record StayListingInput(
     StayListingStatus Status,
     long CleaningFeeCents = 0,
     bool InstantBook = false,
-    string? CheckInInstructions = null);
+    string? CheckInInstructions = null,
+    StayAmenities? Amenities = null);
 
 /// <summary>O ponto no mapa e o raio, em metros, da região que os outros veem.</summary>
 public sealed record StayPointInput(double Latitude, double Longitude, int RadiusMeters);
@@ -112,7 +113,8 @@ public sealed class StayService
             var now = DateTime.UtcNow;
             listing = new StayListing(Guid.NewGuid(), territoryId, userId, input.Title, input.Description ?? string.Empty,
                 input.Kind, input.MaxGuests, input.NightlyPriceCents, input.MinNights, input.HouseRules ?? string.Empty,
-                input.Status, now, now, input.CleaningFeeCents, input.InstantBook, input.CheckInInstructions);
+                input.Status, now, now, input.CleaningFeeCents, input.InstantBook, input.CheckInInstructions,
+                amenities: input.Amenities ?? StayAmenities.None);
         }
         catch (ArgumentException ex)
         {
@@ -141,7 +143,7 @@ public sealed class StayService
         {
             listing.Update(input.Title, input.Description ?? string.Empty, input.Kind, input.MaxGuests,
                 input.NightlyPriceCents, input.MinNights, input.HouseRules ?? string.Empty, input.Status, DateTime.UtcNow,
-                input.CleaningFeeCents, input.InstantBook, input.CheckInInstructions);
+                input.CleaningFeeCents, input.InstantBook, input.CheckInInstructions, input.Amenities);
         }
         catch (ArgumentException ex)
         {
@@ -230,7 +232,7 @@ public sealed class StayService
 
     /// <summary>
     /// Hospedagens ativas do território (só membros) ou as minhas (as que hospedo). Com <paramref name="search"/>,
-    /// só as que servem: região naquele pedaço do mapa, noites livres e lugar para o grupo. Nas minhas, não filtra.
+    /// só as que servem: região naquele pedaço do mapa, noites livres, lugar para o grupo e as comodidades pedidas. Nas minhas, não filtra.
     /// </summary>
     public async Task<StayListingPage> ListListingsAsync(
         Guid userId,

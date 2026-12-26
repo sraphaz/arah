@@ -9,6 +9,20 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — Alertas iguais em todas as telas (FASE67) (2026-12-26)
+
+- Os avisos oficiais (INMET, INPE) que já apareciam no feed agora aparecem também em Alertas e em Meu Território, para visitantes e moradores. Antes, a tela Alertas dizia "Nenhum alerta ativo" com aviso em vigor.
+- Quando uma fonte oficial não respondeu, a tela diz que não conferiu, em vez de dizer que não há alerta (`GET /api/v1/territories/{id}/official-alerts`, com `uncheckedSources`).
+- No feed, o aviso oficial fica curto: grau escrito, prazo, fonte e "Ver completo". Em risco alto, Defesa Civil e Bombeiros ficam a um toque, e os membros recebem uma notificação por alerta.
+- Migração `AddSourceAlertSeverity`: coluna opcional com o grau de risco.
+
+### Alterado — Textos que dizem o que acontece (FASE67) (2026-12-26)
+
+- Antes de votar, a tela diz que ninguém vê a escolha no app, que o sistema registra quem votou e que o voto não pode ser trocado. "Governança" passa a ser "Votações".
+- "Oferecer algo" começa sem modo marcado: a pessoa escolhe entre vender, emprestar e doar.
+- O selo "No ar" sai do diretório (só "Em breve" informa), e palavras como "Configurações" não quebram mais no meio.
+- Prints das jornadas: entram o aviso no feed, Alertas e Meu Território com alerta (29 telas).
+
 ### Corrigido — Hospedagem e BFF: o que a busca e os logs revelavam (FASE18) (2026-12-25)
 
 - A busca por datas recusa entrada que já passou: antes dava para descobrir quando um lugar esteve ocupado no passado.

@@ -48,6 +48,9 @@ public interface ITerritoryDataSourceStore
     /// </summary>
     Task<IReadOnlyList<Guid>> ListVisibleAlertPostIdsAsync(Guid territoryId, string sourceCode, DateTime? expiredBeforeUtc, CancellationToken cancellationToken);
 
+    /// <summary>Alertas da fonte em vigor (não escondidos e com prazo depois de <paramref name="nowUtc"/>), de todas as fontes.</summary>
+    Task<IReadOnlyList<TerritorySourceAlert>> ListOpenAlertsAsync(Guid territoryId, DateTime nowUtc, CancellationToken cancellationToken);
+
     Task MarkAlertPostsHiddenAsync(Guid territoryId, IReadOnlyCollection<Guid> postIds, CancellationToken cancellationToken);
 
     /// <summary>Lugares já ligados à fonte: id externo → entidade do mapa.</summary>
@@ -109,7 +112,8 @@ public sealed record ExternalAlert(
     string Title,
     string Description,
     DateTime ExpiresAtUtc,
-    IReadOnlyList<AlertPoint> Points);
+    IReadOnlyList<AlertPoint> Points,
+    string? Severity = null);
 
 /// <summary>Conector de uma fonte de alertas oficiais (INMET, INPE...).</summary>
 public interface IAlertsSourceConnector

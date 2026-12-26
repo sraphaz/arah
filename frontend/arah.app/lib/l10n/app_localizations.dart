@@ -1973,7 +1973,7 @@ abstract class AppLocalizations {
   /// No description provided for @alertsRequireResidency.
   ///
   /// In pt, this message translates to:
-  /// **'Alertas do território exigem residência ou curadoria.'**
+  /// **'Os avisos dos vizinhos aparecem para quem confirma residência.'**
   String get alertsRequireResidency;
 
   /// No description provided for @filterAll.
@@ -2219,7 +2219,7 @@ abstract class AppLocalizations {
   /// No description provided for @governance.
   ///
   /// In pt, this message translates to:
-  /// **'Governança'**
+  /// **'Votações'**
   String get governance;
 
   /// No description provided for @governanceSubtitle.
@@ -2585,7 +2585,7 @@ abstract class AppLocalizations {
   /// No description provided for @servicesHubSubtitle.
   ///
   /// In pt, this message translates to:
-  /// **'Tudo que a vida no território precisa — economia, serviços, governança e cuidado com o lugar.'**
+  /// **'Tudo que a vida no território precisa — economia, serviços, decisões e cuidado com o lugar.'**
   String get servicesHubSubtitle;
 
   /// No description provided for @servicesCategoryEconomy.
@@ -2603,7 +2603,7 @@ abstract class AppLocalizations {
   /// No description provided for @servicesCategoryGovernance.
   ///
   /// In pt, this message translates to:
-  /// **'Governança'**
+  /// **'Decisões'**
   String get servicesCategoryGovernance;
 
   /// No description provided for @servicesCategoryLife.
@@ -2741,7 +2741,7 @@ abstract class AppLocalizations {
   /// No description provided for @visitorBannerSubtitle.
   ///
   /// In pt, this message translates to:
-  /// **'Confirme residência para ver posts e votar.'**
+  /// **'Confirme residência para votar e ver tudo.'**
   String get visitorBannerSubtitle;
 
   /// No description provided for @visitorBannerCta.
@@ -3797,7 +3797,7 @@ abstract class AppLocalizations {
   /// No description provided for @servicesIntroSuffix.
   ///
   /// In pt, this message translates to:
-  /// **' precisa: economia, serviços, governança e cuidado com o lugar.'**
+  /// **' precisa: economia, serviços, decisões e cuidado com o lugar.'**
   String get servicesIntroSuffix;
 
   /// No description provided for @myAccount.
@@ -7315,7 +7315,7 @@ abstract class AppLocalizations {
   /// No description provided for @staysLead.
   ///
   /// In pt, this message translates to:
-  /// **'Estadias com quem é do território. Você pede, quem hospeda aprova, e o pagamento é combinado direto com essa pessoa.'**
+  /// **'Estadias com quem é do território. Você pede, quem hospeda aprova, e o pagamento é combinado direto com essa pessoa: o app ainda não cobra pela estadia.'**
   String get staysLead;
 
   /// No description provided for @staysTabExplore.
@@ -9984,7 +9984,7 @@ abstract class AppLocalizations {
   /// No description provided for @foundingBannerUntil.
   ///
   /// In pt, this message translates to:
-  /// **'curadoria provisória até {date}'**
+  /// **'você modera até {date}'**
   String foundingBannerUntil(String date);
 
   /// No description provided for @foundingBannerFormingTitle.
@@ -10008,7 +10008,7 @@ abstract class AppLocalizations {
   /// No description provided for @foundingBannerElectionFounder.
   ///
   /// In pt, this message translates to:
-  /// **'A fundação terminou. Abra a eleição de curadoria em Governança.'**
+  /// **'A fundação terminou. Abra a eleição de curadoria em Votações.'**
   String get foundingBannerElectionFounder;
 
   /// No description provided for @foundingBannerElectionMember.
@@ -14081,7 +14081,7 @@ abstract class AppLocalizations {
   /// No description provided for @insightsDimGovernance.
   ///
   /// In pt, this message translates to:
-  /// **'Governança'**
+  /// **'Decisões'**
   String get insightsDimGovernance;
 
   /// No description provided for @insightsDimNature.
@@ -14323,6 +14323,114 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Quanto sai de cada venda confirmada pelo app neste território e para onde vai. Mudanças valem para pedidos feitos depois de salvar; pedidos anteriores ficam como foram cobrados.'**
   String get territoryFeesLayersLead;
+
+  /// No description provided for @officialAlertsSection.
+  ///
+  /// In pt, this message translates to:
+  /// **'Oficiais'**
+  String get officialAlertsSection;
+
+  /// No description provided for @officialAlertsSectionHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'De órgãos públicos, enquanto estão em vigor.'**
+  String get officialAlertsSectionHint;
+
+  /// No description provided for @communityAlertsSection.
+  ///
+  /// In pt, this message translates to:
+  /// **'Da comunidade'**
+  String get communityAlertsSection;
+
+  /// No description provided for @communityAlertsEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum aviso dos vizinhos agora.'**
+  String get communityAlertsEmpty;
+
+  /// No description provided for @officialAlertWatch.
+  ///
+  /// In pt, this message translates to:
+  /// **'Perigo potencial'**
+  String get officialAlertWatch;
+
+  /// No description provided for @officialAlertWarning.
+  ///
+  /// In pt, this message translates to:
+  /// **'Perigo'**
+  String get officialAlertWarning;
+
+  /// No description provided for @officialAlertEmergency.
+  ///
+  /// In pt, this message translates to:
+  /// **'Grande perigo'**
+  String get officialAlertEmergency;
+
+  /// No description provided for @officialAlertUntil.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vale até {value}'**
+  String officialAlertUntil(String value);
+
+  /// No description provided for @officialAlertSeeFull.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver completo'**
+  String get officialAlertSeeFull;
+
+  /// No description provided for @officialAlertCallCivilDefense.
+  ///
+  /// In pt, this message translates to:
+  /// **'Defesa Civil 199'**
+  String get officialAlertCallCivilDefense;
+
+  /// No description provided for @officialAlertCallFire.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bombeiros 193'**
+  String get officialAlertCallFire;
+
+  /// No description provided for @officialAlertPhoneCopied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Número copiado: {number}'**
+  String officialAlertPhoneCopied(String number);
+
+  /// No description provided for @alertsUncheckedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para conferir os alertas oficiais'**
+  String get alertsUncheckedTitle;
+
+  /// No description provided for @alertsUncheckedBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem resposta agora de: {sources}. Em caso de risco, ligue para a Defesa Civil: 199.'**
+  String alertsUncheckedBody(String sources);
+
+  /// No description provided for @alertsUncheckedOffline.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira sua internet e toque para tentar de novo. Em caso de risco, ligue para a Defesa Civil: 199.'**
+  String get alertsUncheckedOffline;
+
+  /// No description provided for @voteSecrecyNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ninguém vê sua escolha no app, só o total. O sistema registra quem votou para impedir voto repetido. Depois de votar, não dá para trocar.'**
+  String get voteSecrecyNote;
+
+  /// No description provided for @offerModeRequired.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha como fica disponível: vender, emprestar, doar...'**
+  String get offerModeRequired;
+
+  /// No description provided for @walletCurrencyHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'É o crédito deste território, para usar entre vizinhos daqui.'**
+  String get walletCurrencyHelp;
 }
 
 class _AppLocalizationsDelegate

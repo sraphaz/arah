@@ -98,8 +98,14 @@ class ArahToolTile extends StatelessWidget {
                 ),
               ),
             );
-    final text = Text(label,
-        style: context.type.tile, maxLines: 2, overflow: TextOverflow.ellipsis);
+    // Uma palavra só não quebra no meio ("Configuraçõe/s"): encolhe até caber.
+    final text = label.trim().contains(' ')
+        ? Text(label, style: context.type.tile, maxLines: 2, overflow: TextOverflow.ellipsis)
+        : FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(label, style: context.type.tile, maxLines: 1),
+          );
     final badgeWidget =
         badge == null ? null : ArahBadge(badge!, tone: badgeTone ?? tone);
     final media = MediaQuery.of(context);
@@ -291,12 +297,15 @@ class ArahSegmented<T> extends StatelessWidget {
                             fill: v == value ? 1 : 0),
                         const SizedBox(width: 7),
                         Flexible(
-                          child: Text(
-                            label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: context.type.body.withWeight(FontWeight.w500).copyWith(
-                                color: v == value ? tone.color : colors.onSurfaceVariant),
+                          // Letra maior no aparelho: o rótulo encolhe em vez de terminar em "...".
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              label,
+                              maxLines: 1,
+                              style: context.type.body.withWeight(FontWeight.w500).copyWith(
+                                  color: v == value ? tone.color : colors.onSurfaceVariant),
+                            ),
                           ),
                         ),
                       ],
@@ -480,8 +489,8 @@ class ArahAvatar extends StatelessWidget {
   }
 }
 
-/// Serviço no hub (`ServicesHubScreen` do UI kit): ícone, situação ("No ar" /
-/// "Em breve"), nome e fase do roadmap.
+/// Serviço no hub (`ServicesHubScreen` do UI kit): ícone, nome e, só quando ainda
+/// não funciona, o selo "Em breve" com a fase do roadmap.
 class ArahServiceTile extends StatelessWidget {
   const ArahServiceTile({
     super.key,
@@ -507,7 +516,7 @@ class ArahServiceTile extends StatelessWidget {
     final colors = context.appColors;
     return Semantics(
       button: true,
-      label: [label, statusLabel, if (phase != null) phase!].join(', '),
+      label: [label, if (!live) statusLabel, if (phase != null) phase!].join(', '),
       onTap: onTap,
       excludeSemantics: true,
       child: ArahCard(
@@ -534,11 +543,7 @@ class ArahServiceTile extends StatelessWidget {
                   ),
                 ),
                 const Spacer(),
-                ArahBadge(
-                  statusLabel,
-                  tone: live ? ArahTone.canopy : ArahTone.alert,
-                  symbol: live ? 'check' : null,
-                ),
+                if (!live) ArahBadge(statusLabel, tone: ArahTone.alert),
               ],
             ),
             const SizedBox(height: 9),

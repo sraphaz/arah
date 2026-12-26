@@ -8,7 +8,9 @@ import '../../../../core/providers/current_territory_name_provider.dart';
 import '../../../../core/providers/territory_provider.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../alerts/data/models/alert_item.dart';
+import '../../../alerts/data/models/official_alert.dart';
 import '../../../alerts/presentation/providers/alerts_provider.dart';
+import '../../../alerts/presentation/widgets/official_alert_panel.dart';
 import '../../../demands/data/demand.dart';
 import '../../../demands/presentation/demands_providers.dart';
 import '../../../events/data/models/event_item.dart';
@@ -138,6 +140,8 @@ class _LiveTerritory extends ConsumerWidget {
     final opportunities = ref.watch(territoryOpportunitiesProvider(tid)).valueOrNull ?? const <Demand>[];
     final products = ref.watch(territoryProductsProvider(tid)).valueOrNull ?? const <MarketplaceSearchItem>[];
     final alerts = ref.watch(territoryOpenAlertsProvider(tid)).valueOrNull ?? const <AlertItem>[];
+    // Os mesmos do feed e da tela Alertas, os mais graves primeiro.
+    final official = (ref.watch(officialAlertsProvider(tid)).valueOrNull ?? const OfficialAlerts()).items;
 
     final projects = projectsAsync.valueOrNull ?? const <Project>[];
     final events = (eventsAsync.valueOrNull ?? const <EventItem>[]).take(3).toList();
@@ -148,7 +152,8 @@ class _LiveTerritory extends ConsumerWidget {
         votings.isEmpty &&
         opportunities.isEmpty &&
         products.isEmpty &&
-        alerts.isEmpty;
+        alerts.isEmpty &&
+        official.isEmpty;
     if (nothing) {
       if (projectsAsync.isLoading || eventsAsync.isLoading || votingsAsync.isLoading) {
         return const SizedBox(
@@ -175,6 +180,19 @@ class _LiveTerritory extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // Aviso oficial em vigor vem antes de tudo.
+        for (final a in official.take(2))
+          Padding(
+            padding: const EdgeInsets.only(bottom: ArahSpace.sm),
+            child: ArahListItem(
+              key: ValueKey('my-territory-official-${a.postId}'),
+              leading: const ArahIconTile(symbol: 'warning', tone: ArahTone.alert),
+              title: a.title,
+              subtitle: officialAlertStatus(context, a),
+              trailing: const ArahChevron(),
+              onTap: () => context.push('/alerts'),
+            ),
+          ),
         if (projects.isNotEmpty) ...[
           _HeroProject(project: projects.first),
           for (final p in projects.skip(1).take(2))

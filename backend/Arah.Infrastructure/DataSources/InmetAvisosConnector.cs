@@ -179,8 +179,17 @@ public sealed class InmetAvisosConnector : IAlertsSourceConnector
         var expiresLocal = TimeZoneInfo.ConvertTimeFromUtc(cap.ExpiresAtUtc, Brasilia);
         text += string.Create(CultureInfo.InvariantCulture, $"\n\nVálido até {expiresLocal:dd/MM} às {expiresLocal:HH:mm}.");
         // O aviso vale para o território inteiro: o pin fica no centro dele.
-        return new ExternalAlert($"inmet:{id}", title, text, cap.ExpiresAtUtc, Array.Empty<AlertPoint>());
+        return new ExternalAlert($"inmet:{id}", title, text, cap.ExpiresAtUtc, Array.Empty<AlertPoint>(), SeverityCode(cap.Severity));
     }
+
+    /// <summary>Grau do aviso nos nomes do Arah; nulo quando o INMET manda algo desconhecido.</summary>
+    public static string? SeverityCode(string severity) => severity.ToLowerInvariant() switch
+    {
+        "minor" or "moderate" => OfficialAlertSeverity.Watch,
+        "severe" => OfficialAlertSeverity.Warning,
+        "extreme" => OfficialAlertSeverity.Emergency,
+        _ => null
+    };
 
     /// <summary>Grau do aviso em palavras (CAP: Minor, Moderate, Severe, Extreme).</summary>
     private static string Severity(string severity) => severity.ToLowerInvariant() switch

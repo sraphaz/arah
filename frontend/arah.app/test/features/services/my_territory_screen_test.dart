@@ -2,6 +2,8 @@ import 'package:arah_app/core/providers/current_territory_name_provider.dart';
 import 'package:arah_app/core/providers/territory_provider.dart';
 import 'package:arah_app/core/theme/app_theme.dart';
 import 'package:arah_app/features/alerts/data/models/alert_item.dart';
+import 'package:arah_app/features/alerts/data/models/official_alert.dart';
+import 'package:arah_app/features/alerts/presentation/providers/alerts_provider.dart';
 import 'package:arah_app/features/demands/data/demand.dart';
 import 'package:arah_app/features/events/data/models/event_item.dart';
 import 'package:arah_app/features/marketplace/data/models/marketplace_item.dart';
@@ -22,6 +24,7 @@ Widget _app({
   List<Demand> opportunities = const [],
   List<MarketplaceSearchItem> products = const [],
   List<AlertItem> alerts = const [],
+  List<OfficialAlert> official = const [],
 }) {
   return ProviderScope(
     overrides: [
@@ -34,6 +37,7 @@ Widget _app({
       territoryOpportunitiesProvider('t1').overrideWith((ref) async => opportunities),
       territoryProductsProvider('t1').overrideWith((ref) async => products),
       territoryOpenAlertsProvider('t1').overrideWith((ref) async => alerts),
+      officialAlertsProvider('t1').overrideWith((ref) async => OfficialAlerts(items: official)),
     ],
     child: MaterialApp(
       theme: AppTheme.dark,
@@ -85,6 +89,25 @@ void main() {
 
     expect(find.text('Mutirão de plantio'), findsOneWidget);
     expect(find.text('Ponto de coleta'), findsOneWidget);
+    expect(find.text('Nada pedindo ajuda agora'), findsNothing);
+  });
+
+  testWidgets('alerta oficial em vigor aparece primeiro, mesmo sem mais nada no território', (tester) async {
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(_app(
+      events: () async => const [],
+      votings: () async => const [],
+      official: const [
+        OfficialAlert(postId: 'p9', title: 'Aviso de onda de calor — grande perigo', severity: 'emergency', attribution: 'Fonte: INMET'),
+      ],
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('my-territory-official-p9')), findsOneWidget);
+    expect(find.text('Grande perigo'), findsOneWidget);
     expect(find.text('Nada pedindo ajuda agora'), findsNothing);
   });
 

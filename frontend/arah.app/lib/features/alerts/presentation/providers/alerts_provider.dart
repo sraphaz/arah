@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/providers/app_providers.dart';
 import '../../../../core/providers/territory_provider.dart';
 import '../../data/models/alert_item.dart';
+import '../../data/models/official_alert.dart';
 import '../../data/repositories/alerts_repository.dart';
 
 class AlertsState {
@@ -60,4 +61,9 @@ final alertsProvider = StateNotifierProvider.autoDispose<AlertsNotifier, AlertsS
 
 final alertsRepositoryProvider = Provider<AlertsRepository>((ref) {
   return AlertsRepository(client: ref.watch(bffClientProvider));
+});
+
+/// Alertas oficiais em vigor: a mesma leitura para o feed, a tela Alertas e Meu Território.
+final officialAlertsProvider = FutureProvider.autoDispose.family<OfficialAlerts, String>((ref, territoryId) {
+  return ref.watch(alertsRepositoryProvider).listOfficial(territoryId);
 });

@@ -193,7 +193,11 @@ class StayListing {
     this.media = const [],
     this.location,
     this.amenities = const {},
+    this.isFavorite = false,
   });
+
+  /// A pessoa salvou para ver depois (só ela sabe).
+  final bool isFavorite;
 
   /// O que o lugar tem.
   final Set<StayAmenity> amenities;
@@ -276,6 +280,7 @@ class StayListing {
       media: MediaItem.listFrom(json['media']),
       location: StayLocation.fromJson(json['location']),
       amenities: StayAmenity.setFrom(json['amenities']),
+      isFavorite: json['isFavorite'] == true,
     );
   }
 }

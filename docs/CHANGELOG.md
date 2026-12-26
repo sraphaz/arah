@@ -9,11 +9,16 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Hospedagem: salvas, no app (FASE18) (2026-12-26)
+
+- O marcador no detalhe da hospedagem guarda para ver depois, como já é com publicações e produtos. Em Explorar, "Salvas" mostra só as que a pessoa guardou no território.
+- Prints das jornadas: entram as salvas (27 telas).
+
 ### Adicionado — Hospedagem: favoritas, na API (FASE18) (2026-12-26)
 
 - A pessoa marca uma hospedagem para ver depois (`PUT` e `DELETE /api/v1/stays/{id}/favorite`) e lista as suas no território (`scope=favorites`), a marcada por último primeiro. Só ela sabe: quem hospeda não vê nem conta.
 - Hospedagem pausada ou de quem a pessoa bloqueou some da lista e volta quando reaparece.
-- Migração `AddStayFavorites`: tabela nova. As favoritas entram na exportação de dados e saem com a conta. A tela vem na próxima entrega.
+- Migração `AddStayFavorites`: tabela nova. As favoritas entram na exportação de dados e saem com a conta.
 
 ### Corrigido — App abre mesmo sem o Firebase (2026-12-26)
 

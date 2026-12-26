@@ -6,6 +6,7 @@ import 'package:arah_app/features/notifications/data/models/notification_item.da
 import 'package:arah_app/features/stays/data/stay.dart';
 import 'package:arah_app/features/stays/data/stays_repository.dart';
 import 'package:arah_app/features/stays/presentation/stay_calendar_section.dart';
+import 'package:arah_app/features/stays/presentation/stay_detail_screen.dart';
 import 'package:arah_app/features/stays/presentation/stay_listing_sheet.dart';
 import 'package:arah_app/features/stays/presentation/stay_map.dart';
 import 'package:arah_app/features/stays/presentation/stay_place_picker.dart';
@@ -49,6 +50,7 @@ StayListing _listing({
   bool instant = false,
   StayLocation? location,
   Set<StayAmenity> amenities = const {},
+  bool favorite = false,
 }) =>
     StayListing(
       id: 'l1',
@@ -68,6 +70,7 @@ StayListing _listing({
       instantBook: instant,
       location: location,
       amenities: amenities,
+      isFavorite: favorite,
     );
 
 StayRequest _request({bool host = false, String status = 'Pending', bool canCheckIn = false, String? instructions, StayLocation? location}) => StayRequest(
@@ -107,6 +110,18 @@ class _FakeRepo implements StaysRepository {
   final areas = <StayArea>[];
   final searches = <StaySearch>[];
   Set<StayAmenity>? savedAmenities;
+  final favoriteIds = <String>{};
+  ApiException? favoriteError;
+
+  @override
+  Future<StayPage<StayListing>> favorites(String territoryId, {int page = 1}) async =>
+      StayPage(items: listings.where((l) => favoriteIds.contains(l.id)).toList());
+
+  @override
+  Future<void> setFavorite(String id, {required bool favorite}) async {
+    if (favoriteError case final error?) throw error;
+    favorite ? favoriteIds.add(id) : favoriteIds.remove(id);
+  }
 
   @override
   Future<StayListing> setLocation(String id, StayLocation point) async {
@@ -141,7 +156,7 @@ class _FakeRepo implements StaysRepository {
   @override
   Future<StayListing> get(String id) async {
     calls.add('get:$id');
-    return listings.first;
+    return favoriteIds.contains(id) ? _listing(favorite: true) : listings.first;
   }
 
   @override
@@ -688,6 +703,61 @@ void main() {
       await tester.pumpWidget(card(_request(host: true, status: 'Accepted', location: exact)));
       await tester.pumpAndSettle();
       expect(find.byType(StayLocationMap), findsNothing);
+    });
+  });
+
+  group('AC-F18-22: hospedagens salvas', () {
+    Future<void> openDetail(WidgetTester tester, _FakeRepo repo) async {
+      await tester.pumpWidget(_app(repo, const StayDetailScreen(listingId: 'l1')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('salvar e tirar no detalhe, com o marcador acompanhando', (tester) async {
+      final repo = _FakeRepo(listings: [_listing()]);
+      await openDetail(tester, repo);
+
+      await tester.tap(find.byTooltip('Salvar hospedagem'));
+      await tester.pumpAndSettle();
+      expect(repo.favoriteIds, {'l1'});
+
+      await tester.tap(find.byTooltip('Tirar das salvas'));
+      await tester.pumpAndSettle();
+      expect(repo.favoriteIds, isEmpty);
+      expect(find.byTooltip('Salvar hospedagem'), findsOneWidget);
+    });
+
+    testWidgets('se não der para salvar, o marcador fica como estava', (tester) async {
+      final repo = _FakeRepo(listings: [_listing()])..favoriteError = ApiException('HTTP 500', statusCode: 500);
+      await openDetail(tester, repo);
+      await tester.tap(find.byTooltip('Salvar hospedagem'));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Salvar hospedagem'), findsOneWidget);
+      expect(find.byType(SnackBar), findsOneWidget);
+    });
+
+    testWidgets('quem hospeda não salva a própria', (tester) async {
+      await openDetail(tester, _FakeRepo(listings: [_listing(host: true)]));
+      expect(find.byTooltip('Salvar hospedagem'), findsNothing);
+    });
+
+    testWidgets('Salvas mostra só as salvas, sem a busca nem o mapa', (tester) async {
+      final repo = _FakeRepo(listings: [_listing()]);
+      await tester.pumpWidget(_app(repo, const StaysScreen()));
+      await tester.pumpAndSettle();
+      expect(find.text('Casa caiçara à beira-mar'), findsOneWidget);
+
+      await tester.tap(find.text('Salvas'));
+      await tester.pumpAndSettle();
+      expect(find.text('Nenhuma hospedagem salva'), findsOneWidget);
+      expect(find.text('Quando e quantas pessoas?'), findsNothing);
+      expect(find.text('Mapa'), findsNothing);
+
+      repo.favoriteIds.add('l1');
+      await tester.tap(find.text('Salvas'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Salvas'));
+      await tester.pumpAndSettle();
+      expect(find.text('Casa caiçara à beira-mar'), findsOneWidget);
     });
   });
 

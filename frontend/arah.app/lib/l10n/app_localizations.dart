@@ -8008,6 +8008,48 @@ abstract class AppLocalizations {
   /// **'Entrada sem degraus'**
   String get stayAmenityStepFree;
 
+  /// No description provided for @staySave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar hospedagem'**
+  String get staySave;
+
+  /// No description provided for @stayUnsave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar das salvas'**
+  String get stayUnsave;
+
+  /// No description provided for @staySavedMsg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Hospedagem salva. Está em Explorar › Salvas.'**
+  String get staySavedMsg;
+
+  /// No description provided for @stayUnsavedMsg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Hospedagem tirada das salvas.'**
+  String get stayUnsavedMsg;
+
+  /// No description provided for @staysSavedFilter.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvas'**
+  String get staysSavedFilter;
+
+  /// No description provided for @staysEmptySaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma hospedagem salva'**
+  String get staysEmptySaved;
+
+  /// No description provided for @staysEmptySavedHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque no marcador de uma hospedagem para guardar aqui. Só você vê.'**
+  String get staysEmptySavedHint;
+
   /// No description provided for @stayRules.
   ///
   /// In pt, this message translates to:

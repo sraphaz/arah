@@ -38,6 +38,13 @@ final stayListingsProvider = StateNotifierProvider.autoDispose
   );
 });
 
+/// As que salvei no território, a última primeiro.
+final stayFavoritesProvider = StateNotifierProvider.autoDispose
+    .family<StayListNotifier<StayListing>, StayListState<StayListing>, String>((ref, territoryId) {
+  final repo = ref.watch(staysRepositoryProvider);
+  return StayListNotifier<StayListing>((page) => _paged(repo.favorites(territoryId, page: page)), (l) => l.id);
+});
+
 /// Pedidos que fiz (`mine: false`) ou que recebi como quem hospeda (`mine: true`).
 final stayRequestsProvider = StateNotifierProvider.autoDispose
     .family<StayListNotifier<StayRequest>, StayListState<StayRequest>, StayListKey>((ref, key) {
@@ -117,6 +124,12 @@ class StaysActions {
     _ref.invalidate(stayDetailProvider(listing.id));
     _invalidateListings(listing.territoryId);
     return listing;
+  }
+
+  Future<void> setFavorite(StayListing listing, {required bool favorite}) async {
+    await _repo.setFavorite(listing.id, favorite: favorite);
+    _ref.invalidate(stayDetailProvider(listing.id));
+    _ref.invalidate(stayFavoritesProvider(listing.territoryId));
   }
 
   Future<StayListing> setStatus(String id, {required bool active}) async {

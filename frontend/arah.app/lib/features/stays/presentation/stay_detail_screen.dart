@@ -42,6 +42,19 @@ class _StayDetailScreenState extends ConsumerState<StayDetailScreen> {
     }
   }
 
+  Future<void> _toggleFavorite(StayListing l) async {
+    final l10n = AppLocalizations.of(context)!;
+    setState(() => _busy = true);
+    try {
+      await ref.read(staysActionsProvider).setFavorite(l, favorite: !l.isFavorite);
+      if (mounted) showSuccessSnackBar(context, l.isFavorite ? l10n.stayUnsavedMsg : l10n.staySavedMsg);
+    } catch (e) {
+      if (mounted) showErrorSnackBar(context, e is ApiException ? e.userMessage : l10n.stayActionError);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -208,6 +221,17 @@ class _StayDetailScreenState extends ConsumerState<StayDetailScreen> {
     return ArahPage(
       title: l10n.serviceHosting,
       actions: [
+        if (loaded != null && !loaded.isHost)
+          IconButton(
+            tooltip: loaded.isFavorite ? l10n.stayUnsave : l10n.staySave,
+            icon: ArahMaterialSymbol(
+              loaded.isFavorite ? 'bookmark' : 'bookmark_border',
+              size: 22,
+              fill: loaded.isFavorite ? 1 : 0,
+              color: loaded.isFavorite ? context.appColors.primary : context.appColors.onSurfaceVariant,
+            ),
+            onPressed: _busy ? null : () => _toggleFavorite(loaded),
+          ),
         if (loaded != null)
           ContentMoreButton(
             report: ContentReportTarget(kind: 'stay-listing', id: loaded.id, label: l10n.reportStay),

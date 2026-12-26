@@ -4266,6 +4266,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stayAmenityStepFree => 'Step-free entrance';
 
   @override
+  String get staySave => 'Save stay';
+
+  @override
+  String get stayUnsave => 'Remove from saved';
+
+  @override
+  String get staySavedMsg => 'Stay saved. Find it in Explore › Saved.';
+
+  @override
+  String get stayUnsavedMsg => 'Stay removed from saved.';
+
+  @override
+  String get staysSavedFilter => 'Saved';
+
+  @override
+  String get staysEmptySaved => 'No saved stays';
+
+  @override
+  String get staysEmptySavedHint => 'Tap the bookmark on a stay to keep it here. Only you can see it.';
+
+  @override
   String get stayRules => 'House rules';
 
   @override

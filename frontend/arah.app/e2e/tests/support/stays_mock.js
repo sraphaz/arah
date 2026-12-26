@@ -22,7 +22,7 @@ const near = (latitude, longitude, radiusMeters, isExact = false) => ({ latitude
 
 const LISTINGS = [
   listing('h1', 'Dona Marta', { kind: 'WholeHome', title: 'Casa caiçara à beira-mar', maxGuests: 4, nightlyPriceCents: 18000, minNights: 2, cleaningFeeCents: 6000, amenities: ['Wifi', 'Kitchen', 'PetsAllowed', 'StepFreeAccess'], location: near(-23.7655, -45.6315, 500) }),
-  listing('h2', 'Seu Tião', { kind: 'Camping', title: 'Camping na mata', maxGuests: 6, nightlyPriceCents: 4000, instantBook: true, amenities: ['PetsAllowed', 'Parking'], location: near(-23.7568, -45.6448, 900) }),
+  listing('h2', 'Seu Tião', { kind: 'Camping', title: 'Camping na mata', maxGuests: 6, nightlyPriceCents: 4000, instantBook: true, isFavorite: true, amenities: ['PetsAllowed', 'Parking'], location: near(-23.7568, -45.6448, 900) }),
 ];
 
 // Minha hospedagem: uma estadia aceita e um período que bloqueei.
@@ -44,6 +44,8 @@ const MY_LISTING = listing('h3', 'Ana Ribeiro', {
 
 const DETAILS = { h1: LISTINGS[0], h2: LISTINGS[1], h3: MY_LISTING };
 
+const inScope = (params) => ({ isFavorite }) => params.get('scope') !== 'favorites' || isFavorite === true;
+
 // Como a API: com south, west, north e east, só as marcadas naquele pedaço do mapa.
 const inArea = (params) => ({ location }) =>
   !params.has('south') ||
@@ -59,7 +61,7 @@ async function mockStays(page) {
     return route.fulfill({
       status: 200,
       contentType: 'application/json; charset=utf-8',
-      body: JSON.stringify(DETAILS[id] ?? { items: id ? [] : LISTINGS.filter(inArea(url.searchParams)), hasMore: false }),
+      body: JSON.stringify(DETAILS[id] ?? { items: id ? [] : LISTINGS.filter(inArea(url.searchParams)).filter(inScope(url.searchParams)), hasMore: false }),
     });
   });
 }

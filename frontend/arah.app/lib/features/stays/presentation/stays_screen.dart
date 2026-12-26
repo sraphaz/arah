@@ -36,6 +36,9 @@ class _StaysScreenState extends ConsumerState<StaysScreen> {
   /// Explorar pelo mapa em vez da lista.
   bool _onMap = false;
 
+  /// Explorar só as que salvei.
+  bool _onlySaved = false;
+
   Future<void> _book(StayListing listing) async {
     final l10n = AppLocalizations.of(context)!;
     // A lista não traz as datas ocupadas: busca o detalhe antes de abrir a reserva.
@@ -106,13 +109,32 @@ class _StaysScreenState extends ConsumerState<StaysScreen> {
     }
     final header = <Widget>[Text(l10n.staysLead, style: context.type.bodySm), tabs];
 
+    final savedFilter = Align(
+      alignment: Alignment.centerLeft,
+      child: FilterChip(
+        avatar: ArahMaterialSymbol(_onlySaved ? 'bookmark' : 'bookmark_border', size: 18, color: context.appColors.primary),
+        showCheckmark: false,
+        label: Text(l10n.staysSavedFilter),
+        selected: _onlySaved,
+        onSelected: (on) => setState(() => _onlySaved = on),
+      ),
+    );
+
     // Com busca, lista vazia quer dizer outra coisa: nada livre, e não nada anunciado.
     final searching = ref.watch(staySearchProvider) != noStaySearch;
     final body = switch (_tab) {
+      StaysTab.explore when _onlySaved => _ListingsList(
+          key: const ValueKey('saved'),
+          provider: stayFavoritesProvider(territoryId),
+          header: [...header, savedFilter],
+          emptyTitle: l10n.staysEmptySaved,
+          emptyHint: l10n.staysEmptySavedHint,
+          onBook: _book,
+        ),
       StaysTab.explore => _ListingsList(
           key: const ValueKey('explore'),
-          listKey: (territoryId: territoryId, mine: false),
-          header: [...header, const StaySearchBar()],
+          provider: stayListingsProvider((territoryId: territoryId, mine: false)),
+          header: [...header, const StaySearchBar(), savedFilter],
           emptyTitle: searching ? l10n.staySearchEmpty : l10n.staysEmptyExplore,
           emptyHint: searching ? l10n.staySearchEmptyHint : l10n.staysEmptyExploreHint,
           onBook: _book,
@@ -135,7 +157,7 @@ class _StaysScreenState extends ConsumerState<StaysScreen> {
     return ArahPage(
       title: l10n.serviceHosting,
       body: body,
-      floatingActionButton: _tab == StaysTab.explore
+      floatingActionButton: _tab == StaysTab.explore && !_onlySaved
           ? ArahButton(label: l10n.stayMapView, symbol: 'map', onPressed: () => setState(() => _onMap = true))
           : null,
     );
@@ -189,14 +211,14 @@ Widget? _loadingOrError<T>(BuildContext context, StayListState<T> state, List<Wi
 class _ListingsList extends ConsumerWidget {
   const _ListingsList({
     super.key,
-    required this.listKey,
+    required this.provider,
     required this.header,
     required this.emptyTitle,
     this.emptyHint,
     this.onBook,
   });
 
-  final StayListKey listKey;
+  final AutoDisposeStateNotifierProvider<StayListNotifier<StayListing>, StayListState<StayListing>> provider;
   final List<Widget> header;
   final String emptyTitle;
   final String? emptyHint;
@@ -204,9 +226,9 @@ class _ListingsList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(stayListingsProvider(listKey));
-    final notifier = ref.read(stayListingsProvider(listKey).notifier);
-    _listenRefresh(ref, context, stayListingsProvider(listKey));
+    final state = ref.watch(provider);
+    final notifier = ref.read(provider.notifier);
+    _listenRefresh(ref, context, provider);
     final early = _loadingOrError(context, state, header, notifier.refresh);
     if (early != null) return early;
     return ArahPageList(

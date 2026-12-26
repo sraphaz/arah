@@ -83,6 +83,21 @@ void main() {
     expect(find.text('Nenhum alerta ativo'), findsNothing);
   });
 
+  test('alerta vencido sai da lista e o próximo vencimento é o mais perto', () {
+    final now = DateTime.now();
+    OfficialAlert at(String id, DateTime? expires) =>
+        OfficialAlert(postId: id, title: id, attribution: 'INMET', expiresAt: expires);
+    final soon = now.add(const Duration(minutes: 1));
+    final alerts = OfficialAlerts(items: [
+      at('vencido', now.subtract(const Duration(minutes: 1))),
+      at('depois', now.add(const Duration(hours: 3))),
+      at('logo', soon),
+      at('sem prazo', null),
+    ]);
+    expect(alerts.items.map((a) => a.postId), ['depois', 'logo', 'sem prazo']);
+    expect(alerts.nextExpiry, soon);
+  });
+
   testWidgets('atualização que falha depois de um "sem alertas" volta a dizer que não conferiu', (tester) async {
     var calls = 0;
     await tester.pumpWidget(_screen(() async => calls++ == 0 ? const OfficialAlerts() : throw Exception('offline')));

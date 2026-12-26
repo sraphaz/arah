@@ -109,8 +109,8 @@ class ArahToolTile extends StatelessWidget {
     final badgeWidget =
         badge == null ? null : ArahBadge(badge!, tone: badgeTone ?? tone);
     final media = MediaQuery.of(context);
-    final narrow =
-        media.size.width < 360 || media.textScaler.scale(1) > 1.15;
+    final largeText = media.textScaler.scale(1) > 1.15;
+    final narrow = media.size.width < 360 || largeText;
     return Semantics(
       button: true,
       label: badge == null ? label : '$label, $badge',
@@ -122,25 +122,37 @@ class ArahToolTile extends StatelessWidget {
         // Em colunas estreitas (telefone pequeno, fonte grande) o selo vai
         // para baixo do rótulo em vez de espremê-lo. Decide pela tela, não
         // por LayoutBuilder: a ArahGrid mede a altura intrínseca das linhas.
-        child: Row(
-          children: [
-            icon,
-            const SizedBox(width: 11),
-            Expanded(
-              child: narrow && badgeWidget != null
-                  ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [text, const SizedBox(height: 4), badgeWidget],
-                    )
-                  : text,
-            ),
-            if (!narrow && badgeWidget != null) ...[
-              const SizedBox(width: 4),
-              badgeWidget,
-            ],
-          ],
-        ),
+        // Com letra grande, o ícone sobe e o rótulo ganha a largura toda.
+        child: largeText
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  icon,
+                  const SizedBox(height: 8),
+                  text,
+                  if (badgeWidget != null) ...[const SizedBox(height: 4), badgeWidget],
+                ],
+              )
+            : Row(
+                children: [
+                  icon,
+                  const SizedBox(width: 11),
+                  Expanded(
+                    child: narrow && badgeWidget != null
+                        ? Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [text, const SizedBox(height: 4), badgeWidget],
+                          )
+                        : text,
+                  ),
+                  if (!narrow && badgeWidget != null) ...[
+                    const SizedBox(width: 4),
+                    badgeWidget,
+                  ],
+                ],
+              ),
       ),
     );
   }
@@ -265,6 +277,7 @@ class ArahSegmented<T> extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final idleFill = isDark ? ArahColors.card : colors.surfaceContainer;
     final idleBorder = isDark ? ArahColors.line : colors.outline;
+    final largeText = MediaQuery.textScalerOf(context).scale(1) > 1.15;
     return Row(
       children: [
         for (final (i, (v, label, symbol, tone)) in options.indexed) ...[
@@ -288,16 +301,19 @@ class ArahSegmented<T> extends StatelessWidget {
                         color: v == value ? Colors.transparent : idleBorder,
                       ),
                     ),
-                    child: Row(
+                    // Com letra grande, o ícone sobe e o rótulo ganha a largura toda.
+                    child: Flex(
+                      direction: largeText ? Axis.vertical : Axis.horizontal,
+                      mainAxisSize: largeText ? MainAxisSize.min : MainAxisSize.max,
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         ArahMaterialSymbol(symbol,
                             size: 17,
                             color: v == value ? tone.color : colors.onSurfaceVariant,
                             fill: v == value ? 1 : 0),
-                        const SizedBox(width: 7),
+                        const SizedBox(width: 7, height: 4),
                         Flexible(
-                          // Letra maior no aparelho: o rótulo encolhe em vez de terminar em "...".
+                          // Se nem assim couber, o rótulo encolhe em vez de terminar em "...".
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(

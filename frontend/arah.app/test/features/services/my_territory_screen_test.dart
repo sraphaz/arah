@@ -25,6 +25,7 @@ Widget _app({
   List<MarketplaceSearchItem> products = const [],
   List<AlertItem> alerts = const [],
   List<OfficialAlert> official = const [],
+  List<String> uncheckedSources = const [],
 }) {
   return ProviderScope(
     overrides: [
@@ -37,7 +38,7 @@ Widget _app({
       territoryOpportunitiesProvider('t1').overrideWith((ref) async => opportunities),
       territoryProductsProvider('t1').overrideWith((ref) async => products),
       territoryOpenAlertsProvider('t1').overrideWith((ref) async => alerts),
-      officialAlertsProvider('t1').overrideWith((ref) async => OfficialAlerts(items: official)),
+      officialAlertsProvider('t1').overrideWith((ref) async => OfficialAlerts(items: official, uncheckedSources: uncheckedSources)),
     ],
     child: MaterialApp(
       theme: AppTheme.dark,
@@ -50,6 +51,16 @@ Widget _app({
 }
 
 void main() {
+
+  testWidgets('fonte oficial que não respondeu aparece mesmo sem mais nada na tela', (tester) async {
+    await tester.pumpWidget(_app(
+      events: () async => const [],
+      votings: () async => const [],
+      uncheckedSources: const ['INMET'],
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('my-territory-official-unchecked')), findsOneWidget);
+  });
 
   testWidgets('Precisa de você mostra eventos e votações abertas', (tester) async {
     tester.view.physicalSize = const Size(780, 1688);

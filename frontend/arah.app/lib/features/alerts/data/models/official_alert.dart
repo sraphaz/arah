@@ -27,6 +27,8 @@ class OfficialAlert {
   final String attribution;
   final DateTime? expiresAt;
 
+  bool isActiveAt(DateTime now) => expiresAt?.isAfter(now) ?? true;
+
   /// Risco alto: mostra os telefones de emergência.
   bool get isHighRisk => severity == 'warning' || severity == 'emergency';
 }
@@ -34,7 +36,7 @@ class OfficialAlert {
 /// Alertas em vigor e as fontes que não deu para conferir agora. Com alguma sem conferir, a tela não
 /// diz que não há alerta.
 class OfficialAlerts {
-  const OfficialAlerts({this.items = const [], this.uncheckedSources = const []});
+  const OfficialAlerts({List<OfficialAlert> items = const [], this.uncheckedSources = const []}) : _items = items;
 
   factory OfficialAlerts.fromJson(Object? json) {
     if (json is! Map) return const OfficialAlerts();
@@ -44,8 +46,21 @@ class OfficialAlerts {
     );
   }
 
-  final List<OfficialAlert> items;
+  final List<OfficialAlert> _items;
   final List<String> uncheckedSources;
+
+  /// Só os que ainda valem: um alerta vencido sai da tela mesmo que a atualização falhe.
+  List<OfficialAlert> get items => _items.where((a) => a.isActiveAt(DateTime.now())).toList();
+
+  /// Quando o próximo alerta em vigor vence.
+  DateTime? get nextExpiry {
+    DateTime? next;
+    for (final alert in items) {
+      final at = alert.expiresAt;
+      if (at != null && (next == null || at.isBefore(next))) next = at;
+    }
+    return next;
+  }
 }
 
 /// Quanto do aviso cabe no feed: o começo do primeiro parágrafo, sem a linha técnica do INMET

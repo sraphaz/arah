@@ -136,6 +136,12 @@ public sealed class InmetAvisosConnector : IAlertsSourceConnector
             polygons);
     }
 
+    /// <summary>Cancelamento: vem sem os detalhes do aviso, e é para vir assim.</summary>
+    public static bool IsCancellation(string xml) =>
+        XDocument.Parse(xml).Root is { } root
+        && root.Name == Cap + "alert"
+        && string.Equals(root.Element(Cap + "msgType")?.Value.Trim(), "Cancel", StringComparison.OrdinalIgnoreCase);
+
     /// <summary>"lat,lon lat,lon ..." do CAP.</summary>
     public static IReadOnlyList<AlertPoint> ParsePolygon(string value)
     {
@@ -222,7 +228,7 @@ public sealed class InmetAvisosConnector : IAlertsSourceConnector
         return items;
     }
 
-    /// <summary>O CAP do aviso e se deu para lê-lo (nulo e lido = não é um alerta).</summary>
+    /// <summary>O CAP do aviso e se deu para lê-lo (nulo e lido = cancelamento, que não vira alerta).</summary>
     private async Task<(bool Read, CapAlert? Cap)> LoadCapAsync(string link, CancellationToken cancellationToken)
     {
         if (CapCache.TryGetValue(link, out var cached))
@@ -237,7 +243,15 @@ public sealed class InmetAvisosConnector : IAlertsSourceConnector
                 return (false, null); // tenta de novo na próxima execução
             }
 
-            var cap = ParseCap(await response.Content.ReadAsStringAsync(cancellationToken));
+            var xml = await response.Content.ReadAsStringAsync(cancellationToken);
+            var cap = ParseCap(xml);
+            if (cap is null && !IsCancellation(xml))
+            {
+                // Sem o trecho com prazo e área não dá para saber se o aviso vale aqui: não conta como conferido.
+                _logger.LogWarning("INMET CAP without readable info in {Link}", link);
+                return (false, null);
+            }
+
             CapCache[link] = cap;
             return (true, cap);
         }

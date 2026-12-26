@@ -141,7 +141,22 @@ class _LiveTerritory extends ConsumerWidget {
     final products = ref.watch(territoryProductsProvider(tid)).valueOrNull ?? const <MarketplaceSearchItem>[];
     final alerts = ref.watch(territoryOpenAlertsProvider(tid)).valueOrNull ?? const <AlertItem>[];
     // Os mesmos do feed e da tela Alertas, os mais graves primeiro.
-    final official = (ref.watch(officialAlertsProvider(tid)).valueOrNull ?? const OfficialAlerts()).items;
+    final officialAsync = ref.watch(officialAlertsProvider(tid));
+    final officialAlerts = officialAsync.valueOrNull ?? const OfficialAlerts();
+    final official = officialAlerts.items;
+    // Fonte que não respondeu não é o mesmo que "sem alerta".
+    final unchecked = officialAsync.hasError || officialAlerts.uncheckedSources.isNotEmpty
+        ? Padding(
+            padding: const EdgeInsets.only(bottom: ArahSpace.sm),
+            child: ArahListItem(
+              key: const ValueKey('my-territory-official-unchecked'),
+              leading: const ArahIconTile(symbol: 'warning', tone: ArahTone.alert),
+              title: l10n.alertsUncheckedTitle,
+              subtitle: l10n.tryAgain,
+              onTap: () => ref.invalidate(officialAlertsProvider(tid)),
+            ),
+          )
+        : null;
 
     final projects = projectsAsync.valueOrNull ?? const <Project>[];
     final events = (eventsAsync.valueOrNull ?? const <EventItem>[]).take(3).toList();
@@ -174,12 +189,19 @@ class _LiveTerritory extends ConsumerWidget {
           },
         );
       }
-      return _NeedsYouEmpty(onAction: () => context.push('/demands'));
+      final empty = _NeedsYouEmpty(onAction: () => context.push('/demands'));
+      if (unchecked == null) return empty;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [unchecked, empty],
+      );
     }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (unchecked != null) unchecked,
         // Aviso oficial em vigor vem antes de tudo.
         for (final a in official.take(2))
           Padding(

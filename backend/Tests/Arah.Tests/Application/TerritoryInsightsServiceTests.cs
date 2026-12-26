@@ -52,7 +52,8 @@ public sealed class TerritoryInsightsServiceTests
         InMemoryUserRepository Users,
         Guid TerritoryId);
 
-    private static Fixture Create(bool naturalAssetsDown = false, Arah.Application.Interfaces.IInsightPreferenceStore? preferences = null)
+    private static Fixture Create(bool naturalAssetsDown = false, Arah.Application.Interfaces.IInsightPreferenceStore? preferences = null,
+        ITerritoryInsightSnapshotStore? snapshots = null, Func<DateTime>? clock = null)
     {
         var shared = new InMemorySharedStore();
         var data = new InMemoryDataStore();
@@ -74,8 +75,36 @@ public sealed class TerritoryInsightsServiceTests
         var projectRepository = new InMemoryProjectRepository(shared);
         var projects = new ProjectService(projectRepository, memberships, access, users, new InMemoryUnitOfWork(), new NoEvents());
         var insights = new TerritoryInsightsService(access, demands, groupBuys, new InMemoryStoreRepository(data), events, naturalAssets,
-            alerts, votings, projectRepository, new InMemoryUserBlockRepository(data), preferences);
+            alerts, votings, projectRepository, new InMemoryUserBlockRepository(data), preferences, clock, snapshots);
         return new Fixture(insights, projects, shared, data, memberships, capabilities, users, Guid.NewGuid());
+    }
+
+    [Fact]
+    public async Task MonthlySnapshot_ComparesWithLastMonth_OnlyForWhoSeesTheSameThing()
+    {
+        var now = new DateTime(2026, 11, 30, 12, 0, 0, DateTimeKind.Utc);
+        var store = new InsightSnapshotMemory();
+        var f = Create(snapshots: store, clock: () => now);
+        var resident = await PersonAsync(f, "Helena");
+        var visitor = await PersonAsync(f, "Téo", MembershipRole.Visitor);
+        static int? Previous(TerritoryInsightsView view, string key) =>
+            view.Dimensions.SelectMany(d => d.Indicators).Single(i => i.Key == key).Previous;
+
+        var beforeAny = await f.Insights.GetAsync(resident, f.TerritoryId, Ct);
+        await f.Insights.RecordSnapshotAsync(f.TerritoryId, Ct);
+        now = new DateTime(2026, 12, 10, 12, 0, 0, DateTimeKind.Utc);
+        await f.Projects.CreateAsync(resident, new CreateProjectInput(f.TerritoryId, "Horta", "Horta da escola", ProjectArea.Food), Ct);
+        await f.Insights.RecordSnapshotAsync(f.TerritoryId, Ct);
+
+        var view = await f.Insights.GetAsync(resident, f.TerritoryId, Ct);
+        var visitorView = await f.Insights.GetAsync(visitor, f.TerritoryId, Ct);
+
+        Assert.Null(beforeAny.MeasuringSince);
+        Assert.Equal(new DateOnly(2026, 11, 1), view.MeasuringSince);
+        Assert.Equal(0, Previous(view, "proposed_projects"));
+        Assert.Equal(1, view.Dimensions.SelectMany(d => d.Indicators).Single(i => i.Key == "proposed_projects").Value);
+        Assert.Equal(new DateOnly(2026, 11, 1), visitorView.MeasuringSince);
+        Assert.Null(Previous(visitorView, "proposed_projects"));
     }
 
     private static async Task<Guid> PersonAsync(Fixture f, string name, MembershipRole role = MembershipRole.Resident)

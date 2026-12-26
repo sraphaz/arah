@@ -3037,5 +3037,13 @@
   "welcomeInterestsHint": "Para ver primeiro o que combina com você.",
   "welcomePlace": "Contar de um lugar querido",
   "welcomePlaceHint": "Uma foto e por que ele é especial.",
-  "welcomePlaceText": "Um lugar daqui de que eu gosto muito: "
+  "welcomePlaceText": "Um lugar daqui de que eu gosto muito: ",
+  "notifMarketplace": "Mercado e pedidos que combinam com você",
+  "insightsSameAsBefore": "igual ao mês passado",
+  "insightsUpBy": "↑ {value} desde o mês passado",
+  "@insightsUpBy": {"placeholders": {"value": {"type": "String"}}},
+  "insightsDownBy": "↓ {value} desde o mês passado",
+  "@insightsDownBy": {"placeholders": {"value": {"type": "String"}}},
+  "insightsMeasuringSince": "Medindo desde {month}. A comparação aparece no mês seguinte.",
+  "@insightsMeasuringSince": {"placeholders": {"month": {"type": "String"}}}
 }

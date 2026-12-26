@@ -7962,4 +7962,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get welcomePlaceText => 'A place here that I really like: ';
+
+  @override
+  String get notifMarketplace => 'Market and requests that match what you offer';
+
+  @override
+  String get insightsSameAsBefore => 'same as last month';
+
+  @override
+  String insightsUpBy(String value) {
+    return '↑ ${value} since last month';
+  }
+
+  @override
+  String insightsDownBy(String value) {
+    return '↓ ${value} since last month';
+  }
+
+  @override
+  String insightsMeasuringSince(String month) {
+    return 'Measuring since ${month}. The comparison shows up the following month.';
+  }
 }

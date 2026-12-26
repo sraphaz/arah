@@ -8,6 +8,9 @@ namespace Arah.Application.Events;
 /// <summary>Transforma avisos de pedidos e ofertas em notificações (via outbox).</summary>
 public sealed class DemandNotificationHandler : IEventHandler<DemandNotificationEvent>
 {
+    /// <summary>Tipo do aviso de pedido que combina: a pessoa desliga em "Mercado e pedidos".</summary>
+    public const string NeedMatchKind = "demand.match";
+
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -23,6 +26,8 @@ public sealed class DemandNotificationHandler : IEventHandler<DemandNotification
     {
         var (kind, title, body) = appEvent.Kind switch
         {
+            DemandNotificationKind.NeedMatchesOffer => (
+                NeedMatchKind, "Alguém precisa do que você oferece", $"\"{appEvent.DemandTitle}\" combina com uma oferta sua."),
             DemandNotificationKind.CounterProposed => (
                 "demand.counter.proposed", "Nova contraproposta", $"Quem publicou \"{appEvent.DemandTitle}\" propôs outras condições para você."),
             DemandNotificationKind.CounterAccepted => (

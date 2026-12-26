@@ -7970,4 +7970,25 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get welcomePlaceText => 'Um lugar daqui de que eu gosto muito: ';
+
+  @override
+  String get notifMarketplace => 'Mercado e pedidos que combinam com você';
+
+  @override
+  String get insightsSameAsBefore => 'igual ao mês passado';
+
+  @override
+  String insightsUpBy(String value) {
+    return '↑ ${value} desde o mês passado';
+  }
+
+  @override
+  String insightsDownBy(String value) {
+    return '↓ ${value} desde o mês passado';
+  }
+
+  @override
+  String insightsMeasuringSince(String month) {
+    return 'Medindo desde ${month}. A comparação aparece no mês seguinte.';
+  }
 }

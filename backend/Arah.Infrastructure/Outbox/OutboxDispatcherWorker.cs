@@ -241,6 +241,8 @@ public sealed class OutboxDispatcherWorker : BackgroundService, IRecurringJob
                     "alert.created" => preferences.NotificationPreferences.AlertsEnabled,
                     // Alerta da inteligência territorial (TI-3): mesma preferência dos alertas.
                     "intelligence.alert" => preferences.NotificationPreferences.AlertsEnabled,
+                    // Pedido que combina com uma oferta (FASE67): convite, não resposta; dá para desligar.
+                    Arah.Application.Events.DemandNotificationHandler.NeedMatchKind => preferences.NotificationPreferences.MarketplaceEnabled,
                     "marketplace.inquiry" => preferences.NotificationPreferences.MarketplaceEnabled,
                     "report.created" => preferences.NotificationPreferences.ModerationEnabled,
                     "membership.request" => preferences.NotificationPreferences.MembershipRequestsEnabled,

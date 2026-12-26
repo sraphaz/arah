@@ -32,12 +32,12 @@ As personas são simulação, não pesquisa. Se um vizinho de verdade contradiss
 | MP-13 | Produto com foto | 2 | P1 | P | ✅ |
 | MP-14 | Faixa "Hoje" no topo do feed | 3 | P1 | M | ✅ |
 | MP-15 | Mapa agrupado e com fotos | 3 | P1 | M | ✅ grupos; falta foto enviada por morador |
-| MP-16 | Aviso de pedido que combina | 3 | P1 | M | ⏳ |
+| MP-16 | Aviso de pedido que combina | 3 | P1 | M | ✅ |
 | MP-17 | Votação com participação e resumo | 3 | P2 | M | ⏳ junto do quórum da FASE56 |
 | MP-18 | Letra maior e tema claro completo | 3 | P2 | G | ⏳ |
 | MP-19 | Primeiro gesto e perfil acolhedor | 3 | P2 | P | ✅ |
 | MP-20 | Números para quem vende ou hospeda | 3 | P2 | M | ⏳ |
-| MP-21 | Evolução do território no tempo | 3 | P2 | M | ⏳ |
+| MP-21 | Evolução do território no tempo | 3 | P2 | M | ✅ |
 
 ## Decisões do titular (2026-12-26)
 
@@ -75,3 +75,9 @@ Limite conhecido: os links abrem no navegador. Abrir direto no app instalado dep
 - **Hoje**: `todayDigestProvider` junta o que o app já carrega (alertas oficiais, próximo evento em até sete dias, projeto que precisa de ajuda). A previsão do tempo fica de fora.
 - **Mapa**: `clusterPins` agrupa na tela, a partir de três pontos que se cobrem, sem pacote novo. A partir do zoom 17 cada ponto aparece sozinho. O detalhe do lugar já mostra foto com crédito.
 - **Chegada**: "Dizer oi" e "Contar de um lugar querido" abrem a publicação com um texto sugerido; o que a pessoa já escreveu não é trocado.
+
+## Onda 3 — aviso que combina e evolução no tempo (2026-12-26)
+
+- **Pedido que combina**: `TradeMatching.Answers` compara palavras de quatro letras ou mais do pedido e das ofertas abertas. Aviso `demand.match`, até três em 24 horas por pessoa, sem quem está bloqueado de um lado ou do outro. Desliga em "Mercado e pedidos que combinam com você".
+- **Evolução**: a tarefa `insight-snapshots` guarda duas vezes por dia os números do mês em `territory_insight_snapshots` (só contagens). `GET territories/{id}/insights` devolve `previous` por número e `measuringSince`. A diferença só aparece para morador sem bloqueios, que vê o mesmo que o retrato mede.
+- A primeira comparação aparece no mês seguinte ao da publicação.

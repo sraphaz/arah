@@ -22,7 +22,10 @@ public enum DemandNotificationKind
     CounterAccepted,
 
     /// <summary>Para quem pediu: a contraproposta foi recusada; a oferta continua em aberto.</summary>
-    CounterDeclined
+    CounterDeclined,
+
+    /// <summary>Para quem oferece: surgiu um pedido parecido com uma oferta aberta dela (FASE67).</summary>
+    NeedMatchesOffer
 }
 
 /// <summary>Aviso para uma pessoa sobre um pedido (FASE19).</summary>

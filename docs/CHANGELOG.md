@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Aviso de pedido que combina e evolução do território (FASE67) (2026-12-26)
+
+- Quem tem uma oferta aberta recebe um aviso quando alguém pede algo parecido: até três por dia, sem pessoas bloqueadas, e dá para desligar nas notificações.
+- A Visão do território mostra quanto cada número mudou desde o mês passado. Até existir um mês guardado, a tela diz desde quando está medindo.
+- Migração `AddTerritoryInsightSnapshots`: contagens mensais por território, sem dados de pessoas.
+
 ### Adicionado — Hoje no território, mapa agrupado e boas-vindas (FASE67) (2026-12-26)
 
 - O topo do feed mostra o que acontece agora: alerta em vigor, próximo evento da semana e um projeto que precisa de ajuda. Sem nada, a faixa não aparece.

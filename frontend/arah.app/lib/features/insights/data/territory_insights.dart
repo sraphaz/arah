@@ -5,13 +5,16 @@ import '../../../core/providers/app_providers.dart';
 
 /// Um número da visão. `value` nulo: a fonte não respondeu (indisponível, nunca zero inventado).
 class InsightIndicator {
-  const InsightIndicator({required this.key, required this.value, required this.capped});
+  const InsightIndicator({required this.key, required this.value, required this.capped, this.previous});
 
   final String key;
   final int? value;
 
   /// A leitura tem limite: há pelo menos esse número.
   final bool capped;
+
+  /// O número no fim do mês passado, quando dá para comparar.
+  final int? previous;
 }
 
 class InsightDimension {
@@ -72,11 +75,17 @@ class TerritoryInsight {
 }
 
 class TerritoryInsights {
-  const TerritoryInsights({required this.generatedAt, required this.dimensions, required this.insights});
+  const TerritoryInsights({required this.generatedAt, required this.dimensions, required this.insights, this.measuringSince});
 
   final DateTime generatedAt;
   final List<InsightDimension> dimensions;
   final List<TerritoryInsight> insights;
+
+  /// Primeiro mês medido; `null` enquanto não há retrato.
+  final DateTime? measuringSince;
+
+  /// Já existe número do mês passado para comparar.
+  bool get hasComparison => dimensions.any((d) => d.indicators.any((i) => i.previous != null));
 
   static TerritoryInsights fromJson(Object? json) {
     final map = json is Map<String, dynamic> ? json : const <String, dynamic>{};
@@ -90,6 +99,7 @@ class TerritoryInsights {
                         key: i['key']?.toString() ?? '',
                         value: (i['value'] as num?)?.toInt(),
                         capped: i['capped'] == true,
+                        previous: (i['previous'] as num?)?.toInt(),
                       ))
                   .toList(),
             ))
@@ -119,6 +129,7 @@ class TerritoryInsights {
       generatedAt: DateTime.tryParse(map['generatedAtUtc']?.toString() ?? '') ?? DateTime.now().toUtc(),
       dimensions: dimensions,
       insights: insights,
+      measuringSince: DateTime.tryParse(map['measuringSince']?.toString() ?? ''),
     );
   }
 }

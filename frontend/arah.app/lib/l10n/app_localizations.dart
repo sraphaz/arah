@@ -14695,6 +14695,36 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Um lugar daqui de que eu gosto muito: '**
   String get welcomePlaceText;
+
+  /// No description provided for @notifMarketplace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mercado e pedidos que combinam com você'**
+  String get notifMarketplace;
+
+  /// No description provided for @insightsSameAsBefore.
+  ///
+  /// In pt, this message translates to:
+  /// **'igual ao mês passado'**
+  String get insightsSameAsBefore;
+
+  /// No description provided for @insightsUpBy.
+  ///
+  /// In pt, this message translates to:
+  /// **'↑ {value} desde o mês passado'**
+  String insightsUpBy(String value);
+
+  /// No description provided for @insightsDownBy.
+  ///
+  /// In pt, this message translates to:
+  /// **'↓ {value} desde o mês passado'**
+  String insightsDownBy(String value);
+
+  /// No description provided for @insightsMeasuringSince.
+  ///
+  /// In pt, this message translates to:
+  /// **'Medindo desde {month}. A comparação aparece no mês seguinte.'**
+  String insightsMeasuringSince(String month);
 }
 
 class _AppLocalizationsDelegate

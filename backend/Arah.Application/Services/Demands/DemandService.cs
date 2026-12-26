@@ -61,13 +61,8 @@ public sealed class DemandService
     /// <summary>Quantas trocas abertas, das mais recentes, são comparadas.</summary>
     private const int TradesToCompare = 200;
 
-    /// <summary>Avisos de "alguém precisa do que você oferece" por pessoa em 24 horas.</summary>
-    public const int MaxMatchNoticesPerDay = 3;
-
     /// <summary>Quantas pessoas um pedido avisa.</summary>
     private const int MaxMatchRecipients = 20;
-
-    private const int RecentNoticesToScan = 100;
 
     private const int ScanBatchSize = 100;
     private const int MaxOffset = 5_000;
@@ -79,7 +74,6 @@ public sealed class DemandService
     private readonly IUserBlockRepository _blocks;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IEventBus _eventBus;
-    private readonly INotificationInboxRepository? _inbox;
 
     public DemandService(
         IDemandRepository demands,
@@ -88,8 +82,7 @@ public sealed class DemandService
         IUserRepository users,
         IUserBlockRepository blocks,
         IUnitOfWork unitOfWork,
-        IEventBus eventBus,
-        INotificationInboxRepository? inbox = null)
+        IEventBus eventBus)
     {
         _demands = demands;
         _memberships = memberships;
@@ -98,7 +91,6 @@ public sealed class DemandService
         _blocks = blocks;
         _unitOfWork = unitOfWork;
         _eventBus = eventBus;
-        _inbox = inbox;
     }
 
     /// <summary>Abre um pedido. Só morador do território pede.</summary>
@@ -707,7 +699,7 @@ public sealed class DemandService
 
     /// <summary>
     /// Um pedido novo avisa quem já oferece algo parecido (FASE67). Só quem pode ver o pedido, sem bloqueio entre as
-    /// duas pessoas, uma vez por pedido e até <see cref="MaxMatchNoticesPerDay"/> por dia para cada uma.
+    /// duas pessoas e uma vez por pedido. O limite por dia é aplicado na entrega (OutboxDispatcherWorker).
     /// </summary>
     private async Task NotifyMatchingOffersAsync(Demand need, CancellationToken cancellationToken)
     {
@@ -728,17 +720,9 @@ public sealed class DemandService
         {
             if (blockedByCreator.Contains(person)) continue;
             var viewer = await ViewerAsync(person, need.TerritoryId, cancellationToken);
-            if (!viewer.CanSee(need) || await ReachedMatchLimitAsync(person, cancellationToken)) continue;
+            if (!viewer.CanSee(need)) continue;
             await NotifyAsync(person, DemandNotificationKind.NeedMatchesOffer, need, cancellationToken);
         }
-    }
-
-    private async Task<bool> ReachedMatchLimitAsync(Guid userId, CancellationToken cancellationToken)
-    {
-        if (_inbox is null) return false;
-        var since = DateTime.UtcNow.AddDays(-1);
-        var recent = await _inbox.ListByUserAsync(userId, 0, RecentNoticesToScan, cancellationToken);
-        return recent.Count(n => n.Kind == DemandNotificationHandler.NeedMatchKind && n.CreatedAtUtc >= since) >= MaxMatchNoticesPerDay;
     }
 
     private async Task<Viewer> ViewerAsync(Guid userId, Guid territoryId, CancellationToken cancellationToken)

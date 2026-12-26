@@ -112,6 +112,20 @@ public sealed class DemandServiceTests
     }
 
     [Fact]
+    public void NewNeed_StopsAtThreeNoticesADay()
+    {
+        var now = DateTime.UtcNow;
+        UserNotification Notice(string kind, double hoursAgo) =>
+            new(Guid.NewGuid(), Guid.NewGuid(), "t", null, kind, null, now.AddHours(-hoursAgo), null, null);
+        const string match = DemandNotificationHandler.NeedMatchKind;
+
+        Assert.False(DemandNotificationHandler.ReachedDailyMatchLimit(
+            new[] { Notice(match, 1), Notice(match, 2), Notice(match, 30), Notice("demand.offer.received", 1) }, now));
+        Assert.True(DemandNotificationHandler.ReachedDailyMatchLimit(
+            new[] { Notice(match, 1), Notice(match, 2), Notice(match, 23) }, now));
+    }
+
+    [Fact]
     public async Task NewNeed_DoesNotTellBlockedPeople()
     {
         var f = Create();

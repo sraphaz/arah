@@ -11,6 +11,16 @@ public sealed class DemandNotificationHandler : IEventHandler<DemandNotification
     /// <summary>Tipo do aviso de pedido que combina: a pessoa desliga em "Mercado e pedidos".</summary>
     public const string NeedMatchKind = "demand.match";
 
+    /// <summary>Avisos de pedido que combina por pessoa em 24 horas.</summary>
+    public const int MaxMatchNoticesPerDay = 3;
+
+    /// <summary>
+    /// A pessoa já recebeu o máximo do dia. Conferido na entrega, e não ao criar o pedido: vários pedidos podem
+    /// entrar na fila antes de o primeiro aviso ser gravado.
+    /// </summary>
+    public static bool ReachedDailyMatchLimit(IEnumerable<UserNotification> recent, DateTime nowUtc) =>
+        recent.Count(n => n.Kind == NeedMatchKind && n.CreatedAtUtc > nowUtc.AddDays(-1)) >= MaxMatchNoticesPerDay;
+
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,

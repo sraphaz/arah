@@ -255,6 +255,14 @@ public sealed class OutboxDispatcherWorker : BackgroundService, IRecurringJob
                 }
             }
 
+            // As mensagens saem uma de cada vez e cada aviso é gravado antes da próxima: a conta está em dia.
+            if (payload.Kind == Arah.Application.Events.DemandNotificationHandler.NeedMatchKind
+                && Arah.Application.Events.DemandNotificationHandler.ReachedDailyMatchLimit(
+                    await inboxRepository.ListByUserAsync(recipient, 0, 100, cancellationToken), DateTime.UtcNow))
+            {
+                continue;
+            }
+
             var notification = new UserNotification(
                 Guid.NewGuid(),
                 recipient,

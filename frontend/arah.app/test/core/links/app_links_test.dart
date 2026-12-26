@@ -30,6 +30,8 @@ void main() {
     final link = publicProjectLink('p1', origin: 'https://app.example');
     expect(link, 'https://app.example/p/projects/p1');
     expect(initialLocationFor(Uri.parse(link)), '/projects/p1');
+    // Com o app instalado, o link chega direto ao roteador.
+    expect(deepLinkRedirect(Uri.parse(link)), '/projects/p1');
   });
 
   test('o destino guardado volta uma vez só', () {

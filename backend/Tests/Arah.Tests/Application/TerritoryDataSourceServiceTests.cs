@@ -52,11 +52,13 @@ public sealed class TerritoryDataSourceServiceTests
     {
         public FakeAlerts(string code, bool group) { SourceCode = code; GroupNewItems = group; }
         public List<ExternalAlert> Alerts { get; } = new();
+        public bool Partial { get; set; }
         public string SourceCode { get; }
         public bool GroupNewItems { get; }
 
-        public Task<IReadOnlyList<ExternalAlert>> FetchAsync(Territory territory, double defaultRadiusKm, CancellationToken cancellationToken) =>
-            Task.FromResult<IReadOnlyList<ExternalAlert>>(territory.Id == TerritoryA ? Alerts.ToList() : new List<ExternalAlert>());
+        public Task<IReadOnlyList<ExternalAlert>> FetchAsync(Territory territory, double defaultRadiusKm, CancellationToken cancellationToken) => Partial
+            ? throw new PartialAlertsFetchException(Alerts.ToList(), "1 notice(s) could not be read.")
+            : Task.FromResult<IReadOnlyList<ExternalAlert>>(territory.Id == TerritoryA ? Alerts.ToList() : new List<ExternalAlert>());
     }
 
     private sealed class Fixture
@@ -103,7 +105,9 @@ public sealed class TerritoryDataSourceServiceTests
                 new DataSourcesOptions { MaxRunsPerTick = 10 },
                 alertConnectors: withAlerts ? new IAlertsSourceConnector[] { Fires, Weather } : null,
                 feed: Feed,
-                anchors: Anchors);
+                anchors: Anchors,
+                memberships: membershipRepo,
+                outbox: new InMemoryOutbox(Data));
         }
 
         public MapService CreateMapService() => new(
@@ -363,9 +367,83 @@ public sealed class TerritoryDataSourceServiceTests
     }
 
 
-    private static ExternalAlert Alert(string id, string title, DateTime expires, double? lat = null) =>
+    private static ExternalAlert Alert(string id, string title, DateTime expires, double? lat = null, string? severity = null) =>
         new(id, title, $"Descrição {id}", expires,
-            lat is null ? Array.Empty<AlertPoint>() : new[] { new AlertPoint(lat.Value, Lng) });
+            lat is null ? Array.Empty<AlertPoint>() : new[] { new AlertPoint(lat.Value, Lng) }, severity);
+
+    [Fact]
+    public async Task OfficialAlerts_AreTheSameAsTheFeed_MostSevereFirst_AndLeaveWhenTheyExpire()
+    {
+        var f = new Fixture(withAlerts: true);
+        var now = DateTime.UtcNow;
+        f.Weather.Alerts.Add(Alert("inmet:a", "Aviso de tempestade — perigo potencial", now.AddHours(2), severity: OfficialAlertSeverity.Watch));
+        f.Weather.Alerts.Add(Alert("inmet:b", "Aviso de onda de calor — grande perigo", now.AddHours(48), severity: OfficialAlertSeverity.Emergency));
+        await f.Service.RunDueAsync(now, CancellationToken.None);
+
+        var view = await f.Service.ListOfficialAlertsAsync(TerritoryA, now, CancellationToken.None);
+
+        Assert.Equal(new[] { OfficialAlertSeverity.Emergency, OfficialAlertSeverity.Watch }, view.Alerts.Select(a => a.Severity).ToArray());
+        var posts = await f.AlertPostsAsync();
+        Assert.Equal(posts.Select(p => p.Id).OrderBy(id => id), view.Alerts.Select(a => a.PostId).OrderBy(id => id));
+        Assert.All(view.Alerts, a => Assert.Equal("Fonte: INMET", a.Attribution));
+        Assert.Empty(view.UncheckedSources);
+
+        // A tempestade venceu e ninguém sincronizou de novo: some daqui também.
+        var later = await f.Service.ListOfficialAlertsAsync(TerritoryA, now.AddHours(3), CancellationToken.None);
+        Assert.Equal("Aviso de onda de calor — grande perigo", Assert.Single(later.Alerts).Title);
+    }
+
+    [Fact]
+    public async Task OfficialAlerts_SourceNeverChecked_OrTooOld_IsReported_InsteadOfSayingThereIsNothing()
+    {
+        var f = new Fixture(withAlerts: true);
+        var now = DateTime.UtcNow;
+        var inmet = ExternalDataSourceCatalog.Find(ExternalDataSourceCatalog.InmetAvisos)!.Name;
+
+        Assert.Contains(inmet, (await f.Service.ListOfficialAlertsAsync(TerritoryA, now, CancellationToken.None)).UncheckedSources);
+
+        await f.Service.RunDueAsync(now, CancellationToken.None);
+        Assert.Empty((await f.Service.ListOfficialAlertsAsync(TerritoryA, now.AddHours(1), CancellationToken.None)).UncheckedSources);
+        Assert.Contains(inmet, (await f.Service.ListOfficialAlertsAsync(TerritoryA, now.AddDays(2), CancellationToken.None)).UncheckedSources);
+    }
+
+    [Fact]
+    public async Task OfficialAlerts_PartialFetch_PublishesWhatCame_ButTheSourceIsNotChecked()
+    {
+        var f = new Fixture(withAlerts: true);
+        var now = DateTime.UtcNow;
+        f.Weather.Alerts.Add(Alert("inmet:p", "Aviso de tempestade — perigo", now.AddHours(5), severity: OfficialAlertSeverity.Warning));
+        f.Weather.Partial = true;
+
+        await f.Service.RunDueAsync(now, CancellationToken.None);
+
+        var view = await f.Service.ListOfficialAlertsAsync(TerritoryA, now, CancellationToken.None);
+        Assert.Single(view.Alerts);
+        Assert.Contains(ExternalDataSourceCatalog.Find(ExternalDataSourceCatalog.InmetAvisos)!.Name, view.UncheckedSources);
+    }
+
+    [Fact]
+    public async Task Alerts_OnlyHighRisk_NotifiesTheMembers_OncePerAlert()
+    {
+        var f = new Fixture(withAlerts: true);
+        var now = DateTime.UtcNow;
+        const string heat = "Aviso de onda de calor — grande perigo";
+        f.Weather.Alerts.Add(Alert("inmet:c", "Aviso de tempestade — perigo potencial", now.AddHours(6), severity: OfficialAlertSeverity.Watch));
+        f.Weather.Alerts.Add(Alert("inmet:d", heat, now.AddHours(6), severity: OfficialAlertSeverity.Emergency));
+        await f.Service.RunDueAsync(now, CancellationToken.None);
+
+        // O mesmo aviso renovado só estende o prazo: não avisa de novo.
+        f.Weather.Alerts.Add(Alert("inmet:e", heat, now.AddHours(30), severity: OfficialAlertSeverity.Emergency));
+        await f.MakeDueAsync(ExternalDataSourceCatalog.InmetAvisos);
+        await f.Service.RunDueAsync(now.AddHours(1), CancellationToken.None);
+
+        var message = Assert.Single(f.Data.OutboxMessages, m => m.Type == "notification.dispatch");
+        var payload = System.Text.Json.JsonSerializer.Deserialize<Arah.Application.Models.NotificationDispatchPayload>(
+            message.PayloadJson, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
+        Assert.Equal("alert.created", payload!.Kind);
+        Assert.Equal(heat, payload.Title);
+        Assert.NotEmpty(payload.Recipients);
+    }
 
     [Fact]
     public async Task Alerts_OfficialAlertsArePublishedForEveryone_InTheFeedAndOnTheMap()

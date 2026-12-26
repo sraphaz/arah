@@ -14,7 +14,8 @@ class StaysRepository {
   static const mapPageSize = 50;
 
   /// GET stays — ativas do território ou as minhas (`mine: true`). Com [area], só as marcadas naquele
-  /// pedaço do mapa; com [search], só as livres nas datas e que comportam o grupo.
+  /// pedaço do mapa; com [search], só as livres nas datas, que comportam o grupo e têm
+  /// todas as comodidades.
   Future<StayPage<StayListing>> list(String territoryId, {bool mine = false, int page = 1, StayArea? area, StaySearch search = noStaySearch}) async {
     final (checkIn, checkOut) = (search.checkIn, search.checkOut);
     final response = await _client.get(_journey, '', queryParameters: {
@@ -30,6 +31,7 @@ class StaysRepository {
       },
       if (checkIn != null && checkOut != null) ...{'checkIn': stayApiDate(checkIn), 'checkOut': stayApiDate(checkOut)},
       if (search.guests > 1) 'guests': search.guests,
+      if (search.amenities.isNotEmpty) 'amenities': _names(search.amenities).join(','),
     });
     _ensure(response.statusCode);
     return StayPage.fromJson(response.data, StayListing.fromJson);
@@ -41,7 +43,7 @@ class StaysRepository {
     return _listing(response.data, response.statusCode);
   }
 
-  /// POST stays (novo) ou PUT stays/{id} (editar, pausar, reativar).
+  /// POST stays (novo) ou PUT stays/{id} (editar, pausar, reativar). Sem [amenities], a API mantém as que estavam.
   Future<StayListing> save({
     String? id,
     required String territoryId,
@@ -56,6 +58,7 @@ class StaysRepository {
     int cleaningFeeCents = 0,
     bool instantBook = false,
     String? checkInInstructions,
+    Set<StayAmenity>? amenities,
   }) async {
     final body = {
       'territoryId': territoryId,
@@ -70,6 +73,7 @@ class StaysRepository {
       'cleaningFeeCents': cleaningFeeCents,
       'instantBook': instantBook,
       if (checkInInstructions != null) 'checkInInstructions': checkInInstructions.trim(),
+      if (amenities != null) 'amenities': _names(amenities),
     };
     final response = id == null
         ? await _client.post(_journey, '', body: body)
@@ -160,6 +164,12 @@ class StaysRepository {
     _ensure(response.statusCode);
     return _request(response.data, response.statusCode);
   }
+
+  /// Os nomes da API, sempre na mesma ordem.
+  static List<String> _names(Set<StayAmenity> amenities) => [
+        for (final amenity in StayAmenity.values)
+          if (amenities.contains(amenity)) amenity.api,
+      ];
 
   StayListing _listing(Object? data, int? statusCode) {
     final listing = StayListing.fromJson(data);

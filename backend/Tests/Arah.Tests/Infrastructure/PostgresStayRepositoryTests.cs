@@ -217,6 +217,31 @@ public sealed class PostgresStayRepositoryTests
         Assert.Equal(0, await FoundAsync(StayAmenities.Wifi | StayAmenities.Kitchen));
     }
 
+    [SkippableFact] // AC-F18-21
+    public async Task Favorites_MarkedAtOnce_StayOnce_AndLeaveWithThePerson()
+    {
+        var (listing, guest) = await ArrangeAsync();
+        async Task MarkAsync()
+        {
+            await using var own = PostgresDatabase.CreateSharedContext();
+            await new PostgresStayFavoriteRepository(own).AddAsync(guest, new StayFavorite(listing.Id, DateTime.UtcNow), CancellationToken.None);
+        }
+
+        await Task.WhenAll(Enumerable.Range(0, 5).Select(_ => MarkAsync()));
+
+        await using var context = PostgresDatabase.CreateSharedContext();
+        var favorites = new PostgresStayFavoriteRepository(context);
+        async Task<int> ListedAsync(params Guid[] excludedHosts) =>
+            (await favorites.ListActiveAsync(guest, listing.TerritoryId, excludedHosts, 0, 10, CancellationToken.None)).Count;
+        Assert.Equal(listing.Id, Assert.Single(await favorites.ListAllAsync(guest, 0, 10, CancellationToken.None)).ListingId);
+        Assert.Equal(listing.Id, Assert.Single(await favorites.MarkedAsync(guest, new[] { listing.Id, Guid.NewGuid() }, CancellationToken.None)));
+        Assert.Equal(1, await ListedAsync());
+        Assert.Equal(0, await ListedAsync(listing.HostUserId));
+
+        await favorites.ClearAsync(guest, CancellationToken.None);
+        Assert.Equal(0, await ListedAsync());
+    }
+
     [SkippableFact]
     public async Task ClearingTheCalendar_RemovesEveryPeriod_OfThatStayOnly()
     {

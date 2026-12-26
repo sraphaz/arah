@@ -63,6 +63,7 @@ public sealed record StayBlockResponse(Guid Id, DateOnly From, DateOnly To);
 /// <summary>
 /// Uma hospedagem como a pessoa vê. <c>Booked</c> traz só as datas ocupadas, por estadia ou por bloqueio
 /// (vazio na lista). <c>Blocks</c> diz quais são os bloqueios e só vem no detalhe, para quem hospeda.
+/// <c>IsFavorite</c> diz se quem pede marcou.
 /// </summary>
 public sealed record StayListingResponse(
     Guid Id,
@@ -85,7 +86,8 @@ public sealed record StayListingResponse(
     IReadOnlyList<MediaItemResponse>? Media = null,
     IReadOnlyList<StayBlockResponse>? Blocks = null,
     StayLocationResponse? Location = null,
-    IReadOnlyList<string>? Amenities = null);
+    IReadOnlyList<string>? Amenities = null,
+    bool IsFavorite = false);
 
 public sealed record ListStayListingsResponse(IReadOnlyList<StayListingResponse> Items, bool HasMore);
 

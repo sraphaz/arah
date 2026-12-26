@@ -24,6 +24,7 @@ public sealed class CommunityDataExporter
     private readonly IWellnessRepository? _wellness;
     private readonly IProjectRepository? _projects;
     private readonly IDemandOfferTermsStore? _offerTerms;
+    private readonly IStayFavoriteRepository? _stayFavorites;
 
     public CommunityDataExporter(
         ITerritoryMembershipRepository memberships,
@@ -36,8 +37,10 @@ public sealed class CommunityDataExporter
         IMerchantFiscalProfileRepository? fiscalProfiles = null,
         IWellnessRepository? wellness = null,
         IProjectRepository? projects = null,
-        IDemandOfferTermsStore? offerTerms = null)
+        IDemandOfferTermsStore? offerTerms = null,
+        IStayFavoriteRepository? stayFavorites = null)
     {
+        _stayFavorites = stayFavorites;
         _projects = projects;
         _offerTerms = offerTerms;
         _wellness = wellness;
@@ -156,6 +159,10 @@ public sealed class CommunityDataExporter
 
         var offerTerms = _offerTerms is null ? Array.Empty<DemandOfferTerms>() : await _offerTerms.ListByOwnerAsync(userId, ct);
 
+        var stayFavorites = _stayFavorites is null
+            ? new List<StayFavorite>()
+            : await AllAsync((skip, take) => _stayFavorites.ListAllAsync(userId, skip, take, ct));
+
         return new CommunityExportData
         {
             Projects = projects,
@@ -179,6 +186,7 @@ public sealed class CommunityDataExporter
             GroupBuys = groupBuys,
             StayListings = listings,
             StayRequests = stayRequests,
+            StayFavorites = stayFavorites.Select(f => new StayFavoriteExportData(f.ListingId, f.CreatedAtUtc)).ToList(),
             CourierProfiles = couriers,
             Deliveries = deliveries,
             WalletEntries = walletEntries.Select(e => new WalletEntryExportData(

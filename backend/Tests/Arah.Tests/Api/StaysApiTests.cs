@@ -157,6 +157,35 @@ public sealed class StaysApiTests
         }
     }
 
+    // AC-F18-21
+    [Fact]
+    public async Task Favorite_IsMarkedOnTheStay_ListedApart_AndRemoved()
+    {
+        using var factory = new ApiFactory();
+        using var hostClient = factory.CreateClient();
+        using var guestClient = factory.CreateClient();
+        var territoryId = Guid.NewGuid();
+        await JoinAsync(factory, hostClient, territoryId, "stay-favorite-host", MembershipRole.Resident);
+        await JoinAsync(factory, guestClient, territoryId, "stay-favorite-guest", MembershipRole.Visitor);
+        var created = await hostClient.PostAsJsonAsync("api/v1/stays", new StayListingRequest(
+            territoryId, "Casa caiçara", null, "WholeHome", 4, 18_000, 1, null, null));
+        var url = $"api/v1/stays/{(await created.Content.ReadFromJsonAsync<StayListingResponse>())!.Id}";
+        var favorites = $"api/v1/stays?territoryId={territoryId}&scope=favorites";
+        async Task<bool> MarkedForAsync(HttpClient client) => (await client.GetFromJsonAsync<StayListingResponse>(url))!.IsFavorite;
+
+        Assert.False(await MarkedForAsync(guestClient));
+        Assert.Equal(HttpStatusCode.NoContent, (await guestClient.PutAsync($"{url}/favorite", null)).StatusCode);
+        Assert.True(await MarkedForAsync(guestClient));
+        Assert.False(await MarkedForAsync(hostClient));
+        Assert.True(Assert.Single((await guestClient.GetFromJsonAsync<ListStayListingsResponse>(favorites))!.Items).IsFavorite);
+        Assert.Empty((await hostClient.GetFromJsonAsync<ListStayListingsResponse>(favorites))!.Items);
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await hostClient.PutAsync($"{url}/favorite", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await guestClient.PutAsync($"api/v1/stays/{Guid.NewGuid()}/favorite", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await guestClient.DeleteAsync($"{url}/favorite")).StatusCode);
+        Assert.Empty((await guestClient.GetFromJsonAsync<ListStayListingsResponse>(favorites))!.Items);
+    }
+
     private static async Task JoinAsync(ApiFactory factory, HttpClient client, Guid territoryId, string externalId, MembershipRole role)
     {
         var login = await AuthTestHelper.LoginAndGetResponseAsync(client, "google", externalId);

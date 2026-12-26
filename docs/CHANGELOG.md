@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Hospedagem: favoritas, na API (FASE18) (2026-12-26)
+
+- A pessoa marca uma hospedagem para ver depois (`PUT` e `DELETE /api/v1/stays/{id}/favorite`) e lista as suas no território (`scope=favorites`), a marcada por último primeiro. Só ela sabe: quem hospeda não vê nem conta.
+- Hospedagem pausada ou de quem a pessoa bloqueou some da lista e volta quando reaparece.
+- Migração `AddStayFavorites`: tabela nova. As favoritas entram na exportação de dados e saem com a conta. A tela vem na próxima entrega.
+
 ### Corrigido — App abre mesmo sem o Firebase (2026-12-26)
 
 - No navegador, com os scripts do Firebase bloqueados (bloqueador de conteúdo ou rede restrita), o app ficava em tela branca. Agora espera até 5 segundos e abre: o login por e-mail funciona, e o com Google volta quando o Firebase responder.

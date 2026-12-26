@@ -23,11 +23,16 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - O selo "No ar" sai do diretório (só "Em breve" informa), e palavras como "Configurações" não quebram mais no meio.
 - Prints das jornadas: entram o aviso no feed, Alertas e Meu Território com alerta (29 telas).
 
+### Adicionado — Hospedagem: comodidades com filtro, no app (FASE18) (2026-12-26)
+
+- Quem hospeda marca no anúncio o que o lugar tem, e o detalhe mostra. Ao editar, as que já estavam continuam marcadas.
+- Em Explorar, além de datas e pessoas, a pessoa escolhe o que o lugar precisa ter (Wi-Fi, aceita animais, entrada sem degraus...). Vale para a lista e o mapa.
+
 ### Adicionado — Hospedagem: comodidades com filtro, na API (FASE18) (2026-12-26)
 
 - Quem hospeda informa o que o lugar tem: Wi-Fi, cozinha, aceita animais, estacionamento, máquina de lavar, ar-condicionado e entrada sem degraus (`amenities` ao anunciar e editar). Sem o campo, a edição mantém o que já estava, para um app antigo não apagar nada.
 - `GET /api/v1/stays` aceita `amenities` (nomes separados por vírgula) e traz só as hospedagens que têm todas.
-- Migração `AddStayAmenities`: uma coluna em `stay_listings`, com nenhuma marcada nos anúncios que já existem. Entra na exportação de dados. A tela vem na próxima entrega.
+- Migração `AddStayAmenities`: uma coluna em `stay_listings`, com nenhuma marcada nos anúncios que já existem. Entra na exportação de dados.
 
 ### Corrigido — Hospedagem e BFF: o que a busca e os logs revelavam (FASE18) (2026-12-25)
 

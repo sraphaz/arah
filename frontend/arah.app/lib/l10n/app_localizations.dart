@@ -7825,7 +7825,7 @@ abstract class AppLocalizations {
   /// No description provided for @staySearchEmptyHint.
   ///
   /// In pt, this message translates to:
-  /// **'Mude as datas ou o número de pessoas.'**
+  /// **'Mude as datas, o número de pessoas ou o que o lugar precisa ter.'**
   String get staySearchEmptyHint;
 
   /// No description provided for @stayMapEmptySearch.
@@ -7953,6 +7953,60 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Alterações salvas.'**
   String get staySaved;
+
+  /// No description provided for @stayAmenitiesTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que o lugar tem'**
+  String get stayAmenitiesTitle;
+
+  /// No description provided for @stayAmenitiesSearch.
+  ///
+  /// In pt, this message translates to:
+  /// **'O lugar precisa ter'**
+  String get stayAmenitiesSearch;
+
+  /// No description provided for @stayAmenityWifi.
+  ///
+  /// In pt, this message translates to:
+  /// **'Wi-Fi'**
+  String get stayAmenityWifi;
+
+  /// No description provided for @stayAmenityKitchen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cozinha'**
+  String get stayAmenityKitchen;
+
+  /// No description provided for @stayAmenityPets.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aceita animais'**
+  String get stayAmenityPets;
+
+  /// No description provided for @stayAmenityParking.
+  ///
+  /// In pt, this message translates to:
+  /// **'Estacionamento'**
+  String get stayAmenityParking;
+
+  /// No description provided for @stayAmenityWashing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Máquina de lavar'**
+  String get stayAmenityWashing;
+
+  /// No description provided for @stayAmenityAir.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ar-condicionado'**
+  String get stayAmenityAir;
+
+  /// No description provided for @stayAmenityStepFree.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrada sem degraus'**
+  String get stayAmenityStepFree;
 
   /// No description provided for @stayRules.
   ///

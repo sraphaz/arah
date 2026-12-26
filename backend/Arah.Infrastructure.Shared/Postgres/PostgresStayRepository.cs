@@ -86,6 +86,7 @@ public sealed class PostgresStayRepository : IStayRepository
         record.CleaningFeeCents = listing.CleaningFeeCents;
         record.InstantBook = listing.InstantBook;
         record.CheckInInstructions = listing.CheckInInstructions;
+        record.Amenities = (int)listing.Amenities;
         record.Status = listing.Status;
         record.UpdatedAtUtc = listing.UpdatedAtUtc;
     }
@@ -112,6 +113,12 @@ public sealed class PostgresStayRepository : IStayRepository
         if (search?.Guests is { } guests)
         {
             query = query.Where(l => l.MaxGuests >= guests);
+        }
+
+        if (search is { Amenities: not StayAmenities.None })
+        {
+            var wanted = (int)search.Amenities;
+            query = query.Where(l => (l.Amenities & wanted) == wanted);
         }
 
         if (search is { CheckIn: { } from, CheckOut: { } to })

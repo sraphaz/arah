@@ -194,6 +194,29 @@ public sealed class PostgresStayRepositoryTests
         Assert.Equal(0, await FoundAsync(3, 10, listing.MaxGuests + 1));
     }
 
+    [SkippableFact] // AC-F18-19
+    public async Task SearchByAmenities_FindsStaysWithAllOfThem_AsSaved()
+    {
+        var (listing, _) = await ArrangeAsync();
+        await using (var context = PostgresDatabase.CreateSharedContext())
+        {
+            listing.Update(listing.Title, listing.Description, listing.Kind, listing.MaxGuests, listing.NightlyPriceCents, listing.MinNights,
+                listing.HouseRules, listing.Status, DateTime.UtcNow, amenities: StayAmenities.Wifi | StayAmenities.StepFreeAccess);
+            await new PostgresStayRepository(context).UpdateListingAsync(listing, CancellationToken.None);
+            await context.SaveChangesAsync();
+        }
+
+        await using var fresh = PostgresDatabase.CreateSharedContext();
+        var repository = new PostgresStayRepository(fresh);
+        async Task<int> FoundAsync(StayAmenities wanted) => (await repository.ListActiveAsync(
+            listing.TerritoryId, Array.Empty<Guid>(), 0, 10, CancellationToken.None, new StaySearch(Amenities: wanted))).Count;
+
+        Assert.Equal(listing.Amenities, (await repository.GetListingAsync(listing.Id, CancellationToken.None))!.Amenities);
+        Assert.Equal(1, await FoundAsync(StayAmenities.None));
+        Assert.Equal(1, await FoundAsync(StayAmenities.Wifi | StayAmenities.StepFreeAccess));
+        Assert.Equal(0, await FoundAsync(StayAmenities.Wifi | StayAmenities.Kitchen));
+    }
+
     [SkippableFact]
     public async Task ClearingTheCalendar_RemovesEveryPeriod_OfThatStayOnly()
     {

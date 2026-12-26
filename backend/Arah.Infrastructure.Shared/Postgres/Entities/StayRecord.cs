@@ -61,3 +61,11 @@ public sealed class StayBlockRecord
     public DateOnly To { get; set; }
     public DateTime CreatedAtUtc { get; set; }
 }
+
+/// <summary>Hospedagem favorita de alguém (tabela stay_favorites, FASE18).</summary>
+public sealed class StayFavoriteRecord
+{
+    public Guid UserId { get; set; }
+    public Guid ListingId { get; set; }
+    public DateTime CreatedAtUtc { get; set; }
+}

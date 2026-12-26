@@ -2667,6 +2667,24 @@ namespace Arah.Infrastructure.Postgres.Migrations
                     b.ToTable("stay_blocks", (string)null);
                 });
 
+            modelBuilder.Entity("Arah.Infrastructure.Postgres.Entities.StayFavoriteRecord", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ListingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("UserId", "ListingId");
+
+                    b.HasIndex("ListingId");
+
+                    b.ToTable("stay_favorites", (string)null);
+                });
+
             modelBuilder.Entity("Arah.Infrastructure.Postgres.Entities.StayRequestRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -5001,6 +5019,21 @@ namespace Arah.Infrastructure.Postgres.Migrations
                     b.HasOne("Arah.Infrastructure.Postgres.Entities.StayListingRecord", null)
                         .WithMany()
                         .HasForeignKey("ListingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arah.Infrastructure.Postgres.Entities.StayFavoriteRecord", b =>
+                {
+                    b.HasOne("Arah.Infrastructure.Postgres.Entities.StayListingRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ListingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Arah.Infrastructure.Postgres.Entities.UserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

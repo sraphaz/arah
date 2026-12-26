@@ -34,6 +34,7 @@ public sealed class SharedDbContext : DbContext
     public DbSet<MunicipalityTerritoryRecord> MunicipalityTerritories => Set<MunicipalityTerritoryRecord>();
     public DbSet<StayRequestRecord> StayRequests => Set<StayRequestRecord>();
     public DbSet<StayBlockRecord> StayBlocks => Set<StayBlockRecord>();
+    public DbSet<StayFavoriteRecord> StayFavorites => Set<StayFavoriteRecord>();
     public DbSet<TerritoryMembershipRecord> TerritoryMemberships => Set<TerritoryMembershipRecord>();
     public DbSet<MembershipSettingsRecord> MembershipSettings => Set<MembershipSettingsRecord>();
     public DbSet<MembershipCapabilityRecord> MembershipCapabilities => Set<MembershipCapabilityRecord>();
@@ -394,6 +395,22 @@ public sealed class SharedDbContext : DbContext
             entity.HasOne<StayListingRecord>()
                 .WithMany()
                 .HasForeignKey(b => b.ListingId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<StayFavoriteRecord>(entity =>
+        {
+            entity.ToTable("stay_favorites");
+            entity.HasKey(f => new { f.UserId, f.ListingId });
+            entity.Property(f => f.CreatedAtUtc).HasColumnType("timestamp with time zone");
+            entity.HasIndex(f => f.ListingId);
+            entity.HasOne<StayListingRecord>()
+                .WithMany()
+                .HasForeignKey(f => f.ListingId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<UserRecord>()
+                .WithMany()
+                .HasForeignKey(f => f.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
     }

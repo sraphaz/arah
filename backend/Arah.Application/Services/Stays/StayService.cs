@@ -722,7 +722,7 @@ public sealed class StayService
     private async Task<bool> IsMemberAsync(Guid userId, Guid territoryId, CancellationToken cancellationToken) =>
         await _memberships.GetByUserAndTerritoryAsync(userId, territoryId, cancellationToken) is not null;
 
-    private static (int? Skip, int Size) Page(int pageNumber, int pageSize)
+    internal static (int? Skip, int Size) Page(int pageNumber, int pageSize)
     {
         var size = Math.Clamp(pageSize, 1, MaxPageSize);
         var skip = ((long)Math.Max(pageNumber, 1) - 1) * size;

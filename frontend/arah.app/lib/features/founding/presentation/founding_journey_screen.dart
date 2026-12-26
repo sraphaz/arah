@@ -7,7 +7,6 @@ import '../../../core/geo/geo_location_provider.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/providers/current_territory_name_provider.dart';
 import '../../../core/providers/territory_provider.dart';
-import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/arah_journey_shell.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../membership/presentation/providers/membership_provider.dart';

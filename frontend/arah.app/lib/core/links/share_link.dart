@@ -4,8 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../design_system.dart';
 import '../widgets/app_snackbar.dart';
-import '../widgets/arah_material_symbol.dart';
 
 /// Abre as opções de compartilhar do aparelho com o texto e o link. No computador, ou se o aparelho
 /// não tiver a opção, copia e avisa. Devolve se a pessoa seguiu com o compartilhamento.
@@ -45,7 +45,7 @@ class ShareLinkButton extends StatelessWidget {
       builder: (context) => IconButton(
         key: const Key('share-link'),
         tooltip: AppLocalizations.of(context)!.shareAction,
-        icon: const ArahMaterialSymbol('ios_share', size: 22),
+        icon: ArahMaterialSymbol('ios_share', size: 22, color: context.appColors.onSurface),
         onPressed: () => shareLink(context, text: text, link: link),
       ),
     );

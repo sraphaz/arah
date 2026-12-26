@@ -118,9 +118,6 @@ String initialLocationFor(Uri base) {
   switch (first) {
     case 'orders':
       return '/marketplace';
-    // Página pública num site que ainda não encaminha /p para o servidor: abre o projeto no app.
-    case 'p' when segments.length == 3 && segments[1] == 'projects':
-      return '/projects/${segments[2]}';
     case 'events' ||
           'alerts' ||
           'marketplace' ||
@@ -149,6 +146,8 @@ String? deepLinkRedirect(Uri uri) {
     'events' => segments.length == 2 ? null : '/events',
     'alerts' => '/alerts',
     'orders' => '/marketplace',
+    // Página pública aberta com o app instalado, ou num site que ainda não encaminha /p: abre o projeto no app.
+    'p' when segments.length == 3 && segments[1] == 'projects' => '/projects/${Uri.encodeComponent(segments[2])}',
     _ => null,
   };
 }

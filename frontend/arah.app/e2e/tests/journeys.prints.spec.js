@@ -93,6 +93,8 @@ const SIGNED_IN_JOURNEYS = [
   { name: '24-hospedagem-regiao', open: openRoute('/stays/h1'), expected: ['Região aproximada, num raio de 500 m'] },
   { name: '25-hospedagem-marcar-lugar', open: openStayPlace, expected: ['Região mostrada: raio de 500 m', 'Usar este lugar'] },
   { name: '26-hospedagem-busca', open: openStaySearch, expected: ['Quando você vem?', 'Qualquer data', 'Ver hospedagens'] },
+  { name: '30-convite', open: openRoute('/join?territoryId=t2'), expected: ['Você recebeu um convite', 'Entrar em Boiçucanga', 'Agora não'] },
+  { name: '31-busca-lugar', open: openRoute('/search?q=mirante'), expected: ['Mirante da Prainha', 'Lugar'] },
 ];
 
 async function enterTerritory({ context, page, baseURL }) {

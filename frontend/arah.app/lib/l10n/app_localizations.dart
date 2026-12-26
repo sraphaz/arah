@@ -14431,6 +14431,156 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'É o crédito deste território, para usar entre vizinhos daqui.'**
   String get walletCurrencyHelp;
+
+  /// No description provided for @shareAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compartilhar'**
+  String get shareAction;
+
+  /// No description provided for @shareLinkCopied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Link copiado. Cole no WhatsApp ou onde quiser.'**
+  String get shareLinkCopied;
+
+  /// No description provided for @inviteNeighbors.
+  ///
+  /// In pt, this message translates to:
+  /// **'Convidar vizinhos'**
+  String get inviteNeighbors;
+
+  /// No description provided for @inviteNeighborsHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mande o link para quem mora aqui.'**
+  String get inviteNeighborsHint;
+
+  /// No description provided for @inviteNeighborsText.
+  ///
+  /// In pt, this message translates to:
+  /// **'Estou no Arah, o app de {territory}. Entre e vamos cuidar daqui juntos:'**
+  String inviteNeighborsText(String territory);
+
+  /// No description provided for @joinTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você recebeu um convite'**
+  String get joinTitle;
+
+  /// No description provided for @joinLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entre em {territory} para ver o que os vizinhos estão fazendo.'**
+  String joinLead(String territory);
+
+  /// No description provided for @joinContentLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que mandaram para você está em {territory}. Entre como visitante para ver.'**
+  String joinContentLead(String territory);
+
+  /// No description provided for @joinAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrar em {territory}'**
+  String joinAction(String territory);
+
+  /// No description provided for @joinNotNow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agora não'**
+  String get joinNotNow;
+
+  /// No description provided for @joinInvalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este convite não abre mais. Peça outro a quem mandou.'**
+  String get joinInvalid;
+
+  /// No description provided for @joinFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível entrar agora. Tente de novo.'**
+  String get joinFailed;
+
+  /// No description provided for @searchPlace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lugar'**
+  String get searchPlace;
+
+  /// No description provided for @searchAskNeighbors.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedir aos vizinhos'**
+  String get searchAskNeighbors;
+
+  /// No description provided for @searchSuggestPlace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sugerir um lugar no mapa'**
+  String get searchSuggestPlace;
+
+  /// No description provided for @distanceMeters.
+  ///
+  /// In pt, this message translates to:
+  /// **'{value} m'**
+  String distanceMeters(String value);
+
+  /// No description provided for @distanceKm.
+  ///
+  /// In pt, this message translates to:
+  /// **'{value} km'**
+  String distanceKm(String value);
+
+  /// No description provided for @createGroupWarn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Avisar'**
+  String get createGroupWarn;
+
+  /// No description provided for @createWarnDanger.
+  ///
+  /// In pt, this message translates to:
+  /// **'Avisar de um perigo'**
+  String get createWarnDanger;
+
+  /// No description provided for @createGroupBuy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compra coletiva'**
+  String get createGroupBuy;
+
+  /// No description provided for @productNoPhotoTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Publicar sem foto?'**
+  String get productNoPhotoTitle;
+
+  /// No description provided for @productNoPhotoBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Produtos com foto aparecem primeiro no Mercado e ajudam quem compra a decidir.'**
+  String get productNoPhotoBody;
+
+  /// No description provided for @productNoPhotoAdd.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar foto'**
+  String get productNoPhotoAdd;
+
+  /// No description provided for @productNoPhotoPublish.
+  ///
+  /// In pt, this message translates to:
+  /// **'Publicar assim'**
+  String get productNoPhotoPublish;
+
+  /// No description provided for @productLinkMissing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este produto não está mais à venda.'**
+  String get productLinkMissing;
 }
 
 class _AppLocalizationsDelegate

@@ -7824,4 +7824,91 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get walletCurrencyHelp => 'É o crédito deste território, para usar entre vizinhos daqui.';
+
+  @override
+  String get shareAction => 'Compartilhar';
+
+  @override
+  String get shareLinkCopied => 'Link copiado. Cole no WhatsApp ou onde quiser.';
+
+  @override
+  String get inviteNeighbors => 'Convidar vizinhos';
+
+  @override
+  String get inviteNeighborsHint => 'Mande o link para quem mora aqui.';
+
+  @override
+  String inviteNeighborsText(String territory) {
+    return 'Estou no Arah, o app de ${territory}. Entre e vamos cuidar daqui juntos:';
+  }
+
+  @override
+  String get joinTitle => 'Você recebeu um convite';
+
+  @override
+  String joinLead(String territory) {
+    return 'Entre em ${territory} para ver o que os vizinhos estão fazendo.';
+  }
+
+  @override
+  String joinContentLead(String territory) {
+    return 'O que mandaram para você está em ${territory}. Entre como visitante para ver.';
+  }
+
+  @override
+  String joinAction(String territory) {
+    return 'Entrar em ${territory}';
+  }
+
+  @override
+  String get joinNotNow => 'Agora não';
+
+  @override
+  String get joinInvalid => 'Este convite não abre mais. Peça outro a quem mandou.';
+
+  @override
+  String get joinFailed => 'Não foi possível entrar agora. Tente de novo.';
+
+  @override
+  String get searchPlace => 'Lugar';
+
+  @override
+  String get searchAskNeighbors => 'Pedir aos vizinhos';
+
+  @override
+  String get searchSuggestPlace => 'Sugerir um lugar no mapa';
+
+  @override
+  String distanceMeters(String value) {
+    return '${value} m';
+  }
+
+  @override
+  String distanceKm(String value) {
+    return '${value} km';
+  }
+
+  @override
+  String get createGroupWarn => 'Avisar';
+
+  @override
+  String get createWarnDanger => 'Avisar de um perigo';
+
+  @override
+  String get createGroupBuy => 'Compra coletiva';
+
+  @override
+  String get productNoPhotoTitle => 'Publicar sem foto?';
+
+  @override
+  String get productNoPhotoBody => 'Produtos com foto aparecem primeiro no Mercado e ajudam quem compra a decidir.';
+
+  @override
+  String get productNoPhotoAdd => 'Adicionar foto';
+
+  @override
+  String get productNoPhotoPublish => 'Publicar assim';
+
+  @override
+  String get productLinkMissing => 'Este produto não está mais à venda.';
 }

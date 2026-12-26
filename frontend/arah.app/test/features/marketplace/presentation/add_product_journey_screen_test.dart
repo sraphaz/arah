@@ -125,7 +125,12 @@ void main() {
 
       // Publicar (create fica pendente)
       tester.widget<ArahButton>(find.byType(ArahButton).first).onPressed!.call();
+      await tester.pumpAndSettle();
+      // Sem foto: pede uma, mas deixa publicar.
+      expect(find.text('Publicar sem foto?'), findsOneWidget);
+      await tester.tap(find.text('Publicar assim'));
       await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
 
       // Com primaryLoading: sem voltar; botão de fechar fica desabilitado.
       expect(find.byIcon(Icons.arrow_back), findsNothing);

@@ -2,7 +2,7 @@
 
 **Prioridade**: 🔴 P0 (ondas 1 e 2) · 🟡 P1/P2 (onda 3)  
 **Depende de**: FASE14, FASE63  
-**Status**: 🟡 Onda 1 entregue (2026-12-26); ondas 2 e 3 pendentes  
+**Status**: 🟡 Onda 1 entregue e onda 2 em entrega (2026-12-26); faltam MP-09, MP-10 e a onda 3  
 **Spec**: [F67-melhorias-personas](../specs/features/F67-melhorias-personas.spec.yaml)
 
 ---
@@ -23,13 +23,13 @@ As personas são simulação, não pesquisa. Se um vizinho de verdade contradiss
 | MP-04 | Textos que não se contradizem | 1 | P0 | P | ✅ |
 | MP-05 | Palavras inteiras e selo só quando informa | 1 | P1 | P | ✅ |
 | MP-06 | Votação diz quem vê o voto | 1 | P0 | P | ✅ |
-| MP-07 | Convidar vizinhos com link | 2 | P0 | P | ⏳ |
-| MP-08 | Compartilhar para fora do app | 2 | P0 | M | ⏳ |
+| MP-07 | Convidar vizinhos com link | 2 | P0 | P | ✅ |
+| MP-08 | Compartilhar para fora do app | 2 | P0 | M | ✅ |
 | MP-09 | Página pública, começando por projetos | 2 | P1 | G | ⏳ |
 | MP-10 | Vitrine com gente e lojas reais | 2 | P0 | M | ⏳ trabalho de campo |
-| MP-11 | Busca acha os lugares do mapa | 2 | P0 | M | ⏳ |
-| MP-12 | Criar inclui perigo e compra coletiva | 2 | P1 | P | ⏳ |
-| MP-13 | Produto com foto | 2 | P1 | P | ⏳ |
+| MP-11 | Busca acha os lugares do mapa | 2 | P0 | M | ✅ |
+| MP-12 | Criar inclui perigo e compra coletiva | 2 | P1 | P | ✅ |
+| MP-13 | Produto com foto | 2 | P1 | P | ✅ |
 | MP-14 | Faixa "Hoje" no topo do feed | 3 | P1 | M | ⏳ |
 | MP-15 | Mapa agrupado e com fotos | 3 | P1 | M | ⏳ |
 | MP-16 | Aviso de pedido que combina | 3 | P1 | M | ⏳ |
@@ -51,3 +51,14 @@ As personas são simulação, não pesquisa. Se um vizinho de verdade contradiss
 - `GET /api/v1/territories/{id}/official-alerts`: os avisos oficiais em vigor, os mesmos posts do feed, com grau, prazo e fonte, e as fontes que não deu para conferir. Vale para visitantes.
 - Alertas separa Oficiais e Da comunidade; Meu Território mostra o aviso oficial antes de tudo. "Nenhum alerta ativo" só quando todas as fontes responderam.
 - O grau de risco fica guardado (`territory_source_alerts."Severity"`, migração `AddSourceAlertSeverity`). Perigo e grande perigo notificam os membros uma vez por alerta.
+
+## Onda 2 — convite, link, busca, Criar e foto (2026-12-26)
+
+- Todo link que sai do app é `/join?territoryId=&to=`: abre o território certo, pede para entrar quando a pessoa ainda não está nele e segue para o conteúdo. Quem precisa fazer login volta para o link depois.
+- `to` só aceita caminhos do próprio app. Post só de moradores não oferece link.
+- No celular abrem as opções de compartilhar do aparelho; no computador o link é copiado. O contador de compartilhamentos só sobe quando a pessoa compartilhou.
+- O endereço vem de `APP_SITE_URL` (variável `ARAH_APP_SITE_URL` no build), com o piloto como padrão. Na web é o endereço aberto.
+- A busca acha lugares do mapa pelo nome e por palavras do dia a dia ("remédio" acha farmácia), os de nome igual primeiro e os mais perto antes. Sem resultado, oferece pedir aos vizinhos ou ver o mapa.
+- Produto novo sem foto pede uma, sem impedir. Produtos com foto aparecem primeiro no Mercado.
+
+Limite conhecido: os links abrem no navegador. Abrir direto no app instalado depende dos arquivos de associação do domínio (App Links e Universal Links).

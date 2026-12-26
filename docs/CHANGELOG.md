@@ -9,6 +9,14 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Convite, links e busca de lugares (FASE67) (2026-12-26)
+
+- "Convidar vizinhos" durante a fundação e o botão de compartilhar em posts, eventos, projetos e produtos mandam um link que abre o Arah no território e no conteúdo certos. Quem precisa entrar na conta volta para o link depois. Post só de moradores não tem link.
+- A busca acha os lugares do mapa por nome ou por tipo ("farmácia", "comer"), com a distância. Sem resultado, dá para pedir aos vizinhos ou ver o mapa.
+- Criar ganha "Avisar de um perigo" e "Compra coletiva".
+- Produto novo sem foto pede uma, sem impedir a publicação, e produtos com foto aparecem primeiro.
+- Os links usam `APP_SITE_URL` (padrão: endereço do piloto). Antes, o link de receber pagamento apontava para um domínio que ainda não existe. Prints das jornadas: entram o convite e a busca (31 telas).
+
 ### Corrigido — Alertas iguais em todas as telas (FASE67) (2026-12-26)
 
 - Os avisos oficiais (INMET, INPE) que já apareciam no feed agora aparecem também em Alertas e em Meu Território, para visitantes e moradores. Antes, a tela Alertas dizia "Nenhum alerta ativo" com aviso em vigor.

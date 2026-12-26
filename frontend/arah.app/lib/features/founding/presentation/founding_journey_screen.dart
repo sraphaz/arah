@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -14,6 +13,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../membership/presentation/providers/membership_provider.dart';
 import '../data/territory_founding.dart';
 import 'founding_providers.dart';
+import 'invite_neighbors.dart';
 
 /// "Seja a primeira pessoa daqui": o que é fundar, confirmar pela localização e boas-vindas.
 class FoundingJourneyScreen extends ConsumerStatefulWidget {
@@ -131,12 +131,9 @@ class _FoundingJourneyScreenState extends ConsumerState<FoundingJourneyScreen> {
                 1 => () => _found(territoryId, territoryName),
                 _ => () => context.go('/home'),
               },
-        secondaryActionLabel: _step == 2 ? l10n.foundingCopyInvite : null,
+        secondaryActionLabel: _step == 2 ? l10n.inviteNeighbors : null,
         onSecondaryAction: _step == 2
-            ? () async {
-                await Clipboard.setData(ClipboardData(text: l10n.foundingInviteText(territoryName)));
-                if (context.mounted) showSuccessSnackBar(context, l10n.foundingInviteCopied);
-              }
+            ? () => inviteNeighbors(context, territoryId: territoryId, territoryName: territoryName)
             : null,
         child: switch (_step) {
           0 => _Intro(founding: founding, territoryName: territoryName),

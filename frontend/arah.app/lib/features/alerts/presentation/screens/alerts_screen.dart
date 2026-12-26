@@ -10,6 +10,7 @@ import '../../../../core/widgets/arah_loading_indicator.dart';
 import '../../../../core/design_system.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../intelligence/data/intelligence_repository.dart';
+import '../../../membership/presentation/providers/membership_provider.dart';
 import '../../../moderation/presentation/widgets/signal_decision_sheet.dart';
 import '../../data/models/official_alert.dart';
 import '../providers/alerts_provider.dart';
@@ -17,13 +18,18 @@ import '../widgets/official_alert_panel.dart';
 
 /// Alertas de saúde/comunidade do território (requer morador ou curador na API).
 class AlertsScreen extends ConsumerStatefulWidget {
-  const AlertsScreen({super.key});
+  const AlertsScreen({super.key, this.openCreate = false});
+
+  /// Aberto por Criar → Avisar de um perigo: quem mora aqui já vê o formulário.
+  final bool openCreate;
 
   @override
   ConsumerState<AlertsScreen> createState() => _AlertsScreenState();
 }
 
 class _AlertsScreenState extends ConsumerState<AlertsScreen> {
+  bool _createOpened = false;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -36,6 +42,15 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
         title: l10n.alertsTitle,
         body: ArahEmptyState(symbol: 'warning', title: l10n.chooseTerritoryForAlerts),
       );
+    }
+
+    if (widget.openCreate &&
+        !_createOpened &&
+        (ref.watch(membershipProvider).membership?.isResident ?? false)) {
+      _createOpened = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) _showCreateDialog(context);
+      });
     }
 
     return ArahPage(

@@ -1,0 +1,116 @@
+id: F67-melhorias-personas
+version: "1.0.0"
+title: "FASE67 — Melhorias para as personas: confiança, gente e vínculo"
+owner: flutter
+status: active
+phase: FASE67
+
+intent: |
+  Uma avaliação simulada com 16 personas mostrou que o Arah convence na chegada e perde a pessoa logo
+  depois. O mais grave era de confiança: o feed trazia avisos do INMET em vigor e a tela Alertas dizia
+  "Nenhum alerta ativo". Esta fase corrige a confiança (onda 1), depois ajuda um morador a trazer outro
+  (onda 2) e por fim dá motivo para voltar (onda 3). As personas são simuladas: se um vizinho de verdade
+  contradisser uma delas, vale o vizinho.
+
+acceptance:
+  - id: AC-F67-1
+    when: "Quando há aviso oficial em vigor no território"
+    then: "ele aparece no feed, em Alertas e em Meu Território, para visitantes e moradores, e sai dos três quando vence (GET territories/{id}/official-alerts lê os mesmos posts do feed)"
+    status: covered
+    covered_by: "FullyQualifiedName~OfficialAlerts"
+  - id: AC-F67-2
+    when: "Quando uma fonte oficial ligada falhou, nunca rodou ou está parada há muito tempo"
+    then: "a API devolve o nome dela em uncheckedSources e a tela Alertas diz que não conferiu; \"Nenhum alerta ativo\" só aparece quando tudo respondeu sem alerta"
+    status: covered
+    covered_by: "FullyQualifiedName~OfficialAlerts"
+  - id: AC-F67-3
+    when: "Quando o aviso oficial aparece no feed"
+    then: "o cartão mostra título, grau escrito, prazo, fonte e um resumo; o texto inteiro abre em \"Ver completo\"; em risco alto, Defesa Civil 199 e Bombeiros 193 ficam a um toque"
+    status: covered
+    covered_by: "frontend/arah.app/test/features/alerts/official_alerts_test.dart"
+  - id: AC-F67-4
+    when: "Quando entra um aviso oficial de grau perigo ou grande perigo"
+    then: "os membros do território recebem uma notificação, uma vez por alerta, respeitando a preferência de alertas; graus menores não notificam"
+    status: covered
+    covered_by: "FullyQualifiedName~Alerts_OnlyHighRisk"
+  - id: AC-F67-5
+    then: "os textos dizem o que acontece: o cartão de visitante não promete posts que já aparecem, \"Oferecer algo\" começa sem modo marcado, Votações no lugar de Governança"
+    status: covered
+    covered_by: "frontend/arah.app/test/features/demands/demands_test.dart"
+  - id: AC-F67-6
+    when: "Antes de a pessoa votar"
+    then: "a tela diz que ninguém vê a escolha no app, que o sistema registra quem votou e que o voto não pode ser trocado"
+    status: covered
+    covered_by: "frontend/arah.app/test/features/governance/presentation/governance_screen_test.dart"
+  - id: AC-F67-7
+    when: "Enquanto o território não atinge a meta de moradores"
+    then: "qualquer morador vê \"Convidar vizinhos\" e o convite leva um link que abre o Arah no território certo"
+    status: covered
+    covered_by: "frontend/arah.app/test/features/founding/founding_test.dart"
+  - id: AC-F67-8
+    when: "Quando a pessoa compartilha um conteúdo público"
+    then: "abrem as opções do aparelho com título e link, e quem abre o link sem estar logado volta ao conteúdo depois de entrar; conteúdo só de moradores não oferece link"
+    status: covered
+    covered_by: "frontend/arah.app/test/features/territories/join_territory_screen_test.dart"
+  - id: AC-F67-9
+    when: "Quando alguém sem conta abre o link de um projeto que a organização tornou público"
+    then: "vê uma página de leitura com imagem, texto e o que falta, com \"Participar no Arah\"; não aparecem participantes, comentários nem localização exata"
+    status: covered
+    covered_by: "FullyQualifiedName~PublicPage_OnlyExistsWhenTheOrganizerTurnsItOn"
+  - id: AC-F67-10
+    when: "Quando a pessoa busca um lugar por nome ou categoria"
+    then: "a busca traz os lugares do mapa e abre o ponto escolhido; sem resultado, oferece pedir aos vizinhos ou sugerir o lugar"
+    status: covered
+    covered_by: "frontend/arah.app/test/features/search/search_places_test.dart"
+  - id: AC-F67-11
+    then: "a folha Criar inclui avisar de um perigo e compra coletiva"
+    status: covered
+    covered_by: "frontend/arah.app/test/features/home/create_intent_sheet_test.dart"
+  - id: AC-F67-12
+    when: "Quando um produto é publicado sem foto"
+    then: "o app pede uma, sem impedir a publicação, e produtos com foto aparecem primeiro"
+    status: covered
+    covered_by: "frontend/arah.app/test/features/marketplace/presentation/add_product_journey_screen_test.dart"
+  - id: AC-F67-13
+    when: "Quando há alerta em vigor, evento nos próximos sete dias ou projeto precisando de ajuda"
+    then: "o topo do feed mostra até três linhas, uma por assunto, e cada uma abre o assunto; sem nada, a faixa não aparece"
+    status: covered
+    covered_by: "frontend/arah.app/test/features/feed/today_test.dart"
+  - id: AC-F67-14
+    when: "Quando três ou mais pontos do mapa se cobrem na tela"
+    then: "eles viram um círculo neutro com o número, que aproxima ao toque; alerta nunca entra em grupo"
+    status: covered
+    covered_by: "frontend/arah.app/test/features/map/domain/map_clusters_test.dart"
+  - id: AC-F67-15
+    when: "Na primeira semana, enquanto a pessoa não tem posts nem conexões"
+    then: "o perfil mostra convites (dizer oi, escolher interesses, contar de um lugar) no lugar dos números; o texto sugerido só é publicado se a pessoa publicar"
+    status: covered
+    covered_by: "frontend/arah.app/test/features/profile/presentation/welcome_steps_test.dart"
+  - id: AC-F67-16
+    when: "Quando surge um pedido parecido com uma oferta aberta de outra pessoa"
+    then: "quem oferece recebe um aviso, até três por dia, se pode ver o pedido e não há bloqueio entre as duas; desliga em Notificações"
+    status: covered
+    covered_by: "FullyQualifiedName~DemandServiceTests.NewNeed"
+  - id: AC-F67-17
+    when: "Quando existe o retrato do mês passado"
+    then: "cada número da Visão mostra a diferença para morador; sem retrato, a tela diz desde quando está medindo"
+    status: covered
+    covered_by: "FullyQualifiedName~MonthlySnapshot_ComparesWithLastMonth"
+
+harness:
+  commands:
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~TerritoryDataSourceServiceTests"
+  agents:
+    - backend
+    - flutter
+
+links:
+  docs:
+    - docs/backlog-api/FASE67.md
+  tests:
+    - "FullyQualifiedName~TerritoryDataSourceServiceTests"
+    - "frontend/arah.app/test/features/alerts/official_alerts_test.dart"
+    - "frontend/arah.app/test/features/services/my_territory_screen_test.dart"
+    - "frontend/arah.app/test/core/links/app_links_test.dart"
+    - "frontend/arah.app/test/features/territories/join_territory_screen_test.dart"
+    - "frontend/arah.app/test/features/search/search_places_test.dart"

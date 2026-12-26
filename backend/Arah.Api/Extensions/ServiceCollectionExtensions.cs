@@ -455,6 +455,7 @@ public static class ServiceCollectionExtensions
         services.AddRecurringJob<Arah.Infrastructure.Email.EventReminderWorker>(backgroundJobs);
         services.AddRecurringJob<Arah.Infrastructure.Background.DataSourceSyncWorker>(backgroundJobs);
         services.AddRecurringJob<Arah.Infrastructure.Background.IntelligenceIngestionWorker>(backgroundJobs);
+        services.AddRecurringJob<Arah.Infrastructure.Background.InsightSnapshotWorker>(backgroundJobs);
 
         // Manter ArahDbContext temporariamente para compatibilidade (será removido na Fase 6)
         services.AddDbContext<ArahDbContext>(options =>
@@ -575,6 +576,8 @@ public static class ServiceCollectionExtensions
             // Insights do Território (FASE64): sugestões dispensadas e regras desligadas.
             services.AddSingleton<Arah.Application.Interfaces.IInsightPreferenceStore>(_ =>
                 new Arah.Infrastructure.Postgres.PostgresInsightPreferenceStore(configuration.GetConnectionString("Postgres")!));
+            services.AddSingleton<Arah.Application.Interfaces.ITerritoryInsightSnapshotStore>(_ =>
+                new Arah.Infrastructure.Postgres.PostgresTerritoryInsightSnapshotStore(configuration.GetConnectionString("Postgres")!));
             // Cooperação (FASE65): modo e condições das ofertas.
             services.AddSingleton<Arah.Application.Interfaces.IDemandOfferTermsStore>(_ =>
                 new Arah.Infrastructure.Postgres.PostgresDemandOfferTermsStore(configuration.GetConnectionString("Postgres")!));
@@ -592,6 +595,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<Arah.Application.Interfaces.IPlaceClaimStore, PlaceClaimMemory>();
             services.AddSingleton<IProjectRepository, Arah.Infrastructure.Shared.InMemory.InMemoryProjectRepository>();
             services.AddSingleton<Arah.Application.Interfaces.IInsightPreferenceStore, Arah.Application.Services.Insights.InsightPreferenceMemory>();
+            services.AddSingleton<Arah.Application.Interfaces.ITerritoryInsightSnapshotStore, Arah.Application.Services.Insights.InsightSnapshotMemory>();
             services.AddSingleton<Arah.Application.Interfaces.IDemandOfferTermsStore, Arah.Application.Services.Cooperation.DemandOfferTermsMemory>();
             // Em memória, o modelo de duas camadas vale desde a subida (como a migração no banco).
             var feeLayersStartUtc = DateTimeOffset.UtcNow;

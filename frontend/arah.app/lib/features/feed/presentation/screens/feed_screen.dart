@@ -12,6 +12,7 @@ import '../../../../core/widgets/arah_error_state.dart';
 import '../../../../core/widgets/shimmer_skeleton.dart';
 import '../../../../core/providers/territory_provider.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../alerts/presentation/providers/alerts_provider.dart';
 import '../../../territories/presentation/widgets/territory_selector.dart';
 import '../providers/feed_context_provider.dart';
 import '../providers/feed_provider.dart';
@@ -20,6 +21,7 @@ import '../../../safety/presentation/widgets/safety_sheets.dart';
 import '../widgets/feed_context_card.dart';
 import '../widgets/feed_item_card.dart';
 import '../widgets/feed_item_view.dart';
+import '../widgets/today_strip.dart';
 import '../widgets/visitor_banner.dart';
 import 'post_detail_screen.dart';
 
@@ -90,7 +92,11 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
         ),
         Expanded(
           child: RefreshIndicator(
-            onRefresh: () => notifier.refresh(),
+            onRefresh: () {
+              // Os alertas oficiais do cartão, de Alertas e de Meu Território andam junto com o feed.
+              ref.invalidate(officialAlertsProvider(territoryId));
+              return notifier.refresh();
+            },
             child: _FeedBody(
               state: feedState,
               territoryId: territoryId,
@@ -318,6 +324,11 @@ class _FeedListState extends ConsumerState<_FeedList> {
         controller: widget.scrollController,
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
+          if (widget.filterType == null || widget.filterType!.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              child: TodayStrip(territoryId: widget.territoryId),
+            ),
           SizedBox(
             height: MediaQuery.of(context).size.height * 0.6,
             child: ArahEmptyState(
@@ -382,6 +393,8 @@ class _FeedListState extends ConsumerState<_FeedList> {
       padding: EdgeInsets.fromLTRB(
           18, 0, 18, 8 + MediaQuery.paddingOf(context).bottom),
       children: [
+        // Com filtro ativo, só publicações.
+        if (filter == null || filter.isEmpty) TodayStrip(territoryId: widget.territoryId),
         for (var index = 0; index < items.length; index += 1) ...[
           _buildAnimatedCard(
             context,

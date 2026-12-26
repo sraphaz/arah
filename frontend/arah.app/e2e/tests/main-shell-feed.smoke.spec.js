@@ -40,7 +40,7 @@ test('main shell opens on the visitor feed with canonical navigation and filters
   await expect(appShell).toContainText('Perfil');
   await expect(appShell).toContainText('Você é visitante de Camburi');
   await expect(appShell).toContainText(
-    'Confirme residência para ver posts e votar.',
+    'Confirme residência para votar e ver tudo.',
   );
 
   await tapTextCenter(page, page.getByText('Avisos', { exact: true }).first());

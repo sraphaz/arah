@@ -21,6 +21,13 @@ public sealed class JourneyResponseCacheTests
         Assert.False(cache.ShouldCache("GET", "feed/territory-feed", 200));
     }
 
+    [Fact]
+    public void ShouldCache_OfficialAlerts_NeverServesAnOldAnswer()
+    {
+        var cache = CreateCache(new BffOptions { EnableCache = true });
+        Assert.False(cache.ShouldCache("GET", "territories/11111111-1111-1111-1111-111111111111/official-alerts", 200));
+    }
+
     [Theory]
     [InlineData("POST")]
     [InlineData("PUT")]

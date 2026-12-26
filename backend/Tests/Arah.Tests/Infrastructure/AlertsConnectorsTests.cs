@@ -105,4 +105,14 @@ public sealed class AlertsConnectorsTests
         Assert.False(InmetAvisosConnector.Touches(cap, farAway, 3));
         Assert.False(InmetAvisosConnector.Touches(cap with { MsgType = "Cancel" }, Socorro(), 3));
     }
+
+    [Fact]
+    public void Inmet_ANoticeWithoutDetails_OnlyCountsAsReadWhenItIsACancellation()
+    {
+        const string withoutInfo = "<alert xmlns=\"urn:oasis:names:tc:emergency:cap:1.2\"><msgType>Alert</msgType></alert>";
+
+        Assert.Null(InmetAvisosConnector.ParseCap(withoutInfo));
+        Assert.False(InmetAvisosConnector.IsCancellation(withoutInfo));
+        Assert.True(InmetAvisosConnector.IsCancellation(withoutInfo.Replace("Alert", "Cancel")));
+    }
 }

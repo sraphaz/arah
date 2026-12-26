@@ -9,6 +9,7 @@ import '../../../core/utils/money.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../membership/presentation/providers/membership_provider.dart';
 import '../data/territory_founding.dart';
+import 'invite_neighbors.dart';
 
 /// Cartão do feed durante a fundação: convite para fundar, progresso "em formação" e a hora de
 /// eleger a curadoria.
@@ -61,7 +62,7 @@ class FoundingBanner extends ConsumerWidget {
         ),
     };
 
-    return ArahCard(
+    final card = ArahCard(
       tone: ArahCardTone.hi,
       padding: const EdgeInsets.all(14),
       onTap: route == null ? null : () => context.push(route),
@@ -85,6 +86,28 @@ class FoundingBanner extends ConsumerWidget {
           ],
         ],
       ),
+    );
+    if (!f.isFounding || !isResident || f.residentGoal <= 0) return card;
+
+    // Faltam moradores: quem já mora aqui chama os vizinhos.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        card,
+        const SizedBox(height: ArahSpace.sm),
+        Builder(
+          builder: (context) => ArahButton(
+            key: const Key('invite-neighbors'),
+            label: l10n.inviteNeighbors,
+            symbol: 'group_add',
+            size: ArahButtonSize.sm,
+            kind: ArahButtonKind.secondary,
+            expand: true,
+            onPressed: () => inviteNeighbors(context, territoryId: f.territoryId, territoryName: name),
+          ),
+        ),
+      ],
     );
   }
 }

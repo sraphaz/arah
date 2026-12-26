@@ -1,7 +1,7 @@
 namespace Arah.Api.Contracts.Insights;
 
-/// <summary>Value nulo: a fonte não respondeu (indisponível). Capped: há pelo menos esse número (a leitura tem limite).</summary>
-public sealed record InsightIndicatorResponse(string Key, int? Value, bool Capped);
+/// <summary>Value nulo: a fonte não respondeu (indisponível). Capped: há pelo menos esse número (a leitura tem limite). Previous: o número no fim do mês passado, só quando é comparável.</summary>
+public sealed record InsightIndicatorResponse(string Key, int? Value, bool Capped, int? Previous = null);
 
 /// <summary>Key: economy | community | nature | governance.</summary>
 public sealed record InsightDimensionResponse(string Key, IReadOnlyList<InsightIndicatorResponse> Indicators);
@@ -36,4 +36,5 @@ public sealed record SetInsightRuleRequest(bool Enabled);
 public sealed record TerritoryInsightsResponse(
     DateTime GeneratedAtUtc,
     IReadOnlyList<InsightDimensionResponse> Dimensions,
-    IReadOnlyList<TerritoryInsightResponse> Insights);
+    IReadOnlyList<TerritoryInsightResponse> Insights,
+    DateOnly? MeasuringSince = null);

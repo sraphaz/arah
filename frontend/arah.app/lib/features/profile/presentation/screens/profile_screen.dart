@@ -15,6 +15,7 @@ import '../providers/me_profile_provider.dart';
 import '../widgets/edit_profile_sheet.dart';
 import '../widgets/interests_sheet.dart';
 import '../widgets/profile_stats_row.dart';
+import '../widgets/welcome_steps.dart';
 
 /// Perfil: dados do usuário via BFF me/profile; edição (foto, nome, bio) em bottom sheet.
 /// Usada apenas como conteúdo de aba do MainShell (sem Scaffold próprio).
@@ -190,7 +191,10 @@ class _ProfileBody extends ConsumerWidget {
           ),
           const SizedBox(height: ArahSpace.lg),
         ],
-        ProfileStatsRow(profile: profile, interestsCount: interests.length),
+        if (isNewcomer(profile, DateTime.now()))
+          WelcomeSteps(hasInterests: interests.isNotEmpty, onInterests: onInterests)
+        else
+          ProfileStatsRow(profile: profile, interestsCount: interests.length),
         const SizedBox(height: 18),
         ArahSectionLabel(l10n.myAccount, symbol: 'account_circle'),
         const SizedBox(height: 11),

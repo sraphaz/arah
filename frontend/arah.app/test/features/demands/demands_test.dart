@@ -872,6 +872,13 @@ void main() {
     expect(find.text('Nova oferta'), findsOneWidget);
     expect(find.text('Publicar oferta'), findsOneWidget);
     expect(find.text('Publicar pedido'), findsNothing);
+
+    // Nenhum modo vem marcado: vender, emprestar e doar são escolha da pessoa.
+    expect(tester.widgetList<ChoiceChip>(find.byType(ChoiceChip)).any((c) => c.selected), isFalse);
+    await tester.enterText(find.byType(TextField).first, 'Mudas de ipê');
+    await tester.tap(find.text('Publicar oferta'));
+    await tester.pump();
+    expect(find.textContaining('Escolha como fica disponível'), findsOneWidget);
   });
 }
 

@@ -83,6 +83,64 @@ public sealed class DemandServiceTests
     private static Task<CommunityResult<DemandOffer>> OfferAsync(Fixture f, Guid userId, Guid demandId, long? price = 4_000) =>
         f.Service.OfferAsync(userId, demandId, new CreateOfferInput("Conserto hoje à tarde", price, "hoje"), CancellationToken.None);
 
+    private static async Task<Demand> PostAsync(Fixture f, Guid creator, DemandDirection direction, string title,
+        DemandVisibility visibility = DemandVisibility.Public)
+    {
+        var result = await f.Service.CreateAsync(creator,
+            new CreateDemandInput(f.TerritoryId, DemandKind.Service, title, null, null, null, null, visibility, direction),
+            CancellationToken.None);
+        Assert.True(result.IsSuccess, result.Message);
+        return result.Value!;
+    }
+
+    [Fact]
+    public async Task NewNeed_TellsWhoOffersSomethingSimilar_OnceEach()
+    {
+        var f = Create();
+        var (asks, repairs, bakes) = (await MemberAsync(f, MembershipRole.Resident), await MemberAsync(f, MembershipRole.Resident),
+            await MemberAsync(f, MembershipRole.Resident));
+        await PostAsync(f, repairs, DemandDirection.Offer, "Faço conserto de bicicletas");
+        await PostAsync(f, repairs, DemandDirection.Offer, "Conserto de eletrodomésticos");
+        await PostAsync(f, bakes, DemandDirection.Offer, "Pão de fermentação natural");
+        await PostAsync(f, asks, DemandDirection.Offer, "Bicicleta usada");
+
+        var need = await PostAsync(f, asks, DemandDirection.Need, "Preciso de conserto de bicicleta");
+
+        var notice = Assert.Single(f.Bus.Events, e => e.Kind == DemandNotificationKind.NeedMatchesOffer);
+        Assert.Equal(repairs, notice.RecipientUserId);
+        Assert.Equal(need.Id, notice.DemandId);
+    }
+
+    [Fact]
+    public void NewNeed_StopsAtThreeNoticesADay()
+    {
+        var now = DateTime.UtcNow;
+        UserNotification Notice(string kind, double hoursAgo) =>
+            new(Guid.NewGuid(), Guid.NewGuid(), "t", null, kind, null, now.AddHours(-hoursAgo), null, null);
+        const string match = DemandNotificationHandler.NeedMatchKind;
+
+        Assert.False(DemandNotificationHandler.ReachedDailyMatchLimit(
+            new[] { Notice(match, 1), Notice(match, 2), Notice(match, 30), Notice("demand.offer.received", 1) }, now));
+        Assert.True(DemandNotificationHandler.ReachedDailyMatchLimit(
+            new[] { Notice(match, 1), Notice(match, 2), Notice(match, 23) }, now));
+    }
+
+    [Fact]
+    public async Task NewNeed_DoesNotTellBlockedPeople()
+    {
+        var f = Create();
+        var (asks, blocked, blocks) = (await MemberAsync(f, MembershipRole.Resident), await MemberAsync(f, MembershipRole.Resident),
+            await MemberAsync(f, MembershipRole.Resident));
+        await PostAsync(f, blocked, DemandDirection.Offer, "Conserto de bicicletas");
+        await PostAsync(f, blocks, DemandDirection.Offer, "Conserto de bicicletas");
+        await f.Blocks.AddAsync(new UserBlock(asks, blocked, DateTime.UtcNow), CancellationToken.None);
+        await f.Blocks.AddAsync(new UserBlock(blocks, asks, DateTime.UtcNow), CancellationToken.None);
+
+        await PostAsync(f, asks, DemandDirection.Need, "Conserto de bicicleta");
+
+        Assert.DoesNotContain(f.Bus.Events, e => e.Kind == DemandNotificationKind.NeedMatchesOffer);
+    }
+
     [Fact]
     public async Task OnlyVerifiedResidents_CreateDemands()
     {

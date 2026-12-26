@@ -89,6 +89,15 @@ public sealed class BffJourneyRegistryTests
         Assert.Equal(expectedBase, BffJourneyRegistry.GetApiPathBase(journeyName));
     }
 
+    [Theory]
+    [InlineData("PUT")]
+    [InlineData("DELETE")]
+    public void Projects_ExposeThePublicPageSwitch(string method)
+    {
+        Assert.Contains(BffJourneyRegistry.AllEndpoints[BffJourneyRegistry.Projects],
+            e => e.Path == "{projectId}/public-page" && e.Method == method);
+    }
+
     [Fact]
     public void AllEndpoints_HasEntryForEachJourney()
     {

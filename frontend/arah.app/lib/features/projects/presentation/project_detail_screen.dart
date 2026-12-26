@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/design_system.dart';
+import '../../../core/links/app_links.dart';
+import '../../../core/links/share_link.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/utils/relative_time.dart';
 import '../../../core/widgets/app_snackbar.dart';
@@ -56,7 +58,39 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
       ),
       data: (detail) => _content(context, l10n, detail),
     );
-    return ArahPage(title: l10n.projectTitle, body: body);
+    final project = async.valueOrNull?.project;
+    return ArahPage(
+      title: l10n.projectTitle,
+      actions: [
+        if (project != null)
+          ShareLinkButton(
+            text: project.title,
+            link: project.isPublic
+                ? publicProjectLink(project.id)
+                : territoryLink(project.territoryId, to: '/projects/${project.id}'),
+          ),
+      ],
+      body: body,
+    );
+  }
+
+  /// Abrir pede confirmação: o texto e a foto passam a ser vistos fora do território. Desligar é na hora.
+  Future<void> _togglePublic(AppLocalizations l10n, Project project) async {
+    if (!project.isPublic) {
+      final open = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(l10n.projectPublicConfirmTitle),
+          content: Text(l10n.projectPublicConfirmBody),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.projectPublicConfirmAction)),
+          ],
+        ),
+      );
+      if (open != true || !mounted) return;
+    }
+    await _run((a) => a.setPublic(project.id, !project.isPublic));
   }
 
   Widget _content(BuildContext context, AppLocalizations l10n, ProjectDetail detail) {
@@ -99,6 +133,14 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
               if (picked != null) await _run((a) => a.setLocation(p.id, picked), success: l10n.projectPlaceSaved);
             },
             onClear: p.isOrganizer && p.isOpen ? () => _run((a) => a.setLocation(p.id, null)) : null,
+          ),
+        if (p.isOrganizer)
+          ArahListItem(
+            key: const ValueKey('project-public'),
+            leading: ArahIconTile(symbol: 'public', tone: p.isPublic ? ArahTone.canopy : ArahTone.neutral),
+            title: p.isPublic ? l10n.projectPublicOn : l10n.projectPublicOff,
+            subtitle: p.isPublic ? l10n.projectPublicOnHint : l10n.projectPublicOffHint,
+            onTap: _busy ? null : () => _togglePublic(l10n, p),
           ),
         if (detail.missingParticipants > 0)
           ArahNotice(

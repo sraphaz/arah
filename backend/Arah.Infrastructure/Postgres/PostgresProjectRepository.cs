@@ -15,7 +15,7 @@ public sealed class PostgresProjectRepository : IProjectRepository
 {
     private const string ProjectColumns =
         "\"Id\", \"TerritoryId\", \"CreatedByUserId\", \"Title\", \"Goal\", \"Area\", \"Status\", \"Steps\", \"HiddenByModeration\", \"CreatedAtUtc\", \"UpdatedAtUtc\", " +
-        "\"Latitude\", \"Longitude\", \"LocationLabel\"";
+        "\"Latitude\", \"Longitude\", \"LocationLabel\", \"IsPublic\"";
 
     private const string NeedColumns = "\"Id\", \"ProjectId\", \"Title\", \"Kind\", \"Requested\", \"Unit\", \"Order\"";
 
@@ -32,7 +32,7 @@ public sealed class PostgresProjectRepository : IProjectRepository
         ExecuteAsync(
             $"""
             INSERT INTO projects ({ProjectColumns})
-            VALUES (@id, @territory, @creator, @title, @goal, @area, @status, @steps, @hidden, @created, @updated, @lat, @lng, @label);
+            VALUES (@id, @territory, @creator, @title, @goal, @area, @status, @steps, @hidden, @created, @updated, @lat, @lng, @label, @public);
             """,
             p => BindProject(p, project),
             cancellationToken);
@@ -46,7 +46,7 @@ public sealed class PostgresProjectRepository : IProjectRepository
             """
             UPDATE projects SET "Title" = @title, "Goal" = @goal, "Area" = @area, "Status" = @status,
                 "Steps" = @steps, "HiddenByModeration" = @hidden, "UpdatedAtUtc" = @updated,
-                "Latitude" = @lat, "Longitude" = @lng, "LocationLabel" = @label
+                "Latitude" = @lat, "Longitude" = @lng, "LocationLabel" = @label, "IsPublic" = @public
             WHERE "Id" = @id;
             """,
             p => BindProject(p, project),
@@ -359,6 +359,7 @@ public sealed class PostgresProjectRepository : IProjectRepository
         p.AddWithValue("lat", NpgsqlDbType.Double, (object?)project.Location?.Latitude ?? DBNull.Value);
         p.AddWithValue("lng", NpgsqlDbType.Double, (object?)project.Location?.Longitude ?? DBNull.Value);
         p.AddWithValue("label", NpgsqlDbType.Varchar, (object?)project.Location?.Label ?? DBNull.Value);
+        p.AddWithValue("public", project.IsPublic);
     }
 
     private static void BindNeed(NpgsqlParameterCollection p, ProjectNeed need)
@@ -382,7 +383,8 @@ public sealed class PostgresProjectRepository : IProjectRepository
             r.GetBoolean(8), Utc(r.GetDateTime(9)), Utc(r.GetDateTime(10)),
             r.IsDBNull(11) || r.IsDBNull(12)
                 ? null
-                : new ProjectLocation(r.GetDouble(11), r.GetDouble(12), r.IsDBNull(13) ? null : r.GetString(13)));
+                : new ProjectLocation(r.GetDouble(11), r.GetDouble(12), r.IsDBNull(13) ? null : r.GetString(13)),
+            r.GetBoolean(14));
     }
 
     private static ProjectNeed ReadNeed(NpgsqlDataReader r) =>

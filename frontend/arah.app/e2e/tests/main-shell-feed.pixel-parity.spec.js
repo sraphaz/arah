@@ -7,6 +7,7 @@ const {
   logImageIfRequested,
 } = require('./support/handoff_metrics');
 const {
+  SHELL_EVENTS,
   activateFlutterSemantics,
   grantOnboardingGeolocation,
   mockShellFeedBff,
@@ -165,6 +166,16 @@ async function captureImplementation(page, context, baseURL, outputPath) {
   await grantOnboardingGeolocation(context, baseURL);
   await mockTileServer(context);
   await mockShellFeedBff(page);
+  // O handoff é anterior à faixa "Hoje" (FASE67), que só mostra evento dos próximos sete dias: aqui os
+  // mesmos eventos ficam para mais longe, e o resto do feed é comparado como sempre.
+  await page.route('**/events/territory-events**', (route) => {
+    const later = (iso) => new Date(new Date(iso).getTime() + 14 * 24 * 60 * 60 * 1000).toISOString();
+    const items = SHELL_EVENTS.map((item) => ({
+      ...item,
+      event: { ...item.event, startsAtUtc: later(item.event.startsAtUtc), endsAtUtc: later(item.event.endsAtUtc) },
+    }));
+    return route.fulfill({ status: 200, contentType: 'application/json; charset=utf-8', body: JSON.stringify({ items, pagination: { totalPages: 1 } }) });
+  });
   await seedAuthenticatedSession(page);
   await activateFlutterSemantics(page);
   await tapOnboardingContinue(page);

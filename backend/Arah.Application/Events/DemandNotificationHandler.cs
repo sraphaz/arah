@@ -8,6 +8,19 @@ namespace Arah.Application.Events;
 /// <summary>Transforma avisos de pedidos e ofertas em notificações (via outbox).</summary>
 public sealed class DemandNotificationHandler : IEventHandler<DemandNotificationEvent>
 {
+    /// <summary>Tipo do aviso de pedido que combina: a pessoa desliga em "Mercado e pedidos".</summary>
+    public const string NeedMatchKind = "demand.match";
+
+    /// <summary>Avisos de pedido que combina por pessoa em 24 horas.</summary>
+    public const int MaxMatchNoticesPerDay = 3;
+
+    /// <summary>
+    /// A pessoa já recebeu o máximo do dia. Conferido na entrega, e não ao criar o pedido: vários pedidos podem
+    /// entrar na fila antes de o primeiro aviso ser gravado.
+    /// </summary>
+    public static bool ReachedDailyMatchLimit(IEnumerable<UserNotification> recent, DateTime nowUtc) =>
+        recent.Count(n => n.Kind == NeedMatchKind && n.CreatedAtUtc > nowUtc.AddDays(-1)) >= MaxMatchNoticesPerDay;
+
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -23,6 +36,8 @@ public sealed class DemandNotificationHandler : IEventHandler<DemandNotification
     {
         var (kind, title, body) = appEvent.Kind switch
         {
+            DemandNotificationKind.NeedMatchesOffer => (
+                NeedMatchKind, "Alguém precisa do que você oferece", $"\"{appEvent.DemandTitle}\" combina com uma oferta sua."),
             DemandNotificationKind.CounterProposed => (
                 "demand.counter.proposed", "Nova contraproposta", $"Quem publicou \"{appEvent.DemandTitle}\" propôs outras condições para você."),
             DemandNotificationKind.CounterAccepted => (

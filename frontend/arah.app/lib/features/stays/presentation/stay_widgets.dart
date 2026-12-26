@@ -41,6 +41,16 @@ String stayKindLabel(AppLocalizations l10n, StayKind kind) => switch (kind) {
       StayKind.camping => l10n.stayKindCamping,
     };
 
+String stayAmenityLabel(AppLocalizations l10n, StayAmenity amenity) => switch (amenity) {
+      StayAmenity.wifi => l10n.stayAmenityWifi,
+      StayAmenity.kitchen => l10n.stayAmenityKitchen,
+      StayAmenity.petsAllowed => l10n.stayAmenityPets,
+      StayAmenity.parking => l10n.stayAmenityParking,
+      StayAmenity.washingMachine => l10n.stayAmenityWashing,
+      StayAmenity.airConditioning => l10n.stayAmenityAir,
+      StayAmenity.stepFreeAccess => l10n.stayAmenityStepFree,
+    };
+
 String stayKindSymbol(StayKind kind) => switch (kind) {
       StayKind.wholeHome => 'cottage',
       StayKind.privateRoom => 'bedroom_parent',
@@ -232,6 +242,34 @@ class StayCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// As comodidades para marcar, no anúncio e na busca. Sem [onChanged], não muda.
+class StayAmenityPicker extends StatelessWidget {
+  const StayAmenityPicker({super.key, required this.selected, required this.onChanged});
+
+  final Set<StayAmenity> selected;
+  final ValueChanged<Set<StayAmenity>>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Wrap(
+      spacing: ArahSpace.xs,
+      runSpacing: ArahSpace.xs,
+      children: [
+        for (final amenity in StayAmenity.values)
+          FilterChip(
+            label: Text(stayAmenityLabel(l10n, amenity)),
+            selected: selected.contains(amenity),
+            onSelected: switch (onChanged) {
+              final change? => (on) => change(on ? {...selected, amenity} : selected.difference({amenity})),
+              null => null,
+            },
+          ),
+      ],
     );
   }
 }

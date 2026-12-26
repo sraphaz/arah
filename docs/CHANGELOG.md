@@ -9,6 +9,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — App: pedido antigo não vai com a conta nova (2026-12-26)
+
+- Se outra pessoa entra no mesmo aparelho enquanto um pedido da conta anterior espera resposta, ele falha em vez de ser refeito com o acesso da conta nova, e não a tira da sessão.
+- O log de desenvolvimento do app não mostra mais cabeçalhos nem corpos, que levavam o token, senhas e dados pessoais.
+
 ### Adicionado — Hospedagem: salvas, no app (FASE18) (2026-12-26)
 
 - O marcador no detalhe da hospedagem guarda para ver depois, como já é com publicações e produtos. Em Explorar, "Salvas" mostra só as que a pessoa guardou no território.

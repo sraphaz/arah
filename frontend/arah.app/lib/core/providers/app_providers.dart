@@ -12,6 +12,10 @@ final bffClientProvider = Provider<BffClient>((ref) {
   final token = ref.watch(accessTokenProvider);
   final sessionId = ref.watch(selectedTerritoryIdValueProvider);
   final geo = ref.watch(geoLocationStateProvider);
+  // Um pedido que ficou pendente enquanto a pessoa trocava de conta não pode ser refeito com o acesso da outra nem
+  // tirá-la da sessão. Sem saber de quem é o acesso, vale o de sempre.
+  final owner = ref.read(currentUserIdProvider);
+  bool sameAccount() => owner == null || ref.read(currentUserIdProvider) == owner;
   return BffClient(
     config: config,
     accessToken: token,
@@ -19,9 +23,9 @@ final bffClientProvider = Provider<BffClient>((ref) {
     latitude: geo?.latitude,
     longitude: geo?.longitude,
     onUnauthorized: () {
-      ref.read(authStateProvider.notifier).logout();
+      if (sameAccount()) ref.read(authStateProvider.notifier).logout();
     },
-    onRefreshToken: () => ref.read(authStateProvider.notifier).refreshAccessToken(),
+    onRefreshToken: () async => sameAccount() ? ref.read(authStateProvider.notifier).refreshAccessToken() : null,
     isRefreshTransient: () => ref.read(authRepositoryProvider).lastRefreshWasTransient,
   );
 });

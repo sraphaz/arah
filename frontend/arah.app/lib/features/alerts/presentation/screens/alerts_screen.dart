@@ -115,8 +115,9 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
     final hasOthers = official.items.isNotEmpty ||
         (verifiedAsync.valueOrNull ?? const <TerritorialAlert>[]).any((a) => a.isActive);
     final checking = (officialAsync.isLoading && !officialAsync.hasValue) || (verifiedAsync.isLoading && !verifiedAsync.hasValue);
-    final unchecked = (officialAsync.hasError && !officialAsync.hasValue) ||
-        (verifiedAsync.hasError && !verifiedAsync.hasValue) ||
+    // A atualização que falhou conta como não conferida, mesmo com o resultado anterior na tela.
+    final unchecked = officialAsync.hasError ||
+        verifiedAsync.hasError ||
         official.uncheckedSources.isNotEmpty;
 
     final dateFormat = DateFormat.yMd(Localizations.localeOf(context).toLanguageTag()).add_Hm();
@@ -179,7 +180,7 @@ class _OfficialAlerts extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final async = ref.watch(officialAlertsProvider(territoryId));
-    final failed = async.hasError && !async.hasValue;
+    final failed = async.hasError;
     final official = async.valueOrNull ?? const OfficialAlerts();
     if (!failed && official.items.isEmpty && official.uncheckedSources.isEmpty) return const SizedBox.shrink();
     return Column(

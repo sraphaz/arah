@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/app_providers.dart';
@@ -63,7 +65,13 @@ final alertsRepositoryProvider = Provider<AlertsRepository>((ref) {
   return AlertsRepository(client: ref.watch(bffClientProvider));
 });
 
-/// Alertas oficiais em vigor: a mesma leitura para o feed, a tela Alertas e Meu Território.
+/// De quanto em quanto tempo os alertas oficiais são lidos de novo com o app aberto.
+const officialAlertsRefresh = Duration(minutes: 5);
+
+/// Alertas oficiais em vigor: a mesma leitura para o feed, a tela Alertas e Meu Território. As abas ficam
+/// vivas no shell, então a leitura se renova sozinha: aviso novo entra e vencido sai sem reabrir o app.
 final officialAlertsProvider = FutureProvider.autoDispose.family<OfficialAlerts, String>((ref, territoryId) {
+  final timer = Timer(officialAlertsRefresh, ref.invalidateSelf);
+  ref.onDispose(timer.cancel);
   return ref.watch(alertsRepositoryProvider).listOfficial(territoryId);
 });

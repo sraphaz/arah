@@ -12,6 +12,7 @@ import '../../../../core/widgets/arah_error_state.dart';
 import '../../../../core/widgets/shimmer_skeleton.dart';
 import '../../../../core/providers/territory_provider.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../alerts/presentation/providers/alerts_provider.dart';
 import '../../../territories/presentation/widgets/territory_selector.dart';
 import '../providers/feed_context_provider.dart';
 import '../providers/feed_provider.dart';
@@ -90,7 +91,11 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
         ),
         Expanded(
           child: RefreshIndicator(
-            onRefresh: () => notifier.refresh(),
+            onRefresh: () {
+              // Os alertas oficiais do cartão, de Alertas e de Meu Território andam junto com o feed.
+              ref.invalidate(officialAlertsProvider(territoryId));
+              return notifier.refresh();
+            },
             child: _FeedBody(
               state: feedState,
               territoryId: territoryId,

@@ -115,6 +115,17 @@ public sealed record ExternalAlert(
     IReadOnlyList<AlertPoint> Points,
     string? Severity = null);
 
+/// <summary>
+/// A fonte respondeu, mas parte dos avisos não pôde ser lida. Os que vieram são publicados; a execução
+/// conta como falha, para tentar de novo logo e para ninguém ler "sem alertas" numa consulta incompleta.
+/// </summary>
+public sealed class PartialAlertsFetchException : Exception
+{
+    public PartialAlertsFetchException(IReadOnlyList<ExternalAlert> alerts, string message) : base(message) => Alerts = alerts;
+
+    public IReadOnlyList<ExternalAlert> Alerts { get; }
+}
+
 /// <summary>Conector de uma fonte de alertas oficiais (INMET, INPE...).</summary>
 public interface IAlertsSourceConnector
 {
@@ -127,7 +138,10 @@ public interface IAlertsSourceConnector
     /// </summary>
     bool GroupNewItems { get; }
 
-    /// <summary>Alertas em vigor que tocam o território.</summary>
+    /// <summary>
+    /// Alertas em vigor que tocam o território. Se só parte pôde ser lida, lança
+    /// <see cref="PartialAlertsFetchException"/> com os que vieram.
+    /// </summary>
     Task<IReadOnlyList<ExternalAlert>> FetchAsync(Territory territory, double defaultRadiusKm, CancellationToken cancellationToken);
 }
 

@@ -500,7 +500,19 @@ public sealed class TerritoryDataSourceService
         await HideAlertPostsAsync(territory.Id, source.Code, nowUtc, cancellationToken);
 
         var connector = _alertConnectors[source.Code];
-        var fetched = await connector.FetchAsync(territory, _options.DefaultRadiusKm, cancellationToken);
+        IReadOnlyList<ExternalAlert> fetched;
+        PartialAlertsFetchException? partial = null;
+        try
+        {
+            fetched = await connector.FetchAsync(territory, _options.DefaultRadiusKm, cancellationToken);
+        }
+        catch (PartialAlertsFetchException ex)
+        {
+            // Publica o que veio e só depois conta a execução como falha.
+            partial = ex;
+            fetched = ex.Alerts;
+        }
+
         var known = await _store.ListAlertExternalIdsAsync(territory.Id, source.Code, cancellationToken);
         var fresh = fetched
             .Where(a => !string.IsNullOrWhiteSpace(a.ExternalId) && !known.Contains(a.ExternalId) && a.ExpiresAtUtc > nowUtc)
@@ -508,7 +520,7 @@ public sealed class TerritoryDataSourceService
             .Select(g => g.First())
             .ToList();
         if (fresh.Count == 0)
-            return new DataSourceRunResult(fetched.Count, 0, 0, fetched.Count);
+            return partial is null ? new DataSourceRunResult(fetched.Count, 0, 0, fetched.Count) : throw partial;
 
         // Agrupadas (focos de calor): tudo da execução num post. Senão, um post por aviso, e o mesmo aviso
         // repetido (o INMET publica a mesma tempestade em vários avisos seguidos) vira um post só.
@@ -589,6 +601,8 @@ public sealed class TerritoryDataSourceService
         await _unitOfWork.CommitAsync(cancellationToken);
         await _store.AddAlertsAsync(records, cancellationToken);
         InvalidateFeed(territory.Id);
+        if (partial is not null)
+            throw partial;
         return new DataSourceRunResult(fetched.Count, created, merged, fetched.Count - fresh.Count);
     }
 

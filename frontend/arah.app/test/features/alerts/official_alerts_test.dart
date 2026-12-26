@@ -83,6 +83,18 @@ void main() {
     expect(find.text('Nenhum alerta ativo'), findsNothing);
   });
 
+  testWidgets('atualização que falha depois de um "sem alertas" volta a dizer que não conferiu', (tester) async {
+    var calls = 0;
+    await tester.pumpWidget(_screen(() async => calls++ == 0 ? const OfficialAlerts() : throw Exception('offline')));
+    await tester.pumpAndSettle();
+    expect(find.text('Nenhum alerta ativo'), findsOneWidget);
+
+    ProviderScope.containerOf(tester.element(find.byType(AlertsScreen))).invalidate(officialAlertsProvider('t1'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('official-alerts-unchecked')), findsOneWidget);
+    expect(find.text('Nenhum alerta ativo'), findsNothing);
+  });
+
   testWidgets('tudo conferido e sem alerta: "Nenhum alerta ativo"', (tester) async {
     await tester.pumpWidget(_screen(() async => const OfficialAlerts()));
     await tester.pumpAndSettle();

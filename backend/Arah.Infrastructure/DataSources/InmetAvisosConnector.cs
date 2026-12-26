@@ -42,9 +42,12 @@ public sealed class InmetAvisosConnector : IAlertsSourceConnector
         var now = DateTime.UtcNow;
         var items = await LoadRssAsync(now, cancellationToken);
         var alerts = new List<ExternalAlert>();
+        var unread = 0;
         foreach (var item in items.Where(i => i.EndsAtUtc is null || i.EndsAtUtc > now))
         {
-            var cap = await LoadCapAsync(item.Link, cancellationToken);
+            var (read, cap) = await LoadCapAsync(item.Link, cancellationToken);
+            if (!read)
+                unread++;
             if (cap is null || cap.ExpiresAtUtc <= now || !Touches(cap, territory, defaultRadiusKm))
                 continue;
             alerts.Add(ToAlert(item.Id, cap));
@@ -54,6 +57,8 @@ public sealed class InmetAvisosConnector : IAlertsSourceConnector
         foreach (var key in CapCache.Where(kv => kv.Value is null || kv.Value.ExpiresAtUtc < now - TimeSpan.FromDays(1)).Select(kv => kv.Key).ToList())
             CapCache.TryRemove(key, out _);
 
+        if (unread > 0)
+            throw new PartialAlertsFetchException(alerts, $"INMET: {unread} notice(s) could not be read.");
         return alerts;
     }
 
@@ -217,10 +222,11 @@ public sealed class InmetAvisosConnector : IAlertsSourceConnector
         return items;
     }
 
-    private async Task<CapAlert?> LoadCapAsync(string link, CancellationToken cancellationToken)
+    /// <summary>O CAP do aviso e se deu para lê-lo (nulo e lido = não é um alerta).</summary>
+    private async Task<(bool Read, CapAlert? Cap)> LoadCapAsync(string link, CancellationToken cancellationToken)
     {
         if (CapCache.TryGetValue(link, out var cached))
-            return cached;
+            return (true, cached);
 
         try
         {
@@ -228,18 +234,17 @@ public sealed class InmetAvisosConnector : IAlertsSourceConnector
             if (!response.IsSuccessStatusCode)
             {
                 _logger.LogWarning("INMET CAP HTTP {StatusCode} for {Link}", response.StatusCode, link);
-                return null; // tenta de novo na próxima execução
+                return (false, null); // tenta de novo na próxima execução
             }
 
             var cap = ParseCap(await response.Content.ReadAsStringAsync(cancellationToken));
             CapCache[link] = cap;
-            return cap;
+            return (true, cap);
         }
         catch (System.Xml.XmlException ex)
         {
             _logger.LogWarning(ex, "INMET CAP inválido em {Link}", link);
-            CapCache[link] = null;
-            return null;
+            return (false, null);
         }
     }
 

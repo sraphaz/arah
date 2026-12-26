@@ -52,11 +52,13 @@ public sealed class TerritoryDataSourceServiceTests
     {
         public FakeAlerts(string code, bool group) { SourceCode = code; GroupNewItems = group; }
         public List<ExternalAlert> Alerts { get; } = new();
+        public bool Partial { get; set; }
         public string SourceCode { get; }
         public bool GroupNewItems { get; }
 
-        public Task<IReadOnlyList<ExternalAlert>> FetchAsync(Territory territory, double defaultRadiusKm, CancellationToken cancellationToken) =>
-            Task.FromResult<IReadOnlyList<ExternalAlert>>(territory.Id == TerritoryA ? Alerts.ToList() : new List<ExternalAlert>());
+        public Task<IReadOnlyList<ExternalAlert>> FetchAsync(Territory territory, double defaultRadiusKm, CancellationToken cancellationToken) => Partial
+            ? throw new PartialAlertsFetchException(Alerts.ToList(), "1 notice(s) could not be read.")
+            : Task.FromResult<IReadOnlyList<ExternalAlert>>(territory.Id == TerritoryA ? Alerts.ToList() : new List<ExternalAlert>());
     }
 
     private sealed class Fixture
@@ -403,6 +405,21 @@ public sealed class TerritoryDataSourceServiceTests
         await f.Service.RunDueAsync(now, CancellationToken.None);
         Assert.Empty((await f.Service.ListOfficialAlertsAsync(TerritoryA, now.AddHours(1), CancellationToken.None)).UncheckedSources);
         Assert.Contains(inmet, (await f.Service.ListOfficialAlertsAsync(TerritoryA, now.AddDays(2), CancellationToken.None)).UncheckedSources);
+    }
+
+    [Fact]
+    public async Task OfficialAlerts_PartialFetch_PublishesWhatCame_ButTheSourceIsNotChecked()
+    {
+        var f = new Fixture(withAlerts: true);
+        var now = DateTime.UtcNow;
+        f.Weather.Alerts.Add(Alert("inmet:p", "Aviso de tempestade — perigo", now.AddHours(5), severity: OfficialAlertSeverity.Warning));
+        f.Weather.Partial = true;
+
+        await f.Service.RunDueAsync(now, CancellationToken.None);
+
+        var view = await f.Service.ListOfficialAlertsAsync(TerritoryA, now, CancellationToken.None);
+        Assert.Single(view.Alerts);
+        Assert.Contains(ExternalDataSourceCatalog.Find(ExternalDataSourceCatalog.InmetAvisos)!.Name, view.UncheckedSources);
     }
 
     [Fact]

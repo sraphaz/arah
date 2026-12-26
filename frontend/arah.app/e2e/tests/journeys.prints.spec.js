@@ -89,9 +89,9 @@ const SIGNED_IN_JOURNEYS = [
   { name: '21-hospedagem-agenda', open: openRoute('/stays/h3'), expected: ['Quarto com janela para a mata', 'Bloqueado por você · 7 noites', 'Bloquear datas'] },
   { name: '22-troca-que-combina', open: openRoute('/demands/d4'), expected: ['Hortaliças da horta', 'Combinam com a sua troca'.toUpperCase(), 'Mel de jataí'] },
   { name: '23-hospedagem-mapa', open: openStaysMap, expected: ['Buscar nesta área', 'Casa caiçara à beira-mar', 'Reservar'] },
-  { name: '24-hospedagem-regiao', open: openRoute('/stays/h1'), expected: ['Região aproximada, num raio de 500 m'] },
+  { name: '24-hospedagem-regiao', open: openRoute('/stays/h1'), expected: ['O que o lugar tem'.toUpperCase(), 'Entrada sem degraus', 'Região aproximada, num raio de 500 m'] },
   { name: '25-hospedagem-marcar-lugar', open: openStayPlace, expected: ['Região mostrada: raio de 500 m', 'Usar este lugar'] },
-  { name: '26-hospedagem-busca', open: openStaySearch, expected: ['Quando você vem?', 'Qualquer data', 'Ver hospedagens'] },
+  { name: '26-hospedagem-busca', open: openStaySearch, expected: ['Quando você vem?', 'Qualquer data', 'O lugar precisa ter', 'Aceita animais', 'Ver hospedagens'] },
 ];
 
 async function enterTerritory({ context, page, baseURL }) {

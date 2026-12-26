@@ -50,6 +50,7 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
   );
   late final _instructions = TextEditingController(text: widget.listing?.checkInInstructions);
   late bool _instant = widget.listing?.instantBook ?? false;
+  late Set<StayAmenity> _amenities = widget.listing?.amenities ?? const {};
   late StayKind _kind = widget.listing?.kind ?? StayKind.wholeHome;
   late int _guests = widget.listing?.maxGuests ?? 2;
   late int _minNights = widget.listing?.minNights ?? 1;
@@ -100,6 +101,7 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
             cleaningFeeCents: cleaning,
             instantBook: _instant,
             checkInInstructions: _instructions.text,
+            amenities: _amenities,
           );
       // O lugar e as fotos vão depois do anúncio salvo; se falharem, o anúncio fica e a pessoa é avisada.
       var placeFailed = false;
@@ -207,6 +209,13 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
                 onChanged: (v) => setState(() => _minNights = v),
                 decreaseLabel: l10n.stayFewerNights,
                 increaseLabel: l10n.stayMoreNights,
+              ),
+              const SizedBox(height: ArahSpace.md),
+              Text(l10n.stayAmenitiesTitle, style: context.type.cardTitle),
+              const SizedBox(height: ArahSpace.xs),
+              StayAmenityPicker(
+                selected: _amenities,
+                onChanged: _saving ? null : (chosen) => setState(() => _amenities = chosen),
               ),
               const SizedBox(height: ArahSpace.md),
               TextField(

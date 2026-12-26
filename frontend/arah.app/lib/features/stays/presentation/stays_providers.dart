@@ -78,6 +78,7 @@ class StaysActions {
     int cleaningFeeCents = 0,
     bool instantBook = false,
     String? checkInInstructions,
+    Set<StayAmenity> amenities = const {},
   }) async {
     final listing = await _repo.save(
       id: id,
@@ -93,6 +94,7 @@ class StaysActions {
       cleaningFeeCents: cleaningFeeCents,
       instantBook: instantBook,
       checkInInstructions: checkInInstructions,
+      amenities: amenities,
     );
     _ref.invalidate(stayDetailProvider(listing.id));
     _invalidateListings(listing.territoryId);

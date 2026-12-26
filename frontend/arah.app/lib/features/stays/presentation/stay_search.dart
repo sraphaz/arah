@@ -9,17 +9,19 @@ import 'stay_request_journey.dart' show stayAddDays, stayBookingHorizonDays;
 import 'stay_widgets.dart';
 import 'stays_providers.dart';
 
-/// "13/06 – 16/06 · 2 pessoas", só com o que a pessoa escolheu.
+/// "13/06 – 16/06 · 2 pessoas · Wi-Fi", só com o que a pessoa escolheu.
 String staySearchText(BuildContext context, AppLocalizations l10n, StaySearch search) {
   final day = DateFormat.Md(Localizations.localeOf(context).toLanguageTag());
   final (checkIn, checkOut) = (search.checkIn, search.checkOut);
   return [
     if (checkIn != null && checkOut != null) '${day.format(checkIn)} – ${day.format(checkOut)}',
     search.guests == 1 ? l10n.staySearchPerson : l10n.staySearchPeople('${search.guests}'),
+    for (final amenity in StayAmenity.values)
+      if (search.amenities.contains(amenity)) stayAmenityLabel(l10n, amenity),
   ].join(' · ');
 }
 
-/// A busca de Explorar, na lista e no mapa: datas e pessoas, com um toque para limpar.
+/// A busca de Explorar, na lista e no mapa: datas, pessoas e comodidades, com um toque para limpar.
 class StaySearchBar extends ConsumerWidget {
   const StaySearchBar({super.key});
 
@@ -100,7 +102,7 @@ class _StaySearchSheetState extends ConsumerState<StaySearchSheet> {
     final nights = stayNightsBetween(picked.start, picked.end);
     setState(() {
       _badDates = nights < 1 || nights > 60;
-      if (!_badDates) _search = (checkIn: picked.start, checkOut: picked.end, guests: _search.guests);
+      if (!_badDates) _search = _search.withDates(picked.start, picked.end);
     });
   }
 
@@ -143,9 +145,16 @@ class _StaySearchSheetState extends ConsumerState<StaySearchSheet> {
               value: _search.guests,
               min: 1,
               max: 30,
-              onChanged: (v) => setState(() => _search = (checkIn: _search.checkIn, checkOut: _search.checkOut, guests: v)),
+              onChanged: (v) => setState(() => _search = _search.withGuests(v)),
               decreaseLabel: l10n.stayFewerGuests,
               increaseLabel: l10n.stayMoreGuests,
+            ),
+            const SizedBox(height: ArahSpace.md),
+            Text(l10n.stayAmenitiesSearch, style: context.type.cardTitle),
+            const SizedBox(height: ArahSpace.xs),
+            StayAmenityPicker(
+              selected: _search.amenities,
+              onChanged: (wanted) => setState(() => _search = _search.withAmenities(wanted)),
             ),
             const SizedBox(height: ArahSpace.lg),
             ArahButton(

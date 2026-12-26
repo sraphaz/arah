@@ -4167,7 +4167,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get staySearchEmpty => 'Nothing available for this search';
 
   @override
-  String get staySearchEmptyHint => 'Change the dates or the number of people.';
+  String get staySearchEmptyHint => 'Change the dates, the number of people or what the place must have.';
 
   @override
   String get stayMapEmptySearch => 'Nothing available here for this search. Move the map or change the dates.';
@@ -4237,6 +4237,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get staySaved => 'Changes saved.';
+
+  @override
+  String get stayAmenitiesTitle => 'What the place has';
+
+  @override
+  String get stayAmenitiesSearch => 'The place must have';
+
+  @override
+  String get stayAmenityWifi => 'Wi-Fi';
+
+  @override
+  String get stayAmenityKitchen => 'Kitchen';
+
+  @override
+  String get stayAmenityPets => 'Pets allowed';
+
+  @override
+  String get stayAmenityParking => 'Parking';
+
+  @override
+  String get stayAmenityWashing => 'Washing machine';
+
+  @override
+  String get stayAmenityAir => 'Air conditioning';
+
+  @override
+  String get stayAmenityStepFree => 'Step-free entrance';
 
   @override
   String get stayRules => 'House rules';

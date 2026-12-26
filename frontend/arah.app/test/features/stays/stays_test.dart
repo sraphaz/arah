@@ -48,6 +48,7 @@ StayListing _listing({
   int cleaning = 0,
   bool instant = false,
   StayLocation? location,
+  Set<StayAmenity> amenities = const {},
 }) =>
     StayListing(
       id: 'l1',
@@ -66,6 +67,7 @@ StayListing _listing({
       cleaningFeeCents: cleaning,
       instantBook: instant,
       location: location,
+      amenities: amenities,
     );
 
 StayRequest _request({bool host = false, String status = 'Pending', bool canCheckIn = false, String? instructions, StayLocation? location}) => StayRequest(
@@ -104,6 +106,7 @@ class _FakeRepo implements StaysRepository {
   final calls = <String>[];
   final areas = <StayArea>[];
   final searches = <StaySearch>[];
+  Set<StayAmenity>? savedAmenities;
 
   @override
   Future<StayListing> setLocation(String id, StayLocation point) async {
@@ -189,7 +192,9 @@ class _FakeRepo implements StaysRepository {
     int cleaningFeeCents = 0,
     bool instantBook = false,
     String? checkInInstructions,
+    Set<StayAmenity> amenities = const {},
   }) async {
+    savedAmenities = amenities;
     calls.add('save:$title:${kind.api}:$maxGuests:$nightlyPriceCents:$minNights:$cleaningFeeCents:$instantBook');
     return _listing(host: true);
   }
@@ -686,8 +691,63 @@ void main() {
     });
   });
 
+  group('AC-F18-20: comodidades', () {
+    void tallScreen(WidgetTester tester) {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+    }
+
+    test('vêm da API pelo nome, e uma que o app não conhece é ignorada', () {
+      expect(StayAmenity.setFrom(['PetsAllowed', 'Wifi', 'Sauna']), {StayAmenity.wifi, StayAmenity.petsAllowed});
+      expect(StayAmenity.setFrom(null), isEmpty);
+    });
+
+    test('a busca compara as comodidades pelo que são, não pela ordem', () {
+      const both = {StayAmenity.wifi, StayAmenity.kitchen};
+      expect(const StaySearch(amenities: both), StaySearch(amenities: both.toList().reversed.toSet()));
+      expect(const StaySearch(amenities: both), isNot(noStaySearch));
+    });
+
+    testWidgets('escolher uma filtra a lista e aparece na busca', (tester) async {
+      tallScreen(tester);
+      final repo = _FakeRepo(listings: [_listing()]);
+      await tester.pumpWidget(_app(repo, const StaysScreen()));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Quando e quantas pessoas?'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Aceita animais'));
+      await tester.pump();
+      await tester.tap(find.text('Ver hospedagens'));
+      await tester.pumpAndSettle();
+
+      expect(repo.searches, const [StaySearch(amenities: {StayAmenity.petsAllowed})]);
+      expect(find.text('1 pessoa · Aceita animais'), findsOneWidget);
+    });
+
+    testWidgets('quem hospeda edita com as que já tinha marcadas', (tester) async {
+      tallScreen(tester);
+      final repo = _FakeRepo();
+      final listing = _listing(host: true, amenities: const {StayAmenity.wifi, StayAmenity.parking});
+      await tester.pumpWidget(_app(repo, Scaffold(body: StayListingSheet(territoryId: 't1', listing: listing))));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Estacionamento'));
+      await tester.pump();
+      await tester.tap(find.text('Cozinha'));
+      await tester.pump();
+      await tester.ensureVisible(find.text('Salvar alterações'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Salvar alterações'));
+      await tester.pumpAndSettle();
+
+      expect(repo.savedAmenities, {StayAmenity.wifi, StayAmenity.kitchen});
+    });
+  });
+
   group('AC-F18-18: buscar por datas e pessoas', () {
-    final search = (checkIn: DateTime(2027, 6, 13), checkOut: DateTime(2027, 6, 16), guests: 3);
+    final search = StaySearch(checkIn: DateTime(2027, 6, 13), checkOut: DateTime(2027, 6, 16), guests: 3);
 
     testWidgets('escolher datas e pessoas filtra a lista e o mapa, e limpar desfaz', (tester) async {
       final repo = _FakeRepo(listings: [_listing()]);

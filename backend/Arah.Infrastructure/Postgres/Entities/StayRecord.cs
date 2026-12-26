@@ -18,6 +18,9 @@ public sealed class StayListingRecord
     public long CleaningFeeCents { get; set; }
     public bool InstantBook { get; set; }
     public string CheckInInstructions { get; set; } = string.Empty;
+    /// <summary>Os bits de <see cref="StayAmenities"/>.</summary>
+    public int Amenities { get; set; }
+
     public double? Latitude { get; set; }
     public double? Longitude { get; set; }
     public int? RegionRadiusMeters { get; set; }

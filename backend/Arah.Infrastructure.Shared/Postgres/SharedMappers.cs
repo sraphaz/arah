@@ -794,6 +794,7 @@ public static class SharedMappers
         CleaningFeeCents = listing.CleaningFeeCents,
         InstantBook = listing.InstantBook,
         CheckInInstructions = listing.CheckInInstructions,
+        Amenities = (int)listing.Amenities,
         Latitude = listing.Location?.Latitude,
         Longitude = listing.Location?.Longitude,
         RegionRadiusMeters = listing.Location?.RadiusMeters,
@@ -814,7 +815,8 @@ public static class SharedMappers
                 RegionLatitude: { } regionLatitude, RegionLongitude: { } regionLongitude
             }
                 ? new StayLocation(latitude, longitude, radius, regionLatitude, regionLongitude)
-                : null);
+                : null,
+            (StayAmenities)record.Amenities);
 
     public static StayRequestRecord ToRecord(this StayRequest request) => new()
     {

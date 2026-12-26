@@ -581,6 +581,44 @@ public sealed class StayServiceTests
         Assert.NotNull(StaySearch.Create(null, null, null, 31, Today).Error);
     }
 
+    // AC-F18-19
+    [Fact]
+    public async Task SearchByAmenities_BringsOnlyStaysThatHaveAllOfThem()
+    {
+        var f = Create();
+        var host = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await MemberAsync(f, MembershipRole.Visitor);
+        var both = await HostAsync(f, host, Input() with { Amenities = StayAmenities.Wifi | StayAmenities.PetsAllowed });
+        var wifi = await HostAsync(f, host, Input() with { Amenities = StayAmenities.Wifi });
+        var none = await HostAsync(f, host);
+        async Task<Guid[]> SearchAsync(StayAmenities wanted) =>
+            (await f.Service.ListListingsAsync(ana, f.TerritoryId, false, 1, 20, CancellationToken.None,
+                new StaySearch(Amenities: wanted))).Items.Select(i => i.Listing.Id).ToArray();
+
+        Assert.Equal(StayAmenities.None, none.Amenities);
+        Assert.Equal(both.Id, Assert.Single(await SearchAsync(StayAmenities.Wifi | StayAmenities.PetsAllowed)));
+        Assert.Equal(new[] { both.Id, wifi.Id }.Order(), (await SearchAsync(StayAmenities.Wifi)).Order());
+        Assert.Empty(await SearchAsync(StayAmenities.Kitchen));
+        Assert.Equal(3, (await SearchAsync(StayAmenities.None)).Length);
+    }
+
+    // AC-F18-19
+    [Fact]
+    public async Task EditingWithoutAmenities_KeepsThem_AndNoneClearsThem()
+    {
+        var f = Create();
+        var host = await MemberAsync(f, MembershipRole.Resident);
+        var listing = await HostAsync(f, host, Input() with { Amenities = StayAmenities.Kitchen | StayAmenities.Parking });
+        async Task<CommunityResult<StayListingView>> EditAsync(StayAmenities? amenities) =>
+            await f.Service.UpdateListingAsync(host, listing.Id, Input(price: 20_000) with { Amenities = amenities }, CancellationToken.None);
+
+        var kept = (await EditAsync(null)).Value!.Listing;
+        Assert.Equal((20_000L, StayAmenities.Kitchen | StayAmenities.Parking), (kept.NightlyPriceCents, kept.Amenities));
+        Assert.Equal(StayAmenities.Wifi, (await EditAsync(StayAmenities.Wifi)).Value!.Listing.Amenities);
+        Assert.Equal(CommunityError.Invalid, (await EditAsync((StayAmenities)1024)).Error);
+        Assert.Equal(StayAmenities.None, (await EditAsync(StayAmenities.None)).Value!.Listing.Amenities);
+    }
+
     [Fact]
     public async Task Requests_AreRefusedForThePastTooFarAheadOrAPausedStay()
     {

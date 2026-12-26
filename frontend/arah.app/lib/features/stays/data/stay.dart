@@ -1,6 +1,8 @@
 /// Hospedagem no território (FASE18) — modelos da jornada `stays`.
 library;
 
+import 'package:flutter/foundation.dart' show immutable, setEquals;
+
 import '../../media/data/media_item.dart';
 
 /// Tipos de acomodação, como a API manda (`WholeHome`, `PrivateRoom`, `SharedRoom`, `Camping`).
@@ -16,6 +18,28 @@ enum StayKind {
 
   static StayKind parse(Object? value) =>
       StayKind.values.firstWhere((k) => k.api.toLowerCase() == value?.toString().toLowerCase(), orElse: () => StayKind.wholeHome);
+}
+
+/// O que o lugar tem, como a API manda (`Wifi`, `Kitchen`...). Na ordem em que aparece.
+enum StayAmenity {
+  wifi('Wifi'),
+  kitchen('Kitchen'),
+  petsAllowed('PetsAllowed'),
+  parking('Parking'),
+  washingMachine('WashingMachine'),
+  airConditioning('AirConditioning'),
+  stepFreeAccess('StepFreeAccess');
+
+  const StayAmenity(this.api);
+
+  final String api;
+
+  /// Só as que este app conhece: uma nova na API não quebra a tela. Antes de criar a próxima, a API precisa guardar
+  /// as que um app antigo não conhece, porque mudar as comodidades por ele manda a lista inteira.
+  static Set<StayAmenity> setFrom(Object? json) => {
+        for (final amenity in values)
+          if (json is List && json.contains(amenity.api)) amenity,
+      };
 }
 
 DateTime? _date(Object? value) => value is String ? DateTime.tryParse(value) : null;
@@ -76,10 +100,39 @@ class StayBlock {
 /// O pedaço do mapa que a pessoa está olhando, como a API recebe.
 typedef StayArea = ({double south, double west, double north, double east});
 
-/// As datas e quantas pessoas. Uma pessoa cabe em qualquer lugar: sozinha, não filtra nada.
-typedef StaySearch = ({DateTime? checkIn, DateTime? checkOut, int guests});
+/// As datas, quantas pessoas e o que o lugar precisa ter. Uma pessoa cabe em qualquer lugar: sozinha, não
+/// filtra nada.
+@immutable
+class StaySearch {
+  const StaySearch({this.checkIn, this.checkOut, this.guests = 1, this.amenities = const {}});
 
-const StaySearch noStaySearch = (checkIn: null, checkOut: null, guests: 1);
+  final DateTime? checkIn;
+  final DateTime? checkOut;
+  final int guests;
+  final Set<StayAmenity> amenities;
+
+  StaySearch withDates(DateTime from, DateTime to) =>
+      StaySearch(checkIn: from, checkOut: to, guests: guests, amenities: amenities);
+
+  StaySearch withGuests(int count) =>
+      StaySearch(checkIn: checkIn, checkOut: checkOut, guests: count, amenities: amenities);
+
+  StaySearch withAmenities(Set<StayAmenity> wanted) =>
+      StaySearch(checkIn: checkIn, checkOut: checkOut, guests: guests, amenities: wanted);
+
+  @override
+  bool operator ==(Object other) =>
+      other is StaySearch &&
+      other.checkIn == checkIn &&
+      other.checkOut == checkOut &&
+      other.guests == guests &&
+      setEquals(other.amenities, amenities);
+
+  @override
+  int get hashCode => Object.hash(checkIn, checkOut, guests, Object.hashAllUnordered(amenities));
+}
+
+const noStaySearch = StaySearch();
 
 /// Onde fica a hospedagem. Para quem procura, [latitude] e [longitude] são o centro de uma região de
 /// [radiusMeters] sorteada em volta do lugar; o ponto exato ([isExact]) só vem da API para quem hospeda
@@ -139,7 +192,11 @@ class StayListing {
     this.blocks = const [],
     this.media = const [],
     this.location,
+    this.amenities = const {},
   });
+
+  /// O que o lugar tem.
+  final Set<StayAmenity> amenities;
 
   /// Onde fica, quando quem hospeda marcou no mapa.
   final StayLocation? location;
@@ -218,6 +275,7 @@ class StayListing {
       ],
       media: MediaItem.listFrom(json['media']),
       location: StayLocation.fromJson(json['location']),
+      amenities: StayAmenity.setFrom(json['amenities']),
     );
   }
 }

@@ -2560,6 +2560,9 @@ namespace Arah.Infrastructure.Postgres.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<int>("Amenities")
+                        .HasColumnType("integer");
+
                     b.Property<string>("CheckInInstructions")
                         .IsRequired()
                         .HasMaxLength(2000)

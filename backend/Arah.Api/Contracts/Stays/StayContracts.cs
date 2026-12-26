@@ -6,7 +6,8 @@ namespace Arah.Api.Contracts.Stays;
 
 /// <summary>
 /// Anunciar ou editar uma hospedagem. <c>Kind</c>: WholeHome, PrivateRoom, SharedRoom ou Camping.
-/// <c>Status</c>: Active ou Paused (padrão Active).
+/// <c>Status</c>: Active ou Paused (padrão Active). <c>Amenities</c>: Wifi, Kitchen, PetsAllowed, Parking, WashingMachine,
+/// AirConditioning e StepFreeAccess; sem o campo, a edição mantém as que já estavam, e a lista vazia tira todas.
 /// </summary>
 public sealed record StayListingRequest(
     Guid TerritoryId,
@@ -20,7 +21,8 @@ public sealed record StayListingRequest(
     string? Status,
     long CleaningFeeCents = 0,
     bool InstantBook = false,
-    string? CheckInInstructions = null);
+    string? CheckInInstructions = null,
+    IReadOnlyList<string>? Amenities = null);
 
 /// <summary>Pausar ou reativar: <c>Active</c> ou <c>Paused</c>.</summary>
 public sealed record StayListingStatusRequest(string? Status);
@@ -82,7 +84,8 @@ public sealed record StayListingResponse(
     string? CheckInInstructions,
     IReadOnlyList<MediaItemResponse>? Media = null,
     IReadOnlyList<StayBlockResponse>? Blocks = null,
-    StayLocationResponse? Location = null);
+    StayLocationResponse? Location = null,
+    IReadOnlyList<string>? Amenities = null);
 
 public sealed record ListStayListingsResponse(IReadOnlyList<StayListingResponse> Items, bool HasMore);
 

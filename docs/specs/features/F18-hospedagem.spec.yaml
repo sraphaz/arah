@@ -1,5 +1,5 @@
 id: F18-hospedagem
-version: "1.6.1"
+version: "1.7.0"
 title: "FASE18 — Hospedagem no território (1ª entrega: anunciar, pedir, aprovar)"
 owner: backend
 status: active
@@ -105,6 +105,12 @@ acceptance:
     then: "a lista e o mapa mostram só o que serve, com a busca à vista e um toque para limpar; sem resultado, o app diz que nada está livre para a busca; a reserva começa com as datas e pessoas procuradas ou, se não servem mais, com a primeira data livre"
     status: manual
     evidence: "frontend/arah.app/test/features/stays/stays_test.dart, grupo AC-F18-18 (flutter test no job Flutter app), e o print 26 das jornadas"
+  - id: AC-F18-19
+    when: "Quando quem hospeda marca o que o lugar tem e alguém procura por isso"
+    then: "a lista é fechada (Wi-Fi, cozinha, aceita animais, estacionamento, máquina de lavar, ar-condicionado, entrada sem degraus) e nome fora dela devolve 400; a busca traz só quem tem todas as pedidas; editar sem mandar as comodidades (app antigo) mantém as que estavam, e a lista vazia tira todas; elas entram na exportação de dados"
+    status: covered
+    covered_by: "FullyQualifiedName~StayServiceTests.SearchByAmenities_|FullyQualifiedName~StayServiceTests.EditingWithoutAmenities_|FullyQualifiedName~StaysApiTests.Amenities_|FullyQualifiedName~AccountDeletionCommunityTests"
+    evidence: "PostgresStayRepositoryTests.SearchByAmenities_FindsStaysWithAllOfThem_AsSaved, no passo Testes com Postgres do CI"
 
 harness:
   commands:

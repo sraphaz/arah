@@ -59,7 +59,8 @@ public sealed class StayListing
         long cleaningFeeCents = 0,
         bool instantBook = false,
         string? checkInInstructions = null,
-        StayLocation? location = null)
+        StayLocation? location = null,
+        StayAmenities amenities = StayAmenities.None)
     {
         if (id == Guid.Empty) throw new ArgumentException("Id is required.", nameof(id));
         if (territoryId == Guid.Empty) throw new ArgumentException("Territory is required.", nameof(territoryId));
@@ -71,7 +72,7 @@ public sealed class StayListing
         CreatedAtUtc = createdAtUtc;
         Location = location;
         Update(title, description, kind, maxGuests, nightlyPriceCents, minNights, houseRules, status, updatedAtUtc,
-            cleaningFeeCents, instantBook, checkInInstructions);
+            cleaningFeeCents, instantBook, checkInInstructions, amenities);
     }
 
     public Guid Id { get; }
@@ -104,6 +105,9 @@ public sealed class StayListing
     /// </summary>
     public string CheckInInstructions { get; private set; } = string.Empty;
 
+    /// <summary>O que o lugar tem (Wi-Fi, cozinha, aceita animais...).</summary>
+    public StayAmenities Amenities { get; private set; }
+
     /// <summary>Onde fica, quando quem hospeda marcou no mapa. Tem gravação própria: editar o resto não mexe nele.</summary>
     public StayLocation? Location { get; private set; }
 
@@ -127,7 +131,10 @@ public sealed class StayListing
         UpdatedAtUtc = updatedAtUtc;
     }
 
-    /// <summary>Troca os dados da hospedagem (validando tudo de novo).</summary>
+    /// <summary>
+    /// Troca os dados da hospedagem (validando tudo de novo). Sem <paramref name="amenities"/>, ficam as que já estavam:
+    /// um app antigo, que não as conhece, edita o resto sem apagá-las.
+    /// </summary>
     public void Update(
         string title,
         string description,
@@ -140,7 +147,8 @@ public sealed class StayListing
         DateTime updatedAtUtc,
         long cleaningFeeCents = 0,
         bool instantBook = false,
-        string? checkInInstructions = null)
+        string? checkInInstructions = null,
+        StayAmenities? amenities = null)
     {
         title = title?.Trim() ?? string.Empty;
         checkInInstructions = checkInInstructions?.Trim() ?? string.Empty;
@@ -166,6 +174,8 @@ public sealed class StayListing
             throw new ArgumentException("Nightly price is out of range.", nameof(nightlyPriceCents));
         if (minNights < 1 || minNights > MaxMinNights)
             throw new ArgumentException($"Minimum nights must be between 1 and {MaxMinNights}.", nameof(minNights));
+        if (amenities is { } chosen && (chosen & ~StayAmenityNames.Every) != StayAmenities.None)
+            throw new ArgumentException("Unknown amenity.", nameof(amenities));
 
         Title = title;
         Description = description;
@@ -177,6 +187,7 @@ public sealed class StayListing
         CleaningFeeCents = cleaningFeeCents;
         InstantBook = instantBook;
         CheckInInstructions = checkInInstructions;
+        Amenities = amenities ?? Amenities;
         Status = status;
         UpdatedAtUtc = updatedAtUtc;
     }

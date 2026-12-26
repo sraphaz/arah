@@ -1,6 +1,7 @@
 using Arah.Application.Interfaces;
 using Arah.Application.Models;
 using Arah.Domain.Demands;
+using Arah.Domain.Stays;
 
 namespace Arah.Application.Services;
 
@@ -89,7 +90,8 @@ public sealed class CommunityDataExporter
                     l.NightlyPriceCents, l.HouseRules, l.CheckInInstructions, l.Status.ToString(), l.CreatedAtUtc,
                     blocks.Select(b => new StayBlockExportData(b.From, b.To, b.CreatedAtUtc)).ToList(),
                     l.Location?.Latitude, l.Location?.Longitude, l.Location?.RadiusMeters,
-                    l.Location?.RegionLatitude, l.Location?.RegionLongitude));
+                    l.Location?.RegionLatitude, l.Location?.RegionLongitude,
+                    StayAmenityNames.List(l.Amenities)));
             }
 
             foreach (var asHost in new[] { false, true })

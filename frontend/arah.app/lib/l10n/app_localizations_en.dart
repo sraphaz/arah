@@ -7924,4 +7924,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get projectPublicConfirmAction => 'Open page';
+
+  @override
+  String get todayTitle => 'Today in the territory';
+
+  @override
+  String get todayProjectNeeds => 'Needs help';
+
+  @override
+  String mapClusterLabel(String count) {
+    return '${count} places together. Tap to zoom in.';
+  }
+
+  @override
+  String get welcomeStepsTitle => 'Start with something small';
+
+  @override
+  String get welcomeHello => 'Say hello';
+
+  @override
+  String get welcomeHelloHint => 'One line so neighbors know you arrived.';
+
+  @override
+  String get welcomeHelloText => 'Hi, neighbors! I just arrived here.';
+
+  @override
+  String get welcomeInterests => 'Choose interests';
+
+  @override
+  String get welcomeInterestsHint => 'To see first what suits you.';
+
+  @override
+  String get welcomePlace => 'Tell about a place you love';
+
+  @override
+  String get welcomePlaceHint => 'A photo and why it is special.';
+
+  @override
+  String get welcomePlaceText => 'A place here that I really like: ';
 }

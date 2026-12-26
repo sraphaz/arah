@@ -12,6 +12,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../composer/post_aspect.dart';
 import '../composer/post_carousel.dart';
 import '../composer/post_draft.dart';
+import '../providers/composer_suggestion_provider.dart';
 import '../providers/feed_provider.dart';
 
 /// Tela "Publicar", no jeito do Instagram: primeiro as fotos (até 10, em carrossel, no formato do post),
@@ -47,6 +48,17 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
   void initState() {
     super.initState();
     _draft.addListener(_onDraftChanged);
+    // Aba viva no shell: a sugestão chega com a tela já montada.
+    ref.listenManual(composerSuggestionProvider, (_, text) {
+      if (text == null) return;
+      // O que a pessoa já escreveu vale mais que a sugestão.
+      if (_captionController.text.trim().isEmpty) {
+        _captionController.value = TextEditingValue(text: text, selection: TextSelection.collapsed(offset: text.length));
+      }
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ref.read(composerSuggestionProvider.notifier).state = null;
+      });
+    });
   }
 
   void _onDraftChanged() {

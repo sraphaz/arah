@@ -144,6 +144,23 @@ for (const { name, open, expected } of [
   });
 }
 
+// Primeira semana: convites no lugar dos três zeros.
+test('print 32-perfil-chegada', async ({ context, page, baseURL }) => {
+  test.setTimeout(60000);
+  await enterTerritory({ context, page, baseURL });
+  const json = (body) => ({ status: 200, contentType: 'application/json; charset=utf-8', body: JSON.stringify(body) });
+  await page.route('**/me/profile', (route) =>
+    route.request().method() === 'GET'
+      ? route.fulfill(json({ id: 'user-1', displayName: 'Téo Lima', interests: [], createdAtUtc: new Date().toISOString() }))
+      : route.fallback());
+  await page.route('**/me/profile/stats', (route) => route.fulfill(json({ postsCount: 0, connectionsCount: 0, interestsCount: 0 })));
+  await page.route('**/me/interests', (route) => (route.request().method() === 'GET' ? route.fulfill(json([])) : route.fallback()));
+  await page.reload({ waitUntil: 'networkidle' });
+  await activateFlutterSemantics(page);
+  await tapLabel('Perfil')(page);
+  await printJourney(page, { name: '32-perfil-chegada', expected: ['Dizer oi', 'Escolher interesses', 'Contar de um lugar querido'] });
+});
+
 test('print 01-login', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
   await activateFlutterSemantics(page);

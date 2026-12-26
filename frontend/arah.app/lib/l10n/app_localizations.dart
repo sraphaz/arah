@@ -14623,6 +14623,78 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Abrir página'**
   String get projectPublicConfirmAction;
+
+  /// No description provided for @todayTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Hoje no território'**
+  String get todayTitle;
+
+  /// No description provided for @todayProjectNeeds.
+  ///
+  /// In pt, this message translates to:
+  /// **'Precisa de ajuda'**
+  String get todayProjectNeeds;
+
+  /// No description provided for @mapClusterLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} lugares juntos. Toque para aproximar.'**
+  String mapClusterLabel(String count);
+
+  /// No description provided for @welcomeStepsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comece por algo pequeno'**
+  String get welcomeStepsTitle;
+
+  /// No description provided for @welcomeHello.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dizer oi'**
+  String get welcomeHello;
+
+  /// No description provided for @welcomeHelloHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Uma linha para os vizinhos saberem que você chegou.'**
+  String get welcomeHelloHint;
+
+  /// No description provided for @welcomeHelloText.
+  ///
+  /// In pt, this message translates to:
+  /// **'Oi, vizinhança! Acabei de chegar por aqui.'**
+  String get welcomeHelloText;
+
+  /// No description provided for @welcomeInterests.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher interesses'**
+  String get welcomeInterests;
+
+  /// No description provided for @welcomeInterestsHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para ver primeiro o que combina com você.'**
+  String get welcomeInterestsHint;
+
+  /// No description provided for @welcomePlace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contar de um lugar querido'**
+  String get welcomePlace;
+
+  /// No description provided for @welcomePlaceHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Uma foto e por que ele é especial.'**
+  String get welcomePlaceHint;
+
+  /// No description provided for @welcomePlaceText.
+  ///
+  /// In pt, this message translates to:
+  /// **'Um lugar daqui de que eu gosto muito: '**
+  String get welcomePlaceText;
 }
 
 class _AppLocalizationsDelegate

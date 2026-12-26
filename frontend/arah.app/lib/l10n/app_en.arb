@@ -2731,5 +2731,18 @@
   "projectPublicOnHint": "Anyone with the link sees the project. Tap to turn it off.",
   "projectPublicConfirmTitle": "Open a public page?",
   "projectPublicConfirmBody": "Anyone with the link will see the title, goal, cover photo, steps and what is missing. Participants, offers and location are not shown. Check that the text and photo can be seen by everyone.",
-  "projectPublicConfirmAction": "Open page"
+  "projectPublicConfirmAction": "Open page",
+  "todayTitle": "Today in the territory",
+  "todayProjectNeeds": "Needs help",
+  "mapClusterLabel": "{count} places together. Tap to zoom in.",
+  "@mapClusterLabel": {"placeholders": {"count": {"type": "String"}}},
+  "welcomeStepsTitle": "Start with something small",
+  "welcomeHello": "Say hello",
+  "welcomeHelloHint": "One line so neighbors know you arrived.",
+  "welcomeHelloText": "Hi, neighbors! I just arrived here.",
+  "welcomeInterests": "Choose interests",
+  "welcomeInterestsHint": "To see first what suits you.",
+  "welcomePlace": "Tell about a place you love",
+  "welcomePlaceHint": "A photo and why it is special.",
+  "welcomePlaceText": "A place here that I really like: "
 }

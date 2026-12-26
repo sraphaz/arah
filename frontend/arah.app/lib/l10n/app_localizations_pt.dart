@@ -7932,4 +7932,42 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get projectPublicConfirmAction => 'Abrir página';
+
+  @override
+  String get todayTitle => 'Hoje no território';
+
+  @override
+  String get todayProjectNeeds => 'Precisa de ajuda';
+
+  @override
+  String mapClusterLabel(String count) {
+    return '${count} lugares juntos. Toque para aproximar.';
+  }
+
+  @override
+  String get welcomeStepsTitle => 'Comece por algo pequeno';
+
+  @override
+  String get welcomeHello => 'Dizer oi';
+
+  @override
+  String get welcomeHelloHint => 'Uma linha para os vizinhos saberem que você chegou.';
+
+  @override
+  String get welcomeHelloText => 'Oi, vizinhança! Acabei de chegar por aqui.';
+
+  @override
+  String get welcomeInterests => 'Escolher interesses';
+
+  @override
+  String get welcomeInterestsHint => 'Para ver primeiro o que combina com você.';
+
+  @override
+  String get welcomePlace => 'Contar de um lugar querido';
+
+  @override
+  String get welcomePlaceHint => 'Uma foto e por que ele é especial.';
+
+  @override
+  String get welcomePlaceText => 'Um lugar daqui de que eu gosto muito: ';
 }

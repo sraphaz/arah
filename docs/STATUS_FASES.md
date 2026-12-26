@@ -97,7 +97,7 @@ Legenda: ✅ pronto no código (com testes) · 🔄 1ª entrega no ar, com próx
 - 🟡 **FASE64** — Insights do Território: 1ª entrega reconciliada com os projetos da main (API, BFF, app `/insights`); regras com dispensa por pessoa e ligar/desligar pela curadoria.
 - 🟡 **FASE65** — Cooperação: modo (vender, compartilhar, emprestar, doar, bem comum) e condições das ofertas.
 - 🟡 **FASE66** — Modelo econômico (ADR-027, aceita): plataforma 4% garantida + território 0–10% (padrão 3%), parceiro local no lugar do implementador. Onda 1 entregue em 2026-12-23 (duas camadas, padrões, fim do implementador); ondas 2 e 3 pendentes. Antes de dinheiro real: D2 CNPJ, D3 guarda do fundo.
-- 🟡 **FASE67** — Melhorias para as personas: onda 1 (confiança) entregue em 2026-12-26 — alertas oficiais iguais no feed, em Alertas e em Meu Território, aviso curto no feed, notificação em risco alto, textos coerentes e votação que diz quem vê o voto. Onda 2 (gente): convite e links, busca de lugares, Criar, foto de produto e página pública do projeto entregues; falta a vitrine com gente e lojas reais. Onda 3 (vínculo) pendente.
+- 🟡 **FASE67** — Melhorias para as personas: onda 1 (confiança) entregue em 2026-12-26 — alertas oficiais iguais no feed, em Alertas e em Meu Território, aviso curto no feed, notificação em risco alto, textos coerentes e votação que diz quem vê o voto. Onda 2 (gente): convite e links, busca de lugares, Criar, foto de produto e página pública do projeto entregues; falta a vitrine com gente e lojas reais. Onda 3 (vínculo): faixa Hoje, mapa agrupado e boas-vindas entregues; o resto pendente.
 - 🔄 **Funções da comunidade** — próximas entregas de compra coletiva, hospedagem, demandas, trocas, entregas e carteira (pagamento pelo app, matching, rotas).
 
 ## O que está no app hoje
@@ -251,8 +251,8 @@ Legenda: ✅ pronto no código (com testes) · 🔄 1ª entrega no ar, com próx
 | 60 | App do implementador | ⏳ Pendente | [FASE60.md](./backlog-api/FASE60.md) |
 | 61 | Capital territorial | ⏳ Pendente | [FASE61.md](./backlog-api/FASE61.md) |
 | 62 | Conformidade fiscal e KYC comercial (BR) | 🟡 62.0 e 62.a ✅ · 62.b–c pendentes | [FASE62.md](./backlog-api/FASE62.md) · [spec](./specs/phases/FASE62-fiscal-kyc-br.spec.yaml) |
-| 66 | Modelo econômico em duas camadas e parceiro local | 🟡 Onda 1 entregue; onda 2 completa, menos a vitrine real; onda 3 pendente (ADR-027) | [FASE66.md](./backlog-api/FASE66.md) · [spec](./specs/features/F66-modelo-economico.spec.yaml) |
-| 67 | Melhorias para as personas | 🟡 Onda 1 entregue; onda 2 completa, menos a vitrine real; onda 3 pendente | [FASE67.md](./backlog-api/FASE67.md) · [spec](./specs/features/F67-melhorias-personas.spec.yaml) |
+| 66 | Modelo econômico em duas camadas e parceiro local | 🟡 Onda 1 entregue; onda 2 completa, menos a vitrine real; onda 3 em andamento (ADR-027) | [FASE66.md](./backlog-api/FASE66.md) · [spec](./specs/features/F66-modelo-economico.spec.yaml) |
+| 67 | Melhorias para as personas | 🟡 Onda 1 entregue; onda 2 completa, menos a vitrine real; onda 3 em andamento | [FASE67.md](./backlog-api/FASE67.md) · [spec](./specs/features/F67-melhorias-personas.spec.yaml) |
 
 A antiga Fase 29 (Banco de Sementes) é hoje a [Fase 48](./backlog-api/FASE48.md). As fases 32–41, 45–47 e 49 são conceituais ([FASES_31_44_CONCEITUAIS](./FASES_31_44_CONCEITUAIS.md)). O roadmap de 2025 usava outra numeração; o mapeamento antigo está no [arquivo](./_archive/analyses/MAPEAMENTO_FASES_ATUALIZADO.md).
 

@@ -2,7 +2,7 @@
 
 **Prioridade**: 🔴 P0 (ondas 1 e 2) · 🟡 P1/P2 (onda 3)  
 **Depende de**: FASE14, FASE63  
-**Status**: 🟡 Onda 1 entregue e onda 2 em entrega (2026-12-26); faltam MP-10 e a onda 3  
+**Status**: 🟡 Onda 1 entregue e onda 2 em entrega (2026-12-26); faltam MP-10 e parte da onda 3  
 **Spec**: [F67-melhorias-personas](../specs/features/F67-melhorias-personas.spec.yaml)
 
 ---
@@ -30,12 +30,12 @@ As personas são simulação, não pesquisa. Se um vizinho de verdade contradiss
 | MP-11 | Busca acha os lugares do mapa | 2 | P0 | M | ✅ |
 | MP-12 | Criar inclui perigo e compra coletiva | 2 | P1 | P | ✅ |
 | MP-13 | Produto com foto | 2 | P1 | P | ✅ |
-| MP-14 | Faixa "Hoje" no topo do feed | 3 | P1 | M | ⏳ |
-| MP-15 | Mapa agrupado e com fotos | 3 | P1 | M | ⏳ |
+| MP-14 | Faixa "Hoje" no topo do feed | 3 | P1 | M | ✅ |
+| MP-15 | Mapa agrupado e com fotos | 3 | P1 | M | ✅ grupos; falta foto enviada por morador |
 | MP-16 | Aviso de pedido que combina | 3 | P1 | M | ⏳ |
 | MP-17 | Votação com participação e resumo | 3 | P2 | M | ⏳ junto do quórum da FASE56 |
 | MP-18 | Letra maior e tema claro completo | 3 | P2 | G | ⏳ |
-| MP-19 | Primeiro gesto e perfil acolhedor | 3 | P2 | P | ⏳ |
+| MP-19 | Primeiro gesto e perfil acolhedor | 3 | P2 | P | ✅ |
 | MP-20 | Números para quem vende ou hospeda | 3 | P2 | M | ⏳ |
 | MP-21 | Evolução do território no tempo | 3 | P2 | M | ⏳ |
 
@@ -69,3 +69,9 @@ Limite conhecido: os links abrem no navegador. Abrir direto no app instalado dep
 - `GET /p/projects/{id}` devolve HTML pronto da API, sem script, com prévia (título, resumo e foto) nas conversas e "Participar no Arah", que leva ao `/join`. Não entra em buscador.
 - `PUT` e `DELETE /api/v1/projects/{id}/public-page` ligam e desligam; `projects."IsPublic"` guarda (migração `AddProjectIsPublic`). Desligada, escondida pela moderação ou inexistente dão a mesma resposta 404. A página fica até 1 minuto em cache.
 - Publicação: `deploy-web-hosting.py` encaminha `/p/**` para `arah-api`. É preciso rodar o script de novo depois de publicar a API; até lá, o link abre o app.
+
+## Onda 3 — Hoje, mapa e chegada (2026-12-26)
+
+- **Hoje**: `todayDigestProvider` junta o que o app já carrega (alertas oficiais, próximo evento em até sete dias, projeto que precisa de ajuda). A previsão do tempo fica de fora.
+- **Mapa**: `clusterPins` agrupa na tela, a partir de três pontos que se cobrem, sem pacote novo. A partir do zoom 17 cada ponto aparece sozinho. O detalhe do lugar já mostra foto com crédito.
+- **Chegada**: "Dizer oi" e "Contar de um lugar querido" abrem a publicação com um texto sugerido; o que a pessoa já escreveu não é trocado.

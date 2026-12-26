@@ -3024,5 +3024,18 @@
   "projectPublicOnHint": "Quem tem o link vê o projeto sem conta. Toque para desligar.",
   "projectPublicConfirmTitle": "Abrir uma página pública?",
   "projectPublicConfirmBody": "Qualquer pessoa com o link vai ver o título, o objetivo, a foto de capa, as etapas e o que falta. Nomes de participantes, ofertas e o local não aparecem. Confira se o texto e a foto podem ser vistos por todo mundo.",
-  "projectPublicConfirmAction": "Abrir página"
+  "projectPublicConfirmAction": "Abrir página",
+  "todayTitle": "Hoje no território",
+  "todayProjectNeeds": "Precisa de ajuda",
+  "mapClusterLabel": "{count} lugares juntos. Toque para aproximar.",
+  "@mapClusterLabel": {"placeholders": {"count": {"type": "String"}}},
+  "welcomeStepsTitle": "Comece por algo pequeno",
+  "welcomeHello": "Dizer oi",
+  "welcomeHelloHint": "Uma linha para os vizinhos saberem que você chegou.",
+  "welcomeHelloText": "Oi, vizinhança! Acabei de chegar por aqui.",
+  "welcomeInterests": "Escolher interesses",
+  "welcomeInterestsHint": "Para ver primeiro o que combina com você.",
+  "welcomePlace": "Contar de um lugar querido",
+  "welcomePlaceHint": "Uma foto e por que ele é especial.",
+  "welcomePlaceText": "Um lugar daqui de que eu gosto muito: "
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -101,7 +102,8 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
             cleaningFeeCents: cleaning,
             instantBook: _instant,
             checkInInstructions: _instructions.text,
-            amenities: _amenities,
+            // Só se mudou aqui: senão, uma cópia velha apagaria o que foi marcado noutro aparelho.
+            amenities: setEquals(_amenities, widget.listing?.amenities ?? const {}) ? null : _amenities,
           );
       // O lugar e as fotos vão depois do anúncio salvo; se falharem, o anúncio fica e a pessoa é avisada.
       var placeFailed = false;

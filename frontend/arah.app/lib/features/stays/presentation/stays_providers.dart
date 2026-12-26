@@ -78,7 +78,7 @@ class StaysActions {
     int cleaningFeeCents = 0,
     bool instantBook = false,
     String? checkInInstructions,
-    Set<StayAmenity> amenities = const {},
+    Set<StayAmenity>? amenities,
   }) async {
     final listing = await _repo.save(
       id: id,

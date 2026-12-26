@@ -192,7 +192,7 @@ class _FakeRepo implements StaysRepository {
     int cleaningFeeCents = 0,
     bool instantBook = false,
     String? checkInInstructions,
-    Set<StayAmenity> amenities = const {},
+    Set<StayAmenity>? amenities,
   }) async {
     savedAmenities = amenities;
     calls.add('save:$title:${kind.api}:$maxGuests:$nightlyPriceCents:$minNights:$cleaningFeeCents:$instantBook');
@@ -709,40 +709,80 @@ void main() {
       expect(const StaySearch(amenities: both), isNot(noStaySearch));
     });
 
-    testWidgets('escolher uma filtra a lista e aparece na busca', (tester) async {
+    Future<void> openSearch(WidgetTester tester) async {
+      await tester.tap(find.text('Quando e quantas pessoas?'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> apply(WidgetTester tester) async {
+      await tester.tap(find.text('Ver hospedagens'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('comodidades e pessoas filtram a lista e o mapa e aparecem na busca', (tester) async {
       tallScreen(tester);
       final repo = _FakeRepo(listings: [_listing()]);
       await tester.pumpWidget(_app(repo, const StaysScreen()));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Quando e quantas pessoas?'));
-      await tester.pumpAndSettle();
+      await openSearch(tester);
+      await tester.tap(find.byTooltip('Mais pessoas'));
+      await tester.pump();
       await tester.tap(find.text('Aceita animais'));
       await tester.pump();
-      await tester.tap(find.text('Ver hospedagens'));
-      await tester.pumpAndSettle();
+      await apply(tester);
+      const search = StaySearch(guests: 2, amenities: {StayAmenity.petsAllowed});
+      expect(repo.searches, const [search]);
+      expect(find.text('2 pessoas · Aceita animais'), findsOneWidget);
 
-      expect(repo.searches, const [StaySearch(amenities: {StayAmenity.petsAllowed})]);
-      expect(find.text('1 pessoa · Aceita animais'), findsOneWidget);
+      await tester.tap(find.text('Mapa'));
+      await tester.pumpAndSettle();
+      expect(repo.areas, hasLength(1));
+      expect(repo.searches, const [search, search]);
     });
 
-    testWidgets('quem hospeda edita com as que já tinha marcadas', (tester) async {
+    testWidgets('marcar e desmarcar não recarrega a lista', (tester) async {
+      tallScreen(tester);
+      final repo = _FakeRepo(listings: [_listing()]);
+      await tester.pumpWidget(_app(repo, const StaysScreen()));
+      await tester.pumpAndSettle();
+      final before = repo.calls.length;
+
+      await openSearch(tester);
+      for (var tap = 0; tap < 2; tap++) {
+        await tester.tap(find.text('Aceita animais'));
+        await tester.pump();
+      }
+      await apply(tester);
+      expect(repo.calls, hasLength(before));
+    });
+
+    Future<_FakeRepo> edit(WidgetTester tester, List<String> taps) async {
       tallScreen(tester);
       final repo = _FakeRepo();
       final listing = _listing(host: true, amenities: const {StayAmenity.wifi, StayAmenity.parking});
       await tester.pumpWidget(_app(repo, Scaffold(body: StayListingSheet(territoryId: 't1', listing: listing))));
       await tester.pumpAndSettle();
-
-      await tester.tap(find.text('Estacionamento'));
-      await tester.pump();
-      await tester.tap(find.text('Cozinha'));
-      await tester.pump();
+      for (final label in taps) {
+        await tester.tap(find.text(label));
+        await tester.pump();
+      }
       await tester.ensureVisible(find.text('Salvar alterações'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Salvar alterações'));
       await tester.pumpAndSettle();
+      expect(repo.calls.where((c) => c.startsWith('save:')), hasLength(1));
+      return repo;
+    }
 
+    testWidgets('quem hospeda edita a partir das que já tinha marcadas', (tester) async {
+      final repo = await edit(tester, ['Estacionamento', 'Cozinha']);
       expect(repo.savedAmenities, {StayAmenity.wifi, StayAmenity.kitchen});
+    });
+
+    testWidgets('editar outra coisa não manda as comodidades, para não apagar as de outro aparelho', (tester) async {
+      final repo = await edit(tester, const []);
+      expect(repo.savedAmenities, isNull);
     });
   });
 

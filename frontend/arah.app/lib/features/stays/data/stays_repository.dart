@@ -43,7 +43,7 @@ class StaysRepository {
     return _listing(response.data, response.statusCode);
   }
 
-  /// POST stays (novo) ou PUT stays/{id} (editar, pausar, reativar).
+  /// POST stays (novo) ou PUT stays/{id} (editar, pausar, reativar). Sem [amenities], a API mantém as que estavam.
   Future<StayListing> save({
     String? id,
     required String territoryId,
@@ -58,7 +58,7 @@ class StaysRepository {
     int cleaningFeeCents = 0,
     bool instantBook = false,
     String? checkInInstructions,
-    Set<StayAmenity> amenities = const {},
+    Set<StayAmenity>? amenities,
   }) async {
     final body = {
       'territoryId': territoryId,
@@ -73,7 +73,7 @@ class StaysRepository {
       'cleaningFeeCents': cleaningFeeCents,
       'instantBook': instantBook,
       if (checkInInstructions != null) 'checkInInstructions': checkInInstructions.trim(),
-      'amenities': _names(amenities),
+      if (amenities != null) 'amenities': _names(amenities),
     };
     final response = id == null
         ? await _client.post(_journey, '', body: body)

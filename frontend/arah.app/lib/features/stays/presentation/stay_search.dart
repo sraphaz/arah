@@ -165,7 +165,8 @@ class _StaySearchSheetState extends ConsumerState<StaySearchSheet> {
               onPressed: _badDates
                   ? null
                   : () {
-                      ref.read(staySearchProvider.notifier).state = _search;
+                      // O provider avisa pela identidade: sem comparar, marcar e desmarcar recarregaria a lista.
+                      if (_search != ref.read(staySearchProvider)) ref.read(staySearchProvider.notifier).state = _search;
                       Navigator.of(context).pop();
                     },
             ),

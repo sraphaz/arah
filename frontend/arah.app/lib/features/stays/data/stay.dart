@@ -34,7 +34,8 @@ enum StayAmenity {
 
   final String api;
 
-  /// Só as que este app conhece: uma nova na API não quebra a tela.
+  /// Só as que este app conhece: uma nova na API não quebra a tela. Antes de criar a próxima, a API precisa guardar
+  /// as que um app antigo não conhece, porque mudar as comodidades por ele manda a lista inteira.
   static Set<StayAmenity> setFrom(Object? json) => {
         for (final amenity in values)
           if (json is List && json.contains(amenity.api)) amenity,

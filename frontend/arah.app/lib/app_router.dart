@@ -7,6 +7,9 @@ import 'core/config/app_config.dart';
 import 'core/design_system_gallery_screen.dart';
 import 'core/design_system.dart';
 import 'l10n/app_localizations.dart';
+import 'core/links/app_links.dart';
+import 'features/marketplace/presentation/screens/product_link_screen.dart';
+import 'features/territories/presentation/screens/join_territory_screen.dart';
 import 'features/services/presentation/screens/services_hub_screen.dart';
 import 'core/providers/territory_provider.dart';
 import 'core/theme/arah_motion.dart';
@@ -115,7 +118,16 @@ String initialLocationFor(Uri base) {
   switch (first) {
     case 'orders':
       return '/marketplace';
-    case 'events' || 'alerts' || 'marketplace' || 'reset-password' || 'confirm-email' || 'wallet':
+    case 'events' ||
+          'alerts' ||
+          'marketplace' ||
+          'reset-password' ||
+          'confirm-email' ||
+          'wallet' ||
+          'join' ||
+          'post' ||
+          'projects' ||
+          'products':
       return '/${segments.join('/')}$query';
     case 'chat' || 'group-buys' || 'stays' || 'deliveries' || 'demands' || 'people':
       return segments.length > 1 ? '/$first/${segments[1]}' : '/$first';
@@ -149,8 +161,11 @@ final goRouterProvider = Provider<GoRouter>((ref) {
   final territoryLoading = territory.isLoading;
   final hasTerritory = territory.valueOrNull != null && territory.valueOrNull!.isNotEmpty;
 
+  final initialLocation = initialLocationFor(Uri.base);
+  final pending = ref.watch(pendingLinkProvider);
+
   return GoRouter(
-    initialLocation: initialLocationFor(Uri.base),
+    initialLocation: initialLocation,
     redirect: (BuildContext context, GoRouterState state) {
       // Link aberto no app instalado (App Links / Universal Links) para um caminho sem tela própria.
       final linked = deepLinkRedirect(state.uri);
@@ -170,11 +185,20 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       if (auth.isLoading) return null;
       if (!hasToken) {
         if (location == '/login') return null;
+        // Link que trouxe a pessoa: depois de entrar, volta para ele. Só o link, não qualquer tela:
+        // quem saiu da conta não reabre onde estava.
+        final target = state.uri.toString();
+        if (location != '/' && (location == '/join' || target == initialLocation)) pending.keep(target);
         return '/login';
       }
 
       // Sem território salvo → onboarding (seleção). Com território → feed. O usuário só vira visitante ao concluir o onboarding.
       if (territoryLoading && location == '/') return null;
+      if (!territoryLoading &&
+          !pending.isEmpty &&
+          (location == '/' || location == '/login' || location == '/home' || location == '/onboarding')) {
+        return pending.take();
+      }
       if (hasTerritory) {
         if (location == '/') return '/home';
         if (location == '/onboarding') return '/home';
@@ -219,6 +243,22 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, __) => const PolicyGate(child: MainShellScreen()),
       ),
       _fadeRoute(
+        path: '/join',
+        builder: (_, state) => PolicyGate(
+          child: JoinTerritoryScreen(
+            territoryId: state.uri.queryParameters['territoryId'] ?? '',
+            to: state.uri.queryParameters['to'],
+          ),
+        ),
+      ),
+      _fadeRoute(
+        path: '/products/:itemId',
+        builder: (_, state) => ProductLinkScreen(
+          itemId: state.pathParameters['itemId'] ?? '',
+          query: state.uri.queryParameters['q'] ?? '',
+        ),
+      ),
+      _fadeRoute(
         path: '/map',
         builder: (_, state) {
           final territoryId = state.uri.queryParameters['territoryId'];
@@ -261,7 +301,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       ),
       _fadeRoute(
         path: '/alerts',
-        builder: (_, __) => const AlertsScreen(),
+        builder: (_, state) => AlertsScreen(openCreate: state.uri.queryParameters['create'] == '1'),
       ),
       _fadeRoute(
         path: '/membership',
@@ -389,7 +429,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       ),
       _fadeRoute(
         path: '/group-buys',
-        builder: (_, __) => const GroupBuysScreen(),
+        builder: (_, state) => GroupBuysScreen(openCreate: state.uri.queryParameters['create'] == '1'),
       ),
       _fadeRoute(
         path: '/group-buys/:groupBuyId',

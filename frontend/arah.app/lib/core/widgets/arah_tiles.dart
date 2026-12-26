@@ -98,13 +98,19 @@ class ArahToolTile extends StatelessWidget {
                 ),
               ),
             );
-    final text = Text(label,
-        style: context.type.tile, maxLines: 2, overflow: TextOverflow.ellipsis);
+    // Uma palavra só não quebra no meio ("Configuraçõe/s"): encolhe até caber.
+    final text = label.trim().contains(' ')
+        ? Text(label, style: context.type.tile, maxLines: 2, overflow: TextOverflow.ellipsis)
+        : FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(label, style: context.type.tile, maxLines: 1),
+          );
     final badgeWidget =
         badge == null ? null : ArahBadge(badge!, tone: badgeTone ?? tone);
     final media = MediaQuery.of(context);
-    final narrow =
-        media.size.width < 360 || media.textScaler.scale(1) > 1.15;
+    final largeText = media.textScaler.scale(1) > 1.15;
+    final narrow = media.size.width < 360 || largeText;
     return Semantics(
       button: true,
       label: badge == null ? label : '$label, $badge',
@@ -116,25 +122,37 @@ class ArahToolTile extends StatelessWidget {
         // Em colunas estreitas (telefone pequeno, fonte grande) o selo vai
         // para baixo do rótulo em vez de espremê-lo. Decide pela tela, não
         // por LayoutBuilder: a ArahGrid mede a altura intrínseca das linhas.
-        child: Row(
-          children: [
-            icon,
-            const SizedBox(width: 11),
-            Expanded(
-              child: narrow && badgeWidget != null
-                  ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [text, const SizedBox(height: 4), badgeWidget],
-                    )
-                  : text,
-            ),
-            if (!narrow && badgeWidget != null) ...[
-              const SizedBox(width: 4),
-              badgeWidget,
-            ],
-          ],
-        ),
+        // Com letra grande, o ícone sobe e o rótulo ganha a largura toda.
+        child: largeText
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  icon,
+                  const SizedBox(height: 8),
+                  text,
+                  if (badgeWidget != null) ...[const SizedBox(height: 4), badgeWidget],
+                ],
+              )
+            : Row(
+                children: [
+                  icon,
+                  const SizedBox(width: 11),
+                  Expanded(
+                    child: narrow && badgeWidget != null
+                        ? Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [text, const SizedBox(height: 4), badgeWidget],
+                          )
+                        : text,
+                  ),
+                  if (!narrow && badgeWidget != null) ...[
+                    const SizedBox(width: 4),
+                    badgeWidget,
+                  ],
+                ],
+              ),
       ),
     );
   }
@@ -259,6 +277,7 @@ class ArahSegmented<T> extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final idleFill = isDark ? ArahColors.card : colors.surfaceContainer;
     final idleBorder = isDark ? ArahColors.line : colors.outline;
+    final largeText = MediaQuery.textScalerOf(context).scale(1) > 1.15;
     return Row(
       children: [
         for (final (i, (v, label, symbol, tone)) in options.indexed) ...[
@@ -282,21 +301,27 @@ class ArahSegmented<T> extends StatelessWidget {
                         color: v == value ? Colors.transparent : idleBorder,
                       ),
                     ),
-                    child: Row(
+                    // Com letra grande, o ícone sobe e o rótulo ganha a largura toda.
+                    child: Flex(
+                      direction: largeText ? Axis.vertical : Axis.horizontal,
+                      mainAxisSize: largeText ? MainAxisSize.min : MainAxisSize.max,
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         ArahMaterialSymbol(symbol,
                             size: 17,
                             color: v == value ? tone.color : colors.onSurfaceVariant,
                             fill: v == value ? 1 : 0),
-                        const SizedBox(width: 7),
+                        const SizedBox(width: 7, height: 4),
                         Flexible(
-                          child: Text(
-                            label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: context.type.body.withWeight(FontWeight.w500).copyWith(
-                                color: v == value ? tone.color : colors.onSurfaceVariant),
+                          // Se nem assim couber, o rótulo encolhe em vez de terminar em "...".
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              label,
+                              maxLines: 1,
+                              style: context.type.body.withWeight(FontWeight.w500).copyWith(
+                                  color: v == value ? tone.color : colors.onSurfaceVariant),
+                            ),
                           ),
                         ),
                       ],
@@ -480,8 +505,8 @@ class ArahAvatar extends StatelessWidget {
   }
 }
 
-/// Serviço no hub (`ServicesHubScreen` do UI kit): ícone, situação ("No ar" /
-/// "Em breve"), nome e fase do roadmap.
+/// Serviço no hub (`ServicesHubScreen` do UI kit): ícone, nome e, só quando ainda
+/// não funciona, o selo "Em breve" com a fase do roadmap.
 class ArahServiceTile extends StatelessWidget {
   const ArahServiceTile({
     super.key,
@@ -507,7 +532,7 @@ class ArahServiceTile extends StatelessWidget {
     final colors = context.appColors;
     return Semantics(
       button: true,
-      label: [label, statusLabel, if (phase != null) phase!].join(', '),
+      label: [label, if (!live) statusLabel, if (phase != null) phase!].join(', '),
       onTap: onTap,
       excludeSemantics: true,
       child: ArahCard(
@@ -534,11 +559,7 @@ class ArahServiceTile extends StatelessWidget {
                   ),
                 ),
                 const Spacer(),
-                ArahBadge(
-                  statusLabel,
-                  tone: live ? ArahTone.canopy : ArahTone.alert,
-                  symbol: live ? 'check' : null,
-                ),
+                if (!live) ArahBadge(statusLabel, tone: ArahTone.alert),
               ],
             ),
             const SizedBox(height: 9),

@@ -22,6 +22,6 @@ test('onboarding enters the neighborhood from the location straight to the feed'
   await expect(appShell).not.toContainText('Escolha seu território');
   await expect(appShell).toContainText('Você é visitante de Camburi');
   await expect(appShell).toContainText(
-    'Confirme residência para ver posts e votar.',
+    'Confirme residência para votar e ver tudo.',
   );
 });

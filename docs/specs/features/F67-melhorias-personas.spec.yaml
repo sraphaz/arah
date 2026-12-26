@@ -53,9 +53,10 @@ acceptance:
     status: covered
     covered_by: "frontend/arah.app/test/features/territories/join_territory_screen_test.dart"
   - id: AC-F67-9
-    when: "Quando alguém sem conta abre o link de um projeto público"
+    when: "Quando alguém sem conta abre o link de um projeto que a organização tornou público"
     then: "vê uma página de leitura com imagem, texto e o que falta, com \"Participar no Arah\"; não aparecem participantes, comentários nem localização exata"
-    status: pending
+    status: covered
+    covered_by: "FullyQualifiedName~PublicPage_OnlyExistsWhenTheOrganizerTurnsItOn"
   - id: AC-F67-10
     when: "Quando a pessoa busca um lugar por nome ou categoria"
     then: "a busca traz os lugares do mapa e abre o ponto escolhido; sem resultado, oferece pedir aos vizinhos ou sugerir o lugar"

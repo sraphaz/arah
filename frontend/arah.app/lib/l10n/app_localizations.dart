@@ -14581,6 +14581,48 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Este produto não está mais à venda.'**
   String get productLinkMissing;
+
+  /// No description provided for @projectPublicOff.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mostrar para quem não tem conta'**
+  String get projectPublicOff;
+
+  /// No description provided for @projectPublicOffHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cria uma página que qualquer pessoa com o link pode ler.'**
+  String get projectPublicOffHint;
+
+  /// No description provided for @projectPublicOn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Página pública ligada'**
+  String get projectPublicOn;
+
+  /// No description provided for @projectPublicOnHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem tem o link vê o projeto sem conta. Toque para desligar.'**
+  String get projectPublicOnHint;
+
+  /// No description provided for @projectPublicConfirmTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir uma página pública?'**
+  String get projectPublicConfirmTitle;
+
+  /// No description provided for @projectPublicConfirmBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Qualquer pessoa com o link vai ver o título, o objetivo, a foto de capa, as etapas e o que falta. Nomes de participantes, ofertas e o local não aparecem. Confira se o texto e a foto podem ser vistos por todo mundo.'**
+  String get projectPublicConfirmBody;
+
+  /// No description provided for @projectPublicConfirmAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir página'**
+  String get projectPublicConfirmAction;
 }
 
 class _AppLocalizationsDelegate

@@ -118,6 +118,9 @@ String initialLocationFor(Uri base) {
   switch (first) {
     case 'orders':
       return '/marketplace';
+    // Página pública num site que ainda não encaminha /p para o servidor: abre o projeto no app.
+    case 'p' when segments.length == 3 && segments[1] == 'projects':
+      return '/projects/${segments[2]}';
     case 'events' ||
           'alerts' ||
           'marketplace' ||

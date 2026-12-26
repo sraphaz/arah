@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Página pública do projeto (FASE67) (2026-12-26)
+
+- A organização pode abrir uma página do projeto para quem não tem conta: título, objetivo, foto, etapas e o que falta, com "Participar no Arah". Vem desligada e pede confirmação. Participantes, ofertas e local não aparecem, e a página não entra em buscador.
+- `GET /p/projects/{id}` (HTML), `PUT`/`DELETE /api/v1/projects/{id}/public-page`. Migração `AddProjectIsPublic`.
+- O site publicado precisa ser atualizado com `deploy-web-hosting.py`, que passa a encaminhar `/p/**` para a API.
+
 ### Adicionado — Convite, links e busca de lugares (FASE67) (2026-12-26)
 
 - "Convidar vizinhos" durante a fundação e o botão de compartilhar em posts, eventos, projetos e produtos mandam um link que abre o Arah no território e no conteúdo certos. Quem precisa entrar na conta volta para o link depois. Post só de moradores não tem link.

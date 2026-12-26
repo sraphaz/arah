@@ -3017,5 +3017,12 @@
   "productNoPhotoBody": "Produtos com foto aparecem primeiro no Mercado e ajudam quem compra a decidir.",
   "productNoPhotoAdd": "Adicionar foto",
   "productNoPhotoPublish": "Publicar assim",
-  "productLinkMissing": "Este produto não está mais à venda."
+  "productLinkMissing": "Este produto não está mais à venda.",
+  "projectPublicOff": "Mostrar para quem não tem conta",
+  "projectPublicOffHint": "Cria uma página que qualquer pessoa com o link pode ler.",
+  "projectPublicOn": "Página pública ligada",
+  "projectPublicOnHint": "Quem tem o link vê o projeto sem conta. Toque para desligar.",
+  "projectPublicConfirmTitle": "Abrir uma página pública?",
+  "projectPublicConfirmBody": "Qualquer pessoa com o link vai ver o título, o objetivo, a foto de capa, as etapas e o que falta. Nomes de participantes, ofertas e o local não aparecem. Confira se o texto e a foto podem ser vistos por todo mundo.",
+  "projectPublicConfirmAction": "Abrir página"
 }

@@ -26,6 +26,12 @@ void main() {
     expect(safeAppPath('/projects/p1'), '/projects/p1');
   });
 
+  test('AC-F67-9: a página pública tem endereço próprio e, sem o encaminhamento, abre no app', () {
+    final link = publicProjectLink('p1', origin: 'https://app.example');
+    expect(link, 'https://app.example/p/projects/p1');
+    expect(initialLocationFor(Uri.parse(link)), '/projects/p1');
+  });
+
   test('o destino guardado volta uma vez só', () {
     final pending = PendingLink()..keep('/projects/p1');
     expect(pending.isEmpty, isFalse);

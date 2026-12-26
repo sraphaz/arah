@@ -7911,4 +7911,25 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get productLinkMissing => 'Este produto não está mais à venda.';
+
+  @override
+  String get projectPublicOff => 'Mostrar para quem não tem conta';
+
+  @override
+  String get projectPublicOffHint => 'Cria uma página que qualquer pessoa com o link pode ler.';
+
+  @override
+  String get projectPublicOn => 'Página pública ligada';
+
+  @override
+  String get projectPublicOnHint => 'Quem tem o link vê o projeto sem conta. Toque para desligar.';
+
+  @override
+  String get projectPublicConfirmTitle => 'Abrir uma página pública?';
+
+  @override
+  String get projectPublicConfirmBody => 'Qualquer pessoa com o link vai ver o título, o objetivo, a foto de capa, as etapas e o que falta. Nomes de participantes, ofertas e o local não aparecem. Confira se o texto e a foto podem ser vistos por todo mundo.';
+
+  @override
+  String get projectPublicConfirmAction => 'Abrir página';
 }

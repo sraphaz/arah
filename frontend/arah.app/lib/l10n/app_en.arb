@@ -2724,5 +2724,12 @@
   "productNoPhotoBody": "Products with a photo appear first in the Market and help buyers decide.",
   "productNoPhotoAdd": "Add photo",
   "productNoPhotoPublish": "Publish anyway",
-  "productLinkMissing": "This product is no longer for sale."
+  "productLinkMissing": "This product is no longer for sale.",
+  "projectPublicOff": "Show to people without an account",
+  "projectPublicOffHint": "Creates a page anyone with the link can read.",
+  "projectPublicOn": "Public page is on",
+  "projectPublicOnHint": "Anyone with the link sees the project. Tap to turn it off.",
+  "projectPublicConfirmTitle": "Open a public page?",
+  "projectPublicConfirmBody": "Anyone with the link will see the title, goal, cover photo, steps and what is missing. Participants, offers and location are not shown. Check that the text and photo can be seen by everyone.",
+  "projectPublicConfirmAction": "Open page"
 }

@@ -119,6 +119,17 @@ class _StayDetailScreenState extends ConsumerState<StayDetailScreen> {
               ),
             ),
           ),
+          if (l.amenities.isNotEmpty) ...[
+            ArahEyebrow(l10n.stayAmenitiesTitle),
+            Wrap(
+              spacing: ArahSpace.xs,
+              runSpacing: ArahSpace.xs,
+              children: [
+                for (final amenity in StayAmenity.values)
+                  if (l.amenities.contains(amenity)) ArahBadge(stayAmenityLabel(l10n, amenity), tone: ArahTone.water),
+              ],
+            ),
+          ],
           if (l.houseRules.isNotEmpty) ...[
             ArahEyebrow(l10n.stayRules),
             Text(l.houseRules, style: context.type.body),

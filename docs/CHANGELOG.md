@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — App abre mesmo sem o Firebase (2026-12-26)
+
+- No navegador, com os scripts do Firebase bloqueados (bloqueador de conteúdo ou rede restrita), o app ficava em tela branca. Agora espera até 5 segundos e abre: o login por e-mail funciona, e o com Google volta quando o Firebase responder.
+
 ### Adicionado — Hospedagem: comodidades com filtro, no app (FASE18) (2026-12-26)
 
 - Quem hospeda marca no anúncio o que o lugar tem, e o detalhe mostra. Ao editar, as que já estavam continuam marcadas.

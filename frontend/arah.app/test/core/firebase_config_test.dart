@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:arah_app/core/config/firebase_config.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -26,5 +28,19 @@ void main() {
     expect(options.authDomain, 'arah-piloto.firebaseapp.com');
     expect(FirebaseConfig.fromInitJson({'apiKey': 'k', 'projectId': 'p'}), isNull);
     expect(FirebaseConfig.fromInitJson('não é json'), isNull);
+  });
+
+  test('o app não espera para sempre por um Firebase que não responde nem cai com o erro dele', () async {
+    await FirebaseConfig.start(() => Completer<void>().future, limit: const Duration(milliseconds: 10));
+    await FirebaseConfig.start(() async => throw StateError('sem configuração'));
+  });
+
+  test('com o Firebase respondendo, o app espera ele iniciar', () async {
+    var started = false;
+    await FirebaseConfig.start(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      started = true;
+    });
+    expect(started, isTrue);
   });
 }

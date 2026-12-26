@@ -16,6 +16,17 @@ class FirebaseConfig {
   static const iosBundleId = String.fromEnvironment('FIREBASE_IOS_BUNDLE_ID', defaultValue: 'com.arah.arahApp');
   static const authDomain = String.fromEnvironment('FIREBASE_AUTH_DOMAIN');
 
+  /// Espera o Firebase iniciar só até [limit]: ele serve ao login com Google e ao push, e o app funciona sem ele. No
+  /// navegador, com os scripts bloqueados, `initializeApp` nunca responde, e esperar deixava a tela em branco. Se
+  /// ele terminar depois, passa a valer dali em diante.
+  static Future<void> start(Future<void> Function() initialize, {Duration limit = const Duration(seconds: 5)}) async {
+    try {
+      await initialize().timeout(limit);
+    } catch (_) {
+      // Não configurado (ex.: web sem options, google-services.json ausente) ou sem resposta a tempo.
+    }
+  }
+
   /// Opções para a plataforma atual, ou null quando o build não trouxe a configuração (o app tenta
   /// os arquivos padrão da plataforma, se existirem).
   static FirebaseOptions? currentPlatform() {

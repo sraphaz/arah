@@ -203,7 +203,8 @@ public sealed class AccountDeletionCommunityTests
             }
 
             listingId = Ok(await stays.CreateListingAsync(s.Leaving, s.TerritoryId,
-                new StayListingInput("Quarto", "Com janela", StayKind.PrivateRoom, 2, 10000, 1, null, StayListingStatus.Active), ct)).Listing.Id;
+                new StayListingInput("Quarto", "Com janela", StayKind.PrivateRoom, 2, 10000, 1, null, StayListingStatus.Active,
+                    Amenities: StayAmenities.Wifi), ct)).Listing.Id;
             Ok(await stays.SetLocationAsync(s.Leaving, listingId, new StayPointInput(-23.76, -45.63, 500), ct));
             Ok(await stays.BlockDatesAsync(s.Leaving, listingId, Today.AddDays(20), Today.AddDays(25), ct));
             var neighborListing = Ok(await stays.CreateListingAsync(s.Neighbor, s.TerritoryId,
@@ -233,6 +234,7 @@ public sealed class AccountDeletionCommunityTests
             Assert.Equal(-45.63, community.GetProperty("stayListings")[0].GetProperty("longitude").GetDouble());
             Assert.Equal(500, community.GetProperty("stayListings")[0].GetProperty("regionRadiusMeters").GetInt32());
             Assert.InRange(community.GetProperty("stayListings")[0].GetProperty("regionLatitude").GetDouble(), -23.77, -23.75);
+            Assert.Equal("Wifi", Assert.Single(community.GetProperty("stayListings")[0].GetProperty("amenities").EnumerateArray()).GetString());
             var blocked = Assert.Single(community.GetProperty("stayListings")[0].GetProperty("blocks").EnumerateArray());
             Assert.Equal(Today.AddDays(20).ToString("yyyy-MM-dd"), blocked.GetProperty("from").GetString());
             Assert.Equal(1, community.GetProperty("stayRequests").GetArrayLength());

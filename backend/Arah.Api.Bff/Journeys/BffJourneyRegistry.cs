@@ -112,7 +112,7 @@ public static class BffJourneyRegistry
     public const string Projects = "projects";
     /// <summary>Compra coletiva (api/v1/group-buys): entrar, sair, fechar e cancelar.</summary>
     public const string GroupBuys = "group-buys";
-    /// <summary>Hospedagem (api/v1/stays): anunciar, marcar no mapa, buscar por área, datas e pessoas, pedir estadia, aceitar, recusar e cancelar.</summary>
+    /// <summary>Hospedagem (api/v1/stays): anunciar, marcar no mapa, buscar por área, datas, pessoas e comodidades, pedir estadia, aceitar, recusar e cancelar.</summary>
     public const string Stays = "stays";
 
     /// <summary>Jornada da inteligência territorial (TI-3): alertas com fonte, detalhe com linha do tempo, atualizações da curadoria.</summary>

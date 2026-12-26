@@ -128,6 +128,35 @@ public sealed class StaysApiTests
         Assert.Null((await (await hostClient.DeleteAsync($"{url}/location")).Content.ReadFromJsonAsync<StayListingResponse>())!.Location);
     }
 
+    // AC-F18-19
+    [Fact]
+    public async Task Amenities_GoInAndOutByName_AndFilterTheList()
+    {
+        using var factory = new ApiFactory();
+        using var client = factory.CreateClient();
+        var territoryId = Guid.NewGuid();
+        await JoinAsync(factory, client, territoryId, "stay-amenities-host", MembershipRole.Resident);
+        var listing = new StayListingRequest(territoryId, "Casa caiçara", null, "WholeHome", 4, 18_000, 1, null, null);
+        var list = $"api/v1/stays?territoryId={territoryId}";
+
+        var created = (await (await client.PostAsJsonAsync("api/v1/stays", listing with { Amenities = new[] { "petsAllowed", "Wifi", "Wifi" } }))
+            .Content.ReadFromJsonAsync<StayListingResponse>())!;
+        var expected = new[] { "Wifi", "PetsAllowed" };
+        Assert.Equal(expected, created.Amenities);
+        // Um app antigo não manda o campo: a edição não apaga o que já estava marcado.
+        var edited = await client.PutAsJsonAsync($"api/v1/stays/{created.Id}", listing with { Title = "Casa azul" });
+        Assert.Equal(expected, (await edited.Content.ReadFromJsonAsync<StayListingResponse>())!.Amenities);
+
+        Assert.Equal(expected, Assert.Single((await client.GetFromJsonAsync<ListStayListingsResponse>($"{list}&amenities=Wifi,PetsAllowed"))!.Items).Amenities);
+        Assert.Empty((await client.GetFromJsonAsync<ListStayListingsResponse>($"{list}&amenities=Wifi,Kitchen"))!.Items);
+        foreach (var unknown in new[] { "Piscina", "1", "None" })
+        {
+            Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync($"{list}&amenities={unknown}")).StatusCode);
+            Assert.Equal(HttpStatusCode.BadRequest,
+                (await client.PostAsJsonAsync("api/v1/stays", listing with { Amenities = new[] { unknown } })).StatusCode);
+        }
+    }
+
     private static async Task JoinAsync(ApiFactory factory, HttpClient client, Guid territoryId, string externalId, MembershipRole role)
     {
         var login = await AuthTestHelper.LoginAndGetResponseAsync(client, "google", externalId);

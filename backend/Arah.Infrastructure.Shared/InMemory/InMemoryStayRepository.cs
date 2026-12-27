@@ -71,15 +71,14 @@ public sealed class InMemoryStayRepository : IStayRepository
         return Task.CompletedTask;
     }
 
-    public Task UpdateListingAsync(StayListing listing, CancellationToken cancellationToken)
+    public Task<StayListing?> UpdateListingAsync(Guid listingId, Action<StayListing> edit, CancellationToken cancellationToken)
     {
         lock (Gate)
         {
-            _store.StayListings.RemoveAll(l => l.Id == listing.Id);
-            _store.StayListings.Add(listing);
+            var listing = _store.StayListings.FirstOrDefault(l => l.Id == listingId);
+            if (listing is not null) edit(listing);
+            return Task.FromResult(listing);
         }
-
-        return Task.CompletedTask;
     }
 
     public Task<IReadOnlyList<StayListing>> ListActiveAsync(
@@ -220,7 +219,8 @@ public sealed class InMemoryStayRepository : IStayRepository
     public Task<StayChange> TryCreateRequestAsync(
         StayRequest request,
         Func<StayRequest, OutboxMessage?> buildNotification,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        Func<StayListing, bool>? booksInstantly = null)
     {
         lock (Gate)
         {
@@ -241,9 +241,10 @@ public sealed class InMemoryStayRepository : IStayRepository
                 return Task.FromResult(new StayChange(StayChangeOutcome.AlreadyPending, null));
             }
 
-            _store.StayRequests.Add(request);
+            var created = booksInstantly?.Invoke(listing) == true ? request.AsAccepted() : request;
+            _store.StayRequests.Add(created);
             // Sem outbox neste repositório: o serviço enfileira o aviso.
-            return Task.FromResult(new StayChange(StayChangeOutcome.Done, buildNotification(request)));
+            return Task.FromResult(new StayChange(StayChangeOutcome.Done, buildNotification(created)));
         }
     }
 

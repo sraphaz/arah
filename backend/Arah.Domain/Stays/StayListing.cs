@@ -314,6 +314,11 @@ public sealed class StayRequest
     public int Nights => CheckOut.DayNumber - CheckIn.DayNumber;
     public long TotalCents => Nights * NightlyPriceCents + CleaningFeeCents;
 
+    /// <summary>O mesmo pedido, já aceito (reserva automática). Uma cópia: gravar de novo decide de novo.</summary>
+    public StayRequest AsAccepted() =>
+        new(Id, ListingId, TerritoryId, HostUserId, GuestUserId, CheckIn, CheckOut, Guests, Message, NightlyPriceCents,
+            StayRequestStatus.Accepted, CreatedAtUtc, UpdatedAtUtc, CleaningFeeCents);
+
     /// <summary>
     /// Instruções de chegada liberadas para o hóspede: estadia aceita, a partir de 2 dias antes da
     /// entrada e até a saída.

@@ -55,6 +55,8 @@ StayListing _listing({
   Set<StayAmenity> amenities = const {},
   bool favorite = false,
   StayRating? rating,
+  int? weekPrice,
+  int? monthPrice,
 }) =>
     StayListing(
       id: 'l1',
@@ -76,6 +78,8 @@ StayListing _listing({
       amenities: amenities,
       isFavorite: favorite,
       rating: rating,
+      weekPriceCents: weekPrice,
+      monthPriceCents: monthPrice,
     );
 
 StayRequest _request({
@@ -124,6 +128,9 @@ class _FakeRepo implements StaysRepository {
   final areas = <StayArea>[];
   final searches = <StaySearch>[];
   Set<StayAmenity>? savedAmenities;
+
+  /// Os preços de semana e de mês do último anúncio salvo.
+  (int?, int?)? savedLongStay;
   final favoriteIds = <String>{};
   ApiException? favoriteError;
 
@@ -246,8 +253,11 @@ class _FakeRepo implements StaysRepository {
     bool instantBook = false,
     String? checkInInstructions,
     Set<StayAmenity>? amenities,
+    int? weekPriceCents,
+    int? monthPriceCents,
   }) async {
     savedAmenities = amenities;
+    savedLongStay = (weekPriceCents, monthPriceCents);
     calls.add('save:$title:${kind.api}:$maxGuests:$nightlyPriceCents:$minNights:$cleaningFeeCents:$instantBook');
     return _listing(host: true);
   }
@@ -945,6 +955,85 @@ void main() {
       await tester.pumpWidget(_app(repo, const StaysScreen()));
       await tester.pumpAndSettle();
       expect(find.text('5,0 · 1 avaliação'), findsOneWidget);
+    });
+  });
+
+  group('AC-F18-26: preço para semana e mês', () {
+    void tallScreen(WidgetTester tester) {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+    }
+
+    Finder field(String label) => find.widgetWithText(TextField, label);
+    const week = 'Preço por noite, 7 noites ou mais (opcional)';
+    const month = 'Preço por noite, 28 noites ou mais (opcional)';
+
+    Future<void> openForm(WidgetTester tester, _FakeRepo repo, {StayListing? listing}) async {
+      tallScreen(tester);
+      await tester.pumpWidget(_app(repo, Scaffold(body: StayListingSheet(territoryId: 't1', listing: listing))));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> save(WidgetTester tester) async {
+      final button = find.text('Salvar alterações');
+      await tester.ensureVisible(button);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+    }
+
+    test('o total usa o menor preço que se aplica', () {
+      final listing = _listing(weekPrice: 15000, monthPrice: 11000, cleaning: 6000);
+      expect(listing.totalFor(6), 6 * 18000 + 6000);
+      expect(listing.totalFor(7), 7 * 15000 + 6000);
+      expect(listing.totalFor(28), 28 * 11000 + 6000);
+      expect(_listing(weekPrice: 20000).totalFor(7), 7 * 18000);
+      expect(StayListing.fromJson({'id': 'l1', 'weekNightlyPriceCents': 15000})!.weekPriceCents, 15000);
+      expect(StayListing.fromJson({'id': 'l1', 'weekNightlyPriceCents': null})!.weekPriceCents, isNull);
+    });
+
+    testWidgets('o detalhe mostra os preços', (tester) async {
+      tallScreen(tester);
+      await tester.pumpWidget(_app(_FakeRepo(listings: [_listing(weekPrice: 15000)]), const StayDetailScreen(listingId: 'l1')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('a partir de 7 noites'), findsOneWidget);
+      expect(find.textContaining('a partir de 28 noites'), findsNothing);
+    });
+
+    testWidgets('a reserva de uma semana entra com o preço da semana', (tester) async {
+      final listing = _listing(minNights: 7, weekPrice: 15000);
+      await tester.pumpWidget(_app(_FakeRepo(), StayRequestJourney(listing: listing, today: DateTime(2027, 6, 1))));
+      await tester.pumpAndSettle();
+      for (var step = 0; step < 2; step++) {
+        await tester.tap(find.text('Continuar'));
+        await tester.pumpAndSettle();
+      }
+      expect(find.textContaining(RegExp(r'^7 × R\$\s150$')), findsOneWidget);
+      expect(find.textContaining(RegExp(r'^R\$\s1\.050$')), findsOneWidget);
+    });
+
+    testWidgets('ao editar, só manda o preço que mudou, e campo vazio tira', (tester) async {
+      final repo = _FakeRepo();
+      final listing = _listing(host: true, weekPrice: 15000, monthPrice: 11000);
+      await openForm(tester, repo, listing: listing);
+      await save(tester);
+      expect(repo.savedLongStay, (null, null));
+
+      await tester.pumpWidget(const SizedBox());
+      await openForm(tester, repo, listing: listing);
+      await tester.enterText(field(week), '140');
+      await tester.enterText(field(month), '');
+      await save(tester);
+      expect(repo.savedLongStay, (14000, 0));
+    });
+
+    testWidgets('preço de semana maior que a diária não é salvo', (tester) async {
+      final repo = _FakeRepo();
+      await openForm(tester, repo, listing: _listing(host: true));
+      await tester.enterText(field(week), '180');
+      await save(tester);
+      expect(repo.savedLongStay, isNull);
+      expect(find.textContaining('precisa ser menor'), findsOneWidget);
     });
   });
 

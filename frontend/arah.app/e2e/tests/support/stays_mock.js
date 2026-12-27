@@ -22,7 +22,7 @@ const near = (latitude, longitude, radiusMeters, isExact = false) => ({ latitude
 
 const LISTINGS = [
   listing('h1', 'Dona Marta', { kind: 'WholeHome', title: 'Casa caiçara à beira-mar', maxGuests: 4, nightlyPriceCents: 18000, minNights: 2, cleaningFeeCents: 6000, amenities: ['Wifi', 'Kitchen', 'PetsAllowed', 'StepFreeAccess'], location: near(-23.7655, -45.6315, 500) }),
-  listing('h2', 'Seu Tião', { kind: 'Camping', title: 'Camping na mata', maxGuests: 6, nightlyPriceCents: 4000, instantBook: true, isFavorite: true, rating: { average: 4.67, count: 3 }, amenities: ['PetsAllowed', 'Parking'], location: near(-23.7568, -45.6448, 900) }),
+  listing('h2', 'Seu Tião', { kind: 'Camping', title: 'Camping na mata', maxGuests: 6, nightlyPriceCents: 4000, weekNightlyPriceCents: 3500, monthNightlyPriceCents: 2800, instantBook: true, isFavorite: true, rating: { average: 4.67, count: 3 }, amenities: ['PetsAllowed', 'Parking'], location: near(-23.7568, -45.6448, 900) }),
 ];
 
 // Minha hospedagem: uma estadia aceita e um período que bloqueei.
@@ -32,6 +32,7 @@ const MY_LISTING = listing('h3', 'Ana Ribeiro', {
   description: 'Café da manhã com frutas do quintal.',
   maxGuests: 2,
   nightlyPriceCents: 9000,
+  weekNightlyPriceCents: 7500,
   isHost: true,
   amenities: ['Wifi', 'WashingMachine'],
   location: near(-23.7602, -45.6381, 500, true),

@@ -41,13 +41,11 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
   late final _title = TextEditingController(text: widget.listing?.title);
   late final _description = TextEditingController(text: widget.listing?.description);
   late final _rules = TextEditingController(text: widget.listing?.houseRules);
-  late final _price = TextEditingController(
-    text: widget.listing == null ? '' : (widget.listing!.nightlyPriceCents / 100).toStringAsFixed(2).replaceAll('.', ','),
-  );
+  late final _price = TextEditingController(text: _amountText(widget.listing?.nightlyPriceCents));
+  late final _weekPrice = TextEditingController(text: _amountText(widget.listing?.weekPriceCents));
+  late final _monthPrice = TextEditingController(text: _amountText(widget.listing?.monthPriceCents));
   late final _cleaning = TextEditingController(
-    text: (widget.listing?.cleaningFeeCents ?? 0) == 0
-        ? ''
-        : (widget.listing!.cleaningFeeCents / 100).toStringAsFixed(2).replaceAll('.', ','),
+    text: (widget.listing?.cleaningFeeCents ?? 0) == 0 ? '' : _amountText(widget.listing!.cleaningFeeCents),
   );
   late final _instructions = TextEditingController(text: widget.listing?.checkInInstructions);
   late bool _instant = widget.listing?.instantBook ?? false;
@@ -60,9 +58,14 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
   bool _placeChanged = false;
   bool _saving = false;
 
+  static String _amountText(int? cents) => cents == null ? '' : (cents / 100).toStringAsFixed(2).replaceAll('.', ',');
+
+  /// O valor de um campo opcional: vazio é 0; null quando não dá para entender.
+  static int? _optionalCents(TextEditingController field) => field.text.trim().isEmpty ? 0 : parseCents(field.text);
+
   @override
   void dispose() {
-    for (final c in [_title, _description, _rules, _price, _cleaning, _instructions]) {
+    for (final c in [_title, _description, _rules, _price, _weekPrice, _monthPrice, _cleaning, _instructions]) {
       c.dispose();
     }
     _media.dispose();
@@ -81,9 +84,14 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context)!;
     final price = parseCents(_price.text);
-    final cleaning = _cleaning.text.trim().isEmpty ? 0 : parseCents(_cleaning.text);
-    if (_title.text.trim().isEmpty || price == null || cleaning == null) {
+    final cleaning = _optionalCents(_cleaning);
+    final (week, month) = (_optionalCents(_weekPrice), _optionalCents(_monthPrice));
+    if (_title.text.trim().isEmpty || price == null || cleaning == null || week == null || month == null) {
       showErrorSnackBar(context, l10n.stayInvalidForm);
+      return;
+    }
+    if ([week, month].any((long) => long > 0 && long >= price)) {
+      showErrorSnackBar(context, l10n.stayLongStayInvalid);
       return;
     }
     setState(() => _saving = true);
@@ -104,6 +112,8 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
             checkInInstructions: _instructions.text,
             // Só se mudou aqui: senão, uma cópia velha apagaria o que foi marcado noutro aparelho.
             amenities: setEquals(_amenities, widget.listing?.amenities ?? const {}) ? null : _amenities,
+            weekPriceCents: week == (widget.listing?.weekPriceCents ?? 0) ? null : week,
+            monthPriceCents: month == (widget.listing?.monthPriceCents ?? 0) ? null : month,
           );
       // O lugar e as fotos vão depois do anúncio salvo; se falharem, o anúncio fica e a pessoa é avisada.
       var placeFailed = false;
@@ -185,6 +195,18 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
                 enabled: !_saving,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(labelText: l10n.stayPriceLabel, prefixText: 'R\$ '),
+              ),
+              TextField(
+                controller: _weekPrice,
+                enabled: !_saving,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(labelText: l10n.stayWeekPriceLabel, prefixText: 'R\$ '),
+              ),
+              TextField(
+                controller: _monthPrice,
+                enabled: !_saving,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(labelText: l10n.stayMonthPriceLabel, prefixText: 'R\$ ', helperText: l10n.stayLongStayHint),
               ),
               TextField(
                 controller: _cleaning,

@@ -252,6 +252,29 @@ class StayCard extends StatelessWidget {
   }
 }
 
+/// Os preços para quem fica uma semana ou um mês, quando são menores que a diária.
+class StayLongStayPrices extends StatelessWidget {
+  const StayLongStayPrices({super.key, required this.listing});
+
+  final StayListing listing;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (nights, price) in [
+          (StayListing.weekNights, listing.weekPriceCents),
+          (StayListing.monthNights, listing.monthPriceCents),
+        ])
+          if (price != null && price < listing.nightlyPriceCents)
+            Text(l10n.stayPriceFromNights(stayPrice(context, price), '$nights'), style: context.type.caption),
+      ],
+    );
+  }
+}
+
 /// A nota da hospedagem: estrelas, média e quantas avaliações ("4,8 · 12 avaliações").
 class StayRatingStars extends StatelessWidget {
   const StayRatingStars({super.key, required this.rating});

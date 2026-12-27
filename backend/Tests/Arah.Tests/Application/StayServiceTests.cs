@@ -619,6 +619,36 @@ public sealed class StayServiceTests
         Assert.Equal(StayAmenities.None, (await EditAsync(StayAmenities.None)).Value!.Listing.Amenities);
     }
 
+    // AC-F18-25
+    [Fact]
+    public async Task LongStay_IsAskedAtItsPrice_AndKeepsItWhenTheListingChanges()
+    {
+        var f = Create();
+        var host = await MemberAsync(f, MembershipRole.Resident);
+        var (ana, bia) = (await MemberAsync(f, MembershipRole.Visitor), await MemberAsync(f, MembershipRole.Visitor));
+        var listing = await HostAsync(f, host, Input() with { WeekNightlyPriceCents = 15_000, MonthNightlyPriceCents = 11_000 });
+        async Task<StayRequest> AskAsync(Guid guest, int inDays, int nights) => (await f.Service.RequestAsync(
+            guest, listing.Id, Today.AddDays(inDays), Today.AddDays(inDays + nights), 1, null, CancellationToken.None)).Value!.Request;
+
+        Assert.Equal(7 * 15_000, (await AskAsync(ana, 10, 7)).TotalCents);
+        var month = await AskAsync(bia, 30, 28);
+        Assert.Equal(11_000, month.NightlyPriceCents);
+
+        // Um app antigo edita sem mandar os preços: ficam. Zero tira só aquele.
+        async Task<StayListing> EditAsync(long? week, long? month) => (await f.Service.UpdateListingAsync(host, listing.Id,
+            Input() with { WeekNightlyPriceCents = week, MonthNightlyPriceCents = month }, CancellationToken.None)).Value!.Listing;
+        Assert.Equal(new StayLongStayPrices(15_000, 11_000), (await EditAsync(null, null)).LongStayPrices);
+        Assert.Equal(new StayLongStayPrices(15_000, null), (await EditAsync(null, 0)).LongStayPrices);
+        Assert.Equal(11_000, (await f.Service.GetRequestAsync(bia, month.Id, CancellationToken.None)).Value!.Request.NightlyPriceCents);
+
+        foreach (var price in new[] { 18_000L, 20_000L, -1L })
+        {
+            var wrong = Input() with { WeekNightlyPriceCents = price };
+            Assert.Equal(CommunityError.Invalid, (await f.Service.UpdateListingAsync(host, listing.Id, wrong, CancellationToken.None)).Error);
+            Assert.Equal(CommunityError.Invalid, (await f.Service.CreateListingAsync(host, f.TerritoryId, wrong, CancellationToken.None)).Error);
+        }
+    }
+
     [Fact]
     public async Task Requests_AreRefusedForThePastTooFarAheadOrAPausedStay()
     {

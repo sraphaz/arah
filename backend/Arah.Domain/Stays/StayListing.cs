@@ -60,7 +60,8 @@ public sealed class StayListing
         bool instantBook = false,
         string? checkInInstructions = null,
         StayLocation? location = null,
-        StayAmenities amenities = StayAmenities.None)
+        StayAmenities amenities = StayAmenities.None,
+        StayLongStayPrices? longStayPrices = null)
     {
         if (id == Guid.Empty) throw new ArgumentException("Id is required.", nameof(id));
         if (territoryId == Guid.Empty) throw new ArgumentException("Territory is required.", nameof(territoryId));
@@ -72,7 +73,7 @@ public sealed class StayListing
         CreatedAtUtc = createdAtUtc;
         Location = location;
         Update(title, description, kind, maxGuests, nightlyPriceCents, minNights, houseRules, status, updatedAtUtc,
-            cleaningFeeCents, instantBook, checkInInstructions, amenities);
+            cleaningFeeCents, instantBook, checkInInstructions, amenities, longStayPrices);
     }
 
     public Guid Id { get; }
@@ -87,6 +88,9 @@ public sealed class StayListing
 
     /// <summary>Preço por noite em centavos de real.</summary>
     public long NightlyPriceCents { get; private set; }
+
+    /// <summary>Preços por noite para quem fica uma semana ou um mês.</summary>
+    public StayLongStayPrices LongStayPrices { get; private set; } = StayLongStayPrices.None;
 
     /// <summary>Mínimo de noites por estadia.</summary>
     public int MinNights { get; private set; }
@@ -122,6 +126,9 @@ public sealed class StayListing
         UpdatedAtUtc = updatedAtUtc;
     }
 
+    /// <summary>O preço da noite numa estadia de <paramref name="nights"/> noites.</summary>
+    public long NightlyPriceFor(int nights) => LongStayPrices.NightlyFor(nights, NightlyPriceCents);
+
     /// <summary>Pausa ou reativa sem mexer no resto.</summary>
     public void SetStatus(StayListingStatus status, DateTime updatedAtUtc)
     {
@@ -132,8 +139,8 @@ public sealed class StayListing
     }
 
     /// <summary>
-    /// Troca os dados da hospedagem (validando tudo de novo). Sem <paramref name="amenities"/>, ficam as que já estavam:
-    /// um app antigo, que não as conhece, edita o resto sem apagá-las.
+    /// Troca os dados da hospedagem (validando tudo de novo). Sem <paramref name="amenities"/> ou
+    /// <paramref name="longStayPrices"/>, fica o que já estava: um app antigo, que não os conhece, edita o resto sem apagá-los.
     /// </summary>
     public void Update(
         string title,
@@ -148,7 +155,8 @@ public sealed class StayListing
         long cleaningFeeCents = 0,
         bool instantBook = false,
         string? checkInInstructions = null,
-        StayAmenities? amenities = null)
+        StayAmenities? amenities = null,
+        StayLongStayPrices? longStayPrices = null)
     {
         title = title?.Trim() ?? string.Empty;
         checkInInstructions = checkInInstructions?.Trim() ?? string.Empty;
@@ -188,6 +196,7 @@ public sealed class StayListing
         InstantBook = instantBook;
         CheckInInstructions = checkInInstructions;
         Amenities = amenities ?? Amenities;
+        LongStayPrices = longStayPrices ?? LongStayPrices;
         Status = status;
         UpdatedAtUtc = updatedAtUtc;
     }

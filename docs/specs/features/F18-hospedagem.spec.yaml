@@ -1,5 +1,5 @@
 id: F18-hospedagem
-version: "1.12.0"
+version: "1.13.0"
 title: "FASE18 — Hospedagem no território (1ª entrega: anunciar, pedir, aprovar)"
 owner: backend
 status: active
@@ -138,6 +138,12 @@ acceptance:
     then: "Avaliar aparece na viagem quando a API libera, com 1 a 5 estrelas e comentário opcional; sem estrelas não envia, e se o envio falha o texto continua ali; a nota aparece na lista e no detalhe, com os comentários; sem avaliação, nada aparece"
     status: manual
     evidence: "frontend/arah.app/test/features/stays/stays_test.dart, grupo AC-F18-24 (flutter test no job Flutter app), e os prints 28 e 29 das jornadas"
+  - id: AC-F18-25
+    when: "Quando quem hospeda dá um preço por noite para quem fica uma semana ou um mês"
+    then: "vale a partir de 7 e de 28 noites; cada preço é opcional e, ao ser informado, precisa ser menor que a diária (senão, 400); o pedido entra com o menor preço que se aplica e o guarda, mesmo se o anúncio mudar; editar sem mandar os preços (app antigo) mantém os que estavam, e 0 tira; eles entram na exportação de dados"
+    status: covered
+    covered_by: "FullyQualifiedName~StayLongStayPricesTests|FullyQualifiedName~StayServiceTests.LongStay_|FullyQualifiedName~StaysApiTests.LongStayPrices_|FullyQualifiedName~AccountDeletionCommunityTests"
+    evidence: "PostgresStayRepositoryTests.LongStayPrices_AreSavedAndRemoved, no passo Testes com Postgres do CI"
 
 harness:
   commands:

@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Hospedagem: preço para semana e mês, na API (FASE18) (2026-12-27)
+
+- Quem hospeda pode dar um preço por noite menor para quem fica 7 noites ou mais e outro para 28 ou mais (`weekNightlyPriceCents` e `monthNightlyPriceCents` ao anunciar e editar). Precisam ser menores que a diária; 0 tira; sem o campo, a edição mantém o que estava.
+- O pedido entra com o menor preço que se aplica e o guarda: mudar o anúncio depois não muda o combinado.
+- Migração `AddStayLongStayPrices`: duas colunas opcionais. Os preços entram na exportação de dados. A tela vem na próxima entrega.
+
 ### Adicionado — Hospedagem: avaliações, no app (FASE18) (2026-12-27)
 
 - Quem se hospedou toca em "Avaliar", em Reservas, escolhe de 1 a 5 estrelas e comenta, se quiser. Se o envio falha, o texto continua ali.

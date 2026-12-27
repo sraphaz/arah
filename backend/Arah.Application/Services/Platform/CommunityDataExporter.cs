@@ -97,7 +97,7 @@ public sealed class CommunityDataExporter
                     blocks.Select(b => new StayBlockExportData(b.From, b.To, b.CreatedAtUtc)).ToList(),
                     l.Location?.Latitude, l.Location?.Longitude, l.Location?.RadiusMeters,
                     l.Location?.RegionLatitude, l.Location?.RegionLongitude,
-                    StayAmenityNames.List(l.Amenities)));
+                    StayAmenityNames.List(l.Amenities), l.LongStayPrices.WeekCents, l.LongStayPrices.MonthCents));
             }
 
             foreach (var asHost in new[] { false, true })

@@ -186,6 +186,35 @@ public sealed class StaysApiTests
         Assert.Empty((await guestClient.GetFromJsonAsync<ListStayListingsResponse>(favorites))!.Items);
     }
 
+    // AC-F18-25
+    [Fact]
+    public async Task LongStayPrices_AreShown_AndSetThePriceOfTheRequest()
+    {
+        using var factory = new ApiFactory();
+        using var hostClient = factory.CreateClient();
+        using var guestClient = factory.CreateClient();
+        var territoryId = Guid.NewGuid();
+        await JoinAsync(factory, hostClient, territoryId, "stay-long-host", MembershipRole.Resident);
+        await JoinAsync(factory, guestClient, territoryId, "stay-long-guest", MembershipRole.Visitor);
+        var listing = new StayListingRequest(territoryId, "Casa caiçara", null, "WholeHome", 4, 18_000, 1, null, null,
+            WeekNightlyPriceCents: 15_000, MonthNightlyPriceCents: 11_000);
+        var created = (await (await hostClient.PostAsJsonAsync("api/v1/stays", listing)).Content.ReadFromJsonAsync<StayListingResponse>())!;
+        var url = $"api/v1/stays/{created.Id}";
+
+        var seen = (await guestClient.GetFromJsonAsync<StayListingResponse>(url))!;
+        Assert.Equal((15_000L, 11_000L), (seen.WeekNightlyPriceCents, seen.MonthNightlyPriceCents));
+        var checkIn = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(10);
+        var asked = await guestClient.PostAsJsonAsync($"{url}/requests", new CreateStayRequestRequest(checkIn, checkIn.AddDays(7), 1, null));
+        Assert.Equal(7 * 15_000, (await asked.Content.ReadFromJsonAsync<StayRequestResponse>())!.TotalCents);
+
+        Assert.Equal(HttpStatusCode.BadRequest,
+            (await hostClient.PutAsJsonAsync(url, listing with { WeekNightlyPriceCents = 18_000 })).StatusCode);
+        var edited = await hostClient.PutAsJsonAsync(url, listing with { WeekNightlyPriceCents = 0, MonthNightlyPriceCents = null });
+        var kept = (await edited.Content.ReadFromJsonAsync<StayListingResponse>())!;
+        Assert.Null(kept.WeekNightlyPriceCents);
+        Assert.Equal(11_000, kept.MonthNightlyPriceCents);
+    }
+
     // AC-F18-23
     [Fact]
     public async Task Review_AfterTheStay_ShowsTheRatingAndTheComment()

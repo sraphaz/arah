@@ -6,7 +6,10 @@ using Arah.Modules.Moderation.Application.Interfaces;
 
 namespace Arah.Application.Services;
 
-/// <summary>Dados editáveis de uma hospedagem. Sem <c>Amenities</c>, a edição mantém as que ela já tinha.</summary>
+/// <summary>
+/// Dados editáveis de uma hospedagem. Sem <c>Amenities</c>, <c>WeekNightlyPriceCents</c> ou <c>MonthNightlyPriceCents</c>,
+/// a edição mantém o que ela já tinha; preço 0 tira.
+/// </summary>
 public sealed record StayListingInput(
     string Title,
     string? Description,
@@ -19,7 +22,13 @@ public sealed record StayListingInput(
     long CleaningFeeCents = 0,
     bool InstantBook = false,
     string? CheckInInstructions = null,
-    StayAmenities? Amenities = null);
+    StayAmenities? Amenities = null,
+    long? WeekNightlyPriceCents = null,
+    long? MonthNightlyPriceCents = null)
+{
+    internal StayLongStayPrices LongStayPricesFrom(StayLongStayPrices current) =>
+        current.With(WeekNightlyPriceCents, MonthNightlyPriceCents, NightlyPriceCents);
+}
 
 /// <summary>O ponto no mapa e o raio, em metros, da região que os outros veem.</summary>
 public sealed record StayPointInput(double Latitude, double Longitude, int RadiusMeters);
@@ -114,7 +123,7 @@ public sealed class StayService
             listing = new StayListing(Guid.NewGuid(), territoryId, userId, input.Title, input.Description ?? string.Empty,
                 input.Kind, input.MaxGuests, input.NightlyPriceCents, input.MinNights, input.HouseRules ?? string.Empty,
                 input.Status, now, now, input.CleaningFeeCents, input.InstantBook, input.CheckInInstructions,
-                amenities: input.Amenities ?? StayAmenities.None);
+                amenities: input.Amenities ?? StayAmenities.None, longStayPrices: input.LongStayPricesFrom(StayLongStayPrices.None));
         }
         catch (ArgumentException ex)
         {
@@ -143,7 +152,8 @@ public sealed class StayService
         {
             listing.Update(input.Title, input.Description ?? string.Empty, input.Kind, input.MaxGuests,
                 input.NightlyPriceCents, input.MinNights, input.HouseRules ?? string.Empty, input.Status, DateTime.UtcNow,
-                input.CleaningFeeCents, input.InstantBook, input.CheckInInstructions, input.Amenities);
+                input.CleaningFeeCents, input.InstantBook, input.CheckInInstructions, input.Amenities,
+                input.LongStayPricesFrom(listing.LongStayPrices));
         }
         catch (ArgumentException ex)
         {
@@ -397,7 +407,7 @@ public sealed class StayService
         try
         {
             request = new StayRequest(Guid.NewGuid(), listing.Id, listing.TerritoryId, listing.HostUserId, userId,
-                checkIn, checkOut, guests, message ?? string.Empty, listing.NightlyPriceCents,
+                checkIn, checkOut, guests, message ?? string.Empty, listing.NightlyPriceFor(nights),
                 // Reserva automática: com as datas livres (conferidas pelo repositório com a hospedagem travada), já entra aceita.
                 listing.InstantBook ? StayRequestStatus.Accepted : StayRequestStatus.Pending, now, now, listing.CleaningFeeCents);
         }

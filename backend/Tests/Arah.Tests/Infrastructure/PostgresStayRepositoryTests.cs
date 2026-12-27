@@ -218,6 +218,28 @@ public sealed class PostgresStayRepositoryTests
         Assert.Equal(0, await FoundAsync(StayAmenities.Wifi | StayAmenities.Kitchen));
     }
 
+    [SkippableFact] // AC-F18-25
+    public async Task LongStayPrices_AreSavedAndRemoved()
+    {
+        var (listing, _) = await ArrangeAsync();
+        async Task<StayLongStayPrices> SaveAsync(StayLongStayPrices prices)
+        {
+            listing.Update(listing.Title, listing.Description, listing.Kind, listing.MaxGuests, listing.NightlyPriceCents, listing.MinNights,
+                listing.HouseRules, listing.Status, DateTime.UtcNow, longStayPrices: prices);
+            await using (var context = PostgresDatabase.CreateSharedContext())
+            {
+                await new PostgresStayRepository(context).UpdateListingAsync(listing, CancellationToken.None);
+                await context.SaveChangesAsync();
+            }
+
+            await using var fresh = PostgresDatabase.CreateSharedContext();
+            return (await new PostgresStayRepository(fresh).GetListingAsync(listing.Id, CancellationToken.None))!.LongStayPrices;
+        }
+
+        Assert.Equal(new StayLongStayPrices(15_000, 11_000), await SaveAsync(new StayLongStayPrices(15_000, 11_000)));
+        Assert.Equal(new StayLongStayPrices(null, 11_000), await SaveAsync(new StayLongStayPrices(null, 11_000)));
+    }
+
     [SkippableFact] // AC-F18-21
     public async Task Favorites_MarkedAtOnce_StayOnce_AndLeaveWithThePerson()
     {

@@ -99,7 +99,8 @@ public sealed record StayListingExportData(
     Guid Id, Guid TerritoryId, string Title, string Description, string Kind, long NightlyPriceCents,
     string HouseRules, string CheckInInstructions, string Status, DateTime CreatedAtUtc,
     IReadOnlyList<StayBlockExportData> Blocks, double? Latitude, double? Longitude, int? RegionRadiusMeters,
-    double? RegionLatitude, double? RegionLongitude, IReadOnlyList<string> Amenities);
+    double? RegionLatitude, double? RegionLongitude, IReadOnlyList<string> Amenities,
+    long? WeekNightlyPriceCents, long? MonthNightlyPriceCents);
 
 /// <summary>Hospedagem que a pessoa marcou como favorita.</summary>
 public sealed record StayFavoriteExportData(Guid ListingId, DateTime CreatedAtUtc);

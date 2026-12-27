@@ -2605,6 +2605,9 @@ namespace Arah.Infrastructure.Postgres.Migrations
                     b.Property<int>("MinNights")
                         .HasColumnType("integer");
 
+                    b.Property<long?>("MonthNightlyPriceCents")
+                        .HasColumnType("bigint");
+
                     b.Property<long>("NightlyPriceCents")
                         .HasColumnType("bigint");
 
@@ -2630,6 +2633,9 @@ namespace Arah.Infrastructure.Postgres.Migrations
 
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("WeekNightlyPriceCents")
+                        .HasColumnType("bigint");
 
                     b.HasKey("Id");
 

@@ -217,6 +217,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<GroupBuyService>();
         services.AddScoped<StayService>();
         services.AddScoped<StayFavoriteService>();
+        services.AddScoped<StayReviewService>();
         services.AddScoped<DeliveryService>();
         services.AddScoped<CommunityWalletService>();
         services.AddScoped<Arah.Application.Services.Wellness.WellnessService>();

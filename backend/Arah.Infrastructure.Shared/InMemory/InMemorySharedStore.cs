@@ -228,6 +228,7 @@ public sealed class InMemorySharedStore
         StayRequests = new List<StayRequest>();
         StayBlocks = new List<StayBlock>();
         StayFavorites = new List<(Guid UserId, StayFavorite Favorite)>();
+        StayReviews = new List<StayReview>();
         ReceivingAccounts = new List<Arah.Domain.Financial.ReceivingAccount>();
         CourierProfiles = new List<Arah.Domain.Deliveries.CourierProfile>();
         DeliveryRequests = new List<Arah.Domain.Deliveries.DeliveryRequest>();
@@ -275,6 +276,7 @@ public sealed class InMemorySharedStore
     public List<StayRequest> StayRequests { get; }
     public List<StayBlock> StayBlocks { get; }
     public List<(Guid UserId, StayFavorite Favorite)> StayFavorites { get; }
+    public List<StayReview> StayReviews { get; }
     public List<Arah.Domain.Financial.ReceivingAccount> ReceivingAccounts { get; }
     public List<Arah.Domain.Deliveries.CourierProfile> CourierProfiles { get; }
     public List<Arah.Domain.Deliveries.DeliveryRequest> DeliveryRequests { get; }

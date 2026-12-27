@@ -64,6 +64,7 @@ public sealed class AccountContentRetirement
     private readonly EventsService? _eventsService;
     private readonly ProjectService? _projects;
     private readonly IStayFavoriteRepository? _stayFavorites;
+    private readonly IStayReviewRepository? _stayReviews;
     private readonly IInsightPreferenceStore? _insightPreferences;
     private readonly IDemandOfferTermsStore? _offerTerms;
 
@@ -89,9 +90,11 @@ public sealed class AccountContentRetirement
         ProjectService? projects = null,
         IInsightPreferenceStore? insightPreferences = null,
         IDemandOfferTermsStore? offerTerms = null,
-        IStayFavoriteRepository? stayFavorites = null)
+        IStayFavoriteRepository? stayFavorites = null,
+        IStayReviewRepository? stayReviews = null)
     {
         _stayFavorites = stayFavorites;
+        _stayReviews = stayReviews;
         _projects = projects;
         _insightPreferences = insightPreferences;
         _offerTerms = offerTerms;
@@ -235,8 +238,9 @@ public sealed class AccountContentRetirement
         // Sugestões dispensadas (Insights) saem com a conta.
         if (_insightPreferences is not null) await _insightPreferences.DeleteByUserAsync(userId, ct);
 
-        // Hospedagens favoritas também.
+        // Hospedagens favoritas e avaliações de estadias também.
         if (_stayFavorites is not null) await _stayFavorites.ClearAsync(userId, ct);
+        if (_stayReviews is not null) await _stayReviews.ClearAsync(userId, ct);
 
         // De novo no fim: um cadastro fiscal enviado enquanto a exclusão rodava também não pode sobrar.
         if (_fiscalProfiles is not null) await _fiscalProfiles.DeleteByOwnerAsync(userId, ct);

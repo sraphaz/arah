@@ -69,3 +69,15 @@ public sealed class StayFavoriteRecord
     public Guid ListingId { get; set; }
     public DateTime CreatedAtUtc { get; set; }
 }
+
+/// <summary>Avaliação de uma estadia (tabela stay_reviews, FASE18).</summary>
+public sealed class StayReviewRecord
+{
+    public Guid Id { get; set; }
+    public Guid RequestId { get; set; }
+    public Guid ListingId { get; set; }
+    public Guid AuthorUserId { get; set; }
+    public int Rating { get; set; }
+    public string? Comment { get; set; }
+    public DateTime CreatedAtUtc { get; set; }
+}

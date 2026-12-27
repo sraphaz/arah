@@ -218,6 +218,9 @@ public sealed class StayRequest
     public const int MaxMessageLength = 500;
     public const int MaxNights = 60;
 
+    /// <summary>Até quantos dias depois da saída dá para avaliar.</summary>
+    public const int ReviewWindowDays = 30;
+
     public StayRequest(
         Guid id,
         Guid listingId,
@@ -312,6 +315,19 @@ public sealed class StayRequest
 
     /// <summary>Check-out: depois do check-in.</summary>
     public bool CanCheckOut() => Status == StayRequestStatus.Accepted && CheckedInAtUtc is not null && CheckedOutAtUtc is null;
+
+    /// <summary>
+    /// O hóspede já pode avaliar, e ainda pode: estadia aceita, com a saída marcada ou o dia dela já passado, até
+    /// <see cref="ReviewWindowDays"/> dias depois. Não exige o check-in pelo app, que nem todo mundo marca.
+    /// </summary>
+    public bool CanReview(DateOnly today)
+    {
+        if (Status != StayRequestStatus.Accepted) return false;
+        // Saída marcada antes do combinado termina a estadia ali; marcada depois, não estica o prazo.
+        var left = CheckedOutAtUtc is { } at && DateOnly.FromDateTime(at) < CheckOut ? DateOnly.FromDateTime(at) : CheckOut;
+        var ended = CheckedOutAtUtc is not null || today > CheckOut;
+        return ended && today <= left.AddDays(ReviewWindowDays);
+    }
 
     public bool TryCheckIn(DateTime nowUtc)
     {

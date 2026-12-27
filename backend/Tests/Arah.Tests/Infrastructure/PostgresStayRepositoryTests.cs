@@ -242,6 +242,37 @@ public sealed class PostgresStayRepositoryTests
         Assert.Equal(0, await ListedAsync());
     }
 
+    [SkippableFact] // AC-F18-23
+    public async Task Reviews_SentAtOnce_StayOne_AndLeaveWithThePerson()
+    {
+        var (listing, guest) = await ArrangeAsync();
+        Assert.Equal(StayChangeOutcome.Done, await BookAsync(listing, guest, From, From.AddDays(2)));
+        await using var context = PostgresDatabase.CreateSharedContext();
+        var stay = Assert.Single(await new PostgresStayRepository(context)
+            .ListRequestsAsync(listing.TerritoryId, guest, asHost: false, 0, 10, CancellationToken.None));
+        async Task<bool> ReviewAsync(int rating)
+        {
+            await using var own = PostgresDatabase.CreateSharedContext();
+            return await new PostgresStayReviewRepository(own).TryAddAsync(
+                new StayReview(Guid.NewGuid(), stay.Id, listing.Id, guest, rating, null, DateTime.UtcNow), CancellationToken.None);
+        }
+
+        Assert.Single(await Task.WhenAll(Enumerable.Range(1, 5).Select(ReviewAsync)), added => added);
+
+        var reviews = new PostgresStayReviewRepository(context);
+        var saved = Assert.Single(await reviews.ListAsync(listing.Id, Array.Empty<Guid>(), 0, 10, CancellationToken.None));
+        async Task<IReadOnlyDictionary<Guid, StayRating>> RatingsAsync(params Guid[] excludedAuthors) =>
+            await reviews.RatingsAsync(new[] { listing.Id, Guid.NewGuid() }, excludedAuthors, CancellationToken.None);
+        Assert.Equal(new StayRating(saved.Rating, 1), Assert.Single(await RatingsAsync()).Value);
+        Assert.Empty(await RatingsAsync(guest));
+        Assert.Empty(await reviews.ListAsync(listing.Id, new[] { guest }, 0, 10, CancellationToken.None));
+        Assert.Equal(stay.Id, Assert.Single(await reviews.ReviewedAsync(new[] { stay.Id, Guid.NewGuid() }, CancellationToken.None)));
+        Assert.Equal(saved.Id, Assert.Single(await reviews.ListByAuthorAsync(guest, 0, 10, CancellationToken.None)).Id);
+
+        await reviews.ClearAsync(guest, CancellationToken.None);
+        Assert.Empty(await reviews.ListByAuthorAsync(guest, 0, 10, CancellationToken.None));
+    }
+
     [SkippableFact]
     public async Task ClearingTheCalendar_RemovesEveryPeriod_OfThatStayOnly()
     {

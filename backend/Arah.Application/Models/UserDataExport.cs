@@ -32,6 +32,7 @@ public sealed record CommunityExportData
     public IReadOnlyList<StayListingExportData> StayListings { get; init; } = Array.Empty<StayListingExportData>();
     public IReadOnlyList<StayRequestExportData> StayRequests { get; init; } = Array.Empty<StayRequestExportData>();
     public IReadOnlyList<StayFavoriteExportData> StayFavorites { get; init; } = Array.Empty<StayFavoriteExportData>();
+    public IReadOnlyList<StayReviewExportData> StayReviews { get; init; } = Array.Empty<StayReviewExportData>();
     public IReadOnlyList<CourierExportData> CourierProfiles { get; init; } = Array.Empty<CourierExportData>();
     public IReadOnlyList<DeliveryExportData> Deliveries { get; init; } = Array.Empty<DeliveryExportData>();
 
@@ -102,6 +103,9 @@ public sealed record StayListingExportData(
 
 /// <summary>Hospedagem que a pessoa marcou como favorita.</summary>
 public sealed record StayFavoriteExportData(Guid ListingId, DateTime CreatedAtUtc);
+
+/// <summary>Avaliação que a pessoa escreveu de uma estadia.</summary>
+public sealed record StayReviewExportData(Guid RequestId, Guid ListingId, int Rating, string? Comment, DateTime CreatedAtUtc);
 
 /// <summary>Período que a pessoa bloqueou na agenda; <c>To</c> é o primeiro dia livre.</summary>
 public sealed record StayBlockExportData(DateOnly From, DateOnly To, DateTime CreatedAtUtc);

@@ -576,6 +576,7 @@ public static class BffJourneyRegistry
                 new("{listingId}/status", "PUT", "Pausa ou reativa, mudando só o status: status (Active|Paused)."),
                 new("{listingId}/favorite", "PUT", "Marca como favorita (não duplica). Só a própria pessoa vê."),
                 new("{listingId}/favorite", "DELETE", "Tira das favoritas."),
+                new("{listingId}/reviews", "GET", "Avaliações de quem se hospedou, mais recentes primeiro. Query: pageNumber, pageSize. Resposta com hasMore."),
                 new("{listingId}/requests", "POST", "Pede uma estadia: checkIn, checkOut (AAAA-MM-DD), guests, message. 409 se as datas estão ocupadas."),
                 new("requests", "GET", "Pedidos que fiz (role=guest) ou recebi (role=host). Query: territoryId, role, pageNumber, pageSize."),
                 new("requests/{requestId}", "GET", "Um pedido (só as duas partes)."),
@@ -583,7 +584,8 @@ public static class BffJourneyRegistry
                 new("requests/{requestId}/decline", "POST", "Recusa (quem hospeda); quem pediu é avisado."),
                 new("requests/{requestId}/cancel", "POST", "Cancela (qualquer das partes, antes da entrada); a outra parte é avisada."),
                 new("requests/{requestId}/check-in", "POST", "Check-in pelo app (hóspede, a partir do dia da entrada); quem hospeda é avisado."),
-                new("requests/{requestId}/check-out", "POST", "Check-out (hóspede ou quem hospeda, depois do check-in); a outra parte é avisada.")
+                new("requests/{requestId}/check-out", "POST", "Check-out (hóspede ou quem hospeda, depois do check-in); a outra parte é avisada."),
+                new("requests/{requestId}/review", "POST", "O hóspede avalia a estadia, uma vez, da saída até 30 dias depois: rating (1 a 5), comment (até 1000). 409 fora do prazo ou se já avaliou.")
             },
             [Wellness] = new List<JourneyEndpoint>
             {

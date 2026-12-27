@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Arah.Api.Contracts.Media;
 using Arah.Api.Contracts.Stays;
 using Arah.Api.Security;
+using Arah.Application.Interfaces;
 using Arah.Application.Models;
 using Arah.Application.Services;
 using Arah.Application.Services.Media;
@@ -27,12 +28,14 @@ public sealed class StaysController : ControllerBase
     private readonly CurrentUserAccessor _currentUserAccessor;
     private readonly EntityMediaService _media;
     private readonly StayFavoriteService _favorites;
+    private readonly StayReviewService _reviews;
 
     public StaysController(
-        StayService service, StayFavoriteService favorites, CurrentUserAccessor currentUserAccessor, EntityMediaService media)
+        StayService service, StayFavoriteService favorites, StayReviewService reviews, CurrentUserAccessor currentUserAccessor, EntityMediaService media)
     {
         _service = service;
         _favorites = favorites;
+        _reviews = reviews;
         _currentUserAccessor = currentUserAccessor;
         _media = media;
     }
@@ -99,6 +102,40 @@ public sealed class StaysController : ControllerBase
         if (userId is null) return Unauthorized();
         await _favorites.RemoveAsync(userId.Value, listingId, cancellationToken);
         return NoContent();
+    }
+
+    /// <summary>Avaliações de quem se hospedou, mais recentes primeiro, sem as de quem a pessoa bloqueou.</summary>
+    [HttpGet("{listingId:guid}/reviews")]
+    [ProducesResponseType(typeof(ListStayReviewsResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ListStayReviewsResponse>> Reviews(
+        Guid listingId, CancellationToken cancellationToken, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 20)
+    {
+        var userId = await UserIdAsync(cancellationToken);
+        if (userId is null) return Unauthorized();
+        var result = await _reviews.ListAsync(userId.Value, listingId, pageNumber, pageSize, cancellationToken);
+        return result.IsSuccess
+            ? Ok(new ListStayReviewsResponse(result.Value!.Items.Select(ToResponse).ToList(), result.Value.HasMore))
+            : Failure(result.Error!.Value, result.Message);
+    }
+
+    /// <summary>O hóspede avalia a estadia, uma vez, da saída até 30 dias depois. 409 fora do prazo ou se já avaliou.</summary>
+    [HttpPost("requests/{requestId:guid}/review")]
+    [EnableRateLimiting("write")]
+    [ProducesResponseType(typeof(StayReviewResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<StayReviewResponse>> Review(
+        Guid requestId, [FromBody] StayReviewRequest request, CancellationToken cancellationToken)
+    {
+        var userId = await UserIdAsync(cancellationToken);
+        if (userId is null) return Unauthorized();
+        var result = await _reviews.AddAsync(userId.Value, requestId, request.Rating, request.Comment, cancellationToken);
+        return result.IsSuccess ? Ok(ToResponse(result.Value!)) : Failure(result.Error!.Value, result.Message);
     }
 
     /// <summary>Anuncia uma hospedagem (só moradores verificados).</summary>
@@ -241,7 +278,7 @@ public sealed class StaysController : ControllerBase
         var result = await _service.RequestAsync(
             userId.Value, listingId, request.CheckIn, request.CheckOut, request.Guests, request.Message, cancellationToken);
         if (!result.IsSuccess) return Failure(result.Error!.Value, result.Message);
-        return CreatedAtAction(nameof(GetRequest), new { requestId = result.Value!.Request.Id }, await RequestResponseAsync(result.Value!, cancellationToken));
+        return CreatedAtAction(nameof(GetRequest), new { requestId = result.Value!.Request.Id }, await RequestResponseAsync(userId.Value, result.Value!, cancellationToken));
     }
 
     /// <summary>Pedidos que fiz (<c>role=guest</c>, padrão) ou que recebi (<c>role=host</c>).</summary>
@@ -260,8 +297,7 @@ public sealed class StaysController : ControllerBase
         if (territoryId == Guid.Empty) return BadRequest(new { error = "territoryId is required." });
         var page = await _service.ListRequestsAsync(
             userId.Value, territoryId, string.Equals(role, "host", StringComparison.OrdinalIgnoreCase), pageNumber, pageSize, cancellationToken);
-        var media = await _media.ListAsync(MediaOwnerType.StayListing, page.Items.Select(i => i.Request.ListingId).ToList(), cancellationToken);
-        return Ok(new ListStayRequestsResponse(page.Items.Select(i => ToResponse(i, media)).ToList(), page.HasMore));
+        return Ok(new ListStayRequestsResponse(await RequestResponsesAsync(userId.Value, page.Items, cancellationToken), page.HasMore));
     }
 
     /// <summary>Um pedido (só as duas partes veem).</summary>
@@ -326,7 +362,7 @@ public sealed class StaysController : ControllerBase
         var userId = await UserIdAsync(cancellationToken);
         if (userId is null) return Unauthorized();
         var result = await action(userId.Value, cancellationToken);
-        return result.IsSuccess ? Ok(await RequestResponseAsync(result.Value!, cancellationToken)) : Failure(result.Error!.Value, result.Message);
+        return result.IsSuccess ? Ok(await RequestResponseAsync(userId.Value, result.Value!, cancellationToken)) : Failure(result.Error!.Value, result.Message);
     }
 
     private async Task<ActionResult<StayListingResponse>> SetLocationAsync(
@@ -403,21 +439,34 @@ public sealed class StaysController : ControllerBase
     private async Task<StayListingResponse> ListingResponseAsync(Guid userId, StayListingView view, CancellationToken cancellationToken) =>
         (await ListingResponsesAsync(userId, new[] { view }, cancellationToken))[0];
 
-    /// <summary>Junta as fotos e o que a pessoa marcou, com uma consulta de cada para a página toda.</summary>
+    /// <summary>Junta as fotos, o que a pessoa marcou e as notas, com uma consulta de cada para a página toda.</summary>
     private async Task<IReadOnlyList<StayListingResponse>> ListingResponsesAsync(
         Guid userId, IReadOnlyList<StayListingView> views, CancellationToken cancellationToken)
     {
         var ids = views.Select(v => v.Listing.Id).ToList();
         var media = await _media.ListAsync(MediaOwnerType.StayListing, ids, cancellationToken);
         var favorites = await _favorites.MarkedAsync(userId, ids, cancellationToken);
-        return views.Select(v => ToResponse(v, media, favorites.Contains(v.Listing.Id))).ToList();
+        var ratings = await _reviews.RatingsAsync(userId, ids, cancellationToken);
+        return views.Select(v => ToResponse(v, media, favorites.Contains(v.Listing.Id), ratings.GetValueOrDefault(v.Listing.Id))).ToList();
     }
 
-    private async Task<StayRequestResponse> RequestResponseAsync(StayRequestView view, CancellationToken cancellationToken) =>
-        ToResponse(view, await _media.ListAsync(MediaOwnerType.StayListing, new[] { view.Request.ListingId }, cancellationToken));
+    private async Task<StayRequestResponse> RequestResponseAsync(Guid userId, StayRequestView view, CancellationToken cancellationToken) =>
+        (await RequestResponsesAsync(userId, new[] { view }, cancellationToken))[0];
+
+    /// <summary>Junta as fotos e o que dá para avaliar, com uma consulta de cada para a página toda.</summary>
+    private async Task<IReadOnlyList<StayRequestResponse>> RequestResponsesAsync(
+        Guid userId, IReadOnlyList<StayRequestView> views, CancellationToken cancellationToken)
+    {
+        var media = await _media.ListAsync(MediaOwnerType.StayListing, views.Select(v => v.Request.ListingId).ToList(), cancellationToken);
+        var reviewable = await _reviews.ReviewableAsync(userId, views.Select(v => v.Request), cancellationToken);
+        return views.Select(v => ToResponse(v, media, reviewable.Contains(v.Request.Id))).ToList();
+    }
+
+    private static StayReviewResponse ToResponse(StayReviewView v) => new(
+        v.Review.Id, new StayPersonResponse(v.Review.AuthorUserId, v.AuthorDisplayName), v.Review.Rating, v.Review.Comment, v.Review.CreatedAtUtc);
 
     private static StayListingResponse ToResponse(
-        StayListingView v, IReadOnlyDictionary<Guid, IReadOnlyList<EntityMediaItem>> media, bool isFavorite)
+        StayListingView v, IReadOnlyDictionary<Guid, IReadOnlyList<EntityMediaItem>> media, bool isFavorite, StayRating? rating)
     {
         var l = v.Listing;
         return new StayListingResponse(
@@ -431,10 +480,12 @@ public sealed class StaysController : ControllerBase
             v.Blocks?.Select(b => new StayBlockResponse(b.Id, b.From, b.To)).ToList(),
             StayLocationResponse.For(l.Location, exact: v.IsHost),
             StayAmenityNames.List(l.Amenities),
-            isFavorite);
+            isFavorite,
+            rating is null ? null : new StayRatingResponse(rating.Average, rating.Count));
     }
 
-    private static StayRequestResponse ToResponse(StayRequestView v, IReadOnlyDictionary<Guid, IReadOnlyList<EntityMediaItem>> media)
+    private static StayRequestResponse ToResponse(
+        StayRequestView v, IReadOnlyDictionary<Guid, IReadOnlyList<EntityMediaItem>> media, bool canReview)
     {
         var r = v.Request;
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
@@ -446,6 +497,7 @@ public sealed class StaysController : ControllerBase
             !v.IsHost && r.CanCheckIn(today), r.CanCheckOut(), v.CheckInInstructions,
             // A capa do anúncio, para o cartão da viagem.
             MediaItemResponse.For(media, r.ListingId).FirstOrDefault(m => m.Type == nameof(MediaType.Image))?.Url,
-            StayLocationResponse.For(v.ExactLocation, exact: true));
+            StayLocationResponse.For(v.ExactLocation, exact: true),
+            canReview);
     }
 }

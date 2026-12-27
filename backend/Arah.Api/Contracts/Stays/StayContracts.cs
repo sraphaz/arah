@@ -8,6 +8,8 @@ namespace Arah.Api.Contracts.Stays;
 /// Anunciar ou editar uma hospedagem. <c>Kind</c>: WholeHome, PrivateRoom, SharedRoom ou Camping.
 /// <c>Status</c>: Active ou Paused (padrão Active). <c>Amenities</c>: Wifi, Kitchen, PetsAllowed, Parking, WashingMachine,
 /// AirConditioning e StepFreeAccess; sem o campo, a edição mantém as que já estavam, e a lista vazia tira todas.
+/// <c>WeekNightlyPriceCents</c> e <c>MonthNightlyPriceCents</c>: preço por noite a partir de 7 e de 28 noites, menor que a
+/// diária; sem o campo, a edição mantém o que estava, e 0 tira.
 /// </summary>
 public sealed record StayListingRequest(
     Guid TerritoryId,
@@ -22,7 +24,9 @@ public sealed record StayListingRequest(
     long CleaningFeeCents = 0,
     bool InstantBook = false,
     string? CheckInInstructions = null,
-    IReadOnlyList<string>? Amenities = null);
+    IReadOnlyList<string>? Amenities = null,
+    long? WeekNightlyPriceCents = null,
+    long? MonthNightlyPriceCents = null);
 
 /// <summary>Pausar ou reativar: <c>Active</c> ou <c>Paused</c>.</summary>
 public sealed record StayListingStatusRequest(string? Status);
@@ -64,6 +68,8 @@ public sealed record StayBlockResponse(Guid Id, DateOnly From, DateOnly To);
 /// Uma hospedagem como a pessoa vê. <c>Booked</c> traz só as datas ocupadas, por estadia ou por bloqueio
 /// (vazio na lista). <c>Blocks</c> diz quais são os bloqueios e só vem no detalhe, para quem hospeda.
 /// <c>IsFavorite</c> diz se quem pede marcou. <c>Rating</c> só vem quando há avaliação.
+/// <c>WeekNightlyPriceCents</c> e <c>MonthNightlyPriceCents</c>: preço por noite a partir de 7 e de 28 noites, quando há; na
+/// estadia vale o menor preço que se aplica.
 /// </summary>
 public sealed record StayListingResponse(
     Guid Id,
@@ -88,7 +94,9 @@ public sealed record StayListingResponse(
     StayLocationResponse? Location = null,
     IReadOnlyList<string>? Amenities = null,
     bool IsFavorite = false,
-    StayRatingResponse? Rating = null);
+    StayRatingResponse? Rating = null,
+    long? WeekNightlyPriceCents = null,
+    long? MonthNightlyPriceCents = null);
 
 /// <summary>A média das notas (1 a 5) e quantas avaliações há, sem as de quem a pessoa bloqueou.</summary>
 public sealed record StayRatingResponse(double Average, int Count);

@@ -21,6 +21,12 @@ public sealed class StayListingRecord
     /// <summary>Os bits de <see cref="StayAmenities"/>.</summary>
     public int Amenities { get; set; }
 
+    /// <summary>Por noite, a partir de 7 noites.</summary>
+    public long? WeekNightlyPriceCents { get; set; }
+
+    /// <summary>Por noite, a partir de 28 noites.</summary>
+    public long? MonthNightlyPriceCents { get; set; }
+
     public double? Latitude { get; set; }
     public double? Longitude { get; set; }
     public int? RegionRadiusMeters { get; set; }

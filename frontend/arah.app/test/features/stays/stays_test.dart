@@ -925,6 +925,21 @@ void main() {
       expect(find.textContaining('avaliações'), findsNothing);
     });
 
+    testWidgets('puxar o detalhe relê também os comentários', (tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final repo = _FakeRepo(listings: [_listing(rating: const StayRating(average: 5, count: 1))])
+        ..reviewList.add(StayReview(id: 'v1', authorName: 'Ana Ribeiro', rating: 5, comment: 'Acordei com o mar.', createdAt: DateTime.now()));
+      await tester.pumpWidget(_app(repo, const StayDetailScreen(listingId: 'l1')));
+      await tester.pumpAndSettle();
+
+      repo.reviewList.insert(0, StayReview(id: 'v2', authorName: 'Bruno Sá', rating: 4, comment: 'Leve repelente.', createdAt: DateTime.now()));
+      unawaited(tester.widget<RefreshIndicator>(find.byType(RefreshIndicator)).onRefresh());
+      await tester.pumpAndSettle();
+      expect(find.text('Leve repelente.'), findsOneWidget);
+    });
+
     testWidgets('a nota aparece na lista', (tester) async {
       final repo = _FakeRepo(listings: [_listing(rating: const StayRating(average: 5, count: 1))]);
       await tester.pumpWidget(_app(repo, const StaysScreen()));

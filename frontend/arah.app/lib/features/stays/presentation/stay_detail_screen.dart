@@ -56,6 +56,12 @@ class _StayDetailScreenState extends ConsumerState<StayDetailScreen> {
     }
   }
 
+  /// A nota vem no detalhe e os comentários à parte: puxar a tela relê os dois.
+  Future<void> _refresh() {
+    ref.invalidate(stayReviewsProvider(widget.listingId));
+    return ref.refresh(stayDetailProvider(widget.listingId).future);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -70,7 +76,7 @@ class _StayDetailScreenState extends ConsumerState<StayDetailScreen> {
         ),
       ),
       data: (l) => ArahPageList(
-        onRefresh: () => ref.refresh(stayDetailProvider(widget.listingId).future),
+        onRefresh: _refresh,
         gap: ArahSpace.md,
         children: [
           ArahCard(

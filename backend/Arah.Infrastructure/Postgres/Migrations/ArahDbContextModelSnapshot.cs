@@ -2590,6 +2590,15 @@ namespace Arah.Infrastructure.Postgres.Migrations
                     b.Property<bool>("InstantBook")
                         .HasColumnType("boolean");
 
+                    b.Property<int?>("InstantMaxNights")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("InstantMinNoticeDays")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("InstantVerifiedGuestsOnly")
+                        .HasColumnType("boolean");
+
                     b.Property<int>("Kind")
                         .HasColumnType("integer");
 

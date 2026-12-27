@@ -2,13 +2,14 @@ using Arah.Application.Events;
 using Arah.Application.Interfaces;
 using Arah.Application.Models;
 using Arah.Domain.Stays;
+using Arah.Domain.Users;
 using Arah.Modules.Moderation.Application.Interfaces;
 
 namespace Arah.Application.Services;
 
 /// <summary>
-/// Dados editáveis de uma hospedagem. Sem <c>Amenities</c>, <c>WeekNightlyPriceCents</c> ou <c>MonthNightlyPriceCents</c>,
-/// a edição mantém o que ela já tinha; preço 0 tira.
+/// Dados editáveis de uma hospedagem. Sem <c>Amenities</c>, os preços de semana e mês ou as regras da reserva automática
+/// (<c>Instant*</c>), a edição mantém o que ela já tinha; 0 tira o preço ou a regra.
 /// </summary>
 public sealed record StayListingInput(
     string Title,
@@ -24,10 +25,16 @@ public sealed record StayListingInput(
     string? CheckInInstructions = null,
     StayAmenities? Amenities = null,
     long? WeekNightlyPriceCents = null,
-    long? MonthNightlyPriceCents = null)
+    long? MonthNightlyPriceCents = null,
+    int? InstantMaxNights = null,
+    int? InstantMinNoticeDays = null,
+    bool? InstantVerifiedGuestsOnly = null)
 {
     internal StayLongStayPrices LongStayPricesFrom(StayLongStayPrices current) =>
         current.With(WeekNightlyPriceCents, MonthNightlyPriceCents, NightlyPriceCents);
+
+    internal StayInstantRules InstantRulesFrom(StayInstantRules current) =>
+        current.With(InstantMaxNights, InstantMinNoticeDays, InstantVerifiedGuestsOnly);
 }
 
 /// <summary>O ponto no mapa e o raio, em metros, da região que os outros veem.</summary>
@@ -123,7 +130,8 @@ public sealed class StayService
             listing = new StayListing(Guid.NewGuid(), territoryId, userId, input.Title, input.Description ?? string.Empty,
                 input.Kind, input.MaxGuests, input.NightlyPriceCents, input.MinNights, input.HouseRules ?? string.Empty,
                 input.Status, now, now, input.CleaningFeeCents, input.InstantBook, input.CheckInInstructions,
-                amenities: input.Amenities ?? StayAmenities.None, longStayPrices: input.LongStayPricesFrom(StayLongStayPrices.None));
+                amenities: input.Amenities ?? StayAmenities.None, longStayPrices: input.LongStayPricesFrom(StayLongStayPrices.None),
+                instantRules: input.InstantRulesFrom(StayInstantRules.None));
         }
         catch (ArgumentException ex)
         {
@@ -153,7 +161,7 @@ public sealed class StayService
             listing.Update(input.Title, input.Description ?? string.Empty, input.Kind, input.MaxGuests,
                 input.NightlyPriceCents, input.MinNights, input.HouseRules ?? string.Empty, input.Status, DateTime.UtcNow,
                 input.CleaningFeeCents, input.InstantBook, input.CheckInInstructions, input.Amenities,
-                input.LongStayPricesFrom(listing.LongStayPrices));
+                input.LongStayPricesFrom(listing.LongStayPrices), input.InstantRulesFrom(listing.InstantRules));
         }
         catch (ArgumentException ex)
         {
@@ -404,12 +412,13 @@ public sealed class StayService
 
         StayRequest request;
         var now = DateTime.UtcNow;
+        // Reserva automática: com as datas livres (conferidas pelo repositório com a hospedagem travada), já entra aceito.
+        var instant = await BooksInstantlyAsync(userId, listing, checkIn, nights, cancellationToken);
         try
         {
             request = new StayRequest(Guid.NewGuid(), listing.Id, listing.TerritoryId, listing.HostUserId, userId,
                 checkIn, checkOut, guests, message ?? string.Empty, listing.NightlyPriceFor(nights),
-                // Reserva automática: com as datas livres (conferidas pelo repositório com a hospedagem travada), já entra aceita.
-                listing.InstantBook ? StayRequestStatus.Accepted : StayRequestStatus.Pending, now, now, listing.CleaningFeeCents);
+                instant ? StayRequestStatus.Accepted : StayRequestStatus.Pending, now, now, listing.CleaningFeeCents);
         }
         catch (ArgumentException ex)
         {
@@ -419,9 +428,19 @@ public sealed class StayService
         var change = await _stays.TryCreateRequestAsync(
             request,
             created => StayNotifications.Build(
-                listing.InstantBook ? StayNotificationKind.Booked : StayNotificationKind.Requested, listing.HostUserId, created, listing.Title, now),
+                instant ? StayNotificationKind.Booked : StayNotificationKind.Requested, listing.HostUserId, created, listing.Title, now),
             cancellationToken);
         return await FinishAsync(userId, request.Id, change, cancellationToken);
+    }
+
+    /// <summary>A hospedagem tem reserva automática e o pedido cumpre as regras de quem hospeda.</summary>
+    private async Task<bool> BooksInstantlyAsync(
+        Guid guestId, StayListing listing, DateOnly checkIn, int nights, CancellationToken cancellationToken)
+    {
+        if (!listing.InstantBook) return false;
+        var verified = listing.InstantRules.VerifiedGuestsOnly &&
+            (await _users.GetByIdAsync(guestId, cancellationToken))?.IdentityVerificationStatus == UserIdentityVerificationStatus.Verified;
+        return listing.InstantRules.Allow(nights, checkIn.DayNumber - DateOnly.FromDateTime(DateTime.UtcNow).DayNumber, verified);
     }
 
     /// <summary>Pedidos que fiz (como hóspede) ou que recebi (como quem hospeda).</summary>

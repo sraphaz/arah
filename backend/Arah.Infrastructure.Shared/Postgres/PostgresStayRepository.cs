@@ -89,6 +89,9 @@ public sealed class PostgresStayRepository : IStayRepository
         record.Amenities = (int)listing.Amenities;
         record.WeekNightlyPriceCents = listing.LongStayPrices.WeekCents;
         record.MonthNightlyPriceCents = listing.LongStayPrices.MonthCents;
+        record.InstantMaxNights = listing.InstantRules.MaxNights;
+        record.InstantMinNoticeDays = listing.InstantRules.MinNoticeDays;
+        record.InstantVerifiedGuestsOnly = listing.InstantRules.VerifiedGuestsOnly;
         record.Status = listing.Status;
         record.UpdatedAtUtc = listing.UpdatedAtUtc;
     }

@@ -1,5 +1,5 @@
 id: F18-hospedagem
-version: "1.14.0"
+version: "1.15.0"
 title: "FASE18 — Hospedagem no território (1ª entrega: anunciar, pedir, aprovar)"
 owner: backend
 status: active
@@ -143,12 +143,18 @@ acceptance:
     then: "vale a partir de 7 e de 28 noites; cada preço é opcional e, ao ser informado, precisa ser menor que a diária (senão, 400); o pedido entra com o menor preço que se aplica e o guarda, mesmo se o anúncio mudar; editar sem mandar os preços (app antigo) mantém os que estavam, e 0 tira; eles entram na exportação de dados"
     status: covered
     covered_by: "FullyQualifiedName~StayLongStayPricesTests|FullyQualifiedName~StayServiceTests.LongStay_|FullyQualifiedName~StaysApiTests.LongStayPrices_|FullyQualifiedName~AccountDeletionCommunityTests"
-    evidence: "PostgresStayRepositoryTests.LongStayPrices_AreSavedAndRemoved, no passo Testes com Postgres do CI"
+    evidence: "PostgresStayRepositoryTests.LongStayPricesAndInstantRules_AreSavedAndRemoved, no passo Testes com Postgres do CI"
   - id: AC-F18-26
     when: "Quando a pessoa anuncia ou reserva com preço para semana ou mês no app"
     then: "o anúncio tem os dois campos, opcionais, e avisa se o preço informado não for menor que a diária; ao editar, só o que mudou é mandado, e campo vazio tira; o detalhe e a reserva mostram os preços, e o total usa o que vale para as noites escolhidas"
     status: manual
     evidence: "frontend/arah.app/test/features/stays/stays_test.dart, grupo AC-F18-26 (flutter test no job Flutter app), e os prints 29 e 30 das jornadas"
+  - id: AC-F18-27
+    when: "Quando quem hospeda põe regras na reserva automática"
+    then: "as regras são opcionais: até tantas noites (1 a 60), com tantos dias antes da entrada (1 a 365) e só para quem tem a identidade verificada; o pedido que cumpre todas entra aceito, e o que não cumpre alguma espera a resposta de quem hospeda, com o aviso de pedido novo; editar sem mandar as regras (app antigo) mantém as que estavam, e 0 ou false tira; fora dos limites dá 400"
+    status: covered
+    covered_by: "FullyQualifiedName~StayInstantRulesTests|FullyQualifiedName~StayServiceTests.InstantRules_|FullyQualifiedName~StaysApiTests.InstantRules_"
+    evidence: "PostgresStayRepositoryTests.LongStayPricesAndInstantRules_AreSavedAndRemoved, no passo Testes com Postgres do CI"
 
 harness:
   commands:

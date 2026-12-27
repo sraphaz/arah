@@ -406,7 +406,8 @@ public sealed class StaysController : ControllerBase
         input = new StayListingInput(
             request.Title ?? string.Empty, request.Description, kind, request.MaxGuests, request.NightlyPriceCents,
             request.MinNights, request.HouseRules, status, request.CleaningFeeCents, request.InstantBook, request.CheckInInstructions,
-            amenities, request.WeekNightlyPriceCents, request.MonthNightlyPriceCents);
+            amenities, request.WeekNightlyPriceCents, request.MonthNightlyPriceCents,
+            request.InstantMaxNights, request.InstantMinNoticeDays, request.InstantVerifiedGuestsOnly);
         return true;
     }
 
@@ -483,7 +484,10 @@ public sealed class StaysController : ControllerBase
             isFavorite,
             rating is null ? null : new StayRatingResponse(rating.Average, rating.Count),
             l.LongStayPrices.WeekCents,
-            l.LongStayPrices.MonthCents);
+            l.LongStayPrices.MonthCents,
+            l.InstantRules.MaxNights,
+            l.InstantRules.MinNoticeDays,
+            l.InstantRules.VerifiedGuestsOnly);
     }
 
     private static StayRequestResponse ToResponse(

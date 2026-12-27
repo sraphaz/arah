@@ -10,6 +10,9 @@ namespace Arah.Api.Contracts.Stays;
 /// AirConditioning e StepFreeAccess; sem o campo, a edição mantém as que já estavam, e a lista vazia tira todas.
 /// <c>WeekNightlyPriceCents</c> e <c>MonthNightlyPriceCents</c>: preço por noite a partir de 7 e de 28 noites, menor que a
 /// diária; sem o campo, a edição mantém o que estava, e 0 tira.
+/// Com <c>InstantBook</c>, o pedido só entra aceito se cumprir as regras: até <c>InstantMaxNights</c> noites (1 a 60), pelo
+/// menos <c>InstantMinNoticeDays</c> dias antes da entrada (1 a 365) e, com <c>InstantVerifiedGuestsOnly</c>, de quem tem a
+/// identidade verificada. Os outros esperam resposta. Sem o campo, a edição mantém a regra; 0 ou false tira.
 /// </summary>
 public sealed record StayListingRequest(
     Guid TerritoryId,
@@ -26,7 +29,10 @@ public sealed record StayListingRequest(
     string? CheckInInstructions = null,
     IReadOnlyList<string>? Amenities = null,
     long? WeekNightlyPriceCents = null,
-    long? MonthNightlyPriceCents = null);
+    long? MonthNightlyPriceCents = null,
+    int? InstantMaxNights = null,
+    int? InstantMinNoticeDays = null,
+    bool? InstantVerifiedGuestsOnly = null);
 
 /// <summary>Pausar ou reativar: <c>Active</c> ou <c>Paused</c>.</summary>
 public sealed record StayListingStatusRequest(string? Status);
@@ -69,7 +75,8 @@ public sealed record StayBlockResponse(Guid Id, DateOnly From, DateOnly To);
 /// (vazio na lista). <c>Blocks</c> diz quais são os bloqueios e só vem no detalhe, para quem hospeda.
 /// <c>IsFavorite</c> diz se quem pede marcou. <c>Rating</c> só vem quando há avaliação.
 /// <c>WeekNightlyPriceCents</c> e <c>MonthNightlyPriceCents</c>: preço por noite a partir de 7 e de 28 noites, quando há; na
-/// estadia vale o menor preço que se aplica.
+/// estadia vale o menor preço que se aplica. <c>InstantMaxNights</c>, <c>InstantMinNoticeDays</c> e
+/// <c>InstantVerifiedGuestsOnly</c>: as regras da reserva automática; o pedido que não cumpre todas espera resposta.
 /// </summary>
 public sealed record StayListingResponse(
     Guid Id,
@@ -96,7 +103,10 @@ public sealed record StayListingResponse(
     bool IsFavorite = false,
     StayRatingResponse? Rating = null,
     long? WeekNightlyPriceCents = null,
-    long? MonthNightlyPriceCents = null);
+    long? MonthNightlyPriceCents = null,
+    int? InstantMaxNights = null,
+    int? InstantMinNoticeDays = null,
+    bool InstantVerifiedGuestsOnly = false);
 
 /// <summary>A média das notas (1 a 5) e quantas avaliações há, sem as de quem a pessoa bloqueou.</summary>
 public sealed record StayRatingResponse(double Average, int Count);

@@ -186,6 +186,39 @@ public sealed class StaysApiTests
         Assert.Empty((await guestClient.GetFromJsonAsync<ListStayListingsResponse>(favorites))!.Items);
     }
 
+    // AC-F18-27
+    [Fact]
+    public async Task InstantRules_AreShown_AndARequestOutsideThemWaits()
+    {
+        using var factory = new ApiFactory();
+        using var hostClient = factory.CreateClient();
+        using var guestClient = factory.CreateClient();
+        var territoryId = Guid.NewGuid();
+        await JoinAsync(factory, hostClient, territoryId, "stay-rules-host", MembershipRole.Resident);
+        await JoinAsync(factory, guestClient, territoryId, "stay-rules-guest", MembershipRole.Visitor);
+        var listing = new StayListingRequest(territoryId, "Casa caiçara", null, "WholeHome", 4, 18_000, 1, null, null,
+            InstantBook: true, InstantMaxNights: 3, InstantMinNoticeDays: 2, InstantVerifiedGuestsOnly: false);
+        var created = (await (await hostClient.PostAsJsonAsync("api/v1/stays", listing)).Content.ReadFromJsonAsync<StayListingResponse>())!;
+        var url = $"api/v1/stays/{created.Id}";
+        async Task<string> AskAsync(int inDays, int nights)
+        {
+            var checkIn = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(inDays);
+            var asked = await guestClient.PostAsJsonAsync($"{url}/requests", new CreateStayRequestRequest(checkIn, checkIn.AddDays(nights), 1, null));
+            return (await asked.Content.ReadFromJsonAsync<StayRequestResponse>())!.Status;
+        }
+
+        var seen = (await guestClient.GetFromJsonAsync<StayListingResponse>(url))!;
+        Assert.Equal((3, 2, false), (seen.InstantMaxNights, seen.InstantMinNoticeDays, seen.InstantVerifiedGuestsOnly));
+        Assert.Equal("Accepted", await AskAsync(inDays: 10, nights: 3));
+        Assert.Equal("Pending", await AskAsync(inDays: 20, nights: 4));
+
+        var changed = await hostClient.PutAsJsonAsync(url, listing with { InstantMaxNights = 0, InstantMinNoticeDays = null, InstantVerifiedGuestsOnly = true });
+        var edited = (await changed.Content.ReadFromJsonAsync<StayListingResponse>())!;
+        Assert.Null(edited.InstantMaxNights);
+        Assert.Equal((2, true), (edited.InstantMinNoticeDays, edited.InstantVerifiedGuestsOnly));
+        Assert.Equal(HttpStatusCode.BadRequest, (await hostClient.PutAsJsonAsync(url, listing with { InstantMaxNights = 61 })).StatusCode);
+    }
+
     // AC-F18-25
     [Fact]
     public async Task LongStayPrices_AreShown_AndSetThePriceOfTheRequest()

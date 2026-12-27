@@ -4,6 +4,7 @@ using Arah.Application.Models;
 using Arah.Application.Services;
 using Arah.Domain.Membership;
 using Arah.Domain.Stays;
+using Arah.Domain.Users;
 using Arah.Infrastructure.InMemory;
 using Arah.Infrastructure.Shared.InMemory;
 using Arah.Modules.Moderation.Domain.Moderation;
@@ -24,6 +25,7 @@ public sealed class StayServiceTests
         InMemoryTerritoryMembershipRepository Memberships,
         InMemoryUserBlockRepository Blocks,
         InMemoryDataStore Data,
+        InMemoryUserRepository Users,
         Guid TerritoryId)
     {
         public IReadOnlyList<NotificationDispatchPayload> Dispatched =>
@@ -50,7 +52,7 @@ public sealed class StayServiceTests
         var blocks = new InMemoryUserBlockRepository(data);
         var repo = new InMemoryStayRepository(shared);
         var service = new StayService(repo, memberships, access, users, blocks, new InMemoryUnitOfWork(), new InMemoryOutbox(data));
-        return new Fixture(service, repo, memberships, blocks, data, Guid.NewGuid());
+        return new Fixture(service, repo, memberships, blocks, data, users, Guid.NewGuid());
     }
 
     private static async Task<Guid> MemberAsync(Fixture f, MembershipRole role)
@@ -617,6 +619,39 @@ public sealed class StayServiceTests
         Assert.Equal(StayAmenities.Wifi, (await EditAsync(StayAmenities.Wifi)).Value!.Listing.Amenities);
         Assert.Equal(CommunityError.Invalid, (await EditAsync((StayAmenities)1024)).Error);
         Assert.Equal(StayAmenities.None, (await EditAsync(StayAmenities.None)).Value!.Listing.Amenities);
+    }
+
+    // AC-F18-27
+    [Fact]
+    public async Task InstantRules_OnlyAcceptWhatMeetsThem_AndTheRestWaitsForTheHost()
+    {
+        var f = Create();
+        var host = await MemberAsync(f, MembershipRole.Resident);
+        var listing = await HostAsync(f, host, Input(instant: true) with { InstantMaxNights = 5, InstantMinNoticeDays = 3 });
+        async Task<StayRequestStatus> AskAsync(int inDays, int nights, Guid? guest = null) => (await f.Service.RequestAsync(
+            guest ?? await MemberAsync(f, MembershipRole.Visitor), listing.Id, Today.AddDays(inDays), Today.AddDays(inDays + nights), 1, null,
+            CancellationToken.None)).Value!.Request.Status;
+
+        Assert.Equal(StayRequestStatus.Accepted, await AskAsync(inDays: 10, nights: 5));
+        Assert.Equal(StayRequestStatus.Pending, await AskAsync(inDays: 20, nights: 6));
+        Assert.Equal(StayRequestStatus.Pending, await AskAsync(inDays: 1, nights: 2));
+        Assert.Equal(1, f.Dispatched.Count(d => d.Kind == "stay.booked"));
+        Assert.Equal(2, f.Dispatched.Count(d => d.Kind == "stay.requested"));
+
+        // Um app antigo edita sem mandar as regras: ficam. Depois, só quem tem a identidade verificada.
+        async Task<StayInstantRules> EditAsync(StayListingInput input) =>
+            (await f.Service.UpdateListingAsync(host, listing.Id, input, CancellationToken.None)).Value!.Listing.InstantRules;
+        Assert.Equal(new StayInstantRules(5, 3, false), await EditAsync(Input(instant: true)));
+        await EditAsync(Input(instant: true) with { InstantMaxNights = 0, InstantMinNoticeDays = 0, InstantVerifiedGuestsOnly = true });
+        var verified = await MemberAsync(f, MembershipRole.Visitor);
+        var person = new User(verified, "Ana", "ana@example.com", "123.456.789-00", null, null, null, "teste", "ana", DateTime.UtcNow);
+        person.UpdateIdentityVerification(UserIdentityVerificationStatus.Verified, DateTime.UtcNow);
+        await f.Users.AddAsync(person, CancellationToken.None);
+
+        Assert.Equal(StayRequestStatus.Pending, await AskAsync(inDays: 30, nights: 2));
+        Assert.Equal(StayRequestStatus.Accepted, await AskAsync(inDays: 30, nights: 2, verified));
+        Assert.Equal(CommunityError.Invalid, (await f.Service.UpdateListingAsync(
+            host, listing.Id, Input(instant: true) with { InstantMaxNights = 61 }, CancellationToken.None)).Error);
     }
 
     // AC-F18-25

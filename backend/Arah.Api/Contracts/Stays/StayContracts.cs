@@ -11,7 +11,7 @@ namespace Arah.Api.Contracts.Stays;
 /// <c>WeekNightlyPriceCents</c> e <c>MonthNightlyPriceCents</c>: preço por noite a partir de 7 e de 28 noites, menor que a
 /// diária; sem o campo, a edição mantém o que estava, e 0 tira.
 /// Com <c>InstantBook</c>, o pedido só entra aceito se cumprir as regras: até <c>InstantMaxNights</c> noites (1 a 60), pelo
-/// menos <c>InstantMinNoticeDays</c> dias antes da entrada (1 a 365) e, com <c>InstantVerifiedGuestsOnly</c>, de quem tem a
+/// menos <c>InstantMinNoticeDays</c> dias antes da entrada (1 a 180) e, com <c>InstantVerifiedGuestsOnly</c>, de quem tem a
 /// identidade verificada. Os outros esperam resposta. Sem o campo, a edição mantém a regra; 0 ou false tira.
 /// </summary>
 public sealed record StayListingRequest(

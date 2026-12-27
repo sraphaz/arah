@@ -654,6 +654,20 @@ public sealed class StayServiceTests
             host, listing.Id, Input(instant: true) with { InstantMaxNights = 61 }, CancellationToken.None)).Error);
     }
 
+    [Fact]
+    public async Task LongestInstantNotice_StillLeavesDaysToBook()
+    {
+        var f = Create();
+        var listing = await HostAsync(f, await MemberAsync(f, MembershipRole.Resident),
+            Input(instant: true) with { InstantMinNoticeDays = StayInstantRules.MaxNoticeDays });
+        var checkIn = Today.AddDays(StayInstantRules.MaxNoticeDays);
+
+        var asked = await f.Service.RequestAsync(
+            await MemberAsync(f, MembershipRole.Visitor), listing.Id, checkIn, checkIn.AddDays(2), 1, null, CancellationToken.None);
+
+        Assert.Equal(StayRequestStatus.Accepted, asked.Value!.Request.Status);
+    }
+
     // AC-F18-25
     [Fact]
     public async Task LongStay_IsAskedAtItsPrice_AndKeepsItWhenTheListingChanges()

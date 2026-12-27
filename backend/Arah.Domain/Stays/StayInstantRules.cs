@@ -6,7 +6,8 @@ namespace Arah.Domain.Stays;
 /// </summary>
 public sealed record StayInstantRules
 {
-    public const int MaxNoticeDays = 365;
+    /// <summary>Bem abaixo de até quando dá para pedir (um ano): perto dele, quase nenhum pedido entraria aceito.</summary>
+    public const int MaxNoticeDays = 180;
 
     public static readonly StayInstantRules None = new(null, null, false);
 

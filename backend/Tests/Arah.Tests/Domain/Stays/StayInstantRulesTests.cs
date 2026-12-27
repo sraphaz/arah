@@ -33,7 +33,7 @@ public sealed class StayInstantRulesTests
     [InlineData(-1, null)]
     [InlineData(61, null)]
     [InlineData(null, -1)]
-    [InlineData(null, 366)]
+    [InlineData(null, 181)]
     public void OutOfRange_IsRefused(int? maxNights, int? minNoticeDays) =>
         Assert.Throws<ArgumentException>(() => StayInstantRules.None.With(maxNights, minNoticeDays, null));
 }

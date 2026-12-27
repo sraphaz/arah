@@ -9,11 +9,18 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Hospedagem: avaliações, no app (FASE18) (2026-12-27)
+
+- Quem se hospedou toca em "Avaliar", em Reservas, escolhe de 1 a 5 estrelas e comenta, se quiser. Se o envio falha, o texto continua ali.
+- A nota aparece na lista e no detalhe da hospedagem, com os comentários de quem ficou.
+- Se uma hospedagem é salva mas o detalhe não recarrega, o marcador fica desligado até a tela mostrar o que ficou gravado.
+- Prints das jornadas: entram a avaliação e os comentários (29 telas).
+
 ### Adicionado — Hospedagem: avaliações de quem se hospedou, na API (FASE18) (2026-12-27)
 
 - Quem teve a estadia aceita avalia depois da saída, por até 30 dias: nota de 1 a 5 e um comentário opcional, uma vez por estadia (`POST /api/v1/stays/requests/{id}/review`). O pedido diz quando dá para avaliar (`canReview`).
 - Quem vê a hospedagem vê a média e quantas avaliações há (`rating`, na lista e no detalhe) e lê os comentários (`GET /api/v1/stays/{id}/reviews`). O que veio de quem a pessoa bloqueou não aparece nem entra na média dela.
-- Migração `AddStayReviews`: tabela nova. As avaliações escritas entram na exportação de dados e saem com a conta. A tela vem na próxima entrega.
+- Migração `AddStayReviews`: tabela nova. As avaliações escritas entram na exportação de dados e saem com a conta.
 
 ### Corrigido — App: pedido antigo não vai com a conta nova (2026-12-26)
 

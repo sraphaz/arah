@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/design_system.dart';
+import '../../../core/providers/paged_list.dart';
 import '../../../core/utils/money.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../marketplace/presentation/screens/product_detail_screen.dart' show RatingStars, ratingSummaryLabel;
 import '../../media/data/media_item.dart';
 import '../../media/presentation/media_widgets.dart';
 import '../data/stay.dart';
@@ -217,6 +219,10 @@ class StayCard extends StatelessWidget {
                       ),
                     ],
                   ),
+                  if (listing.rating case final rating?) ...[
+                    const SizedBox(height: ArahSpace.xs),
+                    StayRatingStars(rating: rating),
+                  ],
                   if (listing.cleaningFeeCents > 0) ...[
                     const SizedBox(height: ArahSpace.xxs),
                     Text(l10n.stayCleaningPlus(stayPrice(context, listing.cleaningFeeCents)), style: context.type.caption),
@@ -244,6 +250,40 @@ class StayCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A nota da hospedagem: estrelas, média e quantas avaliações ("4,8 · 12 avaliações").
+class StayRatingStars extends StatelessWidget {
+  const StayRatingStars({super.key, required this.rating});
+
+  final StayRating rating;
+
+  @override
+  Widget build(BuildContext context) {
+    final average = NumberFormat('0.0', Localizations.localeOf(context).toLanguageTag()).format(rating.average);
+    return RatingStars(
+      value: rating.average,
+      size: 14,
+      label: ratingSummaryLabel(AppLocalizations.of(context)!, average, rating.count),
+    );
+  }
+}
+
+/// Rodapé das listas em páginas: "Carregar mais" enquanto houver, e o aviso quando a próxima página falha.
+List<Widget> stayListFooter<T>(BuildContext context, PagedListState<T> state, VoidCallback loadMore) {
+  final l10n = AppLocalizations.of(context)!;
+  return [
+    if (state.loadMoreFailed) Text(l10n.demandLoadMoreFailed, style: context.type.caption, textAlign: TextAlign.center),
+    if (state.hasMore)
+      Center(
+        child: ArahButton(
+          label: state.loadMoreFailed ? l10n.tryAgain : l10n.loadMore,
+          kind: ArahButtonKind.ghost,
+          size: ArahButtonSize.sm,
+          onPressed: state.isLoadingMore ? null : loadMore,
+        ),
+      ),
+  ];
 }
 
 /// As comodidades para marcar, no anúncio e na busca. Sem [onChanged], não muda.

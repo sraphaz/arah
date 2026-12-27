@@ -74,6 +74,16 @@ const openSavedStays = async (page) => {
   await expect(page.getByText('Casa caiçara à beira-mar', { exact: true })).toHaveCount(0, { timeout: 15000 });
 };
 
+// Com a nota já escolhida, para o print mostrar as estrelas e o botão de enviar ligado.
+const openStayReview = async (page) => {
+  await openRoute('/stays?tab=trips')(page);
+  await tapLabel('Avaliar')(page);
+  const stars = page.getByRole('button', { name: '4 estrelas' });
+  await stars.waitFor({ state: 'attached', timeout: 15000 });
+  const box = await stars.boundingBox();
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+};
+
 const openStayPlace = async (page) => {
   await openRoute('/stays/h3')(page);
   await tapAtTheEnd('Editar hospedagem')(page);
@@ -107,6 +117,8 @@ const SIGNED_IN_JOURNEYS = [
   { name: '25-hospedagem-marcar-lugar', open: openStayPlace, expected: ['Região mostrada: raio de 500 m', 'Usar este lugar'] },
   { name: '26-hospedagem-busca', open: openStaySearch, expected: ['Quando você vem?', 'Qualquer data', 'O lugar precisa ter', 'Aceita animais', 'Ver hospedagens'] },
   { name: '27-hospedagem-salvas', open: openSavedStays, expected: ['Camping na mata', 'Salvas'] },
+  { name: '28-hospedagem-avaliar', open: openStayReview, expected: ['Como foi?', 'Enviar avaliação'] },
+  { name: '29-hospedagem-avaliacoes', open: openRoute('/stays/h2'), expected: ['Camping na mata', '4,7 · 3 avaliações', 'Dormi ouvindo o rio. Banheiro limpo e sombra o dia todo.'] },
 ];
 
 async function enterTerritory({ context, page, baseURL }) {

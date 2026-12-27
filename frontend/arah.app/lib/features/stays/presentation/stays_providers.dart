@@ -56,6 +56,13 @@ final stayDetailProvider = FutureProvider.autoDispose.family<StayListing, String
   (ref, id) => ref.watch(staysRepositoryProvider).get(id),
 );
 
+/// O que disse quem se hospedou, as avaliações mais novas primeiro.
+final stayReviewsProvider = StateNotifierProvider.autoDispose
+    .family<StayListNotifier<StayReview>, StayListState<StayReview>, String>((ref, listingId) {
+  final repo = ref.watch(staysRepositoryProvider);
+  return StayListNotifier<StayReview>((page) => _paged(repo.reviews(listingId, page: page)), (r) => r.id);
+});
+
 typedef StayMapKey = ({String territoryId, StayArea area});
 
 /// Hospedagens do território marcadas no pedaço do mapa que a pessoa está olhando.
@@ -139,6 +146,20 @@ class StaysActions {
       } catch (_) {
         // A própria tela mostra que o detalhe não carregou.
       }
+    }
+  }
+
+  /// Avalia a estadia. Relê também quando dá erro: a API pode ter gravado e só a resposta se perdido, e então não dá
+  /// mais para avaliar.
+  Future<void> review(StayRequest request, {required int rating, String? comment}) async {
+    try {
+      await _repo.review(request.id, rating: rating, comment: comment);
+    } finally {
+      _ref.invalidate(stayRequestsProvider((territoryId: request.territoryId, mine: false)));
+      _ref.invalidate(stayReviewsProvider(request.listingId));
+      _ref.invalidate(stayDetailProvider(request.listingId));
+      _ref.invalidate(stayFavoritesProvider(request.territoryId));
+      _invalidateListings(request.territoryId);
     }
   }
 

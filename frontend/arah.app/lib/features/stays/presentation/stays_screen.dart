@@ -174,22 +174,6 @@ void _listenRefresh<T>(WidgetRef ref, BuildContext context, ProviderListenable<S
   });
 }
 
-List<Widget> _footer<T>(BuildContext context, StayListState<T> state, VoidCallback loadMore) {
-  final l10n = AppLocalizations.of(context)!;
-  return [
-    if (state.loadMoreFailed) Text(l10n.demandLoadMoreFailed, style: context.type.caption, textAlign: TextAlign.center),
-    if (state.hasMore)
-      Center(
-        child: ArahButton(
-          label: state.loadMoreFailed ? l10n.tryAgain : l10n.loadMore,
-          kind: ArahButtonKind.ghost,
-          size: ArahButtonSize.sm,
-          onPressed: state.isLoadingMore ? null : loadMore,
-        ),
-      ),
-  ];
-}
-
 Widget? _loadingOrError<T>(BuildContext context, StayListState<T> state, List<Widget> header, Future<void> Function() retry) {
   final l10n = AppLocalizations.of(context)!;
   if (state.isLoading && state.items.isEmpty) {
@@ -243,7 +227,7 @@ class _ListingsList extends ConsumerWidget {
             onTap: () => context.push('/stays/${listing.id}'),
             onBook: onBook == null || listing.isHost ? null : () => onBook!(listing),
           ),
-        ..._footer(context, state, notifier.loadMore),
+        ...stayListFooter(context, state, notifier.loadMore),
       ],
     );
   }
@@ -270,7 +254,7 @@ class _RequestsList extends ConsumerWidget {
         ...header,
         if (state.items.isEmpty) ArahEmptyState(symbol: 'calendar_month', title: emptyTitle),
         for (final request in state.items) StayRequestCard(request: request),
-        ..._footer(context, state, notifier.loadMore),
+        ...stayListFooter(context, state, notifier.loadMore),
       ],
     );
   }
@@ -333,14 +317,14 @@ class _HostingTab extends ConsumerWidget {
             Text(l10n.stayNoRequestsReceived, style: context.type.bodySm)
           else
             for (final request in requests.items) StayRequestCard(request: request),
-          ..._footer(context, requests, requestsNotifier.loadMore),
+          ...stayListFooter(context, requests, requestsNotifier.loadMore),
           ArahEyebrow(l10n.stayMyListings),
         ],
         if (listings.items.isEmpty && isResident)
           ArahEmptyState(symbol: 'cottage', title: l10n.staysEmptyHosting, description: l10n.staysEmptyHostingHint),
         for (final listing in listings.items)
           StayCard(listing: listing, onTap: () => context.push('/stays/${listing.id}')),
-        ..._footer(context, listings, listingsNotifier.loadMore),
+        ...stayListFooter(context, listings, listingsNotifier.loadMore),
       ],
     );
   }

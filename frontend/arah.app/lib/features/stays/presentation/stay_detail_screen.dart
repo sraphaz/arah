@@ -12,6 +12,7 @@ import 'stay_calendar_section.dart';
 import 'stay_listing_sheet.dart';
 import 'stay_map.dart';
 import 'stay_request_journey.dart';
+import 'stay_review.dart';
 import 'stay_widgets.dart';
 import 'stays_providers.dart';
 
@@ -55,6 +56,12 @@ class _StayDetailScreenState extends ConsumerState<StayDetailScreen> {
     }
   }
 
+  /// A nota vem no detalhe e os comentários à parte: puxar a tela relê os dois.
+  Future<void> _refresh() {
+    ref.invalidate(stayReviewsProvider(widget.listingId));
+    return ref.refresh(stayDetailProvider(widget.listingId).future);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -69,7 +76,7 @@ class _StayDetailScreenState extends ConsumerState<StayDetailScreen> {
         ),
       ),
       data: (l) => ArahPageList(
-        onRefresh: () => ref.refresh(stayDetailProvider(widget.listingId).future),
+        onRefresh: _refresh,
         gap: ArahSpace.md,
         children: [
           ArahCard(
@@ -147,6 +154,7 @@ class _StayDetailScreenState extends ConsumerState<StayDetailScreen> {
             ArahEyebrow(l10n.stayRules),
             Text(l.houseRules, style: context.type.body),
           ],
+          if (l.rating case final rating?) StayReviewsSection(listingId: l.id, rating: rating),
           StayCalendarSection(listing: l),
           if (l.location case final location?) ...[
             ArahEyebrow(l10n.stayWhere),
@@ -230,7 +238,8 @@ class _StayDetailScreenState extends ConsumerState<StayDetailScreen> {
               fill: loaded.isFavorite ? 1 : 0,
               color: loaded.isFavorite ? context.appColors.primary : context.appColors.onSurfaceVariant,
             ),
-            onPressed: _busy ? null : () => _toggleFavorite(loaded),
+            // Se o detalhe não recarregou, o marcador pode estar velho: só volta com a releitura.
+            onPressed: _busy || async.hasError ? null : () => _toggleFavorite(loaded),
           ),
         if (loaded != null)
           ContentMoreButton(

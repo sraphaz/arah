@@ -56,6 +56,23 @@ class StaysRepository {
     _ensure(response.statusCode);
   }
 
+  /// GET stays/{id}/reviews — as avaliações de quem se hospedou, as mais novas primeiro.
+  Future<StayPage<StayReview>> reviews(String listingId, {int page = 1}) async {
+    final response = await _client.get(_journey, '${Uri.encodeComponent(listingId)}/reviews',
+        queryParameters: {'pageNumber': page, 'pageSize': pageSize});
+    _ensure(response.statusCode);
+    return StayPage.fromJson(response.data, StayReview.fromJson);
+  }
+
+  /// POST stays/requests/{id}/review — quem se hospedou avalia, uma vez.
+  Future<void> review(String requestId, {required int rating, String? comment}) async {
+    final response = await _client.post(_journey, 'requests/${Uri.encodeComponent(requestId)}/review', body: {
+      'rating': rating,
+      if (comment != null && comment.trim().isNotEmpty) 'comment': comment.trim(),
+    });
+    _ensure(response.statusCode);
+  }
+
   Future<StayListing> get(String id) async {
     final response = await _client.get(_journey, Uri.encodeComponent(id));
     _ensure(response.statusCode);

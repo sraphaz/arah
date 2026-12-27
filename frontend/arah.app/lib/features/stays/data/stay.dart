@@ -170,6 +170,50 @@ class StayLocation {
   }
 }
 
+/// A média das notas de quem se hospedou (1 a 5) e quantas são.
+class StayRating {
+  const StayRating({required this.average, required this.count});
+
+  final double average;
+  final int count;
+
+  static StayRating? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final average = json['average'];
+    final count = _int(json['count']);
+    return average is num && count > 0 ? StayRating(average: average.toDouble(), count: count) : null;
+  }
+}
+
+/// A avaliação de alguém que se hospedou.
+class StayReview {
+  const StayReview({required this.id, required this.authorName, required this.rating, this.comment, required this.createdAt});
+
+  /// O tamanho de comentário que a API aceita.
+  static const maxCommentLength = 1000;
+
+  final String id;
+  final String authorName;
+  final int rating;
+  final String? comment;
+  final DateTime createdAt;
+
+  static StayReview? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final id = json['id']?.toString();
+    final createdAt = _date(json['createdAtUtc']);
+    if (id == null || id.isEmpty || createdAt == null) return null;
+    final author = json['author'] is Map ? json['author'] as Map : const {};
+    return StayReview(
+      id: id,
+      authorName: author['displayName']?.toString() ?? '',
+      rating: _int(json['rating']),
+      comment: json['comment']?.toString(),
+      createdAt: createdAt,
+    );
+  }
+}
+
 class StayListing {
   const StayListing({
     required this.id,
@@ -194,7 +238,11 @@ class StayListing {
     this.location,
     this.amenities = const {},
     this.isFavorite = false,
+    this.rating,
   });
+
+  /// A nota de quem se hospedou, ou null sem avaliação.
+  final StayRating? rating;
 
   /// A pessoa salvou para ver depois (só ela sabe).
   final bool isFavorite;
@@ -281,6 +329,7 @@ class StayListing {
       location: StayLocation.fromJson(json['location']),
       amenities: StayAmenity.setFrom(json['amenities']),
       isFavorite: json['isFavorite'] == true,
+      rating: StayRating.fromJson(json['rating']),
     );
   }
 }
@@ -313,7 +362,11 @@ class StayRequest {
     this.checkInInstructions,
     this.listingCoverUrl,
     this.location,
+    this.canReview = false,
   });
+
+  /// A API diz se quem se hospedou pode avaliar agora.
+  final bool canReview;
 
   /// O ponto exato, só com a estadia aceita e até a saída.
   final StayLocation? location;
@@ -399,6 +452,7 @@ class StayRequest {
       canCheckOut: json['canCheckOut'] == true,
       checkInInstructions: json['checkInInstructions']?.toString(),
       listingCoverUrl: json['listingCoverUrl']?.toString(),
+      canReview: json['canReview'] == true,
       location: StayLocation.fromJson(json['location']),
     );
   }

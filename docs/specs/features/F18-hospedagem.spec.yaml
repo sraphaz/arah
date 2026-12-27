@@ -1,5 +1,5 @@
 id: F18-hospedagem
-version: "1.11.0"
+version: "1.12.0"
 title: "FASE18 — Hospedagem no território (1ª entrega: anunciar, pedir, aprovar)"
 owner: backend
 status: active
@@ -124,7 +124,7 @@ acceptance:
     evidence: "PostgresStayRepositoryTests.Favorites_MarkedAtOnce_StayOnce_AndLeaveWithThePerson, no passo Testes com Postgres do CI"
   - id: AC-F18-22
     when: "Quando a pessoa salva uma hospedagem no app"
-    then: "o marcador no detalhe salva e tira, e mostra o que ficou gravado, mesmo se a resposta se perder; quem hospeda não tem o marcador na própria; em Explorar, Salvas mostra só as salvas do território, sem a busca nem o mapa"
+    then: "o marcador no detalhe salva e tira, e mostra o que ficou gravado, mesmo se a resposta se perder; se o detalhe não recarrega, fica desligado; quem hospeda não tem o marcador na própria; em Explorar, Salvas mostra só as salvas do território, sem a busca nem o mapa"
     status: manual
     evidence: "frontend/arah.app/test/features/stays/stays_test.dart, grupo AC-F18-22 (flutter test no job Flutter app), e o print 27 das jornadas"
   - id: AC-F18-23
@@ -133,6 +133,11 @@ acceptance:
     status: covered
     covered_by: "FullyQualifiedName~StayReviewServiceTests|FullyQualifiedName~StaysApiTests.Review_|FullyQualifiedName~AccountDeletionCommunityTests"
     evidence: "PostgresStayRepositoryTests.Reviews_SentAtOnce_StayOne_AndLeaveWithThePerson, no passo Testes com Postgres do CI"
+  - id: AC-F18-24
+    when: "Quando a pessoa avalia ou lê avaliações no app"
+    then: "Avaliar aparece na viagem quando a API libera, com 1 a 5 estrelas e comentário opcional; sem estrelas não envia, e se o envio falha o texto continua ali; a nota aparece na lista e no detalhe, com os comentários; sem avaliação, nada aparece"
+    status: manual
+    evidence: "frontend/arah.app/test/features/stays/stays_test.dart, grupo AC-F18-24 (flutter test no job Flutter app), e os prints 28 e 29 das jornadas"
 
 harness:
   commands:

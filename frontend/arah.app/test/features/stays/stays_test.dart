@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:arah_app/core/design_system.dart';
 import 'package:arah_app/core/network/api_exception.dart';
 import 'package:arah_app/core/providers/territory_provider.dart';
 import 'package:arah_app/features/membership/data/models/membership_info.dart';
@@ -53,6 +54,7 @@ StayListing _listing({
   StayLocation? location,
   Set<StayAmenity> amenities = const {},
   bool favorite = false,
+  StayRating? rating,
 }) =>
     StayListing(
       id: 'l1',
@@ -73,9 +75,18 @@ StayListing _listing({
       location: location,
       amenities: amenities,
       isFavorite: favorite,
+      rating: rating,
     );
 
-StayRequest _request({bool host = false, String status = 'Pending', bool canCheckIn = false, String? instructions, StayLocation? location}) => StayRequest(
+StayRequest _request({
+  bool host = false,
+  String status = 'Pending',
+  bool canCheckIn = false,
+  bool canReview = false,
+  String? instructions,
+  StayLocation? location,
+}) =>
+    StayRequest(
       id: 'r1',
       listingId: 'l1',
       territoryId: 't1',
@@ -95,6 +106,7 @@ StayRequest _request({bool host = false, String status = 'Pending', bool canChec
       totalCents: 54000,
       status: status,
       canCheckIn: canCheckIn,
+      canReview: canReview,
       checkInInstructions: instructions,
       location: location,
     );
@@ -117,6 +129,21 @@ class _FakeRepo implements StaysRepository {
 
   /// Com [favoriteError]: a API gravou e só a resposta se perdeu.
   bool favoriteReplyLost = false;
+
+  /// A leitura do detalhe falha enquanto houver um erro aqui.
+  ApiException? detailError;
+
+  final reviewList = <StayReview>[];
+  ApiException? reviewError;
+
+  @override
+  Future<StayPage<StayReview>> reviews(String listingId, {int page = 1}) async => StayPage(items: reviewList);
+
+  @override
+  Future<void> review(String requestId, {required int rating, String? comment}) async {
+    calls.add('review:$requestId:$rating:$comment');
+    if (reviewError case final error?) throw error;
+  }
 
   /// Segura a leitura do detalhe enquanto não completa.
   Completer<void>? slowDetail;
@@ -166,6 +193,7 @@ class _FakeRepo implements StaysRepository {
   Future<StayListing> get(String id) async {
     calls.add('get:$id');
     await slowDetail?.future;
+    if (detailError case final error?) throw error;
     return favoriteIds.contains(id) ? _listing(favorite: true) : listings.first;
   }
 
@@ -769,6 +797,23 @@ void main() {
       expect(find.byTooltip('Tirar das salvas'), findsOneWidget);
     });
 
+    testWidgets('salva mas sem reler o detalhe, o marcador fica desligado até a tela recarregar', (tester) async {
+      final repo = _FakeRepo(listings: [_listing()]);
+      await openDetail(tester, repo);
+      repo.detailError = ApiException('HTTP 500', statusCode: 500);
+      await tester.tap(find.byTooltip('Salvar hospedagem'));
+      await tester.pumpAndSettle();
+      expect(repo.favoriteIds, {'l1'});
+      await tester.tap(find.byTooltip('Salvar hospedagem'), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(repo.calls.where((c) => c.startsWith('favorite:')), ['favorite:l1:true']);
+
+      repo.detailError = null;
+      await tester.tap(find.text('Tentar de novo'));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Tirar das salvas'), findsOneWidget);
+    });
+
     testWidgets('quem hospeda não salva a própria', (tester) async {
       await openDetail(tester, _FakeRepo(listings: [_listing(host: true)]));
       expect(find.byTooltip('Salvar hospedagem'), findsNothing);
@@ -792,6 +837,99 @@ void main() {
       await tester.tap(find.text('Salvas'));
       await tester.pumpAndSettle();
       expect(find.text('Casa caiçara à beira-mar'), findsOneWidget);
+    });
+  });
+
+  group('AC-F18-24: avaliações', () {
+    Future<void> openCard(WidgetTester tester, _FakeRepo repo, StayRequest request) async {
+      await tester.pumpWidget(_app(repo, Scaffold(body: SingleChildScrollView(child: StayRequestCard(request: request)))));
+      await tester.pumpAndSettle();
+    }
+
+    test('nota, avaliação e o que dá para avaliar vêm da API', () {
+      final rating = StayRating.fromJson({'average': 4.5, 'count': 2})!;
+      expect((rating.average, rating.count), (4.5, 2));
+      expect(StayRating.fromJson(null), isNull);
+      final review = StayReview.fromJson({
+        'id': 'v1',
+        'author': {'userId': 'u3', 'displayName': 'Ana'},
+        'rating': 4,
+        'comment': null,
+        'createdAtUtc': '2026-12-20T10:00:00Z',
+      })!;
+      expect((review.authorName, review.rating, review.comment), ('Ana', 4, null));
+      expect(StayReview.fromJson({'rating': 4}), isNull);
+    });
+
+    test('estadia já avaliada é explicada em português', () {
+      final error = ApiException('HTTP 409', statusCode: 409, serverError: 'You already reviewed this stay.');
+      expect(error.userMessage, 'Você já avaliou esta estadia.');
+    });
+
+    testWidgets('quem se hospedou avalia com estrelas e comentário', (tester) async {
+      final repo = _FakeRepo();
+      await openCard(tester, repo, _request(status: 'Accepted', canReview: true));
+      await tester.tap(find.text('Avaliar'));
+      await tester.pumpAndSettle();
+
+      // Sem estrelas, não envia.
+      await tester.tap(find.text('Enviar avaliação'));
+      await tester.pumpAndSettle();
+      expect(repo.calls.where((c) => c.startsWith('review:')), isEmpty);
+
+      await tester.tap(find.byTooltip('4 estrelas'));
+      await tester.enterText(find.byType(TextField), ' Casa limpa ');
+      await tester.pump();
+      await tester.tap(find.text('Enviar avaliação'));
+      await tester.pumpAndSettle();
+      expect(repo.calls, contains('review:r1:4: Casa limpa '));
+      expect(find.text('Como foi?'), findsNothing);
+      expect(find.text('Avaliação enviada. Obrigado!'), findsOneWidget);
+    });
+
+    testWidgets('se o envio falha, o que a pessoa escreveu continua ali', (tester) async {
+      final repo = _FakeRepo()..reviewError = ApiException('HTTP 500', statusCode: 500);
+      await openCard(tester, repo, _request(status: 'Accepted', canReview: true));
+      await tester.tap(find.text('Avaliar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('5 estrelas'));
+      await tester.enterText(find.byType(TextField), 'Voltaria');
+      await tester.pump();
+      await tester.tap(find.text('Enviar avaliação'));
+      await tester.pumpAndSettle();
+      expect(find.text('Como foi?'), findsOneWidget);
+      expect(find.text('Voltaria'), findsOneWidget);
+      expect(find.byType(SnackBar), findsNothing);
+      expect(find.byType(ArahNotice), findsOneWidget);
+    });
+
+    testWidgets('sem a API liberar, não há como avaliar', (tester) async {
+      await openCard(tester, _FakeRepo(), _request(status: 'Accepted'));
+      expect(find.text('Avaliar'), findsNothing);
+    });
+
+    testWidgets('o detalhe mostra a nota e os comentários; sem avaliação, nada', (tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final repo = _FakeRepo(listings: [_listing(rating: const StayRating(average: 4.5, count: 2))])
+        ..reviewList.add(StayReview(id: 'v1', authorName: 'Ana Ribeiro', rating: 5, comment: 'Acordei com o mar.', createdAt: DateTime.now()));
+      await tester.pumpWidget(_app(repo, const StayDetailScreen(listingId: 'l1')));
+      await tester.pumpAndSettle();
+      expect(find.text('4,5 · 2 avaliações'), findsOneWidget);
+      expect(find.text('Acordei com o mar.'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(_app(_FakeRepo(listings: [_listing()]), const StayDetailScreen(listingId: 'l1')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('avaliações'), findsNothing);
+    });
+
+    testWidgets('a nota aparece na lista', (tester) async {
+      final repo = _FakeRepo(listings: [_listing(rating: const StayRating(average: 5, count: 1))]);
+      await tester.pumpWidget(_app(repo, const StaysScreen()));
+      await tester.pumpAndSettle();
+      expect(find.text('5,0 · 1 avaliação'), findsOneWidget);
     });
   });
 

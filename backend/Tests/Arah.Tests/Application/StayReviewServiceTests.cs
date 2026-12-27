@@ -34,11 +34,13 @@ public sealed class StayReviewServiceTests
             var stays = new InMemoryStayRepository(_shared);
             Blocks = new InMemoryUserBlockRepository(data);
             Stays = new StayService(stays, _memberships, access, users, Blocks, new InMemoryUnitOfWork(), new InMemoryOutbox(data));
-            Service = new StayReviewService(new InMemoryStayReviewRepository(_shared), stays, Stays, Blocks, users);
+            Repo = new InMemoryStayReviewRepository(_shared);
+            Service = new StayReviewService(Repo, stays, Stays, Blocks, users);
         }
 
         public Guid TerritoryId { get; } = Guid.NewGuid();
         public InMemoryUserBlockRepository Blocks { get; }
+        public InMemoryStayReviewRepository Repo { get; }
         public StayService Stays { get; }
         public StayReviewService Service { get; }
 
@@ -156,6 +158,24 @@ public sealed class StayReviewServiceTests
         await f.Blocks.AddAsync(new UserBlock(reader, bia, DateTime.UtcNow), CancellationToken.None);
         Assert.Equal(new StayRating(5, 1), await f.RatingAsync(reader, listing));
         Assert.Equal(ana, Assert.Single(await f.ListAsync(reader, listing)).Review.AuthorUserId);
+    }
+
+    [Fact]
+    public async Task Export_ReadsTheOldestFirst_SoANewReviewDoesNotShiftThePages()
+    {
+        var f = new Fixture();
+        var (guest, listing, now) = (await f.MemberAsync(), await f.ListingAsync(), DateTime.UtcNow);
+        async Task<Guid> AddAsync(int minutes)
+        {
+            var review = new StayReview(Guid.NewGuid(), Guid.NewGuid(), listing.Id, guest, 5, null, now.AddMinutes(minutes));
+            await f.Repo.TryAddAsync(review, CancellationToken.None);
+            return review.Id;
+        }
+
+        var (first, second) = (await AddAsync(1), await AddAsync(2));
+        Assert.Equal(first, Assert.Single(await f.Repo.ListByAuthorAsync(guest, 0, 1, CancellationToken.None)).Id);
+        var third = await AddAsync(3);
+        Assert.Equal(new[] { second, third }, (await f.Repo.ListByAuthorAsync(guest, 1, 5, CancellationToken.None)).Select(r => r.Id));
     }
 
     [Fact]

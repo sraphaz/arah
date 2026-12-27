@@ -5,6 +5,7 @@ using Arah.Domain.Stays;
 using Arah.Domain.Users;
 using Arah.Infrastructure.Shared.Postgres;
 using Arah.Infrastructure.Shared.Postgres.Entities;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Xunit;
 
@@ -271,6 +272,11 @@ public sealed class PostgresStayRepositoryTests
 
         await reviews.ClearAsync(guest, CancellationToken.None);
         Assert.Empty(await reviews.ListByAuthorAsync(guest, 0, 10, CancellationToken.None));
+
+        // Com a conta excluída, um envio que ainda estava a caminho não grava nada.
+        await context.Users.Where(u => u.Id == guest)
+            .ExecuteUpdateAsync(set => set.SetProperty(u => u.ExternalId, $"{User.DeletedExternalIdPrefix}{guest}"));
+        Assert.False(await ReviewAsync(5));
     }
 
     [SkippableFact]

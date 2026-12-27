@@ -8,7 +8,7 @@ public sealed record StayRating(double Average, int Count);
 /// <summary>As avaliações de quem se hospedou (FASE18).</summary>
 public interface IStayReviewRepository
 {
-    /// <summary>Grava, se a estadia ainda não tem avaliação. False se já tem.</summary>
+    /// <summary>Grava, se a estadia ainda não tem avaliação e a conta de quem escreve não foi excluída. False se não gravou.</summary>
     Task<bool> TryAddAsync(StayReview review, CancellationToken cancellationToken);
 
     /// <summary>As de uma hospedagem, mais recentes primeiro, sem as de <paramref name="excludedAuthorIds"/>.</summary>
@@ -22,7 +22,10 @@ public interface IStayReviewRepository
     /// <summary>Quais destas estadias já têm avaliação.</summary>
     Task<IReadOnlySet<Guid>> ReviewedAsync(IReadOnlyCollection<Guid> requestIds, CancellationToken cancellationToken);
 
-    /// <summary>As que a pessoa escreveu (exportação de dados).</summary>
+    /// <summary>
+    /// As que a pessoa escreveu (exportação de dados), mais antigas primeiro: uma nova entra no fim e não desloca as
+    /// páginas já lidas.
+    /// </summary>
     Task<IReadOnlyList<StayReview>> ListByAuthorAsync(Guid authorUserId, int skip, int take, CancellationToken cancellationToken);
 
     /// <summary>Apaga as que a pessoa escreveu (exclusão de conta).</summary>

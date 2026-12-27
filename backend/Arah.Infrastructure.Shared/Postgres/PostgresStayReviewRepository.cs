@@ -1,5 +1,6 @@
 using Arah.Application.Interfaces;
 using Arah.Domain.Stays;
+using Arah.Domain.Users;
 using Arah.Infrastructure.Shared.Postgres.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,10 +16,15 @@ public sealed class PostgresStayReviewRepository : IStayReviewRepository
     public async Task<bool> TryAddAsync(StayReview review, CancellationToken cancellationToken)
     {
         // Índice único em RequestId: a segunda avaliação da mesma estadia não entra, nem com dois toques ao mesmo tempo.
+        // FOR SHARE na linha da pessoa: a exclusão da conta espera esta gravação (e a apaga depois) ou vem antes, e aí
+        // nada é gravado.
         var added = await _dbContext.Database.ExecuteSqlInterpolatedAsync(
             $"""
             INSERT INTO stay_reviews ("Id", "RequestId", "ListingId", "AuthorUserId", "Rating", "Comment", "CreatedAtUtc")
-            VALUES ({review.Id}, {review.RequestId}, {review.ListingId}, {review.AuthorUserId}, {review.Rating}, {review.Comment}, {review.CreatedAtUtc})
+            SELECT {review.Id}, {review.RequestId}, {review.ListingId}, u."Id", {review.Rating}, {review.Comment}::text, {review.CreatedAtUtc}
+            FROM users u
+            WHERE u."Id" = {review.AuthorUserId} AND NOT starts_with(u."ExternalId", {User.DeletedExternalIdPrefix})
+            FOR SHARE
             ON CONFLICT ("RequestId") DO NOTHING
             """,
             cancellationToken);
@@ -30,7 +36,11 @@ public sealed class PostgresStayReviewRepository : IStayReviewRepository
     {
         var excluded = excludedAuthorIds.ToList();
         return PageAsync(
-            _dbContext.StayReviews.Where(r => r.ListingId == listingId && !excluded.Contains(r.AuthorUserId)), skip, take, cancellationToken);
+            _dbContext.StayReviews
+                .Where(r => r.ListingId == listingId && !excluded.Contains(r.AuthorUserId))
+                .OrderByDescending(r => r.CreatedAtUtc)
+                .ThenBy(r => r.Id),
+            skip, take, cancellationToken);
     }
 
     public async Task<IReadOnlyDictionary<Guid, StayRating>> RatingsAsync(
@@ -56,22 +66,17 @@ public sealed class PostgresStayReviewRepository : IStayReviewRepository
     }
 
     public Task<IReadOnlyList<StayReview>> ListByAuthorAsync(Guid authorUserId, int skip, int take, CancellationToken cancellationToken) =>
-        PageAsync(_dbContext.StayReviews.Where(r => r.AuthorUserId == authorUserId), skip, take, cancellationToken);
+        PageAsync(
+            _dbContext.StayReviews.Where(r => r.AuthorUserId == authorUserId).OrderBy(r => r.CreatedAtUtc).ThenBy(r => r.Id),
+            skip, take, cancellationToken);
 
     public Task ClearAsync(Guid authorUserId, CancellationToken cancellationToken) =>
         _dbContext.StayReviews.Where(r => r.AuthorUserId == authorUserId).ExecuteDeleteAsync(cancellationToken);
 
-    /// <summary>Mais recentes primeiro.</summary>
     private static async Task<IReadOnlyList<StayReview>> PageAsync(
-        IQueryable<StayReviewRecord> wanted, int skip, int take, CancellationToken cancellationToken)
+        IOrderedQueryable<StayReviewRecord> wanted, int skip, int take, CancellationToken cancellationToken)
     {
-        var records = await wanted
-            .AsNoTracking()
-            .OrderByDescending(r => r.CreatedAtUtc)
-            .ThenBy(r => r.Id)
-            .Skip(skip)
-            .Take(take)
-            .ToListAsync(cancellationToken);
+        var records = await wanted.Skip(skip).Take(take).AsNoTracking().ToListAsync(cancellationToken);
         return records
             .Select(r => new StayReview(r.Id, r.RequestId, r.ListingId, r.AuthorUserId, r.Rating, r.Comment, r.CreatedAtUtc))
             .ToList();

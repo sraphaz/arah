@@ -24,7 +24,12 @@ public sealed class InMemoryStayReviewRepository : IStayReviewRepository
 
     public Task<IReadOnlyList<StayReview>> ListAsync(
         Guid listingId, IReadOnlyCollection<Guid> excludedAuthorIds, int skip, int take, CancellationToken cancellationToken) =>
-        PageAsync(r => r.ListingId == listingId && !excludedAuthorIds.Contains(r.AuthorUserId), skip, take);
+        PageAsync(
+            reviews => reviews
+                .Where(r => r.ListingId == listingId && !excludedAuthorIds.Contains(r.AuthorUserId))
+                .OrderByDescending(r => r.CreatedAtUtc)
+                .ThenBy(r => r.Id),
+            skip, take);
 
     public Task<IReadOnlyDictionary<Guid, StayRating>> RatingsAsync(
         IReadOnlyCollection<Guid> listingIds, IReadOnlyCollection<Guid> excludedAuthorIds, CancellationToken cancellationToken)
@@ -49,7 +54,8 @@ public sealed class InMemoryStayReviewRepository : IStayReviewRepository
     }
 
     public Task<IReadOnlyList<StayReview>> ListByAuthorAsync(Guid authorUserId, int skip, int take, CancellationToken cancellationToken) =>
-        PageAsync(r => r.AuthorUserId == authorUserId, skip, take);
+        PageAsync(
+            reviews => reviews.Where(r => r.AuthorUserId == authorUserId).OrderBy(r => r.CreatedAtUtc).ThenBy(r => r.Id), skip, take);
 
     public Task ClearAsync(Guid authorUserId, CancellationToken cancellationToken)
     {
@@ -61,18 +67,12 @@ public sealed class InMemoryStayReviewRepository : IStayReviewRepository
         return Task.CompletedTask;
     }
 
-    /// <summary>Mais recentes primeiro.</summary>
-    private Task<IReadOnlyList<StayReview>> PageAsync(Func<StayReview, bool> wanted, int skip, int take)
+    private Task<IReadOnlyList<StayReview>> PageAsync(
+        Func<IEnumerable<StayReview>, IOrderedEnumerable<StayReview>> wanted, int skip, int take)
     {
         lock (Gate)
         {
-            IReadOnlyList<StayReview> page = _store.StayReviews
-                .Where(wanted)
-                .OrderByDescending(r => r.CreatedAtUtc)
-                .ThenBy(r => r.Id)
-                .Skip(skip)
-                .Take(take)
-                .ToList();
+            IReadOnlyList<StayReview> page = wanted(_store.StayReviews).Skip(skip).Take(take).ToList();
             return Task.FromResult(page);
         }
     }

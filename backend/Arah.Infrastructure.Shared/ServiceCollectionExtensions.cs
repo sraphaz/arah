@@ -46,6 +46,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IGroupBuyRepository, PostgresGroupBuyRepository>();
         services.AddScoped<IStayRepository, PostgresStayRepository>();
         services.AddScoped<IStayFavoriteRepository, PostgresStayFavoriteRepository>();
+        services.AddScoped<IStayReviewRepository, PostgresStayReviewRepository>();
         services.AddScoped<IReceivingAccountRepository, PostgresReceivingAccountRepository>();
         services.AddScoped<IDeliveryRepository, PostgresDeliveryRepository>();
         services.AddScoped<PostgresCommunityWalletRepository>();
@@ -89,6 +90,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IGroupBuyRepository, InMemoryGroupBuyRepository>();
         services.AddSingleton<IStayRepository, InMemoryStayRepository>();
         services.AddSingleton<IStayFavoriteRepository, InMemoryStayFavoriteRepository>();
+        services.AddSingleton<IStayReviewRepository, InMemoryStayReviewRepository>();
         services.AddSingleton<IReceivingAccountRepository, InMemoryReceivingAccountRepository>();
         services.AddSingleton<IDeliveryRepository, InMemoryDeliveryRepository>();
         services.AddSingleton<InMemoryCommunityWalletRepository>();

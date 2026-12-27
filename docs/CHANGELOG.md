@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Hospedagem: avaliações de quem se hospedou, na API (FASE18) (2026-12-27)
+
+- Quem teve a estadia aceita avalia depois da saída, por até 30 dias: nota de 1 a 5 e um comentário opcional, uma vez por estadia (`POST /api/v1/stays/requests/{id}/review`). O pedido diz quando dá para avaliar (`canReview`).
+- Quem vê a hospedagem vê a média e quantas avaliações há (`rating`, na lista e no detalhe) e lê os comentários (`GET /api/v1/stays/{id}/reviews`). O que veio de quem a pessoa bloqueou não aparece nem entra na média dela.
+- Migração `AddStayReviews`: tabela nova. As avaliações escritas entram na exportação de dados e saem com a conta. A tela vem na próxima entrega.
+
 ### Corrigido — App: pedido antigo não vai com a conta nova (2026-12-26)
 
 - Se outra pessoa entra no mesmo aparelho enquanto um pedido da conta anterior espera resposta, ele falha em vez de ser refeito com o acesso da conta nova, e não a tira da sessão.

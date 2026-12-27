@@ -210,6 +210,8 @@ public sealed class AccountDeletionCommunityTests
             var neighborListing = Ok(await stays.CreateListingAsync(s.Neighbor, s.TerritoryId,
                 new StayListingInput("Casa", "Perto do mar", StayKind.WholeHome, 4, 20000, 1, null, StayListingStatus.Active), ct)).Listing.Id;
             Ok(await sp.GetRequiredService<StayFavoriteService>().AddAsync(s.Leaving, neighborListing, ct));
+            await sp.GetRequiredService<IStayReviewRepository>().TryAddAsync(
+                new StayReview(Guid.NewGuid(), Guid.NewGuid(), neighborListing, s.Leaving, 5, "Voltaria", DateTime.UtcNow), ct);
             guestRequestId = Ok(await stays.RequestAsync(s.Leaving, neighborListing, Today.AddDays(10), Today.AddDays(12), 1, null, ct)).Request.Id;
 
             Ok(await deliveries.SetCourierAsync(s.Leaving, s.TerritoryId, CourierVehicle.Bicycle, true, ct));
@@ -240,6 +242,7 @@ public sealed class AccountDeletionCommunityTests
             Assert.Equal(Today.AddDays(20).ToString("yyyy-MM-dd"), blocked.GetProperty("from").GetString());
             Assert.Equal(1, community.GetProperty("stayRequests").GetArrayLength());
             Assert.Equal(1, community.GetProperty("stayFavorites").GetArrayLength());
+            Assert.Equal("Voltaria", Assert.Single(community.GetProperty("stayReviews").EnumerateArray()).GetProperty("comment").GetString());
             Assert.Equal(1, community.GetProperty("courierProfiles").GetArrayLength());
             Assert.Equal(2, community.GetProperty("deliveries").GetArrayLength());
         }
@@ -264,6 +267,7 @@ public sealed class AccountDeletionCommunityTests
             Assert.Equal(StayListingStatus.Paused, (await stayRepo.GetListingAsync(listingId, ct))!.Status);
             Assert.Empty(await stayRepo.ListBlocksAsync(listingId, null, ct));
             Assert.Empty(await sp.GetRequiredService<IStayFavoriteRepository>().ListAllAsync(s.Leaving, 0, 10, ct));
+            Assert.Empty(await sp.GetRequiredService<IStayReviewRepository>().ListByAuthorAsync(s.Leaving, 0, 10, ct));
             Assert.Null((await stayRepo.GetListingAsync(listingId, ct))!.Location);
             Assert.Equal(StayRequestStatus.Cancelled, (await stayRepo.GetRequestAsync(guestRequestId, ct))!.Status);
 

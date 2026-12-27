@@ -86,5 +86,29 @@ public sealed partial class ArahDbContext
                 .HasForeignKey(f => f.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
+
+        modelBuilder.Entity<StayReviewRecord>(entity =>
+        {
+            entity.ToTable("stay_reviews");
+            entity.HasKey(r => r.Id);
+            entity.Property(r => r.Comment).HasMaxLength(1000);
+            entity.Property(r => r.CreatedAtUtc).HasColumnType("timestamp with time zone");
+            // Uma avaliação por estadia.
+            entity.HasIndex(r => r.RequestId).IsUnique();
+            entity.HasIndex(r => new { r.ListingId, r.CreatedAtUtc });
+            entity.HasIndex(r => r.AuthorUserId);
+            entity.HasOne<StayRequestRecord>()
+                .WithMany()
+                .HasForeignKey(r => r.RequestId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<StayListingRecord>()
+                .WithMany()
+                .HasForeignKey(r => r.ListingId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<UserRecord>()
+                .WithMany()
+                .HasForeignKey(r => r.AuthorUserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
     }
 }

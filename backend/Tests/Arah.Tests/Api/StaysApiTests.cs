@@ -186,6 +186,47 @@ public sealed class StaysApiTests
         Assert.Empty((await guestClient.GetFromJsonAsync<ListStayListingsResponse>(favorites))!.Items);
     }
 
+    // AC-F18-23
+    [Fact]
+    public async Task Review_AfterTheStay_ShowsTheRatingAndTheComment()
+    {
+        using var factory = new ApiFactory();
+        using var hostClient = factory.CreateClient();
+        using var guestClient = factory.CreateClient();
+        var territoryId = Guid.NewGuid();
+        await JoinAsync(factory, hostClient, territoryId, "stay-review-host", MembershipRole.Resident);
+        await JoinAsync(factory, guestClient, territoryId, "stay-review-guest", MembershipRole.Visitor);
+        var created = await hostClient.PostAsJsonAsync("api/v1/stays", new StayListingRequest(
+            territoryId, "Casa caiçara", null, "WholeHome", 4, 18_000, 1, null, null, InstantBook: true));
+        var url = $"api/v1/stays/{(await created.Content.ReadFromJsonAsync<StayListingResponse>())!.Id}";
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var requested = await guestClient.PostAsJsonAsync($"{url}/requests", new CreateStayRequestRequest(today, today.AddDays(2), 1, null));
+        var stay = $"api/v1/stays/requests/{(await requested.Content.ReadFromJsonAsync<StayRequestResponse>())!.Id}";
+        var review = new StayReviewRequest(4, "Casa limpa e silenciosa");
+        async Task<bool> CanReviewAsync(HttpClient client) => (await client.GetFromJsonAsync<StayRequestResponse>(stay))!.CanReview;
+
+        Assert.False(await CanReviewAsync(guestClient));
+        Assert.Equal(HttpStatusCode.Conflict, (await guestClient.PostAsJsonAsync($"{stay}/review", review)).StatusCode);
+        Assert.Null((await guestClient.GetFromJsonAsync<StayListingResponse>(url))!.Rating);
+
+        (await guestClient.PostAsync($"{stay}/check-in", null)).EnsureSuccessStatusCode();
+        (await guestClient.PostAsync($"{stay}/check-out", null)).EnsureSuccessStatusCode();
+        Assert.True(await CanReviewAsync(guestClient));
+        Assert.False(await CanReviewAsync(hostClient));
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await guestClient.PostAsJsonAsync($"{stay}/review", new { comment = "Sem nota" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await hostClient.PostAsJsonAsync($"{stay}/review", review)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await guestClient.PostAsJsonAsync($"{stay}/review", review)).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await guestClient.PostAsJsonAsync($"{stay}/review", review)).StatusCode);
+        Assert.False(await CanReviewAsync(guestClient));
+
+        var listed = Assert.Single((await hostClient.GetFromJsonAsync<ListStayReviewsResponse>($"{url}/reviews"))!.Items);
+        Assert.Equal((4, "Casa limpa e silenciosa"), (listed.Rating, listed.Comment));
+        Assert.Equal(new StayRatingResponse(4, 1), (await guestClient.GetFromJsonAsync<StayListingResponse>(url))!.Rating);
+        Assert.Equal(new StayRatingResponse(4, 1),
+            Assert.Single((await hostClient.GetFromJsonAsync<ListStayListingsResponse>($"api/v1/stays?territoryId={territoryId}"))!.Items).Rating);
+    }
+
     private static async Task JoinAsync(ApiFactory factory, HttpClient client, Guid territoryId, string externalId, MembershipRole role)
     {
         var login = await AuthTestHelper.LoginAndGetResponseAsync(client, "google", externalId);

@@ -63,7 +63,7 @@ public sealed record StayBlockResponse(Guid Id, DateOnly From, DateOnly To);
 /// <summary>
 /// Uma hospedagem como a pessoa vê. <c>Booked</c> traz só as datas ocupadas, por estadia ou por bloqueio
 /// (vazio na lista). <c>Blocks</c> diz quais são os bloqueios e só vem no detalhe, para quem hospeda.
-/// <c>IsFavorite</c> diz se quem pede marcou.
+/// <c>IsFavorite</c> diz se quem pede marcou. <c>Rating</c> só vem quando há avaliação.
 /// </summary>
 public sealed record StayListingResponse(
     Guid Id,
@@ -87,11 +87,22 @@ public sealed record StayListingResponse(
     IReadOnlyList<StayBlockResponse>? Blocks = null,
     StayLocationResponse? Location = null,
     IReadOnlyList<string>? Amenities = null,
-    bool IsFavorite = false);
+    bool IsFavorite = false,
+    StayRatingResponse? Rating = null);
+
+/// <summary>A média das notas (1 a 5) e quantas avaliações há, sem as de quem a pessoa bloqueou.</summary>
+public sealed record StayRatingResponse(double Average, int Count);
+
+/// <summary>Avaliar uma estadia: nota de 1 a 5 e um comentário opcional (até 1000 caracteres).</summary>
+public sealed record StayReviewRequest([property: JsonRequired] int Rating, string? Comment = null);
+
+public sealed record StayReviewResponse(Guid Id, StayPersonResponse Author, int Rating, string? Comment, DateTime CreatedAtUtc);
+
+public sealed record ListStayReviewsResponse(IReadOnlyList<StayReviewResponse> Items, bool HasMore);
 
 public sealed record ListStayListingsResponse(IReadOnlyList<StayListingResponse> Items, bool HasMore);
 
-/// <summary>Um pedido de estadia; <c>TotalCents</c> = noites × preço da noite + taxa de limpeza, como combinados no pedido. <c>CheckInInstructions</c> só aparece para quem hospeda e para o hóspede com a estadia aceita, perto da data.</summary>
+/// <summary>Um pedido de estadia; <c>TotalCents</c> = noites × preço da noite + taxa de limpeza, como combinados no pedido. <c>CheckInInstructions</c> só aparece para quem hospeda e para o hóspede com a estadia aceita, perto da data. <c>CanReview</c>: quem se hospedou pode avaliar agora.</summary>
 public sealed record StayRequestResponse(
     Guid Id,
     Guid ListingId,
@@ -117,6 +128,7 @@ public sealed record StayRequestResponse(
     bool CanCheckOut,
     string? CheckInInstructions,
     string? ListingCoverUrl = null,
-    StayLocationResponse? Location = null);
+    StayLocationResponse? Location = null,
+    bool CanReview = false);
 
 public sealed record ListStayRequestsResponse(IReadOnlyList<StayRequestResponse> Items, bool HasMore);

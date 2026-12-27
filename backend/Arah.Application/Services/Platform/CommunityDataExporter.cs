@@ -25,6 +25,7 @@ public sealed class CommunityDataExporter
     private readonly IProjectRepository? _projects;
     private readonly IDemandOfferTermsStore? _offerTerms;
     private readonly IStayFavoriteRepository? _stayFavorites;
+    private readonly IStayReviewRepository? _stayReviews;
 
     public CommunityDataExporter(
         ITerritoryMembershipRepository memberships,
@@ -38,9 +39,11 @@ public sealed class CommunityDataExporter
         IWellnessRepository? wellness = null,
         IProjectRepository? projects = null,
         IDemandOfferTermsStore? offerTerms = null,
-        IStayFavoriteRepository? stayFavorites = null)
+        IStayFavoriteRepository? stayFavorites = null,
+        IStayReviewRepository? stayReviews = null)
     {
         _stayFavorites = stayFavorites;
+        _stayReviews = stayReviews;
         _projects = projects;
         _offerTerms = offerTerms;
         _wellness = wellness;
@@ -163,6 +166,10 @@ public sealed class CommunityDataExporter
             ? new List<StayFavorite>()
             : await AllAsync((skip, take) => _stayFavorites.ListAllAsync(userId, skip, take, ct));
 
+        var stayReviews = _stayReviews is null
+            ? new List<Arah.Domain.Stays.StayReview>()
+            : await AllAsync((skip, take) => _stayReviews.ListByAuthorAsync(userId, skip, take, ct));
+
         return new CommunityExportData
         {
             Projects = projects,
@@ -187,6 +194,7 @@ public sealed class CommunityDataExporter
             StayListings = listings,
             StayRequests = stayRequests,
             StayFavorites = stayFavorites.Select(f => new StayFavoriteExportData(f.ListingId, f.CreatedAtUtc)).ToList(),
+            StayReviews = stayReviews.Select(r => new StayReviewExportData(r.RequestId, r.ListingId, r.Rating, r.Comment, r.CreatedAtUtc)).ToList(),
             CourierProfiles = couriers,
             Deliveries = deliveries,
             WalletEntries = walletEntries.Select(e => new WalletEntryExportData(

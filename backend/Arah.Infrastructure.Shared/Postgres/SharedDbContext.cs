@@ -35,6 +35,7 @@ public sealed class SharedDbContext : DbContext
     public DbSet<StayRequestRecord> StayRequests => Set<StayRequestRecord>();
     public DbSet<StayBlockRecord> StayBlocks => Set<StayBlockRecord>();
     public DbSet<StayFavoriteRecord> StayFavorites => Set<StayFavoriteRecord>();
+    public DbSet<StayReviewRecord> StayReviews => Set<StayReviewRecord>();
     public DbSet<TerritoryMembershipRecord> TerritoryMemberships => Set<TerritoryMembershipRecord>();
     public DbSet<MembershipSettingsRecord> MembershipSettings => Set<MembershipSettingsRecord>();
     public DbSet<MembershipCapabilityRecord> MembershipCapabilities => Set<MembershipCapabilityRecord>();
@@ -411,6 +412,30 @@ public sealed class SharedDbContext : DbContext
             entity.HasOne<UserRecord>()
                 .WithMany()
                 .HasForeignKey(f => f.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<StayReviewRecord>(entity =>
+        {
+            entity.ToTable("stay_reviews");
+            entity.HasKey(r => r.Id);
+            entity.Property(r => r.Comment).HasMaxLength(1000);
+            entity.Property(r => r.CreatedAtUtc).HasColumnType("timestamp with time zone");
+            // Uma avaliação por estadia.
+            entity.HasIndex(r => r.RequestId).IsUnique();
+            entity.HasIndex(r => new { r.ListingId, r.CreatedAtUtc });
+            entity.HasIndex(r => r.AuthorUserId);
+            entity.HasOne<StayRequestRecord>()
+                .WithMany()
+                .HasForeignKey(r => r.RequestId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<StayListingRecord>()
+                .WithMany()
+                .HasForeignKey(r => r.ListingId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<UserRecord>()
+                .WithMany()
+                .HasForeignKey(r => r.AuthorUserId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
     }

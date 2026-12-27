@@ -252,7 +252,7 @@ class StayCard extends StatelessWidget {
   }
 }
 
-/// Os preços para quem fica uma semana ou um mês, quando são menores que a diária.
+/// O preço da noite para quem fica uma semana ou um mês, só quando ficar esse tempo o diminui.
 class StayLongStayPrices extends StatelessWidget {
   const StayLongStayPrices({super.key, required this.listing});
 
@@ -264,12 +264,9 @@ class StayLongStayPrices extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final (nights, price) in [
-          (StayListing.weekNights, listing.weekPriceCents),
-          (StayListing.monthNights, listing.monthPriceCents),
-        ])
-          if (price != null && price < listing.nightlyPriceCents)
-            Text(l10n.stayPriceFromNights(stayPrice(context, price), '$nights'), style: context.type.caption),
+        for (final nights in [StayListing.weekNights, StayListing.monthNights])
+          if (listing.nightlyFor(nights) < listing.nightlyFor(nights - 1))
+            Text(l10n.stayPriceFromNights(stayPrice(context, listing.nightlyFor(nights)), '$nights'), style: context.type.caption),
       ],
     );
   }

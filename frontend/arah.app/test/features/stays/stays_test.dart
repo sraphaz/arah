@@ -1000,6 +1000,15 @@ void main() {
       expect(find.textContaining('a partir de 28 noites'), findsNothing);
     });
 
+    testWidgets('preço de mês que nunca vale não é anunciado', (tester) async {
+      tallScreen(tester);
+      final repo = _FakeRepo(listings: [_listing(weekPrice: 15000, monthPrice: 16000)]);
+      await tester.pumpWidget(_app(repo, const StayDetailScreen(listingId: 'l1')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('a partir de 7 noites'), findsOneWidget);
+      expect(find.textContaining('a partir de 28 noites'), findsNothing);
+    });
+
     testWidgets('a reserva de uma semana entra com o preço da semana', (tester) async {
       final listing = _listing(minNights: 7, weekPrice: 15000);
       await tester.pumpWidget(_app(_FakeRepo(), StayRequestJourney(listing: listing, today: DateTime(2027, 6, 1))));
@@ -1025,6 +1034,13 @@ void main() {
       await tester.enterText(field(month), '');
       await save(tester);
       expect(repo.savedLongStay, (14000, 0));
+    });
+
+    testWidgets('com a diária já abaixo do preço de semana, dá para editar o resto', (tester) async {
+      final repo = _FakeRepo();
+      await openForm(tester, repo, listing: _listing(host: true, weekPrice: 20000));
+      await save(tester);
+      expect(repo.savedLongStay, (null, null));
     });
 
     testWidgets('preço de semana maior que a diária não é salvo', (tester) async {

@@ -146,7 +146,7 @@ acceptance:
     evidence: "PostgresStayRepositoryTests.LongStayPrices_AreSavedAndRemoved, no passo Testes com Postgres do CI"
   - id: AC-F18-26
     when: "Quando a pessoa anuncia ou reserva com preço para semana ou mês no app"
-    then: "o anúncio tem os dois campos, opcionais, e avisa se o preço não for menor que a diária; ao editar, só o que mudou é mandado, e campo vazio tira; o detalhe e a reserva mostram os preços, e o total usa o que vale para as noites escolhidas"
+    then: "o anúncio tem os dois campos, opcionais, e avisa se o preço informado não for menor que a diária; ao editar, só o que mudou é mandado, e campo vazio tira; o detalhe e a reserva mostram os preços, e o total usa o que vale para as noites escolhidas"
     status: manual
     evidence: "frontend/arah.app/test/features/stays/stays_test.dart, grupo AC-F18-26 (flutter test no job Flutter app), e os prints 29 e 30 das jornadas"
 

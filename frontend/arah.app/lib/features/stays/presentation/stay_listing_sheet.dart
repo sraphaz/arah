@@ -90,7 +90,10 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
       showErrorSnackBar(context, l10n.stayInvalidForm);
       return;
     }
-    if ([week, month].any((long) => long > 0 && long >= price)) {
+    // Só o que mudou aqui vai para a API: senão, uma cópia velha desfaria uma mudança de outro aparelho.
+    final newWeek = week == (widget.listing?.weekPriceCents ?? 0) ? null : week;
+    final newMonth = month == (widget.listing?.monthPriceCents ?? 0) ? null : month;
+    if ([newWeek, newMonth].any((long) => long != null && long > 0 && long >= price)) {
       showErrorSnackBar(context, l10n.stayLongStayInvalid);
       return;
     }
@@ -112,8 +115,8 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
             checkInInstructions: _instructions.text,
             // Só se mudou aqui: senão, uma cópia velha apagaria o que foi marcado noutro aparelho.
             amenities: setEquals(_amenities, widget.listing?.amenities ?? const {}) ? null : _amenities,
-            weekPriceCents: week == (widget.listing?.weekPriceCents ?? 0) ? null : week,
-            monthPriceCents: month == (widget.listing?.monthPriceCents ?? 0) ? null : month,
+            weekPriceCents: newWeek,
+            monthPriceCents: newMonth,
           );
       // O lugar e as fotos vão depois do anúncio salvo; se falharem, o anúncio fica e a pessoa é avisada.
       var placeFailed = false;

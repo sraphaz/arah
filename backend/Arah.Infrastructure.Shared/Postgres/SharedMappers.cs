@@ -797,6 +797,9 @@ public static class SharedMappers
         Amenities = (int)listing.Amenities,
         WeekNightlyPriceCents = listing.LongStayPrices.WeekCents,
         MonthNightlyPriceCents = listing.LongStayPrices.MonthCents,
+        InstantMaxNights = listing.InstantRules.MaxNights,
+        InstantMinNoticeDays = listing.InstantRules.MinNoticeDays,
+        InstantVerifiedGuestsOnly = listing.InstantRules.VerifiedGuestsOnly,
         Latitude = listing.Location?.Latitude,
         Longitude = listing.Location?.Longitude,
         RegionRadiusMeters = listing.Location?.RadiusMeters,
@@ -819,7 +822,8 @@ public static class SharedMappers
                 ? new StayLocation(latitude, longitude, radius, regionLatitude, regionLongitude)
                 : null,
             (StayAmenities)record.Amenities,
-            new StayLongStayPrices(record.WeekNightlyPriceCents, record.MonthNightlyPriceCents));
+            new StayLongStayPrices(record.WeekNightlyPriceCents, record.MonthNightlyPriceCents),
+            new StayInstantRules(record.InstantMaxNights, record.InstantMinNoticeDays, record.InstantVerifiedGuestsOnly));
 
     public static StayRequestRecord ToRecord(this StayRequest request) => new()
     {

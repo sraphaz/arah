@@ -17,6 +17,9 @@ public sealed class StayListingRecord
     public string HouseRules { get; set; } = string.Empty;
     public long CleaningFeeCents { get; set; }
     public bool InstantBook { get; set; }
+    public int? InstantMaxNights { get; set; }
+    public int? InstantMinNoticeDays { get; set; }
+    public bool InstantVerifiedGuestsOnly { get; set; }
     public string CheckInInstructions { get; set; } = string.Empty;
     /// <summary>Os bits de <see cref="StayAmenities"/>.</summary>
     public int Amenities { get; set; }

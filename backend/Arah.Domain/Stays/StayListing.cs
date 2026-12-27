@@ -61,7 +61,8 @@ public sealed class StayListing
         string? checkInInstructions = null,
         StayLocation? location = null,
         StayAmenities amenities = StayAmenities.None,
-        StayLongStayPrices? longStayPrices = null)
+        StayLongStayPrices? longStayPrices = null,
+        StayInstantRules? instantRules = null)
     {
         if (id == Guid.Empty) throw new ArgumentException("Id is required.", nameof(id));
         if (territoryId == Guid.Empty) throw new ArgumentException("Territory is required.", nameof(territoryId));
@@ -73,7 +74,7 @@ public sealed class StayListing
         CreatedAtUtc = createdAtUtc;
         Location = location;
         Update(title, description, kind, maxGuests, nightlyPriceCents, minNights, houseRules, status, updatedAtUtc,
-            cleaningFeeCents, instantBook, checkInInstructions, amenities, longStayPrices);
+            cleaningFeeCents, instantBook, checkInInstructions, amenities, longStayPrices, instantRules);
     }
 
     public Guid Id { get; }
@@ -102,6 +103,9 @@ public sealed class StayListing
 
     /// <summary>Reserva automática: com as datas livres, o pedido já entra aceito, sem esperar quem hospeda.</summary>
     public bool InstantBook { get; private set; }
+
+    /// <summary>Quando a reserva automática vale. Guardadas mesmo com ela desligada.</summary>
+    public StayInstantRules InstantRules { get; private set; } = StayInstantRules.None;
 
     /// <summary>
     /// Instruções de chegada (código da fechadura, Wi-Fi, onde pegar a chave). Privadas: só quem hospeda
@@ -139,8 +143,9 @@ public sealed class StayListing
     }
 
     /// <summary>
-    /// Troca os dados da hospedagem (validando tudo de novo). Sem <paramref name="amenities"/> ou
-    /// <paramref name="longStayPrices"/>, fica o que já estava: um app antigo, que não os conhece, edita o resto sem apagá-los.
+    /// Troca os dados da hospedagem (validando tudo de novo). Sem <paramref name="amenities"/>,
+    /// <paramref name="longStayPrices"/> ou <paramref name="instantRules"/>, fica o que já estava: um app antigo, que não os
+    /// conhece, edita o resto sem apagá-los.
     /// </summary>
     public void Update(
         string title,
@@ -156,7 +161,8 @@ public sealed class StayListing
         bool instantBook = false,
         string? checkInInstructions = null,
         StayAmenities? amenities = null,
-        StayLongStayPrices? longStayPrices = null)
+        StayLongStayPrices? longStayPrices = null,
+        StayInstantRules? instantRules = null)
     {
         title = title?.Trim() ?? string.Empty;
         checkInInstructions = checkInInstructions?.Trim() ?? string.Empty;
@@ -197,6 +203,7 @@ public sealed class StayListing
         CheckInInstructions = checkInInstructions;
         Amenities = amenities ?? Amenities;
         LongStayPrices = longStayPrices ?? LongStayPrices;
+        InstantRules = instantRules ?? InstantRules;
         Status = status;
         UpdatedAtUtc = updatedAtUtc;
     }

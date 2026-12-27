@@ -570,7 +570,7 @@ public static class BffJourneyRegistry
             [Stays] = new List<JourneyEndpoint>
             {
                 new("", "GET", "Hospedagens ativas do território ou as minhas. Query: territoryId, scope (all|mine|favorites), amenities, pageNumber, pageSize. Resposta com hasMore."),
-                new("", "POST", "Anuncia uma hospedagem (só moradores): territoryId, title, description, kind, maxGuests, nightlyPriceCents, minNights, houseRules, status, cleaningFeeCents, instantBook, checkInInstructions (privadas), weekNightlyPriceCents e monthNightlyPriceCents (por noite, a partir de 7 e de 28 noites; 0 tira)."),
+                new("", "POST", "Anuncia uma hospedagem (só moradores): territoryId, title, description, kind, maxGuests, nightlyPriceCents, minNights, houseRules, status, cleaningFeeCents, instantBook, checkInInstructions (privadas), weekNightlyPriceCents e monthNightlyPriceCents (por noite, a partir de 7 e de 28 noites; 0 tira), instantMaxNights, instantMinNoticeDays e instantVerifiedGuestsOnly (regras da reserva automática; 0 ou false tira)."),
                 new("{listingId}", "GET", "Detalhe com as datas ocupadas (booked)."),
                 new("{listingId}", "PUT", "Edita os dados (quem hospeda)."),
                 new("{listingId}/status", "PUT", "Pausa ou reativa, mudando só o status: status (Active|Paused)."),

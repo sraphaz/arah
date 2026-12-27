@@ -218,14 +218,14 @@ public sealed class PostgresStayRepositoryTests
         Assert.Equal(0, await FoundAsync(StayAmenities.Wifi | StayAmenities.Kitchen));
     }
 
-    [SkippableFact] // AC-F18-25
-    public async Task LongStayPrices_AreSavedAndRemoved()
+    [SkippableFact] // AC-F18-25 e AC-F18-27
+    public async Task LongStayPricesAndInstantRules_AreSavedAndRemoved()
     {
         var (listing, _) = await ArrangeAsync();
-        async Task<StayLongStayPrices> SaveAsync(StayLongStayPrices prices)
+        async Task<(StayLongStayPrices, StayInstantRules)> SaveAsync(StayLongStayPrices prices, StayInstantRules rules)
         {
             listing.Update(listing.Title, listing.Description, listing.Kind, listing.MaxGuests, listing.NightlyPriceCents, listing.MinNights,
-                listing.HouseRules, listing.Status, DateTime.UtcNow, longStayPrices: prices);
+                listing.HouseRules, listing.Status, DateTime.UtcNow, longStayPrices: prices, instantRules: rules);
             await using (var context = PostgresDatabase.CreateSharedContext())
             {
                 await new PostgresStayRepository(context).UpdateListingAsync(listing, CancellationToken.None);
@@ -233,11 +233,18 @@ public sealed class PostgresStayRepositoryTests
             }
 
             await using var fresh = PostgresDatabase.CreateSharedContext();
-            return (await new PostgresStayRepository(fresh).GetListingAsync(listing.Id, CancellationToken.None))!.LongStayPrices;
+            var saved = (await new PostgresStayRepository(fresh).GetListingAsync(listing.Id, CancellationToken.None))!;
+            return (saved.LongStayPrices, saved.InstantRules);
         }
 
-        Assert.Equal(new StayLongStayPrices(15_000, 11_000), await SaveAsync(new StayLongStayPrices(15_000, 11_000)));
-        Assert.Equal(new StayLongStayPrices(null, 11_000), await SaveAsync(new StayLongStayPrices(null, 11_000)));
+        foreach (var wanted in new[]
+                 {
+                     (new StayLongStayPrices(15_000, 11_000), new StayInstantRules(5, 3, true)),
+                     (new StayLongStayPrices(null, 11_000), new StayInstantRules(null, 3, false))
+                 })
+        {
+            Assert.Equal(wanted, await SaveAsync(wanted.Item1, wanted.Item2));
+        }
     }
 
     [SkippableFact] // AC-F18-21

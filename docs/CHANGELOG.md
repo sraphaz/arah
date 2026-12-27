@@ -9,6 +9,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — Hospedagem: regras da reserva automática mudando no meio de um pedido (FASE18) (2026-12-27)
+
+- O pedido entra aceito ou espera conforme as regras gravadas na hora, e não as lidas pouco antes.
+- Duas edições do anúncio ao mesmo tempo: o que uma não manda não desfaz o que a outra acabou de gravar (regras, preços de semana e mês, comodidades).
+
 ### Adicionado — Hospedagem: regras da reserva automática, no app (FASE18) (2026-12-27)
 
 - Com a reserva automática ligada, o anúncio ganha as regras, todas opcionais: até quantas noites, dias de antecedência e só para quem tem a identidade verificada.
@@ -18,7 +23,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 ### Adicionado — Hospedagem: regras da reserva automática, na API (FASE18) (2026-12-27)
 
 - Quem hospeda pode dizer quando a reserva automática vale: até quantas noites (`instantMaxNights`), com quantos dias de antecedência (`instantMinNoticeDays`) e só para quem tem a identidade verificada (`instantVerifiedGuestsOnly`). São opcionais; 0 ou false tira; sem o campo, a edição mantém o que estava.
-- O pedido que cumpre todas entra aceito. O que não cumpre não é recusado: espera a resposta de quem hospeda.
+- Com a reserva automática ligada e as datas livres, o pedido que cumpre todas entra aceito. O que não cumpre não é recusado: espera a resposta de quem hospeda.
 - Migração `AddStayInstantRules`: três colunas, opcionais ou com padrão.
 
 ### Adicionado — Hospedagem: preço para semana e mês, no app (FASE18) (2026-12-27)

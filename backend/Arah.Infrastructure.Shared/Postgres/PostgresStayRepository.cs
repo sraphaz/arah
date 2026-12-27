@@ -68,32 +68,43 @@ public sealed class PostgresStayRepository : IStayRepository
             cancellationToken);
     }
 
-    public async Task UpdateListingAsync(StayListing listing, CancellationToken cancellationToken)
+    public async Task<StayListing?> UpdateListingAsync(Guid listingId, Action<StayListing> edit, CancellationToken cancellationToken)
     {
-        var record = await _dbContext.StayListings.FirstOrDefaultAsync(l => l.Id == listing.Id, cancellationToken);
-        if (record is null)
+        StayListing? edited = null;
+        await InTransactionAsync(ListingRow(listingId), async () =>
         {
-            return;
-        }
+            edited = await GetListingAsync(listingId, cancellationToken);
+            if (edited is null)
+            {
+                return new StayChange(StayChangeOutcome.NotAllowed, null);
+            }
 
-        record.Title = listing.Title;
-        record.Description = listing.Description;
-        record.Kind = listing.Kind;
-        record.MaxGuests = listing.MaxGuests;
-        record.NightlyPriceCents = listing.NightlyPriceCents;
-        record.MinNights = listing.MinNights;
-        record.HouseRules = listing.HouseRules;
-        record.CleaningFeeCents = listing.CleaningFeeCents;
-        record.InstantBook = listing.InstantBook;
-        record.CheckInInstructions = listing.CheckInInstructions;
-        record.Amenities = (int)listing.Amenities;
-        record.WeekNightlyPriceCents = listing.LongStayPrices.WeekCents;
-        record.MonthNightlyPriceCents = listing.LongStayPrices.MonthCents;
-        record.InstantMaxNights = listing.InstantRules.MaxNights;
-        record.InstantMinNoticeDays = listing.InstantRules.MinNoticeDays;
-        record.InstantVerifiedGuestsOnly = listing.InstantRules.VerifiedGuestsOnly;
-        record.Status = listing.Status;
-        record.UpdatedAtUtc = listing.UpdatedAtUtc;
+            edit(edited);
+            var record = edited.ToRecord();
+            await _dbContext.StayListings.Where(l => l.Id == listingId).ExecuteUpdateAsync(
+                set => set
+                    .SetProperty(l => l.Title, record.Title)
+                    .SetProperty(l => l.Description, record.Description)
+                    .SetProperty(l => l.Kind, record.Kind)
+                    .SetProperty(l => l.MaxGuests, record.MaxGuests)
+                    .SetProperty(l => l.NightlyPriceCents, record.NightlyPriceCents)
+                    .SetProperty(l => l.MinNights, record.MinNights)
+                    .SetProperty(l => l.HouseRules, record.HouseRules)
+                    .SetProperty(l => l.CleaningFeeCents, record.CleaningFeeCents)
+                    .SetProperty(l => l.InstantBook, record.InstantBook)
+                    .SetProperty(l => l.CheckInInstructions, record.CheckInInstructions)
+                    .SetProperty(l => l.Amenities, record.Amenities)
+                    .SetProperty(l => l.WeekNightlyPriceCents, record.WeekNightlyPriceCents)
+                    .SetProperty(l => l.MonthNightlyPriceCents, record.MonthNightlyPriceCents)
+                    .SetProperty(l => l.InstantMaxNights, record.InstantMaxNights)
+                    .SetProperty(l => l.InstantMinNoticeDays, record.InstantMinNoticeDays)
+                    .SetProperty(l => l.InstantVerifiedGuestsOnly, record.InstantVerifiedGuestsOnly)
+                    .SetProperty(l => l.Status, record.Status)
+                    .SetProperty(l => l.UpdatedAtUtc, record.UpdatedAtUtc),
+                cancellationToken);
+            return new StayChange(StayChangeOutcome.Done, null);
+        }, cancellationToken);
+        return edited;
     }
 
     public async Task<IReadOnlyList<StayListing>> ListActiveAsync(
@@ -259,10 +270,12 @@ public sealed class PostgresStayRepository : IStayRepository
     public Task<StayChange> TryCreateRequestAsync(
         StayRequest request,
         Func<StayRequest, OutboxMessage?> buildNotification,
-        CancellationToken cancellationToken) =>
+        CancellationToken cancellationToken,
+        Func<StayListing, bool>? booksInstantly = null) =>
         InTransactionAsync(ListingRow(request.ListingId), async () =>
         {
-            if (await ListingStatusAsync(request.ListingId, cancellationToken) != StayListingStatus.Active)
+            var listing = await GetListingAsync(request.ListingId, cancellationToken);
+            if (listing is not { Status: StayListingStatus.Active })
             {
                 return new StayChange(StayChangeOutcome.NotAllowed, null);
             }
@@ -272,6 +285,8 @@ public sealed class PostgresStayRepository : IStayRepository
                 return new StayChange(StayChangeOutcome.DatesTaken, null);
             }
 
+            var created = booksInstantly?.Invoke(listing) == true ? request.AsAccepted() : request;
+
             // O índice único parcial (ListingId, GuestUserId) WHERE Status = Pending é a garantia final.
             var inserted = await _dbContext.Database.ExecuteSqlInterpolatedAsync(
                 $"""
@@ -279,7 +294,7 @@ public sealed class PostgresStayRepository : IStayRepository
                     "Guests", "Message", "NightlyPriceCents", "CleaningFeeCents", "Status", "CreatedAtUtc", "UpdatedAtUtc")
                 VALUES ({request.Id}, {request.ListingId}, {request.TerritoryId}, {request.HostUserId}, {request.GuestUserId},
                     {request.CheckIn}, {request.CheckOut}, {request.Guests}, {request.Message}, {request.NightlyPriceCents},
-                    {request.CleaningFeeCents}, {(int)request.Status}, {request.CreatedAtUtc}, {request.UpdatedAtUtc})
+                    {request.CleaningFeeCents}, {(int)created.Status}, {request.CreatedAtUtc}, {request.UpdatedAtUtc})
                 ON CONFLICT DO NOTHING
                 """,
                 cancellationToken);
@@ -288,7 +303,7 @@ public sealed class PostgresStayRepository : IStayRepository
                 return new StayChange(StayChangeOutcome.AlreadyPending, null);
             }
 
-            await EnqueueAsync(buildNotification(request), cancellationToken);
+            await EnqueueAsync(buildNotification(created), cancellationToken);
             return new StayChange(StayChangeOutcome.Done, null);
         }, cancellationToken);
 

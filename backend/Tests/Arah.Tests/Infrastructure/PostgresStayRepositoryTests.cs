@@ -157,9 +157,8 @@ public sealed class PostgresStayRepositoryTests
             // Quem leu antes não passa por cima: a primeira região sorteada fica.
             Assert.False(await repository.TrySetLocationAsync(
                 listing.Id, location with { RegionLatitude = -23.7580 }, seen, DateTime.UtcNow, CancellationToken.None));
-            // "listing" não sabe do ponto: gravar o resto não o apaga.
-            await repository.UpdateListingAsync(listing, CancellationToken.None);
-            await context.SaveChangesAsync();
+            // Gravar o resto não apaga o ponto.
+            await repository.UpdateListingAsync(listing.Id, l => l.SetStatus(StayListingStatus.Active, DateTime.UtcNow), CancellationToken.None);
         }
 
         await using var fresh = PostgresDatabase.CreateSharedContext();
@@ -201,10 +200,11 @@ public sealed class PostgresStayRepositoryTests
         var (listing, _) = await ArrangeAsync();
         await using (var context = PostgresDatabase.CreateSharedContext())
         {
-            listing.Update(listing.Title, listing.Description, listing.Kind, listing.MaxGuests, listing.NightlyPriceCents, listing.MinNights,
-                listing.HouseRules, listing.Status, DateTime.UtcNow, amenities: StayAmenities.Wifi | StayAmenities.StepFreeAccess);
-            await new PostgresStayRepository(context).UpdateListingAsync(listing, CancellationToken.None);
-            await context.SaveChangesAsync();
+            listing = (await new PostgresStayRepository(context).UpdateListingAsync(
+                listing.Id,
+                l => l.Update(l.Title, l.Description, l.Kind, l.MaxGuests, l.NightlyPriceCents, l.MinNights, l.HouseRules, l.Status,
+                    DateTime.UtcNow, amenities: StayAmenities.Wifi | StayAmenities.StepFreeAccess),
+                CancellationToken.None))!;
         }
 
         await using var fresh = PostgresDatabase.CreateSharedContext();
@@ -224,13 +224,7 @@ public sealed class PostgresStayRepositoryTests
         var (listing, _) = await ArrangeAsync();
         async Task<(StayLongStayPrices, StayInstantRules)> SaveAsync(StayLongStayPrices prices, StayInstantRules rules)
         {
-            listing.Update(listing.Title, listing.Description, listing.Kind, listing.MaxGuests, listing.NightlyPriceCents, listing.MinNights,
-                listing.HouseRules, listing.Status, DateTime.UtcNow, longStayPrices: prices, instantRules: rules);
-            await using (var context = PostgresDatabase.CreateSharedContext())
-            {
-                await new PostgresStayRepository(context).UpdateListingAsync(listing, CancellationToken.None);
-                await context.SaveChangesAsync();
-            }
+            await EditRulesAsync(listing, _ => rules, prices);
 
             await using var fresh = PostgresDatabase.CreateSharedContext();
             var saved = (await new PostgresStayRepository(fresh).GetListingAsync(listing.Id, CancellationToken.None))!;
@@ -245,6 +239,53 @@ public sealed class PostgresStayRepositoryTests
         {
             Assert.Equal(wanted, await SaveAsync(wanted.Item1, wanted.Item2));
         }
+    }
+
+    private static async Task EditRulesAsync(
+        StayListing listing, Func<StayInstantRules, StayInstantRules> change, StayLongStayPrices? prices = null)
+    {
+        await using var context = PostgresDatabase.CreateSharedContext();
+        Assert.NotNull(await new PostgresStayRepository(context).UpdateListingAsync(
+            listing.Id,
+            l => l.Update(l.Title, l.Description, l.Kind, l.MaxGuests, l.NightlyPriceCents, l.MinNights, l.HouseRules, l.Status,
+                DateTime.UtcNow, instantBook: true, longStayPrices: prices, instantRules: change(l.InstantRules)),
+            CancellationToken.None));
+    }
+
+    [SkippableFact] // AC-F18-27
+    public async Task InstantRules_ThatChangeWhileAskingOrEditing_AreTheOnesThatCount()
+    {
+        var (listing, guest) = await ArrangeAsync();
+
+        // Outra edição começa com a primeira ainda aberta: espera, e não desfaz a regra que ela gravou.
+        var second = Task.CompletedTask;
+        await EditRulesAsync(listing, rules =>
+        {
+            second = Task.Run(() => EditRulesAsync(listing, current => current.With(null, 3, null)));
+            Thread.Sleep(300);
+            return rules.With(5, null, null);
+        });
+        await second;
+
+        // "listing" foi lida antes das regras; quem decide é a que está gravada.
+        var (now, told) = (DateTime.UtcNow, new List<StayRequestStatus>());
+        await using var context = PostgresDatabase.CreateSharedContext();
+        var repository = new PostgresStayRepository(context);
+        Assert.Equal(new StayInstantRules(5, 3, false), (await repository.GetListingAsync(listing.Id, CancellationToken.None))!.InstantRules);
+        async Task<StayRequestStatus> AskAsync(int inDays, int nights)
+        {
+            var request = new StayRequest(Guid.NewGuid(), listing.Id, listing.TerritoryId, listing.HostUserId, guest, From.AddDays(inDays),
+                From.AddDays(inDays + nights), 1, "", listing.NightlyPriceCents, StayRequestStatus.Pending, now, now);
+            var change = await repository.TryCreateRequestAsync(
+                request, created => { told.Add(created.Status); return null; }, CancellationToken.None,
+                current => current.InstantRules.Allow(nights, 10, false));
+            Assert.Equal(StayChangeOutcome.Done, change.Outcome);
+            return (await repository.GetRequestAsync(request.Id, CancellationToken.None))!.Status;
+        }
+
+        Assert.Equal(StayRequestStatus.Accepted, await AskAsync(inDays: 0, nights: 5));
+        Assert.Equal(StayRequestStatus.Pending, await AskAsync(inDays: 10, nights: 6));
+        Assert.Equal(new[] { StayRequestStatus.Accepted, StayRequestStatus.Pending }, told);
     }
 
     [SkippableFact] // AC-F18-21

@@ -156,21 +156,26 @@ public sealed class StayService
             return failure!;
         }
 
+        StayListing? edited;
         try
         {
-            listing.Update(input.Title, input.Description ?? string.Empty, input.Kind, input.MaxGuests,
-                input.NightlyPriceCents, input.MinNights, input.HouseRules ?? string.Empty, input.Status, DateTime.UtcNow,
-                input.CleaningFeeCents, input.InstantBook, input.CheckInInstructions, input.Amenities,
-                input.LongStayPricesFrom(listing.LongStayPrices), input.InstantRulesFrom(listing.InstantRules));
+            // O que o pedido não manda sai da hospedagem gravada na hora, e não da lida acima.
+            edited = await _stays.UpdateListingAsync(
+                listingId,
+                current => current.Update(input.Title, input.Description ?? string.Empty, input.Kind, input.MaxGuests,
+                    input.NightlyPriceCents, input.MinNights, input.HouseRules ?? string.Empty, input.Status, DateTime.UtcNow,
+                    input.CleaningFeeCents, input.InstantBook, input.CheckInInstructions, input.Amenities,
+                    input.LongStayPricesFrom(current.LongStayPrices), input.InstantRulesFrom(current.InstantRules)),
+                cancellationToken);
         }
         catch (ArgumentException ex)
         {
             return CommunityResult<StayListingView>.Fail(CommunityError.Invalid, ex.Message);
         }
 
-        await _stays.UpdateListingAsync(listing, cancellationToken);
-        await _unitOfWork.CommitAsync(cancellationToken);
-        return CommunityResult<StayListingView>.Ok(await ViewAsync(userId, listing, cancellationToken));
+        return edited is null
+            ? CommunityResult<StayListingView>.Fail(CommunityError.NotFound, "Stay not found.")
+            : CommunityResult<StayListingView>.Ok(await ViewAsync(userId, edited, cancellationToken));
     }
 
     /// <summary>
@@ -412,35 +417,29 @@ public sealed class StayService
 
         StayRequest request;
         var now = DateTime.UtcNow;
-        // Reserva automática: com as datas livres (conferidas pelo repositório com a hospedagem travada), já entra aceito.
-        var instant = await BooksInstantlyAsync(userId, listing, checkIn, nights, cancellationToken);
         try
         {
             request = new StayRequest(Guid.NewGuid(), listing.Id, listing.TerritoryId, listing.HostUserId, userId,
                 checkIn, checkOut, guests, message ?? string.Empty, listing.NightlyPriceFor(nights),
-                instant ? StayRequestStatus.Accepted : StayRequestStatus.Pending, now, now, listing.CleaningFeeCents);
+                StayRequestStatus.Pending, now, now, listing.CleaningFeeCents);
         }
         catch (ArgumentException ex)
         {
             return CommunityResult<StayRequestView>.Fail(CommunityError.Invalid, ex.Message);
         }
 
+        var verified =
+            (await _users.GetByIdAsync(userId, cancellationToken))?.IdentityVerificationStatus == UserIdentityVerificationStatus.Verified;
+        var noticeDays = checkIn.DayNumber - DateOnly.FromDateTime(now).DayNumber;
+        // Reserva automática: o repositório pergunta com a hospedagem travada, para valerem as regras de agora.
         var change = await _stays.TryCreateRequestAsync(
             request,
             created => StayNotifications.Build(
-                instant ? StayNotificationKind.Booked : StayNotificationKind.Requested, listing.HostUserId, created, listing.Title, now),
-            cancellationToken);
+                created.Status == StayRequestStatus.Accepted ? StayNotificationKind.Booked : StayNotificationKind.Requested,
+                listing.HostUserId, created, listing.Title, now),
+            cancellationToken,
+            current => current.InstantBook && current.InstantRules.Allow(nights, noticeDays, verified));
         return await FinishAsync(userId, request.Id, change, cancellationToken);
-    }
-
-    /// <summary>A hospedagem tem reserva automática e o pedido cumpre as regras de quem hospeda.</summary>
-    private async Task<bool> BooksInstantlyAsync(
-        Guid guestId, StayListing listing, DateOnly checkIn, int nights, CancellationToken cancellationToken)
-    {
-        if (!listing.InstantBook) return false;
-        var verified = listing.InstantRules.VerifiedGuestsOnly &&
-            (await _users.GetByIdAsync(guestId, cancellationToken))?.IdentityVerificationStatus == UserIdentityVerificationStatus.Verified;
-        return listing.InstantRules.Allow(nights, checkIn.DayNumber - DateOnly.FromDateTime(DateTime.UtcNow).DayNumber, verified);
     }
 
     /// <summary>Pedidos que fiz (como hóspede) ou que recebi (como quem hospeda).</summary>

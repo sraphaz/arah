@@ -4384,6 +4384,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stayInstantNotice => 'This stay has instant booking: with free dates, your stay is confirmed right away.';
 
   @override
+  String get stayInstantRulesHint => 'If you like, say when it applies. Requests that do not match wait for your reply.';
+
+  @override
+  String get stayInstantMaxNightsLabel => 'Up to how many nights (optional)';
+
+  @override
+  String get stayInstantNoticeLabel => 'Days in advance (optional)';
+
+  @override
+  String get stayInstantVerifiedLabel => 'Only for people with a verified identity';
+
+  @override
+  String get stayInstantRulesInvalid => 'For instant booking, use 1 to 60 nights and 1 to 180 days in advance.';
+
+  @override
+  String stayInstantOnlyFor(String rules, String name) {
+    return 'Instant booking only for: ${rules}. Other requests wait for a reply from ${name}.';
+  }
+
+  @override
+  String stayInstantRuleNights(String nights) {
+    return 'stays of up to ${nights}';
+  }
+
+  @override
+  String get stayInstantRuleNoticeOne => 'requests at least 1 day in advance';
+
+  @override
+  String stayInstantRuleNotice(String days) {
+    return 'requests at least ${days} days in advance';
+  }
+
+  @override
+  String get stayInstantRuleVerified => 'people with a verified identity';
+
+  @override
+  String stayInstantOutside(String name) {
+    return 'This request is outside the instant booking rules: it waits for a reply from ${name}.';
+  }
+
+  @override
+  String stayInstantIfVerified(String name) {
+    return 'If your identity is verified, your stay is confirmed right away. If not, the request waits for a reply from ${name}.';
+  }
+
+  @override
   String get stayJourneyBook => 'Book';
 
   @override

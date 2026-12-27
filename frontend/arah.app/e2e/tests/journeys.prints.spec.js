@@ -89,6 +89,17 @@ const openStayForm = async (page) => {
   await tapAtTheEnd('Editar hospedagem')(page);
 };
 
+// As regras ficam no meio do formulário: rola até elas subirem para a tela.
+const openStayRules = async (page) => {
+  await openStayForm(page);
+  await page.mouse.move(195, 500);
+  await expect(async () => {
+    await page.mouse.wheel(0, 300);
+    const box = await page.getByLabel('Dias de antecedência (opcional)').boundingBox({ timeout: 1000 });
+    expect(box.y + box.height).toBeLessThan(600);
+  }).toPass({ timeout: 15000 });
+};
+
 const openStayPlace = async (page) => {
   await openStayForm(page);
   await tapAtTheEnd('Mudar o lugar')(page);
@@ -122,8 +133,9 @@ const SIGNED_IN_JOURNEYS = [
   { name: '26-hospedagem-busca', open: openStaySearch, expected: ['Quando você vem?', 'Qualquer data', 'O lugar precisa ter', 'Aceita animais', 'Ver hospedagens'] },
   { name: '27-hospedagem-salvas', open: openSavedStays, expected: ['Camping na mata', 'Salvas'] },
   { name: '28-hospedagem-avaliar', open: openStayReview, expected: ['Como foi?', 'Enviar avaliação'] },
-  { name: '29-hospedagem-avaliacoes', open: openRoute('/stays/h2'), expected: ['Camping na mata', 'R$ 35 / noite a partir de 7 noites', '4,7 · 3 avaliações', 'Dormi ouvindo o rio. Banheiro limpo e sombra o dia todo.'] },
+  { name: '29-hospedagem-avaliacoes', open: openRoute('/stays/h2'), expected: ['Camping na mata', 'R$ 35 / noite a partir de 7 noites', 'Reserva automática só para: estadias de até 10 noites · pedidos com pelo menos 2 dias de antecedência. Os outros pedidos esperam a resposta de Seu Tião.', '4,7 · 3 avaliações', 'Dormi ouvindo o rio. Banheiro limpo e sombra o dia todo.'] },
   { name: '30-hospedagem-precos', open: openStayForm, expected: ['Preço por noite, 7 noites ou mais (opcional)', 'Preço por noite, 28 noites ou mais (opcional)'] },
+  { name: '31-hospedagem-regras', open: openStayRules, expected: ['Até quantas noites (opcional)', 'Dias de antecedência (opcional)', 'Só para quem tem a identidade verificada'] },
 ];
 
 async function enterTerritory({ context, page, baseURL }) {

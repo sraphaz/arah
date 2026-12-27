@@ -57,6 +57,7 @@ StayListing _listing({
   StayRating? rating,
   int? weekPrice,
   int? monthPrice,
+  StayInstantRules rules = const StayInstantRules(),
 }) =>
     StayListing(
       id: 'l1',
@@ -80,6 +81,7 @@ StayListing _listing({
       rating: rating,
       weekPriceCents: weekPrice,
       monthPriceCents: monthPrice,
+      instantRules: rules,
     );
 
 StayRequest _request({
@@ -131,6 +133,9 @@ class _FakeRepo implements StaysRepository {
 
   /// Os preços de semana e de mês do último anúncio salvo.
   (int?, int?)? savedLongStay;
+
+  /// As regras da reserva automática do último anúncio salvo: noites, antecedência e identidade.
+  (int?, int?, bool?)? savedRules;
   final favoriteIds = <String>{};
   ApiException? favoriteError;
 
@@ -255,8 +260,12 @@ class _FakeRepo implements StaysRepository {
     Set<StayAmenity>? amenities,
     int? weekPriceCents,
     int? monthPriceCents,
+    int? instantMaxNights,
+    int? instantMinNoticeDays,
+    bool? instantVerifiedOnly,
   }) async {
     savedAmenities = amenities;
+    savedRules = (instantMaxNights, instantMinNoticeDays, instantVerifiedOnly);
     savedLongStay = (weekPriceCents, monthPriceCents);
     calls.add('save:$title:${kind.api}:$maxGuests:$nightlyPriceCents:$minNights:$cleaningFeeCents:$instantBook');
     return _listing(host: true);
@@ -955,6 +964,90 @@ void main() {
       await tester.pumpWidget(_app(repo, const StaysScreen()));
       await tester.pumpAndSettle();
       expect(find.text('5,0 · 1 avaliação'), findsOneWidget);
+    });
+  });
+
+  group('AC-F18-28: regras da reserva automática', () {
+    void tallScreen(WidgetTester tester) {
+      tester.view.physicalSize = const Size(1080, 2600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+    }
+
+    const rules = StayInstantRules(maxNights: 5, minNoticeDays: 3);
+
+    test('o pedido precisa cumprir todas as regras', () {
+      final listing = _listing(instant: true, rules: rules);
+      expect(listing.approvalFor(nights: 5, noticeDays: 3), StayApproval.instant);
+      expect(listing.approvalFor(nights: 6, noticeDays: 3), StayApproval.byHost);
+      expect(listing.approvalFor(nights: 5, noticeDays: 2), StayApproval.byHost);
+      expect(_listing(rules: rules).approvalFor(nights: 1, noticeDays: 30), StayApproval.byHost);
+      expect(_listing(instant: true).approvalFor(nights: 60, noticeDays: -1), StayApproval.instant);
+      const verified = StayInstantRules(verifiedOnly: true);
+      expect(_listing(instant: true, rules: verified).approvalFor(nights: 1, noticeDays: 0), StayApproval.instantIfVerified);
+      final fromApi = StayListing.fromJson({'id': 'l1', 'instantMaxNights': 5, 'instantVerifiedGuestsOnly': true})!.instantRules;
+      expect((fromApi.maxNights, fromApi.minNoticeDays, fromApi.verifiedOnly), (5, null, true));
+    });
+
+    testWidgets('o detalhe diz para quem a reserva é automática', (tester) async {
+      tallScreen(tester);
+      await tester.pumpWidget(_app(_FakeRepo(listings: [_listing(instant: true, rules: rules)]), const StayDetailScreen(listingId: 'l1')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('estadias de até 5 noites · pedidos com pelo menos 3 dias de antecedência.'), findsOneWidget);
+    });
+
+    testWidgets('fora das regras, a reserva avisa que espera a resposta', (tester) async {
+      final listing = _listing(instant: true, minNights: 6, rules: rules);
+      await tester.pumpWidget(_app(_FakeRepo(), StayRequestJourney(listing: listing, today: DateTime(2027, 6, 1))));
+      await tester.pumpAndSettle();
+      for (var step = 0; step < 2; step++) {
+        await tester.tap(find.text('Continuar'));
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('Enviar pedido'), findsOneWidget);
+      expect(find.textContaining('fora das regras da reserva automática'), findsOneWidget);
+    });
+
+    Future<void> openForm(WidgetTester tester, _FakeRepo repo, StayListing listing) async {
+      tallScreen(tester);
+      await tester.pumpWidget(_app(repo, Scaffold(body: StayListingSheet(territoryId: 't1', listing: listing))));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> save(WidgetTester tester) async {
+      await tester.ensureVisible(find.text('Salvar alterações'));
+      await tester.tap(find.text('Salvar alterações'));
+      await tester.pumpAndSettle();
+    }
+
+    final nights = find.widgetWithText(TextField, 'Até quantas noites (opcional)');
+    final notice = find.widgetWithText(TextField, 'Dias de antecedência (opcional)');
+
+    testWidgets('ao editar, só manda a regra que mudou', (tester) async {
+      final repo = _FakeRepo();
+      await openForm(tester, repo, _listing(host: true, instant: true, rules: rules));
+      await tester.enterText(nights, '');
+      await tester.tap(find.text('Só para quem tem a identidade verificada'));
+      await tester.pumpAndSettle();
+      await save(tester);
+      expect(repo.savedRules, (0, null, true));
+    });
+
+    testWidgets('sem reserva automática, as regras não aparecem nem mudam', (tester) async {
+      final repo = _FakeRepo();
+      await openForm(tester, repo, _listing(host: true, rules: rules));
+      expect(nights, findsNothing);
+      await save(tester);
+      expect(repo.savedRules, (null, null, null));
+    });
+
+    testWidgets('regra fora do limite não é salva', (tester) async {
+      final repo = _FakeRepo();
+      await openForm(tester, repo, _listing(host: true, instant: true));
+      await tester.enterText(notice, '400');
+      await save(tester);
+      expect(repo.savedRules, isNull);
+      expect(find.textContaining('de 1 a 180 dias'), findsOneWidget);
     });
   });
 

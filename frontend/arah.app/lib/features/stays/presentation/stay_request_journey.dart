@@ -73,6 +73,12 @@ class _StayRequestJourneyState extends ConsumerState<StayRequestJourney> {
   }
 
   DateTime get _checkOut => stayAddDays(_checkIn, _nights);
+
+  /// Conta os dias da antecedência em UTC, como a API.
+  StayApproval get _approval => widget.listing.approvalFor(
+        nights: _nights,
+        noticeDays: stayNightsBetween((widget.today ?? DateTime.now()).toUtc(), _checkIn),
+      );
   bool get _free => _firstFree != null && widget.listing.isFree(_checkIn, _checkOut);
 
   @override
@@ -137,7 +143,7 @@ class _StayRequestJourneyState extends ConsumerState<StayRequestJourney> {
         onBack: _step > 0 && !_sending ? () => setState(() => _step -= 1) : null,
         primaryActionLabel: _step < 2
             ? l10n.continueButton
-            : (listing.instantBook ? l10n.stayJourneyBook : l10n.stayJourneySend),
+            : (_approval == StayApproval.instant ? l10n.stayJourneyBook : l10n.stayJourneySend),
         primaryEnabled: !_sending && (_step != 0 || _free),
         primaryLoading: _sending,
         onPrimaryAction: _sending || (_step == 0 && !_free)
@@ -286,7 +292,14 @@ class _StayRequestJourneyState extends ConsumerState<StayRequestJourney> {
                     padding: const EdgeInsets.only(bottom: ArahSpace.md),
                     child: ArahNotice(
                       symbol: 'event_available',
-                      child: Text(l10n.stayInstantNotice, style: context.type.bodySm),
+                      child: Text(
+                        switch (_approval) {
+                          StayApproval.instant => l10n.stayInstantNotice,
+                          StayApproval.instantIfVerified => l10n.stayInstantIfVerified(listing.hostName),
+                          StayApproval.byHost => l10n.stayInstantOutside(listing.hostName),
+                        },
+                        style: context.type.bodySm,
+                      ),
                     ),
                   ),
                 ArahNotice(

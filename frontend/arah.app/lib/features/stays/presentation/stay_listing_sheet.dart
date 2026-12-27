@@ -49,6 +49,10 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
   );
   late final _instructions = TextEditingController(text: widget.listing?.checkInInstructions);
   late bool _instant = widget.listing?.instantBook ?? false;
+  late final _rulesBefore = widget.listing?.instantRules ?? const StayInstantRules();
+  late final _maxNights = TextEditingController(text: '${_rulesBefore.maxNights ?? ''}');
+  late final _noticeDays = TextEditingController(text: '${_rulesBefore.minNoticeDays ?? ''}');
+  late bool _verifiedOnly = _rulesBefore.verifiedOnly;
   late Set<StayAmenity> _amenities = widget.listing?.amenities ?? const {};
   late StayKind _kind = widget.listing?.kind ?? StayKind.wholeHome;
   late int _guests = widget.listing?.maxGuests ?? 2;
@@ -63,9 +67,17 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
   /// O valor de um campo opcional: vazio é 0; null quando não dá para entender.
   static int? _optionalCents(TextEditingController field) => field.text.trim().isEmpty ? 0 : parseCents(field.text);
 
+  /// O número de uma regra opcional: vazio é 0; null fora de 1 a [max].
+  static int? _optionalCount(TextEditingController field, int max) {
+    final text = field.text.trim();
+    if (text.isEmpty) return 0;
+    final value = int.tryParse(text);
+    return value != null && value >= 1 && value <= max ? value : null;
+  }
+
   @override
   void dispose() {
-    for (final c in [_title, _description, _rules, _price, _weekPrice, _monthPrice, _cleaning, _instructions]) {
+    for (final c in [_title, _description, _rules, _price, _weekPrice, _monthPrice, _maxNights, _noticeDays, _cleaning, _instructions]) {
       c.dispose();
     }
     _media.dispose();
@@ -97,6 +109,13 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
       showErrorSnackBar(context, l10n.stayLongStayInvalid);
       return;
     }
+    // Com a reserva automática desligada, as regras não aparecem e ficam como estavam.
+    final maxNights = _instant ? _optionalCount(_maxNights, StayInstantRules.nightsLimit) : _rulesBefore.maxNights ?? 0;
+    final noticeDays = _instant ? _optionalCount(_noticeDays, StayInstantRules.noticeLimit) : _rulesBefore.minNoticeDays ?? 0;
+    if (maxNights == null || noticeDays == null) {
+      showErrorSnackBar(context, l10n.stayInstantRulesInvalid);
+      return;
+    }
     setState(() => _saving = true);
     try {
       final saved = await ref.read(staysActionsProvider).save(
@@ -117,6 +136,9 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
             amenities: setEquals(_amenities, widget.listing?.amenities ?? const {}) ? null : _amenities,
             weekPriceCents: newWeek,
             monthPriceCents: newMonth,
+            instantMaxNights: maxNights == (_rulesBefore.maxNights ?? 0) ? null : maxNights,
+            instantMinNoticeDays: noticeDays == (_rulesBefore.minNoticeDays ?? 0) ? null : noticeDays,
+            instantVerifiedOnly: !_instant || _verifiedOnly == _rulesBefore.verifiedOnly ? null : _verifiedOnly,
           );
       // O lugar e as fotos vão depois do anúncio salvo; se falharem, o anúncio fica e a pessoa é avisada.
       var placeFailed = false;
@@ -199,18 +221,21 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(labelText: l10n.stayPriceLabel, prefixText: 'R\$ '),
               ),
+              const SizedBox(height: ArahSpace.md),
               TextField(
                 controller: _weekPrice,
                 enabled: !_saving,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(labelText: l10n.stayWeekPriceLabel, prefixText: 'R\$ '),
               ),
+              const SizedBox(height: ArahSpace.md),
               TextField(
                 controller: _monthPrice,
                 enabled: !_saving,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(labelText: l10n.stayMonthPriceLabel, prefixText: 'R\$ ', helperText: l10n.stayLongStayHint),
               ),
+              const SizedBox(height: ArahSpace.md),
               TextField(
                 controller: _cleaning,
                 enabled: !_saving,
@@ -261,6 +286,29 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
                 title: Text(l10n.stayInstantLabel, style: context.type.body),
                 subtitle: Text(l10n.stayInstantHint, style: context.type.caption),
               ),
+              if (_instant) ...[
+                Text(l10n.stayInstantRulesHint, style: context.type.caption),
+                const SizedBox(height: ArahSpace.sm),
+                TextField(
+                  controller: _maxNights,
+                  enabled: !_saving,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(labelText: l10n.stayInstantMaxNightsLabel),
+                ),
+                const SizedBox(height: ArahSpace.md),
+                TextField(
+                  controller: _noticeDays,
+                  enabled: !_saving,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(labelText: l10n.stayInstantNoticeLabel),
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: _verifiedOnly,
+                  onChanged: _saving ? null : (v) => setState(() => _verifiedOnly = v),
+                  title: Text(l10n.stayInstantVerifiedLabel, style: context.type.body),
+                ),
+              ],
               TextField(
                 controller: _instructions,
                 enabled: !_saving,

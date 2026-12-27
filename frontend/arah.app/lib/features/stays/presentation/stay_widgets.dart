@@ -67,6 +67,20 @@ ArahTone stayKindTone(StayKind kind) => switch (kind) {
       StayKind.camping => ArahTone.water,
     };
 
+/// As regras da reserva automática numa frase; null quando ela não tem regras.
+String? stayInstantRulesText(AppLocalizations l10n, StayListing listing) {
+  final rules = listing.instantRules;
+  if (!listing.instantBook || rules.isEmpty) return null;
+  return l10n.stayInstantOnlyFor(
+    [
+      if (rules.maxNights case final nights?) l10n.stayInstantRuleNights(stayNightsText(l10n, nights)),
+      if (rules.minNoticeDays case final days?) days == 1 ? l10n.stayInstantRuleNoticeOne : l10n.stayInstantRuleNotice('$days'),
+      if (rules.verifiedOnly) l10n.stayInstantRuleVerified,
+    ].join(' · '),
+    listing.hostName,
+  );
+}
+
 /// Situação do pedido em texto e tom.
 (String, ArahTone) stayRequestStatus(AppLocalizations l10n, StayRequest r) => switch (r.status) {
       'Accepted' when r.isFinished => (l10n.stayStatusFinished, ArahTone.neutral),

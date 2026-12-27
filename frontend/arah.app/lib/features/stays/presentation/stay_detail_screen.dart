@@ -129,6 +129,10 @@ class _StayDetailScreenState extends ConsumerState<StayDetailScreen> {
                             if (l.minNights > 1) ArahBadge(l10n.stayMinNights('${l.minNights}'), tone: ArahTone.event, symbol: 'bedtime'),
                           ],
                         ),
+                        if (stayInstantRulesText(l10n, l) case final rules?) ...[
+                          const SizedBox(height: ArahSpace.sm),
+                          Text(rules, style: context.type.caption),
+                        ],
                         if (l.description.isNotEmpty) ...[
                           const SizedBox(height: ArahSpace.md),
                           Text(l.description, style: context.type.body),

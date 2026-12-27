@@ -95,6 +95,9 @@ class StaysActions {
     Set<StayAmenity>? amenities,
     int? weekPriceCents,
     int? monthPriceCents,
+    int? instantMaxNights,
+    int? instantMinNoticeDays,
+    bool? instantVerifiedOnly,
   }) async {
     final listing = await _repo.save(
       id: id,
@@ -113,6 +116,9 @@ class StaysActions {
       amenities: amenities,
       weekPriceCents: weekPriceCents,
       monthPriceCents: monthPriceCents,
+      instantMaxNights: instantMaxNights,
+      instantMinNoticeDays: instantMinNoticeDays,
+      instantVerifiedOnly: instantVerifiedOnly,
     );
     _ref.invalidate(stayDetailProvider(listing.id));
     _invalidateListings(listing.territoryId);

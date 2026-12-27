@@ -4392,6 +4392,52 @@ class AppLocalizationsPt extends AppLocalizations {
   String get stayInstantNotice => 'Esta hospedagem tem reserva automática: com as datas livres, a estadia já fica confirmada.';
 
   @override
+  String get stayInstantRulesHint => 'Se quiser, diga quando ela vale. O pedido que não cumprir espera a sua resposta.';
+
+  @override
+  String get stayInstantMaxNightsLabel => 'Até quantas noites (opcional)';
+
+  @override
+  String get stayInstantNoticeLabel => 'Dias de antecedência (opcional)';
+
+  @override
+  String get stayInstantVerifiedLabel => 'Só para quem tem a identidade verificada';
+
+  @override
+  String get stayInstantRulesInvalid => 'Na reserva automática, use de 1 a 60 noites e de 1 a 180 dias de antecedência.';
+
+  @override
+  String stayInstantOnlyFor(String rules, String name) {
+    return 'Reserva automática só para: ${rules}. Os outros pedidos esperam a resposta de ${name}.';
+  }
+
+  @override
+  String stayInstantRuleNights(String nights) {
+    return 'estadias de até ${nights}';
+  }
+
+  @override
+  String get stayInstantRuleNoticeOne => 'pedidos com pelo menos 1 dia de antecedência';
+
+  @override
+  String stayInstantRuleNotice(String days) {
+    return 'pedidos com pelo menos ${days} dias de antecedência';
+  }
+
+  @override
+  String get stayInstantRuleVerified => 'quem tem a identidade verificada';
+
+  @override
+  String stayInstantOutside(String name) {
+    return 'Este pedido fica fora das regras da reserva automática: espera a resposta de ${name}.';
+  }
+
+  @override
+  String stayInstantIfVerified(String name) {
+    return 'Se a sua identidade estiver verificada, a estadia já fica confirmada. Se não, o pedido espera a resposta de ${name}.';
+  }
+
+  @override
   String get stayJourneyBook => 'Reservar';
 
   @override

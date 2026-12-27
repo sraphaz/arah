@@ -8236,6 +8236,78 @@ abstract class AppLocalizations {
   /// **'Esta hospedagem tem reserva automática: com as datas livres, a estadia já fica confirmada.'**
   String get stayInstantNotice;
 
+  /// No description provided for @stayInstantRulesHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Se quiser, diga quando ela vale. O pedido que não cumprir espera a sua resposta.'**
+  String get stayInstantRulesHint;
+
+  /// No description provided for @stayInstantMaxNightsLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Até quantas noites (opcional)'**
+  String get stayInstantMaxNightsLabel;
+
+  /// No description provided for @stayInstantNoticeLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dias de antecedência (opcional)'**
+  String get stayInstantNoticeLabel;
+
+  /// No description provided for @stayInstantVerifiedLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só para quem tem a identidade verificada'**
+  String get stayInstantVerifiedLabel;
+
+  /// No description provided for @stayInstantRulesInvalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Na reserva automática, use de 1 a 60 noites e de 1 a 180 dias de antecedência.'**
+  String get stayInstantRulesInvalid;
+
+  /// No description provided for @stayInstantOnlyFor.
+  ///
+  /// In pt, this message translates to:
+  /// **'Reserva automática só para: {rules}. Os outros pedidos esperam a resposta de {name}.'**
+  String stayInstantOnlyFor(String rules, String name);
+
+  /// No description provided for @stayInstantRuleNights.
+  ///
+  /// In pt, this message translates to:
+  /// **'estadias de até {nights}'**
+  String stayInstantRuleNights(String nights);
+
+  /// No description provided for @stayInstantRuleNoticeOne.
+  ///
+  /// In pt, this message translates to:
+  /// **'pedidos com pelo menos 1 dia de antecedência'**
+  String get stayInstantRuleNoticeOne;
+
+  /// No description provided for @stayInstantRuleNotice.
+  ///
+  /// In pt, this message translates to:
+  /// **'pedidos com pelo menos {days} dias de antecedência'**
+  String stayInstantRuleNotice(String days);
+
+  /// No description provided for @stayInstantRuleVerified.
+  ///
+  /// In pt, this message translates to:
+  /// **'quem tem a identidade verificada'**
+  String get stayInstantRuleVerified;
+
+  /// No description provided for @stayInstantOutside.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este pedido fica fora das regras da reserva automática: espera a resposta de {name}.'**
+  String stayInstantOutside(String name);
+
+  /// No description provided for @stayInstantIfVerified.
+  ///
+  /// In pt, this message translates to:
+  /// **'Se a sua identidade estiver verificada, a estadia já fica confirmada. Se não, o pedido espera a resposta de {name}.'**
+  String stayInstantIfVerified(String name);
+
   /// No description provided for @stayJourneyBook.
   ///
   /// In pt, this message translates to:

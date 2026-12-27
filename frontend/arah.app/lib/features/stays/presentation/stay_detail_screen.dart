@@ -116,6 +116,7 @@ class _StayDetailScreenState extends ConsumerState<StayDetailScreen> {
                           TextSpan(text: stayPrice(context, l.nightlyPriceCents), style: context.type.title),
                           TextSpan(text: ' / ${l10n.stayNight}', style: context.type.caption),
                         ])),
+                        StayLongStayPrices(listing: l),
                         const SizedBox(height: ArahSpace.sm),
                         Wrap(
                           spacing: ArahSpace.xs,

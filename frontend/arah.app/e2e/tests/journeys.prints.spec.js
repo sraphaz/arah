@@ -84,9 +84,13 @@ const openStayReview = async (page) => {
   await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
 };
 
-const openStayPlace = async (page) => {
+const openStayForm = async (page) => {
   await openRoute('/stays/h3')(page);
   await tapAtTheEnd('Editar hospedagem')(page);
+};
+
+const openStayPlace = async (page) => {
+  await openStayForm(page);
   await tapAtTheEnd('Mudar o lugar')(page);
 };
 
@@ -118,7 +122,8 @@ const SIGNED_IN_JOURNEYS = [
   { name: '26-hospedagem-busca', open: openStaySearch, expected: ['Quando você vem?', 'Qualquer data', 'O lugar precisa ter', 'Aceita animais', 'Ver hospedagens'] },
   { name: '27-hospedagem-salvas', open: openSavedStays, expected: ['Camping na mata', 'Salvas'] },
   { name: '28-hospedagem-avaliar', open: openStayReview, expected: ['Como foi?', 'Enviar avaliação'] },
-  { name: '29-hospedagem-avaliacoes', open: openRoute('/stays/h2'), expected: ['Camping na mata', '4,7 · 3 avaliações', 'Dormi ouvindo o rio. Banheiro limpo e sombra o dia todo.'] },
+  { name: '29-hospedagem-avaliacoes', open: openRoute('/stays/h2'), expected: ['Camping na mata', 'R$ 35 / noite a partir de 7 noites', '4,7 · 3 avaliações', 'Dormi ouvindo o rio. Banheiro limpo e sombra o dia todo.'] },
+  { name: '30-hospedagem-precos', open: openStayForm, expected: ['Preço por noite, 7 noites ou mais (opcional)', 'Preço por noite, 28 noites ou mais (opcional)'] },
 ];
 
 async function enterTerritory({ context, page, baseURL }) {

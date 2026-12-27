@@ -1,6 +1,8 @@
 /// Hospedagem no território (FASE18) — modelos da jornada `stays`.
 library;
 
+import 'dart:math' show min;
+
 import 'package:flutter/foundation.dart' show immutable, setEquals;
 
 import '../../media/data/media_item.dart';
@@ -51,6 +53,8 @@ String _apiDate(DateTime d) =>
 String stayApiDate(DateTime d) => _apiDate(d);
 
 int _int(Object? v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
+
+int? _optionalInt(Object? v) => v == null ? null : _int(v);
 
 /// Noites ocupadas, por estadia aceita ou por bloqueio de quem hospeda: [checkIn, checkOut).
 class StayBookedRange {
@@ -239,7 +243,17 @@ class StayListing {
     this.amenities = const {},
     this.isFavorite = false,
     this.rating,
+    this.weekPriceCents,
+    this.monthPriceCents,
   });
+
+  /// A partir de quantas noites valem [weekPriceCents] e [monthPriceCents].
+  static const weekNights = 7;
+  static const monthNights = 28;
+
+  /// Preços por noite, menores, para quem fica uma semana ou um mês.
+  final int? weekPriceCents;
+  final int? monthPriceCents;
 
   /// A nota de quem se hospedou, ou null sem avaliação.
   final StayRating? rating;
@@ -289,8 +303,15 @@ class StayListing {
 
   bool get isActive => status == 'Active';
 
+  /// O preço da noite numa estadia de [nights] noites: o menor que se aplica, como na API.
+  int nightlyFor(int nights) => [
+        nightlyPriceCents,
+        if (nights >= weekNights) weekPriceCents ?? nightlyPriceCents,
+        if (nights >= monthNights) monthPriceCents ?? nightlyPriceCents,
+      ].reduce(min);
+
   /// Total de uma estadia de [nights] noites, com a limpeza.
-  int totalFor(int nights) => nightlyPriceCents * nights + cleaningFeeCents;
+  int totalFor(int nights) => nightlyFor(nights) * nights + cleaningFeeCents;
 
   /// As noites de [from] até [to] (saída) estão livres.
   bool isFree(DateTime from, DateTime to) => !booked.any((b) => b.overlaps(from, to));
@@ -330,6 +351,8 @@ class StayListing {
       amenities: StayAmenity.setFrom(json['amenities']),
       isFavorite: json['isFavorite'] == true,
       rating: StayRating.fromJson(json['rating']),
+      weekPriceCents: _optionalInt(json['weekNightlyPriceCents']),
+      monthPriceCents: _optionalInt(json['monthNightlyPriceCents']),
     );
   }
 }

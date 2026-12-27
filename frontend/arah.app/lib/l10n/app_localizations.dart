@@ -8182,6 +8182,36 @@ abstract class AppLocalizations {
   /// **'+ {price} de limpeza'**
   String stayCleaningPlus(String price);
 
+  /// No description provided for @stayWeekPriceLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preço por noite, 7 noites ou mais (opcional)'**
+  String get stayWeekPriceLabel;
+
+  /// No description provided for @stayMonthPriceLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preço por noite, 28 noites ou mais (opcional)'**
+  String get stayMonthPriceLabel;
+
+  /// No description provided for @stayLongStayHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Menor que o preço por noite. Vale para a estadia inteira.'**
+  String get stayLongStayHint;
+
+  /// No description provided for @stayLongStayInvalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'O preço para quem fica mais precisa ser menor que o preço por noite.'**
+  String get stayLongStayInvalid;
+
+  /// No description provided for @stayPriceFromNights.
+  ///
+  /// In pt, this message translates to:
+  /// **'{price} / noite a partir de {nights} noites'**
+  String stayPriceFromNights(String price, String nights);
+
   /// No description provided for @stayInstantLabel.
   ///
   /// In pt, this message translates to:

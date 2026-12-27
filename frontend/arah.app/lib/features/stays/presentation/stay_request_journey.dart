@@ -191,6 +191,7 @@ class _StayRequestJourneyState extends ConsumerState<StayRequestJourney> {
                 const SizedBox(height: ArahSpace.sm),
                 Text(l10n.stayCheckOutOn(stayDay(context, _checkOut)), style: context.type.caption),
                 if (listing.minNights > 1) Text(l10n.stayMinNights('${listing.minNights}'), style: context.type.caption),
+                StayLongStayPrices(listing: listing),
                 if (!_free && _firstFree != null) ...[
                   const SizedBox(height: ArahSpace.md),
                   ArahNotice(
@@ -262,7 +263,7 @@ class _StayRequestJourneyState extends ConsumerState<StayRequestJourney> {
                       StayReviewRow(
                         symbol: 'bedtime',
                         label: l10n.stayNightsLabel,
-                        value: '$_nights × ${stayPrice(context, listing.nightlyPriceCents)}',
+                        value: '$_nights × ${stayPrice(context, listing.nightlyFor(_nights))}',
                       ),
                       if (listing.cleaningFeeCents > 0)
                         StayReviewRow(symbol: 'auto_awesome', label: l10n.stayCleaning, value: stayPrice(context, listing.cleaningFeeCents)),

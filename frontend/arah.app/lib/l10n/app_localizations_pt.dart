@@ -4363,6 +4363,23 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get stayWeekPriceLabel => 'Preço por noite, 7 noites ou mais (opcional)';
+
+  @override
+  String get stayMonthPriceLabel => 'Preço por noite, 28 noites ou mais (opcional)';
+
+  @override
+  String get stayLongStayHint => 'Menor que o preço por noite. Vale para a estadia inteira.';
+
+  @override
+  String get stayLongStayInvalid => 'O preço para quem fica mais precisa ser menor que o preço por noite.';
+
+  @override
+  String stayPriceFromNights(String price, String nights) {
+    return '${price} / noite a partir de ${nights} noites';
+  }
+
+  @override
   String get stayInstantLabel => 'Reserva automática';
 
   @override

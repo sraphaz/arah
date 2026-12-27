@@ -79,7 +79,8 @@ class StaysRepository {
     return _listing(response.data, response.statusCode);
   }
 
-  /// POST stays (novo) ou PUT stays/{id} (editar, pausar, reativar). Sem [amenities], a API mantém as que estavam.
+  /// POST stays (novo) ou PUT stays/{id} (editar, pausar, reativar). Sem [amenities],
+  /// [weekPriceCents] ou [monthPriceCents], a API mantém o que estava; preço 0 tira.
   Future<StayListing> save({
     String? id,
     required String territoryId,
@@ -95,6 +96,8 @@ class StaysRepository {
     bool instantBook = false,
     String? checkInInstructions,
     Set<StayAmenity>? amenities,
+    int? weekPriceCents,
+    int? monthPriceCents,
   }) async {
     final body = {
       'territoryId': territoryId,
@@ -110,6 +113,8 @@ class StaysRepository {
       'instantBook': instantBook,
       if (checkInInstructions != null) 'checkInInstructions': checkInInstructions.trim(),
       if (amenities != null) 'amenities': _names(amenities),
+      if (weekPriceCents != null) 'weekNightlyPriceCents': weekPriceCents,
+      if (monthPriceCents != null) 'monthNightlyPriceCents': monthPriceCents,
     };
     final response = id == null
         ? await _client.post(_journey, '', body: body)

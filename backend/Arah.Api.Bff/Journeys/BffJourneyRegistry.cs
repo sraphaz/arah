@@ -216,8 +216,8 @@ public static class BffJourneyRegistry
             [Events] = new List<JourneyEndpoint>
             {
                 new("territory-events", "GET", "Eventos do território. Query: territoryId, from, to, status, pageNumber, pageSize."),
-                new("create-event", "POST", "Cria um evento no território. Body: territoryId, título, descrição, datas, local, etc."),
-                new("participate", "POST", "Marca interesse ou confirma participação. Body: eventId, status.")
+                new("create-event", "POST", "Cria um evento no território. Body: territoryId, título, descrição, datas, local, kind (General ou TradeFair, a feira de trocas), etc."),
+                new("participate", "POST", "Marca interesse ou confirma participação. Body: eventId, status, bringing (o que vai levar, só em feira de trocas; vazio apaga).")
             },
             [Marketplace] = new List<JourneyEndpoint>
             {
@@ -491,7 +491,8 @@ public static class BffJourneyRegistry
             },
             [EventsV1] = new List<JourneyEndpoint>
             {
-                new("{eventId}/participants", "GET", "Quem marcou interesse ou confirmou. Query: status (Interested, Confirmed)."),
+                new("trade-fairs", "GET", "Próximas feiras de trocas do território (até 10). Query: territoryId."),
+                new("{eventId}/participants", "GET", "Quem marcou interesse ou confirmou e, em feira de trocas, o que vai levar. Query: status (Interested, Confirmed)."),
                 new("{eventId}/participation", "DELETE", "Desiste do evento (remove interesse/confirmação)."),
                 new("{eventId}/cancel", "POST", "Cancela o evento (criador ou curadoria).")
             },

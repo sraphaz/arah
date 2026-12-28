@@ -127,6 +127,7 @@ public sealed class EventsJourneyController : ControllerBase
             request.EventId,
             userContext.User.Id,
             request.Status,
+            request.Bringing,
             cancellationToken);
 
         if (response is null)

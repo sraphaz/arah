@@ -22,6 +22,7 @@ public static class EventsMappers
             CreatedByUserId = territoryEvent.CreatedByUserId,
             CreatedByMembership = territoryEvent.CreatedByMembership,
             Status = territoryEvent.Status,
+            Kind = territoryEvent.Kind,
             CreatedAtUtc = territoryEvent.CreatedAtUtc,
             UpdatedAtUtc = territoryEvent.UpdatedAtUtc
         };
@@ -43,7 +44,8 @@ public static class EventsMappers
             record.CreatedByMembership,
             record.Status,
             record.CreatedAtUtc,
-            record.UpdatedAtUtc);
+            record.UpdatedAtUtc,
+            record.Kind);
     }
 
     public static EventParticipationRecord ToRecord(this EventParticipation participation)
@@ -53,8 +55,12 @@ public static class EventsMappers
             EventId = participation.EventId,
             UserId = participation.UserId,
             Status = participation.Status,
+            Bringing = participation.Bringing,
             CreatedAtUtc = participation.CreatedAtUtc,
             UpdatedAtUtc = participation.UpdatedAtUtc
         };
     }
+
+    public static EventParticipation ToDomain(this EventParticipationRecord record) =>
+        new(record.EventId, record.UserId, record.Status, record.CreatedAtUtc, record.UpdatedAtUtc, record.Bringing);
 }

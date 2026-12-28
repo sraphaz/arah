@@ -16,6 +16,8 @@ namespace Arah.Application.Services;
 
 public sealed class EventsService
 {
+    private const int MaxUpcomingTradeFairs = 10;
+
     private readonly ITerritoryEventRepository _eventRepository;
     private readonly EventCacheService? _eventCache;
     private readonly IEventParticipationRepository _participationRepository;
@@ -66,7 +68,8 @@ public sealed class EventsService
         string? locationLabel,
         Guid? coverMediaId,
         IReadOnlyCollection<Guid>? additionalMediaIds,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        EventKind kind = EventKind.General)
     {
         var identifierError = ValidateEventIdentifiers(territoryId, userId);
         if (identifierError is not null)
@@ -116,7 +119,8 @@ public sealed class EventsService
             longitude,
             locationLabel,
             membership,
-            now);
+            now,
+            kind);
 
         await _eventRepository.AddAsync(territoryEvent, cancellationToken);
 
@@ -230,11 +234,16 @@ public sealed class EventsService
         return OperationResult.Success();
     }
 
+    /// <summary>
+    /// Marca interesse ou presença. Numa feira de trocas, <paramref name="bringing"/> diz o que a pessoa vai levar:
+    /// null mantém o que ela já disse e vazio apaga.
+    /// </summary>
     public async Task<OperationResult> SetParticipationAsync(
         Guid eventId,
         Guid userId,
         EventParticipationStatus status,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        string? bringing = null)
     {
         var territoryEvent = await _eventRepository.GetByIdAsync(eventId, cancellationToken);
         if (territoryEvent is null)
@@ -242,20 +251,26 @@ public sealed class EventsService
             return OperationResult.Failure("Event not found.");
         }
 
-        var existing = await _participationRepository.GetAsync(eventId, userId, cancellationToken);
+        if (!string.IsNullOrWhiteSpace(bringing) && territoryEvent.Kind != EventKind.TradeFair)
+        {
+            return OperationResult.Failure("Only a trade fair takes what you will bring.");
+        }
+
+        if (bringing?.Trim().Length > EventParticipation.MaxBringingLength)
+        {
+            return OperationResult.Failure($"Bringing must have at most {EventParticipation.MaxBringingLength} characters.");
+        }
+
         var now = DateTime.UtcNow;
-
-        if (existing is null)
+        var participation = await _participationRepository.GetAsync(eventId, userId, cancellationToken)
+            ?? new EventParticipation(eventId, userId, status, now, now);
+        participation.UpdateStatus(status, now);
+        if (bringing is not null)
         {
-            var participation = new EventParticipation(eventId, userId, status, now, now);
-            await _participationRepository.UpsertAsync(participation, cancellationToken);
-        }
-        else
-        {
-            existing.UpdateStatus(status, now);
-            await _participationRepository.UpsertAsync(existing, cancellationToken);
+            participation.SetBringing(bringing);
         }
 
+        await _participationRepository.UpsertAsync(participation, cancellationToken);
         await _unitOfWork.CommitAsync(cancellationToken);
         return OperationResult.Success();
     }
@@ -294,6 +309,14 @@ public sealed class EventsService
             ? await _eventCache.GetEventsByTerritoryAsync(territoryId, fromUtc, toUtc, status, cancellationToken)
             : await _eventRepository.ListByTerritoryAsync(territoryId, fromUtc, toUtc, status, cancellationToken);
         return await BuildSummariesAsync(events, cancellationToken);
+    }
+
+    /// <summary>As próximas feiras de trocas do território, contando a que está acontecendo agora.</summary>
+    public async Task<IReadOnlyList<EventSummary>> ListUpcomingTradeFairsAsync(Guid territoryId, CancellationToken cancellationToken)
+    {
+        var fairs = await _eventRepository.ListUpcomingByKindAsync(
+            territoryId, EventKind.TradeFair, DateTime.UtcNow, MaxUpcomingTradeFairs, cancellationToken);
+        return await BuildSummariesAsync(fairs, cancellationToken);
     }
 
     public async Task<IReadOnlyList<EventSummary>> GetEventsNearbyAsync(
@@ -488,7 +511,8 @@ public sealed class EventsService
                 displayName ?? "Unknown",
                 participation.Status,
                 participation.CreatedAtUtc,
-                participation.UpdatedAtUtc));
+                participation.UpdatedAtUtc,
+                participation.Bringing));
         }
 
         return Result<IReadOnlyList<EventParticipant>>.Success(participants);
@@ -764,7 +788,8 @@ public sealed class EventsService
         double longitude,
         string? locationLabel,
         MembershipRole membership,
-        DateTime now)
+        DateTime now,
+        EventKind kind)
     {
         return new TerritoryEvent(
             Guid.NewGuid(),
@@ -780,7 +805,8 @@ public sealed class EventsService
             membership,
             EventStatus.Scheduled,
             now,
-            now);
+            now,
+            kind);
     }
 
     private async Task PersistEventMediaAttachmentsAsync(

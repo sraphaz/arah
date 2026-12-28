@@ -62,6 +62,7 @@ public sealed class AccountContentRetirement
     private readonly ICheckoutRepository? _checkouts;
     private readonly ITerritoryEventRepository? _events;
     private readonly EventsService? _eventsService;
+    private readonly IEventParticipationRepository? _eventParticipations;
     private readonly ProjectService? _projects;
     private readonly IStayFavoriteRepository? _stayFavorites;
     private readonly IStayReviewRepository? _stayReviews;
@@ -91,7 +92,8 @@ public sealed class AccountContentRetirement
         IInsightPreferenceStore? insightPreferences = null,
         IDemandOfferTermsStore? offerTerms = null,
         IStayFavoriteRepository? stayFavorites = null,
-        IStayReviewRepository? stayReviews = null)
+        IStayReviewRepository? stayReviews = null,
+        IEventParticipationRepository? eventParticipations = null)
     {
         _stayFavorites = stayFavorites;
         _stayReviews = stayReviews;
@@ -103,6 +105,7 @@ public sealed class AccountContentRetirement
         _checkouts = checkouts;
         _events = events;
         _eventsService = eventsService;
+        _eventParticipations = eventParticipations;
         _wellness = wellness;
         _fiscalProfiles = fiscalProfiles;
         _memberships = memberships;
@@ -230,6 +233,10 @@ public sealed class AccountContentRetirement
 
         // Eventos futuros que a pessoa organiza são cancelados (a mesma regra de quem cancela pelo app).
         var eventsCanceled = await CancelFutureEventsAsync(userId, ct);
+        if (_eventParticipations is not null)
+        {
+            await _eventParticipations.ClearBringingByUserAsync(userId, ct);
+        }
 
         // Projetos (FASE63): retira as ofertas de ajuda, deixa de seguir e sai; a organização passa adiante
         // ou, sem mais ninguém, o projeto é encerrado.

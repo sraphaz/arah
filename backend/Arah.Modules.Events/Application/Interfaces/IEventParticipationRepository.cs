@@ -10,6 +10,10 @@ public interface IEventParticipationRepository
 
     /// <summary>Remove a participação (desistir do evento). Devolve false se não havia.</summary>
     Task<bool> DeleteAsync(Guid eventId, Guid userId, CancellationToken cancellationToken);
+
+    /// <summary>Apaga o que a pessoa disse que ia levar, em todos os eventos (exclusão de conta). A presença fica.</summary>
+    Task ClearBringingByUserAsync(Guid userId, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<EventParticipationCounts>> GetCountsAsync(
         IReadOnlyCollection<Guid> eventIds,
         CancellationToken cancellationToken);

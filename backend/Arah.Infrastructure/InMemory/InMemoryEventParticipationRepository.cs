@@ -47,6 +47,16 @@ public sealed class InMemoryEventParticipationRepository : IEventParticipationRe
         return Task.FromResult(true);
     }
 
+    public Task ClearBringingByUserAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        foreach (var participation in _dataStore.EventParticipations.Where(p => p.UserId == userId).ToList())
+        {
+            participation.SetBringing(string.Empty);
+        }
+
+        return Task.CompletedTask;
+    }
+
     public Task<IReadOnlyList<EventParticipationCounts>> GetCountsAsync(
         IReadOnlyCollection<Guid> eventIds,
         CancellationToken cancellationToken)

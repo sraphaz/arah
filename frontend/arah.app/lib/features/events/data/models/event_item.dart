@@ -84,6 +84,17 @@ class EventItem {
     );
   }
 
+  /// Aberto por uma lista que não diz se eu participo (feiras de trocas): a resposta vem de quem vai.
+  EventItem withMyParticipationFrom(List<EventParticipant>? people, String? me) {
+    if (userParticipationStatus != null || people == null || me == null || me.isEmpty) return this;
+    for (final person in people) {
+      if (person.userId == me) {
+        return copyWith(userParticipationStatus: person.status, bringing: () => person.bringing);
+      }
+    }
+    return this;
+  }
+
   EventItem copyWith({
     String? status,
     EventParticipantsSummary? participants,
@@ -147,10 +158,14 @@ class EventItem {
     );
   }
 
-  /// Item de `events-v1` (EventResponse): o id e as contagens vêm soltos, sem a minha participação.
+  /// Item de `events-v1` (EventResponse): o id, as contagens e as fotos vêm soltos, sem a minha participação.
   factory EventItem.fromV1Json(Map<String, dynamic> json) => EventItem.fromJson({
         'event': {...json, 'id': json['eventId'], 'endsAtUtc': json['endsAtUtc'] ?? json['startsAtUtc']},
         'participants': json,
+        'media': [
+          for (final url in [json['coverImageUrl'], ...?(json['additionalImageUrls'] as List?)])
+            if (url != null) {'url': url, 'type': 'IMAGE'},
+        ],
       });
 
   /// `media` da jornada: [{url, type: IMAGE|VIDEO}] (sem id; a URL serve de chave).

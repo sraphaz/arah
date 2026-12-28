@@ -50,7 +50,7 @@ class _FakeEventsRepository implements EventsRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-EventItem _event({String? owner, String kind = 'GENERAL'}) => EventItem(
+EventItem _event({String? owner, String kind = 'GENERAL', String? participation = 'NONE'}) => EventItem(
       id: 'e1',
       territoryId: 't1',
       title: 'Mutirão na praia',
@@ -62,7 +62,7 @@ EventItem _event({String? owner, String kind = 'GENERAL'}) => EventItem(
       createdByDisplayName: 'Conselho',
       createdByUserId: owner,
       participants: const EventParticipantsSummary(interestedCount: 1, confirmedCount: 1),
-      userParticipationStatus: 'NONE',
+      userParticipationStatus: participation,
       kind: kind,
     );
 
@@ -135,8 +135,17 @@ void main() {
       expect((fromJourney.isTradeFair, fromJourney.bringing), (true, 'Livros'));
       expect(EventItem.fromJson({'event': {'id': 'e2', 'title': 'Roda'}}).isTradeFair, isFalse);
 
-      final fromV1 = EventItem.fromV1Json(
-          {'eventId': 'e3', 'title': 'Feira', 'kind': 'TRADEFAIR', 'startsAtUtc': '2027-01-09T12:00:00Z', 'confirmedCount': 4});
+      final fromV1 = EventItem.fromV1Json({
+        'eventId': 'e3',
+        'title': 'Feira',
+        'kind': 'TRADEFAIR',
+        'startsAtUtc': '2027-01-09T12:00:00Z',
+        'confirmedCount': 4,
+        'coverImageUrl': 'https://exemplo.test/capa.jpg',
+        'additionalImageUrls': ['https://exemplo.test/praca.jpg'],
+      });
+      expect(fromV1.media.map((m) => m.url), ['https://exemplo.test/capa.jpg', 'https://exemplo.test/praca.jpg']);
+      expect(EventItem.fromV1Json({'eventId': 'e4', 'coverImageUrl': null}).media, isEmpty);
       expect((fromV1.id, fromV1.participants!.confirmedCount, fromV1.endsAtUtc), ('e3', 4, fromV1.startsAtUtc));
     });
 
@@ -166,6 +175,18 @@ void main() {
       expect(repo.calls, ['participate:CONFIRMED', 'participate:CONFIRMED:Livros infantis']);
       expect(find.text('Livros infantis'), findsOneWidget);
       expect(find.text('Mudar'), findsOneWidget);
+    });
+
+    testWidgets('aberta por Trocas, já mostra a minha participação, e mudar acerta as contagens', (tester) async {
+      final repo = await _pump(tester, _event(kind: 'TRADEFAIR', participation: null), me: 'u3', listed: false);
+      expect(find.text('Desistir'), findsOneWidget);
+      expect(find.text('Mudas de pitanga'), findsOneWidget);
+
+      await tester.tap(find.text('Confirmar presença'));
+      await tester.pumpAndSettle();
+      expect(repo.calls, ['participate:CONFIRMED']);
+      expect(find.text('2 confirmados · 0 com interesse'), findsOneWidget);
+      expect(find.text('Mudas de pitanga'), findsOneWidget);
     });
 
     testWidgets('evento comum não pergunta o que levar', (tester) async {

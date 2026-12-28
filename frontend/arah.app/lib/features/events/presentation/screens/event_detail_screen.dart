@@ -85,8 +85,9 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> {
         ref.read(territoryEventsProvider(widget.territoryId).notifier);
     // A versão da lista é atualizada pelas ações; sem ela, a recebida.
     ref.watch(territoryEventsProvider(widget.territoryId));
-    final event = notifier.byId(widget.event.id) ?? widget.event;
     final me = ref.watch(currentUserIdProvider);
+    final event = (notifier.byId(widget.event.id) ?? widget.event)
+        .withMyParticipationFrom(ref.watch(eventParticipantsProvider(widget.event.id)).valueOrNull, me);
     final isOwner =
         me != null && me.isNotEmpty && event.createdByUserId == me;
     final locale = Localizations.localeOf(context).toLanguageTag();

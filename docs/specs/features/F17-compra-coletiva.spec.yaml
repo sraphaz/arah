@@ -53,11 +53,17 @@ acceptance:
     when: "Quando quem organizou fecha uma rodada de uma compra que se repete (toda semana, a cada 2 ou a cada 4 semanas)"
     then: "a próxima abre junto, com as mesmas condições, sem ninguém dentro e com o prazo no mesmo dia da semana; fechada com atraso, pula os prazos com menos de 2 dias para entrar; o aviso do fechamento diz que ela abriu e a rodada fechada aponta para ela; fechar duas vezes ao mesmo tempo abre uma só"
     status: covered
-    covered_by: "FullyQualifiedName~GroupBuyNextRoundTests|FullyQualifiedName~GroupBuyServiceTests.Confirm_OfARecurringBuy_OpensTheNextRoundEmpty_AndSaysSoInTheSameNotice|FullyQualifiedName~PostgresGroupBuyRepositoryTests.ClosingTwiceAtOnce_OpensOneNextRound"
+    covered_by: "FullyQualifiedName~GroupBuyNextRoundTests|FullyQualifiedName~GroupBuyServiceTests.Confirm_OfARecurringBuy_OpensTheNextRoundEmpty_AndSaysSoInTheSameNotice|FullyQualifiedName~PostgresGroupBuyRepositoryTests.ClosingTwiceAtOnce_OpensOneNextRound|FullyQualifiedName~PostgresGroupBuyRepositoryTests.ClosingTheNextRoundAndTheNotice_AreSavedTogether_OrNotAtAll"
   - id: AC-F17-10
-    then: "com a rodada aberta, só quem organizou muda ou para a repetição (403 para os outros, 409 depois de fechada, 400 para repetição desconhecida); cancelar encerra a repetição; quem deixou de ser morador fecha a rodada, mas não abre outra; sem repetição nada muda"
+    when: "Quando alguém tenta mudar ou parar a repetição"
+    then: "só quem organizou consegue, com a rodada aberta: 403 para os outros, 409 depois de fechada, 400 para repetição desconhecida; vale a repetição gravada no instante do fechamento"
     status: covered
-    covered_by: "FullyQualifiedName~GroupBuyServiceTests.OnlyTheOrganizer_ChangesHowItRepeats_AndOnlyWhileOpen|FullyQualifiedName~GroupBuyServiceTests.NoNextRound_WhenItDoesNotRepeat_WasCancelled_OrTheOrganizerIsNoLongerResident|FullyQualifiedName~GroupBuysApiTests.UnknownRecurrence_Returns400_WithTheOptions|FullyQualifiedName~PostgresGroupBuyRepositoryTests.StoppingTheRecurrence_JustBeforeClosing_Counts"
+    covered_by: "FullyQualifiedName~GroupBuyServiceTests.OnlyTheOrganizer_ChangesHowItRepeats_AndOnlyWhileOpen|FullyQualifiedName~GroupBuysApiTests.UnknownRecurrence_Returns400_WithTheOptions|FullyQualifiedName~GroupBuysApiTests.ConfirmingARecurringBuy_LinksTheNextRound_WhereTheOrganizerCanStopIt|FullyQualifiedName~PostgresGroupBuyRepositoryTests.StoppingTheRecurrence_JustBeforeClosing_Counts"
+  - id: AC-F17-11
+    when: "Quando a rodada termina sem ter o que repetir (compra sem repetição, cancelada, ou fechada por quem já não é morador)"
+    then: "nenhuma rodada nova abre; a residência é conferida ao receber o pedido de fechar, como ao abrir uma compra"
+    status: covered
+    covered_by: "FullyQualifiedName~GroupBuyServiceTests.NoNextRound_WhenItDoesNotRepeat_WasCancelled_OrTheOrganizerIsNoLongerResident"
 
 harness:
   commands:

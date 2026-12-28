@@ -1,4 +1,6 @@
+using System.Data.Common;
 using Arah.Application.Interfaces;
+using Arah.Application.Models;
 using Arah.Domain.GroupBuys;
 using Arah.Domain.Users;
 using Arah.Infrastructure.Shared.Postgres;
@@ -39,14 +41,13 @@ public sealed class PostgresGroupBuyRepositoryTests
         return groupBuy;
     }
 
-    private static async Task<GroupBuyClosing> CloseAsync(GroupBuy groupBuy, Func<Task>? beforeDeciding = null)
+    private static async Task<GroupBuyClosing> CloseAsync(GroupBuy groupBuy, OutboxMessage? notice = null)
     {
         var now = DateTime.UtcNow;
         await using var context = PostgresDatabase.CreateSharedContext();
-        if (beforeDeciding is not null) await beforeDeciding();
         return await new PostgresGroupBuyRepository(context).TryCloseAsync(
             groupBuy.Id, GroupBuyStatus.Confirmed, requireParticipants: true, now,
-            (current, _) => new GroupBuyClosingEffects(null, current.NextRound(Guid.NewGuid(), now)),
+            (current, _) => new GroupBuyClosingEffects(notice, current.NextRound(Guid.NewGuid(), now)),
             CancellationToken.None);
     }
 
@@ -80,17 +81,33 @@ public sealed class PostgresGroupBuyRepositoryTests
     {
         var groupBuy = await ArrangeAsync();
 
-        var closing = await CloseAsync(groupBuy, async () =>
-        {
-            await using var context = PostgresDatabase.CreateSharedContext();
-            Assert.True(await new PostgresGroupBuyRepository(context)
-                .TrySetRecurrenceAsync(groupBuy.Id, GroupBuyRecurrence.None, DateTime.UtcNow, CancellationToken.None));
-        });
+        await using var context = PostgresDatabase.CreateSharedContext();
+        Assert.True(await new PostgresGroupBuyRepository(context)
+            .TrySetRecurrenceAsync(groupBuy.Id, GroupBuyRecurrence.None, DateTime.UtcNow, CancellationToken.None));
+
+        var closing = await CloseAsync(groupBuy);
 
         Assert.Equal(GroupBuyCloseOutcome.Closed, closing.Outcome);
         Assert.Null(Assert.Single(await RoundsAsync(groupBuy)).NextRoundId);
         await using var after = PostgresDatabase.CreateSharedContext();
         Assert.False(await new PostgresGroupBuyRepository(after)
             .TrySetRecurrenceAsync(groupBuy.Id, GroupBuyRecurrence.Weekly, DateTime.UtcNow, CancellationToken.None));
+    }
+
+    [SkippableFact]
+    public async Task ClosingTheNextRoundAndTheNotice_AreSavedTogether_OrNotAtAll()
+    {
+        var (saved, refused) = (await ArrangeAsync(), await ArrangeAsync());
+        var notice = new OutboxMessage(Guid.NewGuid(), "teste", "{}", DateTime.UtcNow);
+
+        Assert.Equal(GroupBuyCloseOutcome.Closed, (await CloseAsync(saved, notice)).Outcome);
+        // O mesmo aviso de novo: o outbox recusa o id repetido, depois de a próxima rodada já ter sido gravada.
+        await Assert.ThrowsAnyAsync<DbException>(() => CloseAsync(refused, notice));
+
+        await using var context = PostgresDatabase.CreateSharedContext();
+        Assert.True(await context.OutboxMessages.AnyAsync(m => m.Id == notice.Id));
+        Assert.Equal(2, (await RoundsAsync(saved)).Count);
+        var untouched = Assert.Single(await RoundsAsync(refused));
+        Assert.Equal((GroupBuyStatus.Open, (Guid?)null), (untouched.Status, untouched.NextRoundId));
     }
 }

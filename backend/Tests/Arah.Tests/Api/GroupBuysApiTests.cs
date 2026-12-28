@@ -1,7 +1,10 @@
 ﻿using System.Net;
 using System.Net.Http.Json;
 using Arah.Api.Contracts.GroupBuys;
+using Arah.Application.Interfaces;
+using Arah.Domain.Membership;
 using Arah.Tests.TestHelpers;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace Arah.Tests.Api;
@@ -70,5 +73,41 @@ public sealed class GroupBuysApiTests
         Assert.Contains("EveryFourWeeks", await create.Content.ReadAsStringAsync());
         Assert.Equal(HttpStatusCode.BadRequest, change.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
+    }
+
+    // AC-F17-9 e AC-F17-10
+    [Fact]
+    public async Task ConfirmingARecurringBuy_LinksTheNextRound_WhereTheOrganizerCanStopIt()
+    {
+        using var factory = new ApiFactory();
+        using var client = factory.CreateClient();
+        var territoryId = Guid.NewGuid();
+        await JoinAsResidentAsync(factory, client, territoryId, "group-buy-organizer");
+        var created = await client.PostAsJsonAsync("api/v1/group-buys", new CreateGroupBuyRequest(
+            territoryId, "Cesta de hortaliças", null, "cestas", 30, new[] { new GroupBuyTierDto(10, 4_000) }, DateTime.UtcNow.AddDays(5), "Weekly"));
+        var first = (await created.Content.ReadFromJsonAsync<GroupBuyDetailResponse>())!.GroupBuy;
+        await client.PutAsJsonAsync($"api/v1/group-buys/{first.Id}/participation", new JoinGroupBuyRequest(2));
+
+        var confirm = await client.PostAsync($"api/v1/group-buys/{first.Id}/confirm", null);
+        var closed = (await confirm.Content.ReadFromJsonAsync<GroupBuyDetailResponse>())!.GroupBuy;
+        var next = (await client.GetFromJsonAsync<GroupBuyDetailResponse>($"api/v1/group-buys/{closed.NextRoundId}"))!.GroupBuy;
+        var stop = await client.PutAsJsonAsync($"api/v1/group-buys/{next.Id}/recurrence", new SetGroupBuyRecurrenceRequest("None"));
+        var stopped = (await stop.Content.ReadFromJsonAsync<GroupBuyDetailResponse>())!.GroupBuy;
+
+        Assert.Equal(("Weekly", (Guid?)null), (first.Recurrence, first.NextRoundId));
+        Assert.Equal("Confirmed", closed.Status);
+        Assert.Equal(("Open", "Weekly", 0), (next.Status, next.Recurrence, next.TotalQuantity));
+        Assert.Equal((next.Id, "None"), (stopped.Id, stopped.Recurrence));
+    }
+
+    private static async Task JoinAsResidentAsync(ApiFactory factory, HttpClient client, Guid territoryId, string externalId)
+    {
+        var login = await AuthTestHelper.LoginAndGetResponseAsync(client, "google", externalId);
+        AuthTestHelper.SetupAuthenticatedClient(client, login.Token);
+        using var scope = factory.Services.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<ITerritoryMembershipRepository>().AddAsync(
+            new TerritoryMembership(Guid.NewGuid(), login.User.Id, territoryId, MembershipRole.Resident,
+                ResidencyVerification.GeoVerified, null, null, DateTime.UtcNow),
+            CancellationToken.None);
     }
 }

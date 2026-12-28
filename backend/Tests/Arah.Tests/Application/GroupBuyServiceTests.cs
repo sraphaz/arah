@@ -332,4 +332,27 @@ public sealed class GroupBuyServiceTests
         Assert.Equal(CommunityError.Conflict,
             (await f.Service.SetRecurrenceAsync(organizer, groupBuy.Id, GroupBuyRecurrence.Weekly, CancellationToken.None)).Error);
     }
+
+    [Theory]
+    [InlineData(GroupBuyRecurrence.None)]
+    [InlineData(GroupBuyRecurrence.Weekly)]
+    [InlineData(GroupBuyRecurrence.Biweekly)]
+    [InlineData(GroupBuyRecurrence.EveryFourWeeks)]
+    public async Task Export_SaysHowTheBuyRepeats_ToWhoOrganizedAndWhoJoined(GroupBuyRecurrence recurrence)
+    {
+        var f = Create();
+        var organizer = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await MemberAsync(f, MembershipRole.Visitor);
+        var created = await f.Service.CreateAsync(organizer, Input(f) with { Recurrence = recurrence }, CancellationToken.None);
+        await f.Service.JoinAsync(ana, created.Value!.Summary.GroupBuy.Id, 2, CancellationToken.None);
+        var shared = new InMemorySharedStore();
+        var exporter = new CommunityDataExporter(f.Memberships, new InMemoryReceivingAccountRepository(shared), new InMemoryDemandRepository(shared),
+            f.Repo, new InMemoryStayRepository(shared), new InMemoryDeliveryRepository(shared));
+
+        var organized = Assert.Single((await exporter.ExportAsync(organizer, CancellationToken.None)).GroupBuys);
+        var joined = Assert.Single((await exporter.ExportAsync(ana, CancellationToken.None)).GroupBuys);
+
+        Assert.Equal(("Organizer", recurrence.ToString()), (organized.Role, organized.Recurrence));
+        Assert.Equal(("Participant", recurrence.ToString()), (joined.Role, joined.Recurrence));
+    }
 }

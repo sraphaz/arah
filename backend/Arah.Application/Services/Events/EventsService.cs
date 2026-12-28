@@ -251,7 +251,7 @@ public sealed class EventsService
             return OperationResult.Failure("Event not found.");
         }
 
-        if (!string.IsNullOrWhiteSpace(bringing) && territoryEvent.Kind != EventKind.TradeFair)
+        if (bringing is not null && territoryEvent.Kind != EventKind.TradeFair)
         {
             return OperationResult.Failure("Only a trade fair takes what you will bring.");
         }
@@ -270,7 +270,7 @@ public sealed class EventsService
             participation.SetBringing(bringing);
         }
 
-        await _participationRepository.UpsertAsync(participation, cancellationToken);
+        await _participationRepository.UpsertAsync(participation, cancellationToken, bringingChanged: bringing is not null);
         await _unitOfWork.CommitAsync(cancellationToken);
         return OperationResult.Success();
     }
@@ -505,14 +505,15 @@ public sealed class EventsService
         var participants = new List<EventParticipant>();
         foreach (var participation in participations)
         {
-            var displayName = await ResolveDisplayNameAsync(participation.UserId, cancellationToken);
+            var user = await _userRepository.GetByIdAsync(participation.UserId, cancellationToken);
             participants.Add(new EventParticipant(
                 participation.UserId,
-                displayName ?? "Unknown",
+                user?.DisplayName ?? "Unknown",
                 participation.Status,
                 participation.CreatedAtUtc,
                 participation.UpdatedAtUtc,
-                participation.Bringing));
+                // Um pedido em andamento pode gravar o texto logo depois de a exclusão da conta apagá-lo.
+                user?.IsDeleted == true ? null : participation.Bringing));
         }
 
         return Result<IReadOnlyList<EventParticipant>>.Success(participants);

@@ -1,3 +1,5 @@
+using Arah.Application.Interfaces;
+using Arah.Application.Models;
 using Arah.Application.Services;
 using Arah.Application.Services.Media;
 using Arah.Domain.Events;
@@ -14,7 +16,38 @@ public sealed class TradeFairServiceTests
 {
     private static readonly Guid TerritoryId = Guid.NewGuid();
 
-    private sealed record Fixture(EventsService Service, InMemoryTerritoryEventRepository Events, InMemoryEventParticipationRepository Participations);
+    private sealed record Fixture(EventsService Service, InMemoryTerritoryEventRepository Events, DetachedParticipations Participations);
+
+    /// <summary>
+    /// Como o banco: o que se lê é uma cópia, e só <see cref="UpsertAsync"/> grava. O repositório em memória devolve o
+    /// próprio objeto guardado, e uma mudança sem gravar passaria despercebida.
+    /// </summary>
+    private sealed class DetachedParticipations(InMemoryEventParticipationRepository inner) : IEventParticipationRepository
+    {
+        public async Task<EventParticipation?> GetAsync(Guid eventId, Guid userId, CancellationToken cancellationToken) =>
+            await inner.GetAsync(eventId, userId, cancellationToken) is { } p
+                ? new EventParticipation(p.EventId, p.UserId, p.Status, p.CreatedAtUtc, p.UpdatedAtUtc, p.Bringing)
+                : null;
+
+        public Task UpsertAsync(EventParticipation participation, CancellationToken cancellationToken, bool bringingChanged = true) =>
+            inner.UpsertAsync(participation, cancellationToken, bringingChanged);
+
+        public Task<bool> DeleteAsync(Guid eventId, Guid userId, CancellationToken cancellationToken) =>
+            inner.DeleteAsync(eventId, userId, cancellationToken);
+
+        public Task ClearBringingByUserAsync(Guid userId, CancellationToken cancellationToken) =>
+            inner.ClearBringingByUserAsync(userId, cancellationToken);
+
+        public Task<IReadOnlyList<EventParticipationCounts>> GetCountsAsync(IReadOnlyCollection<Guid> eventIds, CancellationToken cancellationToken) =>
+            inner.GetCountsAsync(eventIds, cancellationToken);
+
+        public Task<IReadOnlyList<EventParticipation>> ListByEventIdAsync(
+            Guid eventId, EventParticipationStatus? status, CancellationToken cancellationToken) =>
+            inner.ListByEventIdAsync(eventId, status, cancellationToken);
+
+        public Task<IReadOnlyList<EventParticipation>> GetByUserIdAsync(Guid userId, CancellationToken cancellationToken) =>
+            inner.GetByUserIdAsync(userId, cancellationToken);
+    }
 
     private static Fixture Create()
     {
@@ -31,7 +64,7 @@ public sealed class TradeFairServiceTests
             new MembershipAccessRules(memberships, new InMemoryMembershipSettingsRepository(shared), users, flags),
             CacheTestHelper.CreateDistributedCacheService());
         var events = new InMemoryTerritoryEventRepository(data);
-        var participations = new InMemoryEventParticipationRepository(data);
+        var participations = new DetachedParticipations(new InMemoryEventParticipationRepository(data));
         var service = new EventsService(
             events,
             participations,
@@ -98,7 +131,8 @@ public sealed class TradeFairServiceTests
         Assert.Null(await f.Participations.GetAsync(fair, ana, CancellationToken.None));
 
         Assert.True((await SayAsync(fair, new string('a', EventParticipation.MaxBringingLength))).IsSuccess);
-        Assert.True((await SayAsync(gathering, "")).IsSuccess);
+        Assert.False((await SayAsync(gathering, "")).IsSuccess);
+        Assert.True((await SayAsync(gathering, null)).IsSuccess);
     }
 
     // AC-F20-9

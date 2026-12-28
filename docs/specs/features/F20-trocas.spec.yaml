@@ -49,9 +49,9 @@ acceptance:
     evidence: "frontend/arah.app/test/features/demands/demands_test.dart, grupo AC-F20-7 (flutter test no job Flutter app; o harness desta spec roda só dotnet)"
   - id: AC-F20-8
     when: "Quando a pessoa marca interesse ou presença numa feira de trocas"
-    then: "pode dizer o que vai levar (até 200 letras), e isso aparece em quem vai, na exportação de dados e some ao desistir ou apagar a conta; sem o campo, fica o que ela já disse; vazio apaga; em evento comum é recusado"
+    then: "pode dizer o que vai levar (até 200 letras), e isso aparece em quem vai, na exportação de dados e some ao desistir ou apagar a conta; sem o campo, fica o que ela já disse, mesmo que outro pedido tenha acabado de mudar; vazio apaga; em evento comum é recusado; o texto de conta apagada nunca aparece"
     status: covered
-    covered_by: "FullyQualifiedName~TradeFairServiceTests.Bringing_IsKept_Changed_AndErased|FullyQualifiedName~TradeFairServiceTests.Bringing_IsRefused_OutsideATradeFair_OrWhenTooLong|FullyQualifiedName~TradeFairsApiTests.Fair_ShowsWhatEachPersonBrings_UntilTheAccountIsDeleted|FullyQualifiedName~PostgresTradeFairTests.Bringing_IsSaved_Changed_AndErasedWithTheAccount"
+    covered_by: "FullyQualifiedName~TradeFairServiceTests.Bringing_IsKept_Changed_AndErased|FullyQualifiedName~TradeFairServiceTests.Bringing_IsRefused_OutsideATradeFair_OrWhenTooLong|FullyQualifiedName~TradeFairsApiTests.Fair_ShowsWhatEachPersonBrings_UntilTheAccountIsDeleted|FullyQualifiedName~PostgresTradeFairTests.Bringing_IsSaved_Changed_AndErasedWithTheAccount|FullyQualifiedName~PostgresTradeFairTests.ChangingOnlyTheStatus_KeepsTheTextAnotherRequestJustSaved"
   - id: AC-F20-9
     when: "Quando alguém cria um evento do tipo feira de trocas ou pede as próximas do território"
     then: "a feira segue as regras dos eventos (data, lugar, presença, cancelamento) e aparece na lista deles; as próximas vêm até 10, a mais perto primeiro, com a que está acontecendo e sem as canceladas; tipo desconhecido dá 400 e sem tipo é um evento comum"

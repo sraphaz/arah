@@ -72,4 +72,32 @@ public sealed class PostgresTradeFairTests
         var left = await repository.ListByEventIdAsync(eventId, null, CancellationToken.None);
         Assert.Equal(new[] { (ana, (string?)null), (bia, "Mel") }.OrderBy(p => p.Item1), left.Select(p => (p.UserId, p.Bringing)).OrderBy(p => p.UserId));
     }
+
+    [SkippableFact]
+    public async Task ChangingOnlyTheStatus_KeepsTheTextAnotherRequestJustSaved()
+    {
+        PostgresDatabase.SkipIfMissing();
+        var (eventId, ana, now) = (Guid.NewGuid(), Guid.NewGuid(), DateTime.UtcNow);
+        async Task SaveAsync(EventParticipation participation, bool bringingChanged)
+        {
+            await using var context = CreateContext();
+            await new PostgresEventParticipationRepository(context).UpsertAsync(participation, CancellationToken.None, bringingChanged);
+            await context.SaveChangesAsync();
+        }
+
+        await SaveAsync(new EventParticipation(eventId, ana, EventParticipationStatus.Interested, now, now, "Livros"), true);
+
+        // O pedido de status já leu "Livros" (no mesmo contexto em que vai gravar) quando o texto novo entra.
+        await using var slow = CreateContext();
+        var repository = new PostgresEventParticipationRepository(slow);
+        var read = (await repository.GetAsync(eventId, ana, CancellationToken.None))!;
+        read.UpdateStatus(EventParticipationStatus.Confirmed, now);
+        await repository.UpsertAsync(read, CancellationToken.None, bringingChanged: false);
+        await SaveAsync(new EventParticipation(eventId, ana, EventParticipationStatus.Interested, now, now, "Mudas"), true);
+        await slow.SaveChangesAsync();
+
+        await using var reading = CreateContext();
+        var saved = (await new PostgresEventParticipationRepository(reading).GetAsync(eventId, ana, CancellationToken.None))!;
+        Assert.Equal((EventParticipationStatus.Confirmed, "Mudas"), (saved.Status, saved.Bringing));
+    }
 }

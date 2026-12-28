@@ -3,7 +3,10 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Arah.Api.Contracts.Events;
 using Arah.Api.Contracts.Journeys.Events;
+using Arah.Application.Interfaces;
+using Arah.Domain.Events;
 using Arah.Tests.TestHelpers;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace Arah.Tests.Api;
@@ -55,7 +58,22 @@ public sealed class TradeFairsApiTests
 
         Assert.Equal(HttpStatusCode.OK, (await neighbor.DeleteAsync("api/v1/users/me")).StatusCode);
         var participants = await organizer.GetFromJsonAsync<List<EventParticipantResponse>>($"api/v1/events/{fair.Id}/participants");
-        Assert.All(participants!, p => Assert.Null(p.Bringing));
+        Assert.Null(Assert.Single(participants!).Bringing);
+        var after = await organizer.GetFromJsonAsync<List<EventResponse>>($"api/v1/events/trade-fairs?territoryId={ActiveTerritoryId}");
+        Assert.Equal(1, Assert.Single(after!).ConfirmedCount);
+
+        // Um pedido que já estava em andamento grava o texto depois da exclusão: ninguém o vê.
+        using (var scope = factory.Services.CreateScope())
+        {
+            var now = DateTime.UtcNow;
+            await scope.ServiceProvider.GetRequiredService<IEventParticipationRepository>().UpsertAsync(
+                new EventParticipation(fair.Id, participants![0].UserId, EventParticipationStatus.Confirmed, now, now, "Mudas de pitanga"),
+                CancellationToken.None);
+            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().CommitAsync(CancellationToken.None);
+        }
+
+        var late = await organizer.GetFromJsonAsync<List<EventParticipantResponse>>($"api/v1/events/{fair.Id}/participants");
+        Assert.Null(Assert.Single(late!).Bringing);
     }
 
     [Fact]
@@ -64,6 +82,7 @@ public sealed class TradeFairsApiTests
         using var factory = new ApiFactory();
         using var client = await LoginAsync(factory, "fair-kinds");
 
+        var number = await client.PostAsJsonAsync("api/v2/journeys/events/create-event", Fair("1"));
         var unknown = await client.PostAsJsonAsync("api/v2/journeys/events/create-event", Fair("Bazaar"));
         var unknownV1 = await client.PostAsJsonAsync("api/v1/events", new CreateEventRequest(
             ActiveTerritoryId, "Feira", null, DateTime.UtcNow.AddDays(3), null, -23.3701, -45.0201, null, Kind: "Bazaar"));
@@ -72,6 +91,7 @@ public sealed class TradeFairsApiTests
         using var anonymous = factory.CreateClient();
         var noLogin = await anonymous.GetAsync($"api/v1/events/trade-fairs?territoryId={ActiveTerritoryId}");
 
+        Assert.Equal(HttpStatusCode.BadRequest, number.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, unknown.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, unknownV1.StatusCode);
         Assert.Equal("GENERAL", (await common.Content.ReadFromJsonAsync<CreateEventJourneyResponse>())!.Event.Kind);

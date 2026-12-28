@@ -20,7 +20,7 @@ public sealed class InMemoryEventParticipationRepository : IEventParticipationRe
         return Task.FromResult(participation);
     }
 
-    public Task UpsertAsync(EventParticipation participation, CancellationToken cancellationToken)
+    public Task UpsertAsync(EventParticipation participation, CancellationToken cancellationToken, bool bringingChanged = true)
     {
         var existing = _dataStore.EventParticipations
             .FirstOrDefault(p => p.EventId == participation.EventId && p.UserId == participation.UserId);
@@ -28,6 +28,10 @@ public sealed class InMemoryEventParticipationRepository : IEventParticipationRe
         if (existing is not null)
         {
             _dataStore.EventParticipations.Remove(existing);
+            if (!bringingChanged)
+            {
+                participation.SetBringing(existing.Bringing ?? string.Empty);
+            }
         }
 
         _dataStore.EventParticipations.Add(participation);

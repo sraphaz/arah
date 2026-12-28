@@ -24,7 +24,7 @@ public sealed class PostgresEventParticipationRepository : IEventParticipationRe
         return record?.ToDomain();
     }
 
-    public async Task UpsertAsync(EventParticipation participation, CancellationToken cancellationToken)
+    public async Task UpsertAsync(EventParticipation participation, CancellationToken cancellationToken, bool bringingChanged = true)
     {
         var record = await _dbContext.EventParticipations
             .FirstOrDefaultAsync(p => p.EventId == participation.EventId && p.UserId == participation.UserId, cancellationToken);
@@ -36,9 +36,13 @@ public sealed class PostgresEventParticipationRepository : IEventParticipationRe
         }
 
         record.Status = participation.Status;
-        record.Bringing = participation.Bringing;
         record.UpdatedAtUtc = participation.UpdatedAtUtc;
-        _dbContext.EventParticipations.Update(record);
+        if (bringingChanged)
+        {
+            record.Bringing = participation.Bringing;
+        }
+
+        // Sem Update(record): o contexto já segue o registro e grava só as colunas que mudaram.
     }
 
     public async Task<bool> DeleteAsync(Guid eventId, Guid userId, CancellationToken cancellationToken)

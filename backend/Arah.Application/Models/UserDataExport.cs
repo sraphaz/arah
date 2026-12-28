@@ -164,6 +164,7 @@ public sealed record EventExportData
     public string? Description { get; init; }
     public DateTime StartsAtUtc { get; init; }
     public DateTime? EndsAtUtc { get; init; }
+    public string Kind { get; init; } = string.Empty;
     public DateTime CreatedAtUtc { get; init; }
 }
 
@@ -171,6 +172,7 @@ public sealed record EventParticipationExportData
 {
     public Guid EventId { get; init; }
     public string Status { get; init; } = string.Empty;
+    public string? Bringing { get; init; }
     public DateTime CreatedAtUtc { get; init; }
     public DateTime UpdatedAtUtc { get; init; }
 }

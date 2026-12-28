@@ -9,6 +9,13 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Feira de trocas, na API (FASE20) (2026-12-28)
+
+- Um evento pode ser uma feira de trocas (`kind`: `TradeFair`). Continua sendo um evento: data, lugar, presença e cancelamento são os mesmos.
+- Quem marca interesse ou presença numa feira pode dizer o que vai levar (`bringing`, até 200 letras). Aparece em quem vai e na exportação de dados, e some ao desistir ou apagar a conta.
+- `GET events/trade-fairs` traz as próximas feiras do território, contando a que está acontecendo.
+- Migração `AddTradeFairs`: uma coluna em `territory_events`, com padrão, e uma opcional em `event_participations`.
+
 ### Adicionado — Compra coletiva que se repete, no app (FASE17) (2026-12-28)
 
 - Ao abrir uma compra, quem organiza diz se ela se repete: toda semana, a cada 2 ou a cada 4 semanas. Com a rodada aberta, pode mudar ou parar no detalhe.

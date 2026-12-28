@@ -25,10 +25,11 @@ public sealed record EventDetailJourneyDto(
     string Status,
     string CreatedByMembership,
     string? CreatedByDisplayName,
-    Guid? CreatedByUserId = null);
+    Guid? CreatedByUserId = null,
+    string Kind = "GENERAL");
 
 public sealed record EventParticipantsSummaryDto(int InterestedCount, int ConfirmedCount);
 
 public sealed record EventMediaDto(string Url, string Type, string? ThumbnailUrl);
 
-public sealed record UserEventParticipationDto(string Status); // "NONE" | "INTERESTED" | "CONFIRMED"
+public sealed record UserEventParticipationDto(string Status, string? Bringing = null); // "NONE" | "INTERESTED" | "CONFIRMED"

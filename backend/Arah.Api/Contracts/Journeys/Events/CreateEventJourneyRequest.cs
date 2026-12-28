@@ -10,4 +10,5 @@ public sealed record CreateEventJourneyRequest(
     double? Longitude,
     string? LocationLabel,
     Guid? CoverMediaId,
-    IReadOnlyList<Guid>? AdditionalMediaIds);
+    IReadOnlyList<Guid>? AdditionalMediaIds,
+    string? Kind = null); // "GENERAL" (padrão) | "TRADEFAIR"

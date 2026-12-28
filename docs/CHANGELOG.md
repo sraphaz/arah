@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Compra coletiva que se repete, na API (FASE17) (2026-12-28)
+
+- Quem organiza pode dizer que a compra se repete (`recurrence`: `Weekly`, `Biweekly` ou `EveryFourWeeks`). Ao fechar a rodada, a próxima abre com as mesmas condições e o prazo no mesmo dia da semana (`nextRoundId`). Ninguém entra sozinho: quem participou fica sabendo pelo aviso do fechamento.
+- `PUT group-buys/{id}/recurrence` muda ou para a repetição com a rodada aberta. Cancelar encerra a repetição. As fotos não passam para a próxima rodada.
+- Migração `AddGroupBuyRecurrence`: duas colunas, com padrão ou opcionais. A repetição entra na exportação de dados.
+
 ### Corrigido — Hospedagem: regras da reserva automática mudando no meio de um pedido (FASE18) (2026-12-27)
 
 - O pedido entra aceito ou espera conforme as regras gravadas na hora, e não as lidas pouco antes.

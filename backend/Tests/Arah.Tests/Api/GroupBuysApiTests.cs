@@ -52,4 +52,23 @@ public sealed class GroupBuysApiTests
 
         Assert.Equal(HttpStatusCode.BadRequest, create.StatusCode);
     }
+
+    [Fact]
+    public async Task UnknownRecurrence_Returns400_WithTheOptions()
+    {
+        using var factory = new ApiFactory();
+        using var client = factory.CreateClient();
+        var token = await AuthTestHelper.LoginForTokenAsync(client, "google", "group-buy-recurrence");
+        AuthTestHelper.SetupAuthenticatedClient(client, token);
+
+        var create = await client.PostAsJsonAsync("api/v1/group-buys", new CreateGroupBuyRequest(
+            Guid.NewGuid(), "Cesta de hortaliças", null, "cestas", 30, new[] { new GroupBuyTierDto(10, 4_000) }, DateTime.UtcNow.AddDays(5), "Daily"));
+        var change = await client.PutAsJsonAsync($"api/v1/group-buys/{Guid.NewGuid()}/recurrence", new SetGroupBuyRecurrenceRequest(null));
+        var missing = await client.PutAsJsonAsync($"api/v1/group-buys/{Guid.NewGuid()}/recurrence", new SetGroupBuyRecurrenceRequest("weekly"));
+
+        Assert.Equal(HttpStatusCode.BadRequest, create.StatusCode);
+        Assert.Contains("EveryFourWeeks", await create.Content.ReadAsStringAsync());
+        Assert.Equal(HttpStatusCode.BadRequest, change.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
+    }
 }

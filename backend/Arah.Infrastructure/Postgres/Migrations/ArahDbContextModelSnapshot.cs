@@ -1272,8 +1272,14 @@ namespace Arah.Infrastructure.Postgres.Migrations
                     b.Property<int>("GoalQuantity")
                         .HasColumnType("integer");
 
+                    b.Property<Guid?>("NextRoundId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid>("OrganizerUserId")
                         .HasColumnType("uuid");
+
+                    b.Property<int>("Recurrence")
+                        .HasColumnType("integer");
 
                     b.Property<int>("Status")
                         .HasColumnType("integer");

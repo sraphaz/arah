@@ -19,6 +19,9 @@ public enum GroupBuyCloseOutcome
     NoParticipants
 }
 
+/// <summary>O que acontece junto com o fechamento: o aviso a quem entrou e a próxima rodada, quando há.</summary>
+public sealed record GroupBuyClosingEffects(OutboxMessage? Notice, GroupBuy? NextRound = null);
+
 /// <summary>
 /// Fechamento de uma compra: o resultado, quem tinha entrado no instante do fechamento e o aviso
 /// que o repositório não conseguiu gravar junto (o chamador enfileira; null quando já foi gravado
@@ -55,16 +58,20 @@ public interface IGroupBuyRepository
 
     /// <summary>
     /// Fecha (<see cref="GroupBuyStatus.Confirmed"/>) ou cancela a compra aberta. Trava a compra, lê
-    /// quem entrou, muda o status e grava o aviso montado por <paramref name="buildNotification"/>
-    /// tudo de uma vez: ninguém entra nem sai no meio, e o aviso não se perde se o pedido cair depois.
+    /// quem entrou, muda o status e grava o que <paramref name="decideEffects"/> devolve (o aviso e a
+    /// próxima rodada) tudo de uma vez: ninguém entra nem sai no meio, e nada se perde se o pedido cair
+    /// depois. A função recebe a compra como está gravada na hora, já travada.
     /// </summary>
     Task<GroupBuyClosing> TryCloseAsync(
         Guid groupBuyId,
         GroupBuyStatus to,
         bool requireParticipants,
         DateTime nowUtc,
-        Func<IReadOnlyList<GroupBuyParticipant>, OutboxMessage?> buildNotification,
+        Func<GroupBuy, IReadOnlyList<GroupBuyParticipant>, GroupBuyClosingEffects> decideEffects,
         CancellationToken cancellationToken);
+
+    /// <summary>Muda a repetição, só se a compra estiver aberta. Devolve se gravou.</summary>
+    Task<bool> TrySetRecurrenceAsync(Guid groupBuyId, GroupBuyRecurrence recurrence, DateTime nowUtc, CancellationToken cancellationToken);
 
     /// <summary>Entra ou muda a quantidade, só se a compra estiver aberta e no prazo. Devolve se gravou.</summary>
     Task<bool> TryUpsertParticipantAsync(GroupBuyParticipant participant, DateTime nowUtc, CancellationToken cancellationToken);

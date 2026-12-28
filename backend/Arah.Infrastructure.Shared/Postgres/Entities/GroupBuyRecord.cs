@@ -17,6 +17,8 @@ public sealed class GroupBuyRecord
     public string TiersJson { get; set; } = "[]";
     public DateTime DeadlineUtc { get; set; }
     public GroupBuyStatus Status { get; set; }
+    public GroupBuyRecurrence Recurrence { get; set; }
+    public Guid? NextRoundId { get; set; }
     public DateTime CreatedAtUtc { get; set; }
     public DateTime UpdatedAtUtc { get; set; }
 }

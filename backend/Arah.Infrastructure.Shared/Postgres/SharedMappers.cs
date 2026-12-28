@@ -267,6 +267,8 @@ public static class SharedMappers
         TiersJson = JsonSerializer.Serialize(groupBuy.Tiers, GroupBuyTierJson),
         DeadlineUtc = groupBuy.DeadlineUtc,
         Status = groupBuy.Status,
+        Recurrence = groupBuy.Recurrence,
+        NextRoundId = groupBuy.NextRoundId,
         CreatedAtUtc = groupBuy.CreatedAtUtc,
         UpdatedAtUtc = groupBuy.UpdatedAtUtc
     };
@@ -275,7 +277,8 @@ public static class SharedMappers
         new(record.Id, record.TerritoryId, record.OrganizerUserId, record.Title, record.Description, record.Unit,
             record.GoalQuantity,
             JsonSerializer.Deserialize<List<GroupBuyTier>>(record.TiersJson, GroupBuyTierJson) ?? new List<GroupBuyTier>(),
-            DateTime.SpecifyKind(record.DeadlineUtc, DateTimeKind.Utc), record.Status, record.CreatedAtUtc, record.UpdatedAtUtc);
+            DateTime.SpecifyKind(record.DeadlineUtc, DateTimeKind.Utc), record.Status, record.CreatedAtUtc, record.UpdatedAtUtc,
+            record.Recurrence, record.NextRoundId);
 
     public static GroupBuyParticipant ToDomain(this GroupBuyParticipantRecord record) =>
         new(record.GroupBuyId, record.UserId, record.Quantity, record.JoinedAtUtc, record.UpdatedAtUtc);

@@ -257,4 +257,79 @@ public sealed class GroupBuyServiceTests
         Assert.Equal(other, Assert.Single(second.Items).GroupBuy.OrganizerUserId);
         Assert.False(second.HasMore);
     }
+
+    private static async Task<GroupBuy> OpenRecurringAsync(Fixture f, Guid organizer)
+    {
+        var result = await f.Service.CreateAsync(organizer, Input(f) with { Recurrence = GroupBuyRecurrence.Weekly }, CancellationToken.None);
+        Assert.True(result.IsSuccess, result.Message);
+        return result.Value!.Summary.GroupBuy;
+    }
+
+    [Fact]
+    public async Task Confirm_OfARecurringBuy_OpensTheNextRoundEmpty_AndSaysSoInTheSameNotice()
+    {
+        var f = Create();
+        var organizer = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await MemberAsync(f, MembershipRole.Resident);
+        var first = await OpenRecurringAsync(f, organizer);
+        await f.Service.JoinAsync(ana, first.Id, 12, CancellationToken.None);
+
+        var confirmed = await f.Service.ConfirmAsync(organizer, first.Id, CancellationToken.None);
+
+        var nextId = Assert.IsType<Guid>(confirmed.Value!.Summary.GroupBuy.NextRoundId);
+        var next = (await f.Service.GetAsync(ana, nextId, CancellationToken.None)).Value!.Summary;
+        Assert.True(next.IsJoinable);
+        Assert.Equal(0, next.TotalQuantity);
+        Assert.Null(next.MyQuantity);
+        Assert.Equal(first.DeadlineUtc.AddDays(7), next.GroupBuy.DeadlineUtc);
+        Assert.Equal(GroupBuyRecurrence.Weekly, next.GroupBuy.Recurrence);
+        Assert.Contains("próxima rodada", Assert.Single(f.Dispatched).Body);
+        Assert.Equal(nextId, Assert.Single((await f.Service.ListAsync(ana, f.TerritoryId, false, 1, 20, CancellationToken.None)).Items).GroupBuy.Id);
+    }
+
+    [Fact]
+    public async Task NoNextRound_WhenItDoesNotRepeat_WasCancelled_OrTheOrganizerIsNoLongerResident()
+    {
+        var f = Create();
+        var organizer = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await MemberAsync(f, MembershipRole.Resident);
+
+        var once = await OpenAsync(f, organizer);
+        await f.Service.JoinAsync(ana, once.Id, 1, CancellationToken.None);
+        Assert.Null((await f.Service.ConfirmAsync(organizer, once.Id, CancellationToken.None)).Value!.Summary.GroupBuy.NextRoundId);
+        Assert.DoesNotContain("próxima rodada", Assert.Single(f.Dispatched).Body);
+
+        var cancelled = await OpenRecurringAsync(f, organizer);
+        Assert.Null((await f.Service.CancelAsync(organizer, cancelled.Id, CancellationToken.None)).Value!.Summary.GroupBuy.NextRoundId);
+
+        // Uma compra de quem hoje é visitante: fecha a que está aberta, mas não abre outra.
+        var visitor = await MemberAsync(f, MembershipRole.Visitor);
+        var now = DateTime.UtcNow;
+        var old = new GroupBuy(Guid.NewGuid(), f.TerritoryId, visitor, "Mudas", "", "kg", 10, new[] { new GroupBuyTier(1, 1000) },
+            now.AddDays(1), GroupBuyStatus.Open, now, now, GroupBuyRecurrence.Weekly);
+        await f.Repo.AddAsync(old, CancellationToken.None);
+        await f.Service.JoinAsync(ana, old.Id, 1, CancellationToken.None);
+        Assert.Null((await f.Service.ConfirmAsync(visitor, old.Id, CancellationToken.None)).Value!.Summary.GroupBuy.NextRoundId);
+
+        Assert.Empty((await f.Service.ListAsync(ana, f.TerritoryId, false, 1, 20, CancellationToken.None)).Items);
+    }
+
+    [Fact]
+    public async Task OnlyTheOrganizer_ChangesHowItRepeats_AndOnlyWhileOpen()
+    {
+        var f = Create();
+        var organizer = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await MemberAsync(f, MembershipRole.Resident);
+        var groupBuy = await OpenRecurringAsync(f, organizer);
+        await f.Service.JoinAsync(ana, groupBuy.Id, 1, CancellationToken.None);
+
+        Assert.Equal(CommunityError.Forbidden,
+            (await f.Service.SetRecurrenceAsync(ana, groupBuy.Id, GroupBuyRecurrence.None, CancellationToken.None)).Error);
+        var stopped = await f.Service.SetRecurrenceAsync(organizer, groupBuy.Id, GroupBuyRecurrence.None, CancellationToken.None);
+        Assert.Equal(GroupBuyRecurrence.None, stopped.Value!.Summary.GroupBuy.Recurrence);
+
+        Assert.Null((await f.Service.ConfirmAsync(organizer, groupBuy.Id, CancellationToken.None)).Value!.Summary.GroupBuy.NextRoundId);
+        Assert.Equal(CommunityError.Conflict,
+            (await f.Service.SetRecurrenceAsync(organizer, groupBuy.Id, GroupBuyRecurrence.Weekly, CancellationToken.None)).Error);
+    }
 }

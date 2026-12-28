@@ -21,4 +21,5 @@ public sealed record GroupBuyNotificationEvent(
     Guid TerritoryId,
     string Title,
     string? PriceLabel,
-    DateTime OccurredAtUtc) : IAppEvent;
+    DateTime OccurredAtUtc,
+    bool NextRoundOpened = false) : IAppEvent;

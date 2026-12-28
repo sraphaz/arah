@@ -73,7 +73,7 @@ public sealed class InMemoryGroupBuyRepository : IGroupBuyRepository
         GroupBuyStatus to,
         bool requireParticipants,
         DateTime nowUtc,
-        Func<IReadOnlyList<GroupBuyParticipant>, OutboxMessage?> buildNotification,
+        Func<GroupBuy, IReadOnlyList<GroupBuyParticipant>, GroupBuyClosingEffects> decideEffects,
         CancellationToken cancellationToken)
     {
         lock (Gate)
@@ -93,9 +93,25 @@ public sealed class InMemoryGroupBuyRepository : IGroupBuyRepository
                 return Task.FromResult(new GroupBuyClosing(GroupBuyCloseOutcome.NoParticipants, participants, null));
             }
 
+            var effects = decideEffects(groupBuy, participants);
             groupBuy.TryMove(GroupBuyStatus.Open, to, nowUtc);
+            if (effects.NextRound is { } nextRound)
+            {
+                _store.GroupBuys.Add(nextRound);
+                groupBuy.LinkNextRound(nextRound.Id);
+            }
+
             // Sem outbox neste repositório: o serviço enfileira o aviso.
-            return Task.FromResult(new GroupBuyClosing(GroupBuyCloseOutcome.Closed, participants, buildNotification(participants)));
+            return Task.FromResult(new GroupBuyClosing(GroupBuyCloseOutcome.Closed, participants, effects.Notice));
+        }
+    }
+
+    public Task<bool> TrySetRecurrenceAsync(Guid groupBuyId, GroupBuyRecurrence recurrence, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            var groupBuy = _store.GroupBuys.FirstOrDefault(g => g.Id == groupBuyId);
+            return Task.FromResult(groupBuy is not null && groupBuy.TrySetRecurrence(recurrence, nowUtc));
         }
     }
 

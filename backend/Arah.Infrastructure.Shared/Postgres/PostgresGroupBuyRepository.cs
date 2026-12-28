@@ -67,21 +67,21 @@ public sealed class PostgresGroupBuyRepository : IGroupBuyRepository
         GroupBuyStatus to,
         bool requireParticipants,
         DateTime nowUtc,
-        Func<IReadOnlyList<GroupBuyParticipant>, OutboxMessage?> buildNotification,
+        Func<GroupBuy, IReadOnlyList<GroupBuyParticipant>, GroupBuyClosingEffects> decideEffects,
         CancellationToken cancellationToken)
     {
         if (_dbContext.Database.CurrentTransaction is not null)
         {
-            return await CloseInTransactionAsync(groupBuyId, to, requireParticipants, nowUtc, buildNotification, cancellationToken);
+            return await CloseInTransactionAsync(groupBuyId, to, requireParticipants, nowUtc, decideEffects, cancellationToken);
         }
 
         // Transação própria (com a estratégia de nova tentativa do Npgsql): trava a linha da compra,
-        // lê quem entrou, muda o status e grava o aviso no outbox; tudo ou nada.
+        // lê quem entrou, muda o status, abre a próxima rodada e grava o aviso no outbox; tudo ou nada.
         var strategy = _dbContext.Database.CreateExecutionStrategy();
         return await strategy.ExecuteAsync(async () =>
         {
             await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
-            var closing = await CloseInTransactionAsync(groupBuyId, to, requireParticipants, nowUtc, buildNotification, cancellationToken);
+            var closing = await CloseInTransactionAsync(groupBuyId, to, requireParticipants, nowUtc, decideEffects, cancellationToken);
             if (closing.Outcome == GroupBuyCloseOutcome.Closed)
             {
                 await transaction.CommitAsync(cancellationToken);
@@ -100,7 +100,7 @@ public sealed class PostgresGroupBuyRepository : IGroupBuyRepository
         GroupBuyStatus to,
         bool requireParticipants,
         DateTime nowUtc,
-        Func<IReadOnlyList<GroupBuyParticipant>, OutboxMessage?> buildNotification,
+        Func<GroupBuy, IReadOnlyList<GroupBuyParticipant>, GroupBuyClosingEffects> decideEffects,
         CancellationToken cancellationToken)
     {
         // FOR UPDATE: quem entra ou sai espera o fechamento terminar e então vê a compra fechada.
@@ -118,14 +118,25 @@ public sealed class PostgresGroupBuyRepository : IGroupBuyRepository
             return new GroupBuyClosing(GroupBuyCloseOutcome.NoParticipants, participants, null);
         }
 
+        // Lida com a linha travada: a repetição que vale é a gravada agora.
+        var current = await GetByIdAsync(groupBuyId, cancellationToken);
+        var effects = decideEffects(current!, participants);
+        if (effects.NextRound is { } nextRound)
+        {
+            await InsertAsync(nextRound, cancellationToken);
+        }
+
+        var nextRoundId = effects.NextRound?.Id;
         await _dbContext.GroupBuys
             .Where(g => g.Id == groupBuyId)
             .ExecuteUpdateAsync(
-                set => set.SetProperty(g => g.Status, to).SetProperty(g => g.UpdatedAtUtc, nowUtc),
+                set => set
+                    .SetProperty(g => g.Status, to)
+                    .SetProperty(g => g.UpdatedAtUtc, nowUtc)
+                    .SetProperty(g => g.NextRoundId, nextRoundId),
                 cancellationToken);
 
-        var message = buildNotification(participants);
-        if (message is not null)
+        if (effects.Notice is { } message)
         {
             await _dbContext.Database.ExecuteSqlInterpolatedAsync(
                 $"""
@@ -136,6 +147,35 @@ public sealed class PostgresGroupBuyRepository : IGroupBuyRepository
         }
 
         return new GroupBuyClosing(GroupBuyCloseOutcome.Closed, participants, null);
+    }
+
+    /// <summary>Grava na hora, por SQL: numa nova tentativa da transação, nada fica pendente no contexto para gravar em dobro.</summary>
+    private Task InsertAsync(GroupBuy groupBuy, CancellationToken cancellationToken)
+    {
+        var r = groupBuy.ToRecord();
+        return _dbContext.Database.ExecuteSqlInterpolatedAsync(
+            $"""
+            INSERT INTO group_buys ("Id", "TerritoryId", "OrganizerUserId", "Title", "Description", "Unit", "GoalQuantity",
+                "TiersJson", "DeadlineUtc", "Status", "Recurrence", "CreatedAtUtc", "UpdatedAtUtc")
+            VALUES ({r.Id}, {r.TerritoryId}, {r.OrganizerUserId}, {r.Title}, {r.Description}, {r.Unit}, {r.GoalQuantity},
+                {r.TiersJson}, {r.DeadlineUtc}, {(int)r.Status}, {(int)r.Recurrence}, {r.CreatedAtUtc}, {r.UpdatedAtUtc})
+            """,
+            cancellationToken);
+    }
+
+    public async Task<bool> TrySetRecurrenceAsync(
+        Guid groupBuyId,
+        GroupBuyRecurrence recurrence,
+        DateTime nowUtc,
+        CancellationToken cancellationToken)
+    {
+        // Um comando só: espera um fechamento em andamento e então vê a compra fechada.
+        var updated = await _dbContext.GroupBuys
+            .Where(g => g.Id == groupBuyId && g.Status == GroupBuyStatus.Open)
+            .ExecuteUpdateAsync(
+                set => set.SetProperty(g => g.Recurrence, recurrence).SetProperty(g => g.UpdatedAtUtc, nowUtc),
+                cancellationToken);
+        return updated == 1;
     }
 
     public async Task<bool> TryUpsertParticipantAsync(GroupBuyParticipant participant, DateTime nowUtc, CancellationToken cancellationToken)

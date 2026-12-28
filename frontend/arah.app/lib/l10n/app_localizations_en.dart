@@ -3892,6 +3892,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupBuyInvalidDeadline => 'Choose a deadline between tomorrow and 180 days from now.';
 
   @override
+  String get groupBuyRepeatLabel => 'Does this buy repeat?';
+
+  @override
+  String get groupBuyRepeatNone => 'Does not repeat';
+
+  @override
+  String get groupBuyRepeatWeekly => 'Every week';
+
+  @override
+  String get groupBuyRepeatBiweekly => 'Every 2 weeks';
+
+  @override
+  String get groupBuyRepeatFourWeeks => 'Every 4 weeks';
+
+  @override
+  String get groupBuyRepeatHint => 'When this round closes, the next one opens with the same terms. Everyone decides again whether to join.';
+
+  @override
+  String get groupBuyRepeatChangedMsg => 'Repetition updated.';
+
+  @override
+  String get groupBuyNextRound => 'See the next round';
+
+  @override
   String get staysLead => 'Stays with people from the territory. You ask, the host approves, and you arrange payment directly with them.';
 
   @override

@@ -90,6 +90,7 @@ class _CreateGroupBuySheetState extends ConsumerState<CreateGroupBuySheet> {
     (TextEditingController(), TextEditingController()),
   ];
   DateTime _deadline = DateTime.now().add(const Duration(days: 14));
+  GroupBuyRecurrence _recurrence = GroupBuyRecurrence.none;
   bool _saving = false;
   final _media = MediaDraft();
 
@@ -153,6 +154,7 @@ class _CreateGroupBuySheetState extends ConsumerState<CreateGroupBuySheet> {
             goalQuantity: goal,
             tiers: tiers,
             deadline: _deadline,
+            recurrence: _recurrence,
           );
       // As fotos sobem depois da compra criada; se falharem, a compra fica e a pessoa é avisada.
       var mediaFailed = false;
@@ -237,6 +239,11 @@ class _CreateGroupBuySheetState extends ConsumerState<CreateGroupBuySheet> {
               subtitle: groupBuyDate(context, _deadline),
               trailing: Text(l10n.groupBuyPickDate, style: context.type.caption),
               onTap: _saving ? null : _pickDeadline,
+            ),
+            const SizedBox(height: ArahSpace.md),
+            GroupBuyRecurrenceField(
+              value: _recurrence,
+              onChanged: _saving ? null : (v) => setState(() => _recurrence = v),
             ),
             const SizedBox(height: ArahSpace.md),
             Text(l10n.groupBuyTiersLabel, style: context.type.cardTitle),

@@ -37,6 +37,7 @@ class GroupBuysRepository {
     required int goalQuantity,
     required List<GroupBuyTier> tiers,
     required DateTime deadline,
+    GroupBuyRecurrence recurrence = GroupBuyRecurrence.none,
   }) async {
     final response = await _client.post(_journey, '', body: {
       'territoryId': territoryId,
@@ -46,6 +47,7 @@ class GroupBuysRepository {
       'goalQuantity': goalQuantity,
       'tiers': tiers.map((t) => t.toJson()).toList(),
       'deadlineUtc': deadline.toUtc().toIso8601String(),
+      'recurrence': recurrence.apiName,
     });
     _ensure(response.statusCode);
     return _detail(response.data, response.statusCode);
@@ -61,6 +63,13 @@ class GroupBuysRepository {
   /// DELETE group-buys/{id}/participation — sai.
   Future<GroupBuyDetail> leave(String id) async {
     final response = await _client.delete(_journey, '${Uri.encodeComponent(id)}/participation');
+    _ensure(response.statusCode);
+    return _detail(response.data, response.statusCode);
+  }
+
+  /// PUT group-buys/{id}/recurrence — muda ou para a repetição (quem organizou, com a rodada aberta).
+  Future<GroupBuyDetail> setRecurrence(String id, GroupBuyRecurrence recurrence) async {
+    final response = await _client.put(_journey, '${Uri.encodeComponent(id)}/recurrence', body: {'recurrence': recurrence.apiName});
     _ensure(response.statusCode);
     return _detail(response.data, response.statusCode);
   }

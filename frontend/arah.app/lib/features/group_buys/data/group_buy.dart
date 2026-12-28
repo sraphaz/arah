@@ -18,6 +18,22 @@ class GroupBuyTier {
   }
 }
 
+/// De quanto em quanto tempo a compra se repete. Ao fechar uma rodada, a próxima abre com as mesmas condições.
+enum GroupBuyRecurrence {
+  none('None'),
+  weekly('Weekly'),
+  biweekly('Biweekly'),
+  everyFourWeeks('EveryFourWeeks');
+
+  const GroupBuyRecurrence(this.apiName);
+
+  final String apiName;
+
+  /// Um valor que esta versão do app não conhece vale como "não se repete".
+  static GroupBuyRecurrence fromJson(Object? json) =>
+      values.firstWhere((r) => r.apiName == json?.toString(), orElse: () => none);
+}
+
 /// Compra coletiva (GET group-buys): quanto mais gente entra, menor o preço.
 class GroupBuy {
   const GroupBuy({
@@ -41,6 +57,8 @@ class GroupBuy {
     this.isJoinable = false,
     this.participantNames = const [],
     this.media = const [],
+    this.recurrence = GroupBuyRecurrence.none,
+    this.nextRoundId,
   });
 
   /// Fotos e vídeos do que vai ser comprado (a primeira foto é a capa).
@@ -73,6 +91,14 @@ class GroupBuy {
 
   /// Nomes dos primeiros que entraram (para os avatares).
   final List<String> participantNames;
+
+  final GroupBuyRecurrence recurrence;
+
+  /// A rodada que abriu quando esta fechou; null se não abriu nenhuma.
+  final String? nextRoundId;
+
+  /// Vai abrir (ou já abriu) outra rodada; uma compra cancelada não se repete mais.
+  bool get repeats => recurrence != GroupBuyRecurrence.none && (isOpen || nextRoundId != null);
 
   bool get isOpen => status == 'Open';
   bool get joined => myQuantity != null;
@@ -115,6 +141,8 @@ class GroupBuy {
       isJoinable: json['isJoinable'] == true,
       participantNames: names is List ? names.map((e) => e.toString()).toList() : const [],
       media: MediaItem.listFrom(json['media']),
+      recurrence: GroupBuyRecurrence.fromJson(json['recurrence']),
+      nextRoundId: json['nextRoundId']?.toString(),
     );
   }
 }

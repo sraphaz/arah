@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/design_system.dart';
 import '../../../core/network/api_exception.dart';
@@ -130,6 +131,13 @@ class _GroupBuyDetailScreenState extends ConsumerState<GroupBuyDetailScreen> {
                   style: context.type.bodySm,
                 ),
               ),
+            if (g.nextRoundId case final next?)
+              ArahButton(
+                label: l10n.groupBuyNextRound,
+                symbol: 'groups',
+                expand: true,
+                onPressed: () => context.push('/group-buys/$next'),
+              ),
             if (!g.isOrganizer && g.joined)
               ArahButton(
                 label: l10n.demandTalk,
@@ -141,6 +149,10 @@ class _GroupBuyDetailScreenState extends ConsumerState<GroupBuyDetailScreen> {
               ),
             if (g.isOrganizer) ...[
               if (g.isOpen) ...[
+                GroupBuyRecurrenceField(
+                  value: g.recurrence,
+                  onChanged: _busy ? null : (v) => _run(() => actions.setRecurrence(g.id, v), l10n.groupBuyRepeatChangedMsg),
+                ),
                 ArahButton(
                   label: l10n.mediaEdit,
                   symbol: 'add_a_photo',
@@ -163,7 +175,8 @@ class _GroupBuyDetailScreenState extends ConsumerState<GroupBuyDetailScreen> {
                   onPressed: _busy || g.participantCount == 0
                       ? null
                       : () async {
-                          if (await _ask(l10n.groupBuyConfirm, l10n.groupBuyConfirmAsk, l10n.groupBuyConfirm)) {
+                          final message = g.repeats ? '${l10n.groupBuyConfirmAsk} ${l10n.groupBuyRepeatHint}' : l10n.groupBuyConfirmAsk;
+                          if (await _ask(l10n.groupBuyConfirm, message, l10n.groupBuyConfirm)) {
                             await _run(() => actions.confirm(g.id), l10n.groupBuyConfirmedMsg);
                           }
                         },
@@ -263,6 +276,10 @@ class _Hero extends StatelessWidget {
               ArahBadge(statusText, tone: statusTone),
             ],
           ),
+          if (g.repeats) ...[
+            const SizedBox(height: ArahSpace.sm),
+            Align(alignment: Alignment.centerLeft, child: GroupBuyRecurrenceBadge(recurrence: g.recurrence)),
+          ],
           if (g.description.isNotEmpty) ...[
             const SizedBox(height: ArahSpace.md),
             Text(g.description, style: context.type.body),

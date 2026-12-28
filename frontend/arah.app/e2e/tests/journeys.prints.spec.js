@@ -9,6 +9,7 @@ const {
 } = require('./support/onboarding_helpers');
 const { ERROR_TEXT, printJourney } = require('./support/journey_prints');
 const { mockDemands } = require('./support/demands_mock');
+const { mockGroupBuys } = require('./support/group_buys_mock');
 const { mockProjects } = require('./support/projects_mock');
 const { mockStays } = require('./support/stays_mock');
 
@@ -136,6 +137,8 @@ const SIGNED_IN_JOURNEYS = [
   { name: '29-hospedagem-avaliacoes', open: openRoute('/stays/h2'), expected: ['Camping na mata', 'R$ 35 / noite a partir de 7 noites', 'Reserva automática só para: estadias de até 10 noites · pedidos com pelo menos 2 dias de antecedência. Os outros pedidos esperam a resposta de Seu Tião.', '4,7 · 3 avaliações', 'Dormi ouvindo o rio. Banheiro limpo e sombra o dia todo.'] },
   { name: '30-hospedagem-precos', open: openStayForm, expected: ['Preço por noite, 7 noites ou mais (opcional)', 'Preço por noite, 28 noites ou mais (opcional)'] },
   { name: '31-hospedagem-regras', open: openStayRules, expected: ['Até quantas noites (opcional)', 'Dias de antecedência (opcional)', 'Só para quem tem a identidade verificada'] },
+  { name: '32-compra-coletiva', open: openRoute('/group-buys'), expected: ['Cesta de hortaliças da semana', 'Toda semana', 'A cada 4 semanas'] },
+  { name: '33-compra-coletiva-repete', open: openRoute('/group-buys/g1'), expected: ['22/30 cestas', 'A compra se repete?', 'Quando esta rodada fechar, a próxima abre com as mesmas condições. Quem entrou decide de novo se participa.'] },
 ];
 
 async function enterTerritory({ context, page, baseURL }) {
@@ -145,6 +148,7 @@ async function enterTerritory({ context, page, baseURL }) {
   await mockProjects(page);
   await mockDemands(page);
   await mockStays(page);
+  await mockGroupBuys(page);
   await seedAuthenticatedSession(page);
   await waitForFeed(page);
 }

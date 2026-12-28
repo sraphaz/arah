@@ -5,7 +5,7 @@
 **Depende de**: Fase 6 (Marketplace). A Fase 14 (Votação) e a Fase 22 (Moeda Territorial) são integrações opcionais: a compra coletiva funciona com pagamento em reais combinado com quem organiza  
 **Integra com**: Fase 21 (Entregas) - opcional, pode ser feito depois  
 **Estimativa Total**: 160 horas  
-**Status**: 🔄 Em andamento — 1ª entrega em 2026-12-04 (spec [`F17-compra-coletiva`](../specs/features/F17-compra-coletiva.spec.yaml)): rodada com meta, faixas de preço e prazo; entrar com quantidade; fechar e cancelar; avisos. 2ª entrega (2026-12-28): agenda recorrente na API, com a próxima rodada aberta ao fechar (tela em seguida). Faltam catálogo de produtores, votação, entregas e moeda territorial (opcional)  
+**Status**: 🔄 Em andamento — 1ª entrega em 2026-12-04 (spec [`F17-compra-coletiva`](../specs/features/F17-compra-coletiva.spec.yaml)): rodada com meta, faixas de preço e prazo; entrar com quantidade; fechar e cancelar; avisos. 2ª entrega (2026-12-28): agenda recorrente, com a próxima rodada aberta ao fechar. Faltam catálogo de produtores, votação, entregas e moeda territorial (opcional)  
 **Nota**: Renumerada de Fase 23 para Fase 17, priorizada de P1 para P0 (Onda 3: Economia Local)
 
 ---

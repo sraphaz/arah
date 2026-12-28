@@ -264,6 +264,8 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(find.text('Cancelar compra'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.text('Cancelar compra'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Cancelar compra'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Cancelar compra'));
@@ -302,6 +304,8 @@ void main() {
 
     final weekly = find.text('Toda semana');
     await tester.scrollUntilVisible(weekly, -200, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(weekly);
+    await tester.pumpAndSettle();
     await tester.tap(weekly);
     await tester.pump();
     expect(find.textContaining('a próxima abre com as mesmas condições'), findsOneWidget);
@@ -341,6 +345,8 @@ void main() {
 
       final close = find.text('Fechar a compra');
       await tester.scrollUntilVisible(close, 200, scrollable: find.byType(Scrollable).first);
+      await tester.ensureVisible(close);
+      await tester.pumpAndSettle();
       await tester.tap(close);
       await tester.pumpAndSettle();
       expect(
@@ -353,6 +359,8 @@ void main() {
 
       final stop = find.text('Não se repete');
       await tester.scrollUntilVisible(stop, -200, scrollable: find.byType(Scrollable).first);
+      await tester.ensureVisible(stop);
+      await tester.pumpAndSettle();
       await tester.tap(stop);
       await tester.pumpAndSettle();
       expect(repo.calls, contains('recurrence:None'));
@@ -386,6 +394,8 @@ void main() {
 
       final next = find.text('Ver a próxima rodada');
       await tester.scrollUntilVisible(next, 200, scrollable: find.byType(Scrollable).first);
+      await tester.ensureVisible(next);
+      await tester.pumpAndSettle();
       await tester.tap(next);
       await tester.pumpAndSettle();
       expect(find.text('rodada g2'), findsOneWidget);

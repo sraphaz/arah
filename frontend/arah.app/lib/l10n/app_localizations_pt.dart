@@ -7473,6 +7473,41 @@ class AppLocalizationsPt extends AppLocalizations {
   String get eventLinkMissing => 'Este evento não está mais na agenda.';
 
   @override
+  String get eventTradeFair => 'Feira de trocas';
+
+  @override
+  String get eventTradeFairSwitch => 'É uma feira de trocas';
+
+  @override
+  String get eventTradeFairHint => 'Cada pessoa pode dizer o que vai levar.';
+
+  @override
+  String get eventBringingTitle => 'O que você vai levar';
+
+  @override
+  String get eventBringingEmpty => 'Conte aos vizinhos o que você leva para trocar.';
+
+  @override
+  String get eventBringingAdd => 'Contar';
+
+  @override
+  String get eventBringingChange => 'Mudar';
+
+  @override
+  String get eventBringingHint => 'Ex.: mudas, livros, roupas de criança';
+
+  @override
+  String eventBringingPerson(String what) {
+    return 'leva: ${what}';
+  }
+
+  @override
+  String get tradeFairsTitle => 'Próximas feiras de trocas';
+
+  @override
+  String get tradeFairsNew => 'Marcar uma feira de trocas';
+
+  @override
   String get eventsSeeAgenda => 'Ver a agenda';
 
   @override

@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Feira de trocas, no app (FASE20) (2026-12-28)
+
+- Ao criar um evento, dá para dizer que é uma feira de trocas. Trocas mostra as próximas feiras e tem o atalho para marcar uma.
+- Na feira, quem marcou interesse ou presença conta o que vai levar, e isso aparece embaixo do nome em "Quem vai".
+- Prints das jornadas: entram Trocas com as próximas feiras e o detalhe da feira (35 telas).
+
 ### Adicionado — Feira de trocas, na API (FASE20) (2026-12-28)
 
 - Um evento pode ser uma feira de trocas (`kind`: `TradeFair`). Continua sendo um evento: data, lugar, presença e cancelamento são os mesmos.

@@ -7465,6 +7465,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventLinkMissing => 'This event is no longer on the calendar.';
 
   @override
+  String get eventTradeFair => 'Swap fair';
+
+  @override
+  String get eventTradeFairSwitch => 'This is a swap fair';
+
+  @override
+  String get eventTradeFairHint => 'Everyone can say what they will bring.';
+
+  @override
+  String get eventBringingTitle => 'What you will bring';
+
+  @override
+  String get eventBringingEmpty => 'Tell your neighbors what you will bring to swap.';
+
+  @override
+  String get eventBringingAdd => 'Tell';
+
+  @override
+  String get eventBringingChange => 'Change';
+
+  @override
+  String get eventBringingHint => 'E.g. seedlings, books, kids’ clothes';
+
+  @override
+  String eventBringingPerson(String what) {
+    return 'brings: ${what}';
+  }
+
+  @override
+  String get tradeFairsTitle => 'Upcoming swap fairs';
+
+  @override
+  String get tradeFairsNew => 'Schedule a swap fair';
+
+  @override
   String get eventsSeeAgenda => 'See the calendar';
 
   @override

@@ -237,7 +237,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       ),
       _fadeRoute(
         path: '/events/new',
-        builder: (_, state) => EventCreateLinkScreen(territoryId: state.uri.queryParameters['territoryId']),
+        builder: (_, state) => EventCreateLinkScreen(
+          territoryId: state.uri.queryParameters['territoryId'],
+          tradeFair: state.uri.queryParameters['kind'] == 'trade-fair',
+        ),
       ),
       _fadeRoute(
         path: '/events/:eventId',

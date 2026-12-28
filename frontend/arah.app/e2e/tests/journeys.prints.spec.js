@@ -12,6 +12,7 @@ const { mockDemands } = require('./support/demands_mock');
 const { mockGroupBuys } = require('./support/group_buys_mock');
 const { mockProjects } = require('./support/projects_mock');
 const { mockStays } = require('./support/stays_mock');
+const { mockTradeFairs } = require('./support/trade_fairs_mock');
 
 // Prints das jornadas principais: a evidência de UI de cada entrega. O CI publica a pasta
 // `prints-jornadas/` como artefato. BFF simulada e pessoas, lojas e lugares fictícios.
@@ -139,9 +140,11 @@ const SIGNED_IN_JOURNEYS = [
   { name: '31-hospedagem-regras', open: openStayRules, expected: ['Até quantas noites (opcional)', 'Dias de antecedência (opcional)', 'Só para quem tem a identidade verificada'] },
   { name: '32-compra-coletiva', open: openRoute('/group-buys'), expected: ['Cesta de hortaliças da semana', 'Toda semana', 'A cada 4 semanas'] },
   { name: '33-compra-coletiva-repete', open: openRoute('/group-buys/g1'), expected: ['22/30 cestas', 'A compra se repete?', 'Quando esta rodada fechar, a próxima abre com as mesmas condições. Quem entrou decide de novo se participa.'] },
+  { name: '34-trocas-feiras', setup: mockTradeFairs, open: openRoute('/trades'), expected: ['Próximas feiras de trocas'.toUpperCase(), 'Feira de trocas da praça', 'Marcar uma feira de trocas', 'Mel de jataí'] },
+  { name: '35-feira-de-trocas', setup: mockTradeFairs, open: openRoute('/events/f1?territoryId=t1'), expected: ['Feira de trocas da praça', 'O que você vai levar', 'leva: Mel de jataí e mudas de pitanga'] },
 ];
 
-async function enterTerritory({ context, page, baseURL }) {
+async function enterTerritory({ context, page, baseURL, setup }) {
   await grantOnboardingGeolocation(context, baseURL);
   await mockTileServer(context);
   await mockShellFeedBff(page);
@@ -149,6 +152,7 @@ async function enterTerritory({ context, page, baseURL }) {
   await mockDemands(page);
   await mockStays(page);
   await mockGroupBuys(page);
+  await setup?.(page);
   await seedAuthenticatedSession(page);
   await waitForFeed(page);
 }
@@ -178,10 +182,10 @@ test('print 01-login', async ({ page }) => {
   await printJourney(page, { name: '01-login', expected: ['Entrar com Google', 'Entrar com e-mail'] });
 });
 
-for (const { name, open, expected } of SIGNED_IN_JOURNEYS) {
+for (const { name, setup, open, expected } of SIGNED_IN_JOURNEYS) {
   test(`print ${name}`, async ({ context, page, baseURL }) => {
     test.setTimeout(60000);
-    await enterTerritory({ context, page, baseURL });
+    await enterTerritory({ context, page, baseURL, setup });
     await open(page);
     await printJourney(page, { name, expected });
   });

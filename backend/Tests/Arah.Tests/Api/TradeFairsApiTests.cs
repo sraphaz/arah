@@ -82,18 +82,20 @@ public sealed class TradeFairsApiTests
         using var factory = new ApiFactory();
         using var client = await LoginAsync(factory, "fair-kinds");
 
-        var number = await client.PostAsJsonAsync("api/v2/journeys/events/create-event", Fair("1"));
-        var unknown = await client.PostAsJsonAsync("api/v2/journeys/events/create-event", Fair("Bazaar"));
-        var unknownV1 = await client.PostAsJsonAsync("api/v1/events", new CreateEventRequest(
-            ActiveTerritoryId, "Feira", null, DateTime.UtcNow.AddDays(3), null, -23.3701, -45.0201, null, Kind: "Bazaar"));
+        // Só o nome vale: o número do enum também é recusado, nas duas APIs.
+        foreach (var kind in new[] { "Bazaar", "0", "1" })
+        {
+            var journey = await client.PostAsJsonAsync("api/v2/journeys/events/create-event", Fair(kind));
+            var v1 = await client.PostAsJsonAsync("api/v1/events", new CreateEventRequest(
+                ActiveTerritoryId, "Feira", null, DateTime.UtcNow.AddDays(3), null, -23.3701, -45.0201, null, Kind: kind));
+            Assert.Equal((HttpStatusCode.BadRequest, HttpStatusCode.BadRequest), (journey.StatusCode, v1.StatusCode));
+        }
+
         var common = await client.PostAsJsonAsync("api/v2/journeys/events/create-event", Fair(null));
         var noTerritory = await client.GetAsync("api/v1/events/trade-fairs");
         using var anonymous = factory.CreateClient();
         var noLogin = await anonymous.GetAsync($"api/v1/events/trade-fairs?territoryId={ActiveTerritoryId}");
 
-        Assert.Equal(HttpStatusCode.BadRequest, number.StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, unknown.StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, unknownV1.StatusCode);
         Assert.Equal("GENERAL", (await common.Content.ReadFromJsonAsync<CreateEventJourneyResponse>())!.Event.Kind);
         Assert.Equal(HttpStatusCode.BadRequest, noTerritory.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, noLogin.StatusCode);

@@ -18,6 +18,8 @@ class EventItem {
     this.participants,
     this.userParticipationStatus,
     this.media = const [],
+    this.kind = 'GENERAL',
+    this.bringing,
   });
 
   final String id;
@@ -40,6 +42,13 @@ class EventItem {
   /// Fotos do evento: a capa primeiro, depois as adicionais.
   final List<MediaItem> media;
 
+  final String kind; // GENERAL | TRADEFAIR
+
+  /// O que eu disse que vou levar para a feira de trocas; null se não disse.
+  final String? bringing;
+
+  bool get isTradeFair => kind.toUpperCase() == 'TRADEFAIR';
+
   String? get coverUrl => mediaCoverUrl(media);
 
   /// A API manda `CANCELED` (EventStatus.Canceled); aceita as duas grafias.
@@ -53,8 +62,9 @@ class EventItem {
   bool get isInterested => userParticipationStatus?.toUpperCase() == 'INTERESTED';
 
   /// O usuário trocou de participação: muda o próprio status e as contagens
-  /// na hora (a lista do BFF fica em cache por alguns segundos).
-  EventItem withParticipation(String? next) {
+  /// na hora (a lista do BFF fica em cache por alguns segundos). Como na API, [bringing] null mantém
+  /// o que a pessoa disse que vai levar e vazio apaga; desistir também apaga.
+  EventItem withParticipation(String? next, {String? bringing}) {
     final counts = participants ?? const EventParticipantsSummary();
     var interested = counts.interestedCount;
     var confirmed = counts.confirmedCount;
@@ -63,7 +73,9 @@ class EventItem {
     final upper = next?.toUpperCase();
     if (upper == 'INTERESTED') interested++;
     if (upper == 'CONFIRMED') confirmed++;
+    final said = next == null ? '' : (bringing ?? this.bringing ?? '').trim();
     return copyWith(
+      bringing: () => said.isEmpty ? null : said,
       participants: EventParticipantsSummary(
         interestedCount: interested < 0 ? 0 : interested,
         confirmedCount: confirmed < 0 ? 0 : confirmed,
@@ -76,6 +88,7 @@ class EventItem {
     String? status,
     EventParticipantsSummary? participants,
     String? userParticipationStatus,
+    String? Function()? bringing,
   }) =>
       EventItem(
         id: id,
@@ -94,6 +107,8 @@ class EventItem {
         userParticipationStatus:
             userParticipationStatus ?? this.userParticipationStatus,
         media: media,
+        kind: kind,
+        bringing: bringing == null ? this.bringing : bringing(),
       );
 
   factory EventItem.fromJson(Map<String, dynamic> json) {
@@ -127,8 +142,16 @@ class EventItem {
           : null,
       userParticipationStatus: userPart?['status'] as String?,
       media: _media(json['media']),
+      kind: event['kind']?.toString() ?? 'GENERAL',
+      bringing: userPart?['bringing'] as String?,
     );
   }
+
+  /// Item de `events-v1` (EventResponse): o id e as contagens vêm soltos, sem a minha participação.
+  factory EventItem.fromV1Json(Map<String, dynamic> json) => EventItem.fromJson({
+        'event': {...json, 'id': json['eventId'], 'endsAtUtc': json['endsAtUtc'] ?? json['startsAtUtc']},
+        'participants': json,
+      });
 
   /// `media` da jornada: [{url, type: IMAGE|VIDEO}] (sem id; a URL serve de chave).
   static List<MediaItem> _media(Object? raw) {
@@ -168,11 +191,15 @@ class EventParticipant {
     required this.userId,
     required this.displayName,
     required this.status,
+    this.bringing,
   });
 
   final String userId;
   final String displayName;
   final String status; // INTERESTED | CONFIRMED
+
+  /// O que a pessoa vai levar para a feira de trocas.
+  final String? bringing;
 
   bool get isConfirmed => status.toUpperCase() == 'CONFIRMED';
 
@@ -184,6 +211,7 @@ class EventParticipant {
       userId: id,
       displayName: json['displayName']?.toString() ?? '',
       status: json['status']?.toString() ?? '',
+      bringing: json['bringing']?.toString(),
     );
   }
 }

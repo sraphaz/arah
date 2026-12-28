@@ -55,9 +55,10 @@ const DETAILS = { d1: { demand: DEMANDS[0], offers: [] }, d3: MY_DEMAND, d4: { d
 
 async function mockDemands(page) {
   await page.route('**/api/v2/journeys/demands**', (route) => {
-    const { pathname } = new URL(route.request().url());
+    const { pathname, searchParams } = new URL(route.request().url());
     const [, id] = /\/demands\/(\w+)$/.exec(pathname) ?? [];
-    const list = { items: /\/matches$/.test(pathname) ? MATCHES : DEMANDS, hasMore: false };
+    const open = searchParams.get('direction') === 'Trade' ? MATCHES.map(({ trade }) => trade) : DEMANDS;
+    const list = { items: /\/matches$/.test(pathname) ? MATCHES : open, hasMore: false };
     return route.fulfill({
       status: 200,
       contentType: 'application/json; charset=utf-8',

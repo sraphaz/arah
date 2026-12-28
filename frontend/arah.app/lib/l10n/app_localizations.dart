@@ -13796,6 +13796,72 @@ abstract class AppLocalizations {
   /// **'Este evento não está mais na agenda.'**
   String get eventLinkMissing;
 
+  /// No description provided for @eventTradeFair.
+  ///
+  /// In pt, this message translates to:
+  /// **'Feira de trocas'**
+  String get eventTradeFair;
+
+  /// No description provided for @eventTradeFairSwitch.
+  ///
+  /// In pt, this message translates to:
+  /// **'É uma feira de trocas'**
+  String get eventTradeFairSwitch;
+
+  /// No description provided for @eventTradeFairHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cada pessoa pode dizer o que vai levar.'**
+  String get eventTradeFairHint;
+
+  /// No description provided for @eventBringingTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que você vai levar'**
+  String get eventBringingTitle;
+
+  /// No description provided for @eventBringingEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conte aos vizinhos o que você leva para trocar.'**
+  String get eventBringingEmpty;
+
+  /// No description provided for @eventBringingAdd.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contar'**
+  String get eventBringingAdd;
+
+  /// No description provided for @eventBringingChange.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mudar'**
+  String get eventBringingChange;
+
+  /// No description provided for @eventBringingHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ex.: mudas, livros, roupas de criança'**
+  String get eventBringingHint;
+
+  /// No description provided for @eventBringingPerson.
+  ///
+  /// In pt, this message translates to:
+  /// **'leva: {what}'**
+  String eventBringingPerson(String what);
+
+  /// No description provided for @tradeFairsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próximas feiras de trocas'**
+  String get tradeFairsTitle;
+
+  /// No description provided for @tradeFairsNew.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marcar uma feira de trocas'**
+  String get tradeFairsNew;
+
   /// No description provided for @eventsSeeAgenda.
   ///
   /// In pt, this message translates to:

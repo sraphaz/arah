@@ -12,6 +12,7 @@ import '../../../media/presentation/media_widgets.dart';
 import '../../../profile/presentation/person_route.dart';
 import '../../data/models/event_item.dart';
 import '../providers/territory_events_provider.dart';
+import '../widgets/bringing_section.dart';
 
 /// Detalhe do evento: data, lugar, quem organiza, descrição inteira, a minha
 /// participação (interesse, presença, desistir), quem vai e, para quem criou,
@@ -121,6 +122,13 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> {
               ),
             ],
           ),
+          if (event.isTradeFair) ...[
+            const SizedBox(height: ArahSpace.sm),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: ArahBadge(l10n.eventTradeFair, symbol: 'swap_horiz'),
+            ),
+          ],
           const SizedBox(height: ArahSpace.lg),
           if (event.isCancelled) ...[
             ArahNotice(
@@ -155,6 +163,15 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> {
                   _run(() => notifier.participate(event, 'CONFIRMED')),
               onWithdraw: () => _run(() => notifier.withdraw(event)),
             ),
+            if (event.isTradeFair && (event.isConfirmed || event.isInterested)) ...[
+              const SizedBox(height: ArahSpace.md),
+              BringingSection(
+                bringing: event.bringing,
+                enabled: !_busy,
+                onChanged: (text) => _run(() =>
+                    notifier.participate(event, event.userParticipationStatus!, bringing: text)),
+              ),
+            ],
           ],
           const SizedBox(height: ArahSpace.xl),
           ArahEyebrow(l10n.eventWhoIsGoing),
@@ -287,10 +304,17 @@ class _Participants extends ConsumerWidget {
                         ),
                         const SizedBox(width: 11),
                         Expanded(
-                          child: Text(
-                            person.displayName.isEmpty ? l10n.someone : person.displayName,
-                            style: context.type.body,
-                            overflow: TextOverflow.ellipsis,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                person.displayName.isEmpty ? l10n.someone : person.displayName,
+                                style: context.type.body,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              if ((person.bringing ?? '').isNotEmpty)
+                                Text(l10n.eventBringingPerson(person.bringing!), style: context.type.caption),
+                            ],
                           ),
                         ),
                         Text(

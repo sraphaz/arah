@@ -57,6 +57,11 @@ acceptance:
     then: "a feira segue as regras dos eventos (data, lugar, presença, cancelamento) e aparece na lista deles; as próximas vêm até 10, a mais perto primeiro, com a que está acontecendo e sem as canceladas; tipo desconhecido dá 400 e sem tipo é um evento comum"
     status: covered
     covered_by: "FullyQualifiedName~TradeFairServiceTests.UpcomingFairs_AreTheOnesStillToEnd_NearestFirst|FullyQualifiedName~TradeFairsApiTests|FullyQualifiedName~PostgresTradeFairTests.UpcomingFairs_CountTheOneHappeningNow"
+  - id: AC-F20-10
+    when: "No app"
+    then: "ao criar um evento dá para marcar que é feira de trocas; Trocas mostra as próximas feiras e o atalho para marcar uma; na feira, quem participa diz, muda ou apaga o que vai levar, e isso aparece com o nome de cada pessoa; em evento comum nada disso aparece"
+    status: manual
+    evidence: "frontend/arah.app/test/features/events/presentation (event_detail_screen_test.dart e create_event_test.dart) e test/features/demands/demands_test.dart, casos AC-F20-10 (flutter test no job Flutter app; o harness desta spec roda só dotnet); prints 34 e 35 das jornadas"
 
 harness:
   commands:

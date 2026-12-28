@@ -41,6 +41,9 @@ class _FakeEventsRepository implements EventsRepository {
   Future<void> cancel(String eventId) async {}
 
   @override
+  Future<List<EventItem>> tradeFairs(String territoryId) async => const [];
+
+  @override
   Future<EventItem> createEvent({
     required String territoryId,
     required String title,
@@ -104,6 +107,9 @@ void main() {
   });
 
   testWidgets('AC-F20-10: aberto por Trocas, o evento já vem como feira', (tester) async {
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     bool isFair() => tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value;
     Widget app({required bool tradeFair}) => ProviderScope(
           child: MaterialApp(

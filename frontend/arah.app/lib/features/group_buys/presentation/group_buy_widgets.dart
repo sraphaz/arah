@@ -26,6 +26,64 @@ String groupBuyDate(BuildContext context, DateTime date) =>
       _ => g.isJoinable ? (l10n.groupBuyStatusOpen, ArahTone.canopy) : (l10n.groupBuyStatusEnded, ArahTone.alert),
     };
 
+String groupBuyRecurrenceLabel(AppLocalizations l10n, GroupBuyRecurrence recurrence) => switch (recurrence) {
+      GroupBuyRecurrence.none => l10n.groupBuyRepeatNone,
+      GroupBuyRecurrence.weekly => l10n.groupBuyRepeatWeekly,
+      GroupBuyRecurrence.biweekly => l10n.groupBuyRepeatBiweekly,
+      GroupBuyRecurrence.everyFourWeeks => l10n.groupBuyRepeatFourWeeks,
+    };
+
+/// Etiqueta "Toda semana" (ou a cada 2 ou 4 semanas) de uma compra que se repete.
+class GroupBuyRecurrenceBadge extends StatelessWidget {
+  const GroupBuyRecurrenceBadge({super.key, required this.recurrence});
+
+  final GroupBuyRecurrence recurrence;
+
+  @override
+  Widget build(BuildContext context) =>
+      ArahBadge(groupBuyRecurrenceLabel(AppLocalizations.of(context)!, recurrence), tone: ArahTone.water, symbol: 'sync');
+}
+
+/// Pergunta se a compra se repete, com uma opção por intervalo. Sem [onChanged], fica só para leitura.
+class GroupBuyRecurrenceField extends StatelessWidget {
+  const GroupBuyRecurrenceField({super.key, required this.value, required this.onChanged});
+
+  final GroupBuyRecurrence value;
+  final ValueChanged<GroupBuyRecurrence>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l10n.groupBuyRepeatLabel, style: context.type.label),
+        const SizedBox(height: ArahSpace.xs),
+        Wrap(
+          spacing: ArahSpace.xs,
+          runSpacing: ArahSpace.xs,
+          children: [
+            for (final option in GroupBuyRecurrence.values)
+              ChoiceChip(
+                label: Text(groupBuyRecurrenceLabel(l10n, option)),
+                selected: value == option,
+                onSelected: onChanged == null
+                    ? null
+                    : (_) {
+                        if (option != value) onChanged!(option);
+                      },
+              ),
+          ],
+        ),
+        if (value != GroupBuyRecurrence.none) ...[
+          const SizedBox(height: ArahSpace.xs),
+          Text(l10n.groupBuyRepeatHint, style: context.type.caption),
+        ],
+      ],
+    );
+  }
+}
+
 /// Barra de progresso até a meta, com a contagem e os avatares de quem entrou
 /// (`GroupBuyScreen` do handoff).
 class GroupBuyProgress extends StatelessWidget {

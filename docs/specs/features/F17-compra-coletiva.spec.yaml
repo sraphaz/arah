@@ -64,6 +64,11 @@ acceptance:
     then: "nenhuma rodada nova abre; a residência é conferida ao receber o pedido de fechar, como ao abrir uma compra"
     status: covered
     covered_by: "FullyQualifiedName~GroupBuyServiceTests.NoNextRound_WhenItDoesNotRepeat_WasCancelled_OrTheOrganizerIsNoLongerResident"
+  - id: AC-F17-12
+    when: "No app"
+    then: "ao abrir uma compra dá para dizer que ela se repete; a lista e o detalhe mostram de quanto em quanto tempo; só quem organizou muda ou para, no detalhe; a pergunta do fechamento avisa que a próxima rodada vai abrir; a rodada fechada leva à próxima"
+    status: manual
+    evidence: "frontend/arah.app/test/features/group_buys/group_buys_test.dart, grupo AC-F17-12 (flutter test no job Flutter app; o harness desta spec roda só dotnet); prints 32 e 33 das jornadas"
 
 harness:
   commands:

@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Compra coletiva que se repete, no app (FASE17) (2026-12-28)
+
+- Ao abrir uma compra, quem organiza diz se ela se repete: toda semana, a cada 2 ou a cada 4 semanas. Com a rodada aberta, pode mudar ou parar no detalhe.
+- A lista e o detalhe mostram a repetição. Antes de fechar, a pergunta avisa que a próxima rodada vai abrir. A rodada fechada tem o botão "Ver a próxima rodada".
+- Prints das jornadas: entram a lista e o detalhe da compra coletiva (33 telas).
+
 ### Adicionado — Compra coletiva que se repete, na API (FASE17) (2026-12-28)
 
 - Quem organiza pode dizer que a compra se repete (`recurrence`: `Weekly`, `Biweekly` ou `EveryFourWeeks`). Ao fechar a rodada, a próxima abre com as mesmas condições e o prazo no mesmo dia da semana (`nextRoundId`). Ninguém entra sozinho: quem participou fica sabendo pelo aviso do fechamento.

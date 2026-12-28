@@ -3,6 +3,7 @@ import 'package:arah_app/features/group_buys/data/group_buy.dart';
 import 'package:arah_app/features/group_buys/data/group_buys_repository.dart';
 import 'package:arah_app/features/group_buys/presentation/create_group_buy_sheet.dart';
 import 'package:arah_app/features/group_buys/presentation/group_buy_detail_screen.dart';
+import 'package:arah_app/features/group_buys/presentation/group_buy_widgets.dart';
 import 'package:arah_app/features/group_buys/presentation/group_buys_providers.dart';
 import 'package:arah_app/features/group_buys/presentation/group_buys_screen.dart';
 import 'package:arah_app/features/membership/data/models/membership_info.dart';
@@ -13,6 +14,7 @@ import 'package:arah_app/l10n/app_localizations_pt.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 class _FakeMembershipNotifier extends MembershipNotifier {
   _FakeMembershipNotifier(super.ref, MembershipInfo membership) {
@@ -29,7 +31,7 @@ const _tiers = [
   GroupBuyTier(minQuantity: 30, priceCents: 190000),
 ];
 
-GroupBuy _groupBuy({bool organizer = false, int? mine, int total = 22, String status = 'Open', bool joinable = true}) => GroupBuy(
+GroupBuy _groupBuy({bool organizer = false, int? mine, int total = 22, String status = 'Open', bool joinable = true, GroupBuyRecurrence recurrence = GroupBuyRecurrence.none, String? nextRoundId}) => GroupBuy(
       id: 'g1',
       territoryId: 't1',
       title: 'Placas solares',
@@ -49,6 +51,8 @@ GroupBuy _groupBuy({bool organizer = false, int? mine, int total = 22, String st
       myQuantity: mine,
       isJoinable: joinable,
       participantNames: const ['Ana', 'Bia', 'Cris'],
+      recurrence: recurrence,
+      nextRoundId: nextRoundId,
     );
 
 class _FakeRepo implements GroupBuysRepository {
@@ -81,6 +85,7 @@ class _FakeRepo implements GroupBuysRepository {
 
   List<GroupBuyTier>? createdTiers;
   DateTime? createdDeadline;
+  GroupBuyRecurrence? createdRecurrence;
 
   @override
   Future<GroupBuyDetail> create({
@@ -91,11 +96,19 @@ class _FakeRepo implements GroupBuysRepository {
     required int goalQuantity,
     required List<GroupBuyTier> tiers,
     required DateTime deadline,
+    GroupBuyRecurrence recurrence = GroupBuyRecurrence.none,
   }) async {
     calls.add('create:$title:$unit:$goalQuantity');
     createdTiers = tiers;
     createdDeadline = deadline;
+    createdRecurrence = recurrence;
     return GroupBuyDetail(groupBuy: _groupBuy(organizer: true));
+  }
+
+  @override
+  Future<GroupBuyDetail> setRecurrence(String id, GroupBuyRecurrence recurrence) async {
+    calls.add('recurrence:${recurrence.apiName}');
+    return detail!;
   }
 
   @override
@@ -251,6 +264,8 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(find.text('Cancelar compra'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.text('Cancelar compra'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Cancelar compra'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Cancelar compra'));
@@ -287,11 +302,103 @@ void main() {
       await tester.enterText(prices.at(i), '${3500 - i * 400}');
     }
 
+    final weekly = find.text('Toda semana');
+    await tester.scrollUntilVisible(weekly, -200, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(weekly);
+    await tester.pumpAndSettle();
+    await tester.tap(weekly);
+    await tester.pump();
+    expect(find.textContaining('a próxima abre com as mesmas condições'), findsOneWidget);
+
     final publish = find.text('Abrir compra coletiva');
     await tester.scrollUntilVisible(publish, 200, scrollable: find.byType(Scrollable).first);
     await tester.tap(publish);
     await tester.pumpAndSettle();
     expect(repo.calls, contains('create:Placas solares:famílias:30'));
     expect(repo.createdTiers!.map((t) => t.minQuantity), [10, 20, 30, 40, 50]);
+    expect(repo.createdRecurrence, GroupBuyRecurrence.weekly);
+  });
+
+  group('AC-F17-12: compra que se repete', () {
+    test('a repetição vem da API; valor desconhecido e compra cancelada não se repetem', () {
+      GroupBuy parse(Map<String, dynamic> json) => GroupBuy.fromJson({'id': 'g1', ...json})!;
+
+      final open = parse({'status': 'Open', 'recurrence': 'Biweekly'});
+      expect((open.recurrence, open.repeats), (GroupBuyRecurrence.biweekly, true));
+      expect(parse({'recurrence': 'Yearly'}).repeats, isFalse);
+      expect(parse({}).repeats, isFalse);
+      expect(parse({'status': 'Cancelled', 'recurrence': 'Weekly'}).repeats, isFalse);
+      expect(parse({'status': 'Confirmed', 'recurrence': 'Weekly', 'nextRoundId': 'g2'}).nextRoundId, 'g2');
+    });
+
+    testWidgets('a lista mostra de quanto em quanto tempo ela se repete', (tester) async {
+      final repo = _FakeRepo(open: [_groupBuy(recurrence: GroupBuyRecurrence.weekly)]);
+      await tester.pumpWidget(_app(repo, const GroupBuysScreen()));
+      await tester.pumpAndSettle();
+      expect(find.text('Toda semana'), findsOneWidget);
+    });
+
+    testWidgets('quem organizou para a repetição, e a pergunta do fechamento avisa da próxima rodada', (tester) async {
+      final repo = _FakeRepo(detail: GroupBuyDetail(groupBuy: _groupBuy(organizer: true, recurrence: GroupBuyRecurrence.weekly)));
+      await tester.pumpWidget(_app(repo, const GroupBuyDetailScreen(groupBuyId: 'g1')));
+      await tester.pumpAndSettle();
+
+      final close = find.text('Fechar a compra');
+      await tester.scrollUntilVisible(close, 200, scrollable: find.byType(Scrollable).first);
+      await tester.ensureVisible(close);
+      await tester.pumpAndSettle();
+      await tester.tap(close);
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: find.byType(AlertDialog), matching: find.textContaining('a próxima abre com as mesmas condições')),
+        findsOneWidget,
+      );
+      await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextButton)));
+      await tester.pumpAndSettle();
+      expect(repo.calls, isNot(contains('confirm')));
+
+      final stop = find.text('Não se repete');
+      await tester.scrollUntilVisible(stop, -200, scrollable: find.byType(Scrollable).first);
+      await tester.ensureVisible(stop);
+      await tester.pumpAndSettle();
+      await tester.tap(stop);
+      await tester.pumpAndSettle();
+      expect(repo.calls, contains('recurrence:None'));
+    });
+
+    testWidgets('quem entrou vê a repetição, sem poder mudar', (tester) async {
+      final repo = _FakeRepo(detail: GroupBuyDetail(groupBuy: _groupBuy(mine: 2, recurrence: GroupBuyRecurrence.weekly)));
+      await tester.pumpWidget(_app(repo, const GroupBuyDetailScreen(groupBuyId: 'g1')));
+      await tester.pumpAndSettle();
+      expect(find.text('Toda semana'), findsOneWidget);
+      expect(find.byType(GroupBuyRecurrenceField), findsNothing);
+    });
+
+    testWidgets('a rodada fechada leva à próxima', (tester) async {
+      final closed = _groupBuy(mine: 2, status: 'Confirmed', joinable: false, recurrence: GroupBuyRecurrence.weekly, nextRoundId: 'g2');
+      final router = GoRouter(routes: [
+        GoRoute(path: '/', builder: (_, __) => const GroupBuyDetailScreen(groupBuyId: 'g1')),
+        GoRoute(path: '/group-buys/:id', builder: (_, state) => Text('rodada ${state.pathParameters['id']}')),
+      ]);
+      addTearDown(router.dispose);
+      await tester.pumpWidget(ProviderScope(
+        overrides: [groupBuysRepositoryProvider.overrideWithValue(_FakeRepo(detail: GroupBuyDetail(groupBuy: closed)))],
+        child: MaterialApp.router(
+          locale: const Locale('pt'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      final next = find.text('Ver a próxima rodada');
+      await tester.scrollUntilVisible(next, 200, scrollable: find.byType(Scrollable).first);
+      await tester.ensureVisible(next);
+      await tester.pumpAndSettle();
+      await tester.tap(next);
+      await tester.pumpAndSettle();
+      expect(find.text('rodada g2'), findsOneWidget);
+    });
   });
 }

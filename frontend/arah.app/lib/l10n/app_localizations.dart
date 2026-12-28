@@ -7312,6 +7312,54 @@ abstract class AppLocalizations {
   /// **'Escolha um prazo entre amanhã e 180 dias.'**
   String get groupBuyInvalidDeadline;
 
+  /// No description provided for @groupBuyRepeatLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'A compra se repete?'**
+  String get groupBuyRepeatLabel;
+
+  /// No description provided for @groupBuyRepeatNone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não se repete'**
+  String get groupBuyRepeatNone;
+
+  /// No description provided for @groupBuyRepeatWeekly.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toda semana'**
+  String get groupBuyRepeatWeekly;
+
+  /// No description provided for @groupBuyRepeatBiweekly.
+  ///
+  /// In pt, this message translates to:
+  /// **'A cada 2 semanas'**
+  String get groupBuyRepeatBiweekly;
+
+  /// No description provided for @groupBuyRepeatFourWeeks.
+  ///
+  /// In pt, this message translates to:
+  /// **'A cada 4 semanas'**
+  String get groupBuyRepeatFourWeeks;
+
+  /// No description provided for @groupBuyRepeatHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quando esta rodada fechar, a próxima abre com as mesmas condições. Quem entrou decide de novo se participa.'**
+  String get groupBuyRepeatHint;
+
+  /// No description provided for @groupBuyRepeatChangedMsg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Repetição atualizada.'**
+  String get groupBuyRepeatChangedMsg;
+
+  /// No description provided for @groupBuyNextRound.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver a próxima rodada'**
+  String get groupBuyNextRound;
+
   /// No description provided for @staysLead.
   ///
   /// In pt, this message translates to:

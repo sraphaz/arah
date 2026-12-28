@@ -126,6 +126,7 @@ class GroupBuysActions {
     required int goalQuantity,
     required List<GroupBuyTier> tiers,
     required DateTime deadline,
+    GroupBuyRecurrence recurrence = GroupBuyRecurrence.none,
   }) =>
       _after(_repo.create(
         territoryId: territoryId,
@@ -135,11 +136,14 @@ class GroupBuysActions {
         goalQuantity: goalQuantity,
         tiers: tiers,
         deadline: deadline,
+        recurrence: recurrence,
       ));
 
   Future<GroupBuyDetail> join(String id, int quantity) => _after(_repo.join(id, quantity));
 
   Future<GroupBuyDetail> leave(String id) => _after(_repo.leave(id));
+
+  Future<GroupBuyDetail> setRecurrence(String id, GroupBuyRecurrence recurrence) => _after(_repo.setRecurrence(id, recurrence));
 
   Future<GroupBuyDetail> confirm(String id) => _after(_repo.confirm(id));
 

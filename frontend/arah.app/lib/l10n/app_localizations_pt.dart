@@ -3900,6 +3900,30 @@ class AppLocalizationsPt extends AppLocalizations {
   String get groupBuyInvalidDeadline => 'Escolha um prazo entre amanhã e 180 dias.';
 
   @override
+  String get groupBuyRepeatLabel => 'A compra se repete?';
+
+  @override
+  String get groupBuyRepeatNone => 'Não se repete';
+
+  @override
+  String get groupBuyRepeatWeekly => 'Toda semana';
+
+  @override
+  String get groupBuyRepeatBiweekly => 'A cada 2 semanas';
+
+  @override
+  String get groupBuyRepeatFourWeeks => 'A cada 4 semanas';
+
+  @override
+  String get groupBuyRepeatHint => 'Quando esta rodada fechar, a próxima abre com as mesmas condições. Quem entrou decide de novo se participa.';
+
+  @override
+  String get groupBuyRepeatChangedMsg => 'Repetição atualizada.';
+
+  @override
+  String get groupBuyNextRound => 'Ver a próxima rodada';
+
+  @override
   String get staysLead => 'Estadias com quem é do território. Você pede, quem hospeda aprova, e o pagamento é combinado direto com essa pessoa.';
 
   @override

@@ -42,9 +42,10 @@ public sealed class GroupBuyNotificationHandler : IEventHandler<GroupBuyNotifica
                 "groupbuy.goal", "A meta foi alcançada", $"\"{appEvent.Title}\" chegou à meta. Você já pode fechar a compra."),
             GroupBuyNotificationKind.Confirmed => (
                 "groupbuy.confirmed", "Compra coletiva fechada",
-                appEvent.PriceLabel is null
+                (appEvent.PriceLabel is null
                     ? $"\"{appEvent.Title}\" foi fechada. Combine o pagamento e a entrega com quem organizou."
-                    : $"\"{appEvent.Title}\" foi fechada a {appEvent.PriceLabel} por unidade. Combine o pagamento e a entrega com quem organizou."),
+                    : $"\"{appEvent.Title}\" foi fechada a {appEvent.PriceLabel} por unidade. Combine o pagamento e a entrega com quem organizou.")
+                + (appEvent.NextRoundOpened ? " A próxima rodada já está aberta: entre de novo se quiser participar." : string.Empty)),
             _ => (
                 "groupbuy.cancelled", "Compra coletiva cancelada", $"\"{appEvent.Title}\" foi cancelada por quem organizou.")
         };

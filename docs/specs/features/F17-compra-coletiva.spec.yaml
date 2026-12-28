@@ -1,5 +1,5 @@
 id: F17-compra-coletiva
-version: "1.0.0"
+version: "1.1.0"
 title: "FASE17 — Compra coletiva (quanto mais gente entra, menor o preço)"
 owner: backend
 status: active
@@ -10,7 +10,8 @@ intent: |
   os membros do território entram com a quantidade que querem e acompanham a faixa alcançada.
   Quem organizou fecha ou cancela e todos que entraram são avisados. O pagamento é combinado
   em reais com quem organizou — não depende da moeda territorial (FASE22), que entra depois
-  como opção. Catálogo de produtores, agenda recorrente, votação e entregas ficam para depois.
+  como opção. A compra pode se repetir: ao fechar uma rodada, a próxima abre com as mesmas
+  condições. Catálogo de produtores, votação e entregas ficam para depois.
 
 acceptance:
   - id: AC-F17-1
@@ -48,6 +49,21 @@ acceptance:
     then: "a lista de abertas some com quem a pessoa bloqueou antes de paginar, e a página seguinte continua certa"
     status: covered
     covered_by: "FullyQualifiedName~GroupBuyServiceTests.List_HidesBlockedOrganizers_BeforePaging"
+  - id: AC-F17-9
+    when: "Quando quem organizou fecha uma rodada de uma compra que se repete (toda semana, a cada 2 ou a cada 4 semanas)"
+    then: "a próxima abre junto, com as mesmas condições, sem ninguém dentro e com o prazo no mesmo dia da semana; fechada com atraso, pula os prazos com menos de 2 dias para entrar; o aviso do fechamento diz que ela abriu e a rodada fechada aponta para ela; fechar duas vezes ao mesmo tempo abre uma só"
+    status: covered
+    covered_by: "FullyQualifiedName~GroupBuyNextRoundTests|FullyQualifiedName~GroupBuyServiceTests.Confirm_OfARecurringBuy_OpensTheNextRoundEmpty_AndSaysSoInTheSameNotice|FullyQualifiedName~PostgresGroupBuyRepositoryTests.ClosingTwiceAtOnce_OpensOneNextRound|FullyQualifiedName~PostgresGroupBuyRepositoryTests.ClosingTheNextRoundAndTheNotice_AreSavedTogether_OrNotAtAll"
+  - id: AC-F17-10
+    when: "Quando alguém tenta mudar ou parar a repetição"
+    then: "só quem organizou consegue, com a rodada aberta: 403 para os outros, 409 depois de fechada, 400 para repetição desconhecida; vale a repetição gravada no instante do fechamento"
+    status: covered
+    covered_by: "FullyQualifiedName~GroupBuyServiceTests.OnlyTheOrganizer_ChangesHowItRepeats_AndOnlyWhileOpen|FullyQualifiedName~GroupBuysApiTests.UnknownRecurrence_Returns400_WithTheOptions|FullyQualifiedName~GroupBuysApiTests.ConfirmingARecurringBuy_LinksTheNextRound_WhereTheOrganizerCanStopIt|FullyQualifiedName~PostgresGroupBuyRepositoryTests.StoppingTheRecurrence_JustBeforeClosing_Counts"
+  - id: AC-F17-11
+    when: "Quando a rodada termina sem ter o que repetir (compra sem repetição, cancelada, ou fechada por quem já não é morador)"
+    then: "nenhuma rodada nova abre; a residência é conferida ao receber o pedido de fechar, como ao abrir uma compra"
+    status: covered
+    covered_by: "FullyQualifiedName~GroupBuyServiceTests.NoNextRound_WhenItDoesNotRepeat_WasCancelled_OrTheOrganizerIsNoLongerResident"
 
 harness:
   commands:
@@ -62,6 +78,9 @@ links:
   tests:
     - "FullyQualifiedName~GroupBuyServiceTests"
     - "FullyQualifiedName~GroupBuysApiTests"
+    - "FullyQualifiedName~GroupBuyNextRoundTests"
+    # Num Postgres de verdade: rodam no passo "Testes com Postgres" do CI
+    - "FullyQualifiedName~PostgresGroupBuyRepositoryTests"
     # App (fora do harness, que não tem Flutter; roda no job Flutter do CI)
     - "frontend/arah.app/test/features/group_buys/group_buys_test.dart"
 

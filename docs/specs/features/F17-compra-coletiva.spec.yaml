@@ -1,5 +1,5 @@
 id: F17-compra-coletiva
-version: "1.1.0"
+version: "1.2.0"
 title: "FASE17 — Compra coletiva (quanto mais gente entra, menor o preço)"
 owner: backend
 status: active
@@ -11,7 +11,8 @@ intent: |
   Quem organizou fecha ou cancela e todos que entraram são avisados. O pagamento é combinado
   em reais com quem organizou — não depende da moeda territorial (FASE22), que entra depois
   como opção. A compra pode se repetir: ao fechar uma rodada, a próxima abre com as mesmas
-  condições. Catálogo de produtores, votação e entregas ficam para depois.
+  condições, e quem entrou vota no que vem nela. Catálogo de produtores e entregas ficam para
+  depois.
 
 acceptance:
   - id: AC-F17-1
@@ -69,6 +70,16 @@ acceptance:
     then: "ao abrir uma compra dá para dizer que ela se repete; a lista e o detalhe mostram de quanto em quanto tempo; só quem organizou muda ou para, no detalhe; a pergunta do fechamento avisa que a próxima rodada vai abrir; a rodada fechada leva à próxima"
     status: manual
     evidence: "frontend/arah.app/test/features/group_buys/group_buys_test.dart, grupo AC-F17-12 (flutter test no job Flutter app; o harness desta spec roda só dotnet); prints 32 e 33 das jornadas"
+  - id: AC-F17-13
+    when: "Quando alguém diz o que pode vir na próxima rodada"
+    then: "só quem organizou consegue (403 para os outros), com a rodada aberta e numa compra que se repete (409 fora disso); de 2 a 10 itens diferentes, com até 60 letras; lista vazia tira a votação; mudar a lista mantém os votos nos itens que ficam"
+    status: covered
+    covered_by: "FullyQualifiedName~GroupBuyServiceTests.OnlyTheOrganizer_AsksWhatComesNext_WhileOpenAndRepeating|FullyQualifiedName~GroupBuyItemsTests|FullyQualifiedName~GroupBuysApiTests.VotingOnTheNextItems_ShowsCountsAndMyChoices_AndTheNextRoundBringsThem|FullyQualifiedName~PostgresGroupBuyRepositoryTests.WithoutRecurrence_OptionsCanOnlyBeCleared"
+  - id: AC-F17-14
+    when: "Quando quem entrou vota"
+    then: "marca quantos itens quiser, com a compra aberta e no prazo; vale a última escolha, mudar a quantidade não perde o voto e sair da compra o tira; todos veem só a contagem; ao fechar, a próxima rodada vem com os itens que pelo menos metade de quem votou escolheu ou, se nenhum chegar lá, com os mais votados; sem votos, com os da rodada atual"
+    status: covered
+    covered_by: "FullyQualifiedName~GroupBuyItemsTests|FullyQualifiedName~GroupBuyServiceTests.WhoJoined_Votes_ChangesQuantityWithoutLosingTheVote_AndTheChosenItemsComeNext|FullyQualifiedName~PostgresGroupBuyRepositoryTests.VotesAreKept_WhenTheQuantityChanges_AndDecideTheNextRound"
 
 harness:
   commands:
@@ -84,6 +95,7 @@ links:
     - "FullyQualifiedName~GroupBuyServiceTests"
     - "FullyQualifiedName~GroupBuysApiTests"
     - "FullyQualifiedName~GroupBuyNextRoundTests"
+    - "FullyQualifiedName~GroupBuyItemsTests"
     # Num Postgres de verdade: rodam no passo "Testes com Postgres" do CI
     - "FullyQualifiedName~PostgresGroupBuyRepositoryTests"
     # App (fora do harness, que não tem Flutter; roda no job Flutter do CI)

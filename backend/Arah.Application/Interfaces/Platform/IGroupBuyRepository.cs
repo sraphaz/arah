@@ -73,7 +73,16 @@ public interface IGroupBuyRepository
     /// <summary>Muda a repetição, só se a compra estiver aberta. Devolve se gravou.</summary>
     Task<bool> TrySetRecurrenceAsync(Guid groupBuyId, GroupBuyRecurrence recurrence, DateTime nowUtc, CancellationToken cancellationToken);
 
-    /// <summary>Entra ou muda a quantidade, só se a compra estiver aberta e no prazo. Devolve se gravou.</summary>
+    /// <summary>
+    /// Muda as opções da próxima rodada, só se a compra estiver aberta e se repetir (lista vazia vale
+    /// sempre que estiver aberta). Devolve se gravou.
+    /// </summary>
+    Task<bool> TrySetNextItemOptionsAsync(Guid groupBuyId, IReadOnlyList<string> options, DateTime nowUtc, CancellationToken cancellationToken);
+
+    /// <summary>Grava o voto de quem já entrou, só se a compra estiver aberta e no prazo. Devolve se gravou.</summary>
+    Task<bool> TrySetNextItemVotesAsync(Guid groupBuyId, Guid userId, IReadOnlyList<string> votes, DateTime nowUtc, CancellationToken cancellationToken);
+
+    /// <summary>Entra ou muda a quantidade (o voto que já existe fica), só se a compra estiver aberta e no prazo. Devolve se gravou.</summary>
     Task<bool> TryUpsertParticipantAsync(GroupBuyParticipant participant, DateTime nowUtc, CancellationToken cancellationToken);
 
     /// <summary>

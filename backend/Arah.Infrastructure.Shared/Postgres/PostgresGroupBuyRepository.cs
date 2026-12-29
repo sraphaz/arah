@@ -1,4 +1,5 @@
-﻿using Arah.Application.Interfaces;
+﻿using System.Text.Json;
+using Arah.Application.Interfaces;
 using Arah.Application.Models;
 using Arah.Domain.GroupBuys;
 using Microsoft.EntityFrameworkCore;
@@ -156,9 +157,9 @@ public sealed class PostgresGroupBuyRepository : IGroupBuyRepository
         return _dbContext.Database.ExecuteSqlInterpolatedAsync(
             $"""
             INSERT INTO group_buys ("Id", "TerritoryId", "OrganizerUserId", "Title", "Description", "Unit", "GoalQuantity",
-                "TiersJson", "DeadlineUtc", "Status", "Recurrence", "CreatedAtUtc", "UpdatedAtUtc")
+                "TiersJson", "DeadlineUtc", "Status", "Recurrence", "ItemsJson", "NextItemOptionsJson", "CreatedAtUtc", "UpdatedAtUtc")
             VALUES ({r.Id}, {r.TerritoryId}, {r.OrganizerUserId}, {r.Title}, {r.Description}, {r.Unit}, {r.GoalQuantity},
-                {r.TiersJson}, {r.DeadlineUtc}, {(int)r.Status}, {(int)r.Recurrence}, {r.CreatedAtUtc}, {r.UpdatedAtUtc})
+                {r.TiersJson}, {r.DeadlineUtc}, {(int)r.Status}, {(int)r.Recurrence}, {r.ItemsJson}, {r.NextItemOptionsJson}, {r.CreatedAtUtc}, {r.UpdatedAtUtc})
             """,
             cancellationToken);
     }
@@ -175,6 +176,45 @@ public sealed class PostgresGroupBuyRepository : IGroupBuyRepository
             .ExecuteUpdateAsync(
                 set => set.SetProperty(g => g.Recurrence, recurrence).SetProperty(g => g.UpdatedAtUtc, nowUtc),
                 cancellationToken);
+        return updated == 1;
+    }
+
+    public async Task<bool> TrySetNextItemOptionsAsync(
+        Guid groupBuyId,
+        IReadOnlyList<string> options,
+        DateTime nowUtc,
+        CancellationToken cancellationToken)
+    {
+        var (json, clearing) = (JsonSerializer.Serialize(options), options.Count == 0);
+        var updated = await _dbContext.GroupBuys
+            .Where(g => g.Id == groupBuyId && g.Status == GroupBuyStatus.Open && (clearing || g.Recurrence != GroupBuyRecurrence.None))
+            .ExecuteUpdateAsync(
+                set => set.SetProperty(g => g.NextItemOptionsJson, json).SetProperty(g => g.UpdatedAtUtc, nowUtc),
+                cancellationToken);
+        return updated == 1;
+    }
+
+    public async Task<bool> TrySetNextItemVotesAsync(
+        Guid groupBuyId,
+        Guid userId,
+        IReadOnlyList<string> votes,
+        DateTime nowUtc,
+        CancellationToken cancellationToken)
+    {
+        // Mesma trava da compra: votar e fechar nunca se cruzam.
+        var json = JsonSerializer.Serialize(votes);
+        var updated = await _dbContext.Database.ExecuteSqlInterpolatedAsync(
+            $"""
+            WITH open_buy AS (
+                SELECT g."Id" FROM group_buys g
+                WHERE g."Id" = {groupBuyId} AND g."Status" = {(int)GroupBuyStatus.Open} AND g."DeadlineUtc" > {nowUtc}
+                FOR UPDATE)
+            UPDATE group_buy_participants p
+            SET "NextItemVotesJson" = {json}, "UpdatedAtUtc" = {nowUtc}
+            FROM open_buy
+            WHERE p."GroupBuyId" = open_buy."Id" AND p."UserId" = {userId}
+            """,
+            cancellationToken);
         return updated == 1;
     }
 

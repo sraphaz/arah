@@ -556,6 +556,8 @@ public static class BffJourneyRegistry
                 new("{groupBuyId}/participation", "PUT", "Entra ou muda a quantidade: quantity. 409 se fechou ou passou do prazo."),
                 new("{groupBuyId}/participation", "DELETE", "Sai da compra (aberta e no prazo)."),
                 new("{groupBuyId}/recurrence", "PUT", "Muda ou para a repetição (quem organizou, com a rodada aberta): recurrence."),
+                new("{groupBuyId}/next-items", "PUT", "Diz o que pode vir na próxima rodada, para quem entrou votar (quem organizou, numa compra que se repete): items, de 2 a 10 nomes; vazio tira a votação."),
+                new("{groupBuyId}/next-items/vote", "PUT", "Escolhe o que quer na próxima rodada (quem entrou): items, entre as opções de nextItems; vazio tira o voto."),
                 new("{groupBuyId}/confirm", "POST", "Fecha a compra (quem organizou); quem entrou é avisado com o preço. Se ela se repete, a próxima rodada abre e vem em nextRoundId."),
                 new("{groupBuyId}/cancel", "POST", "Cancela a compra (quem organizou); quem entrou é avisado.")
             },

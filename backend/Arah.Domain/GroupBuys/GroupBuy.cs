@@ -55,7 +55,9 @@ public sealed class GroupBuy
         DateTime createdAtUtc,
         DateTime updatedAtUtc,
         GroupBuyRecurrence recurrence = GroupBuyRecurrence.None,
-        Guid? nextRoundId = null)
+        Guid? nextRoundId = null,
+        IReadOnlyList<string>? items = null,
+        IReadOnlyList<string>? nextItemOptions = null)
     {
         if (id == Guid.Empty) throw new ArgumentException("Id is required.", nameof(id));
         if (territoryId == Guid.Empty) throw new ArgumentException("Territory is required.", nameof(territoryId));
@@ -104,6 +106,8 @@ public sealed class GroupBuy
         UpdatedAtUtc = updatedAtUtc;
         Recurrence = recurrence;
         NextRoundId = nextRoundId;
+        Items = items ?? Array.Empty<string>();
+        NextItemOptions = nextItemOptions ?? Array.Empty<string>();
     }
 
     public Guid Id { get; }
@@ -133,6 +137,15 @@ public sealed class GroupBuy
 
     /// <summary>A rodada aberta quando esta foi fechada (null se não abriu nenhuma).</summary>
     public Guid? NextRoundId { get; private set; }
+
+    /// <summary>O que vem nesta rodada, escolhido na votação da anterior (vazia se não houve).</summary>
+    public IReadOnlyList<string> Items { get; }
+
+    /// <summary>O que pode vir na próxima rodada, para quem entrou votar (vazia se não há votação).</summary>
+    public IReadOnlyList<string> NextItemOptions { get; private set; }
+
+    /// <summary>Quem entrou pode votar: há opções e a compra vai se repetir.</summary>
+    public bool HasNextItemsVote => Recurrence != GroupBuyRecurrence.None && NextItemOptions.Count > 0;
 
     /// <summary>Aceita adesões: aberta e dentro do prazo.</summary>
     public bool IsJoinable(DateTime nowUtc) => Status == GroupBuyStatus.Open && nowUtc < DeadlineUtc;
@@ -173,11 +186,28 @@ public sealed class GroupBuy
     }
 
     /// <summary>
+    /// Muda as opções da próxima rodada, ou tira a votação (lista vazia), com a rodada aberta. Só há o que
+    /// votar numa compra que se repete. Devolve se mudou.
+    /// </summary>
+    public bool TrySetNextItemOptions(IReadOnlyList<string> options, DateTime nowUtc)
+    {
+        if (Status != GroupBuyStatus.Open || (options.Count > 0 && Recurrence == GroupBuyRecurrence.None))
+        {
+            return false;
+        }
+
+        NextItemOptions = options;
+        UpdatedAtUtc = nowUtc;
+        return true;
+    }
+
+    /// <summary>
     /// A próxima rodada, com as mesmas condições, sem ninguém dentro e com o prazo no mesmo dia da semana e hora.
     /// Se esta foi fechada com atraso, pula os prazos que deixariam menos de <see cref="MinNextRoundWindow"/>
-    /// para entrar. Null se a compra não se repete.
+    /// para entrar. Vem com os itens que <paramref name="participants"/> escolheram; sem votos, com os desta.
+    /// Null se a compra não se repete.
     /// </summary>
-    public GroupBuy? NextRound(Guid id, DateTime nowUtc)
+    public GroupBuy? NextRound(Guid id, DateTime nowUtc, IReadOnlyList<GroupBuyParticipant> participants)
     {
         if (Recurrence == GroupBuyRecurrence.None)
         {
@@ -191,8 +221,9 @@ public sealed class GroupBuy
             deadline += interval;
         }
 
+        var chosen = GroupBuyItems.Choose(NextItemOptions, participants);
         return new GroupBuy(id, TerritoryId, OrganizerUserId, Title, Description, Unit, GoalQuantity, Tiers, deadline,
-            GroupBuyStatus.Open, nowUtc, nowUtc, Recurrence);
+            GroupBuyStatus.Open, nowUtc, nowUtc, Recurrence, items: chosen.Count > 0 ? chosen : Items, nextItemOptions: NextItemOptions);
     }
 
     /// <summary>Guarda qual rodada abriu depois desta.</summary>
@@ -203,4 +234,7 @@ public sealed class GroupBuy
 public sealed record GroupBuyParticipant(Guid GroupBuyId, Guid UserId, int Quantity, DateTime JoinedAtUtc, DateTime UpdatedAtUtc)
 {
     public const int MaxQuantity = 1000;
+
+    /// <summary>O que a pessoa quer na próxima rodada (vazia se não votou).</summary>
+    public IReadOnlyList<string> NextItemVotes { get; init; } = Array.Empty<string>();
 }

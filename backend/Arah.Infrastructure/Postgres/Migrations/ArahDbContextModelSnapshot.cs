@@ -1243,6 +1243,9 @@ namespace Arah.Infrastructure.Postgres.Migrations
                     b.Property<DateTime>("JoinedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("NextItemVotesJson")
+                        .HasColumnType("text");
+
                     b.Property<int>("Quantity")
                         .HasColumnType("integer");
 
@@ -1275,6 +1278,14 @@ namespace Arah.Infrastructure.Postgres.Migrations
 
                     b.Property<int>("GoalQuantity")
                         .HasColumnType("integer");
+
+                    b.Property<string>("ItemsJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("NextItemOptionsJson")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<Guid?>("NextRoundId")
                         .HasColumnType("uuid");

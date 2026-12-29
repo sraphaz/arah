@@ -115,6 +115,40 @@ public sealed class InMemoryGroupBuyRepository : IGroupBuyRepository
         }
     }
 
+    public Task<bool> TrySetNextItemOptionsAsync(
+        Guid groupBuyId,
+        IReadOnlyList<string> options,
+        DateTime nowUtc,
+        CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            var groupBuy = _store.GroupBuys.FirstOrDefault(g => g.Id == groupBuyId);
+            return Task.FromResult(groupBuy is not null && groupBuy.TrySetNextItemOptions(options, nowUtc));
+        }
+    }
+
+    public Task<bool> TrySetNextItemVotesAsync(
+        Guid groupBuyId,
+        Guid userId,
+        IReadOnlyList<string> votes,
+        DateTime nowUtc,
+        CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            var groupBuy = _store.GroupBuys.FirstOrDefault(g => g.Id == groupBuyId);
+            var index = _store.GroupBuyParticipants.FindIndex(p => p.GroupBuyId == groupBuyId && p.UserId == userId);
+            if (groupBuy is null || !groupBuy.IsJoinable(nowUtc) || index < 0)
+            {
+                return Task.FromResult(false);
+            }
+
+            _store.GroupBuyParticipants[index] = _store.GroupBuyParticipants[index] with { NextItemVotes = votes, UpdatedAtUtc = nowUtc };
+            return Task.FromResult(true);
+        }
+    }
+
     public Task<bool> TryUpsertParticipantAsync(GroupBuyParticipant participant, DateTime nowUtc, CancellationToken cancellationToken)
     {
         lock (Gate)
@@ -125,8 +159,10 @@ public sealed class InMemoryGroupBuyRepository : IGroupBuyRepository
                 return Task.FromResult(false);
             }
 
+            var votes = _store.GroupBuyParticipants
+                .FirstOrDefault(p => p.GroupBuyId == participant.GroupBuyId && p.UserId == participant.UserId)?.NextItemVotes;
             _store.GroupBuyParticipants.RemoveAll(p => p.GroupBuyId == participant.GroupBuyId && p.UserId == participant.UserId);
-            _store.GroupBuyParticipants.Add(participant);
+            _store.GroupBuyParticipants.Add(participant with { NextItemVotes = votes ?? participant.NextItemVotes });
             return Task.FromResult(true);
         }
     }

@@ -100,6 +100,36 @@ public sealed class GroupBuysApiTests
         Assert.Equal((next.Id, "None"), (stopped.Id, stopped.Recurrence));
     }
 
+    // AC-F17-13 e AC-F17-14
+    [Fact]
+    public async Task VotingOnTheNextItems_ShowsCountsAndMyChoices_AndTheNextRoundBringsThem()
+    {
+        using var factory = new ApiFactory();
+        using var client = factory.CreateClient();
+        var territoryId = Guid.NewGuid();
+        await JoinAsResidentAsync(factory, client, territoryId, "group-buy-voter");
+        var created = await client.PostAsJsonAsync("api/v1/group-buys", new CreateGroupBuyRequest(
+            territoryId, "Cesta de hortaliças", null, "cestas", 30, new[] { new GroupBuyTierDto(10, 4_000) }, DateTime.UtcNow.AddDays(5), "Weekly"));
+        var path = $"api/v1/group-buys/{(await created.Content.ReadFromJsonAsync<GroupBuyDetailResponse>())!.GroupBuy.Id}";
+        await client.PutAsJsonAsync($"{path}/participation", new JoinGroupBuyRequest(2));
+
+        var missing = await client.PutAsJsonAsync($"{path}/next-items", new GroupBuyItemsRequest(null));
+        var asked = await client.PutAsJsonAsync($"{path}/next-items", new GroupBuyItemsRequest(new[] { "Pão", "Mel" }));
+        var unknown = await client.PutAsJsonAsync($"{path}/next-items/vote", new GroupBuyItemsRequest(new[] { "Queijo" }));
+        var vote = await client.PutAsJsonAsync($"{path}/next-items/vote", new GroupBuyItemsRequest(new[] { "Mel" }));
+        var voted = (await vote.Content.ReadFromJsonAsync<GroupBuyDetailResponse>())!.GroupBuy;
+        var confirm = await client.PostAsync($"{path}/confirm", null);
+        var closed = (await confirm.Content.ReadFromJsonAsync<GroupBuyDetailResponse>())!.GroupBuy;
+        var next = (await client.GetFromJsonAsync<GroupBuyDetailResponse>($"api/v1/group-buys/{closed.NextRoundId}"))!.GroupBuy;
+
+        Assert.Equal(HttpStatusCode.BadRequest, missing.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, asked.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, unknown.StatusCode);
+        Assert.Equal(new[] { new GroupBuyNextItemResponse("Pão", 0, false), new GroupBuyNextItemResponse("Mel", 1, true) }, voted.NextItems!.Options);
+        Assert.Equal(1, voted.NextItems.VoterCount);
+        Assert.Equal(new[] { "Mel" }, next.Items);
+    }
+
     private static async Task JoinAsResidentAsync(ApiFactory factory, HttpClient client, Guid territoryId, string externalId)
     {
         var login = await AuthTestHelper.LoginAndGetResponseAsync(client, "google", externalId);

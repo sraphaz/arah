@@ -269,6 +269,8 @@ public static class SharedMappers
         Status = groupBuy.Status,
         Recurrence = groupBuy.Recurrence,
         NextRoundId = groupBuy.NextRoundId,
+        ItemsJson = JsonSerializer.Serialize(groupBuy.Items),
+        NextItemOptionsJson = JsonSerializer.Serialize(groupBuy.NextItemOptions),
         CreatedAtUtc = groupBuy.CreatedAtUtc,
         UpdatedAtUtc = groupBuy.UpdatedAtUtc
     };
@@ -278,10 +280,16 @@ public static class SharedMappers
             record.GoalQuantity,
             JsonSerializer.Deserialize<List<GroupBuyTier>>(record.TiersJson, GroupBuyTierJson) ?? new List<GroupBuyTier>(),
             DateTime.SpecifyKind(record.DeadlineUtc, DateTimeKind.Utc), record.Status, record.CreatedAtUtc, record.UpdatedAtUtc,
-            record.Recurrence, record.NextRoundId);
+            record.Recurrence, record.NextRoundId, Names(record.ItemsJson), Names(record.NextItemOptionsJson));
 
     public static GroupBuyParticipant ToDomain(this GroupBuyParticipantRecord record) =>
-        new(record.GroupBuyId, record.UserId, record.Quantity, record.JoinedAtUtc, record.UpdatedAtUtc);
+        new(record.GroupBuyId, record.UserId, record.Quantity, record.JoinedAtUtc, record.UpdatedAtUtc)
+        {
+            NextItemVotes = Names(record.NextItemVotesJson)
+        };
+
+    private static IReadOnlyList<string> Names(string? json) =>
+        json is null ? Array.Empty<string>() : JsonSerializer.Deserialize<List<string>>(json) ?? new List<string>();
 
     public static DemandRecord ToRecord(this Demand demand) => new()
     {

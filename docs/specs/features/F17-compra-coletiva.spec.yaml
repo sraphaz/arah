@@ -1,5 +1,5 @@
 id: F17-compra-coletiva
-version: "1.2.0"
+version: "1.3.0"
 title: "FASE17 — Compra coletiva (quanto mais gente entra, menor o preço)"
 owner: backend
 status: active
@@ -11,8 +11,8 @@ intent: |
   Quem organizou fecha ou cancela e todos que entraram são avisados. O pagamento é combinado
   em reais com quem organizou — não depende da moeda territorial (FASE22), que entra depois
   como opção. A compra pode se repetir: ao fechar uma rodada, a próxima abre com as mesmas
-  condições, e quem entrou vota no que vem nela. Catálogo de produtores e entregas ficam para
-  depois.
+  condições, e quem entrou vota no que vem nela. Quem organiza diz onde e quando retirar. Catálogo
+  de produtores e entrega em rota ficam para depois.
 
 acceptance:
   - id: AC-F17-1
@@ -85,6 +85,16 @@ acceptance:
     then: "quem organizou uma compra que se repete abre, muda ou tira a votação do que vem na próxima rodada; quem entrou marca e desmarca itens; quem não entrou vê a contagem e é convidado a entrar; o detalhe diz o que vem na rodada"
     status: manual
     evidence: "frontend/arah.app/test/features/group_buys/group_buys_test.dart, grupo AC-F17-15 (flutter test no job Flutter app; o harness desta spec roda só dotnet); prints 33, 36 e 37 das jornadas"
+  - id: AC-F17-16
+    when: "Quando quem organizou diz onde e quando retirar (até 160 letras)"
+    then: "só ele e quem entrou veem; a próxima rodada abre com o mesmo texto; excluir a conta de quem organizou apaga o texto de todas as compras dele"
+    status: covered
+    covered_by: "FullyQualifiedName~GroupBuyServiceTests.Pickup_IsSeenOnlyByWhoOrganizedAndWhoJoined_AndGoesToTheNextRound|FullyQualifiedName~PostgresGroupBuyRepositoryTests.Pickup_GoesToTheNextRound_ChangesAfterClosing_AndLeavesWithTheAccount"
+  - id: AC-F17-17
+    when: "Quando quem organizou muda a retirada"
+    then: "pode com a compra aberta ou fechada (403 para os outros, 409 na cancelada); com ela fechada, quem entrou é avisado, sem o local no aviso; texto igual ou vazio não avisa"
+    status: covered
+    covered_by: "FullyQualifiedName~GroupBuyServiceTests.OnlyTheOrganizer_ChangesThePickup_AndOnceClosedWhoJoinedIsTold|FullyQualifiedName~GroupBuysApiTests.Pickup_IsSetByTheOrganizer_AndComesInTheDetail"
 
 harness:
   commands:

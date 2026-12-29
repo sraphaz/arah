@@ -32,6 +32,9 @@ public sealed record GroupBuyClosing(
     IReadOnlyList<GroupBuyParticipant> Participants,
     OutboxMessage? MessageToEnqueue);
 
+/// <summary>Mudança da retirada: se gravou e o aviso que falta enfileirar (null quando já foi gravado junto ou não há).</summary>
+public sealed record GroupBuyPickupChange(bool Saved, OutboxMessage? MessageToEnqueue);
+
 /// <summary>
 /// Compras coletivas do território e as adesões. Entrar, sair e mudar o status são
 /// operações condicionais e atômicas: entrar e sair só valem com a compra aberta e no
@@ -72,6 +75,21 @@ public interface IGroupBuyRepository
 
     /// <summary>Muda a repetição, só se a compra estiver aberta. Devolve se gravou.</summary>
     Task<bool> TrySetRecurrenceAsync(Guid groupBuyId, GroupBuyRecurrence recurrence, DateTime nowUtc, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Muda ou tira (null) a retirada, só se a compra não estiver cancelada, e grava junto o aviso que
+    /// <paramref name="buildNotice"/> devolve: um não fica sem o outro. A função recebe a compra travada, ainda com a
+    /// retirada anterior, e quem entrou.
+    /// </summary>
+    Task<GroupBuyPickupChange> TrySetPickupAsync(
+        Guid groupBuyId,
+        string? pickup,
+        DateTime nowUtc,
+        Func<GroupBuy, IReadOnlyList<GroupBuyParticipant>, OutboxMessage?> buildNotice,
+        CancellationToken cancellationToken);
+
+    /// <summary>Apaga a retirada de todas as compras que a pessoa organizou, em qualquer andamento (exclusão de conta).</summary>
+    Task ClearPickupsByOrganizerAsync(Guid organizerUserId, CancellationToken cancellationToken);
 
     /// <summary>
     /// Muda as opções da próxima rodada, só se a compra estiver aberta e se repetir (lista vazia vale

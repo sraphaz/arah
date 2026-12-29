@@ -115,6 +115,37 @@ public sealed class InMemoryGroupBuyRepository : IGroupBuyRepository
         }
     }
 
+    public Task<GroupBuyPickupChange> TrySetPickupAsync(
+        Guid groupBuyId,
+        string? pickup,
+        DateTime nowUtc,
+        Func<GroupBuy, IReadOnlyList<GroupBuyParticipant>, OutboxMessage?> buildNotice,
+        CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            var groupBuy = _store.GroupBuys.FirstOrDefault(g => g.Id == groupBuyId);
+            if (groupBuy is null || groupBuy.Status == GroupBuyStatus.Cancelled)
+            {
+                return Task.FromResult(new GroupBuyPickupChange(false, null));
+            }
+
+            // Sem outbox neste repositório: o serviço enfileira o aviso.
+            var notice = buildNotice(groupBuy, _store.GroupBuyParticipants.Where(p => p.GroupBuyId == groupBuyId).ToList());
+            return Task.FromResult(new GroupBuyPickupChange(groupBuy.TrySetPickup(pickup, nowUtc), notice));
+        }
+    }
+
+    public Task ClearPickupsByOrganizerAsync(Guid organizerUserId, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            _store.GroupBuys.Where(g => g.OrganizerUserId == organizerUserId).ToList().ForEach(g => g.ClearPickup());
+        }
+
+        return Task.CompletedTask;
+    }
+
     public Task<bool> TrySetNextItemOptionsAsync(
         Guid groupBuyId,
         IReadOnlyList<string> options,

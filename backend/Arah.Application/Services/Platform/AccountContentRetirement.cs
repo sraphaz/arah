@@ -217,6 +217,8 @@ public sealed class AccountContentRetirement
 
         // O que a pessoa votou para as próximas compras sai de todas as rodadas, também das que já fecharam.
         await _groupBuyRepository.ClearNextItemVotesAsync(userId, ct);
+        // O local de retirada pode ser a casa de quem organizou.
+        await _groupBuyRepository.ClearPickupsByOrganizerAsync(userId, ct);
 
         // Ofertas que a pessoa fez nos pedidos dos outros e ainda esperam resposta.
         var offers = await AllAsync((skip, take) => _demandRepository.ListOffersByUserAsync(userId, skip, take, ct));

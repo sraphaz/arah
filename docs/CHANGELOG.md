@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Compra coletiva: onde e quando retirar, na API (FASE17) (2026-12-29)
+
+- Quem organiza diz onde e quando retirar (`pickup`, até 160 letras) ao abrir a compra ou depois, também com ela fechada (`PUT group-buys/{id}/pickup`). Só quem organizou e quem entrou veem.
+- Com a compra fechada, quem entrou é avisado quando a retirada é informada ou muda (`groupbuy.pickup`). O aviso não traz o local. A próxima rodada abre com o mesmo texto.
+- Migração `AddGroupBuyPickup`: uma coluna opcional. Entra na exportação de dados e sai quando quem organizou exclui a conta.
+
 ### Adicionado — Compra coletiva: votação do que vem na próxima rodada, no app (FASE17) (2026-12-29)
 
 - No detalhe de uma compra que se repete, quem organiza toca em "Perguntar o que vem na próxima" e escreve os itens, um por linha. Pode mudar a lista ou tirar a votação.

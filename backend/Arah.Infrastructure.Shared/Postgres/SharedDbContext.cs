@@ -455,6 +455,7 @@ public sealed class SharedDbContext : DbContext
             entity.Property(g => g.TiersJson).IsRequired();
             entity.Property(g => g.ItemsJson).IsRequired();
             entity.Property(g => g.NextItemOptionsJson).IsRequired();
+            entity.Property(g => g.Pickup).HasMaxLength(160);
             entity.Property(g => g.DeadlineUtc).HasColumnType("timestamp with time zone");
             entity.Property(g => g.CreatedAtUtc).HasColumnType("timestamp with time zone");
             entity.Property(g => g.UpdatedAtUtc).HasColumnType("timestamp with time zone");

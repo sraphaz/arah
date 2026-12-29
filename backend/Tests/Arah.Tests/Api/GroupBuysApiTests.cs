@@ -130,6 +130,29 @@ public sealed class GroupBuysApiTests
         Assert.Equal(new[] { "Mel" }, next.Items);
     }
 
+    // AC-F17-17
+    [Fact]
+    public async Task Pickup_IsSetByTheOrganizer_AndComesInTheDetail()
+    {
+        using var factory = new ApiFactory();
+        using var client = factory.CreateClient();
+        var territoryId = Guid.NewGuid();
+        await JoinAsResidentAsync(factory, client, territoryId, "group-buy-pickup");
+        var created = await client.PostAsJsonAsync("api/v1/group-buys", new CreateGroupBuyRequest(
+            territoryId, "Cesta de hortaliças", null, "cestas", 30, new[] { new GroupBuyTierDto(10, 4_000) }, DateTime.UtcNow.AddDays(5),
+            Pickup: "Praça, sábado às 9h"));
+        var first = (await created.Content.ReadFromJsonAsync<GroupBuyDetailResponse>())!.GroupBuy;
+
+        var change = await client.PutAsJsonAsync($"api/v1/group-buys/{first.Id}/pickup", new SetGroupBuyPickupRequest("Escola"));
+        var tooLong = await client.PutAsJsonAsync($"api/v1/group-buys/{first.Id}/pickup", new SetGroupBuyPickupRequest(new string('a', 161)));
+        var missing = await client.PutAsJsonAsync($"api/v1/group-buys/{Guid.NewGuid()}/pickup", new SetGroupBuyPickupRequest("Escola"));
+
+        Assert.Equal("Praça, sábado às 9h", first.Pickup);
+        Assert.Equal("Escola", (await change.Content.ReadFromJsonAsync<GroupBuyDetailResponse>())!.GroupBuy.Pickup);
+        Assert.Equal(HttpStatusCode.BadRequest, tooLong.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
+    }
+
     private static async Task JoinAsResidentAsync(ApiFactory factory, HttpClient client, Guid territoryId, string externalId)
     {
         var login = await AuthTestHelper.LoginAndGetResponseAsync(client, "google", externalId);

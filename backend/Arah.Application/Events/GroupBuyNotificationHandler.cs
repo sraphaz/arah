@@ -46,6 +46,8 @@ public sealed class GroupBuyNotificationHandler : IEventHandler<GroupBuyNotifica
                     ? $"\"{appEvent.Title}\" foi fechada. Combine o pagamento e a entrega com quem organizou."
                     : $"\"{appEvent.Title}\" foi fechada a {appEvent.PriceLabel} por unidade. Combine o pagamento e a entrega com quem organizou.")
                 + (appEvent.NextRoundOpened ? " A próxima rodada já está aberta: entre de novo se quiser participar." : string.Empty)),
+            GroupBuyNotificationKind.PickupChanged => (
+                "groupbuy.pickup", "Onde e quando retirar", $"Quem organizou \"{appEvent.Title}\" disse onde e quando retirar. Veja na compra."),
             _ => (
                 "groupbuy.cancelled", "Compra coletiva cancelada", $"\"{appEvent.Title}\" foi cancelada por quem organizou.")
         };

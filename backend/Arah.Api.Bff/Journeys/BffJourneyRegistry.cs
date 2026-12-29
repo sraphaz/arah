@@ -551,11 +551,12 @@ public static class BffJourneyRegistry
             [GroupBuys] = new List<JourneyEndpoint>
             {
                 new("", "GET", "Compras coletivas abertas do território ou as minhas. Query: territoryId, scope (open|mine), pageNumber, pageSize. Resposta com hasMore."),
-                new("", "POST", "Abre uma compra coletiva (só moradores): territoryId, title, description, unit, goalQuantity, tiers [{minQuantity, priceCents}], deadlineUtc, recurrence (None, Weekly, Biweekly ou EveryFourWeeks)."),
+                new("", "POST", "Abre uma compra coletiva (só moradores): territoryId, title, description, unit, goalQuantity, tiers [{minQuantity, priceCents}], deadlineUtc, recurrence (None, Weekly, Biweekly ou EveryFourWeeks), pickup (onde e quando retirar; só quem entra vê)."),
                 new("{groupBuyId}", "GET", "Detalhe com totais, faixa alcançada e próxima, e a minha quantidade; quem organizou vê quem entrou."),
                 new("{groupBuyId}/participation", "PUT", "Entra ou muda a quantidade: quantity. 409 se fechou ou passou do prazo."),
                 new("{groupBuyId}/participation", "DELETE", "Sai da compra (aberta e no prazo)."),
                 new("{groupBuyId}/recurrence", "PUT", "Muda ou para a repetição (quem organizou, com a rodada aberta): recurrence."),
+                new("{groupBuyId}/pickup", "PUT", "Diz onde e quando retirar (quem organizou, com a compra aberta ou fechada): pickup; vazio tira. Com ela fechada, quem entrou é avisado."),
                 new("{groupBuyId}/next-items", "PUT", "Diz o que pode vir na próxima rodada, para quem entrou votar (quem organizou, numa compra que se repete): items, de 2 a 10 nomes; vazio tira a votação."),
                 new("{groupBuyId}/next-items/vote", "PUT", "Escolhe o que quer na próxima rodada (quem entrou): items, entre as opções de nextItems; vazio tira o voto."),
                 new("{groupBuyId}/confirm", "POST", "Fecha a compra (quem organizou); quem entrou é avisado com o preço. Se ela se repete, a próxima rodada abre e vem em nextRoundId."),

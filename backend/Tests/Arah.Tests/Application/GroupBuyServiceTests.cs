@@ -400,6 +400,63 @@ public sealed class GroupBuyServiceTests
         Assert.Equal(CommunityError.Conflict, (await VoteAsync(ana, "Mel")).Error);
     }
 
+    // AC-F17-16
+    [Fact]
+    public async Task Pickup_IsSeenOnlyByWhoOrganizedAndWhoJoined_AndGoesToTheNextRound()
+    {
+        var f = Create();
+        var organizer = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await MemberAsync(f, MembershipRole.Resident);
+        var bia = await MemberAsync(f, MembershipRole.Resident);
+        var created = await f.Service.CreateAsync(
+            organizer, Input(f) with { Recurrence = GroupBuyRecurrence.Weekly, Pickup = " Praça, sábado às 9h " }, CancellationToken.None);
+        var id = created.Value!.Summary.GroupBuy.Id;
+        await f.Service.JoinAsync(ana, id, 1, CancellationToken.None);
+        async Task<string?> SeenByAsync(Guid who) => (await f.Service.GetAsync(who, id, CancellationToken.None)).Value!.Summary.Pickup;
+
+        Assert.Equal("Praça, sábado às 9h", await SeenByAsync(organizer));
+        Assert.Equal("Praça, sábado às 9h", await SeenByAsync(ana));
+        Assert.Null(await SeenByAsync(bia));
+        var closed = await f.Service.ConfirmAsync(organizer, id, CancellationToken.None);
+        var next = await f.Repo.GetByIdAsync(closed.Value!.Summary.GroupBuy.NextRoundId!.Value, CancellationToken.None);
+        Assert.Equal("Praça, sábado às 9h", next!.Pickup);
+    }
+
+    // AC-F17-17
+    [Fact]
+    public async Task OnlyTheOrganizer_ChangesThePickup_AndOnceClosedWhoJoinedIsTold()
+    {
+        var f = Create();
+        var organizer = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await MemberAsync(f, MembershipRole.Resident);
+        var groupBuy = await OpenAsync(f, organizer);
+        await f.Service.JoinAsync(organizer, groupBuy.Id, 1, CancellationToken.None);
+        await f.Service.JoinAsync(ana, groupBuy.Id, 1, CancellationToken.None);
+        Task<CommunityResult<GroupBuyDetail>> SetAsync(Guid who, string? pickup) =>
+            f.Service.SetPickupAsync(who, groupBuy.Id, pickup, CancellationToken.None);
+
+        Assert.Equal(CommunityError.Forbidden, (await SetAsync(ana, "Praça")).Error);
+        Assert.Equal(CommunityError.Invalid, (await SetAsync(organizer, new string('a', GroupBuy.MaxPickupLength + 1))).Error);
+        IReadOnlyList<NotificationDispatchPayload> Told() => f.Dispatched.Where(m => m.Kind == "groupbuy.pickup").ToList();
+        Assert.Equal("Praça", (await SetAsync(organizer, "Praça")).Value!.Summary.Pickup);
+        Assert.Empty(Told());
+
+        await f.Service.ConfirmAsync(organizer, groupBuy.Id, CancellationToken.None);
+        await SetAsync(organizer, "Praça");
+        Assert.Empty(Told());
+        await SetAsync(organizer, "Escola, domingo às 10h");
+        var told = Assert.Single(Told());
+        Assert.Equal(ana, Assert.Single(told.Recipients));
+        // O aviso não leva o local: ele só aparece na compra.
+        Assert.DoesNotContain("Escola", told.Body);
+        Assert.Null((await SetAsync(organizer, " ")).Value!.Summary.Pickup);
+        Assert.Single(Told());
+
+        var cancelled = await OpenAsync(f, organizer);
+        await f.Service.CancelAsync(organizer, cancelled.Id, CancellationToken.None);
+        Assert.Equal(CommunityError.Conflict, (await f.Service.SetPickupAsync(organizer, cancelled.Id, "Praça", CancellationToken.None)).Error);
+    }
+
     [Theory]
     [InlineData(GroupBuyRecurrence.None)]
     [InlineData(GroupBuyRecurrence.Weekly)]

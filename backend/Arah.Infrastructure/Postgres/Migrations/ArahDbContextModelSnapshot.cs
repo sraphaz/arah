@@ -1293,6 +1293,10 @@ namespace Arah.Infrastructure.Postgres.Migrations
                     b.Property<Guid>("OrganizerUserId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Pickup")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
                     b.Property<int>("Recurrence")
                         .HasColumnType("integer");
 

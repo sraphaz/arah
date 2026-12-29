@@ -63,27 +63,36 @@ public sealed class PostgresGroupBuyRepository : IGroupBuyRepository
         return records.Select(r => r.ToDomain()).ToList();
     }
 
-    public async Task<GroupBuyClosing> TryCloseAsync(
+    public Task<GroupBuyClosing> TryCloseAsync(
         Guid groupBuyId,
         GroupBuyStatus to,
         bool requireParticipants,
         DateTime nowUtc,
         Func<GroupBuy, IReadOnlyList<GroupBuyParticipant>, GroupBuyClosingEffects> decideEffects,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken) =>
+        // Trava a linha da compra, lê quem entrou, muda o status, abre a próxima rodada e grava o aviso no outbox.
+        InTransactionAsync(
+            () => CloseInTransactionAsync(groupBuyId, to, requireParticipants, nowUtc, decideEffects, cancellationToken),
+            closing => closing.Outcome == GroupBuyCloseOutcome.Closed,
+            cancellationToken);
+
+    /// <summary>
+    /// Tudo ou nada: usa a transação em andamento ou abre uma própria (com a estratégia de nova tentativa do Npgsql),
+    /// confirmada só se <paramref name="succeeded"/>.
+    /// </summary>
+    private async Task<T> InTransactionAsync<T>(Func<Task<T>> action, Func<T, bool> succeeded, CancellationToken cancellationToken)
     {
         if (_dbContext.Database.CurrentTransaction is not null)
         {
-            return await CloseInTransactionAsync(groupBuyId, to, requireParticipants, nowUtc, decideEffects, cancellationToken);
+            return await action();
         }
 
-        // Transação própria (com a estratégia de nova tentativa do Npgsql): trava a linha da compra,
-        // lê quem entrou, muda o status, abre a próxima rodada e grava o aviso no outbox; tudo ou nada.
         var strategy = _dbContext.Database.CreateExecutionStrategy();
         return await strategy.ExecuteAsync(async () =>
         {
             await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
-            var closing = await CloseInTransactionAsync(groupBuyId, to, requireParticipants, nowUtc, decideEffects, cancellationToken);
-            if (closing.Outcome == GroupBuyCloseOutcome.Closed)
+            var result = await action();
+            if (succeeded(result))
             {
                 await transaction.CommitAsync(cancellationToken);
             }
@@ -92,7 +101,7 @@ public sealed class PostgresGroupBuyRepository : IGroupBuyRepository
                 await transaction.RollbackAsync(cancellationToken);
             }
 
-            return closing;
+            return result;
         });
     }
 
@@ -104,11 +113,8 @@ public sealed class PostgresGroupBuyRepository : IGroupBuyRepository
         Func<GroupBuy, IReadOnlyList<GroupBuyParticipant>, GroupBuyClosingEffects> decideEffects,
         CancellationToken cancellationToken)
     {
-        // FOR UPDATE: quem entra ou sai espera o fechamento terminar e então vê a compra fechada.
-        var locked = await _dbContext.Database
-            .SqlQuery<int>($"""SELECT g."Status" AS "Value" FROM group_buys g WHERE g."Id" = {groupBuyId} FOR UPDATE""")
-            .ToListAsync(cancellationToken);
-        if (locked.Count == 0 || locked[0] != (int)GroupBuyStatus.Open)
+        // Quem entra ou sai espera o fechamento terminar e então vê a compra fechada.
+        if (await LockAsync(groupBuyId, cancellationToken) != GroupBuyStatus.Open)
         {
             return new GroupBuyClosing(GroupBuyCloseOutcome.NotOpen, Array.Empty<GroupBuyParticipant>(), null);
         }
@@ -137,17 +143,32 @@ public sealed class PostgresGroupBuyRepository : IGroupBuyRepository
                     .SetProperty(g => g.NextRoundId, nextRoundId),
                 cancellationToken);
 
-        if (effects.Notice is { } message)
+        await InsertNoticeAsync(effects.Notice, cancellationToken);
+        return new GroupBuyClosing(GroupBuyCloseOutcome.Closed, participants, null);
+    }
+
+    /// <summary>Trava a linha da compra até o fim da transação (FOR UPDATE) e devolve o andamento; null se ela não existe.</summary>
+    private async Task<GroupBuyStatus?> LockAsync(Guid groupBuyId, CancellationToken cancellationToken)
+    {
+        var locked = await _dbContext.Database
+            .SqlQuery<int>($"""SELECT g."Status" AS "Value" FROM group_buys g WHERE g."Id" = {groupBuyId} FOR UPDATE""")
+            .ToListAsync(cancellationToken);
+        return locked.Count == 0 ? null : (GroupBuyStatus)locked[0];
+    }
+
+    private async Task InsertNoticeAsync(OutboxMessage? message, CancellationToken cancellationToken)
+    {
+        if (message is null)
         {
-            await _dbContext.Database.ExecuteSqlInterpolatedAsync(
-                $"""
-                INSERT INTO outbox_messages ("Id", "Type", "PayloadJson", "OccurredAtUtc", "Attempts")
-                VALUES ({message.Id}, {message.Type}, CAST({message.PayloadJson} AS jsonb), {message.OccurredAtUtc}, 0)
-                """,
-                cancellationToken);
+            return;
         }
 
-        return new GroupBuyClosing(GroupBuyCloseOutcome.Closed, participants, null);
+        await _dbContext.Database.ExecuteSqlInterpolatedAsync(
+            $"""
+            INSERT INTO outbox_messages ("Id", "Type", "PayloadJson", "OccurredAtUtc", "Attempts")
+            VALUES ({message.Id}, {message.Type}, CAST({message.PayloadJson} AS jsonb), {message.OccurredAtUtc}, 0)
+            """,
+            cancellationToken);
     }
 
     /// <summary>Grava na hora, por SQL: numa nova tentativa da transação, nada fica pendente no contexto para gravar em dobro.</summary>
@@ -157,9 +178,9 @@ public sealed class PostgresGroupBuyRepository : IGroupBuyRepository
         return _dbContext.Database.ExecuteSqlInterpolatedAsync(
             $"""
             INSERT INTO group_buys ("Id", "TerritoryId", "OrganizerUserId", "Title", "Description", "Unit", "GoalQuantity",
-                "TiersJson", "DeadlineUtc", "Status", "Recurrence", "ItemsJson", "NextItemOptionsJson", "CreatedAtUtc", "UpdatedAtUtc")
+                "TiersJson", "DeadlineUtc", "Status", "Recurrence", "ItemsJson", "NextItemOptionsJson", "Pickup", "CreatedAtUtc", "UpdatedAtUtc")
             VALUES ({r.Id}, {r.TerritoryId}, {r.OrganizerUserId}, {r.Title}, {r.Description}, {r.Unit}, {r.GoalQuantity},
-                {r.TiersJson}, {r.DeadlineUtc}, {(int)r.Status}, {(int)r.Recurrence}, {r.ItemsJson}, {r.NextItemOptionsJson}, {r.CreatedAtUtc}, {r.UpdatedAtUtc})
+                {r.TiersJson}, {r.DeadlineUtc}, {(int)r.Status}, {(int)r.Recurrence}, {r.ItemsJson}, {r.NextItemOptionsJson}, {r.Pickup}, {r.CreatedAtUtc}, {r.UpdatedAtUtc})
             """,
             cancellationToken);
     }
@@ -178,6 +199,38 @@ public sealed class PostgresGroupBuyRepository : IGroupBuyRepository
                 cancellationToken);
         return updated == 1;
     }
+
+    public Task<GroupBuyPickupChange> TrySetPickupAsync(
+        Guid groupBuyId,
+        string? pickup,
+        DateTime nowUtc,
+        Func<GroupBuy, IReadOnlyList<GroupBuyParticipant>, OutboxMessage?> buildNotice,
+        CancellationToken cancellationToken) =>
+        InTransactionAsync(
+            async () =>
+            {
+                if (await LockAsync(groupBuyId, cancellationToken) is null or GroupBuyStatus.Cancelled)
+                {
+                    return new GroupBuyPickupChange(false, null);
+                }
+
+                var current = await GetByIdAsync(groupBuyId, cancellationToken);
+                var notice = buildNotice(current!, await ListParticipantsAsync(groupBuyId, cancellationToken));
+                await _dbContext.GroupBuys
+                    .Where(g => g.Id == groupBuyId)
+                    .ExecuteUpdateAsync(
+                        set => set.SetProperty(g => g.Pickup, pickup).SetProperty(g => g.UpdatedAtUtc, nowUtc),
+                        cancellationToken);
+                await InsertNoticeAsync(notice, cancellationToken);
+                return new GroupBuyPickupChange(true, null);
+            },
+            change => change.Saved,
+            cancellationToken);
+
+    public Task ClearPickupsByOrganizerAsync(Guid organizerUserId, CancellationToken cancellationToken) =>
+        _dbContext.GroupBuys
+            .Where(g => g.OrganizerUserId == organizerUserId && g.Pickup != null)
+            .ExecuteUpdateAsync(set => set.SetProperty(g => g.Pickup, (string?)null), cancellationToken);
 
     public async Task<bool> TrySetNextItemOptionsAsync(
         Guid groupBuyId,

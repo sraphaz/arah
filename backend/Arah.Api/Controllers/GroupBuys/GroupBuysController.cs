@@ -74,7 +74,8 @@ public sealed class GroupBuysController : ControllerBase
                 request.GoalQuantity,
                 (request.Tiers ?? Array.Empty<GroupBuyTierDto>()).Select(t => new GroupBuyTier(t.MinQuantity, t.PriceCents)).ToList(),
                 request.DeadlineUtc,
-                recurrence),
+                recurrence,
+                request.Pickup),
             cancellationToken);
         if (!result.IsSuccess) return Failure(result.Error!.Value, result.Message);
         return CreatedAtAction(nameof(Get), new { groupBuyId = result.Value!.Summary.GroupBuy.Id }, await DetailAsync(result.Value!, cancellationToken));
@@ -124,6 +125,24 @@ public sealed class GroupBuysController : ControllerBase
         ParseRecurrence(request.Recurrence) is { } recurrence
             ? await RunAsync((userId, ct) => _service.SetRecurrenceAsync(userId, groupBuyId, recurrence, ct), cancellationToken)
             : UnknownRecurrence();
+
+    /// <summary>
+    /// Diz onde e quando retirar (quem organizou), com a compra aberta ou fechada; vazio tira. Se ela já fechou, quem
+    /// entrou é avisado. 409 se foi cancelada.
+    /// </summary>
+    [HttpPut("{groupBuyId:guid}/pickup")]
+    [EnableRateLimiting("write")]
+    [ProducesResponseType(typeof(GroupBuyDetailResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public Task<ActionResult<GroupBuyDetailResponse>> SetPickup(
+        Guid groupBuyId,
+        [FromBody] SetGroupBuyPickupRequest request,
+        CancellationToken cancellationToken) =>
+        RunAsync((userId, ct) => _service.SetPickupAsync(userId, groupBuyId, request.Pickup, ct), cancellationToken);
 
     /// <summary>
     /// Diz o que pode vir na próxima rodada, para quem entrou votar (quem organizou): de 2 a 10 itens, ou nenhum para
@@ -241,7 +260,7 @@ public sealed class GroupBuysController : ControllerBase
             g.DeadlineUtc, g.Status.ToString(), new GroupBuyPersonResponse(g.OrganizerUserId, s.OrganizerDisplayName),
             s.TotalQuantity, s.ParticipantCount, Tier(s.ReachedTier), Tier(s.NextTier), s.IsOrganizer, s.MyQuantity,
             s.IsJoinable, s.ParticipantNames, g.CreatedAtUtc, MediaItemResponse.For(media, g.Id),
-            g.Recurrence.ToString(), g.NextRoundId, g.Items, NextItems(s.NextItems));
+            g.Recurrence.ToString(), g.NextRoundId, g.Items, NextItems(s.NextItems), s.Pickup);
     }
 
     private static GroupBuyDetailResponse ToResponse(GroupBuyDetail d, IReadOnlyDictionary<Guid, IReadOnlyList<EntityMediaItem>> media) => new(

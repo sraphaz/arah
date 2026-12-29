@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Compra coletiva: votação do que vem na próxima rodada, na API (FASE17) (2026-12-29)
+
+- Numa compra que se repete, quem organiza lista de 2 a 10 itens que podem vir na próxima rodada (`PUT group-buys/{id}/next-items`), e quem entrou marca os que quer (`PUT group-buys/{id}/next-items/vote`). Todos veem só a contagem (`nextItems`).
+- Ao fechar, a próxima rodada vem com os itens que pelo menos metade de quem votou escolheu ou, se nenhum chegar lá, com os mais votados (`items`). Sem votos, mantém os da atual. A pergunta continua valendo, com a contagem do zero.
+- Migração `AddGroupBuyNextItems`: três colunas, com padrão ou opcionais. Itens e o próprio voto entram na exportação de dados.
+
 ### Adicionado — Feira de trocas, no app (FASE20) (2026-12-28)
 
 - Ao criar um evento, dá para dizer que é uma feira de trocas. Trocas mostra as próximas feiras e tem o atalho para marcar uma.

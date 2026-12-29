@@ -47,7 +47,7 @@ public sealed class PostgresGroupBuyRepositoryTests
         await using var context = PostgresDatabase.CreateSharedContext();
         return await new PostgresGroupBuyRepository(context).TryCloseAsync(
             groupBuy.Id, GroupBuyStatus.Confirmed, requireParticipants: true, now,
-            (current, _) => new GroupBuyClosingEffects(notice, current.NextRound(Guid.NewGuid(), now)),
+            (current, participants) => new GroupBuyClosingEffects(notice, current.NextRound(Guid.NewGuid(), now, participants)),
             CancellationToken.None);
     }
 
@@ -92,6 +92,52 @@ public sealed class PostgresGroupBuyRepositoryTests
         await using var after = PostgresDatabase.CreateSharedContext();
         Assert.False(await new PostgresGroupBuyRepository(after)
             .TrySetRecurrenceAsync(groupBuy.Id, GroupBuyRecurrence.Weekly, DateTime.UtcNow, CancellationToken.None));
+    }
+
+    // AC-F17-13 e AC-F17-14
+    [SkippableFact]
+    public async Task VotesAreKept_WhenTheQuantityChanges_AndDecideTheNextRound()
+    {
+        var groupBuy = await ArrangeAsync();
+        var now = DateTime.UtcNow;
+        await using var context = PostgresDatabase.CreateSharedContext();
+        var repository = new PostgresGroupBuyRepository(context);
+        var organizer = groupBuy.OrganizerUserId;
+        string[] options = { "Pão", "Mel", "Ovos" };
+        Assert.True(await repository.TrySetNextItemOptionsAsync(groupBuy.Id, options, now, CancellationToken.None));
+        Assert.True(await repository.TrySetNextItemVotesAsync(groupBuy.Id, organizer, options, new[] { "Pão", "Ovos" }, now, CancellationToken.None));
+        // A lista mudou depois que a pessoa a viu: o voto anterior fica.
+        Assert.False(await repository.TrySetNextItemVotesAsync(groupBuy.Id, organizer, new[] { "Pão", "Queijo" }, new[] { "Queijo" }, now, CancellationToken.None));
+        Assert.False(await repository.TrySetNextItemVotesAsync(groupBuy.Id, Guid.NewGuid(), options, new[] { "Mel" }, now, CancellationToken.None));
+        Assert.True(await repository.TryUpsertParticipantAsync(new GroupBuyParticipant(groupBuy.Id, organizer, 5, now, now), now, CancellationToken.None));
+
+        Assert.Equal(new[] { "Pão", "Ovos" }, (await repository.GetParticipantAsync(groupBuy.Id, organizer, CancellationToken.None))!.NextItemVotes);
+        Assert.Equal(GroupBuyCloseOutcome.Closed, (await CloseAsync(groupBuy)).Outcome);
+
+        var closed = await repository.GetByIdAsync(groupBuy.Id, CancellationToken.None);
+        var next = await repository.GetByIdAsync(closed!.NextRoundId!.Value, CancellationToken.None);
+        Assert.Equal(new[] { "Pão", "Ovos" }, next!.Items);
+        Assert.Equal(new[] { "Pão", "Mel", "Ovos" }, next.NextItemOptions);
+        Assert.False(await repository.TrySetNextItemVotesAsync(groupBuy.Id, organizer, options, new[] { "Mel" }, now, CancellationToken.None));
+        Assert.False(await repository.TrySetNextItemOptionsAsync(groupBuy.Id, Array.Empty<string>(), now, CancellationToken.None));
+
+        // Ao excluir a conta, o voto sai também da rodada fechada; a quantidade fica no histórico.
+        await repository.ClearNextItemVotesAsync(organizer, CancellationToken.None);
+        var kept = await repository.GetParticipantAsync(groupBuy.Id, organizer, CancellationToken.None);
+        Assert.Equal(5, kept!.Quantity);
+        Assert.Empty(kept.NextItemVotes);
+    }
+
+    [SkippableFact]
+    public async Task WithoutRecurrence_OptionsCanOnlyBeCleared()
+    {
+        var groupBuy = await ArrangeAsync();
+        await using var context = PostgresDatabase.CreateSharedContext();
+        var repository = new PostgresGroupBuyRepository(context);
+        Assert.True(await repository.TrySetRecurrenceAsync(groupBuy.Id, GroupBuyRecurrence.None, DateTime.UtcNow, CancellationToken.None));
+
+        Assert.False(await repository.TrySetNextItemOptionsAsync(groupBuy.Id, new[] { "Pão", "Mel" }, DateTime.UtcNow, CancellationToken.None));
+        Assert.True(await repository.TrySetNextItemOptionsAsync(groupBuy.Id, Array.Empty<string>(), DateTime.UtcNow, CancellationToken.None));
     }
 
     [SkippableFact]

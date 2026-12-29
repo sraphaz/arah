@@ -7,6 +7,7 @@ namespace Arah.Tests.Domain.GroupBuys;
 public sealed class GroupBuyNextRoundTests
 {
     private static readonly DateTime Deadline = new(2027, 3, 12, 2, 59, 0, DateTimeKind.Utc);
+    private static readonly GroupBuyParticipant[] NoOne = Array.Empty<GroupBuyParticipant>();
 
     private static GroupBuy Round(GroupBuyRecurrence recurrence) =>
         new(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "Cesta de hortaliças", "Da horta do bairro.", "cestas", 30,
@@ -21,7 +22,7 @@ public sealed class GroupBuyNextRoundTests
     {
         var round = Round(recurrence);
 
-        var next = round.NextRound(Guid.NewGuid(), Deadline.AddHours(-3))!;
+        var next = round.NextRound(Guid.NewGuid(), Deadline.AddHours(-3), NoOne)!;
 
         Assert.Equal(Deadline.AddDays(days), next.DeadlineUtc);
         Assert.Equal(GroupBuyStatus.Open, next.Status);
@@ -36,12 +37,12 @@ public sealed class GroupBuyNextRoundTests
     [InlineData(24 * 24, 28)] // Mais de três semanas de atraso.
     public void ClosedLate_SkipsDeadlinesThatLeaveNoTimeToJoin(int hoursLate, int expectedDays)
     {
-        var next = Round(GroupBuyRecurrence.Weekly).NextRound(Guid.NewGuid(), Deadline.AddHours(hoursLate))!;
+        var next = Round(GroupBuyRecurrence.Weekly).NextRound(Guid.NewGuid(), Deadline.AddHours(hoursLate), NoOne)!;
 
         Assert.Equal(Deadline.AddDays(expectedDays), next.DeadlineUtc);
     }
 
     [Fact]
     public void WithoutRecurrence_ThereIsNoNextRound() =>
-        Assert.Null(Round(GroupBuyRecurrence.None).NextRound(Guid.NewGuid(), Deadline));
+        Assert.Null(Round(GroupBuyRecurrence.None).NextRound(Guid.NewGuid(), Deadline, NoOne));
 }

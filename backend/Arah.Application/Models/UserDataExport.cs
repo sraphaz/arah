@@ -93,7 +93,8 @@ public sealed record DemandOfferExportData(
 
 public sealed record GroupBuyExportData(
     Guid Id, Guid TerritoryId, string Role, string Title, string Description, string Unit, int GoalQuantity,
-    int? MyQuantity, string Status, DateTime DeadlineUtc, DateTime CreatedAtUtc, string Recurrence);
+    int? MyQuantity, string Status, DateTime DeadlineUtc, DateTime CreatedAtUtc, string Recurrence,
+    IReadOnlyList<string> Items, IReadOnlyList<string> NextItemOptions, IReadOnlyList<string> MyNextItemVotes);
 
 public sealed record StayListingExportData(
     Guid Id, Guid TerritoryId, string Title, string Description, string Kind, long NightlyPriceCents,

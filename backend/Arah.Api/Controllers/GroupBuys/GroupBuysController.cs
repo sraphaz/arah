@@ -126,6 +126,46 @@ public sealed class GroupBuysController : ControllerBase
             : UnknownRecurrence();
 
     /// <summary>
+    /// Diz o que pode vir na próxima rodada, para quem entrou votar (quem organizou): de 2 a 10 itens, ou nenhum para
+    /// tirar a votação. 409 se a rodada já fechou ou se a compra não se repete.
+    /// </summary>
+    [HttpPut("{groupBuyId:guid}/next-items")]
+    [EnableRateLimiting("write")]
+    [ProducesResponseType(typeof(GroupBuyDetailResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<GroupBuyDetailResponse>> SetNextItems(
+        Guid groupBuyId,
+        [FromBody] GroupBuyItemsRequest request,
+        CancellationToken cancellationToken) =>
+        request.Items is { } items
+            ? await RunAsync((userId, ct) => _service.SetNextItemsAsync(userId, groupBuyId, items, ct), cancellationToken)
+            : MissingItems();
+
+    /// <summary>
+    /// Escolhe o que quer na próxima rodada, entre as opções (quem entrou). Vale a última escolha; lista vazia tira o
+    /// voto. 409 se a compra fechou, passou do prazo ou não tem votação.
+    /// </summary>
+    [HttpPut("{groupBuyId:guid}/next-items/vote")]
+    [EnableRateLimiting("write")]
+    [ProducesResponseType(typeof(GroupBuyDetailResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<GroupBuyDetailResponse>> VoteNextItems(
+        Guid groupBuyId,
+        [FromBody] GroupBuyItemsRequest request,
+        CancellationToken cancellationToken) =>
+        request.Items is { } items
+            ? await RunAsync((userId, ct) => _service.VoteNextItemsAsync(userId, groupBuyId, items, ct), cancellationToken)
+            : MissingItems();
+
+    /// <summary>
     /// Fecha a compra (quem organizou); quem entrou é avisado com o preço da faixa alcançada. Se ela se repete, a
     /// próxima rodada abre junto e vem em <c>nextRoundId</c>.
     /// </summary>
@@ -179,6 +219,14 @@ public sealed class GroupBuysController : ControllerBase
     private ActionResult UnknownRecurrence() =>
         BadRequest(new { error = $"recurrence must be one of: {string.Join(", ", Enum.GetNames<GroupBuyRecurrence>())}." });
 
+    private ActionResult MissingItems() => BadRequest(new { error = "items is required." });
+
+    private static GroupBuyNextItemsResponse? NextItems(GroupBuyNextItems? vote) => vote is null
+        ? null
+        : new GroupBuyNextItemsResponse(
+            vote.Options.Select(o => new GroupBuyNextItemResponse(o.Name, o.Votes, vote.Mine.Contains(o.Name, StringComparer.OrdinalIgnoreCase))).ToList(),
+            vote.VoterCount);
+
     private static GroupBuyTierDto? Tier(GroupBuyTier? tier) => tier is null ? null : new GroupBuyTierDto(tier.MinQuantity, tier.PriceCents);
 
     private async Task<GroupBuyDetailResponse> DetailAsync(GroupBuyDetail detail, CancellationToken cancellationToken) =>
@@ -193,7 +241,7 @@ public sealed class GroupBuysController : ControllerBase
             g.DeadlineUtc, g.Status.ToString(), new GroupBuyPersonResponse(g.OrganizerUserId, s.OrganizerDisplayName),
             s.TotalQuantity, s.ParticipantCount, Tier(s.ReachedTier), Tier(s.NextTier), s.IsOrganizer, s.MyQuantity,
             s.IsJoinable, s.ParticipantNames, g.CreatedAtUtc, MediaItemResponse.For(media, g.Id),
-            g.Recurrence.ToString(), g.NextRoundId);
+            g.Recurrence.ToString(), g.NextRoundId, g.Items, NextItems(s.NextItems));
     }
 
     private static GroupBuyDetailResponse ToResponse(GroupBuyDetail d, IReadOnlyDictionary<Guid, IReadOnlyList<EntityMediaItem>> media) => new(

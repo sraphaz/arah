@@ -157,9 +157,9 @@ public sealed class PostgresGroupBuyRepository : IGroupBuyRepository
         return _dbContext.Database.ExecuteSqlInterpolatedAsync(
             $"""
             INSERT INTO group_buys ("Id", "TerritoryId", "OrganizerUserId", "Title", "Description", "Unit", "GoalQuantity",
-                "TiersJson", "DeadlineUtc", "Status", "Recurrence", "ItemsJson", "NextItemOptionsJson", "CreatedAtUtc", "UpdatedAtUtc")
+                "TiersJson", "DeadlineUtc", "Status", "Recurrence", "ItemsJson", "NextItemOptionsJson", "Pickup", "CreatedAtUtc", "UpdatedAtUtc")
             VALUES ({r.Id}, {r.TerritoryId}, {r.OrganizerUserId}, {r.Title}, {r.Description}, {r.Unit}, {r.GoalQuantity},
-                {r.TiersJson}, {r.DeadlineUtc}, {(int)r.Status}, {(int)r.Recurrence}, {r.ItemsJson}, {r.NextItemOptionsJson}, {r.CreatedAtUtc}, {r.UpdatedAtUtc})
+                {r.TiersJson}, {r.DeadlineUtc}, {(int)r.Status}, {(int)r.Recurrence}, {r.ItemsJson}, {r.NextItemOptionsJson}, {r.Pickup}, {r.CreatedAtUtc}, {r.UpdatedAtUtc})
             """,
             cancellationToken);
     }
@@ -178,6 +178,21 @@ public sealed class PostgresGroupBuyRepository : IGroupBuyRepository
                 cancellationToken);
         return updated == 1;
     }
+
+    public async Task<bool> TrySetPickupAsync(Guid groupBuyId, string? pickup, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        var updated = await _dbContext.GroupBuys
+            .Where(g => g.Id == groupBuyId && g.Status != GroupBuyStatus.Cancelled)
+            .ExecuteUpdateAsync(
+                set => set.SetProperty(g => g.Pickup, pickup).SetProperty(g => g.UpdatedAtUtc, nowUtc),
+                cancellationToken);
+        return updated == 1;
+    }
+
+    public Task ClearPickupsByOrganizerAsync(Guid organizerUserId, CancellationToken cancellationToken) =>
+        _dbContext.GroupBuys
+            .Where(g => g.OrganizerUserId == organizerUserId && g.Pickup != null)
+            .ExecuteUpdateAsync(set => set.SetProperty(g => g.Pickup, (string?)null), cancellationToken);
 
     public async Task<bool> TrySetNextItemOptionsAsync(
         Guid groupBuyId,

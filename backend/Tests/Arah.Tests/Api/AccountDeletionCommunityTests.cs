@@ -186,7 +186,7 @@ public sealed class AccountDeletionCommunityTests
 
             var tiers = new[] { new GroupBuyTier(1, 1000) };
             groupBuyId = Ok(await groupBuys.CreateAsync(s.Leaving,
-                new CreateGroupBuyInput(s.TerritoryId, "Café", null, "kg", 10, tiers, DateTime.UtcNow.AddDays(5), GroupBuyRecurrence.Weekly), ct)).Summary.GroupBuy.Id;
+                new CreateGroupBuyInput(s.TerritoryId, "Café", null, "kg", 10, tiers, DateTime.UtcNow.AddDays(5), GroupBuyRecurrence.Weekly, "Minha casa"), ct)).Summary.GroupBuy.Id;
             Ok(await groupBuys.JoinAsync(s.Leaving, groupBuyId, 1, ct));
             Ok(await groupBuys.SetNextItemsAsync(s.Leaving, groupBuyId, new[] { "Pão", "Mel" }, ct));
             Ok(await groupBuys.VoteNextItemsAsync(s.Leaving, groupBuyId, new[] { "Mel" }, ct));
@@ -265,6 +265,7 @@ public sealed class AccountDeletionCommunityTests
 
             var groupBuyRepo = sp.GetRequiredService<IGroupBuyRepository>();
             Assert.Equal(GroupBuyStatus.Cancelled, (await groupBuyRepo.GetByIdAsync(groupBuyId, ct))!.Status);
+            Assert.Null((await groupBuyRepo.GetByIdAsync(groupBuyId, ct))!.Pickup);
             Assert.Empty((await groupBuyRepo.GetParticipantAsync(groupBuyId, s.Leaving, ct))!.NextItemVotes);
             Assert.Null(await groupBuyRepo.GetParticipantAsync(joinedGroupBuyId, s.Leaving, ct));
 

@@ -37,6 +37,7 @@ public sealed class GroupBuy
     public const int MaxDescriptionLength = 2000;
     public const int MaxUnitLength = 30;
     public const int MaxTiers = 5;
+    public const int MaxPickupLength = 160;
 
     /// <summary>Tempo mínimo que a próxima rodada fica aberta quando a anterior é fechada com atraso.</summary>
     public static readonly TimeSpan MinNextRoundWindow = TimeSpan.FromDays(2);
@@ -57,7 +58,8 @@ public sealed class GroupBuy
         GroupBuyRecurrence recurrence = GroupBuyRecurrence.None,
         Guid? nextRoundId = null,
         IReadOnlyList<string>? items = null,
-        IReadOnlyList<string>? nextItemOptions = null)
+        IReadOnlyList<string>? nextItemOptions = null,
+        string? pickup = null)
     {
         if (id == Guid.Empty) throw new ArgumentException("Id is required.", nameof(id));
         if (territoryId == Guid.Empty) throw new ArgumentException("Territory is required.", nameof(territoryId));
@@ -72,6 +74,9 @@ public sealed class GroupBuy
             throw new ArgumentException($"Description must have at most {MaxDescriptionLength} characters.", nameof(description));
         if (unit.Length == 0 || unit.Length > MaxUnitLength)
             throw new ArgumentException($"Unit must have 1 to {MaxUnitLength} characters.", nameof(unit));
+        pickup = NormalizePickup(pickup);
+        if (pickup?.Length > MaxPickupLength)
+            throw new ArgumentException($"Pickup must have at most {MaxPickupLength} characters.", nameof(pickup));
         if (goalQuantity < 1)
             throw new ArgumentException("Goal must be at least 1.", nameof(goalQuantity));
         if (tiers is null || tiers.Count == 0 || tiers.Count > MaxTiers)
@@ -108,6 +113,7 @@ public sealed class GroupBuy
         NextRoundId = nextRoundId;
         Items = items ?? Array.Empty<string>();
         NextItemOptions = nextItemOptions ?? Array.Empty<string>();
+        Pickup = pickup;
     }
 
     public Guid Id { get; }
@@ -143,6 +149,12 @@ public sealed class GroupBuy
 
     /// <summary>O que pode vir na próxima rodada, para quem entrou votar (vazia se não há votação).</summary>
     public IReadOnlyList<string> NextItemOptions { get; private set; }
+
+    /// <summary>
+    /// Onde e quando retirar o que foi comprado (null se ainda não foi dito). Pode ser a casa de alguém: só quem
+    /// organizou e quem entrou veem.
+    /// </summary>
+    public string? Pickup { get; private set; }
 
     /// <summary>Quem entrou pode votar: há opções e a compra vai se repetir.</summary>
     public bool HasNextItemsVote => Recurrence != GroupBuyRecurrence.None && NextItemOptions.Count > 0;
@@ -201,6 +213,25 @@ public sealed class GroupBuy
         return true;
     }
 
+    /// <summary>O texto da retirada sem espaços sobrando; null se vier vazio.</summary>
+    public static string? NormalizePickup(string? pickup) => string.IsNullOrWhiteSpace(pickup) ? null : pickup.Trim();
+
+    /// <summary>Muda ou tira (null) a retirada, com a compra aberta ou já fechada; a cancelada não tem o que retirar. Devolve se mudou.</summary>
+    public bool TrySetPickup(string? pickup, DateTime nowUtc)
+    {
+        if (Status == GroupBuyStatus.Cancelled)
+        {
+            return false;
+        }
+
+        Pickup = pickup;
+        UpdatedAtUtc = nowUtc;
+        return true;
+    }
+
+    /// <summary>Apaga a retirada em qualquer andamento (exclusão da conta de quem organizou).</summary>
+    public void ClearPickup() => Pickup = null;
+
     /// <summary>
     /// A próxima rodada, com as mesmas condições, sem ninguém dentro e com o prazo no mesmo dia da semana e hora.
     /// Se esta foi fechada com atraso, pula os prazos que deixariam menos de <see cref="MinNextRoundWindow"/>
@@ -223,7 +254,7 @@ public sealed class GroupBuy
 
         var chosen = GroupBuyItems.Choose(NextItemOptions, participants);
         return new GroupBuy(id, TerritoryId, OrganizerUserId, Title, Description, Unit, GoalQuantity, Tiers, deadline,
-            GroupBuyStatus.Open, nowUtc, nowUtc, Recurrence, items: chosen.Count > 0 ? chosen : Items, nextItemOptions: NextItemOptions);
+            GroupBuyStatus.Open, nowUtc, nowUtc, Recurrence, items: chosen.Count > 0 ? chosen : Items, nextItemOptions: NextItemOptions, pickup: Pickup);
     }
 
     /// <summary>Guarda qual rodada abriu depois desta.</summary>

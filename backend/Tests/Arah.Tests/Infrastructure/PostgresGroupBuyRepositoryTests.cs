@@ -128,6 +128,28 @@ public sealed class PostgresGroupBuyRepositoryTests
         Assert.Empty(kept.NextItemVotes);
     }
 
+    // AC-F17-16 e AC-F17-17
+    [SkippableFact]
+    public async Task Pickup_GoesToTheNextRound_ChangesAfterClosing_AndLeavesWithTheAccount()
+    {
+        var groupBuy = await ArrangeAsync();
+        var now = DateTime.UtcNow;
+        await using var context = PostgresDatabase.CreateSharedContext();
+        var repository = new PostgresGroupBuyRepository(context);
+        Assert.True(await repository.TrySetPickupAsync(groupBuy.Id, "Praça, sábado às 9h", now, CancellationToken.None));
+        Assert.Equal(GroupBuyCloseOutcome.Closed, (await CloseAsync(groupBuy)).Outcome);
+        Assert.True(await repository.TrySetPickupAsync(groupBuy.Id, "Escola", now, CancellationToken.None));
+        Assert.Equal(new[] { "Escola", "Praça, sábado às 9h" }, (await RoundsAsync(groupBuy)).Select(r => r.Pickup));
+
+        await repository.ClearPickupsByOrganizerAsync(groupBuy.OrganizerUserId, CancellationToken.None);
+        Assert.All(await RoundsAsync(groupBuy), r => Assert.Null(r.Pickup));
+
+        var cancelled = await ArrangeAsync();
+        await repository.TryCloseAsync(cancelled.Id, GroupBuyStatus.Cancelled, requireParticipants: false, now,
+            (_, _) => new GroupBuyClosingEffects(null), CancellationToken.None);
+        Assert.False(await repository.TrySetPickupAsync(cancelled.Id, "Praça", now, CancellationToken.None));
+    }
+
     [SkippableFact]
     public async Task WithoutRecurrence_OptionsCanOnlyBeCleared()
     {

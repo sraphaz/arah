@@ -73,6 +73,12 @@ public interface IGroupBuyRepository
     /// <summary>Muda a repetição, só se a compra estiver aberta. Devolve se gravou.</summary>
     Task<bool> TrySetRecurrenceAsync(Guid groupBuyId, GroupBuyRecurrence recurrence, DateTime nowUtc, CancellationToken cancellationToken);
 
+    /// <summary>Muda ou tira (null) a retirada, só se a compra não estiver cancelada. Devolve se gravou.</summary>
+    Task<bool> TrySetPickupAsync(Guid groupBuyId, string? pickup, DateTime nowUtc, CancellationToken cancellationToken);
+
+    /// <summary>Apaga a retirada de todas as compras que a pessoa organizou, em qualquer andamento (exclusão de conta).</summary>
+    Task ClearPickupsByOrganizerAsync(Guid organizerUserId, CancellationToken cancellationToken);
+
     /// <summary>
     /// Muda as opções da próxima rodada, só se a compra estiver aberta e se repetir (lista vazia vale
     /// sempre que estiver aberta). Devolve se gravou.

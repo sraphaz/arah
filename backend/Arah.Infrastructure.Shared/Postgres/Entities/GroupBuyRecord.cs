@@ -25,6 +25,9 @@ public sealed class GroupBuyRecord
 
     /// <summary>O que pode vir na próxima rodada, em JSON (["..."]).</summary>
     public string NextItemOptionsJson { get; set; } = "[]";
+
+    /// <summary>Onde e quando retirar; null se ainda não foi dito.</summary>
+    public string? Pickup { get; set; }
     public DateTime CreatedAtUtc { get; set; }
     public DateTime UpdatedAtUtc { get; set; }
 }

@@ -115,6 +115,25 @@ public sealed class InMemoryGroupBuyRepository : IGroupBuyRepository
         }
     }
 
+    public Task<bool> TrySetPickupAsync(Guid groupBuyId, string? pickup, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            var groupBuy = _store.GroupBuys.FirstOrDefault(g => g.Id == groupBuyId);
+            return Task.FromResult(groupBuy is not null && groupBuy.TrySetPickup(pickup, nowUtc));
+        }
+    }
+
+    public Task ClearPickupsByOrganizerAsync(Guid organizerUserId, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            _store.GroupBuys.Where(g => g.OrganizerUserId == organizerUserId).ToList().ForEach(g => g.ClearPickup());
+        }
+
+        return Task.CompletedTask;
+    }
+
     public Task<bool> TrySetNextItemOptionsAsync(
         Guid groupBuyId,
         IReadOnlyList<string> options,

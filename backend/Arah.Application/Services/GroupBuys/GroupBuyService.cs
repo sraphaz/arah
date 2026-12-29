@@ -16,9 +16,13 @@ public sealed record CreateGroupBuyInput(
     int GoalQuantity,
     IReadOnlyList<GroupBuyTier> Tiers,
     DateTime DeadlineUtc,
-    GroupBuyRecurrence Recurrence = GroupBuyRecurrence.None);
+    GroupBuyRecurrence Recurrence = GroupBuyRecurrence.None,
+    string? Pickup = null);
 
-/// <summary>Uma compra coletiva como a pessoa vê: totais, faixa alcançada e a adesão dela.</summary>
+/// <summary>
+/// Uma compra coletiva como a pessoa vê: totais, faixa alcançada e a adesão dela. <c>Pickup</c> só vem para quem
+/// organizou e quem entrou.
+/// </summary>
 public sealed record GroupBuySummary(
     GroupBuy GroupBuy,
     string OrganizerDisplayName,
@@ -30,7 +34,8 @@ public sealed record GroupBuySummary(
     int? MyQuantity,
     bool IsJoinable,
     IReadOnlyList<string> ParticipantNames,
-    GroupBuyNextItems? NextItems);
+    GroupBuyNextItems? NextItems,
+    string? Pickup);
 
 /// <summary>A votação do que vem na próxima rodada: a contagem de cada item, quantas pessoas votaram e o que eu escolhi.</summary>
 public sealed record GroupBuyNextItems(IReadOnlyList<GroupBuyItemVotes> Options, int VoterCount, IReadOnlyList<string> Mine);
@@ -107,7 +112,7 @@ public sealed class GroupBuyService
         try
         {
             groupBuy = new GroupBuy(Guid.NewGuid(), input.TerritoryId, userId, input.Title, input.Description ?? string.Empty,
-                input.Unit, input.GoalQuantity, input.Tiers, deadline, GroupBuyStatus.Open, now, now, input.Recurrence);
+                input.Unit, input.GoalQuantity, input.Tiers, deadline, GroupBuyStatus.Open, now, now, input.Recurrence, pickup: input.Pickup);
         }
         catch (ArgumentException ex)
         {
@@ -290,6 +295,47 @@ public sealed class GroupBuyService
         return await _groupBuys.TrySetRecurrenceAsync(groupBuyId, recurrence, DateTime.UtcNow, cancellationToken)
             ? await FreshDetailAsync(userId, groupBuyId, cancellationToken)
             : CommunityResult<GroupBuyDetail>.Fail(CommunityError.Conflict, "Only an open group buy can change how it repeats.");
+    }
+
+    /// <summary>
+    /// Quem organizou diz onde e quando retirar, ou tira o que disse (vazio), com a compra aberta ou fechada. Se ela
+    /// já fechou, quem entrou é avisado da novidade.
+    /// </summary>
+    public async Task<CommunityResult<GroupBuyDetail>> SetPickupAsync(
+        Guid userId,
+        Guid groupBuyId,
+        string? pickup,
+        CancellationToken cancellationToken)
+    {
+        var (groupBuy, error) = await LoadOwnAsync(userId, groupBuyId, cancellationToken);
+        if (error is not null)
+        {
+            return CommunityResult<GroupBuyDetail>.Fail(error.Value.Error, error.Value.Message);
+        }
+
+        var place = GroupBuy.NormalizePickup(pickup);
+        if (place?.Length > GroupBuy.MaxPickupLength)
+        {
+            return CommunityResult<GroupBuyDetail>.Fail(CommunityError.Invalid, $"Pickup must have at most {GroupBuy.MaxPickupLength} characters.");
+        }
+
+        var changed = place != groupBuy!.Pickup;
+        if (!await _groupBuys.TrySetPickupAsync(groupBuyId, place, DateTime.UtcNow, cancellationToken))
+        {
+            return CommunityResult<GroupBuyDetail>.Fail(CommunityError.Conflict, "This group buy was cancelled.");
+        }
+
+        // O andamento é lido depois de gravar: se a compra fechou nesse meio-tempo, o aviso ainda sai.
+        var current = await _groupBuys.GetByIdAsync(groupBuyId, cancellationToken);
+        if (changed && place is not null && current!.Status == GroupBuyStatus.Confirmed)
+        {
+            var participants = await _groupBuys.ListParticipantsAsync(groupBuyId, cancellationToken);
+            await NotifyAsync(participants.Select(p => p.UserId).Where(id => id != userId).ToList(),
+                GroupBuyNotificationKind.PickupChanged, current, null, cancellationToken);
+            await _unitOfWork.CommitAsync(cancellationToken);
+        }
+
+        return await FreshDetailAsync(userId, groupBuyId, cancellationToken);
     }
 
     /// <summary>
@@ -489,7 +535,8 @@ public sealed class GroupBuyService
                 mine?.Quantity,
                 groupBuy.IsJoinable(now),
                 participants.Take(AvatarNames).Select(p => avatarNames.GetValueOrDefault(p.UserId) ?? string.Empty).ToList(),
-                NextItems(groupBuy, participants, mine)));
+                NextItems(groupBuy, participants, mine),
+                groupBuy.OrganizerUserId == userId || mine is not null ? groupBuy.Pickup : null));
         }
 
         return result;

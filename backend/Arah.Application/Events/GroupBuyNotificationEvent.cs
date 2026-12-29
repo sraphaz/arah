@@ -10,7 +10,10 @@ public enum GroupBuyNotificationKind
     Confirmed,
 
     /// <summary>Para quem entrou: o organizador cancelou.</summary>
-    Cancelled
+    Cancelled,
+
+    /// <summary>Para quem entrou: com a compra fechada, o organizador disse ou mudou onde e quando retirar.</summary>
+    PickupChanged
 }
 
 /// <summary>Aviso da compra coletiva (FASE17) para uma ou mais pessoas.</summary>

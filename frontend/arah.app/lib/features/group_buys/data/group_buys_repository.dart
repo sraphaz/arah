@@ -38,6 +38,7 @@ class GroupBuysRepository {
     required List<GroupBuyTier> tiers,
     required DateTime deadline,
     GroupBuyRecurrence recurrence = GroupBuyRecurrence.none,
+    String? pickup,
   }) async {
     final response = await _client.post(_journey, '', body: {
       'territoryId': territoryId,
@@ -48,6 +49,7 @@ class GroupBuysRepository {
       'tiers': tiers.map((t) => t.toJson()).toList(),
       'deadlineUtc': deadline.toUtc().toIso8601String(),
       'recurrence': recurrence.apiName,
+      if (pickup != null && pickup.trim().isNotEmpty) 'pickup': pickup.trim(),
     });
     _ensure(response.statusCode);
     return _detail(response.data, response.statusCode);
@@ -70,6 +72,13 @@ class GroupBuysRepository {
   /// PUT group-buys/{id}/recurrence — muda ou para a repetição (quem organizou, com a rodada aberta).
   Future<GroupBuyDetail> setRecurrence(String id, GroupBuyRecurrence recurrence) async {
     final response = await _client.put(_journey, '${Uri.encodeComponent(id)}/recurrence', body: {'recurrence': recurrence.apiName});
+    _ensure(response.statusCode);
+    return _detail(response.data, response.statusCode);
+  }
+
+  /// PUT group-buys/{id}/pickup — onde e quando retirar (quem organizou); vazio tira.
+  Future<GroupBuyDetail> setPickup(String id, String pickup) async {
+    final response = await _client.put(_journey, '${Uri.encodeComponent(id)}/pickup', body: {'pickup': pickup.trim()});
     _ensure(response.statusCode);
     return _detail(response.data, response.statusCode);
   }

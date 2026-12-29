@@ -96,6 +96,7 @@ class GroupBuy {
     this.nextRoundId,
     this.items = const [],
     this.nextItems,
+    this.pickup,
   });
 
   /// Fotos e vídeos do que vai ser comprado (a primeira foto é a capa).
@@ -140,10 +141,14 @@ class GroupBuy {
   /// A votação da próxima rodada; null se não há.
   final GroupBuyNextItems? nextItems;
 
+  /// Onde e quando retirar. Null se ainda não foi dito, ou para quem não entrou nem organizou.
+  final String? pickup;
+
   /// Vai abrir (ou já abriu) outra rodada; uma compra cancelada não se repete mais.
   bool get repeats => recurrence != GroupBuyRecurrence.none && (isOpen || nextRoundId != null);
 
   bool get isOpen => status == 'Open';
+  bool get isConfirmed => status == 'Confirmed';
   bool get joined => myQuantity != null;
 
   /// Progresso até a meta, de 0 a 1.
@@ -189,6 +194,7 @@ class GroupBuy {
       nextRoundId: json['nextRoundId']?.toString(),
       items: items is List ? items.map((e) => e.toString()).toList() : const [],
       nextItems: GroupBuyNextItems.fromJson(json['nextItems']),
+      pickup: json['pickup']?.toString(),
     );
   }
 }

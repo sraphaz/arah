@@ -57,6 +57,11 @@ const openNextItemsForm = async (page) => {
   await tapAtTheEnd('Mudar os itens da votação')(page);
 };
 
+const openGroupBuyDelivery = async (page) => {
+  await openAndReveal('/group-buys/g3', 'Pedir para um vizinho trazer')(page);
+  await tapLabel('Pedir para um vizinho trazer')(page);
+};
+
 const openDemandFilter = async (page) => {
   await openRoute('/demands')(page);
   await tapLabel('Filtrar')(page);
@@ -162,6 +167,8 @@ const SIGNED_IN_JOURNEYS = [
   { name: '35-feira-de-trocas', setup: mockTradeFairs, open: openRoute('/events/f1?territoryId=t1'), expected: ['Feira de trocas da praça', 'O que você vai levar', 'leva: Mel de jataí e mudas de pitanga'] },
   { name: '36-compra-coletiva-votar', open: openAndReveal('/group-buys/g2', /2 pessoas votaram/), expected: ['O que vem na próxima rodada?', 'Mel de jataí · 2', '2 pessoas votaram.'] },
   { name: '37-compra-coletiva-perguntar', open: openNextItemsForm, expected: ['Um item por linha (de 2 a 10)', 'Tirar a votação'] },
+  { name: '38-compra-coletiva-retirada', open: openAndReveal('/group-buys/g3', 'Pedir para um vizinho trazer'), expected: ['Fechada', 'Retirada: Barracão da associação, sábado das 9h às 12h', 'Pedir para um vizinho trazer'] },
+  { name: '39-compra-coletiva-entrega', open: openGroupBuyDelivery, expected: ['Nova entrega', 'Passe o local da retirada só a quem aceitar levar.'] },
 ];
 
 async function enterTerritory({ context, page, baseURL, setup }) {

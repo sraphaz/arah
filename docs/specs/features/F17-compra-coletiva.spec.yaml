@@ -95,6 +95,11 @@ acceptance:
     then: "pode com a compra aberta ou fechada (403 para os outros, 409 na cancelada); com ela fechada, quem entrou é avisado, sem o local no aviso; texto igual ou vazio não avisa"
     status: covered
     covered_by: "FullyQualifiedName~GroupBuyServiceTests.OnlyTheOrganizer_ChangesThePickup_AndOnceClosedWhoJoinedIsTold|FullyQualifiedName~GroupBuysApiTests.Pickup_IsSetByTheOrganizer_AndComesInTheDetail"
+  - id: AC-F17-18
+    when: "No app"
+    then: "quem organiza diz onde e quando retirar ao abrir a compra ou no detalhe, também com ela fechada; quem entrou vê a retirada e, com a compra fechada, pede a um vizinho que traga, com quem procurar e o que levar já preenchidos; o local não vai no pedido, que todo o território vê enquanto está aberto, e o formulário diz para passá-lo só a quem aceitar"
+    status: manual
+    evidence: "frontend/arah.app/test/features/group_buys/group_buys_test.dart, grupo AC-F17-18 (flutter test no job Flutter app; o harness desta spec roda só dotnet); prints 38 e 39 das jornadas"
 
 harness:
   commands:

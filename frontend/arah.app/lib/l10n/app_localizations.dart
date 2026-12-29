@@ -7360,6 +7360,66 @@ abstract class AppLocalizations {
   /// **'Ver a próxima rodada'**
   String get groupBuyNextRound;
 
+  /// No description provided for @groupBuyPickup.
+  ///
+  /// In pt, this message translates to:
+  /// **'Retirada: {pickup}'**
+  String groupBuyPickup(String pickup);
+
+  /// No description provided for @groupBuyPickupLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Onde e quando retirar (opcional)'**
+  String get groupBuyPickupLabel;
+
+  /// No description provided for @groupBuyPickupHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só quem entrar na compra vê.'**
+  String get groupBuyPickupHint;
+
+  /// No description provided for @groupBuyPickupAdd.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dizer onde e quando retirar'**
+  String get groupBuyPickupAdd;
+
+  /// No description provided for @groupBuyPickupChange.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mudar onde e quando retirar'**
+  String get groupBuyPickupChange;
+
+  /// No description provided for @groupBuyPickupSave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar a retirada'**
+  String get groupBuyPickupSave;
+
+  /// No description provided for @groupBuyPickupSavedMsg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Retirada atualizada.'**
+  String get groupBuyPickupSavedMsg;
+
+  /// No description provided for @groupBuyRequestDelivery.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedir para um vizinho trazer'**
+  String get groupBuyRequestDelivery;
+
+  /// No description provided for @groupBuyDeliveryPickup.
+  ///
+  /// In pt, this message translates to:
+  /// **'Com {name}, que organizou a compra'**
+  String groupBuyDeliveryPickup(String name);
+
+  /// No description provided for @groupBuyDeliveryNotice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todo o território vê este pedido enquanto ele está aberto. Passe o local da retirada só a quem aceitar levar.'**
+  String get groupBuyDeliveryNotice;
+
   /// No description provided for @groupBuyItems.
   ///
   /// In pt, this message translates to:

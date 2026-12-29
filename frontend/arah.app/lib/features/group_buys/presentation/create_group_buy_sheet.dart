@@ -9,6 +9,7 @@ import '../../demands/presentation/demand_labels.dart' show parseCents;
 import '../../media/presentation/media_draft.dart';
 import '../../media/presentation/media_widgets.dart';
 import '../data/group_buy.dart';
+import 'group_buy_pickup.dart';
 import 'group_buy_widgets.dart';
 import 'group_buys_providers.dart';
 
@@ -86,6 +87,7 @@ class _CreateGroupBuySheetState extends ConsumerState<CreateGroupBuySheet> {
   final _description = TextEditingController();
   final _unit = TextEditingController();
   final _goal = TextEditingController();
+  final _pickup = TextEditingController();
   final List<(TextEditingController, TextEditingController)> _tiers = [
     (TextEditingController(), TextEditingController()),
   ];
@@ -97,7 +99,7 @@ class _CreateGroupBuySheetState extends ConsumerState<CreateGroupBuySheet> {
   @override
   void dispose() {
     _media.dispose();
-    for (final c in [_title, _description, _unit, _goal]) {
+    for (final c in [_title, _description, _unit, _goal, _pickup]) {
       c.dispose();
     }
     for (final (a, b) in _tiers) {
@@ -155,6 +157,7 @@ class _CreateGroupBuySheetState extends ConsumerState<CreateGroupBuySheet> {
             tiers: tiers,
             deadline: _deadline,
             recurrence: _recurrence,
+            pickup: _pickup.text,
           );
       // As fotos sobem depois da compra criada; se falharem, a compra fica e a pessoa é avisada.
       var mediaFailed = false;
@@ -240,6 +243,8 @@ class _CreateGroupBuySheetState extends ConsumerState<CreateGroupBuySheet> {
               trailing: Text(l10n.groupBuyPickDate, style: context.type.caption),
               onTap: _saving ? null : _pickDeadline,
             ),
+            const SizedBox(height: ArahSpace.md),
+            GroupBuyPickupField(controller: _pickup, enabled: !_saving),
             const SizedBox(height: ArahSpace.md),
             GroupBuyRecurrenceField(
               value: _recurrence,

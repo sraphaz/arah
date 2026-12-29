@@ -3924,6 +3924,40 @@ class AppLocalizationsPt extends AppLocalizations {
   String get groupBuyNextRound => 'Ver a próxima rodada';
 
   @override
+  String groupBuyPickup(String pickup) {
+    return 'Retirada: $pickup';
+  }
+
+  @override
+  String get groupBuyPickupLabel => 'Onde e quando retirar (opcional)';
+
+  @override
+  String get groupBuyPickupHint => 'Só quem entrar na compra vê.';
+
+  @override
+  String get groupBuyPickupAdd => 'Dizer onde e quando retirar';
+
+  @override
+  String get groupBuyPickupChange => 'Mudar onde e quando retirar';
+
+  @override
+  String get groupBuyPickupSave => 'Salvar a retirada';
+
+  @override
+  String get groupBuyPickupSavedMsg => 'Retirada atualizada.';
+
+  @override
+  String get groupBuyRequestDelivery => 'Pedir para um vizinho trazer';
+
+  @override
+  String groupBuyDeliveryPickup(String name) {
+    return 'Com $name, que organizou a compra';
+  }
+
+  @override
+  String get groupBuyDeliveryNotice => 'Todo o território vê este pedido enquanto ele está aberto. Passe o local da retirada só a quem aceitar levar.';
+
+  @override
   String groupBuyItems(String items) {
     return 'Nesta rodada: $items.';
   }

@@ -9,7 +9,9 @@ import '../../../l10n/app_localizations.dart';
 import '../../safety/presentation/widgets/safety_sheets.dart';
 import '../../media/presentation/media_widgets.dart';
 import '../data/group_buy.dart';
+import '../../deliveries/presentation/deliveries_screen.dart' show showDeliveryRequestSheet;
 import 'group_buy_next_items.dart';
+import 'group_buy_pickup.dart';
 import 'group_buy_widgets.dart';
 import 'group_buys_providers.dart';
 
@@ -46,6 +48,20 @@ class _GroupBuyDetailScreenState extends ConsumerState<GroupBuyDetailScreen> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  /// Pede a um vizinho que traga a parte de quem entrou. O pedido aberto aparece para todo o território, e o local
+  /// da retirada é só de quem está na compra: vai com quem buscar, e a pessoa passa o local a quem aceitar.
+  Future<void> _requestDelivery(GroupBuy g) async {
+    final l10n = AppLocalizations.of(context)!;
+    final created = await showDeliveryRequestSheet(
+      context,
+      territoryId: g.territoryId,
+      pickup: l10n.groupBuyDeliveryPickup(g.organizerName),
+      description: '${g.title}: ${g.myQuantity} ${g.unit}',
+      notice: l10n.groupBuyDeliveryNotice,
+    );
+    if (created != null && mounted) await context.push('/deliveries/${created.id}');
   }
 
   Future<bool> _ask(String title, String message, String confirm) async {
@@ -135,6 +151,16 @@ class _GroupBuyDetailScreenState extends ConsumerState<GroupBuyDetailScreen> {
                   style: context.type.bodySm,
                 ),
               ),
+            if (g.pickup case final pickup?)
+              ArahNotice(symbol: 'location_on', child: Text(l10n.groupBuyPickup(pickup), style: context.type.bodySm)),
+            if (g.isConfirmed && g.joined)
+              ArahButton(
+                label: l10n.groupBuyRequestDelivery,
+                symbol: 'local_shipping',
+                kind: ArahButtonKind.secondary,
+                expand: true,
+                onPressed: () => _requestDelivery(g),
+              ),
             if (g.nextItems case final vote? when g.repeats)
               GroupBuyNextItemsVote(
                 groupBuy: g,
@@ -161,6 +187,15 @@ class _GroupBuyDetailScreenState extends ConsumerState<GroupBuyDetailScreen> {
                 onPressed: () => openDirectMessage(context, ref, userId: g.organizerId, displayName: g.organizerName),
               ),
             if (g.isOrganizer) ...[
+              if (g.isOpen || g.isConfirmed)
+                ArahButton(
+                  label: g.pickup == null ? l10n.groupBuyPickupAdd : l10n.groupBuyPickupChange,
+                  symbol: 'location_on',
+                  kind: ArahButtonKind.secondary,
+                  size: ArahButtonSize.sm,
+                  expand: true,
+                  onPressed: _busy ? null : () => showPickupSheet(context, g),
+                ),
               if (g.isOpen) ...[
                 GroupBuyRecurrenceField(
                   value: g.recurrence,

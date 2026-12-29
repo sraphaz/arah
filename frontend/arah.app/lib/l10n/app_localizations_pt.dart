@@ -3924,6 +3924,77 @@ class AppLocalizationsPt extends AppLocalizations {
   String get groupBuyNextRound => 'Ver a próxima rodada';
 
   @override
+  String groupBuyItems(String items) {
+    return 'Nesta rodada: $items.';
+  }
+
+  @override
+  String get groupBuyNextItemsTitle => 'O que vem na próxima rodada?';
+
+  @override
+  String get groupBuyNextItemsHint => 'Marque quantos quiser. Vem o que pelo menos metade de quem votou escolher; se nada chegar lá, os mais votados.';
+
+  @override
+  String get groupBuyNextItemsJoinFirst => 'Entre na compra para votar.';
+
+  @override
+  String get groupBuyNextItemsClosed => 'A votação desta rodada terminou.';
+
+  @override
+  String get groupBuyNextItemsVotedMsg => 'Seu voto foi salvo.';
+
+  @override
+  String get groupBuyNextItemsAsk => 'Perguntar o que vem na próxima';
+
+  @override
+  String get groupBuyNextItemsChange => 'Mudar os itens da votação';
+
+  @override
+  String get groupBuyNextItemsAskHint => 'Liste só o que você consegue trazer pelo mesmo preço. Quem entrou na compra vota.';
+
+  @override
+  String get groupBuyNextItemsField => 'Um item por linha (de 2 a 10)';
+
+  @override
+  String get groupBuyNextItemsInvalid => 'Escreva de 2 a 10 itens diferentes, um por linha, com até 60 letras cada.';
+
+  @override
+  String get groupBuyNextItemsSave => 'Abrir a votação';
+
+  @override
+  String get groupBuyNextItemsSavedMsg => 'Votação aberta para quem entrou.';
+
+  @override
+  String get groupBuyNextItemsRemove => 'Tirar a votação';
+
+  @override
+  String get groupBuyNextItemsRemovedMsg => 'Votação tirada.';
+
+  @override
+  String groupBuyNextItemVotes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count votos',
+      one: '1 voto',
+      zero: 'nenhum voto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String groupBuyNextItemsVoters(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pessoas votaram.',
+      one: '1 pessoa votou.',
+      zero: 'Ninguém votou ainda.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get staysLead => 'Estadias com quem é do território. Você pede, quem hospeda aprova, e o pagamento é combinado direto com essa pessoa.';
 
   @override

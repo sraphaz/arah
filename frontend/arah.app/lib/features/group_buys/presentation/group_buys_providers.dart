@@ -145,6 +145,10 @@ class GroupBuysActions {
 
   Future<GroupBuyDetail> setRecurrence(String id, GroupBuyRecurrence recurrence) => _after(_repo.setRecurrence(id, recurrence));
 
+  Future<GroupBuyDetail> setNextItems(String id, List<String> items) => _after(_repo.setNextItems(id, items));
+
+  Future<GroupBuyDetail> voteNextItems(String id, List<String> items) => _after(_repo.voteNextItems(id, items));
+
   Future<GroupBuyDetail> confirm(String id) => _after(_repo.confirm(id));
 
   Future<GroupBuyDetail> cancel(String id) => _after(_repo.cancel(id));

@@ -39,6 +39,24 @@ const tapAtTheEnd = (label) => async (page) => {
   await tapLabel(label)(page);
 };
 
+// O que fica no meio da página: rola até o texto estar inteiro na tela.
+const openAndReveal = (route, text) => async (page) => {
+  await openRoute(route)(page);
+  const target = page.getByText(text).or(page.getByLabel(text)).last();
+  await page.mouse.move(195, 500);
+  await expect(async () => {
+    const box = await target.boundingBox({ timeout: 1000 }).catch(() => null);
+    const visible = box !== null && box.y + box.height < page.viewportSize().height - 40;
+    if (!visible) await page.mouse.wheel(0, 150);
+    expect(visible).toBe(true);
+  }).toPass({ timeout: 15000 });
+};
+
+const openNextItemsForm = async (page) => {
+  await openRoute('/group-buys/g1')(page);
+  await tapAtTheEnd('Mudar os itens da votação')(page);
+};
+
 const openDemandFilter = async (page) => {
   await openRoute('/demands')(page);
   await tapLabel('Filtrar')(page);
@@ -139,9 +157,11 @@ const SIGNED_IN_JOURNEYS = [
   { name: '30-hospedagem-precos', open: openStayForm, expected: ['Preço por noite, 7 noites ou mais (opcional)', 'Preço por noite, 28 noites ou mais (opcional)'] },
   { name: '31-hospedagem-regras', open: openStayRules, expected: ['Até quantas noites (opcional)', 'Dias de antecedência (opcional)', 'Só para quem tem a identidade verificada'] },
   { name: '32-compra-coletiva', open: openRoute('/group-buys'), expected: ['Cesta de hortaliças da semana', 'Toda semana', 'A cada 4 semanas'] },
-  { name: '33-compra-coletiva-repete', open: openRoute('/group-buys/g1'), expected: ['22/30 cestas', 'A compra se repete?', 'Quando esta rodada fechar, a próxima abre com as mesmas condições. Quem entrou decide de novo se participa.'] },
+  { name: '33-compra-coletiva-repete', open: openAndReveal('/group-buys/g1', /Quando esta rodada fechar/), expected: ['A compra se repete?', 'Tomate · 3', 'Quando esta rodada fechar, a próxima abre com as mesmas condições. Quem entrou decide de novo se participa.'] },
   { name: '34-trocas-feiras', setup: mockTradeFairs, open: openRoute('/trades'), expected: ['Próximas feiras de trocas'.toUpperCase(), 'Feira de trocas da praça', 'Marcar uma feira de trocas', 'Mel de jataí'] },
   { name: '35-feira-de-trocas', setup: mockTradeFairs, open: openRoute('/events/f1?territoryId=t1'), expected: ['Feira de trocas da praça', 'O que você vai levar', 'leva: Mel de jataí e mudas de pitanga'] },
+  { name: '36-compra-coletiva-votar', open: openAndReveal('/group-buys/g2', /2 pessoas votaram/), expected: ['O que vem na próxima rodada?', 'Mel de jataí · 2', '2 pessoas votaram.'] },
+  { name: '37-compra-coletiva-perguntar', open: openNextItemsForm, expected: ['Um item por linha (de 2 a 10)', 'Tirar a votação'] },
 ];
 
 async function enterTerritory({ context, page, baseURL, setup }) {

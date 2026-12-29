@@ -139,7 +139,8 @@ class _GroupBuyDetailScreenState extends ConsumerState<GroupBuyDetailScreen> {
               GroupBuyNextItemsVote(
                 groupBuy: g,
                 vote: vote,
-                onVote: _busy || !g.joined || !g.isJoinable
+                // O voto troca a escolha inteira: espera a tela ter a última antes de aceitar outro toque.
+                onVote: _busy || async.isLoading || !g.joined || !g.isJoinable
                     ? null
                     : (items) => _run(() => actions.voteNextItems(g.id, items), l10n.groupBuyNextItemsVotedMsg),
               ),

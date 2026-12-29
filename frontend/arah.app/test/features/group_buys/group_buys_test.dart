@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:arah_app/core/network/api_exception.dart';
 import 'package:arah_app/core/providers/territory_provider.dart';
 import 'package:arah_app/features/group_buys/data/group_buy.dart';
@@ -75,8 +77,11 @@ class _FakeRepo implements GroupBuysRepository {
   /// O que o servidor passa a devolver depois de recusar o voto com 409 (a lista mudou).
   GroupBuyDetail? detailAfterConflict;
 
+  /// Segura a próxima leitura do detalhe até o teste liberar.
+  Completer<GroupBuyDetail>? pendingGet;
+
   @override
-  Future<GroupBuyDetail> get(String id) async => detail!;
+  Future<GroupBuyDetail> get(String id) => pendingGet?.future ?? Future.value(detail!);
 
   @override
   Future<GroupBuyDetail> join(String id, int quantity) async {
@@ -478,6 +483,35 @@ void main() {
       await tester.pumpAndSettle();
       expect(repo.calls, contains('vote:Pão,Ovos'));
       expect(find.text('Perguntar o que vem na próxima'), findsNothing);
+    });
+
+    testWidgets('dois toques seguidos não perdem a primeira escolha', (tester) async {
+      final repo = await open(tester, _groupBuy(mine: 2, recurrence: GroupBuyRecurrence.weekly, nextItems: vote));
+      final refreshed = repo.pendingGet = Completer<GroupBuyDetail>();
+
+      await tester.tap(find.text('Ovos · 1'));
+      await tester.pump();
+      await tester.pump();
+      // O voto foi salvo, mas a tela ainda não tem a escolha nova.
+      await tester.tap(find.text('Mel · 0'));
+      await tester.pump();
+      expect(repo.calls.where((c) => c.startsWith('vote')), ['vote:Pão,Ovos']);
+
+      refreshed.complete(GroupBuyDetail(
+        groupBuy: _groupBuy(
+          mine: 2,
+          recurrence: GroupBuyRecurrence.weekly,
+          nextItems: const GroupBuyNextItems(voterCount: 2, options: [
+            GroupBuyNextItem(name: 'Pão', votes: 2, mine: true),
+            GroupBuyNextItem(name: 'Mel'),
+            GroupBuyNextItem(name: 'Ovos', votes: 2, mine: true),
+          ]),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mel · 0'));
+      await tester.pumpAndSettle();
+      expect(repo.calls, contains('vote:Pão,Mel,Ovos'));
     });
 
     testWidgets('se a lista mudou enquanto a pessoa votava, a tela mostra a nova', (tester) async {

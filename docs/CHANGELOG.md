@@ -9,6 +9,13 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Compra coletiva: retirada e pedido de entrega, no app (FASE17) (2026-12-29)
+
+- Quem organiza diz onde e quando retirar ao abrir a compra ou no detalhe, também com ela fechada. Só quem entrou vê.
+- Com a compra fechada, quem entrou toca em "Pedir para um vizinho trazer" e o pedido de entrega abre com o local e o que levar já preenchidos.
+- Na votação do que vem na próxima rodada, os itens escolhidos ganham o sinal de marcado.
+- Prints das jornadas: entram a compra fechada com a retirada e o pedido de entrega (39 telas).
+
 ### Adicionado — Compra coletiva: onde e quando retirar, na API (FASE17) (2026-12-29)
 
 - Quem organiza diz onde e quando retirar (`pickup`, até 160 letras) ao abrir a compra ou depois, também com ela fechada (`PUT group-buys/{id}/pickup`). Só quem organizou e quem entrou veem.

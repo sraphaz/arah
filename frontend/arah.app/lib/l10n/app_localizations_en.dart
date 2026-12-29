@@ -3916,6 +3916,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupBuyNextRound => 'See the next round';
 
   @override
+  String groupBuyPickup(String pickup) {
+    return 'Pickup: $pickup';
+  }
+
+  @override
+  String get groupBuyPickupLabel => 'Where and when to pick up (optional)';
+
+  @override
+  String get groupBuyPickupHint => 'Only people who join the buy see this.';
+
+  @override
+  String get groupBuyPickupAdd => 'Say where and when to pick up';
+
+  @override
+  String get groupBuyPickupChange => 'Change where and when to pick up';
+
+  @override
+  String get groupBuyPickupSave => 'Save the pickup';
+
+  @override
+  String get groupBuyPickupSavedMsg => 'Pickup updated.';
+
+  @override
+  String get groupBuyRequestDelivery => 'Ask a neighbor to bring it';
+
+  @override
   String groupBuyItems(String items) {
     return 'In this round: $items.';
   }

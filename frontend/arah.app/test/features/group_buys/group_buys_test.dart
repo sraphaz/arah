@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:arah_app/core/network/api_exception.dart';
 import 'package:arah_app/core/providers/territory_provider.dart';
+import 'package:arah_app/features/deliveries/presentation/deliveries_screen.dart';
 import 'package:arah_app/features/group_buys/data/group_buy.dart';
 import 'package:arah_app/features/group_buys/data/group_buys_repository.dart';
 import 'package:arah_app/features/group_buys/presentation/create_group_buy_sheet.dart';
@@ -35,7 +36,7 @@ const _tiers = [
   GroupBuyTier(minQuantity: 30, priceCents: 190000),
 ];
 
-GroupBuy _groupBuy({bool organizer = false, int? mine, int total = 22, String status = 'Open', bool joinable = true, GroupBuyRecurrence recurrence = GroupBuyRecurrence.none, String? nextRoundId, List<String> items = const [], GroupBuyNextItems? nextItems}) => GroupBuy(
+GroupBuy _groupBuy({bool organizer = false, int? mine, int total = 22, String status = 'Open', bool joinable = true, GroupBuyRecurrence recurrence = GroupBuyRecurrence.none, String? nextRoundId, List<String> items = const [], GroupBuyNextItems? nextItems, String? pickup}) => GroupBuy(
       id: 'g1',
       territoryId: 't1',
       title: 'Placas solares',
@@ -59,6 +60,7 @@ GroupBuy _groupBuy({bool organizer = false, int? mine, int total = 22, String st
       nextRoundId: nextRoundId,
       items: items,
       nextItems: nextItems,
+      pickup: pickup,
     );
 
 class _FakeRepo implements GroupBuysRepository {
@@ -98,6 +100,7 @@ class _FakeRepo implements GroupBuysRepository {
   List<GroupBuyTier>? createdTiers;
   DateTime? createdDeadline;
   GroupBuyRecurrence? createdRecurrence;
+  String? createdPickup;
 
   @override
   Future<GroupBuyDetail> create({
@@ -109,17 +112,25 @@ class _FakeRepo implements GroupBuysRepository {
     required List<GroupBuyTier> tiers,
     required DateTime deadline,
     GroupBuyRecurrence recurrence = GroupBuyRecurrence.none,
+    String? pickup,
   }) async {
     calls.add('create:$title:$unit:$goalQuantity');
     createdTiers = tiers;
     createdDeadline = deadline;
     createdRecurrence = recurrence;
+    createdPickup = pickup;
     return GroupBuyDetail(groupBuy: _groupBuy(organizer: true));
   }
 
   @override
   Future<GroupBuyDetail> setRecurrence(String id, GroupBuyRecurrence recurrence) async {
     calls.add('recurrence:${recurrence.apiName}');
+    return detail!;
+  }
+
+  @override
+  Future<GroupBuyDetail> setPickup(String id, String pickup) async {
+    calls.add('pickup:$pickup');
     return detail!;
   }
 
@@ -313,6 +324,7 @@ void main() {
     await tester.enterText(field('O que vamos comprar juntos?'), 'Placas solares');
     await tester.enterText(field('Meta (quantidade)'), '30');
     await tester.enterText(field('Unidade (ex.: famílias, kg, caixas)'), 'famílias');
+    await tester.enterText(field('Onde e quando retirar (opcional)'), 'Praça, sábado às 9h');
 
     for (var i = 1; i < 5; i++) {
       final add = find.text('Adicionar faixa');
@@ -345,6 +357,7 @@ void main() {
     expect(repo.calls, contains('create:Placas solares:famílias:30'));
     expect(repo.createdTiers!.map((t) => t.minQuantity), [10, 20, 30, 40, 50]);
     expect(repo.createdRecurrence, GroupBuyRecurrence.weekly);
+    expect(repo.createdPickup, 'Praça, sábado às 9h');
   });
 
   group('AC-F17-12: compra que se repete', () {
@@ -569,6 +582,55 @@ void main() {
     testWidgets('compra que não se repete não tem votação', (tester) async {
       await open(tester, _groupBuy(organizer: true));
       expect(find.text('Perguntar o que vem na próxima'), findsNothing);
+    });
+  });
+
+  group('AC-F17-18: retirada e entrega', () {
+    Future<_FakeRepo> open(WidgetTester tester, GroupBuy groupBuy) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final repo = _FakeRepo(detail: GroupBuyDetail(groupBuy: groupBuy));
+      await tester.pumpWidget(_app(repo, const GroupBuyDetailScreen(groupBuyId: 'g1')));
+      await tester.pumpAndSettle();
+      return repo;
+    }
+
+    testWidgets('com a compra fechada, quem entrou pede a entrega com os dados já preenchidos', (tester) async {
+      await open(tester, _groupBuy(mine: 2, status: 'Confirmed', joinable: false, pickup: 'Praça, sábado às 9h'));
+
+      expect(find.text('Retirada: Praça, sábado às 9h'), findsOneWidget);
+      await tester.tap(find.text('Pedir para um vizinho trazer'));
+      await tester.pumpAndSettle();
+      final form = find.byType(DeliveryRequestSheet);
+      expect(find.descendant(of: form, matching: find.text('Praça, sábado às 9h')), findsOneWidget);
+      expect(find.descendant(of: form, matching: find.text('Placas solares: 2 famílias')), findsOneWidget);
+    });
+
+    testWidgets('com a compra aberta não há entrega a pedir', (tester) async {
+      await open(tester, _groupBuy(mine: 2));
+      expect(find.text('Pedir para um vizinho trazer'), findsNothing);
+    });
+
+    testWidgets('quem não entrou não pede entrega', (tester) async {
+      await open(tester, _groupBuy(status: 'Confirmed', joinable: false));
+      expect(find.text('Pedir para um vizinho trazer'), findsNothing);
+    });
+
+    testWidgets('quem organizou diz onde e quando retirar, também com a compra fechada', (tester) async {
+      final repo = await open(tester, _groupBuy(organizer: true, status: 'Confirmed', joinable: false));
+
+      await tester.tap(find.text('Dizer onde e quando retirar'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Escola, domingo às 10h');
+      await tester.tap(find.text('Salvar a retirada'));
+      await tester.pumpAndSettle();
+      expect(repo.calls, contains('pickup:Escola, domingo às 10h'));
+    });
+
+    testWidgets('numa compra cancelada não há retirada a dizer', (tester) async {
+      await open(tester, _groupBuy(organizer: true, status: 'Cancelled', joinable: false));
+      expect(find.text('Dizer onde e quando retirar'), findsNothing);
     });
   });
 }

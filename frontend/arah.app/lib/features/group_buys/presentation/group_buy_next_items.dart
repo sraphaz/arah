@@ -54,6 +54,9 @@ class GroupBuyNextItemsVote extends StatelessWidget {
                 label: Text('${option.name} · ${option.votes}'),
                 tooltip: l10n.groupBuyNextItemVotes(option.votes),
                 selected: option.mine,
+                // Votar é marcar: o sinal deixa claro o que já está escolhido.
+                showCheckmark: true,
+                checkmarkColor: context.appColors.primary,
                 onSelected: onVote == null ? null : (_) => onVote!(vote.toggled(option)),
               ),
           ],

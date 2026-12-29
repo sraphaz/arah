@@ -60,13 +60,29 @@ const OPEN = [
   }),
 ];
 
+// Fechada, com a minha parte para retirar.
+const CLOSED = groupBuy('g3', 'Dona Marta', {
+  title: 'Café da serra torrado na semana',
+  unit: 'pacotes',
+  goalQuantity: 20,
+  tiers: [tier(10, 3200), tier(20, 2700)],
+  status: 'Confirmed',
+  isJoinable: false,
+  totalQuantity: 24,
+  participantCount: 3,
+  reachedTier: tier(20, 2700),
+  myQuantity: 3,
+  participantNames: ['Ana Ribeiro', 'Seu Tião', 'Lia Moura'],
+  pickup: 'Barracão da associação, sábado das 9h às 12h',
+});
+
 const PARTICIPANTS = [
   ['user-lia', 'Lia Moura', 10],
   ['user-caio', 'Caio Prado', 8],
   ['user-joana', 'Joana Reis', 4],
 ].map(([userId, displayName, quantity]) => ({ userId, displayName, quantity, joinedAtUtc: dayIn(-1) }));
 
-const DETAILS = { g1: { groupBuy: MINE, participants: PARTICIPANTS }, g2: { groupBuy: OPEN[1], participants: [] } };
+const DETAILS = { g1: { groupBuy: MINE, participants: PARTICIPANTS }, g2: { groupBuy: OPEN[1], participants: [] }, g3: { groupBuy: CLOSED, participants: [] } };
 
 async function mockGroupBuys(page) {
   await page.route('**/api/v2/journeys/group-buys**', (route) => {

@@ -498,6 +498,15 @@ void main() {
       expect(find.text('Perguntar o que vem na próxima'), findsNothing);
     });
 
+    testWidgets('só os itens que escolhi têm o sinal de marcado', (tester) async {
+      await open(tester, _groupBuy(mine: 2, recurrence: GroupBuyRecurrence.weekly, nextItems: vote));
+
+      FilterChip chip(String label) => tester.widget<FilterChip>(find.widgetWithText(FilterChip, label));
+      expect((chip('Pão · 2').selected, chip('Pão · 2').showCheckmark), (true, true));
+      expect(chip('Mel · 0').selected, isFalse);
+      expect(chip('Ovos · 1').selected, isFalse);
+    });
+
     testWidgets('dois toques seguidos não perdem a primeira escolha', (tester) async {
       final repo = await open(tester, _groupBuy(mine: 2, recurrence: GroupBuyRecurrence.weekly, nextItems: vote));
       final refreshed = repo.pendingGet = Completer<GroupBuyDetail>();
@@ -596,14 +605,16 @@ void main() {
       return repo;
     }
 
-    testWidgets('com a compra fechada, quem entrou pede a entrega com os dados já preenchidos', (tester) async {
+    testWidgets('com a compra fechada, quem entrou pede a entrega sem expor o local a todo o território', (tester) async {
       await open(tester, _groupBuy(mine: 2, status: 'Confirmed', joinable: false, pickup: 'Praça, sábado às 9h'));
 
       expect(find.text('Retirada: Praça, sábado às 9h'), findsOneWidget);
       await tester.tap(find.text('Pedir para um vizinho trazer'));
       await tester.pumpAndSettle();
       final form = find.byType(DeliveryRequestSheet);
-      expect(find.descendant(of: form, matching: find.text('Praça, sábado às 9h')), findsOneWidget);
+      expect(find.descendant(of: form, matching: find.textContaining('Praça')), findsNothing);
+      expect(find.descendant(of: form, matching: find.text('Com Conselho de Moradores, que organizou a compra')), findsOneWidget);
+      expect(find.descendant(of: form, matching: find.textContaining('só a quem aceitar levar')), findsOneWidget);
       expect(find.descendant(of: form, matching: find.text('Placas solares: 2 famílias')), findsOneWidget);
     });
 

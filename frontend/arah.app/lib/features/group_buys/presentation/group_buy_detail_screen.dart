@@ -50,13 +50,16 @@ class _GroupBuyDetailScreenState extends ConsumerState<GroupBuyDetailScreen> {
     }
   }
 
-  /// Pede a um vizinho que traga a parte de quem entrou, com o que já se sabe preenchido.
+  /// Pede a um vizinho que traga a parte de quem entrou. O pedido aberto aparece para todo o território, e o local
+  /// da retirada é só de quem está na compra: vai com quem buscar, e a pessoa passa o local a quem aceitar.
   Future<void> _requestDelivery(GroupBuy g) async {
+    final l10n = AppLocalizations.of(context)!;
     final created = await showDeliveryRequestSheet(
       context,
       territoryId: g.territoryId,
-      pickup: g.pickup,
+      pickup: l10n.groupBuyDeliveryPickup(g.organizerName),
       description: '${g.title}: ${g.myQuantity} ${g.unit}',
+      notice: l10n.groupBuyDeliveryNotice,
     );
     if (created != null && mounted) await context.push('/deliveries/${created.id}');
   }

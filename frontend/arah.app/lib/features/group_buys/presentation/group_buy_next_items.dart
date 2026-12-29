@@ -51,7 +51,11 @@ class GroupBuyNextItemsVote extends StatelessWidget {
           children: [
             for (final option in vote.options)
               FilterChip(
-                label: Text('${option.name} · ${option.votes}'),
+                // Cor própria: só para leitura, a contagem continua legível.
+                label: Text(
+                  '${option.name} · ${option.votes}',
+                  style: context.type.label.copyWith(color: option.mine ? context.appColors.primary : null),
+                ),
                 tooltip: l10n.groupBuyNextItemVotes(option.votes),
                 selected: option.mine,
                 // Votar é marcar: o sinal deixa claro o que já está escolhido.

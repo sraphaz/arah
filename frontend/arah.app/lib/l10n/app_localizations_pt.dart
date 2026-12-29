@@ -3950,6 +3950,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get groupBuyRequestDelivery => 'Pedir para um vizinho trazer';
 
   @override
+  String groupBuyDeliveryPickup(String name) {
+    return 'Com $name, que organizou a compra';
+  }
+
+  @override
+  String get groupBuyDeliveryNotice => 'Todo o território vê este pedido enquanto ele está aberto. Passe o local da retirada só a quem aceitar levar.';
+
+  @override
   String groupBuyItems(String items) {
     return 'Nesta rodada: $items.';
   }

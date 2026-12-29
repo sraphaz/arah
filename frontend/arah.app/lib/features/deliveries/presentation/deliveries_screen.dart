@@ -238,23 +238,31 @@ class DeliveryCard extends StatelessWidget {
   }
 }
 
-/// Abre o formulário de entrega, com a retirada e a descrição já preenchidas quando se sabe; devolve o pedido (ou null).
-Future<Delivery?> showDeliveryRequestSheet(BuildContext context, {required String territoryId, String? pickup, String? description}) =>
+/// Abre o formulário de entrega, com a retirada e a descrição já preenchidas quando se sabe e um aviso de quem
+/// chamou, se houver; devolve o pedido (ou null).
+Future<Delivery?> showDeliveryRequestSheet(
+  BuildContext context, {
+  required String territoryId,
+  String? pickup,
+  String? description,
+  String? notice,
+}) =>
     showModalBottomSheet<Delivery>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       enableDrag: false,
-      builder: (_) => DeliveryRequestSheet(territoryId: territoryId, pickup: pickup, description: description),
+      builder: (_) => DeliveryRequestSheet(territoryId: territoryId, pickup: pickup, description: description, notice: notice),
     );
 
 /// Formulário "Solicitar entrega".
 class DeliveryRequestSheet extends ConsumerStatefulWidget {
-  const DeliveryRequestSheet({super.key, required this.territoryId, this.pickup, this.description});
+  const DeliveryRequestSheet({super.key, required this.territoryId, this.pickup, this.description, this.notice});
 
   final String territoryId;
   final String? pickup;
   final String? description;
+  final String? notice;
 
   @override
   ConsumerState<DeliveryRequestSheet> createState() => _DeliveryRequestSheetState();
@@ -319,6 +327,10 @@ class _DeliveryRequestSheetState extends ConsumerState<DeliveryRequestSheet> {
           children: [
             Text(l10n.deliveryNewTitle, style: context.type.cardTitle),
             const SizedBox(height: ArahSpace.md),
+            if (widget.notice case final notice?) ...[
+              ArahNotice(symbol: 'lock', tone: ArahTone.neutral, child: Text(notice, style: context.type.bodySm)),
+              const SizedBox(height: ArahSpace.md),
+            ],
             TextField(
               controller: _pickup,
               enabled: !_saving,

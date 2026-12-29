@@ -3942,6 +3942,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupBuyRequestDelivery => 'Ask a neighbor to bring it';
 
   @override
+  String groupBuyDeliveryPickup(String name) {
+    return 'With $name, who organized the buy';
+  }
+
+  @override
+  String get groupBuyDeliveryNotice => 'Everyone in the territory can see this request while it is open. Share the pickup place only with whoever accepts it.';
+
+  @override
   String groupBuyItems(String items) {
     return 'In this round: $items.';
   }

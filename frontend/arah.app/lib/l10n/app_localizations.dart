@@ -7408,6 +7408,18 @@ abstract class AppLocalizations {
   /// **'Pedir para um vizinho trazer'**
   String get groupBuyRequestDelivery;
 
+  /// No description provided for @groupBuyDeliveryPickup.
+  ///
+  /// In pt, this message translates to:
+  /// **'Com {name}, que organizou a compra'**
+  String groupBuyDeliveryPickup(String name);
+
+  /// No description provided for @groupBuyDeliveryNotice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todo o território vê este pedido enquanto ele está aberto. Passe o local da retirada só a quem aceitar levar.'**
+  String get groupBuyDeliveryNotice;
+
   /// No description provided for @groupBuyItems.
   ///
   /// In pt, this message translates to:

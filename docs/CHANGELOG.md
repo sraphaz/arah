@@ -9,6 +9,13 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Compra coletiva: votação do que vem na próxima rodada, no app (FASE17) (2026-12-29)
+
+- No detalhe de uma compra que se repete, quem organiza toca em "Perguntar o que vem na próxima" e escreve os itens, um por linha. Pode mudar a lista ou tirar a votação.
+- Quem entrou marca os itens que quer e vê quantas pessoas escolheram cada um. Quem ainda não entrou vê a contagem.
+- A rodada mostra o que vem nela, conforme a votação da anterior.
+- Prints das jornadas: entram votar e montar a lista (37 telas).
+
 ### Adicionado — Compra coletiva: votação do que vem na próxima rodada, na API (FASE17) (2026-12-29)
 
 - Numa compra que se repete, quem organiza lista de 2 a 10 itens que podem vir na próxima rodada (`PUT group-buys/{id}/next-items`), e quem entrou marca os que quer (`PUT group-buys/{id}/next-items/vote`). Todos veem só a contagem (`nextItems`).

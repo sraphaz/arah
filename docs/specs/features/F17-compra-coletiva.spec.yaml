@@ -77,9 +77,14 @@ acceptance:
     covered_by: "FullyQualifiedName~GroupBuyServiceTests.OnlyTheOrganizer_AsksWhatComesNext_WhileOpenAndRepeating|FullyQualifiedName~GroupBuyItemsTests|FullyQualifiedName~GroupBuysApiTests.VotingOnTheNextItems_ShowsCountsAndMyChoices_AndTheNextRoundBringsThem|FullyQualifiedName~PostgresGroupBuyRepositoryTests.WithoutRecurrence_OptionsCanOnlyBeCleared"
   - id: AC-F17-14
     when: "Quando quem entrou vota"
-    then: "marca quantos itens quiser, com a compra aberta e no prazo; vale a última escolha, mudar a quantidade não perde o voto e sair da compra o tira e excluir a conta apaga os votos de todas as rodadas; se a lista mudou enquanto a pessoa votava, 409 e o voto anterior fica; todos veem só a contagem; ao fechar, a próxima rodada vem com os itens que pelo menos metade de quem votou escolheu ou, se nenhum chegar lá, com os mais votados; sem votos, com os da rodada atual"
+    then: "marca quantos itens quiser, com a compra aberta e no prazo; vale a última escolha, mudar a quantidade não perde o voto; sair da compra o tira, e excluir a conta apaga os votos de todas as rodadas; se a lista mudou enquanto a pessoa votava, 409 e o voto anterior fica; todos veem só a contagem; ao fechar, a próxima rodada vem com os itens que pelo menos metade de quem votou escolheu ou, se nenhum chegar lá, com os mais votados; sem votos, com os da rodada atual"
     status: covered
     covered_by: "FullyQualifiedName~GroupBuyItemsTests|FullyQualifiedName~GroupBuyServiceTests.WhoJoined_Votes_ChangesQuantityWithoutLosingTheVote_AndTheChosenItemsComeNext|FullyQualifiedName~PostgresGroupBuyRepositoryTests.VotesAreKept_WhenTheQuantityChanges_AndDecideTheNextRound"
+  - id: AC-F17-15
+    when: "No app"
+    then: "quem organizou uma compra que se repete abre, muda ou tira a votação do que vem na próxima rodada; quem entrou marca e desmarca itens; quem não entrou vê a contagem e é convidado a entrar; o detalhe diz o que vem na rodada"
+    status: manual
+    evidence: "frontend/arah.app/test/features/group_buys/group_buys_test.dart, grupo AC-F17-15 (flutter test no job Flutter app; o harness desta spec roda só dotnet); prints 33, 36 e 37 das jornadas"
 
 harness:
   commands:

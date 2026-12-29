@@ -34,6 +34,41 @@ enum GroupBuyRecurrence {
       values.firstWhere((r) => r.apiName == json?.toString(), orElse: () => none);
 }
 
+/// Um item que pode vir na próxima rodada, quantas pessoas o escolheram e se eu escolhi.
+class GroupBuyNextItem {
+  const GroupBuyNextItem({required this.name, this.votes = 0, this.mine = false});
+
+  final String name;
+  final int votes;
+  final bool mine;
+
+  static GroupBuyNextItem? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final name = json['name']?.toString() ?? '';
+    if (name.isEmpty) return null;
+    return GroupBuyNextItem(name: name, votes: (json['votes'] as num?)?.toInt() ?? 0, mine: json['mine'] == true);
+  }
+}
+
+/// A votação do que vem na próxima rodada, com quantas pessoas já votaram.
+class GroupBuyNextItems {
+  const GroupBuyNextItems({required this.options, this.voterCount = 0});
+
+  final List<GroupBuyNextItem> options;
+  final int voterCount;
+
+  /// As minhas escolhas depois de marcar ou desmarcar [option].
+  List<String> toggled(GroupBuyNextItem option) =>
+      [for (final o in options) if (o.name == option.name ? !o.mine : o.mine) o.name];
+
+  static GroupBuyNextItems? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final options = json['options'];
+    final items = options is List ? options.map(GroupBuyNextItem.fromJson).whereType<GroupBuyNextItem>().toList() : const <GroupBuyNextItem>[];
+    return items.isEmpty ? null : GroupBuyNextItems(options: items, voterCount: (json['voterCount'] as num?)?.toInt() ?? 0);
+  }
+}
+
 /// Compra coletiva (GET group-buys): quanto mais gente entra, menor o preço.
 class GroupBuy {
   const GroupBuy({
@@ -59,6 +94,8 @@ class GroupBuy {
     this.media = const [],
     this.recurrence = GroupBuyRecurrence.none,
     this.nextRoundId,
+    this.items = const [],
+    this.nextItems,
   });
 
   /// Fotos e vídeos do que vai ser comprado (a primeira foto é a capa).
@@ -97,6 +134,12 @@ class GroupBuy {
   /// A rodada que abriu quando esta fechou; null se não abriu nenhuma.
   final String? nextRoundId;
 
+  /// O que vem nesta rodada, escolhido na votação da anterior.
+  final List<String> items;
+
+  /// A votação da próxima rodada; null se não há.
+  final GroupBuyNextItems? nextItems;
+
   /// Vai abrir (ou já abriu) outra rodada; uma compra cancelada não se repete mais.
   bool get repeats => recurrence != GroupBuyRecurrence.none && (isOpen || nextRoundId != null);
 
@@ -120,6 +163,7 @@ class GroupBuy {
     final organizer = json['organizer'];
     final tiers = json['tiers'];
     final names = json['participantNames'];
+    final items = json['items'];
     return GroupBuy(
       id: id,
       territoryId: json['territoryId']?.toString() ?? '',
@@ -143,6 +187,8 @@ class GroupBuy {
       media: MediaItem.listFrom(json['media']),
       recurrence: GroupBuyRecurrence.fromJson(json['recurrence']),
       nextRoundId: json['nextRoundId']?.toString(),
+      items: items is List ? items.map((e) => e.toString()).toList() : const [],
+      nextItems: GroupBuyNextItems.fromJson(json['nextItems']),
     );
   }
 }

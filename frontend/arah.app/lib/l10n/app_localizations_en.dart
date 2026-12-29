@@ -3916,6 +3916,77 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupBuyNextRound => 'See the next round';
 
   @override
+  String groupBuyItems(String items) {
+    return 'In this round: $items.';
+  }
+
+  @override
+  String get groupBuyNextItemsTitle => 'What comes in the next round?';
+
+  @override
+  String get groupBuyNextItemsHint => 'Pick as many as you like. What at least half of the voters choose comes next; if nothing gets there, the most voted.';
+
+  @override
+  String get groupBuyNextItemsJoinFirst => 'Join the buy to vote.';
+
+  @override
+  String get groupBuyNextItemsClosed => 'Voting in this round is over.';
+
+  @override
+  String get groupBuyNextItemsVotedMsg => 'Your vote was saved.';
+
+  @override
+  String get groupBuyNextItemsAsk => 'Ask what comes next';
+
+  @override
+  String get groupBuyNextItemsChange => 'Change the items to vote on';
+
+  @override
+  String get groupBuyNextItemsAskHint => 'List only what you can bring for the same price. Everyone who joined votes.';
+
+  @override
+  String get groupBuyNextItemsField => 'One item per line (2 to 10)';
+
+  @override
+  String get groupBuyNextItemsInvalid => 'Write 2 to 10 different items, one per line, up to 60 characters each.';
+
+  @override
+  String get groupBuyNextItemsSave => 'Open the vote';
+
+  @override
+  String get groupBuyNextItemsSavedMsg => 'Vote open to everyone who joined.';
+
+  @override
+  String get groupBuyNextItemsRemove => 'Remove the vote';
+
+  @override
+  String get groupBuyNextItemsRemovedMsg => 'Vote removed.';
+
+  @override
+  String groupBuyNextItemVotes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count votes',
+      one: '1 vote',
+      zero: 'no votes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String groupBuyNextItemsVoters(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people voted.',
+      one: '1 person voted.',
+      zero: 'Nobody has voted yet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get staysLead => 'Stays with people from the territory. You ask, the host approves, and you arrange payment directly with them.';
 
   @override

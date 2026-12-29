@@ -9,6 +9,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../safety/presentation/widgets/safety_sheets.dart';
 import '../../media/presentation/media_widgets.dart';
 import '../data/group_buy.dart';
+import 'group_buy_next_items.dart';
 import 'group_buy_widgets.dart';
 import 'group_buys_providers.dart';
 
@@ -38,7 +39,10 @@ class _GroupBuyDetailScreenState extends ConsumerState<GroupBuyDetailScreen> {
       showSuccessSnackBar(context, successMessage);
       setState(() => _quantity = null);
     } catch (e) {
-      if (mounted) showErrorSnackBar(context, e is ApiException ? e.userMessage : l10n.groupBuyActionError);
+      if (!mounted) return;
+      // A compra mudou enquanto a tela estava aberta (fechou, a lista da votação é outra): mostra como está agora.
+      if (e is ApiException && e.statusCode == 409) ref.invalidate(groupBuyDetailProvider(widget.groupBuyId));
+      showErrorSnackBar(context, e is ApiException ? e.userMessage : l10n.groupBuyActionError);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -131,6 +135,15 @@ class _GroupBuyDetailScreenState extends ConsumerState<GroupBuyDetailScreen> {
                   style: context.type.bodySm,
                 ),
               ),
+            if (g.nextItems case final vote? when g.repeats)
+              GroupBuyNextItemsVote(
+                groupBuy: g,
+                vote: vote,
+                // O voto troca a escolha inteira: espera a tela ter a última antes de aceitar outro toque.
+                onVote: _busy || async.isLoading || !g.joined || !g.isJoinable
+                    ? null
+                    : (items) => _run(() => actions.voteNextItems(g.id, items), l10n.groupBuyNextItemsVotedMsg),
+              ),
             if (g.nextRoundId case final next?)
               ArahButton(
                 label: l10n.groupBuyNextRound,
@@ -153,6 +166,15 @@ class _GroupBuyDetailScreenState extends ConsumerState<GroupBuyDetailScreen> {
                   value: g.recurrence,
                   onChanged: _busy ? null : (v) => _run(() => actions.setRecurrence(g.id, v), l10n.groupBuyRepeatChangedMsg),
                 ),
+                if (g.repeats)
+                  ArahButton(
+                    label: g.nextItems == null ? l10n.groupBuyNextItemsAsk : l10n.groupBuyNextItemsChange,
+                    symbol: 'how_to_vote',
+                    kind: ArahButtonKind.secondary,
+                    size: ArahButtonSize.sm,
+                    expand: true,
+                    onPressed: _busy ? null : () => showNextItemsSheet(context, g),
+                  ),
                 ArahButton(
                   label: l10n.mediaEdit,
                   symbol: 'add_a_photo',
@@ -283,6 +305,10 @@ class _Hero extends StatelessWidget {
           if (g.description.isNotEmpty) ...[
             const SizedBox(height: ArahSpace.md),
             Text(g.description, style: context.type.body),
+          ],
+          if (g.items.isNotEmpty) ...[
+            const SizedBox(height: ArahSpace.md),
+            Text(l10n.groupBuyItems(g.items.join(', ')), style: context.type.body),
           ],
           const SizedBox(height: ArahSpace.lg),
           GroupBuyProgress(groupBuy: g),

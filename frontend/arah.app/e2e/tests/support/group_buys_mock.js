@@ -3,6 +3,11 @@ const dayIn = (days) => new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOS
 
 const tier = (minQuantity, priceCents) => ({ minQuantity, priceCents });
 
+const vote = (options, voterCount, mine = []) => ({
+  options: options.map(([name, votes]) => ({ name, votes, mine: mine.includes(name) })),
+  voterCount,
+});
+
 const groupBuy = (id, displayName, fields) => ({
   id,
   territoryId: 't1',
@@ -33,6 +38,8 @@ const MINE = groupBuy('g1', 'Ana Ribeiro', {
   reachedTier: tier(20, 3800),
   nextTier: tier(30, 3200),
   participantNames: ['Lia Moura', 'Caio Prado', 'Joana Reis'],
+  items: ['Couve', 'Cenoura', 'Beterraba'],
+  nextItems: vote([['Tomate', 3], ['Couve', 2], ['Abobrinha', 1], ['Rúcula', 0]], 3),
 });
 
 const OPEN = [
@@ -49,6 +56,7 @@ const OPEN = [
     nextTier: tier(40, 2800),
     myQuantity: 2,
     participantNames: ['Ana Ribeiro', 'Dona Marta'],
+    nextItems: vote([['Mel de jataí', 2], ['Própolis', 1], ['Favo de mel', 0]], 2, ['Mel de jataí', 'Própolis']),
   }),
 ];
 
@@ -58,13 +66,15 @@ const PARTICIPANTS = [
   ['user-joana', 'Joana Reis', 4],
 ].map(([userId, displayName, quantity]) => ({ userId, displayName, quantity, joinedAtUtc: dayIn(-1) }));
 
+const DETAILS = { g1: { groupBuy: MINE, participants: PARTICIPANTS }, g2: { groupBuy: OPEN[1], participants: [] } };
+
 async function mockGroupBuys(page) {
   await page.route('**/api/v2/journeys/group-buys**', (route) => {
     const { pathname } = new URL(route.request().url());
     return route.fulfill({
       status: 200,
       contentType: 'application/json; charset=utf-8',
-      body: JSON.stringify(pathname.endsWith('/g1') ? { groupBuy: MINE, participants: PARTICIPANTS } : { items: OPEN, hasMore: false }),
+      body: JSON.stringify(DETAILS[pathname.split('/').pop()] ?? { items: OPEN, hasMore: false }),
     });
   });
 }

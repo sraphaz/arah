@@ -7360,6 +7360,108 @@ abstract class AppLocalizations {
   /// **'Ver a próxima rodada'**
   String get groupBuyNextRound;
 
+  /// No description provided for @groupBuyItems.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nesta rodada: {items}.'**
+  String groupBuyItems(String items);
+
+  /// No description provided for @groupBuyNextItemsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que vem na próxima rodada?'**
+  String get groupBuyNextItemsTitle;
+
+  /// No description provided for @groupBuyNextItemsHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marque quantos quiser. Vem o que pelo menos metade de quem votou escolher; se nada chegar lá, os mais votados.'**
+  String get groupBuyNextItemsHint;
+
+  /// No description provided for @groupBuyNextItemsJoinFirst.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entre na compra para votar.'**
+  String get groupBuyNextItemsJoinFirst;
+
+  /// No description provided for @groupBuyNextItemsClosed.
+  ///
+  /// In pt, this message translates to:
+  /// **'A votação desta rodada terminou.'**
+  String get groupBuyNextItemsClosed;
+
+  /// No description provided for @groupBuyNextItemsVotedMsg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu voto foi salvo.'**
+  String get groupBuyNextItemsVotedMsg;
+
+  /// No description provided for @groupBuyNextItemsAsk.
+  ///
+  /// In pt, this message translates to:
+  /// **'Perguntar o que vem na próxima'**
+  String get groupBuyNextItemsAsk;
+
+  /// No description provided for @groupBuyNextItemsChange.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mudar os itens da votação'**
+  String get groupBuyNextItemsChange;
+
+  /// No description provided for @groupBuyNextItemsAskHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Liste só o que você consegue trazer pelo mesmo preço. Quem entrou na compra vota.'**
+  String get groupBuyNextItemsAskHint;
+
+  /// No description provided for @groupBuyNextItemsField.
+  ///
+  /// In pt, this message translates to:
+  /// **'Um item por linha (de 2 a 10)'**
+  String get groupBuyNextItemsField;
+
+  /// No description provided for @groupBuyNextItemsInvalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreva de 2 a 10 itens diferentes, um por linha, com até 60 letras cada.'**
+  String get groupBuyNextItemsInvalid;
+
+  /// No description provided for @groupBuyNextItemsSave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir a votação'**
+  String get groupBuyNextItemsSave;
+
+  /// No description provided for @groupBuyNextItemsSavedMsg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Votação aberta para quem entrou.'**
+  String get groupBuyNextItemsSavedMsg;
+
+  /// No description provided for @groupBuyNextItemsRemove.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar a votação'**
+  String get groupBuyNextItemsRemove;
+
+  /// No description provided for @groupBuyNextItemsRemovedMsg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Votação tirada.'**
+  String get groupBuyNextItemsRemovedMsg;
+
+  /// No description provided for @groupBuyNextItemVotes.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{nenhum voto} =1{1 voto} other{{count} votos}}'**
+  String groupBuyNextItemVotes(int count);
+
+  /// No description provided for @groupBuyNextItemsVoters.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{Ninguém votou ainda.} =1{1 pessoa votou.} other{{count} pessoas votaram.}}'**
+  String groupBuyNextItemsVoters(int count);
+
   /// No description provided for @staysLead.
   ///
   /// In pt, this message translates to:

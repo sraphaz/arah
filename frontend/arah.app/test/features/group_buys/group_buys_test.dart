@@ -1,8 +1,12 @@
+import 'dart:async';
+
+import 'package:arah_app/core/network/api_exception.dart';
 import 'package:arah_app/core/providers/territory_provider.dart';
 import 'package:arah_app/features/group_buys/data/group_buy.dart';
 import 'package:arah_app/features/group_buys/data/group_buys_repository.dart';
 import 'package:arah_app/features/group_buys/presentation/create_group_buy_sheet.dart';
 import 'package:arah_app/features/group_buys/presentation/group_buy_detail_screen.dart';
+import 'package:arah_app/features/group_buys/presentation/group_buy_next_items.dart';
 import 'package:arah_app/features/group_buys/presentation/group_buy_widgets.dart';
 import 'package:arah_app/features/group_buys/presentation/group_buys_providers.dart';
 import 'package:arah_app/features/group_buys/presentation/group_buys_screen.dart';
@@ -31,7 +35,7 @@ const _tiers = [
   GroupBuyTier(minQuantity: 30, priceCents: 190000),
 ];
 
-GroupBuy _groupBuy({bool organizer = false, int? mine, int total = 22, String status = 'Open', bool joinable = true, GroupBuyRecurrence recurrence = GroupBuyRecurrence.none, String? nextRoundId}) => GroupBuy(
+GroupBuy _groupBuy({bool organizer = false, int? mine, int total = 22, String status = 'Open', bool joinable = true, GroupBuyRecurrence recurrence = GroupBuyRecurrence.none, String? nextRoundId, List<String> items = const [], GroupBuyNextItems? nextItems}) => GroupBuy(
       id: 'g1',
       territoryId: 't1',
       title: 'Placas solares',
@@ -53,6 +57,8 @@ GroupBuy _groupBuy({bool organizer = false, int? mine, int total = 22, String st
       participantNames: const ['Ana', 'Bia', 'Cris'],
       recurrence: recurrence,
       nextRoundId: nextRoundId,
+      items: items,
+      nextItems: nextItems,
     );
 
 class _FakeRepo implements GroupBuysRepository {
@@ -68,8 +74,14 @@ class _FakeRepo implements GroupBuysRepository {
     return GroupBuyPage(items: mine ? const [] : open);
   }
 
+  /// O que o servidor passa a devolver depois de recusar o voto com 409 (a lista mudou).
+  GroupBuyDetail? detailAfterConflict;
+
+  /// Segura a próxima leitura do detalhe até o teste liberar.
+  Completer<GroupBuyDetail>? pendingGet;
+
   @override
-  Future<GroupBuyDetail> get(String id) async => detail!;
+  Future<GroupBuyDetail> get(String id) => pendingGet?.future ?? Future.value(detail!);
 
   @override
   Future<GroupBuyDetail> join(String id, int quantity) async {
@@ -108,6 +120,22 @@ class _FakeRepo implements GroupBuysRepository {
   @override
   Future<GroupBuyDetail> setRecurrence(String id, GroupBuyRecurrence recurrence) async {
     calls.add('recurrence:${recurrence.apiName}');
+    return detail!;
+  }
+
+  @override
+  Future<GroupBuyDetail> setNextItems(String id, List<String> items) async {
+    calls.add('next-items:${items.join(',')}');
+    return detail!;
+  }
+
+  @override
+  Future<GroupBuyDetail> voteNextItems(String id, List<String> items) async {
+    calls.add('vote:${items.join(',')}');
+    if (detailAfterConflict case final changed?) {
+      detail = changed;
+      throw ApiException('HTTP 409', statusCode: 409);
+    }
     return detail!;
   }
 
@@ -399,6 +427,148 @@ void main() {
       await tester.tap(next);
       await tester.pumpAndSettle();
       expect(find.text('rodada g2'), findsOneWidget);
+    });
+  });
+
+  group('AC-F17-15: o que vem na próxima rodada', () {
+    const vote = GroupBuyNextItems(voterCount: 2, options: [
+      GroupBuyNextItem(name: 'Pão', votes: 2, mine: true),
+      GroupBuyNextItem(name: 'Mel'),
+      GroupBuyNextItem(name: 'Ovos', votes: 1),
+    ]);
+
+    Future<_FakeRepo> open(WidgetTester tester, GroupBuy groupBuy) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final repo = _FakeRepo(detail: GroupBuyDetail(groupBuy: groupBuy));
+      await tester.pumpWidget(_app(repo, const GroupBuyDetailScreen(groupBuyId: 'g1')));
+      await tester.pumpAndSettle();
+      return repo;
+    }
+
+    test('itens e votação vêm da API; sem votação, nada aparece', () {
+      final g = GroupBuy.fromJson({
+        'id': 'g1',
+        'items': ['Couve'],
+        'nextItems': {
+          'voterCount': 2,
+          'options': [
+            {'name': 'Pão', 'votes': 2, 'mine': true},
+            {'name': 'Mel', 'votes': 0, 'mine': false},
+          ],
+        },
+      })!;
+      expect(g.items, ['Couve']);
+      expect(g.nextItems!.voterCount, 2);
+      expect(g.nextItems!.toggled(g.nextItems!.options[0]), isEmpty);
+      expect(g.nextItems!.toggled(g.nextItems!.options[1]), ['Pão', 'Mel']);
+      expect(GroupBuy.fromJson({'id': 'g1'})!.nextItems, isNull);
+    });
+
+    test('a lista digitada precisa de 2 a 10 itens diferentes e curtos', () {
+      expect(parseNextItems(' Pão \n\nMel\n'), ['Pão', 'Mel']);
+      expect(parseNextItems('Pão'), isNull);
+      expect(parseNextItems('Pão\npão'), isNull);
+      expect(parseNextItems('Pão\n${'a' * 61}'), isNull);
+      expect(parseNextItems([for (var i = 0; i < 11; i++) 'item $i'].join('\n')), isNull);
+    });
+
+    testWidgets('quem entrou marca mais um item, e o que já tinha marcado continua', (tester) async {
+      final repo = await open(tester, _groupBuy(mine: 2, recurrence: GroupBuyRecurrence.weekly, items: ['Couve', 'Alface'], nextItems: vote));
+
+      expect(find.text('Nesta rodada: Couve, Alface.'), findsOneWidget);
+      expect(find.textContaining('2 pessoas votaram.'), findsOneWidget);
+      await tester.tap(find.text('Ovos · 1'));
+      await tester.pumpAndSettle();
+      expect(repo.calls, contains('vote:Pão,Ovos'));
+      expect(find.text('Perguntar o que vem na próxima'), findsNothing);
+    });
+
+    testWidgets('dois toques seguidos não perdem a primeira escolha', (tester) async {
+      final repo = await open(tester, _groupBuy(mine: 2, recurrence: GroupBuyRecurrence.weekly, nextItems: vote));
+      final refreshed = repo.pendingGet = Completer<GroupBuyDetail>();
+
+      await tester.tap(find.text('Ovos · 1'));
+      await tester.pump();
+      await tester.pump();
+      // O voto foi salvo, mas a tela ainda não tem a escolha nova.
+      await tester.tap(find.text('Mel · 0'));
+      await tester.pump();
+      expect(repo.calls.where((c) => c.startsWith('vote')), ['vote:Pão,Ovos']);
+
+      refreshed.complete(GroupBuyDetail(
+        groupBuy: _groupBuy(
+          mine: 2,
+          recurrence: GroupBuyRecurrence.weekly,
+          nextItems: const GroupBuyNextItems(voterCount: 2, options: [
+            GroupBuyNextItem(name: 'Pão', votes: 2, mine: true),
+            GroupBuyNextItem(name: 'Mel'),
+            GroupBuyNextItem(name: 'Ovos', votes: 2, mine: true),
+          ]),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mel · 0'));
+      await tester.pumpAndSettle();
+      expect(repo.calls, contains('vote:Pão,Mel,Ovos'));
+    });
+
+    testWidgets('se a lista mudou enquanto a pessoa votava, a tela mostra a nova', (tester) async {
+      final repo = await open(tester, _groupBuy(mine: 2, recurrence: GroupBuyRecurrence.weekly, nextItems: vote));
+      repo.detailAfterConflict = GroupBuyDetail(
+        groupBuy: _groupBuy(
+          mine: 2,
+          recurrence: GroupBuyRecurrence.weekly,
+          nextItems: const GroupBuyNextItems(options: [GroupBuyNextItem(name: 'Queijo'), GroupBuyNextItem(name: 'Pão')]),
+        ),
+      );
+
+      await tester.tap(find.text('Ovos · 1'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ovos · 1'), findsNothing);
+      expect(find.text('Queijo · 0'), findsOneWidget);
+    });
+
+    testWidgets('quem não entrou vê a contagem, sem votar', (tester) async {
+      final repo = await open(tester, _groupBuy(recurrence: GroupBuyRecurrence.weekly, nextItems: vote));
+
+      expect(find.textContaining('Entre na compra para votar.'), findsOneWidget);
+      await tester.tap(find.text('Mel · 0'));
+      await tester.pumpAndSettle();
+      expect(repo.calls.where((c) => c.startsWith('vote')), isEmpty);
+    });
+
+    testWidgets('quem organizou abre a votação; lista inválida não é enviada', (tester) async {
+      final repo = await open(tester, _groupBuy(organizer: true, recurrence: GroupBuyRecurrence.weekly));
+
+      await tester.tap(find.text('Perguntar o que vem na próxima'));
+      await tester.pumpAndSettle();
+      expect(find.text('Tirar a votação'), findsNothing);
+      await tester.enterText(find.byType(TextField), 'Pão');
+      await tester.tap(find.text('Abrir a votação'));
+      await tester.pump();
+      expect(repo.calls.where((c) => c.startsWith('next-items')), isEmpty);
+      await tester.enterText(find.byType(TextField), 'Pão\nMel');
+      await tester.tap(find.text('Abrir a votação'));
+      await tester.pumpAndSettle();
+      expect(repo.calls, contains('next-items:Pão,Mel'));
+      expect(find.byType(GroupBuyNextItemsSheet), findsNothing);
+    });
+
+    testWidgets('quem organizou tira a votação', (tester) async {
+      final repo = await open(tester, _groupBuy(organizer: true, recurrence: GroupBuyRecurrence.weekly, nextItems: vote));
+
+      await tester.tap(find.text('Mudar os itens da votação'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tirar a votação'));
+      await tester.pumpAndSettle();
+      expect(repo.calls, contains('next-items:'));
+    });
+
+    testWidgets('compra que não se repete não tem votação', (tester) async {
+      await open(tester, _groupBuy(organizer: true));
+      expect(find.text('Perguntar o que vem na próxima'), findsNothing);
     });
   });
 }

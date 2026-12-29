@@ -74,6 +74,18 @@ class GroupBuysRepository {
     return _detail(response.data, response.statusCode);
   }
 
+  /// PUT group-buys/{id}/next-items — o que pode vir na próxima rodada (quem organizou); vazio tira a votação.
+  Future<GroupBuyDetail> setNextItems(String id, List<String> items) => _putItems(id, 'next-items', items);
+
+  /// PUT group-buys/{id}/next-items/vote — o que eu quero na próxima rodada; vazio tira o voto.
+  Future<GroupBuyDetail> voteNextItems(String id, List<String> items) => _putItems(id, 'next-items/vote', items);
+
+  Future<GroupBuyDetail> _putItems(String id, String path, List<String> items) async {
+    final response = await _client.put(_journey, '${Uri.encodeComponent(id)}/$path', body: {'items': items});
+    _ensure(response.statusCode);
+    return _detail(response.data, response.statusCode);
+  }
+
   Future<GroupBuyDetail> confirm(String id) => _action(id, 'confirm');
 
   Future<GroupBuyDetail> cancel(String id) => _action(id, 'cancel');

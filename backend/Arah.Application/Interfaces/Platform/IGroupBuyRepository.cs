@@ -79,8 +79,23 @@ public interface IGroupBuyRepository
     /// </summary>
     Task<bool> TrySetNextItemOptionsAsync(Guid groupBuyId, IReadOnlyList<string> options, DateTime nowUtc, CancellationToken cancellationToken);
 
-    /// <summary>Grava o voto de quem já entrou, só se a compra estiver aberta e no prazo. Devolve se gravou.</summary>
-    Task<bool> TrySetNextItemVotesAsync(Guid groupBuyId, Guid userId, IReadOnlyList<string> votes, DateTime nowUtc, CancellationToken cancellationToken);
+    /// <summary>
+    /// Grava o voto de quem já entrou, só se a compra estiver aberta, no prazo, se repetir e a lista de opções
+    /// ainda for <paramref name="options"/> (a que a pessoa viu). Devolve se gravou; se não, o voto anterior fica.
+    /// </summary>
+    Task<bool> TrySetNextItemVotesAsync(
+        Guid groupBuyId,
+        Guid userId,
+        IReadOnlyList<string> options,
+        IReadOnlyList<string> votes,
+        DateTime nowUtc,
+        CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Apaga os votos da pessoa em todas as rodadas, também nas fechadas e canceladas (exclusão de conta). A
+    /// quantidade que ela pediu continua no histórico.
+    /// </summary>
+    Task ClearNextItemVotesAsync(Guid userId, CancellationToken cancellationToken);
 
     /// <summary>Entra ou muda a quantidade (o voto que já existe fica), só se a compra estiver aberta e no prazo. Devolve se gravou.</summary>
     Task<bool> TryUpsertParticipantAsync(GroupBuyParticipant participant, DateTime nowUtc, CancellationToken cancellationToken);

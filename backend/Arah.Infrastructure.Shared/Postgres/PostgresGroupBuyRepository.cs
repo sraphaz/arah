@@ -197,26 +197,33 @@ public sealed class PostgresGroupBuyRepository : IGroupBuyRepository
     public async Task<bool> TrySetNextItemVotesAsync(
         Guid groupBuyId,
         Guid userId,
+        IReadOnlyList<string> options,
         IReadOnlyList<string> votes,
         DateTime nowUtc,
         CancellationToken cancellationToken)
     {
-        // Mesma trava da compra: votar e fechar nunca se cruzam.
-        var json = JsonSerializer.Serialize(votes);
+        // Mesma trava da compra: votar, mudar as opções e fechar nunca se cruzam.
+        var (optionsJson, votesJson) = (JsonSerializer.Serialize(options), JsonSerializer.Serialize(votes));
         var updated = await _dbContext.Database.ExecuteSqlInterpolatedAsync(
             $"""
             WITH open_buy AS (
                 SELECT g."Id" FROM group_buys g
                 WHERE g."Id" = {groupBuyId} AND g."Status" = {(int)GroupBuyStatus.Open} AND g."DeadlineUtc" > {nowUtc}
+                  AND g."Recurrence" <> {(int)GroupBuyRecurrence.None} AND g."NextItemOptionsJson" = {optionsJson}
                 FOR UPDATE)
             UPDATE group_buy_participants p
-            SET "NextItemVotesJson" = {json}, "UpdatedAtUtc" = {nowUtc}
+            SET "NextItemVotesJson" = {votesJson}, "UpdatedAtUtc" = {nowUtc}
             FROM open_buy
             WHERE p."GroupBuyId" = open_buy."Id" AND p."UserId" = {userId}
             """,
             cancellationToken);
         return updated == 1;
     }
+
+    public Task ClearNextItemVotesAsync(Guid userId, CancellationToken cancellationToken) =>
+        _dbContext.GroupBuyParticipants
+            .Where(p => p.UserId == userId && p.NextItemVotesJson != null)
+            .ExecuteUpdateAsync(set => set.SetProperty(p => p.NextItemVotesJson, (string?)null), cancellationToken);
 
     public async Task<bool> TryUpsertParticipantAsync(GroupBuyParticipant participant, DateTime nowUtc, CancellationToken cancellationToken)
     {

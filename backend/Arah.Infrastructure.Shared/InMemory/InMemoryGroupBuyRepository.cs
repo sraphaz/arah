@@ -131,6 +131,7 @@ public sealed class InMemoryGroupBuyRepository : IGroupBuyRepository
     public Task<bool> TrySetNextItemVotesAsync(
         Guid groupBuyId,
         Guid userId,
+        IReadOnlyList<string> options,
         IReadOnlyList<string> votes,
         DateTime nowUtc,
         CancellationToken cancellationToken)
@@ -139,7 +140,8 @@ public sealed class InMemoryGroupBuyRepository : IGroupBuyRepository
         {
             var groupBuy = _store.GroupBuys.FirstOrDefault(g => g.Id == groupBuyId);
             var index = _store.GroupBuyParticipants.FindIndex(p => p.GroupBuyId == groupBuyId && p.UserId == userId);
-            if (groupBuy is null || !groupBuy.IsJoinable(nowUtc) || index < 0)
+            if (groupBuy is null || !groupBuy.IsJoinable(nowUtc) || !groupBuy.HasNextItemsVote ||
+                !groupBuy.NextItemOptions.SequenceEqual(options) || index < 0)
             {
                 return Task.FromResult(false);
             }
@@ -147,6 +149,23 @@ public sealed class InMemoryGroupBuyRepository : IGroupBuyRepository
             _store.GroupBuyParticipants[index] = _store.GroupBuyParticipants[index] with { NextItemVotes = votes, UpdatedAtUtc = nowUtc };
             return Task.FromResult(true);
         }
+    }
+
+    public Task ClearNextItemVotesAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            var participants = _store.GroupBuyParticipants;
+            for (var i = 0; i < participants.Count; i++)
+            {
+                if (participants[i].UserId == userId)
+                {
+                    participants[i] = participants[i] with { NextItemVotes = Array.Empty<string>() };
+                }
+            }
+        }
+
+        return Task.CompletedTask;
     }
 
     public Task<bool> TryUpsertParticipantAsync(GroupBuyParticipant participant, DateTime nowUtc, CancellationToken cancellationToken)

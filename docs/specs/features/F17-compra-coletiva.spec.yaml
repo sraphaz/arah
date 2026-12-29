@@ -77,7 +77,7 @@ acceptance:
     covered_by: "FullyQualifiedName~GroupBuyServiceTests.OnlyTheOrganizer_AsksWhatComesNext_WhileOpenAndRepeating|FullyQualifiedName~GroupBuyItemsTests|FullyQualifiedName~GroupBuysApiTests.VotingOnTheNextItems_ShowsCountsAndMyChoices_AndTheNextRoundBringsThem|FullyQualifiedName~PostgresGroupBuyRepositoryTests.WithoutRecurrence_OptionsCanOnlyBeCleared"
   - id: AC-F17-14
     when: "Quando quem entrou vota"
-    then: "marca quantos itens quiser, com a compra aberta e no prazo; vale a última escolha, mudar a quantidade não perde o voto e sair da compra o tira; todos veem só a contagem; ao fechar, a próxima rodada vem com os itens que pelo menos metade de quem votou escolheu ou, se nenhum chegar lá, com os mais votados; sem votos, com os da rodada atual"
+    then: "marca quantos itens quiser, com a compra aberta e no prazo; vale a última escolha, mudar a quantidade não perde o voto e sair da compra o tira e excluir a conta apaga os votos de todas as rodadas; se a lista mudou enquanto a pessoa votava, 409 e o voto anterior fica; todos veem só a contagem; ao fechar, a próxima rodada vem com os itens que pelo menos metade de quem votou escolheu ou, se nenhum chegar lá, com os mais votados; sem votos, com os da rodada atual"
     status: covered
     covered_by: "FullyQualifiedName~GroupBuyItemsTests|FullyQualifiedName~GroupBuyServiceTests.WhoJoined_Votes_ChangesQuantityWithoutLosingTheVote_AndTheChosenItemsComeNext|FullyQualifiedName~PostgresGroupBuyRepositoryTests.VotesAreKept_WhenTheQuantityChanges_AndDecideTheNextRound"
 

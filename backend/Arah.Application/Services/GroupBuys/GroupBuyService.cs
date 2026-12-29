@@ -341,19 +341,20 @@ public sealed class GroupBuyService
             return CommunityResult<GroupBuyDetail>.Fail(CommunityError.Forbidden, "Join the group buy to vote.");
         }
 
+        var options = groupBuy.NextItemOptions;
         if (!groupBuy.HasNextItemsVote)
         {
             return CommunityResult<GroupBuyDetail>.Fail(CommunityError.Conflict, "There is nothing to vote on.");
         }
 
-        if (GroupBuyItems.NormalizeVote(groupBuy.NextItemOptions, choices) is not { } votes)
+        if (GroupBuyItems.NormalizeVote(options, choices) is not { } votes)
         {
             return CommunityResult<GroupBuyDetail>.Fail(CommunityError.Invalid, "Choose only items from the list.");
         }
 
-        return await _groupBuys.TrySetNextItemVotesAsync(groupBuyId, userId, votes, DateTime.UtcNow, cancellationToken)
+        return await _groupBuys.TrySetNextItemVotesAsync(groupBuyId, userId, options, votes, DateTime.UtcNow, cancellationToken)
             ? await FreshDetailAsync(userId, groupBuyId, cancellationToken)
-            : CommunityResult<GroupBuyDetail>.Fail(CommunityError.Conflict, "This group buy is no longer taking votes.");
+            : CommunityResult<GroupBuyDetail>.Fail(CommunityError.Conflict, "The vote changed or is closed; check the options again.");
     }
 
     /// <summary>Quem organizou cancela a compra aberta; todos que entraram são avisados e a repetição acaba.</summary>

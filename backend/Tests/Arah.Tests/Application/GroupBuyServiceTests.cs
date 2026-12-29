@@ -385,6 +385,11 @@ public sealed class GroupBuyServiceTests
         Assert.Equal(2, seen.VoterCount);
         Assert.Equal(new[] { "Pão", "Ovos" }, seen.Mine);
 
+        // A lista mudou enquanto a pessoa votava: nada é gravado e o voto anterior fica.
+        Assert.False(await f.Repo.TrySetNextItemVotesAsync(
+            groupBuy.Id, ana, new[] { "Pão", "Queijo" }, new[] { "Queijo" }, DateTime.UtcNow, CancellationToken.None));
+        Assert.Equal(new[] { "Pão", "Ovos" }, (await f.Repo.GetParticipantAsync(groupBuy.Id, ana, CancellationToken.None))!.NextItemVotes);
+
         // Quem sai da compra leva o voto junto.
         await f.Service.LeaveAsync(bia, groupBuy.Id, CancellationToken.None);
         var closed = await f.Service.ConfirmAsync(organizer, groupBuy.Id, CancellationToken.None);

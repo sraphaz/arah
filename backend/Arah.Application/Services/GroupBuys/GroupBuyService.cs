@@ -307,7 +307,7 @@ public sealed class GroupBuyService
         string? pickup,
         CancellationToken cancellationToken)
     {
-        var (groupBuy, error) = await LoadOwnAsync(userId, groupBuyId, cancellationToken);
+        var (_, error) = await LoadOwnAsync(userId, groupBuyId, cancellationToken);
         if (error is not null)
         {
             return CommunityResult<GroupBuyDetail>.Fail(error.Value.Error, error.Value.Message);
@@ -319,22 +319,20 @@ public sealed class GroupBuyService
             return CommunityResult<GroupBuyDetail>.Fail(CommunityError.Invalid, $"Pickup must have at most {GroupBuy.MaxPickupLength} characters.");
         }
 
-        var changed = place != groupBuy!.Pickup;
-        if (!await _groupBuys.TrySetPickupAsync(groupBuyId, place, DateTime.UtcNow, cancellationToken))
+        var change = await _groupBuys.TrySetPickupAsync(
+            groupBuyId,
+            place,
+            DateTime.UtcNow,
+            (current, participants) => current.Status == GroupBuyStatus.Confirmed && place is not null && place != current.Pickup
+                ? Notification(participants, userId, GroupBuyNotificationKind.PickupChanged, current, null)
+                : null,
+            cancellationToken);
+        if (!change.Saved)
         {
             return CommunityResult<GroupBuyDetail>.Fail(CommunityError.Conflict, "This group buy was cancelled.");
         }
 
-        // O andamento é lido depois de gravar: se a compra fechou nesse meio-tempo, o aviso ainda sai.
-        var current = await _groupBuys.GetByIdAsync(groupBuyId, cancellationToken);
-        if (changed && place is not null && current!.Status == GroupBuyStatus.Confirmed)
-        {
-            var participants = await _groupBuys.ListParticipantsAsync(groupBuyId, cancellationToken);
-            await NotifyAsync(participants.Select(p => p.UserId).Where(id => id != userId).ToList(),
-                GroupBuyNotificationKind.PickupChanged, current, null, cancellationToken);
-            await _unitOfWork.CommitAsync(cancellationToken);
-        }
-
+        await EnqueueAsync(change.MessageToEnqueue, cancellationToken);
         return await FreshDetailAsync(userId, groupBuyId, cancellationToken);
     }
 
@@ -438,14 +436,18 @@ public sealed class GroupBuyService
                 return CommunityResult<GroupBuyDetail>.Fail(CommunityError.Conflict, notOpenMessage);
         }
 
-        // Só quando o repositório não grava o aviso junto com o status (InMemory).
-        if (closing.MessageToEnqueue is not null)
+        await EnqueueAsync(closing.MessageToEnqueue, cancellationToken);
+        return await FreshDetailAsync(userId, groupBuyId, cancellationToken);
+    }
+
+    /// <summary>Só há o que enfileirar quando o repositório não grava o aviso junto com a mudança (InMemory).</summary>
+    private async Task EnqueueAsync(OutboxMessage? message, CancellationToken cancellationToken)
+    {
+        if (message is not null)
         {
-            await _outbox.EnqueueAsync(closing.MessageToEnqueue, cancellationToken);
+            await _outbox.EnqueueAsync(message, cancellationToken);
             await _unitOfWork.CommitAsync(cancellationToken);
         }
-
-        return await FreshDetailAsync(userId, groupBuyId, cancellationToken);
     }
 
     private static OutboxMessage? Notification(

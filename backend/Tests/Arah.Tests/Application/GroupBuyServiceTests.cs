@@ -437,20 +437,20 @@ public sealed class GroupBuyServiceTests
 
         Assert.Equal(CommunityError.Forbidden, (await SetAsync(ana, "Praça")).Error);
         Assert.Equal(CommunityError.Invalid, (await SetAsync(organizer, new string('a', GroupBuy.MaxPickupLength + 1))).Error);
+        IReadOnlyList<NotificationDispatchPayload> Told() => f.Dispatched.Where(m => m.Kind == "groupbuy.pickup").ToList();
         Assert.Equal("Praça", (await SetAsync(organizer, "Praça")).Value!.Summary.Pickup);
-        Assert.Empty(f.Bus.Events);
+        Assert.Empty(Told());
 
         await f.Service.ConfirmAsync(organizer, groupBuy.Id, CancellationToken.None);
         await SetAsync(organizer, "Praça");
-        Assert.Empty(f.Bus.Events);
+        Assert.Empty(Told());
         await SetAsync(organizer, "Escola, domingo às 10h");
-        var told = Assert.Single(f.Bus.Events);
-        Assert.Equal(GroupBuyNotificationKind.PickupChanged, told.Kind);
-        Assert.Equal(ana, Assert.Single(told.RecipientUserIds));
+        var told = Assert.Single(Told());
+        Assert.Equal(ana, Assert.Single(told.Recipients));
         // O aviso não leva o local: ele só aparece na compra.
-        Assert.DoesNotContain("Escola", GroupBuyNotificationHandler.BuildMessage(told)!.PayloadJson);
+        Assert.DoesNotContain("Escola", told.Body);
         Assert.Null((await SetAsync(organizer, " ")).Value!.Summary.Pickup);
-        Assert.Single(f.Bus.Events);
+        Assert.Single(Told());
 
         var cancelled = await OpenAsync(f, organizer);
         await f.Service.CancelAsync(organizer, cancelled.Id, CancellationToken.None);

@@ -136,9 +136,14 @@ public sealed class PostgresGroupBuyRepositoryTests
         var now = DateTime.UtcNow;
         await using var context = PostgresDatabase.CreateSharedContext();
         var repository = new PostgresGroupBuyRepository(context);
-        Assert.True(await repository.TrySetPickupAsync(groupBuy.Id, "Praça, sábado às 9h", now, CancellationToken.None));
+        Assert.True((await repository.TrySetPickupAsync(groupBuy.Id, "Praça, sábado às 9h", now, (_, _) => null, CancellationToken.None)).Saved);
         Assert.Equal(GroupBuyCloseOutcome.Closed, (await CloseAsync(groupBuy)).Outcome);
-        Assert.True(await repository.TrySetPickupAsync(groupBuy.Id, "Escola", now, CancellationToken.None));
+        var notice = new OutboxMessage(Guid.NewGuid(), "teste", "{}", now);
+        Assert.True((await repository.TrySetPickupAsync(groupBuy.Id, "Escola", now, (_, _) => notice, CancellationToken.None)).Saved);
+        Assert.True(await context.OutboxMessages.AsNoTracking().AnyAsync(m => m.Id == notice.Id));
+        // O outbox recusa o id repetido: sem o aviso, a retirada também não muda.
+        await Assert.ThrowsAnyAsync<DbException>(() =>
+            repository.TrySetPickupAsync(groupBuy.Id, "Outro lugar", now, (_, _) => notice, CancellationToken.None));
         Assert.Equal(new[] { "Escola", "Praça, sábado às 9h" }, (await RoundsAsync(groupBuy)).Select(r => r.Pickup));
 
         await repository.ClearPickupsByOrganizerAsync(groupBuy.OrganizerUserId, CancellationToken.None);
@@ -147,7 +152,7 @@ public sealed class PostgresGroupBuyRepositoryTests
         var cancelled = await ArrangeAsync();
         await repository.TryCloseAsync(cancelled.Id, GroupBuyStatus.Cancelled, requireParticipants: false, now,
             (_, _) => new GroupBuyClosingEffects(null), CancellationToken.None);
-        Assert.False(await repository.TrySetPickupAsync(cancelled.Id, "Praça", now, CancellationToken.None));
+        Assert.False((await repository.TrySetPickupAsync(cancelled.Id, "Praça", now, (_, _) => null, CancellationToken.None)).Saved);
     }
 
     [SkippableFact]

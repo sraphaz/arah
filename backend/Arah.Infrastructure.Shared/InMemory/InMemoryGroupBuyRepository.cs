@@ -115,12 +115,24 @@ public sealed class InMemoryGroupBuyRepository : IGroupBuyRepository
         }
     }
 
-    public Task<bool> TrySetPickupAsync(Guid groupBuyId, string? pickup, DateTime nowUtc, CancellationToken cancellationToken)
+    public Task<GroupBuyPickupChange> TrySetPickupAsync(
+        Guid groupBuyId,
+        string? pickup,
+        DateTime nowUtc,
+        Func<GroupBuy, IReadOnlyList<GroupBuyParticipant>, OutboxMessage?> buildNotice,
+        CancellationToken cancellationToken)
     {
         lock (Gate)
         {
             var groupBuy = _store.GroupBuys.FirstOrDefault(g => g.Id == groupBuyId);
-            return Task.FromResult(groupBuy is not null && groupBuy.TrySetPickup(pickup, nowUtc));
+            if (groupBuy is null || groupBuy.Status == GroupBuyStatus.Cancelled)
+            {
+                return Task.FromResult(new GroupBuyPickupChange(false, null));
+            }
+
+            // Sem outbox neste repositório: o serviço enfileira o aviso.
+            var notice = buildNotice(groupBuy, _store.GroupBuyParticipants.Where(p => p.GroupBuyId == groupBuyId).ToList());
+            return Task.FromResult(new GroupBuyPickupChange(groupBuy.TrySetPickup(pickup, nowUtc), notice));
         }
     }
 

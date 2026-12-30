@@ -66,17 +66,7 @@ class FundScreen extends ConsumerWidget {
               ArahEmptyState(symbol: 'volunteer_activism', title: l10n.fundEmpty, description: l10n.fundEmptyHint)
             else
               for (final entry in entries.items) _FundEntryTile(entry: entry, symbol: fund.currencySymbol),
-            if (entries.loadMoreFailed)
-              Text(l10n.demandLoadMoreFailed, style: context.type.caption, textAlign: TextAlign.center),
-            if (entries.hasMore)
-              Center(
-                child: ArahButton(
-                  label: entries.loadMoreFailed ? l10n.tryAgain : l10n.loadMore,
-                  kind: ArahButtonKind.ghost,
-                  size: ArahButtonSize.sm,
-                  onPressed: entries.isLoadingMore ? null : entriesNotifier.loadMore,
-                ),
-              ),
+            WalletListFooter(list: entries, onRetry: entriesNotifier.refresh, onLoadMore: entriesNotifier.loadMore),
           ],
         ),
       ),

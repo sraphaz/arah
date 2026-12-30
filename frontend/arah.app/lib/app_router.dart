@@ -84,6 +84,7 @@ import 'features/wallet/presentation/fund_screen.dart';
 import 'features/wallet/presentation/wallet_credits_screen.dart';
 import 'features/wallet/presentation/wallet_give_credit_journey.dart';
 import 'features/wallet/presentation/wallet_receive_screen.dart';
+import 'features/wallet/presentation/wallet_rules_screen.dart';
 import 'features/wallet/presentation/wallet_screen.dart';
 import 'features/wallet/presentation/wallet_send_journey.dart';
 import 'features/wallet/presentation/wallet_settings_screen.dart';
@@ -501,6 +502,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       _fadeRoute(
         path: '/wallet/fund/allocate',
         builder: (_, __) => const FundAllocateJourney(),
+      ),
+      _fadeRoute(
+        path: '/wallet/rules',
+        builder: (_, __) => const WalletRulesScreen(),
       ),
       _fadeRoute(
         path: '/wallet/settings',

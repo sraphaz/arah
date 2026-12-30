@@ -1,5 +1,5 @@
 id: F22-carteira-territorial
-version: "1.3.0"
+version: "1.4.0"
 title: "FASE22 — Carteira territorial (1ª entrega)"
 owner: backend
 status: active
@@ -69,6 +69,12 @@ acceptance:
     then: "fica guardado o que mudou, de quanto para quanto, quem mudou e quando; qualquer membro vê (403 para quem não é); salvar sem mudar nada não entra; dois ajustes ao mesmo tempo ficam em sequência"
     status: covered
     covered_by: "FullyQualifiedName~CommunityWalletServiceTests.RulesHistory_SaysWhatChanged_WhoChangedIt_AndIsSeenByEveryMember|FullyQualifiedName~PostgresCurrencyRulesTests"
+  - id: AC-F22-12
+    when: "No app"
+    then: "Carteira → créditos → Regras da moeda mostra a qualquer membro o que vale hoje e cada mudança da curadoria, com quem mudou e quando"
+    status: covered
+    # Roda no job Flutter do CI (o harness da spec só tem .NET).
+    covered_by: "frontend/arah.app/test/features/wallet/wallet_test.dart"
 
 harness:
   commands:

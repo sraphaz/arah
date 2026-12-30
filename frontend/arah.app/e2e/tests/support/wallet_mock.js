@@ -30,10 +30,19 @@ const RECIPIENTS = [
   { userId: 'user-lia', displayName: 'Lia Moura', isResident: false },
 ];
 
+const RULES_HISTORY = [
+  { id: 'r2', curatorName: 'Ana Ribeiro', changedAtUtc: '2026-12-12T15:00:00Z', changes: [{ rule: 'MonthlyCreditCap', from: '3000', to: '5000' }] },
+  { id: 'r1', curatorName: 'Dona Marta', changedAtUtc: '2026-11-20T15:00:00Z', changes: [
+    { rule: 'MaxCredit', from: '300', to: '500' },
+    { rule: 'TransferPresets', from: '20,50', to: '20,50,80,120' },
+  ] },
+];
+
 const RESPONSES = {
   '': WALLET,
   entries: { items: [], hasMore: false },
   recipients: RECIPIENTS,
+  'settings/history': { items: RULES_HISTORY, hasMore: false },
   fund: FUND,
   'fund/entries': { items: FUND_ENTRIES, hasMore: false },
 };

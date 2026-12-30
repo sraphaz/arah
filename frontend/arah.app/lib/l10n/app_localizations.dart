@@ -10204,6 +10204,54 @@ abstract class AppLocalizations {
   /// **'Ajustes salvos'**
   String get walletSettingsSaved;
 
+  /// No description provided for @walletRulesTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Regras da moeda'**
+  String get walletRulesTitle;
+
+  /// No description provided for @walletRulesSee.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver as regras da moeda'**
+  String get walletRulesSee;
+
+  /// No description provided for @walletRulesNow.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que vale hoje'**
+  String get walletRulesNow;
+
+  /// No description provided for @walletRulesHistory.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que já mudou'**
+  String get walletRulesHistory;
+
+  /// No description provided for @walletRulesNoHistory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma mudança registrada'**
+  String get walletRulesNoHistory;
+
+  /// No description provided for @walletRulesNoHistoryHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quando a curadoria mudar uma regra, aparece aqui o que mudou e quem mudou.'**
+  String get walletRulesNoHistoryHint;
+
+  /// No description provided for @walletRulesChange.
+  ///
+  /// In pt, this message translates to:
+  /// **'{rule}: de {from} para {to}'**
+  String walletRulesChange(String rule, String from, String to);
+
+  /// No description provided for @walletRulesNoPresets.
+  ///
+  /// In pt, this message translates to:
+  /// **'nenhum'**
+  String get walletRulesNoPresets;
+
   /// No description provided for @fundTitle.
   ///
   /// In pt, this message translates to:

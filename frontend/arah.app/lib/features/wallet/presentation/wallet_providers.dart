@@ -61,6 +61,16 @@ final walletSettingsProvider = FutureProvider.autoDispose.family<WalletSettings,
   (ref, territoryId) => ref.watch(walletRepositoryProvider).settings(territoryId),
 );
 
+/// O que mudou nas regras da moeda, em páginas.
+final rulesHistoryProvider = StateNotifierProvider.autoDispose
+    .family<PagedListNotifier<CurrencyRulesRevision>, PagedListState<CurrencyRulesRevision>, String>((ref, territoryId) {
+  final repo = ref.watch(walletRepositoryProvider);
+  return PagedListNotifier<CurrencyRulesRevision>((page) async {
+    final result = await repo.rulesHistory(territoryId, page: page);
+    return (items: result.items, hasMore: result.hasMore);
+  }, (r) => r.id);
+});
+
 typedef RecipientQuery = ({String territoryId, String query});
 
 /// Membros do território pelo nome, para escolher para quem enviar.
@@ -176,6 +186,7 @@ class WalletActions {
       creditPresets: creditPresets,
     );
     _ref.invalidate(walletSettingsProvider(territoryId));
+    _ref.invalidate(rulesHistoryProvider(territoryId));
     _ref.invalidate(walletSummaryProvider(territoryId));
     return settings;
   }

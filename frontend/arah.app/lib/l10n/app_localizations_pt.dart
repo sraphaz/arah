@@ -5466,6 +5466,32 @@ class AppLocalizationsPt extends AppLocalizations {
   String get walletSettingsSaved => 'Ajustes salvos';
 
   @override
+  String get walletRulesTitle => 'Regras da moeda';
+
+  @override
+  String get walletRulesSee => 'Ver as regras da moeda';
+
+  @override
+  String get walletRulesNow => 'O que vale hoje';
+
+  @override
+  String get walletRulesHistory => 'O que já mudou';
+
+  @override
+  String get walletRulesNoHistory => 'Nenhuma mudança registrada';
+
+  @override
+  String get walletRulesNoHistoryHint => 'Quando a curadoria mudar uma regra, aparece aqui o que mudou e quem mudou.';
+
+  @override
+  String walletRulesChange(String rule, String from, String to) {
+    return '${rule}: de ${from} para ${to}';
+  }
+
+  @override
+  String get walletRulesNoPresets => 'nenhum';
+
+  @override
   String get fundTitle => 'Caixa comum';
 
   @override

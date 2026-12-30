@@ -60,6 +60,8 @@ class ProjectsActions {
   }) =>
       _after(_repo.create(territoryId: territoryId, title: title, goal: goal, area: area, steps: steps, location: location));
 
+  Future<ProjectDetail> setPublic(String projectId, bool isPublic) => _after(_repo.setPublic(projectId, isPublic));
+
   Future<ProjectDetail> setLocation(String projectId, ProjectLocation? location) =>
       _after(_repo.setLocation(projectId, location));
 

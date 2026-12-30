@@ -119,6 +119,49 @@ public sealed class ProjectsApiTests
     }
 
     [Fact]
+    public async Task PublicPage_OnlyExistsWhenTheOrganizerTurnsItOn_AndHidesPeopleAndPlace()
+    {
+        using var factory = new ApiFactory();
+        var (resident, residentId) = await SignedInAsync(factory, "projects-public-resident");
+        var (visitor, visitorId) = await SignedInAsync(factory, "projects-public-visitor");
+        using var _r = resident;
+        using var _v = visitor;
+        using var anonymous = factory.CreateClient();
+        var territoryId = Guid.NewGuid();
+        Member(factory, residentId, territoryId, MembershipRole.Resident);
+        Member(factory, visitorId, territoryId, MembershipRole.Visitor);
+
+        var created = await resident.PostAsJsonAsync("api/v1/projects",
+            new CreateProjectRequest(territoryId, "Mata <script>alert(1)</script>", "Replantar a margem", "Regeneration",
+                new[] { new ProjectStepRequest("Limpeza", "Now") }, new ProjectLocationRequest(-22.59, -46.53, "Margem nas Lavras")));
+        var project = (await created.Content.ReadFromJsonAsync<ProjectDetailResponse>())!.Project;
+        await resident.PostAsJsonAsync($"api/v1/projects/{project.Id}/needs", new ProjectNeedRequest("Mudas nativas", "Material", 200, "mudas"));
+
+        var before = await anonymous.GetAsync($"p/projects/{project.Id}");
+        var byVisitor = await visitor.PutAsync($"api/v1/projects/{project.Id}/public-page", null);
+        var on = await resident.PutAsync($"api/v1/projects/{project.Id}/public-page", null);
+        var page = await anonymous.GetAsync($"p/projects/{project.Id}");
+        var html = await page.Content.ReadAsStringAsync();
+        await resident.DeleteAsync($"api/v1/projects/{project.Id}/public-page");
+        var after = await anonymous.GetAsync($"p/projects/{project.Id}");
+
+        Assert.False(project.IsPublic);
+        Assert.Equal(HttpStatusCode.NotFound, before.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, byVisitor.StatusCode);
+        Assert.True((await on.Content.ReadFromJsonAsync<ProjectDetailResponse>())!.Project.IsPublic);
+        Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+        Assert.Equal("text/html", page.Content.Headers.ContentType!.MediaType);
+        Assert.Contains("Mudas nativas", html);
+        Assert.Contains("0 de 200 mudas", html);
+        Assert.Contains($"/join?territoryId={territoryId}", html);
+        // Texto de pessoas nunca vira marcação; nomes e local não saem do território.
+        Assert.DoesNotContain("<script", html);
+        Assert.DoesNotContain(project.CreatedBy.DisplayName, html);
+        Assert.DoesNotContain("Lavras", html);
+        Assert.Equal(HttpStatusCode.NotFound, after.StatusCode);
+    }
+
+    [Fact]
     public async Task ProjectWithLocation_ShowsOnTheMap_ForTerritoryMembersOnly()
     {
         using var factory = new ApiFactory();

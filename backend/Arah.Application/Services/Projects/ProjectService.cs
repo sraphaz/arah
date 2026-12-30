@@ -53,6 +53,19 @@ public sealed record ProjectDetail(
     IReadOnlyList<ProjectHistoryEntry> History,
     int ParticipantsToActivate);
 
+/// <summary>O que a página pública de um projeto mostra (FASE67): sem pessoas, comentários nem local.</summary>
+public sealed record ProjectPublicView(
+    Guid Id,
+    Guid TerritoryId,
+    string Title,
+    string Goal,
+    ProjectStatus Status,
+    IReadOnlyList<ProjectStep> Steps,
+    IReadOnlyList<ProjectNeedView> Needs)
+{
+    public bool IsOpen => Status is ProjectStatus.Forming or ProjectStatus.Active;
+}
+
 /// <summary>Uma página de projetos e se ainda há mais.</summary>
 public sealed record ProjectPage(IReadOnlyList<ProjectSummary> Items, bool HasMore);
 
@@ -362,6 +375,38 @@ public sealed class ProjectService
             await _projects.UpdateAsync(project, cancellationToken);
             return location is null ? "Local retirado" : "Local definido";
         }, cancellationToken);
+
+    /// <summary>Liga ou desliga a página que quem não tem conta pode ler (organização).</summary>
+    public Task<CommunityResult<ProjectDetail>> SetPublicAsync(
+        Guid userId, Guid projectId, bool isPublic, CancellationToken cancellationToken) =>
+        AsOrganizerAsync(userId, projectId, async project =>
+        {
+            project.SetPublic(isPublic, DateTime.UtcNow);
+            await _projects.UpdateAsync(project, cancellationToken);
+            return isPublic ? "Página pública ligada" : "Página pública desligada";
+        }, cancellationToken);
+
+    /// <summary>
+    /// O que a página pública mostra, ou null quando ela não existe (desligada, escondida pela moderação).
+    /// Sem pessoas, comentários nem local: nada disso sai daqui.
+    /// </summary>
+    public async Task<ProjectPublicView?> GetPublicAsync(Guid projectId, CancellationToken cancellationToken)
+    {
+        var project = await _projects.GetByIdAsync(projectId, cancellationToken);
+        if (project is null || !project.IsPublic || project.HiddenByModeration)
+            return null;
+
+        var needs = await _projects.ListNeedsAsync(projectId, cancellationToken);
+        var commitments = await _projects.ListCommitmentsAsync(projectId, cancellationToken);
+        return new ProjectPublicView(
+            project.Id,
+            project.TerritoryId,
+            project.Title,
+            project.Goal,
+            project.Status,
+            project.Steps.ToList(),
+            needs.Select(n => new ProjectNeedView(n, commitments.Where(c => c.NeedId == n.Id && c.Counts).Sum(c => c.Quantity))).ToList());
+    }
 
     /// <summary>Troca a lista de etapas (organização).</summary>
     public Task<CommunityResult<ProjectDetail>> ReplaceStepsAsync(

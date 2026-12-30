@@ -60,6 +60,14 @@ class ProjectsRepository {
     return _detail(response.data, response.statusCode);
   }
 
+  /// Liga ou desliga a página que quem não tem conta pode ler.
+  Future<ProjectDetail> setPublic(String projectId, bool isPublic) async {
+    final path = '${_id(projectId)}/public-page';
+    final response = isPublic ? await _client.put(_journey, path) : await _client.delete(_journey, path);
+    _ensure(response.statusCode);
+    return _detail(response.data, response.statusCode);
+  }
+
   Future<ProjectDetail> join(String projectId) => _send('POST', '${_id(projectId)}/participants/me');
 
   Future<ProjectDetail> leave(String projectId) => _send('DELETE', '${_id(projectId)}/participants/me');

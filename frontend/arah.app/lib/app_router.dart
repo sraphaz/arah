@@ -149,6 +149,8 @@ String? deepLinkRedirect(Uri uri) {
     'events' => segments.length == 2 ? null : '/events',
     'alerts' => '/alerts',
     'orders' => '/marketplace',
+    // Página pública aberta com o app instalado, ou num site que ainda não encaminha /p: abre o projeto no app.
+    'p' when segments.length == 3 && segments[1] == 'projects' => '/projects/${Uri.encodeComponent(segments[2])}',
     _ => null,
   };
 }

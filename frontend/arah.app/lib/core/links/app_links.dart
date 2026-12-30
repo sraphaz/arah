@@ -20,6 +20,10 @@ String territoryLink(String territoryId, {String? to, String? origin}) =>
       if (to != null) 'to': to,
     }).toString();
 
+/// Página de leitura de um projeto que a organização tornou pública: abre sem conta.
+String publicProjectLink(String projectId, {String? origin}) =>
+    Uri.parse(origin ?? appSiteOrigin()).replace(path: '/p/projects/$projectId').toString();
+
 /// Só caminhos do próprio app: um link de fora não pode levar para outro site nem voltar ao convite.
 String? safeAppPath(String? path) {
   final value = path?.trim() ?? '';

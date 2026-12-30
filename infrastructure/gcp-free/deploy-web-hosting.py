@@ -53,7 +53,11 @@ SECURITY_HEADERS = {
 # cada publicação. Eles e os manifestos são revalidados a cada abertura (no-cache usa ETag, então
 # só baixa de novo quando mudou); o resto (fontes, imagens, canvaskit) fica em cache por 1 h.
 CONFIG = {
-    "rewrites": [{"glob": "**", "path": "/index.html"}],
+    "rewrites": [
+        # Páginas públicas (FASE67): HTML da API, para abrir sem conta e ter prévia nas conversas.
+        {"glob": "/p/**", "run": {"serviceId": "arah-api", "region": "us-east1"}},
+        {"glob": "**", "path": "/index.html"},
+    ],
     "headers": [
         {"glob": "**", "headers": SECURITY_HEADERS},
         {"glob": "**/*.@(js|wasm|css|png|svg|ttf|otf|woff2|json)", "headers": {"Cache-Control": "public, max-age=3600"}},

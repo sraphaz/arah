@@ -2,7 +2,7 @@
 
 **Prioridade**: 🔴 P0 (ondas 1 e 2) · 🟡 P1/P2 (onda 3)  
 **Depende de**: FASE14, FASE63  
-**Status**: 🟡 Onda 1 entregue e onda 2 em entrega (2026-12-26); faltam MP-09, MP-10 e a onda 3  
+**Status**: 🟡 Onda 1 entregue e onda 2 em entrega (2026-12-26); faltam MP-10 e a onda 3  
 **Spec**: [F67-melhorias-personas](../specs/features/F67-melhorias-personas.spec.yaml)
 
 ---
@@ -25,7 +25,7 @@ As personas são simulação, não pesquisa. Se um vizinho de verdade contradiss
 | MP-06 | Votação diz quem vê o voto | 1 | P0 | P | ✅ |
 | MP-07 | Convidar vizinhos com link | 2 | P0 | P | ✅ |
 | MP-08 | Compartilhar para fora do app | 2 | P0 | M | ✅ |
-| MP-09 | Página pública, começando por projetos | 2 | P1 | G | ⏳ |
+| MP-09 | Página pública, começando por projetos | 2 | P1 | G | ✅ |
 | MP-10 | Vitrine com gente e lojas reais | 2 | P0 | M | ⏳ trabalho de campo |
 | MP-11 | Busca acha os lugares do mapa | 2 | P0 | M | ✅ |
 | MP-12 | Criar inclui perigo e compra coletiva | 2 | P1 | P | ✅ |
@@ -62,3 +62,10 @@ As personas são simulação, não pesquisa. Se um vizinho de verdade contradiss
 - Produto novo sem foto pede uma, sem impedir. Produtos com foto aparecem primeiro no Mercado.
 
 Limite conhecido: os links abrem no navegador. Abrir direto no app instalado depende dos arquivos de associação do domínio (App Links e Universal Links).
+
+## Página pública do projeto (MP-09, 2026-12-26)
+
+- Desligada por padrão. A organização liga no detalhe do projeto, depois de confirmar o que vai aparecer: título, objetivo, foto de capa, etapas e o que falta. Participantes, ofertas, comentários e local não aparecem.
+- `GET /p/projects/{id}` devolve HTML pronto da API, sem script, com prévia (título, resumo e foto) nas conversas e "Participar no Arah", que leva ao `/join`. Não entra em buscador.
+- `PUT` e `DELETE /api/v1/projects/{id}/public-page` ligam e desligam; `projects."IsPublic"` guarda (migração `AddProjectIsPublic`). Desligada, escondida pela moderação ou inexistente dão a mesma resposta 404. A página fica até 1 minuto em cache.
+- Publicação: `deploy-web-hosting.py` encaminha `/p/**` para `arah-api`. É preciso rodar o script de novo depois de publicar a API; até lá, o link abre o app.

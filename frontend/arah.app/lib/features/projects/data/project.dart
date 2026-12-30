@@ -74,6 +74,7 @@ class Project {
     this.createdAt,
     this.media = const [],
     this.location,
+    this.isPublic = false,
   });
 
   final String id;
@@ -103,6 +104,9 @@ class Project {
 
   /// Onde acontece; sem local, o projeto não aparece no mapa.
   final ProjectLocation? location;
+
+  /// A organização abriu a página que quem não tem conta pode ler.
+  final bool isPublic;
 
   bool get isForming => status == 'Forming';
   bool get isOpen => status == 'Forming' || status == 'Active';
@@ -134,6 +138,7 @@ class Project {
       createdAt: _date(json['createdAtUtc']),
       media: MediaItem.listFrom(json['media']),
       location: ProjectLocation.fromJson(json['location']),
+      isPublic: json['isPublic'] == true,
     );
   }
 }

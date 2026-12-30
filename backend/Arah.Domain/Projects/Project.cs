@@ -53,7 +53,8 @@ public sealed class Project
         bool hiddenByModeration,
         DateTime createdAtUtc,
         DateTime updatedAtUtc,
-        ProjectLocation? location = null)
+        ProjectLocation? location = null,
+        bool isPublic = false)
     {
         if (id == Guid.Empty) throw new ArgumentException("Id is required.", nameof(id));
         if (territoryId == Guid.Empty) throw new ArgumentException("Territory is required.", nameof(territoryId));
@@ -73,6 +74,7 @@ public sealed class Project
         CreatedAtUtc = createdAtUtc;
         UpdatedAtUtc = updatedAtUtc;
         Location = location is null ? null : ProjectLocation.Valid(location.Latitude, location.Longitude, location.Label);
+        IsPublic = isPublic;
     }
 
     public Guid Id { get; }
@@ -89,6 +91,12 @@ public sealed class Project
 
     /// <summary>Onde acontece; sem local, o projeto não aparece no mapa.</summary>
     public ProjectLocation? Location { get; private set; }
+
+    /// <summary>
+    /// A organização abriu uma página de leitura para quem não tem conta (FASE67). Desligado por padrão:
+    /// projeto é conteúdo do território até alguém decidir mostrar.
+    /// </summary>
+    public bool IsPublic { get; private set; }
 
     /// <summary>Aberto a participação e contribuições.</summary>
     public bool IsOpen => Status is ProjectStatus.Forming or ProjectStatus.Active;
@@ -109,6 +117,13 @@ public sealed class Project
     public void SetLocation(ProjectLocation? location, DateTime nowUtc)
     {
         Location = location is null ? null : ProjectLocation.Valid(location.Latitude, location.Longitude, location.Label);
+        UpdatedAtUtc = nowUtc;
+    }
+
+    /// <summary>Liga ou desliga a página pública.</summary>
+    public void SetPublic(bool isPublic, DateTime nowUtc)
+    {
+        IsPublic = isPublic;
         UpdatedAtUtc = nowUtc;
     }
 

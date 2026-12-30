@@ -81,6 +81,12 @@ class _FakeProjects implements ProjectsRepository {
   }
 
   @override
+  Future<ProjectDetail> setPublic(String projectId, bool isPublic) async {
+    calls.add('public:$projectId:$isPublic');
+    return detail!;
+  }
+
+  @override
   Future<ProjectDetail> join(String projectId) async {
     calls.add('join:$projectId');
     return detail!;
@@ -428,6 +434,28 @@ void main() {
     expect(find.text('Margem nas Lavras'), findsOneWidget);
     expect(find.text('Aparece no mapa'), findsOneWidget);
     expect(find.byKey(const ValueKey('project-place-clear')), findsNothing);
+  });
+
+  testWidgets('AC-F67-9: a organização confirma antes de abrir a página pública', (tester) async {
+    _tall(tester);
+    final repo = _FakeProjects(detail: ProjectDetail(project: _project(participant: true, organizer: true)));
+    await tester.pumpWidget(_app(repo, const ProjectDetailScreen(projectId: 'p1')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Mostrar para quem não tem conta'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Nomes de participantes, ofertas e o local não aparecem'), findsOneWidget);
+    expect(repo.calls.where((c) => c.startsWith('public:')), isEmpty);
+    await tester.tap(find.text('Abrir página'));
+    await tester.pumpAndSettle();
+    expect(repo.calls, contains('public:p1:true'));
+  });
+
+  testWidgets('quem não organiza não vê a opção de página pública', (tester) async {
+    _tall(tester);
+    await tester.pumpWidget(_app(_FakeProjects(detail: ProjectDetail(project: _project())), const ProjectDetailScreen(projectId: 'p1')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('project-public')), findsNothing);
   });
 
   test('nome de lugar longo cabe no limite do projeto', () {

@@ -32,6 +32,8 @@ class WalletEntryTile extends StatelessWidget {
     final who = entry.counterpartyName?.trim().isNotEmpty == true ? entry.counterpartyName!.trim() : l10n.someone;
     final (title, icon, tone) = switch (entry) {
       WalletEntry(isCredit: true) => (l10n.walletEntryCredit, 'volunteer_activism', ArahTone.canopy),
+      WalletEntry(kind: 'FundContribution') => (l10n.walletEntryFundIn, 'groups', ArahTone.neutral),
+      WalletEntry(kind: 'FundAllocation') => (l10n.walletEntryFundOut, 'groups', ArahTone.canopy),
       WalletEntry(kind: 'Reversal') => (l10n.walletEntryReversal, 'swap_horiz', ArahTone.neutral),
       WalletEntry(isIncoming: true) => (l10n.walletEntryReceivedFrom(who), 'south_west', ArahTone.canopy),
       _ => (l10n.walletEntrySentTo(who), 'north_east', ArahTone.neutral),
@@ -39,6 +41,7 @@ class WalletEntryTile extends StatelessWidget {
     final note = entry.note?.trim();
     final subtitle = [
       if (entry.isCredit) l10n.walletEntryCreditBy(who),
+      if (entry.kind == 'FundAllocation') l10n.fundEntryReleasedBy(who),
       if (note != null && note.isNotEmpty) note,
       if (entry.createdAt != null) DateFormat.MMMd(moneyLocaleOf(context)).add_Hm().format(entry.createdAt!.toLocal()),
     ].join(' · ');

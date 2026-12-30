@@ -13,6 +13,7 @@ const { mockGroupBuys } = require('./support/group_buys_mock');
 const { mockProjects } = require('./support/projects_mock');
 const { mockStays } = require('./support/stays_mock');
 const { mockTradeFairs } = require('./support/trade_fairs_mock');
+const { mockWallet } = require('./support/wallet_mock');
 
 // Prints das jornadas principais: a evidência de UI de cada entrega. O CI publica a pasta
 // `prints-jornadas/` como artefato. BFF simulada e pessoas, lojas e lugares fictícios.
@@ -60,6 +61,11 @@ const openNextItemsForm = async (page) => {
 const openGroupBuyDelivery = async (page) => {
   await openAndReveal('/group-buys/g3', 'Pedir para um vizinho trazer')(page);
   await tapLabel('Pedir para um vizinho trazer')(page);
+};
+
+const openFundContribution = async (page) => {
+  await openRoute('/wallet/fund')(page);
+  await tapLabel('Pôr na caixa')(page);
 };
 
 const openDemandFilter = async (page) => {
@@ -169,6 +175,9 @@ const SIGNED_IN_JOURNEYS = [
   { name: '37-compra-coletiva-perguntar', open: openNextItemsForm, expected: ['Um item por linha (de 2 a 10)', 'Tirar a votação'] },
   { name: '38-compra-coletiva-retirada', open: openAndReveal('/group-buys/g3', 'Pedir para um vizinho trazer'), expected: ['Fechada', 'Retirada: Barracão da associação, sábado das 9h às 12h', 'Pedir para um vizinho trazer'] },
   { name: '39-compra-coletiva-entrega', open: openGroupBuyDelivery, expected: ['Nova entrega', 'Passe o local da retirada só a quem aceitar levar.'] },
+  { name: '40-caixa-comum', setup: mockWallet, open: openRoute('/wallet/fund'), expected: ['Na caixa agora', 'Apoio para Seu Tião', 'Sua contribuição', 'Apoiar alguém'] },
+  { name: '41-caixa-comum-por', setup: mockWallet, open: openFundContribution, expected: ['Quanto você quer pôr na caixa?', 'Na lista aparece só o valor, sem o seu nome.'] },
+  { name: '42-caixa-comum-apoiar', setup: mockWallet, open: openRoute('/wallet/fund/allocate'), expected: ['Quem vai receber o apoio?', 'Dona Marta'] },
 ];
 
 async function enterTerritory({ context, page, baseURL, setup }) {

@@ -5320,6 +5320,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walletSendError => 'Couldn\'t complete it. Please try again.';
 
   @override
+  String get walletUnconfirmed => 'We couldn\'t tell whether it went through. Try again: nothing is recorded twice.';
+
+  @override
   String walletReceiveTitle(String currency) {
     return 'Receive ${currency}';
   }
@@ -5453,6 +5456,97 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walletSettingsSaved => 'Settings saved';
+
+  @override
+  String get fundTitle => 'Common fund';
+
+  @override
+  String get fundSee => 'See how much it has and what it was used for';
+
+  @override
+  String get fundLead => 'Everyone puts in what they want, and curators use it to support someone in the territory. Everything that goes out is visible to members, with the reason.';
+
+  @override
+  String get fundBalance => 'In the fund now';
+
+  @override
+  String fundMyBalance(String amount) {
+    return 'Your balance: ${amount}';
+  }
+
+  @override
+  String get fundContribute => 'Add to the fund';
+
+  @override
+  String get fundContributeTitle => 'How much do you want to add?';
+
+  @override
+  String get fundContributePrivate => 'The list shows only the amount, not your name.';
+
+  @override
+  String fundContributed(String amount) {
+    return 'You added ${amount} to the common fund';
+  }
+
+  @override
+  String get fundAllocate => 'Support someone';
+
+  @override
+  String get fundToWhom => 'Who will receive the support?';
+
+  @override
+  String get fundHowMuch => 'How much and what for?';
+
+  @override
+  String fundAvailable(String amount) {
+    return 'In the fund: ${amount}';
+  }
+
+  @override
+  String get fundPurpose => 'What for';
+
+  @override
+  String get fundPurposeHint => 'E.g.: roof repair after the storm';
+
+  @override
+  String get fundIsPublic => 'All members see this support: the amount, the reason, who receives it and your name.';
+
+  @override
+  String get fundConfirm => 'Confirm support';
+
+  @override
+  String get fundNotEnough => 'The fund no longer has this amount.';
+
+  @override
+  String get fundMovements => 'What came in and went out';
+
+  @override
+  String get fundEmpty => 'Nothing in the fund yet';
+
+  @override
+  String get fundEmptyHint => 'The first contribution shows up here.';
+
+  @override
+  String get fundEntryIn => 'Contribution';
+
+  @override
+  String get fundEntryMine => 'Your contribution';
+
+  @override
+  String fundEntryOut(String name) {
+    return 'Support for ${name}';
+  }
+
+  @override
+  String fundEntryReleasedBy(String name) {
+    return 'released by ${name}';
+  }
+
+  @override
+  String get walletEntryFundIn => 'Added to the common fund';
+
+  @override
+  String get walletEntryFundOut => 'Support from the common fund';
   String get foundingTitle => 'Found the territory';
 
   @override

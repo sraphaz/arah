@@ -643,7 +643,11 @@ public static class BffJourneyRegistry
                 new("credits", "GET", "Créditos comunitários do território (lista pública). Query: territoryId, pageNumber, pageSize."),
                 new("credits", "POST", "Dá um crédito comunitário (curadoria): territoryId, toUserId, amount, reason, idempotencyKey. 409 no teto do mês."),
                 new("recipients", "GET", "Membros do território pelo nome, para enviar. Query: territoryId, q."),
-                new("transfers", "POST", "Envia Aratá: territoryId, toUserId, amount, note, idempotencyKey. 409 sem saldo; a mesma chave não envia de novo.")
+                new("transfers", "POST", "Envia Aratá: territoryId, toUserId, amount, note, idempotencyKey. 409 sem saldo; a mesma chave não envia de novo."),
+                new("fund", "GET", "Caixa comum do território: quanto há e se posso usar (canAllocate). Query: territoryId."),
+                new("fund/entries", "GET", "O que entrou na caixa comum e o que saiu dela; quem contribuiu não aparece. Query: territoryId, pageNumber, pageSize."),
+                new("fund/contributions", "POST", "Põe na caixa comum: territoryId, amount, idempotencyKey. 409 sem saldo."),
+                new("fund/allocations", "POST", "Usa a caixa comum (curadoria): territoryId, toUserId, amount, purpose, idempotencyKey. 409 se a caixa não tem o valor.")
             },
             [Analytics] = new List<JourneyEndpoint>
             {

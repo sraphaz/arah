@@ -7,10 +7,10 @@ namespace Arah.Infrastructure.Shared.Postgres;
 
 /// <summary>
 /// Livro da carteira territorial no Postgres. Envio e crédito rodam numa transação com trava
-/// consultiva (pg_advisory_xact_lock): da carteira de quem envia, ou dos créditos do território.
+/// consultiva (pg_advisory_xact_lock): da carteira de quem envia, da caixa comum ou dos créditos do território.
 /// O índice único (AccountUserId, IdempotencyKey) é a garantia final contra lançamento repetido.
 /// </summary>
-public sealed class PostgresCommunityWalletRepository : ICommunityWalletRepository, ICommunityWalletSettingsRepository
+public sealed class PostgresCommunityWalletRepository : ICommunityWalletRepository, ICommunityFundRepository, ICommunityWalletSettingsRepository
 {
     private readonly SharedDbContext _dbContext;
 
@@ -33,7 +33,7 @@ public sealed class PostgresCommunityWalletRepository : ICommunityWalletReposito
     public Task<WalletWrite> TryTransferAsync(CommunityLedgerEntry debit, CommunityLedgerEntry credit, CancellationToken cancellationToken) =>
         InTransactionAsync(async () =>
         {
-            await LockAsync($"wallet:{debit.TerritoryId:N}:{debit.AccountUserId:N}", cancellationToken);
+            await LockWalletAsync(debit, cancellationToken);
             var existing = await ExistingAsync(debit, cancellationToken);
             if (existing is not null) return new WalletWrite(WalletWriteOutcome.Duplicate, existing);
 
@@ -61,12 +61,55 @@ public sealed class PostgresCommunityWalletRepository : ICommunityWalletReposito
 
     public async Task<CurrencySupply> GetSupplyAsync(Guid territoryId, DateTime monthStartUtc, CancellationToken cancellationToken)
     {
-        // Envios somam zero (sai de um, entra no outro): o que existe é o que nasceu menos estornos.
+        // Envios e a caixa comum só mudam a moeda de lugar: o que existe é o que nasceu menos estornos.
         var inCirculation = await _dbContext.CommunityLedgerEntries
-            .Where(e => e.TerritoryId == territoryId && e.Kind != LedgerEntryKind.Transfer)
+            .Where(e => e.TerritoryId == territoryId && (e.Kind == LedgerEntryKind.Credit || e.Kind == LedgerEntryKind.Reversal))
             .SumAsync(e => e.Amount, cancellationToken);
         return new CurrencySupply(inCirculation, await CreditedSinceAsync(territoryId, monthStartUtc, cancellationToken));
     }
+
+    public async Task<long> GetFundBalanceAsync(Guid territoryId, CancellationToken cancellationToken) =>
+        -await FundEntries(territoryId).SumAsync(e => e.Amount, cancellationToken);
+
+    public Task<IReadOnlyList<CommunityLedgerEntry>> ListFundEntriesAsync(Guid territoryId, int skip, int take, CancellationToken cancellationToken) =>
+        QueryAsync(FundEntries(territoryId), skip, take, cancellationToken);
+
+    public Task<WalletWrite> TryContributeAsync(CommunityLedgerEntry contribution, CancellationToken cancellationToken) =>
+        InTransactionAsync(async () =>
+        {
+            // A mesma trava do envio: enviar e contribuir ao mesmo tempo não gastam o mesmo saldo.
+            await LockWalletAsync(contribution, cancellationToken);
+            return await InsertIfCoveredAsync(
+                contribution, () => GetBalanceAsync(contribution.TerritoryId, contribution.AccountUserId, cancellationToken), cancellationToken);
+        }, cancellationToken);
+
+    public Task<WalletWrite> TryAllocateAsync(CommunityLedgerEntry allocation, CancellationToken cancellationToken) =>
+        InTransactionAsync(async () =>
+        {
+            await LockAsync($"fund:{allocation.TerritoryId:N}", cancellationToken);
+            return await InsertIfCoveredAsync(
+                allocation, () => GetFundBalanceAsync(allocation.TerritoryId, cancellationToken), cancellationToken);
+        }, cancellationToken);
+
+    /// <summary>Grava uma vez só, e se o saldo de onde a moeda sai cobrir o valor.</summary>
+    private async Task<WalletWrite> InsertIfCoveredAsync(CommunityLedgerEntry entry, Func<Task<long>> available, CancellationToken cancellationToken)
+    {
+        var existing = await ExistingAsync(entry, cancellationToken);
+        // O mesmo lançamento já gravado: a confirmação se perdeu e a gravação está sendo repetida.
+        if (existing?.Id == entry.Id) return new WalletWrite(WalletWriteOutcome.Done, existing);
+        if (existing is not null) return new WalletWrite(WalletWriteOutcome.Duplicate, existing);
+        if (await available() < Math.Abs(entry.Amount)) return new WalletWrite(WalletWriteOutcome.InsufficientBalance, null);
+
+        await InsertAsync(entry, cancellationToken);
+        return new WalletWrite(WalletWriteOutcome.Done, entry);
+    }
+
+    private IQueryable<CommunityLedgerEntryRecord> FundEntries(Guid territoryId) =>
+        _dbContext.CommunityLedgerEntries.Where(e => e.TerritoryId == territoryId &&
+            (e.Kind == LedgerEntryKind.FundContribution || e.Kind == LedgerEntryKind.FundAllocation));
+
+    private Task LockWalletAsync(CommunityLedgerEntry entry, CancellationToken cancellationToken) =>
+        LockAsync($"wallet:{entry.TerritoryId:N}:{entry.AccountUserId:N}", cancellationToken);
 
     private Task<long> CreditedSinceAsync(Guid territoryId, DateTime fromUtc, CancellationToken cancellationToken) =>
         _dbContext.CommunityLedgerEntries
@@ -75,10 +118,10 @@ public sealed class PostgresCommunityWalletRepository : ICommunityWalletReposito
 
     private async Task<CommunityLedgerEntry?> ExistingAsync(CommunityLedgerEntry entry, CancellationToken cancellationToken)
     {
-        if (entry.IdempotencyKey is null) return null;
         var record = await _dbContext.CommunityLedgerEntries
             .AsNoTracking()
-            .FirstOrDefaultAsync(e => e.AccountUserId == entry.AccountUserId && e.IdempotencyKey == entry.IdempotencyKey, cancellationToken);
+            .FirstOrDefaultAsync(e => e.Id == entry.Id ||
+                (entry.IdempotencyKey != null && e.AccountUserId == entry.AccountUserId && e.IdempotencyKey == entry.IdempotencyKey), cancellationToken);
         return record?.ToDomain();
     }
 

@@ -42,7 +42,7 @@ public sealed record UpdateWalletSettingsRequest(
     IReadOnlyList<long>? CreditPresets);
 
 /// <summary>
-/// Um lançamento: <c>kind</c> Transfer, Credit ou Reversal; <c>amount</c> positivo entra, negativo sai;
+/// Um lançamento: <c>kind</c> Transfer, Credit, Reversal, FundContribution ou FundAllocation; <c>amount</c> positivo entra, negativo sai;
 /// <c>counterparty</c> é quem estava do outro lado (num crédito, quem deu).
 /// </summary>
 public sealed record WalletEntryResponse(
@@ -76,3 +76,32 @@ public sealed record TransferRequest(Guid TerritoryId, Guid ToUserId, long Amoun
 
 /// <summary>Crédito comunitário (curadoria), com motivo.</summary>
 public sealed record CreditRequest(Guid TerritoryId, Guid ToUserId, long Amount, string Reason, string? IdempotencyKey);
+
+/// <summary>Caixa comum do território. <c>canAllocate</c>: a pessoa é da curadoria e pode usar.</summary>
+public sealed record CommunityFundResponse(
+    Guid TerritoryId,
+    CurrencyResponse Currency,
+    long Balance,
+    bool CanAllocate,
+    long MaxContribution);
+
+/// <summary>
+/// Um movimento da caixa comum: <c>amount</c> positivo entrou, negativo saiu. Nas entradas os nomes vêm
+/// vazios (quem contribuiu não aparece); <c>mine</c> diz se foi a própria pessoa que pôs ou recebeu.
+/// </summary>
+public sealed record FundEntryResponse(
+    Guid Id,
+    long Amount,
+    bool Mine,
+    string? RecipientName,
+    string? CuratorName,
+    string? Purpose,
+    DateTime CreatedAtUtc);
+
+public sealed record ListFundEntriesResponse(IReadOnlyList<FundEntryResponse> Items, bool HasMore);
+
+/// <summary>Pôr na caixa comum. <c>idempotencyKey</c>: repetir não põe de novo.</summary>
+public sealed record FundContributionRequest(Guid TerritoryId, long Amount, string? IdempotencyKey);
+
+/// <summary>Usar a caixa comum para apoiar um membro (curadoria), dizendo para quê.</summary>
+public sealed record FundAllocationRequest(Guid TerritoryId, Guid ToUserId, long Amount, string? Purpose, string? IdempotencyKey);

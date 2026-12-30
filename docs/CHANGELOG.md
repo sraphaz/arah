@@ -9,6 +9,13 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Caixa comum do território, na API (FASE22) (2026-12-30)
+
+- Qualquer membro põe parte do saldo na caixa comum (`POST community-wallet/fund/contributions`), e a curadoria usa para apoiar alguém do território, dizendo para quê (`POST community-wallet/fund/allocations`). Nunca para si mesma, e só até o que há na caixa. Quem recebe é avisado (`wallet.fund`).
+- Todo membro vê quanto há na caixa (`GET community-wallet/fund`) e o que entrou e saiu (`GET community-wallet/fund/entries`). As saídas dizem quem recebeu, quem liberou e para quê; quem contribuiu não aparece.
+- Os movimentos ficam no livro da carteira, sem migração. A caixa não muda quanto existe no território.
+- **Ao voltar a API para uma versão anterior**: ela não conhece esses lançamentos e falha ao listar a carteira de quem contribuiu ou recebeu.
+
 ### Corrigido — Compra coletiva: contagem da votação legível para quem só lê (FASE17) (2026-12-30)
 
 - Quem não pode votar (quem organizou sem entrar, quem ainda não entrou ou com a compra fechada) vê os itens e a contagem com a cor normal, não mais apagados.

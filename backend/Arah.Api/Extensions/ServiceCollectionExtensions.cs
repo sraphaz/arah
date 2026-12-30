@@ -220,6 +220,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<StayReviewService>();
         services.AddScoped<DeliveryService>();
         services.AddScoped<CommunityWalletService>();
+        services.AddScoped<CommunityFundService>();
         services.AddScoped<Arah.Application.Services.Wellness.WellnessService>();
         // FASE10: fotos e vídeos de pedidos, ofertas, hospedagens e compras coletivas.
         services.AddScoped<Arah.Application.Services.Media.IMediaOwnerResolver, Arah.Application.Services.Media.DemandMediaOwnerResolver>();

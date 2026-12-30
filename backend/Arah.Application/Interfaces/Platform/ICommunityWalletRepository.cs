@@ -6,7 +6,7 @@ public enum WalletWriteOutcome
 {
     Done,
 
-    /// <summary>Saldo insuficiente para o envio.</summary>
+    /// <summary>Saldo insuficiente (na carteira de quem envia ou na caixa comum).</summary>
     InsufficientBalance,
 
     /// <summary>Teto mensal de créditos do território atingido.</summary>
@@ -49,6 +49,24 @@ public interface ICommunityWalletRepository
     Task<IReadOnlyList<CommunityLedgerEntry>> ListCreditsAsync(Guid territoryId, int skip, int take, CancellationToken cancellationToken);
 
     Task<CurrencySupply> GetSupplyAsync(Guid territoryId, DateTime monthStartUtc, CancellationToken cancellationToken);
+}
+
+/// <summary>
+/// Caixa comum do território, no mesmo livro da carteira. Pôr e usar conferem o saldo e gravam sob trava,
+/// então nem a carteira nem a caixa ficam negativas.
+/// </summary>
+public interface ICommunityFundRepository
+{
+    Task<long> GetFundBalanceAsync(Guid territoryId, CancellationToken cancellationToken);
+
+    /// <summary>Tudo o que entrou na caixa e saiu dela, mais recentes primeiro.</summary>
+    Task<IReadOnlyList<CommunityLedgerEntry>> ListFundEntriesAsync(Guid territoryId, int skip, int take, CancellationToken cancellationToken);
+
+    /// <summary>Grava se quem põe tiver saldo na carteira.</summary>
+    Task<WalletWrite> TryContributeAsync(CommunityLedgerEntry contribution, CancellationToken cancellationToken);
+
+    /// <summary>Grava se a caixa tiver o valor.</summary>
+    Task<WalletWrite> TryAllocateAsync(CommunityLedgerEntry allocation, CancellationToken cancellationToken);
 }
 
 /// <summary>Ajustes da moeda por território (sem registro: valem os padrões do deploy).</summary>

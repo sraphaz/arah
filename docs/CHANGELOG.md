@@ -152,6 +152,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 - No navegador, com os scripts do Firebase bloqueados (bloqueador de conteúdo ou rede restrita), o app ficava em tela branca. Agora espera até 5 segundos e abre: o login por e-mail funciona, e o com Google volta quando o Firebase responder.
 
+### Adicionado — Hoje no território, mapa agrupado e boas-vindas (FASE67) (2026-12-26)
+
+- O topo do feed mostra o que acontece agora: alerta em vigor, próximo evento da semana e um projeto que precisa de ajuda. Sem nada, a faixa não aparece.
+- No mapa, pontos amontoados viram um número que abre ao tocar. Alertas nunca entram no grupo.
+- Na primeira semana, o perfil convida a dizer oi, escolher interesses e contar de um lugar, no lugar de três zeros. Prints das jornadas: entra o perfil de quem chegou (49 telas).
+
 ### Adicionado — Página pública do projeto (FASE67) (2026-12-26)
 
 - A organização pode abrir uma página do projeto para quem não tem conta: título, objetivo, foto, etapas e o que falta, com "Participar no Arah". Vem desligada e pede confirmação. Participantes, ofertas e local não aparecem, e a página não entra em buscador.

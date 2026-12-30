@@ -2,6 +2,7 @@ import 'package:arah_app/core/providers/territory_provider.dart';
 import 'package:arah_app/core/theme/app_theme.dart';
 import 'package:arah_app/features/feed/presentation/providers/feed_context_provider.dart';
 import 'package:arah_app/features/feed/presentation/providers/feed_provider.dart';
+import 'package:arah_app/features/feed/presentation/providers/today_provider.dart';
 import 'package:arah_app/features/feed/presentation/screens/feed_screen.dart';
 import 'package:arah_app/features/membership/data/models/membership_info.dart';
 import 'package:arah_app/features/membership/presentation/providers/membership_provider.dart';
@@ -122,6 +123,7 @@ Widget _buildApp({
         ],
       ),
       feedContextItemsProvider('t1').overrideWith((ref) => contextItems),
+      todayDigestProvider('t1').overrideWith((ref) => const TodayDigest()),
       feedNotifierProvider('t1').overrideWith(
         (ref) => _FakeFeedNotifier(ref, feedItems, hasMore: hasMore),
       ),

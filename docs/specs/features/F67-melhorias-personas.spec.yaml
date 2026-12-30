@@ -71,6 +71,21 @@ acceptance:
     then: "o app pede uma, sem impedir a publicação, e produtos com foto aparecem primeiro"
     status: covered
     covered_by: "frontend/arah.app/test/features/marketplace/presentation/add_product_journey_screen_test.dart"
+  - id: AC-F67-13
+    when: "Quando há alerta em vigor, evento nos próximos sete dias ou projeto precisando de ajuda"
+    then: "o topo do feed mostra até três linhas, uma por assunto, e cada uma abre o assunto; sem nada, a faixa não aparece"
+    status: covered
+    covered_by: "frontend/arah.app/test/features/feed/today_test.dart"
+  - id: AC-F67-14
+    when: "Quando três ou mais pontos do mapa se cobrem na tela"
+    then: "eles viram um círculo neutro com o número, que aproxima ao toque; alerta nunca entra em grupo"
+    status: covered
+    covered_by: "frontend/arah.app/test/features/map/domain/map_clusters_test.dart"
+  - id: AC-F67-15
+    when: "Na primeira semana, enquanto a pessoa não tem posts nem conexões"
+    then: "o perfil mostra convites (dizer oi, escolher interesses, contar de um lugar) no lugar dos números; o texto sugerido só é publicado se a pessoa publicar"
+    status: covered
+    covered_by: "frontend/arah.app/test/features/profile/presentation/welcome_steps_test.dart"
 
 harness:
   commands:

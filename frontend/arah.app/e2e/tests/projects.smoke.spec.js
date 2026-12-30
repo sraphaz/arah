@@ -31,6 +31,8 @@ test('Território leva ao projeto e o visitante oferece ajuda a uma necessidade'
   await waitForFeed(page);
 
   await tapCenter(page, page.getByText('Território', { exact: true }).last());
+  // A faixa "Hoje" do feed também traz o projeto: espera a aba trocar para não tocar nela.
+  await expect(page.getByRole('button', { name: /Mata ciliar do rio, Precisa de ajuda/ })).toHaveCount(0);
   // O projeto em destaque é um cartão tocável: o nome dele está no rótulo do botão.
   await tapCenter(
     page,

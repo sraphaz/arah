@@ -23,6 +23,7 @@ import '../providers/map_pins_provider.dart';
 import '../../data/models/map_pin.dart';
 import '../../domain/map_auto_center.dart';
 import '../../domain/map_categories.dart';
+import '../../domain/map_clusters.dart';
 import '../widgets/map_place_details_view.dart';
 import '../../domain/territory_geo.dart';
 import '../../../assets/data/models/asset_item.dart';
@@ -177,7 +178,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                           ),
                         ],
                       ),
-                    _buildPinsLayer(pins),
+                    // Observa a câmera: os grupos se refazem ao aproximar e afastar.
+                    Builder(builder: (context) => _buildPinsLayer(context, pins)),
                     SimpleAttributionWidget(
                       source: Text(l10n.openStreetMapAttribution),
                     ),
@@ -358,9 +360,28 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     return _defaultZoom;
   }
 
-  Widget _buildPinsLayer(List<MapPin> pins) {
+  static List<MapPinGroup> _groups(MapCamera camera, List<MapPin> pins) => clusterPins(
+        pins,
+        (pin) => camera.latLngToScreenOffset(LatLng(pin.latitude, pin.longitude)),
+        zoom: camera.zoom,
+      );
+
+  Widget _buildPinsLayer(BuildContext context, List<MapPin> pins) {
+    final l10n = AppLocalizations.of(context)!;
     return MarkerLayer(
-      markers: pins.map((pin) {
+      markers: _groups(MapCamera.of(context), pins).map((group) {
+        if (group.isCluster) {
+          return Marker(
+            point: LatLng(group.latitude, group.longitude),
+            width: _clusterSize,
+            height: _clusterSize,
+            child: _ClusterMarker(
+              count: group.pins.length,
+              label: l10n.mapClusterLabel('${group.pins.length}'),
+            ),
+          );
+        }
+        final pin = group.pins.single;
         final visualType = pin.visualType;
         return Marker(
           point: LatLng(pin.latitude, pin.longitude),
@@ -385,6 +406,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   /// Lado do pin em gota (`ArahMapPinMarker`).
   static const double _pinSize = 34;
 
+  /// Lado do círculo do grupo.
+  static const double _clusterSize = 42;
+
   /// Trata o toque no mapa: localiza o pin mais próximo (em pixels) do ponto
   /// tocado e, se dentro da tolerância, abre a folha de detalhes.
   void _handleMapTap(
@@ -398,8 +422,20 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final tapPx = camera.latLngToScreenOffset(tapPoint);
 
     MapPin? nearest;
+    MapPinGroup? nearestCluster;
     double nearestDistance = double.infinity;
-    for (final pin in pins) {
+    for (final group in _groups(camera, pins)) {
+      if (group.isCluster) {
+        final at = camera.latLngToScreenOffset(LatLng(group.latitude, group.longitude));
+        final distance = (at - tapPx).distance;
+        if (distance < nearestDistance) {
+          nearestDistance = distance;
+          nearestCluster = group;
+          nearest = null;
+        }
+        continue;
+      }
+      final pin = group.pins.single;
       // O pin é desenhado acima do ponto (Alignment.topCenter): mede até o
       // centro da gota, não até a coordenada.
       final pinPx = camera.latLngToScreenOffset(LatLng(pin.latitude, pin.longitude)) -
@@ -410,9 +446,18 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       if (distance < nearestDistance) {
         nearestDistance = distance;
         nearest = pin;
+        nearestCluster = null;
       }
     }
 
+    if (nearestCluster != null && nearestDistance <= _pinTapTolerancePx) {
+      _autoCenter.userMoved();
+      _mapController.move(
+        LatLng(nearestCluster.latitude, nearestCluster.longitude),
+        math.min(camera.zoom + 2, kClusterMaxZoom),
+      );
+      return;
+    }
     if (nearest != null && nearestDistance <= _pinTapTolerancePx) {
       _onPinTap(context, nearest, territoryId);
     }
@@ -611,6 +656,30 @@ String _waterKindLabel(AppLocalizations l10n, String kind) {
       return l10n.waterBodyPotableWater;
     default:
       return l10n.mapFilterWaterBodies;
+  }
+}
+
+/// Vários pontos juntos: neutro, para a cor continuar dizendo o tipo só no ponto individual.
+class _ClusterMarker extends StatelessWidget {
+  const _ClusterMarker({required this.count, required this.label});
+
+  final int count;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: label,
+      excludeSemantics: true,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: ArahColors.cardHi,
+          shape: BoxShape.circle,
+          border: Border.all(color: ArahColors.fg2, width: 1.5),
+        ),
+        child: Center(child: Text(count > 99 ? '99+' : '$count', style: ArahType.name)),
+      ),
+    );
   }
 }
 

@@ -21,6 +21,7 @@ import '../../../safety/presentation/widgets/safety_sheets.dart';
 import '../widgets/feed_context_card.dart';
 import '../widgets/feed_item_card.dart';
 import '../widgets/feed_item_view.dart';
+import '../widgets/today_strip.dart';
 import '../widgets/visitor_banner.dart';
 import 'post_detail_screen.dart';
 
@@ -323,6 +324,11 @@ class _FeedListState extends ConsumerState<_FeedList> {
         controller: widget.scrollController,
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
+          if (widget.filterType == null || widget.filterType!.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              child: TodayStrip(territoryId: widget.territoryId),
+            ),
           SizedBox(
             height: MediaQuery.of(context).size.height * 0.6,
             child: ArahEmptyState(
@@ -387,6 +393,8 @@ class _FeedListState extends ConsumerState<_FeedList> {
       padding: EdgeInsets.fromLTRB(
           18, 0, 18, 8 + MediaQuery.paddingOf(context).bottom),
       children: [
+        // Com filtro ativo, só publicações.
+        if (filter == null || filter.isEmpty) TodayStrip(territoryId: widget.territoryId),
         for (var index = 0; index < items.length; index += 1) ...[
           _buildAnimatedCard(
             context,

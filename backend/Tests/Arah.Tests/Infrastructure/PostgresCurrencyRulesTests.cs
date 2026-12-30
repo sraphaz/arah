@@ -12,8 +12,8 @@ public sealed class PostgresCurrencyRulesTests
     private readonly Guid _territoryId = Guid.NewGuid();
     private readonly Guid _curator = Guid.NewGuid();
 
-    private CommunityWalletSettings Rules(long monthlyCap, string name = "Concha") => new(
-        _territoryId, name, "Ç", monthlyCap, 100, 50, new long[] { 10, 20 }, Array.Empty<long>(), DateTime.UtcNow, _curator);
+    private CommunityWalletSettings Rules(long monthlyCap, string name = "Concha", DateTime? askedAt = null) => new(
+        _territoryId, name, "Ç", monthlyCap, 100, 50, new long[] { 10, 20 }, Array.Empty<long>(), askedAt ?? DateTime.UtcNow, _curator);
 
     private async Task SaveAsync(CommunityWalletSettings rules)
     {
@@ -45,6 +45,34 @@ public sealed class PostgresCurrencyRulesTests
         Assert.Equal(new CurrencyRuleChange(CurrencyRule.CurrencyName, "Concha", "Búzio"), Assert.Single(history[0].Changes));
         Assert.Equal(new CurrencyRuleChange(CurrencyRule.MonthlyCreditCap, "1000", "1500"), Assert.Single(history[1].Changes));
         Assert.Equal(_curator, history[1].ChangedByUserId);
+    }
+
+    [SkippableFact]
+    public async Task TheHistory_FollowsTheOrderTheyWereSaved_NotAsked()
+    {
+        PostgresDatabase.SkipIfMissing();
+
+        await SaveAsync(Rules(2_000));
+        await SaveAsync(Rules(3_000, askedAt: DateTime.UtcNow.AddMinutes(-1)));
+
+        var (current, history) = await ReadAsync();
+        Assert.Equal(3_000, current!.MonthlyCreditCap);
+        Assert.Equal(new[] { "3000", "2000" }, history.Select(r => Assert.Single(r.Changes).To));
+    }
+
+    [SkippableFact]
+    public async Task WhenTheCommitReplyIsLost_ANewerChangeStays()
+    {
+        PostgresDatabase.SkipIfMissing();
+        var lostReply = new PostgresDatabase.CommitReplyLostOnce(meanwhile: () => SaveAsync(Rules(3_000)));
+        await using (var context = PostgresDatabase.CreateSharedContext(lostReply))
+        {
+            await new PostgresCommunityWalletRepository(context).SaveAsync(Rules(2_000), Rules(1_000), Ct);
+        }
+
+        var (current, history) = await ReadAsync();
+        Assert.Equal(3_000, current!.MonthlyCreditCap);
+        Assert.Equal(new[] { "3000", "2000" }, history.Select(r => Assert.Single(r.Changes).To));
     }
 
     [SkippableFact]

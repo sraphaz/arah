@@ -26,14 +26,14 @@ public sealed record CurrencyRulesRevision(
     IReadOnlyList<CurrencyRuleChange> Changes)
 {
     /// <summary>A diferença entre o que valia e o que passa a valer. Null se nada mudou.</summary>
-    public static CurrencyRulesRevision? Between(CommunityWalletSettings before, CommunityWalletSettings after)
+    public static CurrencyRulesRevision? Between(Guid id, CommunityWalletSettings before, CommunityWalletSettings after)
     {
         if (after.UpdatedByUserId is not { } changedBy)
             throw new ArgumentException("A revision needs who changed the rules.", nameof(after));
 
         var values = RulesOf(before).Zip(RulesOf(after), (b, a) => new CurrencyRuleChange(b.Rule, b.Value, a.Value));
         var changes = values.Where(c => c.From != c.To).ToList();
-        return changes.Count == 0 ? null : new CurrencyRulesRevision(Guid.NewGuid(), after.TerritoryId, changedBy, after.UpdatedAtUtc, changes);
+        return changes.Count == 0 ? null : new CurrencyRulesRevision(id, after.TerritoryId, changedBy, after.UpdatedAtUtc, changes);
     }
 
     private static IEnumerable<(CurrencyRule Rule, string Value)> RulesOf(CommunityWalletSettings s)

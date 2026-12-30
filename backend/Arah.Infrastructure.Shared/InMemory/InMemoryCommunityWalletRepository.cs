@@ -140,7 +140,7 @@ public sealed class InMemoryCommunityWalletRepository : ICommunityWalletReposito
         {
             var before = _store.CommunityWalletSettings.GetValueOrDefault(settings.TerritoryId) ?? defaults;
             _store.CommunityWalletSettings[settings.TerritoryId] = settings;
-            if (CurrencyRulesRevision.Between(before, settings) is { } revision) _store.CurrencyRulesRevisions.Add(revision);
+            if (CurrencyRulesRevision.Between(Guid.NewGuid(), before, settings) is { } revision) _store.CurrencyRulesRevisions.Add(revision);
         }
 
         return Task.CompletedTask;
@@ -150,10 +150,10 @@ public sealed class InMemoryCommunityWalletRepository : ICommunityWalletReposito
     {
         lock (_store.CommunityWalletSettings)
         {
+            // A lista só cresce: do fim para o começo é da mais recente para a mais antiga.
             IReadOnlyList<CurrencyRulesRevision> list = _store.CurrencyRulesRevisions
                 .Where(r => r.TerritoryId == territoryId)
-                .OrderByDescending(r => r.ChangedAtUtc)
-                .ThenBy(r => r.Id)
+                .Reverse()
                 .Skip(skip)
                 .Take(take)
                 .ToList();

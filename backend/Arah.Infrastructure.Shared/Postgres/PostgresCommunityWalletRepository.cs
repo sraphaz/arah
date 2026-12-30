@@ -194,17 +194,26 @@ public sealed class PostgresCommunityWalletRepository : ICommunityWalletReposito
             DateTime.SpecifyKind(record.UpdatedAtUtc, DateTimeKind.Utc), record.UpdatedByUserId);
     }
 
-    public Task SaveAsync(CommunityWalletSettings settings, CommunityWalletSettings defaults, CancellationToken cancellationToken) =>
-        InTransactionAsync(async () =>
+    public Task SaveAsync(CommunityWalletSettings settings, CommunityWalletSettings defaults, CancellationToken cancellationToken)
+    {
+        var done = new WalletWrite(WalletWriteOutcome.Done, null);
+        var revisionId = Guid.NewGuid();
+        return InTransactionAsync(async () =>
         {
             // Dois ajustes ao mesmo tempo: o segundo compara com o que o primeiro gravou.
             await LockAsync($"wallet-settings:{settings.TerritoryId:N}", cancellationToken);
-            var before = await GetAsync(settings.TerritoryId, cancellationToken) ?? defaults;
+            // A confirmação se perdeu e a gravação está sendo repetida: não passa por cima de um ajuste mais novo.
+            if (await _dbContext.CommunityWalletSettingsRevisions.AnyAsync(r => r.Id == revisionId, cancellationToken)) return done;
+
+            var current = await GetAsync(settings.TerritoryId, cancellationToken);
+            var revision = CurrencyRulesRevision.Between(revisionId, current ?? defaults, settings);
+            if (current is not null && revision is null) return done;
+
             await UpsertSettingsAsync(settings, cancellationToken);
-            if (CurrencyRulesRevision.Between(before, settings) is { } revision)
-                await InsertRevisionAsync(revision, cancellationToken);
-            return new WalletWrite(WalletWriteOutcome.Done, null);
+            if (revision is not null) await InsertRevisionAsync(revision, cancellationToken);
+            return done;
         }, cancellationToken);
+    }
 
     public async Task<IReadOnlyList<CurrencyRulesRevision>> ListRevisionsAsync(Guid territoryId, int skip, int take, CancellationToken cancellationToken)
     {
@@ -243,10 +252,11 @@ public sealed class PostgresCommunityWalletRepository : ICommunityWalletReposito
     private async Task InsertRevisionAsync(CurrencyRulesRevision r, CancellationToken cancellationToken)
     {
         var changes = JsonSerializer.Serialize(r.Changes, RevisionJson);
+        // A hora é a do banco, dentro da trava: a ordem do histórico é a ordem em que os ajustes valeram.
         await _dbContext.Database.ExecuteSqlInterpolatedAsync(
             $"""
             INSERT INTO community_wallet_settings_revisions ("Id", "TerritoryId", "ChangedByUserId", "ChangedAtUtc", "ChangesJson")
-            VALUES ({r.Id}, {r.TerritoryId}, {r.ChangedByUserId}, {r.ChangedAtUtc}, {changes})
+            VALUES ({r.Id}, {r.TerritoryId}, {r.ChangedByUserId}, clock_timestamp(), {changes})
             """,
             cancellationToken);
     }

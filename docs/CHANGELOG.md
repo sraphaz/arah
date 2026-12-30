@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — Compra coletiva: contagem da votação legível para quem só lê (FASE17) (2026-12-30)
+
+- Quem não pode votar (quem organizou sem entrar, quem ainda não entrou ou com a compra fechada) vê os itens e a contagem com a cor normal, não mais apagados.
+
 ### Adicionado — Compra coletiva: retirada e pedido de entrega, no app (FASE17) (2026-12-29)
 
 - Quem organiza diz onde e quando retirar ao abrir a compra ou no detalhe, também com ela fechada. Só quem organizou e quem entrou veem.

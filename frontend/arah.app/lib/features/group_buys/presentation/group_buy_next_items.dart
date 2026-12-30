@@ -50,8 +50,8 @@ class GroupBuyNextItemsVote extends StatelessWidget {
           runSpacing: ArahSpace.xs,
           children: [
             for (final option in vote.options)
-              FilterChip(
-                // Cor própria: só para leitura, a contagem continua legível.
+              // RawChip e não FilterChip: sem ação, o FilterChip fica desligado e apaga a contagem.
+              RawChip(
                 label: Text(
                   '${option.name} · ${option.votes}',
                   style: context.type.label.copyWith(color: option.mine ? context.appColors.primary : null),
@@ -61,6 +61,7 @@ class GroupBuyNextItemsVote extends StatelessWidget {
                 // Votar é marcar: o sinal deixa claro o que já está escolhido.
                 showCheckmark: true,
                 checkmarkColor: context.appColors.primary,
+                tapEnabled: onVote != null,
                 onSelected: onVote == null ? null : (_) => onVote!(vote.toggled(option)),
               ),
           ],

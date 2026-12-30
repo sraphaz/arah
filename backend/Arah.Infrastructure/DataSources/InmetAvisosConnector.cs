@@ -255,6 +255,12 @@ public sealed class InmetAvisosConnector : IAlertsSourceConnector
             CapCache[link] = cap;
             return (true, cap);
         }
+        catch (Exception ex) when (ex is HttpRequestException || (ex is TaskCanceledException && !cancellationToken.IsCancellationRequested))
+        {
+            // Conexão caída ou tempo esgotado num aviso não derruba os que já foram lidos.
+            _logger.LogWarning(ex, "INMET CAP unreachable: {Link}", link);
+            return (false, null);
+        }
         catch (System.Xml.XmlException ex)
         {
             _logger.LogWarning(ex, "INMET CAP inválido em {Link}", link);

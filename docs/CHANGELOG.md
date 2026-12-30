@@ -157,6 +157,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Os avisos oficiais (INMET, INPE) que já apareciam no feed agora aparecem também em Alertas e em Meu Território, para visitantes e moradores. Antes, a tela Alertas dizia "Nenhum alerta ativo" com aviso em vigor.
 - Quando uma fonte oficial não respondeu, a tela diz que não conferiu, em vez de dizer que não há alerta (`GET /api/v1/territories/{id}/official-alerts`, com `uncheckedSources`).
 - No feed, o aviso oficial fica curto: grau escrito, prazo, fonte e "Ver completo". Em risco alto, Defesa Civil e Bombeiros ficam a um toque, e os membros recebem uma notificação por alerta.
+- Um aviso do INMET que não abre (conexão caída ou tempo esgotado) não faz perder os outros da mesma leitura. No app, alerta vencido sai na hora mesmo sem conexão, e Meu Território espera os oficiais antes de dizer que nada pede ajuda.
 - Migração `AddSourceAlertSeverity`: coluna opcional com o grau de risco.
 
 ### Alterado — Textos que dizem o que acontece (FASE67) (2026-12-26)

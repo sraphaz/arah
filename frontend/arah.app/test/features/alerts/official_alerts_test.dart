@@ -1,6 +1,7 @@
 import 'package:arah_app/core/providers/territory_provider.dart';
 import 'package:arah_app/core/theme/app_theme.dart';
 import 'package:arah_app/features/alerts/data/models/official_alert.dart';
+import 'package:arah_app/features/alerts/data/repositories/alerts_repository.dart';
 import 'package:arah_app/features/alerts/presentation/providers/alerts_provider.dart';
 import 'package:arah_app/features/alerts/presentation/screens/alerts_screen.dart';
 import 'package:arah_app/features/alerts/presentation/widgets/official_alert_panel.dart';
@@ -15,6 +16,20 @@ class _EmptyCommunity extends AlertsNotifier {
 
   @override
   Future<void> refresh() async => state = const AlertsState();
+}
+
+/// A primeira leitura traz os alertas; as outras falham.
+class _OneGoodRead implements AlertsRepository {
+  _OneGoodRead(this.alerts);
+
+  final OfficialAlerts alerts;
+  int reads = 0;
+
+  @override
+  Future<OfficialAlerts> listOfficial(String territoryId) async => ++reads == 1 ? alerts : throw Exception('offline');
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 Widget _localized(Widget home) => MaterialApp(
@@ -96,6 +111,23 @@ void main() {
     ]);
     expect(alerts.items.map((a) => a.postId), ['depois', 'logo', 'sem prazo']);
     expect(alerts.nextExpiry, soon);
+  });
+
+  test('cada alerta sai quando vence, mesmo com as atualizações falhando', () async {
+    final now = DateTime.now();
+    OfficialAlert expiring(String id, int ms) =>
+        OfficialAlert(postId: id, title: id, attribution: 'INMET', expiresAt: now.add(Duration(milliseconds: ms)));
+    final repo = _OneGoodRead(OfficialAlerts(items: [expiring('primeiro', 200), expiring('segundo', 1600)]));
+    final container = ProviderContainer(overrides: [alertsRepositoryProvider.overrideWithValue(repo)]);
+    addTearDown(container.dispose);
+    final seen = <List<String>>[];
+    container.listen(officialAlertsProvider('t1'), (_, next) => seen.add([...?next.valueOrNull?.items.map((a) => a.postId)]));
+
+    // O vencimento do primeiro pede a segunda leitura, que falha; o do segundo ainda precisa avisar a tela.
+    await Future<void>.delayed(const Duration(milliseconds: 3500));
+    expect(repo.reads, 3);
+    expect(seen, contains(equals(['segundo'])));
+    expect(seen.last, isEmpty);
   });
 
   testWidgets('atualização que falha depois de um "sem alertas" volta a dizer que não conferiu', (tester) async {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:arah_app/core/providers/current_territory_name_provider.dart';
 import 'package:arah_app/core/providers/territory_provider.dart';
 import 'package:arah_app/core/theme/app_theme.dart';
@@ -26,6 +28,7 @@ Widget _app({
   List<AlertItem> alerts = const [],
   List<OfficialAlert> official = const [],
   List<String> uncheckedSources = const [],
+  Future<OfficialAlerts>? officialRead,
 }) {
   return ProviderScope(
     overrides: [
@@ -38,7 +41,8 @@ Widget _app({
       territoryOpportunitiesProvider('t1').overrideWith((ref) async => opportunities),
       territoryProductsProvider('t1').overrideWith((ref) async => products),
       territoryOpenAlertsProvider('t1').overrideWith((ref) async => alerts),
-      officialAlertsProvider('t1').overrideWith((ref) async => OfficialAlerts(items: official, uncheckedSources: uncheckedSources)),
+      officialAlertsProvider('t1').overrideWith(
+          (ref) => officialRead ?? Future.value(OfficialAlerts(items: official, uncheckedSources: uncheckedSources))),
     ],
     child: MaterialApp(
       theme: AppTheme.dark,
@@ -60,6 +64,23 @@ void main() {
     ));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('my-territory-official-unchecked')), findsOneWidget);
+  });
+
+  testWidgets('enquanto os alertas oficiais não chegam, não diz que nada precisa de ajuda', (tester) async {
+    final read = Completer<OfficialAlerts>();
+    await tester.pumpWidget(_app(
+      events: () async => const [],
+      votings: () async => const [],
+      officialRead: read.future,
+    ));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byKey(const ValueKey('needs-you-loading')), findsOneWidget);
+    expect(find.text('Nada pedindo ajuda agora'), findsNothing);
+
+    read.complete(const OfficialAlerts());
+    await tester.pumpAndSettle();
+    expect(find.text('Nada pedindo ajuda agora'), findsOneWidget);
   });
 
   testWidgets('Precisa de você mostra eventos e votações abertas', (tester) async {

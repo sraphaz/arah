@@ -33,6 +33,9 @@ class _WalletSendJourneyState extends ConsumerState<WalletSendJourney> {
   final _note = TextEditingController();
   bool _sending = false;
 
+  /// Não deu para saber se foi: não dá para voltar e mudar o envio, só repetir o mesmo.
+  bool _unconfirmed = false;
+
   /// A mesma chave em novas tentativas: se a rede cair depois de enviar, não envia duas vezes.
   final String _key = newWalletKey();
 
@@ -70,13 +73,17 @@ class _WalletSendJourneyState extends ConsumerState<WalletSendJourney> {
       _close();
     } catch (e) {
       if (!mounted) return;
-      setState(() => _sending = false);
-      final message = e is ApiException && e.statusCode == 409
-          ? l10n.walletInsufficient
-          : e is ApiException && e.statusCode == 404
-              ? l10n.walletRecipientGone
-              : (e is ApiException ? e.userMessage : l10n.walletSendError);
-      showErrorSnackBar(context, message);
+      setState(() {
+        _sending = false;
+        _unconfirmed = isWalletWriteUnconfirmed(e);
+      });
+      showErrorSnackBar(context, switch (e) {
+        _ when _unconfirmed => l10n.walletUnconfirmed,
+        ApiException(statusCode: 409) => l10n.walletInsufficient,
+        ApiException(statusCode: 404) => l10n.walletRecipientGone,
+        ApiException(:final userMessage) => userMessage,
+        _ => l10n.walletSendError,
+      });
     }
   }
 
@@ -107,7 +114,7 @@ class _WalletSendJourneyState extends ConsumerState<WalletSendJourney> {
         currentStep: _step,
         totalSteps: 3,
         onClose: _close,
-        onBack: _step > 0 && !_sending ? () => setState(() => _step -= 1) : null,
+        onBack: _step > 0 && !_sending && !_unconfirmed ? () => setState(() => _step -= 1) : null,
         primaryActionLabel: _step < 2 ? l10n.continueButton : l10n.walletConfirmSend,
         primaryEnabled: !_sending && canContinue,
         primaryLoading: _sending,

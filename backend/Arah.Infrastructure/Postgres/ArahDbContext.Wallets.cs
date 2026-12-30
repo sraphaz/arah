@@ -7,6 +7,7 @@ public sealed partial class ArahDbContext
 {
     public DbSet<CommunityLedgerEntryRecord> CommunityLedgerEntries => Set<CommunityLedgerEntryRecord>();
     public DbSet<CommunityWalletSettingsRecord> CommunityWalletSettings => Set<CommunityWalletSettingsRecord>();
+    public DbSet<CommunityWalletSettingsRevisionRecord> CommunityWalletSettingsRevisions => Set<CommunityWalletSettingsRevisionRecord>();
 
     /// <summary>Carteira territorial (FASE22): livro de lançamentos, só acrescenta.</summary>
     private static void ConfigureCommunityWallets(ModelBuilder modelBuilder)
@@ -42,6 +43,13 @@ public sealed partial class ArahDbContext
             entity.Property(e => e.TransferPresets).HasMaxLength(200);
             entity.Property(e => e.CreditPresets).HasMaxLength(200);
             entity.Property(e => e.UpdatedAtUtc).HasColumnType("timestamp with time zone");
+        });
+        modelBuilder.Entity<CommunityWalletSettingsRevisionRecord>(entity =>
+        {
+            entity.ToTable("community_wallet_settings_revisions");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.ChangedAtUtc).HasColumnType("timestamp with time zone");
+            entity.HasIndex(e => new { e.TerritoryId, e.ChangedAtUtc });
         });
     }
 }

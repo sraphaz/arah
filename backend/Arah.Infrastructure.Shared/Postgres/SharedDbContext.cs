@@ -30,10 +30,13 @@ public sealed class SharedDbContext : DbContext
     public DbSet<DeliveryRequestRecord> DeliveryRequests => Set<DeliveryRequestRecord>();
     public DbSet<CommunityLedgerEntryRecord> CommunityLedgerEntries => Set<CommunityLedgerEntryRecord>();
     public DbSet<CommunityWalletSettingsRecord> CommunityWalletSettings => Set<CommunityWalletSettingsRecord>();
+    public DbSet<CommunityWalletSettingsRevisionRecord> CommunityWalletSettingsRevisions => Set<CommunityWalletSettingsRevisionRecord>();
     public DbSet<TerritoryFoundingRecord> TerritoryFoundings => Set<TerritoryFoundingRecord>();
     public DbSet<MunicipalityTerritoryRecord> MunicipalityTerritories => Set<MunicipalityTerritoryRecord>();
     public DbSet<StayRequestRecord> StayRequests => Set<StayRequestRecord>();
     public DbSet<StayBlockRecord> StayBlocks => Set<StayBlockRecord>();
+    public DbSet<StayFavoriteRecord> StayFavorites => Set<StayFavoriteRecord>();
+    public DbSet<StayReviewRecord> StayReviews => Set<StayReviewRecord>();
     public DbSet<TerritoryMembershipRecord> TerritoryMemberships => Set<TerritoryMembershipRecord>();
     public DbSet<MembershipSettingsRecord> MembershipSettings => Set<MembershipSettingsRecord>();
     public DbSet<MembershipCapabilityRecord> MembershipCapabilities => Set<MembershipCapabilityRecord>();
@@ -242,6 +245,13 @@ public sealed class SharedDbContext : DbContext
             entity.Property(e => e.CreditPresets).HasMaxLength(200);
             entity.Property(e => e.UpdatedAtUtc).HasColumnType("timestamp with time zone");
         });
+        modelBuilder.Entity<CommunityWalletSettingsRevisionRecord>(entity =>
+        {
+            entity.ToTable("community_wallet_settings_revisions");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.ChangedAtUtc).HasColumnType("timestamp with time zone");
+            entity.HasIndex(e => new { e.TerritoryId, e.ChangedAtUtc });
+        });
     }
 
     /// <summary>Fundação de territórios novos e município do IBGE ↔ território.</summary>
@@ -396,6 +406,46 @@ public sealed class SharedDbContext : DbContext
                 .HasForeignKey(b => b.ListingId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
+
+        modelBuilder.Entity<StayFavoriteRecord>(entity =>
+        {
+            entity.ToTable("stay_favorites");
+            entity.HasKey(f => new { f.UserId, f.ListingId });
+            entity.Property(f => f.CreatedAtUtc).HasColumnType("timestamp with time zone");
+            entity.HasIndex(f => f.ListingId);
+            entity.HasOne<StayListingRecord>()
+                .WithMany()
+                .HasForeignKey(f => f.ListingId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<UserRecord>()
+                .WithMany()
+                .HasForeignKey(f => f.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<StayReviewRecord>(entity =>
+        {
+            entity.ToTable("stay_reviews");
+            entity.HasKey(r => r.Id);
+            entity.Property(r => r.Comment).HasMaxLength(1000);
+            entity.Property(r => r.CreatedAtUtc).HasColumnType("timestamp with time zone");
+            // Uma avaliação por estadia.
+            entity.HasIndex(r => r.RequestId).IsUnique();
+            entity.HasIndex(r => new { r.ListingId, r.CreatedAtUtc });
+            entity.HasIndex(r => r.AuthorUserId);
+            entity.HasOne<StayRequestRecord>()
+                .WithMany()
+                .HasForeignKey(r => r.RequestId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<StayListingRecord>()
+                .WithMany()
+                .HasForeignKey(r => r.ListingId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<UserRecord>()
+                .WithMany()
+                .HasForeignKey(r => r.AuthorUserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
     }
 
     /// <summary>Compras coletivas (FASE17).</summary>
@@ -406,10 +456,14 @@ public sealed class SharedDbContext : DbContext
             entity.ToTable("group_buys");
             entity.HasKey(g => g.Id);
             entity.Property(g => g.Status).HasConversion<int>();
+            entity.Property(g => g.Recurrence).HasConversion<int>();
             entity.Property(g => g.Title).HasMaxLength(120).IsRequired();
             entity.Property(g => g.Description).HasMaxLength(2000).IsRequired();
             entity.Property(g => g.Unit).HasMaxLength(30).IsRequired();
             entity.Property(g => g.TiersJson).IsRequired();
+            entity.Property(g => g.ItemsJson).IsRequired();
+            entity.Property(g => g.NextItemOptionsJson).IsRequired();
+            entity.Property(g => g.Pickup).HasMaxLength(160);
             entity.Property(g => g.DeadlineUtc).HasColumnType("timestamp with time zone");
             entity.Property(g => g.CreatedAtUtc).HasColumnType("timestamp with time zone");
             entity.Property(g => g.UpdatedAtUtc).HasColumnType("timestamp with time zone");

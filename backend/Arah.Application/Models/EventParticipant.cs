@@ -7,4 +7,5 @@ public sealed record EventParticipant(
     string DisplayName,
     EventParticipationStatus Status,
     DateTime CreatedAtUtc,
-    DateTime UpdatedAtUtc);
+    DateTime UpdatedAtUtc,
+    string? Bringing = null);

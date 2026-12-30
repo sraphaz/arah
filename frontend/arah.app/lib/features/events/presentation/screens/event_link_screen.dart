@@ -57,9 +57,12 @@ class EventLinkScreen extends ConsumerWidget {
 
 /// `/events/new`: formulário de evento direto da folha "Criar".
 class EventCreateLinkScreen extends ConsumerWidget {
-  const EventCreateLinkScreen({super.key, this.territoryId});
+  const EventCreateLinkScreen({super.key, this.territoryId, this.tradeFair = false});
 
   final String? territoryId;
+
+  /// Vem de Trocas: o formulário abre como feira de trocas.
+  final bool tradeFair;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -71,6 +74,6 @@ class EventCreateLinkScreen extends ConsumerWidget {
     // Sem a agenda por baixo, ninguém mais segura a lista do território (autoDispose) enquanto o
     // formulário cria o evento: observar aqui a mantém viva até o fim.
     ref.watch(territoryEventsProvider(tid));
-    return CreateEventScreen(territoryId: tid);
+    return CreateEventScreen(territoryId: tid, tradeFair: tradeFair);
   }
 }

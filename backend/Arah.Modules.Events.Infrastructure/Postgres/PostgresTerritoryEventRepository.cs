@@ -109,6 +109,24 @@ public sealed class PostgresTerritoryEventRepository : ITerritoryEventRepository
         return records.Select(record => record.ToDomain()).ToList();
     }
 
+    public async Task<IReadOnlyList<TerritoryEvent>> ListUpcomingByKindAsync(
+        Guid territoryId,
+        EventKind kind,
+        DateTime nowUtc,
+        int take,
+        CancellationToken cancellationToken)
+    {
+        var records = await _dbContext.TerritoryEvents
+            .AsNoTracking()
+            .Where(evt => evt.TerritoryId == territoryId && evt.Kind == kind && evt.Status == EventStatus.Scheduled)
+            .Where(evt => (evt.EndsAtUtc ?? evt.StartsAtUtc) >= nowUtc)
+            .OrderBy(evt => evt.StartsAtUtc)
+            .Take(take)
+            .ToListAsync(cancellationToken);
+
+        return records.Select(record => record.ToDomain()).ToList();
+    }
+
     public Task AddAsync(TerritoryEvent territoryEvent, CancellationToken cancellationToken)
     {
         _dbContext.TerritoryEvents.Add(territoryEvent.ToRecord());

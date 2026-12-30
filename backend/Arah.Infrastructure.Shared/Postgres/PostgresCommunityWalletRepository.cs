@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Arah.Application.Interfaces;
 using Arah.Domain.Wallets;
 using Arah.Infrastructure.Shared.Postgres.Entities;
@@ -7,11 +9,14 @@ namespace Arah.Infrastructure.Shared.Postgres;
 
 /// <summary>
 /// Livro da carteira territorial no Postgres. Envio e crédito rodam numa transação com trava
-/// consultiva (pg_advisory_xact_lock): da carteira de quem envia, ou dos créditos do território.
+/// consultiva (pg_advisory_xact_lock): da carteira de quem envia, da caixa comum ou dos créditos do território.
 /// O índice único (AccountUserId, IdempotencyKey) é a garantia final contra lançamento repetido.
 /// </summary>
-public sealed class PostgresCommunityWalletRepository : ICommunityWalletRepository, ICommunityWalletSettingsRepository
+public sealed class PostgresCommunityWalletRepository : ICommunityWalletRepository, ICommunityFundRepository, ICommunityWalletSettingsRepository
 {
+    /// <summary>A regra vai pelo nome: o histórico continua legível se a ordem do enum mudar.</summary>
+    private static readonly JsonSerializerOptions RevisionJson = new() { Converters = { new JsonStringEnumConverter() } };
+
     private readonly SharedDbContext _dbContext;
 
     public PostgresCommunityWalletRepository(SharedDbContext dbContext) => _dbContext = dbContext;
@@ -33,7 +38,7 @@ public sealed class PostgresCommunityWalletRepository : ICommunityWalletReposito
     public Task<WalletWrite> TryTransferAsync(CommunityLedgerEntry debit, CommunityLedgerEntry credit, CancellationToken cancellationToken) =>
         InTransactionAsync(async () =>
         {
-            await LockAsync($"wallet:{debit.TerritoryId:N}:{debit.AccountUserId:N}", cancellationToken);
+            await LockWalletAsync(debit, cancellationToken);
             var existing = await ExistingAsync(debit, cancellationToken);
             if (existing is not null) return new WalletWrite(WalletWriteOutcome.Duplicate, existing);
 
@@ -61,12 +66,55 @@ public sealed class PostgresCommunityWalletRepository : ICommunityWalletReposito
 
     public async Task<CurrencySupply> GetSupplyAsync(Guid territoryId, DateTime monthStartUtc, CancellationToken cancellationToken)
     {
-        // Envios somam zero (sai de um, entra no outro): o que existe é o que nasceu menos estornos.
+        // Envios e a caixa comum só mudam a moeda de lugar: o que existe é o que nasceu menos estornos.
         var inCirculation = await _dbContext.CommunityLedgerEntries
-            .Where(e => e.TerritoryId == territoryId && e.Kind != LedgerEntryKind.Transfer)
+            .Where(e => e.TerritoryId == territoryId && (e.Kind == LedgerEntryKind.Credit || e.Kind == LedgerEntryKind.Reversal))
             .SumAsync(e => e.Amount, cancellationToken);
         return new CurrencySupply(inCirculation, await CreditedSinceAsync(territoryId, monthStartUtc, cancellationToken));
     }
+
+    public async Task<long> GetFundBalanceAsync(Guid territoryId, CancellationToken cancellationToken) =>
+        -await FundEntries(territoryId).SumAsync(e => e.Amount, cancellationToken);
+
+    public Task<IReadOnlyList<CommunityLedgerEntry>> ListFundEntriesAsync(Guid territoryId, int skip, int take, CancellationToken cancellationToken) =>
+        QueryAsync(FundEntries(territoryId), skip, take, cancellationToken);
+
+    public Task<WalletWrite> TryContributeAsync(CommunityLedgerEntry contribution, CancellationToken cancellationToken) =>
+        InTransactionAsync(async () =>
+        {
+            // A mesma trava do envio: enviar e contribuir ao mesmo tempo não gastam o mesmo saldo.
+            await LockWalletAsync(contribution, cancellationToken);
+            return await InsertIfCoveredAsync(
+                contribution, () => GetBalanceAsync(contribution.TerritoryId, contribution.AccountUserId, cancellationToken), cancellationToken);
+        }, cancellationToken);
+
+    public Task<WalletWrite> TryAllocateAsync(CommunityLedgerEntry allocation, CancellationToken cancellationToken) =>
+        InTransactionAsync(async () =>
+        {
+            await LockAsync($"fund:{allocation.TerritoryId:N}", cancellationToken);
+            return await InsertIfCoveredAsync(
+                allocation, () => GetFundBalanceAsync(allocation.TerritoryId, cancellationToken), cancellationToken);
+        }, cancellationToken);
+
+    /// <summary>Grava uma vez só, e se o saldo de onde a moeda sai cobrir o valor.</summary>
+    private async Task<WalletWrite> InsertIfCoveredAsync(CommunityLedgerEntry entry, Func<Task<long>> available, CancellationToken cancellationToken)
+    {
+        var existing = await ExistingAsync(entry, cancellationToken);
+        // O mesmo lançamento já gravado: a confirmação se perdeu e a gravação está sendo repetida.
+        if (existing?.Id == entry.Id) return new WalletWrite(WalletWriteOutcome.Done, existing);
+        if (existing is not null) return new WalletWrite(WalletWriteOutcome.Duplicate, existing);
+        if (await available() < Math.Abs(entry.Amount)) return new WalletWrite(WalletWriteOutcome.InsufficientBalance, null);
+
+        await InsertAsync(entry, cancellationToken);
+        return new WalletWrite(WalletWriteOutcome.Done, entry);
+    }
+
+    private IQueryable<CommunityLedgerEntryRecord> FundEntries(Guid territoryId) =>
+        _dbContext.CommunityLedgerEntries.Where(e => e.TerritoryId == territoryId &&
+            (e.Kind == LedgerEntryKind.FundContribution || e.Kind == LedgerEntryKind.FundAllocation));
+
+    private Task LockWalletAsync(CommunityLedgerEntry entry, CancellationToken cancellationToken) =>
+        LockAsync($"wallet:{entry.TerritoryId:N}:{entry.AccountUserId:N}", cancellationToken);
 
     private Task<long> CreditedSinceAsync(Guid territoryId, DateTime fromUtc, CancellationToken cancellationToken) =>
         _dbContext.CommunityLedgerEntries
@@ -75,10 +123,10 @@ public sealed class PostgresCommunityWalletRepository : ICommunityWalletReposito
 
     private async Task<CommunityLedgerEntry?> ExistingAsync(CommunityLedgerEntry entry, CancellationToken cancellationToken)
     {
-        if (entry.IdempotencyKey is null) return null;
         var record = await _dbContext.CommunityLedgerEntries
             .AsNoTracking()
-            .FirstOrDefaultAsync(e => e.AccountUserId == entry.AccountUserId && e.IdempotencyKey == entry.IdempotencyKey, cancellationToken);
+            .FirstOrDefaultAsync(e => e.Id == entry.Id ||
+                (entry.IdempotencyKey != null && e.AccountUserId == entry.AccountUserId && e.IdempotencyKey == entry.IdempotencyKey), cancellationToken);
         return record?.ToDomain();
     }
 
@@ -146,26 +194,71 @@ public sealed class PostgresCommunityWalletRepository : ICommunityWalletReposito
             DateTime.SpecifyKind(record.UpdatedAtUtc, DateTimeKind.Utc), record.UpdatedByUserId);
     }
 
-    public async Task SaveAsync(CommunityWalletSettings settings, CancellationToken cancellationToken)
+    public Task SaveAsync(CommunityWalletSettings settings, CommunityWalletSettings defaults, CancellationToken cancellationToken)
     {
-        var record = await _dbContext.CommunityWalletSettings
-            .FirstOrDefaultAsync(s => s.TerritoryId == settings.TerritoryId, cancellationToken);
-        if (record is null)
+        var done = new WalletWrite(WalletWriteOutcome.Done, null);
+        var revisionId = Guid.NewGuid();
+        return InTransactionAsync(async () =>
         {
-            record = new CommunityWalletSettingsRecord { TerritoryId = settings.TerritoryId };
-            _dbContext.CommunityWalletSettings.Add(record);
-        }
+            // Dois ajustes ao mesmo tempo: o segundo compara com o que o primeiro gravou.
+            await LockAsync($"wallet-settings:{settings.TerritoryId:N}", cancellationToken);
+            // A confirmação se perdeu e a gravação está sendo repetida: não passa por cima de um ajuste mais novo.
+            if (await _dbContext.CommunityWalletSettingsRevisions.AnyAsync(r => r.Id == revisionId, cancellationToken)) return done;
 
-        record.CurrencyName = settings.CurrencyName;
-        record.CurrencySymbol = settings.CurrencySymbol;
-        record.MonthlyCreditCap = settings.MonthlyCreditCap;
-        record.MaxTransfer = settings.MaxTransfer;
-        record.MaxCredit = settings.MaxCredit;
-        record.TransferPresets = string.Join(',', settings.TransferPresets);
-        record.CreditPresets = string.Join(',', settings.CreditPresets);
-        record.UpdatedAtUtc = settings.UpdatedAtUtc;
-        record.UpdatedByUserId = settings.UpdatedByUserId;
-        await _dbContext.SaveChangesAsync(cancellationToken);
+            var current = await GetAsync(settings.TerritoryId, cancellationToken);
+            var revision = CurrencyRulesRevision.Between(revisionId, current ?? defaults, settings);
+            if (current is not null && revision is null) return done;
+
+            await UpsertSettingsAsync(settings, cancellationToken);
+            if (revision is not null) await InsertRevisionAsync(revision, cancellationToken);
+            return done;
+        }, cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<CurrencyRulesRevision>> ListRevisionsAsync(Guid territoryId, int skip, int take, CancellationToken cancellationToken)
+    {
+        var records = await _dbContext.CommunityWalletSettingsRevisions
+            .AsNoTracking()
+            .Where(r => r.TerritoryId == territoryId)
+            .OrderByDescending(r => r.ChangedAtUtc)
+            .ThenBy(r => r.Id)
+            .Skip(skip)
+            .Take(take)
+            .ToListAsync(cancellationToken);
+        return records.Select(r => new CurrencyRulesRevision(
+            r.Id, r.TerritoryId, r.ChangedByUserId, DateTime.SpecifyKind(r.ChangedAtUtc, DateTimeKind.Utc),
+            JsonSerializer.Deserialize<List<CurrencyRuleChange>>(r.ChangesJson, RevisionJson) ?? new List<CurrencyRuleChange>())).ToList();
+    }
+
+    private async Task UpsertSettingsAsync(CommunityWalletSettings s, CancellationToken cancellationToken)
+    {
+        var (transferPresets, creditPresets) = (string.Join(',', s.TransferPresets), string.Join(',', s.CreditPresets));
+        await _dbContext.Database.ExecuteSqlInterpolatedAsync(
+            $"""
+            INSERT INTO community_wallet_settings ("TerritoryId", "CurrencyName", "CurrencySymbol", "MonthlyCreditCap",
+                "MaxTransfer", "MaxCredit", "TransferPresets", "CreditPresets", "UpdatedAtUtc", "UpdatedByUserId")
+            VALUES ({s.TerritoryId}, {s.CurrencyName}, {s.CurrencySymbol}, {s.MonthlyCreditCap},
+                {s.MaxTransfer}, {s.MaxCredit}, {transferPresets}, {creditPresets}, {s.UpdatedAtUtc}, {s.UpdatedByUserId})
+            ON CONFLICT ("TerritoryId") DO UPDATE SET
+                "CurrencyName" = EXCLUDED."CurrencyName", "CurrencySymbol" = EXCLUDED."CurrencySymbol",
+                "MonthlyCreditCap" = EXCLUDED."MonthlyCreditCap", "MaxTransfer" = EXCLUDED."MaxTransfer",
+                "MaxCredit" = EXCLUDED."MaxCredit", "TransferPresets" = EXCLUDED."TransferPresets",
+                "CreditPresets" = EXCLUDED."CreditPresets", "UpdatedAtUtc" = EXCLUDED."UpdatedAtUtc",
+                "UpdatedByUserId" = EXCLUDED."UpdatedByUserId"
+            """,
+            cancellationToken);
+    }
+
+    private async Task InsertRevisionAsync(CurrencyRulesRevision r, CancellationToken cancellationToken)
+    {
+        var changes = JsonSerializer.Serialize(r.Changes, RevisionJson);
+        // A hora é a do banco, dentro da trava: a ordem do histórico é a ordem em que os ajustes valeram.
+        await _dbContext.Database.ExecuteSqlInterpolatedAsync(
+            $"""
+            INSERT INTO community_wallet_settings_revisions ("Id", "TerritoryId", "ChangedByUserId", "ChangedAtUtc", "ChangesJson")
+            VALUES ({r.Id}, {r.TerritoryId}, {r.ChangedByUserId}, clock_timestamp(), {changes})
+            """,
+            cancellationToken);
     }
 
     private static IReadOnlyList<long> ParsePresets(string? value) =>

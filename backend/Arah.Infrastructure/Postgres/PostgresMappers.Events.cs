@@ -21,6 +21,7 @@ public static partial class PostgresMappers
             CreatedByUserId = territoryEvent.CreatedByUserId,
             CreatedByMembership = territoryEvent.CreatedByMembership,
             Status = territoryEvent.Status,
+            Kind = territoryEvent.Kind,
             CreatedAtUtc = territoryEvent.CreatedAtUtc,
             UpdatedAtUtc = territoryEvent.UpdatedAtUtc
         };
@@ -42,7 +43,8 @@ public static partial class PostgresMappers
             record.CreatedByMembership,
             record.Status,
             record.CreatedAtUtc,
-            record.UpdatedAtUtc);
+            record.UpdatedAtUtc,
+            record.Kind);
     }
 
     public static EventParticipationRecord ToRecord(this EventParticipation participation)
@@ -52,6 +54,7 @@ public static partial class PostgresMappers
             EventId = participation.EventId,
             UserId = participation.UserId,
             Status = participation.Status,
+            Bringing = participation.Bringing,
             CreatedAtUtc = participation.CreatedAtUtc,
             UpdatedAtUtc = participation.UpdatedAtUtc
         };

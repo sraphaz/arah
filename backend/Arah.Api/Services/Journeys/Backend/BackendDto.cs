@@ -76,8 +76,9 @@ public sealed record BackendEventDetail(
     string? CreatedByDisplayName,
     int InterestedCount,
     int ConfirmedCount,
-    Guid CreatedByUserId = default);
+    Guid CreatedByUserId = default,
+    string Kind = "GENERAL");
 
-public sealed record BackendEventParticipationStatus(Guid EventId, string Status);
+public sealed record BackendEventParticipationStatus(Guid EventId, string Status, string? Bringing = null);
 
 public sealed record BackendCreateEventResult(bool Success, BackendEventDetail? Event, string? Error);

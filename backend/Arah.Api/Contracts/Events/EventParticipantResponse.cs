@@ -5,4 +5,5 @@ public sealed record EventParticipantResponse(
     string DisplayName,
     string Status,
     DateTime CreatedAtUtc,
-    DateTime UpdatedAtUtc);
+    DateTime UpdatedAtUtc,
+    string? Bringing = null);

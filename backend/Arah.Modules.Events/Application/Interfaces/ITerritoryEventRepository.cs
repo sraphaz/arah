@@ -59,6 +59,14 @@ public interface ITerritoryEventRepository
         EventStatus? status,
         CancellationToken cancellationToken);
 
+    /// <summary>Eventos marcados desse tipo que ainda não terminaram em <paramref name="nowUtc"/>, os mais próximos primeiro.</summary>
+    Task<IReadOnlyList<TerritoryEvent>> ListUpcomingByKindAsync(
+        Guid territoryId,
+        EventKind kind,
+        DateTime nowUtc,
+        int take,
+        CancellationToken cancellationToken);
+
     Task AddAsync(TerritoryEvent territoryEvent, CancellationToken cancellationToken);
     Task UpdateAsync(TerritoryEvent territoryEvent, CancellationToken cancellationToken);
 

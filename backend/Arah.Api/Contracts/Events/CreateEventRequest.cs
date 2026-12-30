@@ -10,4 +10,5 @@ public sealed record CreateEventRequest(
     double Longitude,
     string? LocationLabel,
     Guid? CoverMediaId = null,
-    IReadOnlyCollection<Guid>? AdditionalMediaIds = null);
+    IReadOnlyCollection<Guid>? AdditionalMediaIds = null,
+    string? Kind = null);

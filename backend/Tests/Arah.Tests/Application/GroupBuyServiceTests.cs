@@ -257,4 +257,234 @@ public sealed class GroupBuyServiceTests
         Assert.Equal(other, Assert.Single(second.Items).GroupBuy.OrganizerUserId);
         Assert.False(second.HasMore);
     }
+
+    private static async Task<GroupBuy> OpenRecurringAsync(Fixture f, Guid organizer)
+    {
+        var result = await f.Service.CreateAsync(organizer, Input(f) with { Recurrence = GroupBuyRecurrence.Weekly }, CancellationToken.None);
+        Assert.True(result.IsSuccess, result.Message);
+        return result.Value!.Summary.GroupBuy;
+    }
+
+    [Fact]
+    public async Task Confirm_OfARecurringBuy_OpensTheNextRoundEmpty_AndSaysSoInTheSameNotice()
+    {
+        var f = Create();
+        var organizer = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await MemberAsync(f, MembershipRole.Resident);
+        var first = await OpenRecurringAsync(f, organizer);
+        await f.Service.JoinAsync(ana, first.Id, 12, CancellationToken.None);
+
+        var confirmed = await f.Service.ConfirmAsync(organizer, first.Id, CancellationToken.None);
+
+        var nextId = Assert.IsType<Guid>(confirmed.Value!.Summary.GroupBuy.NextRoundId);
+        var next = (await f.Service.GetAsync(ana, nextId, CancellationToken.None)).Value!.Summary;
+        Assert.True(next.IsJoinable);
+        Assert.Equal(0, next.TotalQuantity);
+        Assert.Null(next.MyQuantity);
+        Assert.Equal(first.DeadlineUtc.AddDays(7), next.GroupBuy.DeadlineUtc);
+        Assert.Equal(GroupBuyRecurrence.Weekly, next.GroupBuy.Recurrence);
+        Assert.Contains("próxima rodada", Assert.Single(f.Dispatched).Body);
+        Assert.Equal(nextId, Assert.Single((await f.Service.ListAsync(ana, f.TerritoryId, false, 1, 20, CancellationToken.None)).Items).GroupBuy.Id);
+    }
+
+    [Fact]
+    public async Task NoNextRound_WhenItDoesNotRepeat_WasCancelled_OrTheOrganizerIsNoLongerResident()
+    {
+        var f = Create();
+        var organizer = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await MemberAsync(f, MembershipRole.Resident);
+
+        var once = await OpenAsync(f, organizer);
+        await f.Service.JoinAsync(ana, once.Id, 1, CancellationToken.None);
+        Assert.Null((await f.Service.ConfirmAsync(organizer, once.Id, CancellationToken.None)).Value!.Summary.GroupBuy.NextRoundId);
+        Assert.DoesNotContain("próxima rodada", Assert.Single(f.Dispatched).Body);
+
+        var cancelled = await OpenRecurringAsync(f, organizer);
+        Assert.Null((await f.Service.CancelAsync(organizer, cancelled.Id, CancellationToken.None)).Value!.Summary.GroupBuy.NextRoundId);
+
+        // Uma compra de quem hoje é visitante: fecha a que está aberta, mas não abre outra.
+        var visitor = await MemberAsync(f, MembershipRole.Visitor);
+        var now = DateTime.UtcNow;
+        var old = new GroupBuy(Guid.NewGuid(), f.TerritoryId, visitor, "Mudas", "", "kg", 10, new[] { new GroupBuyTier(1, 1000) },
+            now.AddDays(1), GroupBuyStatus.Open, now, now, GroupBuyRecurrence.Weekly);
+        await f.Repo.AddAsync(old, CancellationToken.None);
+        await f.Service.JoinAsync(ana, old.Id, 1, CancellationToken.None);
+        Assert.Null((await f.Service.ConfirmAsync(visitor, old.Id, CancellationToken.None)).Value!.Summary.GroupBuy.NextRoundId);
+
+        Assert.Empty((await f.Service.ListAsync(ana, f.TerritoryId, false, 1, 20, CancellationToken.None)).Items);
+    }
+
+    [Fact]
+    public async Task OnlyTheOrganizer_ChangesHowItRepeats_AndOnlyWhileOpen()
+    {
+        var f = Create();
+        var organizer = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await MemberAsync(f, MembershipRole.Resident);
+        var groupBuy = await OpenRecurringAsync(f, organizer);
+        await f.Service.JoinAsync(ana, groupBuy.Id, 1, CancellationToken.None);
+
+        Assert.Equal(CommunityError.Forbidden,
+            (await f.Service.SetRecurrenceAsync(ana, groupBuy.Id, GroupBuyRecurrence.None, CancellationToken.None)).Error);
+        var stopped = await f.Service.SetRecurrenceAsync(organizer, groupBuy.Id, GroupBuyRecurrence.None, CancellationToken.None);
+        Assert.Equal(GroupBuyRecurrence.None, stopped.Value!.Summary.GroupBuy.Recurrence);
+
+        Assert.Null((await f.Service.ConfirmAsync(organizer, groupBuy.Id, CancellationToken.None)).Value!.Summary.GroupBuy.NextRoundId);
+        Assert.Equal(CommunityError.Conflict,
+            (await f.Service.SetRecurrenceAsync(organizer, groupBuy.Id, GroupBuyRecurrence.Weekly, CancellationToken.None)).Error);
+    }
+
+    // AC-F17-13
+    [Fact]
+    public async Task OnlyTheOrganizer_AsksWhatComesNext_WhileOpenAndRepeating()
+    {
+        var f = Create();
+        var organizer = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await MemberAsync(f, MembershipRole.Resident);
+        var once = await OpenAsync(f, organizer);
+        var weekly = await OpenRecurringAsync(f, organizer);
+        string[] items = { " Pão ", "Mel" };
+
+        Assert.Equal(CommunityError.Conflict, (await f.Service.SetNextItemsAsync(organizer, once.Id, items, CancellationToken.None)).Error);
+        Assert.Equal(CommunityError.Forbidden, (await f.Service.SetNextItemsAsync(ana, weekly.Id, items, CancellationToken.None)).Error);
+        Assert.Equal(CommunityError.Invalid, (await f.Service.SetNextItemsAsync(organizer, weekly.Id, new[] { "Pão" }, CancellationToken.None)).Error);
+        var asked = await f.Service.SetNextItemsAsync(organizer, weekly.Id, items, CancellationToken.None);
+        Assert.Equal(new[] { new GroupBuyItemVotes("Pão", 0), new GroupBuyItemVotes("Mel", 0) }, asked.Value!.Summary.NextItems!.Options);
+        var cleared = await f.Service.SetNextItemsAsync(organizer, weekly.Id, Array.Empty<string>(), CancellationToken.None);
+        Assert.Null(cleared.Value!.Summary.NextItems);
+
+        await f.Service.CancelAsync(organizer, weekly.Id, CancellationToken.None);
+        Assert.Equal(CommunityError.Conflict, (await f.Service.SetNextItemsAsync(organizer, weekly.Id, items, CancellationToken.None)).Error);
+    }
+
+    // AC-F17-14
+    [Fact]
+    public async Task WhoJoined_Votes_ChangesQuantityWithoutLosingTheVote_AndTheChosenItemsComeNext()
+    {
+        var f = Create();
+        var organizer = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await MemberAsync(f, MembershipRole.Resident);
+        var bia = await MemberAsync(f, MembershipRole.Visitor);
+        var groupBuy = await OpenRecurringAsync(f, organizer);
+        Task<CommunityResult<GroupBuyDetail>> VoteAsync(Guid who, params string[] choices) =>
+            f.Service.VoteNextItemsAsync(who, groupBuy.Id, choices, CancellationToken.None);
+        await f.Service.JoinAsync(ana, groupBuy.Id, 1, CancellationToken.None);
+        await f.Service.JoinAsync(bia, groupBuy.Id, 1, CancellationToken.None);
+        Assert.Equal(CommunityError.Conflict, (await VoteAsync(ana, "Pão")).Error);
+        await f.Service.SetNextItemsAsync(organizer, groupBuy.Id, new[] { "Pão", "Mel", "Ovos" }, CancellationToken.None);
+
+        Assert.Equal(CommunityError.Forbidden, (await VoteAsync(organizer, "Pão")).Error);
+        Assert.Equal(CommunityError.NotFound, (await VoteAsync(Guid.NewGuid(), "Pão")).Error);
+        Assert.Equal(CommunityError.Invalid, (await VoteAsync(ana, "Queijo")).Error);
+        Assert.True((await VoteAsync(ana, "Mel")).IsSuccess);
+        Assert.True((await VoteAsync(ana, "ovos", "Pão")).IsSuccess);
+        await VoteAsync(bia, "Pão");
+        await f.Service.JoinAsync(ana, groupBuy.Id, 3, CancellationToken.None);
+
+        var seen = (await f.Service.GetAsync(ana, groupBuy.Id, CancellationToken.None)).Value!.Summary.NextItems!;
+        Assert.Equal(new[] { new GroupBuyItemVotes("Pão", 2), new GroupBuyItemVotes("Mel", 0), new GroupBuyItemVotes("Ovos", 1) }, seen.Options);
+        Assert.Equal(2, seen.VoterCount);
+        Assert.Equal(new[] { "Pão", "Ovos" }, seen.Mine);
+
+        // A lista mudou enquanto a pessoa votava: nada é gravado e o voto anterior fica.
+        Assert.False(await f.Repo.TrySetNextItemVotesAsync(
+            groupBuy.Id, ana, new[] { "Pão", "Queijo" }, new[] { "Queijo" }, DateTime.UtcNow, CancellationToken.None));
+        Assert.Equal(new[] { "Pão", "Ovos" }, (await f.Repo.GetParticipantAsync(groupBuy.Id, ana, CancellationToken.None))!.NextItemVotes);
+
+        // Quem sai da compra leva o voto junto.
+        await f.Service.LeaveAsync(bia, groupBuy.Id, CancellationToken.None);
+        var closed = await f.Service.ConfirmAsync(organizer, groupBuy.Id, CancellationToken.None);
+        Assert.Equal(1, closed.Value!.Summary.NextItems!.VoterCount);
+        var next = (await f.Service.GetAsync(ana, closed.Value.Summary.GroupBuy.NextRoundId!.Value, CancellationToken.None)).Value!.Summary;
+        Assert.Equal(new[] { "Pão", "Ovos" }, next.GroupBuy.Items);
+        Assert.Equal((3, 0), (next.NextItems!.Options.Count, next.NextItems.VoterCount));
+        Assert.Equal(CommunityError.Conflict, (await VoteAsync(ana, "Mel")).Error);
+    }
+
+    // AC-F17-16
+    [Fact]
+    public async Task Pickup_IsSeenOnlyByWhoOrganizedAndWhoJoined_AndGoesToTheNextRound()
+    {
+        var f = Create();
+        var organizer = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await MemberAsync(f, MembershipRole.Resident);
+        var bia = await MemberAsync(f, MembershipRole.Resident);
+        var created = await f.Service.CreateAsync(
+            organizer, Input(f) with { Recurrence = GroupBuyRecurrence.Weekly, Pickup = " Praça, sábado às 9h " }, CancellationToken.None);
+        var id = created.Value!.Summary.GroupBuy.Id;
+        await f.Service.JoinAsync(ana, id, 1, CancellationToken.None);
+        async Task<string?> SeenByAsync(Guid who) => (await f.Service.GetAsync(who, id, CancellationToken.None)).Value!.Summary.Pickup;
+
+        Assert.Equal("Praça, sábado às 9h", await SeenByAsync(organizer));
+        Assert.Equal("Praça, sábado às 9h", await SeenByAsync(ana));
+        Assert.Null(await SeenByAsync(bia));
+        var closed = await f.Service.ConfirmAsync(organizer, id, CancellationToken.None);
+        var next = await f.Repo.GetByIdAsync(closed.Value!.Summary.GroupBuy.NextRoundId!.Value, CancellationToken.None);
+        Assert.Equal("Praça, sábado às 9h", next!.Pickup);
+    }
+
+    // AC-F17-17
+    [Fact]
+    public async Task OnlyTheOrganizer_ChangesThePickup_AndOnceClosedWhoJoinedIsTold()
+    {
+        var f = Create();
+        var organizer = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await MemberAsync(f, MembershipRole.Resident);
+        var groupBuy = await OpenAsync(f, organizer);
+        await f.Service.JoinAsync(organizer, groupBuy.Id, 1, CancellationToken.None);
+        await f.Service.JoinAsync(ana, groupBuy.Id, 1, CancellationToken.None);
+        Task<CommunityResult<GroupBuyDetail>> SetAsync(Guid who, string? pickup) =>
+            f.Service.SetPickupAsync(who, groupBuy.Id, pickup, CancellationToken.None);
+
+        Assert.Equal(CommunityError.Forbidden, (await SetAsync(ana, "Praça")).Error);
+        Assert.Equal(CommunityError.Invalid, (await SetAsync(organizer, new string('a', GroupBuy.MaxPickupLength + 1))).Error);
+        IReadOnlyList<NotificationDispatchPayload> Told() => f.Dispatched.Where(m => m.Kind == "groupbuy.pickup").ToList();
+        Assert.Equal("Praça", (await SetAsync(organizer, "Praça")).Value!.Summary.Pickup);
+        Assert.Empty(Told());
+
+        await f.Service.ConfirmAsync(organizer, groupBuy.Id, CancellationToken.None);
+        await SetAsync(organizer, "Praça");
+        Assert.Empty(Told());
+        await SetAsync(organizer, "Escola, domingo às 10h");
+        var told = Assert.Single(Told());
+        Assert.Equal(ana, Assert.Single(told.Recipients));
+        // O aviso não leva o local: ele só aparece na compra.
+        Assert.DoesNotContain("Escola", told.Body);
+        Assert.Null((await SetAsync(organizer, " ")).Value!.Summary.Pickup);
+        Assert.Single(Told());
+
+        var cancelled = await OpenAsync(f, organizer);
+        await f.Service.CancelAsync(organizer, cancelled.Id, CancellationToken.None);
+        Assert.Equal(CommunityError.Conflict, (await f.Service.SetPickupAsync(organizer, cancelled.Id, "Praça", CancellationToken.None)).Error);
+    }
+
+    [Theory]
+    [InlineData(GroupBuyRecurrence.None)]
+    [InlineData(GroupBuyRecurrence.Weekly)]
+    [InlineData(GroupBuyRecurrence.Biweekly)]
+    [InlineData(GroupBuyRecurrence.EveryFourWeeks)]
+    public async Task Export_SaysHowTheBuyRepeats_ToWhoOrganizedAndWhoJoined(GroupBuyRecurrence recurrence)
+    {
+        var f = Create();
+        var organizer = await MemberAsync(f, MembershipRole.Resident);
+        var ana = await MemberAsync(f, MembershipRole.Visitor);
+        var created = await f.Service.CreateAsync(organizer, Input(f) with { Recurrence = recurrence }, CancellationToken.None);
+        await f.Service.JoinAsync(ana, created.Value!.Summary.GroupBuy.Id, 2, CancellationToken.None);
+        if (recurrence != GroupBuyRecurrence.None)
+        {
+            await f.Service.SetNextItemsAsync(organizer, created.Value.Summary.GroupBuy.Id, new[] { "Pão", "Mel" }, CancellationToken.None);
+            await f.Service.VoteNextItemsAsync(ana, created.Value.Summary.GroupBuy.Id, new[] { "Mel" }, CancellationToken.None);
+        }
+
+        var shared = new InMemorySharedStore();
+        var exporter = new CommunityDataExporter(f.Memberships, new InMemoryReceivingAccountRepository(shared), new InMemoryDemandRepository(shared),
+            f.Repo, new InMemoryStayRepository(shared), new InMemoryDeliveryRepository(shared));
+
+        var organized = Assert.Single((await exporter.ExportAsync(organizer, CancellationToken.None)).GroupBuys);
+        var joined = Assert.Single((await exporter.ExportAsync(ana, CancellationToken.None)).GroupBuys);
+
+        Assert.Equal(("Organizer", recurrence.ToString()), (organized.Role, organized.Recurrence));
+        Assert.Equal(("Participant", recurrence.ToString()), (joined.Role, joined.Recurrence));
+        Assert.Empty(organized.MyNextItemVotes);
+        Assert.Equal(recurrence == GroupBuyRecurrence.None ? Array.Empty<string>() : new[] { "Mel" }, joined.MyNextItemVotes);
+    }
 }

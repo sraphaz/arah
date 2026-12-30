@@ -282,6 +282,7 @@ public sealed class InMemorySharedStore
     public List<Arah.Domain.Deliveries.DeliveryRequest> DeliveryRequests { get; }
     public List<Arah.Domain.Wallets.CommunityLedgerEntry> CommunityLedger { get; }
     public Dictionary<Guid, Arah.Domain.Wallets.CommunityWalletSettings> CommunityWalletSettings { get; }
+    public List<Arah.Domain.Wallets.CurrencyRulesRevision> CurrencyRulesRevisions { get; } = new();
     public Dictionary<Guid, Arah.Domain.Territories.TerritoryFounding> TerritoryFoundings { get; }
     public Dictionary<int, Guid> MunicipalityTerritories { get; }
 

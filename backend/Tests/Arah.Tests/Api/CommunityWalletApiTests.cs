@@ -55,6 +55,11 @@ public sealed class CommunityWalletApiTests
             new UpdateWalletSettingsRequest("Concha", "Ç", 100, 50, 20, new long[] { 10 }, new long[] { 5 }));
         Assert.Equal(HttpStatusCode.Forbidden, notCuratorSettings.StatusCode);
 
+        var history = await client.GetFromJsonAsync<ListCurrencyRulesHistoryResponse>($"api/v1/community-wallet/settings/history?territoryId={territoryId}");
+        Assert.Empty(history!.Items);
+        Assert.Equal(HttpStatusCode.Forbidden,
+            (await client.GetAsync($"api/v1/community-wallet/settings/history?territoryId={Guid.NewGuid()}")).StatusCode);
+
         var noBalance = await client.PostAsJsonAsync("api/v1/community-wallet/transfers",
             new TransferRequest(territoryId, neighbor.User.Id, 10, "teste", Guid.NewGuid().ToString("N")));
         Assert.Equal(HttpStatusCode.Conflict, noBalance.StatusCode);

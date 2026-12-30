@@ -134,13 +134,30 @@ public sealed class InMemoryCommunityWalletRepository : ICommunityWalletReposito
         }
     }
 
-    public Task SaveAsync(CommunityWalletSettings settings, CancellationToken cancellationToken)
+    public Task SaveAsync(CommunityWalletSettings settings, CommunityWalletSettings defaults, CancellationToken cancellationToken)
     {
         lock (_store.CommunityWalletSettings)
         {
+            var before = _store.CommunityWalletSettings.GetValueOrDefault(settings.TerritoryId) ?? defaults;
             _store.CommunityWalletSettings[settings.TerritoryId] = settings;
+            if (CurrencyRulesRevision.Between(before, settings) is { } revision) _store.CurrencyRulesRevisions.Add(revision);
         }
 
         return Task.CompletedTask;
+    }
+
+    public Task<IReadOnlyList<CurrencyRulesRevision>> ListRevisionsAsync(Guid territoryId, int skip, int take, CancellationToken cancellationToken)
+    {
+        lock (_store.CommunityWalletSettings)
+        {
+            IReadOnlyList<CurrencyRulesRevision> list = _store.CurrencyRulesRevisions
+                .Where(r => r.TerritoryId == territoryId)
+                .OrderByDescending(r => r.ChangedAtUtc)
+                .ThenBy(r => r.Id)
+                .Skip(skip)
+                .Take(take)
+                .ToList();
+            return Task.FromResult(list);
+        }
     }
 }

@@ -9,6 +9,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Histórico das regras da moeda, na API (FASE22) (2026-12-30)
+
+- Cada ajuste da curadoria na moeda do território (nome, símbolo, teto do mês, máximos e atalhos) fica guardado: o que mudou, de quanto para quanto, quem mudou e quando. Qualquer membro vê (`GET community-wallet/settings/history`).
+- Migração `AddCurrencyRulesHistory`: uma tabela nova. O histórico começa nesta versão.
+
 ### Adicionado — Caixa comum do território, no app (FASE22) (2026-12-30)
 
 - Carteira → Caixa comum mostra quanto há e tudo o que entrou e saiu. Qualquer membro põe parte do saldo, e o nome de quem contribuiu não aparece.

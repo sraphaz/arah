@@ -33,3 +33,15 @@ public sealed class CommunityWalletSettingsRecord
     public DateTime UpdatedAtUtc { get; set; }
     public Guid? UpdatedByUserId { get; set; }
 }
+
+/// <summary>O que mudou nos ajustes da moeda (tabela community_wallet_settings_revisions). Só acrescenta.</summary>
+public sealed class CommunityWalletSettingsRevisionRecord
+{
+    public Guid Id { get; set; }
+    public Guid TerritoryId { get; set; }
+    public Guid ChangedByUserId { get; set; }
+    public DateTime ChangedAtUtc { get; set; }
+
+    /// <summary>Lista de { Rule, From, To }.</summary>
+    public string ChangesJson { get; set; } = "[]";
+}

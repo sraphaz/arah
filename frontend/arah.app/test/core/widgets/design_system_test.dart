@@ -32,6 +32,33 @@ void main() {
     expect(theme.textTheme.bodyLarge?.fontFamily, 'Geist');
   });
 
+  for (final (scale, stacked) in [(1.15, false), (1.2, true)]) {
+    for (final badge in [null, 'Novo']) {
+      testWidgets('ArahToolTile com letra $scale ${badge == null ? 'sem' : 'com'} selo cabe na grade', (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        ArahToolTile tile(String label) => ArahToolTile(symbol: 'groups', label: label, badge: badge, onTap: () {});
+        await tester.pumpWidget(MaterialApp(
+          theme: AppTheme.dark,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
+            child: child!,
+          ),
+          home: Scaffold(body: ArahGrid(children: [tile('Configurações'), tile('Sua participação')])),
+        ));
+
+        expect(tester.takeException(), isNull);
+        expect(find.text('Novo'), badge == null ? findsNothing : findsNWidgets(2));
+        // Com letra grande o ícone sobe e o rótulo fica embaixo; senão, ao lado.
+        final icon = tester.getRect(find.byType(ArahMaterialSymbol).first);
+        final label = tester.getRect(find.text('Configurações'));
+        expect(label.top > icon.bottom, stacked);
+        expect(label.left > icon.right, !stacked);
+      });
+    }
+  }
+
   testWidgets('ArahButton chama onPressed e respeita desativado',
       (tester) async {
     var taps = 0;

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/app_providers.dart';
@@ -68,6 +69,13 @@ final alertsRepositoryProvider = Provider<AlertsRepository>((ref) {
 /// De quanto em quanto tempo os alertas oficiais são lidos de novo com o app aberto.
 const officialAlertsRefresh = Duration(minutes: 5);
 
+/// A última leitura que deu certo em cada território: se a próxima falha, os prazos dela continuam valendo.
+final _lastOfficialAlertsProvider = Provider.family<ValueNotifier<OfficialAlerts?>, String>((ref, _) {
+  final last = ValueNotifier<OfficialAlerts?>(null);
+  ref.onDispose(last.dispose);
+  return last;
+});
+
 /// Alertas oficiais em vigor: a mesma leitura para o feed, a tela Alertas e Meu Território. As abas ficam
 /// vivas no shell, então a leitura se renova sozinha: aviso novo entra e vencido sai sem reabrir o app.
 final officialAlertsProvider = FutureProvider.autoDispose.family<OfficialAlerts, String>((ref, territoryId) async {
@@ -77,12 +85,19 @@ final officialAlertsProvider = FutureProvider.autoDispose.family<OfficialAlerts,
     disposed = true;
     timer.cancel();
   });
-  final alerts = await ref.watch(alertsRepositoryProvider).listOfficial(territoryId);
-  // Um alerta que vence antes da próxima leitura sai da tela na hora, não minutos depois.
-  final left = alerts.nextExpiry?.difference(DateTime.now());
-  if (!disposed && left != null && left < officialAlertsRefresh) {
-    timer.cancel();
-    timer = Timer(left + const Duration(seconds: 1), ref.invalidateSelf);
+  final last = ref.watch(_lastOfficialAlertsProvider(territoryId));
+  try {
+    final alerts = await ref.watch(alertsRepositoryProvider).listOfficial(territoryId);
+    if (!disposed) last.value = alerts;
+    return alerts;
+  } finally {
+    // Um alerta que vence antes da próxima leitura sai da tela na hora, não minutos depois, também se esta falhou.
+    if (!disposed) {
+      final left = last.value?.nextExpiry?.difference(DateTime.now());
+      if (left != null && left < officialAlertsRefresh) {
+        timer.cancel();
+        timer = Timer(left + const Duration(seconds: 1), ref.invalidateSelf);
+      }
+    }
   }
-  return alerts;
 });

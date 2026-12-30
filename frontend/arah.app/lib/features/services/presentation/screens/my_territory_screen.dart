@@ -170,7 +170,9 @@ class _LiveTerritory extends ConsumerWidget {
         alerts.isEmpty &&
         official.isEmpty;
     if (nothing) {
-      if (projectsAsync.isLoading || eventsAsync.isLoading || votingsAsync.isLoading) {
+      // Na primeira leitura dos oficiais ainda não dá para dizer que está tudo bem; nas seguintes, a tela não pisca.
+      final checkingOfficial = officialAsync.isLoading && !officialAsync.hasValue && !officialAsync.hasError;
+      if (projectsAsync.isLoading || eventsAsync.isLoading || votingsAsync.isLoading || checkingOfficial) {
         return const SizedBox(
           key: ValueKey('needs-you-loading'),
           height: 3 * 72,

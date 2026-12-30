@@ -31,6 +31,8 @@ class ApiException implements Exception {
     'Too many failed attempts for this account. Try again later or reset your password.':
         'Muitas tentativas com senha errada. Tente de novo em alguns minutos ou redefina a senha.',
     'Too many attempts. Sign in again.': 'Muitas tentativas. Entre de novo.',
+    'You already reviewed this stay.': 'Você já avaliou esta estadia.',
+    'This stay cannot be reviewed now.': 'Esta estadia não pode mais ser avaliada.',
   };
 
   /// Mensagem para exibir ao usuário. Em 4xx, prefere [serverError] da API quando existir, para não suprimir o erro real.

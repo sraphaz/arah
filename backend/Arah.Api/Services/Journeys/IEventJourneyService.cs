@@ -23,5 +23,6 @@ public interface IEventJourneyService
         Guid eventId,
         Guid userId,
         string status,
+        string? bringing,
         CancellationToken cancellationToken = default);
 }

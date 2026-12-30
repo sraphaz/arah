@@ -6,7 +6,10 @@ public enum WalletNotificationKind
     Received,
 
     /// <summary>A curadoria deu um crédito comunitário.</summary>
-    Credited
+    Credited,
+
+    /// <summary>A curadoria apoiou a pessoa com a caixa comum.</summary>
+    FundAllocated
 }
 
 /// <summary>Aviso da carteira territorial para quem recebeu.</summary>

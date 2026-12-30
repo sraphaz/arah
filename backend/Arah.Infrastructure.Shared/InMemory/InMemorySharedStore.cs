@@ -1,4 +1,5 @@
-﻿using Arah.Domain.Configuration;
+﻿using Arah.Application.Interfaces;
+using Arah.Domain.Configuration;
 using Arah.Domain.Demands;
 using Arah.Domain.GroupBuys;
 using Arah.Domain.Stays;
@@ -226,6 +227,8 @@ public sealed class InMemorySharedStore
         StayListings = new List<StayListing>();
         StayRequests = new List<StayRequest>();
         StayBlocks = new List<StayBlock>();
+        StayFavorites = new List<(Guid UserId, StayFavorite Favorite)>();
+        StayReviews = new List<StayReview>();
         ReceivingAccounts = new List<Arah.Domain.Financial.ReceivingAccount>();
         CourierProfiles = new List<Arah.Domain.Deliveries.CourierProfile>();
         DeliveryRequests = new List<Arah.Domain.Deliveries.DeliveryRequest>();
@@ -272,11 +275,14 @@ public sealed class InMemorySharedStore
     public List<StayListing> StayListings { get; }
     public List<StayRequest> StayRequests { get; }
     public List<StayBlock> StayBlocks { get; }
+    public List<(Guid UserId, StayFavorite Favorite)> StayFavorites { get; }
+    public List<StayReview> StayReviews { get; }
     public List<Arah.Domain.Financial.ReceivingAccount> ReceivingAccounts { get; }
     public List<Arah.Domain.Deliveries.CourierProfile> CourierProfiles { get; }
     public List<Arah.Domain.Deliveries.DeliveryRequest> DeliveryRequests { get; }
     public List<Arah.Domain.Wallets.CommunityLedgerEntry> CommunityLedger { get; }
     public Dictionary<Guid, Arah.Domain.Wallets.CommunityWalletSettings> CommunityWalletSettings { get; }
+    public List<Arah.Domain.Wallets.CurrencyRulesRevision> CurrencyRulesRevisions { get; } = new();
     public Dictionary<Guid, Arah.Domain.Territories.TerritoryFounding> TerritoryFoundings { get; }
     public Dictionary<int, Guid> MunicipalityTerritories { get; }
 

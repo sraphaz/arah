@@ -3889,6 +3889,135 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupBuyInvalidDeadline => 'Choose a deadline between tomorrow and 180 days from now.';
 
   @override
+  String get groupBuyRepeatLabel => 'Does this buy repeat?';
+
+  @override
+  String get groupBuyRepeatNone => 'Does not repeat';
+
+  @override
+  String get groupBuyRepeatWeekly => 'Every week';
+
+  @override
+  String get groupBuyRepeatBiweekly => 'Every 2 weeks';
+
+  @override
+  String get groupBuyRepeatFourWeeks => 'Every 4 weeks';
+
+  @override
+  String get groupBuyRepeatHint => 'When this round closes, the next one opens with the same terms. Everyone decides again whether to join.';
+
+  @override
+  String get groupBuyRepeatChangedMsg => 'Repetition updated.';
+
+  @override
+  String get groupBuyNextRound => 'See the next round';
+
+  @override
+  String groupBuyPickup(String pickup) {
+    return 'Pickup: $pickup';
+  }
+
+  @override
+  String get groupBuyPickupLabel => 'Where and when to pick up (optional)';
+
+  @override
+  String get groupBuyPickupHint => 'Only people who join the buy see this.';
+
+  @override
+  String get groupBuyPickupAdd => 'Say where and when to pick up';
+
+  @override
+  String get groupBuyPickupChange => 'Change where and when to pick up';
+
+  @override
+  String get groupBuyPickupSave => 'Save the pickup';
+
+  @override
+  String get groupBuyPickupSavedMsg => 'Pickup updated.';
+
+  @override
+  String get groupBuyRequestDelivery => 'Ask a neighbor to bring it';
+
+  @override
+  String groupBuyDeliveryPickup(String name) {
+    return 'With $name, who organized the buy';
+  }
+
+  @override
+  String get groupBuyDeliveryNotice => 'Everyone in the territory can see this request while it is open. Share the pickup place only with whoever accepts it.';
+
+  @override
+  String groupBuyItems(String items) {
+    return 'In this round: $items.';
+  }
+
+  @override
+  String get groupBuyNextItemsTitle => 'What comes in the next round?';
+
+  @override
+  String get groupBuyNextItemsHint => 'Pick as many as you like. What at least half of the voters choose comes next; if nothing gets there, the most voted.';
+
+  @override
+  String get groupBuyNextItemsJoinFirst => 'Join the buy to vote.';
+
+  @override
+  String get groupBuyNextItemsClosed => 'Voting in this round is over.';
+
+  @override
+  String get groupBuyNextItemsVotedMsg => 'Your vote was saved.';
+
+  @override
+  String get groupBuyNextItemsAsk => 'Ask what comes next';
+
+  @override
+  String get groupBuyNextItemsChange => 'Change the items to vote on';
+
+  @override
+  String get groupBuyNextItemsAskHint => 'List only what you can bring for the same price. Everyone who joined votes.';
+
+  @override
+  String get groupBuyNextItemsField => 'One item per line (2 to 10)';
+
+  @override
+  String get groupBuyNextItemsInvalid => 'Write 2 to 10 different items, one per line, up to 60 characters each.';
+
+  @override
+  String get groupBuyNextItemsSave => 'Open the vote';
+
+  @override
+  String get groupBuyNextItemsSavedMsg => 'Vote open to everyone who joined.';
+
+  @override
+  String get groupBuyNextItemsRemove => 'Remove the vote';
+
+  @override
+  String get groupBuyNextItemsRemovedMsg => 'Vote removed.';
+
+  @override
+  String groupBuyNextItemVotes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count votes',
+      one: '1 vote',
+      zero: 'no votes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String groupBuyNextItemsVoters(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people voted.',
+      one: '1 person voted.',
+      zero: 'Nobody has voted yet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get staysLead => 'Stays with people from the territory. You ask, the host approves, and payment is arranged directly with that person: the app does not charge for the stay yet.';
 
   @override
@@ -4263,6 +4392,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stayAmenityStepFree => 'Step-free entrance';
 
   @override
+  String get staySave => 'Save stay';
+
+  @override
+  String get stayUnsave => 'Remove from saved';
+
+  @override
+  String get staySavedMsg => 'Stay saved. Find it in Explore › Saved.';
+
+  @override
+  String get stayUnsavedMsg => 'Stay removed from saved.';
+
+  @override
+  String get staysSavedFilter => 'Saved';
+
+  @override
+  String get staysEmptySaved => 'No saved stays';
+
+  @override
+  String get staysEmptySavedHint => 'Tap the bookmark on a stay to keep it here. Only you can see it.';
+
+  @override
   String get stayRules => 'House rules';
 
   @override
@@ -4331,6 +4481,23 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get stayWeekPriceLabel => 'Price per night, 7 nights or more (optional)';
+
+  @override
+  String get stayMonthPriceLabel => 'Price per night, 28 nights or more (optional)';
+
+  @override
+  String get stayLongStayHint => 'Lower than the price per night. Applies to the whole stay.';
+
+  @override
+  String get stayLongStayInvalid => 'The price for longer stays must be lower than the price per night.';
+
+  @override
+  String stayPriceFromNights(String price, String nights) {
+    return '${price} / night from ${nights} nights';
+  }
+
+  @override
   String get stayInstantLabel => 'Instant booking';
 
   @override
@@ -4341,6 +4508,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stayInstantNotice => 'This stay has instant booking: with free dates, your stay is confirmed right away.';
+
+  @override
+  String get stayInstantRulesHint => 'If you like, say when it applies. Requests that do not match wait for your reply.';
+
+  @override
+  String get stayInstantMaxNightsLabel => 'Up to how many nights (optional)';
+
+  @override
+  String get stayInstantNoticeLabel => 'Days in advance (optional)';
+
+  @override
+  String get stayInstantVerifiedLabel => 'Only for people with a verified identity';
+
+  @override
+  String get stayInstantRulesInvalid => 'For instant booking, use 1 to 60 nights and 1 to 180 days in advance.';
+
+  @override
+  String stayInstantOnlyFor(String rules, String name) {
+    return 'Instant booking only for: ${rules}. Other requests wait for a reply from ${name}.';
+  }
+
+  @override
+  String stayInstantRuleNights(String nights) {
+    return 'stays of up to ${nights}';
+  }
+
+  @override
+  String get stayInstantRuleNoticeOne => 'requests at least 1 day in advance';
+
+  @override
+  String stayInstantRuleNotice(String days) {
+    return 'requests at least ${days} days in advance';
+  }
+
+  @override
+  String get stayInstantRuleVerified => 'people with a verified identity';
+
+  @override
+  String stayInstantOutside(String name) {
+    return 'This request is outside the instant booking rules: it waits for a reply from ${name}.';
+  }
+
+  @override
+  String stayInstantIfVerified(String name) {
+    return 'If your identity is verified, your stay is confirmed right away. If not, the request waits for a reply from ${name}.';
+  }
 
   @override
   String get stayJourneyBook => 'Book';
@@ -5104,6 +5317,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walletSendError => 'Couldn\'t complete it. Please try again.';
 
   @override
+  String get walletUnconfirmed => 'We couldn\'t tell whether it went through. Try again: nothing is recorded twice.';
+
+  @override
   String walletReceiveTitle(String currency) {
     return 'Receive ${currency}';
   }
@@ -5237,6 +5453,123 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walletSettingsSaved => 'Settings saved';
+
+  @override
+  String get walletRulesTitle => 'Currency rules';
+
+  @override
+  String get walletRulesSee => 'See the currency rules';
+
+  @override
+  String get walletRulesNow => 'What applies today';
+
+  @override
+  String get walletRulesHistory => 'What has changed';
+
+  @override
+  String get walletRulesNoHistory => 'No changes recorded';
+
+  @override
+  String get walletRulesNoHistoryHint => 'When curators change a rule, what changed and who changed it shows up here.';
+
+  @override
+  String walletRulesChange(String rule, String from, String to) {
+    return '${rule}: from ${from} to ${to}';
+  }
+
+  @override
+  String get walletRulesNoPresets => 'none';
+
+  @override
+  String get fundTitle => 'Common fund';
+
+  @override
+  String get fundSee => 'See how much it has and what it was used for';
+
+  @override
+  String get fundLead => 'Everyone puts in what they want, and curators use it to support someone in the territory. Everything that goes out is visible to members, with the reason.';
+
+  @override
+  String get fundBalance => 'In the fund now';
+
+  @override
+  String fundMyBalance(String amount) {
+    return 'Your balance: ${amount}';
+  }
+
+  @override
+  String get fundContribute => 'Add to the fund';
+
+  @override
+  String get fundContributeTitle => 'How much do you want to add?';
+
+  @override
+  String get fundContributePrivate => 'The list shows only the amount, not your name.';
+
+  @override
+  String fundContributed(String amount) {
+    return 'You added ${amount} to the common fund';
+  }
+
+  @override
+  String get fundAllocate => 'Support someone';
+
+  @override
+  String get fundToWhom => 'Who will receive the support?';
+
+  @override
+  String get fundHowMuch => 'How much and what for?';
+
+  @override
+  String fundAvailable(String amount) {
+    return 'In the fund: ${amount}';
+  }
+
+  @override
+  String get fundPurpose => 'What for';
+
+  @override
+  String get fundPurposeHint => 'E.g.: roof repair after the storm';
+
+  @override
+  String get fundIsPublic => 'All members see this support: the amount, the reason, who receives it and your name.';
+
+  @override
+  String get fundConfirm => 'Confirm support';
+
+  @override
+  String get fundNotEnough => 'The fund no longer has this amount.';
+
+  @override
+  String get fundMovements => 'What came in and went out';
+
+  @override
+  String get fundEmpty => 'Nothing in the fund yet';
+
+  @override
+  String get fundEmptyHint => 'The first contribution shows up here.';
+
+  @override
+  String get fundEntryIn => 'Contribution';
+
+  @override
+  String get fundEntryMine => 'Your contribution';
+
+  @override
+  String fundEntryOut(String name) {
+    return 'Support for ${name}';
+  }
+
+  @override
+  String fundEntryReleasedBy(String name) {
+    return 'released by ${name}';
+  }
+
+  @override
+  String get walletEntryFundIn => 'Added to the common fund';
+
+  @override
+  String get walletEntryFundOut => 'Support from the common fund';
   String get foundingTitle => 'Found the territory';
 
   @override
@@ -7352,6 +7685,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eventLinkMissing => 'This event is no longer on the calendar.';
+
+  @override
+  String get eventTradeFair => 'Swap fair';
+
+  @override
+  String get eventTradeFairSwitch => 'This is a swap fair';
+
+  @override
+  String get eventTradeFairHint => 'Everyone can say what they will bring.';
+
+  @override
+  String get eventBringingTitle => 'What you will bring';
+
+  @override
+  String get eventBringingEmpty => 'Tell your neighbors what you will bring to swap.';
+
+  @override
+  String get eventBringingAdd => 'Tell';
+
+  @override
+  String get eventBringingChange => 'Change';
+
+  @override
+  String get eventBringingHint => 'E.g. seedlings, books, kids’ clothes';
+
+  @override
+  String eventBringingPerson(String what) {
+    return 'brings: ${what}';
+  }
+
+  @override
+  String get tradeFairsTitle => 'Upcoming swap fairs';
+
+  @override
+  String get tradeFairsNew => 'Schedule a swap fair';
 
   @override
   String get eventsSeeAgenda => 'See the calendar';

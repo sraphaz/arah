@@ -94,6 +94,7 @@ class TerritoryEventsNotifier extends StateNotifier<TerritoryEventsState> {
     DateTime? endsAtUtc,
     String? locationLabel,
     List<String> mediaIds = const [],
+    bool tradeFair = false,
   }) async {
     final tid = territoryId ?? '';
     if (tid.isEmpty) {
@@ -109,13 +110,20 @@ class TerritoryEventsNotifier extends StateNotifier<TerritoryEventsState> {
       // A primeira foto é a capa; as outras vão como adicionais.
       coverMediaId: mediaIds.isEmpty ? null : mediaIds.first,
       additionalMediaIds: mediaIds.length > 1 ? mediaIds.sublist(1) : const [],
+      tradeFair: tradeFair,
     );
+    _ref.invalidate(tradeFairsProvider(tid));
     _ref.invalidate(upcomingEventsProvider(tid));
     await loadPage(1, append: false);
     return created;
   }
 
+  /// Eventos abertos de fora da lista (próximos, feiras de trocas) em que a pessoa mexeu: o detalhe os
+  /// procura por [byId].
+  final _outsideList = <String, EventItem>{};
+
   void _replace(EventItem updated) {
+    if (state.items.every((e) => e.id != updated.id)) _outsideList[updated.id] = updated;
     state = TerritoryEventsState(
       items: [for (final e in state.items) e.id == updated.id ? updated : e],
       page: state.page,
@@ -129,14 +137,15 @@ class TerritoryEventsNotifier extends StateNotifier<TerritoryEventsState> {
     for (final e in state.items) {
       if (e.id == id) return e;
     }
-    return null;
+    return _outsideList[id];
   }
 
-  /// Marca participação (INTERESTED ou CONFIRMED) e atualiza o item na lista.
-  Future<void> participate(EventItem item, String status) async {
+  /// Marca participação (INTERESTED ou CONFIRMED) e atualiza o item na lista. Numa feira de trocas,
+  /// [bringing] diz o que a pessoa vai levar.
+  Future<void> participate(EventItem item, String status, {String? bringing}) async {
     if (territoryId == null || territoryId!.isEmpty) return;
-    await _repo.participate(eventId: item.id, status: status);
-    if (mounted) _replace((byId(item.id) ?? item).withParticipation(status));
+    await _repo.participate(eventId: item.id, status: status, bringing: bringing);
+    if (mounted) _replace((byId(item.id) ?? item).withParticipation(status, bringing: bringing));
   }
 
   /// Desiste do evento (tira interesse ou presença).
@@ -149,6 +158,7 @@ class TerritoryEventsNotifier extends StateNotifier<TerritoryEventsState> {
   Future<void> cancel(EventItem item) async {
     await _repo.cancel(item.id);
     _ref.invalidate(upcomingEventsProvider(item.territoryId));
+    _ref.invalidate(tradeFairsProvider(item.territoryId));
     if (mounted) _replace((byId(item.id) ?? item).copyWith(status: 'CANCELED'));
   }
 }
@@ -157,6 +167,11 @@ class TerritoryEventsNotifier extends StateNotifier<TerritoryEventsState> {
 final eventParticipantsProvider = FutureProvider.autoDispose
     .family<List<EventParticipant>, String>(
   (ref, eventId) => ref.watch(eventsRepositoryProvider).participants(eventId),
+);
+
+/// As próximas feiras de trocas do território (tela Trocas).
+final tradeFairsProvider = FutureProvider.autoDispose.family<List<EventItem>, String>(
+  (ref, territoryId) => ref.watch(eventsRepositoryProvider).tradeFairs(territoryId),
 );
 
 final territoryEventsProvider = StateNotifierProvider.autoDispose

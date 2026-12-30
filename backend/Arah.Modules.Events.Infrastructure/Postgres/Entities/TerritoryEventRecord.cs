@@ -17,6 +17,7 @@ public sealed class TerritoryEventRecord
     public Guid CreatedByUserId { get; set; }
     public MembershipRole CreatedByMembership { get; set; }
     public EventStatus Status { get; set; }
+    public EventKind Kind { get; set; }
     public DateTime CreatedAtUtc { get; set; }
     public DateTime UpdatedAtUtc { get; set; }
     public byte[] RowVersion { get; set; } = Array.Empty<byte>();

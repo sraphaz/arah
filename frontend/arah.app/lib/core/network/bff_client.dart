@@ -71,13 +71,10 @@ class BffClient {
       },
     ));
     if (kDebugMode) {
+      // Só o pedido e o erro: cabeçalhos levam o token e corpos levam senha e dados pessoais.
       dio.interceptors.add(LogInterceptor(
-        request: true,
-        requestHeader: true,
-        requestBody: true,
-        responseHeader: true,
-        responseBody: true,
-        error: true,
+        requestHeader: false,
+        responseHeader: false,
         logPrint: (obj) => debugPrint(obj.toString()),
       ));
     }

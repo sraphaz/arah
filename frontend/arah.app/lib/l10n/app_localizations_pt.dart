@@ -3897,6 +3897,135 @@ class AppLocalizationsPt extends AppLocalizations {
   String get groupBuyInvalidDeadline => 'Escolha um prazo entre amanhã e 180 dias.';
 
   @override
+  String get groupBuyRepeatLabel => 'A compra se repete?';
+
+  @override
+  String get groupBuyRepeatNone => 'Não se repete';
+
+  @override
+  String get groupBuyRepeatWeekly => 'Toda semana';
+
+  @override
+  String get groupBuyRepeatBiweekly => 'A cada 2 semanas';
+
+  @override
+  String get groupBuyRepeatFourWeeks => 'A cada 4 semanas';
+
+  @override
+  String get groupBuyRepeatHint => 'Quando esta rodada fechar, a próxima abre com as mesmas condições. Quem entrou decide de novo se participa.';
+
+  @override
+  String get groupBuyRepeatChangedMsg => 'Repetição atualizada.';
+
+  @override
+  String get groupBuyNextRound => 'Ver a próxima rodada';
+
+  @override
+  String groupBuyPickup(String pickup) {
+    return 'Retirada: $pickup';
+  }
+
+  @override
+  String get groupBuyPickupLabel => 'Onde e quando retirar (opcional)';
+
+  @override
+  String get groupBuyPickupHint => 'Só quem entrar na compra vê.';
+
+  @override
+  String get groupBuyPickupAdd => 'Dizer onde e quando retirar';
+
+  @override
+  String get groupBuyPickupChange => 'Mudar onde e quando retirar';
+
+  @override
+  String get groupBuyPickupSave => 'Salvar a retirada';
+
+  @override
+  String get groupBuyPickupSavedMsg => 'Retirada atualizada.';
+
+  @override
+  String get groupBuyRequestDelivery => 'Pedir para um vizinho trazer';
+
+  @override
+  String groupBuyDeliveryPickup(String name) {
+    return 'Com $name, que organizou a compra';
+  }
+
+  @override
+  String get groupBuyDeliveryNotice => 'Todo o território vê este pedido enquanto ele está aberto. Passe o local da retirada só a quem aceitar levar.';
+
+  @override
+  String groupBuyItems(String items) {
+    return 'Nesta rodada: $items.';
+  }
+
+  @override
+  String get groupBuyNextItemsTitle => 'O que vem na próxima rodada?';
+
+  @override
+  String get groupBuyNextItemsHint => 'Marque quantos quiser. Vem o que pelo menos metade de quem votou escolher; se nada chegar lá, os mais votados.';
+
+  @override
+  String get groupBuyNextItemsJoinFirst => 'Entre na compra para votar.';
+
+  @override
+  String get groupBuyNextItemsClosed => 'A votação desta rodada terminou.';
+
+  @override
+  String get groupBuyNextItemsVotedMsg => 'Seu voto foi salvo.';
+
+  @override
+  String get groupBuyNextItemsAsk => 'Perguntar o que vem na próxima';
+
+  @override
+  String get groupBuyNextItemsChange => 'Mudar os itens da votação';
+
+  @override
+  String get groupBuyNextItemsAskHint => 'Liste só o que você consegue trazer pelo mesmo preço. Quem entrou na compra vota.';
+
+  @override
+  String get groupBuyNextItemsField => 'Um item por linha (de 2 a 10)';
+
+  @override
+  String get groupBuyNextItemsInvalid => 'Escreva de 2 a 10 itens diferentes, um por linha, com até 60 letras cada.';
+
+  @override
+  String get groupBuyNextItemsSave => 'Abrir a votação';
+
+  @override
+  String get groupBuyNextItemsSavedMsg => 'Votação aberta para quem entrou.';
+
+  @override
+  String get groupBuyNextItemsRemove => 'Tirar a votação';
+
+  @override
+  String get groupBuyNextItemsRemovedMsg => 'Votação tirada.';
+
+  @override
+  String groupBuyNextItemVotes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count votos',
+      one: '1 voto',
+      zero: 'nenhum voto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String groupBuyNextItemsVoters(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pessoas votaram.',
+      one: '1 pessoa votou.',
+      zero: 'Ninguém votou ainda.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get staysLead => 'Estadias com quem é do território. Você pede, quem hospeda aprova, e o pagamento é combinado direto com essa pessoa: o app ainda não cobra pela estadia.';
 
   @override
@@ -4271,6 +4400,27 @@ class AppLocalizationsPt extends AppLocalizations {
   String get stayAmenityStepFree => 'Entrada sem degraus';
 
   @override
+  String get staySave => 'Salvar hospedagem';
+
+  @override
+  String get stayUnsave => 'Tirar das salvas';
+
+  @override
+  String get staySavedMsg => 'Hospedagem salva. Está em Explorar › Salvas.';
+
+  @override
+  String get stayUnsavedMsg => 'Hospedagem tirada das salvas.';
+
+  @override
+  String get staysSavedFilter => 'Salvas';
+
+  @override
+  String get staysEmptySaved => 'Nenhuma hospedagem salva';
+
+  @override
+  String get staysEmptySavedHint => 'Toque no marcador de uma hospedagem para guardar aqui. Só você vê.';
+
+  @override
   String get stayRules => 'Regras da casa';
 
   @override
@@ -4339,6 +4489,23 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get stayWeekPriceLabel => 'Preço por noite, 7 noites ou mais (opcional)';
+
+  @override
+  String get stayMonthPriceLabel => 'Preço por noite, 28 noites ou mais (opcional)';
+
+  @override
+  String get stayLongStayHint => 'Menor que o preço por noite. Vale para a estadia inteira.';
+
+  @override
+  String get stayLongStayInvalid => 'O preço para quem fica mais precisa ser menor que o preço por noite.';
+
+  @override
+  String stayPriceFromNights(String price, String nights) {
+    return '${price} / noite a partir de ${nights} noites';
+  }
+
+  @override
   String get stayInstantLabel => 'Reserva automática';
 
   @override
@@ -4349,6 +4516,52 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get stayInstantNotice => 'Esta hospedagem tem reserva automática: com as datas livres, a estadia já fica confirmada.';
+
+  @override
+  String get stayInstantRulesHint => 'Se quiser, diga quando ela vale. O pedido que não cumprir espera a sua resposta.';
+
+  @override
+  String get stayInstantMaxNightsLabel => 'Até quantas noites (opcional)';
+
+  @override
+  String get stayInstantNoticeLabel => 'Dias de antecedência (opcional)';
+
+  @override
+  String get stayInstantVerifiedLabel => 'Só para quem tem a identidade verificada';
+
+  @override
+  String get stayInstantRulesInvalid => 'Na reserva automática, use de 1 a 60 noites e de 1 a 180 dias de antecedência.';
+
+  @override
+  String stayInstantOnlyFor(String rules, String name) {
+    return 'Reserva automática só para: ${rules}. Os outros pedidos esperam a resposta de ${name}.';
+  }
+
+  @override
+  String stayInstantRuleNights(String nights) {
+    return 'estadias de até ${nights}';
+  }
+
+  @override
+  String get stayInstantRuleNoticeOne => 'pedidos com pelo menos 1 dia de antecedência';
+
+  @override
+  String stayInstantRuleNotice(String days) {
+    return 'pedidos com pelo menos ${days} dias de antecedência';
+  }
+
+  @override
+  String get stayInstantRuleVerified => 'quem tem a identidade verificada';
+
+  @override
+  String stayInstantOutside(String name) {
+    return 'Este pedido fica fora das regras da reserva automática: espera a resposta de ${name}.';
+  }
+
+  @override
+  String stayInstantIfVerified(String name) {
+    return 'Se a sua identidade estiver verificada, a estadia já fica confirmada. Se não, o pedido espera a resposta de ${name}.';
+  }
 
   @override
   String get stayJourneyBook => 'Reservar';
@@ -5112,6 +5325,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get walletSendError => 'Não deu para concluir. Tente de novo.';
 
   @override
+  String get walletUnconfirmed => 'Não deu para saber se foi concluído. Tente de novo: nada é lançado duas vezes.';
+
+  @override
   String walletReceiveTitle(String currency) {
     return 'Receber ${currency}';
   }
@@ -5245,6 +5461,123 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get walletSettingsSaved => 'Ajustes salvos';
+
+  @override
+  String get walletRulesTitle => 'Regras da moeda';
+
+  @override
+  String get walletRulesSee => 'Ver as regras da moeda';
+
+  @override
+  String get walletRulesNow => 'O que vale hoje';
+
+  @override
+  String get walletRulesHistory => 'O que já mudou';
+
+  @override
+  String get walletRulesNoHistory => 'Nenhuma mudança registrada';
+
+  @override
+  String get walletRulesNoHistoryHint => 'Quando a curadoria mudar uma regra, aparece aqui o que mudou e quem mudou.';
+
+  @override
+  String walletRulesChange(String rule, String from, String to) {
+    return '${rule}: de ${from} para ${to}';
+  }
+
+  @override
+  String get walletRulesNoPresets => 'nenhum';
+
+  @override
+  String get fundTitle => 'Caixa comum';
+
+  @override
+  String get fundSee => 'Veja quanto há e em que já foi usada';
+
+  @override
+  String get fundLead => 'Cada pessoa põe o que quiser, e a curadoria usa para apoiar alguém do território. Tudo o que sai fica à vista dos membros, com o motivo.';
+
+  @override
+  String get fundBalance => 'Na caixa agora';
+
+  @override
+  String fundMyBalance(String amount) {
+    return 'Seu saldo: ${amount}';
+  }
+
+  @override
+  String get fundContribute => 'Pôr na caixa';
+
+  @override
+  String get fundContributeTitle => 'Quanto você quer pôr na caixa?';
+
+  @override
+  String get fundContributePrivate => 'Na lista aparece só o valor, sem o seu nome.';
+
+  @override
+  String fundContributed(String amount) {
+    return 'Você pôs ${amount} na caixa comum';
+  }
+
+  @override
+  String get fundAllocate => 'Apoiar alguém';
+
+  @override
+  String get fundToWhom => 'Quem vai receber o apoio?';
+
+  @override
+  String get fundHowMuch => 'Quanto e para quê?';
+
+  @override
+  String fundAvailable(String amount) {
+    return 'Na caixa: ${amount}';
+  }
+
+  @override
+  String get fundPurpose => 'Para quê';
+
+  @override
+  String get fundPurposeHint => 'Ex.: conserto do telhado depois da chuva';
+
+  @override
+  String get fundIsPublic => 'Todos os membros veem este apoio: o valor, o motivo, quem recebe e o seu nome.';
+
+  @override
+  String get fundConfirm => 'Confirmar apoio';
+
+  @override
+  String get fundNotEnough => 'A caixa não tem mais esse valor.';
+
+  @override
+  String get fundMovements => 'O que entrou e saiu';
+
+  @override
+  String get fundEmpty => 'Nada na caixa ainda';
+
+  @override
+  String get fundEmptyHint => 'A primeira contribuição aparece aqui.';
+
+  @override
+  String get fundEntryIn => 'Contribuição';
+
+  @override
+  String get fundEntryMine => 'Sua contribuição';
+
+  @override
+  String fundEntryOut(String name) {
+    return 'Apoio para ${name}';
+  }
+
+  @override
+  String fundEntryReleasedBy(String name) {
+    return 'liberado por ${name}';
+  }
+
+  @override
+  String get walletEntryFundIn => 'Posto na caixa comum';
+
+  @override
+  String get walletEntryFundOut => 'Apoio da caixa comum';
   String get foundingTitle => 'Fundar o território';
 
   @override
@@ -7360,6 +7693,41 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get eventLinkMissing => 'Este evento não está mais na agenda.';
+
+  @override
+  String get eventTradeFair => 'Feira de trocas';
+
+  @override
+  String get eventTradeFairSwitch => 'É uma feira de trocas';
+
+  @override
+  String get eventTradeFairHint => 'Cada pessoa pode dizer o que vai levar.';
+
+  @override
+  String get eventBringingTitle => 'O que você vai levar';
+
+  @override
+  String get eventBringingEmpty => 'Conte aos vizinhos o que você leva para trocar.';
+
+  @override
+  String get eventBringingAdd => 'Contar';
+
+  @override
+  String get eventBringingChange => 'Mudar';
+
+  @override
+  String get eventBringingHint => 'Ex.: mudas, livros, roupas de criança';
+
+  @override
+  String eventBringingPerson(String what) {
+    return 'leva: ${what}';
+  }
+
+  @override
+  String get tradeFairsTitle => 'Próximas feiras de trocas';
+
+  @override
+  String get tradeFairsNew => 'Marcar uma feira de trocas';
 
   @override
   String get eventsSeeAgenda => 'Ver a agenda';

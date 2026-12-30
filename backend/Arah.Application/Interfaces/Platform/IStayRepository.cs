@@ -57,8 +57,12 @@ public interface IStayRepository
     /// </summary>
     Task ClearLocationAsync(Guid listingId, DateTime nowUtc, CancellationToken cancellationToken);
 
-    /// <summary>Grava os dados editáveis da hospedagem (título, preço, regras, status...), menos o ponto no mapa.</summary>
-    Task UpdateListingAsync(StayListing listing, CancellationToken cancellationToken);
+    /// <summary>
+    /// Edita a hospedagem (título, preço, regras, status...), menos o ponto no mapa. <paramref name="edit"/> recebe a que
+    /// está gravada agora, travada: o que uma edição não manda não desfaz o que outra acabou de gravar. Null se ela não
+    /// existe mais.
+    /// </summary>
+    Task<StayListing?> UpdateListingAsync(Guid listingId, Action<StayListing> edit, CancellationToken cancellationToken);
 
     /// <summary>
     /// Hospedagens ativas do território, mais recentes primeiro, sem as de
@@ -111,12 +115,14 @@ public interface IStayRepository
 
     /// <summary>
     /// Cria o pedido se a hospedagem estiver ativa, as datas não cruzarem com uma estadia aceita nem com
-    /// um período bloqueado e a pessoa não tiver outro pedido esperando resposta nela.
+    /// um período bloqueado e a pessoa não tiver outro pedido esperando resposta nela. Já entra aceito se
+    /// <paramref name="booksInstantly"/> disser que sim para a hospedagem travada, e não para a que foi lida antes.
     /// </summary>
     Task<StayChange> TryCreateRequestAsync(
         StayRequest request,
         Func<StayRequest, OutboxMessage?> buildNotification,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken,
+        Func<StayListing, bool>? booksInstantly = null);
 
     /// <summary>
     /// Muda o pedido de <paramref name="from"/> para <paramref name="to"/>. Para aceitar, confere de

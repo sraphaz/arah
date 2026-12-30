@@ -1,5 +1,5 @@
 id: F18-hospedagem
-version: "1.8.0"
+version: "1.16.1"
 title: "FASE18 — Hospedagem no território (1ª entrega: anunciar, pedir, aprovar)"
 owner: backend
 status: active
@@ -116,6 +116,50 @@ acceptance:
     then: "quem hospeda marca as comodidades no anúncio e, ao editar, parte das que já estavam (sem mexer nelas, o app não as manda, para não apagar as de outro aparelho); o detalhe mostra o que o lugar tem; em Explorar, a busca por comodidades vale para a lista e o mapa, junto com datas e pessoas, e aparece no resumo da busca"
     status: manual
     evidence: "frontend/arah.app/test/features/stays/stays_test.dart, grupo AC-F18-20 (flutter test no job Flutter app), e os prints 24 e 26 das jornadas"
+  - id: AC-F18-21
+    when: "Quando alguém marca uma hospedagem como favorita"
+    then: "só quem a vê marca, e quem hospeda não marca a própria; marcar de novo não duplica; só a própria pessoa sabe (quem hospeda não vê nem conta); a lista traz as do território, a marcada por último primeiro; pausada ou de quem a pessoa bloqueou, some e volta quando reaparece; as favoritas entram na exportação de dados e saem com a conta"
+    status: covered
+    covered_by: "FullyQualifiedName~StayFavoriteServiceTests|FullyQualifiedName~StaysApiTests.Favorite_|FullyQualifiedName~AccountDeletionCommunityTests"
+    evidence: "PostgresStayRepositoryTests.Favorites_MarkedAtOnce_StayOnce_AndLeaveWithThePerson, no passo Testes com Postgres do CI"
+  - id: AC-F18-22
+    when: "Quando a pessoa salva uma hospedagem no app"
+    then: "o marcador no detalhe salva e tira, e mostra o que ficou gravado, mesmo se a resposta se perder; se o detalhe não recarrega, fica desligado; quem hospeda não tem o marcador na própria; em Explorar, Salvas mostra só as salvas do território, sem a busca nem o mapa"
+    status: manual
+    evidence: "frontend/arah.app/test/features/stays/stays_test.dart, grupo AC-F18-22 (flutter test no job Flutter app), e o print 27 das jornadas"
+  - id: AC-F18-23
+    when: "Quando quem se hospedou avalia a estadia"
+    then: "só o hóspede da estadia aceita avalia, uma vez, com nota de 1 a 5 e comentário opcional de até 1000 caracteres; abre com o check-out ou no dia seguinte à saída combinada e fecha 30 dias depois da saída; antes, depois ou de novo dá 409, e quem hospeda recebe 403; quem vê a hospedagem vê a média, a quantidade e os comentários, os mais novos primeiro, sem os de quem a pessoa bloqueou; as avaliações escritas entram na exportação de dados e saem com a conta"
+    status: covered
+    covered_by: "FullyQualifiedName~StayReviewServiceTests|FullyQualifiedName~StaysApiTests.Review_|FullyQualifiedName~AccountDeletionCommunityTests"
+    evidence: "PostgresStayRepositoryTests.Reviews_SentAtOnce_StayOne_AndLeaveWithThePerson, no passo Testes com Postgres do CI"
+  - id: AC-F18-24
+    when: "Quando a pessoa avalia ou lê avaliações no app"
+    then: "Avaliar aparece na viagem quando a API libera, com 1 a 5 estrelas e comentário opcional; sem estrelas não envia, e se o envio falha o texto continua ali; a nota aparece na lista e no detalhe, com os comentários; sem avaliação, nada aparece"
+    status: manual
+    evidence: "frontend/arah.app/test/features/stays/stays_test.dart, grupo AC-F18-24 (flutter test no job Flutter app), e os prints 28 e 29 das jornadas"
+  - id: AC-F18-25
+    when: "Quando quem hospeda dá um preço por noite para quem fica uma semana ou um mês"
+    then: "vale a partir de 7 e de 28 noites; cada preço é opcional e, ao ser informado, precisa ser menor que a diária (senão, 400); o pedido entra com o menor preço que se aplica e o guarda, mesmo se o anúncio mudar; editar sem mandar os preços (app antigo) mantém os que estavam, e 0 tira; eles entram na exportação de dados"
+    status: covered
+    covered_by: "FullyQualifiedName~StayLongStayPricesTests|FullyQualifiedName~StayServiceTests.LongStay_|FullyQualifiedName~StaysApiTests.LongStayPrices_|FullyQualifiedName~AccountDeletionCommunityTests"
+    evidence: "PostgresStayRepositoryTests.LongStayPricesAndInstantRules_AreSavedAndRemoved, no passo Testes com Postgres do CI"
+  - id: AC-F18-26
+    when: "Quando a pessoa anuncia ou reserva com preço para semana ou mês no app"
+    then: "o anúncio tem os dois campos, opcionais, e avisa se o preço informado não for menor que a diária; ao editar, só o que mudou é mandado, e campo vazio tira; o detalhe e a reserva mostram os preços, e o total usa o que vale para as noites escolhidas"
+    status: manual
+    evidence: "frontend/arah.app/test/features/stays/stays_test.dart, grupo AC-F18-26 (flutter test no job Flutter app), e os prints 29 e 30 das jornadas"
+  - id: AC-F18-27
+    when: "Quando quem hospeda põe regras na reserva automática"
+    then: "as regras são opcionais: até tantas noites (1 a 60), com tantos dias antes da entrada (1 a 180) e só para quem tem a identidade verificada; o pedido que cumpre todas entra aceito, e o que não cumpre alguma espera a resposta de quem hospeda, com o aviso de pedido novo; editar sem mandar as regras (app antigo) mantém as que estavam, e 0 ou false tira; fora dos limites dá 400; valem as regras gravadas na hora do pedido, mesmo se mudarem no meio dele, e duas edições ao mesmo tempo não desfazem a regra uma da outra"
+    status: covered
+    covered_by: "FullyQualifiedName~StayInstantRulesTests|FullyQualifiedName~StayServiceTests.InstantRules_|FullyQualifiedName~StaysApiTests.InstantRules_"
+    evidence: "PostgresStayRepositoryTests.LongStayPricesAndInstantRules_AreSavedAndRemoved e InstantRules_ThatChangeWhileAskingOrEditing_AreTheOnesThatCount, no passo Testes com Postgres do CI"
+  - id: AC-F18-28
+    when: "Quando a pessoa anuncia ou reserva com regras na reserva automática no app"
+    then: "as regras aparecem no anúncio só com a reserva automática ligada, e só a que mudou é mandada; número fora do limite não é salvo; o detalhe diz para quem a reserva é automática; na revisão, o pedido que cumpre as regras diz que a estadia já fica confirmada, o que não cumpre diz que espera a resposta, e com a regra de identidade diz que depende dela"
+    status: manual
+    evidence: "frontend/arah.app/test/features/stays/stays_test.dart, grupo AC-F18-28 (flutter test no job Flutter app), e os prints 29 e 31 das jornadas"
 
 harness:
   commands:

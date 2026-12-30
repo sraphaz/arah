@@ -267,6 +267,11 @@ public static class SharedMappers
         TiersJson = JsonSerializer.Serialize(groupBuy.Tiers, GroupBuyTierJson),
         DeadlineUtc = groupBuy.DeadlineUtc,
         Status = groupBuy.Status,
+        Recurrence = groupBuy.Recurrence,
+        NextRoundId = groupBuy.NextRoundId,
+        ItemsJson = JsonSerializer.Serialize(groupBuy.Items),
+        NextItemOptionsJson = JsonSerializer.Serialize(groupBuy.NextItemOptions),
+        Pickup = groupBuy.Pickup,
         CreatedAtUtc = groupBuy.CreatedAtUtc,
         UpdatedAtUtc = groupBuy.UpdatedAtUtc
     };
@@ -275,10 +280,17 @@ public static class SharedMappers
         new(record.Id, record.TerritoryId, record.OrganizerUserId, record.Title, record.Description, record.Unit,
             record.GoalQuantity,
             JsonSerializer.Deserialize<List<GroupBuyTier>>(record.TiersJson, GroupBuyTierJson) ?? new List<GroupBuyTier>(),
-            DateTime.SpecifyKind(record.DeadlineUtc, DateTimeKind.Utc), record.Status, record.CreatedAtUtc, record.UpdatedAtUtc);
+            DateTime.SpecifyKind(record.DeadlineUtc, DateTimeKind.Utc), record.Status, record.CreatedAtUtc, record.UpdatedAtUtc,
+            record.Recurrence, record.NextRoundId, Names(record.ItemsJson), Names(record.NextItemOptionsJson), record.Pickup);
 
     public static GroupBuyParticipant ToDomain(this GroupBuyParticipantRecord record) =>
-        new(record.GroupBuyId, record.UserId, record.Quantity, record.JoinedAtUtc, record.UpdatedAtUtc);
+        new(record.GroupBuyId, record.UserId, record.Quantity, record.JoinedAtUtc, record.UpdatedAtUtc)
+        {
+            NextItemVotes = Names(record.NextItemVotesJson)
+        };
+
+    private static IReadOnlyList<string> Names(string? json) =>
+        json is null ? Array.Empty<string>() : JsonSerializer.Deserialize<List<string>>(json) ?? new List<string>();
 
     public static DemandRecord ToRecord(this Demand demand) => new()
     {
@@ -795,6 +807,11 @@ public static class SharedMappers
         InstantBook = listing.InstantBook,
         CheckInInstructions = listing.CheckInInstructions,
         Amenities = (int)listing.Amenities,
+        WeekNightlyPriceCents = listing.LongStayPrices.WeekCents,
+        MonthNightlyPriceCents = listing.LongStayPrices.MonthCents,
+        InstantMaxNights = listing.InstantRules.MaxNights,
+        InstantMinNoticeDays = listing.InstantRules.MinNoticeDays,
+        InstantVerifiedGuestsOnly = listing.InstantRules.VerifiedGuestsOnly,
         Latitude = listing.Location?.Latitude,
         Longitude = listing.Location?.Longitude,
         RegionRadiusMeters = listing.Location?.RadiusMeters,
@@ -816,7 +833,9 @@ public static class SharedMappers
             }
                 ? new StayLocation(latitude, longitude, radius, regionLatitude, regionLongitude)
                 : null,
-            (StayAmenities)record.Amenities);
+            (StayAmenities)record.Amenities,
+            new StayLongStayPrices(record.WeekNightlyPriceCents, record.MonthNightlyPriceCents),
+            new StayInstantRules(record.InstantMaxNights, record.InstantMinNoticeDays, record.InstantVerifiedGuestsOnly));
 
     public static StayRequestRecord ToRecord(this StayRequest request) => new()
     {

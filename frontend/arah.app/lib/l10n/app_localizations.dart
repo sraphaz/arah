@@ -7312,6 +7312,216 @@ abstract class AppLocalizations {
   /// **'Escolha um prazo entre amanhã e 180 dias.'**
   String get groupBuyInvalidDeadline;
 
+  /// No description provided for @groupBuyRepeatLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'A compra se repete?'**
+  String get groupBuyRepeatLabel;
+
+  /// No description provided for @groupBuyRepeatNone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não se repete'**
+  String get groupBuyRepeatNone;
+
+  /// No description provided for @groupBuyRepeatWeekly.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toda semana'**
+  String get groupBuyRepeatWeekly;
+
+  /// No description provided for @groupBuyRepeatBiweekly.
+  ///
+  /// In pt, this message translates to:
+  /// **'A cada 2 semanas'**
+  String get groupBuyRepeatBiweekly;
+
+  /// No description provided for @groupBuyRepeatFourWeeks.
+  ///
+  /// In pt, this message translates to:
+  /// **'A cada 4 semanas'**
+  String get groupBuyRepeatFourWeeks;
+
+  /// No description provided for @groupBuyRepeatHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quando esta rodada fechar, a próxima abre com as mesmas condições. Quem entrou decide de novo se participa.'**
+  String get groupBuyRepeatHint;
+
+  /// No description provided for @groupBuyRepeatChangedMsg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Repetição atualizada.'**
+  String get groupBuyRepeatChangedMsg;
+
+  /// No description provided for @groupBuyNextRound.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver a próxima rodada'**
+  String get groupBuyNextRound;
+
+  /// No description provided for @groupBuyPickup.
+  ///
+  /// In pt, this message translates to:
+  /// **'Retirada: {pickup}'**
+  String groupBuyPickup(String pickup);
+
+  /// No description provided for @groupBuyPickupLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Onde e quando retirar (opcional)'**
+  String get groupBuyPickupLabel;
+
+  /// No description provided for @groupBuyPickupHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só quem entrar na compra vê.'**
+  String get groupBuyPickupHint;
+
+  /// No description provided for @groupBuyPickupAdd.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dizer onde e quando retirar'**
+  String get groupBuyPickupAdd;
+
+  /// No description provided for @groupBuyPickupChange.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mudar onde e quando retirar'**
+  String get groupBuyPickupChange;
+
+  /// No description provided for @groupBuyPickupSave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar a retirada'**
+  String get groupBuyPickupSave;
+
+  /// No description provided for @groupBuyPickupSavedMsg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Retirada atualizada.'**
+  String get groupBuyPickupSavedMsg;
+
+  /// No description provided for @groupBuyRequestDelivery.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedir para um vizinho trazer'**
+  String get groupBuyRequestDelivery;
+
+  /// No description provided for @groupBuyDeliveryPickup.
+  ///
+  /// In pt, this message translates to:
+  /// **'Com {name}, que organizou a compra'**
+  String groupBuyDeliveryPickup(String name);
+
+  /// No description provided for @groupBuyDeliveryNotice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todo o território vê este pedido enquanto ele está aberto. Passe o local da retirada só a quem aceitar levar.'**
+  String get groupBuyDeliveryNotice;
+
+  /// No description provided for @groupBuyItems.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nesta rodada: {items}.'**
+  String groupBuyItems(String items);
+
+  /// No description provided for @groupBuyNextItemsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que vem na próxima rodada?'**
+  String get groupBuyNextItemsTitle;
+
+  /// No description provided for @groupBuyNextItemsHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marque quantos quiser. Vem o que pelo menos metade de quem votou escolher; se nada chegar lá, os mais votados.'**
+  String get groupBuyNextItemsHint;
+
+  /// No description provided for @groupBuyNextItemsJoinFirst.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entre na compra para votar.'**
+  String get groupBuyNextItemsJoinFirst;
+
+  /// No description provided for @groupBuyNextItemsClosed.
+  ///
+  /// In pt, this message translates to:
+  /// **'A votação desta rodada terminou.'**
+  String get groupBuyNextItemsClosed;
+
+  /// No description provided for @groupBuyNextItemsVotedMsg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu voto foi salvo.'**
+  String get groupBuyNextItemsVotedMsg;
+
+  /// No description provided for @groupBuyNextItemsAsk.
+  ///
+  /// In pt, this message translates to:
+  /// **'Perguntar o que vem na próxima'**
+  String get groupBuyNextItemsAsk;
+
+  /// No description provided for @groupBuyNextItemsChange.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mudar os itens da votação'**
+  String get groupBuyNextItemsChange;
+
+  /// No description provided for @groupBuyNextItemsAskHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Liste só o que você consegue trazer pelo mesmo preço. Quem entrou na compra vota.'**
+  String get groupBuyNextItemsAskHint;
+
+  /// No description provided for @groupBuyNextItemsField.
+  ///
+  /// In pt, this message translates to:
+  /// **'Um item por linha (de 2 a 10)'**
+  String get groupBuyNextItemsField;
+
+  /// No description provided for @groupBuyNextItemsInvalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreva de 2 a 10 itens diferentes, um por linha, com até 60 letras cada.'**
+  String get groupBuyNextItemsInvalid;
+
+  /// No description provided for @groupBuyNextItemsSave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir a votação'**
+  String get groupBuyNextItemsSave;
+
+  /// No description provided for @groupBuyNextItemsSavedMsg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Votação aberta para quem entrou.'**
+  String get groupBuyNextItemsSavedMsg;
+
+  /// No description provided for @groupBuyNextItemsRemove.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar a votação'**
+  String get groupBuyNextItemsRemove;
+
+  /// No description provided for @groupBuyNextItemsRemovedMsg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Votação tirada.'**
+  String get groupBuyNextItemsRemovedMsg;
+
+  /// No description provided for @groupBuyNextItemVotes.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{nenhum voto} =1{1 voto} other{{count} votos}}'**
+  String groupBuyNextItemVotes(int count);
+
+  /// No description provided for @groupBuyNextItemsVoters.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{Ninguém votou ainda.} =1{1 pessoa votou.} other{{count} pessoas votaram.}}'**
+  String groupBuyNextItemsVoters(int count);
+
   /// No description provided for @staysLead.
   ///
   /// In pt, this message translates to:
@@ -8008,6 +8218,48 @@ abstract class AppLocalizations {
   /// **'Entrada sem degraus'**
   String get stayAmenityStepFree;
 
+  /// No description provided for @staySave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar hospedagem'**
+  String get staySave;
+
+  /// No description provided for @stayUnsave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar das salvas'**
+  String get stayUnsave;
+
+  /// No description provided for @staySavedMsg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Hospedagem salva. Está em Explorar › Salvas.'**
+  String get staySavedMsg;
+
+  /// No description provided for @stayUnsavedMsg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Hospedagem tirada das salvas.'**
+  String get stayUnsavedMsg;
+
+  /// No description provided for @staysSavedFilter.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvas'**
+  String get staysSavedFilter;
+
+  /// No description provided for @staysEmptySaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma hospedagem salva'**
+  String get staysEmptySaved;
+
+  /// No description provided for @staysEmptySavedHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque no marcador de uma hospedagem para guardar aqui. Só você vê.'**
+  String get staysEmptySavedHint;
+
   /// No description provided for @stayRules.
   ///
   /// In pt, this message translates to:
@@ -8140,6 +8392,36 @@ abstract class AppLocalizations {
   /// **'+ {price} de limpeza'**
   String stayCleaningPlus(String price);
 
+  /// No description provided for @stayWeekPriceLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preço por noite, 7 noites ou mais (opcional)'**
+  String get stayWeekPriceLabel;
+
+  /// No description provided for @stayMonthPriceLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preço por noite, 28 noites ou mais (opcional)'**
+  String get stayMonthPriceLabel;
+
+  /// No description provided for @stayLongStayHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Menor que o preço por noite. Vale para a estadia inteira.'**
+  String get stayLongStayHint;
+
+  /// No description provided for @stayLongStayInvalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'O preço para quem fica mais precisa ser menor que o preço por noite.'**
+  String get stayLongStayInvalid;
+
+  /// No description provided for @stayPriceFromNights.
+  ///
+  /// In pt, this message translates to:
+  /// **'{price} / noite a partir de {nights} noites'**
+  String stayPriceFromNights(String price, String nights);
+
   /// No description provided for @stayInstantLabel.
   ///
   /// In pt, this message translates to:
@@ -8163,6 +8445,78 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Esta hospedagem tem reserva automática: com as datas livres, a estadia já fica confirmada.'**
   String get stayInstantNotice;
+
+  /// No description provided for @stayInstantRulesHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Se quiser, diga quando ela vale. O pedido que não cumprir espera a sua resposta.'**
+  String get stayInstantRulesHint;
+
+  /// No description provided for @stayInstantMaxNightsLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Até quantas noites (opcional)'**
+  String get stayInstantMaxNightsLabel;
+
+  /// No description provided for @stayInstantNoticeLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dias de antecedência (opcional)'**
+  String get stayInstantNoticeLabel;
+
+  /// No description provided for @stayInstantVerifiedLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só para quem tem a identidade verificada'**
+  String get stayInstantVerifiedLabel;
+
+  /// No description provided for @stayInstantRulesInvalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Na reserva automática, use de 1 a 60 noites e de 1 a 180 dias de antecedência.'**
+  String get stayInstantRulesInvalid;
+
+  /// No description provided for @stayInstantOnlyFor.
+  ///
+  /// In pt, this message translates to:
+  /// **'Reserva automática só para: {rules}. Os outros pedidos esperam a resposta de {name}.'**
+  String stayInstantOnlyFor(String rules, String name);
+
+  /// No description provided for @stayInstantRuleNights.
+  ///
+  /// In pt, this message translates to:
+  /// **'estadias de até {nights}'**
+  String stayInstantRuleNights(String nights);
+
+  /// No description provided for @stayInstantRuleNoticeOne.
+  ///
+  /// In pt, this message translates to:
+  /// **'pedidos com pelo menos 1 dia de antecedência'**
+  String get stayInstantRuleNoticeOne;
+
+  /// No description provided for @stayInstantRuleNotice.
+  ///
+  /// In pt, this message translates to:
+  /// **'pedidos com pelo menos {days} dias de antecedência'**
+  String stayInstantRuleNotice(String days);
+
+  /// No description provided for @stayInstantRuleVerified.
+  ///
+  /// In pt, this message translates to:
+  /// **'quem tem a identidade verificada'**
+  String get stayInstantRuleVerified;
+
+  /// No description provided for @stayInstantOutside.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este pedido fica fora das regras da reserva automática: espera a resposta de {name}.'**
+  String stayInstantOutside(String name);
+
+  /// No description provided for @stayInstantIfVerified.
+  ///
+  /// In pt, this message translates to:
+  /// **'Se a sua identidade estiver verificada, a estadia já fica confirmada. Se não, o pedido espera a resposta de {name}.'**
+  String stayInstantIfVerified(String name);
 
   /// No description provided for @stayJourneyBook.
   ///
@@ -9586,6 +9940,12 @@ abstract class AppLocalizations {
   /// **'Não deu para concluir. Tente de novo.'**
   String get walletSendError;
 
+  /// No description provided for @walletUnconfirmed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para saber se foi concluído. Tente de novo: nada é lançado duas vezes.'**
+  String get walletUnconfirmed;
+
   /// No description provided for @walletReceiveTitle.
   ///
   /// In pt, this message translates to:
@@ -9843,6 +10203,216 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Ajustes salvos'**
   String get walletSettingsSaved;
+
+  /// No description provided for @walletRulesTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Regras da moeda'**
+  String get walletRulesTitle;
+
+  /// No description provided for @walletRulesSee.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver as regras da moeda'**
+  String get walletRulesSee;
+
+  /// No description provided for @walletRulesNow.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que vale hoje'**
+  String get walletRulesNow;
+
+  /// No description provided for @walletRulesHistory.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que já mudou'**
+  String get walletRulesHistory;
+
+  /// No description provided for @walletRulesNoHistory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma mudança registrada'**
+  String get walletRulesNoHistory;
+
+  /// No description provided for @walletRulesNoHistoryHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quando a curadoria mudar uma regra, aparece aqui o que mudou e quem mudou.'**
+  String get walletRulesNoHistoryHint;
+
+  /// No description provided for @walletRulesChange.
+  ///
+  /// In pt, this message translates to:
+  /// **'{rule}: de {from} para {to}'**
+  String walletRulesChange(String rule, String from, String to);
+
+  /// No description provided for @walletRulesNoPresets.
+  ///
+  /// In pt, this message translates to:
+  /// **'nenhum'**
+  String get walletRulesNoPresets;
+
+  /// No description provided for @fundTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Caixa comum'**
+  String get fundTitle;
+
+  /// No description provided for @fundSee.
+  ///
+  /// In pt, this message translates to:
+  /// **'Veja quanto há e em que já foi usada'**
+  String get fundSee;
+
+  /// No description provided for @fundLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cada pessoa põe o que quiser, e a curadoria usa para apoiar alguém do território. Tudo o que sai fica à vista dos membros, com o motivo.'**
+  String get fundLead;
+
+  /// No description provided for @fundBalance.
+  ///
+  /// In pt, this message translates to:
+  /// **'Na caixa agora'**
+  String get fundBalance;
+
+  /// No description provided for @fundMyBalance.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu saldo: {amount}'**
+  String fundMyBalance(String amount);
+
+  /// No description provided for @fundContribute.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pôr na caixa'**
+  String get fundContribute;
+
+  /// No description provided for @fundContributeTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quanto você quer pôr na caixa?'**
+  String get fundContributeTitle;
+
+  /// No description provided for @fundContributePrivate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Na lista aparece só o valor, sem o seu nome.'**
+  String get fundContributePrivate;
+
+  /// No description provided for @fundContributed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você pôs {amount} na caixa comum'**
+  String fundContributed(String amount);
+
+  /// No description provided for @fundAllocate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apoiar alguém'**
+  String get fundAllocate;
+
+  /// No description provided for @fundToWhom.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem vai receber o apoio?'**
+  String get fundToWhom;
+
+  /// No description provided for @fundHowMuch.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quanto e para quê?'**
+  String get fundHowMuch;
+
+  /// No description provided for @fundAvailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Na caixa: {amount}'**
+  String fundAvailable(String amount);
+
+  /// No description provided for @fundPurpose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para quê'**
+  String get fundPurpose;
+
+  /// No description provided for @fundPurposeHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ex.: conserto do telhado depois da chuva'**
+  String get fundPurposeHint;
+
+  /// No description provided for @fundIsPublic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todos os membros veem este apoio: o valor, o motivo, quem recebe e o seu nome.'**
+  String get fundIsPublic;
+
+  /// No description provided for @fundConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmar apoio'**
+  String get fundConfirm;
+
+  /// No description provided for @fundNotEnough.
+  ///
+  /// In pt, this message translates to:
+  /// **'A caixa não tem mais esse valor.'**
+  String get fundNotEnough;
+
+  /// No description provided for @fundMovements.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que entrou e saiu'**
+  String get fundMovements;
+
+  /// No description provided for @fundEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada na caixa ainda'**
+  String get fundEmpty;
+
+  /// No description provided for @fundEmptyHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'A primeira contribuição aparece aqui.'**
+  String get fundEmptyHint;
+
+  /// No description provided for @fundEntryIn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contribuição'**
+  String get fundEntryIn;
+
+  /// No description provided for @fundEntryMine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua contribuição'**
+  String get fundEntryMine;
+
+  /// No description provided for @fundEntryOut.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apoio para {name}'**
+  String fundEntryOut(String name);
+
+  /// No description provided for @fundEntryReleasedBy.
+  ///
+  /// In pt, this message translates to:
+  /// **'liberado por {name}'**
+  String fundEntryReleasedBy(String name);
+
+  /// No description provided for @walletEntryFundIn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Posto na caixa comum'**
+  String get walletEntryFundIn;
+
+  /// No description provided for @walletEntryFundOut.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apoio da caixa comum'**
+  String get walletEntryFundOut;
   /// No description provided for @foundingTitle.
   ///
   /// In pt, this message translates to:
@@ -13603,6 +14173,72 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Este evento não está mais na agenda.'**
   String get eventLinkMissing;
+
+  /// No description provided for @eventTradeFair.
+  ///
+  /// In pt, this message translates to:
+  /// **'Feira de trocas'**
+  String get eventTradeFair;
+
+  /// No description provided for @eventTradeFairSwitch.
+  ///
+  /// In pt, this message translates to:
+  /// **'É uma feira de trocas'**
+  String get eventTradeFairSwitch;
+
+  /// No description provided for @eventTradeFairHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cada pessoa pode dizer o que vai levar.'**
+  String get eventTradeFairHint;
+
+  /// No description provided for @eventBringingTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que você vai levar'**
+  String get eventBringingTitle;
+
+  /// No description provided for @eventBringingEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conte aos vizinhos o que você leva para trocar.'**
+  String get eventBringingEmpty;
+
+  /// No description provided for @eventBringingAdd.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contar'**
+  String get eventBringingAdd;
+
+  /// No description provided for @eventBringingChange.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mudar'**
+  String get eventBringingChange;
+
+  /// No description provided for @eventBringingHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ex.: mudas, livros, roupas de criança'**
+  String get eventBringingHint;
+
+  /// No description provided for @eventBringingPerson.
+  ///
+  /// In pt, this message translates to:
+  /// **'leva: {what}'**
+  String eventBringingPerson(String what);
+
+  /// No description provided for @tradeFairsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próximas feiras de trocas'**
+  String get tradeFairsTitle;
+
+  /// No description provided for @tradeFairsNew.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marcar uma feira de trocas'**
+  String get tradeFairsNew;
 
   /// No description provided for @eventsSeeAgenda.
   ///

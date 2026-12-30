@@ -266,6 +266,38 @@ public sealed class CommunityWalletServiceTests
     }
 
     [Fact]
+    public async Task RulesHistory_SaysWhatChanged_WhoChangedIt_AndIsSeenByEveryMember()
+    {
+        var f = Create(monthlyCap: 1_000);
+        var curator = await MemberAsync(f, "Curadora Ana", curator: true);
+        var marta = await MemberAsync(f, "Dona Marta");
+        var ct = CancellationToken.None;
+        var input = new WalletSettingsInput("Aratá", new CommunityWalletOptions().CurrencySymbol, 1_500, 10_000, 500,
+            CommunityWalletOptions.DefaultTransferPresets, new long[] { 30, 10 });
+
+        Assert.Empty(Ok(await f.Service.ListRulesHistoryAsync(marta, f.TerritoryId, 1, 20, ct)).Items);
+        Ok(await f.Service.UpdateSettingsAsync(curator, f.TerritoryId, input, ct));
+        Ok(await f.Service.UpdateSettingsAsync(curator, f.TerritoryId, input, ct)); // salvar sem mudar nada não entra
+        Ok(await f.Service.UpdateSettingsAsync(curator, f.TerritoryId, input with { MonthlyCreditCap = 0 }, ct));
+        Assert.Equal(CommunityError.Forbidden, (await f.Service.UpdateSettingsAsync(marta, f.TerritoryId, input, ct)).Error);
+
+        var history = Ok(await f.Service.ListRulesHistoryAsync(marta, f.TerritoryId, 1, 20, ct));
+        Assert.Equal(2, history.Items.Count);
+        Assert.All(history.Items, r => Assert.Equal("Curadora Ana", r.CuratorName));
+        Assert.Equal(new CurrencyRuleChange(CurrencyRule.MonthlyCreditCap, "1500", "0"), Assert.Single(history.Items[0].Revision.Changes));
+        Assert.Equal(
+            new[]
+            {
+                new CurrencyRuleChange(CurrencyRule.MonthlyCreditCap, "1000", "1500"),
+                new CurrencyRuleChange(CurrencyRule.CreditPresets, "10,30,50,100", "10,30")
+            },
+            history.Items[1].Revision.Changes);
+
+        Assert.True(Ok(await f.Service.ListRulesHistoryAsync(marta, f.TerritoryId, 1, 1, ct)).HasMore);
+        Assert.Equal(CommunityError.Forbidden, (await f.Service.ListRulesHistoryAsync(Guid.NewGuid(), f.TerritoryId, 1, 20, ct)).Error);
+    }
+
+    [Fact]
     public void DeployDefaults_AreValidated()
     {
         Assert.Throws<ArgumentException>(() => new CommunityWalletOptions { MaxTransfer = 10, TransferPresets = new long[] { 50 } }.Defaults(Guid.NewGuid()));

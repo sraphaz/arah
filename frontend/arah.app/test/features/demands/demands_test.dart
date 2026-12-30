@@ -15,6 +15,8 @@ import 'package:arah_app/features/demands/presentation/demand_labels.dart';
 import 'package:arah_app/features/demands/presentation/demands_providers.dart';
 import 'package:arah_app/features/demands/presentation/demands_screen.dart';
 import 'package:arah_app/features/demands/presentation/trades_screen.dart';
+import 'package:arah_app/features/events/data/models/event_item.dart';
+import 'package:arah_app/features/events/presentation/providers/territory_events_provider.dart';
 import 'package:arah_app/features/media/data/media_item.dart';
 import 'package:arah_app/features/media/data/repositories/media_repository.dart';
 import 'package:arah_app/features/media/presentation/media_draft.dart';
@@ -200,8 +202,9 @@ Demand _demand({
       wants: wants,
     );
 
-Widget _app(_FakeDemands repo, Widget home, {String role = 'RESIDENT', MediaRepository? media}) => ProviderScope(
+Widget _app(_FakeDemands repo, Widget home, {String role = 'RESIDENT', MediaRepository? media, List<EventItem> fairs = const []}) => ProviderScope(
       overrides: [
+        tradeFairsProvider.overrideWith((ref, territoryId) async => fairs),
         if (media != null) mediaRepositoryProvider.overrideWithValue(media),
         demandsRepositoryProvider.overrideWithValue(repo),
         selectedTerritoryIdValueProvider.overrideWithValue('t1'),
@@ -679,6 +682,30 @@ void main() {
     expect(repo.calls, contains('offer:Uma enxada e um ancinho:null:'));
   });
 
+  testWidgets('AC-F20-10: as próximas feiras aparecem nas trocas abertas, não nas minhas', (tester) async {
+    final fair = EventItem(
+      id: 'f1',
+      territoryId: 't1',
+      title: 'Feira de trocas da praça',
+      startsAtUtc: DateTime.utc(2027, 1, 9, 12),
+      endsAtUtc: DateTime.utc(2027, 1, 9, 15),
+      locationLabel: 'Praça da capela',
+      status: 'SCHEDULED',
+      kind: 'TRADEFAIR',
+      participants: const EventParticipantsSummary(confirmedCount: 7),
+    );
+    await tester.pumpWidget(_app(_FakeDemands(), const TradesScreen(), fairs: [fair]));
+    await tester.pumpAndSettle();
+    expect(find.text('Feira de trocas da praça'), findsOneWidget);
+    expect(find.textContaining('Praça da capela'), findsOneWidget);
+    expect(find.text('7 vão'), findsOneWidget);
+    expect(find.text('Marcar uma feira de trocas'), findsOneWidget);
+
+    await tester.tap(find.text('Minhas trocas'));
+    await tester.pumpAndSettle();
+    expect(find.text('Feira de trocas da praça'), findsNothing);
+  });
+
   group('AC-F20-7: trocas que combinam', () {
     final mine = _demand(id: 't1', mine: true, direction: 'Trade', title: 'Hortaliças da horta', wants: 'mel');
     final theirs = _demand(id: 't2', direction: 'Trade', title: 'Mel de jataí', wants: 'hortaliças');
@@ -780,6 +807,7 @@ void main() {
     ]);
     await tester.pumpWidget(ProviderScope(
       overrides: [
+        tradeFairsProvider.overrideWith((ref, territoryId) async => const []),
         demandsRepositoryProvider.overrideWithValue(repo),
         selectedTerritoryIdValueProvider.overrideWithValue('t1'),
         currentTerritoryNameProvider.overrideWithValue('Camburi'),

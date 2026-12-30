@@ -64,6 +64,25 @@ public sealed class CommunityWalletController : ControllerBase
         return Ok(ToResponse(summary.Value!.Settings));
     }
 
+    /// <summary>O que a curadoria mudou nas regras da moeda, mais recentes primeiro. Membros podem ver.</summary>
+    [HttpGet("settings/history")]
+    [ProducesResponseType(typeof(ListCurrencyRulesHistoryResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<ActionResult<ListCurrencyRulesHistoryResponse>> SettingsHistory(
+        [FromQuery] Guid territoryId,
+        CancellationToken cancellationToken,
+        [FromQuery] int pageNumber = 1,
+        [FromQuery] int pageSize = 20)
+    {
+        var userId = await UserIdAsync(cancellationToken);
+        if (userId is null) return Unauthorized();
+        if (territoryId == Guid.Empty) return BadRequest(new { error = "territoryId is required." });
+        var result = await _service.ListRulesHistoryAsync(userId.Value, territoryId, pageNumber, pageSize, cancellationToken);
+        return result.IsSuccess
+            ? Ok(new ListCurrencyRulesHistoryResponse(result.Value!.Items.Select(ToResponse).ToList(), result.Value.HasMore))
+            : Failure(result.Error!.Value, result.Message);
+    }
+
     /// <summary>A curadoria ajusta a moeda do território.</summary>
     [HttpPut("settings")]
     [EnableRateLimiting("write")]
@@ -196,6 +215,10 @@ public sealed class CommunityWalletController : ControllerBase
         CommunityError.Conflict => Conflict(new { error = message }),
         _ => BadRequest(new { error = message })
     };
+
+    private static CurrencyRulesRevisionResponse ToResponse(CurrencyRulesRevisionView v) => new(
+        v.Revision.Id, v.CuratorName, v.Revision.ChangedAtUtc,
+        v.Revision.Changes.Select(c => new CurrencyRuleChangeResponse(c.Rule.ToString(), c.From, c.To)).ToList());
 
     private static WalletEntryResponse ToResponse(WalletEntryView v) => new(
         v.Entry.Id, v.Entry.Kind.ToString(), v.Entry.Amount, v.Entry.CounterpartyUserId, v.CounterpartyName, v.Entry.Note, v.Entry.CreatedAtUtc);

@@ -7,6 +7,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/providers/territory_provider.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../events/presentation/widgets/trade_fairs_section.dart';
 import '../../media/data/media_item.dart';
 import '../../media/presentation/media_widgets.dart';
 import '../../membership/presentation/providers/membership_provider.dart';
@@ -70,6 +71,7 @@ class _TradesScreenState extends ConsumerState<TradesScreen> {
         ArahButton(label: l10n.tradeNew, symbol: 'add', expand: true, onPressed: () => _propose(territoryId))
       else
         ArahNotice(symbol: 'lock', tone: ArahTone.neutral, child: Text(l10n.tradeOnlyResidents, style: context.type.bodySm)),
+      if (!_mine) TradeFairsSection(territoryId: territoryId),
     ];
 
     final Widget body;

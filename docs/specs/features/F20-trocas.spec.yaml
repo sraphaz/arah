@@ -1,5 +1,5 @@
 id: F20-trocas
-version: "1.1.0"
+version: "1.2.0"
 title: "FASE20 — Trocas comunitárias (1ª entrega): escambo sem dinheiro"
 owner: backend
 status: active
@@ -10,8 +10,8 @@ intent: |
   publicou escolhe a proposta e combina pela mensagem. Reaproveita o fluxo das Demandas (FASE19):
   uma troca é uma publicação com direção Trade, campo "quer" obrigatório e sem valor em dinheiro.
   Fotos e vídeos valem como nos pedidos. Quem publicou vê as trocas dos vizinhos que combinam com a
-  sua. Aviso de combinação nova, eventos de troca, complemento em moeda territorial e gamificação
-  ficam para depois.
+  sua. A feira de trocas é um evento do território em que cada pessoa pode dizer o que vai levar.
+  Aviso de combinação nova, complemento em moeda territorial e gamificação ficam para depois.
 
 acceptance:
   - id: AC-F20-1
@@ -47,10 +47,25 @@ acceptance:
     then: "as trocas que combinam aparecem depois das propostas, com o motivo, e tocar abre a troca; sem combinação ou com erro na busca, a seção não aparece e o resto continua"
     status: manual
     evidence: "frontend/arah.app/test/features/demands/demands_test.dart, grupo AC-F20-7 (flutter test no job Flutter app; o harness desta spec roda só dotnet)"
+  - id: AC-F20-8
+    when: "Quando a pessoa marca interesse ou presença numa feira de trocas"
+    then: "pode dizer o que vai levar (até 200 letras), e isso aparece em quem vai, na exportação de dados e some ao desistir ou apagar a conta; sem o campo, fica o que ela já disse, mesmo que outro pedido tenha acabado de mudar; vazio apaga; em evento comum é recusado; o texto de conta apagada nunca aparece"
+    status: covered
+    covered_by: "FullyQualifiedName~TradeFairServiceTests.Bringing_IsKept_Changed_AndErased|FullyQualifiedName~TradeFairServiceTests.Bringing_IsRefused_OutsideATradeFair_OrWhenTooLong|FullyQualifiedName~TradeFairsApiTests.Fair_ShowsWhatEachPersonBrings_UntilTheAccountIsDeleted|FullyQualifiedName~PostgresTradeFairTests.Bringing_IsSaved_Changed_AndErasedWithTheAccount|FullyQualifiedName~PostgresTradeFairTests.ChangingOnlyTheStatus_KeepsTheTextAnotherRequestJustSaved"
+  - id: AC-F20-9
+    when: "Quando alguém cria um evento do tipo feira de trocas ou pede as próximas do território"
+    then: "a feira segue as regras dos eventos (data, lugar, presença, cancelamento) e aparece na lista deles; as próximas vêm até 10, a mais perto primeiro, com a que está acontecendo e sem as canceladas; tipo desconhecido dá 400 e sem tipo é um evento comum"
+    status: covered
+    covered_by: "FullyQualifiedName~TradeFairServiceTests.UpcomingFairs_AreTheOnesStillToEnd_NearestFirst|FullyQualifiedName~TradeFairsApiTests|FullyQualifiedName~PostgresTradeFairTests.UpcomingFairs_CountTheOneHappeningNow"
+  - id: AC-F20-10
+    when: "No app"
+    then: "ao criar um evento dá para marcar que é feira de trocas; Trocas mostra as próximas feiras e o atalho para marcar uma; na feira, quem participa diz, muda ou apaga o que vai levar, e isso aparece com o nome de cada pessoa; em evento comum nada disso aparece"
+    status: manual
+    evidence: "frontend/arah.app/test/features/events/presentation (event_detail_screen_test.dart e create_event_test.dart) e test/features/demands/demands_test.dart, casos AC-F20-10 (flutter test no job Flutter app; o harness desta spec roda só dotnet); prints 34 e 35 das jornadas"
 
 harness:
   commands:
-    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~Demand"
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~Demand|FullyQualifiedName~TradeFair\""
   # App (fora do harness, que não tem Flutter; roda no job "Flutter app" do CI):
   #   cd frontend/arah.app && flutter test test/features/demands/demands_test.dart
   agents:
@@ -62,4 +77,8 @@ links:
     - docs/backlog-api/FASE20.md
   tests:
     - "FullyQualifiedName~DemandServiceTests"
+    - "FullyQualifiedName~TradeFairServiceTests"
+    - "FullyQualifiedName~TradeFairsApiTests"
+    # Num Postgres de verdade: rodam no passo "Testes com Postgres" do CI
+    - "FullyQualifiedName~PostgresTradeFairTests"
     - "frontend/arah.app/test/features/demands/demands_test.dart"

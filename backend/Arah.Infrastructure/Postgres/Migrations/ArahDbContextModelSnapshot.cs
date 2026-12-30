@@ -719,6 +719,32 @@ namespace Arah.Infrastructure.Postgres.Migrations
                     b.ToTable("community_wallet_settings", (string)null);
                 });
 
+            modelBuilder.Entity("Arah.Infrastructure.Postgres.Entities.CommunityWalletSettingsRevisionRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("ChangedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ChangedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ChangesJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("TerritoryId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TerritoryId", "ChangedAtUtc");
+
+                    b.ToTable("community_wallet_settings_revisions", (string)null);
+                });
+
             modelBuilder.Entity("Arah.Infrastructure.Postgres.Entities.CourierProfileRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1093,6 +1119,10 @@ namespace Arah.Infrastructure.Postgres.Migrations
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Bringing")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -1239,6 +1269,9 @@ namespace Arah.Infrastructure.Postgres.Migrations
                     b.Property<DateTime>("JoinedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("NextItemVotesJson")
+                        .HasColumnType("text");
+
                     b.Property<int>("Quantity")
                         .HasColumnType("integer");
 
@@ -1272,8 +1305,26 @@ namespace Arah.Infrastructure.Postgres.Migrations
                     b.Property<int>("GoalQuantity")
                         .HasColumnType("integer");
 
+                    b.Property<string>("ItemsJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("NextItemOptionsJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("NextRoundId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid>("OrganizerUserId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("Pickup")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<int>("Recurrence")
+                        .HasColumnType("integer");
 
                     b.Property<int>("Status")
                         .HasColumnType("integer");
@@ -2590,6 +2641,15 @@ namespace Arah.Infrastructure.Postgres.Migrations
                     b.Property<bool>("InstantBook")
                         .HasColumnType("boolean");
 
+                    b.Property<int?>("InstantMaxNights")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("InstantMinNoticeDays")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("InstantVerifiedGuestsOnly")
+                        .HasColumnType("boolean");
+
                     b.Property<int>("Kind")
                         .HasColumnType("integer");
 
@@ -2604,6 +2664,9 @@ namespace Arah.Infrastructure.Postgres.Migrations
 
                     b.Property<int>("MinNights")
                         .HasColumnType("integer");
+
+                    b.Property<long?>("MonthNightlyPriceCents")
+                        .HasColumnType("bigint");
 
                     b.Property<long>("NightlyPriceCents")
                         .HasColumnType("bigint");
@@ -2630,6 +2693,9 @@ namespace Arah.Infrastructure.Postgres.Migrations
 
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("WeekNightlyPriceCents")
+                        .HasColumnType("bigint");
 
                     b.HasKey("Id");
 
@@ -2665,6 +2731,24 @@ namespace Arah.Infrastructure.Postgres.Migrations
                     b.HasIndex("ListingId", "From");
 
                     b.ToTable("stay_blocks", (string)null);
+                });
+
+            modelBuilder.Entity("Arah.Infrastructure.Postgres.Entities.StayFavoriteRecord", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ListingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("UserId", "ListingId");
+
+                    b.HasIndex("ListingId");
+
+                    b.ToTable("stay_favorites", (string)null);
                 });
 
             modelBuilder.Entity("Arah.Infrastructure.Postgres.Entities.StayRequestRecord", b =>
@@ -2735,6 +2819,43 @@ namespace Arah.Infrastructure.Postgres.Migrations
                     b.HasIndex("TerritoryId", "HostUserId", "CreatedAtUtc");
 
                     b.ToTable("stay_requests", (string)null);
+                });
+
+            modelBuilder.Entity("Arah.Infrastructure.Postgres.Entities.StayReviewRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AuthorUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ListingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthorUserId");
+
+                    b.HasIndex("RequestId")
+                        .IsUnique();
+
+                    b.HasIndex("ListingId", "CreatedAtUtc");
+
+                    b.ToTable("stay_reviews", (string)null);
                 });
 
             modelBuilder.Entity("Arah.Infrastructure.Postgres.Entities.StoreItemRatingRecord", b =>
@@ -3478,6 +3599,11 @@ namespace Arah.Infrastructure.Postgres.Migrations
 
                     b.Property<DateTime?>("EndsAtUtc")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
 
                     b.Property<double>("Latitude")
                         .HasColumnType("double precision");
@@ -5001,6 +5127,42 @@ namespace Arah.Infrastructure.Postgres.Migrations
                     b.HasOne("Arah.Infrastructure.Postgres.Entities.StayListingRecord", null)
                         .WithMany()
                         .HasForeignKey("ListingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arah.Infrastructure.Postgres.Entities.StayFavoriteRecord", b =>
+                {
+                    b.HasOne("Arah.Infrastructure.Postgres.Entities.StayListingRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ListingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Arah.Infrastructure.Postgres.Entities.UserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arah.Infrastructure.Postgres.Entities.StayReviewRecord", b =>
+                {
+                    b.HasOne("Arah.Infrastructure.Postgres.Entities.UserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("AuthorUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Arah.Infrastructure.Postgres.Entities.StayListingRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ListingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Arah.Infrastructure.Postgres.Entities.StayRequestRecord", null)
+                        .WithMany()
+                        .HasForeignKey("RequestId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

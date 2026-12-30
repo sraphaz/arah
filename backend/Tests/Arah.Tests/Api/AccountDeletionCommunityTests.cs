@@ -186,7 +186,10 @@ public sealed class AccountDeletionCommunityTests
 
             var tiers = new[] { new GroupBuyTier(1, 1000) };
             groupBuyId = Ok(await groupBuys.CreateAsync(s.Leaving,
-                new CreateGroupBuyInput(s.TerritoryId, "Café", null, "kg", 10, tiers, DateTime.UtcNow.AddDays(5)), ct)).Summary.GroupBuy.Id;
+                new CreateGroupBuyInput(s.TerritoryId, "Café", null, "kg", 10, tiers, DateTime.UtcNow.AddDays(5), GroupBuyRecurrence.Weekly, "Minha casa"), ct)).Summary.GroupBuy.Id;
+            Ok(await groupBuys.JoinAsync(s.Leaving, groupBuyId, 1, ct));
+            Ok(await groupBuys.SetNextItemsAsync(s.Leaving, groupBuyId, new[] { "Pão", "Mel" }, ct));
+            Ok(await groupBuys.VoteNextItemsAsync(s.Leaving, groupBuyId, new[] { "Mel" }, ct));
             joinedGroupBuyId = Ok(await groupBuys.CreateAsync(s.Neighbor,
                 new CreateGroupBuyInput(s.TerritoryId, "Mel", null, "pote", 10, tiers, DateTime.UtcNow.AddDays(5)), ct)).Summary.GroupBuy.Id;
             Ok(await groupBuys.JoinAsync(s.Leaving, joinedGroupBuyId, 2, ct));
@@ -204,11 +207,14 @@ public sealed class AccountDeletionCommunityTests
 
             listingId = Ok(await stays.CreateListingAsync(s.Leaving, s.TerritoryId,
                 new StayListingInput("Quarto", "Com janela", StayKind.PrivateRoom, 2, 10000, 1, null, StayListingStatus.Active,
-                    Amenities: StayAmenities.Wifi), ct)).Listing.Id;
+                    Amenities: StayAmenities.Wifi, WeekNightlyPriceCents: 8000), ct)).Listing.Id;
             Ok(await stays.SetLocationAsync(s.Leaving, listingId, new StayPointInput(-23.76, -45.63, 500), ct));
             Ok(await stays.BlockDatesAsync(s.Leaving, listingId, Today.AddDays(20), Today.AddDays(25), ct));
             var neighborListing = Ok(await stays.CreateListingAsync(s.Neighbor, s.TerritoryId,
                 new StayListingInput("Casa", "Perto do mar", StayKind.WholeHome, 4, 20000, 1, null, StayListingStatus.Active), ct)).Listing.Id;
+            Ok(await sp.GetRequiredService<StayFavoriteService>().AddAsync(s.Leaving, neighborListing, ct));
+            await sp.GetRequiredService<IStayReviewRepository>().TryAddAsync(
+                new StayReview(Guid.NewGuid(), Guid.NewGuid(), neighborListing, s.Leaving, 5, "Voltaria", DateTime.UtcNow), ct);
             guestRequestId = Ok(await stays.RequestAsync(s.Leaving, neighborListing, Today.AddDays(10), Today.AddDays(12), 1, null, ct)).Request.Id;
 
             Ok(await deliveries.SetCourierAsync(s.Leaving, s.TerritoryId, CourierVehicle.Bicycle, true, ct));
@@ -235,9 +241,12 @@ public sealed class AccountDeletionCommunityTests
             Assert.Equal(500, community.GetProperty("stayListings")[0].GetProperty("regionRadiusMeters").GetInt32());
             Assert.InRange(community.GetProperty("stayListings")[0].GetProperty("regionLatitude").GetDouble(), -23.77, -23.75);
             Assert.Equal("Wifi", Assert.Single(community.GetProperty("stayListings")[0].GetProperty("amenities").EnumerateArray()).GetString());
+            Assert.Equal(8000, community.GetProperty("stayListings")[0].GetProperty("weekNightlyPriceCents").GetInt64());
             var blocked = Assert.Single(community.GetProperty("stayListings")[0].GetProperty("blocks").EnumerateArray());
             Assert.Equal(Today.AddDays(20).ToString("yyyy-MM-dd"), blocked.GetProperty("from").GetString());
             Assert.Equal(1, community.GetProperty("stayRequests").GetArrayLength());
+            Assert.Equal(1, community.GetProperty("stayFavorites").GetArrayLength());
+            Assert.Equal("Voltaria", Assert.Single(community.GetProperty("stayReviews").EnumerateArray()).GetProperty("comment").GetString());
             Assert.Equal(1, community.GetProperty("courierProfiles").GetArrayLength());
             Assert.Equal(2, community.GetProperty("deliveries").GetArrayLength());
         }
@@ -256,11 +265,15 @@ public sealed class AccountDeletionCommunityTests
 
             var groupBuyRepo = sp.GetRequiredService<IGroupBuyRepository>();
             Assert.Equal(GroupBuyStatus.Cancelled, (await groupBuyRepo.GetByIdAsync(groupBuyId, ct))!.Status);
+            Assert.Null((await groupBuyRepo.GetByIdAsync(groupBuyId, ct))!.Pickup);
+            Assert.Empty((await groupBuyRepo.GetParticipantAsync(groupBuyId, s.Leaving, ct))!.NextItemVotes);
             Assert.Null(await groupBuyRepo.GetParticipantAsync(joinedGroupBuyId, s.Leaving, ct));
 
             var stayRepo = sp.GetRequiredService<IStayRepository>();
             Assert.Equal(StayListingStatus.Paused, (await stayRepo.GetListingAsync(listingId, ct))!.Status);
             Assert.Empty(await stayRepo.ListBlocksAsync(listingId, null, ct));
+            Assert.Empty(await sp.GetRequiredService<IStayFavoriteRepository>().ListAllAsync(s.Leaving, 0, 10, ct));
+            Assert.Empty(await sp.GetRequiredService<IStayReviewRepository>().ListByAuthorAsync(s.Leaving, 0, 10, ct));
             Assert.Null((await stayRepo.GetListingAsync(listingId, ct))!.Location);
             Assert.Equal(StayRequestStatus.Cancelled, (await stayRepo.GetRequestAsync(guestRequestId, ct))!.Status);
 

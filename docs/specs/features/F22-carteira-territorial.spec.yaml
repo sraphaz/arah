@@ -1,5 +1,5 @@
 id: F22-carteira-territorial
-version: "1.1.0"
+version: "1.2.0"
 title: "FASE22 — Carteira territorial (1ª entrega)"
 owner: backend
 status: active
@@ -58,6 +58,12 @@ acceptance:
     then: "a caixa não cria moeda: quanto existe no território e os créditos do mês não mudam"
     status: covered
     covered_by: "FullyQualifiedName~CommunityFundServiceTests.TheFund_DoesNotChangeHowMuchExists_NorTheMonthlyCredits"
+  - id: AC-F22-10
+    when: "No app"
+    then: "Carteira → Caixa comum mostra quanto há e o que entrou e saiu, sem dizer quem contribuiu; a pessoa põe até o que tem; a curadoria apoia alguém até o que há na caixa, dizendo para quê; o aviso de apoio abre a caixa"
+    status: covered
+    # Roda no job Flutter do CI (o harness da spec só tem .NET).
+    covered_by: "frontend/arah.app/test/features/wallet/fund_test.dart"
 
 harness:
   commands:
@@ -75,3 +81,4 @@ links:
     - "FullyQualifiedName~CommunityFundServiceTests"
     - "FullyQualifiedName~PostgresCommunityFundTests"
     - "frontend/arah.app/test/features/wallet/wallet_test.dart"
+    - "frontend/arah.app/test/features/wallet/fund_test.dart"

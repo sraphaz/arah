@@ -75,6 +75,25 @@ class WalletScreen extends ConsumerWidget {
               ),
             ),
           _TransparencyCard(summary: summary),
+          ArahCard(
+            onTap: () => context.push('/wallet/fund'),
+            child: Row(
+              children: [
+                const ArahIconTile(symbol: 'groups', tone: ArahTone.event),
+                const SizedBox(width: ArahSpace.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l10n.fundTitle, style: context.type.cardTitle),
+                      Text(l10n.fundSee, style: context.type.caption),
+                    ],
+                  ),
+                ),
+                ArahMaterialSymbol('chevron_right', size: 22, color: context.appColors.onSurfaceSubtle),
+              ],
+            ),
+          ),
           ArahEyebrow(l10n.walletMovements),
           if (entries.isLoading && entries.items.isEmpty)
             const Center(child: CircularProgressIndicator())

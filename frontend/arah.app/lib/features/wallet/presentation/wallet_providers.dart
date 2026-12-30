@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers/app_providers.dart';
 import '../../../core/providers/paged_list.dart';
+import '../data/community_fund.dart';
 import '../data/wallet.dart';
 
 final walletRepositoryProvider = Provider<WalletRepository>(
@@ -35,6 +36,25 @@ final walletCreditsProvider = StateNotifierProvider.autoDispose
   }, (c) => c.id);
 });
 
+final communityFundRepositoryProvider = Provider<CommunityFundRepository>(
+  (ref) => CommunityFundRepository(client: ref.watch(bffClientProvider)),
+);
+
+/// Quanto há na caixa comum e se posso usar.
+final communityFundProvider = FutureProvider.autoDispose.family<CommunityFund, String>(
+  (ref, territoryId) => ref.watch(communityFundRepositoryProvider).get(territoryId),
+);
+
+/// O que entrou na caixa comum e o que saiu dela, em páginas.
+final fundEntriesProvider = StateNotifierProvider.autoDispose
+    .family<PagedListNotifier<FundEntry>, PagedListState<FundEntry>, String>((ref, territoryId) {
+  final repo = ref.watch(communityFundRepositoryProvider);
+  return PagedListNotifier<FundEntry>((page) async {
+    final result = await repo.entries(territoryId, page: page);
+    return (items: result.items, hasMore: result.hasMore);
+  }, (e) => e.id);
+});
+
 /// Ajustes da moeda do território (a tela da curadoria).
 final walletSettingsProvider = FutureProvider.autoDispose.family<WalletSettings, String>(
   (ref, territoryId) => ref.watch(walletRepositoryProvider).settings(territoryId),
@@ -53,7 +73,7 @@ String newWalletKey() {
   return List.generate(16, (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
 }
 
-/// Envios e créditos; atualizam saldo, movimentações e a lista pública.
+/// Envios, créditos e caixa comum; atualizam saldo, movimentações e as listas públicas.
 class WalletActions {
   WalletActions(this._ref);
 
@@ -98,6 +118,28 @@ class WalletActions {
     return credit;
   }
 
+  Future<void> contributeToFund({required String territoryId, required int amount, required String idempotencyKey}) async {
+    await _ref.read(communityFundRepositoryProvider).contribute(territoryId: territoryId, amount: amount, idempotencyKey: idempotencyKey);
+    _refreshFund(territoryId);
+  }
+
+  Future<void> allocateFund({
+    required String territoryId,
+    required String toUserId,
+    required int amount,
+    required String purpose,
+    required String idempotencyKey,
+  }) async {
+    await _ref.read(communityFundRepositoryProvider).allocate(
+          territoryId: territoryId,
+          toUserId: toUserId,
+          amount: amount,
+          purpose: purpose,
+          idempotencyKey: idempotencyKey,
+        );
+    _refreshFund(territoryId);
+  }
+
   Future<WalletSettings> updateSettings({
     required String territoryId,
     required String currencyName,
@@ -121,6 +163,12 @@ class WalletActions {
     _ref.invalidate(walletSettingsProvider(territoryId));
     _ref.invalidate(walletSummaryProvider(territoryId));
     return settings;
+  }
+
+  void _refreshFund(String territoryId) {
+    _refresh(territoryId);
+    _ref.invalidate(communityFundProvider(territoryId));
+    _ref.invalidate(fundEntriesProvider(territoryId));
   }
 
   void _refresh(String territoryId) {

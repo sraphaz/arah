@@ -5461,6 +5461,97 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get walletSettingsSaved => 'Ajustes salvos';
+
+  @override
+  String get fundTitle => 'Caixa comum';
+
+  @override
+  String get fundSee => 'Veja quanto há e em que já foi usada';
+
+  @override
+  String get fundLead => 'Cada pessoa põe o que quiser, e a curadoria usa para apoiar alguém do território. Tudo o que sai fica à vista dos membros, com o motivo.';
+
+  @override
+  String get fundBalance => 'Na caixa agora';
+
+  @override
+  String fundMyBalance(String amount) {
+    return 'Seu saldo: ${amount}';
+  }
+
+  @override
+  String get fundContribute => 'Pôr na caixa';
+
+  @override
+  String get fundContributeTitle => 'Quanto você quer pôr na caixa?';
+
+  @override
+  String get fundContributePrivate => 'Na lista aparece só o valor, sem o seu nome.';
+
+  @override
+  String fundContributed(String amount) {
+    return 'Você pôs ${amount} na caixa comum';
+  }
+
+  @override
+  String get fundAllocate => 'Apoiar alguém';
+
+  @override
+  String get fundToWhom => 'Quem vai receber o apoio?';
+
+  @override
+  String get fundHowMuch => 'Quanto e para quê?';
+
+  @override
+  String fundAvailable(String amount) {
+    return 'Na caixa: ${amount}';
+  }
+
+  @override
+  String get fundPurpose => 'Para quê';
+
+  @override
+  String get fundPurposeHint => 'Ex.: conserto do telhado depois da chuva';
+
+  @override
+  String get fundIsPublic => 'Todos os membros veem este apoio: o valor, o motivo, quem recebe e o seu nome.';
+
+  @override
+  String get fundConfirm => 'Confirmar apoio';
+
+  @override
+  String get fundNotEnough => 'A caixa não tem mais esse valor.';
+
+  @override
+  String get fundMovements => 'O que entrou e saiu';
+
+  @override
+  String get fundEmpty => 'Nada na caixa ainda';
+
+  @override
+  String get fundEmptyHint => 'A primeira contribuição aparece aqui.';
+
+  @override
+  String get fundEntryIn => 'Contribuição';
+
+  @override
+  String get fundEntryMine => 'Sua contribuição';
+
+  @override
+  String fundEntryOut(String name) {
+    return 'Apoio para ${name}';
+  }
+
+  @override
+  String fundEntryReleasedBy(String name) {
+    return 'liberado por ${name}';
+  }
+
+  @override
+  String get walletEntryFundIn => 'Posto na caixa comum';
+
+  @override
+  String get walletEntryFundOut => 'Apoio da caixa comum';
   String get foundingTitle => 'Fundar o território';
 
   @override

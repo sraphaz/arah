@@ -9,6 +9,13 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Caixa comum do território, no app (FASE22) (2026-12-30)
+
+- Carteira → Caixa comum mostra quanto há e tudo o que entrou e saiu. Qualquer membro põe parte do saldo, e o nome de quem contribuiu não aparece.
+- A curadoria toca em "Apoiar alguém", escolhe a pessoa e diz quanto e para quê. O aviso de apoio abre a caixa.
+- Na carteira, contribuições e apoios têm nome próprio, em vez de aparecer como envio a alguém.
+- Prints das jornadas: entram a caixa comum, pôr na caixa e apoiar alguém (42 telas).
+
 ### Adicionado — Caixa comum do território, na API (FASE22) (2026-12-30)
 
 - Qualquer membro põe parte do saldo na caixa comum (`POST community-wallet/fund/contributions`), e a curadoria usa para apoiar alguém do território, dizendo para quê (`POST community-wallet/fund/allocations`). Nunca para si mesma, e só até o que há na caixa. Quem recebe é avisado (`wallet.fund`).

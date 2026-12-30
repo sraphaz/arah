@@ -16,7 +16,7 @@
 - **Envios** entre membros do território, com saldo, bloqueios e aviso. **Receber**: QR e link que abrem o Enviar com a pessoa escolhida.
 - **Moeda do território configurável** (`community_wallet_settings`): nome, símbolo, teto mensal, máximos por envio e por crédito e atalhos do app. A curadoria ajusta (`PUT api/v1/community-wallet/settings`); sem ajuste valem os padrões do deploy (`CommunityWallet__CurrencyName`, `__CurrencySymbol`, `__MonthlyCreditCap`, `__MaxTransfer`, `__MaxCredit`, `__TransferPresets__N`, `__CreditPresets__N`, `__HardMaxAmount`).
 - **App**: carteira (saldo, Enviar, Receber, Adicionar "em breve"), lista pública de créditos, Dar crédito e Ajustes da moeda para a curadoria; avisos `wallet.*` abrem a carteira.
-- **Caixa comum** (2026-12-30, API): o "fundo territorial" do plano. Membros põem parte do saldo e a curadoria usa para apoiar alguém, dizendo para quê. Não é uma conta à parte: são lançamentos no mesmo livro (`CommunityFund`), e o saldo da caixa é a soma deles. Votar cada uso e ligar o uso a um projeto ficam para depois.
+- **Caixa comum** (2026-12-30, API e app): o "fundo territorial" do plano. Membros põem parte do saldo e a curadoria usa para apoiar alguém, dizendo para quê. Não é uma conta à parte: são lançamentos no mesmo livro (`CommunityFund`), e o saldo da caixa é a soma deles. Votar cada uso e ligar o uso a um projeto ficam para depois.
 - **Fica para depois**: comprar com reais (modelo regulatório), estornos pela curadoria, mint automático por atividade, governança por votação das políticas.
 
 ---

@@ -10197,6 +10197,168 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Ajustes salvos'**
   String get walletSettingsSaved;
+
+  /// No description provided for @fundTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Caixa comum'**
+  String get fundTitle;
+
+  /// No description provided for @fundSee.
+  ///
+  /// In pt, this message translates to:
+  /// **'Veja quanto há e em que já foi usada'**
+  String get fundSee;
+
+  /// No description provided for @fundLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cada pessoa põe o que quiser, e a curadoria usa para apoiar alguém do território. Tudo o que sai fica à vista dos membros, com o motivo.'**
+  String get fundLead;
+
+  /// No description provided for @fundBalance.
+  ///
+  /// In pt, this message translates to:
+  /// **'Na caixa agora'**
+  String get fundBalance;
+
+  /// No description provided for @fundMyBalance.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu saldo: {amount}'**
+  String fundMyBalance(String amount);
+
+  /// No description provided for @fundContribute.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pôr na caixa'**
+  String get fundContribute;
+
+  /// No description provided for @fundContributeTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quanto você quer pôr na caixa?'**
+  String get fundContributeTitle;
+
+  /// No description provided for @fundContributePrivate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Na lista aparece só o valor, sem o seu nome.'**
+  String get fundContributePrivate;
+
+  /// No description provided for @fundContributed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você pôs {amount} na caixa comum'**
+  String fundContributed(String amount);
+
+  /// No description provided for @fundAllocate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apoiar alguém'**
+  String get fundAllocate;
+
+  /// No description provided for @fundToWhom.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem vai receber o apoio?'**
+  String get fundToWhom;
+
+  /// No description provided for @fundHowMuch.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quanto e para quê?'**
+  String get fundHowMuch;
+
+  /// No description provided for @fundAvailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Na caixa: {amount}'**
+  String fundAvailable(String amount);
+
+  /// No description provided for @fundPurpose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para quê'**
+  String get fundPurpose;
+
+  /// No description provided for @fundPurposeHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ex.: conserto do telhado depois da chuva'**
+  String get fundPurposeHint;
+
+  /// No description provided for @fundIsPublic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todos os membros veem este apoio: o valor, o motivo, quem recebe e o seu nome.'**
+  String get fundIsPublic;
+
+  /// No description provided for @fundConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmar apoio'**
+  String get fundConfirm;
+
+  /// No description provided for @fundNotEnough.
+  ///
+  /// In pt, this message translates to:
+  /// **'A caixa não tem mais esse valor.'**
+  String get fundNotEnough;
+
+  /// No description provided for @fundMovements.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que entrou e saiu'**
+  String get fundMovements;
+
+  /// No description provided for @fundEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada na caixa ainda'**
+  String get fundEmpty;
+
+  /// No description provided for @fundEmptyHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'A primeira contribuição aparece aqui.'**
+  String get fundEmptyHint;
+
+  /// No description provided for @fundEntryIn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contribuição'**
+  String get fundEntryIn;
+
+  /// No description provided for @fundEntryMine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua contribuição'**
+  String get fundEntryMine;
+
+  /// No description provided for @fundEntryOut.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apoio para {name}'**
+  String fundEntryOut(String name);
+
+  /// No description provided for @fundEntryReleasedBy.
+  ///
+  /// In pt, this message translates to:
+  /// **'liberado por {name}'**
+  String fundEntryReleasedBy(String name);
+
+  /// No description provided for @walletEntryFundIn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Posto na caixa comum'**
+  String get walletEntryFundIn;
+
+  /// No description provided for @walletEntryFundOut.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apoio da caixa comum'**
+  String get walletEntryFundOut;
   /// No description provided for @foundingTitle.
   ///
   /// In pt, this message translates to:

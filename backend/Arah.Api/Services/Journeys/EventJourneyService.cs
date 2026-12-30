@@ -31,14 +31,14 @@ public sealed class EventJourneyService : IEventJourneyService
         var pagedResult = await _backend.ListEventsPagedAsync(
             territoryId, from, to, status, pageNumber, pageSize, cancellationToken);
 
-        Dictionary<Guid, string>? userParticipationByEvent = null;
+        Dictionary<Guid, UserEventParticipationDto>? userParticipationByEvent = null;
         if (userId.HasValue)
         {
             var participations = await _backend.GetUserParticipationsAsync(userId.Value, cancellationToken);
             var eventIds = pagedResult.Items.Select(e => e.Id).ToHashSet();
             userParticipationByEvent = participations
                 .Where(p => eventIds.Contains(p.EventId))
-                .ToDictionary(p => p.EventId, p => p.Status);
+                .ToDictionary(p => p.EventId, p => new UserEventParticipationDto(p.Status, p.Bringing));
         }
 
         var items = new List<EventItemJourneyDto>();
@@ -53,9 +53,7 @@ public sealed class EventJourneyService : IEventJourneyService
 
             var eventDto = MapToEventDetailDto(evt);
             var participantsDto = new EventParticipantsSummaryDto(evt.InterestedCount, evt.ConfirmedCount);
-            UserEventParticipationDto? userPart = null;
-            if (userId.HasValue && userParticipationByEvent?.TryGetValue(evt.Id, out var partStatus) == true)
-                userPart = new UserEventParticipationDto(partStatus);
+            var userPart = userParticipationByEvent?.GetValueOrDefault(evt.Id);
 
             items.Add(new EventItemJourneyDto(eventDto, participantsDto, mediaList, userPart));
         }
@@ -87,6 +85,7 @@ public sealed class EventJourneyService : IEventJourneyService
             request.LocationLabel,
             request.CoverMediaId,
             request.AdditionalMediaIds,
+            request.Kind,
             cancellationToken);
 
         if (!result.Success || result.Event is null)
@@ -104,9 +103,10 @@ public sealed class EventJourneyService : IEventJourneyService
         Guid eventId,
         Guid userId,
         string status,
+        string? bringing,
         CancellationToken cancellationToken = default)
     {
-        var setResult = await _backend.SetParticipationAsync(eventId, userId, status, cancellationToken);
+        var setResult = await _backend.SetParticipationAsync(eventId, userId, status, bringing, cancellationToken);
         if (!setResult.Success)
             return null;
 
@@ -116,7 +116,8 @@ public sealed class EventJourneyService : IEventJourneyService
 
         var eventDto = MapToEventDetailDto(evt);
         var participantsDto = new EventParticipantsSummaryDto(evt.InterestedCount, evt.ConfirmedCount);
-        var userPart = new UserEventParticipationDto(status.ToUpperInvariant());
+        var saved = (await _backend.GetUserParticipationsAsync(userId, cancellationToken)).FirstOrDefault(p => p.EventId == eventId);
+        var userPart = new UserEventParticipationDto(status.ToUpperInvariant(), saved?.Bringing);
         return new EventParticipationResponse(eventDto, participantsDto, userPart);
     }
 
@@ -135,6 +136,7 @@ public sealed class EventJourneyService : IEventJourneyService
             evt.Status,
             evt.CreatedByMembership,
             evt.CreatedByDisplayName,
-            evt.CreatedByUserId == Guid.Empty ? null : evt.CreatedByUserId);
+            evt.CreatedByUserId == Guid.Empty ? null : evt.CreatedByUserId,
+            evt.Kind);
     }
 }

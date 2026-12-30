@@ -79,6 +79,7 @@ Leituras grandes são feitas em lotes; um módulo desligado aparece como lista v
 4. **Antes de anonimizar** (`AccountContentRetirement`):
    - Apaga a conta de recebimento (CPF/CNPJ, nome e chave Pix)
    - Encerra o que a pessoa deixou em andamento — hospedagens, rodadas de compra coletiva, pedidos, trocas, entregas — avisando quem estava do outro lado, como num cancelamento normal
+   - Compra coletiva: apaga o que a pessoa votou para as próximas rodadas, também nas que já fecharam, e o local de retirada das compras que ela organizou
    - Bem-estar: espaços e serviços saem do ar, horários futuros são cancelados e as avaliações apagadas
    - Estadias já começadas e entregas já retiradas ficam como estão (há alguém no meio delas)
    - Se algo não puder ser encerrado agora, a exclusão falha e pode ser repetida; o que já foi encerrado continua encerrado

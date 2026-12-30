@@ -55,6 +55,11 @@ public sealed class CommunityWalletApiTests
             new UpdateWalletSettingsRequest("Concha", "Ç", 100, 50, 20, new long[] { 10 }, new long[] { 5 }));
         Assert.Equal(HttpStatusCode.Forbidden, notCuratorSettings.StatusCode);
 
+        var history = await client.GetFromJsonAsync<ListCurrencyRulesHistoryResponse>($"api/v1/community-wallet/settings/history?territoryId={territoryId}");
+        Assert.Empty(history!.Items);
+        Assert.Equal(HttpStatusCode.Forbidden,
+            (await client.GetAsync($"api/v1/community-wallet/settings/history?territoryId={Guid.NewGuid()}")).StatusCode);
+
         var noBalance = await client.PostAsJsonAsync("api/v1/community-wallet/transfers",
             new TransferRequest(territoryId, neighbor.User.Id, 10, "teste", Guid.NewGuid().ToString("N")));
         Assert.Equal(HttpStatusCode.Conflict, noBalance.StatusCode);
@@ -68,5 +73,40 @@ public sealed class CommunityWalletApiTests
         var recipients = await client.GetFromJsonAsync<List<WalletRecipientResponse>>($"api/v1/community-wallet/recipients?territoryId={territoryId}");
         Assert.Contains(recipients!, r => r.UserId == neighbor.User.Id);
         Assert.DoesNotContain(recipients!, r => r.UserId == me.User.Id);
+    }
+
+    [Fact]
+    public async Task Fund_Auth_Membership_NoBalance_AndUsedOnlyByCurators()
+    {
+        using var factory = new ApiFactory();
+        using var client = factory.CreateClient();
+        var territoryId = Guid.NewGuid();
+        const string fund = "api/v1/community-wallet/fund";
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync($"{fund}?territoryId={territoryId}")).StatusCode);
+
+        var me = await AuthTestHelper.LoginAndGetResponseAsync(client, "google", $"fund-me-{Guid.NewGuid()}");
+        AuthTestHelper.SetupAuthenticatedClient(client, me.Token);
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync(fund)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync($"{fund}?territoryId={territoryId}")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync($"{fund}/entries?territoryId={territoryId}")).StatusCode);
+
+        using (var scope = factory.Services.CreateScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<ITerritoryMembershipRepository>().AddAsync(
+                new TerritoryMembership(Guid.NewGuid(), me.User.Id, territoryId, MembershipRole.Resident,
+                    ResidencyVerification.GeoVerified, null, null, DateTime.UtcNow),
+                CancellationToken.None);
+        }
+
+        var summary = await client.GetFromJsonAsync<CommunityFundResponse>($"{fund}?territoryId={territoryId}");
+        Assert.Equal((0L, false, 10_000L), (summary!.Balance, summary.CanAllocate, summary.MaxContribution));
+        Assert.Empty((await client.GetFromJsonAsync<ListFundEntriesResponse>($"{fund}/entries?territoryId={territoryId}"))!.Items);
+
+        var noBalance = await client.PostAsJsonAsync($"{fund}/contributions", new FundContributionRequest(territoryId, 10, null));
+        Assert.Equal(HttpStatusCode.Conflict, noBalance.StatusCode);
+        var notCurator = await client.PostAsJsonAsync($"{fund}/allocations",
+            new FundAllocationRequest(territoryId, Guid.NewGuid(), 10, "Conserto do telhado", null));
+        Assert.Equal(HttpStatusCode.Forbidden, notCurator.StatusCode);
     }
 }

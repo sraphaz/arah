@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/design_system.dart';
 import '../../../core/network/api_exception.dart';
@@ -8,6 +9,9 @@ import '../../../l10n/app_localizations.dart';
 import '../../safety/presentation/widgets/safety_sheets.dart';
 import '../../media/presentation/media_widgets.dart';
 import '../data/group_buy.dart';
+import '../../deliveries/presentation/deliveries_screen.dart' show showDeliveryRequestSheet;
+import 'group_buy_next_items.dart';
+import 'group_buy_pickup.dart';
 import 'group_buy_widgets.dart';
 import 'group_buys_providers.dart';
 
@@ -37,10 +41,27 @@ class _GroupBuyDetailScreenState extends ConsumerState<GroupBuyDetailScreen> {
       showSuccessSnackBar(context, successMessage);
       setState(() => _quantity = null);
     } catch (e) {
-      if (mounted) showErrorSnackBar(context, e is ApiException ? e.userMessage : l10n.groupBuyActionError);
+      if (!mounted) return;
+      // A compra mudou enquanto a tela estava aberta (fechou, a lista da votação é outra): mostra como está agora.
+      if (e is ApiException && e.statusCode == 409) ref.invalidate(groupBuyDetailProvider(widget.groupBuyId));
+      showErrorSnackBar(context, e is ApiException ? e.userMessage : l10n.groupBuyActionError);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  /// Pede a um vizinho que traga a parte de quem entrou. O pedido aberto aparece para todo o território, e o local
+  /// da retirada é só de quem está na compra: vai com quem buscar, e a pessoa passa o local a quem aceitar.
+  Future<void> _requestDelivery(GroupBuy g) async {
+    final l10n = AppLocalizations.of(context)!;
+    final created = await showDeliveryRequestSheet(
+      context,
+      territoryId: g.territoryId,
+      pickup: l10n.groupBuyDeliveryPickup(g.organizerName),
+      description: '${g.title}: ${g.myQuantity} ${g.unit}',
+      notice: l10n.groupBuyDeliveryNotice,
+    );
+    if (created != null && mounted) await context.push('/deliveries/${created.id}');
   }
 
   Future<bool> _ask(String title, String message, String confirm) async {
@@ -130,6 +151,32 @@ class _GroupBuyDetailScreenState extends ConsumerState<GroupBuyDetailScreen> {
                   style: context.type.bodySm,
                 ),
               ),
+            if (g.pickup case final pickup?)
+              ArahNotice(symbol: 'location_on', child: Text(l10n.groupBuyPickup(pickup), style: context.type.bodySm)),
+            if (g.isConfirmed && g.joined)
+              ArahButton(
+                label: l10n.groupBuyRequestDelivery,
+                symbol: 'local_shipping',
+                kind: ArahButtonKind.secondary,
+                expand: true,
+                onPressed: () => _requestDelivery(g),
+              ),
+            if (g.nextItems case final vote? when g.repeats)
+              GroupBuyNextItemsVote(
+                groupBuy: g,
+                vote: vote,
+                // O voto troca a escolha inteira: espera a tela ter a última antes de aceitar outro toque.
+                onVote: _busy || async.isLoading || !g.joined || !g.isJoinable
+                    ? null
+                    : (items) => _run(() => actions.voteNextItems(g.id, items), l10n.groupBuyNextItemsVotedMsg),
+              ),
+            if (g.nextRoundId case final next?)
+              ArahButton(
+                label: l10n.groupBuyNextRound,
+                symbol: 'groups',
+                expand: true,
+                onPressed: () => context.push('/group-buys/$next'),
+              ),
             if (!g.isOrganizer && g.joined)
               ArahButton(
                 label: l10n.demandTalk,
@@ -140,7 +187,29 @@ class _GroupBuyDetailScreenState extends ConsumerState<GroupBuyDetailScreen> {
                 onPressed: () => openDirectMessage(context, ref, userId: g.organizerId, displayName: g.organizerName),
               ),
             if (g.isOrganizer) ...[
+              if (g.isOpen || g.isConfirmed)
+                ArahButton(
+                  label: g.pickup == null ? l10n.groupBuyPickupAdd : l10n.groupBuyPickupChange,
+                  symbol: 'location_on',
+                  kind: ArahButtonKind.secondary,
+                  size: ArahButtonSize.sm,
+                  expand: true,
+                  onPressed: _busy ? null : () => showPickupSheet(context, g),
+                ),
               if (g.isOpen) ...[
+                GroupBuyRecurrenceField(
+                  value: g.recurrence,
+                  onChanged: _busy ? null : (v) => _run(() => actions.setRecurrence(g.id, v), l10n.groupBuyRepeatChangedMsg),
+                ),
+                if (g.repeats)
+                  ArahButton(
+                    label: g.nextItems == null ? l10n.groupBuyNextItemsAsk : l10n.groupBuyNextItemsChange,
+                    symbol: 'how_to_vote',
+                    kind: ArahButtonKind.secondary,
+                    size: ArahButtonSize.sm,
+                    expand: true,
+                    onPressed: _busy ? null : () => showNextItemsSheet(context, g),
+                  ),
                 ArahButton(
                   label: l10n.mediaEdit,
                   symbol: 'add_a_photo',
@@ -163,7 +232,8 @@ class _GroupBuyDetailScreenState extends ConsumerState<GroupBuyDetailScreen> {
                   onPressed: _busy || g.participantCount == 0
                       ? null
                       : () async {
-                          if (await _ask(l10n.groupBuyConfirm, l10n.groupBuyConfirmAsk, l10n.groupBuyConfirm)) {
+                          final message = g.repeats ? '${l10n.groupBuyConfirmAsk} ${l10n.groupBuyRepeatHint}' : l10n.groupBuyConfirmAsk;
+                          if (await _ask(l10n.groupBuyConfirm, message, l10n.groupBuyConfirm)) {
                             await _run(() => actions.confirm(g.id), l10n.groupBuyConfirmedMsg);
                           }
                         },
@@ -263,9 +333,17 @@ class _Hero extends StatelessWidget {
               ArahBadge(statusText, tone: statusTone),
             ],
           ),
+          if (g.repeats) ...[
+            const SizedBox(height: ArahSpace.sm),
+            Align(alignment: Alignment.centerLeft, child: GroupBuyRecurrenceBadge(recurrence: g.recurrence)),
+          ],
           if (g.description.isNotEmpty) ...[
             const SizedBox(height: ArahSpace.md),
             Text(g.description, style: context.type.body),
+          ],
+          if (g.items.isNotEmpty) ...[
+            const SizedBox(height: ArahSpace.md),
+            Text(l10n.groupBuyItems(g.items.join(', ')), style: context.type.body),
           ],
           const SizedBox(height: ArahSpace.lg),
           GroupBuyProgress(groupBuy: g),

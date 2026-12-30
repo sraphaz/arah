@@ -15,9 +15,14 @@ public sealed record CreateGroupBuyInput(
     string Unit,
     int GoalQuantity,
     IReadOnlyList<GroupBuyTier> Tiers,
-    DateTime DeadlineUtc);
+    DateTime DeadlineUtc,
+    GroupBuyRecurrence Recurrence = GroupBuyRecurrence.None,
+    string? Pickup = null);
 
-/// <summary>Uma compra coletiva como a pessoa vê: totais, faixa alcançada e a adesão dela.</summary>
+/// <summary>
+/// Uma compra coletiva como a pessoa vê: totais, faixa alcançada e a adesão dela. <c>Pickup</c> só vem para quem
+/// organizou e quem entrou.
+/// </summary>
 public sealed record GroupBuySummary(
     GroupBuy GroupBuy,
     string OrganizerDisplayName,
@@ -28,7 +33,12 @@ public sealed record GroupBuySummary(
     bool IsOrganizer,
     int? MyQuantity,
     bool IsJoinable,
-    IReadOnlyList<string> ParticipantNames);
+    IReadOnlyList<string> ParticipantNames,
+    GroupBuyNextItems? NextItems,
+    string? Pickup);
+
+/// <summary>A votação do que vem na próxima rodada: a contagem de cada item, quantas pessoas votaram e o que eu escolhi.</summary>
+public sealed record GroupBuyNextItems(IReadOnlyList<GroupBuyItemVotes> Options, int VoterCount, IReadOnlyList<string> Mine);
 
 /// <summary>Uma adesão com o nome da pessoa (só quem organizou vê a lista).</summary>
 public sealed record GroupBuyParticipantView(GroupBuyParticipant Participant, string DisplayName);
@@ -42,7 +52,8 @@ public sealed record GroupBuyPage(IReadOnlyList<GroupBuySummary> Items, bool Has
 /// <summary>
 /// Compra coletiva (FASE17): o organizador abre a compra com meta, faixas de preço e prazo;
 /// os membros do território entram com a quantidade que querem; quanto mais gente, menor o
-/// preço. O organizador fecha (confirma) ou cancela, e quem entrou é avisado. O pagamento é
+/// preço. O organizador fecha (confirma) ou cancela, e quem entrou é avisado. Se a compra se
+/// repete, fechar uma rodada abre a próxima. O pagamento é
 /// combinado em reais com o organizador; não depende da moeda territorial.
 /// </summary>
 public sealed class GroupBuyService
@@ -101,7 +112,7 @@ public sealed class GroupBuyService
         try
         {
             groupBuy = new GroupBuy(Guid.NewGuid(), input.TerritoryId, userId, input.Title, input.Description ?? string.Empty,
-                input.Unit, input.GoalQuantity, input.Tiers, deadline, GroupBuyStatus.Open, now, now);
+                input.Unit, input.GoalQuantity, input.Tiers, deadline, GroupBuyStatus.Open, now, now, input.Recurrence, pickup: input.Pickup);
         }
         catch (ArgumentException ex)
         {
@@ -233,7 +244,8 @@ public sealed class GroupBuyService
 
     /// <summary>
     /// Quem organizou fecha a compra (mesmo antes do prazo). Todos que entraram são avisados com o
-    /// preço da faixa alcançada. Precisa ter ao menos uma adesão.
+    /// preço da faixa alcançada. Precisa ter ao menos uma adesão. Se a compra se repete e quem organizou
+    /// continua morador, a próxima rodada abre junto, sem ninguém dentro.
     /// </summary>
     public async Task<CommunityResult<GroupBuyDetail>> ConfirmAsync(Guid userId, Guid groupBuyId, CancellationToken cancellationToken)
     {
@@ -243,25 +255,156 @@ public sealed class GroupBuyService
             return CommunityResult<GroupBuyDetail>.Fail(error.Value.Error, error.Value.Message);
         }
 
-        // Trava a compra, lê quem entrou, fecha e grava o aviso com o preço de uma vez só.
+        var canOrganize = await _accessEvaluator.IsResidentAsync(userId, groupBuy!.TerritoryId, cancellationToken);
+        var now = DateTime.UtcNow;
+
+        // Trava a compra, lê quem entrou, fecha, abre a próxima rodada e grava o aviso de uma vez só.
         var closing = await _groupBuys.TryCloseAsync(
             groupBuyId,
             GroupBuyStatus.Confirmed,
             requireParticipants: true,
-            DateTime.UtcNow,
-            participants =>
+            now,
+            (current, participants) =>
             {
-                var tier = groupBuy!.ReachedTier(participants.Sum(p => p.Quantity));
-                return Notification(participants, userId, GroupBuyNotificationKind.Confirmed, groupBuy, tier is null ? null : PriceLabel(tier.PriceCents));
+                var tier = current.ReachedTier(participants.Sum(p => p.Quantity));
+                var nextRound = canOrganize ? current.NextRound(Guid.NewGuid(), now, participants) : null;
+                var notice = Notification(participants, userId, GroupBuyNotificationKind.Confirmed, current,
+                    tier is null ? null : PriceLabel(tier.PriceCents), nextRound is not null);
+                return new GroupBuyClosingEffects(notice, nextRound);
             },
             cancellationToken);
         return await FinishCloseAsync(userId, groupBuyId, closing, "Only an open group buy can be confirmed.", cancellationToken);
     }
 
-    /// <summary>Quem organizou cancela a compra aberta; todos que entraram são avisados.</summary>
+    /// <summary>
+    /// Quem organizou diz de quanto em quanto tempo a compra se repete, ou para a repetição
+    /// (<see cref="GroupBuyRecurrence.None"/>). Só com a rodada aberta.
+    /// </summary>
+    public async Task<CommunityResult<GroupBuyDetail>> SetRecurrenceAsync(
+        Guid userId,
+        Guid groupBuyId,
+        GroupBuyRecurrence recurrence,
+        CancellationToken cancellationToken)
+    {
+        var (_, error) = await LoadOwnAsync(userId, groupBuyId, cancellationToken);
+        if (error is not null)
+        {
+            return CommunityResult<GroupBuyDetail>.Fail(error.Value.Error, error.Value.Message);
+        }
+
+        return await _groupBuys.TrySetRecurrenceAsync(groupBuyId, recurrence, DateTime.UtcNow, cancellationToken)
+            ? await FreshDetailAsync(userId, groupBuyId, cancellationToken)
+            : CommunityResult<GroupBuyDetail>.Fail(CommunityError.Conflict, "Only an open group buy can change how it repeats.");
+    }
+
+    /// <summary>
+    /// Quem organizou diz onde e quando retirar, ou tira o que disse (vazio), com a compra aberta ou fechada. Se ela
+    /// já fechou, quem entrou é avisado da novidade.
+    /// </summary>
+    public async Task<CommunityResult<GroupBuyDetail>> SetPickupAsync(
+        Guid userId,
+        Guid groupBuyId,
+        string? pickup,
+        CancellationToken cancellationToken)
+    {
+        var (_, error) = await LoadOwnAsync(userId, groupBuyId, cancellationToken);
+        if (error is not null)
+        {
+            return CommunityResult<GroupBuyDetail>.Fail(error.Value.Error, error.Value.Message);
+        }
+
+        var place = GroupBuy.NormalizePickup(pickup);
+        if (place?.Length > GroupBuy.MaxPickupLength)
+        {
+            return CommunityResult<GroupBuyDetail>.Fail(CommunityError.Invalid, $"Pickup must have at most {GroupBuy.MaxPickupLength} characters.");
+        }
+
+        var change = await _groupBuys.TrySetPickupAsync(
+            groupBuyId,
+            place,
+            DateTime.UtcNow,
+            (current, participants) => current.Status == GroupBuyStatus.Confirmed && place is not null && place != current.Pickup
+                ? Notification(participants, userId, GroupBuyNotificationKind.PickupChanged, current, null)
+                : null,
+            cancellationToken);
+        if (!change.Saved)
+        {
+            return CommunityResult<GroupBuyDetail>.Fail(CommunityError.Conflict, "This group buy was cancelled.");
+        }
+
+        await EnqueueAsync(change.MessageToEnqueue, cancellationToken);
+        return await FreshDetailAsync(userId, groupBuyId, cancellationToken);
+    }
+
+    /// <summary>
+    /// Quem organizou diz o que pode vir na próxima rodada, para quem entrou votar, ou tira a votação
+    /// (lista vazia). Só com a rodada aberta e numa compra que se repete. Mudar a lista mantém os votos
+    /// nos itens que ficam.
+    /// </summary>
+    public async Task<CommunityResult<GroupBuyDetail>> SetNextItemsAsync(
+        Guid userId,
+        Guid groupBuyId,
+        IReadOnlyList<string?> names,
+        CancellationToken cancellationToken)
+    {
+        var (_, error) = await LoadOwnAsync(userId, groupBuyId, cancellationToken);
+        if (error is not null)
+        {
+            return CommunityResult<GroupBuyDetail>.Fail(error.Value.Error, error.Value.Message);
+        }
+
+        if (GroupBuyItems.NormalizeOptions(names) is not { } options)
+        {
+            return CommunityResult<GroupBuyDetail>.Fail(CommunityError.Invalid,
+                $"List {GroupBuyItems.MinOptions} to {GroupBuyItems.MaxOptions} different items with up to {GroupBuyItems.MaxNameLength} characters, or none.");
+        }
+
+        return await _groupBuys.TrySetNextItemOptionsAsync(groupBuyId, options, DateTime.UtcNow, cancellationToken)
+            ? await FreshDetailAsync(userId, groupBuyId, cancellationToken)
+            : CommunityResult<GroupBuyDetail>.Fail(CommunityError.Conflict, "Only an open group buy that repeats can ask what comes next.");
+    }
+
+    /// <summary>
+    /// Quem entrou escolhe o que quer na próxima rodada; vale a última escolha, e a lista vazia tira o voto.
+    /// Só com a compra aberta e no prazo.
+    /// </summary>
+    public async Task<CommunityResult<GroupBuyDetail>> VoteNextItemsAsync(
+        Guid userId,
+        Guid groupBuyId,
+        IReadOnlyList<string?> choices,
+        CancellationToken cancellationToken)
+    {
+        var groupBuy = await _groupBuys.GetByIdAsync(groupBuyId, cancellationToken);
+        if (groupBuy is null || !await CanSeeAsync(userId, groupBuy, cancellationToken))
+        {
+            return CommunityResult<GroupBuyDetail>.Fail(CommunityError.NotFound, "Group buy not found.");
+        }
+
+        if (await _groupBuys.GetParticipantAsync(groupBuyId, userId, cancellationToken) is null)
+        {
+            return CommunityResult<GroupBuyDetail>.Fail(CommunityError.Forbidden, "Join the group buy to vote.");
+        }
+
+        var options = groupBuy.NextItemOptions;
+        if (!groupBuy.HasNextItemsVote)
+        {
+            return CommunityResult<GroupBuyDetail>.Fail(CommunityError.Conflict, "There is nothing to vote on.");
+        }
+
+        if (GroupBuyItems.NormalizeVote(options, choices) is not { } votes)
+        {
+            return CommunityResult<GroupBuyDetail>.Fail(CommunityError.Invalid, "Choose only items from the list.");
+        }
+
+        return await _groupBuys.TrySetNextItemVotesAsync(groupBuyId, userId, options, votes, DateTime.UtcNow, cancellationToken)
+            ? await FreshDetailAsync(userId, groupBuyId, cancellationToken)
+            : CommunityResult<GroupBuyDetail>.Fail(CommunityError.Conflict, "The vote changed or is closed; check the options again.");
+    }
+
+    /// <summary>Quem organizou cancela a compra aberta; todos que entraram são avisados e a repetição acaba.</summary>
     public async Task<CommunityResult<GroupBuyDetail>> CancelAsync(Guid userId, Guid groupBuyId, CancellationToken cancellationToken)
     {
-        var (groupBuy, error) = await LoadOwnAsync(userId, groupBuyId, cancellationToken);
+        var (_, error) = await LoadOwnAsync(userId, groupBuyId, cancellationToken);
         if (error is not null)
         {
             return CommunityResult<GroupBuyDetail>.Fail(error.Value.Error, error.Value.Message);
@@ -272,7 +415,8 @@ public sealed class GroupBuyService
             GroupBuyStatus.Cancelled,
             requireParticipants: false,
             DateTime.UtcNow,
-            participants => Notification(participants, userId, GroupBuyNotificationKind.Cancelled, groupBuy!, null),
+            (current, participants) =>
+                new GroupBuyClosingEffects(Notification(participants, userId, GroupBuyNotificationKind.Cancelled, current, null)),
             cancellationToken);
         return await FinishCloseAsync(userId, groupBuyId, closing, "Only an open group buy can be cancelled.", cancellationToken);
     }
@@ -292,14 +436,18 @@ public sealed class GroupBuyService
                 return CommunityResult<GroupBuyDetail>.Fail(CommunityError.Conflict, notOpenMessage);
         }
 
-        // Só quando o repositório não grava o aviso junto com o status (InMemory).
-        if (closing.MessageToEnqueue is not null)
+        await EnqueueAsync(closing.MessageToEnqueue, cancellationToken);
+        return await FreshDetailAsync(userId, groupBuyId, cancellationToken);
+    }
+
+    /// <summary>Só há o que enfileirar quando o repositório não grava o aviso junto com a mudança (InMemory).</summary>
+    private async Task EnqueueAsync(OutboxMessage? message, CancellationToken cancellationToken)
+    {
+        if (message is not null)
         {
-            await _outbox.EnqueueAsync(closing.MessageToEnqueue, cancellationToken);
+            await _outbox.EnqueueAsync(message, cancellationToken);
             await _unitOfWork.CommitAsync(cancellationToken);
         }
-
-        return await FreshDetailAsync(userId, groupBuyId, cancellationToken);
     }
 
     private static OutboxMessage? Notification(
@@ -307,7 +455,8 @@ public sealed class GroupBuyService
         Guid organizerId,
         GroupBuyNotificationKind kind,
         GroupBuy groupBuy,
-        string? priceLabel) =>
+        string? priceLabel,
+        bool nextRoundOpened = false) =>
         GroupBuyNotificationHandler.BuildMessage(new GroupBuyNotificationEvent(
             participants.Select(p => p.UserId).Where(id => id != organizerId).ToList(),
             kind,
@@ -315,7 +464,8 @@ public sealed class GroupBuyService
             groupBuy.TerritoryId,
             groupBuy.Title,
             priceLabel,
-            DateTime.UtcNow));
+            DateTime.UtcNow,
+            nextRoundOpened));
 
     private async Task<(GroupBuy? GroupBuy, (CommunityError Error, string Message)? Error)> LoadOwnAsync(
         Guid userId,
@@ -386,11 +536,21 @@ public sealed class GroupBuyService
                 groupBuy.OrganizerUserId == userId,
                 mine?.Quantity,
                 groupBuy.IsJoinable(now),
-                participants.Take(AvatarNames).Select(p => avatarNames.GetValueOrDefault(p.UserId) ?? string.Empty).ToList()));
+                participants.Take(AvatarNames).Select(p => avatarNames.GetValueOrDefault(p.UserId) ?? string.Empty).ToList(),
+                NextItems(groupBuy, participants, mine),
+                groupBuy.OrganizerUserId == userId || mine is not null ? groupBuy.Pickup : null));
         }
 
         return result;
     }
+
+    private static GroupBuyNextItems? NextItems(GroupBuy groupBuy, IReadOnlyList<GroupBuyParticipant> participants, GroupBuyParticipant? mine) =>
+        groupBuy.HasNextItemsVote
+            ? new GroupBuyNextItems(
+                GroupBuyItems.Tally(groupBuy.NextItemOptions, participants),
+                GroupBuyItems.CountVoters(groupBuy.NextItemOptions, participants),
+                mine?.NextItemVotes ?? Array.Empty<string>())
+            : null;
 
     private async Task<int> TotalAsync(Guid groupBuyId, CancellationToken cancellationToken)
     {

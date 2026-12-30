@@ -35,11 +35,13 @@ public interface IEventsJourneyBackend
         string? locationLabel,
         Guid? coverMediaId,
         IReadOnlyList<Guid>? additionalMediaIds,
+        string? kind,
         CancellationToken cancellationToken = default);
 
     Task<(bool Success, string? Error)> SetParticipationAsync(
         Guid eventId,
         Guid userId,
         string status,
+        string? bringing,
         CancellationToken cancellationToken = default);
 }

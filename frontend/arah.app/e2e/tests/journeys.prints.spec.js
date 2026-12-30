@@ -10,8 +10,11 @@ const {
 const { ERROR_TEXT, printJourney } = require('./support/journey_prints');
 const { mockOfficialAlerts } = require('./support/alerts_mock');
 const { mockDemands } = require('./support/demands_mock');
+const { mockGroupBuys } = require('./support/group_buys_mock');
 const { mockProjects } = require('./support/projects_mock');
 const { mockStays } = require('./support/stays_mock');
+const { mockTradeFairs } = require('./support/trade_fairs_mock');
+const { mockWallet } = require('./support/wallet_mock');
 
 // Prints das jornadas principais: a evidência de UI de cada entrega. O CI publica a pasta
 // `prints-jornadas/` como artefato. BFF simulada e pessoas, lojas e lugares fictícios.
@@ -36,6 +39,34 @@ const tapAtTheEnd = (label) => async (page) => {
     expect(box.y + box.height).toBeLessThan(page.viewportSize().height);
   }).toPass({ timeout: 15000 });
   await tapLabel(label)(page);
+};
+
+// O que fica no meio da página: rola até o texto estar inteiro na tela.
+const openAndReveal = (route, text) => async (page) => {
+  await openRoute(route)(page);
+  const target = page.getByText(text).or(page.getByLabel(text)).last();
+  await page.mouse.move(195, 500);
+  await expect(async () => {
+    const box = await target.boundingBox({ timeout: 1000 }).catch(() => null);
+    const visible = box !== null && box.y + box.height < page.viewportSize().height - 40;
+    if (!visible) await page.mouse.wheel(0, 150);
+    expect(visible).toBe(true);
+  }).toPass({ timeout: 15000 });
+};
+
+const openNextItemsForm = async (page) => {
+  await openRoute('/group-buys/g1')(page);
+  await tapAtTheEnd('Mudar os itens da votação')(page);
+};
+
+const openGroupBuyDelivery = async (page) => {
+  await openAndReveal('/group-buys/g3', 'Pedir para um vizinho trazer')(page);
+  await tapLabel('Pedir para um vizinho trazer')(page);
+};
+
+const openFundContribution = async (page) => {
+  await openRoute('/wallet/fund')(page);
+  await tapLabel('Pôr na caixa')(page);
 };
 
 const openDemandFilter = async (page) => {
@@ -69,9 +100,40 @@ const openStaySearch = async (page) => {
   await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
 };
 
-const openStayPlace = async (page) => {
+const openSavedStays = async (page) => {
+  await openRoute('/stays')(page);
+  await tapLabel('Salvas')(page);
+  await expect(page.getByText('Casa caiçara à beira-mar', { exact: true })).toHaveCount(0, { timeout: 15000 });
+};
+
+// Com a nota já escolhida, para o print mostrar as estrelas e o botão de enviar ligado.
+const openStayReview = async (page) => {
+  await openRoute('/stays?tab=trips')(page);
+  await tapLabel('Avaliar')(page);
+  const stars = page.getByRole('button', { name: '4 estrelas' });
+  await stars.waitFor({ state: 'attached', timeout: 15000 });
+  const box = await stars.boundingBox();
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+};
+
+const openStayForm = async (page) => {
   await openRoute('/stays/h3')(page);
   await tapAtTheEnd('Editar hospedagem')(page);
+};
+
+// As regras ficam no meio do formulário: rola até elas subirem para a tela.
+const openStayRules = async (page) => {
+  await openStayForm(page);
+  await page.mouse.move(195, 500);
+  await expect(async () => {
+    await page.mouse.wheel(0, 300);
+    const box = await page.getByLabel('Dias de antecedência (opcional)').boundingBox({ timeout: 1000 });
+    expect(box.y + box.height).toBeLessThan(600);
+  }).toPass({ timeout: 15000 });
+};
+
+const openStayPlace = async (page) => {
+  await openStayForm(page);
   await tapAtTheEnd('Mudar o lugar')(page);
 };
 
@@ -101,17 +163,36 @@ const SIGNED_IN_JOURNEYS = [
   { name: '24-hospedagem-regiao', open: openRoute('/stays/h1'), expected: ['O que o lugar tem'.toUpperCase(), 'Entrada sem degraus', 'Região aproximada, num raio de 500 m'] },
   { name: '25-hospedagem-marcar-lugar', open: openStayPlace, expected: ['Região mostrada: raio de 500 m', 'Usar este lugar'] },
   { name: '26-hospedagem-busca', open: openStaySearch, expected: ['Quando você vem?', 'Qualquer data', 'O lugar precisa ter', 'Aceita animais', 'Ver hospedagens'] },
-  { name: '30-convite', open: openRoute('/join?territoryId=t2'), expected: ['Você recebeu um convite', 'Entrar em Boiçucanga', 'Agora não'] },
-  { name: '31-busca-lugar', open: openRoute('/search?q=mirante'), expected: ['Mirante da Prainha', 'Lugar'] },
+  { name: '27-hospedagem-salvas', open: openSavedStays, expected: ['Camping na mata', 'Salvas'] },
+  { name: '28-hospedagem-avaliar', open: openStayReview, expected: ['Como foi?', 'Enviar avaliação'] },
+  { name: '29-hospedagem-avaliacoes', open: openRoute('/stays/h2'), expected: ['Camping na mata', 'R$ 35 / noite a partir de 7 noites', 'Reserva automática só para: estadias de até 10 noites · pedidos com pelo menos 2 dias de antecedência. Os outros pedidos esperam a resposta de Seu Tião.', '4,7 · 3 avaliações', 'Dormi ouvindo o rio. Banheiro limpo e sombra o dia todo.'] },
+  { name: '30-hospedagem-precos', open: openStayForm, expected: ['Preço por noite, 7 noites ou mais (opcional)', 'Preço por noite, 28 noites ou mais (opcional)'] },
+  { name: '31-hospedagem-regras', open: openStayRules, expected: ['Até quantas noites (opcional)', 'Dias de antecedência (opcional)', 'Só para quem tem a identidade verificada'] },
+  { name: '32-compra-coletiva', open: openRoute('/group-buys'), expected: ['Cesta de hortaliças da semana', 'Toda semana', 'A cada 4 semanas'] },
+  { name: '33-compra-coletiva-repete', open: openAndReveal('/group-buys/g1', /Quando esta rodada fechar/), expected: ['A compra se repete?', 'Tomate · 3', 'Quando esta rodada fechar, a próxima abre com as mesmas condições. Quem entrou decide de novo se participa.'] },
+  { name: '34-trocas-feiras', setup: mockTradeFairs, open: openRoute('/trades'), expected: ['Próximas feiras de trocas'.toUpperCase(), 'Feira de trocas da praça', 'Marcar uma feira de trocas', 'Mel de jataí'] },
+  { name: '35-feira-de-trocas', setup: mockTradeFairs, open: openRoute('/events/f1?territoryId=t1'), expected: ['Feira de trocas da praça', 'O que você vai levar', 'leva: Mel de jataí e mudas de pitanga'] },
+  { name: '36-compra-coletiva-votar', open: openAndReveal('/group-buys/g2', /2 pessoas votaram/), expected: ['O que vem na próxima rodada?', 'Mel de jataí · 2', '2 pessoas votaram.'] },
+  { name: '37-compra-coletiva-perguntar', open: openNextItemsForm, expected: ['Um item por linha (de 2 a 10)', 'Tirar a votação'] },
+  { name: '38-compra-coletiva-retirada', open: openAndReveal('/group-buys/g3', 'Pedir para um vizinho trazer'), expected: ['Fechada', 'Retirada: Barracão da associação, sábado das 9h às 12h', 'Pedir para um vizinho trazer'] },
+  { name: '39-compra-coletiva-entrega', open: openGroupBuyDelivery, expected: ['Nova entrega', 'Passe o local da retirada só a quem aceitar levar.'] },
+  { name: '40-caixa-comum', setup: mockWallet, open: openRoute('/wallet/fund'), expected: ['Na caixa agora', 'Apoio para Seu Tião', 'Sua contribuição', 'Apoiar alguém'] },
+  { name: '41-caixa-comum-por', setup: mockWallet, open: openFundContribution, expected: ['Quanto você quer pôr na caixa?', 'Na lista aparece só o valor, sem o seu nome.'] },
+  { name: '42-caixa-comum-apoiar', setup: mockWallet, open: openRoute('/wallet/fund/allocate'), expected: ['Quem vai receber o apoio?', 'Dona Marta'] },
+  { name: '43-regras-da-moeda', setup: mockWallet, open: openRoute('/wallet/rules'), expected: ['Teto de créditos por mês', 'Ana Ribeiro', 'Atalhos do Enviar: de 20, 50 para 20, 50, 80, 120'] },
+  { name: '47-convite', open: openRoute('/join?territoryId=t2'), expected: ['Você recebeu um convite', 'Entrar em Boiçucanga', 'Agora não'] },
+  { name: '48-busca-lugar', open: openRoute('/search?q=mirante'), expected: ['Mirante da Prainha', 'Lugar'] },
 ];
 
-async function enterTerritory({ context, page, baseURL }) {
+async function enterTerritory({ context, page, baseURL, setup }) {
   await grantOnboardingGeolocation(context, baseURL);
   await mockTileServer(context);
   await mockShellFeedBff(page);
   await mockProjects(page);
   await mockDemands(page);
   await mockStays(page);
+  await mockGroupBuys(page);
+  await setup?.(page);
   await seedAuthenticatedSession(page);
   await waitForFeed(page);
 }
@@ -137,9 +218,9 @@ test('tela com estado de erro não vira print', async ({ context, page, baseURL 
 
 // Com aviso oficial em vigor: as três telas dizem o mesmo.
 for (const { name, open, expected } of [
-  { name: '27-feed-aviso-oficial', open: () => {}, expected: ['Aviso de onda de calor', 'Grande perigo', 'Ver completo'] },
-  { name: '28-alertas', open: openRoute('/alerts'), expected: ['Oficiais', 'Aviso de onda de calor', 'Defesa Civil 199'] },
-  { name: '29-territorio-com-alerta', open: tapLabel('Território'), expected: ['Aviso de onda de calor', 'Mata ciliar do rio'] },
+  { name: '44-feed-aviso-oficial', open: () => {}, expected: ['Aviso de onda de calor', 'Grande perigo', 'Ver completo'] },
+  { name: '45-alertas', open: openRoute('/alerts'), expected: ['Oficiais', 'Aviso de onda de calor', 'Defesa Civil 199'] },
+  { name: '46-territorio-com-alerta', open: tapLabel('Território'), expected: ['Aviso de onda de calor', 'Mata ciliar do rio'] },
 ]) {
   test(`print ${name}`, async ({ context, page, baseURL }) => {
     test.setTimeout(60000);
@@ -153,7 +234,7 @@ for (const { name, open, expected } of [
 }
 
 // Primeira semana: convites no lugar dos três zeros.
-test('print 32-perfil-chegada', async ({ context, page, baseURL }) => {
+test('print 49-perfil-chegada', async ({ context, page, baseURL }) => {
   test.setTimeout(60000);
   await enterTerritory({ context, page, baseURL });
   const json = (body) => ({ status: 200, contentType: 'application/json; charset=utf-8', body: JSON.stringify(body) });
@@ -166,7 +247,7 @@ test('print 32-perfil-chegada', async ({ context, page, baseURL }) => {
   await page.reload({ waitUntil: 'networkidle' });
   await activateFlutterSemantics(page);
   await tapLabel('Perfil')(page);
-  await printJourney(page, { name: '32-perfil-chegada', expected: ['Dizer oi', 'Escolher interesses', 'Contar de um lugar querido'] });
+  await printJourney(page, { name: '49-perfil-chegada', expected: ['Dizer oi', 'Escolher interesses', 'Contar de um lugar querido'] });
 });
 
 test('print 01-login', async ({ page }) => {
@@ -175,10 +256,10 @@ test('print 01-login', async ({ page }) => {
   await printJourney(page, { name: '01-login', expected: ['Entrar com Google', 'Entrar com e-mail'] });
 });
 
-for (const { name, open, expected } of SIGNED_IN_JOURNEYS) {
+for (const { name, setup, open, expected } of SIGNED_IN_JOURNEYS) {
   test(`print ${name}`, async ({ context, page, baseURL }) => {
     test.setTimeout(60000);
-    await enterTerritory({ context, page, baseURL });
+    await enterTerritory({ context, page, baseURL, setup });
     await open(page);
     await printJourney(page, { name, expected });
   });

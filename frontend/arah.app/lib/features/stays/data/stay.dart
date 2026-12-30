@@ -1,6 +1,8 @@
 /// Hospedagem no território (FASE18) — modelos da jornada `stays`.
 library;
 
+import 'dart:math' show min;
+
 import 'package:flutter/foundation.dart' show immutable, setEquals;
 
 import '../../media/data/media_item.dart';
@@ -51,6 +53,8 @@ String _apiDate(DateTime d) =>
 String stayApiDate(DateTime d) => _apiDate(d);
 
 int _int(Object? v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
+
+int? _optionalInt(Object? v) => v == null ? null : _int(v);
 
 /// Noites ocupadas, por estadia aceita ou por bloqueio de quem hospeda: [checkIn, checkOut).
 class StayBookedRange {
@@ -170,6 +174,77 @@ class StayLocation {
   }
 }
 
+/// A média das notas de quem se hospedou (1 a 5) e quantas são.
+class StayRating {
+  const StayRating({required this.average, required this.count});
+
+  final double average;
+  final int count;
+
+  static StayRating? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final average = json['average'];
+    final count = _int(json['count']);
+    return average is num && count > 0 ? StayRating(average: average.toDouble(), count: count) : null;
+  }
+}
+
+/// A avaliação de alguém que se hospedou.
+class StayReview {
+  const StayReview({required this.id, required this.authorName, required this.rating, this.comment, required this.createdAt});
+
+  /// O tamanho de comentário que a API aceita.
+  static const maxCommentLength = 1000;
+
+  final String id;
+  final String authorName;
+  final int rating;
+  final String? comment;
+  final DateTime createdAt;
+
+  static StayReview? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final id = json['id']?.toString();
+    final createdAt = _date(json['createdAtUtc']);
+    if (id == null || id.isEmpty || createdAt == null) return null;
+    final author = json['author'] is Map ? json['author'] as Map : const {};
+    return StayReview(
+      id: id,
+      authorName: author['displayName']?.toString() ?? '',
+      rating: _int(json['rating']),
+      comment: json['comment']?.toString(),
+      createdAt: createdAt,
+    );
+  }
+}
+
+/// O que acontece com um pedido feito agora.
+enum StayApproval {
+  /// Entra aceito.
+  instant,
+
+  /// Entra aceito se a pessoa tiver a identidade verificada, o que só a API sabe.
+  instantIfVerified,
+
+  /// Espera a resposta de quem hospeda.
+  byHost,
+}
+
+/// Quando a reserva automática vale. Sem uma regra, ela não limita.
+class StayInstantRules {
+  const StayInstantRules({this.maxNights, this.minNoticeDays, this.verifiedOnly = false});
+
+  /// Até onde a API aceita.
+  static const nightsLimit = 60;
+  static const noticeLimit = 180;
+
+  final int? maxNights;
+  final int? minNoticeDays;
+  final bool verifiedOnly;
+
+  bool get isEmpty => maxNights == null && minNoticeDays == null && !verifiedOnly;
+}
+
 class StayListing {
   const StayListing({
     required this.id,
@@ -193,7 +268,28 @@ class StayListing {
     this.media = const [],
     this.location,
     this.amenities = const {},
+    this.isFavorite = false,
+    this.rating,
+    this.weekPriceCents,
+    this.monthPriceCents,
+    this.instantRules = const StayInstantRules(),
   });
+
+  final StayInstantRules instantRules;
+
+  /// A partir de quantas noites valem [weekPriceCents] e [monthPriceCents].
+  static const weekNights = 7;
+  static const monthNights = 28;
+
+  /// Preços por noite, menores, para quem fica uma semana ou um mês.
+  final int? weekPriceCents;
+  final int? monthPriceCents;
+
+  /// A nota de quem se hospedou, ou null sem avaliação.
+  final StayRating? rating;
+
+  /// A pessoa salvou para ver depois (só ela sabe).
+  final bool isFavorite;
 
   /// O que o lugar tem.
   final Set<StayAmenity> amenities;
@@ -237,8 +333,24 @@ class StayListing {
 
   bool get isActive => status == 'Active';
 
+  /// Como entra um pedido de [nights] noites, feito [noticeDays] dias antes da entrada.
+  StayApproval approvalFor({required int nights, required int noticeDays}) {
+    final rules = instantRules;
+    if (!instantBook || nights > (rules.maxNights ?? nights) || noticeDays < (rules.minNoticeDays ?? noticeDays)) {
+      return StayApproval.byHost;
+    }
+    return rules.verifiedOnly ? StayApproval.instantIfVerified : StayApproval.instant;
+  }
+
+  /// O preço da noite numa estadia de [nights] noites: o menor que se aplica, como na API.
+  int nightlyFor(int nights) => [
+        nightlyPriceCents,
+        if (nights >= weekNights) weekPriceCents ?? nightlyPriceCents,
+        if (nights >= monthNights) monthPriceCents ?? nightlyPriceCents,
+      ].reduce(min);
+
   /// Total de uma estadia de [nights] noites, com a limpeza.
-  int totalFor(int nights) => nightlyPriceCents * nights + cleaningFeeCents;
+  int totalFor(int nights) => nightlyFor(nights) * nights + cleaningFeeCents;
 
   /// As noites de [from] até [to] (saída) estão livres.
   bool isFree(DateTime from, DateTime to) => !booked.any((b) => b.overlaps(from, to));
@@ -276,6 +388,15 @@ class StayListing {
       media: MediaItem.listFrom(json['media']),
       location: StayLocation.fromJson(json['location']),
       amenities: StayAmenity.setFrom(json['amenities']),
+      isFavorite: json['isFavorite'] == true,
+      rating: StayRating.fromJson(json['rating']),
+      weekPriceCents: _optionalInt(json['weekNightlyPriceCents']),
+      monthPriceCents: _optionalInt(json['monthNightlyPriceCents']),
+      instantRules: StayInstantRules(
+        maxNights: _optionalInt(json['instantMaxNights']),
+        minNoticeDays: _optionalInt(json['instantMinNoticeDays']),
+        verifiedOnly: json['instantVerifiedGuestsOnly'] == true,
+      ),
     );
   }
 }
@@ -308,7 +429,11 @@ class StayRequest {
     this.checkInInstructions,
     this.listingCoverUrl,
     this.location,
+    this.canReview = false,
   });
+
+  /// A API diz se quem se hospedou pode avaliar agora.
+  final bool canReview;
 
   /// O ponto exato, só com a estadia aceita e até a saída.
   final StayLocation? location;
@@ -394,6 +519,7 @@ class StayRequest {
       canCheckOut: json['canCheckOut'] == true,
       checkInInstructions: json['checkInInstructions']?.toString(),
       listingCoverUrl: json['listingCoverUrl']?.toString(),
+      canReview: json['canReview'] == true,
       location: StayLocation.fromJson(json['location']),
     );
   }

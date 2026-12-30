@@ -98,6 +98,22 @@ public sealed class InMemoryTerritoryEventRepository : ITerritoryEventRepository
         return Task.FromResult<IReadOnlyList<TerritoryEvent>>(results);
     }
 
+    public Task<IReadOnlyList<TerritoryEvent>> ListUpcomingByKindAsync(
+        Guid territoryId,
+        EventKind kind,
+        DateTime nowUtc,
+        int take,
+        CancellationToken cancellationToken)
+    {
+        IReadOnlyList<TerritoryEvent> upcoming = _dataStore.TerritoryEvents
+            .Where(evt => evt.TerritoryId == territoryId && evt.Kind == kind && evt.Status == EventStatus.Scheduled)
+            .Where(evt => (evt.EndsAtUtc ?? evt.StartsAtUtc) >= nowUtc)
+            .OrderBy(evt => evt.StartsAtUtc)
+            .Take(take)
+            .ToList();
+        return Task.FromResult(upcoming);
+    }
+
     public Task AddAsync(TerritoryEvent territoryEvent, CancellationToken cancellationToken)
     {
         _dataStore.TerritoryEvents.Add(territoryEvent);

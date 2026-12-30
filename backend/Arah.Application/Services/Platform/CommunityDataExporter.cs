@@ -24,6 +24,8 @@ public sealed class CommunityDataExporter
     private readonly IWellnessRepository? _wellness;
     private readonly IProjectRepository? _projects;
     private readonly IDemandOfferTermsStore? _offerTerms;
+    private readonly IStayFavoriteRepository? _stayFavorites;
+    private readonly IStayReviewRepository? _stayReviews;
 
     public CommunityDataExporter(
         ITerritoryMembershipRepository memberships,
@@ -36,8 +38,12 @@ public sealed class CommunityDataExporter
         IMerchantFiscalProfileRepository? fiscalProfiles = null,
         IWellnessRepository? wellness = null,
         IProjectRepository? projects = null,
-        IDemandOfferTermsStore? offerTerms = null)
+        IDemandOfferTermsStore? offerTerms = null,
+        IStayFavoriteRepository? stayFavorites = null,
+        IStayReviewRepository? stayReviews = null)
     {
+        _stayFavorites = stayFavorites;
+        _stayReviews = stayReviews;
         _projects = projects;
         _offerTerms = offerTerms;
         _wellness = wellness;
@@ -80,7 +86,8 @@ public sealed class CommunityDataExporter
             {
                 var me = await _groupBuys.GetParticipantAsync(g.Id, userId, ct);
                 groupBuys.Add(new GroupBuyExportData(g.Id, g.TerritoryId, g.OrganizerUserId == userId ? "Organizer" : "Participant",
-                    g.Title, g.Description, g.Unit, g.GoalQuantity, me?.Quantity, g.Status.ToString(), g.DeadlineUtc, g.CreatedAtUtc));
+                    g.Title, g.Description, g.Unit, g.GoalQuantity, me?.Quantity, g.Status.ToString(), g.DeadlineUtc, g.CreatedAtUtc, g.Recurrence.ToString(),
+                    g.Items, g.NextItemOptions, me?.NextItemVotes ?? Array.Empty<string>(), g.Pickup));
             }
 
             foreach (var l in await AllAsync((skip, take) => _stays.ListByHostAsync(territoryId, userId, skip, take, ct)))
@@ -91,7 +98,7 @@ public sealed class CommunityDataExporter
                     blocks.Select(b => new StayBlockExportData(b.From, b.To, b.CreatedAtUtc)).ToList(),
                     l.Location?.Latitude, l.Location?.Longitude, l.Location?.RadiusMeters,
                     l.Location?.RegionLatitude, l.Location?.RegionLongitude,
-                    StayAmenityNames.List(l.Amenities)));
+                    StayAmenityNames.List(l.Amenities), l.LongStayPrices.WeekCents, l.LongStayPrices.MonthCents));
             }
 
             foreach (var asHost in new[] { false, true })
@@ -156,6 +163,14 @@ public sealed class CommunityDataExporter
 
         var offerTerms = _offerTerms is null ? Array.Empty<DemandOfferTerms>() : await _offerTerms.ListByOwnerAsync(userId, ct);
 
+        var stayFavorites = _stayFavorites is null
+            ? new List<StayFavorite>()
+            : await AllAsync((skip, take) => _stayFavorites.ListAllAsync(userId, skip, take, ct));
+
+        var stayReviews = _stayReviews is null
+            ? new List<Arah.Domain.Stays.StayReview>()
+            : await AllAsync((skip, take) => _stayReviews.ListByAuthorAsync(userId, skip, take, ct));
+
         return new CommunityExportData
         {
             Projects = projects,
@@ -179,6 +194,8 @@ public sealed class CommunityDataExporter
             GroupBuys = groupBuys,
             StayListings = listings,
             StayRequests = stayRequests,
+            StayFavorites = stayFavorites.Select(f => new StayFavoriteExportData(f.ListingId, f.CreatedAtUtc)).ToList(),
+            StayReviews = stayReviews.Select(r => new StayReviewExportData(r.RequestId, r.ListingId, r.Rating, r.Comment, r.CreatedAtUtc)).ToList(),
             CourierProfiles = couriers,
             Deliveries = deliveries,
             WalletEntries = walletEntries.Select(e => new WalletEntryExportData(

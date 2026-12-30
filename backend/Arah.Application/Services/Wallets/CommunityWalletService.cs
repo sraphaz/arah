@@ -57,6 +57,11 @@ public sealed record WalletCreditView(CommunityLedgerEntry Entry, string Recipie
 
 public sealed record WalletCreditPage(IReadOnlyList<WalletCreditView> Items, bool HasMore);
 
+/// <summary>Um ajuste das regras da moeda, com o nome de quem mudou.</summary>
+public sealed record CurrencyRulesRevisionView(CurrencyRulesRevision Revision, string? CuratorName);
+
+public sealed record CurrencyRulesPage(IReadOnlyList<CurrencyRulesRevisionView> Items, bool HasMore);
+
 /// <summary>A carteira da pessoa no território e o que existe de Aratá ali.</summary>
 public sealed record WalletSummary(
     Guid TerritoryId,
@@ -145,8 +150,26 @@ public sealed class CommunityWalletService
             return CommunityResult<CommunityWalletSettings>.Fail(CommunityError.Invalid, ex.Message);
         }
 
-        await _settings.SaveAsync(settings, ct);
+        await _settings.SaveAsync(settings, _options.Defaults(territoryId), ct);
         return CommunityResult<CommunityWalletSettings>.Ok(settings);
+    }
+
+    /// <summary>O que a curadoria mudou nas regras da moeda, com quem mudou. Qualquer membro vê.</summary>
+    public async Task<CommunityResult<CurrencyRulesPage>> ListRulesHistoryAsync(
+        Guid userId, Guid territoryId, int pageNumber, int pageSize, CancellationToken ct)
+    {
+        if (!await IsMemberAsync(userId, territoryId, ct))
+            return CommunityResult<CurrencyRulesPage>.Fail(CommunityError.Forbidden, "Only members see the currency rules.");
+        var (skip, size) = Page(pageNumber, pageSize);
+        if (_settings is null || skip is null)
+            return CommunityResult<CurrencyRulesPage>.Ok(new CurrencyRulesPage(Array.Empty<CurrencyRulesRevisionView>(), false));
+
+        var revisions = await _settings.ListRevisionsAsync(territoryId, skip.Value, size + 1, ct);
+        var page = revisions.Take(size).ToList();
+        var names = await NamesAsync(page.Select(r => r.ChangedByUserId), ct);
+        return CommunityResult<CurrencyRulesPage>.Ok(new CurrencyRulesPage(
+            page.Select(r => new CurrencyRulesRevisionView(r, names.GetValueOrDefault(r.ChangedByUserId))).ToList(),
+            revisions.Count > size));
     }
 
     public async Task<CommunityResult<WalletSummary>> GetSummaryAsync(Guid userId, Guid territoryId, CancellationToken ct)
@@ -329,7 +352,7 @@ public sealed class CommunityWalletService
         return users.ToDictionary(u => u.Id, u => u.DisplayName);
     }
 
-    private static (int? Skip, int Size) Page(int pageNumber, int pageSize)
+    internal static (int? Skip, int Size) Page(int pageNumber, int pageSize)
     {
         var size = Math.Clamp(pageSize, 1, MaxPageSize);
         var skip = ((long)Math.Max(pageNumber, 1) - 1) * size;

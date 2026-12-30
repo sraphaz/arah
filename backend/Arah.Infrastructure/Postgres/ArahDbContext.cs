@@ -26,6 +26,8 @@ public sealed partial class ArahDbContext : DbContext
     public DbSet<StayListingRecord> StayListings => Set<StayListingRecord>();
     public DbSet<StayRequestRecord> StayRequests => Set<StayRequestRecord>();
     public DbSet<StayBlockRecord> StayBlocks => Set<StayBlockRecord>();
+    public DbSet<StayFavoriteRecord> StayFavorites => Set<StayFavoriteRecord>();
+    public DbSet<StayReviewRecord> StayReviews => Set<StayReviewRecord>();
     public DbSet<ReceivingAccountRecord> ReceivingAccounts => Set<ReceivingAccountRecord>();
     public DbSet<CourierProfileRecord> CourierProfiles => Set<CourierProfileRecord>();
     public DbSet<DeliveryRequestRecord> DeliveryRequests => Set<DeliveryRequestRecord>();

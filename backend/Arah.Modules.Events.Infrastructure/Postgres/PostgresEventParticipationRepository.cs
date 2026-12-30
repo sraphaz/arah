@@ -21,20 +21,10 @@ public sealed class PostgresEventParticipationRepository : IEventParticipationRe
             .AsNoTracking()
             .FirstOrDefaultAsync(p => p.EventId == eventId && p.UserId == userId, cancellationToken);
 
-        if (record is null)
-        {
-            return null;
-        }
-
-        return new EventParticipation(
-            record.EventId,
-            record.UserId,
-            record.Status,
-            record.CreatedAtUtc,
-            record.UpdatedAtUtc);
+        return record?.ToDomain();
     }
 
-    public async Task UpsertAsync(EventParticipation participation, CancellationToken cancellationToken)
+    public async Task UpsertAsync(EventParticipation participation, CancellationToken cancellationToken, bool bringingChanged = true)
     {
         var record = await _dbContext.EventParticipations
             .FirstOrDefaultAsync(p => p.EventId == participation.EventId && p.UserId == participation.UserId, cancellationToken);
@@ -47,7 +37,12 @@ public sealed class PostgresEventParticipationRepository : IEventParticipationRe
 
         record.Status = participation.Status;
         record.UpdatedAtUtc = participation.UpdatedAtUtc;
-        _dbContext.EventParticipations.Update(record);
+        if (bringingChanged)
+        {
+            record.Bringing = participation.Bringing;
+        }
+
+        // Sem Update(record): o contexto já segue o registro e grava só as colunas que mudaram.
     }
 
     public async Task<bool> DeleteAsync(Guid eventId, Guid userId, CancellationToken cancellationToken)
@@ -63,6 +58,11 @@ public sealed class PostgresEventParticipationRepository : IEventParticipationRe
         _dbContext.EventParticipations.Remove(record);
         return true;
     }
+
+    public Task ClearBringingByUserAsync(Guid userId, CancellationToken cancellationToken) =>
+        _dbContext.EventParticipations
+            .Where(p => p.UserId == userId && p.Bringing != null)
+            .ExecuteUpdateAsync(set => set.SetProperty(p => p.Bringing, (string?)null), cancellationToken);
 
     public async Task<IReadOnlyList<EventParticipationCounts>> GetCountsAsync(
         IReadOnlyCollection<Guid> eventIds,
@@ -112,14 +112,7 @@ public sealed class PostgresEventParticipationRepository : IEventParticipationRe
             .OrderBy(p => p.CreatedAtUtc)
             .ToListAsync(cancellationToken);
 
-        return records
-            .Select(record => new EventParticipation(
-                record.EventId,
-                record.UserId,
-                record.Status,
-                record.CreatedAtUtc,
-                record.UpdatedAtUtc))
-            .ToList();
+        return records.Select(record => record.ToDomain()).ToList();
     }
 
     public async Task<IReadOnlyList<EventParticipation>> GetByUserIdAsync(
@@ -132,13 +125,6 @@ public sealed class PostgresEventParticipationRepository : IEventParticipationRe
             .OrderBy(p => p.CreatedAtUtc)
             .ToListAsync(cancellationToken);
 
-        return records
-            .Select(record => new EventParticipation(
-                record.EventId,
-                record.UserId,
-                record.Status,
-                record.CreatedAtUtc,
-                record.UpdatedAtUtc))
-            .ToList();
+        return records.Select(record => record.ToDomain()).ToList();
     }
 }

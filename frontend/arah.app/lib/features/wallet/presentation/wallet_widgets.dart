@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/design_system.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/providers/paged_list.dart';
 import '../../../core/utils/money.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/wallet.dart';
@@ -32,6 +33,8 @@ class WalletEntryTile extends StatelessWidget {
     final who = entry.counterpartyName?.trim().isNotEmpty == true ? entry.counterpartyName!.trim() : l10n.someone;
     final (title, icon, tone) = switch (entry) {
       WalletEntry(isCredit: true) => (l10n.walletEntryCredit, 'volunteer_activism', ArahTone.canopy),
+      WalletEntry(kind: 'FundContribution') => (l10n.walletEntryFundIn, 'groups', ArahTone.neutral),
+      WalletEntry(kind: 'FundAllocation') => (l10n.walletEntryFundOut, 'groups', ArahTone.canopy),
       WalletEntry(kind: 'Reversal') => (l10n.walletEntryReversal, 'swap_horiz', ArahTone.neutral),
       WalletEntry(isIncoming: true) => (l10n.walletEntryReceivedFrom(who), 'south_west', ArahTone.canopy),
       _ => (l10n.walletEntrySentTo(who), 'north_east', ArahTone.neutral),
@@ -39,6 +42,7 @@ class WalletEntryTile extends StatelessWidget {
     final note = entry.note?.trim();
     final subtitle = [
       if (entry.isCredit) l10n.walletEntryCreditBy(who),
+      if (entry.kind == 'FundAllocation') l10n.fundEntryReleasedBy(who),
       if (note != null && note.isNotEmpty) note,
       if (entry.createdAt != null) DateFormat.MMMd(moneyLocaleOf(context)).add_Hm().format(entry.createdAt!.toLocal()),
     ].join(' · ');
@@ -52,6 +56,38 @@ class WalletEntryTile extends StatelessWidget {
           color: entry.isIncoming ? context.appColors.primary : context.appColors.onSurfaceVariant,
         ),
       ),
+    );
+  }
+}
+
+/// O fim de uma lista da carteira: "Carregar mais" e, se a atualização falhou, o aviso de que a lista pode
+/// estar desatualizada. Sem itens não mostra nada: a tela diz se está vazia ou se deu erro.
+class WalletListFooter<T> extends StatelessWidget {
+  const WalletListFooter({super.key, required this.list, required this.onRetry, required this.onLoadMore});
+
+  final PagedListState<T> list;
+  final VoidCallback onRetry;
+  final VoidCallback onLoadMore;
+
+  @override
+  Widget build(BuildContext context) {
+    if (list.items.isEmpty) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context)!;
+    final refreshError = list.error;
+    final message = refreshError != null
+        ? (refreshError is ApiException ? refreshError.userMessage : l10n.errorLoad)
+        : (list.loadMoreFailed ? l10n.demandLoadMoreFailed : null);
+    return Column(
+      children: [
+        if (message != null) Text(message, style: context.type.caption, textAlign: TextAlign.center),
+        if (refreshError != null || list.hasMore)
+          ArahButton(
+            label: message == null ? l10n.loadMore : l10n.tryAgain,
+            kind: ArahButtonKind.ghost,
+            size: ArahButtonSize.sm,
+            onPressed: list.isLoading || list.isLoadingMore ? null : (refreshError != null ? onRetry : onLoadMore),
+          ),
+      ],
     );
   }
 }

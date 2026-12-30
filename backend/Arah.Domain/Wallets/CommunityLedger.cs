@@ -10,7 +10,13 @@ public enum LedgerEntryKind
     Credit = 2,
 
     /// <summary>Estorno: o lançamento contrário de outro. Nada é apagado nem editado.</summary>
-    Reversal = 3
+    Reversal = 3,
+
+    /// <summary>Um membro pôs parte do saldo na caixa comum do território.</summary>
+    FundContribution = 4,
+
+    /// <summary>A curadoria usou a caixa comum para apoiar alguém do território.</summary>
+    FundAllocation = 5
 }
 
 /// <summary>Limites técnicos da carteira (formato dos dados, não regra de negócio).</summary>

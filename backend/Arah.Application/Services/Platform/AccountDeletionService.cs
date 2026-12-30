@@ -21,6 +21,7 @@ public sealed class AccountDeletionService
     private readonly ISellerBalanceRepository? _sellerBalances;
     private readonly MediaService? _media;
     private readonly IRefreshTokenStore? _refreshTokens;
+    private readonly IStayReviewRepository? _stayReviews;
 
     public AccountDeletionService(
         IUserRepository userRepository,
@@ -33,8 +34,10 @@ public sealed class AccountDeletionService
         AccountContentRetirement? contentRetirement = null,
         ISellerBalanceRepository? sellerBalances = null,
         MediaService? media = null,
-        IRefreshTokenStore? refreshTokens = null)
+        IRefreshTokenStore? refreshTokens = null,
+        IStayReviewRepository? stayReviews = null)
     {
+        _stayReviews = stayReviews;
         _refreshTokens = refreshTokens;
         _sellerBalances = sellerBalances;
         _media = media;
@@ -128,6 +131,9 @@ public sealed class AccountDeletionService
         // Se necessário, podemos adicionar lógica adicional para anonimizar conteúdo de posts/eventos.
 
         await _unitOfWork.CommitAsync(cancellationToken);
+
+        // De novo com a conta já excluída: a avaliação enviada enquanto a exclusão rodava. Daqui em diante, nenhuma entra.
+        if (_stayReviews is not null) await _stayReviews.ClearAsync(userId, cancellationToken);
 
         // Nenhuma sessão aberta renova depois da exclusão (em qualquer aparelho ou instância).
         _refreshTokens?.RevokeAll(userId);

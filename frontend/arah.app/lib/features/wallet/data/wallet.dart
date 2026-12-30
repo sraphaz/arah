@@ -1,6 +1,9 @@
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/bff_client.dart';
 
+/// Inteiro vindo do JSON, número ou texto; 0 se não der para ler.
+int walletInt(Object? v) => v is num ? v.toInt() : int.tryParse(v?.toString() ?? '') ?? 0;
+
 /// Limites e atalhos de valor do território (a curadoria ajusta; sem ajuste, padrões do deploy).
 class WalletLimits {
   const WalletLimits({
@@ -16,12 +19,12 @@ class WalletLimits {
   final List<int> creditPresets;
 
   static List<int> _ints(Object? v) =>
-      v is List ? v.map(WalletSummary._int).where((n) => n > 0).toList() : const [];
+      v is List ? v.map(walletInt).where((n) => n > 0).toList() : const [];
 
   static WalletLimits fromJson(Object? json) {
     if (json is! Map) return const WalletLimits();
-    final maxTransfer = WalletSummary._int(json['maxTransfer']);
-    final maxCredit = WalletSummary._int(json['maxCredit']);
+    final maxTransfer = walletInt(json['maxTransfer']);
+    final maxCredit = walletInt(json['maxCredit']);
     return WalletLimits(
       maxTransfer: maxTransfer > 0 ? maxTransfer : 10000,
       maxCredit: maxCredit > 0 ? maxCredit : 500,
@@ -60,7 +63,7 @@ class WalletSettings {
       territoryId: json['territoryId']?.toString() ?? '',
       currencyName: currency is Map ? currency['name']?.toString() ?? '' : '',
       currencySymbol: currency is Map ? currency['symbol']?.toString() ?? '' : '',
-      monthlyCreditCap: WalletSummary._int(json['monthlyCreditCap']),
+      monthlyCreditCap: walletInt(json['monthlyCreditCap']),
       limits: WalletLimits.fromJson(json['limits']),
       customized: json['customized'] == true,
       updatedAt: DateTime.tryParse(json['updatedAtUtc']?.toString() ?? ''),
@@ -96,8 +99,6 @@ class WalletSummary {
 
   int get creditLeftThisMonth => (monthlyCreditCap - creditedThisMonth).clamp(0, monthlyCreditCap);
 
-  static int _int(Object? v) => v is num ? v.toInt() : int.tryParse(v?.toString() ?? '') ?? 0;
-
   static WalletSummary? fromJson(Object? json) {
     if (json is! Map) return null;
     final currency = json['currency'];
@@ -105,10 +106,10 @@ class WalletSummary {
       territoryId: json['territoryId']?.toString() ?? '',
       currencyName: currency is Map ? currency['name']?.toString() ?? 'Aratá' : 'Aratá',
       currencySymbol: currency is Map ? currency['symbol']?.toString() ?? 'A̧' : 'A̧',
-      balance: _int(json['balance']),
-      inCirculation: _int(json['inCirculation']),
-      creditedThisMonth: _int(json['creditedThisMonth']),
-      monthlyCreditCap: _int(json['monthlyCreditCap']),
+      balance: walletInt(json['balance']),
+      inCirculation: walletInt(json['inCirculation']),
+      creditedThisMonth: walletInt(json['creditedThisMonth']),
+      monthlyCreditCap: walletInt(json['monthlyCreditCap']),
       canCredit: json['canCredit'] == true,
       topUpAvailable: json['topUpAvailable'] == true,
       limits: WalletLimits.fromJson(json['limits']),
@@ -130,7 +131,7 @@ class WalletEntry {
 
   final String id;
 
-  /// `Transfer`, `Credit` ou `Reversal`.
+  /// `Transfer`, `Credit`, `Reversal`, `FundContribution` ou `FundAllocation`.
   final String kind;
   final int amount;
   final String? counterpartyId;
@@ -148,7 +149,7 @@ class WalletEntry {
     return WalletEntry(
       id: id,
       kind: json['kind']?.toString() ?? 'Transfer',
-      amount: WalletSummary._int(json['amount']),
+      amount: walletInt(json['amount']),
       counterpartyId: json['counterpartyUserId']?.toString(),
       counterpartyName: json['counterpartyName']?.toString(),
       note: json['note']?.toString(),
@@ -181,7 +182,7 @@ class WalletCredit {
     if (id.isEmpty) return null;
     return WalletCredit(
       id: id,
-      amount: WalletSummary._int(json['amount']),
+      amount: walletInt(json['amount']),
       recipientName: json['recipientName']?.toString() ?? '',
       curatorName: json['curatorName']?.toString() ?? '',
       reason: json['reason']?.toString() ?? '',
@@ -206,6 +207,47 @@ class WalletRecipient {
       userId: id,
       displayName: json['displayName']?.toString() ?? '',
       isResident: json['isResident'] == true,
+    );
+  }
+}
+
+/// Uma regra da moeda que mudou. Os atalhos vêm separados por vírgula.
+class CurrencyRuleChange {
+  const CurrencyRuleChange({required this.rule, required this.from, required this.to});
+
+  /// `CurrencyName`, `CurrencySymbol`, `MonthlyCreditCap`, `MaxTransfer`, `MaxCredit`, `TransferPresets` ou `CreditPresets`.
+  final String rule;
+  final String from;
+  final String to;
+
+  static CurrencyRuleChange? fromJson(Object? json) => json is! Map
+      ? null
+      : CurrencyRuleChange(
+          rule: json['rule']?.toString() ?? '',
+          from: json['from']?.toString() ?? '',
+          to: json['to']?.toString() ?? '',
+        );
+}
+
+/// Um ajuste da curadoria nas regras da moeda: o que mudou, quem mudou e quando.
+class CurrencyRulesRevision {
+  const CurrencyRulesRevision({required this.id, required this.changes, this.curatorName, this.changedAt});
+
+  final String id;
+  final List<CurrencyRuleChange> changes;
+  final String? curatorName;
+  final DateTime? changedAt;
+
+  static CurrencyRulesRevision? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final id = json['id']?.toString() ?? '';
+    if (id.isEmpty) return null;
+    final changes = json['changes'];
+    return CurrencyRulesRevision(
+      id: id,
+      changes: changes is List ? changes.map(CurrencyRuleChange.fromJson).whereType<CurrencyRuleChange>().toList() : const [],
+      curatorName: json['curatorName']?.toString(),
+      changedAt: DateTime.tryParse(json['changedAtUtc']?.toString() ?? ''),
     );
   }
 }
@@ -297,6 +339,10 @@ class WalletRepository {
     if (settings == null) throw ApiException('Resposta inválida', statusCode: response.statusCode);
     return settings;
   }
+
+  /// O que a curadoria mudou nas regras da moeda; qualquer membro vê.
+  Future<WalletPage<CurrencyRulesRevision>> rulesHistory(String territoryId, {int page = 1}) =>
+      _page('settings/history', territoryId, page, CurrencyRulesRevision.fromJson);
 
   /// Só a curadoria (403 para os demais).
   Future<WalletSettings> updateSettings({

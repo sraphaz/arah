@@ -37,6 +37,8 @@ class GroupBuysRepository {
     required int goalQuantity,
     required List<GroupBuyTier> tiers,
     required DateTime deadline,
+    GroupBuyRecurrence recurrence = GroupBuyRecurrence.none,
+    String? pickup,
   }) async {
     final response = await _client.post(_journey, '', body: {
       'territoryId': territoryId,
@@ -46,6 +48,8 @@ class GroupBuysRepository {
       'goalQuantity': goalQuantity,
       'tiers': tiers.map((t) => t.toJson()).toList(),
       'deadlineUtc': deadline.toUtc().toIso8601String(),
+      'recurrence': recurrence.apiName,
+      if (pickup != null && pickup.trim().isNotEmpty) 'pickup': pickup.trim(),
     });
     _ensure(response.statusCode);
     return _detail(response.data, response.statusCode);
@@ -61,6 +65,32 @@ class GroupBuysRepository {
   /// DELETE group-buys/{id}/participation — sai.
   Future<GroupBuyDetail> leave(String id) async {
     final response = await _client.delete(_journey, '${Uri.encodeComponent(id)}/participation');
+    _ensure(response.statusCode);
+    return _detail(response.data, response.statusCode);
+  }
+
+  /// PUT group-buys/{id}/recurrence — muda ou para a repetição (quem organizou, com a rodada aberta).
+  Future<GroupBuyDetail> setRecurrence(String id, GroupBuyRecurrence recurrence) async {
+    final response = await _client.put(_journey, '${Uri.encodeComponent(id)}/recurrence', body: {'recurrence': recurrence.apiName});
+    _ensure(response.statusCode);
+    return _detail(response.data, response.statusCode);
+  }
+
+  /// PUT group-buys/{id}/pickup — onde e quando retirar (quem organizou); vazio tira.
+  Future<GroupBuyDetail> setPickup(String id, String pickup) async {
+    final response = await _client.put(_journey, '${Uri.encodeComponent(id)}/pickup', body: {'pickup': pickup.trim()});
+    _ensure(response.statusCode);
+    return _detail(response.data, response.statusCode);
+  }
+
+  /// PUT group-buys/{id}/next-items — o que pode vir na próxima rodada (quem organizou); vazio tira a votação.
+  Future<GroupBuyDetail> setNextItems(String id, List<String> items) => _putItems(id, 'next-items', items);
+
+  /// PUT group-buys/{id}/next-items/vote — o que eu quero na próxima rodada; vazio tira o voto.
+  Future<GroupBuyDetail> voteNextItems(String id, List<String> items) => _putItems(id, 'next-items/vote', items);
+
+  Future<GroupBuyDetail> _putItems(String id, String path, List<String> items) async {
+    final response = await _client.put(_journey, '${Uri.encodeComponent(id)}/$path', body: {'items': items});
     _ensure(response.statusCode);
     return _detail(response.data, response.statusCode);
   }

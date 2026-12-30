@@ -2,11 +2,15 @@ using Arah.Application.Events;
 using Arah.Application.Interfaces;
 using Arah.Application.Models;
 using Arah.Domain.Stays;
+using Arah.Domain.Users;
 using Arah.Modules.Moderation.Application.Interfaces;
 
 namespace Arah.Application.Services;
 
-/// <summary>Dados editáveis de uma hospedagem. Sem <c>Amenities</c>, a edição mantém as que ela já tinha.</summary>
+/// <summary>
+/// Dados editáveis de uma hospedagem. Sem <c>Amenities</c>, os preços de semana e mês ou as regras da reserva automática
+/// (<c>Instant*</c>), a edição mantém o que ela já tinha; 0 tira o preço ou a regra.
+/// </summary>
 public sealed record StayListingInput(
     string Title,
     string? Description,
@@ -19,7 +23,19 @@ public sealed record StayListingInput(
     long CleaningFeeCents = 0,
     bool InstantBook = false,
     string? CheckInInstructions = null,
-    StayAmenities? Amenities = null);
+    StayAmenities? Amenities = null,
+    long? WeekNightlyPriceCents = null,
+    long? MonthNightlyPriceCents = null,
+    int? InstantMaxNights = null,
+    int? InstantMinNoticeDays = null,
+    bool? InstantVerifiedGuestsOnly = null)
+{
+    internal StayLongStayPrices LongStayPricesFrom(StayLongStayPrices current) =>
+        current.With(WeekNightlyPriceCents, MonthNightlyPriceCents, NightlyPriceCents);
+
+    internal StayInstantRules InstantRulesFrom(StayInstantRules current) =>
+        current.With(InstantMaxNights, InstantMinNoticeDays, InstantVerifiedGuestsOnly);
+}
 
 /// <summary>O ponto no mapa e o raio, em metros, da região que os outros veem.</summary>
 public sealed record StayPointInput(double Latitude, double Longitude, int RadiusMeters);
@@ -114,7 +130,8 @@ public sealed class StayService
             listing = new StayListing(Guid.NewGuid(), territoryId, userId, input.Title, input.Description ?? string.Empty,
                 input.Kind, input.MaxGuests, input.NightlyPriceCents, input.MinNights, input.HouseRules ?? string.Empty,
                 input.Status, now, now, input.CleaningFeeCents, input.InstantBook, input.CheckInInstructions,
-                amenities: input.Amenities ?? StayAmenities.None);
+                amenities: input.Amenities ?? StayAmenities.None, longStayPrices: input.LongStayPricesFrom(StayLongStayPrices.None),
+                instantRules: input.InstantRulesFrom(StayInstantRules.None));
         }
         catch (ArgumentException ex)
         {
@@ -139,20 +156,26 @@ public sealed class StayService
             return failure!;
         }
 
+        StayListing? edited;
         try
         {
-            listing.Update(input.Title, input.Description ?? string.Empty, input.Kind, input.MaxGuests,
-                input.NightlyPriceCents, input.MinNights, input.HouseRules ?? string.Empty, input.Status, DateTime.UtcNow,
-                input.CleaningFeeCents, input.InstantBook, input.CheckInInstructions, input.Amenities);
+            // O que o pedido não manda sai da hospedagem gravada na hora, e não da lida acima.
+            edited = await _stays.UpdateListingAsync(
+                listingId,
+                current => current.Update(input.Title, input.Description ?? string.Empty, input.Kind, input.MaxGuests,
+                    input.NightlyPriceCents, input.MinNights, input.HouseRules ?? string.Empty, input.Status, DateTime.UtcNow,
+                    input.CleaningFeeCents, input.InstantBook, input.CheckInInstructions, input.Amenities,
+                    input.LongStayPricesFrom(current.LongStayPrices), input.InstantRulesFrom(current.InstantRules)),
+                cancellationToken);
         }
         catch (ArgumentException ex)
         {
             return CommunityResult<StayListingView>.Fail(CommunityError.Invalid, ex.Message);
         }
 
-        await _stays.UpdateListingAsync(listing, cancellationToken);
-        await _unitOfWork.CommitAsync(cancellationToken);
-        return CommunityResult<StayListingView>.Ok(await ViewAsync(userId, listing, cancellationToken));
+        return edited is null
+            ? CommunityResult<StayListingView>.Fail(CommunityError.NotFound, "Stay not found.")
+            : CommunityResult<StayListingView>.Ok(await ViewAsync(userId, edited, cancellationToken));
     }
 
     /// <summary>
@@ -397,20 +420,25 @@ public sealed class StayService
         try
         {
             request = new StayRequest(Guid.NewGuid(), listing.Id, listing.TerritoryId, listing.HostUserId, userId,
-                checkIn, checkOut, guests, message ?? string.Empty, listing.NightlyPriceCents,
-                // Reserva automática: com as datas livres (conferidas pelo repositório com a hospedagem travada), já entra aceita.
-                listing.InstantBook ? StayRequestStatus.Accepted : StayRequestStatus.Pending, now, now, listing.CleaningFeeCents);
+                checkIn, checkOut, guests, message ?? string.Empty, listing.NightlyPriceFor(nights),
+                StayRequestStatus.Pending, now, now, listing.CleaningFeeCents);
         }
         catch (ArgumentException ex)
         {
             return CommunityResult<StayRequestView>.Fail(CommunityError.Invalid, ex.Message);
         }
 
+        var verified =
+            (await _users.GetByIdAsync(userId, cancellationToken))?.IdentityVerificationStatus == UserIdentityVerificationStatus.Verified;
+        var noticeDays = checkIn.DayNumber - DateOnly.FromDateTime(now).DayNumber;
+        // Reserva automática: o repositório pergunta com a hospedagem travada, para valerem as regras de agora.
         var change = await _stays.TryCreateRequestAsync(
             request,
             created => StayNotifications.Build(
-                listing.InstantBook ? StayNotificationKind.Booked : StayNotificationKind.Requested, listing.HostUserId, created, listing.Title, now),
-            cancellationToken);
+                created.Status == StayRequestStatus.Accepted ? StayNotificationKind.Booked : StayNotificationKind.Requested,
+                listing.HostUserId, created, listing.Title, now),
+            cancellationToken,
+            current => current.InstantBook && current.InstantRules.Allow(nights, noticeDays, verified));
         return await FinishAsync(userId, request.Id, change, cancellationToken);
     }
 
@@ -722,7 +750,7 @@ public sealed class StayService
     private async Task<bool> IsMemberAsync(Guid userId, Guid territoryId, CancellationToken cancellationToken) =>
         await _memberships.GetByUserAndTerritoryAsync(userId, territoryId, cancellationToken) is not null;
 
-    private static (int? Skip, int Size) Page(int pageNumber, int pageSize)
+    internal static (int? Skip, int Size) Page(int pageNumber, int pageSize)
     {
         var size = Math.Clamp(pageSize, 1, MaxPageSize);
         var skip = ((long)Math.Max(pageNumber, 1) - 1) * size;

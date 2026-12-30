@@ -17,4 +17,5 @@ public sealed record EventResponse(
     int InterestedCount,
     int ConfirmedCount,
     string? CoverImageUrl = null,
-    IReadOnlyCollection<string>? AdditionalImageUrls = null);
+    IReadOnlyCollection<string>? AdditionalImageUrls = null,
+    string Kind = "GENERAL");

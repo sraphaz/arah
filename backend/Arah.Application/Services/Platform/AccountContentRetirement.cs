@@ -62,7 +62,10 @@ public sealed class AccountContentRetirement
     private readonly ICheckoutRepository? _checkouts;
     private readonly ITerritoryEventRepository? _events;
     private readonly EventsService? _eventsService;
+    private readonly IEventParticipationRepository? _eventParticipations;
     private readonly ProjectService? _projects;
+    private readonly IStayFavoriteRepository? _stayFavorites;
+    private readonly IStayReviewRepository? _stayReviews;
     private readonly IInsightPreferenceStore? _insightPreferences;
     private readonly IDemandOfferTermsStore? _offerTerms;
 
@@ -87,8 +90,13 @@ public sealed class AccountContentRetirement
         EventsService? eventsService = null,
         ProjectService? projects = null,
         IInsightPreferenceStore? insightPreferences = null,
-        IDemandOfferTermsStore? offerTerms = null)
+        IDemandOfferTermsStore? offerTerms = null,
+        IStayFavoriteRepository? stayFavorites = null,
+        IStayReviewRepository? stayReviews = null,
+        IEventParticipationRepository? eventParticipations = null)
     {
+        _stayFavorites = stayFavorites;
+        _stayReviews = stayReviews;
         _projects = projects;
         _insightPreferences = insightPreferences;
         _offerTerms = offerTerms;
@@ -97,6 +105,7 @@ public sealed class AccountContentRetirement
         _checkouts = checkouts;
         _events = events;
         _eventsService = eventsService;
+        _eventParticipations = eventParticipations;
         _wellness = wellness;
         _fiscalProfiles = fiscalProfiles;
         _memberships = memberships;
@@ -206,6 +215,11 @@ public sealed class AccountContentRetirement
             }
         }
 
+        // O que a pessoa votou para as próximas compras sai de todas as rodadas, também das que já fecharam.
+        await _groupBuyRepository.ClearNextItemVotesAsync(userId, ct);
+        // O local de retirada pode ser a casa de quem organizou.
+        await _groupBuyRepository.ClearPickupsByOrganizerAsync(userId, ct);
+
         // Ofertas que a pessoa fez nos pedidos dos outros e ainda esperam resposta.
         var offers = await AllAsync((skip, take) => _demandRepository.ListOffersByUserAsync(userId, skip, take, ct));
         foreach (var offer in offers.Where(o => o.Status == DemandOfferStatus.Pending))
@@ -224,6 +238,10 @@ public sealed class AccountContentRetirement
 
         // Eventos futuros que a pessoa organiza são cancelados (a mesma regra de quem cancela pelo app).
         var eventsCanceled = await CancelFutureEventsAsync(userId, ct);
+        if (_eventParticipations is not null)
+        {
+            await _eventParticipations.ClearBringingByUserAsync(userId, ct);
+        }
 
         // Projetos (FASE63): retira as ofertas de ajuda, deixa de seguir e sai; a organização passa adiante
         // ou, sem mais ninguém, o projeto é encerrado.
@@ -231,6 +249,10 @@ public sealed class AccountContentRetirement
 
         // Sugestões dispensadas (Insights) saem com a conta.
         if (_insightPreferences is not null) await _insightPreferences.DeleteByUserAsync(userId, ct);
+
+        // Hospedagens favoritas e avaliações de estadias também.
+        if (_stayFavorites is not null) await _stayFavorites.ClearAsync(userId, ct);
+        if (_stayReviews is not null) await _stayReviews.ClearAsync(userId, ct);
 
         // De novo no fim: um cadastro fiscal enviado enquanto a exclusão rodava também não pode sobrar.
         if (_fiscalProfiles is not null) await _fiscalProfiles.DeleteByOwnerAsync(userId, ct);

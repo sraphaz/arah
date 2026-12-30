@@ -18,9 +18,12 @@ import '../providers/territory_events_provider.dart';
 const int kMaxEventPhotos = 6;
 
 class CreateEventScreen extends ConsumerStatefulWidget {
-  const CreateEventScreen({super.key, required this.territoryId});
+  const CreateEventScreen({super.key, required this.territoryId, this.tradeFair = false});
 
   final String territoryId;
+
+  /// Aberto por Trocas: já vem marcado como feira de trocas.
+  final bool tradeFair;
 
   @override
   ConsumerState<CreateEventScreen> createState() => _CreateEventScreenState();
@@ -35,6 +38,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
 
   DateTime? _startsAt;
   DateTime? _endsAt;
+  late bool _tradeFair = widget.tradeFair;
   bool _submitting = false;
 
   @override
@@ -103,6 +107,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
             endsAtUtc: _endsAt,
             locationLabel: _locationController.text.trim(),
             mediaIds: mediaIds,
+            tradeFair: _tradeFair,
           );
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
@@ -167,7 +172,15 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
               controller: _locationController,
               decoration: InputDecoration(labelText: l10n.eventLocationLabel),
             ),
-            const SizedBox(height: AppConstants.spacingMd),
+            const SizedBox(height: AppConstants.spacingSm),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.eventTradeFairSwitch),
+              subtitle: Text(l10n.eventTradeFairHint),
+              value: _tradeFair,
+              onChanged: _submitting ? null : (v) => setState(() => _tradeFair = v),
+            ),
+            const SizedBox(height: AppConstants.spacingSm),
             MediaPickerField(
               key: const ValueKey('event-photos'),
               draft: _media,

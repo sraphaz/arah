@@ -10,6 +10,7 @@ import '../../safety/presentation/widgets/safety_sheets.dart';
 import '../../media/presentation/media_widgets.dart';
 import '../data/stay.dart';
 import 'stay_map.dart';
+import 'stay_review.dart';
 import 'stay_widgets.dart';
 import 'stays_providers.dart';
 
@@ -173,6 +174,13 @@ class _StayRequestCardState extends ConsumerState<StayRequestCard> {
                             await _run(() => actions.checkOut(r.id), l10n.stayCheckedOutMsg);
                           }
                         },
+                ),
+              if (r.canReview)
+                ArahButton(
+                  label: l10n.wellnessReview,
+                  symbol: 'star',
+                  size: ArahButtonSize.sm,
+                  onPressed: () => showStayReviewSheet(context, r),
                 ),
               ArahButton(
                 label: l10n.demandTalk,

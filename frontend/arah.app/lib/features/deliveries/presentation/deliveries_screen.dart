@@ -37,13 +37,7 @@ class _DeliveriesScreenState extends ConsumerState<DeliveriesScreen> {
       };
 
   Future<void> _request(String territoryId) async {
-    final created = await showModalBottomSheet<Delivery>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      enableDrag: false,
-      builder: (_) => DeliveryRequestSheet(territoryId: territoryId),
-    );
+    final created = await showDeliveryRequestSheet(context, territoryId: territoryId);
     if (created == null || !mounted) return;
     setState(() => _tab = DeliveriesTab.mine);
     context.push('/deliveries/${created.id}');
@@ -244,20 +238,40 @@ class DeliveryCard extends StatelessWidget {
   }
 }
 
+/// Abre o formulário de entrega, com a retirada e a descrição já preenchidas quando se sabe e um aviso de quem
+/// chamou, se houver; devolve o pedido (ou null).
+Future<Delivery?> showDeliveryRequestSheet(
+  BuildContext context, {
+  required String territoryId,
+  String? pickup,
+  String? description,
+  String? notice,
+}) =>
+    showModalBottomSheet<Delivery>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      enableDrag: false,
+      builder: (_) => DeliveryRequestSheet(territoryId: territoryId, pickup: pickup, description: description, notice: notice),
+    );
+
 /// Formulário "Solicitar entrega".
 class DeliveryRequestSheet extends ConsumerStatefulWidget {
-  const DeliveryRequestSheet({super.key, required this.territoryId});
+  const DeliveryRequestSheet({super.key, required this.territoryId, this.pickup, this.description, this.notice});
 
   final String territoryId;
+  final String? pickup;
+  final String? description;
+  final String? notice;
 
   @override
   ConsumerState<DeliveryRequestSheet> createState() => _DeliveryRequestSheetState();
 }
 
 class _DeliveryRequestSheetState extends ConsumerState<DeliveryRequestSheet> {
-  final _pickup = TextEditingController();
+  late final _pickup = TextEditingController(text: widget.pickup);
   final _dropoff = TextEditingController();
-  final _description = TextEditingController();
+  late final _description = TextEditingController(text: widget.description);
   final _fee = TextEditingController();
   String _size = 'Small';
   bool _saving = false;
@@ -313,6 +327,10 @@ class _DeliveryRequestSheetState extends ConsumerState<DeliveryRequestSheet> {
           children: [
             Text(l10n.deliveryNewTitle, style: context.type.cardTitle),
             const SizedBox(height: ArahSpace.md),
+            if (widget.notice case final notice?) ...[
+              ArahNotice(symbol: 'lock', tone: ArahTone.neutral, child: Text(notice, style: context.type.bodySm)),
+              const SizedBox(height: ArahSpace.md),
+            ],
             TextField(
               controller: _pickup,
               enabled: !_saving,

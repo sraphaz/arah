@@ -24,7 +24,7 @@ List<String>? parseNextItems(String text) {
 }
 
 /// "O que vem na próxima rodada?": quem entrou marca o que quer, e todos veem a contagem.
-/// Sem [onVote], fica só para leitura.
+/// Sem [onVote], fica só para leitura; para quem pode votar, isso quer dizer que o voto está sendo salvo.
 class GroupBuyNextItemsVote extends StatelessWidget {
   const GroupBuyNextItemsVote({super.key, required this.groupBuy, required this.vote, this.onVote});
 
@@ -40,6 +40,7 @@ class GroupBuyNextItemsVote extends StatelessWidget {
       GroupBuy(joined: false) => l10n.groupBuyNextItemsJoinFirst,
       _ => l10n.groupBuyNextItemsHint,
     };
+    final saving = onVote == null && groupBuy.joined && groupBuy.isJoinable;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -50,8 +51,8 @@ class GroupBuyNextItemsVote extends StatelessWidget {
           runSpacing: ArahSpace.xs,
           children: [
             for (final option in vote.options)
-              FilterChip(
-                // Cor própria: só para leitura, a contagem continua legível.
+              // RawChip e não FilterChip: sem ação, o FilterChip fica desligado e apaga a contagem de quem só lê.
+              RawChip(
                 label: Text(
                   '${option.name} · ${option.votes}',
                   style: context.type.label.copyWith(color: option.mine ? context.appColors.primary : null),
@@ -61,6 +62,8 @@ class GroupBuyNextItemsVote extends StatelessWidget {
                 // Votar é marcar: o sinal deixa claro o que já está escolhido.
                 showCheckmark: true,
                 checkmarkColor: context.appColors.primary,
+                isEnabled: !saving,
+                tapEnabled: onVote != null,
                 onSelected: onVote == null ? null : (_) => onVote!(vote.toggled(option)),
               ),
           ],

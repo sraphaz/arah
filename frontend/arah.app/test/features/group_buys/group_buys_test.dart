@@ -501,7 +501,7 @@ void main() {
     testWidgets('só os itens que escolhi têm o sinal de marcado', (tester) async {
       await open(tester, _groupBuy(mine: 2, recurrence: GroupBuyRecurrence.weekly, nextItems: vote));
 
-      FilterChip chip(String label) => tester.widget<FilterChip>(find.widgetWithText(FilterChip, label));
+      RawChip chip(String label) => tester.widget<RawChip>(find.widgetWithText(RawChip, label));
       expect((chip('Pão · 2').selected, chip('Pão · 2').showCheckmark), (true, true));
       expect(chip('Mel · 0').selected, isFalse);
       expect(chip('Ovos · 1').selected, isFalse);
@@ -514,7 +514,8 @@ void main() {
       await tester.tap(find.text('Ovos · 1'));
       await tester.pump();
       await tester.pump();
-      // O voto foi salvo, mas a tela ainda não tem a escolha nova.
+      // O voto foi salvo, mas a tela ainda não tem a escolha nova: os itens ficam desligados até lá.
+      expect(tester.widget<RawChip>(find.widgetWithText(RawChip, 'Mel · 0')).isEnabled, isFalse);
       await tester.tap(find.text('Mel · 0'));
       await tester.pump();
       expect(repo.calls.where((c) => c.startsWith('vote')), ['vote:Pão,Ovos']);
@@ -531,6 +532,7 @@ void main() {
         ),
       ));
       await tester.pumpAndSettle();
+      expect(tester.widget<RawChip>(find.widgetWithText(RawChip, 'Mel · 0')).isEnabled, isTrue);
       await tester.tap(find.text('Mel · 0'));
       await tester.pumpAndSettle();
       expect(repo.calls, contains('vote:Pão,Mel,Ovos'));
@@ -556,6 +558,9 @@ void main() {
       final repo = await open(tester, _groupBuy(recurrence: GroupBuyRecurrence.weekly, nextItems: vote));
 
       expect(find.textContaining('Entre na compra para votar.'), findsOneWidget);
+      // Chip desligado apaga o texto: só para leitura, ele não responde ao toque mas continua legível.
+      final mel = tester.widget<RawChip>(find.widgetWithText(RawChip, 'Mel · 0'));
+      expect((mel.isEnabled, mel.tapEnabled), (true, false));
       await tester.tap(find.text('Mel · 0'));
       await tester.pumpAndSettle();
       expect(repo.calls.where((c) => c.startsWith('vote')), isEmpty);

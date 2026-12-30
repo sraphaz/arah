@@ -514,7 +514,8 @@ void main() {
       await tester.tap(find.text('Ovos · 1'));
       await tester.pump();
       await tester.pump();
-      // O voto foi salvo, mas a tela ainda não tem a escolha nova.
+      // O voto foi salvo, mas a tela ainda não tem a escolha nova: os itens ficam desligados até lá.
+      expect(tester.widget<RawChip>(find.widgetWithText(RawChip, 'Mel · 0')).isEnabled, isFalse);
       await tester.tap(find.text('Mel · 0'));
       await tester.pump();
       expect(repo.calls.where((c) => c.startsWith('vote')), ['vote:Pão,Ovos']);
@@ -531,6 +532,7 @@ void main() {
         ),
       ));
       await tester.pumpAndSettle();
+      expect(tester.widget<RawChip>(find.widgetWithText(RawChip, 'Mel · 0')).isEnabled, isTrue);
       await tester.tap(find.text('Mel · 0'));
       await tester.pumpAndSettle();
       expect(repo.calls, contains('vote:Pão,Mel,Ovos'));

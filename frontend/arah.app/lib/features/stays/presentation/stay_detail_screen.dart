@@ -12,6 +12,7 @@ import 'stay_calendar_section.dart';
 import 'stay_listing_sheet.dart';
 import 'stay_map.dart';
 import 'stay_request_journey.dart';
+import 'stay_review.dart';
 import 'stay_widgets.dart';
 import 'stays_providers.dart';
 
@@ -42,6 +43,25 @@ class _StayDetailScreenState extends ConsumerState<StayDetailScreen> {
     }
   }
 
+  Future<void> _toggleFavorite(StayListing l) async {
+    final l10n = AppLocalizations.of(context)!;
+    setState(() => _busy = true);
+    try {
+      await ref.read(staysActionsProvider).setFavorite(l, favorite: !l.isFavorite);
+      if (mounted) showSuccessSnackBar(context, l.isFavorite ? l10n.stayUnsavedMsg : l10n.staySavedMsg);
+    } catch (e) {
+      if (mounted) showErrorSnackBar(context, e is ApiException ? e.userMessage : l10n.stayActionError);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// A nota vem no detalhe e os comentários à parte: puxar a tela relê os dois.
+  Future<void> _refresh() {
+    ref.invalidate(stayReviewsProvider(widget.listingId));
+    return ref.refresh(stayDetailProvider(widget.listingId).future);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -56,7 +76,7 @@ class _StayDetailScreenState extends ConsumerState<StayDetailScreen> {
         ),
       ),
       data: (l) => ArahPageList(
-        onRefresh: () => ref.refresh(stayDetailProvider(widget.listingId).future),
+        onRefresh: _refresh,
         gap: ArahSpace.md,
         children: [
           ArahCard(
@@ -96,6 +116,7 @@ class _StayDetailScreenState extends ConsumerState<StayDetailScreen> {
                           TextSpan(text: stayPrice(context, l.nightlyPriceCents), style: context.type.title),
                           TextSpan(text: ' / ${l10n.stayNight}', style: context.type.caption),
                         ])),
+                        StayLongStayPrices(listing: l),
                         const SizedBox(height: ArahSpace.sm),
                         Wrap(
                           spacing: ArahSpace.xs,
@@ -108,6 +129,10 @@ class _StayDetailScreenState extends ConsumerState<StayDetailScreen> {
                             if (l.minNights > 1) ArahBadge(l10n.stayMinNights('${l.minNights}'), tone: ArahTone.event, symbol: 'bedtime'),
                           ],
                         ),
+                        if (stayInstantRulesText(l10n, l) case final rules?) ...[
+                          const SizedBox(height: ArahSpace.sm),
+                          Text(rules, style: context.type.caption),
+                        ],
                         if (l.description.isNotEmpty) ...[
                           const SizedBox(height: ArahSpace.md),
                           Text(l.description, style: context.type.body),
@@ -134,6 +159,7 @@ class _StayDetailScreenState extends ConsumerState<StayDetailScreen> {
             ArahEyebrow(l10n.stayRules),
             Text(l.houseRules, style: context.type.body),
           ],
+          if (l.rating case final rating?) StayReviewsSection(listingId: l.id, rating: rating),
           StayCalendarSection(listing: l),
           if (l.location case final location?) ...[
             ArahEyebrow(l10n.stayWhere),
@@ -208,6 +234,18 @@ class _StayDetailScreenState extends ConsumerState<StayDetailScreen> {
     return ArahPage(
       title: l10n.serviceHosting,
       actions: [
+        if (loaded != null && !loaded.isHost)
+          IconButton(
+            tooltip: loaded.isFavorite ? l10n.stayUnsave : l10n.staySave,
+            icon: ArahMaterialSymbol(
+              loaded.isFavorite ? 'bookmark' : 'bookmark_border',
+              size: 22,
+              fill: loaded.isFavorite ? 1 : 0,
+              color: loaded.isFavorite ? context.appColors.primary : context.appColors.onSurfaceVariant,
+            ),
+            // Se o detalhe não recarregou, o marcador pode estar velho: só volta com a releitura.
+            onPressed: _busy || async.hasError ? null : () => _toggleFavorite(loaded),
+          ),
         if (loaded != null)
           ContentMoreButton(
             report: ContentReportTarget(kind: 'stay-listing', id: loaded.id, label: l10n.reportStay),

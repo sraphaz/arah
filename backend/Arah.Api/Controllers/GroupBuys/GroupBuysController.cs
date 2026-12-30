@@ -52,7 +52,7 @@ public sealed class GroupBuysController : ControllerBase
         return Ok(new ListGroupBuysResponse(page.Items.Select(i => ToResponse(i, media)).ToList(), page.HasMore));
     }
 
-    /// <summary>Abre uma compra coletiva (só moradores). Prazo entre 1 hora e 180 dias; de 1 a 5 faixas de preço que não sobem.</summary>
+    /// <summary>Abre uma compra coletiva (só moradores). Prazo entre 1 hora e 180 dias; de 1 a 5 faixas de preço que não sobem. Pode se repetir (<c>recurrence</c>).</summary>
     [HttpPost]
     [EnableRateLimiting("write")]
     [ProducesResponseType(typeof(GroupBuyDetailResponse), StatusCodes.Status201Created)]
@@ -63,6 +63,7 @@ public sealed class GroupBuysController : ControllerBase
     {
         var userId = await UserIdAsync(cancellationToken);
         if (userId is null) return Unauthorized();
+        if (ParseRecurrence(request.Recurrence ?? nameof(GroupBuyRecurrence.None)) is not { } recurrence) return UnknownRecurrence();
         var result = await _service.CreateAsync(
             userId.Value,
             new CreateGroupBuyInput(
@@ -72,7 +73,9 @@ public sealed class GroupBuysController : ControllerBase
                 request.Unit ?? string.Empty,
                 request.GoalQuantity,
                 (request.Tiers ?? Array.Empty<GroupBuyTierDto>()).Select(t => new GroupBuyTier(t.MinQuantity, t.PriceCents)).ToList(),
-                request.DeadlineUtc),
+                request.DeadlineUtc,
+                recurrence,
+                request.Pickup),
             cancellationToken);
         if (!result.IsSuccess) return Failure(result.Error!.Value, result.Message);
         return CreatedAtAction(nameof(Get), new { groupBuyId = result.Value!.Summary.GroupBuy.Id }, await DetailAsync(result.Value!, cancellationToken));
@@ -106,7 +109,85 @@ public sealed class GroupBuysController : ControllerBase
     public Task<ActionResult<GroupBuyDetailResponse>> Leave(Guid groupBuyId, CancellationToken cancellationToken) =>
         RunAsync((userId, ct) => _service.LeaveAsync(userId, groupBuyId, ct), cancellationToken);
 
-    /// <summary>Fecha a compra (quem organizou); quem entrou é avisado com o preço da faixa alcançada.</summary>
+    /// <summary>Muda ou para a repetição (quem organizou), com a rodada aberta. 409 se ela já fechou.</summary>
+    [HttpPut("{groupBuyId:guid}/recurrence")]
+    [EnableRateLimiting("write")]
+    [ProducesResponseType(typeof(GroupBuyDetailResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<GroupBuyDetailResponse>> SetRecurrence(
+        Guid groupBuyId,
+        [FromBody] SetGroupBuyRecurrenceRequest request,
+        CancellationToken cancellationToken) =>
+        ParseRecurrence(request.Recurrence) is { } recurrence
+            ? await RunAsync((userId, ct) => _service.SetRecurrenceAsync(userId, groupBuyId, recurrence, ct), cancellationToken)
+            : UnknownRecurrence();
+
+    /// <summary>
+    /// Diz onde e quando retirar (quem organizou), com a compra aberta ou fechada; vazio tira. Se ela já fechou, quem
+    /// entrou é avisado. 409 se foi cancelada.
+    /// </summary>
+    [HttpPut("{groupBuyId:guid}/pickup")]
+    [EnableRateLimiting("write")]
+    [ProducesResponseType(typeof(GroupBuyDetailResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public Task<ActionResult<GroupBuyDetailResponse>> SetPickup(
+        Guid groupBuyId,
+        [FromBody] SetGroupBuyPickupRequest request,
+        CancellationToken cancellationToken) =>
+        RunAsync((userId, ct) => _service.SetPickupAsync(userId, groupBuyId, request.Pickup, ct), cancellationToken);
+
+    /// <summary>
+    /// Diz o que pode vir na próxima rodada, para quem entrou votar (quem organizou): de 2 a 10 itens, ou nenhum para
+    /// tirar a votação. 409 se a rodada já fechou ou se a compra não se repete.
+    /// </summary>
+    [HttpPut("{groupBuyId:guid}/next-items")]
+    [EnableRateLimiting("write")]
+    [ProducesResponseType(typeof(GroupBuyDetailResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<GroupBuyDetailResponse>> SetNextItems(
+        Guid groupBuyId,
+        [FromBody] GroupBuyItemsRequest request,
+        CancellationToken cancellationToken) =>
+        request.Items is { } items
+            ? await RunAsync((userId, ct) => _service.SetNextItemsAsync(userId, groupBuyId, items, ct), cancellationToken)
+            : MissingItems();
+
+    /// <summary>
+    /// Escolhe o que quer na próxima rodada, entre as opções (quem entrou). Vale a última escolha; lista vazia tira o
+    /// voto. 409 se a compra fechou, passou do prazo ou não tem votação.
+    /// </summary>
+    [HttpPut("{groupBuyId:guid}/next-items/vote")]
+    [EnableRateLimiting("write")]
+    [ProducesResponseType(typeof(GroupBuyDetailResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<GroupBuyDetailResponse>> VoteNextItems(
+        Guid groupBuyId,
+        [FromBody] GroupBuyItemsRequest request,
+        CancellationToken cancellationToken) =>
+        request.Items is { } items
+            ? await RunAsync((userId, ct) => _service.VoteNextItemsAsync(userId, groupBuyId, items, ct), cancellationToken)
+            : MissingItems();
+
+    /// <summary>
+    /// Fecha a compra (quem organizou); quem entrou é avisado com o preço da faixa alcançada. Se ela se repete, a
+    /// próxima rodada abre junto e vem em <c>nextRoundId</c>.
+    /// </summary>
     [HttpPost("{groupBuyId:guid}/confirm")]
     [EnableRateLimiting("write")]
     [ProducesResponseType(typeof(GroupBuyDetailResponse), StatusCodes.Status200OK)]
@@ -151,6 +232,20 @@ public sealed class GroupBuysController : ControllerBase
         _ => BadRequest(new { error = message })
     };
 
+    private static GroupBuyRecurrence? ParseRecurrence(string? value) =>
+        Enum.TryParse<GroupBuyRecurrence>(value, ignoreCase: true, out var recurrence) && Enum.IsDefined(recurrence) ? recurrence : null;
+
+    private ActionResult UnknownRecurrence() =>
+        BadRequest(new { error = $"recurrence must be one of: {string.Join(", ", Enum.GetNames<GroupBuyRecurrence>())}." });
+
+    private ActionResult MissingItems() => BadRequest(new { error = "items is required." });
+
+    private static GroupBuyNextItemsResponse? NextItems(GroupBuyNextItems? vote) => vote is null
+        ? null
+        : new GroupBuyNextItemsResponse(
+            vote.Options.Select(o => new GroupBuyNextItemResponse(o.Name, o.Votes, vote.Mine.Contains(o.Name, StringComparer.OrdinalIgnoreCase))).ToList(),
+            vote.VoterCount);
+
     private static GroupBuyTierDto? Tier(GroupBuyTier? tier) => tier is null ? null : new GroupBuyTierDto(tier.MinQuantity, tier.PriceCents);
 
     private async Task<GroupBuyDetailResponse> DetailAsync(GroupBuyDetail detail, CancellationToken cancellationToken) =>
@@ -164,7 +259,8 @@ public sealed class GroupBuysController : ControllerBase
             g.Tiers.Select(t => new GroupBuyTierDto(t.MinQuantity, t.PriceCents)).ToList(),
             g.DeadlineUtc, g.Status.ToString(), new GroupBuyPersonResponse(g.OrganizerUserId, s.OrganizerDisplayName),
             s.TotalQuantity, s.ParticipantCount, Tier(s.ReachedTier), Tier(s.NextTier), s.IsOrganizer, s.MyQuantity,
-            s.IsJoinable, s.ParticipantNames, g.CreatedAtUtc, MediaItemResponse.For(media, g.Id));
+            s.IsJoinable, s.ParticipantNames, g.CreatedAtUtc, MediaItemResponse.For(media, g.Id),
+            g.Recurrence.ToString(), g.NextRoundId, g.Items, NextItems(s.NextItems), s.Pickup);
     }
 
     private static GroupBuyDetailResponse ToResponse(GroupBuyDetail d, IReadOnlyDictionary<Guid, IReadOnlyList<EntityMediaItem>> media) => new(

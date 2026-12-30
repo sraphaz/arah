@@ -43,12 +43,13 @@ class EventsRepository {
     );
   }
 
-  /// POST events/participate — status: INTERESTED | CONFIRMED
-  Future<void> participate({required String eventId, required String status}) async {
+  /// POST events/participate — status: INTERESTED | CONFIRMED. Numa feira de trocas, [bringing] é o que a
+  /// pessoa vai levar (null mantém o que ela já disse, vazio apaga).
+  Future<void> participate({required String eventId, required String status, String? bringing}) async {
     await _client.post(
       'events',
       'participate',
-      body: {'eventId': eventId, 'status': status},
+      body: {'eventId': eventId, 'status': status, if (bringing != null) 'bringing': bringing},
     );
   }
 
@@ -65,6 +66,7 @@ class EventsRepository {
     String? locationLabel,
     String? coverMediaId,
     List<String> additionalMediaIds = const [],
+    bool tradeFair = false,
   }) async {
     final response = await _client.post(
       'events',
@@ -80,6 +82,7 @@ class EventsRepository {
         if (locationLabel != null && locationLabel.isNotEmpty) 'locationLabel': locationLabel,
         if (coverMediaId != null) 'coverMediaId': coverMediaId,
         if (additionalMediaIds.isNotEmpty) 'additionalMediaIds': additionalMediaIds,
+        if (tradeFair) 'kind': 'TradeFair',
       },
     );
     final data = response.data;
@@ -87,6 +90,14 @@ class EventsRepository {
       return EventItem.fromJson(data);
     }
     throw ApiException('Resposta inválida ao criar evento.', statusCode: response.statusCode);
+  }
+
+  /// GET events-v1/trade-fairs — as próximas feiras de trocas do território.
+  Future<List<EventItem>> tradeFairs(String territoryId) async {
+    final response = await _client.get('events-v1', 'trade-fairs', queryParameters: {'territoryId': territoryId});
+    final data = response.data;
+    if (data is! List) return const [];
+    return data.whereType<Map<String, dynamic>>().map(EventItem.fromV1Json).toList();
   }
 
   /// GET events-v1/{id}/participants — confirmados e interessados.

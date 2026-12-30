@@ -27,6 +27,7 @@ public sealed class WalletNotificationHandler : IEventHandler<WalletNotification
         return e.Kind switch
         {
             WalletNotificationKind.Credited => ("wallet.credited", $"Você ganhou {value}", $"Crédito comunitário dado por {e.FromName}{note}."),
+            WalletNotificationKind.FundAllocated => ("wallet.fund", $"Você recebeu {value} da caixa comum", $"{e.FromName} liberou o apoio{note}."),
             _ => ("wallet.received", $"Você recebeu {value}", $"{e.FromName} enviou {e.CurrencyName}{note}.")
         };
     }

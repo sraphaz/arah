@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:arah_app/core/design_system.dart';
 import 'package:arah_app/core/network/api_exception.dart';
 import 'package:arah_app/core/providers/territory_provider.dart';
 import 'package:arah_app/features/membership/data/models/membership_info.dart';
@@ -6,6 +9,7 @@ import 'package:arah_app/features/notifications/data/models/notification_item.da
 import 'package:arah_app/features/stays/data/stay.dart';
 import 'package:arah_app/features/stays/data/stays_repository.dart';
 import 'package:arah_app/features/stays/presentation/stay_calendar_section.dart';
+import 'package:arah_app/features/stays/presentation/stay_detail_screen.dart';
 import 'package:arah_app/features/stays/presentation/stay_listing_sheet.dart';
 import 'package:arah_app/features/stays/presentation/stay_map.dart';
 import 'package:arah_app/features/stays/presentation/stay_place_picker.dart';
@@ -49,6 +53,11 @@ StayListing _listing({
   bool instant = false,
   StayLocation? location,
   Set<StayAmenity> amenities = const {},
+  bool favorite = false,
+  StayRating? rating,
+  int? weekPrice,
+  int? monthPrice,
+  StayInstantRules rules = const StayInstantRules(),
 }) =>
     StayListing(
       id: 'l1',
@@ -68,9 +77,22 @@ StayListing _listing({
       instantBook: instant,
       location: location,
       amenities: amenities,
+      isFavorite: favorite,
+      rating: rating,
+      weekPriceCents: weekPrice,
+      monthPriceCents: monthPrice,
+      instantRules: rules,
     );
 
-StayRequest _request({bool host = false, String status = 'Pending', bool canCheckIn = false, String? instructions, StayLocation? location}) => StayRequest(
+StayRequest _request({
+  bool host = false,
+  String status = 'Pending',
+  bool canCheckIn = false,
+  bool canReview = false,
+  String? instructions,
+  StayLocation? location,
+}) =>
+    StayRequest(
       id: 'r1',
       listingId: 'l1',
       territoryId: 't1',
@@ -90,6 +112,7 @@ StayRequest _request({bool host = false, String status = 'Pending', bool canChec
       totalCents: 54000,
       status: status,
       canCheckIn: canCheckIn,
+      canReview: canReview,
       checkInInstructions: instructions,
       location: location,
     );
@@ -107,6 +130,46 @@ class _FakeRepo implements StaysRepository {
   final areas = <StayArea>[];
   final searches = <StaySearch>[];
   Set<StayAmenity>? savedAmenities;
+
+  /// Os preços de semana e de mês do último anúncio salvo.
+  (int?, int?)? savedLongStay;
+
+  /// As regras da reserva automática do último anúncio salvo: noites, antecedência e identidade.
+  (int?, int?, bool?)? savedRules;
+  final favoriteIds = <String>{};
+  ApiException? favoriteError;
+
+  /// Com [favoriteError]: a API gravou e só a resposta se perdeu.
+  bool favoriteReplyLost = false;
+
+  /// A leitura do detalhe falha enquanto houver um erro aqui.
+  ApiException? detailError;
+
+  final reviewList = <StayReview>[];
+  ApiException? reviewError;
+
+  @override
+  Future<StayPage<StayReview>> reviews(String listingId, {int page = 1}) async => StayPage(items: reviewList);
+
+  @override
+  Future<void> review(String requestId, {required int rating, String? comment}) async {
+    calls.add('review:$requestId:$rating:$comment');
+    if (reviewError case final error?) throw error;
+  }
+
+  /// Segura a leitura do detalhe enquanto não completa.
+  Completer<void>? slowDetail;
+
+  @override
+  Future<StayPage<StayListing>> favorites(String territoryId, {int page = 1}) async =>
+      StayPage(items: listings.where((l) => favoriteIds.contains(l.id)).toList());
+
+  @override
+  Future<void> setFavorite(String id, {required bool favorite}) async {
+    calls.add('favorite:$id:$favorite');
+    if (favoriteError == null || favoriteReplyLost) favorite ? favoriteIds.add(id) : favoriteIds.remove(id);
+    if (favoriteError case final error?) throw error;
+  }
 
   @override
   Future<StayListing> setLocation(String id, StayLocation point) async {
@@ -141,7 +204,9 @@ class _FakeRepo implements StaysRepository {
   @override
   Future<StayListing> get(String id) async {
     calls.add('get:$id');
-    return listings.first;
+    await slowDetail?.future;
+    if (detailError case final error?) throw error;
+    return favoriteIds.contains(id) ? _listing(favorite: true) : listings.first;
   }
 
   @override
@@ -193,8 +258,15 @@ class _FakeRepo implements StaysRepository {
     bool instantBook = false,
     String? checkInInstructions,
     Set<StayAmenity>? amenities,
+    int? weekPriceCents,
+    int? monthPriceCents,
+    int? instantMaxNights,
+    int? instantMinNoticeDays,
+    bool? instantVerifiedOnly,
   }) async {
     savedAmenities = amenities;
+    savedRules = (instantMaxNights, instantMinNoticeDays, instantVerifiedOnly);
+    savedLongStay = (weekPriceCents, monthPriceCents);
     calls.add('save:$title:${kind.api}:$maxGuests:$nightlyPriceCents:$minNights:$cleaningFeeCents:$instantBook');
     return _listing(host: true);
   }
@@ -688,6 +760,389 @@ void main() {
       await tester.pumpWidget(card(_request(host: true, status: 'Accepted', location: exact)));
       await tester.pumpAndSettle();
       expect(find.byType(StayLocationMap), findsNothing);
+    });
+  });
+
+  group('AC-F18-22: hospedagens salvas', () {
+    Future<void> openDetail(WidgetTester tester, _FakeRepo repo) async {
+      await tester.pumpWidget(_app(repo, const StayDetailScreen(listingId: 'l1')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('salvar e tirar no detalhe, com o marcador acompanhando', (tester) async {
+      final repo = _FakeRepo(listings: [_listing()]);
+      await openDetail(tester, repo);
+
+      await tester.tap(find.byTooltip('Salvar hospedagem'));
+      await tester.pumpAndSettle();
+      expect(repo.favoriteIds, {'l1'});
+
+      await tester.tap(find.byTooltip('Tirar das salvas'));
+      await tester.pumpAndSettle();
+      expect(repo.favoriteIds, isEmpty);
+      expect(find.byTooltip('Salvar hospedagem'), findsOneWidget);
+    });
+
+    testWidgets('se não der para salvar, o marcador fica como estava', (tester) async {
+      final repo = _FakeRepo(listings: [_listing()])..favoriteError = ApiException('HTTP 500', statusCode: 500);
+      await openDetail(tester, repo);
+      await tester.tap(find.byTooltip('Salvar hospedagem'));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Salvar hospedagem'), findsOneWidget);
+      expect(find.byType(SnackBar), findsOneWidget);
+    });
+
+    testWidgets('com a resposta perdida, o marcador mostra o que ficou gravado', (tester) async {
+      final repo = _FakeRepo(listings: [_listing()])
+        ..favoriteError = ApiException('sem resposta')
+        ..favoriteReplyLost = true;
+      await openDetail(tester, repo);
+      await tester.tap(find.byTooltip('Salvar hospedagem'));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Tirar das salvas'), findsOneWidget);
+    });
+
+    testWidgets('dois toques com o detalhe demorando salvam uma vez só', (tester) async {
+      final repo = _FakeRepo(listings: [_listing()]);
+      await openDetail(tester, repo);
+      repo.slowDetail = Completer<void>();
+      for (var tap = 0; tap < 2; tap++) {
+        await tester.tap(find.byTooltip('Salvar hospedagem'));
+        await tester.pump();
+      }
+      repo.slowDetail!.complete();
+      await tester.pumpAndSettle();
+      expect(repo.calls.where((c) => c.startsWith('favorite:')), ['favorite:l1:true']);
+      expect(find.byTooltip('Tirar das salvas'), findsOneWidget);
+    });
+
+    testWidgets('salva mas sem reler o detalhe, o marcador fica desligado até a tela recarregar', (tester) async {
+      final repo = _FakeRepo(listings: [_listing()]);
+      await openDetail(tester, repo);
+      repo.detailError = ApiException('HTTP 500', statusCode: 500);
+      await tester.tap(find.byTooltip('Salvar hospedagem'));
+      await tester.pumpAndSettle();
+      expect(repo.favoriteIds, {'l1'});
+      await tester.tap(find.byTooltip('Salvar hospedagem'), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(repo.calls.where((c) => c.startsWith('favorite:')), ['favorite:l1:true']);
+
+      repo.detailError = null;
+      await tester.tap(find.text('Tentar de novo'));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Tirar das salvas'), findsOneWidget);
+    });
+
+    testWidgets('quem hospeda não salva a própria', (tester) async {
+      await openDetail(tester, _FakeRepo(listings: [_listing(host: true)]));
+      expect(find.byTooltip('Salvar hospedagem'), findsNothing);
+    });
+
+    testWidgets('Salvas mostra só as salvas, sem a busca nem o mapa', (tester) async {
+      final repo = _FakeRepo(listings: [_listing()]);
+      await tester.pumpWidget(_app(repo, const StaysScreen()));
+      await tester.pumpAndSettle();
+      expect(find.text('Casa caiçara à beira-mar'), findsOneWidget);
+
+      await tester.tap(find.text('Salvas'));
+      await tester.pumpAndSettle();
+      expect(find.text('Nenhuma hospedagem salva'), findsOneWidget);
+      expect(find.text('Quando e quantas pessoas?'), findsNothing);
+      expect(find.text('Mapa'), findsNothing);
+
+      repo.favoriteIds.add('l1');
+      await tester.tap(find.text('Salvas'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Salvas'));
+      await tester.pumpAndSettle();
+      expect(find.text('Casa caiçara à beira-mar'), findsOneWidget);
+    });
+  });
+
+  group('AC-F18-24: avaliações', () {
+    Future<void> openCard(WidgetTester tester, _FakeRepo repo, StayRequest request) async {
+      await tester.pumpWidget(_app(repo, Scaffold(body: SingleChildScrollView(child: StayRequestCard(request: request)))));
+      await tester.pumpAndSettle();
+    }
+
+    test('nota, avaliação e o que dá para avaliar vêm da API', () {
+      final rating = StayRating.fromJson({'average': 4.5, 'count': 2})!;
+      expect((rating.average, rating.count), (4.5, 2));
+      expect(StayRating.fromJson(null), isNull);
+      final review = StayReview.fromJson({
+        'id': 'v1',
+        'author': {'userId': 'u3', 'displayName': 'Ana'},
+        'rating': 4,
+        'comment': null,
+        'createdAtUtc': '2026-12-20T10:00:00Z',
+      })!;
+      expect((review.authorName, review.rating, review.comment), ('Ana', 4, null));
+      expect(StayReview.fromJson({'rating': 4}), isNull);
+    });
+
+    test('estadia já avaliada é explicada em português', () {
+      final error = ApiException('HTTP 409', statusCode: 409, serverError: 'You already reviewed this stay.');
+      expect(error.userMessage, 'Você já avaliou esta estadia.');
+    });
+
+    testWidgets('quem se hospedou avalia com estrelas e comentário', (tester) async {
+      final repo = _FakeRepo();
+      await openCard(tester, repo, _request(status: 'Accepted', canReview: true));
+      await tester.tap(find.text('Avaliar'));
+      await tester.pumpAndSettle();
+
+      // Sem estrelas, não envia.
+      await tester.tap(find.text('Enviar avaliação'));
+      await tester.pumpAndSettle();
+      expect(repo.calls.where((c) => c.startsWith('review:')), isEmpty);
+
+      await tester.tap(find.byTooltip('4 estrelas'));
+      await tester.enterText(find.byType(TextField), ' Casa limpa ');
+      await tester.pump();
+      await tester.tap(find.text('Enviar avaliação'));
+      await tester.pumpAndSettle();
+      expect(repo.calls, contains('review:r1:4: Casa limpa '));
+      expect(find.text('Como foi?'), findsNothing);
+      expect(find.text('Avaliação enviada. Obrigado!'), findsOneWidget);
+    });
+
+    testWidgets('se o envio falha, o que a pessoa escreveu continua ali', (tester) async {
+      final repo = _FakeRepo()..reviewError = ApiException('HTTP 500', statusCode: 500);
+      await openCard(tester, repo, _request(status: 'Accepted', canReview: true));
+      await tester.tap(find.text('Avaliar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('5 estrelas'));
+      await tester.enterText(find.byType(TextField), 'Voltaria');
+      await tester.pump();
+      await tester.tap(find.text('Enviar avaliação'));
+      await tester.pumpAndSettle();
+      expect(find.text('Como foi?'), findsOneWidget);
+      expect(find.text('Voltaria'), findsOneWidget);
+      expect(find.byType(SnackBar), findsNothing);
+      expect(find.byType(ArahNotice), findsOneWidget);
+    });
+
+    testWidgets('sem a API liberar, não há como avaliar', (tester) async {
+      await openCard(tester, _FakeRepo(), _request(status: 'Accepted'));
+      expect(find.text('Avaliar'), findsNothing);
+    });
+
+    testWidgets('o detalhe mostra a nota e os comentários; sem avaliação, nada', (tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final repo = _FakeRepo(listings: [_listing(rating: const StayRating(average: 4.5, count: 2))])
+        ..reviewList.add(StayReview(id: 'v1', authorName: 'Ana Ribeiro', rating: 5, comment: 'Acordei com o mar.', createdAt: DateTime.now()));
+      await tester.pumpWidget(_app(repo, const StayDetailScreen(listingId: 'l1')));
+      await tester.pumpAndSettle();
+      expect(find.text('4,5 · 2 avaliações'), findsOneWidget);
+      expect(find.text('Acordei com o mar.'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(_app(_FakeRepo(listings: [_listing()]), const StayDetailScreen(listingId: 'l1')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('avaliações'), findsNothing);
+    });
+
+    testWidgets('puxar o detalhe relê também os comentários', (tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final repo = _FakeRepo(listings: [_listing(rating: const StayRating(average: 5, count: 1))])
+        ..reviewList.add(StayReview(id: 'v1', authorName: 'Ana Ribeiro', rating: 5, comment: 'Acordei com o mar.', createdAt: DateTime.now()));
+      await tester.pumpWidget(_app(repo, const StayDetailScreen(listingId: 'l1')));
+      await tester.pumpAndSettle();
+
+      repo.reviewList.insert(0, StayReview(id: 'v2', authorName: 'Bruno Sá', rating: 4, comment: 'Leve repelente.', createdAt: DateTime.now()));
+      unawaited(tester.widget<RefreshIndicator>(find.byType(RefreshIndicator)).onRefresh());
+      await tester.pumpAndSettle();
+      expect(find.text('Leve repelente.'), findsOneWidget);
+    });
+
+    testWidgets('a nota aparece na lista', (tester) async {
+      final repo = _FakeRepo(listings: [_listing(rating: const StayRating(average: 5, count: 1))]);
+      await tester.pumpWidget(_app(repo, const StaysScreen()));
+      await tester.pumpAndSettle();
+      expect(find.text('5,0 · 1 avaliação'), findsOneWidget);
+    });
+  });
+
+  group('AC-F18-28: regras da reserva automática', () {
+    void tallScreen(WidgetTester tester) {
+      tester.view.physicalSize = const Size(1080, 2600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+    }
+
+    const rules = StayInstantRules(maxNights: 5, minNoticeDays: 3);
+
+    test('o pedido precisa cumprir todas as regras', () {
+      final listing = _listing(instant: true, rules: rules);
+      expect(listing.approvalFor(nights: 5, noticeDays: 3), StayApproval.instant);
+      expect(listing.approvalFor(nights: 6, noticeDays: 3), StayApproval.byHost);
+      expect(listing.approvalFor(nights: 5, noticeDays: 2), StayApproval.byHost);
+      expect(_listing(rules: rules).approvalFor(nights: 1, noticeDays: 30), StayApproval.byHost);
+      expect(_listing(instant: true).approvalFor(nights: 60, noticeDays: -1), StayApproval.instant);
+      const verified = StayInstantRules(verifiedOnly: true);
+      expect(_listing(instant: true, rules: verified).approvalFor(nights: 1, noticeDays: 0), StayApproval.instantIfVerified);
+      final fromApi = StayListing.fromJson({'id': 'l1', 'instantMaxNights': 5, 'instantVerifiedGuestsOnly': true})!.instantRules;
+      expect((fromApi.maxNights, fromApi.minNoticeDays, fromApi.verifiedOnly), (5, null, true));
+    });
+
+    testWidgets('o detalhe diz para quem a reserva é automática', (tester) async {
+      tallScreen(tester);
+      await tester.pumpWidget(_app(_FakeRepo(listings: [_listing(instant: true, rules: rules)]), const StayDetailScreen(listingId: 'l1')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('estadias de até 5 noites · pedidos com pelo menos 3 dias de antecedência.'), findsOneWidget);
+    });
+
+    testWidgets('fora das regras, a reserva avisa que espera a resposta', (tester) async {
+      final listing = _listing(instant: true, minNights: 6, rules: rules);
+      await tester.pumpWidget(_app(_FakeRepo(), StayRequestJourney(listing: listing, today: DateTime(2027, 6, 1))));
+      await tester.pumpAndSettle();
+      for (var step = 0; step < 2; step++) {
+        await tester.tap(find.text('Continuar'));
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('Enviar pedido'), findsOneWidget);
+      expect(find.textContaining('fora das regras da reserva automática'), findsOneWidget);
+    });
+
+    Future<void> openForm(WidgetTester tester, _FakeRepo repo, StayListing listing) async {
+      tallScreen(tester);
+      await tester.pumpWidget(_app(repo, Scaffold(body: StayListingSheet(territoryId: 't1', listing: listing))));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> save(WidgetTester tester) async {
+      await tester.ensureVisible(find.text('Salvar alterações'));
+      await tester.tap(find.text('Salvar alterações'));
+      await tester.pumpAndSettle();
+    }
+
+    final nights = find.widgetWithText(TextField, 'Até quantas noites (opcional)');
+    final notice = find.widgetWithText(TextField, 'Dias de antecedência (opcional)');
+
+    testWidgets('ao editar, só manda a regra que mudou', (tester) async {
+      final repo = _FakeRepo();
+      await openForm(tester, repo, _listing(host: true, instant: true, rules: rules));
+      await tester.enterText(nights, '');
+      await tester.tap(find.text('Só para quem tem a identidade verificada'));
+      await tester.pumpAndSettle();
+      await save(tester);
+      expect(repo.savedRules, (0, null, true));
+    });
+
+    testWidgets('sem reserva automática, as regras não aparecem nem mudam', (tester) async {
+      final repo = _FakeRepo();
+      await openForm(tester, repo, _listing(host: true, rules: rules));
+      expect(nights, findsNothing);
+      await save(tester);
+      expect(repo.savedRules, (null, null, null));
+    });
+
+    testWidgets('regra fora do limite não é salva', (tester) async {
+      final repo = _FakeRepo();
+      await openForm(tester, repo, _listing(host: true, instant: true));
+      await tester.enterText(notice, '400');
+      await save(tester);
+      expect(repo.savedRules, isNull);
+      expect(find.textContaining('de 1 a 180 dias'), findsOneWidget);
+    });
+  });
+
+  group('AC-F18-26: preço para semana e mês', () {
+    void tallScreen(WidgetTester tester) {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+    }
+
+    Finder field(String label) => find.widgetWithText(TextField, label);
+    const week = 'Preço por noite, 7 noites ou mais (opcional)';
+    const month = 'Preço por noite, 28 noites ou mais (opcional)';
+
+    Future<void> openForm(WidgetTester tester, _FakeRepo repo, {StayListing? listing}) async {
+      tallScreen(tester);
+      await tester.pumpWidget(_app(repo, Scaffold(body: StayListingSheet(territoryId: 't1', listing: listing))));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> save(WidgetTester tester) async {
+      final button = find.text('Salvar alterações');
+      await tester.ensureVisible(button);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+    }
+
+    test('o total usa o menor preço que se aplica', () {
+      final listing = _listing(weekPrice: 15000, monthPrice: 11000, cleaning: 6000);
+      expect(listing.totalFor(6), 6 * 18000 + 6000);
+      expect(listing.totalFor(7), 7 * 15000 + 6000);
+      expect(listing.totalFor(28), 28 * 11000 + 6000);
+      expect(_listing(weekPrice: 20000).totalFor(7), 7 * 18000);
+      expect(StayListing.fromJson({'id': 'l1', 'weekNightlyPriceCents': 15000})!.weekPriceCents, 15000);
+      expect(StayListing.fromJson({'id': 'l1', 'weekNightlyPriceCents': null})!.weekPriceCents, isNull);
+    });
+
+    testWidgets('o detalhe mostra os preços', (tester) async {
+      tallScreen(tester);
+      await tester.pumpWidget(_app(_FakeRepo(listings: [_listing(weekPrice: 15000)]), const StayDetailScreen(listingId: 'l1')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('a partir de 7 noites'), findsOneWidget);
+      expect(find.textContaining('a partir de 28 noites'), findsNothing);
+    });
+
+    testWidgets('preço de mês que nunca vale não é anunciado', (tester) async {
+      tallScreen(tester);
+      final repo = _FakeRepo(listings: [_listing(weekPrice: 15000, monthPrice: 16000)]);
+      await tester.pumpWidget(_app(repo, const StayDetailScreen(listingId: 'l1')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('a partir de 7 noites'), findsOneWidget);
+      expect(find.textContaining('a partir de 28 noites'), findsNothing);
+    });
+
+    testWidgets('a reserva de uma semana entra com o preço da semana', (tester) async {
+      final listing = _listing(minNights: 7, weekPrice: 15000);
+      await tester.pumpWidget(_app(_FakeRepo(), StayRequestJourney(listing: listing, today: DateTime(2027, 6, 1))));
+      await tester.pumpAndSettle();
+      for (var step = 0; step < 2; step++) {
+        await tester.tap(find.text('Continuar'));
+        await tester.pumpAndSettle();
+      }
+      expect(find.textContaining(RegExp(r'^7 × R\$\s150$')), findsOneWidget);
+      expect(find.textContaining(RegExp(r'^R\$\s1\.050$')), findsOneWidget);
+    });
+
+    testWidgets('ao editar, só manda o preço que mudou, e campo vazio tira', (tester) async {
+      final repo = _FakeRepo();
+      final listing = _listing(host: true, weekPrice: 15000, monthPrice: 11000);
+      await openForm(tester, repo, listing: listing);
+      await save(tester);
+      expect(repo.savedLongStay, (null, null));
+
+      await tester.pumpWidget(const SizedBox());
+      await openForm(tester, repo, listing: listing);
+      await tester.enterText(field(week), '140');
+      await tester.enterText(field(month), '');
+      await save(tester);
+      expect(repo.savedLongStay, (14000, 0));
+    });
+
+    testWidgets('com a diária já abaixo do preço de semana, dá para editar o resto', (tester) async {
+      final repo = _FakeRepo();
+      await openForm(tester, repo, listing: _listing(host: true, weekPrice: 20000));
+      await save(tester);
+      expect(repo.savedLongStay, (null, null));
+    });
+
+    testWidgets('preço de semana maior que a diária não é salvo', (tester) async {
+      final repo = _FakeRepo();
+      await openForm(tester, repo, listing: _listing(host: true));
+      await tester.enterText(field(week), '180');
+      await save(tester);
+      expect(repo.savedLongStay, isNull);
+      expect(find.textContaining('precisa ser menor'), findsOneWidget);
     });
   });
 

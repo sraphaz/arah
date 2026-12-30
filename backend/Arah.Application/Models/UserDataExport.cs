@@ -31,6 +31,8 @@ public sealed record CommunityExportData
     public IReadOnlyList<GroupBuyExportData> GroupBuys { get; init; } = Array.Empty<GroupBuyExportData>();
     public IReadOnlyList<StayListingExportData> StayListings { get; init; } = Array.Empty<StayListingExportData>();
     public IReadOnlyList<StayRequestExportData> StayRequests { get; init; } = Array.Empty<StayRequestExportData>();
+    public IReadOnlyList<StayFavoriteExportData> StayFavorites { get; init; } = Array.Empty<StayFavoriteExportData>();
+    public IReadOnlyList<StayReviewExportData> StayReviews { get; init; } = Array.Empty<StayReviewExportData>();
     public IReadOnlyList<CourierExportData> CourierProfiles { get; init; } = Array.Empty<CourierExportData>();
     public IReadOnlyList<DeliveryExportData> Deliveries { get; init; } = Array.Empty<DeliveryExportData>();
 
@@ -91,13 +93,21 @@ public sealed record DemandOfferExportData(
 
 public sealed record GroupBuyExportData(
     Guid Id, Guid TerritoryId, string Role, string Title, string Description, string Unit, int GoalQuantity,
-    int? MyQuantity, string Status, DateTime DeadlineUtc, DateTime CreatedAtUtc);
+    int? MyQuantity, string Status, DateTime DeadlineUtc, DateTime CreatedAtUtc, string Recurrence,
+    IReadOnlyList<string> Items, IReadOnlyList<string> NextItemOptions, IReadOnlyList<string> MyNextItemVotes, string? Pickup);
 
 public sealed record StayListingExportData(
     Guid Id, Guid TerritoryId, string Title, string Description, string Kind, long NightlyPriceCents,
     string HouseRules, string CheckInInstructions, string Status, DateTime CreatedAtUtc,
     IReadOnlyList<StayBlockExportData> Blocks, double? Latitude, double? Longitude, int? RegionRadiusMeters,
-    double? RegionLatitude, double? RegionLongitude, IReadOnlyList<string> Amenities);
+    double? RegionLatitude, double? RegionLongitude, IReadOnlyList<string> Amenities,
+    long? WeekNightlyPriceCents, long? MonthNightlyPriceCents);
+
+/// <summary>Hospedagem que a pessoa marcou como favorita.</summary>
+public sealed record StayFavoriteExportData(Guid ListingId, DateTime CreatedAtUtc);
+
+/// <summary>Avaliação que a pessoa escreveu de uma estadia.</summary>
+public sealed record StayReviewExportData(Guid RequestId, Guid ListingId, int Rating, string? Comment, DateTime CreatedAtUtc);
 
 /// <summary>Período que a pessoa bloqueou na agenda; <c>To</c> é o primeiro dia livre.</summary>
 public sealed record StayBlockExportData(DateOnly From, DateOnly To, DateTime CreatedAtUtc);
@@ -155,6 +165,7 @@ public sealed record EventExportData
     public string? Description { get; init; }
     public DateTime StartsAtUtc { get; init; }
     public DateTime? EndsAtUtc { get; init; }
+    public string Kind { get; init; } = string.Empty;
     public DateTime CreatedAtUtc { get; init; }
 }
 
@@ -162,6 +173,7 @@ public sealed record EventParticipationExportData
 {
     public Guid EventId { get; init; }
     public string Status { get; init; } = string.Empty;
+    public string? Bringing { get; init; }
     public DateTime CreatedAtUtc { get; init; }
     public DateTime UpdatedAtUtc { get; init; }
 }

@@ -69,7 +69,7 @@ O **BFF** expõe tudo sob `/api/v2/journeys/<jornada>/<path>` e faz proxy para a
 | **Group-buys** (compra coletiva) | ✅ | ✅ | ✅ | App: rodadas com meta e faixas, entrar, fechar, cancelar. |
 | **Stays** (hospedagem) | ✅ | ✅ | ✅ | App: anunciar, reservar em três passos, aceitar, check-in e check-out. |
 | **Deliveries** (entregas entre vizinhos) | ✅ | ✅ | ✅ | App: entregadores, pedir, aceitar, retirar, entregar. |
-| **Community-wallet** (carteira territorial) | ✅ | ✅ | ✅ | App: saldo, enviar, receber por QR, créditos da curadoria e ajustes da moeda. |
+| **Community-wallet** (carteira territorial) | ✅ | ✅ | ✅ | App: saldo, enviar, receber por QR, créditos da curadoria, caixa comum e ajustes da moeda. |
 | **Wellness** (bem-estar) | ✅ | ✅ | ✅ | App: espaços, serviços, horários, agendar e pagar, avaliações. |
 | **Admin** (seed, cache-metrics, configs, merchant-fiscal-profiles) | ✅ | ✅ | ➖ | Uso administrativo; não no app usuário. |
 

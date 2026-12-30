@@ -37,13 +37,50 @@ class StaysRepository {
     return StayPage.fromJson(response.data, StayListing.fromJson);
   }
 
+  /// GET stays?scope=favorites — as que salvei no território, a última primeiro.
+  Future<StayPage<StayListing>> favorites(String territoryId, {int page = 1}) async {
+    final response = await _client.get(_journey, '', queryParameters: {
+      'territoryId': territoryId,
+      'scope': 'favorites',
+      'pageNumber': page,
+      'pageSize': pageSize,
+    });
+    _ensure(response.statusCode);
+    return StayPage.fromJson(response.data, StayListing.fromJson);
+  }
+
+  /// PUT ou DELETE stays/{id}/favorite — salva ou tira das salvas.
+  Future<void> setFavorite(String id, {required bool favorite}) async {
+    final path = '${Uri.encodeComponent(id)}/favorite';
+    final response = favorite ? await _client.put(_journey, path) : await _client.delete(_journey, path);
+    _ensure(response.statusCode);
+  }
+
+  /// GET stays/{id}/reviews — as avaliações de quem se hospedou, as mais novas primeiro.
+  Future<StayPage<StayReview>> reviews(String listingId, {int page = 1}) async {
+    final response = await _client.get(_journey, '${Uri.encodeComponent(listingId)}/reviews',
+        queryParameters: {'pageNumber': page, 'pageSize': pageSize});
+    _ensure(response.statusCode);
+    return StayPage.fromJson(response.data, StayReview.fromJson);
+  }
+
+  /// POST stays/requests/{id}/review — quem se hospedou avalia, uma vez.
+  Future<void> review(String requestId, {required int rating, String? comment}) async {
+    final response = await _client.post(_journey, 'requests/${Uri.encodeComponent(requestId)}/review', body: {
+      'rating': rating,
+      if (comment != null && comment.trim().isNotEmpty) 'comment': comment.trim(),
+    });
+    _ensure(response.statusCode);
+  }
+
   Future<StayListing> get(String id) async {
     final response = await _client.get(_journey, Uri.encodeComponent(id));
     _ensure(response.statusCode);
     return _listing(response.data, response.statusCode);
   }
 
-  /// POST stays (novo) ou PUT stays/{id} (editar, pausar, reativar). Sem [amenities], a API mantém as que estavam.
+  /// POST stays (novo) ou PUT stays/{id} (editar, pausar, reativar). Sem [amenities], os
+  /// preços de semana e mês ou as regras da reserva automática, a API mantém o que estava; 0 tira o preço ou a regra.
   Future<StayListing> save({
     String? id,
     required String territoryId,
@@ -59,6 +96,11 @@ class StaysRepository {
     bool instantBook = false,
     String? checkInInstructions,
     Set<StayAmenity>? amenities,
+    int? weekPriceCents,
+    int? monthPriceCents,
+    int? instantMaxNights,
+    int? instantMinNoticeDays,
+    bool? instantVerifiedOnly,
   }) async {
     final body = {
       'territoryId': territoryId,
@@ -74,6 +116,11 @@ class StaysRepository {
       'instantBook': instantBook,
       if (checkInInstructions != null) 'checkInInstructions': checkInInstructions.trim(),
       if (amenities != null) 'amenities': _names(amenities),
+      if (weekPriceCents != null) 'weekNightlyPriceCents': weekPriceCents,
+      if (monthPriceCents != null) 'monthNightlyPriceCents': monthPriceCents,
+      if (instantMaxNights != null) 'instantMaxNights': instantMaxNights,
+      if (instantMinNoticeDays != null) 'instantMinNoticeDays': instantMinNoticeDays,
+      if (instantVerifiedOnly != null) 'instantVerifiedGuestsOnly': instantVerifiedOnly,
     };
     final response = id == null
         ? await _client.post(_journey, '', body: body)

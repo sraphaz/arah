@@ -1,8 +1,10 @@
 using Arah.Application.Common;
 using Arah.Application.Interfaces;
 using Arah.Application.Services;
+using Arah.Domain.Stays;
 using Arah.Domain.Users;
 using Arah.Infrastructure.InMemory;
+using Arah.Infrastructure.Shared.InMemory;
 using Moq;
 using Xunit;
 
@@ -119,6 +121,27 @@ public sealed class AccountDeletionServiceTests
 
         Assert.True(result.IsSuccess);
         Assert.Null(await sessions.ConsumeAsync(phone));
+    }
+
+    [Fact]
+    public async Task AnonymizeUserDataAsync_RemovesAStayReviewSentWhileItRan()
+    {
+        var userId = Guid.NewGuid();
+        var user = new User(userId, "Test User", "s@example.com", "123.456.789-00", null, null, null, "password", "s@example.com", DateTime.UtcNow);
+        _userRepositoryMock.Setup(r => r.GetByIdAsync(userId, It.IsAny<CancellationToken>())).ReturnsAsync(user);
+        _preferencesRepositoryMock.Setup(r => r.GetByUserIdAsync(userId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((UserPreferences?)null);
+        var reviews = new InMemoryStayReviewRepository(new InMemorySharedStore());
+        // A avaliação chega logo antes de a conta ficar como excluída.
+        _unitOfWorkMock.Setup(u => u.CommitAsync(It.IsAny<CancellationToken>()))
+            .Returns(() => reviews.TryAddAsync(
+                new StayReview(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), userId, 5, "Voltaria", DateTime.UtcNow), CancellationToken.None));
+        var service = new AccountDeletionService(_userRepositoryMock.Object, _membershipRepositoryMock.Object, _feedRepositoryMock.Object,
+            _eventRepositoryMock.Object, _notificationRepositoryMock.Object, _preferencesRepositoryMock.Object, _unitOfWorkMock.Object,
+            stayReviews: reviews);
+
+        Assert.True((await service.AnonymizeUserDataAsync(userId, CancellationToken.None)).IsSuccess);
+        Assert.Empty(await reviews.ListByAuthorAsync(userId, 0, 10, CancellationToken.None));
     }
 
     [Fact]

@@ -79,9 +79,12 @@ import 'features/wellness/presentation/wellness_offering_screen.dart';
 import 'features/wellness/presentation/wellness_provider_screen.dart';
 import 'features/wellness/presentation/wellness_screen.dart';
 import 'features/wellness/presentation/wellness_space_screen.dart';
+import 'features/wallet/presentation/fund_allocate_journey.dart';
+import 'features/wallet/presentation/fund_screen.dart';
 import 'features/wallet/presentation/wallet_credits_screen.dart';
 import 'features/wallet/presentation/wallet_give_credit_journey.dart';
 import 'features/wallet/presentation/wallet_receive_screen.dart';
+import 'features/wallet/presentation/wallet_rules_screen.dart';
 import 'features/wallet/presentation/wallet_screen.dart';
 import 'features/wallet/presentation/wallet_send_journey.dart';
 import 'features/wallet/presentation/wallet_settings_screen.dart';
@@ -237,7 +240,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       ),
       _fadeRoute(
         path: '/events/new',
-        builder: (_, state) => EventCreateLinkScreen(territoryId: state.uri.queryParameters['territoryId']),
+        builder: (_, state) => EventCreateLinkScreen(
+          territoryId: state.uri.queryParameters['territoryId'],
+          tradeFair: state.uri.queryParameters['kind'] == 'trade-fair',
+        ),
       ),
       _fadeRoute(
         path: '/events/:eventId',
@@ -488,6 +494,18 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       _fadeRoute(
         path: '/wallet/credits/give',
         builder: (_, __) => const WalletGiveCreditJourney(),
+      ),
+      _fadeRoute(
+        path: '/wallet/fund',
+        builder: (_, __) => const FundScreen(),
+      ),
+      _fadeRoute(
+        path: '/wallet/fund/allocate',
+        builder: (_, __) => const FundAllocateJourney(),
+      ),
+      _fadeRoute(
+        path: '/wallet/rules',
+        builder: (_, __) => const WalletRulesScreen(),
       ),
       _fadeRoute(
         path: '/wallet/settings',

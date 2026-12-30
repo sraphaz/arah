@@ -53,7 +53,7 @@ Ainda sem subdocumento próprio aqui; o comportamento está nas specs:
 - Hospedagem — `/api/v1/stays` · [F18](../specs/features/F18-hospedagem.spec.yaml)
 - Trocas — [F20](../specs/features/F20-trocas.spec.yaml)
 - Entregas entre vizinhos — `/api/v1/deliveries` · [F21](../specs/features/F21-entregas.spec.yaml)
-- Carteira territorial — `/api/v1/community-wallet` · [F22](../specs/features/F22-carteira-territorial.spec.yaml)
+- Carteira territorial e caixa comum — `/api/v1/community-wallet` · [F22](../specs/features/F22-carteira-territorial.spec.yaml)
 - Bem-estar — `/api/v1/wellness` · [F51](../specs/features/F51-bem-estar.spec.yaml)
 - Equipe financeira do território — `/api/v1/territories/{territoryId}/finance` · [F55-gestao-financeira](../specs/features/F55-gestao-financeira.spec.yaml)
 - Fundação de território — `/api/v1/territories/{territoryId}/founding` · [F14-fundacao-territorio](../specs/features/F14-fundacao-territorio.spec.yaml)

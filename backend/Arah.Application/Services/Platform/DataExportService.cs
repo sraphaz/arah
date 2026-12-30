@@ -123,12 +123,14 @@ public sealed class DataExportService
                 Description = e.Description,
                 StartsAtUtc = e.StartsAtUtc,
                 EndsAtUtc = e.EndsAtUtc,
+                Kind = e.Kind.ToString(),
                 CreatedAtUtc = e.CreatedAtUtc
             }).ToList(),
             EventParticipations = eventParticipations.Select(ep => new EventParticipationExportData
             {
                 EventId = ep.EventId,
                 Status = ep.Status.ToString(),
+                Bringing = ep.Bringing,
                 CreatedAtUtc = ep.CreatedAtUtc,
                 UpdatedAtUtc = ep.UpdatedAtUtc
             }).ToList(),

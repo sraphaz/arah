@@ -216,8 +216,8 @@ public static class BffJourneyRegistry
             [Events] = new List<JourneyEndpoint>
             {
                 new("territory-events", "GET", "Eventos do território. Query: territoryId, from, to, status, pageNumber, pageSize."),
-                new("create-event", "POST", "Cria um evento no território. Body: territoryId, título, descrição, datas, local, etc."),
-                new("participate", "POST", "Marca interesse ou confirma participação. Body: eventId, status.")
+                new("create-event", "POST", "Cria um evento no território. Body: territoryId, título, descrição, datas, local, kind (General ou TradeFair, a feira de trocas), etc."),
+                new("participate", "POST", "Marca interesse ou confirma participação. Body: eventId, status, bringing (o que vai levar, só em feira de trocas; vazio apaga).")
             },
             [Marketplace] = new List<JourneyEndpoint>
             {
@@ -492,7 +492,8 @@ public static class BffJourneyRegistry
             },
             [EventsV1] = new List<JourneyEndpoint>
             {
-                new("{eventId}/participants", "GET", "Quem marcou interesse ou confirmou. Query: status (Interested, Confirmed)."),
+                new("trade-fairs", "GET", "Próximas feiras de trocas do território (até 10). Query: territoryId."),
+                new("{eventId}/participants", "GET", "Quem marcou interesse ou confirmou e, em feira de trocas, o que vai levar. Query: status (Interested, Confirmed)."),
                 new("{eventId}/participation", "DELETE", "Desiste do evento (remove interesse/confirmação)."),
                 new("{eventId}/cancel", "POST", "Cancela o evento (criador ou curadoria).")
             },
@@ -551,11 +552,15 @@ public static class BffJourneyRegistry
             [GroupBuys] = new List<JourneyEndpoint>
             {
                 new("", "GET", "Compras coletivas abertas do território ou as minhas. Query: territoryId, scope (open|mine), pageNumber, pageSize. Resposta com hasMore."),
-                new("", "POST", "Abre uma compra coletiva (só moradores): territoryId, title, description, unit, goalQuantity, tiers [{minQuantity, priceCents}], deadlineUtc."),
+                new("", "POST", "Abre uma compra coletiva (só moradores): territoryId, title, description, unit, goalQuantity, tiers [{minQuantity, priceCents}], deadlineUtc, recurrence (None, Weekly, Biweekly ou EveryFourWeeks), pickup (onde e quando retirar; só quem entra vê)."),
                 new("{groupBuyId}", "GET", "Detalhe com totais, faixa alcançada e próxima, e a minha quantidade; quem organizou vê quem entrou."),
                 new("{groupBuyId}/participation", "PUT", "Entra ou muda a quantidade: quantity. 409 se fechou ou passou do prazo."),
                 new("{groupBuyId}/participation", "DELETE", "Sai da compra (aberta e no prazo)."),
-                new("{groupBuyId}/confirm", "POST", "Fecha a compra (quem organizou); quem entrou é avisado com o preço."),
+                new("{groupBuyId}/recurrence", "PUT", "Muda ou para a repetição (quem organizou, com a rodada aberta): recurrence."),
+                new("{groupBuyId}/pickup", "PUT", "Diz onde e quando retirar (quem organizou, com a compra aberta ou fechada): pickup; vazio tira. Com ela fechada, quem entrou é avisado."),
+                new("{groupBuyId}/next-items", "PUT", "Diz o que pode vir na próxima rodada, para quem entrou votar (quem organizou, numa compra que se repete): items, de 2 a 10 nomes; vazio tira a votação."),
+                new("{groupBuyId}/next-items/vote", "PUT", "Escolhe o que quer na próxima rodada (quem entrou): items, entre as opções de nextItems; vazio tira o voto."),
+                new("{groupBuyId}/confirm", "POST", "Fecha a compra (quem organizou); quem entrou é avisado com o preço. Se ela se repete, a próxima rodada abre e vem em nextRoundId."),
                 new("{groupBuyId}/cancel", "POST", "Cancela a compra (quem organizou); quem entrou é avisado.")
             },
             [Intelligence] = new List<JourneyEndpoint>
@@ -570,11 +575,14 @@ public static class BffJourneyRegistry
             },
             [Stays] = new List<JourneyEndpoint>
             {
-                new("", "GET", "Hospedagens ativas do território ou as minhas. Query: territoryId, scope (all|mine), pageNumber, pageSize. Resposta com hasMore."),
-                new("", "POST", "Anuncia uma hospedagem (só moradores): territoryId, title, description, kind, maxGuests, nightlyPriceCents, minNights, houseRules, status, cleaningFeeCents, instantBook, checkInInstructions (privadas)."),
+                new("", "GET", "Hospedagens ativas do território ou as minhas. Query: territoryId, scope (all|mine|favorites), amenities, pageNumber, pageSize. Resposta com hasMore."),
+                new("", "POST", "Anuncia uma hospedagem (só moradores): territoryId, title, description, kind, maxGuests, nightlyPriceCents, minNights, houseRules, status, cleaningFeeCents, instantBook, checkInInstructions (privadas), weekNightlyPriceCents e monthNightlyPriceCents (por noite, a partir de 7 e de 28 noites; 0 tira), instantMaxNights, instantMinNoticeDays e instantVerifiedGuestsOnly (regras da reserva automática; 0 ou false tira)."),
                 new("{listingId}", "GET", "Detalhe com as datas ocupadas (booked)."),
                 new("{listingId}", "PUT", "Edita os dados (quem hospeda)."),
                 new("{listingId}/status", "PUT", "Pausa ou reativa, mudando só o status: status (Active|Paused)."),
+                new("{listingId}/favorite", "PUT", "Marca como favorita (não duplica). Só a própria pessoa vê."),
+                new("{listingId}/favorite", "DELETE", "Tira das favoritas."),
+                new("{listingId}/reviews", "GET", "Avaliações de quem se hospedou, mais recentes primeiro. Query: pageNumber, pageSize. Resposta com hasMore."),
                 new("{listingId}/requests", "POST", "Pede uma estadia: checkIn, checkOut (AAAA-MM-DD), guests, message. 409 se as datas estão ocupadas."),
                 new("requests", "GET", "Pedidos que fiz (role=guest) ou recebi (role=host). Query: territoryId, role, pageNumber, pageSize."),
                 new("requests/{requestId}", "GET", "Um pedido (só as duas partes)."),
@@ -582,7 +590,8 @@ public static class BffJourneyRegistry
                 new("requests/{requestId}/decline", "POST", "Recusa (quem hospeda); quem pediu é avisado."),
                 new("requests/{requestId}/cancel", "POST", "Cancela (qualquer das partes, antes da entrada); a outra parte é avisada."),
                 new("requests/{requestId}/check-in", "POST", "Check-in pelo app (hóspede, a partir do dia da entrada); quem hospeda é avisado."),
-                new("requests/{requestId}/check-out", "POST", "Check-out (hóspede ou quem hospeda, depois do check-in); a outra parte é avisada.")
+                new("requests/{requestId}/check-out", "POST", "Check-out (hóspede ou quem hospeda, depois do check-in); a outra parte é avisada."),
+                new("requests/{requestId}/review", "POST", "O hóspede avalia a estadia, uma vez, da saída até 30 dias depois: rating (1 a 5), comment (até 1000). 409 fora do prazo ou se já avaliou.")
             },
             [Wellness] = new List<JourneyEndpoint>
             {
@@ -631,11 +640,16 @@ public static class BffJourneyRegistry
                 new("", "GET", "Minha carteira no território: saldo, quanto existe, créditos do mês, teto, nome/símbolo da moeda e limites/atalhos. Query: territoryId."),
                 new("settings", "GET", "Ajustes da moeda do território (nome, símbolo, teto mensal, máximos e atalhos); customized=false usa os padrões do deploy. Query: territoryId."),
                 new("settings", "PUT", "A curadoria ajusta a moeda do território. Query: territoryId. Corpo: currencyName, currencySymbol, monthlyCreditCap, maxTransfer, maxCredit, transferPresets, creditPresets."),
+                new("settings/history", "GET", "O que a curadoria mudou nas regras da moeda, com quem mudou e quando. Query: territoryId, pageNumber, pageSize."),
                 new("entries", "GET", "Movimentações da minha carteira. Query: territoryId, pageNumber, pageSize. Resposta com hasMore."),
                 new("credits", "GET", "Créditos comunitários do território (lista pública). Query: territoryId, pageNumber, pageSize."),
                 new("credits", "POST", "Dá um crédito comunitário (curadoria): territoryId, toUserId, amount, reason, idempotencyKey. 409 no teto do mês."),
                 new("recipients", "GET", "Membros do território pelo nome, para enviar. Query: territoryId, q."),
-                new("transfers", "POST", "Envia Aratá: territoryId, toUserId, amount, note, idempotencyKey. 409 sem saldo; a mesma chave não envia de novo.")
+                new("transfers", "POST", "Envia Aratá: territoryId, toUserId, amount, note, idempotencyKey. 409 sem saldo; a mesma chave não envia de novo."),
+                new("fund", "GET", "Caixa comum do território: quanto há e se posso usar (canAllocate). Query: territoryId."),
+                new("fund/entries", "GET", "O que entrou na caixa comum e o que saiu dela; quem contribuiu não aparece. Query: territoryId, pageNumber, pageSize."),
+                new("fund/contributions", "POST", "Põe na caixa comum: territoryId, amount, idempotencyKey. 409 sem saldo."),
+                new("fund/allocations", "POST", "Usa a caixa comum (curadoria): territoryId, toUserId, amount, purpose, idempotencyKey. 409 se a caixa não tem o valor.")
             },
             [Analytics] = new List<JourneyEndpoint>
             {

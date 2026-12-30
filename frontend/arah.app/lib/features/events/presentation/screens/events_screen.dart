@@ -184,6 +184,10 @@ class _EventCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(item.title, style: context.type.title),
+                  if (item.isTradeFair) ...[
+                    const SizedBox(height: ArahSpace.xs),
+                    ArahBadge(l10n.eventTradeFair, symbol: 'swap_horiz'),
+                  ],
                   if (item.description != null &&
                       item.description!.isNotEmpty) ...[
                     const SizedBox(height: 5),

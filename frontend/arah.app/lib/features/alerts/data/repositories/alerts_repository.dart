@@ -1,6 +1,7 @@
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/network/bff_client.dart';
 import '../models/alert_item.dart';
+import '../models/official_alert.dart';
 
 class AlertsRepository {
   AlertsRepository({required BffClient client}) : _client = client;
@@ -29,6 +30,15 @@ class AlertsRepository {
         .whereType<Map<String, dynamic>>()
         .map(AlertItem.fromJson)
         .toList();
+  }
+
+  /// Alertas oficiais em vigor: valem também para visitantes.
+  Future<OfficialAlerts> listOfficial(String territoryId) async {
+    final response = await _client.get('territories', '$territoryId/official-alerts');
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw ApiException('HTTP ${response.statusCode}', statusCode: response.statusCode, body: response.data?.toString());
+    }
+    return OfficialAlerts.fromJson(response.data);
   }
 
   Future<AlertItem> createAlert({

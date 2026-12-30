@@ -26,6 +26,12 @@ class FeedItemView {
 
   /// Post de alerta publicado pela inteligência territorial (tem detalhe com fonte e linha do tempo).
   bool get isIntelligenceAlert => (type ?? '').toUpperCase() == 'ALERT' && tags.contains('inteligencia');
+
+  /// Aviso oficial importado (INMET, INPE, Defesa Civil): o texto é longo e tem prazo.
+  bool get isOfficialAlert =>
+      (type ?? '').toUpperCase() == 'ALERT' &&
+      tags.any(const {'inmet-avisos', 'inpe-queimadas', 'defesa-civil'}.contains);
+
   DateTime? get createdAt =>
       DateTime.tryParse(_post?['createdAtUtc']?.toString() ?? '');
 

@@ -198,8 +198,8 @@ public sealed class PostgresTerritoryDataSourceStore : ITerritoryDataSourceStore
         {
             var command = new NpgsqlBatchCommand(
                 """
-                INSERT INTO territory_source_alerts ("TerritoryId", "SourceCode", "ExternalId", "PostId", "ExpiresAtUtc", "CreatedAtUtc", "Hidden")
-                VALUES ($1, $2, $3, $4, $5, $6, $7)
+                INSERT INTO territory_source_alerts ("TerritoryId", "SourceCode", "ExternalId", "PostId", "ExpiresAtUtc", "CreatedAtUtc", "Hidden", "Severity")
+                VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
                 ON CONFLICT ("TerritoryId", "SourceCode", "ExternalId") DO NOTHING;
                 """);
             command.Parameters.AddWithValue(alert.TerritoryId);
@@ -209,6 +209,7 @@ public sealed class PostgresTerritoryDataSourceStore : ITerritoryDataSourceStore
             command.Parameters.AddWithValue(alert.ExpiresAtUtc);
             command.Parameters.AddWithValue(alert.CreatedAtUtc);
             command.Parameters.AddWithValue(alert.Hidden);
+            command.Parameters.Add(new NpgsqlParameter { Value = (object?)alert.Severity ?? DBNull.Value, NpgsqlDbType = NpgsqlTypes.NpgsqlDbType.Varchar });
             batch.BatchCommands.Add(command);
         }
 
@@ -233,6 +234,34 @@ public sealed class PostgresTerritoryDataSourceStore : ITerritoryDataSourceStore
         while (await reader.ReadAsync(cancellationToken))
             ids.Add(reader.GetGuid(0));
         return ids;
+    }
+
+    public async Task<IReadOnlyList<TerritorySourceAlert>> ListOpenAlertsAsync(Guid territoryId, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        await using var command = new NpgsqlCommand(
+            """
+            SELECT "SourceCode", "ExternalId", "PostId", "ExpiresAtUtc", "CreatedAtUtc", "Severity" FROM territory_source_alerts
+            WHERE "TerritoryId" = @territory AND NOT "Hidden" AND "ExpiresAtUtc" > @now;
+            """, connection);
+        command.Parameters.AddWithValue("territory", territoryId);
+        command.Parameters.AddWithValue("now", nowUtc);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        var alerts = new List<TerritorySourceAlert>();
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            alerts.Add(new TerritorySourceAlert(
+                territoryId,
+                reader.GetString(0),
+                reader.GetString(1),
+                reader.GetGuid(2),
+                DateTime.SpecifyKind(reader.GetDateTime(3), DateTimeKind.Utc),
+                DateTime.SpecifyKind(reader.GetDateTime(4), DateTimeKind.Utc),
+                false,
+                reader.IsDBNull(5) ? null : reader.GetString(5)));
+        }
+
+        return alerts;
     }
 
     public async Task MarkAlertPostsHiddenAsync(Guid territoryId, IReadOnlyCollection<Guid> postIds, CancellationToken cancellationToken)

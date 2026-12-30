@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../alerts/data/models/official_alert.dart';
+import '../../../alerts/presentation/providers/alerts_provider.dart';
+import '../../../alerts/presentation/widgets/official_alert_panel.dart';
 import '../../../intelligence/data/intelligence_repository.dart';
 import '../../../intelligence/presentation/widgets/intelligence_alert_panel.dart';
 import '../../../profile/presentation/person_route.dart';
@@ -61,6 +64,17 @@ class FeedItemCard extends ConsumerWidget {
       }
     }
 
+    // Aviso oficial: no feed fica o resumo com grau, prazo e fonte; o texto inteiro só no detalhe
+    // (sem [onTap]).
+    OfficialAlert? official;
+    if (view.isOfficialAlert && territoryId.isNotEmpty) {
+      final open = ref.watch(officialAlertsProvider(territoryId)).valueOrNull?.items ?? const <OfficialAlert>[];
+      for (final a in open) {
+        if (a.postId == postId) official = a;
+      }
+    }
+    final condensed = view.isOfficialAlert && onTap != null;
+
     return FeedPostCard(
       title: title,
       authorName: view.authorName ?? title,
@@ -70,8 +84,14 @@ class FeedItemCard extends ConsumerWidget {
       authorAvatarUrl: view.authorAvatarUrl,
       authorAvatarColor: view.authorAvatarColor,
       timeLabel: view.timeLabel(context),
-      content: alert == null ? view.content : alertPostSummary(view.content, summary: alert.summary),
-      panel: alert == null
+      content: condensed
+          ? officialAlertSummary(view.content)
+          : alert == null
+              ? view.content
+              : alertPostSummary(view.content, summary: alert.summary),
+      panel: official != null
+          ? OfficialAlertPanel(alert: official, onOpen: onTap)
+          : alert == null
           ? null
           : IntelligenceAlertPanel(
               alert: alert,

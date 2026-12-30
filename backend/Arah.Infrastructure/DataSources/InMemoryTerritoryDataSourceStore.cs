@@ -124,6 +124,15 @@ public sealed class InMemoryTerritoryDataSourceStore : ITerritoryDataSourceStore
         return Task.FromResult(ids);
     }
 
+    public Task<IReadOnlyList<TerritorySourceAlert>> ListOpenAlertsAsync(Guid territoryId, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        IReadOnlyList<TerritorySourceAlert> open = _alerts
+            .Where(kv => kv.Key.TerritoryId == territoryId && !kv.Value.Hidden && kv.Value.ExpiresAtUtc > nowUtc)
+            .Select(kv => kv.Value)
+            .ToList();
+        return Task.FromResult(open);
+    }
+
     public Task MarkAlertPostsHiddenAsync(Guid territoryId, IReadOnlyCollection<Guid> postIds, CancellationToken cancellationToken)
     {
         foreach (var kv in _alerts.Where(kv => kv.Key.TerritoryId == territoryId && postIds.Contains(kv.Value.PostId)).ToList())

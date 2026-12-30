@@ -152,6 +152,21 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 - No navegador, com os scripts do Firebase bloqueados (bloqueador de conteúdo ou rede restrita), o app ficava em tela branca. Agora espera até 5 segundos e abre: o login por e-mail funciona, e o com Google volta quando o Firebase responder.
 
+### Corrigido — Alertas iguais em todas as telas (FASE67) (2026-12-26)
+
+- Os avisos oficiais (INMET, INPE) que já apareciam no feed agora aparecem também em Alertas e em Meu Território, para visitantes e moradores. Antes, a tela Alertas dizia "Nenhum alerta ativo" com aviso em vigor.
+- Quando uma fonte oficial não respondeu, a tela diz que não conferiu, em vez de dizer que não há alerta (`GET /api/v1/territories/{id}/official-alerts`, com `uncheckedSources`).
+- No feed, o aviso oficial fica curto: grau escrito, prazo, fonte e "Ver completo". Em risco alto, Defesa Civil e Bombeiros ficam a um toque, e os membros recebem uma notificação por alerta.
+- Um aviso do INMET que não abre (conexão caída ou tempo esgotado) não faz perder os outros da mesma leitura. No app, alerta vencido sai na hora mesmo sem conexão, e Meu Território espera os oficiais antes de dizer que nada pede ajuda.
+- Migração `AddSourceAlertSeverity`: coluna opcional com o grau de risco.
+
+### Alterado — Textos que dizem o que acontece (FASE67) (2026-12-26)
+
+- Antes de votar, a tela diz que ninguém vê a escolha no app, que o sistema registra quem votou e que o voto não pode ser trocado. "Governança" passa a ser "Votações".
+- "Oferecer algo" começa sem modo marcado: a pessoa escolhe entre vender, emprestar e doar.
+- O selo "No ar" sai do diretório (só "Em breve" informa), e palavras como "Configurações" não quebram mais no meio.
+- Prints das jornadas: entram o aviso no feed, Alertas e Meu Território com alerta (46 telas).
+
 ### Adicionado — Hospedagem: comodidades com filtro, no app (FASE18) (2026-12-26)
 
 - Quem hospeda marca no anúncio o que o lugar tem, e o detalhe mostra. Ao editar, as que já estavam continuam marcadas.

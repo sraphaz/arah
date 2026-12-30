@@ -163,6 +163,8 @@ public sealed class JourneyResponseCache : IJourneyResponseCache
         "/market-demo",
         // Conversa: mensagem nova precisa aparecer na hora para os dois lados.
         "/messages",
+        // Alertas oficiais: um perigo novo (ou vencido) precisa aparecer na hora, igual ao feed.
+        "/official-alerts",
         // Fundação do território: muda quando alguém funda ou um morador entra.
         "/founding",
         // Cadastro fiscal da loja: a dona precisa ver na hora o que enviou e a conferência.

@@ -35,3 +35,24 @@ public sealed record TerritoryDataSourcesResponse(Guid TerritoryId, IReadOnlyLis
 /// (0 volta ao padrão). Campo ausente não muda.
 /// </summary>
 public sealed record UpdateTerritoryDataSourceRequest(bool? Enabled, int? RefreshMinutes);
+
+/// <summary>
+/// Um alerta oficial em vigor. <c>severity</c>: watch (perigo potencial), warning (perigo), emergency
+/// (grande perigo) ou nulo quando a fonte não informa. <c>postId</c>: o post do mesmo alerta no feed.
+/// </summary>
+public sealed record OfficialAlertResponse(
+    Guid PostId,
+    string Title,
+    string Description,
+    string? Severity,
+    string SourceCode,
+    string Attribution,
+    string SourceUrl,
+    DateTime PublishedAtUtc,
+    DateTime ExpiresAtUtc);
+
+/// <summary>
+/// Alertas oficiais em vigor. <c>uncheckedSources</c>: fontes ligadas que não deu para conferir agora;
+/// com alguma nesta lista, "sem alertas" não quer dizer "sem perigo".
+/// </summary>
+public sealed record OfficialAlertsResponse(IReadOnlyList<OfficialAlertResponse> Alerts, IReadOnlyList<string> UncheckedSources);

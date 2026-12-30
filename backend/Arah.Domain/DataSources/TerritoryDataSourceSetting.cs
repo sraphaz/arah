@@ -51,6 +51,7 @@ public sealed record SeededMapEntityLink(
 /// <summary>
 /// Um alerta oficial publicado no feed do território (post de alerta público), com prazo: vencido,
 /// o post sai do feed e do mapa. Vários itens da fonte (focos de calor) podem apontar para o mesmo post.
+/// <c>Severity</c>: grau de risco informado pela fonte (ver <see cref="OfficialAlertSeverity"/>), nulo quando ela não diz.
 /// </summary>
 public sealed record TerritorySourceAlert(
     Guid TerritoryId,
@@ -59,7 +60,27 @@ public sealed record TerritorySourceAlert(
     Guid PostId,
     DateTime ExpiresAtUtc,
     DateTime CreatedAtUtc,
-    bool Hidden);
+    bool Hidden,
+    string? Severity = null);
+
+/// <summary>Graus de risco de um alerta oficial, nos mesmos nomes da inteligência territorial.</summary>
+public static class OfficialAlertSeverity
+{
+    /// <summary>"Perigo potencial" no INMET.</summary>
+    public const string Watch = "watch";
+
+    /// <summary>"Perigo" no INMET.</summary>
+    public const string Warning = "warning";
+
+    /// <summary>"Grande perigo" no INMET.</summary>
+    public const string Emergency = "emergency";
+
+    /// <summary>Risco alto: além de aparecer nas telas, avisa os membros do território.</summary>
+    public static bool IsHigh(string? severity) => severity is Warning or Emergency;
+
+    /// <summary>Para escolher o maior grau entre vários itens do mesmo post.</summary>
+    public static int Rank(string? severity) => severity switch { Emergency => 3, Warning => 2, Watch => 1, _ => 0 };
+}
 
 /// <summary>
 /// O que a fonte aberta sabe de um lugar do mapa além do nome: descrição, foto pública com o crédito,

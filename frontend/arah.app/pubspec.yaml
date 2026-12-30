@@ -34,6 +34,8 @@ dependencies:
   # Mapa (open source: OpenStreetMap; opcionalmente tiles Mapbox)
   flutter_map: ^8.2.2
   latlong2: ^0.9.1
+  # Ligar para a emergência a partir de um alerta
+  url_launcher: ^6.3.0
   # Utilitários (faixa compatível com flutter_localizations em Flutter 3.x e 4.x)
   intl: ">=0.19.0 <0.21.0"
   # Login social: Google Sign-In → Firebase Auth (UID) → BFF (externalId = Firebase UID evita duplicar contas)

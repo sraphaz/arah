@@ -1,5 +1,7 @@
+using Arah.Application.Interfaces.DataSources;
 using Arah.Domain.Territories;
 using Arah.Infrastructure.DataSources;
+using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
 namespace Arah.Tests.Infrastructure;
@@ -104,5 +106,51 @@ public sealed class AlertsConnectorsTests
         var farAway = new Territory(Guid.NewGuid(), null, "Belém", null, TerritoryStatus.Active, "Belém", "PA", -1.45, -48.5, DateTime.UtcNow, 3);
         Assert.False(InmetAvisosConnector.Touches(cap, farAway, 3));
         Assert.False(InmetAvisosConnector.Touches(cap with { MsgType = "Cancel" }, Socorro(), 3));
+    }
+
+    [Fact]
+    public void Inmet_ANoticeWithoutDetails_OnlyCountsAsReadWhenItIsACancellation()
+    {
+        const string withoutInfo = "<alert xmlns=\"urn:oasis:names:tc:emergency:cap:1.2\"><msgType>Alert</msgType></alert>";
+
+        Assert.Null(InmetAvisosConnector.ParseCap(withoutInfo));
+        Assert.False(InmetAvisosConnector.IsCancellation(withoutInfo));
+        Assert.True(InmetAvisosConnector.IsCancellation(withoutInfo.Replace("Alert", "Cancel")));
+    }
+
+    /// <summary>A lista traz três avisos: um responde, um perde a conexão e um estoura o tempo.</summary>
+    private sealed class FlakyInmet : HttpMessageHandler
+    {
+        private static string Item(string id) => $"""
+            <item><title>Aviso</title><link>https://inmet.test/cap/{id}</link>
+            <description><![CDATA[<table><tr><th align="left">Fim</th><td>2099-01-01 21:00:00.0</td></tr></table>]]></description>
+            <guid>https://inmet.test/cap/{id}</guid></item>
+            """;
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            request.RequestUri!.AbsolutePath switch
+            {
+                "/avisos/rss" => Text($"<rss version=\"2.0\"><channel><title>Avisos</title>{Item("ok-1")}{Item("caiu-2")}{Item("lento-3")}</channel></rss>"),
+                "/cap/ok-1" => Text(InmetCap.Replace("2026-12-08", "2099-01-01")),
+                "/cap/caiu-2" => throw new HttpRequestException("conexão caiu"),
+                _ => throw new TaskCanceledException("tempo esgotado")
+            };
+
+        private static Task<HttpResponseMessage> Text(string body) =>
+            Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new StringContent(body) });
+    }
+
+    [Fact]
+    public async Task Inmet_ANoticeThatCannotBeReached_DoesNotLoseTheOthers()
+    {
+        using var http = new HttpClient(new FlakyInmet()) { BaseAddress = new Uri("https://inmet.test/") };
+        var connector = new InmetAvisosConnector(http, NullLogger<InmetAvisosConnector>.Instance);
+
+        var partial = await Assert.ThrowsAsync<PartialAlertsFetchException>(() => connector.FetchAsync(Socorro(), 3, CancellationToken.None));
+
+        Assert.Single(partial.Alerts);
+        Assert.Contains("2 notice(s)", partial.Message);
+        // Cancelar a execução continua cancelando, em vez de contar como aviso sem ler.
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => connector.FetchAsync(Socorro(), 3, new CancellationToken(canceled: true)));
     }
 }

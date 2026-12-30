@@ -1,8 +1,10 @@
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.Text;
+using System.Text.Json;
 using Arah.Application.Interfaces;
 using Arah.Application.Interfaces.DataSources;
+using Arah.Application.Models;
 using Arah.Domain.DataSources;
 using Arah.Domain.Feed;
 using Arah.Domain.Membership;
@@ -25,6 +27,24 @@ public sealed record TerritoryDataSourceView(
     string? LastError,
     int LastItemCount,
     bool CanToggle);
+
+/// <summary>Um alerta oficial em vigor, como as telas mostram: o mesmo que está no feed (<c>PostId</c>).</summary>
+public sealed record OfficialAlertView(
+    Guid PostId,
+    string Title,
+    string Description,
+    string? Severity,
+    string SourceCode,
+    string Attribution,
+    string SourceUrl,
+    DateTime PublishedAtUtc,
+    DateTime ExpiresAtUtc);
+
+/// <summary>
+/// Alertas oficiais em vigor e as fontes que não deu para conferir (falharam, nunca rodaram ou estão
+/// paradas há muito tempo). Com fonte sem conferir, a tela não pode dizer "nenhum alerta".
+/// </summary>
+public sealed record OfficialAlertsView(IReadOnlyList<OfficialAlertView> Alerts, IReadOnlyList<string> UncheckedSources);
 
 /// <summary>Resultado de uma execução de fonte.</summary>
 public sealed record DataSourceRunResult(int Fetched, int Added, int Matched, int AlreadyKnown);
@@ -51,6 +71,8 @@ public sealed class TerritoryDataSourceService
     private readonly IFeedRepository? _feed;
     private readonly IPostGeoAnchorRepository? _anchors;
     private readonly AlertCacheService? _alertCache;
+    private readonly ITerritoryMembershipRepository? _memberships;
+    private readonly IOutbox? _outbox;
     private readonly AccessEvaluator _access;
     private readonly IAuditLogger _audit;
     private readonly IUnitOfWork _unitOfWork;
@@ -72,7 +94,9 @@ public sealed class TerritoryDataSourceService
         IEnumerable<IAlertsSourceConnector>? alertConnectors = null,
         IFeedRepository? feed = null,
         IPostGeoAnchorRepository? anchors = null,
-        AlertCacheService? alertCache = null)
+        AlertCacheService? alertCache = null,
+        ITerritoryMembershipRepository? memberships = null,
+        IOutbox? outbox = null)
     {
         _store = store;
         _territories = territories;
@@ -89,6 +113,8 @@ public sealed class TerritoryDataSourceService
         _feed = feed;
         _anchors = anchors;
         _alertCache = alertCache;
+        _memberships = memberships;
+        _outbox = outbox;
     }
 
     /// <summary>A fonte já tem conector rodando neste servidor.</summary>
@@ -180,7 +206,7 @@ public sealed class TerritoryDataSourceService
             if (source.Kind == DataSourceKind.Alerts && !next.IsEnabled(source) && current.IsEnabled(source))
                 await HideAlertPostsAsync(territoryId, source.Code, null, cancellationToken);
             await _audit.LogAsync(
-                new Models.AuditEntry($"datasource.updated.{source.Code}", userId, territoryId, territoryId, now),
+                new AuditEntry($"datasource.updated.{source.Code}", userId, territoryId, territoryId, now),
                 cancellationToken);
             await _unitOfWork.CommitAsync(cancellationToken);
             InvalidateMap(territoryId);
@@ -298,7 +324,7 @@ public sealed class TerritoryDataSourceService
                 ConsecutiveFailures = 0
             };
             await _audit.LogAsync(
-                new Models.AuditEntry($"datasource.run.{source.Code}", actorUserId, territory.Id, territory.Id, nowUtc),
+                new AuditEntry($"datasource.run.{source.Code}", actorUserId, territory.Id, territory.Id, nowUtc),
                 cancellationToken);
         }
         // Timeout do HttpClient também é OperationCanceledException: só é cancelamento de verdade quando o
@@ -474,7 +500,19 @@ public sealed class TerritoryDataSourceService
         await HideAlertPostsAsync(territory.Id, source.Code, nowUtc, cancellationToken);
 
         var connector = _alertConnectors[source.Code];
-        var fetched = await connector.FetchAsync(territory, _options.DefaultRadiusKm, cancellationToken);
+        IReadOnlyList<ExternalAlert> fetched;
+        PartialAlertsFetchException? partial = null;
+        try
+        {
+            fetched = await connector.FetchAsync(territory, _options.DefaultRadiusKm, cancellationToken);
+        }
+        catch (PartialAlertsFetchException ex)
+        {
+            // Publica o que veio e só depois conta a execução como falha.
+            partial = ex;
+            fetched = ex.Alerts;
+        }
+
         var known = await _store.ListAlertExternalIdsAsync(territory.Id, source.Code, cancellationToken);
         var fresh = fetched
             .Where(a => !string.IsNullOrWhiteSpace(a.ExternalId) && !known.Contains(a.ExternalId) && a.ExpiresAtUtc > nowUtc)
@@ -482,7 +520,7 @@ public sealed class TerritoryDataSourceService
             .Select(g => g.First())
             .ToList();
         if (fresh.Count == 0)
-            return new DataSourceRunResult(fetched.Count, 0, 0, fetched.Count);
+            return partial is null ? new DataSourceRunResult(fetched.Count, 0, 0, fetched.Count) : throw partial;
 
         // Agrupadas (focos de calor): tudo da execução num post. Senão, um post por aviso, e o mesmo aviso
         // repetido (o INMET publica a mesma tempestade em vários avisos seguidos) vira um post só.
@@ -514,7 +552,7 @@ public sealed class TerritoryDataSourceService
             if (!connector.GroupNewItems && openByTitle.TryGetValue(title, out var openPostId))
             {
                 records.AddRange(batch.Select(a =>
-                    new TerritorySourceAlert(territory.Id, source.Code, a.ExternalId, openPostId, expiresAt, nowUtc, false)));
+                    new TerritorySourceAlert(territory.Id, source.Code, a.ExternalId, openPostId, expiresAt, nowUtc, false, a.Severity)));
                 merged += batch.Count;
                 continue;
             }
@@ -551,15 +589,99 @@ public sealed class TerritoryDataSourceService
             }
 
             records.AddRange(batch.Select(a =>
-                new TerritorySourceAlert(territory.Id, source.Code, a.ExternalId, post.Id, expiresAt, nowUtc, false)));
+                new TerritorySourceAlert(territory.Id, source.Code, a.ExternalId, post.Id, expiresAt, nowUtc, false, a.Severity)));
             openByTitle.TryAdd(title, post.Id);
             created++;
+
+            // Risco alto avisa os membros, uma vez por alerta: o repetido só estende o prazo, acima.
+            if (batch.Any(a => OfficialAlertSeverity.IsHigh(a.Severity)))
+                await NotifyMembersAsync(territory.Id, post.Id, title, source.Attribution, nowUtc, cancellationToken);
         }
 
         await _unitOfWork.CommitAsync(cancellationToken);
         await _store.AddAlertsAsync(records, cancellationToken);
         InvalidateFeed(territory.Id);
+        if (partial is not null)
+            throw partial;
         return new DataSourceRunResult(fetched.Count, created, merged, fetched.Count - fresh.Count);
+    }
+
+    private static readonly JsonSerializerOptions NotificationJson = new(JsonSerializerDefaults.Web);
+
+    /// <summary>"alert.created" respeita a preferência "alertas" de cada pessoa e abre a tela Alertas.</summary>
+    private async Task NotifyMembersAsync(
+        Guid territoryId, Guid postId, string title, string attribution, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        if (_outbox is null || _memberships is null)
+            return;
+        var recipients = await _memberships.ListUserIdsByTerritoryAsync(territoryId, null, cancellationToken);
+        if (recipients.Count == 0)
+            return;
+        var payload = new NotificationDispatchPayload("alert.created", recipients, title, attribution,
+            new Dictionary<string, string>
+            {
+                ["territoryId"] = territoryId.ToString(),
+                ["postId"] = postId.ToString()
+            });
+        await _outbox.EnqueueAsync(
+            new OutboxMessage(Guid.NewGuid(), "notification.dispatch", JsonSerializer.Serialize(payload, NotificationJson), nowUtc),
+            cancellationToken);
+    }
+
+    /// <summary>
+    /// Alertas oficiais em vigor no território, para a tela Alertas e "Para saber": os mesmos posts que o
+    /// feed mostra, com grau e prazo. Públicos: valem também para visitantes. Mais graves primeiro.
+    /// </summary>
+    public async Task<OfficialAlertsView> ListOfficialAlertsAsync(Guid territoryId, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        if (_feed is null)
+            return new OfficialAlertsView(Array.Empty<OfficialAlertView>(), Array.Empty<string>());
+
+        var alerts = new List<OfficialAlertView>();
+        var open = await _store.ListOpenAlertsAsync(territoryId, nowUtc, cancellationToken);
+        foreach (var group in open.GroupBy(a => a.PostId))
+        {
+            // Post apagado ou escondido pela moderação não volta por aqui.
+            if (await _feed.GetPostAsync(group.Key, cancellationToken) is not { Status: PostStatus.Published } post)
+                continue;
+            var source = ExternalDataSourceCatalog.Find(group.First().SourceCode);
+            if (source is null)
+                continue;
+            alerts.Add(new OfficialAlertView(
+                post.Id,
+                post.Title,
+                post.Content,
+                group.Select(a => a.Severity).MaxBy(OfficialAlertSeverity.Rank),
+                source.Code,
+                source.Attribution,
+                source.Url,
+                post.CreatedAtUtc,
+                group.Max(a => a.ExpiresAtUtc)));
+        }
+
+        var settings = (await _store.ListSettingsAsync(territoryId, cancellationToken))
+            .ToDictionary(s => s.SourceCode, StringComparer.OrdinalIgnoreCase);
+        var unverified = new List<string>();
+        foreach (var source in ExternalDataSourceCatalog.All.Where(s => s.Kind == DataSourceKind.Alerts && CanRun(s)))
+        {
+            var setting = settings.GetValueOrDefault(source.Code)
+                ?? TerritoryDataSourceSetting.Default(territoryId, source.Code, nowUtc);
+            if (setting.IsEnabled(source) && !IsFresh(source, setting, nowUtc))
+                unverified.Add(source.Name);
+        }
+
+        return new OfficialAlertsView(
+            alerts.OrderByDescending(a => OfficialAlertSeverity.Rank(a.Severity)).ThenBy(a => a.ExpiresAtUtc).ToList(),
+            unverified);
+    }
+
+    /// <summary>A última consulta deu certo e não é velha demais (até três intervalos, no mínimo 6 h).</summary>
+    private static bool IsFresh(ExternalDataSource source, TerritoryDataSourceSetting setting, DateTime nowUtc)
+    {
+        if (setting.LastStatus != TerritoryDataSourceSetting.StatusOk || setting.LastRunAtUtc is not { } last)
+            return false;
+        var limit = TimeSpan.FromHours(Math.Max(6, setting.EffectiveRefresh(source).TotalHours * 3));
+        return nowUtc - last <= limit;
     }
 
     private static readonly ConcurrentDictionary<Guid, DateTime> LastExpirySweepUtc = new();

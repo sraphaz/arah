@@ -5,6 +5,7 @@ using Arah.Domain.Stays;
 using Arah.Domain.Users;
 using Arah.Infrastructure.Shared.Postgres;
 using Arah.Infrastructure.Shared.Postgres.Entities;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Xunit;
 
@@ -156,9 +157,8 @@ public sealed class PostgresStayRepositoryTests
             // Quem leu antes não passa por cima: a primeira região sorteada fica.
             Assert.False(await repository.TrySetLocationAsync(
                 listing.Id, location with { RegionLatitude = -23.7580 }, seen, DateTime.UtcNow, CancellationToken.None));
-            // "listing" não sabe do ponto: gravar o resto não o apaga.
-            await repository.UpdateListingAsync(listing, CancellationToken.None);
-            await context.SaveChangesAsync();
+            // Gravar o resto não apaga o ponto.
+            await repository.UpdateListingAsync(listing.Id, l => l.SetStatus(StayListingStatus.Active, DateTime.UtcNow), CancellationToken.None);
         }
 
         await using var fresh = PostgresDatabase.CreateSharedContext();
@@ -200,10 +200,11 @@ public sealed class PostgresStayRepositoryTests
         var (listing, _) = await ArrangeAsync();
         await using (var context = PostgresDatabase.CreateSharedContext())
         {
-            listing.Update(listing.Title, listing.Description, listing.Kind, listing.MaxGuests, listing.NightlyPriceCents, listing.MinNights,
-                listing.HouseRules, listing.Status, DateTime.UtcNow, amenities: StayAmenities.Wifi | StayAmenities.StepFreeAccess);
-            await new PostgresStayRepository(context).UpdateListingAsync(listing, CancellationToken.None);
-            await context.SaveChangesAsync();
+            listing = (await new PostgresStayRepository(context).UpdateListingAsync(
+                listing.Id,
+                l => l.Update(l.Title, l.Description, l.Kind, l.MaxGuests, l.NightlyPriceCents, l.MinNights, l.HouseRules, l.Status,
+                    DateTime.UtcNow, amenities: StayAmenities.Wifi | StayAmenities.StepFreeAccess),
+                CancellationToken.None))!;
         }
 
         await using var fresh = PostgresDatabase.CreateSharedContext();
@@ -215,6 +216,137 @@ public sealed class PostgresStayRepositoryTests
         Assert.Equal(1, await FoundAsync(StayAmenities.None));
         Assert.Equal(1, await FoundAsync(StayAmenities.Wifi | StayAmenities.StepFreeAccess));
         Assert.Equal(0, await FoundAsync(StayAmenities.Wifi | StayAmenities.Kitchen));
+    }
+
+    [SkippableFact] // AC-F18-25 e AC-F18-27
+    public async Task LongStayPricesAndInstantRules_AreSavedAndRemoved()
+    {
+        var (listing, _) = await ArrangeAsync();
+        async Task<(StayLongStayPrices, StayInstantRules)> SaveAsync(StayLongStayPrices prices, StayInstantRules rules)
+        {
+            await EditRulesAsync(listing, _ => rules, prices);
+
+            await using var fresh = PostgresDatabase.CreateSharedContext();
+            var saved = (await new PostgresStayRepository(fresh).GetListingAsync(listing.Id, CancellationToken.None))!;
+            return (saved.LongStayPrices, saved.InstantRules);
+        }
+
+        foreach (var wanted in new[]
+                 {
+                     (new StayLongStayPrices(15_000, 11_000), new StayInstantRules(5, 3, true)),
+                     (new StayLongStayPrices(null, 11_000), new StayInstantRules(null, 3, false))
+                 })
+        {
+            Assert.Equal(wanted, await SaveAsync(wanted.Item1, wanted.Item2));
+        }
+    }
+
+    private static async Task EditRulesAsync(
+        StayListing listing, Func<StayInstantRules, StayInstantRules> change, StayLongStayPrices? prices = null)
+    {
+        await using var context = PostgresDatabase.CreateSharedContext();
+        Assert.NotNull(await new PostgresStayRepository(context).UpdateListingAsync(
+            listing.Id,
+            l => l.Update(l.Title, l.Description, l.Kind, l.MaxGuests, l.NightlyPriceCents, l.MinNights, l.HouseRules, l.Status,
+                DateTime.UtcNow, instantBook: true, longStayPrices: prices, instantRules: change(l.InstantRules)),
+            CancellationToken.None));
+    }
+
+    [SkippableFact] // AC-F18-27
+    public async Task InstantRules_ThatChangeWhileAskingOrEditing_AreTheOnesThatCount()
+    {
+        var (listing, guest) = await ArrangeAsync();
+
+        // Outra edição começa com a primeira ainda aberta: espera, e não desfaz a regra que ela gravou.
+        var second = Task.CompletedTask;
+        await EditRulesAsync(listing, rules =>
+        {
+            second = Task.Run(() => EditRulesAsync(listing, current => current.With(null, 3, null)));
+            Thread.Sleep(300);
+            return rules.With(5, null, null);
+        });
+        await second;
+
+        // "listing" foi lida antes das regras; quem decide é a que está gravada.
+        var (now, told) = (DateTime.UtcNow, new List<StayRequestStatus>());
+        await using var context = PostgresDatabase.CreateSharedContext();
+        var repository = new PostgresStayRepository(context);
+        Assert.Equal(new StayInstantRules(5, 3, false), (await repository.GetListingAsync(listing.Id, CancellationToken.None))!.InstantRules);
+        async Task<StayRequestStatus> AskAsync(int inDays, int nights)
+        {
+            var request = new StayRequest(Guid.NewGuid(), listing.Id, listing.TerritoryId, listing.HostUserId, guest, From.AddDays(inDays),
+                From.AddDays(inDays + nights), 1, "", listing.NightlyPriceCents, StayRequestStatus.Pending, now, now);
+            var change = await repository.TryCreateRequestAsync(
+                request, created => { told.Add(created.Status); return null; }, CancellationToken.None,
+                current => current.InstantRules.Allow(nights, 10, false));
+            Assert.Equal(StayChangeOutcome.Done, change.Outcome);
+            return (await repository.GetRequestAsync(request.Id, CancellationToken.None))!.Status;
+        }
+
+        Assert.Equal(StayRequestStatus.Accepted, await AskAsync(inDays: 0, nights: 5));
+        Assert.Equal(StayRequestStatus.Pending, await AskAsync(inDays: 10, nights: 6));
+        Assert.Equal(new[] { StayRequestStatus.Accepted, StayRequestStatus.Pending }, told);
+    }
+
+    [SkippableFact] // AC-F18-21
+    public async Task Favorites_MarkedAtOnce_StayOnce_AndLeaveWithThePerson()
+    {
+        var (listing, guest) = await ArrangeAsync();
+        async Task MarkAsync()
+        {
+            await using var own = PostgresDatabase.CreateSharedContext();
+            await new PostgresStayFavoriteRepository(own).AddAsync(guest, new StayFavorite(listing.Id, DateTime.UtcNow), CancellationToken.None);
+        }
+
+        await Task.WhenAll(Enumerable.Range(0, 5).Select(_ => MarkAsync()));
+
+        await using var context = PostgresDatabase.CreateSharedContext();
+        var favorites = new PostgresStayFavoriteRepository(context);
+        async Task<int> ListedAsync(params Guid[] excludedHosts) =>
+            (await favorites.ListActiveAsync(guest, listing.TerritoryId, excludedHosts, 0, 10, CancellationToken.None)).Count;
+        Assert.Equal(listing.Id, Assert.Single(await favorites.ListAllAsync(guest, 0, 10, CancellationToken.None)).ListingId);
+        Assert.Equal(listing.Id, Assert.Single(await favorites.MarkedAsync(guest, new[] { listing.Id, Guid.NewGuid() }, CancellationToken.None)));
+        Assert.Equal(1, await ListedAsync());
+        Assert.Equal(0, await ListedAsync(listing.HostUserId));
+
+        await favorites.ClearAsync(guest, CancellationToken.None);
+        Assert.Equal(0, await ListedAsync());
+    }
+
+    [SkippableFact] // AC-F18-23
+    public async Task Reviews_SentAtOnce_StayOne_AndLeaveWithThePerson()
+    {
+        var (listing, guest) = await ArrangeAsync();
+        Assert.Equal(StayChangeOutcome.Done, await BookAsync(listing, guest, From, From.AddDays(2)));
+        await using var context = PostgresDatabase.CreateSharedContext();
+        var stay = Assert.Single(await new PostgresStayRepository(context)
+            .ListRequestsAsync(listing.TerritoryId, guest, asHost: false, 0, 10, CancellationToken.None));
+        async Task<bool> ReviewAsync(int rating)
+        {
+            await using var own = PostgresDatabase.CreateSharedContext();
+            return await new PostgresStayReviewRepository(own).TryAddAsync(
+                new StayReview(Guid.NewGuid(), stay.Id, listing.Id, guest, rating, null, DateTime.UtcNow), CancellationToken.None);
+        }
+
+        Assert.Single(await Task.WhenAll(Enumerable.Range(1, 5).Select(ReviewAsync)), added => added);
+
+        var reviews = new PostgresStayReviewRepository(context);
+        var saved = Assert.Single(await reviews.ListAsync(listing.Id, Array.Empty<Guid>(), 0, 10, CancellationToken.None));
+        async Task<IReadOnlyDictionary<Guid, StayRating>> RatingsAsync(params Guid[] excludedAuthors) =>
+            await reviews.RatingsAsync(new[] { listing.Id, Guid.NewGuid() }, excludedAuthors, CancellationToken.None);
+        Assert.Equal(new StayRating(saved.Rating, 1), Assert.Single(await RatingsAsync()).Value);
+        Assert.Empty(await RatingsAsync(guest));
+        Assert.Empty(await reviews.ListAsync(listing.Id, new[] { guest }, 0, 10, CancellationToken.None));
+        Assert.Equal(stay.Id, Assert.Single(await reviews.ReviewedAsync(new[] { stay.Id, Guid.NewGuid() }, CancellationToken.None)));
+        Assert.Equal(saved.Id, Assert.Single(await reviews.ListByAuthorAsync(guest, 0, 10, CancellationToken.None)).Id);
+
+        await reviews.ClearAsync(guest, CancellationToken.None);
+        Assert.Empty(await reviews.ListByAuthorAsync(guest, 0, 10, CancellationToken.None));
+
+        // Com a conta excluída, um envio que ainda estava a caminho não grava nada.
+        await context.Users.Where(u => u.Id == guest)
+            .ExecuteUpdateAsync(set => set.SetProperty(u => u.ExternalId, $"{User.DeletedExternalIdPrefix}{guest}"));
+        Assert.False(await ReviewAsync(5));
     }
 
     [SkippableFact]

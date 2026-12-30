@@ -18,6 +18,57 @@ class GroupBuyTier {
   }
 }
 
+/// De quanto em quanto tempo a compra se repete. Ao fechar uma rodada, a próxima abre com as mesmas condições.
+enum GroupBuyRecurrence {
+  none('None'),
+  weekly('Weekly'),
+  biweekly('Biweekly'),
+  everyFourWeeks('EveryFourWeeks');
+
+  const GroupBuyRecurrence(this.apiName);
+
+  final String apiName;
+
+  /// Um valor que esta versão do app não conhece vale como "não se repete".
+  static GroupBuyRecurrence fromJson(Object? json) =>
+      values.firstWhere((r) => r.apiName == json?.toString(), orElse: () => none);
+}
+
+/// Um item que pode vir na próxima rodada, quantas pessoas o escolheram e se eu escolhi.
+class GroupBuyNextItem {
+  const GroupBuyNextItem({required this.name, this.votes = 0, this.mine = false});
+
+  final String name;
+  final int votes;
+  final bool mine;
+
+  static GroupBuyNextItem? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final name = json['name']?.toString() ?? '';
+    if (name.isEmpty) return null;
+    return GroupBuyNextItem(name: name, votes: (json['votes'] as num?)?.toInt() ?? 0, mine: json['mine'] == true);
+  }
+}
+
+/// A votação do que vem na próxima rodada, com quantas pessoas já votaram.
+class GroupBuyNextItems {
+  const GroupBuyNextItems({required this.options, this.voterCount = 0});
+
+  final List<GroupBuyNextItem> options;
+  final int voterCount;
+
+  /// As minhas escolhas depois de marcar ou desmarcar [option].
+  List<String> toggled(GroupBuyNextItem option) =>
+      [for (final o in options) if (o.name == option.name ? !o.mine : o.mine) o.name];
+
+  static GroupBuyNextItems? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final options = json['options'];
+    final items = options is List ? options.map(GroupBuyNextItem.fromJson).whereType<GroupBuyNextItem>().toList() : const <GroupBuyNextItem>[];
+    return items.isEmpty ? null : GroupBuyNextItems(options: items, voterCount: (json['voterCount'] as num?)?.toInt() ?? 0);
+  }
+}
+
 /// Compra coletiva (GET group-buys): quanto mais gente entra, menor o preço.
 class GroupBuy {
   const GroupBuy({
@@ -41,6 +92,11 @@ class GroupBuy {
     this.isJoinable = false,
     this.participantNames = const [],
     this.media = const [],
+    this.recurrence = GroupBuyRecurrence.none,
+    this.nextRoundId,
+    this.items = const [],
+    this.nextItems,
+    this.pickup,
   });
 
   /// Fotos e vídeos do que vai ser comprado (a primeira foto é a capa).
@@ -74,7 +130,25 @@ class GroupBuy {
   /// Nomes dos primeiros que entraram (para os avatares).
   final List<String> participantNames;
 
+  final GroupBuyRecurrence recurrence;
+
+  /// A rodada que abriu quando esta fechou; null se não abriu nenhuma.
+  final String? nextRoundId;
+
+  /// O que vem nesta rodada, escolhido na votação da anterior.
+  final List<String> items;
+
+  /// A votação da próxima rodada; null se não há.
+  final GroupBuyNextItems? nextItems;
+
+  /// Onde e quando retirar. Null se ainda não foi dito, ou para quem não entrou nem organizou.
+  final String? pickup;
+
+  /// Vai abrir (ou já abriu) outra rodada; uma compra cancelada não se repete mais.
+  bool get repeats => recurrence != GroupBuyRecurrence.none && (isOpen || nextRoundId != null);
+
   bool get isOpen => status == 'Open';
+  bool get isConfirmed => status == 'Confirmed';
   bool get joined => myQuantity != null;
 
   /// Progresso até a meta, de 0 a 1.
@@ -94,6 +168,7 @@ class GroupBuy {
     final organizer = json['organizer'];
     final tiers = json['tiers'];
     final names = json['participantNames'];
+    final items = json['items'];
     return GroupBuy(
       id: id,
       territoryId: json['territoryId']?.toString() ?? '',
@@ -115,6 +190,11 @@ class GroupBuy {
       isJoinable: json['isJoinable'] == true,
       participantNames: names is List ? names.map((e) => e.toString()).toList() : const [],
       media: MediaItem.listFrom(json['media']),
+      recurrence: GroupBuyRecurrence.fromJson(json['recurrence']),
+      nextRoundId: json['nextRoundId']?.toString(),
+      items: items is List ? items.map((e) => e.toString()).toList() : const [],
+      nextItems: GroupBuyNextItems.fromJson(json['nextItems']),
+      pickup: json['pickup']?.toString(),
     );
   }
 }

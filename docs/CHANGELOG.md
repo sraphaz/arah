@@ -9,11 +9,154 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Regras da moeda à vista de todos, no app (FASE22) (2026-12-30)
+
+- Na lista pública de créditos, "Ver as regras da moeda" mostra a qualquer membro o teto do mês e os máximos que valem hoje, e o que a curadoria já mudou: de quanto para quanto, quem mudou e quando.
+- Nas listas da carteira, se a atualização falha, o que já estava na tela fica, com o aviso e "Tentar de novo".
+- Prints das jornadas: entram as regras da moeda (43 telas).
+
+### Adicionado — Histórico das regras da moeda, na API (FASE22) (2026-12-30)
+
+- Cada ajuste da curadoria na moeda do território (nome, símbolo, teto do mês, máximos e atalhos) fica guardado: o que mudou, de quanto para quanto, quem mudou e quando. Qualquer membro vê (`GET community-wallet/settings/history`).
+- Migração `AddCurrencyRulesHistory`: uma tabela nova. O histórico começa nesta versão.
+
+### Adicionado — Caixa comum do território, no app (FASE22) (2026-12-30)
+
+- Carteira → Caixa comum mostra quanto há e tudo o que entrou e saiu. Qualquer membro põe parte do saldo, e o nome de quem contribuiu não aparece.
+- A curadoria toca em "Apoiar alguém", escolhe a pessoa e diz quanto e para quê. O aviso de apoio abre a caixa.
+- Na carteira, contribuições e apoios têm nome próprio, em vez de aparecer como envio a alguém.
+- Ao enviar, dar crédito, pôr na caixa ou apoiar, se a resposta não chega, só dá para repetir o mesmo pedido. Antes, mudar o valor e tentar de novo podia mostrar um valor que não foi o lançado.
+- Prints das jornadas: entram a caixa comum, pôr na caixa e apoiar alguém (42 telas).
+
+### Adicionado — Caixa comum do território, na API (FASE22) (2026-12-30)
+
+- Qualquer membro põe parte do saldo na caixa comum (`POST community-wallet/fund/contributions`), e a curadoria usa para apoiar alguém do território, dizendo para quê (`POST community-wallet/fund/allocations`). Nunca para si mesma, e só até o que há na caixa. Quem recebe é avisado (`wallet.fund`).
+- Todo membro vê quanto há na caixa (`GET community-wallet/fund`) e o que entrou e saiu (`GET community-wallet/fund/entries`). As saídas dizem quem recebeu, quem liberou e para quê; quem contribuiu não aparece.
+- Os movimentos ficam no livro da carteira, sem migração. A caixa não muda quanto existe no território.
+- **Ao voltar a API para uma versão anterior**: ela não conhece esses lançamentos e falha ao listar a carteira de quem contribuiu ou recebeu.
+
+### Corrigido — Compra coletiva: contagem da votação legível para quem só lê (FASE17) (2026-12-30)
+
+- Quem não pode votar (quem organizou sem entrar, quem ainda não entrou ou com a compra fechada) vê os itens e a contagem com a cor normal, não mais apagados.
+
+### Adicionado — Compra coletiva: retirada e pedido de entrega, no app (FASE17) (2026-12-29)
+
+- Quem organiza diz onde e quando retirar ao abrir a compra ou no detalhe, também com ela fechada. Só quem organizou e quem entrou veem.
+- Com a compra fechada, quem entrou toca em "Pedir para um vizinho trazer" e o pedido de entrega abre com quem procurar e o que levar já preenchidos. O local não vai no pedido, que todo o território vê: a pessoa passa a quem aceitar.
+- Na votação do que vem na próxima rodada, os itens escolhidos ganham o sinal de marcado.
+- Prints das jornadas: entram a compra fechada com a retirada e o pedido de entrega (39 telas).
+
+### Adicionado — Compra coletiva: onde e quando retirar, na API (FASE17) (2026-12-29)
+
+- Quem organiza diz onde e quando retirar (`pickup`, até 160 letras) ao abrir a compra ou depois, também com ela fechada (`PUT group-buys/{id}/pickup`). Só quem organizou e quem entrou veem.
+- Com a compra fechada, quem entrou é avisado quando a retirada é informada ou muda (`groupbuy.pickup`). O aviso não traz o local. A próxima rodada abre com o mesmo texto.
+- Migração `AddGroupBuyPickup`: uma coluna opcional. Entra na exportação de dados e sai quando quem organizou exclui a conta.
+
+### Adicionado — Compra coletiva: votação do que vem na próxima rodada, no app (FASE17) (2026-12-29)
+
+- No detalhe de uma compra que se repete, quem organiza toca em "Perguntar o que vem na próxima" e escreve os itens, um por linha. Pode mudar a lista ou tirar a votação.
+- Quem entrou marca os itens que quer e vê quantas pessoas escolheram cada um. Quem ainda não entrou vê a contagem.
+- A rodada mostra o que vem nela, conforme a votação da anterior.
+- Prints das jornadas: entram votar e montar a lista (37 telas).
+
+### Adicionado — Compra coletiva: votação do que vem na próxima rodada, na API (FASE17) (2026-12-29)
+
+- Numa compra que se repete, quem organiza lista de 2 a 10 itens que podem vir na próxima rodada (`PUT group-buys/{id}/next-items`), e quem entrou marca os que quer (`PUT group-buys/{id}/next-items/vote`). Todos veem só a contagem (`nextItems`).
+- Ao fechar, a próxima rodada vem com os itens que pelo menos metade de quem votou escolheu ou, se nenhum chegar lá, com os mais votados (`items`). Sem votos, mantém os da atual. A pergunta continua valendo, com a contagem do zero.
+- Migração `AddGroupBuyNextItems`: três colunas, com padrão ou opcionais. Itens e o próprio voto entram na exportação de dados.
+
+### Adicionado — Feira de trocas, no app (FASE20) (2026-12-28)
+
+- Ao criar um evento, dá para dizer que é uma feira de trocas. Trocas mostra as próximas feiras e tem o atalho para marcar uma.
+- Na feira, quem marcou interesse ou presença conta o que vai levar, e isso aparece embaixo do nome em "Quem vai".
+- Prints das jornadas: entram Trocas com as próximas feiras e o detalhe da feira (35 telas).
+
+### Adicionado — Feira de trocas, na API (FASE20) (2026-12-28)
+
+- Um evento pode ser uma feira de trocas (`kind`: `TradeFair`). Continua sendo um evento: data, lugar, presença e cancelamento são os mesmos.
+- Quem marca interesse ou presença numa feira pode dizer o que vai levar (`bringing`, até 200 letras). Aparece em quem vai e na exportação de dados, e some ao desistir ou apagar a conta.
+- `GET events/trade-fairs` traz as próximas feiras do território, contando a que está acontecendo.
+- Migração `AddTradeFairs`: uma coluna em `territory_events`, com padrão, e uma opcional em `event_participations`.
+
+### Adicionado — Compra coletiva que se repete, no app (FASE17) (2026-12-28)
+
+- Ao abrir uma compra, quem organiza diz se ela se repete: toda semana, a cada 2 ou a cada 4 semanas. Com a rodada aberta, pode mudar ou parar no detalhe.
+- A lista e o detalhe mostram a repetição. Antes de fechar, a pergunta avisa que a próxima rodada vai abrir. A rodada fechada tem o botão "Ver a próxima rodada".
+- Prints das jornadas: entram a lista e o detalhe da compra coletiva (33 telas).
+
+### Adicionado — Compra coletiva que se repete, na API (FASE17) (2026-12-28)
+
+- Quem organiza pode dizer que a compra se repete (`recurrence`: `Weekly`, `Biweekly` ou `EveryFourWeeks`). Ao fechar a rodada, a próxima abre com as mesmas condições e o prazo no mesmo dia da semana (`nextRoundId`). Ninguém entra sozinho: quem participou fica sabendo pelo aviso do fechamento.
+- `PUT group-buys/{id}/recurrence` muda ou para a repetição com a rodada aberta. Cancelar encerra a repetição. As fotos não passam para a próxima rodada.
+- Migração `AddGroupBuyRecurrence`: duas colunas, com padrão ou opcionais. A repetição entra na exportação de dados.
+
+### Corrigido — Hospedagem: regras da reserva automática mudando no meio de um pedido (FASE18) (2026-12-27)
+
+- O pedido entra aceito ou espera conforme as regras gravadas na hora, e não as lidas pouco antes.
+- Duas edições do anúncio ao mesmo tempo: o que uma não manda não desfaz o que a outra acabou de gravar (regras, preços de semana e mês, comodidades).
+
+### Adicionado — Hospedagem: regras da reserva automática, no app (FASE18) (2026-12-27)
+
+- Com a reserva automática ligada, o anúncio ganha as regras, todas opcionais: até quantas noites, dias de antecedência e só para quem tem a identidade verificada.
+- O detalhe diz para quem a reserva é automática. Antes de enviar, a pessoa sabe se a estadia já fica confirmada ou se espera a resposta.
+- Prints das jornadas: entra o anúncio com as regras (31 telas).
+
+### Adicionado — Hospedagem: regras da reserva automática, na API (FASE18) (2026-12-27)
+
+- Quem hospeda pode dizer quando a reserva automática vale: até quantas noites (`instantMaxNights`), com quantos dias de antecedência (`instantMinNoticeDays`) e só para quem tem a identidade verificada (`instantVerifiedGuestsOnly`). São opcionais; 0 ou false tira; sem o campo, a edição mantém o que estava.
+- Com a reserva automática ligada e as datas livres, o pedido que cumpre todas entra aceito. O que não cumpre não é recusado: espera a resposta de quem hospeda.
+- Migração `AddStayInstantRules`: três colunas, opcionais ou com padrão.
+
+### Adicionado — Hospedagem: preço para semana e mês, no app (FASE18) (2026-12-27)
+
+- No anúncio, dois campos opcionais: o preço por noite para 7 noites ou mais e para 28 ou mais.
+- O detalhe e a reserva mostram esses preços, e o total já sai com o que vale para as noites escolhidas.
+- Prints das jornadas: entra o anúncio com os preços (30 telas).
+
+### Adicionado — Hospedagem: preço para semana e mês, na API (FASE18) (2026-12-27)
+
+- Quem hospeda pode dar um preço por noite menor para quem fica 7 noites ou mais e outro para 28 ou mais (`weekNightlyPriceCents` e `monthNightlyPriceCents` ao anunciar e editar). Precisam ser menores que a diária; 0 tira; sem o campo, a edição mantém o que estava.
+- O pedido entra com o menor preço que se aplica e o guarda: mudar o anúncio depois não muda o combinado.
+- Migração `AddStayLongStayPrices`: duas colunas opcionais. Os preços entram na exportação de dados.
+
+### Adicionado — Hospedagem: avaliações, no app (FASE18) (2026-12-27)
+
+- Quem se hospedou toca em "Avaliar", em Reservas, escolhe de 1 a 5 estrelas e comenta, se quiser. Se o envio falha, o texto continua ali.
+- A nota aparece na lista e no detalhe da hospedagem, com os comentários de quem ficou.
+- Se uma hospedagem é salva mas o detalhe não recarrega, o marcador fica desligado até a tela mostrar o que ficou gravado.
+- Prints das jornadas: entram a avaliação e os comentários (29 telas).
+
+### Adicionado — Hospedagem: avaliações de quem se hospedou, na API (FASE18) (2026-12-27)
+
+- Quem teve a estadia aceita avalia depois da saída, por até 30 dias: nota de 1 a 5 e um comentário opcional, uma vez por estadia (`POST /api/v1/stays/requests/{id}/review`). O pedido diz quando dá para avaliar (`canReview`).
+- Quem vê a hospedagem vê a média e quantas avaliações há (`rating`, na lista e no detalhe) e lê os comentários (`GET /api/v1/stays/{id}/reviews`). O que veio de quem a pessoa bloqueou não aparece nem entra na média dela.
+- Migração `AddStayReviews`: tabela nova. As avaliações escritas entram na exportação de dados e saem com a conta.
+
+### Corrigido — App: pedido antigo não vai com a conta nova (2026-12-26)
+
+- Se outra pessoa entra no mesmo aparelho enquanto um pedido da conta anterior espera resposta, ele falha em vez de ser refeito com o acesso da conta nova, e não a tira da sessão.
+- O log de desenvolvimento do app não mostra mais cabeçalhos nem corpos, que levavam o token, senhas e dados pessoais.
+
+### Adicionado — Hospedagem: salvas, no app (FASE18) (2026-12-26)
+
+- O marcador no detalhe da hospedagem guarda para ver depois, como já é com publicações e produtos. Em Explorar, "Salvas" mostra só as que a pessoa guardou no território.
+- Prints das jornadas: entram as salvas (27 telas).
+
+### Adicionado — Hospedagem: favoritas, na API (FASE18) (2026-12-26)
+
+- A pessoa marca uma hospedagem para ver depois (`PUT` e `DELETE /api/v1/stays/{id}/favorite`) e lista as suas no território (`scope=favorites`), a marcada por último primeiro. Só ela sabe: quem hospeda não vê nem conta.
+- Hospedagem pausada ou de quem a pessoa bloqueou some da lista e volta quando reaparece.
+- Migração `AddStayFavorites`: tabela nova. As favoritas entram na exportação de dados e saem com a conta.
+
+### Corrigido — App abre mesmo sem o Firebase (2026-12-26)
+
+- No navegador, com os scripts do Firebase bloqueados (bloqueador de conteúdo ou rede restrita), o app ficava em tela branca. Agora espera até 5 segundos e abre: o login por e-mail funciona, e o com Google volta quando o Firebase responder.
+
 ### Adicionado — Hoje no território, mapa agrupado e boas-vindas (FASE67) (2026-12-26)
 
 - O topo do feed mostra o que acontece agora: alerta em vigor, próximo evento da semana e um projeto que precisa de ajuda. Sem nada, a faixa não aparece.
 - No mapa, pontos amontoados viram um número que abre ao tocar. Alertas nunca entram no grupo.
-- Na primeira semana, o perfil convida a dizer oi, escolher interesses e contar de um lugar, no lugar de três zeros. Prints das jornadas: entra o perfil de quem chegou (32 telas).
+- Na primeira semana, o perfil convida a dizer oi, escolher interesses e contar de um lugar, no lugar de três zeros. Prints das jornadas: entra o perfil de quem chegou (49 telas).
 
 ### Adicionado — Página pública do projeto (FASE67) (2026-12-26)
 
@@ -27,7 +170,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - A busca acha os lugares do mapa por nome ou por tipo ("farmácia", "comer"), com a distância. Sem resultado, dá para pedir aos vizinhos ou ver o mapa.
 - Criar ganha "Avisar de um perigo" e "Compra coletiva".
 - Produto novo sem foto pede uma, sem impedir a publicação, e produtos com foto aparecem primeiro.
-- Os links usam `APP_SITE_URL` (padrão: endereço do piloto). Antes, o link de receber pagamento apontava para um domínio que ainda não existe. Prints das jornadas: entram o convite e a busca (31 telas).
+- Os links usam `APP_SITE_URL` (padrão: endereço do piloto). Antes, o link de receber pagamento apontava para um domínio que ainda não existe. Prints das jornadas: entram o convite e a busca (48 telas).
 
 ### Corrigido — Alertas iguais em todas as telas (FASE67) (2026-12-26)
 
@@ -41,7 +184,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Antes de votar, a tela diz que ninguém vê a escolha no app, que o sistema registra quem votou e que o voto não pode ser trocado. "Governança" passa a ser "Votações".
 - "Oferecer algo" começa sem modo marcado: a pessoa escolhe entre vender, emprestar e doar.
 - O selo "No ar" sai do diretório (só "Em breve" informa), e palavras como "Configurações" não quebram mais no meio.
-- Prints das jornadas: entram o aviso no feed, Alertas e Meu Território com alerta (29 telas).
+- Prints das jornadas: entram o aviso no feed, Alertas e Meu Território com alerta (46 telas).
 
 ### Adicionado — Hospedagem: comodidades com filtro, no app (FASE18) (2026-12-26)
 

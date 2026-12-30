@@ -60,7 +60,9 @@ public sealed class StayListing
         bool instantBook = false,
         string? checkInInstructions = null,
         StayLocation? location = null,
-        StayAmenities amenities = StayAmenities.None)
+        StayAmenities amenities = StayAmenities.None,
+        StayLongStayPrices? longStayPrices = null,
+        StayInstantRules? instantRules = null)
     {
         if (id == Guid.Empty) throw new ArgumentException("Id is required.", nameof(id));
         if (territoryId == Guid.Empty) throw new ArgumentException("Territory is required.", nameof(territoryId));
@@ -72,7 +74,7 @@ public sealed class StayListing
         CreatedAtUtc = createdAtUtc;
         Location = location;
         Update(title, description, kind, maxGuests, nightlyPriceCents, minNights, houseRules, status, updatedAtUtc,
-            cleaningFeeCents, instantBook, checkInInstructions, amenities);
+            cleaningFeeCents, instantBook, checkInInstructions, amenities, longStayPrices, instantRules);
     }
 
     public Guid Id { get; }
@@ -88,6 +90,9 @@ public sealed class StayListing
     /// <summary>Preço por noite em centavos de real.</summary>
     public long NightlyPriceCents { get; private set; }
 
+    /// <summary>Preços por noite para quem fica uma semana ou um mês.</summary>
+    public StayLongStayPrices LongStayPrices { get; private set; } = StayLongStayPrices.None;
+
     /// <summary>Mínimo de noites por estadia.</summary>
     public int MinNights { get; private set; }
 
@@ -98,6 +103,9 @@ public sealed class StayListing
 
     /// <summary>Reserva automática: com as datas livres, o pedido já entra aceito, sem esperar quem hospeda.</summary>
     public bool InstantBook { get; private set; }
+
+    /// <summary>Quando a reserva automática vale. Guardadas mesmo com ela desligada.</summary>
+    public StayInstantRules InstantRules { get; private set; } = StayInstantRules.None;
 
     /// <summary>
     /// Instruções de chegada (código da fechadura, Wi-Fi, onde pegar a chave). Privadas: só quem hospeda
@@ -122,6 +130,9 @@ public sealed class StayListing
         UpdatedAtUtc = updatedAtUtc;
     }
 
+    /// <summary>O preço da noite numa estadia de <paramref name="nights"/> noites.</summary>
+    public long NightlyPriceFor(int nights) => LongStayPrices.NightlyFor(nights, NightlyPriceCents);
+
     /// <summary>Pausa ou reativa sem mexer no resto.</summary>
     public void SetStatus(StayListingStatus status, DateTime updatedAtUtc)
     {
@@ -132,8 +143,9 @@ public sealed class StayListing
     }
 
     /// <summary>
-    /// Troca os dados da hospedagem (validando tudo de novo). Sem <paramref name="amenities"/>, ficam as que já estavam:
-    /// um app antigo, que não as conhece, edita o resto sem apagá-las.
+    /// Troca os dados da hospedagem (validando tudo de novo). Sem <paramref name="amenities"/>,
+    /// <paramref name="longStayPrices"/> ou <paramref name="instantRules"/>, fica o que já estava: um app antigo, que não os
+    /// conhece, edita o resto sem apagá-los.
     /// </summary>
     public void Update(
         string title,
@@ -148,7 +160,9 @@ public sealed class StayListing
         long cleaningFeeCents = 0,
         bool instantBook = false,
         string? checkInInstructions = null,
-        StayAmenities? amenities = null)
+        StayAmenities? amenities = null,
+        StayLongStayPrices? longStayPrices = null,
+        StayInstantRules? instantRules = null)
     {
         title = title?.Trim() ?? string.Empty;
         checkInInstructions = checkInInstructions?.Trim() ?? string.Empty;
@@ -188,6 +202,8 @@ public sealed class StayListing
         InstantBook = instantBook;
         CheckInInstructions = checkInInstructions;
         Amenities = amenities ?? Amenities;
+        LongStayPrices = longStayPrices ?? LongStayPrices;
+        InstantRules = instantRules ?? InstantRules;
         Status = status;
         UpdatedAtUtc = updatedAtUtc;
     }
@@ -217,6 +233,9 @@ public sealed class StayRequest
 {
     public const int MaxMessageLength = 500;
     public const int MaxNights = 60;
+
+    /// <summary>Até quantos dias depois da saída dá para avaliar.</summary>
+    public const int ReviewWindowDays = 30;
 
     public StayRequest(
         Guid id,
@@ -295,6 +314,11 @@ public sealed class StayRequest
     public int Nights => CheckOut.DayNumber - CheckIn.DayNumber;
     public long TotalCents => Nights * NightlyPriceCents + CleaningFeeCents;
 
+    /// <summary>O mesmo pedido, já aceito (reserva automática). Uma cópia: gravar de novo decide de novo.</summary>
+    public StayRequest AsAccepted() =>
+        new(Id, ListingId, TerritoryId, HostUserId, GuestUserId, CheckIn, CheckOut, Guests, Message, NightlyPriceCents,
+            StayRequestStatus.Accepted, CreatedAtUtc, UpdatedAtUtc, CleaningFeeCents);
+
     /// <summary>
     /// Instruções de chegada liberadas para o hóspede: estadia aceita, a partir de 2 dias antes da
     /// entrada e até a saída.
@@ -312,6 +336,19 @@ public sealed class StayRequest
 
     /// <summary>Check-out: depois do check-in.</summary>
     public bool CanCheckOut() => Status == StayRequestStatus.Accepted && CheckedInAtUtc is not null && CheckedOutAtUtc is null;
+
+    /// <summary>
+    /// O hóspede já pode avaliar, e ainda pode: estadia aceita, com a saída marcada ou o dia dela já passado, até
+    /// <see cref="ReviewWindowDays"/> dias depois. Não exige o check-in pelo app, que nem todo mundo marca.
+    /// </summary>
+    public bool CanReview(DateOnly today)
+    {
+        if (Status != StayRequestStatus.Accepted) return false;
+        // Saída marcada antes do combinado termina a estadia ali; marcada depois, não estica o prazo.
+        var left = CheckedOutAtUtc is { } at && DateOnly.FromDateTime(at) < CheckOut ? DateOnly.FromDateTime(at) : CheckOut;
+        var ended = CheckedOutAtUtc is not null || today > CheckOut;
+        return ended && today <= left.AddDays(ReviewWindowDays);
+    }
 
     public bool TryCheckIn(DateTime nowUtc)
     {

@@ -143,7 +143,11 @@ class NotificationItem {
           _ => '/wellness/agenda',
         };
       case 'wallet':
-        return kind == 'wallet.credited' ? '/wallet/credits' : '/wallet';
+        return switch (kind) {
+          'wallet.credited' => '/wallet/credits',
+          'wallet.fund' => '/wallet/fund',
+          _ => '/wallet',
+        };
       case 'intelligence':
         // Alerta da inteligência territorial: abre o detalhe no território do alerta.
         final alertId = q('alertId');

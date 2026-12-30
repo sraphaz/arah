@@ -17,9 +17,18 @@ public sealed class StayListingRecord
     public string HouseRules { get; set; } = string.Empty;
     public long CleaningFeeCents { get; set; }
     public bool InstantBook { get; set; }
+    public int? InstantMaxNights { get; set; }
+    public int? InstantMinNoticeDays { get; set; }
+    public bool InstantVerifiedGuestsOnly { get; set; }
     public string CheckInInstructions { get; set; } = string.Empty;
     /// <summary>Os bits de <see cref="StayAmenities"/>.</summary>
     public int Amenities { get; set; }
+
+    /// <summary>Por noite, a partir de 7 noites.</summary>
+    public long? WeekNightlyPriceCents { get; set; }
+
+    /// <summary>Por noite, a partir de 28 noites.</summary>
+    public long? MonthNightlyPriceCents { get; set; }
 
     public double? Latitude { get; set; }
     public double? Longitude { get; set; }
@@ -59,5 +68,25 @@ public sealed class StayBlockRecord
     public Guid ListingId { get; set; }
     public DateOnly From { get; set; }
     public DateOnly To { get; set; }
+    public DateTime CreatedAtUtc { get; set; }
+}
+
+/// <summary>Hospedagem favorita de alguém (tabela stay_favorites, FASE18).</summary>
+public sealed class StayFavoriteRecord
+{
+    public Guid UserId { get; set; }
+    public Guid ListingId { get; set; }
+    public DateTime CreatedAtUtc { get; set; }
+}
+
+/// <summary>Avaliação de uma estadia (tabela stay_reviews, FASE18).</summary>
+public sealed class StayReviewRecord
+{
+    public Guid Id { get; set; }
+    public Guid RequestId { get; set; }
+    public Guid ListingId { get; set; }
+    public Guid AuthorUserId { get; set; }
+    public int Rating { get; set; }
+    public string? Comment { get; set; }
     public DateTime CreatedAtUtc { get; set; }
 }

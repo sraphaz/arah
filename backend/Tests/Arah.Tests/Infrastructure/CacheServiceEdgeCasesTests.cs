@@ -131,7 +131,8 @@ public class CacheServiceEdgeCasesTests
         var key = "minimal-expiration-key";
         var value = "test-value";
 
-        await cacheService.SetAsync(key, value, TimeSpan.FromMilliseconds(1), CancellationToken.None);
+        // Curta, mas com folga para ler antes de vencer: com 1 ms, uma pausa da máquina derrubava o teste.
+        await cacheService.SetAsync(key, value, TimeSpan.FromSeconds(1), CancellationToken.None);
         var result = await cacheService.GetAsync<string>(key, CancellationToken.None);
 
         Assert.Equal(value, result);

@@ -19,7 +19,8 @@ public sealed class TerritoryEvent
         MembershipRole createdByMembership,
         EventStatus status,
         DateTime createdAtUtc,
-        DateTime updatedAtUtc)
+        DateTime updatedAtUtc,
+        EventKind kind = EventKind.General)
     {
         if (territoryId == Guid.Empty)
         {
@@ -60,6 +61,7 @@ public sealed class TerritoryEvent
         Status = status;
         CreatedAtUtc = createdAtUtc;
         UpdatedAtUtc = updatedAtUtc;
+        Kind = kind;
     }
 
     public Guid Id { get; }
@@ -74,6 +76,7 @@ public sealed class TerritoryEvent
     public Guid CreatedByUserId { get; }
     public MembershipRole CreatedByMembership { get; }
     public EventStatus Status { get; private set; }
+    public EventKind Kind { get; }
     public DateTime CreatedAtUtc { get; }
     public DateTime UpdatedAtUtc { get; private set; }
 

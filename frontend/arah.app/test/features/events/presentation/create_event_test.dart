@@ -29,7 +29,7 @@ class _FakeEventsRepository implements EventsRepository {
   }
 
   @override
-  Future<void> participate({required String eventId, required String status}) async {}
+  Future<void> participate({required String eventId, required String status, String? bringing}) async {}
 
   @override
   Future<List<EventParticipant>> participants(String eventId) async => const [];
@@ -39,6 +39,9 @@ class _FakeEventsRepository implements EventsRepository {
 
   @override
   Future<void> cancel(String eventId) async {}
+
+  @override
+  Future<List<EventItem>> tradeFairs(String territoryId) async => const [];
 
   @override
   Future<EventItem> createEvent({
@@ -52,6 +55,7 @@ class _FakeEventsRepository implements EventsRepository {
     String? locationLabel,
     String? coverMediaId,
     List<String> additionalMediaIds = const [],
+    bool tradeFair = false,
   }) async {
     lastArgs = {
       'coverMediaId': coverMediaId,
@@ -61,6 +65,7 @@ class _FakeEventsRepository implements EventsRepository {
       'startsAtUtc': startsAtUtc,
       'endsAtUtc': endsAtUtc,
       'locationLabel': locationLabel,
+      'tradeFair': tradeFair,
     };
     lastCreated = EventItem(
       id: 'e-new',
@@ -77,6 +82,9 @@ class _FakeEventsRepository implements EventsRepository {
 
 void main() {
   testWidgets('CreateEventScreen renders the form fields', (tester) async {
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       const ProviderScope(
         child: MaterialApp(
@@ -96,6 +104,29 @@ void main() {
     expect(find.text('A primeira foto vira a capa. Até 6.'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Criar'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.text('Criar'), findsOneWidget);
+  });
+
+  testWidgets('AC-F20-10: aberto por Trocas, o evento já vem como feira', (tester) async {
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    bool isFair() => tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value;
+    Widget app({required bool tradeFair}) => ProviderScope(
+          child: MaterialApp(
+            locale: const Locale('pt'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: CreateEventScreen(key: ValueKey(tradeFair), territoryId: 't1', tradeFair: tradeFair),
+          ),
+        );
+    await tester.pumpWidget(app(tradeFair: false));
+    await tester.pumpAndSettle();
+    expect(isFair(), isFalse);
+
+    await tester.pumpWidget(app(tradeFair: true));
+    await tester.pumpAndSettle();
+    expect(find.text('É uma feira de trocas'), findsOneWidget);
+    expect(isFair(), isTrue);
   });
 
   test('TerritoryEventsNotifier.createEvent calls repo and reloads', () async {
@@ -118,6 +149,7 @@ void main() {
     expect(created.id, 'e-new');
     expect(fake.lastArgs!['territoryId'], 't1');
     expect(fake.lastArgs!['title'], 'Feira comunitária');
+    expect(fake.lastArgs!['tradeFair'], isFalse);
     // Após criar, a lista é recarregada e passa a conter o evento criado.
     expect(container.read(territoryEventsProvider('t1')).items.single.title,
         'Feira comunitária');

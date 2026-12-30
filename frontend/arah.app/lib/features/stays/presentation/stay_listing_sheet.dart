@@ -41,16 +41,18 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
   late final _title = TextEditingController(text: widget.listing?.title);
   late final _description = TextEditingController(text: widget.listing?.description);
   late final _rules = TextEditingController(text: widget.listing?.houseRules);
-  late final _price = TextEditingController(
-    text: widget.listing == null ? '' : (widget.listing!.nightlyPriceCents / 100).toStringAsFixed(2).replaceAll('.', ','),
-  );
+  late final _price = TextEditingController(text: _amountText(widget.listing?.nightlyPriceCents));
+  late final _weekPrice = TextEditingController(text: _amountText(widget.listing?.weekPriceCents));
+  late final _monthPrice = TextEditingController(text: _amountText(widget.listing?.monthPriceCents));
   late final _cleaning = TextEditingController(
-    text: (widget.listing?.cleaningFeeCents ?? 0) == 0
-        ? ''
-        : (widget.listing!.cleaningFeeCents / 100).toStringAsFixed(2).replaceAll('.', ','),
+    text: (widget.listing?.cleaningFeeCents ?? 0) == 0 ? '' : _amountText(widget.listing!.cleaningFeeCents),
   );
   late final _instructions = TextEditingController(text: widget.listing?.checkInInstructions);
   late bool _instant = widget.listing?.instantBook ?? false;
+  late final _rulesBefore = widget.listing?.instantRules ?? const StayInstantRules();
+  late final _maxNights = TextEditingController(text: '${_rulesBefore.maxNights ?? ''}');
+  late final _noticeDays = TextEditingController(text: '${_rulesBefore.minNoticeDays ?? ''}');
+  late bool _verifiedOnly = _rulesBefore.verifiedOnly;
   late Set<StayAmenity> _amenities = widget.listing?.amenities ?? const {};
   late StayKind _kind = widget.listing?.kind ?? StayKind.wholeHome;
   late int _guests = widget.listing?.maxGuests ?? 2;
@@ -60,9 +62,22 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
   bool _placeChanged = false;
   bool _saving = false;
 
+  static String _amountText(int? cents) => cents == null ? '' : (cents / 100).toStringAsFixed(2).replaceAll('.', ',');
+
+  /// O valor de um campo opcional: vazio é 0; null quando não dá para entender.
+  static int? _optionalCents(TextEditingController field) => field.text.trim().isEmpty ? 0 : parseCents(field.text);
+
+  /// O número de uma regra opcional: vazio é 0; null fora de 1 a [max].
+  static int? _optionalCount(TextEditingController field, int max) {
+    final text = field.text.trim();
+    if (text.isEmpty) return 0;
+    final value = int.tryParse(text);
+    return value != null && value >= 1 && value <= max ? value : null;
+  }
+
   @override
   void dispose() {
-    for (final c in [_title, _description, _rules, _price, _cleaning, _instructions]) {
+    for (final c in [_title, _description, _rules, _price, _weekPrice, _monthPrice, _maxNights, _noticeDays, _cleaning, _instructions]) {
       c.dispose();
     }
     _media.dispose();
@@ -81,9 +96,24 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context)!;
     final price = parseCents(_price.text);
-    final cleaning = _cleaning.text.trim().isEmpty ? 0 : parseCents(_cleaning.text);
-    if (_title.text.trim().isEmpty || price == null || cleaning == null) {
+    final cleaning = _optionalCents(_cleaning);
+    final (week, month) = (_optionalCents(_weekPrice), _optionalCents(_monthPrice));
+    if (_title.text.trim().isEmpty || price == null || cleaning == null || week == null || month == null) {
       showErrorSnackBar(context, l10n.stayInvalidForm);
+      return;
+    }
+    // Só o que mudou aqui vai para a API: senão, uma cópia velha desfaria uma mudança de outro aparelho.
+    final newWeek = week == (widget.listing?.weekPriceCents ?? 0) ? null : week;
+    final newMonth = month == (widget.listing?.monthPriceCents ?? 0) ? null : month;
+    if ([newWeek, newMonth].any((long) => long != null && long > 0 && long >= price)) {
+      showErrorSnackBar(context, l10n.stayLongStayInvalid);
+      return;
+    }
+    // Com a reserva automática desligada, as regras não aparecem e ficam como estavam.
+    final maxNights = _instant ? _optionalCount(_maxNights, StayInstantRules.nightsLimit) : _rulesBefore.maxNights ?? 0;
+    final noticeDays = _instant ? _optionalCount(_noticeDays, StayInstantRules.noticeLimit) : _rulesBefore.minNoticeDays ?? 0;
+    if (maxNights == null || noticeDays == null) {
+      showErrorSnackBar(context, l10n.stayInstantRulesInvalid);
       return;
     }
     setState(() => _saving = true);
@@ -104,6 +134,11 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
             checkInInstructions: _instructions.text,
             // Só se mudou aqui: senão, uma cópia velha apagaria o que foi marcado noutro aparelho.
             amenities: setEquals(_amenities, widget.listing?.amenities ?? const {}) ? null : _amenities,
+            weekPriceCents: newWeek,
+            monthPriceCents: newMonth,
+            instantMaxNights: maxNights == (_rulesBefore.maxNights ?? 0) ? null : maxNights,
+            instantMinNoticeDays: noticeDays == (_rulesBefore.minNoticeDays ?? 0) ? null : noticeDays,
+            instantVerifiedOnly: !_instant || _verifiedOnly == _rulesBefore.verifiedOnly ? null : _verifiedOnly,
           );
       // O lugar e as fotos vão depois do anúncio salvo; se falharem, o anúncio fica e a pessoa é avisada.
       var placeFailed = false;
@@ -186,6 +221,21 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(labelText: l10n.stayPriceLabel, prefixText: 'R\$ '),
               ),
+              const SizedBox(height: ArahSpace.md),
+              TextField(
+                controller: _weekPrice,
+                enabled: !_saving,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(labelText: l10n.stayWeekPriceLabel, prefixText: 'R\$ '),
+              ),
+              const SizedBox(height: ArahSpace.md),
+              TextField(
+                controller: _monthPrice,
+                enabled: !_saving,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(labelText: l10n.stayMonthPriceLabel, prefixText: 'R\$ ', helperText: l10n.stayLongStayHint),
+              ),
+              const SizedBox(height: ArahSpace.md),
               TextField(
                 controller: _cleaning,
                 enabled: !_saving,
@@ -236,6 +286,29 @@ class _StayListingSheetState extends ConsumerState<StayListingSheet> {
                 title: Text(l10n.stayInstantLabel, style: context.type.body),
                 subtitle: Text(l10n.stayInstantHint, style: context.type.caption),
               ),
+              if (_instant) ...[
+                Text(l10n.stayInstantRulesHint, style: context.type.caption),
+                const SizedBox(height: ArahSpace.sm),
+                TextField(
+                  controller: _maxNights,
+                  enabled: !_saving,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(labelText: l10n.stayInstantMaxNightsLabel),
+                ),
+                const SizedBox(height: ArahSpace.md),
+                TextField(
+                  controller: _noticeDays,
+                  enabled: !_saving,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(labelText: l10n.stayInstantNoticeLabel),
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: _verifiedOnly,
+                  onChanged: _saving ? null : (v) => setState(() => _verifiedOnly = v),
+                  title: Text(l10n.stayInstantVerifiedLabel, style: context.type.body),
+                ),
+              ],
               TextField(
                 controller: _instructions,
                 enabled: !_saving,

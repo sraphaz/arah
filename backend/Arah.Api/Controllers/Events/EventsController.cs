@@ -49,6 +49,11 @@ public sealed class EventsController : ControllerBase
             return Unauthorized();
         }
 
+        if (!EventKinds.TryParse(request.Kind, out var kind))
+        {
+            return BadRequest(new { error = EventKinds.InvalidMessage });
+        }
+
         var result = await _eventsService.CreateEventAsync(
             request.TerritoryId,
             userContext.User.Id,
@@ -61,7 +66,8 @@ public sealed class EventsController : ControllerBase
             request.LocationLabel,
             request.CoverMediaId,
             request.AdditionalMediaIds,
-            cancellationToken);
+            cancellationToken,
+            kind);
 
         if (!result.IsSuccess || result.Value is null)
         {
@@ -249,6 +255,38 @@ public sealed class EventsController : ControllerBase
     }
 
     /// <summary>
+    /// Próximas feiras de trocas do território (até 10), contando a que está acontecendo.
+    /// </summary>
+    [HttpGet("trade-fairs")]
+    [ProducesResponseType(typeof(IEnumerable<EventResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<IEnumerable<EventResponse>>> GetTradeFairs(
+        [FromQuery] Guid territoryId,
+        CancellationToken cancellationToken)
+    {
+        var userContext = await _currentUserAccessor.GetAsync(Request, cancellationToken);
+        if (userContext.Status != TokenStatus.Valid)
+        {
+            return Unauthorized();
+        }
+
+        if (territoryId == Guid.Empty)
+        {
+            return BadRequest(new { error = "territoryId is required." });
+        }
+
+        var responses = new List<EventResponse>();
+        foreach (var fair in await _eventsService.ListUpcomingTradeFairsAsync(territoryId, cancellationToken))
+        {
+            var mediaUrls = await LoadMediaUrlsForEventAsync(fair.Event.Id, cancellationToken);
+            responses.Add(ToResponse(fair, mediaUrls.CoverImageUrl, mediaUrls.AdditionalImageUrls));
+        }
+
+        return Ok(responses);
+    }
+
+    /// <summary>
     /// Lista eventos do território (paginado).
     /// </summary>
     [HttpGet("paged")]
@@ -422,7 +460,8 @@ public sealed class EventsController : ControllerBase
             summary.InterestedCount,
             summary.ConfirmedCount,
             coverImageUrl,
-            additionalImageUrls);
+            additionalImageUrls,
+            evt.Kind.ToString().ToUpperInvariant());
     }
 
     private async Task<(string? CoverImageUrl, IReadOnlyCollection<string> AdditionalImageUrls)> LoadMediaUrlsForEventAsync(
@@ -511,7 +550,8 @@ public sealed class EventsController : ControllerBase
             p.DisplayName,
             p.Status.ToString().ToUpperInvariant(),
             p.CreatedAtUtc,
-            p.UpdatedAtUtc)) ?? Array.Empty<EventParticipantResponse>();
+            p.UpdatedAtUtc,
+            p.Bringing)) ?? Array.Empty<EventParticipantResponse>();
 
         return Ok(responses);
     }

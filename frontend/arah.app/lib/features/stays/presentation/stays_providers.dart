@@ -38,6 +38,13 @@ final stayListingsProvider = StateNotifierProvider.autoDispose
   );
 });
 
+/// As que salvei no território, a última primeiro.
+final stayFavoritesProvider = StateNotifierProvider.autoDispose
+    .family<StayListNotifier<StayListing>, StayListState<StayListing>, String>((ref, territoryId) {
+  final repo = ref.watch(staysRepositoryProvider);
+  return StayListNotifier<StayListing>((page) => _paged(repo.favorites(territoryId, page: page)), (l) => l.id);
+});
+
 /// Pedidos que fiz (`mine: false`) ou que recebi como quem hospeda (`mine: true`).
 final stayRequestsProvider = StateNotifierProvider.autoDispose
     .family<StayListNotifier<StayRequest>, StayListState<StayRequest>, StayListKey>((ref, key) {
@@ -48,6 +55,13 @@ final stayRequestsProvider = StateNotifierProvider.autoDispose
 final stayDetailProvider = FutureProvider.autoDispose.family<StayListing, String>(
   (ref, id) => ref.watch(staysRepositoryProvider).get(id),
 );
+
+/// O que disse quem se hospedou, as avaliações mais novas primeiro.
+final stayReviewsProvider = StateNotifierProvider.autoDispose
+    .family<StayListNotifier<StayReview>, StayListState<StayReview>, String>((ref, listingId) {
+  final repo = ref.watch(staysRepositoryProvider);
+  return StayListNotifier<StayReview>((page) => _paged(repo.reviews(listingId, page: page)), (r) => r.id);
+});
 
 typedef StayMapKey = ({String territoryId, StayArea area});
 
@@ -79,6 +93,11 @@ class StaysActions {
     bool instantBook = false,
     String? checkInInstructions,
     Set<StayAmenity>? amenities,
+    int? weekPriceCents,
+    int? monthPriceCents,
+    int? instantMaxNights,
+    int? instantMinNoticeDays,
+    bool? instantVerifiedOnly,
   }) async {
     final listing = await _repo.save(
       id: id,
@@ -95,6 +114,11 @@ class StaysActions {
       instantBook: instantBook,
       checkInInstructions: checkInInstructions,
       amenities: amenities,
+      weekPriceCents: weekPriceCents,
+      monthPriceCents: monthPriceCents,
+      instantMaxNights: instantMaxNights,
+      instantMinNoticeDays: instantMinNoticeDays,
+      instantVerifiedOnly: instantVerifiedOnly,
     );
     _ref.invalidate(stayDetailProvider(listing.id));
     _invalidateListings(listing.territoryId);
@@ -117,6 +141,36 @@ class StaysActions {
     _ref.invalidate(stayDetailProvider(listing.id));
     _invalidateListings(listing.territoryId);
     return listing;
+  }
+
+  /// Salva ou tira das salvas e só termina com o detalhe relido: antes disso o marcador ainda diria o contrário. Relê
+  /// também quando dá erro, porque a API pode ter gravado e só a resposta se perdido.
+  Future<void> setFavorite(StayListing listing, {required bool favorite}) async {
+    try {
+      await _repo.setFavorite(listing.id, favorite: favorite);
+    } finally {
+      _ref.invalidate(stayDetailProvider(listing.id));
+      _ref.invalidate(stayFavoritesProvider(listing.territoryId));
+      try {
+        await _ref.read(stayDetailProvider(listing.id).future);
+      } catch (_) {
+        // A própria tela mostra que o detalhe não carregou.
+      }
+    }
+  }
+
+  /// Avalia a estadia. Relê também quando dá erro: a API pode ter gravado e só a resposta se perdido, e então não dá
+  /// mais para avaliar.
+  Future<void> review(StayRequest request, {required int rating, String? comment}) async {
+    try {
+      await _repo.review(request.id, rating: rating, comment: comment);
+    } finally {
+      _ref.invalidate(stayRequestsProvider((territoryId: request.territoryId, mine: false)));
+      _ref.invalidate(stayReviewsProvider(request.listingId));
+      _ref.invalidate(stayDetailProvider(request.listingId));
+      _ref.invalidate(stayFavoritesProvider(request.territoryId));
+      _invalidateListings(request.territoryId);
+    }
   }
 
   Future<StayListing> setStatus(String id, {required bool active}) async {

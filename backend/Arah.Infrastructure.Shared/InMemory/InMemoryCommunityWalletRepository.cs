@@ -4,7 +4,7 @@ using Arah.Domain.Wallets;
 namespace Arah.Infrastructure.Shared.InMemory;
 
 /// <summary>Livro da carteira territorial em memória. Uma trava só: saldo, teto e chave conferidos juntos.</summary>
-public sealed class InMemoryCommunityWalletRepository : ICommunityWalletRepository, ICommunityWalletSettingsRepository
+public sealed class InMemoryCommunityWalletRepository : ICommunityWalletRepository, ICommunityFundRepository, ICommunityWalletSettingsRepository
 {
     private readonly InMemorySharedStore _store;
 
@@ -60,10 +60,45 @@ public sealed class InMemoryCommunityWalletRepository : ICommunityWalletReposito
     {
         lock (Ledger)
         {
-            var inCirculation = Ledger.Where(e => e.TerritoryId == territoryId && e.Kind != LedgerEntryKind.Transfer).Sum(e => e.Amount);
+            var inCirculation = Ledger.Where(e => e.TerritoryId == territoryId && e.Kind is (LedgerEntryKind.Credit or LedgerEntryKind.Reversal)).Sum(e => e.Amount);
             return Task.FromResult(new CurrencySupply(inCirculation, CreditedSince(territoryId, monthStartUtc)));
         }
     }
+
+    public Task<long> GetFundBalanceAsync(Guid territoryId, CancellationToken cancellationToken)
+    {
+        lock (Ledger)
+        {
+            return Task.FromResult(FundBalance(territoryId));
+        }
+    }
+
+    public Task<IReadOnlyList<CommunityLedgerEntry>> ListFundEntriesAsync(Guid territoryId, int skip, int take, CancellationToken cancellationToken) =>
+        Query(e => IsFundEntry(e, territoryId), skip, take);
+
+    public Task<WalletWrite> TryContributeAsync(CommunityLedgerEntry contribution, CancellationToken cancellationToken) =>
+        AddIfCovered(contribution, () => Balance(contribution.TerritoryId, contribution.AccountUserId));
+
+    public Task<WalletWrite> TryAllocateAsync(CommunityLedgerEntry allocation, CancellationToken cancellationToken) =>
+        AddIfCovered(allocation, () => FundBalance(allocation.TerritoryId));
+
+    private Task<WalletWrite> AddIfCovered(CommunityLedgerEntry entry, Func<long> available)
+    {
+        lock (Ledger)
+        {
+            var existing = Existing(entry);
+            if (existing is not null) return Task.FromResult(new WalletWrite(WalletWriteOutcome.Duplicate, existing));
+            if (available() < Math.Abs(entry.Amount))
+                return Task.FromResult(new WalletWrite(WalletWriteOutcome.InsufficientBalance, null));
+            Ledger.Add(entry);
+            return Task.FromResult(new WalletWrite(WalletWriteOutcome.Done, entry));
+        }
+    }
+
+    private long FundBalance(Guid territoryId) => Ledger.Where(e => IsFundEntry(e, territoryId)).Sum(CommunityFund.ChangeOf);
+
+    private static bool IsFundEntry(CommunityLedgerEntry e, Guid territoryId) =>
+        e.TerritoryId == territoryId && e.Kind is (LedgerEntryKind.FundContribution or LedgerEntryKind.FundAllocation);
 
     private long Balance(Guid territoryId, Guid userId) =>
         Ledger.Where(e => e.TerritoryId == territoryId && e.AccountUserId == userId).Sum(e => e.Amount);
@@ -99,13 +134,30 @@ public sealed class InMemoryCommunityWalletRepository : ICommunityWalletReposito
         }
     }
 
-    public Task SaveAsync(CommunityWalletSettings settings, CancellationToken cancellationToken)
+    public Task SaveAsync(CommunityWalletSettings settings, CommunityWalletSettings defaults, CancellationToken cancellationToken)
     {
         lock (_store.CommunityWalletSettings)
         {
+            var before = _store.CommunityWalletSettings.GetValueOrDefault(settings.TerritoryId) ?? defaults;
             _store.CommunityWalletSettings[settings.TerritoryId] = settings;
+            if (CurrencyRulesRevision.Between(Guid.NewGuid(), before, settings) is { } revision) _store.CurrencyRulesRevisions.Add(revision);
         }
 
         return Task.CompletedTask;
+    }
+
+    public Task<IReadOnlyList<CurrencyRulesRevision>> ListRevisionsAsync(Guid territoryId, int skip, int take, CancellationToken cancellationToken)
+    {
+        lock (_store.CommunityWalletSettings)
+        {
+            // A lista só cresce: do fim para o começo é da mais recente para a mais antiga.
+            IReadOnlyList<CurrencyRulesRevision> list = _store.CurrencyRulesRevisions
+                .Where(r => r.TerritoryId == territoryId)
+                .Reverse()
+                .Skip(skip)
+                .Take(take)
+                .ToList();
+            return Task.FromResult(list);
+        }
     }
 }

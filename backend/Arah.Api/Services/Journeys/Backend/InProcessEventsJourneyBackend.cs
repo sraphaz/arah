@@ -1,3 +1,4 @@
+using Arah.Api.Contracts.Events;
 using Arah.Application.Common;
 using Arah.Application.Interfaces;
 using Arah.Application.Interfaces.Media;
@@ -49,7 +50,7 @@ public sealed class InProcessEventsJourneyBackend : IEventsJourneyBackend
         CancellationToken cancellationToken = default)
     {
         var list = await _participationRepository.GetByUserIdAsync(userId, cancellationToken);
-        return list.Select(p => new BackendEventParticipationStatus(p.EventId, p.Status.ToString().ToUpperInvariant())).ToList();
+        return list.Select(p => new BackendEventParticipationStatus(p.EventId, p.Status.ToString().ToUpperInvariant(), p.Bringing)).ToList();
     }
 
     public async Task<IReadOnlyDictionary<Guid, BackendEventDetail>> GetEventDetailsByIdsAsync(
@@ -94,11 +95,14 @@ public sealed class InProcessEventsJourneyBackend : IEventsJourneyBackend
         string? locationLabel,
         Guid? coverMediaId,
         IReadOnlyList<Guid>? additionalMediaIds,
+        string? kind,
         CancellationToken cancellationToken = default)
     {
+        if (!EventKinds.TryParse(kind, out var eventKind))
+            return new BackendCreateEventResult(false, null, EventKinds.InvalidMessage);
         var result = await _eventsService.CreateEventAsync(
             territoryId, userId, title, description, startsAtUtc, endsAtUtc,
-            latitude ?? 0, longitude ?? 0, locationLabel, coverMediaId, additionalMediaIds, cancellationToken);
+            latitude ?? 0, longitude ?? 0, locationLabel, coverMediaId, additionalMediaIds, cancellationToken, eventKind);
         if (!result.IsSuccess || result.Value is null)
             return new BackendCreateEventResult(false, null, result.Error);
         return new BackendCreateEventResult(true, ToBackendEventDetail(result.Value), null);
@@ -108,11 +112,12 @@ public sealed class InProcessEventsJourneyBackend : IEventsJourneyBackend
         Guid eventId,
         Guid userId,
         string status,
+        string? bringing,
         CancellationToken cancellationToken = default)
     {
         if (!Enum.TryParse<EventParticipationStatus>(status, true, out var st))
             return (false, "Invalid status.");
-        var result = await _eventsService.SetParticipationAsync(eventId, userId, st, cancellationToken);
+        var result = await _eventsService.SetParticipationAsync(eventId, userId, st, cancellationToken, bringing);
         return (result.IsSuccess, result.IsSuccess ? null : result.Error);
     }
 
@@ -123,6 +128,6 @@ public sealed class InProcessEventsJourneyBackend : IEventsJourneyBackend
             e.Id, e.TerritoryId, e.Title, e.Description, e.StartsAtUtc, e.EndsAtUtc,
             e.Latitude, e.Longitude, e.LocationLabel, e.Status.ToString().ToUpperInvariant(),
             e.CreatedByMembership.ToString().ToUpperInvariant(), s.CreatedByDisplayName,
-            s.InterestedCount, s.ConfirmedCount, e.CreatedByUserId);
+            s.InterestedCount, s.ConfirmedCount, e.CreatedByUserId, e.Kind.ToString().ToUpperInvariant());
     }
 }

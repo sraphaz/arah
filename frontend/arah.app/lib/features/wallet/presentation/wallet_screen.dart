@@ -101,17 +101,7 @@ class WalletScreen extends ConsumerWidget {
             ArahEmptyState(symbol: 'receipt_long', title: l10n.walletNoMovements, description: l10n.walletNoMovementsHint)
           else
             for (final entry in entries.items) WalletEntryTile(entry: entry, symbol: summary.currencySymbol),
-          if (entries.loadMoreFailed)
-            Text(l10n.demandLoadMoreFailed, style: context.type.caption, textAlign: TextAlign.center),
-          if (entries.hasMore)
-            Center(
-              child: ArahButton(
-                label: entries.loadMoreFailed ? l10n.tryAgain : l10n.loadMore,
-                kind: ArahButtonKind.ghost,
-                size: ArahButtonSize.sm,
-                onPressed: entries.isLoadingMore ? null : entriesNotifier.loadMore,
-              ),
-            ),
+          WalletListFooter(list: entries, onRetry: entriesNotifier.refresh, onLoadMore: entriesNotifier.loadMore),
         ],
       ),
     );

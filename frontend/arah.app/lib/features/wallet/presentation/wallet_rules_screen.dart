@@ -60,17 +60,7 @@ class WalletRulesScreen extends ConsumerWidget {
               ArahEmptyState(symbol: 'visibility', title: l10n.walletRulesNoHistory, description: l10n.walletRulesNoHistoryHint)
             else
               for (final revision in history.items) _RevisionCard(revision: revision, symbol: summary.currencySymbol),
-            if (history.loadMoreFailed)
-              Text(l10n.demandLoadMoreFailed, style: context.type.caption, textAlign: TextAlign.center),
-            if (history.hasMore)
-              Center(
-                child: ArahButton(
-                  label: history.loadMoreFailed ? l10n.tryAgain : l10n.loadMore,
-                  kind: ArahButtonKind.ghost,
-                  size: ArahButtonSize.sm,
-                  onPressed: history.isLoadingMore ? null : historyNotifier.loadMore,
-                ),
-              ),
+            WalletListFooter(list: history, onRetry: historyNotifier.refresh, onLoadMore: historyNotifier.loadMore),
           ],
         ),
       ),

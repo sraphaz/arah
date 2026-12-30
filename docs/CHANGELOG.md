@@ -12,6 +12,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 ### Adicionado — Regras da moeda à vista de todos, no app (FASE22) (2026-12-30)
 
 - Na lista pública de créditos, "Ver as regras da moeda" mostra a qualquer membro o teto do mês e os máximos que valem hoje, e o que a curadoria já mudou: de quanto para quanto, quem mudou e quando.
+- Nas listas da carteira, se a atualização falha, o que já estava na tela fica, com o aviso e "Tentar de novo".
 - Prints das jornadas: entram as regras da moeda (43 telas).
 
 ### Adicionado — Histórico das regras da moeda, na API (FASE22) (2026-12-30)

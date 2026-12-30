@@ -89,17 +89,7 @@ class WalletCreditsScreen extends ConsumerWidget {
             ArahEmptyState(symbol: 'volunteer_activism', title: l10n.walletNoCredits, description: l10n.walletNoCreditsHint)
           else
             for (final credit in credits.items) _CreditTile(credit: credit, symbol: symbol),
-          if (credits.loadMoreFailed)
-            Text(l10n.demandLoadMoreFailed, style: context.type.caption, textAlign: TextAlign.center),
-          if (credits.hasMore)
-            Center(
-              child: ArahButton(
-                label: credits.loadMoreFailed ? l10n.tryAgain : l10n.loadMore,
-                kind: ArahButtonKind.ghost,
-                size: ArahButtonSize.sm,
-                onPressed: credits.isLoadingMore ? null : notifier.loadMore,
-              ),
-            ),
+          WalletListFooter(list: credits, onRetry: notifier.refresh, onLoadMore: notifier.loadMore),
         ],
       ),
     );

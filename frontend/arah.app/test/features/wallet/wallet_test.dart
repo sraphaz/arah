@@ -1,3 +1,4 @@
+import 'package:arah_app/core/network/api_exception.dart';
 import 'package:arah_app/core/providers/current_territory_name_provider.dart';
 import 'package:arah_app/core/providers/territory_provider.dart';
 import 'package:arah_app/features/notifications/data/models/notification_item.dart';
@@ -20,6 +21,9 @@ class _FakeRepo implements WalletRepository {
   WalletSummary summaryValue;
   final List<WalletCredit> creditList;
   final List<CurrencyRulesRevision> revisions;
+
+  /// O histórico falha enquanto isto for verdadeiro.
+  bool historyFails = false;
   final calls = <String>[];
 
   @override
@@ -37,7 +41,8 @@ class _FakeRepo implements WalletRepository {
   Future<WalletPage<WalletCredit>> credits(String territoryId, {int page = 1}) async => WalletPage(items: creditList);
 
   @override
-  Future<WalletPage<CurrencyRulesRevision>> rulesHistory(String territoryId, {int page = 1}) async => WalletPage(items: revisions);
+  Future<WalletPage<CurrencyRulesRevision>> rulesHistory(String territoryId, {int page = 1}) async =>
+      historyFails ? throw ApiException('HTTP 503', statusCode: 503) : WalletPage(items: revisions);
 
   @override
   Future<List<WalletRecipient>> recipients(String territoryId, {String? query}) async =>
@@ -214,10 +219,35 @@ void main() {
     expect(find.text('Ç 40'), findsOneWidget);
     expect(find.text('Ç 60'), findsOneWidget);
     expect(find.text('Curadora Ana'), findsOneWidget);
+    expect(find.textContaining('de dez. de 2026'), findsOneWidget);
     expect(find.text('Teto de créditos por mês: de Ç 1.000 para Ç 1.500'), findsOneWidget);
     expect(find.text('Atalhos do Dar crédito: de 10, 30 para nenhum'), findsOneWidget);
     expect(find.text('Nome: de Aratá para Concha'), findsOneWidget);
     expect(find.textContaining('de 1 para 2'), findsNothing);
+  });
+
+  testWidgets('se o histórico falha, a tela não diz que nada mudou, e dá para tentar de novo', (tester) async {
+    _tall(tester);
+    final repo = _FakeRepo(
+      summaryValue: const WalletSummary(territoryId: 't1'),
+      revisions: const [CurrencyRulesRevision(id: 'r1', curatorName: 'Curadora Ana', changes: [])],
+    )..historyFails = true;
+    await tester.pumpWidget(_app(repo, const WalletRulesScreen()));
+    await tester.pumpAndSettle();
+    expect(find.text('Nenhuma mudança registrada'), findsNothing);
+
+    repo.historyFails = false;
+    await tester.tap(find.text('Tentar de novo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Curadora Ana'), findsOneWidget);
+    expect(find.text('Tentar de novo'), findsNothing);
+
+    // Atualizar e falhar: o que já estava na tela fica, com o aviso.
+    repo.historyFails = true;
+    ProviderScope.containerOf(tester.element(find.byType(WalletRulesScreen))).read(rulesHistoryProvider('t1').notifier).refresh();
+    await tester.pumpAndSettle();
+    expect(find.text('Curadora Ana'), findsOneWidget);
+    expect(find.text('Tentar de novo'), findsOneWidget);
   });
 
   testWidgets('a lista de créditos leva às regras da moeda, também para quem não é da curadoria', (tester) async {

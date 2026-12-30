@@ -4,6 +4,7 @@ import 'package:arah_app/features/notifications/data/models/notification_item.da
 import 'package:arah_app/features/wallet/data/wallet.dart';
 import 'package:arah_app/features/wallet/presentation/wallet_credits_screen.dart';
 import 'package:arah_app/features/wallet/presentation/wallet_providers.dart';
+import 'package:arah_app/features/wallet/presentation/wallet_rules_screen.dart';
 import 'package:arah_app/features/wallet/presentation/wallet_screen.dart';
 import 'package:arah_app/features/wallet/presentation/wallet_send_journey.dart';
 import 'package:arah_app/features/wallet/presentation/wallet_settings_screen.dart';
@@ -14,10 +15,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 class _FakeRepo implements WalletRepository {
-  _FakeRepo({required this.summaryValue, this.creditList = const []});
+  _FakeRepo({required this.summaryValue, this.creditList = const [], this.revisions = const []});
 
   WalletSummary summaryValue;
   final List<WalletCredit> creditList;
+  final List<CurrencyRulesRevision> revisions;
   final calls = <String>[];
 
   @override
@@ -33,6 +35,9 @@ class _FakeRepo implements WalletRepository {
 
   @override
   Future<WalletPage<WalletCredit>> credits(String territoryId, {int page = 1}) async => WalletPage(items: creditList);
+
+  @override
+  Future<WalletPage<CurrencyRulesRevision>> rulesHistory(String territoryId, {int page = 1}) async => WalletPage(items: revisions);
 
   @override
   Future<List<WalletRecipient>> recipients(String territoryId, {String? query}) async =>
@@ -91,6 +96,7 @@ Widget _app(_FakeRepo repo, Widget home) => ProviderScope(
         routerConfig: GoRouter(routes: [
           GoRoute(path: '/', builder: (_, __) => home),
           GoRoute(path: '/wallet', builder: (_, __) => const Text('carteira')),
+          GoRoute(path: '/wallet/rules', builder: (_, __) => const Text('regras')),
           GoRoute(path: '/wallet/settings', builder: (_, __) => const Text('ajustes')),
           GoRoute(path: '/wallet/credits/give', builder: (_, __) => const Text('dar crédito')),
         ]),
@@ -182,6 +188,45 @@ void main() {
     await tester.tap(find.text('Dar crédito'));
     await tester.pumpAndSettle();
     expect(find.text('dar crédito'), findsOneWidget);
+  });
+
+  testWidgets('qualquer membro vê as regras da moeda e o que já mudou', (tester) async {
+    _tall(tester);
+    final revision = CurrencyRulesRevision.fromJson({
+      'id': 'r1',
+      'curatorName': 'Curadora Ana',
+      'changedAtUtc': '2026-12-20T15:00:00Z',
+      'changes': [
+        {'rule': 'MonthlyCreditCap', 'from': '1000', 'to': '1500'},
+        {'rule': 'CreditPresets', 'from': '10,30', 'to': ''},
+        {'rule': 'CurrencyName', 'from': 'Aratá', 'to': 'Concha'},
+        {'rule': 'RegraDoFuturo', 'from': '1', 'to': '2'},
+      ],
+    })!;
+    final repo = _FakeRepo(
+      summaryValue: const WalletSummary(territoryId: 't1', currencySymbol: 'Ç', monthlyCreditCap: 1500, limits: WalletLimits(maxTransfer: 40, maxCredit: 60)),
+      revisions: [revision],
+    );
+    await tester.pumpWidget(_app(repo, const WalletRulesScreen()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ç 1.500'), findsOneWidget);
+    expect(find.text('Ç 40'), findsOneWidget);
+    expect(find.text('Ç 60'), findsOneWidget);
+    expect(find.text('Curadora Ana'), findsOneWidget);
+    expect(find.text('Teto de créditos por mês: de Ç 1.000 para Ç 1.500'), findsOneWidget);
+    expect(find.text('Atalhos do Dar crédito: de 10, 30 para nenhum'), findsOneWidget);
+    expect(find.text('Nome: de Aratá para Concha'), findsOneWidget);
+    expect(find.textContaining('de 1 para 2'), findsNothing);
+  });
+
+  testWidgets('a lista de créditos leva às regras da moeda, também para quem não é da curadoria', (tester) async {
+    _tall(tester);
+    await tester.pumpWidget(_app(_FakeRepo(summaryValue: const WalletSummary(territoryId: 't1')), const WalletCreditsScreen()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ver as regras da moeda'));
+    await tester.pumpAndSettle();
+    expect(find.text('regras'), findsOneWidget);
   });
 
   testWidgets('a curadoria ajusta a moeda do território', (tester) async {

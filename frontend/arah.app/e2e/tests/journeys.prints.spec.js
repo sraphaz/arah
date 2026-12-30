@@ -178,6 +178,7 @@ const SIGNED_IN_JOURNEYS = [
   { name: '40-caixa-comum', setup: mockWallet, open: openRoute('/wallet/fund'), expected: ['Na caixa agora', 'Apoio para Seu Tião', 'Sua contribuição', 'Apoiar alguém'] },
   { name: '41-caixa-comum-por', setup: mockWallet, open: openFundContribution, expected: ['Quanto você quer pôr na caixa?', 'Na lista aparece só o valor, sem o seu nome.'] },
   { name: '42-caixa-comum-apoiar', setup: mockWallet, open: openRoute('/wallet/fund/allocate'), expected: ['Quem vai receber o apoio?', 'Dona Marta'] },
+  { name: '43-regras-da-moeda', setup: mockWallet, open: openRoute('/wallet/rules'), expected: ['Teto de créditos por mês', 'Ana Ribeiro', 'Atalhos do Enviar: de 20, 50 para 20, 50, 80, 120'] },
 ];
 
 async function enterTerritory({ context, page, baseURL, setup }) {

@@ -60,6 +60,13 @@ class WalletCreditsScreen extends ConsumerWidget {
               ],
             ),
           ),
+          if (summaryAsync.hasValue)
+            ArahButton(
+              label: l10n.walletRulesSee,
+              kind: ArahButtonKind.ghost,
+              size: ArahButtonSize.sm,
+              onPressed: () => context.push('/wallet/rules'),
+            ),
           if (summary.canCredit)
             ArahButton(
               label: l10n.walletGiveCredit,

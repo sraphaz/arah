@@ -211,6 +211,47 @@ class WalletRecipient {
   }
 }
 
+/// Uma regra da moeda que mudou. Os atalhos vêm separados por vírgula.
+class CurrencyRuleChange {
+  const CurrencyRuleChange({required this.rule, required this.from, required this.to});
+
+  /// `CurrencyName`, `CurrencySymbol`, `MonthlyCreditCap`, `MaxTransfer`, `MaxCredit`, `TransferPresets` ou `CreditPresets`.
+  final String rule;
+  final String from;
+  final String to;
+
+  static CurrencyRuleChange? fromJson(Object? json) => json is! Map
+      ? null
+      : CurrencyRuleChange(
+          rule: json['rule']?.toString() ?? '',
+          from: json['from']?.toString() ?? '',
+          to: json['to']?.toString() ?? '',
+        );
+}
+
+/// Um ajuste da curadoria nas regras da moeda: o que mudou, quem mudou e quando.
+class CurrencyRulesRevision {
+  const CurrencyRulesRevision({required this.id, required this.changes, this.curatorName, this.changedAt});
+
+  final String id;
+  final List<CurrencyRuleChange> changes;
+  final String? curatorName;
+  final DateTime? changedAt;
+
+  static CurrencyRulesRevision? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final id = json['id']?.toString() ?? '';
+    if (id.isEmpty) return null;
+    final changes = json['changes'];
+    return CurrencyRulesRevision(
+      id: id,
+      changes: changes is List ? changes.map(CurrencyRuleChange.fromJson).whereType<CurrencyRuleChange>().toList() : const [],
+      curatorName: json['curatorName']?.toString(),
+      changedAt: DateTime.tryParse(json['changedAtUtc']?.toString() ?? ''),
+    );
+  }
+}
+
 class WalletPage<T> {
   const WalletPage({this.items = const [], this.hasMore = false});
 
@@ -298,6 +339,10 @@ class WalletRepository {
     if (settings == null) throw ApiException('Resposta inválida', statusCode: response.statusCode);
     return settings;
   }
+
+  /// O que a curadoria mudou nas regras da moeda; qualquer membro vê.
+  Future<WalletPage<CurrencyRulesRevision>> rulesHistory(String territoryId, {int page = 1}) =>
+      _page('settings/history', territoryId, page, CurrencyRulesRevision.fromJson);
 
   /// Só a curadoria (403 para os demais).
   Future<WalletSettings> updateSettings({

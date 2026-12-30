@@ -62,6 +62,9 @@ class _WalletGrantJourneyState extends State<WalletGrantJourney> {
   final _reason = TextEditingController();
   bool _sending = false;
 
+  /// Não deu para saber se foi: não dá para voltar e mudar o pedido, só repetir o mesmo.
+  bool _unconfirmed = false;
+
   /// A mesma chave em novas tentativas: se a rede cair depois de confirmar, não lança duas vezes.
   final String _key = newWalletKey();
 
@@ -84,7 +87,11 @@ class _WalletGrantJourneyState extends State<WalletGrantJourney> {
     final l10n = AppLocalizations.of(context)!;
     final to = _to;
     if (to == null) return;
-    setState(() => _sending = true);
+    setState(() {
+      _sending = true;
+      // O valor confirmado não muda mais, mesmo que os atalhos mudem com o saldo novo.
+      _amountChosen = amount;
+    });
     try {
       await widget.onConfirm((toUserId: to.userId, amount: amount, reason: _reason.text, idempotencyKey: _key));
       if (!mounted) return;
@@ -93,8 +100,12 @@ class _WalletGrantJourneyState extends State<WalletGrantJourney> {
       _close();
     } catch (e) {
       if (!mounted) return;
-      setState(() => _sending = false);
+      setState(() {
+        _sending = false;
+        _unconfirmed = isWalletWriteUnconfirmed(e);
+      });
       showErrorSnackBar(context, switch (e) {
+        _ when _unconfirmed => l10n.walletUnconfirmed,
         ApiException(statusCode: 409) => widget.texts.conflict,
         ApiException(statusCode: 403) => l10n.walletCuratorsOnly,
         ApiException(:final userMessage) => userMessage,
@@ -124,7 +135,7 @@ class _WalletGrantJourneyState extends State<WalletGrantJourney> {
         currentStep: _step,
         totalSteps: 3,
         onClose: _close,
-        onBack: _step > 0 && !_sending ? () => setState(() => _step -= 1) : null,
+        onBack: _step > 0 && !_sending && !_unconfirmed ? () => setState(() => _step -= 1) : null,
         primaryActionLabel: _step < 2 ? l10n.continueButton : texts.confirm,
         primaryEnabled: !_sending && canContinue,
         primaryLoading: _sending,

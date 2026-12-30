@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/network/api_exception.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/providers/paged_list.dart';
 import '../data/community_fund.dart';
@@ -73,6 +74,13 @@ String newWalletKey() {
   return List.generate(16, (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
 }
 
+/// A resposta não chegou (rede ou servidor): pode ter sido lançado ou não. Só vale repetir o mesmo pedido,
+/// com a mesma chave; com outro valor, a API devolveria o primeiro como se fosse o novo.
+bool isWalletWriteUnconfirmed(Object error) {
+  final status = error is ApiException ? error.statusCode : null;
+  return status == null || status < 400 || status >= 500;
+}
+
 /// Envios, créditos e caixa comum; atualizam saldo, movimentações e as listas públicas.
 class WalletActions {
   WalletActions(this._ref);
@@ -119,8 +127,12 @@ class WalletActions {
   }
 
   Future<void> contributeToFund({required String territoryId, required int amount, required String idempotencyKey}) async {
-    await _ref.read(communityFundRepositoryProvider).contribute(territoryId: territoryId, amount: amount, idempotencyKey: idempotencyKey);
-    _refreshFund(territoryId);
+    try {
+      await _ref.read(communityFundRepositoryProvider).contribute(territoryId: territoryId, amount: amount, idempotencyKey: idempotencyKey);
+    } finally {
+      // Mesmo com erro: a resposta pode ter se perdido depois de lançar.
+      _refreshFund(territoryId);
+    }
   }
 
   Future<void> allocateFund({
@@ -130,14 +142,17 @@ class WalletActions {
     required String purpose,
     required String idempotencyKey,
   }) async {
-    await _ref.read(communityFundRepositoryProvider).allocate(
-          territoryId: territoryId,
-          toUserId: toUserId,
-          amount: amount,
-          purpose: purpose,
-          idempotencyKey: idempotencyKey,
-        );
-    _refreshFund(territoryId);
+    try {
+      await _ref.read(communityFundRepositoryProvider).allocate(
+            territoryId: territoryId,
+            toUserId: toUserId,
+            amount: amount,
+            purpose: purpose,
+            idempotencyKey: idempotencyKey,
+          );
+    } finally {
+      _refreshFund(territoryId);
+    }
   }
 
   Future<WalletSettings> updateSettings({

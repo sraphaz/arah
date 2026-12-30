@@ -5320,6 +5320,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walletSendError => 'Couldn\'t complete it. Please try again.';
 
   @override
+  String get walletUnconfirmed => 'We couldn\'t tell whether it went through. Try again: nothing is recorded twice.';
+
+  @override
   String walletReceiveTitle(String currency) {
     return 'Receive ${currency}';
   }

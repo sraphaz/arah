@@ -9940,6 +9940,12 @@ abstract class AppLocalizations {
   /// **'Não deu para concluir. Tente de novo.'**
   String get walletSendError;
 
+  /// No description provided for @walletUnconfirmed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para saber se foi concluído. Tente de novo: nada é lançado duas vezes.'**
+  String get walletUnconfirmed;
+
   /// No description provided for @walletReceiveTitle.
   ///
   /// In pt, this message translates to:

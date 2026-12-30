@@ -1856,6 +1856,7 @@
   "walletInsufficient": "Insufficient balance.",
   "walletRecipientGone": "This person is no longer in the territory.",
   "walletSendError": "Couldn't complete it. Please try again.",
+  "walletUnconfirmed": "We couldn't tell whether it went through. Try again: nothing is recorded twice.",
   "walletReceiveTitle": "Receive {currency}",
   "@walletReceiveTitle": {"placeholders": {"currency": {"type": "String"}}},
   "walletReceiveLead": "Show the QR or share the link: whoever opens it starts a transfer to you.",

@@ -5328,6 +5328,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get walletSendError => 'Não deu para concluir. Tente de novo.';
 
   @override
+  String get walletUnconfirmed => 'Não deu para saber se foi concluído. Tente de novo: nada é lançado duas vezes.';
+
+  @override
   String walletReceiveTitle(String currency) {
     return 'Receber ${currency}';
   }

@@ -194,6 +194,9 @@ class _FundContributeSheetState extends ConsumerState<FundContributeSheet> {
   late int _amount = _presets.isEmpty ? 0 : _presets.first;
   bool _sending = false;
 
+  /// Não deu para saber se foi: o valor fica preso até repetir.
+  bool _unconfirmed = false;
+
   /// A mesma chave em novas tentativas: se a rede cair depois de confirmar, não põe duas vezes.
   final String _key = newWalletKey();
 
@@ -211,8 +214,12 @@ class _FundContributeSheetState extends ConsumerState<FundContributeSheet> {
       Navigator.of(context).pop();
     } catch (e) {
       if (!mounted) return;
-      setState(() => _sending = false);
+      setState(() {
+        _sending = false;
+        _unconfirmed = isWalletWriteUnconfirmed(e);
+      });
       showErrorSnackBar(context, switch (e) {
+        _ when _unconfirmed => l10n.walletUnconfirmed,
         ApiException(statusCode: 409) => l10n.walletInsufficient,
         ApiException(:final userMessage) => userMessage,
         _ => l10n.walletSendError,
@@ -241,7 +248,7 @@ class _FundContributeSheetState extends ConsumerState<FundContributeSheet> {
               presets: _presets,
               max: _max,
               symbol: symbol,
-              enabled: !_sending,
+              enabled: !_sending && !_unconfirmed,
             ),
             const SizedBox(height: ArahSpace.md),
             ArahNotice(symbol: 'visibility', tone: ArahTone.water, child: Text(l10n.fundContributePrivate, style: context.type.bodySm)),

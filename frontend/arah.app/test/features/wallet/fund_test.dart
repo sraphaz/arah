@@ -1,6 +1,7 @@
 import 'package:arah_app/core/design_system.dart';
 import 'package:arah_app/core/network/api_exception.dart';
 import 'package:arah_app/core/providers/territory_provider.dart';
+import 'package:arah_app/core/widgets/arah_journey_shell.dart';
 import 'package:arah_app/features/notifications/data/models/notification_item.dart';
 import 'package:arah_app/features/wallet/data/community_fund.dart';
 import 'package:arah_app/features/wallet/data/wallet.dart';
@@ -158,21 +159,41 @@ void main() {
     expect(find.text('Você pôs Ç 50 na caixa comum'), findsOneWidget);
   });
 
-  testWidgets('se falhar, tentar de novo usa a mesma chave', (tester) async {
-    final fund = _FakeFund(fund: const CommunityFund(maxContribution: 90), failure: ApiException('HTTP 409', statusCode: 409));
+  testWidgets('sem resposta, só dá para repetir o mesmo valor, com a mesma chave', (tester) async {
+    final fund = _FakeFund(fund: const CommunityFund(currencySymbol: 'Ç', maxContribution: 90), failure: ApiException('tempo esgotado'));
     await _open(tester, fund, const FundScreen());
     await tester.tap(find.text('Pôr na caixa'));
     await tester.pumpAndSettle();
-    for (var i = 0; i < 2; i++) {
-      await tester.tap(find.widgetWithText(ArahButton, 'Pôr na caixa').last);
-      await tester.pump();
-      await tester.pump();
-    }
+    final confirm = find.widgetWithText(ArahButton, 'Pôr na caixa').last;
+    await tester.tap(confirm);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('nada é lançado duas vezes'), findsWidgets);
 
-    expect(find.text('Saldo insuficiente.'), findsWidgets);
-    expect(fund.keys, hasLength(2));
+    await tester.tap(find.text('Ç 50'));
+    await tester.pumpAndSettle();
+    await tester.tap(confirm);
+    await tester.pumpAndSettle();
+
+    expect(fund.calls, ['contribute:t1:20', 'contribute:t1:20']);
     expect(fund.keys.toSet(), hasLength(1));
     expect(find.byType(FundContributeSheet), findsOneWidget);
+  });
+
+  testWidgets('se a API recusou, dá para mudar o valor', (tester) async {
+    final fund = _FakeFund(fund: const CommunityFund(currencySymbol: 'Ç', maxContribution: 90), failure: ApiException('HTTP 409', statusCode: 409));
+    await _open(tester, fund, const FundScreen());
+    await tester.tap(find.text('Pôr na caixa'));
+    await tester.pumpAndSettle();
+    final confirm = find.widgetWithText(ArahButton, 'Pôr na caixa').last;
+    await tester.tap(confirm);
+    await tester.pumpAndSettle();
+    expect(find.text('Saldo insuficiente.'), findsWidgets);
+
+    await tester.tap(find.text('Ç 50'));
+    await tester.pumpAndSettle();
+    await tester.tap(confirm);
+    await tester.pumpAndSettle();
+    expect(fund.calls, ['contribute:t1:20', 'contribute:t1:50']);
   });
 
   testWidgets('sem saldo não dá para pôr; com a caixa vazia a curadoria não apoia', (tester) async {
@@ -200,6 +221,30 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(fund.calls, ['allocate:u2:10:Conserto do telhado']);
+  });
+
+  test('só a recusa da API garante que nada foi lançado', () {
+    expect(isWalletWriteUnconfirmed(ApiException('sem rede')), isTrue);
+    expect(isWalletWriteUnconfirmed(ApiException('HTTP 503', statusCode: 503)), isTrue);
+    expect(isWalletWriteUnconfirmed(StateError('resposta inesperada')), isTrue);
+    expect(isWalletWriteUnconfirmed(ApiException('HTTP 409', statusCode: 409)), isFalse);
+  });
+
+  testWidgets('sem resposta, a curadoria não volta para mudar o apoio', (tester) async {
+    final fund = _FakeFund(fund: const CommunityFund(currencySymbol: 'Ç', balance: 40, canAllocate: true), failure: ApiException('tempo esgotado'));
+    await _open(tester, fund, const FundAllocateJourney());
+    await tester.tap(find.text('Dona Marta'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continuar'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Para quê'), 'Conserto do telhado');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continuar'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<ArahJourneyShell>(find.byType(ArahJourneyShell)).onBack, isNotNull);
+    await tester.tap(find.text('Confirmar apoio'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<ArahJourneyShell>(find.byType(ArahJourneyShell)).onBack, isNull);
   });
 
   testWidgets('na carteira, a caixa comum não aparece como envio a alguém', (tester) async {

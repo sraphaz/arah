@@ -14,6 +14,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Carteira → Caixa comum mostra quanto há e tudo o que entrou e saiu. Qualquer membro põe parte do saldo, e o nome de quem contribuiu não aparece.
 - A curadoria toca em "Apoiar alguém", escolhe a pessoa e diz quanto e para quê. O aviso de apoio abre a caixa.
 - Na carteira, contribuições e apoios têm nome próprio, em vez de aparecer como envio a alguém.
+- Ao enviar, dar crédito, pôr na caixa ou apoiar, se a resposta não chega, só dá para repetir o mesmo pedido. Antes, mudar o valor e tentar de novo podia mostrar um valor que não foi o lançado.
 - Prints das jornadas: entram a caixa comum, pôr na caixa e apoiar alguém (42 telas).
 
 ### Adicionado — Caixa comum do território, na API (FASE22) (2026-12-30)

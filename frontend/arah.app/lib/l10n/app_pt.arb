@@ -1941,6 +1941,7 @@
   "walletInsufficient": "Saldo insuficiente.",
   "walletRecipientGone": "Essa pessoa não está mais no território.",
   "walletSendError": "Não deu para concluir. Tente de novo.",
+  "walletUnconfirmed": "Não deu para saber se foi concluído. Tente de novo: nada é lançado duas vezes.",
   "walletReceiveTitle": "Receber {currency}",
   "@walletReceiveTitle": {"placeholders": {"currency": {"type": "String"}}},
   "walletReceiveLead": "Mostre o QR ou mande o link: quem abrir já começa o envio para você.",

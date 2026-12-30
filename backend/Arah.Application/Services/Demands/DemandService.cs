@@ -61,6 +61,9 @@ public sealed class DemandService
     /// <summary>Quantas trocas abertas, das mais recentes, são comparadas.</summary>
     private const int TradesToCompare = 200;
 
+    /// <summary>Quantas pessoas um pedido avisa.</summary>
+    private const int MaxMatchRecipients = 20;
+
     private const int ScanBatchSize = 100;
     private const int MaxOffset = 5_000;
 
@@ -113,6 +116,7 @@ public sealed class DemandService
         }
 
         await _demands.AddAsync(demand, cancellationToken);
+        await NotifyMatchingOffersAsync(demand, cancellationToken);
         await _unitOfWork.CommitAsync(cancellationToken);
         return CommunityResult<Demand>.Ok(demand);
     }
@@ -692,6 +696,34 @@ public sealed class DemandService
     /// <summary>Quem já ofereceu continua vendo o pedido (para acompanhar a oferta).</summary>
     private async Task<bool> HasOfferAsync(Guid userId, Guid demandId, CancellationToken cancellationToken) =>
         (await _demands.ListOffersAsync(demandId, cancellationToken)).Any(o => o.OfferedByUserId == userId);
+
+    /// <summary>
+    /// Um pedido novo avisa quem já oferece algo parecido (FASE67). Só quem pode ver o pedido, sem bloqueio entre as
+    /// duas pessoas e uma vez por pedido. O limite por dia é aplicado na entrega (OutboxDispatcherWorker).
+    /// </summary>
+    private async Task NotifyMatchingOffersAsync(Demand need, CancellationToken cancellationToken)
+    {
+        if (need.Direction != DemandDirection.Need) return;
+
+        var offers = await _demands.ListByTerritoryAsync(
+            need.TerritoryId, new[] { DemandStatus.Active }, 0, TradesToCompare, cancellationToken, null, DemandDirection.Offer);
+        var people = offers
+            .Where(o => o.CreatedByUserId != need.CreatedByUserId && TradeMatching.Answers(o, need))
+            .Select(o => o.CreatedByUserId)
+            .Distinct()
+            .Take(MaxMatchRecipients)
+            .ToList();
+        if (people.Count == 0) return;
+
+        var blockedByCreator = await _blocks.GetBlockedUserIdsAsync(need.CreatedByUserId, cancellationToken);
+        foreach (var person in people)
+        {
+            if (blockedByCreator.Contains(person)) continue;
+            var viewer = await ViewerAsync(person, need.TerritoryId, cancellationToken);
+            if (!viewer.CanSee(need)) continue;
+            await NotifyAsync(person, DemandNotificationKind.NeedMatchesOffer, need, cancellationToken);
+        }
+    }
 
     private async Task<Viewer> ViewerAsync(Guid userId, Guid territoryId, CancellationToken cancellationToken)
     {

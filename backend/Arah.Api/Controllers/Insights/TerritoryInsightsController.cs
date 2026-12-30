@@ -33,10 +33,11 @@ public sealed class TerritoryInsightsController : ControllerBase
         return Ok(new TerritoryInsightsResponse(
             view.GeneratedAtUtc,
             view.Dimensions.Select(d => new InsightDimensionResponse(
-                d.Key, d.Indicators.Select(i => new InsightIndicatorResponse(i.Key, i.Value, i.Capped)).ToList())).ToList(),
+                d.Key, d.Indicators.Select(i => new InsightIndicatorResponse(i.Key, i.Value, i.Capped, i.Previous)).ToList())).ToList(),
             view.Insights.Select(i => new TerritoryInsightResponse(
                 i.Rule, i.Dimension, i.Confidence, i.Limitation, i.Facts,
-                i.Evidence.Select(Ref).ToList(), i.Action, i.ActionTarget is null ? null : Ref(i.ActionTarget), i.Key)).ToList()));
+                i.Evidence.Select(Ref).ToList(), i.Action, i.ActionTarget is null ? null : Ref(i.ActionTarget), i.Key)).ToList(),
+            view.MeasuringSince));
     }
 
     /// <summary>Dispensa uma sugestão para mim (ela não volta). 400 se a chave não é de uma sugestão.</summary>

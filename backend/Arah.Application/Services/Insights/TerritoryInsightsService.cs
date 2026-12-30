@@ -17,7 +17,8 @@ using Arah.Modules.Moderation.Application.Interfaces;
 namespace Arah.Application.Services.Insights;
 
 /// <summary>Um número da visão. <see cref="Value"/> nulo: a fonte não respondeu (indisponível, nunca zero inventado).</summary>
-public sealed record InsightIndicator(string Key, int? Value, bool Capped);
+/// <param name="Previous">O número no fim do mês passado, quando dá para comparar com o que a pessoa vê.</param>
+public sealed record InsightIndicator(string Key, int? Value, bool Capped, int? Previous = null);
 
 public sealed record InsightDimension(string Key, IReadOnlyList<InsightIndicator> Indicators);
 
@@ -46,7 +47,8 @@ public sealed record InsightRuleState(string Rule, bool Enabled);
 public sealed record TerritoryInsightsView(
     DateTime GeneratedAtUtc,
     IReadOnlyList<InsightDimension> Dimensions,
-    IReadOnlyList<TerritoryInsight> Insights);
+    IReadOnlyList<TerritoryInsight> Insights,
+    DateOnly? MeasuringSince = null);
 
 /// <summary>
 /// Insights do Território (FASE64, ADR-026): read model calculado na hora sobre os módulos existentes, sem copiar
@@ -90,6 +92,7 @@ public sealed class TerritoryInsightsService
     private readonly IUserBlockRepository _blocks;
     private readonly IInsightPreferenceStore? _preferences;
     private readonly Func<DateTime> _clock;
+    private readonly ITerritoryInsightSnapshotStore? _snapshots;
 
     public TerritoryInsightsService(
         AccessEvaluator access,
@@ -103,7 +106,8 @@ public sealed class TerritoryInsightsService
         IProjectRepository projects,
         IUserBlockRepository blocks,
         IInsightPreferenceStore? preferences = null,
-        Func<DateTime>? clock = null)
+        Func<DateTime>? clock = null,
+        ITerritoryInsightSnapshotStore? snapshots = null)
     {
         _access = access;
         _demands = demands;
@@ -117,11 +121,11 @@ public sealed class TerritoryInsightsService
         _blocks = blocks;
         _preferences = preferences;
         _clock = clock ?? (() => DateTime.UtcNow);
+        _snapshots = snapshots;
     }
 
     public async Task<TerritoryInsightsView> GetAsync(Guid? viewerUserId, Guid territoryId, CancellationToken cancellationToken)
     {
-        var now = _clock();
         var isResident = viewerUserId is { } v && await _access.IsResidentAsync(v, territoryId, cancellationToken);
         // Pedidos e compras coletivas seguem as regras dos seus módulos: só membros veem, e nunca de quem a pessoa bloqueou.
         var role = viewerUserId is { } m ? await _access.GetRoleAsync(m, territoryId, cancellationToken) : null;
@@ -134,8 +138,67 @@ public sealed class TerritoryInsightsService
             ? await TryAsync(async () => (await _blocks.GetBlockedUserIdsAsync(b, cancellationToken)).ToHashSet())
             : new HashSet<Guid>();
         // Sem a lista de bloqueios não dá para respeitar o bloqueio: pedidos e compras ficam indisponíveis.
-        var canReadPeople = isMember && blocked is not null;
-        var blockedIds = blocked ?? new HashSet<Guid>();
+        var reader = new Reader(viewerUserId, isResident, isMember, votesAsResident, votesAsCurator,
+            isMember && blocked is not null, blocked ?? new HashSet<Guid>());
+        var view = await ReadAsync(reader, territoryId, cancellationToken);
+        return await CompareAsync(view, reader, territoryId, cancellationToken);
+    }
+
+    /// <summary>Quem está olhando e o que as regras dos módulos deixam essa pessoa ver.</summary>
+    private sealed record Reader(
+        Guid? UserId, bool IsResident, bool IsMember, bool VotesAsResident, bool VotesAsCurator, bool CanReadPeople, HashSet<Guid> BlockedIds);
+
+    /// <summary>Um morador qualquer, sem bloqueios: a régua do retrato mensal.</summary>
+    private static readonly Reader AnyResident = new(null, true, true, true, false, true, new HashSet<Guid>());
+
+    /// <summary>
+    /// Guarda os números de hoje no retrato do mês (FASE67). Roda todo dia e troca o valor do mês corrente: no fim do
+    /// mês fica o último. Só contagens do território, sem nada de pessoas. Fonte que falhou ou número com limite de
+    /// leitura não entra, para não virar comparação errada.
+    /// </summary>
+    public async Task RecordSnapshotAsync(Guid territoryId, CancellationToken cancellationToken)
+    {
+        if (_snapshots is null) return;
+        var view = await ReadAsync(AnyResident, territoryId, cancellationToken);
+        var values = view.Dimensions.SelectMany(d => d.Indicators)
+            .Where(i => i.Value is not null && !i.Capped)
+            .ToDictionary(i => i.Key, i => i.Value!.Value, StringComparer.Ordinal);
+        if (values.Count > 0)
+            await _snapshots.SaveAsync(territoryId, MonthOf(view.GeneratedAtUtc), values, cancellationToken);
+    }
+
+    private static DateOnly MonthOf(DateTime utc) => new(utc.Year, utc.Month, 1);
+
+    /// <summary>
+    /// Põe ao lado de cada número o do mês passado. Só para morador sem bloqueios, que vê o mesmo que o retrato mede;
+    /// para os demais a diferença diria sobre a permissão, não sobre o território.
+    /// </summary>
+    private async Task<TerritoryInsightsView> CompareAsync(
+        TerritoryInsightsView view, Reader reader, Guid territoryId, CancellationToken cancellationToken)
+    {
+        if (_snapshots is not { } snapshots) return view;
+        var history = await TryAsync(() => snapshots.GetAsync(territoryId, MonthOf(view.GeneratedAtUtc).AddMonths(-1), cancellationToken));
+        if (history is null) return view;
+        if (!reader.IsResident || reader.BlockedIds.Count > 0 || history.Values.Count == 0)
+            return view with { MeasuringSince = history.Since };
+
+        InsightIndicator Compare(InsightIndicator i) =>
+            // A curadoria vê votações que o retrato não conta.
+            i.Value is null || i.Capped || (reader.VotesAsCurator && i.Key == "open_votings") || !history.Values.TryGetValue(i.Key, out var before)
+                ? i
+                : i with { Previous = before };
+
+        return view with
+        {
+            MeasuringSince = history.Since,
+            Dimensions = view.Dimensions.Select(d => d with { Indicators = d.Indicators.Select(Compare).ToList() }).ToList()
+        };
+    }
+
+    private async Task<TerritoryInsightsView> ReadAsync(Reader reader, Guid territoryId, CancellationToken cancellationToken)
+    {
+        var now = _clock();
+        var (viewerUserId, isResident, isMember, votesAsResident, votesAsCurator, canReadPeople, blockedIds) = reader;
 
         // A leitura de cada fonte tem limite: se alguma página veio cheia, os números tirados dela são "ao menos".
         var demandsCapped = false;

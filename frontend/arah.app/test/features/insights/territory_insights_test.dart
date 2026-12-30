@@ -28,6 +28,40 @@ class _FakeInsights extends Fake implements InsightsRepository {
 }
 
 void main() {
+  testWidgets('AC-F67-17: mostra a mudança desde o mês passado, sem julgar', (tester) async {
+    tester.view.physicalSize = const Size(1200, 4200);
+    tester.view.devicePixelRatio = 1.5;
+    addTearDown(tester.view.reset);
+    Widget app(Map<String, dynamic> indicator) => ProviderScope(
+          key: UniqueKey(),
+          overrides: [
+            selectedTerritoryIdValueProvider.overrideWithValue('t1'),
+            insightsRepositoryProvider.overrideWithValue(_FakeInsights(TerritoryInsights.fromJson({
+              'generatedAtUtc': DateTime.now().toUtc().toIso8601String(),
+              'measuringSince': '2026-12-01',
+              'dimensions': [
+                {'key': 'community', 'indicators': [indicator]},
+              ],
+              'insights': const [],
+            }))),
+          ],
+          child: const MaterialApp(
+            locale: Locale('pt'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: TerritoryInsightsScreen(),
+          ),
+        );
+    await tester.pumpWidget(app({'key': 'active_projects', 'value': 5, 'previous': 3}));
+    await tester.pumpAndSettle();
+    expect(find.text('↑ 2 desde o mês passado'), findsOneWidget);
+    expect(find.byKey(const ValueKey('insights-measuring-since')), findsNothing);
+
+    await tester.pumpWidget(app({'key': 'active_projects', 'value': 5}));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Medindo desde dezembro de 2026'), findsOneWidget);
+  });
+
   testWidgets('Visão do território: sugestão com evidência e ação; fonte indisponível aparece como —', (tester) async {
     tester.view.physicalSize = const Size(1200, 4200);
     tester.view.devicePixelRatio = 1.5;

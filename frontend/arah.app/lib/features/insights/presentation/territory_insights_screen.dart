@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../../core/design_system.dart';
 import '../../../core/network/api_exception.dart';
@@ -51,6 +52,12 @@ class TerritoryInsightsScreen extends ConsumerWidget {
             ArahEmptyState(symbol: 'eco', title: l10n.insightsNone, description: l10n.insightsNoneHint)
           else
             for (final insight in view.insights) _InsightCard(insight: insight, territoryId: territoryId),
+          if (view.measuringSince case final since? when !view.hasComparison)
+            Text(
+              l10n.insightsMeasuringSince(DateFormat.yMMMM(Localizations.localeOf(context).toLanguageTag()).format(since)),
+              key: const ValueKey('insights-measuring-since'),
+              style: context.type.small,
+            ),
           for (final dimension in view.dimensions) _DimensionCard(dimension: dimension),
           ArahNotice(symbol: 'rule', tone: ArahTone.neutral, child: Text(l10n.insightsMethod, style: context.type.small)),
           if (ref.watch(insightRulesProvider(territoryId)).valueOrNull case final rules? when rules.canEdit)
@@ -60,6 +67,14 @@ class TerritoryInsightsScreen extends ConsumerWidget {
     );
     return ArahPage(title: l10n.insightsTitle, body: body);
   }
+}
+
+String? _change(AppLocalizations l10n, InsightIndicator indicator) {
+  final (now, before) = (indicator.value, indicator.previous);
+  if (now == null || before == null) return null;
+  final diff = now - before;
+  if (diff == 0) return l10n.insightsSameAsBefore;
+  return diff > 0 ? l10n.insightsUpBy('$diff') : l10n.insightsDownBy('${-diff}');
 }
 
 String _dimensionTitle(AppLocalizations l10n, String key) => switch (key) {
@@ -126,7 +141,16 @@ class _DimensionCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: ArahSpace.xxs),
               child: Row(
                 children: [
-                  Expanded(child: Text(_indicatorLabel(l10n, indicator.key), style: context.type.bodySm)),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(_indicatorLabel(l10n, indicator.key), style: context.type.bodySm),
+                        // Só a diferença, sem dizer se é bom ou ruim.
+                        if (_change(l10n, indicator) case final change?) Text(change, style: context.type.small),
+                      ],
+                    ),
+                  ),
                   Text(
                     indicator.value == null
                         ? l10n.insightsUnavailable

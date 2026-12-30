@@ -44,6 +44,16 @@ public static class TradeMatching
             .ToList();
     }
 
+    /// <summary>
+    /// A oferta atende o pedido: alguma palavra do que é pedido está no que é oferecido. Palavras curtas ou de
+    /// enchimento não contam, para o aviso não virar ruído.
+    /// </summary>
+    public static bool Answers(Demand offer, Demand need) =>
+        Words(need.Title, MinNeedWordLength).Overlaps(Words(offer.Title, MinNeedWordLength));
+
+    /// <summary>Em pedidos o aviso vai sozinho para outra pessoa: exige palavra mais específica.</summary>
+    private const int MinNeedWordLength = 4;
+
     private static TradeFit? FitOf(bool givesWhatIWant, bool wantsWhatIGive) => (givesWhatIWant, wantsWhatIGive) switch
     {
         (true, true) => TradeFit.Both,
@@ -52,6 +62,6 @@ public static class TradeMatching
         _ => null
     };
 
-    private static IReadOnlySet<string> Words(string? text) =>
-        TitleKeywords.Of(text ?? string.Empty, MinWordLength).Where(w => !Fillers.Contains(w)).ToHashSet(StringComparer.Ordinal);
+    private static IReadOnlySet<string> Words(string? text, int minLength = MinWordLength) =>
+        TitleKeywords.Of(text ?? string.Empty, minLength).Where(w => !Fillers.Contains(w)).ToHashSet(StringComparer.Ordinal);
 }

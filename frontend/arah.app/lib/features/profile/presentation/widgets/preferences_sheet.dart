@@ -135,6 +135,19 @@ class _PreferencesSheetState extends ConsumerState<PreferencesSheet> {
                             membershipRequestsEnabled: p.membershipRequestsEnabled,
                           )),
                     ),
+                    _SwitchRow(
+                      title: AppLocalizations.of(context)!.notifMarketplace,
+                      value: p.marketplaceEnabled,
+                      onChanged: (v) => setState(() => _prefs = NotificationPrefs(
+                            postsEnabled: p.postsEnabled,
+                            commentsEnabled: p.commentsEnabled,
+                            eventsEnabled: p.eventsEnabled,
+                            alertsEnabled: p.alertsEnabled,
+                            marketplaceEnabled: v,
+                            moderationEnabled: p.moderationEnabled,
+                            membershipRequestsEnabled: p.membershipRequestsEnabled,
+                          )),
+                    ),
                     const SizedBox(height: AppConstants.spacingMd),
                     FilledButton(
                       onPressed: _saving ? null : () => _save(context),

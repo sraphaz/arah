@@ -86,6 +86,16 @@ acceptance:
     then: "o perfil mostra convites (dizer oi, escolher interesses, contar de um lugar) no lugar dos números; o texto sugerido só é publicado se a pessoa publicar"
     status: covered
     covered_by: "frontend/arah.app/test/features/profile/presentation/welcome_steps_test.dart"
+  - id: AC-F67-16
+    when: "Quando surge um pedido parecido com uma oferta aberta de outra pessoa"
+    then: "quem oferece recebe um aviso, até três por dia, se pode ver o pedido e não há bloqueio entre as duas; desliga em Notificações"
+    status: covered
+    covered_by: "FullyQualifiedName~DemandServiceTests.NewNeed"
+  - id: AC-F67-17
+    when: "Quando existe o retrato do mês passado"
+    then: "cada número da Visão mostra a diferença para morador; sem retrato, a tela diz desde quando está medindo"
+    status: covered
+    covered_by: "FullyQualifiedName~MonthlySnapshot_ComparesWithLastMonth"
 
 harness:
   commands:

@@ -292,6 +292,7 @@ public sealed class BffJourneyRegistryTests
         var list = BffJourneyRegistry.AllEndpoints[BffJourneyRegistry.CommunityWallet];
         Assert.Contains(list, e => e.Path == "settings" && e.Method == "GET");
         Assert.Contains(list, e => e.Path == "settings" && e.Method == "PUT");
+        Assert.Contains(list, e => e.Path == "settings/history" && e.Method == "GET");
         Assert.Contains(list, e => e.Path == "fund/contributions" && e.Method == "POST");
         Assert.Contains(list, e => e.Path == "fund/allocations" && e.Method == "POST");
         Assert.Contains(BffJourneyRegistry.CommunityWallet, BffJourneyRegistry.NonCacheableJourneys);

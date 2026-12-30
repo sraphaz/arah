@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Arah.Application.Interfaces;
 using Arah.Domain.Wallets;
 using Arah.Infrastructure.Shared.Postgres.Entities;
@@ -12,6 +14,9 @@ namespace Arah.Infrastructure.Shared.Postgres;
 /// </summary>
 public sealed class PostgresCommunityWalletRepository : ICommunityWalletRepository, ICommunityFundRepository, ICommunityWalletSettingsRepository
 {
+    /// <summary>A regra vai pelo nome: o histórico continua legível se a ordem do enum mudar.</summary>
+    private static readonly JsonSerializerOptions RevisionJson = new() { Converters = { new JsonStringEnumConverter() } };
+
     private readonly SharedDbContext _dbContext;
 
     public PostgresCommunityWalletRepository(SharedDbContext dbContext) => _dbContext = dbContext;
@@ -189,26 +194,71 @@ public sealed class PostgresCommunityWalletRepository : ICommunityWalletReposito
             DateTime.SpecifyKind(record.UpdatedAtUtc, DateTimeKind.Utc), record.UpdatedByUserId);
     }
 
-    public async Task SaveAsync(CommunityWalletSettings settings, CancellationToken cancellationToken)
+    public Task SaveAsync(CommunityWalletSettings settings, CommunityWalletSettings defaults, CancellationToken cancellationToken)
     {
-        var record = await _dbContext.CommunityWalletSettings
-            .FirstOrDefaultAsync(s => s.TerritoryId == settings.TerritoryId, cancellationToken);
-        if (record is null)
+        var done = new WalletWrite(WalletWriteOutcome.Done, null);
+        var revisionId = Guid.NewGuid();
+        return InTransactionAsync(async () =>
         {
-            record = new CommunityWalletSettingsRecord { TerritoryId = settings.TerritoryId };
-            _dbContext.CommunityWalletSettings.Add(record);
-        }
+            // Dois ajustes ao mesmo tempo: o segundo compara com o que o primeiro gravou.
+            await LockAsync($"wallet-settings:{settings.TerritoryId:N}", cancellationToken);
+            // A confirmação se perdeu e a gravação está sendo repetida: não passa por cima de um ajuste mais novo.
+            if (await _dbContext.CommunityWalletSettingsRevisions.AnyAsync(r => r.Id == revisionId, cancellationToken)) return done;
 
-        record.CurrencyName = settings.CurrencyName;
-        record.CurrencySymbol = settings.CurrencySymbol;
-        record.MonthlyCreditCap = settings.MonthlyCreditCap;
-        record.MaxTransfer = settings.MaxTransfer;
-        record.MaxCredit = settings.MaxCredit;
-        record.TransferPresets = string.Join(',', settings.TransferPresets);
-        record.CreditPresets = string.Join(',', settings.CreditPresets);
-        record.UpdatedAtUtc = settings.UpdatedAtUtc;
-        record.UpdatedByUserId = settings.UpdatedByUserId;
-        await _dbContext.SaveChangesAsync(cancellationToken);
+            var current = await GetAsync(settings.TerritoryId, cancellationToken);
+            var revision = CurrencyRulesRevision.Between(revisionId, current ?? defaults, settings);
+            if (current is not null && revision is null) return done;
+
+            await UpsertSettingsAsync(settings, cancellationToken);
+            if (revision is not null) await InsertRevisionAsync(revision, cancellationToken);
+            return done;
+        }, cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<CurrencyRulesRevision>> ListRevisionsAsync(Guid territoryId, int skip, int take, CancellationToken cancellationToken)
+    {
+        var records = await _dbContext.CommunityWalletSettingsRevisions
+            .AsNoTracking()
+            .Where(r => r.TerritoryId == territoryId)
+            .OrderByDescending(r => r.ChangedAtUtc)
+            .ThenBy(r => r.Id)
+            .Skip(skip)
+            .Take(take)
+            .ToListAsync(cancellationToken);
+        return records.Select(r => new CurrencyRulesRevision(
+            r.Id, r.TerritoryId, r.ChangedByUserId, DateTime.SpecifyKind(r.ChangedAtUtc, DateTimeKind.Utc),
+            JsonSerializer.Deserialize<List<CurrencyRuleChange>>(r.ChangesJson, RevisionJson) ?? new List<CurrencyRuleChange>())).ToList();
+    }
+
+    private async Task UpsertSettingsAsync(CommunityWalletSettings s, CancellationToken cancellationToken)
+    {
+        var (transferPresets, creditPresets) = (string.Join(',', s.TransferPresets), string.Join(',', s.CreditPresets));
+        await _dbContext.Database.ExecuteSqlInterpolatedAsync(
+            $"""
+            INSERT INTO community_wallet_settings ("TerritoryId", "CurrencyName", "CurrencySymbol", "MonthlyCreditCap",
+                "MaxTransfer", "MaxCredit", "TransferPresets", "CreditPresets", "UpdatedAtUtc", "UpdatedByUserId")
+            VALUES ({s.TerritoryId}, {s.CurrencyName}, {s.CurrencySymbol}, {s.MonthlyCreditCap},
+                {s.MaxTransfer}, {s.MaxCredit}, {transferPresets}, {creditPresets}, {s.UpdatedAtUtc}, {s.UpdatedByUserId})
+            ON CONFLICT ("TerritoryId") DO UPDATE SET
+                "CurrencyName" = EXCLUDED."CurrencyName", "CurrencySymbol" = EXCLUDED."CurrencySymbol",
+                "MonthlyCreditCap" = EXCLUDED."MonthlyCreditCap", "MaxTransfer" = EXCLUDED."MaxTransfer",
+                "MaxCredit" = EXCLUDED."MaxCredit", "TransferPresets" = EXCLUDED."TransferPresets",
+                "CreditPresets" = EXCLUDED."CreditPresets", "UpdatedAtUtc" = EXCLUDED."UpdatedAtUtc",
+                "UpdatedByUserId" = EXCLUDED."UpdatedByUserId"
+            """,
+            cancellationToken);
+    }
+
+    private async Task InsertRevisionAsync(CurrencyRulesRevision r, CancellationToken cancellationToken)
+    {
+        var changes = JsonSerializer.Serialize(r.Changes, RevisionJson);
+        // A hora é a do banco, dentro da trava: a ordem do histórico é a ordem em que os ajustes valeram.
+        await _dbContext.Database.ExecuteSqlInterpolatedAsync(
+            $"""
+            INSERT INTO community_wallet_settings_revisions ("Id", "TerritoryId", "ChangedByUserId", "ChangedAtUtc", "ChangesJson")
+            VALUES ({r.Id}, {r.TerritoryId}, {r.ChangedByUserId}, clock_timestamp(), {changes})
+            """,
+            cancellationToken);
     }
 
     private static IReadOnlyList<long> ParsePresets(string? value) =>

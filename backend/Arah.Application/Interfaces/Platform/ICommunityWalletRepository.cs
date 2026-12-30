@@ -74,6 +74,12 @@ public interface ICommunityWalletSettingsRepository
 {
     Task<CommunityWalletSettings?> GetAsync(Guid territoryId, CancellationToken cancellationToken);
 
-    /// <summary>Grava os ajustes do território (cria ou substitui). Grava na hora.</summary>
-    Task SaveAsync(CommunityWalletSettings settings, CancellationToken cancellationToken);
+    /// <summary>
+    /// Grava os ajustes do território (cria ou substitui) e, junto, o que mudou neles. Grava na hora.
+    /// <paramref name="defaults"/>: o que valia, se o território ainda não tinha ajustes.
+    /// </summary>
+    Task SaveAsync(CommunityWalletSettings settings, CommunityWalletSettings defaults, CancellationToken cancellationToken);
+
+    /// <summary>Histórico dos ajustes do território, mais recentes primeiro.</summary>
+    Task<IReadOnlyList<CurrencyRulesRevision>> ListRevisionsAsync(Guid territoryId, int skip, int take, CancellationToken cancellationToken);
 }

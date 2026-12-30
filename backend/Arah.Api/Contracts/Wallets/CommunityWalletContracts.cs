@@ -42,6 +42,21 @@ public sealed record UpdateWalletSettingsRequest(
     IReadOnlyList<long>? CreditPresets);
 
 /// <summary>
+/// Uma regra que mudou: <c>rule</c> é CurrencyName, CurrencySymbol, MonthlyCreditCap, MaxTransfer, MaxCredit,
+/// TransferPresets ou CreditPresets (atalhos separados por vírgula).
+/// </summary>
+public sealed record CurrencyRuleChangeResponse(string Rule, string From, string To);
+
+/// <summary>Um ajuste das regras da moeda: o que mudou, quem mudou e quando.</summary>
+public sealed record CurrencyRulesRevisionResponse(
+    Guid Id,
+    string? CuratorName,
+    DateTime ChangedAtUtc,
+    IReadOnlyList<CurrencyRuleChangeResponse> Changes);
+
+public sealed record ListCurrencyRulesHistoryResponse(IReadOnlyList<CurrencyRulesRevisionResponse> Items, bool HasMore);
+
+/// <summary>
 /// Um lançamento: <c>kind</c> Transfer, Credit, Reversal, FundContribution ou FundAllocation; <c>amount</c> positivo entra, negativo sai;
 /// <c>counterparty</c> é quem estava do outro lado (num crédito, quem deu).
 /// </summary>

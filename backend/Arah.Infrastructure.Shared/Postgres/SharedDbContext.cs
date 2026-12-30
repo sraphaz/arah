@@ -30,6 +30,7 @@ public sealed class SharedDbContext : DbContext
     public DbSet<DeliveryRequestRecord> DeliveryRequests => Set<DeliveryRequestRecord>();
     public DbSet<CommunityLedgerEntryRecord> CommunityLedgerEntries => Set<CommunityLedgerEntryRecord>();
     public DbSet<CommunityWalletSettingsRecord> CommunityWalletSettings => Set<CommunityWalletSettingsRecord>();
+    public DbSet<CommunityWalletSettingsRevisionRecord> CommunityWalletSettingsRevisions => Set<CommunityWalletSettingsRevisionRecord>();
     public DbSet<TerritoryFoundingRecord> TerritoryFoundings => Set<TerritoryFoundingRecord>();
     public DbSet<MunicipalityTerritoryRecord> MunicipalityTerritories => Set<MunicipalityTerritoryRecord>();
     public DbSet<StayRequestRecord> StayRequests => Set<StayRequestRecord>();
@@ -243,6 +244,13 @@ public sealed class SharedDbContext : DbContext
             entity.Property(e => e.TransferPresets).HasMaxLength(200);
             entity.Property(e => e.CreditPresets).HasMaxLength(200);
             entity.Property(e => e.UpdatedAtUtc).HasColumnType("timestamp with time zone");
+        });
+        modelBuilder.Entity<CommunityWalletSettingsRevisionRecord>(entity =>
+        {
+            entity.ToTable("community_wallet_settings_revisions");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.ChangedAtUtc).HasColumnType("timestamp with time zone");
+            entity.HasIndex(e => new { e.TerritoryId, e.ChangedAtUtc });
         });
     }
 

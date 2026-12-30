@@ -118,7 +118,7 @@ void main() {
 
     expect(repo.calls, ['found:t1:-23.0:-44.9']);
     expect(find.text('Você fundou Cunha!'), findsOneWidget);
-    expect(find.text('Copiar convite para vizinhos'), findsOneWidget);
+    expect(find.text('Convidar vizinhos'), findsOneWidget);
   });
 
   Future<void> tryToFound(WidgetTester tester) async {
@@ -173,6 +173,8 @@ void main() {
     expect(find.text('Cunha em formação'), findsOneWidget);
     final card = tester.widget<ArahCard>(find.byType(ArahCard));
     expect(card.onTap, isNull);
+    // AC-F67-7: faltam moradores, então quem mora aqui chama os vizinhos.
+    expect(find.text('Convidar vizinhos'), findsOneWidget);
   });
 
   testWidgets('AC-F14F-7: sem a situação da fundação, mostra o erro com tentar de novo (não uma recusa)', (tester) async {

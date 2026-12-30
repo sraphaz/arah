@@ -45,11 +45,13 @@ acceptance:
   - id: AC-F67-7
     when: "Enquanto o território não atinge a meta de moradores"
     then: "qualquer morador vê \"Convidar vizinhos\" e o convite leva um link que abre o Arah no território certo"
-    status: pending
+    status: covered
+    covered_by: "frontend/arah.app/test/features/founding/founding_test.dart"
   - id: AC-F67-8
     when: "Quando a pessoa compartilha um conteúdo público"
     then: "abrem as opções do aparelho com título e link, e quem abre o link sem estar logado volta ao conteúdo depois de entrar; conteúdo só de moradores não oferece link"
-    status: pending
+    status: covered
+    covered_by: "frontend/arah.app/test/features/territories/join_territory_screen_test.dart"
   - id: AC-F67-9
     when: "Quando alguém sem conta abre o link de um projeto público"
     then: "vê uma página de leitura com imagem, texto e o que falta, com \"Participar no Arah\"; não aparecem participantes, comentários nem localização exata"
@@ -57,14 +59,17 @@ acceptance:
   - id: AC-F67-10
     when: "Quando a pessoa busca um lugar por nome ou categoria"
     then: "a busca traz os lugares do mapa e abre o ponto escolhido; sem resultado, oferece pedir aos vizinhos ou sugerir o lugar"
-    status: pending
+    status: covered
+    covered_by: "frontend/arah.app/test/features/search/search_places_test.dart"
   - id: AC-F67-11
     then: "a folha Criar inclui avisar de um perigo e compra coletiva"
-    status: pending
+    status: covered
+    covered_by: "frontend/arah.app/test/features/home/create_intent_sheet_test.dart"
   - id: AC-F67-12
     when: "Quando um produto é publicado sem foto"
     then: "o app pede uma, sem impedir a publicação, e produtos com foto aparecem primeiro"
-    status: pending
+    status: covered
+    covered_by: "frontend/arah.app/test/features/marketplace/presentation/add_product_journey_screen_test.dart"
 
 harness:
   commands:
@@ -80,3 +85,6 @@ links:
     - "FullyQualifiedName~TerritoryDataSourceServiceTests"
     - "frontend/arah.app/test/features/alerts/official_alerts_test.dart"
     - "frontend/arah.app/test/features/services/my_territory_screen_test.dart"
+    - "frontend/arah.app/test/core/links/app_links_test.dart"
+    - "frontend/arah.app/test/features/territories/join_territory_screen_test.dart"
+    - "frontend/arah.app/test/features/search/search_places_test.dart"

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/links/app_links.dart';
+import '../../../../core/links/share_link.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../alerts/data/models/official_alert.dart';
 import '../../../alerts/presentation/providers/alerts_provider.dart';
@@ -14,6 +16,12 @@ import '../providers/feed_provider.dart';
 import '../providers/saved_posts_provider.dart';
 import 'feed_item_view.dart';
 import 'feed_post_card.dart';
+
+/// Link de um post público.
+String postLink(String territoryId, String postId) => territoryLink(
+      territoryId,
+      to: Uri(path: '/post', queryParameters: {'territoryId': territoryId, 'postId': postId}).toString(),
+    );
 
 /// [FeedPostCard] montado a partir de um item do feed, com curtir,
 /// compartilhar e salvar ligados. O feed e o detalhe do post usam o mesmo.
@@ -118,10 +126,18 @@ class FeedItemCard extends ConsumerWidget {
               .interact(postId: postId, action: FeedInteractionAction.like)
           : null,
       onCommentPressed: onCommentPressed,
-      onSharePressed: canInteract
-          ? () => notifier()
-              .interact(postId: postId, action: FeedInteractionAction.share)
-          : null,
+      // Só o que é público tem link: post de moradores não sai do app.
+      onSharePressed: postId.isEmpty || territoryId.isEmpty || view.isResidentsOnly
+          ? null
+          : () async {
+              final shared = await shareLink(context, text: title, link: postLink(territoryId, postId));
+              if (!shared || !canInteract || !context.mounted) return;
+              try {
+                await notifier().interact(postId: postId, action: FeedInteractionAction.share);
+              } catch (_) {
+                // O contador é secundário: o link já saiu.
+              }
+            },
       onSavePressed: postId.isEmpty
           ? null
           : () => ref.read(savedPostsProvider.notifier).toggle(

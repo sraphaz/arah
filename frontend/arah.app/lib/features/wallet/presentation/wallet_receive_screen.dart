@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
-import '../../../core/config/brand_config.dart';
+import '../../../core/links/app_links.dart';
 import '../../../core/design_system.dart';
 import '../../../core/providers/current_territory_name_provider.dart';
 import '../../../core/providers/territory_provider.dart';
@@ -17,7 +17,7 @@ import 'wallet_widgets.dart';
 
 /// Link que abre o Enviar já com quem vai receber escolhido (rota /wallet/send do app).
 String walletReceiveLink({required String territoryId, required String userId, required String name}) =>
-    Uri.parse(BrandConfig.siteUrl).replace(path: '/wallet/send', queryParameters: {
+    Uri.parse(appSiteOrigin()).replace(path: '/wallet/send', queryParameters: {
       'territory': territoryId,
       'to': userId,
       'name': name,

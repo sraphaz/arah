@@ -3,12 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../core/design_system.dart';
 import '../../core/providers/territory_provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../marketplace/data/models/marketplace_item.dart';
 import '../marketplace/presentation/screens/product_detail_screen.dart';
+import '../demands/presentation/create_demand_sheet.dart';
 import 'search_providers.dart';
 
 /// Uma função do app no diretório da busca.
@@ -166,7 +168,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         loading: () => const SizedBox(height: 3 * 72, child: ArahListSkeleton(itemCount: 3)),
         error: (_, __) => Text(l10n.errorSearch, style: context.type.meta),
         data: (items) => items.isEmpty
-            ? Text(l10n.searchNothingFound(q), key: const ValueKey('search-empty'), style: context.type.meta)
+            ? _NothingFound(query: q)
             : Column(
                 children: [
                   for (final hit in items) _HitRow(hit: hit),
@@ -174,6 +176,46 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               ),
       ),
     ];
+  }
+}
+
+/// Nada encontrado não é o fim: a pessoa pergunta aos vizinhos ou põe o lugar no mapa.
+class _NothingFound extends ConsumerWidget {
+  const _NothingFound({required this.query});
+
+  final String query;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final tid = ref.watch(selectedTerritoryIdValueProvider) ?? '';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(l10n.searchNothingFound(query), key: const ValueKey('search-empty'), style: context.type.meta),
+        const SizedBox(height: ArahSpace.sm),
+        ArahButton(
+          key: const ValueKey('search-ask-neighbors'),
+          label: l10n.searchAskNeighbors,
+          symbol: 'volunteer_activism',
+          kind: ArahButtonKind.secondary,
+          expand: true,
+          onPressed: () async {
+            final created = await showCreateDemandSheet(context, territoryId: tid, initialDirection: 'Need');
+            if (created != null && context.mounted) context.push('/demands/${created.demand.id}');
+          },
+        ),
+        const SizedBox(height: ArahSpace.xs),
+        ArahButton(
+          key: const ValueKey('search-suggest-place'),
+          label: l10n.searchSuggestPlace,
+          symbol: 'map',
+          kind: ArahButtonKind.ghost,
+          expand: true,
+          onPressed: () => context.push('/map'),
+        ),
+      ],
+    );
   }
 }
 
@@ -186,6 +228,11 @@ class _HitRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final (label, symbol, tone) = switch (hit.kind) {
+      SearchHitKind.place => (
+          (hit.placeKind ?? '').isEmpty ? l10n.searchPlace : l10n.mapPlaceKind(hit.placeKind!),
+          'location_on',
+          ArahTone.water,
+        ),
       SearchHitKind.project => (l10n.feedCtxProject, 'forest', ArahTone.canopy),
       SearchHitKind.event => (l10n.feedCtxEvent, 'event', ArahTone.event),
       SearchHitKind.voting => (l10n.feedCtxVoting, 'how_to_vote', ArahTone.alert),
@@ -195,7 +242,13 @@ class _HitRow extends StatelessWidget {
       SearchHitKind.product => (l10n.searchProduct, 'storefront', ArahTone.alert),
     };
     final author = hit.author?.trim();
-    final meta = [label, if (author != null && author.isNotEmpty) author].join(' · ');
+    final km = hit.distanceKm;
+    final distance = km == null
+        ? null
+        : km < 1
+            ? l10n.distanceMeters('${(km * 100).round() * 10}')
+            : l10n.distanceKm(NumberFormat('0.#', Localizations.localeOf(context).toLanguageTag()).format(km));
+    final meta = [label, if (author != null && author.isNotEmpty) author, if (distance != null) distance].join(' · ');
     return Padding(
       padding: const EdgeInsets.only(bottom: ArahSpace.sm),
       child: ArahListItem(

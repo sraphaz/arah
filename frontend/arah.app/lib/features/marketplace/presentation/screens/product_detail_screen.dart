@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/design_system.dart';
+import '../../../../core/links/app_links.dart';
+import '../../../../core/links/share_link.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/app_providers.dart';
 import '../../../../core/providers/territory_provider.dart';
@@ -18,6 +20,7 @@ import '../../../media/data/media_item.dart';
 import '../../../media/presentation/media_widgets.dart';
 import '../providers/marketplace_provider.dart';
 import '../widgets/product_cover.dart';
+import 'product_link_screen.dart' show productPath;
 
 final itemFeedbackRepositoryProvider = Provider<ItemFeedbackRepository>(
   (ref) => ItemFeedbackRepository(client: ref.watch(bffClientProvider)),
@@ -104,6 +107,11 @@ class ProductDetailScreen extends ConsumerWidget {
     return ArahPage(
       title: l10n.productDetailTitle,
       actions: [
+        if ((item.territoryId ?? ref.watch(selectedTerritoryIdValueProvider) ?? '').isNotEmpty)
+          ShareLinkButton(
+            text: item.title,
+            link: territoryLink(item.territoryId ?? ref.watch(selectedTerritoryIdValueProvider)!, to: productPath(item)),
+          ),
         // Salvar para ver depois (aba Mercado de Salvos).
         IconButton(
           tooltip: isSaved ? l10n.marketItemUnsave : l10n.marketItemSave,

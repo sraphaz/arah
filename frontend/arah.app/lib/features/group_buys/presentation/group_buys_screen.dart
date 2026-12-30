@@ -17,7 +17,10 @@ import 'group_buys_providers.dart';
 
 /// Compra coletiva (FASE17): as abertas do território e as minhas.
 class GroupBuysScreen extends ConsumerStatefulWidget {
-  const GroupBuysScreen({super.key});
+  const GroupBuysScreen({super.key, this.openCreate = false});
+
+  /// Aberto pela folha Criar: moradores já veem o formulário; visitantes veem o que falta.
+  final bool openCreate;
 
   @override
   ConsumerState<GroupBuysScreen> createState() => _GroupBuysScreenState();
@@ -25,6 +28,8 @@ class GroupBuysScreen extends ConsumerStatefulWidget {
 
 class _GroupBuysScreenState extends ConsumerState<GroupBuysScreen> {
   bool _mine = false;
+
+  bool _createOpened = false;
 
   Future<void> _organize(String territoryId) async {
     final created = await showCreateGroupBuySheet(context, territoryId: territoryId);
@@ -44,6 +49,12 @@ class _GroupBuysScreenState extends ConsumerState<GroupBuysScreen> {
     }
 
     final isResident = ref.watch(membershipProvider).membership?.isResident ?? false;
+    if (widget.openCreate && !_createOpened && isResident) {
+      _createOpened = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _organize(territoryId);
+      });
+    }
     final key = (territoryId: territoryId, mine: _mine);
     final state = ref.watch(groupBuysListProvider(key));
     final notifier = ref.read(groupBuysListProvider(key).notifier);

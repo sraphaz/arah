@@ -214,7 +214,7 @@ class _SearchTab extends StatelessWidget {
       ArahGrid(
         gap: ArahSpace.md,
         children: [
-          for (final item in state.items)
+          for (final item in withPhotosFirst(state.items))
             _ProductCard(
               item: item,
               onOpen: () => Navigator.of(context).push(MaterialPageRoute<void>(

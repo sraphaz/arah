@@ -33,7 +33,7 @@ Future<void> showCreateIntentSheet(
 }
 
 /// Intenções da folha "Criar".
-enum CreateIntent { share, offer, ask, event, project, proposal, trade, sell }
+enum CreateIntent { share, offer, ask, event, project, proposal, trade, sell, warn, groupBuy }
 
 void _open(
   BuildContext context,
@@ -68,6 +68,10 @@ void _open(
       } else {
         _openDemandForm(context, tid, trade: true);
       }
+    case CreateIntent.warn:
+      context.push('/alerts?create=1');
+    case CreateIntent.groupBuy:
+      context.push('/group-buys?create=1');
     case CreateIntent.sell:
       context.push('/add-product-journey');
   }
@@ -109,6 +113,10 @@ class CreateIntentSheet extends StatelessWidget {
     final trade = <(CreateIntent, String, String)>[
       (CreateIntent.trade, 'handshake', l10n.createTrade),
       (CreateIntent.sell, 'storefront', l10n.createSell),
+      (CreateIntent.groupBuy, 'groups', l10n.createGroupBuy),
+    ];
+    final warn = <(CreateIntent, String, String)>[
+      (CreateIntent.warn, 'warning', l10n.createWarnDanger),
     ];
 
     Widget group(String title, List<(CreateIntent, String, String)> items) {
@@ -166,6 +174,7 @@ class CreateIntentSheet extends StatelessWidget {
               ),
             group(l10n.createGroupOrganize, organize),
             group(l10n.createGroupTrade, trade),
+            group(l10n.createGroupWarn, warn),
           ],
         ),
       ),

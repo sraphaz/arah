@@ -20,7 +20,7 @@ Widget _app({required VoidCallback onShare}) {
         ),
       ),
     ),
-    for (final path in ['/demands', '/events', '/events/new', '/projects', '/governance/new', '/trades', '/add-product-journey'])
+    for (final path in ['/demands', '/events', '/events/new', '/projects', '/governance/new', '/trades', '/add-product-journey', '/alerts', '/group-buys'])
       GoRoute(path: path, builder: (_, state) => dest(state)),
   ]);
   return ProviderScope(
@@ -45,6 +45,8 @@ void main() {
     (CreateIntent.proposal, 'rota:/governance/new'),
     (CreateIntent.trade, 'Nova troca'),
     (CreateIntent.sell, 'rota:/add-product-journey'),
+    (CreateIntent.groupBuy, 'rota:/group-buys?create=1'),
+    (CreateIntent.warn, 'rota:/alerts?create=1'),
   ];
 
   for (final (intent, expected) in cases) {

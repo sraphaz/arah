@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/design_system.dart';
+import '../../../core/links/app_links.dart';
+import '../../../core/links/share_link.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/utils/relative_time.dart';
 import '../../../core/widgets/app_snackbar.dart';
@@ -56,7 +58,18 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
       ),
       data: (detail) => _content(context, l10n, detail),
     );
-    return ArahPage(title: l10n.projectTitle, body: body);
+    final project = async.valueOrNull?.project;
+    return ArahPage(
+      title: l10n.projectTitle,
+      actions: [
+        if (project != null)
+          ShareLinkButton(
+            text: project.title,
+            link: territoryLink(project.territoryId, to: '/projects/${project.id}'),
+          ),
+      ],
+      body: body,
+    );
   }
 
   Widget _content(BuildContext context, AppLocalizations l10n, ProjectDetail detail) {

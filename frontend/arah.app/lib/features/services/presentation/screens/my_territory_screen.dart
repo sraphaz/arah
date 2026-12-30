@@ -40,7 +40,7 @@ final territoryOpportunitiesProvider = FutureProvider.autoDispose.family<List<De
 final territoryProductsProvider =
     FutureProvider.autoDispose.family<List<MarketplaceSearchItem>, String>((ref, territoryId) async {
   try {
-    return await ref.watch(searchMarketplaceRepositoryProvider).search(territoryId: territoryId, pageSize: 8);
+    return withPhotosFirst(await ref.watch(searchMarketplaceRepositoryProvider).search(territoryId: territoryId, pageSize: 8));
   } catch (_) {
     return const [];
   }

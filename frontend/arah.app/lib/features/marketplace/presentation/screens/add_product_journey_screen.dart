@@ -237,6 +237,26 @@ class _AddProductJourneyScreenState
       return;
     }
 
+    // Produto novo sem foto: pede uma, sem impedir (serviço muitas vezes não tem o que fotografar).
+    if (!_isEdit && !_hasLocalPhoto) {
+      final publish = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(l10n.productNoPhotoTitle),
+          content: Text(l10n.productNoPhotoBody),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.productNoPhotoPublish)),
+            FilledButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.productNoPhotoAdd)),
+          ],
+        ),
+      );
+      if (!mounted || publish == null) return;
+      if (!publish) {
+        setState(() => _step = 1);
+        return;
+      }
+    }
+
     setState(() => _submitting = true);
     late final List<String>? mediaIds;
     late final bool includeMediaIds;

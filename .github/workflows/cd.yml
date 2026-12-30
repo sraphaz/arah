@@ -165,10 +165,12 @@ jobs:
           FIREBASE_IOS_APP_ID: ${{ vars.FIREBASE_IOS_APP_ID }}
           # URL do BFF do ambiente publicado (ex.: piloto no Cloud Run). Vazio = padrão do app (localhost).
           BFF_BASE_URL: ${{ vars.ARAH_BFF_BASE_URL }}
+          # Endereço nos links compartilhados. Vazio = endereço do piloto (BrandConfig.siteUrl).
+          APP_SITE_URL: ${{ vars.ARAH_APP_SITE_URL }}
         run: |
           python3 - <<'PY'
           import json, os
-          keys = ["FIREBASE_API_KEY", "FIREBASE_PROJECT_ID", "FIREBASE_MESSAGING_SENDER_ID", "FIREBASE_ANDROID_APP_ID", "FIREBASE_IOS_APP_ID", "BFF_BASE_URL"]
+          keys = ["FIREBASE_API_KEY", "FIREBASE_PROJECT_ID", "FIREBASE_MESSAGING_SENDER_ID", "FIREBASE_ANDROID_APP_ID", "FIREBASE_IOS_APP_ID", "BFF_BASE_URL", "APP_SITE_URL"]
           # Só valores preenchidos: um define vazio substituiria o padrão do app.
           json.dump({k: os.environ[k] for k in keys if os.environ.get(k)}, open("firebase_defines.json", "w"))
           PY
@@ -244,10 +246,12 @@ jobs:
           FIREBASE_IOS_APP_ID: ${{ vars.FIREBASE_IOS_APP_ID }}
           # URL do BFF do ambiente publicado (ex.: piloto no Cloud Run). Vazio = padrão do app (localhost).
           BFF_BASE_URL: ${{ vars.ARAH_BFF_BASE_URL }}
+          # Endereço nos links compartilhados. Vazio = endereço do piloto (BrandConfig.siteUrl).
+          APP_SITE_URL: ${{ vars.ARAH_APP_SITE_URL }}
         run: |
           python3 - <<'PY'
           import json, os
-          keys = ["FIREBASE_API_KEY", "FIREBASE_PROJECT_ID", "FIREBASE_MESSAGING_SENDER_ID", "FIREBASE_ANDROID_APP_ID", "FIREBASE_IOS_APP_ID", "BFF_BASE_URL"]
+          keys = ["FIREBASE_API_KEY", "FIREBASE_PROJECT_ID", "FIREBASE_MESSAGING_SENDER_ID", "FIREBASE_ANDROID_APP_ID", "FIREBASE_IOS_APP_ID", "BFF_BASE_URL", "APP_SITE_URL"]
           # Só valores preenchidos: um define vazio substituiria o padrão do app.
           json.dump({k: os.environ[k] for k in keys if os.environ.get(k)}, open("firebase_defines.json", "w"))
           PY

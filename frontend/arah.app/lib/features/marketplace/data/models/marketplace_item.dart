@@ -58,3 +58,9 @@ class MarketplaceSearchItem {
   /// Território do produto, quando conhecido (ex.: aberto pelos Salvos).
   final String? territoryId;
 }
+
+/// Quem tem foto aparece primeiro; dentro de cada grupo, a ordem da busca continua.
+List<MarketplaceSearchItem> withPhotosFirst(List<MarketplaceSearchItem> items) => [
+      ...items.where((i) => i.allImageUrls.isNotEmpty),
+      ...items.where((i) => i.allImageUrls.isEmpty),
+    ];

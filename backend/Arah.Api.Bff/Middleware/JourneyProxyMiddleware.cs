@@ -110,7 +110,7 @@ public sealed class JourneyProxyMiddleware
             // Escrita aceita pela API: o que estava guardado pode estar velho (para quem escreveu e para
             // quem vê o mesmo território), então a próxima leitura vai à API.
             if (!HttpMethods.IsGet(method) && !HttpMethods.IsHead(method) && !HttpMethods.IsOptions(method)
-                && statusCode >= 200 && statusCode < 300)
+                && statusCode >= 200 && statusCode < 300 && JourneyResponseCache.ChangesCachedResponses(pathAndQuery))
             {
                 cache.InvalidateAll();
             }

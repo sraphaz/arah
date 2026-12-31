@@ -121,7 +121,8 @@ public sealed record CourierExportData(Guid TerritoryId, string Vehicle, bool Is
 
 public sealed record DeliveryExportData(
     Guid Id, Guid TerritoryId, string Role, string Pickup, string Dropoff, string Description, string Size,
-    long? FeeCents, string Status, DateTime CreatedAtUtc);
+    long? FeeCents, string Status, DateTime CreatedAtUtc, double? MyLatitude = null, double? MyLongitude = null,
+    DateTime? MyLocatedAtUtc = null);
 
 public sealed record UserExportData
 {

@@ -32,4 +32,9 @@ public sealed class DeliveryRequestRecord
     public DateTime? AcceptedAtUtc { get; set; }
     public DateTime? PickedUpAtUtc { get; set; }
     public DateTime? DeliveredAtUtc { get; set; }
+
+    /// <summary>Última posição do entregador, só durante a corrida; null se ele não a mostra.</summary>
+    public double? CourierLatitude { get; set; }
+    public double? CourierLongitude { get; set; }
+    public DateTime? CourierLocatedAtUtc { get; set; }
 }

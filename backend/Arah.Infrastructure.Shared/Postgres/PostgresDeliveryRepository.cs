@@ -123,6 +123,9 @@ public sealed class PostgresDeliveryRepository : IDeliveryRepository
                 .SetProperty(r => r.Status, to)
                 .SetProperty(r => r.CourierUserId, (Guid?)null)
                 .SetProperty(r => r.AcceptedAtUtc, (DateTime?)null)
+                .SetProperty(r => r.CourierLatitude, (double?)null)
+                .SetProperty(r => r.CourierLongitude, (double?)null)
+                .SetProperty(r => r.CourierLocatedAtUtc, (DateTime?)null)
                 .SetProperty(r => r.UpdatedAtUtc, nowUtc), cancellationToken),
             DeliveryStatus.PickedUp => await query.ExecuteUpdateAsync(set => set
                 .SetProperty(r => r.Status, to)
@@ -131,11 +134,50 @@ public sealed class PostgresDeliveryRepository : IDeliveryRepository
             DeliveryStatus.Delivered => await query.ExecuteUpdateAsync(set => set
                 .SetProperty(r => r.Status, to)
                 .SetProperty(r => r.DeliveredAtUtc, nowUtc)
+                .SetProperty(r => r.CourierLatitude, (double?)null)
+                .SetProperty(r => r.CourierLongitude, (double?)null)
+                .SetProperty(r => r.CourierLocatedAtUtc, (DateTime?)null)
                 .SetProperty(r => r.UpdatedAtUtc, nowUtc), cancellationToken),
             _ => await query.ExecuteUpdateAsync(set => set
                 .SetProperty(r => r.Status, to)
+                .SetProperty(r => r.CourierLatitude, (double?)null)
+                .SetProperty(r => r.CourierLongitude, (double?)null)
+                .SetProperty(r => r.CourierLocatedAtUtc, (DateTime?)null)
                 .SetProperty(r => r.UpdatedAtUtc, nowUtc), cancellationToken)
         };
         return changed == 1;
     }
+
+    public async Task<CourierLocation?> GetCourierLocationAsync(Guid requestId, CancellationToken cancellationToken)
+    {
+        var last = await _dbContext.DeliveryRequests.AsNoTracking()
+            .Where(r => r.Id == requestId)
+            .Select(r => new { r.CourierLatitude, r.CourierLongitude, r.CourierLocatedAtUtc })
+            .FirstOrDefaultAsync(cancellationToken);
+        return last is { CourierLatitude: { } latitude, CourierLongitude: { } longitude, CourierLocatedAtUtc: { } at }
+            ? new CourierLocation(latitude, longitude, DateTime.SpecifyKind(at, DateTimeKind.Utc))
+            : null;
+    }
+
+    // Um comando só: se a entrega termina ao mesmo tempo, ou a posição entra antes e é apagada, ou não entra.
+    public async Task<bool> TrySetCourierLocationAsync(Guid requestId, Guid courierUserId, CourierLocation? location, CancellationToken cancellationToken)
+    {
+        var (latitude, longitude, at) = (location?.Latitude, location?.Longitude, location?.AtUtc);
+        var changed = await _dbContext.DeliveryRequests
+            .Where(r => r.Id == requestId && r.CourierUserId == courierUserId &&
+                        (r.Status == DeliveryStatus.Accepted || r.Status == DeliveryStatus.PickedUp))
+            .ExecuteUpdateAsync(set => set
+                .SetProperty(r => r.CourierLatitude, latitude)
+                .SetProperty(r => r.CourierLongitude, longitude)
+                .SetProperty(r => r.CourierLocatedAtUtc, at), cancellationToken);
+        return changed == 1;
+    }
+
+    public Task ClearCourierLocationsAsync(Guid courierUserId, CancellationToken cancellationToken) =>
+        _dbContext.DeliveryRequests
+            .Where(r => r.CourierUserId == courierUserId && r.CourierLocatedAtUtc != null)
+            .ExecuteUpdateAsync(set => set
+                .SetProperty(r => r.CourierLatitude, (double?)null)
+                .SetProperty(r => r.CourierLongitude, (double?)null)
+                .SetProperty(r => r.CourierLocatedAtUtc, (DateTime?)null), cancellationToken);
 }

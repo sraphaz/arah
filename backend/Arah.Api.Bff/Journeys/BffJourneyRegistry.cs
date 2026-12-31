@@ -637,7 +637,10 @@ public static class BffJourneyRegistry
                 new("{deliveryId}/pickup", "POST", "Retirei (o entregador); quem pediu é avisado."),
                 new("{deliveryId}/deliver", "POST", "Entreguei (o entregador); quem pediu é avisado."),
                 new("{deliveryId}/release", "POST", "Não vou poder ir (o entregador, antes de retirar): volta a ficar aberto."),
-                new("{deliveryId}/cancel", "POST", "Cancela (quem pediu, antes da retirada); o entregador é avisado.")
+                new("{deliveryId}/cancel", "POST", "Cancela (quem pediu, antes da retirada); o entregador é avisado."),
+                new("{deliveryId}/courier-location", "GET", "Última posição do entregador e a hora: só quem pediu, só durante a corrida (204 se ele não mostra)."),
+                new("{deliveryId}/courier-location", "PUT", "O entregador mostra onde está: latitude, longitude. Só a última posição é guardada."),
+                new("{deliveryId}/courier-location", "DELETE", "O entregador para de mostrar onde está; a posição é apagada na hora.")
             },
             [CommunityWallet] = new List<JourneyEndpoint>
             {

@@ -39,4 +39,16 @@ public interface IDeliveryRepository
         Guid? courierUserId,
         DateTime nowUtc,
         CancellationToken cancellationToken);
+
+    /// <summary>A última posição do entregador; null se ele não a mostra.</summary>
+    Task<CourierLocation?> GetCourierLocationAsync(Guid requestId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Troca a última posição (null apaga), só durante a corrida e só do entregador dela. Entregar, desistir e
+    /// cancelar apagam a posição junto com a mudança de andamento.
+    /// </summary>
+    Task<bool> TrySetCourierLocationAsync(Guid requestId, Guid courierUserId, CourierLocation? location, CancellationToken cancellationToken);
+
+    /// <summary>Apaga a posição de todas as corridas da pessoa (exclusão da conta).</summary>
+    Task ClearCourierLocationsAsync(Guid courierUserId, CancellationToken cancellationToken);
 }

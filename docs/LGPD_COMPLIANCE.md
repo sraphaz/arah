@@ -220,6 +220,7 @@ Leituras grandes são feitas em lotes; um módulo desligado aparece como lista v
 - Notificações recebidas
 - Preferências de privacidade e notificações
 - Aceites de termos e políticas
+- Última posição do entregador, só durante a corrida e só se ele escolher mostrar: quem pediu a entrega vê, e ela é apagada quando ele para, entrega, desiste, a entrega é cancelada ou a conta é excluída
 
 ### Dados Técnicos Coletados
 - IP Address (ao aceitar termos/políticas)
@@ -230,7 +231,7 @@ Leituras grandes são feitas em lotes; um módulo desligado aparece como lista v
 
 ## 🚫 Dados NÃO Coletados
 
-- Dados de localização em tempo real (apenas quando usuário compartilha)
+- Trajeto ou histórico de localização (a localização em tempo real só existe na corrida de entrega, quando o entregador escolhe mostrar, e só a última posição é guardada)
 - Dados biométricos
 - Dados de saúde (exceto alertas territoriais, que são públicos)
 - Dados financeiros completos (apenas transações relacionadas ao marketplace)

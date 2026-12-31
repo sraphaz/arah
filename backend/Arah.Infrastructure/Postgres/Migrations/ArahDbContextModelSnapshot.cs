@@ -790,6 +790,15 @@ namespace Arah.Infrastructure.Postgres.Migrations
                     b.Property<DateTime?>("AcceptedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<double?>("CourierLatitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<DateTime?>("CourierLocatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<double?>("CourierLongitude")
+                        .HasColumnType("double precision");
+
                     b.Property<Guid?>("CourierUserId")
                         .HasColumnType("uuid");
 

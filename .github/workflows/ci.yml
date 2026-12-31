@@ -64,7 +64,7 @@ jobs:
             --no-build \
             --configuration Release \
             --verbosity normal \
-            --filter "FullyQualifiedName~PostgresDemandRepositoryTests|FullyQualifiedName~PostgresMediaOwnerLockTests|FullyQualifiedName~PostgresStayRepositoryTests|FullyQualifiedName~PostgresGroupBuyRepositoryTests|FullyQualifiedName~PostgresTradeFairTests|FullyQualifiedName~PostgresCommunityFundTests|FullyQualifiedName~PostgresCurrencyRulesTests|FullyQualifiedName~PostgresStoreProducerTests" \
+            --filter "FullyQualifiedName~PostgresDemandRepositoryTests|FullyQualifiedName~PostgresMediaOwnerLockTests|FullyQualifiedName~PostgresStayRepositoryTests|FullyQualifiedName~PostgresGroupBuyRepositoryTests|FullyQualifiedName~PostgresTradeFairTests|FullyQualifiedName~PostgresCommunityFundTests|FullyQualifiedName~PostgresCurrencyRulesTests|FullyQualifiedName~PostgresStoreProducerTests|FullyQualifiedName~PostgresCourierLocationTests" \
             -- RunConfiguration.TreatNoTestsAsError=true
       - name: Test BFF
         run: dotnet test backend/Tests/Arah.Tests.Bff/Arah.Tests.Bff.csproj --no-build --configuration Release --verbosity normal

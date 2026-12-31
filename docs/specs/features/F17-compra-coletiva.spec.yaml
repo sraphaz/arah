@@ -1,5 +1,5 @@
 id: F17-compra-coletiva
-version: "1.6.0"
+version: "1.7.0"
 title: "FASE17 — Compra coletiva (quanto mais gente entra, menor o preço)"
 owner: backend
 status: active
@@ -121,6 +121,11 @@ acceptance:
     then: "só vale produto à venda no catálogo de produtores do mesmo território (400 para os outros); a compra mostra o produto e a loja enquanto ele está no catálogo; a próxima rodada abre com o mesmo produto"
     status: covered
     covered_by: "FullyQualifiedName~GroupBuyServiceTests.Product_|FullyQualifiedName~GroupBuysApiTests.UnknownProduct_Returns400_AndWithoutOneTheProductIsNull"
+  - id: AC-F17-23
+    when: "No app"
+    then: "quem organiza escolhe ou tira o produto de um produtor do território ao abrir a compra, sem perder o que já escreveu; o detalhe mostra o produto e quem produz"
+    status: manual
+    evidence: "frontend/arah.app/test/features/group_buys/group_buys_test.dart, grupo AC-F17-23 (flutter test no job Flutter app; o harness desta spec roda só dotnet); print 52 das jornadas"
 
 harness:
   commands:

@@ -5,10 +5,10 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/design_system.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/territory_provider.dart';
-import '../../../../core/utils/money.dart';
 import '../../../../core/widgets/paged_list_footer.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../data/local_producers.dart';
+import '../widgets/local_product_price.dart';
 import 'product_link_screen.dart';
 
 /// Produtores do território (FASE17): as lojas que marcaram "produzo aqui" e o que cada uma tem à venda.
@@ -88,20 +88,11 @@ class _ProducerCard extends StatelessWidget {
             ArahSettingsRow(
               symbol: 'eco',
               label: product.title,
-              detail: _price(context, product),
+              detail: localProductPrice(context, product),
               onTap: () => context.push(productPathFor(product.id, product.title)),
             ),
         ],
       ),
     );
-  }
-
-  /// "R$ 12,00 / kg"; null quando a loja não pôs preço.
-  static String? _price(BuildContext context, LocalProduct product) {
-    final amount = product.priceAmount;
-    if (amount == null) return null;
-    final price = formatMoney(amount, currency: product.currency, locale: moneyLocaleOf(context));
-    final unit = product.unit?.trim() ?? '';
-    return unit.isEmpty ? price : '$price / $unit';
   }
 }

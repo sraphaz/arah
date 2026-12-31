@@ -10,6 +10,7 @@ import '../../media/presentation/media_draft.dart';
 import '../../media/presentation/media_widgets.dart';
 import '../data/group_buy.dart';
 import 'group_buy_pickup.dart';
+import 'group_buy_product.dart';
 import 'group_buy_widgets.dart';
 import 'group_buys_providers.dart';
 
@@ -95,6 +96,7 @@ class _CreateGroupBuySheetState extends ConsumerState<CreateGroupBuySheet> {
   GroupBuyRecurrence _recurrence = GroupBuyRecurrence.none;
   bool _saving = false;
   final _media = MediaDraft();
+  GroupBuyProduct? _product;
 
   @override
   void dispose() {
@@ -122,6 +124,14 @@ class _CreateGroupBuySheetState extends ConsumerState<CreateGroupBuySheet> {
       setState(() => _deadline = clampGroupBuyDeadline(picked, DateTime.now()));
     }
   }
+
+  /// O nome e a unidade do produto entram só onde a pessoa ainda não escreveu.
+  void _setProduct(PickedGroupBuyProduct? picked) => setState(() {
+        _product = picked?.product;
+        if (picked == null) return;
+        if (_title.text.trim().isEmpty) _title.text = picked.product.title;
+        if (_unit.text.trim().isEmpty) _unit.text = picked.unit ?? '';
+      });
 
   Future<void> _publish() async {
     final l10n = AppLocalizations.of(context)!;
@@ -158,6 +168,7 @@ class _CreateGroupBuySheetState extends ConsumerState<CreateGroupBuySheet> {
             deadline: _deadline,
             recurrence: _recurrence,
             pickup: _pickup.text,
+            storeItemId: _product?.id,
           );
       // As fotos sobem depois da compra criada; se falharem, a compra fica e a pessoa é avisada.
       var mediaFailed = false;
@@ -195,6 +206,13 @@ class _CreateGroupBuySheetState extends ConsumerState<CreateGroupBuySheet> {
           padding: const EdgeInsets.fromLTRB(ArahSpace.page, ArahSpace.lg, ArahSpace.page, ArahSpace.xl),
           children: [
             Text(l10n.groupBuyNewTitle, style: context.type.cardTitle),
+            const SizedBox(height: ArahSpace.md),
+            GroupBuyProductField(
+              territoryId: widget.territoryId,
+              value: _product,
+              enabled: !_saving,
+              onChanged: _setProduct,
+            ),
             const SizedBox(height: ArahSpace.md),
             TextField(
               controller: _title,

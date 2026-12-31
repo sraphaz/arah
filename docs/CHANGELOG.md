@@ -9,6 +9,13 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Compra coletiva de um produto do território, no app (FASE17) (2026-12-31)
+
+- Ao abrir a compra, quem organiza pode escolher um produto de quem produz no território. O nome e a unidade entram só onde ainda não há nada escrito.
+- A compra mostra o produto e quem produz, e leva ao detalhe dele no Mercado.
+- Na votação do que vem na próxima rodada, enquanto o voto é salvo a dica diz que a votação está sendo atualizada, em vez de "Marque quantos quiser".
+- Prints das jornadas: entra a compra ligada a um produto (52 telas).
+
 ### Adicionado — Compra coletiva ligada a um produto do território, na API (FASE17) (2026-12-31)
 
 - Ao abrir a compra, quem organiza pode dizer de qual produto do catálogo de produtores ela é (`storeItemId`). Só vale um produto à venda, de uma loja do mesmo território que marcou "produzo aqui".

@@ -69,6 +69,22 @@ class GroupBuyNextItems {
   }
 }
 
+/// O produto do catálogo de produtores ligado à compra e a loja que o produz.
+class GroupBuyProduct {
+  const GroupBuyProduct({required this.id, required this.title, required this.storeName});
+
+  final String id;
+  final String title;
+  final String storeName;
+
+  static GroupBuyProduct? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final id = json['itemId']?.toString() ?? '';
+    if (id.isEmpty) return null;
+    return GroupBuyProduct(id: id, title: json['title']?.toString() ?? '', storeName: json['storeName']?.toString() ?? '');
+  }
+}
+
 /// Compra coletiva (GET group-buys): quanto mais gente entra, menor o preço.
 class GroupBuy {
   const GroupBuy({
@@ -97,6 +113,7 @@ class GroupBuy {
     this.items = const [],
     this.nextItems,
     this.pickup,
+    this.product,
   });
 
   /// Fotos e vídeos do que vai ser comprado (a primeira foto é a capa).
@@ -143,6 +160,9 @@ class GroupBuy {
 
   /// Onde e quando retirar. Null se ainda não foi dito, ou para quem não entrou nem organizou.
   final String? pickup;
+
+  /// De qual produto do catálogo é a compra; null se não há ou se ele saiu do catálogo.
+  final GroupBuyProduct? product;
 
   /// Vai abrir (ou já abriu) outra rodada; uma compra cancelada não se repete mais.
   bool get repeats => recurrence != GroupBuyRecurrence.none && (isOpen || nextRoundId != null);
@@ -195,6 +215,7 @@ class GroupBuy {
       items: items is List ? items.map((e) => e.toString()).toList() : const [],
       nextItems: GroupBuyNextItems.fromJson(json['nextItems']),
       pickup: json['pickup']?.toString(),
+      product: GroupBuyProduct.fromJson(json['product']),
     );
   }
 }

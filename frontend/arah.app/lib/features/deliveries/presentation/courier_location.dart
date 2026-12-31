@@ -32,13 +32,31 @@ final courierPositionProvider = Provider<Future<GeoPosition?> Function()>((ref) 
 /// nem consultado, e ao voltar a primeira chamada é na hora.
 mixin _WhileVisible<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   Timer? _timer;
-  AppLifecycleListener? _lifecycle;
+  late final AppLifecycleListener _lifecycle;
   bool _running = false;
+  bool _visible = true;
+
+  /// Ligado e com o app à vista. Confira de novo depois de esperar por algo: o app pode ter saído da vista no meio.
+  bool get isTicking => _running && _visible;
 
   void onTick();
 
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onHide: () {
+        _visible = false;
+        _pause();
+      },
+      onShow: () {
+        _visible = true;
+        _resume();
+      },
+    );
+  }
+
   void startTicking() {
-    _lifecycle ??= AppLifecycleListener(onHide: _pause, onShow: _resume);
     _running = true;
     _resume();
   }
@@ -49,7 +67,7 @@ mixin _WhileVisible<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   }
 
   void _resume() {
-    if (!_running) return;
+    if (!isTicking) return;
     _timer?.cancel();
     _timer = Timer.periodic(courierLocationInterval, (_) => onTick());
     onTick();
@@ -60,7 +78,7 @@ mixin _WhileVisible<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   @override
   void dispose() {
     _timer?.cancel();
-    _lifecycle?.dispose();
+    _lifecycle.dispose();
     super.dispose();
   }
 }
@@ -76,7 +94,12 @@ class ShareCourierLocation extends ConsumerStatefulWidget {
   ConsumerState<ShareCourierLocation> createState() => _ShareCourierLocationState();
 }
 
-class _ShareCourierLocationState extends ConsumerState<ShareCourierLocation> with _WhileVisible {
+class _ShareCourierLocationState extends ConsumerState<ShareCourierLocation>
+    with _WhileVisible, AutomaticKeepAliveClientMixin {
+  /// Rolar a lista até este cartão sair da vista não o desmonta: pararia de enviar em silêncio.
+  @override
+  bool get wantKeepAlive => true;
+
   bool _on = false;
   bool _busy = false;
 
@@ -91,8 +114,8 @@ class _ShareCourierLocationState extends ConsumerState<ShareCourierLocation> wit
 
   Future<void> _send() async {
     final position = await ref.read(courierPositionProvider)();
-    // A pessoa pode ter desligado ou fechado a tela enquanto o aparelho procurava a posição.
-    if (!mounted || !_running || position == null) return;
+    // A pessoa pode ter desligado, fechado a tela ou saído do app enquanto o aparelho procurava a posição.
+    if (!mounted || !isTicking || position == null) return;
     try {
       await ref.read(deliveriesRepositoryProvider).shareLocation(widget.delivery.id, latitude: position.latitude, longitude: position.longitude);
     } on ApiException catch (e) {
@@ -148,6 +171,7 @@ class _ShareCourierLocationState extends ConsumerState<ShareCourierLocation> wit
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final l10n = AppLocalizations.of(context)!;
     return ArahCard(
       padding: EdgeInsets.zero,

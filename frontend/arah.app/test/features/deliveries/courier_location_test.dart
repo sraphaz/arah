@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:arah_app/core/geo/geo_location_provider.dart';
 import 'package:arah_app/core/network/api_exception.dart';
+import 'package:arah_app/core/widgets/arah_page.dart';
 import 'package:arah_app/features/deliveries/data/delivery.dart';
 import 'package:arah_app/features/deliveries/presentation/courier_location.dart';
 import 'package:arah_app/features/deliveries/presentation/deliveries_providers.dart';
@@ -65,10 +66,10 @@ const _run = Delivery(
 
 const _here = GeoPosition(latitude: -23.76, longitude: -45.63);
 
-Widget _app(_FakeRepo repo, Widget child, {GeoPosition? position = _here}) => ProviderScope(
+Widget _app(_FakeRepo repo, Widget child, {GeoPosition? position = _here, Future<GeoPosition?> Function()? locate}) => ProviderScope(
       overrides: [
         deliveriesRepositoryProvider.overrideWithValue(repo),
-        courierPositionProvider.overrideWithValue(() async => position),
+        courierPositionProvider.overrideWithValue(locate ?? () async => position),
         stayTileProvider.overrideWithValue(_NoTiles()),
       ],
       child: MaterialApp(
@@ -163,6 +164,46 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(repo.calls, hasLength(2));
+    });
+
+    testWidgets('o app sai da vista enquanto o aparelho procura a posição: ela não é enviada', (tester) async {
+      final repo = _FakeRepo();
+      Completer<GeoPosition?>? search;
+      await tester.pumpWidget(_app(repo, share, locate: () async {
+        final pending = search;
+        return pending == null ? _here : await pending.future;
+      }));
+      await _toggle(tester);
+      expect(repo.calls, hasLength(1));
+
+      search = Completer<GeoPosition?>();
+      await tester.pump(courierLocationInterval);
+      await _lifecycle(tester, AppLifecycleState.hidden);
+      search.complete(_here);
+      await tester.pump();
+      await tester.pump();
+      expect(repo.calls, hasLength(1));
+
+      await _lifecycle(tester, AppLifecycleState.resumed);
+      await tester.pump();
+      await tester.pump();
+      expect(repo.calls, hasLength(2));
+    });
+
+    testWidgets('rolar a tela não desliga', (tester) async {
+      final repo = _FakeRepo();
+      await tester.pumpWidget(_app(repo, const ArahPageList(children: [share, SizedBox(height: 5000)])));
+      await _toggle(tester);
+      await tester.drag(find.byType(ListView), const Offset(0, -3000));
+      await tester.pump();
+      expect(find.byType(Switch), findsNothing);
+      await tester.pump(courierLocationInterval);
+      await tester.pump();
+      expect(repo.calls, hasLength(2));
+
+      await tester.drag(find.byType(ListView), const Offset(0, 3000));
+      await tester.pump();
+      expect(_isOn(tester), isTrue);
     });
 
     testWidgets('sem posição do aparelho, não liga e diz o que conferir', (tester) async {

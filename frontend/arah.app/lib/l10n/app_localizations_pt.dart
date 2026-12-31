@@ -5136,6 +5136,30 @@ class AppLocalizationsPt extends AppLocalizations {
   String get deliveryAsCourierSettings => 'Ajustar';
 
   @override
+  String get deliveryShareLocation => 'Mostrar onde estou';
+
+  @override
+  String deliveryShareLocationDetail(String name) {
+    return 'Só ${name} vê, com esta tela aberta. Desligar apaga.';
+  }
+
+  @override
+  String get deliveryLocationUnavailable => 'Não deu para saber onde você está. Confira se a localização está ligada e permitida para o Arah.';
+
+  @override
+  String get deliveryStopLocationFailed => 'Não deu para parar de mostrar onde você está. Tente de novo.';
+
+  @override
+  String deliveryCourierWhere(String name) {
+    return 'Onde está ${name}';
+  }
+
+  @override
+  String deliveryCourierSeen(String when) {
+    return 'Última posição: ${when}';
+  }
+
+  @override
   String get deliveryTimeline => 'Andamento';
 
   @override

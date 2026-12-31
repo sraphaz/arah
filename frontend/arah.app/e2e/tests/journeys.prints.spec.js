@@ -9,6 +9,7 @@ const {
 } = require('./support/onboarding_helpers');
 const { ERROR_TEXT, printJourney } = require('./support/journey_prints');
 const { mockOfficialAlerts } = require('./support/alerts_mock');
+const { mockDeliveries } = require('./support/deliveries_mock');
 const { mockDemands } = require('./support/demands_mock');
 const { mockGroupBuys } = require('./support/group_buys_mock');
 const { mockProducers } = require('./support/producers_mock');
@@ -196,6 +197,8 @@ const SIGNED_IN_JOURNEYS = [
   { name: '50-produtores', setup: mockProducers, open: openRoute('/producers'), expected: ['Horta da Dona Lúcia', 'R$ 38,00 / cesta', 'Mel de jataí', 'Nada à venda agora'] },
   { name: '51-loja-produzo-aqui', open: openMyStoreMark, expected: ['Produzo aqui', 'A loja aparece em Produtores do território'] },
   { name: '52-compra-coletiva-produto', open: openRoute('/group-buys/g2'), expected: ['Mel de jataí direto do meliponário', 'De Meliponário do Seu Tião'] },
+  { name: '53-entrega-onde-esta', setup: mockDeliveries, open: openRoute('/deliveries/e1'), expected: ['Onde está Caio Prado'.toUpperCase(), 'Última posição: agora'] },
+  { name: '54-entrega-mostrar-onde-estou', setup: mockDeliveries, open: openRoute('/deliveries/e2'), expected: ['Mostrar onde estou', 'Só Dona Marta vê, com esta tela aberta. Desligar apaga.'] },
 ];
 
 async function enterTerritory({ context, page, baseURL, setup }) {

@@ -63,6 +63,9 @@ class _FakeRepo implements DeliveriesRepository {
   }
 
   @override
+  Future<CourierLocation?> courierLocation(String id) async => null;
+
+  @override
   Future<Courier?> courier(String territoryId) async => currentCourier;
 
   @override
@@ -192,6 +195,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Não vou poder ir'), findsOneWidget);
+    expect(find.text('Mostrar onde estou'), findsOneWidget);
     await tester.tap(find.text('Retirei'));
     await tester.pumpAndSettle();
     expect(repo.calls, contains('pickup:d1'));

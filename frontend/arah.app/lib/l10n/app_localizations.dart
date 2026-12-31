@@ -9622,6 +9622,42 @@ abstract class AppLocalizations {
   /// **'Ajustar'**
   String get deliveryAsCourierSettings;
 
+  /// No description provided for @deliveryShareLocation.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mostrar onde estou'**
+  String get deliveryShareLocation;
+
+  /// No description provided for @deliveryShareLocationDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só {name} vê, com esta tela aberta. Desligar apaga.'**
+  String deliveryShareLocationDetail(String name);
+
+  /// No description provided for @deliveryLocationUnavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para saber onde você está. Confira se a localização está ligada e permitida para o Arah.'**
+  String get deliveryLocationUnavailable;
+
+  /// No description provided for @deliveryStopLocationFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para parar de mostrar onde você está. Tente de novo.'**
+  String get deliveryStopLocationFailed;
+
+  /// No description provided for @deliveryCourierWhere.
+  ///
+  /// In pt, this message translates to:
+  /// **'Onde está {name}'**
+  String deliveryCourierWhere(String name);
+
+  /// No description provided for @deliveryCourierSeen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Última posição: {when}'**
+  String deliveryCourierSeen(String when);
+
   /// No description provided for @deliveryTimeline.
   ///
   /// In pt, this message translates to:

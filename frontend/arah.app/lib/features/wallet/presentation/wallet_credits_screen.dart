@@ -7,6 +7,7 @@ import '../../../core/design_system.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/providers/territory_provider.dart';
 import '../../../core/utils/money.dart';
+import '../../../core/widgets/paged_list_footer.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/wallet.dart';
 import 'wallet_providers.dart';
@@ -89,7 +90,7 @@ class WalletCreditsScreen extends ConsumerWidget {
             ArahEmptyState(symbol: 'volunteer_activism', title: l10n.walletNoCredits, description: l10n.walletNoCreditsHint)
           else
             for (final credit in credits.items) _CreditTile(credit: credit, symbol: symbol),
-          WalletListFooter(list: credits, onRetry: notifier.refresh, onLoadMore: notifier.loadMore),
+          PagedListFooter(list: credits, onRetry: notifier.refresh, onLoadMore: notifier.loadMore),
         ],
       ),
     );

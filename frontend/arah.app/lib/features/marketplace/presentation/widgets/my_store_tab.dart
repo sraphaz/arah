@@ -339,6 +339,18 @@ class _MyStoreTabState extends ConsumerState<MyStoreTab> {
           products: widget.state.myProducts,
         ),
       ],
+      const SizedBox(height: ArahSpace.xl),
+      ArahSettingsGroup(
+        title: l10n.producersTitle,
+        children: [
+          ArahSettingsRow(
+            symbol: 'eco',
+            label: l10n.storeProducesLocally,
+            detail: l10n.storeProducesLocallyDetail,
+            trailing: Switch(value: store.producesLocally, onChanged: _setProducesLocally),
+          ),
+        ],
+      ),
       if (territoryId != null && territoryId.isNotEmpty) ...[
         const SizedBox(height: ArahSpace.xl),
         ArahSettingsGroup(
@@ -366,6 +378,15 @@ class _MyStoreTabState extends ConsumerState<MyStoreTab> {
         showErrorSnackBar(
             context, e is ApiException ? e.userMessage : l10n.errorSaveStore);
       }
+    }
+  }
+
+  Future<void> _setProducesLocally(bool value) async {
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      await widget.notifier.setProducesLocally(value);
+    } catch (e) {
+      if (mounted) showErrorSnackBar(context, e is ApiException ? e.userMessage : l10n.errorSaveStore);
     }
   }
 

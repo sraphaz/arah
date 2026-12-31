@@ -168,6 +168,16 @@ class MarketplaceRepository {
     return response.data as Map<String, dynamic>? ?? {};
   }
 
+  /// PUT marketplace-v1/stores/{id}/produces-locally
+  Future<MyStore> setProducesLocally({required String storeId, required bool enabled}) async {
+    final response = await _client.put(
+      'marketplace-v1',
+      'stores/$storeId/produces-locally',
+      body: <String, dynamic>{'enabled': enabled},
+    );
+    return MyStore.fromJson(response.data as Map<String, dynamic>);
+  }
+
   /// POST marketplace-v1/stores/{id}/payments/enable
   Future<MyStore> setPaymentsEnabled({
     required String storeId,

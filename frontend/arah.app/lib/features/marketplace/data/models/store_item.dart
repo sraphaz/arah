@@ -6,6 +6,7 @@ class MyStore {
     required this.status,
     this.description,
     this.paymentsEnabled = false,
+    this.producesLocally = false,
   });
 
   factory MyStore.fromJson(Map<String, dynamic> json) {
@@ -16,6 +17,7 @@ class MyStore {
       description: json['description']?.toString(),
       status: json['status']?.toString() ?? 'ACTIVE',
       paymentsEnabled: json['paymentsEnabled'] == true,
+      producesLocally: json['producesLocally'] == true,
     );
   }
 
@@ -25,4 +27,7 @@ class MyStore {
   final String? description;
   final String status;
   final bool paymentsEnabled;
+
+  /// "Produzo aqui": a loja aparece em Produtores do território.
+  final bool producesLocally;
 }

@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Produtores do território, no app (FASE17) (2026-12-31)
+
+- Em Mercado, na aba Minha loja, quem produz liga "Produzo aqui", e a loja aparece em Produtores do território.
+- A lista de compras coletivas leva a Produtores do território: cada loja que produz aqui, com o que tem à venda. Tocar num produto abre o detalhe dele no Mercado.
+- Prints das jornadas: entram os produtores e a marca na loja (51 telas).
+
 ### Adicionado — Catálogo de produtores do território, na API (FASE17) (2026-12-31)
 
 - Quem cuida da loja marca ou desmarca "produzo aqui" (`PUT stores/{id}/produces-locally`). Editar a loja não mexe na marca, então um app antigo não a apaga.

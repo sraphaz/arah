@@ -6970,6 +6970,48 @@ abstract class AppLocalizations {
   /// **'Não foi possível atualizar. Mostrando o que já estava aqui.'**
   String get demandRefreshFailed;
 
+  /// No description provided for @producersTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Produtores do território'**
+  String get producersTitle;
+
+  /// No description provided for @producersLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lojas de quem produz aqui, com o que cada uma tem à venda.'**
+  String get producersLead;
+
+  /// No description provided for @producersEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma loja marcou “Produzo aqui” ainda'**
+  String get producersEmpty;
+
+  /// No description provided for @producersEmptyHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Se você produz, ligue “Produzo aqui” em Mercado, na aba Minha loja.'**
+  String get producersEmptyHint;
+
+  /// No description provided for @producersNothingForSale.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada à venda agora'**
+  String get producersNothingForSale;
+
+  /// No description provided for @storeProducesLocally.
+  ///
+  /// In pt, this message translates to:
+  /// **'Produzo aqui'**
+  String get storeProducesLocally;
+
+  /// No description provided for @storeProducesLocallyDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'A loja aparece em Produtores do território'**
+  String get storeProducesLocallyDetail;
+
   /// No description provided for @groupBuysLead.
   ///
   /// In pt, this message translates to:

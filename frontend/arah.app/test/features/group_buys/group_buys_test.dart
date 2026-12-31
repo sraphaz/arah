@@ -246,6 +246,14 @@ void main() {
     expect(find.text('Organizar compra coletiva'), findsOneWidget);
   });
 
+  testWidgets('a lista leva aos produtores do território', (tester) async {
+    await tester.pumpWidget(_app(_FakeRepo(open: [_groupBuy()]), const GroupBuysScreen()));
+    await tester.pumpAndSettle();
+    final link = find.text('Produtores do território');
+    await tester.scrollUntilVisible(link, 200, scrollable: find.byType(Scrollable).first);
+    expect(link, findsOneWidget);
+  });
+
   testWidgets('visitante não organiza, mas vê o aviso', (tester) async {
     await tester.pumpWidget(_app(_FakeRepo(), const GroupBuysScreen(), role: 'VISITOR'));
     await tester.pumpAndSettle();

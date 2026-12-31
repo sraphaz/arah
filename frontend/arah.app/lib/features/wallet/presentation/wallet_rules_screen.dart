@@ -6,6 +6,7 @@ import '../../../core/design_system.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/providers/territory_provider.dart';
 import '../../../core/utils/money.dart';
+import '../../../core/widgets/paged_list_footer.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/wallet.dart';
 import 'wallet_providers.dart';
@@ -60,7 +61,7 @@ class WalletRulesScreen extends ConsumerWidget {
               ArahEmptyState(symbol: 'visibility', title: l10n.walletRulesNoHistory, description: l10n.walletRulesNoHistoryHint)
             else
               for (final revision in history.items) _RevisionCard(revision: revision, symbol: summary.currencySymbol),
-            WalletListFooter(list: history, onRetry: historyNotifier.refresh, onLoadMore: historyNotifier.loadMore),
+            PagedListFooter(list: history, onRetry: historyNotifier.refresh, onLoadMore: historyNotifier.loadMore),
           ],
         ),
       ),

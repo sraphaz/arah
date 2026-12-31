@@ -9,8 +9,9 @@ import '../../../core/widgets/app_snackbar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/media_item.dart';
 import 'media_draft.dart';
+import 'private_media_image.dart';
 
-/// Foto remota (rede ou `data:` nas telas de demonstração).
+/// Foto remota: da rede, com o login quando é privada, ou `data:` nas telas de demonstração.
 class MediaImage extends StatelessWidget {
   const MediaImage({super.key, required this.url, this.fit = BoxFit.cover});
 
@@ -19,11 +20,13 @@ class MediaImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (url.startsWith('data:')) {
-      return Image.memory(
-        UriData.parse(url).contentAsBytes(),
+    if (url.startsWith('data:') || privateMediaId(url) != null) {
+      return Image(
+        image: mediaImageProvider(context, url),
         fit: fit,
         filterQuality: FilterQuality.high,
+        gaplessPlayback: true,
+        frameBuilder: (_, child, frame, loadedNow) => loadedNow || frame != null ? child : const _MediaPlaceholder(),
         errorBuilder: (_, __, ___) => const _MediaPlaceholder(),
       );
     }

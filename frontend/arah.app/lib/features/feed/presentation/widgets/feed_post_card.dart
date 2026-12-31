@@ -7,6 +7,7 @@ import '../../../../core/widgets/arah_material_symbol.dart';
 import '../../../../core/widgets/arah_role_badge.dart';
 import '../../../../core/widgets/arah_tap_target.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../media/presentation/private_media_image.dart';
 import '../composer/post_carousel.dart';
 import '../composer/post_draft.dart';
 
@@ -346,11 +347,6 @@ class _FeedMedia extends StatelessWidget {
   final List<String> urls;
   final VoidCallback? onDoubleTap;
 
-  static ImageProvider _provider(String url) {
-    if (url.startsWith('data:')) return MemoryImage(UriData.parse(url).contentAsBytes());
-    return CachedNetworkImageProvider(url);
-  }
-
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
@@ -361,7 +357,7 @@ class _FeedMedia extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(1),
         child: PostCarousel(
-          images: [for (final url in urls) _provider(url)],
+          images: [for (final url in urls) mediaImageProvider(context, url)],
           onDoubleTap: onDoubleTap,
         ),
       ),

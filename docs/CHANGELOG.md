@@ -9,6 +9,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Alterado — O app abre mídia privada com o login (#720, parte 1) (2026-12-31)
+
+- Quando a foto vem com o endereço da API (`/api/v1/media/{id}`), o app a busca com o login de quem está usando e não a grava no disco do aparelho. As outras fotos continuam como estão.
+- A API ainda não manda esse endereço; isso vem na parte 2, que só pode ser publicada depois desta versão do app.
+
 ### Adicionado — Regras da moeda à vista de todos, no app (FASE22) (2026-12-30)
 
 - Na lista pública de créditos, "Ver as regras da moeda" mostra a qualquer membro o teto do mês e os máximos que valem hoje, e o que a curadoria já mudou: de quanto para quanto, quem mudou e quando.

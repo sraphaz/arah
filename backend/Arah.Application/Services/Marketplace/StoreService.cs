@@ -257,6 +257,37 @@ public sealed class StoreService
         return Result<Store>.Success(store);
     }
 
+    /// <summary>
+    /// "Produzo aqui": põe a loja no catálogo de produtores do território, ou a tira dele. Fica fora da edição
+    /// da loja para um app antigo, que não conhece a marca, não a apagar ao salvar.
+    /// </summary>
+    public async Task<Result<Store>> SetProducesLocallyAsync(
+        Guid storeId,
+        Guid userId,
+        bool producesLocally,
+        CancellationToken cancellationToken)
+    {
+        var store = await _storeRepository.GetByIdAsync(storeId, cancellationToken);
+        if (store is null)
+        {
+            return Result<Store>.Failure("Store not found.");
+        }
+
+        if (!await CanManageStoreAsync(store, userId, cancellationToken))
+        {
+            return Result<Store>.Failure("Not authorized.");
+        }
+
+        store.SetProducesLocally(producesLocally, DateTime.UtcNow);
+        await _storeRepository.UpdateAsync(store, cancellationToken);
+        await _unitOfWork.CommitAsync(cancellationToken);
+
+        // Invalidar cache de store
+        _cacheInvalidation?.InvalidateStoreCache(store.TerritoryId, store.Id);
+
+        return Result<Store>.Success(store);
+    }
+
     private async Task<bool> CanManageStoreAsync(Store store, Guid userId, CancellationToken cancellationToken)
     {
         if (store.OwnerUserId == userId)

@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Catálogo de produtores do território, na API (FASE17) (2026-12-31)
+
+- Quem cuida da loja marca ou desmarca "produzo aqui" (`PUT stores/{id}/produces-locally`). Editar a loja não mexe na marca, então um app antigo não a apaga.
+- Os membros do território veem o catálogo (`GET stores/producers`): as lojas ativas com a marca e os produtos à venda de cada uma. Quem não é membro recebe a lista vazia.
+- Migração `AddStoreProducesLocally`: uma coluna com valor padrão. A marca entra na exportação de dados.
+
 ### Adicionado — Regras da moeda à vista de todos, no app (FASE22) (2026-12-30)
 
 - Na lista pública de créditos, "Ver as regras da moeda" mostra a qualquer membro o teto do mês e os máximos que valem hoje, e o que a curadoria já mudou: de quanto para quanto, quem mudou e quando.

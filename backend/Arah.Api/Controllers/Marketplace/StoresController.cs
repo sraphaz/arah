@@ -1,5 +1,7 @@
+using Arah.Api.Contracts.Common;
 using Arah.Api.Contracts.Marketplace;
 using Arah.Api.Security;
+using Arah.Application.Common;
 using Arah.Application.Services;
 using Arah.Modules.Marketplace.Domain;
 using Microsoft.AspNetCore.Mvc;
@@ -16,15 +18,18 @@ public sealed class StoresController : ControllerBase
     private readonly StoreService _storeService;
     private readonly CurrentUserAccessor _currentUserAccessor;
     private readonly ActiveTerritoryService _activeTerritoryService;
+    private readonly ProducerCatalogService _producers;
 
     public StoresController(
         StoreService storeService,
         CurrentUserAccessor currentUserAccessor,
-        ActiveTerritoryService activeTerritoryService)
+        ActiveTerritoryService activeTerritoryService,
+        ProducerCatalogService producers)
     {
         _storeService = storeService;
         _currentUserAccessor = currentUserAccessor;
         _activeTerritoryService = activeTerritoryService;
+        _producers = producers;
     }
 
     /// <summary>
@@ -246,6 +251,85 @@ public sealed class StoresController : ControllerBase
         return Ok(ToResponse(result.Value));
     }
 
+    /// <summary>
+    /// "Produzo aqui": põe a loja no catálogo de produtores do território, ou a tira dele. Quem cuida da loja decide.
+    /// </summary>
+    [HttpPut("{id:guid}/produces-locally")]
+    [EnableRateLimiting("write")]
+    [ProducesResponseType(typeof(StoreResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<StoreResponse>> SetProducesLocally(
+        [FromRoute] Guid id,
+        [FromBody] StoreProducesLocallyRequest request,
+        CancellationToken cancellationToken)
+    {
+        var userContext = await _currentUserAccessor.GetAsync(Request, cancellationToken);
+        if (userContext.Status != TokenStatus.Valid || userContext.User is null)
+        {
+            return Unauthorized();
+        }
+
+        var result = await _storeService.SetProducesLocallyAsync(id, userContext.User.Id, request.Enabled, cancellationToken);
+        if (!result.IsSuccess || result.Value is null)
+        {
+            // O serviço só recusa por loja que não existe ou por quem não cuida dela.
+            return result.Error?.Contains("not found", StringComparison.OrdinalIgnoreCase) == true
+                ? NotFound()
+                : StatusCode(StatusCodes.Status403Forbidden);
+        }
+
+        return Ok(ToResponse(result.Value));
+    }
+
+    /// <summary>
+    /// Catálogo de produtores: lojas ativas do território que marcaram "produzo aqui", com os produtos à venda.
+    /// Quem não é membro do território recebe a lista vazia.
+    /// </summary>
+    [HttpGet("producers")]
+    [EnableRateLimiting("read")]
+    [ProducesResponseType(typeof(PagedResponse<LocalProducerResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<PagedResponse<LocalProducerResponse>>> ListProducers(
+        [FromQuery] Guid? territoryId,
+        CancellationToken cancellationToken,
+        [FromQuery] int pageNumber = 1,
+        [FromQuery] int pageSize = 20)
+    {
+        var userContext = await _currentUserAccessor.GetAsync(Request, cancellationToken);
+        if (userContext.Status != TokenStatus.Valid || userContext.User is null)
+        {
+            return Unauthorized();
+        }
+
+        var resolvedTerritoryId = await ResolveTerritoryIdAsync(territoryId, cancellationToken);
+        if (resolvedTerritoryId is null)
+        {
+            return BadRequest(new { error = "territoryId (query) or X-Session-Id header is required." });
+        }
+
+        var page = await _producers.ListAsync(
+            resolvedTerritoryId.Value, userContext.User.Id, new PaginationParameters(pageNumber, pageSize), cancellationToken);
+
+        return Ok(new PagedResponse<LocalProducerResponse>(
+            page.Items.Select(ToResponse).ToList(),
+            page.PageNumber,
+            page.PageSize,
+            page.TotalCount,
+            page.TotalPages,
+            page.HasPreviousPage,
+            page.HasNextPage));
+    }
+
+    private static LocalProducerResponse ToResponse(LocalProducer producer) => new(
+        producer.Store.Id,
+        producer.Store.DisplayName,
+        producer.Store.Description,
+        producer.Store.OwnerUserId,
+        producer.Products.Select(i => new LocalProductResponse(i.Id, i.Title, i.PriceAmount, i.Currency, i.Unit)).ToList());
+
     private async Task<ActionResult<StoreResponse>> SetStoreStatusAsync(
         Guid id,
         StoreStatus status,
@@ -294,7 +378,8 @@ public sealed class StoresController : ControllerBase
             store.ContactVisibility.ToString().ToUpperInvariant(),
             contact,
             store.CreatedAtUtc,
-            store.UpdatedAtUtc);
+            store.UpdatedAtUtc,
+            store.ProducesLocally);
     }
 
     private static bool TryParseContactVisibility(string? raw, out StoreContactVisibility visibility)

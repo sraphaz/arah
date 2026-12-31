@@ -18,6 +18,7 @@ public sealed class TerritoryStoreRecord
     public string? Instagram { get; set; }
     public string? Website { get; set; }
     public string? PreferredContactMethod { get; set; }
+    public bool ProducesLocally { get; set; }
     public DateTime CreatedAtUtc { get; set; }
     public DateTime UpdatedAtUtc { get; set; }
 }

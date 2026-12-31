@@ -389,6 +389,8 @@ public static class BffJourneyRegistry
                 new("stores/me", "GET", "Minhas lojas."),
                 new("stores", "POST", "Cria loja. Body conforme API."),
                 new("stores/{id}/payments/enable", "POST", "Liga/desliga pagamentos da loja (com pacote fiscal ativo, exige cadastro fiscal aprovado)."),
+                new("stores/producers", "GET", "Catálogo de produtores: lojas ativas que marcaram 'produzo aqui', com os produtos à venda. Query: territoryId, pageNumber, pageSize. Só membros."),
+                new("stores/{id}/produces-locally", "PUT", "Marca ou desmarca 'produzo aqui' (quem cuida da loja). Body: enabled."),
                 new("stores/{id}/fiscal-profile", "GET", "Cadastro fiscal da loja (só a dona): required, canSell, município sugerido e situação (Pending/Approved/Rejected)."),
                 new("stores/{id}/fiscal-profile", "PUT", "Envia ou corrige o cadastro fiscal: taxIdType (Cpf|Cnpj), taxId, legalName, municipalityIbge, taxRegime, cnae. Vai para a conferência."),
                 new("items", "GET", "Lista itens. Query: territoryId."),

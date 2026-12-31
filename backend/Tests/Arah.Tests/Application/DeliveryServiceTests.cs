@@ -186,6 +186,10 @@ public sealed class DeliveryServiceTests
         Assert.True((await f.Service.ShareLocationAsync(courier, id, -23.761, -45.637, ct)).IsSuccess);
         Assert.True((await f.Service.ShareLocationAsync(courier, id, -23.763, -45.639, ct)).IsSuccess);
 
+        // A exportação de quem desistiu da corrida não traz a posição de quem a pegou depois.
+        Assert.NotNull(await f.Deliveries.GetOwnCourierLocationAsync(id, courier, ct));
+        Assert.Null(await f.Deliveries.GetOwnCourierLocationAsync(id, neighbor, ct));
+
         var last = (await f.Service.GetCourierLocationAsync(requester, id, ct)).Value!;
         Assert.Equal((-23.763, -45.639), (last.Latitude, last.Longitude));
         Assert.Equal(CommunityError.NotFound, (await f.Service.GetCourierLocationAsync(neighbor, id, ct)).Error);
@@ -215,7 +219,6 @@ public sealed class DeliveryServiceTests
         await ErasedByAsync((_, courier, id) => f.Service.StopSharingLocationAsync(courier, id, ct));
         await ErasedByAsync((_, courier, id) => f.Service.ReleaseAsync(courier, id, ct));
         await ErasedByAsync((requester, _, id) => f.Service.CancelAsync(requester, id, ct));
-        await ErasedByAsync((_, courier, _) => f.Deliveries.ClearCourierLocationsAsync(courier, ct)); // exclusão da conta
 
         // Retirar não apaga; entregar apaga, e depois disso não entra outra posição.
         var (who, runner, run) = await UnderWayAsync(f);

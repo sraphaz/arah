@@ -2,6 +2,7 @@ using Arah.Domain.Deliveries;
 using Arah.Domain.Users;
 using Arah.Infrastructure.Shared.Postgres;
 using Arah.Infrastructure.Shared.Postgres.Entities;
+using Microsoft.EntityFrameworkCore;
 using Xunit;
 
 namespace Arah.Tests.Infrastructure;
@@ -18,15 +19,15 @@ public sealed class PostgresCourierLocationTests
         PostgresDatabase.SkipIfMissing();
         var (now, requester) = (DateTime.UtcNow, Guid.NewGuid());
         await using var context = PostgresDatabase.CreateSharedContext();
-        context.Users.Add(new UserRecord
+        context.Users.AddRange(new[] { requester, _courier }.Select(id => new UserRecord
         {
-            Id = requester,
+            Id = id,
             DisplayName = "Pessoa Teste",
             AuthProvider = "teste",
-            ExternalId = requester.ToString(),
+            ExternalId = id.ToString(),
             IdentityVerificationStatus = UserIdentityVerificationStatus.Unverified,
             CreatedAtUtc = now
-        });
+        }));
         var run = new DeliveryRequest(Guid.NewGuid(), Guid.NewGuid(), requester, "Padaria", "Casa 4", "Pão", DeliverySize.Small, null,
             DeliveryStatus.Accepted, _courier, now, now, now);
         await new PostgresDeliveryRepository(context).AddRequestAsync(run, Ct);
@@ -55,6 +56,8 @@ public sealed class PostgresCourierLocationTests
         Assert.True(await ShareAsync(id, _courier, -23.2));
         Assert.False(await ShareAsync(id, Guid.NewGuid(), -23.3));
         Assert.Equal(-23.2, (await LastAsync(id))!.Latitude);
+        Assert.Equal(-23.2, (await WithRepositoryAsync(r => r.GetOwnCourierLocationAsync(id, _courier, Ct)))!.Latitude);
+        Assert.Null(await WithRepositoryAsync(r => r.GetOwnCourierLocationAsync(id, Guid.NewGuid(), Ct)));
 
         Assert.True(await WithRepositoryAsync(r => r.TrySetCourierLocationAsync(id, _courier, null, Ct)));
         Assert.Null(await LastAsync(id));
@@ -76,16 +79,22 @@ public sealed class PostgresCourierLocationTests
     }
 
     [SkippableFact]
-    public async Task RemovingTheAccount_ErasesIt()
+    public async Task RemovingTheAccount_ErasesIt_EvenWithAnUpdateOnTheWay()
     {
         var id = await RunAsync();
         Assert.True(await ShareAsync(id, _courier, -23.1));
 
-        await using (var context = PostgresDatabase.CreateSharedContext())
-        {
-            await new PostgresDeliveryRepository(context).ClearCourierLocationsAsync(_courier, Ct);
-        }
+        // A conta está sendo excluída (linha alterada, ainda sem confirmar) quando chega mais uma posição.
+        await using var context = PostgresDatabase.CreateSharedContext();
+        await using var deletion = await context.Database.BeginTransactionAsync();
+        await context.Users.Where(u => u.Id == _courier)
+            .ExecuteUpdateAsync(set => set.SetProperty(u => u.ExternalId, $"{User.DeletedExternalIdPrefix}{_courier}"));
+        var onTheWay = ShareAsync(id, _courier, -23.2);
+        Assert.NotSame(onTheWay, await Task.WhenAny(onTheWay, Task.Delay(300))); // espera a exclusão
 
+        await deletion.CommitAsync();
+        Assert.False(await onTheWay);
+        await new PostgresDeliveryRepository(context).ClearCourierLocationsAsync(_courier, Ct);
         Assert.Null(await LastAsync(id));
     }
 }

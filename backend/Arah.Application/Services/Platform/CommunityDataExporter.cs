@@ -142,7 +142,7 @@ public sealed class CommunityDataExporter
                 foreach (var d in list)
                 {
                     // Onde a pessoa estava é dado dela: sai para o entregador, não para quem pediu.
-                    var last = role == "Courier" && d.IsUnderWay ? await _deliveries.GetCourierLocationAsync(d.Id, ct) : null;
+                    var last = role == "Courier" && d.IsUnderWay ? await _deliveries.GetOwnCourierLocationAsync(d.Id, userId, ct) : null;
                     deliveries.Add(new DeliveryExportData(d.Id, d.TerritoryId, role, d.Pickup, d.Dropoff,
                         d.Description, d.Size.ToString(), d.FeeCents, d.Status.ToString(), d.CreatedAtUtc,
                         last?.Latitude, last?.Longitude, last?.AtUtc));

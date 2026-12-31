@@ -105,11 +105,21 @@ public sealed class InMemoryDeliveryRepository : IDeliveryRepository
         }
     }
 
+    public Task<CourierLocation?> GetOwnCourierLocationAsync(Guid requestId, Guid courierUserId, CancellationToken cancellationToken)
+    {
+        lock (_store.DeliveryRequests)
+        {
+            var own = _store.DeliveryRequests.Any(r => r.Id == requestId && r.CourierUserId == courierUserId);
+            return Task.FromResult(own ? _store.CourierLocations.GetValueOrDefault(requestId) : null);
+        }
+    }
+
     public Task<bool> TrySetCourierLocationAsync(Guid requestId, Guid courierUserId, CourierLocation? location, CancellationToken cancellationToken)
     {
         lock (_store.DeliveryRequests)
         {
-            if (!_store.DeliveryRequests.Any(r => r.Id == requestId && r.CourierUserId == courierUserId && r.IsUnderWay))
+            if (!_store.DeliveryRequests.Any(r => r.Id == requestId && r.CourierUserId == courierUserId && r.IsUnderWay) ||
+                (location is not null && _store.Users.Any(u => u.Id == courierUserId && u.IsDeleted)))
                 return Task.FromResult(false);
             if (location is null) _store.CourierLocations.Remove(requestId);
             else _store.CourierLocations[requestId] = location;

@@ -61,10 +61,12 @@ acceptance:
     status: covered
     covered_by: "FullyQualifiedName~DeliveryServiceTests.Location_IsSharedByTheCourier_AndSeenOnlyByWhoRequested|FullyQualifiedName~DeliveriesApiTests.CourierLocation_"
   - id: AC-F21-11
-    then: "só a última posição é guardada; parar, entregar, desistir, cancelar ou excluir a conta a apaga na hora; depois do fim da corrida nenhuma posição entra (409)"
+    when: "Quando a posição muda, o entregador para, a corrida termina ou a conta é excluída"
+    then: "só a última posição é guardada; parar, entregar, desistir, cancelar ou excluir a conta a apaga na hora; depois do fim da corrida ou da exclusão da conta nenhuma posição entra (409), nem a de um envio que já estava a caminho"
     status: covered
-    covered_by: "FullyQualifiedName~DeliveryServiceTests.Location_IsErased_WhenTheCourierStops_AndWhenTheRunEnds|FullyQualifiedName~PostgresCourierLocationTests"
+    covered_by: "FullyQualifiedName~DeliveryServiceTests.Location_IsErased_WhenTheCourierStops_AndWhenTheRunEnds|FullyQualifiedName~PostgresCourierLocationTests|FullyQualifiedName~AccountDeletionServiceTests.AnonymizeUserDataAsync_RemovesACourierLocationSentWhileItRan|FullyQualifiedName~AccountDeletionCommunityTests"
   - id: AC-F21-12
+    when: "Quando o BFF recebe uma consulta ou um envio de posição"
     then: "o BFF nunca guarda a posição em cache, e o envio dela não esvazia o cache das outras respostas"
     status: manual
     evidence: "backend/Tests/Arah.Tests.Bff, JourneyProxyCacheInvalidationTests.TheCourierLocation_IsNeverCached_AndSendingItKeepsTheRest (passo Test BFF do CI)"

@@ -2,6 +2,7 @@ using Arah.Application.Common;
 using Arah.Application.Interfaces;
 using Arah.Application.Services;
 using Arah.Domain.Stays;
+using Arah.Domain.Deliveries;
 using Arah.Domain.Users;
 using Arah.Infrastructure.InMemory;
 using Arah.Infrastructure.Shared.InMemory;
@@ -142,6 +143,29 @@ public sealed class AccountDeletionServiceTests
 
         Assert.True((await service.AnonymizeUserDataAsync(userId, CancellationToken.None)).IsSuccess);
         Assert.Empty(await reviews.ListByAuthorAsync(userId, 0, 10, CancellationToken.None));
+    }
+
+    [Fact] // AC-F21-11
+    public async Task AnonymizeUserDataAsync_RemovesACourierLocationSentWhileItRan()
+    {
+        var userId = Guid.NewGuid();
+        var user = new User(userId, "Test User", "s@example.com", "123.456.789-00", null, null, null, "password", "s@example.com", DateTime.UtcNow);
+        _userRepositoryMock.Setup(r => r.GetByIdAsync(userId, It.IsAny<CancellationToken>())).ReturnsAsync(user);
+        _preferencesRepositoryMock.Setup(r => r.GetByUserIdAsync(userId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((UserPreferences?)null);
+        var (now, deliveries) = (DateTime.UtcNow, new InMemoryDeliveryRepository(new InMemorySharedStore()));
+        var run = new DeliveryRequest(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "Padaria", "Casa 4", "Pão", DeliverySize.Small, null,
+            DeliveryStatus.PickedUp, userId, now, now, now, now);
+        await deliveries.AddRequestAsync(run, CancellationToken.None);
+        // A posição chega logo antes de a conta ficar como excluída.
+        _unitOfWorkMock.Setup(u => u.CommitAsync(It.IsAny<CancellationToken>()))
+            .Returns(() => deliveries.TrySetCourierLocationAsync(run.Id, userId, new CourierLocation(-23.7, -45.6, now), CancellationToken.None));
+        var service = new AccountDeletionService(_userRepositoryMock.Object, _membershipRepositoryMock.Object, _feedRepositoryMock.Object,
+            _eventRepositoryMock.Object, _notificationRepositoryMock.Object, _preferencesRepositoryMock.Object, _unitOfWorkMock.Object,
+            deliveries: deliveries);
+
+        Assert.True((await service.AnonymizeUserDataAsync(userId, CancellationToken.None)).IsSuccess);
+        Assert.Null(await deliveries.GetCourierLocationAsync(run.Id, CancellationToken.None));
     }
 
     [Fact]

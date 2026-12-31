@@ -86,14 +86,18 @@ public sealed class PostgresCourierLocationTests
 
         // A conta está sendo excluída (linha alterada, ainda sem confirmar) quando chega mais uma posição.
         await using var context = PostgresDatabase.CreateSharedContext();
-        await using var deletion = await context.Database.BeginTransactionAsync();
-        await context.Users.Where(u => u.Id == _courier)
-            .ExecuteUpdateAsync(set => set.SetProperty(u => u.ExternalId, $"{User.DeletedExternalIdPrefix}{_courier}"));
-        var onTheWay = ShareAsync(id, _courier, -23.2);
-        Assert.NotSame(onTheWay, await Task.WhenAny(onTheWay, Task.Delay(300))); // espera a exclusão
+        await context.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+        {
+            await using var deletion = await context.Database.BeginTransactionAsync();
+            await context.Users.Where(u => u.Id == _courier)
+                .ExecuteUpdateAsync(set => set.SetProperty(u => u.ExternalId, $"{User.DeletedExternalIdPrefix}{_courier}"));
+            var onTheWay = ShareAsync(id, _courier, -23.2);
+            Assert.NotSame(onTheWay, await Task.WhenAny(onTheWay, Task.Delay(300))); // espera a exclusão
 
-        await deletion.CommitAsync();
-        Assert.False(await onTheWay);
+            await deletion.CommitAsync();
+            Assert.False(await onTheWay);
+        });
+
         await new PostgresDeliveryRepository(context).ClearCourierLocationsAsync(_courier, Ct);
         Assert.Null(await LastAsync(id));
     }

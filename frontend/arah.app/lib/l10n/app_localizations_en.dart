@@ -3719,6 +3719,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeProducesLocallyDetail => 'The store shows up in Local producers';
 
   @override
+  String get groupBuyProductPick => 'From a local producer (optional)';
+
+  @override
+  String get groupBuyProductPickHint => 'Pick the product, so whoever joins sees who makes it.';
+
+  @override
+  String groupBuyProductFrom(String store) {
+    return 'From ${store}';
+  }
+
+  @override
+  String get groupBuyProductRemove => 'Remove the product';
+
+  @override
+  String get groupBuyNextItemsSaving => 'One moment: updating the vote.';
+
+  @override
   String get groupBuysLead => 'The more people join, the lower the price. Arrange payment with the organizer.';
 
   @override

@@ -35,12 +35,12 @@ class GroupBuyNextItemsVote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final saving = onVote == null && groupBuy.joined && groupBuy.isJoinable;
     final hint = switch (groupBuy) {
       GroupBuy(isJoinable: false) => l10n.groupBuyNextItemsClosed,
       GroupBuy(joined: false) => l10n.groupBuyNextItemsJoinFirst,
-      _ => l10n.groupBuyNextItemsHint,
+      _ => saving ? l10n.groupBuyNextItemsSaving : l10n.groupBuyNextItemsHint,
     };
-    final saving = onVote == null && groupBuy.joined && groupBuy.isJoinable;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

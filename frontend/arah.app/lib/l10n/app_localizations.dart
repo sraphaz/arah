@@ -7012,6 +7012,36 @@ abstract class AppLocalizations {
   /// **'A loja aparece em Produtores do território'**
   String get storeProducesLocallyDetail;
 
+  /// No description provided for @groupBuyProductPick.
+  ///
+  /// In pt, this message translates to:
+  /// **'De um produtor do território (opcional)'**
+  String get groupBuyProductPick;
+
+  /// No description provided for @groupBuyProductPickHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha o produto, e quem entrar vê de quem ele vem.'**
+  String get groupBuyProductPickHint;
+
+  /// No description provided for @groupBuyProductFrom.
+  ///
+  /// In pt, this message translates to:
+  /// **'De {store}'**
+  String groupBuyProductFrom(String store);
+
+  /// No description provided for @groupBuyProductRemove.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar o produto'**
+  String get groupBuyProductRemove;
+
+  /// No description provided for @groupBuyNextItemsSaving.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só um instante: atualizando a votação.'**
+  String get groupBuyNextItemsSaving;
+
   /// No description provided for @groupBuysLead.
   ///
   /// In pt, this message translates to:

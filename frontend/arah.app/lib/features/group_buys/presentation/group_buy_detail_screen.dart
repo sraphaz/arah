@@ -7,6 +7,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../safety/presentation/widgets/safety_sheets.dart';
+import '../../marketplace/presentation/screens/product_link_screen.dart' show productPathFor;
 import '../../media/presentation/media_widgets.dart';
 import '../data/group_buy.dart';
 import '../../deliveries/presentation/deliveries_screen.dart' show showDeliveryRequestSheet;
@@ -105,6 +106,14 @@ class _GroupBuyDetailScreenState extends ConsumerState<GroupBuyDetailScreen> {
           gap: ArahSpace.md,
           children: [
             _Hero(groupBuy: g),
+            if (g.product case final product?)
+              ArahListItem(
+                leading: const ArahIconTile(symbol: 'eco', size: 36),
+                title: product.title,
+                subtitle: l10n.groupBuyProductFrom(product.storeName),
+                trailing: const ArahChevron(),
+                onTap: () => context.push(productPathFor(product.id, product.title)),
+              ),
             if (saving != null)
               ArahNotice(
                 symbol: 'savings',

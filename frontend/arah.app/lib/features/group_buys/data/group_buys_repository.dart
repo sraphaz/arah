@@ -39,6 +39,7 @@ class GroupBuysRepository {
     required DateTime deadline,
     GroupBuyRecurrence recurrence = GroupBuyRecurrence.none,
     String? pickup,
+    String? storeItemId,
   }) async {
     final response = await _client.post(_journey, '', body: {
       'territoryId': territoryId,
@@ -50,6 +51,7 @@ class GroupBuysRepository {
       'deadlineUtc': deadline.toUtc().toIso8601String(),
       'recurrence': recurrence.apiName,
       if (pickup != null && pickup.trim().isNotEmpty) 'pickup': pickup.trim(),
+      if (storeItemId != null) 'storeItemId': storeItemId,
     });
     _ensure(response.statusCode);
     return _detail(response.data, response.statusCode);

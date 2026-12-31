@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Compra coletiva ligada a um produto do território, na API (FASE17) (2026-12-31)
+
+- Ao abrir a compra, quem organiza pode dizer de qual produto do catálogo de produtores ela é (`storeItemId`). Só vale um produto à venda, de uma loja do mesmo território que marcou "produzo aqui".
+- A compra mostra o produto e a loja (`product`) enquanto ele está no catálogo. A próxima rodada abre com o mesmo produto.
+- Migração `AddGroupBuyStoreItem`: uma coluna opcional. Entra na exportação de dados.
+
 ### Adicionado — Produtores do território, no app (FASE17) (2026-12-31)
 
 - Em Mercado, na aba Minha loja, quem produz liga "Produzo aqui", e a loja aparece em Produtores do território.

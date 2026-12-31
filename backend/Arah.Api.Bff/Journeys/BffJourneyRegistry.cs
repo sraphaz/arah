@@ -556,7 +556,7 @@ public static class BffJourneyRegistry
             [GroupBuys] = new List<JourneyEndpoint>
             {
                 new("", "GET", "Compras coletivas abertas do território ou as minhas. Query: territoryId, scope (open|mine), pageNumber, pageSize. Resposta com hasMore."),
-                new("", "POST", "Abre uma compra coletiva (só moradores): territoryId, title, description, unit, goalQuantity, tiers [{minQuantity, priceCents}], deadlineUtc, recurrence (None, Weekly, Biweekly ou EveryFourWeeks), pickup (onde e quando retirar; só quem entra vê)."),
+                new("", "POST", "Abre uma compra coletiva (só moradores): territoryId, title, description, unit, goalQuantity, tiers [{minQuantity, priceCents}], deadlineUtc, recurrence (None, Weekly, Biweekly ou EveryFourWeeks), pickup (onde e quando retirar; só quem entra vê), storeItemId (produto do catálogo de produtores, opcional)."),
                 new("{groupBuyId}", "GET", "Detalhe com totais, faixa alcançada e próxima, e a minha quantidade; quem organizou vê quem entrou."),
                 new("{groupBuyId}/participation", "PUT", "Entra ou muda a quantidade: quantity. 409 se fechou ou passou do prazo."),
                 new("{groupBuyId}/participation", "DELETE", "Sai da compra (aberta e no prazo)."),

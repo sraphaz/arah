@@ -75,7 +75,8 @@ public sealed class GroupBuysController : ControllerBase
                 (request.Tiers ?? Array.Empty<GroupBuyTierDto>()).Select(t => new GroupBuyTier(t.MinQuantity, t.PriceCents)).ToList(),
                 request.DeadlineUtc,
                 recurrence,
-                request.Pickup),
+                request.Pickup,
+                request.StoreItemId),
             cancellationToken);
         if (!result.IsSuccess) return Failure(result.Error!.Value, result.Message);
         return CreatedAtAction(nameof(Get), new { groupBuyId = result.Value!.Summary.GroupBuy.Id }, await DetailAsync(result.Value!, cancellationToken));
@@ -260,7 +261,8 @@ public sealed class GroupBuysController : ControllerBase
             g.DeadlineUtc, g.Status.ToString(), new GroupBuyPersonResponse(g.OrganizerUserId, s.OrganizerDisplayName),
             s.TotalQuantity, s.ParticipantCount, Tier(s.ReachedTier), Tier(s.NextTier), s.IsOrganizer, s.MyQuantity,
             s.IsJoinable, s.ParticipantNames, g.CreatedAtUtc, MediaItemResponse.For(media, g.Id),
-            g.Recurrence.ToString(), g.NextRoundId, g.Items, NextItems(s.NextItems), s.Pickup);
+            g.Recurrence.ToString(), g.NextRoundId, g.Items, NextItems(s.NextItems), s.Pickup,
+            s.Product is { } p ? new GroupBuyProductResponse(p.Item.Id, p.Item.Title, p.Store.Id, p.Store.DisplayName) : null);
     }
 
     private static GroupBuyDetailResponse ToResponse(GroupBuyDetail d, IReadOnlyDictionary<Guid, IReadOnlyList<EntityMediaItem>> media) => new(

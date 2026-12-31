@@ -153,6 +153,23 @@ public sealed class GroupBuysApiTests
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
     }
 
+    [Fact]
+    public async Task UnknownProduct_Returns400_AndWithoutOneTheProductIsNull()
+    {
+        using var factory = new ApiFactory();
+        using var client = factory.CreateClient();
+        var territoryId = Guid.NewGuid();
+        await JoinAsResidentAsync(factory, client, territoryId, "group-buy-product");
+        var request = new CreateGroupBuyRequest(
+            territoryId, "Cesta de hortaliças", null, "cestas", 30, new[] { new GroupBuyTierDto(10, 4_000) }, DateTime.UtcNow.AddDays(5));
+
+        var unknown = await client.PostAsJsonAsync("api/v1/group-buys", request with { StoreItemId = Guid.NewGuid() });
+        var without = await client.PostAsJsonAsync("api/v1/group-buys", request);
+
+        Assert.Equal(HttpStatusCode.BadRequest, unknown.StatusCode);
+        Assert.Null((await without.Content.ReadFromJsonAsync<GroupBuyDetailResponse>())!.GroupBuy.Product);
+    }
+
     private static async Task JoinAsResidentAsync(ApiFactory factory, HttpClient client, Guid territoryId, string externalId)
     {
         var login = await AuthTestHelper.LoginAndGetResponseAsync(client, "google", externalId);

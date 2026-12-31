@@ -1329,6 +1329,9 @@ namespace Arah.Infrastructure.Postgres.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("integer");
 
+                    b.Property<Guid?>("StoreItemId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid>("TerritoryId")
                         .HasColumnType("uuid");
 

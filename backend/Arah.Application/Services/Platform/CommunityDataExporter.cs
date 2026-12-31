@@ -87,7 +87,8 @@ public sealed class CommunityDataExporter
                 var me = await _groupBuys.GetParticipantAsync(g.Id, userId, ct);
                 groupBuys.Add(new GroupBuyExportData(g.Id, g.TerritoryId, g.OrganizerUserId == userId ? "Organizer" : "Participant",
                     g.Title, g.Description, g.Unit, g.GoalQuantity, me?.Quantity, g.Status.ToString(), g.DeadlineUtc, g.CreatedAtUtc, g.Recurrence.ToString(),
-                    g.Items, g.NextItemOptions, me?.NextItemVotes ?? Array.Empty<string>(), g.Pickup));
+                    g.Items, g.NextItemOptions, me?.NextItemVotes ?? Array.Empty<string>(), g.Pickup,
+                    g.StoreItemId));
             }
 
             foreach (var l in await AllAsync((skip, take) => _stays.ListByHostAsync(territoryId, userId, skip, take, ct)))

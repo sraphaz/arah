@@ -5128,6 +5128,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deliveryAsCourierSettings => 'Adjust';
 
   @override
+  String get deliveryShareLocation => 'Show where I am';
+
+  @override
+  String deliveryShareLocationDetail(String name) {
+    return 'Only ${name} sees it, while this screen is open. Turning it off erases it.';
+  }
+
+  @override
+  String get deliveryLocationUnavailable => 'We could not tell where you are. Check that location is on and allowed for Arah.';
+
+  @override
+  String get deliveryStopLocationFailed => 'We could not stop showing where you are. Try again.';
+
+  @override
+  String deliveryCourierWhere(String name) {
+    return 'Where ${name} is';
+  }
+
+  @override
+  String deliveryCourierSeen(String when) {
+    return 'Last position: ${when}';
+  }
+
+  @override
   String get deliveryTimeline => 'Progress';
 
   @override

@@ -26,7 +26,7 @@ ANDROID_PERMISSIONS = [
 ]
 
 IOS_USAGE = {
-    "NSLocationWhenInUseUsageDescription": "Para mostrar os territórios perto de você e confirmar sua presença no território.",
+    "NSLocationWhenInUseUsageDescription": "Para mostrar os territórios perto de você, confirmar sua presença no território e, se você quiser, mostrar onde está durante uma entrega.",
     "NSCameraUsageDescription": "Para fotografar e anexar imagens às publicações do território.",
     "NSPhotoLibraryUsageDescription": "Para escolher imagens da galeria e anexar às publicações do território.",
 }

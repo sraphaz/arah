@@ -53,6 +53,8 @@ class Delivery {
 
   bool get isOpen => status == 'Open';
   bool get isDone => status == 'Delivered' || status == 'Cancelled';
+  /// A corrida: do aceite à entrega.
+  bool get isUnderWay => status == 'Accepted' || status == 'PickedUp';
   bool get canCancel => isRequester && (status == 'Open' || status == 'Accepted');
 
   static DateTime? _date(Object? v) => DateTime.tryParse(v?.toString() ?? '');
@@ -82,6 +84,27 @@ class Delivery {
       acceptedAt: _date(json['acceptedAtUtc']),
       pickedUpAt: _date(json['pickedUpAtUtc']),
       deliveredAt: _date(json['deliveredAtUtc']),
+    );
+  }
+}
+
+/// A última posição que o entregador mandou durante a corrida, e quando.
+class CourierLocation {
+  const CourierLocation({required this.latitude, required this.longitude, this.at});
+
+  final double latitude;
+  final double longitude;
+  final DateTime? at;
+
+  static CourierLocation? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final latitude = json['latitude'];
+    final longitude = json['longitude'];
+    if (latitude is! num || longitude is! num) return null;
+    return CourierLocation(
+      latitude: latitude.toDouble(),
+      longitude: longitude.toDouble(),
+      at: DateTime.tryParse(json['atUtc']?.toString() ?? ''),
     );
   }
 }
@@ -166,6 +189,27 @@ class DeliveriesRepository {
     _ensure(response.statusCode);
     return _delivery(response.data, response.statusCode);
   }
+
+  /// Onde o entregador estava por último (null: ele não mostra). Só para quem pediu.
+  Future<CourierLocation?> courierLocation(String id) async {
+    final response = await _client.get(_journey, _location(id));
+    _ensure(response.statusCode);
+    return CourierLocation.fromJson(response.data);
+  }
+
+  /// O entregador mostra onde está.
+  Future<void> shareLocation(String id, {required double latitude, required double longitude}) async {
+    final response = await _client.put(_journey, _location(id), body: {'latitude': latitude, 'longitude': longitude});
+    _ensure(response.statusCode);
+  }
+
+  /// O entregador para de mostrar onde está: a posição é apagada.
+  Future<void> stopSharingLocation(String id) async {
+    final response = await _client.delete(_journey, _location(id));
+    _ensure(response.statusCode);
+  }
+
+  static String _location(String id) => '${Uri.encodeComponent(id)}/courier-location';
 
   /// Minha situação de entregador (null: ainda não sou).
   Future<Courier?> courier(String territoryId) async {

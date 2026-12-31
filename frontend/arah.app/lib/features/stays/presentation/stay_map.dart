@@ -90,10 +90,13 @@ String stayRadiusText(BuildContext context, int meters) {
 
 /// Mapa pequeno e parado: o pino no ponto exato, ou só a região para quem ainda não pode ver o ponto.
 class StayLocationMap extends StatelessWidget {
-  const StayLocationMap({super.key, required this.location, this.height = 170});
+  const StayLocationMap({super.key, required this.location, this.height = 170, this.symbol = 'cottage'});
 
   final StayLocation location;
   final double height;
+
+  /// O desenho do pino, quando o ponto é exato.
+  final String symbol;
 
   @override
   Widget build(BuildContext context) {
@@ -122,7 +125,7 @@ class StayLocationMap extends StatelessWidget {
                       width: 34,
                       height: 34,
                       alignment: Alignment.topCenter,
-                      child: const ArahMapPinMarker(symbol: 'cottage', color: ArahColors.canopy),
+                      child: ArahMapPinMarker(symbol: symbol, color: ArahColors.canopy),
                     ),
                   ],
                 )

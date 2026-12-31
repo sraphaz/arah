@@ -1,5 +1,5 @@
 id: F21-entregas
-version: "1.2.0"
+version: "1.3.0"
 title: "FASE21 — Entregas entre vizinhos (1ª entrega)"
 owner: backend
 status: active
@@ -70,6 +70,13 @@ acceptance:
     then: "o BFF nunca guarda a posição em cache, e o envio dela não esvazia o cache das outras respostas"
     status: manual
     evidence: "backend/Tests/Arah.Tests.Bff, JourneyProxyCacheInvalidationTests.TheCourierLocation_IsNeverCached_AndSendingItKeepsTheRest (passo Test BFF do CI)"
+  - id: AC-F21-13
+    when: "No app, durante a corrida"
+    then: "o entregador liga e desliga 'Mostrar onde estou'; começa desligado, envia a cada 15 segundos só com a tela aberta e o app à vista; desligar apaga, fechar a tela deixa a última; quem pediu vê o mapa e a hora, e nada enquanto ele não mostra"
+    status: covered
+    # Roda no job Flutter do CI (o harness da spec só tem .NET).
+    covered_by: "frontend/arah.app/test/features/deliveries/courier_location_test.dart"
+    evidence: "prints 53 e 54 das jornadas"
 
 harness:
   commands:

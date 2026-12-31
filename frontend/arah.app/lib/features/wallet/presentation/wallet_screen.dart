@@ -6,6 +6,7 @@ import '../../../core/design_system.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/providers/current_territory_name_provider.dart';
 import '../../../core/providers/territory_provider.dart';
+import '../../../core/widgets/paged_list_footer.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/wallet.dart';
 import 'wallet_providers.dart';
@@ -101,7 +102,7 @@ class WalletScreen extends ConsumerWidget {
             ArahEmptyState(symbol: 'receipt_long', title: l10n.walletNoMovements, description: l10n.walletNoMovementsHint)
           else
             for (final entry in entries.items) WalletEntryTile(entry: entry, symbol: summary.currencySymbol),
-          WalletListFooter(list: entries, onRetry: entriesNotifier.refresh, onLoadMore: entriesNotifier.loadMore),
+          PagedListFooter(list: entries, onRetry: entriesNotifier.refresh, onLoadMore: entriesNotifier.loadMore),
         ],
       ),
     );

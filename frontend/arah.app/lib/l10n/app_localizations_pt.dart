@@ -3706,6 +3706,27 @@ class AppLocalizationsPt extends AppLocalizations {
   String get demandRefreshFailed => 'Não foi possível atualizar. Mostrando o que já estava aqui.';
 
   @override
+  String get producersTitle => 'Produtores do território';
+
+  @override
+  String get producersLead => 'Lojas de quem produz aqui, com o que cada uma tem à venda.';
+
+  @override
+  String get producersEmpty => 'Nenhuma loja marcou “Produzo aqui” ainda';
+
+  @override
+  String get producersEmptyHint => 'Se você produz, ligue “Produzo aqui” em Mercado, na aba Minha loja.';
+
+  @override
+  String get producersNothingForSale => 'Nada à venda agora';
+
+  @override
+  String get storeProducesLocally => 'Produzo aqui';
+
+  @override
+  String get storeProducesLocallyDetail => 'A loja aparece em Produtores do território';
+
+  @override
   String get groupBuysLead => 'Quanto mais gente entra, menor o preço. Combine o pagamento com quem organiza.';
 
   @override

@@ -3698,6 +3698,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get demandRefreshFailed => 'Could not refresh. Showing what was already here.';
 
   @override
+  String get producersTitle => 'Local producers';
+
+  @override
+  String get producersLead => 'Stores that produce here, with what each one has for sale.';
+
+  @override
+  String get producersEmpty => 'No store has turned on “I produce here” yet';
+
+  @override
+  String get producersEmptyHint => 'If you produce, turn on “I produce here” in Market, under My store.';
+
+  @override
+  String get producersNothingForSale => 'Nothing for sale right now';
+
+  @override
+  String get storeProducesLocally => 'I produce here';
+
+  @override
+  String get storeProducesLocallyDetail => 'The store shows up in Local producers';
+
+  @override
   String get groupBuysLead => 'The more people join, the lower the price. Arrange payment with the organizer.';
 
   @override

@@ -1,5 +1,5 @@
 id: F17-compra-coletiva
-version: "1.4.0"
+version: "1.5.0"
 title: "FASE17 — Compra coletiva (quanto mais gente entra, menor o preço)"
 owner: backend
 status: active
@@ -111,6 +111,11 @@ acceptance:
     then: "membros do território veem as lojas ativas com a marca, em ordem de nome, com os produtos à venda de cada uma; quem não é membro recebe a lista vazia; com o mercado desligado no território, 404"
     status: covered
     covered_by: "FullyQualifiedName~ProducerCatalogServiceTests|FullyQualifiedName~ProducerCatalogApiTests"
+  - id: AC-F17-21
+    when: "No app"
+    then: "quem tem loja liga ou desliga 'Produzo aqui' em Minha loja; a lista de compras coletivas leva aos produtores do território, cada um com o que tem à venda, e tocar num produto abre o detalhe; Mercado desligado e falha não aparecem como lista vazia"
+    status: manual
+    evidence: "frontend/arah.app/test/features/marketplace/presentation/producers_test.dart, grupo AC-F17-21 (flutter test no job Flutter app; o harness desta spec roda só dotnet); prints 50 e 51 das jornadas"
 
 harness:
   commands:
@@ -134,6 +139,7 @@ links:
     - "FullyQualifiedName~PostgresGroupBuyRepositoryTests"
     # App (fora do harness, que não tem Flutter; roda no job Flutter do CI)
     - "frontend/arah.app/test/features/group_buys/group_buys_test.dart"
+    - "frontend/arah.app/test/features/marketplace/presentation/producers_test.dart"
 
 guardrails:
   - territory-first

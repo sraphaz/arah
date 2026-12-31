@@ -10,6 +10,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/providers/territory_provider.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/app_snackbar.dart';
+import '../../../core/widgets/paged_list_footer.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/community_fund.dart';
 import '../data/wallet.dart';
@@ -66,7 +67,7 @@ class FundScreen extends ConsumerWidget {
               ArahEmptyState(symbol: 'volunteer_activism', title: l10n.fundEmpty, description: l10n.fundEmptyHint)
             else
               for (final entry in entries.items) _FundEntryTile(entry: entry, symbol: fund.currencySymbol),
-            WalletListFooter(list: entries, onRetry: entriesNotifier.refresh, onLoadMore: entriesNotifier.loadMore),
+            PagedListFooter(list: entries, onRetry: entriesNotifier.refresh, onLoadMore: entriesNotifier.loadMore),
           ],
         ),
       ),

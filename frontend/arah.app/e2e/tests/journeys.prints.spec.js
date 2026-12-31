@@ -11,6 +11,7 @@ const { ERROR_TEXT, printJourney } = require('./support/journey_prints');
 const { mockOfficialAlerts } = require('./support/alerts_mock');
 const { mockDemands } = require('./support/demands_mock');
 const { mockGroupBuys } = require('./support/group_buys_mock');
+const { mockProducers } = require('./support/producers_mock');
 const { mockProjects } = require('./support/projects_mock');
 const { mockStays } = require('./support/stays_mock');
 const { mockTradeFairs } = require('./support/trade_fairs_mock');
@@ -44,6 +45,10 @@ const tapAtTheEnd = (label) => async (page) => {
 // O que fica no meio da página: rola até o texto estar inteiro na tela.
 const openAndReveal = (route, text) => async (page) => {
   await openRoute(route)(page);
+  await reveal(text)(page);
+};
+
+const reveal = (text) => async (page) => {
   const target = page.getByText(text).or(page.getByLabel(text)).last();
   await page.mouse.move(195, 500);
   await expect(async () => {
@@ -52,6 +57,12 @@ const openAndReveal = (route, text) => async (page) => {
     if (!visible) await page.mouse.wheel(0, 150);
     expect(visible).toBe(true);
   }).toPass({ timeout: 15000 });
+};
+
+const openMyStoreMark = async (page) => {
+  await openRoute('/marketplace')(page);
+  await tapLabel('Minha loja')(page);
+  await reveal('Produzo aqui')(page);
 };
 
 const openNextItemsForm = async (page) => {
@@ -182,6 +193,8 @@ const SIGNED_IN_JOURNEYS = [
   { name: '43-regras-da-moeda', setup: mockWallet, open: openRoute('/wallet/rules'), expected: ['Teto de créditos por mês', 'Ana Ribeiro', 'Atalhos do Enviar: de 20, 50 para 20, 50, 80, 120'] },
   { name: '47-convite', open: openRoute('/join?territoryId=t2'), expected: ['Você recebeu um convite', 'Entrar em Boiçucanga', 'Agora não'] },
   { name: '48-busca-lugar', open: openRoute('/search?q=mirante'), expected: ['Mirante da Prainha', 'Lugar'] },
+  { name: '50-produtores', setup: mockProducers, open: openRoute('/producers'), expected: ['Horta da Dona Lúcia', 'R$ 38,00 / cesta', 'Mel de jataí', 'Nada à venda agora'] },
+  { name: '51-loja-produzo-aqui', open: openMyStoreMark, expected: ['Produzo aqui', 'A loja aparece em Produtores do território'] },
 ];
 
 async function enterTerritory({ context, page, baseURL, setup }) {

@@ -4,7 +4,6 @@ import 'package:intl/intl.dart';
 
 import '../../../core/design_system.dart';
 import '../../../core/network/api_exception.dart';
-import '../../../core/providers/paged_list.dart';
 import '../../../core/utils/money.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/wallet.dart';
@@ -56,38 +55,6 @@ class WalletEntryTile extends StatelessWidget {
           color: entry.isIncoming ? context.appColors.primary : context.appColors.onSurfaceVariant,
         ),
       ),
-    );
-  }
-}
-
-/// O fim de uma lista da carteira: "Carregar mais" e, se a atualização falhou, o aviso de que a lista pode
-/// estar desatualizada. Sem itens não mostra nada: a tela diz se está vazia ou se deu erro.
-class WalletListFooter<T> extends StatelessWidget {
-  const WalletListFooter({super.key, required this.list, required this.onRetry, required this.onLoadMore});
-
-  final PagedListState<T> list;
-  final VoidCallback onRetry;
-  final VoidCallback onLoadMore;
-
-  @override
-  Widget build(BuildContext context) {
-    if (list.items.isEmpty) return const SizedBox.shrink();
-    final l10n = AppLocalizations.of(context)!;
-    final refreshError = list.error;
-    final message = refreshError != null
-        ? (refreshError is ApiException ? refreshError.userMessage : l10n.errorLoad)
-        : (list.loadMoreFailed ? l10n.demandLoadMoreFailed : null);
-    return Column(
-      children: [
-        if (message != null) Text(message, style: context.type.caption, textAlign: TextAlign.center),
-        if (refreshError != null || list.hasMore)
-          ArahButton(
-            label: message == null ? l10n.loadMore : l10n.tryAgain,
-            kind: ArahButtonKind.ghost,
-            size: ArahButtonSize.sm,
-            onPressed: list.isLoading || list.isLoadingMore ? null : (refreshError != null ? onRetry : onLoadMore),
-          ),
-      ],
     );
   }
 }

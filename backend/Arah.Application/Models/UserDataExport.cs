@@ -261,7 +261,8 @@ public sealed record ChatMessageExportData(Guid Id, Guid ConversationId, string 
     DateTime? EditedAtUtc, DateTime? DeletedAtUtc);
 
 public sealed record StoreExportData(Guid Id, Guid TerritoryId, string DisplayName, string? Description, string Status,
-    string? Phone, string? Whatsapp, string? Email, string? Instagram, string? Website, DateTime CreatedAtUtc);
+    string? Phone, string? Whatsapp, string? Email, string? Instagram, string? Website, DateTime CreatedAtUtc,
+    bool ProducesLocally = false);
 
 public sealed record StoreItemExportData(Guid Id, Guid StoreId, string Type, string Title, string? Description, string? Category,
     decimal? PriceAmount, string? Currency, string Status, DateTime CreatedAtUtc);

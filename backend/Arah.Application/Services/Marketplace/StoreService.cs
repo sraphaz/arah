@@ -16,6 +16,7 @@ public sealed class StoreService
     private readonly IUnitOfWork _unitOfWork;
     private readonly CacheInvalidationService? _cacheInvalidation;
     private readonly Arah.Application.Services.Fiscal.MerchantFiscalGate? _fiscalGate;
+    private readonly TerritoryFeatureFlagGuard? _featureGuard;
 
     public StoreService(
         IStoreRepository storeRepository,
@@ -24,7 +25,8 @@ public sealed class StoreService
         MembershipAccessRules accessRules,
         IUnitOfWork unitOfWork,
         CacheInvalidationService? cacheInvalidation = null,
-        Arah.Application.Services.Fiscal.MerchantFiscalGate? fiscalGate = null)
+        Arah.Application.Services.Fiscal.MerchantFiscalGate? fiscalGate = null,
+        TerritoryFeatureFlagGuard? featureGuard = null)
     {
         _storeRepository = storeRepository;
         _userRepository = userRepository;
@@ -33,6 +35,7 @@ public sealed class StoreService
         _unitOfWork = unitOfWork;
         _cacheInvalidation = cacheInvalidation;
         _fiscalGate = fiscalGate;
+        _featureGuard = featureGuard;
     }
 
     public async Task<Result<Store>> UpsertMyStoreAsync(
@@ -254,6 +257,42 @@ public sealed class StoreService
         // Invalidar cache de store
         _cacheInvalidation?.InvalidateStoreCache(store.TerritoryId, store.Id);
         
+        return Result<Store>.Success(store);
+    }
+
+    /// <summary>
+    /// "Produzo aqui": põe a loja no catálogo de produtores do território, ou a tira dele. Fica fora da edição
+    /// da loja para um app antigo, que não conhece a marca, não a apagar ao salvar.
+    /// </summary>
+    public async Task<Result<Store>> SetProducesLocallyAsync(
+        Guid storeId,
+        Guid userId,
+        bool producesLocally,
+        CancellationToken cancellationToken)
+    {
+        var store = await _storeRepository.GetByIdAsync(storeId, cancellationToken);
+        if (store is null)
+        {
+            return Result<Store>.Failure("Store not found.");
+        }
+
+        if (!await CanManageStoreAsync(store, userId, cancellationToken))
+        {
+            return Result<Store>.Failure("Not authorized.");
+        }
+
+        if (_featureGuard?.EnsureMarketplaceEnabled(store.TerritoryId) is { IsFailure: true } closed)
+        {
+            return Result<Store>.Failure(closed.Error!);
+        }
+
+        store.SetProducesLocally(producesLocally, DateTime.UtcNow);
+        await _storeRepository.UpdateAsync(store, cancellationToken);
+        await _unitOfWork.CommitAsync(cancellationToken);
+
+        // Invalidar cache de store
+        _cacheInvalidation?.InvalidateStoreCache(store.TerritoryId, store.Id);
+
         return Result<Store>.Success(store);
     }
 

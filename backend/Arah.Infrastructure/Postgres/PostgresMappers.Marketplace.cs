@@ -23,6 +23,7 @@ public static partial class PostgresMappers
             Instagram = store.Instagram,
             Website = store.Website,
             PreferredContactMethod = store.PreferredContactMethod,
+            ProducesLocally = store.ProducesLocally,
             CreatedAtUtc = store.CreatedAtUtc,
             UpdatedAtUtc = store.UpdatedAtUtc
         };
@@ -46,7 +47,8 @@ public static partial class PostgresMappers
             record.Website,
             record.PreferredContactMethod,
             record.CreatedAtUtc,
-            record.UpdatedAtUtc);
+            record.UpdatedAtUtc,
+            record.ProducesLocally);
     }
 
     public static StoreItemRecord ToRecord(this StoreItem item)

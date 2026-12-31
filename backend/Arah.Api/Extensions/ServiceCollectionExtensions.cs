@@ -143,6 +143,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<UserBlockService>();
         services.AddScoped<FeatureFlagService>();
         services.AddScoped<StoreService>();
+        services.AddScoped<ProducerCatalogService>();
         services.AddScoped<TransactionQuoteService>();
         services.AddScoped<RefundService>();
         services.AddScoped<PaymentService>();

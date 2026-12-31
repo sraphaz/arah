@@ -312,7 +312,8 @@ public sealed class CartController : ControllerBase
             store.ContactVisibility.ToString().ToUpperInvariant(),
             contact,
             store.CreatedAtUtc,
-            store.UpdatedAtUtc);
+            store.UpdatedAtUtc,
+            store.ProducesLocally);
     }
 
     private static CheckoutResponse ToResponse(Arah.Application.Models.CheckoutBundle bundle)

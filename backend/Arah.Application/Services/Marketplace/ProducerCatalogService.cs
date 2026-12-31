@@ -10,30 +10,36 @@ public sealed record LocalProducer(Store Store, IReadOnlyList<StoreItem> Product
 
 /// <summary>
 /// Catálogo de produtores do território (FASE17): as lojas ativas que marcaram "produzo aqui". Loja sem produto à
-/// venda também aparece. Só membros do território veem, como nas compras coletivas.
+/// venda também aparece. Só membros do território veem, como nas compras coletivas, e só com o mercado ligado.
 /// </summary>
 public sealed class ProducerCatalogService
 {
     private readonly IStoreRepository _stores;
     private readonly IStoreItemRepository _items;
     private readonly ITerritoryMembershipRepository _memberships;
+    private readonly TerritoryFeatureFlagGuard _featureGuard;
 
     public ProducerCatalogService(
         IStoreRepository stores,
         IStoreItemRepository items,
-        ITerritoryMembershipRepository memberships)
+        ITerritoryMembershipRepository memberships,
+        TerritoryFeatureFlagGuard featureGuard)
     {
         _stores = stores;
         _items = items;
         _memberships = memberships;
+        _featureGuard = featureGuard;
     }
 
-    public async Task<PagedResult<LocalProducer>> ListAsync(
+    public async Task<Result<PagedResult<LocalProducer>>> ListAsync(
         Guid territoryId,
         Guid userId,
         PaginationParameters pagination,
         CancellationToken cancellationToken)
     {
+        var gate = _featureGuard.EnsureMarketplaceEnabled(territoryId);
+        if (gate.IsFailure) return Result<PagedResult<LocalProducer>>.Failure(gate.Error!);
+
         if (await _memberships.GetByUserAndTerritoryAsync(userId, territoryId, cancellationToken) is null)
             return Page(Array.Empty<LocalProducer>(), pagination, 0);
 
@@ -45,9 +51,7 @@ public sealed class ProducerCatalogService
         var page = producers.Skip(pagination.Skip).Take(pagination.Take).ToList();
         if (page.Count == 0) return Page(Array.Empty<LocalProducer>(), pagination, producers.Count);
 
-        // Uma busca só para a página inteira, em vez de uma por loja.
-        var products = (await _items.SearchAsync(
-                territoryId, ItemType.Product, null, null, null, ItemStatus.Active, cancellationToken))
+        var products = (await _items.ListActiveProductsByStoresAsync(page.Select(s => s.Id).ToList(), cancellationToken))
             .ToLookup(i => i.StoreId);
 
         return Page(
@@ -57,6 +61,6 @@ public sealed class ProducerCatalogService
             producers.Count);
     }
 
-    private static PagedResult<LocalProducer> Page(IReadOnlyList<LocalProducer> items, PaginationParameters pagination, int total) =>
-        new(items, pagination.PageNumber, pagination.PageSize, total);
+    private static Result<PagedResult<LocalProducer>> Page(IReadOnlyList<LocalProducer> items, PaginationParameters pagination, int total) =>
+        Result<PagedResult<LocalProducer>>.Success(new(items, pagination.PageNumber, pagination.PageSize, total));
 }

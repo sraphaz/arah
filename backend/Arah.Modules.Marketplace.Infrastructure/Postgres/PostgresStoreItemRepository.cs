@@ -47,6 +47,21 @@ public sealed class PostgresStoreItemRepository : IStoreItemRepository
         return records.Select(record => record.ToDomain()).ToList();
     }
 
+    public async Task<IReadOnlyList<StoreItem>> ListActiveProductsByStoresAsync(IReadOnlyCollection<Guid> storeIds, CancellationToken cancellationToken)
+    {
+        if (storeIds.Count == 0)
+        {
+            return Array.Empty<StoreItem>();
+        }
+
+        var records = await _dbContext.StoreItems
+            .AsNoTracking()
+            .Where(l => storeIds.Contains(l.StoreId) && l.Type == ItemType.Product && l.Status == ItemStatus.Active)
+            .ToListAsync(cancellationToken);
+
+        return records.Select(record => record.ToDomain()).ToList();
+    }
+
     public async Task<IReadOnlyList<StoreItem>> SearchAsync(
         Guid territoryId,
         ItemType? type,

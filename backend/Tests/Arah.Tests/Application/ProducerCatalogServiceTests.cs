@@ -1,9 +1,11 @@
 using Arah.Application.Common;
+using Arah.Application.Models;
 using Arah.Application.Services;
 using Arah.Domain.Membership;
 using Arah.Infrastructure.InMemory;
 using Arah.Infrastructure.Shared.InMemory;
 using Arah.Modules.Marketplace.Domain;
+using Arah.Tests.TestHelpers;
 using Xunit;
 
 namespace Arah.Tests.Application;
@@ -16,6 +18,7 @@ public sealed class ProducerCatalogServiceTests
     private readonly Guid _member = Guid.NewGuid();
     private readonly InMemorySharedStore _shared = new();
     private readonly InMemoryDataStore _data = new();
+    private readonly InMemoryFeatureFlagService _flags = new();
     private readonly InMemoryStoreRepository _stores;
     private readonly InMemoryTerritoryMembershipRepository _memberships;
     private readonly ProducerCatalogService _catalog;
@@ -24,7 +27,9 @@ public sealed class ProducerCatalogServiceTests
     {
         _stores = new InMemoryStoreRepository(_data);
         _memberships = new InMemoryTerritoryMembershipRepository(_shared);
-        _catalog = new ProducerCatalogService(_stores, new InMemoryStoreItemRepository(_data), _memberships);
+        _flags.SetEnabledFlags(_territoryId, new[] { FeatureFlag.MarketplaceEnabled });
+        _catalog = new ProducerCatalogService(_stores, new InMemoryStoreItemRepository(_data), _memberships,
+            new TerritoryFeatureFlagGuard(new FeatureFlagCacheService(_flags, CacheTestHelper.CreateDistributedCacheService())));
         _memberships.AddAsync(new TerritoryMembership(Guid.NewGuid(), _member, _territoryId, MembershipRole.Visitor,
             ResidencyVerification.None, null, null, DateTime.UtcNow), Ct).GetAwaiter().GetResult();
     }
@@ -45,8 +50,8 @@ public sealed class ProducerCatalogServiceTests
             ItemPricingType.Fixed, 12, "BRL", "kg", null, null, status, now, now));
     }
 
-    private Task<PagedResult<LocalProducer>> ListAsync(Guid userId, int page = 1, int size = 20) =>
-        _catalog.ListAsync(_territoryId, userId, new PaginationParameters(page, size), Ct);
+    private async Task<PagedResult<LocalProducer>> ListAsync(Guid userId, int page = 1, int size = 20) =>
+        (await _catalog.ListAsync(_territoryId, userId, new PaginationParameters(page, size), Ct)).Value!;
 
     [Fact]
     public async Task OnlyActiveStoresThatProduceHere_InThisTerritory_AreListed_ByName()
@@ -91,6 +96,18 @@ public sealed class ProducerCatalogServiceTests
 
         Assert.Empty(page.Items);
         Assert.Equal(0, page.TotalCount);
+    }
+
+    [Fact]
+    public async Task WithTheMarketOff_ThereIsNoCatalog()
+    {
+        AddStore("Horta da Lúcia");
+        _flags.SetEnabledFlags(_territoryId, Array.Empty<FeatureFlag>());
+
+        var result = await _catalog.ListAsync(_territoryId, _member, new PaginationParameters(), Ct);
+
+        Assert.True(result.IsFailure);
+        Assert.Null(result.Value);
     }
 
     [Fact]

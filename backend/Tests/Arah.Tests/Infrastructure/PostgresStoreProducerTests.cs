@@ -46,4 +46,33 @@ public sealed class PostgresStoreProducerTests
             return saved.ProducesLocally;
         }
     }
+
+    [SkippableFact]
+    public async Task ProductsForSale_ComeOnlyFromTheAskedStores()
+    {
+        PostgresDatabase.SkipIfMissing();
+        var (asked, other, now) = (Guid.NewGuid(), Guid.NewGuid(), DateTime.UtcNow);
+        StoreItem Item(Guid storeId, string title, ItemType type = ItemType.Product, ItemStatus status = ItemStatus.Active) =>
+            new(Guid.NewGuid(), Guid.NewGuid(), storeId, type, title, null, null, null, ItemPricingType.Fixed, 12, "BRL", "kg",
+                null, null, status, now, now);
+        await using (var context = CreateContext())
+        {
+            var repository = new PostgresStoreItemRepository(context);
+            foreach (var item in new[]
+                     {
+                         Item(asked, "Tomate"), Item(other, "Mel"), Item(asked, "Visita", ItemType.Service),
+                         Item(asked, "Alface", status: ItemStatus.OutOfStock)
+                     })
+            {
+                await repository.AddAsync(item, CancellationToken.None);
+            }
+
+            await context.SaveChangesAsync();
+        }
+
+        await using var reading = CreateContext();
+        var products = await new PostgresStoreItemRepository(reading).ListActiveProductsByStoresAsync(new[] { asked }, CancellationToken.None);
+
+        Assert.Equal("Tomate", Assert.Single(products).Title);
+    }
 }

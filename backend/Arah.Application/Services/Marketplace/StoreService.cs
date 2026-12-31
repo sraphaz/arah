@@ -16,6 +16,7 @@ public sealed class StoreService
     private readonly IUnitOfWork _unitOfWork;
     private readonly CacheInvalidationService? _cacheInvalidation;
     private readonly Arah.Application.Services.Fiscal.MerchantFiscalGate? _fiscalGate;
+    private readonly TerritoryFeatureFlagGuard? _featureGuard;
 
     public StoreService(
         IStoreRepository storeRepository,
@@ -24,7 +25,8 @@ public sealed class StoreService
         MembershipAccessRules accessRules,
         IUnitOfWork unitOfWork,
         CacheInvalidationService? cacheInvalidation = null,
-        Arah.Application.Services.Fiscal.MerchantFiscalGate? fiscalGate = null)
+        Arah.Application.Services.Fiscal.MerchantFiscalGate? fiscalGate = null,
+        TerritoryFeatureFlagGuard? featureGuard = null)
     {
         _storeRepository = storeRepository;
         _userRepository = userRepository;
@@ -33,6 +35,7 @@ public sealed class StoreService
         _unitOfWork = unitOfWork;
         _cacheInvalidation = cacheInvalidation;
         _fiscalGate = fiscalGate;
+        _featureGuard = featureGuard;
     }
 
     public async Task<Result<Store>> UpsertMyStoreAsync(
@@ -276,6 +279,11 @@ public sealed class StoreService
         if (!await CanManageStoreAsync(store, userId, cancellationToken))
         {
             return Result<Store>.Failure("Not authorized.");
+        }
+
+        if (_featureGuard?.EnsureMarketplaceEnabled(store.TerritoryId) is { IsFailure: true } closed)
+        {
+            return Result<Store>.Failure(closed.Error!);
         }
 
         store.SetProducesLocally(producesLocally, DateTime.UtcNow);

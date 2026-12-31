@@ -7,6 +7,8 @@ public interface IStoreItemRepository
     Task<StoreItem?> GetByIdAsync(Guid itemId, CancellationToken cancellationToken);
     Task<IReadOnlyList<StoreItem>> ListByIdsAsync(IReadOnlyCollection<Guid> itemIds, CancellationToken cancellationToken);
     Task<IReadOnlyList<StoreItem>> ListByStoreAsync(Guid storeId, CancellationToken cancellationToken);
+    /// <summary>Os produtos à venda (ativos) destas lojas, numa busca só.</summary>
+    Task<IReadOnlyList<StoreItem>> ListActiveProductsByStoresAsync(IReadOnlyCollection<Guid> storeIds, CancellationToken cancellationToken);
     Task<IReadOnlyList<StoreItem>> SearchAsync(
         Guid territoryId,
         ItemType? type,

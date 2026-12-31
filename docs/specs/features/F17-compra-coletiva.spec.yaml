@@ -103,14 +103,14 @@ acceptance:
     evidence: "frontend/arah.app/test/features/group_buys/group_buys_test.dart, grupo AC-F17-18 (flutter test no job Flutter app; o harness desta spec roda só dotnet); prints 38 e 39 das jornadas"
   - id: AC-F17-19
     when: "Quando quem cuida da loja marca ou desmarca 'produzo aqui'"
-    then: "a loja entra no catálogo de produtores ou sai dele (403 para os outros, 404 se a loja não existe); editar a loja não mexe na marca"
+    then: "a loja entra no catálogo de produtores ou sai dele (403 para os outros, 404 se a loja não existe); editar a loja não mexe na marca; com o mercado desligado no território, 404"
     status: covered
     covered_by: "FullyQualifiedName~ProducerCatalogApiTests|FullyQualifiedName~PostgresStoreProducerTests"
   - id: AC-F17-20
     when: "Quando alguém abre o catálogo de produtores"
-    then: "membros do território veem as lojas ativas com a marca, em ordem de nome, com os produtos à venda de cada uma; quem não é membro recebe a lista vazia"
+    then: "membros do território veem as lojas ativas com a marca, em ordem de nome, com os produtos à venda de cada uma; quem não é membro recebe a lista vazia; com o mercado desligado no território, 404"
     status: covered
-    covered_by: "FullyQualifiedName~ProducerCatalogServiceTests"
+    covered_by: "FullyQualifiedName~ProducerCatalogServiceTests|FullyQualifiedName~ProducerCatalogApiTests"
 
 harness:
   commands:

@@ -274,10 +274,9 @@ public sealed class StoresController : ControllerBase
         var result = await _storeService.SetProducesLocallyAsync(id, userContext.User.Id, request.Enabled, cancellationToken);
         if (!result.IsSuccess || result.Value is null)
         {
-            // O serviço só recusa por loja que não existe ou por quem não cuida dela.
-            return result.Error?.Contains("not found", StringComparison.OrdinalIgnoreCase) == true
-                ? NotFound()
-                : StatusCode(StatusCodes.Status403Forbidden);
+            return result.Error?.Contains("Not authorized", StringComparison.OrdinalIgnoreCase) == true
+                ? StatusCode(StatusCodes.Status403Forbidden)
+                : NotFound(new { error = result.Error }); // a loja não existe ou o mercado está desligado
         }
 
         return Ok(ToResponse(result.Value));
@@ -292,6 +291,7 @@ public sealed class StoresController : ControllerBase
     [ProducesResponseType(typeof(PagedResponse<LocalProducerResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<PagedResponse<LocalProducerResponse>>> ListProducers(
         [FromQuery] Guid? territoryId,
         CancellationToken cancellationToken,
@@ -310,8 +310,12 @@ public sealed class StoresController : ControllerBase
             return BadRequest(new { error = "territoryId (query) or X-Session-Id header is required." });
         }
 
-        var page = await _producers.ListAsync(
+        var result = await _producers.ListAsync(
             resolvedTerritoryId.Value, userContext.User.Id, new PaginationParameters(pageNumber, pageSize), cancellationToken);
+        if (!result.IsSuccess || result.Value is not { } page)
+        {
+            return NotFound(new { error = result.Error }); // o mercado está desligado neste território
+        }
 
         return Ok(new PagedResponse<LocalProducerResponse>(
             page.Items.Select(ToResponse).ToList(),

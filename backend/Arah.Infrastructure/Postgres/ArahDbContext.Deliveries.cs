@@ -37,6 +37,7 @@ public sealed partial class ArahDbContext
             entity.Property(r => r.AcceptedAtUtc).HasColumnType("timestamp with time zone");
             entity.Property(r => r.PickedUpAtUtc).HasColumnType("timestamp with time zone");
             entity.Property(r => r.DeliveredAtUtc).HasColumnType("timestamp with time zone");
+            entity.Property(r => r.CourierLocatedAtUtc).HasColumnType("timestamp with time zone");
             entity.HasIndex(r => new { r.TerritoryId, r.Status, r.CreatedAtUtc });
             entity.HasIndex(r => new { r.TerritoryId, r.RequesterUserId, r.CreatedAtUtc });
             entity.HasIndex(r => new { r.TerritoryId, r.CourierUserId, r.Status });

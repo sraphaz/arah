@@ -88,6 +88,26 @@ public sealed class CourierProfile
 }
 
 /// <summary>
+/// A última posição que o entregador mandou durante a corrida, e quando. Só esta é guardada: não há trajeto.
+/// </summary>
+public sealed record CourierLocation
+{
+    public CourierLocation(double latitude, double longitude, DateTime atUtc)
+    {
+        // As comparações com NaN são sempre falsas: por isso a condição diz o que vale, não o que não vale.
+        if (!(latitude is >= -90 and <= 90)) throw new ArgumentException("Invalid latitude.", nameof(latitude));
+        if (!(longitude is >= -180 and <= 180)) throw new ArgumentException("Invalid longitude.", nameof(longitude));
+        Latitude = latitude;
+        Longitude = longitude;
+        AtUtc = atUtc;
+    }
+
+    public double Latitude { get; }
+    public double Longitude { get; }
+    public DateTime AtUtc { get; }
+}
+
+/// <summary>
 /// Pedido de entrega entre vizinhos (FASE21): de onde, para onde, o que e quanto paga. Um
 /// entregador do território aceita, retira e entrega; quem pediu acompanha. O pagamento ainda é
 /// combinado entre os dois.
@@ -166,6 +186,9 @@ public sealed class DeliveryRequest
     public DateTime? AcceptedAtUtc { get; }
     public DateTime? PickedUpAtUtc { get; }
     public DateTime? DeliveredAtUtc { get; }
+
+    /// <summary>A corrida: do aceite à entrega. Só nela o entregador pode mostrar onde está.</summary>
+    public bool IsUnderWay => Status is DeliveryStatus.Accepted or DeliveryStatus.PickedUp;
 
     public bool IsFinished => Status is DeliveryStatus.Delivered or DeliveryStatus.Cancelled;
 }

@@ -37,8 +37,8 @@ public sealed record DeliveryPage(IReadOnlyList<DeliveryView> Items, bool HasMor
 /// Entregas entre vizinhos (FASE21, 1ª entrega). Moradores se cadastram como entregadores; qualquer
 /// membro pede uma entrega (de onde, para onde, o quê, quanto paga). Um entregador disponível aceita,
 /// retira e entrega; quem pediu acompanha e pode cancelar até a retirada. O pagamento ainda é combinado
-/// entre os dois (o valor fica registrado). Rotas otimizadas, rastreamento ao vivo e pagamento pelo app
-/// ficam para depois.
+/// entre os dois (o valor fica registrado). Durante a corrida, o entregador pode mostrar onde está a quem
+/// pediu. Rotas otimizadas e pagamento pelo app ficam para depois.
 /// </summary>
 public sealed class DeliveryService
 {
@@ -267,6 +267,59 @@ public sealed class DeliveryService
             await NotifyAsync(courierId, DeliveryNotificationKind.Cancelled, current, cancellationToken);
         await _unitOfWork.CommitAsync(cancellationToken);
         return CommunityResult<DeliveryView>.Ok(await ViewAsync(userId, current!, cancellationToken));
+    }
+
+    /// <summary>
+    /// O entregador mostra onde está. Só durante a corrida, e só a última posição fica guardada. Não avisa ninguém.
+    /// </summary>
+    public async Task<CommunityResult<CourierLocation?>> ShareLocationAsync(
+        Guid userId,
+        Guid requestId,
+        double latitude,
+        double longitude,
+        CancellationToken cancellationToken)
+    {
+        CourierLocation location;
+        try
+        {
+            location = new CourierLocation(latitude, longitude, DateTime.UtcNow);
+        }
+        catch (ArgumentException ex)
+        {
+            return CommunityResult<CourierLocation?>.Fail(CommunityError.Invalid, ex.Message);
+        }
+
+        return await SetLocationAsync(userId, requestId, location, cancellationToken);
+    }
+
+    /// <summary>O entregador para de mostrar onde está: a última posição é apagada na hora.</summary>
+    public Task<CommunityResult<CourierLocation?>> StopSharingLocationAsync(Guid userId, Guid requestId, CancellationToken cancellationToken) =>
+        SetLocationAsync(userId, requestId, null, cancellationToken);
+
+    /// <summary>
+    /// Onde o entregador estava por último, ou null se ele não mostra. Só para quem pediu, e só durante a corrida.
+    /// </summary>
+    public async Task<CommunityResult<CourierLocation?>> GetCourierLocationAsync(Guid userId, Guid requestId, CancellationToken cancellationToken)
+    {
+        var request = await _deliveries.GetRequestAsync(requestId, cancellationToken);
+        if (request is null || request.RequesterUserId != userId)
+            return CommunityResult<CourierLocation?>.Fail(CommunityError.NotFound, "Delivery not found.");
+        return CommunityResult<CourierLocation?>.Ok(
+            request.IsUnderWay ? await _deliveries.GetCourierLocationAsync(requestId, cancellationToken) : null);
+    }
+
+    private async Task<CommunityResult<CourierLocation?>> SetLocationAsync(
+        Guid userId,
+        Guid requestId,
+        CourierLocation? location,
+        CancellationToken cancellationToken)
+    {
+        var request = await _deliveries.GetRequestAsync(requestId, cancellationToken);
+        if (request is null || request.CourierUserId != userId)
+            return CommunityResult<CourierLocation?>.Fail(CommunityError.NotFound, "Delivery not found.");
+        return await _deliveries.TrySetCourierLocationAsync(requestId, userId, location, cancellationToken)
+            ? CommunityResult<CourierLocation?>.Ok(location)
+            : CommunityResult<CourierLocation?>.Fail(CommunityError.Conflict, "The delivery is not under way anymore.");
     }
 
     private async Task<CommunityResult<DeliveryView>> CourierMoveAsync(

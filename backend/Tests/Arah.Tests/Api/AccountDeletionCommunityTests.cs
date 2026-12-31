@@ -166,7 +166,7 @@ public sealed class AccountDeletionCommunityTests
         using var __ = s.Client;
         var ct = CancellationToken.None;
 
-        Guid demandId, offerId, groupBuyId, joinedGroupBuyId, listingId, guestRequestId, deliveryId, runId;
+        Guid demandId, offerId, groupBuyId, joinedGroupBuyId, listingId, guestRequestId, deliveryId, runId, pickedUpId;
         using (var scope = s.Factory.Services.CreateScope())
         {
             var sp = scope.ServiceProvider;
@@ -223,6 +223,11 @@ public sealed class AccountDeletionCommunityTests
             runId = Ok(await deliveries.CreateAsync(s.Neighbor,
                 new CreateDeliveryInput(s.TerritoryId, "Mercado", "Casa 9", "Sacolas", DeliverySize.Small, null), ct)).Request.Id;
             Ok(await deliveries.AcceptAsync(s.Leaving, runId, ct));
+            pickedUpId = Ok(await deliveries.CreateAsync(s.Neighbor,
+                new CreateDeliveryInput(s.TerritoryId, "Farmácia", "Casa 9", "Caixa", DeliverySize.Small, null), ct)).Request.Id;
+            Ok(await deliveries.AcceptAsync(s.Leaving, pickedUpId, ct));
+            Ok(await deliveries.PickUpAsync(s.Leaving, pickedUpId, ct));
+            Assert.True((await deliveries.ShareLocationAsync(s.Leaving, pickedUpId, -23.7, -45.6, ct)).IsSuccess);
         }
 
         // A exportação (LGPD) traz as funções novas, com a conta de recebimento completa.
@@ -248,7 +253,7 @@ public sealed class AccountDeletionCommunityTests
             Assert.Equal(1, community.GetProperty("stayFavorites").GetArrayLength());
             Assert.Equal("Voltaria", Assert.Single(community.GetProperty("stayReviews").EnumerateArray()).GetProperty("comment").GetString());
             Assert.Equal(1, community.GetProperty("courierProfiles").GetArrayLength());
-            Assert.Equal(2, community.GetProperty("deliveries").GetArrayLength());
+            Assert.Equal(3, community.GetProperty("deliveries").GetArrayLength());
         }
 
         var deleted = await s.Client.DeleteAsync("api/v1/users/me");
@@ -283,6 +288,12 @@ public sealed class AccountDeletionCommunityTests
             Assert.Equal(DeliveryStatus.Open, run.Status);
             Assert.Null(run.CourierUserId);
             Assert.False((await deliveryRepo.GetCourierAsync(s.TerritoryId, s.Leaving, ct))!.IsAvailable);
+
+            // A corrida já retirada continua, sem a posição; um envio que ainda estava a caminho não entra.
+            Assert.Equal(DeliveryStatus.PickedUp, (await deliveryRepo.GetRequestAsync(pickedUpId, ct))!.Status);
+            Assert.Null(await deliveryRepo.GetCourierLocationAsync(pickedUpId, ct));
+            Assert.False(await deliveryRepo.TrySetCourierLocationAsync(
+                pickedUpId, s.Leaving, new CourierLocation(-23.7, -45.6, DateTime.UtcNow), ct));
         }
     }
 }

@@ -131,6 +131,15 @@ public sealed class JourneyResponseCache : IJourneyResponseCache
         return true;
     }
 
+    private const string CourierLocationSuffix = "/courier-location";
+
+    /// <summary>
+    /// Se uma escrita aceita pode ter deixado velho o que está guardado. A posição do entregador não está em nenhuma
+    /// resposta guardada: sem esta exceção, cada envio (a cada poucos segundos) esvaziaria o cache de todos.
+    /// </summary>
+    public static bool ChangesCachedResponses(string pathAndQuery) =>
+        !pathAndQuery.Split('?', 2)[0].TrimEnd('/').EndsWith(CourierLocationSuffix, StringComparison.OrdinalIgnoreCase);
+
     /// <summary>
     /// Trechos de caminho com id no meio ou no fim: pedidos de "esta loja é minha" (lista da curadoria,
     /// meus pedidos e a loja confirmada de um lugar) mudam a cada decisão e precisam aparecer na hora.
@@ -163,6 +172,8 @@ public sealed class JourneyResponseCache : IJourneyResponseCache
         "/market-demo",
         // Conversa: mensagem nova precisa aparecer na hora para os dois lados.
         "/messages",
+        // Onde o entregador está: muda a cada poucos segundos.
+        CourierLocationSuffix,
         // Alertas oficiais: um perigo novo (ou vencido) precisa aparecer na hora, igual ao feed.
         "/official-alerts",
         // Fundação do território: muda quando alguém funda ou um morador entra.

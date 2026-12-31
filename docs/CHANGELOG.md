@@ -9,6 +9,13 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Onde está o entregador, na API (FASE21) (2026-12-31)
+
+- Durante a corrida, o entregador pode mostrar onde está (`PUT deliveries/{id}/courier-location`) e parar quando quiser (`DELETE`). Começa desligado.
+- Só quem pediu vê (`GET deliveries/{id}/courier-location`), e só durante a corrida. A lista e o detalhe das entregas não trazem a posição.
+- Só a última posição é guardada, com a hora. Ela é apagada ao parar, entregar, desistir, cancelar ou excluir a conta, e entra na exportação de dados do entregador.
+- Migração `AddCourierLocation`: três colunas opcionais.
+
 ### Adicionado — Compra coletiva de um produto do território, no app (FASE17) (2026-12-31)
 
 - Ao abrir a compra, quem organiza pode escolher um produto de quem produz no território. O nome e a unidade entram só onde ainda não há nada escrito.

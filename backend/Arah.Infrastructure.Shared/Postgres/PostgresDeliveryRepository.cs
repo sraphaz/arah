@@ -1,5 +1,7 @@
 using Arah.Application.Interfaces;
 using Arah.Domain.Deliveries;
+using Arah.Domain.Users;
+using Arah.Infrastructure.Shared.Postgres.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace Arah.Infrastructure.Shared.Postgres;
@@ -123,6 +125,9 @@ public sealed class PostgresDeliveryRepository : IDeliveryRepository
                 .SetProperty(r => r.Status, to)
                 .SetProperty(r => r.CourierUserId, (Guid?)null)
                 .SetProperty(r => r.AcceptedAtUtc, (DateTime?)null)
+                .SetProperty(r => r.CourierLatitude, (double?)null)
+                .SetProperty(r => r.CourierLongitude, (double?)null)
+                .SetProperty(r => r.CourierLocatedAtUtc, (DateTime?)null)
                 .SetProperty(r => r.UpdatedAtUtc, nowUtc), cancellationToken),
             DeliveryStatus.PickedUp => await query.ExecuteUpdateAsync(set => set
                 .SetProperty(r => r.Status, to)
@@ -131,11 +136,74 @@ public sealed class PostgresDeliveryRepository : IDeliveryRepository
             DeliveryStatus.Delivered => await query.ExecuteUpdateAsync(set => set
                 .SetProperty(r => r.Status, to)
                 .SetProperty(r => r.DeliveredAtUtc, nowUtc)
+                .SetProperty(r => r.CourierLatitude, (double?)null)
+                .SetProperty(r => r.CourierLongitude, (double?)null)
+                .SetProperty(r => r.CourierLocatedAtUtc, (DateTime?)null)
                 .SetProperty(r => r.UpdatedAtUtc, nowUtc), cancellationToken),
             _ => await query.ExecuteUpdateAsync(set => set
                 .SetProperty(r => r.Status, to)
+                .SetProperty(r => r.CourierLatitude, (double?)null)
+                .SetProperty(r => r.CourierLongitude, (double?)null)
+                .SetProperty(r => r.CourierLocatedAtUtc, (DateTime?)null)
                 .SetProperty(r => r.UpdatedAtUtc, nowUtc), cancellationToken)
         };
         return changed == 1;
     }
+
+    public Task<CourierLocation?> GetCourierLocationAsync(Guid requestId, CancellationToken cancellationToken) =>
+        LastLocationAsync(_dbContext.DeliveryRequests.Where(r => r.Id == requestId), cancellationToken);
+
+    public Task<CourierLocation?> GetOwnCourierLocationAsync(Guid requestId, Guid courierUserId, CancellationToken cancellationToken) =>
+        LastLocationAsync(
+            _dbContext.DeliveryRequests.Where(r => r.Id == requestId && r.CourierUserId == courierUserId), cancellationToken);
+
+    private static async Task<CourierLocation?> LastLocationAsync(IQueryable<DeliveryRequestRecord> request, CancellationToken cancellationToken)
+    {
+        var last = await request.AsNoTracking()
+            .Select(r => new { r.CourierLatitude, r.CourierLongitude, r.CourierLocatedAtUtc })
+            .FirstOrDefaultAsync(cancellationToken);
+        return last is { CourierLatitude: { } latitude, CourierLongitude: { } longitude, CourierLocatedAtUtc: { } at }
+            ? new CourierLocation(latitude, longitude, DateTime.SpecifyKind(at, DateTimeKind.Utc))
+            : null;
+    }
+
+    // Um comando só: se a entrega termina ao mesmo tempo, ou a posição entra antes e é apagada, ou não entra.
+    public async Task<bool> TrySetCourierLocationAsync(Guid requestId, Guid courierUserId, CourierLocation? location, CancellationToken cancellationToken)
+    {
+        if (location is null)
+        {
+            var erased = await _dbContext.DeliveryRequests
+                .Where(r => r.Id == requestId && r.CourierUserId == courierUserId &&
+                            (r.Status == DeliveryStatus.Accepted || r.Status == DeliveryStatus.PickedUp))
+                .ExecuteUpdateAsync(set => set
+                    .SetProperty(r => r.CourierLatitude, (double?)null)
+                    .SetProperty(r => r.CourierLongitude, (double?)null)
+                    .SetProperty(r => r.CourierLocatedAtUtc, (DateTime?)null), cancellationToken);
+            return erased == 1;
+        }
+
+        // FOR SHARE na linha da pessoa: a exclusão da conta espera esta gravação (e a apaga depois) ou vem antes, e aí
+        // nada é gravado.
+        return await _dbContext.Database.ExecuteSqlInterpolatedAsync(
+            $"""
+            WITH courier AS (
+                SELECT u."Id" FROM users u
+                WHERE u."Id" = {courierUserId} AND NOT starts_with(u."ExternalId", {User.DeletedExternalIdPrefix})
+                FOR SHARE)
+            UPDATE delivery_requests d
+            SET "CourierLatitude" = {location.Latitude}, "CourierLongitude" = {location.Longitude}, "CourierLocatedAtUtc" = {location.AtUtc}
+            FROM courier
+            WHERE d."Id" = {requestId} AND d."CourierUserId" = courier."Id"
+              AND d."Status" IN ({(int)DeliveryStatus.Accepted}, {(int)DeliveryStatus.PickedUp})
+            """,
+            cancellationToken) == 1;
+    }
+
+    public Task ClearCourierLocationsAsync(Guid courierUserId, CancellationToken cancellationToken) =>
+        _dbContext.DeliveryRequests
+            .Where(r => r.CourierUserId == courierUserId && r.CourierLocatedAtUtc != null)
+            .ExecuteUpdateAsync(set => set
+                .SetProperty(r => r.CourierLatitude, (double?)null)
+                .SetProperty(r => r.CourierLongitude, (double?)null)
+                .SetProperty(r => r.CourierLocatedAtUtc, (DateTime?)null), cancellationToken);
 }

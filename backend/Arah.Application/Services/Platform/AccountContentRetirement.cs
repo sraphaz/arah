@@ -215,6 +215,8 @@ public sealed class AccountContentRetirement
             }
         }
 
+        // A corrida já retirada continua, mas sem mostrar onde a pessoa estava.
+        await _deliveryRepository.ClearCourierLocationsAsync(userId, ct);
         // O que a pessoa votou para as próximas compras sai de todas as rodadas, também das que já fecharam.
         await _groupBuyRepository.ClearNextItemVotesAsync(userId, ct);
         // O local de retirada pode ser a casa de quem organizou.

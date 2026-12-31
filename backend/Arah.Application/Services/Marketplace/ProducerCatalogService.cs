@@ -8,6 +8,9 @@ namespace Arah.Application.Services;
 /// <summary>Uma loja que produz no território e os produtos que ela tem à venda.</summary>
 public sealed record LocalProducer(Store Store, IReadOnlyList<StoreItem> Products);
 
+/// <summary>Um produto do catálogo e a loja que o produz.</summary>
+public sealed record LocalProduct(StoreItem Item, Store Store);
+
 /// <summary>
 /// Catálogo de produtores do território (FASE17): as lojas ativas que marcaram "produzo aqui". Loja sem produto à
 /// venda também aparece. Só membros do território veem, como nas compras coletivas, e só com o mercado ligado.
@@ -44,7 +47,7 @@ public sealed class ProducerCatalogService
             return Page(Array.Empty<LocalProducer>(), pagination, 0);
 
         var producers = (await _stores.ListByTerritoryAsync(territoryId, cancellationToken))
-            .Where(s => s.ProducesLocally && s.Status == StoreStatus.Active)
+            .Where(IsProducer)
             .OrderBy(s => s.DisplayName, StringComparer.OrdinalIgnoreCase)
             .ThenBy(s => s.Id)
             .ToList();
@@ -60,6 +63,29 @@ public sealed class ProducerCatalogService
             pagination,
             producers.Count);
     }
+
+    /// <summary>
+    /// Dos produtos pedidos, os que estão no catálogo agora: à venda, numa loja ativa que produz aqui e com o
+    /// mercado ligado. Os outros ficam de fora.
+    /// </summary>
+    public async Task<IReadOnlyDictionary<Guid, LocalProduct>> FindProductsAsync(
+        IReadOnlyCollection<Guid> itemIds,
+        CancellationToken cancellationToken)
+    {
+        if (itemIds.Count == 0) return new Dictionary<Guid, LocalProduct>();
+
+        var items = (await _items.ListByIdsAsync(itemIds, cancellationToken))
+            .Where(i => i.Type == ItemType.Product && i.Status == ItemStatus.Active)
+            .ToList();
+        var stores = (await _stores.ListByIdsAsync(items.Select(i => i.StoreId).Distinct().ToList(), cancellationToken))
+            .Where(s => IsProducer(s) && _featureGuard.EnsureMarketplaceEnabled(s.TerritoryId).IsSuccess)
+            .ToDictionary(s => s.Id);
+        return items
+            .Where(i => stores.ContainsKey(i.StoreId))
+            .ToDictionary(i => i.Id, i => new LocalProduct(i, stores[i.StoreId]));
+    }
+
+    private static bool IsProducer(Store store) => store.ProducesLocally && store.Status == StoreStatus.Active;
 
     private static Result<PagedResult<LocalProducer>> Page(IReadOnlyList<LocalProducer> items, PaginationParameters pagination, int total) =>
         Result<PagedResult<LocalProducer>>.Success(new(items, pagination.PageNumber, pagination.PageSize, total));

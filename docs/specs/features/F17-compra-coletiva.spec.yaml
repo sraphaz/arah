@@ -1,5 +1,5 @@
 id: F17-compra-coletiva
-version: "1.5.0"
+version: "1.6.0"
 title: "FASE17 — Compra coletiva (quanto mais gente entra, menor o preço)"
 owner: backend
 status: active
@@ -12,8 +12,8 @@ intent: |
   em reais com quem organizou — não depende da moeda territorial (FASE22), que entra depois
   como opção. A compra pode se repetir: ao fechar uma rodada, a próxima abre com as mesmas
   condições, e quem entrou vota no que vem nela. Quem organiza diz onde e quando retirar. As lojas
-  que marcam "produzo aqui" formam o catálogo de produtores. Ligar a compra a um produto dele e entrega
-  em rota ficam para depois.
+  que marcam "produzo aqui" formam o catálogo de produtores, e a compra pode ser de um produto dele. Entrega em
+  rota fica para depois.
 
 acceptance:
   - id: AC-F17-1
@@ -116,6 +116,11 @@ acceptance:
     then: "quem tem loja liga ou desliga 'Produzo aqui' em Minha loja; a lista de compras coletivas leva aos produtores do território, cada um com o que tem à venda, e tocar num produto abre o detalhe; Mercado desligado e falha não aparecem como lista vazia"
     status: manual
     evidence: "frontend/arah.app/test/features/marketplace/presentation/producers_test.dart, grupo AC-F17-21 (flutter test no job Flutter app; o harness desta spec roda só dotnet); prints 50 e 51 das jornadas"
+  - id: AC-F17-22
+    when: "Quando quem organiza liga a compra a um produto"
+    then: "só vale produto à venda no catálogo de produtores do mesmo território (400 para os outros); a compra mostra o produto e a loja enquanto ele está no catálogo; a próxima rodada abre com o mesmo produto"
+    status: covered
+    covered_by: "FullyQualifiedName~GroupBuyServiceTests.Product_|FullyQualifiedName~GroupBuysApiTests.UnknownProduct_Returns400_AndWithoutOneTheProductIsNull"
 
 harness:
   commands:

@@ -59,7 +59,8 @@ public sealed class GroupBuy
         Guid? nextRoundId = null,
         IReadOnlyList<string>? items = null,
         IReadOnlyList<string>? nextItemOptions = null,
-        string? pickup = null)
+        string? pickup = null,
+        Guid? storeItemId = null)
     {
         if (id == Guid.Empty) throw new ArgumentException("Id is required.", nameof(id));
         if (territoryId == Guid.Empty) throw new ArgumentException("Territory is required.", nameof(territoryId));
@@ -114,6 +115,7 @@ public sealed class GroupBuy
         Items = items ?? Array.Empty<string>();
         NextItemOptions = nextItemOptions ?? Array.Empty<string>();
         Pickup = pickup;
+        StoreItemId = storeItemId;
     }
 
     public Guid Id { get; }
@@ -155,6 +157,9 @@ public sealed class GroupBuy
     /// organizou e quem entrou veem.
     /// </summary>
     public string? Pickup { get; private set; }
+
+    /// <summary>O produto do catálogo de produtores que esta compra junta gente para comprar (null se não há).</summary>
+    public Guid? StoreItemId { get; }
 
     /// <summary>Quem entrou pode votar: há opções e a compra vai se repetir.</summary>
     public bool HasNextItemsVote => Recurrence != GroupBuyRecurrence.None && NextItemOptions.Count > 0;
@@ -254,7 +259,8 @@ public sealed class GroupBuy
 
         var chosen = GroupBuyItems.Choose(NextItemOptions, participants);
         return new GroupBuy(id, TerritoryId, OrganizerUserId, Title, Description, Unit, GoalQuantity, Tiers, deadline,
-            GroupBuyStatus.Open, nowUtc, nowUtc, Recurrence, items: chosen.Count > 0 ? chosen : Items, nextItemOptions: NextItemOptions, pickup: Pickup);
+            GroupBuyStatus.Open, nowUtc, nowUtc, Recurrence, items: chosen.Count > 0 ? chosen : Items, nextItemOptions: NextItemOptions, pickup: Pickup,
+            storeItemId: StoreItemId);
     }
 
     /// <summary>Guarda qual rodada abriu depois desta.</summary>

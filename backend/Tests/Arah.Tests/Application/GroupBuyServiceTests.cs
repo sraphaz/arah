@@ -6,6 +6,7 @@ using Arah.Domain.GroupBuys;
 using Arah.Domain.Membership;
 using Arah.Infrastructure.InMemory;
 using Arah.Infrastructure.Shared.InMemory;
+using Arah.Modules.Marketplace.Domain;
 using Arah.Modules.Moderation.Domain.Moderation;
 using Arah.Tests.TestHelpers;
 using Xunit;
@@ -37,6 +38,7 @@ public sealed class GroupBuyServiceTests
         InMemoryUserBlockRepository Blocks,
         CapturingEventBus Bus,
         InMemoryDataStore Data,
+        InMemoryFeatureFlagService Flags,
         Guid TerritoryId)
     {
         /// <summary>Avisos de fechar/cancelar gravados no outbox junto com a troca de status.</summary>
@@ -69,8 +71,11 @@ public sealed class GroupBuyServiceTests
         var repo = new InMemoryGroupBuyRepository(shared);
         var blocks = new InMemoryUserBlockRepository(data);
         var bus = new CapturingEventBus();
-        var service = new GroupBuyService(repo, memberships, access, users, blocks, new InMemoryUnitOfWork(), bus, new InMemoryOutbox(data));
-        return new Fixture(service, repo, memberships, blocks, bus, data, Guid.NewGuid());
+        var flags = new InMemoryFeatureFlagService();
+        var producers = new ProducerCatalogService(new InMemoryStoreRepository(data), new InMemoryStoreItemRepository(data), memberships,
+            new TerritoryFeatureFlagGuard(new FeatureFlagCacheService(flags, CacheTestHelper.CreateDistributedCacheService())));
+        var service = new GroupBuyService(repo, memberships, access, users, blocks, new InMemoryUnitOfWork(), bus, new InMemoryOutbox(data), producers);
+        return new Fixture(service, repo, memberships, blocks, bus, data, flags, Guid.NewGuid());
     }
 
     private static async Task<Guid> MemberAsync(Fixture f, MembershipRole role)
@@ -94,6 +99,64 @@ public sealed class GroupBuyServiceTests
         var result = await f.Service.CreateAsync(organizer, Input(f), CancellationToken.None);
         Assert.True(result.IsSuccess, result.Message);
         return result.Value!.Summary.GroupBuy;
+    }
+
+    /// <summary>Uma loja com um produto à venda, no território com o mercado ligado.</summary>
+    private static (Store Store, StoreItem Item) AddProduct(Fixture f, bool produces = true, Guid? territoryId = null, ItemType type = ItemType.Product)
+    {
+        var (now, territory) = (DateTime.UtcNow, territoryId ?? f.TerritoryId);
+        var store = new Store(Guid.NewGuid(), territory, Guid.NewGuid(), "Horta da Lúcia", null, StoreStatus.Active, false,
+            StoreContactVisibility.Public, null, null, null, null, null, null, now, now, produces);
+        var item = new StoreItem(Guid.NewGuid(), territory, store.Id, type, "Cesta da semana", null, null, null,
+            ItemPricingType.Fixed, 38, "BRL", "cesta", null, null, ItemStatus.Active, now, now);
+        f.Data.TerritoryStores.Add(store);
+        f.Data.StoreItems.Add(item);
+        f.Flags.SetEnabledFlags(territory, new[] { FeatureFlag.MarketplaceEnabled });
+        return (store, item);
+    }
+
+    [Fact] // AC-F17-22
+    public async Task Product_ComesFromTheCatalogOfTheTerritory_AndGoesToTheNextRound()
+    {
+        var f = Create();
+        var ct = CancellationToken.None;
+        var organizer = await MemberAsync(f, MembershipRole.Resident);
+        var member = await MemberAsync(f, MembershipRole.Visitor);
+        var (_, item) = AddProduct(f);
+        async Task<CommunityError?> ErrorWithAsync(Guid itemId) =>
+            (await f.Service.CreateAsync(organizer, Input(f) with { StoreItemId = itemId }, ct)).Error;
+
+        Assert.Equal(CommunityError.Invalid, await ErrorWithAsync(Guid.NewGuid()));
+        Assert.Equal(CommunityError.Invalid, await ErrorWithAsync(AddProduct(f, produces: false).Item.Id));
+        Assert.Equal(CommunityError.Invalid, await ErrorWithAsync(AddProduct(f, territoryId: Guid.NewGuid()).Item.Id));
+        Assert.Equal(CommunityError.Invalid, await ErrorWithAsync(AddProduct(f, type: ItemType.Service).Item.Id));
+
+        var created = await f.Service.CreateAsync(
+            organizer, Input(f) with { StoreItemId = item.Id, Recurrence = GroupBuyRecurrence.Weekly }, ct);
+        Assert.Equal(("Cesta da semana", "Horta da Lúcia"),
+            (created.Value!.Summary.Product!.Item.Title, created.Value.Summary.Product.Store.DisplayName));
+
+        var id = created.Value.Summary.GroupBuy.Id;
+        await f.Service.JoinAsync(member, id, 2, ct);
+        await f.Service.ConfirmAsync(organizer, id, ct);
+        var next = Assert.Single((await f.Service.ListAsync(member, f.TerritoryId, false, 1, 20, ct)).Items);
+        Assert.NotEqual(id, next.GroupBuy.Id);
+        Assert.Equal(item.Id, next.Product!.Item.Id);
+    }
+
+    [Fact] // AC-F17-22
+    public async Task Product_LeavesTheGroupBuy_WhenTheStoreLeavesTheCatalog()
+    {
+        var f = Create();
+        var organizer = await MemberAsync(f, MembershipRole.Resident);
+        var (store, item) = AddProduct(f);
+        var created = await f.Service.CreateAsync(organizer, Input(f) with { StoreItemId = item.Id }, CancellationToken.None);
+
+        store.SetProducesLocally(false, DateTime.UtcNow);
+
+        var detail = await f.Service.GetAsync(organizer, created.Value!.Summary.GroupBuy.Id, CancellationToken.None);
+        Assert.True(detail.IsSuccess);
+        Assert.Null(detail.Value!.Summary.Product);
     }
 
     [Fact]

@@ -33,7 +33,8 @@ public sealed class PostgresGroupBuyRepositoryTests
         await context.SaveChangesAsync();
 
         var groupBuy = new GroupBuy(Guid.NewGuid(), Guid.NewGuid(), organizer, "Cesta de hortaliças", "", "cestas", 30,
-            new[] { new GroupBuyTier(10, 4_000) }, now.AddDays(5), GroupBuyStatus.Open, now, now, GroupBuyRecurrence.Weekly);
+            new[] { new GroupBuyTier(10, 4_000) }, now.AddDays(5), GroupBuyStatus.Open, now, now, GroupBuyRecurrence.Weekly,
+            storeItemId: Guid.NewGuid());
         var repository = new PostgresGroupBuyRepository(context);
         await repository.AddAsync(groupBuy, CancellationToken.None);
         await context.SaveChangesAsync();
@@ -74,6 +75,7 @@ public sealed class PostgresGroupBuyRepositoryTests
         Assert.Equal((GroupBuyStatus.Open, GroupBuyRecurrence.Weekly), (rounds[1].Status, rounds[1].Recurrence));
         Assert.Equal(rounds[0].DeadlineUtc.AddDays(7), rounds[1].DeadlineUtc);
         Assert.Equal(rounds[0].TiersJson, rounds[1].TiersJson);
+        Assert.Equal((groupBuy.StoreItemId, groupBuy.StoreItemId), (rounds[0].StoreItemId, rounds[1].StoreItemId));
     }
 
     [SkippableFact]

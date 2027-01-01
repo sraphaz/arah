@@ -959,6 +959,8 @@ void main() {
 
     testWidgets('quem oferece um serviço escolhe os dias ao publicar; em coisa não há horários', (tester) async {
       tallScreen(tester);
+      // As fotos têm outro "Adicionar", por baixo.
+      final confirmAdd = find.widgetWithText(ArahButton, 'Adicionar');
       final repo = _FakeDemands(detail: DemandDetail(demand: _demand(mine: true, direction: 'Offer')));
       await tester.pumpWidget(_app(
         repo,
@@ -983,14 +985,14 @@ void main() {
       await tester.tap(find.text('Doar'));
       await tester.tap(find.text('Adicionar horário'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Adicionar'));
+      await tester.tap(confirmAdd);
       await tester.pumpAndSettle();
       expect(find.text('Escolha pelo menos um dia.'), findsOneWidget);
       await tester.tap(find.byType(FilterChip).at(1));
       await tester.tap(find.byType(FilterChip).at(0));
       await tester.pumpAndSettle();
       expect(find.text('Escolha pelo menos um dia.'), findsNothing);
-      await tester.tap(find.text('Adicionar'));
+      await tester.tap(confirmAdd);
       await tester.pumpAndSettle();
       expect(find.text('segunda-feira, das 09:00 às 12:00'), findsOneWidget);
 

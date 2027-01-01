@@ -29,8 +29,8 @@ ImageProvider mediaImageProvider(BuildContext context, String url) {
   );
 }
 
-/// Foto que só abre com o login de quem está usando. Fica só na memória, nunca no disco do aparelho,
-/// e cada conta tem a sua: quem entra depois não vê a que outra pessoa abriu.
+/// Foto que só abre com o login de quem está usando. Fica só na memória, nunca no disco do aparelho
+/// (no navegador, a API responde `no-store`), e cada conta tem a sua: quem entra depois não vê a que outra pessoa abriu.
 @immutable
 class PrivateMediaImage extends ImageProvider<PrivateMediaImage> {
   const PrivateMediaImage({required this.mediaId, required this.accountId, required this.load});

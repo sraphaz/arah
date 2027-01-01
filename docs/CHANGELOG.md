@@ -12,6 +12,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 ### Alterado — O app abre mídia privada com o login (#720, parte 1) (2026-12-31)
 
 - Quando a foto vem com o endereço da API (`/api/v1/media/{id}`), o app a busca com o login de quem está usando e não a grava no disco do aparelho. As outras fotos continuam como estão.
+- `GET media/{id}` responde `Cache-Control: no-store`: no navegador, a foto não fica guardada para outra conta abrir.
 - A API ainda não manda esse endereço; isso vem na parte 2, que só pode ser publicada depois desta versão do app.
 - Prints das jornadas: entra a conversa com foto privada (55 telas).
 

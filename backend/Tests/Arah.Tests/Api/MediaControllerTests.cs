@@ -278,6 +278,7 @@ public sealed class MediaControllerTests
 
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", await LoginForTokenAsync(client, "google", "download-404"));
         var response = await client.GetAsync($"api/v1/media/{Guid.NewGuid()}");
+        Assert.True(response.Headers.CacheControl?.NoStore); // o navegador não guarda nenhuma resposta desta rota
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }

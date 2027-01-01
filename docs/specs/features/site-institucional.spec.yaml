@@ -1,5 +1,5 @@
 id: site-institucional
-version: "1.0.0"
+version: "1.1.0"
 title: "Site público do Arah (GitHub Pages)"
 owner: web
 status: active
@@ -12,7 +12,7 @@ intent: |
 
 acceptance:
   - id: AC-1
-    then: "o site tem quatro páginas estáticas (início, vender, instituições, sobre) e uma 404, sem dependência de build"
+    then: "o site tem cinco páginas estáticas (início, vender, instituições, sobre, soberania da atenção) e uma 404, sem dependência de build"
     status: manual
     evidence: "site/*.html"
   - id: AC-2
@@ -36,6 +36,10 @@ acceptance:
     then: "o workflow site-pages publica site/ no GitHub Pages; o deploy do DevPortal e da wiki deixa de existir"
     status: manual
     evidence: ".github/workflows/site-pages.yml"
+  - id: AC-7
+    then: "a página de soberania da atenção explica o ciclo de coleta e influência, diferencia fatos documentados de hipóteses e compromissos, cita fontes e é acessível no menu e sitemap"
+    status: manual
+    evidence: "site/soberania-da-atencao.html; site/*.html; site/sitemap.xml; revisão do PR"
 
 harness:
   commands: []

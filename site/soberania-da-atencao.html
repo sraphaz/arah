@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soberania da atenção — Arah</title>
+<meta name="description" content="Entenda como a economia da atenção observa, prevê e influencia nossas escolhas e por que o Arah escolhe colocar a vida nos territórios em primeiro lugar.">
+<link rel="canonical" href="https://sraphaz.github.io/arah/soberania-da-atencao.html">
+<link rel="icon" href="assets/img/arah-icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0E2117">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Arah">
+<meta property="og:title" content="Sua atenção pertence a você — Arah">
+<meta property="og:description" content="Uma outra relação entre tecnologia, dados pessoais e a vida de quem habita um território.">
+<meta property="og:url" content="https://sraphaz.github.io/arah/soberania-da-atencao.html">
+<meta property="og:image" content="https://sraphaz.github.io/arah/assets/img/compartilhar.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Sora";src:url("assets/fonts/Sora.ttf") format("truetype");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Geist";src:url("assets/fonts/Geist.ttf") format("truetype");font-weight:100 900;font-display:swap}
+:root{--paper:#F5F4EF;--white:#fff;--ink:#10170F;--muted:#4A5548;--green:#2B6246;--forest:#0E2117;--deep:#0B0C0A;--mint:#A6D6B9;--pale:#EBEEE6;--line:#DDE2D7;--light:#E3E8DC;--warm:#8A4A1A;--warm-bg:#FBEBDD;--focus:#E8A06A;--warm-line:#E8D1BC;--comparison-pale:#E3F1E8;--comparison-head:#E5E5DF;--warm-light:#F4CAA9}
+*{box-sizing:border-box}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Geist",ui-sans-serif,system-ui,sans-serif;font-size:18px;line-height:1.55}
+a{color:var(--green);text-underline-offset:3px}
+a:hover{color:var(--forest)}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:5px;border-radius:4px}
+img{max-width:100%;display:block}
+.w{width:100%;max-width:1200px;margin:0 auto;padding-inline:clamp(20px,5vw,48px)}
+.sec{padding-block:clamp(64px,9vw,112px)}
+h1,h2,h3{font-family:"Sora",sans-serif;line-height:1.12;letter-spacing:-.045em;margin:0}
+h1{font-size:clamp(44px,6vw,78px);font-weight:700}
+h2{font-size:clamp(30px,4vw,48px)}
+h3{font-size:clamp(20px,2.4vw,25px);letter-spacing:-.025em}
+p{margin:0}
+p+p{margin-top:1em}
+.lead{font-size:clamp(19px,2.1vw,23px);line-height:1.5}
+.muted{color:var(--muted)}
+.eyebrow{font-size:14px;text-transform:uppercase;letter-spacing:1.3px;font-weight:650;color:var(--green);margin-bottom:18px}
+.hero{background:var(--forest);color:var(--white)}
+.hero .eyebrow{color:var(--mint)}
+.hero-inner{display:grid;gap:36px;align-items:center;padding-block:clamp(48px,7vw,92px)}
+.hero-copy .lead{margin-top:26px;max-width:650px;color:var(--light)}
+.hero-art{min-height:310px;aspect-ratio:5/4;border-radius:28px;overflow:hidden;background:var(--forest);position:relative}
+.hero-art img{width:100%;height:100%;object-fit:cover;object-position:center}
+.hero-art::after{content:"";position:absolute;inset:0;border:1px solid rgba(255,255,255,.16);border-radius:inherit;pointer-events:none}
+.nav{display:flex;gap:22px;align-items:center}
+.nav a{color:var(--light);text-decoration:none;font-size:16px}
+.nav a:hover,.nav a[aria-current="page"]{color:var(--white);text-decoration:underline;text-underline-offset:6px}
+.navx{order:3;width:100%;overflow-x:auto;white-space:nowrap;padding:2px 0 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;font-weight:600;font-size:17px;text-decoration:none}
+.bl{background:var(--mint);color:var(--forest)}.bl:hover{background:var(--white);color:var(--forest)}
+.bg{background:rgba(255,255,255,.1);color:var(--white);border:1px solid rgba(255,255,255,.3)}.bg:hover{color:var(--white);background:rgba(255,255,255,.18)}
+.jump{background:var(--pale);border-bottom:1px solid var(--line)}
+.jump .w{display:flex;gap:12px 27px;flex-wrap:wrap;padding-block:16px}
+.jump a{font-size:16px;font-weight:600;text-decoration:none;min-height:28px;display:inline-flex;align-items:center}
+.jump a:hover{text-decoration:underline}
+.section-intro{max-width:780px;margin-bottom:38px}
+.section-intro .lead{margin-top:18px;color:var(--muted)}
+.card{border:1px solid var(--line);border-radius:24px;background:var(--white);padding:28px;min-width:0}
+.cycle{display:grid;gap:12px;list-style:none;margin:32px 0 0;padding:0}
+.cycle li{position:relative;background:var(--white);border:1px solid var(--line);border-radius:18px;padding:20px}
+.cycle strong{display:block;font-family:"Sora",sans-serif;font-weight:650;font-size:17px;margin-bottom:5px;color:var(--forest)}
+.cycle span{font-size:16px;color:var(--muted)}
+.cycle li:not(:last-child)::after{content:"↓";font-size:18px;position:absolute;z-index:1;bottom:-18px;left:calc(50% - 6px);color:var(--green)}
+.cycle li:last-child{background:var(--warm-bg);border-color:var(--warm-line)}
+.feedback{text-align:center;color:var(--green);font-size:15px;font-weight:600;margin-top:14px}
+.note{padding:18px 22px;border-left:3px solid var(--green);background:var(--pale);margin-top:26px;font-size:17px}
+.note a{font-weight:600}
+.pale{background:var(--pale)}
+.families{display:grid;gap:16px}
+.family h3{margin-bottom:12px}
+.family-answer{margin:0;display:grid}
+.family-answer div{padding:16px 0;border-top:1px solid var(--line)}
+.family-answer dt{font-weight:650;margin:0 0 4px}
+.family-answer dd{margin:0;color:var(--muted);font-size:17px}
+.source-grid,.principles{display:grid;gap:16px}
+.source-grid .card p,.principles .card p{margin-top:12px;color:var(--muted);font-size:17px}
+.source-links{display:flex;flex-wrap:wrap;gap:6px 15px;margin-top:16px;font-size:15px}
+.source-links a{font-weight:600}
+.mechanisms{display:grid;gap:0;list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
+.mechanisms li{padding:20px 0;border-bottom:1px solid var(--line);display:grid;gap:6px}
+.mechanisms strong{font-family:"Sora",sans-serif;font-size:19px;letter-spacing:-.02em}
+.mechanisms span{color:var(--muted);font-size:17px}
+.compare{border:1px solid var(--line);border-radius:24px;overflow:hidden;background:var(--white)}
+.compare-row{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.compare-row:first-child{border-top:0}
+.compare-row div{padding:clamp(14px,3vw,26px);font-size:17px;min-width:0}
+.compare-row div+div{border-left:1px solid var(--line);background:var(--comparison-pale);color:var(--forest)}
+.compare-row strong{display:block;margin-bottom:6px;font-family:"Sora",sans-serif;font-size:17px;line-height:1.3}
+.compare-head div{background:var(--comparison-head);font-weight:700;font-family:"Sora",sans-serif}
+.compare-head div+div{background:var(--green);color:var(--white)}
+.example{display:grid;gap:30px;align-items:center;margin-top:46px}
+.example img{width:min(250px,70vw);margin:auto;border:6px solid var(--deep);border-radius:26px;box-shadow:0 16px 45px rgba(14,33,23,.18)}
+.example h3{font-size:clamp(26px,3.4vw,38px)}
+.example p{margin-top:14px;color:var(--muted)}
+.example figcaption{font-size:14px;color:var(--muted);margin-top:10px;text-align:center}
+.example figure{margin:0}
+.dark{background:var(--forest);color:var(--white)}
+.dark .eyebrow{color:var(--mint)}
+.dark .section-intro .lead{color:var(--light)}
+.data-grid{display:grid;gap:14px}
+.data-card{border:1px solid rgba(255,255,255,.25);border-radius:24px;padding:25px}
+.data-card h3{color:var(--mint)}
+.data-card p,.data-card li{font-size:17px;color:var(--light)}
+.data-card p{margin-top:10px}
+.data-card ul{padding-left:20px;margin:16px 0 0}
+.data-card li+li{margin-top:7px}
+.data-card:last-child h3{color:var(--warm-light)}
+.commitments{display:grid;gap:14px;margin-top:28px}
+.commitments div{border-top:1px solid var(--line);padding:16px 0}
+.commitments strong{display:block;margin-bottom:5px}
+.commitments p{font-size:17px;color:var(--muted)}
+.sources{padding-left:20px;margin:24px 0 0}
+.sources li{margin-bottom:12px;padding-left:4px}
+.sources p{font-size:16px;color:var(--muted)}
+.closing{text-align:center;background:var(--forest);color:var(--white)}
+.closing h2{max-width:780px;margin:auto}
+.closing p{max-width:660px;color:var(--light);margin:22px auto 0}
+.closing .btn{margin-top:28px}
+@media(min-width:700px){
+.hero-inner{grid-template-columns:1.2fr .8fr;gap:48px}
+.families,.principles{grid-template-columns:repeat(2,minmax(0,1fr))}
+.source-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.example{grid-template-columns:1.3fr .7fr;gap:60px}
+.mechanisms li{grid-template-columns:minmax(180px,1fr) 2fr;gap:25px}
+.data-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.commitments{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 32px}
+}
+@media(min-width:1081px){.navx{order:0;width:auto;gap:22px;padding:0}}
+@media(min-width:1000px){
+.cycle{grid-template-columns:repeat(5,minmax(0,1fr))}
+.cycle li:not(:last-child)::after{content:"→";top:calc(50% - 13px);bottom:auto;left:auto;right:-17px}
+}
+@media(max-width:699px){.hero-art{min-height:0;aspect-ratio:16/9}.card{padding:22px}.compare-row div{font-size:16px}.compare-row strong{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="hero">
+<header class="w" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px;padding-top:22px;padding-bottom:22px">
+  <a href="index.html" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#F2F4EE"><img src="assets/img/arah-icon.svg" alt="" style="width:34px;height:34px;filter:brightness(1.9) saturate(.8)"><span style="font-family:'Sora',sans-serif;font-weight:700;font-size:24px;letter-spacing:-.5px">Arah</span></a>
+  <nav class="nav navx" aria-label="Principal" style="display:flex;gap:30px"><a href="index.html#como">Como funciona</a><a href="vender.html">Para quem vende</a><a href="instituicoes.html">Prefeituras e instituições</a><a href="sobre.html">Sobre</a><a href="soberania-da-atencao.html" aria-current="page" style="font-weight:600">Soberania da atenção</a></nav>
+  <a class="btn bg" href="https://arah-piloto.web.app" style="min-height:44px;padding:0 20px;font-size:15px">Entrar</a>
+</header>
+<div class="w hero-inner">
+  <div class="hero-copy">
+    <p class="eyebrow">Soberania da atenção</p>
+    <h1>Sua atenção pertence a você.</h1>
+    <p class="lead">A tecnologia pode ajudar a viver melhor onde estamos — ou transformar nossa vida em dados para nos manter na tela. O Arah nasce da escolha pela primeira possibilidade.</p>
+    <a href="#como-funciona" class="btn bl" style="margin-top:30px">Entenda a diferença</a>
+  </div>
+  <div class="hero-art"><img src="assets/img/aquarela-mata.jpg" alt="Ilustração em aquarela da Mata Atlântica, ambiente que inspira o Arah"></div>
+</div>
+</div>
+<nav class="jump" aria-label="Nesta página"><div class="w">
+  <a href="#como-funciona">O ciclo invisível</a>
+  <a href="#tecnologias">O que é coletado</a>
+  <a href="#diferenca">A diferença do Arah</a>
+  <a href="#compromissos">Compromissos</a>
+  <a href="#fontes">Fontes</a>
+</div></nav>
+<main>
+<section id="como-funciona" class="w sec">
+  <div class="section-intro">
+    <h2>O que acontece quando você olha uma tela?</h2>
+    <p class="lead">Em parte da indústria digital, o que você vê não depende só do que escolheu seguir. Sistemas observam sinais de uso, estimam o que pode interessar ou provocar uma reação e ajustam a experiência para atender a determinados objetivos.</p>
+  </div>
+  <ol class="cycle" aria-label="Ciclo de observação e influência comportamental">
+    <li><strong>Observar</strong><span>O que você abriu, tocou, viu ou buscou.</span></li>
+    <li><strong>Interpretar</strong><span>Sinais podem estimar interesses e hábitos.</span></li>
+    <li><strong>Prever</strong><span>Qual a chance de você clicar, comprar ou voltar?</span></li>
+    <li><strong>Intervir</strong><span>O sistema muda o que aparece e quando.</span></li>
+    <li><strong>Aprender</strong><span>Sua reação alimenta novas decisões.</span></li>
+  </ol>
+  <p class="feedback">↶ A resposta volta ao sistema e o ciclo se repete.</p>
+  <p class="note">Em 2024, a <a href="https://www.ftc.gov/reports/look-behind-screens-examining-data-practices-social-media-video-streaming-services">FTC</a>, autoridade de proteção do consumidor dos Estados Unidos, publicou uma investigação com nove grandes empresas de redes sociais e vídeo. O relatório documentou coleta extensiva, rastreamento e uso de informações pessoais em sistemas automatizados, com riscos à privacidade. Nem todo dado coletado ou algoritmo tem esse fim.</p>
+</section>
+
+<section id="tecnologias" class="pale"><div class="w sec">
+  <div class="section-intro">
+    <h2>Uma arquitetura invisível, em quatro camadas.</h2>
+    <p class="lead">Quinze práticas que ajudam a entender o ecossistema. São possibilidades e técnicas conhecidas da indústria, não uma lista de tudo o que cada aplicativo faz.</p>
+  </div>
+  <div class="families">
+    <article class="card family"><h3>Observação</h3><dl class="family-answer">
+      <div><dt>Telemetria comportamental</dt><dd>Toques, páginas abertas, rolagem, duração de sessões e reprodução de vídeos.</dd></div>
+      <div><dt>Microcomportamentos</dt><dd>Pausas, repetições, abandono e eventos de captura de tela quando a plataforma permite detectá-los.</dd></div>
+      <div><dt>Informações do dispositivo</dt><dd>Modelo, sistema operacional, idioma, rede, nível da bateria e identificadores.</dd></div>
+      <div><dt>Contexto e rotina</dt><dd>Horários, frequência de uso e localização, aproximada ou precisa conforme o acesso disponível.</dd></div>
+      <div><dt>Rastreamento entre serviços</dt><dd>Cookies, pixels, identificadores publicitários e componentes de terceiros podem associar atividades.</dd></div>
+    </dl></article>
+    <article class="card family"><h3>Representação e previsão</h3><dl class="family-answer">
+      <div><dt>Resolução de identidade</dt><dd>Relacionar contas, sessões ou dispositivos a uma mesma pessoa.</dd></div>
+      <div><dt>Grafos sociais</dt><dd>Mapear contatos, relações, proximidade e padrões de interação.</dd></div>
+      <div><dt>Perfilamento comportamental</dt><dd>Construir segmentos de audiência e deduzir preferências ou interesses não declarados.</dd></div>
+      <div><dt>Inferência preditiva</dt><dd>Estimar probabilidades de retorno, compra, interação ou abandono. Previsões podem estar erradas.</dd></div>
+    </dl></article>
+    <article class="card family"><h3>Intervenção na experiência</h3><dl class="family-answer">
+      <div><dt>Recomendação algorítmica</dt><dd>Escolher quais conteúdos, produtos ou perfis apresentar.</dd></div>
+      <div><dt>Classificação e distribuição</dt><dd>Definir a ordem, frequência e alcance de publicações.</dd></div>
+      <div><dt>Personalização persuasiva</dt><dd>Ajustar mensagens, ofertas e notificações conforme previsões de reação.</dd></div>
+      <div><dt>Arquitetura de retenção</dt><dd>Remover pontos de parada, criar estímulos de retorno ou incentivar uso contínuo.</dd></div>
+    </dl></article>
+    <article class="card family"><h3>Otimização comercial</h3><dl class="family-answer">
+      <div><dt>Atribuição e monetização</dt><dd>Relacionar anúncios, cliques e outros contatos a conversões e receitas.</dd></div>
+      <div><dt>Experimentação comportamental</dt><dd>Comparar versões de uma interface ou experiência para avaliar quais atingem a meta escolhida.</dd></div>
+    </dl><p class="note">A tecnologia não é o problema por si só. É preciso perguntar: qual é a finalidade, quem se beneficia, que dados são necessários e quem pode escolher?</p></article>
+  </div>
+</div></section>
+
+<section class="w sec" aria-labelledby="documentadas">
+  <div class="section-intro"><h2 id="documentadas">Isso já é documentado.</h2><p class="lead">As políticas e publicações das próprias empresas ajudam a tornar essa infraestrutura visível.</p></div>
+  <div class="source-grid">
+    <article class="card"><h3>Instagram</h3><p>A Meta explica como sistemas preditivos organizam Feed, Stories e Reels, usando sinais para estimar a relevância de conteúdos e decidir o que mostrar.</p><div class="source-links"><a href="https://about.fb.com/br/news/2023/06/como-a-inteligencia-artificial-influencia-o-que-voce-ve-no-facebook-e-no-instagram/">Explicação da Meta</a></div></article>
+    <article class="card"><h3>WhatsApp</h3><p>A política descreve informações sobre uso, duração e frequência de atividades, aparelho, bateria, conexão e localização. Metadados não equivalem ao conteúdo das conversas pessoais criptografadas.</p><div class="source-links"><a href="https://www.whatsapp.com/legal/privacy-policy">Política de privacidade</a></div></article>
+    <article class="card"><h3>Mercado Livre</h3><p>A declaração inclui navegação, buscas, compras e informações dos dispositivos, inclusive sobre alguns aplicativos instalados. Há controles de personalização de publicidade.</p><div class="source-links"><a href="https://www.mercadolivre.com.br/privacidade/declaracao-privacidade/30988">Dados coletados</a><a href="https://www.mercadolivre.com.br/privacidade/declaracao-privacidade/1.6/como-configurar-preferencias-publicidade_40984">Preferências</a></div></article>
+  </div>
+  <p class="note"><strong>E o print da tela?</strong> O <a href="https://developer.android.com/about/versions/14/features/screenshot-detection">Android 14</a> e o <a href="https://developer.apple.com/documentation/UIKit/UIApplication/userDidTakeScreenshotNotification">iOS</a> oferecem formas de detectar certos eventos de captura de tela. Isso não prova que os aplicativos citados coletem esse evento para fins comerciais, nem significa que a câmera saiba para onde você olha. É importante distinguir capacidade técnica, prática documentada e hipótese.</p>
+</section>
+
+<section class="pale"><div class="w sec">
+  <div class="section-intro"><h2>Quando o design disputa a nossa atenção.</h2><p class="lead">A interface também pode orientar nossas escolhas. Algumas estratégias tornam mais difícil interromper, recusar ou decidir com calma.</p></div>
+  <ul class="mechanisms">
+    <li><strong>Uso sem fim</strong><span>Rolagem infinita e reprodução automática removem pontos naturais de parada.</span></li>
+    <li><strong>Reativação constante</strong><span>Notificações de recomendação e lembretes de retorno podem interromper a vida fora da tela.</span></li>
+    <li><strong>Validação social</strong><span>Contadores e classificações podem deslocar a importância do vínculo para a busca de reconhecimento.</span></li>
+    <li><strong>Urgência e escassez</strong><span>Alertas de perda, prazos artificiais e pressão comercial podem precipitar decisões.</span></li>
+    <li><strong>Escolhas desiguais</strong><span>É fácil aceitar, compartilhar dados ou assinar, mas pode ser difícil recusar, apagar ou cancelar.</span></li>
+    <li><strong>Amplificação emocional</strong><span>O engajamento pode favorecer reações intensas, ainda que elas não expressem satisfação ou bem-estar.</span></li>
+  </ul>
+  <p class="note">Quando o design engana ou dificulta escolhas legítimas, entra no campo dos <em>dark patterns</em> (padrões manipulativos). Veja o <a href="https://www.ftc.gov/reports/bringing-dark-patterns-light">relatório da FTC sobre o tema</a>. Nem toda notificação, recomendação ou rolagem é manipulativa.</p>
+</div></section>
+
+<section id="diferenca" class="w sec">
+  <div class="section-intro"><p class="eyebrow">Uma escolha de finalidade</p><h2>Conectar pessoas ao território, não à tela.</h2><p class="lead">O Arah existe para aproximar vizinhos, produtores, projetos, eventos e decisões de quem vive no mesmo lugar. Não precisa da venda da atenção para justificar sua existência.</p></div>
+  <div class="compare" role="table" aria-label="Comparação de princípios entre modelos">
+    <div class="compare-row compare-head" role="row"><div role="columnheader">Modelo orientado à extração de atenção</div><div role="columnheader">Princípios do Arah</div></div>
+    <div class="compare-row" role="row"><div role="cell"><strong>Atenção</strong>Maximize o tempo de tela.</div><div role="cell"><strong>Atenção</strong>Ajude a pessoa a resolver o que precisa e voltar à vida.</div></div>
+    <div class="compare-row" role="row"><div role="cell"><strong>Dados</strong>Use o comportamento como ativo comercial.</div><div role="cell"><strong>Dados</strong>Trate informações como responsabilidade e colete o necessário.</div></div>
+    <div class="compare-row" role="row"><div role="cell"><strong>Feed</strong>Otimize a probabilidade de reação.</div><div role="cell"><strong>Feed</strong>Priorize relevância territorial e critérios compreensíveis.</div></div>
+    <div class="compare-row" role="row"><div role="cell"><strong>Notificações</strong>Provoque retorno e consumo.</div><div role="cell"><strong>Notificações</strong>Comunique acontecimentos e respostas úteis.</div></div>
+    <div class="compare-row" role="row"><div role="cell"><strong>Receita</strong>Comercialize impressões e segmentação.</div><div role="cell"><strong>Receita</strong>Sem anúncios e sem venda de dados; serviços e transações transparentes.</div></div>
+    <div class="compare-row" role="row"><div role="cell"><strong>Sucesso</strong>Mais sessões, impressões, permanência.</div><div role="cell"><strong>Sucesso</strong>Mais necessidades resolvidas e cooperação no mundo real.</div></div>
+  </div>
+  <div class="example">
+    <div><h3>Uma sessão curta pode ser uma missão cumprida.</h3><p>Imagine abrir o Arah, descobrir que um mutirão precisa de mudas, encontrar quem pode ajudar e fechar o app. O resultado está na margem do rio que será replantada, não nos minutos que você permaneceu no feed.</p><p><a href="sobre.html">Conheça a missão e o modelo de sustentabilidade do Arah.</a></p></div>
+    <figure><img src="assets/img/tela-feed-projeto.jpg" alt="Tela do Arah em Socorro com um projeto de replantio da margem do rio" loading="lazy"><figcaption>Tela do app com dados de exemplo.</figcaption></figure>
+  </div>
+</section>
+
+<section id="compromissos" class="dark"><div class="w sec">
+  <div class="section-intro"><p class="eyebrow">Princípios de desenvolvimento</p><h2>O que faz sentido observar — e o que não faz.</h2><p class="lead">Uma plataforma precisa de alguns dados para funcionar, oferecer segurança e prestar serviços. O compromisso é limitar sua utilização à finalidade legítima.</p></div>
+  <div class="data-grid">
+    <article class="data-card"><h3>Dados funcionais</h3><p>Para realizar o que a pessoa pediu.</p><ul><li>Perfil e territórios escolhidos.</li><li>Postagens, comentários e curtidas.</li><li>Pedidos, ofertas e preferências explícitas.</li><li>Informações necessárias a transações.</li></ul></article>
+    <article class="data-card"><h3>Uso restrito</h3><p>Quando necessário e proporcional.</p><ul><li>Diagnóstico de falhas e segurança.</li><li>Indicadores agregados de utilização.</li><li>Localização para uma função escolhida, como uma entrega.</li><li>Melhorias de acessibilidade e usabilidade.</li></ul></article>
+    <article class="data-card"><h3>Rejeitar a exploração</h3><p>Não orientar o produto por essas práticas.</p><ul><li>Monitoramento oculto para captura de atenção.</li><li>Perfilamento psicológico para persuasão.</li><li>Rastreamento publicitário entre apps.</li><li>Venda de perfis comportamentais.</li></ul></article>
+  </div>
+</div></section>
+<section class="w sec">
+  <div class="section-intro"><h2>Transparência precisa ser verificável.</h2><p class="lead">Não basta uma promessa de marketing. O compromisso com a soberania da atenção deve orientar decisões de produto, arquitetura e governança.</p></div>
+  <div class="commitments">
+    <div><strong>Minimização e finalidade</strong><p>Documentar o que é necessário, limitar retenção e evitar usos incompatíveis com a finalidade original.</p></div>
+    <div><strong>Autonomia de escolha</strong><p>Buscar critérios compreensíveis de ordenação e preferências explícitas, sem criar dependência de perfis ocultos.</p></div>
+    <div><strong>Controle de terceiros</strong><p>Revisar bibliotecas, integrações e destinos de dados para identificar e evitar rastreamento não autorizado.</p></div>
+    <div><strong>Direitos e governança</strong><p>Facilitar o acesso às informações pessoais e o exercício dos direitos previstos em lei, inclusive exportação e exclusão quando aplicáveis.</p></div>
+    <div><strong>Indicadores de utilidade</strong><p>Pesquisar resultados concretos para as comunidades, sem tratar a permanência digital como fim em si mesma.</p></div>
+    <div><strong>Código e fiscalização</strong><p>Manter o código disponível e incentivar revisão, testes e participação das comunidades.</p></div>
+  </div>
+  <p class="note"><strong>Compromissos e estado do produto:</strong> esta página comunica a orientação do Arah, não uma certificação de que todos os controles já foram implementados ou auditados em todas as versões e instalações. O acompanhamento pode ser feito pelo <a href="https://github.com/sraphaz/arah">código público</a>. O tratamento de dados deve observar a <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm">LGPD</a>, incluindo finalidade, necessidade, transparência e os direitos aplicáveis a decisões automatizadas.</p>
+</section>
+<section id="fontes" class="pale"><div class="w sec">
+  <div class="section-intro"><h2>Fontes para investigar por conta própria.</h2><p class="lead">Documentos públicos e referências técnicas que fundamentam esta página.</p></div>
+  <ul class="sources">
+    <li><a href="https://www.ftc.gov/reports/look-behind-screens-examining-data-practices-social-media-video-streaming-services">FTC — A Look Behind the Screens (2024)</a><p>Investigação sobre coleta, rastreamento e sistemas automatizados em plataformas digitais.</p></li>
+    <li><a href="https://www.ftc.gov/reports/bringing-dark-patterns-light">FTC — Bringing Dark Patterns to Light (2022)</a><p>Práticas de interface que podem prejudicar escolhas livres.</p></li>
+    <li><a href="https://about.fb.com/br/news/2023/06/como-a-inteligencia-artificial-influencia-o-que-voce-ve-no-facebook-e-no-instagram/">Meta — Como a IA influencia o que você vê (2023)</a></li>
+    <li><a href="https://www.whatsapp.com/legal/privacy-policy">WhatsApp — Política de privacidade</a></li>
+    <li><a href="https://www.mercadolivre.com.br/privacidade/declaracao-privacidade">Mercado Livre — Declaração de privacidade</a></li>
+    <li><a href="https://support.google.com/analytics/answer/10595568">Google Analytics — Caminhos de atribuição</a></li>
+    <li><a href="https://developer.android.com/about/versions/14/features/screenshot-detection">Android — Detecção de capturas de tela</a> e <a href="https://developer.apple.com/documentation/UIKit/UIApplication/userDidTakeScreenshotNotification">Apple — Notificação de captura de tela</a></li>
+    <li><a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm">Brasil — Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018)</a></li>
+  </ul>
+</div></section>
+<section class="closing"><div class="w sec"><h2>A tecnologia a serviço da existência.</h2><p class="lead">O Arah quer que a informação encontre seu propósito na vida real: no encontro entre vizinhos, no comércio local, no cuidado com a natureza e nas decisões sobre o lugar que habitamos.</p><a class="btn bl" href="https://arah-piloto.web.app">Encontrar meu território</a></div></section>
+</main>
+<footer id="contato" style="background:#0B0C0A;color:#B9BFB1;font-size:16px">
+  <div class="w" style="padding-top:64px;padding-bottom:48px;display:flex;flex-wrap:wrap;gap:40px;justify-content:space-between">
+    <div style="max-width:340px"><a href="index.html" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#F2F4EE"><img src="assets/img/arah-icon.svg" alt="" style="width:34px;height:34px;filter:brightness(1.9) saturate(.8)"><span style="font-family:'Sora',sans-serif;font-weight:700;font-size:24px;letter-spacing:-.5px">Arah</span></a><p style="margin:16px 0 0;line-height:1.55">Onde vizinhos se ajudam, compram perto e cuidam juntos do lugar.</p></div>
+    <div style="display:flex;flex-wrap:wrap;gap:56px"><div style="display:flex;flex-direction:column;gap:12px"><span style="color:#F2F4EE;font-weight:600">Arah</span><a href="index.html#como" style="text-decoration:none;color:#B9BFB1">Como funciona</a><a href="vender.html" style="text-decoration:none;color:#B9BFB1">Para quem vende</a><a href="instituicoes.html" style="text-decoration:none;color:#B9BFB1">Prefeituras e instituições</a><a href="sobre.html" style="text-decoration:none;color:#B9BFB1">Sobre o Arah</a><a href="soberania-da-atencao.html" style="text-decoration:none;color:#B9BFB1">Soberania da atenção</a></div><div style="display:flex;flex-direction:column;gap:12px"><span style="color:#F2F4EE;font-weight:600">Participe</span><a href="vender.html#parceiro" style="text-decoration:none;color:#B9BFB1">Seja parceiro local</a><a rel="noopener" href="https://github.com/sponsors/sraphaz" style="text-decoration:none;color:#B9BFB1">Apoiar</a><a rel="noopener" href="https://github.com/sraphaz/arah" style="text-decoration:none;color:#B9BFB1">Código no GitHub</a><a href="sobre.html#investir" style="text-decoration:none;color:#B9BFB1">Investir</a></div><div style="display:flex;flex-direction:column;gap:12px"><span style="color:#F2F4EE;font-weight:600">Contato</span><a href="mailto:rapha.sos@gmail.com" style="text-decoration:none;color:#B9BFB1">rapha.sos@gmail.com</a><a rel="noopener" href="https://github.com/sraphaz/arah/issues" style="text-decoration:none;color:#B9BFB1">Falar pelo GitHub</a></div></div>
+    <p style="width:100%;margin:8px 0 0;padding-top:24px;border-top:1px solid rgba(255,255,255,.08);font-size:14px">© 2026 Arah · Código disponível no GitHub · versões atuais sob a licença AGPL-3.0</p>
+  </div>
+</footer>
+</body>
+</html>

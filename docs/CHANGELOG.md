@@ -15,6 +15,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Contrasta o modelo baseado em retenção com os princípios do Arah, distinguindo práticas documentadas, capacidades técnicas e compromissos ainda sujeitos a implementação e auditoria.
 - Acesso pelo menu, rodapé, página inicial, Sobre e sitemap. Não altera coleta de dados nem comportamento do app.
 
+### Adicionado — Números do mês para quem vende ou hospeda, na API (FASE67, MP-20) (2027-01-01)
+
+- `GET territories/{id}/my-numbers`: para quem tem loja, os pedidos pagos do mês e a soma dos produtos; para quem hospeda, as estadias que começam no mês, as noites ocupadas, o valor combinado e os pedidos que esperam resposta. Vem junto o mês passado inteiro.
+- Cada pessoa só recebe os seus números. Nada novo é guardado, e a resposta nunca vai para o cache do BFF.
+- O mês vira à meia-noite de Brasília. Pedido estornado não conta; vendas em moedas diferentes não são somadas.
+
 ### Segurança — Post aberto pelo link segue as regras do feed (2027-01-01)
 
 - `feed/post-detail` e `feed/post-comments` respondem 404 a quem não veria o post no feed: post só para moradores, oculto ou recusado pela moderação, ou de quem a pessoa bloqueou. Antes, bastava ter o id.

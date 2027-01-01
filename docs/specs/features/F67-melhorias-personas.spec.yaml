@@ -1,5 +1,5 @@
 id: F67-melhorias-personas
-version: "1.0.0"
+version: "1.1.0"
 title: "FASE67 — Melhorias para as personas: confiança, gente e vínculo"
 owner: flutter
 status: active
@@ -97,9 +97,16 @@ acceptance:
     status: covered
     covered_by: "FullyQualifiedName~MonthlySnapshot_ComparesWithLastMonth"
 
+  - id: AC-F67-18
+    when: "Quando quem tem loja ou hospeda pede os seus números (GET territories/{id}/my-numbers)"
+    then: "recebe o mês em curso e o mês passado inteiro: pedidos pagos e a soma dos produtos; estadias aceitas que começam no mês, noites ocupadas dentro dele, valor combinado e pedidos esperando resposta; só os da própria pessoa, e nada para quem não vende nem hospeda"
+    status: covered
+    covered_by: "FullyQualifiedName~OwnerNumbers"
+    evidence: "PostgresStoreOrdersTests e PostgresStayRepositoryTests, no passo Testes com Postgres do CI"
+
 harness:
   commands:
-    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~TerritoryDataSourceServiceTests"
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~TerritoryDataSourceServiceTests|FullyQualifiedName~OwnerNumbers\""
   agents:
     - backend
     - flutter

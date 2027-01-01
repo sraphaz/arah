@@ -292,6 +292,7 @@ public static class BffJourneyRegistry
                 new("{id}/chat/groups", "POST", "Cria grupo de chat. Body: name."),
                 new("{id}/seller-balance/me", "GET", "Saldo do vendedor no território (pendente / pronto / pago). Fora do cache."),
                 new("{id}/seller-balance/me/transactions", "GET", "Vendas do vendedor no território, mais recentes primeiro. Fora do cache."),
+                new("{id}/my-numbers", "GET", "Meus números do mês e do mês passado: store (vendas pagas e soma; null sem loja) e stays (estadias, noites, valor combinado e pedidos esperando resposta; null para quem não hospeda). Fora do cache."),
                 new("{id}/place-claims", "POST", "Esta loja é minha: pede um lugar do mapa para a minha loja. Body: mapEntityId. 409 needs_store (abra a loja antes) ou place_taken."),
                 new("{id}/place-claims/me", "GET", "Meus pedidos de lugar (Pending | Approved | Rejected). Fora do cache."),
                 new("{id}/place-claims", "GET", "Curadoria: pedidos de lugar. Query: status = pending (padrão) | all. 403 fora da curadoria. Fora do cache."),

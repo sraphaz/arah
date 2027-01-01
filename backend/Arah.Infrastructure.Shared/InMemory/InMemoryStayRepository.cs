@@ -216,6 +216,28 @@ public sealed class InMemoryStayRepository : IStayRepository
         }
     }
 
+    public Task<IReadOnlyList<StayRequest>> ListHostAcceptedAsync(
+        Guid territoryId, Guid hostUserId, DateOnly from, DateOnly to, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            return Task.FromResult<IReadOnlyList<StayRequest>>(_store.StayRequests
+                .Where(r => r.TerritoryId == territoryId && r.HostUserId == hostUserId &&
+                            r.Status == StayRequestStatus.Accepted && r.Overlaps(from, to))
+                .ToList());
+        }
+    }
+
+    public Task<int> CountHostPendingAsync(Guid territoryId, Guid hostUserId, DateOnly fromDate, CancellationToken cancellationToken)
+    {
+        lock (Gate)
+        {
+            return Task.FromResult(_store.StayRequests.Count(r =>
+                r.TerritoryId == territoryId && r.HostUserId == hostUserId &&
+                r.Status == StayRequestStatus.Pending && r.CheckIn >= fromDate));
+        }
+    }
+
     public Task<StayChange> TryCreateRequestAsync(
         StayRequest request,
         Func<StayRequest, OutboxMessage?> buildNotification,

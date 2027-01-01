@@ -114,6 +114,16 @@ public interface IStayRepository
         CancellationToken cancellationToken);
 
     /// <summary>
+    /// Estadias aceitas de quem hospeda no território com alguma noite entre <paramref name="from"/> e
+    /// <paramref name="to"/> (sem ele).
+    /// </summary>
+    Task<IReadOnlyList<StayRequest>> ListHostAcceptedAsync(
+        Guid territoryId, Guid hostUserId, DateOnly from, DateOnly to, CancellationToken cancellationToken);
+
+    /// <summary>Pedidos que esperam resposta de quem hospeda, com a chegada em <paramref name="fromDate"/> ou depois.</summary>
+    Task<int> CountHostPendingAsync(Guid territoryId, Guid hostUserId, DateOnly fromDate, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Cria o pedido se a hospedagem estiver ativa, as datas não cruzarem com uma estadia aceita nem com
     /// um período bloqueado e a pessoa não tiver outro pedido esperando resposta nela. Já entra aceito se
     /// <paramref name="booksInstantly"/> disser que sim para a hospedagem travada, e não para a que foi lida antes.

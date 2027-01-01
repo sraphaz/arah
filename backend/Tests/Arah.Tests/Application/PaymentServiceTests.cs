@@ -373,6 +373,8 @@ public sealed class PaymentServiceTests
         public Task AddAsync(Checkout checkout, CancellationToken ct) => _inner.AddAsync(checkout, ct);
         public Task UpdateAsync(Checkout checkout, CancellationToken ct) => _inner.UpdateAsync(checkout, ct);
         public Task<IReadOnlyList<Checkout>> ListByStoreAsync(Guid storeId, CancellationToken ct) => _inner.ListByStoreAsync(storeId, ct);
+        public Task<IReadOnlyList<Checkout>> ListPaidByStoreAsync(Guid storeId, DateTime fromUtc, DateTime toUtc, CancellationToken ct) =>
+            _inner.ListPaidByStoreAsync(storeId, fromUtc, toUtc, ct);
 
         public async Task<bool> TryTransitionAsync(Guid id, IReadOnlyCollection<CheckoutStatus> from, CheckoutStatus to, string? gatewayPaymentId,
             DateTime atUtc, CancellationToken ct)

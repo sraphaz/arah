@@ -166,6 +166,8 @@ public sealed class JourneyResponseCache : IJourneyResponseCache
         // Saldo e vendas da minha loja mudam a cada pagamento.
         "/seller-balance/me",
         "/seller-balance/me/transactions",
+        // Números do mês de quem vende ou hospeda: mudam a cada venda e estadia, e são só da pessoa.
+        "/my-numbers",
         // Taxas do Mercado: a curadoria muda e quem vende precisa ver a taxa nova na hora.
         "/market-fees",
         // Dados de demonstração: depende de quem pede.

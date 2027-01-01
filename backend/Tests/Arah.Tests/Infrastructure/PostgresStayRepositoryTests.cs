@@ -398,6 +398,32 @@ public sealed class PostgresStayRepositoryTests
         Assert.Equal(StayChangeOutcome.Done, (await repository.TryCheckInAsync(request.Id, now, _ => null, CancellationToken.None)).Outcome);
     }
 
+    [SkippableFact] // AC-F67-18
+    public async Task HostNumbers_ComeFromAcceptedStaysInThePeriod_AndPendingOnesFromTodayOn()
+    {
+        var (listing, guest) = await ArrangeAsync();
+        var (otherListing, otherGuest) = await ArrangeAsync();
+        Assert.Equal(StayChangeOutcome.Done, await BookAsync(listing, guest, From, From.AddDays(3)));
+        Assert.Equal(StayChangeOutcome.Done, await BookAsync(listing, guest, From.AddDays(20), From.AddDays(22)));
+        Assert.Equal(StayChangeOutcome.Done, await BookAsync(otherListing, otherGuest, From, From.AddDays(3)));
+        var now = DateTime.UtcNow;
+        var pending = new StayRequest(Guid.NewGuid(), listing.Id, listing.TerritoryId, listing.HostUserId, guest, From.AddDays(5), From.AddDays(6), 1, "",
+            listing.NightlyPriceCents, StayRequestStatus.Pending, now, now);
+        await using var context = PostgresDatabase.CreateSharedContext();
+        var repository = new PostgresStayRepository(context);
+        Assert.Equal(StayChangeOutcome.Done, (await repository.TryCreateRequestAsync(pending, _ => null, CancellationToken.None)).Outcome);
+
+        async Task<IEnumerable<DateOnly>> AcceptedAsync(DateOnly from, DateOnly to) =>
+            (await repository.ListHostAcceptedAsync(listing.TerritoryId, listing.HostUserId, from, to, CancellationToken.None)).Select(r => r.CheckIn);
+        Task<int> PendingAsync(DateOnly from) =>
+            repository.CountHostPendingAsync(listing.TerritoryId, listing.HostUserId, from, CancellationToken.None);
+
+        Assert.Equal(new[] { From }, await AcceptedAsync(From.AddDays(2), From.AddDays(20)));
+        Assert.Empty(await AcceptedAsync(From.AddDays(3), From.AddDays(20))); // saiu no dia 3: não dormiu ali
+        Assert.Equal(1, await PendingAsync(From.AddDays(5)));
+        Assert.Equal(0, await PendingAsync(From.AddDays(6)));
+    }
+
     [SkippableFact]
     public async Task BlockAndBookingAtOnce_OnlyOneTakesTheNights()
     {

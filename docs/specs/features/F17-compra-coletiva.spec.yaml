@@ -1,5 +1,5 @@
 id: F17-compra-coletiva
-version: "1.3.0"
+version: "1.7.0"
 title: "FASE17 — Compra coletiva (quanto mais gente entra, menor o preço)"
 owner: backend
 status: active
@@ -11,8 +11,9 @@ intent: |
   Quem organizou fecha ou cancela e todos que entraram são avisados. O pagamento é combinado
   em reais com quem organizou — não depende da moeda territorial (FASE22), que entra depois
   como opção. A compra pode se repetir: ao fechar uma rodada, a próxima abre com as mesmas
-  condições, e quem entrou vota no que vem nela. Quem organiza diz onde e quando retirar. Catálogo
-  de produtores e entrega em rota ficam para depois.
+  condições, e quem entrou vota no que vem nela. Quem organiza diz onde e quando retirar. As lojas
+  que marcam "produzo aqui" formam o catálogo de produtores, e a compra pode ser de um produto dele. Entrega em
+  rota fica para depois.
 
 acceptance:
   - id: AC-F17-1
@@ -100,10 +101,35 @@ acceptance:
     then: "quem organiza diz onde e quando retirar ao abrir a compra ou no detalhe, também com ela fechada; quem entrou vê a retirada e, com a compra fechada, pede a um vizinho que traga, com quem procurar e o que levar já preenchidos; o local não vai no pedido, que todo o território vê enquanto está aberto, e o formulário diz para passá-lo só a quem aceitar"
     status: manual
     evidence: "frontend/arah.app/test/features/group_buys/group_buys_test.dart, grupo AC-F17-18 (flutter test no job Flutter app; o harness desta spec roda só dotnet); prints 38 e 39 das jornadas"
+  - id: AC-F17-19
+    when: "Quando quem cuida da loja marca ou desmarca 'produzo aqui'"
+    then: "a loja entra no catálogo de produtores ou sai dele (403 para os outros, 404 se a loja não existe); editar a loja não mexe na marca; com o mercado desligado no território, 404"
+    status: covered
+    covered_by: "FullyQualifiedName~ProducerCatalogApiTests|FullyQualifiedName~PostgresStoreProducerTests"
+  - id: AC-F17-20
+    when: "Quando alguém abre o catálogo de produtores"
+    then: "membros do território veem as lojas ativas com a marca, em ordem de nome, com os produtos à venda de cada uma; quem não é membro recebe a lista vazia; com o mercado desligado no território, 404"
+    status: covered
+    covered_by: "FullyQualifiedName~ProducerCatalogServiceTests|FullyQualifiedName~ProducerCatalogApiTests"
+  - id: AC-F17-21
+    when: "No app"
+    then: "quem tem loja liga ou desliga 'Produzo aqui' em Minha loja; a lista de compras coletivas leva aos produtores do território, cada um com o que tem à venda, e tocar num produto abre o detalhe; Mercado desligado e falha não aparecem como lista vazia"
+    status: manual
+    evidence: "frontend/arah.app/test/features/marketplace/presentation/producers_test.dart, grupo AC-F17-21 (flutter test no job Flutter app; o harness desta spec roda só dotnet); prints 50 e 51 das jornadas"
+  - id: AC-F17-22
+    when: "Quando quem organiza liga a compra a um produto"
+    then: "só vale produto à venda no catálogo de produtores do mesmo território (400 para os outros); a compra mostra o produto e a loja enquanto ele está no catálogo; a próxima rodada abre com o mesmo produto"
+    status: covered
+    covered_by: "FullyQualifiedName~GroupBuyServiceTests.Product_|FullyQualifiedName~GroupBuysApiTests.UnknownProduct_Returns400_AndWithoutOneTheProductIsNull"
+  - id: AC-F17-23
+    when: "No app"
+    then: "quem organiza escolhe ou tira o produto de um produtor do território ao abrir a compra, sem perder o que já escreveu; o detalhe mostra o produto e quem produz"
+    status: manual
+    evidence: "frontend/arah.app/test/features/group_buys/group_buys_test.dart, grupo AC-F17-23 (flutter test no job Flutter app; o harness desta spec roda só dotnet); print 52 das jornadas"
 
 harness:
   commands:
-    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~GroupBuy"
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~GroupBuy|FullyQualifiedName~ProducerCatalog\""
   agents:
     - backend
     - flutter
@@ -116,10 +142,14 @@ links:
     - "FullyQualifiedName~GroupBuysApiTests"
     - "FullyQualifiedName~GroupBuyNextRoundTests"
     - "FullyQualifiedName~GroupBuyItemsTests"
+    - "FullyQualifiedName~ProducerCatalogServiceTests"
+    - "FullyQualifiedName~ProducerCatalogApiTests"
     # Num Postgres de verdade: rodam no passo "Testes com Postgres" do CI
+    - "FullyQualifiedName~PostgresStoreProducerTests"
     - "FullyQualifiedName~PostgresGroupBuyRepositoryTests"
     # App (fora do harness, que não tem Flutter; roda no job Flutter do CI)
     - "frontend/arah.app/test/features/group_buys/group_buys_test.dart"
+    - "frontend/arah.app/test/features/marketplace/presentation/producers_test.dart"
 
 guardrails:
   - territory-first

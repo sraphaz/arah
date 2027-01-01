@@ -121,6 +121,13 @@ class _GroupBuysScreenState extends ConsumerState<GroupBuysScreen> {
                 onPressed: state.isLoadingMore ? null : notifier.loadMore,
               ),
             ),
+          ArahListItem(
+            leading: const ArahIconTile(symbol: 'eco', size: 36),
+            title: l10n.producersTitle,
+            subtitle: l10n.producersLead,
+            trailing: const ArahChevron(),
+            onTap: () => context.push('/producers'),
+          ),
         ],
       );
     }

@@ -10,8 +10,9 @@ import '../../data/models/marketplace_item.dart';
 import 'product_detail_screen.dart';
 
 /// Caminho do produto num link: o nome ajuda a busca do Mercado a achá-lo.
-String productPath(MarketplaceSearchItem item) =>
-    Uri(path: '/products/${item.id}', queryParameters: {'q': item.title}).toString();
+String productPath(MarketplaceSearchItem item) => productPathFor(item.id, item.title);
+
+String productPathFor(String id, String title) => Uri(path: '/products/$id', queryParameters: {'q': title}).toString();
 
 typedef ProductLinkKey = ({String territoryId, String itemId, String query});
 

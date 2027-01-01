@@ -63,6 +63,23 @@ public sealed class JourneyProxyCacheInvalidationTests
         Assert.Equal(2, proxy.GetCalls);
     }
 
+    [Fact] // AC-F21-12
+    public async Task TheCourierLocation_IsNeverCached_AndSendingItKeepsTheRest()
+    {
+        var cache = new JourneyResponseCache(new MemoryCache(new MemoryCacheOptions()), Options);
+        var proxy = new CountingProxy();
+        var middleware = new JourneyProxyMiddleware(_ => Task.CompletedTask, Options, NullLogger<JourneyProxyMiddleware>.Instance);
+
+        await SendAsync(middleware, proxy, cache, "GET", "map/pins");
+        await SendAsync(middleware, proxy, cache, "PUT", "deliveries/d1/courier-location");
+        await SendAsync(middleware, proxy, cache, "GET", "map/pins");
+        Assert.Equal(1, proxy.GetCalls);
+
+        await SendAsync(middleware, proxy, cache, "GET", "deliveries/d1/courier-location");
+        await SendAsync(middleware, proxy, cache, "GET", "deliveries/d1/courier-location");
+        Assert.Equal(3, proxy.GetCalls);
+    }
+
     [Fact]
     public async Task RejectedWrite_KeepsTheCache()
     {

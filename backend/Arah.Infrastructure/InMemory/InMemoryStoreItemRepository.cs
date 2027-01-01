@@ -36,6 +36,14 @@ public sealed class InMemoryStoreItemRepository : IStoreItemRepository
         return Task.FromResult<IReadOnlyList<StoreItem>>(items);
     }
 
+    public Task<IReadOnlyList<StoreItem>> ListActiveProductsByStoresAsync(IReadOnlyCollection<Guid> storeIds, CancellationToken cancellationToken)
+    {
+        var items = _dataStore.StoreItems
+            .Where(l => storeIds.Contains(l.StoreId) && l.Type == ItemType.Product && l.Status == ItemStatus.Active)
+            .ToList();
+        return Task.FromResult<IReadOnlyList<StoreItem>>(items);
+    }
+
     public Task<IReadOnlyList<StoreItem>> SearchAsync(
         Guid territoryId,
         ItemType? type,

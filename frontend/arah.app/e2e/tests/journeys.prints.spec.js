@@ -9,8 +9,11 @@ const {
 } = require('./support/onboarding_helpers');
 const { ERROR_TEXT, printJourney } = require('./support/journey_prints');
 const { mockOfficialAlerts } = require('./support/alerts_mock');
+const { PRIVATE_PHOTO_PATH, mockChatWithPrivatePhoto } = require('./support/chat_photo_mock');
+const { mockDeliveries } = require('./support/deliveries_mock');
 const { mockDemands } = require('./support/demands_mock');
 const { mockGroupBuys } = require('./support/group_buys_mock');
+const { mockProducers } = require('./support/producers_mock');
 const { mockProjects } = require('./support/projects_mock');
 const { mockStays } = require('./support/stays_mock');
 const { mockTradeFairs } = require('./support/trade_fairs_mock');
@@ -44,6 +47,10 @@ const tapAtTheEnd = (label) => async (page) => {
 // O que fica no meio da página: rola até o texto estar inteiro na tela.
 const openAndReveal = (route, text) => async (page) => {
   await openRoute(route)(page);
+  await reveal(text)(page);
+};
+
+const reveal = (text) => async (page) => {
   const target = page.getByText(text).or(page.getByLabel(text)).last();
   await page.mouse.move(195, 500);
   await expect(async () => {
@@ -52,6 +59,12 @@ const openAndReveal = (route, text) => async (page) => {
     if (!visible) await page.mouse.wheel(0, 150);
     expect(visible).toBe(true);
   }).toPass({ timeout: 15000 });
+};
+
+const openMyStoreMark = async (page) => {
+  await openRoute('/marketplace')(page);
+  await tapLabel('Minha loja')(page);
+  await reveal('Produzo aqui')(page);
 };
 
 const openNextItemsForm = async (page) => {
@@ -182,6 +195,11 @@ const SIGNED_IN_JOURNEYS = [
   { name: '43-regras-da-moeda', setup: mockWallet, open: openRoute('/wallet/rules'), expected: ['Teto de créditos por mês', 'Ana Ribeiro', 'Atalhos do Enviar: de 20, 50 para 20, 50, 80, 120'] },
   { name: '47-convite', open: openRoute('/join?territoryId=t2'), expected: ['Você recebeu um convite', 'Entrar em Boiçucanga', 'Agora não'] },
   { name: '48-busca-lugar', open: openRoute('/search?q=mirante'), expected: ['Mirante da Prainha', 'Lugar'] },
+  { name: '50-produtores', setup: mockProducers, open: openRoute('/producers'), expected: ['Horta da Dona Lúcia', 'R$ 38,00 / cesta', 'Mel de jataí', 'Nada à venda agora'] },
+  { name: '51-loja-produzo-aqui', open: openMyStoreMark, expected: ['Produzo aqui', 'A loja aparece em Produtores do território'] },
+  { name: '52-compra-coletiva-produto', open: openRoute('/group-buys/g2'), expected: ['Mel de jataí direto do meliponário', 'De Meliponário do Seu Tião'] },
+  { name: '53-entrega-onde-esta', setup: mockDeliveries, open: openRoute('/deliveries/e1'), expected: ['Onde está Caio Prado'.toUpperCase(), 'Última posição: agora'] },
+  { name: '54-entrega-mostrar-onde-estou', setup: mockDeliveries, open: openRoute('/deliveries/e2'), expected: ['Mostrar onde estou', 'Só Dona Marta vê, com esta tela aberta. Desligar apaga.'] },
 ];
 
 async function enterTerritory({ context, page, baseURL, setup }) {
@@ -248,6 +266,16 @@ test('print 49-perfil-chegada', async ({ context, page, baseURL }) => {
   await activateFlutterSemantics(page);
   await tapLabel('Perfil')(page);
   await printJourney(page, { name: '49-perfil-chegada', expected: ['Dizer oi', 'Escolher interesses', 'Contar de um lugar querido'] });
+});
+
+// A foto da conversa só abre com o login: a BFF simulada recusa quem não o manda.
+test('print 55-chat-com-foto', async ({ context, page, baseURL }) => {
+  test.setTimeout(60000);
+  await enterTerritory({ context, page, baseURL, setup: mockChatWithPrivatePhoto });
+  const photo = page.waitForResponse((response) => response.url().endsWith(PRIVATE_PHOTO_PATH));
+  await openRoute('/chat/ch1')(page);
+  expect((await photo).status()).toBe(200);
+  await printJourney(page, { name: '55-chat-com-foto', expected: ['Olha como ficou o costão'] });
 });
 
 test('print 01-login', async ({ page }) => {

@@ -162,6 +162,74 @@ public sealed class DeliveryServiceTests
         Assert.Equal("Duas sacolas de pão", Assert.Single(anaRuns.Items).Request.Description);
     }
 
+    /// <summary>Uma corrida aceita, com quem pediu e o entregador.</summary>
+    private static async Task<(Guid Requester, Guid Courier, Guid RequestId)> UnderWayAsync(Fixture f)
+    {
+        var requester = await MemberAsync(f, MembershipRole.Visitor);
+        var courier = await CourierAsync(f);
+        var request = await RequestAsync(f, requester);
+        Assert.True((await f.Service.AcceptAsync(courier, request.Id, CancellationToken.None)).IsSuccess);
+        return (requester, courier, request.Id);
+    }
+
+    [Fact] // AC-F21-10
+    public async Task Location_IsSharedByTheCourier_AndSeenOnlyByWhoRequested()
+    {
+        var f = Create();
+        var ct = CancellationToken.None;
+        var (requester, courier, id) = await UnderWayAsync(f);
+        var neighbor = await CourierAsync(f);
+        f.Bus.Events.Clear();
+
+        Assert.Null((await f.Service.GetCourierLocationAsync(requester, id, ct)).Value); // começa desligado
+
+        Assert.True((await f.Service.ShareLocationAsync(courier, id, -23.761, -45.637, ct)).IsSuccess);
+        Assert.True((await f.Service.ShareLocationAsync(courier, id, -23.763, -45.639, ct)).IsSuccess);
+
+        // A exportação de quem desistiu da corrida não traz a posição de quem a pegou depois.
+        Assert.NotNull(await f.Deliveries.GetOwnCourierLocationAsync(id, courier, ct));
+        Assert.Null(await f.Deliveries.GetOwnCourierLocationAsync(id, neighbor, ct));
+
+        var last = (await f.Service.GetCourierLocationAsync(requester, id, ct)).Value!;
+        Assert.Equal((-23.763, -45.639), (last.Latitude, last.Longitude));
+        Assert.Equal(CommunityError.NotFound, (await f.Service.GetCourierLocationAsync(neighbor, id, ct)).Error);
+        Assert.Equal(CommunityError.NotFound, (await f.Service.GetCourierLocationAsync(courier, id, ct)).Error);
+        Assert.Equal(CommunityError.NotFound, (await f.Service.ShareLocationAsync(neighbor, id, 0, 0, ct)).Error);
+        Assert.Equal(CommunityError.NotFound, (await f.Service.ShareLocationAsync(requester, id, 0, 0, ct)).Error);
+        Assert.Equal(CommunityError.Invalid, (await f.Service.ShareLocationAsync(courier, id, 91, 0, ct)).Error);
+        Assert.Equal(CommunityError.Invalid, (await f.Service.ShareLocationAsync(courier, id, 0, double.NaN, ct)).Error);
+        Assert.Empty(f.Bus.Events); // mostrar onde está não avisa ninguém
+    }
+
+    [Fact] // AC-F21-11
+    public async Task Location_IsErased_WhenTheCourierStops_AndWhenTheRunEnds()
+    {
+        var f = Create();
+        var ct = CancellationToken.None;
+
+        async Task<Guid> ErasedByAsync(Func<Guid, Guid, Guid, Task> end)
+        {
+            var (requester, courier, id) = await UnderWayAsync(f);
+            Assert.True((await f.Service.ShareLocationAsync(courier, id, -23.761, -45.637, ct)).IsSuccess);
+            await end(requester, courier, id);
+            Assert.Null(await f.Deliveries.GetCourierLocationAsync(id, ct));
+            return id;
+        }
+
+        await ErasedByAsync((_, courier, id) => f.Service.StopSharingLocationAsync(courier, id, ct));
+        await ErasedByAsync((_, courier, id) => f.Service.ReleaseAsync(courier, id, ct));
+        await ErasedByAsync((requester, _, id) => f.Service.CancelAsync(requester, id, ct));
+
+        // Retirar não apaga; entregar apaga, e depois disso não entra outra posição.
+        var (who, runner, run) = await UnderWayAsync(f);
+        await f.Service.ShareLocationAsync(runner, run, -23.761, -45.637, ct);
+        await f.Service.PickUpAsync(runner, run, ct);
+        Assert.NotNull((await f.Service.GetCourierLocationAsync(who, run, ct)).Value);
+        await f.Service.DeliverAsync(runner, run, ct);
+        Assert.Null(await f.Deliveries.GetCourierLocationAsync(run, ct));
+        Assert.Equal(CommunityError.Conflict, (await f.Service.ShareLocationAsync(runner, run, -23.761, -45.637, ct)).Error);
+    }
+
     [Fact]
     public async Task ReleaseReopens_CancelWarnsTheCourier_AndOpenListHidesOwnAndBlocked()
     {

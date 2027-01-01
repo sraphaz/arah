@@ -142,6 +142,55 @@ public sealed class DeliveriesController : ControllerBase
     public Task<ActionResult<DeliveryResponse>> Cancel(Guid deliveryId, CancellationToken cancellationToken) =>
         RunAsync((u, ct) => _service.CancelAsync(u, deliveryId, ct), cancellationToken);
 
+    /// <summary>Onde o entregador estava por último: só quem pediu vê, e só durante a corrida (204 se ele não mostra).</summary>
+    [HttpGet("{deliveryId:guid}/courier-location")]
+    [EnableRateLimiting("read")]
+    [ProducesResponseType(typeof(CourierLocationResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public Task<IActionResult> GetCourierLocation(Guid deliveryId, CancellationToken cancellationToken) =>
+        LocationAsync((u, ct) => _service.GetCourierLocationAsync(u, deliveryId, ct),
+            location => location is null ? NoContent() : Ok(new CourierLocationResponse(location.Latitude, location.Longitude, location.AtUtc)),
+            cancellationToken);
+
+    /// <summary>O entregador mostra onde está, durante a corrida. Só a última posição é guardada; entregar ou cancelar a apaga.</summary>
+    [HttpPut("{deliveryId:guid}/courier-location")]
+    [EnableRateLimiting("write")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public Task<IActionResult> ShareCourierLocation(
+        Guid deliveryId,
+        [FromBody] ShareCourierLocationRequest request,
+        CancellationToken cancellationToken) =>
+        // Sem um dos valores, NaN: é recusado como posição inválida em vez de virar o ponto (0, 0).
+        LocationAsync((u, ct) => _service.ShareLocationAsync(u, deliveryId, request.Latitude ?? double.NaN, request.Longitude ?? double.NaN, ct),
+            _ => NoContent(), cancellationToken);
+
+    /// <summary>O entregador para de mostrar onde está: a posição é apagada na hora.</summary>
+    [HttpDelete("{deliveryId:guid}/courier-location")]
+    [EnableRateLimiting("write")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public Task<IActionResult> StopSharingCourierLocation(Guid deliveryId, CancellationToken cancellationToken) =>
+        LocationAsync((u, ct) => _service.StopSharingLocationAsync(u, deliveryId, ct), _ => NoContent(), cancellationToken);
+
+    private async Task<IActionResult> LocationAsync(
+        Func<Guid, CancellationToken, Task<CommunityResult<CourierLocation?>>> action,
+        Func<CourierLocation?, IActionResult> answer,
+        CancellationToken cancellationToken)
+    {
+        var userId = await UserIdAsync(cancellationToken);
+        if (userId is null) return Unauthorized();
+        var result = await action(userId.Value, cancellationToken);
+        return result.IsSuccess ? answer(result.Value) : Failure(result.Error!.Value, result.Message);
+    }
+
     private async Task<ActionResult<DeliveryResponse>> RunAsync(
         Func<Guid, CancellationToken, Task<CommunityResult<DeliveryView>>> action,
         CancellationToken cancellationToken)

@@ -3698,6 +3698,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get demandRefreshFailed => 'Could not refresh. Showing what was already here.';
 
   @override
+  String get producersTitle => 'Local producers';
+
+  @override
+  String get producersLead => 'Stores that produce here, with what each one has for sale.';
+
+  @override
+  String get producersEmpty => 'No store has turned on “I produce here” yet';
+
+  @override
+  String get producersEmptyHint => 'If you produce, turn on “I produce here” in Market, under My store.';
+
+  @override
+  String get producersNothingForSale => 'Nothing for sale right now';
+
+  @override
+  String get storeProducesLocally => 'I produce here';
+
+  @override
+  String get storeProducesLocallyDetail => 'The store shows up in Local producers';
+
+  @override
+  String get groupBuyProductPick => 'From a local producer (optional)';
+
+  @override
+  String get groupBuyProductPickHint => 'Pick the product, so whoever joins sees who makes it.';
+
+  @override
+  String groupBuyProductFrom(String store) {
+    return 'From ${store}';
+  }
+
+  @override
+  String get groupBuyProductRemove => 'Remove the product';
+
+  @override
+  String get groupBuyNextItemsSaving => 'One moment: updating the vote.';
+
+  @override
   String get groupBuysLead => 'The more people join, the lower the price. Arrange payment with the organizer.';
 
   @override
@@ -5088,6 +5126,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deliveryAsCourierSettings => 'Adjust';
+
+  @override
+  String get deliveryShareLocation => 'Show where I am';
+
+  @override
+  String deliveryShareLocationDetail(String name) {
+    return 'Only ${name} sees it, while this screen is open. Turning it off erases it.';
+  }
+
+  @override
+  String get deliveryLocationUnavailable => 'We could not tell where you are. Check that location is on and allowed for Arah.';
+
+  @override
+  String get deliveryStopLocationFailed => 'We could not stop showing where you are. Try again.';
+
+  @override
+  String deliveryCourierWhere(String name) {
+    return 'Where ${name} is';
+  }
+
+  @override
+  String deliveryCourierSeen(String when) {
+    return 'Last position: ${when}';
+  }
 
   @override
   String get deliveryTimeline => 'Progress';

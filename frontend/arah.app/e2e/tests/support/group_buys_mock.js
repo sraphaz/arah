@@ -46,6 +46,7 @@ const OPEN = [
   MINE,
   groupBuy('g2', 'Seu Tião', {
     title: 'Mel de jataí direto do meliponário',
+    product: { itemId: 'pr3', title: 'Mel de jataí', storeId: 'store-mel', storeName: 'Meliponário do Seu Tião' },
     unit: 'potes',
     goalQuantity: 40,
     tiers: [tier(10, 3500), tier(40, 2800)],

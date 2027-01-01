@@ -15,6 +15,8 @@ import 'package:arah_app/features/membership/data/models/membership_info.dart';
 import 'package:arah_app/features/membership/presentation/providers/membership_provider.dart';
 import 'package:arah_app/features/notifications/data/models/notification_item.dart';
 import 'package:arah_app/l10n/app_localizations.dart';
+import 'package:arah_app/core/providers/paged_list.dart';
+import 'package:arah_app/features/marketplace/data/local_producers.dart';
 import 'package:arah_app/l10n/app_localizations_pt.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -36,7 +38,7 @@ const _tiers = [
   GroupBuyTier(minQuantity: 30, priceCents: 190000),
 ];
 
-GroupBuy _groupBuy({bool organizer = false, int? mine, int total = 22, String status = 'Open', bool joinable = true, GroupBuyRecurrence recurrence = GroupBuyRecurrence.none, String? nextRoundId, List<String> items = const [], GroupBuyNextItems? nextItems, String? pickup}) => GroupBuy(
+GroupBuy _groupBuy({bool organizer = false, int? mine, int total = 22, String status = 'Open', bool joinable = true, GroupBuyRecurrence recurrence = GroupBuyRecurrence.none, String? nextRoundId, List<String> items = const [], GroupBuyNextItems? nextItems, String? pickup, GroupBuyProduct? product}) => GroupBuy(
       id: 'g1',
       territoryId: 't1',
       title: 'Placas solares',
@@ -61,6 +63,7 @@ GroupBuy _groupBuy({bool organizer = false, int? mine, int total = 22, String st
       items: items,
       nextItems: nextItems,
       pickup: pickup,
+      product: product,
     );
 
 class _FakeRepo implements GroupBuysRepository {
@@ -101,6 +104,7 @@ class _FakeRepo implements GroupBuysRepository {
   DateTime? createdDeadline;
   GroupBuyRecurrence? createdRecurrence;
   String? createdPickup;
+  String? createdStoreItemId;
 
   @override
   Future<GroupBuyDetail> create({
@@ -113,12 +117,14 @@ class _FakeRepo implements GroupBuysRepository {
     required DateTime deadline,
     GroupBuyRecurrence recurrence = GroupBuyRecurrence.none,
     String? pickup,
+    String? storeItemId,
   }) async {
     calls.add('create:$title:$unit:$goalQuantity');
     createdTiers = tiers;
     createdDeadline = deadline;
     createdRecurrence = recurrence;
     createdPickup = pickup;
+    createdStoreItemId = storeItemId;
     return GroupBuyDetail(groupBuy: _groupBuy(organizer: true));
   }
 
@@ -160,8 +166,22 @@ class _FakeRepo implements GroupBuysRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-Widget _app(_FakeRepo repo, Widget home, {String role = 'RESIDENT'}) => ProviderScope(
+class _FakeProducers implements LocalProducersRepository {
+  @override
+  Future<PagedResult<LocalProducer>> list(String territoryId, {int page = 1}) async => (
+        items: const [
+          LocalProducer(storeId: 's1', storeName: 'Horta da Lúcia', products: [
+            LocalProduct(id: 'p1', title: 'Cesta da semana', priceAmount: 38, currency: 'BRL', unit: 'cesta'),
+          ]),
+          LocalProducer(storeId: 's2', storeName: 'Queijaria da serra'),
+        ],
+        hasMore: false,
+      );
+}
+
+Widget _app(_FakeRepo repo, Widget home, {String role = 'RESIDENT', List<Override> extra = const []}) => ProviderScope(
       overrides: [
+        ...extra,
         groupBuysRepositoryProvider.overrideWithValue(repo),
         selectedTerritoryIdValueProvider.overrideWithValue('t1'),
         membershipProvider.overrideWith((ref) => _FakeMembershipNotifier(
@@ -244,6 +264,14 @@ void main() {
     expect(find.text('22/30 famílias'), findsOneWidget);
     expect(find.text('Você entrou com 2'), findsOneWidget);
     expect(find.text('Organizar compra coletiva'), findsOneWidget);
+  });
+
+  testWidgets('a lista leva aos produtores do território', (tester) async {
+    await tester.pumpWidget(_app(_FakeRepo(open: [_groupBuy()]), const GroupBuysScreen()));
+    await tester.pumpAndSettle();
+    final link = find.text('Produtores do território');
+    await tester.scrollUntilVisible(link, 200, scrollable: find.byType(Scrollable).first);
+    expect(link, findsOneWidget);
   });
 
   testWidgets('visitante não organiza, mas vê o aviso', (tester) async {
@@ -358,6 +386,69 @@ void main() {
     expect(repo.createdTiers!.map((t) => t.minQuantity), [10, 20, 30, 40, 50]);
     expect(repo.createdRecurrence, GroupBuyRecurrence.weekly);
     expect(repo.createdPickup, 'Praça, sábado às 9h');
+  });
+
+  group('AC-F17-23: compra de um produto do território', () {
+    test('o produto vem da API, e sem ele a compra não tem vínculo', () {
+      GroupBuy parse(Object? product) => GroupBuy.fromJson({'id': 'g1', 'product': product})!;
+      final product = parse({'itemId': 'p1', 'title': 'Cesta da semana', 'storeId': 's1', 'storeName': 'Horta da Lúcia'}).product!;
+      expect((product.id, product.title, product.storeName), ('p1', 'Cesta da semana', 'Horta da Lúcia'));
+      expect(parse(null).product, isNull);
+    });
+
+    testWidgets('escolher preenche só o que está vazio, e tirar desfaz o vínculo', (tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final repo = _FakeRepo();
+      await tester.pumpWidget(_app(
+        repo,
+        const Scaffold(body: CreateGroupBuySheet(territoryId: 't1')),
+        extra: [localProducersRepositoryProvider.overrideWithValue(_FakeProducers())],
+      ));
+      await tester.pumpAndSettle();
+      Finder field(String label) => find.widgetWithText(TextField, label);
+      String textOf(String label) => tester.widget<TextField>(field(label)).controller!.text;
+      Future<void> pick() async {
+        await tester.tap(find.text('De um produtor do território (opcional)'));
+        await tester.pumpAndSettle();
+        // Quem não tem nada à venda não aparece na escolha.
+        expect(find.text('QUEIJARIA DA SERRA'), findsNothing);
+        await tester.tap(find.text('Cesta da semana'));
+        await tester.pumpAndSettle();
+      }
+
+      await tester.enterText(field('O que vamos comprar juntos?'), 'Cestas de sábado');
+      await pick();
+      expect(find.text('De Horta da Lúcia'), findsOneWidget);
+      expect(textOf('O que vamos comprar juntos?'), 'Cestas de sábado');
+      expect(textOf('Unidade (ex.: famílias, kg, caixas)'), 'cesta');
+
+      await tester.tap(find.byTooltip('Tirar o produto'));
+      await tester.pumpAndSettle();
+      expect(find.text('De Horta da Lúcia'), findsNothing);
+
+      await pick();
+      await tester.enterText(field('Meta (quantidade)'), '30');
+      await tester.enterText(find.widgetWithText(TextField, 'A partir de').first, '10');
+      await tester.enterText(find.widgetWithText(TextField, 'Preço de cada').first, '35');
+      await tester.tap(find.text('Abrir compra coletiva'));
+      await tester.pumpAndSettle();
+      expect(repo.calls, contains('create:Cestas de sábado:cesta:30'));
+      expect(repo.createdStoreItemId, 'p1');
+    });
+
+    testWidgets('no detalhe, o produto e quem produz', (tester) async {
+      const product = GroupBuyProduct(id: 'p1', title: 'Cesta da semana', storeName: 'Horta da Lúcia');
+      await tester.pumpWidget(_app(
+        _FakeRepo(detail: GroupBuyDetail(groupBuy: _groupBuy(product: product))),
+        const GroupBuyDetailScreen(groupBuyId: 'g1'),
+      ));
+      await tester.pumpAndSettle();
+      final from = find.text('De Horta da Lúcia');
+      await tester.scrollUntilVisible(from, 200, scrollable: find.byType(Scrollable).first);
+      expect(find.text('Cesta da semana'), findsOneWidget);
+    });
   });
 
   group('AC-F17-12: compra que se repete', () {
@@ -516,6 +607,7 @@ void main() {
       await tester.pump();
       // O voto foi salvo, mas a tela ainda não tem a escolha nova: os itens ficam desligados até lá.
       expect(tester.widget<RawChip>(find.widgetWithText(RawChip, 'Mel · 0')).isEnabled, isFalse);
+      expect(find.textContaining('atualizando a votação'), findsOneWidget);
       await tester.tap(find.text('Mel · 0'));
       await tester.pump();
       expect(repo.calls.where((c) => c.startsWith('vote')), ['vote:Pão,Ovos']);
@@ -533,6 +625,7 @@ void main() {
       ));
       await tester.pumpAndSettle();
       expect(tester.widget<RawChip>(find.widgetWithText(RawChip, 'Mel · 0')).isEnabled, isTrue);
+      expect(find.textContaining('atualizando a votação'), findsNothing);
       await tester.tap(find.text('Mel · 0'));
       await tester.pumpAndSettle();
       expect(repo.calls, contains('vote:Pão,Mel,Ovos'));

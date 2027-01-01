@@ -178,9 +178,9 @@ public sealed class PostgresGroupBuyRepository : IGroupBuyRepository
         return _dbContext.Database.ExecuteSqlInterpolatedAsync(
             $"""
             INSERT INTO group_buys ("Id", "TerritoryId", "OrganizerUserId", "Title", "Description", "Unit", "GoalQuantity",
-                "TiersJson", "DeadlineUtc", "Status", "Recurrence", "ItemsJson", "NextItemOptionsJson", "Pickup", "CreatedAtUtc", "UpdatedAtUtc")
+                "TiersJson", "DeadlineUtc", "Status", "Recurrence", "ItemsJson", "NextItemOptionsJson", "Pickup", "StoreItemId", "CreatedAtUtc", "UpdatedAtUtc")
             VALUES ({r.Id}, {r.TerritoryId}, {r.OrganizerUserId}, {r.Title}, {r.Description}, {r.Unit}, {r.GoalQuantity},
-                {r.TiersJson}, {r.DeadlineUtc}, {(int)r.Status}, {(int)r.Recurrence}, {r.ItemsJson}, {r.NextItemOptionsJson}, {r.Pickup}, {r.CreatedAtUtc}, {r.UpdatedAtUtc})
+                {r.TiersJson}, {r.DeadlineUtc}, {(int)r.Status}, {(int)r.Recurrence}, {r.ItemsJson}, {r.NextItemOptionsJson}, {r.Pickup}, {r.StoreItemId}, {r.CreatedAtUtc}, {r.UpdatedAtUtc})
             """,
             cancellationToken);
     }

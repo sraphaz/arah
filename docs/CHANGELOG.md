@@ -13,6 +13,46 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 - Quando a foto vem com o endereço da API (`/api/v1/media/{id}`), o app a busca com o login de quem está usando e não a grava no disco do aparelho. As outras fotos continuam como estão.
 - A API ainda não manda esse endereço; isso vem na parte 2, que só pode ser publicada depois desta versão do app.
+- Prints das jornadas: entra a conversa com foto privada (55 telas).
+
+### Adicionado — Onde está o entregador, no app (FASE21) (2026-12-31)
+
+- Na corrida, o entregador liga "Mostrar onde estou". Começa desligado, envia a cada 15 segundos só com a tela da entrega aberta e o app à vista, e desligar apaga a posição.
+- Quem pediu vê o entregador no mapa e a hora da última posição, do aceite à entrega.
+- O pedido de permissão de localização no iPhone passa a citar as entregas.
+- Prints das jornadas: entram os dois lados da corrida (54 telas).
+
+### Adicionado — Onde está o entregador, na API (FASE21) (2026-12-31)
+
+- Durante a corrida, o entregador pode mostrar onde está (`PUT deliveries/{id}/courier-location`) e parar quando quiser (`DELETE`). Começa desligado.
+- Só quem pediu vê (`GET deliveries/{id}/courier-location`), e só durante a corrida. A lista e o detalhe das entregas não trazem a posição.
+- Só a última posição é guardada, com a hora. Ela é apagada ao parar, entregar, desistir, cancelar ou excluir a conta, e entra na exportação de dados do entregador.
+- Migração `AddCourierLocation`: três colunas opcionais.
+
+### Adicionado — Compra coletiva de um produto do território, no app (FASE17) (2026-12-31)
+
+- Ao abrir a compra, quem organiza pode escolher um produto de quem produz no território. O nome e a unidade entram só onde ainda não há nada escrito.
+- A compra mostra o produto e quem produz, e leva ao detalhe dele no Mercado.
+- Na votação do que vem na próxima rodada, enquanto o voto é salvo a dica diz que a votação está sendo atualizada, em vez de "Marque quantos quiser".
+- Prints das jornadas: entra a compra ligada a um produto (52 telas).
+
+### Adicionado — Compra coletiva ligada a um produto do território, na API (FASE17) (2026-12-31)
+
+- Ao abrir a compra, quem organiza pode dizer de qual produto do catálogo de produtores ela é (`storeItemId`). Só vale um produto à venda, de uma loja do mesmo território que marcou "produzo aqui".
+- A compra mostra o produto e a loja (`product`) enquanto ele está no catálogo. A próxima rodada abre com o mesmo produto.
+- Migração `AddGroupBuyStoreItem`: uma coluna opcional. Entra na exportação de dados.
+
+### Adicionado — Produtores do território, no app (FASE17) (2026-12-31)
+
+- Em Mercado, na aba Minha loja, quem produz liga "Produzo aqui", e a loja aparece em Produtores do território.
+- A lista de compras coletivas leva a Produtores do território: cada loja que produz aqui, com o que tem à venda. Tocar num produto abre o detalhe dele no Mercado.
+- Prints das jornadas: entram os produtores e a marca na loja (51 telas).
+
+### Adicionado — Catálogo de produtores do território, na API (FASE17) (2026-12-31)
+
+- Quem cuida da loja marca ou desmarca "produzo aqui" (`PUT stores/{id}/produces-locally`). Editar a loja não mexe na marca, então um app antigo não a apaga.
+- Os membros do território veem o catálogo (`GET stores/producers`): as lojas ativas com a marca e os produtos à venda de cada uma. Quem não é membro recebe a lista vazia. Com o mercado desligado no território, as duas rotas dão 404.
+- Migração `AddStoreProducesLocally`: uma coluna com valor padrão. A marca entra na exportação de dados.
 
 ### Adicionado — Regras da moeda à vista de todos, no app (FASE22) (2026-12-30)
 

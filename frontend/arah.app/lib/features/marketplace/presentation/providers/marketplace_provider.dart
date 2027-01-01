@@ -268,6 +268,13 @@ class MarketplaceNotifier extends StateNotifier<MarketplaceState> {
     );
   }
 
+  Future<void> setProducesLocally(bool enabled) async {
+    final store = state.myStore;
+    if (store == null) return;
+    final updated = await _repo.setProducesLocally(storeId: store.id, enabled: enabled);
+    state = state.copyWith(myStore: updated);
+  }
+
   Future<void> setPaymentsEnabled(bool enabled) async {
     final store = state.myStore;
     if (store == null) return;

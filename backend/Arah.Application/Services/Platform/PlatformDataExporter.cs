@@ -84,7 +84,7 @@ public sealed class PlatformDataExporter
             ChatMessages = messages.Select(m => new ChatMessageExportData(m.Id, m.ConversationId, m.ContentType.ToString(),
                 m.DeletedAtUtc is null ? m.Text : null, m.CreatedAtUtc, m.EditedAtUtc, m.DeletedAtUtc)).ToList(),
             Stores = stores.Select(s => new StoreExportData(s.Id, s.TerritoryId, s.DisplayName, s.Description, s.Status.ToString(),
-                s.Phone, s.Whatsapp, s.Email, s.Instagram, s.Website, s.CreatedAtUtc)).ToList(),
+                s.Phone, s.Whatsapp, s.Email, s.Instagram, s.Website, s.CreatedAtUtc, s.ProducesLocally)).ToList(),
             StoreItems = items,
             Orders = orders.OrderByDescending(o => o.CreatedAtUtc).ToList(),
             MapEntities = mapEntities.Select(e => new MapEntityExportData(e.Id, e.TerritoryId, e.Name, e.Category, e.Latitude, e.Longitude,

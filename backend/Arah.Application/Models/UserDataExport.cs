@@ -94,7 +94,8 @@ public sealed record DemandOfferExportData(
 public sealed record GroupBuyExportData(
     Guid Id, Guid TerritoryId, string Role, string Title, string Description, string Unit, int GoalQuantity,
     int? MyQuantity, string Status, DateTime DeadlineUtc, DateTime CreatedAtUtc, string Recurrence,
-    IReadOnlyList<string> Items, IReadOnlyList<string> NextItemOptions, IReadOnlyList<string> MyNextItemVotes, string? Pickup);
+    IReadOnlyList<string> Items, IReadOnlyList<string> NextItemOptions, IReadOnlyList<string> MyNextItemVotes, string? Pickup,
+    Guid? StoreItemId = null);
 
 public sealed record StayListingExportData(
     Guid Id, Guid TerritoryId, string Title, string Description, string Kind, long NightlyPriceCents,
@@ -120,7 +121,8 @@ public sealed record CourierExportData(Guid TerritoryId, string Vehicle, bool Is
 
 public sealed record DeliveryExportData(
     Guid Id, Guid TerritoryId, string Role, string Pickup, string Dropoff, string Description, string Size,
-    long? FeeCents, string Status, DateTime CreatedAtUtc);
+    long? FeeCents, string Status, DateTime CreatedAtUtc, double? MyLatitude = null, double? MyLongitude = null,
+    DateTime? MyLocatedAtUtc = null);
 
 public sealed record UserExportData
 {
@@ -261,7 +263,8 @@ public sealed record ChatMessageExportData(Guid Id, Guid ConversationId, string 
     DateTime? EditedAtUtc, DateTime? DeletedAtUtc);
 
 public sealed record StoreExportData(Guid Id, Guid TerritoryId, string DisplayName, string? Description, string Status,
-    string? Phone, string? Whatsapp, string? Email, string? Instagram, string? Website, DateTime CreatedAtUtc);
+    string? Phone, string? Whatsapp, string? Email, string? Instagram, string? Website, DateTime CreatedAtUtc,
+    bool ProducesLocally = false);
 
 public sealed record StoreItemExportData(Guid Id, Guid StoreId, string Type, string Title, string? Description, string? Category,
     decimal? PriceAmount, string? Currency, string Status, DateTime CreatedAtUtc);

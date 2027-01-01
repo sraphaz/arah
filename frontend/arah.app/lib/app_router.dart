@@ -8,6 +8,7 @@ import 'core/design_system_gallery_screen.dart';
 import 'core/design_system.dart';
 import 'l10n/app_localizations.dart';
 import 'core/links/app_links.dart';
+import 'features/marketplace/presentation/screens/producers_screen.dart';
 import 'features/marketplace/presentation/screens/product_link_screen.dart';
 import 'features/territories/presentation/screens/join_territory_screen.dart';
 import 'features/services/presentation/screens/services_hub_screen.dart';
@@ -322,6 +323,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       _fadeRoute(
         path: '/marketplace',
         builder: (_, __) => const MarketplaceScreen(),
+      ),
+      _fadeRoute(
+        path: '/producers',
+        builder: (_, __) => const ProducersScreen(),
       ),
       _fadeRoute(
         path: '/checkout-journey',

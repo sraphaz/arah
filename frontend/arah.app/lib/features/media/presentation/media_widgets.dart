@@ -25,7 +25,6 @@ class MediaImage extends StatelessWidget {
         image: mediaImageProvider(context, url),
         fit: fit,
         filterQuality: FilterQuality.high,
-        gaplessPlayback: true,
         frameBuilder: (_, child, frame, loadedNow) => loadedNow || frame != null ? child : const _MediaPlaceholder(),
         errorBuilder: (_, __, ___) => const _MediaPlaceholder(),
       );

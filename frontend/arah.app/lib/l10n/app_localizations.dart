@@ -6970,6 +6970,78 @@ abstract class AppLocalizations {
   /// **'Não foi possível atualizar. Mostrando o que já estava aqui.'**
   String get demandRefreshFailed;
 
+  /// No description provided for @producersTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Produtores do território'**
+  String get producersTitle;
+
+  /// No description provided for @producersLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lojas de quem produz aqui, com o que cada uma tem à venda.'**
+  String get producersLead;
+
+  /// No description provided for @producersEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma loja marcou “Produzo aqui” ainda'**
+  String get producersEmpty;
+
+  /// No description provided for @producersEmptyHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Se você produz, ligue “Produzo aqui” em Mercado, na aba Minha loja.'**
+  String get producersEmptyHint;
+
+  /// No description provided for @producersNothingForSale.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada à venda agora'**
+  String get producersNothingForSale;
+
+  /// No description provided for @storeProducesLocally.
+  ///
+  /// In pt, this message translates to:
+  /// **'Produzo aqui'**
+  String get storeProducesLocally;
+
+  /// No description provided for @storeProducesLocallyDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'A loja aparece em Produtores do território'**
+  String get storeProducesLocallyDetail;
+
+  /// No description provided for @groupBuyProductPick.
+  ///
+  /// In pt, this message translates to:
+  /// **'De um produtor do território (opcional)'**
+  String get groupBuyProductPick;
+
+  /// No description provided for @groupBuyProductPickHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha o produto, e quem entrar vê de quem ele vem.'**
+  String get groupBuyProductPickHint;
+
+  /// No description provided for @groupBuyProductFrom.
+  ///
+  /// In pt, this message translates to:
+  /// **'De {store}'**
+  String groupBuyProductFrom(String store);
+
+  /// No description provided for @groupBuyProductRemove.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar o produto'**
+  String get groupBuyProductRemove;
+
+  /// No description provided for @groupBuyNextItemsSaving.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só um instante: atualizando a votação.'**
+  String get groupBuyNextItemsSaving;
+
   /// No description provided for @groupBuysLead.
   ///
   /// In pt, this message translates to:
@@ -9549,6 +9621,42 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Ajustar'**
   String get deliveryAsCourierSettings;
+
+  /// No description provided for @deliveryShareLocation.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mostrar onde estou'**
+  String get deliveryShareLocation;
+
+  /// No description provided for @deliveryShareLocationDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só {name} vê, com esta tela aberta. Desligar apaga.'**
+  String deliveryShareLocationDetail(String name);
+
+  /// No description provided for @deliveryLocationUnavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para saber onde você está. Confira se a localização está ligada e permitida para o Arah.'**
+  String get deliveryLocationUnavailable;
+
+  /// No description provided for @deliveryStopLocationFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para parar de mostrar onde você está. Tente de novo.'**
+  String get deliveryStopLocationFailed;
+
+  /// No description provided for @deliveryCourierWhere.
+  ///
+  /// In pt, this message translates to:
+  /// **'Onde está {name}'**
+  String deliveryCourierWhere(String name);
+
+  /// No description provided for @deliveryCourierSeen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Última posição: {when}'**
+  String deliveryCourierSeen(String when);
 
   /// No description provided for @deliveryTimeline.
   ///

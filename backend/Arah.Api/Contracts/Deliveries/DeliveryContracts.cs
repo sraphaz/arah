@@ -39,4 +39,10 @@ public sealed record DeliveryResponse(
     DateTime? PickedUpAtUtc,
     DateTime? DeliveredAtUtc);
 
+/// <summary>Onde o entregador está agora.</summary>
+public sealed record ShareCourierLocationRequest(double? Latitude, double? Longitude);
+
+/// <summary>A última posição que o entregador mandou, e quando.</summary>
+public sealed record CourierLocationResponse(double Latitude, double Longitude, DateTime AtUtc);
+
 public sealed record ListDeliveriesResponse(IReadOnlyList<DeliveryResponse> Items, bool HasMore);

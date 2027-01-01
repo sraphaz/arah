@@ -28,6 +28,9 @@ public sealed class GroupBuyRecord
 
     /// <summary>Onde e quando retirar; null se ainda não foi dito.</summary>
     public string? Pickup { get; set; }
+
+    /// <summary>Produto do catálogo de produtores; sem chave estrangeira, porque o produto pode sair do Mercado.</summary>
+    public Guid? StoreItemId { get; set; }
     public DateTime CreatedAtUtc { get; set; }
     public DateTime UpdatedAtUtc { get; set; }
 }

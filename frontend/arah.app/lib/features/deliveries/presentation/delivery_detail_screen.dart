@@ -7,6 +7,7 @@ import '../../../core/utils/relative_time.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../safety/presentation/widgets/safety_sheets.dart';
+import 'courier_location.dart';
 import 'deliveries_providers.dart';
 
 /// Detalhe da entrega: o trajeto, o andamento e o que cada um pode fazer.
@@ -56,6 +57,8 @@ class _DeliveryDetailScreenState extends ConsumerState<DeliveryDetailScreen> {
     final l10n = AppLocalizations.of(context)!;
     final async = ref.watch(deliveryDetailProvider(widget.deliveryId));
     final body = async.when(
+      // O acesso renovado no meio da corrida não pode desmontar a tela: desligaria "Mostrar onde estou" em silêncio.
+      skipLoadingOnReload: true,
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (e, _) => ArahPageMessage(
         child: ArahErrorState(
@@ -104,6 +107,8 @@ class _DeliveryDetailScreenState extends ConsumerState<DeliveryDetailScreen> {
                 ],
               ),
             ),
+            if (d.isCourier && d.isUnderWay) ShareCourierLocation(delivery: d),
+            if (d.isRequester && d.isUnderWay) CourierWhereabouts(delivery: d),
             ArahEyebrow(l10n.deliveryTimeline),
             _Step(done: true, label: l10n.deliveryRequestedAt, when: relativeTimeLabel(context, d.createdAt)),
             _Step(done: d.acceptedAt != null, label: l10n.deliveryStatusAccepted, when: relativeTimeLabel(context, d.acceptedAt)),

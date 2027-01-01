@@ -1,5 +1,5 @@
 id: F21-entregas
-version: "1.1.0"
+version: "1.3.0"
 title: "FASE21 — Entregas entre vizinhos (1ª entrega)"
 owner: backend
 status: active
@@ -10,7 +10,8 @@ intent: |
   entrega: onde buscar, onde entregar, o que é, o tamanho e quanto paga (ou a combinar). Os
   entregadores disponíveis que conseguem levar são avisados; um aceita (só um, de forma atômica),
   retira e entrega, e quem pediu acompanha pelo app e conversa pela mensagem. O pagamento ainda é
-  combinado entre os dois. Rotas otimizadas, rastreamento ao vivo, pagamento pelo app e governança
+  combinado entre os dois. Durante a corrida, o entregador pode mostrar onde está, só a quem pediu.
+  Rotas otimizadas, pagamento pelo app e governança
   dos entregadores ficam para depois.
 
 acceptance:
@@ -54,6 +55,28 @@ acceptance:
     then: "só quem aceitou retira e entrega, sem pular etapa; pedido cancelado não é aceito"
     status: covered
     covered_by: "FullyQualifiedName~DeliveryServiceTests.OnlyTheCourierMovesTheDelivery_AndCanceledCannotBeAccepted"
+  - id: AC-F21-10
+    when: "Quando o entregador mostra onde está durante a corrida"
+    then: "só quem pediu vê a última posição e a hora; começa desligado; outros membros e o próprio entregador recebem 404 ao consultar; a lista e o detalhe não trazem a posição; ninguém é avisado; posição inválida 400"
+    status: covered
+    covered_by: "FullyQualifiedName~DeliveryServiceTests.Location_IsSharedByTheCourier_AndSeenOnlyByWhoRequested|FullyQualifiedName~DeliveriesApiTests.CourierLocation_"
+  - id: AC-F21-11
+    when: "Quando a posição muda, o entregador para, a corrida termina ou a conta é excluída"
+    then: "só a última posição é guardada; parar, entregar, desistir, cancelar ou excluir a conta a apaga na hora; depois do fim da corrida ou da exclusão da conta nenhuma posição entra (409), nem a de um envio que já estava a caminho"
+    status: covered
+    covered_by: "FullyQualifiedName~DeliveryServiceTests.Location_IsErased_WhenTheCourierStops_AndWhenTheRunEnds|FullyQualifiedName~PostgresCourierLocationTests|FullyQualifiedName~AccountDeletionServiceTests.AnonymizeUserDataAsync_RemovesACourierLocationSentWhileItRan|FullyQualifiedName~AccountDeletionCommunityTests"
+  - id: AC-F21-12
+    when: "Quando o BFF recebe uma consulta ou um envio de posição"
+    then: "o BFF nunca guarda a posição em cache, e o envio dela não esvazia o cache das outras respostas"
+    status: manual
+    evidence: "backend/Tests/Arah.Tests.Bff, JourneyProxyCacheInvalidationTests.TheCourierLocation_IsNeverCached_AndSendingItKeepsTheRest (passo Test BFF do CI)"
+  - id: AC-F21-13
+    when: "No app, durante a corrida"
+    then: "o entregador liga e desliga 'Mostrar onde estou'; começa desligado, envia a cada 15 segundos só com a tela aberta e o app à vista; desligar apaga, fechar a tela deixa a última; quem pediu vê o mapa e a hora, e nada enquanto ele não mostra"
+    status: covered
+    # Roda no job Flutter do CI (o harness da spec só tem .NET).
+    covered_by: "frontend/arah.app/test/features/deliveries/courier_location_test.dart"
+    evidence: "prints 53 e 54 das jornadas"
 
 harness:
   commands:
@@ -69,3 +92,5 @@ links:
   tests:
     - "FullyQualifiedName~DeliveryServiceTests"
     - "FullyQualifiedName~DeliveriesApiTests"
+    # Num Postgres de verdade: rodam no passo "Testes com Postgres" do CI
+    - "FullyQualifiedName~PostgresCourierLocationTests"

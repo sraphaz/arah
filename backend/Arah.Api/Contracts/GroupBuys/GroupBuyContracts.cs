@@ -7,7 +7,8 @@ public sealed record GroupBuyTierDto(int MinQuantity, long PriceCents);
 
 /// <summary>
 /// Abrir uma compra coletiva (só moradores). Recurrence: None (padrão), Weekly, Biweekly ou EveryFourWeeks. Pickup: onde
-/// e quando retirar (opcional, até 160 letras); só quem entrar vê.
+/// e quando retirar (opcional, até 160 letras); só quem entrar vê. StoreItemId: um produto à venda do catálogo de
+/// produtores do território (opcional).
 /// </summary>
 public sealed record CreateGroupBuyRequest(
     Guid TerritoryId,
@@ -18,7 +19,8 @@ public sealed record CreateGroupBuyRequest(
     IReadOnlyList<GroupBuyTierDto>? Tiers,
     DateTime DeadlineUtc,
     string? Recurrence = null,
-    string? Pickup = null);
+    string? Pickup = null,
+    Guid? StoreItemId = null);
 
 /// <summary>Mudar a repetição: None (para), Weekly, Biweekly ou EveryFourWeeks.</summary>
 public sealed record SetGroupBuyRecurrenceRequest(string? Recurrence);
@@ -47,7 +49,8 @@ public sealed record GroupBuyPersonResponse(Guid UserId, string DisplayName);
 /// <summary>
 /// Uma compra coletiva como a pessoa vê. NextRoundId: a rodada que abriu quando esta fechou, se ela se repete. Items: o
 /// que vem nesta rodada, escolhido na anterior. NextItems: a votação da próxima (null se não há). Pickup: onde
-/// e quando retirar (null para quem não entrou nem organizou, ou se ainda não foi dito).
+/// e quando retirar (null para quem não entrou nem organizou, ou se ainda não foi dito). Product: o produto do
+/// catálogo ligado à compra (null se não há ou se ele saiu do catálogo).
 /// </summary>
 public sealed record GroupBuyResponse(
     Guid Id,
@@ -74,7 +77,11 @@ public sealed record GroupBuyResponse(
     Guid? NextRoundId = null,
     IReadOnlyList<string>? Items = null,
     GroupBuyNextItemsResponse? NextItems = null,
-    string? Pickup = null);
+    string? Pickup = null,
+    GroupBuyProductResponse? Product = null);
+
+/// <summary>O produto do catálogo de produtores e a loja que o vende.</summary>
+public sealed record GroupBuyProductResponse(Guid ItemId, string Title, Guid StoreId, string StoreName);
 
 /// <summary>Uma adesão (só quem organizou vê).</summary>
 public sealed record GroupBuyParticipantResponse(Guid UserId, string DisplayName, int Quantity, DateTime JoinedAtUtc);

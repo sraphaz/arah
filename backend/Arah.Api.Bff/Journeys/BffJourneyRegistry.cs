@@ -389,6 +389,8 @@ public static class BffJourneyRegistry
                 new("stores/me", "GET", "Minhas lojas."),
                 new("stores", "POST", "Cria loja. Body conforme API."),
                 new("stores/{id}/payments/enable", "POST", "Liga/desliga pagamentos da loja (com pacote fiscal ativo, exige cadastro fiscal aprovado)."),
+                new("stores/producers", "GET", "Catálogo de produtores: lojas ativas que marcaram 'produzo aqui', com os produtos à venda. Query: territoryId, pageNumber, pageSize. Só membros."),
+                new("stores/{id}/produces-locally", "PUT", "Marca ou desmarca 'produzo aqui' (quem cuida da loja). Body: enabled."),
                 new("stores/{id}/fiscal-profile", "GET", "Cadastro fiscal da loja (só a dona): required, canSell, município sugerido e situação (Pending/Approved/Rejected)."),
                 new("stores/{id}/fiscal-profile", "PUT", "Envia ou corrige o cadastro fiscal: taxIdType (Cpf|Cnpj), taxId, legalName, municipalityIbge, taxRegime, cnae. Vai para a conferência."),
                 new("items", "GET", "Lista itens. Query: territoryId."),
@@ -554,7 +556,7 @@ public static class BffJourneyRegistry
             [GroupBuys] = new List<JourneyEndpoint>
             {
                 new("", "GET", "Compras coletivas abertas do território ou as minhas. Query: territoryId, scope (open|mine), pageNumber, pageSize. Resposta com hasMore."),
-                new("", "POST", "Abre uma compra coletiva (só moradores): territoryId, title, description, unit, goalQuantity, tiers [{minQuantity, priceCents}], deadlineUtc, recurrence (None, Weekly, Biweekly ou EveryFourWeeks), pickup (onde e quando retirar; só quem entra vê)."),
+                new("", "POST", "Abre uma compra coletiva (só moradores): territoryId, title, description, unit, goalQuantity, tiers [{minQuantity, priceCents}], deadlineUtc, recurrence (None, Weekly, Biweekly ou EveryFourWeeks), pickup (onde e quando retirar; só quem entra vê), storeItemId (produto do catálogo de produtores, opcional)."),
                 new("{groupBuyId}", "GET", "Detalhe com totais, faixa alcançada e próxima, e a minha quantidade; quem organizou vê quem entrou."),
                 new("{groupBuyId}/participation", "PUT", "Entra ou muda a quantidade: quantity. 409 se fechou ou passou do prazo."),
                 new("{groupBuyId}/participation", "DELETE", "Sai da compra (aberta e no prazo)."),
@@ -635,7 +637,10 @@ public static class BffJourneyRegistry
                 new("{deliveryId}/pickup", "POST", "Retirei (o entregador); quem pediu é avisado."),
                 new("{deliveryId}/deliver", "POST", "Entreguei (o entregador); quem pediu é avisado."),
                 new("{deliveryId}/release", "POST", "Não vou poder ir (o entregador, antes de retirar): volta a ficar aberto."),
-                new("{deliveryId}/cancel", "POST", "Cancela (quem pediu, antes da retirada); o entregador é avisado.")
+                new("{deliveryId}/cancel", "POST", "Cancela (quem pediu, antes da retirada); o entregador é avisado."),
+                new("{deliveryId}/courier-location", "GET", "Última posição do entregador e a hora: só quem pediu, só durante a corrida (204 se ele não mostra)."),
+                new("{deliveryId}/courier-location", "PUT", "O entregador mostra onde está: latitude, longitude. Só a última posição é guardada."),
+                new("{deliveryId}/courier-location", "DELETE", "O entregador para de mostrar onde está; a posição é apagada na hora.")
             },
             [CommunityWallet] = new List<JourneyEndpoint>
             {

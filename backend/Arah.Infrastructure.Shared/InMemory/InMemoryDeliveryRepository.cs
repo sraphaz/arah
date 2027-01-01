@@ -97,6 +97,47 @@ public sealed class InMemoryDeliveryRepository : IDeliveryRepository
                 _ => Copy(r, to, r.CourierUserId, nowUtc)
             });
 
+    public Task<CourierLocation?> GetCourierLocationAsync(Guid requestId, CancellationToken cancellationToken)
+    {
+        lock (_store.DeliveryRequests)
+        {
+            return Task.FromResult(_store.CourierLocations.GetValueOrDefault(requestId));
+        }
+    }
+
+    public Task<CourierLocation?> GetOwnCourierLocationAsync(Guid requestId, Guid courierUserId, CancellationToken cancellationToken)
+    {
+        lock (_store.DeliveryRequests)
+        {
+            var own = _store.DeliveryRequests.Any(r => r.Id == requestId && r.CourierUserId == courierUserId);
+            return Task.FromResult(own ? _store.CourierLocations.GetValueOrDefault(requestId) : null);
+        }
+    }
+
+    public Task<bool> TrySetCourierLocationAsync(Guid requestId, Guid courierUserId, CourierLocation? location, CancellationToken cancellationToken)
+    {
+        lock (_store.DeliveryRequests)
+        {
+            if (!_store.DeliveryRequests.Any(r => r.Id == requestId && r.CourierUserId == courierUserId && r.IsUnderWay) ||
+                (location is not null && _store.Users.Any(u => u.Id == courierUserId && u.IsDeleted)))
+                return Task.FromResult(false);
+            if (location is null) _store.CourierLocations.Remove(requestId);
+            else _store.CourierLocations[requestId] = location;
+            return Task.FromResult(true);
+        }
+    }
+
+    public Task ClearCourierLocationsAsync(Guid courierUserId, CancellationToken cancellationToken)
+    {
+        lock (_store.DeliveryRequests)
+        {
+            foreach (var request in _store.DeliveryRequests.Where(r => r.CourierUserId == courierUserId))
+                _store.CourierLocations.Remove(request.Id);
+        }
+
+        return Task.CompletedTask;
+    }
+
     private Task<IReadOnlyList<DeliveryRequest>> Query(
         Func<DeliveryRequest, bool> where,
         Func<IEnumerable<DeliveryRequest>, IOrderedEnumerable<DeliveryRequest>> order,
@@ -117,6 +158,7 @@ public sealed class InMemoryDeliveryRepository : IDeliveryRepository
             var index = _store.DeliveryRequests.FindIndex(r => r.Id == requestId);
             if (index < 0 || !when(_store.DeliveryRequests[index])) return Task.FromResult(false);
             _store.DeliveryRequests[index] = next(_store.DeliveryRequests[index]);
+            if (!_store.DeliveryRequests[index].IsUnderWay) _store.CourierLocations.Remove(requestId);
             return Task.FromResult(true);
         }
     }

@@ -128,6 +128,7 @@ class GroupBuysActions {
     required DateTime deadline,
     GroupBuyRecurrence recurrence = GroupBuyRecurrence.none,
     String? pickup,
+    String? storeItemId,
   }) =>
       _after(_repo.create(
         territoryId: territoryId,
@@ -139,6 +140,7 @@ class GroupBuysActions {
         deadline: deadline,
         recurrence: recurrence,
         pickup: pickup,
+        storeItemId: storeItemId,
       ));
 
   Future<GroupBuyDetail> join(String id, int quantity) => _after(_repo.join(id, quantity));

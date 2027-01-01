@@ -27,6 +27,7 @@ public sealed class Store
     /// <param name="preferredContactMethod">Método de contato preferido</param>
     /// <param name="createdAtUtc">Data de criação</param>
     /// <param name="updatedAtUtc">Data da última atualização</param>
+    /// <param name="producesLocally">"Produzo aqui": a loja aparece no catálogo de produtores (FASE17)</param>
     public Store(
         Guid id,
         Guid territoryId,
@@ -43,7 +44,8 @@ public sealed class Store
         string? website,
         string? preferredContactMethod,
         DateTime createdAtUtc,
-        DateTime updatedAtUtc)
+        DateTime updatedAtUtc,
+        bool producesLocally = false)
     {
         if (territoryId == Guid.Empty)
         {
@@ -76,6 +78,7 @@ public sealed class Store
         PreferredContactMethod = preferredContactMethod;
         CreatedAtUtc = createdAtUtc;
         UpdatedAtUtc = updatedAtUtc;
+        ProducesLocally = producesLocally;
     }
 
     /// <summary>
@@ -149,6 +152,11 @@ public sealed class Store
     public string? PreferredContactMethod { get; private set; }
 
     /// <summary>
+    /// "Produzo aqui": quem cuida da loja diz que o que vende é produzido no território.
+    /// </summary>
+    public bool ProducesLocally { get; private set; }
+
+    /// <summary>
     /// Data de criação da loja.
     /// </summary>
     public DateTime CreatedAtUtc { get; }
@@ -214,6 +222,17 @@ public sealed class Store
     public void SetPaymentsEnabled(bool enabled, DateTime updatedAtUtc)
     {
         PaymentsEnabled = enabled;
+        UpdatedAtUtc = updatedAtUtc;
+    }
+
+    /// <summary>
+    /// Põe a loja no catálogo de produtores do território, ou a tira dele.
+    /// </summary>
+    /// <param name="producesLocally">True para "produzo aqui"</param>
+    /// <param name="updatedAtUtc">Data da atualização</param>
+    public void SetProducesLocally(bool producesLocally, DateTime updatedAtUtc)
+    {
+        ProducesLocally = producesLocally;
         UpdatedAtUtc = updatedAtUtc;
     }
 }

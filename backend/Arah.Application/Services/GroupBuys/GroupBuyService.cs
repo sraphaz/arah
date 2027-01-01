@@ -17,11 +17,12 @@ public sealed record CreateGroupBuyInput(
     IReadOnlyList<GroupBuyTier> Tiers,
     DateTime DeadlineUtc,
     GroupBuyRecurrence Recurrence = GroupBuyRecurrence.None,
-    string? Pickup = null);
+    string? Pickup = null,
+    Guid? StoreItemId = null);
 
 /// <summary>
 /// Uma compra coletiva como a pessoa vê: totais, faixa alcançada e a adesão dela. <c>Pickup</c> só vem para quem
-/// organizou e quem entrou.
+/// organizou e quem entrou; <c>Product</c>, enquanto o produto está no catálogo de produtores.
 /// </summary>
 public sealed record GroupBuySummary(
     GroupBuy GroupBuy,
@@ -35,7 +36,8 @@ public sealed record GroupBuySummary(
     bool IsJoinable,
     IReadOnlyList<string> ParticipantNames,
     GroupBuyNextItems? NextItems,
-    string? Pickup);
+    string? Pickup,
+    LocalProduct? Product);
 
 /// <summary>A votação do que vem na próxima rodada: a contagem de cada item, quantas pessoas votaram e o que eu escolhi.</summary>
 public sealed record GroupBuyNextItems(IReadOnlyList<GroupBuyItemVotes> Options, int VoterCount, IReadOnlyList<string> Mine);
@@ -72,6 +74,7 @@ public sealed class GroupBuyService
     private readonly IUnitOfWork _unitOfWork;
     private readonly IEventBus _eventBus;
     private readonly IOutbox _outbox;
+    private readonly ProducerCatalogService _producers;
 
     public GroupBuyService(
         IGroupBuyRepository groupBuys,
@@ -81,7 +84,8 @@ public sealed class GroupBuyService
         IUserBlockRepository blocks,
         IUnitOfWork unitOfWork,
         IEventBus eventBus,
-        IOutbox outbox)
+        IOutbox outbox,
+        ProducerCatalogService producers)
     {
         _groupBuys = groupBuys;
         _memberships = memberships;
@@ -91,6 +95,7 @@ public sealed class GroupBuyService
         _unitOfWork = unitOfWork;
         _eventBus = eventBus;
         _outbox = outbox;
+        _producers = producers;
     }
 
     /// <summary>Abre uma compra coletiva. Só morador verificado organiza; o prazo fica entre 1 hora e 180 dias.</summary>
@@ -108,11 +113,21 @@ public sealed class GroupBuyService
             return CommunityResult<GroupBuyDetail>.Fail(CommunityError.Invalid, "The deadline must be between 1 hour and 180 days from now.");
         }
 
+        if (input.StoreItemId is { } itemId)
+        {
+            var products = await _producers.FindProductsAsync(new[] { itemId }, cancellationToken);
+            if (!products.TryGetValue(itemId, out var product) || product.Store.TerritoryId != input.TerritoryId)
+            {
+                return CommunityResult<GroupBuyDetail>.Fail(CommunityError.Invalid, "Choose a product for sale from a local producer of this territory.");
+            }
+        }
+
         GroupBuy groupBuy;
         try
         {
             groupBuy = new GroupBuy(Guid.NewGuid(), input.TerritoryId, userId, input.Title, input.Description ?? string.Empty,
-                input.Unit, input.GoalQuantity, input.Tiers, deadline, GroupBuyStatus.Open, now, now, input.Recurrence, pickup: input.Pickup);
+                input.Unit, input.GoalQuantity, input.Tiers, deadline, GroupBuyStatus.Open, now, now, input.Recurrence, pickup: input.Pickup,
+                storeItemId: input.StoreItemId);
         }
         catch (ArgumentException ex)
         {
@@ -519,6 +534,8 @@ public sealed class GroupBuyService
         var now = DateTime.UtcNow;
         var totals = await _groupBuys.GetTotalsAsync(groupBuys.Select(g => g.Id).ToList(), cancellationToken);
         var organizers = await NamesAsync(groupBuys.Select(g => g.OrganizerUserId), cancellationToken);
+        var products = await _producers.FindProductsAsync(
+            groupBuys.Select(g => g.StoreItemId).OfType<Guid>().Distinct().ToList(), cancellationToken);
         var result = new List<GroupBuySummary>(groupBuys.Count);
         foreach (var groupBuy in groupBuys)
         {
@@ -538,7 +555,8 @@ public sealed class GroupBuyService
                 groupBuy.IsJoinable(now),
                 participants.Take(AvatarNames).Select(p => avatarNames.GetValueOrDefault(p.UserId) ?? string.Empty).ToList(),
                 NextItems(groupBuy, participants, mine),
-                groupBuy.OrganizerUserId == userId || mine is not null ? groupBuy.Pickup : null));
+                groupBuy.OrganizerUserId == userId || mine is not null ? groupBuy.Pickup : null,
+                groupBuy.StoreItemId is { } itemId ? products.GetValueOrDefault(itemId) : null));
         }
 
         return result;

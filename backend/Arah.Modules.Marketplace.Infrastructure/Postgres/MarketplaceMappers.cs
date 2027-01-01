@@ -24,6 +24,7 @@ internal static class MarketplaceMappers
             Instagram = store.Instagram,
             Website = store.Website,
             PreferredContactMethod = store.PreferredContactMethod,
+            ProducesLocally = store.ProducesLocally,
             CreatedAtUtc = store.CreatedAtUtc,
             UpdatedAtUtc = store.UpdatedAtUtc
         };
@@ -47,7 +48,8 @@ internal static class MarketplaceMappers
             record.Website,
             record.PreferredContactMethod,
             record.CreatedAtUtc,
-            record.UpdatedAtUtc);
+            record.UpdatedAtUtc,
+            record.ProducesLocally);
     }
 
     public static StoreItemRecord ToRecord(this StoreItem item)

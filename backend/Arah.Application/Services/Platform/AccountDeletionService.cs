@@ -22,6 +22,7 @@ public sealed class AccountDeletionService
     private readonly MediaService? _media;
     private readonly IRefreshTokenStore? _refreshTokens;
     private readonly IStayReviewRepository? _stayReviews;
+    private readonly IDeliveryRepository? _deliveries;
 
     public AccountDeletionService(
         IUserRepository userRepository,
@@ -35,8 +36,10 @@ public sealed class AccountDeletionService
         ISellerBalanceRepository? sellerBalances = null,
         MediaService? media = null,
         IRefreshTokenStore? refreshTokens = null,
-        IStayReviewRepository? stayReviews = null)
+        IStayReviewRepository? stayReviews = null,
+        IDeliveryRepository? deliveries = null)
     {
+        _deliveries = deliveries;
         _stayReviews = stayReviews;
         _refreshTokens = refreshTokens;
         _sellerBalances = sellerBalances;
@@ -132,8 +135,10 @@ public sealed class AccountDeletionService
 
         await _unitOfWork.CommitAsync(cancellationToken);
 
-        // De novo com a conta já excluída: a avaliação enviada enquanto a exclusão rodava. Daqui em diante, nenhuma entra.
+        // De novo com a conta já excluída: a avaliação e a posição enviadas enquanto a exclusão rodava. Daqui em diante,
+        // nenhuma entra.
         if (_stayReviews is not null) await _stayReviews.ClearAsync(userId, cancellationToken);
+        if (_deliveries is not null) await _deliveries.ClearCourierLocationsAsync(userId, cancellationToken);
 
         // Nenhuma sessão aberta renova depois da exclusão (em qualquer aparelho ou instância).
         _refreshTokens?.RevokeAll(userId);

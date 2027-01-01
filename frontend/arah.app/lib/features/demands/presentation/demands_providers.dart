@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers/app_providers.dart';
 import '../data/demand.dart';
 import '../data/demands_repository.dart';
+import '../data/weekly_slot.dart';
 import '../../media/presentation/media_draft.dart';
 import '../../media/presentation/media_providers.dart';
 
@@ -142,6 +143,7 @@ class DemandsActions {
     String? wants,
     String? offerMode,
     String? conditions,
+    List<WeeklySlot> weeklySlots = const [],
   }) =>
       _after(_repo.create(
         territoryId: territoryId,
@@ -156,7 +158,11 @@ class DemandsActions {
         wants: wants,
         offerMode: offerMode,
         conditions: conditions,
+        weeklySlots: weeklySlots,
       ));
+
+  Future<DemandDetail> setWeeklySlots(String demandId, List<WeeklySlot> slots) =>
+      _after(_repo.setWeeklySlots(demandId, slots));
 
   Future<DemandDetail> offer(String demandId, {required String message, int? priceCents, String? availability}) =>
       _after(_repo.offer(demandId, message: message, priceCents: priceCents, availability: availability));

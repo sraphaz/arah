@@ -42,14 +42,15 @@ doar ou compartilhar.
   no mesmo dia. Dá para mudar ou tirar com a oferta no ar.
 - Quem vê a oferta vê os horários. Eles informam, não reservam: combinar continua entre as duas pessoas. Agenda com vagas
   é a do Bem-estar.
-- Guardados em `demand_offer_terms` (`WeeklySlots`). Entregue na API; falta o app.
+- No app: a pessoa escolhe os dias ao publicar e os muda em "Dias e horários", na oferta. Para quem tem interesse,
+  tocar num horário preenche o "quando".
+- Guardados em `demand_offer_terms` (`WeeklySlots`).
 
 ## Próximas entregas
 
-- Dias e horários das ofertas de serviço no app.
 - Sugerir contribuição a quem ofereceu (hoje a sugestão vai para quem lê a Visão; quem cuida do projeto liga).
 - Bens comuns no mapa (ligar a oferta "bem comum" a um lugar ou recurso natural).
 
 ## Critérios de aceite
 
-Ver AC-F65-1…6 na spec.
+Ver AC-F65-1…7 na spec.

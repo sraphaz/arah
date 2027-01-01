@@ -1,5 +1,5 @@
 id: F65-cooperacao-recursos
-version: "0.2.0"
+version: "0.3.0"
 title: "FASE65 — Recursos, capacidades e oportunidades de cooperação (Onda 3)"
 owner: backend
 status: active
@@ -42,6 +42,10 @@ acceptance:
     then: "pode dizer os dias da semana e horários em que atende (até 14, cada um começa antes de terminar e não cruza outro do mesmo dia; 400 fora disso, em item ou em pedido); a lista e o detalhe mostram os horários; só quem publicou os troca ou tira, com a oferta aberta"
     status: covered
     covered_by: "FullyQualifiedName~DemandsApiTests.ServiceOffer_CarriesItsWeeklySlots_AndOnlyWhoPublishedChangesThem|FullyQualifiedName~DemandsApiTests.WeeklySlots_OutsideTheRules_AreRefused_AndOnlyServiceOffersHaveThem"
+  - id: AC-F65-7
+    then: "no app, quem oferece um serviço escolhe dias e horários ao publicar e os muda na oferta aberta; quem vê a oferta vê os horários, e tocar num deles preenche o 'quando' do interesse"
+    status: manual
+    evidence: "frontend/arah.app/test/features/demands/demands_test.dart e prints 58-oferta-com-horarios e 59-oferta-mudar-horarios"
 
 harness:
   commands:
@@ -60,6 +64,7 @@ links:
     - "FullyQualifiedName~PostgresDemandOfferTermsTests"
     - "FullyQualifiedName~AccountDeletionCommunityTests"
     - "frontend/arah.app/test/features/insights/territory_insights_test.dart"
+    - "frontend/arah.app/test/features/demands/demands_test.dart"
 
 guardrails:
   - territory-first

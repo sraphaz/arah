@@ -9,6 +9,7 @@ import 'package:arah_app/core/providers/current_territory_name_provider.dart';
 import 'package:arah_app/core/providers/territory_provider.dart';
 import 'package:arah_app/features/demands/data/demand.dart';
 import 'package:arah_app/features/demands/data/demands_repository.dart';
+import 'package:arah_app/features/demands/data/weekly_slot.dart';
 import 'package:arah_app/features/demands/presentation/create_demand_sheet.dart';
 import 'package:arah_app/features/demands/presentation/demand_detail_screen.dart';
 import 'package:arah_app/features/demands/presentation/demand_labels.dart';
@@ -80,6 +81,7 @@ class _FakeDemands implements DemandsRepository {
   }
 
   DateTime? createdNeededBy;
+  List<WeeklySlot>? createdSlots;
 
   @override
   Future<DemandDetail> create({
@@ -95,9 +97,19 @@ class _FakeDemands implements DemandsRepository {
     String? wants,
     String? offerMode,
     String? conditions,
+    List<WeeklySlot> weeklySlots = const [],
   }) async {
     calls.add('create:$title');
     createdNeededBy = neededBy;
+    createdSlots = weeklySlots;
+    return detail!;
+  }
+
+  List<WeeklySlot>? savedSlots;
+
+  @override
+  Future<DemandDetail> setWeeklySlots(String demandId, List<WeeklySlot> slots) async {
+    savedSlots = slots;
     return detail!;
   }
 
@@ -182,6 +194,7 @@ Demand _demand({
   String title = 'Conserto de bicicleta',
   List<MediaItem> media = const [],
   String? wants,
+  List<WeeklySlot> weeklySlots = const [],
 }) =>
     Demand(
       id: id,
@@ -200,6 +213,7 @@ Demand _demand({
       createdAt: DateTime.now().toUtc(),
       media: media,
       wants: wants,
+      weeklySlots: weeklySlots,
     );
 
 Widget _app(_FakeDemands repo, Widget home, {String role = 'RESIDENT', MediaRepository? media, List<EventItem> fairs = const []}) => ProviderScope(
@@ -907,6 +921,119 @@ void main() {
     await tester.tap(find.text('Publicar oferta'));
     await tester.pump();
     expect(find.textContaining('Escolha como fica disponível'), findsOneWidget);
+  });
+
+  group('AC-F65-7: dias e horários da oferta de serviço', () {
+    const monday = WeeklySlot(weekday: DateTime.monday, from: 9 * 60, to: 12 * 60);
+    const tuesday = WeeklySlot(weekday: DateTime.tuesday, from: 9 * 60, to: 12 * 60);
+
+    void tallScreen(WidgetTester tester) {
+      tester.view.physicalSize = const Size(1200, 3600);
+      tester.view.devicePixelRatio = 1.5;
+      addTearDown(tester.view.reset);
+    }
+
+    test('vêm da API, e o que o app não entende fica de fora', () {
+      final slots = WeeklySlot.listFrom([
+        {'day': 'Monday', 'from': '09:00', 'to': '12:00'},
+        {'day': 'Someday', 'from': '09:00', 'to': '12:00'},
+      ]);
+
+      expect(slots, [monday]);
+      expect(monday.toJson(), {'day': 'Monday', 'from': '09:00', 'to': '12:00'});
+      expect(WeeklySlot.listFrom(null), isEmpty);
+    });
+
+    test('a semana fica em ordem e recusa o que a API recusaria', () {
+      WeeklySlotProblem? problem(List<WeeklySlot> week, Set<int> days, int from, int to) =>
+          WeeklySlot.add(week, weekdays: days, from: from * 60, to: to * 60).$2;
+
+      expect(WeeklySlot.add([tuesday], weekdays: {DateTime.monday}, from: 9 * 60, to: 12 * 60).$1, [monday, tuesday]);
+      expect(problem([monday], {DateTime.monday}, 12, 14), isNull);
+      expect(problem([], {}, 9, 12), WeeklySlotProblem.noDay);
+      expect(problem([], {DateTime.monday}, 12, 12), WeeklySlotProblem.endsBeforeStart);
+      expect(problem([monday], {DateTime.monday}, 11, 13), WeeklySlotProblem.overlap);
+      final full = [for (var h = 0; h < WeeklySlot.maxPerWeek; h++) WeeklySlot(weekday: 1, from: h * 60, to: h * 60 + 30)];
+      expect(problem(full, {DateTime.sunday}, 9, 12), WeeklySlotProblem.tooMany);
+    });
+
+    testWidgets('quem oferece um serviço escolhe os dias ao publicar; em coisa não há horários', (tester) async {
+      tallScreen(tester);
+      // As fotos têm outro "Adicionar", por baixo.
+      final confirmAdd = find.widgetWithText(ArahButton, 'Adicionar');
+      final repo = _FakeDemands(detail: DemandDetail(demand: _demand(mine: true, direction: 'Offer')));
+      await tester.pumpWidget(_app(
+        repo,
+        Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showCreateDemandSheet(context, territoryId: 't1', initialDirection: 'Offer'),
+              child: const Text('abrir'),
+            ),
+          ),
+        ),
+      ));
+      await tester.tap(find.text('abrir'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Coisa'));
+      await tester.pumpAndSettle();
+      expect(find.text('Adicionar horário'), findsNothing);
+      await tester.tap(find.text('Serviço'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField).first, 'Aula de violão');
+      await tester.tap(find.text('Doar'));
+      await tester.tap(find.text('Adicionar horário'));
+      await tester.pumpAndSettle();
+      await tester.tap(confirmAdd);
+      await tester.pumpAndSettle();
+      expect(find.text('Escolha pelo menos um dia.'), findsOneWidget);
+      await tester.tap(find.byType(FilterChip).at(1));
+      await tester.tap(find.byType(FilterChip).at(0));
+      await tester.pumpAndSettle();
+      expect(find.text('Escolha pelo menos um dia.'), findsNothing);
+      await tester.tap(confirmAdd);
+      await tester.pumpAndSettle();
+      expect(find.text('segunda-feira, das 09:00 às 12:00'), findsOneWidget);
+
+      await tester.tap(find.text('Publicar oferta'));
+      await tester.pumpAndSettle();
+      expect(repo.createdSlots, [monday, tuesday]);
+    });
+
+    testWidgets('quem publicou tira um horário e salva', (tester) async {
+      tallScreen(tester);
+      final repo = _FakeDemands(
+        detail: DemandDetail(demand: _demand(mine: true, direction: 'Offer', weeklySlots: const [monday, tuesday])),
+      );
+      await tester.pumpWidget(_app(repo, const DemandDetailScreen(demandId: 'd1')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Dias e horários'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Tirar segunda-feira, das 09:00 às 12:00'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Salvar horários'));
+      await tester.pumpAndSettle();
+
+      expect(repo.savedSlots, [tuesday]);
+      expect(find.text('Salvar horários'), findsNothing);
+    });
+
+    testWidgets('o vizinho toca num horário e ele vai no "quando"', (tester) async {
+      tallScreen(tester);
+      final repo = _FakeDemands(detail: DemandDetail(demand: _demand(direction: 'Offer', weeklySlots: const [monday])));
+      await tester.pumpWidget(_app(repo, const DemandDetailScreen(demandId: 'd1')));
+      await tester.pumpAndSettle();
+      expect(find.text('Dias e horários'), findsNothing);
+
+      await tester.enterText(find.widgetWithText(TextField, 'O que você precisa'), 'Aula');
+      await tester.tap(find.widgetWithText(ActionChip, 'segunda-feira, das 09:00 às 12:00'));
+      await tester.tap(find.text('Enviar interesse'));
+      await tester.pumpAndSettle();
+
+      expect(repo.calls, contains('offer:Aula:null:segunda-feira, das 09:00 às 12:00'));
+    });
   });
 }
 

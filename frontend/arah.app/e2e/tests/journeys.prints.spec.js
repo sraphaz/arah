@@ -89,6 +89,11 @@ const openFundContribution = async (page) => {
   await tapLabel('Pôr na caixa')(page);
 };
 
+const openScheduleEditor = async (page) => {
+  await openRoute('/demands/d8')(page);
+  await tapLabel('Dias e horários')(page);
+};
+
 const openDemandFilter = async (page) => {
   await openRoute('/demands')(page);
   await tapLabel('Filtrar')(page);
@@ -209,6 +214,8 @@ const SIGNED_IN_JOURNEYS = [
   { name: '54-entrega-mostrar-onde-estou', setup: mockDeliveries, open: openRoute('/deliveries/e2'), expected: ['Mostrar onde estou', 'Só Dona Marta vê, com esta tela aberta. Desligar apaga.'] },
   { name: '56-loja-numeros', open: openStoreNumbers, expected: ['Este mês'.toUpperCase(), 'Vendas pagas', 'Mês passado: 12'] },
   { name: '57-hospedagem-numeros', open: openRoute('/stays?tab=hosting'), expected: ['Este mês'.toUpperCase(), 'Noites ocupadas', 'Pedidos esperando sua resposta'] },
+  { name: '58-oferta-com-horarios', open: openRoute('/demands/d7'), expected: ['Aula de violão para iniciantes', 'segunda-feira, das 09:00 às 12:00', 'quinta-feira, das 14:00 às 18:00'] },
+  { name: '59-oferta-mudar-horarios', open: openScheduleEditor, expected: ['Quando você atende? (opcional)', 'Adicionar horário', 'Salvar horários'] },
 ];
 
 async function enterTerritory({ context, page, baseURL, setup }) {

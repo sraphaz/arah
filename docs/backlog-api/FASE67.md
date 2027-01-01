@@ -36,7 +36,7 @@ As personas são simulação, não pesquisa. Se um vizinho de verdade contradiss
 | MP-17 | Votação com participação e resumo | 3 | P2 | M | ⏳ junto do quórum da FASE56 |
 | MP-18 | Letra maior e tema claro completo | 3 | P2 | G | ⏳ |
 | MP-19 | Primeiro gesto e perfil acolhedor | 3 | P2 | P | ✅ |
-| MP-20 | Números para quem vende ou hospeda | 3 | P2 | M | 🔄 API pronta; falta a tela |
+| MP-20 | Números para quem vende ou hospeda | 3 | P2 | M | ✅ |
 | MP-21 | Evolução do território no tempo | 3 | P2 | M | ✅ |
 
 ## Decisões do titular (2026-12-26)
@@ -87,3 +87,4 @@ Limite conhecido: os links abrem no navegador. Abrir direto no app instalado dep
 - `GET territories/{id}/my-numbers` devolve `store` (vendas pagas e soma dos produtos; null sem loja) e `stays` (estadias, noites, valor combinado e pedidos esperando resposta; null para quem não hospeda), do mês em curso e do mês passado.
 - A venda conta no mês em que o pedido foi feito. A estadia e o valor combinado contam no mês da chegada; as noites, no mês em que acontecem.
 - Visitas ao anúncio ficam de fora: o Arah não registra quem olhou.
+- No app, o quadro "Este mês" fica em Minha loja e em Hospedagem → Hospedar, com o mês passado embaixo de cada número. Sem porcentagem de alta ou queda: o mês em curso ainda não acabou.

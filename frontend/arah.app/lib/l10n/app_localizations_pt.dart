@@ -2884,6 +2884,35 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get numbersThisMonth => 'Este mês';
+
+  @override
+  String get numbersSales => 'Vendas pagas';
+
+  @override
+  String get numbersSold => 'Soma dos produtos';
+
+  @override
+  String get numbersStays => 'Estadias que começam';
+
+  @override
+  String get numbersNights => 'Noites ocupadas';
+
+  @override
+  String get numbersAgreed => 'Valor combinado';
+
+  @override
+  String get numbersWaitingReply => 'Pedidos esperando sua resposta';
+
+  @override
+  String numbersLastMonth(String value) {
+    return 'Mês passado: ${value}';
+  }
+
+  @override
+  String get numbersError => 'Não foi possível carregar os seus números.';
+
+  @override
   String get storeSalesTitle => 'Vendas';
 
   @override

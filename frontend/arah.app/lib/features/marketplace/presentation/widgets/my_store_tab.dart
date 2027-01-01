@@ -21,6 +21,7 @@ import 'place_picker.dart';
 import 'store_activity_section.dart';
 import '../../../fiscal/presentation/merchant_fiscal_providers.dart';
 import '../../../fiscal/presentation/merchant_fiscal_screen.dart';
+import '../../../numbers/presentation/owner_numbers_section.dart';
 
 /// Minha loja (`StoreScreen` do UI kit): sem loja, o convite para abrir; com
 /// loja, o cabeçalho com o saldo, pagamento, produtos e os dados da loja.
@@ -303,6 +304,10 @@ class _MyStoreTabState extends ConsumerState<MyStoreTab> {
           ),
         ],
       ),
+      if (territoryId != null && territoryId.isNotEmpty) ...[
+        const SizedBox(height: ArahSpace.xl),
+        StoreNumbersSection(territoryId: territoryId),
+      ],
       const SizedBox(height: ArahSpace.xl),
       Row(
         children: [

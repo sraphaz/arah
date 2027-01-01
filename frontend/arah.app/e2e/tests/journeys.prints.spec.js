@@ -67,6 +67,12 @@ const openMyStoreMark = async (page) => {
   await reveal('Produzo aqui')(page);
 };
 
+const openStoreNumbers = async (page) => {
+  await openRoute('/marketplace')(page);
+  await tapLabel('Minha loja')(page);
+  await reveal('Soma dos produtos')(page);
+};
+
 const openNextItemsForm = async (page) => {
   await openRoute('/group-buys/g1')(page);
   await tapAtTheEnd('Mudar os itens da votação')(page);
@@ -200,6 +206,8 @@ const SIGNED_IN_JOURNEYS = [
   { name: '52-compra-coletiva-produto', open: openRoute('/group-buys/g2'), expected: ['Mel de jataí direto do meliponário', 'De Meliponário do Seu Tião'] },
   { name: '53-entrega-onde-esta', setup: mockDeliveries, open: openRoute('/deliveries/e1'), expected: ['Onde está Caio Prado'.toUpperCase(), 'Última posição: agora'] },
   { name: '54-entrega-mostrar-onde-estou', setup: mockDeliveries, open: openRoute('/deliveries/e2'), expected: ['Mostrar onde estou', 'Só Dona Marta vê, com esta tela aberta. Desligar apaga.'] },
+  { name: '56-loja-numeros', open: openStoreNumbers, expected: ['Este mês'.toUpperCase(), 'Vendas pagas', 'Mês passado: 12'] },
+  { name: '57-hospedagem-numeros', open: openRoute('/stays?tab=hosting'), expected: ['Este mês'.toUpperCase(), 'Noites ocupadas', 'Pedidos esperando sua resposta'] },
 ];
 
 async function enterTerritory({ context, page, baseURL, setup }) {

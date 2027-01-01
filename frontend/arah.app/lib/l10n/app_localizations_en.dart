@@ -2876,6 +2876,35 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get numbersThisMonth => 'This month';
+
+  @override
+  String get numbersSales => 'Paid sales';
+
+  @override
+  String get numbersSold => 'Products total';
+
+  @override
+  String get numbersStays => 'Stays starting';
+
+  @override
+  String get numbersNights => 'Nights booked';
+
+  @override
+  String get numbersAgreed => 'Agreed amount';
+
+  @override
+  String get numbersWaitingReply => 'Requests waiting for your reply';
+
+  @override
+  String numbersLastMonth(String value) {
+    return 'Last month: ${value}';
+  }
+
+  @override
+  String get numbersError => 'Could not load your numbers.';
+
+  @override
   String get storeSalesTitle => 'Sales';
 
   @override

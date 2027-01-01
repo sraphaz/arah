@@ -34,7 +34,9 @@ public sealed class OwnerNumbersApiTests
         var mine = await owner.GetFromJsonAsync<OwnerNumbersResponse>(url);
         var theirs = await neighbor.GetFromJsonAsync<OwnerNumbersResponse>(url);
 
-        Assert.Equal(new StoreMonthResponse(1, 30m, "BRL"), mine!.Store!.Current);
+        // Os dois meses juntos: o mês pode virar entre a venda e o pedido.
+        var months = new[] { mine!.Store!.Current, mine.Store.Previous };
+        Assert.Equal(new StoreMonthResponse(1, 30m, "BRL"), Assert.Single(months, m => m.Sales > 0));
         Assert.Null(mine.Stays);
         Assert.Null(theirs!.Store);
         Assert.Null(theirs.Stays);

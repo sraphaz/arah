@@ -29,9 +29,10 @@ public interface IDemandOfferTermsStore
 
     /// <summary>
     /// Troca só os horários; modo e condições ficam como estão. Oferta ainda sem condições guardadas entra como venda
-    /// (sem modo = vender).
+    /// (sem modo = vender). Falso quando a oferta não está mais aberta: nada é gravado, nem se ela fechar (ou a conta
+    /// for excluída) durante a troca.
     /// </summary>
-    Task SetWeeklySlotsAsync(
+    Task<bool> TrySetWeeklySlotsAsync(
         Guid demandId, Guid ownerUserId, IReadOnlyList<WeeklySlot> slots, DateTime createdAtUtc, CancellationToken cancellationToken);
 
     Task<IReadOnlyDictionary<Guid, DemandOfferTerms>> GetManyAsync(IReadOnlyCollection<Guid> demandIds, CancellationToken cancellationToken);

@@ -180,6 +180,8 @@ public sealed class AccountDeletionCommunityTests
 
             demandId = Ok(await demands.CreateAsync(s.Leaving,
                 new CreateDemandInput(s.TerritoryId, DemandKind.Item, "Furadeira", "Por um dia", null, null, null, DemandVisibility.Public), ct)).Id;
+            await sp.GetRequiredService<IDemandOfferTermsStore>().UpsertAsync(new DemandOfferTerms(demandId, s.Leaving, OfferMode.Lend,
+                "Devolver limpa", DateTime.UtcNow, [new WeeklySlot(DayOfWeek.Monday, new TimeOnly(9, 0), new TimeOnly(12, 30))]), ct);
             var neighborDemand = Ok(await demands.CreateAsync(s.Neighbor,
                 new CreateDemandInput(s.TerritoryId, DemandKind.Service, "Pintar muro", "Pequeno", null, null, null, DemandVisibility.Public), ct));
             offerId = Ok(await demands.OfferAsync(s.Leaving, neighborDemand.Id, new CreateOfferInput("Eu pinto", 5000, null), ct)).Id;
@@ -239,6 +241,11 @@ public sealed class AccountDeletionCommunityTests
             Assert.Equal("52998224725", community.GetProperty("receivingAccount").GetProperty("document").GetString());
             Assert.Equal(1, community.GetProperty("demands").GetArrayLength());
             Assert.Equal(1, community.GetProperty("demandOffers").GetArrayLength());
+            var terms = Assert.Single(community.GetProperty("offerTerms").EnumerateArray());
+            Assert.Equal("Devolver limpa", terms.GetProperty("conditions").GetString());
+            var slot = Assert.Single(terms.GetProperty("weeklySlots").EnumerateArray());
+            Assert.Equal(("Monday", "09:00:00", "12:30:00"),
+                (slot.GetProperty("day").GetString(), slot.GetProperty("from").GetString(), slot.GetProperty("to").GetString()));
             Assert.Equal(2, community.GetProperty("groupBuys").GetArrayLength());
             Assert.Equal(1, community.GetProperty("stayListings").GetArrayLength());
             Assert.Equal(-23.76, community.GetProperty("stayListings")[0].GetProperty("latitude").GetDouble());
@@ -267,6 +274,7 @@ public sealed class AccountDeletionCommunityTests
             var demandRepo = sp.GetRequiredService<IDemandRepository>();
             Assert.Equal(DemandStatus.Cancelled, (await demandRepo.GetByIdAsync(demandId, ct))!.Status);
             Assert.Equal(DemandOfferStatus.Withdrawn, (await demandRepo.GetOfferAsync(offerId, ct))!.Status);
+            Assert.Empty(await sp.GetRequiredService<IDemandOfferTermsStore>().ListByOwnerAsync(s.Leaving, ct));
 
             var groupBuyRepo = sp.GetRequiredService<IGroupBuyRepository>();
             Assert.Equal(GroupBuyStatus.Cancelled, (await groupBuyRepo.GetByIdAsync(groupBuyId, ct))!.Status);

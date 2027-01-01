@@ -147,23 +147,45 @@ public sealed class DemandsApiTests
     }
 
     [Fact] // AC-F65-6
+    public async Task WeeklySlots_OutsideTheRules_AreRefused_AndOnlyServiceOffersHaveThem()
+    {
+        using var factory = new ApiFactory();
+        var territoryId = Guid.NewGuid();
+        using var owner = await ResidentAsync(factory, "demands-slots-rules", territoryId);
+        Task<HttpResponseMessage> PublishAsync(string kind, string direction, params WeeklySlotDto[] slots) => owner.PostAsJsonAsync(
+            "api/v1/demands", new CreateDemandRequest(territoryId, kind, "Aula de violão", null, null, null, null, "Public", direction,
+                WeeklySlots: slots));
+        static WeeklySlotDto Monday(string from, string to) => new("Monday", from, to);
+        var fifteen = Enumerable.Range(0, 15).Select(h => Monday($"{h:00}:00", $"{h:00}:30")).ToArray();
+
+        var refused = new[]
+        {
+            await PublishAsync("Item", "Offer", Monday("09:00", "12:00")),
+            await PublishAsync("Service", "Need", Monday("09:00", "12:00")),
+            await PublishAsync("Service", "Offer", Monday("9h", "12:00")),
+            await PublishAsync("Service", "Offer", Monday("12:00", "09:00")),
+            await PublishAsync("Service", "Offer", Monday("09:00", "12:00"), Monday("11:00", "13:00")),
+            await PublishAsync("Service", "Offer", fifteen)
+        };
+        var need = (await (await PublishAsync("Service", "Need")).Content.ReadFromJsonAsync<DemandDetailResponse>())!.Demand;
+        var clearingANeed = await owner.PutAsJsonAsync($"api/v1/demands/{need.Id}/weekly-slots", new SetWeeklySlotsRequest([]));
+
+        Assert.All(refused, r => Assert.Equal(HttpStatusCode.BadRequest, r.StatusCode));
+        Assert.Equal(HttpStatusCode.BadRequest, clearingANeed.StatusCode);
+        Assert.Null((await owner.GetFromJsonAsync<DemandDetailResponse>($"api/v1/demands/{need.Id}"))!.Demand.OfferMode);
+    }
+
+    [Fact] // AC-F65-6
     public async Task ServiceOffer_CarriesItsWeeklySlots_AndOnlyWhoPublishedChangesThem()
     {
         using var factory = new ApiFactory();
         var territoryId = Guid.NewGuid();
         using var owner = await ResidentAsync(factory, "demands-slots-owner", territoryId);
         using var neighbor = await ResidentAsync(factory, "demands-slots-neighbor", territoryId);
-        Task<HttpResponseMessage> PublishAsync(string kind, string direction, params WeeklySlotDto[] slots) => owner.PostAsJsonAsync(
-            "api/v1/demands", new CreateDemandRequest(territoryId, kind, "Aula de violão", null, null, null, null, "Public", direction,
-                WeeklySlots: slots));
         var (tuesday, monday) = (new WeeklySlotDto("Tuesday", "14:00", "18:00"), new WeeklySlotDto("Monday", "09:00", "12:00"));
 
-        var onItem = await PublishAsync("Item", "Offer", monday);
-        var onNeed = await PublishAsync("Service", "Need", monday);
-        var badTime = await PublishAsync("Service", "Offer", new WeeklySlotDto("Monday", "9h", "12:00"));
-        var created = await PublishAsync("Service", "Offer", tuesday, monday);
-
-        Assert.All(new[] { onItem, onNeed, badTime }, r => Assert.Equal(HttpStatusCode.BadRequest, r.StatusCode));
+        var created = await owner.PostAsJsonAsync("api/v1/demands", new CreateDemandRequest(
+            territoryId, "Service", "Aula de violão", null, null, null, null, "Public", "Offer", WeeklySlots: [tuesday, monday]));
         var offer = (await created.Content.ReadFromJsonAsync<DemandDetailResponse>())!.Demand;
         Assert.Equal(new[] { monday, tuesday }, offer.WeeklySlots);
         var list = await neighbor.GetFromJsonAsync<ListDemandsResponse>($"api/v1/demands?territoryId={territoryId}&direction=Offer");

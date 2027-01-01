@@ -6,6 +6,8 @@ namespace Arah.Application.Services.Cooperation;
 /// <summary>Os dias e horários de uma oferta de serviço (FASE65): quem publicou diz quando atende, e quem vê a oferta os vê.</summary>
 public sealed class OfferScheduleService
 {
+    private const string NotAServiceOffer = "Only service offers have weekly slots.";
+
     private readonly DemandService _demands;
     private readonly IDemandOfferTermsStore _terms;
 
@@ -15,11 +17,14 @@ public sealed class OfferScheduleService
         _terms = terms;
     }
 
-    /// <summary>Confere os horários de uma oferta. Só oferta de serviço tem horários.</summary>
+    private static bool HasSchedule(DemandKind kind, DemandDirection direction) =>
+        kind == DemandKind.Service && direction == DemandDirection.Offer;
+
+    /// <summary>Confere os horários de uma publicação nova. Só oferta de serviço tem horários; nas outras, a lista vem vazia.</summary>
     public static CommunityResult<IReadOnlyList<WeeklySlot>> Plan(DemandKind kind, DemandDirection direction, IReadOnlyCollection<WeeklySlot> slots)
     {
-        if (slots.Count > 0 && (kind != DemandKind.Service || direction != DemandDirection.Offer))
-            return CommunityResult<IReadOnlyList<WeeklySlot>>.Fail(CommunityError.Invalid, "Only service offers have weekly slots.");
+        if (slots.Count > 0 && !HasSchedule(kind, direction))
+            return CommunityResult<IReadOnlyList<WeeklySlot>>.Fail(CommunityError.Invalid, NotAServiceOffer);
         var (week, error) = WeeklySlot.PlanWeek(slots);
         return error is null
             ? CommunityResult<IReadOnlyList<WeeklySlot>>.Ok(week)
@@ -35,12 +40,14 @@ public sealed class OfferScheduleService
         var demand = found.Value!.Summary.Demand;
         if (demand.CreatedByUserId != userId)
             return CommunityResult<DemandDetail>.Fail(CommunityError.Forbidden, "Only who published the offer can change its weekly slots.");
+        if (!HasSchedule(demand.Kind, demand.Direction))
+            return CommunityResult<DemandDetail>.Fail(CommunityError.Invalid, NotAServiceOffer);
         var plan = Plan(demand.Kind, demand.Direction, slots);
         if (!plan.IsSuccess) return CommunityResult<DemandDetail>.Fail(plan.Error!.Value, plan.Message!);
-        if (demand.Status != DemandStatus.Active)
-            return CommunityResult<DemandDetail>.Fail(CommunityError.Conflict, "Only an open offer can change its weekly slots.");
-
-        await _terms.SetWeeklySlotsAsync(demandId, userId, plan.Value!, demand.CreatedAtUtc, cancellationToken);
-        return found;
+        var changed = demand.Status == DemandStatus.Active
+            && await _terms.TrySetWeeklySlotsAsync(demandId, userId, plan.Value!, demand.CreatedAtUtc, cancellationToken);
+        return changed
+            ? found
+            : CommunityResult<DemandDetail>.Fail(CommunityError.Conflict, "Only an open offer can change its weekly slots.");
     }
 }

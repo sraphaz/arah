@@ -13,25 +13,16 @@ public sealed class PostgresDemandOfferTermsStore : IDemandOfferTermsStore
 
     public PostgresDemandOfferTermsStore(string connectionString) => _connectionString = connectionString;
 
-    public Task UpsertAsync(DemandOfferTerms terms, CancellationToken cancellationToken) =>
-        WriteAsync(terms, """ "Mode" = EXCLUDED."Mode", "Conditions" = EXCLUDED."Conditions", "WeeklySlots" = EXCLUDED."WeeklySlots" """, cancellationToken);
-
-    public Task SetWeeklySlotsAsync(
-        Guid demandId, Guid ownerUserId, IReadOnlyList<WeeklySlot> slots, DateTime createdAtUtc, CancellationToken cancellationToken) =>
-        WriteAsync(
-            new DemandOfferTerms(demandId, ownerUserId, OfferMode.Sell, null, createdAtUtc, slots),
-            """ "WeeklySlots" = EXCLUDED."WeeklySlots" """,
-            cancellationToken);
-
-    private async Task WriteAsync(DemandOfferTerms terms, string whenItExists, CancellationToken cancellationToken)
+    public async Task UpsertAsync(DemandOfferTerms terms, CancellationToken cancellationToken)
     {
         await using var connection = new NpgsqlConnection(_connectionString);
         await connection.OpenAsync(cancellationToken);
         await using var command = new NpgsqlCommand(
-            $"""
+            """
             INSERT INTO demand_offer_terms ("DemandId", "OwnerUserId", "Mode", "Conditions", "CreatedAtUtc", "WeeklySlots")
             VALUES (@demand, @owner, @mode, @conditions, @created, @slots)
-            ON CONFLICT ("DemandId") DO UPDATE SET {whenItExists};
+            ON CONFLICT ("DemandId") DO UPDATE
+                SET "Mode" = EXCLUDED."Mode", "Conditions" = EXCLUDED."Conditions", "WeeklySlots" = EXCLUDED."WeeklySlots";
             """,
             connection);
         command.Parameters.AddWithValue("demand", terms.DemandId);
@@ -39,10 +30,37 @@ public sealed class PostgresDemandOfferTermsStore : IDemandOfferTermsStore
         command.Parameters.AddWithValue("mode", (short)terms.Mode);
         command.Parameters.AddWithValue("conditions", (object?)terms.Conditions ?? DBNull.Value);
         command.Parameters.AddWithValue("created", DateTime.SpecifyKind(terms.CreatedAtUtc, DateTimeKind.Utc));
-        command.Parameters.AddWithValue(
-            "slots", NpgsqlDbType.Jsonb, terms.WeeklySlots.Count == 0 ? DBNull.Value : JsonSerializer.Serialize(terms.WeeklySlots));
+        command.Parameters.AddWithValue("slots", NpgsqlDbType.Jsonb, SlotsJson(terms.WeeklySlots));
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
+
+    public async Task<bool> TrySetWeeklySlotsAsync(
+        Guid demandId, Guid ownerUserId, IReadOnlyList<WeeklySlot> slots, DateTime createdAtUtc, CancellationToken cancellationToken)
+    {
+        await using var connection = new NpgsqlConnection(_connectionString);
+        await connection.OpenAsync(cancellationToken);
+        // FOR SHARE: cancelar a oferta (a exclusão da conta faz isso antes de apagar as condições) espera esta gravação
+        // ou faz com que ela não encontre a oferta aberta. Nenhum horário sobra de uma conta excluída.
+        await using var command = new NpgsqlCommand(
+            """
+            INSERT INTO demand_offer_terms ("DemandId", "OwnerUserId", "Mode", "Conditions", "CreatedAtUtc", "WeeklySlots")
+            SELECT "Id", "CreatedByUserId", @mode, NULL, @created, @slots
+            FROM demands WHERE "Id" = @demand AND "CreatedByUserId" = @owner AND "Status" = @active
+            FOR SHARE
+            ON CONFLICT ("DemandId") DO UPDATE SET "WeeklySlots" = EXCLUDED."WeeklySlots";
+            """,
+            connection);
+        command.Parameters.AddWithValue("demand", demandId);
+        command.Parameters.AddWithValue("owner", ownerUserId);
+        command.Parameters.AddWithValue("mode", (short)OfferMode.Sell);
+        command.Parameters.AddWithValue("active", (int)DemandStatus.Active);
+        command.Parameters.AddWithValue("created", DateTime.SpecifyKind(createdAtUtc, DateTimeKind.Utc));
+        command.Parameters.AddWithValue("slots", NpgsqlDbType.Jsonb, SlotsJson(slots));
+        return await command.ExecuteNonQueryAsync(cancellationToken) == 1;
+    }
+
+    private static object SlotsJson(IReadOnlyList<WeeklySlot> slots) =>
+        slots.Count == 0 ? DBNull.Value : JsonSerializer.Serialize(slots);
 
     public async Task<IReadOnlyDictionary<Guid, DemandOfferTerms>> GetManyAsync(IReadOnlyCollection<Guid> demandIds, CancellationToken cancellationToken)
     {

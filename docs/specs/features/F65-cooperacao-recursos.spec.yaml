@@ -30,9 +30,9 @@ acceptance:
     status: covered
     covered_by: "FullyQualifiedName~TerritoryInsightsServiceTests.ProjectNeedMatchingAnOffer_IsSuggested_UntilDismissedOrSwitchedOff"
   - id: AC-F65-4
-    then: "exportar dados traz as condições das ofertas da pessoa; excluir a conta apaga as condições e as sugestões dispensadas"
-    status: manual
-    evidence: "backend/Arah.Application/Services/Platform/AccountContentRetirement.cs e CommunityDataExporter.cs (OfferTerms)"
+    then: "exportar dados traz as condições e os horários das ofertas da pessoa; excluir a conta apaga as condições e as sugestões dispensadas"
+    status: covered
+    covered_by: "FullyQualifiedName~AccountDeletionCommunityTests"
   - id: AC-F65-5
     then: "o app mostra o modo da oferta ao publicar (preço só para vender) e no pedido; a Visão do território tem 'Não mostrar' e, para a curadoria, as regras de sugestão"
     status: manual
@@ -41,11 +41,11 @@ acceptance:
     when: "Quando alguém oferece um serviço"
     then: "pode dizer os dias da semana e horários em que atende (até 14, cada um começa antes de terminar e não cruza outro do mesmo dia; 400 fora disso, em item ou em pedido); a lista e o detalhe mostram os horários; só quem publicou os troca ou tira, com a oferta aberta"
     status: covered
-    covered_by: "FullyQualifiedName~DemandsApiTests.ServiceOffer_CarriesItsWeeklySlots_AndOnlyWhoPublishedChangesThem"
+    covered_by: "FullyQualifiedName~DemandsApiTests.ServiceOffer_CarriesItsWeeklySlots_AndOnlyWhoPublishedChangesThem|FullyQualifiedName~DemandsApiTests.WeeklySlots_OutsideTheRules_AreRefused_AndOnlyServiceOffersHaveThem"
 
 harness:
   commands:
-    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~TerritoryInsights|FullyQualifiedName~DemandsApiTests|FullyQualifiedName~WeeklySlotTests|FullyQualifiedName~PostgresDemandOfferTermsTests\""
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~TerritoryInsights|FullyQualifiedName~DemandsApiTests|FullyQualifiedName~WeeklySlotTests|FullyQualifiedName~PostgresDemandOfferTermsTests|FullyQualifiedName~AccountDeletionCommunityTests\""
   agents:
     - backend
     - flutter
@@ -58,6 +58,7 @@ links:
     - "FullyQualifiedName~DemandsApiTests"
     - "FullyQualifiedName~WeeklySlotTests"
     - "FullyQualifiedName~PostgresDemandOfferTermsTests"
+    - "FullyQualifiedName~AccountDeletionCommunityTests"
     - "frontend/arah.app/test/features/insights/territory_insights_test.dart"
 
 guardrails:

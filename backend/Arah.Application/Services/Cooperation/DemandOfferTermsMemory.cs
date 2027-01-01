@@ -15,7 +15,8 @@ public sealed class DemandOfferTermsMemory : IDemandOfferTermsStore
         return Task.CompletedTask;
     }
 
-    public Task SetWeeklySlotsAsync(
+    // Aqui não há pedidos para consultar: quem chama já conferiu que a oferta está aberta.
+    public Task<bool> TrySetWeeklySlotsAsync(
         Guid demandId, Guid ownerUserId, IReadOnlyList<WeeklySlot> slots, DateTime createdAtUtc, CancellationToken cancellationToken)
     {
         lock (_gate)
@@ -25,7 +26,7 @@ public sealed class DemandOfferTermsMemory : IDemandOfferTermsStore
                 : new DemandOfferTerms(demandId, ownerUserId, OfferMode.Sell, null, createdAtUtc, slots);
         }
 
-        return Task.CompletedTask;
+        return Task.FromResult(true);
     }
 
     public Task<IReadOnlyDictionary<Guid, DemandOfferTerms>> GetManyAsync(IReadOnlyCollection<Guid> demandIds, CancellationToken cancellationToken)

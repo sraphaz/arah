@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Soberania da atenção no site institucional (2027-01-01)
+
+- Nova página pública explicando o ciclo de observação, perfilamento e influência comportamental, quinze famílias de práticas e mecanismos de captura da atenção, com fontes públicas.
+- Contrasta o modelo baseado em retenção com os princípios do Arah, distinguindo práticas documentadas, capacidades técnicas e compromissos ainda sujeitos a implementação e auditoria.
+- Acesso pelo menu, rodapé, página inicial, Sobre e sitemap. Não altera coleta de dados nem comportamento do app.
+
 ### Alterado — O app abre mídia privada com o login (#720, parte 1) (2026-12-31)
 
 - Quando a foto vem com o endereço da API (`/api/v1/media/{id}`), o app a busca com o login de quem está usando e não a grava no disco do aparelho. As outras fotos continuam como estão.

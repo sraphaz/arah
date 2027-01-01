@@ -14,6 +14,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Na corrida, o entregador liga "Mostrar onde estou". Começa desligado, envia a cada 15 segundos só com a tela da entrega aberta e o app à vista, e desligar apaga a posição.
 - Quem pediu vê o entregador no mapa e a hora da última posição, do aceite à entrega.
 - O pedido de permissão de localização no iPhone passa a citar as entregas.
+- O site passa a dizer que a localização exata não aparece para ninguém, a não ser que a pessoa escolha mostrar numa entrega.
 - Prints das jornadas: entram os dois lados da corrida (54 telas).
 
 ### Adicionado — Onde está o entregador, na API (FASE21) (2026-12-31)

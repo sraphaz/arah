@@ -6,6 +6,8 @@ import 'package:arah_app/core/providers/territory_provider.dart';
 import 'package:arah_app/features/membership/data/models/membership_info.dart';
 import 'package:arah_app/features/membership/presentation/providers/membership_provider.dart';
 import 'package:arah_app/features/notifications/data/models/notification_item.dart';
+import 'package:arah_app/features/numbers/data/owner_numbers.dart';
+import 'package:arah_app/features/numbers/presentation/owner_numbers_section.dart';
 import 'package:arah_app/features/stays/data/stay.dart';
 import 'package:arah_app/features/stays/data/stays_repository.dart';
 import 'package:arah_app/features/stays/presentation/stay_calendar_section.dart';
@@ -280,6 +282,7 @@ Widget _app(_FakeRepo repo, Widget home, {String role = 'RESIDENT'}) => Provider
         staysRepositoryProvider.overrideWithValue(repo),
         selectedTerritoryIdValueProvider.overrideWithValue('t1'),
         stayTileProvider.overrideWithValue(_LocalTiles()),
+        ownerNumbersProvider.overrideWith((ref, id) async => const OwnerNumbers()),
         territoryDetailProvider.overrideWith((ref, id) async => _territory),
         membershipProvider.overrideWith((ref) => _FakeMembershipNotifier(
               ref,

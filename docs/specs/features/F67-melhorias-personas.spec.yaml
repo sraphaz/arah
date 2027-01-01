@@ -104,6 +104,12 @@ acceptance:
     covered_by: "FullyQualifiedName~OwnerNumbers"
     evidence: "PostgresStoreOrdersTests e PostgresStayRepositoryTests, no passo Testes com Postgres do CI"
 
+  - id: AC-F67-19
+    when: "Quando quem tem loja abre Minha loja, ou quem hospeda abre Hospedar"
+    then: "vê os números deste mês com os do mês passado embaixo; quem não vende nem hospeda não vê o quadro, e uma falha ao carregar é dita na tela"
+    status: covered
+    covered_by: "frontend/arah.app/test/features/numbers/owner_numbers_test.dart"
+
 harness:
   commands:
     - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~TerritoryDataSourceServiceTests|FullyQualifiedName~OwnerNumbers\""
@@ -121,3 +127,4 @@ links:
     - "frontend/arah.app/test/core/links/app_links_test.dart"
     - "frontend/arah.app/test/features/territories/join_territory_screen_test.dart"
     - "frontend/arah.app/test/features/search/search_places_test.dart"
+    - "frontend/arah.app/test/features/numbers/owner_numbers_test.dart"

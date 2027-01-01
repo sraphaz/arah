@@ -8,6 +8,7 @@ import '../../../core/providers/territory_provider.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../membership/presentation/providers/membership_provider.dart';
+import '../../numbers/presentation/owner_numbers_section.dart';
 import '../data/stay.dart';
 import 'stay_listing_sheet.dart';
 import 'stay_request_card.dart';
@@ -286,7 +287,12 @@ class _HostingTab extends ConsumerWidget {
     _listenRefresh(ref, context, stayListingsProvider(key));
     _listenRefresh(ref, context, stayRequestsProvider(key));
 
-    Future<void> refresh() => Future.wait([listingsNotifier.refresh(), requestsNotifier.refresh()]);
+    Future<void> refresh() => Future.wait([
+          listingsNotifier.refresh(),
+          requestsNotifier.refresh(),
+          // O próprio quadro diz quando os números não carregam.
+          ref.refresh(ownerNumbersProvider(territoryId).future).then<void>((_) {}, onError: (_) {}),
+        ]);
 
     final top = [
       ...header,
@@ -303,6 +309,7 @@ class _HostingTab extends ConsumerWidget {
       gap: ArahSpace.md,
       children: [
         ...top,
+        if (listings.items.isNotEmpty) StayNumbersSection(territoryId: territoryId),
         if (listings.items.isNotEmpty || requests.items.isNotEmpty || requests.error != null) ...[
           ArahEyebrow(l10n.stayRequestsReceived),
           if (requests.isLoading && requests.items.isEmpty)

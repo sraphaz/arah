@@ -15,6 +15,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Contrasta o modelo baseado em retenção com os princípios do Arah, distinguindo práticas documentadas, capacidades técnicas e compromissos ainda sujeitos a implementação e auditoria.
 - Acesso pelo menu, rodapé, página inicial, Sobre e sitemap. Não altera coleta de dados nem comportamento do app.
 
+### Adicionado — Números do mês para quem vende ou hospeda, no app (FASE67, MP-20) (2027-01-01)
+
+- Minha loja mostra as vendas pagas do mês e quanto somaram. Hospedagem → Hospedar mostra as estadias que começam no mês, as noites ocupadas, o valor combinado e, quando há, os pedidos que esperam resposta.
+- Embaixo de cada número vem o do mês passado inteiro. Quem não vende nem hospeda não vê o quadro.
+- Prints das jornadas: entram os números da loja e da hospedagem (57 telas).
+
 ### Adicionado — Números do mês para quem vende ou hospeda, na API (FASE67, MP-20) (2027-01-01)
 
 - `GET territories/{id}/my-numbers`: para quem tem loja, os pedidos pagos do mês e a soma dos produtos; para quem hospeda, as estadias que começam no mês, as noites ocupadas, o valor combinado e os pedidos que esperam resposta. Vem junto o mês passado inteiro.

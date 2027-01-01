@@ -96,6 +96,7 @@ async function mockStays(page) {
     const [, id] = /\/stays\/(\w+)$/.exec(url.pathname) ?? [];
     const items = () => {
       if (url.pathname.endsWith('/h2/reviews')) return REVIEWS;
+      if (url.searchParams.get('scope') === 'mine') return [MY_LISTING];
       if (id === 'requests' && url.searchParams.get('role') === 'guest') return [FINISHED_TRIP];
       return id || url.pathname.endsWith('/reviews') ? [] : LISTINGS.filter(inArea(url.searchParams)).filter(inScope(url.searchParams));
     };

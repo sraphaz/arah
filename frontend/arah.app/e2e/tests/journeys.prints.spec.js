@@ -56,7 +56,8 @@ const reveal = (text) => async (page) => {
   await expect(async () => {
     const box = await target.boundingBox({ timeout: 1000 }).catch(() => null);
     const visible = box !== null && box.y + box.height < page.viewportSize().height - 40;
-    if (!visible) await page.mouse.wheel(0, 150);
+    // Cada volta pode esperar 1 s pelo texto: passos curtos não chegam ao fim de uma página longa em 15 s.
+    if (!visible) await page.mouse.wheel(0, 300);
     expect(visible).toBe(true);
   }).toPass({ timeout: 15000 });
 };
@@ -65,6 +66,12 @@ const openMyStoreMark = async (page) => {
   await openRoute('/marketplace')(page);
   await tapLabel('Minha loja')(page);
   await reveal('Produzo aqui')(page);
+};
+
+const openStoreNumbers = async (page) => {
+  await openRoute('/marketplace')(page);
+  await tapLabel('Minha loja')(page);
+  await reveal('Soma dos produtos')(page);
 };
 
 const openNextItemsForm = async (page) => {
@@ -200,6 +207,8 @@ const SIGNED_IN_JOURNEYS = [
   { name: '52-compra-coletiva-produto', open: openRoute('/group-buys/g2'), expected: ['Mel de jataí direto do meliponário', 'De Meliponário do Seu Tião'] },
   { name: '53-entrega-onde-esta', setup: mockDeliveries, open: openRoute('/deliveries/e1'), expected: ['Onde está Caio Prado'.toUpperCase(), 'Última posição: agora'] },
   { name: '54-entrega-mostrar-onde-estou', setup: mockDeliveries, open: openRoute('/deliveries/e2'), expected: ['Mostrar onde estou', 'Só Dona Marta vê, com esta tela aberta. Desligar apaga.'] },
+  { name: '56-loja-numeros', open: openStoreNumbers, expected: ['Este mês'.toUpperCase(), 'Vendas pagas', 'Mês passado: 12'] },
+  { name: '57-hospedagem-numeros', open: openRoute('/stays?tab=hosting'), expected: ['Este mês'.toUpperCase(), 'Noites ocupadas', 'Pedidos esperando sua resposta'] },
 ];
 
 async function enterTerritory({ context, page, baseURL, setup }) {

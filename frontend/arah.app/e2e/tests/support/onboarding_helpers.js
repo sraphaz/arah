@@ -344,6 +344,19 @@ const SHELL_STORE_ITEMS = [
   { id: 'i2', territoryId: 't1', storeId: 'store-1', type: 'Product', title: 'Cocada de forno', pricingType: 'Fixed', priceAmount: 12, currency: 'BRL', status: 'Active' },
 ];
 
+const SHELL_MY_NUMBERS = {
+  month: '2027-01-01',
+  store: {
+    current: { sales: 7, soldAmount: 284.5, currency: 'BRL' },
+    previous: { sales: 12, soldAmount: 530, currency: 'BRL' },
+  },
+  stays: {
+    current: { stays: 2, nights: 9, agreedCents: 81000 },
+    previous: { stays: 3, nights: 11, agreedCents: 99000 },
+    waitingReply: 1,
+  },
+};
+
 const SHELL_SELLER_BALANCE = {
   pendingAmountInCents: 4200,
   readyForPayoutAmountInCents: 15600,
@@ -681,6 +694,11 @@ async function mockShellFeedBff(page) {
 
     if (path.endsWith('/marketplace-v1/items')) {
       await route.fulfill(jsonResponse(SHELL_STORE_ITEMS));
+      return;
+    }
+
+    if (/\/territories\/[^/]+\/my-numbers$/.test(path)) {
+      await route.fulfill(jsonResponse(SHELL_MY_NUMBERS));
       return;
     }
 

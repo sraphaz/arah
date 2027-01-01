@@ -5482,6 +5482,60 @@ abstract class AppLocalizations {
   /// **'{average} · 1 avaliação'**
   String ratingSummaryOne(String average);
 
+  /// No description provided for @numbersThisMonth.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este mês'**
+  String get numbersThisMonth;
+
+  /// No description provided for @numbersSales.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vendas pagas'**
+  String get numbersSales;
+
+  /// No description provided for @numbersSold.
+  ///
+  /// In pt, this message translates to:
+  /// **'Soma dos produtos'**
+  String get numbersSold;
+
+  /// No description provided for @numbersStays.
+  ///
+  /// In pt, this message translates to:
+  /// **'Estadias que começam'**
+  String get numbersStays;
+
+  /// No description provided for @numbersNights.
+  ///
+  /// In pt, this message translates to:
+  /// **'Noites ocupadas'**
+  String get numbersNights;
+
+  /// No description provided for @numbersAgreed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Valor combinado'**
+  String get numbersAgreed;
+
+  /// No description provided for @numbersWaitingReply.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedidos esperando sua resposta'**
+  String get numbersWaitingReply;
+
+  /// No description provided for @numbersLastMonth.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mês passado: {value}'**
+  String numbersLastMonth(String value);
+
+  /// No description provided for @numbersError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar os seus números.'**
+  String get numbersError;
+
   /// No description provided for @storeSalesTitle.
   ///
   /// In pt, this message translates to:

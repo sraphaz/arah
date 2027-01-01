@@ -31,6 +31,7 @@ public interface IFeedJourneyService
 
     Task<PostCommentsJourneyResponse?> GetPostCommentsAsync(
         Guid territoryId,
+        Guid? userId,
         Guid postId,
         int pageNumber,
         int pageSize,

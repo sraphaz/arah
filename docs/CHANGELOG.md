@@ -15,6 +15,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Contrasta o modelo baseado em retenção com os princípios do Arah, distinguindo práticas documentadas, capacidades técnicas e compromissos ainda sujeitos a implementação e auditoria.
 - Acesso pelo menu, rodapé, página inicial, Sobre e sitemap. Não altera coleta de dados nem comportamento do app.
 
+### Segurança — Post aberto pelo link segue as regras do feed (2027-01-01)
+
+- `feed/post-detail` e `feed/post-comments` respondem 404 a quem não veria o post no feed: post só para moradores, oculto ou recusado pela moderação, ou de quem a pessoa bloqueou. Antes, bastava ter o id.
+- Quem escreveu o post sempre o abre.
+
 ### Segurança — Fotos privadas só abrem para quem pode ver (#720, parte 2) (2027-01-01)
 
 - Fotos do chat, de posts só para moradores e de ofertas num pedido vêm com o endereço da API (`/api/v1/media/{id}`) em vez do link do armazenamento, que abria para quem o tivesse. Quem sai da conversa ou deixa de ser morador não abre mais a foto.

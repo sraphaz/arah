@@ -241,7 +241,7 @@ public sealed class FeedJourneyController : ControllerBase
     }
 
     /// <summary>
-    /// Lista comentários de um post do território (paginado, mais recentes primeiro).
+    /// Lista comentários de um post do território (paginado, mais recentes primeiro). 404 para quem não vê o post no feed.
     /// </summary>
     [HttpGet("post-comments")]
     [EnableRateLimiting("feed")]
@@ -270,6 +270,7 @@ public sealed class FeedJourneyController : ControllerBase
         pageSize = Math.Clamp(pageSize, 1, 100);
         var response = await _feedJourneyService.GetPostCommentsAsync(
             territoryId,
+            userContext.User?.Id,
             postId,
             pageNumber,
             pageSize,
@@ -284,7 +285,7 @@ public sealed class FeedJourneyController : ControllerBase
     }
 
     /// <summary>
-    /// Detalhe de um único post (mesmo formato de item do feed). Usado por deep-links (ex.: pin de post no mapa).
+    /// Detalhe de um único post (mesmo formato de item do feed). 404 para quem não o vê no feed. Usado por deep-links (ex.: pin de post no mapa).
     /// </summary>
     [HttpGet("post-detail")]
     [EnableRateLimiting("feed")]

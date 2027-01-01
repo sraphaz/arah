@@ -184,6 +184,12 @@ public sealed class InProcessFeedJourneyBackend : IFeedJourneyBackend
         return post is null ? null : ToBackendPost(post);
     }
 
+    public async Task<BackendFeedPost?> GetVisiblePostAsync(Guid postId, Guid? userId, CancellationToken cancellationToken = default)
+    {
+        var post = await _feedService.GetVisiblePostAsync(postId, userId, cancellationToken);
+        return post is null ? null : ToBackendPost(post);
+    }
+
     public async Task<bool> DeletePostAsync(
         Guid territoryId,
         Guid postId,

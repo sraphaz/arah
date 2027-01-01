@@ -155,12 +155,12 @@ public sealed class FeedJourneyServiceTests
     public async Task GetPostCommentsAsync_ReturnsNull_WhenPostNotInTerritory()
     {
         var backend = new Mock<IFeedJourneyBackend>();
-        backend.Setup(x => x.GetPostAsync(PostId, It.IsAny<CancellationToken>()))
+        backend.Setup(x => x.GetVisiblePostAsync(PostId, UserId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new BackendFeedPost(PostId, TerritoryId, UserId, "T", "C", "POST", "PUBLIC", "PUBLISHED",
                 null, null, null, DateTime.UtcNow, null));
 
         var service = CreateService(backend);
-        var result = await service.GetPostCommentsAsync(Guid.NewGuid(), PostId, 1, 20);
+        var result = await service.GetPostCommentsAsync(Guid.NewGuid(), UserId, PostId, 1, 20);
 
         Assert.Null(result);
     }
@@ -170,7 +170,7 @@ public sealed class FeedJourneyServiceTests
     {
         var backend = new Mock<IFeedJourneyBackend>();
         var commentId = Guid.Parse("44444444-4444-4444-4444-444444444444");
-        backend.Setup(x => x.GetPostAsync(PostId, It.IsAny<CancellationToken>()))
+        backend.Setup(x => x.GetVisiblePostAsync(PostId, UserId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new BackendFeedPost(PostId, TerritoryId, UserId, "T", "C", "POST", "PUBLIC", "PUBLISHED",
                 null, null, null, DateTime.UtcNow, null));
         backend.Setup(x => x.ListCommentsPagedAsync(TerritoryId, PostId, 1, 20, It.IsAny<CancellationToken>()))
@@ -184,7 +184,7 @@ public sealed class FeedJourneyServiceTests
             .ReturnsAsync(new List<BackendUserInfo> { new(UserId, "Autor", null) });
 
         var service = CreateService(backend);
-        var result = await service.GetPostCommentsAsync(TerritoryId, PostId, 1, 20);
+        var result = await service.GetPostCommentsAsync(TerritoryId, UserId, PostId, 1, 20);
 
         Assert.NotNull(result);
         Assert.Single(result.Items);
@@ -271,7 +271,7 @@ public sealed class FeedJourneyServiceTests
     public async Task GetPostDetailAsync_ReturnsItem_WhenBackendReturnsData()
     {
         var backend = new Mock<IFeedJourneyBackend>();
-        backend.Setup(x => x.GetPostAsync(PostId, It.IsAny<CancellationToken>()))
+        backend.Setup(x => x.GetVisiblePostAsync(PostId, UserId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new BackendFeedPost(PostId, TerritoryId, UserId, "Título", "Conteúdo", "POST", "PUBLIC", "PUBLISHED",
                 null, null, null, DateTime.UtcNow, null));
         backend.Setup(x => x.GetCountsByPostIdsAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
@@ -298,7 +298,7 @@ public sealed class FeedJourneyServiceTests
     {
         var otherTerritory = Guid.Parse("99999999-9999-9999-9999-999999999999");
         var backend = new Mock<IFeedJourneyBackend>();
-        backend.Setup(x => x.GetPostAsync(PostId, It.IsAny<CancellationToken>()))
+        backend.Setup(x => x.GetVisiblePostAsync(PostId, UserId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new BackendFeedPost(PostId, otherTerritory, UserId, "T", "C", "POST", "PUBLIC", "PUBLISHED",
                 null, null, null, DateTime.UtcNow, null));
 
@@ -312,7 +312,7 @@ public sealed class FeedJourneyServiceTests
     public async Task GetPostDetailAsync_ReturnsNull_WhenPostNotFound()
     {
         var backend = new Mock<IFeedJourneyBackend>();
-        backend.Setup(x => x.GetPostAsync(PostId, It.IsAny<CancellationToken>())).ReturnsAsync((BackendFeedPost?)null);
+        backend.Setup(x => x.GetVisiblePostAsync(PostId, UserId, It.IsAny<CancellationToken>())).ReturnsAsync((BackendFeedPost?)null);
 
         var service = CreateService(backend);
         var item = await service.GetPostDetailAsync(TerritoryId, UserId, PostId);

@@ -1,5 +1,5 @@
 id: SEC-auditoria-2026-12
-version: "1.0.1"
+version: "1.1.0"
 title: "Correções da auditoria de integridade e segurança (dez/2026)"
 owner: backend
 status: active
@@ -55,6 +55,11 @@ acceptance:
     then: "webhooks de assinatura recusam fora de desenvolvimento quando não há segredo; Mercado Pago no formato ts/v1"
     status: covered
     covered_by: "FullyQualifiedName~SubscriptionWebhookSignatureTests"
+  - id: AC-SEC-M8
+    when: "Quando alguém abre um post ou os comentários dele pelo id (link, pino no mapa, aviso)"
+    then: "valem as regras do feed (só moradores, moderação, bloqueios); quem não vê o post no feed recebe 404; quem escreveu sempre abre"
+    status: covered
+    covered_by: "FullyQualifiedName~PostByLinkApiTests"
   - id: AC-SEC-B1
     then: "métricas de cache só para a administração do sistema"
     status: covered
@@ -83,7 +88,7 @@ acceptance:
 harness:
   commands:
     # Só os testes citados nos critérios; a suíte inteira já roda no CI (build-test).
-    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~ModerationCaseServiceTests|FullyQualifiedName~TerritoryFoundingServiceTests|FullyQualifiedName~RateLimitPartitionTests|FullyQualifiedName~TwoFactorChallengeTests|FullyQualifiedName~ApiScenariosTests|FullyQualifiedName~TerritoryEntryServiceTests|FullyQualifiedName~NeighborhoodQuotaTests|FullyQualifiedName~NominatimGateTests|FullyQualifiedName~MediaAccessTests|FullyQualifiedName~MediaControllerTests|FullyQualifiedName~EmailConfirmationTests|FullyQualifiedName~SubscriptionWebhookSignatureTests|FullyQualifiedName~CacheMetricsController|FullyQualifiedName~MediaStorageConfigIntegrationTests|FullyQualifiedName~SessionRevocationTests|FullyQualifiedName~MediaContentSniffingTests|FullyQualifiedName~ChatGroupParticipantsTests\""
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~ModerationCaseServiceTests|FullyQualifiedName~TerritoryFoundingServiceTests|FullyQualifiedName~RateLimitPartitionTests|FullyQualifiedName~TwoFactorChallengeTests|FullyQualifiedName~ApiScenariosTests|FullyQualifiedName~TerritoryEntryServiceTests|FullyQualifiedName~NeighborhoodQuotaTests|FullyQualifiedName~NominatimGateTests|FullyQualifiedName~MediaAccessTests|FullyQualifiedName~MediaControllerTests|FullyQualifiedName~PostByLinkApiTests|FullyQualifiedName~EmailConfirmationTests|FullyQualifiedName~SubscriptionWebhookSignatureTests|FullyQualifiedName~CacheMetricsController|FullyQualifiedName~MediaStorageConfigIntegrationTests|FullyQualifiedName~SessionRevocationTests|FullyQualifiedName~MediaContentSniffingTests|FullyQualifiedName~ChatGroupParticipantsTests\""
     - "dotnet test backend/Tests/Arah.Tests.Modules.Moderation/Arah.Tests.Modules.Moderation.csproj --configuration Release"
   agents:
     - backend

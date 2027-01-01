@@ -10,11 +10,13 @@ import '../../safety/presentation/widgets/safety_sheets.dart';
 import '../../media/presentation/media_draft.dart';
 import '../../media/presentation/media_widgets.dart';
 import '../data/demand.dart';
+import '../data/weekly_slot.dart';
 import 'demand_counter_sheet.dart';
 import 'demand_labels.dart';
 import 'demands_providers.dart';
 import 'trade_matches_section.dart';
 import 'trades_screen.dart' show TradeWantsLine;
+import 'weekly_slots.dart';
 
 /// Quantas fotos cabem numa oferta (o mesmo limite da API).
 const int kMaxOfferPhotos = 3;
@@ -168,6 +170,21 @@ class _DemandDetailScreenState extends ConsumerState<DemandDetailScreen> {
                             onSave: (draft) => repo.saveMedia(demand.id, draft),
                           ),
                 ),
+              if (demand.isOpen && demand.hasSchedule)
+                ArahButton(
+                  label: l10n.weeklySlotsEdit,
+                  symbol: 'schedule',
+                  kind: ArahButtonKind.secondary,
+                  size: ArahButtonSize.sm,
+                  expand: true,
+                  onPressed: _busy
+                      ? null
+                      : () => showEditWeeklySlotsSheet(
+                            context,
+                            initial: demand.weeklySlots,
+                            onSave: (slots) => repo.setWeeklySlots(demand.id, slots),
+                          ),
+                ),
               if (demand.status == 'Active' || demand.status == 'Accepted')
                 ArahButton(
                   label: demand.isTrade
@@ -295,6 +312,7 @@ class _DemandDetailScreenState extends ConsumerState<DemandDetailScreen> {
                   interest: demand.isOffer,
                   trade: demand.isTrade,
                   photos: _offerPhotos,
+                  slots: demand.weeklySlots,
                   onSend: (message, priceCents, availability) => _sendOffer(demand, message, priceCents, availability),
                 )
               else
@@ -402,6 +420,17 @@ class _DemandHeader extends StatelessWidget {
               ),
             ),
           ],
+          if (demand.weeklySlots.isNotEmpty) ...[
+            const SizedBox(height: ArahSpace.sm),
+            ArahNotice(
+              symbol: 'schedule',
+              tone: ArahTone.water,
+              child: Text(
+                [for (final slot in demand.weeklySlots) weeklySlotLabel(context, slot)].join('\n'),
+                style: context.type.bodySm,
+              ),
+            ),
+          ],
           if (demand.description.isNotEmpty) ...[
             const SizedBox(height: ArahSpace.md),
             Text(demand.description, style: context.type.body),
@@ -490,6 +519,7 @@ class _OfferForm extends StatefulWidget {
     required this.onSend,
     this.interest = false,
     this.trade = false,
+    this.slots = const [],
   });
 
   final bool busy;
@@ -500,6 +530,9 @@ class _OfferForm extends StatefulWidget {
 
   /// Proposta de troca: o que a pessoa dá em troca, sem preço.
   final bool trade;
+
+  /// Os horários da oferta: tocar num deles preenche o "quando".
+  final List<WeeklySlot> slots;
   final Future<void> Function(String message, int? priceCents, String? availability) onSend;
 
   @override
@@ -552,6 +585,21 @@ class _OfferFormState extends State<_OfferForm> {
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(labelText: l10n.demandOfferPriceLabel, prefixText: 'R\$ '),
             ),
+          if (widget.slots.isNotEmpty) ...[
+            Text(l10n.weeklySlotsPick, style: context.type.label),
+            const SizedBox(height: ArahSpace.xs),
+            Wrap(
+              spacing: ArahSpace.xs,
+              runSpacing: ArahSpace.xs,
+              children: [
+                for (final label in widget.slots.map((slot) => weeklySlotLabel(context, slot)))
+                  ActionChip(
+                    label: Text(label),
+                    onPressed: widget.busy ? null : () => _availability.text = label,
+                  ),
+              ],
+            ),
+          ],
           TextField(
             controller: _availability,
             enabled: !widget.busy,

@@ -6,10 +6,12 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/demand.dart';
+import '../data/weekly_slot.dart';
 import '../../media/presentation/media_draft.dart';
 import '../../media/presentation/media_widgets.dart';
 import 'demand_labels.dart';
 import 'demands_providers.dart';
+import 'weekly_slots.dart';
 
 /// Abre o formulário de novo pedido; devolve o pedido criado (ou null).
 Future<DemandDetail?> showCreateDemandSheet(
@@ -54,6 +56,9 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
   /// Em ofertas (Onda 3): como fica disponível. Só vender tem preço. Começa sem escolha: "Oferecer
   /// algo" também é doar e emprestar, então a pessoa diz qual é.
   String? _offerMode;
+
+  /// Em oferta de serviço: dias e horários em que atende.
+  List<WeeklySlot> _weeklySlots = const [];
   final _media = MediaDraft();
   String _kind = 'Service';
 
@@ -78,6 +83,8 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
   }
 
   bool get _asksDeadline => _direction == 'Need';
+
+  bool get _asksSchedule => _direction == 'Offer' && _kind == 'Service';
 
   Future<void> _pickNeededBy() async {
     final now = DateTime.now();
@@ -130,6 +137,7 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
             wants: widget.trade ? _wants.text.trim() : null,
             offerMode: _direction == 'Offer' ? _offerMode : null,
             conditions: _direction == 'Offer' ? _conditions.text : null,
+            weeklySlots: _asksSchedule ? _weeklySlots : const [],
           );
       // As fotos sobem depois do pedido criado; se falharem, o pedido fica e a pessoa é avisada.
       var mediaFailed = false;
@@ -274,6 +282,14 @@ class _CreateDemandSheetState extends ConsumerState<CreateDemandSheet> {
                   prefixText: 'R\$ ',
                 ),
               ),
+            if (_asksSchedule) ...[
+              const SizedBox(height: ArahSpace.md),
+              WeeklySlotsField(
+                slots: _weeklySlots,
+                enabled: !_saving,
+                onChanged: (slots) => setState(() => _weeklySlots = slots),
+              ),
+            ],
             if (_asksDeadline) ...[
               const SizedBox(height: ArahSpace.md),
               ArahListItem(

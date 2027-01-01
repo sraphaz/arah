@@ -51,7 +51,21 @@ const MATCHES = [
   { fit: 'GivesWhatIWant', trade: demand('d6', 'Joana Prado', { direction: 'Trade', kind: 'Item', title: 'Ovos caipiras', wants: 'ferramentas de jardim' }) },
 ];
 
-const DETAILS = { d1: { demand: DEMANDS[0], offers: [] }, d3: MY_DEMAND, d4: { demand: MY_TRADE, offers: [] } };
+// Serviços com dias e horários: o de uma vizinha e o meu.
+const WEEKLY_SLOTS = [
+  { day: 'Monday', from: '09:00', to: '12:00' },
+  { day: 'Thursday', from: '14:00', to: '18:00' },
+];
+const serviceOffer = (id, displayName, fields) =>
+  ({ demand: demand(id, displayName, { direction: 'Offer', kind: 'Service', weeklySlots: WEEKLY_SLOTS, ...fields }), offers: [] });
+const GUITAR_LESSONS = serviceOffer('d7', 'Joana Prado', {
+  title: 'Aula de violão para iniciantes', description: 'Uma hora, na varanda de casa.', budgetCents: 4000, offerMode: 'Sell',
+});
+const MY_TUTORING = serviceOffer('d8', 'Ana Ribeiro', {
+  title: 'Reforço de leitura', description: 'Para crianças da vizinhança.', offerMode: 'Donate', isMine: true,
+});
+
+const DETAILS = { d7: GUITAR_LESSONS, d8: MY_TUTORING, d1: { demand: DEMANDS[0], offers: [] }, d3: MY_DEMAND, d4: { demand: MY_TRADE, offers: [] } };
 
 async function mockDemands(page) {
   await page.route('**/api/v2/journeys/demands**', (route) => {

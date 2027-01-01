@@ -1,4 +1,5 @@
 import '../../media/data/media_item.dart';
+import 'weekly_slot.dart';
 
 /// Busca nos pedidos abertos: categoria (nome igual, sem diferenciar maiúsculas), valor máximo em centavos e
 /// prazo nos próximos dias.
@@ -31,6 +32,7 @@ class Demand {
     this.wants,
     this.offerMode,
     this.conditions,
+    this.weeklySlots = const [],
   });
 
   /// Em trocas: o que a pessoa quer em troca.
@@ -41,6 +43,9 @@ class Demand {
 
   /// Em ofertas: condições de uso (devolver em 3 dias, retirar no local...).
   final String? conditions;
+
+  /// Em ofertas de serviço: os dias e horários em que a pessoa atende.
+  final List<WeeklySlot> weeklySlots;
 
   final String id;
   final String territoryId;
@@ -80,6 +85,9 @@ class Demand {
   bool get isService => kind == 'Service';
   bool get isOffer => direction == 'Offer';
   bool get isTrade => direction == 'Trade';
+
+  /// Só oferta de serviço tem dias e horários.
+  bool get hasSchedule => isService && isOffer;
   bool get isOpen => status == 'Active';
 
   static Demand? fromJson(Object? json) {
@@ -110,6 +118,7 @@ class Demand {
       wants: _text(json['wants']),
       offerMode: _text(json['offerMode']),
       conditions: _text(json['conditions']),
+      weeklySlots: WeeklySlot.listFrom(json['weeklySlots']),
     );
   }
 }

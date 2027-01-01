@@ -1,6 +1,7 @@
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/bff_client.dart';
 import 'demand.dart';
+import 'weekly_slot.dart';
 
 /// Demandas e ofertas (jornada `demands` do BFF → api/v1/demands).
 class DemandsRepository {
@@ -56,6 +57,7 @@ class DemandsRepository {
     String? wants,
     String? offerMode,
     String? conditions,
+    List<WeeklySlot> weeklySlots = const [],
   }) async {
     final response = await _client.post(_journey, '', body: {
       'territoryId': territoryId,
@@ -70,6 +72,16 @@ class DemandsRepository {
       if (wants != null && wants.trim().isNotEmpty) 'wants': wants.trim(),
       if (offerMode != null) 'offerMode': offerMode,
       if (conditions != null && conditions.trim().isNotEmpty) 'conditions': conditions.trim(),
+      if (weeklySlots.isNotEmpty) 'weeklySlots': [for (final slot in weeklySlots) slot.toJson()],
+    });
+    _ensure(response.statusCode);
+    return _detail(response.data, response.statusCode);
+  }
+
+  /// PUT demands/{id}/weekly-slots — troca os dias e horários da oferta de serviço; lista vazia tira todos.
+  Future<DemandDetail> setWeeklySlots(String demandId, List<WeeklySlot> slots) async {
+    final response = await _client.put(_journey, '${Uri.encodeComponent(demandId)}/weekly-slots', body: {
+      'slots': [for (final slot in slots) slot.toJson()],
     });
     _ensure(response.statusCode);
     return _detail(response.data, response.statusCode);

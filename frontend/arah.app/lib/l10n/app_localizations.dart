@@ -15122,6 +15122,108 @@ abstract class AppLocalizations {
   /// **'Compartilhar'**
   String get offerModeShare;
 
+  /// No description provided for @weeklySlotAdd.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar horário'**
+  String get weeklySlotAdd;
+
+  /// No description provided for @weeklySlotAddConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar'**
+  String get weeklySlotAddConfirm;
+
+  /// No description provided for @weeklySlotDays.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em que dias?'**
+  String get weeklySlotDays;
+
+  /// No description provided for @weeklySlotEndsBeforeStart.
+  ///
+  /// In pt, this message translates to:
+  /// **'O fim precisa vir depois do começo.'**
+  String get weeklySlotEndsBeforeStart;
+
+  /// No description provided for @weeklySlotFrom.
+  ///
+  /// In pt, this message translates to:
+  /// **'Das'**
+  String get weeklySlotFrom;
+
+  /// No description provided for @weeklySlotLine.
+  ///
+  /// In pt, this message translates to:
+  /// **'{day}, das {from} às {to}'**
+  String weeklySlotLine(String day, String from, String to);
+
+  /// No description provided for @weeklySlotNoDay.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha pelo menos um dia.'**
+  String get weeklySlotNoDay;
+
+  /// No description provided for @weeklySlotOverlap.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esse horário cruza com outro do mesmo dia.'**
+  String get weeklySlotOverlap;
+
+  /// No description provided for @weeklySlotRemove.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar {slot}'**
+  String weeklySlotRemove(String slot);
+
+  /// No description provided for @weeklySlotTo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Às'**
+  String get weeklySlotTo;
+
+  /// No description provided for @weeklySlotTooMany.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cabem até {max} horários por semana.'**
+  String weeklySlotTooMany(String max);
+
+  /// No description provided for @weeklySlotsEdit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dias e horários'**
+  String get weeklySlotsEdit;
+
+  /// No description provided for @weeklySlotsHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem vê a oferta vê os horários. O dia certo vocês combinam.'**
+  String get weeklySlotsHelp;
+
+  /// No description provided for @weeklySlotsPick.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque num horário para preencher quando:'**
+  String get weeklySlotsPick;
+
+  /// No description provided for @weeklySlotsQuestion.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quando você atende? (opcional)'**
+  String get weeklySlotsQuestion;
+
+  /// No description provided for @weeklySlotsSave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar horários'**
+  String get weeklySlotsSave;
+
+  /// No description provided for @weeklySlotsSaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horários salvos.'**
+  String get weeklySlotsSaved;
+
   /// No description provided for @feeLayersSplit.
   ///
   /// In pt, this message translates to:

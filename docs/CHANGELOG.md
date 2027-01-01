@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Dias e horários nas ofertas de serviço, no app (FASE65) (2027-01-01)
+
+- Ao oferecer um serviço, a pessoa escolhe os dias e horários em que atende: marca vários dias de uma vez e tira o que não quer. Depois, "Dias e horários" na oferta muda ou tira tudo.
+- Quem vê a oferta vê os horários. Ao dizer que tem interesse, tocar num horário preenche o "quando".
+- Prints das jornadas: entram a oferta com horários e a tela de mudá-los (59 telas).
+
 ### Adicionado — Dias e horários nas ofertas de serviço, na API (FASE65) (2027-01-01)
 
 - Quem oferece um serviço pode dizer em que dias da semana e horários atende (`weeklySlots`, até 14, sem cruzar no mesmo dia). A lista e o detalhe mostram os horários a quem vê a oferta.

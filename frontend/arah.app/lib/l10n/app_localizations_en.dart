@@ -8207,6 +8207,63 @@ class AppLocalizationsEn extends AppLocalizations {
   String get offerModeShare => 'Share';
 
   @override
+  String get weeklySlotAdd => 'Add a time';
+
+  @override
+  String get weeklySlotAddConfirm => 'Add';
+
+  @override
+  String get weeklySlotDays => 'Which days?';
+
+  @override
+  String get weeklySlotEndsBeforeStart => 'The end must come after the start.';
+
+  @override
+  String get weeklySlotFrom => 'From';
+
+  @override
+  String weeklySlotLine(String day, String from, String to) {
+    return '${day}, ${from} to ${to}';
+  }
+
+  @override
+  String get weeklySlotNoDay => 'Choose at least one day.';
+
+  @override
+  String get weeklySlotOverlap => 'This time overlaps another one on the same day.';
+
+  @override
+  String weeklySlotRemove(String slot) {
+    return 'Remove ${slot}';
+  }
+
+  @override
+  String get weeklySlotTo => 'To';
+
+  @override
+  String weeklySlotTooMany(String max) {
+    return 'Up to ${max} times a week.';
+  }
+
+  @override
+  String get weeklySlotsEdit => 'Days and times';
+
+  @override
+  String get weeklySlotsHelp => 'Anyone who sees the offer sees these times. You agree on the day together.';
+
+  @override
+  String get weeklySlotsPick => 'Tap a time to fill in when:';
+
+  @override
+  String get weeklySlotsQuestion => 'When are you available? (optional)';
+
+  @override
+  String get weeklySlotsSave => 'Save times';
+
+  @override
+  String get weeklySlotsSaved => 'Times saved.';
+
+  @override
   String feeLayersSplit(String platform, String territory) {
     return 'Of each sale, ${platform}% goes to Arah (the same in every territory) and ${territory}% goes to the territory fund.';
   }

@@ -65,6 +65,15 @@ public sealed class PostgresCheckoutRepository : ICheckoutRepository
         return records.Select(r => r.ToDomain()).ToList();
     }
 
+    public async Task<IReadOnlyList<Checkout>> ListPaidByStoreAsync(
+        Guid storeId, DateTime fromUtc, DateTime toUtc, CancellationToken cancellationToken)
+    {
+        var records = await _dbContext.Checkouts.AsNoTracking()
+            .Where(c => c.StoreId == storeId && c.Status == CheckoutStatus.Paid && c.CreatedAtUtc >= fromUtc && c.CreatedAtUtc < toUtc)
+            .ToListAsync(cancellationToken);
+        return records.Select(r => r.ToDomain()).ToList();
+    }
+
     public async Task<bool> TryTransitionAsync(Guid checkoutId, IReadOnlyCollection<CheckoutStatus> from, CheckoutStatus to,
         string? gatewayPaymentId, DateTime atUtc, CancellationToken cancellationToken)
     {

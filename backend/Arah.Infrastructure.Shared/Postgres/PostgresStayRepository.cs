@@ -267,6 +267,22 @@ public sealed class PostgresStayRepository : IStayRepository
         return records.Select(r => r.ToDomain()).ToList();
     }
 
+    public async Task<IReadOnlyList<StayRequest>> ListHostAcceptedAsync(
+        Guid territoryId, Guid hostUserId, DateOnly from, DateOnly to, CancellationToken cancellationToken)
+    {
+        var records = await _dbContext.StayRequests.AsNoTracking()
+            .Where(r => r.TerritoryId == territoryId && r.HostUserId == hostUserId &&
+                        r.Status == StayRequestStatus.Accepted && r.CheckIn < to && r.CheckOut > from)
+            .ToListAsync(cancellationToken);
+        return records.Select(r => r.ToDomain()).ToList();
+    }
+
+    public Task<int> CountHostPendingAsync(Guid territoryId, Guid hostUserId, DateOnly fromDate, CancellationToken cancellationToken) =>
+        _dbContext.StayRequests.CountAsync(
+            r => r.TerritoryId == territoryId && r.HostUserId == hostUserId &&
+                 r.Status == StayRequestStatus.Pending && r.CheckIn >= fromDate,
+            cancellationToken);
+
     public Task<StayChange> TryCreateRequestAsync(
         StayRequest request,
         Func<StayRequest, OutboxMessage?> buildNotification,

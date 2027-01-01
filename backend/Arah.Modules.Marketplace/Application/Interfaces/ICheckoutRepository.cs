@@ -13,6 +13,9 @@ public interface ICheckoutRepository
     /// <summary>Pedidos feitos a uma loja (LGPD: encerrar e exportar as vendas de quem exclui a conta).</summary>
     Task<IReadOnlyList<Checkout>> ListByStoreAsync(Guid storeId, CancellationToken cancellationToken);
 
+    /// <summary>Pedidos da loja feitos entre <paramref name="fromUtc"/> e <paramref name="toUtc"/> (sem ele) e que estão pagos.</summary>
+    Task<IReadOnlyList<Checkout>> ListPaidByStoreAsync(Guid storeId, DateTime fromUtc, DateTime toUtc, CancellationToken cancellationToken);
+
     /// <summary>
     /// Muda o status só se o pedido ainda estiver num dos <paramref name="from"/> (grava na hora). Evita que
     /// confirmar o pagamento e cancelar o pedido, ao mesmo tempo, sobrescrevam um ao outro.

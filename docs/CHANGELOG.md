@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Alterado — Sua atenção: comunicação institucional simplificada (2027-01-01)
+
+- Página Sua atenção em cinco blocos, com menos de 350 palavras e linguagem acessível, integrada à home, Sobre, Vender e Instituições.
+- Fundamentação, quinze famílias de práticas, fontes e limites dos compromissos preservados em [SOBERANIA_DA_ATENCAO](governance/SOBERANIA_DA_ATENCAO.md).
+- Mesma URL pública, menu e rodapé atualizados; nenhuma mudança no tratamento de dados ou no app.
+
 ### Adicionado — Soberania da atenção no site institucional (2027-01-01)
 
 - Nova página pública explicando o ciclo de observação, perfilamento e influência comportamental, quinze famílias de práticas e mecanismos de captura da atenção, com fontes públicas.

@@ -65,6 +65,9 @@ public interface IFeedJourneyBackend
 
     Task<BackendFeedPost?> GetPostAsync(Guid postId, CancellationToken cancellationToken = default);
 
+    /// <summary>O post, só se a pessoa pode vê-lo no feed (ou é dela). Para abrir pelo link.</summary>
+    Task<BackendFeedPost?> GetVisiblePostAsync(Guid postId, Guid? userId, CancellationToken cancellationToken = default);
+
     Task<BackendPagedResult<BackendPostComment>> ListCommentsPagedAsync(
         Guid territoryId,
         Guid postId,

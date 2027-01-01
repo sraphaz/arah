@@ -167,12 +167,13 @@ public sealed class FeedJourneyService : IFeedJourneyService
 
     public async Task<PostCommentsJourneyResponse?> GetPostCommentsAsync(
         Guid territoryId,
+        Guid? userId,
         Guid postId,
         int pageNumber,
         int pageSize,
         CancellationToken cancellationToken = default)
     {
-        var post = await _backend.GetPostAsync(postId, cancellationToken);
+        var post = await _backend.GetVisiblePostAsync(postId, userId, cancellationToken);
         if (post is null || post.TerritoryId != territoryId)
         {
             return null;
@@ -227,7 +228,7 @@ public sealed class FeedJourneyService : IFeedJourneyService
         Guid postId,
         CancellationToken cancellationToken = default)
     {
-        var post = await _backend.GetPostAsync(postId, cancellationToken);
+        var post = await _backend.GetVisiblePostAsync(postId, userId, cancellationToken);
         if (post is null || post.TerritoryId != territoryId)
         {
             return null;

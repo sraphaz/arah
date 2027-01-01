@@ -217,6 +217,13 @@ public sealed class FeedService
         return new Common.PagedResult<PostComment>(comments, pagination.PageNumber, pagination.PageSize, totalCount);
     }
 
+    /// <summary>O post, se existe e a pessoa pode vê-lo no feed (ou é dela); senão null, como se não existisse.</summary>
+    public async Task<CommunityPost?> GetVisiblePostAsync(Guid postId, Guid? userId, CancellationToken cancellationToken)
+    {
+        var post = await _feedRepository.GetPostAsync(postId, cancellationToken);
+        return post is not null && await _postFilterService.CanViewAsync(post, userId, cancellationToken) ? post : null;
+    }
+
     public Task<CommunityPost?> GetPostAsync(Guid postId, CancellationToken cancellationToken)
     {
         return _feedRepository.GetPostAsync(postId, cancellationToken);

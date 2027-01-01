@@ -63,6 +63,20 @@ public sealed class PostFilterService
         return await ApplyFilters(statusFiltered, mapEntityId, assetId, cancellationToken);
     }
 
+    /// <summary>
+    /// Se a pessoa pode abrir este post pelo link: quem escreveu sempre pode; os outros, com as mesmas regras do feed.
+    /// </summary>
+    public async Task<bool> CanViewAsync(CommunityPost post, Guid? userId, CancellationToken cancellationToken)
+    {
+        if (userId == post.AuthorUserId)
+        {
+            return true;
+        }
+
+        var visible = await FilterPostsAsync(new[] { post }, post.TerritoryId, userId, mapEntityId: null, assetId: null, cancellationToken);
+        return visible.Count > 0;
+    }
+
     private async Task<IReadOnlyList<CommunityPost>> ApplyFilters(
         IReadOnlyList<CommunityPost> posts,
         Guid? mapEntityId,

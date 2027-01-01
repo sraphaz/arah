@@ -9,6 +9,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido — Horários de oferta no modo em memória (FASE65) (2027-01-01)
+
+- No armazenamento em memória (desenvolvimento e testes), trocar os horários de uma oferta confere se ela está aberta na própria gravação, como no Postgres. Uma troca que chegue junto com a exclusão da conta não deixa horários guardados.
+
 ### Adicionado — Dias e horários nas ofertas de serviço, no app (FASE65) (2027-01-01)
 
 - Ao oferecer um serviço, a pessoa escolhe os dias e horários em que atende: marca vários dias de uma vez e tira o que não quer. Depois, "Dias e horários" na oferta muda ou tira tudo.

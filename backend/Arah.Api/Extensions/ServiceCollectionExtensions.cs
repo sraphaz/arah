@@ -602,7 +602,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<IProjectRepository, Arah.Infrastructure.Shared.InMemory.InMemoryProjectRepository>();
             services.AddSingleton<Arah.Application.Interfaces.IInsightPreferenceStore, Arah.Application.Services.Insights.InsightPreferenceMemory>();
             services.AddSingleton<Arah.Application.Interfaces.ITerritoryInsightSnapshotStore, Arah.Application.Services.Insights.InsightSnapshotMemory>();
-            services.AddSingleton<Arah.Application.Interfaces.IDemandOfferTermsStore, Arah.Application.Services.Cooperation.DemandOfferTermsMemory>();
+            services.AddSingleton<Arah.Application.Interfaces.IDemandOfferTermsStore, Arah.Infrastructure.Shared.InMemory.InMemoryDemandOfferTermsStore>();
             // Em memória, o modelo de duas camadas vale desde a subida (como a migração no banco).
             var feeLayersStartUtc = DateTimeOffset.UtcNow;
             services.AddSingleton<Arah.Application.Interfaces.IPlatformLayerRateStore>(sp =>

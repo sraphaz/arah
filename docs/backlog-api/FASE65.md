@@ -36,12 +36,20 @@ doar ou compartilhar.
 - Sem IA nesta entrega. Quando entrar (TI), sugere com a mesma forma (evidência, confiança, limitação) e as mesmas
   chaves de dispensa e regra.
 
+## Dias e horários das ofertas de serviço
+
+- Opcional, só em oferta de serviço: até 14 horários que se repetem toda semana, na hora local do território, sem cruzar
+  no mesmo dia. Dá para mudar ou tirar com a oferta no ar.
+- Quem vê a oferta vê os horários. Eles informam, não reservam: combinar continua entre as duas pessoas. Agenda com vagas
+  é a do Bem-estar.
+- Guardados em `demand_offer_terms` (`WeeklySlots`). Entregue na API; falta o app.
+
 ## Próximas entregas
 
-- Ofertas de serviço com disponibilidade (dias e horários).
+- Dias e horários das ofertas de serviço no app.
 - Sugerir contribuição a quem ofereceu (hoje a sugestão vai para quem lê a Visão; quem cuida do projeto liga).
 - Bens comuns no mapa (ligar a oferta "bem comum" a um lugar ou recurso natural).
 
 ## Critérios de aceite
 
-Ver AC-F65-1…5 na spec.
+Ver AC-F65-1…6 na spec.

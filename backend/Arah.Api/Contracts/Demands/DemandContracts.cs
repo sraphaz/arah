@@ -5,7 +5,7 @@ namespace Arah.Api.Contracts.Demands;
 /// <summary>
 /// Abrir um pedido. Kind: Item | Service. Visibility: Public | ResidentsOnly. Direction: Need | Offer | Trade (troca: Wants
 /// obrigatório, sem valor). Só para oferta (Offer): OfferMode Sell | Share | Lend | Donate | Commons (sem modo = Sell; só
-/// Sell tem preço) e Conditions (condições de uso, até 500).
+/// Sell tem preço) e Conditions (condições de uso, até 500). Só para oferta de serviço: WeeklySlots (dias e horários, até 14).
 /// </summary>
 public sealed record CreateDemandRequest(
     Guid TerritoryId,
@@ -19,7 +19,16 @@ public sealed record CreateDemandRequest(
     string? Direction = null,
     string? Wants = null,
     string? OfferMode = null,
-    string? Conditions = null);
+    string? Conditions = null,
+    IReadOnlyList<WeeklySlotDto>? WeeklySlots = null);
+
+/// <summary>
+/// Um horário que se repete toda semana, na hora local do território. Day: Monday a Sunday; From e To: "HH:mm".
+/// </summary>
+public sealed record WeeklySlotDto(string Day, string From, string To);
+
+/// <summary>Os novos dias e horários da oferta de serviço, no lugar dos anteriores; lista vazia tira todos.</summary>
+public sealed record SetWeeklySlotsRequest(IReadOnlyList<WeeklySlotDto>? Slots);
 
 /// <summary>Responder a um pedido. Sem preço = de graça ou a combinar.</summary>
 public sealed record CreateDemandOfferRequest(string Message, long? PriceCents, string? Availability);
@@ -58,7 +67,8 @@ public sealed record DemandResponse(
     IReadOnlyList<MediaItemResponse>? Media = null,
     string? Wants = null,
     string? OfferMode = null,
-    string? Conditions = null);
+    string? Conditions = null,
+    IReadOnlyList<WeeklySlotDto>? WeeklySlots = null);
 
 /// <summary>Uma oferta (só quem pediu e quem ofereceu veem).</summary>
 public sealed record DemandOfferResponse(

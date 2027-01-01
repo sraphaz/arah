@@ -4,10 +4,12 @@ using Arah.Api.Contracts.Media;
 using Arah.Api.Security;
 using Arah.Application.Models;
 using Arah.Application.Services;
+using Arah.Application.Services.Cooperation;
 using Arah.Application.Services.Media;
 using Arah.Domain.Demands;
 using Arah.Domain.Media;
 using Microsoft.AspNetCore.Mvc;
+using System.Globalization;
 using DemandOfferTerms = Arah.Application.Interfaces.DemandOfferTerms;
 using IDemandOfferTermsStore = Arah.Application.Interfaces.IDemandOfferTermsStore;
 using OfferMode = Arah.Application.Interfaces.OfferMode;
@@ -28,14 +30,16 @@ public sealed class DemandsController : ControllerBase
     private readonly CurrentUserAccessor _currentUserAccessor;
     private readonly EntityMediaService _media;
     private readonly IDemandOfferTermsStore _terms;
+    private readonly OfferScheduleService _schedule;
 
     public DemandsController(DemandService demandService, CurrentUserAccessor currentUserAccessor, EntityMediaService media,
-        IDemandOfferTermsStore terms)
+        IDemandOfferTermsStore terms, OfferScheduleService schedule)
     {
         _demandService = demandService;
         _currentUserAccessor = currentUserAccessor;
         _media = media;
         _terms = terms;
+        _schedule = schedule;
     }
 
     /// <summary>
@@ -134,6 +138,9 @@ public sealed class DemandsController : ControllerBase
             return BadRequest(new { error = "Conditions must have at most 500 characters." });
         if (offerMode is not null && offerMode != OfferMode.Sell && request.BudgetCents is not null)
             return BadRequest(new { error = "Only sale offers have a price." });
+        if (!TrySlots(request.WeeklySlots, out var slots)) return BadRequest(new { error = "Invalid weekly slot." });
+        var week = OfferScheduleService.Plan(kind, postDirection, slots);
+        if (!week.IsSuccess) return Failure(week.Error!.Value, week.Message);
 
         var created = await _demandService.CreateAsync(
             userId.Value,
@@ -142,12 +149,12 @@ public sealed class DemandsController : ControllerBase
             cancellationToken);
         if (!created.IsSuccess) return Failure(created.Error!.Value, created.Message);
 
-        if (offerMode is not null || conditions is not null)
+        if (offerMode is not null || conditions is not null || week.Value!.Count > 0)
         {
             try
             {
                 await _terms.UpsertAsync(new DemandOfferTerms(created.Value!.Id, userId.Value, offerMode ?? OfferMode.Sell, conditions,
-                    created.Value.CreatedAtUtc), CancellationToken.None);
+                    created.Value.CreatedAtUtc, week.Value!), CancellationToken.None);
             }
             catch
             {
@@ -193,6 +200,23 @@ public sealed class DemandsController : ControllerBase
         var terms = await _terms.GetManyAsync(ids, cancellationToken);
         return Ok(new ListTradeMatchesResponse(
             result.Value!.Select(m => new TradeMatchResponse(ToResponse(m.Trade, media, terms), m.Fit.ToString())).ToList()));
+    }
+
+    /// <summary>Troca os dias e horários de uma oferta de serviço no ar (quem publicou); lista vazia tira todos.</summary>
+    [HttpPut("{demandId:guid}/weekly-slots")]
+    [EnableRateLimiting("write")]
+    [ProducesResponseType(typeof(DemandDetailResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<DemandDetailResponse>> SetWeeklySlots(
+        Guid demandId,
+        [FromBody] SetWeeklySlotsRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (request.Slots is null || !TrySlots(request.Slots, out var slots)) return BadRequest(new { error = "Invalid weekly slot." });
+        return await RunAsync((userId, ct) => _schedule.SetAsync(userId, demandId, slots, ct), cancellationToken);
     }
 
     /// <summary>Cancela o pedido (quem pediu). Ofertas em aberto são recusadas.</summary>
@@ -358,7 +382,8 @@ public sealed class DemandsController : ControllerBase
             d.Visibility.ToString(), d.Status.ToString(), d.AcceptedOfferId,
             new DemandPersonResponse(d.CreatedByUserId, summary.CreatorDisplayName),
             summary.OpenOfferCount, summary.IsMine, summary.MyOfferStatus?.ToString(), d.CreatedAtUtc, d.Direction.ToString(),
-            MediaItemResponse.For(media, d.Id), d.Wants, offerTerms?.Mode.ToString(), offerTerms?.Conditions);
+            MediaItemResponse.For(media, d.Id), d.Wants, offerTerms?.Mode.ToString(), offerTerms?.Conditions,
+            offerTerms?.WeeklySlots.Select(s => new WeeklySlotDto(s.Day.ToString(), TimeText(s.From), TimeText(s.To))).ToList());
     }
 
     /// <summary>Só o nome exato (Need ou Offer), sem números nem combinações.</summary>
@@ -367,6 +392,27 @@ public sealed class DemandsController : ControllerBase
         var name = Enum.GetNames<DemandDirection>().FirstOrDefault(n => string.Equals(n, text.Trim(), StringComparison.OrdinalIgnoreCase));
         direction = name is null ? DemandDirection.Need : Enum.Parse<DemandDirection>(name);
         return name is not null;
+    }
+
+    private const string TimeFormat = "HH:mm";
+
+    private static string TimeText(TimeOnly time) => time.ToString(TimeFormat, CultureInfo.InvariantCulture);
+
+    /// <summary>Dia pelo nome exato (Monday a Sunday) e horas em "HH:mm"; sem horários, a lista vem vazia.</summary>
+    private static bool TrySlots(IReadOnlyList<WeeklySlotDto>? sent, out List<WeeklySlot> slots)
+    {
+        slots = [];
+        foreach (var slot in sent ?? [])
+        {
+            var day = Array.IndexOf(Enum.GetNames<DayOfWeek>(), slot?.Day);
+            if (day < 0 ||
+                !TimeOnly.TryParseExact(slot!.From, TimeFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out var from) ||
+                !TimeOnly.TryParseExact(slot.To, TimeFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out var to))
+                return false;
+            slots.Add(new WeeklySlot((DayOfWeek)day, from, to));
+        }
+
+        return true;
     }
 
     private static DemandDetailResponse ToResponse(

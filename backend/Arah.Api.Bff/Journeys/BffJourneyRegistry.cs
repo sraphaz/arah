@@ -519,8 +519,9 @@ public static class BffJourneyRegistry
             [Demands] = new List<JourneyEndpoint>
             {
                 new("", "GET", "Pedidos do território. Query: territoryId, scope (open|mine), kind (Item|Service), direction (Need|Offer|Trade), category, neededWithinDays, minBudgetCents, maxBudgetCents, pageNumber, pageSize. Resposta com hasMore."),
-                new("", "POST", "Abre um pedido (só moradores): territoryId, kind, title, description, category, budgetCents, neededByUtc, visibility."),
+                new("", "POST", "Abre um pedido (só moradores): territoryId, kind, title, description, category, budgetCents, neededByUtc, visibility; em oferta: offerMode, conditions e, em serviço, weeklySlots."),
                 new("{demandId}", "GET", "Detalhe com as ofertas que a pessoa pode ver (todas para quem pediu; a sua para quem ofereceu)."),
+                new("{demandId}/weekly-slots", "PUT", "Troca os dias e horários de uma oferta de serviço no ar (quem publicou): slots com day, from, to. Lista vazia tira todos."),
                 new("{demandId}/cancel", "POST", "Cancela o pedido (quem pediu)."),
                 new("{demandId}/fulfill", "POST", "Confirma que foi atendido (quem pediu, depois de aceitar)."),
                 new("{demandId}/offers", "POST", "Faz uma oferta: message, priceCents, availability. 409 se já tem oferta em aberto."),

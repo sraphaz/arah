@@ -55,7 +55,10 @@ public sealed record CommunityExportData
     public IReadOnlyList<OfferTermsExportData> OfferTerms { get; init; } = Array.Empty<OfferTermsExportData>();
 }
 
-public sealed record OfferTermsExportData(Guid DemandId, string Mode, string? Conditions, DateTime CreatedAtUtc);
+public sealed record OfferTermsExportData(
+    Guid DemandId, string Mode, string? Conditions, DateTime CreatedAtUtc, IReadOnlyList<WeeklySlotExportData> WeeklySlots);
+
+public sealed record WeeklySlotExportData(string Day, TimeOnly From, TimeOnly To);
 
 public sealed record ProjectExportData(
     Guid Id, Guid TerritoryId, string Title, string Goal, string Status, bool CreatedByMe, string? MyRole, bool Following,

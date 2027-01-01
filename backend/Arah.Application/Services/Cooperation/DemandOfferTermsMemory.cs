@@ -1,4 +1,5 @@
 using Arah.Application.Interfaces;
+using Arah.Domain.Demands;
 
 namespace Arah.Application.Services.Cooperation;
 
@@ -12,6 +13,20 @@ public sealed class DemandOfferTermsMemory : IDemandOfferTermsStore
     {
         lock (_gate) _terms[terms.DemandId] = terms;
         return Task.CompletedTask;
+    }
+
+    // Aqui não há pedidos para consultar: quem chama já conferiu que a oferta está aberta.
+    public Task<bool> TrySetWeeklySlotsAsync(
+        Guid demandId, Guid ownerUserId, IReadOnlyList<WeeklySlot> slots, DateTime createdAtUtc, CancellationToken cancellationToken)
+    {
+        lock (_gate)
+        {
+            _terms[demandId] = _terms.TryGetValue(demandId, out var current)
+                ? current with { WeeklySlots = slots }
+                : new DemandOfferTerms(demandId, ownerUserId, OfferMode.Sell, null, createdAtUtc, slots);
+        }
+
+        return Task.FromResult(true);
     }
 
     public Task<IReadOnlyDictionary<Guid, DemandOfferTerms>> GetManyAsync(IReadOnlyCollection<Guid> demandIds, CancellationToken cancellationToken)

@@ -521,6 +521,7 @@
 | [30_MODERATION](docs/governance/30_MODERATION.md) | - | - |
 | [41_CONTRIBUTING](docs/governance/41_CONTRIBUTING.md) | - | - |
 | [DEFINITION_OF_DONE](docs/governance/DEFINITION_OF_DONE.md) | - | - |
+| [SOBERANIA_DA_ATENCAO](docs/governance/SOBERANIA_DA_ATENCAO.md) | - | - |
 | [README](docs/handoff/README.md) | - | - |
 | [README](docs/handoff/arquitetura-c4/_ds/arah-design-system-c7fa51b9-1d5e-45c6-ba38-8221b856c4c7/README.md) | - | - |
 | [README](docs/handoff/inteligencia-territorial/README.md) | - | - |

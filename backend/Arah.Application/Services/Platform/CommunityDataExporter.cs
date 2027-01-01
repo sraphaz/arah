@@ -181,7 +181,8 @@ public sealed class CommunityDataExporter
         return new CommunityExportData
         {
             Projects = projects,
-            OfferTerms = offerTerms.Select(t => new OfferTermsExportData(t.DemandId, t.Mode.ToString(), t.Conditions, t.CreatedAtUtc)).ToList(),
+            OfferTerms = offerTerms.Select(t => new OfferTermsExportData(t.DemandId, t.Mode.ToString(), t.Conditions, t.CreatedAtUtc,
+                t.WeeklySlots.Select(s => new WeeklySlotExportData(s.Day.ToString(), s.From, s.To)).ToList())).ToList(),
             WellnessSpaces = wellnessSpaces,
             WellnessOfferings = wellnessOfferings,
             WellnessBookings = wellnessBookings.Select(b => new WellnessBookingExportData(b.Id, b.TerritoryId, b.OfferingId, b.SessionId,

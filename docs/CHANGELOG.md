@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Dias e horários nas ofertas de serviço, na API (FASE65) (2027-01-01)
+
+- Quem oferece um serviço pode dizer em que dias da semana e horários atende (`weeklySlots`, até 14, sem cruzar no mesmo dia). A lista e o detalhe mostram os horários a quem vê a oferta.
+- `PUT demands/{demandId}/weekly-slots` troca ou tira os horários com a oferta no ar; só quem publicou.
+- Exportar dados traz os horários, e excluir a conta os apaga. Migração aditiva: uma coluna opcional em `demand_offer_terms`.
+
 ### Adicionado — Soberania da atenção no site institucional (2027-01-01)
 
 - Nova página pública explicando o ciclo de observação, perfilamento e influência comportamental, quinze famílias de práticas e mecanismos de captura da atenção, com fontes públicas.

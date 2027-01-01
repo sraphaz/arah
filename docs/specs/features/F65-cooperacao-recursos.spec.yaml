@@ -1,5 +1,5 @@
 id: F65-cooperacao-recursos
-version: "0.1.1"
+version: "0.2.0"
 title: "FASE65 — Recursos, capacidades e oportunidades de cooperação (Onda 3)"
 owner: backend
 status: active
@@ -37,10 +37,15 @@ acceptance:
     then: "o app mostra o modo da oferta ao publicar (preço só para vender) e no pedido; a Visão do território tem 'Não mostrar' e, para a curadoria, as regras de sugestão"
     status: manual
     evidence: "frontend/arah.app/test/features/insights/territory_insights_test.dart"
+  - id: AC-F65-6
+    when: "Quando alguém oferece um serviço"
+    then: "pode dizer os dias da semana e horários em que atende (até 14, cada um começa antes de terminar e não cruza outro do mesmo dia; 400 fora disso, em item ou em pedido); a lista e o detalhe mostram os horários; só quem publicou os troca ou tira, com a oferta aberta"
+    status: covered
+    covered_by: "FullyQualifiedName~DemandsApiTests.ServiceOffer_CarriesItsWeeklySlots_AndOnlyWhoPublishedChangesThem"
 
 harness:
   commands:
-    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~TerritoryInsights|FullyQualifiedName~DemandsApiTests\""
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~TerritoryInsights|FullyQualifiedName~DemandsApiTests|FullyQualifiedName~WeeklySlotTests|FullyQualifiedName~PostgresDemandOfferTermsTests\""
   agents:
     - backend
     - flutter
@@ -51,6 +56,8 @@ links:
   tests:
     - "FullyQualifiedName~TerritoryInsightsServiceTests"
     - "FullyQualifiedName~DemandsApiTests"
+    - "FullyQualifiedName~WeeklySlotTests"
+    - "FullyQualifiedName~PostgresDemandOfferTermsTests"
     - "frontend/arah.app/test/features/insights/territory_insights_test.dart"
 
 guardrails:

@@ -146,6 +146,44 @@ public sealed class DemandsApiTests
         Assert.Equal("Lend", Assert.Single(list!.Items).OfferMode);
     }
 
+    [Fact] // AC-F65-6
+    public async Task ServiceOffer_CarriesItsWeeklySlots_AndOnlyWhoPublishedChangesThem()
+    {
+        using var factory = new ApiFactory();
+        var territoryId = Guid.NewGuid();
+        using var owner = await ResidentAsync(factory, "demands-slots-owner", territoryId);
+        using var neighbor = await ResidentAsync(factory, "demands-slots-neighbor", territoryId);
+        Task<HttpResponseMessage> PublishAsync(string kind, string direction, params WeeklySlotDto[] slots) => owner.PostAsJsonAsync(
+            "api/v1/demands", new CreateDemandRequest(territoryId, kind, "Aula de violão", null, null, null, null, "Public", direction,
+                WeeklySlots: slots));
+        var (tuesday, monday) = (new WeeklySlotDto("Tuesday", "14:00", "18:00"), new WeeklySlotDto("Monday", "09:00", "12:00"));
+
+        var onItem = await PublishAsync("Item", "Offer", monday);
+        var onNeed = await PublishAsync("Service", "Need", monday);
+        var badTime = await PublishAsync("Service", "Offer", new WeeklySlotDto("Monday", "9h", "12:00"));
+        var created = await PublishAsync("Service", "Offer", tuesday, monday);
+
+        Assert.All(new[] { onItem, onNeed, badTime }, r => Assert.Equal(HttpStatusCode.BadRequest, r.StatusCode));
+        var offer = (await created.Content.ReadFromJsonAsync<DemandDetailResponse>())!.Demand;
+        Assert.Equal(new[] { monday, tuesday }, offer.WeeklySlots);
+        var list = await neighbor.GetFromJsonAsync<ListDemandsResponse>($"api/v1/demands?territoryId={territoryId}&direction=Offer");
+        Assert.Equal(new[] { monday, tuesday }, Assert.Single(list!.Items).WeeklySlots);
+
+        var url = $"api/v1/demands/{offer.Id}/weekly-slots";
+        var byNeighbor = await neighbor.PutAsJsonAsync(url, new SetWeeklySlotsRequest([monday]));
+        var missing = await owner.PutAsJsonAsync(url, new SetWeeklySlotsRequest(null));
+        var changed = await owner.PutAsJsonAsync(url, new SetWeeklySlotsRequest([tuesday]));
+        var cleared = await owner.PutAsJsonAsync(url, new SetWeeklySlotsRequest([]));
+        await owner.PostAsync($"api/v1/demands/{offer.Id}/cancel", null);
+        var afterCancel = await owner.PutAsJsonAsync(url, new SetWeeklySlotsRequest([monday]));
+
+        Assert.Equal(HttpStatusCode.Forbidden, byNeighbor.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, missing.StatusCode);
+        Assert.Equal(tuesday, Assert.Single((await changed.Content.ReadFromJsonAsync<DemandDetailResponse>())!.Demand.WeeklySlots!));
+        Assert.Empty((await cleared.Content.ReadFromJsonAsync<DemandDetailResponse>())!.Demand.WeeklySlots!);
+        Assert.Equal(HttpStatusCode.Conflict, afterCancel.StatusCode);
+    }
+
     [Fact] // AC-F20-5
     public async Task Matches_ShowTheNeighborTrade_OnlyToWhoPublished()
     {

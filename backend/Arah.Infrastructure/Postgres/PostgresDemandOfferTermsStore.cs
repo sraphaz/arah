@@ -1,5 +1,8 @@
+using System.Text.Json;
 using Arah.Application.Interfaces;
+using Arah.Domain.Demands;
 using Npgsql;
+using NpgsqlTypes;
 
 namespace Arah.Infrastructure.Postgres;
 
@@ -10,15 +13,25 @@ public sealed class PostgresDemandOfferTermsStore : IDemandOfferTermsStore
 
     public PostgresDemandOfferTermsStore(string connectionString) => _connectionString = connectionString;
 
-    public async Task UpsertAsync(DemandOfferTerms terms, CancellationToken cancellationToken)
+    public Task UpsertAsync(DemandOfferTerms terms, CancellationToken cancellationToken) =>
+        WriteAsync(terms, """ "Mode" = EXCLUDED."Mode", "Conditions" = EXCLUDED."Conditions", "WeeklySlots" = EXCLUDED."WeeklySlots" """, cancellationToken);
+
+    public Task SetWeeklySlotsAsync(
+        Guid demandId, Guid ownerUserId, IReadOnlyList<WeeklySlot> slots, DateTime createdAtUtc, CancellationToken cancellationToken) =>
+        WriteAsync(
+            new DemandOfferTerms(demandId, ownerUserId, OfferMode.Sell, null, createdAtUtc, slots),
+            """ "WeeklySlots" = EXCLUDED."WeeklySlots" """,
+            cancellationToken);
+
+    private async Task WriteAsync(DemandOfferTerms terms, string whenItExists, CancellationToken cancellationToken)
     {
         await using var connection = new NpgsqlConnection(_connectionString);
         await connection.OpenAsync(cancellationToken);
         await using var command = new NpgsqlCommand(
-            """
-            INSERT INTO demand_offer_terms ("DemandId", "OwnerUserId", "Mode", "Conditions", "CreatedAtUtc")
-            VALUES (@demand, @owner, @mode, @conditions, @created)
-            ON CONFLICT ("DemandId") DO UPDATE SET "Mode" = EXCLUDED."Mode", "Conditions" = EXCLUDED."Conditions";
+            $"""
+            INSERT INTO demand_offer_terms ("DemandId", "OwnerUserId", "Mode", "Conditions", "CreatedAtUtc", "WeeklySlots")
+            VALUES (@demand, @owner, @mode, @conditions, @created, @slots)
+            ON CONFLICT ("DemandId") DO UPDATE SET {whenItExists};
             """,
             connection);
         command.Parameters.AddWithValue("demand", terms.DemandId);
@@ -26,6 +39,8 @@ public sealed class PostgresDemandOfferTermsStore : IDemandOfferTermsStore
         command.Parameters.AddWithValue("mode", (short)terms.Mode);
         command.Parameters.AddWithValue("conditions", (object?)terms.Conditions ?? DBNull.Value);
         command.Parameters.AddWithValue("created", DateTime.SpecifyKind(terms.CreatedAtUtc, DateTimeKind.Utc));
+        command.Parameters.AddWithValue(
+            "slots", NpgsqlDbType.Jsonb, terms.WeeklySlots.Count == 0 ? DBNull.Value : JsonSerializer.Serialize(terms.WeeklySlots));
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
@@ -33,7 +48,7 @@ public sealed class PostgresDemandOfferTermsStore : IDemandOfferTermsStore
     {
         if (demandIds.Count == 0) return new Dictionary<Guid, DemandOfferTerms>();
         var list = await QueryAsync(
-            """SELECT "DemandId", "OwnerUserId", "Mode", "Conditions", "CreatedAtUtc" FROM demand_offer_terms WHERE "DemandId" = ANY(@ids);""",
+            """SELECT "DemandId", "OwnerUserId", "Mode", "Conditions", "CreatedAtUtc", "WeeklySlots" FROM demand_offer_terms WHERE "DemandId" = ANY(@ids);""",
             p => p.AddWithValue("ids", demandIds.Distinct().ToArray()),
             cancellationToken);
         return list.ToDictionary(t => t.DemandId);
@@ -41,7 +56,7 @@ public sealed class PostgresDemandOfferTermsStore : IDemandOfferTermsStore
 
     public Task<IReadOnlyList<DemandOfferTerms>> ListByOwnerAsync(Guid ownerUserId, CancellationToken cancellationToken) =>
         QueryAsync(
-            """SELECT "DemandId", "OwnerUserId", "Mode", "Conditions", "CreatedAtUtc" FROM demand_offer_terms WHERE "OwnerUserId" = @owner ORDER BY "CreatedAtUtc";""",
+            """SELECT "DemandId", "OwnerUserId", "Mode", "Conditions", "CreatedAtUtc", "WeeklySlots" FROM demand_offer_terms WHERE "OwnerUserId" = @owner ORDER BY "CreatedAtUtc";""",
             p => p.AddWithValue("owner", ownerUserId),
             cancellationToken);
 
@@ -69,7 +84,8 @@ public sealed class PostgresDemandOfferTermsStore : IDemandOfferTermsStore
                 reader.GetGuid(1),
                 (OfferMode)reader.GetInt16(2),
                 reader.IsDBNull(3) ? null : reader.GetString(3),
-                DateTime.SpecifyKind(reader.GetDateTime(4), DateTimeKind.Utc)));
+                DateTime.SpecifyKind(reader.GetDateTime(4), DateTimeKind.Utc),
+                reader.IsDBNull(5) ? [] : JsonSerializer.Deserialize<List<WeeklySlot>>(reader.GetString(5))!));
         }
 
         return list;

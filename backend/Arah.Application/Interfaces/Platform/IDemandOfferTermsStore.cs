@@ -1,3 +1,5 @@
+using Arah.Domain.Demands;
+
 namespace Arah.Application.Interfaces;
 
 /// <summary>
@@ -13,13 +15,24 @@ public enum OfferMode
     Commons = 5
 }
 
-/// <summary>Condições de uma oferta ("ofereço"): modo e condições de uso. A oferta em si continua sendo o pedido (FASE19).</summary>
-public sealed record DemandOfferTerms(Guid DemandId, Guid OwnerUserId, OfferMode Mode, string? Conditions, DateTime CreatedAtUtc);
+/// <summary>
+/// Condições de uma oferta ("ofereço"): modo, condições de uso e, em serviços, os dias e horários. A oferta em si
+/// continua sendo o pedido (FASE19).
+/// </summary>
+public sealed record DemandOfferTerms(
+    Guid DemandId, Guid OwnerUserId, OfferMode Mode, string? Conditions, DateTime CreatedAtUtc, IReadOnlyList<WeeklySlot> WeeklySlots);
 
 /// <summary>Condições das ofertas, guardadas ao lado do pedido (tabela própria, sem mudar o modelo do pedido).</summary>
 public interface IDemandOfferTermsStore
 {
     Task UpsertAsync(DemandOfferTerms terms, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Troca só os horários; modo e condições ficam como estão. Oferta ainda sem condições guardadas entra como venda
+    /// (sem modo = vender).
+    /// </summary>
+    Task SetWeeklySlotsAsync(
+        Guid demandId, Guid ownerUserId, IReadOnlyList<WeeklySlot> slots, DateTime createdAtUtc, CancellationToken cancellationToken);
 
     Task<IReadOnlyDictionary<Guid, DemandOfferTerms>> GetManyAsync(IReadOnlyCollection<Guid> demandIds, CancellationToken cancellationToken);
 

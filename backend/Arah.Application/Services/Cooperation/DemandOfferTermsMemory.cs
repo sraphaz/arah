@@ -1,4 +1,5 @@
 using Arah.Application.Interfaces;
+using Arah.Domain.Demands;
 
 namespace Arah.Application.Services.Cooperation;
 
@@ -11,6 +12,19 @@ public sealed class DemandOfferTermsMemory : IDemandOfferTermsStore
     public Task UpsertAsync(DemandOfferTerms terms, CancellationToken cancellationToken)
     {
         lock (_gate) _terms[terms.DemandId] = terms;
+        return Task.CompletedTask;
+    }
+
+    public Task SetWeeklySlotsAsync(
+        Guid demandId, Guid ownerUserId, IReadOnlyList<WeeklySlot> slots, DateTime createdAtUtc, CancellationToken cancellationToken)
+    {
+        lock (_gate)
+        {
+            _terms[demandId] = _terms.TryGetValue(demandId, out var current)
+                ? current with { WeeklySlots = slots }
+                : new DemandOfferTerms(demandId, ownerUserId, OfferMode.Sell, null, createdAtUtc, slots);
+        }
+
         return Task.CompletedTask;
     }
 

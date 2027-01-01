@@ -220,7 +220,8 @@ class StaysActions {
     // Aceitar, reservar ou cancelar muda o que está livre na busca por data.
     _ref.invalidate(stayListingsProvider((territoryId: request.territoryId, mine: false)));
     _ref.invalidate(stayMapProvider);
-    _ref.invalidate(ownerNumbersProvider(request.territoryId));
+    // A família inteira, e não a deste território: assim só relê o quadro que estiver aberto.
+    _ref.invalidate(ownerNumbersProvider);
     return request;
   }
 

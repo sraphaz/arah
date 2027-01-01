@@ -56,7 +56,8 @@ const reveal = (text) => async (page) => {
   await expect(async () => {
     const box = await target.boundingBox({ timeout: 1000 }).catch(() => null);
     const visible = box !== null && box.y + box.height < page.viewportSize().height - 40;
-    if (!visible) await page.mouse.wheel(0, 150);
+    // Cada volta pode esperar 1 s pelo texto: passos curtos não chegam ao fim de uma página longa em 15 s.
+    if (!visible) await page.mouse.wheel(0, 300);
     expect(visible).toBe(true);
   }).toPass({ timeout: 15000 });
 };

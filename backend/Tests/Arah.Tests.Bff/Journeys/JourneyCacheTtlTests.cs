@@ -30,7 +30,6 @@ public sealed class JourneyCacheTtlTests
                 [BffJourneyRegistry.Membership] = 60,
                 [BffJourneyRegistry.Map] = 90,
                 [BffJourneyRegistry.Assets] = 60,
-                [BffJourneyRegistry.Media] = 60,
                 [BffJourneyRegistry.SubscriptionPlans] = 120,
                 [BffJourneyRegistry.Subscriptions] = 120,
                 [BffJourneyRegistry.Notifications] = 30,
@@ -58,7 +57,6 @@ public sealed class JourneyCacheTtlTests
     [InlineData("membership/me", 60)]
     [InlineData("map/entities", 90)]
     [InlineData("assets", 60)]
-    [InlineData("media/00000000-0000-0000-0000-000000000001/info", 60)]
     [InlineData("subscription-plans", 120)]
     [InlineData("subscriptions/me", 120)]
     [InlineData("notifications/paged", 30)]
@@ -82,7 +80,6 @@ public sealed class JourneyCacheTtlTests
     [InlineData("membership/me")]
     [InlineData("map/entities")]
     [InlineData("assets/paged")]
-    [InlineData("media/00000000-0000-0000-0000-000000000001/info")]
     [InlineData("subscription-plans")]
     [InlineData("subscriptions/me")]
     [InlineData("marketplace-v1/cart")]

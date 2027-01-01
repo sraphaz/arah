@@ -14,9 +14,6 @@ namespace Arah.Application.Services;
 /// </summary>
 public sealed class MediaAccessService
 {
-    /// <summary>Validade do link assinado entregue pelo download direto.</summary>
-    public static readonly TimeSpan DirectLinkTtl = TimeSpan.FromMinutes(15);
-
     private readonly IMediaAttachmentRepository _attachments;
     private readonly IFeedRepository _feed;
     private readonly IChatMessageRepository _messages;

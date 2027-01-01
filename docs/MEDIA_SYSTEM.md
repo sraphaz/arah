@@ -165,9 +165,12 @@ file: {arquivo}
 
 ```http
 GET /api/v1/media/{id}
+Authorization: Bearer {token}
 ```
 
-**Resposta**: Arquivo binário com Content-Type apropriado
+**Resposta**: o arquivo, com o Content-Type dele e `Cache-Control: no-store`. A API confere quem pede e entrega o arquivo ela mesma, sem redirecionar para o armazenamento. Quem não pode ver o dono da mídia recebe `404`.
+
+**Mídia privada**: fotos do chat, de posts só para moradores e de ofertas num pedido chegam nas respostas com este endereço (`/api/v1/media/{id}`), e o app as busca com o login. As demais trazem o link direto do armazenamento. A regra de quais são privadas fica em `PrivateMedia`; a de quem pode ver, em `MediaAccessService`. O BFF não guarda essas respostas.
 
 ### Obter Informações da Mídia
 
@@ -175,7 +178,7 @@ GET /api/v1/media/{id}
 GET /api/v1/media/{id}/info
 ```
 
-**Resposta**: `MediaAssetResponse` (JSON)
+**Resposta**: `MediaAssetResponse` (JSON), com as mesmas regras de acesso do download. `storageKey` vem vazio: o caminho no armazenamento só aparece na resposta do envio.
 
 ### Deletar Mídia
 

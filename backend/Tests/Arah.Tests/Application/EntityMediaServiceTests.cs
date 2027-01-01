@@ -25,7 +25,7 @@ public sealed class EntityMediaServiceTests
         /// <summary>Segura a resposta deste dono, como se a troca parasse logo depois de conferir a permissão.</summary>
         public Dictionary<Guid, Task> Holds { get; } = new();
 
-        public MediaOwnerType OwnerType => MediaOwnerType.Demand;
+        public MediaOwnerType OwnerType { get; init; } = MediaOwnerType.Demand;
 
         public async Task<MediaOwnerAccess?> ResolveAsync(Guid ownerId, Guid userId, CancellationToken cancellationToken)
         {
@@ -89,6 +89,22 @@ public sealed class EntityMediaServiceTests
         Assert.True(cleared.IsSuccess);
         Assert.Empty(cleared.Value!);
         Assert.Empty(await f.Service.ListAsync(MediaOwnerType.Demand, new[] { demandA }, CancellationToken.None));
+    }
+
+    [Fact] // #720
+    public async Task DemandOfferPhotos_ComeWithTheApiLink_NeverTheStorageOne()
+    {
+        var offers = new FakeOwner { OwnerType = MediaOwnerType.DemandOffer };
+        var f = Create(offers);
+        var (offerer, offer) = (Guid.NewGuid(), Guid.NewGuid());
+        offers.Owners[offer] = (Guid.NewGuid(), offerer);
+        var photo = await UploadAsync(f, offerer);
+
+        var saved = await f.Service.ReplaceAsync(MediaOwnerType.DemandOffer, offer, offerer, new[] { photo }, CancellationToken.None);
+        var listed = await f.Service.ListAsync(MediaOwnerType.DemandOffer, new[] { offer }, CancellationToken.None);
+
+        Assert.Equal($"/api/v1/media/{photo}", Assert.Single(saved.Value!).Url);
+        Assert.Equal($"/api/v1/media/{photo}", Assert.Single(listed[offer]).Url);
     }
 
     [Fact]

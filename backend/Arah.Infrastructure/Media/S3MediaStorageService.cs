@@ -91,14 +91,27 @@ public sealed class S3MediaStorageService : IMediaStorageService, IDisposable
             Key = storageKey
         };
 
-        var response = await _s3Client.GetObjectAsync(request, cancellationToken);
+        using var response = await GetObjectAsync(request, cancellationToken);
 
-        // Retornar stream do S3 (pode ser lido diretamente)
+        // Cópia em memória: a resposta aceita pedidos de um trecho (Range), que precisam voltar no arquivo.
         var memoryStream = new MemoryStream();
         await response.ResponseStream.CopyToAsync(memoryStream, cancellationToken);
         memoryStream.Position = 0;
 
         return memoryStream;
+    }
+
+    /// <summary>O objeto; se ele não existe, a mesma exceção dos outros armazenamentos.</summary>
+    private async Task<GetObjectResponse> GetObjectAsync(GetObjectRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await _s3Client.GetObjectAsync(request, cancellationToken);
+        }
+        catch (AmazonS3Exception ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            throw new FileNotFoundException($"Objeto não encontrado: {request.Key}", ex);
+        }
     }
 
     public async Task DeleteAsync(string storageKey, CancellationToken cancellationToken = default)

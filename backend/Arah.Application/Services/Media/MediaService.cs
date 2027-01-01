@@ -248,6 +248,47 @@ public sealed class MediaService
     }
 
     /// <summary>
+    /// O arquivo da mídia, para a API entregar ela mesma; null quando ele não está mais no armazenamento.
+    /// Quem chama confere antes se a pessoa pode ver (<see cref="MediaAccessService"/>).
+    /// </summary>
+    public async Task<Stream?> OpenMediaAsync(MediaAsset mediaAsset, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await _storageService.DownloadAsync(mediaAsset.StorageKey, cancellationToken);
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Os links das mídias de um dono, em ordem. Com <paramref name="isPrivate"/>, o endereço da API, que confere
+    /// quem pede; senão, o link direto do armazenamento.
+    /// </summary>
+    public async Task<IReadOnlyList<string>> ListMediaLinksAsync(
+        MediaOwnerType ownerType,
+        Guid ownerId,
+        bool isPrivate,
+        CancellationToken cancellationToken = default)
+    {
+        var assets = await ListMediaByOwnerAsync(ownerType, ownerId, cancellationToken);
+        if (isPrivate)
+        {
+            return assets.Select(asset => PrivateMedia.LinkFor(asset.Id)).ToList();
+        }
+
+        var links = new List<string>();
+        foreach (var asset in assets)
+        {
+            links.Add(await _storageService.GetUrlAsync(asset.StorageKey, null, cancellationToken));
+        }
+
+        return links;
+    }
+
+    /// <summary>
     /// Exclusão da conta (LGPD): apaga o arquivo do armazenamento primeiro e só então marca a mídia como
     /// apagada. Se o armazenamento falhar, nada é marcado e a falha volta para quem chamou (a exclusão da
     /// conta para e pode ser repetida), para o arquivo não ficar esquecido.

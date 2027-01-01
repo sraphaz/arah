@@ -32,7 +32,7 @@ jobs:
         run: |
           set -e
           cd site
-          for f in index.html vender.html instituicoes.html sobre.html 404.html; do
+          for f in index.html vender.html instituicoes.html sobre.html soberania-da-atencao.html 404.html; do
             test -f "$f" || { echo "faltando $f"; exit 1; }
           done
           fail=0

@@ -9,6 +9,7 @@ const {
 } = require('./support/onboarding_helpers');
 const { ERROR_TEXT, printJourney } = require('./support/journey_prints');
 const { mockOfficialAlerts } = require('./support/alerts_mock');
+const { PRIVATE_PHOTO_PATH, mockChatWithPrivatePhoto } = require('./support/chat_photo_mock');
 const { mockDeliveries } = require('./support/deliveries_mock');
 const { mockDemands } = require('./support/demands_mock');
 const { mockGroupBuys } = require('./support/group_buys_mock');
@@ -265,6 +266,16 @@ test('print 49-perfil-chegada', async ({ context, page, baseURL }) => {
   await activateFlutterSemantics(page);
   await tapLabel('Perfil')(page);
   await printJourney(page, { name: '49-perfil-chegada', expected: ['Dizer oi', 'Escolher interesses', 'Contar de um lugar querido'] });
+});
+
+// A foto da conversa só abre com o login: a BFF simulada recusa quem não o manda.
+test('print 55-chat-com-foto', async ({ context, page, baseURL }) => {
+  test.setTimeout(60000);
+  await enterTerritory({ context, page, baseURL, setup: mockChatWithPrivatePhoto });
+  const photo = page.waitForResponse((response) => response.url().endsWith(PRIVATE_PHOTO_PATH));
+  await openRoute('/chat/ch1')(page);
+  expect((await photo).status()).toBe(200);
+  await printJourney(page, { name: '55-chat-com-foto', expected: ['Olha como ficou o costão'] });
 });
 
 test('print 01-login', async ({ page }) => {

@@ -113,16 +113,17 @@ public sealed class InProcessFeedJourneyBackend : IFeedJourneyBackend
         return dict.ToDictionary(kv => kv.Key, kv => ToBackendEventSummary(kv.Value));
     }
 
-    public async Task<IReadOnlyDictionary<Guid, IReadOnlyList<string>>> GetMediaUrlsByPostIdsAsync(
-        IReadOnlyCollection<Guid> postIds,
+    public async Task<IReadOnlyDictionary<Guid, IReadOnlyList<string>>> GetMediaUrlsByPostAsync(
+        IReadOnlyCollection<BackendFeedPost> posts,
         CancellationToken cancellationToken = default)
     {
         var result = new Dictionary<Guid, IReadOnlyList<string>>();
-        foreach (var postId in postIds)
+        foreach (var post in posts)
         {
-            var urls = await GetMediaUrlsForPostAsync(postId, cancellationToken);
+            var urls = await _mediaService.ListMediaLinksAsync(
+                MediaOwnerType.Post, post.Id, IsPrivateMedia(post), cancellationToken);
             if (urls.Count > 0)
-                result[postId] = urls;
+                result[post.Id] = urls;
         }
         return result;
     }
@@ -220,16 +221,8 @@ public sealed class InProcessFeedJourneyBackend : IFeedJourneyBackend
             s.InterestedCount, s.ConfirmedCount);
     }
 
-    private async Task<IReadOnlyList<string>> GetMediaUrlsForPostAsync(Guid postId, CancellationToken cancellationToken)
-    {
-        var assets = await _mediaService.ListMediaByOwnerAsync(MediaOwnerType.Post, postId, cancellationToken);
-        var urls = new List<string>();
-        foreach (var a in assets)
-        {
-            var urlResult = await _mediaService.GetMediaUrlAsync(a.Id, null, cancellationToken);
-            if (urlResult.IsSuccess && urlResult.Value is not null)
-                urls.Add(urlResult.Value);
-        }
-        return urls;
-    }
+    /// <summary>Visibilidade que não dá para reconhecer conta como privada: na dúvida, a foto exige login.</summary>
+    private static bool IsPrivateMedia(BackendFeedPost post) =>
+        !Enum.TryParse<PostVisibility>(post.Visibility, ignoreCase: true, out var visibility) ||
+        PrivateMedia.IsPrivate(visibility);
 }

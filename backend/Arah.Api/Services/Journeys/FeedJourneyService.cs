@@ -54,7 +54,7 @@ public sealed class FeedJourneyService : IFeedJourneyService
         var eventLookup = eventIds.Count > 0
             ? await _backend.GetEventSummariesByIdsAsync(eventIds, cancellationToken)
             : new Dictionary<Guid, BackendEventSummary>();
-        var mediaByPost = await _backend.GetMediaUrlsByPostIdsAsync(postIds, cancellationToken);
+        var mediaByPost = await _backend.GetMediaUrlsByPostAsync(posts, cancellationToken);
         var authorIds = posts.Select(p => p.AuthorUserId).Distinct().ToList();
         var users = await _backend.GetUsersByIdsAsync(authorIds, cancellationToken);
         var userMap = users.ToDictionary(u => u.Id, u => u);
@@ -109,7 +109,7 @@ public sealed class FeedJourneyService : IFeedJourneyService
             return null;
 
         var post = result.Post;
-        var mediaUrls = (await _backend.GetMediaUrlsByPostIdsAsync(new[] { post.Id }, cancellationToken))
+        var mediaUrls = (await _backend.GetMediaUrlsByPostAsync(new[] { post }, cancellationToken))
             .GetValueOrDefault(post.Id, Array.Empty<string>());
         var postDto = MapToPostDto(post);
         return new CreatePostJourneyResponse(postDto, mediaUrls.ToList(), null);
@@ -234,7 +234,7 @@ public sealed class FeedJourneyService : IFeedJourneyService
         }
 
         var counts = await _backend.GetCountsByPostIdsAsync(new[] { post.Id }, cancellationToken);
-        var media = await _backend.GetMediaUrlsByPostIdsAsync(new[] { post.Id }, cancellationToken);
+        var media = await _backend.GetMediaUrlsByPostAsync(new[] { post }, cancellationToken);
         var users = await _backend.GetUsersByIdsAsync(new[] { post.AuthorUserId }, cancellationToken);
         var author = users.FirstOrDefault(u => u.Id == post.AuthorUserId);
 

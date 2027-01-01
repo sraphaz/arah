@@ -84,7 +84,7 @@ public sealed class EntityMediaService
             return CommunityResult<IReadOnlyList<EntityMediaItem>>.Fail(problem.Value.Error, problem.Value.Message);
 
         // Já sem a trava: a resposta é a lista que esta troca gravou, com o link de cada arquivo.
-        var items = await ItemsAsync(ids, cancellationToken);
+        var items = await ItemsAsync(ownerType, ids, cancellationToken);
         return CommunityResult<IReadOnlyList<EntityMediaItem>>.Ok(ids.Where(items.ContainsKey).Select(id => items[id]).ToList());
     }
 
@@ -133,7 +133,7 @@ public sealed class EntityMediaService
         var attachments = await _attachments.ListByOwnersAsync(ownerType, distinctOwners, cancellationToken);
         if (attachments.Count == 0) return result;
 
-        var items = await ItemsAsync(attachments.Select(a => a.MediaAssetId).Distinct().ToList(), cancellationToken);
+        var items = await ItemsAsync(ownerType, attachments.Select(a => a.MediaAssetId).Distinct().ToList(), cancellationToken);
         foreach (var group in attachments.GroupBy(a => a.OwnerId))
         {
             var ofOwner = group
@@ -147,13 +147,16 @@ public sealed class EntityMediaService
         return result;
     }
 
-    /// <summary>Cada arquivo com o seu link; os apagados ficam de fora.</summary>
-    private async Task<IReadOnlyDictionary<Guid, EntityMediaItem>> ItemsAsync(IReadOnlyCollection<Guid> mediaIds, CancellationToken cancellationToken)
+    /// <summary>Cada arquivo com o seu link (o da API, quando a mídia desse dono é privada); os apagados ficam de fora.</summary>
+    private async Task<IReadOnlyDictionary<Guid, EntityMediaItem>> ItemsAsync(
+        MediaOwnerType ownerType, IReadOnlyCollection<Guid> mediaIds, CancellationToken cancellationToken)
     {
         var items = new Dictionary<Guid, EntityMediaItem>();
         foreach (var asset in (await _assets.ListByIdsAsync(mediaIds, cancellationToken)).Where(a => !a.IsDeleted))
         {
-            var url = await _storage.GetUrlAsync(asset.StorageKey, null, cancellationToken);
+            var url = PrivateMedia.IsPrivate(ownerType)
+                ? PrivateMedia.LinkFor(asset.Id)
+                : await _storage.GetUrlAsync(asset.StorageKey, null, cancellationToken);
             items[asset.Id] = new EntityMediaItem(asset.Id, url, asset.MediaType, asset.MimeType);
         }
 

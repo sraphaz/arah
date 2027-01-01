@@ -128,14 +128,15 @@ public static class BffJourneyRegistry
 
     /// <summary>
     /// Jornadas cujos GETs nunca saem do cache do BFF: só mutações, dados de sessão, ou listas
-    /// que o próprio usuário muda e precisa ver na hora (notificações lidas).
+    /// que o próprio usuário muda e precisa ver na hora (notificações lidas). Mídia também fica de fora: a API
+    /// confere a cada pedido, e quem perdeu o acesso não pode receber uma cópia guardada.
     /// </summary>
     /// <remarks>
     /// As demais jornadas têm GET guardado por usuário (TTL em <c>Bff:CacheTtlByPath</c>). Toda escrita
     /// aceita pela API (POST, PUT, PATCH, DELETE 2xx) descarta o cache inteiro, para a leitura seguinte já
     /// trazer o que acabou de ser gravado (ver <c>JourneyProxyMiddleware</c>).
     /// </remarks>
-    public static IReadOnlyList<string> NonCacheableJourneys { get; } = new[] { Auth, Reports, Blocks, Notifications, EventsV1, People, JoinRequests, Coupons, Analytics, Demands, Projects, GroupBuys, Stays, Deliveries, CommunityWallet, Wellness, Intelligence };
+    public static IReadOnlyList<string> NonCacheableJourneys { get; } = new[] { Auth, Reports, Blocks, Notifications, EventsV1, People, JoinRequests, Coupons, Analytics, Demands, Projects, GroupBuys, Stays, Deliveries, CommunityWallet, Wellness, Intelligence, Media };
 
     /// <summary>Mapeamento jornada → path base na API (sem barra inicial). Jornadas v2: api/v2/journeys/&lt;nome&gt;; v1: api/v1/...</summary>
     public static readonly IReadOnlyDictionary<string, string> JourneyToApiPathBase =
@@ -349,8 +350,8 @@ public static class BffJourneyRegistry
             [Media] = new List<JourneyEndpoint>
             {
                 new("upload", "POST", "Upload de mídia. Multipart/form-data."),
-                new("{id}", "GET", "Download de mídia por Id."),
-                new("{id}/info", "GET", "Info da mídia por Id."),
+                new("{id}", "GET", "A mídia, para quem pode ver o dono dela (404 para os outros). Fora do cache."),
+                new("{id}/info", "GET", "Info da mídia por Id, com as mesmas regras. Fora do cache."),
                 new("{id}", "DELETE", "Remove mídia."),
                 new("owners/{owner}/{ownerId}", "PUT", "Troca as fotos e vídeos de um pedido/oferta (demand), oferta de um vizinho num pedido (demand-offer, até 3 fotos), hospedagem (stay-listing) ou compra coletiva (group-buy), espaço/oferta de bem-estar ou projeto (project).")
             },
@@ -722,11 +723,6 @@ public static class BffJourneyRegistry
                 new("", "GET", "Lista assets."),
                 new("paged", "GET", "Lista assets paginada."),
                 new("{assetId}", "GET", "Detalhe do asset.")
-            },
-            [Media] = new List<JourneyEndpoint>
-            {
-                new("{id}", "GET", "Download de mídia."),
-                new("{id}/info", "GET", "Info da mídia.")
             },
             [SubscriptionPlans] = new List<JourneyEndpoint>
             {

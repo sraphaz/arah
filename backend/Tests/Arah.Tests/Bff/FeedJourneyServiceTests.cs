@@ -39,7 +39,7 @@ public sealed class FeedJourneyServiceTests
             .ReturnsAsync(new Dictionary<Guid, BackendPostCounts> { { PostId, new BackendPostCounts(0, 0) } });
         backend.Setup(x => x.GetEventSummariesByIdsAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, BackendEventSummary>());
-        backend.Setup(x => x.GetMediaUrlsByPostIdsAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
+        backend.Setup(x => x.GetMediaUrlsByPostAsync(It.IsAny<IReadOnlyCollection<BackendFeedPost>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, IReadOnlyList<string>>());
         backend.Setup(x => x.GetUsersByIdsAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<BackendUserInfo> { new(UserId, "User", null) });
@@ -77,7 +77,7 @@ public sealed class FeedJourneyServiceTests
         backend.Setup(x => x.CreatePostAsync(
                 TerritoryId, UserId, "T", "C", "POST", "PUBLIC", null, null, null, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new BackendCreatePostResult(true, post, null));
-        backend.Setup(x => x.GetMediaUrlsByPostIdsAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
+        backend.Setup(x => x.GetMediaUrlsByPostAsync(It.IsAny<IReadOnlyCollection<BackendFeedPost>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, IReadOnlyList<string>>());
 
         var service = CreateService(backend);
@@ -139,7 +139,7 @@ public sealed class FeedJourneyServiceTests
             .ReturnsAsync(new Dictionary<Guid, BackendPostCounts> { { PostId, new BackendPostCounts(0, 0, 3) } });
         backend.Setup(x => x.GetEventSummariesByIdsAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, BackendEventSummary>());
-        backend.Setup(x => x.GetMediaUrlsByPostIdsAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
+        backend.Setup(x => x.GetMediaUrlsByPostAsync(It.IsAny<IReadOnlyCollection<BackendFeedPost>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, IReadOnlyList<string>>());
         backend.Setup(x => x.GetUsersByIdsAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<BackendUserInfo> { new(UserId, "User", null) });
@@ -276,7 +276,7 @@ public sealed class FeedJourneyServiceTests
                 null, null, null, DateTime.UtcNow, null));
         backend.Setup(x => x.GetCountsByPostIdsAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, BackendPostCounts> { { PostId, new BackendPostCounts(3, 1, 2) } });
-        backend.Setup(x => x.GetMediaUrlsByPostIdsAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
+        backend.Setup(x => x.GetMediaUrlsByPostAsync(It.IsAny<IReadOnlyCollection<BackendFeedPost>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, IReadOnlyList<string>> { { PostId, new List<string> { "http://m/1.jpg" } } });
         backend.Setup(x => x.GetUsersByIdsAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<BackendUserInfo> { new(UserId, "Autora", null) });

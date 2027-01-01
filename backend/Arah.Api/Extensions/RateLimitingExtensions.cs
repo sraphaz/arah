@@ -19,15 +19,18 @@ public static class RateLimitingExtensions
         {
             // Global: por pessoa (claim "sub") ou, sem login, por IP do cliente.
             options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
-                RateLimitPartition.GetFixedWindowLimiter(
-                    partitionKey: PartitionKey(context, configuration),
+            {
+                var bucket = GlobalBucket(context, configuration);
+                return RateLimitPartition.GetFixedWindowLimiter(
+                    partitionKey: bucket.Key,
                     factory: _ => new FixedWindowRateLimiterOptions
                     {
-                        PermitLimit = configuration.GetValue<int>("RateLimiting:PermitLimit", 60),
+                        PermitLimit = bucket.PermitLimit,
                         Window = TimeSpan.FromSeconds(configuration.GetValue<int>("RateLimiting:WindowSeconds", 60)),
                         QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
                         QueueLimit = configuration.GetValue<int>("RateLimiting:QueueLimit", 0)
-                    }));
+                    });
+            });
 
             // Políticas nomeadas, também por pessoa/IP: antes eram um balde único para o app inteiro
             // (ex.: 5 logins por minuto somando todo mundo). Valores ajustáveis em RateLimiting:Policies:<nome>.
@@ -61,6 +64,25 @@ public static class RateLimitingExtensions
 
         return services;
     }
+
+    /// <summary>
+    /// O balde geral de quem pede. Abrir fotos tem um à parte, maior (<c>RateLimiting:MediaPermitLimit</c>): as
+    /// privadas saem pela API (#720), e uma conversa com muitas gastaria o limite das outras telas.
+    /// </summary>
+    public static (string Key, int PermitLimit) GlobalBucket(HttpContext context, IConfiguration configuration)
+    {
+        var person = PartitionKey(context, configuration);
+        var permitLimit = configuration.GetValue("RateLimiting:PermitLimit", 60);
+        return OpensMedia(context.Request)
+            ? ($"media:{person}", Math.Max(permitLimit, configuration.GetValue("RateLimiting:MediaPermitLimit", 300)))
+            : (person, permitLimit);
+    }
+
+    /// <summary>GET api/v1/media/{id}, sem nada depois do id.</summary>
+    private static bool OpensMedia(HttpRequest request) =>
+        HttpMethods.IsGet(request.Method) &&
+        request.Path.StartsWithSegments("/api/v1/media", out var rest) &&
+        Guid.TryParse(rest.Value?.Trim('/'), out _);
 
     private static void AddPartitionedPolicy(
         RateLimiterOptions options,

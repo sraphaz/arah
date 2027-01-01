@@ -116,7 +116,7 @@ public sealed class FeedController : ControllerBase
         var eventLookup = await LoadEventSummariesAsync(posts, cancellationToken);
         var postIds = posts.Select(p => p.Id).ToList();
         var counts = await _feedService.GetCountsByPostIdsAsync(postIds, cancellationToken);
-        var mediaUrlsByPost = await LoadMediaUrlsByPostIdsAsync(postIds, cancellationToken);
+        var mediaUrlsByPost = await LoadMediaUrlsByPostAsync(posts, cancellationToken);
 
         var response = posts
             .Select(post => BuildFeedItemResponse(post, counts, eventLookup, mediaUrlsByPost, includeTags: true))
@@ -172,7 +172,7 @@ public sealed class FeedController : ControllerBase
         var eventLookup = await LoadEventSummariesAsync(pagedResult.Items, cancellationToken);
         var postIds = pagedResult.Items.Select(p => p.Id).ToList();
         var counts = await _feedService.GetCountsByPostIdsAsync(postIds, cancellationToken);
-        var mediaUrlsByPost = await LoadMediaUrlsByPostIdsAsync(postIds, cancellationToken);
+        var mediaUrlsByPost = await LoadMediaUrlsByPostAsync(pagedResult.Items, cancellationToken);
 
         const int maxInt32 = int.MaxValue;
         var items = pagedResult.Items
@@ -212,7 +212,7 @@ public sealed class FeedController : ControllerBase
         var eventLookup = await LoadEventSummariesAsync(posts, cancellationToken);
         var postIds = posts.Select(p => p.Id).ToList();
         var counts = await _feedService.GetCountsByPostIdsAsync(postIds, cancellationToken);
-        var mediaUrlsByPost = await LoadMediaUrlsByPostIdsAsync(postIds, cancellationToken);
+        var mediaUrlsByPost = await LoadMediaUrlsByPostAsync(posts, cancellationToken);
 
         var response = posts
             .Select(post => BuildFeedItemResponse(post, counts, eventLookup, mediaUrlsByPost, includeTags: true))
@@ -243,7 +243,7 @@ public sealed class FeedController : ControllerBase
         var eventLookup = await LoadEventSummariesAsync(pagedResult.Items, cancellationToken);
         var postIds = pagedResult.Items.Select(p => p.Id).ToList();
         var counts = await _feedService.GetCountsByPostIdsAsync(postIds, cancellationToken);
-        var mediaUrlsByPost = await LoadMediaUrlsByPostIdsAsync(postIds, cancellationToken);
+        var mediaUrlsByPost = await LoadMediaUrlsByPostAsync(pagedResult.Items, cancellationToken);
 
         const int maxInt32 = int.MaxValue;
         var items = pagedResult.Items
@@ -330,7 +330,7 @@ public sealed class FeedController : ControllerBase
         }
 
         var post = result.Value;
-        var mediaUrls = await LoadMediaUrlsForPostAsync(post.Id, cancellationToken);
+        var mediaUrls = await LoadMediaUrlsForPostAsync(post, cancellationToken);
 
         const int maxInt32 = int.MaxValue;
         var mediaCountValue = mediaUrls?.Count ?? 0;
@@ -523,7 +523,7 @@ public sealed class FeedController : ControllerBase
         }
 
         var post = result.Value;
-        var mediaUrls = await LoadMediaUrlsForPostAsync(post.Id, cancellationToken);
+        var mediaUrls = await LoadMediaUrlsForPostAsync(post, cancellationToken);
         var postCounts = await _feedService.GetCountsByPostIdsAsync(new[] { post.Id }, cancellationToken);
         var counts = postCounts.GetValueOrDefault(post.Id, new PostCounts(0, 0));
         var eventLookup = await LoadEventSummariesAsync(new[] { post }, cancellationToken);
@@ -668,62 +668,21 @@ public sealed class FeedController : ControllerBase
             includeTags && post.Tags?.Count > 0 ? post.Tags : null);
     }
 
-    private async Task<IReadOnlyList<string>> LoadMediaUrlsForPostAsync(Guid postId, CancellationToken cancellationToken)
-    {
-        var mediaAssets = await _mediaService.ListMediaByOwnerAsync(MediaOwnerType.Post, postId, cancellationToken);
-        var urls = new List<string>();
+    private Task<IReadOnlyList<string>> LoadMediaUrlsForPostAsync(CommunityPost post, CancellationToken cancellationToken) =>
+        _mediaService.ListMediaLinksAsync(
+            MediaOwnerType.Post, post.Id, PrivateMedia.IsPrivate(post.Visibility), cancellationToken);
 
-        foreach (var mediaAsset in mediaAssets)
-        {
-            var urlResult = await _mediaService.GetMediaUrlAsync(mediaAsset.Id, null, cancellationToken);
-            if (urlResult.IsSuccess && urlResult.Value is not null)
-            {
-                urls.Add(urlResult.Value);
-            }
-        }
-
-        return urls;
-    }
-
-    private async Task<Dictionary<Guid, IReadOnlyList<string>>> LoadMediaUrlsByPostIdsAsync(
-        IReadOnlyCollection<Guid> postIds,
+    private async Task<Dictionary<Guid, IReadOnlyList<string>>> LoadMediaUrlsByPostAsync(
+        IEnumerable<CommunityPost> posts,
         CancellationToken cancellationToken)
     {
-        if (postIds.Count == 0)
-        {
-            return new Dictionary<Guid, IReadOnlyList<string>>();
-        }
-
         var result = new Dictionary<Guid, IReadOnlyList<string>>();
-
-        // Buscar attachments em batch
-        var attachmentsByPost = new Dictionary<Guid, List<Domain.Media.MediaAsset>>();
-
-        foreach (var postId in postIds)
+        foreach (var post in posts)
         {
-            var mediaAssets = await _mediaService.ListMediaByOwnerAsync(MediaOwnerType.Post, postId, cancellationToken);
-            if (mediaAssets.Count > 0)
-            {
-                attachmentsByPost[postId] = mediaAssets.ToList();
-            }
-        }
-
-        // Buscar URLs para todas as mídias
-        foreach (var (postId, mediaAssets) in attachmentsByPost)
-        {
-            var urls = new List<string>();
-            foreach (var mediaAsset in mediaAssets)
-            {
-                var urlResult = await _mediaService.GetMediaUrlAsync(mediaAsset.Id, null, cancellationToken);
-                if (urlResult.IsSuccess && urlResult.Value is not null)
-                {
-                    urls.Add(urlResult.Value);
-                }
-            }
-
+            var urls = await LoadMediaUrlsForPostAsync(post, cancellationToken);
             if (urls.Count > 0)
             {
-                result[postId] = urls;
+                result[post.Id] = urls;
             }
         }
 

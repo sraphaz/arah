@@ -23,8 +23,8 @@ public interface IFeedJourneyBackend
         IReadOnlyCollection<Guid> eventIds,
         CancellationToken cancellationToken = default);
 
-    Task<IReadOnlyDictionary<Guid, IReadOnlyList<string>>> GetMediaUrlsByPostIdsAsync(
-        IReadOnlyCollection<Guid> postIds,
+    Task<IReadOnlyDictionary<Guid, IReadOnlyList<string>>> GetMediaUrlsByPostAsync(
+        IReadOnlyCollection<BackendFeedPost> posts,
         CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<BackendUserInfo>> GetUsersByIdsAsync(

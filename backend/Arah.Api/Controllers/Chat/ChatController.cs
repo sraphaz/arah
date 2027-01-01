@@ -392,16 +392,10 @@ public sealed class ChatController : ControllerBase
 
     private async Task<string?> LoadMediaUrlForMessageAsync(Guid messageId, CancellationToken cancellationToken)
     {
-        var mediaAssets = await _mediaService.ListMediaByOwnerAsync(MediaOwnerType.ChatMessage, messageId, cancellationToken);
-        if (mediaAssets.Count == 0)
-        {
-            return null;
-        }
-
         // Chat só tem uma mídia por mensagem
-        var mediaAsset = mediaAssets[0];
-        var urlResult = await _mediaService.GetMediaUrlAsync(mediaAsset.Id, null, cancellationToken);
-        return urlResult.IsSuccess ? urlResult.Value : null;
+        var links = await _mediaService.ListMediaLinksAsync(
+            MediaOwnerType.ChatMessage, messageId, PrivateMedia.IsPrivate(MediaOwnerType.ChatMessage), cancellationToken);
+        return links.Count > 0 ? links[0] : null;
     }
 
     private static ParticipantResponse ToParticipantResponse(ConversationParticipant p)

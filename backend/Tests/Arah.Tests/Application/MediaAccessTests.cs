@@ -12,7 +12,7 @@ namespace Arah.Tests.Application;
 
 /// <summary>
 /// Auditoria 08/12, M5: mídia aberta pelo id só para quem pode ver o dono dela (quem enviou, participante da
-/// conversa, quem vê o post); o link entregue pelo download direto vale 15 minutos.
+/// conversa, quem vê o post).
 /// </summary>
 public sealed class MediaAccessTests
 {
@@ -52,12 +52,6 @@ public sealed class MediaAccessTests
 
     private static Task Attach(Fixture f, MediaAsset asset, MediaOwnerType type, Guid ownerId) =>
         f.Attachments.AddAsync(new MediaAttachment(Guid.NewGuid(), asset.Id, type, ownerId, 0, DateTime.UtcNow));
-
-    [Fact]
-    public void DirectLink_IsShortLived()
-    {
-        Assert.Equal(TimeSpan.FromMinutes(15), MediaAccessService.DirectLinkTtl);
-    }
 
     [Fact]
     public async Task UnattachedMedia_OnlyTheUploader()

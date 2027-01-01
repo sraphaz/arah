@@ -240,10 +240,11 @@ public sealed class BffJourneyRegistryTests
     }
 
     [Fact]
-    public void CacheableGetEndpoints_Media_HasInfo()
+    public void Media_IsNeverCached()
     {
-        var list = BffJourneyRegistry.CacheableGetEndpoints[BffJourneyRegistry.Media];
-        Assert.Contains(list, e => e.Path == "{id}/info");
+        // Quem perdeu o acesso (saiu da conversa) não pode receber uma cópia guardada.
+        Assert.False(BffJourneyRegistry.CacheableGetEndpoints.ContainsKey(BffJourneyRegistry.Media));
+        Assert.Contains(BffJourneyRegistry.Media, BffJourneyRegistry.NonCacheableJourneys);
     }
 
     [Fact]

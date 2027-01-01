@@ -93,7 +93,8 @@ public sealed class MediaController : ControllerBase
 
     /// <summary>
     /// Faz download de uma mídia. Exige login e que a pessoa possa ver o dono da mídia (post, conversa,
-    /// perfil...); quem não pode recebe 404, como se a mídia não existisse. Link assinado de 15 minutos.
+    /// perfil...); quem não pode recebe 404, como se a mídia não existisse. A API entrega o
+    /// arquivo ela mesma, sem redirecionar: o link do armazenamento abriria para quem o tivesse.
     /// O navegador não guarda a resposta: a cópia abriria para outra conta sem passar por essa conferência.
     /// </summary>
     [HttpGet("{id:guid}")]
@@ -111,26 +112,10 @@ public sealed class MediaController : ControllerBase
             return denied ?? NotFound();
         }
 
-        var mediaAsset = visibleAsset;
-
-        var urlResult = await _mediaService.GetMediaUrlAsync(id, MediaAccessService.DirectLinkTtl, cancellationToken);
-        if (urlResult.IsFailure)
-        {
-            return NotFound(new { error = urlResult.Error });
-        }
-
-        // Para armazenamento local, retornar o arquivo diretamente
-        // Em produção com cloud storage, isso retornaria uma redirect ou signed URL
-        var url = urlResult.Value!;
-        if (url.StartsWith("/media/", StringComparison.OrdinalIgnoreCase))
-        {
-            // URL relativa para armazenamento local - retornar arquivo
-            var storageKey = url.Substring(7); // Remove "/media/"
-            return File($"/media/{storageKey}", mediaAsset.MimeType, enableRangeProcessing: true);
-        }
-
-        // Para cloud storage, retornar redirect
-        return Redirect(url);
+        var content = await _mediaService.OpenMediaAsync(visibleAsset, cancellationToken);
+        return content is null
+            ? NotFound(new { error = "Mídia não encontrada." })
+            : File(content, visibleAsset.MimeType, enableRangeProcessing: true);
     }
 
     /// <summary>A mídia, se existe e a pessoa logada pode vê-la; senão a resposta (401 ou 404).</summary>
@@ -153,7 +138,8 @@ public sealed class MediaController : ControllerBase
     }
 
     /// <summary>
-    /// Obtém informações sobre uma mídia (mesmas regras de acesso do download).
+    /// Obtém informações sobre uma mídia (mesmas regras de acesso do download). O caminho no armazenamento
+    /// (storageKey) vem vazio: com ele, o arquivo local abriria sem login.
     /// </summary>
     [HttpGet("{id:guid}/info")]
     [ProducesResponseType(typeof(MediaAssetResponse), StatusCodes.Status200OK)]
@@ -176,7 +162,7 @@ public sealed class MediaController : ControllerBase
             mediaAsset.UploadedByUserId,
             mediaAsset.MediaType.ToString().ToUpperInvariant(),
             mediaAsset.MimeType,
-            mediaAsset.StorageKey,
+            string.Empty,
             mediaAsset.SizeBytes,
             mediaAsset.WidthPx,
             mediaAsset.HeightPx,

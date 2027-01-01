@@ -47,6 +47,27 @@ public sealed class RateLimitPartitionTests
         Assert.NotEqual(ana, bruno);
     }
 
+    [Fact] // #720
+    public void OpeningPhotos_HasItsOwnBucket_AndDoesNotSpendTheOneOfTheOtherScreens()
+    {
+        static HttpContext Asking(string method, string path)
+        {
+            var context = Context(sub: "ana");
+            context.Request.Method = method;
+            context.Request.Path = path;
+            return context;
+        }
+
+        var config = Config(false);
+        var media = $"/api/v1/media/{Guid.NewGuid()}";
+
+        Assert.Equal(("media:user:ana", 300), RateLimitingExtensions.GlobalBucket(Asking("GET", media), config));
+        Assert.Equal(("user:ana", 60), RateLimitingExtensions.GlobalBucket(Asking("GET", "/api/v1/feed"), config));
+        Assert.Equal(("user:ana", 60), RateLimitingExtensions.GlobalBucket(Asking("GET", $"{media}/info"), config));
+        Assert.Equal(("user:ana", 60), RateLimitingExtensions.GlobalBucket(Asking("DELETE", media), config));
+        Assert.Equal(("user:ana", 60), RateLimitingExtensions.GlobalBucket(Asking("POST", "/api/v1/media/upload"), config));
+    }
+
     [Fact]
     public void Anonymous_BehindTheBff_UsesTheLastForwardedIp_OnlyFromATrustedProxy()
     {

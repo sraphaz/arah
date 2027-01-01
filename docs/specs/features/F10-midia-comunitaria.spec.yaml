@@ -1,5 +1,5 @@
 id: F10-midia-comunitaria
-version: "1.1.0"
+version: "1.2.0"
 title: "FASE10 — Fotos e vídeos em pedidos, ofertas, hospedagens e compras coletivas"
 owner: backend
 status: active
@@ -38,10 +38,16 @@ acceptance:
     status: covered
     covered_by: "FullyQualifiedName~EntityMediaServiceTests.ChangesOfTheSameOwner_RunOneAtATime_AndTheLastListStays"
     evidence: "PostgresMediaOwnerLockTests, no passo Testes com Postgres do CI (o harness não tem banco)"
+  - id: AC-F10M-6
+    when: "Quando uma resposta traz fotos do chat, de um post só para moradores ou de uma oferta num pedido (#720)"
+    then: "o link é o endereço da API (/api/v1/media/{id}), que confere quem pede, entrega o arquivo sem redirecionar e responde no-store; quem não pode ver recebe 404; o BFF não guarda a resposta"
+    status: covered
+    covered_by: "FullyQualifiedName~PrivateMediaApiTests|FullyQualifiedName~EntityMediaServiceTests.DemandOfferPhotos_ComeWithTheApiLink_NeverTheStorageOne"
+    evidence: "JourneyProxyCacheInvalidationTests.Media_IsAskedToTheApiEveryTime_AndTheBrowserIsToldNotToKeepIt, no projeto Arah.Tests.Bff"
 
 harness:
   commands:
-    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter FullyQualifiedName~EntityMediaServiceTests"
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~EntityMediaServiceTests|FullyQualifiedName~PrivateMediaApiTests\""
   agents:
     - backend
     - flutter
@@ -51,3 +57,4 @@ links:
     - docs/backlog-api/FASE10.md
   tests:
     - "FullyQualifiedName~EntityMediaServiceTests"
+    - "FullyQualifiedName~PrivateMediaApiTests"

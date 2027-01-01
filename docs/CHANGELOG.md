@@ -15,6 +15,16 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Contrasta o modelo baseado em retenção com os princípios do Arah, distinguindo práticas documentadas, capacidades técnicas e compromissos ainda sujeitos a implementação e auditoria.
 - Acesso pelo menu, rodapé, página inicial, Sobre e sitemap. Não altera coleta de dados nem comportamento do app.
 
+### Segurança — Fotos privadas só abrem para quem pode ver (#720, parte 2) (2027-01-01)
+
+- Fotos do chat, de posts só para moradores e de ofertas num pedido vêm com o endereço da API (`/api/v1/media/{id}`) em vez do link do armazenamento, que abria para quem o tivesse. Quem sai da conversa ou deixa de ser morador não abre mais a foto.
+- `GET media/{id}` entrega o arquivo na própria resposta, sem redirecionar para o armazenamento, e aceita pedidos de um trecho (`Range`).
+- `GET media/{id}/info` não diz mais o caminho do arquivo no armazenamento (`storageKey` vem vazio).
+- O BFF não guarda mais respostas de `media`: cada foto é conferida de novo na API.
+- Abrir fotos tem um limite de pedidos à parte, de 300 por minuto por pessoa (`RateLimiting:MediaPermitLimit`), para não gastar o das outras telas.
+- Posts públicos, mercado, eventos, hospedagem, projetos e fotos de perfil continuam com o link direto.
+- **Ordem em produção**: o app com a parte 1 sai antes desta versão da API. Um app mais antigo não mostra essas fotos. Links antigos que alguém já tenha recebido seguem valendo até vencer; com armazenamento local, não vencem.
+
 ### Alterado — O app abre mídia privada com o login (#720, parte 1) (2026-12-31)
 
 - Quando a foto vem com o endereço da API (`/api/v1/media/{id}`), o app a busca com o login de quem está usando e não a grava no disco do aparelho. As outras fotos continuam como estão.

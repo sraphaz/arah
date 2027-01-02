@@ -161,6 +161,11 @@ class NotificationItem {
         return demandId == null || demandId.isEmpty
             ? '/demands'
             : '/demands/${Uri.encodeComponent(demandId)}';
+      case 'project':
+        final projectId = d['projectId']?.trim();
+        return projectId == null || projectId.isEmpty
+            ? '/projects'
+            : '/projects/${Uri.encodeComponent(projectId)}';
       default:
         return null;
     }

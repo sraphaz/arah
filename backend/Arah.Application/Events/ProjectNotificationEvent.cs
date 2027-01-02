@@ -16,7 +16,10 @@ public enum ProjectNotificationKind
     CommitmentFulfilled,
 
     /// <summary>Para a organização: quem ofereceu desistiu.</summary>
-    CommitmentWithdrawn
+    CommitmentWithdrawn,
+
+    /// <summary>Para quem oferece algo no território: o projeto precisa de algo parecido.</summary>
+    NeedMatchesOffer
 }
 
 /// <summary>Aviso para uma pessoa sobre um projeto (FASE63).</summary>

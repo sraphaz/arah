@@ -708,7 +708,7 @@ public sealed class DemandService
         var offers = await _demands.ListByTerritoryAsync(
             need.TerritoryId, new[] { DemandStatus.Active }, 0, TradesToCompare, cancellationToken, null, DemandDirection.Offer);
         var people = offers
-            .Where(o => o.CreatedByUserId != need.CreatedByUserId && TradeMatching.Answers(o, need))
+            .Where(o => o.CreatedByUserId != need.CreatedByUserId && TradeMatching.Answers(o.Title, need.Title))
             .Select(o => o.CreatedByUserId)
             .Distinct()
             .Take(MaxMatchRecipients)

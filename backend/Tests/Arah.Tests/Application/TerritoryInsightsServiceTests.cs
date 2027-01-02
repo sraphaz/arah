@@ -1,5 +1,6 @@
 using Arah.Application.Interfaces;
 using Arah.Application.Services;
+using Arah.Application.Services.Cooperation;
 using Arah.Application.Services.Insights;
 using Arah.Application.Events;
 using Arah.Domain.Demands;
@@ -73,7 +74,8 @@ public sealed class TerritoryInsightsServiceTests
         INaturalAssetRepository naturalAssets = naturalAssetsDown ? new FailingNaturalAssets() : new InMemoryNaturalAssetRepository(data);
         var alerts = new InMemoryHealthAlertRepository(data);
         var projectRepository = new InMemoryProjectRepository(shared);
-        var projects = new ProjectService(projectRepository, memberships, access, users, new InMemoryUnitOfWork(), new NoEvents());
+        var projects = new ProjectService(projectRepository, memberships, access, users, new InMemoryUnitOfWork(), new NoEvents(),
+            new ProjectOfferMatcher(demands, projectRepository, memberships, new InMemoryUserBlockRepository(data), new NoEvents()));
         var insights = new TerritoryInsightsService(access, demands, groupBuys, new InMemoryStoreRepository(data), events, naturalAssets,
             alerts, votings, projectRepository, new InMemoryUserBlockRepository(data), preferences, clock, snapshots);
         return new Fixture(insights, projects, shared, data, memberships, capabilities, users, Guid.NewGuid());

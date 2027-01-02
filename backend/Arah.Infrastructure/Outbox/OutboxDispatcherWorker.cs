@@ -241,8 +241,8 @@ public sealed class OutboxDispatcherWorker : BackgroundService, IRecurringJob
                     "alert.created" => preferences.NotificationPreferences.AlertsEnabled,
                     // Alerta da inteligência territorial (TI-3): mesma preferência dos alertas.
                     "intelligence.alert" => preferences.NotificationPreferences.AlertsEnabled,
-                    // Pedido que combina com uma oferta (FASE67): convite, não resposta; dá para desligar.
-                    Arah.Application.Events.DemandNotificationHandler.NeedMatchKind => preferences.NotificationPreferences.MarketplaceEnabled,
+                    // Pedido ou projeto que combina com uma oferta: convite, não resposta; dá para desligar.
+                    Arah.Application.Events.MatchNotices.Demand or Arah.Application.Events.MatchNotices.Project => preferences.NotificationPreferences.MarketplaceEnabled,
                     "marketplace.inquiry" => preferences.NotificationPreferences.MarketplaceEnabled,
                     "report.created" => preferences.NotificationPreferences.ModerationEnabled,
                     "membership.request" => preferences.NotificationPreferences.MembershipRequestsEnabled,
@@ -256,9 +256,9 @@ public sealed class OutboxDispatcherWorker : BackgroundService, IRecurringJob
             }
 
             // As mensagens saem uma de cada vez e cada aviso é gravado antes da próxima: a conta está em dia.
-            if (payload.Kind == Arah.Application.Events.DemandNotificationHandler.NeedMatchKind
-                && Arah.Application.Events.DemandNotificationHandler.ReachedDailyMatchLimit(
-                    await inboxRepository.ListByUserAsync(recipient, 0, 100, cancellationToken), DateTime.UtcNow))
+            if (Arah.Application.Events.MatchNotices.Includes(payload.Kind)
+                && !await Arah.Application.Events.MatchNotices.HasRoomForAsync(
+                    inboxRepository, recipient, payload.Kind, payload.Data, DateTime.UtcNow, cancellationToken))
             {
                 continue;
             }

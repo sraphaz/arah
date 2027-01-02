@@ -45,11 +45,11 @@ public static class TradeMatching
     }
 
     /// <summary>
-    /// A oferta atende o pedido: alguma palavra do que é pedido está no que é oferecido. Palavras curtas ou de
+    /// A oferta atende o pedido (ou a necessidade de um projeto): alguma palavra do que é pedido está no que é oferecido. Palavras curtas ou de
     /// enchimento não contam, para o aviso não virar ruído.
     /// </summary>
-    public static bool Answers(Demand offer, Demand need) =>
-        Words(need.Title, MinNeedWordLength).Overlaps(Words(offer.Title, MinNeedWordLength));
+    public static bool Answers(string offerTitle, string needTitle) =>
+        Words(needTitle, MinNeedWordLength).Overlaps(Words(offerTitle, MinNeedWordLength));
 
     /// <summary>Em pedidos o aviso vai sozinho para outra pessoa: exige palavra mais específica.</summary>
     private const int MinNeedWordLength = 4;

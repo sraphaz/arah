@@ -2930,7 +2930,7 @@
   "welcomePlace": "Tell about a place you love",
   "welcomePlaceHint": "A photo and why it is special.",
   "welcomePlaceText": "A place here that I really like: ",
-  "notifMarketplace": "Market and requests that match what you offer",
+  "notifMarketplace": "Market, requests and projects that match what you offer",
   "insightsSameAsBefore": "same as last month",
   "insightsUpBy": "↑ {value} since last month",
   "@insightsUpBy": {"placeholders": {"value": {"type": "String"}}},

@@ -214,6 +214,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<PlaceClaimService>();
         services.AddScoped<DemandService>();
         services.AddScoped<Arah.Application.Services.Cooperation.OfferScheduleService>();
+        services.AddScoped<Arah.Application.Services.Cooperation.ProjectOfferMatcher>();
         services.AddScoped<ProjectService>();
         services.AddScoped<Arah.Application.Services.Insights.TerritoryInsightsService>();
         services.AddScoped<Arah.Application.Services.Insights.OwnerNumbersService>();

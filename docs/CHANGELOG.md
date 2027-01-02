@@ -9,6 +9,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado — Projeto avisa quem oferece o que ele precisa (FASE65) (2027-01-01)
+
+- Quando um projeto cadastra uma necessidade, quem tem no território uma oferta aberta parecida recebe "Um projeto precisa do que você oferece". O aviso abre o projeto, e a pessoa decide se contribui.
+- Não recebe quem organiza, quem já ajuda no projeto, nem quem bloqueou ou foi bloqueado pela organização. Um aviso por projeto enquanto não for lido, e no máximo 3 por dia somados aos de pedidos que combinam. Desliga em "Mercado, pedidos e projetos que combinam com você".
+- Corrigido: tocar em qualquer aviso de projeto abre o projeto. Antes, não abria nada.
+
 ### Corrigido — Horários de oferta no modo em memória (FASE65) (2027-01-01)
 
 - No armazenamento em memória (desenvolvimento e testes), trocar os horários de uma oferta confere se ela está aberta na própria gravação, como no Postgres. Uma troca que chegue junto com a exclusão da conta não deixa horários guardados.

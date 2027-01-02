@@ -1,5 +1,5 @@
 id: F65-cooperacao-recursos
-version: "0.3.0"
+version: "0.4.0"
 title: "FASE65 — Recursos, capacidades e oportunidades de cooperação (Onda 3)"
 owner: backend
 status: active
@@ -46,10 +46,15 @@ acceptance:
     then: "no app, quem oferece um serviço escolhe dias e horários ao publicar e os muda na oferta aberta; quem vê a oferta vê os horários, e tocar num deles preenche o 'quando' do interesse"
     status: manual
     evidence: "frontend/arah.app/test/features/demands/demands_test.dart e prints 58-oferta-com-horarios e 59-oferta-mudar-horarios"
+  - id: AC-F65-8
+    when: "Quando um projeto aberto cadastra uma necessidade parecida com uma oferta aberta do território"
+    then: "quem oferece é avisado uma vez e o aviso abre o projeto; não recebem a organização, quem já ajuda no projeto, quem saiu do território e quem bloqueou ou foi bloqueado pela organização; um aviso por projeto enquanto não lido e no máximo 3 por dia somados aos de pedidos que combinam; a preferência de mercado desliga"
+    status: covered
+    covered_by: "FullyQualifiedName~ProjectServiceTests.NewNeed|FullyQualifiedName~MatchNoticesTests"
 
 harness:
   commands:
-    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~TerritoryInsights|FullyQualifiedName~DemandsApiTests|FullyQualifiedName~WeeklySlotTests|FullyQualifiedName~PostgresDemandOfferTermsTests|FullyQualifiedName~AccountDeletionCommunityTests\""
+    - "dotnet test backend/Tests/Arah.Tests/Arah.Tests.csproj --configuration Release --filter \"FullyQualifiedName~TerritoryInsights|FullyQualifiedName~DemandsApiTests|FullyQualifiedName~WeeklySlotTests|FullyQualifiedName~PostgresDemandOfferTermsTests|FullyQualifiedName~AccountDeletionCommunityTests|FullyQualifiedName~ProjectServiceTests|FullyQualifiedName~MatchNoticesTests\""
   agents:
     - backend
     - flutter
@@ -63,6 +68,9 @@ links:
     - "FullyQualifiedName~WeeklySlotTests"
     - "FullyQualifiedName~PostgresDemandOfferTermsTests"
     - "FullyQualifiedName~AccountDeletionCommunityTests"
+    - "FullyQualifiedName~ProjectServiceTests"
+    - "FullyQualifiedName~MatchNoticesTests"
+    - "frontend/arah.app/test/features/projects/projects_test.dart"
     - "frontend/arah.app/test/features/insights/territory_insights_test.dart"
     - "frontend/arah.app/test/features/demands/demands_test.dart"
 

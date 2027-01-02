@@ -10,6 +10,14 @@ public interface INotificationInboxRepository
         int skip,
         int take,
         CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Os avisos desses tipos que a pessoa ainda não leu ou que chegaram depois de <paramref name="sinceUtc"/>, sem
+    /// depender de quantos outros vieram depois.
+    /// </summary>
+    Task<IReadOnlyList<UserNotification>> ListUnreadOrSinceAsync(
+        Guid userId, IReadOnlyCollection<string> kinds, DateTime sinceUtc, CancellationToken cancellationToken);
+
     Task<int> CountByUserAsync(Guid userId, CancellationToken cancellationToken);
     Task<bool> MarkAsReadAsync(Guid notificationId, Guid userId, DateTime readAtUtc, CancellationToken cancellationToken);
 

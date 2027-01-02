@@ -1,6 +1,9 @@
 using Arah.Application.Events;
 using Arah.Application.Services;
 using Arah.Application.Interfaces;
+using Arah.Application.Services.Cooperation;
+using Arah.Domain.Demands;
+using Arah.Modules.Moderation.Domain.Moderation;
 using Arah.Domain.Membership;
 using Arah.Domain.Projects;
 using Arah.Infrastructure.InMemory;
@@ -61,7 +64,9 @@ public sealed class ProjectServiceTests
         InMemoryTerritoryMembershipRepository Memberships,
         CapturingEventBus Bus,
         Guid TerritoryId,
-        InMemoryProjectRepository Repository);
+        InMemoryProjectRepository Repository,
+        InMemoryDemandRepository Demands,
+        InMemoryUserBlockRepository Blocks);
 
     private static Fixture Create(OrderLog? log = null)
     {
@@ -78,8 +83,11 @@ public sealed class ProjectServiceTests
         IEventBus eventBus = log is null ? bus : new LoggingEventBus(log);
         IUnitOfWork unitOfWork = log is null ? new InMemoryUnitOfWork() : new LoggingUnitOfWork(log);
         var repository = new InMemoryProjectRepository(shared);
-        var service = new ProjectService(repository, memberships, access, users, unitOfWork, eventBus);
-        return new Fixture(service, memberships, bus, Guid.NewGuid(), repository);
+        var demands = new InMemoryDemandRepository(shared);
+        var blocks = new InMemoryUserBlockRepository(new InMemoryDataStore());
+        var service = new ProjectService(repository, memberships, access, users, unitOfWork, eventBus,
+            new ProjectOfferMatcher(demands, repository, memberships, blocks, eventBus));
+        return new Fixture(service, memberships, bus, Guid.NewGuid(), repository, demands, blocks);
     }
 
     private static async Task<Guid> MemberAsync(Fixture f, MembershipRole role)
@@ -111,6 +119,53 @@ public sealed class ProjectServiceTests
             organizer, projectId, new ProjectNeedInput("Mudas nativas", ProjectNeedKind.Material, requested, "mudas"), CancellationToken.None);
         Assert.True(result.IsSuccess, result.Message);
         return result.Value!.Needs.Single(n => n.Need.Title == "Mudas nativas").Need.Id;
+    }
+
+    private static async Task OfferAsync(Fixture f, Guid person, string title, DemandDirection direction = DemandDirection.Offer) =>
+        await f.Demands.AddAsync(
+            new Demand(Guid.NewGuid(), f.TerritoryId, person, DemandKind.Item, title, "", null, null, null, DemandVisibility.Public,
+                DemandStatus.Active, null, DateTime.UtcNow, DateTime.UtcNow, direction),
+            CancellationToken.None);
+
+    private static IEnumerable<Guid> ToldAboutTheNeed(Fixture f) =>
+        f.Bus.Events.Where(e => e.Kind == ProjectNotificationKind.NeedMatchesOffer).Select(e => e.RecipientUserId);
+
+    [Fact] // AC-F65-8
+    public async Task NewNeed_TellsWhoOffersSomethingSimilar_OnceEach()
+    {
+        var f = Create();
+        var (creator, nursery, baker, asks) = (await MemberAsync(f, MembershipRole.Resident), await MemberAsync(f, MembershipRole.Visitor),
+            await MemberAsync(f, MembershipRole.Resident), await MemberAsync(f, MembershipRole.Resident));
+        await OfferAsync(f, nursery, "Muda de ipê");
+        await OfferAsync(f, nursery, "Mudas de jerivá");
+        await OfferAsync(f, baker, "Pão de fermentação natural");
+        await OfferAsync(f, asks, "Mudas de alface", DemandDirection.Need);
+        await OfferAsync(f, creator, "Mudas de pitanga");
+        var project = await ProjectAsync(f, creator);
+
+        await NeedAsync(f, creator, project.Id);
+
+        var notice = Assert.Single(f.Bus.Events, e => e.Kind == ProjectNotificationKind.NeedMatchesOffer);
+        Assert.Equal((nursery, project.Id, "Mudas nativas"), (notice.RecipientUserId, notice.ProjectId, notice.NeedTitle));
+    }
+
+    [Fact] // AC-F65-8
+    public async Task NewNeed_DoesNotTellWhoBlocks_WhoLeft_OrWhoAlreadyHelps()
+    {
+        var f = Create();
+        var (creator, blocked, blocks, helps) = (await MemberAsync(f, MembershipRole.Resident), await MemberAsync(f, MembershipRole.Resident),
+            await MemberAsync(f, MembershipRole.Resident), await MemberAsync(f, MembershipRole.Resident));
+        var project = await ProjectAsync(f, creator);
+        var first = await NeedAsync(f, creator, project.Id);
+        Assert.True((await f.Service.CommitAsync(helps, project.Id, first, 1, null, CancellationToken.None)).IsSuccess);
+        await f.Blocks.AddAsync(new UserBlock(creator, blocked, DateTime.UtcNow), CancellationToken.None);
+        await f.Blocks.AddAsync(new UserBlock(blocks, creator, DateTime.UtcNow), CancellationToken.None);
+        foreach (var person in new[] { blocked, blocks, helps, Guid.NewGuid() }) await OfferAsync(f, person, "Empresto enxada");
+
+        Assert.True((await f.Service.AddNeedAsync(
+            creator, project.Id, new ProjectNeedInput("Enxadas", ProjectNeedKind.Material, 2, null), CancellationToken.None)).IsSuccess);
+
+        Assert.Empty(ToldAboutTheNeed(f));
     }
 
     [Fact]

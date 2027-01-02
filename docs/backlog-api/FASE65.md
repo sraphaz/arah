@@ -46,11 +46,18 @@ doar ou compartilhar.
   tocar num horário preenche o "quando".
 - Guardados em `demand_offer_terms` (`WeeklySlots`).
 
+## Aviso a quem oferece
+
+- Necessidade nova de um projeto aberto ↔ ofertas abertas do território (as 200 mais recentes), pela mesma comparação de
+  palavras dos pedidos que combinam. Avisa até 20 pessoas; cada uma decide se contribui.
+- Fica de fora quem organiza, quem já tem ajuda no projeto, quem saiu do território e bloqueios nos dois sentidos.
+- Limites na entrega (`MatchNotices`): um aviso por projeto enquanto não for lido e 3 por dia somados aos de pedidos.
+- Só vale para necessidade nova. Oferta publicada depois dela continua aparecendo na Visão do território.
+
 ## Próximas entregas
 
-- Sugerir contribuição a quem ofereceu (hoje a sugestão vai para quem lê a Visão; quem cuida do projeto liga).
 - Bens comuns no mapa (ligar a oferta "bem comum" a um lugar ou recurso natural).
 
 ## Critérios de aceite
 
-Ver AC-F65-1…7 na spec.
+Ver AC-F65-1…8 na spec.

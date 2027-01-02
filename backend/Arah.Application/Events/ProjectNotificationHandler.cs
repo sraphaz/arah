@@ -32,6 +32,9 @@ public sealed class ProjectNotificationHandler : IEventHandler<ProjectNotificati
                 "project.commitment.confirmed", "Ajuda confirmada", $"A organização de \"{appEvent.ProjectTitle}\" confirmou a sua ajuda{need}."),
             ProjectNotificationKind.CommitmentFulfilled => (
                 "project.commitment.fulfilled", "Obrigado pela ajuda", $"Sua ajuda em \"{appEvent.ProjectTitle}\"{need} foi registrada."),
+            ProjectNotificationKind.NeedMatchesOffer => (
+                MatchNotices.Project, "Um projeto precisa do que você oferece",
+                $"\"{appEvent.ProjectTitle}\" procura \"{appEvent.NeedTitle}\", que combina com uma oferta sua."),
             _ => (
                 "project.commitment.withdrawn", "Ajuda retirada", $"Uma pessoa não vai mais ajudar em \"{appEvent.ProjectTitle}\"{need}.")
         };

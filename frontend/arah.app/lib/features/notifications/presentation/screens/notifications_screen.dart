@@ -137,6 +137,7 @@ class _NotificationRow extends StatelessWidget {
       'terms' || 'privacy' => ('article', ArahTone.neutral),
       'subscription' || 'payment' => ('verified_user', ArahTone.canopy),
       'demand' => ('volunteer_activism', ArahTone.event),
+      'project' => ('forest', ArahTone.canopy),
       'delivery' => ('local_shipping', ArahTone.water),
       'groupbuy' => ('groups', ArahTone.canopy),
       'stay' => ('cottage', ArahTone.event),

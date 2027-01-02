@@ -1,13 +1,16 @@
 using Arah.Application.Interfaces;
 using Arah.Domain.Demands;
 
-namespace Arah.Application.Services.Cooperation;
+namespace Arah.Infrastructure.Shared.InMemory;
 
 /// <summary>Condições das ofertas em memória (dev e testes).</summary>
-public sealed class DemandOfferTermsMemory : IDemandOfferTermsStore
+public sealed class InMemoryDemandOfferTermsStore : IDemandOfferTermsStore
 {
+    private readonly InMemorySharedStore _store;
     private readonly object _gate = new();
     private readonly Dictionary<Guid, DemandOfferTerms> _terms = new();
+
+    public InMemoryDemandOfferTermsStore(InMemorySharedStore store) => _store = store;
 
     public Task UpsertAsync(DemandOfferTerms terms, CancellationToken cancellationToken)
     {
@@ -15,12 +18,15 @@ public sealed class DemandOfferTermsMemory : IDemandOfferTermsStore
         return Task.CompletedTask;
     }
 
-    // Aqui não há pedidos para consultar: quem chama já conferiu que a oferta está aberta.
     public Task<bool> TrySetWeeklySlotsAsync(
         Guid demandId, Guid ownerUserId, IReadOnlyList<WeeklySlot> slots, DateTime createdAtUtc, CancellationToken cancellationToken)
     {
+        // O mesmo cadeado de quem cancela a oferta: entre conferir e gravar, ela não fecha (como o FOR SHARE no Postgres).
+        lock (_store.Demands)
         lock (_gate)
         {
+            var open = _store.Demands.Any(d => d.Id == demandId && d.CreatedByUserId == ownerUserId && d.Status == DemandStatus.Active);
+            if (!open) return Task.FromResult(false);
             _terms[demandId] = _terms.TryGetValue(demandId, out var current)
                 ? current with { WeeklySlots = slots }
                 : new DemandOfferTerms(demandId, ownerUserId, OfferMode.Sell, null, createdAtUtc, slots);

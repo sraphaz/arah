@@ -46,17 +46,30 @@ public sealed class PostgresNotificationInboxRepository : INotificationInboxRepo
             .Take(take)
             .ToListAsync(cancellationToken);
 
-        return records.Select(record => new UserNotification(
-            record.Id,
-            record.UserId,
-            record.Title,
-            record.Body,
-            record.Kind,
-            record.DataJson,
-            record.CreatedAtUtc,
-            record.ReadAtUtc,
-            record.SourceOutboxId)).ToList();
+        return records.Select(ToModel).ToList();
     }
+
+    public async Task<IReadOnlyList<UserNotification>> ListUnreadOrSinceAsync(
+        Guid userId, IReadOnlyCollection<string> kinds, DateTime sinceUtc, CancellationToken cancellationToken)
+    {
+        var records = await _dbContext.UserNotifications
+            .AsNoTracking()
+            .Where(n => n.UserId == userId && kinds.Contains(n.Kind) && (n.ReadAtUtc == null || n.CreatedAtUtc > sinceUtc))
+            .ToListAsync(cancellationToken);
+
+        return records.Select(ToModel).ToList();
+    }
+
+    private static UserNotification ToModel(UserNotificationRecord record) => new(
+        record.Id,
+        record.UserId,
+        record.Title,
+        record.Body,
+        record.Kind,
+        record.DataJson,
+        record.CreatedAtUtc,
+        record.ReadAtUtc,
+        record.SourceOutboxId);
 
     public async Task<int> CountByUserAsync(Guid userId, CancellationToken cancellationToken)
     {

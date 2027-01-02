@@ -257,8 +257,8 @@ public sealed class OutboxDispatcherWorker : BackgroundService, IRecurringJob
 
             // As mensagens saem uma de cada vez e cada aviso é gravado antes da próxima: a conta está em dia.
             if (Arah.Application.Events.MatchNotices.Includes(payload.Kind)
-                && !Arah.Application.Events.MatchNotices.HasRoomFor(
-                    payload.Kind, payload.Data, await inboxRepository.ListByUserAsync(recipient, 0, 100, cancellationToken), DateTime.UtcNow))
+                && !await Arah.Application.Events.MatchNotices.HasRoomForAsync(
+                    inboxRepository, recipient, payload.Kind, payload.Data, DateTime.UtcNow, cancellationToken))
             {
                 continue;
             }

@@ -34,6 +34,12 @@ public sealed class InMemoryNotificationInboxRepository : INotificationInboxRepo
         return Task.FromResult<IReadOnlyList<UserNotification>>(notifications);
     }
 
+    public Task<IReadOnlyList<UserNotification>> ListUnreadOrSinceAsync(
+        Guid userId, IReadOnlyCollection<string> kinds, DateTime sinceUtc, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<UserNotification>>(_dataStore.UserNotifications
+            .Where(n => n.UserId == userId && kinds.Contains(n.Kind) && (n.ReadAtUtc is null || n.CreatedAtUtc > sinceUtc))
+            .ToList());
+
     public Task<int> CountByUserAsync(Guid userId, CancellationToken cancellationToken)
     {
         const int maxInt32 = int.MaxValue;

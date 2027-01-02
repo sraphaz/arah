@@ -8515,7 +8515,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get welcomePlaceText => 'Um lugar daqui de que eu gosto muito: ';
 
   @override
-  String get notifMarketplace => 'Mercado e pedidos que combinam com você';
+  String get notifMarketplace => 'Mercado, pedidos e projetos que combinam com você';
 
   @override
   String get insightsSameAsBefore => 'igual ao mês passado';

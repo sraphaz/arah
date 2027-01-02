@@ -11,6 +11,7 @@ import 'package:arah_app/features/media/presentation/media_draft.dart';
 import 'package:arah_app/features/media/presentation/media_providers.dart';
 import 'package:arah_app/features/membership/data/models/membership_info.dart';
 import 'package:arah_app/features/membership/presentation/providers/membership_provider.dart';
+import 'package:arah_app/features/notifications/data/models/notification_item.dart';
 import 'package:arah_app/features/projects/data/project.dart';
 import 'package:arah_app/features/projects/data/projects_repository.dart';
 import 'package:arah_app/features/projects/presentation/project_detail_screen.dart';
@@ -237,6 +238,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Você participa'), findsOneWidget);
     expect(repo.calls, containsAll(['list:near', 'list:mine']));
+  });
+
+  test('AC-F65-8: aviso de projeto abre o projeto; sem ele, a lista', () {
+    String? route(String? dataJson) => NotificationItem.fromJson({
+          'id': 'n1',
+          'kind': 'project.match',
+          'title': 'Um projeto precisa do que você oferece',
+          'dataJson': dataJson,
+          'createdAtUtc': '2027-01-01T10:00:00Z',
+        }).route;
+
+    expect(route('{"projectId":"p1","territoryId":"t1"}'), '/projects/p1');
+    expect(route(null), '/projects');
   });
 
   testWidgets('visitante não propõe, mas vê o aviso', (tester) async {

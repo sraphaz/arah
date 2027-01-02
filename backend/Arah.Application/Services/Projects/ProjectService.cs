@@ -1,5 +1,6 @@
 using Arah.Application.Events;
 using Arah.Application.Interfaces;
+using Arah.Application.Services.Cooperation;
 using Arah.Domain.Projects;
 
 namespace Arah.Application.Services;
@@ -97,6 +98,7 @@ public sealed class ProjectService
     private readonly IUserRepository _users;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IEventBus _eventBus;
+    private readonly ProjectOfferMatcher _offerMatcher;
 
     public ProjectService(
         IProjectRepository projects,
@@ -104,7 +106,8 @@ public sealed class ProjectService
         AccessEvaluator accessEvaluator,
         IUserRepository users,
         IUnitOfWork unitOfWork,
-        IEventBus eventBus)
+        IEventBus eventBus,
+        ProjectOfferMatcher offerMatcher)
     {
         _projects = projects;
         _memberships = memberships;
@@ -112,6 +115,7 @@ public sealed class ProjectService
         _users = users;
         _unitOfWork = unitOfWork;
         _eventBus = eventBus;
+        _offerMatcher = offerMatcher;
     }
 
     /// <summary>Propõe um projeto. Só morador verificado; quem propõe organiza e participa.</summary>
@@ -418,7 +422,7 @@ public sealed class ProjectService
             return "Etapas atualizadas";
         }, cancellationToken);
 
-    /// <summary>Acrescenta uma necessidade (organização).</summary>
+    /// <summary>Acrescenta uma necessidade (organização); quem oferece algo parecido no território é avisado.</summary>
     public Task<CommunityResult<ProjectDetail>> AddNeedAsync(
         Guid userId, Guid projectId, ProjectNeedInput input, CancellationToken cancellationToken) =>
         AsOrganizerAsync(userId, projectId, async project =>
@@ -431,6 +435,7 @@ public sealed class ProjectService
             await _projects.AddNeedAsync(need, cancellationToken);
             project.Touch(DateTime.UtcNow);
             await _projects.UpdateAsync(project, cancellationToken);
+            await _offerMatcher.NotifyAsync(project, need, cancellationToken);
             return Trim($"Necessidade adicionada: {need.Title}");
         }, cancellationToken);
 

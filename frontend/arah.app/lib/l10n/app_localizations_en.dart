@@ -8507,7 +8507,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomePlaceText => 'A place here that I really like: ';
 
   @override
-  String get notifMarketplace => 'Market and requests that match what you offer';
+  String get notifMarketplace => 'Market, requests and projects that match what you offer';
 
   @override
   String get insightsSameAsBefore => 'same as last month';

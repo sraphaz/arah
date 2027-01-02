@@ -15653,7 +15653,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifMarketplace.
   ///
   /// In pt, this message translates to:
-  /// **'Mercado e pedidos que combinam com você'**
+  /// **'Mercado, pedidos e projetos que combinam com você'**
   String get notifMarketplace;
 
   /// No description provided for @insightsSameAsBefore.
